@@ -82,4 +82,17 @@ looked at before a behaviour is called natural.
   `make_throw_rising.ps1`); a hand that holds made an input of the energy watch (the lying throw's 83.5 J were the hands'); build OK; the
   five twice (`w5_m4`): the same hashes, the lying throw 14.2 J, the rising throw thrown onto its side and front and standing at 9.3 s (a
   sheet looked at), the pull along falling (marked `known_failure` until R4); the suite 224 of 225, the 220 of `w5_d72` with their
-  hashes; baseline `w5_m4`; the grab's pulls "most energy gained" 0.0 J (14.0), all else the same; 68 tests; `LINKS OK`.
+  hashes; baseline `w5_m4`; the grab's pulls "most energy gained" 0.0 J (14.0), all else the same; 68 tests; `LINKS OK`. 23:47
+  committed, `2341c55`.
+- 23:47 item 6, the toes: decided no from the measurements of 25 November (decision 88; the toes' asset is built on the one-piece neck).
+  Read for R4: `docs/pitfalls.md`, muscles, poses and the standing body; R4's section; N2's results on the weight torques and the assist
+  from inside (not usable as built, 25 November). R4's order for the window: (1) the fall decided by a pose (decision 11), concrete and
+  the owner's own defect; (2) C29, the legs that follow a pull, which the window's other steps showed no setting gives; (3) C28's measure
+  (the arm's lead) if time is left. The weight as feed-forward and the assist as the legs' torques stay for a part of their own (N2's
+  delivery question is open).
+- 23:48 step 1 built (`thresholds.fall_tilt_by_pose`, 0 in the files); build OK. 23:49 sweep `w5_r4_tilt` on seven scenarios at five
+  shares: 0.2 and 0.4 give the owner's rule (the punches step and stand, the kicks into the belly fall), 0.6 and more step off the kick too;
+  0.2 taken. 23:50 to 23:54 the check set at 0.2 (`w5_r4s1`): the three doubling scenarios move, two matrix runs move with the same
+  outcome, everything else as before; 23:55 to 00:02 the stands: every figure as before. 00:02 switched on, the belly punch's scenario
+  renamed `strike_punch_belly_steps` and both punches expect no fall; the suite 224 of 225 with two moved and the rename; baseline
+  `w5_r4s1`; film pair `w5_r4_belly` and a sheet looked at (steps back doubled over, hands at the belly, straightens by 6 s).

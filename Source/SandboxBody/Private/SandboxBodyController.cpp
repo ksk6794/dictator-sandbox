@@ -6933,13 +6933,28 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Z, -1.0, 1.0)));
 
 			const FSandboxThresholdTuning& Limits = Tuning.Thresholds;
+			// R4, decision 11 (thresholds.fall_tilt_by_pose): judged against the pose asked of the muscles, a body asked to double over may
+			// tilt by that share of the trunk's forward bend the pose asks for now, beyond the stance's limit.
+			double AllowedTiltDeg = Limits.FallTiltDeg;
+			if (Limits.FallTiltByPose > 0.0 && DoubledWeight > 0.0)
+			{
+				double TrunkBendDeg = 0.0;
+				for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
+				{
+					if (FCString::Strncmp(SandboxPoseJoints[Joint], TEXT("spine_"), 6) == 0)
+					{
+						TrunkBendDeg += FMath::Max(-Tuning.Poses.DoubleOver.Joints[Joint].Swing1Deg, 0.0);
+					}
+				}
+				AllowedTiltDeg += Limits.FallTiltByPose * FMath::SmoothStep(0.0, 1.0, DoubledWeight) * TrunkBendDeg;
+			}
 			if (DropCm > Limits.FallPelvisDropCm)
 			{
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("pelvis %.1f cm below its standing height"), DropCm));
 			}
-			else if (TiltDeg > Limits.FallTiltDeg)
+			else if (TiltDeg > AllowedTiltDeg)
 			{
-				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("pelvis tilted by %.1f degrees"), TiltDeg));
+				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("pelvis tilted by %.1f degrees (%.1f allowed)"), TiltDeg, AllowedTiltDeg));
 			}
 		}
 	}

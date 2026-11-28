@@ -374,7 +374,7 @@ The `strike_*` scenarios are a hand's or a foot's target sent in a straight line
 standing character and back: a slap at 6 m/s on the head, the chest and a thigh (`strike_slap_head`, `_torso`,
 `_leg`); a punch at 8 m/s on the head, the chest, a thigh, a shoulder and a forearm, the thinnest body there is
 (`strike_punch_head`, `_torso`, `_leg`, `_shoulder`, `_forearm`, and `_forearm_heights` at four more heights); a
-punch at 6 m/s that stays 0.1 s in the belly (`strike_punch_belly_falls`); and a kick at about 8 m/s into the
+punch at 6 m/s that stays 0.1 s in the belly (`strike_punch_belly_steps`); and a kick at about 8 m/s into the
 belly, the head, a thigh and a calf (`strike_kick_torso`, `strike_kick_torso_through_falls`,
 `strike_kick_head_knockdown`, `strike_kick_thigh`, `strike_kick_calf`). The speed is in the keys (distance over
 time); the hand arrives a little faster than its target, because it has to catch up with it (6.25 and 8.87 m/s).
@@ -382,13 +382,15 @@ Each one expects no tunnelling, penetration under 1 cm and no joint faster than 
 `strike_punch_shoulder`, 40 for `strike_punch_torso`); most also expect the arrival speed and that the struck body
 moved: 5 cm for the head, 3 cm for the chest, 1 cm for a thigh or a forearm, 10 and 15 cm for a kicked thigh and
 calf. The slaps, the punches on a thigh, a shoulder and a forearm, and the kicks on a thigh and a calf end
-standing (the slaps and the shoulder after one flinch). The others end lying: `strike_punch_head` and
-`strike_kick_head_knockdown` are knocked down by the head (`reactions.knockdown_head_ns`), and
-`strike_punch_torso`, `strike_punch_belly_falls` and the two kicks into the belly double over and fall
-(`reactions.double_over_*`). The belly punch falls because the doubled-over pose tilts the pelvis past
-`thresholds.fall_tilt_deg` (36.9 degrees of 35), not because the body loses its feet: at 45 the same punch is
-stepped off and the body stands. A defect left for R4, by the owner's decision of 26 November 2026
-(`docs/active-ragdoll.md`, R4 and decision 11).
+standing (the slaps and the shoulder after one flinch). `strike_punch_torso` and `strike_punch_belly_steps` double
+over (`reactions.double_over_*`), step and stand: since R4's first step (29 November 2026, `thresholds.fall_tilt_by_pose`,
+decision 11) the pelvis's tilt is judged against the pose asked of the muscles, and a body asked to double over may tilt
+by a share of that bend beyond `thresholds.fall_tilt_deg` (until then the belly punch fell because the doubled-over pose
+tilted the pelvis 36.9 degrees of 35, not because the body lost its feet; the scenario was `strike_punch_belly_falls`).
+The others end lying: `strike_punch_head` and `strike_kick_head_knockdown` are knocked down by the head
+(`reactions.knockdown_head_ns`), and the two kicks into the belly double over and fall: the owner's rule of 25 November,
+a punch into the belly doubles over and steps, a kick there fells.
+<!-- removed: strike_punch_belly_falls -->
 
 To see one, take pictures at the moment of the hit, with the overlays:
 `Tools\scenario.ps1 -Name strike_punch_torso -Shot -ShotAt "3.07,3.09,3.25" -Overlay all`.

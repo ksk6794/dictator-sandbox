@@ -1,5 +1,5 @@
 {
-  "name": "strike_punch_belly_falls",
+  "name": "strike_punch_belly_steps",
   "duration_s": 9.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
@@ -56,8 +56,8 @@
     }
   ],
   "expect": {
-    "fell": true,
-    "end_state": "lying",
+    "fell": false,
+    "end_state": "standing",
     "min_steps": 1,
     "max_steps": 6,
     "effector_strikes": 1,

@@ -7942,7 +7942,8 @@ their outcomes being R4's to change. Films (front camera): `Saved\Films\w4_yank_
 
 ### The session in the headset made ready (28 to 29 November, night, the owner away; the fifth window)
 
-<!-- removed: getup.hold_chain_falloff getup.hold_sum getup.hit_overflow hit_overflow -->
+<!-- removed: getup.hold_chain_falloff getup.hold_sum getup.hit_overflow hit_overflow strike_punch_belly_falls -->
+<!-- not-names: push_pelvis_270_200 -->
 
 The plan and its journal: `docs/recon/window5_plan.md`, stage 1. On the files as they were (`d3dd885`): `record-replay.ps1 -Walk` 7 of 7
 comparisons, the walk's nine checks; `-Takes` 3 of 3.
@@ -8005,6 +8006,19 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   today's body falls after two steps). The suite 224 of 225 with that known failure; the 220 of `w5_d72` with their hashes; each of the
   five twice with the same hashes (sweep `w5_m4`); baseline `w5_m4`. The grab's 93 pulls: "most energy gained" 0.0 J instead of 14.0
   (every pull is a held one now), every run's hashes and the rest of the line as before.
+- **R4, step 1: the fall decided by a pose** (decision 11; `thresholds.fall_tilt_by_pose`, the tilt allowed beyond the stance's 35 degrees
+  by a share of the trunk's forward bend the doubled-over pose asks for now). Sweep `w5_r4_tilt` (0, 0.2, 0.4, 0.6, 1.0 on the seven
+  scenarios that double over or press the trunk): at 0.2 and 0.4 the belly punch takes 4 steps and stands (it fell at 0), the punch into
+  the chest 6 and stands (fell), the kick into the belly and the kick through it still fall; from 0.6 the kick into the belly is stepped
+  off too (9 steps), against the owner's rule of 25 November (a kick there fells). 0.2 taken (45 degrees fully doubled, decision 11's own
+  figure). The check set at 0.2 (`w5_r4s1`): the suite moves the three doubling scenarios alone (the two punches, failing only on their
+  old expectation of a fall, and `strike_kick_torso`, which still falls); the push matrix 160 of 160 with two runs moved
+  (`push_pelvis_270_200` and `_315_200`, 200 N*s on the pelvis, falling as before); the knockdowns, the 93 pulls, the compliance table and
+  every row of the scorecard as before (C25's figure read from a suite of other scenarios); the stands on three seeds plain, with a viewer,
+  pressed, held by one and two hands and the knockdowns by hand every figure as with it at 0. Switched on in the files: the suite 224 of
+  225, against `w5_m4` `strike_punch_torso` and `strike_kick_torso` moved, `strike_punch_belly_falls` renamed `strike_punch_belly_steps`
+  (expecting no fall, standing); baseline `w5_r4s1`. Film pair `Saved\Films\w5_r4_belly\pair.mp4` (side camera; 0 on the left); a sheet
+  at 2.9 to 6 s: struck at 3.1 s, the body steps back, doubles over with its hands at the belly and straightens by 6 s.
 - **Decision 87, the audit's candidates:** `getup.hold_chain_falloff` and `getup.hold_sum` taken out and `getup.hit_overflow` folded (the files
   had 0, 0 and 1): every hash of the suite kept (the same run as the struggle's: no other scenario moved); 68 tests with `ChainHolds`'s
   falloff cases taken out.

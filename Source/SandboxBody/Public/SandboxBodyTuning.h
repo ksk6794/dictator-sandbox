@@ -146,6 +146,13 @@ struct FSandboxThresholdTuning
 	/** ...or tilted this far from its standing orientation. Degrees. */
 	double FallTiltDeg = 0.0;
 	/**
+	 * R4, the fall decided by a pose (docs/active-ragdoll.md, decision 11): the tilt is judged against the pose asked of the muscles.
+	 * While the body is asked to double over, FallTiltDeg is raised by this share of the trunk's forward bend that pose asks for now
+	 * (poses.double_over's spine joints, by its weight): a body asked to bend over is not falling for bending over. 0: the stance's
+	 * tilt alone, as before, bit for bit. A share.
+	 */
+	double FallTiltByPose = 0.0;
+	/**
 	 * A fallen body lies, and lets its muscles go, once it moves and turns no faster than this as a whole (root
 	 * mean square over its bodies, weighted by mass)... m/s, rad/s. Not motionless: held until it was, the fall's
 	 * pose kept the body curled up on the floor, and it took 3.5 s to come to rest instead of 1.7.

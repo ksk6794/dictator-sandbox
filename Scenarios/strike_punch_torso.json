@@ -60,7 +60,7 @@
     }
   ],
   "expect": {
-    "fell": true,
+    "fell": false,
     "min_effector_impact_speed_mps": 8.0,
     "min_effector_impulse_ns": 60,
     "max_joint_stretch_cm": 2.0,
@@ -69,7 +69,7 @@
     "min_struck_displacement_cm": 3,
     "min_steps": 1,
     "max_steps": 7,
-    "end_state": "lying",
+    "end_state": "standing",
     "effector_strikes": 1,
     "double_overs": 1
   }

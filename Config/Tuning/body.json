@@ -206,6 +206,7 @@
     "flinch_window_s": 0.15,
     "fall_pelvis_drop_cm": 20,
     "fall_tilt_deg": 35,
+    "fall_tilt_by_pose": 0.2,
     "rest_speed_mps": 0.3,
     "rest_angular_speed_rads": 1,
     "rest_time_s": 0.2,
