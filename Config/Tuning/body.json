@@ -166,7 +166,9 @@
     "turn_blend_s": 0.15,
     "turn_side_min": 0.03,
     "palms": 0,
-    "palm_share": 0.6
+    "palm_share": 0.6,
+    "crouch": 0,
+    "crouch_blend_s": 0.15
   },
   "tone": {
     "limp": { "spine": { "stiffness": 1, "damping": 1 }, "neck": { "stiffness": 1, "damping": 1 }, "arms": { "stiffness": 1, "damping": 1 }, "legs": { "stiffness": 1, "damping": 1 }, "toes": { "stiffness": 1, "damping": 1 } },

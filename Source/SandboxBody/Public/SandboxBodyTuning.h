@@ -620,6 +620,8 @@ struct FSandboxPoseTuning
 	FSandboxPose FallCurl;
 	FSandboxPose FallSit;
 	FSandboxPose FallTurn;
+	/** fall.crouch: laid on top of the cover's pose in a fall from a crouch after an attempt given up (the back rounded, the chin in, the hips and knees folded). */
+	FSandboxPose FallCrouch;
 	/**
 	 * R10, step 5 (behaviour.stay_down): a body that lies and stays down while the player stands over it covers its head: both forearms
 	 * over the face and the head, the knees drawn up, the chin in. The pose itself, not added on top.
@@ -821,6 +823,16 @@ struct FSandboxFallAimTuning
 	 */
 	double Palms = 0.0;
 	double PalmShare = 0.0;
+	/**
+	 * The fall from a crouch (the fourth window of 28 November 2026; docs/recon/window4_plan.md): 1 gives a fall that follows an attempt
+	 * given up to cover a struck place (a body knocked from its knees or a crouch as it rose) a person's way down, by its muscles alone: the
+	 * head's turn and the braced neck (item c), the sit going backward (item e), poses.fall_crouch laid on top (the back rounded, the hips
+	 * and knees folded) over CrouchBlendS, and, when the cover is of the trunk, the groin or a leg, one arm to the floor (item b's catch
+	 * with item f's palm) while the other stays in the cover (a head's cover keeps both forearms on the head), whatever Head, Sit, Catch,
+	 * CatchBack and Palms say; 0 does not (today's fall, bit for bit).
+	 */
+	double Crouch = 0.0;
+	double CrouchBlendS = 0.0;
 };
 
 /** What the body makes of what moves near it (N5, "perception.*"). Step 1 judges and does nothing with it. */

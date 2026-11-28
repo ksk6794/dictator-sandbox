@@ -1019,6 +1019,13 @@ void USandboxPlaySubsystem::TickWalkDemo(ASandboxPawn& Player)
 	{
 		Walk.MaxFadeWalking = FMath::Max(Walk.MaxFadeWalking, Player.GetHeadFade());
 	}
+	// FR-46: the kick by Y (frames 66 to 72, below), before the walk; read only.
+	if (const USandboxEffectorComponent* Foot = Rig && Frame >= 66 && Frame < 90 ? Rig->FindEffector(SandboxEffectors::FootRight) : nullptr)
+	{
+		Walk.bFootMade = true;
+		Walk.FootMaxSpeedMps = FMath::Max(Walk.FootMaxSpeedMps, Foot->GetHandVelocity().Size() * 0.01);
+		Walk.FootMaxForceN = FMath::Max(Walk.FootMaxForceN, Foot->GetContactForceN());
+	}
 	if (Frame == 690)
 	{
 		Player.StopRecording();
@@ -1040,6 +1047,8 @@ void USandboxPlaySubsystem::TickWalkDemo(ASandboxPawn& Player)
 	Headset.Right.bSecondButton = Frame >= 660 && Frame < 666;
 	// And the left controller's first (X: give_hand).
 	Headset.Left.bFirstButton = Frame >= 675 && Frame < 681;
+	// FR-46: its second (Y) kicks with tools.headset.kick, at what the head looks at, before the walk begins (nothing without the switch).
+	Headset.Left.bSecondButton = Frame >= 66 && Frame < 72;
 	++DemoFrame;
 }
 
@@ -1087,6 +1096,13 @@ TSharedRef<FJsonObject> USandboxPlaySubsystem::DescribeWalk(bool& bOutPass) cons
 	// R10: the face buttons give the body a command once a press (the answers are the body's: a standing body refuses get_up).
 	Check(TEXT("face_buttons_reach_the_body"), Walk.CommandNames == TEXT("get_up,stop,give_hand"),
 		FString::Printf(TEXT("A and then B on the right controller and X on the left, each held 6 frames: %s"), Walk.CommandAnswers.IsEmpty() ? TEXT("no command") : *Walk.CommandAnswers));
+	// FR-46 (tools.headset.kick): Y kicks the character the head looks at; without the switch there is no foot, and no check.
+	if (Tuning.Tools.HeadsetKick > 0.5)
+	{
+		Check(TEXT("y_kicks"), Walk.bFootMade && Walk.FootMaxForceN > 50.0 && Walk.FootMaxSpeedMps >= Tuning.Hand.StrikeSpeedMps,
+			FString::Printf(TEXT("the foot %s, %.2f m/s at most, %.0f N on what it met at most"), Walk.bFootMade ? TEXT("made") : TEXT("not made"),
+				Walk.FootMaxSpeedMps, Walk.FootMaxForceN));
+	}
 	Out->SetArrayField(TEXT("checks"), Checks);
 	Out->SetNumberField(TEXT("walked_m"), Moved.WalkedCm * 0.01);
 	Out->SetNumberField(TEXT("max_speed_mps"), Moved.MaxSpeedCmS * 0.01);

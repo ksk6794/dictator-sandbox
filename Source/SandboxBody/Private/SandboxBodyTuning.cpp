@@ -209,6 +209,8 @@ namespace
 		Visitor(FString(TEXT("fall.turn_side_min")), Tuning.FallAim.TurnSideMin);
 		Visitor(FString(TEXT("fall.palms")), Tuning.FallAim.Palms);
 		Visitor(FString(TEXT("fall.palm_share")), Tuning.FallAim.PalmShare);
+		Visitor(FString(TEXT("fall.crouch")), Tuning.FallAim.Crouch);
+		Visitor(FString(TEXT("fall.crouch_blend_s")), Tuning.FallAim.CrouchBlendS);
 		Visitor(FString(TEXT("assist.internal_share")), Tuning.Weight.InternalShare);
 		Assist(TEXT("pelvis"), Tuning.Pelvis);
 		Assist(TEXT("chest"), Tuning.Chest);
@@ -336,6 +338,7 @@ namespace
 		Pose(TEXT("fall_curl"), Tuning.Poses.FallCurl);
 		Pose(TEXT("fall_sit"), Tuning.Poses.FallSit);
 		Pose(TEXT("fall_turn"), Tuning.Poses.FallTurn);
+		Pose(TEXT("fall_crouch"), Tuning.Poses.FallCrouch);
 		Pose(TEXT("protect_head"), Tuning.Poses.ProtectHead);
 		Pose(TEXT("protect_trunk"), Tuning.Poses.ProtectTrunk);
 		Pose(TEXT("protect_groin"), Tuning.Poses.ProtectGroin);
@@ -814,7 +817,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.TurnSideMin, 1.0, TEXT("fall"), TEXT("turn_side_min"), OutError) ||
 		!CheckRange(FallAim.CurlFromNs, 1000.0, TEXT("fall"), TEXT("curl_from_ns"), OutError) ||
 		!CheckRange(FallAim.SitLegStiffness, 20.0, TEXT("fall"), TEXT("sit_leg_stiffness"), OutError) ||
-		!CheckRange(FallAim.Palms, 1.0, TEXT("fall"), TEXT("palms"), OutError) || !CheckRange(FallAim.PalmShare, 1.0, TEXT("fall"), TEXT("palm_share"), OutError))
+		!CheckRange(FallAim.Palms, 1.0, TEXT("fall"), TEXT("palms"), OutError) || !CheckRange(FallAim.PalmShare, 1.0, TEXT("fall"), TEXT("palm_share"), OutError) ||
+		!CheckRange(FallAim.Crouch, 1.0, TEXT("fall"), TEXT("crouch"), OutError) || !CheckRange(FallAim.CrouchBlendS, 2.0, TEXT("fall"), TEXT("crouch_blend_s"), OutError))
 	{
 		return false;
 	}
@@ -827,6 +831,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	}
 	for (const TPair<const TCHAR*, double>& Blend : { TPair<const TCHAR*, double>(TEXT("catch_blend_s"), FallAim.CatchBlendS),
 		TPair<const TCHAR*, double>(TEXT("sit_blend_s"), FallAim.SitBlendS), TPair<const TCHAR*, double>(TEXT("turn_blend_s"), FallAim.TurnBlendS),
+		TPair<const TCHAR*, double>(TEXT("crouch_blend_s"), FallAim.CrouchBlendS),
 		TPair<const TCHAR*, double>(TEXT("catch_follow_s"), FallAim.CatchFollowS), TPair<const TCHAR*, double>(TEXT("head_follow_s"), FallAim.HeadFollowS) })
 	{
 		if (Blend.Value < 0.02)
@@ -1108,7 +1113,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("fall_back"), &Poses.FallBack }, { TEXT("fall_forward"), &Poses.FallForward }, { TEXT("fall_side"), &Poses.FallSide },
 		{ TEXT("balance_back"), &Poses.BalanceBack }, { TEXT("balance_forward"), &Poses.BalanceForward }, { TEXT("balance_side"), &Poses.BalanceSide },
 		{ TEXT("roll_to_back"), &Poses.RollToBack }, { TEXT("roll_to_front"), &Poses.RollToFront },
-		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn },
+		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg } };
 	for (const TPair<const TCHAR*, const FSandboxPose*>& Entry : PoseList)

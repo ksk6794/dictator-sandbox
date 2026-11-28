@@ -93,6 +93,10 @@ public:
 	void SetSecondary(bool bDown);
 	/** The desktop's kick (the F key): the foot goes to what the camera aims at, or straight ahead, and back. */
 	void Kick();
+	/** The headset's kick (tools.headset.kick, the left controller's Y): the foot goes to what the head looks at, or straight ahead, and back. */
+	void KickInHeadset();
+	/** The anchor the headset's foot rests under: the head moved so that the foot rests headset.kick_rest_forward_cm ahead of it. */
+	FTransform HeadsetFootAnchor(const FTransform& Head) const;
 	/**
 	 * The desktop's hands held open (the G key) or closed, as they are otherwise. An open hand that closes
 	 * within reach of a body takes hold of it where hands can grab (effectors.hand.grab).
@@ -261,6 +265,8 @@ private:
 	/** The hands' source: one of the two. */
 	TSharedPtr<FSandboxDesktopTargetSource> HandSource;
 	TSharedPtr<FSandboxTrackedTargetSource> TrackedSource;
+	/** The headset's kicking foot (tools.headset.kick; null without it): a desktop source whose foot alone the rig asks for. */
+	TSharedPtr<FSandboxDesktopTargetSource> HeadsetFoot;
 	/** The headset's controllers (null with a stand-in), and whatever answers where the controllers and the head are. */
 	TSharedPtr<FSandboxXRControllers> Controllers;
 	TSharedPtr<ISandboxControllerTracker> StandIn;
@@ -299,6 +305,7 @@ private:
 	bool bSecondButtonDown = false;
 	/** The left controller's first face button (X: give_hand) as it was in the last stepped frame. */
 	bool bLeftFirstButtonDown = false;
+	bool bLeftSecondButtonDown = false;
 	double CommandBuzzS = 0.0;
 	/** Seconds the left controller's command buzz (X) still has to run. */
 	double CommandBuzzLeftS = 0.0;

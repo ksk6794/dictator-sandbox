@@ -573,6 +573,17 @@ into `CLAUDE.md` instead.
   `command_get_up_held`) was read as two users of one arm; it was the start of a get-up 0.24 s after a hand let go of a forearm it had
   pulled away, the target stepping to where the arm was (no command jump with it). Read the command jump beside a target step before
   calling the step a defect.
+- **An arm sent to the floor is an arm taken from the cover.** The fall from a crouch (`fall.crouch`, 28 November) first propped with one
+  arm whatever was covered; every figure of the 90 hits while rising improved, and `protect_hit_rising_head` failed: C34 asks both forearms
+  on the head within 0.6 s, and the second came after 1.48 s. A new user of a limb is run on the scenarios of every user it takes the limb
+  from (here the covers', `protect_hit_rising_*`), not only on the measure it was made for.
+- **A body lowered by its clip is not a body that falls.** The same fall applied after an attempt given up afraid (R10's lowering, the clip
+  run back) brought the lowered head down faster on the stand with a viewer (1.90, 1.18 and 0.94 m/s at most against 1.86, 0.89 and 0.64).
+  What answers a fall is not laid on a motion that was already going down slowly.
+- **What the world held, muscles within C25 do not replace.** At `getup.strict_release` 1 the world no longer holds a body felled from its
+  knees, and after 120 N*s the head lands at over 3.2 m/s in 13 of 30; the fall from a crouch, a braced neck twice as stiff, a rounder back,
+  a doubled catch, a quicker or shorter catch and deeper knees all left 10 or 11. Before tuning a body's own answer to a cost a rule
+  brings, measure how much of the cost is the momentum the blow itself gave.
 
 ## Hands, the grab and blows
 
@@ -783,6 +794,11 @@ into `CLAUDE.md` instead.
   A body with gaze turned its head after that flight in the session and not in the replay, and the replay ended 2 cm off. A
   session that records shows the body its hands only while a recording runs. Two causes were believed first and ruled out by
   switching each (the hands seen before the replay's recording, a tuning change at 0 s); one behaviour on at a time found it.
+
+- **A resting effector the player cannot see still presses on what the player walks into.** The headset's kicking foot (decision 84) at
+  the desktop's rest, 20 cm ahead of the head and 100 cm under it, pushed on the character all through the made-up headset's walk (1195
+  N*s of contact against 80 for the kick alone). In a headset the foot rests inside the player's body (`tools.headset.kick_rest_forward_cm`
+  0), whose own object type the effectors pass through.
 
 ## PowerShell, scripts and building
 

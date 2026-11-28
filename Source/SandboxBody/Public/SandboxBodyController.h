@@ -1719,6 +1719,12 @@ private:
 	FName CoverBone;
 	double ProtectUntilS = -1.0;
 	bool bProtectGivenUp = false;
+	/**
+	 * fall.crouch: the last attempt given up was given up to cover a struck place (set by every give-up, GiveUpGetUp, and cleared with the
+	 * marks as the body gets up or stands). bProtectGivenUp alone can outlive its attempt: one begun and given up in the same tick for
+	 * another reason keeps it at getup.strict_release 0 (the independent reading of the fourth window). Read only by the fall's run.
+	 */
+	bool bGaveUpToCover = false;
 	bool bHeadCoverCounted = false;
 	double PlaceHitNs[3] = { 0.0, 0.0, 0.0 };
 	double PlaceFeltS[3] = { -1.0e9, -1.0e9, -1.0e9 };
@@ -2141,6 +2147,14 @@ private:
 		double HeadShare = 0.0;
 		double SitShare = 0.0;
 		double TurnShare = 0.0;
+		/**
+		 * fall.crouch (the fourth window of 28 November 2026): a fall that follows an attempt given up to cover a struck place, as its run
+		 * began; then the head, the sit and one arm's catch are on whatever R3's own switches say, the other arm stays in the cover, and
+		 * poses.fall_crouch comes in over fall.crouch_blend_s (CrouchShare). The arm that props (-1 none) and the time it was chosen.
+		 */
+		bool bCrouch = false;
+		double CrouchShare = 0.0;
+		int32 CrouchPropSide = -1;
 		/** How much of the palm's turn each catching hand has (item f), eased in with the catch and out after it. */
 		double PalmIn[2] = { 0.0, 0.0 };
 		/** At each hand's first touch of the world in the fall: the angle between its palm and the floor's (0: flat on it); -1 none. */
@@ -2166,6 +2180,12 @@ private:
 	void ReleaseCatch(int32 Side, const FVector& Point);
 	/** The turns R3 lays on the fall's pose (the head, the sit, the turn), added to Turns. */
 	void AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const;
+	/**
+	 * fall.crouch: the arm that props a fall from a crouch (0 left, 1 right), the other covering; -1 none, for a head's cover (both forearms
+	 * on the head, C34) or without a cover in force. A leg's cover keeps the struck side's arm; otherwise the side the fall leans to
+	 * props, and for a fall straight back or ahead the hand farther from the chest. Read only.
+	 */
+	int32 ChooseCrouchPropSide() const;
 	double WeightN = 0.0;
 	double StandingComHeightM = 0.0;
 	bool bStarted = false;

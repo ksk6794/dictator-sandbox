@@ -1,0 +1,5 @@
+[
+  { "file": "docs/recon/window4/m4/grab_yank_arm_fast.json", "tag": "w4_yank_arm_fast", "around": 3.9, "span": 2.4, "every": 0.033, "camera": "front", "video": true },
+  { "file": "docs/recon/window4/m4/grab_pull_along_wrist.json", "tag": "w4_pull_along_wrist", "around": 3.9, "span": 4.5, "every": 0.033, "camera": "front", "video": true },
+  { "file": "docs/recon/window4/m4/grab_throw_standing.json", "tag": "w4_throw_standing", "around": 3.9, "span": 3.0, "every": 0.033, "camera": "front", "video": true }
+]

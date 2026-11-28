@@ -1,0 +1,110 @@
+{
+    "name":  "grab_yank_arm_fast",
+    "duration_s":  9,
+    "body":  {
+                 "mesh":  "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+                 "physics_asset":  "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+                 "attached_meshes":  [
+                                         "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+                                     ],
+                 "location_cm":  [
+                                     0,
+                                     0,
+                                     0
+                                 ],
+                 "control":  "active"
+             },
+    "events":  [
+                   {
+                       "t":  0,
+                       "type":  "console",
+                       "command":  "Sandbox.Tune effectors.hand.grab=1"
+                   },
+                   {
+                       "t":  3,
+                       "type":  "effector",
+                       "effector":  "hand_right",
+                       "path":  [
+                                    {
+                                        "t":  0,
+                                        "location_cm":  [
+                                                            78.15,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.5,
+                                        "location_cm":  [
+                                                            31.65,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.9,
+                                        "location_cm":  [
+                                                            31.65,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  1,
+                                        "location_cm":  [
+                                                            31.65,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  1.15,
+                                        "location_cm":  [
+                                                            91.65,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  1.65,
+                                        "location_cm":  [
+                                                            91.65,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  1.75,
+                                        "location_cm":  [
+                                                            91.65,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  2.25,
+                                        "location_cm":  [
+                                                            131.65,
+                                                            -1.46,
+                                                            98.97
+                                                        ],
+                                        "grip":  0
+                                    }
+                                ]
+                   }
+               ],
+    "expect":  {
+                   "effector_grabs":  1,
+                   "max_grab_stretch_cm":  3,
+                   "max_joint_stretch_cm":  3,
+                   "max_grab_force_n":  600,
+                   "max_energy_gain_j":  40
+               }
+}

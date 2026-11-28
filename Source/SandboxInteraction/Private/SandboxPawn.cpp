@@ -42,6 +42,25 @@ namespace
 	constexpr int32 MaxHeadWaitFrames = 90;
 	const FVector StandingHeadCm(0.0, 0.0, 165.0);
 
+	/** tools.headset.kick: the controllers' hands and body, and the kicking foot of a desktop source, as one source for the rig. */
+	class FSandboxHeadsetWithFoot final : public ISandboxTargetSource
+	{
+	public:
+		FSandboxHeadsetWithFoot(TSharedPtr<const ISandboxTargetSource> InHands, TSharedPtr<const ISandboxTargetSource> InFoot)
+			: Hands(MoveTemp(InHands)), Foot(MoveTemp(InFoot))
+		{
+		}
+		virtual bool GetTarget(FName Effector, FSandboxEffectorTarget& OutTarget) const override
+		{
+			const TSharedPtr<const ISandboxTargetSource>& From = Effector == SandboxEffectors::FootRight ? Foot : Hands;
+			return From && From->GetTarget(Effector, OutTarget);
+		}
+
+	private:
+		TSharedPtr<const ISandboxTargetSource> Hands;
+		TSharedPtr<const ISandboxTargetSource> Foot;
+	};
+
 	const TCHAR* ToolName(ESandboxTool Tool)
 	{
 		switch (Tool)
@@ -388,10 +407,15 @@ bool ASandboxPawn::MakeHeadsetRig()
 
 	FString Error;
 	Rig = GetWorld()->SpawnActor<ASandboxEffectorRig>();
+	// tools.headset.kick (FR-46): the desktop's kicking foot under the head, sent by the left controller's second face button (Y). Made
+	// last, after the player's body, so that the effectors made without it are made as before.
+	const bool bKick = Tuning.Tools.HeadsetKick > 0.5;
+	const FTransform HeadNow = HeadsetFootAnchor(FTransform(Facing.Rotation(), Head));
 	if (!Rig || !Rig->Start(FSandboxParamStore::Get(), Error) ||
 		!Rig->AddEffector(SandboxEffectors::HandLeft, FSandboxDesktopTargetSource::RestPose(HandAnchor, /*bLeft*/ true, Tuning.Tools), Error) ||
 		!Rig->AddEffector(SandboxEffectors::HandRight, FSandboxDesktopTargetSource::RestPose(HandAnchor, /*bLeft*/ false, Tuning.Tools), Error) ||
-		!Rig->AddEffector(SandboxEffectors::Body, FTransform(Body.Rotation, Body.Location), Error))
+		!Rig->AddEffector(SandboxEffectors::Body, FTransform(Body.Rotation, Body.Location), Error) ||
+		(bKick && !Rig->AddEffector(SandboxEffectors::FootRight, FSandboxDesktopTargetSource::FootRestPose(HeadNow, Tuning.Tools), Error)))
 	{
 		UE_LOG(LogSandbox, Error, TEXT("The pawn has no hands: %s"), *Error);
 		if (Rig)
@@ -406,7 +430,15 @@ bool ASandboxPawn::MakeHeadsetRig()
 	TrackedSource->SetWaitingPose(SandboxEffectors::HandLeft, FSandboxDesktopTargetSource::RestPose(HandAnchor, /*bLeft*/ true, Tuning.Tools));
 	TrackedSource->SetWaitingPose(SandboxEffectors::HandRight, FSandboxDesktopTargetSource::RestPose(HandAnchor, /*bLeft*/ false, Tuning.Tools));
 	TrackedSource->SetBodyTarget(Body);
-	Rig->SetSource(TrackedSource);
+	if (bKick)
+	{
+		HeadsetFoot = MakeShared<FSandboxDesktopTargetSource>();
+		Rig->SetSource(MakeShared<FSandboxHeadsetWithFoot>(TrackedSource, HeadsetFoot));
+	}
+	else
+	{
+		Rig->SetSource(TrackedSource);
+	}
 	UE_LOG(LogSandbox, Display, TEXT("Headset: the head stands at %.0f, %.0f, %.0f cm, looking along %.0f degrees; the hands and the player's body are made (simulated frame %lld)"),
 		Head.X, Head.Y, Head.Z, FMath::RadiansToDegrees(FMath::Atan2(Facing.Y, Facing.X)), SimulatedFrames);
 	return true;
@@ -440,6 +472,18 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	Motion.VelocityCmS = Locomotion.GetOriginVelocity();
 	Motion.bJumped = Locomotion.HasSnapped();
 	TrackedSource->Update(*Tracker, OriginTransform(), Tuning.Hand, Tuning.Tools, DeltaTime, bSteppedLastFrame, Motion);
+	// tools.headset.kick: the foot rests under the head and kicks as the desktop's does (its hands' targets are not asked for).
+	if (HeadsetFoot)
+	{
+		// A take begins with this frame: a kick under way does not go on into it, and the foot is made at its rest (as the desktop's;
+		// stopped only in RemakeHandsForTake, after this Update, the foot was made again at the last frame's point of the kick).
+		if (bPlaceHands)
+		{
+			HeadsetFoot->StopKick();
+		}
+		HeadsetFoot->SetFootRestStrength(Tuning.Foot.MaxForceN > 0.0 ? Tuning.Tools.KickRestForceN / Tuning.Foot.MaxForceN : 1.0);
+		HeadsetFoot->Update(HeadsetFootAnchor(ViewTransform()), false, false, Tuning.Tools, ReachCm, DeltaTime, bSteppedLastFrame);
+	}
 	RemakeHandsForTake();
 	// R10, step 1: the headset's head, where the play space has it now; a recording keeps it.
 	Rig->SetViewer(GetHeadLocation());
@@ -484,9 +528,17 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 		CommandGiveHand();
 		CommandBuzzLeftS = Tuning.Tools.HeadsetCommandBuzzS;
 	}
+	// FR-46 (tools.headset.kick, decision 84): the left controller's second face button (Y) kicks, once a press, where the head looks;
+	// the left controller buzzes for it. Without the switch the button does nothing, as before.
+	if (HeadsetFoot && Left.bSecondButton && !bLeftSecondButtonDown)
+	{
+		KickInHeadset();
+		CommandBuzzLeftS = Tuning.Tools.HeadsetCommandBuzzS;
+	}
 	bFirstButtonDown = Right.bFirstButton;
 	bSecondButtonDown = Right.bSecondButton;
 	bLeftFirstButtonDown = Left.bFirstButton;
+	bLeftSecondButtonDown = Left.bSecondButton;
 	// The controllers vibrate with what their hands press or strike with (the hands' own contacts: the pawn
 	// knows nothing of what they touch), for a moment when a take begins, and the right one for a moment when a button gives a
 	// command. A stand-in has nothing to vibrate.
@@ -649,6 +701,38 @@ void ASandboxPawn::Kick()
 		LastAction = TEXT("kick ahead");
 	}
 	HandSource->Kick(Point);
+}
+
+FTransform ASandboxPawn::HeadsetFootAnchor(const FTransform& Head) const
+{
+	// The desktop's rest is kick.rest_forward_cm ahead of the camera; in a headset the foot rests headset.kick_rest_forward_cm ahead of the
+	// head, inside the player's body (a foot 20 cm ahead, 23 cm from the body's axis with its 6 cm, met whatever the player walked into).
+	const FQuat Level(FRotator(0.0, Head.GetRotation().Rotator().Yaw, 0.0));
+	return FTransform(Head.GetRotation(), Head.GetLocation() + Level.RotateVector(FVector(Tuning.Tools.HeadsetKickRestForwardCm - Tuning.Tools.KickRestForwardCm, 0.0, 0.0)));
+}
+
+void ASandboxPawn::KickInHeadset()
+{
+	// As the desktop's kick: at what the head looks at, or straight ahead at the height of the foot's rest; the leg's reach bounds it.
+	if (!HeadsetFoot || HeadsetFoot->IsKicking())
+	{
+		return;
+	}
+	FHitResult Hit;
+	FVector Point;
+	if (TraceAim(Hit))
+	{
+		Point = Hit.ImpactPoint;
+		LastAction = FString::Printf(TEXT("kick at %s"), !Hit.BoneName.IsNone() ? *Hit.BoneName.ToString() : TEXT("what is looked at"));
+	}
+	else
+	{
+		const FTransform Rest = FSandboxDesktopTargetSource::FootRestPose(HeadsetFootAnchor(ViewTransform()), Tuning.Tools);
+		Point = Rest.GetLocation() + Rest.GetRotation().RotateVector(FVector(Tuning.Tools.KickReachCm, 0.0, 0.0));
+		LastAction = TEXT("kick ahead");
+	}
+	HeadsetFoot->Kick(Point);
+	UE_LOG(LogSandbox, Display, TEXT("Headset: %s (simulated frame %lld)"), *LastAction, SimulatedFrames);
 }
 
 void ASandboxPawn::AimReach()
@@ -855,6 +939,10 @@ void ASandboxPawn::RemakeHandsForTake()
 	{
 		// A kick under way does not go on into the take: the foot is made anew at its rest.
 		HandSource->StopKick();
+	}
+	if (HeadsetFoot)
+	{
+		HeadsetFoot->StopKick();
 	}
 	FString Error;
 	if (!Rig->RemakeEffectors(Error))

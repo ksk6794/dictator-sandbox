@@ -27,6 +27,17 @@
 # -MaxEnergyGainJ. What the body did (stood, stepped, fell) and what the grip did (held, slipped, torn) are
 # printed and not judged.
 #
+# The pull table (C28, C29; docs/PRD.md, M4's rest; the fourth window of 28 November 2026, decision 85): every pull's outcome is named
+# as the push matrix names a push's (stood; held, a step was needed and none taken; stepped, a foot that left the floor and stood again
+# -StepMinCm or more away, the controller's own steps whatever their length and its regroups not; fell), the shorter hops counted as
+# shuffles, and the first foot's lift after the pull began (C29's step_lift_s, the grip closes 1 s into the hand's path). A line after
+# the verdict gives the table: the outcomes by speed; C29's rule, no fall in a pull along the floor (left, right, front, back) at
+# -AlongMaxMps or less, with the lifts' times against its 0.20 to 0.45 s; C28's fast row (the fastest speed asked for), what fell, by
+# body and direction (the owner sets which directions it is to fell in). The rule fails the run only with -Enforce; otherwise it is
+# printed, as the table is a measure until R4's body (decision 4).
+#
+#   ... -StepMinCm 10 -AlongMaxMps 1 -Enforce   the table's step length, C29's speed, and the rule made part of the verdict
+#
 # Prints one row per pull, writes <Out>\grab_pulls.json. Exit code: 0 every pull passes, 1 one does not,
 # 2 a run produced no result.
 param(
@@ -44,7 +55,10 @@ param(
     [double]$MaxJointStretchCm = 3.0,
     [double]$MaxGrabForceN = 600.0,
     [double]$MaxMeanGrabForceN = 315.0,
-    [double]$MaxEnergyGainJ = 40.0
+    [double]$MaxEnergyGainJ = 40.0,
+    [double]$StepMinCm = 10.0,
+    [double]$AlongMaxMps = 1.0,
+    [switch]$Enforce
 )
 . "$PSScriptRoot\common.ps1"
 
@@ -70,6 +84,8 @@ if (@($tenths | Select-Object -Unique).Count -ne $tenths.Count) { Write-Output '
 if ($DistanceCm -lt 1.0) { Write-Output 'GRAB PULLS ERROR: -DistanceCm has to be 1 cm or more'; exit 2 }
 $base = Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')
 $startTime = 3.0
+# The grip closes 1 s into the hand's path (its keys below) and the pull begins.
+$pullStartS = $startTime + 1.0
 $started = Get-Date
 
 function Add-Vector($a, $b, $scale) { return @(($a[0] + $b[0] * $scale), ($a[1] + $b[1] * $scale), ($a[2] + $b[2] * $scale)) }
@@ -197,6 +213,21 @@ foreach ($trial in $trials) {
     if ($null -ne $hand.mean_grab_force_n -and [double]$hand.mean_grab_force_n -gt $MaxMeanGrabForceN) { $failed += 'mean_grab_force_n' }
     $bodyDid = 'stood'
     if ([bool]$run.metrics.fell) { $bodyDid = 'fell' } elseif ([double]$run.control.step_count -gt 0) { $bodyDid = "stepped $($run.control.step_count)" }
+    # The pull table: the outcome as the push matrix names it (Tools\push-matrix.ps1, "Steps, measured from outside").
+    $flights = @($run.control.steps | Where-Object { $null -ne $_ })
+    $stepCount = @($flights | Where-Object { [double]$_.length_cm -ge $StepMinCm }).Count
+    $shuffleCount = $flights.Count - $stepCount
+    $own = @($run.control.recovery_steps | Where-Object { $null -ne $_ })
+    $regroupLong = @($own | Where-Object { $_.regroup -and [double]$_.landed_length_cm -ge $StepMinCm }).Count
+    $ownCount = @($own | Where-Object { -not $_.regroup }).Count
+    $stepCount = [Math]::Max([Math]::Max($stepCount - $regroupLong, 0), $ownCount)
+    $stepNeeded = 0
+    if ($null -ne $run.control.balance.step_needed_frames) { $stepNeeded = [int]$run.control.balance.step_needed_frames }
+    $outcome = 'stood'
+    if ([bool]$run.metrics.fell) { $outcome = 'fell' } elseif ($stepCount -gt 0) { $outcome = 'stepped' } elseif ($stepNeeded -gt 0) { $outcome = 'held' }
+    # C29: the first foot that leaves the floor after the grip closed and the pull began.
+    $lifts = @($flights | Where-Object { [double]$_.lift_t -ge $pullStartS } | ForEach-Object { [double]$_.lift_t - $pullStartS } | Sort-Object)
+    $liftS = if ($lifts.Count -gt 0) { [Math]::Round($lifts[0], 3) } else { $null }
     $gripDid = 'held'
     if ([double]$hand.grabs -lt 1) { $gripDid = 'no grab' }
     elseif ([double]$hand.grab_overloads -gt 0) { $gripDid = 'torn' }
@@ -209,6 +240,11 @@ foreach ($trial in $trials) {
         speed_mps           = $trial.speed
         grabbed             = [string]$hand.last_grabbed
         body_did            = $bodyDid
+        outcome             = $outcome
+        steps               = $stepCount
+        shuffles            = $shuffleCount
+        step_lift_s         = $liftS
+        com_margin_min_cm   = $run.control.balance.com_margin_min_cm
         end_state           = $run.control.end_state
         grip_did            = $gripDid
         grab_frames         = $hand.grab_frames
@@ -246,13 +282,38 @@ $tornCount = @($results | Where-Object { $_.grip_did -eq 'torn' }).Count
 Write-Output ("GRAB PULLS {0}: {1} of {2} pull(s) pass in {3} s; the grab's joint stretched {4:N3} cm at most and carried {5:N0} N on average at most ({6:N0} N in one frame), the body's joints {7:N2} cm, most energy gained {8:N1} J; {9} fell, {10} grip(s) slipped, {11} torn" -f `
     $verdict, ($results.Count - $notPassed.Count), $results.Count, $seconds, (Get-Largest 'grab_stretch_cm'), (Get-Largest 'grab_force_mean_n'), (Get-Largest 'grab_force_n'),
     (Get-Largest 'joint_stretch_cm'), (Get-Largest 'energy_gain_j'), $fellCount, $slipCount, $tornCount)
+
+# The pull table (decision 85): the outcomes by speed, C29's rule on the pulls along the floor, C28's fast row.
+function Get-MedianOf([double[]]$values) {
+    if ($values.Count -eq 0) { return $null }
+    $sorted = @($values | Sort-Object)
+    if ($sorted.Count % 2) { return $sorted[[int][Math]::Floor($sorted.Count / 2)] }
+    return ($sorted[$sorted.Count / 2 - 1] + $sorted[$sorted.Count / 2]) / 2.0
+}
+$bySpeed = foreach ($speed in $speedList) {
+    $row = @($results | Where-Object { [double]$_.speed_mps -eq $speed })
+    '{0:0.#} m/s: {1} stood, {2} held, {3} stepped, {4} fell' -f $speed, @($row | Where-Object { $_.outcome -eq 'stood' }).Count, @($row | Where-Object { $_.outcome -eq 'held' }).Count,
+        @($row | Where-Object { $_.outcome -eq 'stepped' }).Count, @($row | Where-Object { $_.outcome -eq 'fell' }).Count
+}
+$along = @($results | Where-Object { @('left', 'right', 'front', 'back') -contains $_.way -and [double]$_.speed_mps -le $AlongMaxMps + 1e-9 })
+$alongFell = @($along | Where-Object { $_.outcome -eq 'fell' })
+$alongLifts = [double[]]@($along | Where-Object { $null -ne $_.step_lift_s } | ForEach-Object { [double]$_.step_lift_s })
+$alongMedian = Get-MedianOf $alongLifts
+$fastest = ($speedList | Measure-Object -Maximum).Maximum
+$fastFell = @($results | Where-Object { [double]$_.speed_mps -eq $fastest -and $_.outcome -eq 'fell' } | ForEach-Object { "$($_.body) $($_.way)" })
+$tablePass = $alongFell.Count -eq 0
+Write-Output ("PULL TABLE {0}: {1}; C29, along the floor at {2:0.#} m/s or less: {3} of {4} fell (none allowed), a foot lifted in {5} at {6} s in the median ({7} within 0.20 to 0.45 s); C28, the {8:0.#} m/s row: {9} fell{10}" -f `
+    $(if ($tablePass) { 'OK' } else { 'FAILED' }), ($bySpeed -join '; '), $AlongMaxMps, $alongFell.Count, $along.Count, $alongLifts.Count,
+    $(if ($null -ne $alongMedian) { '{0:N2}' -f $alongMedian } else { '-' }), @($alongLifts | Where-Object { $_ -ge 0.20 -and $_ -le 0.45 }).Count,
+    $fastest, $fastFell.Count, $(if ($fastFell.Count -gt 0) { ' (' + ($fastFell -join ', ') + ')' } else { '' }))
+if (-not $tablePass) { Write-Output ('  fell along the floor: ' + (($alongFell | ForEach-Object { $_.name }) -join ', ')) }
 Write-Output ('  {0,-11} {1,-6} {2,4}  {3,-10} {4,-8} {5,-9} {6,8} {7,-16} {8,-20} {9,-18} {10,6} {11,6}  {12}' -f `
     'body', 'way', 'm/s', 'body', 'grip', 'N mean/max', 'grab cm', 'joints cm', 'fastest rad/s', 'past limit deg', 'm/s', 'gain J', 'verdict')
 foreach ($r in $results) {
     $verdictText = 'pass'
     if (-not $r.pass) { $verdictText = 'FAIL: ' + ($r.failed_checks -join ', ') }
     Write-Output ('  {0,-11} {1,-6} {2,4:0.#}  {3,-10} {4,-8} {5,-9} {6,8:N3} {7,-16} {8,-20} {9,-18} {10,6:N1} {11,6:N1}  {12}' -f `
-        $r.body, $r.way, $r.speed_mps, $r.body_did, $r.grip_did, ('{0:N0}/{1:N0}' -f [double]$r.grab_force_mean_n, [double]$r.grab_force_n), [double]$r.grab_stretch_cm,
+        $r.body, $r.way, $r.speed_mps, $(if ($r.outcome -eq 'stepped') { "stepped $($r.steps)" } else { $r.outcome }), $r.grip_did, ('{0:N0}/{1:N0}' -f [double]$r.grab_force_mean_n, [double]$r.grab_force_n), [double]$r.grab_stretch_cm,
         ('{0:N2} {1}' -f [double]$r.joint_stretch_cm, $r.worst_joint),
         ('{0:N1} {1}' -f [double]$r.joint_speed_rads, $r.fastest_joint),
         ('{0:N1} {1}' -f [double]$r.limit_violation_deg, $r.limit_joint),
@@ -276,6 +337,11 @@ $summary = [ordered]@{
         max_grab_force_n = $MaxGrabForceN; max_mean_grab_force_n = $MaxMeanGrabForceN; max_energy_gain_j = $MaxEnergyGainJ
     }
     surfaces    = @($probes | ForEach-Object { [ordered]@{ body = $_.body; from = $_.side; hand_rests_at_cm = (Format-Point $_.surface) } })
+    table       = [ordered]@{
+        ok = $tablePass; enforced = [bool]$Enforce; step_min_cm = $StepMinCm; along_max_mps = $AlongMaxMps; by_speed = @($bySpeed)
+        along_runs = $along.Count; along_fell = @($alongFell | ForEach-Object { $_.name }); along_lifts = $alongLifts.Count; along_lift_median_s = $alongMedian
+        fastest_mps = $fastest; fastest_fell = @($fastFell)
+    }
     results     = $results
 }
 $resultFile = Join-Path $Out 'grab_pulls.json'
@@ -283,4 +349,5 @@ Write-JsonFile $resultFile $summary
 Write-Output "  result: $resultFile"
 
 if ($notPassed.Count -gt 0) { exit 1 }
+if ($Enforce -and -not $tablePass) { exit 1 }
 exit 0

@@ -164,6 +164,10 @@ private:
 		/** R10: the commands the body was told by the end, by name ("get_up,stop"), and each with its answer, for the face buttons' check. */
 		FString CommandNames;
 		FString CommandAnswers;
+		/** FR-46 (tools.headset.kick): whether the kicking foot was made, and its fastest speed and largest contact force after Y. */
+		bool bFootMade = false;
+		double FootMaxSpeedMps = 0.0;
+		double FootMaxForceN = 0.0;
 	};
 	FWalkSeen Walk;
 

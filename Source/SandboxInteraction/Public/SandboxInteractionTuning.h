@@ -257,6 +257,14 @@ struct FSandboxToolTuning
 	/** In a headset: how long, s, and how strongly, 0 to 1, a controller vibrates when one of its face buttons gives the body a command (R10). */
 	double HeadsetCommandBuzzS = 0.0;
 	double HeadsetCommandBuzzStrength = 0.0;
+	/**
+	 * FR-46, the kick in a headset (the fourth window of 28 November 2026, decision 84): 1 makes the desktop's kicking foot under the head
+	 * (tools.kick.*, effectors.foot), sent by the left controller's second face button (Y, the Touch profile's; Index's B) at what the head
+	 * looks at, and back; 0 makes no foot and the button does nothing (as before, bit for bit).
+	 */
+	double HeadsetKick = 0.0;
+	/** How far ahead of the head the headset's foot rests (tools.kick.rest_right_cm and rest_down_cm as on the desktop), cm. */
+	double HeadsetKickRestForwardCm = 0.0;
 
 	/**
 	 * In a headset, the player's movement (FR-42, FSandboxLocomotion). The right stick moves the player in every

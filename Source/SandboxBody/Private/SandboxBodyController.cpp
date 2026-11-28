@@ -865,7 +865,12 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			Released->MoveLimbTarget(End, FallRun.CatchPoint[Side], nullptr, nullptr, 0.0, 0.0);
 		}
 	}
-	const bool bAny = Fall.ArmCurve > 0.5 || Fall.Catch > 0.5 || Fall.Head > 0.5 || Fall.Curl > 0.5 || Fall.Sit > 0.5 || Fall.Turn > 0.5;
+	// fall.crouch: a fall that follows an attempt given up to cover a struck place (the last give-up's own kind, bGaveUpToCover: the mark
+	// bProtectGivenUp can outlive its attempt) begins a run of its own, whatever R3's switches say; every other fall is as without it. Not
+	// an attempt given up afraid: its body is let down by its clip run back, and the fall's turns on it brought the lowered head down
+	// faster (1.90, 1.18 and 0.94 m/s at most on three seeds against 1.86, 0.89 and 0.64; the fourth window's journal).
+	const bool bCrouchFall = Fall.Crouch > 0.5 && bProtectGivenUp && bGaveUpToCover;
+	const bool bAny = Fall.ArmCurve > 0.5 || Fall.Catch > 0.5 || Fall.Head > 0.5 || Fall.Curl > 0.5 || Fall.Sit > 0.5 || Fall.Turn > 0.5 || bCrouchFall;
 	// A fall that begins at the controller's very first tick is a body the run put down (body.laid_deg) or spawned in the air: it did
 	// not fall from anything it stood on, and nothing of R3 is done for it (with R3 on, the laid bodies of getup_roll_* reached out).
 	const bool bFalling = bAny && State == ESandboxBodyState::Falling && StateEnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && Balance.bValid;
@@ -880,6 +885,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		FallRun.HeadShare = FMath::Max(FallRun.HeadShare - OutStep, 0.0);
 		FallRun.SitShare = FMath::Max(FallRun.SitShare - OutStep, 0.0);
 		FallRun.TurnShare = FMath::Max(FallRun.TurnShare - OutStep, 0.0);
+		FallRun.CrouchShare = FMath::Max(FallRun.CrouchShare - OutStep, 0.0);
 		FallRun.PalmIn[0] = FMath::Max(FallRun.PalmIn[0] - OutStep, 0.0);
 		FallRun.PalmIn[1] = FMath::Max(FallRun.PalmIn[1] - OutStep, 0.0);
 		return;
@@ -921,6 +927,27 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
 		// struck part's sum within the second before the fall).
 		FallRun.bCurl = Fall.Curl > 0.5 && (FallSense.TimeToImpactS < Fall.CurlBelowS || (Fall.CurlFromNs > 0.0 && FellByNs >= Fall.CurlFromNs));
+		// fall.crouch: the arm that props is chosen once, and the other keeps the cover (the catch skips it). Not curled: a crouch's fall
+		// is the curl's own shape with a hand down.
+		FallRun.bCrouch = bCrouchFall;
+		FallRun.CrouchPropSide = -1;
+		if (FallRun.bCrouch)
+		{
+			FallRun.bCurl = false;
+			FallRun.CrouchPropSide = ChooseCrouchPropSide();
+			// The guard's arm stays the guard's: the other props.
+			if (FallRun.CrouchPropSide >= 0 && (FallRun.SkipSide == 0 || FallRun.SkipSide == 1))
+			{
+				FallRun.CrouchPropSide = 1 - FallRun.SkipSide;
+			}
+			if (FallRun.CrouchPropSide >= 0)
+			{
+				FallRun.SkipSide = 1 - FallRun.CrouchPropSide;
+			}
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a fall from a crouch at %.3f s after an attempt given up to cover itself: %s"), ElapsedS,
+				FallRun.CrouchPropSide == 0 ? TEXT("the left arm props, the other covers") :
+				FallRun.CrouchPropSide == 1 ? TEXT("the right arm props, the other covers") : TEXT("both arms cover the head"));
+		}
 		// A fall backward or forward with the time turns toward the side its way leans to (none for a way straight back or ahead, or
 		// leaning to a side by less than fall.turn_side_min of the way's weight).
 		if (FallRun.TurnShare <= 0.0)
@@ -973,21 +1000,27 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		const double Step = InS > 0.0 ? DeltaTime / InS : 1.0;
 		Share = FMath::Clamp(Share + (bIn ? Step : -Step), 0.0, 1.0);
 	};
-	Ease(FallRun.HeadShare, Fall.Head > 0.5, Tuning.Poses.FallBlendS);
-	Ease(FallRun.SitShare, Fall.Sit > 0.5 && !FallRun.bCurl && FallRun.Weights[1] >= Fall.SitFrom, Fall.SitBlendS);
+	Ease(FallRun.HeadShare, Fall.Head > 0.5 || FallRun.bCrouch, Tuning.Poses.FallBlendS);
+	Ease(FallRun.SitShare, (Fall.Sit > 0.5 || FallRun.bCrouch) && !FallRun.bCurl && FallRun.Weights[1] >= Fall.SitFrom, Fall.SitBlendS);
 	Ease(FallRun.TurnShare, Fall.Turn > 0.5 && FallRun.TurnSide != 0, Fall.TurnBlendS);
+	Ease(FallRun.CrouchShare, FallRun.bCrouch, Fall.CrouchBlendS);
 
 	// Item b, the catch: each arm placed in the chest's frame toward where the floor will be. N6's reach (fall.aim) and the catch do not
 	// share the hands: with fall.aim on there is no catch.
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
 	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
-	const bool bCatch = Fall.Catch > 0.5 && Fall.Aim < 0.5 && !FallRun.bCurl && !bFallAiming && Animation && Chest && Chest->IsValidBodyInstance() &&
+	// In a fall from a crouch only its propping arm catches (none when both cover the head), whatever fall.catch says; a head's cover begun
+	// during the fall (a blow on the head as it goes down) takes the propping arm back to the head (the independent reading).
+	const bool bHeadCoverNow = Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS && CoverPlace == ECoverPlace::Head;
+	const bool bCatchOn = FallRun.bCrouch ? FallRun.CrouchPropSide >= 0 && !bHeadCoverNow : Fall.Catch > 0.5;
+	const bool bCatch = bCatchOn && Fall.Aim < 0.5 && !FallRun.bCurl && !bFallAiming && Animation && Chest && Chest->IsValidBodyInstance() &&
 		!(Fall.CatchLetGoAtTrunk > 0.5 && TrunkTouchedS >= 0.0);
 	// Whether a catch may begin (a fall backward has the written pose's arms unless catch_back) is not whether one goes on: a catch under
 	// way goes on, or is let go (the way turned round, the catch switched off), never left on a point of the world. (A fall forward left
-	// to the written pose's arms too was measured and taken out: docs/testing.md, "R3", the forward catch.)
-	const bool bMayBegin = Fall.CatchBack > 0.5 || FallRun.Weights[1] < 0.5;
+	// to the written pose's arms too was measured and taken out: docs/testing.md, "R3", the forward catch.) A crouch's propping hand goes
+	// behind it too: a person sitting back puts a hand down behind the hips.
+	const bool bMayBegin = Fall.CatchBack > 0.5 || FallRun.Weights[1] < 0.5 || FallRun.bCrouch;
 	bool bAnyCatching = false;
 	if (!bCatch)
 	{
@@ -1117,7 +1150,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// Item f: the palm's turn comes in with each catching arm, and goes once it does not catch.
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const bool bPalm = Fall.Palms > 0.5 && FallRun.bCatching[Side];
+		const bool bPalm = (Fall.Palms > 0.5 || FallRun.bCrouch) && FallRun.bCatching[Side];
 		const double Step = bPalm ? (Fall.CatchBlendS > 0.0 ? DeltaTime / Fall.CatchBlendS : 1.0) : (Tuning.Poses.FallBlendS > 0.0 ? -DeltaTime / Tuning.Poses.FallBlendS : -1.0);
 		FallRun.PalmIn[Side] = FMath::Clamp(FallRun.PalmIn[Side] + Step, 0.0, 1.0);
 	}
@@ -1199,6 +1232,7 @@ void USandboxBodyController::EndFallRun()
 		FallRun.bCatching[Side] = false;
 	}
 	FallRun.bActive = false;
+	FallRun.bCrouch = false;
 	// A run that ends while the body still falls (held up, posed from outside, the switches turned off) lets its curl go: the fall's pose.
 	if (FallRun.bCurl && State == ESandboxBodyState::Falling)
 	{
@@ -1261,6 +1295,15 @@ void USandboxBodyController::AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const
 			Merge(Each);
 		}
 	}
+	// fall.crouch: the back rounded, the chin in, the hips and knees folded, on top of the cover's pose.
+	if (FallRun.CrouchShare > 0.0)
+	{
+		PoseRig.BuildTurns(Tuning.Poses.FallCrouch, FMath::SmoothStep(0.0, 1.0, FallRun.CrouchShare), Drawn);
+		for (const FSandboxPoseTurn& Each : Drawn)
+		{
+			Merge(Each);
+		}
+	}
 	if (FallRun.TurnShare > 0.0 && FallRun.TurnSide != 0)
 	{
 		// To land on the side the way leans to, the chest twists that side's shoulder along the way: back going backward, forward going
@@ -1273,6 +1316,42 @@ void USandboxBodyController::AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const
 			Merge(Each);
 		}
 	}
+}
+
+int32 USandboxBodyController::ChooseCrouchPropSide() const
+{
+	// The head is covered with both forearms (C34: both within 15 cm in 0.6 s): no arm props; nor without a cover in force.
+	// (Measured with one arm to the floor in a head's cover too: protect_hit_rising_head had its second forearm there after 1.48 s.)
+	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS;
+	if (!bCovering || CoverPlace == ECoverPlace::Head)
+	{
+		return -1;
+	}
+	if (CoverPlace == ECoverPlace::Leg)
+	{
+		return CoverBone.ToString().EndsWith(TEXT("_r")) ? 0 : 1;
+	}
+	// The way's left weight is [2], its right [3] (FallWayWeights).
+	constexpr double SideMin = 0.1;
+	if (FallRun.Weights[2] - FallRun.Weights[3] >= SideMin)
+	{
+		return 0;
+	}
+	if (FallRun.Weights[3] - FallRun.Weights[2] >= SideMin)
+	{
+		return 1;
+	}
+	// Straight back or ahead: the hand farther from the chest props (the trunk's and the groin's covers keep the nearer).
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	const FBodyInstance* Place = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FBodyInstance* Left = Mesh->GetBodyInstance(Hands[0]);
+	const FBodyInstance* Right = Mesh->GetBodyInstance(Hands[1]);
+	if (!Place || !Place->IsValidBodyInstance() || !Left || !Left->IsValidBodyInstance() || !Right || !Right->IsValidBodyInstance())
+	{
+		return 1;
+	}
+	const FVector At = Place->GetCOMPosition();
+	return FVector::DistSquared(Left->GetCOMPosition(), At) > FVector::DistSquared(Right->GetCOMPosition(), At) ? 0 : 1;
 }
 
 void USandboxBodyController::UpdateHeld(double DeltaTime)
@@ -1419,7 +1498,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		}
 	}
 	// R3 (items c and e): the head kept off the floor, the sit and the turn, as much of each as is on now.
-	if (FallRun.HeadShare > 0.0 || FallRun.SitShare > 0.0 || FallRun.TurnShare > 0.0 || FallRun.PalmIn[0] > 0.0 || FallRun.PalmIn[1] > 0.0)
+	if (FallRun.HeadShare > 0.0 || FallRun.SitShare > 0.0 || FallRun.TurnShare > 0.0 || FallRun.CrouchShare > 0.0 || FallRun.PalmIn[0] > 0.0 || FallRun.PalmIn[1] > 0.0)
 	{
 		AddFallTurns(Turns);
 	}
@@ -3246,6 +3325,7 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 	{
 		bAfraidGivenUp = false;
 		bProtectGivenUp = false;
+		bGaveUpToCover = false;
 	}
 	MeasureCover();
 	if (bWanted && State == ESandboxBodyState::Lying)
@@ -4256,6 +4336,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	}
 	++GetUpView.GivenUpBy[static_cast<int32>(Kind)];
 	GetUpView.GivenUp = Reason;
+	bGaveUpToCover = Kind == ESandboxGiveUp::Protect;
 	// R10, step 8 in part: an attempt made for get_up and given up interrupts the command.
 	InterruptCommand(TEXT("get-up given up"));
 	// R10, step 5: a turned-back attempt ends here, lowered or not; its fall is watched for a second more, and an attempt given up afraid
@@ -7486,12 +7567,12 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 			GoalDampingNow = bTouched ? Fall.ArmTouchDamping : bNear ? Fall.ArmBraceDamping : Fall.ArmFarDamping;
 		}
 		// R3, item e (fall.sit): sitting down going backward, the legs give under the weight as the sit comes in.
-		if (FallRun.bActive && Tuning.FallAim.Sit > 0.5 && FallRun.SitShare > 0.0 && Group == static_cast<int32>(ESandboxMuscleGroup::Legs))
+		if (FallRun.bActive && (Tuning.FallAim.Sit > 0.5 || FallRun.bCrouch) && FallRun.SitShare > 0.0 && Group == static_cast<int32>(ESandboxMuscleGroup::Legs))
 		{
 			GoalStiffness = FMath::Lerp(GoalStiffness, Tuning.FallAim.SitLegStiffness, FMath::SmoothStep(0.0, 1.0, FallRun.SitShare));
 		}
 		// R3, item c (fall.head): falling, the neck is braced.
-		if (FallRun.bActive && Tuning.FallAim.Head > 0.5 && Group == static_cast<int32>(ESandboxMuscleGroup::Neck))
+		if (FallRun.bActive && (Tuning.FallAim.Head > 0.5 || FallRun.bCrouch) && Group == static_cast<int32>(ESandboxMuscleGroup::Neck))
 		{
 			GoalStiffness = Tuning.FallAim.HeadStiffness;
 			GoalDampingNow = Tuning.FallAim.HeadDamping;

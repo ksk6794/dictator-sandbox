@@ -7838,6 +7838,110 @@ The plan and its journal: `docs/recon/window3_plan.md`, stages 2a to 2c; decisio
   -Name "vr_step4*"`): the same first hits within 2 to 12% (the head 6.0, 11.2 and 28.8 N*s against 5.9, 10.0 and 28.0), then the runs
   part (60 hits in all against 72: a replay with other hands measures nothing after its first hit). Kept at 0 (decision 82).
 
+### The fall from a crouch (28 November, late evening, the owner away; `fall.crouch`, decision 83)
+
+The plan and its journal: `docs/recon/window4_plan.md`, stage 1; the runs: `docs/recon/window4/crouch_hits.ps1` (decision 79's 90 hits
+while rising, `protect_hit_rising_trunk`'s body struck at 3.3 to 4.5 s on the head, `spine_04` and `thigh_r`, both ways, 15, 50 and
+120 N*s; one sweep of four sets) and `crouch_stands.ps1`. `fall.crouch` 0 keeps every hash of `audit_before` (the suite, 220 of 220).
+
+- **The 90 hits** (70 covered; the head's speed down after the cover in the median, over 2.0 m/s, over 3.2; the cover's first forearm;
+  the largest command jump; the world's peak pull while falling, of body weight, in the median):
+
+  | `strict_release`, `crouch` | Median | Over 2.0 | Over 3.2 | Largest | 15 N*s | 50 N*s | 120 N*s (over 3.2) | Cover | Jump | Pull |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 0, 0 | 2.29 | 44 | 7 | 3.55 | 2.86 | 2.13 | 2.40 (6) | 0.47 s | 356 | 2.24 |
+  | 1, 0 | 2.48 | 52 | 15 | 4.81 | 2.81 | 2.22 | 3.11 (13) | 0.46 s | 358 | 0.60 |
+  | 0, 1 | 1.96 | 31 | 1 | 3.42 | 1.91 | 1.96 | 2.03 (0) | 0.47 s | 353 | 2.25 |
+  | 1, 1 | 2.07 | 36 | 11 | 5.34 | 1.90 | 1.67 | 2.84 (11) | 0.47 s | 354 | 0.59 |
+
+  Every body stands in the end in every set. Largest gains: the head struck kneeling (`rising_hit_42_head_*`), 2.85 to 2.94 m/s down to
+  1.42 to 1.75 at 0. After 120 N*s at level 1 the muscles do not take the world's place: six variants on those 30 hits (sweep
+  `w4_crouch_120`: `fall.head_stiffness` 6 and `head_damping` 4; the back 25 and 25 degrees in `poses.fall_crouch`; `fall.catch_max_torque_scale`
+  2; `fall.catch_reach` 0.7; `fall.catch_blend_s` 0.08 with `catch_hold_s` 0.05; the hips and knees at 50) left 10 or 11 over 3.2, and the
+  propping arm's way held once it begins (a code change, taken out: in `rising_hit_42_spine_04_120_x` the catch was let go 0.13 s into a
+  fall of 0.34 s, the kneeling body's way having turned past `fall.catch_turn_deg`) left 11.
+- **Beside decision 58's A** (`fall.catch`, `arm_curve`, `head`, `palms` 1; sweep `w4_crouch_hits_r3a`, the same 90 hits): A alone at
+  level 0 brings the head to 1.83 m/s in the median, 29 over 2.0, 5 over 3.2, but the cover's first forearm comes in 0.59 s in the median
+  and after 0.6 s in 32 of 70 (5 with `fall.crouch` alone, which gives 1.96, 31 and 1); A with `fall.crouch` 1.86, 26, 1 and the cover
+  0.58 s, 30 late. At level 1: A 2.05, 36, 10, the cover 0.61 s (39 late); A with the crouch 1.93, 34, 11 (36 late); the crouch alone
+  2.07, 36, 11 (6 late). The crouch fall gives these falls about A's heads without A's late cover (A's arm tone in a fall, `arm_curve`,
+  loosens the covering arm too).
+- **The propping arm and the head's cover:** with one arm to the floor in a head's cover too, `protect_hit_rising_head` failed (its second
+  forearm on the head after 1.48 s, the scenario's and C34's 0.6); a head's cover keeps both forearms now, and the arm props only for the
+  trunk, the groin and a leg. After the independent reading: a head's cover begun during the fall takes the propping arm back; a fall
+  needs the last give-up to have been a cover's (the mark of an earlier one outlived its attempt); known and left: a leg covered and the
+  fall toward that side, the propping arm is the far one, which the catch's far-arm rule does not send out: no arm props then.
+- **An attempt given up afraid** (first built in, then taken out): on the stand with a viewer at 70 cm (`getup-seeds.ps1 -Near 70`, three
+  seeds) the lowered head came down at 1.90, 1.18 and 0.94 m/s at most against 1.86, 0.89 and 0.64, and 149 of 150 stood (150). Without
+  it the stand with `fall.crouch` 1 gives every figure of the stand at 0 (150 standing, 92 at the first attempt, no attempt begun afraid with
+  the viewer near, the heads 1.86, 0.89 and 0.64 m/s).
+- **Pressed and held** (`crouch_held.ps1`, three seeds each, off and on: a press's rising force and a grip that closes are hits): pressed
+  by 300 N, every figure the same (149 of 150 standing, 91 at the first attempt, 34, 32 and 32 stood under the press); held by one hand,
+  149 standing, 33 at the first attempt, grips off by themselves 14, 15 and 14 either way, bodies that pulled free 11, 12 and 10 off and 11,
+  11 and 10 on (decision 13's 20 to 60 of 150 either way); held by two, none pulled free, 149 standing either way.
+- **With `getup.strict_release` 1 as well** (`suite.ps1 -Tune "getup.strict_release=1,fall.crouch=1" -Label w4_strict_crouch`): 220 of
+  220, 12 move; the two scenarios level 1 alone fails on the head's 2.0 m/s pass: `protect_hit_rising_head` 1.36 m/s (1.90 at 0, 2.13 at
+  level 1 alone, 1.53 with the crouch alone), `protect_hit_rising_trunk` 1.49 (1.95, 2.08, 1.44).
+- **The suite with it on** (`suite.ps1 -Tune "fall.crouch=1" -Label w4_crouch_on`): 220 of 220; 12 move, each a hit while rising
+  (`command_hit_interrupted`, `getup_hit_strong`, `getup_phase_crouch_hit`, `_rise_hit`, `_sit_hit`, `getup_pressed`,
+  `getup_pressed_two_hands`, `getup_roll_hit`, `protect_hit_rising_head`, `_legs`, `_trunk`, `protect_phase_lowering_hit`).
+- Films (`fall.crouch` 0 on the left, 1 on the right): `Saved\Films\w4_crouch_head\pair.mp4` (`rising_hit_42_head_50_x`, 50 N*s on the head
+  kneeling, level 0: the body covers its head with both forearms, curls and goes down onto its side; the head 2.89 against 1.72 m/s);
+  `Saved\Films\w4_crouch_trunk\pair.mp4` (`rising_hit_42_spine_04_50_x`, 50 N*s into the chest from behind kneeling, level 0: one hand goes
+  forward to the floor, the body folds onto its knees and forearms and rolls onto its side; the head 2.21 against 1.67 m/s, the cover 0.52
+  against 0.46 s);
+  `Saved\Films\w4_crouch_hard\pair.mp4` (`rising_hit_42_spine_04_120_x`, both at level 1: 4.81 against 4.93 m/s, the body thrown forward
+  onto its face either way).
+
+### The kick in the headset (28 November, late evening; `tools.headset.kick`, decision 84)
+
+`record-replay.ps1 -Walk -Tune "tools.headset.kick=1"`: the made-up headset presses Y (frames 66 to 71) before its walk; the head looks
+level at the character 80 cm away, the foot goes at its head at 9.2 m/s (the leg's reach bounds it) and fells it; the walk's checks 10 of 10
+(`y_kicks`: the foot made, 9.28 m/s, 4252 N on what it met at most); the replay 18 of 18 comparisons, the foot's among them (its first
+touch the head, 80.1 N*s, 9.16 m/s, the same in the session and the replay). With the foot resting where the desktop rests it (20 cm ahead
+of the head, 12 to the right) it pressed on what the walk met, 1195 N*s over the walk; under the head (`kick_rest_forward_cm` 0) 80.
+At 0 the walk is as before (no foot, nine checks). Not run in the headset.
+
+### The pull table (28 November, late evening; `Tools\grab-pulls.ps1`, decision 85)
+
+Today's body, the files' values (`Saved\Matrix\grab_pulls\grab_pulls.json`): 93 pulls, 93 pass, 1 falls (the upper arm pulled back at 4
+m/s), 40 grips slip. `PULL TABLE OK`: 1 m/s 9 stood and 22 stepped, 2 m/s 11 and 20, 4 m/s 11, 19 and 1 fell; no pull is "held". C29,
+along the floor (left, front, back) at 1 m/s: 0 of 17 fall; a foot lifts in 16 (the calf pulled left stands), at 0.13 to 0.80 s, 0.39 s
+in the median, 8 within C29's 0.20 to 0.45 s (2 before it: the upper arm and the chest pulled left, 0.13 and 0.19 s; 6 after it, 0.47 to
+0.80 s: the upper arm pulled forward and back, the forearm, the hand and the calf pulled forward, the hand pulled back); the centre of mass
+9.6 to 44.8 cm outside the support at its worst. C28, the 4 m/s row: 1 of 31 falls. (The window before read 2 falls of 93 from an older run of the tool.)
+
+### M4's verbs of the grab as scenarios (28 November, late evening; not in the suite)
+
+<!-- planned: grab_yank_arm_fast grab_pull_along_wrist grab_throw_standing grab_throw_lying -->
+
+`docs/recon/window4/m4_verbs.ps1` writes three scenarios by M4's plan to `docs/recon/window4/m4/` (the hands take hold where the pull
+table's probing hand rested) and runs them twice through one sweep (the same hashes both times); they join the suite with the owner's word,
+their outcomes being R4's to change. Films (front camera): `Saved\Films\w4_yank_arm_fast\film.mp4`, `w4_pull_along_wrist\film.mp4`,
+`w4_throw_standing\film.mp4`.
+
+- `grab_yank_arm_fast` (C28): the left forearm taken from the left and yanked 60 cm outward at 4 m/s, held 0.5 s: the body takes 3 steps
+  and stands, the pelvis 54 cm from where it stood; the grip holds (315 N in a frame at most).
+- `grab_pull_along_wrist` (C29: "pulled along at walking pace, the body steps after the pull and does not fall"): the left wrist taken and
+  drawn 200 cm outward at 1 m/s: the body leans into the pull, takes 2 steps and is drawn over sideways 1.8 s into the pull, falls and
+  lies (67.8 J gained, over the 40 J of a fall; the grip never slips, 327 N at most). The pull table's 60 cm at 1 m/s are stood or stepped;
+  a pull that goes on is not. C29 is not met by today's body over a walk: what R4's legs that follow a pull are to change.
+- `grab_throw_standing` (C32): both hands take the chest from the front, 10 cm either side, and swing it 50 cm to the body's left and 15
+  cm toward the player in 0.25 s, the grips opened at the swing's end: the body is thrown the way of the swing, takes 5 steps and stands,
+  the pelvis 64 cm from where it stood (the grips 305 and 309 N at most: the hands' caps are the throw's strength). (Its first version
+  swung 15 cm into the chest instead, a sign the independent reader found: 4 steps, 108 cm.)
+- `grab_throw_lying` (C32, lying): felled backward as `grab_drag_fallen_two` fells it, both hands take the chest where that scenario's
+  take it and swing it 50 cm to its left and 30 cm up in 0.3 s, the grips opened at the swing's end: the body is turned over onto its front
+  (film `Saved\Films\w4_throw_lying\film.mp4`, side camera); the grips 304 and 309 N at most; the run's energy check fails, 83.5 J gained
+  against 40 J: the hands' work, which the limit (made for energy nobody put in) does not tell apart; a throw's scenario would need its own.
+- **Pulled along, five ways** (sweeps `w4_pull_along`, `w4_pull_along2`, the files and `-Tune`; nothing changed): the wrist drawn 2 m at 1
+  m/s to the left, forward and back, 3 m at 2 m/s to the left, and 1 m at 0.5 m/s: with the files' values 2 of 5 fall (to the left at 1
+  and at 2 m/s); with quicker steps (`balance.step_time_s` 0.2) the two to the left stand and the forward and backward fall, 2 of 5 again;
+  at 0.22, 1 of 5. One at a time on the first: a longer reach (80 cm), stiffer swings, a smaller crossing offset, no lean into the hold and
+  a later margin goal all still fall; a hand of 200 N does not drag the body at all. What falls moves with the setting and the count does
+  not: no setting of today's stepping keeps up with a pull along a walk (as CLAUDE.md has it, a single failed run that changes with a setting
+  is no finding); R4's legs that follow a pull are the answer.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
