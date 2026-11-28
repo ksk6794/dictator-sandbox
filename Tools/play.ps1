@@ -41,6 +41,11 @@
 #                                   on and slides along it, the left stick turns right and back, the stick walks away;
 #                                   each is checked (FR-42) and the hands and the player's body are recorded
 #                                   (Saved\Recordings\demo_walk). Tools\record-replay.ps1 -Walk replays it
+#   ... -Demo -Walk -Room           the cases that walk does not take, on Tools\walk_room.json (the room with the table; -File
+#                                   for another scene of that room): the stick inside its dead zone and just past it, into
+#                                   a wall and along it, two snap turns at the wall, into the table and along it, a hand that
+#                                   takes hold of the chest while the stick walks back, a new take with both fists raised
+#                                   while the stick walks to where the character stood; each checked (no replay is judged)
 #   ... -VR                         in the headset (headset on, SteamVR running): the same session, the hands
 #                                   follow the controllers' grip poses, the grip is the squeeze, the headset paces
 #                                   the frames. The player stands at arm's length in front of the character; the
@@ -61,6 +66,7 @@ param(
     [switch]$Demo,
     [switch]$Takes,
     [switch]$Walk,
+    [switch]$Room,
     [switch]$Grab,
     [switch]$Perception,
     [switch]$VR,
@@ -72,6 +78,11 @@ param(
 )
 . "$PSScriptRoot\common.ps1"
 
+if ($Room -and -not ($Demo -and $Walk)) {
+    Write-Output 'PLAY ERROR: -Room is a route of the made-up headset: -Demo -Walk -Room'
+    exit 2
+}
+if ($Room -and -not $File -and -not $PSBoundParameters.ContainsKey('Name')) { $File = Join-Path $PSScriptRoot 'walk_room.json' }
 if ($File) {
     $scenarioFile = [System.IO.Path]::GetFullPath($File)
     $Name = [System.IO.Path]::GetFileNameWithoutExtension($scenarioFile)
@@ -142,7 +153,7 @@ if ($VR) {
 if ($VR -and ($Demo -or $Smoke)) {
     Stop-Play 2 'PLAY ERROR: -VR is a session with a person in the headset; -Smoke and -Demo run without one'
 }
-if ($Demo -and -not $Grab -and -not $Record) { $Record = 'demo_hands'; if ($Takes) { $Record = 'demo_takes' } elseif ($Walk) { $Record = 'demo_walk' } }
+if ($Demo -and -not $Grab -and -not $Record) { $Record = 'demo_hands'; if ($Takes) { $Record = 'demo_takes' } elseif ($Room) { $Record = 'demo_walk_room' } elseif ($Walk) { $Record = 'demo_walk' } }
 if ($Record) {
     if ($Record -notmatch '^[A-Za-z0-9_\-]+$') {
         Stop-Play 2 "PLAY ERROR: -Record takes a name of letters, digits, '_' and '-', not '$Record'"
@@ -151,7 +162,7 @@ if ($Record) {
 }
 
 if ($Demo) {
-    if ($Grab) { $arguments += ' -PlayDemoGrab -nullrhi' } elseif ($Takes) { $arguments += ' -PlayDemoTakes -nullrhi' } elseif ($Walk) { $arguments += ' -PlayDemoWalk -nullrhi' } else { $arguments += ' -PlayDemo -nullrhi' }
+    if ($Grab) { $arguments += ' -PlayDemoGrab -nullrhi' } elseif ($Takes) { $arguments += ' -PlayDemoTakes -nullrhi' } elseif ($Walk) { $arguments += ' -PlayDemoWalk -nullrhi'; if ($Room) { $arguments += ' -PlayWalkRoom' } } else { $arguments += ' -PlayDemo -nullrhi' }
     if ($TimeoutSec -le 0) { $TimeoutSec = 300 }
     $run = Invoke-Editor -ArgumentString $arguments -LogFile $logFile -TimeoutSec $TimeoutSec -FastStart
     $result = Read-JsonFile $resultFile

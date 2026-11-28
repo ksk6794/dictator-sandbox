@@ -63,12 +63,15 @@ public:
 
 /**
  * How the play space itself moved in a frame (FSandboxLocomotion): its velocity, cm/s, which every tracked hand moves with
- * besides its controller, and whether it jumped (a snap turn), which a hand catches up with instead of following.
+ * besides its controller, and whether it jumped (a snap turn), which a hand catches up with instead of following. Placed: the
+ * play space was put somewhere else at once (a new take puts the player back where the session first put them, and the hands
+ * are made anew there), so every target goes to its controller at once, with no catch-up from where it was.
  */
 struct FSandboxPlaySpaceMotion
 {
 	FVector VelocityCmS = FVector::ZeroVector;
 	bool bJumped = false;
+	bool bPlaced = false;
 };
 
 /** What the tracked source has seen of one hand since it began. For the log, the HUD and a session's file. */

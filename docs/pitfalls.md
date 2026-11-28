@@ -799,6 +799,11 @@ into `CLAUDE.md` instead.
   the desktop's rest, 20 cm ahead of the head and 100 cm under it, pushed on the character all through the made-up headset's walk (1195
   N*s of contact against 80 for the kick alone). In a headset the foot rests inside the player's body (`tools.headset.kick_rest_forward_cm`
   0), whose own object type the effectors pass through.
+- **What a reset puts back has to include whatever has moved since the reset was written.** A new take put the character back where it
+  started; since FR-42 the player walks, and a player standing there had the character put into their body (7.3 cm off), which threw it
+  155 cm. The made-up headset's walk never stood there; a route of its own did (`play.ps1 -Demo -Walk -Room`). A take in a headset puts
+  the player back too, and a play space put somewhere at once tells its hands so (`FSandboxPlaySpaceMotion::bPlaced`), or they catch up
+  from where they were at 1.5 m/s through what lies between.
 
 ## PowerShell, scripts and building
 

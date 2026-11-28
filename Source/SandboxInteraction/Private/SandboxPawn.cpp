@@ -471,6 +471,9 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	FSandboxPlaySpaceMotion Motion;
 	Motion.VelocityCmS = Locomotion.GetOriginVelocity();
 	Motion.bJumped = Locomotion.HasSnapped();
+	// A take's first frame after the play space was put back (BeginTake): the hands are made anew at their controllers.
+	Motion.bPlaced = bPlacedForTake;
+	bPlacedForTake = false;
 	TrackedSource->Update(*Tracker, OriginTransform(), Tuning.Hand, Tuning.Tools, DeltaTime, bSteppedLastFrame, Motion);
 	// tools.headset.kick: the foot rests under the head and kicks as the desktop's does (its hands' targets are not asked for).
 	if (HeadsetFoot)
@@ -567,11 +570,15 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	// dark), and at its edges while the stick moves it, if the tuning asks for that. Both only look at the world.
 	HeadFade = MeasureHeadFade(Eyes);
 	MaxHeadFade = FMath::Max(MaxHeadFade, HeadFade);
+	// And black for a moment after a take has put the player back (tools.headset.take_fade_s), clearing as it runs out.
+	const double TakeFade = Tuning.Tools.HeadsetTakeFadeS > 0.0 ? FMath::Clamp(TakeFadeLeftS / Tuning.Tools.HeadsetTakeFadeS, 0.0, 1.0) : 0.0;
+	TakeFadeLeftS = FMath::Max(TakeFadeLeftS - DeltaTime, 0.0);
+	const double Fade = FMath::Max(HeadFade, TakeFade);
 	APlayerController* PlayerController = Cast<APlayerController>(GetController());
-	if (PlayerController && PlayerController->PlayerCameraManager && (HeadFade > 0.0 || AppliedFade > 0.0))
+	if (PlayerController && PlayerController->PlayerCameraManager && (Fade > 0.0 || AppliedFade > 0.0))
 	{
-		PlayerController->PlayerCameraManager->SetManualCameraFade(static_cast<float>(HeadFade), FLinearColor::Black, /*bFadeAudio*/ false);
-		AppliedFade = HeadFade;
+		PlayerController->PlayerCameraManager->SetManualCameraFade(static_cast<float>(Fade), FLinearColor::Black, /*bFadeAudio*/ false);
+		AppliedFade = Fade;
 	}
 	if (Tuning.Tools.HeadsetVignette > 0.0 || Camera->PostProcessSettings.bOverride_VignetteIntensity)
 	{
@@ -963,6 +970,17 @@ void ASandboxPawn::BeginTake()
 		return;
 	}
 	bTakeWaitsForReset = false;
+	// In a headset the player starts the take where the session first put them, the head at arm's length before the character, the
+	// view black for a moment: a character put back where the player had walked to was put into the player's body and thrown (the fifth
+	// window of 28 November, Tools\play.ps1 -Demo -Walk -Room). The hands and the body are made anew there in the take's first frame.
+	if (TrackedSource && Rig && bHasStand)
+	{
+		const FTransform Placed = FSandboxLocomotion::PlaceHead(HeadLocal, HeadLocalRotation, StandPoint, StandYawDeg);
+		SetActorLocationAndRotation(Placed.GetLocation(), Placed.GetRotation());
+		Locomotion.Place(OriginTransform(), HeadLocal);
+		bPlacedForTake = true;
+		TakeFadeLeftS = Tuning.Tools.HeadsetTakeFadeS;
+	}
 	StartRecording();
 	bPlaceHands = true;
 	++Takes;

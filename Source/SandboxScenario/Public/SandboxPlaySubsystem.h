@@ -101,6 +101,15 @@ private:
 	void TickWalkDemo(ASandboxPawn& Player);
 	/** The checks of the walk, as a JSON object, and whether all of them passed. */
 	TSharedRef<FJsonObject> DescribeWalk(bool& bOutPass) const;
+	/**
+	 * -PlayDemoWalk with -PlayWalkRoom (Tools\play.ps1 -Demo -Walk -Room, on Tools\walk_room.json's room with the table): one frame of
+	 * the cases the walk to the character does not take (SandboxPlayWalkRoom.cpp): the stick inside its dead zone and just past it,
+	 * into a wall and along it, two snap turns at the wall, into the table and along it, to the character, a hand that takes hold of
+	 * its chest and the stick walking back with it held, and a new take asked for with both fists raised while the stick walks the
+	 * player to where the character stood.
+	 */
+	void TickWalkRoom(ASandboxPawn& Player);
+	TSharedRef<FJsonObject> DescribeWalkRoom(bool& bOutPass) const;
 
 	FString ScenarioFile;
 	FString RecordName;
@@ -170,6 +179,62 @@ private:
 		double FootMaxForceN = 0.0;
 	};
 	FWalkSeen Walk;
+	/** -PlayWalkRoom: the room's route instead of the walk to the character, and what it saw (TickWalkRoom). */
+	bool bDemoWalkRoom = false;
+	struct FRoomWalkSeen
+	{
+		bool bChecked = false;
+		FString Error;
+		/** Where the route found the wall it walks into (its face, x) and the table's near long side (y), by line traces of the room. */
+		double WallX = 0.0;
+		double TableEdgeY = 0.0;
+		/** The stick inside its dead zone, and just past it: how far it moved the player, and the fastest. */
+		double WalkedMark = 0.0;
+		double DeadZoneWalkedCm = -1.0;
+		double EdgeWalkedCm = -1.0;
+		double EdgeMaxSpeedCmS = -1.0;
+		/** Pressing into the wall and the table: frames held back, the most, the body's least gap to the wall's face, the view's darkening. */
+		int32 WallHeldFrames = 0;
+		double WallMostHeld = 0.0;
+		double WallLeastGapCm = TNumericLimits<double>::Max();
+		double WallMaxFade = 0.0;
+		int32 TableHeldFrames = 0;
+		double TableMaxFade = 0.0;
+		/** Sliding along the wall and the table: how far along in the second of the slide. */
+		FVector SlideStart = FVector::ZeroVector;
+		double WallSlideCm = 0.0;
+		double TableSlideCm = 0.0;
+		/** The snap turns at the wall. */
+		FVector HeadBeforeSnap = FVector::ZeroVector;
+		double YawBeforeSnapDeg = 0.0;
+		double SnapHeadOffCm = 0.0;
+		double SnapTurnsDeg[2] = { 0.0, 0.0 };
+		double HandsMaxSpeedAfterSnapMps = 0.0;
+		/** The way into the wall, and the hands' fastest speed that way after the turns. */
+		FVector WallNormal = FVector::ZeroVector;
+		double HandsMaxIntoWallMps = 0.0;
+		/** The grab and the walk back with the chest held: frames held, how far the chest came toward the player, the hand's largest gap. */
+		bool bTookHold = false;
+		int32 HeldWalkingFrames = 0;
+		int32 WalkingFrames = 0;
+		FVector ChestAtBack = FVector::ZeroVector;
+		double ChestDrawnCm = 0.0;
+		double HandMaxGapHeldCm = 0.0;
+		int32 SlipsBefore = 0;
+		int32 OverloadsBefore = 0;
+		int32 GripSlips = 0;
+		int32 GripOverloads = 0;
+		/** The new take asked for while walking: the frame it began, the character and the player's body after it. */
+		int32 TakesBefore = -1;
+		int32 TakeFrame = -1;
+		FVector SpawnPelvis = FVector::ZeroVector;
+		double PelvisOffSpawnCm = -1.0;
+		double BodyFromPelvisCm = -1.0;
+		double LeastBodyFromPelvisCm = TNumericLimits<double>::Max();
+		FString StateAfterTake;
+		double HeadFromStandCm = -1.0;
+	};
+	FRoomWalkSeen Room;
 
 	FScenarioSpec Spec;
 	FString OutDir;

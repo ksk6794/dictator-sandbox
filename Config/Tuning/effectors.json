@@ -46,7 +46,7 @@
       "strike_s": 0.15,
       "strike_speed_mps": 2,
       "strike_full_speed_mps": 4.5,
-      "mesh": 0,
+      "mesh": 1,
       "mesh_wrist_back_cm": 4.5,
       "mesh_palm_cm": 0,
       "mesh_open_base_deg": -22,
@@ -59,7 +59,7 @@
       "mesh_thumb_fist_deg": 35,
       "mesh_thumb_across_deg": 25,
       "mesh_close_s": 0.12,
-      "mesh_wrap": 0,
+      "mesh_wrap": 1,
       "mesh_wrap_finger_cm": 0.9,
       "mesh_fit": 0,
       "mesh_fit_skin_cm": 1.0

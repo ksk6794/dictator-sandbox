@@ -254,6 +254,12 @@ struct FSandboxToolTuning
 	/** In a headset: how long, s, and how strongly, 0 to 1, both controllers vibrate when a take begins. */
 	double HeadsetTakeBuzzS = 0.0;
 	double HeadsetTakeBuzzStrength = 0.0;
+	/**
+	 * In a headset: a new take puts the player back where the session first put them, the head at arm's length before the character
+	 * (the fifth window of 28 November 2026: a character put back where the player had walked to was put into the player's body and
+	 * thrown); the view is black as it is put there and clears over this long, s. 0: it clears at once.
+	 */
+	double HeadsetTakeFadeS = 0.0;
 	/** In a headset: how long, s, and how strongly, 0 to 1, a controller vibrates when one of its face buttons gives the body a command (R10). */
 	double HeadsetCommandBuzzS = 0.0;
 	double HeadsetCommandBuzzStrength = 0.0;

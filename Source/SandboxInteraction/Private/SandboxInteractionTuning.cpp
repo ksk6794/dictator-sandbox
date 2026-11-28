@@ -125,6 +125,7 @@ namespace
 		Visitor(FString(TEXT("tools.headset.haptic_full_n")), Tuning.Tools.HeadsetHapticFullN);
 		Visitor(FString(TEXT("tools.headset.take_buzz_s")), Tuning.Tools.HeadsetTakeBuzzS);
 		Visitor(FString(TEXT("tools.headset.take_buzz_strength")), Tuning.Tools.HeadsetTakeBuzzStrength);
+		Visitor(FString(TEXT("tools.headset.take_fade_s")), Tuning.Tools.HeadsetTakeFadeS);
 		Visitor(FString(TEXT("tools.headset.command_buzz_s")), Tuning.Tools.HeadsetCommandBuzzS);
 		Visitor(FString(TEXT("tools.headset.command_buzz_strength")), Tuning.Tools.HeadsetCommandBuzzStrength);
 		Visitor(FString(TEXT("tools.headset.kick")), Tuning.Tools.HeadsetKick);
@@ -356,6 +357,7 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("tools.headset.haptic_full_n"), Tools.HeadsetHapticFullN, 0.0, 10000.0, true, OutError) ||
 		!CheckRange(TEXT("tools.headset.take_buzz_s"), Tools.HeadsetTakeBuzzS, 0.0, 5.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.take_buzz_strength"), Tools.HeadsetTakeBuzzStrength, 0.0, 1.0, false, OutError) ||
+		!CheckRange(TEXT("tools.headset.take_fade_s"), Tools.HeadsetTakeFadeS, 0.0, 3.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.command_buzz_s"), Tools.HeadsetCommandBuzzS, 0.0, 5.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.command_buzz_strength"), Tools.HeadsetCommandBuzzStrength, 0.0, 1.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.kick"), Tools.HeadsetKick, 0.0, 1.0, false, OutError) ||

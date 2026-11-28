@@ -74,6 +74,8 @@ public:
 
 	/** Starts with the play space at Origin, at rest, and the body's target under the head (HeadLocation in tracking space). */
 	void Reset(const FTransform& Origin, const FVector& HeadLocation);
+	/** The same, keeping what the movement has done so far (a new take puts the player back; the session's totals go on). */
+	void Place(const FTransform& Origin, const FVector& HeadLocation);
 
 	/** One simulated frame. */
 	void Update(const FSandboxLocomotionInput& Input, const FSandboxToolTuning& Tools, float DeltaTime);

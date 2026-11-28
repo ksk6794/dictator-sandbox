@@ -119,7 +119,12 @@ void FSandboxTrackedTargetSource::UpdateHand(FHand& Hand, FName Effector, bool b
 	// hand flung after a snap would sweep 15 to 26 cm at the speed of a blow through whatever is near.)
 	const double StepS = DeltaTime > 0.0f ? DeltaTime : 0.0;
 	const double GapCm = Hand.bHasTarget ? FVector::Dist(Wanted.Location, Hand.Target.Location) : 0.0;
-	if (Hand.bHasTarget && !Hand.bCatchingUp && (!Hand.Last.bTracked || Motion.bJumped || GapCm > Tools.HeadsetMaxHandSpeedMps * 100.0 * StepS) && GapCm > UE_KINDA_SMALL_NUMBER && StepS > 0.0)
+	if (Motion.bPlaced)
+	{
+		// The play space was put elsewhere and the hands are made anew at their targets: nothing to catch up with.
+		Hand.bCatchingUp = false;
+	}
+	else if (Hand.bHasTarget && !Hand.bCatchingUp && (!Hand.Last.bTracked || Motion.bJumped || GapCm > Tools.HeadsetMaxHandSpeedMps * 100.0 * StepS) && GapCm > UE_KINDA_SMALL_NUMBER && StepS > 0.0)
 	{
 		// One step at the catch-up speed is no jump: a controller found again where it was lost is simply followed.
 		if (GapCm > (Tools.HeadsetCatchUpSpeedMps * 100.0 + Wanted.Velocity.Size()) * StepS)

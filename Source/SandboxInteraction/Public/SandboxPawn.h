@@ -295,6 +295,9 @@ private:
 	bool bNewTakePending = false;
 	bool bTakeWaitsForReset = false;
 	bool bPlaceHands = false;
+	/** In a headset: the play space was put back for a take (its hands then go to their controllers at once), and the take's fade left, s. */
+	bool bPlacedForTake = false;
+	double TakeFadeLeftS = 0.0;
 	int32 Takes = 0;
 	double GripsHeldS = 0.0;
 	bool bGripsArmed = true;

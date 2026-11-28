@@ -42,6 +42,12 @@ FTransform FSandboxLocomotion::PlaceHead(const FVector& HeadLocation, const FQua
 
 void FSandboxLocomotion::Reset(const FTransform& InOrigin, const FVector& HeadLocation)
 {
+	Place(InOrigin, HeadLocation);
+	Stats = FSandboxLocomotionStats();
+}
+
+void FSandboxLocomotion::Place(const FTransform& InOrigin, const FVector& HeadLocation)
+{
 	Origin = FTransform(InOrigin.GetRotation(), InOrigin.GetLocation());
 	Velocity = FVector::ZeroVector;
 	const FVector Head = Origin.TransformPositionNoScale(HeadLocation);
@@ -50,7 +56,6 @@ void FSandboxLocomotion::Reset(const FTransform& InOrigin, const FVector& HeadLo
 	bSnapArmed = true;
 	bSnapped = false;
 	HeldBack = 0.0;
-	Stats = FSandboxLocomotionStats();
 }
 
 void FSandboxLocomotion::Update(const FSandboxLocomotionInput& Input, const FSandboxToolTuning& Tools, float DeltaTime)

@@ -1,0 +1,68 @@
+# The fifth unattended window, 28 to 29 November 2026 (the owner away, full delegation)
+
+Start 22:39:36 (Get-Date), the end 08:39:36 on 29 November; from 07:39 only the close; `bench.ps1 -Hashes` begun by 07:59 at the
+latest. The clock is read at every change of stage and written here, from `Get-Date` only.
+
+The owner's task of 28 November (night): ten hours alone, with every decision delegated (the owner's open ones, 79, 83, 80 to 82, 84,
+85, 46, 72, 58, 37, 30/31/33/34, and the audit's candidates), each taken by the data, the project and the goal and written into
+`docs/active-ragdoll.md`, section 10, as "taken under the owner's delegation of 28 November (night)", with the options turned down and
+the figures. A decision that switches something on in the files: `suite.ps1 -SaveBaseline <step>` before; after it every measurement a
+written claim rests on (the suite, the push matrix, the knockdowns and `-ByHand`, the stands on three seeds plain, `-Near 70`, `-PressN
+300`, `-HoldHands 1` and `2`, `natural.ps1 -Quick`, the compliance table, the grab's pulls) and a film pair of the most telling
+scenario; worse on a figure only with the reason written. **A commit to `main` after every finished step** (build, tests, the suite,
+every moved hash explained here, the documents and this journal up to date; the patch in `Saved\Backups\` first; the message in English
+with the key figures; nothing unfinished; at least one commit every 1 to 1.5 hours). Not delegated: the headset (no `-VR`, SteamVR not
+touched), push, purchases.
+
+The order: (1) the owner's session in the headset in the morning made ready: the movement in the room checked without the headset on
+the set of switches the owner will go in with, the code of the head and the sticks walked through for the cases the made-up headset
+does not take (the stick at its dead zone's edge, along a wall and the furniture, a turn at a wall, walking while holding the body, a
+new take while walking), what is found put right; what is on for the session decided and switched on in the files; the session's page
+(https://claude.ai/artifact/XatvKGwU2Ru7fJ3KE1ASYh) with one command, a list of what to try and what should happen, how to record a
+take, and the check before the start; a commit. (2) The owner's open decisions under the delegation, 79 with 83 first, each with its
+measurements and a film pair, a commit after each or each group. (3) Section 8: the rest of item 5 (the M4 scenarios into the suite,
+the throw while rising, the desktop's verbs, the throw's energy limit), item 6 (the toes), item 7 (R4: the plan, its steps behind
+switches, measurements, videos; switched on by the data). Then the close.
+
+The lessons kept: no build and no edit of `Config\Tuning` while runs go; a film pair always with `-Tag`; in PowerShell a comma binds
+before a plus; nothing written in the documents that a run has not checked; a new user of a limb is run on the scenarios of every user
+it takes the limb from; a figure from one seed is luck; names of scenarios outside the suite marked `<!-- planned: ... -->`; a film
+looked at before a behaviour is called natural.
+
+## Stages
+
+| Stage | What | Read of `docs/pitfalls.md` |
+| --- | --- | --- |
+| 1 | The headset session made ready: the walk checked on the session's switches; the cases the made-up headset does not take, as a second route of the made-up headset in the room with the furniture and as unit tests of `FSandboxLocomotion`; what is found put right; the switches for the session decided and switched on; the page; a commit | the session, recordings and the headset; hands, the grab and blows; PowerShell, scripts and building |
+| 2 | The owner's decisions under the delegation: 79 and 83 together, then 80 to 82, 84, 85, 46, 72, 58, 37, 30/31/33/34, the audit's candidates | falls and the get-up; muscles, poses and the standing body; measuring, runs and tests |
+| 3 | Section 8: item 5's rest, item 6, item 7 (R4) | muscles, poses and the standing body; solver; falls and the get-up; hands, the grab and blows |
+| Close | build, tests, the suite against the last baseline, check-links; `bench.ps1 -Hashes -Label w5 -Against <last baseline>` (by 07:59); the bootstrap; an independent reading of the window's whole diff from `d3dd885` (the code, not the account), its findings put right; the Claude Docs tabs; a page with the window's videos; the memory; the final commit, the tree clean; the report in Russian | |
+
+## Journal
+
+- 22:39:36 start, tree clean at `d3dd885`; read: CLAUDE.md, PRD Status, section 8 and section 10's open decisions, `docs/testing.md`
+  from "The authority after an attempt" to "M4's verbs of the grab as scenarios", `docs/recon/window4_plan.md`,
+  `docs/recon/audit_switches.md` (its last section), `docs/fast-checks.md` sections 11 and 12, the memory; `docs/pitfalls.md`, the
+  session, recordings and the headset. 22:40 the pool (8 processes). 22:41 to 22:44 `record-replay.ps1 -Walk` (7 of 7, the walk's nine
+  checks) and `-Takes` (3 of 3) on the files as they are.
+- 22:45 to 22:50 the head's and the sticks' code read (`FSandboxLocomotion`, `FSandboxTrackedTargetSource`, `ASandboxPawn::UpdateHeadset`,
+  the take, `USandboxPlaySubsystem::ResetCharacter`); a second route of the made-up headset written for what its walk does not take
+  (`TickWalkRoom`, `play.ps1 -Demo -Walk -Room`, `Tools\walk_room.json`). 22:50 build OK; the first run: 8 of 10, the take while walking
+  put the character into the player's body (7.3 cm; thrown 155 cm, lying), and the hands came off the wall at 2.11 m/s after the turns.
+- 22:51 to 22:55 put right: a take in a headset puts the player back where the session put them (`BeginTake`, `FSandboxLocomotion::Place`,
+  `FSandboxPlaySpaceMotion::bPlaced`, `tools.headset.take_fade_s` 0.3, decision 86); the route turns at rest and holds the hands' speed
+  into the wall (0.34 m/s; 2.13 in all, coming off it: no blow). 22:55 the route 10 of 10.
+- 22:56 the baseline `w5_before` (220 of 220; every hash of `audit_before`). 22:57 to 23:01 the check set with `getup.strict_release` 1 and
+  `fall.crouch` 1 (`w5_s7983`): 7 of 7 tools, the suite's twelve hits while rising moved and nothing else, the matrix, the knockdowns, the
+  pulls and the compliance table every run the same as the bench `w4` (`docs/recon/window5/compare_bench_runs.ps1`), the scorecard every
+  row as at 0 (`compare_natural.ps1`), the stand 150 and 143. 23:02 to 23:11 the stands with a viewer, pressed, held by one and two hands
+  and the knockdowns by hand with both (`docs/recon/window5/stands.ps1`): every figure as at 0.
+- 23:11 decisions 79 and 83 taken, (a) both; 80, 81 and 84 confirmed on, 82 kept at 0 (the session's set); switched on in the files
+  (`getup.strict_release`, `fall.crouch`, `effectors.hand.mesh`, `mesh_wrap`, `tools.headset.kick`).
+- 23:12 to 23:14 on the files (`docs/recon/window5/session_checks.ps1`): the suite 220 of 220, the same twelve moved with the hashes of the
+  `-Tune` run; the walk 18 of 18 with the foot, ten checks; the takes 3 of 3; the room's route 10 of 10; the self-test 15 of 15; the grab's
+  demo OK. Baseline `w5_session`. 23:15 film pair `w5_d7983_trunk` (0 on the left): on the right one hand to the floor, the body folds onto
+  its knees and forearms and rolls onto its side, the arms over the trunk. 23:16 to 23:18 the documents (decisions 79 to 84 and 86 in
+  section 10, `docs/testing.md`, PRD Status, CLAUDE.md, the tuning README, a pitfall); the session's page
+  (https://claude.ai/artifact/XatvKGwU2Ru7fJ3KE1ASYh) rewritten: the check before the start, one command, what is on, the controls, fourteen
+  things to try with what should happen, how to record and read a take. 68 tests; `LINKS OK`. Stage 1 committed (below).

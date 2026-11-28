@@ -93,6 +93,7 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	bDemoTakes = !bSmoke && FParse::Param(FCommandLine::Get(), TEXT("PlayDemoTakes"));
 	bDemoGrab = !bSmoke && !bDemoTakes && FParse::Param(FCommandLine::Get(), TEXT("PlayDemoGrab"));
 	bDemoWalk = !bSmoke && !bDemoTakes && !bDemoGrab && FParse::Param(FCommandLine::Get(), TEXT("PlayDemoWalk"));
+	bDemoWalkRoom = bDemoWalk && FParse::Param(FCommandLine::Get(), TEXT("PlayWalkRoom"));
 	bDemo = !bSmoke && (bDemoTakes || bDemoGrab || bDemoWalk || FParse::Param(FCommandLine::Get(), TEXT("PlayDemo")));
 	bRecordFromStart = FParse::Value(FCommandLine::Get(), TEXT("Record="), RecordName) && !RecordName.IsEmpty() && !bDemo && !bSmoke;
 	bPerception = FParse::Param(FCommandLine::Get(), TEXT("PlayPerception"));
@@ -707,6 +708,11 @@ void USandboxPlaySubsystem::TickDemo()
 		}
 		return;
 	}
+	if (bDemoWalkRoom)
+	{
+		TickWalkRoom(*Player);
+		return;
+	}
 	if (bDemoWalk)
 	{
 		TickWalkDemo(*Player);
@@ -1118,7 +1124,13 @@ void USandboxPlaySubsystem::FinishDemo()
 {
 	bool bPass = LastRecordingError.IsEmpty() && !LastRecordingScenario.IsEmpty();
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
-	if (bDemoWalk)
+	if (bDemoWalkRoom)
+	{
+		bool bWalkPass = false;
+		Root->SetObjectField(TEXT("walk"), DescribeWalkRoom(bWalkPass));
+		bPass = bPass && bWalkPass;
+	}
+	else if (bDemoWalk)
 	{
 		bool bWalkPass = false;
 		Root->SetObjectField(TEXT("walk"), DescribeWalk(bWalkPass));

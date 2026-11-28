@@ -7942,6 +7942,46 @@ their outcomes being R4's to change. Films (front camera): `Saved\Films\w4_yank_
   not: no setting of today's stepping keeps up with a pull along a walk (as CLAUDE.md has it, a single failed run that changes with a setting
   is no finding); R4's legs that follow a pull are the answer.
 
+### The session in the headset made ready (28 to 29 November, night, the owner away; the fifth window)
+
+The plan and its journal: `docs/recon/window5_plan.md`, stage 1. On the files as they were (`d3dd885`): `record-replay.ps1 -Walk` 7 of 7
+comparisons, the walk's nine checks; `-Takes` 3 of 3.
+
+- **What the made-up headset's walk does not take**, read in `FSandboxLocomotion`, `FSandboxTrackedTargetSource`, `FSandboxXRControllers` and
+  `ASandboxPawn::UpdateHeadset`, and made a second route of it, `play.ps1 -Demo -Walk -Room` (`USandboxPlaySubsystem::TickWalkRoom`, on
+  `Tools\walk_room.json`: the room with the table, the character standing at 150, -150 away from it; ten checks). On the first run: the stick
+  at 0.14 (the dead zone 0.15) for 0.5 s moves nothing; at 0.20 it creeps, 4.1 cm in 0.5 s at 0.082 m/s at most, its share of the full
+  speed; into the wall the body is held back in 90 of 90 frames, by 99%, its surface at the wall's face (0.00 cm), the view not darkened;
+  along the wall 84 cm in 1 s; into the table's side 60 of 60 frames held back, along it 84 cm; a hand that takes hold of the chest while
+  the stick walks back 1 s: held in 90 of 90 frames, no slip, the chest drawn 74 cm, the hand 49 cm behind its target at most (the grip's
+  slip is 45 cm for 0.25 s: the effort shows as the lag). **Two findings.** (1) A new take while the player stood where the character is
+  put back: the character was put 7.3 cm from the player's body, thrown 155 cm and lay; the player walks in the room since FR-42, and
+  the take put back only the character. Put right: in a headset a take puts the player back where the session first put them, the head
+  at arm's length before the character and facing it (`ASandboxPawn::BeginTake`, `FSandboxLocomotion::Place`, which keeps the session's
+  totals), the hands made anew at their controllers without a catch-up (`FSandboxPlaySpaceMotion::bPlaced`), and the view black for 0.3
+  s, clearing (`tools.headset.take_fade_s`, new). After it: the player's body 76 cm from the new character, the character 0.7 cm from where
+  it was put and standing 1.5 s later. (2) Two snap turns at the wall: a hand pressed on the wall (its controller beyond it) comes off it at
+  2.13 m/s as a turn carries its target away, the spring's cap over its damping; that is away from the wall, 0.34 m/s into it at most: no
+  blow. Left as it is; the check holds the speed into the wall. (The first run's turns came 10 frames after the slide, its motion still
+  easing: the head moved 0.43 cm; the route turns at rest since, as the walk to the character does.)
+- **Decisions 79 and 83 together, measured before they were switched on** (`-Tune "getup.strict_release=1,fall.crouch=1"`; the check set
+  `w5_s7983` and `docs/recon/window5/stands.ps1`): the suite 220 of 220, twelve moved against `w5_before` (`command_hit_interrupted`,
+  `getup_hit_strong`, `getup_phase_crouch_hit`, `_rise_hit`, `_sit_hit`, `getup_pressed`, `getup_pressed_two_hands`, `getup_roll_hit`,
+  `protect_hit_rising_head`, `_legs`, `_trunk`, `protect_phase_lowering_hit`: each a hit while rising, the twelve of the fourth window);
+  the push matrix's 160 runs, the knockdowns' 8, the grab's 101 runs and the compliance table's 48 with the hashes of the bench `w4`
+  (`docs/recon/window5/compare_bench_runs.ps1`); the scorecard every row as at 0 (`compare_natural.ps1`, against `w4_off`); the stand on
+  three seeds 150 standing, 143 at the first attempt; with a viewer at 70 cm 150, 92, none begun afraid with it near, 50 lay covered on
+  each seed, the heads down at 1.86, 0.89 and 0.64 m/s at most; pressed by 300 N 149, 91, 34, 32 and 32 stood under the press; held by one
+  hand 149, 33, grips off by themselves 14, 15 and 14, bodies that pulled free 11, 12 and 10; by two hands 149, none pulled free; the
+  knockdowns by hand 8 of 8, the slowest at rest 2.53 s: every figure as at 0. The 90 hits while rising are the fourth window's table
+  (`1, 1`: the head's median 2.07 m/s, 36 over 2.0, 11 over 3.2, against 2.29, 44 and 7 at `0, 0`).
+- **The session's set switched on in the files** (decisions 79, 83, 80, 81, 84): the suite 220 of 220, the same twelve moved with the
+  same hashes as under `-Tune` (the hand's mesh, its fingers' wrap and the headset's foot change no scenario); `record-replay.ps1 -Walk` 18
+  of 18 comparisons with the foot's, the walk's ten checks; `-Takes` 3 of 3; the room's route 10 of 10; `play.ps1 -Smoke` 15 of 15;
+  `play.ps1 -Demo -Grab` OK. Film pair `Saved\Films\w5_d7983_trunk\pair.mp4` (`protect_hit_rising_trunk` from 3.7 s, 0 on the left): on the
+  right, struck into the chest from behind as it kneels, one hand goes to the floor, the body folds onto its knees and forearms and rolls
+  onto its side with the arms over the trunk.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
