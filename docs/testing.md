@@ -7911,9 +7911,7 @@ in the median, 8 within C29's 0.20 to 0.45 s (2 before it: the upper arm and the
 0.80 s: the upper arm pulled forward and back, the forearm, the hand and the calf pulled forward, the hand pulled back); the centre of mass
 9.6 to 44.8 cm outside the support at its worst. C28, the 4 m/s row: 1 of 31 falls. (The window before read 2 falls of 93 from an older run of the tool.)
 
-### M4's verbs of the grab as scenarios (28 November, late evening; not in the suite)
-
-<!-- planned: grab_yank_arm_fast grab_pull_along_wrist grab_throw_standing grab_throw_lying -->
+### M4's verbs of the grab as scenarios (28 November, late evening; in the suite since 29 November, the fifth window)
 
 `docs/recon/window4/m4_verbs.ps1` writes three scenarios by M4's plan to `docs/recon/window4/m4/` (the hands take hold where the pull
 table's probing hand rested) and runs them twice through one sweep (the same hashes both times); they join the suite with the owner's word,
@@ -7997,6 +7995,16 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   `w5_d72`. Film pair `Saved\Films\w5_d72_ankles\pair.mp4`; a sheet at 2.6 to 9 s (`drag_lying_ankles_still` with it on, side camera): the
   knees drawn up while dragged, a leg kicks free at 3.6 to 3.9 s, the other follows, the body rolls onto its side with the arms over the
   head and stands by 9 s.
+- **M4's grab verbs in the suite** (section 8, item 5's rest; the fourth window's four from `docs/recon/window4/m4/` and a fifth): a hand
+  that holds is now an input of the energy watch, as one that touches is (`UScenarioRunnerSubsystem`: a grab passes bodies and touches
+  nothing, but its pull put 83.5 J into `grab_throw_lying`'s body and failed its 40 J; measuring only, every hash kept): the lying throw
+  14.2 J. `grab_throw_rising` (new, `docs/recon/window5/make_throw_rising.ps1`): the body laid on its back gets up; in its crouch both
+  hands come to its back from above 8 cm either side of the chest, take hold at 4.04 s, swing it 50 cm sideways and 20 cm up in 0.3 s
+  and open: the attempt given up, thrown onto its side and front, down at 5.3 s, up again at 6.8 s, standing at 9.3 s (31.6 J, two
+  grabs; sheet `Saved\Films\grab_throw_rising\sheet.png`). `grab_pull_along_wrist` is in the suite with a `known_failure` until R4 (C29:
+  today's body falls after two steps). The suite 224 of 225 with that known failure; the 220 of `w5_d72` with their hashes; each of the
+  five twice with the same hashes (sweep `w5_m4`); baseline `w5_m4`. The grab's 93 pulls: "most energy gained" 0.0 J instead of 14.0
+  (every pull is a held one now), every run's hashes and the rest of the line as before.
 - **Decision 87, the audit's candidates:** `getup.hold_chain_falloff` and `getup.hold_sum` taken out and `getup.hit_overflow` folded (the files
   had 0, 0 and 1): every hash of the suite kept (the same run as the struggle's: no other scenario moved); 68 tests with `ChainHolds`'s
   falloff cases taken out.

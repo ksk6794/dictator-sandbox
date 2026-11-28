@@ -314,7 +314,9 @@ the owner wants it (decision 54 put R3 before it).
    them, outside M4, the fall from a crouch after an attempt given up that decision 79's measurements found, `fall.crouch`, on since 29
    November with decision 79's level 1 (decision 83). **The fifth window (29 November, night, `docs/recon/window5_plan.md`):** the
    headset's movement checked without a person in the room with the table (`play.ps1 -Demo -Walk -Room`), a take in the headset that puts
-   the player back (decision 86), the session's set switched on.
+   the player back (decision 86), the session's set switched on; the yank, the pull along and the throws standing, lying and
+   rising in the suite, a hand that holds counted as an input of the energy watch (the throws' 40 J), the pull along failing on purpose
+   until R4. Left of item 5: the desktop's verbs and locomotion, part 4's things in the hand, part 6 in the headset.
 6. **The toes, yes or no** (N8 D, decision 8), so that R4's new tables are measured on the asset that stays.
 7. **R4**, the soft upright body, with a new baseline and new tables (the pull table and the sweep table among them, decision 40);
    **R8**, the learned controller, as a spike beside it.

@@ -77,3 +77,9 @@ looked at before a behaviour is called natural.
   the five struggle scenarios expect no tuning change, the two still drags switch it off themselves. 23:36 build OK, 68 tests; the suite 220
   of 220, eight drags moved against `w5_session` with the `-Tune` run's hashes, the still drags back to theirs; baseline `w5_d72`. The
   session's page: the struggle on. 23:38 the documents; `LINKS` caught a bare `hit_overflow` read as a scenario name (marked removed).
+  23:40 stage 2 committed, `a5ff144`.
+- 23:40 to 23:46 stage 3, item 5's rest: the four M4 grab scenarios copied into `Scenarios\`, a fifth written (`grab_throw_rising`,
+  `make_throw_rising.ps1`); a hand that holds made an input of the energy watch (the lying throw's 83.5 J were the hands'); build OK; the
+  five twice (`w5_m4`): the same hashes, the lying throw 14.2 J, the rising throw thrown onto its side and front and standing at 9.3 s (a
+  sheet looked at), the pull along falling (marked `known_failure` until R4); the suite 224 of 225, the 220 of `w5_d72` with their
+  hashes; baseline `w5_m4`; the grab's pulls "most energy gained" 0.0 J (14.0), all else the same; 68 tests; `LINKS OK`.

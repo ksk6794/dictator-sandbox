@@ -1,0 +1,242 @@
+{
+    "name":  "grab_throw_rising",
+    "duration_s":  22,
+    "body":  {
+                 "mesh":  "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+                 "physics_asset":  "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+                 "attached_meshes":  [
+                                         "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+                                     ],
+                 "control":  "active",
+                 "get_up":  true,
+                 "location_cm":  [
+                                     0,
+                                     90,
+                                     0
+                                 ],
+                 "laid_deg":  0
+             },
+    "events":  [
+                   {
+                       "t":  0.5,
+                       "type":  "effector",
+                       "effector":  "hand_left",
+                       "path":  [
+                                    {
+                                        "t":  0,
+                                        "location_cm":  [
+                                                            -18,
+                                                            115,
+                                                            95
+                                                        ],
+                                        "grip":  0
+                                    }
+                                ]
+                   },
+                   {
+                       "t":  0.5,
+                       "type":  "effector",
+                       "effector":  "hand_right",
+                       "path":  [
+                                    {
+                                        "t":  0,
+                                        "location_cm":  [
+                                                            18,
+                                                            115,
+                                                            95
+                                                        ],
+                                        "grip":  0
+                                    }
+                                ]
+                   },
+                   {
+                       "t":  3.8,
+                       "type":  "effector",
+                       "effector":  "hand_left",
+                       "at_bone":  "spine_04",
+                       "follow_bone_s":  0.25,
+                       "path":  [
+                                    {
+                                        "t":  0,
+                                        "location_cm":  [
+                                                            -18,
+                                                            115,
+                                                            95
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.15,
+                                        "location_cm":  [
+                                                            -8,
+                                                            0,
+                                                            4
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.2,
+                                        "location_cm":  [
+                                                            -8,
+                                                            0,
+                                                            -1
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.25,
+                                        "location_cm":  [
+                                                            -8,
+                                                            0,
+                                                            -1
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.35,
+                                        "location_cm":  [
+                                                            -8,
+                                                            0,
+                                                            -1
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.5,
+                                        "location_cm":  [
+                                                            12,
+                                                            0,
+                                                            7
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.65,
+                                        "location_cm":  [
+                                                            42,
+                                                            0,
+                                                            19
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.7,
+                                        "location_cm":  [
+                                                            42,
+                                                            0,
+                                                            19
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  1.2,
+                                        "location_cm":  [
+                                                            42,
+                                                            0,
+                                                            110
+                                                        ],
+                                        "grip":  0
+                                    }
+                                ]
+                   },
+                   {
+                       "t":  3.8,
+                       "type":  "effector",
+                       "effector":  "hand_right",
+                       "at_bone":  "spine_04",
+                       "follow_bone_s":  0.25,
+                       "path":  [
+                                    {
+                                        "t":  0,
+                                        "location_cm":  [
+                                                            18,
+                                                            115,
+                                                            95
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.15,
+                                        "location_cm":  [
+                                                            8,
+                                                            0,
+                                                            4
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.2,
+                                        "location_cm":  [
+                                                            8,
+                                                            0,
+                                                            -1
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.25,
+                                        "location_cm":  [
+                                                            8,
+                                                            0,
+                                                            -1
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.35,
+                                        "location_cm":  [
+                                                            8,
+                                                            0,
+                                                            -1
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.5,
+                                        "location_cm":  [
+                                                            28,
+                                                            0,
+                                                            7
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.65,
+                                        "location_cm":  [
+                                                            58,
+                                                            0,
+                                                            19
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  0.7,
+                                        "location_cm":  [
+                                                            58,
+                                                            0,
+                                                            19
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  1.2,
+                                        "location_cm":  [
+                                                            58,
+                                                            0,
+                                                            110
+                                                        ],
+                                        "grip":  0
+                                    }
+                                ]
+                   }
+               ],
+    "expect":  {
+                   "end_state":  "standing",
+                   "min_get_ups":  1,
+                   "effector_grabs":  2,
+                   "max_grab_stretch_cm":  3,
+                   "max_joint_stretch_cm":  3,
+                   "max_grab_force_n":  600,
+                   "max_energy_gain_j":  40
+               }
+}

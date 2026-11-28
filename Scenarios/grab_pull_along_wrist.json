@@ -1,0 +1,103 @@
+{
+    "name":  "grab_pull_along_wrist",
+    "known_failure":  "C29 (FR-45): pulled along 2 m at walking pace by the wrist, today's body leans, takes two steps and falls sideways; its legs that follow a pull are R4's (docs/active-ragdoll.md, section 8, item 7; decision 40). Until R4 is switched on.",
+    "duration_s":  11,
+    "body":  {
+                 "mesh":  "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+                 "physics_asset":  "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+                 "attached_meshes":  [
+                                         "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+                                     ],
+                 "location_cm":  [
+                                     0,
+                                     0,
+                                     0
+                                 ],
+                 "control":  "active"
+             },
+    "events":  [
+                   {
+                       "t":  0,
+                       "type":  "console",
+                       "command":  "Sandbox.Tune effectors.hand.grab=1"
+                   },
+                   {
+                       "t":  3,
+                       "type":  "effector",
+                       "effector":  "hand_right",
+                       "path":  [
+                                    {
+                                        "t":  0,
+                                        "location_cm":  [
+                                                            77.47,
+                                                            4.13,
+                                                            77.27
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.5,
+                                        "location_cm":  [
+                                                            30.97,
+                                                            4.13,
+                                                            77.27
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  0.9,
+                                        "location_cm":  [
+                                                            30.97,
+                                                            4.13,
+                                                            77.27
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  1,
+                                        "location_cm":  [
+                                                            30.97,
+                                                            4.13,
+                                                            77.27
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  3,
+                                        "location_cm":  [
+                                                            230.97,
+                                                            4.13,
+                                                            77.27
+                                                        ],
+                                        "grip":  1
+                                    },
+                                    {
+                                        "t":  3.1,
+                                        "location_cm":  [
+                                                            230.97,
+                                                            4.13,
+                                                            77.27
+                                                        ],
+                                        "grip":  0
+                                    },
+                                    {
+                                        "t":  3.6,
+                                        "location_cm":  [
+                                                            270.97,
+                                                            4.13,
+                                                            77.27
+                                                        ],
+                                        "grip":  0
+                                    }
+                                ]
+                   }
+               ],
+    "expect":  {
+                   "effector_grabs":  1,
+                   "fell":  false,
+                   "max_grab_stretch_cm":  3,
+                   "max_joint_stretch_cm":  3,
+                   "max_grab_force_n":  600,
+                   "max_energy_gain_j":  40
+               }
+}

@@ -1183,13 +1183,15 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		FinalPotentialJ = PotentialJ;
 		ComFinalCm = FSandboxBodyProbe::CenterOfMass(Bodies);
 
-		// A hand that touched something in this step fed or drained the body, as a scripted impulse does.
+		// A hand that touched something in this step fed or drained the body, as a scripted impulse does; and so did one that holds
+		// something (a grab passes bodies and touches nothing, but it pulls: a throw's hands put 80 J into a lying body, the fifth
+		// window of 28 November, and the limit is for energy nobody put in).
 		if (EffectorRig)
 		{
 			int32 ContactFrames = 0;
 			for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
 			{
-				ContactFrames += Effector->GetStats().ContactFrames;
+				ContactFrames += Effector->GetStats().ContactFrames + Effector->GetStats().GrabFrames;
 			}
 			bInputPending |= ContactFrames != SeenEffectorContactFrames;
 			SeenEffectorContactFrames = ContactFrames;

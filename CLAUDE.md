@@ -18,8 +18,9 @@ behind switches at 0, R10 on to the automatic part of its gate; the audit done; 
 delegated (`docs/recon/window5_plan.md`), the session's set switched on: the audit's authority rule after an attempt
 (`getup.strict_release` 1, decision 79) with the fall from a crouch (`fall.crouch` 1, 83), the player's visible hands with fingers
 (80, 81), the kick in the headset by Y (84), a take in the headset that puts the player back (86), the struggle when dragged (72);
-the rest of the owner's open decisions confirmed or taken (46, 85, 58, 37, 30/31/33/34, the audit's candidates as 87); the suite 220
-of 220, 68 unit tests, baseline `w5_d72`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
+the rest of the owner's open decisions confirmed or taken (46, 85, 58, 37, 30/31/33/34, the audit's candidates as 87); M4's grab
+verbs in the suite (the yank, the pull along, three throws); the suite 224 of 225 (the pull along fails on purpose until R4), 68 unit
+tests, baseline `w5_m4`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
 Everything is driven from the command line. Do not rely on the Unreal Editor GUI.
