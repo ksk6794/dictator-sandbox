@@ -529,6 +529,7 @@ bool UScenarioRunnerSubsystem::SpawnEffectors(UWorld& World, FString& OutError)
 			return false;
 		}
 		EffectorFirstContactFrame.Add(-1);
+		EffectorGrabLeads.AddDefaulted();
 		EffectorTracks.AddDefaulted();
 	}
 	if (Recorded)
@@ -901,6 +902,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 				EffectorFirstContactFrame[Index] = FrameIndex;
 			}
 			TrackEffector(Index, *Effectors[Index], Transform.GetLocation(), Bodies);
+			TrackGrabLead(Index, *Effectors[Index]);
 		}
 		PreviousBodies = Bodies;
 	}
@@ -1384,6 +1386,63 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		}
 
 		Checkpoints.Add(MakeCheckpoint(SimTimeS, FrameIndex, Bodies, Bones));
+	}
+}
+
+void UScenarioRunnerSubsystem::TrackGrabLead(int32 Index, const USandboxEffectorComponent& Effector)
+{
+	// C28 (docs/natural-body.md, its arm_lead_s): along the way the hand's target went since the grab began, when the held body first went
+	// 10 cm and the chest 5 cm. Read only: positions of bodies, no query of the world.
+	constexpr double HeldLeadCm = 10.0;
+	constexpr double ChestLeadCm = 5.0;
+	constexpr double WayFromCm = 2.0;
+	if (!EffectorGrabLeads.IsValidIndex(Index) || !Ragdoll)
+	{
+		return;
+	}
+	FGrabLead& Lead = EffectorGrabLeads[Index];
+	USkeletalMeshComponent* Mesh = Ragdoll->GetBodyMesh();
+	const bool bHolds = Mesh && Effector.IsGrabbing() && Effector.GetGrabbedComponent() == Mesh;
+	if (Lead.bDone || (!bHolds && !Lead.bActive))
+	{
+		return;
+	}
+	if (!bHolds)
+	{
+		Lead.bActive = false;
+		Lead.bDone = true;
+		return;
+	}
+	const FBodyInstance* Held = Mesh->GetBodyInstance(Effector.GetGrabbedBone());
+	const FBodyInstance* Chest = Mesh->GetBodyInstance(TEXT("spine_04"));
+	if (!Held || !Chest || !Held->IsValidBodyInstance() || !Chest->IsValidBodyInstance())
+	{
+		return;
+	}
+	const double NowS = FrameIndex * FixedDt;
+	if (!Lead.bActive)
+	{
+		Lead.bActive = true;
+		Lead.Bone = Effector.GetGrabbedBone();
+		Lead.BoneStart = Held->GetCOMPosition();
+		Lead.ChestStart = Chest->GetCOMPosition();
+		Lead.TargetStart = Effector.GetTarget().Location;
+		Lead.StartS = NowS;
+		return;
+	}
+	const FVector Way = Effector.GetTarget().Location - Lead.TargetStart;
+	if (Way.Size() < WayFromCm)
+	{
+		return;
+	}
+	const FVector Along = Way.GetSafeNormal();
+	if (Lead.BoneMovedS < 0.0 && FVector::DotProduct(Held->GetCOMPosition() - Lead.BoneStart, Along) >= HeldLeadCm)
+	{
+		Lead.BoneMovedS = NowS - Lead.StartS;
+	}
+	if (Lead.ChestMovedS < 0.0 && FVector::DotProduct(Chest->GetCOMPosition() - Lead.ChestStart, Along) >= ChestLeadCm)
+	{
+		Lead.ChestMovedS = NowS - Lead.StartS;
 	}
 }
 
@@ -3709,6 +3768,18 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetNumberField(TEXT("max_grab_force_n"), Stats.MaxGrabForceN);
 			Entry->SetField(TEXT("mean_grab_force_n"), Stats.GrabFrames > 0 ? Number(Stats.GrabForceSumN / Stats.GrabFrames) : Null());
 			Entry->SetBoolField(TEXT("grabbing_at_end"), Effector->IsGrabbing());
+			// C28: the first grab of the character, and when the held body went 10 cm and the chest 5 cm the hand's way.
+			if (EffectorGrabLeads.IsValidIndex(Index) && (EffectorGrabLeads[Index].bActive || EffectorGrabLeads[Index].bDone))
+			{
+				const FGrabLead& Lead = EffectorGrabLeads[Index];
+				const TSharedRef<FJsonObject> LeadJson = MakeShared<FJsonObject>();
+				LeadJson->SetStringField(TEXT("bone"), Lead.Bone.ToString());
+				LeadJson->SetNumberField(TEXT("start_s"), Lead.StartS);
+				LeadJson->SetField(TEXT("bone_moved_s"), Lead.BoneMovedS >= 0.0 ? Number(Lead.BoneMovedS) : Null());
+				LeadJson->SetField(TEXT("chest_moved_s"), Lead.ChestMovedS >= 0.0 ? Number(Lead.ChestMovedS) : Null());
+				LeadJson->SetField(TEXT("arm_lead_s"), Lead.BoneMovedS >= 0.0 && Lead.ChestMovedS >= 0.0 ? Number(Lead.ChestMovedS - Lead.BoneMovedS) : Null());
+				Entry->SetObjectField(TEXT("grab_lead"), LeadJson);
+			}
 			Entry->SetNumberField(TEXT("contact_impulse_ns"), Stats.ContactImpulseNs);
 			Entry->SetNumberField(TEXT("max_contact_force_n"), Effector->GetMaxContactForceN());
 			Entry->SetNumberField(TEXT("final_contact_force_n"), Effector->GetContactForceN());

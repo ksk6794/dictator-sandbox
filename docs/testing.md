@@ -8019,6 +8019,20 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   225, against `w5_m4` `strike_punch_torso` and `strike_kick_torso` moved, `strike_punch_belly_falls` renamed `strike_punch_belly_steps`
   (expecting no fall, standing); baseline `w5_r4s1`. Film pair `Saved\Films\w5_r4_belly\pair.mp4` (side camera; 0 on the left); a sheet
   at 2.9 to 6 s: struck at 3.1 s, the body steps back, doubles over with its hands at the belly and straightens by 6 s.
+- **R4, a person's neck and wrist (C4) and the forearm's and hand's caps (C5) by the joints' scales alone, measured and not taken**
+  (`-Tune "muscles.joints.neck_01.stiffness_scale=0.6,muscles.joints.head.stiffness_scale=0.6,muscles.joints.hand.stiffness_scale=0.25,muscles.joints.hand.max_torque_scale=0.31,muscles.joints.lowerarm.max_torque_scale=0.64"`:
+  the neck 24 N*m/rad, the wrist 10, the hand's cap 25 N*m and the forearm's 51, the people's figures). On nine scenarios (sweep
+  `w5_r4_c45`, the neck and the wrist apart and together) every one passed; on the whole set (check set `w5_r4s2`, `stands.ps1`): the suite
+  4 of 225 failing, the knockdowns 7 of 8 by blows and by hand (one rests after 3.2 and 4.6 s), the stand 149 and 139 at the first
+  attempt (150, 143), with a viewer 149 and 90, pressed 148 and 83 (149, 91), held by one hand 147 and 28 (149, 33), the scorecard 2
+  criteria within their limits (5). A person's springs without the weight carried as feed-forward (N2) leave the body less able to
+  get up and to rest after a fall: they wait for R4's weight step, as its plan has them.
+- **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
+  when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
+  `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s
+  row's limbs: the held limb ahead of the chest by 0.117 s in the median of 12, ahead in all 12 (the chest itself and the pulls where
+  either never went that far left out). The arm already gives before the trunk; C28's second half (a hard yank fells: 1 of 31) is R4's
+  tables'.
 - **Decision 87, the audit's candidates:** `getup.hold_chain_falloff` and `getup.hold_sum` taken out and `getup.hit_overflow` folded (the files
   had 0, 0 and 1): every hash of the suite kept (the same run as the struggle's: no other scenario moved); 68 tests with `ChainHolds`'s
   falloff cases taken out.

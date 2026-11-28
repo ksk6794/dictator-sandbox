@@ -244,6 +244,8 @@ foreach ($trial in $trials) {
         steps               = $stepCount
         shuffles            = $shuffleCount
         step_lift_s         = $liftS
+        # C28: the held body went 10 cm the hand's way this long before the chest went 5 cm (null where either never went that far).
+        arm_lead_s          = $(if ($hand.grab_lead -and $null -ne $hand.grab_lead.arm_lead_s) { [Math]::Round([double]$hand.grab_lead.arm_lead_s, 3) } else { $null })
         com_margin_min_cm   = $run.control.balance.com_margin_min_cm
         end_state           = $run.control.end_state
         grip_did            = $gripDid
@@ -301,11 +303,16 @@ $alongLifts = [double[]]@($along | Where-Object { $null -ne $_.step_lift_s } | F
 $alongMedian = Get-MedianOf $alongLifts
 $fastest = ($speedList | Measure-Object -Maximum).Maximum
 $fastFell = @($results | Where-Object { [double]$_.speed_mps -eq $fastest -and $_.outcome -eq 'fell' } | ForEach-Object { "$($_.body) $($_.way)" })
+# C28: in the fast row, by how much the held body went 10 cm the hand's way before the chest went 5 cm, for the limbs (not the chest).
+$fastLimbs = @($results | Where-Object { [double]$_.speed_mps -eq $fastest -and $_.body -ne 'spine_04' -and $null -ne $_.arm_lead_s })
+$fastLeads = [double[]]@($fastLimbs | ForEach-Object { [double]$_.arm_lead_s })
+$fastLeadMedian = Get-MedianOf $fastLeads
 $tablePass = $alongFell.Count -eq 0
-Write-Output ("PULL TABLE {0}: {1}; C29, along the floor at {2:0.#} m/s or less: {3} of {4} fell (none allowed), a foot lifted in {5} at {6} s in the median ({7} within 0.20 to 0.45 s); C28, the {8:0.#} m/s row: {9} fell{10}" -f `
+Write-Output ("PULL TABLE {0}: {1}; C29, along the floor at {2:0.#} m/s or less: {3} of {4} fell (none allowed), a foot lifted in {5} at {6} s in the median ({7} within 0.20 to 0.45 s); C28, the {8:0.#} m/s row: {9} fell{10}, the held limb ahead of the chest by {11} s in the median of {12} (it led in {13})" -f `
     $(if ($tablePass) { 'OK' } else { 'FAILED' }), ($bySpeed -join '; '), $AlongMaxMps, $alongFell.Count, $along.Count, $alongLifts.Count,
     $(if ($null -ne $alongMedian) { '{0:N2}' -f $alongMedian } else { '-' }), @($alongLifts | Where-Object { $_ -ge 0.20 -and $_ -le 0.45 }).Count,
-    $fastest, $fastFell.Count, $(if ($fastFell.Count -gt 0) { ' (' + ($fastFell -join ', ') + ')' } else { '' }))
+    $fastest, $fastFell.Count, $(if ($fastFell.Count -gt 0) { ' (' + ($fastFell -join ', ') + ')' } else { '' }),
+    $(if ($null -ne $fastLeadMedian) { '{0:N3}' -f $fastLeadMedian } else { '-' }), $fastLeads.Count, @($fastLeads | Where-Object { $_ -gt 0 }).Count)
 if (-not $tablePass) { Write-Output ('  fell along the floor: ' + (($alongFell | ForEach-Object { $_.name }) -join ', ')) }
 Write-Output ('  {0,-11} {1,-6} {2,4}  {3,-10} {4,-8} {5,-9} {6,8} {7,-16} {8,-20} {9,-18} {10,6} {11,6}  {12}' -f `
     'body', 'way', 'm/s', 'body', 'grip', 'N mean/max', 'grab cm', 'joints cm', 'fastest rad/s', 'past limit deg', 'm/s', 'gain J', 'verdict')

@@ -197,6 +197,24 @@ private:
 	FString ViewerFrom;
 	/** Per effector, in the rig's order: the frame of its first contact, -1 while it has touched nothing. */
 	TArray<int32> EffectorFirstContactFrame;
+	/**
+	 * C28 (R4; docs/natural-body.md): per effector, its first grab of the character, and when the held body first went 10 cm and the
+	 * chest 5 cm along the way the hand's target has gone since the grab began. The arm that gives leads the trunk. Measuring only.
+	 */
+	struct FGrabLead
+	{
+		bool bActive = false;
+		bool bDone = false;
+		FName Bone;
+		FVector BoneStart = FVector::ZeroVector;
+		FVector ChestStart = FVector::ZeroVector;
+		FVector TargetStart = FVector::ZeroVector;
+		double StartS = 0.0;
+		double BoneMovedS = -1.0;
+		double ChestMovedS = -1.0;
+	};
+	TArray<FGrabLead> EffectorGrabLeads;
+	void TrackGrabLead(int32 Index, const USandboxEffectorComponent& Effector);
 	FDelegateHandle GameModeInitializedHandle;
 
 	/**

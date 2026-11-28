@@ -95,4 +95,11 @@ looked at before a behaviour is called natural.
   0.2 taken. 23:50 to 23:54 the check set at 0.2 (`w5_r4s1`): the three doubling scenarios move, two matrix runs move with the same
   outcome, everything else as before; 23:55 to 00:02 the stands: every figure as before. 00:02 switched on, the belly punch's scenario
   renamed `strike_punch_belly_steps` and both punches expect no fall; the suite 224 of 225 with two moved and the rename; baseline
-  `w5_r4s1`; film pair `w5_r4_belly` and a sheet looked at (steps back doubled over, hands at the belly, straightens by 6 s).
+  `w5_r4s1`; film pair `w5_r4_belly` and a sheet looked at (steps back doubled over, hands at the belly, straightens by 6 s). 00:07
+  committed, `259b719`.
+- 00:07 to 00:20 C29 read in the pull along's log: the wrist pulled left loads the left foot, the right steps across, the steps are cut to
+  the reach and land 20 to 43 cm short while the capture point runs to 79 cm outside; the fall is the tilt (35.4 degrees). No quick setting
+  (the fourth window's sweep); left for R4's weight and gait work. A person's neck and wrist and the caps (C4, C5) by the joints' scales:
+  nine scenarios pass, the whole set worse (knockdowns 7 of 8, the stands' first attempts down); not taken. While it ran, C28's measure
+  written (`TrackGrabLead`, the pull table's line). 00:20 build; 00:22 the pull table: the held limb ahead of the chest by 0.117 s in the
+  median, 12 of 12; 00:24 the suite with every hash of `w5_r4s1`.

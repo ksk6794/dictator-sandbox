@@ -321,7 +321,8 @@ the owner wants it (decision 54 put R3 before it).
    November (night) under the owner's delegation: no** (decision 88); the ankle's range goes to R4.
 7. **R4**, the soft upright body, with a new baseline and new tables (the pull table and the sweep table among them, decision 40);
    **R8**, the learned controller, as a spike beside it. **Begun on 29 November (night, `docs/recon/window5_plan.md`):** step 1, the
-   fall decided by a pose (decision 11), on.
+   fall decided by a pose (decision 11), on; C28's lead of the arm measured (`grab_lead`, the pull table's line: 0.117 s); a person's
+   neck, wrist and caps by the joints' scales measured and not taken (worse get-ups and rests without the weight's feed-forward).
 8. **R5, R6 and R7** (decisions 3 and 10): reactions from recorded people, life on the floor, authority down; R5's and R6's
    behaviours within R10's choice (decision 40).
 9. **M4b**, the NPC's own actions (walk to a chair and sit, right a chair, get out from under the table), on the soft body and
