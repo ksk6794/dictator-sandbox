@@ -1328,7 +1328,7 @@ private:
 	double HoldPace = 1.0;
 	/** Decision 20: what the hits left of the carry's share, 0 to 1; back by getup.hit_back_s. */
 	double HitFree = 1.0;
-	/** Decision 20's arithmetic: a hit of ImpulseNs takes ImpulseNs / carry_yield_ns of the share (HitFree), owed beyond it with hit_overflow. */
+	/** Decision 20's arithmetic: a hit of ImpulseNs takes ImpulseNs / carry_yield_ns of the share (HitFree), owed beyond it (decision 34). */
 	void TakeCarryByHit(double ImpulseNs, const TCHAR* When);
 	/** getup.strict_release: clears the marks of an attempt given up afraid or to cover a place, as the next attempt begins. */
 	void ClearGiveUpMarks();
@@ -1338,7 +1338,7 @@ private:
 	/** The body struck last while led and until when its distance from the carry's target is watched (GetUpView.HitOffCm). */
 	FName HitWatchBone;
 	double HitWatchUntilS = -1.0;
-	/** The force of the press and the holds together that slows the clip (getup.hold_sum), N. */
+	/** The force of the press and the holds together, added as vectors, that slows the clip, N. */
 	double HoldPaceForceN() const;
 	/** Whether the last tick aimed the carry at a clip: a get-up that begins makes no velocity from the targets of the one before. */
 	bool bCarryAimed = false;

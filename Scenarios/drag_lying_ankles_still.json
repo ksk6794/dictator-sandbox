@@ -18,6 +18,11 @@
              },
     "events":  [
                    {
+                       "t":  0,
+                       "type":  "console",
+                       "command":  "Sandbox.Tune behaviour.struggle=0"
+                   },
+                   {
                        "t":  1,
                        "type":  "effector",
                        "effector":  "hand_left",
@@ -181,7 +186,7 @@
                    }
                ],
     "expect":  {
-                   "tuning_changes":  0,
+                   "tuning_changes":  1,
                    "max_joint_stretch_cm":  3,
                    "measures":  {
 

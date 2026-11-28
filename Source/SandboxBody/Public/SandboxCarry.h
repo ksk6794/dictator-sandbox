@@ -58,10 +58,11 @@ public:
 	/**
 	 * How far a hold on one body reaches (decision 14 of docs/active-ragdoll.md): the held body, and toward the root the bodies of
 	 * its chain, by Mode (0 the held body alone, 1 its chain to the root without the root, 2 with it, 3 with it and every body that
-	 * hangs from the held one), each further body counting Falloff less (0: alike). Hold is the held body's share, 0 to 1; each body
-	 * of the chain takes the larger of what it had and this. Pure arithmetic on the parents.
+	 * hangs from the held one), every one alike (a falloff along the chain was decision 31's alternative, never chosen; it went on 29
+	 * November 2026, decision 87). Hold is the held body's share, 0 to 1; each body of the chain takes the larger of what it had and
+	 * this. Pure arithmetic on the parents.
 	 */
-	static void ChainHolds(TConstArrayView<int32> InParents, int32 Held, int32 Mode, double Falloff, double Hold, TArrayView<double> InOutHolds);
+	static void ChainHolds(TConstArrayView<int32> InParents, int32 Held, int32 Mode, double Hold, TArrayView<double> InOutHolds);
 
 	/**
 	 * Where a body's bone should be at the start of the coming step, in the world. The reference's velocity is the difference

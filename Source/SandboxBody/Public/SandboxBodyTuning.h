@@ -1080,29 +1080,28 @@ struct FSandboxGetUpTuning
 	 * (getup.hold_by_body, which chose R1's hold of the whole body instead, went in the audit of 28 November 2026).
 	 * Each hold (a hand's grip, told by TellHolds) takes the carry's springs off its chain: the held body and, by
 	 * HoldChain (0 the held body alone, 1 its chain to the pelvis without the pelvis, 2 with it, 3 with it and everything that hangs
-	 * from the held body), the bodies toward the pelvis, each further one counting HoldChainFalloff less (0: alike). A chain's hold
+	 * from the held body), the bodies toward the pelvis, alike. A chain's hold
 	 * is the pull over HoldChainFullN (at most 1); a body keeps 1 - (1 - HoldChainShare) * hold of its springs. Every body, in a
 	 * chain or not, also keeps no more than 1 - (the holds' pulls added) / HoldRestFullN (0: the rest is led whole). A press from
 	 * contacts takes the springs off the whole body as before, up to
 	 * HoldForceN. The clip runs at Rate times a pace that is 1 below HoldSlowFromN of force and 0 at HoldForceN, in proportion
-	 * between; the force is the press, counted at HoldPressPace of itself (1: as a hold), and the holds together, as vectors added
-	 * (HoldSum 0) or by their sizes (1). Shares and the
-	 * pace go down at once and back by CarryReleaseS. N, shares, modes.
+	 * between; the force is the press, counted at HoldPressPace of itself (1: as a hold), and the holds together, as vectors added.
+	 * Shares and the pace go down at once and back by CarryReleaseS. N, shares, modes. (getup.hold_chain_falloff and getup.hold_sum,
+	 * decision 31's alternatives never chosen, went on 29 November 2026, decision 87.)
 	 */
 	double HoldChain = 0.0;
-	double HoldChainFalloff = 0.0;
 	double HoldChainFullN = 0.0;
 	double HoldChainShare = 0.0;
 	double HoldRestFullN = 0.0;
 	double HoldSlowFromN = 0.0;
-	double HoldSum = 0.0;
 	double HoldPressPace = 0.0;
 	/**
 	 * R2, decision 20 of docs/active-ragdoll.md: while led every hit the body feels takes impulse / CarryYieldNs of the carry's share
 	 * away (all of it at CarryYieldNs; hits that follow each other add up) and it comes back over HitBackS (a whole share in that
 	 * time); no attempt is given up for the size of a hit: the blow moves the body and the get-up's own rules decide (lost_cm,
 	 * stall_s). (getup.hit_by_impulse, which chose giving the attempt up at CarryYieldNs instead, went in the audit of 28 November
-	 * 2026.) s.
+	 * 2026.) What a hit takes beyond the whole share is owed, so the share stays at 0 until HitBackS has given that much back
+	 * (decision 34; getup.hit_overflow, whose 0 stopped the share at 0, was folded on 29 November 2026, decision 87). s.
 	 */
 	double HitBackS = 0.0;
 	/**
@@ -1111,8 +1110,6 @@ struct FSandboxGetUpTuning
 	 * 0: the clip's first pose taken whole, as before, bit for bit. s.
 	 */
 	double StartBlendS = 0.0;
-	/** 1: what a hit takes beyond the whole share is owed, so the share stays at 0 until HitBackS has given that much back; 0: it stops at 0. */
-	double HitOverflow = 0.0;
 	/**
 	 * The authority rule after an attempt (the audit of 28 November 2026; docs/recon/window3_plan.md, stage 1). 1: (a) a hit that gives
 	 * an attempt up to cover the struck place takes the world's pull by its impulse first, as a hit does while led (decision 20); (b) a

@@ -380,15 +380,12 @@ namespace
 		Visitor(FString(TEXT("getup.carry_release_s")), Tuning.GetUp.CarryReleaseS);
 		Visitor(FString(TEXT("getup.carry_yield_ns")), Tuning.GetUp.CarryYieldNs);
 		Visitor(FString(TEXT("getup.hold_chain")), Tuning.GetUp.HoldChain);
-		Visitor(FString(TEXT("getup.hold_chain_falloff")), Tuning.GetUp.HoldChainFalloff);
 		Visitor(FString(TEXT("getup.hold_chain_full_n")), Tuning.GetUp.HoldChainFullN);
 		Visitor(FString(TEXT("getup.hold_chain_share")), Tuning.GetUp.HoldChainShare);
 		Visitor(FString(TEXT("getup.hold_rest_full_n")), Tuning.GetUp.HoldRestFullN);
 		Visitor(FString(TEXT("getup.hold_slow_from_n")), Tuning.GetUp.HoldSlowFromN);
-		Visitor(FString(TEXT("getup.hold_sum")), Tuning.GetUp.HoldSum);
 		Visitor(FString(TEXT("getup.hold_press_pace")), Tuning.GetUp.HoldPressPace);
 		Visitor(FString(TEXT("getup.hit_back_s")), Tuning.GetUp.HitBackS);
-		Visitor(FString(TEXT("getup.hit_overflow")), Tuning.GetUp.HitOverflow);
 		Visitor(FString(TEXT("getup.strict_release")), Tuning.GetUp.StrictRelease);
 		Visitor(FString(TEXT("getup.start_blend_s")), Tuning.GetUp.StartBlendS);
 		Visitor(FString(TEXT("getup.match_window_s")), Tuning.GetUp.MatchWindowS);
@@ -895,14 +892,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.CarryYieldNs, 10000.0, TEXT("getup"), TEXT("carry_yield_ns"), OutError) ||
 		!CheckRange(GetUp.HoldChain, 3.0, TEXT("getup"), TEXT("hold_chain"), OutError) ||
 		!CheckRange(GetUp.HoldRestFullN, 100000.0, TEXT("getup"), TEXT("hold_rest_full_n"), OutError) ||
-		!CheckRange(GetUp.HoldChainFalloff, 1.0, TEXT("getup"), TEXT("hold_chain_falloff"), OutError) ||
 		!CheckRange(GetUp.HoldChainFullN, 10000.0, TEXT("getup"), TEXT("hold_chain_full_n"), OutError) ||
 		!CheckRange(GetUp.HoldChainShare, 1.0, TEXT("getup"), TEXT("hold_chain_share"), OutError) ||
 		!CheckRange(GetUp.HoldSlowFromN, 100000.0, TEXT("getup"), TEXT("hold_slow_from_n"), OutError) ||
-		!CheckRange(GetUp.HoldSum, 1.0, TEXT("getup"), TEXT("hold_sum"), OutError) ||
 		!CheckRange(GetUp.HoldPressPace, 1.0, TEXT("getup"), TEXT("hold_press_pace"), OutError) ||
 		!CheckRange(GetUp.HitBackS, 10.0, TEXT("getup"), TEXT("hit_back_s"), OutError) ||
-		!CheckRange(GetUp.HitOverflow, 1.0, TEXT("getup"), TEXT("hit_overflow"), OutError) ||
 		!CheckRange(GetUp.StrictRelease, 2.0, TEXT("getup"), TEXT("strict_release"), OutError) ||
 		!CheckRange(GetUp.StartBlendS, 10.0, TEXT("getup"), TEXT("start_blend_s"), OutError) ||
 		!CheckRange(GetUp.MatchWindowS, 10.0, TEXT("getup"), TEXT("match_window_s"), OutError) ||

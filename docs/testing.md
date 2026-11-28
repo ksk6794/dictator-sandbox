@@ -7944,6 +7944,8 @@ their outcomes being R4's to change. Films (front camera): `Saved\Films\w4_yank_
 
 ### The session in the headset made ready (28 to 29 November, night, the owner away; the fifth window)
 
+<!-- removed: getup.hold_chain_falloff getup.hold_sum getup.hit_overflow hit_overflow -->
+
 The plan and its journal: `docs/recon/window5_plan.md`, stage 1. On the files as they were (`d3dd885`): `record-replay.ps1 -Walk` 7 of 7
 comparisons, the walk's nine checks; `-Takes` 3 of 3.
 
@@ -7981,6 +7983,23 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   `play.ps1 -Demo -Grab` OK. Film pair `Saved\Films\w5_d7983_trunk\pair.mp4` (`protect_hit_rising_trunk` from 3.7 s, 0 on the left): on the
   right, struck into the chest from behind as it kneels, one hand goes to the floor, the body folds onto its knees and forearms and rolls
   onto its side with the arms over the trunk.
+- **Decision 72, the struggle, measured on this body before it was switched on** (`-Tune "behaviour.struggle=1"`, the check set `w5_s72` and
+  `stands.ps1`): the suite 215 of 220, the five that fail being the scenarios that switch it on themselves and expect a tuning change (none
+  is made with the value already 1); against `w5_session` ten moved: `command_refused_held`, `drag_lying_ankles_still`, `_wrists_still`,
+  `getup_drag_ankles_crouch`, `_ankles_sit`, `getup_drag_wrists_crouch`, `_wrists_rise`, `_wrists_sit`, `grab_drag_fallen_two`,
+  `grab_overload_tears` (every one a drag by two hands); the matrix, the knockdowns, the pulls, the compliance table, the scorecard and the
+  stand plain, with a viewer, pressed and held by one hand as at 0; held by two hands 148 of 150 standing in the end (149), none pulled free,
+  one grip off by itself (none). On twenty seeds (`docs/recon/r10/make_struggle.ps1 -Seeds 1..20`, sweep `w5_struggle20`): drawn in 9 of 20
+  drags by the ankles and 9 by the wrists (the same seeds); by the ankles each attempt frees the body 0.76 s or so after it begins, before
+  the scripted hands let go; by the wrists the body is free only when the hands let go (4.88 s); the largest command jump 289 N*m by the
+  ankles, 146 by the wrists. Switched on in the files with the five scenarios expecting no tuning change and the two still drags switching
+  it off at 0 s (`tuning_changes` 1): the suite 220 of 220, eight moved against `w5_session`, the still drags back to their hashes; baseline
+  `w5_d72`. Film pair `Saved\Films\w5_d72_ankles\pair.mp4`; a sheet at 2.6 to 9 s (`drag_lying_ankles_still` with it on, side camera): the
+  knees drawn up while dragged, a leg kicks free at 3.6 to 3.9 s, the other follows, the body rolls onto its side with the arms over the
+  head and stands by 9 s.
+- **Decision 87, the audit's candidates:** `getup.hold_chain_falloff` and `getup.hold_sum` taken out and `getup.hit_overflow` folded (the files
+  had 0, 0 and 1): every hash of the suite kept (the same run as the struggle's: no other scenario moved); 68 tests with `ChainHolds`'s
+  falloff cases taken out.
 
 ## Known behaviour of the stock mannequin
 

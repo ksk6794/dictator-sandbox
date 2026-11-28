@@ -201,15 +201,14 @@ void FSandboxCarry::Apply(const FSandboxCarrySettings& Settings, double Share, T
 	bEnabled = bWanted;
 }
 
-void FSandboxCarry::ChainHolds(TConstArrayView<int32> InParents, int32 Held, int32 Mode, double Falloff, double Hold, TArrayView<double> InOutHolds)
+void FSandboxCarry::ChainHolds(TConstArrayView<int32> InParents, int32 Held, int32 Mode, double Hold, TArrayView<double> InOutHolds)
 {
 	if (!InParents.IsValidIndex(Held) || InOutHolds.Num() != InParents.Num() || Hold <= 0.0)
 	{
 		return;
 	}
-	const double Keep = 1.0 - FMath::Clamp(Falloff, 0.0, 1.0);
 	const double HeldShare = FMath::Min(Hold, 1.0);
-	double Share = HeldShare;
+	const double Share = HeldShare;
 	int32 Index = Held;
 	// At most as many steps as there are bodies: a tree has no loop, and a bad list must not make one.
 	for (int32 Step = 0; Step < InParents.Num() && Index != INDEX_NONE && InParents.IsValidIndex(Index); ++Step)
@@ -220,25 +219,21 @@ void FSandboxCarry::ChainHolds(TConstArrayView<int32> InParents, int32 Held, int
 			break;
 		}
 		InOutHolds[Index] = FMath::Max(InOutHolds[Index], Share);
-		Share *= Keep;
 		Index = InParents[Index];
 	}
-	// Mode 3: also what hangs from the held body (a hand on the chest holds the neck, the head and the arms back as well), each body
-	// by its depth below the held one.
+	// Mode 3: also what hangs from the held body (a hand on the chest holds the neck, the head and the arms back as well), alike.
 	if (Mode >= 3)
 	{
 		for (int32 Body = 0; Body < InParents.Num(); ++Body)
 		{
-			int32 Depth = 0;
 			int32 Up = Body;
 			for (int32 Step = 0; Step < InParents.Num() && Up != INDEX_NONE && Up != Held && InParents.IsValidIndex(Up); ++Step)
 			{
 				Up = InParents[Up];
-				++Depth;
 			}
 			if (Up == Held && Body != Held)
 			{
-				InOutHolds[Body] = FMath::Max(InOutHolds[Body], HeldShare * FMath::Pow(Keep, static_cast<double>(Depth)));
+				InOutHolds[Body] = FMath::Max(InOutHolds[Body], HeldShare);
 			}
 		}
 	}

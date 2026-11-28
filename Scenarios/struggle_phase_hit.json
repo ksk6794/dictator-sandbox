@@ -197,7 +197,7 @@
                    }
                ],
     "expect":  {
-                   "tuning_changes":  1,
+                   "tuning_changes":  0,
                    "max_joint_stretch_cm":  3,
                    "measures":  {
                                     "control.behaviour.fear_hits":  {

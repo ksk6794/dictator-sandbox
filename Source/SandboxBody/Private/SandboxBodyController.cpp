@@ -4738,10 +4738,10 @@ void USandboxBodyController::TakeCarryByHit(double ImpulseNs, const TCHAR* When)
 	{
 		return;
 	}
-	// With getup.hit_overflow 1, what a hit takes beyond the whole share is owed: the share stays at 0 until its clock has
-	// given that much back (a blow of 200 N*s keeps the world off for 2.3 times hit_back_s). At most ten shares are owed.
-	const double Floor = Limits.HitOverflow > 0.5 ? -10.0 : 0.0;
-	HitFree = FMath::Max(HitFree - ImpulseNs / Limits.CarryYieldNs, Floor);
+	// What a hit takes beyond the whole share is owed (decision 34): the share stays at 0 until its clock has given that much back (a
+	// blow of 200 N*s keeps the world off for 2.3 times hit_back_s). At most ten shares are owed.
+	constexpr double MostOwed = -10.0;
+	HitFree = FMath::Max(HitFree - ImpulseNs / Limits.CarryYieldNs, MostOwed);
 	// The get-up's figure counts the hits of a get-up, not those of the fade after it (getup.strict_release).
 	if (IsLed())
 	{
@@ -4908,8 +4908,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		const int32 Index = Carry.IndexOf(Hold.Bone);
 		if (Index != INDEX_NONE && Limits.HoldChainFullN > 0.0)
 		{
-			FSandboxCarry::ChainHolds(Carry.GetParents(), Index, FMath::RoundToInt32(Limits.HoldChain), Limits.HoldChainFalloff,
-				Hold.ForceN / Limits.HoldChainFullN, Held);
+			FSandboxCarry::ChainHolds(Carry.GetParents(), Index, FMath::RoundToInt32(Limits.HoldChain), Hold.ForceN / Limits.HoldChainFullN, Held);
 			HeldN += Hold.ForceN;
 		}
 	}
@@ -4926,9 +4925,8 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 
 double USandboxBodyController::HoldPaceForceN() const
 {
-	// The press from contacts and what the hands pull with (decision 14, getup.hold_sum): their sum as vectors, as SustainedN adds them,
-	// or the sum of their sizes, so that two hands pulling apart count twice.
-	// The press counts at getup.hold_press_pace of its force (1: as a hold).
+	// The press from contacts and what the hands pull with (decision 14): their sum as vectors, as SustainedN adds them (decision 31's
+	// sum of their sizes, getup.hold_sum, went on 29 November, decision 87). The press counts at getup.hold_press_pace of its force.
 	const double PressShare = Tuning.GetUp.HoldPressPace;
 	// R10, step 8's rest (decision 47): in the get-up a hand offered and taken began, a hand that pulls within offer_along_deg of straight up
 	// helps the body up: it does not slow the clip (every get-up clip lifts the body; a pull down or along the floor is a hold as ever).
@@ -4940,15 +4938,6 @@ double USandboxBodyController::HoldPaceForceN() const
 	{
 		return bHelped && Hold.Holder == Helper && !Hold.PullN.IsNearlyZero() && Hold.PullN.GetSafeNormal().Z >= CosAlong;
 	};
-	if (Tuning.GetUp.HoldSum > 0.5)
-	{
-		double SizeN = SustainedContactN.Size() * PressShare;
-		for (const FSandboxBodyHold& Hold : Holds)
-		{
-			SizeN += Helps(Hold) ? 0.0 : Hold.ForceN;
-		}
-		return SizeN;
-	}
 	FVector SumN = SustainedContactN * PressShare;
 	for (const FSandboxBodyHold& Hold : Holds)
 	{
