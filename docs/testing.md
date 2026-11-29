@@ -51,8 +51,8 @@ contacts and simulation islands, which is where parallel solving could start to 
 in a section is of that section's date. What is on is what `Config/Tuning/*.json` holds (names and units in
 `Config/Tuning/README.md`); the status and what comes next only in [`docs/PRD.md`, "Status"](PRD.md#status); the order of
 work only in [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts); the decisions in
-its [section 10](active-ragdoll.md#10-decisions-for-the-owner); the criteria and their limits in
-[`docs/natural-body.md`](natural-body.md#requirements-and-criteria) (C27 in `docs/active-ragdoll.md`). Sections whose
+[`docs/decisions.md`](decisions.md#the-register) (that file's section 10 until 29 November 2026, by which name the sections below cite them); the criteria and their limits in
+[`docs/natural-body.md`](natural-body.md#requirements-and-criteria) (C27 with them since 29 November 2026). Sections whose
 heading says a switch is at 0 and that were switched on later, or whose code was taken out, carry a note of 28 November
 2026 under the heading. The baseline at the end of the journal is `n2end` (220 scenarios, 28 November 14:21) and
 `audit_before` (the same hashes); the clip-following get-up and its switches (`getup.carry`, `getup.match`,
@@ -8575,6 +8575,14 @@ this was run).
   the headset, where the grab's verbs are judged on the soft body; then M4b; then M5. R7 and variation stay a question of their
   own after L8. Not chosen: the rest of M4 first, then the soft body (the grab's verbs judged in the headset twice); no order
   written.
+- **The documents (decision 107): history and the register moved out now, by relocation** (15:02). Nothing reworded in the move
+  (a script with every boundary asserted, `Tools\check-links.ps1` after it: 43 files): the register of decisions and the
+  natural-body track's own fifteen to `docs/decisions.md`; N1 to N9 and the body's state of 25 November to
+  `docs/history/natural-body-parts.md`; how M2, M3 and R2, R3 and R10 were built to `docs/history/milestones.md`; C27 to the other
+  criteria. The three files keep their names and headings: `docs/active-ragdoll.md` 135 KB for 255, `docs/natural-body.md` 71 KB
+  for 155, `docs/PRD.md` 165 KB for 268 (M4's record stays until M4 is closed). In this journal "`docs/active-ragdoll.md`,
+  decision N" and "section 10" in the sections above mean the register in `docs/decisions.md`. Not chosen: the same at L8; no
+  restructure.
 
 ## Known behaviour of the stock mannequin
 
