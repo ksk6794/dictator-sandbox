@@ -13,7 +13,7 @@ section 10; criteria C1 to C26 and C28 to C40 with their human figures in [`docs
 already bitten is in [`docs/pitfalls.md`](docs/pitfalls.md), by area: read the areas a part touches before its plan (the entries every
 part needs are at the end of this file).
 
-**In short (29 November 2026, night):** M0 to M3 done (the owner's hand checks deferred); M4 in progress; R1 and R2 on, R3 built
+**In short (29 November 2026, morning):** M0 to M3 done (the owner's hand checks deferred); M4 in progress; R1 and R2 on, R3 built
 behind switches at 0, R10 on to the automatic part of its gate; the audit done; in the fifth window, with the owner's decisions
 delegated (`docs/recon/window5_plan.md`), the session's set switched on: the audit's authority rule after an attempt
 (`getup.strict_release` 1, decision 79) with the fall from a crouch (`fall.crouch` 1, 83), the player's visible hands with fingers
@@ -22,8 +22,9 @@ the rest of the owner's open decisions confirmed or taken (46, 85, 58, 37, 30/31
 verbs in the suite (the yank, the pull along, three throws); the toes decided no (88); R4 begun: the fall decided by a pose (decision
 11, on); R5's hand to the face after a moderate blow (89), both hands to a struck belly (90) and the curl after a strong one (91), on,
 their jumps of C25 put right; a look at who struck (92) and a fallen body that watches the player (93), on; R4's step 2, a relaxed
-tone while upright, built and kept at 0; R6's breath built at 0; the suite 224 of 225 (the pull along fails on purpose until R4), 68
-unit tests, baseline `w5_fix4`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
+tone while upright, built and kept at 0; R6's breath built at 0; the suite 224 of 225 (the pull along fails on purpose until R4; it
+now expects the new behaviours to happen: the counts, the head's turn, the hands' gaps, decision 79's pull), 68 unit tests, baseline
+`w5_fix4`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
 Everything is driven from the command line. Do not rely on the Unreal Editor GUI.

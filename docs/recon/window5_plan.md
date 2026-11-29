@@ -230,3 +230,8 @@ looked at before a behaviour is called natural.
   07:16 the owner's 21 recordings replayed on the last set (19 standing, 2 reacting at their end; 25.2 J at most, a fall's own); 07:18 a
   film pair of the look after a side push for the video page; 07:19 to 07:26 the stands on three seeds on the last code (as at
   `w5_fix4`); 07:26 32 knockdowns (30 pass; the two side blows to the head gain 48 to 50 J, the same with the window's switches off).
+  07:28 the pull table on the last set (C29 along the floor 0 of 17 fell; C28's lead 0.117 s).
+- 07:28 the close: build, 68 tests, the suite with every hash of `w5_fix4`, `LINKS OK` (07:30); the pool stopped, `bench.ps1 -Hashes
+  -Label w5 -Against w4` again on the last code (07:30 to 07:45: the same as the first, every verdict OK); the bootstrap (07:45 to
+  07:48: 16 of 16 in 166 s); the memory (next session, the window's lessons); CLAUDE.md's summary. The Claude Docs tabs match PRD.md and
+  active-ragdoll.md (their last change was synced at 06:52). The final commit follows.

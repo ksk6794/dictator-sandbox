@@ -8275,7 +8275,9 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   25: the suite 224 of 225 with the pull along failing on purpose (220 of 220), the pulls' "most energy gained" now a figure (the watch
   awake through light holds), the replays of `demo_hands` and `demo_walk` with new hashes (the walk's replay now holds 19 of 19
   comparisons, against 8 with 7 shown after the shove), the replayed `vr_check` with 6 hits on the body (15: the body elsewhere when the
-  recorded hands come), the grab's demo with 2 grabs (3). The bootstrap: 16 of 16 steps in 171 s.
+  recorded hands come), the grab's demo with 2 grabs (3). The bootstrap: 16 of 16 steps in 171 s. Run again on the window's last code
+  (07:30 to 07:45, after the fixes and the measures that followed): the same counts and the same six verdicts changed, all OK; the
+  bootstrap 16 of 16 in 166 s.
 - **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
 - **The whole scorecard on the window's last set** (`natural.ps1 -Label w5_final`, with the stand of 150 falls): 6 criteria within their
   proposed limits (C7 3.1%, C14 83% by hand and 100% by blows, C17 at rest after 1.87 s, C19 7% of 162 attempts given up, C20 100% and 49,
