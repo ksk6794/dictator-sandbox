@@ -90,6 +90,9 @@ struct FSandboxLimbTarget
 	bool bEndAim = false;
 	/** How much of the aim is asked for, 0 to 1, on top of the limb's weight: the user takes the turn out before it lets the limb go. */
 	double AimShare = 1.0;
+	/** The aim fades from this far from where the forearm has the end, and is none from that far (degrees; none faded when the second is not the larger). */
+	double AimFadeFromDeg = 0.0;
+	double AimFadeToDeg = 0.0;
 	FVector AimAlong = FVector::ZeroVector;
 	FVector AimPalm = FVector::ZeroVector;
 	FVector AimAlongLocal = FVector::ZeroVector;
@@ -221,7 +224,7 @@ public:
 	 * or let go. Does nothing for a limb that has no target.
 	 */
 	void SetLimbEndAim(int32 EndMeshBoneIndex, const FVector& AlongWorld, const FVector& PalmWorld, const FVector& AlongLocal, const FVector& PalmLocal,
-		const FSandboxJointLimits& Limits, double Share = 1.0);
+		const FSandboxJointLimits& Limits, double Share = 1.0, double FadeFromDeg = 0.0, double FadeToDeg = 0.0);
 
 	/** The range of a limb end's joint, kept for every target of that end from now on (FSandboxLimbTarget::EndLimits). */
 	void SetLimbEndLimits(int32 EndMeshBoneIndex, const FSandboxJointLimits& Limits) { EndLimits.Add(EndMeshBoneIndex, Limits); }

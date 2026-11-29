@@ -134,6 +134,10 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
 - 22:53 to 22:58 the trial table and the family measured again on the final code (one fall in the family of 48 with the
   hold, none without: written down); L2's tables once more on the final code: the matrix 160 of 160, the knockdowns 8 of 8,
   the stand 150 and 143, the pulls 93 of 93. A third independent reading (the two-part release, the aim's fade) begun.
+- 23:07 to 23:20 the third reading came back with seven findings (`docs/testing.md`, "The third reading"): the time in which a
+  palm's turn is taken out had no owner (put right for every reader of the flag), the arm's strength stepped where the cover's
+  share ended, three numbers moved from the code into the tuning. Everything measured again on the final code: the suite 267
+  of 268, baseline `l3_floor2`; the 29 trials, the family, both suites with the four switches on.
 
 ## For the owner's look
 
@@ -162,23 +166,23 @@ the owner's word changes.
 | 18 | L3, the back of the head: a palm on it, the elbow up and out (nothing today) | Film 3 | `behaviour.palm_hold_behind` 0, its own switch |
 | 19 | L3, the belly and the groin: the forearms across the trunk, one palm above the other, the elbows by the sides (out and forward today). The palms are 3 to 5 cm from the trunk's shape: the lower lies on it, the upper on the lower | Films 4 and 5 | At 0 |
 | 20 | L3, a blow to the face and then one into the belly: the second blow takes the hand from the face and both go to the belly (today the owner called natural) | Film 6 | At 0 |
-| 21 | L3's figures against the proposals of C41 and C42: the palm is within 1 cm of the head for 0.6 to 1.6 s of the 2.5 (it comes on over the first second); it presses with 12 to 58 N as it arrives (the proposal: 20) and is then taken back out; at the belly 3 to 6 cm (the proposal: 1). The hold moves the balance in single cases (a blow to the face and then one into the belly: eight steps for four); over a family of 48 second blows 162 steps for 157 and one fall where there was none | `docs/testing.md` | Proposals to set on the films: is what is seen a palm on the place? |
-| 23 | L3, after a knockdown by the head: both palms on the face of the body that lies, from 0.3 s after it lies, for 2.5 s; the get-up begins after that (today it lies 1.5 s with its arms by its head and gets up). On its side only the upper arm's hand comes; face down, none | The page of L3, film 7 | `behaviour.knockdown_face` 0. Natural, and is 2.5 s before it gets up the right time (`knockdown_face_s`)? |
-| 24 | L3, a body struck lying: over the cover's pose both palms on a struck belly or groin, one above the other; on a struck thigh the hand that reaches it (today the arms are before the chest: "the hands are in the area of the blow but do not touch the place"). At the belly and the groin they lie on each other 2 to 5 cm from the trunk's shape and do not touch it (the drawn-up thighs are in the way); on the films they read as hands on the place | The page of L3, films 8 to 10 | `behaviour.cover_palms` 0. On the place now? Is one hand on a thigh enough? |
-| 25 | L3, the head's cover on the floor, two variants by tuning the pose (the file's pose is today's): (a) the hands behind the head as today, the elbows brought together before the face (the upper arms forward to the shoulder's limit); (b) the forearms before the face | The page of L3, films 11 and 12 | Neither is in `Config/Tuning/poses.json`. Which one, or neither? The values are in `docs/testing.md`, "The head's cover" |
-| 22 | L3, not built in this window: fists and kicks at a lying body as scenarios of the suite and as films (the trials throw the body a metre), L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
+| 21 | L3's figures against the proposals of C41 and C42: the palm is within 1 cm of the head for 0.6 to 1.6 s of the 2.5 (it comes on over the first second); it presses with 12 to 58 N as it arrives (the proposal: 20) and is then taken back out; at the belly 3 to 6 cm (the proposal: 1). The hold moves the balance in single cases (a blow to the face and then one into the belly: eight steps for four); over a family of 48 second blows 162 steps for 157 and one fall where there was none (L2's follow is given up in a body doubled over with its hands at its belly, the feet stay split, and the next step cannot be made: a weakness of L2's follow that the hold brings out) | `docs/testing.md` | Proposals to set on the films: is what is seen a palm on the place? |
+| 22 | L3, after a knockdown by the head: both palms on the face of the body that lies, from 0.3 s after it lies, for 2.5 s; the get-up begins after that (today it lies 1.5 s with its arms by its head and gets up). On its side only the upper arm's hand comes; face down, none | The page of L3, film 7 | `behaviour.knockdown_face` 0. Natural, and is 2.5 s before it gets up the right time (`knockdown_face_s`)? |
+| 23 | L3, a body struck lying: over the cover's pose both palms on a struck belly or groin, one above the other; on a struck thigh the hand that reaches it (today the arms are before the chest: "the hands are in the area of the blow but do not touch the place"). At the belly and the groin they lie on each other 2 to 5 cm from the trunk's shape and do not touch it (the drawn-up thighs are in the way); on the films they read as hands on the place | The page of L3, films 8 to 10 | `behaviour.cover_palms` 0. On the place now? Is one hand on a thigh enough? |
+| 24 | L3, the head's cover on the floor, two variants by tuning the pose (the file's pose is today's): (a) the hands behind the head as today, the elbows brought together before the face (the upper arms forward to the shoulder's limit); (b) the forearms before the face | The page of L3, films 11 and 12 | Neither is in `Config/Tuning/poses.json`. Which one, or neither? The values are in `docs/testing.md`, "The head's cover" |
+| 25 | L3, not built in this window: fists and kicks at a lying body as scenarios of the suite and as films (the trials throw the body a metre), L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
 
 ## The next session: where to begin
 
 1. Go through "For the owner's look" above with the owner, one row at a time: the page of L2
    (https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu, films 6 to 14) and the page of L3
-   (https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa, ten films). Every "no" on L2 is one switch in `Config/Tuning/body.json`
+   (https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa, twelve films). Every "no" on L2 is one switch in `Config/Tuning/body.json`
    put back (the row names it), then the suite, a new baseline and the tables.
 2. The flat hands (row 15) decide how L3 goes on. If taken: its own step first: `Specs/physics/npc_body.json` takes the hands of
    `npc_body_palm.json` (`docs/recon/living/make_palm_spec.py` has the capsules), the six scenarios and C25's two bounds are worked
    through (`Saved\Sweeps\l3_suite_palm` and `l3_flat8`; `docs/testing.md`, "L3: the palm on the struck place"), a new baseline,
-   and the seven `palm_*` scenarios lose their own body. If not: the hand that passes into the struck body, not tried.
-3. The rest of L3 (`docs/active-ragdoll.md`, "L3", "As built so far"): the head's cover with the elbows together (find the pose
-   on a pinned body, as R10 did; eight variants by tuning did not read), fists and kicks at a lying body from a side with L4's
-   half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter; then the owner's yes on each
+   and the nine `palm_*` scenarios of L3 (`docs/recon/living/make_l3_suite.py`) lose their own body. If not: the hand that passes into the struck body, not tried.
+3. The rest of L3 (`docs/active-ragdoll.md`, "L3", "As built so far"): the head's cover as the owner chooses between films 11
+   and 12 (the values go into `Config/Tuning/poses.json`), fists and kicks at a lying body as scenarios and films (a softer
+   foot and a camera that follows) with L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter; then the owner's yes on each
    place, the switches on, the scenarios `palm_*` without their console events, the baseline, the tables.

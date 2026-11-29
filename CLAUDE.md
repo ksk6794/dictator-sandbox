@@ -61,7 +61,7 @@ today's hand is a box 6.5 cm thick that cannot lie on anything), a change of the
 owner's decision. Built too, at 0: the face held on the floor after a knockdown (`behaviour.knockdown_face`) and the palms over a
 cover of a struck trunk, groin or leg (`behaviour.cover_palms`); ten films with the owner. Not built: the head's cover with the
 elbows together, L4's half on the floor. Nine scenarios `palm_*` switch the palm on for themselves on the flat hands: the suite
-267 of 268, baseline `l3_floor1`.
+267 of 268, baseline `l3_floor2`.
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

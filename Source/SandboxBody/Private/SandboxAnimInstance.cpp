@@ -411,11 +411,11 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 				// the pose while its aim stayed with the chest came near half a turn from where the forearm had it, and its target
 				// turned over by 154 degrees in a frame as a palm was let go (a kick at the thigh of a body that lay).
 				FQuat Aimed = (Wanted * Own.Inverse()).GetNormalized();
-				// A turn the wrist cannot make is not asked for: beyond 90 degrees from where the forearm has the hand the aim
-				// fades, and from 130 it is none. (Held to the range from near half a turn away, the result went from one end of
+				// A turn the wrist cannot make is not asked for: beyond AimFadeFromDeg from where the forearm has the hand the aim
+				// fades, and from AimFadeToDeg it is none (90 and 130 degrees in the files). (Held to the range from near half a turn away, the result went from one end of
 				// the range to the other between two frames: a palm on a struck thigh, its fingers asked across the forearm.)
 				const double AwayDeg = FMath::RadiansToDegrees(EndTransform.GetRotation().AngularDistance(Aimed));
-				const double Reachable = 1.0 - FMath::SmoothStep(90.0, 130.0, AwayDeg);
+				const double Reachable = Limb.AimFadeToDeg > Limb.AimFadeFromDeg ? 1.0 - FMath::SmoothStep(Limb.AimFadeFromDeg, Limb.AimFadeToDeg, AwayDeg) : 1.0;
 				if (Limb.AimLimits.bValid)
 				{
 					Aimed = FSandboxPoseRig::ClampToLimits(MiddleTransform.GetRotation(), Aimed, Limb.AimLimits);
@@ -480,7 +480,7 @@ void USandboxAnimInstance::SetLimbTarget(int32 EndMeshBoneIndex, const FVector& 
 }
 
 void USandboxAnimInstance::SetLimbEndAim(int32 EndMeshBoneIndex, const FVector& AlongWorld, const FVector& PalmWorld, const FVector& AlongLocal, const FVector& PalmLocal,
-	const FSandboxJointLimits& Limits, double Share)
+	const FSandboxJointLimits& Limits, double Share, double FadeFromDeg, double FadeToDeg)
 {
 	FLimbState* State = LimbStates.FindByPredicate([EndMeshBoneIndex](const FLimbState& Limb) { return Limb.Target.EndMeshBoneIndex == EndMeshBoneIndex; });
 	if (!State)
@@ -489,6 +489,8 @@ void USandboxAnimInstance::SetLimbEndAim(int32 EndMeshBoneIndex, const FVector& 
 	}
 	State->Target.bEndAim = Share > 0.0;
 	State->Target.AimShare = FMath::Clamp(Share, 0.0, 1.0);
+	State->Target.AimFadeFromDeg = FadeFromDeg;
+	State->Target.AimFadeToDeg = FadeToDeg;
 	State->Target.AimAlong = AlongWorld;
 	State->Target.AimPalm = PalmWorld;
 	State->Target.AimAlongLocal = AlongLocal;

@@ -1213,6 +1213,16 @@ struct FSandboxBehaviourTuning
 	double PalmPressMaxN = 0.0;
 	double PalmEaseCmPerS = 0.0;
 	/**
+	 * A palm is let go in two parts: its hand's turn is taken out over palm_turn_out_s with the palm still in place, then the arm goes
+	 * to its pose over palm_release_s. A turn further than palm_aim_fade_from_deg from where the forearm has the hand fades, and from
+	 * palm_aim_fade_to_deg is none (the wrist cannot make it). On the floor the arm whose shoulder is the lower by palm_under_arm_cm
+	 * or more is the one the body lies on, and is not taken.
+	 */
+	double PalmTurnOutS = 0.0;
+	double PalmAimFadeFromDeg = 0.0;
+	double PalmAimFadeToDeg = 0.0;
+	double PalmUnderArmCm = 0.0;
+	/**
 	 * L3, C44 (decision 99: "on the floor the body takes its face in both palms and keeps them there"): 1: a body knocked down by a
 	 * blow to its head lays both palms on its face once it has lain knockdown_face_after_s, each knockdown_face_spread_cm to its own
 	 * side of the face's middle, and keeps them there for knockdown_face_s, during which it does not begin to get up; a body that

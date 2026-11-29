@@ -1066,7 +1066,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			// its point jumped.
 			const FVector Outward = ChestRefRotation.UnrotateVector(FVector(Side == 0 ? 1.0 : -1.0, 0.0, 0.0));
 			if (!FallRun.bCatching[Side] && (!bMayBegin || (FloorLocal | Outward) < -0.3 || !bTimeToCatch || FallRun.bCatchDropped[Side] ||
-				Animation->GetLimbWeight(End) > 0.0 || bHoldReleasing[Side] || Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced)))
+				Animation->GetLimbWeight(End) > 0.0 || bHoldReleasing[Side] || PalmRun[Side].bLetting || Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced)))
 			{
 				continue;
 			}
@@ -3087,6 +3087,7 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 			const FVector Middle = Struck->GetCOMPosition();
 			// (Only a point taken in this tick is this blow's: a leg's cover begins protect_leg_wait_s after its blow, the curl after
 			// the body has come to lie.)
+			// (0.02 s: the hits of a physics step are felt in the next tick, 1/90 s later.)
 			const FVector Near = FrameBone == Bone && ElapsedS - FramePointS < 0.02 ? FramePointCm : Middle;
 			const FVector Way = FVector::DistSquared(Near, Middle) >= 4.0 ? Near - Middle : Front;
 			FName OnBone = Bone;
@@ -3747,7 +3748,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	// And a hold's hand while it is let go (ReleaseHoldHand), as R3's catch easing out: it still has weight.
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		if (bHoldReleasing[Side])
+		if (bHoldReleasing[Side] || PalmRun[Side].bLetting)
 		{
 			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Guard);
 		}
@@ -8788,7 +8789,7 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 		// Nor a hand a hold of the face or the belly has, or is letting go: it reaches once it is free (placed then, as a hand not placed
 		// yet is). Placed at once, the hold's let-go in the next tick set this arm's target to its own point at no weight and the reach
 		// faded on it (the fifth window's third reading; fall.aim is 0 in the files).
-		const bool bHeld = Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced) || bHoldReleasing[Side];
+		const bool bHeld = Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced) || bHoldReleasing[Side] || PalmRun[Side].bLetting;
 		if (!Animation || !Shoulder || End == INDEX_NONE || HandTouchedS[Side] >= 0.0 || Side == FallSkipSide || Side == GuardSide || bHeld)
 		{
 			// A hand on the floor stays where its target was.
@@ -9072,7 +9073,7 @@ void USandboxBodyController::UpdateAnticipation(double DeltaTime)
 			bAnticipationJudged = false;
 			++PerceptionView.Anticipations;
 			// Not an arm that holds the face or the belly (R5's C37, C38): the hand stays where it holds; nor one they are letting go.
-			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn && !bHoldReleasing[GuardWantedSide])
+			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn && !bHoldReleasing[GuardWantedSide] && !PalmRun[GuardWantedSide].bLetting)
 			{
 				GuardSide = GuardWantedSide;
 				GuardOn = GuardWantedOn;
@@ -9223,7 +9224,8 @@ double USandboxBodyController::PalmArmScale(FName ChildBone) const
 			// the palms on a covered belly with 107 to 125 N.)
 			// (By the cover's share, not its flag: the flag goes as the cover ends, in the tick the palms are let go, while the
 			// cover's strength still fades for protect_blend_s; the second reading.)
-			return ProtectShare > 0.0 ? 1.0 : 1.0 + (Tuning.Behaviour.PalmArmStrength - 1.0) * Weight;
+			// (And by all of it: switched at the share's end, the arm gained 40% in a tick, 0.34 s into being let go; the third reading.)
+			return 1.0 + (Tuning.Behaviour.PalmArmStrength - 1.0) * Weight * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
 		}
 	}
 	return 1.0;
@@ -9453,7 +9455,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	{
 		Animation->MoveLimbTarget(End, Wrist, nullptr, nullptr, 0.0, 0.0);
 	}
-	Animation->SetLimbEndAim(End, Along, -Out, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], Hold.AimShare);
+	Animation->SetLimbEndAim(End, Along, -Out, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], Hold.AimShare, Life.PalmAimFadeFromDeg, Life.PalmAimFadeToDeg);
 	Hold.WristCm = Wrist;
 	Hold.AlongWorld = Along;
 	Hold.PalmWorld = -Out;
@@ -9520,13 +9522,13 @@ bool USandboxBodyController::FindTrunkSurface(const FVector& NearCm, const FVect
 bool USandboxBodyController::ArmCarries(int32 Side) const
 {
 	static const FName Parts[2][2] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")) }, { FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")) } };
-	// The arm under a body that lies on its side: its shoulder is the lower by 12 cm or more. (The world does not push on such a
+	// The arm under a body that lies on its side: its shoulder is the lower by behaviour.palm_under_arm_cm or more. (The world does not push on such a
 	// hand, the trunk lies on the arm: asked for anyway, its palm stayed 11 cm from the face for the whole hold.)
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	const FBodyInstance* Own = Mesh->GetBodyInstance(Shoulders[Side]);
 	const FBodyInstance* Other = Mesh->GetBodyInstance(Shoulders[1 - Side]);
 	if (Own && Other && Own->IsValidBodyInstance() && Other->IsValidBodyInstance() && !IsUpright() &&
-		Own->GetUnrealWorldTransform().GetLocation().Z < Other->GetUnrealWorldTransform().GetLocation().Z - 12.0)
+		Own->GetUnrealWorldTransform().GetLocation().Z < Other->GetUnrealWorldTransform().GetLocation().Z - Tuning.Behaviour.PalmUnderArmCm)
 	{
 		return true;
 	}
@@ -9781,10 +9783,20 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		{
 			continue;
 		}
-		Hold.AimShare = FMath::Max(Hold.AimShare - DeltaTime / 0.15, 0.0);
+		Hold.AimShare = Tuning.Behaviour.PalmTurnOutS > 0.0 ? FMath::Max(Hold.AimShare - DeltaTime / Tuning.Behaviour.PalmTurnOutS, 0.0) : 0.0;
 		if (Hold.AimShare > 0.0 && UpdatePalm(Side, DeltaTime))
 		{
 			continue;
+		}
+		// Nothing of the turn is left on the limb as it is let go (a limb let go keeps its aim: USandboxAnimInstance::SetLimbTarget).
+		if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
+		{
+			static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]);
+			if (End != INDEX_NONE)
+			{
+				Animation->SetLimbEndAim(End, Hold.AlongWorld, Hold.PalmWorld, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 0.0);
+			}
 		}
 		// Let go slowly from the last target, carried with the chest (ReleaseHoldHand); the arm's strength goes with its weight
 		// (bPalmAimCarried: a palm's arm being let go, until CarryHoldReleases sees its weight gone).

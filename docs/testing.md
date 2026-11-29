@@ -9188,16 +9188,22 @@ readings and the changes that the real kicks asked for; the hold 2.5 s on the he
 | The belly, 50 N·s | Both | 5.7 and 4.0 (the right lies on the belly, the left on the right) | 0 | 0 and 1.19 | 24 | 2, 2 | 15.8 |
 | The groin, 50 N·s | Both | 5.2 and 3.1 | 0 | None (the hands on each other) | 0 | 2, 2 | 15.8 |
 | While the hand holds: the same blow again, a blow from the other side, 80 N·s into the chest | Right | 0.2 to 0.3 | 0.36 to 0.58 | 0.80 to 1.07 | 33 to 58 | 0, 0, 2 with it and without | 10.3 to 33.4 |
-| A blow to the face and, 1.2 s later, 50 N·s into the belly | Left, then both | 1.5 and 3.4 | 0 | 0.11 and 0 | 7 | 4, 8 | 20.5 |
+| A blow to the face and, 1.2 s later, 50 N·s into the belly | Left, then both | 1.5 and 3.4 | 0 | 0.11 and 0 | 7 | 4, 6 | 18.9 |
 | A hand from outside on the left forearm, then a blow to the jaw from the left, or into the belly | None: the arm is held | - | - | - | - | 0, 0 and 2, 2 | 10.2 and 15.8 |
 
-The largest command jump over the trials is 356 N·m (a knockdown from a side; 308 without). A family of 48 second blows (a
+The largest command jump over the trials is 352 N·m (a knockdown from a side; 308 without). A family of 48 second blows (a
 blow to the face or the jaw, then 40, 50 or 60 N·s into the belly or the chest 0.6, 1.2, 1.8 or 2.4 s later): without the hold
-no fall and 157 steps; with it **one fall** (the face, then 40 N·s into the belly 1.2 s later) and 162 steps; both hands at the
-belly in 21 of the 48 where there were 11; the largest command jump 301 N·m, the largest step of a target 38 degrees. **The hold moves the balance:**
-17 of the 48 take another count of steps with it (9 more, by 4 at most; 8 fewer) and 15 go through another sequence of states;
-the single trial above takes eight steps for four. The one fall came and went from build to build of this evening (none, one,
-none, two with the arm at its own strength, one): a marginal case, and still one more than without the hold.
+no fall and 157 steps; with it **one fall** (the face, then 40 N·s into the belly 1.2 s later) and 159 steps; both hands at the
+belly in 21 of the 48 where there were 11; the largest command jump 324 N·m, the largest step of a target 38 degrees. **The hold moves the balance:**
+17 of the 48 take another count of steps with it (9 more, by 4 at most; 8 fewer) and 14 go through another sequence of states;
+the single trial above takes six steps for four. The one fall came and went from build to build of this evening (none, one,
+none, two with the arm at its own strength, one): a marginal case, and still one more than without the hold. How it falls
+(the run's log): after the second blow the body steps back 42 cm, doubled over with both hands at its belly; L2's follow is
+asked and "the weight did not come over the stance foot in 2.00 s", so the feet stay 29 cm apart fore and aft; as the body
+straightens 2.3 s later a step is needed from that split stance with no foot that can make it (margins of -7 and -25 cm), three
+steps cut to the reach follow, and it falls. The same line of the log stood in the groin's trial that ended in a stumble. It
+is L2's follow that is weak in a body bent forward (the hands before the trunk move its weight further over the front foot),
+and a follow given up leaves a stance that the next disturbance cannot be stepped out of: for L2's next look, not this part's.
 
 **The face held on the floor after a knockdown** (`behaviour.knockdown_face`, 0; C44; 21:32 to 21:45, the same evening).
 A blow that fells the body by its head arms it; once the body has lain 0.3 s both palms are laid on the face, each 4 cm to its
@@ -9214,7 +9220,7 @@ struggle, or a hand from outside on either arm. On the flat hands (`Saved\Sweeps
 | From behind (it lies face down) | The same | No hold (the face is to the floor) |
 | From the front, and 40 N·s into the trunk 1.6 s after it took its face | Two attempts | The hold is let go for the trunk's cover after 1.66 s; one attempt |
 
-The largest command jump 350 N·m (308 without), the largest step of a target 57 degrees. With the switch at 0: all 259 hashes.
+The largest command jump 352 N·m (308 without), the largest step of a target 59 degrees. With the switch at 0: all 259 hashes.
 
 **The palms over a cover on the floor** (`behaviour.cover_palms`, 0; C43; 21:55 to 22:10, the same evening). When a cover of
 the trunk, the groin or a leg begins (R10's, a whole pose), the struck place is taken on the struck body (the trunk's outermost
@@ -9228,14 +9234,14 @@ the older measure, C34's, is from the nearer of each side's hand and forearm to 
 | Struck lying | Today (C34's gaps, left and right) | With the palms |
 | --- | --- | --- |
 | The belly, from above | 3.2 and 0.9 cm of the chest's middle: the arms before the chest | Both palms over the belly for 2.74 s, 4.4 and 4.8 cm from the trunk's shape at their middles: they lie on each other and do not touch the trunk (the drawn-up thighs are in the way) |
-| The belly, from a side | 3.3 and 0.8 cm | Both, 1.1 and 3.6 cm; the left touches the trunk for 0.11 s |
+| The belly, from a side | 3.3 and 0.8 cm | Both, 1.1 and 3.6 cm; the left touches the trunk for 0.13 s |
 | The groin | 8.5 and 11.0 cm | Both, 2.5 and 9.9 cm, not touching |
-| The left thigh | 12.2 and 21.0 cm | The left palm, 1.2 cm, in contact with the thigh 0.93 s, 20 N; the right does not reach it |
-| The back of a body that lies face down, from above | - | One palm, 3.8 cm, at the trunk's front under the body: an impulse given at a body's middle has no place, and the trunk's front is taken (a blow that has a place on the back gets no palms) |
+| The left thigh | 12.2 and 21.0 cm | The left palm, lying along the thigh 0.8 cm from it for 2.37 s, not in contact; the right does not reach it (with the face held before, both come: 0.2 and 0.1 s in contact) |
+| The back of a body that lies face down, from above | - | One palm, 3.7 cm, at the trunk's front under the body: an impulse given at a body's middle has no place, and the trunk's front is taken (a blow that has a place on the back gets no palms) |
 
-One attempt at the get-up in every one, with and without; the largest command jump 146 N·m (215 for the back); the largest step
-of a target 63 to 81 degrees (39 to 69 without). With the face held after the knockdown as well, the blow takes the hands from
-the face and the palms go to the struck place when they are free (0.3 s later). With the switch at 0: all hashes of the
+One attempt at the get-up in every one, with and without; the largest command jump 146 N·m; the largest step of a target 49
+to 77 degrees (39 to 69 without). With the face held after the knockdown as well, the blow takes the hands from
+the face and the palms go to the struck place when they are free (0.5 s later: the turn is taken out first). With the switch at 0: all hashes of the
 baseline. Not met: C43's 1 cm at a covered belly or groin (the film reads as hands on the belly; the trunk's shape is not
 touched).
 
@@ -9255,7 +9261,7 @@ fall (FR-62), the order of limbs in the arbiter.
 findings; the figures above are from runs made after them, `Saved\Sweeps\l3_floor`). (1) In every hold of two palms the press
 and the contact that were reported were the hands' on each other, the same figure for both: the sum had taken a hand on the
 other hand as a touch of the body. They are kept apart now (a hand on the other hand still counts as arrived, for the servo):
-the upright belly's lower palm touches the trunk for 1.30 s with 23 N and the upper not at all; over a cover neither touches
+the upright belly's lower palm touches the trunk for 1.19 s with 24 N and the upper not at all; over a cover neither touches
 the trunk. The first journal's "in contact 2.66 s" and "84 to 93 N on a covered trunk" were the hands. (2) `give_hand` heard
 during a cover let the palms go in the next tick and for good, though the offer itself waits for the cover's end: the cover's
 palms no longer mind an offer. (3) `get_up` commanded while the face was held was accepted and then nothing moved for up to
@@ -9282,8 +9288,8 @@ body's middle), near half a turn from where the forearm had it, and the wrist's 
 other. Three changes, each measured on all 29 trials: a hand on a limb lies along its forearm's way, as on the head; an aim more
 than 90 degrees from where the forearm has the hand fades, and from 130 is none (`FSandboxAnimInstanceProxy::PlaceLimbs`); and a
 palm is let go in two parts, its turn taken out over 0.15 s with the palm still in place, then the arm (`UpdatePalmLetting`).
-After them the largest step of a target over the 29 trials is 77 degrees (a cover's own; 94.1 is the suite's) and the largest
-command jump 356 N·m. The low elbow's share down, tried against it (`behaviour.palm_elbow_low_down` 1, 0.3, 0), changed nothing
+After them the largest step of a target over the 29 trials is 80 degrees (a cover's own, with a foot at the belly; 94.1 is the
+suite's) and the largest command jump 352 N·m. The low elbow's share down, tried against it (`behaviour.palm_elbow_low_down` 1, 0.3, 0), changed nothing
 and stays 1. (b) *Such a kick throws a body that lies about a metre and rolls it*, the two halves of a film end in different
 places and a fixed camera loses one: the films of the floor stay the ones struck by impulses; films of real kicks need a softer
 foot and a camera that follows, with step 5's rest.
@@ -9292,17 +9298,35 @@ foot and a camera that follows, with step 5's rest.
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.
 
-With all four switches on over the suite: on today's hands 265 of 268 (the pull along; `strike_kick_head_knockdown` by its rest,
-5.4 s for 3; and `palm_nape_not_without_switch`, whose premise the switch itself breaks), a palm laid in 35 scenarios, C25 as on
-the baseline (439 N·m, 94.1 degrees); on the flat hands the six, the knockdown's rest, and `protect_hit_lying_groin` by C34's
-older measure of how soon a hand is near the groin (the palms come after the pose is half in).
+**The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
+from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).
+(1) The 0.15 s in which a palm's turn is taken out had no owner: the hold's flag was cleared and the arm not yet "being let
+go", so the guard or the fall's reach could take the arm and have its target moved back to the palm every tick. Every reader
+of "a hold's hand is being let go" now reads the letting as well, the arbiter of limbs among them. (2) The arm's doubled
+strength switched on in one tick where the cover's share ended (40% in a tick, a third of a second into the release): it goes
+by the share itself now. (3) The suite with the switches on had been run before the final build: run again, below. (4) Five
+figures that the final code no longer gave: corrected above. (5) The window's plan and the tuning's README said less than the
+code does: corrected. (6) The last 4% of the turn stayed on the limb through the release: taken out wholly before the arm is
+let go. (7) Four numbers stood in the code: three are tuning values now (`behaviour.palm_turn_out_s` 0.15,
+`palm_aim_fade_from_deg` 90 and `palm_aim_fade_to_deg` 130, `palm_under_arm_cm` 12); the fourth, 0.02 s, is one tick of the
+hit's report and stays, with its reason beside it. Found right: nothing runs at 0; no starter of a palm can write over one that
+is being let go (each waits for a free hand). Written down and not changed: an arm wanted by a fall's reach now waits 0.75 s
+for a palm (0.25 for the older hold), which is L5's to mind; a body on its back with both forearms on the floor gets no palm
+on its face.
+
+With all four switches on over the suite, on the final code: on today's hands 263 of 268 (the pull along;
+`strike_kick_head_knockdown` and `strike_kick_torso_through_falls` by their rest after a fall, 5.4 s for 3: the body holds its
+face, or its palms come over the curl; `palm_nape_not_without_switch` and `palm_cover_leg_lying`, whose premises the switches
+themselves break), a palm laid in 34 scenarios, C25 as on the baseline (439 N·m, 94.1 degrees); on the flat hands the six, the
+knockdown's rest, and `protect_hit_lying_groin` by C34's older measure of how soon a hand is near the groin (the palms come
+after the pose is half in), a palm laid in 28.
 
 **Against C41 and C42** (proposals but the owner's "the palm on the body" and "2 to 3 s"). The hand of the blow's side: met.
 Held 2.5 s: met. The gap of 1 cm or less: met on the head at its nearest, kept within 1 cm for 0.6 to 1.6 s of the 2.5 (the palm
 comes on over the first second and the hand's heel or fingers meet a round head first); not met at the belly, where the hands lie
 on each other, 3 to 6 cm. Pressing with 20 N or less: not met at the hand's arrival (12 to 58 N at most, smoothed over a tenth
-of a second; taken back out after). The back of the head: held, 1.2 cm. At the belly the lower palm lies on the trunk (1.30 s,
-23 N) and the upper on the lower.
+of a second; taken back out after). The back of the head: held, 1.2 cm. At the belly the lower palm lies on the trunk (1.19 s,
+24 N) and the upper on the lower.
 
 **Read by someone who did not write it** (the commit `4590a50`, 21:33 to 21:43; seven findings; the figures above are from runs
 made after them). (1) The belly's palms asked whether an arm was held only as they were placed: a grab in the middle of the hold
@@ -9329,7 +9353,7 @@ the lower in contact 0.5 s or more), `palm_held_arm_no_hold` (FR-18: a hand on t
 thigh): **267 of 268**, baseline `l3_floor0` (after the second reading's fixes; `palm_belly_holds` moved with them), and after
 the three changes that the real kicks asked for `l3_floor1` (the 261 scenarios that do not switch the palm on keep their
 hashes; seven of the nine `palm_*` move; the leg's scenario bounds the palm's gap and time, not a contact: the hand now lies
-along the forearm 0.8 cm off the thigh).
+along the forearm 0.8 cm off the thigh), and after the third reading's fixes `l3_floor2` (the same 261 keep their hashes).
 
 **Tried and not kept.** The guard's elbow, down: a target that turns over (pitfalls). The arm of that side to the ear's height:
 out of the elbow's reach. A servo of three times the miss a second from the first tick: it swung the hand past the head. The
