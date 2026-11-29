@@ -386,10 +386,14 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			{
 				const FQuat FromAs = bGoesOn && (From | Way.From[Which]) < 0.0 ? From * -1.0 : From;
 				const FQuat ToAs = bGoesOn && (To | Way.To[Which]) < 0.0 ? To * -1.0 : To;
-				const bool bLonger = bGoesOn && (FromAs | ToAs) < 0.0;
-				// What goes on is kept as the shorter way would have it on its first frame: the two turns on one side.
+				// The longer way while the two turns are apart on it. Turns that have come to agree from the far side begin anew, by
+				// the shorter way (there the longer arc is a whole turn about no axis, and the engine's arithmetic divides by the
+				// sine of nearly pi: the fifth reading).
+				const double Side = FromAs | ToAs;
+				const bool bLonger = bGoesOn && Side < 0.0 && Side > -1.0 + UE_KINDA_SMALL_NUMBER;
+				// What goes on is kept as it was blended: the two turns on one side wherever the shorter way was taken.
 				Way.From[Which] = FromAs;
-				Way.To[Which] = bGoesOn || (FromAs | ToAs) >= 0.0 ? ToAs : ToAs * -1.0;
+				Way.To[Which] = bLonger || Side >= 0.0 ? ToAs : ToAs * -1.0;
 				return (bLonger ? FQuat::SlerpFullPath(FromAs, ToAs, Share) : FQuat::Slerp(From, To, Share)).GetNormalized();
 			};
 			const FQuat RootTurned = Blend(0, RootBefore.GetRotation(), RootTransform.GetRotation());

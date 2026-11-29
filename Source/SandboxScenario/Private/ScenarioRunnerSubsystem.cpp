@@ -566,7 +566,8 @@ void UScenarioRunnerSubsystem::LayBody(USkeletalMeshComponent& BodyMesh) const
 	double LowestCm = TNumericLimits<double>::Max();
 	for (const FBodyInstance* Body : Bodies)
 	{
-		LowestCm = FMath::Min(LowestCm, Body->GetBodyBounds().Min.Z);
+		// (Of the shapes that collide: a body laid by the engine's bound stood on a hand's box that only weighs; the fifth reading.)
+		LowestCm = FMath::Min(LowestCm, SandboxShapes::LowestPointCm(*Body));
 	}
 	const FVector Raise(0.0, 0.0, Spec.LaidHeightCm - LowestCm);
 	for (FBodyInstance* Body : Bodies)

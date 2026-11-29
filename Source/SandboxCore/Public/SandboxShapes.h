@@ -27,6 +27,13 @@ namespace SandboxShapes
 	SANDBOXCORE_API float DistanceToBody(const FBodyInstance& Body, const FVector& Point, FVector& OutOnBody);
 
 	/**
+	 * The lowest point of a body, in the world (cm): FBodyInstance::GetBodyBounds().Min.Z for a body all of whose shapes collide
+	 * (the engine's own figure, bit for bit), and the lowest point of its boxes, capsules and spheres that collide for a body that
+	 * has a shape that only weighs (the engine's bound is of every shape: a body laid by it stood on a box that is not there).
+	 */
+	SANDBOXCORE_API double LowestPointCm(const FBodyInstance& Body);
+
+	/**
 	 * FBodyInstance::OverlapTest (simple collision) over the shapes that collide: the same arithmetic. The engine's own tests a
 	 * shape whatever its collision, so a hand passed through a shape that only weighs was measured as deep inside the body.
 	 */

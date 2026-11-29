@@ -1243,10 +1243,11 @@ struct FSandboxBehaviourTuning
 	double FallHurt = 0.0;
 	double FallHurtFromMps = 0.0;
 	/**
-	 * A hold of the face on the floor is given up when its nearest palm is still further than knockdown_face_give_up_cm from the
-	 * face and has come no nearer (by a centimetre) for knockdown_face_give_up_s (a body that lies against a wall or over furniture
-	 * cannot bring its hands to its face: it reached for 2.5 s with its palms 19 to 36 cm away; a fixed time gave up hands that
-	 * were on their way from 73 cm).
+	 * A hold of the face on the floor is given up when no palm has come within knockdown_face_give_up_cm of the face in it and
+	 * none has come any nearer for knockdown_face_give_up_s (a body that lies against a wall or over furniture cannot bring its
+	 * hands to its face: it reached for 2.5 s with its palms 19 to 36 cm away; a fixed time gave up hands that were on their way
+	 * from 73 cm). A palm that creeps nearer for ever is ended by knockdown_face_reach_s, which holds by itself: either at 0 is
+	 * that rule off.
 	 */
 	double KnockdownFaceGiveUpS = 0.0;
 	double KnockdownFaceGiveUpCm = 0.0;

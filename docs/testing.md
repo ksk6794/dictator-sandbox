@@ -9375,16 +9375,46 @@ largest step 43.3 to 29.2 degrees, the neck's now; its largest command jump 228 
 no other blend in the suite ever changed its way. On the flat hands the largest step of a target is 83.3 degrees
 (`offer_phase_hold`, as on today's body, 81.5), under today's 94.1. The suite 267 of 268, baseline `l3_way`, 68 unit tests.
 
-**What is left between the flat hand and the body** (`Saved\Sweeps\l3_suite_flat` on that code; nothing of it changed):
+**Between the flat hand and the body: four scripts, worked through, and one jump** (00:15 to 00:36; `Saved\Sweeps\l3_suite_flat`,
+`Saved\Checks\flat_trial`). Each of the five scenarios that failed on the flat hand was a script written to the box:
 
-| What | On the flat hands | Why | What it would take |
+| Scenario | On the flat hands | Why | What was done |
 | --- | --- | --- | --- |
-| `struggle_phase_hit`, `struggle_phase_push` | One hit felt as fear, two expected | The second "hit" on today's body is a scripted hand that comes down on the box of the hand it is about to take (the ball, 4.5 cm, onto a box 4.7 cm out of the palm): on the flat hand it lands on nothing | The scenarios expect one |
-| `getup_drag_wrists_rise` | The right hand takes nothing | The scripted hand closes 3 cm over the hand's bone, where the box's surface was; the flat hand's is 3 cm further (it takes both with the grab reaching 5 cm) | The script's hand 3 cm lower |
-| `command_give_hand_rising` | The scripted hand takes the left thigh, not the offered hand | The grab takes the nearest body; the script's point was inside the box (distance 0) and is now nearer to the thigh the offered hand is by | The script's hand on the hand's far side; or the offer held further from the thigh |
-| `getup_roll_left_back` | Rolls onto its front, expected onto its back | Laid on its left side on a thinner hand, the chest faces 85 degrees from level and down, not 74 and up | The scenario's turn about the body's length |
-| C25's largest command jump | 457 N·m, today 439 | The same jump in the same two scenarios (`getup_left`, `hit_chest_200_side_falls`: a calf, 0.32 s after the blow, as the fall begins), 4% larger | Decision 15 lets no part raise it: the jump repaired, or the owner's exception |
-| With the four switches of L3 on | `effector_hit_head` falls; `strike_kick_head_knockdown` rests 5.4 s | The palm on the head of a body that staggers; the face held on the floor (as on 29 November) | L3's own work |
+| `getup_drag_wrists_rise` | The right hand took nothing | The scripted hands closed where each wrist had been 0.17 s before; the box, 3 cm nearer, covered the miss | **Changed for either body:** the scripted hands follow the wrists until they close (`follow_bone_s`) |
+| `getup_roll_left_back` | Rolled onto its front | Laid at 80 degrees the body was on an edge: at 76 and 78 it rolls onto its front on today's hands too | **Changed for either body:** laid at 65 degrees (60, 65 and 70 roll onto the back on both) |
+| `command_give_hand_rising` | The scripted hand took the left thigh, not the offered hand | The grab takes the nearest body; the script's point, at the bone itself, was inside the box (distance 0) and is nearer to the thigh than to a hand 1.3 cm thick | For the switch: the point 6 cm toward the feet (taken; on today's hand that point passes the offer's gap of 10 cm by 0.5, so no one script serves both) |
+| `struggle_phase_hit`, `struggle_phase_push` | One hit felt as fear, two expected | The second "hit" on today's body is a scripted hand coming down on the box of the hand it is about to take | For the switch: one expected |
+
+The two scripts changed for either body move those two scenarios' hashes on today's body and no other's (same states, same
+attempts; baseline `l3_scripts`). `docs/recon/living/flat_hands_switch.py` holds every edit of the switch (the spec's two
+hands, the two scripts above, the nine `palm_*` scenarios on the default body). **Tried in the working tree and taken back**
+(the assets regenerated both ways; after it all 268 hashes of `l3_scripts` again):
+
+| With the flat hands as the body | Today's body (`Saved\Checks\w6_final`) | The flat hands |
+| --- | --- | --- |
+| The suite | 267 of 268 | 267 of 268 (the pull along, on purpose); 78 scenarios with today's hashes, 190 other; 15 with another state sequence |
+| C25: largest step of a target; largest command jump | 94.1 degrees; 439 N·m | 85.5 degrees; **457 N·m** (the same jump in the same two scenarios, `getup_left` and `hit_chest_200_side_falls`: a calf, two frames after a second step begins in a body that is going down; decision 13 left it to R4) |
+| The push matrix | 160 of 160 | 160 of 160 |
+| The knockdowns | 8 of 8; 1.28 cm into the floor, 0.42 into itself | 8 of 8; 0.49 cm into the floor, 0.28 into itself |
+| The stand on three seeds | 150 of 150, 143 at the first attempt, 1.07 attempts a fall, assist share 1.12 | 150 of 150, 140 at the first attempt (47, 45, 48), 1.09 attempts, assist share 1.13 |
+| The grab's pulls | 93 of 93 | 93 of 93, the same figures |
+| The scorecard, quick | 5 within, 11 outside, 10 not judged | The same counts |
+| With the four switches of L3 on (`Saved\Sweeps\l3_suite_flat`, second set) | - | Two more fail: `effector_hit_head` (the body falls with a palm on its head while it staggers) and `strike_kick_head_knockdown` (it rests 5.4 s, its face held): L3's own work |
+
+So one thing stands between the flat hand and the body, and it is the owner's: decision 15 lets no part raise the largest
+command jump (439 to 457 N·m, 4%), as the head's own body needed the owner's word on 26 November.
+
+*Read by someone who did not write it* (the fifth reading, 00:16 to 00:28: the two commits of the flat hand's weight and the
+blend's way; five findings, nothing on today's body with the switches at 0): (1) a scenario's laid body was set down by the
+engine's bound, which is of every shape: with a hand's box that only weighs it stood some 2 cm high on a box that is not
+there (`SandboxShapes::LowestPointCm`: the engine's figure for a body all of whose shapes collide, bit for bit; the shapes
+that collide otherwise); (2) the give-up's "no nearer" had lost its centimetre in the fourth reading's repair while the
+documents kept it (the documents say what the code does: any nearer counts, and a palm that creeps is ended by the time to
+arrive); (3) a blend on the longer way that comes to agree from the far side would be a whole turn about no axis, where the
+engine's arithmetic divides by the sine of nearly pi (it begins anew by the shorter way there); (4) a template body could be
+weighed as by two bodies, or weighed and given to another, in silence (an error now); (5) the engine maps a body's shapes
+to their elements in two orders that differ for a body with both tapered capsules and convex shapes (such a body may not use
+`weighs_as`: an error). After them: 68 unit tests, all 268 hashes of `l3_scripts`.
 
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at

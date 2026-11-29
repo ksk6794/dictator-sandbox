@@ -10,6 +10,7 @@
 #include "Physics/Experimental/PhysInterface_Chaos.h"
 #include "Physics/PhysicsInterfaceCore.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "PhysicsEngine/ShapeElem.h"
 #include "PhysicsInterfaceTypesCore.h"
 #include "PhysicsProxy/SingleParticlePhysicsProxy.h"
@@ -152,6 +153,51 @@ bool SandboxShapes::OverlapTest(const FBodyInstance& Body, const FVector& Positi
 	});
 
 	return bHasOverlap;
+}
+
+double SandboxShapes::LowestPointCm(const FBodyInstance& Body)
+{
+	const UBodySetup* Setup = Body.GetBodySetup();
+	bool bOnlyWeighs = false;
+	for (int32 Index = 0; Setup && Index < Setup->AggGeom.GetElementCount(); ++Index)
+	{
+		bOnlyWeighs = bOnlyWeighs || !Collides(*Setup->AggGeom.GetElement(Index));
+	}
+	if (!bOnlyWeighs)
+	{
+		return Body.GetBodyBounds().Min.Z;
+	}
+	const FTransform BodyTM = Body.GetUnrealWorldTransform();
+	const FVector Scale = Body.Scale3D;
+	const double Uniform = Scale.GetAbsMax();
+	const auto ToWorld = [&BodyTM, &Scale](const FTransform& Element, const FVector& Local)
+	{
+		return BodyTM.TransformPositionNoScale(Element.TransformPositionNoScale(Local) * Scale);
+	};
+	double Lowest = TNumericLimits<double>::Max();
+	for (const FKBoxElem& Box : Setup->AggGeom.BoxElems)
+	{
+		for (int32 Corner = 0; Corner < 8 && Collides(Box); ++Corner)
+		{
+			Lowest = FMath::Min(Lowest, ToWorld(Box.GetTransform(), FVector((Corner & 1 ? 0.5 : -0.5) * Box.X, (Corner & 2 ? 0.5 : -0.5) * Box.Y, (Corner & 4 ? 0.5 : -0.5) * Box.Z)).Z);
+		}
+	}
+	for (const FKSphylElem& Capsule : Setup->AggGeom.SphylElems)
+	{
+		for (int32 End = 0; End < 2 && Collides(Capsule); ++End)
+		{
+			Lowest = FMath::Min(Lowest, ToWorld(Capsule.GetTransform(), FVector(0.0, 0.0, (End == 0 ? -0.5 : 0.5) * Capsule.Length)).Z - Capsule.Radius * Uniform);
+		}
+	}
+	for (const FKSphereElem& Sphere : Setup->AggGeom.SphereElems)
+	{
+		if (Collides(Sphere))
+		{
+			Lowest = FMath::Min(Lowest, ToWorld(Sphere.GetTransform(), FVector::ZeroVector).Z - Sphere.Radius * Uniform);
+		}
+	}
+	// (A body whose shapes that collide are of another kind: the engine's bound after all.)
+	return Lowest < TNumericLimits<double>::Max() ? Lowest : Body.GetBodyBounds().Min.Z;
 }
 
 float SandboxShapes::DistanceToBody(const FBodyInstance& Body, const FVector& Point, FVector& OutOnBody)

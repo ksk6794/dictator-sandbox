@@ -229,6 +229,8 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 	// ---- Bodies: shapes from the template, mass from the spec.
 	// Which new body each template body ended up in: a template body may give its shapes to one body only.
 	TMap<int32, int32> TemplateToNewBody;
+	// And which new body weighs as each template body ("weighs_as"): one only, and not a body that another took the shapes of.
+	TMap<int32, int32> TemplateToWeigher;
 	// The engine's default switches collision off between a new body and every body made before it, which
 	// left the whole asset without self-collision: the table below only ever takes pairs away. Bodies start
 	// out colliding with each other, and the table decides which pairs do not.
@@ -256,7 +258,7 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 				OutError = FString::Printf(TEXT("Body '%s': template has no body on bone '%s'"), *BodySpec.Bone.ToString(), *SourceBone.ToString());
 				return nullptr;
 			}
-			if (TemplateToNewBody.Contains(SourceIndex))
+			if (TemplateToNewBody.Contains(SourceIndex) || TemplateToWeigher.Contains(SourceIndex))
 			{
 				OutError = FString::Printf(TEXT("Template body '%s' is used by more than one body"), *SourceBone.ToString());
 				return nullptr;
@@ -353,6 +355,12 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 					OutError = FString::Printf(TEXT("Body '%s': template has no body on bone '%s' to weigh as"), *BodySpec.Bone.ToString(), *SourceBone.ToString());
 					return nullptr;
 				}
+				if (TemplateToNewBody.Contains(SourceIndex) || TemplateToWeigher.Contains(SourceIndex))
+				{
+					OutError = FString::Printf(TEXT("Template body '%s' is weighed as, and used by another body or twice"), *SourceBone.ToString());
+					return nullptr;
+				}
+				TemplateToWeigher.Add(SourceIndex, BodyIndex);
 				const USkeletalBodySetup* Source = Template->SkeletalBodySetups[SourceIndex];
 				const FTransform SourceToBody = SourceBoneTransform.GetRelativeTransform(BodyBone);
 				AppendTransformed(Weight.SphereElems, Source->AggGeom.SphereElems, SourceToBody);
@@ -371,6 +379,14 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 				return nullptr;
 			}
 			MarkAll(Weight, true);
+			// (The engine maps a body's shapes to these elements in two orders that differ where a body has both tapered capsules
+			// and convex shapes: sphere, box, capsule, convex, tapered when it updates the shapes' filters, tapered before convex
+			// when it makes them. A body that only weighs in part has to tell its shapes apart, so it may not have both.)
+			if (Body->AggGeom.TaperedCapsuleElems.Num() + Weight.TaperedCapsuleElems.Num() > 0 && Body->AggGeom.ConvexElems.Num() + Weight.ConvexElems.Num() > 0)
+			{
+				OutError = FString::Printf(TEXT("Body '%s': a body with 'weighs_as' may not have both tapered capsules and convex shapes"), *BodySpec.Bone.ToString());
+				return nullptr;
+			}
 			UE_LOG(LogTemp, Display, TEXT("Physics asset '%s': body '%s' weighs as %d template shape(s) that collide with nothing"), *Spec.Name, *BodySpec.Bone.ToString(), Weight.GetElementCount());
 			Body->AggGeom.SphereElems.Append(Weight.SphereElems);
 			Body->AggGeom.BoxElems.Append(Weight.BoxElems);

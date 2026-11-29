@@ -61,9 +61,10 @@ today's hand is a box 6.5 cm thick that cannot lie on anything), a change of the
 owner's decision. Built too, at 0: the face held on the floor after a knockdown (`behaviour.knockdown_face`) and the palms over a
 cover of a struck trunk, groin or leg (`behaviour.cover_palms`); ten films with the owner. Not built: the head's cover with the
 elbows together, L4's half on the floor. Nine scenarios `palm_*` switch the palm on for themselves on the flat hands: the suite
-267 of 268, baseline `l3_way` (30 November, 00:14: the flat hand weighs as today's hand, `"weighs_as"` in its spec, so that only
+267 of 268, baseline `l3_scripts` (30 November, 00:36: the flat hand weighs as today's hand, `"weighs_as"` in its spec, so that only
 what a hand touches differs, `docs/testing.md`, "A flat hand that weighs as today's hand"; and a limb's blend keeps the way it
-began, which took a step of 163 degrees from an upper arm's target).
+began, which took a step of 163 degrees from an upper arm's target; with the flat hands as the body, tried and taken back, the suite
+and every table hold and one figure is over decision 15's bound, the known jump 439 to 457 N*m: the owner's, `docs/recon/window6_plan.md`, row 15).
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
