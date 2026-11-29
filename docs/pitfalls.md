@@ -420,6 +420,33 @@ into `CLAUDE.md` instead.
 - **A sum over a contact adds a press that wavers into a blow** unless it is begun anew after the contact began: only the frames
   that push along are added, and a contact that never ends never resets. The chosen step's and the knee's sums begin anew
   `thresholds.flinch_window_s` after they began (the head's and the belly's, older, do not: read by the independent reading of L2).
+- **A pole that points down lies along an arm raised to its own head.** L3's palm on a struck cheek first took the guard's elbow, down:
+  for a wrist above its shoulder that is the arm's own line, the bend was undefined, and the upper arm's target turned over by 160 to 178
+  degrees in the middle of the hold, with nothing else moving (29 November 2026). The pole is chosen across the line from the shoulder
+  to the wrist for the place it serves: forward and out for a hand at the head, out and back for one at the trunk. With it the largest
+  step of a target over the head's holds is 12 to 56 degrees.
+- **The same side's hand does not reach the side of its own head at the ear's height.** The wrist would be 15 cm from its shoulder and
+  the elbow, at its 140 degrees, folds to 18.6 (upper arm 28 cm, forearm 26). Asked for anyway, the arm stands with its elbow above
+  the shoulder and its hand over the head. An impulse given at the head's middle has no place of its own on the surface, and the
+  middle's height is the ear's: such a blow is held at the jaw's height (7 cm lower, 4 forward), the wrist kept 0.37 of the arm's
+  length from the shoulder, and the hand bent at the wrist to lie from there toward the place.
+- **The template's hand is a box 6.5 cm thick with 4.7 of them out of the palm.** A palm that touches a head with that box is seen 3
+  cm off it, and the box cannot lie on a round head at all: its far edge met the skull and held the palm's middle 4 to 6 cm away,
+  whatever the arm's strength (four, six and eight times: the same 4.3 cm). `Specs/physics/npc_body_palm.json` has a flat hand of
+  three capsules in the palm's plane; drawn from the wrist to the reference pose's fingertips they tilt 13 degrees toward the palm (the
+  reference pose curls the fingers 28 degrees), so they are drawn to where the straightened fingers end. Measure a hand's shape before
+  asking it to touch (`GetDistanceToBody` from 20 cm out of the palm and out of its back).
+- **A servo on a target that begins before the limb has arrived adds up the way the limb still has to go.** The palm's target was moved
+  by what the palm missed from the tick its weight was whole; the arm was still 30 cm away, the servo ran to its cap in 0.3 s the way of
+  the travel, and the hand swung past the head and back. It waits `behaviour.palm_servo_after_s` and is slow (a share of the miss a
+  second, not three). And a hand whose heel or fingers touch before its palm's middle does was pressed in until the head went back
+  and the trunk arched: contacts between the body's own parts do reach `OnBodyHit` (the other component is the mesh itself), and the
+  hold sums what its hand presses with, moves a hand that touches along the surface only and takes one that presses over 20 N back out.
+- **A forearm reaches the belly across the trunk's front, not from behind the flank; and two hands side by side lie across each
+  other.** With the elbow behind and the fingers down, the forearm met the flank's shape and held the palm 8 cm off the belly at any
+  strength; side by side with the fingers toward the middle the two hands lay on each other and neither reached. One palm above the
+  other, each hand pointing to the body's middle, the elbow out and back by the side: 3 to 4 cm, and it reads as a held belly. The
+  log of the body's own contacts told both (which part of the arm rested on what), where two films and three sweeps had not.
 
 ## Falls and the get-up
 
@@ -909,6 +936,10 @@ into `CLAUDE.md` instead.
   it or refused where it is not.
 - **A sweep set that switches a value a scenario switches itself measures nothing new and fails `tuning_changes`.** `-Sets
   "behaviour.struggle=1"` on scenarios that set it by their own console event made every run fail; and `-Sets "|"` runs the files twice.
+- **A value added to `Config/Tuning` before the build that knows its name makes every run an error.** The sweep of six cells came back
+  with no `control` in any `metrics.json` and the reader fell over a missing key; the cause was the next part's names already in
+  `body.json` (29 November 2026). Build before running anything after a new name goes into the files, or keep the names out of the
+  files until the build has them; a reader of runs prints a run's `error` when it has no metrics.
 
 ## Assets, the MetaHuman, maps and lighting
 

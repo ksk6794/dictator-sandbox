@@ -152,7 +152,10 @@ Event types. Unknown types are a parse error.
   `breath_front_hit` (the blow to the head of a body that breathes on its chest: covered as on its back).
   The scenarios before them are written by
   `docs/recon/r10/make_protect.ps1`; `control.behaviour.offers` has each offer (its arm, when it reached, its least gap, when it
-  was taken, how it ended, the slowest pace of the get-up it began). `control.behaviour` has fear (`fear`, `fear_max`, `fear_hits`, `fear_threats`,
+  was taken, how it ended, the slowest pace of the get-up it began). `control.behaviour` has, for L3's palm (`behaviour.palm_hold`): `palm_holds` (palms laid), `face_hold_hand` (`left`, `right` or null), and for each hand,
+  the left first, `palm_gap_min_cm` (the least gap between the palm and the struck body's surface, the hand's own thickness taken off: 0 is a palm
+  that touches; null: none), `palm_touch_s` (how long within 1 cm), `palm_contact_s` (how long the hand's body was in contact with the struck one),
+  `palm_held_s` and `palm_press_max_n` (the hardest it pressed, smoothed over a tenth of a second). `control.behaviour` has fear (`fear`, `fear_max`, `fear_hits`, `fear_threats`,
   `fear_series`), the attempts begun afraid with the viewer near (`begun_near_afraid`, C33's 0), `held_back_s`,
   `protect_s`, every attempt turned back (`lowerings`: when the viewer came near, when it was decided, ended, the clip's
   times, the pelvis's height then, the pelvis's and the head's fastest way down and when; `turned_back_within_s`,

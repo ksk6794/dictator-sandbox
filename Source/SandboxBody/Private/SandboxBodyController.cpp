@@ -1670,7 +1670,14 @@ void USandboxBodyController::UpdateFingers(double DeltaTime)
 		double Goal[4] = { 1.0, 0.0, 0.0, 0.0 };
 		const FBodyInstance* Hand = Mesh->GetBodyInstance(HandBones[Side]);
 		const bool bCarries = Hand && SupportImpulseNs.IsValidIndex(Hand->InstanceBodyIndex) && !SupportImpulseNs[Hand->InstanceBodyIndex].IsZero();
-		if (State == ESandboxBodyState::Falling && !bHeldUp)
+		if (PalmRun[Side].bOn)
+		{
+			// L3 (behaviour.palm_hold): a hand that lays its palm on a struck place has its fingers nearly flat (flat they stand
+			// off a round head like a salute's).
+			Goal[0] = 0.5;
+			Goal[3] = 0.5;
+		}
+		else if (State == ESandboxBodyState::Falling && !bHeldUp)
 		{
 			Goal[0] = 0.0;
 			Goal[2] = 1.0;
@@ -7005,11 +7012,35 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 	}
 }
 
+namespace
+{
+	/** The trunk's three bodies are one surface to a palm laid on it: a hand on the belly lies on the pelvis's and the chest's shapes as well. */
+	bool IsTrunkBone(FName Bone)
+	{
+		static const FName Trunk[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
+		return Bone == Trunk[0] || Bone == Trunk[1] || Bone == Trunk[2];
+	}
+}
+
 void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit)
 {
 	// An arm resting against the character's own side is neither a hit nor support.
 	if (!bStarted || !OtherComponent || OtherComponent == Mesh)
 	{
+		// L3 (behaviour.palm_hold): but what a hand that lays its palm presses on the struck body with is summed, for the hold's own
+		// use (nothing at all while no palm holds).
+		if (bStarted && OtherComponent == Mesh && (PalmRun[0].bPlaced || PalmRun[1].bPlaced))
+		{
+			static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				const FName Other = Hit.MyBoneName == Hands[Side] ? Hit.BoneName : Hit.BoneName == Hands[Side] ? Hit.MyBoneName : NAME_None;
+				if (PalmRun[Side].bPlaced && !Other.IsNone() && (Other == PalmRun[Side].Bone || (IsTrunkBone(Other) && IsTrunkBone(PalmRun[Side].Bone))))
+				{
+					PalmRun[Side].FrameNs += NormalImpulse.Size() * 0.01;
+				}
+			}
+		}
 		return;
 	}
 	// One report per pair of bodies and substep, in kg*cm/s. The impulse vector's sign follows the order
@@ -7363,7 +7394,15 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				++DoubleOvers;
 				// R5, C38 (behaviour.belly_hold; FR-54): both hands to the struck place while doubled over, held on the struck body.
 				const FBodyInstance* Struck = Mesh->GetBodyInstance(FrameBone);
-				if (Tuning.Behaviour.BellyHold > 0.5 && !bBellyHoldOn && FaceHoldSide < 0 && GuardSide < 0 && Struck && Struck->IsValidBodyInstance())
+				// L3 (behaviour.palm_hold): a blow that doubles the body over takes the hand from a face it holds, and both hands go
+				// to the belly once that one is free (the owner, of a blow to the face and then one into the belly: the hand to the
+				// face, then both to the belly). Without it the hand stayed on the face of a body that folded under it.
+				if (Tuning.Behaviour.PalmHold > 0.5 && Tuning.Behaviour.BellyHold > 0.5 && !bBellyHoldOn && GuardSide < 0 && (FaceHoldSide >= 0 || FaceHoldDueS >= 0.0))
+				{
+					FaceHoldDueS = -1.0;
+					FaceHoldUntilS = FMath::Min(FaceHoldUntilS, ElapsedS);
+				}
+				if (Tuning.Behaviour.BellyHold > 0.5 && !bBellyHoldOn && (FaceHoldSide < 0 || Tuning.Behaviour.PalmHold > 0.5) && GuardSide < 0 && Struck && Struck->IsValidBodyInstance())
 				{
 					bBellyHoldOn = true;
 					bBellyHoldPlaced = false;
@@ -7576,14 +7615,56 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// three changes together, not one by one: 15 degrees after them).
 			const FVector TrunkAhead = TrunkForward();
 			const bool bFromBehind = !TrunkAhead.IsZero() && FVector::DotProduct(HitNs.GetSafeNormal(), TrunkAhead) > 0.3;
+			// L3 (behaviour.palm_hold, palm_hold_behind): by the palm the back of the head is held too, the elbow up and out.
+			const bool bByPalm = Tuning.Behaviour.PalmHold > 0.5;
 			if (Tuning.Behaviour.FaceHold > 0.5 && bUpright && !bHeadFelled && FaceHoldDueS < 0.0 && FaceHoldSide < 0 && !bBellyHoldOn && HeadHitNs >= Tuning.Behaviour.FaceHoldFromNs &&
-				!bFromBehind)
+				(!bFromBehind || (bByPalm && Tuning.Behaviour.PalmHoldBehind > 0.5)))
 			{
 				FaceHoldDueS = ElapsedS + Tuning.Behaviour.FaceHoldDelayS;
 				// The side the blow came from, level, in the world as it landed (the reading's eighth finding had it kept in the head's
 				// frame; taken back with the changes above, measured together with them).
 				FaceHoldFrom = (-HitNs).GetSafeNormal2D();
 				FaceHoldNs = HeadHitNs;
+				if (bByPalm)
+				{
+					// L3, item 3: the place on the head's surface and the hand are taken now, at the hit (0.15 s later the head has swung
+					// away from the blow and the far shoulder is the nearer): the hand of the side the blow came from, by the level share
+					// of its way across the trunk; either hand for a blow from straight ahead or behind, the one whose shoulder is nearer.
+					static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+					const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
+					FVector On;
+					FVector Way;
+					FaceHoldPalmSide = -1;
+					// An impulse given at the head's middle has no place of its own on it (a fist's blow has: where it met the head). A
+					// blow from a side or the front then has the face's side at the jaw's height, 7 cm lower and 4 cm forward: the palm
+					// on the cheek, which the arm of that side reaches, where the ear's height asks for an elbow above the shoulder.
+					FVector Near = FramePointCm;
+					if (HeadBody && HeadBody->IsValidBodyInstance() && !bFromBehind && FVector::DistSquared(FramePointCm, HeadBody->GetCOMPosition()) < 4.0)
+					{
+						Near += TrunkAhead * 4.0 - FVector::UpVector * 7.0;
+					}
+					const bool bFound = HeadBody && HeadBody->IsValidBodyInstance() && FindSurface(*HeadBody, Near, -HitNs, On, Way);
+					if (bFound)
+					{
+						const FTransform HeadNow = HeadBody->GetUnrealWorldTransform();
+						FaceHoldPointLocal = HeadNow.InverseTransformPositionNoScale(On);
+						FaceHoldOutLocal = HeadNow.InverseTransformVectorNoScale(Way);
+						bFaceHoldBehind = bFromBehind;
+						const FVector Right = FVector::CrossProduct(FVector::UpVector, TrunkAhead).GetSafeNormal();
+						const double Across = FVector::DotProduct(FaceHoldFrom, Right);
+						if (FMath::Abs(Across) >= Tuning.Behaviour.PalmSideShare)
+						{
+							FaceHoldPalmSide = Across > 0.0 ? 1 : 0;
+						}
+						else
+						{
+							const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
+							const FBodyInstance* RightArm = Mesh->GetBodyInstance(Shoulders[1]);
+							FaceHoldPalmSide = Left && RightArm && FVector::DistSquared(Left->GetUnrealWorldTransform().GetLocation(), On) + 1.0 <
+								FVector::DistSquared(RightArm->GetUnrealWorldTransform().GetLocation(), On) ? 0 : 1;
+						}
+					}
+				}
 			}
 		}
 
@@ -9037,7 +9118,276 @@ void USandboxBodyController::StopGuard()
 	bGuardPlaced = false;
 }
 
-void USandboxBodyController::UpdateFaceHold()
+bool USandboxBodyController::FindSurface(const FBodyInstance& Body, const FVector& NearCm, const FVector& FromWay, FVector& OutPointCm, FVector& OutWay) const
+{
+	// From a point 30 cm out toward where the blow came from, the nearest point of the body's shapes: the surface as the blow met it,
+	// also for an impulse given at the body's middle (10 cm behind the head's centre of mass is still inside the head). Read only.
+	const FVector Outside = NearCm + FromWay.GetSafeNormal() * 30.0;
+	FVector On = NearCm;
+	const float Far = Body.GetDistanceToBody(Outside, On);
+	if (Far > UE_KINDA_SMALL_NUMBER)
+	{
+		OutPointCm = On;
+		OutWay = (Outside - On).GetSafeNormal();
+		return !OutWay.IsNearlyZero();
+	}
+	return false;
+}
+
+double USandboxBodyController::PalmArmScale(FName ChildBone) const
+{
+	static const FName Chain[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
+		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if ((PalmRun[Side].bPlaced || bPalmAimCarried[Side]) && (ChildBone == Chain[Side][0] || ChildBone == Chain[Side][1] || ChildBone == Chain[Side][2]))
+		{
+			const USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+			const int32 End = Animation ? Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Chain[Side][0]) : INDEX_NONE;
+			const double Weight = End != INDEX_NONE ? FMath::Clamp(Animation->GetLimbWeight(End), 0.0, 1.0) : 0.0;
+			return 1.0 + (Tuning.Behaviour.PalmArmStrength - 1.0) * Weight;
+		}
+	}
+	return 1.0;
+}
+
+bool USandboxBodyController::IsPalmArmStrong() const
+{
+	return PalmRun[0].bPlaced || PalmRun[1].bPlaced || bPalmAimCarried[0] || bPalmAimCarried[1] || bPalmArmWasStrong;
+}
+
+bool USandboxBodyController::IsArmHeld(int32 Side) const
+{
+	static const FName Chain[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
+		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
+	for (const FSandboxBodyHold& Each : Holds)
+	{
+		if (Each.Bone == Chain[Side][0] || Each.Bone == Chain[Side][1] || Each.Bone == Chain[Side][2])
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void USandboxBodyController::StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind)
+{
+	FPalmHold& Hold = PalmRun[Side];
+	Hold = FPalmHold();
+	Hold.bOn = true;
+	Hold.bBehind = bBehind;
+	Hold.Bone = Bone;
+	Hold.PointLocal = PointLocal;
+	Hold.OutLocal = OutLocal;
+}
+
+bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
+{
+	// L3, item 1: the palm's middle on a point of the struck body's surface, facing it. The wrist is what the placement moves, so its
+	// target is the place, a little inside the surface, less the hand's length to the palm's middle along the surface and the hand's
+	// thickness out of it; the hand is turned to lie that way; and the target is moved slowly by what the palm still misses (the arm
+	// sags under its own weight).
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+	static const FName Lowers[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
+	FPalmHold& Hold = PalmRun[Side];
+	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+	const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
+	const FBodyInstance* Struck = Mesh->GetBodyInstance(Hold.Bone);
+	const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+	const FBodyInstance* Upper = Mesh->GetBodyInstance(Uppers[Side]);
+	const FBodyInstance* Lower = Mesh->GetBodyInstance(Lowers[Side]);
+	SetPalmAxes();
+	if (!Hold.bOn || !Animation || End == INDEX_NONE || !Struck || !Struck->IsValidBodyInstance() || !Hand || !Hand->IsValidBodyInstance() ||
+		!Upper || !Upper->IsValidBodyInstance() || !Lower || !Lower->IsValidBodyInstance() || PalmLocal[Side].IsNearlyZero())
+	{
+		return false;
+	}
+	const FTransform StruckNow = Struck->GetUnrealWorldTransform();
+	const FVector Out = StruckNow.TransformVectorNoScale(Hold.OutLocal).GetSafeNormal();
+	const FVector Goal = StruckNow.TransformPositionNoScale(Hold.PointLocal) - Out * Life.PalmPressCm;
+	// The hand lies along the forearm's way over the surface: from about where the elbow will be (below and a little behind the
+	// shoulder; up and out for the back of the head) toward the place, less its part out of the surface.
+	const FVector Shoulder = Upper->GetUnrealWorldTransform().GetLocation();
+	const double UpperCm = FVector::Dist(Shoulder, Lower->GetUnrealWorldTransform().GetLocation());
+	const FVector Ahead = TrunkForward();
+	const FVector Outward = FVector::CrossProduct(FVector::UpVector, Ahead).GetSafeNormal() * (Side == 0 ? -1.0 : 1.0);
+	if (!Hold.bPlaced)
+	{
+		Hold.bHigh = Goal.Z > Shoulder.Z;
+	}
+	// (A place above the shoulder is reached from before the chest and below: the palm on a struck cheek has its wrist by the chin
+	// and its fingers toward the ear. Reached from below the shoulder, the wrist would be 15 cm from it, a fold the elbow cannot make.)
+	const FVector ElbowAbout = Shoulder + (Hold.bBehind ? Outward * 0.7 + FVector::UpVector * 0.5 + Ahead * 0.2
+		: Hold.bHigh ? Outward * 0.3 - FVector::UpVector * 0.5 + Ahead * 0.7 : Outward * 0.1 - FVector::UpVector * 0.3 - Ahead * 0.5) * UpperCm;
+	// (A place below the shoulder, on the trunk: the forearm lies across the trunk's front and the hand points to the body's middle,
+	// a little down. Pointed down, with the elbow behind, the forearm met the flank and held the palm 8 cm off the belly.)
+	FVector Along = Hold.bBehind || Hold.bHigh ? Goal - ElbowAbout : -Outward - FVector::UpVector * 0.25;
+	Along = (Along - Out * (Along | Out)).GetSafeNormal();
+	if (Along.IsNearlyZero())
+	{
+		Along = (FVector::UpVector - Out * (FVector::UpVector | Out)).GetSafeNormal();
+	}
+	if (Along.IsNearlyZero() || Out.IsNearlyZero())
+	{
+		return false;
+	}
+	const FTransform HandNow = Hand->GetUnrealWorldTransform();
+	const FVector PalmWay = HandNow.GetRotation().RotateVector(PalmLocal[Side]);
+	const FVector PalmLine = HandNow.TransformPositionNoScale(HandAlongLocal[Side] * Life.PalmAlongCm);
+	if (HandThickCm[Side] < 0.0)
+	{
+		// The hand's own thickness at the palm's middle, from its shape, once: 20 cm out of the palm and back to the nearest point of it.
+		FVector OnHand;
+		const float Far = Hand->GetDistanceToBody(PalmLine + PalmWay * 20.0, OnHand);
+		HandThickCm[Side] = Far > 0.0f ? FMath::Clamp(20.0 - static_cast<double>(Far), 0.0, 5.0) : 1.5;
+		{
+			FVector Unused;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s hand's shape at the palm's middle: %.1f cm out of the palm, %.1f cm out of its back; %.1f cm beyond the palm's middle along the hand"),
+				Side == 0 ? TEXT("left") : TEXT("right"), 20.0 - Far, 20.0 - Hand->GetDistanceToBody(PalmLine - PalmWay * 20.0, Unused),
+				30.0 - Hand->GetDistanceToBody(PalmLine + HandNow.GetRotation().RotateVector(HandAlongLocal[Side]) * 30.0, Unused));
+		}
+		FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
+	}
+	const double ThickCm = HandThickCm[Side];
+	// Where the palm's middle is now, on the hand's surface, and how far from the struck body's (0 inside it or on it).
+	const FVector PalmNow = PalmLine + PalmWay * ThickCm;
+	FVector OnStruck;
+	float GapCm = Struck->GetDistanceToBody(PalmNow, OnStruck);
+	if (IsTrunkBone(Hold.Bone))
+	{
+		static const FName Trunk[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
+		for (const FName& Each : Trunk)
+		{
+			const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
+			const float EachGap = Body && Body->IsValidBodyInstance() && Each != Hold.Bone ? Body->GetDistanceToBody(PalmNow, OnStruck) : -1.0f;
+			GapCm = EachGap >= 0.0f && (GapCm < 0.0f || EachGap < GapCm) ? EachGap : GapCm;
+		}
+	}
+	if (Hold.bPlaced && Hold.FullS < 0.0 && Animation->GetLimbWeight(End) >= 0.999)
+	{
+		Hold.FullS = ElapsedS;
+	}
+	// What the hand's body presses on the struck body with (the frame's contacts, summed by OnBodyHit), smoothed over a tenth of a second.
+	const bool bContact = Hold.FrameNs > 0.0;
+	{
+		const double Follow = DeltaTime > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / 0.1) : 1.0;
+		Hold.PressN += ((DeltaTime > 0.0 ? Hold.FrameNs / DeltaTime : 0.0) - Hold.PressN) * Follow;
+		Hold.FrameNs = 0.0;
+	}
+	if (Hold.bPlaced && Life.PalmServoPerS > 0.0 && Hold.FullS >= 0.0 && ElapsedS - Hold.FullS >= Life.PalmServoAfterS)
+	{
+		FVector Miss = Goal - PalmNow;
+		if (bContact || (GapCm >= 0.0f && GapCm <= 0.2f))
+		{
+			// A hand that touches is moved along the surface only: pressed no harder for what is left of the way in (its heel or its
+			// fingers meet a round head before the palm's middle does).
+			Miss -= Out * (Miss | Out);
+		}
+		FVector Servo = StruckNow.TransformVectorNoScale(Hold.ServoLocal) + Miss * FMath::Min(Life.PalmServoPerS * DeltaTime, 1.0);
+		if (Hold.PressN > Life.PalmPressMaxN)
+		{
+			// And one that presses too hard is taken back out.
+			Servo += Out * Life.PalmEaseCmPerS * DeltaTime;
+		}
+		Hold.ServoLocal = StruckNow.InverseTransformVectorNoScale(Servo.GetClampedToMaxSize(Life.PalmServoMaxCm));
+	}
+	const FVector Moved = StruckNow.TransformVectorNoScale(Hold.ServoLocal);
+	FVector Wrist = Goal - Along * Life.PalmAlongCm + Out * ThickCm + Moved;
+	{
+		// Never nearer its own shoulder than the elbow can fold to (palm_reach_min_share of the arm's length): out along the line
+		// from the shoulder. The hand then bends at the wrist to reach the place: it lies from that wrist toward the place, over
+		// the surface, and the wrist is put where such a hand begins (twice: the second wrist is again a little too near).
+		const double ArmCm = UpperCm + FVector::Dist(Lower->GetUnrealWorldTransform().GetLocation(), HandNow.GetLocation());
+		const double LeastCm = Life.PalmReachMinShare * ArmCm;
+		for (int32 Pass = 0; Pass < 2; ++Pass)
+		{
+			const FVector FromShoulder = Wrist - Shoulder;
+			if (FromShoulder.SizeSquared() >= LeastCm * LeastCm || FromShoulder.IsNearlyZero())
+			{
+				break;
+			}
+			Wrist = Shoulder + FromShoulder.GetSafeNormal() * LeastCm;
+			FVector Bent = Goal + Out * ThickCm + Moved - Wrist;
+			Bent = (Bent - Out * (Bent | Out)).GetSafeNormal();
+			if (Bent.IsNearlyZero())
+			{
+				break;
+			}
+			Along = Bent;
+			if (Pass == 0)
+			{
+				Wrist = Goal - Along * Life.PalmAlongCm + Out * ThickCm + Moved;
+			}
+		}
+	}
+	if (!Hold.bPlaced)
+	{
+		// Solved for the whole target and blended by the joints' turns, the elbow about its own axis (the guard's and the catch's ways:
+		// no hand on its way past the shoulder, no hinge turned over); the elbow down and back by the trunk, or up and out.
+		// The pole has to lie across the line from the shoulder to the wrist: for a wrist above its shoulder "down" is along that
+		// line, the bend was undefined and the upper arm's target turned over by 160 to 178 degrees in the middle of a hold of the
+		// cheek. So the elbow of a hand at the head goes forward before the chest, that of a hand at the trunk back by the side.
+		const bool bLeft = Side == 0;
+		const FVector Pole = Hold.bBehind ? FVector(bLeft ? 1.0 : -1.0, 0.2, 0.6)
+			: Hold.bHigh ? FVector(bLeft ? Life.PalmElbowOut : -Life.PalmElbowOut, Life.PalmElbowFore, -1.0)
+			: FVector(bLeft ? Life.PalmElbowLowOut : -Life.PalmElbowLowOut, -Life.PalmElbowBack, -1.0);
+		Animation->SetLimbBend(End, Pole.GetSafeNormal(), FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
+		FSandboxJointLimits ShoulderRange;
+		FSandboxJointLimits ElbowRange;
+		if (FSandboxPoseRig::ReadJointLimits(Mesh, Uppers[Side], ShoulderRange) && FSandboxPoseRig::ReadJointLimits(Mesh, Lowers[Side], ElbowRange))
+		{
+			Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
+		}
+		Animation->SetLimbTarget(End, Wrist, 1.0, Life.PalmBlendS);
+		Hold.bPlaced = true;
+		++BehaviourView.PalmHolds;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s palm on %s at %.3f s (the wrist %.1f cm from its shoulder, the hand %.1f cm thick, the palm %.1f cm from the place)"),
+			bLeft ? TEXT("left") : TEXT("right"), *Hold.Bone.ToString(), ElapsedS, FVector::Dist(Wrist, Shoulder), ThickCm, FVector::Dist(PalmNow, Goal));
+	}
+	else
+	{
+		Animation->MoveLimbTarget(End, Wrist, nullptr, nullptr, 0.0, 0.0);
+	}
+	Animation->SetLimbEndAim(End, Along, -Out, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side]);
+	Hold.WristCm = Wrist;
+	Hold.AlongWorld = Along;
+	Hold.PalmWorld = -Out;
+	// Measuring only.
+	if (GapCm >= 0.0f)
+	{
+		BehaviourView.PalmGapMinCm[Side] = BehaviourView.PalmGapMinCm[Side] < 0.0 ? GapCm : FMath::Min(BehaviourView.PalmGapMinCm[Side], static_cast<double>(GapCm));
+		BehaviourView.PalmTouchS[Side] += GapCm <= 1.0f ? DeltaTime : 0.0;
+	}
+	Hold.GapCm = GapCm;
+	BehaviourView.PalmHeldS[Side] += DeltaTime;
+	BehaviourView.PalmContactS[Side] += bContact ? DeltaTime : 0.0;
+	BehaviourView.PalmPressMaxN[Side] = FMath::Max(BehaviourView.PalmPressMaxN[Side], Hold.PressN);
+	return true;
+}
+
+void USandboxBodyController::ReleasePalm(int32 Side)
+{
+	FPalmHold& Hold = PalmRun[Side];
+	const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	if (Hold.bPlaced)
+	{
+		// Let go slowly from the last target, carried with the chest (ReleaseHoldHand), and the hand's turn with it.
+		ReleaseHoldHand(Side, Hold.WristCm, Tuning.Behaviour.PalmReleaseS);
+		if (bHoldReleasing[Side] && Carrier && Carrier->IsValidBodyInstance())
+		{
+			const FQuat Chest = Carrier->GetUnrealWorldTransform().GetRotation();
+			bPalmAimCarried[Side] = true;
+			PalmAimAlongChest[Side] = Chest.UnrotateVector(Hold.AlongWorld);
+			PalmAimPalmChest[Side] = Chest.UnrotateVector(Hold.PalmWorld);
+		}
+	}
+	Hold = FPalmHold();
+}
+
+void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 {
 	// R5, C37 (behaviour.face_hold): the hand of the side a moderate blow to the face came from goes to that side of the face for
 	// face_hold_s, following the head, and lets go from where it last was (never at once). Only an upright body that is not posed from
@@ -9048,8 +9398,10 @@ void USandboxBodyController::UpdateFaceHold()
 	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
 	// A guard on the other arm leaves this one be; a guard never takes this one (UpdateAnticipation), and the start takes no arm that
 	// is still placed by anything.
+	// (L3: nor while a hand from outside holds the arm that holds, the palm's hold only.)
 	const bool bCan = Life.FaceHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && Head &&
-		Head->IsValidBodyInstance() && (FaceHoldSide < 0 || GuardSide != FaceHoldSide);
+		Head->IsValidBodyInstance() && (FaceHoldSide < 0 || GuardSide != FaceHoldSide) &&
+		(FaceHoldSide < 0 || !PalmRun[FaceHoldSide].bOn || !IsArmHeld(FaceHoldSide));
 	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	if (FaceHoldDueS >= 0.0 && ElapsedS >= FaceHoldDueS - KINDA_SMALL_NUMBER)
@@ -9073,18 +9425,33 @@ void USandboxBodyController::UpdateFaceHold()
 					Chosen = Side;
 				}
 			}
+			// L3 (behaviour.palm_hold): the hand taken at the hit, by the side the blow came from; with it busy there is no hold.
+			const bool bByPalm = Life.PalmHold > 0.5;
+			if (bByPalm)
+			{
+				Chosen = FaceHoldPalmSide;
+			}
 			// Not a hand placed by anything, now or asked for in this tick (a guard placed earlier in the tick has its goal but no weight
 			// yet), nor one being let go.
 			if (!Animation || Chosen < 0 || Skeleton.FindBoneIndex(Hands[Chosen]) == INDEX_NONE || !IsHandFree(Chosen))
 			{
 				Chosen = -1;
 			}
+			if (Chosen >= 0 && bByPalm && IsArmHeld(Chosen))
+			{
+				Chosen = -1;
+			}
 			if (Chosen >= 0)
 			{
 				FaceHoldSide = Chosen;
-				FaceHoldUntilS = ElapsedS + Life.FaceHoldS;
+				FaceHoldUntilS = ElapsedS + (bByPalm ? Life.PalmHoldS : Life.FaceHoldS);
 				bFaceHoldPlaced = false;
 				++BehaviourView.FaceHolds;
+				BehaviourView.FaceHoldHand = Chosen;
+				if (bByPalm)
+				{
+					StartPalm(Chosen, Tuning.Rig.Head, FaceHoldPointLocal, FaceHoldOutLocal, bFaceHoldBehind);
+				}
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: holds its face with its %s hand after a hit of %.1f N*s at %.3f s"), FaceHoldSide == 0 ? TEXT("left") : TEXT("right"), FaceHoldNs, ElapsedS);
 			}
 		}
@@ -9096,12 +9463,35 @@ void USandboxBodyController::UpdateFaceHold()
 	const int32 End = Skeleton.FindBoneIndex(Hands[FaceHoldSide]);
 	if (!bCan || ElapsedS >= FaceHoldUntilS || !Animation || End == INDEX_NONE)
 	{
-		if (bFaceHoldPlaced && Animation && End != INDEX_NONE)
+		if (PalmRun[FaceHoldSide].bOn)
+		{
+			ReleasePalm(FaceHoldSide);
+		}
+		else if (bFaceHoldPlaced && Animation && End != INDEX_NONE)
 		{
 			ReleaseHoldHand(FaceHoldSide, FaceHoldPointCm, Life.FaceHoldBlendS);
 		}
 		FaceHoldSide = -1;
 		bFaceHoldPlaced = false;
+		return;
+	}
+	if (PalmRun[FaceHoldSide].bOn)
+	{
+		// L3: the palm on the struck place of the head, kept on the head as it moves.
+		if (!UpdatePalm(FaceHoldSide, DeltaTime))
+		{
+			ReleasePalm(FaceHoldSide);
+			FaceHoldSide = -1;
+			bFaceHoldPlaced = false;
+			return;
+		}
+		bFaceHoldPlaced = true;
+		FaceHoldPointCm = PalmRun[FaceHoldSide].WristCm;
+		// (The hold's older measure, which the suite bounds: the palm's gap takes the place of the hand's distance to its point.)
+		if (PalmRun[FaceHoldSide].GapCm >= 0.0)
+		{
+			BehaviourView.FaceHoldGapMinCm = BehaviourView.FaceHoldGapMinCm < 0.0 ? PalmRun[FaceHoldSide].GapCm : FMath::Min(BehaviourView.FaceHoldGapMinCm, PalmRun[FaceHoldSide].GapCm);
+		}
 		return;
 	}
 	// The struck side as the blow came from, level in the world; the point follows the head's middle.
@@ -9125,7 +9515,7 @@ void USandboxBodyController::UpdateFaceHold()
 	}
 }
 
-void USandboxBodyController::UpdateBellyHold()
+void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 {
 	// R5, C38 (behaviour.belly_hold): while doubled over after a blow into the belly or the groin, both hands on the struck place, either
 	// side of it across the trunk, held on the struck body as it moves; let go from where they were as the doubling ends, the body falls
@@ -9142,7 +9532,14 @@ void USandboxBodyController::UpdateBellyHold()
 	{
 		for (int32 Side = 0; Side < 2 && bBellyHoldPlaced && Animation; ++Side)
 		{
-			ReleaseHoldHand(Side, BellyHoldPointCm[Side], Life.BellyHoldBlendS);
+			if (PalmRun[Side].bOn)
+			{
+				ReleasePalm(Side);
+			}
+			else
+			{
+				ReleaseHoldHand(Side, BellyHoldPointCm[Side], Life.BellyHoldBlendS);
+			}
 		}
 		bBellyHoldOn = false;
 		bBellyHoldPlaced = false;
@@ -9179,6 +9576,83 @@ void USandboxBodyController::UpdateBellyHold()
 	{
 		const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
 		bBellyHoldSwap = Left && FVector::DistSquared(Left->GetCOMPosition(), Points[1]) < FVector::DistSquared(Left->GetCOMPosition(), Points[0]);
+	}
+	if (Life.PalmHold > 0.5 && (bBellyHoldPlaced ? PalmRun[0].bOn && PalmRun[1].bOn : !IsArmHeld(0) && !IsArmHeld(1)))
+	{
+		// L3, item 5 (behaviour.palm_hold): both palms on the struck place, each on its own side of it, on the struck body's surface
+		// (taken once, as the hands are placed), the elbows back by the body. Not while a hand from outside holds either arm.
+		bool bBoth = true;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			if (!PalmRun[Side].bOn)
+			{
+				// The trunk's outermost surface there, whichever of its bodies has it: the belly's own shape lies 9 cm behind
+				// the chest's and the pelvis's, and a palm laid on it was held off by those two. The place is kept on that body.
+				static const FName TrunkBones[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
+				// One palm above the other (the left the upper), each a little to its own side: side by side with the fingers toward
+				// the middle the two hands lay across each other and neither reached the belly.
+				const FVector OwnSide = (Points[(Side == 0) == !bBellyHoldSwap ? 0 : 1] - Place).GetSafeNormal();
+				const FVector Near = Place - Away * Life.BellyHoldOutCm + OwnSide * Life.PalmStackSideCm + FVector::UpVector * (Side == 0 ? Life.PalmStackCm : -Life.PalmStackCm);
+				FVector On = Near;
+				FVector Way = Away;
+				FName OnBone = BellyHoldBone;
+				const FBodyInstance* OnBody = Struck;
+				double Least = TNumericLimits<double>::Max();
+				for (const FName& Each : TrunkBones)
+				{
+					const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
+					FVector EachOn;
+					FVector EachWay;
+					if (Body && Body->IsValidBodyInstance() && FindSurface(*Body, Near, Away, EachOn, EachWay))
+					{
+						// (FindSurface looks from 30 cm out along Away: the nearest to there is the outermost.)
+						const double Far = FVector::DistSquared(Near + Away.GetSafeNormal() * 30.0, EachOn);
+						if (Far < Least)
+						{
+							Least = Far;
+							On = EachOn;
+							Way = EachWay;
+							OnBone = Each;
+							OnBody = Body;
+						}
+					}
+				}
+				const FTransform OnNow = OnBody->GetUnrealWorldTransform();
+				StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+			}
+			bBoth = UpdatePalm(Side, DeltaTime) && bBoth;
+			BellyHoldPointCm[Side] = PalmRun[Side].WristCm;
+		}
+		if (!bBellyHoldPlaced)
+		{
+			++BehaviourView.BellyHolds;
+		}
+		bBellyHoldPlaced = true;
+		if (bBoth)
+		{
+			// (The hold's older measure: the farther of the two palms' gaps at each moment, at least over the hold.)
+			const double Farther = FMath::Max(PalmRun[0].GapCm, PalmRun[1].GapCm);
+			if (PalmRun[0].GapCm >= 0.0 && PalmRun[1].GapCm >= 0.0)
+			{
+				BehaviourView.BellyHoldGapMinCm = BehaviourView.BellyHoldGapMinCm < 0.0 ? Farther : FMath::Min(BehaviourView.BellyHoldGapMinCm, Farther);
+			}
+			return;
+		}
+		// A palm that cannot be laid: both hands are let go, and the hold is over.
+		ReleasePalm(0);
+		ReleasePalm(1);
+		bBellyHoldOn = false;
+		bBellyHoldPlaced = false;
+		return;
+	}
+	if (bBellyHoldPlaced && (PalmRun[0].bOn || PalmRun[1].bOn))
+	{
+		// (A hand from outside took an arm of a hold by the palms: let go.)
+		ReleasePalm(0);
+		ReleasePalm(1);
+		bBellyHoldOn = false;
+		bBellyHoldPlaced = false;
+		return;
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -9263,10 +9737,18 @@ void USandboxBodyController::CarryHoldReleases()
 			!Carrier || !Carrier->IsValidBodyInstance())
 		{
 			bHoldReleasing[Side] = false;
+			bPalmAimCarried[Side] = false;
 			continue;
 		}
 		HoldReleaseWeight[Side] = WeightNow;
 		Animation->MoveLimbTarget(End, Carrier->GetUnrealWorldTransform().TransformPositionNoScale(HoldReleaseLocal[Side]), nullptr, nullptr, 0.0, 0.0);
+		if (bPalmAimCarried[Side])
+		{
+			// L3: a palm let go keeps its turn, carried with the chest as its point is, while its weight goes.
+			const FQuat Chest = Carrier->GetUnrealWorldTransform().GetRotation();
+			Animation->SetLimbEndAim(End, Chest.RotateVector(PalmAimAlongChest[Side]), Chest.RotateVector(PalmAimPalmChest[Side]), HandAlongLocal[Side], PalmLocal[Side],
+				PalmWristLimits[Side]);
+		}
 	}
 }
 
@@ -9541,6 +10023,8 @@ void USandboxBodyController::PushTuningToControls()
 		}
 		// L2 (reactions.knee_give): the hip and the knee of a leg whose knee gives (1 for every other muscle: exact).
 		HeldArm *= KneeGiveScale(Muscle.ChildBone);
+		// L3 (behaviour.palm_arm_strength): the arm that lays its palm on a struck place (1 for every other muscle: exact).
+		HeldArm *= PalmArmScale(Muscle.ChildBone);
 		double Spring = Group.StiffnessNmPerRad * JointStiffness * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveScale;
 		// The damping from the spring the muscle would have without the joint's and the tone's factor on stiffness, times theirs on
 		// damping: worked out from the spring itself, a stiffness factor of 0 took the damping with it. (With both factors 1 the two
@@ -9758,12 +10242,12 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// R5, C37 (behaviour.face_hold): nothing at all while no moderate blow to the face is due or held.
 	if (FaceHoldDueS >= 0.0 || FaceHoldSide >= 0)
 	{
-		UpdateFaceHold();
+		UpdateFaceHold(DeltaTime);
 	}
 	// R5, C38 (behaviour.belly_hold): nothing at all while no doubling over has the hands at the belly.
 	if (bBellyHoldOn)
 	{
-		UpdateBellyHold();
+		UpdateBellyHold(DeltaTime);
 	}
 	// The holds' hands being let go go with the chest until they are gone (nothing at all while none is).
 	if (bHoldReleasing[0] || bHoldReleasing[1])
@@ -9860,6 +10344,13 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (IsKneeGiving())
 	{
 		// L2 (reactions.knee_give): the leg that gives regains its strength every tick.
+		PushTuningToControls();
+	}
+	else if (IsPalmArmStrong())
+	{
+		// L3 (behaviour.palm_arm_strength): the arm that lays its palm gains and loses its strength with the hold's weight, every
+		// tick, and once more after it has gone, so that the muscles are handed their own strength again.
+		bPalmArmWasStrong = PalmRun[0].bPlaced || PalmRun[1].bPlaced || bPalmAimCarried[0] || bPalmAimCarried[1];
 		PushTuningToControls();
 	}
 	UpdateStrengthEases();

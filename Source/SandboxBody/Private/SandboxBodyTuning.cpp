@@ -176,6 +176,27 @@ namespace
 		Visitor(FString(TEXT("behaviour.belly_hold_out_cm")), Tuning.Behaviour.BellyHoldOutCm);
 		Visitor(FString(TEXT("behaviour.belly_hold_spread_cm")), Tuning.Behaviour.BellyHoldSpreadCm);
 		Visitor(FString(TEXT("behaviour.belly_hold_blend_s")), Tuning.Behaviour.BellyHoldBlendS);
+		Visitor(FString(TEXT("behaviour.palm_hold")), Tuning.Behaviour.PalmHold);
+		Visitor(FString(TEXT("behaviour.palm_hold_behind")), Tuning.Behaviour.PalmHoldBehind);
+		Visitor(FString(TEXT("behaviour.palm_hold_s")), Tuning.Behaviour.PalmHoldS);
+		Visitor(FString(TEXT("behaviour.palm_blend_s")), Tuning.Behaviour.PalmBlendS);
+		Visitor(FString(TEXT("behaviour.palm_release_s")), Tuning.Behaviour.PalmReleaseS);
+		Visitor(FString(TEXT("behaviour.palm_press_cm")), Tuning.Behaviour.PalmPressCm);
+		Visitor(FString(TEXT("behaviour.palm_along_cm")), Tuning.Behaviour.PalmAlongCm);
+		Visitor(FString(TEXT("behaviour.palm_servo_per_s")), Tuning.Behaviour.PalmServoPerS);
+		Visitor(FString(TEXT("behaviour.palm_servo_max_cm")), Tuning.Behaviour.PalmServoMaxCm);
+		Visitor(FString(TEXT("behaviour.palm_side_share")), Tuning.Behaviour.PalmSideShare);
+		Visitor(FString(TEXT("behaviour.palm_elbow_out")), Tuning.Behaviour.PalmElbowOut);
+		Visitor(FString(TEXT("behaviour.palm_elbow_back")), Tuning.Behaviour.PalmElbowBack);
+		Visitor(FString(TEXT("behaviour.palm_elbow_fore")), Tuning.Behaviour.PalmElbowFore);
+		Visitor(FString(TEXT("behaviour.palm_elbow_low_out")), Tuning.Behaviour.PalmElbowLowOut);
+		Visitor(FString(TEXT("behaviour.palm_stack_cm")), Tuning.Behaviour.PalmStackCm);
+		Visitor(FString(TEXT("behaviour.palm_stack_side_cm")), Tuning.Behaviour.PalmStackSideCm);
+		Visitor(FString(TEXT("behaviour.palm_reach_min_share")), Tuning.Behaviour.PalmReachMinShare);
+		Visitor(FString(TEXT("behaviour.palm_arm_strength")), Tuning.Behaviour.PalmArmStrength);
+		Visitor(FString(TEXT("behaviour.palm_servo_after_s")), Tuning.Behaviour.PalmServoAfterS);
+		Visitor(FString(TEXT("behaviour.palm_press_max_n")), Tuning.Behaviour.PalmPressMaxN);
+		Visitor(FString(TEXT("behaviour.palm_ease_cm_per_s")), Tuning.Behaviour.PalmEaseCmPerS);
 		Visitor(FString(TEXT("behaviour.belly_curl")), Tuning.Behaviour.BellyCurl);
 		Visitor(FString(TEXT("behaviour.belly_curl_from_ns")), Tuning.Behaviour.BellyCurlFromNs);
 		Visitor(FString(TEXT("behaviour.belly_curl_wait_s")), Tuning.Behaviour.BellyCurlWaitS);
@@ -844,6 +865,27 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.BellyHoldOutCm, 50.0, TEXT("behaviour"), TEXT("belly_hold_out_cm"), OutError) ||
 		!CheckRange(Behaviour.BellyHoldSpreadCm, 50.0, TEXT("behaviour"), TEXT("belly_hold_spread_cm"), OutError) ||
 		!CheckRange(Behaviour.BellyHoldBlendS, 2.0, TEXT("behaviour"), TEXT("belly_hold_blend_s"), OutError) ||
+		!CheckRange(Behaviour.PalmHold, 1.0, TEXT("behaviour"), TEXT("palm_hold"), OutError) ||
+		!CheckRange(Behaviour.PalmHoldBehind, 1.0, TEXT("behaviour"), TEXT("palm_hold_behind"), OutError) ||
+		!CheckRange(Behaviour.PalmHoldS, 10.0, TEXT("behaviour"), TEXT("palm_hold_s"), OutError) ||
+		!CheckRange(Behaviour.PalmBlendS, 2.0, TEXT("behaviour"), TEXT("palm_blend_s"), OutError) ||
+		!CheckRange(Behaviour.PalmReleaseS, 3.0, TEXT("behaviour"), TEXT("palm_release_s"), OutError) ||
+		!CheckRange(Behaviour.PalmPressCm, 5.0, TEXT("behaviour"), TEXT("palm_press_cm"), OutError) ||
+		!CheckRange(Behaviour.PalmAlongCm, 15.0, TEXT("behaviour"), TEXT("palm_along_cm"), OutError) ||
+		!CheckRange(Behaviour.PalmServoPerS, 50.0, TEXT("behaviour"), TEXT("palm_servo_per_s"), OutError) ||
+		!CheckRange(Behaviour.PalmServoMaxCm, 30.0, TEXT("behaviour"), TEXT("palm_servo_max_cm"), OutError) ||
+		!CheckRange(Behaviour.PalmSideShare, 1.0, TEXT("behaviour"), TEXT("palm_side_share"), OutError) ||
+		!CheckRange(Behaviour.PalmElbowOut, 5.0, TEXT("behaviour"), TEXT("palm_elbow_out"), OutError) ||
+		!CheckRange(Behaviour.PalmElbowBack, 5.0, TEXT("behaviour"), TEXT("palm_elbow_back"), OutError) ||
+		!CheckRange(Behaviour.PalmElbowFore, 5.0, TEXT("behaviour"), TEXT("palm_elbow_fore"), OutError) ||
+		!CheckRange(Behaviour.PalmElbowLowOut, 5.0, TEXT("behaviour"), TEXT("palm_elbow_low_out"), OutError) ||
+		!CheckRange(Behaviour.PalmStackCm, 20.0, TEXT("behaviour"), TEXT("palm_stack_cm"), OutError) ||
+		!CheckRange(Behaviour.PalmStackSideCm, 20.0, TEXT("behaviour"), TEXT("palm_stack_side_cm"), OutError) ||
+		!CheckRange(Behaviour.PalmReachMinShare, 0.9, TEXT("behaviour"), TEXT("palm_reach_min_share"), OutError) ||
+		!CheckRange(Behaviour.PalmArmStrength, 20.0, TEXT("behaviour"), TEXT("palm_arm_strength"), OutError) ||
+		!CheckRange(Behaviour.PalmServoAfterS, 5.0, TEXT("behaviour"), TEXT("palm_servo_after_s"), OutError) ||
+		!CheckRange(Behaviour.PalmPressMaxN, 500.0, TEXT("behaviour"), TEXT("palm_press_max_n"), OutError) ||
+		!CheckRange(Behaviour.PalmEaseCmPerS, 100.0, TEXT("behaviour"), TEXT("palm_ease_cm_per_s"), OutError) ||
 		!CheckRange(Behaviour.BellyCurl, 1.0, TEXT("behaviour"), TEXT("belly_curl"), OutError) ||
 		!CheckRange(Behaviour.BellyCurlFromNs, 10000.0, TEXT("behaviour"), TEXT("belly_curl_from_ns"), OutError) ||
 		!CheckRange(Behaviour.BellyCurlWaitS, 30.0, TEXT("behaviour"), TEXT("belly_curl_wait_s"), OutError) ||

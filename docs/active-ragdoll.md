@@ -861,7 +861,7 @@ for every part; what the owner said is not.
 | --- | --- | --- | --- | --- |
 | L1 | A body that lies breathes | C51 | - | **Done on 29 November:** on (decision 110), on the chest by a pose of its own (decision 111) |
 | L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | **Built and on since 29 November (night):** the owner's yes on the films of the chest and the face (decision 113), switched on under the owner's delegation (decision 114), baseline `l2_legs`; eight films wait for the owner's look; the delays (step 8) tried and left at 0, with a film of their own |
-| L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor |
+| L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor. **Begun on 29 November (night), nothing on:** the palm on a surface built behind `behaviour.palm_hold` for the head, the back of the head, the belly and the groin of a body that stays up; six films wait for the owner; it needs flat hands, a change of the body that is the owner's to decide; the floor and the knockdown not yet |
 | L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body. Built in two halves (the owner's choice of 29 November, afternoon): on the floor inside L3's floor step, while getting up with L6 | Small |
 | L5 | Falling forward or to a side, the body lands on both hands, turned to the floor | C48, bounded by C14 to C17 | L2 (when balance is lost), L3 (the placement) | Large |
 | L6 | A get-up begins without a jerk | C49, bounded by R2's gate | - (the jerk after a leg's cover is the roll's start, taken here); it carries L4's half while getting up, which changes the same get-up | Medium |
@@ -1151,6 +1151,18 @@ the floor: the trunk, the groin, a leg, the head's cover, and with them L4's hal
 blow, C47 lying and covered), so that the films of a body struck lying are shown to the owner once. 6, the face after a knockdown. 7, a film of each place for the owner. 8, on the owner's yes: on, the baseline, the commit.
 
 **Done when** the owner says yes to each place and C41 to C44 hold.
+
+**As built so far (29 November 2026, night; `docs/testing.md`, "L3: the palm on the struck place"; nothing switched on).** Steps 0
+and 2 to 4 for a body that stays up, behind `behaviour.palm_hold` and `behaviour.palm_hold_behind`: one placement for every hold
+(`UpdatePalm`: the place kept on the struck body's surface, the wrist's target worked out from it, the hand turned to lie on it
+by a new end aim of an arm's placement, the elbow's pole across the arm's line, the arm twice as strong while it holds, a slow
+servo that stops pressing once the hand touches); the hand of the blow's side taken at the hit; the back of the head, the elbow
+up and out; both palms across the belly or the groin, one above the other; a blow that doubles the body over takes the hand
+from the face. *Settled against the plan's first item:* the palm does not rest by contact with today's hand, whose shape is the
+template's box, 4.7 cm out of the palm; a flat hand (`Specs/physics/npc_body_palm.json`) does, and with it six scenarios of 254
+fail and C25's bound is broken, so the hands are the owner's decision before this part can be switched on. *The order of limbs*
+in the arbiter ("Must hold") is not yet added: the holds still ask as the guard. *Not built:* step 1's fists and kicks at a
+lying body, the floor (step 5 with L4's half), the face after a knockdown (step 6), a place hurt by the body's own fall (FR-62).
 
 **Found by the reading of 29 November (afternoon), for this part's plan** (`docs/testing.md`, "The plan of the living body read by
 someone who did not write it"). The hand of the blow's side and the hold of the back of the head are two of the four things taken

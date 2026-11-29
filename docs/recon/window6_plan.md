@@ -99,6 +99,16 @@ owner's yes on its film, decision 104).
 target (94.1 degrees over the suite), the push matrix by decision 96, the knockdowns, the stand on three seeds, 1 J from the
 muscles while standing; a hit, a push and a grab of the holding arm while the hand holds (FR-18).
 
+**L3's journal.**
+
+- 20:26 to 21:30 the palm on a surface for a body that stays up (`docs/testing.md`, "L3: the palm on the struck place"): the end
+  aim of an arm's placement; `UpdatePalm`; the face, the back of the head, the belly and the groin; the measures. Found on the
+  way, each with a film or a log before the next change: the pole along the arm (targets turned over), the ear's height out of
+  the elbow's reach, the hand's box that cannot lie (a flat hand written as a second body, `npc_body_palm.json`), the servo that
+  ran before the arm arrived, the head pushed back by a hand that pressed (the body's own contacts summed), the forearm held off
+  by the flank, the two hands on each other, a hand left on the face of a body that doubled over. With the switches at 0: 259
+  of 259 hashes of `l2_legs`, 258 of 259 pass, 68 unit tests. Six films of two halves and the page of L3.
+
 ## For the owner's look
 
 The films are on the page of L2, https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu; each line is one switch or one figure that
@@ -120,3 +130,11 @@ the owner's word changes.
 | 12 | The step begins 0.11 s after the blow, where a person's foot lifts at 0.20 s or later (C10). The owner: "at once is better". A person's delays (the reflex after 0.09 s, the decision after 0.15 s) tried: the foot lifts at 0.18 s, at the cost of a knockdown that rests after 3.22 s (the limit 3.0; with L2 off as well), 4 of 40 pushes of 80 N*s not stepped off, and the kicks at the legs no longer stepped off | Film 14 | Left at 0. At once, or the delays? A yes to the delays is work on the fall from the front first, not a switch |
 | 13 | At 80 N*s the body takes as many steps as before L2 (52 steps for balance in the 26 pushes it stands, 50 in 32 before; three or more in 8 pushes, 6 before): the plan's proposal for C45, "one or two steps at 80 N*s", is met for the chest in 4 of 8 as before. Single pushes trade places: the pelvis pushed forward four steps for one (the follow), pushed backward four for one (the named right foot), from the left three for four | The push matrix; no film | Left as it is, for the soft legs. A film of the pelvis pushed with 80 N*s can be made if the owner wants to look |
 | 14 | The head pushed with 30 N*s on a diagonal from behind takes two steps where it took one (a chosen step with its follow, then a second). Decision 96 says nothing of the head | The push matrix (`push_head_225_030`); no film | Left as it is; `balance.chosen_step_head_from_ns` is the head's own threshold |
+| 15 | **L3, the hands: flat hands or not.** The palm cannot lie on the body with today's hand, whose shape for collisions is a box 6.5 cm thick, 4.7 of them out of the palm. With a flat hand (three capsules, `Specs/physics/npc_body_palm.json`) it lies. That body is not today's: of the suite's 254 scenarios six fail that passed (two grabs of a wrist, two get-ups under a hand, a hold of the chest, a punch at the forearm), 19 run through other states, and C25's bound is broken (502 N*m for 439, a target's step 145 degrees for 94) | The page of L3, every film's right half; `docs/testing.md`, "L3: the palm on the struck place" | Nothing switched on. Proposed: take the flat hands as a step of its own before L3 is switched on (the six scenarios and the two bounds worked through, a new baseline), since L5's palms on the floor and FR-63's hands on a table need them too. The other way: a hand that passes into the struck body until the palm one sees lies on the skin (no contact, not tried) |
+| 16 | L3, the jaw from the right: the right palm on the right side of the head for 2.5 s (the left hand before the face today). The elbow stands forward before the chest: with the elbow down this skeleton's arm does not fold to its own cheek | The page of L3, film 1 | `behaviour.palm_hold` 0. Natural, and does the elbow disturb? |
+| 17 | L3, the face from the front: a palm over the forehead and an eye for 2.5 s. Either hand for a blow from straight ahead (the nearer shoulder's: the left here) | Film 2 | At 0 |
+| 18 | L3, the back of the head: a palm on it, the elbow up and out (nothing today) | Film 3 | `behaviour.palm_hold_behind` 0, its own switch |
+| 19 | L3, the belly and the groin: the forearms across the trunk, one palm above the other, the elbows by the sides (out and forward today). The palms are 3 to 5 cm from the trunk's shape: the lower lies on it, the upper on the lower | Films 4 and 5 | At 0 |
+| 20 | L3, a blow to the face and then one into the belly: the second blow takes the hand from the face and both go to the belly (today the owner called natural) | Film 6 | At 0 |
+| 21 | L3's figures against the proposals of C41 and C42: the palm is within 1 cm of the head for 0.7 to 1.2 s of the 2.5 (it comes on over the first second); it presses with 22 to 112 N as it arrives (the proposal: 20) and is then taken back out; at the belly 3 to 5 cm (the proposal: 1) | `docs/testing.md` | Proposals to set on the films: is what is seen a palm on the place? |
+| 22 | L3, not built in this window: the floor (the palms on the struck place over the cover, the head's cover in two variants, L4's half), the face held after a knockdown, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |

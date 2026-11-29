@@ -388,6 +388,34 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			EndTransform.SetRotation((MiddleTransform.GetRotation() * EndLocal).GetNormalized());
 			EndTransform.SetLocation(MiddleTransform.GetLocation() + MiddleTransform.GetRotation().RotateVector(EndOffset));
 		}
+		if (Limb.bEndAim)
+		{
+			// L3's palm: the hand's own two axes turned to the two ways given, by the weight, and no further than the wrist goes.
+			const auto Frame = [](const FVector& Along, const FVector& Palm, FQuat& Out)
+			{
+				const FVector X = Along.GetSafeNormal();
+				const FVector Y = (Palm - X * (Palm | X)).GetSafeNormal();
+				if (X.IsNearlyZero() || Y.IsNearlyZero())
+				{
+					return false;
+				}
+				Out = FQuat(FMatrix(X, Y, FVector::CrossProduct(X, Y), FVector::ZeroVector));
+				return true;
+			};
+			FQuat Wanted;
+			FQuat Own;
+			if (Frame(Component.GetRotation().UnrotateVector(Limb.AimAlong), Component.GetRotation().UnrotateVector(Limb.AimPalm), Wanted) &&
+				Frame(Limb.AimAlongLocal, Limb.AimPalmLocal, Own))
+			{
+				const FQuat Aimed = (Wanted * Own.Inverse()).GetNormalized();
+				FQuat Turned = FQuat::Slerp(EndTransform.GetRotation(), Aimed, FMath::Clamp(Limb.Weight, 0.0, 1.0)).GetNormalized();
+				if (Limb.AimLimits.bValid)
+				{
+					Turned = FSandboxPoseRig::ClampToLimits(MiddleTransform.GetRotation(), Turned, Limb.AimLimits);
+				}
+				EndTransform.SetRotation(Turned);
+			}
+		}
 		if (Limb.bEndInFrame)
 		{
 			// The pose's orientation of the end, taken relative to the given frame rather than to the component.
@@ -437,6 +465,27 @@ void USandboxAnimInstance::SetLimbTarget(int32 EndMeshBoneIndex, const FVector& 
 	State->BlendS = InBlendS;
 	State->ElapsedS = 0.0;
 	State->Target.WorldLocation = WorldLocation;
+	if (Weight > 0.0)
+	{
+		// A new placement is not the one that aimed the end (SetLimbEndAim); a limb being let go keeps its aim while its weight goes.
+		State->Target.bEndAim = false;
+	}
+}
+
+void USandboxAnimInstance::SetLimbEndAim(int32 EndMeshBoneIndex, const FVector& AlongWorld, const FVector& PalmWorld, const FVector& AlongLocal, const FVector& PalmLocal,
+	const FSandboxJointLimits& Limits)
+{
+	FLimbState* State = LimbStates.FindByPredicate([EndMeshBoneIndex](const FLimbState& Limb) { return Limb.Target.EndMeshBoneIndex == EndMeshBoneIndex; });
+	if (!State)
+	{
+		return;
+	}
+	State->Target.bEndAim = true;
+	State->Target.AimAlong = AlongWorld;
+	State->Target.AimPalm = PalmWorld;
+	State->Target.AimAlongLocal = AlongLocal;
+	State->Target.AimPalmLocal = PalmLocal;
+	State->Target.AimLimits = Limits;
 }
 
 void USandboxAnimInstance::MoveLimbTarget(int32 EndMeshBoneIndex, const FVector& WorldLocation, const FTransform* Frame, const FQuat* EndFrame,

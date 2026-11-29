@@ -4,6 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\film.ps1 -Films <spec>.films.json
 #   python -I docs\recon\living\make_pairs.py <spec.json> join     joins each pair into <out>\<name>.mp4
 # The spec: {"out": "<folder under the repo>", "pairs": [{"name", "file" (a scenario file, under the repo or absolute),
+# "file_b" (another scenario file for the right half: the same blow on another body),
 # "left" (the tag of a film that exists, in place of rendering the left half), "tune_a", "tune_b", "label_a", "label_b",
 # "around", "span", "every", "camera", "crop" (w:h:x:y of 1280 by 720, of each half)}]}.
 import json, os, subprocess, sys
@@ -27,7 +28,7 @@ for pair in spec['pairs']:
     for side in ('a', 'b'):
         if side == 'a' and pair.get('left'):
             continue
-        entry = dict(settings, tag=pair['name'] + '_' + side, file=under_repo(pair['file']), video=True)
+        entry = dict(settings, tag=pair['name'] + '_' + side, file=under_repo(pair.get('file_' + side) or pair['file']), video=True)
         if pair.get('tune_' + side):
             entry['tune'] = pair['tune_' + side]
         films.append(entry)

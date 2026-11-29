@@ -81,6 +81,18 @@ struct FSandboxLimbTarget
 	/** An arm's shoulder and elbow are held to these ranges after the placement (not used for a leg). */
 	FSandboxJointLimits RootLimits;
 	FSandboxJointLimits MiddleLimits;
+	/**
+	 * An arm's hand turned to lie on a surface (L3's palm on a struck place): the end's own axes AimAlongLocal (along the hand) and
+	 * AimPalmLocal (out of the palm), in the bone's space, are turned to the world's AimAlong and AimPalm by the limb's weight, and the
+	 * result is held to AimLimits, the wrist's range, against the forearm. Set every tick by the user that holds; any new placement of the
+	 * limb forgets it (SetLimbTarget).
+	 */
+	bool bEndAim = false;
+	FVector AimAlong = FVector::ZeroVector;
+	FVector AimPalm = FVector::ZeroVector;
+	FVector AimAlongLocal = FVector::ZeroVector;
+	FVector AimPalmLocal = FVector::ZeroVector;
+	FSandboxJointLimits AimLimits;
 };
 
 /**
@@ -201,6 +213,13 @@ public:
 
 	/** The weight a limb target has now, part way through its blend; 0 without one. */
 	double GetLimbWeight(int32 EndMeshBoneIndex) const;
+
+	/**
+	 * Turns the end of a limb target that exists to two ways of the world (FSandboxLimbTarget::bEndAim), until the limb is placed anew
+	 * or let go. Does nothing for a limb that has no target.
+	 */
+	void SetLimbEndAim(int32 EndMeshBoneIndex, const FVector& AlongWorld, const FVector& PalmWorld, const FVector& AlongLocal, const FVector& PalmLocal,
+		const FSandboxJointLimits& Limits);
 
 	/** The range of a limb end's joint, kept for every target of that end from now on (FSandboxLimbTarget::EndLimits). */
 	void SetLimbEndLimits(int32 EndMeshBoneIndex, const FSandboxJointLimits& Limits) { EndLimits.Add(EndMeshBoneIndex, Limits); }

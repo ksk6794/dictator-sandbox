@@ -1168,6 +1168,49 @@ struct FSandboxBehaviourTuning
 	double BellyHoldSpreadCm = 0.0;
 	double BellyHoldBlendS = 0.0;
 	/**
+	 * L3 (decision 98; C41 to C44): a hold lays the palm on the struck place instead of placing the wrist near it (palm_hold 1): the
+	 * hand of the side the blow came from (the level share of the blow's way across the trunk from palm_side_share; either hand
+	 * below it), the palm's middle (palm_along_cm from the wrist) aimed palm_press_cm inside the struck body's surface and facing it,
+	 * the elbow down and back by the trunk (the pole's shares out and back, in the mesh's space, to one down), the target moved by
+	 * what the palm still misses at palm_servo_per_s (a share of the miss a second) within palm_servo_max_cm; in over palm_blend_s,
+	 * held palm_hold_s, let go over palm_release_s. palm_hold_behind 1 also holds the back of a head struck from behind, the elbow
+	 * up and out. For a place above the shoulder the elbow hangs before the chest (the pole's share forward palm_elbow_fore in place
+	 * of the share back). The wrist is never asked nearer its own shoulder than palm_reach_min_share of the arm's length (a fold the
+	 * elbow cannot make turns the arm's target over).
+	 */
+	double PalmHold = 0.0;
+	double PalmHoldBehind = 0.0;
+	double PalmHoldS = 0.0;
+	double PalmBlendS = 0.0;
+	double PalmReleaseS = 0.0;
+	double PalmPressCm = 0.0;
+	double PalmAlongCm = 0.0;
+	double PalmServoPerS = 0.0;
+	double PalmServoMaxCm = 0.0;
+	double PalmSideShare = 0.0;
+	double PalmElbowOut = 0.0;
+	double PalmElbowBack = 0.0;
+	double PalmElbowFore = 0.0;
+	/** The pole's share out for a place below the shoulder (the elbow by the side, the forearm across the trunk's front), in place of palm_elbow_out. */
+	double PalmElbowLowOut = 0.0;
+	/** Two palms on one place of the trunk lie one above the other: each palm_stack_cm above and below the place, and palm_stack_side_cm to its own side. */
+	double PalmStackCm = 0.0;
+	double PalmStackSideCm = 0.0;
+	double PalmReachMinShare = 0.0;
+	/**
+	 * The arm that lays its palm is palm_arm_strength times as strong while it does, by the hold's weight (the body's own arm, 40
+	 * N*m/rad, leaves a hand raised to the head 9 cm short of its place); the servo begins palm_servo_after_s after the placement
+	 * has its whole weight (begun at once it added up the way the arm still had to go).
+	 */
+	double PalmArmStrength = 0.0;
+	double PalmServoAfterS = 0.0;
+	/**
+	 * A hand in contact with the struck body is moved in no further, and one that presses harder than palm_press_max_n (N, smoothed
+	 * over a tenth of a second) is taken back out at palm_ease_cm_per_s: a palm that presses pushes the head it holds.
+	 */
+	double PalmPressMaxN = 0.0;
+	double PalmEaseCmPerS = 0.0;
+	/**
 	 * C38's strong half (FR-54: "at a strong blow it falls and curls into the foetal position, covering the groin or the solar plexus with
 	 * its hands"): 1: a blow of belly_curl_from_ns or more into the belly or the groin (the body's own sum of one contact; decision 43's
 	 * 100 N*s) on an upright body: if it comes to lie within belly_curl_wait_s, it covers the struck place there (R10's cover of the trunk,

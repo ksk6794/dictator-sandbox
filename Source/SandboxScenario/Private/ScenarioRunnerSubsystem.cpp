@@ -3189,6 +3189,31 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("watch_turn_max_deg"), Behaviour.WatchTurnMaxDeg);
 			// L1 (behaviour.breath_front): the largest share of a breath that was the pose of a body on its chest.
 			BehaviourJson->SetNumberField(TEXT("breath_front_max"), Behaviour.BreathFrontMax);
+			// L3 (behaviour.palm_hold; C41 to C44): palms laid, the face hold's hand, and for each hand its palm's least gap to the struck
+			// surface, how long it was within 1 cm of it and how long it held.
+			BehaviourJson->SetNumberField(TEXT("palm_holds"), Behaviour.PalmHolds);
+			BehaviourJson->SetField(TEXT("face_hold_hand"), Behaviour.FaceHoldHand == 0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueString>(TEXT("left")))
+				: Behaviour.FaceHoldHand == 1 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueString>(TEXT("right"))) : MakeShared<FJsonValueNull>());
+			{
+				TArray<TSharedPtr<FJsonValue>> Gaps;
+				TArray<TSharedPtr<FJsonValue>> Touches;
+				TArray<TSharedPtr<FJsonValue>> Helds;
+				TArray<TSharedPtr<FJsonValue>> Contacts;
+				TArray<TSharedPtr<FJsonValue>> Presses;
+				for (int32 Side = 0; Side < 2; ++Side)
+				{
+					Contacts.Add(MakeShared<FJsonValueNumber>(Behaviour.PalmContactS[Side]));
+					Presses.Add(MakeShared<FJsonValueNumber>(Behaviour.PalmPressMaxN[Side]));
+					Gaps.Add(Behaviour.PalmGapMinCm[Side] >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.PalmGapMinCm[Side])) : MakeShared<FJsonValueNull>());
+					Touches.Add(MakeShared<FJsonValueNumber>(Behaviour.PalmTouchS[Side]));
+					Helds.Add(MakeShared<FJsonValueNumber>(Behaviour.PalmHeldS[Side]));
+				}
+				BehaviourJson->SetArrayField(TEXT("palm_gap_min_cm"), Gaps);
+				BehaviourJson->SetArrayField(TEXT("palm_touch_s"), Touches);
+				BehaviourJson->SetArrayField(TEXT("palm_held_s"), Helds);
+				BehaviourJson->SetArrayField(TEXT("palm_contact_s"), Contacts);
+				BehaviourJson->SetArrayField(TEXT("palm_press_max_n"), Presses);
+			}
 			BehaviourJson->SetField(TEXT("face_hold_gap_min_cm"), Behaviour.FaceHoldGapMinCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.FaceHoldGapMinCm)) : MakeShared<FJsonValueNull>());
 			BehaviourJson->SetField(TEXT("belly_hold_gap_min_cm"), Behaviour.BellyHoldGapMinCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.BellyHoldGapMinCm)) : MakeShared<FJsonValueNull>());
 			TArray<TSharedPtr<FJsonValue>> FearSeries;

@@ -54,7 +54,12 @@ the face); the stance is gathered after any stumble and not against a wall (`bal
 knee steps first (`balance.leg_step`); a knee struck from behind gives, and 70 N*s there fells the body (`reactions.knee_give`,
 FR-64). Of the step after a push into the back the owner said "it should catch its balance with its feet": accepted as it is
 and left to the soft legs (after L8). The suite 258 of 259, baseline `l2_legs`; the push matrix is judged by decision 96's table.
-**Next: L3.** A part of it is passed by the owner's yes on a film
+**L3, the hands at the struck place, was begun that night and nothing of it is on** (`docs/testing.md`, "L3"): the palm laid on
+the struck place of a body that stays up, by the hand of the blow's side, for 2.5 s (`behaviour.palm_hold`, at 0: the head, the
+back of the head, the belly and the groin; six films with the owner). It needs flat hands (`Specs/physics/npc_body_palm.json`:
+today's hand is a box 6.5 cm thick that cannot lie on anything), a change of the body with which six scenarios of 254 fail: the
+owner's decision. The floor and the knockdown are not built.
+**Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
@@ -206,7 +211,7 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
 
 ## Things that have already bitten
 
-The rest of the list is `docs/pitfalls.md`: 243 entries on 29 November 2026, night (264 with the 21 below), grouped by area (the
+The rest of the list is `docs/pitfalls.md`: 249 entries on 29 November 2026, night (270 with the 21 below), grouped by area (the
 solver; measuring, runs and tests; muscles, poses and the standing body; falls and the get-up; hands, the grab and blows; the
 session, recordings and the headset; PowerShell, scripts and building; assets, the MetaHuman, maps and lighting), each with when
 to read it. The entries below are the ones that spoil a result in any part without a sign; they are here only, and every

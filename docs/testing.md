@@ -9108,6 +9108,107 @@ pass, 68 unit tests).
 Also: `Tools\checks.ps1` cannot hand `-Rules` on, so a check set of a body before L2 fails the matrix by its rules
 (`push-matrix.ps1 -Rules m3` by itself does it).
 
+### L3: the palm on the struck place, built behind switches for the head and the belly (29 November, 20:26 to 21:30)
+
+The owner away (the sixth window). Read first: hands, the grab and blows; muscles, poses and the standing body. Baseline
+`l2_legs`: with the switches at 0 all 259 hashes are the same, 258 of 259 pass, 68 unit tests. **Nothing of L3 is switched on.**
+Built: items 1 to 5 of the plan for a body that stays up (the palm on a surface, the hand of the blow's side, the back of the
+head, the belly and the groin); not yet: the floor, the face after a knockdown. The trials: `docs/recon/living/make_l3.py`
+(twelve blows, and a family of 48 second blows), read by `l3_read.py` and `l3_family_read.py`; the runs `Saved\Sweeps\l3_*`.
+
+**Today's body on the trials.** The jaw from the right: the left hand, 10.6 cm from its point for 1.2 s. From the left: the
+right hand, 11.6 cm. The face: the left hand, 7.3 cm. The back of the head: nothing. The belly and the groin: the hands 17.0
+and 15.3 cm from their points, the elbows out and forward.
+
+**As built** (`behaviour.palm_hold`, `behaviour.palm_hold_behind`, both 0).
+
+- *One placement for every hold* (`USandboxBodyController::UpdatePalm`): the struck place is a point of the struck body's surface
+  (found from 30 cm out along the way the blow came from, read only: `FindSurface`), kept on that body with the way out of the
+  surface there. Every tick the wrist's target is that place, 1 cm inside the surface, less the hand's 6 cm to the palm's middle
+  along the surface and the hand's own thickness out of it (measured once on the hand's shape). The hand is turned to lie on the
+  surface by a new end aim of an arm's placement (`FSandboxLimbTarget::bEndAim`: the hand's long axis and its palm to two ways
+  of the world, within the wrist's range); the fingers go half flat.
+- *The side* is taken at the hit: the level share of the blow's way across the trunk from 0.3 names the hand of that side;
+  below it the hand whose shoulder is nearer the place.
+- *The elbow*: forward and out before the chest for a place above the shoulder, out and back by the side for one on the trunk,
+  up and out for the back of the head. The wrist is kept 0.37 of the arm's length from its own shoulder and the hand bends at
+  the wrist to reach the place.
+- *The arm* is twice as strong while it holds, by the hold's weight; the target is moved by what the palm still misses (slowly,
+  from 0.3 s after the placement is whole, 8 cm at most), along the surface only once the hand touches, and back out while the
+  hand presses with over 20 N. What the hand presses with is summed from the body's own contacts (`OnBodyHit`, which had left
+  every contact between two of the body's parts out; it still does for everything else).
+- *The belly and the groin*: both palms, one above the other (the left the upper), each on the trunk's outermost surface there,
+  the forearms across the trunk's front. A blow that doubles the body over takes the hand from a face it holds, and both hands go
+  to the belly once it is free.
+- *FR-18*: a hold is let go when the body falls, gets up or is posed from outside (as before), and when a hand from outside
+  takes the holding arm (new, the palm's hold only); a hit while it holds is felt as any hit.
+- Measures, read only by the runner: `control.behaviour.palm_holds`, `face_hold_hand`, and for each hand `palm_gap_min_cm` (0 is a
+  palm that touches), `palm_touch_s` (within 1 cm), `palm_contact_s`, `palm_held_s`, `palm_press_max_n`.
+
+**The hand's shape decides whether a palm can lie on anything.** The body's hand is the template's box: at the palm's middle
+4.7 cm out of the palm and 1.8 out of its back. With it the palm's middle stood 4.3 cm from the head at four, six and eight
+times the arm's strength (the box's far edge is on the skull), and where it did touch, the palm one sees is 3 cm off the skin.
+`Specs/physics/npc_body_palm.json` (`PA_SandboxNPCPalm`, written by `docs/recon/living/make_palm_spec.py`) is the same body with
+each hand three capsules of 1.3 cm in the palm's plane: 1.6 cm out of the palm, 1.3 out of its back. The films' right halves and
+the figures below are on that body. It is a change of the body, not a switch:
+
+| The whole suite (254 scenarios that name the default body) | Today's hands | Flat hands | Flat hands, the palm's hold on |
+| --- | --- | --- | --- |
+| Pass | 253 (the pull along fails on purpose) | 247: six more fail (`command_give_hand_rising`, `effector_hold_chest`, `getup_drag_wrists_rise`, `grab_pull_standing`, `room_movable_fall_gets_up`, `strike_punch_forearm`) | The same six; the ten scenarios in which a palm is laid all pass |
+| Hashes against `l2_legs` | - | 251 other; another state sequence in 19, another count of steps in 25 | 10 more move, none with another state sequence |
+| C25: largest command jump; largest step of a target | 439 N·m; 94.1 degrees | 502 N·m (`getup_pull_arm_in_sit`); 145.1 degrees (`getup_drag_wrists_crouch`) | The same |
+
+So the flat hands are not taken by this part: they move the grabs of a wrist, the get-ups under a drag and two holds, and
+break C25's bound; each of the six and the two bounds has to be worked through before they can be the body. For the owner:
+`docs/recon/window6_plan.md`.
+
+**On today's hands the palm's hold passes the suite and is still not to be switched on.** With `behaviour.palm_hold` and
+`palm_hold_behind` 1 on the default body: 258 of 259, the largest command jump 439 N·m and the largest step of a target 94.1
+degrees as on the baseline, a palm laid in ten scenarios. But the palm's middle is 5.0 to 5.8 cm from the head and the box
+presses on it with 186 to 449 N at most (`hit_head_30_stands`, `effector_hit_head`): the box cannot lie, and is pushed.
+
+**The trials on the flat hands, the hold off and on** (`Saved\Sweeps\l3_l`; the hold 2.5 s on the head, 1.84 s on the trunk).
+
+| Blow | Hand | The palm's least gap, cm | Within 1 cm, s | In contact, s | Hardest press, N | Steps: off, on | Largest step of a target, degrees |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| The jaw from the right, 20 N·s | Right (today: left) | 0.4 | 0.79 | 0.59 | 63 | 0, 0 | 29.8 |
+| The jaw from the left | Left (today: right) | 0.0 | 1.14 | 0.37 | 50 | 0, 0 | 45.2 |
+| The jaw on a diagonal from the right | Right | 0.0 | 1.17 | 0.98 | 27 | 2, 2 | 18.3 |
+| The jaw from the right, 12 N·s | Right | 0.4 | 0.69 | 0.54 | 68 | 0, 0 | 37.0 |
+| The face from the front | Left | 0.7 | 1.16 | 1.12 | 22 | 2, 2 | 15.8 |
+| The back of the head | Left (today: none) | 1.2 | 0 | 0.38 | 81 | 0, 0 | 45.3 |
+| The belly, 50 N·s | Both | 5.0 and 3.9 (the right lies on the belly, the left on the right) | 0 | 0 and 1.18 | 45 | 2, 2 | 15.8 |
+| The groin, 50 N·s | Both | 4.8 and 3.1 | 0 | 0 | 0 | 2, 2 | 15.8 |
+| While the hand holds: the same blow again, a blow from the other side, 80 N·s into the chest | Right | 0.2 to 0.3 | 0.22 to 0.64 | 0.74 to 0.98 | 63 to 112 | 0, 0, 2 with it and without | 15.4 to 33.5 |
+
+The largest command jump over the trials is 180 N·m. A family of 48 second blows (a blow to the face or the jaw, then 40, 50 or
+60 N·s into the belly or the chest 0.6, 1.2, 1.8 or 2.4 s later): no fall and 157 steps without the hold, no fall and 157 with
+it; both hands at the belly in 21 of the 48 where there were 11; the largest command jump 391 N·m, the largest step of a target
+51 degrees.
+
+**Against C41 and C42** (proposals but the owner's "the palm on the body" and "2 to 3 s"). The hand of the blow's side: met.
+Held 2.5 s: met. The gap of 1 cm or less: met on the head at its nearest, kept within 1 cm for 0.7 to 1.2 s of the 2.5 (the palm
+comes on over the first second and the hand's heel or fingers meet a round head first); not met at the belly, where the hands lie
+on each other, 4 to 5 cm. Pressing with 20 N or less: not met at the hand's arrival (22 to 112 N at most, smoothed over a tenth
+of a second; taken back out after). The back of the head: held, 1.2 cm.
+
+**Tried and not kept.** The guard's elbow, down: a target that turns over (pitfalls). The arm of that side to the ear's height:
+out of the elbow's reach. A servo of three times the miss a second from the first tick: it swung the hand past the head. The
+arm four times as strong: the groin's hold then took six steps and ended in a stagger; twice. In over 0.25 s: after the groin's
+blow the other foot's follow was not made while both hands came on (three steps for two and a stumble at the end); 0.4 s. The
+hands side by side at the belly, 7 or 10 cm apart, the fingers down or to the middle: 8 to 10 cm from it. The belly's own shape
+for the place: the same on this body (it is the trunk's outermost there), kept for the others.
+
+**The films** (the page of L3, https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa; `docs/recon/living/build_l3_page.py`, the pairs
+by `make_pairs.py`): six of two halves, today's body and the trial on the flat hands: the jaw from the right, the face, the back
+of the head, the belly, the groin, a blow to the face and then one into the belly. One question each. Looked at before they
+were offered: the jaw's first three versions were a hand over the head with the head pushed back, and were not shown.
+
+**Slips.** Tuning names of this part went into `body.json` before the build that knows them: the next sweep, of L2's cells, was
+all errors, and its reader fell over a missing key (pitfalls). A bash here-document with an apostrophe in a patch broke the
+tool call once more: patches with prose go through the file tool. The first journal times of this window were written before
+the clock was read; they were corrected from `Get-Date`.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

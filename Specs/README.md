@@ -61,6 +61,7 @@ eleven entries of its joints (18 joints with the mirrored ones) and two of the n
 | `npc_body.json` | `PA_SandboxNPC` | The default body since the owner's decision of 26 November 2026: 19 bodies and 18 joints, the head a body of its own on the neck (`neck_01` and `head`, below). The run-time asset allows 144 pairs of its bodies to collide |
 | `npc_body_neck.json` | `PA_SandboxNPCNeck` | The body before it: 18 bodies, head and neck one body on one joint (127 pairs) |
 | `npc_body_toes.json` | `PA_SandboxNPCToes` | 20 bodies: the one-piece neck's 18 and a toe body on each foot (`ball_l`, `ball_r`; their muscles are the `toes` group). Decided no on 29 November 2026 (`docs/active-ragdoll.md`, decision 88); a candidate for removal |
+| `npc_body_palm.json` | `PA_SandboxNPCPalm` | The default body with each hand a flat hand of three capsules in the palm's plane (1.3 cm either side of the bones) in place of the template's box, which is 6.5 cm thick with 4.7 of them out of the palm: a palm that touches a head with that box is seen 3 cm off it and cannot lie on it. Written by `docs/recon/living/make_palm_spec.py` from `npc_body.json`; used by L3's films (29 November 2026), not by the suite; the default until the owner says otherwise is `npc_body.json` |
 
 Every tool runs on another of these assets without a file changed: `SANDBOX_PHYSICS_ASSET=PA_SandboxNPCNeck` puts
 that asset in the place of `PA_SandboxNPC` in a copy of each scenario of the queue (`Tools\common.ps1`), and for an

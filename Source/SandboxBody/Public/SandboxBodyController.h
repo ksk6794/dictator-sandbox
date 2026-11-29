@@ -148,6 +148,20 @@ struct FSandboxBehaviourView
 	double FaceHoldGapMinCm = -1.0;
 	double BellyHoldGapMinCm = -1.0;
 	/**
+	 * L3 (behaviour.palm_hold; C41 to C44): palms laid on a struck place (a count); the hand of the last face hold (0 the left, 1 the
+	 * right, -1 none); and for each hand, the left first: the least gap between its palm and the struck body's surface while it held
+	 * (cm, the hand's own thickness taken off, so 0 is a palm that touches; -1 none), how long the palm was within 1 cm of the surface,
+	 * and how long it held in all (s).
+	 */
+	int32 PalmHolds = 0;
+	int32 FaceHoldHand = -1;
+	double PalmGapMinCm[2] = { -1.0, -1.0 };
+	double PalmTouchS[2] = { 0.0, 0.0 };
+	double PalmHeldS[2] = { 0.0, 0.0 };
+	/** And how long the holding hand's body was in contact with the struck body (s), and the hardest it pressed on it, smoothed over a tenth of a second (N). */
+	double PalmContactS[2] = { 0.0, 0.0 };
+	double PalmPressMaxN[2] = { 0.0, 0.0 };
+	/**
 	 * Step 5 (behaviour.stay_down; C33): get-ups begun while the body was afraid and a viewer within behaviour.near_cm (measured whenever
 	 * fear is on: 0 is C33's limit), how long a get-up was held back by them, how long the body held the protective pose.
 	 */
@@ -1964,7 +1978,63 @@ private:
 	double FaceHoldUntilS = -1.0;
 	bool bFaceHoldPlaced = false;
 	FVector FaceHoldPointCm = FVector::ZeroVector;
-	void UpdateFaceHold();
+	void UpdateFaceHold(double DeltaTime);
+	/**
+	 * L3 (behaviour.palm_hold; decision 98): a palm laid on a place of the body's own surface, one for each hand. The place and the way
+	 * out of the surface there are kept on the struck body; every tick UpdatePalm works the wrist's target out from them, moves it by
+	 * what the palm still misses (ServoLocal, in the struck body's frame) and turns the hand to lie on the surface
+	 * (USandboxAnimInstance::SetLimbEndAim). bBehind: the elbow up and out (the back of the head) instead of down and back.
+	 */
+	struct FPalmHold
+	{
+		bool bOn = false;
+		bool bPlaced = false;
+		bool bBehind = false;
+		/** Whether the place is above the shoulder (taken as the hand is placed): the elbow then hangs before the chest, not by the side. */
+		bool bHigh = false;
+		FName Bone;
+		FVector PointLocal = FVector::ZeroVector;
+		FVector OutLocal = FVector::ZeroVector;
+		FVector ServoLocal = FVector::ZeroVector;
+		FVector WristCm = FVector::ZeroVector;
+		FVector AlongWorld = FVector::ZeroVector;
+		FVector PalmWorld = FVector::ZeroVector;
+		/** Since when the placement has had its whole weight (-1: not yet): the servo waits palm_servo_after_s from then. */
+		double FullS = -1.0;
+		/** What the hand's body pressed on the struck body with: this frame's contacts (N*s, summed by OnBodyHit) and the force smoothed over a tenth of a second (N). */
+		double FrameNs = 0.0;
+		double PressN = 0.0;
+		/** The palm's gap to the struck surface in the last tick (-1: not measured). cm. */
+		double GapCm = -1.0;
+	};
+	/**
+	 * How much stronger the muscles of an arm that lays its palm are (behaviour.palm_arm_strength at the hold's whole weight, 1 with
+	 * none: exact), for the muscle whose child bone this is; and whether any arm is so, for the tick's push to the muscles.
+	 */
+	double PalmArmScale(FName ChildBone) const;
+	bool IsPalmArmStrong() const;
+	bool bPalmArmWasStrong = false;
+	FPalmHold PalmRun[2];
+	/** How far the palm's surface is from the hand's own line, measured once on the hand's shape (-1: not yet). cm. */
+	double HandThickCm[2] = { -1.0, -1.0 };
+	/** The wrist's range, read once a hand; and a released palm's two ways in the chest's frame, turned with it while its weight goes. */
+	FSandboxJointLimits PalmWristLimits[2];
+	bool bPalmAimCarried[2] = { false, false };
+	FVector PalmAimAlongChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	FVector PalmAimPalmChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	/** What a face hold by the palm took at the hit: which hand (-1 none), the place on the head and the way out of it, in the head's frame, and whether from behind. */
+	int32 FaceHoldPalmSide = -1;
+	bool bFaceHoldBehind = false;
+	FVector FaceHoldPointLocal = FVector::ZeroVector;
+	FVector FaceHoldOutLocal = FVector::ZeroVector;
+	/** The point of a body's surface that faces FromWay near a point (read only), and the way out of the surface there. */
+	bool FindSurface(const FBodyInstance& Body, const FVector& NearCm, const FVector& FromWay, FVector& OutPointCm, FVector& OutWay) const;
+	void StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind);
+	/** Places or moves a palm that was started; false when it cannot be (the hold is then let go by its user). */
+	bool UpdatePalm(int32 Side, double DeltaTime);
+	void ReleasePalm(int32 Side);
+	/** Whether a hand from outside holds this arm (its hand, forearm or upper arm). */
+	bool IsArmHeld(int32 Side) const;
 	/**
 	 * A hold's hand being let go (the face's or the belly's), carried with the chest until its weight has gone, as R3's released catch
 	 * is, unless another placement takes the hand: whether, where in the chest's frame, and the weight last seen.
@@ -2010,7 +2080,7 @@ private:
 	double BellyHoldFromS = -1.0;
 	bool bBellyHoldSwap = false;
 	FVector BellyHoldPointCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	void UpdateBellyHold();
+	void UpdateBellyHold(double DeltaTime);
 	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */
 	bool bBellyCurlPending = false;
 	double BellyCurlS = -1.0;

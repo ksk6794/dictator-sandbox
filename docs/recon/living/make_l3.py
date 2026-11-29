@@ -1,0 +1,61 @@
+# L3's trial scenarios, the hands at the struck place: the audit's blows made anew with room for a hold of 2.5 s and its release.
+#   python -I docs\recon\living\make_l3.py        writes Saved\Recon\living\l3\scenarios\l3_*.json
+#   python -I docs\recon\living\make_l3.py palm   the same with the body whose hands are flat (Specs\physics\npc_body_palm.json),
+#                                                 into Saved\Recon\living\l3\scenarios_palm
+# The body faces +y and its left is +x: a blow from the front pushes toward -y, one from the body's right toward +x.
+import json, os, sys
+
+PALM = 'palm' in sys.argv
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+OUT = os.path.join(REPO, 'Saved', 'Recon', 'living', 'l3', 'scenarios_palm' if PALM else 'scenarios')
+os.makedirs(OUT, exist_ok=True)
+BODY = {
+    "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPCPalm.PA_SandboxNPCPalm" if PALM else "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": ["/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"],
+    "location_cm": [0, 0, 0],
+    "control": "active",
+}
+FRONT, BEHIND, FROM_RIGHT, FROM_LEFT = [0, -1, 0], [0, 1, 0], [1, 0, 0], [-1, 0, 0]
+
+
+def write(name, duration, events, body=None):
+    spec = {"duration_s": duration, "checkpoint_interval_s": 0.0222, "body": body or BODY, "events": events, "name": name}
+    with open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8') as f:
+        json.dump(spec, f, indent=2)
+
+
+def impulse(t, bone, direction, ns, push_s=None):
+    event = {"t": t, "type": "impulse", "body": bone, "impulse_ns": ns, "direction": direction}
+    if push_s:
+        event["push_s"] = push_s
+    return event
+
+
+# The head, below the knockdown: the jaw from either side, the face, the back of the head, a diagonal.
+write('l3_jaw_right', 9.0, [impulse(3.0, 'head', FROM_RIGHT, 20)])
+write('l3_jaw_left', 9.0, [impulse(3.0, 'head', FROM_LEFT, 20)])
+write('l3_face_front', 9.0, [impulse(3.0, 'head', FRONT, 20)])
+write('l3_nape', 9.0, [impulse(3.0, 'head', BEHIND, 20)])
+write('l3_jaw_diagonal', 9.0, [impulse(3.0, 'head', [0.7, -0.7, 0], 20)])
+write('l3_jaw_light', 9.0, [impulse(3.0, 'head', FROM_RIGHT, 12)])
+# The belly and the groin, doubled over.
+write('l3_belly_50', 9.0, [impulse(3.0, 'spine_02', FRONT, 50)])
+write('l3_groin_50', 9.0, [impulse(3.0, 'pelvis', FRONT, 50)])
+# A blow to the face, then one to the belly (the owner: natural as it is).
+write('l3_face_then_belly', 10.0, [impulse(3.0, 'head', FRONT, 20), impulse(4.2, 'spine_02', FRONT, 50)])
+# FR-18 while the hand holds: a second blow to the head, a push into the chest, and a blow from the other side.
+write('l3_hold_hit_again', 10.0, [impulse(3.0, 'head', FROM_RIGHT, 20), impulse(4.2, 'head', FROM_RIGHT, 15)])
+write('l3_hold_push_chest', 10.0, [impulse(3.0, 'head', FROM_RIGHT, 20), impulse(4.2, 'spine_04', FRONT, 80)])
+write('l3_hold_other_side', 10.0, [impulse(3.0, 'head', FROM_RIGHT, 20), impulse(4.2, 'head', FROM_LEFT, 15)])
+# A family for what a second blow does while a hand holds the head (one scenario that falls or stands is luck): a blow to the
+# face or to the jaw, then one into the belly or the chest, at four moments of the hold and three strengths. Its own folder.
+FAMILY = OUT + '_family'
+os.makedirs(FAMILY, exist_ok=True)
+OUT, MAIN = FAMILY, OUT
+for first_name, first in (('face', FRONT), ('jaw', FROM_RIGHT)):
+    for second_name, bone in (('belly', 'spine_02'), ('chest', 'spine_04')):
+        for at in (3.6, 4.2, 4.8, 5.4):
+            for ns in (40, 50, 60):
+                write('l3_two_%s_%s_%02d_%d' % (first_name, second_name, round(at * 10), ns), 10.0, [impulse(3.0, 'head', first, 20), impulse(at, bone, FRONT, ns)])
+print('scenarios', len(os.listdir(MAIN)), '->', MAIN, 'and', len(os.listdir(FAMILY)), '->', FAMILY)
