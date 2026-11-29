@@ -113,8 +113,8 @@ The track adds nine requirements and 26 criteria (and, on 27 November 2026, thir
 | C12 | A gesture is not taken for a blow | `control.perception.false_alarms` over the owner's recordings of ordinary play | Not applicable | None | 0, or accepted one by one | N5 |
 | C13 | The body looks | Mean gaze error on a slowly moving hand (`control.perception.gaze_error_mean_deg`); share of quiet time with the gaze on the viewer (N5's `gaze_on_viewer_share`, not built) | No gaze | None | 15 degrees or less; more than half | N5 |
 
-C8 to C10 since 29 November 2026: L2 of the living body switches a person's delays on ([`docs/active-ragdoll.md`](active-ragdoll.md#l2-the-legs-the-step-and-the-stance),
-decision 103: the owner looked at a push of 30 N·s into the chest with them). C11 to C13 stay with the guard, L7.
+C8 to C10 since 29 November 2026: L2 of the living body tries a person's delays at its end, as a switch of their own that stays as it is without the owner's yes ([`docs/active-ragdoll.md`](active-ragdoll.md#l2-the-legs-the-step-and-the-stance),
+decision 103, the owner's choice of that afternoon: the step first; the owner's "almost" on a push of 30 N·s into the chest with them was of the step). C11 to C13 stay with the guard, L7.
 
 **Falling**
 

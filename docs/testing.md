@@ -8551,6 +8551,10 @@ this was run).
 - **The soft body's place (decision 103): all of it after L8's session in the headset.** The plan had written it as taken; the
   owner had been given three options and had not chosen. Not chosen: soft arms and neck as a part of their own after L5 and before
   L8, the legs after L8 (recommended); soft legs inside L2.
+- **A person's delays in L2 (decision 103): the step first, the delays apart** (14:38). L2 builds the step, the follow, the body
+  that stays and the gathered stance with the delays as the files have them (`reactions.reflex_delay_s` 0, `balance.decision_s`
+  0.03); at its end they are tried as a switch of their own, with a film of two halves and bounds of their own, and stay as they are
+  without the owner's yes. Not chosen: the delays as L2's base, tuned first (as the plan had it); no delays before the soft body.
 
 ## Known behaviour of the stock mannequin
 

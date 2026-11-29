@@ -427,7 +427,7 @@ Where each piece that was open on 28 November went. "Put off" is decision 103: b
 | R3: the catch, the arms' tone on the time to impact, the palms (variant A); the blend of the sample's reaching poses (B); `fall.aim` | Shown: no softening that the eye sees. A trial with strong arms: the right direction to a side, "breaking" elbows forward | **L5** builds the landing anew. R3's switches stay at 0 and are taken out when L5 is switched on, with the owner's word, as R2's step 0 took the dead ones out |
 | R3: the head kept off the floor (`fall.head`) | What spared the head in the trials | Kept, inside L5 |
 | R3: the sit, the curl, the turn (decision 57, not proposed) | Falls backward are good as they are; the turn does not run in a fall to a side | Dropped; L5 makes its own turn toward the floor |
-| R4: a person's delays (N4; C8 to C10) | A push of 30 N·s with them is stepped off: "almost" | **L2** |
+| R4: a person's delays (N4; C8 to C10) | A push of 30 N·s with them is stepped off: "almost", said of the step | **L2**, at its end and as a switch of their own (decision 103, the owner's choice of 29 November, afternoon) |
 | R4: new tables | The owner's push table (decision 96) | **L2**; the knockdowns, the stand and the grab's pulls are measured again on its baseline |
 | R4: the soft springs, the weight as feed-forward, the tone, the caps, the assist as leg torques (C1, C3 to C7); R8's spike beside it | Soft arms and neck were filmed as a trial and not judged (the question as put was not clear to the owner); softness is felt by the hand, in the headset | Put off: all of it after L8, the owner's choice of 29 November, afternoon (decision 103) |
 | R4: a kick at a leg that fells (C30), the pull along (C29, `grab_pull_along_wrist` failing on purpose) | The body stands the kicks, and that is accepted; what is not is how its legs end | The legs' part of it in **L2** (C46); the pull along is run again at L2's end and keeps its mark if it still falls; a kick that fells stays with the rest of M4 and its sweep table |
@@ -923,24 +923,29 @@ a sweep from behind the support knee gives to 58 degrees.
 
 **Design.**
 
-1. **A person's delays** (N4, built: `reactions.reflex_delay_s`, the mechanics-only window of `FeelFrame`; `balance.decision_s`).
-   The trial at 0.09 and 0.15 s gave the step at 30 N·s only for the push straight back, and two of eight knockdowns took over 3 s
-   to rest: the values are tuned on the matrix and the knockdowns, not taken as they are.
-2. **A step that is chosen, not only needed.** A blow of 30 N·s or more on the chest or the upper back asks for one step the way of
+1. **A step that is chosen, not only needed.** A blow of 30 N·s or more on the chest or the upper back asks for one step the way of
    the push even while the capture point is inside the support; the side, the small of the back and the pelvis keep today's rule
    (`IsStepNeeded`, `UpdateStep`, the step planned by `PlanStep` as a recovery step is).
-3. **Which foot.** The struck leg for a blow to a thigh; otherwise the foot that carries less. The owner named the right foot
+2. **Which foot.** The struck leg for a blow to a thigh; otherwise the foot that carries less. The owner named the right foot
    for 80 N·s into the chest: shown on the film.
-4. **The follow.** After a recovery step the other foot comes beside the stepping one at the stance's width, a half-step
+3. **The follow.** After a recovery step the other foot comes beside the stepping one at the stance's width, a half-step
    (`UpdateRegroup`), and the assist's anchors follow the body to where it went (`FollowSupport`): today the regrouping and the
    anchors' glide bring the body back.
-5. **A stance after any stumble.** Regrouping is armed whenever the feet rest off the stance, whatever state the body came from.
-6. **The kicks at a leg.** At most three steps after a kick it stands; the support leg holds in a sweep; the jerk found and taken
+4. **A stance after any stumble.** Regrouping is armed whenever the feet rest off the stance, whatever state the body came from.
+5. **The kicks at a leg.** At most three steps after a kick it stands; the support leg holds in a sweep; the jerk found and taken
    out. A kick that fells (C30's table) is not this part's.
-7. **The tables.** The push matrix judged by the owner's table (decision 96) on three seeds; the cells the owner did not name
+6. **The tables.** The push matrix judged by the owner's table (decision 96) on three seeds; the cells the owner did not name
    (the chest from a side at 30 N·s, the head) are reported and shown, not judged. The knockdowns, the stand and the grab's pulls
    are measured again on the new baseline. `grab_pull_along_wrist`, which fails on purpose, is run again at the end and keeps its
    mark if the body still falls.
+7. **A person's delays, apart and last** (the owner's choice of 29 November, afternoon; decision 103). Items 1 to 6 are built and
+   shown with the delays as the files have them (N4, built: `reactions.reflex_delay_s` 0, the mechanics-only window of `FeelFrame`;
+   `balance.decision_s` 0.03). Then the delays are tried as a switch of their own on L2's new baseline: tuned on the matrix and the
+   knockdowns, with a film of two halves and bounds of their own (the head's speed at the floor in the knockdowns, rest within 3 s,
+   the stand, the suite, C25). The trial of 29 November at 0.09 and 0.15 s added no step into the chest on the matrix (the one push
+   stepped off with them is stepped off without them too), brought the head to the floor at 4.4 m/s in the two falls forward and to
+   a side (2.8 and 3.0 without) and left two of eight knockdowns to rest after more than 3 s (`docs/testing.md`, "The plan of the
+   living body read by someone who did not write it"). They stay as they are unless the owner says yes to that film.
 
 **Scenarios and measures.** The audit's blows (the chest at 30 and 80 N·s, between the shoulder blades, the thigh from the front,
 the four kicks) become scenarios of the suite with what C45 and C46 ask; a hit, a push and a hold during the step that follows;
@@ -955,11 +960,14 @@ follow that walks the body across the room: one follow a recovery step. Every ex
 Read first: muscles, poses and the standing body; the solver; measuring, runs and tests.
 
 **Steps.** 0, the part's plan and a baseline. 1, the measures (where the feet end, the stance at rest) and the scenarios. 2, the
-delays, tuned. 3, the chosen step and its foot. 4, the follow and the anchors. 5, the stance after any stumble. 6, the kicks. 7,
-the tables on three seeds and the films for the owner: the chest at 30 and at 80 N·s, the back, the thigh, the four kicks. 8, on
-the owner's yes: the switches on, the new baseline and tables, the suite's expectations, the commit.
+chosen step and its foot. 3, the follow and the anchors. 4, the stance after any stumble. 5, the kicks. 6, the tables on three
+seeds and the films for the owner: the chest at 30 and at 80 N·s, the back, the thigh, the four kicks. 7, on the owner's yes: the
+switches on, the new baseline and tables, the suite's expectations, the commit. 8, the delays as a switch of their own on that
+baseline: tuned, their bounds measured, a film of two halves for the owner; on only by the owner's yes, with a baseline and a
+commit of their own.
 
-**Done when** the owner says yes to the films, C45 holds on three seeds and C46 on the films' scenarios.
+**Done when** the owner says yes to the films, C45 holds on three seeds and C46 on the films' scenarios. The delays are passed, or
+left as they are, by their own film.
 
 ### L3. The hands at the struck place
 
@@ -1273,7 +1281,7 @@ One at a time, the recommended answer first.
 | 100 | The fall forward and to a side, and R3's catch (decision 58, "not yet") | **Decided by the owner on 29 November 2026, on films: the body lands on both hands, turned to the floor** (the palms to the place of the fall, the elbows at 80 to 120 degrees; C48); the falls backward and the fall forward from a blow stay. R3's variant A beside today's body on seven falls: "the falls hardly differ; I did not see even an attempt to soften the fall with the arms" (the head had been spared by the neck; the arms have 40 N·m/rad). So **R3's catch is not switched on, and L5 builds the landing anew.** A trial with the arms eight times as stiff: forward and to a side "better already", forward "the elbows bend as if one could break one's arms". Not chosen: A as it is; A made stiffer by tuning (69 to 109 J from the muscles, the head still struck forward) |
 | 101 | The get-up | **The owner's words of 29 November 2026:** good but for the jerk as it starts ("as if an animation is switched on": the pose crosses to the clip's first in 0.3 s), which goes (C49); a blow to the head while it rises or lies covered moves the head as it does standing (C47). Not asked to change: the pause before it, the two ways up, the world's pull (1.1 to 1.25 body weights, which the eye does not see) |
 | 102 | What a body does while it lies (R6's breath had waited for the owner's look) | **Decided by the owner on 29 November 2026: the breath, as on the film** (`behaviour.breath` 1 with `behaviour.breath_after_s` 1.0; C51). Not chosen: small stirrings; settling after the fall; an answer to a light touch |
-| 103 | The time of the body's answer, and what the plan leaves out | **Taken with the plan the owner accepted on 29 November 2026.** A person's delays (`reactions.reflex_delay_s` 0.09, `balance.decision_s` 0.15) are L2's base: the owner saw a push of 30 N·s into the chest with them, stepped off, and said "almost" (the other foot has to follow). Put off until the owner's word after L8's session in the headset, because the eye did not ask for them: the soft springs, the weight's feed-forward, the tone and the assist as leg torques (R4; C1, C3 to C7) with R8's spike, the authority down (R7; C2), variation (R9; C22 to C24), the reactions from recorded clips (R5). Not chosen: R4 whole before anything else. **The soft body's place decided by the owner on 29 November 2026 (afternoon), asked after an independent reading of this plan: (b), all of it after L8's session in the headset, as written here.** Until then it had been written as taken without the owner's choice: the owner had asked when the soft body is made and been given three options. Not chosen: (a) soft arms and neck as a part of their own after L5 and before L8, judged by the hand in L8's session, the legs after L8 (recommended); (c) soft legs inside L2. Known with the choice: the trial of soft arms and neck of 29 November was filmed and not judged (the question as put was not clear to the owner, `docs/testing.md`), so "the eye did not ask" does not hold for softness, which is first judged in a session after L8's; the feel of the grab's verbs (FR-44, FR-45) waits for that session; and soft legs, when they come, tune L2's thresholds again and its films are shown again |
+| 103 | The time of the body's answer, and what the plan leaves out | **Taken with the plan the owner accepted on 29 November 2026.** A person's delays (`reactions.reflex_delay_s` 0.09, `balance.decision_s` 0.15) are L2's base: the owner saw a push of 30 N·s into the chest with them, stepped off, and said "almost" (the other foot has to follow). Put off until the owner's word after L8's session in the headset, because the eye did not ask for them: the soft springs, the weight's feed-forward, the tone and the assist as leg torques (R4; C1, C3 to C7) with R8's spike, the authority down (R7; C2), variation (R9; C22 to C24), the reactions from recorded clips (R5). Not chosen: R4 whole before anything else. **The soft body's place decided by the owner on 29 November 2026 (afternoon), asked after an independent reading of this plan: (b), all of it after L8's session in the headset, as written here.** Until then it had been written as taken without the owner's choice: the owner had asked when the soft body is made and been given three options. Not chosen: (a) soft arms and neck as a part of their own after L5 and before L8, judged by the hand in L8's session, the legs after L8 (recommended); (c) soft legs inside L2. Known with the choice: the trial of soft arms and neck of 29 November was filmed and not judged (the question as put was not clear to the owner, `docs/testing.md`), so "the eye did not ask" does not hold for softness, which is first judged in a session after L8's; the feel of the grab's verbs (FR-44, FR-45) waits for that session; and soft legs, when they come, tune L2's thresholds again and its films are shown again. **The delays' place decided by the owner on 29 November 2026 (afternoon), on the same reading: (a) the step first, the delays apart.** L2 builds what the owner asked to see (the step from 30 N·s into the chest, the other foot that follows, the body that stays where it went, the stance gathered) with the delays as the files have them; at L2's end they are tried as a switch of their own, with a film of two halves and bounds of their own (the heads in the knockdowns, rest within 3 s, the stand), and stay as they are unless the owner says yes to that film. This amends "L2's base" above. Why: the owner's "almost" was of the step, not of the delay; on the push matrix the delays add no step into the chest; in the knockdowns with them the head meets the floor harder in four falls of eight and softer in two (`docs/testing.md`, "The plan of the living body read by someone who did not write it"); and on 26 November the owner had put them off until the assist is torques of the legs (`docs/natural-body.md`, N4), which is now after L8. Not chosen: (b) the delays as L2's base, tuned first; (c) no delays before the soft body |
 | 104 | How a part of the living body is passed | **Taken with the plan the owner accepted on 29 November 2026: by the owner's yes on a film of two halves, today's body and the new one, the words in the picture.** The criteria's figures bound a part and do not pass it, and nothing is switched on without that yes. Why: R3's catch moved the scorecard and not the picture. With it: a test blow comes as a person's does, from a side for a body on the floor (two of the suite's blows at a lying body go straight into the floor, and nothing can be seen to move) |
 | 105 | The order | **Taken with the plan the owner accepted on 29 November 2026: the living body, L1 to L8, before the rest of M4** (section 8): the breath; the legs, with a new baseline and the owner's push table; the hands at the struck place; a struck part that moves in every state; the fall onto the hands; the get-up's start; the guard; the gate in the headset. Not chosen: the rest of M4 first (the grab's verbs would be judged on a body the owner has just said does not read as alive in these places); R4 first (decision 103) |
 
