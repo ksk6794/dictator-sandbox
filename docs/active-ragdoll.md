@@ -1066,7 +1066,8 @@ wall's film stands. *The kicks:* two steps after the shin and after the kick und
 was (the foot that hangs for half a second is the far one; stepped at once it cost a command jump of 583 N·m), and the support
 knee in the sweep from behind still bends to 55 degrees. *The knee* (FR-64, decision 112): the struck leg's hip and knee are
 weak for a time that grows with the blow, and 70 N·s there fells the body by a rule, as the head's 35 does (by its weight alone
-it did not fall). *The tables:* the matrix 160 of 160 by decision 96's table, now the tool's default. **Left to the soft legs by
+it did not fall). *The tables:* the matrix 160 of 160 with its row of 30 N·s judged by decision 96's table, now the tool's default (the row of 80
+N·s by outcome as before; eleven pushes into the back of a thigh fall by the knee's rule, which reaches the thigh's middle). **Left to the soft legs by
 the owner's choice (decision 113):** a body that goes with the push and catches its balance with its feet; today's legs stop
 the pelvis 8 cm after 40 N·s, and freed they take chains of steps. **Item 7, the delays,** tried on this baseline and left at 0 (`docs/testing.md`, "L2, step 8"): with a reflex after 0.09 s and a decision after 0.15 s the foot lifts 0.18 s after the blow, but the chosen step is lost to the needed one, the kicks at the legs are no longer stepped off and one knockdown of eight comes to rest after 3.22 s, with L2 off as well; the owner's "at once is better" stands until the owner looks at the film.
 

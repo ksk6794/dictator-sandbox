@@ -36,6 +36,11 @@
 #   80 N*s   trunk (spine_04, pelvis): stepped, and backward also fell; head and thighs: stepped or fell; anywhere
 #            stood if a step was never needed (the capture point stayed within reach of the ankles)
 #   200 N*s  chest and head: fell; pelvis and thighs: fell or stepped (the body runs the push off)
+# -Rules l2, the default since L2 (decision 96, 29 November 2026), changes the row of 30 N*s alone: the chest and the upper
+# back, struck from the front, from behind or on a diagonal, must be stepped off with one step for balance (the foot that
+# follows is a regrouping step and is not counted); struck from a side, and the head, stand or step with two at most
+# (reported, not judged by the decision); the rest as above. The row of 80 N*s is judged as above, by outcome and not by
+# the count of steps (C45's "one or two steps" is a proposal and is not judged). -Rules m3 is the table above as it is.
 # "held" is a failure in every cell: the assist held a body that needed a step.
 # Mirror-image pushes (left thigh from the left against right thigh from the right) that end differently are listed
 # and counted, not judged (owner's decision during part 4): where the table allows one outcome a difference breaks the

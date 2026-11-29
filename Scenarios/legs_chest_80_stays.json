@@ -38,6 +38,9 @@
     "measures": {
       "control.pose.command_jump_max_nm": {
         "max": 439.0
+      },
+      "control.recovery_steps.0.foot": {
+        "equals": "foot_r"
       }
     },
     "min_recovery_steps": 1,

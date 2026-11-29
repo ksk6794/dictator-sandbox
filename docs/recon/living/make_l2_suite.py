@@ -18,6 +18,7 @@ BODY = {
 }
 FRONT, BEHIND, FROM_RIGHT, FROM_LEFT = [0, -1, 0], [0, 1, 0], [1, 0, 0], [-1, 0, 0]
 JUMP = "control.pose.command_jump_max_nm"
+FIRST_FOOT = "control.recovery_steps.0.foot"
 CHOSEN, FOLLOW = "control.chosen_step_count", "control.follow_step_count"
 names = []
 
@@ -58,11 +59,13 @@ def stands(**more):
 # C45 and C46, the owner's films. A push of 30 N*s into the chest is stepped off: one chosen step back, the other foot
 # follows, and the body stays where it went (it leant and came back: no step, the feet where they stood).
 write('legs_chest_30_steps', 8.0, [impulse(3.0, 'spine_04', FRONT, 30)],
-      stands(min_recovery_steps=1, max_recovery_steps=1, min_follow_steps=1, min_feet_travel_cm=15.0, max_feet_travel_cm=40.0, measures={CHOSEN: {"min": 1}}))
+      stands(min_recovery_steps=1, max_recovery_steps=1, min_follow_steps=1, min_feet_travel_cm=15.0, max_feet_travel_cm=40.0,
+             measures={CHOSEN: {"min": 1}, FIRST_FOOT: {"equals": "foot_r"}}))
 # 80 N*s into the chest: a step back that is needed, the other foot follows, and the body does not go back to where it stood
-# (the same foot came forward again and the body ended 6 cm from its place).
+# (the same foot came forward again and the body ended 6 cm from its place). The right foot steps (the owner named it;
+# balance.straight_step_foot 2).
 write('legs_chest_80_stays', 9.0, [impulse(3.0, 'spine_04', FRONT, 80)],
-      stands(min_recovery_steps=1, max_recovery_steps=2, min_follow_steps=1, min_feet_travel_cm=30.0))
+      stands(min_recovery_steps=1, max_recovery_steps=2, min_follow_steps=1, min_feet_travel_cm=30.0, measures={FIRST_FOOT: {"equals": "foot_r"}}))
 # Between the shoulder blades, 40 N*s: a step forward and the other foot after it.
 write('legs_back_40_steps', 8.0, [impulse(3.0, 'spine_04', BEHIND, 40)],
       stands(min_recovery_steps=1, max_recovery_steps=1, min_follow_steps=1, min_feet_travel_cm=15.0, max_feet_travel_cm=40.0, measures={CHOSEN: {"min": 1}}))
@@ -87,18 +90,20 @@ write('legs_two_chest_stands', 9.0, [impulse(3.0, 'spine_04', FRONT, 30), impuls
 
 # C46, the kicks at a leg that it stands: three steps at most, and the feet back in a stance (nine steps after the kick at
 # the shin; the feet left 38 cm apart and 37 fore and aft after the kick under the knee).
-write('legs_kick_shin_gathers', 10.0, [kick([12, 100, 28], [12, -2, 30])], stands(min_recovery_steps=1, max_recovery_steps=3, min_follow_steps=1))
+# The struck leg steps first (balance.leg_step): the other foot's step across is what the nine steps began with.
+write('legs_kick_shin_gathers', 10.0, [kick([12, 100, 28], [12, -2, 30])],
+      stands(min_recovery_steps=1, max_recovery_steps=3, min_follow_steps=1, measures={FIRST_FOOT: {"equals": "foot_l"}}))
 write('legs_kick_ankle_back_gathers', 10.0, [kick([12, -100, 14], [12, 4, 14])], stands(min_recovery_steps=1, max_recovery_steps=3, min_follow_steps=1))
 # FR-64, the knee that gives. A kick at the back of the knee: the knee gives, the struck leg steps, the other foot follows.
 write('legs_kick_knee_gives', 10.0, [kick([12, -100, 46], [12, 2, 48])],
       stands(min_recovery_steps=1, max_recovery_steps=3, min_follow_steps=1, measures={"control.knee_gives": {"min": 1}, "control.knee_fells": {"max": 0}}))
 # A light blow into the thigh from behind: the knee gives and the body keeps its feet where they stand.
 write('legs_knee_light_stands', 8.0, [impulse(3.0, 'thigh_l', BEHIND, 40, 0.05)],
-      stands(max_recovery_steps=1, measures={"control.knee_gives": {"min": 1}, "control.knee_fells": {"max": 0}}))
+      stands(max_recovery_steps=0, max_feet_travel_cm=6.0, measures={"control.knee_gives": {"min": 1}, "control.knee_fells": {"max": 0}}))
 # A hard one fells it, and it gets up.
 write('legs_knee_hard_falls', 13.0, [impulse(3.0, 'thigh_l', BEHIND, 120, 0.05)],
       {"fell": True, "end_state": "standing", "min_get_ups": 1, "max_energy_gain_j": 40.0, "max_joint_stretch_cm": 2.0,
-       "measures": {"control.knee_fells": {"min": 1, "max": 1}}},
+       "measures": {"control.knee_fells": {"min": 1, "max": 1}, JUMP: {"max": 439.0}}},
       body=dict(BODY, get_up=True))
 
 # The wall (L1's fifth film, decision 109): pushed sideways into a wall 75 cm away with 200 N*s the body leans on it, steps

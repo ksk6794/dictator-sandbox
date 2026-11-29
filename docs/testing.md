@@ -9011,7 +9011,7 @@ them holds C25's 439 N·m and, where the body stands, 1 J from the muscles.
 
 | | `l1_front` | `l2_legs` |
 | --- | --- | --- |
-| The push matrix | 160 of 160 by M3's table | 160 of 160 by decision 96's (the outcomes by row: the section above) |
+| The push matrix | 160 of 160 by M3's table | 160 of 160 by decision 96's row of 30 N·s, the other rows judged as before, by outcome; 11 pushes into the back of a thigh fall that did not, and the steps at 80 N·s are as many as before (the reading, below) |
 | The knockdowns | 8 of 8; rest 1.87 s, 14.2 J | The same |
 | The stand on three seeds: standing, at the first attempt | 150, 142 | 150, 143 |
 | C19: attempts given up; a pose held over 1.0 s | 7.4%; none | 6.8%; none (0.30 s) |
@@ -9026,7 +9026,8 @@ them holds C25's 439 N·m and, where the body stands, 1 J from the muscles.
 | Held by two hands: standing | 149 | 149 |
 | The compliance table (20 and 60 N for 1.5 s) | - | 48 pushes; what the body did in every row (stood, flinched, stepped) as in the fifth window's table (`Saved\Checks\w5_s7983`) |
 
-C45 holds (the matrix by decision 96's table). C46 on the films' scenarios: the other foot follows and the body does not go back
+C45's row of 30 N·s holds (the owner's own; the matrix judges that row by decision 96); its row of 80 N·s, "one or two steps", is
+the plan's proposal, is not judged by the tool and is not met in every cell (the reading, below). C46 on the films' scenarios: the other foot follows and the body does not go back
 in every one that steps; the feet end 0.1 to 2.6 cm from the stance's width (the proposal: 4) and 0.0 to 6.5 cm fore and aft (the
 proposal: 5; over it after the thigh, 6.5, and after 80 N·s into the chest, 5.7: the regrouping step's own tolerance is 8); three
 steps for balance at most after the kicks that it stands, but the sweep from a side, which is as it was; a support knee still
@@ -9055,15 +9056,57 @@ three settings), `Saved\Checks\l2_delay_b`, `l2_delay_d`, `l2_delay_off`.
 | C25 on the trials | 146 to 287 N·m | 146 to 266 N·m | Up to 258 N·m |
 
 The knockdown that fails is the delays' own and not L2's: with L2's six switches put back to 0 and the two delays on it fails
-the same way (3.22 s, 18.7 J; `l2_delay_off`). So the delays are not ready by themselves, whatever the legs do: a fall from the
-front that begins 0.15 s later comes to rest later. A person's foot lifts at 0.20 s or later (C10) and (b) gives 0.18 s, but by
+the same way (3.22 s, 18.7 J; `l2_delay_off`). And it is the reflex's delay that does it: (d), which has no
+`balance.decision_s`, fails the same fall the same way (3.22 s, 18.6 J). (Corrected by the reading of that night: this
+paragraph had named the decision's delay, from a run that changed both.) So the delays are not ready by themselves, whatever
+the legs do. A person's foot lifts at 0.20 s or later (C10) and (b) gives 0.18 s, but by
 losing the chosen step to the needed one, the answer to the kicks at the legs, and a knockdown.
 
 **Left at 0.** The owner said of the step begun at once "at once is better" (decision 113), and the delays fail a bound. One
 film for the owner's look (film 14 of the page of L2: the chest at 30 N·s, at once and with both delays; the pairs are made by
 `docs/recon/living/make_pairs.py`, written for this and for the films of the parts to come). If the owner prefers the delays,
-what has to be done first: the fall from the front under `balance.decision_s`, and a chosen step that keeps its foot when a
-needed step is decided during its wait.
+what has to be done first: the fall from the front under `reactions.reflex_delay_s`, and a chosen step that keeps its foot when
+a needed step is decided during its wait.
+
+### L2 as switched on, read by someone who did not write it (29 November, 20:20 to 20:35)
+
+The diff `5000ea6..171dd58` was given to a reader who had not written it, with the result files and no account of them. It ran
+nothing. Seven findings; what was done with each (no hash of `l2_legs` moved: 259 of 259 the same after the changes, 258 of 259
+pass, 68 unit tests).
+
+1. *The baseline `l2_legs` held the push matrix of the body before L2* (`Tools\baseline.ps1` copies whatever matrix lies in
+   `Saved\Matrix\push`; it was the afternoon's, by M3's rules). The matrix of the files is in the baseline now, and
+   `baseline.ps1 -Save` no longer keeps a matrix older than the suite it is saved with (it says so).
+2. *"160 of 160 by decision 96's table" said more than was judged.* The tool judges the row of 30 N·s anew and the row of 80 N·s
+   as M3 did, by outcome. By the count of steps for balance (a regrouping step and the follow not counted), on the row of 80
+   N·s: the body before L2 stayed up in 32 of 40 with 50 steps, three or more in 6; with L2 it stays up in 26 with 52, three or
+   more in 8. The chest: 4, 1, 4, 1, 3, 2, 2, 3 (before: 4, 1, 3, 1, 3, 2, 1, 3), so C45's proposal "one or two steps" is met
+   in 4 of 8 as before. With one switch put back at a time on that row (`Saved\Sweeps\l2_row80`): the pelvis pushed forward
+   takes four steps for one by the follow (the weight is shifted for it while the body still goes), pushed backward four for one
+   by the named right foot; the pelvis from the left three for four. Over the row the switches change two steps of fifty: the
+   cells trade places, the row is not worse. Left as it is; C45's row of 80 N·s stays a proposal for the soft legs.
+3. *Eleven pushes of the matrix fall that did not: every one into the back of a thigh* (within 45 degrees of straight behind;
+   six at 80 N·s that stood with one step or none, five at 200 N·s that ran the push off). This is decision 112's rule, 70 N·s or
+   more from behind within `reactions.knee_give_reach_cm` (25 cm) of the knee's height, and the matrix strikes a thigh at its
+   middle, 21 cm above the knee. M3's table allows a fall there, so the tool passes. The first journal of the switch-on did not
+   say it; it is film 12's question for the owner, with this figure beside it (`docs/recon/window6_plan.md`).
+4. *The head at 30 N·s may take two steps by the tool's new rules, and one cell does* (the head at 225 degrees: a chosen step and
+   its follow, then a second step and a follow; one step before L2). Decision 96 says nothing of the head; the tool's comment
+   says that the head is reported and not judged. For the owner's look.
+5. *The leg's contact sum never began anew* while something kept touching the leg (the chosen step's and the knee's sums do,
+   the flinch's window after they began): a thing pressing on a shin would have named that leg for every first step. Put right
+   (`LegStartS`); no scenario has such a press, so no hash moved.
+6. *What the 21 scenarios did not hold.* Added: the right foot steps first after 30 and 80 N·s into the chest
+   (`control.recovery_steps.0.foot`; fails with `balance.straight_step_foot` 0 or 1), the struck leg steps first after the kick
+   at the shin (fails with `balance.leg_step` 0, as does the sweep from behind by its follow), no step and the feet within 6 cm
+   after the light blow into the thigh, C25's bound on the knee's fall. Not added: a bound on the support knee (55 to 61 degrees
+   in the kicks; the measure cannot tell a lunge from a knee that gives, and C46's 35 degrees is a proposal); the five scenarios
+   of a step struck, pushed and held do not check which phase their blow met (their times were read from the step's log when
+   they were made).
+7. *Step 8 named the wrong delay*: corrected above.
+
+Also: `Tools\checks.ps1` cannot hand `-Rules` on, so a check set of a body before L2 fails the matrix by its rules
+(`push-matrix.ps1 -Rules m3` by itself does it).
 
 ## Known behaviour of the stock mannequin
 

@@ -47,6 +47,7 @@
         "max": 0
       }
     },
-    "max_recovery_steps": 1
+    "max_recovery_steps": 0,
+    "max_feet_travel_cm": 6.0
   }
 }

@@ -230,6 +230,13 @@ into `CLAUDE.md` instead.
   with an impulse, which is the same in both halves; a hand's or a foot's blow is for a film of the blow itself.
 - **What needs the renderer runs before a long batch, not after.** With nine engine processes as the bound, a batch of stands of
   twelve minutes started first kept two films waiting, and the owner with them (29 November, L1). Render first, then measure.
+- **A baseline keeps whatever push matrix lies in `Saved\Matrix\push`, and a rule's reach is wider than its name.** `l2_legs` was
+  saved with the afternoon's matrix of the body before L2 (the suite was new, the matrix was not; `baseline.ps1 -Save` now leaves
+  out a matrix older than the suite and says so). And "the matrix 160 of 160 by decision 96's table" was written of a tool that
+  judges one row by that table: eleven pushes into the back of a thigh fell that had stood, by the knee's rule, whose 25 cm reach
+  the thigh's middle, and the journal did not say so until someone who had not written it compared the two matrices cell by cell
+  (29 November 2026, night). After a change to a rule of the body, compare the tables' cells with the baseline's, not only the
+  verdict line; a pass says what the tool judges, not what moved.
 
 ## Muscles, poses and the standing body
 

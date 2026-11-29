@@ -58,6 +58,47 @@ what needs the renderer before a long batch; a copy of what is not committed bef
   and the knockdowns on two): the matrix 160 of 160 with both delays, the knockdowns 7 of 8 with them and with L2 off as well;
   left at 0; film 14 on the page (version 5); `docs/recon/living/make_pairs.py`, the films of two halves from a list.
 
+- 20:19 to 20:22 the bootstrap, 16 of 16 in 187 s, on `171dd58`; an independent reading of `5000ea6..171dd58` and the mirror of the
+  four changed tabs begun in the background; the memory's pointer for the next session and the owner's words on L2's films.
+- 20:20 to 20:35 **the independent reading of L2 as switched on** came back with seven findings (`docs/testing.md`, "L2 as
+  switched on, read by someone who did not write it"): the baseline's matrix was the old body's (put right, and the tool no
+  longer keeps an older matrix); eleven pushes into the back of a thigh fall by the knee's rule and the journal had not said
+  so; the steps at 80 N*s counted; the leg's contact sum made to begin anew; five scenarios' guards tightened; step 8's cause
+  corrected. No hash of `l2_legs` moved (259 of 259 the same). The mirror of the four tabs is in step with `171dd58`.
+
+## L3, the hands at the struck place: the part's plan (begun at 20:26)
+
+Read first (`docs/pitfalls.md`): hands, the grab and blows; muscles, poses and the standing body (a leg's two-bone placement does
+not place an arm; a hand placed near its own shoulder turns the elbow over; a placed arm blended by where its hand is passes its
+shoulder; an elbow's pole along the arm; a limb's settings outlive the user that set them; a target let go at a point of the
+world jumps; a point fixed in the world is a moving target for a body that turns; a muscle target that jumps puts energy in).
+The plan's section: `docs/active-ragdoll.md`, "L3" with its two "Found by" notes. Baseline: `l2_legs`. Everything behind
+switches at 0, every hash of `l2_legs` kept at each commit; nothing of L3 is switched on in this window (each place needs the
+owner's yes on its film, decision 104).
+
+**What is built, in this order, as far as the window reaches.**
+
+1. *The palm on a surface* (`behaviour.palm_hold`), one placement for every hold: the struck place kept on the struck body (its
+   surface's point nearest to where the blow landed, and the way out of the surface there); the palm's middle aimed a little
+   inside the surface, facing it (a new end aim of an arm's placement in the animation instance: the hand's long axis and its
+   palm turned to two given ways, within the wrist's range), the fingers along the forearm's way over the surface; the elbow
+   down and back by the trunk (a pole of its own); the target moved slowly by what the palm still misses (the arm sags 6 to 9
+   cm under its weight), within a cap. Measures, in the controller and read only by the runner: which hand, the palm's gap to
+   the struck body's surface (the hand's own thickness taken off, so that it reads 0 on contact), from when to when.
+2. *The face:* the hand of the side the blow came from, chosen at the hit (not 0.15 s later by where the head has swung to);
+   either hand for a blow from straight ahead; held `behaviour.palm_hold_s` (2.5 s), let go slowly.
+3. *The back of the head* (`behaviour.palm_hold_behind`), the elbow up and out; brought back against the measure it was taken
+   out for (`control.pose.target_step_max_deg`), by itself.
+4. *The belly and the groin:* both palms on the place, the elbows by the body.
+5. *After a knockdown:* both palms on the face once the body lies, until the get-up begins (C44).
+6. *The floor:* fists and kicks at a lying body from a side, made once for L3 and L4; the palms on the struck place over the
+   cover's pose; the head's cover in two variants; L4's half on the floor.
+7. A film of two halves for each place; the page; nothing switched on.
+
+**Bounds at every step:** the suite's hashes with the switches at 0; with them on, C25 (439 N*m) and the largest step of a
+target (94.1 degrees over the suite), the push matrix by decision 96, the knockdowns, the stand on three seeds, 1 J from the
+muscles while standing; a hit, a push and a grab of the holding arm while the hand holds (FR-18).
+
 ## For the owner's look
 
 The films are on the page of L2, https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu; each line is one switch or one figure that
@@ -71,9 +112,11 @@ the owner's word changes.
 | 4 | The sweep at the left ankle from behind: the struck leg sets itself down, the other follows; the support knee still bends to 55 degrees (58 before; the owner: "the right leg gave at the knee") | Film 9 | On. The knee is not solved; whether it disturbs is the owner's to say |
 | 5 | The sweep at the left ankle from outside: not changed. The foot that "jerks up and down" is the right one, in the air for half a second and down with 4.9 kN; stepped at once it cost a command jump of 583 N*m (the limit is 439) | Film 10 | Left as it was. Leave it to the soft legs after L8, or look further now? |
 | 6 | A light blow into the left thigh from behind, 40 N*s: the knee bends 28 degrees for a tenth of a second (7 before), no step. A kick at the back of the knee itself (film 7) shows the buckle plainly | Film 11 | On. Is that enough for a light blow into the thigh, or should the leg give more? (`reactions.knee_give_full_ns`, `knee_give_s`) |
-| 7 | A hard blow there, 120 N*s: the body falls by a rule (70 N*s or more from behind at the knee), as a blow of 35 N*s to the head fells it; by its weight alone it did not fall | Film 12 | On: `reactions.knee_fell_from_ns` 70; 0 turns the fall off and leaves the knee that gives |
+| 7 | A hard blow there, 120 N*s: the body falls by a rule (70 N*s or more from behind at the knee), as a blow of 35 N*s to the head fells it; by its weight alone it did not fall. **The rule reaches the middle of the thigh** (25 cm above and below the knee): in the push matrix eleven pushes into the back of a thigh fall that did not before L2 (six of 80 N*s that stood with one step or none, five of 200 N*s that ran the push off) | Film 12 | On: `reactions.knee_fell_from_ns` 70; 0 turns the fall off and leaves the knee that gives; `reactions.knee_give_reach_cm` 25 narrows it to the knee itself ("right under the knee", the owner's words) |
 | 8 | Pushed sideways into a wall with 200 N*s: stands, the stance gathered (a fall with 95 J before) | Film 13 | On: `balance.regroup_always` |
 | 9 | "It should catch its balance with its feet" (the push into the back): accepted as it is by the owner, left to the soft legs. Two things built for it are in the code at 0 (`balance.follow_quick_s`, `balance.chosen_step_carry`), with what they cost | Film 3 | The first requirement of the soft legs; the order after L8 is decision 106's to confirm |
 | 10 | Two blows of 30 N*s 0.4 s apart: no fall, by the owner's last word; the rule that fells is built and 0 (`reactions.second_blow_within_s` 0.8 was the film's) | Film 5 | "For the time being": to look at again when the soft legs come |
 | 11 | C46's figures were proposals. Measured: the feet end 0.1 to 2.6 cm from the stance's width (the proposal 4) and up to 6.5 cm fore and aft (the proposal 5; the regrouping step leaves anything under 8 alone) | The films' ends | Proposed: fore and aft 8, as the regrouping step's tolerance; or the tolerance down to 5, which adds small steps |
 | 12 | The step begins 0.11 s after the blow, where a person's foot lifts at 0.20 s or later (C10). The owner: "at once is better". A person's delays (the reflex after 0.09 s, the decision after 0.15 s) tried: the foot lifts at 0.18 s, at the cost of a knockdown that rests after 3.22 s (the limit 3.0; with L2 off as well), 4 of 40 pushes of 80 N*s not stepped off, and the kicks at the legs no longer stepped off | Film 14 | Left at 0. At once, or the delays? A yes to the delays is work on the fall from the front first, not a switch |
+| 13 | At 80 N*s the body takes as many steps as before L2 (52 steps for balance in the 26 pushes it stands, 50 in 32 before; three or more in 8 pushes, 6 before): the plan's proposal for C45, "one or two steps at 80 N*s", is met for the chest in 4 of 8 as before. Single pushes trade places: the pelvis pushed forward four steps for one (the follow), pushed backward four for one (the named right foot), from the left three for four | The push matrix; no film | Left as it is, for the soft legs. A film of the pelvis pushed with 80 N*s can be made if the owner wants to look |
+| 14 | The head pushed with 30 N*s on a diagonal from behind takes two steps where it took one (a chosen step with its follow, then a second). Decision 96 says nothing of the head | The push matrix (`push_head_225_030`); no film | Left as it is; `balance.chosen_step_head_from_ns` is the head's own threshold |

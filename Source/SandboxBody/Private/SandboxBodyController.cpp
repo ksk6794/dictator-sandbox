@@ -7445,9 +7445,13 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const int32 Side = FrameBone.ToString().EndsWith(TEXT("_r")) ? 1 : 0;
 			const FVector Ahead = TrunkForward();
 			const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
-			if (ElapsedS - LegFeltS[Side] > Tuning.Thresholds.FlinchWindowS)
+			// One blow's sum, as the chosen step's and the knee's: begun anew after the flinch's window without a contact, and
+			// also that long after it began (a thing that keeps pressing on a shin added up to a blow in half a second and
+			// named that leg for every step; found by the reading of 29 November, night).
+			if (ElapsedS - LegFeltS[Side] > Tuning.Thresholds.FlinchWindowS || ElapsedS - LegStartS[Side] > Tuning.Thresholds.FlinchWindowS)
 			{
 				LegHitNs[Side] = FVector::ZeroVector;
+				LegStartS[Side] = ElapsedS;
 			}
 			LegFeltS[Side] = ElapsedS;
 			LegHitNs[Side] += HitNs;

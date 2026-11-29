@@ -2226,6 +2226,7 @@ private:
 	double StruckLegS = -1.0e9;
 	FVector LegHitNs[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	double LegFeltS[2] = { -1.0e9, -1.0e9 };
+	double LegStartS[2] = { -1.0e9, -1.0e9 };
 	/**
 	 * L2 (reactions.knee_give; FR-64): a blow from behind at a knee makes that leg give: its hip's and knee's muscles are
 	 * weak for a while (KneeGiveScale), by how hard the blow was (KneeGiveAmount, 0 to 1, since KneeGiveS), and the body's

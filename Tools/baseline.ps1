@@ -97,7 +97,15 @@ if ($Save) {
             $kept++
         }
     }
-    if (Test-Path $matrixFile) { Copy-Item $matrixFile (Join-Path $destination 'push-matrix.json') }
+    # The push matrix beside the suite, if it is of the same body: one older than the suite it is kept with was run before
+    # the change the suite has (twice a baseline held the matrix of the body before; 29 November 2026).
+    if (Test-Path $matrixFile) {
+        if ((Get-Item $matrixFile).LastWriteTime -lt (Get-Item $suiteFile).LastWriteTime) {
+            Write-Output "BASELINE WARNING: the push matrix ($matrixFile) is older than the suite and is not kept; run Tools\push-matrix.ps1 and save again for -CompareMatrix"
+        } else {
+            Copy-Item $matrixFile (Join-Path $destination 'push-matrix.json')
+        }
+    }
     Write-Output "BASELINE SAVED: $Save, $kept scenario(s), in $destination"
     exit 0
 }

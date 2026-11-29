@@ -41,6 +41,9 @@
       },
       "control.chosen_step_count": {
         "min": 1
+      },
+      "control.recovery_steps.0.foot": {
+        "equals": "foot_r"
       }
     },
     "min_recovery_steps": 1,
