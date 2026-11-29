@@ -38,7 +38,8 @@
     "measures": {
       "control.behaviour.face_holds": { "min": 1 },
       "control.behaviour.look_blows": { "min": 1 },
-      "control.behaviour.look_turn_max_deg": { "min": 20 }
+      "control.behaviour.look_turn_max_deg": { "min": 20 },
+      "control.behaviour.face_hold_gap_min_cm": { "max": 15 }
     }
   }
 }

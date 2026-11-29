@@ -223,4 +223,6 @@ looked at before a behaviour is called natural.
   carried let-go took the arm from a new threat for 0.5 s; taken back (07:04: build, 68 tests, the suite with `w5_fix4`'s hashes; the
   perceiving session's record and replay 12 of 12). 07:05 committed, `4909557`. 07:05 the fall's reach with `fall.aim` 1 on the belly
   kicks (still reaches as it falls). 07:06 to 07:08 the head's turn measured (`look_turn_max_deg`, `watch_turn_max_deg`; build, the suite
-  with `w5_fix4`'s hashes) and expected by `hit_head_30_stands` and `protect_near_lying` (at least 20 degrees; 35.2 and 35.9).
+  with `w5_fix4`'s hashes) and expected by `hit_head_30_stands` and `protect_near_lying` (at least 20 degrees; 35.2 and 35.9). 07:09
+  committed, `7434795`. 07:09 to 07:12 the holding hands' closest gaps to their points measured (7.4 to 10.8 cm; build, the suite with
+  `w5_fix4`'s hashes, 68 tests) and expected (at most 15 cm).

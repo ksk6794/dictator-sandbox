@@ -8347,6 +8347,12 @@ void USandboxBodyController::UpdateFaceHold()
 		Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
 	}
 	FaceHoldPointCm = Point;
+	// Measuring only: how close the hand has come to its point.
+	if (const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[FaceHoldSide]))
+	{
+		const double GapCm = FVector::Dist(HandBody->GetCOMPosition(), Point);
+		BehaviourView.FaceHoldGapMinCm = BehaviourView.FaceHoldGapMinCm < 0.0 ? GapCm : FMath::Min(BehaviourView.FaceHoldGapMinCm, GapCm);
+	}
 }
 
 void USandboxBodyController::UpdateBellyHold()
@@ -8427,6 +8433,16 @@ void USandboxBodyController::UpdateBellyHold()
 		++BehaviourView.BellyHolds;
 	}
 	bBellyHoldPlaced = true;
+	// Measuring only: how close both hands have come to their points at once (the farther of the two).
+	{
+		double FartherCm = 0.0;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[Side]);
+			FartherCm = HandBody ? FMath::Max(FartherCm, FVector::Dist(HandBody->GetCOMPosition(), BellyHoldPointCm[Side])) : FartherCm;
+		}
+		BehaviourView.BellyHoldGapMinCm = BehaviourView.BellyHoldGapMinCm < 0.0 ? FartherCm : FMath::Min(BehaviourView.BellyHoldGapMinCm, FartherCm);
+	}
 }
 
 bool USandboxBodyController::IsHandFree(int32 Side) const

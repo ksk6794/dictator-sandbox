@@ -67,7 +67,8 @@
     "max_effector_penetration_cm": 1,
     "double_overs": 1,
     "measures": {
-      "control.behaviour.belly_holds": { "min": 1 }
+      "control.behaviour.belly_holds": { "min": 1 },
+      "control.behaviour.belly_hold_gap_min_cm": { "max": 15 }
     }
   }
 }

@@ -140,6 +140,12 @@ struct FSandboxBehaviourView
 	double LookTurnMaxDeg = 0.0;
 	double WatchTurnMaxDeg = 0.0;
 	/**
+	 * How close the holding hands came to their points: the face hold's hand, and the farther of the belly hold's two at each moment,
+	 * at least over the holds (-1: no hold placed). cm, from the hand's body to its point.
+	 */
+	double FaceHoldGapMinCm = -1.0;
+	double BellyHoldGapMinCm = -1.0;
+	/**
 	 * Step 5 (behaviour.stay_down; C33): get-ups begun while the body was afraid and a viewer within behaviour.near_cm (measured whenever
 	 * fear is on: 0 is C33's limit), how long a get-up was held back by them, how long the body held the protective pose.
 	 */

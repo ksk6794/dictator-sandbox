@@ -3043,6 +3043,8 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("watch_lying_starts"), Behaviour.WatchLyingStarts);
 			BehaviourJson->SetNumberField(TEXT("look_turn_max_deg"), Behaviour.LookTurnMaxDeg);
 			BehaviourJson->SetNumberField(TEXT("watch_turn_max_deg"), Behaviour.WatchTurnMaxDeg);
+			BehaviourJson->SetField(TEXT("face_hold_gap_min_cm"), Behaviour.FaceHoldGapMinCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.FaceHoldGapMinCm)) : MakeShared<FJsonValueNull>());
+			BehaviourJson->SetField(TEXT("belly_hold_gap_min_cm"), Behaviour.BellyHoldGapMinCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.BellyHoldGapMinCm)) : MakeShared<FJsonValueNull>());
 			TArray<TSharedPtr<FJsonValue>> FearSeries;
 			for (const FVector2D& Each : Behaviour.FearSeries)
 			{
