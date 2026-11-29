@@ -5,7 +5,10 @@
     "idle": {
       "animation": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
       "weight": 1.0,
-      "sway_weight": 1.0
+      "sway_weight": 1.0,
+      "rate_wander": 0,
+      "wander_a_s": 11.3,
+      "wander_b_s": 27.1
     },
     "fingers": {
       "weight": 1,

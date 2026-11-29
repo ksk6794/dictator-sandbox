@@ -20,8 +20,9 @@ delegated (`docs/recon/window5_plan.md`), the session's set switched on: the aud
 (80, 81), the kick in the headset by Y (84), a take in the headset that puts the player back (86), the struggle when dragged (72);
 the rest of the owner's open decisions confirmed or taken (46, 85, 58, 37, 30/31/33/34, the audit's candidates as 87); M4's grab
 verbs in the suite (the yank, the pull along, three throws); the toes decided no (88); R4 begun: the fall decided by a pose (decision
-11, on); R5's hand to the face after a moderate blow (89), both hands to a struck belly (90) and the curl after a strong one (91), on;
-R6's breath built at 0; the suite 224 of 225 (the pull along fails on purpose until R4), 68 unit tests, baseline `w5_r5c`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
+11, on); R5's hand to the face after a moderate blow (89), both hands to a struck belly (90) and the curl after a strong one (91), on,
+their jumps of C25 put right; a look at who struck (92), on; R4's step 2, a relaxed tone while upright, built and kept at 0; R6's
+breath built at 0; the suite 224 of 225 (the pull along fails on purpose until R4), 68 unit tests, baseline `w5_r5l`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
 Everything is driven from the command line. Do not rely on the Unreal Editor GUI.

@@ -1108,6 +1108,10 @@ private:
 	void UpdateIdle(double DeltaTime);
 	/** How much of the idle the body carries now, 0 to 1, before easing. */
 	double IdleShare = 0.0;
+	/** The idle clip's own clock (poses.idle.rate_wander), s; the time the clip is read at: that clock, or the run's time at 0. */
+	double IdleClockS = 0.0;
+	bool bIdleClockOn = false;
+	double IdleTimeS() const { return Tuning.Poses.IdleRateWander > 0.0 && bIdleClockOn ? IdleClockS : ElapsedS; }
 	/** The idle's sway now: the lean it asks of the whole body, cm (world x, y). */
 	FVector2D IdleSwayCm = FVector2D::ZeroVector;
 	/**
@@ -1894,6 +1898,19 @@ private:
 	FVector FaceHoldPointCm = FVector::ZeroVector;
 	int32 FaceHolds = 0;
 	void UpdateFaceHold();
+	/**
+	 * R5 (behaviour.look_at_blow): the head turned toward who struck: from when and until when (-1 none), the point the blow came from
+	 * (the world, at the head's height), whether it looked at the player's head this time, and how many looks so far.
+	 */
+	double LookBlowDueS = -1.0;
+	double LookBlowUntilS = -1.0;
+	FVector LookBlowPointCm = FVector::ZeroVector;
+	bool bLookBlowAtViewer = false;
+	int32 LookBlows = 0;
+	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, within the gaze's bounds. */
+	void GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const;
+	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
+	bool NearestViewer(double MaxCm, FVector& OutCm) const;
 	/**
 	 * R5, C38 (behaviour.belly_hold): both hands on the struck belly or groin while doubled over: whether on, placed, the struck body and
 	 * the place on it (in its frame), the way the blow came from, when the hands go, where each was last, and how many so far.

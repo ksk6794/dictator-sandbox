@@ -78,6 +78,7 @@ namespace
 			Visitor(FString(TEXT("tone.brace_from_ns")), Tuning.Tone.BraceFromNs);
 			Visitor(FString(TEXT("tone.brace_delay_s")), Tuning.Tone.BraceDelayS);
 			Visitor(FString(TEXT("tone.brace_hold_s")), Tuning.Tone.BraceHoldS);
+			Visitor(FString(TEXT("tone.upright_only")), Tuning.Tone.UprightOnly);
 			Visitor(FString(TEXT("tone.fall_s")), Tuning.Tone.FallS);
 		}
 		Visitor(FString(TEXT("perception.enabled")), Tuning.Perception.Enabled);
@@ -156,6 +157,12 @@ namespace
 		Visitor(FString(TEXT("behaviour.face_hold_s")), Tuning.Behaviour.FaceHoldS);
 		Visitor(FString(TEXT("behaviour.face_hold_reach_cm")), Tuning.Behaviour.FaceHoldReachCm);
 		Visitor(FString(TEXT("behaviour.face_hold_blend_s")), Tuning.Behaviour.FaceHoldBlendS);
+		Visitor(FString(TEXT("behaviour.look_at_blow")), Tuning.Behaviour.LookAtBlow);
+		Visitor(FString(TEXT("behaviour.look_from_ns")), Tuning.Behaviour.LookFromNs);
+		Visitor(FString(TEXT("behaviour.look_delay_s")), Tuning.Behaviour.LookDelayS);
+		Visitor(FString(TEXT("behaviour.look_hold_s")), Tuning.Behaviour.LookHoldS);
+		Visitor(FString(TEXT("behaviour.look_reach_cm")), Tuning.Behaviour.LookReachCm);
+		Visitor(FString(TEXT("behaviour.look_viewer_cm")), Tuning.Behaviour.LookViewerCm);
 		Visitor(FString(TEXT("behaviour.belly_hold")), Tuning.Behaviour.BellyHold);
 		Visitor(FString(TEXT("behaviour.belly_hold_out_cm")), Tuning.Behaviour.BellyHoldOutCm);
 		Visitor(FString(TEXT("behaviour.belly_hold_spread_cm")), Tuning.Behaviour.BellyHoldSpreadCm);
@@ -381,6 +388,9 @@ namespace
 		Fingers(TEXT("flat"), Tuning.Poses.Fingers.Flat);
 		Visitor(FString(TEXT("poses.idle.weight")), Tuning.Poses.IdleWeight);
 		Visitor(FString(TEXT("poses.idle.sway_weight")), Tuning.Poses.IdleSwayWeight);
+		Visitor(FString(TEXT("poses.idle.rate_wander")), Tuning.Poses.IdleRateWander);
+		Visitor(FString(TEXT("poses.idle.wander_a_s")), Tuning.Poses.IdleWanderAS);
+		Visitor(FString(TEXT("poses.idle.wander_b_s")), Tuning.Poses.IdleWanderBS);
 		Visitor(FString(TEXT("getup.rest_s")), Tuning.GetUp.RestS);
 		Visitor(FString(TEXT("getup.ease_s")), Tuning.GetUp.EaseS);
 		Visitor(FString(TEXT("getup.rate")), Tuning.GetUp.Rate);
@@ -696,7 +706,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	}
 	if (!CheckRange(Tone.RiseS, 10.0, TEXT("tone"), TEXT("rise_s"), OutError) || !CheckRange(Tone.FallS, 10.0, TEXT("tone"), TEXT("fall_s"), OutError) ||
 		!CheckRange(Tone.BraceFromNs, 1000.0, TEXT("tone"), TEXT("brace_from_ns"), OutError) || !CheckRange(Tone.BraceDelayS, 2.0, TEXT("tone"), TEXT("brace_delay_s"), OutError) ||
-		!CheckRange(Tone.BraceHoldS, 30.0, TEXT("tone"), TEXT("brace_hold_s"), OutError))
+		!CheckRange(Tone.BraceHoldS, 30.0, TEXT("tone"), TEXT("brace_hold_s"), OutError) || !CheckRange(Tone.UprightOnly, 1.0, TEXT("tone"), TEXT("upright_only"), OutError))
 	{
 		return false;
 	}
@@ -777,6 +787,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.FaceHoldS, 10.0, TEXT("behaviour"), TEXT("face_hold_s"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldReachCm, 50.0, TEXT("behaviour"), TEXT("face_hold_reach_cm"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldBlendS, 2.0, TEXT("behaviour"), TEXT("face_hold_blend_s"), OutError) ||
+		!CheckRange(Behaviour.LookAtBlow, 1.0, TEXT("behaviour"), TEXT("look_at_blow"), OutError) ||
+		!CheckRange(Behaviour.LookFromNs, 1000.0, TEXT("behaviour"), TEXT("look_from_ns"), OutError) ||
+		!CheckRange(Behaviour.LookDelayS, 2.0, TEXT("behaviour"), TEXT("look_delay_s"), OutError) ||
+		!CheckRange(Behaviour.LookHoldS, 20.0, TEXT("behaviour"), TEXT("look_hold_s"), OutError) ||
+		!CheckRange(Behaviour.LookReachCm, 500.0, TEXT("behaviour"), TEXT("look_reach_cm"), OutError) ||
+		!CheckRange(Behaviour.LookViewerCm, 1000.0, TEXT("behaviour"), TEXT("look_viewer_cm"), OutError) ||
 		!CheckRange(Behaviour.BellyHold, 1.0, TEXT("behaviour"), TEXT("belly_hold"), OutError) ||
 		!CheckRange(Behaviour.BellyHoldOutCm, 50.0, TEXT("behaviour"), TEXT("belly_hold_out_cm"), OutError) ||
 		!CheckRange(Behaviour.BellyHoldSpreadCm, 50.0, TEXT("behaviour"), TEXT("belly_hold_spread_cm"), OutError) ||
@@ -1140,7 +1156,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Poses.Fingers.BlendS, 10.0, TEXT("poses.fingers"), TEXT("blend_s"), OutError) ||
 		!CheckRange(Poses.FallBlendS, 10.0, TEXT("poses"), TEXT("fall_blend_s"), OutError) ||
 		!CheckRange(Poses.IdleWeight, 5.0, TEXT("poses.idle"), TEXT("weight"), OutError) ||
-		!CheckRange(Poses.IdleSwayWeight, 5.0, TEXT("poses.idle"), TEXT("sway_weight"), OutError))
+		!CheckRange(Poses.IdleSwayWeight, 5.0, TEXT("poses.idle"), TEXT("sway_weight"), OutError) ||
+		!CheckRange(Poses.IdleRateWander, 0.9, TEXT("poses.idle"), TEXT("rate_wander"), OutError) ||
+		!CheckRange(Poses.IdleWanderAS, 600.0, TEXT("poses.idle"), TEXT("wander_a_s"), OutError) ||
+		!CheckRange(Poses.IdleWanderBS, 600.0, TEXT("poses.idle"), TEXT("wander_b_s"), OutError))
 	{
 		return false;
 	}

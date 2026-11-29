@@ -108,6 +108,12 @@
     "face_hold_s": 1.2,
     "face_hold_reach_cm": 9,
     "face_hold_blend_s": 0.25,
+    "look_at_blow": 1,
+    "look_from_ns": 8,
+    "look_delay_s": 0.5,
+    "look_hold_s": 2.0,
+    "look_reach_cm": 120,
+    "look_viewer_cm": 300,
     "belly_hold": 1,
     "belly_hold_out_cm": 4,
     "belly_hold_spread_cm": 7,
@@ -199,7 +205,8 @@
     "fall_s": 0.4,
     "brace_from_ns": 0,
     "brace_delay_s": 0.08,
-    "brace_hold_s": 1.0
+    "brace_hold_s": 1.0,
+    "upright_only": 0
   },
   "assist": {
     "pelvis": { "horizontal_n_per_m": 1500, "vertical_n_per_m": 0, "angular_nm_per_rad": 60, "damping_s": 0.2, "max_torque_nm": 0, "max_force_n": 0 },

@@ -8111,6 +8111,40 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   with a viewer near 149 and 93 (150 and 92 without the breath, `w5_r5c1`), pressed 149 and 90 (149, 91), held by one hand 146 (149), by
   two 147 (148). Kept at 0 with its delay in the files at 0: three more held bodies stay down and the look is the owner's
   (`-Tune "behaviour.breath=1,behaviour.breath_after_s=2.5"`).
+- **R4, step 2: a person's relaxed tone while upright, built and kept at 0** (`tone.upright_only`; at 0, and at 1 with every level at 1,
+  every hash of `w5_r5d`). The night's earlier try (a person's neck and wrist by the joints' scales, above) lost get-ups and rests: a
+  scale is the same in every state. The tone's standing level was too (N3 built it for every state); with `tone.upright_only` 1
+  the standing levels are the upright body's and falling, lying and getting up every group is at `ready`, today's stiffness. Every set
+  braced the body 0.08 s after a hit of 10 N*s for 1 s (`tone.brace_from_ns` 10; the braced level is today's stiffness). Sweeps
+  `w5_r4_tone`, `w5_r4_tone2`, `w5_r4_tone3` (eighteen scenarios that stand, are struck, held or get up; the sets in
+  `docs/recon/window5/tone_sets.ps1`): the neck's weight carried as feed-forward (`muscles.neck.weight_share` 1) fails
+  `fear_threat_rises` by itself and, with the neck at 0.6, `grab_pull_standing` falls and `strike_punch_shoulder` counts two hits; the neck
+  at 0.6 alone (24 N*m/rad, C4's person) fails only `measure_push_neck`, which holds N1's answer of the muscle's own spring (it now asks for
+  the ready tone on the neck, `tone.standing.neck` 2 in its own tuning, and keeps measuring the spring); the arms at 0.25 make
+  `grab_pull_standing` fall either way. Check sets on the whole: the arms at 0.5 with the neck (`w5_r4t3`): 4 of the suite failing, the push
+  matrix one cell, the knockdowns 7 of 8; with the arms' weight carried too (`w5_r4t5`): 8 failing (among them `fall_catch_side` at rest
+  after 4.8 s and `strike_kick_calf` still stepping at its end), the scorecard's C16 by blows 3.74 m/s against its 3.2 (3.00 at 0). The neck
+  alone (`w5_r4t2`): the suite but `measure_push_neck`, every tool and the stand on three seeds (150, 143) pass; the scorecard both ways
+  (C15 and C16 by hand better, C16 by blows 3.72, C7 5.9% and C14 71% out of their limits by one fall each); 64 knockdowns at four
+  strengths on two bodies (`docs/recon/window5/head_speeds.ps1`): the head over 3.2 m/s in 7 against 5 by blows, by hand 1 of 8 against 3;
+  the stands with a viewer 150 and 91 (150, 92), pressed 148 and 85 (149, 91), held by one hand 147 and 37 (149, 33), by two 150 (148). A
+  film pair of `hit_head_30_stands` (`Saved\Films\w5_r4_neck\pair.mp4`, every 22 ms over the blow): the two sides cannot be told apart, the
+  brace taking the neck back 0.08 s after the blow. Kept at 0: a soft neck that shows nowhere and moves figures both ways is not R4's
+  step; the arms' softness needs the falls' head work first (C16). The scorecard's C4 now reads the standing tone (`Tools\natural.ps1`).
+- **R5's look at who struck (`behaviour.look_at_blow`, decision 92).** A hit of 8 N*s or more in one contact on an upright body turns
+  its head toward who struck, after a delay, for 2 s: to the player's head if one is told within 3 m, else to the point 120 cm back along
+  the blow from where it landed, at the head's height; through the gaze's own pace and bounds (`StepGaze`, 35 degrees; the goal's
+  arithmetic shared with the perceiving gaze, `GazeGoalToward`, every hash of `w5_r5d` at 0, the perceiving scenarios among them). Sweep
+  `w5_r5_look` (twelve scenarios that strike or push): nine look; a knockdown of 200 N*s falls before the look is due; the head turns 34
+  degrees toward the blow and back after 2 s (the head's yaw against the chest at every half second of `trace.json`,
+  `docs/recon/window5/head_yaw.ps1`). At a delay of 0.3 s (`w5_r5l1`): the push matrix breaks M3's table at one cell, a push of 30 N*s on
+  the head from the side stepped twice; the scorecard's C16 by blows 3.52. At 0.5 and 0.8 s the 30 N*s row passes (`push-matrix.ps1
+  -Impulses 30`). At 0.5 s (`w5_r5l2`): every tool passes, the suite moves 24 scenarios that strike or push a body that stays up (among
+  them `replay_demo_hands`), all pass; the stand on three seeds 150 and 143, with a viewer, pressed, held by one and two hands and the
+  knockdowns by hand every figure as at `w5_r5c1`; the scorecard 5 within, C7 better (3.1% against 5.0), every other row the same. The
+  session's checks (`session_checks.ps1 -NoSuite`): the walk 18 of 18, the takes 3 of 3, the room's route 10 of 10, the self-test 15 of
+  15, the grab's demo; in the room's route and the self-test the look goes to the player's head. Switched on; the suite on the files has
+  every hash of the `-Tune` run; baseline `w5_r5l`. Film pair `Saved\Films\w5_r5_look\pair.mp4` (quarter camera, 0 on the left).
 - **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
   when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
   `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s

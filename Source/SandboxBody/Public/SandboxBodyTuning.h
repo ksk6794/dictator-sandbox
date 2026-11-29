@@ -656,6 +656,14 @@ struct FSandboxPoseTuning
 	double IdleWeight = 0.0;
 	/** How much of the clip's sway of the pelvis the whole body leans by, about its ankles ("poses.idle.sway_weight"). */
 	double IdleSwayWeight = 0.0;
+	/**
+	 * C22 (the fifth window): how far the idle clip's pace wanders from 1, as a share ("poses.idle.rate_wander"): the clip is read at a
+	 * clock that runs at 1 + rate_wander times the mean of two sines of periods wander_a_s and wander_b_s, so the stance's sway does not
+	 * repeat with the clip's loop. 0: the clip at the run's own time, as before.
+	 */
+	double IdleRateWander = 0.0;
+	double IdleWanderAS = 0.0;
+	double IdleWanderBS = 0.0;
 
 	/** The mirror image of a pose: left and right joints change places, the trunk's sideways bend and twist change sign. */
 	static FSandboxPose Mirrored(const FSandboxPose& Pose);
@@ -705,6 +713,11 @@ struct FSandboxToneTuning
 	double BraceFromNs = 0.0;
 	double BraceDelayS = 0.0;
 	double BraceHoldS = 0.0;
+	/**
+	 * R4, step 2: 1 holds the standing levels (Standing) only while the body is upright (standing, flinching, staggering); falling,
+	 * lying and getting up every group is at ready. 0: the standing levels in every state, as before.
+	 */
+	double UprightOnly = 0.0;
 };
 
 /** The fall with an aim (N6, "fall.*"): the arms reach for the floor while the body goes down. */
@@ -1017,6 +1030,18 @@ struct FSandboxBehaviourTuning
 	double FaceHoldS = 0.0;
 	double FaceHoldReachCm = 0.0;
 	double FaceHoldBlendS = 0.0;
+	/**
+	 * R5 ("a look at who struck"): 1: a hit of look_from_ns or more in one contact on an upright body turns its head, after
+	 * look_delay_s, toward who struck: the player's head if one is told within look_viewer_cm, else the point look_reach_cm back along
+	 * the blow from where it landed, at the head's height; for look_hold_s (a new hit starts it again), at the gaze's pace
+	 * (perception.gaze_*). Not while the body perceives with its gaze on (that gaze looks at threats itself). 0: none, as before.
+	 */
+	double LookAtBlow = 0.0;
+	double LookFromNs = 0.0;
+	double LookDelayS = 0.0;
+	double LookHoldS = 0.0;
+	double LookReachCm = 0.0;
+	double LookViewerCm = 0.0;
 	/**
 	 * R5, C38 (FR-54: "at a moderate blow to the groin or the solar plexus it bends over and covers the groin or the solar plexus with its
 	 * hands"): 1: while a body doubled over by a blow into the belly or the groin stays up, both hands go, face_hold_delay_s after it

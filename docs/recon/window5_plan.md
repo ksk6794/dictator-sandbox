@@ -144,3 +144,20 @@ looked at before a behaviour is called natural.
   the nine scenarios of the holds move and nothing else, the largest jump 439 and step 94.1 as before the holds; a sheet of the belly
   punch looked at. 02:24 the stands on three seeds running; the code comments that named a single cause made to say what was measured.
   02:30 the stands as at `w5_r5c1`; build, 68 tests, the suite 224 of 225 with the same nine moved; baseline `w5_r5d`; links OK.
+  02:33 committed, `cce0f07`. The session's page: decision 91 and the holds' fix.
+- 02:34 to 03:03 R4, step 2: the scorecard read for what is outside (C1 to C5 R4's core; C9 and C10, the reflex delay, put off by the
+  owner in N4 until the assist is the legs'); the tone's standing level found to hold in every state; `tone.upright_only` built (at 0 every
+  hash); sweeps `w5_r4_tone` to `tone3` (the neck's weight share is what failed, not its softness); check sets `w5_r4t3`, `w5_r4t5`
+  (relaxed arms: failures and C16 by blows 3.74) and `w5_r4t2` (the neck alone: clean but `measure_push_neck`; the scorecard both ways);
+  64 knockdowns each way (`head_speeds.ps1`); the stands; a film pair over the blow (`w5_r4_neck`): no difference to see. Kept at 0.
+  `measure_push_neck` asks for the ready neck; the scorecard's C4 reads the standing tone.
+- 03:03 to 03:11 R5's look at who struck (`behaviour.look_at_blow`): built on the gaze's own pace and bounds (`GazeGoalToward` shared
+  with the perceiving gaze), the player's head when one is told near, else back along the blow; build; the suite at 0 with every hash
+  of `w5_r5d`; sweep `w5_r5_look` (nine of twelve look; the head turned 34 degrees toward the blow for 2 s, `head_yaw.ps1`); film pair
+  `w5_r5_look`. 03:11 the check set and the stands with it on running.
+- 03:22 at a delay of 0.3 s the push matrix broke M3's table once (`push_head_270_030`, two steps); the 30 N*s row at 0.3, 0.5, 0.8 s:
+  0.5 and 0.8 pass. 03:27 to 03:37 the check set and the stands at 0.5 s (`w5_r5l2`): everything as before, 24 suite scenarios moved,
+  C7 better. While it ran the idle's wandering clock written (`poses.idle.rate_wander`, for C22's period; the tuning file left alone
+  until the runs ended). 03:38 decision 92 taken, the look on with 0.5 s; build, 68 tests; the suite on the files with every hash of the
+  `-Tune` run (the idle clock at 0 neutral with it); baseline `w5_r5l`; the session's five checks pass, the look at the player's head in
+  the room's route and the self-test; film pair `w5_r5_look`. 03:43 the documents; `LINKS OK`.

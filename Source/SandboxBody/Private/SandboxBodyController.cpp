@@ -1555,7 +1555,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		// The idle's motion, as much of it as the body carries now (UpdateIdle).
 		if (IdleShare > 0.0)
 		{
-			IdleMotion.AddTurns(ElapsedS, FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleWeight, Turns);
+			IdleMotion.AddTurns(IdleTimeS(), FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleWeight, Turns);
 		}
 		AddArmTurns(Turns);
 		AddStrategyTurns(Turns);
@@ -1565,7 +1565,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		TArray<FSandboxPoseTurn> Own;
 		if (IdleShare > 0.0)
 		{
-			IdleMotion.AddTurns(ElapsedS, FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleWeight, Own);
+			IdleMotion.AddTurns(IdleTimeS(), FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleWeight, Own);
 		}
 		AddArmTurns(Own);
 		AddStrategyTurns(Own);
@@ -1857,6 +1857,25 @@ void USandboxBodyController::UpdateIdle(double DeltaTime)
 	{
 		return;
 	}
+	// C22 (poses.idle.rate_wander): the clip's own clock, at a pace that wanders about 1 by two sines that never line up with the clip's
+	// loop, so the stance's sway has no period; at 0 the run's time itself (IdleTimeS).
+	const FSandboxPoseTuning& Poses = Tuning.Poses;
+	if (Poses.IdleRateWander <= 0.0)
+	{
+		bIdleClockOn = false;
+	}
+	else
+	{
+		// Switched on in a run (a tuning reload): the clock starts where the clip was, not at 0.
+		if (!bIdleClockOn)
+		{
+			IdleClockS = ElapsedS;
+			bIdleClockOn = true;
+		}
+		const double A = Poses.IdleWanderAS > 0.0 ? FMath::Sin(UE_DOUBLE_TWO_PI * ElapsedS / Poses.IdleWanderAS) : 0.0;
+		const double B = Poses.IdleWanderBS > 0.0 ? FMath::Sin(UE_DOUBLE_TWO_PI * ElapsedS / Poses.IdleWanderBS) : 0.0;
+		IdleClockS += DeltaTime * (1.0 + Poses.IdleRateWander * 0.5 * (A + B));
+	}
 	const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
 	IdleShare = FMath::Clamp(IdleShare + (State == ESandboxBodyState::Standing ? Step : -Step), 0.0, 1.0);
 	const double Weight = FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleSwayWeight;
@@ -1869,7 +1888,7 @@ void USandboxBodyController::UpdateIdle(double DeltaTime)
 	FVector SupportLocation;
 	FQuat SupportRotation;
 	SupportFrame(SupportLocation, SupportRotation);
-	const FVector2D Sway = IdleMotion.SwayCm(ElapsedS) * Weight;
+	const FVector2D Sway = IdleMotion.SwayCm(IdleTimeS()) * Weight;
 	const FVector World = SupportRotation.RotateVector(FVector(Sway.X, Sway.Y, 0.0));
 	IdleSwayCm = FVector2D(World.X, World.Y);
 }
@@ -6630,6 +6649,24 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			bEventHitTold = true;
 			bEventRiseOver = false;
 			TellEvent(Event);
+			// R5 (behaviour.look_at_blow): after a hit an upright body looks toward who struck, the player's head if one is near, else
+			// back along the blow from where it landed, at the head's height. A new hit while it looks turns it to the new one.
+			const FVector BlowWay = Event.ImpulseNs.GetSafeNormal2D();
+			const FBodyInstance* LookHead = Mesh->GetBodyInstance(Tuning.Rig.Head);
+			if (Tuning.Behaviour.LookAtBlow > 0.5 && IsUpright() && Event.ImpulseNs.Size() >= Tuning.Behaviour.LookFromNs && !BlowWay.IsNearlyZero() &&
+				LookHead && LookHead->IsValidBodyInstance())
+			{
+				FVector Point = FramePointCm - BlowWay * Tuning.Behaviour.LookReachCm;
+				Point.Z = LookHead->GetCOMPosition().Z;
+				LookBlowPointCm = Point;
+				FVector ViewerCm;
+				bLookBlowAtViewer = NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm);
+				LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
+				LookBlowUntilS = LookBlowDueS + Tuning.Behaviour.LookHoldS;
+				++LookBlows;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
+					bLookBlowAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), Event.ImpulseNs.Size(), ElapsedS);
+			}
 		}
 
 		// Doubling over: a hit from the front into the belly or the solar plexus, as a sum over one contact of
@@ -7649,7 +7686,10 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		const bool bUprightState = State != ESandboxBodyState::Falling && State != ESandboxBodyState::Lying;
 		const bool bBraced = bUprightState && ((BraceFromS >= 0.0 && ElapsedS >= BraceFromS && ElapsedS < BraceUntilS) ||
 			(AnticipateFromS >= 0.0 && ElapsedS < AnticipateUntilS));
-		const int32 Level = AskedTone >= 0 ? AskedTone : bBraced ? static_cast<int32>(ESandboxTone::Braced) : FMath::Clamp(FMath::RoundToInt32(Tone.Standing[Group]), 0, SandboxToneCount - 1);
+		// R4, step 2 (tone.upright_only): the standing level is the upright body's; falling, lying and getting up every group is ready.
+		const int32 StandingLevel = Tone.UprightOnly > 0.5 && !IsUpright() ? static_cast<int32>(ESandboxTone::Ready) :
+			FMath::Clamp(FMath::RoundToInt32(Tone.Standing[Group]), 0, SandboxToneCount - 1);
+		const int32 Level = AskedTone >= 0 ? AskedTone : bBraced ? static_cast<int32>(ESandboxTone::Braced) : StandingLevel;
 		double GoalStiffness = Tone.Stiffness[Level][Group];
 		double GoalDampingNow = Tone.Damping[Level][Group];
 		// Reaching for the floor in a fall, the arms are tense; once a hand has touched they give way (fall.arm_*).
@@ -8021,13 +8061,7 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 	double GoalPitchDeg = 0.0;
 	if (Target || Held)
 	{
-		const FVector Way = ChestRefRotation.RotateVector(Chest->GetUnrealWorldTransform().GetRotation().UnrotateVector(TargetCm - Eye)).GetSafeNormal();
-		// Straight above or below the yaw means nothing: the head keeps the yaw it has. Behind the shoulders the angle meets its seam
-		// at 180 degrees: a target there is taken whichever way round the head is nearer to, or one straight behind would swing the
-		// head from one limit to the other as it crossed the seam (found in the review of 27 November 2026).
-		const double YawDeg = FSandboxBodyProbe::GazeYawDeg(FMath::RadiansToDegrees(FMath::Atan2(-Way.X, Way.Y)), GazeYawDeg, Look.GazeHeadShare);
-		GoalYawDeg = FVector2D(Way.X, Way.Y).Size() > 0.2 ? YawDeg * Look.GazeHeadShare : GazeYawDeg;
-		GoalPitchDeg = FMath::RadiansToDegrees(FMath::Atan2(Way.Z, FVector2D(Way.X, Way.Y).Size())) * Look.GazeHeadShare;
+		GazeGoalToward(TargetCm, GoalYawDeg, GoalPitchDeg);
 		const double ErrorDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Facing | (TargetCm - Eye).GetSafeNormal(), -1.0, 1.0)));
 		++PerceptionView.GazeFrames;
 		PerceptionView.GazeErrorSumDeg += ErrorDeg;
@@ -8315,6 +8349,55 @@ void USandboxBodyController::UpdateBellyHold()
 		BellyHoldPointCm[Side] = Point;
 	}
 	bBellyHoldPlaced = true;
+}
+
+void USandboxBodyController::GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const
+{
+	// Not bounded here: the caller counts a goal beyond the bounds and then clamps it.
+	const FSandboxPerceptionTuning& Look = Tuning.Perception;
+	OutYawDeg = GazeYawDeg;
+	OutPitchDeg = GazePitchDeg;
+	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
+	const FBodyInstance* Chest = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Chest) : nullptr;
+	if (!Head || !Chest)
+	{
+		return;
+	}
+	const FVector Eye = Head->GetCOMPosition();
+	// The way to it, seen from the chest as the reference pose has it: yaw about up, pitch about the side.
+	const FVector Way = ChestRefRotation.RotateVector(Chest->GetUnrealWorldTransform().GetRotation().UnrotateVector(PointCm - Eye)).GetSafeNormal();
+	// Straight above or below the yaw means nothing: the head keeps the yaw it has. Behind the shoulders the angle meets its seam
+	// at 180 degrees: a target there is taken whichever way round the head is nearer to, or one straight behind would swing the
+	// head from one limit to the other as it crossed the seam (found in the review of 27 November 2026).
+	const double YawDeg = FSandboxBodyProbe::GazeYawDeg(FMath::RadiansToDegrees(FMath::Atan2(-Way.X, Way.Y)), GazeYawDeg, Look.GazeHeadShare);
+	OutYawDeg = FVector2D(Way.X, Way.Y).Size() > 0.2 ? YawDeg * Look.GazeHeadShare : GazeYawDeg;
+	OutPitchDeg = FMath::RadiansToDegrees(FMath::Atan2(Way.Z, FVector2D(Way.X, Way.Y).Size())) * Look.GazeHeadShare;
+}
+
+bool USandboxBodyController::NearestViewer(double MaxCm, FVector& OutCm) const
+{
+	// Over the floor, to the nearest of the body's bodies, as NearestViewerCm measures it.
+	double BestCm = -1.0;
+	for (const FSandboxSeen& Thing : Seen)
+	{
+		if (Thing.Kind != ESandboxSeenKind::Viewer || !Mesh)
+		{
+			continue;
+		}
+		for (const FBodyInstance* Body : Mesh->Bodies)
+		{
+			if (Body && Body->IsValidBodyInstance())
+			{
+				const double DistanceCm = FVector::Dist2D(Thing.LocationCm, Body->GetCOMPosition());
+				if (DistanceCm <= MaxCm && (BestCm < 0.0 || DistanceCm < BestCm))
+				{
+					BestCm = DistanceCm;
+					OutCm = Thing.LocationCm;
+				}
+			}
+		}
+	}
+	return BestCm >= 0.0;
 }
 
 void USandboxBodyController::StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg)
@@ -8653,9 +8736,35 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// R10, step 1: the player as a viewer, measured (read only; nothing reads it with every behaviour's switch at 0).
 	MeasureViewer();
+	const bool bGazeSteered = bPerceptionAllowed && Tuning.Perception.Enabled > 0.5 && Tuning.Perception.Gaze > 0.5;
+	// R5 (behaviour.look_at_blow): the look at who struck, while the body stays upright and its pose is its own; not over the perceiving
+	// gaze, which looks at threats itself.
+	bool bLookingAtBlow = false;
+	if (LookBlowDueS >= 0.0)
+	{
+		if (!IsUpright() || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS)
+		{
+			LookBlowDueS = -1.0;
+			LookBlowUntilS = -1.0;
+		}
+		else if (!bGazeSteered && ElapsedS >= LookBlowDueS)
+		{
+			FVector TargetCm = LookBlowPointCm;
+			FVector ViewerCm;
+			if (bLookBlowAtViewer && NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
+			{
+				TargetCm = ViewerCm;
+			}
+			double GoalYawDeg = 0.0;
+			double GoalPitchDeg = 0.0;
+			GazeGoalToward(TargetCm, GoalYawDeg, GoalPitchDeg);
+			StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
+				FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
+			bLookingAtBlow = true;
+		}
+	}
 	// A gaze switched off while the head is turned brings it back at the gaze's own pace, not at once and not never.
-	if ((GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) &&
-		!(bPerceptionAllowed && Tuning.Perception.Enabled > 0.5 && Tuning.Perception.Gaze > 0.5))
+	if (!bLookingAtBlow && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
 	{
 		StepGaze(DeltaTime, 0.0, 0.0);
 	}
