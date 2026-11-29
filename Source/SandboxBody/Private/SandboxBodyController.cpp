@@ -1862,7 +1862,12 @@ void USandboxBodyController::UpdateIdle(double DeltaTime)
 	const FSandboxPoseTuning& Poses = Tuning.Poses;
 	if (Poses.IdleRateWander <= 0.0)
 	{
-		bIdleClockOn = false;
+		// Switched off in a run: the clock runs on at the run's pace from where it is (back at the run's time, the clip jumped by what
+		// the wander had gathered). Never switched on, it is the run's time itself.
+		if (bIdleClockOn)
+		{
+			IdleClockS += DeltaTime;
+		}
 	}
 	else
 	{
@@ -6663,7 +6668,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				bLookBlowAtViewer = NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm);
 				LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
 				LookBlowUntilS = LookBlowDueS + Tuning.Behaviour.LookHoldS;
-				++LookBlows;
+				++BehaviourView.LookBlows;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
 					bLookBlowAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), Event.ImpulseNs.Size(), ElapsedS);
 			}
@@ -6709,9 +6714,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					bBellyHoldPlaced = false;
 					BellyHoldBone = FrameBone;
 					BellyHoldLocal = Struck->GetUnrealWorldTransform().InverseTransformPositionNoScale(FramePointCm);
-					BellyHoldAway = (-HitNs).GetSafeNormal();
+					// The way the blow came from, in the struck body's frame: the hands stay at the front of a body that turns (kept in the
+					// world, a body that turned 90 degrees put one hand's point inside its trunk).
+					BellyHoldAwayLocal = Struck->GetUnrealWorldTransform().InverseTransformVectorNoScale((-HitNs).GetSafeNormal());
 					BellyHoldFromS = DoubledFromS + Tuning.Behaviour.FaceHoldDelayS;
-					++BellyHolds;
 				}
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: doubled over at %.3f s (hit of %.1f N*s into the belly, on %s)"), ElapsedS, BellyHitNs, *FrameBone.ToString());
 				FSandboxBodyEvent Event;
@@ -7067,11 +7073,15 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			// R4, decision 11 (thresholds.fall_tilt_by_pose): judged against the pose asked of the muscles, a body asked to double over may
 			// tilt by that share of the trunk's forward bend the pose asks for now, beyond the stance's limit.
 			double AllowedTiltDeg = Limits.FallTiltDeg;
-			// Only a tilt the way the body bends over: the pelvis's top toward where the chest is over it (a doubled-over body shoved
-			// backward or sideways gets no more than the stance's).
-			const FBodyInstance* ChestBody = Mesh->GetBodyInstance(TEXT("spine_04"));
-			const FVector ChestOver = ChestBody && ChestBody->IsValidBodyInstance() ? ChestBody->GetCOMPosition() - Now.GetLocation() : FVector::ZeroVector;
-			const bool bBendsForward = FVector2D::DotProduct(FVector2D(Up.X, Up.Y), FVector2D(ChestOver.X, ChestOver.Y)) > 0.0;
+			// Only a tilt along the trunk's own front-back line, within 60 degrees of it, not across it (a doubled-over body shoved sideways
+			// gets no more than the stance's). The doubling itself tips the pelvis back as the blow pushes the body back: the belly punches
+			// and the kick leaned 173 to 174 degrees from the trunk's forward as they crossed 35 degrees (the fifth window, logged), so a
+			// forward-only test took the allowance from the very bodies it is for. (Judged by where the chest is over the pelvis, the test
+			// was always true: a body that tilts as a whole has its chest the way it leans; the independent reading of the fifth window.)
+			const FVector Ahead = TrunkForward();
+			const FVector2D Lean(Up.X, Up.Y);
+			const FVector2D Front(Ahead.X, Ahead.Y);
+			const bool bBendsForward = !Lean.IsNearlyZero() && !Front.IsNearlyZero() && FMath::Abs(FVector2D::DotProduct(Lean.GetSafeNormal(), Front.GetSafeNormal())) > 0.5;
 			if (Limits.FallTiltByPose > 0.0 && DoubledWeight > 0.0 && bBendsForward)
 			{
 				double TrunkBendDeg = 0.0;
@@ -8093,8 +8103,8 @@ void USandboxBodyController::UpdateAnticipation(double DeltaTime)
 			AnticipatePoseUntilS = AnticipateUntilS;
 			bAnticipationJudged = false;
 			++PerceptionView.Anticipations;
-			// Not an arm that holds the face or the belly (R5's C37, C38): the hand stays where it holds.
-			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn)
+			// Not an arm that holds the face or the belly (R5's C37, C38): the hand stays where it holds; nor one they are letting go.
+			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn && !bHoldReleasing[GuardWantedSide])
 			{
 				GuardSide = GuardWantedSide;
 				GuardOn = GuardWantedOn;
@@ -8247,8 +8257,9 @@ void USandboxBodyController::UpdateFaceHold()
 					Chosen = Side;
 				}
 			}
-			const int32 ChosenEnd = Chosen >= 0 ? Skeleton.FindBoneIndex(Hands[Chosen]) : INDEX_NONE;
-			if (!Animation || ChosenEnd == INDEX_NONE || Animation->GetLimbWeight(ChosenEnd) > 0.0)
+			// Not a hand placed by anything, now or asked for in this tick (a guard placed earlier in the tick has its goal but no weight
+			// yet), nor one being let go.
+			if (!Animation || Chosen < 0 || Skeleton.FindBoneIndex(Hands[Chosen]) == INDEX_NONE || !IsHandFree(Chosen))
 			{
 				Chosen = -1;
 			}
@@ -8257,7 +8268,7 @@ void USandboxBodyController::UpdateFaceHold()
 				FaceHoldSide = Chosen;
 				FaceHoldUntilS = ElapsedS + Life.FaceHoldS;
 				bFaceHoldPlaced = false;
-				++FaceHolds;
+				++BehaviourView.FaceHolds;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: holds its face with its %s hand after a hit of %.1f N*s at %.3f s"), FaceHoldSide == 0 ? TEXT("left") : TEXT("right"), FaceHoldNs, ElapsedS);
 			}
 		}
@@ -8271,7 +8282,7 @@ void USandboxBodyController::UpdateFaceHold()
 	{
 		if (bFaceHoldPlaced && Animation && End != INDEX_NONE)
 		{
-			Animation->SetLimbTarget(End, FaceHoldPointCm, 0.0, Life.FaceHoldBlendS);
+			ReleaseHoldHand(FaceHoldSide, FaceHoldPointCm, Life.FaceHoldBlendS);
 		}
 		FaceHoldSide = -1;
 		bFaceHoldPlaced = false;
@@ -8309,11 +8320,7 @@ void USandboxBodyController::UpdateBellyHold()
 	{
 		for (int32 Side = 0; Side < 2 && bBellyHoldPlaced && Animation; ++Side)
 		{
-			const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-			if (End != INDEX_NONE)
-			{
-				Animation->SetLimbTarget(End, BellyHoldPointCm[Side], 0.0, Life.BellyHoldBlendS);
-			}
+			ReleaseHoldHand(Side, BellyHoldPointCm[Side], Life.BellyHoldBlendS);
 		}
 		bBellyHoldOn = false;
 		bBellyHoldPlaced = false;
@@ -8323,13 +8330,34 @@ void USandboxBodyController::UpdateBellyHold()
 	{
 		return;
 	}
-	// The place on the body's surface, and across the trunk either way (level, square to the way the blow came from).
-	const FVector Place = Struck->GetUnrealWorldTransform().TransformPositionNoScale(BellyHoldLocal) + BellyHoldAway * Life.BellyHoldOutCm;
-	const FVector Across = FVector::CrossProduct(FVector::UpVector, BellyHoldAway).GetSafeNormal();
+	// Both hands free first: an arm still being let go by the face hold or the guard waits until its weight has gone (a new point at the
+	// weight it has would make its hand's target jump).
+	if (!bBellyHoldPlaced && (!IsHandFree(0) || !IsHandFree(1)))
+	{
+		return;
+	}
+	// The place on the body's surface, out toward where the blow came from and across the trunk either way, all in the struck body's
+	// frame as it is now (level across, square to that way).
+	const FTransform StruckNow = Struck->GetUnrealWorldTransform();
+	const FVector Away = StruckNow.TransformVectorNoScale(BellyHoldAwayLocal);
+	const FVector Place = StruckNow.TransformPositionNoScale(BellyHoldLocal) + Away * Life.BellyHoldOutCm;
+	FVector Across = FVector::CrossProduct(FVector::UpVector, Away).GetSafeNormal();
+	if (Across.IsNearlyZero())
+	{
+		Across = FVector::CrossProduct(FVector::UpVector, TrunkForward()).GetSafeNormal();
+	}
+	if (Across.IsNearlyZero())
+	{
+		return;
+	}
 	const FVector Points[2] = { Place + Across * Life.BellyHoldSpreadCm, Place - Across * Life.BellyHoldSpreadCm };
-	// Each hand takes the point nearer to its own shoulder.
-	const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
-	const bool bSwap = Left && FVector::DistSquared(Left->GetCOMPosition(), Points[1]) < FVector::DistSquared(Left->GetCOMPosition(), Points[0]);
+	// Each hand takes the point nearer to its own shoulder, chosen once as the hands are placed: chosen again every tick, a body that
+	// turned while it held swapped the hands' points (a jump of twice the spread).
+	if (!bBellyHoldPlaced)
+	{
+		const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
+		bBellyHoldSwap = Left && FVector::DistSquared(Left->GetCOMPosition(), Points[1]) < FVector::DistSquared(Left->GetCOMPosition(), Points[0]);
+	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
@@ -8337,7 +8365,7 @@ void USandboxBodyController::UpdateBellyHold()
 		{
 			continue;
 		}
-		const FVector Point = Points[(Side == 0) == !bSwap ? 0 : 1];
+		const FVector Point = Points[(Side == 0) == !bBellyHoldSwap ? 0 : 1];
 		if (!bBellyHoldPlaced)
 		{
 			PlaceArm(Hands[Side], Point, 1.0, Life.BellyHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
@@ -8348,7 +8376,66 @@ void USandboxBodyController::UpdateBellyHold()
 		}
 		BellyHoldPointCm[Side] = Point;
 	}
+	if (!bBellyHoldPlaced)
+	{
+		++BehaviourView.BellyHolds;
+	}
 	bBellyHoldPlaced = true;
+}
+
+bool USandboxBodyController::IsHandFree(int32 Side) const
+{
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	const USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const int32 End = Animation ? Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]) : INDEX_NONE;
+	return End != INDEX_NONE && !bHoldReleasing[Side] && Animation->GetLimbWeight(End) <= 0.0 && Animation->GetLimbGoalWeight(End) <= 0.0;
+}
+
+void USandboxBodyController::ReleaseHoldHand(int32 Side, const FVector& PointCm, double BlendS)
+{
+	// Let go from where it was, and from then on carried with the chest while its weight goes (CarryHoldReleases): left at a point of the
+	// world, a hand let go as the body fell was held up there for the blend.
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const int32 End = Animation ? Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]) : INDEX_NONE;
+	if (End == INDEX_NONE)
+	{
+		return;
+	}
+	Animation->SetLimbTarget(End, PointCm, 0.0, BlendS);
+	const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	if (Carrier && Carrier->IsValidBodyInstance())
+	{
+		bHoldReleasing[Side] = true;
+		HoldReleaseLocal[Side] = Carrier->GetUnrealWorldTransform().InverseTransformPositionNoScale(PointCm);
+		HoldReleaseWeight[Side] = Animation->GetLimbWeight(End);
+	}
+}
+
+void USandboxBodyController::CarryHoldReleases()
+{
+	// As R3's released catch: carried with the chest until its weight has gone, unless another placement has taken the hand (its goal is a
+	// weight again, or its weight rose).
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (!bHoldReleasing[Side])
+		{
+			continue;
+		}
+		const int32 End = Animation ? Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]) : INDEX_NONE;
+		const double WeightNow = End != INDEX_NONE ? Animation->GetLimbWeight(End) : 0.0;
+		if (End == INDEX_NONE || WeightNow <= 0.0 || WeightNow > HoldReleaseWeight[Side] + 1.0e-6 || Animation->GetLimbGoalWeight(End) > 0.0 ||
+			!Carrier || !Carrier->IsValidBodyInstance())
+		{
+			bHoldReleasing[Side] = false;
+			continue;
+		}
+		HoldReleaseWeight[Side] = WeightNow;
+		Animation->MoveLimbTarget(End, Carrier->GetUnrealWorldTransform().TransformPositionNoScale(HoldReleaseLocal[Side]), nullptr, nullptr, 0.0, 0.0);
+	}
 }
 
 void USandboxBodyController::GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const
@@ -8742,7 +8829,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	bool bLookingAtBlow = false;
 	if (LookBlowDueS >= 0.0)
 	{
-		if (!IsUpright() || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS)
+		if (!IsUpright() || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS || Tuning.Behaviour.LookAtBlow <= 0.5)
 		{
 			LookBlowDueS = -1.0;
 			LookBlowUntilS = -1.0;
@@ -8782,7 +8869,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (bWatching != bWatchingLying)
 	{
 		bWatchingLying = bWatching;
-		WatchLyingStarts += bWatching ? 1 : 0;
+		BehaviourView.WatchLyingStarts += bWatching ? 1 : 0;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: %s the player while it lies at %.3f s"), bWatching ? TEXT("watches") : TEXT("stops watching"), ElapsedS);
 	}
 	// A gaze switched off while the head is turned brings it back at the gaze's own pace, not at once and not never.
@@ -8811,6 +8898,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		UpdateBellyHold();
 	}
+	// The holds' hands being let go go with the chest until they are gone (nothing at all while none is).
+	if (bHoldReleasing[0] || bHoldReleasing[1])
+	{
+		CarryHoldReleases();
+	}
 	// C38's strong half (behaviour.belly_curl): felled by a strong blow into the belly or the groin, the body curls up covering the struck
 	// place as it comes to lie; a body that did not go down within belly_curl_wait_s forgets it.
 	if (bBellyCurlPending)
@@ -8818,7 +8910,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		if (State == ESandboxBodyState::Lying && Tuning.Behaviour.Protect > 0.5)
 		{
 			bBellyCurlPending = false;
-			++BellyCurls;
+			++BehaviourView.BellyCurls;
 			StartCover(BellyCurlPlace, BellyCurlNs, BellyCurlBone, 0.0);
 		}
 		else if (ElapsedS - BellyCurlS > Tuning.Behaviour.BellyCurlWaitS || State == ESandboxBodyState::GetUp || Tuning.Behaviour.BellyCurl <= 0.5)

@@ -71,6 +71,9 @@
     "max_energy_gain_j": 40,
     "max_rest_after_fall_s": 6,
     "max_body_penetration_cm": 2.0,
-    "knockdowns": 0
+    "knockdowns": 0,
+    "measures": {
+      "control.behaviour.belly_curls": { "min": 1 }
+    }
   }
 }

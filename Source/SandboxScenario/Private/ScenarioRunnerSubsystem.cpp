@@ -1188,7 +1188,9 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		// A hand that touched something in this step fed or drained the body, as a scripted impulse does; and so did one that pulls on
 		// what it holds (a grab passes bodies and touches nothing, but it pulls: a throw's hands put 80 J into a lying body, the fifth
 		// window of 28 November, and the limit is for energy nobody put in). A hold that hardly pulls is no input: the watch stays awake
-		// for what the solver might give a held body.
+		// for what the solver might give a held body. What this leaves unseen (the independent reading of the fifth window): while a hand
+		// pulls harder than this (a drag takes 300 N and more), energy the grab's joint or the solver puts into the held body is counted
+		// as the hand's; telling the two apart needs the hand's own work on the body, which nothing measures yet.
 		constexpr double PullingN = 50.0;
 		if (EffectorRig)
 		{
@@ -3033,6 +3035,12 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("fear_hits"), Behaviour.FearHits);
 			BehaviourJson->SetNumberField(TEXT("fear_hit_ns"), Behaviour.FearHitNs);
 			BehaviourJson->SetNumberField(TEXT("fear_threats"), Behaviour.FearThreats);
+			// R5 and R6 (the fifth window): what the new behaviours did, so that a scenario can expect them.
+			BehaviourJson->SetNumberField(TEXT("face_holds"), Behaviour.FaceHolds);
+			BehaviourJson->SetNumberField(TEXT("belly_holds"), Behaviour.BellyHolds);
+			BehaviourJson->SetNumberField(TEXT("belly_curls"), Behaviour.BellyCurls);
+			BehaviourJson->SetNumberField(TEXT("look_blows"), Behaviour.LookBlows);
+			BehaviourJson->SetNumberField(TEXT("watch_lying_starts"), Behaviour.WatchLyingStarts);
 			TArray<TSharedPtr<FJsonValue>> FearSeries;
 			for (const FVector2D& Each : Behaviour.FearSeries)
 			{

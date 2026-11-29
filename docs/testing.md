@@ -8174,6 +8174,29 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   as at `w5_r5l2`. On the files: the suite with every hash of the `-Tune` run, baseline `w5_r6w`; the session's checks (`session_checks.ps1
   -NoSuite`): the walk 18 of 18 (its body, felled, watches the player from 2.9 s), the takes 3 of 3, the room's route 10 of 10, the
   self-test 15 of 15, the grab's demo.
+- **The second independent reading of the window's code (`d3dd885` to `eb0ea6b`; the code, not the account).** Nothing on the off paths:
+  every switch at 0 bit for bit as before, the folded audit values and `GazeGoalToward` the same arithmetic. Seven findings, put right but
+  where said: (1) the belly hold took an arm still being let go by the face hold or the guard (its target would jump about 50 cm in a
+  frame): it waits now until both hands are free (`IsHandFree`: no weight, none asked for, not being let go), and the face hold's own
+  check asks the goal weight as well (4: a guard placed earlier in the same tick has its goal but no weight yet), and the guard takes
+  no hand a hold is letting go; (2) `fall_tilt_by_pose`'s "forward" test was always true (the chest is where a body that tilts as a whole
+  leans): now within 60 degrees of the trunk's own front-back line, not across it. Logged at the crossing, the two belly punches and the
+  kick lean 173 to 174 degrees from the trunk's forward (the doubling tips the pelvis back as the blow pushes the body back), so a
+  forward-only test failed both punches; along the line they pass, a sideways shove gets no allowance; (3) a hold's hand let go stayed
+  at a point of the world while its weight went (held up there as the body fell): now carried with the chest as R3's released catch is
+  (`ReleaseHoldHand`, `CarryHoldReleases`); left: with `fall.aim` (N6, at 0) switched on, a release in the tick after a fall's reach
+  still sets the reach's arm's target; (5) the belly hold's ways were kept in the world and its hands' sides chosen every tick (a body
+  that turned 90 degrees put a point inside its trunk, and the hands could swap 14 cm in a frame): the way in the struck body's frame,
+  the sides chosen once; (6) the energy watch sees nothing while a hand pulls over 50 N (a drag's 300 N): left, written at the watch (the
+  hand's own work on the body is not measured); (7) no scenario checked the new behaviours: their counts are in `control.behaviour`
+  (`face_holds`, `belly_holds` counted when placed, `belly_curls`, `look_blows`, `watch_lying_starts`) and `hit_head_30_stands`,
+  `strike_punch_belly_steps`, `strike_kick_torso` and `protect_near_lying` expect them (each fails with its behaviour off, sweep
+  `w5_expect`). The two minor ones: the look ends when `behaviour.look_at_blow` goes to 0 in a run, and the idle clock runs on at the run's
+  pace when `poses.idle.rate_wander` goes to 0 in a run (it jumped back by what the wander had gathered). The suite against `w5_r6w`: the
+  four face-hold and four belly-hold scenarios move (their releases go with the chest), all pass, their largest jumps and steps as before.
+  The check set and `stands.ps1` on the files (`w5_fix2`): every tool passes, the scorecard every row as at `w5_r6w1`, the stand on three
+  seeds 150 and 143, with a viewer 150 and 93, pressed 149 and 91, held by one hand 149 and 33, by two 148, the knockdowns by hand as
+  before. Baseline `w5_fix2`.
 - **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
   when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
   `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s

@@ -34,6 +34,10 @@
     "fell": false,
     "max_joint_stretch_cm": 2.0,
     "max_joint_speed_rads": 30.0,
-    "knockdowns": 0
+    "knockdowns": 0,
+    "measures": {
+      "control.behaviour.face_holds": { "min": 1 },
+      "control.behaviour.look_blows": { "min": 1 }
+    }
   }
 }

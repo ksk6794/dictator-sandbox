@@ -80,6 +80,9 @@
                    "tuning_changes":  0,
                    "max_joint_stretch_cm":  2,
                    "measures":  {
+                                    "control.behaviour.watch_lying_starts":  {
+                                                                                "min":  1
+                                                                            },
                                     "control.behaviour.begun_near_afraid":  {
                                                                                 "max":  0
                                                                             },

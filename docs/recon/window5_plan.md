@@ -175,4 +175,16 @@ looked at before a behaviour is called natural.
   Docs tabs were brought in step with the four files by an agent of their own (16 minutes; rows 86 to 92 of the decisions appended,
   PRD's Status and section 8's items replaced, the widgets kept).
 - 04:23 decision 93 taken, the watch on; the suite on the files with every hash of the `-Tune` run, baseline `w5_r6w`; the session's
-  five checks pass (the walk's felled body watches the player). 04:27 the documents; `LINKS OK`.
+  five checks pass (the walk's felled body watches the player). 04:27 the documents; `LINKS OK`. 04:27 committed, `eb0ea6b`. The
+  session's page: the watch.
+- 04:28 to 04:31 the owner's `vr_check` filmed on the session's set (`Saved\Films\w5_vr_check`, a camera inside the room; the hand to the
+  face, the head knocked about, the knockdown, lying, sitting up); the breath filmed for the owner (`w5_r6_breath`); the window's video
+  page published (https://claude.ai/artifact/A5ebTM1Xr9n8bAJvg6xzgN). The step landings' jumps read: the strengths switched in a frame,
+  N2's question for R4. The second independent reading launched on the code `d3dd885` to `eb0ea6b` (the code, not the account) while the
+  memory was written.
+- 04:41 the reading back: nothing on the off paths, seven findings. 04:42 to 04:50 put right (see `docs/testing.md`, the second
+  reading): the holds wait for free hands and are let go with the chest, the belly hold's way in the body's frame and its sides chosen
+  once, the tilt's test along the trunk's front-back line (logged: the doubling tips the pelvis back, 173 to 174 degrees from the
+  trunk's forward; a forward-only test failed both belly punches), the counts reported and expected by four scenarios. Build, 68 tests;
+  the suite against `w5_r6w`: the eight hold scenarios move, all pass. 04:51 the check set and the stands on the files running. 05:03
+  every figure as at `w5_r6w1`; build, 68 tests, the suite with the check set's hashes; baseline `w5_fix2`; `LINKS OK`.

@@ -127,6 +127,16 @@ struct FSandboxBehaviourView
 	double FearHitNs = 0.0;
 	int32 FearThreats = 0;
 	/**
+	 * R5 and R6 (the fifth window): faces held (behaviour.face_hold), bellies held with both hands once placed (belly_hold), curls
+	 * after a strong blow into the belly begun (belly_curl), looks at who struck (look_at_blow) and watches of the player begun lying
+	 * (watch_lying).
+	 */
+	int32 FaceHolds = 0;
+	int32 BellyHolds = 0;
+	int32 BellyCurls = 0;
+	int32 LookBlows = 0;
+	int32 WatchLyingStarts = 0;
+	/**
 	 * Step 5 (behaviour.stay_down; C33): get-ups begun while the body was afraid and a viewer within behaviour.near_cm (measured whenever
 	 * fear is on: 0 is C33's limit), how long a get-up was held back by them, how long the body held the protective pose.
 	 */
@@ -1111,7 +1121,7 @@ private:
 	/** The idle clip's own clock (poses.idle.rate_wander), s; the time the clip is read at: that clock, or the run's time at 0. */
 	double IdleClockS = 0.0;
 	bool bIdleClockOn = false;
-	double IdleTimeS() const { return Tuning.Poses.IdleRateWander > 0.0 && bIdleClockOn ? IdleClockS : ElapsedS; }
+	double IdleTimeS() const { return bIdleClockOn ? IdleClockS : ElapsedS; }
 	/** The idle's sway now: the lean it asks of the whole body, cm (world x, y). */
 	FVector2D IdleSwayCm = FVector2D::ZeroVector;
 	/**
@@ -1887,7 +1897,8 @@ private:
 	void StopGuard();
 	/**
 	 * R5, C37 (behaviour.face_hold): a hand held to the face after a moderate blow to it: when it is due (-1 none), the way the blow came
-	 * from (level and unit in the world as it landed; zero for none), its size, which hand (-1 none), until when, whether placed, where its point was last, and how many so far.
+	 * from (level and unit in the world as it landed; zero for none), its size, which hand (-1 none), until when, whether placed and where its
+	 * point was last (the counts are BehaviourView's).
 	 */
 	double FaceHoldDueS = -1.0;
 	FVector FaceHoldFrom = FVector::ZeroVector;
@@ -1896,44 +1907,52 @@ private:
 	double FaceHoldUntilS = -1.0;
 	bool bFaceHoldPlaced = false;
 	FVector FaceHoldPointCm = FVector::ZeroVector;
-	int32 FaceHolds = 0;
 	void UpdateFaceHold();
 	/**
+	 * A hold's hand being let go (the face's or the belly's), carried with the chest until its weight has gone, as R3's released catch
+	 * is, unless another placement takes the hand: whether, where in the chest's frame, and the weight last seen.
+	 */
+	bool bHoldReleasing[2] = { false, false };
+	FVector HoldReleaseLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	double HoldReleaseWeight[2] = { 0.0, 0.0 };
+	void ReleaseHoldHand(int32 Side, const FVector& PointCm, double BlendS);
+	void CarryHoldReleases();
+	/** Whether a hand is free for a new placement: no weight now and none asked for, and not a hold's hand being let go. */
+	bool IsHandFree(int32 Side) const;
+	/**
 	 * R5 (behaviour.look_at_blow): the head turned toward who struck: from when and until when (-1 none), the point the blow came from
-	 * (the world, at the head's height), whether it looked at the player's head this time, and how many looks so far.
+	 * (the world, at the head's height), and whether it looks at the player's head this time.
 	 */
 	double LookBlowDueS = -1.0;
 	double LookBlowUntilS = -1.0;
 	FVector LookBlowPointCm = FVector::ZeroVector;
 	bool bLookBlowAtViewer = false;
-	int32 LookBlows = 0;
-	/** R6 and R10 (behaviour.watch_lying): whether the lying body watches the player now, and how many times it began to. */
+	/** R6 and R10 (behaviour.watch_lying): whether the lying body watches the player now. */
 	bool bWatchingLying = false;
-	int32 WatchLyingStarts = 0;
 	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, within the gaze's bounds. */
 	void GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const;
 	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
 	bool NearestViewer(double MaxCm, FVector& OutCm) const;
 	/**
 	 * R5, C38 (behaviour.belly_hold): both hands on the struck belly or groin while doubled over: whether on, placed, the struck body and
-	 * the place on it (in its frame), the way the blow came from, when the hands go, where each was last, and how many so far.
+	 * the place on it and the way the blow came from (both in its frame, so that they turn with it), when the hands go, whether the left hand
+	 * takes the second point (chosen once, as the hands are placed), and where each was last.
 	 */
 	bool bBellyHoldOn = false;
 	bool bBellyHoldPlaced = false;
 	FName BellyHoldBone;
 	FVector BellyHoldLocal = FVector::ZeroVector;
-	FVector BellyHoldAway = FVector::ZeroVector;
+	FVector BellyHoldAwayLocal = FVector::ZeroVector;
 	double BellyHoldFromS = -1.0;
+	bool bBellyHoldSwap = false;
 	FVector BellyHoldPointCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	int32 BellyHolds = 0;
 	void UpdateBellyHold();
-	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard, where, and how many. */
+	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */
 	bool bBellyCurlPending = false;
 	double BellyCurlS = -1.0;
 	double BellyCurlNs = 0.0;
 	FName BellyCurlBone;
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
-	int32 BellyCurls = 0;
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
 	void UpdatePerception(double DeltaTime);

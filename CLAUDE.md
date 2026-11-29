@@ -23,7 +23,7 @@ verbs in the suite (the yank, the pull along, three throws); the toes decided no
 11, on); R5's hand to the face after a moderate blow (89), both hands to a struck belly (90) and the curl after a strong one (91), on,
 their jumps of C25 put right; a look at who struck (92) and a fallen body that watches the player (93), on; R4's step 2, a relaxed
 tone while upright, built and kept at 0; R6's breath built at 0; the suite 224 of 225 (the pull along fails on purpose until R4), 68
-unit tests, baseline `w5_r6w`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
+unit tests, baseline `w5_fix2`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
 Everything is driven from the command line. Do not rely on the Unreal Editor GUI.
