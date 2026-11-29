@@ -136,6 +136,9 @@ struct FSandboxBehaviourView
 	int32 BellyCurls = 0;
 	int32 LookBlows = 0;
 	int32 WatchLyingStarts = 0;
+	/** The most the gaze's turn (yaw and pitch together) reached while the body looked at who struck, and while it watched lying. Degrees. */
+	double LookTurnMaxDeg = 0.0;
+	double WatchTurnMaxDeg = 0.0;
 	/**
 	 * Step 5 (behaviour.stay_down; C33): get-ups begun while the body was afraid and a viewer within behaviour.near_cm (measured whenever
 	 * fear is on: 0 is C33's limit), how long a get-up was held back by them, how long the body held the protective pose.

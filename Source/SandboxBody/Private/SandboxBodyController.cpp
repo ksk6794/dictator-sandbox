@@ -8924,6 +8924,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
 				FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
 			bLookingAtBlow = true;
+			// Measuring only: how far the head turned.
+			BehaviourView.LookTurnMaxDeg = FMath::Max(BehaviourView.LookTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
 		}
 	}
 	// R6 and R10 (behaviour.watch_lying; FR-48): a body that lies watches the player standing over it, after it has lain a moment.
@@ -8940,6 +8942,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
 				FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
 			bWatching = true;
+			BehaviourView.WatchTurnMaxDeg = FMath::Max(BehaviourView.WatchTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
 		}
 	}
 	if (bWatching != bWatchingLying)

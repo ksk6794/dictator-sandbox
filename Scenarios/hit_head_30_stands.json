@@ -37,7 +37,8 @@
     "knockdowns": 0,
     "measures": {
       "control.behaviour.face_holds": { "min": 1 },
-      "control.behaviour.look_blows": { "min": 1 }
+      "control.behaviour.look_blows": { "min": 1 },
+      "control.behaviour.look_turn_max_deg": { "min": 20 }
     }
   }
 }

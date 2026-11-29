@@ -83,6 +83,9 @@
                                     "control.behaviour.watch_lying_starts":  {
                                                                                 "min":  1
                                                                             },
+                                    "control.behaviour.watch_turn_max_deg":  {
+                                                                                "min":  20
+                                                                            },
                                     "control.behaviour.begun_near_afraid":  {
                                                                                 "max":  0
                                                                             },

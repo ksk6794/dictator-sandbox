@@ -8243,6 +8243,11 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   commit (`db3b235`): its side counted as being let go, a new threat on it within `guard_blend_s` (0.5 s) got the brace and no raised arm,
   where the guard rises again 0.15 s after one; it lets go at its last point again (perception only), the guard's code as before. The
   perceiving session's record and replay (`record-replay.ps1 -Perception`, `demo_seeing`) on the session's set: 12 of 12 comparisons.
+- **The head's turn measured and expected** (measuring only: every hash of `w5_fix4` kept): `control.behaviour.look_turn_max_deg` and
+  `watch_turn_max_deg`, the most the gaze's turn reached while the body looked at who struck and while it watched lying. Over the suite:
+  the looks 2.5 to 37.5 degrees (a push or press from the front turns the head little, a blow from the side 35), the watches 29.6 to 43;
+  `hit_head_30_stands` expects at least 20 (35.2) and `protect_near_lying` at least 20 (35.9). With `fall.aim` 1 the two belly kicks
+  (the belly hold placed, then the fall) still reach for the floor as they fall.
 - **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
   window switched things on: 1270 runs and files with the same hashes, 496 changed, 3 missing (the belly punch renamed, in the suite, the
   scorecard's set and the check set), 13 new (the five grab scenarios of M4 and their copies); every tool's verdict OK, the same in 19 of
