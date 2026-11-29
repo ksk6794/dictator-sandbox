@@ -1,5 +1,6 @@
 # Pushes the standing NPC with every combination of impulse, body and direction, several runs at a time,
-# names the outcome of each push and judges it against the owner's outcome table of M3 (docs/PRD.md).
+# names the outcome of each push and judges it against the owner's outcome table: M3's (docs/PRD.md) with decision
+# 96's row of 30 N*s, a push into the upper trunk stepped off (the living body's legs, L2; since 29 November 2026).
 #   powershell -ExecutionPolicy Bypass -File Tools\push-matrix.ps1
 #   ... -Impulses "10,30,80,200"                             newton-seconds
 #   ... -Bodies "head,spine_04,pelvis,thigh_l,thigh_r"    bones of the bodies to push
@@ -7,8 +8,8 @@
 #   ... -PushSeconds 0.1                                     time over which each impulse is delivered; 0 is a single blow
 #   ... -Enforce "10,30,80,200"                                impulses whose rows are judged; the others are reported only
 #   ... -Rules m2                                            the M2 gate instead: who fell, nothing else
-#   ... -Rules l2                                            M3's table with decision 96's row of 30 N*s: a push into the
-#                                                            upper trunk is stepped off (the living body's legs, L2)
+#   ... -Rules m3                                            M3's own table, as it was until L2: 30 N*s into the chest
+#                                                            is stood, but backward (for the body before L2's switches)
 #   ... -Parallel 8                                          scenario processes at a time
 #   ... -Tune "name=value,..."                               tuning overrides for every run
 #   ... -StepMinCm 10                                        how far a foot has to travel in the air to count as a step
@@ -49,7 +50,7 @@ param(
     [int]$Directions = 8,
     [double]$PushSeconds = 0,
     [string]$Enforce = '10,30,80,200',
-    [ValidateSet('m3', 'm2', 'l2')][string]$Rules = 'm3',
+    [ValidateSet('l2', 'm3', 'm2')][string]$Rules = 'l2',
     [int]$Parallel = 8,
     [string]$Tune,
     [string]$Out,

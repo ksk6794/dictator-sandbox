@@ -8973,6 +8973,70 @@ by hand); a tuning value was changed by a shell one-liner three times. A field o
 already and would have written over it (the build caught it). The quick follow was tuned for an hour before the trace was read:
 the body stops after 8 cm, and no timing of the feet changes that.
 
+### L2 switched on under the owner's delegation (29 November, 19:50 to 20:10; decision 114)
+
+The owner away (the sixth window). No code changed after `5000ea6` but the push matrix's default rules. Switched on in
+`Config/Tuning/body.json`: `balance.chosen_step` 1, `balance.straight_step_foot` 2, `balance.follow_step` 1,
+`balance.regroup_always` 1, `balance.leg_step` 1, `reactions.knee_give` 1 (with `reactions.knee_fell_from_ns` 70). Kept at 0:
+`reactions.second_blow_within_s`, `balance.follow_quick_s`, `balance.chosen_step_carry`. Baseline before: `l1_front`; after:
+`l2_legs`. `Tools\push-matrix.ps1` judges by decision 96's table from now on (`-Rules l2` is its default; `-Rules m3` for the body
+before L2). The runs: `Saved\Checks\l2_on`, `Saved\Matrix\getup_seeds\l2_on_*`, `Saved\Sweeps\l2_which`.
+
+**The suite: 258 of 259** (the pull along failing on purpose, still: the body falls), 68 unit tests. Against `l1_front`: 197
+scenarios with the same hashes, 41 changed, 21 new. Each changed scenario was run again with one switch at a time put back to 0
+(`docs/recon/living/l2_which_switch.py`): the switch that gives it its old hash is the cause.
+
+| Cause | Scenarios |
+| --- | --- |
+| The follow (26): the other foot follows the foot that stepped, where the regrouping step had brought the same foot back; the state sequences lose their second stagger | `body_walks_into_npc`, `body_walks_into_npc_slow`, `command_give_hand_lying`, `effector_hit_head`, `effector_push_chest_steps`, `effector_push_slow_no_blow`, `getup_phase_rise_hold`, `getup_pull_arm_yield_crouch`, `getup_pull_arm_yield_sit`, `grab_palm_lift_arm`, `grab_throw_standing`, `grab_two_hands_one_arm`, `grab_yank_arm_fast`, `hit_head_30_stands`, `palm_close_on_chest`, `palm_open_on_chest`, `palm_push_chest_both`, `push_pelvis_80_side_steps`, `push_thigh_200_stumbles`, `react_two_hits`, `react_unseen_chest_30`, `replay_demo_hands`, `stagger_rest_off_support`, `strike_kick_thigh`, `strike_punch_forearm`, `strike_punch_leg` |
+| The right foot first, straight ahead or back (8): the first step before a fall forward is the right foot's, and the body lies a little otherwise | `breath_front_hit`, `breath_lying_flat`, `breath_lying_front`, `fall_catch_forward`, `getup_front`, `hit_chest_200_forward_falls`, `palm_open_close`, `strike_kick_torso` |
+| The stance after any flinch (2): a regrouping step given up for a needed one, or none asked of a body that furniture holds | `getup_laid_beside_table_front`, `room_movable_fall_gets_up` |
+| The struck leg's step (1) | `strike_kick_calf` |
+| More than one of them (4): a blow into the chest that is now stepped off by a chosen step of the right foot with a follow | `prop_step_on_plate`, `push_chest_80_steps`, `strike_punch_belly_steps`, `strike_punch_torso` |
+
+No expectation of the 238 older scenarios had to be changed.
+
+**The 21 new scenarios** (`docs/recon/living/make_l2_suite.py`; 18 fail with the six switches at 0, three hold what must not be
+stepped off). C45 and C46: `legs_chest_30_steps` (one chosen step, a follow, the feet 15 to 40 cm from where they stood, in
+their stance), `legs_chest_80_stays` (30 cm or more back and no return), `legs_back_40_steps`, `legs_face_20_half_step` (8 to 25
+cm), `legs_chest_side_30_steps` (never across the other foot), `legs_thigh_front_60_follows`, `legs_two_chest_stands` (no fall),
+`legs_chest_10_stands`, `legs_side_40_stands`, `legs_small_back_40_stands` (no step, the feet within 6 cm). The kicks:
+`legs_kick_shin_gathers`, `legs_kick_ankle_back_gathers` (three steps for balance at most, a follow, the stance). FR-64:
+`legs_kick_knee_gives`, `legs_knee_light_stands` (the knee gives, no fall), `legs_knee_hard_falls` (felled, gets up). The wall:
+`legs_wall_side_stands` (no fall, 5 J at most). FR-18: `legs_phase_step_hit`, `legs_phase_step_push`, `legs_phase_follow_hit`,
+`legs_phase_follow_push`, `legs_phase_hold` (each ends standing in its stance with four steps for balance at most). Every one of
+them holds C25's 439 N·m and, where the body stands, 1 J from the muscles.
+
+**The tables on the new baseline.**
+
+| | `l1_front` | `l2_legs` |
+| --- | --- | --- |
+| The push matrix | 160 of 160 by M3's table | 160 of 160 by decision 96's (the outcomes by row: the section above) |
+| The knockdowns | 8 of 8; rest 1.87 s, 14.2 J | The same |
+| The stand on three seeds: standing, at the first attempt | 150, 142 | 150, 143 |
+| C19: attempts given up; a pose held over 1.0 s | 7.4%; none | 6.8%; none (0.30 s) |
+| C27: within 45 degrees and 30 cm | - | 148 of 150 |
+| The scorecard: within, outside, not judged | 6, 11, 9 | 6, 11, 9 |
+| C25 | 439 N·m | 439 N·m |
+| C7; C10 on the scorecard's eight pushes of 80 N·s | 3.1%; 4 of 8 stepped, lift at 0.033 s | 1.6%; 8 of 8 stepped, lift at 0.033 to 0.122 s, down by 0.378 s |
+| The grab's pulls | 93 of 93 | 93 of 93; the pull table: none of 17 falls along the floor at 1 m/s (C29's rule), 1 fall at 4 m/s |
+| A viewer at 70 cm: standing, first attempt; attempts turned back | 150, 93; 50 | 150, 90; 53 |
+| Pressed by 300 N: standing, first attempt; stood while pressed | 149, 90; 94 | 149, 90; 95 |
+| Held by one hand: standing; pulled free | 146; 31 | 146; 32 |
+| Held by two hands: standing | 149 | 149 |
+| The compliance table (20 and 60 N for 1.5 s) | - | 48 pushes; what the body did in every row (stood, flinched, stepped) as in the fifth window's table (`Saved\Checks\w5_s7983`) |
+
+C45 holds (the matrix by decision 96's table). C46 on the films' scenarios: the other foot follows and the body does not go back
+in every one that steps; the feet end 0.1 to 2.6 cm from the stance's width (the proposal: 4) and 0.0 to 6.5 cm fore and aft (the
+proposal: 5; over it after the thigh, 6.5, and after 80 N·s into the chest, 5.7: the regrouping step's own tolerance is 8); three
+steps for balance at most after the kicks that it stands, but the sweep from a side, which is as it was; a support knee still
+bends to 55 degrees in the sweep from behind (the proposal: 35). C10's lift for a chosen step is 0.11 s (a person's: 0.20 s or
+later): the owner's "at once is better", and the delays are L2's step 8.
+
+**Left open by this part, for the owner's look** (`docs/recon/window6_plan.md`): films 6 to 13; "catching its balance with its
+feet" (the soft legs, by the owner's choice); the sweep from a side; the support knee in the sweep from behind; the light blow
+into the thigh; C46's figures (proposals) against what was measured.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

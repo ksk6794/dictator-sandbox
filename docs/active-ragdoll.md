@@ -860,7 +860,7 @@ for every part; what the owner said is not.
 | Part | What the owner will see | Criteria | Depends on | Size |
 | --- | --- | --- | --- | --- |
 | L1 | A body that lies breathes | C51 | - | **Done on 29 November:** on (decision 110), on the chest by a pose of its own (decision 111) |
-| L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | Large: a new baseline and the owner's push table |
+| L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | **Built and on since 29 November (night):** the owner's yes on the films of the chest and the face (decision 113), switched on under the owner's delegation (decision 114), baseline `l2_legs`; eight films wait for the owner's look; the delays (step 8) are tried next |
 | L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor |
 | L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body. Built in two halves (the owner's choice of 29 November, afternoon): on the floor inside L3's floor step, while getting up with L6 | Small |
 | L5 | Falling forward or to a side, the body lands on both hands, turned to the floor | C48, bounded by C14 to C17 | L2 (when balance is lost), L3 (the placement) | Large |
@@ -1051,6 +1051,24 @@ commit of their own.
 
 **Done when** the owner says yes to the films, C45 holds and C46 on the films' scenarios. The delays are passed, or left as they
 are, by their own film.
+
+**As built (29 November 2026, evening and night; decisions 112 to 114; `docs/testing.md`, "L2: the legs, the step and the
+stance" and "L2 switched on").** Items 1 to 6 are on in the files, switched on under the owner's delegation with five films
+answered and eight waiting for the owner's look (`docs/recon/window6_plan.md`). *The chosen step* is a rule of its own beside the
+needed one: asked for by one contact's sum (25 N·s on the trunk above its middle, 17 on the face from the front), begun 0.055 s
+after the blow so that a needed step comes first, the weight shifted for 0.05 s, the foot off the floor at 0.11 s, planned by
+`PlanStep` with a least move, never across the other foot. *Which foot:* the right, straight ahead or back (the owner's word);
+the struck leg only below the knee (a struck thigh that stepped first took seven steps: the other foot steps and the struck leg
+follows). *The follow* is a regrouping step asked for in the same stagger by the foot that did not step, aimed where the first
+foot stands in every tick; the anchors then glide to where the feet are. *The stance after any stumble:* a regrouping step is
+allowed after any flinch, gives way to a needed step, and is not asked of a body that a wall, a table or a push holds; the
+wall's film stands. *The kicks:* two steps after the shin and after the kick under the knee; the sweep from a side is as it
+was (the foot that hangs for half a second is the far one; stepped at once it cost a command jump of 583 N·m), and the support
+knee in the sweep from behind still bends to 55 degrees. *The knee* (FR-64, decision 112): the struck leg's hip and knee are
+weak for a time that grows with the blow, and 70 N·s there fells the body by a rule, as the head's 35 does (by its weight alone
+it did not fall). *The tables:* the matrix 160 of 160 by decision 96's table, now the tool's default. **Left to the soft legs by
+the owner's choice (decision 113):** a body that goes with the push and catches its balance with its feet; today's legs stop
+the pelvis 8 cm after 40 N·s, and freed they take chains of steps. **Item 7, the delays,** is tried on this baseline next, as a switch of its own.
 
 **Found by the reading of 29 November (afternoon), for this part's plan** (`docs/testing.md`, "The plan of the living body read by
 someone who did not write it"). `PlanStep` aims a step at where the capture point lands and `UpdateStep` steps only in a stagger:
@@ -1386,7 +1404,7 @@ stand on three seeds, grab pulls, films and videos, overlays, the scorecard. Add
 
 ## 10. Decisions for the owner
 
-The decisions, 1 to 111 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
+The decisions, 1 to 114 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
 choice: the table was half of this file). It was moved whole, no row reworded, and a new decision is written there. Where a
 document or a comment in the code says "`docs/active-ragdoll.md`, decision N" or "section 10", it means that register.
 

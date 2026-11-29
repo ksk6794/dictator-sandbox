@@ -1,0 +1,45 @@
+{
+  "name": "legs_wall_side_stands",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+    ],
+    "location_cm": [
+      -225,
+      -120,
+      0
+    ],
+    "control": "active",
+    "get_up": true
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 200,
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "map": "/Game/Generated/Maps/GetUpRoom",
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "max_stance_error_cm": 8.0,
+    "max_energy_gain_j": 5.0,
+    "max_joint_stretch_cm": 2.0,
+    "max_recovery_steps": 5,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      }
+    }
+  }
+}

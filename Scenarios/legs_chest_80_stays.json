@@ -1,0 +1,48 @@
+{
+  "name": "legs_chest_80_stays",
+  "duration_s": 9.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 80,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "max_stance_error_cm": 8.0,
+    "max_feet_apart_error_cm": 6.0,
+    "max_feet_fore_aft_cm": 8.0,
+    "max_energy_gain_j": 1.0,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      }
+    },
+    "min_recovery_steps": 1,
+    "max_recovery_steps": 2,
+    "min_follow_steps": 1,
+    "min_feet_travel_cm": 30.0
+  }
+}

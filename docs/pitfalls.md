@@ -389,6 +389,30 @@ into `CLAUDE.md` instead.
 - **A thing worked out at the first event it serves does nothing before it.** R3's palm turn read the palm's axes at the hand's first
   touch of the floor, so the turn was never laid on before the touch, and the palm's angle at the touch was 81 degrees with every share
   of the turn. A measure that does not move with the setting that should move it was the sign (as in the solver's entries).
+- **A step that waits can keep a step that is needed from being made.** A regrouping step waits for its weight shift for up to two
+  seconds, and nothing looked at balance meanwhile: pushed into a wall, the body stood two seconds on the foot by the wall with the
+  capture point 20 to 35 cm outside its support, and fell (L1's fifth film, found in L2 by reading its log). Whatever waits before a
+  foot lifts (a regrouping step, a follow, a chosen step) gives way to a needed step in the same tick.
+- **A foot that carries half the body's weight cannot be lifted for a step.** A chosen step begun in the tick of the blow came down
+  8 cm away and tipped the body to its side; a recovery step works because the body is already going off that foot. A step that is
+  not needed takes its weight shift first (0.05 s is enough for a push; a step asked for at rest takes 0.1 to 0.5 s).
+- **A step made by a body that has stopped reads as "it just takes a step".** After 40 N·s into the back the pelvis goes 8 cm and
+  the legs stop it in 0.13 s, while the foot goes 28 cm ahead: there is nothing for the feet to catch (the owner, 29 November 2026:
+  "it should catch its balance with its feet"). No timing of the feet changes that, and a body freed to go with the push (the
+  stagger's brake off, the pelvis carried, the second foot at once) takes chains of four to nine steps on today's stiff legs, with
+  command jumps over C25's limit. Read the pelvis's travel in the trace before tuning the feet; that look is the soft legs'.
+- **A weight shift given up in the middle throws the body.** The pelvis's goal goes back as fast as it came; a follow given up after
+  0.6 s made two pushes of 80 N·s into the chest fall. A shift is ended by its step, by a needed step, or left to run out.
+- **The follow from crossed legs, and the follow after a scenario's own step, are not follows.** The first has to come round the
+  foot it follows (three more steps on a floor that grips); the second moved a foot that the scenario had asked to stay. A rule
+  for "the step for balance" names what it does not take: a step across, a step asked for, a regrouping step.
+- **The last entry of the step log may be from before a fall.** A regrouping step after a get-up was told to bring a foot to the
+  one "that stepped last": a step made 11 s earlier, before the fall. State that a rule reads across time is cleared by a fall.
+- **A threshold that equals the test blow stands on its edge.** "A step from 30 N·s" with a threshold of 30: a hand that already
+  held the forearm took 0.02 N·s of the blow as pressure, and no step was asked for. The files have 25 for the owner's 30.
+- **A sum over a contact adds a press that wavers into a blow** unless it is begun anew after the contact began: only the frames
+  that push along are added, and a contact that never ends never resets. The chosen step's and the knee's sums begin anew
+  `thresholds.flinch_window_s` after they began (the head's and the belly's, older, do not: read by the independent reading of L2).
 
 ## Falls and the get-up
 

@@ -43,6 +43,34 @@ what needs the renderer before a long batch; a copy of what is not committed bef
   (`docs/recon/living/make_l2_suite.py`): 21, all pass with the switches tuned on, 18 fail with them at 0 (the three that pass hold
   what is not stepped off). 19:49:26 on that build: 68 unit tests, the suite 237 of 238, every hash of `l1_front`.
 
+- 19:50 the commit `5000ea6`: L2 built behind switches at 0 (the journal's section, decisions 112 and 113, the tuning's and the
+  scenarios' README). 19:52 the final films rendered (fourteen, one call) and looked at: the thigh, the sweep from behind.
+- 19:53 to 19:54 **L2 switched on in the files** (decision 114), the push matrix's default rules decision 96's, the 21 scenarios
+  into `Scenarios\`: 68 unit tests, the suite 258 of 259, against `l1_front` 197 the same, 41 changed, 21 new; baseline `l2_legs`.
+  19:55 each changed scenario run with one switch at a time put back (`Saved\Sweeps\l2_which`): the follow 26, the right foot
+  first 8, the stance after any flinch 2, the struck leg 1, more than one 4.
+- 19:56 to 20:09 every table on the files (`docs/recon/living/l1_breath_runs.ps1 -Settings "l2_on="`): the check set of seven
+  tools OK (the matrix 160 of 160 by decision 96, the knockdowns 8 of 8, the stand 150 and 143, the pulls 93 of 93, the scorecard
+  6 within and 11 outside, the compliance table), the stands with a viewer (150, 90), pressed (149, 90), held by one hand (146)
+  and by two (149). 20:10 the journal's "L2 switched on", the page of L2 with the owner's answers under films 1 to 5 and "waits
+  for your look" under 6 to 13.
+
 ## For the owner's look
 
-(Filled as the window goes; the films are on the page of L2, https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu.)
+The films are on the page of L2, https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu; each line is one switch or one figure that
+the owner's word changes.
+
+| # | What | Where to look | What was decided meanwhile, and how it is turned back |
+| --- | --- | --- | --- |
+| 1 | The left thigh struck from the front, 60 N*s: the right foot steps back and the struck leg follows it; the body stays 26 cm back. The owner had asked for "a half-step back with the left foot" | Film 6 | On. The struck leg stepping first took seven steps (its muscles are weak from the blow), so it steps second. A "no" is `balance.follow_step` for this case, or a rule for the thigh to be found |
+| 2 | A kick under the left knee from behind: the knee gives to 65 degrees, the struck leg steps forward, the other foot follows; the stance is gathered (the feet had stayed 38 and 37 cm apart) | Film 7 | On: `reactions.knee_give`, `balance.leg_step`, `balance.regroup_always` |
+| 3 | A kick at the left shin from the front: two steps for nine, the stance gathered | Film 8 | On: `balance.leg_step` |
+| 4 | The sweep at the left ankle from behind: the struck leg sets itself down, the other follows; the support knee still bends to 55 degrees (58 before; the owner: "the right leg gave at the knee") | Film 9 | On. The knee is not solved; whether it disturbs is the owner's to say |
+| 5 | The sweep at the left ankle from outside: not changed. The foot that "jerks up and down" is the right one, in the air for half a second and down with 4.9 kN; stepped at once it cost a command jump of 583 N*m (the limit is 439) | Film 10 | Left as it was. Leave it to the soft legs after L8, or look further now? |
+| 6 | A light blow into the left thigh from behind, 40 N*s: the knee bends 28 degrees for a tenth of a second (7 before), no step. A kick at the back of the knee itself (film 7) shows the buckle plainly | Film 11 | On. Is that enough for a light blow into the thigh, or should the leg give more? (`reactions.knee_give_full_ns`, `knee_give_s`) |
+| 7 | A hard blow there, 120 N*s: the body falls by a rule (70 N*s or more from behind at the knee), as a blow of 35 N*s to the head fells it; by its weight alone it did not fall | Film 12 | On: `reactions.knee_fell_from_ns` 70; 0 turns the fall off and leaves the knee that gives |
+| 8 | Pushed sideways into a wall with 200 N*s: stands, the stance gathered (a fall with 95 J before) | Film 13 | On: `balance.regroup_always` |
+| 9 | "It should catch its balance with its feet" (the push into the back): accepted as it is by the owner, left to the soft legs. Two things built for it are in the code at 0 (`balance.follow_quick_s`, `balance.chosen_step_carry`), with what they cost | Film 3 | The first requirement of the soft legs; the order after L8 is decision 106's to confirm |
+| 10 | Two blows of 30 N*s 0.4 s apart: no fall, by the owner's last word; the rule that fells is built and 0 (`reactions.second_blow_within_s` 0.8 was the film's) | Film 5 | "For the time being": to look at again when the soft legs come |
+| 11 | C46's figures were proposals. Measured: the feet end 0.1 to 2.6 cm from the stance's width (the proposal 4) and up to 6.5 cm fore and aft (the proposal 5; the regrouping step leaves anything under 8 alone) | The films' ends | Proposed: fore and aft 8, as the regrouping step's tolerance; or the tolerance down to 5, which adds small steps |
+| 12 | The step begins 0.11 s after the blow, where a person's foot lifts at 0.20 s or later (C10). The owner: "at once is better" | Films 1, 3 | The delays (L2's step 8) are the next stage of this window, with a film of their own |

@@ -35,9 +35,9 @@ FILMS = [
      'Полушаг назад здесь к месту?'),
     ('Шаг от толчка', 'l2_two_chest', 'Два удара в грудь подряд, по 30 Н·с через 0,4 с',
      'После первого удара тело только отклоняется; после второго левая шагает назад на 34 см и через полторы секунды возвращается.',
-     'После первого удара правая нога шагает назад на 18 см; второй удар приходит, когда она только встала, и тело падает назад. Правило по вашему слову: второй такой удар, пришедший, пока тело ещё ловит равновесие после первого (в пределах 0,8 с), валит.',
-     'На то, как тело идёт вниз после второго удара.',
-     'Так тело должно падать после второго удара?'),
+     'После первого удара правая нога шагает назад на 18 см; второй удар приходит, когда она только встала. Тело принимает его в этой стойке, левая нога встаёт рядом, тело остаётся в 25 см позади. Не падает (ваш ответ 29 ноября: «Без падения»; правило падения от второго удара построено и выключено).',
+     'На то, как второй удар застаёт тело сразу после шага.',
+     'Решено: без падения.'),
     ('Удары по ногам', 'l2_thigh_front', 'Левое бедро спереди, 60 Н·с',
      'Правая нога шагает назад на 18 см и через секунду возвращается на прежнее место.',
      'Правая нога шагает назад на 18 см, ударенная левая сразу делает полушаг назад следом. Тело остаётся в 26 см позади.',
@@ -81,6 +81,16 @@ FILMS = [
 ]
 
 
+# What the owner said of a film on 29 November 2026 (decision 113); the films without an entry wait for the owner's look.
+ANSWERS = {
+    'l2_chest_30': '«Да», и о шаге, начатом сразу: «Да, сразу лучше».',
+    'l2_chest_80': '«Да».',
+    'l2_back_40': '«Нужно ещё раньше и вторая должна следовать за первой ногой быстрее, как когда человека толкнули. Сейчас он как будто просто делает шаг. А должен как бы ловить равновесие ногами после толчка.» Решено вами: принять как есть и довести мягкими ногами после L8.',
+    'l2_face_20': '«Да».',
+    'l2_two_chest': '«Должно упасть», затем о падении: «Давай пока оставим как сейчас!», и на уточнение: «Без падения».',
+}
+
+
 def esc(text):
     return html.escape(str(text), quote=True)
 
@@ -100,11 +110,14 @@ for index, group in enumerate(groups, 1):
         if g != group:
             continue
         number += 1
+        said = ANSWERS.get(pair)
+        closing = ('<p class="said"><span>Ваш ответ 29 ноября</span> {}</p>'.format(esc(said)) if said
+                   else '<p class="ask"><span class="open">Ждёт вашего взгляда</span> {}</p>'.format(esc(ask)))
         cards.append('''<figure class="card" id="film-{n}"><video controls muted loop playsinline preload="metadata" src="{src}"></video>
 <figcaption><p class="num">Лента {n}</p><h3>{title}</h3>
 <dl><div><dt>Сейчас</dt><dd>{now}</dd></div><div><dt>Проба</dt><dd>{trial}</dd></div><div><dt>Куда смотреть</dt><dd>{look}</dd></div></dl>
-<p class="ask">{ask}</p></figcaption></figure>'''.format(n=number, src=data_uri(os.path.join(PAIRS_DIR, pair + '.mp4')), title=esc(title), now=esc(now),
-                                                      trial=esc(trial), look=esc(look), ask=esc(ask)))
+{closing}</figcaption></figure>'''.format(n=number, src=data_uri(os.path.join(PAIRS_DIR, pair + '.mp4')), title=esc(title), now=esc(now),
+                                         trial=esc(trial), look=esc(look), closing=closing))
     sections.append('<section id="g{i}"><h2>{title}</h2><div class="grid">{cards}</div></section>'.format(i=index, title=esc(group), cards=''.join(cards)))
     links.append('<a href="#g{i}">{title}</a>'.format(i=index, title=esc(group)))
 
@@ -139,11 +152,16 @@ dt {{ color:var(--muted); font-weight:500; }}
 dd {{ margin:0; max-width:78ch; }}
 @media (max-width: 560px) {{ dl div {{ grid-template-columns:1fr; }} }}
 .ask {{ margin:0; font-weight:600; }}
+.said {{ margin:0; color:var(--muted); }}
+.said span, .ask .open {{ display:inline-block; margin-right:8px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); font-size:12.5px; font-weight:600; color:var(--fg); }}
+.ask .open {{ border-color:var(--accent); color:var(--accent); }}
+.note {{ margin:0; max-width:78ch; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }}
 </style>
 <main>
 <header>
 <h1>Живое тело, L2</h1>
 <p class="lede">Ноги: шаг от толчка и стойка. Тринадцать лент из двух половин. Слева тело как сейчас (те же ленты, что вы уже видели), справа проба с новыми ногами; подписи СЕЙЧАС и ПРОБА стоят в кадре. Удар на всех лентах приходит в начале второй секунды. Под каждой лентой написано, что сделало тело в каждой половине, куда смотреть и один вопрос.</p>
+<p class="note">Состояние на ночь 29 ноября. На ленты 1–5 вы ответили, ответы стоят под ними. Ленты 6–13 ждут вашего взгляда. Правая половина каждой ленты включена в файлах по вашему поручению работать автономно: каждое решение — один переключатель, который возвращается одной правкой, если вы скажете «нет».</p>
 <nav>{links}</nav>
 </header>
 {sections}
