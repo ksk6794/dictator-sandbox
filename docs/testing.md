@@ -8260,6 +8260,9 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   never falls (0 J), with the fall from a crouch off it gains 28.5 J, with the watch or the holds off the same 25.2: the fall's own, as
   falls gain (the knockdowns by hand 32.1 J), under the scenarios' 40 J. The command jumps over 439 N*m at step landings in 7 of 21, as
   before.
+- **The stands on three seeds on the window's last code** (`stands.ps1 -Label w5_final`): with a viewer at 70 cm 150 and 93 at the first
+  attempt, pressed with 300 N 149 and 91, held by one hand 149 and 33, by two 148, the knockdowns by hand 8 of 8 (32.1 J, 0.40 cm): every
+  figure as at `w5_fix4`.
 - **The stand with movable furniture around the falls on the window's last set** (`getup-stand.ps1 -PropsFile
   Tools\stand_furniture_props.json -Only floor -Floor 50`): 50 of 50 end standing, 48 at the first attempt.
 - **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
