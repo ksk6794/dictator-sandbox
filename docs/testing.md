@@ -8145,6 +8145,23 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   session's checks (`session_checks.ps1 -NoSuite`): the walk 18 of 18, the takes 3 of 3, the room's route 10 of 10, the self-test 15 of
   15, the grab's demo; in the room's route and the self-test the look goes to the player's head. Switched on; the suite on the files has
   every hash of the `-Tune` run; baseline `w5_r5l`. Film pair `Saved\Films\w5_r5_look\pair.mp4` (quarter camera, 0 on the left).
+- **C22's period: the idle clip read at a wandering pace (`poses.idle.rate_wander`), built and kept at 0** (every hash of `w5_r5l` at 0).
+  The stance's sway repeated with the idle clip's loop (period 7.60 s, correlation 0.99; a person's has none). The scorecard's 62 s stand
+  (`natural.ps1 -Quick`): at 0.3 a period of 23.0 s (correlation 0.70) and the centre of pressure 13.3 mm/s; at 0.5 no period, 13.9 mm/s
+  (a person's 6 to 12); at 0.5 with `poses.idle.sway_weight` 0.7, C22 within all three limits (11.7 mm/s, 3.3 mm side to side, no
+  period); with `poses.idle.weight` 0.7 instead a period again. On the whole set with 0.5 and 0.7 (`w5_c22`): every scenario that begins
+  standing moves (214 of 225), `measure_stand` fails as it holds the period on purpose, `fear_threat_rises` and `grab_pull_standing` fail
+  with the head and the stance elsewhere at the blow; the 93 pulls 81 (the twelve on the head grab nothing: the tool measures where the
+  head is before the pull and the head is no longer there); the knockdowns by hand 7 of 8 (one at rest after 3.7 s); the stand 149 and
+  146, with a viewer 150 and 98, pressed 148 and 88, held by one hand 148 and 39, by two 146 and 2; 64 knockdowns at four strengths, the
+  head over 3.2 m/s in 7 against 5. Kept at 0: a sway that varies is R9's (variation by physics, every table on three seeds), and the
+  tables and the pull tool, which assume a stance in one phase, go with it.
+- **The owner's 21 recordings in the headset (24 to 26 November) replayed on the session's set** (`recording-report.ps1 -Name "vr_*"`,
+  after decision 92): 151 hits; every replay ends standing and every fall in them gets up; the most energy gained 11.9 J, nothing in the
+  world or in itself; the replays end elsewhere than the sessions did (the body has changed since). The largest command jump is over C25's
+  439 N*m in 6 of 21 (516 to 680 N*m), every one at a step's landing in a run of steps under a person's hits (calf or thigh); with every
+  switch the window turned on set back to 0 (`-Tune`) the same in 7 of 21, 680 the largest: the stepping's own jumps under a person's
+  hands, not the window's; for R4 (decision 15's limit is set there).
 - **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
   when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
   `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s

@@ -160,4 +160,11 @@ looked at before a behaviour is called natural.
   C7 better. While it ran the idle's wandering clock written (`poses.idle.rate_wander`, for C22's period; the tuning file left alone
   until the runs ended). 03:38 decision 92 taken, the look on with 0.5 s; build, 68 tests; the suite on the files with every hash of the
   `-Tune` run (the idle clock at 0 neutral with it); baseline `w5_r5l`; the session's five checks pass, the look at the player's head in
-  the room's route and the self-test; film pair `w5_r5_look`. 03:43 the documents; `LINKS OK`.
+  the room's route and the self-test; film pair `w5_r5_look`. 03:43 the documents; `LINKS OK`. 03:44 committed, `c0f921f`. The
+  session's page: the look.
+- 03:45 to 04:01 C22's period: the scorecard at three settings of the idle's wandering clock (0.5 with the clip's sway at 0.7 brings C22
+  within); the whole set with it (`w5_c22`) moves every standing scenario and fails the pull tool's head grabs, `measure_stand` and two
+  more; kept at 0 for R9. While it ran: the fall's head (`fall.head` alone measured before, C14 worse), C29's log (steps land 20 to 43 cm
+  short: a gait, R4's) and the desktop's part (walking and verbs for a desktop session, M4's rest) read and left.
+- 04:01 to 04:03 the owner's 21 recordings of the headset replayed on the session's set: all end standing; the command jumps over 439
+  N*m at step landings are there with the window's switches off as well.
