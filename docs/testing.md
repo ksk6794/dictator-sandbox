@@ -8197,6 +8197,19 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   The check set and `stands.ps1` on the files (`w5_fix2`): every tool passes, the scorecard every row as at `w5_r6w1`, the stand on three
   seeds 150 and 143, with a viewer 150 and 93, pressed 149 and 91, held by one hand 149 and 33, by two 148, the knockdowns by hand as
   before. Baseline `w5_fix2`.
+- **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
+- **R7's first question: how much of the world's pull the led get-up needs** (the stand on three seeds with `-Tune`, nothing changed in
+  the files). On the files (`checks_w5_fix2`): 150 of 150, 143 at the first attempt, the world's pull while getting up 1.12 body weights
+  in the mean (C2's limit 0.10), C19 12 of 162 attempts given up (7.4%) and no pose held over 1.0 s, C27 within 45 degrees and 30 cm in
+  148 of 150. The carry's caps at 1.5 body weights instead of 2 (`getup.carry_max_weights`, `carry_max_up_weights`): 150 and 139, the
+  pull 1.06, C19 10.6% and two poses held over a second (2.98 s), C27 144; at 1.0: 150 and 139, the pull 0.93, C27 111 of 150; the
+  spring at 200 N/m a kg instead of 400 (`carry_n_per_m_per_kg`): 149 and 134, the pull 0.86, C19 15.7%, eleven poses held over a second.
+  Each step down of the world's share costs first attempts and the get-up's form while the muscles stay as they are: R7's authority comes
+  down after R4's legs carry more, as its plan has it. Nothing taken.
+- **The desktop's verbs, as they are** (M4's part 5): the hands tool makes them by composition (a click sends a hand to the crosshair, G
+  holds the hands open, a hand that closes on the body holds it, and the camera's move drags or yanks with it); the grab's demo (`play.ps1
+  -Demo -Grab`) takes hold, pulls and lets go. Not built: the verb table's slap key, the punch's wind-up, the push key, and walking on the
+  desktop (input to settle with the owner; the headset has its own).
 - **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
   when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
   `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s

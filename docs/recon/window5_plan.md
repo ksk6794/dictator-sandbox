@@ -187,4 +187,8 @@ looked at before a behaviour is called natural.
   once, the tilt's test along the trunk's front-back line (logged: the doubling tips the pelvis back, 173 to 174 degrees from the
   trunk's forward; a forward-only test failed both belly punches), the counts reported and expected by four scenarios. Build, 68 tests;
   the suite against `w5_r6w`: the eight hold scenarios move, all pass. 04:51 the check set and the stands on the files running. 05:03
-  every figure as at `w5_r6w1`; build, 68 tests, the suite with the check set's hashes; baseline `w5_fix2`; `LINKS OK`.
+  every figure as at `w5_r6w1`; build, 68 tests, the suite with the check set's hashes; baseline `w5_fix2`; `LINKS OK`. 05:06
+  committed, `4c80ad8`.
+- 05:06 to 05:12 the step landings' strengths read (eased in and out already: the jumps are R4's sorting of N2's); the ten-minute stand
+  on the session's set (passes); the desktop's verbs read as they are and written down; R7's first question on the stand of three seeds
+  (the carry's caps at 1.5 and 1.0, its spring at 200): every step down of the world's share costs first attempts and form; nothing taken.

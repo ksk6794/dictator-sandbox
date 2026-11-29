@@ -316,7 +316,8 @@ the owner wants it (decision 54 put R3 before it).
    headset's movement checked without a person in the room with the table (`play.ps1 -Demo -Walk -Room`), a take in the headset that puts
    the player back (decision 86), the session's set switched on; the yank, the pull along and the throws standing, lying and
    rising in the suite, a hand that holds counted as an input of the energy watch (the throws' 40 J), the pull along failing on purpose
-   until R4. Left of item 5: the desktop's verbs and locomotion, part 4's things in the hand, part 6 in the headset.
+   until R4. Left of item 5: on the desktop the slap key, the punch's wind-up, the push key and walking (the grab and what moving while
+   holding does are there: `play.ps1 -Demo -Grab`), part 4's things in the hand, part 6 in the headset.
 6. **The toes, yes or no** (N8 D, decision 8), so that R4's new tables are measured on the asset that stays. **Decided on 29
    November (night) under the owner's delegation: no** (decision 88); the ankle's range goes to R4.
 7. **R4**, the soft upright body, with a new baseline and new tables (the pull table and the sweep table among them, decision 40);
