@@ -8250,7 +8250,8 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   (the belly hold placed, then the fall) still reach for the floor as they fall. And how close the holding hands come to their points
   (`face_hold_gap_min_cm`; `belly_hold_gap_min_cm`, the farther of the two hands at each moment; the hand's body to its point; every
   hash kept): the face holds 7.4 to 10.8 cm, the belly holds 7.8 to 10.2; `hit_head_30_stands` and `strike_punch_belly_steps` expect at
-  most 15 cm.
+  most 15 cm. The curl's cover is R10's and already measured (C34): `strike_kick_torso` covers the trunk with the forearms 0.3 and 0.8
+  cm from it, and now expects the trunk's cover with both within 5 cm (all four expectations fail with `behaviour.belly_curl` 0).
 - **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
   window switched things on: 1270 runs and files with the same hashes, 496 changed, 3 missing (the belly punch renamed, in the suite, the
   scorecard's set and the check set), 13 new (the five grab scenarios of M4 and their copies); every tool's verdict OK, the same in 19 of

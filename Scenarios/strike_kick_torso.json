@@ -73,7 +73,10 @@
     "max_body_penetration_cm": 2.0,
     "knockdowns": 0,
     "measures": {
-      "control.behaviour.belly_curls": { "min": 1 }
+      "control.behaviour.belly_curls": { "min": 1 },
+      "control.behaviour.covers.0.place": { "equals": "trunk" },
+      "control.behaviour.covers.0.gap_left_cm": { "max": 5 },
+      "control.behaviour.covers.0.gap_right_cm": { "max": 5 }
     }
   }
 }
