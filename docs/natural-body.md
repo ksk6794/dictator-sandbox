@@ -252,10 +252,10 @@ November; the figures are in `docs/testing.md`. "Put off" is decision 103: back 
 | 2.2 | A blow off the axis turns the body | Met: 4.7 degrees | | |
 | 2.3 | A blow that is seen is met | Off in the files | | L7, the guard only (C11's brace waits with the soft body) |
 | 2.4 | The body does not return to the pose it had | Not | "It would rather step back than try to return" | L2 (C46) |
-| 2.5 | Blows add up | Partly | Not shown | Shown at the start of L1 (decision 108) |
+| 2.5 | Blows add up | Partly: 30 and 30 N·s into the chest 0.4 s apart, no step after the first, two after the second | "More or less; after the first blow a step back with one foot, after the second it may fall, by the blow's strength". A blow to the face followed by one to the belly: "looks natural" (29 November, L1's films) | L2 (decision 109) |
 | 2.6 | The aftermath shows | Partly: the hand 1.2 s at the face | The palm 2 to 3 s on the place | L3 (C41) |
 | 2.7 | It turns to a blow it did not see | Met, by the neck | | |
-| Place: the face, the jaw | A hand to the place | Met within 10 cm | The wrong hand from the right; the palm must touch | L3 (C41) |
+| Place: the face, the jaw | A hand to the place | Met within 10 cm | The wrong hand from the right; the palm must touch. The face from the front at 20 N·s, shown again on 29 November (decision 109): "looks natural, but a half-step back can be made" | L3 (C41); the half-step a proposal for L2's table |
 | Place: the back of the head | A hand to the place | Not | "Take hold of the back of the head" | L3 (C41) |
 | Place: the chest | A step | Partly | A quick step back, and stay there | L2 (C45, C46) |
 | Place: the belly, the solar plexus | Doubled over, the hands at the place | Met within 10 cm | The elbows stick out forward; the palms must lie on it | L3 (C42) |
@@ -263,7 +263,7 @@ November; the figures are in `docs/testing.md`. "Put off" is decision 103: back 
 | Place: the side, the back, the shoulder | Bending to the hurt side, a hand to it | Not | The side, the small of the back and the shoulder look natural; a half-step forward after a push between the shoulder blades | Accepted; the half-step in L2 |
 | Place: the forearm, the hand | Withdrawal | Partly | Natural | Accepted |
 | Place: the thigh | The leg gives, the weight goes to the other | Not | From outside natural; from the front a half-step back with that leg | L2 (C46) |
-| Place: the knee, the shin, a sweep | Buckling, a fall from a strong sweep | Not: it stands them | The stance is not restored, a "dance of the legs", a knee that gives | L2 (C46); a kick that fells stays C30's |
+| Place: the knee, the shin, a sweep | Buckling, a fall from a strong sweep | Not: it stands them; 40 N·s into the thigh from behind bends the knee 7 degrees | The stance is not restored, a "dance of the legs", a knee that gives. The thigh from behind, shown again on 29 November (decision 109): "struck hard right under the knee a living person's leg can buckle, and one can lose one's balance and fall; struck lightly it can buckle too, with a slight loss of balance and no fall" | L2 (C46, and the knee that gives with its fall, FR-64); C30's other kicks and the sweep table stay after L8 |
 | 3.1 | It fights for its balance first | Met | | L2 changes when |
 | 3.2 | The fall starts passive; the arms are in place by 0.5 to 0.65 s | Not | | L5 |
 | 3.3 | Not a plank | Partly: backward the knees fold to 90 degrees, the pelvis at 3.2 to 3.3 m/s | Backward "good" | L5 for falls forward by hand |
@@ -271,7 +271,7 @@ November; the figures are in `docs/testing.md`. "Put off" is decision 103: back 
 | The head | C15, C16 | Not: 50% and 63% of falls, 4.16 m/s by hand | | Bounds of L5 |
 | 3.5 | The arms brake and give | Not | "Soften the fall with the arms" | L5 (C48) |
 | 3.6 | A knocked-down body falls limp | Not | The knockdown is "good"; the palms to the face on the floor | Dropped; C44 in L3 |
-| 3.7 | At furniture it folds over it and takes hold | Partly | Not shown | Shown at the start of L1 (decision 108) |
+| 3.7 | At furniture it folds over it and takes hold | Partly: it folds over the table and slides to its knees (the head on the tabletop at 3.2 m/s); pushed sideways it leans a thigh on the table's edge and stands; no hand takes hold | The falls onto the table and the chair: "natural". Sideways into the table: "more or less; it would be more natural if it touched the tabletop with both hands; now it is like a flexible spring that sprang back". "The chair and the table should have moved" (29 November, L1's films) | L5: the hands to the surface it falls toward (decision 109, FR-63) |
 | 3.8 | The end of a fall | Met | | |
 | 3.9 | It falls the way it was sent | Met | | |
 | 4.1 | It comes to before it rises | Partly: it lies 1.6 to 2.0 s whatever felled it (`getup.rest_s` 1.5) | "Good", said of each get-up as a whole | Not judged apart; C44 asks how long a knocked-down body lies |
@@ -296,12 +296,12 @@ November; the figures are in `docs/testing.md`. "Put off" is decision 103: back 
 | 5.10 | It breaks free of a hold | Partly | Not reviewed | The rest of M4 (C28, C29, C35) |
 | 6.1 | Everything rests on the floor | Met | | |
 | 6.2 | The lying pose is a person's | Not by the list: the fall's pose, mirrored, the knees 42 cm up | "It lies well" | Accepted |
-| 6.3 | It mends an awkward lie | Not | Not shown | Shown at the start of L1 (decision 108) |
+| 6.3 | It mends an awkward lie | Not: sitting slumped against the chair it does not change its pose in 6 s; rolled onto its side by a hand that carried its arm across, it stays as it was left | Both: "natural". Against the chair: "after hard falls pain is worth showing; it looks down, it would be more natural to look at who pushed it" (29 November, L1's films) | Accepted as it lies; the pain shown in L3 (decision 109, FR-62) |
 | 6.4 | Alive: breath, small motions, the eyes | Not: still 7.1 s | Breath alone, chosen of four | L1 (C51) |
 | 6.5 | A lifted arm comes down braked | Met: 0.33 s for free fall's 0.26 | | |
 | 6.6 | Heavy to move | Partly | | No work |
 | 6.7 | An answer to a light touch | Partly: none under the covers' thresholds | Not chosen | No work |
-| 6.8 | At a wall and furniture | No measure | Not shown | Shown at the start of L1 (decision 108) |
+| 6.8 | At a wall and furniture | Three falls at a wall and three at the furniture filmed: backward it slides down the wall and sits (the head on the wall at 1.4 m/s); forward the head meets the wall at 1.7 m/s; pushed sideways it leans on the wall, then takes seven steps and falls, the muscles adding 95 J; at the chair the first get-up is given up | The falls: "natural". After them: the pause before the get-up is empty ("show that it hurts, or get up without the pause"); after the face against the wall "take hold of the face with the hands"; at the wall "the legs slid apart, the balance was lost and it fell"; the get-up at the chair "the bottom first, without the hands" (29 November, L1's films) | L2 (the legs at the wall), L3 (the pain), L6 (the pause, the get-up at the chair); decision 109 |
 
 ## Human reference figures
 

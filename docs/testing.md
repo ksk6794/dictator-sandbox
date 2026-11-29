@@ -8592,6 +8592,58 @@ this was run).
 With that the seven questions of the reading are answered (14:35 to 15:06). The section's heading time is the reading's; the
 commits are `2fd04fd`, `915b59f`, `d1371fe`, `074d246`, `4d2c1f2`, `b498c81`, `23bda7b` and the one that carries this line.
 
+### L1, step 0: the films of what the owner had not seen (29 November, 15:27 to 16:10; decisions 108 and 109)
+
+The owner present; no code changed (the code of `fb93c07`, the documents of `211bc66`). The first run of the engine of the living
+body's first part: the rows of the audit that had been closed by a figure alone, filmed and put to the owner one question a film,
+natural or not. The scripts: `docs/recon/living/make_l1_films.py` (the scenario files and the list go to
+`Saved\Recon\living\l1_scenarios`) and `build_l1_page.py` (the page); the runs `Saved\Films\l1_*`; the page
+https://claude.ai/artifact/8mDC6BXRsdcDTuTHomATbC. Twenty-three candidates were rendered in one call of `Tools\film.ps1 -Films`
+(3722 pictures, about four minutes, four processes), three of them again for a better camera; twelve were shown. Read first:
+`docs/pitfalls.md`, falls and the get-up; measuring, runs and tests.
+
+**The scenes.** The room of the stand (`Specs/rooms/getup_room.json`: 600 by 500 cm, the table at the origin, the chair behind it,
+both fixed). The body faces +y; a blow of 200 N·s on the chest (`spine_04`) at 3 s sends it at a thing 70 to 75 cm away; each fall
+was run as a session has it (`"get_up": true`) and with the body left where it fell. Two blows are impulses at a body's centre of
+mass, as the audit's. The awkward lie on the floor is a scripted hand with the grab on that takes the left forearm of a body laid
+on its back, carries it across the chest to the floor on the other side and lets go.
+
+| Film | What the body did | The owner |
+| --- | --- | --- |
+| 1. Forward onto the table (the blow into the back) | Falls with its chest on the table, the head on the tabletop at 3.19 m/s, slides to its knees, lies 2.55 s, gets up at the first attempt in 2.20 s; 9.4 J from the muscles | "Yes, the fall looks natural. But the get-up comes with a delay, and at the start of the get-up there is also the odd unnatural jerk" |
+| 2. Sideways into the table (the blow from the right, the table at its left) | Does not fall: leans a thigh on the table's edge, three steps (two recovery, one regrouping), upright by 6.1 s | "More or less, but it would be more natural if it touched the tabletop with both hands. Now it is like a flexible spring that sprang back from the sideways blow against the table" |
+| 3. Backward onto the chair | Sits down on the floor with its back against the chair (the chest first; the head not struck); lies 1.82 s; the first attempt given up after 1.8 s ("the body is held up"), the second stands in 2.40 s, 9.3 s after the blow | "Yes, the fall itself looks natural. But for some reason it did not manage to get up at the first try. The get-up is also delayed, and at its start there is the same jerk as everywhere in a get-up. The get-up itself looks unnatural: the bottom rose first, and it somehow rose without the help of its hands. It would be more natural to help itself with its hands as it gets up. And, I do not know whether it belongs here: the chair and the table should have moved under such a blow" |
+| 4. Backward at a wall | The head meets the wall first, at 1.39 m/s; the body slides down it and sits; lies 1.74 s; up at the first attempt in 2.43 s | "Yes, the fall is natural. But between 'fell' and 'began to get up' there is a pause. For more naturalness it should show that it hurts, or get up without that pause" |
+| 5. Sideways into a wall (the wall at its right) | Leans on the wall and stands (Standing at 3.90 s); at 4.49 s a regrouping step is asked for; a stagger of 2.4 s with seven steps (five recovery), Falling at 6.89 s, 3.9 s after the blow, 94.7 J from the muscles; lies 1.49 s, up in 3.20 s | "The blow itself looks natural, but all that comes after does not: its legs slid apart, the balance was lost and it fell" |
+| 6. Forward into a wall | The head meets the wall at 1.66 m/s; the body slides down onto its knees, tips onto its back, lies 2.87 s, up at the first attempt in 3.20 s | "The blow looks natural, but after such a blow the more natural reaction is to take hold of the face with the hands, to show pain" |
+| 7. An awkward lie at the chair (film 3's fall, the body left down) | Sits slumped against the chair, the head hanging, the knees up; at rest 1.12 s after the fall; no pose changes in the 6 s of the film | "Yes, more or less natural. But here too, after hard falls pain is worth showing. Also it looks down: it would be more natural to look at who pushed it" (no viewer was in the scene) |
+| 8. An awkward lie on the floor (the arm carried across) | The body rolls after its arm onto its side and stays as it was left; at rest 0.2 s after the hand lets go | "Yes, it looks natural. But the hand's grip looks wrong: the grip should be on a part of the ragdoll (an arm, a shoulder, a leg), and here it is just a fist beside the ragdoll's arm" |
+| 9. Two blows into the chest, 30 and 30 N·s, 0.4 s apart | Leans after the first (no step: Flinch, Standing at 3.36 s); the second finds it leaning: the capture point 16.7 cm outside the support, a step back, a regrouping step a second later | "More or less; after the first blow it could make a step back with one foot, and after the second it may as well fall (better decided by the blow's strength)" |
+| 10. The face at 20 N·s, the belly at 50 N·s 0.6 s later | A hand to the face; after the second it doubles over, both hands to the belly, four steps | "Yes, it looks natural" |
+| 11. The face from the front at 20 N·s (the audit's `au_hit_face_20`, not spoken of on the day's first review) | As measured then: the head 20.6 cm, a hand to the face, a look, no step | "Looks natural, but a half-step back can be made" |
+| 12. The thigh from behind, under the knee, 40 N·s (the audit's `au_hit_thigh_back_40`) | The knee bends 7 degrees; no step | "If struck hard right under the knee, a living person's leg can buckle and one can lose one's balance and fall. At a light blow it can buckle too, with a slight loss of balance, but without a fall" |
+
+**What came of it** (decision 109; FR-62 to FR-64; the audit's rows 2.5, 3.7, 6.3 and 6.8 and two of its places in
+`docs/natural-body.md`; a dated note under L2, L3, L5 and L6 of `docs/active-ragdoll.md`). Every fall itself, at the table, the
+chair and a wall, and both ways of lying awkwardly are natural to the owner as they are: nothing is built for them. What is not
+natural is what comes after a fall and beside it: an empty pause before the get-up, no sign of pain after a hard fall or the face
+against a wall (L3, L6); hands that do not lean on the tabletop (L5); the get-up at the chair (L6); the legs at the wall, the step
+after a blow that follows another, the knee that should give (L2). Two things are beside the body: the furniture of the films' room
+is fixed, and a fall at furniture is filmed in the room whose table and chair have mass from now on; the player's hand as it holds
+an arm reads as a fist beside it (the visible hand closes its fingers around what a grab holds, decision 81, and that is what the
+film shows: with the rest of M4).
+
+**Measured beside the films, not shown.** The other candidates (`Saved\Films\l1_*`): sideways into the chair the body leans on it
+and stands, as at the table; pushed backward over a box of 20 kg it turns over the box and lies on its front (the head at 3.13
+m/s); a leg carried across the other straightens the lying body; a body laid on a side tips onto its back (as R2's step 9 found);
+three blows of 15 N·s into the face 0.3 s apart, and the chest from the front then from the right at 40 N·s, are stood with two and
+three steps. The fall sideways into the wall is a defect whatever the eye says: a regrouping step asked of a body that a wall holds
+ends in a fall with 94.7 J from the muscles (40 is a fall's limit); it is L2's, with its scenario.
+
+**A slip of this step.** The first films of the lying body used the camera `quarter`, 4.3 m from a point at chest height: a body
+on the floor is about 70 pixels wide of 1280. Three films were rendered again with a camera of their own. A film of a body
+that lies is framed for the floor, not for a body that stands.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

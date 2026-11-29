@@ -947,6 +947,11 @@ not. The film's scenario has no get-up, and the breath goes on under a cover, wh
 lying body's 40: both are filmed before the switch. At 0 and at 2.5 the cost fell on the pressed and the held stands (three more
 held bodies stay down).
 
+**Step 0, done on 29 November (decision 109; `docs/testing.md`, "L1, step 0").** Twelve films, one question each. The falls at
+the table, the chair and a wall and both awkward lies are natural to the owner as they are. What is not is placed under L2 (the
+legs at a wall, a blow that follows another, the knee that gives), L3 (pain shown after a hard fall or a knock), L5 (the hands
+on the tabletop) and L6 (the empty pause before a get-up, the get-up at the chair), each as a dated note at the part's end.
+
 ### L2. The legs: the step and the stance
 
 **The owner:** after 30 N·s into the chest "a quick step back, as if trying to keep its balance"; after 80 N·s "a step back: after
@@ -1024,6 +1029,19 @@ step's choice; a rule for the struck leg is new. The regrouping stops at `balanc
 held to the baseline's (C1). Arms raised by L3 and L7 change step counts (the first hand to the face took a blow's 4 steps to 7,
 the hands at the belly 6 to 9), so C45 and C46 are measured again after those parts.
 
+**Found by the owner's look at L1's films (29 November, decision 109), for this part's plan** (`docs/testing.md`, "L1, step 0";
+FR-64). Three things the owner called unnatural are the legs'. *The wall:* pushed sideways into a wall 75 cm away with 200 N·s the
+body leans on it and stands, and 1.5 s later the regrouping step is asked for with the wall against its side: seven steps in 2.4 s,
+a fall, and 95 J from the muscles (the limit of a fall is 40); "the legs slid apart, the balance was lost and it fell". A stance
+gathered beside a thing that holds the body is a case of item 4 (`l1_wall_side`, the film's scenario, becomes one of L2's). *Two
+blows:* after 30 N·s into the chest "a step back with one foot", and after a second 0.4 s later "it may fall; better decided by
+the blow's strength": today no step after the first and two after the second (`l1_two_chest`); after 20 N·s into the face "a
+half-step back can be made". Both are proposals for decision 96's table, set on L2's films. *The knee:* "struck hard right under
+the knee a living person's leg can buckle, and one can lose one's balance and fall; struck lightly it can buckle too, with a slight
+loss of balance and no fall"; today 40 N·s into the thigh from behind bends the knee 7 degrees and no step comes. The knee that
+gives, and the fall from a hard blow under it, are item 5's now (the plan's placement, for the owner to correct: decision 106 had
+put every kick that fells after L8; C30's other kicks and the sweep table stay there).
+
 ### L3. The hands at the struck place
 
 **The owner:** after a blow to the jaw from the right "it raises its left hand, which looks unnatural; it would be more natural if
@@ -1093,6 +1111,18 @@ would still pass with a palm on the place: C41 to C43 need a measure of their ow
 it is aimed at and cannot read 0). Today's arm misses a placed target by 5.9 to 8.6 cm under its own weight (N2's measure), which a
 palm that presses with 20 N at most has to live with. No hold answers a grab of its own arm today. C44's hold has no rule yet for
 a command, a new hit or fear, and the body lies only 1.6 to 2.0 s before it gets up.
+
+**Found by the owner's look at L1's films (29 November, decision 109), for this part's plan** (`docs/testing.md`, "L1, step 0";
+FR-62). The place the hands take hold of is also one the world struck. After the face against a wall (the head at 1.7 m/s): "the
+more natural reaction is to take hold of the face with the hands, to show pain"; after a fall backward at a wall (the head on the
+wall at 1.4 m/s): "between 'fell' and 'began to get up' there is a pause; it should show that it hurts, or get up without that
+pause"; of the body left sitting against the chair: "after hard falls, too, pain is worth showing; it looks down, it would be more
+natural to look at who pushed it". So the floor step holds a place hurt by the body's own fall as it holds one hurt by a blow:
+the controller is told of the world's contacts as of a hand's (`OnBodyHit`; `control.fall` has every touch and its speed), and
+which touch is hard enough is set on the films (a proposal: the head at 1.4 m/s or more; the pelvis of a fall backward was not
+named). The pause it fills is L6's to shorten where nothing is shown. The film of the body against the chair had no viewer: decision
+93's watch is shown on that pose, with a viewer, among this part's films of the floor. A blow to the face followed by one to the
+belly (the hand to the face, then both to the belly) the owner called natural as it is.
 
 ### L4. A struck part moves in every state
 
@@ -1199,6 +1229,16 @@ body is part of how it comes to rest, and an arm sent to the floor is an arm tak
 the get-up): item 7's rule is measured on both. R3's 96 more falls are read by `docs/recon/r3/falls.py`; the command that makes
 them is not kept there.
 
+**Found by the owner's look at L1's films (29 November, decision 109), for this part's plan** (`docs/testing.md`, "L1, step 0";
+FR-63). The falls onto the table, onto the chair and at a wall the owner called natural as they are, and they are not rebuilt.
+One thing is this part's: pushed sideways into the table (200 N·s, the table 70 cm away) the body leans a thigh on its edge and
+stands, and "it would be more natural if it touched the tabletop with both hands; now it is like a flexible spring that sprang
+back from the sideways blow against the table". The placement of the hands therefore takes the surface the body is falling toward,
+a tabletop or a wall as the floor (what the fall senses of things beside the floor is read in the code in this part's plan), and `l1_table_side` is one of this part's films beside
+the seven falls. "The chair and the table should have moved under such a blow": the room of the films has them fixed
+(`Specs/rooms/getup_room.json`); this part's films at furniture are made in the room whose table and chair have mass
+(`Specs/rooms/movable_room.json`, 30 and 5 kg).
+
 ### L6. The get-up's start
 
 **The owner:** each get-up is good, "but at its start it bends its arms to a right angle at chest level very abruptly, with a jerk:
@@ -1239,6 +1279,18 @@ measured on 27 November, before the matcher, and are the step to the body's own 
 goes from the thigh to the shoulder in 279 ms (`docs/natural-body.md`), about 2 m/s, so C49's 1.0 m/s is set again on the film,
 and a second added to today's 3.2 s is held against C21's 4.2. The body watches the player only while it lies: the watch is let go
 as the get-up begins.
+
+**Found by the owner's look at L1's films (29 November, decision 109), for this part's plan** (`docs/testing.md`, "L1, step 0";
+FR-62, FR-63). The jerk was seen again in every get-up of the films ("the same jerk as everywhere"). Two things are new. *The
+pause:* the body lies 1.5 to 2.9 s between the fall and the get-up, with nothing in it: "it should show that it hurts, or get up
+without that pause". What is shown is L3's; where nothing is shown, the rest before a get-up (`getup.rest_s` 1.5) is tried
+shorter, on a film of two halves and on the stand (pitfalls, falls and the get-up: a short rest sent a body up again before it
+lay still, seven times). *The get-up at the chair:* sitting against the chair the body gave its first attempt up ("the body is
+held up"), and the second "looks unnatural: the bottom rose first, and it somehow rose without the help of its hands; it would be
+more natural to help itself with its hands". That is a clip begun 0.8 s in, by the matcher, for a body that sits: the order of the
+limbs at a start that is not the clip's first frame, and hands that push on the floor or on the thing, are this part's, with the
+film `l1_chair_back` as its left half. Decision 95 had accepted the get-up apart from its start on films of the open floor; the
+chair is where that no longer holds.
 
 ### L7. The guard of the face
 
@@ -1303,7 +1355,7 @@ stand on three seeds, grab pulls, films and videos, overlays, the scorecard. Add
 
 ## 10. Decisions for the owner
 
-The decisions, 1 to 108 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
+The decisions, 1 to 109 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
 choice: the table was half of this file). It was moved whole, no row reworded, and a new decision is written there. Where a
 document or a comment in the code says "`docs/active-ragdoll.md`, decision N" or "section 10", it means that register.
 
