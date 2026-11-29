@@ -8355,6 +8355,15 @@ The second session was started with the first one's `-Record` name and wrote its
 above are from the log, which was kept). `play.ps1` now records a person's session under a free name when the one given is taken
 (a name taken: `<name>_b`, then `_c`), and says so; the demos keep their fixed names.
 
+**The third session, 10:33 to 10:36, with the refusal felt** (recorded as `Saved\Recordings\vr_29nov_b` by the new rule; its log beside it). 16,414
+frames, both controllers tracked in all of them. X reached the body four times and was refused each time: three times "getting up",
+0.6, 1.1 and 2.0 s after a get-up had begun, once "standing". The lying body's window for X is near nothing after a blow: it covers
+the struck place for 3 s (refused: covering, hence the session page's "not earlier than 3 s"), lets the cover go and begins to get up
+0.5 s later (three falls of the session; 1.8 s in a fourth). Where the player's hands had pulled it down by the collarbones (four falls,
+the pelvis 20 to 22 cm under its standing height), it lay afraid with the player near for 6 to 15 s until A told it `get_up`: there X
+would have been taken. A was pressed ten times (two refused, standing), B twice. Five get-ups were given up to blows and kicks of 11 to
+87 N*s, each a fall from a crouch.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
