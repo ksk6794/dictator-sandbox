@@ -80,6 +80,10 @@ def strike_lying(effector, bone, from_side, t=5.0):
 for name, effector, bone, from_side in (('l3_kick_lying_belly', 'foot_right', 'spine_02', True), ('l3_kick_lying_thigh', 'foot_right', 'thigh_l', True),
                                         ('l3_kick_lying_groin', 'foot_right', 'pelvis', False), ('l3_fist_lying_belly', 'hand_right', 'spine_02', False)):
     write(name, 16.0, [impulse(3.0, 'head', FRONT, 50), strike_lying(effector, bone, from_side)], body=UP)
+# FR-62, a head that meets the world hard in a fall: felled by 200 N*s into the chest from the front (it falls on its back),
+# from behind (on its front), from the right (on its side); and 300 N*s from the front.
+for name, way, ns in (('l3_fall_back', FRONT, 200), ('l3_fall_front', BEHIND, 200), ('l3_fall_side', FROM_RIGHT, 200), ('l3_fall_back_300', FRONT, 300)):
+    write(name, 14.0, [impulse(3.0, 'spine_04', way, ns)], body=UP)
 # FR-18, a hand from outside on the arm that would hold: the suite's yank of the left forearm (the grip closes at 4.0 s and
 # holds 0.75 s), and a blow to the jaw from the left 0.1 s later: the left hand is the one of the blow's side, and it is held.
 GRAB = [{"t": 0, "type": "console", "command": "Sandbox.Tune effectors.hand.grab=1"},

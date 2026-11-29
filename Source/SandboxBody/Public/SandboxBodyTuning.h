@@ -1235,6 +1235,25 @@ struct FSandboxBehaviourTuning
 	 * weight is not taken, nor a place on the trunk's back. It needs palm_hold 1.
 	 */
 	double CoverPalms = 0.0;
+	/**
+	 * L3, FR-62 (the owner, of falls at a wall: "it should show that it hurts, or get up without that pause"): 1: a head that meets
+	 * the world at fall_hurt_from_mps or more while the body falls or lies is held as a knockdown's face is, once the body lies (it
+	 * needs knockdown_face 1 and palm_hold 1).
+	 */
+	double FallHurt = 0.0;
+	double FallHurtFromMps = 0.0;
+	/**
+	 * A hold of the face on the floor is given up when its nearest palm is still further than knockdown_face_give_up_cm from the
+	 * face and has come no nearer (by a centimetre) for knockdown_face_give_up_s (a body that lies against a wall or over furniture
+	 * cannot bring its hands to its face: it reached for 2.5 s with its palms 19 to 36 cm away; a fixed time gave up hands that
+	 * were on their way from 73 cm).
+	 */
+	double KnockdownFaceGiveUpS = 0.0;
+	double KnockdownFaceGiveUpCm = 0.0;
+	/** And given up as well when no palm is that near knockdown_face_reach_s after it began (palms that creep nearer and never arrive). */
+	double KnockdownFaceReachS = 0.0;
+	/** An arm carries the body when the world pushes on its hand or forearm with palm_carry_n or more (a hand that only lies on the floor is pushed on with its own weight, and may be taken). */
+	double PalmCarryN = 0.0;
 	double KnockdownFace = 0.0;
 	double KnockdownFaceAfterS = 0.0;
 	double KnockdownFaceS = 0.0;

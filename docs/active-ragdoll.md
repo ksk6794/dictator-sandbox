@@ -1168,7 +1168,9 @@ was built the same evening behind `behaviour.knockdown_face` (0): both palms on 
 the get-up waiting for it. *Of step 5, the floor,* the palms over a cover of the trunk, the groin and a leg are built behind
 `behaviour.cover_palms` (0); the head's cover is filmed in two variants by tuning its pose (the elbows together with the hands behind the head, and the
 forearms before the face; the pose in the files is today's until the owner chooses); the fists and kicks from a side are trials
-only, and L4's half is not built.
+only, and L4's half is not built. *FR-62, a head hurt by the body's own fall,* is begun behind `behaviour.fall_hurt` (0): the
+trigger is right (a head that meets the world at 1.4 m/s or more) and the hold it arms, the knockdown's, does not answer the
+owner's falls at a wall, where the hands cannot come to the face.
 
 **Found by the reading of 29 November (afternoon), for this part's plan** (`docs/testing.md`, "The plan of the living body read by
 someone who did not write it"). The hand of the blow's side and the hold of the back of the head are two of the four things taken

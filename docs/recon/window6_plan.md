@@ -142,6 +142,9 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   pointer for the next session written. **The state at 23:25:** L2 on (decision 114), L3 built behind four switches at 0 and
   read three times by someone who did not write it (23 findings in all, each put right or written down), twelve films with
   the owner, 25 rows below.
+- 23:27 to 23:34 FR-62 begun (`behaviour.fall_hurt`, 0): the trigger by the head's speed into what it meets; a hold of the
+  face that is given up when no palm arrives; an arm that only lies on the floor may be taken. Nine falls tried: it does not
+  answer the owner's falls at a wall (row 26). All 268 hashes of `l3_floor2`.
 
 ## For the owner's look
 
@@ -174,7 +177,8 @@ the owner's word changes.
 | 22 | L3, after a knockdown by the head: both palms on the face of the body that lies, from 0.3 s after it lies, for 2.5 s; the get-up begins after that (today it lies 1.5 s with its arms by its head and gets up). On its side only the upper arm's hand comes; face down, none | The page of L3, film 7 | `behaviour.knockdown_face` 0. Natural, and is 2.5 s before it gets up the right time (`knockdown_face_s`)? |
 | 23 | L3, a body struck lying: over the cover's pose both palms on a struck belly or groin, one above the other; on a struck thigh the hand that reaches it (today the arms are before the chest: "the hands are in the area of the blow but do not touch the place"). At the belly and the groin they lie on each other 2 to 5 cm from the trunk's shape and do not touch it (the drawn-up thighs are in the way); on the films they read as hands on the place | The page of L3, films 8 to 10 | `behaviour.cover_palms` 0. On the place now? Is one hand on a thigh enough? |
 | 24 | L3, the head's cover on the floor, two variants by tuning the pose (the file's pose is today's): (a) the hands behind the head as today, the elbows brought together before the face (the upper arms forward to the shoulder's limit); (b) the forearms before the face | The page of L3, films 11 and 12 | Neither is in `Config/Tuning/poses.json`. Which one, or neither? The values are in `docs/testing.md`, "The head's cover" |
-| 25 | L3, not built in this window: fists and kicks at a lying body as scenarios of the suite and as films (the trials throw the body a metre), L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
+| 25 | L3, not built in this window: fists and kicks at a lying body as scenarios of the suite and as films (the trials throw the body a metre), L4's half on the floor, the order of limbs in the arbiter |
+| 26 | FR-62, pain shown after a hard fall: begun and not an answer. A head that strikes the floor or a wall at 1.4 m/s or more arms the knockdown's hold of the face; but after the owner's two falls at a wall the body lies with its face down or against the wall and its hands cannot come to its face (given up after 1.5 s, 33 to 39 cm away; nothing at all after the fall backward), and after a plain fall on its back the hands lie 73 cm away and arrive late | No film: nothing presentable. `docs/testing.md`, "FR-62" | `behaviour.fall_hurt` 0. What should show the pain where the face cannot be reached: a hand to the free side of the head, a turn of the body first, or the pause shortened (L6)? | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
 
 ## The next session: where to begin
 

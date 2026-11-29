@@ -165,6 +165,9 @@ struct FSandboxBehaviourView
 	/** L3, C43 (behaviour.cover_palms): covers on the floor over which palms were laid on the struck place (a count), and how many palms in the last. */
 	int32 CoverPalmHolds = 0;
 	int32 CoverPalmHands = 0;
+	/** L3, FR-62 (behaviour.fall_hurt): heads that met the world hard enough in a fall to be held after it (a count), and the fastest of them (m/s). */
+	int32 FallHurts = 0;
+	double FallHurtMaxMps = 0.0;
 	int32 KnockdownFaceHolds = 0;
 	double KnockdownFaceFromS = -1.0;
 	double KnockdownFaceToS = -1.0;
@@ -2061,6 +2064,13 @@ private:
 	 */
 	bool bKnockFacePending = false;
 	double KnockFaceS = -1.0;
+	/** L3, FR-62 (behaviour.fall_hurt): whether the world pushed on the head in the last tick, and how fast the head went then (m/s). */
+	bool bHeadOnWorld = false;
+	FVector HeadVelocityWasCmS = FVector::ZeroVector;
+	/** Faces' holds on the floor given up because no palm came near (behaviour.knockdown_face_give_up_s): a count, the nearest a palm has come in this hold and when it last came nearer. */
+	int32 KnockFaceGivenUp = 0;
+	double KnockNearestCm = -1.0;
+	double KnockNearerS = -1.0;
 	bool bKnockFaceOn = false;
 	bool bKnockPalm[2] = { false, false };
 	double KnockFaceUntilS = -1.0;

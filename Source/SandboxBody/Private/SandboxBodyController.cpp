@@ -9535,7 +9535,10 @@ bool USandboxBodyController::ArmCarries(int32 Side) const
 	for (const FName& Each : Parts[Side])
 	{
 		const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
-		if (Body && SupportImpulseNs.IsValidIndex(Body->InstanceBodyIndex) && !SupportImpulseNs[Body->InstanceBodyIndex].IsZero())
+		// (By how hard: a hand that only lies on the floor is pushed on with its own weight and may be taken; after a fall
+		// backward at a wall both hands lay so, and nothing was held.)
+		if (Body && SupportImpulseNs.IsValidIndex(Body->InstanceBodyIndex) && SupportStepS > 0.0 &&
+			SupportImpulseNs[Body->InstanceBodyIndex].Size() / SupportStepS >= Tuning.Behaviour.PalmCarryN)
 		{
 			return true;
 		}
@@ -9723,6 +9726,8 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 					bKnockFaceOn = true;
 					KnockFaceUntilS = ElapsedS + Life.KnockdownFaceS;
 					++BehaviourView.KnockdownFaceHolds;
+					KnockNearestCm = -1.0;
+					KnockNearerS = ElapsedS;
 					BehaviourView.KnockdownFaceFromS = ElapsedS;
 					BehaviourView.KnockdownFaceToS = ElapsedS;
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: holds its face with both palms on the floor at %.3f s (knocked down at %.3f s)"), ElapsedS, KnockFaceS);
@@ -9735,12 +9740,28 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 		return;
 	}
 	bool bKeep = bLies && bFree && ElapsedS < KnockFaceUntilS && Life.KnockdownFace > 0.5;
+	double NearestCm = TNumericLimits<double>::Max();
 	for (int32 Side = 0; Side < 2 && bKeep; ++Side)
 	{
 		if (bKnockPalm[Side])
 		{
 			bKeep = !IsArmHeld(Side) && UpdatePalm(Side, DeltaTime);
+			NearestCm = PalmRun[Side].GapCm >= 0.0 ? FMath::Min(NearestCm, PalmRun[Side].GapCm) : NearestCm;
 		}
+	}
+	// A hold whose palms cannot come to the face is given up (the body lies against a wall or over furniture), and the get-up
+	// waits no longer: the nearest palm still far, and no nearer for a while.
+	if (KnockNearestCm < 0.0 || NearestCm < KnockNearestCm - 1.0)
+	{
+		KnockNearestCm = NearestCm;
+		KnockNearerS = ElapsedS;
+	}
+	if (bKeep && NearestCm > Life.KnockdownFaceGiveUpCm && Life.KnockdownFaceGiveUpS > 0.0 &&
+		(ElapsedS - KnockNearerS >= Life.KnockdownFaceGiveUpS || (Life.KnockdownFaceReachS > 0.0 && ElapsedS - BehaviourView.KnockdownFaceFromS >= Life.KnockdownFaceReachS)))
+	{
+		bKeep = false;
+		++KnockFaceGivenUp;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: gives up holding its face at %.3f s: no palm came within %.0f cm of it"), ElapsedS, Life.KnockdownFaceGiveUpCm);
 	}
 	if (bKeep)
 	{
@@ -10705,6 +10726,31 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		}
 	}
 	// L3, C44 (behaviour.knockdown_face): nothing at all while no knockdown waits for its face to be held or has it held.
+	// L3, FR-62 (behaviour.fall_hurt): a head that meets the world fast in a fall is held once the body lies, as after a knockdown
+	// (the same hold: its place on the head is the face's two halves, which the hands can come to; the place that struck is
+	// often the one the head now lies on). Read only until then; nothing at all with the switch at 0.
+	if (Tuning.Behaviour.FallHurt > 0.5 && Tuning.Behaviour.KnockdownFace > 0.5 && Tuning.Behaviour.PalmHold > 0.5)
+	{
+		const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
+		if (HeadBody && HeadBody->IsValidBodyInstance())
+		{
+			const bool bOnWorld = SupportImpulseNs.IsValidIndex(HeadBody->InstanceBodyIndex) && !SupportImpulseNs[HeadBody->InstanceBodyIndex].IsZero();
+			// How fast the head came at what it met: its velocity of the tick before, against the way the world pushes on it (the
+			// whole speed counted a body that slid along a wall at 6 m/s as a head struck at 6).
+			const double IntoMps = bOnWorld ? -FVector::DotProduct(HeadVelocityWasCmS, SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal()) * 0.01 : 0.0;
+			if (bOnWorld && !bHeadOnWorld && IntoMps >= Tuning.Behaviour.FallHurtFromMps && !bKnockFaceOn &&
+				(State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying))
+			{
+				bKnockFacePending = true;
+				KnockFaceS = ElapsedS;
+				++BehaviourView.FallHurts;
+				BehaviourView.FallHurtMaxMps = FMath::Max(BehaviourView.FallHurtMaxMps, IntoMps);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: its head met the world at %.2f m/s at %.3f s: it will hold it once it lies"), IntoMps, ElapsedS);
+			}
+			bHeadOnWorld = bOnWorld;
+			HeadVelocityWasCmS = HeadBody->GetUnrealWorldVelocity();
+		}
+	}
 	if (bKnockFacePending || bKnockFaceOn)
 	{
 		UpdateKnockdownFace(DeltaTime);

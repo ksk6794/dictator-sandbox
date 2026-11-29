@@ -9294,6 +9294,33 @@ and stays 1. (b) *Such a kick throws a body that lies about a metre and rolls it
 places and a fixed camera loses one: the films of the floor stay the ones struck by impulses; films of real kicks need a softer
 foot and a camera that follows, with step 5's rest.
 
+**FR-62, a head hurt by the body's own fall: begun, and not an answer to the owner's cases** (`behaviour.fall_hurt`, 0; 23:27
+to 23:34). A head that meets the world at `behaviour.fall_hurt_from_mps` (1.4 m/s) or more while the body falls or lies arms
+the same hold as a knockdown's (the face in both palms once the body lies): the speed is the head's velocity of the tick
+before against the way the world pushes on it (its whole speed counted a body thrown back at 6 m/s as a head struck at 6
+before it had touched anything). With it two more rules for every hold of the face on the floor: it is given up when its
+nearest palm is still over 5 cm away and has come no nearer for 0.5 s, or is not that near 1.5 s after it began
+(`knockdown_face_give_up_s`, `_give_up_cm`, `knockdown_face_reach_s`); and an arm "carries the body" only when the world pushes
+on its hand or forearm with 60 N or more (`behaviour.palm_carry_n`: a hand that only lies on the floor may be taken). Nine falls
+on the flat hands (`Saved\Sweeps\l3_falls`):
+
+| Fall | The head meets the world at | What is shown |
+| --- | --- | --- |
+| 200 N·s into the chest, on its back | Under 1.4 m/s | Nothing (as today) |
+| 300 N·s into the chest, on its back | 5.9 m/s, the floor | Both arms reach for the face from 73 cm and are 20 to 23 cm from it when the hold is given up after 1.5 s (left to 2.5 s they came to 3 and 6 cm) |
+| Backward into a wall (L1's film; the owner: "a pause; it should show that it hurts") | 5.9 m/s, the wall | Nothing: the body sits slumped with its face down |
+| Forward into a wall (the owner: "take hold of the face with the hands, to show pain") | 5.8 m/s | Both arms reach and are given up after 1.5 s, 33 and 39 cm from the face |
+| Forward onto the table | 3.2 m/s | One arm reaches, given up after 0.5 s, 36 cm away |
+| On its front, on its side, at the chair, sideways into a wall | Under 1.4 m/s, or no fall | Nothing |
+| The knockdowns from the front and a side | 4.7 and 4.2 m/s, the floor | As without this switch (the knockdown arms the hold itself) |
+
+One attempt at the get-up in each as without. So the trigger is right and the hold is not the answer: where the owner asked
+for pain to be shown the body lies with its face down or against something, and its hands cannot come to its face; and after
+a plain fall on its back its hands lie far and arrive late (the arm twice as strong crosses 73 cm in 2.5 s). What would
+answer it is a hand to the side of the head that is free and near, or a turn of the body first; not built. With the switch at
+0: all 268 hashes of `l3_floor2`, and the 29 trials as before (the largest step of a target 86 degrees, a cover's on a body
+that lies face down).
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.

@@ -203,6 +203,12 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_aim_fade_to_deg")), Tuning.Behaviour.PalmAimFadeToDeg);
 		Visitor(FString(TEXT("behaviour.palm_under_arm_cm")), Tuning.Behaviour.PalmUnderArmCm);
 		Visitor(FString(TEXT("behaviour.cover_palms")), Tuning.Behaviour.CoverPalms);
+		Visitor(FString(TEXT("behaviour.fall_hurt")), Tuning.Behaviour.FallHurt);
+		Visitor(FString(TEXT("behaviour.fall_hurt_from_mps")), Tuning.Behaviour.FallHurtFromMps);
+		Visitor(FString(TEXT("behaviour.knockdown_face_give_up_s")), Tuning.Behaviour.KnockdownFaceGiveUpS);
+		Visitor(FString(TEXT("behaviour.knockdown_face_give_up_cm")), Tuning.Behaviour.KnockdownFaceGiveUpCm);
+		Visitor(FString(TEXT("behaviour.knockdown_face_reach_s")), Tuning.Behaviour.KnockdownFaceReachS);
+		Visitor(FString(TEXT("behaviour.palm_carry_n")), Tuning.Behaviour.PalmCarryN);
 		Visitor(FString(TEXT("behaviour.knockdown_face")), Tuning.Behaviour.KnockdownFace);
 		Visitor(FString(TEXT("behaviour.knockdown_face_after_s")), Tuning.Behaviour.KnockdownFaceAfterS);
 		Visitor(FString(TEXT("behaviour.knockdown_face_s")), Tuning.Behaviour.KnockdownFaceS);
@@ -903,6 +909,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmAimFadeToDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_to_deg"), OutError) ||
 		!CheckRange(Behaviour.PalmUnderArmCm, 100.0, TEXT("behaviour"), TEXT("palm_under_arm_cm"), OutError) ||
 		!CheckRange(Behaviour.CoverPalms, 1.0, TEXT("behaviour"), TEXT("cover_palms"), OutError) ||
+		!CheckRange(Behaviour.FallHurt, 1.0, TEXT("behaviour"), TEXT("fall_hurt"), OutError) ||
+		!CheckRange(Behaviour.FallHurtFromMps, 20.0, TEXT("behaviour"), TEXT("fall_hurt_from_mps"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFaceGiveUpS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_give_up_s"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFaceGiveUpCm, 100.0, TEXT("behaviour"), TEXT("knockdown_face_give_up_cm"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFaceReachS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_reach_s"), OutError) ||
+		!CheckRange(Behaviour.PalmCarryN, 2000.0, TEXT("behaviour"), TEXT("palm_carry_n"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFace, 1.0, TEXT("behaviour"), TEXT("knockdown_face"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFaceAfterS, 10.0, TEXT("behaviour"), TEXT("knockdown_face_after_s"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFaceS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_s"), OutError) ||

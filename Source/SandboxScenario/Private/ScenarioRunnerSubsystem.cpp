@@ -3194,6 +3194,8 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("palm_holds"), Behaviour.PalmHolds);
 			BehaviourJson->SetNumberField(TEXT("cover_palm_holds"), Behaviour.CoverPalmHolds);
 			BehaviourJson->SetNumberField(TEXT("cover_palm_hands"), Behaviour.CoverPalmHands);
+			BehaviourJson->SetNumberField(TEXT("fall_hurts"), Behaviour.FallHurts);
+			BehaviourJson->SetNumberField(TEXT("fall_hurt_max_mps"), Behaviour.FallHurtMaxMps);
 			BehaviourJson->SetNumberField(TEXT("knockdown_face_holds"), Behaviour.KnockdownFaceHolds);
 			BehaviourJson->SetNumberField(TEXT("knockdown_face_s"), Behaviour.KnockdownFaceFromS >= 0.0 ? Behaviour.KnockdownFaceToS - Behaviour.KnockdownFaceFromS : 0.0);
 			BehaviourJson->SetField(TEXT("face_hold_hand"), Behaviour.FaceHoldHand == 0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueString>(TEXT("left")))
