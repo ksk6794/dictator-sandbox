@@ -67,6 +67,19 @@ write('l3_cover_head', 16.0, [impulse(3.0, 'head', FRONT, 50), impulse(5.0, 'hea
 write('l3_knock_command', 14.0, [impulse(3.0, 'head', FRONT, 50), {"t": 5.0, "type": "console", "command": "Sandbox.Command get_up"}], body=UP)
 # A blow into the back of a body that lies on its front (knocked down from behind): no palms, the place is on the trunk's back.
 write('l3_cover_back', 16.0, [impulse(3.0, 'head', BEHIND, 50), impulse(5.5, 'spine_02', [0, 0, -1], 60)], body=UP)
+# Step 1 of the plan: a foot and a fist at a body that lies, from a side and from above, in place of impulses (a blow with a
+# place of its own on the body). The body is knocked down from the front (it lies on its back, its head toward -y); the foot
+# or the fist is sent to the struck body where the fall has put it (at_bone), along the world's axes: from +x, the body's
+# left, or from above.
+def strike_lying(effector, bone, from_side, t=5.0):
+    start = [80, 0, 4] if from_side else [0, 0, 70]
+    through = [-6, 0, 4] if from_side else [0, 0, -4]
+    return {"t": t, "type": "effector", "effector": effector, "at_bone": bone,
+            "path": [{"t": 0.0, "location_cm": [220, -100, 40]}, {"t": 0.35, "location_cm": start}, {"t": 0.48, "location_cm": through},
+                     {"t": 0.95, "location_cm": start}, {"t": 1.4, "location_cm": [220, 0, 60]}]}
+for name, effector, bone, from_side in (('l3_kick_lying_belly', 'foot_right', 'spine_02', True), ('l3_kick_lying_thigh', 'foot_right', 'thigh_l', True),
+                                        ('l3_kick_lying_groin', 'foot_right', 'pelvis', False), ('l3_fist_lying_belly', 'hand_right', 'spine_02', False)):
+    write(name, 16.0, [impulse(3.0, 'head', FRONT, 50), strike_lying(effector, bone, from_side)], body=UP)
 # FR-18, a hand from outside on the arm that would hold: the suite's yank of the left forearm (the grip closes at 4.0 s and
 # holds 0.75 s), and a blow to the jaw from the left 0.1 s later: the left hand is the one of the blow's side, and it is held.
 GRAB = [{"t": 0, "type": "console", "command": "Sandbox.Tune effectors.hand.grab=1"},

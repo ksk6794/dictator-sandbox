@@ -450,6 +450,13 @@ into `CLAUDE.md` instead.
 - **A contact between two of the body's own parts is told to both of them.** The palm's press was summed in `OnBodyHit` from either
   side of the pair, so every figure was twice the force and the limit of 20 N acted at 10 (found by a reader who had not written it,
   29 November 2026). Take such a sum from one named side.
+- **An orientation held to a joint's range from near half a turn away lands at either end of the range.** L3's palm on a struck
+  thigh asked the hand to lie across its own forearm; the aim was 150 degrees and more from where the forearm had the hand, the
+  wrist's range held the result at one end in one frame and at the other in the next, and the wrist's target stepped 140 to 154
+  degrees with every figure of the hold still good (29 November 2026). Mending the release first, where the time of the step
+  seemed to point, moved the step into the hold and mended nothing: read the step's time again after every change. An aim far
+  from what the joint can do is faded out before it is held to the range (from 90 degrees, none at 130), and a user that lets a
+  limb go takes such a turn out first.
 
 ## Falls and the get-up
 

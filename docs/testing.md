@@ -9267,6 +9267,21 @@ trials grab before the blow); `give_hand` during the face's hold (it ends the ho
 nothing of this runs with the switches at 0; a console event's tuning does not leak into the next scenario of the same process
 (`UScenarioBatchSubsystem::OpenJob` resets the overrides).
 
+**A foot and a fist at a body that lies** (step 1 of the plan, as trials; 22:36 to 22:50). `make_l3.py` sends a foot from the
+body's side and from above, and a fist from above, to the struck body where the fall has put it (`at_bone`), at 5.7 m/s. Each is
+felt with a place of its own (84 N·s from the foot into a thigh), begins its cover and gets its palms. Two things came of them.
+(a) *A palm on a struck thigh turned the wrist's target over by 140 to 154 degrees in a frame*, first as the palm was let go and,
+with that mended, in the middle of the hold: the hand was asked to lie across its own forearm (the trunk's rule, fingers to the
+body's middle), near half a turn from where the forearm had it, and the wrist's range held it now at one end and now at the
+other. Three changes, each measured on all 29 trials: a hand on a limb lies along its forearm's way, as on the head; an aim more
+than 90 degrees from where the forearm has the hand fades, and from 130 is none (`FSandboxAnimInstanceProxy::PlaceLimbs`); and a
+palm is let go in two parts, its turn taken out over 0.15 s with the palm still in place, then the arm (`UpdatePalmLetting`).
+After them the largest step of a target over the 29 trials is 77 degrees (a cover's own; 94.1 is the suite's) and the largest
+command jump 356 N·m. The low elbow's share down, tried against it (`behaviour.palm_elbow_low_down` 1, 0.3, 0), changed nothing
+and stays 1. (b) *Such a kick throws a body that lies about a metre and rolls it*, the two halves of a film end in different
+places and a fixed camera loses one: the films of the floor stay the ones struck by impulses; films of real kicks need a softer
+foot and a camera that follows, with step 5's rest.
+
 With all four switches on over the suite: on today's hands 265 of 268 (the pull along; `strike_kick_head_knockdown` by its rest,
 5.4 s for 3; and `palm_nape_not_without_switch`, whose premise the switch itself breaks), a palm laid in 35 scenarios, C25 as on
 the baseline (439 N·m, 94.1 degrees); on the flat hands the six, the knockdown's rest, and `protect_hit_lying_groin` by C34's
@@ -9301,7 +9316,10 @@ the lower in contact 0.5 s or more), `palm_held_arm_no_hold` (FR-18: a hand on t
 (94.1 for the knockdown). The suite: **265 of 266**, the 259 older scenarios with the hashes of `l2_legs`, seven new; baseline
 `l3_palm0` (its push matrix is `l2_legs`'s: the default body is the same). With the palms over a cover two more,
 `palm_cover_trunk_lying` (both palms in contact a second or more) and `palm_cover_leg_lying` (the left palm within 3 cm of the
-thigh): **267 of 268**, baseline `l3_floor0` (after the second reading's fixes; `palm_belly_holds` moved with them).
+thigh): **267 of 268**, baseline `l3_floor0` (after the second reading's fixes; `palm_belly_holds` moved with them), and after
+the three changes that the real kicks asked for `l3_floor1` (the 261 scenarios that do not switch the palm on keep their
+hashes; seven of the nine `palm_*` move; the leg's scenario bounds the palm's gap and time, not a contact: the hand now lies
+along the forearm 0.8 cm off the thigh).
 
 **Tried and not kept.** The guard's elbow, down: a target that turns over (pitfalls). The arm of that side to the ear's height:
 out of the elbow's reach. A servo of three times the miss a second from the first tick: it swung the hand past the head. The

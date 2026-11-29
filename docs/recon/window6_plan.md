@@ -124,6 +124,11 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   now ends the hold; the arm under a body on its side is not taken. Two more scenarios `palm_cover_*`; the suite 267 of 268,
   baseline `l3_floor0`; seven films rendered anew. A first look at what the flat hands would cost (one of the six scenarios is
   the grab's reach).
+- 22:36 to 22:50 a foot and a fist at a body that lies (step 1, as trials): they found a wrist's target that turned over by
+  140 to 154 degrees with a palm on a struck thigh; three changes (a hand on a limb lies along its forearm, an aim the wrist
+  cannot make fades, a palm's turn is taken out before its arm is let go): 77 degrees at most over 29 trials. Real kicks throw
+  the body a metre: the floor's films stay the impulses'. The suite 267 of 268, baseline `l3_floor1`; all ten films rendered
+  on the final code. The three changed tabs of the plan's document in step with `dab87ce`.
 
 ## For the owner's look
 

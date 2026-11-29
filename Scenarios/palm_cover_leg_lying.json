@@ -72,8 +72,8 @@
       "control.behaviour.palm_gap_min_cm.0": {
         "max": 3.0
       },
-      "control.behaviour.palm_contact_s.0": {
-        "min": 0.5
+      "control.behaviour.palm_held_s.0": {
+        "min": 2.0
       }
     }
   }

@@ -2017,7 +2017,15 @@ private:
 		double FrameHandNs = 0.0;
 		/** The palm's gap to the struck surface in the last tick (-1: not measured). cm. */
 		double GapCm = -1.0;
+		/**
+		 * Being let go: the hand's turn is taken out first, over 0.15 s with the palm still where it lay (AimShare from 1 to 0), and only
+		 * then is the arm let go to its pose. Let go with its turn, the wrist's target went from one end of its range to the other in a
+		 * frame as the forearm swung back (140 to 154 degrees after a kick at the thigh of a body that lay).
+		 */
+		bool bLetting = false;
+		double AimShare = 1.0;
 	};
+	void UpdatePalmLetting(double DeltaTime);
 	/**
 	 * How much stronger the muscles of an arm that lays its palm are (behaviour.palm_arm_strength at the hold's whole weight, 1 with
 	 * none: exact), for the muscle whose child bone this is; and whether any arm is so, for the tick's push to the muscles.

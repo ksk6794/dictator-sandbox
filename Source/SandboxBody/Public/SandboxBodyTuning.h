@@ -1193,6 +1193,8 @@ struct FSandboxBehaviourTuning
 	double PalmElbowFore = 0.0;
 	/** The pole's share out for a place below the shoulder (the elbow by the side, the forearm across the trunk's front), in place of palm_elbow_out. */
 	double PalmElbowLowOut = 0.0;
+	/** And that pole's share down (1 for the others): little, since an arm that reaches down the trunk to a thigh lies along "down" and its target then turns over. */
+	double PalmElbowLowDown = 0.0;
 	/** Two palms on one place of the trunk lie one above the other: each palm_stack_cm above and below the place, and palm_stack_side_cm to its own side. */
 	double PalmStackCm = 0.0;
 	double PalmStackSideCm = 0.0;

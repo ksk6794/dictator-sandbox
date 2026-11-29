@@ -141,6 +141,7 @@
     "palm_elbow_back": 0.7,
     "palm_elbow_fore": 2.0,
     "palm_elbow_low_out": 1.0,
+    "palm_elbow_low_down": 1.0,
     "palm_stack_cm": 4.5,
     "palm_stack_side_cm": 3,
     "palm_reach_min_share": 0.37,

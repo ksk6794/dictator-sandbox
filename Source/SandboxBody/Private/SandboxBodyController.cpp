@@ -9278,7 +9278,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	const FBodyInstance* Upper = Mesh->GetBodyInstance(Uppers[Side]);
 	const FBodyInstance* Lower = Mesh->GetBodyInstance(Lowers[Side]);
 	SetPalmAxes();
-	if (!Hold.bOn || !Animation || End == INDEX_NONE || !Struck || !Struck->IsValidBodyInstance() || !Hand || !Hand->IsValidBodyInstance() ||
+	if ((!Hold.bOn && !Hold.bLetting) || !Animation || End == INDEX_NONE || !Struck || !Struck->IsValidBodyInstance() || !Hand || !Hand->IsValidBodyInstance() ||
 		!Upper || !Upper->IsValidBodyInstance() || !Lower || !Lower->IsValidBodyInstance() || PalmLocal[Side].IsNearlyZero())
 	{
 		return false;
@@ -9322,7 +9322,8 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		: Hold.bHigh ? Outward * 0.3 - UpWay * 0.5 + Ahead * 0.7 : Outward * 0.1 - UpWay * 0.3 - Ahead * 0.5) * UpperCm;
 	// (A place below the shoulder, on the trunk: the forearm lies across the trunk's front and the hand points to the body's middle,
 	// a little down. Pointed down, with the elbow behind, the forearm met the flank and held the palm 8 cm off the belly.)
-	FVector Along = Hold.bBehind || Hold.bHigh ? Goal - ElbowAbout : -Outward - UpWay * 0.25;
+	// (Only on the trunk: on a limb, a struck thigh, the hand lies along its own forearm's way, as on the head.)
+	FVector Along = Hold.bBehind || Hold.bHigh || !IsTrunkBone(Hold.Bone) ? Goal - ElbowAbout : -Outward - UpWay * 0.25;
 	Along = (Along - Out * (Along | Out)).GetSafeNormal();
 	if (Along.IsNearlyZero())
 	{
@@ -9434,7 +9435,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		const bool bLeft = Side == 0;
 		const FVector Pole = Hold.bBehind ? FVector(bLeft ? 1.0 : -1.0, 0.2, 0.6)
 			: Hold.bHigh ? FVector(bLeft ? Life.PalmElbowOut : -Life.PalmElbowOut, Life.PalmElbowFore, -1.0)
-			: FVector(bLeft ? Life.PalmElbowLowOut : -Life.PalmElbowLowOut, -Life.PalmElbowBack, -1.0);
+			: FVector(bLeft ? Life.PalmElbowLowOut : -Life.PalmElbowLowOut, -Life.PalmElbowBack, -Life.PalmElbowLowDown);
 		Animation->SetLimbBend(End, Pole.GetSafeNormal(), FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
 		FSandboxJointLimits ShoulderRange;
 		FSandboxJointLimits ElbowRange;
@@ -9452,10 +9453,14 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	{
 		Animation->MoveLimbTarget(End, Wrist, nullptr, nullptr, 0.0, 0.0);
 	}
-	Animation->SetLimbEndAim(End, Along, -Out, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side]);
+	Animation->SetLimbEndAim(End, Along, -Out, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], Hold.AimShare);
 	Hold.WristCm = Wrist;
 	Hold.AlongWorld = Along;
 	Hold.PalmWorld = -Out;
+	if (Hold.bLetting)
+	{
+		return true;
+	}
 	// Measuring only.
 	if (GapCm >= 0.0f)
 	{
@@ -9753,22 +9758,42 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 
 void USandboxBodyController::ReleasePalm(int32 Side)
 {
+	// The hold is over for its user from here; the hand's turn is taken out first, then the arm is let go (UpdatePalmLetting).
 	FPalmHold& Hold = PalmRun[Side];
-	const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
-	if (Hold.bPlaced)
+	if (Hold.bPlaced && !Hold.bLetting)
 	{
-		// Let go slowly from the last target, carried with the chest (ReleaseHoldHand), and the hand's turn with it.
-		ReleaseHoldHand(Side, Hold.WristCm, Tuning.Behaviour.PalmReleaseS);
-		if (bHoldReleasing[Side] && Carrier && Carrier->IsValidBodyInstance())
-		{
-			const FQuat Chest = Carrier->GetUnrealWorldTransform().GetRotation();
-			bPalmAimCarried[Side] = true;
-			PalmAimAlongChest[Side] = Chest.UnrotateVector(Hold.AlongWorld);
-			PalmAimPalmChest[Side] = Chest.UnrotateVector(Hold.PalmWorld);
-		}
+		Hold.bOn = false;
+		Hold.bLetting = true;
+		return;
 	}
-	Hold = FPalmHold();
+	if (!Hold.bLetting)
+	{
+		Hold = FPalmHold();
+	}
 }
+
+void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
+{
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		FPalmHold& Hold = PalmRun[Side];
+		if (!Hold.bLetting)
+		{
+			continue;
+		}
+		Hold.AimShare = FMath::Max(Hold.AimShare - DeltaTime / 0.15, 0.0);
+		if (Hold.AimShare > 0.0 && UpdatePalm(Side, DeltaTime))
+		{
+			continue;
+		}
+		// Let go slowly from the last target, carried with the chest (ReleaseHoldHand); the arm's strength goes with its weight
+		// (bPalmAimCarried: a palm's arm being let go, until CarryHoldReleases sees its weight gone).
+		ReleaseHoldHand(Side, Hold.WristCm, Tuning.Behaviour.PalmReleaseS);
+		bPalmAimCarried[Side] = bHoldReleasing[Side];
+		Hold = FPalmHold();
+	}
+}
+
 
 void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 {
@@ -10147,13 +10172,6 @@ void USandboxBodyController::CarryHoldReleases()
 		}
 		HoldReleaseWeight[Side] = WeightNow;
 		Animation->MoveLimbTarget(End, Carrier->GetUnrealWorldTransform().TransformPositionNoScale(HoldReleaseLocal[Side]), nullptr, nullptr, 0.0, 0.0);
-		if (bPalmAimCarried[Side])
-		{
-			// L3: a palm let go keeps its turn, carried with the chest as its point is, while its weight goes.
-			const FQuat Chest = Carrier->GetUnrealWorldTransform().GetRotation();
-			Animation->SetLimbEndAim(End, Chest.RotateVector(PalmAimAlongChest[Side]), Chest.RotateVector(PalmAimPalmChest[Side]), HandAlongLocal[Side], PalmLocal[Side],
-				PalmWristLimits[Side]);
-		}
 	}
 }
 
@@ -10678,6 +10696,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (bKnockFacePending || bKnockFaceOn)
 	{
 		UpdateKnockdownFace(DeltaTime);
+	}
+	// L3: a palm being let go has its turn taken out before its arm is let go (nothing at all while none is).
+	if (PalmRun[0].bLetting || PalmRun[1].bLetting)
+	{
+		UpdatePalmLetting(DeltaTime);
 	}
 	// L3, C43 (behaviour.cover_palms): nothing at all while no cover wants its palms or has them.
 	if (bCoverPalmsWanted || bCoverPalmsOn)
