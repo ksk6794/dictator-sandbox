@@ -8198,6 +8198,10 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   seeds 150 and 143, with a viewer 150 and 93, pressed 149 and 91, held by one hand 149 and 33, by two 148, the knockdowns by hand as
   before. Baseline `w5_fix2`.
 - **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
+- **The whole scorecard on the window's last set** (`natural.ps1 -Label w5_final`, with the stand of 150 falls): 6 criteria within their
+  proposed limits (C7 3.1%, C14 83% by hand and 100% by blows, C17 at rest after 1.87 s, C19 7% of 162 attempts given up, C20 100% and 49,
+  46, 48 at the first attempt, C21 3.2 s), 11 outside (C1 to C5, R4's; C9 and C10, the reflex's delays the owner put off; C15 and C16,
+  the head at the floor; C18, the breath at 0; C22, the sway's period), 9 not measured or not judged.
 - **The commands with a viewer near on the session's set** (`getup-seeds.ps1 -Near 70 -CommandAtS 3`, `w5_c39`, the lying body watching
   the viewer): 150 of 150 stand; on every seed no attempt begun afraid with the viewer near (C33: 0), all 50 lie covered, `get_up` told 3 s
   after the viewer came answered done by all 50, the first motion after it 0.30 s in the median and at most (C39: 0.2 to 1.0 s).
