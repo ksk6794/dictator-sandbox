@@ -9360,6 +9360,32 @@ step of a target 80.6 degrees, the largest command jump 357 N·m): the palm's ho
 scenarios `palm_*` of the suite run on this hand and pass with other hashes; the suite 267 of 268, baseline `l3_weigh` (259
 hashes of `l3_floor2`, the nine moved), 68 unit tests (the generated asset's test knows a shape that only weighs).
 
+**The step of 163 degrees was a blend that changed its way, on either body** (30 November, 00:04 to 00:14). On the flat hands
+`getup_drag_wrists_crouch` had its left upper arm's target turn 162.7 degrees in one frame, 0.1 s after two hands let a
+struggling body go; today's body had 43.3 degrees in the same scenario, earlier. A limb blended by its joints' turns
+(`FSandboxLimbTarget::bJointBlend`: the guard's arm, the fall's catch, the struggle's limbs, the palm's arm) blends each
+joint's turn from the pose's to the solution's by the shorter way between the two. The struggle pulls a hand in to its
+shoulder while the pose has the arm lying out: the two turns of the upper arm were 177 to 180 degrees apart for 0.6 s, and in
+the frame they passed each other's opposite the shorter way became the other one: the blended turn stepped by the weight's
+share of a whole turn (0.45 of 360 degrees). A blend now goes on the way it went in the frame before
+(`FSandboxAnimInstanceProxy::FBlendWay`: what each of a limb's three blends was made of, with the signs used; the shorter way
+on a blend's first frame and while that is the same way, which is the old arithmetic bit for bit; the longer one,
+`FQuat::SlerpFullPath`, once the turns have passed). On today's body one scenario of 268 has other hashes, that one (its
+largest step 43.3 to 29.2 degrees, the neck's now; its largest command jump 228 to 216 N·m; the same states and attempts):
+no other blend in the suite ever changed its way. On the flat hands the largest step of a target is 83.3 degrees
+(`offer_phase_hold`, as on today's body, 81.5), under today's 94.1. The suite 267 of 268, baseline `l3_way`, 68 unit tests.
+
+**What is left between the flat hand and the body** (`Saved\Sweeps\l3_suite_flat` on that code; nothing of it changed):
+
+| What | On the flat hands | Why | What it would take |
+| --- | --- | --- | --- |
+| `struggle_phase_hit`, `struggle_phase_push` | One hit felt as fear, two expected | The second "hit" on today's body is a scripted hand that comes down on the box of the hand it is about to take (the ball, 4.5 cm, onto a box 4.7 cm out of the palm): on the flat hand it lands on nothing | The scenarios expect one |
+| `getup_drag_wrists_rise` | The right hand takes nothing | The scripted hand closes 3 cm over the hand's bone, where the box's surface was; the flat hand's is 3 cm further (it takes both with the grab reaching 5 cm) | The script's hand 3 cm lower |
+| `command_give_hand_rising` | The scripted hand takes the left thigh, not the offered hand | The grab takes the nearest body; the script's point was inside the box (distance 0) and is now nearer to the thigh the offered hand is by | The script's hand on the hand's far side; or the offer held further from the thigh |
+| `getup_roll_left_back` | Rolls onto its front, expected onto its back | Laid on its left side on a thinner hand, the chest faces 85 degrees from level and down, not 74 and up | The scenario's turn about the body's length |
+| C25's largest command jump | 457 N·m, today 439 | The same jump in the same two scenarios (`getup_left`, `hit_chest_200_side_falls`: a calf, 0.32 s after the blow, as the fall begins), 4% larger | Decision 15 lets no part raise it: the jump repaired, or the owner's exception |
+| With the four switches of L3 on | `effector_hit_head` falls; `strike_kick_head_knockdown` rests 5.4 s | The palm on the head of a body that staggers; the face held on the floor (as on 29 November) | L3's own work |
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.

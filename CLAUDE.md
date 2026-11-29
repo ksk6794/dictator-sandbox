@@ -61,8 +61,9 @@ today's hand is a box 6.5 cm thick that cannot lie on anything), a change of the
 owner's decision. Built too, at 0: the face held on the floor after a knockdown (`behaviour.knockdown_face`) and the palms over a
 cover of a struck trunk, groin or leg (`behaviour.cover_palms`); ten films with the owner. Not built: the head's cover with the
 elbows together, L4's half on the floor. Nine scenarios `palm_*` switch the palm on for themselves on the flat hands: the suite
-267 of 268, baseline `l3_weigh` (30 November, 00:03: the flat hand weighs as today's hand, `"weighs_as"` in its spec, so that only
-what a hand touches differs; `docs/testing.md`, "A flat hand that weighs as today's hand").
+267 of 268, baseline `l3_way` (30 November, 00:14: the flat hand weighs as today's hand, `"weighs_as"` in its spec, so that only
+what a hand touches differs, `docs/testing.md`, "A flat hand that weighs as today's hand"; and a limb's blend keeps the way it
+began, which took a step of 163 degrees from an upper arm's target).
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
@@ -215,7 +216,7 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
 
 ## Things that have already bitten
 
-The rest of the list is `docs/pitfalls.md`: 252 entries on 30 November 2026 (273 with the 21 below), grouped by area (the
+The rest of the list is `docs/pitfalls.md`: 253 entries on 30 November 2026 (274 with the 21 below), grouped by area (the
 solver; measuring, runs and tests; muscles, poses and the standing body; falls and the get-up; hands, the grab and blows; the
 session, recordings and the headset; PowerShell, scripts and building; assets, the MetaHuman, maps and lighting), each with when
 to read it. The entries below are the ones that spoil a result in any part without a sign; they are here only, and every

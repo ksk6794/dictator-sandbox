@@ -149,6 +149,10 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   hand given today's weight: a spec's body may weigh as template bodies whose shapes collide with nothing (`"weighs_as"`,
   `SandboxShapes`). On it 64 of 259 scenarios are today's bit for bit and five fail in place of six, four of the six having
   been the weight; C25 still over (457 N·m, 162.7 degrees). The default body keeps all 259 hashes; baseline `l3_weigh`.
+- 00:04 to 00:14 the flat hands' step of 163 degrees found and put right for either body: a blend of two turns that changed
+  its way as they passed each other's opposite (`FBlendWay`). One scenario of 268 moves on today's body; the flat hands'
+  largest step is under today's. What is left between the flat hand and the body is a table in `docs/testing.md`: four
+  scenario scripts and the known jump 4% larger. Baseline `l3_way`.
 
 ## For the owner's look
 

@@ -138,6 +138,12 @@ into `CLAUDE.md` instead.
   type. Every hand became a body of no profile; two scenarios with two holding hands changed their hashes (one hand's impulse 114
   to 724 N*s) and every other kept them. Set a response after `Super::PostInitProperties()`, before any physics body exists
   (`USandboxEffectorComponent::PostInitProperties`).
+- **A blend of two turns by the shorter way steps when the turns pass each other's opposite.** (When a limb or a pose is blended
+  by `FQuat::Slerp` between two turns that both move; 30 November 2026.) A struggling arm's solution stood 177 to 180 degrees
+  from the pose's turn for 0.6 s; in the frame the two passed 180 the shorter way became the other one and the upper arm's
+  target stepped 163 degrees (the weight's share of a whole turn). It showed as C25's largest step on another body and as 43
+  degrees on today's, in one scenario of 268. A blend that lasts keeps the way it began (`FSandboxAnimInstanceProxy::FBlendWay`);
+  a target step that is near the weight times 360 degrees is this.
 - **The engine's `FBodyInstance::OverlapTest` and `GetDistanceToBody` count every shape of a body, whatever the shape's own
   collision setting.** (When a body gets a shape that does not collide; 30 November 2026.) A hand was given the template's box
   for its mass alone (`"weighs_as"`, collision off on that shape) and three capsules to collide with: the solver and the scene

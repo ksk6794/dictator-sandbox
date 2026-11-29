@@ -95,6 +95,7 @@ void USandboxAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 {
 	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
+	++FrameCount;
 	if (const USandboxAnimInstance* Instance = Cast<USandboxAnimInstance>(InAnimInstance))
 	{
 		Bones = Instance->Bones;
@@ -377,9 +378,24 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 		{
 			// The weight blends the turns of the arm's joints from the pose's to the solution's, each in its parent's frame; the bones keep their lengths.
 			const double Share = FMath::Clamp(Limb.Weight, 0.0, 1.0);
-			const FQuat RootTurned = FQuat::Slerp(RootBefore.GetRotation(), RootTransform.GetRotation(), Share).GetNormalized();
-			const FQuat MiddleLocal = FQuat::Slerp(RootBefore.GetRotation().Inverse() * MiddleBefore.GetRotation(), RootTransform.GetRotation().Inverse() * MiddleTransform.GetRotation(), Share).GetNormalized();
-			const FQuat EndLocal = FQuat::Slerp(MiddleBefore.GetRotation().Inverse() * EndRotationBefore, MiddleTransform.GetRotation().Inverse() * EndTransform.GetRotation(), Share).GetNormalized();
+			// Each blend goes on the way it went in the frame before (FBlendWay): the shorter way while that is the same way, which
+			// is the blend as it always was, bit for bit; the longer one once the two turns have passed each other's opposite.
+			FBlendWay& Way = BlendWays.FindOrAdd(Limb.EndMeshBoneIndex);
+			const bool bGoesOn = Way.Frame >= FrameCount - 1;
+			const auto Blend = [&Way, bGoesOn, Share](int32 Which, const FQuat& From, const FQuat& To)
+			{
+				const FQuat FromAs = bGoesOn && (From | Way.From[Which]) < 0.0 ? From * -1.0 : From;
+				const FQuat ToAs = bGoesOn && (To | Way.To[Which]) < 0.0 ? To * -1.0 : To;
+				const bool bLonger = bGoesOn && (FromAs | ToAs) < 0.0;
+				// What goes on is kept as the shorter way would have it on its first frame: the two turns on one side.
+				Way.From[Which] = FromAs;
+				Way.To[Which] = bGoesOn || (FromAs | ToAs) >= 0.0 ? ToAs : ToAs * -1.0;
+				return (bLonger ? FQuat::SlerpFullPath(FromAs, ToAs, Share) : FQuat::Slerp(From, To, Share)).GetNormalized();
+			};
+			const FQuat RootTurned = Blend(0, RootBefore.GetRotation(), RootTransform.GetRotation());
+			const FQuat MiddleLocal = Blend(1, RootBefore.GetRotation().Inverse() * MiddleBefore.GetRotation(), RootTransform.GetRotation().Inverse() * MiddleTransform.GetRotation());
+			const FQuat EndLocal = Blend(2, MiddleBefore.GetRotation().Inverse() * EndRotationBefore, MiddleTransform.GetRotation().Inverse() * EndTransform.GetRotation());
+			Way.Frame = FrameCount;
 			const FVector MiddleOffset = RootBefore.GetRotation().UnrotateVector(MiddleBefore.GetLocation() - RootBefore.GetLocation());
 			const FVector EndOffset = MiddleBefore.GetRotation().UnrotateVector(EndBefore - MiddleBefore.GetLocation());
 			RootTransform.SetRotation(RootTurned);

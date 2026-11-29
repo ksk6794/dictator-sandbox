@@ -124,6 +124,23 @@ private:
 	TArray<FSandboxLimbTarget> Limbs;
 	/** How far the blend from From to To has come, eased: 0 to 1. */
 	double Weight = 1.0;
+
+	/**
+	 * What a joint-blended limb's three blends were made of in the frame before (the root's turn, the middle's and the end's in
+	 * their parents' frames: from and to, with the signs that were used), by the limb's end bone, so that a blend goes on the way
+	 * it began. A blend of two turns takes the shorter way between them; where a solution passes the turn opposite to the pose's
+	 * (a hand pulled in to its shoulder against an arm that lies out), the shorter way becomes the other one, and the blended
+	 * turn stepped by the weight's share of a whole turn in one frame (163 degrees at an upper arm, a struggle let go).
+	 */
+	struct FBlendWay
+	{
+		int64 Frame = -1;
+		FQuat From[3] = { FQuat::Identity, FQuat::Identity, FQuat::Identity };
+		FQuat To[3] = { FQuat::Identity, FQuat::Identity, FQuat::Identity };
+	};
+	mutable TMap<int32, FBlendWay> BlendWays;
+	/** Counts the frames (PreUpdate), for whether what BlendWays holds is of the frame before. */
+	int64 FrameCount = 0;
 };
 
 /**
