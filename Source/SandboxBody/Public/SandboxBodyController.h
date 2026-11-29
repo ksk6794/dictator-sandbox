@@ -861,6 +861,8 @@ public:
 	/** L2 (reactions.knee_give), counts for whoever measures: how many times a knee gave to a blow from behind, and how many such blows felled the body. */
 	int32 GetKneeGiveCount() const { return KneeGives; }
 	int32 GetKneeFellCount() const { return KneeFells; }
+	/** L4, on the floor (reactions.lying_flinch): hits that a lying body felt as a flinch. */
+	int32 GetLyingFlinchCount() const { return LyingFlinches; }
 	double GetMaxHeadHitNs() const { return MaxHeadHitNs; }
 
 	/**
@@ -2383,6 +2385,17 @@ private:
 	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */
 	bool IsKneeGiving() const;
+	/**
+	 * L4, on the floor (reactions.lying_flinch): the hit a lying body gives to now: when, which group and body, how hard and which
+	 * way; how many there were; and whether its weakening is on (a tick past its end, so that the muscles are handed their strength
+	 * once more).
+	 */
+	double LyingFlinchS = -1.0e9;
+	ESandboxMuscleGroup LyingFlinchGroup = ESandboxMuscleGroup::Spine;
+	FName LyingFlinchBone;
+	FVector LyingFlinchNs = FVector::ZeroVector;
+	int32 LyingFlinches = 0;
+	bool IsLyingFlinching() const;
 	/** Where the right foot stood from the left one at the start, in the support's frame, cm. */
 	FVector2D StanceRightFromLeft = FVector2D::ZeroVector;
 	/** A regrouping step: the point the capture point is brought to before the foot lifts and held at while it swings (world x, y, cm). */

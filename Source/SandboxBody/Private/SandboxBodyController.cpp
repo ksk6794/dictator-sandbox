@@ -1445,6 +1445,35 @@ void USandboxBodyController::UpdatePoseTurns()
 			}
 		}
 	}
+	// L4, on the floor (reactions.lying_flinch): the struck part of a body that lies gives way along the hit as a standing body's
+	// does, by the same angle and clock; the flinch's pose itself is a standing body's and is not asked of it.
+	if (State == ESandboxBodyState::Lying && LyingFlinches > 0 && Tuning.Reactions.LyingFlinch > 0.5 && Tuning.Reactions.FlinchRecoveryS > 0.0 &&
+		ElapsedS - LyingFlinchS < Tuning.Reactions.FlinchRecoveryS)
+	{
+		const FSandboxReactionTuning& Reactions = Tuning.Reactions;
+		const double Weight = FMath::Clamp(LyingFlinchNs.Size() / Reactions.FlinchPoseFullNs, 0.0, 1.0) *
+			FMath::Clamp(1.0 - (ElapsedS - LyingFlinchS) / Reactions.FlinchRecoveryS, 0.0, 1.0);
+		const int32 StruckIndex = PoseRig.MeshBoneIndexOf(LyingFlinchBone);
+		const FBodyInstance* Struck = Mesh->GetBodyInstance(LyingFlinchBone);
+		if (Weight > 0.0 && StruckIndex != INDEX_NONE && Struck && Struck->IsValidBodyInstance())
+		{
+			const FTransform Bone = Struck->GetUnrealWorldTransform();
+			const FVector Axis = FVector::CrossProduct(Struck->GetCOMPosition() - Bone.GetLocation(), LyingFlinchNs).GetSafeNormal();
+			if (!Axis.IsNearlyZero())
+			{
+				const FQuat Give(Bone.GetRotation().UnrotateVector(Axis), FMath::DegreesToRadians(Reactions.FlinchGiveDeg * Weight));
+				FSandboxPoseTurn* Existing = Turns.FindByPredicate([StruckIndex](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == StruckIndex; });
+				if (Existing)
+				{
+					Existing->Turn = (Existing->Turn * Give).GetNormalized();
+				}
+				else
+				{
+					Turns.Add(FSandboxPoseTurn{ StruckIndex, Give });
+				}
+			}
+		}
+	}
 	// Anticipation (N5): the flinch's pose before the contact, eased in and out by its own clock. Once the hit's own flinch is on, only
 	// what this one has beyond it is added: the two are the same pose, and laid on each other they asked for twice of it.
 	const double AnticipateExtra = FMath::SmoothStep(0.0, 1.0, AnticipateWeight) - FlinchPoseWeightNow;
@@ -5239,6 +5268,13 @@ double USandboxBodyController::MuscleScale(ESandboxMuscleGroup Group) const
 		const double Recovered = bHit ? FMath::Clamp((ElapsedS - FlinchStartedS) / Tuning.Reactions.FlinchRecoveryS, 0.0, 1.0) : 1.0;
 		return GetUpEase() * FMath::Lerp(Tuning.Reactions.FlinchWeakening, 1.0, Recovered);
 	}
+	// L4, on the floor (reactions.lying_flinch): a body that lies gives at the struck group as a standing one does (1, exactly,
+	// with no such hit).
+	if (State == ESandboxBodyState::Lying && LyingFlinches > 0 && Group == LyingFlinchGroup && Tuning.Reactions.LyingFlinch > 0.5 &&
+		Tuning.Reactions.FlinchRecoveryS > 0.0 && ElapsedS - LyingFlinchS < Tuning.Reactions.FlinchRecoveryS)
+	{
+		return FMath::Lerp(Tuning.Reactions.FlinchWeakening, 1.0, FMath::Clamp((ElapsedS - LyingFlinchS) / Tuning.Reactions.FlinchRecoveryS, 0.0, 1.0));
+	}
 	// A flinch that turns into a stagger keeps its weakening: it fades by its own clock from the hit, so that the
 	// change of state does not hand the hit muscles their full strength back in one step.
 	if ((State != ESandboxBodyState::Flinch && State != ESandboxBodyState::Stagger) || Group != FlinchGroup || FlinchStartedS < 0.0 || FlinchStartedS > ElapsedS)
@@ -7258,6 +7294,11 @@ double USandboxBodyController::KneeGiveScale(FName ChildBone) const
 	return 1.0;
 }
 
+bool USandboxBodyController::IsLyingFlinching() const
+{
+	return LyingFlinches > 0 && ElapsedS - LyingFlinchS <= Tuning.Reactions.FlinchRecoveryS + 0.05;
+}
+
 bool USandboxBodyController::IsKneeGiving() const
 {
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -7841,6 +7882,19 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			GetUpRun.bEased = false;
 			++GetUpView.Hits;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while getting up, at %.3f s"), HitImpulseNs.Size(), *FrameBone.ToString(), ElapsedS);
+			HitImpulseNs = FVector::ZeroVector;
+		}
+		else if (State == ESandboxBodyState::Lying && Reactions.LyingFlinch > 0.5 && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
+		{
+			// L4, on the floor (reactions.lying_flinch): lying, a hit is felt as it is standing: the struck part gives way and its
+			// muscles are weak for a moment, under a cover too. The body does not leave its state for it; what else a hit does to a
+			// lying body (a cover, fear, a get-up put off) is decided where it was.
+			LyingFlinchGroup = FSandboxBodyTuning::GroupOfBone(FrameBone);
+			LyingFlinchBone = FrameBone;
+			LyingFlinchNs = HitImpulseNs;
+			LyingFlinchS = ElapsedS;
+			++LyingFlinches;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while lying, at %.3f s: the struck part gives"), HitImpulseNs.Size(), *FrameBone.ToString(), ElapsedS);
 			HitImpulseNs = FVector::ZeroVector;
 		}
 	}
@@ -10856,6 +10910,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (IsKneeGiving())
 	{
 		// L2 (reactions.knee_give): the leg that gives regains its strength every tick.
+		PushTuningToControls();
+	}
+	else if (IsLyingFlinching())
+	{
+		// L4, on the floor (reactions.lying_flinch): the struck group regains its strength every tick, and once more after.
 		PushTuningToControls();
 	}
 	else if (IsPalmArmStrong())

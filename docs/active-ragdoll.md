@@ -1234,6 +1234,13 @@ chosen and read with that. `getup.hit_back_s` (0.6) gives the pull back already,
 which a hold uses. A press's onset and a grip that closes are hits by the body's own sum, so the pressed and the held stands are
 run with this part.
 
+**As built so far (30 November 2026, night; `docs/testing.md`, "L4's half on the floor, begun"; nothing switched on).** The measure: a run
+lists every blow with the struck body's travel in the 0.2 s after it (`control.blows`). By it a blow from a side moves a lying body
+already: the trunk 0.8 of a standing body's travel, a covered head 0.9, an uncovered lying head 0.65. The cover that gives is built
+behind `reactions.lying_flinch` (0): a lying body's struck group weakens and its struck part gives as a standing body's does in a flinch;
+the head's travel rises to 0.9 and over, and on the films the halves are hard to tell apart. The owner's words were said of blows
+straight into the floor; whether a blow from a side moves the head enough as it is, is asked first.
+
 ### L5. The fall onto the hands
 
 **The owner:** falling to a side, "a real body would try to soften the fall with its arms: try to turn so as to fall on its front

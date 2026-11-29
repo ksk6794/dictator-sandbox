@@ -557,6 +557,13 @@ struct FSandboxReactionTuning
 	 * What the body does then is its weight's: a dip, a step, or a fall when the pelvis sinks. N*s, cm, s, a share.
 	 */
 	double KneeGive = 0.0;
+	/**
+	 * L4, on the floor (decision 101; the owner, of a body struck lying and covered: "the head seems not to move", "the body
+	 * should react to the blow somehow"): above 0.5 a body that lies feels a hit as a standing one does in a flinch: the struck
+	 * group's muscles drop to FlinchWeakening of their strength, a cover's among them, and come back over FlinchRecoveryS, and the
+	 * struck part's joint gives along the hit by FlinchGiveDeg. 0: a lying body has no flinch at all.
+	 */
+	double LyingFlinch = 0.0;
 	double KneeGiveFromNs = 0.0;
 	double KneeGiveFullNs = 0.0;
 	double KneeGiveReachCm = 0.0;

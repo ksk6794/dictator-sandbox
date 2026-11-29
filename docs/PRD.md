@@ -957,7 +957,7 @@ What each part built is added here by date as it is done.
 | L1 | A body that lies breathes | Not begun; built, behind `behaviour.breath` at 0. It begins with the films of the audit's rows closed without the owner's look (decision 108) |
 | L2 | A push into the chest is stepped off, the other foot follows, the stance is gathered; a new baseline and the owner's push table | Built and on since 29 November 2026 (night), under the owner's delegation; eight films wait for the owner ([Status](#status)) |
 | L3 | The hand of the blow's side takes hold of the struck place with its palm, standing and on the floor | Begun on 29 November 2026 (night), nothing on: built behind switches at 0, ten films with the owner; it needs flat hands, the owner's decision ([Status](#status)) |
-| L4 | A struck part moves with the blow in every state | Not begun; built in two halves, on the floor with L3 and while getting up with L6 (the owner's choice of 29 November, afternoon) |
+| L4 | A struck part moves with the blow in every state | Begun on 30 November, on the floor: a measure of the struck part's travel (`control.blows`), by which a blow from a side moves a lying body already (0.63 to 0.93 of a standing body's travel), and the give of a lying body behind `reactions.lying_flinch` (0), which the films hardly show; the owner's look first. Built in two halves, on the floor with L3 and while getting up with L6 (the owner's choice of 29 November, afternoon) |
 | L5 | The fall onto both hands, turned to the floor | Not begun; R3's switches stay at 0 until it lands |
 | L6 | A get-up that starts without a jerk | Not begun |
 | L7 | A guard of the face that reads as one | Not begun |

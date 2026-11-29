@@ -332,7 +332,7 @@ trajectory is played, and both events' `at_bone` and `follow_bone_s` move it: gi
 A grab and its end are events too (`"type": "grab"` and `"release"`, with `bone` and `holder`, the
 hand's name): the body does not feel a hold, it is told of it by the run, which knows both the hands and the
 body. `control.grab_events` counts the grabs, and the expectation `"grab_events": 1` holds the count and that
-what the body was last told is held is what the hands hold of it at the run's end. `control.hit_events` counts the hits, and the expectation `"hit_events": 1` holds the count. A hit is
+what the body was last told is held is what the hands hold of it at the run's end. `control.blows` lists every `impulse` event of the scenario (time, body, N*s, the body's state as it began) with `travel_cm`, how far the struck body's centre of mass went in the 0.2 s after it began (C47; read only), and `control.lying_flinches` counts the hits a lying body gave to (`reactions.lying_flinch`). `control.hit_events` counts the hits, and the expectation `"hit_events": 1` holds the count. A hit is
 one contact that has brought what makes a standing body flinch: a hand that lands and keeps pressing is one, and
 a blow that lands while something is pressing is another.
 

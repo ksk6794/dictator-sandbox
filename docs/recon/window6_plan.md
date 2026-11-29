@@ -158,6 +158,10 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   working tree with every table and taken back: the suite 267 of 268, the matrix, the knockdowns, the stand on three seeds
   and the pulls hold; one figure over a decided bound, the known jump 439 to 457 N·m (row 15). The fifth independent
   reading (the weight and the blend's way): five findings put right. Baseline `l3_scripts`.
+- 00:37 to 00:51 L4's half on the floor begun: a measure of a struck part's travel (`control.blows`); the give of a lying
+  body behind `reactions.lying_flinch` at 0; twelve trials and four films. A lying head struck from a side moves already
+  (row 27). Looked up first and not built: the follow step begun as soon as its foot carries nothing (L2 tried the second
+  foot at once on 29 November: it left the body behind its only foot).
 
 ## For the owner's look
 
@@ -192,6 +196,7 @@ the owner's word changes.
 | 24 | L3, the head's cover on the floor, two variants by tuning the pose (the file's pose is today's): (a) the hands behind the head as today, the elbows brought together before the face (the upper arms forward to the shoulder's limit); (b) the forearms before the face | The page of L3, films 11 and 12 | Neither is in `Config/Tuning/poses.json`. Which one, or neither? The values are in `docs/testing.md`, "The head's cover" |
 | 25 | L3, not built in this window: fists and kicks at a lying body as scenarios of the suite and as films (the trials throw the body a metre), L4's half on the floor, the order of limbs in the arbiter |
 | 26 | FR-62, pain shown after a hard fall: begun and not an answer. A head that strikes the floor or a wall at 1.4 m/s or more arms the knockdown's hold of the face; but after the owner's two falls at a wall the body lies with its face down or against the wall and its hands cannot come to its face (given up after 1.5 s, 33 to 39 cm away; nothing at all after the fall backward), and after a plain fall on its back the hands lie 73 cm away and arrive late | No film: nothing presentable. `docs/testing.md`, "FR-62" | `behaviour.fall_hurt` 0. What should show the pain where the face cannot be reached: a hand to the free side of the head, a turn of the body first, or the pause shortened (L6)? | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
+| 27 | L4 on the floor ("the head seems not to move", "the body should react to the blow somehow"): the films those words were said of struck the lying body straight into the floor. Struck from a side with the same 15 N*s, a lying head rolls over to the side at once on today's body (12 cm in 0.2 s for a standing body's 18; covered 17 cm), and a trunk struck with 50 N*s goes 10 cm for 12.6 and is covered by both hands. The give of a lying body (the struck group weak and the part given, as in a standing flinch) is built at 0: the head then goes 17 cm, and on the films the two halves are hard to tell apart | Four films of two halves, `Saved\Recon\living\l4\pairs` (not on a page yet); `docs/testing.md`, "L4's half on the floor, begun" | `reactions.lying_flinch` 0. First: does a lying head struck from a side move enough as it is? Then L4's floor half is the films' blows, not the body, and its work is the half while getting up (L6) |
 
 ## The next session: where to begin
 

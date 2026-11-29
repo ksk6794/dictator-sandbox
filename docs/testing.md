@@ -9416,6 +9416,31 @@ weighed as by two bodies, or weighed and given to another, in silence (an error 
 to their elements in two orders that differ for a body with both tapered capsules and convex shapes (such a body may not use
 `weighs_as`: an error). After them: 68 unit tests, all 268 hashes of `l3_scripts`.
 
+**L4's half on the floor, begun: a lying head struck from a side moves already; the give is built and the picture hardly differs**
+(`reactions.lying_flinch`, 0; 00:37 to 00:51; `docs/recon/living/make_l4.py`, `Saved\Sweeps\l4`). C47 had no figure for a body
+that lies: the thirty scenarios that strike a lying body push it straight into the floor, and so did the films the owner
+said "the head seems not to move" of. A run now lists every blow and push of its scenario with how far the struck body went
+in the 0.2 s after it began (`control.blows`, read only: all 268 hashes of `l3_scripts`). The same blow from a side, from the
+body's right and its left, on today's body:
+
+| The struck body's travel in 0.2 s | Standing | Lying | Lying covered (0.8 s into the trunk's cover) |
+| --- | --- | --- | --- |
+| The head, 15 N·s | 18.2 and 19.1 cm | 12.1 cm: 0.67 and 0.63 of standing | 16.8 and 16.7 cm: 0.92 and 0.88 |
+| The trunk (`spine_04`), 50 N·s | 12.6 and 12.9 cm | 10.3 cm: 0.82 and 0.79 | 11.7 cm: 0.93 and 0.91 |
+| With `reactions.lying_flinch` 1: the head | - | 17.1 cm: 0.94 and 0.89 | 20.6 and 20.8 cm: 1.13 and 1.09 |
+| With it: the trunk | - | 10.5 and 10.4 cm | 11.2 cm |
+
+So against C47's proposed 0.7 only the uncovered lying head is short, by a little, and a head struck from a side does move:
+on the film it rolls over to the side in 0.1 s on today's body. The switch gives a lying body the standing body's flinch
+without its pose: the struck group's muscles at `reactions.flinch_weakening` (0.3) of their strength, a cover's among them,
+back over `flinch_recovery_s`, and the struck part's joint given along the hit by `flinch_give_deg`; counted in
+`control.lying_flinches`. It lifts the head's travel by 4 to 5 cm and leaves the trunk's where it was (a lying trunk's
+muscles hold little as it is); the largest command jump and target step are the same with it (30 N·m and 32 degrees at the
+head's blows, 146 N·m and 55 degrees at the trunk's). **Four films of two halves, the switch off and on**
+(`Saved\Recon\living\l4\pairs`: the head and the trunk, lying and covered, seen from above the head): the halves are hard to
+tell apart. Not switched on; for the owner the question is the other one, whether a blow from a side moves the head enough
+as it is (`docs/recon/window6_plan.md`, row 27). Not built: the same while getting up (L6's half).
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.

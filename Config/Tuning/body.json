@@ -392,6 +392,7 @@
     "knockdown_head_ns": 35,
     "reflex_delay_s": 0,
     "knee_give": 1,
+    "lying_flinch": 0,
     "knee_give_from_ns": 15,
     "knee_give_full_ns": 80,
     "knee_give_reach_cm": 25,

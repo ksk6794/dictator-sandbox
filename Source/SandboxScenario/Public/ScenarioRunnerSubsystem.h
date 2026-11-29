@@ -101,6 +101,22 @@ private:
 	};
 	TArray<FPush> Pushes;
 
+	/**
+	 * A blow or a push of a scenario and how far the struck body went in the 0.2 s after it began (C47: a struck part moves with
+	 * the blow in every state). Read only.
+	 */
+	struct FBlowTrack
+	{
+		double TimeS = 0.0;
+		FName Body;
+		double ImpulseNs = 0.0;
+		int32 Frame = 0;
+		FVector FromCm = FVector::ZeroVector;
+		double TravelCm = -1.0;
+		FString State;
+	};
+	TArray<FBlowTrack> Blows;
+
 	bool SpawnBody(UWorld& World, FString& OutError);
 	/** Lays the spawned body down before the first step, as `body.laid_deg` asks (FScenarioSpec::bLaid). */
 	void LayBody(USkeletalMeshComponent& BodyMesh) const;
