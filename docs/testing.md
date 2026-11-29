@@ -8211,11 +8211,28 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   during a look or a second strong blow into the belly); the check set (`w5_fix3`) with every run's hashes of `w5_fix2` in the suite, the
   push matrix, the knockdowns, the pulls and the compliance table, the scorecard and every stand on three seeds the same. The baseline
   stays `w5_fix2`.
+- **The night's written claims held against the code and the files** (a reader of its own, the code and the files at `3fe3f0b`). Two
+  defects in the code for the headset, put right: (a) in a headset the player's capsule is told as a viewer too, before the head and under
+  it, and on a near tie the look and the watch took its middle, 80 cm below the head: of the viewers that stand where the nearest one does
+  (within 50 cm over the floor), the highest is looked at now, the head (`NearestViewer`; with one viewer, every scenario of the suite, the
+  same point); (b) the look's 8 N*s was compared with the hit as it is told, at 5 N*s (`flinch_impulse_ns`), so a contact that grows over
+  several frames past 8 never looked: the look now starts once a contact's sum reaches it, as the face hold's does, one look a contact
+  and a blow into it as large by itself another. With them the suite against `w5_fix2` moves 18 scenarios of pushes, presses and holds
+  whose contacts grow past 8 N*s (they now look at who pushes), all pass; the session's checks (`session_checks.ps1 -NoSuite`): the walk
+  18 of 18, the takes 3 of 3, the room's route 10 of 10, the self-test 15 of 15, the grab's demo, the looks in the self-test and the route
+  at the player's head. Wording put right: PRD's row of FR-44 to FR-55 (FR-54, FR-55 and the kick by Y are built and on), decision 85's
+  directions (down, not right), the take's fade (black at once and clearing over 0.3 s, never held black), the face hold's guard (not with
+  a hand the guard holds). The check set and `stands.ps1` (`w5_fix4`): every tool passes; the push matrix, the knockdowns and the
+  compliance table every run with the hashes of `w5_fix2`, the pulls 11 of 101 moved (their grips' contacts now bring a look); the
+  stands on three seeds as before; the scorecard every verdict the same (C14 by hand 86% of 7, C15 by hand 50% of 12, C18's median 2.9
+  s). Baseline `w5_fix4`.
 - **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
 - **The whole scorecard on the window's last set** (`natural.ps1 -Label w5_final`, with the stand of 150 falls): 6 criteria within their
   proposed limits (C7 3.1%, C14 83% by hand and 100% by blows, C17 at rest after 1.87 s, C19 7% of 162 attempts given up, C20 100% and 49,
   46, 48 at the first attempt, C21 3.2 s), 11 outside (C1 to C5, R4's; C9 and C10, the reflex's delays the owner put off; C15 and C16,
   the head at the floor; C18, the breath at 0; C22, the sway's period), 9 not measured or not judged.
+- **Rendering changes nothing with the new behaviours** (`repeatability.ps1 -Name hit_head_30_stands -Runs 3 -IncludeRendered`, the face
+  hold and the look in it): three headless runs and a rendered one identical, and identical to the suite's baseline `w5_fix2`.
 - **The new behaviours repeat** (sweep `w5_repeat`: five scenarios that hold the face and look, hold the belly, curl, watch from the floor
   and give a hand, each 21 times through the queue side by side, 105 runs in 43 s): one pair of hashes a scenario, every run passing.
 - **The commands with a viewer near on the session's set** (`getup-seeds.ps1 -Near 70 -CommandAtS 3`, `w5_c39`, the lying body watching

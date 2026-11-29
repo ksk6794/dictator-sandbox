@@ -201,4 +201,11 @@ looked at before a behaviour is called natural.
   kept on the last point through a hit during a look, a look counted once made) and the record of limbs given the let-go hands; three
   left with switches at 0, written. Build, 68 tests; the suite with every hash of `w5_fix2`; a scenario of two blows a second apart shows
   the head kept turned. 05:38 the check set and the stands running. 05:51 every run of every tool with the hashes of `w5_fix2`, the
-  stands and the scorecard the same.
+  stands and the scorecard the same. 05:52 committed, `3fe3f0b`. 05:52 rendering held to the headless runs (identical, and to the
+  baseline); the scorecard over the window (every row as at its start but C7); the night's written claims given to a reader of their
+  own.
+- 06:00 the claims' reader back: two defects for the headset (the look and the watch could aim at the player's capsule, 80 cm below the
+  head; the look's 8 N*s compared with the hit as told at 5 N*s, so a punch over several frames never looked) and four of wording. Put
+  right; build, 68 tests; the suite against `w5_fix2`: 18 pushes, presses and holds move (they now look), all pass; the session's five
+  checks pass with the looks at the player's head. 06:06 the documents; `LINKS OK`; the check set and the stands running. 06:17 every
+  tool passes, the matrix, knockdowns and compliance with `w5_fix2`'s hashes, 11 pulls moved, the stands the same; baseline `w5_fix4`.

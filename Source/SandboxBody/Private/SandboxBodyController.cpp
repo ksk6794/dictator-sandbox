@@ -6609,6 +6609,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			EventHitNs = FVector::ZeroVector;
 			bEventHitTold = false;
+			bLookContactTold = false;
 			FearContactNs = 0.0;
 		}
 		EventFeltS = ElapsedS;
@@ -6662,13 +6663,22 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			bEventHitTold = true;
 			bEventRiseOver = false;
 			TellEvent(Event);
+		}
+		{
 			// R5 (behaviour.look_at_blow): after a hit an upright body looks toward who struck, the player's head if one is near, else
-			// back along the blow from where it landed, at the head's height. A new hit while it looks turns it to the new one.
-			const FVector BlowWay = Event.ImpulseNs.GetSafeNormal2D();
+			// back along the blow from where it landed, at the head's height. A new hit while it looks turns it to the new one. Once a
+			// contact's sum reaches look_from_ns, as the face hold's does (the hit is told when it reaches flinch_impulse_ns, 5 N*s: a
+			// punch over several frames was told at 5 to 8 and never looked at; the fifth window's reading of its claims), or a blow
+			// into a contact that is as large by itself.
+			const bool bLookContact = !bLookContactTold && EventHitNs.Size() >= Tuning.Behaviour.LookFromNs && (EventHitNs | Felt) > 0.0;
+			const bool bLookBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Behaviour.LookFromNs;
+			const FVector LookNs = bLookBlow ? HitNs : EventHitNs;
+			const FVector BlowWay = LookNs.GetSafeNormal2D();
 			const FBodyInstance* LookHead = Mesh->GetBodyInstance(Tuning.Rig.Head);
-			if (Tuning.Behaviour.LookAtBlow > 0.5 && IsUpright() && Event.ImpulseNs.Size() >= Tuning.Behaviour.LookFromNs && !BlowWay.IsNearlyZero() &&
-				LookHead && LookHead->IsValidBodyInstance())
+			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && IsUpright() && !BlowWay.IsNearlyZero() && LookHead &&
+				LookHead->IsValidBodyInstance())
 			{
+				bLookContactTold = true;
 				FVector Point = FramePointCm - BlowWay * Tuning.Behaviour.LookReachCm;
 				Point.Z = LookHead->GetCOMPosition().Z;
 				FVector ViewerCm;
@@ -6692,7 +6702,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				}
 				LookBlowUntilS = ElapsedS + Tuning.Behaviour.LookDelayS + Tuning.Behaviour.LookHoldS;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
-					bAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), Event.ImpulseNs.Size(), ElapsedS);
+					bAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), LookNs.Size(), ElapsedS);
 			}
 		}
 
@@ -8508,7 +8518,22 @@ bool USandboxBodyController::NearestViewer(double MaxCm, FVector& OutCm) const
 			}
 		}
 	}
-	return BestCm >= 0.0;
+	if (BestCm < 0.0)
+	{
+		return false;
+	}
+	// The point looked at is the player's head: in a headset the player's capsule is a viewer too, standing under the head and told first,
+	// and on a near tie its middle, 80 cm below the head, was taken (the fifth window's reading of its claims). Of the viewers that stand
+	// where the nearest one does, the highest.
+	const FVector Nearest = OutCm;
+	for (const FSandboxSeen& Thing : Seen)
+	{
+		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= 50.0 && Thing.LocationCm.Z > OutCm.Z)
+		{
+			OutCm = Thing.LocationCm;
+		}
+	}
+	return true;
 }
 
 void USandboxBodyController::StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg)

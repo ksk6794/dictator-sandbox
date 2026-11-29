@@ -1932,6 +1932,8 @@ private:
 	bool bLookBlowNextAtViewer = false;
 	double LookBlowNextDueS = -1.0;
 	bool bLookBlowMade = false;
+	/** Whether the contact felt now has started a look already (its sum reached look_from_ns): one look a contact, as one hit a contact. */
+	bool bLookContactTold = false;
 	/** R6 and R10 (behaviour.watch_lying): whether the lying body watches the player now. */
 	bool bWatchingLying = false;
 	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, within the gaze's bounds. */
