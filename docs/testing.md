@@ -9174,29 +9174,30 @@ the head, four bring the box to 0.6 to 1.4 cm with 12 to 37 N (the measure takes
 is then some 3 cm from the skin), and two leave it 5.1 and 6.1 cm away, pressing with 95 and 146 N (`hit_head_30_stands`,
 `effector_hit_head`).
 
-**The trials on the flat hands, the hold off and on** (`Saved\Sweeps\l3_m`, on the code as committed after the reading below;
-the hold 2.5 s on the head, 1.84 s on the trunk).
+**The trials on the flat hands, the hold off and on** (`Saved\Sweeps\l3_all`, on the final code of this window, after both
+readings and the changes that the real kicks asked for; the hold 2.5 s on the head, 1.84 s on the trunk).
 
-| Blow | Hand | The palm's least gap, cm | Within 1 cm, s | In contact, s | Hardest press, N | Steps: off, on | Largest step of a target, degrees |
+| Blow | Hand | The palm's least gap, cm | Within 1 cm, s | In contact with the struck body, s | Hardest press, N | Steps: off, on | Largest step of a target, degrees |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| The jaw from the right, 20 N·s | Right (today: left) | 0.7 | 0.84 | 0.43 | 33 | 0, 0 | 18.1 |
-| The jaw from the left | Left (today: right) | 0.0 | 1.54 | 0.40 | 25 | 0, 0 | 45.2 |
-| The jaw on a diagonal from the right | Right | 0.0 | 1.57 | 1.52 | 22 | 2, 2 | 18.3 |
-| The jaw from the right, 12 N·s | Right | 0.6 | 0.58 | 0.50 | 37 | 0, 0 | 23.5 |
-| The face from the front | Left | 0.5 | 1.26 | 1.34 | 13 | 2, 2 | 15.8 |
-| The back of the head | Left (today: none) | 1.2 | 0 | 0.38 | 41 | 0, 0 | 45.2 |
-| The belly, 50 N·s | Both | 5.7 and 3.9 (the right lies on the belly, the left on the right) | 0 | 0 and 1.30 with the trunk | 23 | 2, 2 | 15.8 |
-| The groin, 50 N·s | Both | 5.2 and 3.1 | 0 | None with the trunk (the hands on each other) | 0 | 2, 2 | 15.8 |
-| While the hand holds: the same blow again, a blow from the other side, 80 N·s into the chest | Right | 0.2 to 0.3 | 0.31 to 0.58 | 0.79 to 1.07 | 33 to 58 | 0, 0, 2 with it and without | 16.2 to 33.4 |
-| A blow to the face and, 1.2 s later, 50 N·s into the belly | Left, then both | 1.4 and 3.0 | 0 | 0.73 and 0.67 | 22 | 4, 9 | 17.6 |
+| The jaw from the right, 20 N·s | Right (today: left) | 0.7 | 0.82 | 0.44 | 33 | 0, 0 | 10.3 |
+| The jaw from the left | Left (today: right) | 0.0 | 1.54 | 0.38 | 26 | 0, 0 | 10.2 |
+| The jaw on a diagonal from the right | Right | 0.0 | 1.56 | 1.51 | 22 | 2, 2 | 18.3 |
+| The jaw from the right, 12 N·s | Right | 0.5 | 0.62 | 0.50 | 35 | 0, 0 | 8.9 |
+| The face from the front | Left | 0.7 | 1.24 | 1.42 | 12 | 2, 2 | 15.8 |
+| The back of the head | Left (today: none) | 1.2 | 0 | 0.38 | 40 | 0, 0 | 16.8 |
+| The belly, 50 N·s | Both | 5.7 and 4.0 (the right lies on the belly, the left on the right) | 0 | 0 and 1.19 | 24 | 2, 2 | 15.8 |
+| The groin, 50 N·s | Both | 5.2 and 3.1 | 0 | None (the hands on each other) | 0 | 2, 2 | 15.8 |
+| While the hand holds: the same blow again, a blow from the other side, 80 N·s into the chest | Right | 0.2 to 0.3 | 0.36 to 0.58 | 0.80 to 1.07 | 33 to 58 | 0, 0, 2 with it and without | 10.3 to 33.4 |
+| A blow to the face and, 1.2 s later, 50 N·s into the belly | Left, then both | 1.5 and 3.4 | 0 | 0.11 and 0 | 7 | 4, 8 | 20.5 |
 | A hand from outside on the left forearm, then a blow to the jaw from the left, or into the belly | None: the arm is held | - | - | - | - | 0, 0 and 2, 2 | 10.2 and 15.8 |
 
-The largest command jump over the trials is 350 N·m (a knockdown from a side; 308 without). A family of 48 second blows (a
-blow to the face or the jaw, then 40, 50 or 60 N·s into the belly or the chest 0.6, 1.2, 1.8 or 2.4 s later): no fall and 157
-steps without the hold, no fall and 154 with it; both hands at the belly in 21 of the 48 where there were 11; the largest
-command jump 408 N·m, the largest step of a target 45 degrees. **The hold moves the balance, though the totals are the same:**
-19 of the 48 take another count of steps with it (8 more, by 5 at most; 11 fewer) and 15 go through another sequence of states;
-the single trial above takes nine steps for four.
+The largest command jump over the trials is 356 N·m (a knockdown from a side; 308 without). A family of 48 second blows (a
+blow to the face or the jaw, then 40, 50 or 60 N·s into the belly or the chest 0.6, 1.2, 1.8 or 2.4 s later): without the hold
+no fall and 157 steps; with it **one fall** (the face, then 40 N·s into the belly 1.2 s later) and 162 steps; both hands at the
+belly in 21 of the 48 where there were 11; the largest command jump 301 N·m, the largest step of a target 38 degrees. **The hold moves the balance:**
+17 of the 48 take another count of steps with it (9 more, by 4 at most; 8 fewer) and 15 go through another sequence of states;
+the single trial above takes eight steps for four. The one fall came and went from build to build of this evening (none, one,
+none, two with the arm at its own strength, one): a marginal case, and still one more than without the hold.
 
 **The face held on the floor after a knockdown** (`behaviour.knockdown_face`, 0; C44; 21:32 to 21:45, the same evening).
 A blow that fells the body by its head arms it; once the body has lain 0.3 s both palms are laid on the face, each 4 cm to its
@@ -9287,6 +9288,10 @@ and stays 1. (b) *Such a kick throws a body that lies about a metre and rolls it
 places and a fixed camera loses one: the films of the floor stay the ones struck by impulses; films of real kicks need a softer
 foot and a camera that follows, with step 5's rest.
 
+**L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
+matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
+the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.
+
 With all four switches on over the suite: on today's hands 265 of 268 (the pull along; `strike_kick_head_knockdown` by its rest,
 5.4 s for 3; and `palm_nape_not_without_switch`, whose premise the switch itself breaks), a palm laid in 35 scenarios, C25 as on
 the baseline (439 N·m, 94.1 degrees); on the flat hands the six, the knockdown's rest, and `protect_hit_lying_groin` by C34's
@@ -9295,7 +9300,7 @@ older measure of how soon a hand is near the groin (the palms come after the pos
 **Against C41 and C42** (proposals but the owner's "the palm on the body" and "2 to 3 s"). The hand of the blow's side: met.
 Held 2.5 s: met. The gap of 1 cm or less: met on the head at its nearest, kept within 1 cm for 0.6 to 1.6 s of the 2.5 (the palm
 comes on over the first second and the hand's heel or fingers meet a round head first); not met at the belly, where the hands lie
-on each other, 3 to 6 cm. Pressing with 20 N or less: not met at the hand's arrival (13 to 58 N at most, smoothed over a tenth
+on each other, 3 to 6 cm. Pressing with 20 N or less: not met at the hand's arrival (12 to 58 N at most, smoothed over a tenth
 of a second; taken back out after). The back of the head: held, 1.2 cm. At the belly the lower palm lies on the trunk (1.30 s,
 23 N) and the upper on the lower.
 
