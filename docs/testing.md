@@ -8364,6 +8364,33 @@ the pelvis 20 to 22 cm under its standing height), it lay afraid with the player
 would have been taken. A was pressed ten times (two refused, standing), B twice. Five get-ups were given up to blows and kicks of 11 to
 87 N*s, each a fall from a crouch.
 
+**`give_hand` from the floor at any moment** (decision 94, the owner's word after the third session; `behaviour.offer_turn_back_cm`
+50). The command now waits out a cover that runs as it is told (a later hit, which covers anew, still ends it), and a get-up under way
+with its pelvis under 50 cm (in the B clip, the first 1.4 s of 3: 14 cm lying, 21 at 0.9 s, 44 at 1.1, 50 at 1.4, 58 at 1.6), or in its
+roll, or a fall, is turned back by the fear's way 0.3 s after the command (`TurnBackGetUp`, the same lowering, given up as `offered`,
+let down over `lower_release_s`) and the hand is offered once the body lies, its 6 s counted from then. Six scenarios:
+`command_give_hand_covering` (told 0.8 s into a 3 s cover of the head: the arm reaches at 4.00 s, as the cover ends; taken, it stands in
+3.79 s at its first attempt), `command_give_hand_rising` (told 1.4 s into a get-up, the pelvis 16 cm up: turned back 0.30 s later, the
+clip runs back, the body lies, reaches at 5.84 s; taken, it stands in 3.72 s), `command_give_hand_rolling` (told in the roll: given up
+0.3 s later, the hand offered, not taken, it gets up after the offer's 6 s), `command_give_hand_falling` (told 0.4 s into a fall from a
+blow of 200 N*s: the hand offered once it lies, until 9.96 s), `offer_wait_cover_hit` (a second blow on the head while the offer waits
+for the cover: interrupted, hit) and `command_give_hand_risen_refused` (told with the pelvis 58 cm up: refused, getting up). With
+`offer_turn_back_cm` at 0 the rising one fails (refused). The suite 230 of 231 (`vr29_offer`): the 225 scenarios of `w5_fix4` with their
+hashes, the fear's lowerings (`command_lowering_up`, `protect_phase_lowering_*`) among them; 68 tests.
+
+An independent reading of the diff (given the code and the requirement, not the account) found three defects, put right: a get-up
+turned back for the hand let the world's pull go over 0.4 s instead of the afraid body's 1.5 (one begun sitting against a chair would
+have dropped) and covered no hit in its fall (`bOfferedGivenUp`); X pressed again while the body rose on a hand already taken turned
+that get-up back under the hand (now refused, getting up); the offer's 6 s ran while it was lowered. And smaller ones: the arm now
+reaches when a cover lets go early (a leg taken hold of), a leg's cover still to begin is waited out, the turn-back waits a reaction
+(it came in the command's tick), and the reason of an at-once give-up names a roll only in a roll.
+
+Found on the way, not changed: a helping hand that keeps the body's hand at one place while the body rises past it holds its arm back.
+With the scenario's hand pulled up to 110 cm and held there 0.6 s more, the clip stood at its end 3 s waiting for a foot 20 to 26 cm off
+and the attempt was given up, and in one run the held arm's target turned over by 161 degrees (`upperarm_l`, C25's measure; the limit
+the give-hand scenarios hold is 110); let go at 80 cm, the body stood at once. Decision 47's helped arm follows the player's hand
+wherever it is: what a person in the headset does (walk along, or stand and hold) is to be seen.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

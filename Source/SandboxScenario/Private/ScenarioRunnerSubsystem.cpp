@@ -3073,6 +3073,7 @@ void UScenarioRunnerSubsystem::Finish()
 				One->SetNumberField(TEXT("pelvis_down_at_s"), Each.PelvisDownAtS);
 				One->SetNumberField(TEXT("head_down_at_s"), Each.HeadDownAtS);
 				One->SetStringField(TEXT("ended"), Each.Ended);
+				One->SetStringField(TEXT("for"), Each.For);
 				Lowerings.Add(MakeShared<FJsonValueObject>(One));
 				// C33: the attempt stops rising when it is turned back (decided), counted from when the player came near.
 				LoweredWithinS = FMath::Max(LoweredWithinS, Each.DecidedS - Each.NearS);
@@ -3123,6 +3124,7 @@ void UScenarioRunnerSubsystem::Finish()
 				One->SetStringField(TEXT("ended"), Each.Ended);
 				One->SetNumberField(TEXT("ended_s"), Each.EndedS);
 				One->SetNumberField(TEXT("pace_min"), Each.PaceMin);
+				One->SetStringField(TEXT("waited"), Each.Waited);
 				Offers.Add(MakeShared<FJsonValueObject>(One));
 			}
 			BehaviourJson->SetArrayField(TEXT("offers"), Offers);

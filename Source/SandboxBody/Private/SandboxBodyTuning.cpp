@@ -144,6 +144,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.offer_arms_nm_per_rad")), Tuning.Behaviour.OfferArmsNmPerRad);
 		Visitor(FString(TEXT("behaviour.offer_damping_s")), Tuning.Behaviour.OfferDampingS);
 		Visitor(FString(TEXT("behaviour.offer_along_deg")), Tuning.Behaviour.OfferAlongDeg);
+		Visitor(FString(TEXT("behaviour.offer_turn_back_cm")), Tuning.Behaviour.OfferTurnBackCm);
 		Visitor(FString(TEXT("behaviour.struggle")), Tuning.Behaviour.Struggle);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
@@ -778,6 +779,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.OfferArmsNmPerRad, 3000.0, TEXT("behaviour"), TEXT("offer_arms_nm_per_rad"), OutError) ||
 		!CheckRange(Behaviour.OfferDampingS, 2.0, TEXT("behaviour"), TEXT("offer_damping_s"), OutError) ||
 		!CheckRange(Behaviour.OfferAlongDeg, 90.0, TEXT("behaviour"), TEXT("offer_along_deg"), OutError) ||
+		!CheckRange(Behaviour.OfferTurnBackCm, 200.0, TEXT("behaviour"), TEXT("offer_turn_back_cm"), OutError) ||
 		!CheckRange(Behaviour.Struggle, 1.0, TEXT("behaviour"), TEXT("struggle"), OutError) ||
 		!CheckRange(Behaviour.Breath, 3.0, TEXT("behaviour"), TEXT("breath"), OutError) ||
 		!CheckRange(Behaviour.BreathRestPerMin, 60.0, TEXT("behaviour"), TEXT("breath_rest_per_min"), OutError) ||

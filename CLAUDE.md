@@ -22,9 +22,10 @@ the rest of the owner's open decisions confirmed or taken (46, 85, 58, 37, 30/31
 verbs in the suite (the yank, the pull along, three throws); the toes decided no (88); R4 begun: the fall decided by a pose (decision
 11, on); R5's hand to the face after a moderate blow (89), both hands to a struck belly (90) and the curl after a strong one (91), on,
 their jumps of C25 put right; a look at who struck (92) and a fallen body that watches the player (93), on; R4's step 2, a relaxed
-tone while upright, built and kept at 0; R6's breath built at 0; the suite 224 of 225 (the pull along fails on purpose until R4; it
-now expects the new behaviours to happen: the counts, the head's turn, the hands' gaps, decision 79's pull), 68 unit tests, baseline
-`w5_fix4`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
+tone while upright, built and kept at 0; R6's breath built at 0; after the owner's three sessions in the headset of 29 November
+(`docs/testing.md`), a refused command felt as two pulses and `give_hand` taken from the floor at any moment (decision 94); the suite
+230 of 231 (the pull along fails on purpose until R4; it expects the new behaviours to happen: the counts, the head's turn, the hands'
+gaps, decision 79's pull), 68 unit tests, baseline `vr29_offer`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
 Everything is driven from the command line. Do not rely on the Unreal Editor GUI.

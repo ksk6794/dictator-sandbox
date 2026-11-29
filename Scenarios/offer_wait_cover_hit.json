@@ -1,0 +1,28 @@
+{
+    "name": "offer_wait_cover_hit",
+    "duration_s": 16,
+    "body": {
+        "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+        "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+        "attached_meshes": [ "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh" ],
+        "control": "active",
+        "get_up": true,
+        "location_cm": [ 0, 90, 0 ],
+        "laid_deg": 0
+    },
+    "events": [
+        { "t": 1.0, "type": "impulse", "body": "head", "impulse_ns": 20, "direction": [ 0, 1, 0 ] },
+        { "t": 1.8, "type": "console", "command": "Sandbox.Command give_hand" },
+        { "t": 2.8, "type": "impulse", "body": "head", "impulse_ns": 20, "direction": [ 0, -1, 0 ] }
+    ],
+    "expect": {
+        "tuning_changes": 0,
+        "max_joint_stretch_cm": 2,
+        "measures": {
+            "control.commands.0.answer": { "equals": "interrupted: hit" },
+            "control.behaviour.offers.0.waited": { "equals": "cover" },
+            "control.behaviour.offers.0.ended": { "equals": "interrupted: hit" }
+        },
+        "end_state": "standing"
+    }
+}

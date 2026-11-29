@@ -2915,6 +2915,7 @@ const TCHAR* GiveUpName(ESandboxGiveUp Kind)
 	case ESandboxGiveUp::NotLed: return TEXT("not_led");
 	case ESandboxGiveUp::Afraid: return TEXT("afraid");
 	case ESandboxGiveUp::Protect: return TEXT("protect");
+	case ESandboxGiveUp::Offered: return TEXT("offered");
 	default: return TEXT("other");
 	}
 }
@@ -3225,13 +3226,21 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		Answer(TEXT("done"));
 		return;
 	}
-	// give_hand (step 8's rest; decision 47): a body that lies offers a hand; refused as get_up is, and while it gets up already.
+	// give_hand (step 8's rest; decision 47): a body on the floor offers a hand (the owner's word of 29 November: from the floor at any
+	// moment). Covering a struck place, it offers it once the cover is over; getting up with its pelvis under offer_turn_back_cm (or in its
+	// roll), or falling, it offers it once it lies, a get-up turned back for it (TurnBackGetUp); refused standing, higher up, held by two
+	// hands, pressed down or unable, as get_up is. (In a session in the headset X was refused four times in four: the body covered for 3 s
+	// after a blow, then began to get up 0.5 s after it let the cover go.)
 	if (Command == ESandboxCommand::GiveHand)
 	{
-		const FString WhyNot = Tuning.Behaviour.GiveHand <= 0.5 ? TEXT("off") : IsUpright() ? TEXT("standing") : State == ESandboxBodyState::Falling ? TEXT("falling") :
-			State == ESandboxBodyState::GetUp ? TEXT("getting up") : Holds.Num() >= 2 ? TEXT("held") :
-			// Covering where it was hit (accepted, the offer would end in the next tick as interrupted by a hit that came before it).
-			(Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS) ? TEXT("covering") :
+		const bool bRising = State == ESandboxBodyState::GetUp;
+		// Early enough to be turned back: its roll, or the pelvis still low (a get-up already turned back for fear is lowering anyway).
+		const bool bTurnBack = bRising && (GetUpRun.bRolling || GetUpRun.bLowering || PelvisOverFloorCm() < Tuning.Behaviour.OfferTurnBackCm);
+		// A leg struck a moment ago whose cover is still to begin (behaviour.protect_held_leg) is a cover running, waited out as well.
+		const bool bCoveringNow = Tuning.Behaviour.Protect > 0.5 && (ElapsedS < ProtectUntilS || bLegCoverPending);
+		// A hand already taken, the body rising on it (or about to): not turned back under the hand that holds it (the reading's find).
+		const FString WhyNot = Tuning.Behaviour.GiveHand <= 0.5 ? TEXT("off") : IsUpright() ? TEXT("standing") :
+			(bRising && !bTurnBack) || (Offer.bActive && Offer.bTaken) ? TEXT("getting up") : Holds.Num() >= 2 ? TEXT("held") :
 			(Tuning.GetUp.HoldForceN > 0.0 && SustainedN.Size() >= Tuning.GetUp.HoldForceN) ? TEXT("pressed") : bHeldUp || !bGetUpAllowed || bGetUpBroken ? TEXT("unable") :
 			FString();
 		if (!WhyNot.IsEmpty())
@@ -3249,12 +3258,22 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		}
 		Offer = FOfferRun();
 		Offer.bActive = true;
-		Offer.UntilS = ElapsedS + Tuning.Behaviour.OfferS;
 		Offer.CommandIndex = Index;
-		BehaviourView.Offers.AddDefaulted_GetRef().TellS = ElapsedS;
+		Offer.bWaitLying = State != ESandboxBodyState::Lying;
+		// A cover running as it is told is waited out (a hit after it, which covers anew until later, ends the offer: UpdateOffer); a leg's
+		// cover still to begin runs at most protect_leg_wait_s and protect_hold_s from now.
+		Offer.WaitCoverUntilS = !bCoveringNow ? -1.0 : FMath::Max(ElapsedS < ProtectUntilS ? ProtectUntilS : -1.0,
+			bLegCoverPending ? ElapsedS + Tuning.Behaviour.ProtectLegWaitS + Tuning.Behaviour.ProtectHoldS : -1.0);
+		// Getting up: turned back a spoken word's reaction after the command (C39), as the arm moves for a lying body.
+		Offer.TurnBackAtS = bRising && !GetUpRun.bLowering ? ElapsedS + Tuning.Behaviour.CommandReactS : -1.0;
+		Offer.UntilS = FMath::Max(ElapsedS, Offer.WaitCoverUntilS) + Tuning.Behaviour.OfferS;
+		FSandboxBehaviourView::FOffer& Offered = BehaviourView.Offers.AddDefaulted_GetRef();
+		Offered.TellS = ElapsedS;
+		Offered.Waited = Offer.bWaitLying ? TEXT("lying") : bCoveringNow ? TEXT("cover") : TEXT("");
 		Offer.Record = BehaviourView.Offers.Num() - 1;
 		BehaviourView.Commands[Index].Answer = TEXT("accepted");
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the command give_hand is accepted: the body offers a hand for %.1f s"), ElapsedS, Tuning.Behaviour.OfferS);
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the command give_hand is accepted: the body offers a hand for %.1f s%s"), ElapsedS, Tuning.Behaviour.OfferS,
+			Offer.bWaitLying ? TEXT(" once it lies") : bCoveringNow ? TEXT(" once its cover is over") : TEXT(""));
 		return;
 	}
 	// get_up: from the floor only, and not while something keeps it there (decision 41's cases: held by two, pressed, held up).
@@ -3393,6 +3412,7 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 	if (State == ESandboxBodyState::GetUp || IsUpright())
 	{
 		bAfraidGivenUp = false;
+		bOfferedGivenUp = false;
 		bProtectGivenUp = false;
 		bGaveUpToCover = false;
 	}
@@ -3411,32 +3431,9 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 		}
 		if (ElapsedS - StayDownNearSinceS >= Tuning.Perception.ReactS - KINDA_SMALL_NUMBER)
 		{
-			FSandboxBehaviourView::FLowering& Lowering = BehaviourView.Lowerings.AddDefaulted_GetRef();
-			Lowering.NearS = StayDownNearSinceS;
-			Lowering.DecidedS = ElapsedS;
-			Lowering.FromClipS = ClipHold.TimeS;
-			// Back to where the attempt began, the pose it lay in. (Back to the clip's own start instead, a body that began sitting against
-			// a chair, 0.97 s into its clip, was pulled toward where the clip lies, 40 cm off, lost and dropped: its head met the floor at
-			// 3.1 m/s. Where it began sitting, the world's pull is let go slowly after it, behaviour.lower_release_s.)
-			Lowering.ToClipS = GetUpView.Starts.IsValidIndex(GetUpRun.StartIndex) ? GetUpView.Starts[GetUpRun.StartIndex].TimeS : 0.0;
-			if (const FBodyInstance* PelvisNow = Mesh->GetBodyInstance(Tuning.Rig.Pelvis))
-			{
-				Lowering.FromPelvisCm = PelvisNow->IsValidBodyInstance() ? PelvisNow->GetCOMPosition().Z - GetUpFloorZ() : 0.0;
-			}
+			const double NearS = StayDownNearSinceS;
 			StayDownNearSinceS = -1.0;
-			if (Limits.LowerRate <= 0.0 || GetUpRun.bRolling || GetUpRun.Path.IsEmpty() || ClipHold.Path != GetUpRun.Path || ClipHold.TimeS <= Lowering.ToClipS + KINDA_SMALL_NUMBER)
-			{
-				// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over getup.carry_release_s.
-				GiveUpGetUp(ESandboxGiveUp::Afraid, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), BehaviourView.Fear, ViewerCm));
-			}
-			else
-			{
-				GetUpRun.bLowering = true;
-				GetUpRun.LowerToS = Lowering.ToClipS;
-				GetUpRun.LowerFromRate = ClipHold.Rate;
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up is turned back (afraid %.2f, the player %.0f cm away): the clip runs back from %.2f s to %.2f s"),
-					ElapsedS, BehaviourView.Fear, ViewerCm, ClipHold.TimeS, GetUpRun.LowerToS);
-			}
+			TurnBackGetUp(ESandboxGiveUp::Afraid, NearS, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), BehaviourView.Fear, ViewerCm));
 		}
 	}
 	else if (State != ESandboxBodyState::GetUp || !bWanted)
@@ -4051,11 +4048,36 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 	const FSandboxBehaviourTuning& Limits = Tuning.Behaviour;
 	if (Offer.bActive && !Offer.bTaken)
 	{
-		// Ended before a hand took it: switched off, a cover after a hit, the body no longer lying, its time up.
+		// Told while it got up: the get-up is turned back a reaction after the command, its first motion for it (C39).
+		if (Offer.TurnBackAtS >= 0.0 && ElapsedS >= Offer.TurnBackAtS - KINDA_SMALL_NUMBER)
+		{
+			Offer.TurnBackAtS = -1.0;
+			if (State == ESandboxBodyState::GetUp && !GetUpRun.bLowering)
+			{
+				if (BehaviourView.Commands.IsValidIndex(Offer.CommandIndex) && BehaviourView.Commands[Offer.CommandIndex].FirstMotionS < 0.0)
+				{
+					BehaviourView.Commands[Offer.CommandIndex].FirstMotionS = ElapsedS;
+				}
+				TurnBackGetUp(ESandboxGiveUp::Offered, BehaviourView.Offers.IsValidIndex(Offer.Record) ? BehaviourView.Offers[Offer.Record].TellS : ElapsedS,
+					GetUpRun.bRolling ? TEXT("a hand is offered as it rolls") : TEXT("a hand is offered, and the get-up has no way down but at once"));
+			}
+		}
+		// Told before it lay (falling, or getting up and turned back for it): it waits until it lies, and its time runs from then.
+		if (Offer.bWaitLying && State == ESandboxBodyState::Lying)
+		{
+			Offer.bWaitLying = false;
+			Offer.UntilS = FMath::Max(ElapsedS, Offer.WaitCoverUntilS) + Limits.OfferS;
+		}
+		const bool bWaitingToLie = Offer.bWaitLying && (State == ESandboxBodyState::Falling ||
+			(State == ESandboxBodyState::GetUp && (GetUpRun.bLowering || Offer.TurnBackAtS >= 0.0)));
+		// A cover that ran as it was told is waited out; a hit after it, which covers anew until later, ends it (as any cover did before).
+		const bool bNewCover = Limits.Protect > 0.5 && ElapsedS < ProtectUntilS && ProtectUntilS > Offer.WaitCoverUntilS + KINDA_SMALL_NUMBER;
+		// Ended before a hand took it: switched off, a cover after a hit, the body no longer lying (nor on its way down to it), its time up
+		// (counted once it lies: the reading found it running out while the body was lowered).
 		const FString Why = Limits.GiveHand <= 0.5 || Limits.Commands <= 0.5 ? FString(TEXT("interrupted: switched off")) :
-			Limits.Protect > 0.5 && ElapsedS < ProtectUntilS ? FString(TEXT("interrupted: hit")) :
-			State != ESandboxBodyState::Lying ? FString::Printf(TEXT("interrupted: %s"), FSandboxBodyTuning::StateName(State)) :
-			ElapsedS >= Offer.UntilS ? FString(TEXT("not taken")) : FString();
+			bNewCover ? FString(TEXT("interrupted: hit")) :
+			State != ESandboxBodyState::Lying && !bWaitingToLie ? FString::Printf(TEXT("interrupted: %s"), FSandboxBodyTuning::StateName(State)) :
+			!Offer.bWaitLying && ElapsedS >= Offer.UntilS ? FString(TEXT("not taken")) : FString();
 		if (!Why.IsEmpty())
 		{
 			EndOffer(Why);
@@ -4120,8 +4142,10 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 					}
 				}
 			}
-			// The arm moves a spoken word's reaction after the command (C39; behaviour.command_react_s, as for get_up), not in the next tick.
-			const bool bReacted = ElapsedS - Record.TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER;
+			// The arm moves a spoken word's reaction after the command (C39; behaviour.command_react_s, as for get_up), not in the next tick,
+			// and not before the body lies and the cover it was told in is over.
+			const bool bReacted = ElapsedS - Record.TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER && !Offer.bWaitLying &&
+				!(Limits.Protect > 0.5 && ElapsedS < ProtectUntilS) && !bLegCoverPending;
 			if (bReacted && BestSide >= 0 && LimbClaims.WouldHold(ArmLimbs[BestSide], ESandboxLimbUser::Command))
 			{
 				if (Offer.Side < 0)
@@ -4407,6 +4431,46 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 	}
 }
 
+double USandboxBodyController::PelvisOverFloorCm() const
+{
+	const FBodyInstance* PelvisNow = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Pelvis) : nullptr;
+	return PelvisNow && PelvisNow->IsValidBodyInstance() ? PelvisNow->GetCOMPosition().Z - GetUpFloorZ() : 0.0;
+}
+
+void USandboxBodyController::TurnBackGetUp(ESandboxGiveUp Kind, double NearS, const FString& AtOnceWhy)
+{
+	FSandboxBehaviourView::FLowering& Lowering = BehaviourView.Lowerings.AddDefaulted_GetRef();
+	Lowering.NearS = NearS;
+	Lowering.DecidedS = ElapsedS;
+	Lowering.FromClipS = ClipHold.TimeS;
+	Lowering.For = Kind == ESandboxGiveUp::Offered ? TEXT("offer") : TEXT("afraid");
+	// Back to where the attempt began, the pose it lay in. (Back to the clip's own start instead, a body that began sitting against
+	// a chair, 0.97 s into its clip, was pulled toward where the clip lies, 40 cm off, lost and dropped: its head met the floor at
+	// 3.1 m/s. Where it began sitting, the world's pull is let go slowly after it, behaviour.lower_release_s.)
+	Lowering.ToClipS = GetUpView.Starts.IsValidIndex(GetUpRun.StartIndex) ? GetUpView.Starts[GetUpRun.StartIndex].TimeS : 0.0;
+	Lowering.FromPelvisCm = PelvisOverFloorCm();
+	GetUpRun.LowerKind = Kind;
+	if (Tuning.Behaviour.LowerRate <= 0.0 || GetUpRun.bRolling || GetUpRun.Path.IsEmpty() || ClipHold.Path != GetUpRun.Path || ClipHold.TimeS <= Lowering.ToClipS + KINDA_SMALL_NUMBER)
+	{
+		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over getup.carry_release_s.
+		GiveUpGetUp(Kind, AtOnceWhy);
+		return;
+	}
+	GetUpRun.bLowering = true;
+	GetUpRun.LowerToS = Lowering.ToClipS;
+	GetUpRun.LowerFromRate = ClipHold.Rate;
+	if (Kind == ESandboxGiveUp::Offered)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up is turned back for the hand offered (the pelvis %.0f cm up): the clip runs back from %.2f s to %.2f s"),
+			ElapsedS, Lowering.FromPelvisCm, ClipHold.TimeS, GetUpRun.LowerToS);
+	}
+	else
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up is turned back (afraid %.2f, the player %.0f cm away): the clip runs back from %.2f s to %.2f s"),
+			ElapsedS, BehaviourView.Fear, BehaviourView.ViewerLastCm, ClipHold.TimeS, GetUpRun.LowerToS);
+	}
+}
+
 void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason)
 {
 	if (State != ESandboxBodyState::GetUp)
@@ -4428,15 +4492,17 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	InterruptCommand(TEXT("get-up given up"));
 	// R10, step 5: a turned-back attempt ends here, lowered or not; its fall is watched for a second more, and an attempt given up afraid
 	// is protected while it goes down.
-	if (Kind == ESandboxGiveUp::Afraid || GetUpRun.bLowering)
+	const bool bTurnedBack = Kind == ESandboxGiveUp::Afraid || Kind == ESandboxGiveUp::Offered;
+	if (bTurnedBack || GetUpRun.bLowering)
 	{
 		if (BehaviourView.Lowerings.Num() > 0 && BehaviourView.Lowerings.Last().EndedS < 0.0)
 		{
 			BehaviourView.Lowerings.Last().EndedS = ElapsedS;
-			BehaviourView.Lowerings.Last().Ended = Kind == ESandboxGiveUp::Afraid ? (GetUpRun.bLowering ? TEXT("lowered") : TEXT("at_once")) : Reason;
+			BehaviourView.Lowerings.Last().Ended = bTurnedBack ? (GetUpRun.bLowering ? TEXT("lowered") : TEXT("at_once")) : Reason;
 		}
 		LoweringWatchUntilS = ElapsedS + 1.0;
 		bAfraidGivenUp = Kind == ESandboxGiveUp::Afraid;
+		bOfferedGivenUp = Kind == ESandboxGiveUp::Offered;
 		GetUpRun.bLowering = false;
 	}
 	if (GetUpView.Starts.IsValidIndex(GetUpRun.StartIndex))
@@ -4452,7 +4518,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	}
 	// R10: an attempt given up afraid or for a hit on the head is no failure of its clip or its roll: the next attempt is not pushed off
 	// them (found by the independent reading of 28 November: the matcher charged the clip that fit, and the next roll went the other way).
-	const bool bClipFailed = Kind != ESandboxGiveUp::Afraid && Kind != ESandboxGiveUp::Protect;
+	const bool bClipFailed = !bTurnedBack && Kind != ESandboxGiveUp::Protect;
 	if (bClipFailed)
 	{
 		GivenUpRollWay = GetUpRun.bRolling || GetUpRun.bRolled ? (GetUpRun.bRollToFront ? 1 : 0) : INDEX_NONE;
@@ -4493,7 +4559,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		// is held up, as any get-up.
 		if (GetUpRun.bLowering && Holds.Num() == 0)
 		{
-			GiveUpGetUp(ESandboxGiveUp::Afraid, FString::Printf(TEXT("lowered back to %.2f s of its clip, where it hung on the world's pull"), ClipHold.TimeS));
+			GiveUpGetUp(GetUpRun.LowerKind, FString::Printf(TEXT("lowered back to %.2f s of its clip, where it hung on the world's pull"), ClipHold.TimeS));
 			return;
 		}
 		GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
@@ -4590,7 +4656,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	{
 		if (BehaviourView.Lowerings.Num() > 0 && Limits.WaitS > 0.0 && ElapsedS - BehaviourView.Lowerings.Last().DecidedS > Limits.WaitS)
 		{
-			GiveUpGetUp(ESandboxGiveUp::Afraid, FString::Printf(TEXT("lowered for %.1f s without reaching where it began"), ElapsedS - BehaviourView.Lowerings.Last().DecidedS));
+			GiveUpGetUp(GetUpRun.LowerKind, FString::Printf(TEXT("lowered for %.1f s without reaching where it began"), ElapsedS - BehaviourView.Lowerings.Last().DecidedS));
 			return;
 		}
 		// From the pace it had to its pace back, over lower_turn_s (the reference slows, stops and turns, never reversed in one frame).
@@ -4614,8 +4680,10 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		const double ChestUpCm = ChestNow && ChestNow->IsValidBodyInstance() ? ChestNow->GetCOMPosition().Z - GetUpFloorZ() : TNumericLimits<double>::Max();
 		if (ClipHold.TimeS <= GetUpRun.LowerToS + KINDA_SMALL_NUMBER)
 		{
-			GiveUpGetUp(ESandboxGiveUp::Afraid, FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, afraid (%.2f) with the player %.0f cm away"),
-				ClipHold.TimeS, ChestUpCm, BehaviourView.Fear, BehaviourView.ViewerLastCm));
+			GiveUpGetUp(GetUpRun.LowerKind, GetUpRun.LowerKind == ESandboxGiveUp::Offered ?
+				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, for the hand offered"), ClipHold.TimeS, ChestUpCm) :
+				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, afraid (%.2f) with the player %.0f cm away"),
+					ClipHold.TimeS, ChestUpCm, BehaviourView.Fear, BehaviourView.ViewerLastCm));
 		}
 		return;
 	}
@@ -4814,6 +4882,7 @@ void USandboxBodyController::ClearGiveUpMarks()
 	if (Tuning.GetUp.StrictRelease > 0.5)
 	{
 		bAfraidGivenUp = false;
+		bOfferedGivenUp = false;
 		bProtectGivenUp = false;
 	}
 }
@@ -4930,7 +4999,8 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		// reading's find.)
 		// getup.strict_release 2 (c): a body that lies keeps the rest only for the get-up's own release (the budget of a lying body is 0).
 		const bool bLyingRelease = Tuning.GetUp.StrictRelease > 1.5 && State == ESandboxBodyState::Lying;
-		const double ReleaseS = bAfraidGivenUp && !bLyingRelease && Tuning.Behaviour.LowerReleaseS > 0.0 ? Tuning.Behaviour.LowerReleaseS : Tuning.GetUp.CarryReleaseS;
+		// The same after an attempt turned back for a hand offered (decision 94), lowered by the same way.
+		const double ReleaseS = (bAfraidGivenUp || bOfferedGivenUp) && !bLyingRelease && Tuning.Behaviour.LowerReleaseS > 0.0 ? Tuning.Behaviour.LowerReleaseS : Tuning.GetUp.CarryReleaseS;
 		CarryShare = ReleaseS > 0.0 ? FMath::Max(CarryShare - DeltaTime / ReleaseS, 0.0) : 0.0;
 	}
 	bCarryAimed = Clip != nullptr;
@@ -6819,7 +6889,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// R10, step 6 in part (behaviour.protect; decision 45): a hit on the head of protect_from_head_ns or more in one contact, while
 			// the body lies or gets up (or goes down from an attempt it gave up so), gives the attempt up and covers the head.
 			const bool bDownOrRising = State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp ||
-				(State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp));
+				(State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
 			if (Tuning.Behaviour.Protect > 0.5 && !bHeadCoverCounted && bDownOrRising && HeadHitNs >= Tuning.Behaviour.ProtectFromHeadNs)
 			{
 				bHeadCoverCounted = true;
@@ -6871,7 +6941,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				PlaceFeltS[Place] = ElapsedS;
 				PlaceHitNs[Place] += HitNs.Size();
 				const bool bDownOrRising = State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp ||
-					(State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp));
+					(State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
 				if (!bPlaceCounted[Place] && bDownOrRising && PlaceHitNs[Place] >= Tuning.Behaviour.ProtectFromNs)
 				{
 					bPlaceCounted[Place] = true;

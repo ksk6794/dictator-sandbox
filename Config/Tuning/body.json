@@ -95,6 +95,7 @@
     "offer_arms_nm_per_rad": 120,
     "offer_damping_s": 0.15,
     "offer_along_deg": 60,
+    "offer_turn_back_cm": 50,
     "struggle": 1,
     "breath": 0,
     "breath_rest_per_min": 15,

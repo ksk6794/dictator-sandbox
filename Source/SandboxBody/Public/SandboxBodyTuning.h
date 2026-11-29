@@ -998,6 +998,13 @@ struct FSandboxBehaviourTuning
 	double OfferDampingS = 0.0;
 	double OfferAlongDeg = 0.0;
 	/**
+	 * give_hand from the floor at any moment (the owner's word of 29 November 2026, after a session in the headset where the lying body's
+	 * window for it was half a second): told while the body covers a struck place, the hand is offered once the cover is over; told while
+	 * it gets up with its pelvis under this height over the floor, cm (or in its roll), the get-up is turned back as for fear (lowered by its
+	 * clip run back) and the hand is offered once it lies; higher, the command is refused (getting up).
+	 */
+	double OfferTurnBackCm = 0.0;
+	/**
 	 * The struggle (step 7; FR-50, decision 44; C35): 1: a body that lies and is dragged (the drag of decision 18) struggles in a share
 	 * struggle_chance of drags (drawn once a drag, FSandboxChance), in attempts every struggle_every_s that last struggle_attempt_s, each
 	 * with a vigour drawn from struggle_vigour_min to 1: every held arm is pulled in (its hand toward its shoulder, struggle_pull_in_cm

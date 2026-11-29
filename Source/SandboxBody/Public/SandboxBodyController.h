@@ -170,6 +170,8 @@ struct FSandboxBehaviourView
 		double HeadDownAtS = -1.0;
 		/** How it ended: "lowered", "at_once", or the other reason the attempt was given up. */
 		FString Ended;
+		/** What turned it back: "afraid" (behaviour.stay_down) or "offer" (give_hand told while it rose; NearS is then when it was told). */
+		FString For;
 	};
 	TArray<FLowering> Lowerings;
 	/**
@@ -227,6 +229,8 @@ struct FSandboxBehaviourView
 		FString Ended;
 		double EndedS = -1.0;
 		double PaceMin = 1.0;
+		/** What it waited for before the arm could reach (behaviour.offer_turn_back_cm): "", "cover" (a struck place covered), "lying". */
+		FString Waited;
 	};
 	TArray<FOffer> Offers;
 	/**
@@ -519,6 +523,8 @@ enum class ESandboxGiveUp : uint8
 	Afraid,
 	/** R10, step 6 in part (behaviour.protect): hit on the head at or above protect_from_head_ns; it covers its head. */
 	Protect,
+	/** R10, give_hand told to a body that had begun to get up (behaviour.offer_turn_back_cm): lowered by its clip run back, or at once in a roll. */
+	Offered,
 	Count
 };
 SANDBOXBODY_API const TCHAR* GiveUpName(ESandboxGiveUp Kind);
@@ -1205,6 +1211,8 @@ private:
 		/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */
 		bool bLowering = false;
 		double LowerToS = 0.0;
+		/** What turned it back, the kind its attempt is given up with: Afraid, or Offered (give_hand told while it rose). */
+		ESandboxGiveUp LowerKind = ESandboxGiveUp::Afraid;
 		/** The clip's pace as it was turned back, which goes over to the pace back over behaviour.lower_turn_s. */
 		double LowerFromRate = 0.0;
 		/** R10, step 8 in part: a lowering ended by get_up; the clip's pace goes from RaiseFromRate back to its own over lower_turn_s. */
@@ -1300,6 +1308,14 @@ private:
 	/** The plank and the shape at 70 cm, measured while getting up (read only). */
 	void MeasureGetUpShape(const FTransform& PelvisNow, double Ease, double DeltaTime);
 	void GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason);
+	/**
+	 * R10: turns a get-up under way back (behaviour.stay_down's afraid body, or give_hand told while it rose): the clip runs back to where
+	 * the attempt began, led, and the attempt is then given up with Kind; in a roll, or with no way to lower, it is given up at once with
+	 * AtOnceWhy. NearS is when what turned it back began (the player came near, the command was told). Kept in BehaviourView.Lowerings.
+	 */
+	void TurnBackGetUp(ESandboxGiveUp Kind, double NearS, const FString& AtOnceWhy);
+	/** The pelvis's height over the floor the get-up reads, cm (0 without a pelvis). */
+	double PelvisOverFloorCm() const;
 	/**
 	 * Whether a body that has lain long enough may begin to get up now, and why not (decision 18: not while it is dragged). The one
 	 * place a get-up is held back from beginning; R10 adds its reasons here.
@@ -1738,6 +1754,12 @@ private:
 	/** The last attempt was given up because the body was afraid: its fall and its lying are protected. Reset when it stands. */
 	bool bAfraidGivenUp = false;
 	/**
+	 * The last attempt was turned back for a hand offered (ESandboxGiveUp::Offered): the world's pull is let go over lower_release_s and a
+	 * hit in its fall is covered, as for the afraid body's (the independent reading of decision 94), but no protective pose is taken: the
+	 * arm is to reach. Reset with bAfraidGivenUp.
+	 */
+	bool bOfferedGivenUp = false;
+	/**
 	 * R10, step 6 (behaviour.protect): the place covered after a hit on it, its struck bone, until when (below 0: never); the attempt given
 	 * up for it; the head's contact counted; the trunk's, the groin's and the legs' sums of one contact, when each was last felt, and
 	 * whether each contact has been counted; the place whose pose the body holds now.
@@ -1802,6 +1824,14 @@ private:
 		double TakenS = -1.0;
 		int32 Record = INDEX_NONE;
 		int32 CommandIndex = INDEX_NONE;
+		/**
+		 * Told while a struck place was covered: until when that cover ran (the offer waits it out; a later hit, which covers anew, ends
+		 * it). Told while the body got up or fell: it waits until the body lies (a get-up turned back for it, TurnBackGetUp).
+		 */
+		double WaitCoverUntilS = -1.0;
+		bool bWaitLying = false;
+		/** Told while it got up: when the get-up is turned back, a spoken word's reaction after the command (C39); below 0 none due. */
+		double TurnBackAtS = -1.0;
 	};
 	FOfferRun Offer;
 	double OfferShare[2] = { 0.0, 0.0 };
