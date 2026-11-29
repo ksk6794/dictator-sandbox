@@ -108,6 +108,8 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   ran before the arm arrived, the head pushed back by a hand that pressed (the body's own contacts summed), the forearm held off
   by the flank, the two hands on each other, a hand left on the face of a body that doubled over. With the switches at 0: 259
   of 259 hashes of `l2_legs`, 258 of 259 pass, 68 unit tests. Six films of two halves and the page of L3.
+- 21:32 to 21:45 the face held on the floor after a knockdown (`behaviour.knockdown_face`, 0): four trials, a film (the page's
+  seventh); all 259 hashes at 0. An independent reading of the commit `4590a50` begun in the background.
 
 ## For the owner's look
 
@@ -137,4 +139,5 @@ the owner's word changes.
 | 19 | L3, the belly and the groin: the forearms across the trunk, one palm above the other, the elbows by the sides (out and forward today). The palms are 3 to 5 cm from the trunk's shape: the lower lies on it, the upper on the lower | Films 4 and 5 | At 0 |
 | 20 | L3, a blow to the face and then one into the belly: the second blow takes the hand from the face and both go to the belly (today the owner called natural) | Film 6 | At 0 |
 | 21 | L3's figures against the proposals of C41 and C42: the palm is within 1 cm of the head for 0.7 to 1.2 s of the 2.5 (it comes on over the first second); it presses with 22 to 112 N as it arrives (the proposal: 20) and is then taken back out; at the belly 3 to 5 cm (the proposal: 1) | `docs/testing.md` | Proposals to set on the films: is what is seen a palm on the place? |
-| 22 | L3, not built in this window: the floor (the palms on the struck place over the cover, the head's cover in two variants, L4's half), the face held after a knockdown, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
+| 23 | L3, after a knockdown by the head: both palms on the face of the body that lies, from 0.3 s after it lies, for 2.5 s; the get-up begins after that (today it lies 1.5 s with its arms by its head and gets up). On its side only the upper arm's hand comes; face down, none | The page of L3, film 7 | `behaviour.knockdown_face` 0. Natural, and is 2.5 s before it gets up the right time (`knockdown_face_s`)? |
+| 22 | L3, not built in this window: the floor (the palms on the struck place over the cover, the head's cover in two variants, L4's half), a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |

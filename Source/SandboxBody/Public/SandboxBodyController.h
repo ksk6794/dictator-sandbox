@@ -161,6 +161,10 @@ struct FSandboxBehaviourView
 	/** And how long the holding hand's body was in contact with the struck body (s), and the hardest it pressed on it, smoothed over a tenth of a second (N). */
 	double PalmContactS[2] = { 0.0, 0.0 };
 	double PalmPressMaxN[2] = { 0.0, 0.0 };
+	/** L3, C44 (behaviour.knockdown_face): faces held on the floor after a knockdown (a count), and from when to when the last was (s; -1: none). */
+	int32 KnockdownFaceHolds = 0;
+	double KnockdownFaceFromS = -1.0;
+	double KnockdownFaceToS = -1.0;
 	/**
 	 * Step 5 (behaviour.stay_down; C33): get-ups begun while the body was afraid and a viewer within behaviour.near_cm (measured whenever
 	 * fear is on: 0 is C33's limit), how long a get-up was held back by them, how long the body held the protective pose.
@@ -2035,6 +2039,20 @@ private:
 	void ReleasePalm(int32 Side);
 	/** Whether a hand from outside holds this arm (its hand, forearm or upper arm). */
 	bool IsArmHeld(int32 Side) const;
+	/**
+	 * L3, C44 (behaviour.knockdown_face): the face held by both palms on the floor after a knockdown by the head: waiting for the body
+	 * to lie (since when), holding (until when), and the head's own ways (its face's, its left's and its top's, in the head's bone
+	 * space, worked out once from the reference pose).
+	 */
+	bool bKnockFacePending = false;
+	double KnockFaceS = -1.0;
+	bool bKnockFaceOn = false;
+	double KnockFaceUntilS = -1.0;
+	bool bHeadWaysSet = false;
+	FVector HeadFaceLocal = FVector::ZeroVector;
+	FVector HeadLeftLocal = FVector::ZeroVector;
+	FVector HeadTopLocal = FVector::ZeroVector;
+	void UpdateKnockdownFace(double DeltaTime);
 	/**
 	 * A hold's hand being let go (the face's or the belly's), carried with the chest until its weight has gone, as R3's released catch
 	 * is, unless another placement takes the hand: whether, where in the chest's frame, and the weight last seen.

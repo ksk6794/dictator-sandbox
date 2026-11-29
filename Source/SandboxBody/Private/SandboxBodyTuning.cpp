@@ -197,6 +197,11 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_servo_after_s")), Tuning.Behaviour.PalmServoAfterS);
 		Visitor(FString(TEXT("behaviour.palm_press_max_n")), Tuning.Behaviour.PalmPressMaxN);
 		Visitor(FString(TEXT("behaviour.palm_ease_cm_per_s")), Tuning.Behaviour.PalmEaseCmPerS);
+		Visitor(FString(TEXT("behaviour.knockdown_face")), Tuning.Behaviour.KnockdownFace);
+		Visitor(FString(TEXT("behaviour.knockdown_face_after_s")), Tuning.Behaviour.KnockdownFaceAfterS);
+		Visitor(FString(TEXT("behaviour.knockdown_face_s")), Tuning.Behaviour.KnockdownFaceS);
+		Visitor(FString(TEXT("behaviour.knockdown_face_wait_s")), Tuning.Behaviour.KnockdownFaceWaitS);
+		Visitor(FString(TEXT("behaviour.knockdown_face_spread_cm")), Tuning.Behaviour.KnockdownFaceSpreadCm);
 		Visitor(FString(TEXT("behaviour.belly_curl")), Tuning.Behaviour.BellyCurl);
 		Visitor(FString(TEXT("behaviour.belly_curl_from_ns")), Tuning.Behaviour.BellyCurlFromNs);
 		Visitor(FString(TEXT("behaviour.belly_curl_wait_s")), Tuning.Behaviour.BellyCurlWaitS);
@@ -886,6 +891,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmServoAfterS, 5.0, TEXT("behaviour"), TEXT("palm_servo_after_s"), OutError) ||
 		!CheckRange(Behaviour.PalmPressMaxN, 500.0, TEXT("behaviour"), TEXT("palm_press_max_n"), OutError) ||
 		!CheckRange(Behaviour.PalmEaseCmPerS, 100.0, TEXT("behaviour"), TEXT("palm_ease_cm_per_s"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFace, 1.0, TEXT("behaviour"), TEXT("knockdown_face"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFaceAfterS, 10.0, TEXT("behaviour"), TEXT("knockdown_face_after_s"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFaceS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_s"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFaceWaitS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_wait_s"), OutError) ||
+		!CheckRange(Behaviour.KnockdownFaceSpreadCm, 20.0, TEXT("behaviour"), TEXT("knockdown_face_spread_cm"), OutError) ||
 		!CheckRange(Behaviour.BellyCurl, 1.0, TEXT("behaviour"), TEXT("belly_curl"), OutError) ||
 		!CheckRange(Behaviour.BellyCurlFromNs, 10000.0, TEXT("behaviour"), TEXT("belly_curl_from_ns"), OutError) ||
 		!CheckRange(Behaviour.BellyCurlWaitS, 30.0, TEXT("behaviour"), TEXT("belly_curl_wait_s"), OutError) ||

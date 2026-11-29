@@ -9186,6 +9186,22 @@ The largest command jump over the trials is 180 N·m. A family of 48 second blow
 it; both hands at the belly in 21 of the 48 where there were 11; the largest command jump 391 N·m, the largest step of a target
 51 degrees.
 
+**The face held on the floor after a knockdown** (`behaviour.knockdown_face`, 0; C44; 21:32 to 21:45, the same evening).
+A blow that fells the body by its head arms it; once the body has lain 0.3 s both palms are laid on the face, each 4 cm to its
+own side of the face's middle, for 2.5 s, and the get-up waits for it (`CanBeginGetUp`: "it holds its face"). For a body that
+lies, the placement takes the trunk's own up and forward from its shoulders and its pelvis (the world's for one that is
+upright, as measured above). Not a face that lies to the floor; let go for a cover (a hit on the floor), an offered hand, a
+struggle, or a hand from outside on either arm. On the flat hands (`Saved\Sweeps\l3_knock`):
+
+| Knockdown, 50 N·s on the head | Without | With |
+| --- | --- | --- |
+| From the front (it lies on its back) | Lies 1.5 s, gets up at the first attempt | Both palms on the face 0.3 s after it lies, for 2.49 s: the gaps 0 and 0.5 cm, in contact 1.87 and 1.76 s, 22 N at most; then gets up at the first attempt |
+| From the right (it lies on its side) | The same | The right palm 0.8 cm, in contact 1.49 s, 41 N; the left arm lies under the body and does not come (12.9 cm) |
+| From behind (it lies face down) | The same | No hold (the face is to the floor) |
+| From the front, and 40 N·s into the trunk 1.6 s after it took its face | Two attempts | The hold is let go for the trunk's cover after 1.64 s; one attempt |
+
+The largest command jump 349 N·m (308 without), the largest step of a target 57 degrees. With the switch at 0: all 259 hashes.
+
 **Against C41 and C42** (proposals but the owner's "the palm on the body" and "2 to 3 s"). The hand of the blow's side: met.
 Held 2.5 s: met. The gap of 1 cm or less: met on the head at its nearest, kept within 1 cm for 0.7 to 1.2 s of the 2.5 (the palm
 comes on over the first second and the hand's heel or fingers meet a round head first); not met at the belly, where the hands lie
@@ -9200,8 +9216,8 @@ hands side by side at the belly, 7 or 10 cm apart, the fingers down or to the mi
 for the place: the same on this body (it is the trunk's outermost there), kept for the others.
 
 **The films** (the page of L3, https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa; `docs/recon/living/build_l3_page.py`, the pairs
-by `make_pairs.py`): six of two halves, today's body and the trial on the flat hands: the jaw from the right, the face, the back
-of the head, the belly, the groin, a blow to the face and then one into the belly. One question each. Looked at before they
+by `make_pairs.py`): seven of two halves, today's body and the trial on the flat hands: the jaw from the right, the face, the
+back of the head, the belly, the groin, a blow to the face and then one into the belly, a knockdown from the front. One question each. Looked at before they
 were offered: the jaw's first three versions were a hand over the head with the head pushed back, and were not shown.
 
 **Slips.** Tuning names of this part went into `body.json` before the build that knows them: the next sweep, of L2's cells, was

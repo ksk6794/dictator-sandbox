@@ -3192,6 +3192,8 @@ void UScenarioRunnerSubsystem::Finish()
 			// L3 (behaviour.palm_hold; C41 to C44): palms laid, the face hold's hand, and for each hand its palm's least gap to the struck
 			// surface, how long it was within 1 cm of it and how long it held.
 			BehaviourJson->SetNumberField(TEXT("palm_holds"), Behaviour.PalmHolds);
+			BehaviourJson->SetNumberField(TEXT("knockdown_face_holds"), Behaviour.KnockdownFaceHolds);
+			BehaviourJson->SetNumberField(TEXT("knockdown_face_s"), Behaviour.KnockdownFaceFromS >= 0.0 ? Behaviour.KnockdownFaceToS - Behaviour.KnockdownFaceFromS : 0.0);
 			BehaviourJson->SetField(TEXT("face_hold_hand"), Behaviour.FaceHoldHand == 0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueString>(TEXT("left")))
 				: Behaviour.FaceHoldHand == 1 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueString>(TEXT("right"))) : MakeShared<FJsonValueNull>());
 			{

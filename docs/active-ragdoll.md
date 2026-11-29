@@ -1162,7 +1162,9 @@ from the face. *Settled against the plan's first item:* the palm does not rest b
 template's box, 4.7 cm out of the palm; a flat hand (`Specs/physics/npc_body_palm.json`) does, and with it six scenarios of 254
 fail and C25's bound is broken, so the hands are the owner's decision before this part can be switched on. *The order of limbs*
 in the arbiter ("Must hold") is not yet added: the holds still ask as the guard. *Not built:* step 1's fists and kicks at a
-lying body, the floor (step 5 with L4's half), the face after a knockdown (step 6), a place hurt by the body's own fall (FR-62).
+lying body, the floor (step 5 with L4's half), a place hurt by the body's own fall (FR-62). *Step 6, the face after a knockdown,*
+was built the same evening behind `behaviour.knockdown_face` (0): both palms on the face 0.3 s after the body lies, for 2.5 s,
+the get-up waiting for it.
 
 **Found by the reading of 29 November (afternoon), for this part's plan** (`docs/testing.md`, "The plan of the living body read by
 someone who did not write it"). The hand of the blow's side and the hold of the back of the head are two of the four things taken

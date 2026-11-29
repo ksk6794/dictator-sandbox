@@ -48,6 +48,13 @@ write('l3_face_then_belly', 10.0, [impulse(3.0, 'head', FRONT, 20), impulse(4.2,
 write('l3_hold_hit_again', 10.0, [impulse(3.0, 'head', FROM_RIGHT, 20), impulse(4.2, 'head', FROM_RIGHT, 15)])
 write('l3_hold_push_chest', 10.0, [impulse(3.0, 'head', FROM_RIGHT, 20), impulse(4.2, 'spine_04', FRONT, 80)])
 write('l3_hold_other_side', 10.0, [impulse(3.0, 'head', FROM_RIGHT, 20), impulse(4.2, 'head', FROM_LEFT, 15)])
+# C44, the face held on the floor after a knockdown by the head (35 N*s or more): from the front, from a side, from behind,
+# and one that is hit again while it holds its face. The body gets up.
+UP = dict(BODY, get_up=True)
+write('l3_knock_front', 14.0, [impulse(3.0, 'head', FRONT, 50)], body=UP)
+write('l3_knock_side', 14.0, [impulse(3.0, 'head', FROM_RIGHT, 50)], body=UP)
+write('l3_knock_behind', 14.0, [impulse(3.0, 'head', BEHIND, 50)], body=UP)
+write('l3_knock_front_kicked', 16.0, [impulse(3.0, 'head', FRONT, 50), impulse(6.0, 'spine_02', FROM_RIGHT, 40)], body=UP)
 # A family for what a second blow does while a hand holds the head (one scenario that falls or stands is luck): a blow to the
 # face or to the jaw, then one into the belly or the chest, at four moments of the hold and three strengths. Its own folder.
 FAMILY = OUT + '_family'

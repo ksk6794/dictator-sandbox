@@ -1211,6 +1211,17 @@ struct FSandboxBehaviourTuning
 	double PalmPressMaxN = 0.0;
 	double PalmEaseCmPerS = 0.0;
 	/**
+	 * L3, C44 (decision 99: "on the floor the body takes its face in both palms and keeps them there"): 1: a body knocked down by a
+	 * blow to its head lays both palms on its face once it has lain knockdown_face_after_s, each knockdown_face_spread_cm to its own
+	 * side of the face's middle, and keeps them there for knockdown_face_s, during which it does not begin to get up; a body that
+	 * does not lie within knockdown_face_wait_s of the blow forgets it. Not a body whose face is to the floor.
+	 */
+	double KnockdownFace = 0.0;
+	double KnockdownFaceAfterS = 0.0;
+	double KnockdownFaceS = 0.0;
+	double KnockdownFaceWaitS = 0.0;
+	double KnockdownFaceSpreadCm = 0.0;
+	/**
 	 * C38's strong half (FR-54: "at a strong blow it falls and curls into the foetal position, covering the groin or the solar plexus with
 	 * its hands"): 1: a blow of belly_curl_from_ns or more into the belly or the groin (the body's own sum of one contact; decision 43's
 	 * 100 N*s) on an upright body: if it comes to lie within belly_curl_wait_s, it covers the struck place there (R10's cover of the trunk,
