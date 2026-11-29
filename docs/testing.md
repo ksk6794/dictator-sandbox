@@ -8644,6 +8644,96 @@ ends in a fall with 94.7 J from the muscles (40 is a fall's limit); it is L2's, 
 on the floor is about 70 pixels wide of 1280. Three films were rendered again with a camera of their own. A film of a body
 that lies is framed for the floor, not for a body that stands.
 
+### L1: the breath of a lying body switched on (29 November, 15:38 to 16:35; decision 110)
+
+The owner present. No code changed: the breath was built in the fifth window (`behaviour.breath`, the pose `breath`; "R6's
+breath" above) and was 0 in the files. Baseline before: `l1_base` (the suite 230 of 231, every hash of `vr29_offer`); after:
+`l1_breath`. The scripts: `docs/recon/living/l1_breath_runs.ps1` (for a setting: the check set of the suite, the knockdowns, the
+push matrix, the scorecard and the stand on three seeds, then the stands with a viewer at 70 cm, pressed by 300 N and held by one
+hand and by two), `make_l1_breath.py` (the films of two halves and the scenarios of the phase), `make_l1_suite.py` (the suite's
+five scenarios); the runs `Saved\Checks\l1_b00`, `l1_b10`, `l1_b25`, `Saved\Matrix\getup_seeds\l1_b*`, `Saved\Sweeps\l1_breath_*`.
+
+**What a hit, a push and a grab do to a body that lies and breathes** (FR-18; the breath is turns laid on the pose, it changes no
+muscle's stiffness, and the world gives nothing). Run with the breath off, at 1.0 and at 2.5 s (`Saved\Sweeps\l1_breath_phases`):
+a blow of 15 N·s into the head from a side covers the head, both forearms within 0.52 to 0.53 s as without the breath; 60 N on the
+chest from a side for 1.5 s moves the chest 1.0 cm and nothing is covered; a hand that takes the left forearm lifts it and
+lets go (grab at 10.23 s, release at 12.38 s, the same frames with the breath and without). In all three the lying body is never
+still for a second with the breath (2.1 to 4.7 s without), no target steps over 15 degrees and no command jumps over 146 N·m.
+
+**The delay, `behaviour.breath_after_s`: 1.0, the film's of 29 November midday and decision 102's, against 2.5.** The same tools
+on the files as they are, on 1.0 and on 2.5, each tool with its seeds 1 to 3:
+
+| | No breath | After 1.0 s | After 2.5 s |
+| --- | --- | --- | --- |
+| The suite | 230 of 231 | 228 of 231: `command_give_hand_rising` (the offered hand's least gap 10.18 cm for a limit of 10; 9.49 without) and `protect_phase_cover_hold` (a body held and let go under its cover ends on a side, rolls, gives the roll up for 10.1 N·s on its head and is still regrouping as the run ends) | 230 of 231 |
+| Scenarios with other hashes | - | 124 (every one whose body lies a second) | 74, and `grab_pull_along_wrist` (every one whose body lies 2.5 s) |
+| The stand: standing, at the first attempt | 150, 143 | 149, 139 | 150, 142 |
+| C19: attempts given up; a pose held over 1.0 s | 7.4%; none (0.30 s) | 10.1%; in 2 attempts (2.98 s): outside its limit on the scorecard | 7.4%; none (0.30 s) |
+| C17, eight knockdowns: rest, the muscles' energy | 1.87 s, 14.2 J | the same | the same |
+| C18 and C51, 20 falls of 10 s: lying still at most, in the median; falls still over 1.0 s | 4.8 s, 2.9 s; 17 | 1.7 s, 0.0 s; 7 | 2.4 s, 0.0 s; 9 |
+| C25: the largest command jump | 439 N·m | 439 | 439 |
+| The scorecard: within, outside | 6, 11 | 5, 12 | 6, 11 |
+| The push matrix; the knockdowns | 160 of 160; 8 of 8 | the same | the same |
+| A viewer at 70 cm: standing, first attempt; attempts turned back | 150, 93; 50 | 150, 92; 49 | 150, 93; 50 |
+| Pressed by 300 N: standing, first attempt; stood while pressed | 149, 91; 98 | 148, 86; 88 | 149, 90; 94 |
+| Held by one hand: standing; pulled free | 149; 33 | 148; 35 | 146; 31 |
+| Held by two hands: standing | 148 | 149 | 147 |
+
+At 1.0 s the breath has come in before the usual get-up begins (a body lies 1.6 s before its first attempt), and that is where
+its cost falls: four first attempts, C19, ten bodies that stood under the press, two scenarios. At 2.5 s the usual get-up begins
+before the first breath, and the breath shows on a body that stays down: with the player near, pressed, held, covered, told to
+stop. **2.5 s is what keeps the bounds** (C17, C25, R2's 135 of 150 at the first attempt, C19, the suite), and it is what was
+switched on; the owner was told that it is not decision 102's 1.0.
+
+**C51's 1.0 s is met on the back and not on the chest.** Of the 20 falls, those that end on the back or a side are never still
+for a second once they breathe. The longest stretch at 2.5 s, 2.4 s, is the time before the first breath; the others over 1.0 s
+(1.3 to 1.8 s) are the falls forward: on its chest the body's parts travel 0.5 cm or less with a breath (`breath_lying_front`:
+the head 0.5 cm, the chest 0.1), on its back the upper arms and hands 0.5 to 1.1 cm, and under the cover of a body that watches
+the player the elbows 3.4 to 5.4 cm. The breath is the shoulders' rise and the back's arch, and a body on its chest lies on both.
+
+**Held by one hand, on six seeds.** 146 of 150 against 149 is three bodies; the bodies that do not stand are not the same ones in
+the three settings (each still in an attempt as its 40 s end). Seeds 4 to 6 were run for it (`l1_b00_hold1_s456`,
+`l1_b25_hold1_s456`): 149 and 147. Over the six seeds 298 of 300 without the breath and 293 with it: a cost of five bodies in 300
+under one hand, in the same direction on both sets of seeds, reported and taken (the stand's criterion is 90%).
+
+**The films for the owner** (the page of step 0, its section "Дыхание"; each a film of two halves, СЕЙЧАС and ПРОБА in the
+picture, the right half with the breath after 2.5 s). The first render, with the camera `quarter` and at 1.0 s, was not shown:
+the body was 70 pixels wide. A: `protect_near_lying` (a body on its back, the player 70 cm away for nine seconds, gone at 12 s,
+the get-up from 13.5 s, standing by 16.7 s in both halves): "the right half looks more alive; the get-up is no worse". B: the same
+scene struck at 6 s by 40 N·s into the side of the chest (`protect_phase_cover_hit`), the trunk covered: "yes, the breath looks
+natural". A pair with the blow as a kicking foot's (71.7 and 69.4 N·s delivered) was made and not shown: with the breath the body
+rolled onto its side and curled, without it it stayed on its back, and the breath could not be compared on it; decision 104's
+blow by a foot waits for L3's instrument. C: a body knocked down forward, on its chest: "better that the breath be more visible".
+
+**The breath on the chest, tried by tuning alone** (`Saved\Sweeps\l1_breath_prone`, `_prone2`, `_prone3`; a body knocked forward
+by a blow, which lies half on a side; one pushed forward by two fists, which lies flat; one on its back; 27 poses and 6 settings
+of the lying body's muscles; travel of a part over six seconds, along the floor and up). Another pose: the chest's arch at 30
+degrees for 10 raises the back of the body half on its side 1.2 cm and its head 2.1 cm, sliding its shoulders 3.4 cm, and moves
+the flat body's back 0.3 cm; the collarbones at 30 degrees for 8 move the first body's head 3.5 cm and treble the arms' travel on
+the back, which the owner had accepted as it is. Stronger muscles of the lying body's spine (200 N·m/rad, the cover's, for 40):
+the flat body's back still rises 0.5 to 0.6 cm, and the body half on its side slides 5 to 11 cm over the floor and is not at rest
+for 6.8 s with the chest's arch at 20 degrees. Stronger arms (20 N·m/rad for 6): nothing. A body flat on its chest has its chest
+held down by its weight, about 70 N·m at the joint under it for the 7 N·m a breath's 10 degrees ask of a lying spine: an arch
+cannot lift it, and a pose of the breath for a body on its chest (the middle of the back rising, not the shoulders) is code, with a
+film of its own.
+
+**The owner's choice** (16:31; decision 110): what was approved on films A and B is switched on now, and the breath on the chest
+is a step of L1 of its own right after, with its own film of two halves and its own yes. Not chosen: nothing switched on until the
+breath on the chest is ready; the breath on the chest put off to the soft body.
+
+**Switched on** (`behaviour.breath` 1, `behaviour.breath_after_s` 2.5 in `Config/Tuning/body.json`). The suite 235 of 236, the
+pull along failing on purpose, 68 unit tests; against `l1_base` 156 scenarios with the same hashes, 75 changed, 5 new; the 75 are
+the 74 of the tuned run and `grab_pull_along_wrist`, every hash that of the run tuned to the same values, and each is a scenario
+whose body lies 2.5 s or more. The five new scenarios (`docs/recon/living/make_l1_suite.py`), each failing with the switch off:
+`breath_lying` (C51 and C17: knocked down backward, never still for a second while lying, 7.1 s without; at rest 1.22 s after the
+fall, 14.2 J), `breath_lying_front` (on its chest, held to today's 1.79 s by a limit of 2.0 until the next step; 6.3 s without),
+`breath_phase_hit`, `breath_phase_push`, `breath_phase_hold` (the three rows of the table above, each also never still for a second).
+Baseline `l1_breath`.
+
+**Slips of this step.** The first breath films were framed for a standing body and rendered again. The held stand on other seeds
+and the films were started in an order that left the machine busy while a film waited: with nine processes as the bound, what
+needs the renderer is run before a long batch of stands, not after.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

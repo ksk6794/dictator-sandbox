@@ -1,7 +1,7 @@
 # Builds the page of L1: the films of step 0 (decision 108), numbered, one question each, and, once they are made, the breath's
 # two films of two halves. Each video is embedded as a data URI.
 #   python -I docs\recon\living\build_l1_page.py            -> Saved\Recon\living\l1_page\living_body_l1.html
-#   python -I docs\recon\living\build_l1_page.py breath      the same with the breath's section (make_l1_breath.py ... join first)
+#   python -I docs\recon\living\build_l1_page.py breath [n]  the same with the breath's section, its first n films (make_l1_breath.py ... join first)
 import base64, html, json, os, subprocess, sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -42,8 +42,8 @@ STEP0 = [
 PAIRS = [
     ('l1_breath_getup', 'Подъём из дышащего тела',
      'Тело лежит на спине, игрок стоит рядом. На двенадцатой секунде игрок уходит, и тело встаёт. Вопрос: правая половина выглядит живее левой и подъём в ней не хуже?'),
-    ('l1_breath_cover_kick', 'Дыхание под укрытием',
-     'То же, но на шестой секунде игрок бьёт лежащее тело ногой в бок груди (72 Н·с). Тело закрывается руками и три секунды держит укрытие. Вопрос: дыхание под укрытием выглядит естественно?'),
+    ('l1_breath_cover_impulse', 'Дыхание под укрытием',
+     'То же, но на шестой секунде лежащее тело получает удар 40 Н·с в бок груди (на третьей секунде ленты). Тело закрывается руками и держит укрытие, пока игрок рядом. Вопрос: дыхание под укрытием выглядит естественно?'),
     ('l1_breath_prone', 'Дыхание лёжа на груди',
      'Тело сбито ударом в спину и лежит на груди. Здесь дыхание слабее: между вдохами тело неподвижно до 1,8 с. Вопрос: так годится или лёжа на груди дыхание должно быть заметнее?'),
 ]
@@ -77,12 +77,13 @@ breath = ''
 if 'breath' in sys.argv:
     note = open(os.path.join(BREATH, 'note.txt'), encoding='utf-8').read().strip() if os.path.exists(os.path.join(BREATH, 'note.txt')) else ''
     pair_cards = []
-    for letter, (name, title, fact) in zip('АБВ', PAIRS):
+    shown = PAIRS[:int(sys.argv[-1])] if sys.argv[-1].isdigit() else PAIRS
+    for letter, (name, title, fact) in zip('АБВ', shown):
         pair_cards.append('''<figure class="card pair" id="pair-{l}"><video controls muted loop playsinline preload="metadata" src="{src}"></video>
 <figcaption><p class="num">Лента {l}</p><h3>{title}</h3><p class="fact">{fact}</p></figcaption></figure>'''.format(
             l=letter, src=data_uri(os.path.join(BREATH, name + '.mp4')), title=esc(title), fact=esc(fact)))
     breath = '''<section id="breath"><h2>Дыхание лежащего тела</h2>
-<p class="lede">Три ленты, каждая из двух половин: слева тело как сейчас, справа проба с дыханием. Подписи СЕЙЧАС и ПРОБА стоят в кадре. Смотрите на плечи и локти лежащего тела: с каждым вдохом плечи поднимаются, локти расходятся на 3–5 см.</p>
+<p class="lede">Ленты из двух половин: слева тело как сейчас, справа проба с дыханием (оно начинается через 2,5 с после того, как тело легло). Подписи СЕЙЧАС и ПРОБА стоят в кадре. Смотрите на плечи и локти лежащего тела: с каждым вдохом плечи поднимаются, локти расходятся на 3–5 см.</p>
 {note}<div class="grid one">{cards}</div></section>'''.format(note='<p class="lede">{}</p>'.format(esc(note)) if note else '', cards=''.join(pair_cards))
 
 page = '''<title>Живое тело, L1</title>

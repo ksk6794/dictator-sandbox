@@ -859,7 +859,7 @@ for every part; what the owner said is not.
 
 | Part | What the owner will see | Criteria | Depends on | Size |
 | --- | --- | --- | --- | --- |
-| L1 | A body that lies breathes | C51 | - | A switch |
+| L1 | A body that lies breathes | C51 | - | A switch: on since 29 November (decision 110); the breath on the chest, a step of its own, next |
 | L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | Large: a new baseline and the owner's push table |
 | L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor |
 | L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body. Built in two halves (the owner's choice of 29 November, afternoon): on the floor inside L3's floor step, while getting up with L6 | Small |
@@ -951,6 +951,27 @@ held bodies stay down).
 the table, the chair and a wall and both awkward lies are natural to the owner as they are. What is not is placed under L2 (the
 legs at a wall, a blow that follows another, the knee that gives), L3 (pain shown after a hard fall or a knock), L5 (the hands
 on the tabletop) and L6 (the empty pause before a get-up, the get-up at the chair), each as a dated note at the part's end.
+
+**Steps 1 to 3, done on 29 November: the breath is on (decision 110; `docs/testing.md`, "L1: the breath of a lying body switched
+on"; baseline `l1_breath`).** `behaviour.breath` 1 with `behaviour.breath_after_s` 2.5, not the film's 1.0: at 1.0 the breath
+comes in before the usual get-up begins and costs four first attempts on the stand, C19 and two scenarios of the suite; at 2.5
+the suite (235 of 236 with five scenarios of a body that lies and breathes, struck, pushed and held), the stand (150 of 150, 142
+at the first attempt), C17, C19 and C25 are as without it, and the breath shows on a body that stays down. The owner's yes on
+two films of two halves: the get-up out of a body that breathes ("the right half looks more alive; the get-up is no worse")
+and the breath under a cover ("the breath looks natural"). Its cost: held by one hand, 293 of 300 bodies end standing on six
+seeds for 298.
+
+**Step 4, next: the breath of a body on its chest** (the owner on a third film, 29 November: "better that the breath be more
+visible"; the owner's choice: a step of its own right after the switch, with its own film and its own yes). On its chest the
+body's parts travel 0.5 cm or less with a breath and it is still for 1.3 to 1.8 s between breaths (C51 asks 1.0 s): the breath
+is the shoulders' rise and the back's arch, and the body lies on both. Tuning alone does not give it: of 27 poses the best raise
+the back of a body that lies half on its side and nod its head 2 to 5 cm, and none moves a body that lies flat; with the lying
+spine as strong as under a cover the flat body's back rises 0.5 cm and the other body slides over the floor. A body flat on its
+chest has its chest held down by its weight (about 70 N·m at the joint under it; a breath asks 7 of a lying spine). So: a pose
+of the breath chosen by how the body lies, the middle of the back rising for a body on its chest, with what drives it bounded
+so that the body neither slides nor loses its rest; behind a switch of its own at 0; `breath_lying_front` holds the chest to
+today's 1.79 s by a limit of 2.0 until then. Must hold: what the switch held (C17, C19, C25, R2's gate with the pressed and the
+held stands), and a body on its back as the owner accepted it.
 
 ### L2. The legs: the step and the stance
 
@@ -1355,7 +1376,7 @@ stand on three seeds, grab pulls, films and videos, overlays, the scorecard. Add
 
 ## 10. Decisions for the owner
 
-The decisions, 1 to 109 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
+The decisions, 1 to 110 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
 choice: the table was half of this file). It was moved whole, no row reworded, and a new decision is written there. Where a
 document or a comment in the code says "`docs/active-ragdoll.md`, decision N" or "section 10", it means that register.
 

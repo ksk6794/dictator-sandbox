@@ -220,6 +220,16 @@ into `CLAUDE.md` instead.
 - **`film.ps1 -Around` is where a film begins (0.1 s before it), not its middle.** On 28 November two films of the commands were asked
   for "around" the moment to be seen with half the span on each side; they began there and missed the lowering and the first motion
   they were made for. Give `-Around` the first moment to be seen, and read the sheet's first time before the film is looked at.
+- **A film of a body that lies is framed for the floor.** The cameras `side`, `front`, `back` and `quarter` stand 4.2 m from a point
+  at chest height: a body on the floor is about 70 pixels wide of 1280, and a breath that moves an elbow 3 cm is a pixel. On 29
+  November the breath's first films and three of L1's were rendered again for it. Give a film of a lying body a camera of its own
+  (3 m away, aimed at the floor where the body lies, read from a run's `trace.json`), and look at a still before a film is shown.
+- **In a film of two halves the blow must be the same blow.** A kicking foot sent at a lying body delivered 71.7 N*s to the body
+  without the breath and 69.4 with it (the chest was elsewhere in its breath), one body stayed on its back and the other rolled
+  onto its side and curled: the halves differed in everything, and the breath could not be seen for it. To show one change, strike
+  with an impulse, which is the same in both halves; a hand's or a foot's blow is for a film of the blow itself.
+- **What needs the renderer runs before a long batch, not after.** With nine engine processes as the bound, a batch of stands of
+  twelve minutes started first kept two films waiting, and the owner with them (29 November, L1). Render first, then measure.
 
 ## Muscles, poses and the standing body
 
@@ -584,6 +594,12 @@ into `CLAUDE.md` instead.
   knees, and after 120 N*s the head lands at over 3.2 m/s in 13 of 30; the fall from a crouch, a braced neck twice as stiff, a rounder back,
   a doubled catch, a quicker or shorter catch and deeper knees all left 10 or 11. Before tuning a body's own answer to a cost a rule
   brings, measure how much of the cost is the momentum the blow itself gave.
+- **A pose laid on a lying body moves only what carries no weight.** The breath is the back's arch and the shoulders' rise at the
+  lying body's stiffness (40 N*m/rad for the spine, 6 for the arms): on its back the arms move and it reads as a breath; flat on
+  its chest the chest is held down by about 70 N*m at the joint under it and the pose asks 7, and nothing moves, whatever the pose
+  (27 tried on 29 November). A stiffer spine did not lift it either, and made a body that lies half on its side slide 5 to 11 cm
+  and lose its rest. Before a motion is designed as a pose on a lying body, work out what each joint has to lift, and try it on a
+  body that lies flat on its front, flat on its back and half on a side: a blow's fall forward and a shove's do not lie alike.
 
 ## Hands, the grab and blows
 

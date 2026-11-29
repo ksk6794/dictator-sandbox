@@ -143,7 +143,12 @@ Event types. Unknown types are a parse error.
   (the same, the player's hand gone out of reach for a moment and back: the arm goes down and reaches again once let go),
   `command_give_hand_off`
   (refused with the switch off), `offer_phase_hit`, `_push`, `_hold` (C26 while the hand is offered: a blow covers the trunk and
-  ends the offer; a push is felt and the hand is taken; the other forearm held, the hand is taken). They are written by
+  ends the offer; a push is felt and the hand is taken; the other forearm held, the hand is taken); and the breath of a lying body
+  (L1, decision 110; `behaviour.breath`), written by `docs/recon/living/make_l1_suite.py`: `breath_lying` (knocked down backward and
+  left to lie: never still for a second while it lies, C51, and at rest in time, C17), `breath_lying_front` (on its chest, where the
+  breath shows less: held to what it is until L1's next step), `breath_phase_hit`, `_push`, `_hold` (C26 while it breathes: a blow to
+  the head is covered, a press on the chest moves it a centimetre, a hand lifts a forearm and lets go; the breath goes on in each).
+  The scenarios before them are written by
   `docs/recon/r10/make_protect.ps1`; `control.behaviour.offers` has each offer (its arm, when it reached, its least gap, when it
   was taken, how it ended, the slowest pace of the get-up it began). `control.behaviour` has fear (`fear`, `fear_max`, `fear_hits`, `fear_threats`,
   `fear_series`), the attempts begun afraid with the viewer near (`begun_near_afraid`, C33's 0), `held_back_s`,
