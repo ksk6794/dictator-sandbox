@@ -1219,8 +1219,8 @@ struct FSandboxBehaviourTuning
 	/**
 	 * L3, C43 (decision 98: "on the floor the same for the trunk, the groin and a leg"): 1: while a body that lies covers a struck
 	 * trunk, groin or leg (behaviour.protect's cover), the palms are laid on the struck place over the cover's pose, once the pose
-	 * is half in: both palms on the trunk or the groin, one above the other; on a leg the hand of its side and, where it reaches,
-	 * the other. A hand that carries weight is not taken. It needs palm_hold 1.
+	 * is half in: both palms on the trunk or the groin, one above the other; on a leg the hands that reach it. A hand that carries
+	 * weight is not taken, nor a place on the trunk's back. It needs palm_hold 1.
 	 */
 	double CoverPalms = 0.0;
 	double KnockdownFace = 0.0;

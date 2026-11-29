@@ -44,11 +44,26 @@
       "control.pose.target_step_max_deg": {
         "max": 70.0
       },
+      "control.behaviour.face_holds": {
+        "min": 1,
+        "max": 1
+      },
       "control.behaviour.face_hold_hand": {
         "equals": "left"
       },
+      "control.behaviour.palm_holds": {
+        "min": 1,
+        "max": 1
+      },
       "control.behaviour.palm_gap_min_cm.0": {
         "max": 1.5
+      },
+      "control.behaviour.palm_touch_s.0": {
+        "min": 0.3
+      },
+      "control.behaviour.palm_held_s.0": {
+        "min": 2.3,
+        "max": 2.7
       }
     }
   }

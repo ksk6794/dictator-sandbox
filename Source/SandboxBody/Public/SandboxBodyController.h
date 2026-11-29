@@ -1091,6 +1091,8 @@ private:
 	FName FrameBone;
 	/** Where that largest contact of the frame touched the body, cm. */
 	FVector FramePointCm = FVector::ZeroVector;
+	/** When FrameBone and FramePointCm were taken (L3: a cover that begins later than its blow has no point of its own). */
+	double FramePointS = -1.0;
 	/**
 	 * Doubling over: what the contact that is going on has brought into the belly from the front, N*s, when
 	 * the belly last felt it, whether that contact has doubled the body over already; until when the pose is
@@ -2011,6 +2013,8 @@ private:
 		/** What the hand's body pressed on the struck body with: this frame's contacts (N*s, summed by OnBodyHit) and the force smoothed over a tenth of a second (N). */
 		double FrameNs = 0.0;
 		double PressN = 0.0;
+		/** The same frame's contacts with the other hand of a hold of two palms on one place: a touch for the servo, not a press on the body. */
+		double FrameHandNs = 0.0;
 		/** The palm's gap to the struck surface in the last tick (-1: not measured). cm. */
 		double GapCm = -1.0;
 	};
@@ -2050,6 +2054,7 @@ private:
 	bool bKnockFacePending = false;
 	double KnockFaceS = -1.0;
 	bool bKnockFaceOn = false;
+	bool bKnockPalm[2] = { false, false };
 	double KnockFaceUntilS = -1.0;
 	bool bHeadWaysSet = false;
 	FVector HeadFaceLocal = FVector::ZeroVector;

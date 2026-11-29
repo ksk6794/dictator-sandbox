@@ -9160,7 +9160,11 @@ the figures below are on that body. It is a change of the body, not a switch:
 
 So the flat hands are not taken by this part: they move the grabs of a wrist, the get-ups under a drag and two holds, and
 break C25's bound; each of the six and the two bounds has to be worked through before they can be the body. For the owner:
-`docs/recon/window6_plan.md`.
+`docs/recon/window6_plan.md`. A first look at what that work is (`Saved\Sweeps\l3_flat8`, the six and the two on the flat
+hands with the player's grab reaching 3, 5 and 7 cm): one of the six is the reach alone (`getup_drag_wrists_rise` takes both
+wrists and passes from 5 cm; a flat hand is 3 cm further from where the scripted hand closes); the other five and both bounds
+are the same at every reach, so each is its own case: a hand offered that the scripted hand no longer finds, two staggers that
+do not end in time, a fall under a pull, a get-up among furniture that fails three times, and the two get-ups with a held arm.
 
 **On today's hands the palm's hold passes the suite and is still not to be switched on.** With `behaviour.palm_hold`,
 `palm_hold_behind` and `knockdown_face` 1 on the default body (`Saved\Suites\l3_on`, on the code as committed after the
@@ -9181,8 +9185,8 @@ the hold 2.5 s on the head, 1.84 s on the trunk).
 | The jaw from the right, 12 N·s | Right | 0.6 | 0.58 | 0.50 | 37 | 0, 0 | 23.5 |
 | The face from the front | Left | 0.5 | 1.26 | 1.34 | 13 | 2, 2 | 15.8 |
 | The back of the head | Left (today: none) | 1.2 | 0 | 0.38 | 41 | 0, 0 | 45.2 |
-| The belly, 50 N·s | Both | 5.8 and 3.9 (the right lies on the belly, the left on the right) | 0 | 1.72 and 1.72 | 52 | 2, 2 | 15.8 |
-| The groin, 50 N·s | Both | 5.2 and 3.1 | 0 | 1.68 and 1.68 | 47 | 2, 2 | 15.8 |
+| The belly, 50 N·s | Both | 5.7 and 3.9 (the right lies on the belly, the left on the right) | 0 | 0 and 1.30 with the trunk | 23 | 2, 2 | 15.8 |
+| The groin, 50 N·s | Both | 5.2 and 3.1 | 0 | None with the trunk (the hands on each other) | 0 | 2, 2 | 15.8 |
 | While the hand holds: the same blow again, a blow from the other side, 80 N·s into the chest | Right | 0.2 to 0.3 | 0.31 to 0.58 | 0.79 to 1.07 | 33 to 58 | 0, 0, 2 with it and without | 16.2 to 33.4 |
 | A blow to the face and, 1.2 s later, 50 N·s into the belly | Left, then both | 1.4 and 3.0 | 0 | 0.73 and 0.67 | 22 | 4, 9 | 17.6 |
 | A hand from outside on the left forearm, then a blow to the jaw from the left, or into the belly | None: the arm is held | - | - | - | - | 0, 0 and 2, 2 | 10.2 and 15.8 |
@@ -9204,7 +9208,8 @@ struggle, or a hand from outside on either arm. On the flat hands (`Saved\Sweeps
 | Knockdown, 50 N·s on the head | Without | With |
 | --- | --- | --- |
 | From the front (it lies on its back) | Lies 1.5 s, gets up at the first attempt | Both palms on the face 0.3 s after it lies, for 2.5 s: the gaps 0 and 0.5 cm, in contact 1.87 and 1.76 s, 12 N at most; then gets up at the first attempt |
-| From the right (it lies on its side) | The same | The left palm 0.9 cm, in contact 1.49 s, 31 N; the right arm lies under the body and does not come (11.3 cm) |
+| From the right (it lies on its side) | The same | The left palm 0.2 cm, in contact 1.27 s, 12 N; the right arm lies under the body and is not taken |
+| From the front, and `get_up` commanded 0.66 s into the hold | Answers after 0.30 s, stands | The hold is let go at the command; answers after 0.30 s, stands |
 | From behind (it lies face down) | The same | No hold (the face is to the floor) |
 | From the front, and 40 N·s into the trunk 1.6 s after it took its face | Two attempts | The hold is let go for the trunk's cover after 1.66 s; one attempt |
 
@@ -9221,15 +9226,17 @@ the older measure, C34's, is from the nearer of each side's hand and forearm to 
 
 | Struck lying | Today (C34's gaps, left and right) | With the palms |
 | --- | --- | --- |
-| The belly, from above | 3.2 and 0.9 cm of the chest's middle: the arms before the chest | Both palms on the belly, 4.4 and 4.8 cm from the trunk at their middles (one lies on the other), in contact 2.66 s of 2.74; 84 N at most |
-| The belly, from a side | 3.3 and 0.8 cm | Both, 1.3 and 4.0 cm, in contact 2.66 s; 93 N |
-| The groin | 8.5 and 11.0 cm | Both, 2.5 and 9.9 cm, in contact 0.52 s; 89 N |
-| The left thigh | 12.2 and 21.0 cm | The left palm, 1.2 cm, in contact 0.93 s, 20 N; the right does not reach it |
+| The belly, from above | 3.2 and 0.9 cm of the chest's middle: the arms before the chest | Both palms over the belly for 2.74 s, 4.4 and 4.8 cm from the trunk's shape at their middles: they lie on each other and do not touch the trunk (the drawn-up thighs are in the way) |
+| The belly, from a side | 3.3 and 0.8 cm | Both, 1.1 and 3.6 cm; the left touches the trunk for 0.11 s |
+| The groin | 8.5 and 11.0 cm | Both, 2.5 and 9.9 cm, not touching |
+| The left thigh | 12.2 and 21.0 cm | The left palm, 1.2 cm, in contact with the thigh 0.93 s, 20 N; the right does not reach it |
+| The back of a body that lies face down, from above | - | One palm, 3.8 cm, at the trunk's front under the body: an impulse given at a body's middle has no place, and the trunk's front is taken (a blow that has a place on the back gets no palms) |
 
-One attempt at the get-up in every one, with and without; the largest command jump 146 N·m; the largest step of a target 63 to
-75 degrees (39 to 69 without). With the face held after the knockdown as well, the blow takes the hands from the face and the
-palms go to the struck place when they are free (0.3 s later). With the switch at 0: all 266 hashes of `l3_palm0`. Not met:
-the press on a covered trunk, 84 to 93 N for C43's proposal of 20.
+One attempt at the get-up in every one, with and without; the largest command jump 146 N·m (215 for the back); the largest step
+of a target 63 to 81 degrees (39 to 69 without). With the face held after the knockdown as well, the blow takes the hands from
+the face and the palms go to the struck place when they are free (0.3 s later). With the switch at 0: all hashes of the
+baseline. Not met: C43's 1 cm at a covered belly or groin (the film reads as hands on the belly; the trunk's shape is not
+touched).
 
 **The head's cover is not done.** Eight variants of `poses.protect_head` were filmed as stills from above (the upper arms more
 forward, turned in more and less, the elbows bent more): the elbows come 5 to 10 cm nearer each other at most and no variant
@@ -9238,11 +9245,39 @@ not shown, because the halves hardly differ. It needs the pose found on a pinned
 and kicks at a lying body from a side (the trials strike with impulses), L4's half on the floor, a place hurt by the body's own
 fall (FR-62), the order of limbs in the arbiter.
 
+**The later steps read by someone who did not write them** (the commits `1cb530f`, `7b8470d`, `29ed5fc`, 22:13 to 22:24; nine
+findings; the figures above are from runs made after them, `Saved\Sweeps\l3_floor`). (1) In every hold of two palms the press
+and the contact that were reported were the hands' on each other, the same figure for both: the sum had taken a hand on the
+other hand as a touch of the body. They are kept apart now (a hand on the other hand still counts as arrived, for the servo):
+the upright belly's lower palm touches the trunk for 1.30 s with 23 N and the upper not at all; over a cover neither touches
+the trunk. The first journal's "in contact 2.66 s" and "84 to 93 N on a covered trunk" were the hands. (2) `give_hand` heard
+during a cover let the palms go in the next tick and for good, though the offer itself waits for the cover's end: the cover's
+palms no longer mind an offer. (3) `get_up` commanded while the face was held was accepted and then nothing moved for up to
+2.5 s: a command heard ends the hold (measured: the answer 0.30 s after the command, as without the hold). (4) "Where the blow
+met the body" was taken from the last frame's hit also for a cover that begins later than its blow (a leg's, the curl's): only
+a point of the same tick is the blow's now; a place on the trunk's back gets no palms. No trial strikes a lying body with a
+fist or a foot (step 1 is not built), so the path with a real place has not run. (5) The arm's doubled strength came back in
+the tick the cover ended, over the cover's fading strength: it goes by the cover's share now. (6) The face's hold after a
+knockdown took the arm a body on its side lies on: an arm whose shoulder is the lower by 12 cm, or that the world pushes on,
+is not taken (the side trial: one palm, 0.2 cm, where two were asked and one stayed 11.3 cm away); these arms are told to the
+arbiter of limbs as the cover's. (7) Palms on an earlier cover's place are let go when another cover begins. (8) The scenarios
+of the jaw now bound the time within 1 cm (`palm_touch_s`), and the left one has the right one's counts. (9) Stale sentences
+in `CLAUDE.md`, the PRD and the plan put right. Not measured, and written here: a grab of an arm in the middle of a hold (the
+trials grab before the blow); `give_hand` during the face's hold (it ends the hold as `get_up` does). Checked and found right:
+nothing of this runs with the switches at 0; a console event's tuning does not leak into the next scenario of the same process
+(`UScenarioBatchSubsystem::OpenJob` resets the overrides).
+
+With all four switches on over the suite: on today's hands 265 of 268 (the pull along; `strike_kick_head_knockdown` by its rest,
+5.4 s for 3; and `palm_nape_not_without_switch`, whose premise the switch itself breaks), a palm laid in 35 scenarios, C25 as on
+the baseline (439 N·m, 94.1 degrees); on the flat hands the six, the knockdown's rest, and `protect_hit_lying_groin` by C34's
+older measure of how soon a hand is near the groin (the palms come after the pose is half in).
+
 **Against C41 and C42** (proposals but the owner's "the palm on the body" and "2 to 3 s"). The hand of the blow's side: met.
 Held 2.5 s: met. The gap of 1 cm or less: met on the head at its nearest, kept within 1 cm for 0.6 to 1.6 s of the 2.5 (the palm
 comes on over the first second and the hand's heel or fingers meet a round head first); not met at the belly, where the hands lie
 on each other, 3 to 6 cm. Pressing with 20 N or less: not met at the hand's arrival (13 to 58 N at most, smoothed over a tenth
-of a second; taken back out after). The back of the head: held, 1.2 cm.
+of a second; taken back out after). The back of the head: held, 1.2 cm. At the belly the lower palm lies on the trunk (1.30 s,
+23 N) and the upper on the lower.
 
 **Read by someone who did not write it** (the commit `4590a50`, 21:33 to 21:43; seven findings; the figures above are from runs
 made after them). (1) The belly's palms asked whether an arm was held only as they were placed: a grab in the middle of the hold
@@ -9264,7 +9299,9 @@ at 0 s, on the body with flat hands, so that every suite runs the palm's code, t
 the lower in contact 0.5 s or more), `palm_held_arm_no_hold` (FR-18: a hand on the arm that would hold), `palm_knockdown_face`
 (both palms within 1.5 cm for 2.3 to 2.7 s, then it gets up). Each holds C25's 439 N·m and a target's step under 70 degrees
 (94.1 for the knockdown). The suite: **265 of 266**, the 259 older scenarios with the hashes of `l2_legs`, seven new; baseline
-`l3_palm0` (its push matrix is `l2_legs`'s: the default body is the same).
+`l3_palm0` (its push matrix is `l2_legs`'s: the default body is the same). With the palms over a cover two more,
+`palm_cover_trunk_lying` (both palms in contact a second or more) and `palm_cover_leg_lying` (the left palm within 3 cm of the
+thigh): **267 of 268**, baseline `l3_floor0` (after the second reading's fixes; `palm_belly_holds` moved with them).
 
 **Tried and not kept.** The guard's elbow, down: a target that turns over (pitfalls). The arm of that side to the ear's height:
 out of the elbow's reach. A servo of three times the miss a second from the first tick: it swung the hand past the head. The

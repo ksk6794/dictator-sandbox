@@ -46,17 +46,18 @@ def stands(steps, **measures):
 # C41: the jaw from the right is held by the right palm (the left hand before the face today), which comes to the head.
 write('palm_jaw_right_holds', 9.0, tune('palm_hold') + [impulse(3.0, 'head', FROM_RIGHT, 20)],
       stands(0, **{LIFE + 'face_holds': {"min": 1, "max": 1}, LIFE + 'face_hold_hand': {"equals": "right"}, LIFE + 'palm_holds': {"min": 1, "max": 1},
-                   LIFE + 'palm_gap_min_cm.1': {"max": 1.5}, LIFE + 'palm_held_s.1': {"min": 2.3, "max": 2.7}}))
+                   LIFE + 'palm_gap_min_cm.1': {"max": 1.5}, LIFE + 'palm_touch_s.1': {"min": 0.3}, LIFE + 'palm_held_s.1': {"min": 2.3, "max": 2.7}}))
 # And from the left by the left.
 write('palm_jaw_left_holds', 9.0, tune('palm_hold') + [impulse(3.0, 'head', FROM_LEFT, 20)],
-      stands(0, **{LIFE + 'face_hold_hand': {"equals": "left"}, LIFE + 'palm_gap_min_cm.0': {"max": 1.5}}))
+      stands(0, **{LIFE + 'face_holds': {"min": 1, "max": 1}, LIFE + 'face_hold_hand': {"equals": "left"}, LIFE + 'palm_holds': {"min": 1, "max": 1},
+                   LIFE + 'palm_gap_min_cm.0': {"max": 1.5}, LIFE + 'palm_touch_s.0': {"min": 0.3}, LIFE + 'palm_held_s.0': {"min": 2.3, "max": 2.7}}))
 # The back of the head, its own switch: a palm on it (nothing without the switch: a blow from behind is not held).
 write('palm_nape_holds', 9.0, tune('palm_hold', 'palm_hold_behind') + [impulse(3.0, 'head', BEHIND, 20)],
       stands(0, **{LIFE + 'face_holds': {"min": 1, "max": 1}, LIFE + 'face_hold_gap_min_cm': {"max": 2.5}}))
 write('palm_nape_not_without_switch', 8.0, tune('palm_hold') + [impulse(3.0, 'head', BEHIND, 20)],
       stands(0, **{LIFE + 'face_holds': {"max": 0}, LIFE + 'palm_holds': {"max": 0}}))
 # C42: both palms across a struck belly, one above the other; the farther of the two within 8 cm of the trunk (17 cm from
-# their points today, the elbows out).
+# their points today, the elbows out); the lower palm, the right, in contact with the trunk itself for half a second or more.
 write('palm_belly_holds', 9.0, tune('palm_hold') + [impulse(3.0, 'spine_02', FRONT, 50)],
       stands(3, **{LIFE + 'belly_holds': {"min": 1, "max": 1}, LIFE + 'palm_holds': {"min": 2, "max": 2}, LIFE + 'belly_hold_gap_min_cm': {"max": 8.0},
                    LIFE + 'palm_contact_s.1': {"min": 0.5}}))
@@ -76,4 +77,15 @@ write('palm_knockdown_face', 14.0, tune('palm_hold', 'knockdown_face') + [impuls
        "measures": {JUMP: {"max": 439.0}, STEP: {"max": 94.1}, LIFE + 'knockdown_face_holds': {"min": 1, "max": 1}, LIFE + 'knockdown_face_s': {"min": 2.3, "max": 2.7},
                     LIFE + 'palm_gap_min_cm.0': {"max": 1.5}, LIFE + 'palm_gap_min_cm.1': {"max": 1.5}}},
       body=dict(BODY, get_up=True))
-print('scenarios 7 ->', OUT)
+# C43: a body that lies (knocked down from the front) and is struck in the belly, and one struck in the left thigh: over the
+# cover's pose both palms at the belly, within 7 cm of the trunk's shape (they lie on each other and do not touch it: the
+# drawn-up thighs are in the way); the left palm on the thigh, in contact half a second or more.
+for name, bone, hands, measures in (
+        ('palm_cover_trunk_lying', 'spine_02', 2, {LIFE + 'palm_gap_min_cm.0': {"max": 7.0}, LIFE + 'palm_gap_min_cm.1': {"max": 7.0}, LIFE + 'palm_held_s.0': {"min": 2.0}}),
+        ('palm_cover_leg_lying', 'thigh_l', 1, {LIFE + 'palm_gap_min_cm.0': {"max": 3.0}, LIFE + 'palm_contact_s.0': {"min": 0.5}})):
+    expect = {"fell": True, "end_state": "standing", "min_get_ups": 1, "max_joint_stretch_cm": 2.0,
+              "measures": {JUMP: {"max": 439.0}, STEP: {"max": 94.1}, LIFE + 'cover_palm_holds': {"min": 1, "max": 1},
+                           LIFE + 'cover_palm_hands': {"min": hands, "max": hands}}}
+    expect["measures"].update(measures)
+    write(name, 16.0, tune('palm_hold', 'cover_palms') + [impulse(3.0, 'head', FRONT, 50), impulse(5.0, bone, [0, 0, -1], 60)], expect, body=dict(BODY, get_up=True))
+print('scenarios 9 ->', OUT)

@@ -63,6 +63,10 @@ for name, bone, way in (('trunk', 'spine_02', DOWN), ('groin', 'pelvis', DOWN), 
 # C43, the head's cover (the owner: the elbows as close together as they go): knocked down from the front, then 15 N*s on the
 # head from a side while it lies. The pose's variants are tried by tuning poses.protect_head.
 write('l3_cover_head', 16.0, [impulse(3.0, 'head', FRONT, 50), impulse(5.0, 'head', FROM_RIGHT, 15)], body=UP)
+# FR-18, a command while the face is held on the floor: get_up at 5.0 s (the hold begins near 4.3 s and would last 2.5 s).
+write('l3_knock_command', 14.0, [impulse(3.0, 'head', FRONT, 50), {"t": 5.0, "type": "console", "command": "Sandbox.Command get_up"}], body=UP)
+# A blow into the back of a body that lies on its front (knocked down from behind): no palms, the place is on the trunk's back.
+write('l3_cover_back', 16.0, [impulse(3.0, 'head', BEHIND, 50), impulse(5.5, 'spine_02', [0, 0, -1], 60)], body=UP)
 # FR-18, a hand from outside on the arm that would hold: the suite's yank of the left forearm (the grip closes at 4.0 s and
 # holds 0.75 s), and a blow to the jaw from the left 0.1 s later: the left hand is the one of the blow's side, and it is held.
 GRAB = [{"t": 0, "type": "console", "command": "Sandbox.Tune effectors.hand.grab=1"},
