@@ -211,4 +211,7 @@ looked at before a behaviour is called natural.
   tool passes, the matrix, knockdowns and compliance with `w5_fix2`'s hashes, 11 pulls moved, the stands the same; baseline `w5_fix4`.
   06:19 committed, `c65bd47`; the session's page: the look on pushes. 06:20 a reading of `c65bd47` (the code only): a late look after a
   press through a get-up, and a number in the code; put right; build, 68 tests; the suite, the session's checks and every tool's runs
-  with `w5_fix4`'s hashes (06:29).
+  with `w5_fix4`'s hashes (06:29). 06:30 committed, `6f60fa1`; the code frozen.
+- 06:30 the close begun: the session's page given to a reader of its own (no contradiction; six things the owner could trip on put
+  right on the page, the take's gesture in CLAUDE.md too); the pool stopped and `bench.ps1 -Hashes -Label w5 -Against w4` (06:30 to
+  06:45: different, as the window switched things on, every verdict OK); the bootstrap 06:45 to 06:48, 16 of 16 in 171 s; the memory.

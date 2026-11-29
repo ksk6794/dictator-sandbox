@@ -8230,6 +8230,19 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   crossing now, whatever the body does; and the 50 cm was a number in the code: `behaviour.look_viewer_together_cm`. With them the suite,
   the session's five checks and every run of the matrix, the knockdowns, the pulls and the compliance table keep `w5_fix4`'s hashes; the
   stand 150 and 143.
+- **The session's page held against the code and the files** (a reader of its own, reading only): no contradiction; put right on the
+  page, as things the owner could trip on: the take's gesture wants both fists, grips closed, 10 cm or more above the eyes
+  (`tools.headset.new_take_raise_cm`; CLAUDE.md the same); with `-Perception` the look at who struck and the watch from the floor give
+  way to the perceiving gaze; `give_hand` is refused for 3 s after a blow (the cover); the face is held 1.2 s; `-Seconds 900` is
+  simulated time; the player's body stops walking at about 250 N; whether a kick by Y into the belly is strong enough to curl the body
+  (100 N*s) is not measured.
+- **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
+  window switched things on: 1270 runs and files with the same hashes, 496 changed, 3 missing (the belly punch renamed, in the suite, the
+  scorecard's set and the check set), 13 new (the five grab scenarios of M4 and their copies); every tool's verdict OK, the same in 19 of
+  25: the suite 224 of 225 with the pull along failing on purpose (220 of 220), the pulls' "most energy gained" now a figure (the watch
+  awake through light holds), the replays of `demo_hands` and `demo_walk` with new hashes (the walk's replay now holds 19 of 19
+  comparisons, against 8 with 7 shown after the shove), the replayed `vr_check` with 6 hits on the body (15: the body elsewhere when the
+  recorded hands come), the grab's demo with 2 grabs (3). The bootstrap: 16 of 16 steps in 171 s.
 - **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
 - **The whole scorecard on the window's last set** (`natural.ps1 -Label w5_final`, with the stand of 150 falls): 6 criteria within their
   proposed limits (C7 3.1%, C14 83% by hand and 100% by blows, C17 at rest after 1.87 s, C19 7% of 162 attempts given up, C20 100% and 49,
