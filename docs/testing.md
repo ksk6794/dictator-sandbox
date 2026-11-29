@@ -8555,6 +8555,15 @@ this was run).
   that stays and the gathered stance with the delays as the files have them (`reactions.reflex_delay_s` 0, `balance.decision_s`
   0.03); at its end they are tried as a switch of their own, with a film of two halves and bounds of their own, and stay as they are
   without the owner's yes. Not chosen: the delays as L2's base, tuned first (as the plan had it); no delays before the soft body.
+- **The corrections to the plan's text: all of them** (14:48). The owner's words put right: the head's cover on the floor is the
+  elbows brought together, and where the hands are is settled on a film of two variants (the plan had "before the face, not behind
+  the head"); the half-step that follows was said of the trial at 30 N*s, not of 80; of decision 96's table only the step from 30
+  N*s into the upper trunk is the owner's own, the rest a proposal; what was not judged apart is no longer called accepted; "the
+  body stands the kicks, and that is accepted" is taken out; the owner's "no need to trust blindly the values derived and written
+  down earlier" is among the rules of every part. Under each of L1 to L7 a dated note of what was found, and the statements that
+  were plainly false put right in place; the decisions that 95 to 105 replace point to them; sections 6 and 7 of
+  `docs/active-ragdoll.md` say what holds since 29 November; the status's waiting list is cut. Not chosen: the owner's words and
+  the old text only, the parts left as they were; the owner's words only.
 
 ## Known behaviour of the stock mannequin
 
