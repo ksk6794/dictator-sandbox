@@ -856,17 +856,21 @@ for every part; what the owner said is not.
 | --- | --- | --- | --- | --- |
 | L1 | A body that lies breathes | C51 | - | A switch |
 | L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | Large: a new baseline and the owner's push table |
-| L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use |
-| L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body | Small |
+| L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor |
+| L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body. Built in two halves (the owner's choice of 29 November, afternoon): on the floor inside L3's floor step, while getting up with L6 | Small |
 | L5 | Falling forward or to a side, the body lands on both hands, turned to the floor | C48, bounded by C14 to C17 | L2 (when balance is lost), L3 (the placement) | Large |
-| L6 | A get-up begins without a jerk | C49, bounded by R2's gate | - (the jerk after a leg's cover is the roll's start, taken here; L4 changes the same get-up, so their stands are run together) | Medium |
+| L6 | A get-up begins without a jerk | C49, bounded by R2's gate | - (the jerk after a leg's cover is the roll's start, taken here); it carries L4's half while getting up, which changes the same get-up | Medium |
 | L7 | A hand at the face is guarded against, and it reads as a guard | C50, C36, C11 to C13 | L3 | Medium |
 | L8 | The gate: the headset, every table (the stand on three seeds), the documents | All | All | - |
 
 **Why this order.** L1 costs a switch and shows at once. L2 changes when the body steps, and with that every table and every
 baseline, so it comes before anything measured on them; what it leaves is the base of L3 to L7. L3 builds one way to lay a palm on
 a body with a natural elbow, and the landing of L5 and the guard of L7 are that same placement with another target, so it is built
-once. L4 can only be judged with L3's covers and with a blow that a lying body can move from. L5 starts from the loss of balance
+once. L4 can only be judged with L3's covers and with a blow that a lying body can move from, so its half on the floor is built
+inside L3's floor step and shown on the same films; its half while getting up changes the get-up, as L6 does, and is built with
+L6 (the owner's choice of 29 November, afternoon: the films of a body struck lying and the films of the get-up are each shown
+once). The parts as they are worked: L1, L2, L3 with L4's half on the floor, L5, L6 with L4's half while getting up, L7, L8. L5
+starts from the loss of balance
 that L2 decides. L6 moves the stand; L7, switched on in the files with the gaze and the anticipation, moves every scenario with a
 hand near the face and, through fear, the stands with a viewer.
 
@@ -898,7 +902,7 @@ hand near the face and, through fear, the stands with a viewer.
 | The audit's films: 20 blows by place, 16 falls and the two knockdowns by the head, the get-ups, the lying body, the covers, each with the same camera and times, so that they are the left half of every pair (55 by the script; the 57 the documents count have two more that are in no script) | `docs/recon/living/make_films.py` (the scenario files and the list go to `Saved\Recon\living`) | Exists |
 | Every body's place in every frame, from a film's or a run's trace with `checkpoint_interval_s` of a frame | `docs/recon/living/measure.py`. A figure that becomes an expectation of the suite is moved into the runner's measures, read only and shown to leave the hashes | The part whose criterion it is |
 | Which hand went, the palm's gap to the struck body's surface, from when to when | Not in the runner: today's gaps are to a point off the body | L3 |
-| Fists and kicks at a body on the floor, from a side | Not made: the suite's blows at a lying body are impulses, thirty of them straight down into the floor (the trunk's and the groin's covers among them) | L3, its first step; L4 uses them |
+| Fists and kicks at a body on the floor, from a side | Not made: the suite's blows at a lying body are impulses, thirty of them straight down into the floor (the trunk's and the groin's covers among them) | L3, its first step, made once for L3's floor step and for both halves of L4 |
 | Where the feet end, the stance at rest, the steps after a kick | From the trace | L2 |
 | A struck part's travel by state | From the trace | L4 |
 | Both hands first, the elbows at the touch, the chest's turn | `control.fall` has every touch; the angles from the trace | L5 |
@@ -1064,9 +1068,10 @@ were put right in the fifth window by taking out the two things this part brings
 the blow's side and the hold of the back of the head were taken out for it. The back of the head out of the same shoulder's reach.
 Read first: hands, the grab and blows; muscles, poses and the standing body.
 
-**Steps.** 0, the plan and a baseline on L2's. 1, the kicks at a lying body; the measures. 2, the placement, on the face. 3, the
-side, the back of the head, the time. 4, the belly and the groin. 5, the floor: the trunk, the groin, a leg, the head's new cover.
-6, the face after a knockdown. 7, a film of each place for the owner. 8, on the owner's yes: on, the baseline, the commit.
+**Steps.** 0, the plan and a baseline on L2's. 1, the fists and kicks at a lying body, from a side, made once for this part and
+for L4; the measures. 2, the placement, on the face. 3, the side, the back of the head, the time. 4, the belly and the groin. 5,
+the floor: the trunk, the groin, a leg, the head's cover, and with them L4's half on the floor (a covered part that gives to the
+blow, C47 lying and covered), so that the films of a body struck lying are shown to the owner once. 6, the face after a knockdown. 7, a film of each place for the owner. 8, on the owner's yes: on, the baseline, the commit.
 
 **Done when** the owner says yes to each place and C41 to C44 hold.
 
@@ -1106,8 +1111,11 @@ side on the floor, each beside the same blow on a standing body.
 (the stand has no hits). What the world held, muscles within C25 do not replace: the head's speed at the floor after a hit while
 rising is a bound. Read first: falls and the get-up; the solver.
 
-**Steps.** 0, the plan and a baseline. 1, the measure. 2, the struck part freed. 3, the cover that gives. 4, the films. 5, on the
-owner's yes: on, the baseline, the commit. **Done when** the owner says yes and C47 holds.
+**Steps**, in two halves since the owner's choice of 29 November, afternoon (decision 105 as amended); the part keeps its number,
+its criterion and its switch. On the floor: the measure lying and covered, and the cover that gives, are L3's step 5 and are
+shown on L3's films of a body struck lying. While getting up: the measure and the struck part freed are a step of L6 and are shown
+with L6's films, the head struck while it rises among them. Each half goes on, on the owner's yes, with the part that carries it.
+**Done when** the owner has said yes to both halves and C47 holds.
 
 **Found by the reading of 29 November (afternoon), for this part's plan** (`docs/testing.md`, "The plan of the living body read by
 someone who did not write it"). A blow of 15 N·s on the head of a rising body is over `behaviour.protect_from_head_ns` (10): the
@@ -1206,8 +1214,10 @@ gathering must be a motion), 2.6 to 4.2 s from the first move to standing, C27.
 at the first attempt, no fewer than without, but 14.1% of attempts given up for 10.7%, over C19's 10%). So the gathering is an
 order of the limbs, not a slower crossing of the whole pose. Read first: falls and the get-up.
 
-**Steps.** 0, the plan and a baseline. 1, the measure. 2, the order of the limbs and the bounded speed. 3, the start from a side.
-4, the stand on three seeds. 5, films of the three get-ups for the owner. 6, on the owner's yes: on, the baseline, the commit.
+**Steps.** 0, the plan and a baseline. 1, the measure. 2, the order of the limbs and the bounded speed. 3, the start from a side,
+and the roll's. 4, L4's half while getting up: a hit frees the struck part of the world's pull (its measure, C47 getting up;
+decision 79's 90 hits while rising). 5, the stand on three seeds, with the pressed and the held stands. 6, films for the owner:
+the three get-ups and the head struck while it rises. 7, on the owner's yes: on, the baseline, the commit.
 
 **Done when** the owner sees no jerk, C49 holds and R2's gate is met.
 
@@ -1391,7 +1401,7 @@ One at a time, the recommended answer first.
 | 102 | What a body does while it lies (R6's breath had waited for the owner's look) | **Decided by the owner on 29 November 2026: the breath, as on the film** (`behaviour.breath` 1 with `behaviour.breath_after_s` 1.0; C51). Not chosen: small stirrings; settling after the fall; an answer to a light touch |
 | 103 | The time of the body's answer, and what the plan leaves out | **Taken with the plan the owner accepted on 29 November 2026.** A person's delays (`reactions.reflex_delay_s` 0.09, `balance.decision_s` 0.15) are L2's base: the owner saw a push of 30 N·s into the chest with them, stepped off, and said "almost" (the other foot has to follow). Put off until the owner's word after L8's session in the headset, because the eye did not ask for them: the soft springs, the weight's feed-forward, the tone and the assist as leg torques (R4; C1, C3 to C7) with R8's spike, the authority down (R7; C2), variation (R9; C22 to C24), the reactions from recorded clips (R5). Not chosen: R4 whole before anything else. **The soft body's place decided by the owner on 29 November 2026 (afternoon), asked after an independent reading of this plan: (b), all of it after L8's session in the headset, as written here.** Until then it had been written as taken without the owner's choice: the owner had asked when the soft body is made and been given three options. Not chosen: (a) soft arms and neck as a part of their own after L5 and before L8, judged by the hand in L8's session, the legs after L8 (recommended); (c) soft legs inside L2. Known with the choice: the trial of soft arms and neck of 29 November was filmed and not judged (the question as put was not clear to the owner, `docs/testing.md`), so "the eye did not ask" does not hold for softness, which is first judged in a session after L8's; the feel of the grab's verbs (FR-44, FR-45) waits for that session; and soft legs, when they come, tune L2's thresholds again and its films are shown again. **The delays' place decided by the owner on 29 November 2026 (afternoon), on the same reading: (a) the step first, the delays apart.** L2 builds what the owner asked to see (the step from 30 N·s into the chest, the other foot that follows, the body that stays where it went, the stance gathered) with the delays as the files have them; at L2's end they are tried as a switch of their own, with a film of two halves and bounds of their own (the heads in the knockdowns, rest within 3 s, the stand), and stay as they are unless the owner says yes to that film. This amends "L2's base" above. Why: the owner's "almost" was of the step, not of the delay; on the push matrix the delays add no step into the chest; in the knockdowns with them the head meets the floor harder in four falls of eight and softer in two (`docs/testing.md`, "The plan of the living body read by someone who did not write it"); and on 26 November the owner had put them off until the assist is torques of the legs (`docs/natural-body.md`, N4), which is now after L8. Not chosen: (b) the delays as L2's base, tuned first; (c) no delays before the soft body |
 | 104 | How a part of the living body is passed | **Taken with the plan the owner accepted on 29 November 2026: by the owner's yes on a film of two halves, today's body and the new one, the words in the picture.** The criteria's figures bound a part and do not pass it, and nothing is switched on without that yes. Why: R3's catch moved the scorecard and not the picture. With it: a test blow comes as a person's does, from a side for a body on the floor (the test blows of the trunk's and the groin's covers go straight into the floor, as thirty scenarios of the suite do to a lying body, and nothing can be seen to move) |
-| 105 | The order | **Taken with the plan the owner accepted on 29 November 2026: the living body, L1 to L8, before the rest of M4** (section 8): the breath; the legs, with a new baseline and the owner's push table; the hands at the struck place; a struck part that moves in every state; the fall onto the hands; the get-up's start; the guard; the gate in the headset. Not chosen: the rest of M4 first (the grab's verbs would be judged on a body the owner has just said does not read as alive in these places); R4 first (decision 103) |
+| 105 | The order | **Taken with the plan the owner accepted on 29 November 2026: the living body, L1 to L8, before the rest of M4** (section 8): the breath; the legs, with a new baseline and the owner's push table; the hands at the struck place; a struck part that moves in every state; the fall onto the hands; the get-up's start; the guard; the gate in the headset. Not chosen: the rest of M4 first (the grab's verbs would be judged on a body the owner has just said does not read as alive in these places); R4 first (decision 103). **Amended by the owner on 29 November 2026 (afternoon), after the reading of the plan:** the numbers and what each part builds stay; L4 is built in two halves, the cover that gives on the floor inside L3's floor step and the struck part freed while getting up with L6, so that the films of a body struck lying and the films of the get-up are each shown to the owner once; the fists and kicks at a lying body are made once, as L3's first step. As worked: L1, L2, L3 with L4's half on the floor, L5, L6 with L4's half while getting up, L7, L8. Not chosen: the parts one after another as written (the same films shown twice); L4 whole before L3 |
 
 <!-- removed: getup.hold_chain_falloff getup.hold_sum getup.hit_overflow hit_overflow strike_punch_belly_falls -->
 

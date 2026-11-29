@@ -1262,7 +1262,7 @@ What each part built is added here by date as it is done.
 | L1 | A body that lies breathes | Not begun; built, behind `behaviour.breath` at 0 |
 | L2 | A push into the chest is stepped off, the other foot follows, the stance is gathered; a new baseline and the owner's push table | Not begun |
 | L3 | The hand of the blow's side takes hold of the struck place with its palm, standing and on the floor | Not begun |
-| L4 | A struck part moves with the blow in every state | Not begun |
+| L4 | A struck part moves with the blow in every state | Not begun; built in two halves, on the floor with L3 and while getting up with L6 (the owner's choice of 29 November, afternoon) |
 | L5 | The fall onto both hands, turned to the floor | Not begun; R3's switches stay at 0 until it lands |
 | L6 | A get-up that starts without a jerk | Not begun |
 | L7 | A guard of the face that reads as one | Not begun |

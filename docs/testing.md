@@ -8564,6 +8564,11 @@ this was run).
   were plainly false put right in place; the decisions that 95 to 105 replace point to them; sections 6 and 7 of
   `docs/active-ragdoll.md` say what holds since 29 November; the status's waiting list is cut. Not chosen: the owner's words and
   the old text only, the parts left as they were; the owner's words only.
+- **The steps within L3 to L6 (decision 105 as amended): L4 in two halves** (14:51). The fists and kicks at a lying body are made
+  once, as L3's first step; L4's half on the floor (a covered part that gives) is built inside L3's floor step, and its half while
+  getting up (a hit frees the struck part) with L6, so that the films of a body struck lying and the films of the get-up are each
+  shown to the owner once. As worked: L1, L2, L3 with L4's half on the floor, L5, L6 with L4's half while getting up, L7, L8. The
+  numbers and what each part builds stay. Not chosen: the parts one after another as written; L4 whole before L3.
 
 ## Known behaviour of the stock mannequin
 
