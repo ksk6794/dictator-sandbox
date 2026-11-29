@@ -463,6 +463,11 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 | `max_recovery_steps` | The controller made at most this many steps for its balance or asked for (`control.recovery_steps`, without the regrouping ones). Active control only |
 | `max_landing_error_cm` | Every step the controller made (`control.recovery_steps`) landed, at most this far over the floor from its target, and there was at least one. Active control only |
 | `max_stance_error_cm` | At the end the feet stand at most this far from their stance (`control.stance_error_cm`). Active control only |
+| `min_recovery_steps` | The controller made at least this many steps for balance, chosen or asked for (`control.recovery_steps`, without the regrouping ones): the body was made to step (L2, C45). Active control only |
+| `min_follow_steps` | At least this many steps by which the other foot followed a step (`control.follow_step_count`; L2, C46). Active control only |
+| `min_feet_travel_cm`, `max_feet_travel_cm` | At the end the middle of the feet is at least, at most this far over the floor from where it stood at first (`control.stance.feet_travel_cm`): the body stayed where it went, or did not go (L2, C46). Active control only |
+| `max_feet_apart_error_cm`, `max_feet_fore_aft_cm` | At the end the feet's distance apart is at most this far from the stance's, and one foot at most this far ahead of the other (`control.stance`; L2, C46). Active control only |
+| `max_support_knee_deg` | No knee of a leg that carried a fifth of the body's weight or more bent further than this while the body was upright (`control.stance.support_knee_max_deg`; L2, C46). Active control only |
 | `effector_strikes` | The hands landed exactly this many blows in all (`effectors.list.<hand>.strikes`): touches at a speed that gives the hand its blow's strength (`effectors.hand.strike_*`) |
 | `effector_shape_changes` | The hands changed between the ball and the open hand's plate exactly this many times in all (`effectors.list.<hand>.shape_changes`) |
 | `effector_grips_on_body` | The hands' grips closed while the open hand lay on something exactly this many times in all (`effectors.list.<hand>.grips_on_body`) |
@@ -849,6 +854,18 @@ it is down and nearly still it lies and lets its muscles go.
 - Expectations: `max_recovery_steps` (steps for balance and asked for; regrouping steps are not counted),
   `max_landing_error_cm` (every step landed this near its target, and there was at least one) and
   `max_stance_error_cm` (the feet are back in their stance at the end).
+- The living body's legs (L2, C45 and C46). `control.recovery_steps[]` also has `chosen` (a step a blow into the
+  upper trunk asked for while none was needed, `balance.chosen_step`) and `follow` (a regrouping step by which the
+  other foot came to the one that stepped, `balance.follow_step`), counted as `control.chosen_step_count` and
+  `control.follow_step_count`. `control.stance` has where the body ended: `feet_travel_xy_cm` and `feet_travel_cm`
+  (the middle of the feet from where it was when the feet were first seen under an upright body, over the floor),
+  `pelvis_travel_xy_cm` and `pelvis_travel_cm` (the pelvis from where it was spawned), `feet_apart_cm` beside
+  `feet_apart_stance_cm` with `feet_apart_error_cm`, `feet_fore_aft_cm` (how far one foot stands ahead of the other,
+  beyond the stance's), `last_step_land_t`, and `support_knee_max_deg` with `support_knee_max_t` and
+  `support_knee_foot`: the largest bend of a knee whose foot carried a fifth of the body's weight or more while it
+  was upright (the angle between the thigh's line and the shin's). All of it is read only. Expectations:
+  `min_recovery_steps`, `min_follow_steps`, `min_feet_travel_cm`, `max_feet_travel_cm`, `max_feet_apart_error_cm`,
+  `max_feet_fore_aft_cm`, `max_support_knee_deg`.
 - The muscles of a falling body do work: folding the legs and putting the arms out costs 10 to 30 J, which
   `max_energy_gain_j` counts. The falling scenarios allow 40 J; a standing or stepping body is still held to 1 J.
 

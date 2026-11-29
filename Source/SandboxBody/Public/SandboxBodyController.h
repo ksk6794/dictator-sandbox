@@ -429,6 +429,12 @@ struct FSandboxStepRecord
 	bool bTouched = false;
 	/** A step that brings the feet back to their stance once balance is back, not one that catches the body. */
 	bool bRegroup = false;
+	/** L2: a regrouping step by which the other foot follows the one that stepped, to stand beside it where the body went (balance.follow_step). */
+	bool bFollow = false;
+	/** L2: a step that was chosen, not needed: asked for by a blow while the capture point was inside the support (balance.chosen_step). */
+	bool bChosen = false;
+	/** A step asked for through RequestStep (a scenario's step event, a regrouping step, a follow): not one the body's balance called for. Read only by the follow. */
+	bool bAsked = false;
 };
 
 /**
@@ -826,6 +832,9 @@ public:
 	double GetMaxBellyHitNs() const { return MaxBellyHitNs; }
 	/** Times a hit on the head took the legs from under the body (reactions.knockdown_head_ns), and the largest hit a contact brought onto the head, N*s. */
 	int32 GetKnockdownCount() const { return Knockdowns; }
+	/** L2 (reactions.knee_give), counts for whoever measures: how many times a knee gave to a blow from behind, and how many such blows felled the body. */
+	int32 GetKneeGiveCount() const { return KneeGives; }
+	int32 GetKneeFellCount() const { return KneeFells; }
 	double GetMaxHeadHitNs() const { return MaxHeadHitNs; }
 
 	/**
@@ -947,6 +956,11 @@ public:
 	 * two stood at Start (the places the feet are planted at, in the support's frame). cm.
 	 */
 	double GetStanceErrorCm() const;
+	/**
+	 * L2 (C46), read only: where the right foot's body is from the left one's now, and where the stance has it, both in the
+	 * support's frame (x to the body's left, y ahead). cm. False before Start or without both feet.
+	 */
+	bool GetFeetOffsetsCm(FVector2D& OutNow, FVector2D& OutStance) const;
 	/** Whether a step is under way, and where its foot is meant to be now (the point the swing has reached). */
 	bool IsStepping() const { return Swing.bActive; }
 	FVector GetSwingPoint() const { return Swing.Point; }
@@ -2111,6 +2125,8 @@ private:
 		int32 Cross = 0;
 		int32 Pass = 0;
 		FVector2D PassPoint = FVector2D::ZeroVector;
+		/** L2: a chosen step's least move (PlanStep's LeastMove), kept for the step's new aims; zero for any other step. cm. */
+		FVector2D LeastMove = FVector2D::ZeroVector;
 		/**
 		 * The leg's point at the lift less where the foot is (From): the swing starts from the point the leg was solved for
 		 * and lets the difference go as the foot travels across, so that the leg's target does not jump. cm.
@@ -2145,6 +2161,88 @@ private:
 	FVector StanceError(FVector OutFootAt[2], FVector& OutStance) const;
 	int32 RegroupLeft = 0;
 	double RegroupQuietS = 0.0;
+	/**
+	 * L2 (balance.chosen_step; decision 96): a step that is chosen, not needed. One contact's sum on the upper trunk or on
+	 * the face (ChosenHitNs, since ChosenFeltS; asked for once a contact, bChosenAsked) asks for one step the way of the
+	 * push; UpdateState makes the body stagger for it and UpdateStep starts it as a recovery step that is at least
+	 * LeastCm long along Way. Dropped when a needed step is made instead, when the body is no longer upright, or when it
+	 * could not begin within a while of being asked for.
+	 */
+	struct FChosenStep
+	{
+		bool bPending = false;
+		/** Whether the body has been made to stagger for this request (it then waits in that stagger until the step can start). */
+		bool bBegun = false;
+		FVector2D Way = FVector2D::ZeroVector;
+		double LeastCm = 0.0;
+		double Ns = 0.0;
+		double AskedS = 0.0;
+	};
+	FChosenStep StepChosen;
+	FVector ChosenHitNs = FVector::ZeroVector;
+	double ChosenFeltS = -1.0e9;
+	double ChosenStartS = -1.0e9;
+	/** When the last blow that asks for a chosen step landed: a second one within reactions.second_blow_within_s, on a body that staggers, fells it. */
+	double LastUpperBlowS = -1.0e9;
+	bool bChosenAsked = false;
+	/** Where a blow asks for a chosen step: 1 the trunk above balance.chosen_step_above of the line from the pelvis to the neck, 2 the head from the front, 0 elsewhere. */
+	int32 ChosenStepPlace(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
+	/**
+	 * L2 (balance.follow_step; decision 97): after a step for balance the other foot follows it. FollowDueS is when it
+	 * may be asked for (below 0: none is due), FollowSide the foot that follows. UpdateFollow asks for it as a regrouping
+	 * step (FSandboxStepRecord::bFollow) once no step is needed, and gives it up when it could not be asked for in a while.
+	 */
+	double FollowDueS = -1.0;
+	int32 FollowSide = 0;
+	/** Whether the step the follow is due after was a chosen one: only then may it be made at once, with no weight shift (balance.follow_quick_s). */
+	bool bFollowAfterChosen = false;
+	/** Whether the regrouping step asked for last is a follow (RegroupLead's rate). */
+	bool bRegroupIsFollow = false;
+	/**
+	 * The foot of the last step for balance that came down while the body has been upright, and when (-1: none since the
+	 * stance was last seen to, or since a fall): with balance.follow_step a regrouping step brings the other foot to it.
+	 */
+	int32 LastBalanceStepSide = -1;
+	double LastBalanceStepS = -1.0e9;
+	void UpdateFollow(double DeltaTime);
+	/** Whether the body leans into a push, is held by the world besides the floor under its feet, or is pushed or pulled by something that keeps at it (balance.regroup_held_n): no follow is asked for or gone on with. */
+	bool IsPushedOrHeld() const;
+	/** Follows asked for in the current stagger: at most two, so that a body pushed off a follow again and again does not walk on for good. */
+	int32 StaggerFollows = 0;
+	/** Asks for a regrouping step of Side to Target (StanceError's places), as UpdateRegroup and UpdateFollow do. False if it could not be asked for. */
+	bool RequestRegroupStep(int32 Side, const FVector& Target, bool bFollow);
+	/**
+	 * L2 (balance.regroup_always): how hard the world other than the floor under the feet and the shins, and things that
+	 * support, press on the body: this frame's impulses (OnBodyHit) and the force smoothed over a tenth of a second. A body
+	 * that leans on a wall or a table is held by it, and is asked for no regrouping step. N*s, N.
+	 */
+	double HeldFrameNs = 0.0;
+	double HeldByWorldN = 0.0;
+	/**
+	 * L2 (balance.leg_step; decision 97): the leg that a blow from the front or from behind struck last, and when (one
+	 * contact's sum a leg, LegHitNs since LegFeltS). The first step of a stagger that follows soon is that leg's.
+	 */
+	int32 StruckLeg = -1;
+	double StruckLegS = -1.0e9;
+	FVector LegHitNs[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	double LegFeltS[2] = { -1.0e9, -1.0e9 };
+	/**
+	 * L2 (reactions.knee_give; FR-64): a blow from behind at a knee makes that leg give: its hip's and knee's muscles are
+	 * weak for a while (KneeGiveScale), by how hard the blow was (KneeGiveAmount, 0 to 1, since KneeGiveS), and the body's
+	 * weight does the rest: a dip and a step after a light blow, a fall after a hard one. One contact's sum a leg
+	 * (KneeHitNs since KneeFeltS).
+	 */
+	double KneeHitNs[2] = { 0.0, 0.0 };
+	double KneeFeltS[2] = { -1.0e9, -1.0e9 };
+	double KneeStartS[2] = { -1.0e9, -1.0e9 };
+	double KneeGiveAmount[2] = { 0.0, 0.0 };
+	double KneeGiveS[2] = { -1.0e9, -1.0e9 };
+	int32 KneeGives = 0;
+	int32 KneeFells = 0;
+	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
+	double KneeGiveScale(FName ChildBone) const;
+	/** Whether a knee gives now. */
+	bool IsKneeGiving() const;
 	/** Where the right foot stood from the left one at the start, in the support's frame, cm. */
 	FVector2D StanceRightFromLeft = FVector2D::ZeroVector;
 	/** A regrouping step: the point the capture point is brought to before the foot lifts and held at while it swings (world x, y, cm). */
@@ -2166,11 +2264,12 @@ private:
 	 * lifted, which the reach is counted from. KeepCross (-1, 0, 1) keeps a decision to cross made earlier; any
 	 * other value lets the plan decide. The foot is put where the capture point is left at least
 	 * balance.step_margin_goal_cm inside the new support, near the aimed point (FSandboxStepRecord::AimOffsetCm);
-	 * KeepAim keeps an offset chosen earlier.
+	 * KeepAim keeps an offset chosen earlier. LeastMove (L2, a chosen step): the foot goes along that vector, by its
+	 * length or by what the capture point asks along it if that is more, instead of to the capture point's line.
 	 */
 	bool PlanStep(int32 Side, double TimeS, FSandboxStepRecord& OutPlan, TArray<FVector2D>& OutTargetSole,
 		const TArray<FVector2D>* LiftSole = nullptr, const FVector* LiftFrom = nullptr, int32 KeepCross = 2,
-		const FVector2D* KeepAim = nullptr) const;
+		const FVector2D* KeepAim = nullptr, const FVector2D* LeastMove = nullptr) const;
 	/** Forward of a foot standing on the floor (its turn about the vertical since Start), seen from above: a crossing step passes it ahead or behind along this. */
 	FVector2D CrossForward(int32 StanceSide) const;
 	/** The support a step under way will give: the hull of the stance sole and of the swinging sole put at its target. Empty without a step. */
@@ -2196,6 +2295,8 @@ private:
 		double ElapsedS = 0.0;
 	};
 	FPendingStep Pending;
+	/** L2: the least move of a chosen step that waits for its weight shift (PlanStep's LeastMove). cm. */
+	FVector2D PendingLeastMove = FVector2D::ZeroVector;
 	/** How far the pelvis's goal in the legs' upright frames is moved for a weight shift (world x, y, cm), and toward what. */
 	FVector2D ShiftCm = FVector2D::ZeroVector;
 	FVector2D ShiftGoalCm = FVector2D::ZeroVector;

@@ -322,6 +322,26 @@ namespace
 		Visitor(FString(TEXT("balance.stagger_damping_s")), Tuning.Balance.StaggerDampingS);
 		Visitor(FString(TEXT("balance.regroup_wait_s")), Tuning.Balance.RegroupWaitS);
 		Visitor(FString(TEXT("balance.regroup_tolerance_cm")), Tuning.Balance.RegroupToleranceCm);
+		Visitor(FString(TEXT("balance.chosen_step")), Tuning.Balance.ChosenStep);
+		Visitor(FString(TEXT("balance.chosen_step_from_ns")), Tuning.Balance.ChosenStepFromNs);
+		Visitor(FString(TEXT("balance.chosen_step_head_from_ns")), Tuning.Balance.ChosenStepHeadFromNs);
+		Visitor(FString(TEXT("balance.chosen_step_above")), Tuning.Balance.ChosenStepAbove);
+		Visitor(FString(TEXT("balance.chosen_step_cm_per_ns")), Tuning.Balance.ChosenStepCmPerNs);
+		Visitor(FString(TEXT("balance.chosen_step_min_cm")), Tuning.Balance.ChosenStepMinCm);
+		Visitor(FString(TEXT("balance.chosen_step_shift_max_s")), Tuning.Balance.ChosenStepShiftMaxS);
+		Visitor(FString(TEXT("balance.chosen_step_wait_s")), Tuning.Balance.ChosenStepWaitS);
+		Visitor(FString(TEXT("balance.chosen_step_carry")), Tuning.Balance.ChosenStepCarry);
+		Visitor(FString(TEXT("balance.follow_quick_s")), Tuning.Balance.FollowQuickS);
+		Visitor(FString(TEXT("balance.follow_quick_margin_cm")), Tuning.Balance.FollowQuickMarginCm);
+		Visitor(FString(TEXT("balance.follow_time_s")), Tuning.Balance.FollowTimeS);
+		Visitor(FString(TEXT("balance.straight_step_foot")), Tuning.Balance.StraightStepFoot);
+		Visitor(FString(TEXT("balance.follow_step")), Tuning.Balance.FollowStep);
+		Visitor(FString(TEXT("balance.follow_wait_s")), Tuning.Balance.FollowWaitS);
+		Visitor(FString(TEXT("balance.follow_shift_gain_per_s")), Tuning.Balance.FollowShiftGainPerS);
+		Visitor(FString(TEXT("balance.regroup_always")), Tuning.Balance.RegroupAlways);
+		Visitor(FString(TEXT("balance.regroup_held_n")), Tuning.Balance.RegroupHeldN);
+		Visitor(FString(TEXT("balance.leg_step")), Tuning.Balance.LegStep);
+		Visitor(FString(TEXT("balance.leg_step_from_ns")), Tuning.Balance.LegStepFromNs);
 		Visitor(FString(TEXT("balance.regroup_max_steps")), Tuning.Balance.RegroupMaxSteps);
 		Visitor(FString(TEXT("balance.regroup_inside_share")), Tuning.Balance.RegroupInsideShare);
 		Visitor(FString(TEXT("balance.regroup_lead_gain")), Tuning.Balance.RegroupLeadGain);
@@ -344,6 +364,14 @@ namespace
 		Visitor(FString(TEXT("reactions.double_over_to")), Tuning.Reactions.DoubleOverTo);
 		Visitor(FString(TEXT("reactions.knockdown_head_ns")), Tuning.Reactions.KnockdownHeadNs);
 		Visitor(FString(TEXT("reactions.reflex_delay_s")), Tuning.Reactions.ReflexDelayS);
+		Visitor(FString(TEXT("reactions.knee_give")), Tuning.Reactions.KneeGive);
+		Visitor(FString(TEXT("reactions.knee_give_from_ns")), Tuning.Reactions.KneeGiveFromNs);
+		Visitor(FString(TEXT("reactions.knee_give_full_ns")), Tuning.Reactions.KneeGiveFullNs);
+		Visitor(FString(TEXT("reactions.knee_give_reach_cm")), Tuning.Reactions.KneeGiveReachCm);
+		Visitor(FString(TEXT("reactions.knee_give_s")), Tuning.Reactions.KneeGiveS);
+		Visitor(FString(TEXT("reactions.knee_give_weakening")), Tuning.Reactions.KneeGiveWeakening);
+		Visitor(FString(TEXT("reactions.knee_fell_from_ns")), Tuning.Reactions.KneeFellFromNs);
+		Visitor(FString(TEXT("reactions.second_blow_within_s")), Tuning.Reactions.SecondBlowWithinS);
 		Visitor(FString(TEXT("reactions.pressure_s")), Tuning.Reactions.PressureS);
 		Visitor(FString(TEXT("reactions.held_push_s")), Tuning.Reactions.HeldPushS);
 		Visitor(FString(TEXT("reactions.thing_support")), Tuning.Reactions.ThingSupport);
@@ -1139,6 +1167,26 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.StaggerDampingS, 2.0, TEXT("balance"), TEXT("stagger_damping_s"), OutError) ||
 		!CheckRange(Balance.RegroupWaitS, 10.0, TEXT("balance"), TEXT("regroup_wait_s"), OutError) ||
 		!CheckRange(Balance.RegroupToleranceCm, 100.0, TEXT("balance"), TEXT("regroup_tolerance_cm"), OutError) ||
+		!CheckRange(Balance.ChosenStep, 1.0, TEXT("balance"), TEXT("chosen_step"), OutError) ||
+		!CheckRange(Balance.ChosenStepFromNs, 1000.0, TEXT("balance"), TEXT("chosen_step_from_ns"), OutError) ||
+		!CheckRange(Balance.ChosenStepHeadFromNs, 1000.0, TEXT("balance"), TEXT("chosen_step_head_from_ns"), OutError) ||
+		!CheckRange(Balance.ChosenStepAbove, 1.0, TEXT("balance"), TEXT("chosen_step_above"), OutError) ||
+		!CheckRange(Balance.ChosenStepCmPerNs, 10.0, TEXT("balance"), TEXT("chosen_step_cm_per_ns"), OutError) ||
+		!CheckRange(Balance.ChosenStepMinCm, 100.0, TEXT("balance"), TEXT("chosen_step_min_cm"), OutError) ||
+		!CheckRange(Balance.ChosenStepShiftMaxS, 2.0, TEXT("balance"), TEXT("chosen_step_shift_max_s"), OutError) ||
+		!CheckRange(Balance.ChosenStepWaitS, 2.0, TEXT("balance"), TEXT("chosen_step_wait_s"), OutError) ||
+		!CheckRange(Balance.ChosenStepCarry, 2.0, TEXT("balance"), TEXT("chosen_step_carry"), OutError) ||
+		!CheckRange(Balance.FollowQuickS, 2.0, TEXT("balance"), TEXT("follow_quick_s"), OutError) ||
+		!CheckRange(Balance.FollowQuickMarginCm, 100.0, TEXT("balance"), TEXT("follow_quick_margin_cm"), OutError) ||
+		!CheckRange(Balance.FollowTimeS, 2.0, TEXT("balance"), TEXT("follow_time_s"), OutError) ||
+		!CheckRange(Balance.StraightStepFoot, 2.0, TEXT("balance"), TEXT("straight_step_foot"), OutError) ||
+		!CheckRange(Balance.FollowStep, 1.0, TEXT("balance"), TEXT("follow_step"), OutError) ||
+		!CheckRange(Balance.FollowWaitS, 10.0, TEXT("balance"), TEXT("follow_wait_s"), OutError) ||
+		!CheckRange(Balance.FollowShiftGainPerS, 20.0, TEXT("balance"), TEXT("follow_shift_gain_per_s"), OutError) ||
+		!CheckRange(Balance.RegroupAlways, 1.0, TEXT("balance"), TEXT("regroup_always"), OutError) ||
+		!CheckRange(Balance.RegroupHeldN, 10000.0, TEXT("balance"), TEXT("regroup_held_n"), OutError) ||
+		!CheckRange(Balance.LegStep, 1.0, TEXT("balance"), TEXT("leg_step"), OutError) ||
+		!CheckRange(Balance.LegStepFromNs, 1000.0, TEXT("balance"), TEXT("leg_step_from_ns"), OutError) ||
 		!CheckRange(Balance.RegroupMaxSteps, 10.0, TEXT("balance"), TEXT("regroup_max_steps"), OutError) ||
 		!CheckRange(Balance.RegroupInsideShare, 0.5, TEXT("balance"), TEXT("regroup_inside_share"), OutError) ||
 		!CheckRange(Balance.RegroupLeadGain, 10.0, TEXT("balance"), TEXT("regroup_lead_gain"), OutError) ||
@@ -1206,8 +1254,21 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	}
 	if (!CheckRange(Reactions.FlinchPoseFullNs, 1000.0, TEXT("reactions"), TEXT("flinch_pose_full_ns"), OutError) ||
 		!CheckRange(Reactions.FlinchGiveDeg, 90.0, TEXT("reactions"), TEXT("flinch_give_deg"), OutError) ||
-		!CheckRange(Reactions.ReflexDelayS, 30.0, TEXT("reactions"), TEXT("reflex_delay_s"), OutError))
+		!CheckRange(Reactions.ReflexDelayS, 30.0, TEXT("reactions"), TEXT("reflex_delay_s"), OutError) ||
+		!CheckRange(Reactions.KneeGive, 1.0, TEXT("reactions"), TEXT("knee_give"), OutError) ||
+		!CheckRange(Reactions.KneeGiveFromNs, 1000.0, TEXT("reactions"), TEXT("knee_give_from_ns"), OutError) ||
+		!CheckRange(Reactions.KneeGiveFullNs, 1000.0, TEXT("reactions"), TEXT("knee_give_full_ns"), OutError) ||
+		!CheckRange(Reactions.KneeGiveReachCm, 100.0, TEXT("reactions"), TEXT("knee_give_reach_cm"), OutError) ||
+		!CheckRange(Reactions.KneeGiveS, 10.0, TEXT("reactions"), TEXT("knee_give_s"), OutError) ||
+		!CheckRange(Reactions.KneeGiveWeakening, 1.0, TEXT("reactions"), TEXT("knee_give_weakening"), OutError) ||
+		!CheckRange(Reactions.KneeFellFromNs, 1000.0, TEXT("reactions"), TEXT("knee_fell_from_ns"), OutError) ||
+		!CheckRange(Reactions.SecondBlowWithinS, 10.0, TEXT("reactions"), TEXT("second_blow_within_s"), OutError))
 	{
+		return false;
+	}
+	if (Reactions.KneeGive > 0.5 && (Reactions.KneeGiveFullNs <= 0.0 || Reactions.KneeGiveS <= 0.0))
+	{
+		OutError = TEXT("reactions: with knee_give on, knee_give_full_ns and knee_give_s must be above 0");
 		return false;
 	}
 	if (Reactions.FlinchPoseFullNs <= 0.0)

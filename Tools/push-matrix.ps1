@@ -7,6 +7,8 @@
 #   ... -PushSeconds 0.1                                     time over which each impulse is delivered; 0 is a single blow
 #   ... -Enforce "10,30,80,200"                                impulses whose rows are judged; the others are reported only
 #   ... -Rules m2                                            the M2 gate instead: who fell, nothing else
+#   ... -Rules l2                                            M3's table with decision 96's row of 30 N*s: a push into the
+#                                                            upper trunk is stepped off (the living body's legs, L2)
 #   ... -Parallel 8                                          scenario processes at a time
 #   ... -Tune "name=value,..."                               tuning overrides for every run
 #   ... -StepMinCm 10                                        how far a foot has to travel in the air to count as a step
@@ -47,7 +49,7 @@ param(
     [int]$Directions = 8,
     [double]$PushSeconds = 0,
     [string]$Enforce = '10,30,80,200',
-    [ValidateSet('m3', 'm2')][string]$Rules = 'm3',
+    [ValidateSet('m3', 'm2', 'l2')][string]$Rules = 'm3',
     [int]$Parallel = 8,
     [string]$Tune,
     [string]$Out,
@@ -83,6 +85,21 @@ function Get-Allowed([string]$Body, [double]$Angle, [double]$Impulse) {
     $isTrunk = ($Body -eq 'spine_04' -or $Body -eq 'pelvis' -or $Body -like 'spine_*')
     $backward = Test-Backward $Angle
     if ($Impulse -le 10) { return @{ classes = @('stood'); max_steps = 0 } }
+    if ($Rules -eq 'l2' -and $Impulse -ge 25 -and $Impulse -le 30) {
+        # Decision 96 (29 November 2026), the row of 30 N*s (from balance.chosen_step_from_ns, 25, up). The owner's own:
+        # a push into the upper trunk is stepped off with one step for balance (the foot that follows it, decision 97, is
+        # a regrouping step and is not counted here, as no regrouping step is). Judged so for the chest and the upper
+        # back struck from the front, from behind and on the diagonals. Reported and not judged, by the plan: the upper
+        # trunk struck straight from a side, and the head (FR-64: a half-step back after 20 N*s into the face can be
+        # made): whatever they do short of a fall passes, with two steps at most. The pelvis is not stepped off; a thigh
+        # is as M3 had it.
+        $isUpper = ($Body -eq 'spine_04' -or $Body -eq 'spine_05' -or $Body -like 'clavicle_*')
+        $fromSide = ([Math]::Abs([Math]::Cos($Angle * [Math]::PI / 180.0)) -gt 0.9)
+        if ($isUpper -and -not $fromSide) { return @{ classes = @('stepped'); max_steps = 1 } }
+        if ($isUpper -or $isHead) { return @{ classes = @('stood', 'stepped'); max_steps = 2 } }
+        if ($backward) { return @{ classes = @('stood', 'stepped'); max_steps = 1 } }
+        return @{ classes = @('stood'); max_steps = 0 }
+    }
     if ($Impulse -le 30) {
         if ($backward -or $isHead) { return @{ classes = @('stood', 'stepped'); max_steps = 1 } }
         return @{ classes = @('stood'); max_steps = 0 }

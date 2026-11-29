@@ -1906,9 +1906,60 @@ double UScenarioRunnerSubsystem::PelvisAnchorShiftCm() const
 	return 0.0;
 }
 
+bool UScenarioRunnerSubsystem::FeetTravelCm(FVector2D& OutTravel) const
+{
+	const USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
+	if (!Controller || !bStanceStartSeen)
+	{
+		return false;
+	}
+	const FBodyInstance* Left = Ragdoll->GetBodyMesh()->GetBodyInstance(Controller->GetTuning().Rig.FootLeft);
+	const FBodyInstance* Right = Ragdoll->GetBodyMesh()->GetBodyInstance(Controller->GetTuning().Rig.FootRight);
+	if (!Left || !Right || !Left->IsValidBodyInstance() || !Right->IsValidBodyInstance())
+	{
+		return false;
+	}
+	const FVector Travel = 0.5 * (Left->GetUnrealWorldTransform().GetLocation() + Right->GetUnrealWorldTransform().GetLocation()) - 0.5 * (FeetStartCm[0] + FeetStartCm[1]);
+	OutTravel = FVector2D(Travel.X, Travel.Y);
+	return true;
+}
+
 void UScenarioRunnerSubsystem::TrackFeet(const USandboxBodyController& Controller, const FSandboxBalanceView& Balance, const USkeletalMeshComponent& Mesh, double TimeS)
 {
 	const FName Feet[2] = { Controller.GetTuning().Rig.FootLeft, Controller.GetTuning().Rig.FootRight };
+	{
+		// L2 (C46), read only: where the feet and the pelvis stood at first, and how far a knee that carries the body bends.
+		static const FName Thighs[2] = { FName(TEXT("thigh_l")), FName(TEXT("thigh_r")) };
+		static const FName Calves[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
+		const FBodyInstance* Both[2] = { Mesh.GetBodyInstance(Feet[0]), Mesh.GetBodyInstance(Feet[1]) };
+		if (!bStanceStartSeen && Both[0] && Both[1] && Both[0]->IsValidBodyInstance() && Both[1]->IsValidBodyInstance())
+		{
+			bStanceStartSeen = true;
+			FeetStartCm[0] = Both[0]->GetUnrealWorldTransform().GetLocation();
+			FeetStartCm[1] = Both[1]->GetUnrealWorldTransform().GetLocation();
+		}
+		const double CarriesN = 0.2 * Controller.GetWeightN();
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const FBodyInstance* Thigh = Mesh.GetBodyInstance(Thighs[Side]);
+			const FBodyInstance* Calf = Mesh.GetBodyInstance(Calves[Side]);
+			if (Balance.FootForceN[Side] < CarriesN || !Thigh || !Calf || !Both[Side] || !Thigh->IsValidBodyInstance() || !Calf->IsValidBodyInstance() ||
+				!Both[Side]->IsValidBodyInstance())
+			{
+				continue;
+			}
+			const FVector Knee = Calf->GetUnrealWorldTransform().GetLocation();
+			const FVector Upper = (Knee - Thigh->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
+			const FVector Lower = (Both[Side]->GetUnrealWorldTransform().GetLocation() - Knee).GetSafeNormal();
+			const double BendDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Upper, Lower), -1.0, 1.0)));
+			if (BendDeg > SupportKneeMaxDeg)
+			{
+				SupportKneeMaxDeg = BendDeg;
+				SupportKneeMaxS = TimeS;
+				SupportKneeFoot = Feet[Side];
+			}
+		}
+	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const FBodyInstance* Foot = Mesh.GetBodyInstance(Feet[Side]);
@@ -2482,6 +2533,60 @@ void UScenarioRunnerSubsystem::Finish()
 		const double Error = Controller ? Controller->GetStanceErrorCm() : 0.0;
 		AddCheck(TEXT("max_stance_error_cm"), Controller && Error <= Limit, Controller ? Number(Error) : Null(), Number(Limit));
 	}
+	{
+		// L2 (C45, C46), read only: the steps made for balance and those that followed one; where the feet ended; the knee that carried.
+		int32 RecoveryCount = 0;
+		int32 FollowCount = 0;
+		if (Controller)
+		{
+			for (const FSandboxStepRecord& Record : Controller->GetStepLog())
+			{
+				RecoveryCount += Record.bRegroup ? 0 : 1;
+				FollowCount += Record.bFollow ? 1 : 0;
+			}
+		}
+		if (Spec.Expect.MinRecoverySteps.IsSet())
+		{
+			const double Limit = Spec.Expect.MinRecoverySteps.GetValue();
+			AddCheck(TEXT("min_recovery_steps"), Controller && RecoveryCount >= Limit, Controller ? Number(RecoveryCount) : Null(), Number(Limit));
+		}
+		if (Spec.Expect.MinFollowSteps.IsSet())
+		{
+			const double Limit = Spec.Expect.MinFollowSteps.GetValue();
+			AddCheck(TEXT("min_follow_steps"), Controller && FollowCount >= Limit, Controller ? Number(FollowCount) : Null(), Number(Limit));
+		}
+		FVector2D FeetTravel = FVector2D::ZeroVector;
+		FVector2D FeetNow = FVector2D::ZeroVector;
+		FVector2D FeetStance = FVector2D::ZeroVector;
+		const bool bFeet = FeetTravelCm(FeetTravel) && Controller && Controller->GetFeetOffsetsCm(FeetNow, FeetStance);
+		if (Spec.Expect.MinFeetTravelCm.IsSet())
+		{
+			const double Limit = Spec.Expect.MinFeetTravelCm.GetValue();
+			AddCheck(TEXT("min_feet_travel_cm"), bFeet && FeetTravel.Size() >= Limit, bFeet ? Number(FeetTravel.Size()) : Null(), Number(Limit));
+		}
+		if (Spec.Expect.MaxFeetTravelCm.IsSet())
+		{
+			const double Limit = Spec.Expect.MaxFeetTravelCm.GetValue();
+			AddCheck(TEXT("max_feet_travel_cm"), bFeet && FeetTravel.Size() <= Limit, bFeet ? Number(FeetTravel.Size()) : Null(), Number(Limit));
+		}
+		if (Spec.Expect.MaxFeetApartErrorCm.IsSet())
+		{
+			const double Limit = Spec.Expect.MaxFeetApartErrorCm.GetValue();
+			const double Error = FMath::Abs(FMath::Abs(FeetNow.X) - FMath::Abs(FeetStance.X));
+			AddCheck(TEXT("max_feet_apart_error_cm"), bFeet && Error <= Limit, bFeet ? Number(Error) : Null(), Number(Limit));
+		}
+		if (Spec.Expect.MaxFeetForeAftCm.IsSet())
+		{
+			const double Limit = Spec.Expect.MaxFeetForeAftCm.GetValue();
+			const double Error = FMath::Abs(FeetNow.Y - FeetStance.Y);
+			AddCheck(TEXT("max_feet_fore_aft_cm"), bFeet && Error <= Limit, bFeet ? Number(Error) : Null(), Number(Limit));
+		}
+		if (Spec.Expect.MaxSupportKneeDeg.IsSet())
+		{
+			const double Limit = Spec.Expect.MaxSupportKneeDeg.GetValue();
+			AddCheck(TEXT("max_support_knee_deg"), Controller && bStanceStartSeen && SupportKneeMaxDeg <= Limit, Controller && bStanceStartSeen ? Number(SupportKneeMaxDeg) : Null(), Number(Limit));
+		}
+	}
 
 	// The states the body went through, as names joined by '>'.
 	FString StateSequence;
@@ -2915,6 +3020,8 @@ void UScenarioRunnerSubsystem::Finish()
 			};
 			TArray<TSharedPtr<FJsonValue>> RecoveryJson;
 			int32 RegroupSteps = 0;
+			int32 FollowSteps = 0;
+			int32 ChosenSteps = 0;
 			for (const FSandboxStepRecord& Record : Controller->GetStepLog())
 			{
 				const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
@@ -2937,6 +3044,10 @@ void UScenarioRunnerSubsystem::Finish()
 				Entry->SetStringField(TEXT("pass"), Record.Pass > 0 ? TEXT("front") : Record.Pass < 0 ? TEXT("behind") : TEXT("none"));
 				Entry->SetBoolField(TEXT("touched"), Record.bTouched);
 				Entry->SetBoolField(TEXT("regroup"), Record.bRegroup);
+				Entry->SetBoolField(TEXT("follow"), Record.bFollow);
+				Entry->SetBoolField(TEXT("chosen"), Record.bChosen);
+				FollowSteps += Record.bFollow ? 1 : 0;
+				ChosenSteps += Record.bChosen ? 1 : 0;
 				RegroupSteps += Record.bRegroup ? 1 : 0;
 				RecoveryJson.Add(MakeShared<FJsonValueObject>(Entry));
 			}
@@ -2946,6 +3057,39 @@ void UScenarioRunnerSubsystem::Finish()
 			ControlJson->SetNumberField(TEXT("regroup_step_count"), RegroupSteps);
 			// How far the feet stand from their stance at the end of the run.
 			ControlJson->SetNumberField(TEXT("stance_error_cm"), Controller->GetStanceErrorCm());
+			// L2 (C45, C46), read only: the steps that followed a step and the chosen ones; where the feet and the pelvis ended
+			// against where they stood at first (the world's x and y, cm); the feet's distance apart and fore and aft in the
+			// support's frame beside the stance's; the last step's landing; the knee that carried the body.
+			ControlJson->SetNumberField(TEXT("follow_step_count"), FollowSteps);
+			ControlJson->SetNumberField(TEXT("chosen_step_count"), ChosenSteps);
+			const TSharedRef<FJsonObject> StanceJson = MakeShared<FJsonObject>();
+			FVector2D FeetTravel, FeetNow, FeetStance;
+			if (FeetTravelCm(FeetTravel) && Controller->GetFeetOffsetsCm(FeetNow, FeetStance))
+			{
+				StanceJson->SetArrayField(TEXT("feet_travel_xy_cm"), Vector2(FeetTravel.X, FeetTravel.Y));
+				StanceJson->SetNumberField(TEXT("feet_travel_cm"), FeetTravel.Size());
+				const FBodyInstance* Pelvis = Ragdoll->GetBodyMesh()->GetBodyInstance(Controller->GetTuning().Rig.Pelvis);
+				if (Pelvis && Pelvis->IsValidBodyInstance())
+				{
+					const FVector Travel = Pelvis->GetUnrealWorldTransform().GetLocation() - PelvisStartCm;
+					StanceJson->SetArrayField(TEXT("pelvis_travel_xy_cm"), Vector2(Travel.X, Travel.Y));
+					StanceJson->SetNumberField(TEXT("pelvis_travel_cm"), Travel.Size2D());
+				}
+				StanceJson->SetNumberField(TEXT("feet_apart_cm"), FMath::Abs(FeetNow.X));
+				StanceJson->SetNumberField(TEXT("feet_apart_stance_cm"), FMath::Abs(FeetStance.X));
+				StanceJson->SetNumberField(TEXT("feet_apart_error_cm"), FMath::Abs(FMath::Abs(FeetNow.X) - FMath::Abs(FeetStance.X)));
+				StanceJson->SetNumberField(TEXT("feet_fore_aft_cm"), FeetNow.Y - FeetStance.Y);
+			}
+			double LastLandS = -1.0;
+			for (const FSandboxStepRecord& Record : Controller->GetStepLog())
+			{
+				LastLandS = FMath::Max(LastLandS, Record.LandS);
+			}
+			StanceJson->SetField(TEXT("last_step_land_t"), LastLandS >= 0.0 ? Number(LastLandS) : Null());
+			StanceJson->SetNumberField(TEXT("support_knee_max_deg"), SupportKneeMaxDeg);
+			StanceJson->SetNumberField(TEXT("support_knee_max_t"), SupportKneeMaxS);
+			StanceJson->SetStringField(TEXT("support_knee_foot"), SupportKneeFoot.IsNone() ? FString() : SupportKneeFoot.ToString());
+			ControlJson->SetObjectField(TEXT("stance"), StanceJson);
 		}
 
 		// The target pose and how well the muscles hold it while the body stands.
@@ -3685,6 +3829,9 @@ void UScenarioRunnerSubsystem::Finish()
 			ControlJson->SetObjectField(TEXT("weight"), WeightJson);
 		}
 		ControlJson->SetNumberField(TEXT("knockdowns"), Controller->GetKnockdownCount());
+		// L2 (reactions.knee_give): how many times a knee gave to a blow from behind, and how many such blows felled the body.
+		ControlJson->SetNumberField(TEXT("knee_gives"), Controller->GetKneeGiveCount());
+		ControlJson->SetNumberField(TEXT("knee_fells"), Controller->GetKneeFellCount());
 		ControlJson->SetNumberField(TEXT("max_head_hit_ns"), Controller->GetMaxHeadHitNs());
 
 		// What the body told its listeners of: every hit and every change of state, in order.

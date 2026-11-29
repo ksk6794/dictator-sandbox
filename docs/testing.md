@@ -8825,6 +8825,154 @@ the next film of a body that lies half turned is where it would show. (3) If `be
 between a breath's first tick and its second, the share stays above 0 with no breath to show it; `BreathLastS` was left so before
 the change as well. Not changed.
 
+### L2: the legs, the step and the stance, built behind switches (29 November, 17:13 to 19:50; decisions 112 and 113)
+
+The owner present until 19:34, then away (the sixth window, `docs/recon/window6_plan.md`). Baseline before: `l1_front` (the suite
+237 of 238, every hash the same at the start). Read first: `docs/pitfalls.md`, muscles, poses and the standing body; the solver;
+measuring, runs and tests. The scripts: `docs/recon/living/make_l2.py` (the trial scenarios, to `Saved\Recon\living\l2\scenarios`),
+`l2_read.py` and `l2_knee.py` (a line a run of a sweep: the states, the controller's steps, where the feet ended, the stance, the
+knee, the largest command jump), `l2_matrix.ps1` (the push matrix by decision 96's table over sets of values), `make_l2_films.py`
+and `build_l2_page.py` (the films of two halves and their page), `make_l2_suite.py` (the suite's scenarios), `strip.py` (a strip of
+a film's frames cropped close, for looking at before a film is shown); the runs `Saved\Sweeps\l2_*`, `Saved\Matrix\l2*`,
+`Saved\Checks\l2_on*`, `Saved\Films\l2_*`. The page: https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu.
+
+**What today's body does, read from the logs of the audit's films before any code.** After 80 N·s into the chest the left foot steps
+back 47 cm, and the regrouping step then takes the same foot forward again: the foot to move is the one whose move leaves the stance
+nearer the centre of mass, and a body braked in its lunge stands nearer its front foot. That is "it goes back to where it stood". A
+regrouping step that waits for its weight shift cannot be put aside: at the wall (`l1_wall_side`) the body stood two seconds on the
+foot by the wall with the capture point 20 to 35 cm outside its support, the step that was needed not made, and then fell. After the
+kick under the knee the body never left Flinch, and a regrouping step is allowed only after a stagger or a get-up. After the kick at
+the shin the first step is the other foot's, across the kicked one, and seven more follow with margins of 0.4 to 9 cm.
+
+**As built** (all in `USandboxBodyController`, every switch 0 in the files; with them at 0 the suite has every hash of `l1_front`,
+checked after every change of the code, the last time at 19:49).
+
+| Switch | What it does |
+| --- | --- |
+| `balance.chosen_step` | A blow of 25 N·s or more into the trunk above the middle of the line from the pelvis to the neck, or of 17 or more into the face from the front (one contact's sum, level, begun anew 0.15 s after it began), asks for one step the way of the push while no step is needed (`FeelFrame`, `ChosenStepPlace`). The body staggers for it 0.055 s after the blow (a needed step, decided in that time, comes first and takes its place), the weight goes onto the other foot for 0.05 s, and the foot lifts 0.11 s after the blow (`UpdateState`, `UpdateStep`, the pending step). The step is planned by `PlanStep` with a least move: along the push by 0.7 cm a N·s, 12 cm at least, on the foot's own side. Never across the other foot: the request waits, half a second at most, for the foot on the push's side |
+| `balance.straight_step_foot` 2 | Straight ahead or back, with both feet alike, the right foot steps (the owner named it) |
+| `balance.follow_step` | After a step for balance the other foot follows the one that stepped (`UpdateFollow`, `RequestRegroupStep`, `FSandboxStepRecord::bFollow`): a regrouping step asked for in the same stagger, 0.1 s after the landing of a needed step and at once after a chosen one, aimed in every tick at the place beside where the first foot stands now. Given up for a needed step and when something pushes or holds the body; not after a step across, not after a step a scenario asked for; two a stagger at most. A regrouping step too then brings the foot that did not step last |
+| `balance.regroup_always` | A regrouping step is allowed after any flinch; one that waits is given up for a needed step; none is asked for while the world besides the floor under the feet, or a push or a pull that is kept up, presses with 30 N or more (`HeldByWorldN`, summed in `OnBodyHit`) |
+| `balance.leg_step` | A leg struck below the knee from the front or from behind with 20 N·s or more makes the first step of the stagger that follows |
+| `reactions.knee_give` | A blow from behind within 25 cm of a knee's height, of 15 N·s or more, makes that leg's hip and knee weak (to 0.03 of their strength, back in a straight line over 1.2 s times the blow over 80 N·s; `KneeGiveScale` in `PushTuningToControls`); of 70 N·s or more it fells the body (`reactions.knee_fell_from_ns`), as a blow of 35 N·s to the head does |
+
+Beside them, read only (`UScenarioRunnerSubsystem`, shown to leave every hash): `control.stance` (where the feet and the pelvis
+ended against where they stood, the feet's distance apart and fore and aft beside the stance's, the last step's landing, the largest
+bend of a knee that carried a fifth of the body's weight), `control.follow_step_count`, `control.chosen_step_count`,
+`control.knee_gives`, `control.knee_fells`, and the expectations `min_recovery_steps`, `min_follow_steps`, `min_feet_travel_cm`,
+`max_feet_travel_cm`, `max_feet_apart_error_cm`, `max_feet_fore_aft_cm`, `max_support_knee_deg`. `Tools\push-matrix.ps1 -Rules l2`
+judges the row of 30 N·s by decision 96.
+
+**What a hit, a push and a grab do during the chosen step and the follow** (FR-18; from the code, and held by five scenarios of the
+suite, below).
+
+| | The chosen step (the weight goes over, the foot in the air) | The follow |
+| --- | --- | --- |
+| A hit | Felt as always. A step that becomes needed takes the chosen one's place while it waits; in the air the step is aimed anew at the capture point once a step is needed, and keeps its least move while none is. After the landing the body steps as its balance asks | A needed step gives the follow up, and the landing of that step asks for a new one (two a stagger). In the air the follow lands at its target and the body is judged as after any step |
+| A push that is kept up | The step is made (the push is in the capture point); after it the body leans into the push | Not asked for, and given up while it waits, when the body leans or is pushed with 30 N or more: it stands, and the regrouping step sees to the feet once the push is gone |
+| A grab | The world gives nothing. The step is made as far as the hand lets the body go; if the hand turns the body onto the foot that was to step, the other foot steps | As a push: a pull of 30 N or more and no follow is made |
+
+**The trials** (`Saved\Sweeps\l2_try18`; a blow at 3.0 s; r and l the foot, c a chosen step, f a follow, r after the length a
+regrouping step, the length in cm at its start; "back" and the like are where the middle of the feet ended).
+
+| Blow | Today | With the switches |
+| --- | --- | --- |
+| The chest, 30 N·s | No step; the feet where they stood | rc18 at 3.11, lf24 at 3.69; 26 cm back; the feet 0.7 cm from the stance's width, 2.3 fore and aft |
+| The chest, 80 | l49 at 3.03, the same foot back at 4.71 (47 cm); 6 cm back | r48 at 3.03, lf40 at 3.81; 45 cm back; 0.8 and 5.7 |
+| Between the shoulder blades, 40 | No step | rc28 at 3.11, lf28 at 3.82; 25 cm forward |
+| The face, 20 | No step | rc11, lf13; 14 cm back |
+| The chest from a side, 30; on a diagonal | No step | lc22, rf14; 20 cm to the side. lc21, rf19 |
+| Two into the chest, 30 and 30, 0.4 s apart | No step after the first; l34 after the second and the same foot back | rc18 at 3.11 (down at 3.36), the second blow taken in that stance, lf24; 25 cm back; no fall |
+| The left thigh from the front, 60 | r18, the same foot back at 4.12; 2 cm back | r18 at 3.07, the struck leg follows, lf18 at 3.43; 26 cm back |
+| A kick under the left knee from behind (39 N·s) | No step; the feet 7 cm from the stance's width and 34 fore and aft | The knee gives (65 degrees, the pelvis 14 cm down), l34 at 3.33, rf62; the stance gathered 58 cm ahead |
+| A kick at the left shin from the front (59 N·s) | Seven steps, then a regrouping step of 71 cm | l22 at 3.37, rf35; the stance gathered 51 cm back |
+| A sweep at the left ankle from behind (50 N·s) | r23 across, the left foot back at 4.78; a support knee to 58 degrees; a command jump of 354 N·m | l36, rf44; the knee still to 55 degrees; 191 N·m |
+| A sweep at the left ankle from outside (40 N·s) | r4 (the right foot off the floor for half a second and down where it was, with 4.9 kN) | The same; not changed |
+| The left thigh from behind, 40 over 0.05 s | The knee bends 7 degrees | 28 degrees for a tenth of a second; no step |
+| The same, 80; 120 | Steps; stands | Steps (the sum of the blow beyond the pressure stays under 70); a fall, and it gets up |
+| 10 N·s into the chest; 40 into the side; 40 into the small of the back | No step | No step, every hash the same |
+| Sideways into a wall, 200 N·s | Three steps, leans, a regrouping step asked for, seven steps, a fall, 94.7 J from the muscles | The same three steps, then rf41; stands; 0 J |
+
+The largest command jump over these is 287 N·m (the kick under the knee; C25's limit is 439).
+
+**The push matrix** (by decision 96's table, `-Rules l2`, 160 of 160; today's by M3's table, 160 of 160).
+
+| Row | Today | With the switches |
+| --- | --- | --- |
+| 10 N·s | 40 stood | 40 stood |
+| 30 N·s, the chest | 1 stepped, 7 stood | 8 stepped, each with one step for balance and a follow |
+| 30 N·s, the head; the pelvis; the thighs | 5 stepped and 3 stood; 8 stood; 16 stood | The same |
+| 80 N·s, the chest; the pelvis; the head | 8 stepped; 8 stepped; 8 fell | The same |
+| 80 N·s, the thighs | 14 stepped, 2 stood | 10 stepped, 6 fell: the three pushes from behind on each thigh are the knee's fall |
+| 200 N·s | The chest and the head 16 fell; the pelvis 6 fell and 2 stepped; the thighs 6 fell and 10 stepped | The same but the thighs: 11 fell, 5 stepped |
+
+**The bounds, with the six switches tuned on** (`Saved\Checks\l2_on5`, between 19:35 and 19:46; the same tools as L1's).
+
+| | The files (`l1_front`) | With the switches |
+| --- | --- | --- |
+| The suite | 237 of 238 | 237 of 238 (the pull along failing on purpose) |
+| The knockdowns | 8 of 8; rest 1.87 s, 14.2 J | The same |
+| The stand on three seeds: standing, at the first attempt | 150, 142 | 150, 143 |
+| The grab's pulls | 93 of 93 | 93 of 93 |
+| C25, the largest command jump | 439 N·m | 439 N·m |
+| C7; C10 on the scorecard's eight pushes of 80 N·s | 3.1%; 4 of 8 stepped, lift at 0.033 s | 1.6%; 8 of 8 stepped, lift at 0.033 to 0.122 s |
+
+**Tried and not kept**, each with what it cost (the owner's rule that a value is not trusted blindly held both ways).
+
+- *A chosen step lifted in the tick of the blow.* The foot carries half the body's weight: it came down 8 cm away and the body
+  tipped to its side (`l2_try1`). With a weight shift of 0.05 s it lands where it was sent.
+- *A chosen step begun before the decision on a needed one.* The stagger began a tick earlier, and two pushes of 200 N·s into the
+  chest on the diagonals were run off with 9 and 13 steps where the body falls (the matrix, 158 of 160).
+- *The struck thigh steps first* (the owner's "better with the left foot"). With its muscles still weak from the blow the leg took a
+  step of 39 cm and six more followed. The other foot's step with the struck leg's follow is what is kept; below the knee the struck
+  leg does step first (the shin: two steps for nine).
+- *The knee weak by a share that grows with the blow, for one time:* 40 N·s bent it 11 degrees. *Weak through the first half of its
+  time:* 40 degrees, but the kick under the knee then took three or four steps, another way with every length of the time, once with
+  a command jump of 513 N·m. *The body left to its weight after a hard blow* (the leg limp for up to 1.8 s): the pelvis sank 13 to
+  20 cm, two to five steps, and it stood; hence the rule of 70 N·s.
+- *The foot that the sweep from a side lifts stepped at once* (the owner's "the right leg jerked up and down" is that foot, in the
+  air for half a second and down with 4.9 kN): a command jump of 583 N·m. Taken out; the sweep from a side is as it was.
+- *A follow given up after 0.6 s of its weight shift:* let go in the middle, the shift threw the body, and two pushes of 80 N·s
+  into the chest fell. A follow's shift grows at half the regrouping step's rate instead (`balance.follow_shift_gain_per_s` 1): at
+  the full rate a body struck in the face was carried through its rear foot at 0.5 m/s and made four more steps.
+- *The second foot at once, and the body carried after the first* (`balance.follow_quick_s`, `balance.chosen_step_carry`, built
+  and 0 in the files), for the owner's words on the third film, below. After 40 N·s into the back the pelvis goes 8 cm and is
+  stopped in 0.13 s, while the foot goes 28 cm ahead of it: there is nothing for a second foot to catch. Lifted at once it leaves
+  the body behind its only foot. With the legs' brake taken off (`balance.stagger_damping_s` 0) the body does travel (17 to 28 cm
+  in 0.6 s) and the second foot does lift 0.1 s after the first lands, and then four to nine steps follow, a fall after 80 N·s, and
+  command jumps of 453 to 540 N·m. A follow asked for 0.02 s after the landing of a needed step did the same.
+- *A second blow fells* (`reactions.second_blow_within_s`, built and 0 in the files): the owner's words on the fifth film, below.
+
+**The owner's words on the films** (the page's thirteen, each a film of two halves, СЕЙЧАС the audit's own film and ПРОБА the same
+scenario, camera and times with the switches; one question a film; five answered before the owner left).
+
+| Film | The owner |
+| --- | --- |
+| 1. The chest, 30 N·s | "Yes." After the step was made to begin 0.11 s after the blow for 0.36: "Yes, at once is better" |
+| 2. The chest, 80 N·s | "Yes" |
+| 3. Between the shoulder blades, 40 N·s | "No": "one foot should move forward at the moment of the push, not after it." With the foot off the floor 0.11 s after the blow: "It should be earlier still, and the second should follow the first foot faster, as when a person has been pushed. Now it is as if it just takes a step. It should, as it were, catch its balance with its feet after the push." Told what was found (the body stops after 8 cm; freed, it takes chains of steps) and offered three ways, the owner chose: **accept it as it is and bring it to that with the soft legs** (not chosen: the soft legs now, inside L2; no step for a push into the back) |
+| 4. The face, 20 N·s | "Yes" |
+| 5. Two blows into the chest | Of the body that stepped and stood: "It must fall." Shown the fall (a second such blow within 0.8 s of the first, on a body that staggers): "Let us leave it as it is now for the time being", and, asked which half that meant: **"Without a fall"** |
+
+Films 6 to 13 (the thigh, the three kicks, the sweep from a side, the knee twice, the wall) were not put to the owner: `docs/recon/window6_plan.md`, "For the owner's look".
+
+**The change read by someone who did not write it** (18:25 to 18:36; the diff and seven requirements given, not the account of
+it). With the switches at 0, no changed arithmetic, order or state found. With them on, seven defects, each put right the same
+evening: a push or a hold that came after a follow was asked for was not looked at (the follow is now given up, and two are made a
+stagger at most); a step a scenario asked for was followed too; a follow lifted on a margin judged for a target that was then
+replaced (the target now follows the first foot in every tick, and the margin is of that target); a chosen step kept its least move
+when a blow from the other side came while it swung; the offsets tried around a chosen step's target lay along a direction that is
+undefined while the capture point is inside the sole; the knee's and the chosen step's sums could add a press that wavers into a
+blow (begun anew 0.15 s after they began); `-Rules l2` counted a follow where none is counted and judged cells the plan only
+reports. Noted and left: a chosen step is aimed into a wall that stands behind the body (the controller knows no walls; so is any
+recovery step); a kick from behind at the upper shin makes the weak leg step first (measured: the kick under the knee, two steps);
+the constants that are not tuning values (the request's half second, the follow's second, 1 cm of lean, 17 degrees of "straight").
+
+**Slips of this part.** A header was first edited by a script that changed its line endings (taken back from git and made again
+by hand); a tuning value was changed by a shell one-liner three times. A field of the runner was named as one that was there
+already and would have written over it (the build caught it). The quick follow was tuned for an hour before the trace was read:
+the body stops after 8 cm, and no timing of the feet changes that.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

@@ -415,6 +415,65 @@ struct FSandboxBalanceTuning
 	double RegroupWaitS = 0.0;
 	/** Feet within this of their stance are left alone. cm. */
 	double RegroupToleranceCm = 0.0;
+	/**
+	 * L2 (decision 96): a blow into the upper trunk asks for one step the way of the push while the capture point is still
+	 * inside the support (above 0.5; 0: a body steps only when a step is needed). A blow is the level part of one contact's
+	 * sum, of ChosenStepFromNs or more, on the trunk above ChosenStepAbove of the line from the pelvis to the neck; or of
+	 * ChosenStepHeadFromNs or more on the head from the front (0: the head asks for none). N*s, a share.
+	 */
+	double ChosenStep = 0.0;
+	double ChosenStepFromNs = 0.0;
+	double ChosenStepHeadFromNs = 0.0;
+	double ChosenStepAbove = 0.0;
+	/** The chosen step is at least this long along the push for every N*s of the blow, and at least ChosenStepMinCm. cm per N*s, cm. */
+	double ChosenStepCmPerNs = 0.0;
+	double ChosenStepMinCm = 0.0;
+	/** A chosen step's foot lifts once the weight is over the other foot (step_shift_ready_cm), or after this long. s. */
+	double ChosenStepShiftMaxS = 0.0;
+	/** While a chosen step's foot travels, the pelvis's goal goes the way of the step by this share of its length (0: the body stays where the blow left it). */
+	double ChosenStepCarry = 0.0;
+	/** How long after the blow the chosen step is begun: the time in which a step that is needed is decided (decision_s and a tick or two), so that the needed one comes first. s. */
+	double ChosenStepWaitS = 0.0;
+	/**
+	 * Which foot makes the first step of a stagger when the two would do alike and the capture point runs straight ahead
+	 * or back: 0 the one that carries less, 1 the left, 2 the right.
+	 */
+	double StraightStepFoot = 0.0;
+	/**
+	 * L2 (decision 97): after the last step of a stagger the other foot follows the one that stepped and stands beside it
+	 * at the stance's width, so that the body stays where it went (above 0.5; 0: the feet are brought together by
+	 * regroup_wait_s's step, by the foot whose move leaves the stance nearer the body). FollowWaitS after the landing, once
+	 * no step is needed. s.
+	 */
+	double FollowStep = 0.0;
+	double FollowWaitS = 0.0;
+	/**
+	 * The quick follow: for FollowQuickS after a follow is due, the other foot lifts at once, with no weight shift, and
+	 * swings in step_time_s to beside the foot that stepped, if the capture point will be FollowQuickMarginCm inside the
+	 * support that gives when it lands; after that time the follow is made the slow way, with its weight shift
+	 * (0: always the slow way). s, cm.
+	 */
+	double FollowQuickS = 0.0;
+	double FollowQuickMarginCm = 0.0;
+	/** How long the swing of a follow made the slow way takes (a regrouping step's is step_asked_time_s). s. */
+	double FollowTimeS = 0.0;
+	/** A follow's regroup_shift_gain_per_s: how fast the pelvis's goal goes on moving while the capture point is not over the foot that stepped. 1/s. */
+	double FollowShiftGainPerS = 0.0;
+	/**
+	 * L2 (decision 97): a regrouping step is allowed whenever an upright body's feet rest off their stance, whatever it
+	 * came from (above 0.5; 0: only after a stagger's steps or a get-up); a regrouping step that waits for its weight shift
+	 * is given up when a step is needed; and none is asked for while the world other than the floor under the feet, or a
+	 * thing, presses on the body with RegroupHeldN or more (0: not looked at). N.
+	 */
+	double RegroupAlways = 0.0;
+	double RegroupHeldN = 0.0;
+	/**
+	 * L2 (decision 97): a leg struck from the front or from behind with LegStepFromNs or more (the level part of one
+	 * contact's sum) makes the first step of the stagger that follows within half a second, if it can (above 0.5; 0: the
+	 * foot is chosen as for any step). N*s.
+	 */
+	double LegStep = 0.0;
+	double LegStepFromNs = 0.0;
 	/** At most this many regrouping steps after one loss of balance. */
 	double RegroupMaxSteps = 0.0;
 	/**
@@ -490,6 +549,27 @@ struct FSandboxReactionTuning
 	 * 0: all at once, as before. Seconds.
 	 */
 	double ReflexDelayS = 0.0;
+	/**
+	 * L2 (FR-64): a blow from behind at a knee, within KneeGiveReachCm of the knee's height on the thigh or the shin, of
+	 * KneeGiveFromNs or more in one contact, makes that leg give (above 0.5; 0: a leg is struck as any other part). The
+	 * hip's and the knee's muscles of that leg drop to KneeGiveWeakening of their strength and come back in a straight
+	 * line over KneeGiveS times the blow over KneeGiveFullNs (at most 1): a light blow for a moment, a hard one for long.
+	 * What the body does then is its weight's: a dip, a step, or a fall when the pelvis sinks. N*s, cm, s, a share.
+	 */
+	double KneeGive = 0.0;
+	double KneeGiveFromNs = 0.0;
+	double KneeGiveFullNs = 0.0;
+	double KneeGiveReachCm = 0.0;
+	double KneeGiveS = 0.0;
+	double KneeGiveWeakening = 0.0;
+	/**
+	 * L2, with balance.chosen_step (the owner, 29 November 2026): a second blow that would ask for a chosen step (the upper
+	 * trunk, or the face from the front), landing while the body staggers and within this long of the first, fells it
+	 * (0: never by this rule). s.
+	 */
+	double SecondBlowWithinS = 0.0;
+	/** With KneeGive: such a blow of this much or more in one contact fells the body, as knockdown_head_ns does for the head (0: never by this rule). N*s. */
+	double KneeFellFromNs = 0.0;
 	/**
 	 * What the body feels is split in two: pressure, the felt force smoothed over this time, and the hit, the
 	 * impulse beyond that pressure. Only a hit makes the body flinch, so a hand held against it is felt once,

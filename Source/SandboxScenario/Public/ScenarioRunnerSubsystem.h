@@ -345,6 +345,18 @@ private:
 	};
 	TArray<FStep> Steps;
 	int32 FootLifts = 0;
+	/**
+	 * L2 (C46), read only: where each foot was when the feet were first seen under an upright body (the pelvis: PelvisStartCm), and the
+	 * largest bend of a knee whose foot carried a fifth of the body's weight or more while it was upright (the angle between
+	 * the thigh's line and the calf's), with when and which.
+	 */
+	bool bStanceStartSeen = false;
+	FVector FeetStartCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	double SupportKneeMaxDeg = 0.0;
+	double SupportKneeMaxS = 0.0;
+	FName SupportKneeFoot;
+	/** L2 (C46), read only: how far the middle of the feet is now from where it stood at first, over the floor (world x, y, cm). False before the feet were seen. */
+	bool FeetTravelCm(FVector2D& OutTravel) const;
 	/** Frames in which the controller found that a step was needed (while upright), and the first of them. */
 	int32 StepNeededFrames = 0;
 	int32 FirstStepNeededFrame = -1;

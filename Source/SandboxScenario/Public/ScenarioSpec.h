@@ -206,6 +206,18 @@ struct FScenarioExpect
 	TOptional<double> MaxRecoverySteps;
 	/** At the end the feet stand at most this far from their stance (control.stance_error_cm). cm. Active control only. */
 	TOptional<double> MaxStanceErrorCm;
+	/** L2 (C45): the controller made at least this many steps for its balance, chosen or asked for (control.recovery_steps without the regrouping ones). */
+	TOptional<double> MinRecoverySteps;
+	/** L2 (C46): at least this many steps by which the other foot followed a step (control.follow_step_count). */
+	TOptional<double> MinFollowSteps;
+	/** L2 (C46): at the end the middle of the feet is at least, at most this far over the floor from where it stood at first (control.stance.feet_travel_cm). cm. */
+	TOptional<double> MinFeetTravelCm;
+	TOptional<double> MaxFeetTravelCm;
+	/** L2 (C46): at the end the feet's distance apart is at most this far from the stance's, and one foot at most this far ahead of the other (control.stance). cm. */
+	TOptional<double> MaxFeetApartErrorCm;
+	TOptional<double> MaxFeetForeAftCm;
+	/** L2 (C46): no knee of a leg that carried the body bent further than this while upright (control.stance.support_knee_max_deg). */
+	TOptional<double> MaxSupportKneeDeg;
 	/** The body went into Flinch at most this many times. Active control only. */
 	TOptional<double> MaxFlinches;
 	/** The body doubled over exactly this many times (control.double_overs; reactions.double_over_*). Active control only. */
