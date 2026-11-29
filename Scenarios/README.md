@@ -145,9 +145,11 @@ Event types. Unknown types are a parse error.
   (refused with the switch off), `offer_phase_hit`, `_push`, `_hold` (C26 while the hand is offered: a blow covers the trunk and
   ends the offer; a push is felt and the hand is taken; the other forearm held, the hand is taken); and the breath of a lying body
   (L1, decision 110; `behaviour.breath`), written by `docs/recon/living/make_l1_suite.py`: `breath_lying` (knocked down backward and
-  left to lie: never still for a second while it lies, C51, and at rest in time, C17), `breath_lying_front` (on its chest, where the
-  breath shows less: held to what it is until L1's next step), `breath_phase_hit`, `_push`, `_hold` (C26 while it breathes: a blow to
-  the head is covered, a press on the chest moves it a centimetre, a hand lifts a forearm and lets go; the breath goes on in each).
+  left to lie: never still for a second while it lies, C51, and at rest in time, C17), `breath_lying_front` and `breath_lying_flat` (on its chest, half on a
+  side after a blow and flat after two fists: it breathes by `poses.breath_front`, `control.behaviour.breath_front_max` 0.9 or more,
+  and is never still for a second either; decision 111), `breath_phase_hit`, `_push`, `_hold` (C26 while it breathes: a blow to
+  the head is covered, a press on the chest moves it a centimetre, a hand lifts a forearm and lets go; the breath goes on in each),
+  `breath_front_hit` (the blow to the head of a body that breathes on its chest: covered as on its back).
   The scenarios before them are written by
   `docs/recon/r10/make_protect.ps1`; `control.behaviour.offers` has each offer (its arm, when it reached, its least gap, when it
   was taken, how it ended, the slowest pace of the get-up it began). `control.behaviour` has fear (`fear`, `fear_max`, `fear_hits`, `fear_threats`,

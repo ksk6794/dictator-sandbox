@@ -859,7 +859,7 @@ for every part; what the owner said is not.
 
 | Part | What the owner will see | Criteria | Depends on | Size |
 | --- | --- | --- | --- | --- |
-| L1 | A body that lies breathes | C51 | - | A switch: on since 29 November (decision 110); the breath on the chest, a step of its own, next |
+| L1 | A body that lies breathes | C51 | - | **Done on 29 November:** on (decision 110), on the chest by a pose of its own (decision 111) |
 | L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | Large: a new baseline and the owner's push table |
 | L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor |
 | L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body. Built in two halves (the owner's choice of 29 November, afternoon): on the floor inside L3's floor step, while getting up with L6 | Small |
@@ -961,7 +961,17 @@ two films of two halves: the get-up out of a body that breathes ("the right half
 and the breath under a cover ("the breath looks natural"). Its cost: held by one hand, 293 of 300 bodies end standing on six
 seeds for 298.
 
-**Step 4, next: the breath of a body on its chest** (the owner on a third film, 29 November: "better that the breath be more
+**Step 4, done on 29 November: the breath of a body on its chest is on (decision 111; `docs/testing.md`, "L1: the breath of a
+body on its chest"; baseline `l1_front`).** A body whose front looks at the floor breathes by `poses.breath_front`, the chest bent
+forward, which raises the middle of the back between the pelvis and the chest that the floor holds (0.8 cm, the shoulders 1.9 cm,
+the head on the floor); the pose is chosen by how the body lies (`behaviour.breath_front` 1; none of it while the trunk's front
+looks less than 20 degrees below level, all from 45), so on its back and on a side the body breathes as before, every hash the
+same. The owner on two films of two halves: flat on its chest "now it shows and looks natural", half on a side "yes". The
+bounds as with the breath alone. **Left open, not put to the owner:** a body that sits slumped against a chair shows almost no
+breath with either pose (still 6.2 s; its front is level and the back's arch moves nothing of it): to be shown with the next
+films of a body at furniture (L3's of the floor, or L5's). **L1 is done.** What the step started from:
+
+*The breath of a body on its chest, as planned before it was built* (the owner on a third film, 29 November: "better that the breath be more
 visible"; the owner's choice: a step of its own right after the switch, with its own film and its own yes). On its chest the
 body's parts travel 0.5 cm or less with a breath and it is still for 1.3 to 1.8 s between breaths (C51 asks 1.0 s): the breath
 is the shoulders' rise and the back's arch, and the body lies on both. Tuning alone does not give it: of 27 poses the best raise
@@ -1376,7 +1386,7 @@ stand on three seeds, grab pulls, films and videos, overlays, the scorecard. Add
 
 ## 10. Decisions for the owner
 
-The decisions, 1 to 110 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
+The decisions, 1 to 111 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
 choice: the table was half of this file). It was moved whole, no row reworded, and a new decision is written there. Where a
 document or a comment in the code says "`docs/active-ragdoll.md`, decision N" or "section 10", it means that register.
 

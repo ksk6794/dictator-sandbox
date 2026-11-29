@@ -85,6 +85,23 @@ if 'breath' in sys.argv:
     breath = '''<section id="breath"><h2>Дыхание лежащего тела</h2>
 <p class="lede">Ленты из двух половин: слева тело как сейчас, справа проба с дыханием (оно начинается через 2,5 с после того, как тело легло). Подписи СЕЙЧАС и ПРОБА стоят в кадре. Смотрите на плечи и локти лежащего тела: с каждым вдохом плечи поднимаются, локти расходятся на 3–5 см.</p>
 {note}<div class="grid one">{cards}</div></section>'''.format(note='<p class="lede">{}</p>'.format(esc(note)) if note else '', cards=''.join(pair_cards))
+    # The breath of a body on its chest (make_l1_front.py ... join): shown once its films are there.
+    front_dir = os.path.join(HERE, 'l1_front')
+    FRONT = [
+        ('l1_front_shove', 'Лёжа на груди плашмя',
+         'Тело сбито толчком двух рук и лежит на груди плашмя. Слева дыхание как включено сейчас, справа новое: на вдохе поднимаются середина спины (на 0,8 см) и плечи (на 2 см), голова остаётся на полу.'),
+        ('l1_front_blow', 'Лёжа на груди полубоком',
+         'Тело сбито ударом в спину и лежит полубоком, грудью к полу (то же падение, что на ленте В). Слева как сейчас, справа новое дыхание: спина и плечи ходят на 0,6–1,2 см.'),
+    ]
+    if all(os.path.exists(os.path.join(front_dir, name + '.mp4')) for name, _, _ in FRONT):
+        front_cards = []
+        for letter, (name, title, fact) in zip('ГД', FRONT):
+            front_cards.append('''<figure class="card pair" id="pair-{l}"><video controls muted loop playsinline preload="metadata" src="{src}"></video>
+<figcaption><p class="num">Лента {l}</p><h3>{title}</h3><p class="fact">{fact}</p></figcaption></figure>'''.format(
+                l=letter, src=data_uri(os.path.join(front_dir, name + '.mp4')), title=esc(title), fact=esc(fact)))
+        breath += '''<section id="front"><h2>Дыхание лёжа на груди: новая проба</h2>
+<p class="lede">Слева дыхание, как оно включено сейчас; справа проба: тело, чья грудь смотрит в пол, дышит другой позой. Смотрите на спину между лопатками и поясницей и на плечи.</p>
+<div class="grid one">{cards}</div></section>'''.format(cards=''.join(front_cards))
 
 page = '''<title>Живое тело, L1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -121,12 +138,12 @@ figcaption {{ padding:12px 14px 14px; display:grid; gap:6px; min-width:0; }}
 <header>
 <h1>Живое тело, L1</h1>
 <p class="lede">Двенадцать лент того, что вы ещё не оценивали: падения у мебели и у стены, неудобная поза, два удара подряд и две ленты аудита, о которых вы ничего не сказали. Код коммита fb93c07, 29 ноября 2026. Под каждой лентой стоит то, что тело сделало в этом прогоне. Вопрос по каждой один: естественно или нет.</p>
-<nav><a href="#step0">Ленты 1–12</a>{breath_link}</nav>
+<nav><a href="#step0">Ленты 1–12</a>{breath_link}{front_link}</nav>
 </header>
 <section id="step0"><h2>Ленты, которых вы ещё не оценивали</h2>
 <div class="grid">{cards}</div></section>
 {breath}
-</main>'''.format(cards=''.join(cards), breath=breath, breath_link='<a href="#breath">Дыхание</a>' if breath else '')
+</main>'''.format(cards=''.join(cards), breath=breath, breath_link='<a href="#breath">Дыхание</a>' if breath else '', front_link='<a href="#front">Дыхание на груди</a>' if 'id="front"' in breath else '')
 
 out = os.path.join(OUT, 'living_body_l1.html')
 with open(out, 'w', encoding='utf-8') as f:

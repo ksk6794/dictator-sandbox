@@ -152,6 +152,10 @@ namespace
 		Visitor(FString(TEXT("behaviour.breath_settle_s")), Tuning.Behaviour.BreathSettleS);
 		Visitor(FString(TEXT("behaviour.breath_in_s")), Tuning.Behaviour.BreathInS);
 		Visitor(FString(TEXT("behaviour.breath_after_s")), Tuning.Behaviour.BreathAfterS);
+		Visitor(FString(TEXT("behaviour.breath_front")), Tuning.Behaviour.BreathFront);
+		Visitor(FString(TEXT("behaviour.breath_front_from_deg")), Tuning.Behaviour.BreathFrontFromDeg);
+		Visitor(FString(TEXT("behaviour.breath_front_full_deg")), Tuning.Behaviour.BreathFrontFullDeg);
+		Visitor(FString(TEXT("behaviour.breath_front_turn_s")), Tuning.Behaviour.BreathFrontTurnS);
 		Visitor(FString(TEXT("behaviour.face_hold")), Tuning.Behaviour.FaceHold);
 		Visitor(FString(TEXT("behaviour.face_hold_from_ns")), Tuning.Behaviour.FaceHoldFromNs);
 		Visitor(FString(TEXT("behaviour.face_hold_delay_s")), Tuning.Behaviour.FaceHoldDelayS);
@@ -376,6 +380,7 @@ namespace
 		Pose(TEXT("protect_groin"), Tuning.Poses.ProtectGroin);
 		Pose(TEXT("protect_leg"), Tuning.Poses.ProtectLeg);
 		Pose(TEXT("breath"), Tuning.Poses.Breath);
+		Pose(TEXT("breath_front"), Tuning.Poses.BreathFront);
 		Visitor(FString(TEXT("poses.fingers.weight")), Tuning.Poses.Fingers.Weight);
 		Visitor(FString(TEXT("poses.fingers.blend_s")), Tuning.Poses.Fingers.BlendS);
 		const auto Fingers = [&Visitor](const TCHAR* Name, auto& Values)
@@ -787,6 +792,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.BreathSettleS, 600.0, TEXT("behaviour"), TEXT("breath_settle_s"), OutError) ||
 		!CheckRange(Behaviour.BreathInS, 10.0, TEXT("behaviour"), TEXT("breath_in_s"), OutError) ||
 		!CheckRange(Behaviour.BreathAfterS, 60.0, TEXT("behaviour"), TEXT("breath_after_s"), OutError) ||
+		!CheckRange(Behaviour.BreathFront, 1.0, TEXT("behaviour"), TEXT("breath_front"), OutError) ||
+		!CheckRange(Behaviour.BreathFrontFromDeg, 90.0, TEXT("behaviour"), TEXT("breath_front_from_deg"), OutError) ||
+		!CheckRange(Behaviour.BreathFrontFullDeg, 90.0, TEXT("behaviour"), TEXT("breath_front_full_deg"), OutError) ||
+		!CheckRange(Behaviour.BreathFrontTurnS, 10.0, TEXT("behaviour"), TEXT("breath_front_turn_s"), OutError) ||
 		!CheckRange(Behaviour.FaceHold, 1.0, TEXT("behaviour"), TEXT("face_hold"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldFromNs, 1000.0, TEXT("behaviour"), TEXT("face_hold_from_ns"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldDelayS, 2.0, TEXT("behaviour"), TEXT("face_hold_delay_s"), OutError) ||
@@ -1179,7 +1188,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("roll_to_back"), &Poses.RollToBack }, { TEXT("roll_to_front"), &Poses.RollToFront },
 		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
-		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath } };
+		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront } };
 	for (const TPair<const TCHAR*, const FSandboxPose*>& Entry : PoseList)
 	{
 		for (int32 Index = 0; Index < SandboxPoseJointCount; ++Index)

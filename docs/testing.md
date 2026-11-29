@@ -8734,6 +8734,97 @@ Baseline `l1_breath`.
 and the films were started in an order that left the machine busy while a film waited: with nine processes as the bound, what
 needs the renderer is run before a long batch of stands, not after.
 
+### L1: the breath of a body on its chest (29 November, 16:36 to 17:10; decision 111)
+
+The owner present. The step the owner chose after the switch (decision 110): on its chest a body hardly showed its breath
+("better that the breath be more visible"), and tuning alone had not given it. Code, behind a switch of its own:
+`behaviour.breath_front` and the pose `breath_front` (`USandboxBodyController::UpdatePoseTurns`). Baseline before: `l1_breath`;
+after: `l1_front`. The scripts: `docs/recon/living/make_l1_front.py` (the films), `make_l1_suite.py` (the suite's scenarios),
+`l1_breath_runs.ps1`; the runs `Saved\Sweeps\l1_breath_prone4`, `l1_breath_front`, `Saved\Checks\l1_f1`,
+`Saved\Matrix\getup_seeds\l1_f1_*`.
+
+**The idea, tried by tuning first** (`Saved\Sweeps\l1_breath_prone4`: nine poses on three lying bodies). The breath's arch
+would have to lift the chest of a body that lies on it. Bending the chest forward instead (`spine_04` swing1 -30 degrees for the
+breath's +10) asks the body to fold between its pelvis and its chest, which the floor holds: the middle of the back rises, as the
+back of a person who lies face down does. A body flat on its chest: the joint between the belly and the chest up 0.8 cm, the
+shoulders 1.9 cm, the head 0.0; never still for a second (1.38 s by the breath's own pose); its rest (1.37 s) and the muscles'
+energy (32.1 J) as before. At -45 degrees the head of a body that lies half on a side moves 2.3 cm. The same pose on a body on its
+back lifts its head 1.1 cm with every breath, which is not what the owner accepted there: so the pose is chosen by how the body
+lies.
+
+**As built.** While a body breathes, the share of `poses.breath_front` in its breath follows how far the trunk's front
+(`TrunkForward`: across the hips and the line from the pelvis to the neck) looks below level: none under
+`behaviour.breath_front_from_deg` (20), all from `breath_front_full_deg` (45), a smooth step between; the share follows over
+`breath_front_turn_s` (1 s), is taken at once while nothing of the breath shows yet, and is kept while a breath goes as the
+body leaves the floor. Read on today's bodies at rest: on its back -86 degrees, flat on its chest 64, half on a side after a blow
+forward 46, sitting against a chair or a wall about 0. `control.behaviour.breath_front_max` has the largest share a run breathed
+by. With the switch at 0 the suite has every hash of `l1_breath` (236 of 236 the same).
+
+**On eight lying bodies** (`Saved\Sweeps\l1_breath_front`; travel of a part over six seconds, along the floor and up):
+
+| Body | The share | Lying still at most, before and with | With the front's pose |
+| --- | --- | --- | --- |
+| On its back (`breath_lying`) | 0 | 0.00 s, 0.00 s | Every figure as before |
+| Half on a side, its front down (a blow forward) | 1.00 | 1.79 s, 0.00 s | The chest's joint 1.0 cm along and 0.6 up, the upper arm 1.2 and 1.2, the head 0.5 and 0.6 |
+| Flat on its chest (two fists forward) | 1.00 | 1.38 s, 0.00 s | The chest's joint 1.4 and 0.8, the upper arm 0.7 and 1.9, the head 0.6 and 0.0 |
+| Kneeling with its chest on the table | 0.42 | 0.00 s, 0.00 s | The head 0.4 cm for 0.7 |
+| Over a box, on its front, twisted | 0.13 | 1.39 s, 1.29 s | Hardly changed |
+| Sitting against the chair; against a wall, backward and forward | 0 | 6.23 s; 1.10 s; 0.00 s, each the same | As before |
+
+Rest after the fall, the muscles' energy and the largest command jump are the same in all eight with the switch and without.
+**A body that sits slumped against the chair shows almost no breath with either pose** (still 6.2 s, its parts travelling 0.8 cm
+or less): its front is level, the pose of the back is its breath, and nothing of it moves. Not shown to the owner as a question;
+left open in the plan.
+
+**The films for the owner** (the page's section "Дыхание лёжа на груди: новая проба"; two films of two halves, the breath as it
+was switched on at the left, the new pose at the right; a camera 2.4 m from where each body lies). Flat on its chest: "yes, now
+it shows and looks natural". Half on a side, its front to the floor (the fall of the third film of the breath): "yes".
+
+**The bounds, with `behaviour.breath_front` 1 against the breath alone** (the same tools and seeds):
+
+| | The breath alone | With the front's pose |
+| --- | --- | --- |
+| The suite | 230 of 231 (tuned), 235 of 236 (in the files) | 235 of 236 (tuned) |
+| Scenarios with other hashes | - | 14, each with a body that lies with its front down 2.5 s or more |
+| The stand: standing, at the first attempt | 150, 142 | 150, 142 |
+| C19: attempts given up; a pose held over 1.0 s | 7.4%; none | 7.4%; none |
+| C17; C25 | 1.87 s, 14.2 J; 439 N·m | the same |
+| C18 and C51, 20 falls: still at most, in the median; falls over 1.0 s | 2.4 s, 0.0 s; 9 | 2.2 s, 0.0 s; 6 |
+| The scorecard: within, outside | 6, 11 | 6, 11 |
+| The push matrix; the knockdowns | 160 of 160; 8 of 8 | the same |
+| A viewer at 70 cm: standing, first attempt | 150, 93 | 150, 93 |
+| Pressed by 300 N: standing, first attempt; stood while pressed | 149, 90; 94 | 149, 90; 94 |
+| Held by one hand: standing; held by two | 146; 147 | 146; 149 |
+
+Of the six falls still over a second, five are the stretch before the first breath (the 2.5 s of decision 110); between breaths
+the longest is 1.04 s (a fall forward and to a side, the share 0.89), where C51 asks 1.0.
+
+**Switched on** (`behaviour.breath_front` 1). The suite 237 of 238, the pull along failing on purpose, 68 unit tests;
+against `l1_breath` 221 scenarios with the same hashes, 15 changed, 2 new. The changed ones are the tuned run's fourteen
+(`breath_lying_front`, `command_give_hand_rolling`, `fall_catch_forward`, `fall_catch_side`, the three `fall_phase_catch_*`,
+`getup_drag_ankles_crouch`, `getup_drag_ankles_sit`, `getup_drag_wrists_sit`, `hit_chest_200_forward_falls`,
+`hit_chest_200_side_falls`, `prop_fall_on_box`, `protect_hit_rising_trunk`) and `grab_pull_along_wrist`, which the tuned run's
+list does not print (it is the scenario that fails on purpose), each a body that lies with its front down for 2.5 s.
+The suite's scenarios of the breath (`docs/recon/living/make_l1_suite.py`): `breath_lying_front` now holds the body half on a
+side to C51's 1.0 s (it had been held to 2.0) and to a share of 0.9 or more; new, `breath_lying_flat` (flat on its chest, the
+same) and `breath_front_hit` (15 N·s into the head of a body that breathes on its chest: the head covered); `breath_lying`
+expects a share of 0 on the back. Each of the three on the chest fails with the switch at 0. Baseline `l1_front`.
+
+**The change read by someone who did not write it** (16:57 to 17:03; the diff and six requirements given, not the account of it:
+the hashes with the switch at 0, nothing written by the reading, no jump of the target, the tuning's rules, the figure for the
+results, the breath's state reset). No defect found against the six; the sign of the angle, the order of the smooth step's
+arguments, the first tick, the blend of the two poses at a share of 0 and of 1 and the file of the pose checked. Three things
+noted. (1) `breath_front_turn_s` 0 passes the range check and takes the share at once, in the middle of a breath too (the chest
+from +10 to -30 degrees in a tick): the same convention as `breath_in_s` 0, said now in the header and in the tuning's README;
+the files have 1 s. (2) The share is read from how the trunk lies, and the breath's own pose moves the neck that the reading
+uses: between 20 and 45 degrees the wanted share can rise and fall with each breath, by at most 0.06 of the share a degree,
+rate-limited. The two bodies filmed are clear of the band (64 and 46 degrees); the scorecard's two falls forward and to a side
+rest at 39 degrees (shares of 0.89 and 0.97) and are still 1.00 and 1.04 s at most; a body that rests at 25 to 40 degrees is
+in no scenario and no film, and the reading is the pelvis's and the neck's, not the chest's. Left as it is and written here:
+the next film of a body that lies half turned is where it would show. (3) If `behaviour.breath` is switched to 0 in the one tick
+between a breath's first tick and its second, the share stays above 0 with no breath to show it; `BreathLastS` was left so before
+the change as well. Not changed.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

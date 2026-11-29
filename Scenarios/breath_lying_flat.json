@@ -1,0 +1,115 @@
+{
+  "name": "breath_lying_flat",
+  "duration_s": 14.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_left",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            -12,
+            -70,
+            128
+          ]
+        },
+        {
+          "t": 0.8,
+          "location_cm": [
+            -12,
+            250,
+            128
+          ]
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            -12,
+            250,
+            158
+          ]
+        },
+        {
+          "t": 2.8,
+          "location_cm": [
+            -12,
+            -70,
+            198
+          ]
+        }
+      ]
+    },
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            12,
+            -70,
+            128
+          ]
+        },
+        {
+          "t": 0.8,
+          "location_cm": [
+            12,
+            250,
+            128
+          ]
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            12,
+            250,
+            158
+          ]
+        },
+        {
+          "t": 2.8,
+          "location_cm": [
+            12,
+            -70,
+            198
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "fell": true,
+    "end_state": "lying",
+    "max_rest_after_fall_s": 3.0,
+    "max_energy_gain_j": 40.0,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "metrics.stillness.longest_still_by_state_s.lying": {
+        "max": 1.0
+      },
+      "control.behaviour.breath_front_max": {
+        "min": 0.9
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 110.0
+      }
+    }
+  }
+}

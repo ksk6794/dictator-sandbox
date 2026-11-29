@@ -3043,6 +3043,8 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("watch_lying_starts"), Behaviour.WatchLyingStarts);
 			BehaviourJson->SetNumberField(TEXT("look_turn_max_deg"), Behaviour.LookTurnMaxDeg);
 			BehaviourJson->SetNumberField(TEXT("watch_turn_max_deg"), Behaviour.WatchTurnMaxDeg);
+			// L1 (behaviour.breath_front): the largest share of a breath that was the pose of a body on its chest.
+			BehaviourJson->SetNumberField(TEXT("breath_front_max"), Behaviour.BreathFrontMax);
 			BehaviourJson->SetField(TEXT("face_hold_gap_min_cm"), Behaviour.FaceHoldGapMinCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.FaceHoldGapMinCm)) : MakeShared<FJsonValueNull>());
 			BehaviourJson->SetField(TEXT("belly_hold_gap_min_cm"), Behaviour.BellyHoldGapMinCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.BellyHoldGapMinCm)) : MakeShared<FJsonValueNull>());
 			TArray<TSharedPtr<FJsonValue>> FearSeries;

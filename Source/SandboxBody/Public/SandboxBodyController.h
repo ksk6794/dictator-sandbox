@@ -139,6 +139,8 @@ struct FSandboxBehaviourView
 	/** The most the gaze's turn (yaw and pitch together) reached while the body looked at who struck, and while it watched lying. Degrees. */
 	double LookTurnMaxDeg = 0.0;
 	double WatchTurnMaxDeg = 0.0;
+	/** L1 (behaviour.breath_front): the largest share of a breath that was the pose of a body on its chest, 0 to 1 (0: it never breathed so). */
+	double BreathFrontMax = 0.0;
 	/**
 	 * How close the holding hands came to their points: the face hold's hand, and the farther of the belly hold's two at each moment,
 	 * at least over the holds (-1: no hold placed). cm, from the hand's body to its point.
@@ -1069,6 +1071,8 @@ private:
 	double BreathPhase = 0.0;
 	double BreathLastS = -1.0;
 	double BreathDepth = 0.0;
+	/** L1 (behaviour.breath_front): the share of the breath that is the front's pose now (0 to 1), following how the body lies. */
+	double BreathFrontShare = 0.0;
 	int32 DoubleOvers = 0;
 	double MaxBellyHitNs = 0.0;
 	bool IsIntoBelly(FName Bone, const FVector& PointCm, const FVector& HitNs) const;

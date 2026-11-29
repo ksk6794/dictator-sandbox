@@ -31,11 +31,24 @@ def write(name, duration, events, expect):
 # C51 and C17: knocked down backward and left to lie, the body is never still for a second, and its fall still ends in time.
 write('breath_lying', 14.0, [BACKWARD], {
     "fell": True, "end_state": "lying", "max_rest_after_fall_s": 3.0, "max_energy_gain_j": 40.0, "max_joint_stretch_cm": 2.0,
-    "measures": {STILL: {"max": 1.0}, STEP: {"max": 110.0}}})
-# On its chest the breath shows less: held to what it is today.
+    "measures": {STILL: {"max": 1.0}, "control.behaviour.breath_front_max": {"max": 0.0}, STEP: {"max": 110.0}}})
+FRONT = "control.behaviour.breath_front_max"
+# On its chest (behaviour.breath_front): knocked down forward by a blow the body lies half on a side, its front to the floor, and
+# breathes by the front's pose; it too is never still for a second (1.79 s by poses.breath alone).
 write('breath_lying_front', 14.0, [FORWARD], {
     "fell": True, "end_state": "lying", "max_rest_after_fall_s": 3.0, "max_energy_gain_j": 40.0, "max_joint_stretch_cm": 2.0,
-    "measures": {STILL: {"max": 2.0}, STEP: {"max": 110.0}}})
+    "measures": {STILL: {"max": 1.0}, FRONT: {"min": 0.9}, STEP: {"max": 110.0}}})
+# Flat on its chest: pushed forward by two fists through the chest at 4 m/s (the knockdowns' shove forward), left to lie.
+SHOVE = [{"t": 3.0, "type": "effector", "effector": hand, "path": [
+    {"t": 0.0, "location_cm": [x, -70, 128]}, {"t": 0.8, "location_cm": [x, 250, 128]},
+    {"t": 1.8, "location_cm": [x, 250, 158]}, {"t": 2.8, "location_cm": [x, -70, 198]}]} for hand, x in (("hand_left", -12), ("hand_right", 12))]
+write('breath_lying_flat', 14.0, SHOVE, {
+    "fell": True, "end_state": "lying", "max_rest_after_fall_s": 3.0, "max_energy_gain_j": 40.0, "max_joint_stretch_cm": 2.0,
+    "measures": {STILL: {"max": 1.0}, FRONT: {"min": 0.9}, STEP: {"max": 110.0}}})
+# Struck while it breathes on its chest (15 N*s into the head from a side): the head is covered as on its back.
+write('breath_front_hit', 16.0, [FORWARD, {"t": 9.0, "type": "impulse", "body": "head", "impulse_ns": 15, "direction": [1, 0, 0]}], {
+    "fell": True, "end_state": "lying", "max_joint_stretch_cm": 2.0,
+    "measures": {"control.behaviour.covers.0.place": {"equals": "head"}, FRONT: {"min": 0.9}, STEP: {"max": 110.0}}})
 # Struck while it breathes (15 N*s into the head from a side): it covers its head as a body that does not breathe does.
 write('breath_phase_hit', 16.0, [BACKWARD, {"t": 9.0, "type": "impulse", "body": "head", "impulse_ns": 15, "direction": [1, 0, 0]}], {
     "fell": True, "end_state": "lying", "max_joint_stretch_cm": 2.0,
@@ -61,4 +74,4 @@ write('breath_phase_hold', 16.0, [
     "fell": True, "end_state": "lying", "max_joint_stretch_cm": 2.0,
     "effector_grabs": 1, "effector_grab_slips": 0, "effector_grab_overloads": 0, "grab_events": 1, "max_grab_stretch_cm": 3.0,
     "measures": {STILL: {"max": 1.0}, STEP: {"max": 110.0}}})
-print('written 5 scenarios to', OUT)
+print("written 7 scenarios to", OUT)

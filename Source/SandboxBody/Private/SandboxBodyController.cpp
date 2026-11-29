@@ -1523,6 +1523,42 @@ void USandboxBodyController::UpdatePoseTurns()
 			BreathDepth = Life.Breath;
 		}
 		const double Depth = BreathDepth * FMath::SmoothStep(0.0, 1.0, BreathWeight) * 0.5 * (1.0 - FMath::Cos(BreathPhase));
+		// L1, the breath of a body on its chest (behaviour.breath_front): how much of the breath is the front's pose follows how far the
+		// trunk's front looks at the floor, and follows it slowly: a body rolled over while it breathes changes its breath over
+		// breath_front_turn_s. A breath that is only coming in takes the share the body lies by at once (nothing of it shows yet), and a
+		// breath that is going, as the body leaves the floor, goes as the pose it was. Nothing of this while the switch is 0 and no share
+		// is left: the breath is poses.breath alone, as before.
+		if (Life.BreathFront > 0.0 || BreathFrontShare > 0.0)
+		{
+			if (bBreathes)
+			{
+				double Wanted = 0.0;
+				const FVector Front = TrunkForward();
+				if (Life.BreathFront > 0.0 && !Front.IsZero())
+				{
+					const double DownDeg = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(-Front.Z, -1.0, 1.0)));
+					Wanted = Life.BreathFront * (Life.BreathFrontFullDeg > Life.BreathFrontFromDeg ?
+						FMath::SmoothStep(Life.BreathFrontFromDeg, Life.BreathFrontFullDeg, DownDeg) : (DownDeg >= Life.BreathFrontFromDeg ? 1.0 : 0.0));
+				}
+				if (Depth <= 0.0 || Life.BreathFrontTurnS <= 0.0)
+				{
+					BreathFrontShare = Wanted;
+				}
+				else
+				{
+					const double MostStep = StepS / Life.BreathFrontTurnS;
+					BreathFrontShare += FMath::Clamp(Wanted - BreathFrontShare, -MostStep, MostStep);
+				}
+			}
+			else if (Depth <= 0.0)
+			{
+				BreathFrontShare = 0.0;
+			}
+			if (Depth > 0.0)
+			{
+				BehaviourView.BreathFrontMax = FMath::Max(BehaviourView.BreathFrontMax, BreathFrontShare);
+			}
+		}
 		if (BreathWeight <= 0.0 && !bBreathes)
 		{
 			// Gone: the next breath starts from a breath out, and its clock from the tick it comes back in.
@@ -1531,19 +1567,34 @@ void USandboxBodyController::UpdatePoseTurns()
 		}
 		if (Depth > 0.0)
 		{
-			TArray<FSandboxPoseTurn> In;
-			PoseRig.BuildTurns(Tuning.Poses.Breath, Depth, In);
-			for (const FSandboxPoseTurn& Each : In)
+			const auto LayOn = [this, &Turns](const FSandboxPose& Pose, double Share)
 			{
-				const int32 Bone = Each.MeshBoneIndex;
-				if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == Bone; }))
+				TArray<FSandboxPoseTurn> In;
+				PoseRig.BuildTurns(Pose, Share, In);
+				for (const FSandboxPoseTurn& Each : In)
 				{
-					Existing->Turn = (Existing->Turn * Each.Turn).GetNormalized();
+					const int32 Bone = Each.MeshBoneIndex;
+					if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == Bone; }))
+					{
+						Existing->Turn = (Existing->Turn * Each.Turn).GetNormalized();
+					}
+					else
+					{
+						Turns.Add(Each);
+					}
 				}
-				else
+			};
+			if (BreathFrontShare <= 0.0)
+			{
+				LayOn(Tuning.Poses.Breath, Depth);
+			}
+			else
+			{
+				if (BreathFrontShare < 1.0)
 				{
-					Turns.Add(Each);
+					LayOn(Tuning.Poses.Breath, Depth * (1.0 - BreathFrontShare));
 				}
+				LayOn(Tuning.Poses.BreathFront, Depth * BreathFrontShare);
 			}
 		}
 	}

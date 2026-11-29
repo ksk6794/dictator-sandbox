@@ -647,6 +647,12 @@ struct FSandboxPoseTuning
 	 */
 	FSandboxPose Breath;
 	/**
+	 * L1, the breath of a body on its chest (behaviour.breath_front): the turns of a full breath in for a body whose front looks at the
+	 * floor, in place of Breath by the share of it that does: the chest bent forward, which raises the middle of the back between the
+	 * pelvis and the chest that the floor holds (the back's arch and the shoulders' rise of Breath move nothing of a body that lies on both).
+	 */
+	FSandboxPose BreathFront;
+	/**
 	 * The clip whose motion a standing body carries on top of its stance: breathing, the shoulders, a slow sway
 	 * (FSandboxIdleMotion; "poses.idle.animation", an asset path, empty for none). Read when the body starts; a
 	 * change while it runs is not followed.
@@ -1025,6 +1031,18 @@ struct FSandboxBehaviourTuning
 	double BreathInS = 0.0;
 	/** How long the body has lain before its breath comes in, s (0: at once). */
 	double BreathAfterS = 0.0;
+	/**
+	 * L1, the breath of a body on its chest (the owner, 29 November 2026: "better that the breath be more visible"): the share of
+	 * poses.breath_front a body breathes by when its front looks at the floor, in place of poses.breath: none while the trunk's front
+	 * looks less than breath_front_from_deg below level, all of this share from breath_front_full_deg, and the share follows how the
+	 * body lies over breath_front_turn_s (a body that is rolled over changes its breath, it does not jump; at 0 s the share is taken
+	 * at once, in the middle of a breath too, as breath_in_s 0 brings the breath in at once: the files keep it above 0). 0: poses.breath however
+	 * it lies, as before.
+	 */
+	double BreathFront = 0.0;
+	double BreathFrontFromDeg = 0.0;
+	double BreathFrontFullDeg = 0.0;
+	double BreathFrontTurnS = 0.0;
 	/**
 	 * R5, C37 (FR-55: "at a moderate blow to the face, when there is no fall, it briefly takes hold of its face"): 1: a hit on the head of
 	 * face_hold_from_ns or more in one contact (below reactions.knockdown_head_ns, which fells it) on a body that stays upright is held, after
