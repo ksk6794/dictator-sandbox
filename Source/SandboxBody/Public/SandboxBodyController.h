@@ -162,6 +162,9 @@ struct FSandboxBehaviourView
 	double PalmContactS[2] = { 0.0, 0.0 };
 	double PalmPressMaxN[2] = { 0.0, 0.0 };
 	/** L3, C44 (behaviour.knockdown_face): faces held on the floor after a knockdown (a count), and from when to when the last was (s; -1: none). */
+	/** L3, C43 (behaviour.cover_palms): covers on the floor over which palms were laid on the struck place (a count), and how many palms in the last. */
+	int32 CoverPalmHolds = 0;
+	int32 CoverPalmHands = 0;
 	int32 KnockdownFaceHolds = 0;
 	double KnockdownFaceFromS = -1.0;
 	double KnockdownFaceToS = -1.0;
@@ -2053,6 +2056,23 @@ private:
 	FVector HeadLeftLocal = FVector::ZeroVector;
 	FVector HeadTopLocal = FVector::ZeroVector;
 	void UpdateKnockdownFace(double DeltaTime);
+	/**
+	 * L3, C43 (behaviour.cover_palms): the palms on the struck place over a cover's pose on the floor: wanted since a cover began
+	 * (the place on the struck body and the way out of it, in its frame), on, and which hands it laid.
+	 */
+	bool bCoverPalmsWanted = false;
+	bool bCoverPalmsOn = false;
+	bool bCoverPalm[2] = { false, false };
+	FName CoverPalmBone;
+	FVector CoverPalmPointLocal = FVector::ZeroVector;
+	FVector CoverPalmOutLocal = FVector::ZeroVector;
+	void UpdateCoverPalms(double DeltaTime);
+	/** The trunk's own up and front, from its shoulders and its pelvis (for a body that lies); false if they cannot be told. */
+	bool TrunkOwnWays(FVector& OutUp, FVector& OutFront) const;
+	/** The trunk's outermost surface near a point, seen from a way: which of its three bodies has it, the point and the way out. */
+	bool FindTrunkSurface(const FVector& NearCm, const FVector& FromWay, FName& OutBone, FVector& OutPointCm, FVector& OutWay) const;
+	/** Whether an arm rests on the world (its hand or its forearm is pushed on by it): such a hand is not taken for a hold on the floor. */
+	bool ArmCarries(int32 Side) const;
 	/**
 	 * A hold's hand being let go (the face's or the belly's), carried with the chest until its weight has gone, as R3's released catch
 	 * is, unless another placement takes the hand: whether, where in the chest's frame, and the weight last seen.

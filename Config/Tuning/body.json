@@ -148,6 +148,7 @@
     "palm_servo_after_s": 0.3,
     "palm_press_max_n": 20,
     "palm_ease_cm_per_s": 10,
+    "cover_palms": 0,
     "knockdown_face": 0,
     "knockdown_face_after_s": 0.3,
     "knockdown_face_s": 2.5,

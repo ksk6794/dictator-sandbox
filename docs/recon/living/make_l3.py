@@ -55,6 +55,14 @@ write('l3_knock_front', 14.0, [impulse(3.0, 'head', FRONT, 50)], body=UP)
 write('l3_knock_side', 14.0, [impulse(3.0, 'head', FROM_RIGHT, 50)], body=UP)
 write('l3_knock_behind', 14.0, [impulse(3.0, 'head', BEHIND, 50)], body=UP)
 write('l3_knock_front_kicked', 16.0, [impulse(3.0, 'head', FRONT, 50), impulse(6.0, 'spine_02', FROM_RIGHT, 40)], body=UP)
+# C43, the palms on a struck place of a body that lies and covers it (R10's cover): knocked down from the front (it lies on its
+# back), then 60 N*s into the belly, into the groin and into a thigh from above; and from a side into the trunk.
+DOWN = [0, 0, -1]
+for name, bone, way in (('trunk', 'spine_02', DOWN), ('groin', 'pelvis', DOWN), ('leg', 'thigh_l', DOWN), ('trunk_side', 'spine_02', FROM_RIGHT)):
+    write('l3_cover_' + name, 16.0, [impulse(3.0, 'head', FRONT, 50), impulse(5.0, bone, way, 60)], body=UP)
+# C43, the head's cover (the owner: the elbows as close together as they go): knocked down from the front, then 15 N*s on the
+# head from a side while it lies. The pose's variants are tried by tuning poses.protect_head.
+write('l3_cover_head', 16.0, [impulse(3.0, 'head', FRONT, 50), impulse(5.0, 'head', FROM_RIGHT, 15)], body=UP)
 # FR-18, a hand from outside on the arm that would hold: the suite's yank of the left forearm (the grip closes at 4.0 s and
 # holds 0.75 s), and a blow to the jaw from the left 0.1 s later: the left hand is the one of the blow's side, and it is held.
 GRAB = [{"t": 0, "type": "console", "command": "Sandbox.Tune effectors.hand.grab=1"},

@@ -1216,6 +1216,13 @@ struct FSandboxBehaviourTuning
 	 * side of the face's middle, and keeps them there for knockdown_face_s, during which it does not begin to get up; a body that
 	 * does not lie within knockdown_face_wait_s of the blow forgets it. Not a body whose face is to the floor.
 	 */
+	/**
+	 * L3, C43 (decision 98: "on the floor the same for the trunk, the groin and a leg"): 1: while a body that lies covers a struck
+	 * trunk, groin or leg (behaviour.protect's cover), the palms are laid on the struck place over the cover's pose, once the pose
+	 * is half in: both palms on the trunk or the groin, one above the other; on a leg the hand of its side and, where it reaches,
+	 * the other. A hand that carries weight is not taken. It needs palm_hold 1.
+	 */
+	double CoverPalms = 0.0;
 	double KnockdownFace = 0.0;
 	double KnockdownFaceAfterS = 0.0;
 	double KnockdownFaceS = 0.0;

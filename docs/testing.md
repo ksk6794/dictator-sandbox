@@ -9210,6 +9210,34 @@ struggle, or a hand from outside on either arm. On the flat hands (`Saved\Sweeps
 
 The largest command jump 350 N·m (308 without), the largest step of a target 57 degrees. With the switch at 0: all 259 hashes.
 
+**The palms over a cover on the floor** (`behaviour.cover_palms`, 0; C43; 21:55 to 22:10, the same evening). When a cover of
+the trunk, the groin or a leg begins (R10's, a whole pose), the struck place is taken on the struck body (the trunk's outermost
+surface for the trunk's three bodies); once the pose is half in, the palms are laid on it over the pose: both on the trunk or
+the groin, one above the other along the trunk's own up; on a leg the hands that reach it. A hand that carries weight, is held
+from outside or is out of reach is not taken, and a hand still being let go by another hold (the face after a knockdown) is
+waited for. The arms keep the cover's own strength (three times the body's; with the palm's twice on top they pressed with 107
+to 125 N). Trials on the flat hands: a knockdown from the front, then 60 N·s into the body that lies (`Saved\Sweeps\l3_cover2`;
+the older measure, C34's, is from the nearer of each side's hand and forearm to a point of the place):
+
+| Struck lying | Today (C34's gaps, left and right) | With the palms |
+| --- | --- | --- |
+| The belly, from above | 3.2 and 0.9 cm of the chest's middle: the arms before the chest | Both palms on the belly, 4.4 and 4.8 cm from the trunk at their middles (one lies on the other), in contact 2.66 s of 2.74; 84 N at most |
+| The belly, from a side | 3.3 and 0.8 cm | Both, 1.3 and 4.0 cm, in contact 2.66 s; 93 N |
+| The groin | 8.5 and 11.0 cm | Both, 2.5 and 9.9 cm, in contact 0.52 s; 89 N |
+| The left thigh | 12.2 and 21.0 cm | The left palm, 1.2 cm, in contact 0.93 s, 20 N; the right does not reach it |
+
+One attempt at the get-up in every one, with and without; the largest command jump 146 N·m; the largest step of a target 63 to
+75 degrees (39 to 69 without). With the face held after the knockdown as well, the blow takes the hands from the face and the
+palms go to the struck place when they are free (0.3 s later). With the switch at 0: all 266 hashes of `l3_palm0`. Not met:
+the press on a covered trunk, 84 to 93 N for C43's proposal of 20.
+
+**The head's cover is not done.** Eight variants of `poses.protect_head` were filmed as stills from above (the upper arms more
+forward, turned in more and less, the elbows bent more): the elbows come 5 to 10 cm nearer each other at most and no variant
+reads as "the elbows as close together as they go" or as forearms before the face; two were made into films of two halves and
+not shown, because the halves hardly differ. It needs the pose found on a pinned body, as R10's was. Not built either: fists
+and kicks at a lying body from a side (the trials strike with impulses), L4's half on the floor, a place hurt by the body's own
+fall (FR-62), the order of limbs in the arbiter.
+
 **Against C41 and C42** (proposals but the owner's "the palm on the body" and "2 to 3 s"). The hand of the blow's side: met.
 Held 2.5 s: met. The gap of 1 cm or less: met on the head at its nearest, kept within 1 cm for 0.6 to 1.6 s of the 2.5 (the palm
 comes on over the first second and the hand's heel or fingers meet a round head first); not met at the belly, where the hands lie
@@ -9246,8 +9274,9 @@ hands side by side at the belly, 7 or 10 cm apart, the fingers down or to the mi
 for the place: the same on this body (it is the trunk's outermost there), kept for the others.
 
 **The films** (the page of L3, https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa; `docs/recon/living/build_l3_page.py`, the pairs
-by `make_pairs.py`): seven of two halves, today's body and the trial on the flat hands: the jaw from the right, the face, the
-back of the head, the belly, the groin, a blow to the face and then one into the belly, a knockdown from the front. One question each. Looked at before they
+by `make_pairs.py`): ten of two halves, today's body and the trial on the flat hands: the jaw from the right, the face, the
+back of the head, the belly, the groin, a blow to the face and then one into the belly, a knockdown from the front, and a body
+struck lying in the belly, the groin and a thigh. One question each. Looked at before they
 were offered: the jaw's first three versions were a hand over the head with the head pushed back, and were not shown.
 
 **Slips.** Tuning names of this part went into `body.json` before the build that knows them: the next sweep, of L2's cells, was

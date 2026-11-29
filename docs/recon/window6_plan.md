@@ -115,6 +115,9 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   the last change (all rerun), every press was summed twice (put right: the figures halve), `palm_arm_strength` below 1 refused,
   figures corrected. Seven scenarios `palm_*` in the suite, which switch the palm on for themselves: 265 of 266, baseline
   `l3_palm0`.
+- 21:55 to 22:10 the palms over a cover on the floor (`behaviour.cover_palms`, 0): the trunk, the groin, a leg; three films
+  (the page's eighth to tenth). The head's cover: eight pose variants filmed as stills, none good enough to show. All 266
+  hashes of `l3_palm0` at 0; every film of the page rendered anew on the final code.
 
 ## For the owner's look
 
@@ -145,4 +148,5 @@ the owner's word changes.
 | 20 | L3, a blow to the face and then one into the belly: the second blow takes the hand from the face and both go to the belly (today the owner called natural) | Film 6 | At 0 |
 | 21 | L3's figures against the proposals of C41 and C42: the palm is within 1 cm of the head for 0.6 to 1.6 s of the 2.5 (it comes on over the first second); it presses with 13 to 58 N as it arrives (the proposal: 20) and is then taken back out; at the belly 3 to 6 cm (the proposal: 1). The hold moves the balance in single cases (a blow to the face and then one into the belly: nine steps for four) though not over a family of 48 (154 steps for 157, no fall) | `docs/testing.md` | Proposals to set on the films: is what is seen a palm on the place? |
 | 23 | L3, after a knockdown by the head: both palms on the face of the body that lies, from 0.3 s after it lies, for 2.5 s; the get-up begins after that (today it lies 1.5 s with its arms by its head and gets up). On its side only the upper arm's hand comes; face down, none | The page of L3, film 7 | `behaviour.knockdown_face` 0. Natural, and is 2.5 s before it gets up the right time (`knockdown_face_s`)? |
-| 22 | L3, not built in this window: the floor (the palms on the struck place over the cover, the head's cover in two variants, L4's half), a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
+| 24 | L3, a body struck lying: over the cover's pose both palms on a struck belly or groin, one above the other; on a struck thigh the hand that reaches it (today the arms are before the chest: "the hands are in the area of the blow but do not touch the place"). They press with 84 to 93 N on a covered belly | The page of L3, films 8 to 10 | `behaviour.cover_palms` 0. On the place now? Is one hand on a thigh enough? |
+| 22 | L3, not built in this window: the head's cover with the elbows together (eight pose variants tried, none reads so: it needs the pose found on a pinned body), fists and kicks at a lying body from a side, L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |

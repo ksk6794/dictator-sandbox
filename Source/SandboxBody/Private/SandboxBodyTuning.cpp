@@ -197,6 +197,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_servo_after_s")), Tuning.Behaviour.PalmServoAfterS);
 		Visitor(FString(TEXT("behaviour.palm_press_max_n")), Tuning.Behaviour.PalmPressMaxN);
 		Visitor(FString(TEXT("behaviour.palm_ease_cm_per_s")), Tuning.Behaviour.PalmEaseCmPerS);
+		Visitor(FString(TEXT("behaviour.cover_palms")), Tuning.Behaviour.CoverPalms);
 		Visitor(FString(TEXT("behaviour.knockdown_face")), Tuning.Behaviour.KnockdownFace);
 		Visitor(FString(TEXT("behaviour.knockdown_face_after_s")), Tuning.Behaviour.KnockdownFaceAfterS);
 		Visitor(FString(TEXT("behaviour.knockdown_face_s")), Tuning.Behaviour.KnockdownFaceS);
@@ -891,6 +892,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmServoAfterS, 5.0, TEXT("behaviour"), TEXT("palm_servo_after_s"), OutError) ||
 		!CheckRange(Behaviour.PalmPressMaxN, 500.0, TEXT("behaviour"), TEXT("palm_press_max_n"), OutError) ||
 		!CheckRange(Behaviour.PalmEaseCmPerS, 100.0, TEXT("behaviour"), TEXT("palm_ease_cm_per_s"), OutError) ||
+		!CheckRange(Behaviour.CoverPalms, 1.0, TEXT("behaviour"), TEXT("cover_palms"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFace, 1.0, TEXT("behaviour"), TEXT("knockdown_face"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFaceAfterS, 10.0, TEXT("behaviour"), TEXT("knockdown_face_after_s"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFaceS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_s"), OutError) ||
