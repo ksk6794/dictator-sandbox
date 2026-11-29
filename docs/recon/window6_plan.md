@@ -54,6 +54,9 @@ what needs the renderer before a long batch; a copy of what is not committed bef
   6 within and 11 outside, the compliance table), the stands with a viewer (150, 90), pressed (149, 90), held by one hand (146)
   and by two (149). 20:10 the journal's "L2 switched on", the page of L2 with the owner's answers under films 1 to 5 and "waits
   for your look" under 6 to 13.
+- 20:12 to 20:18 **L2's step 8, a person's delays**, tried by `-Tune` on `l2_legs` (the 32 trials on three settings, the matrix
+  and the knockdowns on two): the matrix 160 of 160 with both delays, the knockdowns 7 of 8 with them and with L2 off as well;
+  left at 0; film 14 on the page (version 5); `docs/recon/living/make_pairs.py`, the films of two halves from a list.
 
 ## For the owner's look
 
@@ -73,4 +76,4 @@ the owner's word changes.
 | 9 | "It should catch its balance with its feet" (the push into the back): accepted as it is by the owner, left to the soft legs. Two things built for it are in the code at 0 (`balance.follow_quick_s`, `balance.chosen_step_carry`), with what they cost | Film 3 | The first requirement of the soft legs; the order after L8 is decision 106's to confirm |
 | 10 | Two blows of 30 N*s 0.4 s apart: no fall, by the owner's last word; the rule that fells is built and 0 (`reactions.second_blow_within_s` 0.8 was the film's) | Film 5 | "For the time being": to look at again when the soft legs come |
 | 11 | C46's figures were proposals. Measured: the feet end 0.1 to 2.6 cm from the stance's width (the proposal 4) and up to 6.5 cm fore and aft (the proposal 5; the regrouping step leaves anything under 8 alone) | The films' ends | Proposed: fore and aft 8, as the regrouping step's tolerance; or the tolerance down to 5, which adds small steps |
-| 12 | The step begins 0.11 s after the blow, where a person's foot lifts at 0.20 s or later (C10). The owner: "at once is better" | Films 1, 3 | The delays (L2's step 8) are the next stage of this window, with a film of their own |
+| 12 | The step begins 0.11 s after the blow, where a person's foot lifts at 0.20 s or later (C10). The owner: "at once is better". A person's delays (the reflex after 0.09 s, the decision after 0.15 s) tried: the foot lifts at 0.18 s, at the cost of a knockdown that rests after 3.22 s (the limit 3.0; with L2 off as well), 4 of 40 pushes of 80 N*s not stepped off, and the kicks at the legs no longer stepped off | Film 14 | Left at 0. At once, or the delays? A yes to the delays is work on the fall from the front first, not a switch |

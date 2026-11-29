@@ -860,7 +860,7 @@ for every part; what the owner said is not.
 | Part | What the owner will see | Criteria | Depends on | Size |
 | --- | --- | --- | --- | --- |
 | L1 | A body that lies breathes | C51 | - | **Done on 29 November:** on (decision 110), on the chest by a pose of its own (decision 111) |
-| L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | **Built and on since 29 November (night):** the owner's yes on the films of the chest and the face (decision 113), switched on under the owner's delegation (decision 114), baseline `l2_legs`; eight films wait for the owner's look; the delays (step 8) are tried next |
+| L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | **Built and on since 29 November (night):** the owner's yes on the films of the chest and the face (decision 113), switched on under the owner's delegation (decision 114), baseline `l2_legs`; eight films wait for the owner's look; the delays (step 8) tried and left at 0, with a film of their own |
 | L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor |
 | L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body. Built in two halves (the owner's choice of 29 November, afternoon): on the floor inside L3's floor step, while getting up with L6 | Small |
 | L5 | Falling forward or to a side, the body lands on both hands, turned to the floor | C48, bounded by C14 to C17 | L2 (when balance is lost), L3 (the placement) | Large |
@@ -1068,7 +1068,7 @@ knee in the sweep from behind still bends to 55 degrees. *The knee* (FR-64, deci
 weak for a time that grows with the blow, and 70 N·s there fells the body by a rule, as the head's 35 does (by its weight alone
 it did not fall). *The tables:* the matrix 160 of 160 by decision 96's table, now the tool's default. **Left to the soft legs by
 the owner's choice (decision 113):** a body that goes with the push and catches its balance with its feet; today's legs stop
-the pelvis 8 cm after 40 N·s, and freed they take chains of steps. **Item 7, the delays,** is tried on this baseline next, as a switch of its own.
+the pelvis 8 cm after 40 N·s, and freed they take chains of steps. **Item 7, the delays,** tried on this baseline and left at 0 (`docs/testing.md`, "L2, step 8"): with a reflex after 0.09 s and a decision after 0.15 s the foot lifts 0.18 s after the blow, but the chosen step is lost to the needed one, the kicks at the legs are no longer stepped off and one knockdown of eight comes to rest after 3.22 s, with L2 off as well; the owner's "at once is better" stands until the owner looks at the film.
 
 **Found by the reading of 29 November (afternoon), for this part's plan** (`docs/testing.md`, "The plan of the living body read by
 someone who did not write it"). `PlanStep` aims a step at where the capture point lands and `UpdateStep` steps only in a stagger:

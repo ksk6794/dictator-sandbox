@@ -9037,6 +9037,34 @@ later): the owner's "at once is better", and the delays are L2's step 8.
 feet" (the soft legs, by the owner's choice); the sweep from a side; the support knee in the sweep from behind; the light blow
 into the thigh; C46's figures (proposals) against what was measured.
 
+### L2, step 8: a person's delays tried on the new baseline, and left at 0 (29 November, 20:12 to 20:18)
+
+The owner away. No code and no file of `Config/Tuning` changed. Tried by `-Tune` on `l2_legs`: (b) `reactions.reflex_delay_s`
+0.09 with `balance.decision_s` 0.15 and `balance.chosen_step_wait_s` 0.175 (the chosen step after the decision, as the plan
+asked), and (d) the reflex's delay alone with the wait at 0.14. The runs: `Saved\Sweeps\l2_delay1` (the 32 trial scenarios on
+three settings), `Saved\Checks\l2_delay_b`, `l2_delay_d`, `l2_delay_off`.
+
+| | The files | (b) both delays | (d) the reflex's alone |
+| --- | --- | --- | --- |
+| The chest, 30 N·s: the first foot off the floor after the blow; the follow | 0.11 s, a chosen step of the right foot; 0.69 s | 0.18 s, a needed step of the left foot (the need is decided before the chosen step's wait is over); 0.89 s | 0.10 s (the left foot); 0.64 s |
+| The chest, 80 N·s | One step and a follow, 44 cm back | The same, 49 cm back | Three steps, 20 cm back |
+| The back, 40 N·s | A chosen step and a follow | The same, 0.12 s later | Three steps, the body ends 30 cm the other way |
+| The kicks at the shin and at the ankle from behind | A step of the struck leg and a follow | No step in the stagger; a regrouping step 1.8 s later | As (b) |
+| The push matrix by decision 96's table | 160 of 160 | 160 of 160; at 80 N·s 4 of 40 stand without a step (none in the files) and 22 step (26) | Fails |
+| The knockdowns | 8 of 8; rest 1.87 s, 14.2 J | 7 of 8: the blow from the front at rest only after 3.22 s (the limit 3.0); 18.6 J | 7 of 8, the same fall |
+| C25 on the trials | 146 to 287 N·m | 146 to 266 N·m | Up to 258 N·m |
+
+The knockdown that fails is the delays' own and not L2's: with L2's six switches put back to 0 and the two delays on it fails
+the same way (3.22 s, 18.7 J; `l2_delay_off`). So the delays are not ready by themselves, whatever the legs do: a fall from the
+front that begins 0.15 s later comes to rest later. A person's foot lifts at 0.20 s or later (C10) and (b) gives 0.18 s, but by
+losing the chosen step to the needed one, the answer to the kicks at the legs, and a knockdown.
+
+**Left at 0.** The owner said of the step begun at once "at once is better" (decision 113), and the delays fail a bound. One
+film for the owner's look (film 14 of the page of L2: the chest at 30 N·s, at once and with both delays; the pairs are made by
+`docs/recon/living/make_pairs.py`, written for this and for the films of the parts to come). If the owner prefers the delays,
+what has to be done first: the fall from the front under `balance.decision_s`, and a chosen step that keeps its foot when a
+needed step is decided during its wait.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
