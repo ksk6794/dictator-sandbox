@@ -138,6 +138,10 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   palm's turn is taken out had no owner (put right for every reader of the flag), the arm's strength stepped where the cover's
   share ended, three numbers moved from the code into the tuning. Everything measured again on the final code: the suite 267
   of 268, baseline `l3_floor2`; the 29 trials, the family, both suites with the four switches on.
+- 23:21 to 23:25 the bootstrap on `84c7d63`: 16 of 16 steps in 187 s; the plan's document in step with it; the memory's
+  pointer for the next session written. **The state at 23:25:** L2 on (decision 114), L3 built behind four switches at 0 and
+  read three times by someone who did not write it (23 findings in all, each put right or written down), twelve films with
+  the owner, 25 rows below.
 
 ## For the owner's look
 
