@@ -8569,6 +8569,12 @@ this was run).
   getting up (a hit frees the struck part) with L6, so that the films of a body struck lying and the films of the get-up are each
   shown to the owner once. As worked: L1, L2, L3 with L4's half on the floor, L5, L6 with L4's half while getting up, L7, L8. The
   numbers and what each part builds stay. Not chosen: the parts one after another as written; L4 whole before L3.
+- **What comes after L8 (decision 106): the soft body first, then the rest of M4** (14:56), written as the order to confirm or
+  change after L8's session in the headset. R4's arms and neck, with the yanked arm's answer (C28); then its legs, with the pull
+  along (C29), the kick at a leg that fells and the sweep table (C30) and the new tables; then the rest of M4 and its one gate in
+  the headset, where the grab's verbs are judged on the soft body; then M4b; then M5. R7 and variation stay a question of their
+  own after L8. Not chosen: the rest of M4 first, then the soft body (the grab's verbs judged in the headset twice); no order
+  written.
 
 ## Known behaviour of the stock mannequin
 

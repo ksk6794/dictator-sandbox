@@ -32,7 +32,9 @@ audited against a fuller list of what a living body does (71 rows: 24 met, 22 in
 and said what reads as alive (FR-56 to FR-61, decisions 95 to 105, criteria C41 to C51), and **the living body, L1 to L8, was
 planned and placed before the rest of M4**: the breath of a lying body, the legs (a step from 30 N*s into the chest, a new baseline
 and the owner's push table), the palm on the struck place, a struck part that moves in every state, the fall onto both hands, a
-get-up without its starting jerk, the guard, the gate in the headset; the soft body, the authority down and variation are put off.
+get-up without its starting jerk, the guard, the gate in the headset; the soft body (the first thing after L8, decision 106), the authority down and variation are put off.
+**That afternoon the plan was read by someone who had not written it** (`docs/testing.md`, "The plan of the living body read by
+someone who did not write it"; each of L1 to L7 ends with what was found): the owner's choices are in decisions 103, 105 and 106.
 **Next L1, then L2.** A part of it is passed by the owner's yes on a film of two halves, today's body and the new one; its figures
 only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
