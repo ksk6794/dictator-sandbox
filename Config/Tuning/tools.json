@@ -53,6 +53,7 @@
       "take_fade_s": 0.3,
       "command_buzz_s": 0.08,
       "command_buzz_strength": 0.5,
+      "refused_buzz_gap_s": 0.12,
       "kick": 1,
       "kick_rest_forward_cm": 0,
       "move_speed_mps": 1.4,

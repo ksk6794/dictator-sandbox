@@ -804,6 +804,13 @@ into `CLAUDE.md` instead.
   155 cm. The made-up headset's walk never stood there; a route of its own did (`play.ps1 -Demo -Walk -Room`). A take in a headset puts
   the player back too, and a play space put somewhere at once tells its hands so (`FSandboxPlaySpaceMotion::bPlaced`), or they catch up
   from where they were at 1.5 m/s through what lies between.
+- **In a headset, an answer the player cannot see is no answer.** On 29 November the owner pressed X by a standing character and
+  "nothing happened": the body had refused `give_hand` (it is a lying body's), the answer was in the log, and the controller buzzed
+  as it does for a command taken. A command's answer comes back to the player (`ASandboxPawn::TellCommandAnswer`: two pulses for a
+  refusal). Read when: a new command, button or gesture in the headset.
+- **A second session with the first one's `-Record` name wrote over the first one's first take** (the same morning; its log had been
+  copied aside, the takes `_2` to `_7` have their own folders). `play.ps1` now picks a free name (`<name>_b`) for a person's session.
+  Read when: anything that writes under `Saved\Recordings`.
 
 ## PowerShell, scripts and building
 

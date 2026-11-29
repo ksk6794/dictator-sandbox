@@ -309,24 +309,35 @@ namespace
 			}
 			const ESandboxCommand Command = Name == TEXT("get_up") ? ESandboxCommand::GetUp : Name == TEXT("give_hand") ? ESandboxCommand::GiveHand : ESandboxCommand::Stop;
 			int32 Told = 0;
+			// The first body's answer (a session has one), given in the call: the player is told it (a refusal buzzes twice in a headset).
+			FString Answer;
 			for (TActorIterator<ASandboxRagdollActor> It(World); It; ++It)
 			{
 				if (USandboxBodyController* Controller = It->GetController())
 				{
 					Controller->TellCommand(Command);
+					const TArray<FSandboxBehaviourView::FCommand>& Given = Controller->GetBehaviourView().Commands;
+					if (Told == 0 && Given.Num() > 0)
+					{
+						Answer = Given.Last().Answer;
+					}
 					++Told;
 				}
 			}
 			if (USandboxPlaySubsystem* Play = World->GetSubsystem<USandboxPlaySubsystem>())
 			{
-				Play->NoteCommand(Name);
+				Play->NoteCommand(Name, Answer);
 			}
 			UE_LOG(LogSandbox, Display, TEXT("Sandbox.Command: %s told to %d body(ies)"), *Name, Told);
 		}));
 }
 
-void USandboxPlaySubsystem::NoteCommand(const FString& Name)
+void USandboxPlaySubsystem::NoteCommand(const FString& Name, const FString& Answer)
 {
+	if (Pawn.IsValid())
+	{
+		Pawn->TellCommandAnswer(Name, Answer);
+	}
 	if (Pawn.IsValid() && Pawn->IsRecording() && Pawn->GetRig())
 	{
 		Pawn->GetRig()->NoteCommand(Name);
@@ -1041,7 +1052,9 @@ void USandboxPlaySubsystem::TickWalkDemo(ASandboxPawn& Player)
 		{
 			Walk.CommandNames += (Walk.CommandNames.IsEmpty() ? TEXT("") : TEXT(",")) + Given.Name;
 			Walk.CommandAnswers += FString::Printf(TEXT("%s%s at %.2f s: %s"), Walk.CommandAnswers.IsEmpty() ? TEXT("") : TEXT("; "), *Given.Name, Given.TellS, *Given.Answer);
+			Walk.CommandsRefused += Given.Answer.StartsWith(TEXT("refused")) ? 1 : 0;
 		}
+		Walk.RefusalsBuzzed = Player.GetRefusalsBuzzed();
 		FinishDemo();
 		return;
 	}
@@ -1051,8 +1064,9 @@ void USandboxPlaySubsystem::TickWalkDemo(ASandboxPawn& Player)
 	// give_hand), each held down for six frames: each reaches the body once, through the console, and the recording keeps it.
 	Headset.Right.bFirstButton = Frame >= 640 && Frame < 646;
 	Headset.Right.bSecondButton = Frame >= 660 && Frame < 666;
-	// And the left controller's first (X: give_hand).
-	Headset.Left.bFirstButton = Frame >= 675 && Frame < 681;
+	// And the left controller's first (X: give_hand): once before the kick, while the body stands and refuses it (29 November: a
+	// refusal comes back as two pulses), and once at the end, on the body the walk has felled.
+	Headset.Left.bFirstButton = (Frame >= 20 && Frame < 26) || (Frame >= 675 && Frame < 681);
 	// FR-46: its second (Y) kicks with tools.headset.kick, at what the head looks at, before the walk begins (nothing without the switch).
 	Headset.Left.bSecondButton = Frame >= 66 && Frame < 72;
 	++DemoFrame;
@@ -1099,9 +1113,11 @@ TSharedRef<FJsonObject> USandboxPlaySubsystem::DescribeWalk(bool& bOutPass) cons
 		FString::Printf(TEXT("%.2f m/s at most after the turns (a blow begins at %.1f)"), Walk.HandsMaxSpeedAfterSnapMps, Tuning.Hand.StrikeSpeedMps));
 	Check(TEXT("hands_keep_up_with_a_walk"), Walk.HandsMaxGapWalkingCm > 0.0 && Walk.HandsMaxGapWalkingCm <= 4.0,
 		FString::Printf(TEXT("%.2f cm behind their targets at most while walking"), Walk.HandsMaxGapWalkingCm));
-	// R10: the face buttons give the body a command once a press (the answers are the body's: a standing body refuses get_up).
-	Check(TEXT("face_buttons_reach_the_body"), Walk.CommandNames == TEXT("get_up,stop,give_hand"),
-		FString::Printf(TEXT("A and then B on the right controller and X on the left, each held 6 frames: %s"), Walk.CommandAnswers.IsEmpty() ? TEXT("no command") : *Walk.CommandAnswers));
+	// R10: the face buttons give the body a command once a press (the answers are the body's: the standing body refuses the first
+	// give_hand), and every refusal comes back to the controller as two pulses (29 November: the owner felt a refusal as an acceptance).
+	Check(TEXT("face_buttons_reach_the_body"), Walk.CommandNames == TEXT("give_hand,get_up,stop,give_hand") && Walk.CommandsRefused > 0 && Walk.RefusalsBuzzed == Walk.CommandsRefused,
+		FString::Printf(TEXT("X on the left controller, then A and B on the right and X again, each held 6 frames: %s; %d refused, %d buzzed twice"),
+			Walk.CommandAnswers.IsEmpty() ? TEXT("no command") : *Walk.CommandAnswers, Walk.CommandsRefused, Walk.RefusalsBuzzed));
 	// FR-46 (tools.headset.kick): Y kicks the character the head looks at; without the switch there is no foot, and no check.
 	if (Tuning.Tools.HeadsetKick > 0.5)
 	{

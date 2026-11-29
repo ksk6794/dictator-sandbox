@@ -128,6 +128,7 @@ namespace
 		Visitor(FString(TEXT("tools.headset.take_fade_s")), Tuning.Tools.HeadsetTakeFadeS);
 		Visitor(FString(TEXT("tools.headset.command_buzz_s")), Tuning.Tools.HeadsetCommandBuzzS);
 		Visitor(FString(TEXT("tools.headset.command_buzz_strength")), Tuning.Tools.HeadsetCommandBuzzStrength);
+		Visitor(FString(TEXT("tools.headset.refused_buzz_gap_s")), Tuning.Tools.HeadsetRefusedBuzzGapS);
 		Visitor(FString(TEXT("tools.headset.kick")), Tuning.Tools.HeadsetKick);
 		Visitor(FString(TEXT("tools.headset.kick_rest_forward_cm")), Tuning.Tools.HeadsetKickRestForwardCm);
 		Visitor(FString(TEXT("tools.headset.move_speed_mps")), Tuning.Tools.HeadsetMoveSpeedMps);
@@ -360,6 +361,7 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("tools.headset.take_fade_s"), Tools.HeadsetTakeFadeS, 0.0, 3.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.command_buzz_s"), Tools.HeadsetCommandBuzzS, 0.0, 5.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.command_buzz_strength"), Tools.HeadsetCommandBuzzStrength, 0.0, 1.0, false, OutError) ||
+		!CheckRange(TEXT("tools.headset.refused_buzz_gap_s"), Tools.HeadsetRefusedBuzzGapS, 0.0, 2.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.kick"), Tools.HeadsetKick, 0.0, 1.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.kick_rest_forward_cm"), Tools.HeadsetKickRestForwardCm, -50.0, 50.0, false, OutError) ||
 		!CheckRange(TEXT("tools.headset.move_speed_mps"), Tools.HeadsetMoveSpeedMps, 0.0, 10.0, false, OutError) ||

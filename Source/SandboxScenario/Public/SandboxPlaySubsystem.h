@@ -173,6 +173,9 @@ private:
 		/** R10: the commands the body was told by the end, by name ("get_up,stop"), and each with its answer, for the face buttons' check. */
 		FString CommandNames;
 		FString CommandAnswers;
+		/** How many of them the body refused, and how many refusals the pawn buzzed twice by then (29 November: a refusal felt). */
+		int32 CommandsRefused = 0;
+		int32 RefusalsBuzzed = 0;
 		/** FR-46 (tools.headset.kick): whether the kicking foot was made, and its fastest speed and largest contact force after Y. */
 		bool bFootMade = false;
 		double FootMaxSpeedMps = 0.0;
@@ -259,8 +262,11 @@ private:
 	TArray<TWeakObjectPtr<AActor>> Props;
 	void RespawnProps();
 public:
-	/** R10, step 8 in part: a command given in this session (the console's Sandbox.Command), kept in the recording while one runs. */
-	void NoteCommand(const FString& Name);
+	/**
+	 * R10, step 8 in part: a command given in this session (the console's Sandbox.Command), kept in the recording while one runs, and
+	 * the body's answer told to the player (the pawn: the line of the last action, and a refusal's two pulses in a headset).
+	 */
+	void NoteCommand(const FString& Name, const FString& Answer);
 private:
 	/** R10, step 2: the seed of the body's choices in this session, from a counter of the sessions' own (NextSessionSeed). */
 	int32 SessionSeed = 0;

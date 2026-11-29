@@ -158,6 +158,22 @@ if ($Record) {
     if ($Record -notmatch '^[A-Za-z0-9_\-]+$') {
         Stop-Play 2 "PLAY ERROR: -Record takes a name of letters, digits, '_' and '-', not '$Record'"
     }
+    # A person's session never writes over an earlier one's recordings (29 November 2026: a second session in the headset with the
+    # same -Record name replaced the first one's first take). The name and its takes' (<name>_2, ...) taken, it records as <name>_b,
+    # <name>_c, ...; the demos keep their fixed names, which the tools read.
+    if (-not $Demo -and -not $Smoke) {
+        $recordings = Join-Path $RepoRoot 'Saved\Recordings'
+        $taken = { param($n) (Test-Path (Join-Path $recordings $n)) -or [bool](Get-ChildItem -Path $recordings -Directory -Filter "$($n)_*" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "^$([regex]::Escape($n))_\d+$" }) }
+        if (& $taken $Record) {
+            $asked = $Record
+            foreach ($letter in [char[]]'bcdefghijklmnopqrstuvwxyz') {
+                $Record = "$($asked)_$letter"
+                if (-not (& $taken $Record)) { break }
+            }
+            if (& $taken $Record) { Stop-Play 2 "PLAY ERROR: Saved\Recordings\$asked and every name from $($asked)_b to $($asked)_z are taken; give -Record another name" }
+            Write-Output "PLAY NOTE: Saved\Recordings\$asked is an earlier session's; this one records as $Record"
+        }
+    }
     $arguments += " -Record=$Record"
 }
 

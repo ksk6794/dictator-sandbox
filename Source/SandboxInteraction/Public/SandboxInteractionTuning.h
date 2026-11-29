@@ -264,6 +264,12 @@ struct FSandboxToolTuning
 	double HeadsetCommandBuzzS = 0.0;
 	double HeadsetCommandBuzzStrength = 0.0;
 	/**
+	 * In a headset: a command the body refuses buzzes twice, each pulse as long and as strong as an accepted one's, with this pause
+	 * between them, s (the owner's session of 29 November 2026: X pressed by a standing body was refused, and the refusal was felt as an
+	 * acceptance: "nothing happened").
+	 */
+	double HeadsetRefusedBuzzGapS = 0.0;
+	/**
 	 * FR-46, the kick in a headset (the fourth window of 28 November 2026, decision 84): 1 makes the desktop's kicking foot under the head
 	 * (tools.kick.*, effectors.foot), sent by the left controller's second face button (Y, the Touch profile's; Index's B) at what the head
 	 * looks at, and back; 0 makes no foot and the button does nothing (as before, bit for bit).

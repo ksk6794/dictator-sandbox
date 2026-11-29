@@ -124,6 +124,15 @@ public:
 	/** R10, step 8's rest: "Sandbox.Command give_hand" (answered with behaviour.give_hand on). */
 	void CommandGiveHand();
 	/**
+	 * What the body answered the command just told, passed on by USandboxPlaySubsystem from the console's Sandbox.Command (the pawn knows
+	 * nothing of the body; the body answers in the same frame): the line of the last action says it, and in a headset a refusal buzzes
+	 * twice on the controller whose face button gave the command, an acceptance once (tools.headset.refused_buzz_gap_s; the owner's
+	 * session of 29 November 2026 felt a standing body's refusal of X as an acceptance: "nothing happened").
+	 */
+	void TellCommandAnswer(const FString& Name, const FString& Answer);
+	/** How many refusals a face button's command has buzzed so far (a stand-in headset has nothing to vibrate, and the count runs). */
+	int32 GetRefusalsBuzzed() const { return RefusalsBuzzed; }
+	/**
 	 * Begins to keep what the hands are asked for in every stepped frame, or ends it. A recording that ends is
 	 * handed on through OnRecordingStopped; the pawn writes no file. Quitting ends a recording too.
 	 */
@@ -310,8 +319,18 @@ private:
 	bool bLeftFirstButtonDown = false;
 	bool bLeftSecondButtonDown = false;
 	double CommandBuzzS = 0.0;
-	/** Seconds the left controller's command buzz (X) still has to run. */
+	/** Seconds the left controller's command buzz (X, and Y's kick) still has to run. */
 	double CommandBuzzLeftS = 0.0;
+	/** The body refused the command a face button gave in this frame (TellCommandAnswer, while the button's command goes). */
+	bool bCommandRefused = false;
+	/** Whether the right controller's command buzz, and the left's, is a refusal's two pulses. */
+	bool bCommandBuzzTwice = false;
+	bool bCommandBuzzTwiceLeft = false;
+	int32 RefusalsBuzzed = 0;
+	/** Starts a command's buzz on the right controller or the left: one pulse, or two for a refusal. */
+	void StartCommandBuzz(bool bRight);
+	/** The strength of a command's buzz with this many seconds of it left. */
+	float CommandBuzzAmplitude(double LeftS, bool bTwice) const;
 	/** What each controller was last told to vibrate at, left and right. */
 	float LastHaptic[2] = { 0.0f, 0.0f };
 

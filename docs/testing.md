@@ -8340,7 +8340,20 @@ did, as `vr_check3`'s).
   the trunk of 60 to 96 N*s in 4 s kept the body standing (it staggered and doubled over each time). The log does not tell of the
   hands at the belly and the curl (a run's metrics count them, a session writes no metrics): with the owner's word only.
 
-The owner's answers: to come.
+**The second session, 10:17 to 10:19, and X.** The owner pressed X near the standing character, a hand by its hand, and "nothing
+happened". By its log X reached the input this time and `give_hand` was told, refused: standing (decision 47: a body that lies offers
+a hand); A was refused five times the same way. In the headset a refusal buzzed as an acceptance did, once. The owner's word: X stays
+for a body that lies, and a refusal is to be felt. Now the body's answer, given in the same call, goes from the console's
+`Sandbox.Command` through `USandboxPlaySubsystem::NoteCommand` to the pawn (`ASandboxPawn::TellCommandAnswer`): a refusal buzzes twice
+on the controller whose button gave it, each pulse `tools.headset.command_buzz_s` (0.08 s) with `tools.headset.refused_buzz_gap_s`
+(0.12 s) between, an acceptance once as before, and the desktop's line of the last action gives the answer. The made-up headset's walk
+presses X once more in its first frames, while the body stands: `face_buttons_reach_the_body` wants every refusal buzzed twice (1 of
+1; with no refusal it failed, the body the walk has felled accepting the rest). The suite's 225 scenarios keep the hashes of `w5_fix4`;
+the walk's replay is the window's to the hash (18 of 18), the room's walk 10 of 10, the session's self-test 15 of 15, 68 tests.
+
+The second session was started with the first one's `-Record` name and wrote its one take over the first one's first take (its figures
+above are from the log, which was kept). `play.ps1` now records a person's session under a free name when the one given is taken
+(a name taken: `<name>_b`, then `_c`), and says so; the demos keep their fixed names.
 
 ## Known behaviour of the stock mannequin
 

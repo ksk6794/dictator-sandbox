@@ -516,30 +516,35 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 		RequestNewTake();
 	}
 	// R10's commands in the headset (decision 42; the desktop's U and J): the right controller's first face button tells the body
-	// get_up, its second stop, once a press (as the button goes down), and the right controller answers with a short buzz. The
-	// command goes through the console, as the keys' do, so a recording keeps it at its frame.
+	// get_up, its second stop, once a press (as the button goes down), and the right controller answers with a short buzz, or with
+	// two if the body refused (it answers in the same frame, TellCommandAnswer). The command goes through the console, as the keys'
+	// do, so a recording keeps it at its frame.
 	if (Right.bFirstButton && !bFirstButtonDown)
 	{
+		bCommandRefused = false;
 		CommandGetUp();
-		CommandBuzzS = Tuning.Tools.HeadsetCommandBuzzS;
+		StartCommandBuzz(true);
 	}
 	if (Right.bSecondButton && !bSecondButtonDown)
 	{
+		bCommandRefused = false;
 		CommandStop();
-		CommandBuzzS = Tuning.Tools.HeadsetCommandBuzzS;
+		StartCommandBuzz(true);
 	}
-	// And the left controller's first (X): give_hand; the left controller buzzes for it.
+	// And the left controller's first (X): give_hand; the left controller buzzes for it, twice if refused.
 	if (Left.bFirstButton && !bLeftFirstButtonDown)
 	{
+		bCommandRefused = false;
 		CommandGiveHand();
-		CommandBuzzLeftS = Tuning.Tools.HeadsetCommandBuzzS;
+		StartCommandBuzz(false);
 	}
 	// FR-46 (tools.headset.kick, decision 84): the left controller's second face button (Y) kicks, once a press, where the head looks;
-	// the left controller buzzes for it. Without the switch the button does nothing, as before.
+	// the left controller buzzes for it, once. Without the switch the button does nothing, as before.
 	if (HeadsetFoot && Left.bSecondButton && !bLeftSecondButtonDown)
 	{
 		KickInHeadset();
-		CommandBuzzLeftS = Tuning.Tools.HeadsetCommandBuzzS;
+		bCommandRefused = false;
+		StartCommandBuzz(false);
 	}
 	bFirstButtonDown = Right.bFirstButton;
 	bSecondButtonDown = Right.bSecondButton;
@@ -549,8 +554,8 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	// knows nothing of what they touch), for a moment when a take begins, and the right one for a moment when a button gives a
 	// command. A stand-in has nothing to vibrate.
 	const float TakeBuzz = BuzzLeftS > 0.0 ? static_cast<float>(Tuning.Tools.HeadsetTakeBuzzStrength) : 0.0f;
-	const float CommandBuzz = CommandBuzzS > 0.0 ? static_cast<float>(Tuning.Tools.HeadsetCommandBuzzStrength) : 0.0f;
-	const float CommandBuzzLeft = CommandBuzzLeftS > 0.0 ? static_cast<float>(Tuning.Tools.HeadsetCommandBuzzStrength) : 0.0f;
+	const float CommandBuzz = CommandBuzzAmplitude(CommandBuzzS, bCommandBuzzTwice);
+	const float CommandBuzzLeft = CommandBuzzAmplitude(CommandBuzzLeftS, bCommandBuzzTwiceLeft);
 	BuzzLeftS = FMath::Max(BuzzLeftS - DeltaTime, 0.0);
 	CommandBuzzS = FMath::Max(CommandBuzzS - DeltaTime, 0.0);
 	CommandBuzzLeftS = FMath::Max(CommandBuzzLeftS - DeltaTime, 0.0);
@@ -869,12 +874,14 @@ void ASandboxPawn::ToggleCameraDetached()
 	LastAction = bCameraDetached ? TEXT("camera free: the hands stay where they are") : TEXT("hands back in front of the camera");
 }
 
+// The line of the last action is written before the console command goes: the body's answer, told back in the same call
+// (TellCommandAnswer), takes its place.
 void ASandboxPawn::CommandGetUp()
 {
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
-		PlayerController->ConsoleCommand(TEXT("Sandbox.Command get_up"));
 		LastAction = TEXT("told the body: get up (answered with behaviour.commands on)");
+		PlayerController->ConsoleCommand(TEXT("Sandbox.Command get_up"));
 	}
 }
 
@@ -882,8 +889,8 @@ void ASandboxPawn::CommandStop()
 {
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
-		PlayerController->ConsoleCommand(TEXT("Sandbox.Command stop"));
 		LastAction = TEXT("told the body: stop (answered with behaviour.commands on)");
+		PlayerController->ConsoleCommand(TEXT("Sandbox.Command stop"));
 	}
 }
 
@@ -891,9 +898,34 @@ void ASandboxPawn::CommandGiveHand()
 {
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
-		PlayerController->ConsoleCommand(TEXT("Sandbox.Command give_hand"));
 		LastAction = TEXT("told the body: give me a hand (answered with behaviour.give_hand on; hold an open hand near its shoulder)");
+		PlayerController->ConsoleCommand(TEXT("Sandbox.Command give_hand"));
 	}
+}
+
+void ASandboxPawn::TellCommandAnswer(const FString& Name, const FString& Answer)
+{
+	bCommandRefused = Answer.StartsWith(TEXT("refused"));
+	LastAction = FString::Printf(TEXT("told the body: %s; it answered: %s"), *Name, Answer.IsEmpty() ? TEXT("nothing (no body heard it)") : *Answer);
+}
+
+void ASandboxPawn::StartCommandBuzz(bool bRight)
+{
+	// One pulse of command_buzz_s for a command taken (and for the kick); a refusal's two, with refused_buzz_gap_s between them.
+	const bool bTwice = bCommandRefused;
+	const double PulseS = Tuning.Tools.HeadsetCommandBuzzS;
+	(bRight ? CommandBuzzS : CommandBuzzLeftS) = bTwice ? 2.0 * PulseS + Tuning.Tools.HeadsetRefusedBuzzGapS : PulseS;
+	(bRight ? bCommandBuzzTwice : bCommandBuzzTwiceLeft) = bTwice;
+	RefusalsBuzzed += bTwice ? 1 : 0;
+	bCommandRefused = false;
+}
+
+float ASandboxPawn::CommandBuzzAmplitude(double LeftS, bool bTwice) const
+{
+	// Two pulses: the first while more than a pulse and the pause are left, the second in the last pulse's time; the pause between.
+	const double PulseS = Tuning.Tools.HeadsetCommandBuzzS;
+	const bool bOn = LeftS > 0.0 && (!bTwice || LeftS > PulseS + Tuning.Tools.HeadsetRefusedBuzzGapS || LeftS <= PulseS);
+	return bOn ? static_cast<float>(Tuning.Tools.HeadsetCommandBuzzStrength) : 0.0f;
 }
 
 void ASandboxPawn::ToggleOverlays()
