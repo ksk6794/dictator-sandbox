@@ -13,7 +13,7 @@
 - **27 November:** [R2's hold, hit and start switched on](#r2s-hold-hit-and-start-switched-on-27-november-the-owners-decisions-32-35-and-36-after-the-videos); [R2, step 8: the motion library and the matcher](#r2-step-8-the-motion-library-and-the-matcher-27-november-behind-getupmatch-0); [R2's rest: the matcher switched on](#r2s-rest-the-matcher-switched-on-27-november-the-owners-decision-49); [R2, step 9: the roll by the body's own muscles](#r2-step-9-the-roll-by-the-bodys-own-muscles-27-november-the-owners-decision-50-behind-getuproll-0); [R2, step 10: the reference fitted to the floor and to the surface under the body](#r2-step-10-the-reference-fitted-to-the-floor-and-to-the-surface-under-the-body-27-november-behind-three-switches-0); [R2, step 11: dragged by the ankles and the wrists](#r2-step-11-dragged-by-the-ankles-and-the-wrists-27-november-decision-18-behind-getupdrag-0); [R2, step 12: the held arm while getting up](#r2-step-12-the-held-arm-while-getting-up-27-november-fr-43-decisions-19-and-48-behind-getuparm_answer-0); [R2's gate with everything on](#r2s-gate-with-everything-on-27-november); [R2's rest switched on](#r2s-rest-switched-on-27-november-the-owners-decisions-52-and-53); [R2's rest finished: a hand that follows a body, four scenarios, and the clip-following path taken out](#r2s-rest-finished-a-hand-that-follows-a-body-four-scenarios-and-the-clip-following-path-taken-out-27-november); [Faster checks, stage 1](#faster-checks-stage-1-sp-0-to-sp-3-of-docsfast-checksmd-27-november)
 - **The night of 27 to 28 November:** [R3: the fall as the references drive it, items a to f](#r3-the-fall-as-the-references-drive-it-items-a-to-f-27-to-28-november-the-night-the-owner-away-decision-54); [Faster checks, SP-6: the assets kept between jobs](#faster-checks-sp-6-the-assets-kept-between-jobs-28-november-0220-to-0300-the-owner-away); [Faster checks, SP-4: the pool, started by hand](#faster-checks-sp-4-the-pool-started-by-hand-28-november-0320-to-0345-the-owner-away)
 - **28 November:** [R10: the player told, fear, staying down, chance, the head covered](#r10-the-player-told-fear-staying-down-chance-the-head-covered-28-november-0515-to-0630-the-owner-away); [R10 switched on](#r10-switched-on-28-november-0955-to-1025-the-owners-decision-67-the-owner-away); [R3's decision 58 on the body with R10](#r3s-decision-58-on-the-body-with-r10-28-november-1024-to-1045-under-the-owners-delegation); [The controllers' face buttons for the commands](#the-controllers-face-buttons-for-the-commands-28-november-1005-to-1025-decision-42); [R10, step 3: the arbiter of limbs](#r10-step-3-the-arbiter-of-limbs-28-november-1045-to-1100); [R10, step 8's rest: the offered hand, `give_hand`](#r10-step-8s-rest-the-offered-hand-give_hand-28-november-1100-to-1130-decision-47-behind-behaviourgive_hand); [R10, step 7: the struggle, built and measured: it does not free the body within C25](#r10-step-7-the-struggle-built-and-measured-it-does-not-free-the-body-within-c25-28-november-1135-to-1155-behind-behaviourstruggle-0); [R10, step 9: FR-18 in the new phases, and R2's held arm placed as the catch](#r10-step-9-fr-18-in-the-new-phases-and-r2s-held-arm-placed-as-the-catch-28-november-1200-to-1215); [R10's gate, its automatic part](#r10s-gate-its-automatic-part-28-november-1215-to-1240-step-10); [A leg taken hold of is not covered](#a-leg-taken-hold-of-is-not-covered-28-november-1230-to-1300-behaviourprotect_held_leg-decision-73); [The struggle switched on](#the-struggle-switched-on-28-november-1255-to-1305-docsreconnight2struggle_onps1-not-taken); [C39's slow four: the cover let go after the reaction](#c39s-slow-four-the-cover-let-go-after-the-reaction-28-november-1315-to-1330-behaviourcommand_cover_react-decision-74); [The independent reading of the window's code](#the-independent-reading-of-the-windows-code-28-november-1220-to-1240); [The second reading](#the-second-reading-28-november-1327-to-1350-the-code-since-the-first-and-the-rest-of-the-diff-again); [The audit](#the-audit-28-november-1441-onward-the-owner-away)
-- **29 November:** [The audit against a fuller list of criteria and the owner's review](#the-audit-against-a-fuller-list-of-criteria-and-the-owners-review-29-november-midday)
+- **29 November:** [The audit against a fuller list of criteria and the owner's review](#the-audit-against-a-fuller-list-of-criteria-and-the-owners-review-29-november-midday); [The plan of the living body read by someone who did not write it](#the-plan-of-the-living-body-read-by-someone-who-did-not-write-it-29-november-afternoon)
 - [Known behaviour of the stock mannequin](#known-behaviour-of-the-stock-mannequin) (M0's).
 
 ## Policy
@@ -8410,7 +8410,7 @@ elbows' angles, a hand's speed) is read from it with no new code. The blows by p
 (a limb's over 0.05 s), four of them the player's kicking foot; the falls are the knockdowns' own scenario files.
 
 **The count.** Of the 71 rows: 24 met, 22 met in part, 18 not met, 4 built and off in the files, 3 with no measure: 51% counting a
-part as a half, 35% counting only what is met. The scorecard on this code is the morning's (6 criteria within their limits, 11
+part as a half, 35% counting only what is met (**correction, 29 November, afternoon:** those are shares of 68 rows; of 71 they are 49% and 34%). The scorecard on this code is the morning's (6 criteria within their limits, 11
 outside, 9 not judged), the push matrix 160 of 160, the knockdowns 8 of 8.
 
 **The stance** (13 s, `au_stand`): the feet moved 0.02 cm in 10 s; the knees 0.8 degrees, the elbows 14 and 16; the hands mirror
@@ -8475,11 +8475,82 @@ switched on by `-Tune`: one forearm before a hand that hovers at the face; a bra
 | R3's variant A (`fall.catch`, `arm_curve`, `head`, `palms`) on seven falls forward and to a side | The head no longer strikes in six (0.16 to 0.19 m/s for 1.3 to 4.2); forward by two hands it strikes harder (5.38 m/s for 3.88, the elbows straight). `fall.turn` added to the four falls by a blow changes nothing: it is for falls forward and backward that lean to a side | "The falls hardly differ; I did not see even an attempt to soften the fall with the arms" |
 | The same with the catching arms eight times as stiff, the hand at 0.75 of the arm's length, and on one fall `thresholds.fall_tilt_deg` 20 | Forward by two hands the trunk stays off the floor until 0.96 s (0.56), the head still strikes (4.67 m/s); forward and to a side the elbows are bent 88 to 102 degrees at the touch and the head does not strike; to a side the fall begins 0.08 s after the blow (0.43). The muscles add 69 to 109 J (the limit is 40) | Forward: "the elbows bend very unnaturally, in life one could break one's arms". Forward and to a side: "better already". To a side: "better, but the body should turn a little toward the fall and soften it with both hands" |
 | A person's delays (`reactions.reflex_delay_s` 0.09, `balance.decision_s` 0.15) on a push of 30 N*s into the chest | Two steps back, the first at 0.18 s (none today); at 80 N*s the first step at 0.10 s (0.033) | "Almost; but instead of going back to where it stood, the right foot should make a half-step back after the left" |
-| The same delays on the push matrix and the knockdowns | 160 of 160 by M3's rules; at 30 N*s a step only for the push straight back at the chest (36 stand, 4 step); at 80 N*s 10 stand, 22 step, 8 fall; two of eight knockdowns rest after more than 3 s (3.83 at most) | - |
+| The same delays on the push matrix and the knockdowns | 160 of 160 by M3's rules; at 30 N*s a step only for the push straight back at the chest (36 stand, 4 step); at 80 N*s 10 stand, 22 step, 8 fall; two of eight knockdowns rest after more than 3 s (3.83 at most). **Correction, 29 November, afternoon** (the next section): of the four steps at 30 N*s three are the head's, and the fourth, the chest pushed straight back, is stepped off without the delays too; what the delays do to the heads in the knockdowns is there as well | - |
 | The breath on the floor | Above | Chosen: "breath, as on the film" |
 
 A person's soft arms and neck (12 and 24 N*m/rad) were filmed beside these and not judged: the question as put was not clear to
 the owner, and softness is left out of the plan (decision 103).
+
+### The plan of the living body read by someone who did not write it (29 November, afternoon)
+
+14:04 to 14:35, the owner present; no code changed and no engine run (the code of `fb93c07`, the documents of `9890078`). The owner
+asked for the plan of the living body and the documents to be read by someone who had not written them and held against the sources:
+the owner's own words (kept in Russian in the session's memory), the code, this journal and `docs/pitfalls.md`. Five independent
+readings (the parts L1 to L8 against the code; against this journal and the pitfalls; `docs/active-ragdoll.md` whole;
+`docs/natural-body.md` and `docs/PRD.md` whole; the four tabs of the plan in Claude Docs against the files), their main findings
+checked again against the files before they were reported. The four tabs were in step with the files of `9890078`. Slips that change
+no meaning were put right at once (commit `2fd04fd`). What changes the plan is put to the owner one question at a time; the answers
+are at the end of this section, and the plan's own text is changed only by them.
+
+**Figures of the section above, read again from its own runs** (`Saved\Checks\audit_29nov`, `Saved\Checks\audit_delay`; nothing
+was run anew).
+
+- **The push matrix with a person's delays, at 30 N*s.** Of the four pushes stepped off, three are the head's (225, 270 and 315
+  degrees) and one is the chest pushed straight back; that one is stepped off without the delays too. Today's six are five of the
+  head's and the same push into the chest. So on the matrix the delays add no step into the chest and take two of the head's away;
+  at 80 N*s 10 stand without a step for today's 2 (the pelvis and the thighs), and the eight falls are the head's with the delays
+  and without.
+- **A push that stands on a threshold.** The chest pushed straight back with 30 N*s is stepped off in the matrix, struck at 2 s, and
+  not in the film `au_hit_chest_30`, the same impulse on the same body struck at 3 s. "No step at 30 N*s into the chest" holds for
+  seven directions of eight.
+- **The knockdowns with the delays** (6 of 8 pass). Beside the two that rest late (3.22 and 3.83 s): the head meets the floor at
+  4.45 and 4.43 m/s in the two falls forward and to a side (2.78 and 3.00 without the delays), at 3.03 m/s forward and 2.09
+  backward, where it is not touched without them; in the two falls to a side it is spared (not struck, and 0.01 m/s, for 1.27 and
+  1.71). With the delays only the matrix and the knockdowns were run: no suite, no stand, no scorecard.
+- **The count's shares**, 51% and 35%, are of 68 rows; of 71 they are 49% and 34%.
+- **The films.** The script of `docs/recon/living` makes 55; the documents say 57, and the other two are in no script.
+
+**What the readings found in the plan, for each part's own plan to settle** (the places are in the report to the owner; nothing of
+this was run).
+
+- **L1.** `behaviour.breath_after_s` 1.0, the film's, was never measured: 0 and 2.5 were ("R6's breath only after the body has lain a
+  while", above), and the files hold 0. The film's scenario has no get-up. At 0 and at 2.5 the cost fell on the pressed and the held
+  stands, which L1's steps do not name. The breath goes on under a cover, where the spine is driven with 200 N*m/rad for the lying
+  body's 40: not filmed.
+- **L2.** The delays: above; and the owner had put them off on 26 November until the assist is torques of the legs
+  (`docs/natural-body.md`, N4, "How it ended"). `PlanStep` aims a step at where the capture point lands and `UpdateStep` steps only
+  in a stagger: a step chosen while the capture point is inside the support needs a rule of its own. The regrouping stops at
+  `balance.regroup_tolerance_cm` 8, looser than C46's 4 and 5 cm. After 80 N*s into the chest the three steps are 47, 9 and 45 cm,
+  the third the regrouping step back. The push matrix, the knockdowns and the pulls have no seed: "on three seeds" gives three equal
+  tables.
+- **L3.** The hand of the blow's side and the hold of the back of the head are two of the four changes made in the night of 29
+  November against a target that turned 160 degrees in a frame ("The holds' jumps put right", above): bringing them back starts from
+  that measure. The elbows out and forward are the pole `PlaceArm` gives the elbow for these holds. A contact between the
+  character's own bodies is not felt already (`OnBodyHit`), and the hands do collide with the head and the trunk: the palm rests by
+  contact. `FSandboxLimbClaims` has no order "the head, then the struck place" and no rule for a hand that carries weight: the face
+  hold, the belly hold and the guard ask as one user. No hold answers a grab of its own arm.
+- **L4.** A blow of 15 N*s on the head of a rising body is over `behaviour.protect_from_head_ns` (10): the attempt is given up to
+  cover, and the fall from a crouch braces the neck three times (`fall.head_stiffness`), so "the head stays" has these causes beside
+  the world's pull. A lying body has no flinch at all. Thirty scenarios of the suite strike a lying body straight down, not two. The
+  stand has no hits: the hits while rising are measured by decision 79's 90.
+- **L5.** No sign "a step will not save it" exists before the tilt (the nearest one answers by stepping at once), and the fall's
+  way and time are sensed only while Falling. `fall.crouch`, which is on, runs through the code of the catch, the palms and the sit;
+  six scenarios of the suite set R3's switches; `fall.head` is 0. The trial "eight times as stiff" changed six values
+  (`docs/recon/living/make_strong.py`). C48's 60 to 100 degrees holds today's 63 to 68 and not all of the 88 to 102 the owner called
+  better.
+- **L6.** The start after a leg's cover is the roll onto the front (`UpdateRoll`, with no clip and no start blend): the part's
+  design does not reach it. A gathering of a second with the clip's clock waiting is longer than the 0.6 s measured on 27 November
+  (14.1% of attempts given up). C49's 30 to 47 degrees in a frame are of 27 November, before the matcher.
+- **L7.** With the gaze, the anticipation and the guard on in the files, every scenario with a hand near the face moves and a
+  threat that is seen adds fear. The film of the hovering hand is `perceive_hand_hover`, which expects no threat.
+- **After L8.** M4b is written on the soft body and within R7's budgets, both put off; C28 was R4's and R5's, not M4's; the pull
+  along fails on purpose "until R4", which has no place.
+
+**The owner's decisions on the findings.**
+
+- **The soft body's place (decision 103): all of it after L8's session in the headset.** The plan had written it as taken; the
+  owner had been given three options and had not chosen. Not chosen: soft arms and neck as a part of their own after L5 and before
+  L8, the legs after L8 (recommended); soft legs inside L2.
 
 ## Known behaviour of the stock mannequin
 
