@@ -932,7 +932,11 @@ C25; the covers and the offered hand, over whose poses the breath is laid.
 **Risks.** The breath moving the body while a get-up looks at how it lies; a rest that is no longer found by the speed thresholds.
 Read first: `docs/pitfalls.md`, falls and the get-up; measuring, runs and tests.
 
-**Steps.** 1, a baseline. 2, the switch, the suite, the scorecard and the stand on three seeds; every scenario with a lying body
+**Steps.** 0, with the part's first run of the engine (decision 108): the films of the audit's rows that were closed without the
+owner's look, as one set, about ten, one question each, natural or not: a fall onto the table and onto the chair, a fall at a
+wall, an awkward lie, two blows one after the other, and again the two films the owner did not speak of (the face from the front
+at 20 N·s, the thigh from behind). What the owner calls unnatural is placed in the plan before L5; the rest is closed by the
+owner's word. 1, a baseline. 2, the switch, the suite, the scorecard and the stand on three seeds; every scenario with a lying body
 moves, and the report names them. 3, the commit. **Done when** C51 is met and the bounds hold: the owner's yes is the film of 29
 November.
 
@@ -1299,7 +1303,7 @@ stand on three seeds, grab pulls, films and videos, overlays, the scorecard. Add
 
 ## 10. Decisions for the owner
 
-The decisions, 1 to 106 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
+The decisions, 1 to 108 on 29 November 2026, are in [`docs/decisions.md`](decisions.md#the-register) since that day (the owner's
 choice: the table was half of this file). It was moved whole, no row reworded, and a new decision is written there. Where a
 document or a comment in the code says "`docs/active-ragdoll.md`, decision N" or "section 10", it means that register.
 

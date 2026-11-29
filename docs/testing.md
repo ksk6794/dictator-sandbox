@@ -8583,6 +8583,14 @@ this was run).
   for 155, `docs/PRD.md` 165 KB for 268 (M4's record stays until M4 is closed). In this journal "`docs/active-ragdoll.md`,
   decision N" and "section 10" in the sections above mean the register in `docs/decisions.md`. Not chosen: the same at L8; no
   restructure.
+- **The rows of the audit closed without the owner's look (decision 108): filmed as one set at the start of L1** (15:06). A fall
+  onto the table and onto the chair, a fall at a wall, an awkward lie, two blows one after the other, and again the two films the
+  owner did not speak of (the face from the front at 20 N*s, the thigh from behind): about ten films, one question each. What the
+  owner calls unnatural is placed before L5. The question of the eyes and blinking, which waited for R5, stays with the face in
+  M5. Not chosen: looked at in the headset at L8; not shown.
+
+With that the seven questions of the reading are answered (14:35 to 15:06). The section's heading time is the reading's; the
+commits are `2fd04fd`, `915b59f`, `d1371fe`, `074d246`, `4d2c1f2`, `b498c81`, `23bda7b` and the one that carries this line.
 
 ## Known behaviour of the stock mannequin
 

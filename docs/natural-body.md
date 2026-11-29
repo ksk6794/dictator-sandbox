@@ -252,7 +252,7 @@ November; the figures are in `docs/testing.md`. "Put off" is decision 103: back 
 | 2.2 | A blow off the axis turns the body | Met: 4.7 degrees | | |
 | 2.3 | A blow that is seen is met | Off in the files | | L7, the guard only (C11's brace waits with the soft body) |
 | 2.4 | The body does not return to the pose it had | Not | "It would rather step back than try to return" | L2 (C46) |
-| 2.5 | Blows add up | Partly | | No work |
+| 2.5 | Blows add up | Partly | Not shown | Shown at the start of L1 (decision 108) |
 | 2.6 | The aftermath shows | Partly: the hand 1.2 s at the face | The palm 2 to 3 s on the place | L3 (C41) |
 | 2.7 | It turns to a blow it did not see | Met, by the neck | | |
 | Place: the face, the jaw | A hand to the place | Met within 10 cm | The wrong hand from the right; the palm must touch | L3 (C41) |
@@ -271,7 +271,7 @@ November; the figures are in `docs/testing.md`. "Put off" is decision 103: back 
 | The head | C15, C16 | Not: 50% and 63% of falls, 4.16 m/s by hand | | Bounds of L5 |
 | 3.5 | The arms brake and give | Not | "Soften the fall with the arms" | L5 (C48) |
 | 3.6 | A knocked-down body falls limp | Not | The knockdown is "good"; the palms to the face on the floor | Dropped; C44 in L3 |
-| 3.7 | At furniture it folds over it and takes hold | Partly | Not shown | No work until shown |
+| 3.7 | At furniture it folds over it and takes hold | Partly | Not shown | Shown at the start of L1 (decision 108) |
 | 3.8 | The end of a fall | Met | | |
 | 3.9 | It falls the way it was sent | Met | | |
 | 4.1 | It comes to before it rises | Partly: it lies 1.6 to 2.0 s whatever felled it (`getup.rest_s` 1.5) | "Good", said of each get-up as a whole | Not judged apart; C44 asks how long a knocked-down body lies |
@@ -296,12 +296,12 @@ November; the figures are in `docs/testing.md`. "Put off" is decision 103: back 
 | 5.10 | It breaks free of a hold | Partly | Not reviewed | The rest of M4 (C28, C29, C35) |
 | 6.1 | Everything rests on the floor | Met | | |
 | 6.2 | The lying pose is a person's | Not by the list: the fall's pose, mirrored, the knees 42 cm up | "It lies well" | Accepted |
-| 6.3 | It mends an awkward lie | Not | Not shown | No work until shown |
+| 6.3 | It mends an awkward lie | Not | Not shown | Shown at the start of L1 (decision 108) |
 | 6.4 | Alive: breath, small motions, the eyes | Not: still 7.1 s | Breath alone, chosen of four | L1 (C51) |
 | 6.5 | A lifted arm comes down braked | Met: 0.33 s for free fall's 0.26 | | |
 | 6.6 | Heavy to move | Partly | | No work |
 | 6.7 | An answer to a light touch | Partly: none under the covers' thresholds | Not chosen | No work |
-| 6.8 | At a wall and furniture | No measure | Not shown | No work until shown |
+| 6.8 | At a wall and furniture | No measure | Not shown | Shown at the start of L1 (decision 108) |
 
 ## Human reference figures
 
