@@ -13,7 +13,9 @@ order, where each part stands in a line, and where each part of the natural-body
 [section 10](#10-decisions-for-the-owner); the project's status is [`docs/PRD.md`, "Status"](PRD.md#status); the measurements are in
 [`docs/testing.md`](testing.md). The owner's requirements of 27 November 2026 (FR-44 to FR-55 of `docs/PRD.md`) brought part R10
 (decision 40) and the criteria C28 to C40 of
-[`docs/natural-body.md`](natural-body.md#criteria-added-on-27-november-2026-the-owners-fr-44-to-fr-55).
+[`docs/natural-body.md`](natural-body.md#criteria-added-on-27-november-2026-the-owners-fr-44-to-fr-55). The owner's review of 29
+November 2026 (57 films of the body held against a fuller list of what a living body does; FR-56 to FR-61) brought the parts L1 to
+L8, [the living body](#the-living-body-l1-to-l8), which come next in the order (decisions 95 to 105), and the criteria C41 to C51.
 
 ## 1. Audit: what exists
 
@@ -265,6 +267,13 @@ This is the one order of work of the whole project (the owner's decisions 3, 5 a
 and 54). Every other document points here; what each part did, with its figures, is in [`docs/PRD.md`, "Status"](PRD.md#status) and
 [`docs/testing.md`](testing.md).
 
+**The order from 29 November 2026 (decision 105).** Items 1 to 4 below are done. Next comes **the living body, L1 to L8**
+([its plan](#the-living-body-l1-to-l8)), placed by the owner before item 5: the body is made to read as a living one on film, part
+by part, each part passed by the owner's look. Then item 5 (the rest of M4 and its gate in the headset), item 9 (M4b) and item 11
+(M5). Of items 7, 8 and 10 (R4, R5 to R7, R9) only what the living body neither took nor dropped is left, and it waits for the
+owner's word after L8's session in the headset; [the table below](#the-owners-review-of-29-november-2026-and-where-the-open-parts-went)
+says where each open piece went. The items keep their numbers, which other documents cite.
+
 Done before the list: **the player's movement in VR** (FR-42, decisions 24 to 28; built on 26 November 2026, the player's side
 only; the owner's look in the headset is to come) and **stage 1 of the faster checks** (`docs/fast-checks.md`, its decisions 9 and
 10; 27 November). Of stage 2, SP-6 and SP-4 were built on 28 November (its decisions 12 and 13); its rest comes after the audit, if
@@ -317,7 +326,8 @@ the owner wants it (decision 54 put R3 before it).
    the player back (decision 86), the session's set switched on; the yank, the pull along and the throws standing, lying and
    rising in the suite, a hand that holds counted as an input of the energy watch (the throws' 40 J), the pull along failing on purpose
    until R4. Left of item 5: on the desktop the slap key, the punch's wind-up, the push key and walking (the grab and what moving while
-   holding does are there: `play.ps1 -Demo -Grab`), part 4's things in the hand, part 6 in the headset.
+   holding does are there: `play.ps1 -Demo -Grab`), part 4's things in the hand, part 6 in the headset. **Since 29 November 2026 it
+   comes after the living body (decision 105).**
 6. **The toes, yes or no** (N8 D, decision 8), so that R4's new tables are measured on the asset that stays. **Decided on 29
    November (night) under the owner's delegation: no** (decision 88); the ankle's range goes to R4.
 7. **R4**, the soft upright body, with a new baseline and new tables (the pull table and the sweep table among them, decision 40);
@@ -325,17 +335,22 @@ the owner wants it (decision 54 put R3 before it).
    fall decided by a pose (decision 11), on; C28's lead of the arm measured (`grab_lead`, the pull table's line: 0.117 s); a person's
    neck, wrist and caps by the joints' scales measured and not taken (worse get-ups and rests without the weight's feed-forward); step
    2, a person's relaxed tone while upright only (`tone.upright_only`), built and measured: the neck alone shows nowhere and moves figures
-   both ways, the arms cost the falls' head (C16); kept at 0.
+   both ways, the arms cost the falls' head (C16); kept at 0. **Since 29 November 2026:** its delays went to L2, and its new push
+   table is the owner's of decision 96; the soft springs, the weight's feed-forward, the tone and the assist as leg torques are put
+   off (decision 103), R8 with them.
 8. **R5, R6 and R7** (decisions 3 and 10): reactions from recorded people, life on the floor, authority down; R5's and R6's
    behaviours within R10's choice (decision 40). Brought forward on 29 November (night) while R4's soft body waits for the weight's
    feed-forward: R5's hand to the face after a moderate blow (C37, decision 89, on), both hands to a struck belly (C38, decision 90,
    on) and the curl after a strong blow there (decision 91, on); the two holds' jumps of C25 put right after them (439 N*m again); a
    look at who struck (decision 92, on: the player's head in a session); R6's fallen body that watches the player (decision 93, on); R6's
-   breath (C18, built at 0 for the owner's look, with a delay after the body comes to lie, `behaviour.breath_after_s`).
+   breath (C18, built at 0 for the owner's look, with a delay after the body comes to lie, `behaviour.breath_after_s`). **Since 29
+   November 2026:** the holds, the guard and the breath went to L3, L7 and L1; the reactions from recorded clips, the settling and
+   the stirring are dropped until the owner asks (decisions 95 and 102); R7 is put off (decision 103).
 9. **M4b**, the NPC's own actions (walk to a chair and sit, right a chair, get out from under the table), on the soft body and
    led within the budgets R7 leaves (decision 10); it begins with the seated body of FR-53 and takes the commands that are actions
    (FR-52; decision 40).
-10. **R9**, variation by physics and the gate (its seeds came forward to R10, decision 40).
+10. **R9**, variation by physics and the gate (its seeds came forward to R10, decision 40). **Since 29 November 2026:** the gate's
+    tables on three seeds are L8's; variation is put off (decision 103).
 11. **M5**, polish and the soak.
 
 ### The owner's new requirements of 27 November 2026 in this order (decision 40, decided the same day)
@@ -384,9 +399,54 @@ their role); its order of work is replaced by the list above.
 | N8 D, toes | No-go on 25 November, put off | Decided yes or no before R4 (item 6 above): no, 29 November (decision 88) |
 | N9, variation | Not begun | R9: variation from physics, no added noise; C22 to C24 stay as measures. (Decided on 27 November, decision 40: its seed and its streams, items 1 and 2, to R10, for the chances of FR-50) |
 
+### The owner's review of 29 November 2026 and where the open parts went
+
+On 29 November 2026 the owner asked what a natural body is, had the body audited against that list (71 rows: 24 met, 22 in part,
+18 not, 4 built and off, 3 with no measure), then looked at 57 films of it and at five trials made by tuning alone, and said of
+each what reads as a living body ([the figures](testing.md#the-audit-against-a-fuller-list-of-criteria-and-the-owners-review-29-november-midday);
+[the list, row by row](natural-body.md#the-audit-of-29-november-2026-every-row-what-was-measured-and-where-it-went); the owner's
+words as FR-56 to FR-61 of `docs/PRD.md`; decisions 95 to 105). Three things came of it that bind the plan.
+
+- **The eye decides what is work** (decision 95). The stance, the answers to a blow on the side, the small of the back, the
+  shoulder, the forearm, the hand and the outside of a thigh, the falls backward, the knockdown's fall, the lying pose and the
+  get-up apart from its start look natural to the owner as they are, and nothing of the list is built for them.
+- **A figure that moves is not a picture that changes** (decision 104). R3's catch brought the head's strikes down on the
+  scorecard; shown beside today's body on seven falls, it made no difference the owner could see: its arms have a relaxed arm's
+  40 N·m/rad, and the head had been spared by the neck. No part of the living body is switched on without the owner's yes on a
+  film of two halves, and a criterion bounds a part without passing it.
+- **What the owner asked for is concrete** (decisions 96 to 102; C41 to C51 of `docs/natural-body.md`): a push into the chest is
+  stepped off and the body stays where it went, its feet gathered; the hand of the blow's side takes hold of the struck place and
+  its palm lies on it for 2 to 3 s; a struck part moves with the blow in every state; falling forward or to a side the body lands
+  on both hands, turned to the floor; a get-up starts without a jerk; a hand at the face is guarded against in a way that reads
+  as a guard; a body that lies breathes.
+
+Where each piece that was open on 28 November went. "Put off" is decision 103: back to the owner after L8's session in the headset.
+
+| Open piece | What the review made of it | Goes to |
+| --- | --- | --- |
+| R3: the catch, the arms' tone on the time to impact, the palms (variant A); the blend of the sample's reaching poses (B); `fall.aim` | Shown: no softening that the eye sees. A trial with strong arms: the right direction to a side, "breaking" elbows forward | **L5** builds the landing anew. R3's switches stay at 0 and are taken out when L5 is switched on, with the owner's word, as R2's step 0 took the dead ones out |
+| R3: the head kept off the floor (`fall.head`) | What spared the head in the trials | Kept, inside L5 |
+| R3: the sit, the curl, the turn (decision 57, not proposed) | Falls backward are good as they are; the turn does not run in a fall to a side | Dropped; L5 makes its own turn toward the floor |
+| R4: a person's delays (N4; C8 to C10) | A push of 30 N·s with them is stepped off: "almost" | **L2** |
+| R4: new tables | The owner's push table (decision 96) | **L2**; the knockdowns, the stand and the grab's pulls are measured again on its baseline |
+| R4: the soft springs, the weight as feed-forward, the tone, the caps, the assist as leg torques (C1, C3 to C7); R8's spike beside it | Not asked for by the eye; softness is felt by the hand, in the headset | Put off |
+| R4: a kick at a leg that fells (C30), the pull along (C29, `grab_pull_along_wrist` failing on purpose) | The body stands the kicks, and that is accepted; what is not is how its legs end | The legs' part of it in **L2** (C46); the pull along is run again at L2's end and keeps its mark if it still falls; a kick that fells stays with the rest of M4 and its sweep table |
+| R5: the hand to the face, both hands to the belly, the curl (decisions 89 to 91) | The wrong hand, the palm apart from the body, the elbows out | **L3** |
+| R5: a look at who struck (decision 92); R6: the body that watches the player (decision 93) | Not objected to | As they are |
+| R5: the reactions from recorded people (the sample's shoved and tackled clips through the matcher) | The places they would serve look natural already | Dropped until the owner asks |
+| R5 and N5: the guard, the anticipation, the gaze (0 in the files, on with `-Perception`) | The guard reads as an offered hand | **L7** |
+| R5: the answer to a hold and to a yanked arm (C28; decisions 19 and 48) | Not reviewed | With the rest of M4, as before |
+| R6: the breath (C18) | Chosen by the owner from a film | **L1** |
+| R6: settling, stirring, lying longer after a harder fall | "It lies well"; the breath alone was chosen of four | Dropped until the owner asks (decision 102) |
+| R7: the authority down (C2) | The world's pull in a get-up is not seen | Put off. **L4** changes one thing of it now: a hit frees the struck part at once |
+| R9: variation (C22 to C24) | The stance looks natural as it is | Put off |
+| R9: the gate | - | **L8** |
+| R2: the get-up's start (`getup.start_blend_s`, decision 36) | A jerk the owner sees in every get-up | **L6** |
+
 ### The parts
 
-The order of the R parts themselves is by what the owner sees first.
+The order of the R parts themselves is by what the owner sees first. The parts of the living body, L1 to L8, have their own table
+[below](#the-living-body-l1-to-l8).
 
 | Part | What it gives | Depends on |
 | --- | --- | --- |
@@ -493,6 +553,10 @@ step built and measured is in [`docs/testing.md`](testing.md), from "R2, step 0"
 
 ### R3. The fall as the references drive it
 
+**Since 29 November 2026 (decision 100): not to be switched on.** The owner saw variant A beside today's body and saw no softening
+by the arms; [L5](#l5-the-fall-onto-the-hands) builds the landing anew and keeps only the neck's part of this one. What follows is
+the record of what was built.
+
 **Built behind switches at 0 on 27 to 28 November 2026 (decision 54); not switched on** (decision 58, "not yet", under the owner's
 delegation). The figures of every item and of the variants are in
 [`docs/testing.md`, "R3"](testing.md#r3-the-fall-as-the-references-drive-it-items-a-to-f-27-to-28-november-the-night-the-owner-away-decision-54)
@@ -528,6 +592,10 @@ the videos on https://claude.ai/artifact/Qj8WVh7f3SWzgDeHuWavSZ. The design, wit
   `fall.aim` stays until the owner's word.
 
 ### R4. The soft upright body
+
+**Since 29 November 2026 (decisions 96 and 103):** the delays and the new push table went to [L2](#l2-the-legs-the-step-and-the-stance);
+the rest of this part (the soft springs, the weight's feed-forward, the tone, the caps, the assist as leg torques) is put off until
+the owner's word after L8's session in the headset.
 
 One part, one new baseline, because every table moves with it.
 
@@ -572,6 +640,10 @@ One part, one new baseline, because every table moves with it.
 
 ### R5. Reactions from recorded people
 
+**Since 29 November 2026 (decisions 95 and 98):** the hand at the struck place is [L3](#l3-the-hands-at-the-struck-place) and the
+guard [L7](#l7-the-guard-of-the-face); the reactions from recorded clips are dropped until the owner asks (the places they would
+serve look natural to the owner as they are); the answer to a hold stays with the rest of M4.
+
 - After a hit the struck part gives way by mechanics (R4). After the reflex delay, the matcher looks among the sample's shoved,
   tackled and taken-down clips (the victims' takes, `*_V`) for the moment nearest to the body's state, and that clip leads the
   muscles with no authority: Zordan's method with the body never leaving the simulation.
@@ -592,6 +664,9 @@ One part, one new baseline, because every table moves with it.
 
 ### R6. Life on the floor
 
+**Since 29 November 2026 (decision 102):** the breath is [L1](#l1-breath-on-the-floor), chosen by the owner from a film; settling,
+stirring and a longer lie after a harder fall are dropped until the owner asks ("it lies well").
+
 N7's items 1 to 4 and 9 as written there: breath, settling into a way of lying (the sample's ground poses through the matcher),
 stirring, lying longer after a harder fall, struggling when held (with N5's answer to a hold for a lying body; a held arm that
 yields or is pulled in, decision 19; dragged by a limb on its muscles alone, decision 18). (Decided on 27 November, decision 40: the
@@ -600,6 +675,10 @@ blow into the groin or the solar plexus (C38) and the body that lies covered whi
 choice.)
 
 ### R7. Authority down
+
+**Since 29 November 2026 (decision 103): put off** until the owner's word after L8's session in the headset; the world's pull in a
+get-up is not something the eye sees. [L4](#l4-a-struck-part-moves-in-every-state) changes one thing of it now: a hit frees the
+struck part at once.
 
 - **Feasible clips.** For each get-up clip, an offline search on this body (the job queue, sampling in the manner of SAMCON over
   target offsets and timing) for the version that needs the least authority; the cost is the world's force. Chaos repeats, and the
@@ -618,6 +697,8 @@ choice.)
 - Known costs: every change to the body retrains; a policy cannot be read or tuned by name.
 
 ### R9. Variation by physics, and the gate
+
+**Since 29 November 2026 (decisions 103 and 105):** the gate is [L8](#l8-the-gate); variation is put off.
 
 N9 without added noise where physics gives the difference (breath, sway, tone); seeds only for choices among equals. Every
 table on three seeds. The headset session with its questions. (Decided on 27 November, decision 40: the seed and its streams come
@@ -751,6 +832,321 @@ at M4's gate. The design below is as it was planned; where the build differs, a 
 - **Depends on:** R2 (the get-up it gives up and takes up again), R3 (the fall it hands over to), N5's perception (exists), N6's hand
   target (exists). Not on R4: the choice needs no soft body; its poses' strengths are tuned again with R4's new tables (decision 4).
 
+### The living body, L1 to L8
+
+The plan after the owner's review of 29 November 2026 (parts A to H in that conversation). Its goal is the project's: a body that
+looks and moves as a living person and can be interacted with at every moment. Each part is one thing the owner asked to see, and
+the order is the one in which nothing is built or measured twice. The designs below are proposals until each part's own plan, as
+for every part; what the owner said is not.
+
+| Part | What the owner will see | Criteria | Depends on | Size |
+| --- | --- | --- | --- | --- |
+| L1 | A body that lies breathes | C51 | - | A switch |
+| L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | Large: a new baseline and the owner's push table |
+| L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use |
+| L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body | Small |
+| L5 | Falling forward or to a side, the body lands on both hands, turned to the floor | C48, bounded by C14 to C17 | L2 (when balance is lost), L3 (the placement) | Large |
+| L6 | A get-up begins without a jerk | C49, bounded by R2's gate | L4 (the leg's jerk after a cover is the same start) | Medium |
+| L7 | A hand at the face is guarded against, and it reads as a guard | C50, C36, C11 to C13 | L3 | Medium |
+| L8 | The gate: the headset, every table on three seeds, the documents | All | All | - |
+
+**Why this order.** L1 costs a switch and shows at once. L2 changes when the body steps, and with that every table and every
+baseline, so it comes before anything measured on them; what it leaves is the base of L3 to L7. L3 builds one way to lay a palm on
+a body with a natural elbow, and the landing of L5 and the guard of L7 are that same placement with another target, so it is built
+once. L4 can only be judged with L3's covers and with a blow that a lying body can move from. L5 starts from the loss of balance
+that L2 decides. L6 and L7 move no table.
+
+**What binds every part**, beside the rules of `CLAUDE.md`:
+
+- **Behind a switch at 0 until the owner's yes** (decision 104). With the switch at 0 every hash is the baseline's. L2 alone takes
+  a new baseline and new tables when it is switched on, as R4 was to (decision 4); the body before it stays as a tuning directory.
+- **The gate is a film of two halves**, today's body on the left and the new one on the right, the words in the picture
+  (`Tools\film-pair.ps1` with `-LabelA` and `-LabelB`), put on one page for the owner. Then the criterion's figures, then the
+  switch, the baseline and the commit.
+- **It can be interacted with at every moment** (FR-18). Every new phase gets a hit, a push and a hold as scenarios of the suite
+  (C26): the hand at a struck place, the step that follows, the landing on the hands, the gathered start, the guard.
+- **Authority 0.** All of it but the get-up's start is the muscles' work; L4 takes authority away and no part adds any.
+- **Bounds for all:** no command jump over the baseline's 439 N·m (C25), 40 J from the muscles in a fall and rest within 3 s
+  (C17), the stand on three seeds (C19 to C21, C27), the suite, a run that repeats to its hashes.
+- **A test blow comes as a person's does**: from a side for a body on the floor, by a fist or a foot, not an impulse into the floor.
+- **The owner's figures are limits; the other figures of C41 to C51 are proposals** that the part sets with the owner on its film.
+
+**Instruments the parts share**, each made once:
+
+| Instrument | State | Made in |
+| --- | --- | --- |
+| The audit's films: 20 blows by place, 16 falls, the get-ups, the lying body, the covers, each with the same camera and times, so that they are the left half of every pair | `docs/recon/living/make_films.py` (the scenario files and the list go to `Saved\Recon\living`) | Exists |
+| Every body's place in every frame, from a film's or a run's trace with `checkpoint_interval_s` of a frame | `docs/recon/living/measure.py`. A figure that becomes an expectation of the suite is moved into the runner's measures, read only and shown to leave the hashes | The part whose criterion it is |
+| Which hand went, the palm's gap to the struck body's surface, from when to when | Not in the runner: today's gaps are to a point off the body | L3 |
+| Fists and kicks at a body on the floor, from a side | Not made: the suite's blows at a lying body are impulses, two of them into the floor | L3, its first step; L4 uses them |
+| Where the feet end, the stance at rest, the steps after a kick | From the trace | L2 |
+| A struck part's travel by state | From the trace | L4 |
+| Both hands first, the elbows at the touch, the chest's turn | `control.fall` has every touch; the angles from the trace | L5 |
+| The fastest hand and foot in a get-up's first second | From the trace | L6 |
+
+### L1. Breath on the floor
+
+**The owner:** "It lies well, but motionless." Of the breath, small stirrings, settling after the fall and an answer to a light
+touch the owner chose the breath alone, as on the film (decision 102).
+
+**Today.** Built in the fifth window as R6's breath (`behaviour.breath`, the pose `breath` of `Config/Tuning/poses.json`, laid on the
+lying pose in `USandboxBodyController::UpdatePoseTurns`: 28 breaths a minute just after a fall, settling to 15 with a time constant
+of 20 s), 0 in the files. A body that has fallen backward is still for 7.1 s without a break; with the breath no still stretch is left.
+
+**What it does.** `behaviour.breath` 1 with `behaviour.breath_after_s` 1.0, as filmed. The fifth window proposed 2.5 s so that a
+fall's rest stays readable: step 2 checks which of the two keeps C17's rest time what it is, and the owner is told if it is not 1.0.
+
+**Must hold.** C17 (the rest after a fall is read before the breath begins); R2's gate on three seeds (a get-up now starts from a
+body that breathes, and the matcher reads how it lies); C25; the covers and the offered hand, whose poses the breath lies under.
+
+**Risks.** The breath moving the body while a get-up looks at how it lies; a rest that is no longer found by the speed thresholds.
+Read first: `docs/pitfalls.md`, falls and the get-up; measuring, runs and tests.
+
+**Steps.** 1, a baseline. 2, the switch, the suite, the scorecard and the stand on three seeds; every scenario with a lying body
+moves, and the report names them. 3, the commit. **Done when** C51 is met and the bounds hold: the owner's yes is the film of 29
+November.
+
+### L2. The legs: the step and the stance
+
+**The owner:** after 30 N·s into the chest "a quick step back, as if trying to keep its balance"; after 80 N·s "a step back: after
+such a push the body would rather step back than try to return to where it was", and "instead of restoring the position it had
+before the blow, the right foot makes a half-step back after the left"; a half-step forward after a push between the shoulder
+blades; a half-step back with the struck leg after a blow to the thigh from the front. After a kick under the knee: "the legs are
+left apart; let it restore its stance with its feet". A sweep from a side: a leg that jerks up and down; from behind: the other knee
+that gives. A kick at the shin: "a dance of the legs, and the legs apart at the end". Decisions 96 and 97.
+
+**Today.** 30 N·s into the chest: no step, the body leans and returns. 80 N·s: three small steps, and the body ends 6 cm from where
+it stood although its chest went 32 cm. A foot lifts 0.033 s after a blow and a target changes after 0.011 s (C9, C10). After a kick
+under the knee the feet end 38 cm apart and 37 fore and aft, and no regrouping step comes, because one is armed only by a
+stagger or a get-up; after a kick at the shin nine steps in 2 s, and no stance 4 s later; in
+a sweep from behind the support knee gives to 58 degrees.
+
+**Design.**
+
+1. **A person's delays** (N4, built: `reactions.reflex_delay_s`, the mechanics-only window of `FeelFrame`; `balance.decision_s`).
+   The trial at 0.09 and 0.15 s gave the step at 30 N·s only for the push straight back, and two of eight knockdowns took over 3 s
+   to rest: the values are tuned on the matrix and the knockdowns, not taken as they are.
+2. **A step that is chosen, not only needed.** A blow of 30 N·s or more on the chest or the upper back asks for one step the way of
+   the push even while the capture point is inside the support; the side, the small of the back and the pelvis keep today's rule
+   (`IsStepNeeded`, `UpdateStep`, the step planned by `PlanStep` as a recovery step is).
+3. **Which foot.** The struck leg for a blow to a thigh; otherwise the foot that carries less. The owner named the right foot
+   for 80 N·s into the chest: shown on the film.
+4. **The follow.** After a recovery step the other foot comes beside the stepping one at the stance's width, a half-step
+   (`UpdateRegroup`), and the assist's anchors follow the body to where it went (`FollowSupport`): today the regrouping and the
+   anchors' glide bring the body back.
+5. **A stance after any stumble.** Regrouping is armed whenever the feet rest off the stance, whatever state the body came from.
+6. **The kicks at a leg.** At most three steps after a kick it stands; the support leg holds in a sweep; the jerk found and taken
+   out. A kick that fells (C30's table) is not this part's.
+7. **The tables.** The push matrix judged by the owner's table (decision 96) on three seeds; the cells the owner did not name
+   (the chest from a side at 30 N·s, the head) are reported and shown, not judged. The knockdowns, the stand and the grab's pulls
+   are measured again on the new baseline. `grab_pull_along_wrist`, which fails on purpose, is run again at the end and keeps its
+   mark if the body still falls.
+
+**Scenarios and measures.** The audit's blows (the chest at 30 and 80 N·s, between the shoulder blades, the thigh from the front,
+the four kicks) become scenarios of the suite with what C45 and C46 ask; a hit, a push and a hold during the step that follows;
+`stand_npc_10min` (no step may come of nothing).
+
+**Must hold.** The knockdowns rest within 3 s; R2's gate (135 of 150 at the first attempt); C7; C25; the recordings of a person's
+hands still replay to their limits (`Tools\record-replay.ps1`).
+
+**Risks.** N4's finding of 26 November, "not met, off": with the delay a body that is not corrected for 0.09 s falls where it stood
+before; the stagger's torque from the world (C1's 287 N·m) is what holds it meanwhile. A chosen step that itself tips the body. A
+follow that walks the body across the room: one follow a recovery step. Every expectation of the suite that names a step count.
+Read first: muscles, poses and the standing body; the solver; measuring, runs and tests.
+
+**Steps.** 0, the part's plan and a baseline. 1, the measures (where the feet end, the stance at rest) and the scenarios. 2, the
+delays, tuned. 3, the chosen step and its foot. 4, the follow and the anchors. 5, the stance after any stumble. 6, the kicks. 7,
+the tables on three seeds and the films for the owner: the chest at 30 and at 80 N·s, the back, the thigh, the four kicks. 8, on
+the owner's yes: the switches on, the new baseline and tables, the suite's expectations, the commit.
+
+**Done when** the owner says yes to the films, C45 holds on three seeds and C46 on the films' scenarios.
+
+### L3. The hands at the struck place
+
+**The owner:** after a blow to the jaw from the right "it raises its left hand, which looks unnatural; it would be more natural if
+it took hold of the struck place with its right palm for 2 to 3 seconds"; the back of the head: "no reaction; it would be more
+natural if it took hold of the back of its head with a palm". The belly and the groin: "it turns its elbows out and pushes them
+forward away from its body; it should simply bend over and take hold of the belly with its palms". On the floor: "the hands are in
+the area of the blow but do not touch the place"; the head's cover: "both hands behind the head, as if doing sit-ups; a person
+brings the elbows as close together as possible". After a knockdown: "take hold of the face with the palms and keep them there".
+Decisions 98 and 99.
+
+**Today.** `UpdateFaceHold` chooses the hand `behaviour.face_hold_delay_s` (0.15 s) after the hit, by which shoulder is nearer a
+point `behaviour.face_hold_reach_cm` (9 cm) from the head's middle on the blow's side; by then the head has swung 15 cm away from the
+blow and the far shoulder is the nearer. It leaves out a blow from behind. `UpdateBellyHold` aims the hands
+`behaviour.belly_hold_out_cm` (4 cm) out from the place and `behaviour.belly_hold_spread_cm` (7 cm) either side. The covers on the
+floor are whole poses (`StartCover`), so the hands are where the pose has them. Every arm is placed by its wrist
+(`USandboxBodyController::PlaceArm`, `FSandboxLimbTarget`).
+
+**Design.**
+
+1. **A palm on a surface.** One placement for every hold: the target is a point on the struck body's surface (the nearest point of
+   its shape to where the blow landed, read only), the palm's middle is laid on it facing it, the fingers flat, the elbow below and
+   behind its wrist by the trunk, and the arm soft enough to rest there (20 N at most). First to settle: whether a hand collides
+   with its own head and trunk (the physics asset's pairs), which decides whether the palm rests by contact or by its target alone.
+2. **A palm on its own body is not a hit.** A contact between two bodies of the character must not be felt as a blow.
+3. **The side** is taken at the hit, from the blow's way in the trunk's frame; for a blow from straight ahead or from behind,
+   either hand. The back of the head is held too.
+4. **Held 2 to 3 s**, in over a quarter of a second, let go slowly.
+5. **The belly and the groin**, doubled over: the hold owns both arms while it lasts (the doubled-over pose bends the elbows its own
+   way), the palms on the place, the elbows by the body.
+6. **On the floor:** the palms placed on the struck place over the cover's pose for the trunk, the groin and a leg; for the head a
+   new pose, the forearms before the face and the elbows together.
+7. **After a knockdown:** a blow that fells the body by its head arms a cover of the face for when the body lies, as a strong blow
+   into the belly arms the curl (decision 91); it is kept until the get-up begins.
+
+**Scenarios and measures.** The first step makes fists and kicks at a body on the floor, from a side, in place of the impulses of
+`protect_hit_lying_trunk` and `protect_hit_lying_groin` (decision 104). The audit's blows to the face, the jaw from either side, the
+back of the head, the belly and the groin become scenarios of the suite; the runner tells which hand went, the palm's gap and how
+long (C41 to C44). A hit, a push and a hold while the hand holds.
+
+**Must hold.** The arbiter of limbs (`FSandboxLimbClaims`): the floor and the balance first, then the head, then the struck place;
+a hand that carries weight is not taken. C25 (the holds' jumps were put right in the fifth window). The suite expects today's gaps
+and counts by name: its expectations change with the switch.
+
+**Risks.** A palm that presses pushes the head it holds. A hold that is felt as a hit starts itself again. An elbow whose target
+turns over in a frame (decision 56). The back of the head out of the same shoulder's reach. Read first: hands, the grab and blows;
+muscles, poses and the standing body.
+
+**Steps.** 0, the plan and a baseline on L2's. 1, the kicks at a lying body; the measures. 2, the placement, on the face. 3, the
+side, the back of the head, the time. 4, the belly and the groin. 5, the floor: the trunk, the groin, a leg, the head's new cover.
+6, the face after a knockdown. 7, a film of each place for the owner. 8, on the owner's yes: on, the baseline, the commit.
+
+**Done when** the owner says yes to each place and C41 to C44 hold.
+
+### L4. A struck part moves in every state
+
+**The owner:** struck on the head while getting up, and while lying covered, "the head seems not to move; it would be more natural
+if the head behaved as it does when the ragdoll stands"; of the trunk on the floor: "the body should react to the blow somehow".
+Decision 101.
+
+**Today.** While it gets up every body of the character, the head among them, is pulled to the clip by a spring from the world
+(`FSandboxCarry`), and a hit takes `impulse / getup.carry_yield_ns` of the whole body's share (`TakeCarryByHit`): 15 N·s take a
+quarter, and the head stays. Under a cover the muscles hold a pose with 40 to 200 N·m/rad. Two of the suite's blows at a lying body
+go straight down into the floor.
+
+**Design.** A hit frees the struck body and the bodies next to it of the world's pull at once and whole, and gives it back over
+`getup.hit_back_s`; the rest of the body keeps today's rule. Under a cover the struck group gives as it does in a flinch
+(`reactions.flinch_weakening` for its time). This makes the authority rule ("any contact from outside takes authority away: a hit
+at once") true part by part.
+
+**Scenarios and measures.** C47 with L3's fists and kicks: the head struck lying, covered and getting up, the trunk struck from a
+side on the floor, each beside the same blow on a standing body.
+
+**Must hold.** R2's hit (decisions 20 and 35) and the get-up's scenarios with a hit; the first attempts of the stand with hits.
+
+**Risks.** More attempts lost to a blow: by the rule that is the blow's doing, and the stand says how many. Read first: falls and
+the get-up; the solver.
+
+**Steps.** 0, the plan and a baseline. 1, the measure. 2, the struck part freed. 3, the cover that gives. 4, the films. 5, on the
+owner's yes: on, the baseline, the commit. **Done when** the owner says yes and C47 holds.
+
+### L5. The fall onto the hands
+
+**The owner:** falling to a side, "a real body would try to soften the fall with its arms: try to turn so as to fall on its front
+and on both arms"; forward: "the palms forward to the place of the fall, the elbows at about 80 to 120 degrees". Of R3's catch
+beside today's body: "the falls hardly differ; I did not see even an attempt to soften the fall with the arms". Of the trial with
+stiff arms: forward and to a side "better already"; to a side "better, but the body should turn a little toward the fall and soften
+it with both hands"; forward "the elbows bend very unnaturally: in life one could break one's arms". The falls backward and the
+fall forward from a blow are good as they are. Decision 100.
+
+**Today.** The arms hold the fall's pose with a relaxed arm's 40 N·m/rad from the moment the pelvis has tilted 35 degrees
+(`thresholds.fall_tilt_deg`); to a side that is 0.43 s after the blow. Forward by two hands a hand touches first and the head still
+meets the floor at 3.9 to 4.2 m/s. R3's catch aims the same weak arms and spares the head by the neck (`fall.head`). In the trial,
+arms eight times as stiff held the trunk off the floor for 0.4 s more and added 69 to 109 J.
+
+**Design.**
+
+1. **From the loss of balance, not from the tilt.** The controller knows that a step will not save the body before the pelvis
+   tilts; from then the arms make ready while the legs still try, so that a fall that is saved costs nothing.
+2. **Arms that take the body.** Both hands go to where the floor will be along the way of the fall (L3's placement, the floor its
+   surface; the way and the time are sensed already, `FSandboxFallSense`): strong and fast while they travel, the elbows bent 60
+   to 100 degrees and turned out and back, then giving at the touch as a brake, with a person's torque (C5) as their cap, which is
+   what keeps the muscles' work within 40 J.
+3. **The palm** flat on the floor without the wrist forced back.
+4. **The turn.** In a fall to a side and between, the chest turns toward the floor from the first moment and the far arm comes
+   across. R3's turn is for another fall and is not used.
+5. **The head** held off the floor by the neck, as `fall.head` does.
+6. **Left alone:** the falls backward, the fall forward from a blow (the model: the forearms land, the head stays off), the
+   knockdown, the fall from a crouch (`fall.crouch`).
+7. **The arbiter:** the floor first. A catching arm is not taken for a cover or a hold until the trunk has landed (R3's catch came
+   before R10's cover and made it late).
+
+**Scenarios and measures.** The 16 knockdowns by blow and by hand, the scorecard's falls and R3's 96 more
+(`docs/recon/r3/falls.py`): C48, C14 to C17, the muscles' work, C25. A hit, a push and a hold while the arms reach.
+
+**Must hold.** R2's gate (the body now lies on its hands more often, and the matcher starts from that); the push matrix's falls.
+
+**Risks.** Decision 58's finding: a shove forward by two hands throws the body nearly level and it reaches the floor 0.31 s after
+it is called a fall, so everything rests on item 1. Strong arms that add energy. A turn that brings the head down. An elbow that
+looks broken although it is within its range: the look decides. Read first: falls and the get-up; hands, the grab and blows; the
+solver.
+
+**Steps.** 0, the plan and a baseline. 1, the earlier moment, as a measure. 2, the arms on the fall forward by two hands, the worst
+case and the one the owner called breaking. 3, the turn and the second hand, to a side. 4, between. 5, the bounds on the three sets
+of falls. 6, films of the seven falls of 29 November for the owner. 7, on the owner's yes: on; R3's switches (`fall.catch`,
+`fall.arm_curve`, `fall.palms`, `fall.blend`, `fall.turn`, `fall.sit`, `fall.curl`, `fall.aim`) taken out; the baseline, the commit.
+
+**Done when** the owner says yes to the seven falls, C48 holds, and C15 and C16 are no worse than today.
+
+### L6. The get-up's start
+
+**The owner:** each get-up is good, "but at its start it bends its arms to a right angle at chest level very abruptly, with a jerk:
+it looks unnatural, as if an animation is switched on"; "it spreads its arms and legs with a jerk, as if fitting the body to the
+get-up's animation"; from a side "the body seems to hold on its left arm and left leg"; after a leg's cover "a jerk as the get-up
+begins, and the leg goes up strangely". Decision 101.
+
+**Today.** The pose crosses from the lying one to the clip's first over `getup.start_blend_s` (0.3 s) while the muscles and the
+world's pull come up over `getup.ease_s` (0.6 s): from the back both elbows go from 39 to 88 degrees in 0.2 s, a hand travels 23 to
+30 cm at up to 2.6 m/s, a target turns 30 to 47 degrees in a frame. From a side the clip is taken 0.77 s in, the pelvis 14 cm from
+where the clip has it.
+
+**Design.** The body gathers itself over about a second, part by part and in a person's order: the head and the look (it watches
+the player already), then the arms to their first places, then the legs; each limb has its own crossing, no hand or foot goes
+faster than 1 m/s, and the clip's clock waits while the body gathers, as it waits while the muscles come up. The start from a side
+is looked at by itself.
+
+**Must hold.** R2's gate on 150 falls: 135 at the first attempt, 10% of attempts given up at most, no pose held over 1 s (the
+gathering must be a motion), 2.6 to 4.2 s from the first move to standing, C27.
+
+**Risks.** The lesson of N7 and R2: every change to the get-up's pauses has cost first attempts (`getup.start_blend_s` at 0.6 gave
+141 and 14.1% given up, against 10.7%). So the gathering is an order of the limbs, not a slower crossing of the whole pose. Read
+first: falls and the get-up.
+
+**Steps.** 0, the plan and a baseline. 1, the measure. 2, the order of the limbs and the bounded speed. 3, the start from a side.
+4, the stand on three seeds. 5, films of the three get-ups for the owner. 6, on the owner's yes: on, the baseline, the commit.
+
+**Done when** the owner sees no jerk, C49 holds and R2's gate is met.
+
+### L7. The guard of the face
+
+**The owner:** a hand that hovers at the face: "it does not look like guarding with the arm; rather as if the ragdoll reaches out
+its hand to greet". After a fast hand to the face: "it holds its hand at a distance and does not touch the struck place".
+Decision 99.
+
+**Today.** `UpdateGuard` raises one forearm, the hand `perception.guard_reach_cm` (30 cm) from the face toward the threat; the
+anticipation braces the body 0.08 s before a fast hand lands. The gaze, the anticipation and the guard are 0 in the files and on in a
+session with `-Perception`.
+
+**Design.** Both forearms before the face, the palms toward the threat and near the face, not out toward the hand; the head drawn
+back and turned a little, the shoulders up; L3's placement. What lands after it is held as C41 has it. Switched on in the files,
+with the gaze and the anticipation, only on the owner's yes and with C12's count of false alarms on the owner's recordings.
+
+**Must hold.** C12; C36; the arbiter (a guarding arm is not taken by a hold, nor a holding arm by the guard).
+
+**Steps.** 0, the plan and a baseline. 1, the guard anew. 2, films of the hovering hand and the fast hand for the owner. 3, on the
+owner's yes: on, in the files or for the session only as the owner says; the baseline, the commit.
+
+**Done when** the owner says it reads as a guard, with C36 and C12.
+
+### L8. The gate
+
+The owner's session in the headset, with a page of what to try and what should happen, as for the sessions of 29 November. Every
+table on three seeds on the last baseline: the push matrix by decision 96, the knockdowns, the stand, the grab's pulls. The
+scorecard with C41 to C51 beside C1 to C40. The documents: `docs/PRD.md`'s Status, `CLAUDE.md`, the "Today" of the criteria. Then
+the owner's word on what was put off (decision 103): the soft body, the authority down, variation, the reactions from recorded
+clips, and the rows of the audit marked "no work".
+
 ## 9. Tests and diagnostics
 
 What exists stays and is the base: scenarios with hashes, the suite, baselines, sweeps, the push matrix, the knockdowns, the
@@ -874,6 +1270,17 @@ One at a time, the recommended answer first.
 | 92 | R5's "a look at who struck" (section 6, R5), brought forward with 89 to 91: an upright body struck turns its head toward who struck | **Taken under the owner's delegation of 28 November (night): on** (`behaviour.look_at_blow` 1; baseline before `w5_r5d`, after `w5_r5l`): a hit of 8 N*s or more on an upright body turns its head 0.5 s later toward the player's head when one is told within 3 m (a session tells it always), else 120 cm back along the blow from where it landed, at the head's height, for 2 s, at the gaze's pace and within its 35 degrees; it ends when the body leaves the upright states. The suite moves 24 scenarios that strike or push a body that stays up, all pass; every tool, the scorecard (C7 better, 3.1%) and every stand on three seeds as before; the session's five checks pass, the look going to the player's head. Not chosen: 0.3 s after the blow (a push of 30 N*s on the head from the side took two steps, against M3's table); the perceiving gaze for it (it needs `-Perception` and looks at hands, not at who struck); the trunk turned with the head (a person turns it too, but it moves the balance: for R4's soft body) |
 | 93 | R6's life on the floor with R10's FR-48 ("it lies while the player stands over it"): a body that lies watches the player | **Taken under the owner's delegation of 28 November (night): on** (`behaviour.watch_lying` 1; baseline before `w5_r5l`, after `w5_r6w`): once it has lain 1 s, a body watches the player's head while one is told within 2.5 m (a session tells it always), through the gaze's pace and bounds, inside a cover as well (the head held 12 degrees otherwise in the cover, toward the player); the head goes back as the body leaves the floor. The suite moves 22 of its 25 scenarios with a viewer, all pass; every tool, the scorecard and every stand on three seeds as before (with a viewer at 70 cm 150 and 93 at the first attempt, 92 at 0); the session's five checks pass, the fallen body watching the player in the walk. Not chosen: the watch only without a cover (the cover would hide the player: a person covering looks out between the arms); a body getting up that watches (the clip leads the head) |
 | 94 | When a body on the floor takes `give_hand` (FR-52; the owner's third session in the headset of 29 November: X refused four times in four, the body covering for 3 s after a blow and getting up 0.5 s after it let the cover go) | **Decided by the owner on 29 November 2026 (morning): from the floor at any moment** (`behaviour.offer_turn_back_cm` 50; baseline before `w5_fix4`, after `vr29_offer`): told while it covers a struck place, it offers the hand once the cover is over (`command_give_hand_covering`: reaching at 4.00 s, the cover's end); told while it falls (`command_give_hand_falling`), or while it gets up with its pelvis under 50 cm over the floor (the first 1.4 s of the 3 s clip, before the knees) or in its roll, the get-up is turned back as for fear a reaction after the command (0.3 s, C39), by its clip run back and let down over `lower_release_s` (`command_give_hand_rising`, from 16 cm) or at once in a roll (`command_give_hand_rolling`), and the hand is offered once it lies, its 6 s counted from then; it does not get up by itself while the hand is offered; a new hit while it waits ends the offer (`offer_wait_cover_hit`); refused higher up and while it rises on a hand already taken (getting up; `command_give_hand_risen_refused`). The suite's 225 scenarios keep their hashes; an independent reading's three defects (the release, a second X under a taken hand, the time running while it was lowered) put right before the commit. Not chosen: (b) only while it lies, the cover waited out but a get-up begun refused (half of the session's presses came after the get-up had begun); (c) the hand taken on the way up as well, the body reaching with a free arm while it rises (the arm against the get-up's clip: a part of its own) |
+| 95 | What of the fuller list of what a living body does (the audit of 29 November 2026: 71 rows, `docs/natural-body.md`) is work | **Decided by the owner on 29 November 2026, by eye, on 57 films: only what does not read as a living body.** Accepted as they are, with nothing built for them: the stance; the answers to a blow on the side, the small of the back, the shoulder, the forearm, the hand and the outside of a thigh; the falls backward and the fall forward from a blow; the knockdown's fall; the lying pose; the get-up apart from its start (its pause, its two ways up, its last step). Not chosen: building by the list (a stance that shifts its weight, bending toward a struck side, a hand to a struck shoulder, a struck limb drawn back, a limp fall after a knockdown, a person's lying poses, a body that mends an awkward lie, a longer pause after a harder blow) |
+| 96 | From what push a standing body steps (it changes M3's table: 10 and 30 N·s stood, 80 a step, 200 a fall) | **Decided by the owner on 29 November 2026: (a) a step from 30 N·s into the upper trunk**: the chest and the upper back, one quick step the way of the push, one or two from 80 N·s; no step for the side, the small of the back and the pelvis up to 40 N·s; none anywhere at 10; a fall at 200 (C45). Not chosen: (b) a step from 30 N·s anywhere on the trunk; (c) a step only from 80 N·s, with only its return mended |
+| 97 | Where the body ends after it steps | **The owner's words of 29 November 2026:** it stays where it went ("after such a push the body would rather step back than try to return to the position before the blow"); the other foot follows the stepping one by a half-step; the feet come back to a stance after any stumble ("let it restore its stance with its feet"); a thigh struck from the front steps back itself; a push between the shoulder blades is answered by a half-step forward (C46). Today the body ends 6 cm from where it stood after 80 N·s into the chest, and a regrouping step is armed only by a stagger or a get-up |
+| 98 | The hand at a struck place (C37, C38 and C34 asked for it within 10 cm) | **The owner's words of 29 November 2026: the palm takes hold of the place.** The hand of the side the blow came from; the palm on the body, not near it; 2 to 3 s; the back of the head too; at the belly and the groin the elbows by the body, not turned out and forward; on the floor the same for the trunk, the groin and a leg (C41 to C43, which take the place of the 10 cm). Found with it: the hand is chosen 0.15 s after the hit by where the head is, and the head has swung away by then, so the far hand goes |
+| 99 | The knockdown, the head's cover on the floor and the guard | **The owner's words of 29 November 2026:** the knockdown's fall stays as it is (the list's limp fall is dropped); on the floor the body takes its face in both palms and keeps them there (C44); the head's cover is two forearms before the face with the elbows as close together as they go, not the hands behind the head (C43); a hand that hovers at the face is to be guarded against in a way that reads as a guard: today's one raised forearm looks "as if the ragdoll reaches out its hand to greet" (C50) |
+| 100 | The fall forward and to a side, and R3's catch (decision 58, "not yet") | **Decided by the owner on 29 November 2026, on films: the body lands on both hands, turned to the floor** (the palms to the place of the fall, the elbows at 80 to 120 degrees; C48); the falls backward and the fall forward from a blow stay. R3's variant A beside today's body on seven falls: "the falls hardly differ; I did not see even an attempt to soften the fall with the arms" (the head had been spared by the neck; the arms have 40 N·m/rad). So **R3's catch is not switched on, and L5 builds the landing anew.** A trial with the arms eight times as stiff: forward and to a side "better already", forward "the elbows bend as if one could break one's arms". Not chosen: A as it is; A made stiffer by tuning (69 to 109 J from the muscles, the head still struck forward) |
+| 101 | The get-up | **The owner's words of 29 November 2026:** good but for the jerk as it starts ("as if an animation is switched on": the pose crosses to the clip's first in 0.3 s), which goes (C49); a blow to the head while it rises or lies covered moves the head as it does standing (C47). Not asked to change: the pause before it, the two ways up, the world's pull (1.1 to 1.25 body weights, which the eye does not see) |
+| 102 | What a body does while it lies (R6's breath had waited for the owner's look) | **Decided by the owner on 29 November 2026: the breath, as on the film** (`behaviour.breath` 1 with `behaviour.breath_after_s` 1.0; C51). Not chosen: small stirrings; settling after the fall; an answer to a light touch |
+| 103 | The time of the body's answer, and what the plan leaves out | **Taken with the plan the owner accepted on 29 November 2026.** A person's delays (`reactions.reflex_delay_s` 0.09, `balance.decision_s` 0.15) are L2's base: the owner saw a push of 30 N·s into the chest with them, stepped off, and said "almost" (the other foot has to follow). Put off until the owner's word after L8's session in the headset, because the eye did not ask for them: the soft springs, the weight's feed-forward, the tone and the assist as leg torques (R4; C1, C3 to C7) with R8's spike, the authority down (R7; C2), variation (R9; C22 to C24), the reactions from recorded clips (R5). Not chosen: R4 whole before anything else |
+| 104 | How a part of the living body is passed | **Taken with the plan the owner accepted on 29 November 2026: by the owner's yes on a film of two halves, today's body and the new one, the words in the picture.** The criteria's figures bound a part and do not pass it, and nothing is switched on without that yes. Why: R3's catch moved the scorecard and not the picture. With it: a test blow comes as a person's does, from a side for a body on the floor (two of the suite's blows at a lying body go straight into the floor, and nothing can be seen to move) |
+| 105 | The order | **Taken with the plan the owner accepted on 29 November 2026: the living body, L1 to L8, before the rest of M4** (section 8): the breath; the legs, with a new baseline and the owner's push table; the hands at the struck place; a struck part that moves in every state; the fall onto the hands; the get-up's start; the guard; the gate in the headset. Not chosen: the rest of M4 first (the grab's verbs would be judged on a body the owner has just said does not read as alive in these places); R4 first (decision 103) |
 
 <!-- removed: getup.hold_chain_falloff getup.hold_sum getup.hit_overflow hit_overflow strike_punch_belly_falls -->
 

@@ -1,6 +1,6 @@
 # The natural body: requirements and plan
 
-Proposed on 25 November 2026. **Since 26 November 2026 this track's order of work is replaced by the second architecture of the active ragdoll** (decision 8 of [`docs/active-ragdoll.md`](active-ragdoll.md#10-decisions-for-the-owner)): [its section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts) is the one order of work of the project and says where each part below went; the project's status is [`docs/PRD.md`, "Status"](PRD.md#status); the measurements are in [`docs/testing.md`](testing.md). What stays here: the criteria C1 to C26 and C28 to C40 with their human figures (C27 is in [`docs/active-ragdoll.md`, section 6](active-ragdoll.md#6-requirements)), as measures; C1 and C2 became budgets of authority. Every figure in a criterion is a proposal for the owner to set unless a decision names it. The parts N1 to N9 below are the designs as written on 25 November, each with a line on where it went; their scenarios and steps are plans, and what was built is in `Scenarios/` and `docs/testing.md`. The same text is the tab "Natural body" of the plan in Claude Docs, kept in step by hand.
+Proposed on 25 November 2026. **Since 26 November 2026 this track's order of work is replaced by the second architecture of the active ragdoll** (decision 8 of [`docs/active-ragdoll.md`](active-ragdoll.md#10-decisions-for-the-owner)): [its section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts) is the one order of work of the project and says where each part below went; the project's status is [`docs/PRD.md`, "Status"](PRD.md#status); the measurements are in [`docs/testing.md`](testing.md). What stays here: the criteria C1 to C26 and C28 to C51 with their human figures (C41 to C51 are the owner's of 29 November 2026, set by eye on films, with the audit's 71 rows beside them; C27 is in [`docs/active-ragdoll.md`, section 6](active-ragdoll.md#6-requirements)), as measures; C1 and C2 became budgets of authority. Every figure in a criterion is a proposal for the owner to set unless a decision names it. The parts N1 to N9 below are the designs as written on 25 November, each with a line on where it went; their scenarios and steps are plans, and what was built is in `Scenarios/` and `docs/testing.md`. The same text is the tab "Natural body" of the plan in Claude Docs, kept in step by hand.
 
 The NPC's body is physically honest and stable, but nothing yet measures whether it moves and reacts like a living person. This plan defines what natural means in figures and lays out nine parts, N1 to N9, that take the body there. It is a proposal: every figure in a criterion is for the owner to set.
 
@@ -113,6 +113,9 @@ The track adds nine requirements and 26 criteria (and, on 27 November 2026, thir
 | C12 | A gesture is not taken for a blow | `control.perception.false_alarms` over the owner's recordings of ordinary play | Not applicable | None | 0, or accepted one by one | N5 |
 | C13 | The body looks | Mean gaze error on a slowly moving hand (`control.perception.gaze_error_mean_deg`); share of quiet time with the gaze on the viewer (N5's `gaze_on_viewer_share`, not built) | No gaze | None | 15 degrees or less; more than half | N5 |
 
+C8 to C10 since 29 November 2026: L2 of the living body switches a person's delays on ([`docs/active-ragdoll.md`](active-ragdoll.md#l2-the-legs-the-step-and-the-stance),
+decision 103: the owner looked at a push of 30 N·s into the chest with them). C11 to C13 stay with the guard, L7.
+
 **Falling**
 
 | # | Criterion | Measure | Today | People | Proposed limit | Part |
@@ -125,12 +128,15 @@ The track adds nine requirements and 26 criteria (and, on 27 November 2026, thir
 C14 to C17 are R3's gates ([`docs/active-ragdoll.md`, R3](active-ragdoll.md#r3-the-fall-as-the-references-drive-it)). R3 is built
 behind switches at 0 and not switched on (decision 58 there): its variant A brings C15 down (by hand 9% of the scorecard's falls
 against 55%) but does not meet C16 by hand nor, on a larger set of 96 falls, C14 by hand; the figures are in `docs/testing.md`, "R3".
+**Since 29 November 2026** (decisions 100 and 104): the owner saw A beside today's body on seven falls and saw no softening by the
+arms, so R3's catch is not switched on; L5 of the living body builds the landing on the hands anew, with C48 and the owner's look as
+its gate and C14 to C17 as its bounds. Falls backward are accepted as they are.
 
 **On the floor and getting up**
 
 | # | Criterion | Measure | Today | People | Proposed limit | Part |
 | --- | --- | --- | --- | --- | --- | --- |
-| C18 | A lying body is alive | `stillness.longest_still_s` while lying | 5.0 s at most, 3.0 s in the median of 20 falls (runs of 10 s; a limb settles for a second or two first) | People breathe 12 to 20 times a minute | 1.0 s or less | N7 |
+| C18 | A lying body is alive | `stillness.longest_still_s` while lying | 5.0 s at most, 3.0 s in the median of 20 falls (runs of 10 s; a limb settles for a second or two first) | People breathe 12 to 20 times a minute | 1.0 s or less. **Since 29 November 2026 (decision 102): by the breath alone, C51; stirring is not asked for** | N7; now L1 |
 | C19 | A get-up never holds a pose | `target_still_longest_s` while getting up; share of attempts given up | One pose asked for up to 3.6 s, the body still for up to 2.3 s; 24% (48 of 199) | None | 1.0 s or less; 10% or less | N7; now R2 |
 | C20 | It gets up, mostly at once | Share of 50 falls that end standing; of those, at the first attempt; three seeds | 99%; 43, 45 and 44 of 50 | None | 95% or more (M5's figure); 45 or more | N7; now R2 |
 | C21 | It takes as long as a person | Median time from the first move to standing, bare floor | 4.7 s in the median of 78 (3.2 to 6.4) | 2.6 to 2.9 s young; 4.2 s median at 20 to 50 years | 2.6 to 4.2 s | N7; now R2 |
@@ -144,7 +150,7 @@ decisions 16 and 21); C20's "45 or more" is read as 135 or more of 150 over the 
 
 | # | Criterion | Measure | Today | People | Proposed limit | Part |
 | --- | --- | --- | --- | --- | --- | --- |
-| C22 | It sways as a person does | Speed of the centre of pressure; its side-to-side RMS; `sway.period_s` | 12.9 mm/s; 4.8 mm; a period of 7.6 s (the idle clip) | 9.2 ± 1.6 mm/s; 4.0 ± 1.3 mm | 6 to 12 mm/s; 2 to 6 mm; no period | N9 |
+| C22 | It sways as a person does | Speed of the centre of pressure; its side-to-side RMS; `sway.period_s` | 12.9 mm/s; 4.8 mm; a period of 7.6 s (the idle clip) | 9.2 ± 1.6 mm/s; 4.0 ± 1.3 mm | 6 to 12 mm/s; 2 to 6 mm; no period. **The owner's eye, 29 November 2026 (decision 95): the stance looks natural as it is; not pursued** | N9 |
 | C23 | No two answers are the same | The pelvis's path after the same 80 N·s push on three seeds; the outcome | Identical | Only a quarter of people even get up the same way | 2 cm or more apart after 2 s; the same outcome | N9 |
 | C24 | The outcome tables do not stand on a threshold | The push matrix by the owner's table, the knockdowns and the stand, each on three seeds | Passed without variation; one row is known to sit on a threshold | None | All pass on each seed | N9 |
 
@@ -182,16 +188,16 @@ marked "proposed" is not built yet.
 | # | Criterion | Measure | Today | People | Proposed limit | Part |
 | --- | --- | --- | --- | --- | --- | --- |
 | C33 | A body the player stands over stays down, and one that was rising lowers itself | A body the player has felled or hit within `behaviour.fear_fade_s` (afraid, decision 41), with the player within `behaviour.near_cm`: attempts begun. An attempt under way when the player comes near: the time to its end, and the pelvis's and the head's downward speed as the body goes down (`control.behaviour.begun_near_afraid`, `lowerings`; `Tools\getup-stand.ps1 -Near 70` on three seeds) | Met (R10, `behaviour.fear` and `stay_down` on, decision 67): no attempt begun afraid with the viewer near; 50 turned back within 0.16 s; the head down at 1.86 m/s at most, the pelvis at 0.94 | A simple reaction to something seen takes 213 to 231 ms | No attempt begun while the player is near and the body is afraid (decision 41); an attempt given up within 0.5 s; the head under C16's 2.0 m/s and the pelvis under 1.0 m/s at the floor (set from the body) | R10 |
-| C34 | The protective pose covers the place | In the protective pose: the gap from the nearer point of each forearm or hand to the place it protects (the face and the head, the chest and the belly, the groin, a leg); the time from the hit or the threat to the pose (`control.behaviour.covers`: `one_within_s`, `both_within_s`, `gap_left_cm`, `gap_right_cm`) | Met on the floor (R10, `behaviour.protect` on, and `protect_held_leg`, decision 73): the head 0.51 s, the trunk 0.52 to 0.56 s, the groin 0.50 s, a leg 0.17 s lying and 0.56 s kneeling; held 3 s. Upright, the guard raises one forearm before a fist held at the face in 0.5 s (behind `perception.guard` 0) | Not found (covering up is described, not measured) | One forearm within 10 cm of the place within 0.6 s of the hit, both within 15 cm for the head; held for `behaviour.protect_hold_s`; the targets never jump (C25) | R10, R5 |
+| C34 | The protective pose covers the place | In the protective pose: the gap from the nearer point of each forearm or hand to the place it protects (the face and the head, the chest and the belly, the groin, a leg); the time from the hit or the threat to the pose (`control.behaviour.covers`: `one_within_s`, `both_within_s`, `gap_left_cm`, `gap_right_cm`) | Met on the floor (R10, `behaviour.protect` on, and `protect_held_leg`, decision 73): the head 0.51 s, the trunk 0.52 to 0.56 s, the groin 0.50 s, a leg 0.17 s lying and 0.56 s kneeling; held 3 s. Upright, the guard raises one forearm before a fist held at the face in 0.5 s (behind `perception.guard` 0) | Not found (covering up is described, not measured) | One forearm within 10 cm of the place within 0.6 s of the hit, both within 15 cm for the head; held for `behaviour.protect_hold_s`; the targets never jump (C25). **Since 29 November 2026 (decision 98): the palms touch the place and the head's cover is before the face, C43, in place of the 10 and 15 cm** | R10, R5; now L3 |
 | C35 | Dragged, it struggles by chance and breaks free by mechanics | On the stand of drags on three seeds (two hands that drag it 2 m by the ankles or the wrists; one hand does not move a lying body): the share of drags in which it struggles (drawn once a drag); of its attempts, the share after which every grip has let go, less the share of the same drags with the struggle off in which the grips let go by themselves; for each grip that came off, the rule that let it go; the time from free to standing (`control.behaviour.struggles`; `drag_lying_*_struggles` and `drag_lying_*_still` on twenty seeds) | Not met with the struggle at 0 (`behaviour.struggle`, decision 72, the owner's): dragged, it lies on its muscles alone (decision 18). With it on: drawn in 9 of 20 drags of each kind; by the ankles every attempt frees the body by the grips' own rule, by the wrists none; 9 of 18 in all; standing 4.6 to 5.8 s after free; within C25 | Not found | Struggles in 40 to 60% of drags (the owner's 50%); 35 to 65% of attempts free it, counted so (decision 44); no grip opened by anything but its own rules; free with the player away, standing in C21's time | R10, R6 |
 
 **Upright protection: the groin, the solar plexus and the face (FR-54, FR-55)**
 
 | # | Criterion | Measure | Today | People | Proposed limit | Part |
 | --- | --- | --- | --- | --- | --- | --- |
-| C36 | Hands near the face are guarded with both arms | A hand held 20 to 30 cm from the face for 0.3 s, still or slow: both forearms before the face; a hand held 60 cm away: nothing; a fast hand: anticipation (C11) | The guard raises one forearm, elbow down, before a fist held 30 cm from the face, in 0.5 s (behind `perception.guard`) | The face's defensive space ends 20 to 40 cm from it; the hand-blink reflex is about 70% larger with the hand inside it | Both forearms within 10 cm of the line from the hand to the face within 0.5 s; nothing for a hand beyond 40 cm (C12's false alarms) | R5 |
-| C37 | A moderate hit to the face is held | After a hit on the head from 10 N·s up to the knockdown's 35 N·s with no fall (decision 43): the nearer hand within 10 cm of the struck place, from when to when | Not built | Not found | Within 0.8 s, for 0.5 to 2 s (N4's `react_touch_chest` asks within 1 s and gone after 3) | R5 |
-| C38 | The groin and the solar plexus: a moderate hit bends the body, a strong one curls it on the floor | Moderate, 40 to 100 N·s by the body's own sum (decision 43): doubled over, both hands within 10 cm of the struck place, no fall. Strong, from 100 N·s: a fall, then lying with the hips and knees flexed 60 degrees or more and the hands at the place | 40 N·s or more into the belly doubles an upright body over for 2 s, the forearms across the belly (`poses.double_over`); a punch fells it by the pelvis's tilt (decision 11, a defect for R4); kicked there, it folds, sits down backward, rolls onto its back with its knees up and its hands at its belly, then lets go; the groin is not told apart from the belly | Not found | Moderate: no fall in `strike_punch_belly_*` and the groin's own scenarios; strong: the curled pose held 2 s or more before it stirs (R6), with no target jump (C25) | R4 (decision 11), R5, R10 |
+| C36 | Hands near the face are guarded with both arms | A hand held 20 to 30 cm from the face for 0.3 s, still or slow: both forearms before the face; a hand held 60 cm away: nothing; a fast hand: anticipation (C11) | The guard raises one forearm, elbow down, before a fist held 30 cm from the face, in 0.5 s (behind `perception.guard`) | The face's defensive space ends 20 to 40 cm from it; the hand-blink reflex is about 70% larger with the hand inside it | Both forearms within 10 cm of the line from the hand to the face within 0.5 s; nothing for a hand beyond 40 cm (C12's false alarms). **Since 29 November 2026: and it reads as a guard on the film, C50** | R5; now L7 |
+| C37 | A moderate hit to the face is held | After a hit on the head from 10 N·s up to the knockdown's 35 N·s with no fall (decision 43): the nearer hand within 10 cm of the struck place, from when to when | Not built | Not found | Within 0.8 s, for 0.5 to 2 s (N4's `react_touch_chest` asks within 1 s and gone after 3). **Since 29 November 2026 (decision 98): C41 in place of the 10 cm and the times: the palm touches, the hand of the blow's side, 2 to 3 s** | R5; now L3 |
+| C38 | The groin and the solar plexus: a moderate hit bends the body, a strong one curls it on the floor | Moderate, 40 to 100 N·s by the body's own sum (decision 43): doubled over, both hands within 10 cm of the struck place, no fall. Strong, from 100 N·s: a fall, then lying with the hips and knees flexed 60 degrees or more and the hands at the place | 40 N·s or more into the belly doubles an upright body over for 2 s, the forearms across the belly (`poses.double_over`); a punch fells it by the pelvis's tilt (decision 11, a defect for R4); kicked there, it folds, sits down backward, rolls onto its back with its knees up and its hands at its belly, then lets go; the groin is not told apart from the belly | Not found | Moderate: no fall in `strike_punch_belly_*` and the groin's own scenarios; strong: the curled pose held 2 s or more before it stirs (R6), with no target jump (C25). **Since 29 November 2026 (decision 98): the hands as C42 standing and C43 on the floor, in place of the 10 cm** | R4 (decision 11), R5, R10; now L3 |
 
 **Commands and the seated body (FR-52, FR-53)**
 
@@ -218,6 +224,116 @@ same while rising (C34); `guard_hands_near_face`, `guard_hand_far_no_alarm` (C36
 drags, `Tools\getup-stand.ps1 -Drag 2`, and `drag_lying_ankles_struggles`, `drag_lying_wrists_struggles`, `drag_rising_wrists_falls`,
 `escape_then_waits` (C35); `command_get_up_near`, `command_get_up_held`, `command_give_hand_lying`, `command_refused_held` (C39); `seated_head_pressed`,
 `seated_chair_kicked`, `seated_table_pushed` (C40).
+
+### Criteria added on 29 November 2026 (the owner's review by eye, FR-56 to FR-61)
+
+The owner looked at 57 films of the body on 29 November 2026 and said of each what reads as a living body and what does not
+(`docs/PRD.md`, FR-56 to FR-61, in the owner's words; the figures in [`docs/testing.md`, "The audit against a fuller list of criteria
+and the owner's review"](testing.md#the-audit-against-a-fuller-list-of-criteria-and-the-owners-review-29-november-midday)). These are
+the rules that came of it. Where the owner named a figure it is the limit; every other figure is a proposal that its part sets with
+the owner on a film. C41, C42 and C43 replace the 10 cm of C37, C38 and C34. The gate of each is the owner's yes on a film of two
+halves, today's body and the new one (`docs/active-ragdoll.md`, decision 104); the figures bound it. "Part" is a part of the living
+body, L1 to L8 ([`docs/active-ragdoll.md`, section 8](active-ragdoll.md#the-living-body-l1-to-l8)).
+
+| # | Criterion | Measure | Today | People | Limit | Part |
+| --- | --- | --- | --- | --- | --- | --- |
+| C41 | The struck place is held by a palm that touches it, by the hand of the side the blow came from | After a blow the body stands (the head from 10 N·s, C37's range): which hand goes; the gap between the palm and the struck body's surface; from when to when. The same for the back of the head | The hand 9.7 to 10.8 cm from the place (it is aimed 9 cm from the head's middle), for 1.2 s; after a blow to the jaw from the right the left hand goes; nothing after a blow from behind | The owner's eye | The hand of the blow's side (either hand for a blow from straight ahead or from behind); the palm on the place, a gap of 1 cm or less, pressing with 20 N or less (proposal); held 2 to 3 s (the owner's); the back of the head held too | L3 |
+| C42 | Hands at a struck belly or groin lie on it, the elbows by the body | Doubled over (C38's moderate half): each palm's gap to the trunk's surface at the place; where each elbow is against the wrist it carries and the trunk's side | 9.3 to 10.2 cm (the hands are aimed 4 cm out from the place, 7 cm either side); the elbows turned out and pushed forward (the owner's look) | The owner's eye | Both palms on the place (1 cm or less); no elbow ahead of its wrist nor further than 15 cm from the trunk's side (proposal, set on the film) | L3 |
+| C43 | On the floor the hands hold the struck place, and the head's cover is two forearms before the face | C34's covers: each palm's gap to the struck place; for the head, where the forearms are and how far apart the elbows | The trunk 2.6 to 3.0 cm, the groin 8.8, a leg 5.3 and 18.8 (the second hand does not come); the head's cover has both hands behind the head ("as if doing sit-ups") | The owner's eye | The palms on the place for the trunk, the groin and a leg (both hands where both reach); for the head the forearms before the face, the elbows 15 cm apart or less (proposal); C34's times | L3 |
+| C44 | Knocked down by a blow to the head, the body on the floor holds its face | After a knockdown (35 N·s or more on the head): both palms on the face, from when, for how long | None: R10's cover answers a hit taken on the floor | The owner's eye | Both palms on the face within 1 s of lying, kept there until it gets up (the owner's "and keep them there") | L3 |
+| C45 | A push into the upper trunk is stepped off | The push matrix by the owner's table of 29 November: 10 N·s no step anywhere; 30 N·s into the chest or the upper back one quick step the way of the push; 80 N·s one or two steps; the side, the small of the back and the pelvis no step up to 40 N·s; 200 N·s a fall | 30 N·s stood without a step in 34 of 40 (the chest in 7 of 8); after 30 N·s into the chest the body leans back and returns | People step from a platform pulse of 0.45 to 0.65 m/s (30 N·s gives the body 0.38) | The table as written (decision 96), on three seeds | L2 |
+| C46 | After a step the body stays where it went, and its feet come back to a stance | After any recovery step: where the feet end against where they stood; whether the other foot follows; the feet's distance apart and fore and aft at rest, and how long after the last recovery step; the steps after a kick at a leg that it stands | After 80 N·s into the chest the chest goes 32 cm and the body ends 6 cm from where it stood; after a kick under the knee the feet end 38 cm apart and 37 fore and aft, with no regrouping step; after a kick at the shin nine steps in 2 s and no stance 4 s later; a support knee gives to 58 degrees in a sweep | The owner's eye | The other foot follows the stepping one by a half-step and the body does not go back; a thigh struck from the front steps back itself; the feet 26 cm apart, within 4 cm, and within 5 cm fore and aft 2 s after the last recovery step (the stance's own 26.4 cm; proposal); three steps at most after a kick at a leg that it stands (proposal); no jerk of a leg and no support knee past 35 degrees (proposal, set on the films) | L2 |
+| C47 | A struck part moves with the blow in every state | The struck part's travel in the 0.2 s after the same blow (15 N·s on the head, 50 into the trunk from a side) lying, covered and getting up, over a standing body's | Getting up, a hit of 15 N·s takes a quarter of the world's pull (`getup.carry_yield_ns` 60) and the head stays; lying, not measured with a blow a body can move from | The owner's eye: "as when it stands" | 0.7 or more of the standing body's travel (proposal) | L4 |
+| C48 | Falling forward or to a side, the body lands on both hands, turned to the floor | The knockdowns by blow and by hand, forward, to a side and between: both hands on the floor before the trunk; each elbow's bend at the touch; the chest's turn toward the floor at the touch in a fall to a side; with C15, C16 and C17 | To a side one hand; forward by two hands a hand first and the head at 3.9 to 4.2 m/s in 3 of 3; the elbows bent 63 to 68 degrees (forward), 31 to 41 (to a side) | 98% of young adults' sideways falls land a hand first (C14) | Both hands before the trunk; the elbows bent 60 to 100 degrees at the touch (the owner's 80 to 120 between the upper arm and the forearm) and never looking broken; the chest turned 45 degrees or more toward the floor in a fall to a side (proposal); C15 and C16 as they are; 40 J. Falls backward and the fall forward from a blow stay as they are | L5 |
+| C49 | A get-up begins without a jerk | In the first second of a get-up: the fastest hand and foot; the largest turn of a target in a frame; with C19 to C21 and C27 on the stand | A hand at 1.4 to 2.6 m/s, 23 to 30 cm in 0.3 s, both elbows from 39 to 88 degrees in 0.2 s; a target turns 30 to 47 degrees in a frame | The owner's eye | No hand or foot faster than 1.0 m/s in that second (proposal); R2's gate unchanged | L6 |
+| C50 | A hand near the face is guarded against, and it reads as a guard | C36's scenarios on film | One forearm, raised: "as if it reaches out to shake hands" | The face's defensive space, 20 to 40 cm (C36) | The owner's yes on the film, with C36 and C12 | L7 |
+| C51 | A lying body breathes | C18's `stillness.longest_still_s` while lying, with the breath | 7.1 s still without it; no still stretch with it | 12 to 20 breaths a minute | The breath as filmed on 29 November (`behaviour.breath` 1; 28 a minute after a fall, settling to 15; decision 102); C18's 1.0 s | L1 |
+
+**What else holds for them.** C26 grows with them: the hand at a struck place, the step that follows, the landing on the hands, the
+gathered start of a get-up and the guard are new phases, and each gets a hit, a push and a hold. All of them but the get-up's start
+are the muscles' work at an authority of 0. No target jumps (C25, the baseline's 439 N·m).
+
+### The audit of 29 November 2026: every row, what was measured and where it went
+
+Before the films the body was held against a fuller list of what a living body does, 71 rows, written for the owner on 29 November
+2026 from the criteria above and from what they leave out (how the body moves, its answer to a blow by place, how it falls, gets up,
+protects itself and lies). The owner's eye then decided which rows are work: a row the eye accepts as the body is today is not built,
+whatever the list asked (decision 95). "Met", "partly", "not" and "off" (built, 0 in the files) are the audit's verdicts of 29
+November; the figures are in `docs/testing.md`. "Put off" is decision 103: back to the owner after L8's session in the headset.
+
+| Row | What it asks | Measured | The owner's eye | Goes to |
+| --- | --- | --- | --- | --- |
+| 0.1 | The weight is always on a support and every force comes from inside | Partly: C1 and C2 as on the scorecard (1.12 body weights from the world getting up) | Not seen | Put off |
+| 0.2 | Mass decides what moves | Met | | |
+| 0.3 | Free ends lag and overshoot | Met: the head 11 to 13 cm past the chest; a hand starts 0.05 to 0.27 s after the chest | | |
+| 0.4 | Soft by default, stiff on purpose | Not: C3 2.5, C4 40 and 40 N·m/rad, no tone | Not asked | Put off |
+| 0.5 | Nothing jumps, nothing rings | Partly: C25 439 N·m | The jerk as a get-up starts | L6; C25 bounds every part |
+| 0.6 | Never frozen, never the same twice | Not: still 7.1 s lying; two runs are the same | "It lies well, but motionless" | L1; variation put off |
+| 0.7 | It answers at every moment | Met for the phases built | The head does not move when struck getting up or covered | L4; C26 for each new phase |
+| 0.8 | Mechanics, then reflex, then balance, then intent | Not: a target changes 0.011 s after a hit, a foot lifts at 0.033 s | With a person's delays a push of 30 N·s is stepped off: "almost" | L2 |
+| 1.1 | The stance is not mirrored and the weight goes from leg to leg | Partly: mirrored to a millimetre, 0.47 on the left foot | "All good, it looks natural" | Accepted |
+| 1.2 | Hanging arms swing as pendulums | Not: out 31 degrees and back over 3 s with no swing | Not asked | Put off with softness |
+| 1.3 | A deliberate motion is smooth | No measure | | By the look, in L3 and L6 |
+| 1.4 | A motion is prepared (the weight goes over before a step) | Partly | | Put off |
+| 1.5 | A turn goes from the eyes down | Partly: the neck alone, 35 degrees | | Put off (M4b turns the body) |
+| 1.6 | A foot that carries weight does not slide | Met standing: 0.02 cm in 10 s | | |
+| 1.7 | Joints stay in their ranges and meet their ends softly | Met | In a trial the elbows looked as if they would break | A bound of L5 |
+| 1.8 | A person's strength | Partly: C5, four caps of eight | | Put off |
+| 1.9 | The breath shows and follows effort | Off (lying only) | Chosen from the film | L1 |
+| 2.1 | The answer grows with the impulse | Met by M3's table | A step already from 30 N·s into the chest | L2 (C45) |
+| 2.2 | A blow off the axis turns the body | Met: 4.7 degrees | | |
+| 2.3 | A blow that is seen is met | Off in the files | | L7, with the guard |
+| 2.4 | The body does not return to the pose it had | Not | "It would rather step back than try to return" | L2 (C46) |
+| 2.5 | Blows add up | Partly | | No work |
+| 2.6 | The aftermath shows | Partly: the hand 1.2 s at the face | The palm 2 to 3 s on the place | L3 (C41) |
+| 2.7 | It turns to a blow it did not see | Met, by the neck | | |
+| Place: the face, the jaw | A hand to the place | Met within 10 cm | The wrong hand from the right; the palm must touch | L3 (C41) |
+| Place: the back of the head | A hand to the place | Not | "Take hold of the back of the head" | L3 (C41) |
+| Place: the chest | A step | Partly | A quick step back, and stay there | L2 (C45, C46) |
+| Place: the belly, the solar plexus | Doubled over, the hands at the place | Met within 10 cm | The elbows stick out forward; the palms must lie on it | L3 (C42) |
+| Place: the groin | The same, the knees together | Partly | As the belly | L3 (C42) |
+| Place: the side, the back, the shoulder | Bending to the hurt side, a hand to it | Not | The side, the small of the back and the shoulder look natural; a half-step forward after a push between the shoulder blades | Accepted; the half-step in L2 |
+| Place: the forearm, the hand | Withdrawal | Partly | Natural | Accepted |
+| Place: the thigh | The leg gives, the weight goes to the other | Not | From outside natural; from the front a half-step back with that leg | L2 (C46) |
+| Place: the knee, the shin, a sweep | Buckling, a fall from a strong sweep | Not: it stands them | The stance is not restored, a "dance of the legs", a knee that gives | L2 (C46); a kick that fells stays C30's |
+| 3.1 | It fights for its balance first | Met | | L2 changes when |
+| 3.2 | The fall starts passive; the arms are in place by 0.5 to 0.65 s | Not | | L5 |
+| 3.3 | Not a plank | Partly: backward the knees fold to 90 degrees, the pelvis at 3.2 to 3.3 m/s | Backward "good" | L5 for falls forward by hand |
+| 3.4 | The order of touches by the way of the fall | Partly | Both hands, turned to the floor | L5 (C48) |
+| The head | C15, C16 | Not: 50% and 63% of falls, 4.16 m/s by hand | | Bounds of L5 |
+| 3.5 | The arms brake and give | Not | "Soften the fall with the arms" | L5 (C48) |
+| 3.6 | A knocked-down body falls limp | Not | The knockdown is "good"; the palms to the face on the floor | Dropped; C44 in L3 |
+| 3.7 | At furniture it folds over it and takes hold | Partly | | No work |
+| 3.8 | The end of a fall | Met | | |
+| 3.9 | It falls the way it was sent | Met | | |
+| 4.1 | It comes to before it rises | Partly: it lies 1.5 s whatever felled it | "Good" | Accepted |
+| 4.2 | It decides whether to rise | Met (C33, C39) | | |
+| 4.3 | The way up fits how it lies | Partly: two clips and their mirrors | "Good" | Accepted |
+| 4.4 | The weight is over a support in every phase | Partly: C27 met, the world carries it | Not seen | Put off |
+| 4.5 | The head leads | Met from the back and the front | | |
+| 4.6 | No pose is held | Met (C19 to C21) | | |
+| 4.7 | Hands and feet that push do not slide | No measure | From a side "it seems to hold on its left arm and left leg" | L6 |
+| 4.8 | The end: a step or two, then rest | Met | | |
+| 4.9 | A rise that is broken off | Met | The head does not move when struck | L4 (C47) |
+| 4.10 | Slower after a hard blow | Not | "Good" | Accepted |
+| 5.1 | Before a blow it sees, it braces and draws back | Off in the files | | L7 |
+| 5.2 | The arms come between the threat and the target | Off; one forearm | "As if it reaches out to shake hands" | L7 (C50) |
+| 5.3 | A startle runs from the head down | Partly | Not asked | No work |
+| 5.4 | It covers the struck place | Met within 10 cm | "The hands must hold on to the body" | L3 (C41 to C43) |
+| 5.5 | The floor and the balance first, then the head, then the hurt place | Met by the arbiter of limbs | | The rule L3 and L5 share |
+| 5.6 | It turns the hurt side away | Not | Not asked | No work |
+| 5.7 | A cover gives under a blow | Met | The struck part should move | L4 (C47) |
+| 5.8 | Up fast, down slowly | Partly | Held 2 to 3 s | L3 (C41) |
+| 5.9 | Curled up on the floor | Met | The hands apart from the body; the head's cover "as if doing sit-ups" | L3 (C43) |
+| 5.10 | It breaks free of a hold | Partly | Not reviewed | The rest of M4 (C28, C29, C35) |
+| 6.1 | Everything rests on the floor | Met | | |
+| 6.2 | The lying pose is a person's | Not by the list: the fall's pose, mirrored, the knees 42 cm up | "It lies well" | Accepted |
+| 6.3 | It mends an awkward lie | Not | | Accepted |
+| 6.4 | Alive: breath, small motions, the eyes | Not: still 7.1 s | Breath alone, chosen of four | L1 (C51) |
+| 6.5 | A lifted arm comes down braked | Met: 0.33 s for free fall's 0.26 | | |
+| 6.6 | Heavy to move | Partly | | No work |
+| 6.7 | An answer to a light touch | Partly: none under the covers' thresholds | Not chosen | No work |
+| 6.8 | At a wall and furniture | No measure | | No work |
 
 ## Human reference figures
 

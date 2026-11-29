@@ -6,9 +6,11 @@ as a living person, and can be interacted with at every moment; both halves bind
 
 **Where things are:** requirements, milestones and the status in [`docs/PRD.md`](docs/PRD.md) ([Status](docs/PRD.md#status), at
 the top: the one place it is written); the order of work in [`docs/active-ragdoll.md`, section 8](docs/active-ragdoll.md#8-order-of-work-and-plan-of-parts)
-(the second architecture: authority, parts R1 to R10, where each part of the natural-body track went), its decisions in its
-section 10; criteria C1 to C26 and C28 to C40 with their human figures in [`docs/natural-body.md`](docs/natural-body.md) (C27 in
-`docs/active-ragdoll.md`); measurements in [`docs/testing.md`](docs/testing.md); the faster checks and their decisions 1 to 13 in
+(the second architecture: authority, parts R1 to R10, where each part of the natural-body track went, and **the living body, parts
+L1 to L8, which come next**: what the owner asked to see after reviewing the films on 29 November 2026), its decisions in its
+section 10; criteria C1 to C26 and C28 to C51 with their human figures in [`docs/natural-body.md`](docs/natural-body.md) (C27 in
+`docs/active-ragdoll.md`; C41 to C51 are the owner's of 29 November, beside the audit's 71 rows with what the owner's eye made of
+each); measurements in [`docs/testing.md`](docs/testing.md); the faster checks and their decisions 1 to 13 in
 [`docs/fast-checks.md`](docs/fast-checks.md). What each milestone and part built, by date, is in its section of `docs/PRD.md`. What has
 already bitten is in [`docs/pitfalls.md`](docs/pitfalls.md), by area: read the areas a part touches before its plan (the entries every
 part needs are at the end of this file).
@@ -25,7 +27,14 @@ their jumps of C25 put right; a look at who struck (92) and a fallen body that w
 tone while upright, built and kept at 0; R6's breath built at 0; after the owner's three sessions in the headset of 29 November
 (`docs/testing.md`), a refused command felt as two pulses and `give_hand` taken from the floor at any moment (decision 94); the suite
 230 of 231 (the pull along fails on purpose until R4; it expects the new behaviours to happen: the counts, the head's turn, the hands'
-gaps, decision 79's pull), 68 unit tests, baseline `vr29_offer`. Next the rest of M4, then R4. What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
+gaps, decision 79's pull), 68 unit tests, baseline `vr29_offer`. **On 29 November (midday), with no code changed,** the body was
+audited against a fuller list of what a living body does (71 rows: 24 met, 22 in part, 18 not), the owner looked at 57 films of it
+and said what reads as alive (FR-56 to FR-61, decisions 95 to 105, criteria C41 to C51), and **the living body, L1 to L8, was
+planned and placed before the rest of M4**: the breath of a lying body, the legs (a step from 30 N*s into the chest, a new baseline
+and the owner's push table), the palm on the struck place, a struck part that moves in every state, the fall onto both hands, a
+get-up without its starting jerk, the guard, the gate in the headset; the soft body, the authority down and variation are put off.
+**Next L1, then L2.** A part of it is passed by the owner's yes on a film of two halves, today's body and the new one; its figures
+only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
 Everything is driven from the command line. Do not rely on the Unreal Editor GUI.
@@ -121,7 +130,7 @@ touch must not be in that list, and the ones that are get explained in the part'
 | `Config/` | Engine and game settings. Physics timing lives in `DefaultEngine.ini`. |
 | `Config/Tuning/` | Every tunable number, as JSON: `body.json` (the character), `poses.json` (its poses, as joint angles), `effectors.json` (the hands and the foot), `tools.json` (the desktop tools and the headset); names, units and ways to change them in its `README.md`. |
 | `docs/` | `PRD.md` (plan), `fast-checks.md` (faster checks and runs, decided and audited on 27 November 2026: where the time of a run goes, requirements SP-0 to SP-12 in three stages, the owner's decisions 1 to 13, the audit's corrections; stage 1, SP-0 to SP-3, as built in section 11, stage 2's SP-6 and SP-4 in
-section 12), `active-ragdoll.md` (the second architecture of the active ragdoll, proposed on 26 November 2026: the audit, seven causes, what Euphoria and Epic's sample do, the design with its authority, FR-33 to FR-41, parts R1 to R10, the decisions in section 10; **section 8 is the one order of work of the project**, with where each part of the natural-body track went), `natural-body.md` (the natural-body track, proposed on 25 November 2026: what "natural" means in 26 criteria with human reference figures, and parts N1 to N9 with their design, scenarios, steps and how each ended; N1 is done, N8 A's head is the default body, four of N2's jump repairs are on, the rest is behind switches that are off; its order of work is replaced by the R parts), `testing.md` (repeatability policy, how the journal is kept, and measurements), `pitfalls.md` (what has already bitten, by area), `recon/` (an archive, not edited: the plans, patches and scripts the journal cites as `Saved\Recon`, kept since 26 November 2026 as the record of how a part was done, never as the current plan). |
+section 12), `active-ragdoll.md` (the second architecture of the active ragdoll, proposed on 26 November 2026: the audit, seven causes, what Euphoria and Epic's sample do, the design with its authority, FR-33 to FR-41, parts R1 to R10, the decisions in section 10; **section 8 is the one order of work of the project**, with where each part of the natural-body track went and, since 29 November 2026, the living body's parts L1 to L8 with where each open piece of R3 to R9 went), `natural-body.md` (the natural-body track, proposed on 25 November 2026: what "natural" means in 26 criteria with human reference figures, and parts N1 to N9 with their design, scenarios, steps and how each ended; N1 is done, N8 A's head is the default body, four of N2's jump repairs are on, the rest is behind switches that are off; its order of work is replaced by the R parts), `testing.md` (repeatability policy, how the journal is kept, and measurements), `pitfalls.md` (what has already bitten, by area), `recon/` (an archive, not edited: the plans, patches and scripts the journal cites as `Saved\Recon`, kept since 26 November 2026 as the record of how a part was done, never as the current plan). |
 
 ## Rules
 

@@ -13,6 +13,7 @@
 - **27 November:** [R2's hold, hit and start switched on](#r2s-hold-hit-and-start-switched-on-27-november-the-owners-decisions-32-35-and-36-after-the-videos); [R2, step 8: the motion library and the matcher](#r2-step-8-the-motion-library-and-the-matcher-27-november-behind-getupmatch-0); [R2's rest: the matcher switched on](#r2s-rest-the-matcher-switched-on-27-november-the-owners-decision-49); [R2, step 9: the roll by the body's own muscles](#r2-step-9-the-roll-by-the-bodys-own-muscles-27-november-the-owners-decision-50-behind-getuproll-0); [R2, step 10: the reference fitted to the floor and to the surface under the body](#r2-step-10-the-reference-fitted-to-the-floor-and-to-the-surface-under-the-body-27-november-behind-three-switches-0); [R2, step 11: dragged by the ankles and the wrists](#r2-step-11-dragged-by-the-ankles-and-the-wrists-27-november-decision-18-behind-getupdrag-0); [R2, step 12: the held arm while getting up](#r2-step-12-the-held-arm-while-getting-up-27-november-fr-43-decisions-19-and-48-behind-getuparm_answer-0); [R2's gate with everything on](#r2s-gate-with-everything-on-27-november); [R2's rest switched on](#r2s-rest-switched-on-27-november-the-owners-decisions-52-and-53); [R2's rest finished: a hand that follows a body, four scenarios, and the clip-following path taken out](#r2s-rest-finished-a-hand-that-follows-a-body-four-scenarios-and-the-clip-following-path-taken-out-27-november); [Faster checks, stage 1](#faster-checks-stage-1-sp-0-to-sp-3-of-docsfast-checksmd-27-november)
 - **The night of 27 to 28 November:** [R3: the fall as the references drive it, items a to f](#r3-the-fall-as-the-references-drive-it-items-a-to-f-27-to-28-november-the-night-the-owner-away-decision-54); [Faster checks, SP-6: the assets kept between jobs](#faster-checks-sp-6-the-assets-kept-between-jobs-28-november-0220-to-0300-the-owner-away); [Faster checks, SP-4: the pool, started by hand](#faster-checks-sp-4-the-pool-started-by-hand-28-november-0320-to-0345-the-owner-away)
 - **28 November:** [R10: the player told, fear, staying down, chance, the head covered](#r10-the-player-told-fear-staying-down-chance-the-head-covered-28-november-0515-to-0630-the-owner-away); [R10 switched on](#r10-switched-on-28-november-0955-to-1025-the-owners-decision-67-the-owner-away); [R3's decision 58 on the body with R10](#r3s-decision-58-on-the-body-with-r10-28-november-1024-to-1045-under-the-owners-delegation); [The controllers' face buttons for the commands](#the-controllers-face-buttons-for-the-commands-28-november-1005-to-1025-decision-42); [R10, step 3: the arbiter of limbs](#r10-step-3-the-arbiter-of-limbs-28-november-1045-to-1100); [R10, step 8's rest: the offered hand, `give_hand`](#r10-step-8s-rest-the-offered-hand-give_hand-28-november-1100-to-1130-decision-47-behind-behaviourgive_hand); [R10, step 7: the struggle, built and measured: it does not free the body within C25](#r10-step-7-the-struggle-built-and-measured-it-does-not-free-the-body-within-c25-28-november-1135-to-1155-behind-behaviourstruggle-0); [R10, step 9: FR-18 in the new phases, and R2's held arm placed as the catch](#r10-step-9-fr-18-in-the-new-phases-and-r2s-held-arm-placed-as-the-catch-28-november-1200-to-1215); [R10's gate, its automatic part](#r10s-gate-its-automatic-part-28-november-1215-to-1240-step-10); [A leg taken hold of is not covered](#a-leg-taken-hold-of-is-not-covered-28-november-1230-to-1300-behaviourprotect_held_leg-decision-73); [The struggle switched on](#the-struggle-switched-on-28-november-1255-to-1305-docsreconnight2struggle_onps1-not-taken); [C39's slow four: the cover let go after the reaction](#c39s-slow-four-the-cover-let-go-after-the-reaction-28-november-1315-to-1330-behaviourcommand_cover_react-decision-74); [The independent reading of the window's code](#the-independent-reading-of-the-windows-code-28-november-1220-to-1240); [The second reading](#the-second-reading-28-november-1327-to-1350-the-code-since-the-first-and-the-rest-of-the-diff-again); [The audit](#the-audit-28-november-1441-onward-the-owner-away)
+- **29 November:** [The audit against a fuller list of criteria and the owner's review](#the-audit-against-a-fuller-list-of-criteria-and-the-owners-review-29-november-midday)
 - [Known behaviour of the stock mannequin](#known-behaviour-of-the-stock-mannequin) (M0's).
 
 ## Policy
@@ -8390,6 +8391,95 @@ With the scenario's hand pulled up to 110 cm and held there 0.6 s more, the clip
 and the attempt was given up, and in one run the held arm's target turned over by 161 degrees (`upperarm_l`, C25's measure; the limit
 the give-hand scenarios hold is 110); let go at 80 cm, the body stood at once. Decision 47's helped arm follows the player's hand
 wherever it is: what a person in the headset does (walk along, or stand and hold) is to be seen.
+
+### The audit against a fuller list of criteria and the owner's review (29 November, midday)
+
+10:50 to 13:30, the owner present, no code changed (the code of commit `fb93c07`). The owner asked what a natural body is, then for
+an audit of the body against that list, then for the engine to be run, and looked at the films. The list (71 rows, with what was
+measured, the owner's word and where each row went) is in [`docs/natural-body.md`, "The audit of 29 November
+2026"](natural-body.md#the-audit-of-29-november-2026-every-row-what-was-measured-and-where-it-went); the decisions are 95 to 105 of
+`docs/active-ragdoll.md`, section 10; the plan that came of it is its parts L1 to L8. The films with their figures:
+https://claude.ai/artifact/XoDrurLogQPQ85ynAz8KPf. The scripts: `docs/recon/living/` (`make_films.py` writes the scenario files and
+the list of films under `Saved\Recon\living`, `measure.py` reads the traces, `r3_pairs.py`, `make_r3.py` and `make_strong.py` the fall's
+variants, `build_page.py` the page, `contact.py` a small sheet of chosen frames); the runs `Saved\Films\au_*`,
+`Saved\Checks\audit_29nov`, `Saved\Checks\audit_delay`, `Saved\Natural\checks_audit_29nov`.
+
+**How it was measured.** A film writes `trace.json` as a run does; with `checkpoint_interval_s` of one or two frames in a scenario
+file it has every body's place and turn in every frame, and what a body part did (when it first moved, how far, the knees' and
+elbows' angles, a hand's speed) is read from it with no new code. The blows by place are impulses at a body's centre of mass at 3.0 s
+(a limb's over 0.05 s), four of them the player's kicking foot; the falls are the knockdowns' own scenario files.
+
+**The count.** Of the 71 rows: 24 met, 22 met in part, 18 not met, 4 built and off in the files, 3 with no measure: 51% counting a
+part as a half, 35% counting only what is met. The scorecard on this code is the morning's (6 criteria within their limits, 11
+outside, 9 not judged), the push matrix 160 of 160, the knockdowns 8 of 8.
+
+**The stance** (13 s, `au_stand`): the feet moved 0.02 cm in 10 s; the knees 0.8 degrees, the elbows 14 and 16; the hands mirror
+each other to a millimetre (25.2 cm either side of the pelvis); the left foot carries 0.47 of the weight (0.42 to 0.52) and the
+weight never goes over; a hand travels 5 cm, the head 4, the pelvis 1.
+
+**Blows by place** (the body stands in all but the last two). "Past the chest" is how much further than the chest the head went along
+the blow.
+
+| Blow | What the body did | Figures |
+| --- | --- | --- |
+| Face from the front, 20 N*s | Flinch, a hand to the face, a look; no step | The head moves at 0.011 s, the chest at 0.056, the pelvis at 0.111; the head 20.6 cm, 13.0 past the chest |
+| Jaw from the right, 20 | The same, but the **left** hand goes up (158 cm; the right stays) | The head 15.1 cm, 11.3 past the chest. The hand is chosen 0.15 s after the hit by which shoulder is nearer the struck side of the head, and the head has swung 15 cm away by then |
+| Back of the head, 20 | Flinch, a look; no hand (a blow from behind is left out in the code) | The head 19.5 cm forward |
+| Chest, 30 | Leans back and returns; no step | Pelvis 9.4, chest 16.2, head 29.0 cm; a hand starts 0.045 s after the chest; the arm goes out 31 degrees and comes back over about 3 s with no swing |
+| Chest, 80 | Three steps (two recovery), the first lifted at 0.033 s | Chest 32.5 cm; the body ends 6.4 cm from where it stood (the feet 5 and 8 cm back) |
+| Belly, 50 | Doubled over, both hands toward the belly, two recovery steps | The head 30 cm ahead of the chest at 0.78 s; knees to 55 degrees |
+| Side, 40; small of the back, 40 | Flinch and a look; no step | Pelvis, chest and head go 9 to 12 cm together (side); 8.9, 12.2 and 23.1 cm (small of the back) |
+| Between the shoulder blades, 40 | Flinch and a look; no step | Chest 17.7 cm, head 28.5 |
+| Groin, 50 | As the belly | Knees to 54 degrees |
+| Shoulder, 20; forearm, 10; hand, 5 | Flinch and a look (the hand's blow is under the flinch's 5 N*s: nothing) | The chest turns 4.7 degrees and comes back (shoulder); the forearm goes 17.0 cm, the hand 20.5, the pelvis 1.3 and 0.4 |
+| Thigh from the front, 60; from outside, 60; from behind, 40 | Two recovery steps by the other foot (front), a step at 0.79 s (outside), none (behind) | The knee bends 7 degrees at the blow from behind |
+| A kick under the knee from behind | One step, no regroup | The knee bends 17.5 degrees; the body turns 25 degrees and stays; the feet end 38.5 cm apart, 36.8 fore and aft |
+| A kick at the ankle from outside; from behind | One recovery step; two | The foot goes 26 cm and the whole body with it; from behind the foot 48 cm, the other knee gives to 58 degrees, the pelvis sinks 10 cm |
+| A kick at the shin from the front | Nine steps in 2 s, eight of them recovery; still staggering 4 s later | The feet end 35 cm apart, 30 fore and aft; knees to 85 degrees |
+| Head, 50, from the front; from the right | Knocked down | The head meets the floor first, 0.67 s into the fall, at 4.73 m/s; a hand only at 1.74 s (front). The pelvis first, the head at 3.88 m/s (right) |
+
+**Falls** (the time is from the blow or the hands' first touch).
+
+| Fall | First on the floor | Head | Pelvis | Knees as the trunk lands |
+| --- | --- | --- | --- | --- |
+| By a blow of 200 N*s, backward (three ways) | The pelvis at 0.44 to 0.53 s; no hand | Not touched straight back; laid down at 0.38 and 0.58 m/s on the two diagonals | 3.16 to 3.28 m/s | 54 to 91 degrees |
+| By a blow, forward | A forearm at 0.57 s | Not touched | 0.02 | 47 and 51 |
+| By a blow, to a side (two) | A hand at 0.58 s | Struck at 1.27 and 1.71 m/s | 2.2 | 50 to 64 |
+| By a blow, forward and to a side (two) | A hand at 0.70 s | Struck at 2.78 and 3.00 m/s | - | 58 |
+| By two hands, forward (three ways) | A hand at 0.44 to 0.49 s | Struck at 3.88 to 4.16 m/s in all three | - | 56 to 62 |
+| By two hands, backward (three ways) | A forearm or the chest at 0.46 to 0.51 s | Not struck | 2.12 to 3.33 m/s | 82 to 90 |
+| By two hands, to a side (two) | Stands, with steps | | | |
+
+**The get-up** (`au_getup_back`, `_front`, `_side`): the body lies 1.6 to 2.0 s and only settles (the hands 0 to 4 cm, the head up to
+2 cm); from the back and the front the head rises first (5 cm up at 0.94 and 0.30 s, the pelvis at 1.41 and 1.50), from a side the
+roll comes first; 3.2 s (2.4 from a side) with 1.08 to 1.25 body weights from the world; after Standing one step of 14 to 27 cm and
+rest 1.4 to 1.6 s later. **Its start:** the pose goes from the lying one to the clip's first over `getup.start_blend_s` 0.3: from
+the back both elbows go from 39 to 88 degrees in 0.2 s, the hands travel 23 to 30 cm, a hand reaches 1.4 to 2.6 m/s, a target turns
+30 to 47 degrees in a frame; the owner sees it as a jerk in all three ("as if an animation is switched on").
+
+**On the floor.** After a fall backward the body is still for 7.1 s without a break (the run's end); knees 97 and 97 degrees, elbows
+35 and 35, hips 46 and 46 (the fall's pose, mirrored); the knees 42 cm over the floor. A touch of 4 N*s on a forearm moves it 3.3 cm
+and it stays there; 6 N*s on the head turns it 12 degrees and it comes back; 15 N*s on a shin is told as a hit and changes no
+target. An arm lifted 34 cm by the forearm and let go comes down in 0.33 s (0.26 in free fall) at 1.31 m/s at most (2.55).
+With `behaviour.breath` 1 and `breath_after_s` 1.0 no stretch of stillness is left (the film `au_breath_on` beside `au_breath_off`).
+
+**Covers and the guard** (the suite's scenarios, filmed): lying, the head covered in 0.52 s, the trunk in 0.43 to 0.52, the groin in
+0.47 to 0.50 (the hands 8.8 cm from the place), a leg by one hand in 0.17 s (the other 18.8 cm away); the trunk's and the groin's
+test blows go straight down into the floor, so the struck part cannot be seen to move. With the gaze, the anticipation and the guard
+switched on by `-Tune`: one forearm before a hand that hovers at the face; a brace 0.08 s before a fast hand lands.
+
+**The trials the owner looked at, by tuning alone** (films side by side, the left half today's body).
+
+| Trial | What was measured | The owner's word |
+| --- | --- | --- |
+| R3's variant A (`fall.catch`, `arm_curve`, `head`, `palms`) on seven falls forward and to a side | The head no longer strikes in six (0.16 to 0.19 m/s for 1.3 to 4.2); forward by two hands it strikes harder (5.38 m/s for 3.88, the elbows straight). `fall.turn` added to the four falls by a blow changes nothing: it is for falls forward and backward that lean to a side | "The falls hardly differ; I did not see even an attempt to soften the fall with the arms" |
+| The same with the catching arms eight times as stiff, the hand at 0.75 of the arm's length, and on one fall `thresholds.fall_tilt_deg` 20 | Forward by two hands the trunk stays off the floor until 0.96 s (0.56), the head still strikes (4.67 m/s); forward and to a side the elbows are bent 88 to 102 degrees at the touch and the head does not strike; to a side the fall begins 0.08 s after the blow (0.43). The muscles add 69 to 109 J (the limit is 40) | Forward: "the elbows bend very unnaturally, in life one could break one's arms". Forward and to a side: "better already". To a side: "better, but the body should turn a little toward the fall and soften it with both hands" |
+| A person's delays (`reactions.reflex_delay_s` 0.09, `balance.decision_s` 0.15) on a push of 30 N*s into the chest | Two steps back, the first at 0.18 s (none today); at 80 N*s the first step at 0.10 s (0.033) | "Almost; but instead of going back to where it stood, the right foot should make a half-step back after the left" |
+| The same delays on the push matrix and the knockdowns | 160 of 160 by M3's rules; at 30 N*s a step only for the push straight back at the chest (36 stand, 4 step); at 80 N*s 10 stand, 22 step, 8 fall; two of eight knockdowns rest after more than 3 s (3.83 at most) | - |
+| The breath on the floor | Above | Chosen: "breath, as on the film" |
+
+A person's soft arms and neck (12 and 24 N*m/rad) were filmed beside these and not judged: the question as put was not clear to
+the owner, and softness is left out of the plan (decision 103).
 
 ## Known behaviour of the stock mannequin
 
