@@ -225,4 +225,5 @@ looked at before a behaviour is called natural.
   kicks (still reaches as it falls). 07:06 to 07:08 the head's turn measured (`look_turn_max_deg`, `watch_turn_max_deg`; build, the suite
   with `w5_fix4`'s hashes) and expected by `hit_head_30_stands` and `protect_near_lying` (at least 20 degrees; 35.2 and 35.9). 07:09
   committed, `7434795`. 07:09 to 07:12 the holding hands' closest gaps to their points measured (7.4 to 10.8 cm; build, the suite with
-  `w5_fix4`'s hashes, 68 tests) and expected (at most 15 cm).
+  `w5_fix4`'s hashes, 68 tests) and expected (at most 15 cm). 07:12 committed, `cc0502d`. 07:13 the curl's cover expected
+  (`e54e7c0`); 07:14 decision 79's effect expected by `getup_hit_strong` (`a1f7ca4`); 07:15 the stand with movable furniture, 50 of 50.

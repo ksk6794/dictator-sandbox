@@ -8254,6 +8254,8 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   cm from it, and now expects the trunk's cover with both within 5 cm (all four expectations fail with `behaviour.belly_curl` 0).
   Decision 79's effect expected too: `getup_hit_strong` now holds the world's pull on the falling body after the covering blow to at most
   0.1 body weights (0 at level 1; 2.53 with `getup.strict_release` 0, which fails it).
+- **The stand with movable furniture around the falls on the window's last set** (`getup-stand.ps1 -PropsFile
+  Tools\stand_furniture_props.json -Only floor -Floor 50`): 50 of 50 end standing, 48 at the first attempt.
 - **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
   window switched things on: 1270 runs and files with the same hashes, 496 changed, 3 missing (the belly punch renamed, in the suite, the
   scorecard's set and the check set), 13 new (the five grab scenarios of M4 and their copies); every tool's verdict OK, the same in 19 of
