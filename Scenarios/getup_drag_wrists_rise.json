@@ -54,6 +54,7 @@
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "hand_l",
+      "follow_bone_s": 0.17,
       "path": [
         {
           "t": 0.0,
@@ -125,6 +126,7 @@
       "type": "effector",
       "effector": "hand_right",
       "at_bone": "hand_r",
+      "follow_bone_s": 0.17,
       "path": [
         {
           "t": 0.0,
