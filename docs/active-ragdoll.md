@@ -559,6 +559,15 @@ One part, one new baseline, because every table moves with it.
   0.32 s); a kick at a leg is stood when weak and fells when strong by the mechanics (C30). The pull table and the sweep table made in
   M4's rest are new tables of this part with the push matrix's. "The fall decided by a pose" above is what lets a moderate blow into the
   groin or the solar plexus bend the body without felling it (C38).
+- **What the fifth window found for the rest of this part** (`docs/testing.md`, the fifth window's section): the weight carried as
+  feed-forward on today's body fails the same scenarios as N2's of 25 November (the legs five: the anchor's shift after steps, the foot
+  placed under a pinned pelvis, a get-up among furniture, a punch counted twice; the arms three: a fall onto a box slow to rest, a box's
+  lift); a person's neck while upright (`tone.upright_only`, built) shows nowhere because the brace takes it back at a hit, and relaxed
+  arms raise the head's speed at the floor in falls by blows (C16); C29's pull along lands its steps 20 to 43 cm short while the
+  capture point runs away, and a larger tilt allowed only moves the fall to the pelvis's height: a gait under a pull, not a setting;
+  the largest command jumps under a person's hands (516 to 680 N*m in the owner's recordings, the same with the window's switches off)
+  are at step landings, with the swing's stiffness already eased in and out. R7's authority comes down only after this part (the carry's
+  caps at 1.5 and 1.0 body weights cost first attempts and the get-up's form).
 - **Gate:** the owner's look in the headset: is it softer, does it still stand, does it read as slower than a person.
 
 ### R5. Reactions from recorded people

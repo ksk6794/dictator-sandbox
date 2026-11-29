@@ -8198,6 +8198,9 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   seeds 150 and 143, with a viewer 150 and 93, pressed 149 and 91, held by one hand 149 and 33, by two 148, the knockdowns by hand as
   before. Baseline `w5_fix2`.
 - **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
+- **The commands with a viewer near on the session's set** (`getup-seeds.ps1 -Near 70 -CommandAtS 3`, `w5_c39`, the lying body watching
+  the viewer): 150 of 150 stand; on every seed no attempt begun afraid with the viewer near (C33: 0), all 50 lie covered, `get_up` told 3 s
+  after the viewer came answered done by all 50, the first motion after it 0.30 s in the median and at most (C39: 0.2 to 1.0 s).
 - **R7's first question: how much of the world's pull the led get-up needs** (the stand on three seeds with `-Tune`, nothing changed in
   the files). On the files (`checks_w5_fix2`): 150 of 150, 143 at the first attempt, the world's pull while getting up 1.12 body weights
   in the mean (C2's limit 0.10), C19 12 of 162 attempts given up (7.4%) and no pose held over 1.0 s, C27 within 45 degrees and 30 cm in
@@ -8206,6 +8209,11 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   spring at 200 N/m a kg instead of 400 (`carry_n_per_m_per_kg`): 149 and 134, the pull 0.86, C19 15.7%, eleven poses held over a second.
   Each step down of the world's share costs first attempts and the get-up's form while the muscles stay as they are: R7's authority comes
   down after R4's legs carry more, as its plan has it. Nothing taken.
+- **N2's weight carried as feed-forward, on today's body** (`suite.ps1 -Tune`, nothing changed in the files). The legs' share at 1
+  (`w5_r4_wlegs`): 5 of 225 fail, `measure_cop` (N1's answer, on purpose), `pose_foot_place`, `stand_foot_moved` (the anchor shifted 2.9
+  cm), `room_movable_fall_gets_up` (ends lying) and `strike_punch_shoulder` (two hits counted); the arms' share at 1 (`w5_r4_warms`): 3,
+  `measure_arm_held_out` (on purpose), `prop_fall_on_box` (at rest after 6.3 s) and `prop_lift_box` (683 N in the grab). The same picture
+  as N2's of 25 November on the body before the head: the weight's step of R4 is still a part of its own.
 - **The desktop's verbs, as they are** (M4's part 5): the hands tool makes them by composition (a click sends a hand to the crosshair, G
   holds the hands open, a hand that closes on the body holds it, and the camera's move drags or yanks with it); the grab's demo (`play.ps1
   -Demo -Grab`) takes hold, pulls and lets go. Not built: the verb table's slap key, the punch's wind-up, the push key, and walking on the

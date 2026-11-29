@@ -192,3 +192,5 @@ looked at before a behaviour is called natural.
 - 05:06 to 05:12 the step landings' strengths read (eased in and out already: the jumps are R4's sorting of N2's); the ten-minute stand
   on the session's set (passes); the desktop's verbs read as they are and written down; R7's first question on the stand of three seeds
   (the carry's caps at 1.5 and 1.0, its spring at 200): every step down of the world's share costs first attempts and form; nothing taken.
+  05:13 committed, `dfe73c4`. 05:13 to 05:16 N2's weight share on today's suite (legs: five fail, arms: three; as on 25 November).
+  05:17 the commands with a viewer near on three seeds (C33 0, C39 0.30 s). 05:19 R4's section given what the window found.
