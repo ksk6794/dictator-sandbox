@@ -1883,10 +1883,10 @@ private:
 	void StopGuard();
 	/**
 	 * R5, C37 (behaviour.face_hold): a hand held to the face after a moderate blow to it: when it is due (-1 none), the way the blow came
-	 * from (level and unit as it landed, kept in the head's frame), its size, which hand (-1 none), until when, whether placed, where its point was last, and how many so far.
+	 * from (level and unit in the world as it landed; zero for none), its size, which hand (-1 none), until when, whether placed, where its point was last, and how many so far.
 	 */
 	double FaceHoldDueS = -1.0;
-	FVector FaceHoldFromLocal = FVector::ZeroVector;
+	FVector FaceHoldFrom = FVector::ZeroVector;
 	double FaceHoldNs = 0.0;
 	int32 FaceHoldSide = -1;
 	double FaceHoldUntilS = -1.0;
@@ -1915,7 +1915,7 @@ private:
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
 	int32 BellyCurls = 0;
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
-	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false);
+	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
 	void UpdatePerception(double DeltaTime);
 	bool bFallAiming = false;
 	FVector2D FallWayNow = FVector2D::ZeroVector;

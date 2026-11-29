@@ -135,4 +135,12 @@ looked at before a behaviour is called natural.
   a sheet looked at (onto its side, curled, arms over the trunk); the kicks' rest limit raised to 6 s. 01:46 to 01:57 measured on
   (`w5_r5c1`): only the two kicks move. 01:58 switched on (decision 91); the suite 224 of 225, two moved; baseline `w5_r5c`; film pair
   `w5_r5_curl`. C29 looked at again in the stepping code (`RequestStep`, `PlanStep`): a gait that follows a pull is a part's work, not a
-  setting; left for R4's legs.
+  setting; left for R4's legs. 02:00 committed, `5c0e2cd`.
+- 02:00 to 02:13 R6's breath given a delay (`behaviour.breath_after_s`, in the files 0); sweep `w5_r6_breath3` (0, 2.5, 4 s); measured
+  with 2.5 s (`w5_r6b2`, the check set and `stands.ps1`): the suite 224 of 225, three more held bodies stay down; the breath kept at 0.
+- 02:13 to 02:22 C25 read run by run over the suite: the face hold had brought an arm's target turned 160 degrees in a frame and the
+  belly hold a command jump of 583 N*m (decision 15 bounds it at 439). Put right together (no face hold from behind, the nearer hand, the
+  side in the world, the elbow about its own axis, the belly's blend 0.5 s); sweep `w5_jumps`, `w5_jumps2`; the check set `w5_holdsfix`:
+  the nine scenarios of the holds move and nothing else, the largest jump 439 and step 94.1 as before the holds; a sheet of the belly
+  punch looked at. 02:24 the stands on three seeds running; the code comments that named a single cause made to say what was measured.
+  02:30 the stands as at `w5_r5c1`; build, 68 tests, the suite 224 of 225 with the same nine moved; baseline `w5_r5d`; links OK.

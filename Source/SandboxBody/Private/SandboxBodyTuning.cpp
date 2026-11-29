@@ -149,6 +149,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
 		Visitor(FString(TEXT("behaviour.breath_settle_s")), Tuning.Behaviour.BreathSettleS);
 		Visitor(FString(TEXT("behaviour.breath_in_s")), Tuning.Behaviour.BreathInS);
+		Visitor(FString(TEXT("behaviour.breath_after_s")), Tuning.Behaviour.BreathAfterS);
 		Visitor(FString(TEXT("behaviour.face_hold")), Tuning.Behaviour.FaceHold);
 		Visitor(FString(TEXT("behaviour.face_hold_from_ns")), Tuning.Behaviour.FaceHoldFromNs);
 		Visitor(FString(TEXT("behaviour.face_hold_delay_s")), Tuning.Behaviour.FaceHoldDelayS);
@@ -769,6 +770,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.BreathEffortPerMin, 90.0, TEXT("behaviour"), TEXT("breath_effort_per_min"), OutError) ||
 		!CheckRange(Behaviour.BreathSettleS, 600.0, TEXT("behaviour"), TEXT("breath_settle_s"), OutError) ||
 		!CheckRange(Behaviour.BreathInS, 10.0, TEXT("behaviour"), TEXT("breath_in_s"), OutError) ||
+		!CheckRange(Behaviour.BreathAfterS, 60.0, TEXT("behaviour"), TEXT("breath_after_s"), OutError) ||
 		!CheckRange(Behaviour.FaceHold, 1.0, TEXT("behaviour"), TEXT("face_hold"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldFromNs, 1000.0, TEXT("behaviour"), TEXT("face_hold_from_ns"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldDelayS, 2.0, TEXT("behaviour"), TEXT("face_hold_delay_s"), OutError) ||

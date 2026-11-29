@@ -8088,6 +8088,29 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   rest after 3.22 s against its 3 s (the breath's motion read as unrest); the stand 150 and 140 at the first attempt (143); pressed 147
   and 86 (149, 91); held by one hand 148 (149); by two 146 (148); the rest as at 0. Kept at 0: the get-ups lose a few first attempts and
   the rest's reading, and the look is the owner's (`Sandbox.Tune behaviour.breath=1` in a session).
+- **The holds' jumps put right (decisions 89 and 90, after decision 91).** C25 over the whole suite, read run by run: the face hold had
+  brought an arm's target turned 160 degrees in one frame (`effector_hit_head` 12.2 degrees before it, 159.5 after; `perceive_hand_behind`
+  4.0 and 160.4; baseline `w5_r5f`), and the belly hold a command jump of 583 N*m at the right foot in `strike_punch_torso` (189 before;
+  baseline `w5_r5b`), which decision 15 does not allow (439 N*m the largest before the window's holds). Four changes, measured together and
+  not one by one: no face hold for a blow from behind (the blow along the trunk's forward by more than 0.3), only the nearer hand holds
+  the face (none if it is busy), the struck side kept in the world as it landed (the reading's eighth finding had it in the head's frame),
+  and both holds bend the elbow about its own anatomical axis as R3's catch and the offered hand do; with them the belly hold's blend
+  `behaviour.belly_hold_blend_s` 0.25 to 0.5 (sweep `w5_jumps`: the blend alone took `strike_punch_torso` from 583 to 189 N*m, the hands
+  closer together 220). After them (`w5_holdsfix`): `effector_hit_head` 15.0 degrees and 146 N*m, `perceive_hand_behind` 4.0 and 21 (not
+  held: its blow comes from behind), `strike_punch_torso` 189; over the suite the largest jump 439 N*m and the largest target step 94.1
+  degrees, as before the holds. The suite moves the nine scenarios of the two holds alone (`effector_hit_head`, `fear_threat_rises`,
+  `hit_head_30_stands`, `perceive_hand_behind`, `perceive_hand_front`, `strike_kick_torso`, `strike_kick_torso_through_falls`,
+  `strike_punch_belly_steps`, `strike_punch_torso`), all pass, steps as before; the push matrix, the knockdowns, the 93 pulls, the
+  compliance table, the scorecard (5 within) and the stand on three seeds (150 of 150, 143 at the first attempt) as at `w5_r5c`. A sheet
+  of `strike_punch_belly_steps` (quarter, 3.3 to 6.5 s): both hands at the belly, doubled over, upright by 6.5 s. Baseline `w5_r5d`.
+- **R6's breath only after the body has lain a while (`behaviour.breath_after_s`, at 0 with the breath).** The breath came in at once and
+  was read as unrest: `fall_catch_forward` failed its rest. Sweep `w5_r6_breath3` (five falls; C18's longest stillness while lying): at 0
+  s the four falls are never still for a second and `fall_catch_forward` fails; at 2.5 s the same with `fall_catch_forward` passing (still
+  1.07 s); at 4 s the falls still 1.5 s (over C18's 1.0). With 2.5 s (`w5_r6b2`, the check set and `stands.ps1`): the suite 224 of 225 (71
+  scenarios moved, every one that lies over 2.5 s), every tool passes, the stand 150 of 150 with 142 at the first attempt (143 without),
+  with a viewer near 149 and 93 (150 and 92 without the breath, `w5_r5c1`), pressed 149 and 90 (149, 91), held by one hand 146 (149), by
+  two 147 (148). Kept at 0 with its delay in the files at 0: three more held bodies stay down and the look is the owner's
+  (`-Tune "behaviour.breath=1,behaviour.breath_after_s=2.5"`).
 - **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
   when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
   `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s

@@ -1003,6 +1003,8 @@ struct FSandboxBehaviourTuning
 	double BreathEffortPerMin = 0.0;
 	double BreathSettleS = 0.0;
 	double BreathInS = 0.0;
+	/** How long the body has lain before its breath comes in, s (0: at once). */
+	double BreathAfterS = 0.0;
 	/**
 	 * R5, C37 (FR-55: "at a moderate blow to the face, when there is no fall, it briefly takes hold of its face"): 1: a hit on the head of
 	 * face_hold_from_ns or more in one contact (below reactions.knockdown_head_ns, which fells it) on a body that stays upright is held, after
