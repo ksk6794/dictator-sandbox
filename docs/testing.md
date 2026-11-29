@@ -8317,6 +8317,31 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   had 0, 0 and 1): every hash of the suite kept (the same run as the struggle's: no other scenario moved); 68 tests with `ChainHolds`'s
   falloff cases taken out.
 
+### The session in the headset of 29 November (morning, 10:02 to 10:09; seven recordings in `Saved\Recordings\vr_29nov`, `_2` to `_7`)
+
+The first on the fifth window's set (decisions 79 to 93 on), started by the owner with the session page's command (`play.ps1 -VR`,
+recorded, 900 s at most) and ended by the owner after 6 minutes. Read from the session's own log, kept beside the first recording as
+`session_run.log`: the replays are not the session (`recording-report.ps1` on the seven: each ends 13 to 172 cm from where the session
+did, as `vr_check3`'s).
+
+- **The session:** 33,541 frames, 89.9 a second in every ten seconds but the first (87.2); both controllers tracked in every frame, none
+  lost; seven takes (six new ones made in the headset). The stick walked the player 37.9 m at 1.40 m/s at most, 35 snap turns, the
+  player's body held back in 54 frames, the view darkened fully at the most.
+- **What the body did:** 88 looks at the player's head (decision 92); 19 hands to the face (89); doubled over 10 times by blows into the
+  belly of 41 to 110 N*s, of fists and kicks; 9 falls: 6 by the trunk's tilt (35.4 to 36.1 degrees, 35 allowed; four with the player's
+  hands on the head or a shoulder, one after a kick, one after a blow) and 3 knocked down by blows on the head of 36.0, 38.3 and 41.5 N*s;
+  6 get-ups, in 3.2 to 4.1 s; the fallen body watched the player 9 times (93); a get-up turned back in fear with the player 59 cm away; one
+  struggle when both hands dragged it by the calf (72). The commands by A and B, `get_up` three times and `stop` once, all answered;
+  `give_hand` not once: the X button's click never reached the input in the session, its touch did. 39 kicks by Y (84): 21 at a body
+  (up to 110 N*s into the belly; six on the lying body's head of 25 to 65 N*s in 4 s, each covered), 18 at what the head looked at with
+  no body there.
+- **To look at:** in the last take, hits of 5.0 to 6.5 N*s on a thigh, the pelvis and a hand every 0.4 s for 6 s, each a flinch (12):
+  by the replay most likely the player's body leaning against the character, which a hit's threshold takes for blows. Nine kicks into
+  the trunk of 60 to 96 N*s in 4 s kept the body standing (it staggered and doubled over each time). The log does not tell of the
+  hands at the belly and the curl (a run's metrics count them, a session writes no metrics): with the owner's word only.
+
+The owner's answers: to come.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
