@@ -1907,6 +1907,13 @@ private:
 	FVector BellyHoldPointCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	int32 BellyHolds = 0;
 	void UpdateBellyHold();
+	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard, where, and how many. */
+	bool bBellyCurlPending = false;
+	double BellyCurlS = -1.0;
+	double BellyCurlNs = 0.0;
+	FName BellyCurlBone;
+	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
+	int32 BellyCurls = 0;
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false);
 	void UpdatePerception(double DeltaTime);

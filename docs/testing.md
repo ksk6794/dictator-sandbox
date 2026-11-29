@@ -8057,6 +8057,15 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   scorecard (5 within) and every stand on three seeds as without it. Switched on: the four doubling scenarios move
   (`strike_kick_torso`, `_through_falls`, `strike_punch_belly_steps`, `strike_punch_torso`); baseline `w5_r5b`. Film pair
   `Saved\Films\w5_r5_belly\pair.mp4` (quarter camera, 0 on the left).
+- **C38's strong half: felled by a strong blow into the belly, the body curls up covering it (`behaviour.belly_curl`, decision 91).** A
+  blow of 100 N*s or more (the body's own sum of one contact, decision 43) into the belly or the groin of an upright body: if it comes to
+  lie within 4 s, it begins R10's cover of the trunk there (of the groin for the pelvis struck from the front). Sweep `w5_r5_curl`: the
+  kicks into the belly (119.6 and 166.2 N*s) cover the trunk as they lie (at 4.46 and 4.19 s, until 3 s later), the punches (76 and 79
+  N*s) do not fall and are not touched; both kicks then come to rest after 5.4 and 5.2 s against their 3 s (the curl is a motion asked
+  for after the landing; their limit raised to 6 s). A sheet of `strike_kick_torso` (side, 3.1 to 8 s): thrown back sitting, on its back
+  with the knees up, then onto its side curled with the arms over the trunk. Measured on (`w5_r5c1`): the suite 224 of 225 with only the two
+  kicks moved, every tool, the scorecard and every stand on three seeds as without it. Switched on; baseline `w5_r5c`. Film pair
+  `Saved\Films\w5_r5_curl\pair.mp4` (side camera, 0 on the left).
 - **The independent reading of the window's code to `095efcc`** (the code, not the account; eight findings, put right but where said):
   (1) the take's first frame fed the locomotion the old player's body, pressed where the player walked from, which could pull the new
   body through the new character: that frame now has no body; (2) the guard and the face hold could take one arm in a session with

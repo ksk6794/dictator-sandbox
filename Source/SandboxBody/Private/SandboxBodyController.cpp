@@ -6644,6 +6644,17 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			BellyHitNs += HitNs.Size();
 			MaxBellyHitNs = FMath::Max(MaxBellyHitNs, BellyHitNs);
 			const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+			// R5/R10, C38's strong half (behaviour.belly_curl; FR-54): a blow of belly_curl_from_ns or more into the belly or the groin of an
+			// upright body: once it lies, it curls up covering the struck place (R10's cover of the trunk or the groin).
+			if (Tuning.Behaviour.BellyCurl > 0.5 && !bBellyCurlPending && bUpright && BellyHitNs >= Tuning.Behaviour.BellyCurlFromNs)
+			{
+				static const FName PelvisBone(TEXT("pelvis"));
+				bBellyCurlPending = true;
+				BellyCurlS = ElapsedS;
+				BellyCurlNs = BellyHitNs;
+				BellyCurlBone = FrameBone;
+				BellyCurlPlace = FrameBone == PelvisBone && IsFromFront(HitNs) ? ECoverPlace::Groin : ECoverPlace::Trunk;
+			}
 			if (Reactions.DoubleOverNs > 0.0 && !bBellyDoubled && bUpright && BellyHitNs >= Reactions.DoubleOverNs)
 			{
 				bBellyDoubled = true;
@@ -8655,6 +8666,21 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (bBellyHoldOn)
 	{
 		UpdateBellyHold();
+	}
+	// C38's strong half (behaviour.belly_curl): felled by a strong blow into the belly or the groin, the body curls up covering the struck
+	// place as it comes to lie; a body that did not go down within belly_curl_wait_s forgets it.
+	if (bBellyCurlPending)
+	{
+		if (State == ESandboxBodyState::Lying && Tuning.Behaviour.Protect > 0.5)
+		{
+			bBellyCurlPending = false;
+			++BellyCurls;
+			StartCover(BellyCurlPlace, BellyCurlNs, BellyCurlBone, 0.0);
+		}
+		else if (ElapsedS - BellyCurlS > Tuning.Behaviour.BellyCurlWaitS || State == ESandboxBodyState::GetUp || Tuning.Behaviour.BellyCurl <= 0.5)
+		{
+			bBellyCurlPending = false;
+		}
 	}
 	// R2, step 10 (getup.fit_free_z): which bodies touched the world in the last step, kept for the carry before the impulses are cleared.
 	if (Tuning.GetUp.FitFreeZ > 0.5)

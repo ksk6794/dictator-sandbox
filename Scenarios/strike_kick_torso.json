@@ -69,7 +69,7 @@
     "max_effector_penetration_cm": 1,
     "double_overs": 1,
     "max_energy_gain_j": 40,
-    "max_rest_after_fall_s": 3,
+    "max_rest_after_fall_s": 6,
     "max_body_penetration_cm": 2.0,
     "knockdowns": 0
   }

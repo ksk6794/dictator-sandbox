@@ -128,4 +128,11 @@ looked at before a behaviour is called natural.
   without the old body, the guard and the face hold apart, the headset foot and an unseen hand at a take, the energy watch awake through
   light holds, the tilt allowance forward only, the breath's fade, the face hold's side in the head's frame. 01:36 build OK, 68 tests; the
   suite against `w5_r5f`: the five face-hold scenarios move and nothing else; baseline `w5_fix`. 01:39 the belly hold switched on
-  (decision 90; `strike_punch_torso`'s limit 10): four doubling scenarios move; baseline `w5_r5b`; film pair `w5_r5_belly`.
+  (decision 90; `strike_punch_torso`'s limit 10): four doubling scenarios move; baseline `w5_r5b`; film pair `w5_r5_belly`. 01:43
+  committed, `8e6579b`.
+- 01:43 to 01:46 C38's strong half written (`behaviour.belly_curl`: felled by 100 N*s or more into the belly, it begins R10's cover of
+  the trunk or the groin as it lies); build; sweep `w5_r5_curl`: both kicks into the belly cover as they lie and rest after 5.2 to 5.4 s;
+  a sheet looked at (onto its side, curled, arms over the trunk); the kicks' rest limit raised to 6 s. 01:46 to 01:57 measured on
+  (`w5_r5c1`): only the two kicks move. 01:58 switched on (decision 91); the suite 224 of 225, two moved; baseline `w5_r5c`; film pair
+  `w5_r5_curl`. C29 looked at again in the stepping code (`RequestStep`, `PlanStep`): a gait that follows a pull is a part's work, not a
+  setting; left for R4's legs.

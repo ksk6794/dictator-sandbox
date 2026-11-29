@@ -159,6 +159,9 @@ namespace
 		Visitor(FString(TEXT("behaviour.belly_hold_out_cm")), Tuning.Behaviour.BellyHoldOutCm);
 		Visitor(FString(TEXT("behaviour.belly_hold_spread_cm")), Tuning.Behaviour.BellyHoldSpreadCm);
 		Visitor(FString(TEXT("behaviour.belly_hold_blend_s")), Tuning.Behaviour.BellyHoldBlendS);
+		Visitor(FString(TEXT("behaviour.belly_curl")), Tuning.Behaviour.BellyCurl);
+		Visitor(FString(TEXT("behaviour.belly_curl_from_ns")), Tuning.Behaviour.BellyCurlFromNs);
+		Visitor(FString(TEXT("behaviour.belly_curl_wait_s")), Tuning.Behaviour.BellyCurlWaitS);
 		Visitor(FString(TEXT("behaviour.struggle_chance")), Tuning.Behaviour.StruggleChance);
 		Visitor(FString(TEXT("behaviour.struggle_every_s")), Tuning.Behaviour.StruggleEveryS);
 		Visitor(FString(TEXT("behaviour.struggle_attempt_s")), Tuning.Behaviour.StruggleAttemptS);
@@ -776,6 +779,9 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.BellyHoldOutCm, 50.0, TEXT("behaviour"), TEXT("belly_hold_out_cm"), OutError) ||
 		!CheckRange(Behaviour.BellyHoldSpreadCm, 50.0, TEXT("behaviour"), TEXT("belly_hold_spread_cm"), OutError) ||
 		!CheckRange(Behaviour.BellyHoldBlendS, 2.0, TEXT("behaviour"), TEXT("belly_hold_blend_s"), OutError) ||
+		!CheckRange(Behaviour.BellyCurl, 1.0, TEXT("behaviour"), TEXT("belly_curl"), OutError) ||
+		!CheckRange(Behaviour.BellyCurlFromNs, 10000.0, TEXT("behaviour"), TEXT("belly_curl_from_ns"), OutError) ||
+		!CheckRange(Behaviour.BellyCurlWaitS, 30.0, TEXT("behaviour"), TEXT("belly_curl_wait_s"), OutError) ||
 		!CheckRange(Behaviour.StruggleChance, 1.0, TEXT("behaviour"), TEXT("struggle_chance"), OutError) ||
 		!CheckRange(Behaviour.StruggleEveryS, 30.0, TEXT("behaviour"), TEXT("struggle_every_s"), OutError) ||
 		!CheckRange(Behaviour.StruggleAttemptS, 10.0, TEXT("behaviour"), TEXT("struggle_attempt_s"), OutError) ||

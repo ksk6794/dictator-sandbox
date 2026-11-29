@@ -1025,6 +1025,15 @@ struct FSandboxBehaviourTuning
 	double BellyHoldOutCm = 0.0;
 	double BellyHoldSpreadCm = 0.0;
 	double BellyHoldBlendS = 0.0;
+	/**
+	 * C38's strong half (FR-54: "at a strong blow it falls and curls into the foetal position, covering the groin or the solar plexus with
+	 * its hands"): 1: a blow of belly_curl_from_ns or more into the belly or the groin (the body's own sum of one contact; decision 43's
+	 * 100 N*s) on an upright body: if it comes to lie within belly_curl_wait_s, it covers the struck place there (R10's cover of the trunk,
+	 * or of the groin for the pelvis struck from the front; behaviour.protect on). 0: none, as before.
+	 */
+	double BellyCurl = 0.0;
+	double BellyCurlFromNs = 0.0;
+	double BellyCurlWaitS = 0.0;
 	double StruggleChance = 0.0;
 	double StruggleEveryS = 0.0;
 	double StruggleAttemptS = 0.0;
