@@ -145,6 +145,10 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
 - 23:27 to 23:34 FR-62 begun (`behaviour.fall_hurt`, 0): the trigger by the head's speed into what it meets; a hold of the
   face that is given up when no palm arrives; an arm that only lies on the floor may be taken. Nine falls tried: it does not
   answer the owner's falls at a wall (row 26). All 268 hashes of `l3_floor2`.
+- 23:36 to 00:03 (30 November) the fourth independent reading (FR-62's commit: eight findings, seven put right); and the flat
+  hand given today's weight: a spec's body may weigh as template bodies whose shapes collide with nothing (`"weighs_as"`,
+  `SandboxShapes`). On it 64 of 259 scenarios are today's bit for bit and five fail in place of six, four of the six having
+  been the weight; C25 still over (457 N·m, 162.7 degrees). The default body keeps all 259 hashes; baseline `l3_weigh`.
 
 ## For the owner's look
 

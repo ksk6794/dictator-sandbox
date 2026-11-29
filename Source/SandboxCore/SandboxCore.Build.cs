@@ -8,5 +8,7 @@ public class SandboxCore : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Json" });
+		// PhysicsCore, Chaos, ChaosCore: the shapes of a body that collide (SandboxShapes; the overlap query is the solver's own).
+		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicsCore", "Chaos", "ChaosCore" });
 	}
 }

@@ -9321,6 +9321,45 @@ answer it is a hand to the side of the head that is free and near, or a turn of 
 0: all 268 hashes of `l3_floor2`, and the 29 trials as before (the largest step of a target 86 degrees, a cover's on a body
 that lies face down).
 
+*Read by someone who did not write it* (the fourth reading, 23:36 to 23:40; eight findings, the code of `6006a12`), and
+put right: (1) the give-up judged this tick's gap, so a palm that had arrived and was nudged off for one tick ended the hold
+with "no palm came": it judges the nearest any palm has come in the hold; (2) "carries the body" was one tick's force against
+60 N, asked again every tick until a dip let it through: the arm carries for `behaviour.palm_carry_hold_s` (0.3 s) after the
+last tick it was pushed on so; (3) every bounce of the head armed the hold anew and was counted as a fall: not while a hold
+already waits; (4) a head that strikes while the body already lies began the hold in that tick: it waits
+`knockdown_face_after_s` from the blow too; (5) the centimetre of "nearer" was a number in the code (gone: any nearer
+counts, the time to arrive bounds a palm that creeps); (6) a hold given up is counted where a scenario can read it
+(`control.behaviour.knockdown_face_given_up`); (7) `knockdown_face_give_up_s` 0 no longer switches the time to arrive off
+with it. Left as it is and written here: a head that meets a wall while the body still staggers and stays against it as the
+body goes down arms nothing (the rising edge is spent before the fall).
+
+**A flat hand that weighs as today's hand** (30 November, 23:40 to 00:03; `Specs/physics/npc_body_palm.json` again, by
+`"weighs_as"`). The first flat hand had the template's mass and three thin capsules for everything else, so its centre of mass
+and its inertia were other, and with them the whole body's motion: 251 of 254 scenarios had other hashes on it, whether a
+hand touched anything or not, and what failed could be the surface or the weight. A body in a spec may now name template
+bodies it *weighs as*: their shapes stay for the mass, its centre and the inertia and collide with nothing, and the shapes
+written out collide and weigh nothing (the engine works a body's mass properties out from the shapes that contribute to mass,
+whatever their collision). The flat hand weighs as the template's box. What reads a body's shapes for where its surface is
+reads the shapes that collide (`SandboxShapes` in `SandboxCore`: the engine's `GetDistanceToBody` and `OverlapTest` count a
+shape whatever its collision, and with them nine scenarios said a hand had tunnelled through a hand, 1.2 to 2 cm "inside"
+the box that is no longer there): the body's probe, the motion library's lowest point, the palm's measures, the grab's
+nearest body, the runner's measure of a hand, the headset's darkening. Both are the engine's own arithmetic with one more
+reason to pass a shape by, and the default body, which has no such shape, keeps all 259 hashes of `l3_floor2`.
+
+| The whole suite on the flat hands (259 scenarios that name the default body; `Saved\Sweeps\l3_suite_flat`) | The flat hand of 29 November | The flat hand that weighs as the box |
+| --- | --- | --- |
+| Hashes other than today's body's | 251 of 254 | 195 of 259: in 64 no hand touches anything and the run is today's bit for bit |
+| Fail (besides the pull along, on purpose) | Six: `command_give_hand_rising`, `effector_hold_chest`, `getup_drag_wrists_rise`, `grab_pull_standing`, `room_movable_fall_gets_up`, `strike_punch_forearm` | Five: `command_give_hand_rising`, `getup_drag_wrists_rise` (both as before: the scripted hand closes where the box's surface was), `getup_roll_left_back`, `struggle_phase_hit`, `struggle_phase_push`; the other four of the six pass (they were the weight) |
+| Another state sequence; another count of steps | 19; 25 | 16; 16 |
+| C25: largest command jump; largest step of a target | 502 N·m; 145.1 degrees | 457 N·m (`getup_left`, a calf); 162.7 degrees (`getup_drag_wrists_crouch`, an upper arm) |
+| With the four switches of L3 on | The same six and two more | The five, `effector_hit_head` (a fall) and `strike_kick_head_knockdown` (its rest, the face held); a palm laid in 28 |
+
+The 29 trials of the palm on it are as they were (`Saved\Sweeps\l3_all`: the jaw from the right 0.7 cm, within 1 cm for 0.72
+s, on the skin 0.44 s, 34 N; the knockdown from the front both palms 0.1 and 0.3 cm, on the face 1.86 and 1.81 s; the largest
+step of a target 80.6 degrees, the largest command jump 357 N·m): the palm's hold did not rest on the light hand. The nine
+scenarios `palm_*` of the suite run on this hand and pass with other hashes; the suite 267 of 268, baseline `l3_weigh` (259
+hashes of `l3_floor2`, the nine moved), 68 unit tests (the generated asset's test knows a shape that only weighs).
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.

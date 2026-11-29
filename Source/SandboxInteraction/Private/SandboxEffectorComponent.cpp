@@ -15,6 +15,7 @@
 #include "Physics/Experimental/PhysInterface_Chaos.h"
 #include "PhysicsProxy/SingleParticlePhysicsProxy.h"
 #include "SandboxCore.h"
+#include "SandboxShapes.h"
 
 namespace
 {
@@ -495,7 +496,7 @@ void USandboxEffectorComponent::WrapShares(double Wanted, double OutShares[5]) c
 		const FVector Points[5] = { Middle, (Middle + Last) * 0.5, Last, (Last + Tip) * 0.5, Tip };
 		for (const FVector& Point : Points)
 		{
-			if (Body->OverlapTest(MeshToWorld.TransformPosition(Point), FQuat::Identity, Ball))
+			if (SandboxShapes::OverlapTest(*Body, MeshToWorld.TransformPosition(Point), FQuat::Identity, Ball))
 			{
 				return true;
 			}
@@ -726,7 +727,7 @@ double USandboxEffectorComponent::DepthInBodiesCm() const
 			// A skeletal mesh is asked body by body, as in FindGrabbable.
 			for (const FBodyInstance* Part : Skeletal->Bodies)
 			{
-				if (Part && Part->IsValidBodyInstance() && Part->OverlapTest(Center, Rotation, Shape, &Separation))
+				if (Part && Part->IsValidBodyInstance() && SandboxShapes::OverlapTest(*Part, Center, Rotation, Shape, &Separation))
 				{
 					DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
 				}
@@ -1178,7 +1179,8 @@ bool USandboxEffectorComponent::FindGrabbable(UPrimitiveComponent*& OutComponent
 		FVector OnBody;
 		float Squared = 0.0f;
 		// A shape the engine cannot measure to counts as far, and is still taken when it is the only one.
-		const double DistanceSquared = Body->GetSquaredDistanceToBody(HandPoint, Squared, OnBody) ? Squared : TNumericLimits<float>::Max();
+		// (To the shapes that collide: a shape may be there for the body's mass alone, SandboxShapes.)
+		const double DistanceSquared = SandboxShapes::SquaredDistanceToBody(*Body, HandPoint, Squared, OnBody) ? Squared : TNumericLimits<float>::Max();
 		if (DistanceSquared < BestSquared)
 		{
 			BestSquared = DistanceSquared;
@@ -1200,7 +1202,7 @@ bool USandboxEffectorComponent::FindGrabbable(UPrimitiveComponent*& OutComponent
 			for (const FBodyInstance* Part : Skeletal->Bodies)
 			{
 				const UBodySetup* Setup = Part ? Part->GetBodySetup() : nullptr;
-				if (Setup && Part->IsValidBodyInstance() && Part->OverlapTest(Center, Rotation, Wider))
+				if (Setup && Part->IsValidBodyInstance() && SandboxShapes::OverlapTest(*Part, Center, Rotation, Wider))
 				{
 					Consider(Component, Part, Setup->BoneName);
 				}

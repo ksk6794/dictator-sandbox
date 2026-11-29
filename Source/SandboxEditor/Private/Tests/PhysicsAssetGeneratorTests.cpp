@@ -99,11 +99,33 @@ bool FGeneratedPhysicsAssetMatchesSpecTest::RunTest(const FString& Parameters)
 			TestEqual(BodyLabel + TEXT(" mass"), static_cast<double>(Body->DefaultInstance.GetMassOverride()), BodySpec.MassFraction * Spec.TotalMassKg, 1.0e-3);
 			TestEqual(BodyLabel + TEXT(" inertia scale"), FVector(Body->DefaultInstance.InertiaTensorScale), FVector(BodySpec.InertiaScale), 1.0e-6f);
 			TestEqual(BodyLabel + TEXT(" continuous collision detection"), Body->DefaultInstance.bUseCCD != 0, BodySpec.bCcd);
-			TestTrue(BodyLabel + TEXT(" has collision shapes"), Body->AggGeom.GetElementCount() > 0);
-			TestTrue(BodyLabel + TEXT(" has every shape written out in the spec"), Body->AggGeom.GetElementCount() >= BodySpec.Shapes.Num());
+			// The shapes that collide, and those that are there for the mass alone ("weighs_as"): with them none of the shapes
+			// that collide weighs, and none that weighs collides; without them every shape does both.
+			int32 Colliding = 0;
+			int32 OnlyWeighing = 0;
+			int32 Both = 0;
+			for (int32 Element = 0; Element < Body->AggGeom.GetElementCount(); ++Element)
+			{
+				const FKShapeElem* Shape = Body->AggGeom.GetElement(Element);
+				const bool bCollides = Shape->GetCollisionEnabled() != ECollisionEnabled::NoCollision;
+				Colliding += bCollides ? 1 : 0;
+				OnlyWeighing += !bCollides && Shape->GetContributeToMass() ? 1 : 0;
+				Both += bCollides && Shape->GetContributeToMass() ? 1 : 0;
+			}
+			TestTrue(BodyLabel + TEXT(" has collision shapes"), Colliding > 0);
+			TestTrue(BodyLabel + TEXT(" has every shape written out in the spec"), Colliding >= BodySpec.Shapes.Num());
 			if (BodySpec.ShapesFrom.Num() == 0)
 			{
-				TestEqual(BodyLabel + TEXT(" has only the shapes written out in the spec"), Body->AggGeom.GetElementCount(), BodySpec.Shapes.Num());
+				TestEqual(BodyLabel + TEXT(" has only the shapes written out in the spec"), Colliding, BodySpec.Shapes.Num());
+			}
+			if (BodySpec.WeighsAs.Num() > 0)
+			{
+				TestTrue(BodyLabel + TEXT(" has shapes that only weigh"), OnlyWeighing > 0);
+				TestEqual(BodyLabel + TEXT(": no shape that collides weighs"), Both, 0);
+			}
+			else
+			{
+				TestEqual(BodyLabel + TEXT(": every shape collides and weighs"), Both, Body->AggGeom.GetElementCount());
 			}
 			TotalMass += Body->DefaultInstance.GetMassOverride();
 		}

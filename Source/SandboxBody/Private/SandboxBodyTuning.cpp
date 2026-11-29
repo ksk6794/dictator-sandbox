@@ -209,6 +209,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.knockdown_face_give_up_cm")), Tuning.Behaviour.KnockdownFaceGiveUpCm);
 		Visitor(FString(TEXT("behaviour.knockdown_face_reach_s")), Tuning.Behaviour.KnockdownFaceReachS);
 		Visitor(FString(TEXT("behaviour.palm_carry_n")), Tuning.Behaviour.PalmCarryN);
+		Visitor(FString(TEXT("behaviour.palm_carry_hold_s")), Tuning.Behaviour.PalmCarryHoldS);
 		Visitor(FString(TEXT("behaviour.knockdown_face")), Tuning.Behaviour.KnockdownFace);
 		Visitor(FString(TEXT("behaviour.knockdown_face_after_s")), Tuning.Behaviour.KnockdownFaceAfterS);
 		Visitor(FString(TEXT("behaviour.knockdown_face_s")), Tuning.Behaviour.KnockdownFaceS);
@@ -915,6 +916,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.KnockdownFaceGiveUpCm, 100.0, TEXT("behaviour"), TEXT("knockdown_face_give_up_cm"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFaceReachS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_reach_s"), OutError) ||
 		!CheckRange(Behaviour.PalmCarryN, 2000.0, TEXT("behaviour"), TEXT("palm_carry_n"), OutError) ||
+		!CheckRange(Behaviour.PalmCarryHoldS, 5.0, TEXT("behaviour"), TEXT("palm_carry_hold_s"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFace, 1.0, TEXT("behaviour"), TEXT("knockdown_face"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFaceAfterS, 10.0, TEXT("behaviour"), TEXT("knockdown_face_after_s"), OutError) ||
 		!CheckRange(Behaviour.KnockdownFaceS, 30.0, TEXT("behaviour"), TEXT("knockdown_face_s"), OutError) ||

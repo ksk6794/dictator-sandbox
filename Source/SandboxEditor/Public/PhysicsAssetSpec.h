@@ -54,6 +54,12 @@ struct FPhysicsBodySpec
 	TArray<FName> ShapesFrom;
 	/** Shapes written out in the spec, added to those taken from the template. */
 	TArray<FPhysicsShapeSpec> Shapes;
+	/**
+	 * Template bodies whose shapes give this body its mass, its centre of mass and its inertia and collide with nothing
+	 * ("weighs_as"); the body's other shapes then collide and weigh nothing. A hand with another surface that moves as the
+	 * template's hand does wherever it touches nothing.
+	 */
+	TArray<FName> WeighsAs;
 	/** Factor on the inertia the engine works out from the mass and the shapes (FBodyInstance::InertiaTensorScale). */
 	double InertiaScale = 1.0;
 	/** Continuous collision detection for this body ("ccd"): swept against the world when it moves fast, so that it does not pass into it between two steps. */

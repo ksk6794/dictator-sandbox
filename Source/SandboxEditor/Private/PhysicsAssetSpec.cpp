@@ -208,6 +208,17 @@ bool FPhysicsAssetSpec::LoadFile(const FString& FilePath, FPhysicsAssetSpec& Out
 			}
 		}
 		if (Body.ShapesFrom.Num() == 0 && Body.Shapes.Num() == 0) { return Fail(Context + TEXT(" needs 'shapes_from' (template bodies) or 'shapes' (boxes written out), or both")); }
+		const TArray<TSharedPtr<FJsonValue>>* WeighsAs = nullptr;
+		if (BodyJson->TryGetArrayField(TEXT("weighs_as"), WeighsAs))
+		{
+			for (const TSharedPtr<FJsonValue>& Shape : *WeighsAs)
+			{
+				FString Source;
+				if (!Shape.IsValid() || !Shape->TryGetString(Source) || Source.IsEmpty()) { return Fail(Context + TEXT(".weighs_as must contain bone names")); }
+				Body.WeighsAs.Add(FName(*Source));
+			}
+		}
+		else if (BodyJson->HasField(TEXT("weighs_as"))) { return Fail(Context + TEXT(".weighs_as must be an array of bone names")); }
 		if (BodyJson->HasField(TEXT("inertia_scale")) &&
 			(!BodyJson->TryGetNumberField(TEXT("inertia_scale"), Body.InertiaScale) || BodyJson->Values[TEXT("inertia_scale")]->Type != EJson::Number ||
 			 Body.InertiaScale < 1.0 || Body.InertiaScale > 20.0))

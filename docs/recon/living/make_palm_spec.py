@@ -41,7 +41,9 @@ text = open(os.path.join(REPO, 'Specs', 'physics', 'npc_body.json'), encoding='u
 for side, sign in (('l', 1.0), ('r', -1.0)):
     old = '{"bone": "hand_%s", "mass_fraction": 0.0061, "inertia_scale": 3, "shapes_from": ["hand_%s"]}' % (side, side)
     assert text.count(old) == 1, old
-    text = text.replace(old, '{"bone": "hand_%s", "mass_fraction": 0.0061, "inertia_scale": 3, "shapes": [%s]}' % (side, shapes(sign)))
+    # "weighs_as": the template's box stays for the mass, its centre and the inertia and collides with nothing, so the body
+    # moves as today's wherever a hand touches nothing (Specs/README.md).
+    text = text.replace(old, '{"bone": "hand_%s", "mass_fraction": 0.0061, "inertia_scale": 3, "weighs_as": ["hand_%s"], "shapes": [%s]}' % (side, side, shapes(sign)))
 for old, new in (('"name": "npc_body"', '"name": "npc_body_palm"'), ('"output": "/Game/Generated/Physics/PA_SandboxNPC"', '"output": "/Game/Generated/Physics/PA_SandboxNPCPalm"')):
     assert text.count(old) == 1, old
     text = text.replace(old, new)

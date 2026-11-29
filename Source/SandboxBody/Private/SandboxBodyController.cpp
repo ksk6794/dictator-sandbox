@@ -19,6 +19,7 @@
 #include "PhysicsProxy/SingleParticlePhysicsProxy.h"
 #include "SandboxCore.h"
 #include "SandboxParamStore.h"
+#include "SandboxShapes.h"
 
 namespace
 {
@@ -9199,7 +9200,7 @@ bool USandboxBodyController::FindSurface(const FBodyInstance& Body, const FVecto
 	// also for an impulse given at the body's middle (10 cm behind the head's centre of mass is still inside the head). Read only.
 	const FVector Outside = NearCm + FromWay.GetSafeNormal() * 30.0;
 	FVector On = NearCm;
-	const float Far = Body.GetDistanceToBody(Outside, On);
+	const float Far = SandboxShapes::DistanceToBody(Body, Outside, On);
 	if (Far > UE_KINDA_SMALL_NUMBER)
 	{
 		OutPointCm = On;
@@ -9342,13 +9343,13 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	{
 		// The hand's own thickness at the palm's middle, from its shape, once: 20 cm out of the palm and back to the nearest point of it.
 		FVector OnHand;
-		const float Far = Hand->GetDistanceToBody(PalmLine + PalmWay * 20.0, OnHand);
+		const float Far = SandboxShapes::DistanceToBody(*Hand, PalmLine + PalmWay * 20.0, OnHand);
 		HandThickCm[Side] = Far > 0.0f ? FMath::Clamp(20.0 - static_cast<double>(Far), 0.0, 5.0) : 1.5;
 		{
 			FVector Unused;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s hand's shape at the palm's middle: %.1f cm out of the palm, %.1f cm out of its back; %.1f cm beyond the palm's middle along the hand"),
-				Side == 0 ? TEXT("left") : TEXT("right"), 20.0 - Far, 20.0 - Hand->GetDistanceToBody(PalmLine - PalmWay * 20.0, Unused),
-				30.0 - Hand->GetDistanceToBody(PalmLine + HandNow.GetRotation().RotateVector(HandAlongLocal[Side]) * 30.0, Unused));
+				Side == 0 ? TEXT("left") : TEXT("right"), 20.0 - Far, 20.0 - SandboxShapes::DistanceToBody(*Hand, PalmLine - PalmWay * 20.0, Unused),
+				30.0 - SandboxShapes::DistanceToBody(*Hand, PalmLine + HandNow.GetRotation().RotateVector(HandAlongLocal[Side]) * 30.0, Unused));
 		}
 		FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
 	}
@@ -9356,14 +9357,14 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	// Where the palm's middle is now, on the hand's surface, and how far from the struck body's (0 inside it or on it).
 	const FVector PalmNow = PalmLine + PalmWay * ThickCm;
 	FVector OnStruck;
-	float GapCm = Struck->GetDistanceToBody(PalmNow, OnStruck);
+	float GapCm = SandboxShapes::DistanceToBody(*Struck, PalmNow, OnStruck);
 	if (IsTrunkBone(Hold.Bone))
 	{
 		static const FName Trunk[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
 		for (const FName& Each : Trunk)
 		{
 			const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
-			const float EachGap = Body && Body->IsValidBodyInstance() && Each != Hold.Bone ? Body->GetDistanceToBody(PalmNow, OnStruck) : -1.0f;
+			const float EachGap = Body && Body->IsValidBodyInstance() && Each != Hold.Bone ? SandboxShapes::DistanceToBody(*Body, PalmNow, OnStruck) : -1.0f;
 			GapCm = EachGap >= 0.0f && (GapCm < 0.0f || EachGap < GapCm) ? EachGap : GapCm;
 		}
 	}
@@ -9521,7 +9522,6 @@ bool USandboxBodyController::FindTrunkSurface(const FVector& NearCm, const FVect
 
 bool USandboxBodyController::ArmCarries(int32 Side) const
 {
-	static const FName Parts[2][2] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")) }, { FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")) } };
 	// The arm under a body that lies on its side: its shoulder is the lower by behaviour.palm_under_arm_cm or more. (The world does not push on such a
 	// hand, the trunk lies on the arm: asked for anyway, its palm stayed 11 cm from the face for the whole hold.)
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
@@ -9532,18 +9532,10 @@ bool USandboxBodyController::ArmCarries(int32 Side) const
 	{
 		return true;
 	}
-	for (const FName& Each : Parts[Side])
-	{
-		const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
-		// (By how hard: a hand that only lies on the floor is pushed on with its own weight and may be taken; after a fall
-		// backward at a wall both hands lay so, and nothing was held.)
-		if (Body && SupportImpulseNs.IsValidIndex(Body->InstanceBodyIndex) && SupportStepS > 0.0 &&
-			SupportImpulseNs[Body->InstanceBodyIndex].Size() / SupportStepS >= Tuning.Behaviour.PalmCarryN)
-		{
-			return true;
-		}
-	}
-	return false;
+	// By how hard the world pushes on its hand or forearm (a hand that only lies on the floor is pushed on with its own weight
+	// and may be taken; after a fall backward at a wall both hands lay so, and nothing was held), and for a while after the
+	// last such tick (one tick's force dips while the body bounces: the fourth reading of 29 November). Kept by the tick.
+	return ElapsedS - ArmCarriedS[Side] <= Tuning.Behaviour.PalmCarryHoldS;
 }
 
 void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
@@ -9693,7 +9685,8 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 		{
 			bKnockFacePending = false;
 		}
-		else if (bLies && bFree && ElapsedS - StateEnteredS >= Life.KnockdownFaceAfterS && !HeadFaceLocal.IsNearlyZero() &&
+		// (After the later of the two, the body lying and the blow: a head that strikes while the body already lies waits too.)
+		else if (bLies && bFree && ElapsedS - FMath::Max(StateEnteredS, KnockFaceS) >= Life.KnockdownFaceAfterS && !HeadFaceLocal.IsNearlyZero() &&
 			(IsHandFree(0) || IsArmHeld(0) || ArmCarries(0)) && (IsHandFree(1) || IsArmHeld(1) || ArmCarries(1)))
 		{
 			const FTransform HeadNow = Head->GetUnrealWorldTransform();
@@ -9726,7 +9719,8 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 					bKnockFaceOn = true;
 					KnockFaceUntilS = ElapsedS + Life.KnockdownFaceS;
 					++BehaviourView.KnockdownFaceHolds;
-					KnockNearestCm = -1.0;
+					KnockFaceBeganS = ElapsedS;
+					KnockNearestCm = TNumericLimits<double>::Max();
 					KnockNearerS = ElapsedS;
 					BehaviourView.KnockdownFaceFromS = ElapsedS;
 					BehaviourView.KnockdownFaceToS = ElapsedS;
@@ -9750,18 +9744,22 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 		}
 	}
 	// A hold whose palms cannot come to the face is given up (the body lies against a wall or over furniture), and the get-up
-	// waits no longer: the nearest palm still far, and no nearer for a while.
-	if (KnockNearestCm < 0.0 || NearestCm < KnockNearestCm - 1.0)
+	// waits no longer: no palm has ever been near in this hold, and none has come nearer for a while or the time to arrive is
+	// over. (By the nearest any palm has come, not by this tick's gap: a palm that arrived and was nudged off for a tick is no
+	// reason; the fourth reading.)
+	if (NearestCm < KnockNearestCm)
 	{
 		KnockNearestCm = NearestCm;
 		KnockNearerS = ElapsedS;
 	}
-	if (bKeep && NearestCm > Life.KnockdownFaceGiveUpCm && Life.KnockdownFaceGiveUpS > 0.0 &&
-		(ElapsedS - KnockNearerS >= Life.KnockdownFaceGiveUpS || (Life.KnockdownFaceReachS > 0.0 && ElapsedS - BehaviourView.KnockdownFaceFromS >= Life.KnockdownFaceReachS)))
+	if (bKeep && KnockNearestCm > Life.KnockdownFaceGiveUpCm &&
+		((Life.KnockdownFaceGiveUpS > 0.0 && ElapsedS - KnockNearerS >= Life.KnockdownFaceGiveUpS) ||
+		 (Life.KnockdownFaceReachS > 0.0 && ElapsedS - KnockFaceBeganS >= Life.KnockdownFaceReachS)))
 	{
 		bKeep = false;
-		++KnockFaceGivenUp;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: gives up holding its face at %.3f s: no palm came within %.0f cm of it"), ElapsedS, Life.KnockdownFaceGiveUpCm);
+		++BehaviourView.KnockdownFaceGivenUp;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: gives up holding its face at %.3f s: no palm came within %.0f cm of it (the nearest %.1f cm)"),
+			ElapsedS, Life.KnockdownFaceGiveUpCm, KnockNearestCm < TNumericLimits<double>::Max() ? KnockNearestCm : -1.0);
 	}
 	if (bKeep)
 	{
@@ -10729,6 +10727,23 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// L3, FR-62 (behaviour.fall_hurt): a head that meets the world fast in a fall is held once the body lies, as after a knockdown
 	// (the same hold: its place on the head is the face's two halves, which the hands can come to; the place that struck is
 	// often the one the head now lies on). Read only until then; nothing at all with the switch at 0.
+	// (Which arm carries the body, for the holds on the floor: read only, and only while one of them may ask.)
+	if ((Tuning.Behaviour.KnockdownFace > 0.5 || Tuning.Behaviour.CoverPalms > 0.5) && SupportStepS > 0.0)
+	{
+		static const FName ArmParts[2][2] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")) }, { FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")) } };
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			for (const FName& Each : ArmParts[Side])
+			{
+				const FBodyInstance* Part = Mesh->GetBodyInstance(Each);
+				if (Part && SupportImpulseNs.IsValidIndex(Part->InstanceBodyIndex) &&
+					SupportImpulseNs[Part->InstanceBodyIndex].Size() / SupportStepS >= Tuning.Behaviour.PalmCarryN)
+				{
+					ArmCarriedS[Side] = ElapsedS;
+				}
+			}
+		}
+	}
 	if (Tuning.Behaviour.FallHurt > 0.5 && Tuning.Behaviour.KnockdownFace > 0.5 && Tuning.Behaviour.PalmHold > 0.5)
 	{
 		const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
@@ -10738,7 +10753,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			// How fast the head came at what it met: its velocity of the tick before, against the way the world pushes on it (the
 			// whole speed counted a body that slid along a wall at 6 m/s as a head struck at 6).
 			const double IntoMps = bOnWorld ? -FVector::DotProduct(HeadVelocityWasCmS, SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal()) * 0.01 : 0.0;
-			if (bOnWorld && !bHeadOnWorld && IntoMps >= Tuning.Behaviour.FallHurtFromMps && !bKnockFaceOn &&
+			// (Not while a hold already waits: each bounce would be counted as a fall and would move the time its wait is told from.)
+			if (bOnWorld && !bHeadOnWorld && IntoMps >= Tuning.Behaviour.FallHurtFromMps && !bKnockFaceOn && !bKnockFacePending &&
 				(State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying))
 			{
 				bKnockFacePending = true;

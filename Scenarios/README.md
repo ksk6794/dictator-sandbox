@@ -152,7 +152,7 @@ Event types. Unknown types are a parse error.
   `breath_front_hit` (the blow to the head of a body that breathes on its chest: covered as on its back).
   The scenarios before them are written by
   `docs/recon/r10/make_protect.ps1`; `control.behaviour.offers` has each offer (its arm, when it reached, its least gap, when it
-  was taken, how it ended, the slowest pace of the get-up it began). `control.behaviour` has, for L3's palm (`behaviour.palm_hold`): `palm_holds` (palms laid), `cover_palm_holds` and `cover_palm_hands` (covers on the floor over which palms were laid, and how many palms in the last), `fall_hurts` and `fall_hurt_max_mps` (heads that met the world hard enough in a fall to be held, and the fastest), `knockdown_face_holds` and `knockdown_face_s` (faces held on
+  was taken, how it ended, the slowest pace of the get-up it began). `control.behaviour` has, for L3's palm (`behaviour.palm_hold`): `palm_holds` (palms laid), `cover_palm_holds` and `cover_palm_hands` (covers on the floor over which palms were laid, and how many palms in the last), `fall_hurts` and `fall_hurt_max_mps` (heads that met the world hard enough in a fall to be held, and the fastest), `knockdown_face_given_up` (holds of the face on the floor given up because no palm came to it), `knockdown_face_holds` and `knockdown_face_s` (faces held on
   the floor after a knockdown, and for how long the last was), `face_hold_hand` (`left`, `right` or null), and for each hand,
   the left first, `palm_gap_min_cm` (the least gap between the palm and the struck body's surface, the hand's own thickness taken off: 0 is a palm
   that touches; null: none), `palm_touch_s` (how long within 1 cm), `palm_contact_s` (how long the hand's body was in contact with the struck one),

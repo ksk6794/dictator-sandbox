@@ -1254,6 +1254,8 @@ struct FSandboxBehaviourTuning
 	double KnockdownFaceReachS = 0.0;
 	/** An arm carries the body when the world pushes on its hand or forearm with palm_carry_n or more (a hand that only lies on the floor is pushed on with its own weight, and may be taken). */
 	double PalmCarryN = 0.0;
+	/** And it still carries for palm_carry_hold_s after the last tick it was pushed on so (one tick's force dips while a body that has just landed bounces). */
+	double PalmCarryHoldS = 0.0;
 	double KnockdownFace = 0.0;
 	double KnockdownFaceAfterS = 0.0;
 	double KnockdownFaceS = 0.0;

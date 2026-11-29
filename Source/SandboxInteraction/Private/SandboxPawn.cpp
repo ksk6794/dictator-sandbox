@@ -20,6 +20,7 @@
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
 #include "SandboxParamStore.h"
+#include "SandboxShapes.h"
 #include "SandboxTargetRecording.h"
 #include "SandboxTrackedTargetSource.h"
 #include "SandboxXRControllers.h"
@@ -634,7 +635,7 @@ double ASandboxPawn::MeasureHeadFade(const FVector& Eyes) const
 			// A skeletal mesh answers an overlap as one thing: its bodies are asked one by one.
 			for (const FBodyInstance* Part : Skeletal->Bodies)
 			{
-				if (Part && Part->IsValidBodyInstance() && Part->OverlapTest(Eyes, FQuat::Identity, Ball, &Separation))
+				if (Part && Part->IsValidBodyInstance() && SandboxShapes::OverlapTest(*Part, Eyes, FQuat::Identity, Ball, &Separation))
 				{
 					DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
 				}

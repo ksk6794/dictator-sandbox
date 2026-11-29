@@ -44,6 +44,7 @@
 #include "SandboxJson.h"
 #include "SandboxParamStore.h"
 #include "SandboxRagdollActor.h"
+#include "SandboxShapes.h"
 #include "SandboxScriptedTargetSource.h"
 #include "SandboxTargetRecording.h"
 #include "ScenarioStage.h"
@@ -1479,7 +1480,7 @@ void UScenarioRunnerSubsystem::TrackEffector(int32 Index, const USandboxEffector
 		for (const FBodyInstance* Body : Mesh->Bodies)
 		{
 			FMTDResult Separation;
-			if (Body && Body->IsValidBodyInstance() && Body->OverlapTest(ShapeCenter, ShapeRotation, Sphere, &Separation) && Separation.Distance > DepthCm)
+			if (Body && Body->IsValidBodyInstance() && SandboxShapes::OverlapTest(*Body, ShapeCenter, ShapeRotation, Sphere, &Separation) && Separation.Distance > DepthCm)
 			{
 				DepthCm = Separation.Distance;
 				DeepestWay = Separation.Direction;
@@ -3197,6 +3198,7 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("fall_hurts"), Behaviour.FallHurts);
 			BehaviourJson->SetNumberField(TEXT("fall_hurt_max_mps"), Behaviour.FallHurtMaxMps);
 			BehaviourJson->SetNumberField(TEXT("knockdown_face_holds"), Behaviour.KnockdownFaceHolds);
+			BehaviourJson->SetNumberField(TEXT("knockdown_face_given_up"), Behaviour.KnockdownFaceGivenUp);
 			BehaviourJson->SetNumberField(TEXT("knockdown_face_s"), Behaviour.KnockdownFaceFromS >= 0.0 ? Behaviour.KnockdownFaceToS - Behaviour.KnockdownFaceFromS : 0.0);
 			BehaviourJson->SetField(TEXT("face_hold_hand"), Behaviour.FaceHoldHand == 0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueString>(TEXT("left")))
 				: Behaviour.FaceHoldHand == 1 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueString>(TEXT("right"))) : MakeShared<FJsonValueNull>());

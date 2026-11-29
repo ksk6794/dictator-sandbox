@@ -138,6 +138,12 @@ into `CLAUDE.md` instead.
   type. Every hand became a body of no profile; two scenarios with two holding hands changed their hashes (one hand's impulse 114
   to 724 N*s) and every other kept them. Set a response after `Super::PostInitProperties()`, before any physics body exists
   (`USandboxEffectorComponent::PostInitProperties`).
+- **The engine's `FBodyInstance::OverlapTest` and `GetDistanceToBody` count every shape of a body, whatever the shape's own
+  collision setting.** (When a body gets a shape that does not collide; 30 November 2026.) A hand was given the template's box
+  for its mass alone (`"weighs_as"`, collision off on that shape) and three capsules to collide with: the solver and the scene
+  queries passed the box by, and nine scenarios failed `effectors_not_tunnelled`, a hand "2 cm inside" `hand_r`; the palm's own
+  thickness read 4.7 cm again. Read a body's shapes for its surface through `SandboxShapes` (`Source/SandboxCore`), which is the
+  engine's arithmetic with that one filter, and through `SandboxShapes::Collides` where the shapes are walked by hand.
 
 ## Measuring, runs and tests
 

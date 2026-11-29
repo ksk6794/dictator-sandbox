@@ -169,6 +169,8 @@ struct FSandboxBehaviourView
 	int32 FallHurts = 0;
 	double FallHurtMaxMps = 0.0;
 	int32 KnockdownFaceHolds = 0;
+	/** Of them, given up because no palm came to the face (behaviour.knockdown_face_give_up_s, knockdown_face_reach_s). */
+	int32 KnockdownFaceGivenUp = 0;
 	double KnockdownFaceFromS = -1.0;
 	double KnockdownFaceToS = -1.0;
 	/**
@@ -2064,13 +2066,15 @@ private:
 	 */
 	bool bKnockFacePending = false;
 	double KnockFaceS = -1.0;
-	/** L3, FR-62 (behaviour.fall_hurt): whether the world pushed on the head in the last tick, and how fast the head went then (m/s). */
+	/** L3, FR-62 (behaviour.fall_hurt): whether the world pushed on the head in the last tick, and the head's velocity then (cm/s). */
 	bool bHeadOnWorld = false;
 	FVector HeadVelocityWasCmS = FVector::ZeroVector;
-	/** Faces' holds on the floor given up because no palm came near (behaviour.knockdown_face_give_up_s): a count, the nearest a palm has come in this hold and when it last came nearer. */
-	int32 KnockFaceGivenUp = 0;
+	/** The face's hold on the floor that runs: when it began, the nearest a palm has come to the face in it (cm) and when it last came nearer. */
+	double KnockFaceBeganS = -1.0;
 	double KnockNearestCm = -1.0;
 	double KnockNearerS = -1.0;
+	/** When the world last pushed on each arm's hand or forearm with behaviour.palm_carry_n or more (ArmCarries); kept only while a hold on the floor may ask. */
+	double ArmCarriedS[2] = { -1.0e9, -1.0e9 };
 	bool bKnockFaceOn = false;
 	bool bKnockPalm[2] = { false, false };
 	double KnockFaceUntilS = -1.0;
@@ -2094,7 +2098,11 @@ private:
 	bool TrunkOwnWays(FVector& OutUp, FVector& OutFront) const;
 	/** The trunk's outermost surface near a point, seen from a way: which of its three bodies has it, the point and the way out. */
 	bool FindTrunkSurface(const FVector& NearCm, const FVector& FromWay, FName& OutBone, FVector& OutPointCm, FVector& OutWay) const;
-	/** Whether an arm rests on the world (its hand or its forearm is pushed on by it): such a hand is not taken for a hold on the floor. */
+	/**
+	 * Whether an arm carries the body: the world has pushed on its hand or its forearm with behaviour.palm_carry_n or more within
+	 * the last palm_carry_hold_s, or the body lies on its side with this arm under it. Such a hand is not taken for a hold on the
+	 * floor; one that only lies there is.
+	 */
 	bool ArmCarries(int32 Side) const;
 	/**
 	 * A hold's hand being let go (the face's or the belly's), carried with the chest until its weight has gone, as R3's released catch

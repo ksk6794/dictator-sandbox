@@ -160,6 +160,7 @@
     "knockdown_face_give_up_cm": 5,
     "knockdown_face_reach_s": 1.5,
     "palm_carry_n": 60,
+    "palm_carry_hold_s": 0.3,
     "knockdown_face": 0,
     "knockdown_face_after_s": 0.3,
     "knockdown_face_s": 2.5,

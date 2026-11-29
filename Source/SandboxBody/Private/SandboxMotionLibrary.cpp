@@ -7,6 +7,7 @@
 #include "PhysicsEngine/BodySetup.h"
 #include "SandboxClipPose.h"
 #include "SandboxJson.h"
+#include "SandboxShapes.h"
 
 const TCHAR* const FSandboxMotionSpec::GroupNames[FSandboxMotionSpec::GroupCount] = {
 	TEXT("pelvis"), TEXT("trunk"), TEXT("hands"), TEXT("elbows"), TEXT("feet"), TEXT("knees") };
@@ -174,8 +175,13 @@ void FSandboxMotionLibrary::MarkContacts(TConstArrayView<double> LowestCm, TCons
 double FSandboxMotionLibrary::LowestPointCm(const UBodySetup& Setup, const FTransform& Body)
 {
 	double Lowest = TNumericLimits<double>::Max();
+	// (Only the shapes that collide: a shape may be there for the body's mass alone, SandboxShapes.)
 	for (const FKBoxElem& Box : Setup.AggGeom.BoxElems)
 	{
+		if (!SandboxShapes::Collides(Box))
+		{
+			continue;
+		}
 		const FTransform Element = Box.GetTransform();
 		for (int32 Corner = 0; Corner < 8; ++Corner)
 		{
@@ -185,6 +191,10 @@ double FSandboxMotionLibrary::LowestPointCm(const UBodySetup& Setup, const FTran
 	}
 	for (const FKSphylElem& Capsule : Setup.AggGeom.SphylElems)
 	{
+		if (!SandboxShapes::Collides(Capsule))
+		{
+			continue;
+		}
 		const FTransform Element = Capsule.GetTransform();
 		for (const double End : { -0.5, 0.5 })
 		{
@@ -193,6 +203,10 @@ double FSandboxMotionLibrary::LowestPointCm(const UBodySetup& Setup, const FTran
 	}
 	for (const FKSphereElem& Sphere : Setup.AggGeom.SphereElems)
 	{
+		if (!SandboxShapes::Collides(Sphere))
+		{
+			continue;
+		}
 		Lowest = FMath::Min(Lowest, Body.TransformPositionNoScale(Sphere.GetTransform().GetLocation()).Z - Sphere.Radius);
 	}
 	return Lowest < TNumericLimits<double>::Max() ? Lowest : Body.GetLocation().Z;

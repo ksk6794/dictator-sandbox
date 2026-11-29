@@ -321,6 +321,64 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 				BodyBone.GetLocation().X, BodyBone.GetLocation().Y, BodyBone.GetLocation().Z, Body->AggGeom.TaperedCapsuleElems.Num() + Body->AggGeom.ConvexElems.Num(), *Shapes);
 		}
 
+		// "weighs_as": the template's shapes for the mass, its centre and the inertia, colliding with nothing; the shapes above
+		// collide and weigh nothing. (The engine works the mass properties out from the shapes that contribute to mass, whatever
+		// their collision: FBodyInstance::UpdateMassProperties.)
+		if (BodySpec.WeighsAs.Num() > 0)
+		{
+			const auto MarkAll = [](FKAggregateGeom& Geom, bool bWeighs)
+			{
+				const auto Mark = [bWeighs](FKShapeElem& Elem)
+				{
+					Elem.SetContributeToMass(bWeighs);
+					if (bWeighs)
+					{
+						Elem.SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					}
+				};
+				for (FKSphereElem& Elem : Geom.SphereElems) { Mark(Elem); }
+				for (FKBoxElem& Elem : Geom.BoxElems) { Mark(Elem); }
+				for (FKSphylElem& Elem : Geom.SphylElems) { Mark(Elem); }
+				for (FKTaperedCapsuleElem& Elem : Geom.TaperedCapsuleElems) { Mark(Elem); }
+				for (FKConvexElem& Elem : Geom.ConvexElems) { Mark(Elem); }
+			};
+			MarkAll(Body->AggGeom, false);
+			FKAggregateGeom Weight;
+			for (const FName SourceBone : BodySpec.WeighsAs)
+			{
+				const int32 SourceIndex = Template->FindBodyIndex(SourceBone);
+				FTransform SourceBoneTransform;
+				if (SourceIndex == INDEX_NONE || !BoneTransform(SourceBone, SourceBoneTransform))
+				{
+					OutError = FString::Printf(TEXT("Body '%s': template has no body on bone '%s' to weigh as"), *BodySpec.Bone.ToString(), *SourceBone.ToString());
+					return nullptr;
+				}
+				const USkeletalBodySetup* Source = Template->SkeletalBodySetups[SourceIndex];
+				const FTransform SourceToBody = SourceBoneTransform.GetRelativeTransform(BodyBone);
+				AppendTransformed(Weight.SphereElems, Source->AggGeom.SphereElems, SourceToBody);
+				AppendTransformed(Weight.BoxElems, Source->AggGeom.BoxElems, SourceToBody);
+				AppendTransformed(Weight.SphylElems, Source->AggGeom.SphylElems, SourceToBody);
+				AppendTransformed(Weight.TaperedCapsuleElems, Source->AggGeom.TaperedCapsuleElems, SourceToBody);
+				AppendTransformed(Weight.ConvexElems, Source->AggGeom.ConvexElems, SourceToBody);
+				if (Body->PhysMaterial == nullptr)
+				{
+					Body->PhysMaterial = Source->PhysMaterial;
+				}
+			}
+			if (Weight.GetElementCount() == 0)
+			{
+				OutError = FString::Printf(TEXT("Body '%s': the template bodies it weighs as have no shapes"), *BodySpec.Bone.ToString());
+				return nullptr;
+			}
+			MarkAll(Weight, true);
+			UE_LOG(LogTemp, Display, TEXT("Physics asset '%s': body '%s' weighs as %d template shape(s) that collide with nothing"), *Spec.Name, *BodySpec.Bone.ToString(), Weight.GetElementCount());
+			Body->AggGeom.SphereElems.Append(Weight.SphereElems);
+			Body->AggGeom.BoxElems.Append(Weight.BoxElems);
+			Body->AggGeom.SphylElems.Append(Weight.SphylElems);
+			Body->AggGeom.TaperedCapsuleElems.Append(Weight.TaperedCapsuleElems);
+			Body->AggGeom.ConvexElems.Append(Weight.ConvexElems);
+		}
+
 		Body->DefaultInstance.SetMassOverride(static_cast<float>(BodySpec.MassFraction * Spec.TotalMassKg), true);
 		Body->DefaultInstance.InertiaTensorScale = FVector(BodySpec.InertiaScale);
 		Body->DefaultInstance.bUseCCD = BodySpec.bCcd;

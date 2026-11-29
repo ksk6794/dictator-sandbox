@@ -10,6 +10,7 @@
 #include "PhysicsEngine/BodySetup.h"
 #include "PhysicsEngine/ConstraintInstance.h"
 #include "PhysicsEngine/PhysicsAsset.h"
+#include "SandboxShapes.h"
 
 void FSandboxBodyProbe::SampleBodies(const USkeletalMeshComponent* Mesh, TArray<FSandboxBodySample>& OutSamples)
 {
@@ -169,8 +170,13 @@ double FSandboxBodyProbe::SupportPolygon(const USkeletalMeshComponent* Mesh, TCo
 		{
 			return BodyTransform.TransformPositionNoScale(Element.TransformPositionNoScale(Local) * Scale);
 		};
+		// (Only the shapes that collide: a shape may be there for the body's mass alone, SandboxShapes.)
 		for (const FKBoxElem& Box : Setup->AggGeom.BoxElems)
 		{
+			if (!SandboxShapes::Collides(Box))
+			{
+				continue;
+			}
 			const FTransform Element = Box.GetTransform();
 			for (int32 Corner = 0; Corner < 8; ++Corner)
 			{
@@ -180,6 +186,10 @@ double FSandboxBodyProbe::SupportPolygon(const USkeletalMeshComponent* Mesh, TCo
 		}
 		for (const FKSphylElem& Capsule : Setup->AggGeom.SphylElems)
 		{
+			if (!SandboxShapes::Collides(Capsule))
+			{
+				continue;
+			}
 			const FTransform Element = Capsule.GetTransform();
 			const FVector Down(0.0, 0.0, Capsule.Radius * Scale.GetAbsMax());
 			Points.Add(ToWorld(Element, FVector(0.0, 0.0, 0.5 * Capsule.Length)) - Down);
@@ -187,6 +197,10 @@ double FSandboxBodyProbe::SupportPolygon(const USkeletalMeshComponent* Mesh, TCo
 		}
 		for (const FKSphereElem& Sphere : Setup->AggGeom.SphereElems)
 		{
+			if (!SandboxShapes::Collides(Sphere))
+			{
+				continue;
+			}
 			Points.Add(ToWorld(Sphere.GetTransform(), FVector::ZeroVector) - FVector(0.0, 0.0, Sphere.Radius * Scale.GetAbsMax()));
 		}
 
@@ -507,14 +521,26 @@ namespace
 			Out.Location = BodyTransform.TransformPositionNoScale(Element.GetLocation() * Scale);
 			Out.Rotation = (BodyTransform.GetRotation() * Element.GetRotation()).GetNormalized();
 		};
+		// (Only the shapes that collide are measured; one that only weighs is no surface and is not counted as unmeasured.)
+		int32 OnlyWeigh = 0;
 		for (const FKBoxElem& Box : Setup->AggGeom.BoxElems)
 		{
+			if (!SandboxShapes::Collides(Box))
+			{
+				++OnlyWeigh;
+				continue;
+			}
 			FProbeShape& Out = OutShapes.AddDefaulted_GetRef();
 			Out.Shape = FCollisionShape::MakeBox(FVector(Box.X, Box.Y, Box.Z) * 0.5 * Scale.GetAbs());
 			Place(Box.GetTransform(), Out);
 		}
 		for (const FKSphylElem& Capsule : Setup->AggGeom.SphylElems)
 		{
+			if (!SandboxShapes::Collides(Capsule))
+			{
+				++OnlyWeigh;
+				continue;
+			}
 			// The engine's capsule shape is given by its radius and its half height including the end caps.
 			FProbeShape& Out = OutShapes.AddDefaulted_GetRef();
 			Out.Shape = FCollisionShape::MakeCapsule(static_cast<float>(Capsule.Radius * Uniform), static_cast<float>((0.5 * Capsule.Length + Capsule.Radius) * Uniform));
@@ -522,11 +548,24 @@ namespace
 		}
 		for (const FKSphereElem& Sphere : Setup->AggGeom.SphereElems)
 		{
+			if (!SandboxShapes::Collides(Sphere))
+			{
+				++OnlyWeigh;
+				continue;
+			}
 			FProbeShape& Out = OutShapes.AddDefaulted_GetRef();
 			Out.Shape = FCollisionShape::MakeSphere(static_cast<float>(Sphere.Radius * Uniform));
 			Place(Sphere.GetTransform(), Out);
 		}
-		return Setup->AggGeom.GetElementCount() - OutShapes.Num();
+		for (const FKTaperedCapsuleElem& Other : Setup->AggGeom.TaperedCapsuleElems)
+		{
+			OnlyWeigh += SandboxShapes::Collides(Other) ? 0 : 1;
+		}
+		for (const FKConvexElem& Other : Setup->AggGeom.ConvexElems)
+		{
+			OnlyWeigh += SandboxShapes::Collides(Other) ? 0 : 1;
+		}
+		return Setup->AggGeom.GetElementCount() - OnlyWeigh - OutShapes.Num();
 	}
 }
 
@@ -623,7 +662,7 @@ void FSandboxBodyProbe::MeasurePenetration(const USkeletalMeshComponent* Mesh, T
 			for (const FProbeShape& Shape : A.Shapes)
 			{
 				FMTDResult Separation;
-				if (B.Body->OverlapTest(Shape.Location, Shape.Rotation, Shape.Shape, &Separation) && Separation.Distance > OutPenetration.SelfCm)
+				if (SandboxShapes::OverlapTest(*B.Body, Shape.Location, Shape.Rotation, Shape.Shape, &Separation) && Separation.Distance > OutPenetration.SelfCm)
 				{
 					OutPenetration.SelfCm = Separation.Distance;
 					OutPenetration.SelfBoneA = A.Bone;
