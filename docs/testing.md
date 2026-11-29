@@ -8263,6 +8263,10 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
 - **The stands on three seeds on the window's last code** (`stands.ps1 -Label w5_final`): with a viewer at 70 cm 150 and 93 at the first
   attempt, pressed with 300 N 149 and 91, held by one hand 149 and 33, by two 148, the knockdowns by hand 8 of 8 (32.1 J, 0.40 cm): every
   figure as at `w5_fix4`.
+- **32 knockdowns on the window's last set** (`knockdowns.ps1 -Impulses "200,300" -Bodies "spine_04,head"`): 30 pass; the two blows to
+  the head from the side (`knockdown_head_090_200`, `_300`) gain 49.7 and 48.4 J against the 40 J limit; the head meets the floor in 30,
+  4.51 m/s in the median, 20 over 3.2. With every switch the window turned on set back to 0: the same runs to the figure. The falls' own,
+  R3's head work (decision 58), not the window's.
 - **The stand with movable furniture around the falls on the window's last set** (`getup-stand.ps1 -PropsFile
   Tools\stand_furniture_props.json -Only floor -Floor 50`): 50 of 50 end standing, 48 at the first attempt.
 - **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
