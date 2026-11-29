@@ -8763,8 +8763,30 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			bLookingAtBlow = true;
 		}
 	}
+	// R6 and R10 (behaviour.watch_lying; FR-48): a body that lies watches the player standing over it, after it has lain a moment.
+	bool bWatching = false;
+	if (!bLookingAtBlow && !bGazeSteered && Tuning.Behaviour.WatchLying > 0.5 && State == ESandboxBodyState::Lying &&
+		ElapsedS - StateEnteredS >= Tuning.Behaviour.WatchLyingAfterS && !IsPosedFromOutside())
+	{
+		FVector ViewerCm;
+		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
+		{
+			double GoalYawDeg = 0.0;
+			double GoalPitchDeg = 0.0;
+			GazeGoalToward(ViewerCm, GoalYawDeg, GoalPitchDeg);
+			StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
+				FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
+			bWatching = true;
+		}
+	}
+	if (bWatching != bWatchingLying)
+	{
+		bWatchingLying = bWatching;
+		WatchLyingStarts += bWatching ? 1 : 0;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: %s the player while it lies at %.3f s"), bWatching ? TEXT("watches") : TEXT("stops watching"), ElapsedS);
+	}
 	// A gaze switched off while the head is turned brings it back at the gaze's own pace, not at once and not never.
-	if (!bLookingAtBlow && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
+	if (!bLookingAtBlow && !bWatching && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
 	{
 		StepGaze(DeltaTime, 0.0, 0.0);
 	}

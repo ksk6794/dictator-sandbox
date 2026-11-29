@@ -1907,6 +1907,9 @@ private:
 	FVector LookBlowPointCm = FVector::ZeroVector;
 	bool bLookBlowAtViewer = false;
 	int32 LookBlows = 0;
+	/** R6 and R10 (behaviour.watch_lying): whether the lying body watches the player now, and how many times it began to. */
+	bool bWatchingLying = false;
+	int32 WatchLyingStarts = 0;
 	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, within the gaze's bounds. */
 	void GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const;
 	/** The viewer's head nearest the body within MaxCm over the floor, if any. */

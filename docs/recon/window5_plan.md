@@ -167,4 +167,12 @@ looked at before a behaviour is called natural.
   more; kept at 0 for R9. While it ran: the fall's head (`fall.head` alone measured before, C14 worse), C29's log (steps land 20 to 43 cm
   short: a gait, R4's) and the desktop's part (walking and verbs for a desktop session, M4's rest) read and left.
 - 04:01 to 04:03 the owner's 21 recordings of the headset replayed on the session's set: all end standing; the command jumps over 439
-  N*m at step landings are there with the window's switches off as well.
+  N*m at step landings are there with the window's switches off as well. 04:05 committed, `42c6bea`.
+- 04:05 to 04:08 C29 at larger tilts allowed (40, 45, 55 degrees): the fall comes by the pelvis's height instead; the legs do not keep
+  up (R4's gait). R6's watch from the floor written (`behaviour.watch_lying`); build; the suite at 0 with every hash of `w5_r5l`.
+- 04:08 to 04:22 sweep `w5_r6_watch` (25 viewer scenarios, 23 watch, all pass; the head turned toward the player inside a cover,
+  `head_turn.ps1`); film pair `w5_r6_watch`; the check set and the stands (`w5_r6w1`): everything as before. While they ran the Claude
+  Docs tabs were brought in step with the four files by an agent of their own (16 minutes; rows 86 to 92 of the decisions appended,
+  PRD's Status and section 8's items replaced, the widgets kept).
+- 04:23 decision 93 taken, the watch on; the suite on the files with every hash of the `-Tune` run, baseline `w5_r6w`; the session's
+  five checks pass (the walk's felled body watches the player). 04:27 the documents; `LINKS OK`.

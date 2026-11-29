@@ -8162,6 +8162,18 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   439 N*m in 6 of 21 (516 to 680 N*m), every one at a step's landing in a run of steps under a person's hits (calf or thigh); with every
   switch the window turned on set back to 0 (`-Tune`) the same in 7 of 21, 680 the largest: the stepping's own jumps under a person's
   hands, not the window's; for R4 (decision 15's limit is set there).
+- **R6's life on the floor: a body that lies watches the player (`behaviour.watch_lying`, decision 93; FR-48).** Once it has lain 1 s, a
+  body turns its head toward the player's head while one is told within 250 cm over the floor, through the gaze (`GazeGoalToward`,
+  `StepGaze`, 35 and 25 degrees), inside a cover as well; at 0 every hash of `w5_r5l`. Sweep `w5_r6_watch` (the suite's 25 scenarios
+  with a viewer): all pass, 23 watch (two are standing viewers' measures). The angle between the head's and the chest's rotations at
+  every half second (`docs/recon/window5/head_turn.ps1`): in `protect_near_lying`, covered, 31.7 degrees against 43 at 0 (the head turned
+  toward the player inside the cover); in `command_give_hand_lying` held at 44 degrees from 5 to 6.5 s against 12 to 34. A film pair of
+  `protect_near_lying` (`Saved\Films\w5_r6_watch\pair.mp4`, side camera): the arms over the head hide most of it. Measured on
+  (`w5_r6w1`): every tool passes, the suite moves 22 of the viewer scenarios and nothing else, the scorecard every row as before, the
+  stand on three seeds 150 and 143, with a viewer at 70 cm 150 and 93 (92), pressed, held by one and two hands and the knockdowns by hand
+  as at `w5_r5l2`. On the files: the suite with every hash of the `-Tune` run, baseline `w5_r6w`; the session's checks (`session_checks.ps1
+  -NoSuite`): the walk 18 of 18 (its body, felled, watches the player from 2.9 s), the takes 3 of 3, the room's route 10 of 10, the
+  self-test 15 of 15, the grab's demo.
 - **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
   when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
   `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s

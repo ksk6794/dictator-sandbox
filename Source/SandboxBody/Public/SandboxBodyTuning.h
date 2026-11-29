@@ -1043,6 +1043,14 @@ struct FSandboxBehaviourTuning
 	double LookReachCm = 0.0;
 	double LookViewerCm = 0.0;
 	/**
+	 * R6 and R10 (FR-48: it lies while the player stands over it): 1: a body that lies watches the player's head while one is told within
+	 * watch_lying_cm over the floor, after it has lain watch_lying_after_s, at the gaze's pace and within its bounds; not while it perceives
+	 * with its gaze on. 0: none, as before.
+	 */
+	double WatchLying = 0.0;
+	double WatchLyingCm = 0.0;
+	double WatchLyingAfterS = 0.0;
+	/**
 	 * R5, C38 (FR-54: "at a moderate blow to the groin or the solar plexus it bends over and covers the groin or the solar plexus with its
 	 * hands"): 1: while a body doubled over by a blow into the belly or the groin stays up, both hands go, face_hold_delay_s after it
 	 * doubles, to the struck place, belly_hold_out_cm out from the surface and belly_hold_spread_cm either side of it across the trunk,
