@@ -1515,11 +1515,17 @@ void USandboxBodyController::UpdatePoseTurns()
 		const double Settled = Life.BreathSettleS > 0.0 ? FMath::Exp(-SinceS / Life.BreathSettleS) : 0.0;
 		const double RatePerMin = Life.BreathRestPerMin + (Life.BreathEffortPerMin - Life.BreathRestPerMin) * Settled;
 		BreathPhase = FMath::Fmod(BreathPhase + UE_DOUBLE_TWO_PI * RatePerMin / 60.0 * StepS, UE_DOUBLE_TWO_PI);
-		const double Depth = FMath::Max(Life.Breath, 0.0) * FMath::SmoothStep(0.0, 1.0, BreathWeight) * 0.5 * (1.0 - FMath::Cos(BreathPhase));
-		if (BreathWeight <= 0.0)
+		// The depth the breath had while it was on: switched off, it goes by its weight alone, not at once.
+		if (Life.Breath > 0.0)
 		{
-			// Gone: the next breath starts from a breath out.
+			BreathDepth = Life.Breath;
+		}
+		const double Depth = BreathDepth * FMath::SmoothStep(0.0, 1.0, BreathWeight) * 0.5 * (1.0 - FMath::Cos(BreathPhase));
+		if (BreathWeight <= 0.0 && !bBreathes)
+		{
+			// Gone: the next breath starts from a breath out, and its clock from the tick it comes back in.
 			BreathPhase = 0.0;
+			BreathLastS = -1.0;
 		}
 		if (Depth > 0.0)
 		{
@@ -3581,10 +3587,15 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	{
 		LimbClaims.Ask(ArmLimbs[GuardSide], ESandboxLimbUser::Guard);
 	}
-	// R5, C37: the hand that holds the face is an arm to the face, as the guard's.
+	// R5, C37: the hand that holds the face is an arm to the face, as the guard's; C38's two hands at the belly the same.
 	if (FaceHoldSide == 0 || FaceHoldSide == 1)
 	{
 		LimbClaims.Ask(ArmLimbs[FaceHoldSide], ESandboxLimbUser::Guard);
+	}
+	if (bBellyHoldOn && bBellyHoldPlaced)
+	{
+		LimbClaims.Ask(ArmLimbs[0], ESandboxLimbUser::Guard);
+		LimbClaims.Ask(ArmLimbs[1], ESandboxLimbUser::Guard);
 	}
 	// R2's held arm: a hand on its chain while a clip leads the body (UpdateHeldArms answers it if it holds the arm). Not the arm of a hand
 	// offered and taken: that hand helps the body up (give_hand), and the arm goes with the clip, held where the player's hand has it.
@@ -6640,6 +6651,18 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				DoubledFromS = Reactions.ReflexDelayS > 0.0 ? (InMechanics() ? MechanicsUntilS : ElapsedS + Reactions.ReflexDelayS) : ElapsedS;
 				DoubledUntilS = DoubledFromS + Reactions.DoubleOverS;
 				++DoubleOvers;
+				// R5, C38 (behaviour.belly_hold; FR-54): both hands to the struck place while doubled over, held on the struck body.
+				const FBodyInstance* Struck = Mesh->GetBodyInstance(FrameBone);
+				if (Tuning.Behaviour.BellyHold > 0.5 && !bBellyHoldOn && FaceHoldSide < 0 && GuardSide < 0 && Struck && Struck->IsValidBodyInstance())
+				{
+					bBellyHoldOn = true;
+					bBellyHoldPlaced = false;
+					BellyHoldBone = FrameBone;
+					BellyHoldLocal = Struck->GetUnrealWorldTransform().InverseTransformPositionNoScale(FramePointCm);
+					BellyHoldAway = (-HitNs).GetSafeNormal();
+					BellyHoldFromS = DoubledFromS + Tuning.Behaviour.FaceHoldDelayS;
+					++BellyHolds;
+				}
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: doubled over at %.3f s (hit of %.1f N*s into the belly, on %s)"), ElapsedS, BellyHitNs, *FrameBone.ToString());
 				FSandboxBodyEvent Event;
 				Event.Type = ESandboxBodyEventType::DoubledOver;
@@ -6716,10 +6739,13 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			}
 			// R5, C37 (behaviour.face_hold; FR-55): a moderate hit to the face of a body that stays up is held by a hand for a moment, the
 			// hand of the side the blow came from, after a reflex's delay; a knockdown or anything that takes the arm first cancels it.
-			if (Tuning.Behaviour.FaceHold > 0.5 && bUpright && !bHeadFelled && FaceHoldDueS < 0.0 && FaceHoldSide < 0 && HeadHitNs >= Tuning.Behaviour.FaceHoldFromNs)
+			const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
+			if (Tuning.Behaviour.FaceHold > 0.5 && bUpright && !bHeadFelled && FaceHoldDueS < 0.0 && FaceHoldSide < 0 && !bBellyHoldOn && HeadHitNs >= Tuning.Behaviour.FaceHoldFromNs &&
+				HeadBody && HeadBody->IsValidBodyInstance())
 			{
 				FaceHoldDueS = ElapsedS + Tuning.Behaviour.FaceHoldDelayS;
-				FaceHoldFrom = (-HitNs).GetSafeNormal2D();
+				// The side the blow came from, level, in the head's own frame (a blow from straight above or below has none: no hold).
+				FaceHoldFromLocal = HeadBody->GetUnrealWorldTransform().InverseTransformVectorNoScale((-HitNs).GetSafeNormal2D());
 				FaceHoldNs = HeadHitNs;
 			}
 		}
@@ -6986,7 +7012,12 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			// R4, decision 11 (thresholds.fall_tilt_by_pose): judged against the pose asked of the muscles, a body asked to double over may
 			// tilt by that share of the trunk's forward bend the pose asks for now, beyond the stance's limit.
 			double AllowedTiltDeg = Limits.FallTiltDeg;
-			if (Limits.FallTiltByPose > 0.0 && DoubledWeight > 0.0)
+			// Only a tilt the way the body bends over: the pelvis's top toward where the chest is over it (a doubled-over body shoved
+			// backward or sideways gets no more than the stance's).
+			const FBodyInstance* ChestBody = Mesh->GetBodyInstance(TEXT("spine_04"));
+			const FVector ChestOver = ChestBody && ChestBody->IsValidBodyInstance() ? ChestBody->GetCOMPosition() - Now.GetLocation() : FVector::ZeroVector;
+			const bool bBendsForward = FVector2D::DotProduct(FVector2D(Up.X, Up.Y), FVector2D(ChestOver.X, ChestOver.Y)) > 0.0;
+			if (Limits.FallTiltByPose > 0.0 && DoubledWeight > 0.0 && bBendsForward)
 			{
 				double TrunkBendDeg = 0.0;
 				for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
@@ -8010,7 +8041,8 @@ void USandboxBodyController::UpdateAnticipation(double DeltaTime)
 			AnticipatePoseUntilS = AnticipateUntilS;
 			bAnticipationJudged = false;
 			++PerceptionView.Anticipations;
-			if (GuardWantedSide >= 0 && GuardSide < 0)
+			// Not an arm that holds the face or the belly (R5's C37, C38): the hand stays where it holds.
+			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn)
 			{
 				GuardSide = GuardWantedSide;
 				GuardOn = GuardWantedOn;
@@ -8136,32 +8168,41 @@ void USandboxBodyController::UpdateFaceHold()
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
 	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
-	const bool bCan = Life.FaceHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && GuardSide < 0 && Head &&
-		Head->IsValidBodyInstance();
+	// A guard on the other arm leaves this one be; a guard never takes this one (UpdateAnticipation), and the start takes no arm that
+	// is still placed by anything.
+	const bool bCan = Life.FaceHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && Head &&
+		Head->IsValidBodyInstance() && (FaceHoldSide < 0 || GuardSide != FaceHoldSide);
 	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	if (FaceHoldDueS >= 0.0 && ElapsedS >= FaceHoldDueS - KINDA_SMALL_NUMBER)
 	{
 		FaceHoldDueS = -1.0;
-		if (bCan && FaceHoldSide < 0)
+		if (bCan && FaceHoldSide < 0 && !bBellyHoldOn && !FaceHoldFromLocal.IsNearlyZero())
 		{
-			// The struck side of the face, and the hand whose shoulder is nearer to it.
-			const FVector Point = Head->GetCOMPosition() + FaceHoldFrom * Life.FaceHoldReachCm;
+			// The struck side of the face, and the hand whose shoulder is nearer to it; not an arm whose placement (a guard let go, a
+			// catch) is still fading, which a new point would make jump.
+			const FVector Point = Head->GetCOMPosition() + Head->GetUnrealWorldTransform().TransformVectorNoScale(FaceHoldFromLocal) * Life.FaceHoldReachCm;
 			double Nearest = TNumericLimits<double>::Max();
+			int32 Chosen = -1;
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
 				const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
+				const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
 				const double Far = Shoulder ? FVector::DistSquared(Shoulder->GetCOMPosition(), Point) : TNumericLimits<double>::Max();
-				if (Far < Nearest)
+				if (Far < Nearest && Animation && End != INDEX_NONE && Animation->GetLimbWeight(End) <= 0.0)
 				{
 					Nearest = Far;
-					FaceHoldSide = Side;
+					Chosen = Side;
 				}
 			}
-			FaceHoldUntilS = ElapsedS + Life.FaceHoldS;
-			bFaceHoldPlaced = false;
-			++FaceHolds;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: holds its face with its %s hand after a hit of %.1f N*s at %.3f s"), FaceHoldSide == 0 ? TEXT("left") : TEXT("right"), FaceHoldNs, ElapsedS);
+			if (Chosen >= 0)
+			{
+				FaceHoldSide = Chosen;
+				FaceHoldUntilS = ElapsedS + Life.FaceHoldS;
+				bFaceHoldPlaced = false;
+				++FaceHolds;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: holds its face with its %s hand after a hit of %.1f N*s at %.3f s"), FaceHoldSide == 0 ? TEXT("left") : TEXT("right"), FaceHoldNs, ElapsedS);
+			}
 		}
 	}
 	if (FaceHoldSide < 0)
@@ -8179,7 +8220,8 @@ void USandboxBodyController::UpdateFaceHold()
 		bFaceHoldPlaced = false;
 		return;
 	}
-	const FVector Point = Head->GetCOMPosition() + FaceHoldFrom * Life.FaceHoldReachCm;
+	// The struck side kept in the head's own frame: a body that turns while it holds keeps the hand on the same side of its head.
+	const FVector Point = Head->GetCOMPosition() + Head->GetUnrealWorldTransform().TransformVectorNoScale(FaceHoldFromLocal) * Life.FaceHoldReachCm;
 	if (!bFaceHoldPlaced)
 	{
 		PlaceArm(Hands[FaceHoldSide], Point, 1.0, Life.FaceHoldBlendS, /*bElbowDown*/ true);
@@ -8190,6 +8232,65 @@ void USandboxBodyController::UpdateFaceHold()
 		Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
 	}
 	FaceHoldPointCm = Point;
+}
+
+void USandboxBodyController::UpdateBellyHold()
+{
+	// R5, C38 (behaviour.belly_hold): while doubled over after a blow into the belly or the groin, both hands on the struck place, either
+	// side of it across the trunk, held on the struck body as it moves; let go from where they were as the doubling ends, the body falls
+	// or anything poses it from outside.
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+	const FBodyInstance* Struck = Mesh->GetBodyInstance(BellyHoldBone);
+	const bool bCan = Life.BellyHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && GuardSide < 0 &&
+		FaceHoldSide < 0 && ElapsedS < DoubledUntilS && Struck && Struck->IsValidBodyInstance() && Animation;
+	if (!bCan)
+	{
+		for (int32 Side = 0; Side < 2 && bBellyHoldPlaced && Animation; ++Side)
+		{
+			const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
+			if (End != INDEX_NONE)
+			{
+				Animation->SetLimbTarget(End, BellyHoldPointCm[Side], 0.0, Life.BellyHoldBlendS);
+			}
+		}
+		bBellyHoldOn = false;
+		bBellyHoldPlaced = false;
+		return;
+	}
+	if (ElapsedS < BellyHoldFromS)
+	{
+		return;
+	}
+	// The place on the body's surface, and across the trunk either way (level, square to the way the blow came from).
+	const FVector Place = Struck->GetUnrealWorldTransform().TransformPositionNoScale(BellyHoldLocal) + BellyHoldAway * Life.BellyHoldOutCm;
+	const FVector Across = FVector::CrossProduct(FVector::UpVector, BellyHoldAway).GetSafeNormal();
+	const FVector Points[2] = { Place + Across * Life.BellyHoldSpreadCm, Place - Across * Life.BellyHoldSpreadCm };
+	// Each hand takes the point nearer to its own shoulder.
+	const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
+	const bool bSwap = Left && FVector::DistSquared(Left->GetCOMPosition(), Points[1]) < FVector::DistSquared(Left->GetCOMPosition(), Points[0]);
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
+		if (End == INDEX_NONE)
+		{
+			continue;
+		}
+		const FVector Point = Points[(Side == 0) == !bSwap ? 0 : 1];
+		if (!bBellyHoldPlaced)
+		{
+			PlaceArm(Hands[Side], Point, 1.0, Life.BellyHoldBlendS, /*bElbowDown*/ true);
+		}
+		else
+		{
+			Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+		}
+		BellyHoldPointCm[Side] = Point;
+	}
+	bBellyHoldPlaced = true;
 }
 
 void USandboxBodyController::StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg)
@@ -8549,6 +8650,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (FaceHoldDueS >= 0.0 || FaceHoldSide >= 0)
 	{
 		UpdateFaceHold();
+	}
+	// R5, C38 (behaviour.belly_hold): nothing at all while no doubling over has the hands at the belly.
+	if (bBellyHoldOn)
+	{
+		UpdateBellyHold();
 	}
 	// R2, step 10 (getup.fit_free_z): which bodies touched the world in the last step, kept for the carry before the impulses are cleared.
 	if (Tuning.GetUp.FitFreeZ > 0.5)

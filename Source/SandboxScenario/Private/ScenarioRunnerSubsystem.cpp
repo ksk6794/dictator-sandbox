@@ -1185,17 +1185,21 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		FinalPotentialJ = PotentialJ;
 		ComFinalCm = FSandboxBodyProbe::CenterOfMass(Bodies);
 
-		// A hand that touched something in this step fed or drained the body, as a scripted impulse does; and so did one that holds
-		// something (a grab passes bodies and touches nothing, but it pulls: a throw's hands put 80 J into a lying body, the fifth
-		// window of 28 November, and the limit is for energy nobody put in).
+		// A hand that touched something in this step fed or drained the body, as a scripted impulse does; and so did one that pulls on
+		// what it holds (a grab passes bodies and touches nothing, but it pulls: a throw's hands put 80 J into a lying body, the fifth
+		// window of 28 November, and the limit is for energy nobody put in). A hold that hardly pulls is no input: the watch stays awake
+		// for what the solver might give a held body.
+		constexpr double PullingN = 50.0;
 		if (EffectorRig)
 		{
 			int32 ContactFrames = 0;
+			bool bPulling = false;
 			for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
 			{
-				ContactFrames += Effector->GetStats().ContactFrames + Effector->GetStats().GrabFrames;
+				ContactFrames += Effector->GetStats().ContactFrames;
+				bPulling = bPulling || (Effector->IsGrabbing() && Effector->GetGrabForceN() > PullingN);
 			}
-			bInputPending |= ContactFrames != SeenEffectorContactFrames;
+			bInputPending |= ContactFrames != SeenEffectorContactFrames || bPulling;
 			SeenEffectorContactFrames = ContactFrames;
 		}
 

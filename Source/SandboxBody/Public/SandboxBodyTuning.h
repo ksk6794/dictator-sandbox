@@ -1015,6 +1015,16 @@ struct FSandboxBehaviourTuning
 	double FaceHoldS = 0.0;
 	double FaceHoldReachCm = 0.0;
 	double FaceHoldBlendS = 0.0;
+	/**
+	 * R5, C38 (FR-54: "at a moderate blow to the groin or the solar plexus it bends over and covers the groin or the solar plexus with its
+	 * hands"): 1: while a body doubled over by a blow into the belly or the groin stays up, both hands go, face_hold_delay_s after it
+	 * doubles, to the struck place, belly_hold_out_cm out from the surface and belly_hold_spread_cm either side of it across the trunk,
+	 * and stay on it until the doubling ends, in and out over belly_hold_blend_s. 0: none, as before.
+	 */
+	double BellyHold = 0.0;
+	double BellyHoldOutCm = 0.0;
+	double BellyHoldSpreadCm = 0.0;
+	double BellyHoldBlendS = 0.0;
 	double StruggleChance = 0.0;
 	double StruggleEveryS = 0.0;
 	double StruggleAttemptS = 0.0;

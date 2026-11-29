@@ -120,4 +120,12 @@ looked at before a behaviour is called natural.
   00:55 to 01:16 the face hold and the breath each measured clean, one after the other (`w5_r5f1`, `w5_r6b1c`): the face hold moves five
   head hits and all else is as before; the breath moves 119 lying runs and costs a few first attempts on the stands and one rest's reading.
   01:17 the face hold switched on (decision 89; `effector_hit_head`'s step limit 8), the breath kept at 0; the suite 224 of 225 with five
-  moved; baseline `w5_r5f`; film pair `w5_r5_face`; the documents and the session's page.
+  moved; baseline `w5_r5f`; film pair `w5_r5_face`; the documents and the session's page. 01:21 committed, `095efcc`.
+- 01:21 an independent reader launched on the window's code to `095efcc` (the code, not the account). 01:22 to 01:24 R5's C38 written
+  (`behaviour.belly_hold`, both hands to the struck belly while doubled over); build; sweep `w5_r5_belly`; a sheet looked at (clutching the
+  belly, straightens by 6.5 s). 01:24 to 01:36 measured with it on (`w5_r5b1`): only `strike_punch_torso`'s step limit (9 of 7), all else as
+  before. 01:30 the reader back with eight findings; put right while the runs went (the source only; built after): the take's first frame
+  without the old body, the guard and the face hold apart, the headset foot and an unseen hand at a take, the energy watch awake through
+  light holds, the tilt allowance forward only, the breath's fade, the face hold's side in the head's frame. 01:36 build OK, 68 tests; the
+  suite against `w5_r5f`: the five face-hold scenarios move and nothing else; baseline `w5_fix`. 01:39 the belly hold switched on
+  (decision 90; `strike_punch_torso`'s limit 10): four doubling scenarios move; baseline `w5_r5b`; film pair `w5_r5_belly`.

@@ -1043,6 +1043,7 @@ private:
 	double BreathWeight = 0.0;
 	double BreathPhase = 0.0;
 	double BreathLastS = -1.0;
+	double BreathDepth = 0.0;
 	int32 DoubleOvers = 0;
 	double MaxBellyHitNs = 0.0;
 	bool IsIntoBelly(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
@@ -1882,10 +1883,10 @@ private:
 	void StopGuard();
 	/**
 	 * R5, C37 (behaviour.face_hold): a hand held to the face after a moderate blow to it: when it is due (-1 none), the way the blow came
-	 * from (level, unit), its size, which hand (-1 none), until when, whether placed, where its point was last, and how many so far.
+	 * from (level and unit as it landed, kept in the head's frame), its size, which hand (-1 none), until when, whether placed, where its point was last, and how many so far.
 	 */
 	double FaceHoldDueS = -1.0;
-	FVector FaceHoldFrom = FVector::ZeroVector;
+	FVector FaceHoldFromLocal = FVector::ZeroVector;
 	double FaceHoldNs = 0.0;
 	int32 FaceHoldSide = -1;
 	double FaceHoldUntilS = -1.0;
@@ -1893,6 +1894,19 @@ private:
 	FVector FaceHoldPointCm = FVector::ZeroVector;
 	int32 FaceHolds = 0;
 	void UpdateFaceHold();
+	/**
+	 * R5, C38 (behaviour.belly_hold): both hands on the struck belly or groin while doubled over: whether on, placed, the struck body and
+	 * the place on it (in its frame), the way the blow came from, when the hands go, where each was last, and how many so far.
+	 */
+	bool bBellyHoldOn = false;
+	bool bBellyHoldPlaced = false;
+	FName BellyHoldBone;
+	FVector BellyHoldLocal = FVector::ZeroVector;
+	FVector BellyHoldAway = FVector::ZeroVector;
+	double BellyHoldFromS = -1.0;
+	FVector BellyHoldPointCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	int32 BellyHolds = 0;
+	void UpdateBellyHold();
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false);
 	void UpdatePerception(double DeltaTime);

@@ -543,8 +543,8 @@ the polygon's edge, how many frames the capture point was outside, how many feet
 floor. Falling turns one into the other, so kinetic energy alone says nothing; their sum can only go down
 while nothing feeds the body. `max_gain_j` is the largest rise of the sum above its lowest value since the
 last input, where an input is a scripted impulse, a pin, a console command, a tuning change or a hand
-touching or holding something (a hand that holds since 29 November: a grab touches nothing but pulls, and a throw's
-hands put 80 J into a lying body). A body under control is watched only while it is `falling` or `lying`: upright, its
+touching something or pulling on what it holds with more than 50 N (since 29 November: a grab touches nothing but
+pulls, and a throw's hands put 80 J into a lying body; a hold that hardly pulls leaves the watch awake). A body under control is watched only while it is `falling` or `lying`: upright, its
 muscles and the assist hold it up and that is no fault. What the figure catches is a body thrown back up by
 the solver or by its own muscles: a passive NPC dropped from 1.5 m lands with a foot 8.3 cm inside the
 floor, and being pushed out again gives it over 100 J (`drop_npc`; `Specs/README.md`); an 80 kg

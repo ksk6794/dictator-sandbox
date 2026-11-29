@@ -8047,6 +8047,28 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   from 5 to 8: the arm raised to the face moves the centre of mass); the push matrix, the knockdowns by blows and by hand, the 93 pulls,
   the compliance table, the scorecard (5 within) and every stand on three seeds as without it. Switched on; baseline `w5_r5f`. Film pair
   `Saved\Films\w5_r5_face\pair.mp4` (front camera, 0 on the left).
+- **R5's two hands to the struck belly or groin while doubled over (C38, FR-54; `behaviour.belly_hold`, decision 90).** At the doubling,
+  the place the blow met is kept on the struck body; 0.15 s after the doubling begins both hands go 4 cm out from it toward where the blow
+  came from, 7 cm either side of it across the trunk, follow the body and let go from where they were as the doubling ends. Sweep
+  `w5_r5_belly` (six scenarios that double over or press the trunk): the belly punch takes 5 steps (4) and stands, the chest punch 9 (6),
+  the kicks into the belly still fall; a sheet of `strike_punch_belly_steps` (quarter camera, 3.1 to 6.5 s): the body steps back doubled
+  over clutching its belly with both hands and straightens by 6.5 s. Measured on (`w5_r5b1`): the suite fails `strike_punch_torso` on its
+  7 steps' limit alone (9 steps; raised to 10: the arms held forward at the belly carry the centre of mass forward), every tool, the
+  scorecard (5 within) and every stand on three seeds as without it. Switched on: the four doubling scenarios move
+  (`strike_kick_torso`, `_through_falls`, `strike_punch_belly_steps`, `strike_punch_torso`); baseline `w5_r5b`. Film pair
+  `Saved\Films\w5_r5_belly\pair.mp4` (quarter camera, 0 on the left).
+- **The independent reading of the window's code to `095efcc`** (the code, not the account; eight findings, put right but where said):
+  (1) the take's first frame fed the locomotion the old player's body, pressed where the player walked from, which could pull the new
+  body through the new character: that frame now has no body; (2) the guard and the face hold could take one arm in a session with
+  `-Perception`: a guard never takes an arm that holds the face or the belly, and the face hold takes no arm whose placement is still
+  fading; (3) the headset's foot took the take's jump as a velocity: not continuous across it; (4) a hand whose controller is not seen at
+  a take kept its target where the player walked from: it waits before the head; (5) the energy watch counted every held frame as an
+  input, blind through any hold: only a hand that pulls with more than 50 N is one now (the 93 pulls' "most energy gained" back to a
+  figure); (6) the tilt allowed beyond the stance was given for a tilt any way: only toward where the chest is over the pelvis; (7) the
+  breath switched off went at once, and back on jumped in: it goes by its weight, its clock reset once gone; (8) the face hold's side was
+  kept in the world: kept in the head's frame, and no hold for a blow with no level part. Left: the take's put-back runs in every headset
+  session (it is decision 86's fix, not a switch). After them the suite moves the five face-hold scenarios alone (their hands now follow
+  the head's frame); baseline `w5_fix`.
 - **R6's breath (C18; `behaviour.breath`), built and kept at 0 for the owner's look.** A lying body breathes: `poses.breath` laid on top of
   its pose, 28 breaths a minute just after its fall settling toward 15 (time constant 20 s), in over 0.5 s as it lies and out as it leaves
   the floor. The back's arch alone moves nothing of a body on its back (the chest lies on the floor: C18's longest stillness 3.0 to 3.2 s

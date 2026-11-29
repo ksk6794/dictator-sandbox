@@ -459,7 +459,11 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	Input.TurnStick = Left.Stick;
 	Input.HeadLocation = HeadLocal;
 	Input.HeadRotation = HeadLocalRotation;
-	if (const USandboxEffectorComponent* Body = Rig->FindEffector(SandboxEffectors::Body))
+	// A take's first frame after the play space was put back (BeginTake): the hands and the body are made anew at their targets, and
+	// the body that is still in the world is where the player walked from, pressed by what it touched there: not this frame's body.
+	const bool bPlaced = bPlacedForTake;
+	bPlacedForTake = false;
+	if (const USandboxEffectorComponent* Body = bPlaced ? nullptr : Rig->FindEffector(SandboxEffectors::Body))
 	{
 		Input.bHasBody = true;
 		Input.BodyLocation = Body->GetHandTransform().GetLocation();
@@ -471,9 +475,7 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	FSandboxPlaySpaceMotion Motion;
 	Motion.VelocityCmS = Locomotion.GetOriginVelocity();
 	Motion.bJumped = Locomotion.HasSnapped();
-	// A take's first frame after the play space was put back (BeginTake): the hands are made anew at their controllers.
-	Motion.bPlaced = bPlacedForTake;
-	bPlacedForTake = false;
+	Motion.bPlaced = bPlaced;
 	TrackedSource->Update(*Tracker, OriginTransform(), Tuning.Hand, Tuning.Tools, DeltaTime, bSteppedLastFrame, Motion);
 	// tools.headset.kick: the foot rests under the head and kicks as the desktop's does (its hands' targets are not asked for).
 	if (HeadsetFoot)
@@ -485,7 +487,8 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 			HeadsetFoot->StopKick();
 		}
 		HeadsetFoot->SetFootRestStrength(Tuning.Foot.MaxForceN > 0.0 ? Tuning.Tools.KickRestForceN / Tuning.Foot.MaxForceN : 1.0);
-		HeadsetFoot->Update(HeadsetFootAnchor(ViewTransform()), false, false, Tuning.Tools, ReachCm, DeltaTime, bSteppedLastFrame);
+		// Not continuous across a take's put-back: the rest's jump is no velocity of the foot.
+		HeadsetFoot->Update(HeadsetFootAnchor(ViewTransform()), false, false, Tuning.Tools, ReachCm, DeltaTime, bSteppedLastFrame && !bPlaced);
 	}
 	RemakeHandsForTake();
 	// R10, step 1: the headset's head, where the play space has it now; a recording keeps it.
@@ -980,6 +983,19 @@ void ASandboxPawn::BeginTake()
 		Locomotion.Place(OriginTransform(), HeadLocal);
 		bPlacedForTake = true;
 		TakeFadeLeftS = Tuning.Tools.HeadsetTakeFadeS;
+		// A hand whose controller is not seen now keeps its target where it was lost, which is no longer near the player: it waits in
+		// front of the head, as at the session's start, and is caught up with from there once its controller is seen again.
+		const FTransform PlaySpace = OriginTransform();
+		const FVector HeadNow = PlaySpace.TransformPositionNoScale(HeadLocal);
+		const FVector Facing = FSandboxLocomotion::LevelForward(PlaySpace.GetRotation() * HeadLocalRotation);
+		const FTransform Waiting(Facing.Rotation(), FVector(HeadNow.X, HeadNow.Y, PlaySpace.GetLocation().Z + Tuning.Tools.HeadsetHandsHeightCm + Tuning.Tools.HandRestDownCm));
+		for (const FName Hand : { SandboxEffectors::HandLeft, SandboxEffectors::HandRight })
+		{
+			if (!TrackedSource->IsTracked(Hand))
+			{
+				TrackedSource->SetWaitingPose(Hand, FSandboxDesktopTargetSource::RestPose(Waiting, Hand == SandboxEffectors::HandLeft, Tuning.Tools));
+			}
+		}
 	}
 	StartRecording();
 	bPlaceHands = true;
