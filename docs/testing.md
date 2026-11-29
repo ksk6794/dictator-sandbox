@@ -8238,9 +8238,11 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   the same foot (10 kg, 3500 N) arriving at the kick's own 8.0 m/s, delivers 129.9 N*s into the trunk and the body curls (from 100).
 - **The third reading's three left with switches at 0, put right after all** (the window's last code): the fall's reach (`fall.aim`, N6)
   takes no hand a hold of the face or the belly has or is letting go, and reaches with it once it is free (placed then as a hand not yet
-  placed is); R3's catch (`fall.catch`) begins on no such hand either; the guard's own let-go (`perception.guard`) is carried with the
-  chest as the holds' is (`ReleaseHoldHand`), so a guarding body that falls does not keep that hand up at a point of the world. The suite
-  with every hash of `w5_fix4` (none of its scenarios has a hold and a fall's reach, or a guard let go, at once).
+  placed is); R3's catch (`fall.catch`) begins on no such hand either. The suite with every hash of `w5_fix4` (none of its scenarios has
+  a hold and a fall's reach at once). The guard's own let-go was carried with the chest as well, and taken back after a reading of that
+  commit (`db3b235`): its side counted as being let go, a new threat on it within `guard_blend_s` (0.5 s) got the brace and no raised arm,
+  where the guard rises again 0.15 s after one; it lets go at its last point again (perception only), the guard's code as before. The
+  perceiving session's record and replay (`record-replay.ps1 -Perception`, `demo_seeing`) on the session's set: 12 of 12 comparisons.
 - **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
   window switched things on: 1270 runs and files with the same hashes, 496 changed, 3 missing (the belly punch renamed, in the suite, the
   scorecard's set and the check set), 13 new (the five grab scenarios of M4 and their copies); every tool's verdict OK, the same in 19 of

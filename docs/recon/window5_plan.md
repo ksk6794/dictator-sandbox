@@ -218,4 +218,7 @@ looked at before a behaviour is called natural.
   06:49 committed, `d8a1fe4`; the tabs' last increment by an agent (06:52: both tabs match). The memory's own lesson read again (closing
   hours early drew "Почему ты остановился?"): the work reopened until 07:39, the close to be redone. 06:49 to 06:53 the third reading's
   three left at 0 put right (the fall's reach and R3's catch wait for a hold's hand, the guard's let-go goes with the chest); build, 68
-  tests, the suite with every hash of `w5_fix4`.
+  tests, the suite with every hash of `w5_fix4`. 06:54 committed, `db3b235`; the session page's question of a kick by Y into the belly
+  answered from the suite's kick (`e68ee95`); the video page's look section brought up to date. 06:57 a reading of `db3b235`: the guard's
+  carried let-go took the arm from a new threat for 0.5 s; taken back (07:04: build, 68 tests, the suite with `w5_fix4`'s hashes; the
+  perceiving session's record and replay 12 of 12).

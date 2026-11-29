@@ -8250,11 +8250,16 @@ void USandboxBodyController::StopGuard()
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	if (GuardSide >= 0 && bGuardPlaced)
 	{
-		// Let go as the holds are, carried with the chest while its weight goes: left at a point of the world, a guarding body that fell
-		// kept that hand up there for guard_blend_s (the fifth window's third reading).
-		if (Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSide]) != INDEX_NONE)
+		// Let go at its last point. (Carried with the chest as the holds' hands are, the side counted as being let go and a new threat on it
+		// within guard_blend_s got no raised arm, where the guard rises again 0.15 s after it: taken back, the fifth window's last reading.
+		// A guarding body that falls keeps this hand up there for the blend; perception only.)
+		if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
 		{
-			ReleaseHoldHand(GuardSide, GuardPointCm, Tuning.Perception.GuardBlendS);
+			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSide]);
+			if (End != INDEX_NONE)
+			{
+				Animation->SetLimbTarget(End, GuardPointCm, 0.0, Tuning.Perception.GuardBlendS);
+			}
 		}
 	}
 	GuardSide = -1;
