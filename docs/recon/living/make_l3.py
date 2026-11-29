@@ -55,6 +55,16 @@ write('l3_knock_front', 14.0, [impulse(3.0, 'head', FRONT, 50)], body=UP)
 write('l3_knock_side', 14.0, [impulse(3.0, 'head', FROM_RIGHT, 50)], body=UP)
 write('l3_knock_behind', 14.0, [impulse(3.0, 'head', BEHIND, 50)], body=UP)
 write('l3_knock_front_kicked', 16.0, [impulse(3.0, 'head', FRONT, 50), impulse(6.0, 'spine_02', FROM_RIGHT, 40)], body=UP)
+# FR-18, a hand from outside on the arm that would hold: the suite's yank of the left forearm (the grip closes at 4.0 s and
+# holds 0.75 s), and a blow to the jaw from the left 0.1 s later: the left hand is the one of the blow's side, and it is held.
+GRAB = [{"t": 0, "type": "console", "command": "Sandbox.Tune effectors.hand.grab=1"},
+        {"t": 3, "type": "effector", "effector": "hand_right", "path": [
+            {"t": 0, "location_cm": [78.15, -1.46, 98.97], "grip": 0}, {"t": 0.5, "location_cm": [31.65, -1.46, 98.97], "grip": 0},
+            {"t": 0.9, "location_cm": [31.65, -1.46, 98.97], "grip": 0}, {"t": 1, "location_cm": [31.65, -1.46, 98.97], "grip": 1},
+            {"t": 1.9, "location_cm": [36.65, -1.46, 98.97], "grip": 1}, {"t": 2.0, "location_cm": [36.65, -1.46, 98.97], "grip": 0},
+            {"t": 2.5, "location_cm": [131.65, -1.46, 98.97], "grip": 0}]}]
+write('l3_held_arm_blow', 10.0, GRAB + [impulse(4.1, 'head', FROM_LEFT, 20)])
+write('l3_held_arm_belly', 10.0, GRAB + [impulse(4.1, 'spine_02', FRONT, 50)])
 # A family for what a second blow does while a hand holds the head (one scenario that falls or stands is luck): a blow to the
 # face or to the jaw, then one into the belly or the chest, at four moments of the hold and three strengths. Its own folder.
 FAMILY = OUT + '_family'

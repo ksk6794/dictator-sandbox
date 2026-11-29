@@ -1318,6 +1318,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
+	if (Behaviour.PalmArmStrength < 1.0)
+	{
+		OutError = TEXT("behaviour.palm_arm_strength must be 1 or more: it is how many times stronger the arm that lays its palm is");
+		return false;
+	}
 	if (Reactions.KneeGive > 0.5 && (Reactions.KneeGiveFullNs <= 0.0 || Reactions.KneeGiveS <= 0.0))
 	{
 		OutError = TEXT("reactions: with knee_give on, knee_give_full_ns and knee_give_s must be above 0");

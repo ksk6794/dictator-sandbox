@@ -424,7 +424,7 @@ into `CLAUDE.md` instead.
   for a wrist above its shoulder that is the arm's own line, the bend was undefined, and the upper arm's target turned over by 160 to 178
   degrees in the middle of the hold, with nothing else moving (29 November 2026). The pole is chosen across the line from the shoulder
   to the wrist for the place it serves: forward and out for a hand at the head, out and back for one at the trunk. With it the largest
-  step of a target over the head's holds is 12 to 56 degrees.
+  step of a target over the head's holds is 16 to 45 degrees.
 - **The same side's hand does not reach the side of its own head at the ear's height.** The wrist would be 15 cm from its shoulder and
   the elbow, at its 140 degrees, folds to 18.6 (upper arm 28 cm, forearm 26). Asked for anyway, the arm stands with its elbow above
   the shoulder and its hand over the head. An impulse given at the head's middle has no place of its own on the surface, and the
@@ -445,8 +445,11 @@ into `CLAUDE.md` instead.
 - **A forearm reaches the belly across the trunk's front, not from behind the flank; and two hands side by side lie across each
   other.** With the elbow behind and the fingers down, the forearm met the flank's shape and held the palm 8 cm off the belly at any
   strength; side by side with the fingers toward the middle the two hands lay on each other and neither reached. One palm above the
-  other, each hand pointing to the body's middle, the elbow out and back by the side: 3 to 4 cm, and it reads as a held belly. The
+  other, each hand pointing to the body's middle, the elbow out and back by the side: 3 to 6 cm, and it reads as a held belly. The
   log of the body's own contacts told both (which part of the arm rested on what), where two films and three sweeps had not.
+- **A contact between two of the body's own parts is told to both of them.** The palm's press was summed in `OnBodyHit` from either
+  side of the pair, so every figure was twice the force and the limit of 20 N acted at 10 (found by a reader who had not written it,
+  29 November 2026). Take such a sum from one named side.
 
 ## Falls and the get-up
 

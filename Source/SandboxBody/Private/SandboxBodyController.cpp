@@ -7040,8 +7040,13 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
-				const FName Other = Hit.MyBoneName == Hands[Side] ? Hit.BoneName : Hit.BoneName == Hands[Side] ? Hit.MyBoneName : NAME_None;
-				if (PalmRun[Side].bPlaced && !Other.IsNone() && (Other == PalmRun[Side].Bone || (IsTrunkBone(Other) && IsTrunkBone(PalmRun[Side].Bone))))
+				// Counted from the hand's side only: a contact between two of the body's parts is told to both of them (the
+				// reading of 29 November: taken from either side, every press was summed twice). A hand that lies on the other
+				// hand of the same hold touches too.
+				const FName Other = Hit.MyBoneName == Hands[Side] ? Hit.BoneName : NAME_None;
+				const bool bOnOtherHand = Other == Hands[1 - Side] && PalmRun[1 - Side].bPlaced &&
+					(PalmRun[1 - Side].Bone == PalmRun[Side].Bone || (IsTrunkBone(PalmRun[1 - Side].Bone) && IsTrunkBone(PalmRun[Side].Bone)));
+				if (PalmRun[Side].bPlaced && !Other.IsNone() && (Other == PalmRun[Side].Bone || (IsTrunkBone(Other) && IsTrunkBone(PalmRun[Side].Bone)) || bOnOtherHand))
 				{
 					PalmRun[Side].FrameNs += NormalImpulse.Size() * 0.01;
 				}
@@ -9692,10 +9697,32 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 		const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
 		bBellyHoldSwap = Left && FVector::DistSquared(Left->GetCOMPosition(), Points[1]) < FVector::DistSquared(Left->GetCOMPosition(), Points[0]);
 	}
-	if (Life.PalmHold > 0.5 && (bBellyHoldPlaced ? PalmRun[0].bOn && PalmRun[1].bOn : !IsArmHeld(0) && !IsArmHeld(1)))
+	if (Life.PalmHold > 0.5 && (IsArmHeld(0) || IsArmHeld(1) || (bBellyHoldPlaced && !(PalmRun[0].bOn && PalmRun[1].bOn))))
+	{
+		// L3: not while a hand from outside holds either arm, before the hands are placed or after (the independent reading of 29
+		// November: asked only as they were placed, a grab in the middle of the hold left the held arm at twice its strength); and a
+		// hold placed the older way while the palm's switch came on is let go the older way.
+		for (int32 Side = 0; Side < 2 && bBellyHoldPlaced; ++Side)
+		{
+			if (PalmRun[Side].bOn)
+			{
+				ReleasePalm(Side);
+			}
+			else
+			{
+				ReleaseHoldHand(Side, BellyHoldPointCm[Side], Life.BellyHoldBlendS);
+			}
+		}
+		ReleasePalm(0);
+		ReleasePalm(1);
+		bBellyHoldOn = false;
+		bBellyHoldPlaced = false;
+		return;
+	}
+	if (Life.PalmHold > 0.5)
 	{
 		// L3, item 5 (behaviour.palm_hold): both palms on the struck place, each on its own side of it, on the struck body's surface
-		// (taken once, as the hands are placed), the elbows back by the body. Not while a hand from outside holds either arm.
+		// (taken once, as the hands are placed), the elbows back by the body.
 		bool bBoth = true;
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
@@ -9738,7 +9765,7 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 			bBoth = UpdatePalm(Side, DeltaTime) && bBoth;
 			BellyHoldPointCm[Side] = PalmRun[Side].WristCm;
 		}
-		if (!bBellyHoldPlaced)
+		if (!bBellyHoldPlaced && bBoth)
 		{
 			++BehaviourView.BellyHolds;
 		}
@@ -9762,7 +9789,7 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 	}
 	if (bBellyHoldPlaced && (PalmRun[0].bOn || PalmRun[1].bOn))
 	{
-		// (A hand from outside took an arm of a hold by the palms: let go.)
+		// (The palm's switch went off in the middle of a hold by the palms: let go.)
 		ReleasePalm(0);
 		ReleasePalm(1);
 		bBellyHoldOn = false;

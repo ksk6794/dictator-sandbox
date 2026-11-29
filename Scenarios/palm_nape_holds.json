@@ -1,0 +1,61 @@
+{
+  "name": "palm_nape_holds",
+  "duration_s": 9.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPCPalm.PA_SandboxNPCPalm",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune behaviour.palm_hold=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune behaviour.palm_hold_behind=1"
+    },
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "head",
+      "impulse_ns": 20,
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "max_recovery_steps": 0,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 70.0
+      },
+      "control.behaviour.face_holds": {
+        "min": 1,
+        "max": 1
+      },
+      "control.behaviour.face_hold_gap_min_cm": {
+        "max": 2.5
+      }
+    }
+  }
+}

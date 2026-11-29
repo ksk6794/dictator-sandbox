@@ -58,7 +58,8 @@ and left to the soft legs (after L8). The suite 258 of 259, baseline `l2_legs`; 
 the struck place of a body that stays up, by the hand of the blow's side, for 2.5 s (`behaviour.palm_hold`, at 0: the head, the
 back of the head, the belly and the groin; six films with the owner). It needs flat hands (`Specs/physics/npc_body_palm.json`:
 today's hand is a box 6.5 cm thick that cannot lie on anything), a change of the body with which six scenarios of 254 fail: the
-owner's decision. The floor and the knockdown are not built.
+owner's decision. The face held on the floor after a knockdown is built too (`behaviour.knockdown_face`, 0); the floor's covers are
+not. Seven scenarios `palm_*` switch the palm on for themselves on the flat hands: the suite 265 of 266, baseline `l3_palm0`.
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

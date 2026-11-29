@@ -1,0 +1,130 @@
+{
+  "name": "palm_held_arm_no_hold",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPCPalm.PA_SandboxNPCPalm",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune behaviour.palm_hold=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            78.15,
+            -1.46,
+            98.97
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            31.65,
+            -1.46,
+            98.97
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            31.65,
+            -1.46,
+            98.97
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1,
+          "location_cm": [
+            31.65,
+            -1.46,
+            98.97
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.9,
+          "location_cm": [
+            36.65,
+            -1.46,
+            98.97
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.0,
+          "location_cm": [
+            36.65,
+            -1.46,
+            98.97
+          ],
+          "grip": 0
+        },
+        {
+          "t": 2.5,
+          "location_cm": [
+            131.65,
+            -1.46,
+            98.97
+          ],
+          "grip": 0
+        }
+      ]
+    },
+    {
+      "t": 4.1,
+      "type": "impulse",
+      "body": "head",
+      "impulse_ns": 20,
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "max_recovery_steps": 0,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 70.0
+      },
+      "control.behaviour.face_holds": {
+        "max": 0
+      },
+      "control.behaviour.palm_holds": {
+        "max": 0
+      }
+    }
+  }
+}
