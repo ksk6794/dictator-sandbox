@@ -163,6 +163,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.look_hold_s")), Tuning.Behaviour.LookHoldS);
 		Visitor(FString(TEXT("behaviour.look_reach_cm")), Tuning.Behaviour.LookReachCm);
 		Visitor(FString(TEXT("behaviour.look_viewer_cm")), Tuning.Behaviour.LookViewerCm);
+		Visitor(FString(TEXT("behaviour.look_viewer_together_cm")), Tuning.Behaviour.LookViewerTogetherCm);
 		Visitor(FString(TEXT("behaviour.watch_lying")), Tuning.Behaviour.WatchLying);
 		Visitor(FString(TEXT("behaviour.watch_lying_cm")), Tuning.Behaviour.WatchLyingCm);
 		Visitor(FString(TEXT("behaviour.watch_lying_after_s")), Tuning.Behaviour.WatchLyingAfterS);
@@ -796,6 +797,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.LookHoldS, 20.0, TEXT("behaviour"), TEXT("look_hold_s"), OutError) ||
 		!CheckRange(Behaviour.LookReachCm, 500.0, TEXT("behaviour"), TEXT("look_reach_cm"), OutError) ||
 		!CheckRange(Behaviour.LookViewerCm, 1000.0, TEXT("behaviour"), TEXT("look_viewer_cm"), OutError) ||
+		!CheckRange(Behaviour.LookViewerTogetherCm, 200.0, TEXT("behaviour"), TEXT("look_viewer_together_cm"), OutError) ||
 		!CheckRange(Behaviour.WatchLying, 1.0, TEXT("behaviour"), TEXT("watch_lying"), OutError) ||
 		!CheckRange(Behaviour.WatchLyingCm, 1000.0, TEXT("behaviour"), TEXT("watch_lying_cm"), OutError) ||
 		!CheckRange(Behaviour.WatchLyingAfterS, 30.0, TEXT("behaviour"), TEXT("watch_lying_after_s"), OutError) ||

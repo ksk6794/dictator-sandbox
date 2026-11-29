@@ -6670,7 +6670,13 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// contact's sum reaches look_from_ns, as the face hold's does (the hit is told when it reaches flinch_impulse_ns, 5 N*s: a
 			// punch over several frames was told at 5 to 8 and never looked at; the fifth window's reading of its claims), or a blow
 			// into a contact that is as large by itself.
+			// The contact counts as told at the crossing, whatever the body is doing then: told only when a look was made, a hand that
+			// crossed it on a lying body and kept pressing through the get-up started a look seconds later (the reading of `c65bd47`).
 			const bool bLookContact = !bLookContactTold && EventHitNs.Size() >= Tuning.Behaviour.LookFromNs && (EventHitNs | Felt) > 0.0;
+			if (bLookContact)
+			{
+				bLookContactTold = true;
+			}
 			const bool bLookBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Behaviour.LookFromNs;
 			const FVector LookNs = bLookBlow ? HitNs : EventHitNs;
 			const FVector BlowWay = LookNs.GetSafeNormal2D();
@@ -6678,7 +6684,6 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && IsUpright() && !BlowWay.IsNearlyZero() && LookHead &&
 				LookHead->IsValidBodyInstance())
 			{
-				bLookContactTold = true;
 				FVector Point = FramePointCm - BlowWay * Tuning.Behaviour.LookReachCm;
 				Point.Z = LookHead->GetCOMPosition().Z;
 				FVector ViewerCm;
@@ -8524,11 +8529,11 @@ bool USandboxBodyController::NearestViewer(double MaxCm, FVector& OutCm) const
 	}
 	// The point looked at is the player's head: in a headset the player's capsule is a viewer too, standing under the head and told first,
 	// and on a near tie its middle, 80 cm below the head, was taken (the fifth window's reading of its claims). Of the viewers that stand
-	// where the nearest one does, the highest.
+	// where the nearest one does (within behaviour.look_viewer_together_cm over the floor), the highest.
 	const FVector Nearest = OutCm;
 	for (const FSandboxSeen& Thing : Seen)
 	{
-		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= 50.0 && Thing.LocationCm.Z > OutCm.Z)
+		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= Tuning.Behaviour.LookViewerTogetherCm && Thing.LocationCm.Z > OutCm.Z)
 		{
 			OutCm = Thing.LocationCm;
 		}

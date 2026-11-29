@@ -1042,6 +1042,8 @@ struct FSandboxBehaviourTuning
 	double LookHoldS = 0.0;
 	double LookReachCm = 0.0;
 	double LookViewerCm = 0.0;
+	/** Viewers that stand within this of the nearest one over the floor are one player (the capsule under the head): the highest is looked at. cm. */
+	double LookViewerTogetherCm = 0.0;
 	/**
 	 * R6 and R10 (FR-48: it lies while the player stands over it): 1: a body that lies watches the player's head while one is told within
 	 * watch_lying_cm over the floor, after it has lain watch_lying_after_s, at the gaze's pace and within its bounds; not while it perceives

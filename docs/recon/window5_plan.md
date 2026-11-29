@@ -209,3 +209,6 @@ looked at before a behaviour is called natural.
   right; build, 68 tests; the suite against `w5_fix2`: 18 pushes, presses and holds move (they now look), all pass; the session's five
   checks pass with the looks at the player's head. 06:06 the documents; `LINKS OK`; the check set and the stands running. 06:17 every
   tool passes, the matrix, knockdowns and compliance with `w5_fix2`'s hashes, 11 pulls moved, the stands the same; baseline `w5_fix4`.
+  06:19 committed, `c65bd47`; the session's page: the look on pushes. 06:20 a reading of `c65bd47` (the code only): a late look after a
+  press through a get-up, and a number in the code; put right; build, 68 tests; the suite, the session's checks and every tool's runs
+  with `w5_fix4`'s hashes (06:29).

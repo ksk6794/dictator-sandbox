@@ -8225,7 +8225,11 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   a hand the guard holds). The check set and `stands.ps1` (`w5_fix4`): every tool passes; the push matrix, the knockdowns and the
   compliance table every run with the hashes of `w5_fix2`, the pulls 11 of 101 moved (their grips' contacts now bring a look); the
   stands on three seeds as before; the scorecard every verdict the same (C14 by hand 86% of 7, C15 by hand 50% of 12, C18's median 2.9
-  s). Baseline `w5_fix4`.
+  s). Baseline `w5_fix4`. A reading of that change (`c65bd47`, the code only) found the contact counted as told only when a look was
+  made, so a hand that crossed 8 N*s on a lying body and kept pressing through the get-up started a look seconds later: it counts at the
+  crossing now, whatever the body does; and the 50 cm was a number in the code: `behaviour.look_viewer_together_cm`. With them the suite,
+  the session's five checks and every run of the matrix, the knockdowns, the pulls and the compliance table keep `w5_fix4`'s hashes; the
+  stand 150 and 143.
 - **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
 - **The whole scorecard on the window's last set** (`natural.ps1 -Label w5_final`, with the stand of 150 falls): 6 criteria within their
   proposed limits (C7 3.1%, C14 83% by hand and 100% by blows, C17 at rest after 1.87 s, C19 7% of 162 attempts given up, C20 100% and 49,
