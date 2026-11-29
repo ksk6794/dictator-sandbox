@@ -8236,6 +8236,11 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   way to the perceiving gaze; `give_hand` is refused for 3 s after a blow (the cover); the face is held 1.2 s; `-Seconds 900` is
   simulated time; the player's body stops walking at about 250 N; whether a kick by Y into the belly is strong enough to curl the body
   (100 N*s) is not measured.
+- **The third reading's three left with switches at 0, put right after all** (the window's last code): the fall's reach (`fall.aim`, N6)
+  takes no hand a hold of the face or the belly has or is letting go, and reaches with it once it is free (placed then as a hand not yet
+  placed is); R3's catch (`fall.catch`) begins on no such hand either; the guard's own let-go (`perception.guard`) is carried with the
+  chest as the holds' is (`ReleaseHoldHand`), so a guarding body that falls does not keep that hand up at a point of the world. The suite
+  with every hash of `w5_fix4` (none of its scenarios has a hold and a fall's reach, or a guard let go, at once).
 - **The close: every tool's hashes against the fourth window's** (`bench.ps1 -Hashes -Label w5 -Against w4`, 857 s): different, as the
   window switched things on: 1270 runs and files with the same hashes, 496 changed, 3 missing (the belly punch renamed, in the suite, the
   scorecard's set and the check set), 13 new (the five grab scenarios of M4 and their copies); every tool's verdict OK, the same in 19 of

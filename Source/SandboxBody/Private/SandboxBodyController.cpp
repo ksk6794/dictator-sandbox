@@ -1066,7 +1066,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			// its point jumped.
 			const FVector Outward = ChestRefRotation.UnrotateVector(FVector(Side == 0 ? 1.0 : -1.0, 0.0, 0.0));
 			if (!FallRun.bCatching[Side] && (!bMayBegin || (FloorLocal | Outward) < -0.3 || !bTimeToCatch || FallRun.bCatchDropped[Side] ||
-				Animation->GetLimbWeight(End) > 0.0))
+				Animation->GetLimbWeight(End) > 0.0 || bHoldReleasing[Side] || Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced)))
 			{
 				continue;
 			}
@@ -7860,7 +7860,11 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 	{
 		const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-		if (!Animation || !Shoulder || End == INDEX_NONE || HandTouchedS[Side] >= 0.0 || Side == FallSkipSide || Side == GuardSide)
+		// Nor a hand a hold of the face or the belly has, or is letting go: it reaches once it is free (placed then, as a hand not placed
+		// yet is). Placed at once, the hold's let-go in the next tick set this arm's target to its own point at no weight and the reach
+		// faded on it (the fifth window's third reading; fall.aim is 0 in the files).
+		const bool bHeld = Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced) || bHoldReleasing[Side];
+		if (!Animation || !Shoulder || End == INDEX_NONE || HandTouchedS[Side] >= 0.0 || Side == FallSkipSide || Side == GuardSide || bHeld)
 		{
 			// A hand on the floor stays where its target was.
 			continue;
@@ -8246,13 +8250,11 @@ void USandboxBodyController::StopGuard()
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	if (GuardSide >= 0 && bGuardPlaced)
 	{
-		if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
+		// Let go as the holds are, carried with the chest while its weight goes: left at a point of the world, a guarding body that fell
+		// kept that hand up there for guard_blend_s (the fifth window's third reading).
+		if (Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSide]) != INDEX_NONE)
 		{
-			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSide]);
-			if (End != INDEX_NONE)
-			{
-				Animation->SetLimbTarget(End, GuardPointCm, 0.0, Tuning.Perception.GuardBlendS);
-			}
+			ReleaseHoldHand(GuardSide, GuardPointCm, Tuning.Perception.GuardBlendS);
 		}
 	}
 	GuardSide = -1;
