@@ -227,3 +227,6 @@ looked at before a behaviour is called natural.
   committed, `7434795`. 07:09 to 07:12 the holding hands' closest gaps to their points measured (7.4 to 10.8 cm; build, the suite with
   `w5_fix4`'s hashes, 68 tests) and expected (at most 15 cm). 07:12 committed, `cc0502d`. 07:13 the curl's cover expected
   (`e54e7c0`); 07:14 decision 79's effect expected by `getup_hit_strong` (`a1f7ca4`); 07:15 the stand with movable furniture, 50 of 50.
+  07:16 the owner's 21 recordings replayed on the last set (19 standing, 2 reacting at their end; 25.2 J at most, a fall's own); 07:18 a
+  film pair of the look after a side push for the video page; 07:19 to 07:26 the stands on three seeds on the last code (as at
+  `w5_fix4`); 07:26 32 knockdowns (30 pass; the two side blows to the head gain 48 to 50 J, the same with the window's switches off).
