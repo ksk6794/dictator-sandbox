@@ -193,4 +193,12 @@ looked at before a behaviour is called natural.
   on the session's set (passes); the desktop's verbs read as they are and written down; R7's first question on the stand of three seeds
   (the carry's caps at 1.5 and 1.0, its spring at 200): every step down of the world's share costs first attempts and form; nothing taken.
   05:13 committed, `dfe73c4`. 05:13 to 05:16 N2's weight share on today's suite (legs: five fail, arms: three; as on 25 November).
-  05:17 the commands with a viewer near on three seeds (C33 0, C39 0.30 s). 05:19 R4's section given what the window found.
+  05:17 the commands with a viewer near on three seeds (C33 0, C39 0.30 s). 05:19 R4's section given what the window found. 05:20
+  committed, `bf9da1f`. 05:21 the whole scorecard (6 within). 05:23 committed, `80ca7de`; the tabs' increment given to an agent (done
+  05:27: Tab 1 and Active ragdoll 2 match the files); the new behaviours run 21 times side by side (one pair of hashes each); the third
+  independent reading launched (`4c80ad8` closely, then the whole window).
+- 05:33 the third reading back: nothing certain in the fixes; three put right (the curl's wait renewed by a later strong blow, the head
+  kept on the last point through a hit during a look, a look counted once made) and the record of limbs given the let-go hands; three
+  left with switches at 0, written. Build, 68 tests; the suite with every hash of `w5_fix2`; a scenario of two blows a second apart shows
+  the head kept turned. 05:38 the check set and the stands running. 05:51 every run of every tool with the hashes of `w5_fix2`, the
+  stands and the scorecard the same.

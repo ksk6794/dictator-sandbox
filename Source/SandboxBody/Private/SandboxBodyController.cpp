@@ -3623,6 +3623,14 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		LimbClaims.Ask(ArmLimbs[0], ESandboxLimbUser::Guard);
 		LimbClaims.Ask(ArmLimbs[1], ESandboxLimbUser::Guard);
 	}
+	// And a hold's hand while it is let go (ReleaseHoldHand), as R3's catch easing out: it still has weight.
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (bHoldReleasing[Side])
+		{
+			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Guard);
+		}
+	}
 	// R2's held arm: a hand on its chain while a clip leads the body (UpdateHeldArms answers it if it holds the arm). Not the arm of a hand
 	// offered and taken: that hand helps the body up (give_hand), and the arm goes with the clip, held where the player's hand has it.
 	if (State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.Path.IsEmpty() && FMath::RoundToInt32(Tuning.GetUp.ArmAnswer) > 0)
@@ -6663,14 +6671,28 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			{
 				FVector Point = FramePointCm - BlowWay * Tuning.Behaviour.LookReachCm;
 				Point.Z = LookHead->GetCOMPosition().Z;
-				LookBlowPointCm = Point;
 				FVector ViewerCm;
-				bLookBlowAtViewer = NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm);
-				LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
-				LookBlowUntilS = LookBlowDueS + Tuning.Behaviour.LookHoldS;
-				++BehaviourView.LookBlows;
+				const bool bAtViewer = NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm);
+				// Looking already: the head stays on the last one until the new look is due (with the start put off, it swung back toward
+				// the front for the delay and then turned again; the fifth window's last reading).
+				const bool bLookingNow = LookBlowDueS >= 0.0 && ElapsedS >= LookBlowDueS && ElapsedS < LookBlowUntilS;
+				if (bLookingNow)
+				{
+					LookBlowNextCm = Point;
+					bLookBlowNextAtViewer = bAtViewer;
+					LookBlowNextDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
+				}
+				else
+				{
+					LookBlowPointCm = Point;
+					bLookBlowAtViewer = bAtViewer;
+					LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
+					LookBlowNextDueS = -1.0;
+					bLookBlowMade = false;
+				}
+				LookBlowUntilS = ElapsedS + Tuning.Behaviour.LookDelayS + Tuning.Behaviour.LookHoldS;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
-					bLookBlowAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), Event.ImpulseNs.Size(), ElapsedS);
+					bAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), Event.ImpulseNs.Size(), ElapsedS);
 			}
 		}
 
@@ -6690,7 +6712,9 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
 			// R5/R10, C38's strong half (behaviour.belly_curl; FR-54): a blow of belly_curl_from_ns or more into the belly or the groin of an
 			// upright body: once it lies, it curls up covering the struck place (R10's cover of the trunk or the groin).
-			if (Tuning.Behaviour.BellyCurl > 0.5 && !bBellyCurlPending && bUpright && BellyHitNs >= Tuning.Behaviour.BellyCurlFromNs)
+			// A later strong blow while one waits renews the wait from itself (kept from the first, a second kick that felled the body
+			// 3.9 s later found the wait over before it lay; the fifth window's last reading).
+			if (Tuning.Behaviour.BellyCurl > 0.5 && bUpright && BellyHitNs >= Tuning.Behaviour.BellyCurlFromNs)
 			{
 				static const FName PelvisBone(TEXT("pelvis"));
 				bBellyCurlPending = true;
@@ -8833,9 +8857,24 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		{
 			LookBlowDueS = -1.0;
 			LookBlowUntilS = -1.0;
+			LookBlowNextDueS = -1.0;
 		}
 		else if (!bGazeSteered && ElapsedS >= LookBlowDueS)
 		{
+			// A later hit's look, due now: the head turns to it from where it looks.
+			if (LookBlowNextDueS >= 0.0 && ElapsedS >= LookBlowNextDueS)
+			{
+				LookBlowPointCm = LookBlowNextCm;
+				bLookBlowAtViewer = bLookBlowNextAtViewer;
+				LookBlowNextDueS = -1.0;
+				++BehaviourView.LookBlows;
+			}
+			// Counted once the head turns: a look the body falls before, or that the perceiving gaze has, is none.
+			if (!bLookBlowMade)
+			{
+				bLookBlowMade = true;
+				++BehaviourView.LookBlows;
+			}
 			FVector TargetCm = LookBlowPointCm;
 			FVector ViewerCm;
 			if (bLookBlowAtViewer && NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))

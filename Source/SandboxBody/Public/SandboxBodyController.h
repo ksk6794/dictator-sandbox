@@ -1927,6 +1927,11 @@ private:
 	double LookBlowUntilS = -1.0;
 	FVector LookBlowPointCm = FVector::ZeroVector;
 	bool bLookBlowAtViewer = false;
+	/** A later hit's look while one is under way: its point, whether at the player's head, when it is due (-1 none); and whether the look has turned the head yet (it counts then). */
+	FVector LookBlowNextCm = FVector::ZeroVector;
+	bool bLookBlowNextAtViewer = false;
+	double LookBlowNextDueS = -1.0;
+	bool bLookBlowMade = false;
 	/** R6 and R10 (behaviour.watch_lying): whether the lying body watches the player now. */
 	bool bWatchingLying = false;
 	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, within the gaze's bounds. */

@@ -8197,11 +8197,27 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   The check set and `stands.ps1` on the files (`w5_fix2`): every tool passes, the scorecard every row as at `w5_r6w1`, the stand on three
   seeds 150 and 143, with a viewer 150 and 93, pressed 149 and 91, held by one hand 149 and 33, by two 148, the knockdowns by hand as
   before. Baseline `w5_fix2`.
+- **The third independent reading (`4c80ad8` closely, then the window's whole code from `d3dd885`).** Nothing certain in the fixes; every
+  off value bit for bit as before. Put right: (2) a second strong blow into the belly while the curl waited kept the first's time (two
+  kicks 3.9 s apart, the second felling the body, found the wait over before it lay): a later one renews the wait; (3) a hit during a look
+  put the look's start off by its delay and the head swung back toward the front for it: the head stays on the last point until the new
+  look is due (a scenario of `hit_head_30_stands` with a second blow from the same side 1 s later, `docs/recon/window5/head_yaw.ps1`: the
+  head at -34 to -30 degrees through the second blow and back 2 s after its look, against a swing toward 0 before); (4) a hold's hand let
+  go is now asked for in the record of limbs while it still has weight; (5) `look_blows` counts a look once the head turns, not when one
+  is scheduled. Left, with switches at 0: with `fall.aim` (N6) or `fall.catch` (R3) on, a hold let go in the tick after the fall's reach
+  placed the arm still sets that arm's target (the reach fades on it), and a catch can take a hand still being let go at about half its
+  weight; the guard's own let-go (perception only) stays at a point of the world, as the holds' did. The watch from the floor turning the
+  head inside a head cover is decision 93's choice. The suite with every hash of `w5_fix2` (no scenario of the suite has a second hit
+  during a look or a second strong blow into the belly); the check set (`w5_fix3`) with every run's hashes of `w5_fix2` in the suite, the
+  push matrix, the knockdowns, the pulls and the compliance table, the scorecard and every stand on three seeds the same. The baseline
+  stays `w5_fix2`.
 - **The ten-minute stand on the session's set** (`stand_npc_10min`, outside the suite): passes, standing throughout, no energy gained.
 - **The whole scorecard on the window's last set** (`natural.ps1 -Label w5_final`, with the stand of 150 falls): 6 criteria within their
   proposed limits (C7 3.1%, C14 83% by hand and 100% by blows, C17 at rest after 1.87 s, C19 7% of 162 attempts given up, C20 100% and 49,
   46, 48 at the first attempt, C21 3.2 s), 11 outside (C1 to C5, R4's; C9 and C10, the reflex's delays the owner put off; C15 and C16,
   the head at the floor; C18, the breath at 0; C22, the sway's period), 9 not measured or not judged.
+- **The new behaviours repeat** (sweep `w5_repeat`: five scenarios that hold the face and look, hold the belly, curl, watch from the floor
+  and give a hand, each 21 times through the queue side by side, 105 runs in 43 s): one pair of hashes a scenario, every run passing.
 - **The commands with a viewer near on the session's set** (`getup-seeds.ps1 -Near 70 -CommandAtS 3`, `w5_c39`, the lying body watching
   the viewer): 150 of 150 stand; on every seed no attempt begun afraid with the viewer near (C33: 0), all 50 lie covered, `get_up` told 3 s
   after the viewer came answered done by all 50, the first motion after it 0.30 s in the median and at most (C39: 0.2 to 1.0 s).
