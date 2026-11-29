@@ -642,6 +642,11 @@ struct FSandboxPoseTuning
 	FSandboxPose ProtectGroin;
 	FSandboxPose ProtectLeg;
 	/**
+	 * R6, breath (behaviour.breath): the turns of a full breath in, laid on top of whatever the body holds while it lies, in and out at
+	 * the breath's rate (the back arched a little, the chest up).
+	 */
+	FSandboxPose Breath;
+	/**
 	 * The clip whose motion a standing body carries on top of its stance: breathing, the shoulders, a slow sway
 	 * (FSandboxIdleMotion; "poses.idle.animation", an asset path, empty for none). Read when the body starts; a
 	 * change while it runs is not followed.
@@ -988,6 +993,28 @@ struct FSandboxBehaviourTuning
 	 * the body never opens one. 0 none.
 	 */
 	double Struggle = 0.0;
+	/**
+	 * R6, breath (C18; docs/active-ragdoll.md, R6): a body that lies breathes: poses.breath laid on top of its pose by this share of a
+	 * breath's depth, in and out at breath_rest_per_min, faster after a fall (breath_effort_per_min, settling to the rest's rate with
+	 * breath_settle_s as its time constant), coming in over breath_in_s once the body lies and going with it. 0: no breath, as before.
+	 */
+	double Breath = 0.0;
+	double BreathRestPerMin = 0.0;
+	double BreathEffortPerMin = 0.0;
+	double BreathSettleS = 0.0;
+	double BreathInS = 0.0;
+	/**
+	 * R5, C37 (FR-55: "at a moderate blow to the face, when there is no fall, it briefly takes hold of its face"): 1: a hit on the head of
+	 * face_hold_from_ns or more in one contact (below reactions.knockdown_head_ns, which fells it) on a body that stays upright is held, after
+	 * face_hold_delay_s, by the hand of the side the blow came from, face_hold_reach_cm from the head's middle on that side, for face_hold_s,
+	 * in and out over face_hold_blend_s. 0: none, as before.
+	 */
+	double FaceHold = 0.0;
+	double FaceHoldFromNs = 0.0;
+	double FaceHoldDelayS = 0.0;
+	double FaceHoldS = 0.0;
+	double FaceHoldReachCm = 0.0;
+	double FaceHoldBlendS = 0.0;
 	double StruggleChance = 0.0;
 	double StruggleEveryS = 0.0;
 	double StruggleAttemptS = 0.0;

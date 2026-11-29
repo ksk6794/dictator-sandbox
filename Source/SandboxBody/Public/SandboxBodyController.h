@@ -1039,6 +1039,10 @@ private:
 	bool bBellyDoubled = false;
 	double DoubledUntilS = -1.0;
 	double DoubledWeight = 0.0;
+	/** R6, breath (behaviour.breath): how much of the breath is on (0 to 1), where in a breath the body is (radians), when it last moved on. */
+	double BreathWeight = 0.0;
+	double BreathPhase = 0.0;
+	double BreathLastS = -1.0;
 	int32 DoubleOvers = 0;
 	double MaxBellyHitNs = 0.0;
 	bool IsIntoBelly(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
@@ -1876,6 +1880,19 @@ private:
 	int32 FallSkipSide = -1;
 	void UpdateGuard();
 	void StopGuard();
+	/**
+	 * R5, C37 (behaviour.face_hold): a hand held to the face after a moderate blow to it: when it is due (-1 none), the way the blow came
+	 * from (level, unit), its size, which hand (-1 none), until when, whether placed, where its point was last, and how many so far.
+	 */
+	double FaceHoldDueS = -1.0;
+	FVector FaceHoldFrom = FVector::ZeroVector;
+	double FaceHoldNs = 0.0;
+	int32 FaceHoldSide = -1;
+	double FaceHoldUntilS = -1.0;
+	bool bFaceHoldPlaced = false;
+	FVector FaceHoldPointCm = FVector::ZeroVector;
+	int32 FaceHolds = 0;
+	void UpdateFaceHold();
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false);
 	void UpdatePerception(double DeltaTime);

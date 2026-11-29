@@ -7944,6 +7944,7 @@ their outcomes being R4's to change. Films (front camera): `Saved\Films\w4_yank_
 
 <!-- removed: getup.hold_chain_falloff getup.hold_sum getup.hit_overflow hit_overflow strike_punch_belly_falls -->
 <!-- not-names: push_pelvis_270_200 -->
+<!-- removed: assist.hold_yield_n -->
 
 The plan and its journal: `docs/recon/window5_plan.md`, stage 1. On the files as they were (`d3dd885`): `record-replay.ps1 -Walk` 7 of 7
 comparisons, the walk's nine checks; `-Takes` 3 of 3.
@@ -8027,6 +8028,35 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   attempt (150, 143), with a viewer 149 and 90, pressed 148 and 83 (149, 91), held by one hand 147 and 28 (149, 33), the scorecard 2
   criteria within their limits (5). A person's springs without the weight carried as feed-forward (N2) leave the body less able to
   get up and to rest after a fall: they wait for R4's weight step, as its plan has them.
+- **R4, the upright assist and C29, tried and taken back** (the patch `Saved\Backups\w5_r4_hold_yield_tried.patch`; nothing kept). (1) The
+  stagger's upright hold of the pelvis at 0 (`states.stagger.assist.pelvis.max_torque_nm`, 150 in the files; sweep `w5_r4_stagger`, 150, 75
+  and 0 on twelve scenarios): at 0 the pull along by the wrist stands after 10 steps, but blows of 200 N*s on the chest are stepped
+  through (the push matrix's S5 to S11 where M3's table asks a fall) and 6 of 8 knockdowns fail (check set `w5_r4_stag0`); at 75 the
+  standing throw and the belly punch fall. (2) A hold that takes the upright assist away in proportion to its pull (`assist.hold_yield_n`,
+  decision 2's rule for a hold; the feet's slot kept): the pull along falls at 600, 300, 150 and 75 N; at 300 the pull table has 16 of 93
+  falls against 1, 5 of 17 along the floor at 1 m/s (C29 allows none) and a frame of 3683 N in a grab's joint. Today's stepping does not
+  keep up with a pull along a walk with the world's hold or without it; C29 is the legs' work of R4 (a gait under a pull), not the assist's.
+- **R5's hand to the face after a moderate blow (C37, FR-55; `behaviour.face_hold`, decision 89).** A hit on the head of 10 N*s or more in
+  one contact (below the knockdown's 35) on a body that stays up: 0.15 s later the hand of the side the blow came from goes 9 cm from the
+  head's middle on that side, follows the head for 1.2 s and lets go from where it was. Sweep `w5_r5_face` (nine scenarios that strike
+  the head): it comes in `hit_head_30_stands` (30 N*s, the left hand) and `effector_hit_head` (10.7 N*s, the right); the slaps sum less
+  than 10 N*s on the head and are not held. A sheet of `hit_head_30_stands` (front, 3.0 to 5.0 s): the head knocked aside, the hand up
+  to the struck side of the head at 3.6 to 4.2 s, down by 5.0 s. Measured on (`w5_r5f1`, the check set and `stands.ps1`): the suite moves
+  five scenarios that strike a standing body's head (`effector_hit_head`, `fear_threat_rises`, `hit_head_30_stands`,
+  `perceive_hand_behind`, `perceive_hand_front`), `effector_hit_head` taking 7 steps after its 10.7 N*s where it took 4 (its limit raised
+  from 5 to 8: the arm raised to the face moves the centre of mass); the push matrix, the knockdowns by blows and by hand, the 93 pulls,
+  the compliance table, the scorecard (5 within) and every stand on three seeds as without it. Switched on; baseline `w5_r5f`. Film pair
+  `Saved\Films\w5_r5_face\pair.mp4` (front camera, 0 on the left).
+- **R6's breath (C18; `behaviour.breath`), built and kept at 0 for the owner's look.** A lying body breathes: `poses.breath` laid on top of
+  its pose, 28 breaths a minute just after its fall settling toward 15 (time constant 20 s), in over 0.5 s as it lies and out as it leaves
+  the floor. The back's arch alone moves nothing of a body on its back (the chest lies on the floor: C18's longest stillness 3.0 to 3.2 s
+  either way, sweep `w5_r6_breath`); with both collarbones 8 degrees by their swing2 the shoulders rise 0.7 cm and draw toward the head
+  with each breath (the bodies' places at every half second in `trace.json`) and the four falls of sweep `w5_r6_breath2` are never still
+  for a whole second (C18's limit is 1.0 s). At 0 every hash of `w5_r4s1`. At 1 (`w5_r6b1c`; a first run, `w5_r6b1`, was spoiled by the
+  window's slip with the tuning file and run again): the suite moves 119 scenarios (every one that lies) and fails `fall_catch_forward`, at
+  rest after 3.22 s against its 3 s (the breath's motion read as unrest); the stand 150 and 140 at the first attempt (143); pressed 147
+  and 86 (149, 91); held by one hand 148 (149); by two 146 (148); the rest as at 0. Kept at 0: the get-ups lose a few first attempts and
+  the rest's reading, and the look is the owner's (`Sandbox.Tune behaviour.breath=1` in a session).
 - **C28's first figure** (`UScenarioRunnerSubsystem::TrackGrabLead`, measuring only, every hash of `w5_r4s1` kept): from a grab's start,
   when the held body has gone 10 cm along the hand's way and when the chest has gone 5 cm (`effectors.list.<hand>.grab_lead`, its
   `arm_lead_s`); `Tools\grab-pulls.ps1` gives each pull its lead and the `PULL TABLE` line the fast row's median. Today's body, the 4 m/s

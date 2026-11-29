@@ -52,7 +52,7 @@
     "min_effector_impulse_ns": 5,
     "max_joint_stretch_cm": 2.0,
     "end_state": "standing",
-    "max_steps": 5,
+    "max_steps": 8,
     "effector_strikes": 1
   }
 }

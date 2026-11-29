@@ -102,4 +102,22 @@ looked at before a behaviour is called natural.
   (the fourth window's sweep); left for R4's weight and gait work. A person's neck and wrist and the caps (C4, C5) by the joints' scales:
   nine scenarios pass, the whole set worse (knockdowns 7 of 8, the stands' first attempts down); not taken. While it ran, C28's measure
   written (`TrackGrabLead`, the pull table's line). 00:20 build; 00:22 the pull table: the held limb ahead of the chest by 0.117 s in the
-  median, 12 of 12; 00:24 the suite with every hash of `w5_r4s1`.
+  median, 12 of 12; 00:24 the suite with every hash of `w5_r4s1`. 00:26 committed, `7a6e5e5`.
+- 00:26 to 00:32 C29 against the upright assist: the stagger's hold at 0 lets the pull along stand but steps through the 200 N*s blows
+  (matrix, knockdowns 2 of 8); a hold that takes the assist away (`assist.hold_yield_n`, built and swept) makes throws, yanks and 16 of 93
+  pulls fall and never saves the pull along. Taken back (patch kept); the tree at `7a6e5e5` plus the documents.
+- 00:33 to 00:38 R6's breath built behind `behaviour.breath` (0): `poses.breath` laid on top of a lying body's pose, faster after a fall
+  and settling. On four falls the spine's arch alone moves nothing (the chest lies on the floor; C18 3.0 s still as at 0); with the
+  collarbones (8 degrees of swing2, both) the shoulders rise 0.7 cm with every breath and the lying body is never still for a whole
+  second. The suite at 0 with every hash of `w5_r4s1`. 00:38 the check set and the stands with it at 1 begun in the background.
+- 00:40 to 00:44 R5's C37 written while they ran (`behaviour.face_hold`, a hand held to the face after a moderate blow to it). **A slip
+  against the window's rule: `Config\Tuning\body.json` was given the face hold's values for about a minute while the breath's runs went**
+  (the running processes refuse a reload with names they do not know); taken back at once; the runs' logs to be read for refused reloads
+  and anything touched run again.
+- 00:50 the spoiled run read: 54 of the suite's jobs started in that minute refused the file and did not run (`could not run: 'behaviour.face_hold'
+  is not a tuning value`), the scorecard gave no result; the stands' figures not trusted. 00:52 build with the face hold; sweep `w5_r5_face`
+  (it comes in two of nine head hits; the slaps sum under 10 N*s); a sheet looked at (the hand to the struck side of the head and down).
+  00:55 to 01:16 the face hold and the breath each measured clean, one after the other (`w5_r5f1`, `w5_r6b1c`): the face hold moves five
+  head hits and all else is as before; the breath moves 119 lying runs and costs a few first attempts on the stands and one rest's reading.
+  01:17 the face hold switched on (decision 89; `effector_hit_head`'s step limit 8), the breath kept at 0; the suite 224 of 225 with five
+  moved; baseline `w5_r5f`; film pair `w5_r5_face`; the documents and the session's page.
