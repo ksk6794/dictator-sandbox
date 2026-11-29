@@ -129,6 +129,8 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   cannot make fades, a palm's turn is taken out before its arm is let go): 77 degrees at most over 29 trials. Real kicks throw
   the body a metre: the floor's films stay the impulses'. The suite 267 of 268, baseline `l3_floor1`; all ten films rendered
   on the final code. The three changed tabs of the plan's document in step with `dab87ce`.
+- 22:49 to 22:52 the head's cover: a second eight of pose variants, with the upper arms forward to the shoulder's limit; two
+  made into films (the page's eleventh and twelfth), by tuning alone.
 
 ## For the owner's look
 
@@ -160,7 +162,8 @@ the owner's word changes.
 | 21 | L3's figures against the proposals of C41 and C42: the palm is within 1 cm of the head for 0.6 to 1.6 s of the 2.5 (it comes on over the first second); it presses with 13 to 58 N as it arrives (the proposal: 20) and is then taken back out; at the belly 3 to 6 cm (the proposal: 1). The hold moves the balance in single cases (a blow to the face and then one into the belly: nine steps for four) though not over a family of 48 (154 steps for 157, no fall) | `docs/testing.md` | Proposals to set on the films: is what is seen a palm on the place? |
 | 23 | L3, after a knockdown by the head: both palms on the face of the body that lies, from 0.3 s after it lies, for 2.5 s; the get-up begins after that (today it lies 1.5 s with its arms by its head and gets up). On its side only the upper arm's hand comes; face down, none | The page of L3, film 7 | `behaviour.knockdown_face` 0. Natural, and is 2.5 s before it gets up the right time (`knockdown_face_s`)? |
 | 24 | L3, a body struck lying: over the cover's pose both palms on a struck belly or groin, one above the other; on a struck thigh the hand that reaches it (today the arms are before the chest: "the hands are in the area of the blow but do not touch the place"). At the belly and the groin they lie on each other 2 to 5 cm from the trunk's shape and do not touch it (the drawn-up thighs are in the way); on the films they read as hands on the place | The page of L3, films 8 to 10 | `behaviour.cover_palms` 0. On the place now? Is one hand on a thigh enough? |
-| 22 | L3, not built in this window: the head's cover with the elbows together (eight pose variants tried, none reads so: it needs the pose found on a pinned body), fists and kicks at a lying body from a side, L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
+| 25 | L3, the head's cover on the floor, two variants by tuning the pose (the file's pose is today's): (a) the hands behind the head as today, the elbows brought together before the face (the upper arms forward to the shoulder's limit); (b) the forearms before the face | The page of L3, films 11 and 12 | Neither is in `Config/Tuning/poses.json`. Which one, or neither? The values are in `docs/testing.md`, "The head's cover" |
+| 22 | L3, not built in this window: fists and kicks at a lying body as scenarios of the suite and as films (the trials throw the body a metre), L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter | `docs/active-ragdoll.md`, L3, "As built so far" | The next session's |
 
 ## The next session: where to begin
 

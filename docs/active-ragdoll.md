@@ -1166,8 +1166,9 @@ knockdown and the palms over a cover as the cover. *Not built:* step 1's fists a
 lying body, the floor (step 5 with L4's half), a place hurt by the body's own fall (FR-62). *Step 6, the face after a knockdown,*
 was built the same evening behind `behaviour.knockdown_face` (0): both palms on the face 0.3 s after the body lies, for 2.5 s,
 the get-up waiting for it. *Of step 5, the floor,* the palms over a cover of the trunk, the groin and a leg are built behind
-`behaviour.cover_palms` (0); the head's cover with its elbows together is not (eight pose variants tried: none reads so), nor the
-fists and kicks from a side, nor L4's half.
+`behaviour.cover_palms` (0); the head's cover is filmed in two variants by tuning its pose (the elbows together with the hands behind the head, and the
+forearms before the face; the pose in the files is today's until the owner chooses); the fists and kicks from a side are trials
+only, and L4's half is not built.
 
 **Found by the reading of 29 November (afternoon), for this part's plan** (`docs/testing.md`, "The plan of the living body read by
 someone who did not write it"). The hand of the blow's side and the hold of the back of the head are two of the four things taken

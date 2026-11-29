@@ -9238,11 +9238,16 @@ the face and the palms go to the struck place when they are free (0.3 s later). 
 baseline. Not met: C43's 1 cm at a covered belly or groin (the film reads as hands on the belly; the trunk's shape is not
 touched).
 
-**The head's cover is not done.** Eight variants of `poses.protect_head` were filmed as stills from above (the upper arms more
-forward, turned in more and less, the elbows bent more): the elbows come 5 to 10 cm nearer each other at most and no variant
-reads as "the elbows as close together as they go" or as forearms before the face; two were made into films of two halves and
-not shown, because the halves hardly differ. It needs the pose found on a pinned body, as R10's was. Not built either: fists
-and kicks at a lying body from a side (the trials strike with impulses), L4's half on the floor, a place hurt by the body's own
+**The head's cover: two variants filmed, the pose in the files unchanged.** Eight variants of `poses.protect_head` were filmed
+as stills from above (the upper arms more forward, turned in more and less, the elbows bent more): the elbows came 5 to 10 cm
+nearer each other and none read as the owner's "as close together as they go"; two films made of them were not shown, the
+halves hardly differed. A second eight, with the upper arms brought forward to the shoulder's own limit (`swing2_deg` 135 to
+150 of 150), filmed from above and from a side, gave the two that are shown (the page's films 11 and 12, on today's body, by
+tuning alone): *(a) the hands behind the head, the elbows together before the face*: the upper arms 25 up, 150 forward, turned
+60 in (95 forward and 45 today); *(b) the forearms before the face*: 10 up, 145 forward, not turned, the elbows 140 (125
+today). One attempt at the get-up in both as today; the largest command jump 146 N·m; the largest step of a target 30 and 50
+degrees (50 today); C34's gaps to the head as today (the forearms' shapes reach into the head's radius by 3 cm in all three).
+Not built: fists and kicks at a lying body in the suite (trials only), L4's half on the floor, a place hurt by the body's own
 fall (FR-62), the order of limbs in the arbiter.
 
 **The later steps read by someone who did not write them** (the commits `1cb530f`, `7b8470d`, `29ed5fc`, 22:13 to 22:24; nine
@@ -9329,9 +9334,9 @@ hands side by side at the belly, 7 or 10 cm apart, the fingers down or to the mi
 for the place: the same on this body (it is the trunk's outermost there), kept for the others.
 
 **The films** (the page of L3, https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa; `docs/recon/living/build_l3_page.py`, the pairs
-by `make_pairs.py`): ten of two halves, today's body and the trial on the flat hands: the jaw from the right, the face, the
-back of the head, the belly, the groin, a blow to the face and then one into the belly, a knockdown from the front, and a body
-struck lying in the belly, the groin and a thigh. One question each. Looked at before they
+by `make_pairs.py`): twelve of two halves, today's body and the trial on the flat hands: the jaw from the right, the face, the
+back of the head, the belly, the groin, a blow to the face and then one into the belly, a knockdown from the front, a body
+struck lying in the belly, the groin and a thigh, and the head's cover in two variants (those two on today's body). One question each. Looked at before they
 were offered: the jaw's first three versions were a hand over the head with the head pushed back, and were not shown.
 
 **Slips.** Tuning names of this part went into `body.json` before the build that knows them: the next sweep, of L2's cells, was
