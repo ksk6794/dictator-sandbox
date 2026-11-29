@@ -8234,8 +8234,8 @@ comparisons, the walk's nine checks; `-Takes` 3 of 3.
   page, as things the owner could trip on: the take's gesture wants both fists, grips closed, 10 cm or more above the eyes
   (`tools.headset.new_take_raise_cm`; CLAUDE.md the same); with `-Perception` the look at who struck and the watch from the floor give
   way to the perceiving gaze; `give_hand` is refused for 3 s after a blow (the cover); the face is held 1.2 s; `-Seconds 900` is
-  simulated time; the player's body stops walking at about 250 N; whether a kick by Y into the belly is strong enough to curl the body
-  (100 N*s) is not measured.
+  simulated time; the player's body stops walking at about 250 N; a kick by Y into the belly was not run: the suite's `strike_kick_torso`,
+  the same foot (10 kg, 3500 N) arriving at the kick's own 8.0 m/s, delivers 129.9 N*s into the trunk and the body curls (from 100).
 - **The third reading's three left with switches at 0, put right after all** (the window's last code): the fall's reach (`fall.aim`, N6)
   takes no hand a hold of the face or the belly has or is letting go, and reaches with it once it is free (placed then as a hand not yet
   placed is); R3's catch (`fall.catch`) begins on no such hand either; the guard's own let-go (`perception.guard`) is carried with the
