@@ -9478,6 +9478,38 @@ that; the trunk is on the floor 0.3 s later. That fall, the one the owner called
 its time from somewhere else: the push that is felt as it grows, or arms that are fast from the moment the fall is called.
 Step 2 begins there.
 
+**L5, a first trial by tuning alone: with a person's torque as their cap, strong arms take the body and the head stays off the
+floor** (30 November, 01:16 to 01:32; nothing in the files changed; `Saved\Recon\living\l5`, `docs/recon/living/l5_read.py`). The
+shove forward by two hands today: the fall is called 0.16 s after the first touch, both hands meet the floor 0.29 s later, 4 to 7
+cm behind the chest and going down at 5.5 to 5.8 m/s, and the head 0.09 s after them at 4.0 m/s. The trial of 29 November (R3's
+catch with arms eight times as stiff, the one the owner called better and breaking) puts the hands 4 to 6 cm ahead of the chest
+at 0.24 to 0.26 s and gains 109 J: read frame by frame, that gain peaks 0.12 s into the fall, before anything touches: it is
+the arms thrown forward, not a push off the floor. The plan's claim, that a person's torque as the cap keeps the muscles' work
+within 40 J, holds on a sweep of the cap (`fall.catch_max_torque_scale`, a factor on the arms' caps while they catch) and the
+stiffness: at 0.65 of the cap and eight times the stiffness 62 J and the head at 1.9 m/s; at 0.4 and four times 40 J and the
+head at 1.1 m/s. **The candidate** (`fall.catch`, `fall.arm_curve`, `fall.head`, `fall.palms` 1, `fall.arm_far_stiffness` and `fall.arm_brace_stiffness` 4, `fall.arm_touch_stiffness` 3,
+`fall.catch_max_torque_scale` 0.4, `fall.catch_reach` 0.75, `fall.catch_blend_s` 0.08):
+
+| The scorecard's falls (`Tools\natural.ps1 -Quick -Tune`, 16 knockdowns) | Today | The candidate | The proposed limit |
+| --- | --- | --- | --- |
+| C14: a hand or forearm on the floor before the trunk, ahead of the chest | By hand 83% of 6, by blows 100% of 5 | 100% and 100% | 80% or more |
+| C15: the head strikes the floor | By hand 55% of 11, by blows 63% of 8 | 9% and 0% | 15% or less |
+| C16: the head's speed down at the floor, 90th percentile | By hand 4.16 m/s, by blows 3.00 | 1.06 and 0.28 m/s | 2.0 by hand, under 3.2 by blows |
+| C17: the knockdowns' rest, energy gained, depth in the floor | 1.87 s, 14.2 J, 1.28 cm | 2.22 s, 35.2 J, 1.21 cm | M3's (40 J) |
+
+It is the first time C15 and C16 are within their limits. With it over everything (`Saved\Checks\l5_c1`): the push matrix 160
+of 160; the knockdowns 8 of 8; the stand on three seeds 150 of 150 with 139 at the first attempt (143 today), 1.09 attempts a
+fall, assist share 1.14 (1.12); the suite's largest command jump 439 N·m as today and its largest step of a target 81.5
+degrees (94.1 today); of the suite's scenarios two fail by a little, both of the breath (`breath_lying_flat`: 40.3 J gained
+for 40 and 1.14 s still for 1; `breath_lying_front`: 1.22 s still), and the six of R3 only because the switches they set for
+themselves are set already. The seven falls of 29 November, each a film of two halves with what each half did read from its
+own run (`docs/recon/living/make_l5_pairs.py`, `build_l5_page.py`; the page https://claude.ai/artifact/YPnVuzMn5FkGWdj2dVdHcU):
+by two hands the head meets the floor at 1.1, 0.1 and 0.1 m/s for 4.0, 4.0 and 4.2, the body ending propped on its forearms;
+by a blow to a side at 0.3 m/s for 1.3 and 1.7, between at 0.2 for 2.8 and 3.0. Not in it, and L5's still: to a side the
+trunk meets the floor as soon as the lower hand (0.27 and 0.28 s) and nothing turns the chest to the floor or brings the far
+arm across; the palm is not laid flat; the hands on a tabletop. Nothing switched on: the owner called R3's catch "hardly
+different" and the stiff arms "breaking", and whether the elbows of this one look right is the films' question.
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.
