@@ -10916,7 +10916,7 @@ the blows to a side 101 to 109 on one arm (an angle of 71 to 79, over the owner'
 the slowest rest of the 88 falls at 3.5 to 3.7 s for 3.2: no setting holds both; 0.75 stays (decision 143's trial, the one the owner
 called "noticeably better").
 
-*Why C14 by blows is 71%* (00:38 to 00:42): the scorecard counts the blows of 200 N·s at 225 and 315 degrees among its falls to a side, and
+*Why C14 by blows is 71%* (00:38 to 00:41): the scorecard counts the blows of 200 N·s at 225 and 315 degrees among its falls to a side, and
 `fall.plain_falls` leaves them as they are, their way half backward (`fall.plain_back_share` 0.5, new, the number that stood in the code).
 At 0.6 and 0.7 they get L5's arms and still land the pelvis first (the body sits back), and the falls backward gain 36 J for 23
 (`Saved\Sweeps\w7_pb`): 0.5 kept, every hash.
