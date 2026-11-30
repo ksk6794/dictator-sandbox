@@ -595,7 +595,9 @@ margins before it are against the part of the soles that touches); and after it,
 on and the centre of mass: `pelvis_tilt_deg` and `pelvis_drop_cm` (empty while the body is not judged: falling, lying, getting up),
 `com_height_cm` over the support, `com_speed_mps` over the floor and `com_down_mps`. `control.fall.sign` is the sign of a fall before it
 is called one, as measured (`fall.sign_outside_cm`): `signs`, `lead_s` (for each fall from upright that it came before, by how long),
-`falls_without` and `stood` (the body stood after it). The joint speed is the relative
+`falls_without` and `stood` (the body stood after it). `control.get_up.first_seconds` lists every get-up the run saw begin (C49): `hand_mps` and
+`foot_mps`, the fastest a hand and a foot went in its first second, with which, and `hand_travel_03_cm`, how far a hand went in the first 0.3 s
+(`control.get_up.starts` is the matcher's list of where each attempt began). The joint speed is the relative
 angular velocity of the two bodies at the end of the frame: a peak in one frame that is gone in the next is
 a snap of one substep, not a body that is flying apart.
 

@@ -179,6 +179,8 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   and is exact now (the documents' figures corrected: 0.33 to 0.39 s after a blow, 0.02 to 0.04 after a shove). L5, item 4
   begun behind `fall.turn_side_fall` at 0: a fall to a side turns its chest to the floor (both twists filmed; the one of a
   fall forward brings the body down on its front).
+- 02:05 to 02:18 the second hand tried and not a value (`fall.catch_across`); three pitfalls into their areas; L6's step 1,
+  the measure of a get-up's first second (`control.get_up.first_seconds`): over 155 get-ups a hand at 2.77 m/s in the median.
 
 ## For the owner's look
 

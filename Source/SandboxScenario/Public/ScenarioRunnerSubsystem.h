@@ -117,6 +117,24 @@ private:
 	};
 	TArray<FBlowTrack> Blows;
 
+	/**
+	 * The first second of each get-up (C49: a get-up begins without a jerk): the fastest a hand and a foot went in it, and how far
+	 * the fastest hand went in its first 0.3 s. Read only.
+	 */
+	struct FGetUpStart
+	{
+		double TimeS = 0.0;
+		int32 Frame = 0;
+		double HandMps = 0.0;
+		FName Hand;
+		double FootMps = 0.0;
+		FName Foot;
+		FVector HandFromCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		double HandTravelCm = 0.0;
+	};
+	TArray<FGetUpStart> GetUpStarts;
+	bool bWasGettingUp = false;
+
 	bool SpawnBody(UWorld& World, FString& OutError);
 	/** Lays the spawned body down before the first step, as `body.laid_deg` asks (FScenarioSpec::bLaid). */
 	void LayBody(USkeletalMeshComponent& BodyMesh) const;

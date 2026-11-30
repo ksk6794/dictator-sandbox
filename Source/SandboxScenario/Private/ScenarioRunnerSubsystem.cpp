@@ -823,6 +823,58 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 	TArray<FSandboxBodySample> Bodies;
 	FSandboxBodyProbe::SampleBodies(Mesh, Bodies);
 
+	// C49: the first second of each get-up, the fastest hand and foot in it and a hand's travel in its first 0.3 s (read only).
+	{
+		static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+		static const FName Feet[2] = { FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
+		const USandboxBodyController* Rising = Ragdoll ? Ragdoll->GetController() : nullptr;
+		const bool bGettingUp = Rising && Rising->GetState() == ESandboxBodyState::GetUp;
+		if (bGettingUp && !bWasGettingUp)
+		{
+			FGetUpStart& Start = GetUpStarts.AddDefaulted_GetRef();
+			Start.TimeS = (FrameIndex + 1) * FixedDt;
+			Start.Frame = FrameIndex;
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+				Start.HandFromCm[Side] = Hand && Hand->IsValidBodyInstance() ? Hand->GetCOMPosition() : FVector::ZeroVector;
+			}
+		}
+		bWasGettingUp = bGettingUp;
+		if (GetUpStarts.Num() > 0 && bGettingUp)
+		{
+			FGetUpStart& Start = GetUpStarts.Last();
+			const double SinceS = (FrameIndex - Start.Frame) * FixedDt;
+			for (int32 Side = 0; Side < 2 && SinceS <= 1.0; ++Side)
+			{
+				const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+				const FBodyInstance* Foot = Mesh->GetBodyInstance(Feet[Side]);
+				if (Hand && Hand->IsValidBodyInstance())
+				{
+					const double Mps = Hand->GetUnrealWorldVelocity().Size() * 0.01;
+					if (Mps > Start.HandMps)
+					{
+						Start.HandMps = Mps;
+						Start.Hand = Hands[Side];
+					}
+					if (SinceS <= 0.3)
+					{
+						Start.HandTravelCm = FMath::Max(Start.HandTravelCm, FVector::Dist(Hand->GetCOMPosition(), Start.HandFromCm[Side]));
+					}
+				}
+				if (Foot && Foot->IsValidBodyInstance())
+				{
+					const double Mps = Foot->GetUnrealWorldVelocity().Size() * 0.01;
+					if (Mps > Start.FootMps)
+					{
+						Start.FootMps = Mps;
+						Start.Foot = Feet[Side];
+					}
+				}
+			}
+		}
+	}
+
 	// C47: how far each struck body has gone 0.2 s after its blow began (read only).
 	for (FBlowTrack& Blow : Blows)
 	{
@@ -3458,6 +3510,23 @@ void UScenarioRunnerSubsystem::Finish()
 			const FSandboxGetUpView& GetUps = Controller->GetGetUpView();
 			const TSharedRef<FJsonObject> GetUpJson = MakeShared<FJsonObject>();
 			GetUpJson->SetNumberField(TEXT("attempts"), GetUps.Attempts);
+			// C49: the first second of each get-up (the roll that goes before a clip is of it).
+			{
+				TArray<TSharedPtr<FJsonValue>> StartsJson;
+				for (const FGetUpStart& Start : GetUpStarts)
+				{
+					const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+					Entry->SetNumberField(TEXT("t"), Start.TimeS);
+					Entry->SetNumberField(TEXT("hand_mps"), Start.HandMps);
+					Entry->SetStringField(TEXT("hand"), Start.Hand.ToString());
+					Entry->SetNumberField(TEXT("hand_travel_03_cm"), Start.HandTravelCm);
+					Entry->SetNumberField(TEXT("foot_mps"), Start.FootMps);
+					Entry->SetStringField(TEXT("foot"), Start.Foot.ToString());
+					StartsJson.Add(MakeShared<FJsonValueObject>(Entry));
+				}
+				// ("starts" is the matcher's list of where each attempt began, below.)
+				GetUpJson->SetArrayField(TEXT("first_seconds"), StartsJson);
+			}
 			GetUpJson->SetNumberField(TEXT("successes"), GetUps.Successes);
 			GetUpJson->SetStringField(TEXT("clip"), GetUps.Clip);
 			GetUpJson->SetNumberField(TEXT("started_s"), GetUps.StartedS);

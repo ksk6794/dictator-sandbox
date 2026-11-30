@@ -1370,6 +1370,11 @@ goes from the thigh to the shoulder in 279 ms (`docs/natural-body.md`), about 2 
 and a second added to today's 3.2 s is held against C21's 4.2. The body watches the player only while it lies: the watch is let go
 as the get-up begins.
 
+**As built so far (30 November 2026, night; `docs/testing.md`, "L6, step 1").** Step 1, the measure: a run lists the first second of every
+get-up (`control.get_up.first_seconds`: the fastest hand and foot, a hand's travel in 0.3 s). Over 155 get-ups of the stand a hand goes 2.77 m/s
+in the median and 5.25 at the 90th percentile, 33 cm in the first 0.3 s; none is under C49's proposed 1.0 m/s, which the clip's own rise
+passes: the figure is set on the film and by the first 0.3 s. Nothing else is begun.
+
 **Found by the owner's look at L1's films (29 November, decision 109), for this part's plan** (`docs/testing.md`, "L1, step 0";
 FR-62, FR-63). The jerk was seen again in every get-up of the films ("the same jerk as everywhere"). Two things are new. *The
 pause:* the body lies 1.5 to 2.9 s between the fall and the get-up, with nothing in it: "it should show that it hurts, or get up
