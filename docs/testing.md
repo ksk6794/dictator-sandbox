@@ -9795,8 +9795,17 @@ lies beyond `getup.lost_cm` and the get-up's own rule gives it up at once. What 
 is let go: it goes on crossing toward the clip's pose while its weight fades, which moves the body a little, and the next
 match is another. Tried one at a time: a layer let go crossing by one share again, with the ordered start's pace (0.6 s):
 16.7% on seeds 4 to 6, no better; that and the start's own pace (0.3 s): 5.0%, as today's 5.6. So it is the pace of a
-released layer's cross, with the single share (the pace alone, by part, was not tried). The defect under it is not repaired and is the next thing here:
+released layer's cross, with the single share (the pace alone, by part, was not tried). The defect under it, as first written:
 a start the get-up's own rule gives up at its first tick should not be begun (it is half of all attempts given up).
+**Looked at next, 05:02 to 05:07, and it is not the matcher's choice.** A switch was built for it (the matcher passing every start
+that lays the clip's pelvis beyond `getup.lost_cm` and taking the cheapest within), run on six seeds, and changed nothing:
+in all ten such attempts every start the matcher may choose is beyond reach. Those bodies lie on the table: their centre
+of mass is 72 to 95 cm over the floor as the attempt is given up (14 cm for a body on the bare floor), in three trials of
+the stand's eight at the table on each seed (the stand's trials 35, 37 and 40). A clip is laid on the floor (or on what the
+pelvis lies on, `getup.fit_surface`), no start of it has a body draped over a tabletop, and the attempt is given up until
+the body has slid off, which the let-go layer's motion helps by chance. The switch is taken out again (nothing of it is in
+the code). What such a body needs is to come off the thing first: M4's support from a thing and FR-63, not L6. For the
+owner's knowledge: `docs/recon/window6_plan.md`, row 32.
 
 Three films of two halves, on a page for the owner (https://claude.ai/artifact/4cmswVEcKFAbsgkExdFf34: from the back, from the front, after a fall to a side; a film
 begins a tenth of a second before the get-up). Scenario `getup_start_part_by_part` switches it on for itself: one attempt,

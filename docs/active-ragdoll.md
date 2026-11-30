@@ -1381,8 +1381,8 @@ passes: the figure is set on the film and by the first 0.3 s. *Step 2, a first t
 its own share, the whole over the 0.6 s the muscles take to come up, so no get-up is longer. A hand goes 22 cm in the first 0.3 s
 for 33 (the median of 155 get-ups); R2's gate holds on six seeds (300 of 300 stand, 285 at the first attempt for 284, 4 to 6% of
 attempts given up for 6 to 7); pressed with 300 N 95 of 150 stand under the press, as today. Three films with the owner. Not in it: the
-start from a side and the roll's, a bound on a limb's speed. Found on the way: half of all attempts given up are a start the
-get-up's own rule gives up at its first tick (the matcher's best lies beyond `getup.lost_cm`), which should not be begun.
+start from a side and the roll's, a bound on a limb's speed. Found on the way: half of all attempts given up on the stand are given up at
+their first tick, the pelvis beyond `getup.lost_cm` from every start the matcher may choose: bodies that lie on the table (M4's support from a thing, FR-63; not this part).
 
 **Found by the owner's look at L1's films (29 November, decision 109), for this part's plan** (`docs/testing.md`, "L1, step 0";
 FR-62, FR-63). The jerk was seen again in every get-up of the films ("the same jerk as everywhere"). Two things are new. *The
