@@ -2359,6 +2359,8 @@ private:
 		bool bPending = false;
 		/** Whether the body has been made to stagger for this request (it then waits in that stagger until the step can start). */
 		bool bBegun = false;
+		/** Decision 124: a step chosen while the body staggers from a chosen step (balance.chosen_step_again). */
+		bool bAgain = false;
 		FVector2D Way = FVector2D::ZeroVector;
 		double LeastCm = 0.0;
 		double Ns = 0.0;

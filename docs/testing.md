@@ -10126,6 +10126,42 @@ Film: `Saved\Films\l2c_back_40b\pair.mp4`.
 
 **Switched on by the owner's yes on that film (decision 148)**, the second form's values in `Config/Tuning/body.json`: the same check set (235 s) and both matrices of pushes over time pass as in `Saved\Checks\catch_t4`; 14 scenarios with other hashes than `d144_push` (`fall_sign_none_at_30`, `fear_threat_rises`, the eleven `legs_*` of a chosen step, `perceive_hand_front`, `push_chest_30_over_tenth_steps`); the largest command jump 407 N*m (`offer_phase_push`). Baseline `d148_catch`.
 
+### Two blows both seen (decision 124; 30 November, 11:40 to 12:35)
+
+Read first: muscles, poses and the standing body. The owner on L2's film 5 (two blows of 30 N*s into the chest 0.4 s apart): "the
+second push is not even seen"; chosen: the first a step back, the second carrying the body a step further, at the end the right foot
+set back beside the left, no fall.
+
+**What the log said** (`legs_two_chest_stands`, `d148_catch`): the second blow asks for a chosen step at 3.400 s, and a request made
+while the body staggers is dropped (`UpdateState`); the body had stepped back with its right foot at 3.36 s and only its slow follow
+answered the second blow.
+
+**Built, 0 in the files** (`balance.chosen_step_again`; with it at 0 all 281 hashes of `d148_catch`): a blow that chooses a step
+while the body staggers from a chosen step, with no foot in the air, is answered by a step of its own (`FChosenStep::bAgain`) and the
+waiting follow is given up. That step:
+
+| Rule | Why |
+| --- | --- |
+| By the foot that did not step last; the request waits for it to bear weight | In the blow's tick the foot that had just landed carried nothing, the other "could not" step, and the same foot stepped back again, 23 cm further, the other 44 cm behind |
+| May pass the other foot the way of the push (never cross it) | Every chosen step's plan that passes is refused; this one has to |
+| Its least move is counted from the foot that stepped last | Counted from where it stood, the step went 8.6 cm, short of the first foot: 9 cm in all, the second blow hardly seen |
+| It is followed, though it passed the other foot | A pass is otherwise taken for crossed legs and left to the regrouping step |
+| The follow is made unless the feet are within `balance.follow_quick_width_cm` (4 cm) of beside each other | 9 to 12 cm off counted as beside by the regrouping step's tolerance: the body stood and a regrouping step brought the foot back 0.9 s later |
+
+`Saved\Sweeps\two1` to `two10`, with three more spacings of the blows (`Saved\Recon\two`: 0.3, 0.55, 0.7 s):
+
+| Blows apart | Today | With the switch |
+| --- | --- | --- |
+| 0.4 s | r16 at 0.14 s, the follow l19 at 0.76 s; the second blow unseen | r16 at 0.14 s; l28 at 0.48 s, back past the right foot; r11 at 1.13 s beside it (0.39 s after the second step lands); 35 cm back, the feet even |
+| 0.55 s | r16, l22 at 0.70 s | r16; l34 at 0.62 s; r11 at 1.30 s |
+| 0.3 and 0.7 s | The second blow while a foot is in the air: answered by that swing | The same (a request is made only with no foot in the air) |
+
+With the switch (`Saved\Checks\again1`): the suite 280 of 281 with one scenario other than `d148_catch`, `legs_two_chest_stands`; the
+push matrix of blows and both of pushes over time 160 of 160; the knockdowns 8 of 8; the stand on three seeds 150 of 150 (140 at the
+first attempt); the grab's pulls 93 of 93. Tried and taken out on the way: the follow after the second step made quick whatever the
+body's speed (with the blows 0.55 s apart, seven steps). Film: `Saved\Films\l2c_two_chest\pair.mp4` (the owner's film 5,
+`l1_two_chest`, the files and the switch).
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

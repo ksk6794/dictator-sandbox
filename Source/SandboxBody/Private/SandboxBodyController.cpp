@@ -6653,7 +6653,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 		const FVector QuickTarget = FollowSide == 0 ? SteppedAt - QuickStance : SteppedAt + QuickStance;
 		const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[FollowSide]);
 		const double AwayCm = Foot && Foot->IsValidBodyInstance() ? FVector::Dist2D(Foot->GetUnrealWorldTransform().GetLocation(), QuickTarget) : 0.0;
-		if (AwayCm <= Limits.RegroupToleranceCm)
+		if (AwayCm <= (StepChosen.bAgain ? Limits.FollowQuickWidthCm : Limits.RegroupToleranceCm))
 		{
 			FollowDueS = -1.0;
 			return;
@@ -6765,7 +6765,10 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 	FVector FootAt[2];
 	FVector Stance;
 	const FVector Off = StanceError(FootAt, Stance);
-	if (Off.Size2D() <= Limits.RegroupToleranceCm)
+	// After the second of two blows (decision 124) the passed foot comes back unless it is within balance.follow_quick_width_cm
+	// already: 9 to 12 cm off counted as beside it by the regrouping step's tolerance, the body stood, and a regrouping step
+	// brought the foot back 0.7 s later, the pause the owner had asked away ("at the end the right foot set back to the left").
+	if (Off.Size2D() <= (StepChosen.bAgain && bFollowAfterChosen ? Limits.FollowQuickWidthCm : Limits.RegroupToleranceCm))
 	{
 		return;
 	}
@@ -6973,6 +6976,20 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			return;
 		}
 		const FVector2D LeastMove = bChosenNow ? StepChosen.Way * StepChosen.LeastCm : FVector2D::ZeroVector;
+		// A chosen step again (decision 124) goes its least move beyond the foot that stepped last, the way of the push: the
+		// second blow carries the body further. (Measured from where the other foot stood, it went 8.6 cm and stopped short of
+		// the first foot: the body went 9 cm in all, and the second blow was hardly seen again.)
+		FVector2D LeastMoves[2] = { LeastMove, LeastMove };
+		if (bChosenNow && StepChosen.bAgain && StepLog.Num() > 0)
+		{
+			const FVector Last = FlatFootPoint(StepLog.Last().Side);
+			for (int32 Each = 0; Each < 2; ++Each)
+			{
+				const FVector Here = FlatFootPoint(Each);
+				const double BehindCm = FVector2D::DotProduct(FVector2D(Last.X - Here.X, Last.Y - Here.Y), StepChosen.Way);
+				LeastMoves[Each] = StepChosen.Way * (StepChosen.LeastCm + FMath::Max(BehindCm, 0.0));
+			}
+		}
 		FSandboxStepRecord Plans[2];
 		TArray<FVector2D> Soles[2];
 		// Only a foot whose other foot is on the floor can step: the body has to stand on something meanwhile.
@@ -6981,13 +6998,22 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		for (int32 Each = 0; Each < 2; ++Each)
 		{
 			bPlanned[Each] = Balance.FootForceN[1 - Each] > 0.0 &&
-				PlanStep(Each, Limits.StepTimeS, Plans[Each], Soles[Each], nullptr, nullptr, 2, nullptr, bChosenNow ? &LeastMove : nullptr);
+				PlanStep(Each, Limits.StepTimeS, Plans[Each], Soles[Each], nullptr, nullptr, 2, nullptr, bChosenNow ? &LeastMoves[Each] : nullptr);
 			// L2: a chosen step is never made across the other foot. A push from a side takes the load off the far foot
 			// for a moment, and the near foot, the one that should step out, has then nothing to stand on meanwhile: the
 			// far foot's step across was the only one that could be planned (the push matrix's chest pushed to the left at
 			// 30 N*s: a step across, and two more to undo it). Such a plan does not count; the request is kept and tried
 			// again in the next tick, until the foot on the push's side can step or the request's time is up.
-			if (bChosenNow && bPlanned[Each] && (Plans[Each].Cross != 0 || Plans[Each].Pass != 0))
+			// A chosen step again (decision 124) may pass the other foot the way of the push, never cross it: the foot that
+			// stayed in front steps back past the one that stepped, as a person struck twice does.
+			if (bChosenNow && bPlanned[Each] && (Plans[Each].Cross != 0 || (Plans[Each].Pass != 0 && !StepChosen.bAgain)))
+			{
+				bPlanned[Each] = false;
+			}
+			// And it is the other foot's: the foot that has just stepped does not step again; the request waits for the other
+			// to bear its weight. (In the tick of the second blow the foot that had just landed carried nothing yet, the
+			// other foot "could not" step, and the same foot stepped back again, 23 cm further, with the other 44 cm behind.)
+			if (bChosenNow && StepChosen.bAgain && StepLog.Num() > 0 && Each == StepLog.Last().Side)
 			{
 				bPlanned[Each] = false;
 			}
@@ -7094,7 +7120,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			Pending.Plan = Plans[Side];
 			Pending.TargetSole = Soles[Side];
 			Pending.ElapsedS = 0.0;
-			PendingLeastMove = LeastMove;
+			PendingLeastMove = LeastMoves[Side];
 			for (int32 Each = 0; Each < 2; ++Each)
 			{
 				const FVector Point = Placement[Each].Mode != EPlacement::None ? Placement[Each].Point : FlatFootPoint(Each);
@@ -7208,12 +7234,14 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		Record.MarginAtTouchCm = LastDecisionMarginCm;
 		// L2 (balance.follow_step): after a step for balance the other foot follows; a later such step moves the follow to its own landing.
 		// Not after a step that was asked for from outside (a scenario's step event, a session's): that step is the whole of what was asked.
-		if (Limits.FollowStep > 0.5 && !Record.bRegroup && !Record.bAsked && State == ESandboxBodyState::Stagger && (Record.Cross != 0 || Record.Pass != 0))
+		if (Limits.FollowStep > 0.5 && !Record.bRegroup && !Record.bAsked && State == ESandboxBodyState::Stagger && (Record.Cross != 0 || (Record.Pass != 0 && !Record.bChosen)))
 		{
 			// A step across the other foot is not followed: the legs stand crossed, and the foot that would follow has to
 			// come round the one it follows. The regrouping step sees to crossed legs, by the foot whose move leaves the
 			// stance under the body. (Followed, a body pushed sideways on a floor that grips took three more steps and was
-			// still stepping when the run ended.)
+			// still stepping when the run ended.) A chosen step that passed the other foot is followed: only the second of two
+			// blows makes one (decision 124), and the foot it passed comes back beside it (not followed, the body stood and a
+			// regrouping step brought that foot back 0.9 s later).
 			FollowDueS = -1.0;
 			LastBalanceStepSide = -1;
 		}
@@ -7770,6 +7798,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					{
 						StepChosen.bPending = true;
 						StepChosen.bBegun = false;
+						StepChosen.bAgain = false;
 						StepChosen.Way = Level.GetSafeNormal();
 						StepChosen.Ns = Level.Size();
 						StepChosen.LeastCm = FMath::Max(Tuning.Balance.ChosenStepMinCm, Tuning.Balance.ChosenStepCmPerNs * StepChosen.Ns);
@@ -8318,7 +8347,25 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			// It waits balance.chosen_step_wait_s, the time the decision on a needed step takes: a blow that calls for a step
 			// by the capture point is answered as it always was, in the same tick. (Begun at once, the stagger started a
 			// tick earlier, and two pushes of 200 N*s into the chest were run off with 9 and 13 steps where the body had fallen.)
-			if (!bCanStep || bStepNeeded || (State == ESandboxBodyState::Stagger && !StepChosen.bBegun) ||
+			// Decision 124 (balance.chosen_step_again): a blow that chooses a step while the body still staggers from a chosen
+			// step, with no foot in the air, is answered by a step of its own, and the follow that waited is given up: both
+			// blows are seen, the second carrying the body a step further. (Dropped, the second of two blows of 30 N*s 0.4 s
+			// apart came on a body that had just stepped, and nothing of it showed: "the second push is not even seen".)
+			const bool bAgain = Limits.ChosenStepAgain > 0.5 && State == ESandboxBodyState::Stagger && !StepChosen.bBegun && bCanStep && !bStepNeeded &&
+				!Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bChosen && StepLog.Last().LandS >= 0.0;
+			if (bAgain)
+			{
+				StepChosen.bBegun = true;
+				StepChosen.bAgain = true;
+				FollowDueS = -1.0;
+				if (Pending.bActive && Pending.Plan.bRegroup)
+				{
+					Pending.bActive = false;
+				}
+				bShiftHeld = false;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: a blow of %.1f N*s while staggering from a chosen step chooses another, at %.3f s"), StepChosen.Ns, ElapsedS);
+			}
+			else if (!bCanStep || bStepNeeded || (State == ESandboxBodyState::Stagger && !StepChosen.bBegun) ||
 				ElapsedS - StepChosen.AskedS > KeepS + FMath::Max(Tuning.Reactions.ReflexDelayS, 0.0))
 			{
 				// A body that staggers already steps as its balance asks. (One that staggers for this very step keeps it
