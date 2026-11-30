@@ -1889,6 +1889,24 @@ void USandboxBodyController::ReleaseClipPose()
 	{
 		ClipHold.bReleased = true;
 		ClipHold.Rate = 0.0;
+		// L6 (getup.start_order): a layer let go in the middle of a start that crosses part by part goes on from the pose it
+		// handed over last, by one share and at the start's own pace. (Switched from each part's share to one share of the
+		// same cross, the trunk's target stepped back and the legs' forward by up to 0.43 of the way in one frame; and at the
+		// ordered start's longer pace an attempt given up at its first tick left the body lying exactly as it had, the matcher
+		// chose the same start, and it was given up again: 30 such attempts on three seeds for 6.)
+		if (ClipHold.FromPart.Num() > 0 && ClipHold.CrossShare < 1.0)
+		{
+			// (Last is this cross's own or empty: the ordered start empties it. Given up before a pose was handed over, the
+			// layer goes on from the body's own pose, as it began.)
+			if (ClipHold.Last.Num() == ClipHold.From.Num())
+			{
+				ClipHold.From = ClipHold.Last;
+				ClipHold.FromPelvis = ClipHold.LastPelvis;
+				ClipHold.CrossShare = 0.0;
+			}
+			ClipHold.CrossS = Tuning.GetUp.StartBlendS;
+		}
+		ClipHold.FromPart.Reset();
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip's pose is let go at %.3f s"), ElapsedS);
 	}
 }
@@ -1923,9 +1941,7 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 	}
 	const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
 	ClipHold.Share = FMath::Clamp(ClipHold.Share + (ClipHold.bReleased ? -Step : Step), 0.0, 1.0);
-	// L6 (getup.start_order): a layer that is let go crosses at the start's own pace, not the ordered start's longer one.
-	const double CrossS = ClipHold.bReleased && ClipHold.FromPart.Num() > 0 ? Tuning.GetUp.StartBlendS : ClipHold.CrossS;
-	ClipHold.CrossShare = FMath::Min(ClipHold.CrossShare + (CrossS > 0.0 ? DeltaTime / CrossS : Step), 1.0);
+	ClipHold.CrossShare = FMath::Min(ClipHold.CrossShare + (ClipHold.CrossS > 0.0 ? DeltaTime / ClipHold.CrossS : Step), 1.0);
 	if (ClipHold.bReleased && ClipHold.Share <= 0.0)
 	{
 		Animation->SetLayer(TArray<FSandboxPoseBone>(), 0.0);
@@ -1939,10 +1955,8 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 	if (ClipHold.CrossShare < 1.0 && ClipHold.From.Num() == Bones.Num())
 	{
 		// L6 (getup.start_order): a get-up's start crosses part by part, each part by its own share; the pelvis with the trunk.
-		// Not for a layer that is let go: an attempt given up at its first tick lets go as before. (By part, the arms and
-		// the legs of such a body did not move at all, the body lay exactly as it had, the matcher chose the same start,
-		// and the attempt was given up again: 30 such attempts on three seeds for 6.)
-		const bool bByPart = ClipHold.FromPart.Num() == Bones.Num() && !ClipHold.bReleased;
+		// (A layer that is let go has no parts: ReleaseClipPose.)
+		const bool bByPart = ClipHold.FromPart.Num() == Bones.Num();
 		const double Over = bByPart ? StartPartOver(0) : FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare);
 		ClipHold.LastPelvis = FTransform(FQuat::Slerp(ClipHold.FromPelvis.GetRotation(), ClipHold.LastPelvis.GetRotation(), Over).GetNormalized(),
 			FMath::Lerp(ClipHold.FromPelvis.GetLocation(), ClipHold.LastPelvis.GetLocation(), Over));
@@ -1977,9 +1991,10 @@ uint8 USandboxBodyController::StartPartOf(int32 MeshBoneIndex) const
 double USandboxBodyController::StartPartOver(uint8 Part) const
 {
 	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	const double At = FMath::Clamp(Part == 1 ? Limits.StartArmsAt : Part == 2 ? Limits.StartLegsAt : 0.0, 0.0, 1.0 - KINDA_SMALL_NUMBER);
-	// A part whose own cross would run past the whole's end ends with it.
-	const double End = FMath::Clamp(At + Limits.StartPartShare, At + KINDA_SMALL_NUMBER, 1.0);
+	// No part's own cross is shorter than a tenth of the whole, whatever the values: a part that began at the whole's end, or
+	// with no length, would go in one frame. A part whose own cross would run past the whole's end ends with it.
+	const double At = FMath::Clamp(Part == 1 ? Limits.StartArmsAt : Part == 2 ? Limits.StartLegsAt : 0.0, 0.0, 0.9);
+	const double End = FMath::Min(At + FMath::Max(Limits.StartPartShare, 0.1), 1.0);
 	return FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ClipHold.CrossShare - At) / (End - At), 0.0, 1.0));
 }
 
@@ -2672,9 +2687,14 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 			// L6, step 2 (getup.start_order; decision 101): the body gathers itself part by part, the trunk and the head, then
 			// the arms, then the legs, each by its own share of a longer cross: by one share the whole pose went at once, the
 			// arms to a right angle and the legs apart "with a jerk, as if an animation is switched on".
-			if (Tuning.GetUp.StartOrder > 0.5)
+			// Not after a roll: the clip's clock runs from its first tick then (the muscles are up already), and a leg that kept
+			// its lying angles for a quarter of a second would lag a clip that plays.
+			if (Tuning.GetUp.StartOrder > 0.5 && !GetUpRun.bRolled)
 			{
 				ClipHold.CrossS = FMath::Max(Tuning.GetUp.StartOrderS, Tuning.GetUp.StartBlendS);
+				// What was handed over last belongs to the clip before: a layer let go before this cross hands a pose over must
+				// not go on from it (ReleaseClipPose).
+				ClipHold.Last.Reset();
 				ClipHold.FromPart.Reserve(ClipHold.From.Num());
 				for (const FSandboxPoseBone& Bone : ClipHold.From)
 				{

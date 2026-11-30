@@ -9778,14 +9778,14 @@ no longer than it does and a get-up is as long as today.
 
 | | Today | `getup.start_order` 1 |
 | --- | --- | --- |
-| The stand, seeds 1 to 3 (`Saved\Matrix\getup_seeds\l6_order`) | 150 of 150, 143 first, 6.8% of attempts given up, none held a pose over 1 s | 150 of 150, 142 first, 6.2%, none |
-| The stand, seeds 4 to 6 (`l6_order456`) | 150 of 150, 141 first, 5.6%, one pose held 2.98 s | 150 of 150, 141 first, 5.0%, none |
+| The stand, seeds 1 to 3 (`Saved\Matrix\getup_seeds\l6_order`) | 150 of 150, 143 first, 6.8% of attempts given up, none held a pose over 1 s | 150 of 150, 143 first, 6.3%, none |
+| The stand, seeds 4 to 6 (`l6_order456`) | 150 of 150, 141 first, 5.6%, one pose held 2.98 s | 150 of 150, 142 first, 4.4%, none |
 | A hand in the first 0.3 s of a get-up, seeds 1 to 3: median, 90th percentile | 33 and 55 cm | **22 and 47 cm** |
-| The fastest hand and foot in the whole first second (median) | 2.77 and 2.26 m/s | 2.68 and 2.16 m/s: the clip's own rise, not the start |
+| The fastest hand and foot in the whole first second (median) | 2.77 and 2.26 m/s | 2.69 and 2.19 m/s: the clip's own rise, not the start |
 | Six get-ups of the suite, a hand in the first 0.3 s (`Saved\Sweeps\l6_order_one`) | 30, 30, 38, 22, 20, 19 cm | 14, 14, 8, 8, 9, 9 cm; each as long as today (3.20 and 2.43 s), one attempt |
-| Pressed with 300 N, three seeds (`l6_order_press`) | 149 stand in the end, 95 under the press, 90 first | 148, **87**, 81 |
-| One hand on the chest (`l6_order_hold1`); two (`l6_order_hold2`) | 146 in the end, 32 pull free; 149, none | 148, 37 (the criterion 20 to 60); 148, none |
-| The suite; the scorecard, quick; the knockdowns (`Saved\Checks\order1`) | 278 of 279; 5 within, 11 outside; 8 of 8 | 278 of 279 with 108 scenarios of other hashes; the same; 8 of 8; C25's largest step of a target 89.1 degrees for 94.1 |
+| Pressed with 300 N, three seeds (`l6_order_press`) | 149 stand in the end, 95 under the press, 90 first | 149, 95, 89 |
+| One hand on the chest (`l6_order_hold1`); two (`l6_order_hold2`) | 146 in the end, 32 pull free; 149, none | 147, 34 (the criterion 20 to 60); 146, none (three more bodies held by two hands do not stand by the run's end) |
+| The suite; the scorecard, quick (`Saved\Checks\order1`) | 279 of 280; 5 within, 11 outside | 279 of 280 with 96 scenarios of other hashes; the same; C25's largest step of a target 89.1 degrees for 94.1, its largest command jump the same |
 
 *What the first run of it showed, and its cause by one change at a time.* The first stand with it gave 11.7% of attempts
 given up on seeds 1 to 3 and 18.0% on seeds 4 to 6 (one body of 150 did not stand), all of the surplus the same kind: "the
@@ -9801,8 +9801,22 @@ a start the get-up's own rule gives up at its first tick should not be begun (it
 Three films of two halves, on a page for the owner (https://claude.ai/artifact/4cmswVEcKFAbsgkExdFf34: from the back, from the front, after a fall to a side; a film
 begins a tenth of a second before the get-up). Scenario `getup_start_part_by_part` switches it on for itself: one attempt,
 standing, a hand's 13.5 cm in the first 0.3 s held under 20 (30.4 without the switch, seen to fail): the suite 279 of 280,
-baseline `night_order`. Not in the trial: the start from a side and the roll's (step 3), a bound on each hand's and foot's
+baseline `night_order`. The table's figures are the final code's (after the reading below; the first table had 87 under the
+press for 95 and 142 and 141 first attempts, on the code before it). Not in the trial: the start from a side and the roll's (step 3), a bound on each hand's and foot's
 speed, the clip's clock waiting for the gathering. Not switched on: the owner's (row 31).
+
+*Its code read by someone who did not write it* (04:40 to 04:44; commit `2fbcd5c`; put right by 05:01). With the switch at 0
+nothing changes. With it on: (1) a real defect: an attempt given up in the middle of the start switched every bone from
+its part's share to one share of the same cross in a frame, the trunk's target back and the legs' forward by up to 0.43 of
+the way (26 degrees for a leg 60 degrees from the clip): a layer let go now goes on from the pose it handed over last, by one
+share at the start's own pace, which is also what the repeated attempts above needed; (2) the carry by part pulls a part
+that has not begun to where it lay while the pelvis's target has moved, the springs then working against each other through
+the hips: not changed, measured: the assist's share is 1.13 for 1.12 on seeds 1 to 3 and 1.16 for 1.15 on seeds 4 to 6, the
+suite's joint stretch within its 2 cm; to be looked at with the film (the carry by one share and the pose by part is the
+other way to do it); (3) the range allowed a part's own cross of no length, or one begun at the whole's end: never shorter
+than a tenth of the whole now; (4) after a roll the clip's clock runs from its first tick, and a leg that kept its lying
+angles for 0.24 s would lag a clip that plays: a start that follows a roll is not ordered; (5) the switch does nothing with
+`getup.start_blend_s` 0: in the tuning's README. Then every figure above again.
 
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).

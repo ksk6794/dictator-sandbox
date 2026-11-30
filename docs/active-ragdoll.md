@@ -1379,8 +1379,8 @@ in the median and 5.25 at the 90th percentile, 33 cm in the first 0.3 s; none is
 passes: the figure is set on the film and by the first 0.3 s. *Step 2, a first trial, behind `getup.start_order` (0;
 `docs/testing.md`, "L6, step 2"):* the start crosses part by part, the trunk and the head, then the arms, then the legs, each by
 its own share, the whole over the 0.6 s the muscles take to come up, so no get-up is longer. A hand goes 22 cm in the first 0.3 s
-for 33 (the median of 155 get-ups); R2's gate holds on six seeds (300 of 300 stand, 283 at the first attempt for 284, 5 to 6% of
-attempts given up for 6 to 7); pressed with 300 N 87 of 150 stand under the press for 95. Three films with the owner. Not in it: the
+for 33 (the median of 155 get-ups); R2's gate holds on six seeds (300 of 300 stand, 285 at the first attempt for 284, 4 to 6% of
+attempts given up for 6 to 7); pressed with 300 N 95 of 150 stand under the press, as today. Three films with the owner. Not in it: the
 start from a side and the roll's, a bound on a limb's speed. Found on the way: half of all attempts given up are a start the
 get-up's own rule gives up at its first tick (the matcher's best lies beyond `getup.lost_cm`), which should not be begun.
 
