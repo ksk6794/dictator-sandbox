@@ -9636,6 +9636,18 @@ matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), 
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on. Again at the window's close, on `c2e0d07` (`Saved\Checks\w6_close`, 30 November, 02:49): the same figures, the bootstrap 16 of
 16, all 268 hashes of `l3_scripts`.
 
+**Two checks L2 had not had, made at the window's close** (30 November, 02:53 to 02:55; nothing changed). *The stand on seeds it
+was not chosen on* (`Tools\getup-seeds.ps1 -Seeds "4,5,6"`, `Saved\Matrix\getup_seeds\w6_seeds456`): 150 of 150 stand, 141 at the
+first attempt (47, 46, 48), 1.07 attempts a fall, assist share 1.15: R2's gate of 135 holds on them. *The push matrix with the
+same impulses spread over time* (`-PushSeconds 0.1`; L2 was switched on by the matrix of blows alone, which is the table
+decision 96 was made on): by decision 96's row it fails. A push of 30 N·s into the chest over 0.05 or 0.1 s is stood through
+in seven directions of eight (it should be stepped off in six: five fail); from 40 N·s it is stepped off in every direction
+at either length. The step that is chosen is asked for by a blow's sum, and what is felt of a push after its first frame is
+pressure, not a hit (the body leans into a held push, M2's rule): a push of 30 N·s over 0.1 s is felt as a hit of 6.3 N·s. So
+"a step from 30 N·s into the upper trunk" is true of a blow and of a push from 40; a hand's shove in the headset is spread
+over time like the second. Not changed; for the owner (`docs/recon/window6_plan.md`, row 29). My own omission: the matrix of
+pushes was not run when L2 was switched on.
+
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).
 (1) The 0.15 s in which a palm's turn is taken out had no owner: the hold's flag was cleared and the arm not yet "being let
