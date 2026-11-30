@@ -172,7 +172,18 @@ def measure(name):
                 best = max(best, dot(d, lateral))
         return best
 
+    # The belly: how far its front stands out ahead of the chest's front (the trunk's vertices between the pelvis and spine_03,
+    # within 12 cm of the middle), and how high its most forward point is above the pelvis bone: a belly that hangs is low.
+    def front(z0, z1):
+        points = [p for p, k in zip(body, kind) if k == 'trunk' and z0 <= p[2] <= z1 and abs(p[0]) < 12]
+        return max(points, key=lambda p: p[1]) if points else None
+
+    belly = front(pelvis - 6.0, s3)
+    chest_front = front(chest[0] - 3.0, chest[0] + 3.0)
+
     figures = {
+        'belly_ahead_of_chest_cm': round(belly[1] - chest_front[1], 1) if belly and chest_front else None,
+        'belly_front_above_pelvis_cm': round(belly[2] - pelvis, 1) if belly else None,
         'deltoid_out_cm': round((deltoid('l') + deltoid('r')) / 2.0, 1),
         'shoulders_arms_down_cm': round(dist(bones['upperarm_l'], bones['upperarm_r']) + deltoid('l') + deltoid('r'), 1),
         'height_cm': round(crown - floor, 1),

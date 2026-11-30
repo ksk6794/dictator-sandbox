@@ -3,6 +3,8 @@
 Steps, each skipped when its result already exists:
   create    make the MetaHumanCharacter asset (no network)
   preset    make it instead as a copy of one of the engine's preset characters (SANDBOX_MH_PRESET; no network)
+  skin      set fields of the skin's settings (SANDBOX_MH_SKIN, "BodyTextureIndex=3"; the textures are made again by the
+            'textures' step) and write the settings to the result (no network)
   bare      take every wardrobe item off (clothes, hair, brows: every slot but the character's own), as SandboxNPC has
             none; an outfit also cuts the body mesh away under it (no network)
   body      set the parametric body's measurements (SANDBOX_MH_BODY) and commit them (no network); writes what the
@@ -36,6 +38,7 @@ STEPS = [s.strip() for s in os.environ.get("SANDBOX_MH_STEPS", "create,rig,textu
 QUALITY = os.environ.get("SANDBOX_MH_QUALITY", "MEDIUM")
 PRESET = os.environ.get("SANDBOX_MH_PRESET", "")
 BODY = os.environ.get("SANDBOX_MH_BODY", "")
+SKIN = os.environ.get("SANDBOX_MH_SKIN", "")
 RESULT_PATH = os.environ.get("SANDBOX_RESULT", "")
 
 CHARACTER_DIR = "/Game/Characters/MetaHumans"
@@ -191,6 +194,25 @@ def step_unrig():
     return "rig removed"
 
 
+def step_skin():
+    character = load_character()
+    settings = character.get_editor_property("skin_settings")
+    skin = settings.get_editor_property("skin")
+    result["skin_before"] = {f: str(skin.get_editor_property(f)) for f in ("u", "v", "body_texture_index", "face_texture_index", "roughness")}
+    for pair in (p for p in SKIN.split(",") if p.strip()):
+        field, value = (s.strip() for s in pair.split("="))
+        name = {"BodyTextureIndex": "body_texture_index", "FaceTextureIndex": "face_texture_index"}.get(field, field)
+        current = skin.get_editor_property(name)
+        skin.set_editor_property(name, type(current)(float(value)) if not isinstance(current, int) else int(value))
+    settings.set_editor_property("skin", skin)
+    with Editing(character):
+        subsystem().commit_skin_settings(character, settings)
+    save(character)
+    skin = character.get_editor_property("skin_settings").get_editor_property("skin")
+    result["skin_after"] = {f: str(skin.get_editor_property(f)) for f in ("u", "v", "body_texture_index", "face_texture_index", "roughness")}
+    return "skin: " + json.dumps(result["skin_after"])
+
+
 def step_rig():
     # The rig state itself is not exposed to scripting. can_build_meta_human() is true only for a
     # character that is both rigged and textured, so it serves as the "nothing left to do" test here
@@ -281,6 +303,7 @@ HANDLERS = {
     "preset": step_preset,
     "body": step_body,
     "bare": step_bare,
+    "skin": step_skin,
     "unrig": step_unrig,
     "rig": step_rig,
     "textures": step_textures,

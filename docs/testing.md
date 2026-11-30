@@ -10327,3 +10327,16 @@ body 17 to 27 cm away for 20 to 35); the push into the back is caught in 1.42 s 
 
 **Committed, every hash of `d152_settle` but `getup_held`'s** (its hands' exit), suite 280 of 281: the tools above, the two scenarios'
 repairs; nothing of the default body changed.
+
+**The belly drawn in (decision 157, 30 November, evening).** The owner on the films: the belly is flabby and hangs; old, but toned.
+Rebuilt with `Muscularity` 0, `Fat` -1 and body texture 6 (pictures and films on the same page). The ratios of decision 156 from
+this build: legs x0.974, the pelvis's height x0.980, the hip joints' spacing x0.989, the foot x1.065, the arm x0.940, the knee x0.989,
+the head x0.951, the chest x0.955 (`docs/recon/body70/tuning70.py`, which now works each value out from them). On it (label
+`body70_v157`): the push matrix 160 of 160 for blows, for pushes of 0.1 s and of 0.05 s; the stand on three seeds 150 of 150 (138 at
+the first attempt); the pulls 93; compliance and the scorecard pass; the knockdowns 6 of 8 (0 degrees rests in 4.36 s, 135 degrees
+steps seven times where the matrix's same blow falls); the suite 268 of 281: the breath on the back now passes (its arms lie
+otherwise) and the breath on the chest does not (it lies turned 30 degrees toward the floor for 46: the chest's share 0.35 to 0.48,
+still 1.9 s), and a different dozen of edge scenarios fail (`getup_drag_ankles_crouch`, `getup_drag_wrists_sit`,
+`hit_chest_200_side_falls`, `legs_kick_shin_gathers`, `measure_cop`, `palm_belly_holds`, `palm_jaw_right_holds`, `palm_slap_head`,
+`pose_foot_place`, `strike_punch_shoulder`); C25's largest command jump 493 N·m (`effector_push_chest_steps`) for 439. The switch
+waits as decision 156 says.

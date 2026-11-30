@@ -16,6 +16,7 @@ param(
     [string]$Quality = 'MEDIUM',
     [string]$Preset = '',
     [string]$Body = '',
+    [string]$Skin = '',
     [switch]$Recreate,
     [int]$TimeoutSec = 3600
 )
@@ -44,6 +45,7 @@ $env:SANDBOX_MH_STEPS = $Steps
 $env:SANDBOX_MH_QUALITY = $Quality
 $env:SANDBOX_MH_PRESET = $Preset
 $env:SANDBOX_MH_BODY = $Body
+$env:SANDBOX_MH_SKIN = $Skin
 
 # Full editor (not a commandlet): the cloud requests and the sign-in need the editor's main loop.
 $editor = Join-Path (Get-EngineRoot) 'Engine\Binaries\Win64\UnrealEditor.exe'
