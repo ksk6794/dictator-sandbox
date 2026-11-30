@@ -1,0 +1,114 @@
+{
+  "name": "palm_kick_lying_belly",
+  "duration_s": 22.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "get_up": true
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune behaviour.palm_hold=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune behaviour.cover_palms=1"
+    },
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "head",
+      "impulse_ns": 50,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "t": 5.0,
+      "type": "effector",
+      "effector": "foot_right",
+      "at_bone": "spine_02",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            220,
+            -100,
+            40
+          ]
+        },
+        {
+          "t": 0.35,
+          "location_cm": [
+            80,
+            0,
+            4
+          ]
+        },
+        {
+          "t": 0.48,
+          "location_cm": [
+            6,
+            0,
+            4
+          ]
+        },
+        {
+          "t": 0.95,
+          "location_cm": [
+            80,
+            0,
+            4
+          ]
+        },
+        {
+          "t": 1.4,
+          "location_cm": [
+            220,
+            0,
+            60
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "fell": true,
+    "end_state": "standing",
+    "min_get_ups": 1,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 94.1
+      },
+      "control.behaviour.cover_palm_holds": {
+        "min": 1,
+        "max": 1
+      },
+      "control.behaviour.covers.0.place": {
+        "equals": "trunk"
+      },
+      "control.behaviour.palm_contact_most_s": {
+        "min": 1.0
+      }
+    }
+  }
+}

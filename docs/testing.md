@@ -10546,3 +10546,23 @@ On 29 November, on the old body with the first palm, the same family gave 157 st
 steps for four. Two scenarios of the suite hold it now: `palm_face_then_belly` (the pair; five steps at most, none across, the belly held)
 and `palm_hit_head_stands`. The suite 283 of 284; against `l3r_head` no hash moved, two new.
 
+### The rest of L3: a foot and a fist at a body that lies (decision 168; 30 November, 19:49 to 19:58)
+
+The body knocked down from the front by 50 N·s on the head, then at 5.0 s a foot from its left side or a fist from above at the struck
+body where it lies (`at_bone`), with the palms over the cover on; four ways of the target (`docs/recon/living/make_l3r_strikes.py`, read
+by `l3r_strikes_read.py`, `Saved\Sweeps\l3r_strike1`): through the body as the trials of 29 November (6 cm past the bone's line in
+0.13 s), stopping at the surface (6 cm short of it), at the surface in 0.25 s, and to the bone's line in 0.2 s. How far the pelvis went
+from 5.0 to 7.0 s:
+
+| Strike | Through (the trial) | At the surface | At the surface, slower | To the bone's line |
+| --- | --- | --- | --- | --- |
+| A foot into the belly from a side | 56 cm | 20 cm | 28 cm | 50 cm |
+| A foot into the left thigh | 36 cm | 26 cm | 2 cm (no palm comes) | 31 cm |
+| A foot into the groin from above | 1 cm | 2 cm | 0 cm | 1 cm |
+| A fist into the belly from above | 1 cm | 1 cm | 2 cm (no cover) | 3 cm |
+
+Taken: at the surface. The palms over the cover: the kicked belly one palm in contact 1.76 s (the other hand 20 cm off, under the
+body's turn); the thigh 1.99 s; the groin and the belly from above none in contact (2.7 to 13 cm: the drawn-up thighs). After the get-up
+the body takes a step back to its stance (the loop of steps after a get-up seen before), so the scenarios run 22 s. The suite 286 of 287;
+against `l3r_legs` no hash moved, three new: `palm_kick_lying_belly`, `palm_kick_lying_thigh`, `palm_fist_lying_belly`.
+
