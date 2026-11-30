@@ -10887,7 +10887,7 @@ film (`Saved\Films\w7_rs60`, a body laid at 53 degrees on its front and right si
 chest as it rolls, with 60 the body goes to its hands and knees without that. Against `w7_fix` nine scenarios moved, each a get-up of a
 body lying between 50 and 60 degrees: command_give_hand_rolling effector_shove_knockdown_gets_up fall_hurt_wall_forward getup_drag_ankles_rise getup_drag_wrists_crouch getup_laid_front_left getup_laid_front_right getup_left getup_right .
 
-**L5, what is left: the tabletop and the second hand to a side, measured** (1 December, 00:12 to 00:33; at 0, every hash of
+**L5, what is left: the tabletop and the second hand to a side, measured** (1 December, 00:12 to 00:21; at 0, every hash of
 `l6_roll60`). *The tabletop.* `fall.catch_thing` (new, at 0): when the fall's sweep says the trunk will meet a thing other than the
 floor, each catching hand is aimed at that thing's surface where the trunk will meet it, 18 cm to its own side, as far as the arm
 reaches (the sweep's point and surface are kept in `FSandboxFallSense`, read only). Pushed sideways toward the table (200 N·s): the near
