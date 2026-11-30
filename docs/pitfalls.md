@@ -260,6 +260,19 @@ into `CLAUDE.md` instead.
   at 5 m/s, and at both ends the energy passed its bound. Before a candidate goes on a page: other speeds (`knockdowns.ps1
   -ShoveMps`), other impulses (`-Impulses`), its neighbours one value at a time, and what else it rests on (it rested on when
   the fall is called: `thresholds.fall_tilt_deg` 25 for 35 undid it).
+- **What a film showed the owner is read from the film's own scenario, not remembered.** (30 November 2026; read before writing
+  what the owner's words were said of.) A row for the owner said "the films those words were said of struck the lying body
+  straight into the floor", and a part's first question was built on it; the head's film (`au_cover_head`, made from
+  `protect_hit_lying_head` by `docs/recon/living/make_films.py`) struck the head from a side with the very blow the new measure
+  called "moves already". A reader who held the written claims against the runs found it. Before citing a film: the line that
+  made it, the scenario it names, the event in it.
+- **A figure written into a page from a run that was then replaced.** (30 November 2026; read before a table goes to the
+  owner.) Of eleven wrong claims a reader found in one night's text, four were figures of a run made minutes before the code's
+  last change (a far hand's 1.3 s, a target's 85.5 degrees, a range of energy from seven films written as all sixteen falls',
+  and "in every direction" where the table printed above it showed one that was not), and one was a measure compared across a
+  switch that changes when the measure begins (energy counted from the fall's call, with arms that now move before it). A
+  figure goes into a text from the run that is kept, with its folder beside it; and before two figures are compared, what
+  each one's measure counts from.
 
 ## Muscles, poses and the standing body
 

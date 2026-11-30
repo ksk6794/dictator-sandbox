@@ -1,7 +1,7 @@
 # Scenarios for what the night of 30 November built behind switches at 0 or as measures: each switches its switch on for itself
 # (console events at 0 s) and expects the behaviour to happen, or runs without the switch and expects it not to; and two that
 # hold the new measures to a figure. So that every suite runs that code while the switches are 0 in the files.
-#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (nine files)
+#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (ten files)
 import json, os
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -80,4 +80,10 @@ write('getup_first_second_measured', 12.0, LAID, [],
       {"end_state": "standing", "max_joint_stretch_cm": 2.0,
        "measures": {"control.get_up.first_seconds.0.lasted_s": {"min": 0.99, "max": 1.01}, "control.get_up.first_seconds.0.hand_mps": {"min": 0.5, "max": 12.0},
                     "control.get_up.first_seconds.0.hand_travel_03_cm": {"min": 5.0}}})
-print('written nine scenarios into', OUT)
+# The suite's largest command jump (balance.step_ease_tilt_deg_per_s): the second step of a body felled from a side begins with
+# the pelvis tilted by 21 degrees; eased in over the tilt's time the calf's command no longer jumps by 439 N*m (274 is the
+# run's largest then, a thigh before that step). The fall's own course is not held: it changes from rate to rate.
+write('step_tilted_eases_in', 10.0, BODY, tune('balance.step_ease_tilt_deg_per_s=250') + [impulse(3.0, 'spine_04', FROM_RIGHT, 200)],
+      {"fell": True, "end_state": "lying", "max_joint_stretch_cm": 2.0,
+       "measures": {"control.pose.command_jump_max_nm": {"max": 300.0}, "control.fall.sign.signs": {"min": 1, "max": 1}}})
+print('written ten scenarios into', OUT)

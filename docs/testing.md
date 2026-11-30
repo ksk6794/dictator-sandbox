@@ -9393,7 +9393,7 @@ hands, the two scripts above, the nine `palm_*` scenarios on the default body). 
 | With the flat hands as the body | Today's body (`Saved\Checks\w6_final`) | The flat hands |
 | --- | --- | --- |
 | The suite | 267 of 268 | 267 of 268 (the pull along, on purpose); 78 scenarios with today's hashes, 190 other; 15 with another state sequence |
-| C25: largest step of a target; largest command jump | 94.1 degrees; 439 N·m | 85.5 degrees; **457 N·m** (the same jump in the same two scenarios, `getup_left` and `hit_chest_200_side_falls`: a calf, two frames after a second step begins in a body that is going down; decision 13 left it to R4) |
+| C25: largest step of a target; largest command jump | 94.1 degrees; 439 N·m | 85.5 degrees (not borne out by the kept runs, which read 83.3: see "On the flat hands, measured again"); **457 N·m** (the same jump in the same two scenarios, `getup_left` and `hit_chest_200_side_falls`: a calf, two frames after a second step begins in a body that is going down; decision 13 left it to R4) |
 | The push matrix | 160 of 160 | 160 of 160 |
 | The knockdowns | 8 of 8; 1.28 cm into the floor, 0.42 into itself | 8 of 8; 0.49 cm into the floor, 0.28 into itself |
 | The stand on three seeds | 150 of 150, 143 at the first attempt, 1.07 attempts a fall, assist share 1.12 | 150 of 150, 140 at the first attempt (47, 45, 48), 1.09 attempts, assist share 1.13 |
@@ -9667,6 +9667,62 @@ by the fall, one hold of the face begun; none without `behaviour.fall_hurt`). An
 `fall_sign_before_side_fall` (one sign, 0.25 s or more before the fall), `fall_sign_none_at_30`,
 `getup_first_second_measured`. The suite 276 of 277, the 268 older scenarios with the hashes of `l3_scripts`; baseline
 `night_suite`.
+
+**The suite's largest command jump: its cause, and a rule for it at 0** (30 November, 03:10 to 03:20 and 03:22 to 03:50; `balance.step_ease_tilt_deg_per_s`,
+0 in the files: all 277 hashes of `night_suite`; `Saved\Sweeps\jump439`, `jump_sign`, `jump_tilt`, `jump_tilt_wide`, `Saved\Checks\tilt250`;
+read: muscles, poses and the standing body; falls and the get-up). The 439 N·m of C25 (a calf, at 3.322 s in `getup_left` and
+`hit_chest_200_side_falls`; 457 on the flat hands, the one figure that keeps them from a plain yes; decision 13 left it to R4) is
+two frames into the second step of a body felled from a side. Switched one thing at a time on those two scenarios:
+
+| One change | The largest jump | And |
+| --- | --- | --- |
+| The files | 439 N·m, the calf at 3.322 s; the knee's target goes 22 degrees in that frame | |
+| `balance.step_ease_s` 0.1 for 0.05 | 227 N·m | 0.2: 149 |
+| `balance.swing_stiffness_scale` 1 for 2 | 312 N·m | |
+| `balance.swing_damping_scale` 1 for 2 | 240 N·m | both at 1: 273 |
+
+So it is the start of a swing: the leg's placement goes from the stance's frame to the body's own over `step_ease_s` (0.05 s, by a
+smooth step: a third of the way in one frame) while the leg's strength doubles over the same time; in a body whose pelvis is
+tilted by 21 degrees and going down the two frames are far apart, and the knee's target goes 22 degrees in a frame. Three remedies
+tried, each alone:
+
+1. *Every step eased over 0.1 s* (`balance.step_ease_s`; `Saved\Checks\ease01`): the jump goes and the balance with it. Nine more
+   scenarios of the suite fail (bodies that should stand fall: `strike_punch_torso`, `push_thigh_200_stumbles`,
+   `legs_chest_80_stays` steps three times), the knockdowns 6 of 8, and the suite's largest jump is 433 N·m elsewhere. No.
+2. *A step begun after the sign of a fall eased over 0.15 s* (built, tried, taken out; `Saved\Checks\sign015`): the suite's
+   largest jump 352 N·m, but the eight bodies that stand after the sign change: `legs_wall_side_stands` and two of R3's scenarios fail, one cell of
+   the push matrix stands where it should fall. The sign does not tell a step that saves the body from one that does not. No.
+3. *The ease as long as the pelvis's tilt over a rate* (`balance.step_ease_tilt_deg_per_s`; `FSwing::EaseS`): a step of a body
+   tilted by less than 12.5 degrees is as today (at 250 degrees a second), and the eight bodies that stood after the sign keep
+   their hashes or pass. This one is kept, at 0.
+
+The rule at 250 degrees a second on today's body (`Saved\Checks\tilt250`; nothing switched on):
+
+| | Today | The rule at 250 |
+| --- | --- | --- |
+| The suite's largest command jump | 439 N·m | **352 N·m** (`protect_phase_lowering_hit`, a thigh in a get-up given up: another matter) |
+| The suite (277 scenarios then) | 276 | 275: `hit_chest_200_side_falls` is at rest 3.06 s after its fall for the bound's 3.0 (1.37 today); 24 scenarios with other hashes, the rest of them pass |
+| The push matrix; the stand on three seeds | 160 of 160; 150 of 150, 143 first | 160 of 160; 150 of 150, 143 first, assist share 1.11 (1.12) |
+| The knockdowns | 8 of 8, 1.87 s to rest at most | 7 of 8: that same fall, 3.06 s |
+| The scorecard, quick | C17 in | C17 out by that fall; C15 by blows 50% for 63%, C16 by blows 1.80 m/s for 3.00 |
+| 53 falls of the wider set (`Saved\Recon\living\l5\wide`, 64 runs): the head strikes; at rest after 3 s; falls | 25 of 53; 3; 53 | 23 of 51; 3; 51 (two blows are stood through) |
+| The largest jump over those 64 runs | 439 N·m | 294 N·m (350: 371; 200: 287; 150: 292) |
+
+The rest time of that one fall goes with the rate as chance does (350: 2.17 s, 300: 5.21, 250: 3.06, 200: 0.98, 150: 1.00),
+which is why it is not chosen by it: over the 53 falls the rule is no worse at any rate, and no rate is the better one by them.
+A film of two halves of that fall and one of a body that stumbles and stands (`Saved\Films\w6_tilt_side\pair.mp4`,
+`w6_tilt_stumble\pair.mp4`): to my eye the halves do not differ. Scenario `step_tilted_eases_in` switches the rule on for
+itself and holds the run's largest jump under 300 N·m (274; 439 without the switch, seen to fail): the suite 277 of 278,
+baseline `night_tilt`.
+
+**On the flat hands, measured again** (the switch made in the working tree, the asset regenerated, both taken back; the suite
+is the baseline's again; `Saved\Suites\flat_night\summary.json`, `Saved\Suites\flat_tilt250`): the suite 276 of 277 with 79
+scenarios of today's hashes and 198 other; the largest jump 457 N·m, the same calf in the same step; the largest step of a
+target 83.3 degrees among the 268 scenarios of the first trial (the table above says 85.5 and "78 with today's hashes, 190
+other": that run is not kept and the kept ones read 83.3, so 85.5 is not borne out). **With the rule at 250 the flat hands'
+largest jump is 407 N·m** (`offer_phase_push`, a calf as a third step begins: there without the rule too), the suite 276 of
+277 with every scenario but the pull along passing. So the flat hands need either the owner's exception to decision 15 for
+457 N·m, or this rule with them: 407 is under today's 439. For the owner: `docs/recon/window6_plan.md`, row 30.
 
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).

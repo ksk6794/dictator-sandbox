@@ -70,7 +70,9 @@ and every table hold and one figure is over decision 15's bound, the known jump 
 to the falls at a wall); L5 (the sign of a fall as a measure, `control.fall.sign`; a first trial of the catching arms by tuning alone
 with C14 to C17 within their limits on the scorecard's own blows and not beyond them; `fall.turn_side_fall`, `fall.ready`: tried, not
 offered); L6's measure (`control.get_up.first_seconds`); nine scenarios that switch each of these on for themselves or hold the measures
-(the suite 276 of 277, baseline `night_suite`). Twenty-nine rows wait for the owner: `docs/recon/window6_plan.md`, "For the
+(the suite 276 of 277, baseline `night_suite`); the suite's largest command jump traced to the start of a step in a tilted body and a
+rule for it at 0 (`balance.step_ease_tilt_deg_per_s`: 352 N*m for 439, and 407 for 457 on the flat hands; the suite 277 of 278, baseline
+`night_tilt`). Thirty rows wait for the owner: `docs/recon/window6_plan.md`, "For the
 owner's look".
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
@@ -224,7 +226,7 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
 
 ## Things that have already bitten
 
-The rest of the list is `docs/pitfalls.md`: 256 entries on 30 November 2026 (277 with the 21 below), grouped by area (the
+The rest of the list is `docs/pitfalls.md`: 258 entries on 30 November 2026 (279 with the 21 below), grouped by area (the
 solver; measuring, runs and tests; muscles, poses and the standing body; falls and the get-up; hands, the grab and blows; the
 session, recordings and the headset; PowerShell, scripts and building; assets, the MetaHuman, maps and lighting), each with when
 to read it. The entries below are the ones that spoil a result in any part without a sign; they are here only, and every
