@@ -10779,3 +10779,38 @@ as the fall begins, along a way to the floor that passes beside the table, and i
 asked for (the hands on the tabletop, and a body over the table that pushes off it and stands) needs a placement that follows the
 surface the trunk is about to meet, and a get-up from a body bent over a table, which no recorded clip begins from (the matcher's
 best part of a clip leaves the pelvis 41 cm off): not done in this window; written for L5's next step.
+
+### L6: the gathering over 1.2 s switched on, measured again on the new body (decision 175; 30 November, 22:47 to 23:02; the seventh window)
+
+Decision 145's second trial (`getup.start_order` 1, `getup.ease_s` and `getup.start_order_s` 1.2: the start crossed part by part, the
+trunk and the head, then the arms, then the legs, with the clip's clock waiting while the muscles come up) had been measured on the
+body before FR-66 and FR-67. Again on today's files, L5 on (`Saved\Checks\w7_l6a`, then `w7_l6on` with it in the files), the jerk as
+`docs/recon/living/l6_jerk_read.py` reads it over the stand's three seeds (the median, the 90th percentile):
+
+| Get-ups of the stand | Count | A hand's fastest, 1.2 s | A hand's largest change between two frames, 1.2 s | A foot's fastest | A foot's change |
+| --- | --- | --- | --- | --- | --- |
+| By a clip, today | 79 | 2.13 m/s (5.27) | 37 m/s² (104) | 1.91 (2.85) | 49 (85) |
+| By a clip, the gathering | 80 | **1.16** (2.29) | **19** (66) | **0.72** (1.64) | **22** (56) |
+| With a roll first, today | 86 | 3.03 (4.67) | 118 (231) | 2.73 (4.54) | 84 (163) |
+| With a roll first, the gathering | 88 | 3.10 (4.51) | 101 (213) | 2.56 (4.34) | 94 (198) |
+
+The get-ups that begin by a clip about halve, as on the body before; those that begin with a roll (now more than half of the stand's
+get-ups) are as abrupt as today: the roll's start is the next step. Of the suite, nine scenarios failed with it, all timed to today's
+get-up or bound to today's start, none by the behaviour (`docs/recon/w7/l6_on_scenarios.py`): four scripts whose hand, command or blow
+comes at a phase the get-up now reaches 0.6 s later (`command_give_hand_risen_refused`, `getup_pull_arm_in_sit`, `grab_throw_rising`,
+`protect_hit_rising_legs`), two whose hand takes hold as the get-up begins (`grab_getup_held`: the hand passed through a body that rose
+into it, seven times; `struggle_phase_hold`, whose first hand also lets go 0.6 s later, so that both still drag the body once it lies),
+the two bounds of a hand's travel in the first 0.3 s set for today's start (now 4.1 cm, the bound's least 1 for 5), and
+`palm_cover_trunk_lying`, whose get-up ends with a step past 16 s (22 s, as the other get-ups). Decision 145's two large steps of a target
+(167 and 139 degrees on the body before) are not the gathering's on this body: the suite's largest are 166, 165 and 160 degrees with it and
+166, 164 and 161 without (`docs/recon/w7/c25_read.py`; a held arm that yields and a get-up's arm in the room with furniture, R2's); the
+largest command jump 402 N·m with it (`getup_drag_ankles_crouch`), 341 without; the bound 439. The head lowered fast in a cover while
+rising (decision 145's 2.07 and 2.15 m/s) is not over its bound on this body.
+
+Every table with it in the files (`Saved\Checks\w7_l6on`): the suite 290 of 291, the push matrix 160 of 160, the knockdowns 8 of 8, the
+stand 149 of 150 and 136 at the first attempt (133 without on the same three seeds), the pulls 93 of 93. **C21, from the first move to
+standing, 4.7 s in the median for 4.1** (the scorecard's four get-ups; the bound 4.2 s is written for people of 20 to 50; FR-67's old man
+rises at 0.75 of the clip's pace, and decision 145 took the gathering's 0.6 s more as accepted, then within 4.2 s). The films
+(`Saved\Recon\w7\films\l6a`, four get-ups: from the back, from the front, laid on the back and on its left, laid on the front and its
+right, the last a roll): from the back today's arms go up to the chest in 0.15 s, with the gathering over half a second. Against `l5_on`
+174 of 291 hashes the same, the 117 others each with a get-up. Baseline `l6_on`.

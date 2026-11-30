@@ -1,25 +1,41 @@
 {
-    "name": "command_give_hand_risen_refused",
-    "duration_s": 10,
-    "body": {
-        "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
-        "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-        "attached_meshes": [ "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh", "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits" ],
-        "control": "active",
-        "get_up": true,
-        "location_cm": [ 0, 90, 0 ],
-        "laid_deg": 0
-    },
-    "events": [
-        { "t": 5.063, "type": "console", "command": "Sandbox.Command give_hand" }
+  "name": "command_give_hand_risen_refused",
+  "duration_s": 10,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
     ],
-    "expect": {
-        "tuning_changes": 0,
-        "max_joint_stretch_cm": 2,
-        "measures": {
-            "control.commands.0.answer": { "equals": "refused: getting up" },
-            "control.get_up.attempts": { "min": 1, "max": 1 }
-        },
-        "end_state": "standing"
+    "control": "active",
+    "get_up": true,
+    "location_cm": [
+      0,
+      90,
+      0
+    ],
+    "laid_deg": 0
+  },
+  "events": [
+    {
+      "t": 5.663,
+      "type": "console",
+      "command": "Sandbox.Command give_hand"
     }
+  ],
+  "expect": {
+    "tuning_changes": 0,
+    "max_joint_stretch_cm": 2,
+    "measures": {
+      "control.commands.0.answer": {
+        "equals": "refused: getting up"
+      },
+      "control.get_up.attempts": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    "end_state": "standing"
+  }
 }

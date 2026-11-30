@@ -80,3 +80,32 @@ lesson); single-seed fall rows that flip with any change of the stance (judge on
   all pass but the stand's 133 first attempts. 22:21 commit `422c56e` (at 0; decision 173).
 - 22:21 to 22:40 FR-63's `getup.over_surface` built at 0 (no attempt reached it on the stand); the stand on seeds 4 to 6 (140 and
   140): **L5 switched on** (decision 174), baseline `l5_on`, 63 scenarios with falls moved.
+
+## L6's plan (stage 3)
+
+**What is built.** Decision 145's second trial is L6's direction (`getup.start_order` 1 with `getup.ease_s` and
+`getup.start_order_s` 1.2: the start crossed part by part, the trunk and head, then the arms, then the legs, over 1.2 s with the
+clip's clock waiting while the muscles come up). It was measured on the body before FR-66 and FR-67 (`getup.rate` 0.75 since): it is
+measured again on today's files (L5 on). Then what kept it off: the scenarios timed to today's get-up (put right one by one by what
+each shows, as decision 160's edge scenarios were), the two large steps of a target that its later timing meets (a held arm that
+yields, decision 47's, and the crouch fall's propping arm let go as its way turns), the head lowered a little fast in a cover while
+rising. Then the roll's start (nearly half of the stand's get-ups, twice as abrupt; decision 137: "absolutely all"), then L4's half
+while getting up (a hit frees the struck part of the world's pull).
+
+**Scenarios and figures.** `control.get_up.first_seconds` (a hand's and a foot's fastest and their largest change of velocity
+between two frames over the first 0.6 and 1.2 s; `docs/recon/living/l6_jerk_read.py`) on the stand's get-ups by how they begin (a
+clip, a roll); R2's gate on six seeds (135 of 150 first, 10% given up at most, no pose held over 1 s, 2.6 to 4.2 s to standing, C27);
+the pressed and the held stands; the suite; C25.
+
+**What a hit, a push and a grab do in the new phase** (the gathering, the first 1.2 s of a get-up):
+
+| In the gathering | A hit | A push | A grab |
+| --- | --- | --- | --- |
+| The parts crossing to the clip's first pose, the clip's clock waiting | As in any get-up: decision 20's hit takes the carry's share by its impulse (with L4's half: the struck part freed of the pull at once), a hit on the head over `behaviour.protect_from_head_ns` gives the attempt up to cover | A press holds the clip as it holds it now (the carry's share by the press) | A held arm yields or pulls in (R2's held arm, `getup.arm_answer`), a drag by two hands gives the attempt up (`getup.drag`) |
+
+**Risks.** Every change to the get-up's pauses has cost R2's gate (N7, R2); the gathering is an order of the parts, not a slower
+cross of the whole pose. Scripts timed to today's phases. Read: falls and the get-up; the solver.
+
+## Journal, continued
+- 22:47 L6 begun: decision 145's second trial measured again on today's files with every table.
+- 22:47 to 23:02 L6's gathering measured again (it halves the clips' jerk, not the rolls'), nine scenarios moved, every table: **on** (decision 175), baseline `l6_on`; C21 4.7 s for 4.1 written for the owner.
