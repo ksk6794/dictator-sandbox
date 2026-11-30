@@ -9584,13 +9584,16 @@ staggers and its legs still step, goes on into the fall, and is let go if the bo
 too. With the switch at 0 all 268 hashes. With the candidate on the 53 falls: the energy gained falls to 44 to 49 J from 49
 to 58 (the arms come out while the body still stands), the hard shoves' fastest head is 4.4 m/s for 5.1, the blows' 3.9 for
 4.4, and the head strikes in the same 9 falls; but a hand comes first in 24 of 29 falls by blows for 27, and the shove
-forward at 4 m/s has its head at 2.7 m/s for 1.1. In the fall to a side the arm that began to catch at the sign is let go
-by R3's own rule when the fall's way turns from the way it was aimed by (`fall.catch_turn_deg`), and both hands come after
-the trunk (0.60 and 0.83 s for 0.28). With the side turn as well both hands meet the floor together, 0.37 and 0.39 s into
-the fall for the trunk's 0.30: the nearest yet to "on both hands", and still after the trunk; the slowest rest of the 53
-is then 6.67 s. Begun at 80 cm for 60 the sign changes little. So beginning at the sign is not a gain by itself either:
-what the early arm is aimed by (a way that is still turning) and R3's rule that drops it are the next things to look at.
-Not offered; nothing on the page uses it.
+forward at 4 m/s has its head at 2.7 m/s for 1.1. In the fall to a side (200 N·s; read from the run's log, the fall called at
+3.41 s) the near arm begins its catch at 3.04 s, 0.39 s sooner, and its forearm still meets the floor at 3.70 s, with the
+pelvis: a hand cannot be on the floor before the shoulder is within an arm's length of it, however early the arm sets out,
+so in a fall to a side the time was never what was missing. The far hand comes at 4.01 s as without. With the side turn as
+well the far hand is on the floor at 3.77 s, 0.07 s after the pelvis (0.56 s after it without the run begun early): the
+nearest yet to "on both hands", and still after the trunk; the slowest rest of the 53 is then 6.67 s. Begun at 80 cm for
+60 the sign changes little. (First written here: that R3's rule which lets an arm go when the fall's way turns,
+`fall.catch_turn_deg`, dropped the early arm. With the rule off, 180 degrees, every figure is the same: it does not; 02:34.)
+So beginning at the sign is not a gain by itself: it buys the turn its time, which is what brings the second hand, and it
+costs the shove forward. Not offered; nothing on the page uses it.
 
 **L6, step 1: the first second of a get-up, measured** (30 November, 02:12 to 02:18; read only, all 268 hashes of `l3_scripts`).
 A run lists every get-up it saw begin, with the fastest a hand and a foot went in its first second and how far the fastest
