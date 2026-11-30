@@ -9646,7 +9646,11 @@ at either length. The step that is chosen is asked for by a blow's sum, and what
 pressure, not a hit (the body leans into a held push, M2's rule): a push of 30 N·s over 0.1 s is felt as a hit of 6.3 N·s. So
 "a step from 30 N·s into the upper trunk" is true of a blow and of a push from 40; a hand's shove in the headset is spread
 over time like the second. Not changed; for the owner (`docs/recon/window6_plan.md`, row 29). My own omission: the matrix of
-pushes was not run when L2 was switched on.
+pushes was not run when L2 was switched on. *The pressed and the held stands* (R2's gate by decision 13, not run since L2 either; three seeds each,
+`Saved\Matrix\getup_seeds\w6_press`, `w6_hold1`, `w6_hold2`, to 03:02): pressed with 300 N 149 of 150 stand in the end, 95 under the
+press, 90 at the first attempt (149, 98 and 91 before L2); held by one hand 146 of 150 stand in the end and 32 pull free and
+stand in time (149 and 32; the criterion 20 to 60); by two hands 149 stand in the end and none pulls free (the criterion at
+most 5). Within the decided bounds; three more bodies held by one hand do not stand by the run's end.
 
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).

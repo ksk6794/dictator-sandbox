@@ -193,6 +193,8 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   offered, written down. L3's 29 trials and the first trial's scorecard measured again on the current code: as written.
 - 02:53 to 02:55 two checks L2 had not had: the stand on seeds 4 to 6 (150 of 150, 141 at the first attempt) and the push
   matrix with pushes spread over time, which fails decision 96's row at 30 N·s into the chest (row 29).
+  To 03:02 the pressed and the held stands on three seeds with L2 on: within decision 13's bounds (32 pull free from one
+  hand, none from two, 95 stand under the press).
 
 ## For the owner's look
 
