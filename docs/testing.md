@@ -9537,6 +9537,14 @@ a harder shove still has one fall in six with the head at 5 m/s, and the energy 
 arms' swing does not grow smaller with a softer fall). The values are a start for L5, not its answer: what is owed is arms
 whose swing is sized to the fall, and the bounds read on these wider sets (L5's step 5 names three sets of falls).
 
+*Nine settings on the 53 falls of that wider set* (01:44 to 01:47; `Saved\Recon\living\l5\wide`, `docs/recon/living/l5_wide.py`): the
+stiffness while far 2 to 4 and braced 3 to 6, the cap 0.3 and 0.4, the reach 0.75 and 0.8, the arms' tone after the touch 1.5 to 5,
+the neck twice as stiff. All of them have the head strike in 8 to 10 falls of 53 (25 today) and a hand first in 38 to 41 (17
+today): the values do not decide it. The least energy is at a stiffness of 3 with the cap at 0.3: 40 J in the shoves of 3 and 4
+m/s, 46 at 5 and 6, 37 by blows. The strikes that stay with every setting: the shove forward at 5 and 6 m/s (5.0 and 5.1 m/s:
+arms with a person's torque do not hold a body thrown that hard, and the neck does not keep the head up), the blows of 300 N·s
+between forward and a side (4.8 and 4.9 m/s) and backward (2.9), and four under 1.5 m/s. Those are what L5's own code is for.
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.
