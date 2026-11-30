@@ -1160,7 +1160,7 @@ servo that stops pressing once the hand touches); the hand of the blow's side ta
 up and out; both palms across the belly or the groin, one above the other; a blow that doubles the body over takes the hand
 from the face. *Settled against the plan's first item:* the palm does not rest by contact with today's hand, whose shape is the
 template's box, 4.7 cm out of the palm; a flat hand (`Specs/physics/npc_body_palm.json`) does, and with it six scenarios of 254
-fail and C25's bound is broken, so the hands are the owner's decision before this part can be switched on. *The order of limbs*
+fail and C25's bound is broken, so the hands are the owner's decision before this part can be switched on. **The body since 30 November 2026** (decision 129, weighing as today's hand, after row 30's rule, decision 130: the largest jump 407 N·m). *The order of limbs*
 in the arbiter ("Must hold") is not yet added: the face's and the belly's holds still ask as the guard, the face held after a
 knockdown and the palms over a cover as the cover. *Not built:* step 1's fists and kicks at a
 lying body, the floor (step 5 with L4's half), a place hurt by the body's own fall (FR-62). *Step 6, the face after a knockdown,*

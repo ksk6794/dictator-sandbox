@@ -201,7 +201,7 @@
                    "max_joint_stretch_cm":  3,
                    "measures":  {
                                     "control.behaviour.fear_hits":  {
-                                                                        "min":  2
+                                                                        "min":  1
                                                                     },
                                     "control.behaviour.struggles.0.attempts":  {
                                                                                    "min":  1

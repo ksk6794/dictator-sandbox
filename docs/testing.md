@@ -10032,6 +10032,21 @@ console event; `hit_chest_200_side_falls` and the knockdowns' cell `knockdown_sp
 
 Baseline `d130_tilt`.
 
+**The flat hands as the body (decision 129)**, after the rule: `python -I docsecon\livinglat_hands_switch.py`, `Tools\gen-assets.ps1`
+(4 assets), the build, 68 unit tests, the same check set (236 s):
+
+| | `d130_tilt` | The flat hands |
+| --- | --- | --- |
+| The suite | 280 of 281 | 280 of 281; 80 with the same hashes, 201 changed (the night's trial: 79 of 277) |
+| The largest command jump | 352 N*m | 407 N*m (`offer_phase_push`, a calf as a third step begins; `push_pelvis_80_side_steps` 362) |
+| The push matrix | 160 of 160 | 160 of 160 |
+| The knockdowns | 8 of 8, 3.06 s | 8 of 8, 2.92 s to rest at most |
+| The stand on three seeds | 150 of 150, 143 first, assist 1.11 | 150 of 150, 140 first, assist 1.12 |
+| The grab's pulls | 93 of 93 | 93 of 93 |
+| The scorecard, quick: C15 and C16 by blows; C17 | 50% (63% touch), 1.80 m/s; out (3.06 s) | 50% (88% touch), 3.43 m/s; in (2.92 s) |
+
+Baseline `d129_flat`. C16 by blows is a 90th percentile over the falls whose head meets the floor: 7 of 8 now, 5 before.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
