@@ -24,6 +24,10 @@ bool FSandboxLimbClaimsPriorityTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("the held arm's answer does not hold it"), Claims.WouldHold(ESandboxLimb::LeftArm, ESandboxLimbUser::HoldAnswer));
 	TestTrue(TEXT("the fall would"), Claims.WouldHold(ESandboxLimb::LeftArm, ESandboxLimbUser::Fall));
 	TestTrue(TEXT("the other arm is protection's too"), Claims.Holder(ESandboxLimb::RightArm) == ESandboxLimbUser::Protect);
+	Claims.Ask(ESandboxLimb::RightArm, ESandboxLimbUser::Palm);
+	Claims.Ask(ESandboxLimb::RightArm, ESandboxLimbUser::Guard);
+	TestTrue(TEXT("a palm holds over the cover and the guard (decision 140)"), Claims.Holder(ESandboxLimb::RightArm) == ESandboxLimbUser::Palm);
+	TestTrue(TEXT("the steps' feet would hold over a palm"), Claims.WouldHold(ESandboxLimb::RightArm, ESandboxLimbUser::Balance));
 	Claims.Ask(ESandboxLimb::LeftArm, ESandboxLimbUser::Script);
 	TestTrue(TEXT("a scenario's own target comes first"), Claims.Holder(ESandboxLimb::LeftArm) == ESandboxLimbUser::Script);
 	TestTrue(TEXT("an ask is kept within the tick"), Claims.Asks(ESandboxLimb::LeftArm, ESandboxLimbUser::HoldAnswer));

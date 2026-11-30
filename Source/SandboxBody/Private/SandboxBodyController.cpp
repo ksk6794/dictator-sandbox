@@ -3854,28 +3854,33 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	{
 		LimbClaims.Ask(ArmLimbs[GuardSide], ESandboxLimbUser::Guard);
 	}
-	// R5, C37: the hand that holds the face is an arm to the face, as the guard's; C38's two hands at the belly the same.
+	// R5, C37: the hand that holds the face is an arm to the face, as the guard's; C38's two hands at the belly the same. Laid as a palm
+	// (L3), they are the palm's (decision 140, item 3: above the cover and the guard).
 	if (FaceHoldSide == 0 || FaceHoldSide == 1)
 	{
-		LimbClaims.Ask(ArmLimbs[FaceHoldSide], ESandboxLimbUser::Guard);
+		LimbClaims.Ask(ArmLimbs[FaceHoldSide], PalmRun[FaceHoldSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard);
 	}
 	if (bBellyHoldOn && bBellyHoldPlaced)
 	{
-		LimbClaims.Ask(ArmLimbs[0], ESandboxLimbUser::Guard);
-		LimbClaims.Ask(ArmLimbs[1], ESandboxLimbUser::Guard);
+		LimbClaims.Ask(ArmLimbs[0], PalmRun[0].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard);
+		LimbClaims.Ask(ArmLimbs[1], PalmRun[1].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard);
 	}
-	// L3: the palms on the face after a knockdown and over a cover on the floor are arms of the cover (nothing while neither is on).
+	// L3: the palms on the face after a knockdown and over a cover on the floor (nothing while neither is on).
 	for (int32 Side = 0; Side < 2 && (bKnockFaceOn || bCoverPalmsOn); ++Side)
 	{
 		if ((bKnockFaceOn && bKnockPalm[Side]) || (bCoverPalmsOn && bCoverPalm[Side]))
 		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Protect);
+			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
 		}
 	}
-	// And a hold's hand while it is let go (ReleaseHoldHand), as R3's catch easing out: it still has weight.
+	// And a hold's hand while it is let go (ReleaseHoldHand), as R3's catch easing out: it still has weight; a palm's the same, as a palm.
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		if (bHoldReleasing[Side] || PalmRun[Side].bLetting)
+		if (PalmRun[Side].bLetting)
+		{
+			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
+		}
+		else if (bHoldReleasing[Side])
 		{
 			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Guard);
 		}
@@ -4186,7 +4191,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 			// the limb's now, and the struggle does not write over it (the independent reading); a leg's settings go at once.
 			const ESandboxLimbUser Holder = LimbClaims.Holder(Limbs[Limb]);
 			const bool bPlacer = Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
-				Holder == ESandboxLimbUser::Guard;
+				(Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm);
 			bStrugglePlaced[Limb] = false;
 			if (bPlacer)
 			{
@@ -4212,7 +4217,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 			// (An offered arm takes it back by placing it again, which ends this release: UpdateOffer. Stopped here while the offer had not
 			// placed it, its target was left at a point of the world.)
 			const bool bOthers = Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
-				Holder == ESandboxLimbUser::Guard || (Limb < 2 && HeldArmAnswer[Limb] != 0);
+				(Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm) || (Limb < 2 && HeldArmAnswer[Limb] != 0);
 			if (bOthers || !bFrame || Animation->GetLimbWeight(End) <= 0.0)
 			{
 				bStruggleReleasing[Limb] = false;
@@ -4252,7 +4257,7 @@ void USandboxBodyController::ReleaseOfferArm(int32 Side)
 	// that user's target is the arm's now, and the release does not write over it (the independent reading of the window's diff: a catch
 	// begun in the tick a cover gave the get-up up was faded to 0 by the offer's release).
 	const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-	if (Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Guard || HeldArmAnswer[Side] != 0 ||
+	if (Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || (Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm) || HeldArmAnswer[Side] != 0 ||
 		bStrugglePlaced[Side])
 	{
 		bOfferReleasing[Side] = false;
@@ -4521,7 +4526,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 			}
 			const int32 End = Mesh->GetBoneIndex(Hands[Side]);
 			const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-			const bool bOthers = HeldArmAnswer[Side] != 0 || Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Guard ||
+			const bool bOthers = HeldArmAnswer[Side] != 0 || Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || (Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm) ||
 				bStrugglePlaced[Side];
 			if (bOthers || Animation->GetLimbWeight(End) <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
 			{
@@ -4589,7 +4594,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 		// now, and the hold's answer drops its own without writing over it (the independent reading of the arbiter). Taken by a pose's user
 		// (protection's lowering) or let go, the answer eases it back to the pose as before.
 		const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-		const bool bTakenByPlacer = Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Guard;
+		const bool bTakenByPlacer = Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || (Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm);
 		if (Answer == 0)
 		{
 			const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);

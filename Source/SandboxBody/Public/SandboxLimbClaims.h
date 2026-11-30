@@ -32,6 +32,11 @@ enum class ESandboxLimbUser : uint8
 	Fall,
 	/** Balance: the steps' feet (2). */
 	Balance,
+	/**
+	 * L3's palms on a struck place, standing or lying, while they hold and while they are let go (decision 140, item 3: the palms "must
+	 * hold" over the guard and the cover, whose pose they lie over).
+	 */
+	Palm,
 	/** Protection: the cover of a struck place and a get-up being lowered (3). */
 	Protect,
 	/** N5's guarding arm (4). */

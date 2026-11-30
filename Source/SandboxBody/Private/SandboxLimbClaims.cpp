@@ -116,6 +116,7 @@ const TCHAR* FSandboxLimbClaims::UserName(ESandboxLimbUser User)
 	case ESandboxLimbUser::Script: return TEXT("script");
 	case ESandboxLimbUser::Fall: return TEXT("fall");
 	case ESandboxLimbUser::Balance: return TEXT("balance");
+	case ESandboxLimbUser::Palm: return TEXT("palm");
 	case ESandboxLimbUser::Protect: return TEXT("protect");
 	case ESandboxLimbUser::Guard: return TEXT("guard");
 	case ESandboxLimbUser::HoldAnswer: return TEXT("hold_answer");
