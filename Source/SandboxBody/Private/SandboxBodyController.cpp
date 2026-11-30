@@ -9869,8 +9869,10 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 			// fingers meet a round head before the palm's middle does).
 			Miss -= Out * (Miss | Out);
 		}
-		if (bSeek && (bContact || bOnHand || Hold.PressN >= Life.PalmPressMinN))
+		if (bSeek && (bContact || bOnHand || Hold.PressN >= Life.PalmPressMinN || !bHandStill))
 		{
+			// (Nor while the hand still travels: the miss along the surface added up the way the arm had yet to go, as the press did;
+			// the reading of 30 November, evening.)
 			// Held by contact: a hand that touches stays where it touches. (Moved along the surface by what its palm's middle
 			// missed, the target went on along the head while the hand held on by its edge, 10 to 16 cm, and the hand slid off.)
 			Miss = FVector::ZeroVector;
@@ -10047,6 +10049,12 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 	{
 		if (ElapsedS >= ProtectUntilS || State == ESandboxBodyState::GetUp || IsUpright() || (CoverPlace == ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
 		{
+			bCoverPalmsWanted = false;
+		}
+		else if (bHeadPalms && ElapsedS >= ProtectUntilS - Life.PalmTurnOutS - Life.PalmReleaseS)
+		{
+			// (Not in the last of the cover, where a head's palms are let go: laid and let go in one tick, the hold was counted and never
+			// made; the reading of 30 November, evening.)
 			bCoverPalmsWanted = false;
 		}
 		else if (bCovering && bFree && ProtectShare >= 0.5)
@@ -11008,7 +11016,8 @@ void USandboxBodyController::PushTuningToControls()
 			const double PalmShare = PalmArmShare(Muscle.ChildBone);
 			if (PalmShare > 0.0)
 			{
-				ExtraDamping = FMath::Lerp(ExtraDamping, Spring * Tuning.Behaviour.PalmArmDampingS, PalmShare);
+				// (From the spring without the joint's and the tone's factor on stiffness, as above: the reading of 30 November, evening.)
+				ExtraDamping = FMath::Lerp(ExtraDamping, SpringBase * Tuning.Behaviour.PalmArmDampingS * JointDamping, PalmShare);
 			}
 		}
 		double VelocityShare = FMath::Lerp(Group.PoseVelocityShare, Tuning.Balance.SwingPoseVelocityShare, SwingShare);

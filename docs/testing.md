@@ -10592,3 +10592,27 @@ own, run with the switches at 0; 2.56 then). The suite 286 of 287 with the switc
 that switch a palm on have other hashes and no other; `palm_cover_leg_lying` runs 22 s (it ended in the step after its get-up at 16 s).
 Baseline `l3r_rest`.
 
+### The rest of L3 read by someone who did not write it (30 November, 20:05 to 20:13)
+
+The code of decisions 164 to 169 (`git diff 652897c..` of `Source/`), read by an agent given the code and the rules, not this journal.
+Nothing changes a run with the switches at their files' values (the enum's new user within the arbiter's mask, the claims, the cover's
+branches, the measures, the bone filter of the rest; `PalmArmScale`'s regrouped arithmetic can differ in the last bit only while a palm's
+weight and a cover's fade are both partway, which needs `palm_hold` on). Put right:
+
+1. *A covered head's palms could be laid and let go in the same tick* when the cover had less than 0.75 s left: the hold was counted and
+   never made. They are not laid in that window now.
+2. *The palm arm's damping was made from the spring with the joint's and the tone's factors in it*, against the rule written beside it: from
+   the spring without them now, times the joint's own damping factor. On a standing arm, whose own time is the same 0.15 s, it is now exactly
+   the arm's own damping: the jaws' and the back of the head's scenarios have their hashes of `l3r_head` again.
+3. *The stillness gate stopped only the push into the surface*; the miss along the surface still added up while the arm travelled, as the
+   servo of 29 November did. It waits for a still hand too now.
+4. *Range checks*: `cover_head_palms` 0..1; the elbows' ways finite, within -10..10 and not all 0; `palm_press_min_n` below `palm_press_max_n`
+   while the press servo is on.
+
+Left as they are and written here: the two palms side by side on the back of a head count as touching when their edges meet, which stops the
+press servo for both (on `palm_cover_head_lying` both are in contact 1.70 and 1.63 s all the same); with `palm_approach_cm` above 0 an arm
+whose weight never becomes whole and whose hand never touches stays out at its point (it is 0 in the files); the step across reads the hips
+by name, not by the rig's. After the changes, the palms (`Saved\Sweeps\l3r_fix1`): the back of the head in contact 1.79 s, the jaws 1.73
+and 1.66, the lying thigh 1.06, the kicked belly 1.51 (1.76), the knockdown's face 2.11 and 2.08. The suite 286 of 287; against `l3r_rest`
+the fourteen palm scenarios and no other; baseline `l3r_read`.
+

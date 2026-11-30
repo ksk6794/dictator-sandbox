@@ -954,6 +954,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmApproachNearCm, 40.0, TEXT("behaviour"), TEXT("palm_approach_near_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachMaxS, 5.0, TEXT("behaviour"), TEXT("palm_approach_max_s"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachInS, 2.0, TEXT("behaviour"), TEXT("palm_approach_in_s"), OutError) ||
+		!CheckRange(Behaviour.CoverHeadPalms, 1.0, TEXT("behaviour"), TEXT("cover_head_palms"), OutError) ||
 		!CheckRange(Behaviour.CoverHeadSpreadCm, 20.0, TEXT("behaviour"), TEXT("cover_head_spread_cm"), OutError) ||
 		!CheckRange(Behaviour.CoverHeadFloorShare, 1.0, TEXT("behaviour"), TEXT("cover_head_floor_share"), OutError) ||
 		!CheckRange(Behaviour.PalmTurnOutS, 2.0, TEXT("behaviour"), TEXT("palm_turn_out_s"), OutError) ||
@@ -1421,6 +1422,28 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Behaviour.PalmArmStrength < 1.0)
 	{
 		OutError = TEXT("behaviour.palm_arm_strength must be 1 or more: it is how many times stronger the arm that lays its palm is");
+		return false;
+	}
+	{
+		// The elbows' ways of the back of the head and of a covered head: finite, within 10, and not all three 0 (a way of no length
+		// leaves the elbow and the bend's pole undefined).
+		const double Ways[2][3] = { { Behaviour.PalmBehindElbowOut, Behaviour.PalmBehindElbowUp, Behaviour.PalmBehindElbowFore },
+			{ Behaviour.PalmHeadElbowOut, Behaviour.PalmHeadElbowUp, Behaviour.PalmHeadElbowFore } };
+		for (int32 Way = 0; Way < 2; ++Way)
+		{
+			const bool bFinite = FMath::IsFinite(Ways[Way][0]) && FMath::IsFinite(Ways[Way][1]) && FMath::IsFinite(Ways[Way][2]) &&
+				FMath::Abs(Ways[Way][0]) <= 10.0 && FMath::Abs(Ways[Way][1]) <= 10.0 && FMath::Abs(Ways[Way][2]) <= 10.0;
+			if (!bFinite || FVector(Ways[Way][0], Ways[Way][1], Ways[Way][2]).IsNearlyZero())
+			{
+				OutError = Way == 0 ? TEXT("behaviour.palm_behind_elbow_out, _up and _fore must be finite, within -10..10 and not all 0")
+					: TEXT("behaviour.palm_head_elbow_out, _up and _fore must be finite, within -10..10 and not all 0");
+				return false;
+			}
+		}
+	}
+	if (Behaviour.PalmSeekCmPerS > 0.0 && Behaviour.PalmPressMinN >= Behaviour.PalmPressMaxN)
+	{
+		OutError = TEXT("behaviour.palm_press_min_n must be below palm_press_max_n while palm_seek_cm_per_s is above 0");
 		return false;
 	}
 	if (Reactions.KneeGive > 0.5 && (Reactions.KneeGiveFullNs <= 0.0 || Reactions.KneeGiveS <= 0.0))
