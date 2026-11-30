@@ -1070,7 +1070,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			// Nor on a hand whose limb another placement still holds (the guard's, R2's held arm, the last catch's, easing out): taken over,
 			// its point jumped.
 			const FVector Outward = ChestRefRotation.UnrotateVector(FVector(Side == 0 ? 1.0 : -1.0, 0.0, 0.0));
-			if (!FallRun.bCatching[Side] && (!bMayBegin || (FloorLocal | Outward) < -0.3 || !bTimeToCatch || FallRun.bCatchDropped[Side] ||
+			if (!FallRun.bCatching[Side] && (!bMayBegin || (FloorLocal | Outward) < -Fall.CatchAcross || !bTimeToCatch || FallRun.bCatchDropped[Side] ||
 				Animation->GetLimbWeight(End) > 0.0 || bHoldReleasing[Side] || PalmRun[Side].bLetting || Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced)))
 			{
 				continue;

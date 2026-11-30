@@ -9569,6 +9569,15 @@ second hand in time and costs two head strikes: it is not on the page, whose tri
 What it shows is the way to turn; the time has to come from beginning before the fall is called (step 1's sign), which is
 code that R3's run, tied to the falling state, does not have.
 
+*And the second hand* (02:05 to 02:10). Two more things tried on the 53 falls. R3's reaching poses laid over the arms
+(`fall.blend`) with the candidate: worse on every count (the head strikes in 13 of 53 for 9, 69 to 72 J). The far arm let
+into the catch: R3 keeps the far arm of a fall to a side out of it (the floor's direction from its shoulder crosses the
+trunk; the number that decides it was written in the code and is `fall.catch_across` now, 0.3 as it was: all 268 hashes).
+At 1 the far arm reaches across the chest, the blows' fastest head is 2.9 m/s for 4.4, and a target turns over 173 to 180
+degrees in a frame with 61 to 67 J gained: the elbow's plane of bend is not defined for an arm that crosses the trunk, as
+R3's own note said. So the second hand is not a value either: it needs a placement of its own for an arm across the chest
+(the pole from the chest's turn), with the turn begun at the sign. That is where L5's code starts.
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.

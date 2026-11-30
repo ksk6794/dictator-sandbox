@@ -282,6 +282,7 @@ namespace
 		Visitor(FString(TEXT("fall.turn_blend_s")), Tuning.FallAim.TurnBlendS);
 		Visitor(FString(TEXT("fall.turn_side_min")), Tuning.FallAim.TurnSideMin);
 		Visitor(FString(TEXT("fall.turn_side_fall")), Tuning.FallAim.TurnSideFall);
+		Visitor(FString(TEXT("fall.catch_across")), Tuning.FallAim.CatchAcross);
 		Visitor(FString(TEXT("fall.palms")), Tuning.FallAim.Palms);
 		Visitor(FString(TEXT("fall.palm_share")), Tuning.FallAim.PalmShare);
 		Visitor(FString(TEXT("fall.crouch")), Tuning.FallAim.Crouch);
@@ -998,6 +999,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.TurnBlendS, 2.0, TEXT("fall"), TEXT("turn_blend_s"), OutError) ||
 		!CheckRange(FallAim.TurnSideMin, 1.0, TEXT("fall"), TEXT("turn_side_min"), OutError) ||
 		!CheckRange(FallAim.TurnSideFall, 1.0, TEXT("fall"), TEXT("turn_side_fall"), OutError) ||
+		!CheckRange(FallAim.CatchAcross, 1.0, TEXT("fall"), TEXT("catch_across"), OutError) ||
 		!CheckRange(FallAim.CurlFromNs, 1000.0, TEXT("fall"), TEXT("curl_from_ns"), OutError) ||
 		!CheckRange(FallAim.SitLegStiffness, 20.0, TEXT("fall"), TEXT("sit_leg_stiffness"), OutError) ||
 		!CheckRange(FallAim.Palms, 1.0, TEXT("fall"), TEXT("palms"), OutError) || !CheckRange(FallAim.PalmShare, 1.0, TEXT("fall"), TEXT("palm_share"), OutError) ||

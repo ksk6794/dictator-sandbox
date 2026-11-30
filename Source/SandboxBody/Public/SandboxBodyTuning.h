@@ -942,6 +942,12 @@ struct FSandboxFallAimTuning
 	 */
 	double TurnSideFall = 0.0;
 	/**
+	 * How far across the trunk an arm may still begin its catch: the floor's direction from its shoulder against the arm's own
+	 * outward, no less than minus this. 0.3 is R3's (the far arm of a fall to a side keeps the fall pose's arm); 1 lets the far
+	 * arm come across the chest to the floor (L5, item 4: "soften it with both hands").
+	 */
+	double CatchAcross = 0.0;
+	/**
 	 * R3, item f: 1 turns each catching hand so that its palm faces the floor's direction at impact (PalmShare of the turn, within
 	 * the wrist's range); 0 leaves the hand as the arm's placement has it.
 	 */
