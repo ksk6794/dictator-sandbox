@@ -65,6 +65,12 @@ elbows together, L4's half on the floor. Nine scenarios `palm_*` switch the palm
 what a hand touches differs, `docs/testing.md`, "A flat hand that weighs as today's hand"; and a limb's blend keeps the way it
 began, which took a step of 163 degrees from an upper arm's target; with the flat hands as the body, tried and taken back, the suite
 and every table hold and one figure is over decision 15's bound, the known jump 439 to 457 N*m: the owner's, `docs/recon/window6_plan.md`, row 15).
+**The same night, begun behind switches at 0 or as measures only** (`docs/testing.md`, the sections named): L4's half on the floor
+(`control.blows`: a lying head struck from a side moves already; `reactions.lying_flinch`); FR-62 (`behaviour.fall_hurt`: not an answer
+to the falls at a wall); L5 (the sign of a fall as a measure, `control.fall.sign`; a first trial of the catching arms by tuning alone
+with C14 to C17 within their limits on the scorecard's own blows and not beyond them; `fall.turn_side_fall`, `fall.ready`: tried, not
+offered); L6's measure (`control.get_up.first_seconds`). Twenty-eight rows wait for the owner: `docs/recon/window6_plan.md`, "For the
+owner's look".
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

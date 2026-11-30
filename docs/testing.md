@@ -9633,7 +9633,8 @@ from the frame after the controller began it, so the first 1/90 s under the get-
 
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
-the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.
+the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on. Again at the window's close, on `c2e0d07` (`Saved\Checks\w6_close`, 30 November, 02:49): the same figures, the bootstrap 16 of
+16, all 268 hashes of `l3_scripts`.
 
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).

@@ -231,15 +231,27 @@ https://claude.ai/artifact/NKcva6jz6gojDX8tv2LK5E (`docs/recon/living/build_owne
 
 ## The next session: where to begin
 
-1. Go through "For the owner's look" above with the owner, one row at a time: the page of L2
-   (https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu, films 6 to 14) and the page of L3
-   (https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa, twelve films). Every "no" on L2 is one switch in `Config/Tuning/body.json`
-   put back (the row names it), then the suite, a new baseline and the tables.
-2. The flat hands (row 15) decide how L3 goes on. If taken: its own step first: `Specs/physics/npc_body.json` takes the hands of
-   `npc_body_palm.json` (`docs/recon/living/make_palm_spec.py` has the capsules), the six scenarios and C25's two bounds are worked
-   through (`Saved\Sweeps\l3_suite_palm` and `l3_flat8`; `docs/testing.md`, "L3: the palm on the struck place"), a new baseline,
-   and the nine `palm_*` scenarios of L3 (`docs/recon/living/make_l3_suite.py`) lose their own body. If not: the hand that passes into the struck body, not tried.
+1. Go through "For the owner's look" above with the owner, one row at a time; the same rows in Russian, with every page linked:
+   https://claude.ai/artifact/NKcva6jz6gojDX8tv2LK5E. The films: L2 (https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu, films 6
+   to 14), L3 with L4's two (https://claude.ai/artifact/UvC6rStwqyqKN9pyQXouxa, fourteen), L5
+   (https://claude.ai/artifact/YPnVuzMn5FkGWdj2dVdHcU, nine). Every "no" on L2 is one switch in `Config/Tuning/body.json` put
+   back (the row names it), then the suite, a new baseline and the tables.
+2. The flat hands (row 15) are one yes, with the owner's exception to decision 15 for one jump (439 to 457 N·m): `python -I
+   docs\recon\living\flat_hands_switch.py`, `Tools\gen-assets.ps1`, the tests, the suite against `l3_scripts` (78 scenarios keep
+   their hashes; tried on 30 November: 267 of 268), the tables, a new baseline; a new row in `docs/decisions.md`.
 3. The rest of L3 (`docs/active-ragdoll.md`, "L3", "As built so far"): the head's cover as the owner chooses between films 11
    and 12 (the values go into `Config/Tuning/poses.json`), fists and kicks at a lying body as scenarios and films (a softer
-   foot and a camera that follows) with L4's half on the floor, a place hurt by the body's own fall (FR-62), the order of limbs in the arbiter; then the owner's yes on each
-   place, the switches on, the scenarios `palm_*` without their console events, the baseline, the tables.
+   foot and a camera that follows), the order of limbs in the arbiter, the fall of `effector_hit_head` with a palm on the
+   head (L2's follow gives its weight shift up); then the owner's yes on each place, the switches on, the scenarios `palm_*`
+   without their console events, the baseline, the tables. FR-62 (row 26) and L4's floor half (row 27) wait for the owner's
+   words first.
+4. L5 has its measures and its first trials (`docs/testing.md`, "L5, step 1" to "The run begun at the sign"; row 28). Its code
+   begins where the trials stopped: arms whose swing is sized to the fall (the energy at a soft fall, the head at a hard
+   shove), the far arm's own placement across the chest, and the run begun at the sign made fit for a stagger (the ninth
+   reading's five points). L6 has its measure (`control.get_up.first_seconds`) and nothing else.
+
+**The state at the window's close (30 November, 02:49):** the last commit `c2e0d07` and this one; the tree clean; the bootstrap
+16 of 16 in 180 s; the suite 267 of 268 with all 268 hashes of the baseline `l3_scripts`; 68 unit tests; on today's body the
+push matrix 160 of 160, the knockdowns 8 of 8, the stand on three seeds 150 of 150 with 143 at the first attempt, the grab's
+pulls 93 of 93 (`Saved\Checks\w6_close`). In the files L2 is on (decision 114) and everything built since is behind switches
+at 0; nine independent readings in the window, their findings put right or written down.
