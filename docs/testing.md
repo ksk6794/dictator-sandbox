@@ -9734,7 +9734,7 @@ tuning's README); (3) a body with no judged tilt (posed from outside) eases as t
 in the middle of a swing now waits for the next swing (nothing does that).
 
 **A shove spread over time, counted whole for the step: built at 0** (`balance.chosen_step_push`; 03:55 to 04:06; with the
-switch at 0 all 278 hashes of `night_tilt`; `Saved\Matrix\push_w6_pushes_on`, `push_w6_pushes_on05`, `Saved\Checks\push1`). The
+switch at 0 all 278 hashes of `night_tilt`; `Saved\Matrix\push_w6_pushes_on`, `Saved\Matrix\push_w6_pushes_on05`, `Saved\Checks\push1`). The
 gap found above: the chosen step is asked for by the sum of a contact's hits, and a hit is what a frame brings beyond the
 pressure felt so far (`reactions.pressure_s` 0.1), so a shove of 30 N·s over a tenth of a second is a hit of 6 N·s and is
 stood through. With the switch the first window of a new contact (`thresholds.flinch_window_s`, 0.15 s, after as long
