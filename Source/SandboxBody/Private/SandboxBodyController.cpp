@@ -7308,7 +7308,10 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		const bool bWasPlaced[2] = { Placement[0].Mode != EPlacement::None, Placement[1].Mode != EPlacement::None };
 		PlaceFoot(Swing.Side, EPlacement::Planted, FVector(Record.Landed.X, Record.Landed.Y, Swing.Target.Z), Planted, Limits.AnchorFollowS, nullptr, true);
 		// From the height the bone touched at down to the planted one: the sole comes down onto the floor.
-		Placement[Swing.Side].SettleCm = Limits.SettleSmooth > 0.5 ? WasPoint[Swing.Side].Z - Swing.Target.Z : FMath::Max(Record.Landed.Z - Swing.Target.Z, 0.0);
+		// A swing that ran out of time without touching the floor has not landed where its bone hangs: it settles from where its leg
+		// was solved for. (Settled from the bone, 11 cm over the point the leg was going to, the target rose that much in a tick, the
+		// next step of the same foot began there, and the thigh's command jumped by 502 N*m: FR-67, the get-up held by two hands.)
+		Placement[Swing.Side].SettleCm = (Limits.SettleSmooth > 0.5 || !bTouched) ? WasPoint[Swing.Side].Z - Swing.Target.Z : FMath::Max(Record.Landed.Z - Swing.Target.Z, 0.0);
 		Placement[Swing.Side].SettleS = Limits.StepSettleS;
 		// The planned sole where the foot landed: what the decisions count as its support while it settles.
 		LandedSole = Swing.TargetSole;

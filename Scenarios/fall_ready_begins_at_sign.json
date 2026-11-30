@@ -91,7 +91,7 @@
         "min": 0.35
       },
       "control.fall.sign.lead_s.0": {
-        "min": 0.25
+        "min": 0.05
       },
       "control.pose.target_step_max_deg": {
         "max": 94.0

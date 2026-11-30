@@ -10439,3 +10439,34 @@ until the owner chooses.
 
 **For the owner** (https://claude.ai/artifact/XoFZcmotc9Ro9oEUQN97Y4): four films of two halves, NOW and TRIAL, one question each: the
 fall at 30 degrees (a blow of 140 N·s from a side; 200 N·s on the diagonal), the get-up at 0.75, the olive clothes with the paid options.
+
+### FR-67 switched on (decision 163; 30 November, 18:27 to 19:25)
+
+The owner said yes to the four films and to `measure_cop`'s bound. In the files: `thresholds.fall_tilt_deg` 30, `getup.rate` 0.75,
+`getup.roll_s` 2.0, by `docs/recon/body70/fr67_on.py`, which also moves the scenarios below. With the three values alone the suite was
+268 of 281; each failure, what it was and what was done:
+
+| Scenario | What it was | Done |
+| --- | --- | --- |
+| `fall_phase_catch_hit`, `_hold`, `_push` | R3's catch while falling, struck, held or pushed at a time of the fall as it was: the fall from 200 N·s at 45 degrees is now called at 3.100 s for 3.422 | The same moment of the fall, 0.322 s sooner |
+| `command_give_hand_risen_refused`, `getup_pull_arm_yield_sit`, `protect_hit_rising_legs` | A command, a hand and a blow at a time of the get-up's clip as it ran; at 0.75 the body is then lower in its clip (`give_hand` was taken, not refused; the held arm was let go 0.7 s later and the attempt stalled) | The same moment of the clip: t = 2.011 + (t - 2.011) / 0.75 |
+| `command_give_hand_lying` | The get-up the offered hand helps, 4.5 s at most; 4.69 | 6.0 s, 4.5 over the pace |
+| `getup_roll_hold` | The hand that held the roll let go and rose a metre over the chest, where the rising head met it (11 N·s): the attempt was given up, and the second one ended in a loop of fifteen steps with the centre of mass 10 cm outside the support, at 0.75 and 2.0 s only (0.72, 0.78 and a roll of 1.9 s stand) | The hand goes back the way it came: one attempt, standing in 3.3 s at the old pace and 4.1 at the new one. The loop of steps is a defect of its own, written down (`stagger_rest_off_support`'s rule; seen once in 281) |
+| `legs_wall_side_stands` | 200 N·s from a side now fells the body 0.13 s after the blow, before it reaches the wall (a wall's hold that keeps the tilt from calling a fall was built and tried: it never acts, and was taken out) | 160 N·s: in the open from that side it fells the body (the knockdowns at 90 degrees), at the wall the body stands, at 35 and at 30 degrees |
+| `fall_ready_begins_at_sign`, `fall_sign_before_side_fall` | L5's sign of a fall 0.36 s before the fall is called; called at 30 degrees, 0.09 s | Held to come before it (0.05 s or more); L5's own work takes it up |
+| `breath_lying_flat` | A body felled onto its chest, the longest stillness of its breath 1.21 s for C51's 1.0 | The owner's 1.9 s for the new body's breath on its chest (decision 158) |
+| `effector_push_chest_falls` | A hand pushes the body over and gives it 150 N·s at least; it goes down sooner and takes 116 | 100 N·s |
+
+**C25 found over its bound on the scorecard after it:** 502 N·m, `getup_held` at 12.63 s, a thigh. A swing that ran its time out without
+touching the floor settled from where its bone hung, 11 cm over the point its leg was going to (logged frame by frame), and the next step of
+the same foot began there in the next tick. Moving the two hands' press to the same moment of the slower clip took the jump away but left
+the press at 89 N·s for the scenario's 100. Put right in the step instead: an untouched swing settles from where its leg was solved for, as
+`balance.settle_smooth` has every landing do (the owner's choice of 26 November keeps that off for touched ones). Five runs of the suite have
+such a swing. The largest jump then 341 N·m (`legs_kick_knee_gives`); 406 in the scorecard's second set (`getup_held`, a calf).
+
+**On it** (`Saved\Checks\fr67on2`, `Saved\Matrix\fr67_push01`, `fr67_push005`): the suite 280 of 281 (141 scenarios with other hashes than
+`d160_switch`); the push matrix 160 for blows and for pushes of 0.1 and 0.05 s by decision 96's table; **the knockdowns 8 of 8**, at rest
+1.80 s at most; the stand on three seeds 149 of 150, 138 at the first attempt, assist share 1.06; the pulls 93; compliance. Scorecard: C21 in,
+3.6 s in the median (2.5); C15 30% and 25% of falls strike the head (40, 43); C16 0.79 m/s by blows (3.29); C17 1.80 s; **C14 out: a hand
+lands ahead of the chest in 40% of the falls forward and sideways by hand (80%)**: the fall called sooner leaves the arms where they were;
+L5 (the fall onto both hands) is the work for it.

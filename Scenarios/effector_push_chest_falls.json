@@ -58,7 +58,7 @@
   "expect": {
     "fell": true,
     "end_state": "lying",
-    "min_effector_impulse_ns": 150,
+    "min_effector_impulse_ns": 100,
     "max_joint_stretch_cm": 2.0,
     "max_energy_gain_j": 40,
     "max_body_penetration_cm": 2.0,

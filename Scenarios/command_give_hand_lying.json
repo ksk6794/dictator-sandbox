@@ -236,7 +236,7 @@
                                                                                   "max":  10
                                                                               },
                                     "control.get_up.duration_s":  {
-                                                                      "max":  4.5
+                                                                      "max":  6
                                                                   },
                                     "effectors.list.hand_right.grab_slips":  {
                                                                                  "max":  0

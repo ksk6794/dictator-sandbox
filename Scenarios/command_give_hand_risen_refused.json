@@ -11,7 +11,7 @@
         "laid_deg": 0
     },
     "events": [
-        { "t": 4.3, "type": "console", "command": "Sandbox.Command give_hand" }
+        { "t": 5.063, "type": "console", "command": "Sandbox.Command give_hand" }
     ],
     "expect": {
         "tuning_changes": 0,

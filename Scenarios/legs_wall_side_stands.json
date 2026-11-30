@@ -20,7 +20,7 @@
       "t": 3.0,
       "type": "impulse",
       "body": "spine_04",
-      "impulse_ns": 200,
+      "impulse_ns": 160,
       "direction": [
         -1,
         0,
