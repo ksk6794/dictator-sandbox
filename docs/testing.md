@@ -9510,6 +9510,16 @@ trunk meets the floor as soon as the lower hand (0.27 and 0.28 s) and nothing tu
 arm across; the palm is not laid flat; the hands on a tabletop. Nothing switched on: the owner called R3's catch "hardly
 different" and the stiff arms "breaking", and whether the elbows of this one look right is the films' question.
 
+*Its neighbours* (the 16 knockdowns again with one value moved, `Saved\Natural\l5_n1` to `l5_n6`): the stiffness 3 or 5 for 4,
+the cap 0.35 or 0.5 for 0.4, the reach 0.7 or 0.8 for 0.75. The head strikes in 9% of the falls by hand and none by blows in all
+six; its speed at the floor by hand is 0.78 to 1.35 m/s and 2.06 at the cap of 0.5; the energy gained is 28.5 J at the stiffness
+of 3 and 42.3 at 5, 33 to 39 J in the others. So the candidate does not stand on an edge of these three values, and a stiffness
+of 3 would do with less energy. *What it does stand on is when the fall is called:* with `thresholds.fall_tilt_deg` 25 or 20
+for 35 (the fall called 0.03 to 0.06 s sooner) the shove forward has its head at the floor at 3.9 and 4.4 m/s again, the hands
+on the floor at the same moment as before; R3's turn (`fall.turn`) changes nothing in a fall to a side. An earlier moment (step
+1's sign) is therefore not a gain by itself with this catch: what it aims by, the trunk's sensed time to the floor, has to be
+looked at before the catch is begun from the sign.
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.
