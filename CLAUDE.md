@@ -18,7 +18,7 @@ longer kept up to date; the natural-body track's parts N1 to N9 are in `docs/his
 already bitten is in [`docs/pitfalls.md`](docs/pitfalls.md), by area: read the areas a part touches before its plan (the entries every
 part needs are at the end of this file).
 
-**In short (29 November 2026, morning):** M0 to M3 done (the owner's hand checks deferred); M4 in progress; R1 and R2 on, R3 built
+**In short (29 November 2026, morning; the latest state is at the end of this paragraph):** M0 to M3 done (the owner's hand checks deferred); M4 in progress; R1 and R2 on, R3 built
 behind switches at 0, R10 on to the automatic part of its gate; the audit done; in the fifth window, with the owner's decisions
 delegated (`docs/recon/window5_plan.md`), the session's set switched on: the audit's authority rule after an attempt
 (`getup.strict_release` 1, decision 79) with the fall from a crouch (`fall.crouch` 1, 83), the player's visible hands with fingers
@@ -96,7 +96,17 @@ the palms a user of the arbiter, a foot and a fist at a lying body in the suite,
 its face in time (`behaviour.palm_arm_damping_s`); six films wait for the owner (https://claude.ai/artifact/Cyqmh8f9TrLRzAdWK9EQvz); the
 suite 286 of 287, baseline `l3r_read`. **L3 switched on by the owner's yes** (decision 170, baseline `l3_on`); **FR-62 on by the owner's yes**
 (decisions 171 and 172: after a hard fall a palm on the side of the head that can be reached; the suite 290 of 291, baseline `fr62_on`).
-Next: the next part of the living body in `docs/active-ragdoll.md`, section 8.
+**The seventh window (30 November to 1 December, night), under the owner's delegation, L5 to L7 switched on** (decisions 173 to 177;
+`docs/recon/window7_plan.md`; the films wait for the owner's yes: https://claude.ai/artifact/FBTM4AihmcCx3Q9f7YBsdX): L5, the fall onto
+the hands turned to the floor (decision 143's trials with the falls backward and the knockdown left as they are, `fall.plain_falls`, and
+the head raised in a turned fall, `fall.turn_head`): on the scorecard the head strikes in none of the falls by hand or by blows (30% and
+25% before), a hand first in 100% by hand and 71% by blows; a body struck toward a wall braces on it; to a side the second hand comes
+with the trunk, not before it. L6: the get-up's start gathered part by part over 1.2 s (decision 175) and no roll within 30 degrees of the
+back or the front (`getup.roll_side_deg` 60, decision 177): the jerk about halved, C21 4.7 s for 4.1. L7: the guard with both forearms
+(decision 176), in a session with `-Perception` only. At 0 with films: a smaller roll pose, L4's half while getting up
+(`getup.hit_frees_part`), a hand aimed at a tabletop (`fall.catch_thing`). Not done: a body over a tabletop that pushes off it. The
+window's code read twice by someone who did not write it. The suite 294 of 295, baseline `l6_roll60`.
+Next: the owner's look at the window's films, then L8 (the headset session, the owner's) by `docs/active-ragdoll.md`, section 8.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
