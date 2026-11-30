@@ -9595,6 +9595,19 @@ nearest yet to "on both hands", and still after the trunk; the slowest rest of t
 So beginning at the sign is not a gain by itself: it buys the turn its time, which is what brings the second hand, and it
 costs the shove forward. Not offered; nothing on the page uses it.
 
+*Read by someone who did not write it* (the ninth reading, 02:35 to 02:41; with `fall.ready` 0 nothing is changed, and nothing
+makes the body deaf with it on). What the switch needs before it is offered, none of it repaired: (1) the run's latches were
+written for a fall of a third of a second and now span the whole stagger: a forearm that brushes a wall or a tabletop while
+the body still steps, or a sensed time under `fall.catch_hold_s` on the first tick (the sweep takes a hand on the trunk for
+what the trunk will meet), holds the aim for the fall that follows, and no arm may begin its catch then; (2) the guard takes
+an arm the catch holds (its start asks after the holds of the face, the belly and the palm, not after a catch: a catch and an
+upright body never met before), and both then write that arm's target; R5's hold of the face on a caught arm is dropped in
+silence; (3) the fall's measures: the state's change to falling sets the count of arms caught back in the middle of the run,
+`control.fall.sense` is closed with no frames, and the hands' times are told from the sign; (4) a stale sign: a body that
+stood again and is hit in the next tick begins a run on a plain flinch; (5) the curl would read the fall before's blow (it
+is off). And of the get-up's measure: a roll goes into its clip without leaving the state, so the first second of a get-up
+that begins with a roll holds both (the comment said otherwise).
+
 **L6, step 1: the first second of a get-up, measured** (30 November, 02:12 to 02:18; read only, all 268 hashes of `l3_scripts`).
 A run lists every get-up it saw begin, with the fastest a hand and a foot went in its first second and how far the fastest
 hand went in its first 0.3 s (`control.get_up.first_seconds`; `docs/recon/living/l6_starts_read.py`). On the stand's three

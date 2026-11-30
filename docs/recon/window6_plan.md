@@ -189,6 +189,8 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   time into the fall; after the pelvis it is 0.29 s). Two films of the fall to a side with the run begun at the sign and the
   turn added to the page of L5 as a second trial (films 8 and 9), with what it costs said beside them.
 
+- 02:35 to 02:41 the ninth independent reading (`fall.ready`): nothing with the switch at 0; five things it needs before it is
+  offered, written down. L3's 29 trials and the first trial's scorecard measured again on the current code: as written.
 
 ## For the owner's look
 
