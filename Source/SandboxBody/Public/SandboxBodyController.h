@@ -2268,6 +2268,11 @@ private:
 		bool bActive = false;
 		int32 Side = 0;
 		double ElapsedS = 0.0;
+		/**
+		 * The time this swing's placement and strength ease in over: balance.step_ease_s, or longer for a step of a tilted
+		 * body (balance.step_ease_tilt_deg_per_s). Set as the swing begins.
+		 */
+		double EaseS = 0.0;
 		FVector From = FVector::ZeroVector;
 		FVector Target = FVector::ZeroVector;
 		/** Where the swing has brought the foot's point now. */

@@ -348,6 +348,12 @@ struct FSandboxBalanceTuning
 	double LiftSmooth = 0.0;
 	double SettleSmooth = 0.0;
 	double ReleaseSmooth = 0.0;
+	/**
+	 * A step of a tilted body eases in over its pelvis's tilt divided by this, when that is longer than StepEaseS: the
+	 * swing leg's placement goes from the stance's frame to the body's own, which turns its targets by about the tilt.
+	 * 0: every step over StepEaseS. Degrees a second.
+	 */
+	double StepEaseTiltDegPerS = 0.0;
 	/** Time over which the swinging leg's own strength goes once it has landed; 0: at once. Seconds. */
 	double LandEaseS = 0.0;
 	/** Time over which the muscles go from the strengths of the state before to those of a fall as it begins; 0: at once. Seconds. */

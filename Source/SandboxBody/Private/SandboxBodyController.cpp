@@ -5830,7 +5830,7 @@ void USandboxBodyController::UpdatePlacements(double DeltaTime)
 			// Both come in over the lift, and the level goes out with the settling: whole from the first frame of a swing
 			// they turned the ankle's target at once.
 			const double Ease = Foot.Mode != EPlacement::Swing ? Foot.SettleLeft()
-				: Tuning.Balance.StepEaseS > 0.0 ? FMath::SmoothStep(0.0, 1.0, FMath::Min(Swing.ElapsedS / Tuning.Balance.StepEaseS, 1.0)) : 1.0;
+				: Swing.EaseS > 0.0 ? FMath::SmoothStep(0.0, 1.0, FMath::Min(Swing.ElapsedS / Swing.EaseS, 1.0)) : 1.0;
 			EasedLevel = FQuat::Slerp(Mesh->GetComponentQuat(), Level, Ease).GetNormalized();
 			EndFrame = Ease > 0.0 ? &EasedLevel : nullptr;
 			EndLimitWeight = Ease;
@@ -6270,6 +6270,18 @@ void USandboxBodyController::StartSwing(const FSandboxStepRecord& Plan, const TA
 	Swing.bActive = true;
 	Swing.Side = Side;
 	Swing.ElapsedS = 0.0;
+	// The swing leg's placement goes from the stance's frame to the body's own over the ease, which turns the leg's targets
+	// by about the pelvis's tilt. In a body tilted by 21 degrees and going down, over 0.05 s the knee's target went 22 degrees
+	// in a frame while the leg's strength doubled: the suite's largest jump of a command (439 N*m, a calf, two frames into a
+	// second step). With balance.step_ease_tilt_deg_per_s the ease is as long as the tilt over that rate, when that is longer.
+	// (The tilt is this tick's, measured in UpdateState before the steps; -1 while the body is not judged.)
+	Swing.EaseS = Limits.StepEaseS;
+	if (Limits.StepEaseTiltDegPerS > 0.0 && LastTiltDeg / Limits.StepEaseTiltDegPerS > Swing.EaseS)
+	{
+		Swing.EaseS = LastTiltDeg / Limits.StepEaseTiltDegPerS;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the step begun at %.3f s with the pelvis tilted by %.1f degrees eases in over %.3f s"),
+			ElapsedS, LastTiltDeg, Swing.EaseS);
+	}
 	Swing.From = Record.From;
 	Swing.Target = Record.Target;
 	// Where the leg was solved for until now. (Started from where the foot was, the target of a leg whose foot had been
@@ -6299,7 +6311,7 @@ void USandboxBodyController::StartSwing(const FSandboxStepRecord& Plan, const TA
 		const FVector StanceAt = Mesh->GetBodyInstance(FootBoneName[Other])->GetUnrealWorldTransform().GetLocation();
 		Swing.PassPoint = FVector2D(StanceAt.X, StanceAt.Y) + CrossForward(Other) * (Swing.Pass * Limits.CrossOffsetCm);
 	}
-	PlaceFoot(Side, EPlacement::Swing, Swing.Point, EFrame::Actual, Limits.StepEaseS, nullptr, Limits.LiftSmooth > 0.5);
+	PlaceFoot(Side, EPlacement::Swing, Swing.Point, EFrame::Actual, Swing.EaseS, nullptr, Limits.LiftSmooth > 0.5);
 	// The other leg carries the body while the foot is in the air.
 	const FVector StancePoint = Placement[Other].Mode != EPlacement::None ? Placement[Other].Point : FlatFootPoint(Other);
 	PlaceFoot(Other, EPlacement::Planted, StancePoint, EFrame::Stance, Limits.StepEaseS);
@@ -6979,7 +6991,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 	// leg drove its toe into the floor as it lifted: up to 3800 N, the stance foot thrown off the floor.)
 	const double Rise = FMath::SmoothStep(0.0, 1.0, FMath::Min(Progress / (0.5 * Over), 1.0));
 	// The swing leg stiffens over balance.step_ease_s (PushTuningToControls), not at once.
-	if (Swing.ElapsedS <= Limits.StepEaseS + DeltaTime)
+	if (Swing.ElapsedS <= Swing.EaseS + DeltaTime)
 	{
 		PushTuningToControls();
 	}
@@ -10593,7 +10605,7 @@ void USandboxBodyController::PushTuningToControls()
 			(Muscle.ChildBone == ThighBoneName[Swing.Side] || Muscle.ChildBone == CalfBoneName[Swing.Side] || Muscle.ChildBone == FootBoneName[Swing.Side]);
 		// Eased in from the lift over balance.step_ease_s: doubled at once, the error the leg had while it carried weight
 		// was pushed twice as hard into the floor.
-		const double SwingEase = Tuning.Balance.StepEaseS > 0.0 ? FMath::SmoothStep(0.0, 1.0, FMath::Min(Swing.ElapsedS / Tuning.Balance.StepEaseS, 1.0)) : 1.0;
+		const double SwingEase = Swing.EaseS > 0.0 ? FMath::SmoothStep(0.0, 1.0, FMath::Min(Swing.ElapsedS / Swing.EaseS, 1.0)) : 1.0;
 		// And out again once it has landed, over balance.land_ease_s.
 		const double SwingShare = bSwingLeg ? FMath::Max(SwingEase, LandShare(Muscle.ChildBone)) : LandShare(Muscle.ChildBone);
 		const double SwingScale = FMath::Lerp(1.0, FMath::Max(Tuning.Balance.SwingStiffnessScale, 1.0), SwingShare);
