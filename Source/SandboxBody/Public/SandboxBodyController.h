@@ -459,6 +459,8 @@ struct FSandboxStepRecord
 	bool bFollow = false;
 	/** L2: a step that was chosen, not needed: asked for by a blow while the capture point was inside the support (balance.chosen_step). */
 	bool bChosen = false;
+	/** L2, decision 123: a follow lifted at once after a chosen step (balance.follow_quick_s), with no weight shift. */
+	bool bQuickFollow = false;
 	/** A step asked for through RequestStep (a scenario's step event, a regrouping step, a follow): not one the body's balance called for. Read only by the follow. */
 	bool bAsked = false;
 };

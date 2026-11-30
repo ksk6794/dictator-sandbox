@@ -376,6 +376,12 @@ namespace
 		Visitor(FString(TEXT("balance.chosen_step_shift_max_s")), Tuning.Balance.ChosenStepShiftMaxS);
 		Visitor(FString(TEXT("balance.chosen_step_wait_s")), Tuning.Balance.ChosenStepWaitS);
 		Visitor(FString(TEXT("balance.chosen_step_carry")), Tuning.Balance.ChosenStepCarry);
+		Visitor(FString(TEXT("balance.chosen_step_brake")), Tuning.Balance.ChosenStepBrake);
+		Visitor(FString(TEXT("balance.chosen_step_hold")), Tuning.Balance.ChosenStepHold);
+		Visitor(FString(TEXT("balance.follow_quick_catch")), Tuning.Balance.FollowQuickCatch);
+		Visitor(FString(TEXT("balance.follow_quick_carried_mps")), Tuning.Balance.FollowQuickCarriedMps);
+		Visitor(FString(TEXT("balance.follow_quick_width_cm")), Tuning.Balance.FollowQuickWidthCm);
+		Visitor(FString(TEXT("balance.chosen_step_hold_back_s")), Tuning.Balance.ChosenStepHoldBackS);
 		Visitor(FString(TEXT("balance.chosen_step_push")), Tuning.Balance.ChosenStepPush);
 		Visitor(FString(TEXT("balance.follow_quick_s")), Tuning.Balance.FollowQuickS);
 		Visitor(FString(TEXT("balance.follow_quick_margin_cm")), Tuning.Balance.FollowQuickMarginCm);
@@ -1277,6 +1283,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ChosenStepShiftMaxS, 2.0, TEXT("balance"), TEXT("chosen_step_shift_max_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepWaitS, 2.0, TEXT("balance"), TEXT("chosen_step_wait_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepCarry, 2.0, TEXT("balance"), TEXT("chosen_step_carry"), OutError) ||
+		!CheckRange(Balance.ChosenStepBrake, 1.0, TEXT("balance"), TEXT("chosen_step_brake"), OutError) ||
+		!CheckRange(Balance.ChosenStepHold, 1.0, TEXT("balance"), TEXT("chosen_step_hold"), OutError) ||
+		!CheckRange(Balance.FollowQuickCatch, 1.0, TEXT("balance"), TEXT("follow_quick_catch"), OutError) ||
+		!CheckRange(Balance.FollowQuickCarriedMps, 5.0, TEXT("balance"), TEXT("follow_quick_carried_mps"), OutError) ||
+		!CheckRange(Balance.FollowQuickWidthCm, 50.0, TEXT("balance"), TEXT("follow_quick_width_cm"), OutError) ||
+		!CheckRange(Balance.ChosenStepHoldBackS, 3.0, TEXT("balance"), TEXT("chosen_step_hold_back_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepPush, 1.0, TEXT("balance"), TEXT("chosen_step_push"), OutError) ||
 		!CheckRange(Balance.FollowQuickS, 2.0, TEXT("balance"), TEXT("follow_quick_s"), OutError) ||
 		!CheckRange(Balance.FollowQuickMarginCm, 100.0, TEXT("balance"), TEXT("follow_quick_margin_cm"), OutError) ||

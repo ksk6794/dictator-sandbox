@@ -10053,6 +10053,59 @@ event. The same check set (249 s): the suite 280 of 281 with 278 of `d129_flat`'
 scorecard as on `d129_flat`. The matrices of pushes over time (`Tools\push-matrix.ps1 -PushSeconds 0.1` and `0.05`, `-Rules l2`):
 160 of 160 each (`Saved\Matrix\push_d144_01` and `Saved\Matrix\push_d144_005`). Baseline `d144_push`.
 
+### L2's step of its own: a body the push carries and feet that catch it (decision 123; 30 November, 09:50 to 10:50)
+
+Read first: muscles, poses and the standing body (the entries on a step made by a body that has stopped, a weight shift given up,
+a foot that carries half the weight). The owner's words on film 3 (40 N*s between the shoulder blades): the second foot must
+follow the first much faster, "a search for balance with the feet after a push forward" (decisions 123, 124, 127, 128).
+
+**What the trace said** (`legs_back_40_steps`, the files): the body goes 0.56 m/s at the blow and 0.07 m/s as the first foot comes
+down 0.36 s later; the planted legs brake it in a stagger (`balance.stagger_damping_s`) and pull it back toward its stance
+(`balance.stance_follow`). The follow waits 0.48 s for its weight shift, and that shift sets the body going again (0.62 m/s at
+0.83 s): a push, a step, and a second movement of its own.
+
+**Built, every value as today in the files** (`USandboxBodyController::FrameTransform`, `UpdateFollow`; the suite has all 281
+hashes of `d144_push` with them):
+
+| Value (files) | What it does |
+| --- | --- |
+| `balance.chosen_step_brake` (1), `chosen_step_hold` (1) | From a chosen step's blow until its foot lands the planted legs brake by that share and pull back by that share; while a quick follow swings the pull is `chosen_step_hold` too and the brake whole (a brake goes by the speed and cannot turn the body round) |
+| `balance.chosen_step_hold_back_s` (0) | After such a landing the pull comes back over this long (tried 0.4 to 1.2 s: no difference; kept at 0) |
+| `balance.follow_quick_carried_mps` (0) | The quick follow only for a body still going the way its first foot stepped at this speed as that foot lands; otherwise the slow follow with its weight shift |
+| `balance.follow_quick_catch` (0) | The quick follow set down by this share of the way from beside the first foot to where a recovery step to the capture point would go |
+| `balance.follow_quick_width_cm` (4) | ...within this of the stance's width across from the first foot (decision 125) |
+| `FSandboxStepRecord::bQuickFollow` | The record of a follow lifted at once |
+
+**Trials** (`Saved\Sweeps\catch1` to `catch15`; six to eleven of L2's scenarios a sweep; a step is foot, length, direction, lift
+after the blow and swing time):
+
+| Tried | Found |
+| --- | --- |
+| The night's pieces on today's body (`follow_quick_s`, `chosen_step_carry`, `stagger_damping_s` 0) | As the night: the quick follow alone, four to eight steps after 30 N*s; the brake off for every stagger, chains after 80 N*s |
+| The planted legs yield during the chosen step (brake and hold 0) | The body keeps 0.33 to 0.38 m/s to the landing (0.07 today); the follow still waits for its shift |
+| ...with the quick follow (0.3 s) | It lifts 0.04 s after the landing, and the body is thrown back: the pull toward a stance the anchors had not left (a step of 45 cm back); with the pull off while it swings, the same after it lands; the pull brought back slowly, no difference |
+| Shorter chosen steps (`chosen_step_cm_per_ns` 0.4, 0.2, 0; `chosen_step_min_cm` 8, 5) | The step's length does not change: `PlanStep` sets it by the capture point, the least move only bounds it |
+| The second foot set down along the travel | A body lifted off one foot with no weight shift falls toward that foot's side while it swings: a third step that way (the log: "feet to step with: left can, right cannot", 35 cm to the side) |
+| ...where `PlanStep` would set it | After 40 N*s into the back: two steps, the second lifted 0.05 s after the first lands. After 30 N*s into the chest it put the second foot 15 cm forward: `PlanStep` takes any place that has the capture point inside the support, and after a step back the capture point runs forward, away from the back foot |
+| ...where the middle of the feet is the capture point at landing | Worse: that capture point runs away from the stance foot by e^(omega t) and, after a step back, forward |
+| The quick follow only for a body still carried (the capture point at landing beyond the first foot) | Never made: the capture point at landing is on the first foot |
+| ...(the body's speed along the first step as it lands, 0.2 m/s; 0.35 after 40 N*s into the back, 0.14 after 30 into the chest) | Into the back: the quick follow; into the chest: the slow follow the owner said yes to. A side push of 30 N*s set its second foot 18.7 cm from the first for a stance of 26.4: hence the width bound |
+
+**The candidate**: `balance.chosen_step_brake` 0, `chosen_step_hold` 0, `follow_quick_s` 0.3, `follow_quick_carried_mps` 0.2,
+`follow_quick_catch` 1 (`Saved\Checks\catch_t2`): the suite 280 of 281 (the pull along on purpose), 14 scenarios with other
+hashes, every one a chosen step's (`legs_*`, `push_chest_30_over_tenth_steps`, `fear_threat_rises`, `perceive_hand_front`,
+`fall_sign_none_at_30`); the push matrix of blows 160 of 160, of pushes over 0.1 s and 0.05 s 160 of 160 each; the knockdowns 8 of 8;
+the stand on three seeds 150 of 150 with 140 at the first attempt; the grab's pulls 93 of 93; the quick scorecard as `d144_push`.
+
+| L2's scenario | Today | The candidate |
+| --- | --- | --- |
+| 40 N*s into the back | r28 at 0.13 s, the follow l28 at 0.84 s (0.48 s after the landing) | r29 at 0.14 s, the follow l17 at 0.41 s (0.05 s after it), a regrouping step 2 s later |
+| 30 N*s into the chest; two of 30 | the follow at 0.76 s; 0.72 s | 0.58 s; 0.46 s (the slow follow, sooner: the legs do not brake the body before its first foot lands) |
+| 30 N*s from a side | r14 at 0.78 s | r24 at 0.39 s |
+| 20 N*s into the face | the follow at 0.73 s | 0.67 s |
+
+Film: `Saved\Films\l2c_back_40\pair.mp4` (the owner's film 3, `au_hit_back_40`, today and the candidate).
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

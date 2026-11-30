@@ -439,6 +439,24 @@ struct FSandboxBalanceTuning
 	/** While a chosen step's foot travels, the pelvis's goal goes the way of the step by this share of its length (0: the body stays where the blow left it). */
 	double ChosenStepCarry = 0.0;
 	/**
+	 * From the stagger of a chosen step until its foot lands, the planted legs brake the body by this share of
+	 * stagger_damping_s, and pull it back toward the stance it stood in by this share of what stance_follow leaves
+	 * (1, 1: as every stagger; 0, 0: the body goes with the push and the step's landing is what stops it). Shares.
+	 */
+	double ChosenStepBrake = 0.0;
+	double ChosenStepHold = 0.0;
+	/** After a chosen step or a quick follow lands, the pull back toward the stance returns from chosen_step_hold to whole over this long (0: at once). s. */
+	double ChosenStepHoldBackS = 0.0;
+	/**
+	 * The quick follow's place along the body's travel: 0, beside the foot that stepped; 1, as far as a recovery step to where
+	 * the capture point will be when it lands, when that is further on (a share of the way between the two). Share.
+	 */
+	double FollowQuickCatch = 0.0;
+	/** The quick follow only for a body the push still carries: going the way the first foot stepped at this speed or more as that foot lands. m/s. */
+	double FollowQuickCarriedMps = 0.0;
+	/** The quick follow that catches is set down across the stance within this of the stance's width from the first foot. cm. */
+	double FollowQuickWidthCm = 0.0;
+	/**
 	 * 1: the chosen step's sum counts the whole of what a new contact brings in its first window (thresholds.flinch_window_s),
 	 * its pressure too: a shove of 30 N*s spread over a tenth of a second is stepped off as a blow of 30 is. 0: the hit alone,
 	 * what each frame brings beyond the pressure felt so far (a shove of 30 N*s over 0.1 s is then a hit of 6).

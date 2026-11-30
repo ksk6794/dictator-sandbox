@@ -5665,7 +5665,29 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 	{
 		const FVector Goal = Pelvis.GetLocation();
 		const FVector Now = PelvisNow.GetLocation();
-		const double Follow = Frame == EFrame::Here ? 1.0 : Tuning.Balance.StanceFollow;
+		// L2, decision 123: from a chosen step's blow until its foot lands the planted legs may yield, so that the body goes
+		// with the push and the step catches it (balance.chosen_step_brake, chosen_step_hold; 1 and 1 are every stagger's).
+		// (Braked and pulled back as in every stagger, the body pushed with 40 N*s into the back went 0.56 m/s at the blow
+		// and 0.07 m/s as the foot came down: the step landed ahead of a body that had stopped, "a push and then a step".)
+		const bool bChosenUnderWay = StepChosen.bPending || (Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bChosen);
+		// While the quick follow swings, the leg ahead brakes the body (a brake goes by the speed and cannot turn it round)
+		// and does not pull it back toward the stance it left: the anchors have not yet glided to the new support, and
+		// that pull threw the body back 0.1 s into the follow's swing (it stopped and went back at 0.18 m/s, two more steps).
+		const bool bQuickFollowSwing = Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bQuickFollow;
+		double Hold = (bChosenUnderWay || bQuickFollowSwing) ? Tuning.Balance.ChosenStepHold : 1.0;
+		// And after such a step lands the pull comes back over balance.chosen_step_hold_back_s, as the anchors glide to the
+		// new support. (Back at once as the quick follow came down, the anchor 20 cm behind pulled the body back out of
+		// its new stance: a step of 45 cm back.)
+		if (!Swing.bActive && !StepChosen.bPending && StepLog.Num() > 0 && (StepLog.Last().bChosen || StepLog.Last().bQuickFollow) &&
+			Tuning.Balance.ChosenStepHoldBackS > 0.0 && State == ESandboxBodyState::Stagger)
+		{
+			const double Since = ElapsedS - StepLog.Last().LandS;
+			if (Since >= 0.0 && Since < Tuning.Balance.ChosenStepHoldBackS)
+			{
+				Hold = FMath::Lerp(Tuning.Balance.ChosenStepHold, 1.0, Since / Tuning.Balance.ChosenStepHoldBackS);
+			}
+		}
+		const double Follow = Frame == EFrame::Here ? 1.0 : (Hold >= 1.0 ? Tuning.Balance.StanceFollow : 1.0 - (1.0 - Tuning.Balance.StanceFollow) * Hold);
 		// In a stagger the planted legs also brake the body: the pelvis is solved for behind where it would be by the
 		// body's speed times balance.stagger_damping_s, so that the leg ahead pushes back while the body moves, and
 		// only the pull toward the anchor is left once it stops. (Without it, a step that caught the capture point
@@ -5675,7 +5697,7 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 		FVector2D Behind = FVector2D::ZeroVector;
 		if (Frame == EFrame::Stance && State == ESandboxBodyState::Stagger)
 		{
-			Behind = FVector2D(Balance.Velocity.X, Balance.Velocity.Y) * Tuning.Balance.StaggerDampingS;
+			Behind = FVector2D(Balance.Velocity.X, Balance.Velocity.Y) * (Tuning.Balance.StaggerDampingS * (bChosenUnderWay ? Tuning.Balance.ChosenStepBrake : 1.0));
 		}
 		Pelvis.SetLocation(FVector(FMath::Lerp(Goal.X, Now.X, Follow) - Behind.X, FMath::Lerp(Goal.Y, Now.Y, Follow) - Behind.Y, Goal.Z));
 	}
@@ -6638,7 +6660,46 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 		TArray<FVector2D> Sole;
 		if (PlanStep(FollowSide, Limits.StepTimeS, Plan, Sole))
 		{
-			const FVector2D Moved(QuickTarget.X - Plan.Target.X, QuickTarget.Y - Plan.Target.Y);
+			// Decision 123: the quick follow is for a body the push still carries, going the way its first foot stepped as that
+			// foot came down (0.35 m/s after 40 N*s into the back). One that is not (0.14 m/s after the step back from 30 N*s
+			// into the chest, its capture point running forward, away from the back foot) is followed the slow way, with its
+			// weight shift: the follow the owner said yes to on the first film. (Asked of it, the quick follow put the second
+			// foot 15 cm forward, where a body that comes back over its front foot needed it, and a regrouping step after.)
+			if (StepLog.Num() > 0)
+			{
+				const FSandboxStepRecord& First = StepLog.Last();
+				const FVector2D StepWay = FVector2D(First.Target.X - First.From.X, First.Target.Y - First.From.Y).GetSafeNormal();
+				const double AlongMps = FVector2D::DotProduct(FVector2D(Balance.Velocity.X, Balance.Velocity.Y), StepWay) / 100.0;
+				if (!StepWay.IsNearlyZero() && AlongMps < Limits.FollowQuickCarriedMps)
+				{
+					FollowDueS = FMath::Min(FollowDueS, ElapsedS - Limits.FollowQuickS);
+					return;
+				}
+			}
+			// And it catches the body as well as standing beside the first foot: set down by balance.follow_quick_catch of
+			// the way from beside the first foot to where a recovery step to the capture point would go. (Set down beside
+			// it, the second foot stood under a body that went on at 0.3 m/s; and lifted with no weight shift, it left the
+			// body over neither foot, which fell toward the lifted foot's side while it swung: a third step that way.)
+			const FVector RecoveryAt = Plan.Target;
+			FVector CatchTarget = QuickTarget;
+			if (Limits.FollowQuickCatch > 0.0)
+			{
+				CatchTarget = FMath::Lerp(QuickTarget, FVector(Plan.Target.X, Plan.Target.Y, QuickTarget.Z), Limits.FollowQuickCatch);
+				// Across the stance within balance.follow_quick_width_cm of its width from the first foot (decision 125's bound):
+				// pushed sideways, the catch put the second foot 18.7 cm from the first for a stance of 26.4.
+				const FVector2D Across = FVector2D(QuickTarget.X - SteppedAt.X, QuickTarget.Y - SteppedAt.Y);
+				const double WidthCm = Across.Size();
+				if (WidthCm > 1.0)
+				{
+					const FVector2D AcrossDir = Across / WidthCm;
+					const FVector2D Offset(CatchTarget.X - SteppedAt.X, CatchTarget.Y - SteppedAt.Y);
+					const double Now = FVector2D::DotProduct(Offset, AcrossDir);
+					const double Kept = FMath::Clamp(Now, WidthCm - Limits.FollowQuickWidthCm, WidthCm + Limits.FollowQuickWidthCm);
+					const FVector2D Moved2 = AcrossDir * (Kept - Now);
+					CatchTarget += FVector(Moved2, 0.0);
+				}
+			}
+			const FVector2D Moved(CatchTarget.X - Plan.Target.X, CatchTarget.Y - Plan.Target.Y);
 			for (FVector2D& Corner : Sole)
 			{
 				Corner += Moved;
@@ -6647,7 +6708,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 			const double MarginCm = LandingMarginCm(FollowSide, Sole, Limits.StepTimeS, Landing);
 			if (MarginCm >= Limits.FollowQuickMarginCm)
 			{
-				Plan.Target = FVector(QuickTarget.X, QuickTarget.Y, Plan.Target.Z);
+				Plan.Target = FVector(CatchTarget.X, CatchTarget.Y, Plan.Target.Z);
 				Plan.bReachLimited = false;
 				Plan.bWidthLimited = false;
 				Plan.Cross = 0;
@@ -6656,6 +6717,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 				Plan.bAsked = true;
 				Plan.bRegroup = true;
 				Plan.bFollow = true;
+				Plan.bQuickFollow = true;
 				Plan.CaptureAtLanding = Landing;
 				Plan.PlannedMarginCm = MarginCm;
 				FollowDueS = -1.0;
@@ -6670,8 +6732,9 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 					}
 				}
 				bShiftHeld = false;
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s follows at once, %.1f cm to beside the foot that stepped (the capture point %.1f cm inside the support to come), at %.3f s"),
-					*FootBoneName[FollowSide].ToString(), AwayCm, MarginCm, ElapsedS);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s follows at once, %.1f cm to beside the foot that stepped (the capture point %.1f cm inside the support to come), at %.3f s; a recovery step would go to (%.1f, %.1f), set down at (%.1f, %.1f); the capture point (%.1f, %.1f), the body going (%.2f, %.2f) m/s"),
+					*FootBoneName[FollowSide].ToString(), AwayCm, MarginCm, ElapsedS, RecoveryAt.X, RecoveryAt.Y, CatchTarget.X, CatchTarget.Y,
+					Balance.CapturePoint.X, Balance.CapturePoint.Y, Balance.Velocity.X / 100.0, Balance.Velocity.Y / 100.0);
 				StartSwing(Plan, Sole, Limits.StepTimeS, false);
 				return;
 			}
