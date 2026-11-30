@@ -110,3 +110,41 @@ not by a constant (its height 1.2 cm the other way): the targets were set so tha
 169.2, hip 96.5, the shoulder joints 34.1 in the model). The sign-in to Epic's cloud was still valid: no browser.
 On the new body the physics asset generated with no overlap of colliding bodies in the reference pose (`spine_02` and the upper
 arms' bounds 0.3 cm, capsules clear: `spawn_pose_clear_of_itself` 0), and `stand_npc` passes on it (hashes 049ce3f7/80a0cefe).
+
+**15:35 to 16:20, steps 3 and 4: the new body under every scenario and table.** The suite on the new body with every tuning value
+as it is (`SANDBOX_NPC=SandboxNPC70`, label `body70_raw`): 263 of 281 (17 fail besides `grab_pull_along_wrist`); the stand on three
+seeds 149 of 150, the grab's 93 pulls, the scorecard and the compliance table hold; the push matrix fails two cells (200 N·s into the
+chest at 45 and 135 degrees: six and seven steps, the table's "fell"; their mirror images fall) and the knockdowns two of eight
+(the same two directions). The cause looked for by switching one thing at a time:
+- the feet: the mesh's foot is 28.2 cm long (heel 1.3 cm further back, toes 1 cm longer than today's), +2.4 SD for a man of
+  168 cm, and it is the preset's (`ProbeMean`, the model's mean body made with the same measurements, has 26.3; `ProbeLorenzo`, the
+  other old preset, 28.0). With today's 26 cm boxes on the new body the knockdowns fall 8 of 8, but the push matrix still steps at
+  45 and 135 degrees: the feet are not the cause there. The boxes stay as the mesh's feet (the physics follows what is seen).
+  The conforming calls that would take another foot onto the mesh (`get_mesh_for_body_conforming_from_template`) refuse a built
+  mesh (`INVALID_INPUT_DATA`, by index and by UVs alike).
+- the values that stand for a length of the body (16, each scaled by the length it stands for: legs x0.970, the pelvis's height
+  x0.973, the hip joints' spacing x1.021, the foot x1.076, the arm x0.957, the knee's height x1.004, the head x1.015, the chest's
+  girth x0.954; `Saved\Recon\body70\tune_lengths.txt`): the knockdowns 8 of 8; the matrix still two cells (45 degrees at 200, and
+  80 N·s from the side, which fell where its mirror image stepped: the body on a threshold both ways).
+- the strength for the size: a body of the same mass whose lengths are s times as long needs s times the torque to do the same
+  (gravity's moment is m g L); the muscles are N·m. With every joint's stiffness and cap scaled (`muscles.joints.<kind>.*_scale`:
+  the trunk, the collarbones and the legs x0.973, the pelvis's height; the arms x0.957; the neck and head x1, their length the
+  same), the matrix 160 of 160 with no mirror pair ending differently. The world's springs (assist, carry) are not the body's
+  strength and are left.
+- the hands' and feet's paths of 66 scenarios carried from today's body to the new one by the nearest bone line
+  (`docs/recon/body70/remap_paths.py`, at most 9.4 cm): put no failure right and made two (the first key of the drags is where a
+  hand waits while the body still falls, not a place on it). Taken back; the scenarios keep their paths.
+- the breath of a body on its back (C51; three scenarios, `breath_lying`, `breath_lying_flat`, `breath_phase_hold`, still 1.1 to 1.9 s
+  for the 1.0 allowed): the breath shows only by the shoulders (`poses.breath`, the collarbones 8 degrees by swing2); today's body
+  passed by its right hand, which rode the breath 1.2 to 1.6 cm a second, and the new one's arms lie otherwise. Measured with
+  checkpoints every 0.05 s (`Saved\Recon\body70\breath_lying_dense.json`): the upper arm's rise 0.57 cm for today's 0.77; with the
+  angle scaled by the collarbones' lengths (8.9 degrees) and further (10.8, 12, 13.5), forward as well (swing1 3 and 6), and with the
+  lying trunk stiffer (50, 60) the longest stillness stays 1.0 to 1.9 s, scenario by scenario at random: the shoulder is held by the
+  arm's weight and the floor, and the measure sits on its edge either way. Kept: 8.9 degrees (the collarbones' lengths), and the
+  breath on the back is a film for the owner.
+
+**16:20 to 17:30, the trial set, the films, the commit.** Four sets were run whole (`body70_size`, `_v2`, `_v3`, `_final`); each tipped a
+different dozen of edge scenarios, and two independent readings found every failure on an edge today's body passes by a hair
+(`docs/testing.md`, "FR-66, the new body"). Chosen by principle (decision 156): the lengths, the muscles by size, the breath's
+collarbones by length. Repaired: `getup_held` (the hands leave by the way they came), `measure_push_neck` (a symmetric window). Not
+switched: the films go to the owner first, and eleven scenarios and C25 are the switch's own step.

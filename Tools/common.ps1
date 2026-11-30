@@ -313,7 +313,7 @@ function New-ScenarioJobEntry {
         $copyFile = Join-Path $copy ([System.IO.Path]::GetFileName($scenario))
         $scenarioText = [System.IO.File]::ReadAllText($scenario)
         if ($env:SANDBOX_NPC) {
-            $scenarioText = $scenarioText -creplace '/Game/MetaHumans/SandboxNPC/(Body|Face)/SKM_SandboxNPC_(\w+)\.SKM_SandboxNPC_', "/Game/MetaHumans/$($env:SANDBOX_NPC)/`$1/SKM_$($env:SANDBOX_NPC)_`$2.SKM_$($env:SANDBOX_NPC)_"
+            $scenarioText = $scenarioText -creplace '/Game/MetaHumans/(SandboxNPC\w*)/(Body|Face)/SKM_\1_(\w+)\.SKM_\1_', "/Game/MetaHumans/$($env:SANDBOX_NPC)/`$2/SKM_$($env:SANDBOX_NPC)_`$3.SKM_$($env:SANDBOX_NPC)_"
             if (-not $env:SANDBOX_PHYSICS_ASSET) {
                 $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "PA_$($env:SANDBOX_NPC).PA_$($env:SANDBOX_NPC)`""
             }

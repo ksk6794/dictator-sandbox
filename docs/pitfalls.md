@@ -280,6 +280,12 @@ into `CLAUDE.md` instead.
   every tool until the next build, and the suite's hashes would have been the old code's. After any checkout of sources:
   `Tools\build.ps1`, then the suite against the baseline, before anything is measured or closed.
 
+- **A new body tips a dozen of the suite's scenarios over their edges, whichever way it is tuned.** On FR-66's body four sets of
+  tuning each failed 12 to 17 scenarios, a different dozen each time; read one by one, every one sat on an edge that today's body passes
+  by a hair (a press of 40.5 N·s for 40, a pelvis tilt of 31.9 degrees for 35, a clip's side chosen on a tie of 0.3 cm). Choose the
+  body's tuning by its principle and the owner's tables, not by how many scenarios pass, and put each scenario right by what it is
+  meant to show (`docs/testing.md`, "FR-66, the new body").
+
 ## Muscles, poses and the standing body
 
 - **A muscle target that jumps puts energy into the body.** The flinch's pose offset first ended with the
@@ -1059,6 +1065,20 @@ into `CLAUDE.md` instead.
   Epic sign-in, which a person must complete, and later runs reuse the stored sign-in. Never pass account
   credentials on the command line. The rig state is not exposed to Python; `can_build_meta_human()` is true
   only when the character is both rigged and textured.
+
+- **An element of an `unreal.Array` of structs is a copy in editor Python.** `for c in editor.get_body_constraints(ch): c.is_active =
+  True` changed nothing, and `set_body_constraints` was handed the old values without a word: the body came out 178 cm for 168 asked.
+  Change the element and put it back (`constraints[i] = c`), and read the result back (`Tools\metahuman.ps1 -Steps body` prints how far
+  each measurement is off).
+- **A MetaHuman's body changed after its rig is not what the build assembles.** The `rig` step said "already rigged" and the build
+  gave the old body to the millimetre. `-Steps unrig,rig,build` (`remove_face_rig`, then the cloud's rig again).
+- **A preset MetaHuman comes dressed, and its outfit cuts the body mesh away under it.** Walter's build had no vertex between 70 and
+  80 cm nor above 126: the actor shows the body and face meshes only, so the trunk would be a hole. `-Steps bare` takes every wardrobe
+  item off before the build. The model's own measurements and the mesh's differ by 1 to 4 cm, and not by a constant: set the targets so
+  that the mesh meets the figures (`docs/recon/body70/measure_body.py`).
+- **The conforming calls refuse a built mesh.** `get_mesh_for_body_conforming_from_template` returns `INVALID_INPUT_DATA` and garbage
+  for the assembled body mesh (an optimised LOD 0 of 6 to 8 thousand vertices against the model's 30455), by index and by UVs alike: a
+  part of another body (a foot) cannot be put on a preset that way.
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

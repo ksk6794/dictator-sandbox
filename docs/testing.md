@@ -10274,3 +10274,56 @@ Specs/physics/npc_body_wrist.json -->
 <!-- not-names: push_neck_01_090_030 push_neck_01_225_030 push_neck_01_315_030 push_spine_04_000_080 push_thigh_l_045_200
 vr_check2 vr_check3 vr_check_plates vr_punch_sweep vr_seeing vr_step4_2 vr_step4_4 vr_step4b vr_step4b_2 -->
 
+### FR-66, the new body: a man of about 70, 168 cm, 80 kg (decisions 154 to 156; 30 November, 14:20 to 17:30)
+
+Plan, journal and every trial: `docs/recon/body70_plan.md`; tools: `docs/recon/body70/` (`dump_meshes.py`, `measure_body.py`,
+`make_spec70.py`, `fails.py`, `lie_read.py`, `remap_paths.py`, `switch.py`, `tuning70.py`, `make_films70.py`, `build_page.py`).
+
+**The body.** The MetaHuman `SandboxNPC70` is made by `Tools\metahuman.ps1 -Name SandboxNPC70 -Steps preset,bare,body,rig,textures,build
+-Preset Walter -Body "Height=169.2,Chest=100,Waist=90,Hip=96.5,Across Shoulder=34.1,Masculine/Feminine=-1.07"` (a body changed after
+its rig needs `unrig,rig,build`). On its mesh: height 168.1 cm (today's 172.0), shoulders over the deltoids with the arms down 43.8
+(46.3), chest 101.6 (106.5), narrowest waist 94.0 (90.4), hips round the buttocks 101.0 (104.5), as hulls of level cuts (a tape 1.5 to
+3 cm less); pelvis 87.7 (90.1), legs 3% shorter, arms 4%, shoulder joints 31.5 apart (35.1), foot 28.2 long (26.2). Its physics asset
+`PA_SandboxNPC70` (`Specs/physics/npc_body70.json`): today's bodies, masses and joints, the flat hands, feet and head worked out from
+the new bones; no overlap in the reference pose. Any tool runs on it with `SANDBOX_NPC=SandboxNPC70`.
+
+**Every figure on it** (the trial tuning of decision 156, `Saved\Recon\body70\tune_final.txt`; labels `body70_final`, `body70_final2`):
+
+| Measure | Today's body (`d152_settle`) | The new body, raw | The new body, decision 156 |
+| --- | --- | --- | --- |
+| Suite | 280 of 281 | 263 of 281 | 268 of 281 |
+| Push matrix, blows | 160 of 160 | 158 (200 N·s at 45 and 135 degrees step 6 and 7 times) | 160 of 160, no mirror pair ending differently |
+| Push matrix, pushes of 0.1 s | 160 | | 160 |
+| Push matrix, pushes of 0.05 s | 160 | | 159 (30 N·s into the head at 225 degrees, three steps) |
+| Knockdowns | 8 of 8 | 6 of 8 | 7 of 8 (315 degrees rests in 4.39 s: a propped leg tips over 3.5 s after the body lay, as its breath starts) |
+| Stand on three seeds | 150 of 150 | 149 | 148 (150 with `cross_offset_cm` 22) |
+| Grab's 93 pulls, compliance, scorecard | pass | pass | pass |
+| Largest command jump (C25, decision 15: 439) | 407 N·m | | 465 N·m (`strike_punch_torso`) |
+
+What decided the tuning, one change at a time: with today's foot boxes on the new body the knockdowns fall 8 of 8 but the matrix
+still steps at 45 and 135 degrees (the feet are not the cause there); the lengths alone: knockdowns 8, the matrix two cells on each side
+of a threshold; with the muscles scaled by size the matrix 160 with no mirror pair differing. `cross_offset_cm` 22 instead of the
+scaled 23.7 brings the 135 degree cell back to stepping, 28 (the full clearance of the new feet) makes the wall's and the thigh's
+200 N·s steps wild. Two independent readings of the failures (`Saved\Recon\body70\agentA`, `agentB`) found every one of them on an
+edge that today's body passes by a hair: `getup_held` (a press of 40.5 N·s for 40, then the hands' exit blocked by a body that stood
+up over them: the exit put right, `Scenarios/getup_held.json`, the hands leave by the way they came), `struggle_phase_hold` (the
+matcher's side on a tie of 0.2 to 0.4 cm decides which foot the clip draws in), `getup_drag_ankles_crouch` (today's leg strike of
+44.6 N·s comes from a hand that catches the wrong calf), `grab_pull_standing` (the pelvis's tilt 31.9 today and 34.9 new for the 35
+that calls a fall), `strike_punch_shoulder` (the fist's return touches with 6.3 N·s for the 5 of a flinch; no aim on a grid of twelve
+passes), `palm_belly_holds` (the new template's pelvis capsule covers the belly and the palm is laid on it at the arm's full reach),
+`pose_foot_place` (the hip holds 49 N·m for 18; not explained), `stagger_rest_off_support` (with 23.7 the step crosses in front and
+clips the longer toes, 31.3 rad/s for 30), `measure_drop_head_first` (the limp body falls too straight for "ahead" to be defined),
+`prop_lift_box` (the grab's peak force 1188 N for 138 although nothing touches the NPC: the new physics asset alone moves it, the
+mean force 56 N for 51; another asset of today's mesh does not), `measure_push_neck` (whole-body travel -0.014 cm for a window of 0 to
+0.02: the window made symmetric). And the breath on the back (C51; `breath_lying`, `breath_lying_flat`, `breath_phase_hold`):
+still 1.1 to 1.9 s for 1.0; the breath shows by the shoulders, held by the arm's weight and the floor, today's body passed by its
+right hand riding the breath 1.2 to 1.6 cm a second; collarbone angles 8.9 to 13.5 degrees, forward too, and a stiffer lying trunk
+leave it on the edge at random; a film for the owner.
+
+**Films for the owner** (https://claude.ai/artifact/WEodwXFdZdw41sFyqiDbrp): the breath on the back and on the chest, steps from 30 and
+80 N·s into the chest, the push into the back caught by the feet, two blows, the thigh, a knockdown and a get-up, today's body and
+the new one, one question each. The new body's steps are the same in kind (the same number but for two blows, three for two; the
+body 17 to 27 cm away for 20 to 35); the push into the back is caught in 1.42 s for 0.9.
+
+**Committed, every hash of `d152_settle` but `getup_held`'s** (its hands' exit), suite 280 of 281: the tools above, the two scenarios'
+repairs; nothing of the default body changed.
