@@ -10682,13 +10682,13 @@ fall). "The first trial" below is `fall.catch`, `arm_curve`, `head`, `palms` 1, 
 | The first trial | 7, 4.8, 22, 63 J | 4, 0.8, 10, 42 J | 1, 2.9, 15, **40 J** |
 | The first trial without `arm_curve` (the arms' stiffness) | 10, 5.4, 20, 20 J | 4, 3.4, 10, 23 J | 1, 4.0, 9, 26 J |
 | The turn | 7, 4.9, 23, 58 J | 6, 2.3, 9, 46 J | 3, 3.6, 18, **54 J** |
-| The turn, `fall.back_plain` 1 | 7, 4.9, 23, 58 J | 6, 2.3, 9, 46 J | 1, 4.0, 9, 26 J |
-| The turn, `back_plain` 1, `fall.turn_head` 1 | 7, 5.2, 23, 58 J | 6, **0.7**, 9, 44 J | 1, 4.0, 9, 26 J |
+| The turn, `fall.plain_falls` 1 | 7, 4.9, 23, 58 J | 6, 2.3, 9, 46 J | 1, 4.0, 9, 26 J |
+| The turn, `plain_falls` 1, `fall.turn_head` 1 | 7, 5.2, 23, 58 J | 6, **0.7**, 9, 44 J | 1, 4.0, 9, 26 J |
 
 What it says. (1) The energy over the bound is the arms' stiffness while they travel (`fall.arm_curve`: without it 20 J forward,
 with it 63), and it peaks 0.12 to 0.22 s into the fall, before any touch: the arms thrown, as found on the body before. (2) The
 falls backward, which the owner called good as they are (decision 100), were changed by both trials: a hand first in 15 of 32 for 1,
-40 J by the stiff arms and 54 with the turn (R3's turn is also for a fall backward that leans to a side). `fall.back_plain` (new)
+40 J by the stiff arms and 54 with the turn (R3's turn is also for a fall backward that leans to a side). `fall.plain_falls` (new)
 keeps a fall whose way is mostly backward as its run begins with today's arms and no turn; the head's turn stays (6 heads struck of
 32 today, 1 with it). (3) The turn to a side brings the head down (2.3 m/s for 0.8 by the first trial alone): the chest turns to
 the floor and the neck still holds the head for a fall to a side. `fall.turn_head` (new) raises it as in a fall forward by the
@@ -10709,3 +10709,40 @@ catch holds; the counts of arms caught and of hits while catching are not set ba
 fall; a sign is done with in the tick the body stands (a hit in the next tick began a run on a plain flinch). Left as written: the
 fall's sense (`control.fall.sense`, R3's read-only measure) is of the fall from when it is called; the curl (off) would read the
 blow before. With every new value at 0 all 291 hashes of `fr62_on`; 68 unit tests.
+
+**L5's values found, and what holds them back** (30 November, 21:55 to 22:21). Renamed: `fall.back_plain` is `fall.plain_falls`, and
+it covers the head too and the fall of a knockdown by the head (L5's plan leaves both as they are): a fall mostly backward or a
+knockdown keeps today's catch, arms, neck and head and no turn. The neck (`fall.head`) had been left on for the falls backward, and
+it moved FR-62's two falls backward at a wall off their marks (the palm on the head 0.16 s of a hold for 0.57; the head 2.96 m/s
+under the hurt's 3); the knockdown's catch moved `palm_knockdown_face` 0.3 cm off its palm. Then where the hands go: further ahead
+along the fall (`fall.catch_ahead` 2 for 1; 1.3, 1.5, 2 and 2.5 tried) and the arms less stiff while they travel (3 for 4) with
+their cap at 0.35: over the 88 falls the heads struck forward 4 of 28 (today 12), to a side 2 of 10 (today 9), backward 1 of 32
+as today's own falls are by then (`Saved\Sweeps\w7_f8`); in the shove forward by two hands, the plan's worst case, the head at 0.13
+to 0.49 m/s for 4.0 today. The turn is not begun with under 0.2 s to the floor (`fall.turn_min_s` 0.2 for the trial's 0.1): a
+body that falls from its knees as an attempt is given up turned and rolled, and the roll's end met its clip with an upper arm's
+target 127 degrees off (`struggle_phase_push`). The set, "L5's values" (`docs/recon/w7/l5_values.txt`): `fall.catch`, `arm_curve`,
+`head`, `palms` 1, `arm_far_stiffness` 3, `arm_brace_stiffness` 4, `arm_touch_stiffness` 3, `catch_max_torque_scale` 0.35,
+`catch_reach` 0.75, `catch_blend_s` 0.08, `catch_ahead` 2, `plain_falls` 1, `turn` 1, `turn_side_fall` 1, `turn_min_s` 0.2,
+`ready` 1, `turn_head` 1.
+
+| The scorecard's falls (`Saved\Natural\w7_today`, `w7_v1`) | Today | L5's values | The limit |
+| --- | --- | --- | --- |
+| C14: a hand or forearm first and ahead of the chest | by hand 40% of 5, by blows 43% of 7 | **100% of 5, 100% of 5** | 80% or more |
+| C15: the head strikes | by hand 30% of 10, by blows 25% of 8 | **0%, 0%** | 15% or less |
+| C16: the head's speed at the floor, 90th percentile | by hand 4.28 m/s, by blows 0.79 | **0.15, 0.36** | 2.0 by hand, under 3.2 by blows |
+| C17: rest, energy gained, depth | 1.80 s, 18.7 J, 1.37 cm | 2.03 s, 25.6 J, 1.26 cm | 3 s, 40 J, 2 cm |
+
+It is the first time on the new body that C14 to C17 are all within their limits. The films (`Saved\Recon\w7\films\v1`, nine pairs:
+the seven falls of 29 November and two falls backward that should look alike): by two hands forward the body comes down on its
+hands, the elbows give and it ends propped with its head up, where today it lands on its face; to a side the chest turns to the
+floor, the near hand goes out ahead and the head is held up, where today the body lands on its side with the near arm folded
+under it; the far hand is still not on the floor before the trunk (C48's "both hands" is not met to a side).
+
+*Every table with them in the files* (`Saved\Checks\w7_l5on`): the suite 290 of 291 once the scenarios that switched R3's and L5's values
+on for themselves no longer do (`docs/recon/w7/l5_on_scenarios.py`; `fall_hurt_wall_forward` given 30 s: at the wall the first
+get-up is given up, the body risen with its face to the wall, and the second stands); the push matrix 160 of 160, the knockdowns 8
+of 8 (2.03 s, 25.6 J), the pulls 93 of 93, C25 343 N·m. **The stand on three seeds: 149 of 150 and 133 at the first attempt, for
+today's 139: under R2's gate (135).** The attempts lost are at the table: 10 falls there need a second attempt or more for 4 today
+(the chair 4 and 4, the wall 2 and 2): the hands now meet the tabletop and the body is left over it more often, the case of
+decision 146 that the get-up cannot begin from. So L5 is not switched on yet: its values wait for FR-63's hands on the tabletop
+(the next step). With every value at 0 in the files all 291 hashes of `fr62_on`.

@@ -1168,6 +1168,8 @@ private:
 	double HeadHitNs = 0.0;
 	double HeadFeltS = 0.0;
 	bool bHeadFelled = false;
+	/** When the last knockdown by a hit on the head began its fall (fall.plain_falls leaves that fall as it is), -1 before any. */
+	double KnockdownFallS = -1.0;
 	int32 Knockdowns = 0;
 	double MaxHeadHitNs = 0.0;
 	double FrameBoneImpulseNs = 0.0;
@@ -2594,8 +2596,8 @@ private:
 		int32 SkipSide = -1;
 		/** Whether the turn's fall goes forward (the twist the other way round from a fall backward). */
 		bool bTurnForward = false;
-		/** fall.back_plain: this run's way was mostly backward as it began, and it keeps today's arms and no turn. */
-		bool bBackPlain = false;
+		/** fall.plain_falls: this run is of a fall the owner left as it is (mostly backward as it began, or a knockdown by the head). */
+		bool bPlainFall = false;
 		/** C26, measured: hits felt and whether a hand held the body while an arm caught (read only); the last hit's time seen. */
 		int32 HitsWhileCatching = 0;
 		bool bHeldWhileCatching = false;

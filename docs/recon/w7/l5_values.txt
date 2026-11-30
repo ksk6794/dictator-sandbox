@@ -1,0 +1,1 @@
+fall.catch=1,fall.arm_curve=1,fall.head=1,fall.palms=1,fall.arm_far_stiffness=3,fall.arm_brace_stiffness=4,fall.arm_touch_stiffness=3,fall.catch_max_torque_scale=0.35,fall.catch_reach=0.75,fall.catch_blend_s=0.08,fall.plain_falls=1,fall.turn=1,fall.turn_side_fall=1,fall.turn_min_s=0.2,fall.ready=1,fall.turn_head=1,fall.catch_ahead=2

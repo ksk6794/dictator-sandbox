@@ -1032,11 +1032,12 @@ struct FSandboxFallAimTuning
 	 */
 	double Ready = 0.0;
 	/**
-	 * L5 (the owner, 29 November: the falls backward "stay as they are"): 1: a fall whose way is mostly backward as its run begins
-	 * (the way's backward weight 0.5 or more) keeps today's arms and no turn: the arms' curve of tone (ArmCurve) and the turn (Turn)
-	 * are not done for it, whatever their switches; the head's (Head) is. 0: every fall alike (R3's).
+	 * L5 (the owner, 29 November: the falls backward "stay as they are"; L5's plan leaves the knockdown as it is too): 1: a fall whose
+	 * way is mostly backward as its run begins (the way's backward weight 0.5 or more), or the fall of a knockdown by a hit on the head,
+	 * keeps today's arms, neck and head and no turn: the arms' curve of tone (ArmCurve), the head's turn and braced neck (Head) and the
+	 * turn (Turn) are not done for it, whatever their switches (a fall from a crouch keeps its own). 0: every fall alike (R3's).
 	 */
-	double BackPlain = 0.0;
+	double PlainFalls = 0.0;
 };
 
 /** What the body makes of what moves near it (N5, "perception.*"). Step 1 judges and does nothing with it. */

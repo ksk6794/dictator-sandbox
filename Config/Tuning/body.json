@@ -268,7 +268,7 @@
     "sign_outside_cm": 60,
     "sign_hold_s": 0.03,
     "ready": 0,
-    "back_plain": 0
+    "plain_falls": 0
   },
   "tone": {
     "limp": { "spine": { "stiffness": 1, "damping": 1 }, "neck": { "stiffness": 1, "damping": 1 }, "arms": { "stiffness": 1, "damping": 1 }, "legs": { "stiffness": 1, "damping": 1 }, "toes": { "stiffness": 1, "damping": 1 } },
