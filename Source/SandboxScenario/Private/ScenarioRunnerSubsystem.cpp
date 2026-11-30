@@ -848,11 +848,27 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			const int32 Since = FrameIndex - Start.Frame;
 			const bool bInSecond = Since <= FMath::RoundToInt32(1.0 / FixedDt);
 			const bool bInStart = Since <= FMath::RoundToInt32(0.3 / FixedDt);
+			const bool bInGather = Since <= FMath::RoundToInt32(0.6 / FixedDt);
 			Start.Frames = bInSecond ? Since : Start.Frames;
 			for (int32 Side = 0; Side < 2 && bInSecond; ++Side)
 			{
 				const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
 				const FBodyInstance* Foot = Mesh->GetBodyInstance(Feet[Side]);
+				if (bInGather && Hand && Hand->IsValidBodyInstance() && Foot && Foot->IsValidBodyInstance())
+				{
+					// The start itself: the speeds, and the change of each velocity from the frame before (from the second frame on).
+					const FVector HandNow = Hand->GetUnrealWorldVelocity();
+					const FVector FootNow = Foot->GetUnrealWorldVelocity();
+					Start.HandMps06 = FMath::Max(Start.HandMps06, HandNow.Size() * 0.01);
+					Start.FootMps06 = FMath::Max(Start.FootMps06, FootNow.Size() * 0.01);
+					if (Start.bVelocitySeen)
+					{
+						Start.HandAccelMps2 = FMath::Max(Start.HandAccelMps2, (HandNow - Start.HandVelocityCmS[Side]).Size() * 0.01 / FixedDt);
+						Start.FootAccelMps2 = FMath::Max(Start.FootAccelMps2, (FootNow - Start.FootVelocityCmS[Side]).Size() * 0.01 / FixedDt);
+					}
+					Start.HandVelocityCmS[Side] = HandNow;
+					Start.FootVelocityCmS[Side] = FootNow;
+				}
 				if (Hand && Hand->IsValidBodyInstance())
 				{
 					const double Mps = Hand->GetUnrealWorldVelocity().Size() * 0.01;
@@ -876,6 +892,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 					}
 				}
 			}
+			Start.bVelocitySeen = Start.bVelocitySeen || bInGather;
 		}
 	}
 
@@ -3524,6 +3541,10 @@ void UScenarioRunnerSubsystem::Finish()
 					Entry->SetNumberField(TEXT("hand_mps"), Start.HandMps);
 					Entry->SetStringField(TEXT("hand"), Start.Hand.ToString());
 					Entry->SetNumberField(TEXT("hand_travel_03_cm"), Start.HandTravelCm);
+					Entry->SetNumberField(TEXT("hand_mps_06"), Start.HandMps06);
+					Entry->SetNumberField(TEXT("foot_mps_06"), Start.FootMps06);
+					Entry->SetNumberField(TEXT("hand_accel_06_mps2"), Start.HandAccelMps2);
+					Entry->SetNumberField(TEXT("foot_accel_06_mps2"), Start.FootAccelMps2);
 					Entry->SetNumberField(TEXT("lasted_s"), Start.Frames * FixedDt);
 					Entry->SetNumberField(TEXT("foot_mps"), Start.FootMps);
 					Entry->SetStringField(TEXT("foot"), Start.Foot.ToString());

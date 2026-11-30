@@ -134,6 +134,18 @@ private:
 		FVector HandFromCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		double HandTravelCm = 0.0;
 		int32 Frames = 0;
+		/**
+		 * The start itself, the first 0.6 s (the time the muscles take to come up, getup.ease_s, before the clip's own rise):
+		 * the fastest a hand and a foot went in it, and the largest change of a hand's and a foot's velocity from one frame to
+		 * the next over the frame's time: the jerk as a figure.
+		 */
+		double HandMps06 = 0.0;
+		double FootMps06 = 0.0;
+		double HandAccelMps2 = 0.0;
+		double FootAccelMps2 = 0.0;
+		FVector HandVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		FVector FootVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		bool bVelocitySeen = false;
 	};
 	TArray<FGetUpStart> GetUpStarts;
 	bool bWasGettingUp = false;

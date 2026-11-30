@@ -1,7 +1,7 @@
 # Scenarios for what the night of 30 November built behind switches at 0 or as measures: each switches its switch on for itself
 # (console events at 0 s) and expects the behaviour to happen, or runs without the switch and expects it not to; and two that
 # hold the new measures to a figure. So that every suite runs that code while the switches are 0 in the files.
-#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (twelve files)
+#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (thirteen files)
 import json, os
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -97,4 +97,11 @@ write('getup_start_part_by_part', 12.0, LAID, tune('getup.start_order=1'),
       {"end_state": "standing", "min_get_ups": 1, "max_get_up_attempts": 1, "max_joint_stretch_cm": 2.0,
        "measures": {"control.get_up.first_seconds.0.hand_travel_03_cm": {"min": 5.0, "max": 20.0},
                     "control.get_up.first_seconds.0.lasted_s": {"min": 0.99, "max": 1.01}}})
-print('written twelve scenarios into', OUT)
+# L6, step 2, the second trial: the body gathers itself part by part over 1.2 s while the clip's clock waits (getup.start_order
+# with ease_s and start_order_s 1.2): one attempt, standing, and in the first 0.6 s no hand goes faster than 1 m/s (0.8 here; 2.0
+# today) and none changes its velocity by more than 20 m/s2 from one frame to the next (9 here; 24 today).
+write('getup_gathers_over_a_second', 12.0, LAID, tune('getup.start_order=1', 'getup.ease_s=1.2', 'getup.start_order_s=1.2'),
+      {"end_state": "standing", "min_get_ups": 1, "max_get_up_attempts": 1, "max_joint_stretch_cm": 2.0,
+       "measures": {"control.get_up.first_seconds.0.hand_mps_06": {"min": 0.2, "max": 1.0},
+                    "control.get_up.first_seconds.0.hand_accel_06_mps2": {"max": 20.0}}})
+print('written thirteen scenarios into', OUT)

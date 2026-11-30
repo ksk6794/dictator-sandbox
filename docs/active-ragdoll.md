@@ -1380,7 +1380,14 @@ passes: the figure is set on the film and by the first 0.3 s. *Step 2, a first t
 `docs/testing.md`, "L6, step 2"):* the start crosses part by part, the trunk and the head, then the arms, then the legs, each by
 its own share, the whole over the 0.6 s the muscles take to come up, so no get-up is longer. A hand goes 22 cm in the first 0.3 s
 for 33 (the median of 155 get-ups); R2's gate holds on six seeds (300 of 300 stand, 285 at the first attempt for 284, 4 to 6% of
-attempts given up for 6 to 7); pressed with 300 N 95 of 150 stand under the press, as today. Three films with the owner. Not in it: the
+attempts given up for 6 to 7); pressed with 300 N 95 of 150 stand under the press, as today. **But by a measure made for it (the largest
+change of a hand's velocity from one frame to the next in the first 0.6 s) its jerk is today's, 67 m/s² for 70: it delays the arms and does
+not soften them. A second trial does, the design above as written:** the same order of the parts over 1.2 s with the clip's clock waiting as
+long (`getup.ease_s` and `getup.start_order_s` 1.2): a hand's 36 m/s² for 70 and 1.67 m/s for 2.66, a foot's 20 for 48 and 0.54 m/s for
+2.11; a get-up takes 3.8 s for 3.2 (the bound 4.2); R2's gate holds on six seeds (300 of 300, 283 first for 284, 5 to 7% given up).
+Six films with the owner (`docs/testing.md`, "L6: the jerk as a figure"). The second trial is not ready to switch on: with it nine
+scenarios of the suite fail (most are scripts timed to today's get-up) and an upper arm's target steps 139 and 167 degrees in two
+get-ups that are held or struck. Not in either: the
 start from a side and the roll's, a bound on a limb's speed. Found on the way: half of all attempts given up on the stand are given up at
 their first tick, the pelvis beyond `getup.lost_cm` from every start the matcher may choose: bodies that fell onto the table (seven of 300 falls; six hang over the tabletop with their feet on the floor; M4's support from a thing, FR-63; not this part).
 

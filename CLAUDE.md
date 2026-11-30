@@ -74,7 +74,10 @@ offered); L6's measure (`control.get_up.first_seconds`); nine scenarios that swi
 rule for it at 0 (`balance.step_ease_tilt_deg_per_s`: 352 N*m for 439, and 407 for 457 on the flat hands); a shove spread over a tenth of a
 second counted whole for L2's step, at 0 (`balance.chosen_step_push`: the matrix of pushes over time then passes decision 96's row; the suite 278 of 279, baseline
 `night_push`); L6's step 2 begun at 0 (`getup.start_order`: the get-up's start crossed part by part, a hand's 22 cm in the first 0.3 s for 33,
-R2's gate held on six seeds; the suite 279 of 280, baseline `night_order`). Thirty-two rows wait for the owner: `docs/recon/window6_plan.md`, "For the
+R2's gate held on six seeds; by a measure of the jerk itself made that morning, the largest change of a hand's velocity from one frame to the
+next in the first 0.6 s, that trial leaves the jerk as it is, 67 m/s2 for 70, and the plan's own design, the gathering over 1.2 s with the
+clip's clock waiting, `getup.ease_s` and `getup.start_order_s` 1.2, halves it for 0.6 s more of every get-up, with nine scenarios of the suite
+to put right before it can go on; the suite 280 of 281, baseline `night_gather`). Thirty-two rows wait for the owner: `docs/recon/window6_plan.md`, "For the
 owner's look".
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,

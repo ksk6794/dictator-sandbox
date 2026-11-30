@@ -9827,6 +9827,60 @@ than a tenth of the whole now; (4) after a roll the clip's clock runs from its f
 angles for 0.24 s would lag a clip that plays: a start that follows a roll is not ordered; (5) the switch does nothing with
 `getup.start_blend_s` 0: in the tuning's README. Then every figure above again.
 
+**L6: the jerk as a figure, and a second trial that halves it** (30 November, 05:25 to 05:47; the measure read only, all 280 hashes
+of `night_order`; `Saved\Matrix\getup_seeds\l6_jerk_today`, `l6_order`, `l6_gather09`, `l6_gather12`, `l6_gather12_456`,
+`l6_gather12_press`, `_hold1`, `_hold2`, `Saved\Sweeps\l6_jerk`, `Saved\Checks\gather12`). The reader's caution above was right, and a
+measure was made for it: a run now lists, for the first 0.6 s of every get-up (the time the muscles take to come up, before the
+clip's own rise), the fastest a hand and a foot went and the largest change of a hand's and a foot's velocity from one frame to
+the next over the frame's time (`control.get_up.first_seconds`: `hand_mps_06`, `foot_mps_06`, `hand_accel_06_mps2`,
+`foot_accel_06_mps2`). On the stand's three seeds (about 155 get-ups each):
+
+| The first 0.6 s of a get-up: median (90th percentile) | A hand's fastest | A hand's largest change of velocity | A foot's fastest | A foot's change | A hand in the first 0.3 s | The first second whole: hand, foot |
+| --- | --- | --- | --- | --- | --- | --- |
+| Today | 2.66 m/s (4.89) | 70 m/s² (174) | 2.11 m/s (3.76) | 48 m/s² (156) | 33 cm (55) | 2.77, 2.26 m/s |
+| The first trial: part by part within 0.6 s (`getup.start_order` 1) | 2.53 (4.78) | 67 (169) | 1.88 (3.82) | 41 (128) | 22 (47) | 2.68, 2.19 |
+| The gathering over 0.9 s (`start_order` 1, `ease_s` 0.9, `start_order_s` 0.9) | 2.18 (4.38) | 45 (127) | 1.05 (3.10) | 23 (98) | 8 (38) | 2.27, 1.72 |
+| **The second trial: the gathering over 1.2 s** (`start_order` 1, `ease_s` 1.2, `start_order_s` 1.2) | **1.67** (4.45) | **36** (129) | **0.54** (2.96) | **20** (92) | 9 (36) | 2.08, 1.31 |
+
+So the first trial delays the arms and does not soften them: by the figure its jerk is today's. What softens the start is
+time: the plan's own design, the body gathering itself part by part over about a second while the clip's clock waits (the clock
+waits for `getup.ease_s`, so the two values go together). On six get-ups of the suite, one change at a time
+(`Saved\Sweeps\l6_jerk`): the whole pose over 0.6 s by one share (`start_blend_s` 0.6) brings a hand to 0.92 m/s in the median
+but not at its most (5.25); the muscles' rise alone over 1.2 s (`ease_s`) changes little (2.25 m/s, 49 m/s²); the carry's spring
+halved or its cap halved changes nothing; the gathering over 1.2 s has every one of the six under 1 m/s (0.79 in the median,
+0.93 at most; 9 m/s², 15 at most), which is C49's proposed bound.
+
+| The second trial against R2's gate | Today | The gathering over 1.2 s |
+| --- | --- | --- |
+| The stand, seeds 1 to 3 | 150 of 150, 143 first, 6.8% of attempts given up | 150 of 150, 142 first, 6.8% |
+| The stand, seeds 4 to 6 | 150 of 150, 141 first, 5.6% | 150 of 150, 141 first, 5.0% |
+| A pose held over 1 s | none on seeds 1 to 3, one of 2.98 s on seeds 4 to 6 | one of 2.98 s on each set of seeds |
+| From the first attempt to standing (seed 1, the median) | 3.20 s | 3.80 s (the gate's and C21's bound is 4.2); 3.50 s with 0.9 s |
+| The assist's share while getting up | 1.12 and 1.15 | 1.01 and 1.03 |
+| Pressed with 300 N | 149 in the end, 95 under the press, 90 first | 148, 95, 85 |
+| One hand on the chest; two | 146 in the end, 32 pull free; 149, none | 146, 40 (the criterion 20 to 60); 147, one |
+| The suite; the scorecard, quick | 279 of 280; 5 within, 11 outside | 271 of 281: nine more fail (below), 109 scenarios with other hashes; the same |
+
+**The second trial is not one yes: with it nine scenarios of the suite fail and two targets step far** (`Saved\Suites\checks_gather12`).
+Five are scripts timed to the phases of today's get-up, whose hands now come 0.6 s early (`getup_drag_ankles_sit`,
+`getup_drag_ankles_crouch`, `getup_pull_arm_in_sit`, `getup_pull_arm_yield_sit`, `struggle_phase_hold`: a grip that closes on
+nothing, a phase not yet reached) and one a command that is now taken where it was refused (`command_give_hand_risen_refused`:
+the body is not yet risen at the script's time); two are bounds set for the first trial and today's start
+(`getup_start_part_by_part`, `getup_first_second_measured`: a hand's 4 cm in 0.3 s is under their least); and two are a
+head lowered a little fast in a cover while rising (`protect_hit_rising_head`, `_legs`: 2.07 and 2.15 m/s for the bound's
+2.0). And not a failure of any scenario but over decision 15's bound: an upper arm's target steps 167 degrees in
+`getup_drag_wrists_sit` (34 today) and 139 in `getup_phase_crouch_hit`, at the moment a hand takes hold or a blow lands in
+the longer start: not looked into. So the second trial is a direction with its figures, and its own step of work comes
+before it can be switched on: the scripts timed again, the two steps found, the head's lowering.
+
+The gathering over 0.9 s gave 139 first attempts and 8.5% given up on seeds 1 to 3: no better than 1.2 s by the gate and less
+by the jerk; not pursued. Three more films of two halves, today and the gathering over 1.2 s, on L6's page as films 4 to 6
+(https://claude.ai/artifact/4cmswVEcKFAbsgkExdFf34; the first trial's three rendered again so that every caption has the new measure). Scenario
+`getup_gathers_over_a_second` switches the three values on for itself and holds a hand under 1 m/s and its change of velocity
+under 20 m/s² in the first 0.6 s (0.81 and 9.5; 1.81 and 24.4 on today's start of the same body): the suite 280 of 281, baseline
+`night_gather`. Nothing switched on: the owner's eye on films 1 to 6 (row 31). Not done for the second trial: its code read by
+someone else (it is the first trial's code with two values), the start after a roll (not ordered, and its clock does not wait).
+
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).
 (1) The 0.15 s in which a palm's turn is taken out had no owner: the hold's flag was cleared and the arm not yet "being let
