@@ -10047,6 +10047,12 @@ Baseline `d130_tilt`.
 
 Baseline `d129_flat`. C16 by blows is a 90th percentile over the falls whose head meets the floor: 7 of 8 now, 5 before.
 
+**The shove counted whole switched on (decision 144)**: `balance.chosen_step_push` 1, `push_chest_30_over_tenth_steps` without its console
+event. The same check set (249 s): the suite 280 of 281 with 278 of `d129_flat`'s hashes and three changed (`fear_threat_rises`,
+`legs_phase_hold`, `perceive_hand_front`); the push matrix, the knockdowns, the stand on three seeds, the grab's pulls and the quick
+scorecard as on `d129_flat`. The matrices of pushes over time (`Tools\push-matrix.ps1 -PushSeconds 0.1` and `0.05`, `-Rules l2`):
+160 of 160 each (`Saved\Matrix\push_d144_01` and `Saved\Matrix\push_d144_005`). Baseline `d144_push`.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

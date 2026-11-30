@@ -357,7 +357,7 @@
     "chosen_step_shift_max_s": 0.05,
     "chosen_step_wait_s": 0.055,
     "chosen_step_carry": 0,
-    "chosen_step_push": 0,
+    "chosen_step_push": 1,
     "straight_step_foot": 2,
     "follow_step": 1,
     "follow_wait_s": 0.1,
