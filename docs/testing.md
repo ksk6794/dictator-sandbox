@@ -9758,6 +9758,52 @@ right it steps back and stands. Scenario `push_chest_30_over_tenth_steps` switch
 to three steps, standing; no step without the switch, seen to fail): the suite 278 of 279, baseline `night_push`. Not
 switched on: the owner's (row 29).
 
+*Its code read by someone who did not write it* (04:08 to 04:14; commit `29449ca`): with the switch at 0 nothing changes. With
+it on, put right in `2fbcd5c`: "a new contact" was a flag set where the sum begins anew, and the sum begins anew on every
+frame that is not on the upper trunk or the face, so a hand that brushed a forearm first was never counted whole: a
+contact's start is kept as a time now; and with `reactions.second_blow_within_s` above 0 (it is 0) one long shove could
+have been two blows: a second blow is one of another contact. Kept as they are and written in the code: whatever simulated
+thing touches counts (the player's capsule too); a light touch within 0.15 s before the shove uses the window up; a shove
+spread over more than about 0.18 s stays under the threshold. The matrices of pushes over 0.05 and 0.1 s run again on the
+corrected code: 160 of 160 both.
+
+**L6, step 2: the get-up's start crossed part by part, a first trial, built at 0** (30 November, 04:12 to 04:44;
+`getup.start_order` with `start_order_s` 0.6, `start_arms_at` 0.15, `start_legs_at` 0.4, `start_part_share` 0.6; with the
+switch at 0 all 279 hashes of `night_push`; read: falls and the get-up). Today the whole pose crosses from the body's own
+to the clip's first by one share over 0.3 s, and the carry's targets with it: the owner's "bends its arms to a right angle
+with a jerk, as if an animation is switched on". With the switch each bone and each carried body crosses by its own part's
+share: the trunk and the head over the first 0.36 s, the arms from 0.09 to 0.45 s, the legs from 0.24 to 0.6 s; the whole
+takes 0.6 s, which is the time the muscles and the pull take to come up anyway (`getup.ease_s`), so the clip's clock waits
+no longer than it does and a get-up is as long as today.
+
+| | Today | `getup.start_order` 1 |
+| --- | --- | --- |
+| The stand, seeds 1 to 3 (`Saved\Matrix\getup_seeds\l6_order`) | 150 of 150, 143 first, 6.8% of attempts given up, none held a pose over 1 s | 150 of 150, 142 first, 6.2%, none |
+| The stand, seeds 4 to 6 (`l6_order456`) | 150 of 150, 141 first, 5.6%, one pose held 2.98 s | 150 of 150, 141 first, 5.0%, none |
+| A hand in the first 0.3 s of a get-up, seeds 1 to 3: median, 90th percentile | 33 and 55 cm | **22 and 47 cm** |
+| The fastest hand and foot in the whole first second (median) | 2.77 and 2.26 m/s | 2.68 and 2.16 m/s: the clip's own rise, not the start |
+| Six get-ups of the suite, a hand in the first 0.3 s (`Saved\Sweeps\l6_order_one`) | 30, 30, 38, 22, 20, 19 cm | 14, 14, 8, 8, 9, 9 cm; each as long as today (3.20 and 2.43 s), one attempt |
+| Pressed with 300 N, three seeds (`l6_order_press`) | 149 stand in the end, 95 under the press, 90 first | 148, **87**, 81 |
+| One hand on the chest (`l6_order_hold1`); two (`l6_order_hold2`) | 146 in the end, 32 pull free; 149, none | 148, 37 (the criterion 20 to 60); 148, none |
+| The suite; the scorecard, quick; the knockdowns (`Saved\Checks\order1`) | 278 of 279; 5 within, 11 outside; 8 of 8 | 278 of 279 with 108 scenarios of other hashes; the same; 8 of 8; C25's largest step of a target 89.1 degrees for 94.1 |
+
+*What the first run of it showed, and its cause by one change at a time.* The first stand with it gave 11.7% of attempts
+given up on seeds 1 to 3 and 18.0% on seeds 4 to 6 (one body of 150 did not stand), all of the surplus the same kind: "the
+pelvis is 71 cm from where the clip has it", given up at the attempt's first tick, again and again in the same few runs (10
+times in one). That attempt exists today (6 of today's 11 given-up attempts on seeds 1 to 3 are it): the matcher's best start
+lies beyond `getup.lost_cm` and the get-up's own rule gives it up at once. What gets today's body out of it is the layer that
+is let go: it goes on crossing toward the clip's pose while its weight fades, which moves the body a little, and the next
+match is another. Tried one at a time: a layer let go crossing by one share again, with the ordered start's pace (0.6 s):
+16.7% on seeds 4 to 6, no better; that and the start's own pace (0.3 s): 5.0%, as today's 5.6. So it is the pace of a
+released layer's cross, with the single share (the pace alone, by part, was not tried). The defect under it is not repaired and is the next thing here:
+a start the get-up's own rule gives up at its first tick should not be begun (it is half of all attempts given up).
+
+Three films of two halves, on a page for the owner (https://claude.ai/artifact/4cmswVEcKFAbsgkExdFf34: from the back, from the front, after a fall to a side; a film
+begins a tenth of a second before the get-up). Scenario `getup_start_part_by_part` switches it on for itself: one attempt,
+standing, a hand's 13.5 cm in the first 0.3 s held under 20 (30.4 without the switch, seen to fail): the suite 279 of 280,
+baseline `night_order`. Not in the trial: the start from a side and the roll's (step 3), a bound on each hand's and foot's
+speed, the clip's clock waiting for the gathering. Not switched on: the owner's (row 31).
+
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).
 (1) The 0.15 s in which a palm's turn is taken out had no owner: the hold's flag was cleared and the arm not yet "being let
