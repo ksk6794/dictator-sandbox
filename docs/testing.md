@@ -10528,3 +10528,21 @@ the back of the head, and `cover_head_both_s`. Runs: `Saved\Sweeps\l3r_head1` to
 The suite with the switch at 0: 281 of 282; against `d163_fr67` the eight scenarios of decision 164 and one new, `palm_cover_head_lying`
 (both palms in contact 1.0 s or more, the elbows 50 cm or less on the mean, the step and the jump bounds); baseline `l3r_head`.
 
+### The rest of L3: the legs while the palms come on (decision 166; 30 November, 19:39 to 19:44)
+
+A new measure, read only: each step's `cross_cm` (the landed foot beyond the other foot across the line from the right hip to the left;
+positive is across), and `control.steps_crossed` and `control.step_cross_max_cm`. The family of 48 second blows of 29 November
+(`docs/recon/living/make_l3r_family.py`, read by `l3r_family_read.py`; `Saved\Sweeps\l3r_fam1`), on the new body, the palm's hold off and on:
+
+| | Off | On (held by contact) |
+| --- | --- | --- |
+| Falls | 0 | 0 |
+| Steps over the 48 | 208 | 193 (more in 9, by one or two; fewer in 17) |
+| Steps across the other foot | 1 | 0 (the nearest: 1.9 cm apart, the face then 50 N·s into the belly at 4.8 s, 8 steps for 6) |
+| `effector_hit_head` | one step, up | one step, up |
+| The film's pair (the face, then 50 N·s into the belly 1.2 s later) | 4 steps, none across | 4 steps, none across, both palms on the belly |
+
+On 29 November, on the old body with the first palm, the same family gave 157 steps off and 159 on with one fall, and the film's pair six
+steps for four. Two scenarios of the suite hold it now: `palm_face_then_belly` (the pair; five steps at most, none across, the belly held)
+and `palm_hit_head_stands`. The suite 283 of 284; against `l3r_head` no hash moved, two new.
+

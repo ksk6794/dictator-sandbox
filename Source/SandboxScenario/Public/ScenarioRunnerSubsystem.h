@@ -400,6 +400,11 @@ private:
 		double LandTimeS = 0.0;
 		double LengthCm = 0.0;
 		double DirectionDeg = 0.0;
+		/**
+		 * The rest of L3 (decision 135, read only): how far the landed foot stands beyond the other foot, across the line of the hips
+		 * (from the right hip to the left): positive is a step across the other foot, the feet crossed; a stance of feet apart is negative.
+		 */
+		double CrossCm = 0.0;
 	};
 	TArray<FStep> Steps;
 	int32 FootLifts = 0;

@@ -2124,6 +2124,16 @@ void UScenarioRunnerSubsystem::TrackFeet(const USandboxBodyController& Controlle
 				Step.LandTimeS = TimeS;
 				Step.LengthCm = Way.Size2D();
 				Step.DirectionDeg = FMath::Fmod(FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)) + 360.0, 360.0);
+				// Across the hips' line: the left foot to the right of the right foot, or the right to the left of the left.
+				const FBodyInstance* Other = Mesh.GetBodyInstance(Feet[1 - Side]);
+				const FBodyInstance* HipLeft = Mesh.GetBodyInstance(FName(TEXT("thigh_l")));
+				const FBodyInstance* HipRight = Mesh.GetBodyInstance(FName(TEXT("thigh_r")));
+				if (Other && HipLeft && HipRight && Other->IsValidBodyInstance() && HipLeft->IsValidBodyInstance() && HipRight->IsValidBodyInstance())
+				{
+					const FVector LeftWay = (HipLeft->GetUnrealWorldTransform().GetLocation() - HipRight->GetUnrealWorldTransform().GetLocation()).GetSafeNormal2D();
+					const double Beyond = FVector::DotProduct(Location - Other->GetUnrealWorldTransform().GetLocation(), LeftWay);
+					Step.CrossCm = Feet[Side].ToString().EndsWith(TEXT("_l")) ? -Beyond : Beyond;
+				}
 			}
 		}
 		if (bStanding)
@@ -3132,9 +3142,22 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetNumberField(TEXT("land_t"), Step.LandTimeS);
 			Entry->SetNumberField(TEXT("length_cm"), Step.LengthCm);
 			Entry->SetNumberField(TEXT("direction_deg"), Step.DirectionDeg);
+			Entry->SetNumberField(TEXT("cross_cm"), Step.CrossCm);
 			StepsJson.Add(MakeShared<FJsonValueObject>(Entry));
 		}
 		ControlJson->SetArrayField(TEXT("steps"), StepsJson);
+		{
+			// Decision 135: steps that landed across the other foot, and the furthest across (cm; the least apart when none crossed).
+			int32 Crossed = 0;
+			double CrossMax = Steps.Num() > 0 ? -TNumericLimits<double>::Max() : 0.0;
+			for (const FStep& Step : Steps)
+			{
+				Crossed += Step.CrossCm > 0.0 ? 1 : 0;
+				CrossMax = FMath::Max(CrossMax, Step.CrossCm);
+			}
+			ControlJson->SetNumberField(TEXT("steps_crossed"), Crossed);
+			ControlJson->SetNumberField(TEXT("step_cross_max_cm"), CrossMax);
+		}
 		ControlJson->SetNumberField(TEXT("step_count"), Steps.Num());
 		ControlJson->SetNumberField(TEXT("foot_lifts"), FootLifts);
 
