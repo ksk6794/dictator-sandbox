@@ -10710,7 +10710,7 @@ fall; a sign is done with in the tick the body stands (a hit in the next tick be
 fall's sense (`control.fall.sense`, R3's read-only measure) is of the fall from when it is called; the curl (off) would read the
 blow before. With every new value at 0 all 291 hashes of `fr62_on`; 68 unit tests.
 
-**L5's values found, and what holds them back** (30 November, 21:55 to 22:21). Renamed: `fall.back_plain` is `fall.plain_falls`, and
+**L5's values found, and what holds them back** (30 November, 21:55 to 22:21). Renamed: the switch first called back_plain is `fall.plain_falls`, and
 it covers the head too and the fall of a knockdown by the head (L5's plan leaves both as they are): a fall mostly backward or a
 knockdown keeps today's catch, arms, neck and head and no turn. The neck (`fall.head`) had been left on for the falls backward, and
 it moved FR-62's two falls backward at a wall off their marks (the palm on the head 0.16 s of a hold for 0.57; the head 2.96 m/s
