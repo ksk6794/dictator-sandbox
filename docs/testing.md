@@ -10205,7 +10205,22 @@ low after the step with the pelvis at its height, and not back within 0.5 cm in 
 in 1.6 s, and in 0.6 to 1.8 s after the other steps of L2; but over the whole set five scenarios fail (`effector_hit_head`,
 `effector_push_chest_falls`, `getup_phase_sit_hit`, `hit_chest_200_side_falls`, `palm_cover_trunk_lying`) and one knockdown rests
 5.86 s (`Saved\Checks\upright1`): those values are every glide's. A rule of its own for the glide that begins as a stagger ends is
-the narrower way; not built.
+the narrower way.
+
+**The narrower rule, built at 0 (decision 151)**: `balance.settle_follow_s`, the time the anchors of pelvis, chest and head glide over
+the new support in when a stagger ends, whatever room the support leaves (0: as every glide). With it at 0 all 281 hashes of
+`d149_two`. The centre of mass's height against before the blow (`Saved\Sweeps\upright2`, scratch `height_read.py`):
+
+| | Today: back within 0.5 cm | 0.25 s | 0.5 s | 0.8 s |
+| --- | --- | --- | --- | --- |
+| The thigh from the front, 60 N*s | never (1.2 cm low at 4 s) | 2.5 s after the blow | 2.5 s | 2.5 s |
+| The shin, 59 N*s | 2.8 s | 2.5 s | 2.6 s | 2.8 s |
+| The chest, 30 and 80; the back, 40; two blows | 0.7 to 1.9 s | the same | the same | the same |
+
+At 0.25 s (`Saved\Checks\upright2`): the suite 280 of 281 with 161 scenarios other than `d149_two` (nearly every get-up ends with a
+regrouping step, which is a stagger; and every step of L2), all passing; the push matrix of blows and of pushes over 0.1 s 160 of 160;
+the knockdowns 8 of 8; the stand on three seeds 150 of 150 with 141 at the first attempt; the grab's pulls 93 of 93; the quick
+scorecard as `d149_two`. Film: `Saved\Films\l2c_thigh_upright\pair.mp4` (the owner's film 6, `au_hit_thigh_front_60`).
 
 ## Known behaviour of the stock mannequin
 

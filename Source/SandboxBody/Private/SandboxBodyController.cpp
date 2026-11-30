@@ -5526,6 +5526,13 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 			Assist.FollowFrom = Now;
 			Assist.FollowElapsedS = 0.0;
 			Assist.FollowS = GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation());
+			// Decision 115: after a stagger, over balance.settle_follow_s when it is set, whatever room the support leaves. (Bounded
+			// by balance.anchor_room_share, the anchors took a body that had stepped back from a blow into its thigh five seconds
+			// to come upright over its new feet: "it stands leaning slightly forward". Every glide that fast made five scenarios fail.)
+			if (OldState == ESandboxBodyState::Stagger && Tuning.Balance.SettleFollowS > 0.0)
+			{
+				Assist.FollowS = Tuning.Balance.SettleFollowS;
+			}
 			Assist.Target = Now;
 			SetAssistTarget(Assist);
 			if (Assist.Slot == EAssistSlot::Pelvis)

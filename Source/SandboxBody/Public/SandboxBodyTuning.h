@@ -462,6 +462,8 @@ struct FSandboxBalanceTuning
 	double FollowShiftMinS = 0.0;
 	/** 1: a blow that chooses a step while the body staggers from a chosen step, no foot in the air, is answered by a step of its own (decision 124). */
 	double ChosenStepAgain = 0.0;
+	/** After a stagger the anchors of pelvis, chest and head glide over the new support in this long, whatever room it leaves (0: as every glide). s. */
+	double SettleFollowS = 0.0;
 	/**
 	 * 1: the chosen step's sum counts the whole of what a new contact brings in its first window (thresholds.flinch_window_s),
 	 * its pressure too: a shove of 30 N*s spread over a tenth of a second is stepped off as a blow of 30 is. 0: the hit alone,

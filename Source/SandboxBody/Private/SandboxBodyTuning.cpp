@@ -384,6 +384,7 @@ namespace
 		Visitor(FString(TEXT("balance.follow_quick_fore_aft_cm")), Tuning.Balance.FollowQuickForeAftCm);
 		Visitor(FString(TEXT("balance.follow_shift_min_s")), Tuning.Balance.FollowShiftMinS);
 		Visitor(FString(TEXT("balance.chosen_step_again")), Tuning.Balance.ChosenStepAgain);
+		Visitor(FString(TEXT("balance.settle_follow_s")), Tuning.Balance.SettleFollowS);
 		Visitor(FString(TEXT("balance.chosen_step_hold_back_s")), Tuning.Balance.ChosenStepHoldBackS);
 		Visitor(FString(TEXT("balance.chosen_step_push")), Tuning.Balance.ChosenStepPush);
 		Visitor(FString(TEXT("balance.follow_quick_s")), Tuning.Balance.FollowQuickS);
@@ -1294,6 +1295,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.FollowQuickForeAftCm, 100.0, TEXT("balance"), TEXT("follow_quick_fore_aft_cm"), OutError) ||
 		!CheckRange(Balance.FollowShiftMinS, 2.0, TEXT("balance"), TEXT("follow_shift_min_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepAgain, 1.0, TEXT("balance"), TEXT("chosen_step_again"), OutError) ||
+		!CheckRange(Balance.SettleFollowS, 5.0, TEXT("balance"), TEXT("settle_follow_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepHoldBackS, 3.0, TEXT("balance"), TEXT("chosen_step_hold_back_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepPush, 1.0, TEXT("balance"), TEXT("chosen_step_push"), OutError) ||
 		!CheckRange(Balance.FollowQuickS, 2.0, TEXT("balance"), TEXT("follow_quick_s"), OutError) ||
