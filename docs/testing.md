@@ -10164,6 +10164,26 @@ body's speed (with the blows 0.55 s apart, seven steps). Film: `Saved\Films\l2c_
 
 **Switched on by the owner's yes (decision 149)**: the same check set and both matrices of pushes over time as with the switch above; `legs_two_chest_stands` alone other than `d148_catch`. Baseline `d149_two`.
 
+### The steps at 80 N*s against decisions 127 and 128, read after decision 149 (30 November, 12:45 to 13:05)
+
+The bound (decision 127): at 80 N*s into the chest and the pelvis, from every side, one or two steps and the body stops; at 30 N*s
+on the head one step and the follow (128). The push matrix on `d149_two` (`Saved\Matrix\push`), steps for balance (the recovery steps
+less the follows) and all steps the run made:
+
+| Cell | 0 (to the left) | 45 | 90 (forward) | 135 | 180 (to the right) | 225 | 270 (back) | 315 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| The chest, 80 N*s | 4 / 5 | 1 / 3 | 3 / 5 | 1 / 3 | 2 / 5 | 3 / 3 | 1 / 3 | 3 / 4 |
+| The pelvis, 80 N*s | 3 / 5 | 1 / 2 | 4 / 8 | 1 / 2 | 5 / 6 | 1 / 2 | 3 / 3 | 1 / 4 |
+| The head, 30 N*s | 1 / 2 | 0 | 0 | 0 | 1 / 2 | 2 / 5 | 1 / 2 | 2 / 5 |
+
+Decision 148's and 149's switches change none of these (they act on chosen steps; a step at 80 N*s is needed). The logs of the worst
+cells: the first step is cut to the step's reach (45 to 60 cm) and lands short of the capture point; the slow follow is given up for
+a needed step; the next steps go round the other foot or across it, again cut to the reach (the pelvis pushed to the right: 43, 60, 32 and
+60 cm in 0.8 s). *Tried:* the quick follow that catches after a needed step as well (`follow_quick_needed`, built and taken out:
+`Saved\Sweeps\m80a`, with the speed it asks for at 0.2, 0.4 and 0.6 m/s): no cell changes but three, each by one step more; a body
+going 1 m/s gives its follow up for a needed step before it can lift. What is left is the step that is needed itself: its length
+and its time against a body going 1 m/s, and the steps across. For the owner: whether that is done now or with the soft legs.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
