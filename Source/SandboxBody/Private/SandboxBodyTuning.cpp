@@ -208,6 +208,12 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_behind_elbow_out")), Tuning.Behaviour.PalmBehindElbowOut);
 		Visitor(FString(TEXT("behaviour.palm_behind_elbow_up")), Tuning.Behaviour.PalmBehindElbowUp);
 		Visitor(FString(TEXT("behaviour.palm_behind_elbow_fore")), Tuning.Behaviour.PalmBehindElbowFore);
+		Visitor(FString(TEXT("behaviour.cover_head_palms")), Tuning.Behaviour.CoverHeadPalms);
+		Visitor(FString(TEXT("behaviour.cover_head_spread_cm")), Tuning.Behaviour.CoverHeadSpreadCm);
+		Visitor(FString(TEXT("behaviour.cover_head_floor_share")), Tuning.Behaviour.CoverHeadFloorShare);
+		Visitor(FString(TEXT("behaviour.palm_head_elbow_out")), Tuning.Behaviour.PalmHeadElbowOut);
+		Visitor(FString(TEXT("behaviour.palm_head_elbow_up")), Tuning.Behaviour.PalmHeadElbowUp);
+		Visitor(FString(TEXT("behaviour.palm_head_elbow_fore")), Tuning.Behaviour.PalmHeadElbowFore);
 		Visitor(FString(TEXT("behaviour.palm_turn_out_s")), Tuning.Behaviour.PalmTurnOutS);
 		Visitor(FString(TEXT("behaviour.palm_aim_fade_from_deg")), Tuning.Behaviour.PalmAimFadeFromDeg);
 		Visitor(FString(TEXT("behaviour.palm_aim_fade_to_deg")), Tuning.Behaviour.PalmAimFadeToDeg);
@@ -946,6 +952,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmApproachNearCm, 40.0, TEXT("behaviour"), TEXT("palm_approach_near_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachMaxS, 5.0, TEXT("behaviour"), TEXT("palm_approach_max_s"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachInS, 2.0, TEXT("behaviour"), TEXT("palm_approach_in_s"), OutError) ||
+		!CheckRange(Behaviour.CoverHeadSpreadCm, 20.0, TEXT("behaviour"), TEXT("cover_head_spread_cm"), OutError) ||
+		!CheckRange(Behaviour.CoverHeadFloorShare, 1.0, TEXT("behaviour"), TEXT("cover_head_floor_share"), OutError) ||
 		!CheckRange(Behaviour.PalmTurnOutS, 2.0, TEXT("behaviour"), TEXT("palm_turn_out_s"), OutError) ||
 		!CheckRange(Behaviour.PalmAimFadeFromDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_from_deg"), OutError) ||
 		!CheckRange(Behaviour.PalmAimFadeToDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_to_deg"), OutError) ||

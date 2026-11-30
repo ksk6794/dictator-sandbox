@@ -3322,6 +3322,12 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("palm_holds"), Behaviour.PalmHolds);
 			BehaviourJson->SetNumberField(TEXT("cover_palm_holds"), Behaviour.CoverPalmHolds);
 			BehaviourJson->SetNumberField(TEXT("cover_palm_hands"), Behaviour.CoverPalmHands);
+			BehaviourJson->SetNumberField(TEXT("cover_head_both_s"), Behaviour.CoverHeadBothS);
+			if (Behaviour.CoverHeadElbowGapMeanCm >= 0.0)
+			{
+				BehaviourJson->SetNumberField(TEXT("cover_head_elbow_gap_mean_cm"), Behaviour.CoverHeadElbowGapMeanCm);
+				BehaviourJson->SetNumberField(TEXT("cover_head_elbow_gap_min_cm"), Behaviour.CoverHeadElbowGapMinCm);
+			}
 			BehaviourJson->SetNumberField(TEXT("fall_hurts"), Behaviour.FallHurts);
 			BehaviourJson->SetNumberField(TEXT("fall_hurt_max_mps"), Behaviour.FallHurtMaxMps);
 			BehaviourJson->SetNumberField(TEXT("knockdown_face_holds"), Behaviour.KnockdownFaceHolds);

@@ -167,6 +167,10 @@ struct FSandboxBehaviourView
 	/** L3, C43 (behaviour.cover_palms): covers on the floor over which palms were laid on the struck place (a count), and how many palms in the last. */
 	int32 CoverPalmHolds = 0;
 	int32 CoverPalmHands = 0;
+	/** Decision 139 (behaviour.cover_head_palms): while both palms hold the back of a covered head, the elbows' distance, the mean and the least (cm; -1: never). */
+	double CoverHeadElbowGapMeanCm = -1.0;
+	double CoverHeadElbowGapMinCm = -1.0;
+	double CoverHeadBothS = 0.0;
 	/** L3, FR-62 (behaviour.fall_hurt): heads that met the world hard enough in a fall to be held after it (a count), and the fastest of them (m/s). */
 	int32 FallHurts = 0;
 	double FallHurtMaxMps = 0.0;
@@ -2048,6 +2052,8 @@ private:
 		bool bOn = false;
 		bool bPlaced = false;
 		bool bBehind = false;
+		/** Decision 139: a palm on the back of a covered head, its elbow forward and in before the face (behaviour.palm_head_elbow_*). */
+		bool bHeadCover = false;
 		/** Whether the place is above the shoulder (taken as the hand is placed): the elbow then hangs before the chest, not by the side. */
 		bool bHigh = false;
 		FName Bone;
@@ -2100,7 +2106,7 @@ private:
 	FVector FaceHoldOutLocal = FVector::ZeroVector;
 	/** The point of a body's surface that faces FromWay near a point (read only), and the way out of the surface there. */
 	bool FindSurface(const FBodyInstance& Body, const FVector& NearCm, const FVector& FromWay, FVector& OutPointCm, FVector& OutWay) const;
-	void StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind);
+	void StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind, bool bHeadCover = false);
 	/** Places or moves a palm that was started; false when it cannot be (the hold is then let go by its user). */
 	bool UpdatePalm(int32 Side, double DeltaTime);
 	void ReleasePalm(int32 Side);

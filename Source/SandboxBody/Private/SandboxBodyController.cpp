@@ -3185,7 +3185,26 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 		}
 	}
 	bCoverPalmsOn = false;
-	if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place != ECoverPlace::Head)
+	if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place == ECoverPlace::Head && Tuning.Behaviour.CoverHeadPalms > 0.5)
+	{
+		// Decision 139: both palms together on the back of the head, the elbows before the face. The back of the head is the head's
+		// surface seen from behind the trunk's own front; not when it faces the floor (the hands would go under the head).
+		const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
+		FVector Up;
+		FVector Front;
+		FVector On;
+		FVector Out;
+		if (Head && Head->IsValidBodyInstance() && TrunkOwnWays(Up, Front) && FindSurface(*Head, Head->GetCOMPosition(), -Front, On, Out) &&
+			Out.Z > -Tuning.Behaviour.CoverHeadFloorShare)
+		{
+			const FTransform HeadNow = Head->GetUnrealWorldTransform();
+			CoverPalmBone = Tuning.Rig.Head;
+			CoverPalmPointLocal = HeadNow.InverseTransformPositionNoScale(On);
+			CoverPalmOutLocal = HeadNow.InverseTransformVectorNoScale(Out);
+			bCoverPalmsWanted = true;
+		}
+	}
+	else if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place != ECoverPlace::Head)
 	{
 		const FBodyInstance* Struck = Mesh->GetBodyInstance(Bone);
 		FVector Up;
@@ -9657,12 +9676,13 @@ bool USandboxBodyController::IsArmHeld(int32 Side) const
 	return false;
 }
 
-void USandboxBodyController::StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind)
+void USandboxBodyController::StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind, bool bHeadCover)
 {
 	FPalmHold& Hold = PalmRun[Side];
 	Hold = FPalmHold();
 	Hold.bOn = true;
 	Hold.bBehind = bBehind;
+	Hold.bHeadCover = bHeadCover;
 	Hold.Bone = Bone;
 	Hold.PointLocal = PointLocal;
 	Hold.OutLocal = OutLocal;
@@ -9729,12 +9749,16 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	// and its fingers toward the ear. Reached from below the shoulder, the wrist would be 15 cm from it, a fold the elbow cannot make.)
 	// (The back of the head: out, up and forward by behaviour.palm_behind_elbow_*; decision 133: up and out, the forearm lay across the
 	// back of the head and the fingers stood out past the far ear.)
-	const FVector ElbowAbout = Shoulder + (Hold.bBehind ? (Outward * Life.PalmBehindElbowOut + UpWay * Life.PalmBehindElbowUp + Ahead * Life.PalmBehindElbowFore).GetSafeNormal()
+	// (A covered head's elbows: in the trunk's own frame, which for a body that lies is not the mesh's: given in the mesh's, the elbows of
+	// a body on its back went out to the sides of the head, not up before the face.)
+	const FVector HeadElbowWay = (Outward * Life.PalmHeadElbowOut + UpWay * Life.PalmHeadElbowUp + Ahead * Life.PalmHeadElbowFore).GetSafeNormal();
+	const FVector ElbowAbout = Shoulder + (Hold.bHeadCover ? HeadElbowWay
+		: Hold.bBehind ? (Outward * Life.PalmBehindElbowOut + UpWay * Life.PalmBehindElbowUp + Ahead * Life.PalmBehindElbowFore).GetSafeNormal()
 		: Hold.bHigh ? Outward * 0.3 - UpWay * 0.5 + Ahead * 0.7 : Outward * 0.1 - UpWay * 0.3 - Ahead * 0.5) * UpperCm;
 	// (A place below the shoulder, on the trunk: the forearm lies across the trunk's front and the hand points to the body's middle,
 	// a little down. Pointed down, with the elbow behind, the forearm met the flank and held the palm 8 cm off the belly.)
 	// (Only on the trunk: on a limb, a struck thigh, the hand lies along its own forearm's way, as on the head.)
-	FVector Along = Hold.bBehind || Hold.bHigh || !IsTrunkBone(Hold.Bone) ? Goal - ElbowAbout : -Outward - UpWay * 0.25;
+	FVector Along = Hold.bHeadCover || Hold.bBehind || Hold.bHigh || !IsTrunkBone(Hold.Bone) ? Goal - ElbowAbout : -Outward - UpWay * 0.25;
 	Along = (Along - Out * (Along | Out)).GetSafeNormal();
 	if (Along.IsNearlyZero())
 	{
@@ -9889,7 +9913,8 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		// line, the bend was undefined and the upper arm's target turned over by 160 to 178 degrees in the middle of a hold of the
 		// cheek. So the elbow of a hand at the head goes forward before the chest, that of a hand at the trunk back by the side.
 		const bool bLeft = Side == 0;
-		const FVector Pole = Hold.bBehind ? FVector(bLeft ? Life.PalmBehindElbowOut : -Life.PalmBehindElbowOut, Life.PalmBehindElbowFore, Life.PalmBehindElbowUp)
+		const FVector Pole = Hold.bHeadCover ? Mesh->GetComponentTransform().InverseTransformVectorNoScale(HeadElbowWay)
+			: Hold.bBehind ? FVector(bLeft ? Life.PalmBehindElbowOut : -Life.PalmBehindElbowOut, Life.PalmBehindElbowFore, Life.PalmBehindElbowUp)
 			: Hold.bHigh ? FVector(bLeft ? Life.PalmElbowOut : -Life.PalmElbowOut, Life.PalmElbowFore, -1.0)
 			: FVector(bLeft ? Life.PalmElbowLowOut : -Life.PalmElbowLowOut, -Life.PalmElbowBack, -Life.PalmElbowLowDown);
 		Animation->SetLimbBend(End, Pole.GetSafeNormal(), FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
@@ -9999,14 +10024,15 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	static const FName Forearms[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
-	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && ElapsedS < ProtectUntilS && bProtectPose && CoverPlace != ECoverPlace::Head &&
+	const bool bHeadPalms = CoverPlace == ECoverPlace::Head && Life.CoverHeadPalms > 0.5;
+	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && ElapsedS < ProtectUntilS && bProtectPose && (CoverPlace != ECoverPlace::Head || bHeadPalms) &&
 		State == ESandboxBodyState::Lying;
 	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
 	const bool bFree = !StruggleRun.bAttempting && !IsPosedFromOutside() && !bKnockFaceOn;
 	const FBodyInstance* Struck = Mesh->GetBodyInstance(CoverPalmBone);
 	if (bCoverPalmsWanted && !bCoverPalmsOn)
 	{
-		if (ElapsedS >= ProtectUntilS || State == ESandboxBodyState::GetUp || IsUpright() || CoverPlace == ECoverPlace::Head || !Struck || !Struck->IsValidBodyInstance())
+		if (ElapsedS >= ProtectUntilS || State == ESandboxBodyState::GetUp || IsUpright() || (CoverPlace == ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
 		{
 			bCoverPalmsWanted = false;
 		}
@@ -10055,7 +10081,9 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 				}
 				// Two palms on one place lie one above the other along the trunk's own up (on a leg as well), each a little to
 				// its own side; one palm lies on the place itself.
-				const FVector Near = bBoth ? Place + (Side == 0 ? LeftWay : -LeftWay) * Life.PalmStackSideCm + Up * (Side == 0 ? Life.PalmStackCm : -Life.PalmStackCm) : Place;
+				// (The back of a covered head: side by side, each cover_head_spread_cm to its own side, the palms together.)
+				const FVector Near = bHeadPalms ? Place + (bBoth ? (Side == 0 ? LeftWay : -LeftWay) * Life.CoverHeadSpreadCm : FVector::ZeroVector)
+					: bBoth ? Place + (Side == 0 ? LeftWay : -LeftWay) * Life.PalmStackSideCm + Up * (Side == 0 ? Life.PalmStackCm : -Life.PalmStackCm) : Place;
 				FName OnBone = CoverPalmBone;
 				FVector On;
 				FVector Way;
@@ -10064,7 +10092,7 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 				if (OnBody && OnBody->IsValidBodyInstance())
 				{
 					const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-					StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+					StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false, /*bHeadCover*/ bHeadPalms);
 					bCoverPalm[Side] = true;
 					++Laid;
 				}
@@ -10084,6 +10112,27 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 		return;
 	}
 	bool bKeep = bCovering && bFree;
+	if (bKeep && bHeadPalms && ElapsedS >= ProtectUntilS - Life.PalmTurnOutS - Life.PalmReleaseS)
+	{
+		// The palms of a covered head are let go before the cover is, so that the arms are back in the cover's pose (the hands at the
+		// head) as it fades: let go with it, an upper arm raised over the head went toward one by the side and its target turned over
+		// by 170 to 179 degrees in a frame.
+		bKeep = false;
+	}
+	if (bKeep && bHeadPalms && bCoverPalm[0] && bCoverPalm[1])
+	{
+		// Measuring only: the elbows' distance while both palms hold the back of the head (decision 139: as close as they go).
+		const FBodyInstance* LeftFore = Mesh->GetBodyInstance(Forearms[0]);
+		const FBodyInstance* RightFore = Mesh->GetBodyInstance(Forearms[1]);
+		if (LeftFore && RightFore && LeftFore->IsValidBodyInstance() && RightFore->IsValidBodyInstance())
+		{
+			const double GapCm = FVector::Dist(LeftFore->GetUnrealWorldTransform().GetLocation(), RightFore->GetUnrealWorldTransform().GetLocation());
+			const double Before = BehaviourView.CoverHeadBothS;
+			BehaviourView.CoverHeadBothS += DeltaTime;
+			BehaviourView.CoverHeadElbowGapMeanCm = Before > 0.0 ? (BehaviourView.CoverHeadElbowGapMeanCm * Before + GapCm * DeltaTime) / BehaviourView.CoverHeadBothS : GapCm;
+			BehaviourView.CoverHeadElbowGapMinCm = BehaviourView.CoverHeadElbowGapMinCm < 0.0 ? GapCm : FMath::Min(BehaviourView.CoverHeadElbowGapMinCm, GapCm);
+		}
+	}
 	for (int32 Side = 0; Side < 2 && bKeep; ++Side)
 	{
 		if (bCoverPalm[Side])

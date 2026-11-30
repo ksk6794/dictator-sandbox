@@ -10509,3 +10509,22 @@ The elbow of the back of the head, eight ways (`Saved\Sweeps\l3r_nape8`, `l3r_na
 palm on have other hashes (`fall_hurt_back_reaches_for_face` among them) and no other; `palm_cover_trunk_lying` goes 1.86 cm into the world
 for 0.31 (the palms press the lying trunk to the floor). 68 unit tests.
 
+### The rest of L3: the head's cover with the palms on the back of the head (decision 165; 30 November, 19:27 to 19:39)
+
+Built in `USandboxBodyController::StartCover` and `UpdateCoverPalms` (the trunk's cover palms of 29 November, now also for the head) and
+`UpdatePalm` (`FPalmHold::bHeadCover`: the elbow's way and the bend's pole from the trunk's own frame), behind `behaviour.cover_head_palms`.
+A new measure, read only: `control.behaviour.cover_head_elbow_gap_mean_cm` and `_min_cm`, the distance of the elbows while both palms hold
+the back of the head, and `cover_head_both_s`. Runs: `Saved\Sweeps\l3r_head1` to `l3r_head3`; films `Saved\Films\l3r_hv*`, `l3r_hd_new`.
+
+- *The pole in the mesh's frame* (as the other palms have it) put the elbows of a body on its back out to the sides of the head: the mesh's
+  forward is level while the trunk's front looks at the ceiling. From the trunk's own frame they go up before the face.
+- *The elbows' way* (`protect_hit_lying_head` with the switches; the mean and the least distance of the elbows, cm): forward and a little
+  in (-0.2, 0.3, 1) 49 and 45; in (-0.6) 45 and 38; further in (-1) 39 and 33, and on a body on its side (`protect_hit_rising_head`, one
+  palm, the other arm under it) its target turned over by 148 degrees as the palm came: -0.6 taken.
+- *Let go with the cover* the arms went from over the head toward the lying pose's by the sides and an upper arm's target turned over by
+  170 to 179 degrees in a frame, at 4.5 s; let go 0.75 s before the cover ends, the largest step is 32 degrees (the neck's).
+- On its back the head rests on the hands: they press 125 to 190 N, the head's weight, which the press servo cannot take out.
+
+The suite with the switch at 0: 281 of 282; against `d163_fr67` the eight scenarios of decision 164 and one new, `palm_cover_head_lying`
+(both palms in contact 1.0 s or more, the elbows 50 cm or less on the mean, the step and the jump bounds); baseline `l3r_head`.
+

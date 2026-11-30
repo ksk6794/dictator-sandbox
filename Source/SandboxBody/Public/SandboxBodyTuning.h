@@ -1311,6 +1311,17 @@ struct FSandboxBehaviourTuning
 	double PalmBehindElbowUp = 0.0;
 	double PalmBehindElbowFore = 0.0;
 	/**
+	 * Decision 139: both palms side by side on the back of a covered head (cover_head_palms, 1 on; with cover_palms and palm_hold), each
+	 * cover_head_spread_cm to its own side; not when the back of the head faces the floor by more than cover_head_floor_share (its way out
+	 * against the world's down). The elbows forward and in, before the face: palm_head_elbow_* as palm_behind_elbow_*.
+	 */
+	double CoverHeadPalms = 0.0;
+	double CoverHeadSpreadCm = 0.0;
+	double CoverHeadFloorShare = 0.0;
+	double PalmHeadElbowOut = 0.0;
+	double PalmHeadElbowUp = 0.0;
+	double PalmHeadElbowFore = 0.0;
+	/**
 	 * A palm is let go in two parts: its hand's turn is taken out over palm_turn_out_s with the palm still in place, then the arm goes
 	 * to its pose over palm_release_s. A turn further than palm_aim_fade_from_deg from where the forearm has the hand fades, and from
 	 * palm_aim_fade_to_deg is none (the wrist cannot make it). On the floor the arm whose shoulder is the lower by palm_under_arm_cm
