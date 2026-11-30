@@ -1059,6 +1059,8 @@ struct FSandboxFallAimTuning
 	 * turn (Turn) are not done for it, whatever their switches (a fall from a crouch keeps its own). 0: every fall alike (R3's).
 	 */
 	double PlainFalls = 0.0;
+	/** The way's backward weight from which a fall counts as one backward for PlainFalls (0.5: half or more of the way backward). */
+	double PlainBackShare = 0.0;
 };
 
 /** What the body makes of what moves near it (N5, "perception.*"). Step 1 judges and does nothing with it. */

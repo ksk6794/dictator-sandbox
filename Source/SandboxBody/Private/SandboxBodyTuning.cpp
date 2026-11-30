@@ -322,6 +322,7 @@ namespace
 		Visitor(FString(TEXT("fall.sign_hold_s")), Tuning.FallAim.SignHoldS);
 		Visitor(FString(TEXT("fall.ready")), Tuning.FallAim.Ready);
 		Visitor(FString(TEXT("fall.plain_falls")), Tuning.FallAim.PlainFalls);
+		Visitor(FString(TEXT("fall.plain_back_share")), Tuning.FallAim.PlainBackShare);
 		Visitor(FString(TEXT("assist.internal_share")), Tuning.Weight.InternalShare);
 		Assist(TEXT("pelvis"), Tuning.Pelvis);
 		Assist(TEXT("chest"), Tuning.Chest);
@@ -1085,6 +1086,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.SignOutsideCm, 300.0, TEXT("fall"), TEXT("sign_outside_cm"), OutError) || !CheckRange(FallAim.SignHoldS, 1.0, TEXT("fall"), TEXT("sign_hold_s"), OutError) ||
 		!CheckRange(FallAim.Ready, 1.0, TEXT("fall"), TEXT("ready"), OutError) ||
 		!CheckRange(FallAim.PlainFalls, 1.0, TEXT("fall"), TEXT("plain_falls"), OutError) ||
+		!CheckRange(FallAim.PlainBackShare, 1.0, TEXT("fall"), TEXT("plain_back_share"), OutError) ||
 		!CheckRange(FallAim.FarArmForward, 5.0, TEXT("fall"), TEXT("far_arm_forward"), OutError) ||
 		!CheckRange(FallAim.CatchSurface, 1.0, TEXT("fall"), TEXT("catch_surface"), OutError) ||
 		!CheckRange(FallAim.CatchThing, 1.0, TEXT("fall"), TEXT("catch_thing"), OutError) ||

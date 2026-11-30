@@ -969,7 +969,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		// fall.plain_falls: a fall mostly backward as it begins, or the fall of a knockdown by the head, keeps today's arms, neck and
 		// head and no turn (the owner: the falls backward "stay as they are"; L5's plan leaves the knockdown too); decided once, as the
 		// turn's side is. (Not for a fall from a crouch, whose own run it is.)
-		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= 0.5 || (KnockdownFallS >= 0.0 && KnockdownFallS == StateEnteredS));
+		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS == StateEnteredS));
 		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
 		// struck part's sum within the second before the fall).
 		FallRun.bCurl = Fall.Curl > 0.5 && (FallSense.TimeToImpactS < Fall.CurlBelowS || (Fall.CurlFromNs > 0.0 && FellByNs >= Fall.CurlFromNs));
