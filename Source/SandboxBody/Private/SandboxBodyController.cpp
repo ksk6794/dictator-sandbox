@@ -846,6 +846,22 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				const FVector Palm = Hand->GetUnrealWorldTransform().GetRotation().RotateVector(PalmLocal[Side]);
 				FallRun.PalmToFloorDeg[Side] = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Palm | -FVector::UpVector, -1.0, 1.0)));
 			}
+			// L5, C48 (read only): the elbow's bend at the touch, from where the shoulder, the elbow and the wrist are (0 straight).
+			{
+				static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+				static const FName Lowers[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
+				const FBodyInstance* UpperBody = Mesh->GetBodyInstance(Uppers[Side]);
+				const FBodyInstance* LowerBody = Mesh->GetBodyInstance(Lowers[Side]);
+				if (UpperBody && UpperBody->IsValidBodyInstance() && LowerBody && LowerBody->IsValidBodyInstance() && Hand && Hand->IsValidBodyInstance())
+				{
+					const FVector Shoulder = UpperBody->GetUnrealWorldTransform().GetLocation();
+					const FVector Elbow = LowerBody->GetUnrealWorldTransform().GetLocation();
+					const FVector Wrist = Hand->GetUnrealWorldTransform().GetLocation();
+					const FVector Up = (Elbow - Shoulder).GetSafeNormal();
+					const FVector Fore = (Wrist - Elbow).GetSafeNormal();
+					FallRun.ElbowAtTouchDeg[Side] = !Up.IsNearlyZero() && !Fore.IsNearlyZero() ? FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up | Fore, -1.0, 1.0))) : -1.0;
+				}
+			}
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s hand meets the world at %.3f s, %.3f s into the fall, its palm %.0f degrees from the floor's"),
 				Side == 0 ? TEXT("left") : TEXT("right"), ElapsedS, ElapsedS - FallRun.StartS, FallRun.PalmToFloorDeg[Side]);
 		}
@@ -924,6 +940,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.bCatchDropped[Side] = false;
 			FallRun.bCatchSurface[Side] = false;
 			FallRun.PalmToFloorDeg[Side] = -1.0;
+			FallRun.ElbowAtTouchDeg[Side] = -1.0;
 		}
 		// The palms' axes before the first catch turns a hand (item f) or a touch is measured.
 		SetPalmAxes();

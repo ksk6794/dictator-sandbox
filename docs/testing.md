@@ -10905,3 +10905,13 @@ setting tried (the turn over 0.08 s for 0.15, the far arm let across the chest, 
 s): a body thrown at 2.5 m/s sideways reaches the floor in 0.4 s, and both hands with the trunk is as near as it comes; at 200 N·s from 30
 degrees toward the front both hands are on the floor before the trunk. C48's "both hands before the trunk" to a side is met only as
 "together" at the scorecard's blow.
+
+**L5: the elbows at the touch, measured** (C48; 1 December, 00:31 to 00:36; read only, every hash of `l6_roll60`). A fall's run now
+lists each elbow's bend as its hand or forearm first meets the world (`control.fall.r3.elbow_left_at_touch_deg`, `_right_`, 0 straight,
+from where the shoulder, the elbow and the wrist are). On the 88 falls with L5's values (`Saved\Sweeps\w7_elbow`): the blows forward, to a
+side and between 81 to 94 degrees (the angle between the upper arm and the forearm 86 to 99, inside the owner's 80 to 120); the shoves
+forward by two hands straighter, 38 to 48 (an angle of 132 to 142); the shoves between forward and a side 47 to 91. With the hands
+nearer the shoulder (`fall.catch_reach` 0.7, 0.68, 0.65 for 0.75; `Saved\Sweeps\w7_reach`, `w7_reach2`) the shoves bend 58 to 77 and
+the blows to a side 101 to 109 on one arm (an angle of 71 to 79, over the owner's range the other way), with the same heads struck and
+the slowest rest of the 88 falls at 3.5 to 3.7 s for 3.2: no setting holds both; 0.75 stays (decision 143's trial, the one the owner
+called "noticeably better").

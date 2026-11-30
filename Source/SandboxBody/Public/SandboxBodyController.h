@@ -961,6 +961,8 @@ public:
 	double GetFallRunStartTimeToImpactS() const { return FallRun.StartTimeToImpactS; }
 	/** The angle between a hand's palm and the floor at its first touch in the last fall R3 ran (0 flat; -1 it did not touch). Side 0 left. */
 	double GetFallRunPalmToFloorDeg(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.PalmToFloorDeg[Side] : -1.0; }
+	/** L5, C48 (read only): each elbow's bend as its hand or forearm first met the world in the last run, degrees (0 straight); -1 none. */
+	double GetFallRunElbowAtTouchDeg(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.ElbowAtTouchDeg[Side] : -1.0; }
 	double GetFallRunTouchS(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.TouchS[Side] : -1.0; }
 	double GetFallRunStartS() const { return FallRun.StartS; }
 	/** C26 in R3's catch: hits felt while an arm caught, and whether a hand held the body then (the last run). */
@@ -2647,6 +2649,7 @@ private:
 		double PalmIn[2] = { 0.0, 0.0 };
 		/** At each hand's first touch of the world in the fall: the angle between its palm and the floor's (0: flat on it); -1 none. */
 		double PalmToFloorDeg[2] = { -1.0, -1.0 };
+		double ElbowAtTouchDeg[2] = { -1.0, -1.0 };
 		int32 Count = 0;
 	};
 	FFallRun FallRun;

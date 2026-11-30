@@ -4055,6 +4055,8 @@ void UScenarioRunnerSubsystem::Finish()
 				RunJson->SetField(FString::Printf(TEXT("hand_%s_touch_s"), Sides[Side]), TouchS >= 0.0 ? Number(TouchS - Controller->GetFallRunStartS()) : Null());
 				const double PalmDeg = Controller->GetFallRunPalmToFloorDeg(Side);
 				RunJson->SetField(FString::Printf(TEXT("palm_%s_to_floor_deg"), Sides[Side]), PalmDeg >= 0.0 ? Number(PalmDeg) : Null());
+				const double ElbowDeg = Controller->GetFallRunElbowAtTouchDeg(Side);
+				RunJson->SetField(FString::Printf(TEXT("elbow_%s_at_touch_deg"), Sides[Side]), ElbowDeg >= 0.0 ? Number(ElbowDeg) : Null());
 			}
 			FallJson->SetObjectField(TEXT("r3"), RunJson);
 		}
