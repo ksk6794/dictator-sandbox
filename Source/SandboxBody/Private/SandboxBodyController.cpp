@@ -824,7 +824,9 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	const FSandboxFallAimTuning& Fall = Tuning.FallAim;
 	// L5 (fall.ready; the ninth reading's first finding): while a run begun at the sign still stands on its legs, a touch is not the
 	// fall's: a forearm that brushes a wall or a tabletop as the body steps neither counts as a hand on the floor nor holds the aim.
-	const bool bReadyPhase = FallRun.bActive && State != ESandboxBodyState::Falling;
+	// (By the state alone, the run's own flag not asked: in the tick a run begins at the sign it is the ready phase already, and in the
+	// tick the state leaves Falling the run's touches are its own; the independent reading of the seventh window.)
+	const bool bReadyPhase = State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		if (FallRun.bTouchFrame[Side] && FallRun.bActive && FallRun.TouchS[Side] < 0.0 && !bReadyPhase)
@@ -920,6 +922,15 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		// The palms' axes before the first catch turns a hand (item f) or a touch is measured.
 		SetPalmAxes();
 		++FallRun.Count;
+		// A run begun at the sign (fall.ready) sets the fall's measures back here: EnterState(Falling) leaves them to a run that goes on
+		// into the fall (the independent reading of the seventh window: a fall after a stood sign carried the last one's arms caught).
+		if (State != ESandboxBodyState::Falling)
+		{
+			FallRun.HitsWhileCatching = 0;
+			FallRun.bHeldWhileCatching = false;
+			FallRun.LastHitSeenS = LastHitS;
+			FallRun.ArmsCaught = 0;
+		}
 		// The arm the guard holds as the fall begins stays the guard's (and goes with the guard's own release) for the whole fall, as N6's
 		// reach left it; taken by the catch a tick later, its point and its elbow's pole jumped.
 		FallRun.SkipSide = GuardSide;
@@ -1131,7 +1142,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 					if (!Way.IsNearlyZero() && GetWorld()->LineTraceSingleByObjectType(Hit, From, From + Way * ArmLengthCm[Side], Objects, Query) &&
 						Hit.ImpactPoint.Z > LastSupportHeightCm + Fall.CatchSurfaceOverFloorCm)
 					{
-						ReachCm = FMath::Clamp(Hit.Distance - Fall.CatchSurfaceHandCm, 0.3 * ArmLengthCm[Side], ReachCm);
+						ReachCm = FMath::Clamp(Hit.Distance - Fall.CatchSurfaceHandCm, 5.0, ReachCm);
 						FallRun.bCatchSurface[Side] = true;
 					}
 				}
@@ -1319,7 +1330,7 @@ void USandboxBodyController::AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const
 		double PitchDeg = (Fall.HeadForwardDeg * FallRun.Weights[0] - Fall.HeadBackDeg * FallRun.Weights[1]) * Share;
 		// L5 (fall.turn_head): a fall to a side that turns its chest to the floor comes down as a fall forward does, and the head is
 		// raised as in one, by the turn's share of the way's side weight.
-		if (Fall.TurnHead > 0.5 && FallRun.TurnSide != 0 && FallRun.TurnShare > 0.0)
+		if (Fall.TurnHead > 0.5 && FallRun.TurnSide != 0 && FallRun.bTurnForward && FallRun.TurnShare > 0.0)
 		{
 			PitchDeg += Fall.HeadForwardDeg * (FallRun.Weights[2] + FallRun.Weights[3]) * FMath::SmoothStep(0.0, 1.0, FallRun.TurnShare) * Share;
 		}
@@ -2518,6 +2529,11 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	{
 		Kept = 1.0;
 	}
+	// (L4: and what a hit freed of each part, getup.hit_frees_part.)
+	for (double& Kept : CarryHitFree)
+	{
+		Kept = 1.0;
+	}
 	ClearGiveUpMarks();
 	BeginAttemptView();
 	GetUpView.Clip.Reset();
@@ -2802,6 +2818,11 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 	{
 		Kept = 1.0;
 	}
+	// (L4: and what a hit freed of each part, getup.hit_frees_part.)
+	for (double& Kept : CarryHitFree)
+	{
+		Kept = 1.0;
+	}
 	ClearGiveUpMarks();
 	Pelvis->Target = First * Frame;
 	Pelvis->Target.SetScale3D(FVector::OneVector);
@@ -3006,6 +3027,7 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 	}
 	Settings.PenaltyCm = Tuning.GetUp.MatchGivenUpCm;
 	Settings.LateCmPerS = bChoosingOverSurface ? 0.0 : Tuning.GetUp.MatchLateCmPerS;
+	const TArray<int32> PenalizedBefore = Settings.PenalizedVariants;
 	TArray<FSandboxMatchSample> Samples;
 	// FR-63 (getup.over_surface): a body over a surface is matched against the whole of every clip.
 	constexpr double WholeClipS = 1000.0;
@@ -3013,6 +3035,16 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 	if (bChoosingOverSurface)
 	{
 		Samples.RemoveAll([this](const FSandboxMatchSample& Sample) { return Sample.TimeS < Tuning.GetUp.OverFromS - KINDA_SMALL_NUMBER; });
+		// (No clip that long: matched as any body, rather than no get-up at all; the independent reading.)
+		if (Samples.Num() == 0)
+		{
+			bChoosingOverSurface = false;
+			Settings = MatchSettings();
+			Settings.PenalizedVariants.Append(PenalizedBefore);
+			Settings.PenaltyCm = Tuning.GetUp.MatchGivenUpCm;
+			Settings.LateCmPerS = Tuning.GetUp.MatchLateCmPerS;
+			MotionLibrary.Samples(StartSpace.GetRotation(), Tuning.GetUp.MatchWindowS, Samples);
+		}
 	}
 	TArray<FSandboxMatch> Best;
 	FSandboxMotionMatcher::BestByVariant(Body, Samples, Variants.Num(), Settings, Best);
@@ -3942,6 +3974,11 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	if (GuardSide == 0 || GuardSide == 1)
 	{
 		LimbClaims.Ask(ArmLimbs[GuardSide], ESandboxLimbUser::Guard);
+	}
+	// L7 (perception.guard_both): the second guarding arm too.
+	if (GuardSecond == 0 || GuardSecond == 1)
+	{
+		LimbClaims.Ask(ArmLimbs[GuardSecond], ESandboxLimbUser::Guard);
 	}
 	// R5, C37: the hand that holds the face is an arm to the face, as the guard's; C38's two hands at the belly the same. Laid as a palm
 	// (L3), they are the palm's (decision 140, item 3: above the cover and the guard).
@@ -5476,7 +5513,11 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{
 			Shares.Add(CarryBodyFree[Index] * CarryHitFree[Index]);
-			CarryHitFree[Index] = Limits.HitBackS > 0.0 ? FMath::Min(CarryHitFree[Index] + DeltaTime / Limits.HitBackS, 1.0) : 1.0;
+			// (Not while the pull fades after an attempt, as HitFree does not come back then.)
+			if (!bFading)
+			{
+				CarryHitFree[Index] = Limits.HitBackS > 0.0 ? FMath::Min(CarryHitFree[Index] + DeltaTime / Limits.HitBackS, 1.0) : 1.0;
+			}
 		}
 		Carry.Apply(CarrySettings(), Share, Shares, Verticals);
 		return;
@@ -7710,7 +7751,8 @@ bool USandboxBodyController::InDownFlinchState() const
 {
 	if (State == ESandboxBodyState::Lying)
 	{
-		return Tuning.Reactions.LyingFlinch > 0.5;
+		// (A flinch begun as it went down, reactions.rising_flinch, runs out its recovery lying: let go in a tick it was a target's jump.)
+		return Tuning.Reactions.LyingFlinch > 0.5 || (Tuning.Reactions.RisingFlinch > 0.5 && IsLyingFlinching());
 	}
 	// (A body that gets up has its own flinch, FeelFrame's: what was missing is the fall from an attempt it gave up.)
 	return Tuning.Reactions.RisingFlinch > 0.5 && State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp);
@@ -8159,6 +8201,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				bHeadFelled = true;
 				++Knockdowns;
 				KnockdownFallS = ElapsedS;
+				// (A run begun at the sign is under way already: the knockdown is left as it is from now on, fall.plain_falls.)
+				if (FallRun.bActive && Tuning.FallAim.PlainFalls > 0.5)
+				{
+					FallRun.bPlainFall = true;
+					FallRun.TurnSide = 0;
+				}
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head"), HeadHitNs));
 				// L3, C44 (behaviour.knockdown_face): once it lies it takes its face in both palms.
 				if (Tuning.Behaviour.KnockdownFace > 0.5 && Tuning.Behaviour.PalmHold > 0.5)

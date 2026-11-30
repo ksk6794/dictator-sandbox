@@ -10857,3 +10857,19 @@ forearms upright before the face, the hands at its sides. The session that sees 
 -Perception`, 12 of 12). Not in it: the head drawn back and the shoulders up (the anticipation draws the head in already); C12's false
 alarms on the owner's recordings (a hand that stops near the face is a false alarm by C12's measure, and raises the guard as before);
 the arbiter does not record the second arm (it waits for a free hand, as every user does). Baseline `l7_guard`, the suite 293 of 294.
+
+**The window's code read by someone who did not write it** (30 November, 23:43 to 1 December, 00:02; the diff from `6822b3e`, the code
+given, not the account of it; nine findings, all put right). On in the files: (1) a run begun at the sign that goes on into a fall
+kept the last fall's counts (arms caught, hits while catching): set back as the run begins at the sign; (2) the second guarding arm was
+not the guard's in the arbiter of limbs: it is; (3) a knockdown while a run begun at the sign was under way was not left as it is
+(`fall.plain_falls`): it is from that tick; (5) the ready phase was judged by the run's flag, so in the tick a run began at the sign the
+aim could be held at once (a sensed time under `fall.catch_hold_s`, and no catch). At 0: (4) a part freed by a hit had its pull back
+while the pull faded after an attempt, and kept its freedom into the next attempt; (6) the flinch of a body going down from an attempt
+(`reactions.rising_flinch`) let go in one tick as the body came to lie; (7) a body over a surface with no clip long enough to match had
+no get-up at all; (8) `fall.catch_surface`'s reach could put the wrist into a surface nearer than 0.3 of the arm; (9) `fall.turn_head`
+raised the head in a turn that went backward. What (5) changed on the files (baseline `w7_fix`; three scenarios' hashes): struck sideways
+toward the wall with 200 N·s the body now has its catch, its arm meets the wall and it stays up, stepping away from it (filmed:
+`Saved\Recon\w7\films\wallside`; today it slides down the wall and falls). FR-62's scenario of a hard fall at that wall,
+`fall_hurt_wall_side`, now has 280 N·s (the palm on the head 1.86 s), and the blow of 200 N·s is a scenario of its own,
+`fall_wall_side_braces` (`docs/recon/w7/wall_side_scenarios.py`). Every table again (`Saved\Checks\w7_fix`): the suite 294 of 295,
+the matrix 160 of 160, the knockdowns 8 of 8, the stand 149 of 150 and 135 at the first attempt, the pulls 93 of 93; C25 402 N·m.

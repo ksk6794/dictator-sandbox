@@ -111,3 +111,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 22:47 to 23:02 L6's gathering measured again (it halves the clips' jerk, not the rolls'), nine scenarios moved, every table: **on** (decision 175), baseline `l6_on`; C21 4.7 s for 4.1 written for the owner.
 - 23:02 to 23:28 the roll's start (`getup.start_order_roll`, three roll poses by tuning) and L4's half while getting up (`getup.hit_frees_part`, `reactions.rising_flinch`): built, measured, nothing on (the films small, one scenario fails with L4).
 - 23:31 to 23:41 L7: `perception.guard_both` built, three scenarios, on in the files (decision 176; it acts only in a session with -Perception), baseline `l7_guard`.
+- 23:43 to 00:02 the window's code read by an independent agent: nine findings put right; with the ready phase judged by the state the body braces on the wall it is struck toward (200 N*s) and stays up; FR-62's wall-side scenario at 280; every table; baseline `w7_fix`.
