@@ -9870,7 +9870,11 @@ the body is not yet risen at the script's time); two are bounds set for the firs
 head lowered a little fast in a cover while rising (`protect_hit_rising_head`, `_legs`: 2.07 and 2.15 m/s for the bound's
 2.0). And not a failure of any scenario but over decision 15's bound: an upper arm's target steps 167 degrees in
 `getup_drag_wrists_sit` (34 today) and 139 in `getup_phase_crouch_hit`, at the moment a hand takes hold or a blow lands in
-the longer start: not looked into. So the second trial is a direction with its figures, and its own step of work comes
+the longer start. Looked at in the runs' logs (05:53): neither is the start's own. The first is a held arm that yields to the hand
+that holds it (decision 47's arm, the kind that turned 161 degrees in the headset session of 29 November), the second the
+propping arm of a fall from a crouch let go as the fall's way turned; both are met because the scripts' hand and blow find the
+body at another phase of a get-up that runs 0.6 s later. They are defects of those two rules that today's timing does not
+reach in the suite. So the second trial is a direction with its figures, and its own step of work comes
 before it can be switched on: the scripts timed again, the two steps found, the head's lowering.
 
 The gathering over 0.9 s gave 139 first attempts and 8.5% given up on seeds 1 to 3: no better than 1.2 s by the gate and less
