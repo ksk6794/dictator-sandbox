@@ -3363,6 +3363,7 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("palm_holds"), Behaviour.PalmHolds);
 			BehaviourJson->SetNumberField(TEXT("cover_palm_holds"), Behaviour.CoverPalmHolds);
 			BehaviourJson->SetNumberField(TEXT("cover_palm_hands"), Behaviour.CoverPalmHands);
+			BehaviourJson->SetNumberField(TEXT("fall_hurt_side_holds"), Behaviour.FallHurtSideHolds);
 			BehaviourJson->SetNumberField(TEXT("cover_head_both_s"), Behaviour.CoverHeadBothS);
 			if (Behaviour.CoverHeadElbowGapMeanCm >= 0.0)
 			{

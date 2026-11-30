@@ -8003,6 +8003,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					bKnockFacePending = true;
 					KnockFaceS = ElapsedS;
+					bKnockByFall = false;
 				}
 			}
 			// R5, C37 (behaviour.face_hold; FR-55): a moderate hit to the face of a body that stays up is held by a hand for a moment, the
@@ -9645,7 +9646,11 @@ bool USandboxBodyController::FindSurface(const FBodyInstance& Body, const FVecto
 
 double USandboxBodyController::PalmArmScale(FName ChildBone) const
 {
-	return 1.0 + (Tuning.Behaviour.PalmArmStrength - 1.0) * PalmArmShare(ChildBone);
+	// (A body that lies holds its arms with a fifth of a standing body's spring: at twice that, an arm of a body slumped against a wall
+	// could not lift its hand to its head, 21 cm short; FR-62, decision 171.)
+	const double Strength = State == ESandboxBodyState::Lying && Tuning.Behaviour.PalmArmStrengthLying > 0.0 ? Tuning.Behaviour.PalmArmStrengthLying
+		: Tuning.Behaviour.PalmArmStrength;
+	return 1.0 + (Strength - 1.0) * PalmArmShare(ChildBone);
 }
 
 double USandboxBodyController::PalmArmShare(FName ChildBone) const
@@ -10216,8 +10221,83 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 			const FVector Face = HeadNow.GetRotation().RotateVector(HeadFaceLocal);
 			const FVector Left = HeadNow.GetRotation().RotateVector(HeadLeftLocal);
 			const FVector Top = HeadNow.GetRotation().RotateVector(HeadTopLocal);
+			// FR-62 (decision 141, behaviour.fall_hurt_side): after a fall the place is the side of the head that can be reached: not one
+			// that faces the floor, nor the one the world struck it from (a face against a wall). The face, if it is free, with both palms
+			// as after a knockdown; else the free side or the back of the head with the one hand whose shoulder is nearer, held as the
+			// other palms are. (The face alone, against a wall or face down the hands could not come to it: 33 to 47 cm away.)
+			int32 FallSide = -1;
+			if (bKnockByFall && Life.FallHurtSide > 0.5)
+			{
+				bFallHurtSpent = true;
+				const FVector Struck = HeadNow.GetRotation().RotateVector(KnockPushLocal);
+				const FVector Ways[4] = { Face, -Face, Left, -Left };
+				const auto Free = [&Struck](const FVector& Way) { return Way.Z > -0.5 && (Struck.IsNearlyZero() || FVector::DotProduct(Way, -Struck) < 0.5); };
+				if (!Free(Face))
+				{
+					double Best = TNumericLimits<double>::Max();
+					FVector BestOn = FVector::ZeroVector;
+					FVector BestOut = FVector::ZeroVector;
+					int32 BestWay = -1;
+					for (int32 Way = 1; Way < 4; ++Way)
+					{
+						FVector On;
+						FVector Out;
+						if (!Free(Ways[Way]) || !FindSurface(*Head, Head->GetCOMPosition(), Ways[Way], On, Out))
+						{
+							continue;
+						}
+						for (int32 Side = 0; Side < 2; ++Side)
+						{
+							const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Side == 0 ? FName(TEXT("upperarm_l")) : FName(TEXT("upperarm_r")));
+							if (!Shoulder || !Shoulder->IsValidBodyInstance() || !IsHandFree(Side) || IsArmHeld(Side) || ArmCarries(Side))
+							{
+								continue;
+							}
+							const double Far = FVector::Dist(Shoulder->GetUnrealWorldTransform().GetLocation(), On);
+							if (Far < Best)
+							{
+								Best = Far;
+								FallSide = Side;
+								BestOn = On;
+								BestOut = Out;
+								BestWay = Way;
+							}
+						}
+					}
+					if (FallSide < 0)
+					{
+						UE_LOG(LogSandbox, Display, TEXT("Body controller: no side of its head can be reached by a free hand at %.3f s: it holds nothing"), ElapsedS);
+					}
+					if (FallSide >= 0)
+					{
+						bKnockPalm[0] = FallSide == 0;
+						bKnockPalm[1] = FallSide == 1;
+						StartPalm(FallSide, Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(BestOn), HeadNow.InverseTransformVectorNoScale(BestOut), /*bBehind*/ BestWay == 1);
+					}
+					else
+					{
+						// No side can be reached: nothing is held, and the get-up waits no longer.
+						bKnockFacePending = false;
+					}
+				}
+			}
+			if (FallSide >= 0)
+			{
+				bKnockFacePending = false;
+				bKnockFaceOn = true;
+				KnockFaceUntilS = ElapsedS + Life.KnockdownFaceS;
+				++BehaviourView.KnockdownFaceHolds;
+				++BehaviourView.FallHurtSideHolds;
+				KnockFaceBeganS = ElapsedS;
+				KnockNearestCm = TNumericLimits<double>::Max();
+				KnockNearerS = ElapsedS;
+				BehaviourView.KnockdownFaceFromS = ElapsedS;
+				BehaviourView.KnockdownFaceToS = ElapsedS;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: holds the side of its head it can reach with its %s palm at %.3f s (its head met the world at %.3f s)"),
+					FallSide == 0 ? TEXT("left") : TEXT("right"), ElapsedS, KnockFaceS);
+			}
 			// Not a face that lies to the floor: the hands cannot come between.
-			if (Face.Z > -0.5)
+			else if (bKnockFacePending && Face.Z > -0.5)
 			{
 				// A hand of an arm the body lies on, or that a hand from outside holds, is not taken (the second reading: lying
 				// on its side the body was asked for the arm under it, 11 cm short for 2.5 s at twice its strength); one palm
@@ -11288,11 +11368,17 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			// whole speed counted a body that slid along a wall at 6 m/s as a head struck at 6).
 			const double IntoMps = bOnWorld ? -FVector::DotProduct(HeadVelocityWasCmS, SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal()) * 0.01 : 0.0;
 			// (Not while a hold already waits: each bounce would be counted as a fall and would move the time its wait is told from.)
+			if (IsUpright())
+			{
+				bFallHurtSpent = false;
+			}
 			if (bOnWorld && !bHeadOnWorld && IntoMps >= Tuning.Behaviour.FallHurtFromMps && !bKnockFaceOn && !bKnockFacePending &&
-				(State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying))
+				(State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying) && (Tuning.Behaviour.FallHurtSide <= 0.5 || !bFallHurtSpent))
 			{
 				bKnockFacePending = true;
 				KnockFaceS = ElapsedS;
+				bKnockByFall = true;
+				KnockPushLocal = HeadBody->GetUnrealWorldTransform().InverseTransformVectorNoScale(SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal());
 				++BehaviourView.FallHurts;
 				BehaviourView.FallHurtMaxMps = FMath::Max(BehaviourView.FallHurtMaxMps, IntoMps);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: its head met the world at %.2f m/s at %.3f s: it will hold it once it lies"), IntoMps, ElapsedS);

@@ -202,6 +202,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_press_min_n")), Tuning.Behaviour.PalmPressMinN);
 		Visitor(FString(TEXT("behaviour.palm_seek_still_cm_per_s")), Tuning.Behaviour.PalmSeekStillCmPerS);
 		Visitor(FString(TEXT("behaviour.palm_arm_damping_s")), Tuning.Behaviour.PalmArmDampingS);
+		Visitor(FString(TEXT("behaviour.palm_arm_strength_lying")), Tuning.Behaviour.PalmArmStrengthLying);
 		Visitor(FString(TEXT("behaviour.palm_approach_cm")), Tuning.Behaviour.PalmApproachCm);
 		Visitor(FString(TEXT("behaviour.palm_approach_near_cm")), Tuning.Behaviour.PalmApproachNearCm);
 		Visitor(FString(TEXT("behaviour.palm_approach_max_s")), Tuning.Behaviour.PalmApproachMaxS);
@@ -210,6 +211,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_behind_elbow_up")), Tuning.Behaviour.PalmBehindElbowUp);
 		Visitor(FString(TEXT("behaviour.palm_behind_elbow_fore")), Tuning.Behaviour.PalmBehindElbowFore);
 		Visitor(FString(TEXT("behaviour.cover_head_palms")), Tuning.Behaviour.CoverHeadPalms);
+		Visitor(FString(TEXT("behaviour.fall_hurt_side")), Tuning.Behaviour.FallHurtSide);
 		Visitor(FString(TEXT("behaviour.cover_head_spread_cm")), Tuning.Behaviour.CoverHeadSpreadCm);
 		Visitor(FString(TEXT("behaviour.cover_head_floor_share")), Tuning.Behaviour.CoverHeadFloorShare);
 		Visitor(FString(TEXT("behaviour.palm_head_elbow_out")), Tuning.Behaviour.PalmHeadElbowOut);
@@ -950,11 +952,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmPressMinN, 500.0, TEXT("behaviour"), TEXT("palm_press_min_n"), OutError) ||
 		!CheckRange(Behaviour.PalmSeekStillCmPerS, 1000.0, TEXT("behaviour"), TEXT("palm_seek_still_cm_per_s"), OutError) ||
 		!CheckRange(Behaviour.PalmArmDampingS, 5.0, TEXT("behaviour"), TEXT("palm_arm_damping_s"), OutError) ||
+		!CheckRange(Behaviour.PalmArmStrengthLying, 20.0, TEXT("behaviour"), TEXT("palm_arm_strength_lying"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachCm, 40.0, TEXT("behaviour"), TEXT("palm_approach_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachNearCm, 40.0, TEXT("behaviour"), TEXT("palm_approach_near_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachMaxS, 5.0, TEXT("behaviour"), TEXT("palm_approach_max_s"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachInS, 2.0, TEXT("behaviour"), TEXT("palm_approach_in_s"), OutError) ||
 		!CheckRange(Behaviour.CoverHeadPalms, 1.0, TEXT("behaviour"), TEXT("cover_head_palms"), OutError) ||
+		!CheckRange(Behaviour.FallHurtSide, 1.0, TEXT("behaviour"), TEXT("fall_hurt_side"), OutError) ||
 		!CheckRange(Behaviour.CoverHeadSpreadCm, 20.0, TEXT("behaviour"), TEXT("cover_head_spread_cm"), OutError) ||
 		!CheckRange(Behaviour.CoverHeadFloorShare, 1.0, TEXT("behaviour"), TEXT("cover_head_floor_share"), OutError) ||
 		!CheckRange(Behaviour.PalmTurnOutS, 2.0, TEXT("behaviour"), TEXT("palm_turn_out_s"), OutError) ||

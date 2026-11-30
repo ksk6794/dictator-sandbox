@@ -172,6 +172,8 @@ struct FSandboxBehaviourView
 	/** L3, C43 (behaviour.cover_palms): covers on the floor over which palms were laid on the struck place (a count), and how many palms in the last. */
 	int32 CoverPalmHolds = 0;
 	int32 CoverPalmHands = 0;
+	/** FR-62 (behaviour.fall_hurt_side): holds of the side of the head that could be reached after a fall, not of the face (a count). */
+	int32 FallHurtSideHolds = 0;
 	/** Decision 139 (behaviour.cover_head_palms): while both palms hold the back of a covered head, the elbows' distance, the mean and the least (cm; -1: never). */
 	double CoverHeadElbowGapMeanCm = -1.0;
 	double CoverHeadElbowGapMinCm = -1.0;
@@ -2126,6 +2128,14 @@ private:
 	 */
 	bool bKnockFacePending = false;
 	double KnockFaceS = -1.0;
+	/**
+	 * FR-62 (decision 141): the hold was armed by the head meeting the world in a fall, not by a blow; the way the world pushed on the
+	 * head then, in the head's own frame; and a fall's hold spent (laid or given up) until the body stands again, so that a bounce of the
+	 * head does not arm it anew.
+	 */
+	bool bKnockByFall = false;
+	FVector KnockPushLocal = FVector::ZeroVector;
+	bool bFallHurtSpent = false;
 	/** L3, FR-62 (behaviour.fall_hurt): whether the world pushed on the head in the last tick, and the head's velocity then (cm/s). */
 	bool bHeadOnWorld = false;
 	FVector HeadVelocityWasCmS = FVector::ZeroVector;

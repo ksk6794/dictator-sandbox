@@ -10630,3 +10630,28 @@ suite,matrix,knockdowns,seeds,grabs,natural_quick`, 238 s): the suite 286 of 287
 the quick scorecard as before but what the holds move (C14 out as before, L5's). The largest command jump 341 N·m (`legs_kick_knee_gives`).
 Baseline `l3_on`.
 
+### FR-62: the side of the head that can be reached (decision 171; 30 November, 20:36 to 20:47)
+
+The falls (`docs/recon/living/make_fr62.py`; `Saved\Sweeps\fr62_1` to `fr62_5`): L1's three at a wall of the room with the furniture,
+at 160 and 200 N·s into the chest, and one on the back in the open at 300, all with L3 on (decision 170) and `behaviour.fall_hurt` 1.
+With `fall_hurt` alone: on the back both palms on the face (as on 29 November, now in time: the lying arm's damping, decision 169); at
+the wall backward nothing (the slumped body's face looks at the floor); forward both hands reached for a face that lay against the wall,
+the nearest 47 cm, were given up, and a bounce of the head armed the hold again 0.02 s later; sideways one palm, the other arm under the
+body. Built (`USandboxBodyController::UpdateKnockdownFace`, behind `behaviour.fall_hurt_side`): the world's push on the head when it met
+the world kept in the head's frame; the face if it is free (not toward the floor, not toward that push), else the free side or the back of
+the head with the one free hand whose shoulder is nearer; a fall's hold once until the body stands; a count, `fall_hurt_side_holds`.
+The palm's place was reached only with a stronger lying arm (the lying arm's spring is a fifth of a standing one's), so
+`behaviour.palm_arm_strength_lying`:
+
+| The palm in contact, s (least gap, cm) | Lying ×2 (as standing) | ×4 | ×5 | ×6 |
+| --- | --- | --- | --- | --- |
+| At the wall backward, 160 N·s | 0 (21.2) | 0 (5.2) | 0.57 (2.7) | 0.83 (2.5) |
+| At the wall forward, 200 | 0 (49.3, given up) | 1.24 | 1.23 | 1.22 |
+| At the wall sideways, 200 | 1.33 | 1.42 | 1.39 | 1.18 |
+| On the back, 300 (both palms on the face) | 1.83 and 1.83 | 1.72 and 1.92 | 1.71 and 1.94 (49 N) | 1.61 and 1.94 (59 N) |
+| The knockdown's face, `palm_knockdown_face` | 2.11 and 2.08 | 2.12 and 2.11 | 2.12 and 2.11 | 2.11 and 2.10 |
+
+×5 taken; backward at 200 N·s the body sits on both hands and holds nothing ("no side of its head can be reached by a free hand"). The
+films (https://claude.ai/artifact/EpMDXfxv7qKYxrbWjmCfKP; `docs/recon/living/make_fr62_films.py`, `build_fr62_page.py`): the four falls,
+the files on the left. Four scenarios that switch the three values on for themselves; the suite 290 of 291 with every hash of `l3_on`.
+
