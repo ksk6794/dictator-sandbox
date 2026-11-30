@@ -10392,3 +10392,50 @@ run under `SANDBOX_NPC` (label `n70_fix2`), 279 of them other than `d160_old`'s 
 | Scorecard, quick | C21 in (3.0 s) | C21 out: a get-up 2.5 s from its first move in the median, a young person's 2.6 to 2.9 (FR-67 slows it); C17 at rest after 1.74 s (2.92); C25 347 N·m (`protect_hit_lying_legs`); C15 and C16 out as before |
 | Pose database | | 13498 poses of 224 clips, stamp 1d6e9963; a clip asked of the body 3.3 degrees |
 | Bootstrap | 16 of 16 | 15 of 16: the knockdowns |
+
+### FR-67 and FR-68: the old man's fall, his get-up and his clothes (decisions 161 and 162; 30 November, 17:57 to 18:25)
+
+Read: falls and the get-up; assets, the MetaHuman. Tools: `docs/recon/body70/fall_ladder.py`, `uniform_trial.py`;
+`Tools/python/metahuman_outfit.py`, `metahuman_outfit_color.py`; the films `Saved\Recon\body70\fr67`, `fr68`.
+
+**Which blow fells the body now** (FR-67's first step; `Saved\Matrix\fr67_ladder`, a blow over no time, eight directions;
+`Saved\Matrix\fr67_knock`, the knockdowns' chest blow at 3 s). Falls of eight directions:
+
+| Body struck | 40 | 60 | 80 | 100 | 120 | 140 | 160 | 180 | 200 N·s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Head | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Chest (`spine_04`) | 0 | 0 | 0 | 0 | 0 | 1 | 6 | 6 | 8 |
+| Pelvis | 0 | 0 | 0 | 0 | 1 | 1 | 2 | 4 | 6 |
+| Thigh | 0 | 0 | 3 | 3 | 3 | 3 | 4 | 4 to 6 | 7 |
+
+The knockdowns' chest blow (at 3 s): from 160 N·s in five directions, 140 from behind, 200 at 45 degrees, 250 at 135. So the chest
+is felled from about 160 N·s, the diagonals only from 200 to 250; the head from its knockdown's 35 N·s.
+
+**The fall's threshold lowered, tried** (`thresholds.fall_tilt_deg`, the pelvis's tilt that calls a fall, 35 in the files):
+
+| | 35 (the files) | 30 | 25 |
+| --- | --- | --- | --- |
+| Chest, falls of 8 at 120 / 140 / 160 / 200 | 0 / 1 / 6 / 8 | 1 / 3 / 6 / 8 | 4 / 6 / 8 / 8 |
+| Knockdowns at 140 / 160 / 200 | 1 / 5 / 7 of 8 | 4 / 6 / 8 | 6 / 7 / 8 |
+| Push matrix, decision 96's table (steps at 30 and 80) | passes | passes | passes |
+| The suite | 280 of 281 | 273: the wall's push from a side falls (`legs_wall_side_stands`); the rest are scripts timed to the fall as it was (R3's catch while falling, three; L5's sign 0.06 s before the fall for 0.25; a pushing hand that delivers 106 N·s for 150 as the body goes down sooner) and `breath_lying_flat` (still 1.01 s) | 271: besides, a punch into the torso and into the belly fell (FR-54's moderate blow, stepped) and a body standing with a foot moved falls |
+
+Chosen for the owner's film (decision 161): 30 degrees. At 25 the owner's own blows that double the body over fell it.
+
+**The get-up slowed, tried** (`getup.rate`, the clip's pace, 1; `getup.roll_s`, a roll from a side, 1.5 s): at 0.75 and 2.0 s the
+stand on three seeds 148 of 150, 138 at the first attempt (150 and 138 now), from the first attempt to standing 3.4 s in the median
+(seed 1), the authority 1.06 of the body's weight (decision 15's 1.16); C21 3.1 s from the first move (2.5 now; a person 2.6 to 4.2).
+The suite 275 of 281: scripts timed to today's get-up (`give_hand` at a moment the body has risen, a get-up of 4.5 s at most, a run that
+ends before the slower body stands). At 0.6 and 2.5 s: 272. Chosen for the film (decision 161): 0.75.
+
+**FR-68, the clothes.** The engine's MetaHuman wardrobe has one garment, `WI_DefaultGarment` (a T-shirt and shorts; the rest of its
+96 items are hair). `Tools/python/metahuman_outfit.py` copies the character (`SandboxNPC70U`, so that the default is not touched),
+puts the garment in its `Outfits` slot and assembles it (no network): the build gives the body mesh cut under the clothes, the face and
+the clothes as a mesh of their own (`SandboxNPC70U_Outfits`), which the actor shows following the body (`attached_meshes`, no collision).
+`metahuman_outfit_color.py` sets its material instances' `diffuse_color_1`, `diffuse_color_2`, `B_diffuse_color_1` to army olive
+(#4B5320, linear 0.070, 0.086, 0.014). With it `stand_npc`, `hit_chest_200_falls` and `getup_back` give the bare body's hashes. A
+uniform proper (long sleeves, trousers, boots) is only on Fab, paid (decision 162). The trial's assets (about 270 MB) are not committed
+until the owner chooses.
+
+**For the owner** (https://claude.ai/artifact/XoFZcmotc9Ro9oEUQN97Y4): four films of two halves, NOW and TRIAL, one question each: the
+fall at 30 degrees (a blow of 140 N·s from a side; 200 N·s on the diagonal), the get-up at 0.75, the olive clothes with the paid options.
