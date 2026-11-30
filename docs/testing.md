@@ -10245,6 +10245,14 @@ share (0.5, 0.25, 0) or time (1.5, 3 s). The lean is in the stagger itself, from
 where the ankles are what keeps it up. Left to the soft legs with the kick under the knee (decision 151); the anchors' quick glide stays
 on (decision 152).
 
+### The pose against the wall (decision 122; 30 November, 13:45 to 14:00)
+
+A sheet of `l1_wall_side` with the files (`Saved\Films\wall_now\sheet.png`): at 3.2 s, as the body comes to the wall, and at 5.2 s,
+as it steps off it, the arm away from the wall is thrown out level at the shoulder (the arms' balance throw, `poses.balance_*`, by the
+capture point); from 3.6 to 4.8 s the legs stand about 70 cm apart. A rule built and taken out, no throw while the world besides the
+floor holds the body with 30 N or more (`Saved\Films\wall_arms\sheet.png`): the arm is still thrown at 3.2 s and at 4.4 to 4.8 s, the
+moments the wall does not hold it. Decision 153: with FR-63's hands on surfaces in L5.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
