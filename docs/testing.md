@@ -9652,6 +9652,18 @@ press, 90 at the first attempt (149, 98 and 91 before L2); held by one hand 146 
 stand in time (149 and 32; the criterion 20 to 60); by two hands 149 stand in the end and none pulls free (the criterion at
 most 5). Within the decided bounds; three more bodies held by one hand do not stand by the run's end.
 
+**Nine scenarios for what the night built** (03:05 to 03:09; `docs/recon/living/make_night_suite.py`). What was built behind
+switches at 0 ran in no suite. Each of these switches its switch on for itself and expects the behaviour, and was run once
+without its console event to see it fail: `lying_flinch_head_side` (a lying head struck from a side goes 15 cm or more in 0.2
+s and one flinch is told; without the switch 12.1 cm and none) with `lying_flinch_not_without_switch`; `fall_side_turns`
+(with the first trial's catch a fall to a side turns; without `fall.turn_side_fall` the side is 0) with
+`fall_side_no_turn_without_switch`; `fall_ready_begins_at_sign` (the fall's run begins with the trunk 0.35 s or more from
+the floor by its own sense; 0.25 s without `fall.ready`); `fall_hurt_back_reaches_for_face` (on the flat hands: one head hurt
+by the fall, one hold of the face begun; none without `behaviour.fall_hurt`). And three hold the measures:
+`fall_sign_before_side_fall` (one sign, 0.25 s or more before the fall), `fall_sign_none_at_30`,
+`getup_first_second_measured`. The suite 276 of 277, the 268 older scenarios with the hashes of `l3_scripts`; baseline
+`night_suite`.
+
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).
 (1) The 0.15 s in which a palm's turn is taken out had no owner: the hold's flag was cleared and the arm not yet "being let

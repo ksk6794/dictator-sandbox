@@ -195,6 +195,8 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   matrix with pushes spread over time, which fails decision 96's row at 30 N·s into the chest (row 29).
   To 03:02 the pressed and the held stands on three seeds with L2 on: within decision 13's bounds (32 pull free from one
   hand, none from two, 95 stand under the press).
+- 03:05 to 03:09 nine scenarios for what the night built behind switches at 0 and as measures, each seen to fail without its
+  switch; the suite 276 of 277, baseline `night_suite`. A reader holds the night's written claims against the runs meanwhile.
 
 ## For the owner's look
 
@@ -256,7 +258,7 @@ https://claude.ai/artifact/NKcva6jz6gojDX8tv2LK5E (`docs/recon/living/build_owne
    reading's five points). L6 has its measure (`control.get_up.first_seconds`) and nothing else.
 
 **The state at the window's close (30 November, 02:49):** the last commit `c2e0d07` and this one; the tree clean; the bootstrap
-16 of 16 in 180 s; the suite 267 of 268 with all 268 hashes of the baseline `l3_scripts`; 68 unit tests; on today's body the
+16 of 16 in 180 s; the suite 267 of 268 with all 268 hashes of the baseline `l3_scripts` (276 of 277 since 03:09, with nine scenarios more, baseline `night_suite`); 68 unit tests; on today's body the
 push matrix 160 of 160, the knockdowns 8 of 8, the stand on three seeds 150 of 150 with 143 at the first attempt, the grab's
 pulls 93 of 93 (`Saved\Checks\w6_close`). In the files L2 is on (decision 114) and everything built since is behind switches
 at 0; nine independent readings in the window, their findings put right or written down.

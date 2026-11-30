@@ -11,7 +11,8 @@
 #      bone itself it is nearer to the thigh than to a hand 1.3 cm thick, and takes the thigh).
 #   3. Scenarios\struggle_phase_hit.json, struggle_phase_push.json: one hit felt as fear is expected, not two (the second was the
 #      scripted hand coming down on the box of the hand it was about to take).
-#   4. The nine Scenarios\palm_*.json: they run on the default body, which is theirs now.
+#   4. The scenarios that name the body with flat hands (the nine Scenarios\palm_*.json and fall_hurt_back_reaches_for_face.json):
+#      they run on the default body, which is theirs now.
 # What it does not change and the owner decides with it: C25's largest command jump is 457 N*m on this body (439 on today's, the
 # same jump in the same two scenarios); decision 15 lets no part raise it without the owner's exception.
 import glob, json, os, re
@@ -68,5 +69,5 @@ for full in sorted(glob.glob(os.path.join(REPO, 'Scenarios', '*.json'))):
     write(path, text)
     assert json.loads(text)
     count += 1
-assert count == 9, count
-print('the flat hands are the body in the working tree: the spec, three scenarios, the nine palm scenarios; now Tools\\gen-assets.ps1')
+assert count == 10, count
+print('the flat hands are the body in the working tree: the spec, three scenarios, the ten scenarios that named the flat hands; now Tools\\gen-assets.ps1')

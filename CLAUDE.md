@@ -69,7 +69,8 @@ and every table hold and one figure is over decision 15's bound, the known jump 
 (`control.blows`: a lying head struck from a side moves already; `reactions.lying_flinch`); FR-62 (`behaviour.fall_hurt`: not an answer
 to the falls at a wall); L5 (the sign of a fall as a measure, `control.fall.sign`; a first trial of the catching arms by tuning alone
 with C14 to C17 within their limits on the scorecard's own blows and not beyond them; `fall.turn_side_fall`, `fall.ready`: tried, not
-offered); L6's measure (`control.get_up.first_seconds`). Twenty-nine rows wait for the owner: `docs/recon/window6_plan.md`, "For the
+offered); L6's measure (`control.get_up.first_seconds`); nine scenarios that switch each of these on for themselves or hold the measures
+(the suite 276 of 277, baseline `night_suite`). Twenty-nine rows wait for the owner: `docs/recon/window6_plan.md`, "For the
 owner's look".
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,

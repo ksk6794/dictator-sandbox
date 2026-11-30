@@ -1,0 +1,101 @@
+{
+  "name": "fall_ready_begins_at_sign",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.catch=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.arm_curve=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.head=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.palms=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.arm_far_stiffness=4"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.arm_brace_stiffness=4"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.arm_touch_stiffness=3"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.catch_max_torque_scale=0.4"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.catch_reach=0.75"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.catch_blend_s=0.08"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.ready=1"
+    },
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 200,
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": true,
+    "end_state": "lying",
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.fall.r3.start_time_to_impact_s": {
+        "min": 0.35
+      },
+      "control.fall.sign.lead_s.0": {
+        "min": 0.25
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 94.0
+      }
+    }
+  }
+}
