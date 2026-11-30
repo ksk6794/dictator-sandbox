@@ -10931,3 +10931,11 @@ taken for the thing: only a thing that does not simulate is (`FSandboxFallSense:
 floor under the feet for a body on a tabletop: the surface found again and the body matched on it; (5) with `reactions.rising_flinch`
 alone a lying body kept beginning flinches: one begun as it went down runs out, none begins lying. Every hash of `l6_roll60`; the stand
 on three seeds as before (149 of 150, 136 first, 176 attempts).
+
+*Corrected: L5 does not lose attempts at the table* (1 December, 00:51 to 00:56). "L5's values found" above put the stand's lost first
+attempts on seeds 1 to 3 (133 for 139) at the table, 10 falls there needing a second attempt for 4. Run on the table's falls alone, L5
+on and off (`Tools\getup-seeds.ps1 -Only table`, `Saved\Matrix\getup_seeds\w7_tab_on`, `w7_tab_off`, `w7_tab_on456`, `w7_tab_off456`):
+seeds 1 to 3, 18 of 24 at the first attempt with L5 for 17 without (32 attempts for 40); seeds 4 to 6, 14 and 14 (41 for 36). The table
+is as hard either way (about two falls in three stand at the first attempt); the full stand's difference was its reshuffled trials.
+Also tried: the roll's pose C with no push past it (`getup.roll_push` 1.0): a pose held over a second in 32 and 39 get-ups for 3 to 5,
+discarded.
