@@ -13,7 +13,7 @@
   "camera": {"location_cm": [-260, 160, 90], "look_at_cm": [0, 0, 60]},
   "events": [
     { "t": 0.0, "type": "pin", "body": "pelvis", "lock_rotation": true },
-    { "t": 1.0, "type": "console", "command": "Sandbox.Tune assist.feet.horizontal_n_per_m=0,assist.feet.vertical_n_per_m=0,assist.feet.angular_nm_per_rad=0" },
+    { "t": 1.0, "type": "console", "command": "Sandbox.Tune assist.feet.horizontal_n_per_m=0,assist.feet.vertical_n_per_m=0,assist.feet.angular_nm_per_rad=0,poses.idle.weight=0,poses.idle.sway_weight=0" },
     { "t": 3.0, "type": "foot_target", "body": "foot_l", "offset_cm": [0, 10, 12], "weight": 1.0 }
   ],
   "expect": {

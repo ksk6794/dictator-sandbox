@@ -354,6 +354,12 @@ struct FSandboxBalanceTuning
 	 * 0: every step over StepEaseS. Degrees a second.
 	 */
 	double StepEaseTiltDegPerS = 0.0;
+	/**
+	 * How fast a recovery step aimed anew in the air may move its target: the foot's point follows the target, and an aim
+	 * that moved by 21 cm in a tick (a push that had been held let go, and the capture point lost its share at once) took
+	 * the foot and the leg's targets with it in one frame. 0: no bound. Centimetres a second.
+	 */
+	double ReaimMaxCmPerS = 0.0;
 	/** Time over which the swinging leg's own strength goes once it has landed; 0: at once. Seconds. */
 	double LandEaseS = 0.0;
 	/** Time over which the muscles go from the strengths of the state before to those of a fall as it begins; 0: at once. Seconds. */

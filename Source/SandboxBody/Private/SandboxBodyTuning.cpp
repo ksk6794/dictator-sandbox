@@ -348,6 +348,7 @@ namespace
 		Visitor(FString(TEXT("balance.cross_offset_cm")), Tuning.Balance.CrossOffsetCm);
 		Visitor(FString(TEXT("balance.step_ease_s")), Tuning.Balance.StepEaseS);
 		Visitor(FString(TEXT("balance.step_ease_tilt_deg_per_s")), Tuning.Balance.StepEaseTiltDegPerS);
+		Visitor(FString(TEXT("balance.reaim_max_cm_per_s")), Tuning.Balance.ReaimMaxCmPerS);
 		Visitor(FString(TEXT("balance.lift_smooth")), Tuning.Balance.LiftSmooth);
 		Visitor(FString(TEXT("balance.settle_smooth")), Tuning.Balance.SettleSmooth);
 		Visitor(FString(TEXT("balance.release_smooth")), Tuning.Balance.ReleaseSmooth);
@@ -1259,6 +1260,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.CrossOffsetCm, 100.0, TEXT("balance"), TEXT("cross_offset_cm"), OutError) ||
 		!CheckRange(Balance.StepEaseS, 2.0, TEXT("balance"), TEXT("step_ease_s"), OutError) ||
 		!CheckRange(Balance.StepEaseTiltDegPerS, 10000.0, TEXT("balance"), TEXT("step_ease_tilt_deg_per_s"), OutError) ||
+		!CheckRange(Balance.ReaimMaxCmPerS, 100000.0, TEXT("balance"), TEXT("reaim_max_cm_per_s"), OutError) ||
 		!CheckRange(Balance.LiftSmooth, 1.0, TEXT("balance"), TEXT("lift_smooth"), OutError) ||
 		!CheckRange(Balance.SettleSmooth, 1.0, TEXT("balance"), TEXT("settle_smooth"), OutError) ||
 		!CheckRange(Balance.ReleaseSmooth, 1.0, TEXT("balance"), TEXT("release_smooth"), OutError) ||

@@ -504,6 +504,8 @@ private:
 	FVector FallSenseStartComCm = FVector::ZeroVector;
 	FVector FallSenseImpactComCm = FVector::ZeroVector;
 	int32 LastUnrestFrame = -1;
+	/** The last frame something from outside acted on the scene (bInputPending: an event, a hand's contact or pull); -1: none yet. */
+	int32 LastOutsideFrame = -1;
 	FVector ComAtFallStartCm = FVector::ZeroVector;
 	FVector ComFinalCm = FVector::ZeroVector;
 

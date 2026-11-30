@@ -10,6 +10,9 @@ ARM = 0.940         # upper arm and forearm
 KNEE = 0.989        # the knee joint's height
 HEAD = 0.951        # the head's breadth and depth
 CHEST = 0.955       # the chest's girth
+HAND = 1.024        # the hand, wrist to the middle knuckle
+NAVEL = 0.976       # the girth at the navel
+SHOULDERS = 0.947   # the shoulders' breadth at their joints
 
 
 def scaled(today, ratio):
@@ -26,6 +29,13 @@ TUNING = {
     'behaviour.offer_reach_cm': scaled(90, ARM), 'behaviour.struggle_pull_in_cm': scaled(45, ARM),
     'behaviour.struggle_leg_in_cm': scaled(70, LEGS), 'perception.head_radius_cm': scaled(10, HEAD),
     'perception.trunk_radius_cm': scaled(15, CHEST),
+    # The lengths of R5's and L3's holds that stand for the body's (found at the switch; decision 160): a hand's place from the
+    # head's middle and the face's, the palm's middle along the hand, two palms' spread across the belly and one over another,
+    # and the drop between a lying body's shoulders.
+    'behaviour.face_hold_reach_cm': scaled(9, HEAD), 'behaviour.knockdown_face_spread_cm': scaled(4, HEAD),
+    'behaviour.palm_along_cm': scaled(6, HAND), 'behaviour.palm_stack_cm': scaled(4.5, HAND),
+    'behaviour.palm_stack_side_cm': scaled(3, HAND), 'behaviour.belly_hold_spread_cm': scaled(7, NAVEL),
+    'behaviour.palm_under_arm_cm': scaled(12, SHOULDERS),
 }
 # Every joint's muscle by the size it moves: the same mass on shorter levers needs that much less torque against gravity (m g L).
 for _kind, _ratio in (('spine_02', PELVIS), ('spine_04', PELVIS), ('clavicle', PELVIS), ('thigh', PELVIS), ('calf', PELVIS),

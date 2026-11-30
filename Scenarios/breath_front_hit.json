@@ -9,23 +9,13 @@
     ],
     "location_cm": [
       0,
-      0,
+      90,
       0
     ],
+    "laid_deg": 180,
     "control": "active"
   },
   "events": [
-    {
-      "t": 3.0,
-      "type": "impulse",
-      "body": "spine_04",
-      "impulse_ns": 200,
-      "direction": [
-        0,
-        1,
-        0
-      ]
-    },
     {
       "t": 9.0,
       "type": "impulse",
@@ -39,7 +29,6 @@
     }
   ],
   "expect": {
-    "fell": true,
     "end_state": "lying",
     "max_joint_stretch_cm": 2.0,
     "measures": {

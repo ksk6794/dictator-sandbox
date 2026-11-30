@@ -54,6 +54,7 @@
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "foot_l",
+      "follow_bone_s": 0.2,
       "path": [
         {
           "t": 0.0,
@@ -125,6 +126,7 @@
       "type": "effector",
       "effector": "hand_right",
       "at_bone": "foot_r",
+      "follow_bone_s": 0.2,
       "path": [
         {
           "t": 0.0,
@@ -200,9 +202,6 @@
     "min_grab_frames": 200,
     "measures": {
       "control.get_up.given_up_by.dragged": {
-        "min": 1
-      },
-      "control.behaviour.leg_covers_withheld": {
         "min": 1
       },
       "control.get_up.carry_against_holds_ns": {

@@ -1551,6 +1551,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		// seconds a get-up looks at how it lies.
 		const bool bBreathes = State == ESandboxBodyState::Lying && Life.Breath > 0.0 && ElapsedS - StateEnteredS >= Life.BreathAfterS;
 		BreathWeight = Life.BreathInS > 0.0 ? FMath::Clamp(BreathWeight + (bBreathes ? StepS : -StepS) / Life.BreathInS, 0.0, 1.0) : (bBreathes ? 1.0 : 0.0);
+		BehaviourView.BreathWeightNow = BreathWeight;
 		const double SinceS = bBreathes ? FMath::Max(ElapsedS - StateEnteredS, 0.0) : 0.0;
 		const double Settled = Life.BreathSettleS > 0.0 ? FMath::Exp(-SinceS / Life.BreathSettleS) : 0.0;
 		const double RatePerMin = Life.BreathRestPerMin + (Life.BreathEffortPerMin - Life.BreathRestPerMin) * Settled;
@@ -7161,6 +7162,25 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		if (PlanStep(Swing.Side, FMath::Max(DurationS - Swing.ElapsedS, 0.0), Aim, AimSole, &Swing.LiftSole, &Swing.From, Swing.Cross, &KeepAim,
 			Swing.LeastMove.IsNearlyZero() || bStepNeeded ? nullptr : &Swing.LeastMove))
 		{
+			// balance.reaim_max_cm_per_s: a new aim moves the foot's point (the target times how far across the swing is) no faster
+			// than that; the target and its sole go that far toward the aim, and the rest of the way in later ticks while the step is
+			// still aimed. (A push held for a second let go while the foot was over its target: the capture point lost the push's
+			// share at once, the aim went back 21 cm in a tick, the foot's point with it, and the thigh's target turned 28 degrees
+			// in a frame.)
+			const FVector2D Move(Aim.Target.X - Swing.Target.X, Aim.Target.Y - Swing.Target.Y);
+			const double AcrossNow = FMath::SmoothStep(0.0, 1.0, FMath::Min(Progress / Over, 1.0));
+			if (Limits.ReaimMaxCmPerS > 0.0 && Move.Size() * AcrossNow > Limits.ReaimMaxCmPerS * DeltaTime)
+			{
+				const FVector2D Kept = Move.GetSafeNormal() * (Limits.ReaimMaxCmPerS * DeltaTime / AcrossNow);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the step in the air aimed anew by %.1f cm in a tick at %.3f s, %.0f%% across; its target moves %.1f cm"),
+					Move.Size(), ElapsedS, 100.0 * AcrossNow, Kept.Size());
+				for (FVector2D& Corner : AimSole)
+				{
+					Corner -= Move - Kept;
+				}
+				Aim.Target.X = Swing.Target.X + Kept.X;
+				Aim.Target.Y = Swing.Target.Y + Kept.Y;
+			}
 			Swing.Target = Aim.Target;
 			Swing.TargetSole = AimSole;
 			FSandboxStepRecord& Record = StepLog.Last();

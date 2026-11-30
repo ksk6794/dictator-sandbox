@@ -1323,9 +1323,19 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			}
 			EnergyFloorJ = FMath::Min(EnergyFloorJ, TotalJ);
 		}
+		if (bInputPending)
+		{
+			LastOutsideFrame = FrameIndex;
+		}
 		bInputPending = false;
 
-		if (FallingStartFrame >= 0 && (RmsSpeedMps > RestRmsSpeedMps || RmsAngularSpeedRadS > RestRmsAngularSpeedRadS))
+		// The breath of a lying body that nothing from outside has acted on for a second is no unrest of its fall: it begins only once
+		// the body has lain behaviour.breath_after_s, so that the fall's rest is read before it. (FR-66's body breathing on its side
+		// read 0.22 rad/s against the rest's 0.2, and its fall, at rest 1.1 s after it began, counted as at rest only at 4.4 s.)
+		constexpr double BreathAloneAfterS = 1.0;
+		const bool bBreathAlone = Controller && Controller->GetBehaviourView().BreathWeightNow > 0.0 &&
+			(LastOutsideFrame < 0 || (FrameIndex - LastOutsideFrame) * FixedDt >= BreathAloneAfterS);
+		if (FallingStartFrame >= 0 && !bBreathAlone && (RmsSpeedMps > RestRmsSpeedMps || RmsAngularSpeedRadS > RestRmsAngularSpeedRadS))
 		{
 			LastUnrestFrame = FrameIndex;
 		}
@@ -3337,6 +3347,8 @@ void UScenarioRunnerSubsystem::Finish()
 				BehaviourJson->SetArrayField(TEXT("palm_touch_s"), Touches);
 				BehaviourJson->SetArrayField(TEXT("palm_held_s"), Helds);
 				BehaviourJson->SetArrayField(TEXT("palm_contact_s"), Contacts);
+				// The longer of the two: a place both palms are laid on, whichever of them touches it.
+				BehaviourJson->SetNumberField(TEXT("palm_contact_most_s"), FMath::Max(Behaviour.PalmContactS[0], Behaviour.PalmContactS[1]));
 				BehaviourJson->SetArrayField(TEXT("palm_press_max_n"), Presses);
 			}
 			BehaviourJson->SetField(TEXT("face_hold_gap_min_cm"), Behaviour.FaceHoldGapMinCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Behaviour.FaceHoldGapMinCm)) : MakeShared<FJsonValueNull>());

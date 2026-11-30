@@ -55,7 +55,7 @@
       "control.behaviour.belly_hold_gap_min_cm": {
         "max": 8.0
       },
-      "control.behaviour.palm_contact_s.1": {
+      "control.behaviour.palm_contact_most_s": {
         "min": 0.5
       }
     }

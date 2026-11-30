@@ -328,6 +328,7 @@
     "cross_offset_cm": 22,
     "step_ease_s": 0.05,
     "step_ease_tilt_deg_per_s": 250,
+    "reaim_max_cm_per_s": 1000,
     "lift_smooth": 1,
     "settle_smooth": 0,
     "release_smooth": 1,

@@ -189,7 +189,9 @@
                    "tuning_changes":  1,
                    "max_joint_stretch_cm":  3,
                    "measures":  {
-
+                                    "control.behaviour.leg_covers_withheld":  {
+                                                                                 "min":  1
+                                                                             }
                                 },
                    "effector_grabs":  2,
                    "end_state":  "standing"

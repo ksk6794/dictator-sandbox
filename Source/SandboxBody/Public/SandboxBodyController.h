@@ -141,6 +141,8 @@ struct FSandboxBehaviourView
 	double WatchTurnMaxDeg = 0.0;
 	/** L1 (behaviour.breath_front): the largest share of a breath that was the pose of a body on its chest, 0 to 1 (0: it never breathed so). */
 	double BreathFrontMax = 0.0;
+	/** R6 (behaviour.breath): how much of a breath is laid on the pose now, 0 to 1 (0: the body does not breathe). */
+	double BreathWeightNow = 0.0;
 	/**
 	 * How close the holding hands came to their points: the face hold's hand, and the farther of the belly hold's two at each moment,
 	 * at least over the holds (-1: no hold placed). cm, from the hand's body to its point.
