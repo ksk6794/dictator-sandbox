@@ -10727,12 +10727,17 @@ target 127 degrees off (`struggle_phase_push`). The set, "L5's values" (`docs/re
 
 | The scorecard's falls (`Saved\Natural\w7_today`, `w7_v1`) | Today | L5's values | The limit |
 | --- | --- | --- | --- |
-| C14: a hand or forearm first and ahead of the chest | by hand 40% of 5, by blows 43% of 7 | **100% of 5, 100% of 5** | 80% or more |
+| C14: a hand or forearm first and ahead of the chest | by hand 40% of 5, by blows 43% of 7 | **100% of 5; by blows 71% of 7** (100% of 5 on the set before `fall.plain_falls` took in the head and the knockdown; see below) | 80% or more |
 | C15: the head strikes | by hand 30% of 10, by blows 25% of 8 | **0%, 0%** | 15% or less |
 | C16: the head's speed at the floor, 90th percentile | by hand 4.28 m/s, by blows 0.79 | **0.15, 0.36** | 2.0 by hand, under 3.2 by blows |
 | C17: rest, energy gained, depth | 1.80 s, 18.7 J, 1.37 cm | 2.03 s, 25.6 J, 1.26 cm | 3 s, 40 J, 2 cm |
 
-It is the first time on the new body that C14 to C17 are all within their limits. The films (`Saved\Recon\w7\films\v1`, nine pairs:
+*Corrected on 1 December, 00:27, after the scorecard was read again on the values as switched on* (`Saved\Natural\checks_quick_w7_l5on`,
+`checks_quick_w7_rs60`): the table's right column was first written from `w7_v1`, a set measured before `fall.plain_falls` took in the
+head and the knockdown and before `turn_min_s` 0.2. On the values in the files C15, C16 and C17 are as in the table (C17's depth 1.37
+cm) and C14 by blows is 71% of 7, not 100% of 5: the two blows between backward and a side (225 and 315 degrees) are now falls the
+plain-falls rule leaves as they are, the pelvis first as today, and the scorecard counts them among the falls to a side. By hand C14 is
+100% of 5. So C14 to C17 are within their limits by hand and C14 by blows is under its 80%, where today it is 43%. The films (`Saved\Recon\w7\films\v1`, nine pairs:
 the seven falls of 29 November and two falls backward that should look alike): by two hands forward the body comes down on its
 hands, the elbows give and it ends propped with its head up, where today it lands on its face; to a side the chest turns to the
 floor, the near hand goes out ahead and the head is held up, where today the body lands on its side with the near arm folded
