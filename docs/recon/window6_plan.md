@@ -244,6 +244,10 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   scenarios fail with the second trial, not nine. Every text rewritten; a first figure for step 4 (a head struck while the body
   gets up goes 0.13 to 0.34 of standing).
 
+- 06:14 to 06:17 the roll's start tried by tuning alone (`getup.roll_blend_s` 0.6 and four more settings): a sixth to a quarter
+  less of a jerk on the stand at the price of attempts given up; not offered, written down for step 3. The plan document's
+  three tabs in step with `e4e54dd`.
+
 ## For the owner's look
 
 The films are on the page of L2, https://claude.ai/artifact/DayMrREG9T9BTaewNsjFCu; each line is one switch or one figure that

@@ -9911,6 +9911,16 @@ So of the owner's two "the head seems not to move" the one while getting up is t
 pull holds the struck head where the clip has it. That is the plan's step 4 (a hit frees the struck part of the pull), not
 begun; C47's 0.7 is its bound.
 
+*The roll's start, by tuning alone: not put right* (06:14 to 06:17; `Saved\Sweeps\l6_roll`, `Saved\Matrix\getup_seeds\l6_roll06`,
+`l6_roll06_456`). On six get-ups that begin with a roll, one value at a time, over the first 1.2 s: today a hand 4.59 m/s and 88
+m/s² (117 at most), a foot 4.50 m/s and 154 m/s²; the roll's pose blended in over 0.6 s for 0.4 (`getup.roll_blend_s`) a hand
+4.01 and 84 (86 at most), a foot 3.51 and 42, every one at its first attempt; over 0.8 s two of the six fail; the muscles'
+rise over 1.0 s or the roll's push at 1.0 change little or for the worse. On the stand's rolled get-ups (73 on seeds 1 to 3)
+`roll_blend_s` 0.6 gives a hand 107 m/s² for 123 and 3.06 m/s for 3.27, a foot's median as today (96) and its 90th percentile
+154 for 265; 142 first attempts for 143 and 8.5% of attempts given up for 6.8 on seeds 1 to 3, 141 and 5.6% on seeds 4 to 6 as
+today. A sixth to a quarter less at the price of attempts: not offered. The roll's start is work of its own (the plan's step
+3): the roll has no blended start and no order of its parts, and its pose asks the upper leg up at once.
+
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).
 (1) The 0.15 s in which a palm's turn is taken out had no owner: the hold's flag was cleared and the arm not yet "being let
