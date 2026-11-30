@@ -10440,7 +10440,7 @@ until the owner chooses.
 **For the owner** (https://claude.ai/artifact/XoFZcmotc9Ro9oEUQN97Y4): four films of two halves, NOW and TRIAL, one question each: the
 fall at 30 degrees (a blow of 140 N·s from a side; 200 N·s on the diagonal), the get-up at 0.75, the olive clothes with the paid options.
 
-### FR-67 switched on (decision 163; 30 November, 18:27 to 19:25)
+### FR-67 switched on (decision 163; 30 November, 18:27 to 18:55)
 
 The owner said yes to the four films and to `measure_cop`'s bound. In the files: `thresholds.fall_tilt_deg` 30, `getup.rate` 0.75,
 `getup.roll_s` 2.0, by `docs/recon/body70/fr67_on.py`, which also moves the scenarios below. With the three values alone the suite was
@@ -10471,7 +10471,7 @@ such a swing. The largest jump then 341 N·m (`legs_kick_knee_gives`); 406 in th
 lands ahead of the chest in 40% of the falls forward and sideways by hand (80%)**: the fall called sooner leaves the arms where they were;
 L5 (the fall onto both hands) is the work for it.
 
-**FR-68 put on (decision 163; 19:25 to 19:45).** `SandboxNPC70` itself dressed in the wardrobe's garment and assembled (no network),
+**FR-68 put on (decision 163; 18:55 to 19:02).** `SandboxNPC70` itself dressed in the wardrobe's garment and assembled (no network),
 its clothing coloured army olive (`Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault`); every scenario and the tools name its
 clothes as a third mesh after the face (`docs/recon/body70/uniform_on.py`; `Tools\batch_keep.json` keeps it; `SANDBOX_NPC` leaves them off
 another MetaHuman). The body mesh is now cut away under the clothes. The suite 280 of 281 with all 281 hashes of `d163_fr67`; the
