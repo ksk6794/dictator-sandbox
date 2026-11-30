@@ -9855,11 +9855,14 @@ feet's; read only, all 281 hashes of `night_gather`). What the table says:
 1. Of the get-ups that begin by a clip, the first trial softens the first 0.6 s (33 m/s² for 43, 1.73 m/s for 2.35) and over
    1.2 s is today's (51 for 50; 2.37 for 2.63): it moves the jerk later more than it removes it.
 2. The second trial about halves it over its whole start: a hand 28 m/s² for 50 and 1.16 m/s for 2.63, a foot 17 for 44 and
-   0.75 m/s for 2.18. Not in every get-up: from the front the clip's own first move still throws a hand at 5.28 m/s (5.44
-   today; film 5), later than the start; from the back and after a fall to a side a hand stays under 0.9 m/s (2.05 and 2.37
-   today; films 4 and 6).
+   0.75 m/s for 2.18. Not in every get-up: from the front a hand still reaches 5.28 m/s (5.44 today; film 5), between 0.6 and
+   1.0 s, inside the gathering and with the clip's clock still stopped (first written as "the clip's own first move": the
+   clip does not run yet then); from the back and after a fall to a side a hand stays under 0.9 m/s (2.05 and 2.37 today;
+   films 4 and 6).
 3. **Nearly half of the stand's get-ups begin with a roll, whose start is more than twice as abrupt** (a hand 123 m/s² and 3.27
-   m/s) and which neither trial touches: the roll's start, the plan's step 3, is the larger half of the jerk on the stand.
+   m/s) and which the trials hardly reach (the second, whose longer rise of the muscles is the roll's too: a hand's 84 m/s² for
+   109 in the first 0.6 s, and 124 for 123 over 1.2 s): the roll's start, the plan's step 3, is the larger half of the jerk
+   on the stand.
 
 On six get-ups of the suite, one change at a time (`Saved\Sweeps\l6_jerk`; the first 0.6 s): the whole pose over 0.6 s by one
 share (`start_blend_s` 0.6) brings a hand to 0.92 m/s in the median but not at its most (5.25); the muscles' rise alone over 1.2 s
@@ -9885,7 +9888,8 @@ nothing, a phase not yet reached) and one a command that is now taken where it w
 the body is not yet risen at the script's time); two are bounds set for the first trial and today's start
 (`getup_start_part_by_part`, `getup_first_second_measured`: a hand's 4 cm in 0.3 s is under their least); and two are a
 head lowered a little fast in a cover while rising (`protect_hit_rising_head`, `_legs`: 2.07 and 2.15 m/s for the bound's
-2.0). And not a failure of any scenario but over decision 15's bound: an upper arm's target steps 167 degrees in
+2.0). And not a failure of any scenario, nor over a decided bound (decision 15's is the command's jump, 439 N·m as today; a
+target's step has none), but far over today's largest step of a target, 94 degrees: an upper arm's target steps 167 degrees in
 `getup_drag_wrists_sit` (34 today; 0.63 s after the hands took hold) and 139 in `getup_phase_crouch_hit` (as a blow lands) in
 the longer start. Looked at in the runs' logs (05:53): neither is the start's own. The first is a held arm that yields to the hand
 that holds it (decision 47's arm, the kind that turned 161 degrees in the headset session of 29 November), the second the
@@ -9907,19 +9911,21 @@ someone else (it is the first trial's code with two values), the start after a r
 *For L6's step 4, a first figure from the suite's own runs (no run made for it).* `control.blows` lists a struck part's travel in
 every state. A head struck with 15 N·s while the body gets up goes 6.4 cm in 0.2 s (`protect_hit_rising_head`, 1.9 s into the
 get-up) and 2.4 cm (`command_hit_interrupted`): 0.13 to 0.34 of a standing head's 18 to 19 cm, where a lying head goes 12 (0.65).
-So of the owner's two "the head seems not to move" the one while getting up is the one the figure bears out fully: the world's
-pull holds the struck head where the clip has it. That is the plan's step 4 (a hit frees the struck part of the pull), not
-begun; C47's 0.7 is its bound.
+So of the owner's two "the head seems not to move" the one while getting up is the one the figure bears out fully. The
+plan's reading is that the world's pull holds the struck head where the clip has it; no run here switches the pull alone.
+That is the plan's step 4 (a hit frees the struck part of the pull), not begun; C47's 0.7 is its bound.
 
 *The roll's start, by tuning alone: not put right* (06:14 to 06:17; `Saved\Sweeps\l6_roll`, `Saved\Matrix\getup_seeds\l6_roll06`,
-`l6_roll06_456`). On six get-ups that begin with a roll, one value at a time, over the first 1.2 s: today a hand 4.59 m/s and 88
+`l6_roll06_456`). On six scenarios of get-ups that begin with a roll (four different runs: two pairs are the same run), one value at a time, over the first 1.2 s: today a hand 4.59 m/s and 88
 m/s² (117 at most), a foot 4.50 m/s and 154 m/s²; the roll's pose blended in over 0.6 s for 0.4 (`getup.roll_blend_s`) a hand
 4.01 and 84 (86 at most), a foot 3.51 and 42, every one at its first attempt; over 0.8 s two of the six fail; the muscles'
-rise over 1.0 s or the roll's push at 1.0 change little or for the worse. On the stand's rolled get-ups (73 on seeds 1 to 3)
+rise over 1.0 s gives a hand 3.60 m/s and a foot's change 85, with a hand's largest change worse (155 for 117); both together
+a hand's change 57 (135 at most); the roll's push at 1.0 changes little. On the stand's rolled get-ups (73 on seeds 1 to 3)
 `roll_blend_s` 0.6 gives a hand 107 m/s² for 123 and 3.06 m/s for 3.27, a foot's median as today (96) and its 90th percentile
 154 for 265; 142 first attempts for 143 and 8.5% of attempts given up for 6.8 on seeds 1 to 3, 141 and 5.6% on seeds 4 to 6 as
-today. A sixth to a quarter less at the price of attempts: not offered. The roll's start is work of its own (the plan's step
-3): the roll has no blended start and no order of its parts, and its pose asks the upper leg up at once.
+today; and one pose held 2.98 s on seeds 1 to 3, where today has none. On the stand that is 13% less of a hand's change, 6% of
+its speed and nothing of a foot's median, at the price of attempts: not offered. The roll's start is work of its own (the
+plan's step 3; the plan's reading of 29 November: the roll has no clip and no start blend, and its pose lifts the upper leg).
 
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).

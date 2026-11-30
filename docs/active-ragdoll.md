@@ -1384,10 +1384,10 @@ attempts given up for 6 to 7); pressed with 300 N 95 of 150 stand under the pres
 the first 1.2 s). By it, of the get-ups that begin by a clip the first trial softens the first 0.6 s and over 1.2 s is today's (51
 m/s² for 50): it moves the jerk later. A second trial, the design above as written,** the same order of the parts over 1.2 s with
 the clip's clock waiting as long (`getup.ease_s` and `getup.start_order_s` 1.2), about halves it over its whole start: a hand's 28
-m/s² for 50 and 1.16 m/s for 2.63, a foot's 17 for 44 and 0.75 m/s for 2.18; not from the front, where the clip's own first move
-still throws a hand at 5.3 m/s. A get-up takes 3.8 s for 3.2 (the bound 4.2); on six seeds 300 of 300 stand, 283 first for 284, 5
+m/s² for 50 and 1.16 m/s for 2.63, a foot's 17 for 44 and 0.75 m/s for 2.18; not from the front, where a hand still reaches 5.3
+m/s inside the gathering. A get-up takes 3.8 s for 3.2 (the bound 4.2); on six seeds 300 of 300 stand, 283 first for 284, 5
 to 7% given up, and one pose is held 2.98 s on seeds 1 to 3 where today has none. **And nearly half of the stand's get-ups begin
-with a roll, whose start is more than twice as abrupt (a hand 123 m/s²) and which neither trial touches: step 3, the roll's
+with a roll, whose start is more than twice as abrupt (a hand 123 m/s²) and which the trials hardly reach: step 3, the roll's
 start, is the larger half of the jerk.**
 Six films with the owner (`docs/testing.md`, "L6: the jerk as a figure"). The second trial is not ready to switch on: with it ten
 scenarios of the suite fail (most are scripts timed to today's get-up) and an upper arm's target steps 139 and 167 degrees in two

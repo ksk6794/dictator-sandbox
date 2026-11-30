@@ -77,7 +77,7 @@ second counted whole for L2's step, at 0 (`balance.chosen_step_push`: the matrix
 R2's gate held on six seeds; by a measure of the jerk itself made that morning, the largest change of a hand's velocity between two frames over the first 0.6 and 1.2 s,
 that trial moves the jerk later more than it removes it, and the plan's own design, the gathering over 1.2 s with the clip's clock waiting,
 `getup.ease_s` and `getup.start_order_s` 1.2, about halves it in the get-ups that begin by a clip, for 0.6 s more of every get-up and with ten
-scenarios of the suite to put right before it can go on; nearly half of the stand's get-ups begin with a roll, twice as abrupt and untouched; the suite 280 of 281, baseline `night_gather`). Thirty-two rows wait for the owner: `docs/recon/window6_plan.md`, "For the
+scenarios of the suite to put right before it can go on; nearly half of the stand's get-ups begin with a roll, twice as abrupt and hardly reached by either trial; the suite 280 of 281, baseline `night_gather`). Thirty-two rows wait for the owner: `docs/recon/window6_plan.md`, "For the
 owner's look".
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
