@@ -48,4 +48,7 @@ for _pose in ('breath', 'breath_front'):
         TUNING['poses.%s.clavicle_%s.swing2_deg' % (_pose, _side)] = (8, 8.9)
 
 if __name__ == '__main__':
-    print(','.join('%s=%g' % (name, after) for name, (before, after) in TUNING.items()))
+    # --old: the values the body before the switch had (decision 160), for a tool run on it after the switch.
+    import sys
+    column = 0 if '--old' in sys.argv[1:] else 1
+    print(','.join('%s=%g' % (name, values[column]) for name, values in TUNING.items()))

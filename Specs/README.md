@@ -59,17 +59,18 @@ eleven entries of its joints (18 joints with the mirrored ones) and two of the n
 
 | Spec | Asset | What it is |
 | --- | --- | --- |
-| `npc_body.json` | `PA_SandboxNPC` | The default body since the owner's decision of 26 November 2026: 19 bodies and 18 joints, the head a body of its own on the neck (`neck_01` and `head`, below). The run-time asset allows 144 pairs of its bodies to collide |
+| `npc_body.json` | `PA_SandboxNPC` | The default body: since 30 November 2026 (decision 160) FR-66's, the MetaHuman `SandboxNPC70`, a man of about 70, 168 cm (decisions 154, 155 and 157), 19 bodies and 18 joints with the head a body of its own on the neck (`neck_01` and `head`, below) and flat hands; its bodies, masses and joints as the body before it, its flat hands, feet's boxes and head's shapes worked out from the new bones and meshes by `docs/recon/body70/make_spec70.py`. The run-time asset allows 144 pairs of its bodies to collide |
+| `npc_body_old.json` | `PA_SandboxNPCOld` | The default body until 30 November 2026 (since the owner's decision of 26 November): the MetaHuman `SandboxNPC`, 172 cm, the same bodies and joints, the flat hands since decision 129. The three specs below are made on it |
 | `npc_body_neck.json` | `PA_SandboxNPCNeck` | The body before it: 18 bodies, head and neck one body on one joint (127 pairs) |
 | `npc_body_toes.json` | `PA_SandboxNPCToes` | 20 bodies: the one-piece neck's 18 and a toe body on each foot (`ball_l`, `ball_r`; their muscles are the `toes` group). Decided no on 29 November 2026 (`docs/active-ragdoll.md`, decision 88); a candidate for removal |
 | `npc_body_palm.json` | `PA_SandboxNPCPalm` | The default body with each hand a flat hand of three capsules in the palm's plane (1.3 cm either side of the bones) in place of the template's box, which is 6.5 cm thick with 4.7 of them out of the palm: a palm that touches a head with that box is seen 3 cm off it and cannot lie on it. Written by `docs/recon/living/make_palm_spec.py` from `npc_body.json`; each hand weighs as the template's box (`weighs_as`, since 30 November 2026: 64 of the suite's 259 scenarios are bit for bit today's on it, those in which no hand touches anything); used by L3's films. **Since 30 November 2026 (decision 129) `npc_body.json` has these flat hands** (`docs/recon/living/flat_hands_switch.py`), and the scenarios that named this asset run on the default body; this file is kept as the source the switch took them from |
-| `npc_body70.json` | `PA_SandboxNPC70` | The new body of FR-66 (decisions 154 and 155): the MetaHuman `SandboxNPC70`, a man of about 70, 168 cm, the same bodies, masses and joints as `npc_body.json`; its flat hands, its feet's boxes and its head's shapes worked out again from the new bones and meshes by `docs/recon/body70/make_spec70.py` |
 
 Every tool runs on another of these assets without a file changed: `SANDBOX_PHYSICS_ASSET=PA_SandboxNPCNeck` puts
 that asset in the place of `PA_SandboxNPC` in a copy of each scenario of the queue (`Tools\common.ps1`), and for an
 asset whose head is part of the neck (`PA_SandboxNPCNeck`, `PA_SandboxNPCToes`)
-`SANDBOX_HEAD_BODY=neck_01` makes what a scenario does to `head` act on that bone. `SANDBOX_NPC=SandboxNPC70` puts another MetaHuman in the place of `SandboxNPC` the same way: its body and face meshes and
-its physics asset `PA_SandboxNPC70` (FR-66's trial, `docs/recon/body70_plan.md`).
+`SANDBOX_HEAD_BODY=neck_01` makes what a scenario does to `head` act on that bone. `SANDBOX_NPC=<name>` puts another MetaHuman in the place of the scenarios' one the same way: its body and face meshes and
+its physics asset `PA_<name>`. The body before FR-66's switch runs as `SANDBOX_NPC=SandboxNPC` with
+`SANDBOX_PHYSICS_ASSET=PA_SandboxNPCOld` and its own tuning, `-Tune` of `python -I docs\recon\body70\tuning70.py --old`.
 
 A spec that names the joint field `limits_in` (the wrist limited in the hand's own axes, removed at R2's step 0, decision
 29) is refused.

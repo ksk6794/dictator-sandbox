@@ -10284,7 +10284,7 @@ Plan, journal and every trial: `docs/recon/body70_plan.md`; tools: `docs/recon/b
 its rig needs `unrig,rig,build`). On its mesh: height 168.1 cm (today's 172.0), shoulders over the deltoids with the arms down 43.8
 (46.3), chest 101.6 (106.5), narrowest waist 94.0 (90.4), hips round the buttocks 101.0 (104.5), as hulls of level cuts (a tape 1.5 to
 3 cm less); pelvis 87.7 (90.1), legs 3% shorter, arms 4%, shoulder joints 31.5 apart (35.1), foot 28.2 long (26.2). Its physics asset
-`PA_SandboxNPC70` (`Specs/physics/npc_body70.json`): today's bodies, masses and joints, the flat hands, feet and head worked out from
+`PA_SandboxNPC70` (`npc_body70.json`, since the switch `Specs/physics/npc_body.json`): today's bodies, masses and joints, the flat hands, feet and head worked out from
 the new bones; no overlap in the reference pose. Any tool runs on it with `SANDBOX_NPC=SandboxNPC70`.
 
 **Every figure on it** (the trial tuning of decision 156, `Saved\Recon\body70\tune_final.txt`; labels `body70_final`, `body70_final2`):
@@ -10377,3 +10377,18 @@ goes with the knockdowns 7 of 8, and this is FR-67's first figure.
 was changed above (`breath_front_hit`, `breath_lying_front`, `getup_drag_ankles_crouch`, `getup_drag_wrists_sit`, `legs_kick_shin_gathers`,
 `palm_slap_head`, `pose_foot_place`, `prop_lift_box`); the re-aim's bound and the measures change none; 68 unit tests. **On the new body**
 (label `n70_fix2`): the suite 280 of 281, the largest command jump 347 N·m (`protect_hit_lying_legs`); the knockdowns 7 of 8.
+
+**The switch** (`docs/recon/body70/switch.py`, then `Tools\gen-assets.ps1`): every one of the 281 scenarios gives the hashes of the trial
+run under `SANDBOX_NPC` (label `n70_fix2`), 279 of them other than `d160_old`'s (two do not use the body). On it (`Saved\Checks\switch160`,
+`Saved\Matrix\push_01` and `Saved\Matrix\push_005`):
+
+| Table | Today's body (`d160_old`) | The new body, switched (`d160_switch`) |
+| --- | --- | --- |
+| Suite | 280 of 281 | 280 of 281 |
+| Push matrix: blows; pushes of 0.1 s; of 0.05 s | 160; 160; 160 | 160; 160; 160 |
+| Knockdowns | 8 of 8 | 7 of 8 (135 degrees, above), slowest to rest 1.74 s |
+| Stand on three seeds | 150 of 150 | 150 of 150, 138 at the first attempt, assist share 1.16 |
+| Grab's 93 pulls; compliance | pass | pass |
+| Scorecard, quick | C21 in (3.0 s) | C21 out: a get-up 2.5 s from its first move in the median, a young person's 2.6 to 2.9 (FR-67 slows it); C17 at rest after 1.74 s (2.92); C25 347 N·m (`protect_hit_lying_legs`); C15 and C16 out as before |
+| Pose database | | 13498 poses of 224 clips, stamp 1d6e9963; a clip asked of the body 3.3 degrees |
+| Bootstrap | 16 of 16 | 15 of 16: the knockdowns |

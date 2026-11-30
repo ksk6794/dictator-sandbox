@@ -32,9 +32,9 @@ $scenario = [ordered]@{
     duration_s            = 14.0
     checkpoint_interval_s = 0.1
     body                  = [ordered]@{
-        mesh            = '/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh'
+        mesh            = '/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh'
         physics_asset   = '/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC'
-        attached_meshes = @('/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh')
+        attached_meshes = @('/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh')
         location_cm     = @(0, 0, 0)
         control         = 'active'
     }

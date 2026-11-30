@@ -305,8 +305,9 @@ function New-ScenarioJobEntry {
     # that asset in the place of PA_SandboxNPC in a copy of each scenario, and where its head is part of another body
     # (SANDBOX_HEAD_BODY=neck_01, in today's PA_SandboxNPCNeck and PA_SandboxNPCToes) what a
     # scenario does to the head it does to that.
-    # SANDBOX_NPC=SandboxNPC70 puts another MetaHuman in the place of SandboxNPC the same way: its body and face meshes and its
-    # physics asset PA_<name> (FR-66's trial of a new body, docs/recon/body70_plan.md); SANDBOX_PHYSICS_ASSET still wins for the asset.
+    # SANDBOX_NPC=<name> puts another MetaHuman in the place of the scenarios' one the same way: its body and face meshes and its
+    # physics asset PA_<name>; SANDBOX_PHYSICS_ASSET still wins for the asset. The body before FR-66's switch (decision 160):
+    # SANDBOX_NPC=SandboxNPC, SANDBOX_PHYSICS_ASSET=PA_SandboxNPCOld and -Tune of docs/recon/body70/tuning70.py --old.
     if ($env:SANDBOX_PHYSICS_ASSET -or $env:SANDBOX_NPC) {
         $copy = Join-Path $Queue "scenario_$Number"
         New-Item -ItemType Directory -Force $copy | Out-Null

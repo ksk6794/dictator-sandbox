@@ -2,9 +2,9 @@
     "name": "command_give_hand_risen_refused",
     "duration_s": 10,
     "body": {
-        "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+        "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
         "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-        "attached_meshes": [ "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh" ],
+        "attached_meshes": [ "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh" ],
         "control": "active",
         "get_up": true,
         "location_cm": [ 0, 90, 0 ],

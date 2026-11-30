@@ -15,7 +15,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFingerRigTest, "DictatorSandbox.Body.Pose.Fing
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FFingerRigTest::RunTest(const FString& Parameters)
 {
-	const USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh"));
+	const USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh"));
 	if (!TestNotNull(TEXT("the NPC's mesh"), Mesh))
 	{
 		return false;
