@@ -2,6 +2,13 @@
 
 Steps, each skipped when its result already exists:
   create    make the MetaHumanCharacter asset (no network)
+  preset    make it instead as a copy of one of the engine's preset characters (SANDBOX_MH_PRESET; no network)
+  bare      take every wardrobe item off (clothes, hair, brows: every slot but the character's own), as SandboxNPC has
+            none; an outfit also cuts the body mesh away under it (no network)
+  body      set the parametric body's measurements (SANDBOX_MH_BODY) and commit them (no network); writes what the
+            model measures afterwards to the result, every time it runs
+  unrig     remove the rig, so that the next 'rig' rigs again: a body changed after its rig is not what the build
+            assembles until it is rigged again (no network)
   rig       cloud auto-rig (needs an Epic sign-in; the first run opens a browser)
   textures  download the source textures from the cloud
   build     assemble with the UE Optimized pipeline into /Game/MetaHumans/<name>
@@ -12,6 +19,9 @@ Inputs come from environment variables set by the wrapper script:
   SANDBOX_MH_NAME     character name
   SANDBOX_MH_STEPS    comma-separated steps
   SANDBOX_MH_QUALITY  assembly quality level name (see result["quality_levels"])
+  SANDBOX_MH_PRESET   the preset for the 'preset' step, e.g. Walter (/MetaHumanCharacter/Optional/Presets/<name>)
+  SANDBOX_MH_BODY     for the 'body' step: the model's measurement names to values, "Height=168,Waist=90" or JSON;
+                      a name given is made active with that target, every other is let go (the model fits it)
 """
 
 import json
@@ -24,6 +34,8 @@ import unreal
 NAME = os.environ.get("SANDBOX_MH_NAME", "SandboxNPC")
 STEPS = [s.strip() for s in os.environ.get("SANDBOX_MH_STEPS", "create,rig,textures,build,inspect").split(",") if s.strip()]
 QUALITY = os.environ.get("SANDBOX_MH_QUALITY", "MEDIUM")
+PRESET = os.environ.get("SANDBOX_MH_PRESET", "")
+BODY = os.environ.get("SANDBOX_MH_BODY", "")
 RESULT_PATH = os.environ.get("SANDBOX_RESULT", "")
 
 CHARACTER_DIR = "/Game/Characters/MetaHumans"
@@ -93,6 +105,90 @@ def step_create():
         raise RuntimeError("create_asset returned nothing")
     save(character)
     return "created"
+
+
+def step_preset():
+    if unreal.EditorAssetLibrary.does_asset_exist(CHARACTER_PATH):
+        return "already exists"
+    if not PRESET:
+        raise RuntimeError("The 'preset' step needs SANDBOX_MH_PRESET (the wrapper's -Preset)")
+    source = f"/MetaHumanCharacter/Optional/Presets/{PRESET}"
+    if not unreal.EditorAssetLibrary.does_asset_exist(source):
+        raise RuntimeError(f"No preset {source}: the engine's option 'MetaHuman Creator Core Data' brings them")
+    character = unreal.EditorAssetLibrary.duplicate_asset(source, CHARACTER_PATH)
+    if character is None:
+        raise RuntimeError(f"Copying {source} to {CHARACTER_PATH} failed")
+    save(character)
+    result["preset"] = source
+    return f"copied from {source}"
+
+
+def measurements(character):
+    return {str(c.name): round(c.target_measurement, 2) for c in subsystem().get_body_constraints(character)}
+
+
+def step_body():
+    if not BODY:
+        raise RuntimeError("The 'body' step needs SANDBOX_MH_BODY (the wrapper's -Body)")
+    # "Height=168,Across Shoulder=44" (what survives a command line), or JSON.
+    if BODY.strip().startswith("{"):
+        wanted = json.loads(BODY)
+    else:
+        wanted = {k.strip(): float(v) for k, v in (pair.split("=") for pair in BODY.split(",") if pair.strip())}
+    character = load_character()
+    if character.get_editor_property("fixed_body_type"):
+        raise RuntimeError("The character has a fixed body type, which takes no measurements")
+    with Editing(character):
+        result["body_before"] = measurements(character)
+        constraints = subsystem().get_body_constraints(character)
+        known = {str(c.name) for c in constraints}
+        unknown = sorted(set(wanted) - known)
+        if unknown:
+            raise RuntimeError(f"Unknown measurements {unknown}. Known: {sorted(known)}")
+        # An element of an unreal.Array of structs is a copy: change it and put it back.
+        for index in range(len(constraints)):
+            constraint = constraints[index]
+            name = str(constraint.name)
+            constraint.is_active = name in wanted
+            if name in wanted:
+                constraint.target_measurement = float(wanted[name])
+            constraints[index] = constraint
+        subsystem().set_body_constraints(character, constraints)
+        subsystem().commit_body_state(character)
+        result["body_wanted"] = wanted
+        result["body_after"] = measurements(character)
+    save(character)
+    off = {name: round(result["body_after"][name] - float(value), 2) for name, value in wanted.items()}
+    result["body_off"] = off
+    return "measurements set; off by " + ", ".join(f"{k} {v:+.1f}" for k, v in off.items())
+
+
+def step_bare():
+    character = load_character()
+    instance = character.get_editor_property("internal_collection").get_editor_property("default_instance")
+    taken = []
+    for data in instance.get_slot_selection_data():
+        selection = data.get_editor_property("selection")
+        slot = str(selection.get_editor_property("slot_name"))
+        if slot != "Character":
+            instance.set_single_slot_selection(slot, unreal.MetaHumanPaletteItemKey())
+            taken.append(slot)
+    left = [str(d.get_editor_property("selection").get_editor_property("slot_name")) for d in instance.get_slot_selection_data()]
+    if any(slot != "Character" for slot in left):
+        raise RuntimeError(f"Slots still selected: {left}")
+    save(character)
+    return "taken off: " + (", ".join(taken) if taken else "nothing")
+
+
+def step_unrig():
+    character = load_character()
+    with Editing(character):
+        subsystem().remove_face_rig(character)
+        still = subsystem().can_build_meta_human(character, False)
+    save(character)
+    if still:
+        raise RuntimeError("The character can still be built after its rig was removed")
+    return "rig removed"
 
 
 def step_rig():
@@ -182,6 +278,10 @@ def step_inspect():
 
 HANDLERS = {
     "create": step_create,
+    "preset": step_preset,
+    "body": step_body,
+    "bare": step_bare,
+    "unrig": step_unrig,
     "rig": step_rig,
     "textures": step_textures,
     "build": step_build,

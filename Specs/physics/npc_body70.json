@@ -1,0 +1,42 @@
+{
+  "name": "npc_body70",
+  "output": "/Game/Generated/Physics/PA_SandboxNPC70",
+  "skeletal_mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+  "template": "/Game/MetaHumans/SandboxNPC70/Body/PHYS_SandboxNPC70.PHYS_SandboxNPC70",
+  "total_mass_kg": 80.0,
+  "bodies": [
+    {"bone": "pelvis", "mass_fraction": 0.1117, "shapes_from": ["pelvis"]},
+    {"bone": "spine_02", "mass_fraction": 0.1633, "shapes_from": ["spine_02"]},
+    {"bone": "spine_04", "mass_fraction": 0.1436, "shapes_from": ["spine_04"]},
+    {"bone": "neck_01", "mass_fraction": 0.0139, "shapes_from": ["neck_01"]},
+    {"bone": "head", "mass_fraction": 0.0555, "shapes": [{"type": "capsule", "radius_cm": 7.71, "from_cm": [-0.01, 0.55, 160.94], "to_cm": [-0.01, 1.73, 160.94]}, {"type": "sphere", "radius_cm": 5.68, "center_cm": [-0.01, 6.54, 160.46]}, {"type": "capsule", "radius_cm": 3.65, "from_cm": [3.55, 6.74, 155.83], "to_cm": [1.98, 8.31, 150.33]}, {"type": "capsule", "radius_cm": 3.65, "from_cm": [-3.57, 6.74, 155.83], "to_cm": [-2.0, 8.31, 150.33]}]},
+    {"bone": "clavicle_l", "mass_fraction": 0.008, "shapes_from": ["clavicle_l"]},
+    {"bone": "clavicle_r", "mass_fraction": 0.008, "shapes_from": ["clavicle_r"]},
+    {"bone": "upperarm_l", "mass_fraction": 0.0271, "shapes_from": ["upperarm_l"]},
+    {"bone": "lowerarm_l", "mass_fraction": 0.0162, "shapes_from": ["lowerarm_l"]},
+    {"bone": "hand_l", "mass_fraction": 0.0061, "inertia_scale": 3, "weighs_as": ["hand_l"], "shapes": [{"type": "capsule", "radius_cm": 1.3, "from_cm": [43.84, 15.48, 99.1], "to_cm": [52.14, 26.53, 88.74]}, {"type": "capsule", "radius_cm": 1.3, "from_cm": [44.01, 13.96, 98.17], "to_cm": [54.14, 24.75, 86.63]}, {"type": "capsule", "radius_cm": 1.3, "from_cm": [44.19, 12.43, 97.24], "to_cm": [51.71, 17.45, 85.59]}]},
+    {"bone": "thigh_l", "mass_fraction": 0.1416, "shapes_from": ["thigh_l"]},
+    {"bone": "calf_l", "mass_fraction": 0.0433, "shapes_from": ["calf_l"]},
+    {"bone": "foot_l", "mass_fraction": 0.0137, "shapes": [{"type": "box", "center_cm": [14.9, 7.05, 3.25], "size_cm": [10.05, 28.12, 6.5], "yaw_deg": -7.68}]},
+    {"bone": "upperarm_r", "mass_fraction": 0.0271, "shapes_from": ["upperarm_r"]},
+    {"bone": "lowerarm_r", "mass_fraction": 0.0162, "shapes_from": ["lowerarm_r"]},
+    {"bone": "hand_r", "mass_fraction": 0.0061, "inertia_scale": 3, "weighs_as": ["hand_r"], "shapes": [{"type": "capsule", "radius_cm": 1.3, "from_cm": [-43.84, 15.48, 99.1], "to_cm": [-52.14, 26.53, 88.74]}, {"type": "capsule", "radius_cm": 1.3, "from_cm": [-44.01, 13.96, 98.17], "to_cm": [-54.14, 24.75, 86.63]}, {"type": "capsule", "radius_cm": 1.3, "from_cm": [-44.19, 12.43, 97.24], "to_cm": [-51.71, 17.45, 85.59]}]},
+    {"bone": "thigh_r", "mass_fraction": 0.1416, "shapes_from": ["thigh_r"]},
+    {"bone": "calf_r", "mass_fraction": 0.0433, "shapes_from": ["calf_r"]},
+    {"bone": "foot_r", "mass_fraction": 0.0137, "shapes": [{"type": "box", "center_cm": [-14.9, 7.05, 3.25], "size_cm": [10.05, 28.12, 6.5], "yaw_deg": 7.68}]}
+  ],
+  "joints": [
+    {"child": "spine_02", "along": "spine_04", "swing1_axis": [1, 0, 0], "swing1": [-22.5, 12.5], "swing2": [-12.5, 12.5], "twist": [-15, 15], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "spine_04", "along": "neck_01", "swing1_axis": [1, 0, 0], "swing1": [-22.5, 12.5], "swing2": [-12.5, 12.5], "twist": [-15, 15], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "neck_01", "along": "head", "swing1_axis": [1, 0, 0], "swing1": [-40, 50], "swing2": [-35, 35], "twist": [-35, 35], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "head", "along": [0, 0, 1], "swing1_axis": [1, 0, 0], "swing1": [-20, 25], "swing2": [-10, 10], "twist": [-45, 45], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "clavicle_l", "mirror": "clavicle_r", "along": "upperarm_l", "swing1_axis": [0, -1, 0], "swing1": [-10, 40], "swing2": [-25, 20], "twist": [-30, 30], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "upperarm_l", "mirror": "upperarm_r", "along": "lowerarm_l", "swing1_axis": [0, -1, 0], "swing1": [-50, 160], "swing2": [-60, 150], "twist": [-80, 80], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "lowerarm_l", "mirror": "lowerarm_r", "along": "hand_l", "swing1_axis": "bend", "swing1": [0, 140], "swing2": "locked", "twist": "locked", "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "hand_l", "mirror": "hand_r", "along": "middle_01_l", "swing1_axis": {"from": "pinky_01_l", "to": "index_01_l"}, "swing1": [-60, 60], "swing2": [-25, 25], "twist": [-70, 70], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "thigh_l", "mirror": "thigh_r", "along": "calf_l", "swing1_axis": [1, 0, 0], "swing1": [-30, 100], "swing2": [-40, 20], "twist": [-40, 50], "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "calf_l", "mirror": "calf_r", "along": "foot_l", "swing1_axis": [-1, 0, 0], "swing1": [-2, 150], "swing2": "locked", "twist": "locked", "limit": {"stiffness": 50, "damping": 5}},
+    {"child": "foot_l", "mirror": "foot_r", "along": "ball_l", "swing1_axis": [1, 0, 0], "swing1": [-20, 30], "swing2": [-10, 10], "twist": [-15, 15], "limit": {"stiffness": 50, "damping": 5}}
+  ],
+  "collision": {"disable": [["pelvis", "spine_04"], ["spine_02", "thigh_l"], ["spine_02", "thigh_r"], ["thigh_l", "thigh_r"], ["neck_01", "clavicle_l"], ["neck_01", "clavicle_r"], ["clavicle_l", "clavicle_r"], ["spine_04", "upperarm_l"], ["spine_04", "upperarm_r"]]}
+}

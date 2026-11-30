@@ -1,6 +1,8 @@
 # Creates, rigs and assembles the project's MetaHuman by script.
 #   powershell -ExecutionPolicy Bypass -File Tools\metahuman.ps1
-#   ... -Steps create                 run only some steps (create, rig, textures, build, inspect)
+#   ... -Steps create                 run only some steps (create, rig, textures, build, inspect; or preset and body)
+#   ... -Name SandboxNPC70 -Steps preset,body,rig,textures,build,inspect -Preset Walter -Body "Height=168,Waist=90"
+#                                     a copy of one of the engine's presets, its body set by the model's measurements in cm
 #   ... -Name SandboxNPC -Quality MEDIUM
 #   ... -Recreate                     delete the character and its assembled assets first, then run
 #
@@ -12,6 +14,8 @@ param(
     [string]$Name = 'SandboxNPC',
     [string]$Steps = 'create,rig,textures,build,inspect',
     [string]$Quality = 'MEDIUM',
+    [string]$Preset = '',
+    [string]$Body = '',
     [switch]$Recreate,
     [int]$TimeoutSec = 3600
 )
@@ -38,6 +42,8 @@ $env:SANDBOX_RESULT = $resultFile
 $env:SANDBOX_MH_NAME = $Name
 $env:SANDBOX_MH_STEPS = $Steps
 $env:SANDBOX_MH_QUALITY = $Quality
+$env:SANDBOX_MH_PRESET = $Preset
+$env:SANDBOX_MH_BODY = $Body
 
 # Full editor (not a commandlet): the cloud requests and the sign-in need the editor's main loop.
 $editor = Join-Path (Get-EngineRoot) 'Engine\Binaries\Win64\UnrealEditor.exe'

@@ -305,12 +305,22 @@ function New-ScenarioJobEntry {
     # that asset in the place of PA_SandboxNPC in a copy of each scenario, and where its head is part of another body
     # (SANDBOX_HEAD_BODY=neck_01, in today's PA_SandboxNPCNeck and PA_SandboxNPCToes) what a
     # scenario does to the head it does to that.
-    if ($env:SANDBOX_PHYSICS_ASSET) {
+    # SANDBOX_NPC=SandboxNPC70 puts another MetaHuman in the place of SandboxNPC the same way: its body and face meshes and its
+    # physics asset PA_<name> (FR-66's trial of a new body, docs/recon/body70_plan.md); SANDBOX_PHYSICS_ASSET still wins for the asset.
+    if ($env:SANDBOX_PHYSICS_ASSET -or $env:SANDBOX_NPC) {
         $copy = Join-Path $Queue "scenario_$Number"
         New-Item -ItemType Directory -Force $copy | Out-Null
         $copyFile = Join-Path $copy ([System.IO.Path]::GetFileName($scenario))
         $scenarioText = [System.IO.File]::ReadAllText($scenario)
-        $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "$($env:SANDBOX_PHYSICS_ASSET).$($env:SANDBOX_PHYSICS_ASSET)`""
+        if ($env:SANDBOX_NPC) {
+            $scenarioText = $scenarioText -creplace '/Game/MetaHumans/SandboxNPC/(Body|Face)/SKM_SandboxNPC_(\w+)\.SKM_SandboxNPC_', "/Game/MetaHumans/$($env:SANDBOX_NPC)/`$1/SKM_$($env:SANDBOX_NPC)_`$2.SKM_$($env:SANDBOX_NPC)_"
+            if (-not $env:SANDBOX_PHYSICS_ASSET) {
+                $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "PA_$($env:SANDBOX_NPC).PA_$($env:SANDBOX_NPC)`""
+            }
+        }
+        if ($env:SANDBOX_PHYSICS_ASSET) {
+            $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "$($env:SANDBOX_PHYSICS_ASSET).$($env:SANDBOX_PHYSICS_ASSET)`""
+        }
         if ($env:SANDBOX_HEAD_BODY) {
             $scenarioText = $scenarioText -creplace '("(?:body|at_bone|bone|equals)"\s*:\s*)"head"', "`$1`"$($env:SANDBOX_HEAD_BODY)`""
         }
