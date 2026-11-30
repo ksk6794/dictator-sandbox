@@ -1287,6 +1287,8 @@ private:
 	struct FGetUpRun
 	{
 		FString Path;
+		/** FR-63 (getup.over_surface): this attempt began over a surface, its feet on the floor. */
+		bool bOverSurface = false;
 		FTransform Frame = FTransform::Identity;
 		/** How long the clip's time has stood still now, and how long it has waited in all. */
 		double StallS = 0.0;
@@ -1339,6 +1341,8 @@ private:
 	/** While a clip is being chosen (getup.fit_surface): the floor the matcher lays it on. */
 	bool bChoosingFloorSet = false;
 	double ChoosingFloorZ = 0.0;
+	/** FR-63 (getup.over_surface): the attempt being chosen is of a body over a surface with its feet on the floor. */
+	bool bChoosingOverSurface = false;
 	/** The fit to the floor at the clip's time (getup.fit_floor; the library's FitCm between keys), cm; 0 without a variant. */
 	double FitAtCm(double TimeS) const;
 	/** getup.fit_free_z: for each body of the carry, what is left of its vertical spring (0 for a body the clip has on its floor that touched the world). */

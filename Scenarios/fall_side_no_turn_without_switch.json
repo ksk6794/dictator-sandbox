@@ -5,7 +5,8 @@
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
     "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh", "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
     ],
     "location_cm": [
       0,
@@ -18,62 +19,7 @@
     {
       "t": 0,
       "type": "console",
-      "command": "Sandbox.Tune fall.catch=1"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.arm_curve=1"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.head=1"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.palms=1"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.arm_far_stiffness=4"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.arm_brace_stiffness=4"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.arm_touch_stiffness=3"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.catch_max_torque_scale=0.4"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.catch_reach=0.75"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.catch_blend_s=0.08"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.turn=1"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.turn_min_s=0.1"
+      "command": "Sandbox.Tune fall.turn_side_fall=0"
     },
     {
       "t": 3.0,

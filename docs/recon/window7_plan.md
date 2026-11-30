@@ -72,3 +72,11 @@ lesson); single-seed fall rows that flip with any change of the stance (judge on
   trial, items 1 and 4) and on L6 (steps 1 and 2, the jerk as a figure), the area "falls and the get-up" of `docs/pitfalls.md`.
 - 21:25 the scorecard's falls three ways on today's files (`Saved\Natural\w7_today`, `w7_cand`, `w7_turn`): today, decision
   143's first trial, the first trial with the second's turn and the run begun at the sign.
+- 21:25 to 21:55 decision 143's trials measured again on the new body (88 falls a setting, `Saved\Recon\w7\falls`); the stiff
+  arms are the energy; the falls backward changed by both trials; `fall.back_plain`, `fall.turn_head`, `fall.far_arm_forward`
+  (tried, 0); the ninth reading's findings on `fall.ready` put right. 21:55 commit `ab5807c` (all at 0, every hash).
+- 21:55 to 22:21 the hands further ahead (`catch_ahead` 2), the arms 3 and the cap 0.35: C14 to C17 within on the scorecard; the
+  switch renamed `fall.plain_falls` and widened to the head and the knockdown; the suite with the values on, the six tools:
+  all pass but the stand's 133 first attempts. 22:21 commit `422c56e` (at 0; decision 173).
+- 22:21 to 22:40 FR-63's `getup.over_surface` built at 0 (no attempt reached it on the stand); the stand on seeds 4 to 6 (140 and
+  140): **L5 switched on** (decision 174), baseline `l5_on`, 63 scenarios with falls moved.

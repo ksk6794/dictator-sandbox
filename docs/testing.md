@@ -10746,3 +10746,25 @@ today's 139: under R2's gate (135).** The attempts lost are at the table: 10 fal
 (the chair 4 and 4, the wall 2 and 2): the hands now meet the tabletop and the body is left over it more often, the case of
 decision 146 that the get-up cannot begin from. So L5 is not switched on yet: its values wait for FR-63's hands on the tabletop
 (the next step). With every value at 0 in the files all 291 hashes of `fr62_on`.
+
+**L5 switched on under the owner's delegation** (decision 174; 30 November, 22:21 to 22:40; baseline `l5_on`). The stand's figure
+that held it back was looked at again. The stand redraws a trial's blow by what the trials before it did, so one trial that
+changes reshuffles the rest: the same values gave 133 and 137 first attempts on seeds 1 to 3 in two runs of one evening (the second
+with `getup.over_surface` at 1, which no attempt of it reached). On seeds 4 to 6 (`Saved\Matrix\getup_seeds\w7_today456`,
+`w7_l5_456`) today and L5's values both give 150 of 150 and 140 at the first attempt, with 10.7% and 8.5% of attempts given up:
+over six seeds L5 is no worse than today at the first attempt (273 to 277 of 300 for 279), and the falls at the table that take a
+second attempt are the case decision 146 left for FR-63. The owner's three conditions: my films show the falls forward and to a
+side clearly softened by the hands (above); every table passes (`Saved\Checks\w7_l5on`: the suite 290 of 291, the matrix 160 of 160,
+the knockdowns 8 of 8, the stand 149 of 150, the pulls 93 of 93, the scorecard runs); C25 343 N·m for 439. Switched on in the files:
+L5's values (`docs/recon/w7/l5_values.txt`); the scenarios rewritten by `docs/recon/w7/l5_on_scenarios.py`. Against `fr62_on` 228
+of 291 hashes the same; the 63 others each have a fall forward, to a side or from a crouch (and the get-ups after them: `getup_front`
+begins with a fall forward), or a fall from an attempt given up (`protect_*`, `struggle_phase_*`, `getup_drag_*`, `getup_phase_*`);
+none is a fall backward or a scenario without a fall. 68 unit tests.
+
+*Built at 0 on the way, for FR-63* (`getup.over_surface`, `over_surface_cm` 45, `over_feet_cm` 20, `over_from_s` 2, `over_lost_cm`
+80): a body whose pelvis is 45 cm or more over the floor while both feet are on it (bent over a tabletop) gets up by the part of a
+clip from 2 s on that fits its feet and knees, laid on the floor under its feet, with a lost pelvis at 80 cm for 40. Seen on the
+stand: such a body (`-Only table`, seed 1) first matched the whole clip at 1.2 s with its pelvis 41 cm off and was given up; and in
+the full stand, of two bodies over 45 cm on seed 1 neither had its feet on the floor: both lay on the tabletop (the stand's
+"table" losses are mostly bodies thrown onto the table, which get up on the tabletop on their knees and fall off it). Not measured to
+an effect; left at 0.

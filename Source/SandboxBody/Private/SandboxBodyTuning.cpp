@@ -560,6 +560,11 @@ namespace
 		Visitor(FString(TEXT("getup.roll_blend_s")), Tuning.GetUp.RollBlendS);
 		Visitor(FString(TEXT("getup.roll_push")), Tuning.GetUp.RollPush);
 		Visitor(FString(TEXT("getup.fit_surface")), Tuning.GetUp.FitSurface);
+		Visitor(FString(TEXT("getup.over_surface")), Tuning.GetUp.OverSurface);
+		Visitor(FString(TEXT("getup.over_surface_cm")), Tuning.GetUp.OverSurfaceCm);
+		Visitor(FString(TEXT("getup.over_feet_cm")), Tuning.GetUp.OverFeetCm);
+		Visitor(FString(TEXT("getup.over_from_s")), Tuning.GetUp.OverFromS);
+		Visitor(FString(TEXT("getup.over_lost_cm")), Tuning.GetUp.OverLostCm);
 		Visitor(FString(TEXT("getup.fit_floor")), Tuning.GetUp.FitFloor);
 		Visitor(FString(TEXT("getup.fit_ease_s")), Tuning.GetUp.FitEaseS);
 		Visitor(FString(TEXT("getup.fit_free_z")), Tuning.GetUp.FitFreeZ);
@@ -1169,6 +1174,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.RollBlendS, 10.0, TEXT("getup"), TEXT("roll_blend_s"), OutError) ||
 		!CheckRange(GetUp.RollPush, 3.0, TEXT("getup"), TEXT("roll_push"), OutError) ||
 		!CheckRange(GetUp.FitSurface, 1.0, TEXT("getup"), TEXT("fit_surface"), OutError) ||
+		!CheckRange(GetUp.OverSurface, 1.0, TEXT("getup"), TEXT("over_surface"), OutError) ||
+		!CheckRange(GetUp.OverSurfaceCm, 200.0, TEXT("getup"), TEXT("over_surface_cm"), OutError) ||
+		!CheckRange(GetUp.OverFeetCm, 100.0, TEXT("getup"), TEXT("over_feet_cm"), OutError) ||
+		!CheckRange(GetUp.OverFromS, 10.0, TEXT("getup"), TEXT("over_from_s"), OutError) ||
+		!CheckRange(GetUp.OverLostCm, 300.0, TEXT("getup"), TEXT("over_lost_cm"), OutError) ||
 		!CheckRange(GetUp.FitFloor, 1.0, TEXT("getup"), TEXT("fit_floor"), OutError) ||
 		!CheckRange(GetUp.FitEaseS, 10.0, TEXT("getup"), TEXT("fit_ease_s"), OutError) ||
 		!CheckRange(GetUp.FitFreeZ, 1.0, TEXT("getup"), TEXT("fit_free_z"), OutError) ||

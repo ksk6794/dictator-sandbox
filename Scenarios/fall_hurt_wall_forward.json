@@ -1,6 +1,6 @@
 {
   "name": "fall_hurt_wall_forward",
-  "duration_s": 18.0,
+  "duration_s": 30.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",

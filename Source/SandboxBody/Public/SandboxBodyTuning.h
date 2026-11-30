@@ -1606,6 +1606,21 @@ struct FSandboxGetUpTuning
 	 * the carry (the floor carries it; decision 30's damping downward goes where it pressed). s.
 	 */
 	double FitSurface = 0.0;
+	/**
+	 * FR-63 (decision 146; the seventh window): 1: a body whose pelvis is OverSurfaceCm or more over the floor last stood on while both
+	 * feet are within OverFeetCm of it (bent over a tabletop with its feet on the floor, or slumped on a seat) gets up by the part of a
+	 * clip that fits it wherever it lies in the clip (the matcher's window the whole clip, no cost for a late start), laid on the floor
+	 * under its feet, not on what the pelvis lies on: a body over the table straightens up from it as the clips' last second does. 0:
+	 * every get-up begins within the clips' first MatchWindowS on what the pelvis lies on (a body over the table was given up at its
+	 * first tick until it slid off). cm.
+	 */
+	double OverSurface = 0.0;
+	double OverSurfaceCm = 0.0;
+	double OverFeetCm = 0.0;
+	/** Such a body is matched by its feet and knees alone against the clips' keys from OverFromS on (the part that straightens up), and
+	 * its attempt is given up as lost at OverLostCm (its pelvis starts over the table, ahead of the feet). s, cm. */
+	double OverFromS = 0.0;
+	double OverLostCm = 0.0;
 	double FitFloor = 0.0;
 	double FitEaseS = 0.0;
 	double FitFreeZ = 0.0;

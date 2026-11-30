@@ -2619,23 +2619,50 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 	{
 		bChoosingFloorSet = SurfaceUnderPelvis(ChoosingFloorZ);
 	}
+	// FR-63 (getup.over_surface; decision 146): a body bent over a tabletop, or slumped on a seat, with both feet on the floor gets up
+	// by the part of a clip that fits it, laid on the floor under its feet.
+	bChoosingOverSurface = false;
+	if (Tuning.GetUp.OverSurface > 0.5)
+	{
+		static const FName Feet[2] = { FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
+		const FBodyInstance* FootL = Mesh->GetBodyInstance(Feet[0]);
+		const FBodyInstance* FootR = Mesh->GetBodyInstance(Feet[1]);
+		const bool bFeetDown = FootL && FootL->IsValidBodyInstance() && FootR && FootR->IsValidBodyInstance() &&
+			FootL->GetCOMPosition().Z - LastSupportHeightCm <= Tuning.GetUp.OverFeetCm && FootR->GetCOMPosition().Z - LastSupportHeightCm <= Tuning.GetUp.OverFeetCm;
+		const double PelvisOverCm = Body->GetCOMPosition().Z - LastSupportHeightCm;
+		if (PelvisOverCm >= Tuning.GetUp.OverSurfaceCm)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the pelvis is %.0f cm over the floor, the feet %.0f and %.0f cm: %s"), PelvisOverCm,
+				FootL && FootL->IsValidBodyInstance() ? FootL->GetCOMPosition().Z - LastSupportHeightCm : -1.0,
+				FootR && FootR->IsValidBodyInstance() ? FootR->GetCOMPosition().Z - LastSupportHeightCm : -1.0,
+				bFeetDown ? TEXT("over a surface, its feet on the floor") : TEXT("its feet not on the floor"));
+		}
+		if (bFeetDown && PelvisOverCm >= Tuning.GetUp.OverSurfaceCm)
+		{
+			bChoosingOverSurface = true;
+			bChoosingFloorSet = true;
+			ChoosingFloorZ = LastSupportHeightCm;
+		}
+	}
 	// R2, step 8: the motion library's matcher chooses the clip (a get-up or its mirror image), the time and where it is laid (since
 	// R2's rest the only choice: the rule by the pelvis's lean and getup.clip_* went).
 	if (!ChooseByMatch(BestPath, StartTimeS, Frame, Start, OutError))
 	{
+		bChoosingOverSurface = false;
 		bChoosingFloorSet = false;
 		return false;
 	}
 	Best = Clips.Find(BestPath);
 	if (!Best)
 	{
+		bChoosingOverSurface = false;
 		bChoosingFloorSet = false;
 		OutError = FString::Printf(TEXT("the matcher chose '%s', which is not read"), *BestPath);
 		return false;
 	}
 	// The variant's name says whether it is a mirror image (a key's mark would be taken for an extension by GetBaseFilename).
 	const int32 Chosen = MotionLibrary.FindVariant(BestPath);
-	How = FString::Printf(TEXT("by '%s' from %.2f s (cost %.1f cm: places %.1f cm, lean %.1f deg; next '%s' %.1f cm)"),
+	How = FString::Printf(TEXT("%sby '%s' from %.2f s (cost %.1f cm: places %.1f cm, lean %.1f deg; next '%s' %.1f cm)"), bChoosingOverSurface ? TEXT("over a surface, ") : TEXT(""),
 		Chosen != INDEX_NONE ? *MotionLibrary.GetVariants()[Chosen].Name : *BestPath, StartTimeS, Start.CostCm, Start.PlacesCm, Start.UpDeg,
 		*Start.Next, Start.NextCostCm);
 	const FTransform First = Best->PelvisAt(StartTimeS);
@@ -2647,6 +2674,8 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 	MeasureStart(*Best, StartTimeS, Frame, Start);
 	const bool bFloorSet = bChoosingFloorSet;
 	const double FloorZ = ChoosingFloorZ;
+	const bool bOverSurfaceStart = bChoosingOverSurface;
+	bChoosingOverSurface = false;
 	bChoosingFloorSet = false;
 	Start.FloorOverCm = bFloorSet ? FloorZ - LastSupportHeightCm : 0.0;
 
@@ -2671,6 +2700,7 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 	GetUpRun.ClipStartedS = ElapsedS;
 	GetUpRun.StartIndex = GetUpView.Starts.Num() - 1;
 	GetUpRun.bFloorSet = bFloorSet;
+	GetUpRun.bOverSurface = bOverSurfaceStart;
 	GetUpRun.FloorZ = FloorZ;
 	GetUpRun.Variant = MotionLibrary.IsBuilt() ? MotionLibrary.FindVariant(BestPath) : INDEX_NONE;
 	GetUpRun.Path = BestPath;
@@ -2786,7 +2816,11 @@ bool USandboxBodyController::ReadMotionSpec(FString& OutError)
 FSandboxMatchSettings USandboxBodyController::MatchSettings() const
 {
 	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	const double ByGroup[FSandboxMotionSpec::GroupCount] = { Limits.MatchPelvis, Limits.MatchTrunk, Limits.MatchHands, Limits.MatchElbows, Limits.MatchFeet, Limits.MatchKnees };
+	// FR-63 (getup.over_surface): a body over a surface is matched by its feet and knees alone: its hands and elbows lie on the surface
+	// and its pelvis and trunk over it, where no clip has them; the clip is laid so that its feet are this body's.
+	const bool bAll = !bChoosingOverSurface;
+	const double ByGroup[FSandboxMotionSpec::GroupCount] = { bAll ? Limits.MatchPelvis : 0.0, bAll ? Limits.MatchTrunk : 0.0, bAll ? Limits.MatchHands : 0.0,
+		bAll ? Limits.MatchElbows : 0.0, Limits.MatchFeet, Limits.MatchKnees };
 	FSandboxMatchSettings Settings;
 	for (const int32 Group : MotionSpec.FeatureGroups)
 	{
@@ -2946,9 +2980,15 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 		}
 	}
 	Settings.PenaltyCm = Tuning.GetUp.MatchGivenUpCm;
-	Settings.LateCmPerS = Tuning.GetUp.MatchLateCmPerS;
+	Settings.LateCmPerS = bChoosingOverSurface ? 0.0 : Tuning.GetUp.MatchLateCmPerS;
 	TArray<FSandboxMatchSample> Samples;
-	MotionLibrary.Samples(StartSpace.GetRotation(), Tuning.GetUp.MatchWindowS, Samples);
+	// FR-63 (getup.over_surface): a body over a surface is matched against the whole of every clip.
+	constexpr double WholeClipS = 1000.0;
+	MotionLibrary.Samples(StartSpace.GetRotation(), bChoosingOverSurface ? WholeClipS : Tuning.GetUp.MatchWindowS, Samples);
+	if (bChoosingOverSurface)
+	{
+		Samples.RemoveAll([this](const FSandboxMatchSample& Sample) { return Sample.TimeS < Tuning.GetUp.OverFromS - KINDA_SMALL_NUMBER; });
+	}
 	TArray<FSandboxMatch> Best;
 	FSandboxMotionMatcher::BestByVariant(Body, Samples, Variants.Num(), Settings, Best);
 	TArray<bool> Allowed;
@@ -4927,7 +4967,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 
 	const FTransform Now = Body->GetUnrealWorldTransform();
 	const double LagCm = FVector::Dist(Now.GetLocation(), Goal.GetLocation());
-	if (LagCm > Limits.LostCm)
+	if (LagCm > (GetUpRun.bOverSurface ? Limits.OverLostCm : Limits.LostCm))
 	{
 		GiveUpGetUp(ESandboxGiveUp::Lost, FString::Printf(TEXT("the pelvis is %.0f cm from where the clip has it"), LagCm));
 		return;

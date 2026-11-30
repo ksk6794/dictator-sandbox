@@ -5,7 +5,8 @@
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
     "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh", "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
     ],
     "location_cm": [
       0,
@@ -15,11 +16,6 @@
     "control": "active"
   },
   "events": [
-    {
-      "t": 0.0,
-      "type": "console",
-      "command": "Sandbox.Tune fall.catch=1,fall.arm_curve=1,fall.head=1,fall.palms=1"
-    },
     {
       "t": 3.0,
       "type": "impulse",
@@ -33,7 +29,6 @@
     }
   ],
   "expect": {
-    "tuning_changes": 1,
     "fell": true,
     "max_rest_after_fall_s": 3.0,
     "max_energy_gain_j": 40.0,
