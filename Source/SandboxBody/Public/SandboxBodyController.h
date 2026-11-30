@@ -1232,6 +1232,11 @@ private:
 		/** Asked for from outside (SetClipPose), not by the body's own get-up: the body then leaves its balance alone. */
 		bool bOutside = false;
 		TArray<FSandboxPoseBone> From;
+		/**
+		 * L6 (getup.start_order): which part each bone of From belongs to (0 the trunk and the head, 1 an arm, 2 a leg), for a
+		 * get-up's start that crosses part by part. Empty: one share for the whole pose.
+		 */
+		TArray<uint8> FromPart;
 		double CrossShare = 1.0;
 		/** How long the cross from From takes, s; 0: poses.blend_s (a get-up's start sets getup.start_blend_s). */
 		double CrossS = 0.0;
@@ -1242,6 +1247,10 @@ private:
 		FTransform LastPelvis = FTransform::Identity;
 	};
 	FClipHold ClipHold;
+	/** L6 (getup.start_order): the part a bone belongs to, by its ancestors (0 the trunk and the head, 1 an arm, 2 a leg). */
+	uint8 StartPartOf(int32 MeshBoneIndex) const;
+	/** How far a part's own cross has come at the clip layer's share of the whole (getup.start_arms_at, _legs_at, _part_share). */
+	double StartPartOver(uint8 Part) const;
 	TMap<FString, FSandboxClipPose> Clips;
 	void UpdateClipPose(double DeltaTime);
 	/** The clip at a path, read if it has not been yet; OutPath is the path it is kept by. Null with a reason if it cannot be read. */
@@ -2357,9 +2366,9 @@ private:
 	FVector ChosenHitNs = FVector::ZeroVector;
 	double ChosenFeltS = -1.0e9;
 	double ChosenStartS = -1.0e9;
-	/** When anything was last felt, and whether the sum's window began a new contact (balance.chosen_step_push). */
+	/** When anything was last felt, and when the contact felt now began: after a window with nothing felt (balance.chosen_step_push). */
 	double ChosenTouchS = -1.0e9;
-	bool bChosenFresh = false;
+	double ChosenContactS = -1.0e9;
 	/** When the last blow that asks for a chosen step landed: a second one within reactions.second_blow_within_s, on a body that staggers, fells it. */
 	double LastUpperBlowS = -1.0e9;
 	bool bChosenAsked = false;

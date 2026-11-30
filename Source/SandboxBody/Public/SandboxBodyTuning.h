@@ -1444,6 +1444,17 @@ struct FSandboxGetUpTuning
 	 */
 	double StartBlendS = 0.0;
 	/**
+	 * L6, step 2 (decision 101): 1, the start's cross goes part by part and in a person's order instead of the whole pose by one
+	 * share: the trunk and the head from the beginning, the arms from StartArmsAt of the cross, the legs from StartLegsAt, each
+	 * over StartPartShare of it, and the whole over StartOrderS (not shorter than StartBlendS). The carry's targets go with
+	 * their own part. 0: one share for the whole pose, as before, bit for bit.
+	 */
+	double StartOrder = 0.0;
+	double StartOrderS = 0.0;
+	double StartArmsAt = 0.0;
+	double StartLegsAt = 0.0;
+	double StartPartShare = 0.0;
+	/**
 	 * The authority rule after an attempt (the audit of 28 November 2026; docs/recon/window3_plan.md, stage 1). 1: (a) a hit that gives
 	 * an attempt up to cover the struck place takes the world's pull by its impulse first, as a hit does while led (decision 20); (b) a
 	 * hit takes the pull in the same way while it fades after an attempt, whatever the state; and the marks of an attempt given up afraid

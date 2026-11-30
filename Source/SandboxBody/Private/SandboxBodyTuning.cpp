@@ -504,6 +504,11 @@ namespace
 		Visitor(FString(TEXT("getup.hit_back_s")), Tuning.GetUp.HitBackS);
 		Visitor(FString(TEXT("getup.strict_release")), Tuning.GetUp.StrictRelease);
 		Visitor(FString(TEXT("getup.start_blend_s")), Tuning.GetUp.StartBlendS);
+		Visitor(FString(TEXT("getup.start_order")), Tuning.GetUp.StartOrder);
+		Visitor(FString(TEXT("getup.start_order_s")), Tuning.GetUp.StartOrderS);
+		Visitor(FString(TEXT("getup.start_arms_at")), Tuning.GetUp.StartArmsAt);
+		Visitor(FString(TEXT("getup.start_legs_at")), Tuning.GetUp.StartLegsAt);
+		Visitor(FString(TEXT("getup.start_part_share")), Tuning.GetUp.StartPartShare);
 		Visitor(FString(TEXT("getup.match_window_s")), Tuning.GetUp.MatchWindowS);
 		Visitor(FString(TEXT("getup.match_pelvis")), Tuning.GetUp.MatchPelvis);
 		Visitor(FString(TEXT("getup.match_trunk")), Tuning.GetUp.MatchTrunk);
@@ -1092,6 +1097,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.HitBackS, 10.0, TEXT("getup"), TEXT("hit_back_s"), OutError) ||
 		!CheckRange(GetUp.StrictRelease, 2.0, TEXT("getup"), TEXT("strict_release"), OutError) ||
 		!CheckRange(GetUp.StartBlendS, 10.0, TEXT("getup"), TEXT("start_blend_s"), OutError) ||
+		!CheckRange(GetUp.StartOrder, 1.0, TEXT("getup"), TEXT("start_order"), OutError) ||
+		!CheckRange(GetUp.StartOrderS, 10.0, TEXT("getup"), TEXT("start_order_s"), OutError) ||
+		!CheckRange(GetUp.StartArmsAt, 1.0, TEXT("getup"), TEXT("start_arms_at"), OutError) ||
+		!CheckRange(GetUp.StartLegsAt, 1.0, TEXT("getup"), TEXT("start_legs_at"), OutError) ||
+		!CheckRange(GetUp.StartPartShare, 1.0, TEXT("getup"), TEXT("start_part_share"), OutError) ||
 		!CheckRange(GetUp.MatchWindowS, 10.0, TEXT("getup"), TEXT("match_window_s"), OutError) ||
 		!CheckRange(GetUp.MatchPelvis, 100.0, TEXT("getup"), TEXT("match_pelvis"), OutError) ||
 		!CheckRange(GetUp.MatchTrunk, 100.0, TEXT("getup"), TEXT("match_trunk"), OutError) ||

@@ -1861,6 +1861,7 @@ bool USandboxBodyController::HoldClip(const FString& ClipPath, double TimeS, dou
 	{
 		// From the clip pose the target has now, so that it does not jump.
 		ClipHold.From = ClipHold.Last;
+		ClipHold.FromPart.Reset();
 		ClipHold.FromPelvis = ClipHold.LastPelvis;
 		ClipHold.CrossShare = 0.0;
 	}
@@ -1922,7 +1923,9 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 	}
 	const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
 	ClipHold.Share = FMath::Clamp(ClipHold.Share + (ClipHold.bReleased ? -Step : Step), 0.0, 1.0);
-	ClipHold.CrossShare = FMath::Min(ClipHold.CrossShare + (ClipHold.CrossS > 0.0 ? DeltaTime / ClipHold.CrossS : Step), 1.0);
+	// L6 (getup.start_order): a layer that is let go crosses at the start's own pace, not the ordered start's longer one.
+	const double CrossS = ClipHold.bReleased && ClipHold.FromPart.Num() > 0 ? Tuning.GetUp.StartBlendS : ClipHold.CrossS;
+	ClipHold.CrossShare = FMath::Min(ClipHold.CrossShare + (CrossS > 0.0 ? DeltaTime / CrossS : Step), 1.0);
 	if (ClipHold.bReleased && ClipHold.Share <= 0.0)
 	{
 		Animation->SetLayer(TArray<FSandboxPoseBone>(), 0.0);
@@ -1935,16 +1938,49 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 	ClipHold.LastPelvis = Clip->PelvisAt(ClipHold.TimeS);
 	if (ClipHold.CrossShare < 1.0 && ClipHold.From.Num() == Bones.Num())
 	{
-		const double Over = FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare);
+		// L6 (getup.start_order): a get-up's start crosses part by part, each part by its own share; the pelvis with the trunk.
+		// Not for a layer that is let go: an attempt given up at its first tick lets go as before. (By part, the arms and
+		// the legs of such a body did not move at all, the body lay exactly as it had, the matcher chose the same start,
+		// and the attempt was given up again: 30 such attempts on three seeds for 6.)
+		const bool bByPart = ClipHold.FromPart.Num() == Bones.Num() && !ClipHold.bReleased;
+		const double Over = bByPart ? StartPartOver(0) : FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare);
 		ClipHold.LastPelvis = FTransform(FQuat::Slerp(ClipHold.FromPelvis.GetRotation(), ClipHold.LastPelvis.GetRotation(), Over).GetNormalized(),
 			FMath::Lerp(ClipHold.FromPelvis.GetLocation(), ClipHold.LastPelvis.GetLocation(), Over));
 		for (int32 Index = 0; Index < Bones.Num(); ++Index)
 		{
-			Bones[Index].Rotation = FQuat::Slerp(ClipHold.From[Index].Rotation, Bones[Index].Rotation, Over).GetNormalized();
+			const double BoneOver = bByPart ? StartPartOver(ClipHold.FromPart[Index]) : Over;
+			Bones[Index].Rotation = FQuat::Slerp(ClipHold.From[Index].Rotation, Bones[Index].Rotation, BoneOver).GetNormalized();
 		}
 	}
 	Animation->SetLayer(Bones, ClipWeight());
 	ClipHold.Last = MoveTemp(Bones);
+}
+
+uint8 USandboxBodyController::StartPartOf(int32 MeshBoneIndex) const
+{
+	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+	for (int32 Bone = MeshBoneIndex; Skeleton.IsValidIndex(Bone); Bone = Skeleton.GetParentIndex(Bone))
+	{
+		const FString Name = Skeleton.GetBoneName(Bone).ToString();
+		if (Name.StartsWith(TEXT("clavicle_")) || Name.StartsWith(TEXT("upperarm_")))
+		{
+			return 1;
+		}
+		if (Name.StartsWith(TEXT("thigh_")))
+		{
+			return 2;
+		}
+	}
+	return 0;
+}
+
+double USandboxBodyController::StartPartOver(uint8 Part) const
+{
+	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
+	const double At = FMath::Clamp(Part == 1 ? Limits.StartArmsAt : Part == 2 ? Limits.StartLegsAt : 0.0, 0.0, 1.0 - KINDA_SMALL_NUMBER);
+	// A part whose own cross would run past the whole's end ends with it.
+	const double End = FMath::Clamp(At + Limits.StartPartShare, At + KINDA_SMALL_NUMBER, 1.0);
+	return FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ClipHold.CrossShare - At) / (End - At), 0.0, 1.0));
 }
 
 void USandboxBodyController::UpdateIdle(double DeltaTime)
@@ -2632,6 +2668,19 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 			ClipHold.FromPelvis = First;
 			ClipHold.CrossShare = 0.0;
 			ClipHold.CrossS = Tuning.GetUp.StartBlendS;
+			ClipHold.FromPart.Reset();
+			// L6, step 2 (getup.start_order; decision 101): the body gathers itself part by part, the trunk and the head, then
+			// the arms, then the legs, each by its own share of a longer cross: by one share the whole pose went at once, the
+			// arms to a right angle and the legs apart "with a jerk, as if an animation is switched on".
+			if (Tuning.GetUp.StartOrder > 0.5)
+			{
+				ClipHold.CrossS = FMath::Max(Tuning.GetUp.StartOrderS, Tuning.GetUp.StartBlendS);
+				ClipHold.FromPart.Reserve(ClipHold.From.Num());
+				for (const FSandboxPoseBone& Bone : ClipHold.From)
+				{
+					ClipHold.FromPart.Add(StartPartOf(Bone.MeshBoneIndex));
+				}
+			}
 			GetUpRun.bStartBlend = true;
 			for (const FBodyInstance* Instance : Mesh->Bodies)
 			{
@@ -5105,7 +5154,10 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			Carry.ForgetTargets();
 		}
 		// Decision 22 (getup.start_blend_s): from where each body lay to where the clip has it, by the clip layer's own cross.
-		const double StartOver = GetUpRun.bStartBlend && ClipHold.CrossShare < 1.0 ? FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare) : 1.0;
+		const double WholeOver = GetUpRun.bStartBlend && ClipHold.CrossShare < 1.0 ? FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare) : 1.0;
+		// L6 (getup.start_order): each body's target goes with its own part of the start.
+		const bool bByPart = GetUpRun.bStartBlend && ClipHold.CrossShare < 1.0 && ClipHold.FromPart.Num() > 0;
+		const FReferenceSkeleton& CarrySkeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{
 			FTransform InClip;
@@ -5116,6 +5168,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 				{
 					Goal.AddToTranslation(FVector(0.0, 0.0, GetUpRun.FitCm));
 				}
+				const double StartOver = bByPart ? StartPartOver(StartPartOf(CarrySkeleton.FindBoneIndex(Carry.BoneAt(Index)))) : WholeOver;
 				const FTransform* Lay = StartOver < 1.0 ? GetUpRun.StartBodies.Find(Carry.BoneAt(Index)) : nullptr;
 				if (Lay)
 				{
@@ -7566,20 +7619,27 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			// A sum of one blow: begun anew after the flinch's window without a contact, and also that long after it began,
 			// so that a hand that keeps pressing, now more and now less, does not add up to a blow over seconds.
+			// A new contact: nothing at all was felt for a window before this frame, wherever on the body. (Kept as a time: a
+			// flag set where the sum begins anew was lost by a hand that brushed a forearm first, for the sum begins anew on
+			// every frame that is not on the upper trunk or the face; a reader's find.)
+			if (ElapsedS - ChosenTouchS > Tuning.Thresholds.FlinchWindowS)
+			{
+				ChosenContactS = ElapsedS;
+			}
+			ChosenTouchS = ElapsedS;
 			if (ElapsedS - ChosenFeltS > Tuning.Thresholds.FlinchWindowS || ElapsedS - ChosenStartS > Tuning.Thresholds.FlinchWindowS)
 			{
 				ChosenHitNs = FVector::ZeroVector;
 				bChosenAsked = false;
 				ChosenStartS = ElapsedS;
-				// The window of a new contact: nothing at all was felt for a window before it.
-				bChosenFresh = ElapsedS - ChosenTouchS > Tuning.Thresholds.FlinchWindowS;
 			}
-			ChosenTouchS = ElapsedS;
 			// balance.chosen_step_push: a new contact's first window is counted whole. A hand's shove brings its impulse over a
 			// tenth of a second, and after its first frame what it brings is felt as pressure: of 30 N*s the hit is 6, and the
 			// body stood through a shove it steps off as a blow. A hand that has been pressing longer than a window is counted by
-			// its hits alone, as before: a hold is leaned into, not stepped away from.
-			const bool bWhole = Tuning.Balance.ChosenStepPush > 0.5 && bChosenFresh;
+			// its hits alone, as before: a hold is leaned into, not stepped away from. (Whatever simulated thing touches counts:
+			// the player's capsule too. A light touch within a window before the shove uses the window up.)
+			const bool bPush = Tuning.Balance.ChosenStepPush > 0.5;
+			const bool bWhole = bPush && ElapsedS - ChosenContactS <= Tuning.Thresholds.FlinchWindowS;
 			const FVector CountNs = bWhole ? Felt : HitNs;
 			const int32 Place = (CountNs | Felt) > 0.0 ? ChosenStepPlace(FrameBone, FramePointCm, CountNs) : 0;
 			if (Place != 0)
@@ -7595,8 +7655,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					// A second such blow while the body still catches its balance from the first fells it (the owner, 29
 					// November 2026, of two blows of 30 N*s into the chest 0.4 s apart: "it must fall"): the body staggers,
 					// and the first came no longer than reactions.second_blow_within_s ago.
+					// With balance.chosen_step_push a second blow is one of another contact: one long shove, whose first window
+					// asked for the step, is not two blows when its later hits add up again.
 					const bool bSecond = Tuning.Reactions.SecondBlowWithinS > 0.0 && State == ESandboxBodyState::Stagger &&
-						ElapsedS - LastUpperBlowS <= Tuning.Reactions.SecondBlowWithinS;
+						ElapsedS - LastUpperBlowS <= Tuning.Reactions.SecondBlowWithinS && (!bPush || ChosenContactS > LastUpperBlowS);
 					const double SinceS = ElapsedS - LastUpperBlowS;
 					LastUpperBlowS = ElapsedS;
 					if (bSecond)

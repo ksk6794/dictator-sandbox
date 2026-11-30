@@ -1,7 +1,7 @@
 # Scenarios for what the night of 30 November built behind switches at 0 or as measures: each switches its switch on for itself
 # (console events at 0 s) and expects the behaviour to happen, or runs without the switch and expects it not to; and two that
 # hold the new measures to a figure. So that every suite runs that code while the switches are 0 in the files.
-#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (eleven files)
+#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (twelve files)
 import json, os
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -91,4 +91,10 @@ write('step_tilted_eases_in', 10.0, BODY, tune('balance.step_ease_tilt_deg_per_s
 write('push_chest_30_over_tenth_steps', 8.0, BODY, tune('balance.chosen_step_push=1') + [dict(impulse(3.0, 'spine_04', FRONT, 30), duration_s=0.1)],
       {"fell": False, "end_state": "standing", "max_joint_stretch_cm": 2.0,
        "measures": {"control.chosen_step_count": {"min": 1, "max": 1}, "control.recovery_step_count": {"min": 1, "max": 3}}})
-print('written eleven scenarios into', OUT)
+# L6, step 2 (getup.start_order): the start crossed part by part. A body laid on its back gets up at the first attempt in the
+# same 3.2 s, and its fastest hand goes 13.5 cm in the first 0.3 s (30.4 cm by one share for the whole pose).
+write('getup_start_part_by_part', 12.0, LAID, tune('getup.start_order=1'),
+      {"end_state": "standing", "min_get_ups": 1, "max_get_up_attempts": 1, "max_joint_stretch_cm": 2.0,
+       "measures": {"control.get_up.first_seconds.0.hand_travel_03_cm": {"min": 5.0, "max": 20.0},
+                    "control.get_up.first_seconds.0.lasted_s": {"min": 0.99, "max": 1.01}}})
+print('written twelve scenarios into', OUT)
