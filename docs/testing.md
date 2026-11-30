@@ -9799,12 +9799,12 @@ released layer's cross, with the single share (the pace alone, by part, was not 
 a start the get-up's own rule gives up at its first tick should not be begun (it is half of all attempts given up).
 **Looked at next, 05:02 to 05:07, and it is not the matcher's choice.** A switch was built for it (the matcher passing every start
 that lays the clip's pelvis beyond `getup.lost_cm` and taking the cheapest within), run on six seeds, and changed nothing:
-in all ten such attempts every start the matcher may choose is beyond reach. Those bodies lie on the table: their centre
+in all ten such attempts every start the matcher may choose is beyond reach. Those bodies hang over the table, the trunk on the tabletop and the feet on the floor (filmed: `Saved\Films\w6_on_the_table\film.mp4`, the stand's trial 37 of seed 3, nine seconds so before it slides off, lies and gets up): their centre
 of mass is 72 to 95 cm over the floor as the attempt is given up (14 cm for a body on the bare floor), in three trials of
 the stand's eight at the table on each seed (the stand's trials 35, 37 and 40). A clip is laid on the floor (or on what the
-pelvis lies on, `getup.fit_surface`), no start of it has a body draped over a tabletop, and the attempt is given up until
+pelvis lies on, `getup.fit_surface`), no start of it has a body bent over a tabletop, and the attempt is given up until
 the body has slid off, which the let-go layer's motion helps by chance. The switch is taken out again (nothing of it is in
-the code). What such a body needs is to come off the thing first: M4's support from a thing and FR-63, not L6. For the
+the code). What a person does there is push off the tabletop with the hands and stand: M4's support from a thing and FR-63, not L6. For the
 owner's knowledge: `docs/recon/window6_plan.md`, row 32.
 
 Three films of two halves, on a page for the owner (https://claude.ai/artifact/4cmswVEcKFAbsgkExdFf34: from the back, from the front, after a fall to a side; a film

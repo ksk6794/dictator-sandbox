@@ -273,6 +273,12 @@ into `CLAUDE.md` instead.
   switch that changes when the measure begins (energy counted from the fall's call, with arms that now move before it). A
   figure goes into a text from the run that is kept, with its folder beside it; and before two figures are compared, what
   each one's measure counts from.
+- **A change taken back with git is still in the binary until the next build.** (30 November 2026; read after `git checkout` of
+  source files.) A switch tried and taken out by `git checkout -- Source Config` left the editor's module built with it; the
+  next run stopped at once, "'getup.match_within_lost' is missing from the tuning files", only because the value had gone
+  from the files too. A change of behaviour taken back the same way, with no tuning value of its own, would have run on in
+  every tool until the next build, and the suite's hashes would have been the old code's. After any checkout of sources:
+  `Tools\build.ps1`, then the suite against the baseline, before anything is measured or closed.
 
 ## Muscles, poses and the standing body
 
