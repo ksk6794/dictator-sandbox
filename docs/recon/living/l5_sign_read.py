@@ -9,6 +9,9 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 def group(path):
     name = os.path.basename(os.path.dirname(path))
     where = path.replace(os.sep, '/')
+    # The suite first: it has scenarios named push_* of its own (they were counted as the matrix's until a reader saw it).
+    if 'Saved/Scenarios/' in where:
+        return 'the suite'
     if name.startswith('push_'):
         return 'the push matrix, %s N*s' % name.split('_')[-1].lstrip('0')
     if '/knockdowns/' in where:

@@ -9418,8 +9418,12 @@ to their elements in two orders that differ for a body with both tapered capsule
 
 **L4's half on the floor, begun: a lying head struck from a side moves already; the give is built and the picture hardly differs**
 (`reactions.lying_flinch`, 0; 00:37 to 00:51; `docs/recon/living/make_l4.py`, `Saved\Sweeps\l4`). C47 had no figure for a body
-that lies: the thirty scenarios that strike a lying body push it straight into the floor, and so did the films the owner
-said "the head seems not to move" of. A run now lists every blow and push of its scenario with how far the struck body went
+that lies. (*Corrected on 30 November at 03:18, after a reader held this against the runs.* Written first: "the thirty
+scenarios that strike a lying body push it straight into the floor, and so did the films". The trunk's and the groin's films
+did; the head's film, `au_cover_head` from `protect_hit_lying_head`, struck the head from a side with the very 15 N·s of the
+table below, and about ten more scenarios strike a laid body along the floor. So the heading's "moves already" is my
+reading of a figure.) The owner saw the table's first lying head, 12.1 cm in 0.2 s, and
+said "the head seems not to move" of it. A run now lists every blow and push of its scenario with how far the struck body went
 in the 0.2 s after it began (`control.blows`, read only: all 268 hashes of `l3_scripts`). The same blow from a side, from the
 body's right and its left, on today's body:
 
@@ -9435,8 +9439,8 @@ on the film it rolls over to the side in 0.1 s on today's body. The switch gives
 without its pose: the struck group's muscles at `reactions.flinch_weakening` (0.3) of their strength, a cover's among them,
 back over `flinch_recovery_s`, and the struck part's joint given along the hit by `flinch_give_deg`; counted in
 `control.lying_flinches`. It lifts the head's travel by 4 to 5 cm and leaves the trunk's where it was (a lying trunk's
-muscles hold little as it is); the largest command jump and target step are the same with it (30 N·m and 32 degrees at the
-head's blows, 146 N·m and 55 degrees at the trunk's). **Four films of two halves, the switch off and on**
+muscles hold little as it is); the largest command jump is the same with it and the largest target step within 3 degrees of it (30 N·m and 30 to 32 degrees at the
+head's blows, 146 N·m and 51 to 55 degrees at the trunk's). **Four films of two halves, the switch off and on**
 (`Saved\Recon\living\l4\pairs`: the head and the trunk, lying and covered, seen from above the head): the halves are hard to
 tell apart. Not switched on; for the owner the question is the other one, whether a blow from a side moves the head enough
 as it is (`docs/recon/window6_plan.md`, row 27). Not built: the same while getting up (L6's half).
@@ -9467,7 +9471,7 @@ signs, each fall's lead, the falls without it, the times the body stood after it
 | The push matrix, 200 N·s | 19 | 19 | 0.39 s (0.09, 0.84) | 6 of 21 that stood (the pelvis and a thigh, stepped off) |
 | The push matrix, 80, 30 and 10 N·s | 0 | - | - | 1 of 120 |
 | The stand, three seeds and one more (blows drawn hard: the fall is called 0.11 s after the blow in the median) | 160 | 123 | 0.06 s (0.03, 0.11) | 0 |
-| The suite | 54 | 48 | 0.08 s (0.08, 0.34) | 1 |
+| The suite | 54 | 48 | 0.08 s (0.08, 0.34) | 2 (`legs_wall_side_stands` and `push_thigh_200_stumbles`; written first as 1: the reader script took the suite's own `push_*` scenarios for the matrix's by their names, put right) |
 | The knockdowns by two hands (fists through the chest at 4 m/s) | 6 | 4 | 0.02 to 0.04 s | - |
 
 At 80 cm no run that stood has the sign and it misses a quarter more of the falls; at 50 cm 25 of 240 stood after it. So
@@ -9511,8 +9515,8 @@ It is the first time C15 and C16 are within their limits. With it over everythin
 of 160; the knockdowns 8 of 8; the stand on three seeds 150 of 150 with 139 at the first attempt (143 today), 1.09 attempts a
 fall, assist share 1.14 (1.12); the suite's largest command jump 439 N·m as today and its largest step of a target 81.5
 degrees (94.1 today); of the suite's scenarios two fail by a little, both of the breath (`breath_lying_flat`: 40.3 J gained
-for 40 and 1.14 s still for 1; `breath_lying_front`: 1.22 s still), and the six of R3 only because the switches they set for
-themselves are set already. The seven falls of 29 November, each a film of two halves with what each half did read from its
+for 40 and 1.14 s still for 1; `breath_lying_front`: 1.22 s still), and the six of R3 because the switches they set for
+themselves are set already (one of them, `fall_catch_forward`, also because the head never meets the floor and its bound on the head's speed has nothing to read). The seven falls of 29 November, each a film of two halves with what each half did read from its
 own run (`docs/recon/living/make_l5_pairs.py`, `build_l5_page.py`; the page https://claude.ai/artifact/YPnVuzMn5FkGWdj2dVdHcU):
 by two hands the head meets the floor at 1.1, 0.1 and 0.1 m/s for 4.0, 4.0 and 4.2, the body ending propped on its forearms;
 by a blow to a side at 0.3 m/s for 1.3 and 1.7, between at 0.2 for 2.8 and 3.0. Not in it, and L5's still: to a side the
@@ -9553,7 +9557,7 @@ the neck twice as stiff. All of them have the head strike in 8 to 10 falls of 53
 today): the values do not decide it. The least energy is at a stiffness of 3 with the cap at 0.3: 40 J in the shoves of 3 and 4
 m/s, 46 at 5 and 6, 37 by blows. The strikes that stay with every setting: the shove forward at 5 and 6 m/s (5.0 and 5.1 m/s:
 arms with a person's torque do not hold a body thrown that hard, and the neck does not keep the head up), the blows of 300 N·s
-between forward and a side (4.8 and 4.9 m/s) and backward (2.9), and four under 1.5 m/s. Those are what L5's own code is for.
+between forward and a side (4.4 m/s both with the candidate, up to 5.1 with the other settings) and backward (2.9), and four under 1.5 m/s (two of those four are absent in one and in three of the nine settings). Those are what L5's own code is for.
 
 *Item 4, the turn in a fall to a side: built at 0, tried, and not an answer yet* (`fall.turn_side_fall`, 0; 01:50 to 02:02). R3's
 turn is only for a fall backward or forward that leans to a side. With the new switch a fall to a side turns too. Filmed both
@@ -9564,7 +9568,7 @@ gives. With the candidate above and the turn (`fall.turn` 1, `fall.turn_min_s` 0
 head is 3.1 m/s for 4.4 and the slowest rest 3.22 s for 4.41, a hand first in 8 of 12 hard shoves for 4, and the head
 strikes in 8 of 29 falls by blows for 6; on the scorecard's 16 knockdowns C14 by hand goes to 75% of 8 from 100% of 6, the
 head strikes in 2 of 8 falls by blows for none and comes down at 1.45 m/s for 0.28. The far hand still meets the floor
-after the trunk (1.3 s into the fall to a side; 0.56 s without the turn). So the turn's pose alone does not bring the
+after the trunk (0.57 and 0.60 s into the fall to a side, as without the turn, 0.56 and 0.59 s; written first as 1.3 s, a figure of an earlier build of that hour, `Saved\Sweeps\l5_side`, which the later runs do not give). So the turn's pose alone does not bring the
 second hand in time and costs two head strikes: it is not on the page, whose trial stays the candidate without it.
 What it shows is the way to turn; the time has to come from beginning before the fall is called (step 1's sign), which is
 code that R3's run, tied to the falling state, does not have.
@@ -9582,7 +9586,7 @@ R3's own note said. So the second hand is not a value either: it needs a placeme
 catch, the head, the turn: whichever of R3's items are on) begins when the sign comes, while the body still flinches or
 staggers and its legs still step, goes on into the fall, and is let go if the body stands; the fall is sensed from then
 too. With the switch at 0 all 268 hashes. With the candidate on the 53 falls: the energy gained falls to 44 to 49 J from 49
-to 58 (the arms come out while the body still stands), the hard shoves' fastest head is 4.4 m/s for 5.1, the blows' 3.9 for
+to 58 (the arms come out while the body still stands: **which is the measure's doing and not shown to be the muscles'**: a run watches the energy only while the body falls or lies, so what the arms do during the stagger is not counted; the two films' runs read 2.1 and 1.2 J for the first trial's 35.2 and 34.4, with a higher peak of kinetic energy, 574 J for 511; and in both no hand is on the floor before the pelvis, the near forearm 0.01 s after it, where the first trial has a hand first), the hard shoves' fastest head is 4.4 m/s for 5.1, the blows' 3.9 for
 4.4, and the head strikes in the same 9 falls; but a hand comes first in 24 of 29 falls by blows for 27, and the shove
 forward at 4 m/s has its head at 2.7 m/s for 1.1. In the fall to a side (200 N·s; read from the run's log, the fall called at
 3.41 s) the near arm begins its catch at 3.04 s, 0.39 s sooner, and its forearm still meets the floor at 3.70 s, with the
@@ -9641,8 +9645,8 @@ was not chosen on* (`Tools\getup-seeds.ps1 -Seeds "4,5,6"`, `Saved\Matrix\getup_
 first attempt (47, 46, 48), 1.07 attempts a fall, assist share 1.15: R2's gate of 135 holds on them. *The push matrix with the
 same impulses spread over time* (`-PushSeconds 0.1`; L2 was switched on by the matrix of blows alone, which is the table
 decision 96 was made on): by decision 96's row it fails. A push of 30 N·s into the chest over 0.05 or 0.1 s is stood through
-in seven directions of eight (it should be stepped off in six: five fail); from 40 N·s it is stepped off in every direction
-at either length. The step that is chosen is asked for by a blow's sum, and what is felt of a push after its first frame is
+in seven directions of eight (it should be stepped off in six: five fail); from 40 N·s it is stepped off in every direction over 0.1 s and in seven of eight over 0.05 s (from behind it is stood through; "in every direction
+at either length" was written first). The step that is chosen is asked for by a blow's sum, and what is felt of a push after its first frame is
 pressure, not a hit (the body leans into a held push, M2's rule): a push of 30 N·s over 0.1 s is felt as a hit of 6.3 N·s. So
 "a step from 30 N·s into the upper trunk" is true of a blow and of a push from 40; a hand's shove in the headset is spread
 over time like the second. Not changed; for the owner (`docs/recon/window6_plan.md`, row 29). My own omission: the matrix of

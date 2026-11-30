@@ -1238,8 +1238,8 @@ run with this part.
 lists every blow with the struck body's travel in the 0.2 s after it (`control.blows`). By it a blow from a side moves a lying body
 already: the trunk 0.8 of a standing body's travel, a covered head 0.9, an uncovered lying head 0.65. The cover that gives is built
 behind `reactions.lying_flinch` (0): a lying body's struck group weakens and its struck part gives as a standing body's does in a flinch;
-the head's travel rises to 0.9 and over, and on the films the halves are hard to tell apart. The owner's words were said of blows
-straight into the floor; whether a blow from a side moves the head enough as it is, is asked first.
+the head's travel rises to 0.9 and over, and on the films the halves are hard to tell apart. The owner's words of the trunk were said of blows
+straight into the floor; of the head they were said of this very blow from a side (`au_cover_head`: the uncovered lying head's 0.65), so the question is whether the half with the switch reads as a head that reacts.
 
 ### L5. The fall onto the hands
 
@@ -1323,7 +1323,7 @@ matrix), and 7 of 141 runs that stood had it. After a shove by two hands it come
 after the first touch: item 1 does not answer the plan's worst case, and step 2 has to find that time in the felt push or in the arms' speed.
 *A first trial of items 2 and 5 by tuning alone* (`docs/testing.md`, "L5, a first trial by tuning alone"; seven films with the owner): R3's catch
 with arms four times as stiff while they travel and their torque capped at 0.4 of today's, about a person's. The energy the stiff arms added was
-the arms thrown forward, and the cap bounds it: 20 to 40 J. On the 16 knockdowns C14, C15, C16 and C17 are all within their limits for the first
+the arms thrown forward, and the cap bounds it: 3 to 42 J over the scorecard's falls (20 to 40 on the seven filmed; four of the eleven falls by hand are just over the bound of 40, at 40.1 to 42.2). On the 16 knockdowns C14, C15, C16 and C17 are all within their limits for the first
 time (the head strikes in 9% of the falls by hand for 55%, at 1.06 m/s for 4.16); the push matrix, the stand on three seeds (139 first attempts for
 143) and C25 hold. Not in it: the turn and the second hand to a side (item 4), the flat palm (item 3), a tabletop. *Item 4 begun* behind `fall.turn_side_fall` (0): a
 fall to a side turns its chest to the floor by a fall forward's twist and rolls onto its front; by the pose alone the far hand still comes
