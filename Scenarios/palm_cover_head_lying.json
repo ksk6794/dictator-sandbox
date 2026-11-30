@@ -19,21 +19,6 @@
   },
   "events": [
     {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune behaviour.palm_hold=1"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune behaviour.cover_palms=1"
-    },
-    {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune behaviour.cover_head_palms=1"
-    },
-    {
       "t": 1,
       "type": "impulse",
       "body": "head",

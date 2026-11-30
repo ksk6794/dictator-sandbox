@@ -10616,3 +10616,17 @@ by name, not by the rig's. After the changes, the palms (`Saved\Sweeps\l3r_fix1`
 and 1.66, the lying thigh 1.06, the kicked belly 1.51 (1.76), the knockdown's face 2.11 and 2.08. The suite 286 of 287; against `l3r_rest`
 the fourteen palm scenarios and no other; baseline `l3r_read`.
 
+### L3 switched on (decision 170; 30 November, 20:26 to 20:35)
+
+The owner's "will do" to the six films. `behaviour.palm_hold`, `palm_hold_behind`, `knockdown_face`, `cover_palms` and `cover_head_palms`
+1 in `Config/Tuning/body.json`; the sixteen scenarios that switched them on by console events have none now (their hashes as before), and
+`palm_nape_not_without_switch` switches the back of the head off for itself. Against `l3r_read`, 42 scenarios have other hashes: every one
+strikes the head or the trunk, covers, or is struck lying (`effector_hit_head`, `hit_head_30_stands`, `strike_punch_*`, `strike_kick_*`,
+`protect_hit_*`, `getup_*_hit`, `offer_*_hit`, `lying_flinch_*`, `perceive_hand_*`, the five palm scenarios that knock down first, among
+them). One failed and was put right: `palm_kick_lying_thigh`, whose knockdown now holds the face before the kick, so the left palm comes
+to the thigh from the face, in contact 0.96 s (1.99 with the face's hold off); its bound 0.8 s. One check set (`Tools\checks.ps1 -What
+suite,matrix,knockdowns,seeds,grabs,natural_quick`, 238 s): the suite 286 of 287; the push matrix 160 of 160 (`-Rules l2`); the knockdowns
+8 of 8, 1.80 s to rest at most; the stand on three seeds 150 of 150, 139 at the first attempt, 1.12 attempts a fall; the pulls 93 of 93;
+the quick scorecard as before but what the holds move (C14 out as before, L5's). The largest command jump 341 N·m (`legs_kick_knee_gives`).
+Baseline `l3_on`.
+
