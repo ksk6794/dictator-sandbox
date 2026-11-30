@@ -18,11 +18,6 @@
   },
   "events": [
     {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune behaviour.fall_hurt=1"
-    },
-    {
       "t": 3.0,
       "type": "impulse",
       "body": "spine_04",

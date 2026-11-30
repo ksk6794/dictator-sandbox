@@ -94,9 +94,9 @@ body with no physics); the suite 280 of 281, every table holds, the bootstrap 16
 floor with both palms on the back of the head (`behaviour.cover_head_palms`), the legs while the palms come on measured (no step across),
 the palms a user of the arbiter, a foot and a fist at a lying body in the suite, the rest while palms hold and a lying arm that reaches
 its face in time (`behaviour.palm_arm_damping_s`); six films wait for the owner (https://claude.ai/artifact/Cyqmh8f9TrLRzAdWK9EQvz); the
-suite 286 of 287, baseline `l3r_read`. **L3 switched on by the owner's yes** (decision 170, baseline `l3_on`); **FR-62 built at 0**
-(decision 171: after a hard fall a palm on the side of the head that can be reached; four films wait for the owner,
-https://claude.ai/artifact/EpMDXfxv7qKYxrbWjmCfKP; the suite 290 of 291, baseline `fr62_built`).
+suite 286 of 287, baseline `l3r_read`. **L3 switched on by the owner's yes** (decision 170, baseline `l3_on`); **FR-62 on by the owner's yes**
+(decisions 171 and 172: after a hard fall a palm on the side of the head that can be reached; the suite 290 of 291, baseline `fr62_on`).
+Next: the next part of the living body in `docs/active-ragdoll.md`, section 8.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

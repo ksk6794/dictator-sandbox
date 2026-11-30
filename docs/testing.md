@@ -10655,3 +10655,13 @@ The palm's place was reached only with a stronger lying arm (the lying arm's spr
 films (https://claude.ai/artifact/EpMDXfxv7qKYxrbWjmCfKP; `docs/recon/living/make_fr62_films.py`, `build_fr62_page.py`): the four falls,
 the files on the left. Four scenarios that switch the three values on for themselves; the suite 290 of 291 with every hash of `l3_on`.
 
+### FR-62 switched on (decision 172; 30 November, 20:51 to 21:00)
+
+The owner's "yes, will do" to the four films. `behaviour.fall_hurt` 1, `fall_hurt_side` 1, `palm_arm_strength_lying` 5 in
+`Config/Tuning/body.json`; `fall_hurt_*` (five scenarios) without their console events. One check set (`Tools\checks.ps1 -What
+suite,matrix,knockdowns,seeds,grabs,natural_quick`): the suite 290 of 291; the push matrix 160 of 160; the knockdowns 8 of 8 (1.80 s to rest
+at most); the pulls 93 of 93; the stand on three seeds 149 of 150, 139 at the first attempt, 1.12 attempts a fall. The one: seed 2,
+trial 43, a fall at the chair from 307 N·s at 185 degrees; with `fall_hurt` 0 it stands at its fourth attempt at 38.5 s of 40, with it on
+the hold after the fall moves it past the trial's end (five attempts, the clip each time waiting 3 s for a pelvis 40 cm off it, the feet
+57 cm). `-Only chair` gives 8 of 8 either way (another draw). Baseline `fr62_on`.
+
