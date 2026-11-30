@@ -687,6 +687,8 @@ struct FSandboxFallSense
 	/** Where the trunk's sweep met it, and its surface's way out there (world, cm); zero when bOther is false. */
 	FVector OtherPointCm = FVector::ZeroVector;
 	FVector OtherNormal = FVector::ZeroVector;
+	/** Whether that thing stays where it is (it does not simulate: a wall, a fixed table; not a hand nor a prop with mass). */
+	bool bOtherFixed = false;
 };
 
 /** What the world gives one body in the coming step, from the spring law (an estimate, as the assist's load is). */
@@ -2501,6 +2503,8 @@ private:
 	bool IsLyingFlinching() const;
 	/** L4: whether the state is one a down body's flinch (reactions.lying_flinch, reactions.rising_flinch) is felt in now. */
 	bool InDownFlinchState() const;
+	/** L4: whether a down body's flinch may begin now (a lying one with reactions.lying_flinch; one going down with rising_flinch). */
+	bool MayBeginDownFlinch() const;
 	/** Where the right foot stood from the left one at the start, in the support's frame, cm. */
 	FVector2D StanceRightFromLeft = FVector2D::ZeroVector;
 	/** A regrouping step: the point the capture point is brought to before the foot lifts and held at while it swings (world x, y, cm). */
@@ -2619,6 +2623,10 @@ private:
 		int32 SkipSide = -1;
 		/** Whether the turn's fall goes forward (the twist the other way round from a fall backward). */
 		bool bTurnForward = false;
+		/** fall.catch_thing: the thing the trunk is about to meet, latched the first time the sweep sees it in this run. */
+		bool bThing = false;
+		FVector ThingPointCm = FVector::ZeroVector;
+		FVector ThingNormal = FVector::ZeroVector;
 		/** fall.catch_surface: the arm's reach was stopped by a surface on its way (read only, for the log). */
 		bool bCatchSurface[2] = { false, false };
 		/** fall.plain_falls: this run is of a fall the owner left as it is (mostly backward as it began, or a knockdown by the head). */

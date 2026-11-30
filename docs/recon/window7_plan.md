@@ -116,3 +116,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 00:12 to 00:21 `fall.catch_thing` (at 0) and the second hand to a side measured: together with the trunk at 200 N*s, not before it.
 - 00:27 corrected: C14 by blows on the values as switched on is 71% of 7, not the 100% of 5 written from an earlier set (the commits 422c56e and fa51395 say 100%).
 - 00:30 to 00:36 the morning page published (https://claude.ai/artifact/FBTM4AihmcCx3Q9f7YBsdX); the gathering over 1.0 s tried (not kept); the elbows at the touch measured (C48).
+- 00:42 to 00:50 the second independent reading (the code since 6a74663): six findings put right, one on the switched-on path; every hash, the stand as before.

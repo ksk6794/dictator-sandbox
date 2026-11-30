@@ -617,6 +617,7 @@ void USandboxBodyController::SenseFall()
 	FallSense.bOther = false;
 	FallSense.OtherPointCm = FVector::ZeroVector;
 	FallSense.OtherNormal = FVector::ZeroVector;
+	FallSense.bOtherFixed = false;
 	for (const FBodyInstance* Part : { PelvisBody, Chest, static_cast<const FBodyInstance*>(Mesh->GetBodyInstance(Tuning.Rig.Head)) })
 	{
 		if (!Part || !Part->IsValidBodyInstance())
@@ -633,6 +634,7 @@ void USandboxBodyController::SenseFall()
 			FallSense.bOther = false;
 			FallSense.OtherPointCm = FVector::ZeroVector;
 			FallSense.OtherNormal = FVector::ZeroVector;
+			FallSense.bOtherFixed = false;
 		}
 		const double ShortS = FMath::Min(FSandboxBodyProbe::TimeToFloorS(HeightCm, GoingCmS.Z, GravityCmS2, TrunkRadiusCm + 2.0), LongestS);
 		const auto AtTime = [&](double S) { return AtCm + GoingCmS * S - FVector(0.0, 0.0, 0.5 * GravityCmS2 * S * S); };
@@ -649,6 +651,7 @@ void USandboxBodyController::SenseFall()
 					FallSense.bOther = true;
 					FallSense.OtherPointCm = Hit.ImpactPoint;
 					FallSense.OtherNormal = Hit.ImpactNormal;
+					FallSense.bOtherFixed = Hit.GetComponent() && !Hit.GetComponent()->IsSimulatingPhysics();
 				}
 				break;
 			}
@@ -940,6 +943,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.bCatchDropped[Side] = false;
 			FallRun.bCatchSurface[Side] = false;
 			FallRun.PalmToFloorDeg[Side] = -1.0;
+			FallRun.bThing = false;
 			FallRun.ElbowAtTouchDeg[Side] = -1.0;
 		}
 		// The palms' axes before the first catch turns a hand (item f) or a touch is measured.
@@ -1053,7 +1057,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	Ease(FallRun.HeadShare, (Fall.Head > 0.5 && !FallRun.bPlainFall) || FallRun.bCrouch, Tuning.Poses.FallBlendS);
 	// (The sit is the legs': not while they still step, in a run begun at the sign.)
 	Ease(FallRun.SitShare, (Fall.Sit > 0.5 || FallRun.bCrouch) && !FallRun.bCurl && FallRun.Weights[1] >= Fall.SitFrom && State == ESandboxBodyState::Falling, Fall.SitBlendS);
-	Ease(FallRun.TurnShare, Fall.Turn > 0.5 && FallRun.TurnSide != 0, Fall.TurnBlendS);
+	Ease(FallRun.TurnShare, Fall.Turn > 0.5 && FallRun.TurnSide != 0 && !FallRun.bPlainFall, Fall.TurnBlendS);
 	Ease(FallRun.CrouchShare, FallRun.bCrouch, Fall.CrouchBlendS);
 
 	// Item b, the catch: each arm placed in the chest's frame toward where the floor will be. N6's reach (fall.aim) and the catch do not
@@ -1173,18 +1177,36 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				// L5, FR-63 (fall.catch_thing; decisions 146 and 153): the trunk is about to meet a thing, not the floor (a tabletop, a
 				// wall): each hand goes to that thing's surface where the trunk will meet it, a shoulder's width to its own side, its palm
 				// on it, as far as the arm reaches toward it (the fall brings the rest). Read from the fall's own sweep.
-				if (Fall.CatchThing > 0.5 && FallSense.bValid && FallSense.bOther && !FallSense.OtherNormal.IsNearlyZero())
+				if (Fall.CatchThing > 0.5 && !FallRun.bThing && FallSense.bValid && FallSense.bOther && FallSense.bOtherFixed && !FallSense.OtherNormal.IsNearlyZero())
 				{
-					const FVector Normal = FallSense.OtherNormal.GetSafeNormal();
+					FallRun.bThing = true;
+					FallRun.ThingPointCm = FallSense.OtherPointCm;
+					FallRun.ThingNormal = FallSense.OtherNormal.GetSafeNormal();
+				}
+				if (Fall.CatchThing > 0.5 && FallRun.bThing)
+				{
+					const FVector Normal = FallRun.ThingNormal;
+					// To its own side across the surface: the arm's outward, or the chest's up where the outward lies along the normal (a
+					// wall beside the falling body).
 					FVector Across = ChestNow.GetRotation().RotateVector(Outward);
-					Across = (Across - Normal * (Across | Normal)).GetSafeNormal();
+					Across = Across - Normal * (Across | Normal);
+					if (Across.SizeSquared() < 0.1)
+					{
+						const FVector ChestUp = ChestNow.GetRotation().RotateVector(ChestRefRotation.UnrotateVector(FVector::UpVector));
+						Across = (ChestUp - Normal * (ChestUp | Normal)) * (Side == 0 ? 1.0 : -1.0);
+					}
+					Across = Across.GetSafeNormal();
 					const FVector ShoulderWorld = Upper->GetUnrealWorldTransform().GetLocation();
-					const FVector OnThing = FallSense.OtherPointCm + Normal * Fall.CatchSurfaceHandCm + Across * Fall.CatchThingSpreadCm;
+					const FVector OnThing = FallRun.ThingPointCm + Normal * Fall.CatchSurfaceHandCm + Across * Fall.CatchThingSpreadCm;
 					const FVector Reach = OnThing - ShoulderWorld;
-					const double MostCm = Fall.CatchReach * ArmLengthCm[Side];
-					const FVector Point = ShoulderWorld + (Reach.Size() > MostCm ? Reach.GetSafeNormal() * MostCm : Reach);
-					FallRun.CatchLocal[Side] = ChestNow.InverseTransformPositionNoScale(Point);
-					FallRun.bCatchSurface[Side] = true;
+					// Not through the trunk: an arm whose way to the thing crosses the chest keeps the floor's aim (and the far arm's rule).
+					if ((ChestNow.InverseTransformVectorNoScale(Reach).GetSafeNormal() | Outward) >= -Fall.CatchAcross)
+					{
+						const double MostCm = Fall.CatchReach * ArmLengthCm[Side];
+						const FVector Point = ShoulderWorld + (Reach.Size() > MostCm ? Reach.GetSafeNormal() * MostCm : Reach);
+						FallRun.CatchLocal[Side] = ChestNow.InverseTransformPositionNoScale(Point);
+						FallRun.bCatchSurface[Side] = true;
+					}
 				}
 			}
 			const FVector Point = ChestNow.TransformPositionNoScale(FallRun.CatchLocal[Side]);
@@ -3078,6 +3100,8 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 		if (Samples.Num() == 0)
 		{
 			bChoosingOverSurface = false;
+			bChoosingFloorSet = Tuning.GetUp.FitSurface > 0.5 && SurfaceUnderPelvis(ChoosingFloorZ);
+			MatchBody(Body);
 			Settings = MatchSettings();
 			Settings.PenalizedVariants.Append(PenalizedBefore);
 			Settings.PenaltyCm = Tuning.GetUp.MatchGivenUpCm;
@@ -7797,6 +7821,15 @@ bool USandboxBodyController::InDownFlinchState() const
 	return Tuning.Reactions.RisingFlinch > 0.5 && State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp);
 }
 
+bool USandboxBodyController::MayBeginDownFlinch() const
+{
+	if (State == ESandboxBodyState::Lying)
+	{
+		return Tuning.Reactions.LyingFlinch > 0.5;
+	}
+	return InDownFlinchState();
+}
+
 bool USandboxBodyController::IsLyingFlinching() const
 {
 	return LyingFlinches > 0 && ElapsedS - LyingFlinchS <= Tuning.Reactions.FlinchRecoveryS + 0.05;
@@ -8243,8 +8276,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				// (A run begun at the sign is under way already: the knockdown is left as it is from now on, fall.plain_falls.)
 				if (FallRun.bActive && Tuning.FallAim.PlainFalls > 0.5)
 				{
+					// (The turn and the head's raise ease out over their own time: TurnSide is kept, the second reading.)
 					FallRun.bPlainFall = true;
-					FallRun.TurnSide = 0;
 				}
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head"), HeadHitNs));
 				// L3, C44 (behaviour.knockdown_face): once it lies it takes its face in both palms.
@@ -8414,7 +8447,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while getting up, at %.3f s"), HitImpulseNs.Size(), *FrameBone.ToString(), ElapsedS);
 			HitImpulseNs = FVector::ZeroVector;
 		}
-		else if (InDownFlinchState() && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
+		else if (MayBeginDownFlinch() && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
 		{
 			// L4, on the floor (reactions.lying_flinch): lying, a hit is felt as it is standing: the struck part gives way and its
 			// muscles are weak for a moment, under a cover too. The body does not leave its state for it; what else a hit does to a

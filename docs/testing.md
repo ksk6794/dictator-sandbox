@@ -10920,3 +10920,14 @@ called "noticeably better").
 `fall.plain_falls` leaves them as they are, their way half backward (`fall.plain_back_share` 0.5, new, the number that stood in the code).
 At 0.6 and 0.7 they get L5's arms and still land the pelvis first (the body sits back), and the falls backward gain 36 J for 23
 (`Saved\Sweeps\w7_pb`): 0.5 kept, every hash.
+
+**The window's later code read by someone who did not write it** (1 December, 00:42 to 00:50; the diff from `6a74663`; six findings,
+put right). On: (1) a knockdown during a run begun at the sign set the turn's side to none, so the twist and the turned head's raise
+left the pose in one tick (a target's jump): the turn now eases out by `fall.plain_falls`. At 0: (2) `fall.catch_thing` moved its target
+whenever the sweep's nearest part changed (25 to 30 cm between the chest's and the head's points): the thing is latched the first time it is
+seen in a run; (3) beside a wall both hands went to one point, and the far arm could be sent through the chest: the spread falls back to
+the chest's up, and an arm whose way to the thing crosses the trunk keeps the floor's aim; (6) a hand or a prop that simulates could be
+taken for the thing: only a thing that does not simulate is (`FSandboxFallSense::bOtherFixed`); (4) the over-surface fallback kept the
+floor under the feet for a body on a tabletop: the surface found again and the body matched on it; (5) with `reactions.rising_flinch`
+alone a lying body kept beginning flinches: one begun as it went down runs out, none begins lying. Every hash of `l6_roll60`; the stand
+on three seeds as before (149 of 150, 136 first, 176 attempts).
