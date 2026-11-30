@@ -10032,7 +10032,7 @@ console event; `hit_chest_200_side_falls` and the knockdowns' cell `knockdown_sp
 
 Baseline `d130_tilt`.
 
-**The flat hands as the body (decision 129)**, after the rule: `python -I docsecon\livinglat_hands_switch.py`, `Tools\gen-assets.ps1`
+**The flat hands as the body (decision 129)**, after the rule: `python -I docs\recon\living\flat_hands_switch.py`, `Tools\gen-assets.ps1`
 (4 assets), the build, 68 unit tests, the same check set (236 s):
 
 | | `d130_tilt` | The flat hands |
