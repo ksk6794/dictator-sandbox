@@ -1097,6 +1097,8 @@ private:
 	double FallSignS = -1.0;
 	bool bFallSignWasUp = false;
 	void MeasureFallSign(float DeltaTime);
+	/** L5, item 1 (fall.ready): the sign of a fall has come and the body still flinches or staggers: the fall's run goes already. */
+	bool IsFallReady() const;
 	/** Stagger: how long the centre of mass has been over the support with the capture point within reach of the ankles. */
 	double RecoveredS = 0.0;
 	/** Stagger: how long the body has been at rest on both feet with its centre of mass and capture point off the support that touches. */

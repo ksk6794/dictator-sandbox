@@ -844,8 +844,12 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		if (GetUpStarts.Num() > 0 && bGettingUp)
 		{
 			FGetUpStart& Start = GetUpStarts.Last();
-			const double SinceS = (FrameIndex - Start.Frame) * FixedDt;
-			for (int32 Side = 0; Side < 2 && SinceS <= 1.0; ++Side)
+			// (Counted in frames, as C47's window is: at another frame rate a time compared as a number can lose its last frame.)
+			const int32 Since = FrameIndex - Start.Frame;
+			const bool bInSecond = Since <= FMath::RoundToInt32(1.0 / FixedDt);
+			const bool bInStart = Since <= FMath::RoundToInt32(0.3 / FixedDt);
+			Start.Frames = bInSecond ? Since : Start.Frames;
+			for (int32 Side = 0; Side < 2 && bInSecond; ++Side)
 			{
 				const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
 				const FBodyInstance* Foot = Mesh->GetBodyInstance(Feet[Side]);
@@ -857,7 +861,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 						Start.HandMps = Mps;
 						Start.Hand = Hands[Side];
 					}
-					if (SinceS <= 0.3)
+					if (bInStart)
 					{
 						Start.HandTravelCm = FMath::Max(Start.HandTravelCm, FVector::Dist(Hand->GetCOMPosition(), Start.HandFromCm[Side]));
 					}
@@ -3520,6 +3524,7 @@ void UScenarioRunnerSubsystem::Finish()
 					Entry->SetNumberField(TEXT("hand_mps"), Start.HandMps);
 					Entry->SetStringField(TEXT("hand"), Start.Hand.ToString());
 					Entry->SetNumberField(TEXT("hand_travel_03_cm"), Start.HandTravelCm);
+					Entry->SetNumberField(TEXT("lasted_s"), Start.Frames * FixedDt);
 					Entry->SetNumberField(TEXT("foot_mps"), Start.FootMps);
 					Entry->SetStringField(TEXT("foot"), Start.Foot.ToString());
 					StartsJson.Add(MakeShared<FJsonValueObject>(Entry));

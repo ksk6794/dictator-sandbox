@@ -580,7 +580,8 @@ void USandboxBodyController::SenseFall()
 {
 	// R3, step 1 (docs/recon/r3_step1_plan.md): read only, the bodies and one sweep of the scene; nothing acts on it yet. A body held
 	// up off the floor is not falling to it.
-	if (State != ESandboxBodyState::Falling || bHeldUp)
+	// (L5, fall.ready: sensed from the sign on as well, for the run that begins there.)
+	if ((State != ESandboxBodyState::Falling && !IsFallReady()) || bHeldUp)
 	{
 		FallSense = FSandboxFallSense();
 		return;
@@ -874,7 +875,9 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	const bool bAny = Fall.ArmCurve > 0.5 || Fall.Catch > 0.5 || Fall.Head > 0.5 || Fall.Curl > 0.5 || Fall.Sit > 0.5 || Fall.Turn > 0.5 || bCrouchFall;
 	// A fall that begins at the controller's very first tick is a body the run put down (body.laid_deg) or spawned in the air: it did
 	// not fall from anything it stood on, and nothing of R3 is done for it (with R3 on, the laid bodies of getup_roll_* reached out).
-	const bool bFalling = bAny && State == ESandboxBodyState::Falling && StateEnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && Balance.bValid;
+	// L5, item 1 (fall.ready): or the sign of a fall has come and the body still staggers: the run begins there, the legs still trying,
+	// and goes on into the fall; a body that stands after all lets it go as any run is let go.
+	const bool bFalling = bAny && (State == ESandboxBodyState::Falling || IsFallReady()) && StateEnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && Balance.bValid;
 	if (!bFalling)
 	{
 		if (FallRun.bActive)
@@ -1006,7 +1009,8 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		Share = FMath::Clamp(Share + (bIn ? Step : -Step), 0.0, 1.0);
 	};
 	Ease(FallRun.HeadShare, Fall.Head > 0.5 || FallRun.bCrouch, Tuning.Poses.FallBlendS);
-	Ease(FallRun.SitShare, (Fall.Sit > 0.5 || FallRun.bCrouch) && !FallRun.bCurl && FallRun.Weights[1] >= Fall.SitFrom, Fall.SitBlendS);
+	// (The sit is the legs': not while they still step, in a run begun at the sign.)
+	Ease(FallRun.SitShare, (Fall.Sit > 0.5 || FallRun.bCrouch) && !FallRun.bCurl && FallRun.Weights[1] >= Fall.SitFrom && State == ESandboxBodyState::Falling, Fall.SitBlendS);
 	Ease(FallRun.TurnShare, Fall.Turn > 0.5 && FallRun.TurnSide != 0, Fall.TurnBlendS);
 	Ease(FallRun.CrouchShare, FallRun.bCrouch, Fall.CrouchBlendS);
 
@@ -7993,6 +7997,11 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 	FrameMomentNsCm = FVector2D::ZeroVector;
 	FrameBone = NAME_None;
 	FrameBoneImpulseNs = 0.0;
+}
+
+bool USandboxBodyController::IsFallReady() const
+{
+	return Tuning.FallAim.Ready > 0.5 && FallSignS >= 0.0 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger);
 }
 
 void USandboxBodyController::MeasureFallSign(float DeltaTime)

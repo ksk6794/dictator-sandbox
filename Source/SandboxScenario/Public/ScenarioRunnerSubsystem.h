@@ -118,8 +118,10 @@ private:
 	TArray<FBlowTrack> Blows;
 
 	/**
-	 * The first second of each get-up (C49: a get-up begins without a jerk): the fastest a hand and a foot went in it, and how far
-	 * the fastest hand went in its first 0.3 s. Read only.
+	 * The first second of each get-up (C49: a get-up begins without a jerk): the fastest a hand and a foot went in it, how far
+	 * the hand that went furthest had gone in its first 0.3 s, and how long of that second the attempt lasted (one given up
+	 * sooner, or a roll, is shorter). Seen from the frame after the controller began it: the first step under the get-up's drive
+	 * is not in the travel. Read only.
 	 */
 	struct FGetUpStart
 	{
@@ -131,6 +133,7 @@ private:
 		FName Foot;
 		FVector HandFromCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		double HandTravelCm = 0.0;
+		int32 Frames = 0;
 	};
 	TArray<FGetUpStart> GetUpStarts;
 	bool bWasGettingUp = false;

@@ -969,6 +969,12 @@ struct FSandboxFallAimTuning
 	 */
 	double SignOutsideCm = 0.0;
 	double SignHoldS = 0.0;
+	/**
+	 * L5, item 1 ("from the loss of balance, not from the tilt"): 1: the fall's run (the arms' catch, the head, the turn: R3's items
+	 * that are switched on) begins at the sign, while the body still flinches or staggers and its legs still try, and goes on into
+	 * the fall or is let go when the body stands; it needs SignOutsideCm above 0. 0: the run begins when the fall is called.
+	 */
+	double Ready = 0.0;
 };
 
 /** What the body makes of what moves near it (N5, "perception.*"). Step 1 judges and does nothing with it. */

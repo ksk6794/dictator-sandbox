@@ -181,6 +181,9 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   fall forward brings the body down on its front).
 - 02:05 to 02:18 the second hand tried and not a value (`fall.catch_across`); three pitfalls into their areas; L6's step 1,
   the measure of a get-up's first second (`control.get_up.first_seconds`): over 155 get-ups a hand at 2.77 m/s in the median.
+- 02:21 to 02:29 the eighth independent reading (three small commits: four findings in the get-up's measure, put right or
+  written down). L5's item 1 begun behind `fall.ready` at 0: the fall's run from the sign on; tried with the candidate:
+  mixed (both hands together in a fall to a side with the turn; the shove forward worse), not offered.
 
 ## For the owner's look
 

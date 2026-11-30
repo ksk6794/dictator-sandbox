@@ -9578,6 +9578,20 @@ degrees in a frame with 61 to 67 J gained: the elbow's plane of bend is not defi
 R3's own note said. So the second hand is not a value either: it needs a placement of its own for an arm across the chest
 (the pole from the chest's turn), with the turn begun at the sign. That is where L5's code starts.
 
+*The run begun at the sign: built at 0, tried, mixed* (`fall.ready`, 0; 02:22 to 02:29). With the switch the fall's run (the
+catch, the head, the turn: whichever of R3's items are on) begins when the sign comes, while the body still flinches or
+staggers and its legs still step, goes on into the fall, and is let go if the body stands; the fall is sensed from then
+too. With the switch at 0 all 268 hashes. With the candidate on the 53 falls: the energy gained falls to 44 to 49 J from 49
+to 58 (the arms come out while the body still stands), the hard shoves' fastest head is 4.4 m/s for 5.1, the blows' 3.9 for
+4.4, and the head strikes in the same 9 falls; but a hand comes first in 24 of 29 falls by blows for 27, and the shove
+forward at 4 m/s has its head at 2.7 m/s for 1.1. In the fall to a side the arm that began to catch at the sign is let go
+by R3's own rule when the fall's way turns from the way it was aimed by (`fall.catch_turn_deg`), and both hands come after
+the trunk (0.60 and 0.83 s for 0.28). With the side turn as well both hands meet the floor together, 0.37 and 0.39 s into
+the fall for the trunk's 0.30: the nearest yet to "on both hands", and still after the trunk; the slowest rest of the 53
+is then 6.67 s. Begun at 80 cm for 60 the sign changes little. So beginning at the sign is not a gain by itself either:
+what the early arm is aimed by (a way that is still turning) and R3's rule that drops it are the next things to look at.
+Not offered; nothing on the page uses it.
+
 **L6, step 1: the first second of a get-up, measured** (30 November, 02:12 to 02:18; read only, all 268 hashes of `l3_scripts`).
 A run lists every get-up it saw begin, with the fastest a hand and a foot went in its first second and how far the fastest
 hand went in its first 0.3 s (`control.get_up.first_seconds`; `docs/recon/living/l6_starts_read.py`). On the stand's three
@@ -9586,14 +9600,20 @@ seeds (150 falls, 155 get-ups begun; `Saved\Matrix\getup_seeds\l6_starts`):
 | The first second, by the clip it begins by | Get-ups | The fastest hand: median, 90th percentile, most | The fastest foot | A hand in the first 0.3 s: median, 90th |
 | --- | --- | --- | --- | --- |
 | All | 155 | 2.77, 5.25, 7.78 m/s | 2.26, 3.82, 7.82 m/s | 33 and 55 cm |
-| On its back (B and its mirror image) | 76 | 2.61 and 3.05, 4.01 and 5.69, 7.78 | 2.08, 3.05, 4.10 | 33 and 41, 47 and 65 cm |
-| On its front (F and its mirror image) | 79 | 2.58 and 3.30, 4.32 and 4.74, 6.69 | 2.37 and 2.72, 3.91 and 7.25, 7.82 | 26 and 33, 49 and 54 cm |
+| On its back (B and its mirror image; runs with one get-up) | 69 | 2.61 and 2.90, 4.01 and 5.25, 5.89 | 2.08 and 2.09, 3.04, 4.10 | 33 and 39, 47 and 65 cm |
+| On its front (F and its mirror image; runs with one get-up) | 77 | 2.58 and 3.30, 4.32 and 4.70, 6.69 | 2.37 and 2.72, 3.91 and 7.25, 7.82 | 26 and 33, 49 and 53 cm |
 
 Every one of the 155 has a hand or a foot over C49's proposed 1.0 m/s in that second; the plan's own figure for the start, a
 hand at up to 2.6 m/s, is the median here, and one get-up in ten has a hand over 5 m/s. The second holds the clip's own rise
 as well as the start (the hand's 33 cm in 0.3 s is the start's alone), so the proposal of 1.0 m/s is not one a get-up of 3.2 s
 can meet whole: C49's figure is to be set on the film, as the plan's reading said, and by the first 0.3 s rather than the
 second. Nothing else of L6 is begun.
+
+*Read by someone who did not write it* (the eighth reading, 02:21 to 02:26: the three small commits after the seventh; nothing
+in the two that touch the body). In this measure: a run files every attempt under its last attempt's clip, so the rows by
+clip above are of runs with one get-up; an attempt given up within the second read as a whole one (`lasted_s` now says how
+long it lasted; one of the 155 was shorter); the windows are counted in frames; and, written down, the measure sees a get-up
+from the frame after the controller began it, so the first 1/90 s under the get-up's drive is not in the hand's travel.
 
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
