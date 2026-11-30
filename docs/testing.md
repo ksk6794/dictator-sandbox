@@ -10237,6 +10237,14 @@ little bent, once the step back has landed. Tried with the rule on (`Saved\Sweep
 | `balance.ankle_max_deg` 2 | 1.4 s | 2.2 s | 2.0 s | 4.6 s, nine steps | 6.5 s, seven steps |
 | `balance.ankle_gain` 0.5 for 1 | 1.7 s | 1.6 s | 0.7 s | 2.0 s | 1.5 s |
 
+`balance.ankle_gain` 0.5 over the whole set (`Saved\Checks\ankle05`): nine scenarios fail (`hit_head_30_stands`,
+`legs_two_chest_stands`, `push_chest_80_steps`, `strike_punch_belly_steps` and five more), one fall of the stand of 150 does not end
+standing, one cell of the matrix of pushes over 0.1 s takes five steps. A share of the ankle strategy for the stagger and a while after
+it (built and taken out): in the stagger at 0.5 three of those scenarios fail; after it, once the body stands, no figure moves at any
+share (0.5, 0.25, 0) or time (1.5, 3 s). The lean is in the stagger itself, from the landing of the step to the body's standing again,
+where the ankles are what keeps it up. Left to the soft legs with the kick under the knee (decision 151); the anchors' quick glide stays
+on (decision 152).
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
