@@ -849,26 +849,41 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			const bool bInSecond = Since <= FMath::RoundToInt32(1.0 / FixedDt);
 			const bool bInStart = Since <= FMath::RoundToInt32(0.3 / FixedDt);
 			const bool bInGather = Since <= FMath::RoundToInt32(0.6 / FixedDt);
+			const bool bInLong = Since <= FMath::RoundToInt32(1.2 / FixedDt);
 			Start.Frames = bInSecond ? Since : Start.Frames;
-			for (int32 Side = 0; Side < 2 && bInSecond; ++Side)
+			Start.Frames12 = bInLong ? Since : Start.Frames12;
+			for (int32 Side = 0; Side < 2 && bInLong; ++Side)
 			{
 				const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
 				const FBodyInstance* Foot = Mesh->GetBodyInstance(Feet[Side]);
-				if (bInGather && Hand && Hand->IsValidBodyInstance() && Foot && Foot->IsValidBodyInstance())
+				if (Hand && Hand->IsValidBodyInstance() && Foot && Foot->IsValidBodyInstance())
 				{
-					// The start itself: the speeds, and the change of each velocity from the frame before (from the second frame on).
+					// The start itself: the speeds, and the change of each velocity from the frame before (from the second frame on),
+					// over the first 0.6 s and over the first 1.2 s.
 					const FVector HandNow = Hand->GetUnrealWorldVelocity();
 					const FVector FootNow = Foot->GetUnrealWorldVelocity();
-					Start.HandMps06 = FMath::Max(Start.HandMps06, HandNow.Size() * 0.01);
-					Start.FootMps06 = FMath::Max(Start.FootMps06, FootNow.Size() * 0.01);
-					if (Start.bVelocitySeen)
+					const double HandAccel = Start.bVelocitySeen ? (HandNow - Start.HandVelocityCmS[Side]).Size() * 0.01 / FixedDt : 0.0;
+					const double FootAccel = Start.bVelocitySeen ? (FootNow - Start.FootVelocityCmS[Side]).Size() * 0.01 / FixedDt : 0.0;
+					Start.HandMps12 = FMath::Max(Start.HandMps12, HandNow.Size() * 0.01);
+					Start.FootMps12 = FMath::Max(Start.FootMps12, FootNow.Size() * 0.01);
+					Start.HandAccel12Mps2 = FMath::Max(Start.HandAccel12Mps2, HandAccel);
+					Start.FootAccel12Mps2 = FMath::Max(Start.FootAccel12Mps2, FootAccel);
+					if (bInGather)
 					{
-						Start.HandAccelMps2 = FMath::Max(Start.HandAccelMps2, (HandNow - Start.HandVelocityCmS[Side]).Size() * 0.01 / FixedDt);
-						Start.FootAccelMps2 = FMath::Max(Start.FootAccelMps2, (FootNow - Start.FootVelocityCmS[Side]).Size() * 0.01 / FixedDt);
+						Start.HandMps06 = FMath::Max(Start.HandMps06, HandNow.Size() * 0.01);
+						Start.FootMps06 = FMath::Max(Start.FootMps06, FootNow.Size() * 0.01);
+						Start.HandAccelMps2 = FMath::Max(Start.HandAccelMps2, HandAccel);
+						Start.FootAccelMps2 = FMath::Max(Start.FootAccelMps2, FootAccel);
 					}
 					Start.HandVelocityCmS[Side] = HandNow;
 					Start.FootVelocityCmS[Side] = FootNow;
 				}
+			}
+			Start.bVelocitySeen = Start.bVelocitySeen || bInLong;
+			for (int32 Side = 0; Side < 2 && bInSecond; ++Side)
+			{
+				const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+				const FBodyInstance* Foot = Mesh->GetBodyInstance(Feet[Side]);
 				if (Hand && Hand->IsValidBodyInstance())
 				{
 					const double Mps = Hand->GetUnrealWorldVelocity().Size() * 0.01;
@@ -892,7 +907,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 					}
 				}
 			}
-			Start.bVelocitySeen = Start.bVelocitySeen || bInGather;
+
 		}
 	}
 
@@ -3545,6 +3560,11 @@ void UScenarioRunnerSubsystem::Finish()
 					Entry->SetNumberField(TEXT("foot_mps_06"), Start.FootMps06);
 					Entry->SetNumberField(TEXT("hand_accel_06_mps2"), Start.HandAccelMps2);
 					Entry->SetNumberField(TEXT("foot_accel_06_mps2"), Start.FootAccelMps2);
+					Entry->SetNumberField(TEXT("hand_mps_12"), Start.HandMps12);
+					Entry->SetNumberField(TEXT("foot_mps_12"), Start.FootMps12);
+					Entry->SetNumberField(TEXT("hand_accel_12_mps2"), Start.HandAccel12Mps2);
+					Entry->SetNumberField(TEXT("foot_accel_12_mps2"), Start.FootAccel12Mps2);
+					Entry->SetNumberField(TEXT("lasted_12_s"), Start.Frames12 * FixedDt);
 					Entry->SetNumberField(TEXT("lasted_s"), Start.Frames * FixedDt);
 					Entry->SetNumberField(TEXT("foot_mps"), Start.FootMps);
 					Entry->SetStringField(TEXT("foot"), Start.Foot.ToString());

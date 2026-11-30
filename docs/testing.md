@@ -9833,35 +9833,52 @@ of `night_order`; `Saved\Matrix\getup_seeds\l6_jerk_today`, `l6_order`, `l6_gath
 measure was made for it: a run now lists, for the first 0.6 s of every get-up (the time the muscles take to come up, before the
 clip's own rise), the fastest a hand and a foot went and the largest change of a hand's and a foot's velocity from one frame to
 the next over the frame's time (`control.get_up.first_seconds`: `hand_mps_06`, `foot_mps_06`, `hand_accel_06_mps2`,
-`foot_accel_06_mps2`). On the stand's three seeds (about 155 get-ups each):
+`foot_accel_06_mps2`). On the stand's three seeds (`docs/recon/living/l6_jerk_read.py`; 154 get-ups that last 1.2 s, of which 83 begin by a clip and 71 with a
+roll, which neither trial orders), the median (the 90th percentile) of the fastest a hand and a foot go and of the largest
+change of their velocity between two frames, over the first 0.6 s and over the first 1.2 s:
 
-| The first 0.6 s of a get-up: median (90th percentile) | A hand's fastest | A hand's largest change of velocity | A foot's fastest | A foot's change | A hand in the first 0.3 s | The first second whole: hand, foot |
+| Get-ups that begin | Hand, 0.6 s | Hand's change, 0.6 s | Hand, 1.2 s | Hand's change, 1.2 s | Foot, 1.2 s | Foot's change, 1.2 s |
 | --- | --- | --- | --- | --- | --- | --- |
-| Today | 2.66 m/s (4.89) | 70 m/s² (174) | 2.11 m/s (3.76) | 48 m/s² (156) | 33 cm (55) | 2.77, 2.26 m/s |
-| The first trial: part by part within 0.6 s (`getup.start_order` 1) | 2.53 (4.78) | 67 (169) | 1.88 (3.82) | 41 (128) | 22 (47) | 2.68, 2.19 |
-| The gathering over 0.9 s (`start_order` 1, `ease_s` 0.9, `start_order_s` 0.9) | 2.18 (4.38) | 45 (127) | 1.05 (3.10) | 23 (98) | 8 (38) | 2.27, 1.72 |
-| **The second trial: the gathering over 1.2 s** (`start_order` 1, `ease_s` 1.2, `start_order_s` 1.2) | **1.67** (4.45) | **36** (129) | **0.54** (2.96) | **20** (92) | 9 (36) | 2.08, 1.31 |
+| by a clip, today (83) | 2.35 m/s (5.03) | 43 m/s² (103) | 2.63 m/s (5.03) | 50 m/s² (117) | 2.18 m/s (2.88) | 44 m/s² (110) |
+| by a clip, the first trial (`getup.start_order` 1) | 1.73 (4.55) | 33 (92) | 2.37 (4.55) | 51 (106) | 1.70 (2.49) | 39 (96) |
+| by a clip, **the second trial** (`start_order` 1, `ease_s` 1.2, `start_order_s` 1.2) | 0.96 (1.78) | 13 (37) | **1.16** (2.81) | **28** (66) | **0.75** (1.31) | **17** (54) |
+| with a roll first, today (71) | 2.90 (4.78) | 109 (195) | 3.27 (5.25) | 123 (261) | 2.82 (6.58) | 96 (265) |
+| with a roll first, the second trial | 2.88 (5.31) | 84 (155) | 3.22 (5.31) | 124 (194) | 2.60 (5.69) | 79 (184) |
+| all, today; the first trial; the second | 2.66; 2.53; 1.67 | 70; 67; 36 | 2.87; 2.80; 2.14 | 85; 84; 63 | 2.30; 2.20; 1.39 | 72; 69; 41 |
 
-So the first trial delays the arms and does not soften them: by the figure its jerk is today's. What softens the start is
-time: the plan's own design, the body gathering itself part by part over about a second while the clip's clock waits (the clock
-waits for `getup.ease_s`, so the two values go together). On six get-ups of the suite, one change at a time
-(`Saved\Sweeps\l6_jerk`): the whole pose over 0.6 s by one share (`start_blend_s` 0.6) brings a hand to 0.92 m/s in the median
-but not at its most (5.25); the muscles' rise alone over 1.2 s (`ease_s`) changes little (2.25 m/s, 49 m/s²); the carry's spring
-halved or its cap halved changes nothing; the gathering over 1.2 s has every one of the six under 1 m/s (0.79 in the median,
-0.93 at most; 9 m/s², 15 at most), which is C49's proposed bound.
+*Corrected at 06:09 after a third reader held this section against the runs.* It first had one window of 0.6 s over all get-ups
+together and said "the first trial's jerk is today's, the second halves it". The window was shorter than the second trial's
+start (1.2 s), so part of its jerk fell outside it; and the get-ups that begin with a roll, nearly half of them and more than
+twice as abrupt, hid what the first trial does. The measure now has both windows (`hand_mps_12`, `hand_accel_12_mps2` and the
+feet's; read only, all 281 hashes of `night_gather`). What the table says:
+
+1. Of the get-ups that begin by a clip, the first trial softens the first 0.6 s (33 m/s² for 43, 1.73 m/s for 2.35) and over
+   1.2 s is today's (51 for 50; 2.37 for 2.63): it moves the jerk later more than it removes it.
+2. The second trial about halves it over its whole start: a hand 28 m/s² for 50 and 1.16 m/s for 2.63, a foot 17 for 44 and
+   0.75 m/s for 2.18. Not in every get-up: from the front the clip's own first move still throws a hand at 5.28 m/s (5.44
+   today; film 5), later than the start; from the back and after a fall to a side a hand stays under 0.9 m/s (2.05 and 2.37
+   today; films 4 and 6).
+3. **Nearly half of the stand's get-ups begin with a roll, whose start is more than twice as abrupt** (a hand 123 m/s² and 3.27
+   m/s) and which neither trial touches: the roll's start, the plan's step 3, is the larger half of the jerk on the stand.
+
+On six get-ups of the suite, one change at a time (`Saved\Sweeps\l6_jerk`; the first 0.6 s): the whole pose over 0.6 s by one
+share (`start_blend_s` 0.6) brings a hand to 0.92 m/s in the median but not at its most (5.25); the muscles' rise alone over 1.2 s
+(`ease_s`) is worse than today (2.25 m/s and 49 m/s² for 1.83 and 32); the carry's spring halved or its cap halved changes
+nothing; the gathering over 1.2 s has every one of the six under 1 m/s in those 0.6 s (0.79 in the median, 0.93 at most), and not
+in the whole first second, which is C49's proposed bound: a hand reaches 5.28 m/s from the front and 1.96 in `getup_front`.
 
 | The second trial against R2's gate | Today | The gathering over 1.2 s |
 | --- | --- | --- |
 | The stand, seeds 1 to 3 | 150 of 150, 143 first, 6.8% of attempts given up | 150 of 150, 142 first, 6.8% |
 | The stand, seeds 4 to 6 | 150 of 150, 141 first, 5.6% | 150 of 150, 141 first, 5.0% |
-| A pose held over 1 s | none on seeds 1 to 3, one of 2.98 s on seeds 4 to 6 | one of 2.98 s on each set of seeds |
+| A pose held over 1 s (the gate allows none) | none on seeds 1 to 3, one of 2.98 s on seeds 4 to 6 | one of 2.98 s on each set of seeds: one more than today |
 | From the first attempt to standing (seed 1, the median) | 3.20 s | 3.80 s (the gate's and C21's bound is 4.2); 3.50 s with 0.9 s |
 | The assist's share while getting up | 1.12 and 1.15 | 1.01 and 1.03 |
 | Pressed with 300 N | 149 in the end, 95 under the press, 90 first | 148, 95, 85 |
 | One hand on the chest; two | 146 in the end, 32 pull free; 149, none | 146, 40 (the criterion 20 to 60); 147, one |
-| The suite; the scorecard, quick | 279 of 280; 5 within, 11 outside | 271 of 281: nine more fail (below), 109 scenarios with other hashes; the same |
+| The suite; the scorecard, quick | 279 of 280; 5 within, 11 outside | 270 of 281: ten more fail (below), 109 scenarios with other hashes; the same |
 
-**The second trial is not one yes: with it nine scenarios of the suite fail and two targets step far** (`Saved\Suites\checks_gather12`).
+**The second trial is not one yes: with it ten scenarios of the suite fail and two targets step far** (`Saved\Suites\checks_gather12`).
 Five are scripts timed to the phases of today's get-up, whose hands now come 0.6 s early (`getup_drag_ankles_sit`,
 `getup_drag_ankles_crouch`, `getup_pull_arm_in_sit`, `getup_pull_arm_yield_sit`, `struggle_phase_hold`: a grip that closes on
 nothing, a phase not yet reached) and one a command that is now taken where it was refused (`command_give_hand_risen_refused`:
@@ -9869,12 +9886,14 @@ the body is not yet risen at the script's time); two are bounds set for the firs
 (`getup_start_part_by_part`, `getup_first_second_measured`: a hand's 4 cm in 0.3 s is under their least); and two are a
 head lowered a little fast in a cover while rising (`protect_hit_rising_head`, `_legs`: 2.07 and 2.15 m/s for the bound's
 2.0). And not a failure of any scenario but over decision 15's bound: an upper arm's target steps 167 degrees in
-`getup_drag_wrists_sit` (34 today) and 139 in `getup_phase_crouch_hit`, at the moment a hand takes hold or a blow lands in
+`getup_drag_wrists_sit` (34 today; 0.63 s after the hands took hold) and 139 in `getup_phase_crouch_hit` (as a blow lands) in
 the longer start. Looked at in the runs' logs (05:53): neither is the start's own. The first is a held arm that yields to the hand
 that holds it (decision 47's arm, the kind that turned 161 degrees in the headset session of 29 November), the second the
 propping arm of a fall from a crouch let go as the fall's way turned; both are met because the scripts' hand and blow find the
 body at another phase of a get-up that runs 0.6 s later. They are defects of those two rules that today's timing does not
-reach in the suite. So the second trial is a direction with its figures, and its own step of work comes
+reach in the suite. And by one change at a time (`Saved\Sweeps\l6_steps`): with `getup.arm_answer` 0 the first is gone (71
+degrees at another moment), with `fall.crouch` 0 the second (30 degrees), and with `getup.ease_s` 1.2 alone, no ordered start,
+both are there as large: it is the get-up's later timing that meets them, not the order of the parts. So the second trial is a direction with its figures, and its own step of work comes
 before it can be switched on: the scripts timed again, the two steps found, the head's lowering.
 
 The gathering over 0.9 s gave 139 first attempts and 8.5% given up on seeds 1 to 3: no better than 1.2 s by the gate and less
@@ -9884,6 +9903,13 @@ by the jerk; not pursued. Three more films of two halves, today and the gatherin
 under 20 m/s² in the first 0.6 s (0.81 and 9.5; 1.81 and 24.4 on today's start of the same body): the suite 280 of 281, baseline
 `night_gather`. Nothing switched on: the owner's eye on films 1 to 6 (row 31). Not done for the second trial: its code read by
 someone else (it is the first trial's code with two values), the start after a roll (not ordered, and its clock does not wait).
+
+*For L6's step 4, a first figure from the suite's own runs (no run made for it).* `control.blows` lists a struck part's travel in
+every state. A head struck with 15 N·s while the body gets up goes 6.4 cm in 0.2 s (`protect_hit_rising_head`, 1.9 s into the
+get-up) and 2.4 cm (`command_hit_interrupted`): 0.13 to 0.34 of a standing head's 18 to 19 cm, where a lying head goes 12 (0.65).
+So of the owner's two "the head seems not to move" the one while getting up is the one the figure bears out fully: the world's
+pull holds the struck head where the clip has it. That is the plan's step 4 (a hit frees the struck part of the pull), not
+begun; C47's 0.7 is its bound.
 
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).

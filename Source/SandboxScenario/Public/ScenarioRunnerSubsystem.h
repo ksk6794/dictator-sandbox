@@ -143,6 +143,15 @@ private:
 		double FootMps06 = 0.0;
 		double HandAccelMps2 = 0.0;
 		double FootAccelMps2 = 0.0;
+		/**
+		 * The same over the first 1.2 s: a start made longer than 0.6 s (getup.ease_s) moved its jerk out of the shorter window
+		 * and read as softer than it was (a reader's find). And how long of those 1.2 s the attempt lasted.
+		 */
+		double HandMps12 = 0.0;
+		double FootMps12 = 0.0;
+		double HandAccel12Mps2 = 0.0;
+		double FootAccel12Mps2 = 0.0;
+		int32 Frames12 = 0;
 		FVector HandVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		FVector FootVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		bool bVelocitySeen = false;
