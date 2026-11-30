@@ -2073,6 +2073,9 @@ private:
 		 */
 		bool bLetting = false;
 		double AimShare = 1.0;
+		/** How much of behaviour.palm_approach_cm is still out of the surface (1 while the hand comes to the point out there, 0 once it is in); and when the approach began to go in (-1: not yet). */
+		double ApproachShare = 1.0;
+		double ApproachInFromS = -1.0;
 	};
 	void UpdatePalmLetting(double DeltaTime);
 	/**

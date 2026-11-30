@@ -1288,6 +1288,29 @@ struct FSandboxBehaviourTuning
 	double PalmPressMaxN = 0.0;
 	double PalmEaseCmPerS = 0.0;
 	/**
+	 * The rest of L3 (decision 140): a palm held on its place by contact. With palm_seek_cm_per_s above 0 the servo's way into the
+	 * surface is the hand's own press, not the palm's miss: a hand that presses with less than palm_press_min_n (N, smoothed) is moved in
+	 * at palm_seek_cm_per_s, one that presses harder than palm_press_max_n back out at palm_ease_cm_per_s, and between the two it is
+	 * held; along the surface the miss is taken as before. 0: the servo of 29 November.
+	 */
+	double PalmSeekCmPerS = 0.0;
+	double PalmPressMinN = 0.0;
+	/** The servo adds up only while the hand moves slower than this against the struck body (cm/s; 0: always). */
+	double PalmSeekStillCmPerS = 0.0;
+	/**
+	 * A palm comes to its place from palm_approach_cm out of the surface (0: straight to it): first to that point, and once its palm is
+	 * within palm_approach_near_cm of it (or palm_approach_max_s after the placement has its whole weight) in over palm_approach_in_s;
+	 * the servo waits for the end of that. Decision 133: the hand that came for the back of the head struck the head on its way.
+	 */
+	double PalmApproachCm = 0.0;
+	double PalmApproachNearCm = 0.0;
+	double PalmApproachMaxS = 0.0;
+	double PalmApproachInS = 0.0;
+	/** The elbow of a palm on the back of the head: out, up and forward (a way in the trunk's frame, normalized; also the bend's pole). */
+	double PalmBehindElbowOut = 0.0;
+	double PalmBehindElbowUp = 0.0;
+	double PalmBehindElbowFore = 0.0;
+	/**
 	 * A palm is let go in two parts: its hand's turn is taken out over palm_turn_out_s with the palm still in place, then the arm goes
 	 * to its pose over palm_release_s. A turn further than palm_aim_fade_from_deg from where the forearm has the hand fades, and from
 	 * palm_aim_fade_to_deg is none (the wrist cannot make it). On the floor the arm whose shoulder is the lower by palm_under_arm_cm

@@ -9727,7 +9727,9 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	}
 	// (A place above the shoulder is reached from before the chest and below: the palm on a struck cheek has its wrist by the chin
 	// and its fingers toward the ear. Reached from below the shoulder, the wrist would be 15 cm from it, a fold the elbow cannot make.)
-	const FVector ElbowAbout = Shoulder + (Hold.bBehind ? Outward * 0.7 + UpWay * 0.5 + Ahead * 0.2
+	// (The back of the head: out, up and forward by behaviour.palm_behind_elbow_*; decision 133: up and out, the forearm lay across the
+	// back of the head and the fingers stood out past the far ear.)
+	const FVector ElbowAbout = Shoulder + (Hold.bBehind ? (Outward * Life.PalmBehindElbowOut + UpWay * Life.PalmBehindElbowUp + Ahead * Life.PalmBehindElbowFore).GetSafeNormal()
 		: Hold.bHigh ? Outward * 0.3 - UpWay * 0.5 + Ahead * 0.7 : Outward * 0.1 - UpWay * 0.3 - Ahead * 0.5) * UpperCm;
 	// (A place below the shoulder, on the trunk: the forearm lies across the trunk's front and the hand points to the body's middle,
 	// a little down. Pointed down, with the elbow behind, the forearm met the flank and held the palm 8 cm off the belly.)
@@ -9788,14 +9790,53 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		Hold.FrameNs = 0.0;
 		Hold.FrameHandNs = 0.0;
 	}
-	if (Hold.bPlaced && Life.PalmServoPerS > 0.0 && Hold.FullS >= 0.0 && ElapsedS - Hold.FullS >= Life.PalmServoAfterS)
+	// The rest of L3 (decision 133): the palm comes to a point palm_approach_cm out of the surface first, and goes in from there once it
+	// is near that point (or palm_approach_max_s after its weight is whole, or as soon as the hand touches the struck body).
+	const bool bApproach = Life.PalmApproachCm > 0.0;
+	if (bApproach && Hold.bPlaced && Hold.ApproachShare > 0.0)
+	{
+		if (Hold.ApproachInFromS < 0.0)
+		{
+			const FVector OutThere = Goal + Out * (Life.PalmPressCm + Life.PalmApproachCm);
+			if (bContact || (Hold.FullS >= 0.0 && (FVector::Dist(PalmNow, OutThere) <= Life.PalmApproachNearCm || ElapsedS - Hold.FullS >= Life.PalmApproachMaxS)))
+			{
+				Hold.ApproachInFromS = ElapsedS;
+			}
+		}
+		if (Hold.ApproachInFromS >= 0.0)
+		{
+			const double InShare = Life.PalmApproachInS > 0.0 ? FMath::Clamp((ElapsedS - Hold.ApproachInFromS) / Life.PalmApproachInS, 0.0, 1.0) : 1.0;
+			Hold.ApproachShare = 1.0 - FMath::SmoothStep(0.0, 1.0, InShare);
+		}
+	}
+	const double ApproachOutCm = bApproach ? Life.PalmApproachCm * Hold.ApproachShare : 0.0;
+	// Whether the hand is still on the struck body's own frame (it has come as far as its target takes it): the servo adds up only then.
+	// (Added up while the arm still travelled, it took the way the arm had yet to go, 7 to 10 cm, and pressed 36 N when the hand came.)
+	const bool bHandStill = Life.PalmSeekStillCmPerS <= 0.0 ||
+		(Hand->GetUnrealWorldVelocity() - Struck->GetUnrealWorldVelocityAtPoint(PalmNow)).Size() <= Life.PalmSeekStillCmPerS;
+	if (Hold.bPlaced && Life.PalmServoPerS > 0.0 && Hold.FullS >= 0.0 && ElapsedS - Hold.FullS >= Life.PalmServoAfterS && bApproach && Hold.ApproachShare > 0.0 && bHandStill)
+	{
+		// While it comes to the point out there, the servo takes what the palm misses of that point, all of it: what the pose leaves
+		// between the target and the hand (its trunk is not the body's, and the arm sags) is the same out there and on the place.
+		const FVector Miss = Goal + Out * ApproachOutCm - PalmNow;
+		const FVector Servo = StruckNow.TransformVectorNoScale(Hold.ServoLocal) + Miss * FMath::Min(Life.PalmServoPerS * DeltaTime, 1.0);
+		Hold.ServoLocal = StruckNow.InverseTransformVectorNoScale(Servo.GetClampedToMaxSize(Life.PalmServoMaxCm));
+	}
+	else if (Hold.bPlaced && Life.PalmServoPerS > 0.0 && Hold.FullS >= 0.0 && ElapsedS - Hold.FullS >= Life.PalmServoAfterS && (!bApproach || Hold.ApproachShare <= 0.0))
 	{
 		FVector Miss = Goal - PalmNow;
-		if (bContact || bOnHand || (GapCm >= 0.0f && GapCm <= 0.2f))
+		const bool bSeek = Life.PalmSeekCmPerS > 0.0;
+		if (bSeek || bContact || bOnHand || (GapCm >= 0.0f && GapCm <= 0.2f))
 		{
 			// A hand that touches is moved along the surface only: pressed no harder for what is left of the way in (its heel or its
 			// fingers meet a round head before the palm's middle does).
 			Miss -= Out * (Miss | Out);
+		}
+		if (bSeek && (bContact || bOnHand || Hold.PressN >= Life.PalmPressMinN))
+		{
+			// Held by contact: a hand that touches stays where it touches. (Moved along the surface by what its palm's middle
+			// missed, the target went on along the head while the hand held on by its edge, 10 to 16 cm, and the hand slid off.)
+			Miss = FVector::ZeroVector;
 		}
 		FVector Servo = StruckNow.TransformVectorNoScale(Hold.ServoLocal) + Miss * FMath::Min(Life.PalmServoPerS * DeltaTime, 1.0);
 		if (Hold.PressN > Life.PalmPressMaxN)
@@ -9803,9 +9844,15 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 			// And one that presses too hard is taken back out.
 			Servo += Out * Life.PalmEaseCmPerS * DeltaTime;
 		}
+		else if (bSeek && Hold.PressN < Life.PalmPressMinN && !bOnHand && bHandStill)
+		{
+			// Held by contact (decision 140): a hand that presses too little, or not at all, is moved in until it presses; the arm
+			// sags and the head sways, and a palm put at a point by the place rested off it (the back of the head, 1.1 cm; the thigh).
+			Servo -= Out * Life.PalmSeekCmPerS * DeltaTime;
+		}
 		Hold.ServoLocal = StruckNow.InverseTransformVectorNoScale(Servo.GetClampedToMaxSize(Life.PalmServoMaxCm));
 	}
-	const FVector Moved = StruckNow.TransformVectorNoScale(Hold.ServoLocal);
+	const FVector Moved = StruckNow.TransformVectorNoScale(Hold.ServoLocal) + Out * ApproachOutCm;
 	FVector Wrist = Goal - Along * Life.PalmAlongCm + Out * ThickCm + Moved;
 	{
 		// Never nearer its own shoulder than the elbow can fold to (palm_reach_min_share of the arm's length): out along the line
@@ -9842,7 +9889,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		// line, the bend was undefined and the upper arm's target turned over by 160 to 178 degrees in the middle of a hold of the
 		// cheek. So the elbow of a hand at the head goes forward before the chest, that of a hand at the trunk back by the side.
 		const bool bLeft = Side == 0;
-		const FVector Pole = Hold.bBehind ? FVector(bLeft ? 1.0 : -1.0, 0.2, 0.6)
+		const FVector Pole = Hold.bBehind ? FVector(bLeft ? Life.PalmBehindElbowOut : -Life.PalmBehindElbowOut, Life.PalmBehindElbowFore, Life.PalmBehindElbowUp)
 			: Hold.bHigh ? FVector(bLeft ? Life.PalmElbowOut : -Life.PalmElbowOut, Life.PalmElbowFore, -1.0)
 			: FVector(bLeft ? Life.PalmElbowLowOut : -Life.PalmElbowLowOut, -Life.PalmElbowBack, -Life.PalmElbowLowDown);
 		Animation->SetLimbBend(End, Pole.GetSafeNormal(), FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);

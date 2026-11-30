@@ -10476,3 +10476,36 @@ its clothing coloured army olive (`Tools\metahuman-outfit.ps1 -Name SandboxNPC70
 clothes as a third mesh after the face (`docs/recon/body70/uniform_on.py`; `Tools\batch_keep.json` keeps it; `SANDBOX_NPC` leaves them off
 another MetaHuman). The body mesh is now cut away under the clothes. The suite 280 of 281 with all 281 hashes of `d163_fr67`; the
 bootstrap 16 of 16 (172.8 s). The trial's copy `SandboxNPC70U` deleted.
+
+### The rest of L3: the palm held by contact (decision 164; 30 November, 19:04 to 19:26)
+
+Read first: hands, the grab and blows; muscles, poses and the standing body. On the new body (FR-66) with the switches as the nine
+`palm_*` scenarios set them; `docs/recon/living/l3r_read.py` reads a sweep's palms, one line a run (`Saved\Sweeps\l3r_*`).
+
+**Why the back of the head was not held** (`palm_nape_holds`, a log of the hold every 0.1 s, taken out after). The pose put the wrist on
+its target exactly (no joint's range cut it; the pose's shoulder within 2 cm of the body's), and the hand stayed 6 to 21 cm from it: the
+left forearm lay on the head from 4.13 to 5.80 s, 301 contacts, 62 N·s, about 37 N. With the elbow up and out it crossed the back of the
+head; with the elbow forward it went through the head's side. The hand touched with its edge on the way (the 0.4 s "in contact" of
+decision 133) and was then held 6 cm off by its own forearm. The old servo, 1 of the miss a second within 8 cm, also added up the way the
+arm still had to travel, and moved the target along the head while the hand held on by its edge (10 to 16 cm): the hand slid off.
+
+**What was built** (all in `USandboxBodyController::UpdatePalm`, each behind a value): the press servo (`palm_seek_cm_per_s`,
+`palm_press_min_n`), the servo adding up only while the hand is still against the struck body (`palm_seek_still_cm_per_s`), the elbow of the
+back of the head by three values (`palm_behind_elbow_out`, `_up`, `_fore`), and an approach from a point out of the surface (`palm_approach_cm`, at 0).
+
+| Scenario | Today: least gap, cm; within 1 cm, s; in contact, s; hardest press, N | Held by contact (decision 164) |
+| --- | --- | --- |
+| `palm_nape_holds` (2.5 s) | 1.2; 0; 0.41; 44 | 0; 1.50; 1.79; 23 (the forearm never on the head) |
+| `palm_jaw_left_holds` | 0.0; 1.52; 0.51; 27 | 0; 1.49; 1.73; 26 |
+| `palm_jaw_right_holds` | 0.6; 0.31; 0.38; 33 | 0; 1.50; 1.66; 28 |
+| `palm_cover_leg_lying` (2.32 s) | 0.5; 0.78; 0.20; 2 | 0.4; 1.14; 1.06; 31 |
+| `palm_cover_trunk_lying`, the lower palm | 3.8; 0; 0; 0 | 1.4; 0; 0.73; 25 |
+| `palm_belly_holds`, `palm_knockdown_face` | as before | as before |
+
+The elbow of the back of the head, eight ways (`Saved\Sweeps\l3r_nape8`, `l3r_nape9`): the forearm on the head 62 N·s out and up (today's),
+28 to 62 up or forward, 14 at out 1, up 0.5, back 0.3, none at up 0.2 and back 0.3 or 0.5. The speed in: 12 cm/s brings the thigh's palm
+0.2 s later; 40 presses the jaw harder for no more contact. The servo from 0.15 s after the weight is whole: the right jaw then presses
+53 N and the back of the head is within 1 cm 0.18 s. The whole suite: 280 of 281; against `d163_fr67` the eight scenarios that switch a
+palm on have other hashes (`fall_hurt_back_reaches_for_face` among them) and no other; `palm_cover_trunk_lying` goes 1.86 cm into the world
+for 0.31 (the palms press the lying trunk to the floor). 68 unit tests.
+
