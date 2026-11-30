@@ -10184,6 +10184,29 @@ a needed step; the next steps go round the other foot or across it, again cut to
 going 1 m/s gives its follow up for a needed step before it can lift. What is left is the step that is needed itself: its length
 and its time against a body going 1 m/s, and the steps across. For the owner: whether that is done now or with the soft legs.
 
+### L2's remaining points looked at: the kick under the knee and the lean after a step (decisions 116 and 115; 30 November, 13:05 to 13:35)
+
+Read first: muscles, poses and the standing body. Nothing kept; both tries taken out (`git checkout`), the files are `d149_two`'s.
+
+**The kick under the knee** (decision 116: "the leg is thrown forward by the blow, as if the kick were below the knee"). Tried: the
+hip kept strong while the knee gives (a share of the weakening for the hip, built and taken out: 1, 0.5, 0.2, 0; `Saved\Sweeps\knee1`)
+and the kick aimed higher, at the knee's pit (50, 53, 56 cm for 46 to 48; the knee's joint is about 51 cm up; `Saved\Sweeps\knee2`).
+In every run the kicked foot leaves the floor 0.02 to 0.03 s after the kick and is carried 29 to 48 cm forward; before L2 it was
+carried as far (the feet ended 34 cm apart fore and aft). With the hip strong the leg comes back by itself (no step for balance, so the
+scenario's own expectations fail); a kick from 53 cm up lands on the thigh with 57 N*s and the body falls. The scenario's kick
+itself lands on the top of the shin, 3 to 5 cm under the knee's joint: what the owner saw. A person's foot stays because the shin turns
+about the ankle and the knee goes forward and down over it; this body's ankle and shin are stiff, and the leg goes as one piece.
+That is the soft legs' (after L8).
+
+**The lean after a step** (decision 115: after the thigh's step "it stands leaning slightly forward"). The centre of mass is 3.3 cm
+low after the step with the pelvis at its height, and not back within 0.5 cm in five seconds (`legs_thigh_front_60_follows`;
+`Saved\Sweeps\upright1`). The pelvis's anchor glides back over the support slowly, bounded by
+`balance.anchor_room_share`. With `balance.anchor_follow_s` 0.25 for 0.5 and `anchor_room_share` 0 for 0.5 the body is upright again
+in 1.6 s, and in 0.6 to 1.8 s after the other steps of L2; but over the whole set five scenarios fail (`effector_hit_head`,
+`effector_push_chest_falls`, `getup_phase_sit_hit`, `hit_chest_200_side_falls`, `palm_cover_trunk_lying`) and one knockdown rests
+5.86 s (`Saved\Checks\upright1`): those values are every glide's. A rule of its own for the glide that begins as a stagger ends is
+the narrower way; not built.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
