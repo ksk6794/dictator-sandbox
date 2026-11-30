@@ -9588,7 +9588,7 @@ forward at 4 m/s has its head at 2.7 m/s for 1.1. In the fall to a side (200 N·
 3.41 s) the near arm begins its catch at 3.04 s, 0.39 s sooner, and its forearm still meets the floor at 3.70 s, with the
 pelvis: a hand cannot be on the floor before the shoulder is within an arm's length of it, however early the arm sets out,
 so in a fall to a side the time was never what was missing. The far hand comes at 4.01 s as without. With the side turn as
-well the far hand is on the floor at 3.77 s, 0.07 s after the pelvis (0.56 s after it without the run begun early): the
+well the far hand is on the floor at 3.77 s, 0.07 s after the pelvis (0.29 s after it with the first trial's values alone, 0.56 s into the fall): the
 nearest yet to "on both hands", and still after the trunk; the slowest rest of the 53 is then 6.67 s. Begun at 80 cm for
 60 the sign changes little. (First written here: that R3's rule which lets an arm go when the fall's way turns,
 `fall.catch_turn_deg`, dropped the early arm. With the rule off, 180 degrees, every figure is the same: it does not; 02:34.)

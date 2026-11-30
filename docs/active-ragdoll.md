@@ -1329,7 +1329,7 @@ time (the head strikes in 9% of the falls by hand for 55%, at 1.06 m/s for 4.16)
 fall to a side turns its chest to the floor by a fall forward's twist and rolls onto its front; by the pose alone the far hand still comes
 after the trunk and two more heads strike, so it is not offered: its time has to come from beginning at step 1's sign. *Item 1 begun* behind `fall.ready` (0): the fall's run begins at the sign,
 the legs still stepping. In a fall to a side the near arm's early start does not bring it to the floor sooner (a hand cannot touch before
-the shoulder is within an arm's length of the floor); with the turn the far hand is on the floor 0.07 s after the pelvis for 0.56 s, and
+the shoulder is within an arm's length of the floor); with the turn the far hand is on the floor 0.07 s after the pelvis for 0.29 s, and
 the shove forward is worse (the head at 2.7 m/s for 1.1): mixed, not offered. The sign's use is the time it buys the turn.
 
 ### L6. The get-up's start
