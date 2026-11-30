@@ -109,3 +109,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 ## Journal, continued
 - 22:47 L6 begun: decision 145's second trial measured again on today's files with every table.
 - 22:47 to 23:02 L6's gathering measured again (it halves the clips' jerk, not the rolls'), nine scenarios moved, every table: **on** (decision 175), baseline `l6_on`; C21 4.7 s for 4.1 written for the owner.
+- 23:02 to 23:28 the roll's start (`getup.start_order_roll`, three roll poses by tuning) and L4's half while getting up (`getup.hit_frees_part`, `reactions.rising_flinch`): built, measured, nothing on (the films small, one scenario fails with L4).

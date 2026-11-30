@@ -1475,12 +1475,14 @@ private:
 	FString CarryBrokenReason;
 	/** Decision 14: what the holds leave of each body's springs, 0 to 1, by the carry's body index; down at once, back by carry_release_s. */
 	TArray<double> CarryBodyFree;
+	/** L4 (getup.hit_frees_part): what a hit left of each carried body's pull, coming back over getup.hit_back_s; 1 untouched. */
+	TArray<double> CarryHitFree;
 	/** Decision 14: the clip's pace under a press and the holds, 0 to 1; down at once, back by carry_release_s. */
 	double HoldPace = 1.0;
 	/** Decision 20: what the hits left of the carry's share, 0 to 1; back by getup.hit_back_s. */
 	double HitFree = 1.0;
 	/** Decision 20's arithmetic: a hit of ImpulseNs takes ImpulseNs / carry_yield_ns of the share (HitFree), owed beyond it (decision 34). */
-	void TakeCarryByHit(double ImpulseNs, const TCHAR* When);
+	void TakeCarryByHit(double ImpulseNs, const TCHAR* When, FName StruckBone = NAME_None);
 	/** getup.strict_release: clears the marks of an attempt given up afraid or to cover a place, as the next attempt begins. */
 	void ClearGiveUpMarks();
 	/** getup.strict_release: the hit felt while the pull fades after an attempt, not yet judged (summed as a get-up's flinch is), N*s. */
@@ -2482,6 +2484,8 @@ private:
 	FVector LyingFlinchNs = FVector::ZeroVector;
 	int32 LyingFlinches = 0;
 	bool IsLyingFlinching() const;
+	/** L4: whether the state is one a down body's flinch (reactions.lying_flinch, reactions.rising_flinch) is felt in now. */
+	bool InDownFlinchState() const;
 	/** Where the right foot stood from the left one at the start, in the support's frame, cm. */
 	FVector2D StanceRightFromLeft = FVector2D::ZeroVector;
 	/** A regrouping step: the point the capture point is brought to before the foot lifts and held at while it swings (world x, y, cm). */

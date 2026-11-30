@@ -448,6 +448,7 @@ namespace
 		Visitor(FString(TEXT("reactions.reflex_delay_s")), Tuning.Reactions.ReflexDelayS);
 		Visitor(FString(TEXT("reactions.knee_give")), Tuning.Reactions.KneeGive);
 		Visitor(FString(TEXT("reactions.lying_flinch")), Tuning.Reactions.LyingFlinch);
+		Visitor(FString(TEXT("reactions.rising_flinch")), Tuning.Reactions.RisingFlinch);
 		Visitor(FString(TEXT("reactions.knee_give_from_ns")), Tuning.Reactions.KneeGiveFromNs);
 		Visitor(FString(TEXT("reactions.knee_give_full_ns")), Tuning.Reactions.KneeGiveFullNs);
 		Visitor(FString(TEXT("reactions.knee_give_reach_cm")), Tuning.Reactions.KneeGiveReachCm);
@@ -538,9 +539,13 @@ namespace
 		Visitor(FString(TEXT("getup.hold_slow_from_n")), Tuning.GetUp.HoldSlowFromN);
 		Visitor(FString(TEXT("getup.hold_press_pace")), Tuning.GetUp.HoldPressPace);
 		Visitor(FString(TEXT("getup.hit_back_s")), Tuning.GetUp.HitBackS);
+		Visitor(FString(TEXT("getup.hit_frees_part")), Tuning.GetUp.HitFreesPart);
+		Visitor(FString(TEXT("getup.hit_frees_links")), Tuning.GetUp.HitFreesLinks);
+		Visitor(FString(TEXT("getup.hit_frees_full_ns")), Tuning.GetUp.HitFreesFullNs);
 		Visitor(FString(TEXT("getup.strict_release")), Tuning.GetUp.StrictRelease);
 		Visitor(FString(TEXT("getup.start_blend_s")), Tuning.GetUp.StartBlendS);
 		Visitor(FString(TEXT("getup.start_order")), Tuning.GetUp.StartOrder);
+		Visitor(FString(TEXT("getup.start_order_roll")), Tuning.GetUp.StartOrderRoll);
 		Visitor(FString(TEXT("getup.start_order_s")), Tuning.GetUp.StartOrderS);
 		Visitor(FString(TEXT("getup.start_arms_at")), Tuning.GetUp.StartArmsAt);
 		Visitor(FString(TEXT("getup.start_legs_at")), Tuning.GetUp.StartLegsAt);
@@ -1155,9 +1160,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.HoldSlowFromN, 100000.0, TEXT("getup"), TEXT("hold_slow_from_n"), OutError) ||
 		!CheckRange(GetUp.HoldPressPace, 1.0, TEXT("getup"), TEXT("hold_press_pace"), OutError) ||
 		!CheckRange(GetUp.HitBackS, 10.0, TEXT("getup"), TEXT("hit_back_s"), OutError) ||
+		!CheckRange(GetUp.HitFreesPart, 1.0, TEXT("getup"), TEXT("hit_frees_part"), OutError) ||
+		!CheckRange(GetUp.HitFreesLinks, 10.0, TEXT("getup"), TEXT("hit_frees_links"), OutError) ||
+		!CheckRange(GetUp.HitFreesFullNs, 1000.0, TEXT("getup"), TEXT("hit_frees_full_ns"), OutError) ||
 		!CheckRange(GetUp.StrictRelease, 2.0, TEXT("getup"), TEXT("strict_release"), OutError) ||
 		!CheckRange(GetUp.StartBlendS, 10.0, TEXT("getup"), TEXT("start_blend_s"), OutError) ||
 		!CheckRange(GetUp.StartOrder, 1.0, TEXT("getup"), TEXT("start_order"), OutError) ||
+		!CheckRange(GetUp.StartOrderRoll, 1.0, TEXT("getup"), TEXT("start_order_roll"), OutError) ||
 		!CheckRange(GetUp.StartOrderS, 10.0, TEXT("getup"), TEXT("start_order_s"), OutError) ||
 		!CheckRange(GetUp.StartArmsAt, 1.0, TEXT("getup"), TEXT("start_arms_at"), OutError) ||
 		!CheckRange(GetUp.StartLegsAt, 1.0, TEXT("getup"), TEXT("start_legs_at"), OutError) ||
@@ -1435,6 +1444,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Reactions.ReflexDelayS, 30.0, TEXT("reactions"), TEXT("reflex_delay_s"), OutError) ||
 		!CheckRange(Reactions.KneeGive, 1.0, TEXT("reactions"), TEXT("knee_give"), OutError) ||
 		!CheckRange(Reactions.LyingFlinch, 1.0, TEXT("reactions"), TEXT("lying_flinch"), OutError) ||
+		!CheckRange(Reactions.RisingFlinch, 1.0, TEXT("reactions"), TEXT("rising_flinch"), OutError) ||
 		!CheckRange(Reactions.KneeGiveFromNs, 1000.0, TEXT("reactions"), TEXT("knee_give_from_ns"), OutError) ||
 		!CheckRange(Reactions.KneeGiveFullNs, 1000.0, TEXT("reactions"), TEXT("knee_give_full_ns"), OutError) ||
 		!CheckRange(Reactions.KneeGiveReachCm, 100.0, TEXT("reactions"), TEXT("knee_give_reach_cm"), OutError) ||

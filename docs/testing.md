@@ -10814,3 +10814,27 @@ rises at 0.75 of the clip's pace, and decision 145 took the gathering's 0.6 s mo
 (`Saved\Recon\w7\films\l6a`, four get-ups: from the back, from the front, laid on the back and on its left, laid on the front and its
 right, the last a roll): from the back today's arms go up to the chest in 0.15 s, with the gathering over half a second. Against `l5_on`
 174 of 291 hashes the same, the 117 others each with a get-up. Baseline `l6_on`.
+
+**L6, the roll's start, and L4's half while getting up: built and tried, nothing switched on** (30 November, 23:02 to 23:28; all 291
+hashes of `l6_on` at 0). *The roll.* Nearly all the jerk left on the stand is in the get-ups that begin with a roll (84 to 88 of 168).
+Most rolls are over in a third of a second (`getup_laid_front_right`: 0.31 s from 53 degrees to 44), after which the clip came in whole
+over 0.3 s from 0.77 s of the clip; ordering that start too (`getup.start_order_roll`, new, at 0) changed nothing of the jerk (a hand's
+largest change of velocity 104 m/s² for 101 over the first 1.2 s) and gave up 22.5% of attempts: the jerk is the roll's own pose. That
+pose, `poses.roll_to_front`, has the upper thigh at 90 degrees and turned out 50, the knee at 100 and the upper arm at 90, crossed over
+0.4 s and then pushed 1.3 times (the owner's "after a leg's cover, a jerk as the get-up begins, and the leg goes up strangely"). By
+tuning alone (`Saved\Matrix\getup_seeds\w7_rollA`, `w7_rollB`, `w7_rollC`): (A) the thigh 60, the knee 70, the arm 60: a foot's change
+59 m/s² for 94, a hand's 97 for 101, 137 first attempts, 10.7% given up; (B) A crossed over 0.6 s: much the same, 12.8% given up; (C) A
+without the thigh's turn out (-10 for -50): a foot's change 82, a hand's 94, 150 of 150 stand, 137 first, 9.6% given up. On the film
+(`Saved\Films\w7_rollC`) today's top arm is flung out ahead and the knee jerked to the chest, C's less so; the difference is small, and a
+hand on a trunk that rolls a quarter turn in half a second goes 2 to 3 m/s by the roll itself. Not offered as a switch: a film for the
+owner. *L4's half while getting up.* A hit while led takes decision 20's share of the whole body's pull by its impulse; the struck head
+stays because the world still pulls on it and its neighbours. `getup.hit_frees_part` (new, at 0) frees the struck body and two steps of
+the carry's tree around it at once, in proportion to the impulse up to 15 N·s, on every way a hit takes the pull (while led, as an
+attempt is given up, as it is given up to cover itself). The struck part's travel in the 0.2 s after the blow (`control.blows`; the
+suite's blows while rising, `Saved\Sweeps\w7_l4c`): a head struck with 15 N·s 6.8 and 7.7 cm for 3.4 and 2.9 (a standing head 18 to
+19: 0.4 of it, C47's proposed 0.7 not met), the trunk struck with 50 N·s 16.9 cm for 9.6, the legs 9.0 for 6.9; one step of the tree
+4.8 and 6.9 cm, three steps 8.6 and 8.3 with the trunk at 18.9 (over a standing trunk's 12.7). With it the suite fails
+`getup_phase_rise_hold`: a hand that takes hold of the rising chest arrives as hits of 6 to 14 N·s, the freed trunk sinks, the clip waits 3
+s for the feet and gives up, and a second attempt is given up to a hit on the head. `reactions.rising_flinch` (new, at 0: the flinch of a
+lying body for one that goes down from an attempt it gave up) adds less than a centimetre. On the film of a head struck while rising
+(`Saved\Films\w7_l4head`) the halves are hard to tell apart. Not switched on.

@@ -608,6 +608,12 @@ struct FSandboxReactionTuning
 	 * struck part's joint gives along the hit by FlinchGiveDeg. 0: a lying body has no flinch at all.
 	 */
 	double LyingFlinch = 0.0;
+	/**
+	 * L4's half while getting up (decision 101: the head struck while it rises "seems not to move"): 1: a body that goes down from an
+	 * attempt it gave up (to cover itself, afraid, or offering a hand) feels a hit as a lying one does with LyingFlinch: the struck
+	 * group weakens and the struck part gives along the hit (a body that gets up has a flinch of its own already). 0: only a lying body.
+	 */
+	double RisingFlinch = 0.0;
 	double KneeGiveFromNs = 0.0;
 	double KneeGiveFullNs = 0.0;
 	double KneeGiveReachCm = 0.0;
@@ -1537,6 +1543,16 @@ struct FSandboxGetUpTuning
 	 */
 	double HitBackS = 0.0;
 	/**
+	 * L4's half while getting up (decision 101: a head struck while it rises "seems not to move"): 1: a hit while led frees the struck
+	 * body and the bodies next to it (its parent and its children in the carry's tree) of the world's pull at once and whole, and gives
+	 * it back over HitBackS; the rest of the body keeps decision 20's share by the impulse. 0: only that share.
+	 */
+	double HitFreesPart = 0.0;
+	/** How many steps of the carry's tree from the struck body are freed with it (1: its parent and its children). */
+	double HitFreesLinks = 0.0;
+	/** The impulse that frees them whole; less frees them in proportion. N*s. */
+	double HitFreesFullNs = 0.0;
+	/**
 	 * R2, decision 22: above 0, a get-up starts from where the body is: the muscles' targets cross from the body's own pose to the
 	 * clip's first pose over this time, and the carry's targets from where each body lay to where the clip has it, by the same share.
 	 * 0: the clip's first pose taken whole, as before, bit for bit. s.
@@ -1550,6 +1566,14 @@ struct FSandboxGetUpTuning
 	 */
 	double StartOrder = 0.0;
 	double StartOrderS = 0.0;
+	/**
+	 * L6, step 3 (the roll's start; decisions 137 and 145): 1: a clip begun after a roll is crossed part by part too (StartOrder), over
+	 * what is left of StartOrderS since the attempt began (the roll's time taken off; never less than StartBlendS): the clip's clock
+	 * waits for the muscles, which come up from the roll's start, so nothing lags a clip that plays. 0: after a roll the whole pose
+	 * crosses to the clip's by one share over StartBlendS (most rolls are over in a third of a second, and the clip's pose came in whole
+	 * inside the gathering, from 0.77 s of the clip).
+	 */
+	double StartOrderRoll = 0.0;
 	double StartArmsAt = 0.0;
 	double StartLegsAt = 0.0;
 	double StartPartShare = 0.0;

@@ -1502,7 +1502,7 @@ void USandboxBodyController::UpdatePoseTurns()
 	}
 	// L4, on the floor (reactions.lying_flinch): the struck part of a body that lies gives way along the hit as a standing body's
 	// does, by the same angle and clock; the flinch's pose itself is a standing body's and is not asked of it.
-	if (State == ESandboxBodyState::Lying && LyingFlinches > 0 && Tuning.Reactions.LyingFlinch > 0.5 && Tuning.Reactions.FlinchRecoveryS > 0.0 &&
+	if (InDownFlinchState() && LyingFlinches > 0 && Tuning.Reactions.FlinchRecoveryS > 0.0 &&
 		ElapsedS - LyingFlinchS < Tuning.Reactions.FlinchRecoveryS)
 	{
 		const FSandboxReactionTuning& Reactions = Tuning.Reactions;
@@ -2767,9 +2767,11 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 			// arms to a right angle and the legs apart "with a jerk, as if an animation is switched on".
 			// Not after a roll: the clip's clock runs from its first tick then (the muscles are up already), and a leg that kept
 			// its lying angles for a quarter of a second would lag a clip that plays.
-			if (Tuning.GetUp.StartOrder > 0.5 && !GetUpRun.bRolled)
+			// (L6, step 3, getup.start_order_roll: after a roll too, over what is left of the gathering since the attempt began.)
+			const bool bAfterRoll = !bNewAttempt;
+			if (Tuning.GetUp.StartOrder > 0.5 && (!bAfterRoll || Tuning.GetUp.StartOrderRoll > 0.5))
 			{
-				ClipHold.CrossS = FMath::Max(Tuning.GetUp.StartOrderS, Tuning.GetUp.StartBlendS);
+				ClipHold.CrossS = FMath::Max(Tuning.GetUp.StartOrderS - (bAfterRoll ? ElapsedS - StateEnteredS : 0.0), Tuning.GetUp.StartBlendS);
 				// What was handed over last belongs to the clip before: a layer let go before this cross hands a pose over must
 				// not go on from it (ReleaseClipPose).
 				ClipHold.Last.Reset();
@@ -3335,7 +3337,7 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 		// (Not in a roll: nothing of the world pulls on a body that rolls, UpdateRoll.)
 		if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRun.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && UnjudgedNs > 0.0)
 		{
-			TakeCarryByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"));
+			TakeCarryByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"), Bone);
 		}
 		GiveUpGetUp(ESandboxGiveUp::Protect, FString::Printf(TEXT("hit on the %s with %.1f N*s"), *Cover.Place, HitNs));
 		bProtectGivenUp = true;
@@ -4830,7 +4832,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRun.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && FlinchStartedS >= StateEnteredS && FlinchStartedS > CarryYieldSeenS)
 	{
 		CarryYieldSeenS = FlinchStartedS;
-		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("as the attempt is given up"));
+		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("as the attempt is given up"), FlinchBone);
 	}
 	++GetUpView.GivenUpBy[static_cast<int32>(Kind)];
 	GetUpView.GivenUp = Reason;
@@ -4938,7 +4940,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		// add up; it comes back by getup.hit_back_s (UpdateCarry). No attempt is given up for it: the blow moves the body, and
 		// the get-up's own rules decide what follows (thrown off its clip by lost_cm, standing still too long). (Before it, a hit of
 		// carry_yield_ns gave the attempt up; getup.hit_by_impulse chose between the two until the audit of 28 November 2026.)
-		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("while led"));
+		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("while led"), FlinchBone);
 	}
 	// The muscles and the assist come up from nothing (MuscleScale, PushTuningToControls).
 	const double Ease = GetUpEase();
@@ -5234,12 +5236,51 @@ void USandboxBodyController::ClearGiveUpMarks()
 	}
 }
 
-void USandboxBodyController::TakeCarryByHit(double ImpulseNs, const TCHAR* When)
+void USandboxBodyController::TakeCarryByHit(double ImpulseNs, const TCHAR* When, FName StruckBone)
 {
 	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
 	if (Limits.CarryYieldNs <= 0.0)
 	{
 		return;
+	}
+	// L4's half while getting up (getup.hit_frees_part): the struck body and its neighbours are let go of the world's pull at once and
+	// whole, on every way a hit takes the pull (while led, as an attempt is given up, as it is given up to cover the struck place).
+	const int32 Struck = Limits.HitFreesPart > 0.5 && !StruckBone.IsNone() ? Carry.IndexOf(StruckBone) : INDEX_NONE;
+	if (Struck != INDEX_NONE)
+	{
+		if (CarryHitFree.Num() != Carry.Num())
+		{
+			CarryHitFree.Init(1.0, Carry.Num());
+		}
+		// The struck body, then getup.hit_frees_links steps of the carry's tree from it (its parent and children, theirs, ...).
+		const TArray<int32>& Parents = Carry.GetParents();
+		TArray<bool, TInlineAllocator<32>> Freed;
+		Freed.Init(false, Carry.Num());
+		Freed[Struck] = true;
+		for (int32 Step = 0; Step < FMath::RoundToInt32(Limits.HitFreesLinks); ++Step)
+		{
+			TArray<bool, TInlineAllocator<32>> Next = Freed;
+			for (int32 Index = 0; Index < Carry.Num(); ++Index)
+			{
+				const int32 Parent = Parents.IsValidIndex(Index) ? Parents[Index] : INDEX_NONE;
+				if (Parent != INDEX_NONE && Parent < Carry.Num() && (Freed[Index] || Freed[Parent]))
+				{
+					Next[Index] = true;
+					Next[Parent] = true;
+				}
+			}
+			Freed = Next;
+		}
+		// Whole from getup.hit_frees_full_ns, in proportion below it (a hand that closes on the trunk is felt as hits of a few N*s).
+		const double Kept = Limits.HitFreesFullNs > 0.0 ? 1.0 - FMath::Clamp(ImpulseNs / Limits.HitFreesFullNs, 0.0, 1.0) : 0.0;
+		for (int32 Index = 0; Index < Carry.Num(); ++Index)
+		{
+			if (Freed[Index])
+			{
+				CarryHitFree[Index] = FMath::Min(CarryHitFree[Index], Kept);
+			}
+		}
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the struck %s and the bodies next to it are let go of the world's pull at %.3f s"), *StruckBone.ToString(), ElapsedS);
 	}
 	// What a hit takes beyond the whole share is owed (decision 34): the share stays at 0 until its clock has given that much back (a
 	// blow of 200 N*s keeps the world off for 2.3 times hit_back_s). At most ten shares are owed.
@@ -5428,6 +5469,18 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		double& Kept = CarryBodyFree[Index];
 		Kept = Wanted < Kept || Limits.CarryReleaseS <= 0.0 ? Wanted : bFading ? Kept : FMath::Min(Wanted, Kept + DeltaTime / Limits.CarryReleaseS);
 	}
+	// L4 (getup.hit_frees_part): a struck part's own share, coming back over hit_back_s.
+	if (CarryHitFree.Num() == Carry.Num())
+	{
+		TArray<double, TInlineAllocator<32>> Shares;
+		for (int32 Index = 0; Index < Carry.Num(); ++Index)
+		{
+			Shares.Add(CarryBodyFree[Index] * CarryHitFree[Index]);
+			CarryHitFree[Index] = Limits.HitBackS > 0.0 ? FMath::Min(CarryHitFree[Index] + DeltaTime / Limits.HitBackS, 1.0) : 1.0;
+		}
+		Carry.Apply(CarrySettings(), Share, Shares, Verticals);
+		return;
+	}
 	Carry.Apply(CarrySettings(), Share, CarryBodyFree, Verticals);
 }
 
@@ -5466,7 +5519,7 @@ double USandboxBodyController::MuscleScale(ESandboxMuscleGroup Group) const
 	}
 	// L4, on the floor (reactions.lying_flinch): a body that lies gives at the struck group as a standing one does (1, exactly,
 	// with no such hit).
-	if (State == ESandboxBodyState::Lying && LyingFlinches > 0 && Group == LyingFlinchGroup && Tuning.Reactions.LyingFlinch > 0.5 &&
+	if (InDownFlinchState() && LyingFlinches > 0 && Group == LyingFlinchGroup &&
 		Tuning.Reactions.FlinchRecoveryS > 0.0 && ElapsedS - LyingFlinchS < Tuning.Reactions.FlinchRecoveryS)
 	{
 		return FMath::Lerp(Tuning.Reactions.FlinchWeakening, 1.0, FMath::Clamp((ElapsedS - LyingFlinchS) / Tuning.Reactions.FlinchRecoveryS, 0.0, 1.0));
@@ -7653,6 +7706,16 @@ double USandboxBodyController::KneeGiveScale(FName ChildBone) const
 	return 1.0;
 }
 
+bool USandboxBodyController::InDownFlinchState() const
+{
+	if (State == ESandboxBodyState::Lying)
+	{
+		return Tuning.Reactions.LyingFlinch > 0.5;
+	}
+	// (A body that gets up has its own flinch, FeelFrame's: what was missing is the fall from an attempt it gave up.)
+	return Tuning.Reactions.RisingFlinch > 0.5 && State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp);
+}
+
 bool USandboxBodyController::IsLyingFlinching() const
 {
 	return LyingFlinches > 0 && ElapsedS - LyingFlinchS <= Tuning.Reactions.FlinchRecoveryS + 0.05;
@@ -8264,7 +8327,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while getting up, at %.3f s"), HitImpulseNs.Size(), *FrameBone.ToString(), ElapsedS);
 			HitImpulseNs = FVector::ZeroVector;
 		}
-		else if (State == ESandboxBodyState::Lying && Reactions.LyingFlinch > 0.5 && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
+		else if (InDownFlinchState() && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
 		{
 			// L4, on the floor (reactions.lying_flinch): lying, a hit is felt as it is standing: the struck part gives way and its
 			// muscles are weak for a moment, under a cover too. The body does not leave its state for it; what else a hit does to a
