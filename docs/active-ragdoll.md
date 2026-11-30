@@ -715,7 +715,8 @@ struck part at once.
 
 ### R9. Variation by physics, and the gate
 
-**Since 29 November 2026 (decisions 103 and 105):** the gate is [L8](#l8-the-gate); variation is put off.
+**Since 29 November 2026 (decisions 103 and 105):** the gate is [L8](#l8-the-gate); variation is put off. **Since 30 November 2026 (decision 147):** variation is
+needed, by the owner's word; it comes after L8, with the order decision 106 sets there, unless the owner brings it forward.
 
 N9 without added noise where physics gives the difference (breath, sway, tone); seeds only for choices among equals. Every
 table on three seeds. The headset session with its questions. (Decided on 27 November, decision 40: the seed and its streams come
