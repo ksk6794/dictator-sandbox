@@ -1,0 +1,74 @@
+# The seventh unattended window, 30 November to 1 December 2026 (the owner away, full delegation)
+
+Start 21:17:44 (`date`), the end 07:17:44 on 1 December; from about 06:15 only the close. The clock is read at every change of
+stage and written here, from `date` only.
+
+The owner's task (30 November, evening, after FR-62 went on): ten hours fully on my own, in the order of `docs/active-ragdoll.md`,
+section 8: L5 (the fall onto both hands, turned to the floor; the tabletop, FR-63 and decision 146; the pose at a wall, decision
+153; decision 143's start), then L6 (the get-up without its starting jerk, every get-up, the roll's start among them, decisions
+137 and 145) with L4's half while getting up, then L7 (the guard) if time is left. L8 (the headset) is the owner's session and is
+not touched. Every choice is mine (decision 151), each a row of `docs/decisions.md`. Switched on in the files under the owner's
+delegation (as decision 114) only what is at once (1) clearly more natural on my own film, (2) passes the suite and every table
+(`Tools\checks.ps1 -What suite,matrix,knockdowns,seeds,grabs,natural_quick`), (3) holds C25 at 439 N·m or less; each such switch a
+commit and a baseline of its own; anything doubtful stays at 0. In the morning: one page with every film of the window, under each
+what is left, what is right, where to look and "годится?", and a mark on what is already on.
+
+Not delegated, as always: the headset (no `-VR`, SteamVR not touched), a push, purchases. Nine engine processes at most; the pool
+stopped before `checks.ps1`.
+
+Start: commit `6822b3e`, the tree clean, the suite 290 of 291 (`grab_pull_along_wrist` fails on purpose until R4), 68 unit tests,
+the bootstrap 16 of 16, baseline `fr62_on`, the last decision 172.
+
+## Stages
+
+| Stage | What | Read of `docs/pitfalls.md` |
+| --- | --- | --- |
+| 1 | L5 on the new body: decision 143's two trials measured again (they were made on the body before FR-66), brought within the bounds (40 J, C25, the shove forward), the turn and the second hand to a side, the palm flat; films; on under the delegation only if all three conditions hold | falls and the get-up; hands, the grab and blows; muscles, poses and the standing body; measuring, runs and tests |
+| 2 | L5's hands on surfaces: the tabletop (FR-63, decision 146: a body over the table pushes off it), the wall (decision 153); behind switches, films | the same |
+| 3 | L6: decision 145's gathering over 1.2 s made to fit (the ten scenarios, the two target steps, the head lowered fast in a cover), the roll's start, L4's half while getting up (a hit frees the struck part of the world's pull); R2's gate on three seeds; films | falls and the get-up; the solver |
+| 4 | L7: the guard anew, both forearms before the face; films; at 0 | hands, the grab and blows; muscles, poses and the standing body |
+| Close | an independent reading of the window's diff (code, not my account), the bootstrap, Status, `CLAUDE.md`, the memory, the plan document's tabs (PRD, Decisions, from `062f19d`, rows 170 on) by a background agent, the morning page, the prompt for the next session | - |
+
+## L5's plan (stage 1)
+
+**What is built.** Decision 143 took the first trial's values (R3's catch, `fall.catch`, `arm_curve`, `head`, `palms` 1, the arms
+four times as stiff while they travel, three times at the touch, their torque capped at 0.4, the reach 0.75 of the arm, the blend
+0.08 s) as L5's start, and the second trial's turn (`fall.turn`, `turn_side_fall`, `ready` 1, the run begun at the sign) as its
+direction for a fall to a side. Both were measured on the body before FR-66 (the MetaHuman of 168 cm, 80 kg, switched on by
+decision 160); the falls are called sooner since FR-67 (`thresholds.fall_tilt_deg` 30 for 35), which the first trial's notes say
+it stands on. So: (1) measure both again on today's body on the scorecard's 16 knockdowns and on the 53 falls of the wider set;
+(2) what is out of bounds is worked on by what the runs show (the energy over 40 J of the falls by hand; the shove forward made
+worse by the run begun at the sign; no hand before the pelvis in a fall to a side); (3) the far arm's placement across the chest
+(the pole from the chest's turn), if the turn alone does not bring the second hand; (4) the palm flat on the floor on the flat
+hands (decision 129: the body's hands are flat since 30 November).
+
+**Scenarios and figures.** The scorecard's falls (`Tools\natural.ps1 -Quick`): C14 (80% or more: a hand first and ahead of the
+chest; today 40%), C15 (15% or less, the head strikes), C16 (2.0 m/s by hand, under 3.2 by blows), C17 (rest 3 s, 40 J, 2 cm);
+C48 on the seven falls of 29 November (both hands before the trunk, the elbows 60 to 100 degrees at the touch, the chest turned 45
+degrees or more in a fall to a side); C25 over the whole suite (439 N·m); the 53 falls of the wider set
+(`docs/recon/living/l5_wide.py`); the push matrix, the knockdowns, the stand on three seeds, the pulls. R3's six scenarios that set
+its switches for themselves (`fall_back_r3`, `fall_catch_forward`, `fall_catch_side`, `fall_phase_catch_hit`, `_hold`, `_push`) are
+written anew or kept by what they then show.
+
+**What a hit, a push and a grab do in the new phase** (the arms reaching for the floor and the landing on them):
+
+| In the phase | A hit | A push | A grab |
+| --- | --- | --- | --- |
+| The arms reach (the run begun, no touch yet) | Felt as in any fall: the struck part gives, the authority is 0 already (Falling), the catch's aim follows the sensed way, so a blow that turns the fall turns the arms (more than `fall.catch_turn_deg` lets the arm go); counted, `control.fall` `hits_while_catching` | The same, the way follows the push; a push held while the body is still upright (the run begun at the sign) is the legs' and the arms' together: the run is let go if the body stands | A held arm is not caught (the catch does not begin on an arm with another placement, R2's held arm among them); `held_while_catching` counted; a grab of the trunk holds the body up, `bHeldUp` ends the run |
+| A hand on the floor (the touch) | The arm's target is held in the chest's frame; the arm gives at the touch by `arm_touch_stiffness`; a hit moves the body over the propped arm | The same | As above |
+| On the hands (the trunk landed) | Lying's rules (the cover, L3's palms) after the catch is let go over `poses.fall_blend_s` | Lying's | Lying's; a grab of the propping arm is R2's held arm once the run is let go |
+
+The scenarios that hold it: `fall_phase_catch_hit`, `_hold`, `_push` (R3's), rewritten for whatever L5 switches.
+
+**Risks.** The energy (strong arms add it before anything touches); a turn that brings the head down (the first turn trial cost two
+head strikes); the shove forward (decision 58: it is called a fall late, and the run begun at the sign made it worse); an elbow that
+looks broken although it is within its range; the arbiter (an arm sent to the floor is an arm taken from the cover: the crouch's
+lesson); single-seed fall rows that flip with any change of the stance (judge on 53 falls and the scorecard together, not on six).
+
+## Journal
+
+- 21:17 the window begins. Read: `CLAUDE.md`, the memory, `docs/active-ragdoll.md` section 8 (L4 to L8), decisions 100, 101,
+  137, 140 to 146, 151, 153, 164 to 172, the criteria C14 to C17, C25, C41 to C51, `docs/testing.md` on L5 (step 1, the first
+  trial, items 1 and 4) and on L6 (steps 1 and 2, the jerk as a figure), the area "falls and the get-up" of `docs/pitfalls.md`.
+- 21:25 the scorecard's falls three ways on today's files (`Saved\Natural\w7_today`, `w7_cand`, `w7_turn`): today, decision
+  143's first trial, the first trial with the second's turn and the run begun at the sign.

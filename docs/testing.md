@@ -10665,3 +10665,47 @@ trial 43, a fall at the chair from 307 N·s at 185 degrees; with `fall_hurt` 0 i
 the hold after the fall moves it past the trial's end (five attempts, the clip each time waiting 3 s for a pelvis 40 cm off it, the feet
 57 cm). `-Only chair` gives 8 of 8 either way (another draw). Baseline `fr62_on`.
 
+
+### L5 on the new body: decision 143's trials measured again, the falls backward left alone, the head raised in a turned fall (30 November, 21:17 to 21:55; the seventh window, `docs/recon/window7_plan.md`)
+
+Decision 143's two trials were made on the body before FR-66, whose falls were called later (FR-67's 30 degrees for 35). Measured
+again on today's files, by the scorecard's 24 falls (`Tools\natural.ps1 -Quick`, `Saved\Natural\w7_*`) and by one sweep over those
+24 and the wider set's 64 (`Saved\Recon\w7\falls`, 88 runs a setting; `docs/recon/w7/falls_read.py`, the falls grouped by their
+way: forward 45 to 135 degrees, to a side 0, 23, 158, 180, 203 and 338, backward 225 to 315; `wide_runs.py`, `nat_falls.py`, a line a
+fall). "The first trial" below is `fall.catch`, `arm_curve`, `head`, `palms` 1, `arm_far_stiffness` and `arm_brace_stiffness` 4,
+`arm_touch_stiffness` 3, `catch_max_torque_scale` 0.4, `catch_reach` 0.75, `catch_blend_s` 0.08; "the turn" adds `fall.turn`,
+`turn_side_fall`, `ready` 1 and `turn_min_s` 0.1 (decision 143's second trial).
+
+| 88 falls (`Saved\Sweeps\w7_f1`, `w7_f2`, `w7_f5`) | Forward: the head struck, fastest, a hand first and ahead, most energy | To a side | Backward |
+| --- | --- | --- | --- |
+| Today | 12 of 28, 5.2 m/s, 7 of 28, 32 J | 9 of 10, 5.4 m/s, 8 of 10, 21 J | 6 of 32, 5.9 m/s, 1 of 32, 22 J |
+| The first trial | 7, 4.8, 22, 63 J | 4, 0.8, 10, 42 J | 1, 2.9, 15, **40 J** |
+| The first trial without `arm_curve` (the arms' stiffness) | 10, 5.4, 20, 20 J | 4, 3.4, 10, 23 J | 1, 4.0, 9, 26 J |
+| The turn | 7, 4.9, 23, 58 J | 6, 2.3, 9, 46 J | 3, 3.6, 18, **54 J** |
+| The turn, `fall.back_plain` 1 | 7, 4.9, 23, 58 J | 6, 2.3, 9, 46 J | 1, 4.0, 9, 26 J |
+| The turn, `back_plain` 1, `fall.turn_head` 1 | 7, 5.2, 23, 58 J | 6, **0.7**, 9, 44 J | 1, 4.0, 9, 26 J |
+
+What it says. (1) The energy over the bound is the arms' stiffness while they travel (`fall.arm_curve`: without it 20 J forward,
+with it 63), and it peaks 0.12 to 0.22 s into the fall, before any touch: the arms thrown, as found on the body before. (2) The
+falls backward, which the owner called good as they are (decision 100), were changed by both trials: a hand first in 15 of 32 for 1,
+40 J by the stiff arms and 54 with the turn (R3's turn is also for a fall backward that leans to a side). `fall.back_plain` (new)
+keeps a fall whose way is mostly backward as its run begins with today's arms and no turn; the head's turn stays (6 heads struck of
+32 today, 1 with it). (3) The turn to a side brings the head down (2.3 m/s for 0.8 by the first trial alone): the chest turns to
+the floor and the neck still holds the head for a fall to a side. `fall.turn_head` (new) raises it as in a fall forward by the
+turn's share: 0.7 m/s. (4) What stays over 40 J is the shoves of 5 and 6 m/s (56 to 58 J, the pelvis first and a hand after a
+second: a body thrown off its feet whose arms swing on the way) and two blows of 150 N·s (46 J); on the scorecard's own falls 26 J.
+
+*Tried and not kept.* A cap of its own for the arms once anything has touched (0.7 and 1.0 of the arms' caps against 0.4 while they
+travel: to brake the trunk on the hands): the heads struck forward 7 of 28 at every value, to a side 5 to 8 of 10; taken out of the
+code. The far arm of a fall to a side sent forward and down before the chest (`fall.far_arm_forward` 0.5, 1, 2; at 0): 11 of 28
+heads struck forward for 7 and 59 to 62 J to a side, and on the film (`Saved\Films\w7_far1_blow_000_b`) the far hand is still at
+the face when the trunk lands; a blow of 200 N·s throws the body nearly level and the arm has 0.4 s. Without `fall.ready` (the
+turn begun when the fall is called): 44 J on the scorecard's blows and the head 3.2 m/s by hand (26 J and 2.9 with it).
+
+*The ninth reading's findings on `fall.ready` put right* (it is on in the candidate): a touch while the body still stands on its
+legs is not the fall's (a forearm that brushes a wall or a tabletop as the body steps neither counts as a hand on the floor nor
+holds the aim), nor is a sensed time under `fall.catch_hold_s` before the fall is called; the guard does not take an arm the
+catch holds; the counts of arms caught and of hits while catching are not set back when a run begun at the sign goes on into the
+fall; a sign is done with in the tick the body stands (a hit in the next tick began a run on a plain flinch). Left as written: the
+fall's sense (`control.fall.sense`, R3's read-only measure) is of the fall from when it is called; the curl (off) would read the
+blow before. With every new value at 0 all 291 hashes of `fr62_on`; 68 unit tests.

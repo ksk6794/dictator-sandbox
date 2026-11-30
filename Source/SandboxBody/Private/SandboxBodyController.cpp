@@ -822,9 +822,12 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// R3 (docs/recon/r3_plan.md): every item behind a switch of its own (fall.arm_curve, catch, head, curl, sit, turn, palms); with all of
 	// them 0 nothing here reaches the body: the run is begun only by one of them.
 	const FSandboxFallAimTuning& Fall = Tuning.FallAim;
+	// L5 (fall.ready; the ninth reading's first finding): while a run begun at the sign still stands on its legs, a touch is not the
+	// fall's: a forearm that brushes a wall or a tabletop as the body steps neither counts as a hand on the floor nor holds the aim.
+	const bool bReadyPhase = FallRun.bActive && State != ESandboxBodyState::Falling;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		if (FallRun.bTouchFrame[Side] && FallRun.bActive && FallRun.TouchS[Side] < 0.0)
+		if (FallRun.bTouchFrame[Side] && FallRun.bActive && FallRun.TouchS[Side] < 0.0 && !bReadyPhase)
 		{
 			FallRun.TouchS[Side] = ElapsedS;
 			// Item f, measured (read only): how the palm meets the floor, 0 flat on it.
@@ -928,6 +931,9 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		{
 			FallRun.Weights[Index] = bWeights ? Start[Index] : (Index == 1 ? 1.0 : 0.0);
 		}
+		// fall.back_plain: a fall mostly backward as it begins keeps today's arms and no turn (the owner: the falls backward "stay as
+		// they are"); decided once, as the turn's side is.
+		FallRun.bBackPlain = Fall.BackPlain > 0.5 && FallRun.Weights[1] >= 0.5;
 		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
 		// struck part's sum within the second before the fall).
 		FallRun.bCurl = Fall.Curl > 0.5 && (FallSense.TimeToImpactS < Fall.CurlBelowS || (Fall.CurlFromNs > 0.0 && FellByNs >= Fall.CurlFromNs));
@@ -961,7 +967,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			// that leans to that side (the other twist, a fall backward's, laid the body on its side with its chest to the room:
 			// filmed both ways on 30 November).
 			const bool bAlong = FallRun.Weights[0] + FallRun.Weights[1] >= 0.5;
-			if (Fall.Turn > 0.5 && !FallRun.bCurl && FallSense.TimeToImpactS >= Fall.TurnMinS && (bAlong || Fall.TurnSideFall > 0.5) &&
+			if (Fall.Turn > 0.5 && !FallRun.bCurl && !FallRun.bBackPlain && FallSense.TimeToImpactS >= Fall.TurnMinS && (bAlong || Fall.TurnSideFall > 0.5) &&
 				FMath::Abs(FallRun.Weights[2] - FallRun.Weights[3]) >= Fall.TurnSideMin)
 			{
 				FallRun.TurnSide = FallRun.Weights[2] > FallRun.Weights[3] ? 1 : -1;
@@ -989,7 +995,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		}
 	}
 	const bool bTouched = FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0;
-	FallRun.bAimHeld = FallRun.bAimHeld || bTouched || (FallSense.bValid && FallSense.TimeToImpactS < Fall.CatchHoldS);
+	FallRun.bAimHeld = FallRun.bAimHeld || (!bReadyPhase && (bTouched || (FallSense.bValid && FallSense.TimeToImpactS < Fall.CatchHoldS)));
 	// A catch begins only while its placement can still come in before the impact (catch_blend_s; begun later, in a fall whose way
 	// turned from backward to a side 0.26 s in, the arm reached under a body already landing and its target turned over).
 	const bool bTimeToCatch = !FallRun.bAimHeld && FallSense.bValid && FallSense.TimeToImpactS >= Fall.CatchBlendS;
@@ -1074,7 +1080,18 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			// Nor on a hand whose limb another placement still holds (the guard's, R2's held arm, the last catch's, easing out): taken over,
 			// its point jumped.
 			const FVector Outward = ChestRefRotation.UnrotateVector(FVector(Side == 0 ? 1.0 : -1.0, 0.0, 0.0));
-			if (!FallRun.bCatching[Side] && (!bMayBegin || (FloorLocal | Outward) < -Fall.CatchAcross || !bTimeToCatch || FallRun.bCatchDropped[Side] ||
+			// L5 (fall.far_arm_forward): the far arm, whose way to the floor crosses the trunk, reaches forward and down before the chest
+			// instead, along the floor's direction with its part across the shoulders taken out and the chest's forward added, so that
+			// it never crosses the trunk (an arm across the chest has no plane to bend in) and is on the floor before the face as the
+			// chest turns to it. 0: the floor's direction for both arms (R3's).
+			FVector ArmFloor = FloorLocal;
+			if (Fall.FarArmForward > 0.0 && (FloorLocal | Outward) < 0.0)
+			{
+				const FVector ForwardLocal = ChestRefRotation.UnrotateVector(FVector(0.0, 1.0, 0.0));
+				const FVector Along = (FloorLocal - Outward * (FloorLocal | Outward) + ForwardLocal * Fall.FarArmForward).GetSafeNormal();
+				ArmFloor = Along.IsNearlyZero() ? FloorLocal : Along;
+			}
+			if (!FallRun.bCatching[Side] && (!bMayBegin || (ArmFloor | Outward) < -Fall.CatchAcross || !bTimeToCatch || FallRun.bCatchDropped[Side] ||
 				Animation->GetLimbWeight(End) > 0.0 || bHoldReleasing[Side] || PalmRun[Side].bLetting || Side == FaceHoldSide || (bBellyHoldOn && bBellyHoldPlaced)))
 			{
 				continue;
@@ -1094,7 +1111,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			if (!FallRun.bCatching[Side] || (!FallRun.bAimHeld && FallRun.TouchS[Side] < 0.0))
 			{
 				const FVector ShoulderLocal = ChestNow.InverseTransformPositionNoScale(Upper->GetUnrealWorldTransform().GetLocation());
-				FallRun.CatchLocal[Side] = ShoulderLocal + FloorLocal * (Fall.CatchReach * ArmLengthCm[Side]);
+				FallRun.CatchLocal[Side] = ShoulderLocal + ArmFloor * (Fall.CatchReach * ArmLengthCm[Side]);
 			}
 			const FVector Point = ChestNow.TransformPositionNoScale(FallRun.CatchLocal[Side]);
 			FallRun.CatchPoint[Side] = Point;
@@ -1275,7 +1292,13 @@ void USandboxBodyController::AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const
 	{
 		const double Share = FMath::SmoothStep(0.0, 1.0, FallRun.HeadShare);
 		// Pitch up is the head back (as the gaze's); a roll about the front tips the head's top toward the body's left.
-		const double PitchDeg = (Fall.HeadForwardDeg * FallRun.Weights[0] - Fall.HeadBackDeg * FallRun.Weights[1]) * Share;
+		double PitchDeg = (Fall.HeadForwardDeg * FallRun.Weights[0] - Fall.HeadBackDeg * FallRun.Weights[1]) * Share;
+		// L5 (fall.turn_head): a fall to a side that turns its chest to the floor comes down as a fall forward does, and the head is
+		// raised as in one, by the turn's share of the way's side weight.
+		if (Fall.TurnHead > 0.5 && FallRun.TurnSide != 0 && FallRun.TurnShare > 0.0)
+		{
+			PitchDeg += Fall.HeadForwardDeg * (FallRun.Weights[2] + FallRun.Weights[3]) * FMath::SmoothStep(0.0, 1.0, FallRun.TurnShare) * Share;
+		}
 		const double RollDeg = Fall.HeadSideDeg * (FallRun.Weights[3] - FallRun.Weights[2]) * Share;
 		const FQuat InComponent = (FQuat(FVector::XAxisVector, FMath::DegreesToRadians(PitchDeg)) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(RollDeg))).GetNormalized();
 		Merge(FSandboxPoseTurn{ NeckMeshIndex, (NeckRefRotation.Inverse() * InComponent * NeckRefRotation).GetNormalized() });
@@ -5478,10 +5501,14 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		}
 		bFallEaseFromSet = true;
 		// R3's measures of the fall (read only): what reached it while an arm reached for the floor, and how many arms caught.
-		FallRun.HitsWhileCatching = 0;
-		FallRun.bHeldWhileCatching = false;
-		FallRun.LastHitSeenS = LastHitS;
-		FallRun.ArmsCaught = 0;
+		// (Not for a run begun at the sign, fall.ready, that goes on into this fall: its arms caught already; the ninth reading.)
+		if (!FallRun.bActive)
+		{
+			FallRun.HitsWhileCatching = 0;
+			FallRun.bHeldWhileCatching = false;
+			FallRun.LastHitSeenS = LastHitS;
+			FallRun.ArmsCaught = 0;
+		}
 		// The strategies' goals let go of as in any fall, not held to the end of a reflex's delay (N4).
 		MechanicsUntilS = -1.0;
 		// L2: a fall ends what the steps before it left to do.
@@ -5516,6 +5543,13 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		// The feet stand where the get-up left them: brought back together like after a step.
 		RegroupLeft = FMath::RoundToInt32(Tuning.Balance.RegroupMaxSteps);
+	}
+	// L5 (fall.ready; the ninth reading's fourth finding): a sign of a fall is done with once the body stands, in the tick it does, so
+	// that a hit in the next tick does not begin a run on a plain flinch with the old sign (MeasureFallSign counts it as stood).
+	if (NewState == ESandboxBodyState::Standing && FallSignS >= 0.0)
+	{
+		++FallSignView.Stood;
+		FallSignS = -1.0;
 	}
 	if ((OldState == ESandboxBodyState::Stagger || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::GetUp) && NewState == ESandboxBodyState::Standing)
 	{
@@ -9111,7 +9145,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		}
 		// R3, item a (fall.arm_curve): falling, the arms' tone is a curve of the sensed time to impact: loose far from the floor, braced as
 		// it comes, and giving way once a hand, a forearm or the trunk has met the world.
-		else if (FallRun.bActive && Tuning.FallAim.ArmCurve > 0.5 && Group == static_cast<int32>(ESandboxMuscleGroup::Arms))
+		else if (FallRun.bActive && Tuning.FallAim.ArmCurve > 0.5 && !FallRun.bBackPlain && Group == static_cast<int32>(ESandboxMuscleGroup::Arms))
 		{
 			const FSandboxFallAimTuning& Fall = Tuning.FallAim;
 			const bool bTouched = FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0;
@@ -9508,7 +9542,9 @@ void USandboxBodyController::UpdateAnticipation(double DeltaTime)
 			bAnticipationJudged = false;
 			++PerceptionView.Anticipations;
 			// Not an arm that holds the face or the belly (R5's C37, C38): the hand stays where it holds; nor one they are letting go.
-			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn && !bHoldReleasing[GuardWantedSide] && !PalmRun[GuardWantedSide].bLetting)
+			// Nor an arm that a fall's run begun at the sign (fall.ready) catches with: both would write its target (the ninth reading).
+			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn && !bHoldReleasing[GuardWantedSide] && !PalmRun[GuardWantedSide].bLetting &&
+				!(FallRun.bActive && FallRun.bCatching[GuardWantedSide]))
 			{
 				GuardSide = GuardWantedSide;
 				GuardOn = GuardWantedOn;

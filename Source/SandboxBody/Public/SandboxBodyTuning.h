@@ -992,6 +992,18 @@ struct FSandboxFallAimTuning
 	 */
 	double CatchAcross = 0.0;
 	/**
+	 * L5, item 4 (the second hand): above 0, an arm whose way to the floor crosses the trunk (the far arm of a fall to a side) reaches
+	 * forward and down before the chest instead: the floor's direction without its part across the shoulders, plus the chest's forward
+	 * times this. 0: both arms by the floor's direction (R3's), and CatchAcross keeps the far arm out.
+	 */
+	double FarArmForward = 0.0;
+	/**
+	 * L5: 1: in a fall that turns (Turn), the head is raised as in a fall forward (HeadForwardDeg) by the turn's share of the way's
+	 * side weight, so that a chest turned to the floor does not bring the face down with it; it needs Head 1. 0: the head by the
+	 * way alone (R3's).
+	 */
+	double TurnHead = 0.0;
+	/**
 	 * R3, item f: 1 turns each catching hand so that its palm faces the floor's direction at impact (PalmShare of the turn, within
 	 * the wrist's range); 0 leaves the hand as the arm's placement has it.
 	 */
@@ -1019,6 +1031,12 @@ struct FSandboxFallAimTuning
 	 * the fall or is let go when the body stands; it needs SignOutsideCm above 0. 0: the run begins when the fall is called.
 	 */
 	double Ready = 0.0;
+	/**
+	 * L5 (the owner, 29 November: the falls backward "stay as they are"): 1: a fall whose way is mostly backward as its run begins
+	 * (the way's backward weight 0.5 or more) keeps today's arms and no turn: the arms' curve of tone (ArmCurve) and the turn (Turn)
+	 * are not done for it, whatever their switches; the head's (Head) is. 0: every fall alike (R3's).
+	 */
+	double BackPlain = 0.0;
 };
 
 /** What the body makes of what moves near it (N5, "perception.*"). Step 1 judges and does nothing with it. */
