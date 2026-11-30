@@ -316,7 +316,7 @@ https://claude.ai/artifact/NKcva6jz6gojDX8tv2LK5E (`docs/recon/living/build_owne
    the carry by one share with the pose by part (the other way, if the springs' work against each other shows on a film). A
    body that falls onto the table hangs over it and cannot get up from there (row 32): FR-63, with L5's hands on a tabletop.
 
-**The state at the window's close (30 November, 05:52):** the last commit `e944b59` and the two after it; the tree clean; the bootstrap
+**The state at the window's close (30 November, 05:52):** the last commit `ccfbd46` and this one; the tree clean; the bootstrap
 16 of 16 in 175 s; the suite 280 of 281 (the pull along, on purpose) with all 280 hashes of the baseline `night_order` and one scenario more, baseline `night_gather`; 68 unit
 tests. In the files L2 is on (decision 114) and everything built since is behind switches at 0, thirteen scenarios switching
 each on for themselves or holding the measures. Since 02:50, when the state was first closed: two checks L2 had not had (the
