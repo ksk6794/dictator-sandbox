@@ -89,6 +89,12 @@ fall threshold, and FR-68, a green military uniform, each on the owner's yes on 
 **Both on by the owner's yes the same evening** (decision 163): the fall called at a pelvis tilt of 30 degrees, the get-up at 0.75 of
 its pace, army olive clothes (the MetaHuman wardrobe's T-shirt and shorts, `Tools\metahuman-outfit.ps1`, a mesh that follows the
 body with no physics); the suite 280 of 281, every table holds, the bootstrap 16 of 16, baseline `d163_fr67`. Next: the rest of L3.
+**The rest of L3 built that evening, all of decision 140's order, nothing switched on** (decisions 164 to 169;
+`docs/PRD.md`, Status): a palm held on its place by contact (the back of the head, the lying thigh, the jaws), the head's cover on the
+floor with both palms on the back of the head (`behaviour.cover_head_palms`), the legs while the palms come on measured (no step across),
+the palms a user of the arbiter, a foot and a fist at a lying body in the suite, the rest while palms hold and a lying arm that reaches
+its face in time (`behaviour.palm_arm_damping_s`); six films wait for the owner (https://claude.ai/artifact/Cyqmh8f9TrLRzAdWK9EQvz); the
+suite 286 of 287, baseline `l3r_read`. Next: on the owner's yes L3's switches on, then FR-62 (decision 141).
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
