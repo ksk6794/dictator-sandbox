@@ -10124,6 +10124,8 @@ and 0.05 s 160 of 160 each (`Saved\Matrix\push_catch4_01` and `Saved\Matrix\push
 `d144_push`. After 40 N*s into the back: r24 at 0.13 s, the second foot l22 at 0.40 s (0.04 s after the first lands), nothing after.
 Film: `Saved\Films\l2c_back_40b\pair.mp4`.
 
+**Switched on by the owner's yes on that film (decision 148)**, the second form's values in `Config/Tuning/body.json`: the same check set (235 s) and both matrices of pushes over time pass as in `Saved\Checks\catch_t4`; 14 scenarios with other hashes than `d144_push` (`fall_sign_none_at_30`, `fear_threat_rises`, the eleven `legs_*` of a chosen step, `perceive_hand_front`, `push_chest_30_over_tenth_steps`); the largest command jump 407 N*m (`offer_phase_push`). Baseline `d148_catch`.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
