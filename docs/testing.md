@@ -9520,6 +9520,23 @@ on the floor at the same moment as before; R3's turn (`fall.turn`) changes nothi
 1's sign) is therefore not a gain by itself with this catch: what it aims by, the trunk's sensed time to the floor, has to be
 looked at before the catch is begun from the sign.
 
+*Outside the scorecard's own blows it helps and does not hold the limits* (01:38 to 01:40; `Tools\knockdowns.ps1 -ByHand -ShoveMps`,
+`-Impulses`; `docs/recon/living/l5_knock_read.py`). The scorecard shoves at 4 m/s and strikes with 200 N·s, and the candidate was
+found on those:
+
+| Falls | Today: the head struck (fastest); a hand first and ahead; most energy gained | The candidate |
+| --- | --- | --- |
+| By two hands at 3 m/s, 6 falls | 0 (0.1 m/s); 2 of 6; 22 J | 0 (0.0 m/s); 5 of 6; **49 J** |
+| At 4 m/s, 6 | 3 (4.2 m/s); 2 of 6; 32 J | 1 (1.1 m/s); 3 of 6; 40 J |
+| At 5 m/s, 6 | 2 (4.8 m/s); 2 of 6; 31 J | 1 (**5.0 m/s**); 3 of 6; 44 J |
+| At 6 m/s, 6 | 2 (4.5 m/s); 1 of 6; 34 J | 1 (**5.1 m/s**); 1 of 6; **58 J** |
+| By blows of 150, 250 and 300 N·s, 21 falls | 13 (5.9 m/s); 5 of 21; 33 J; the slowest rest 3.23 s | 6 (4.4 m/s); 19 of 21; **53 J**; 4.41 s |
+
+So the head strikes in half as many falls or fewer everywhere, and a hand comes first in 19 of 21 falls by blows for 5; but
+a harder shove still has one fall in six with the head at 5 m/s, and the energy passes the bound of 40 J at both ends (the
+arms' swing does not grow smaller with a softer fall). The values are a start for L5, not its answer: what is owed is arms
+whose swing is sized to the fall, and the bounds read on these wider sets (L5's step 5 names three sets of falls).
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.
