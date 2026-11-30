@@ -2600,6 +2600,8 @@ private:
 		int32 SkipSide = -1;
 		/** Whether the turn's fall goes forward (the twist the other way round from a fall backward). */
 		bool bTurnForward = false;
+		/** fall.catch_surface: the arm's reach was stopped by a surface on its way (read only, for the log). */
+		bool bCatchSurface[2] = { false, false };
 		/** fall.plain_falls: this run is of a fall the owner left as it is (mostly backward as it began, or a knockdown by the head). */
 		bool bPlainFall = false;
 		/** C26, measured: hits felt and whether a hand held the body while an arm caught (read only); the last hit's time seen. */

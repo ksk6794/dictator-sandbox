@@ -10768,3 +10768,14 @@ stand: such a body (`-Only table`, seed 1) first matched the whole clip at 1.2 s
 the full stand, of two bodies over 45 cm on seed 1 neither had its feet on the floor: both lay on the tabletop (the stand's
 "table" losses are mostly bodies thrown onto the table, which get up on the tabletop on their knees and fall off it). Not measured to
 an effect; left at 0.
+
+*The tabletop, a first look* (22:45 to 23:00; FR-63, decision 146). Pushed sideways toward the table with 200 N·s (`l1_table_side`
+on the new body, `Saved\Recon\w7\table_side.json`; L5 on), the body now falls onto the tabletop on its chest, the near hand meeting
+the table's edge 0.1 s into the fall and the other hanging over the far side, the head on the tabletop (the body of 29 November
+leant a thigh on the edge and stood: the new body falls at a tilt of 30 degrees). `fall.catch_surface` (built at 0) stops a catching
+arm's reach at the first thing on its way from the shoulder; on that film and on the stand's 24 falls at the table on three seeds
+no catch met anything on its way (`Saved\Matrix\getup_seeds\w7_tab0`, `w7_tab1`: the same 18 first attempts of 24): the arm is aimed
+as the fall begins, along a way to the floor that passes beside the table, and its aim is held at the first touch. What the owner
+asked for (the hands on the tabletop, and a body over the table that pushes off it and stands) needs a placement that follows the
+surface the trunk is about to meet, and a get-up from a body bent over a table, which no recorded clip begins from (the matcher's
+best part of a clip leaves the pelvis 41 cm off): not done in this window; written for L5's next step.

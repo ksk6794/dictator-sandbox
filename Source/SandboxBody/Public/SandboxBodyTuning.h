@@ -998,6 +998,14 @@ struct FSandboxFallAimTuning
 	 */
 	double FarArmForward = 0.0;
 	/**
+	 * L5, FR-63 (decisions 146 and 153): 1: a catching arm's reach stops at the first thing on its way from the shoulder (a tabletop, a
+	 * wall) more than CatchSurfaceOverFloorCm over the floor, the wrist CatchSurfaceHandCm short of it so that the palm is on it; 0: the
+	 * reach is CatchReach of the arm whatever is in the way. cm.
+	 */
+	double CatchSurface = 0.0;
+	double CatchSurfaceOverFloorCm = 0.0;
+	double CatchSurfaceHandCm = 0.0;
+	/**
 	 * L5: 1: in a fall that turns (Turn), the head is raised as in a fall forward (HeadForwardDeg) by the turn's share of the way's
 	 * side weight, so that a chest turned to the floor does not bring the face down with it; it needs Head 1. 0: the head by the
 	 * way alone (R3's).

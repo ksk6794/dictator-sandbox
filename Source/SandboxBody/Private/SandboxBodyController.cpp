@@ -914,6 +914,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.TouchS[Side] = -1.0;
 			FallRun.bCatching[Side] = false;
 			FallRun.bCatchDropped[Side] = false;
+			FallRun.bCatchSurface[Side] = false;
 			FallRun.PalmToFloorDeg[Side] = -1.0;
 		}
 		// The palms' axes before the first catch turns a hand (item f) or a touch is measured.
@@ -1112,7 +1113,29 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			if (!FallRun.bCatching[Side] || (!FallRun.bAimHeld && FallRun.TouchS[Side] < 0.0))
 			{
 				const FVector ShoulderLocal = ChestNow.InverseTransformPositionNoScale(Upper->GetUnrealWorldTransform().GetLocation());
-				FallRun.CatchLocal[Side] = ShoulderLocal + ArmFloor * (Fall.CatchReach * ArmLengthCm[Side]);
+				double ReachCm = Fall.CatchReach * ArmLengthCm[Side];
+				// L5, FR-63 (fall.catch_surface; decision 146 and 153): the hand stops at the first thing on its way to the floor, a
+				// tabletop or a wall, its palm on it, as a person's does (a hand sent through a table to the floor hung over its far
+				// edge and the head met the tabletop). A trace from the shoulder along the arm's way, the character left out; read
+				// only. The palm's middle is put on the surface: the wrist stops short of it by the hand's half length.
+				if (Fall.CatchSurface > 0.5 && GetWorld())
+				{
+					const FVector From = Upper->GetUnrealWorldTransform().GetLocation();
+					const FVector Way = ChestNow.TransformVectorNoScale(ArmFloor).GetSafeNormal();
+					FCollisionQueryParams Query(SCENE_QUERY_STAT(SandboxCatchSurface), false, GetOwner());
+					FCollisionObjectQueryParams Objects;
+					Objects.AddObjectTypesToQuery(ECC_WorldStatic);
+					Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+					Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+					FHitResult Hit;
+					if (!Way.IsNearlyZero() && GetWorld()->LineTraceSingleByObjectType(Hit, From, From + Way * ArmLengthCm[Side], Objects, Query) &&
+						Hit.ImpactPoint.Z > LastSupportHeightCm + Fall.CatchSurfaceOverFloorCm)
+					{
+						ReachCm = FMath::Clamp(Hit.Distance - Fall.CatchSurfaceHandCm, 0.3 * ArmLengthCm[Side], ReachCm);
+						FallRun.bCatchSurface[Side] = true;
+					}
+				}
+				FallRun.CatchLocal[Side] = ShoulderLocal + ArmFloor * ReachCm;
 			}
 			const FVector Point = ChestNow.TransformPositionNoScale(FallRun.CatchLocal[Side]);
 			FallRun.CatchPoint[Side] = Point;
@@ -1153,8 +1176,8 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				Animation->SetLimbTarget(End, Point, 1.0, Fall.CatchBlendS);
 				FallRun.bCatching[Side] = true;
 				FallRun.CatchWay[Side] = FallRun.Way;
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s arm catches at %.3f s (the floor at %.2f, %.2f, %.2f in the chest's frame)"),
-					bLeft ? TEXT("left") : TEXT("right"), ElapsedS, FloorLocal.X, FloorLocal.Y, FloorLocal.Z);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s arm catches at %.3f s (the floor at %.2f, %.2f, %.2f in the chest's frame)%s"),
+					bLeft ? TEXT("left") : TEXT("right"), ElapsedS, FloorLocal.X, FloorLocal.Y, FloorLocal.Z, FallRun.bCatchSurface[Side] ? TEXT(", on a surface on its way") : TEXT(""));
 			}
 			else
 			{
