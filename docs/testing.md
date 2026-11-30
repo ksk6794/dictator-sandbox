@@ -10546,7 +10546,7 @@ On 29 November, on the old body with the first palm, the same family gave 157 st
 steps for four. Two scenarios of the suite hold it now: `palm_face_then_belly` (the pair; five steps at most, none across, the belly held)
 and `palm_hit_head_stands`. The suite 283 of 284; against `l3r_head` no hash moved, two new.
 
-### The rest of L3: a foot and a fist at a body that lies (decision 168; 30 November, 19:49 to 19:58)
+### The rest of L3: a foot and a fist at a body that lies (decision 168; 30 November, 19:49 to 19:53)
 
 The body knocked down from the front by 50 N·s on the head, then at 5.0 s a foot from its left side or a fist from above at the struck
 body where it lies (`at_bone`), with the palms over the cover on; four ways of the target (`docs/recon/living/make_l3r_strikes.py`, read
@@ -10565,4 +10565,30 @@ Taken: at the surface. The palms over the cover: the kicked belly one palm in co
 body's turn); the thigh 1.99 s; the groin and the belly from above none in contact (2.7 to 13 cm: the drawn-up thighs). After the get-up
 the body takes a step back to its stance (the loop of steps after a get-up seen before), so the scenarios run 22 s. The suite 286 of 287;
 against `l3r_legs` no hash moved, three new: `palm_kick_lying_belly`, `palm_kick_lying_thigh`, `palm_fist_lying_belly`.
+
+### The rest of L3: the rest while palms hold, and an arm that comes in time (decision 169; 30 November, 19:53 to 20:05)
+
+**The measure.** While `FSandboxBehaviourView::bPalmsHoldLyingNow` (palms on a place of a body that lies, or being let go from it), the
+runner's rest after a fall is taken over the bodies that are not arms, hands, clavicles, the neck or the head. In
+`strike_kick_head_knockdown` with the face held (`Saved\Sweeps\l3r_rest1`) it went from 5.4 s (29 November) to 3.44: the trunk and the
+legs were at rest 0.4 s into the hold (0.01 m/s, 0.04 rad/s, a log taken out after); what stayed was the hold given up at 5.93 s, "no
+palm came within 5 cm of it (the nearest 17.1 cm)", and the arms going back after it.
+
+**Why the palms did not come.** A lying body's arms have a damping time of 0.8 s (`states.lying.muscles.arms`); the palm's strength
+(`palm_arm_strength`) scales the spring and the damping alike, so the arm's time stays 0.8 s at any strength: the hands took 2 s to come
+to the face from where the fall had spread them (twice and three and four times as strong: 17.1, 12.7, 10.6 cm when the hold was given
+up). `behaviour.palm_arm_damping_s` gives the arm that lays its palm its own damping time by the hold's share (`Saved\Sweeps\l3r_damp1`):
+
+| `palm_arm_damping_s` | Off (the arm's own) | 0.15 (the standing arm's) | 0.25 | 0.4 |
+| --- | --- | --- | --- | --- |
+| `strike_kick_head_knockdown`: the face's palms on it, s; rest after the fall, s | given up; 3.44 | 1.86 and 1.83; 1.23 | 1.74 and 1.73; 1.23 | 0.94 and 1.41; 1.23 |
+| `palm_knockdown_face`: on the face, s | 1.98 and 1.77 | 2.11 and 2.08 | 2.09 and 2.04 | 2.06 and 1.98 |
+| `palm_nape_holds`: in contact, s; hardest press, N | 1.79; 23 | 1.83; 22 | 0.99; 40 | 0.96; 94 |
+| `palm_jaw_right_holds`: in contact, s; hardest press, N | 1.66; 28 | 1.67; 30 | 1.08; 56 | 0.48; 146 |
+
+0.15 taken. With every switch of L3 on (`palm_hold`, `palm_hold_behind`, `knockdown_face`, `cover_palms`, `cover_head_palms`):
+`strike_kick_head_knockdown` rests 1.23 s after its fall and `strike_kick_torso_through_falls` 3.21 (its bound 3 is the files' scenario's
+own, run with the switches at 0; 2.56 then). The suite 286 of 287 with the switches at 0; against `l3r_strikes` the fourteen scenarios
+that switch a palm on have other hashes and no other; `palm_cover_leg_lying` runs 22 s (it ended in the step after its get-up at 16 s).
+Baseline `l3r_rest`.
 

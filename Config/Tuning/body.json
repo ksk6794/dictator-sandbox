@@ -152,6 +152,7 @@
     "palm_seek_cm_per_s": 25,
     "palm_press_min_n": 3,
     "palm_seek_still_cm_per_s": 30,
+    "palm_arm_damping_s": 0.15,
     "palm_approach_cm": 0,
     "palm_approach_near_cm": 4,
     "palm_approach_max_s": 0.6,

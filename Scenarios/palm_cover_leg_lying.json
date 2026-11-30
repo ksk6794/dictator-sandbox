@@ -1,6 +1,6 @@
 {
   "name": "palm_cover_leg_lying",
-  "duration_s": 16.0,
+  "duration_s": 22.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",

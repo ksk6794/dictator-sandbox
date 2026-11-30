@@ -144,6 +144,11 @@ struct FSandboxBehaviourView
 	/** R6 (behaviour.breath): how much of a breath is laid on the pose now, 0 to 1 (0: the body does not breathe). */
 	double BreathWeightNow = 0.0;
 	/**
+	 * L3 (decision 137): whether palms hold a place of a body that lies now (the face after a knockdown or a fall, the palms over a cover),
+	 * as they are laid or let go: the rest after a fall is then judged by the trunk and the legs.
+	 */
+	bool bPalmsHoldLyingNow = false;
+	/**
 	 * How close the holding hands came to their points: the face hold's hand, and the farther of the belly hold's two at each moment,
 	 * at least over the holds (-1: no hold placed). cm, from the hand's body to its point.
 	 */
@@ -2089,6 +2094,8 @@ private:
 	 * none: exact), for the muscle whose child bone this is; and whether any arm is so, for the tick's push to the muscles.
 	 */
 	double PalmArmScale(FName ChildBone) const;
+	/** The hold's share in that arm's muscle, 0 to 1 (0 for every other muscle), as PalmArmScale takes it. */
+	double PalmArmShare(FName ChildBone) const;
 	bool IsPalmArmStrong() const;
 	bool bPalmArmWasStrong = false;
 	FPalmHold PalmRun[2];

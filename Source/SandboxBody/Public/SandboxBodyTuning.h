@@ -1297,6 +1297,8 @@ struct FSandboxBehaviourTuning
 	double PalmPressMinN = 0.0;
 	/** The servo adds up only while the hand moves slower than this against the struck body (cm/s; 0: always). */
 	double PalmSeekStillCmPerS = 0.0;
+	/** The damping time of the arm that lays its palm, by the hold's share (s; 0: the arm's own, scaled with its strength). */
+	double PalmArmDampingS = 0.0;
 	/**
 	 * A palm comes to its place from palm_approach_cm out of the surface (0: straight to it): first to that point, and once its palm is
 	 * within palm_approach_near_cm of it (or palm_approach_max_s after the placement has its whole weight) in over palm_approach_in_s;

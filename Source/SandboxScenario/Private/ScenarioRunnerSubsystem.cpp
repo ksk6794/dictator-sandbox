@@ -1335,7 +1335,25 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		constexpr double BreathAloneAfterS = 1.0;
 		const bool bBreathAlone = Controller && Controller->GetBehaviourView().BreathWeightNow > 0.0 &&
 			(LastOutsideFrame < 0 || (FrameIndex - LastOutsideFrame) * FixedDt >= BreathAloneAfterS);
-		if (FallingStartFrame >= 0 && !bBreathAlone && (RmsSpeedMps > RestRmsSpeedMps || RmsAngularSpeedRadS > RestRmsAngularSpeedRadS))
+		// Decision 137: while palms hold a place of the body that lies (its face after a knockdown, a struck place under a cover), the rest
+		// is judged by the trunk and the legs: the arms, the neck and the head are the hold's.
+		double RestSpeedMps = RmsSpeedMps;
+		double RestAngularRadS = RmsAngularSpeedRadS;
+		if (Controller && Controller->GetBehaviourView().bPalmsHoldLyingNow)
+		{
+			TArray<FSandboxBodySample> TrunkAndLegs;
+			for (const FSandboxBodySample& Sample : Bodies)
+			{
+				const FString Name = Sample.Bone.ToString();
+				if (!Name.Contains(TEXT("arm")) && !Name.StartsWith(TEXT("hand")) && !Name.StartsWith(TEXT("clavicle")) && !Name.StartsWith(TEXT("neck")) &&
+					Name != TEXT("head"))
+				{
+					TrunkAndLegs.Add(Sample);
+				}
+			}
+			FSandboxBodyProbe::MassWeightedSpeeds(TrunkAndLegs, RestSpeedMps, RestAngularRadS);
+		}
+		if (FallingStartFrame >= 0 && !bBreathAlone && (RestSpeedMps > RestRmsSpeedMps || RestAngularRadS > RestRmsAngularSpeedRadS))
 		{
 			LastUnrestFrame = FrameIndex;
 		}

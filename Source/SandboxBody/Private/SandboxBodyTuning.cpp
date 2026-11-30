@@ -201,6 +201,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_seek_cm_per_s")), Tuning.Behaviour.PalmSeekCmPerS);
 		Visitor(FString(TEXT("behaviour.palm_press_min_n")), Tuning.Behaviour.PalmPressMinN);
 		Visitor(FString(TEXT("behaviour.palm_seek_still_cm_per_s")), Tuning.Behaviour.PalmSeekStillCmPerS);
+		Visitor(FString(TEXT("behaviour.palm_arm_damping_s")), Tuning.Behaviour.PalmArmDampingS);
 		Visitor(FString(TEXT("behaviour.palm_approach_cm")), Tuning.Behaviour.PalmApproachCm);
 		Visitor(FString(TEXT("behaviour.palm_approach_near_cm")), Tuning.Behaviour.PalmApproachNearCm);
 		Visitor(FString(TEXT("behaviour.palm_approach_max_s")), Tuning.Behaviour.PalmApproachMaxS);
@@ -948,6 +949,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmSeekCmPerS, 100.0, TEXT("behaviour"), TEXT("palm_seek_cm_per_s"), OutError) ||
 		!CheckRange(Behaviour.PalmPressMinN, 500.0, TEXT("behaviour"), TEXT("palm_press_min_n"), OutError) ||
 		!CheckRange(Behaviour.PalmSeekStillCmPerS, 1000.0, TEXT("behaviour"), TEXT("palm_seek_still_cm_per_s"), OutError) ||
+		!CheckRange(Behaviour.PalmArmDampingS, 5.0, TEXT("behaviour"), TEXT("palm_arm_damping_s"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachCm, 40.0, TEXT("behaviour"), TEXT("palm_approach_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachNearCm, 40.0, TEXT("behaviour"), TEXT("palm_approach_near_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmApproachMaxS, 5.0, TEXT("behaviour"), TEXT("palm_approach_max_s"), OutError) ||

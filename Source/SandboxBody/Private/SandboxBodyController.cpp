@@ -3927,6 +3927,9 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		}
 	}
 	LimbClaims.EndTick(ElapsedS, DeltaTime);
+	// Measuring only (decision 137): palms that hold a place of a body that lies, or are being let go from one.
+	BehaviourView.bPalmsHoldLyingNow = State == ESandboxBodyState::Lying &&
+		(bKnockFaceOn || bCoverPalmsOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
 }
 
 void USandboxBodyController::PlaceOfferArm(int32 Side, const FVector& Point, double Weight)
@@ -9642,6 +9645,11 @@ bool USandboxBodyController::FindSurface(const FBodyInstance& Body, const FVecto
 
 double USandboxBodyController::PalmArmScale(FName ChildBone) const
 {
+	return 1.0 + (Tuning.Behaviour.PalmArmStrength - 1.0) * PalmArmShare(ChildBone);
+}
+
+double USandboxBodyController::PalmArmShare(FName ChildBone) const
+{
 	static const FName Chain[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
 		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -9656,10 +9664,10 @@ double USandboxBodyController::PalmArmScale(FName ChildBone) const
 			// (By the cover's share, not its flag: the flag goes as the cover ends, in the tick the palms are let go, while the
 			// cover's strength still fades for protect_blend_s; the second reading.)
 			// (And by all of it: switched at the share's end, the arm gained 40% in a tick, 0.34 s into being let go; the third reading.)
-			return 1.0 + (Tuning.Behaviour.PalmArmStrength - 1.0) * Weight * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
+			return Weight * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
 		}
 	}
-	return 1.0;
+	return 0.0;
 }
 
 bool USandboxBodyController::IsPalmArmStrong() const
@@ -10993,6 +11001,16 @@ void USandboxBodyController::PushTuningToControls()
 		const double SpringBase = JointStiffness == 1.0 ? Spring : Group.StiffnessNmPerRad * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveScale;
 		double ExtraDamping = JointStiffness == 1.0 && JointDamping == 1.0 ? Spring * Group.DampingS * SwingDampingScale
 			: SpringBase * Group.DampingS * SwingDampingScale * JointDamping;
+		// The rest of L3 (behaviour.palm_arm_damping_s): the arm that lays its palm moves with this time of its own, by the hold's share.
+		// Its strength scales the spring and the damping together: a lying body's arm (0.8 s) took 2 s to come to its face at any strength.
+		if (Tuning.Behaviour.PalmArmDampingS > 0.0 && Muscle.Group == ESandboxMuscleGroup::Arms)
+		{
+			const double PalmShare = PalmArmShare(Muscle.ChildBone);
+			if (PalmShare > 0.0)
+			{
+				ExtraDamping = FMath::Lerp(ExtraDamping, Spring * Tuning.Behaviour.PalmArmDampingS, PalmShare);
+			}
+		}
 		double VelocityShare = FMath::Lerp(Group.PoseVelocityShare, Tuning.Balance.SwingPoseVelocityShare, SwingShare);
 		if (FallShare < 1.0 && bFallEaseFromSet)
 		{
