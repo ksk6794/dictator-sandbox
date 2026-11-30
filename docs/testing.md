@@ -9463,20 +9463,30 @@ signs, each fall's lead, the falls without it, the times the body stood after it
 
 | Runs (today's body, `Saved\Checks\l5_sign`, the suite) | Falls from upright | With the sign before | The sign's lead: median (10th, 90th percentile) | The sign, and the body stood |
 | --- | --- | --- | --- | --- |
-| The knockdowns, 200 N·s into the chest from eight ways | 8 | 8 | 0.34 s (0.09, 0.40) | - |
-| The push matrix, 200 N·s | 19 | 19 | 0.40 s (0.10, 0.86) | 6 of 21 that stood (the pelvis and a thigh, stepped off) |
+| The knockdowns, 200 N·s into the chest from eight ways | 8 | 8 | 0.33 s (0.08, 0.39) | - |
+| The push matrix, 200 N·s | 19 | 19 | 0.39 s (0.09, 0.84) | 6 of 21 that stood (the pelvis and a thigh, stepped off) |
 | The push matrix, 80, 30 and 10 N·s | 0 | - | - | 1 of 120 |
-| The stand, three seeds and one more (blows drawn hard: the fall is called 0.11 s after the blow in the median) | 160 | 123 | 0.07 s (0.04, 0.12) | 0 |
-| The suite | 54 | 48 | 0.09 s (0.09, 0.36) | 1 |
-| The knockdowns by two hands (fists through the chest at 4 m/s) | 6 | 4 | 0.03 to 0.06 s | - |
+| The stand, three seeds and one more (blows drawn hard: the fall is called 0.11 s after the blow in the median) | 160 | 123 | 0.06 s (0.03, 0.11) | 0 |
+| The suite | 54 | 48 | 0.08 s (0.08, 0.34) | 1 |
+| The knockdowns by two hands (fists through the chest at 4 m/s) | 6 | 4 | 0.02 to 0.04 s | - |
 
 At 80 cm no run that stood has the sign and it misses a quarter more of the falls; at 50 cm 25 of 240 stood after it. So
 after a blow the arms can begin a third of a second sooner than today, at the price of one stagger in thirty that is saved
 with the arms made ready for nothing. **The shove by two hands is not answered by it:** the hands press for 0.15 s, the
-capture point grows with them, the fall is called 0.16 to 0.22 s after the first touch and the sign is 0.03 to 0.06 s before
+capture point grows with them, the fall is called 0.16 to 0.22 s after the first touch and the sign is 0.02 to 0.04 s before
 that; the trunk is on the floor 0.3 s later. That fall, the one the owner called breaking and the plan's worst case, needs
 its time from somewhere else: the push that is felt as it grows, or arms that are fast from the moment the fall is called.
 Step 2 begins there.
+
+*Read by someone who did not write it* (the seventh reading, 01:48 to 01:54; the measure reads only and the lying flinch is
+untouched at 0). Put right: the lead was a tick long for every fall called by the tilt or the drop (the measure runs before
+the state changes; it is told to when the fall was called now, and the table above is of runs made after that: each lead
+0.01 s shorter than first written, the shove's 0.02 to 0.04 s); in the lying flinch, a blow that brings more than all before
+it within one contact makes its own part the one that gives (a tap on an arm and then a kick into the belly was the arm's
+flinch). Written down, not changed: the sign's streak starts anew on any tick no foot carries 20 N, so a body thrown off its
+feet has its sign late or not at all; a knockdown that takes two frames counts as a fall without the sign and one that
+takes one counts as neither; a press longer than `thresholds.flinch_window_s` is a new contact for the lying flinch; in
+`series.csv` the pelvis's tilt and drop are of the tick before the centre of mass's columns on the same row.
 
 **L5, a first trial by tuning alone: with a person's torque as their cap, strong arms take the body and the head stays off the
 floor** (30 November, 01:16 to 01:32; nothing in the files changed; `Saved\Recon\living\l5`, `docs/recon/living/l5_read.py`). The
@@ -9544,6 +9554,20 @@ today): the values do not decide it. The least energy is at a stiffness of 3 wit
 m/s, 46 at 5 and 6, 37 by blows. The strikes that stay with every setting: the shove forward at 5 and 6 m/s (5.0 and 5.1 m/s:
 arms with a person's torque do not hold a body thrown that hard, and the neck does not keep the head up), the blows of 300 N·s
 between forward and a side (4.8 and 4.9 m/s) and backward (2.9), and four under 1.5 m/s. Those are what L5's own code is for.
+
+*Item 4, the turn in a fall to a side: built at 0, tried, and not an answer yet* (`fall.turn_side_fall`, 0; 01:50 to 02:02). R3's
+turn is only for a fall backward or forward that leans to a side. With the new switch a fall to a side turns too. Filmed both
+ways round: with a fall backward's twist the body comes down on its side, its chest to the room and its far hand at its
+head; with a fall forward's twist it props itself on the near arm and rolls over onto its front, both arms out, which is
+the way the owner asked for ("turn so as to fall on its front and on both arms"), and that twist is the one the switch
+gives. With the candidate above and the turn (`fall.turn` 1, `fall.turn_min_s` 0.1): on the wider set the blows' fastest
+head is 3.1 m/s for 4.4 and the slowest rest 3.22 s for 4.41, a hand first in 8 of 12 hard shoves for 4, and the head
+strikes in 8 of 29 falls by blows for 6; on the scorecard's 16 knockdowns C14 by hand goes to 75% of 8 from 100% of 6, the
+head strikes in 2 of 8 falls by blows for none and comes down at 1.45 m/s for 0.28. The far hand still meets the floor
+after the trunk (1.3 s into the fall to a side; 0.56 s without the turn). So the turn's pose alone does not bring the
+second hand in time and costs two head strikes: it is not on the page, whose trial stays the candidate without it.
+What it shows is the way to turn; the time has to come from beginning before the fall is called (step 1's sign), which is
+code that R3's run, tied to the falling state, does not have.
 
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at

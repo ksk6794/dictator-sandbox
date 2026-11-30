@@ -954,11 +954,15 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		if (FallRun.TurnShare <= 0.0)
 		{
 			FallRun.TurnSide = 0;
-			if (Fall.Turn > 0.5 && !FallRun.bCurl && FallSense.TimeToImpactS >= Fall.TurnMinS && FallRun.Weights[0] + FallRun.Weights[1] >= 0.5 &&
+			// L5, item 4 (fall.turn_side_fall): a fall to a side turns too, its chest toward the floor: the twist of a fall forward
+			// that leans to that side (the other twist, a fall backward's, laid the body on its side with its chest to the room:
+			// filmed both ways on 30 November).
+			const bool bAlong = FallRun.Weights[0] + FallRun.Weights[1] >= 0.5;
+			if (Fall.Turn > 0.5 && !FallRun.bCurl && FallSense.TimeToImpactS >= Fall.TurnMinS && (bAlong || Fall.TurnSideFall > 0.5) &&
 				FMath::Abs(FallRun.Weights[2] - FallRun.Weights[3]) >= Fall.TurnSideMin)
 			{
 				FallRun.TurnSide = FallRun.Weights[2] > FallRun.Weights[3] ? 1 : -1;
-				FallRun.bTurnForward = FallRun.Weights[0] > FallRun.Weights[1];
+				FallRun.bTurnForward = !bAlong || FallRun.Weights[0] > FallRun.Weights[1];
 			}
 		}
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: R3's fall at %.3f s, %.3f s to the impact (forward %.2f, back %.2f, left %.2f, right %.2f)%s%s"), ElapsedS,
@@ -7900,6 +7904,13 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			{
 				if (HitImpulseNs.Size() > LyingFlinchNs.Size())
 				{
+					// (The part that gives is the one this frame struck when this frame brought more than all before it: a tap on
+					// an arm and then a kick into the belly within the window is the belly's flinch; the seventh reading.)
+					if (HitNs.Size() >= LyingFlinchNs.Size())
+					{
+						LyingFlinchGroup = FSandboxBodyTuning::GroupOfBone(FrameBone);
+						LyingFlinchBone = FrameBone;
+					}
 					LyingFlinchNs = HitImpulseNs;
 				}
 			}
@@ -8013,7 +8024,9 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 		{
 			if (FallSignS >= 0.0)
 			{
-				FallSignView.LeadS.Add(ElapsedS - FallSignS);
+				// (To when the fall was called, not to this tick: most falls are called in UpdateState, after this measure has run,
+				// and were seen a tick late; the seventh reading.)
+				FallSignView.LeadS.Add(FMath::Max(StateEnteredS - FallSignS, 0.0));
 			}
 			else
 			{

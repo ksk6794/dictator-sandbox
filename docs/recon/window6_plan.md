@@ -175,6 +175,10 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
 - 01:44 to 01:49 L5's trial on a wider set of 53 falls (nine settings: the strikes that stay are the shove forward at 5 and 6
   m/s and the blows of 300 N·s); the bootstrap on `5013ecb`, 16 of 16 in 188 s; the plan's document and the memory in step;
   rows 21 and 25 brought up to date; the 28 rows as a page in Russian for the owner.
+- 01:48 to 02:02 the seventh independent reading (L5's measure and the lying flinch's repair): the sign's lead was a tick long
+  and is exact now (the documents' figures corrected: 0.33 to 0.39 s after a blow, 0.02 to 0.04 after a shove). L5, item 4
+  begun behind `fall.turn_side_fall` at 0: a fall to a side turns its chest to the floor (both twists filmed; the one of a
+  fall forward brings the body down on its front).
 
 ## For the owner's look
 

@@ -936,6 +936,12 @@ struct FSandboxFallAimTuning
 	/** The least difference of the way's left and right weights that picks a side to turn to (a way straight back picks none). */
 	double TurnSideMin = 0.0;
 	/**
+	 * L5, item 4 (the owner, of a fall to a side: "the body should turn a little toward the fall and soften it with both hands"):
+	 * 1: a fall to a side turns too, the chest toward the floor (the twist of a fall forward that leans to that side), so that the
+	 * body comes down on its front and the far arm can come across; it needs Turn 1. 0: only a fall backward or forward turns (R3's).
+	 */
+	double TurnSideFall = 0.0;
+	/**
 	 * R3, item f: 1 turns each catching hand so that its palm faces the floor's direction at impact (PalmShare of the turn, within
 	 * the wrist's range); 0 leaves the hand as the arm's placement has it.
 	 */

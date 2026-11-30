@@ -238,6 +238,7 @@
     "turn_min_s": 0.35,
     "turn_blend_s": 0.15,
     "turn_side_min": 0.03,
+    "turn_side_fall": 0,
     "palms": 0,
     "palm_share": 0.6,
     "crouch": 1,

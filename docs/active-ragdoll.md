@@ -1318,14 +1318,16 @@ the seven falls. "The chair and the table should have moved under such a blow": 
 
 **As built so far (30 November 2026, night; `docs/testing.md`, "L5, step 1"; nothing acts on it).** Step 1, the earlier moment as a measure:
 the capture point 60 cm or more outside the support for 0.03 s while the body flinches or staggers (`fall.sign_outside_cm`, `fall.sign_hold_s`;
-`control.fall.sign`). After a blow of 200 N·s it comes 0.34 to 0.40 s before the fall is called (all 27 falls of the knockdowns and the push
-matrix), and 7 of 141 runs that stood had it. After a shove by two hands it comes 0.03 to 0.06 s before the fall is called, which is 0.16 to 0.22 s
+`control.fall.sign`). After a blow of 200 N·s it comes 0.33 to 0.39 s before the fall is called (all 27 falls of the knockdowns and the push
+matrix), and 7 of 141 runs that stood had it. After a shove by two hands it comes 0.02 to 0.04 s before the fall is called, which is 0.16 to 0.22 s
 after the first touch: item 1 does not answer the plan's worst case, and step 2 has to find that time in the felt push or in the arms' speed.
 *A first trial of items 2 and 5 by tuning alone* (`docs/testing.md`, "L5, a first trial by tuning alone"; seven films with the owner): R3's catch
 with arms four times as stiff while they travel and their torque capped at 0.4 of today's, about a person's. The energy the stiff arms added was
 the arms thrown forward, and the cap bounds it: 20 to 40 J. On the 16 knockdowns C14, C15, C16 and C17 are all within their limits for the first
 time (the head strikes in 9% of the falls by hand for 55%, at 1.06 m/s for 4.16); the push matrix, the stand on three seeds (139 first attempts for
-143) and C25 hold. Not in it: the turn and the second hand to a side (item 4), the flat palm (item 3), a tabletop.
+143) and C25 hold. Not in it: the turn and the second hand to a side (item 4), the flat palm (item 3), a tabletop. *Item 4 begun* behind `fall.turn_side_fall` (0): a
+fall to a side turns its chest to the floor by a fall forward's twist and rolls onto its front; by the pose alone the far hand still comes
+after the trunk and two more heads strike, so it is not offered: its time has to come from beginning at step 1's sign.
 
 ### L6. The get-up's start
 
