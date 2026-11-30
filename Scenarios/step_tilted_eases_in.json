@@ -16,11 +16,6 @@
   },
   "events": [
     {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune balance.step_ease_tilt_deg_per_s=250"
-    },
-    {
       "t": 3.0,
       "type": "impulse",
       "body": "spine_04",

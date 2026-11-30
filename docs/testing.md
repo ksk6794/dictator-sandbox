@@ -10002,6 +10002,36 @@ all errors, and its reader fell over a missing key (pitfalls). A bash here-docum
 tool call once more: patches with prose go through the file tool. The first journal times of this window were written before
 the clock was read; they were corrected from `Get-Date`.
 
+### The owner's look at the sixth window's rows (30 November, from the morning)
+
+The owner went through `docs/recon/window6_plan.md`, "For the owner's look", one row at a time; each answer is a row of
+`docs/decisions.md` from 115 on. What was measured for an answer:
+
+- *Row 1, the lean after the thigh's step* (decision 115; `legs_thigh_front_60_follows`): the pelvis tilted 0.3 to 1.3 degrees only,
+  the centre of mass 86.0 cm at 4.5 s for 89.2 before the blow and 88.4 at 8 s: a half-crouch for about three seconds after the step.
+- *Row 2, the leg thrown forward by the kick under the knee* (decision 116; `legs_kick_knee_gives`, `Saved\Sweeps\knee_back`): the kick
+  lands on the top of `calf_l` with 39 N*s at 3.122 s; the left foot's load is 0 from 3.166 s, in Flinch, and the step that is
+  needed comes at 3.333 s. With `balance.leg_step` 0 the hashes are the same: the leg is carried by the kick, `reactions.knee_give`
+  making both the hip and the knee weak.
+- *Row 8, the wall* (decision 122; `legs_wall_side_stands`): the stagger lasts 3.01 to 6.12 s, the last step lands at 6.0 s, the left
+  support knee bends to 46.5 degrees at 3.8 s.
+
+**Row 30's rule switched on (decision 130)**: `balance.step_ease_tilt_deg_per_s` 250 in the files; `step_tilted_eases_in` without its
+console event; `hit_chest_200_side_falls` and the knockdowns' cell `knockdown_spine_04_000_200` bounded at 3.1 s of rest
+(`Tools\knockdowns.ps1 -RestExceptions`). One check set (`Tools\checks.ps1 -What suite,matrix,knockdowns,seeds,grabs,natural_quick`, 236 s):
+
+| | `night_gather` | The rule on |
+| --- | --- | --- |
+| The suite | 280 of 281 | 280 of 281 (the pull along, on purpose); 257 with the same hashes, 24 changed, as the night's trial had it |
+| The largest command jump | 439 N*m | 352 N*m (`protect_phase_lowering_hit`; `getup_left` 341) |
+| The push matrix (`-Rules l2`) | 160 of 160 | 160 of 160 |
+| The knockdowns | 8 of 8, 1.87 s to rest at most | 8 of 8 with the one cell's bound, 3.06 s |
+| The stand on three seeds | 150 of 150, 143 first | 150 of 150, 143 first, assist share 1.11 |
+| The grab's pulls | 93 of 93 | 93 of 93 |
+| The scorecard, quick | C17 in | C17 out by that one fall (3.06 s); C15 by blows 50%, C16 by blows 1.80 m/s |
+
+Baseline `d130_tilt`.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

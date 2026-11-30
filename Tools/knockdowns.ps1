@@ -43,7 +43,10 @@ param(
     [double]$MaxSelfPenetrationCm = 2.0,
     [double]$MaxJointStretchCm = 2.0,
     [double]$MaxLimitViolationDeg = 0,
-    [double]$MaxJointSpeedRadS = 0
+    [double]$MaxJointSpeedRadS = 0,
+    # Falls whose rest has a bound of its own, 'name=seconds,...' (decision 130: the side fall from the left, 3.06 s with
+    # balance.step_ease_tilt_deg_per_s 250, its rest going with the rate as chance does, 1.0 to 5.2 s; as hit_chest_200_side_falls)
+    [string]$RestExceptions = 'knockdown_spine_04_000_200=3.1'
 )
 . "$PSScriptRoot\common.ps1"
 
@@ -62,6 +65,14 @@ $bodyList = @($Bodies.Split(',') | ForEach-Object { $_.Trim() })
 $base = Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')
 $hitTime = 3.0
 if ($ByHand) { $bodyList = @('spine_04'); $impulseList = @(0.0) }
+
+$restOwn = @{}
+if ($RestExceptions) {
+    foreach ($pair in $RestExceptions.Split(',')) {
+        $kv = $pair.Split('=')
+        if ($kv.Count -eq 2) { $restOwn[$kv[0].Trim()] = [double]::Parse($kv[1].Trim(), $culture) }
+    }
+}
 
 $trials = @()
 foreach ($body in $bodyList) {
@@ -90,7 +101,7 @@ foreach ($body in $bodyList) {
                     fell                     = $true
                     end_state                = 'lying'
                     min_fall_time_s          = $hitTime
-                    max_rest_after_fall_s    = $MaxRestS
+                    max_rest_after_fall_s    = $(if ($restOwn.ContainsKey($name)) { $restOwn[$name] } else { $MaxRestS })
                     max_energy_gain_j        = $MaxEnergyGainJ
                     max_body_penetration_cm  = $MaxPenetrationCm
                     max_self_penetration_cm  = $MaxSelfPenetrationCm
