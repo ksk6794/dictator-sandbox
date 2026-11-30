@@ -1076,6 +1076,13 @@ into `CLAUDE.md` instead.
   80 cm nor above 126: the actor shows the body and face meshes only, so the trunk would be a hole. `-Steps bare` takes every wardrobe
   item off before the build. The model's own measurements and the mesh's differ by 1 to 4 cm, and not by a constant: set the targets so
   that the mesh meets the figures (`docs/recon/body70/measure_body.py`).
+- **A MetaHuman's clothes come out of its build as a mesh of their own, and the body mesh is cut under them.** (30 November 2026,
+  FR-68.) The actor shows only the meshes a scenario names, so the clothes go into `attached_meshes` (`docs/recon/body70/uniform_on.py`);
+  they follow the body's bones and collide with nothing, and every hash stays. The clothing's material instances are made again by
+  every build: colour them after it (`Tools\metahuman-outfit.ps1 -ColorOnly`). The shared garment assets land in
+  `Content/MetaHumans/Common/Optional/Clothing` and are committed with it. A wrapper that sets `SANDBOX_MH_NAME` for an editor script
+  aims it at whatever name it holds: dressing a trial copy, the first run dressed nothing only because the call failed before it
+  saved; the scripts now refuse the default character unless `-DressDefault` names it.
 - **The conforming calls refuse a built mesh.** `get_mesh_for_body_conforming_from_template` returns `INVALID_INPUT_DATA` and garbage
   for the assembled body mesh (an optimised LOD 0 of 6 to 8 thousand vertices against the model's 30455), by index and by UVs alike: a
   part of another body (a foot) cannot be put on a preset that way.

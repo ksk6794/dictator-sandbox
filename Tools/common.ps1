@@ -314,6 +314,8 @@ function New-ScenarioJobEntry {
         $copyFile = Join-Path $copy ([System.IO.Path]::GetFileName($scenario))
         $scenarioText = [System.IO.File]::ReadAllText($scenario)
         if ($env:SANDBOX_NPC) {
+            # The default body's clothes (FR-68, decision 163) are its own: another MetaHuman goes without them.
+            $scenarioText = $scenarioText -creplace ',\s*"/Game/MetaHumans/SandboxNPC70/Clothing/[^"]*"', ''
             $scenarioText = $scenarioText -creplace '/Game/MetaHumans/(SandboxNPC\w*)/(Body|Face)/SKM_\1_(\w+)\.SKM_\1_', "/Game/MetaHumans/$($env:SANDBOX_NPC)/`$2/SKM_$($env:SANDBOX_NPC)_`$3.SKM_$($env:SANDBOX_NPC)_"
             if (-not $env:SANDBOX_PHYSICS_ASSET) {
                 $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "PA_$($env:SANDBOX_NPC).PA_$($env:SANDBOX_NPC)`""

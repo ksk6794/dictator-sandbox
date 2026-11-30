@@ -4,7 +4,7 @@
     "body": {
         "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
         "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-        "attached_meshes": [ "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh" ],
+        "attached_meshes": [ "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh", "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits" ],
         "control": "active",
         "get_up": true,
         "location_cm": [ 0, 90, 0 ],

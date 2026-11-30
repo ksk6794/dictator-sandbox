@@ -86,6 +86,9 @@ switch); the suite's edge scenarios put right one by one by what each shows (`do
 bounded (`balance.reaim_max_cm_per_s`, C25 347 N·m); the suite 280 of 281, every table as before but the knockdowns, 7 of 8 (135 degrees,
 the fall's tilt edge: FR-67's), baseline `d160_switch`. Next (decision 159): FR-67, an old man's effortful actions slowed and a lower
 fall threshold, and FR-68, a green military uniform, each on the owner's yes on films; then the rest of L3.
+**Both on by the owner's yes the same evening** (decision 163): the fall called at a pelvis tilt of 30 degrees, the get-up at 0.75 of
+its pace, army olive clothes (the MetaHuman wardrobe's T-shirt and shorts, `Tools\metahuman-outfit.ps1`, a mesh that follows the
+body with no physics); the suite 280 of 281, every table holds, the bootstrap 16 of 16, baseline `d163_fr67`. Next: the rest of L3.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
@@ -142,6 +145,7 @@ Run from the repo root in PowerShell. Each script prints a one-line verdict firs
 | Compare two runs | `powershell -ExecutionPolicy Bypass -File Tools\compare-runs.ps1 -A <dir> -B <dir>` |
 | Regenerate assets from specs | `powershell -ExecutionPolicy Bypass -File Tools\gen-assets.ps1` (`-Force` also rebuilds up-to-date maps) |
 | Bake a map's lighting | `powershell -ExecutionPolicy Bypass -File Tools\bake-lighting.ps1 [-Quality Preview] [-Force]` |
+| Dress a MetaHuman in the wardrobe's garment and colour it (FR-68) | `powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault` (no network; `-Name <copy> -From SandboxNPC70 -Steps copy,dress,build` for a trial on a copy; `-ColorOnly` sets the colour again, `-Colors` JSON of linear colours; the clothes are `/Game/MetaHumans/<name>/Clothing/<name>_Outfits`, a third mesh in `attached_meshes`) |
 | Create, rig and assemble the MetaHuman | `powershell -ExecutionPolicy Bypass -File Tools\metahuman.ps1` (cloud steps need an Epic sign-in; see `docs/pitfalls.md`, assets) |
 | Links, anchors and names in the documents | `powershell -ExecutionPolicy Bypass -File Tools\check-links.ps1` (every markdown link and its anchor, every path in backquotes to a repo file, every scenario name, tuning name and script parameter a `.md` names; `-Paths` for some files only; `LINKS OK` or `LINKS FAIL: ...`, `Saved\Tools\links.json`) |
 

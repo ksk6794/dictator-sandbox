@@ -10470,3 +10470,9 @@ such a swing. The largest jump then 341 N·m (`legs_kick_knee_gives`); 406 in th
 3.6 s in the median (2.5); C15 30% and 25% of falls strike the head (40, 43); C16 0.79 m/s by blows (3.29); C17 1.80 s; **C14 out: a hand
 lands ahead of the chest in 40% of the falls forward and sideways by hand (80%)**: the fall called sooner leaves the arms where they were;
 L5 (the fall onto both hands) is the work for it.
+
+**FR-68 put on (decision 163; 19:25 to 19:45).** `SandboxNPC70` itself dressed in the wardrobe's garment and assembled (no network),
+its clothing coloured army olive (`Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault`); every scenario and the tools name its
+clothes as a third mesh after the face (`docs/recon/body70/uniform_on.py`; `Tools\batch_keep.json` keeps it; `SANDBOX_NPC` leaves them off
+another MetaHuman). The body mesh is now cut away under the clothes. The suite 280 of 281 with all 281 hashes of `d163_fr67`; the
+bootstrap 16 of 16 (172.8 s). The trial's copy `SandboxNPC70U` deleted.

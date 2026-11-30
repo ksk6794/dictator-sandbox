@@ -15,8 +15,8 @@ COLORS = os.environ.get("SANDBOX_MH_COLORS", "")
 RESULT_PATH = os.environ.get("SANDBOX_RESULT", "")
 out = {"name": NAME, "ok": False, "materials": {}}
 try:
-    if NAME in ("", "SandboxNPC", "SandboxNPC70"):
-        raise RuntimeError("give the dressed copy's name")
+    if NAME == "":
+        raise RuntimeError("give the dressed character's name")
     registry = unreal.AssetRegistryHelpers.get_asset_registry()
     root = f"/Game/MetaHumans/{NAME}/Clothing"
     registry.scan_paths_synchronous([root], True)
