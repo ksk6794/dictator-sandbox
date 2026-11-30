@@ -10886,3 +10886,17 @@ the matrix 160 of 160, the knockdowns 8 of 8, the stand 149 of 150 and 136 at th
 film (`Saved\Films\w7_rs60`, a body laid at 53 degrees on its front and right side): today the near knee is snatched up toward the
 chest as it rolls, with 60 the body goes to its hands and knees without that. Against `w7_fix` nine scenarios moved, each a get-up of a
 body lying between 50 and 60 degrees: command_give_hand_rolling effector_shove_knockdown_gets_up fall_hurt_wall_forward getup_drag_ankles_rise getup_drag_wrists_crouch getup_laid_front_left getup_laid_front_right getup_left getup_right .
+
+**L5, what is left: the tabletop and the second hand to a side, measured** (1 December, 00:12 to 00:33; at 0, every hash of
+`l6_roll60`). *The tabletop.* `fall.catch_thing` (new, at 0): when the fall's sweep says the trunk will meet a thing other than the
+floor, each catching hand is aimed at that thing's surface where the trunk will meet it, 18 cm to its own side, as far as the arm
+reaches (the sweep's point and surface are kept in `FSandboxFallSense`, read only). Pushed sideways toward the table (200 N·s): the near
+hand is aimed at the tabletop and lies on it, the far arm does not catch (its way crosses the trunk), and the head still meets the
+tabletop at 2.0 m/s for 2.4 (`Saved\Films\w7_tablething`): a small change, not offered. A body bent over the tabletop that pushes off it
+and stands is still not built (above: no clip begins from it). *The second hand to a side* (`docs/recon/w7/side_hands.py`, blows into
+the chest from a side and from 30 degrees toward the front, 90 to 200 N·s, `Saved\Sweeps\w7_side`, `w7_side2`): up to 130 N·s the body
+stays up; at 160 N·s from a side the far hand meets the floor 0.2 to 0.3 s after the trunk; at 200 N·s 0.01 to 0.03 s after it, with every
+setting tried (the turn over 0.08 s for 0.15, the far arm let across the chest, the arms stiffer while they travel, the catch over 0.05
+s): a body thrown at 2.5 m/s sideways reaches the floor in 0.4 s, and both hands with the trunk is as near as it comes; at 200 N·s from 30
+degrees toward the front both hands are on the floor before the trunk. C48's "both hands before the trunk" to a side is met only as
+"together" at the scorecard's blow.

@@ -1009,6 +1009,13 @@ struct FSandboxFallAimTuning
 	 * reach is CatchReach of the arm whatever is in the way. cm.
 	 */
 	double CatchSurface = 0.0;
+	/**
+	 * L5, FR-63: 1: when the fall's sweep says the trunk is about to meet a thing other than the floor (a tabletop, a wall), each
+	 * catching hand is aimed at that thing's surface where the trunk will meet it, CatchThingSpreadCm to its own side, its wrist
+	 * CatchSurfaceHandCm off it, as far as CatchReach of the arm toward it; 0: by the floor's direction whatever the trunk meets. cm.
+	 */
+	double CatchThing = 0.0;
+	double CatchThingSpreadCm = 0.0;
 	double CatchSurfaceOverFloorCm = 0.0;
 	double CatchSurfaceHandCm = 0.0;
 	/**

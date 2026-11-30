@@ -684,6 +684,9 @@ struct FSandboxFallSense
 	double TimeToImpactS = -1.0;
 	/** Whether that is something other than the floor (a wall, a piece of furniture). */
 	bool bOther = false;
+	/** Where the trunk's sweep met it, and its surface's way out there (world, cm); zero when bOther is false. */
+	FVector OtherPointCm = FVector::ZeroVector;
+	FVector OtherNormal = FVector::ZeroVector;
 };
 
 /** What the world gives one body in the coming step, from the spring law (an estimate, as the assist's load is). */

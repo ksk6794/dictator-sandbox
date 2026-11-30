@@ -309,6 +309,8 @@ namespace
 		Visitor(FString(TEXT("fall.catch_across")), Tuning.FallAim.CatchAcross);
 		Visitor(FString(TEXT("fall.far_arm_forward")), Tuning.FallAim.FarArmForward);
 		Visitor(FString(TEXT("fall.catch_surface")), Tuning.FallAim.CatchSurface);
+		Visitor(FString(TEXT("fall.catch_thing")), Tuning.FallAim.CatchThing);
+		Visitor(FString(TEXT("fall.catch_thing_spread_cm")), Tuning.FallAim.CatchThingSpreadCm);
 		Visitor(FString(TEXT("fall.catch_surface_over_floor_cm")), Tuning.FallAim.CatchSurfaceOverFloorCm);
 		Visitor(FString(TEXT("fall.catch_surface_hand_cm")), Tuning.FallAim.CatchSurfaceHandCm);
 		Visitor(FString(TEXT("fall.turn_head")), Tuning.FallAim.TurnHead);
@@ -1085,6 +1087,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.PlainFalls, 1.0, TEXT("fall"), TEXT("plain_falls"), OutError) ||
 		!CheckRange(FallAim.FarArmForward, 5.0, TEXT("fall"), TEXT("far_arm_forward"), OutError) ||
 		!CheckRange(FallAim.CatchSurface, 1.0, TEXT("fall"), TEXT("catch_surface"), OutError) ||
+		!CheckRange(FallAim.CatchThing, 1.0, TEXT("fall"), TEXT("catch_thing"), OutError) ||
+		!CheckRange(FallAim.CatchThingSpreadCm, 60.0, TEXT("fall"), TEXT("catch_thing_spread_cm"), OutError) ||
 		!CheckRange(FallAim.CatchSurfaceOverFloorCm, 200.0, TEXT("fall"), TEXT("catch_surface_over_floor_cm"), OutError) ||
 		!CheckRange(FallAim.CatchSurfaceHandCm, 30.0, TEXT("fall"), TEXT("catch_surface_hand_cm"), OutError) ||
 		!CheckRange(FallAim.TurnHead, 1.0, TEXT("fall"), TEXT("turn_head"), OutError) ||

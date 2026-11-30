@@ -615,6 +615,8 @@ void USandboxBodyController::SenseFall()
 	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
 	FallSense.TimeToImpactS = LongestS;
 	FallSense.bOther = false;
+	FallSense.OtherPointCm = FVector::ZeroVector;
+	FallSense.OtherNormal = FVector::ZeroVector;
 	for (const FBodyInstance* Part : { PelvisBody, Chest, static_cast<const FBodyInstance*>(Mesh->GetBodyInstance(Tuning.Rig.Head)) })
 	{
 		if (!Part || !Part->IsValidBodyInstance())
@@ -629,6 +631,8 @@ void USandboxBodyController::SenseFall()
 		{
 			FallSense.TimeToImpactS = FloorS;
 			FallSense.bOther = false;
+			FallSense.OtherPointCm = FVector::ZeroVector;
+			FallSense.OtherNormal = FVector::ZeroVector;
 		}
 		const double ShortS = FMath::Min(FSandboxBodyProbe::TimeToFloorS(HeightCm, GoingCmS.Z, GravityCmS2, TrunkRadiusCm + 2.0), LongestS);
 		const auto AtTime = [&](double S) { return AtCm + GoingCmS * S - FVector(0.0, 0.0, 0.5 * GravityCmS2 * S * S); };
@@ -643,6 +647,8 @@ void USandboxBodyController::SenseFall()
 				{
 					FallSense.TimeToImpactS = FromS + Hit.Time * HalfS;
 					FallSense.bOther = true;
+					FallSense.OtherPointCm = Hit.ImpactPoint;
+					FallSense.OtherNormal = Hit.ImpactNormal;
 				}
 				break;
 			}
@@ -1147,6 +1153,22 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 					}
 				}
 				FallRun.CatchLocal[Side] = ShoulderLocal + ArmFloor * ReachCm;
+				// L5, FR-63 (fall.catch_thing; decisions 146 and 153): the trunk is about to meet a thing, not the floor (a tabletop, a
+				// wall): each hand goes to that thing's surface where the trunk will meet it, a shoulder's width to its own side, its palm
+				// on it, as far as the arm reaches toward it (the fall brings the rest). Read from the fall's own sweep.
+				if (Fall.CatchThing > 0.5 && FallSense.bValid && FallSense.bOther && !FallSense.OtherNormal.IsNearlyZero())
+				{
+					const FVector Normal = FallSense.OtherNormal.GetSafeNormal();
+					FVector Across = ChestNow.GetRotation().RotateVector(Outward);
+					Across = (Across - Normal * (Across | Normal)).GetSafeNormal();
+					const FVector ShoulderWorld = Upper->GetUnrealWorldTransform().GetLocation();
+					const FVector OnThing = FallSense.OtherPointCm + Normal * Fall.CatchSurfaceHandCm + Across * Fall.CatchThingSpreadCm;
+					const FVector Reach = OnThing - ShoulderWorld;
+					const double MostCm = Fall.CatchReach * ArmLengthCm[Side];
+					const FVector Point = ShoulderWorld + (Reach.Size() > MostCm ? Reach.GetSafeNormal() * MostCm : Reach);
+					FallRun.CatchLocal[Side] = ChestNow.InverseTransformPositionNoScale(Point);
+					FallRun.bCatchSurface[Side] = true;
+				}
 			}
 			const FVector Point = ChestNow.TransformPositionNoScale(FallRun.CatchLocal[Side]);
 			FallRun.CatchPoint[Side] = Point;
