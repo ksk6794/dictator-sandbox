@@ -1100,6 +1100,17 @@ struct FSandboxPerceptionTuning
 	double GuardReachCm = 0.0;
 	double GuardHoldS = 0.0;
 	double GuardBlendS = 0.0;
+	/**
+	 * L7 (decision 99: one raised forearm "does not look like guarding; rather as if it reaches out its hand to greet"): 1: both forearms
+	 * stand before the face, each hand GuardNearCm from it toward the threat, GuardSpreadCm to its own side of that line and GuardUpCm
+	 * above the face's middle, the elbows down, the palms turned to the threat by GuardPalmShare (the second arm only if it is free); 0:
+	 * one arm, its hand GuardReachCm toward the threat (N5's). cm.
+	 */
+	double GuardBoth = 0.0;
+	double GuardNearCm = 0.0;
+	double GuardSpreadCm = 0.0;
+	double GuardUpCm = 0.0;
+	double GuardPalmShare = 0.0;
 };
 
 /** R10's behaviours ("behaviour.*", docs/recon/r10_plan.md): fear (step 4), staying down and lowering (step 5). Every switch 0: none. */

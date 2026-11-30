@@ -333,6 +333,9 @@ struct FSandboxPerceptionView
 	int32 Anticipations = 0;
 	/** Guards raised. */
 	int32 Guards = 0;
+	/** L7 (perception.guard_both): guards that raised the second forearm too; guarding arms let go because a hand took hold of them. */
+	int32 GuardsBoth = 0;
+	int32 GuardArmsHeld = 0;
 	double AnticipationLeadSumS = 0.0;
 	int32 AnticipationLeads = 0;
 	int32 FalseAlarms = 0;
@@ -2040,6 +2043,13 @@ private:
 	FVector GuardPointCm = FVector::ZeroVector;
 	/** Whether the guard's hand has been placed yet; and the hand a fall's reach leaves to the guard's release for that whole fall. */
 	bool bGuardPlaced = false;
+	/** L7 (perception.guard_both): the second guarding arm, -1 none, whether it has been placed, its last point, the threat's way. */
+	int32 GuardSecond = -1;
+	bool bGuardSecondPlaced = false;
+	FVector GuardSecondPointCm = FVector::ZeroVector;
+	FVector GuardTowardCm = FVector::ZeroVector;
+	/** The second arm was let go to a hand that took hold of it: not raised again in this guard. */
+	bool bGuardSecondBlocked = false;
 	int32 FallSkipSide = -1;
 	void UpdateGuard();
 	void StopGuard();

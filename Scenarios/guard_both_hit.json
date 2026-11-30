@@ -1,0 +1,106 @@
+{
+  "name": "guard_both_hit",
+  "duration_s": 7.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "perception": true
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.gaze=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.anticipate=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.guard=1"
+    },
+    {
+      "t": 2.5,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            0,
+            110,
+            155
+          ]
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            0,
+            110,
+            155
+          ]
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            0,
+            32,
+            155
+          ]
+        },
+        {
+          "t": 1.5,
+          "location_cm": [
+            0,
+            32,
+            155
+          ]
+        },
+        {
+          "t": 1.62,
+          "location_cm": [
+            0,
+            -10,
+            158
+          ]
+        },
+        {
+          "t": 2.2,
+          "location_cm": [
+            0,
+            120,
+            150
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 94.1
+      },
+      "control.perception.guards_both": {
+        "min": 1
+      }
+    }
+  }
+}

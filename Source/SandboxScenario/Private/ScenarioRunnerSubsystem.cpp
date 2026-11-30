@@ -3322,6 +3322,8 @@ void UScenarioRunnerSubsystem::Finish()
 			PerceptionJson->SetNumberField(TEXT("gaze_hold_frames"), Perceived.GazeHoldFrames);
 			PerceptionJson->SetNumberField(TEXT("anticipations"), Perceived.Anticipations);
 			PerceptionJson->SetNumberField(TEXT("guards"), Perceived.Guards);
+			PerceptionJson->SetNumberField(TEXT("guards_both"), Perceived.GuardsBoth);
+			PerceptionJson->SetNumberField(TEXT("guard_arms_held"), Perceived.GuardArmsHeld);
 			PerceptionJson->SetField(TEXT("anticipation_lead_s"), Perceived.AnticipationLeads > 0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Perceived.AnticipationLeadSumS / Perceived.AnticipationLeads)) : MakeShared<FJsonValueNull>());
 			PerceptionJson->SetNumberField(TEXT("false_alarms"), Perceived.FalseAlarms);
 			PerceptionJson->SetNumberField(TEXT("gaze_hold_error_mean_deg"), Perceived.GazeHoldFrames > 0 ? Perceived.GazeHoldErrorSumDeg / Perceived.GazeHoldFrames : 0.0);

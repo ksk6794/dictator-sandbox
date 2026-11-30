@@ -56,7 +56,12 @@
     "guard_time_s": 0.3,
     "guard_reach_cm": 30,
     "guard_hold_s": 1.0,
-    "guard_blend_s": 0.5
+    "guard_blend_s": 0.5,
+    "guard_both": 1,
+    "guard_near_cm": 14,
+    "guard_spread_cm": 8,
+    "guard_up_cm": 3,
+    "guard_palm_share": 0.8
   },
   "behaviour": {
     "fear": 1,

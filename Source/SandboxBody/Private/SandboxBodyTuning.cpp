@@ -107,6 +107,11 @@ namespace
 		Visitor(FString(TEXT("perception.guard_reach_cm")), Tuning.Perception.GuardReachCm);
 		Visitor(FString(TEXT("perception.guard_hold_s")), Tuning.Perception.GuardHoldS);
 		Visitor(FString(TEXT("perception.guard_blend_s")), Tuning.Perception.GuardBlendS);
+		Visitor(FString(TEXT("perception.guard_both")), Tuning.Perception.GuardBoth);
+		Visitor(FString(TEXT("perception.guard_near_cm")), Tuning.Perception.GuardNearCm);
+		Visitor(FString(TEXT("perception.guard_spread_cm")), Tuning.Perception.GuardSpreadCm);
+		Visitor(FString(TEXT("perception.guard_up_cm")), Tuning.Perception.GuardUpCm);
+		Visitor(FString(TEXT("perception.guard_palm_share")), Tuning.Perception.GuardPalmShare);
 		// R10 (docs/recon/r10_plan.md): fear (step 4), staying down and lowering (step 5).
 		Visitor(FString(TEXT("behaviour.fear")), Tuning.Behaviour.Fear);
 		Visitor(FString(TEXT("behaviour.fear_per_ns")), Tuning.Behaviour.FearPerNs);
@@ -863,7 +868,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	}
 	if (!CheckRange(Perception.Guard, 1.0, TEXT("perception"), TEXT("guard"), OutError) || !CheckRange(Perception.GuardTimeS, 5.0, TEXT("perception"), TEXT("guard_time_s"), OutError) ||
 		!CheckRange(Perception.GuardReachCm, 80.0, TEXT("perception"), TEXT("guard_reach_cm"), OutError) || !CheckRange(Perception.GuardHoldS, 10.0, TEXT("perception"), TEXT("guard_hold_s"), OutError) ||
-		!CheckRange(Perception.GuardBlendS, 2.0, TEXT("perception"), TEXT("guard_blend_s"), OutError))
+		!CheckRange(Perception.GuardBlendS, 2.0, TEXT("perception"), TEXT("guard_blend_s"), OutError) ||
+		!CheckRange(Perception.GuardBoth, 1.0, TEXT("perception"), TEXT("guard_both"), OutError) ||
+		!CheckRange(Perception.GuardNearCm, 60.0, TEXT("perception"), TEXT("guard_near_cm"), OutError) ||
+		!CheckRange(Perception.GuardSpreadCm, 40.0, TEXT("perception"), TEXT("guard_spread_cm"), OutError) ||
+		!CheckRange(Perception.GuardUpCm, 40.0, TEXT("perception"), TEXT("guard_up_cm"), OutError) ||
+		!CheckRange(Perception.GuardPalmShare, 1.0, TEXT("perception"), TEXT("guard_palm_share"), OutError))
 	{
 		return false;
 	}

@@ -9755,8 +9755,79 @@ void USandboxBodyController::UpdateGuard()
 	}
 	// Toward the threat as it is now, guard_reach_cm from the face; where it was last if it is no longer told.
 	const FVector Face = Head->GetCOMPosition();
-	const FVector Point = Thing ? Face + (Thing->LocationCm - Face).GetSafeNormal() * Look.GuardReachCm : GuardPointCm;
 	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	if (Look.GuardBoth > 0.5)
+	{
+		// L7: both forearms before the face, the palms to the threat, by the threat's way from the face (kept when it is no longer told).
+		if (Thing)
+		{
+			GuardTowardCm = (Thing->LocationCm - Face).GetSafeNormal();
+		}
+		const FVector Toward = GuardTowardCm.IsNearlyZero() ? FVector(0.0, 1.0, 0.0) : GuardTowardCm;
+		FVector Left = FVector::CrossProduct(Toward, FVector::UpVector).GetSafeNormal();
+		Left = Left.IsNearlyZero() ? FVector(1.0, 0.0, 0.0) : Left;
+		const auto PointOf = [&](int32 Side) { return Face + Toward * Look.GuardNearCm + Left * (Side == 0 ? Look.GuardSpreadCm : -Look.GuardSpreadCm) + FVector::UpVector * Look.GuardUpCm; };
+		// A guarding arm that a hand takes hold of is let go to that hand (R2's held arm answers it): the second at once, the first with
+		// the whole guard. (A guard that held its arm against the hand that holds it would pull against the hand.)
+		if (GuardSecond >= 0 && IsArmHeld(GuardSecond))
+		{
+			if (bGuardSecondPlaced && Animation)
+			{
+				const int32 Held = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSecond]);
+				if (Held != INDEX_NONE)
+				{
+					Animation->SetLimbTarget(Held, GuardSecondPointCm, 0.0, Look.GuardBlendS);
+				}
+			}
+			++PerceptionView.GuardArmsHeld;
+			GuardSecond = -1;
+			bGuardSecondPlaced = false;
+			bGuardSecondBlocked = true;
+		}
+		if (IsArmHeld(GuardSide))
+		{
+			++PerceptionView.GuardArmsHeld;
+			StopGuard();
+			return;
+		}
+		// The second arm, if nothing else has it (a hold, a palm, a catch, a hand that holds it).
+		const int32 Other = 1 - GuardSide;
+		if (GuardSecond < 0 && !bGuardSecondBlocked && IsHandFree(Other) && !IsArmHeld(Other) && Other != FaceHoldSide && !bBellyHoldOn && !PalmRun[Other].bLetting &&
+			!bHoldReleasing[Other] && !(FallRun.bActive && FallRun.bCatching[Other]))
+		{
+			GuardSecond = Other;
+			bGuardSecondPlaced = false;
+			++PerceptionView.GuardsBoth;
+		}
+		SetPalmAxes();
+		for (const int32 Side : { GuardSide, GuardSecond })
+		{
+			if (Side < 0 || !Animation)
+			{
+				continue;
+			}
+			const int32 Each = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]);
+			const FVector Point = PointOf(Side);
+			bool& bPlaced = Side == GuardSide ? bGuardPlaced : bGuardSecondPlaced;
+			if (!bPlaced)
+			{
+				PlaceArm(Hands[Side], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
+				FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
+				bPlaced = true;
+			}
+			else if (Each != INDEX_NONE)
+			{
+				Animation->MoveLimbTarget(Each, Point, nullptr, nullptr, 0.0, 0.0);
+			}
+			if (Each != INDEX_NONE && !PalmLocal[Side].IsNearlyZero())
+			{
+				Animation->SetLimbEndAim(Each, FVector::UpVector, Toward, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], Look.GuardPalmShare);
+			}
+			(Side == GuardSide ? GuardPointCm : GuardSecondPointCm) = Point;
+		}
+		return;
+	}
+	const FVector Point = Thing ? Face + (Thing->LocationCm - Face).GetSafeNormal() * Look.GuardReachCm : GuardPointCm;
 	const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSide]);
 	if (!bGuardPlaced)
 	{
@@ -9787,6 +9858,22 @@ void USandboxBodyController::StopGuard()
 			}
 		}
 	}
+	// L7 (perception.guard_both): the second arm let go the same way.
+	if (GuardSecond >= 0 && bGuardSecondPlaced)
+	{
+		if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
+		{
+			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSecond]);
+			if (End != INDEX_NONE)
+			{
+				Animation->SetLimbTarget(End, GuardSecondPointCm, 0.0, Tuning.Perception.GuardBlendS);
+			}
+		}
+	}
+	GuardSecond = -1;
+	bGuardSecondPlaced = false;
+	bGuardSecondBlocked = false;
+	GuardTowardCm = FVector::ZeroVector;
 	GuardSide = -1;
 	GuardOn = NAME_None;
 	bGuardPlaced = false;

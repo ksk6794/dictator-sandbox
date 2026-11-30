@@ -10838,3 +10838,22 @@ suite's blows while rising, `Saved\Sweeps\w7_l4c`): a head struck with 15 N·s 6
 s for the feet and gives up, and a second attempt is given up to a hit on the head. `reactions.rising_flinch` (new, at 0: the flinch of a
 lying body for one that goes down from an attempt it gave up) adds less than a centimetre. On the film of a head struck while rising
 (`Saved\Films\w7_l4head`) the halves are hard to tell apart. Not switched on.
+
+### L7: the guard with both forearms, switched on for the session that sees (decision 176; 30 November, 23:31 to 23:41)
+
+Today's guard (`UpdateGuard`, N5's) raises one arm, its hand 30 cm from the face toward the threat: on the film the arm is held out
+to the approaching hand, the owner's "as if it reaches out its hand to greet" (decision 99). `perception.guard_both` (new): both
+forearms stand before the face, each hand 14 cm from it toward the threat, 8 cm to its own side of that line and 3 cm above the face's
+middle, the elbows down, the palms turned to the threat by 0.8 of the way (L3's end aim); the second arm only if nothing else has it
+(a hold of the face or the belly, a palm, a catch, a hand that holds it). A hand that takes hold of a guarding forearm gets it: the second
+arm is let go to it at once, the first with the whole guard. The guard is on only in a session with `-Perception` (with the gaze and the
+anticipation; all three 0 in the files), so the switch in the files changes that session and nothing else: the suite's 291 scenarios
+keep every hash of `l6_on`. Three scenarios of the suite switch the perception on for themselves (`docs/recon/w7/make_l7_suite.py`): a
+hand that comes to 32 cm of the face and stays (`guard_both_raised`: both arms up), the same hand striking through to the face
+(`guard_both_hit`: the body stays up, 143 N·m at most), a second hand that takes hold of the second guarding forearm (`guard_both_held`:
+the arm let go to it, `control.perception.guard_arms_held` 1, new, with `guards_both`); each fails with the switch at 0. On the film
+(`Saved\Films\w7_guard`, a hand coming to 32 cm of the face): today one arm held out at shoulder height toward the hand; with it both
+forearms upright before the face, the hands at its sides. The session that sees replays to its hashes (`Tools\record-replay.ps1
+-Perception`, 12 of 12). Not in it: the head drawn back and the shoulders up (the anticipation draws the head in already); C12's false
+alarms on the owner's recordings (a hand that stops near the face is a false alarm by C12's measure, and raises the guard as before);
+the arbiter does not record the second arm (it waits for a free hand, as every user does). Baseline `l7_guard`, the suite 293 of 294.
