@@ -10769,7 +10769,7 @@ the full stand, of two bodies over 45 cm on seed 1 neither had its feet on the f
 "table" losses are mostly bodies thrown onto the table, which get up on the tabletop on their knees and fall off it). Not measured to
 an effect; left at 0.
 
-*The tabletop, a first look* (22:45 to 23:00; FR-63, decision 146). Pushed sideways toward the table with 200 N·s (`l1_table_side`
+*The tabletop, a first look* (22:41 to 22:47; FR-63, decision 146). Pushed sideways toward the table with 200 N·s (`l1_table_side`
 on the new body, `Saved\Recon\w7\table_side.json`; L5 on), the body now falls onto the tabletop on its chest, the near hand meeting
 the table's edge 0.1 s into the fall and the other hanging over the far side, the head on the tabletop (the body of 29 November
 leant a thigh on the edge and stood: the new body falls at a tilt of 30 degrees). `fall.catch_surface` (built at 0) stops a catching
