@@ -376,6 +376,7 @@ namespace
 		Visitor(FString(TEXT("balance.chosen_step_shift_max_s")), Tuning.Balance.ChosenStepShiftMaxS);
 		Visitor(FString(TEXT("balance.chosen_step_wait_s")), Tuning.Balance.ChosenStepWaitS);
 		Visitor(FString(TEXT("balance.chosen_step_carry")), Tuning.Balance.ChosenStepCarry);
+		Visitor(FString(TEXT("balance.chosen_step_push")), Tuning.Balance.ChosenStepPush);
 		Visitor(FString(TEXT("balance.follow_quick_s")), Tuning.Balance.FollowQuickS);
 		Visitor(FString(TEXT("balance.follow_quick_margin_cm")), Tuning.Balance.FollowQuickMarginCm);
 		Visitor(FString(TEXT("balance.follow_time_s")), Tuning.Balance.FollowTimeS);
@@ -1266,6 +1267,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ChosenStepShiftMaxS, 2.0, TEXT("balance"), TEXT("chosen_step_shift_max_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepWaitS, 2.0, TEXT("balance"), TEXT("chosen_step_wait_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepCarry, 2.0, TEXT("balance"), TEXT("chosen_step_carry"), OutError) ||
+		!CheckRange(Balance.ChosenStepPush, 1.0, TEXT("balance"), TEXT("chosen_step_push"), OutError) ||
 		!CheckRange(Balance.FollowQuickS, 2.0, TEXT("balance"), TEXT("follow_quick_s"), OutError) ||
 		!CheckRange(Balance.FollowQuickMarginCm, 100.0, TEXT("balance"), TEXT("follow_quick_margin_cm"), OutError) ||
 		!CheckRange(Balance.FollowTimeS, 2.0, TEXT("balance"), TEXT("follow_time_s"), OutError) ||

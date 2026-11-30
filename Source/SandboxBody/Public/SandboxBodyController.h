@@ -2357,6 +2357,9 @@ private:
 	FVector ChosenHitNs = FVector::ZeroVector;
 	double ChosenFeltS = -1.0e9;
 	double ChosenStartS = -1.0e9;
+	/** When anything was last felt, and whether the sum's window began a new contact (balance.chosen_step_push). */
+	double ChosenTouchS = -1.0e9;
+	bool bChosenFresh = false;
 	/** When the last blow that asks for a chosen step landed: a second one within reactions.second_blow_within_s, on a body that staggers, fells it. */
 	double LastUpperBlowS = -1.0e9;
 	bool bChosenAsked = false;

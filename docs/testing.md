@@ -9724,6 +9724,40 @@ largest jump is 407 N·m** (`offer_phase_push`, a calf as a third step begins: t
 277 with every scenario but the pull along passing. So the flat hands need either the owner's exception to decision 15 for
 457 N·m, or this rule with them: 407 is under today's 439. For the owner: `docs/recon/window6_plan.md`, row 30.
 
+*The rule's code read by someone who did not write it* (03:52 to 03:58; commit `d6bf0c6`): nothing wrong with the value at 0
+(the swing's ease is set where the swing is, the tilt is the tick's own at all four places a swing begins). With it on: (1)
+nothing bounded the ease by the swing's length, and an ease still under way at the landing would end in one frame: now never
+longer than the swing's first 0.8 (at 250 no step measured here reaches that: the suite's hashes, `step_tilted_eases_in`'s
+among them, are as before); (2) during the ease the leg is solved in a blend with the frame it had at the lift, so a long
+ease aims the foot from where the pelvis was: any rate other than 250 needs the push matrix and the stand again (in the
+tuning's README); (3) a body with no judged tilt (posed from outside) eases as today; (4) a change of `balance.step_ease_s`
+in the middle of a swing now waits for the next swing (nothing does that).
+
+**A shove spread over time, counted whole for the step: built at 0** (`balance.chosen_step_push`; 03:55 to 04:06; with the
+switch at 0 all 278 hashes of `night_tilt`; `Saved\Matrix\push_w6_pushes_on`, `push_w6_pushes_on05`, `Saved\Checks\push1`). The
+gap found above: the chosen step is asked for by the sum of a contact's hits, and a hit is what a frame brings beyond the
+pressure felt so far (`reactions.pressure_s` 0.1), so a shove of 30 N·s over a tenth of a second is a hit of 6 N·s and is
+stood through. With the switch the first window of a new contact (`thresholds.flinch_window_s`, 0.15 s, after as long
+with nothing felt) is counted whole; a hand that has pressed for longer is counted by its hits, as before (a hold is leaned
+into).
+
+| | Today | With `balance.chosen_step_push` 1 |
+| --- | --- | --- |
+| The push matrix, pushes over 0.1 s | fails: 30 N·s into the chest stepped off in 1 direction of 8 | **160 of 160**: in 8 of 8 |
+| The push matrix, pushes over 0.05 s | fails the same row | **160 of 160**: in 8 of 8 |
+| The push matrix of blows; the knockdowns; the stand on three seeds | 160 of 160; 8 of 8; 150 of 150, 143 first | the same figures |
+| The suite | 277 of 278 | 277 of 278; three scenarios with other hashes |
+| The scorecard, quick | 5 within, 11 outside | the same |
+
+The three that change: `legs_phase_hold` (the same events), and `perceive_hand_front` and `fear_threat_rises`, where a scripted
+hand that lands on the face with 7.8 N·s and keeps pushing is now 17.4 N·s into the face in its first window: the body takes
+a step back (two steps, standing 1.3 s later) where today it flinches and stands. That is the switch's meaning in the
+headset: a hand pushed into the chest or the face and held is stepped away from once. A film of two halves, a shove of 30
+N·s over 0.1 s into the chest, the switch off and on (`Saved\Films\w6_push_30\pair.mp4`): left the body sways and stands,
+right it steps back and stands. Scenario `push_chest_30_over_tenth_steps` switches it on for itself (one chosen step, one
+to three steps, standing; no step without the switch, seen to fail): the suite 278 of 279, baseline `night_push`. Not
+switched on: the owner's (row 29).
+
 **The third reading** (the commits `dab87ce` and `7ca9f7b`, 22:53 to 23:07; seven findings; every figure of this section is
 from runs made after them, at 23:10 to 23:16: `Saved\Sweeps\l3_all`, `l3_family`, `l3_suite_palm`, `Saved\Suites\l3_on`).
 (1) The 0.15 s in which a palm's turn is taken out had no owner: the hold's flag was cleared and the arm not yet "being let

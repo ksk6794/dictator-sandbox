@@ -71,8 +71,9 @@ to the falls at a wall); L5 (the sign of a fall as a measure, `control.fall.sign
 with C14 to C17 within their limits on the scorecard's own blows and not beyond them; `fall.turn_side_fall`, `fall.ready`: tried, not
 offered); L6's measure (`control.get_up.first_seconds`); nine scenarios that switch each of these on for themselves or hold the measures
 (the suite 276 of 277, baseline `night_suite`); the suite's largest command jump traced to the start of a step in a tilted body and a
-rule for it at 0 (`balance.step_ease_tilt_deg_per_s`: 352 N*m for 439, and 407 for 457 on the flat hands; the suite 277 of 278, baseline
-`night_tilt`). Thirty rows wait for the owner: `docs/recon/window6_plan.md`, "For the
+rule for it at 0 (`balance.step_ease_tilt_deg_per_s`: 352 N*m for 439, and 407 for 457 on the flat hands); a shove spread over a tenth of a
+second counted whole for L2's step, at 0 (`balance.chosen_step_push`: the matrix of pushes over time then passes decision 96's row; the suite 278 of 279, baseline
+`night_push`). Thirty rows wait for the owner: `docs/recon/window6_plan.md`, "For the
 owner's look".
 **Next: the rest of L3.** A part of it is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,

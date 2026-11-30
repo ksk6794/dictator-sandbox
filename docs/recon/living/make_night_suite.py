@@ -1,7 +1,7 @@
 # Scenarios for what the night of 30 November built behind switches at 0 or as measures: each switches its switch on for itself
 # (console events at 0 s) and expects the behaviour to happen, or runs without the switch and expects it not to; and two that
 # hold the new measures to a figure. So that every suite runs that code while the switches are 0 in the files.
-#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (ten files)
+#   python -I docs\recon\living\make_night_suite.py        writes Scenarios\*.json (eleven files)
 import json, os
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -86,4 +86,9 @@ write('getup_first_second_measured', 12.0, LAID, [],
 write('step_tilted_eases_in', 10.0, BODY, tune('balance.step_ease_tilt_deg_per_s=250') + [impulse(3.0, 'spine_04', FROM_RIGHT, 200)],
       {"fell": True, "end_state": "lying", "max_joint_stretch_cm": 2.0,
        "measures": {"control.pose.command_jump_max_nm": {"max": 300.0}, "control.fall.sign.signs": {"min": 1, "max": 1}}})
-print('written ten scenarios into', OUT)
+# Row 29 (balance.chosen_step_push): a shove of 30 N*s into the chest spread over a tenth of a second is stepped off as a blow
+# of 30 is (without the switch the body stands through it: of such a shove the hit is 6 N*s), and stands.
+write('push_chest_30_over_tenth_steps', 8.0, BODY, tune('balance.chosen_step_push=1') + [dict(impulse(3.0, 'spine_04', FRONT, 30), duration_s=0.1)],
+      {"fell": False, "end_state": "standing", "max_joint_stretch_cm": 2.0,
+       "measures": {"control.chosen_step_count": {"min": 1, "max": 1}, "control.recovery_step_count": {"min": 1, "max": 3}}})
+print('written eleven scenarios into', OUT)

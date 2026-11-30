@@ -438,6 +438,12 @@ struct FSandboxBalanceTuning
 	double ChosenStepShiftMaxS = 0.0;
 	/** While a chosen step's foot travels, the pelvis's goal goes the way of the step by this share of its length (0: the body stays where the blow left it). */
 	double ChosenStepCarry = 0.0;
+	/**
+	 * 1: the chosen step's sum counts the whole of what a new contact brings in its first window (thresholds.flinch_window_s),
+	 * its pressure too: a shove of 30 N*s spread over a tenth of a second is stepped off as a blow of 30 is. 0: the hit alone,
+	 * what each frame brings beyond the pressure felt so far (a shove of 30 N*s over 0.1 s is then a hit of 6).
+	 */
+	double ChosenStepPush = 0.0;
 	/** How long after the blow the chosen step is begun: the time in which a step that is needed is decided (decision_s and a tick or two), so that the needed one comes first. s. */
 	double ChosenStepWaitS = 0.0;
 	/**

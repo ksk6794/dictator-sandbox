@@ -6275,10 +6275,13 @@ void USandboxBodyController::StartSwing(const FSandboxStepRecord& Plan, const TA
 	// in a frame while the leg's strength doubled: the suite's largest jump of a command (439 N*m, a calf, two frames into a
 	// second step). With balance.step_ease_tilt_deg_per_s the ease is as long as the tilt over that rate, when that is longer.
 	// (The tilt is this tick's, measured in UpdateState before the steps; -1 while the body is not judged.)
+	// Never longer than the swing's first 0.8, its earliest landing: an ease still under way as the foot lands would end in
+	// one frame (the landed leg's strength and the settling foot's level take over whole), the jump the rule is for.
 	Swing.EaseS = Limits.StepEaseS;
-	if (Limits.StepEaseTiltDegPerS > 0.0 && LastTiltDeg / Limits.StepEaseTiltDegPerS > Swing.EaseS)
+	const double TiltEaseS = Limits.StepEaseTiltDegPerS > 0.0 ? FMath::Min(LastTiltDeg / Limits.StepEaseTiltDegPerS, 0.8 * DurationS) : 0.0;
+	if (TiltEaseS > Swing.EaseS)
 	{
-		Swing.EaseS = LastTiltDeg / Limits.StepEaseTiltDegPerS;
+		Swing.EaseS = TiltEaseS;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the step begun at %.3f s with the pelvis tilted by %.1f degrees eases in over %.3f s"),
 			ElapsedS, LastTiltDeg, Swing.EaseS);
 	}
@@ -7568,12 +7571,21 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				ChosenHitNs = FVector::ZeroVector;
 				bChosenAsked = false;
 				ChosenStartS = ElapsedS;
+				// The window of a new contact: nothing at all was felt for a window before it.
+				bChosenFresh = ElapsedS - ChosenTouchS > Tuning.Thresholds.FlinchWindowS;
 			}
-			const int32 Place = (HitNs | Felt) > 0.0 ? ChosenStepPlace(FrameBone, FramePointCm, HitNs) : 0;
+			ChosenTouchS = ElapsedS;
+			// balance.chosen_step_push: a new contact's first window is counted whole. A hand's shove brings its impulse over a
+			// tenth of a second, and after its first frame what it brings is felt as pressure: of 30 N*s the hit is 6, and the
+			// body stood through a shove it steps off as a blow. A hand that has been pressing longer than a window is counted by
+			// its hits alone, as before: a hold is leaned into, not stepped away from.
+			const bool bWhole = Tuning.Balance.ChosenStepPush > 0.5 && bChosenFresh;
+			const FVector CountNs = bWhole ? Felt : HitNs;
+			const int32 Place = (CountNs | Felt) > 0.0 ? ChosenStepPlace(FrameBone, FramePointCm, CountNs) : 0;
 			if (Place != 0)
 			{
 				ChosenFeltS = ElapsedS;
-				ChosenHitNs += HitNs;
+				ChosenHitNs += CountNs;
 				const double FromNs = Place == 1 ? Tuning.Balance.ChosenStepFromNs : Tuning.Balance.ChosenStepHeadFromNs;
 				const FVector2D Level(ChosenHitNs.X, ChosenHitNs.Y);
 				const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
