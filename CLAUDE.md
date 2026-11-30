@@ -217,7 +217,7 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
 
 ## Things that have already bitten
 
-The rest of the list is `docs/pitfalls.md`: 253 entries on 30 November 2026 (274 with the 21 below), grouped by area (the
+The rest of the list is `docs/pitfalls.md`: 256 entries on 30 November 2026 (277 with the 21 below), grouped by area (the
 solver; measuring, runs and tests; muscles, poses and the standing body; falls and the get-up; hands, the grab and blows; the
 session, recordings and the headset; PowerShell, scripts and building; assets, the MetaHuman, maps and lighting), each with when
 to read it. The entries below are the ones that spoil a result in any part without a sign; they are here only, and every

@@ -249,6 +249,17 @@ into `CLAUDE.md` instead.
   the thigh's middle, and the journal did not say so until someone who had not written it compared the two matrices cell by cell
   (29 November 2026, night). After a change to a rule of the body, compare the tables' cells with the baseline's, not only the
   verdict line; a pass says what the tool judges, not what moved.
+- **A measure taken at the top of a tick sees a change of state a tick late.** (When a measure times something against a
+  state: a lead, a delay, a first moment; 30 November 2026.) The sign of a fall was looked for first thing in `UpdateState`,
+  which is also where most falls are called: every fall called by the tilt was seen in the next tick, and each lead was 0.011 s
+  long, a third of the 0.03 s it was measuring after a shove. Time against `StateEnteredS`, not against the tick the measure
+  happens to notice in; and say in the journal which of the two a figure is.
+- **A setting found on a tool's own blows is tried on others before it is offered.** (When a tuning is chosen by the scorecard,
+  the knockdowns or the matrix; 30 November 2026.) The catching arms' values that put C15 and C16 within their limits for the
+  first time were found on the scorecard's shove of 4 m/s and blow of 200 N*s. At 5 and 6 m/s one fall in six still had the head
+  at 5 m/s, and at both ends the energy passed its bound. Before a candidate goes on a page: other speeds (`knockdowns.ps1
+  -ShoveMps`), other impulses (`-Impulses`), its neighbours one value at a time, and what else it rests on (it rested on when
+  the fall is called: `thresholds.fall_tilt_deg` 25 for 35 undid it).
 
 ## Muscles, poses and the standing body
 
@@ -680,6 +691,11 @@ into `CLAUDE.md` instead.
   (27 tried on 29 November). A stiffer spine did not lift it either, and made a body that lies half on its side slide 5 to 11 cm
   and lose its rest. Before a motion is designed as a pose on a lying body, work out what each joint has to lift, and try it on a
   body that lies flat on its front, flat on its back and half on a side: a blow's fall forward and a shove's do not lie alike.
+- **The energy a fall "gains" with strong arms is the arms thrown forward, and it peaks before anything touches.** (When
+  arms are made stiffer or faster in a fall; 30 November 2026.) Arms eight times as stiff gained 109 J against a bound of 40,
+  read as muscles pushing the body off the floor; `energy.max_gain_t` put the peak 0.12 s into the fall, 0.12 s before the
+  hands touched. A cap on the arms' torque bounds it (`fall.catch_max_torque_scale` 0.4: 40 J), a softer landing does not.
+  Read when the gain peaks before deciding what it is.
 
 ## Hands, the grab and blows
 
