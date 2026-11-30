@@ -456,6 +456,10 @@ struct FSandboxBalanceTuning
 	double FollowQuickCarriedMps = 0.0;
 	/** The quick follow that catches is set down across the stance within this of the stance's width from the first foot. cm. */
 	double FollowQuickWidthCm = 0.0;
+	/** ...and along the stance no further ahead of the first foot or behind it than this: the catch ends with the feet even. cm. */
+	double FollowQuickForeAftCm = 0.0;
+	/** A slow follow after a chosen step shifts the weight for this long at least before its foot lifts. s. */
+	double FollowShiftMinS = 0.0;
 	/**
 	 * 1: the chosen step's sum counts the whole of what a new contact brings in its first window (thresholds.flinch_window_s),
 	 * its pressure too: a shove of 30 N*s spread over a tenth of a second is stepped off as a blow of 30 is. 0: the hit alone,

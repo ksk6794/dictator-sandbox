@@ -5673,7 +5673,9 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 		// While the quick follow swings, the leg ahead brakes the body (a brake goes by the speed and cannot turn it round)
 		// and does not pull it back toward the stance it left: the anchors have not yet glided to the new support, and
 		// that pull threw the body back 0.1 s into the follow's swing (it stopped and went back at 0.18 m/s, two more steps).
-		const bool bQuickFollowSwing = Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bQuickFollow;
+		// The slow follow after a chosen step too: a body stopped over its front foot by legs that yielded took its weight
+		// shift in 0.011 s, and the pull back toward the stance it had left took it 60 cm back while the follow swung.
+		const bool bQuickFollowSwing = Swing.bActive && StepLog.Num() > 0 && (StepLog.Last().bQuickFollow || (StepLog.Last().bFollow && bFollowAfterChosen));
 		double Hold = (bChosenUnderWay || bQuickFollowSwing) ? Tuning.Balance.ChosenStepHold : 1.0;
 		// And after such a step lands the pull comes back over balance.chosen_step_hold_back_s, as the anchors glide to the
 		// new support. (Back at once as the quick follow came down, the anchor 20 cm behind pulled the body back out of
@@ -6695,7 +6697,14 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 					const FVector2D Offset(CatchTarget.X - SteppedAt.X, CatchTarget.Y - SteppedAt.Y);
 					const double Now = FVector2D::DotProduct(Offset, AcrossDir);
 					const double Kept = FMath::Clamp(Now, WidthCm - Limits.FollowQuickWidthCm, WidthCm + Limits.FollowQuickWidthCm);
-					const FVector2D Moved2 = AcrossDir * (Kept - Now);
+					// And along the stance, fore and aft of the first foot, no more than balance.follow_quick_fore_aft_cm, so
+					// that the catch ends with the feet even (the owner, 30 November 2026: "better that the catch of balance
+					// ends with the feet even"; set where a recovery step would go, the second foot came down 17 cm short of
+					// the first after 40 N*s into the back, and a regrouping step was made two seconds later).
+					const FVector2D AlongDir(-AcrossDir.Y, AcrossDir.X);
+					const double Along = FVector2D::DotProduct(Offset, AlongDir);
+					const double AlongKept = FMath::Clamp(Along, -Limits.FollowQuickForeAftCm, Limits.FollowQuickForeAftCm);
+					const FVector2D Moved2 = AcrossDir * (Kept - Now) + AlongDir * (AlongKept - Along);
 					CatchTarget += FVector(Moved2, 0.0);
 				}
 			}
@@ -6872,6 +6881,14 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// and a pelvis's goal far beyond that foot; out of a deep lunge the body did not get there at all.) A body
 			// that does not get that far keeps its feet where they are.
 			bOver = MarginCm >= Limits.RegroupMarginCm;
+			// Decision 123: a follow after a chosen step shifts the weight for balance.follow_shift_min_s at least. (A body
+			// whose legs yielded to the push came to rest over its front foot with its capture point there for a moment: the
+			// shift was "done" in 0.011 s, the other foot lifted, and the body, its centre of mass still between the feet,
+			// fell toward the lifted foot while it swung: a step of 38 cm back.)
+			if (bOver && Pending.Plan.bFollow && bFollowAfterChosen && Pending.ElapsedS < Limits.FollowShiftMinS - KINDA_SMALL_NUMBER)
+			{
+				bOver = false;
+			}
 			// L2 (balance.regroup_always, and every follow): a step that is needed is not kept waiting by one that is not.
 			// (The body stood two seconds on one foot with the capture point 20 to 35 cm outside its support, waiting
 			// for a weight shift that a wall did not let it make, and fell.)

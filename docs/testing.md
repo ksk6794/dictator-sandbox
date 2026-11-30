@@ -10106,6 +10106,24 @@ the stand on three seeds 150 of 150 with 140 at the first attempt; the grab's pu
 
 Film: `Saved\Films\l2c_back_40\pair.mp4` (the owner's film 3, `au_hit_back_40`, today and the candidate).
 
+**The owner on that film** (https://claude.ai/artifact/7PoxFMQybkLLwNtXVg35HW, 30 November, about 11:00): "better already; but after the
+catch of balance there is a pause and then one more step. Better that the catch ends with the feet even." The step was the
+regrouping step two seconds later: the second foot came down 17 cm short of the first, where a recovery step would go.
+
+| Tried | Found |
+| --- | --- |
+| The second foot within `balance.follow_quick_fore_aft_cm` of the first along the stance (4, 6) | Both feet ahead of a body that barely reached the first one (a first step of 24 to 29 cm): it fell back, a step of 42 cm back |
+| ...with a shorter first step, `balance.chosen_step_cm_per_ns` 0.3 for 0.7 (the step 24 cm for 29 into the back) | Two steps and no regrouping step after 40 N*s into the back; 8, 10 or 12 cm give the same runs, 4 does not |
+| The pull back left off during the slow follow too | The push matrix over 0.1 s broke one cell, 30 N*s into the chest on a diagonal from in front: two steps for balance and a 38 cm step back. The body came to rest over its front foot, its capture point was there for a moment, the follow's weight shift was "done" in 0.011 s, and with its centre of mass between the feet it fell toward the lifted foot |
+| `balance.follow_shift_min_s` 0.15: a slow follow after a chosen step shifts its weight that long at least | That cell two steps; every scenario of L2 two steps |
+
+**The candidate, second form**: as the first with `balance.chosen_step_cm_per_ns` 0.3, `follow_quick_fore_aft_cm` 8,
+`follow_shift_min_s` 0.15 (`Saved\Checks\catch_t4`): the suite 280 of 281; the push matrix of blows 160 of 160, of pushes over 0.1 s
+and 0.05 s 160 of 160 each (`Saved\Matrix\push_catch4_01` and `Saved\Matrix\push_catch4_005`); the knockdowns 8 of 8; the stand on three seeds 150 of
+150, 140 at the first attempt; the grab's pulls 93 of 93; the quick scorecard as `d144_push`. With the files' values all 281 hashes of
+`d144_push`. After 40 N*s into the back: r24 at 0.13 s, the second foot l22 at 0.40 s (0.04 s after the first lands), nothing after.
+Film: `Saved\Films\l2c_back_40b\pair.mp4`.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly

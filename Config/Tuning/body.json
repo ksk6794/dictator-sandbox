@@ -369,6 +369,8 @@
     "follow_quick_catch": 0,
     "follow_quick_carried_mps": 0,
     "follow_quick_width_cm": 4,
+    "follow_quick_fore_aft_cm": 100,
+    "follow_shift_min_s": 0,
     "follow_time_s": 0.5,
     "follow_shift_gain_per_s": 1,
     "regroup_always": 1,
