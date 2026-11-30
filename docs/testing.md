@@ -9441,6 +9441,43 @@ head's blows, 146 N·m and 55 degrees at the trunk's). **Four films of two halve
 tell apart. Not switched on; for the owner the question is the other one, whether a blow from a side moves the head enough
 as it is (`docs/recon/window6_plan.md`, row 27). Not built: the same while getting up (L6's half).
 
+*L4's floor half read by someone who did not write it* (the sixth reading, 01:02 to 01:08; nothing with the switch at 0). Put
+right: a lying flinch was told anew every second frame of one contact, each time with the few N·s of a frame (the sum was set
+back where it was told, and the state does not change as a standing body's does), and a second, weaker hit elsewhere handed
+the first part its strength back in one tick: one contact is one flinch whose sum grows on the clock it began by, and a new
+contact takes a running one's place only if what it asks for is no less. Written down, not changed: the weakening is by
+group (a blow on one covering forearm weakens both arms; a hand that bumps an offered hand weakens the offer), and the give
+arrives in one tick (15 degrees at most, on muscles a cover holds at 0.3 of its strength: C25 is to be read with the switch
+on before it is offered).
+
+**L5, step 1: the sign of a fall before it is called one, measured; it gives a third of a second on a blow and next to nothing
+on a shove by two hands** (30 November, 00:59 to 01:15; nothing acts on it). A fall is called when the pelvis has tilted 35
+degrees or sunk; L5 rests on a moment before that. A run's `series.csv` has five more columns for it (the pelvis's tilt and
+drop as the fall is decided on them, the centre of mass's height, its speed over the floor and downward; read only, all 268
+hashes of `l3_scripts`), and sixteen candidate signs were read from 799 runs that exist (`docs/recon/living/l5_sign.py`: the
+tables' and the suite's). The tilt itself comes late however it is read (a tilt of 15 degrees, or one that will pass 35
+within 0.2 s, is 0.07 to 0.10 s before the fall in the median, with 13 to 28 false alarms in 240 runs that stood). The
+capture point's distance outside the support comes early: a blow moves it at once. Chosen for the measure: 60 cm or more
+outside for 0.03 s while the body flinches or staggers (`fall.sign_outside_cm`, `fall.sign_hold_s`; `control.fall.sign`: the
+signs, each fall's lead, the falls without it, the times the body stood after it; `docs/recon/living/l5_sign_read.py`).
+
+| Runs (today's body, `Saved\Checks\l5_sign`, the suite) | Falls from upright | With the sign before | The sign's lead: median (10th, 90th percentile) | The sign, and the body stood |
+| --- | --- | --- | --- | --- |
+| The knockdowns, 200 N·s into the chest from eight ways | 8 | 8 | 0.34 s (0.09, 0.40) | - |
+| The push matrix, 200 N·s | 19 | 19 | 0.40 s (0.10, 0.86) | 6 of 21 that stood (the pelvis and a thigh, stepped off) |
+| The push matrix, 80, 30 and 10 N·s | 0 | - | - | 1 of 120 |
+| The stand, three seeds and one more (blows drawn hard: the fall is called 0.11 s after the blow in the median) | 160 | 123 | 0.07 s (0.04, 0.12) | 0 |
+| The suite | 54 | 48 | 0.09 s (0.09, 0.36) | 1 |
+| The knockdowns by two hands (fists through the chest at 4 m/s) | 6 | 4 | 0.03 to 0.06 s | - |
+
+At 80 cm no run that stood has the sign and it misses a quarter more of the falls; at 50 cm 25 of 240 stood after it. So
+after a blow the arms can begin a third of a second sooner than today, at the price of one stagger in thirty that is saved
+with the arms made ready for nothing. **The shove by two hands is not answered by it:** the hands press for 0.15 s, the
+capture point grows with them, the fall is called 0.16 to 0.22 s after the first touch and the sign is 0.03 to 0.06 s before
+that; the trunk is on the floor 0.3 s later. That fall, the one the owner called breaking and the plan's worst case, needs
+its time from somewhere else: the push that is felt as it grows, or arms that are fast from the moment the fall is called.
+Step 2 begins there.
+
 **L2's tables on the window's final code** (`Saved\Checks\w6_final`, 22:55, every switch of L3 at 0 as in the files): the push
 matrix 160 of 160 by decision 96's row, the knockdowns 8 of 8 (1.87 s, 14.2 J), the stand on three seeds 150 of 150 with 143 at
 the first attempt, the grab's pulls 93 of 93, the quick scorecard 5 within and 11 outside: as when L2 was switched on.

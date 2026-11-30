@@ -1316,6 +1316,12 @@ the seven falls. "The chair and the table should have moved under such a blow": 
 (`Specs/rooms/getup_room.json`); this part's films at furniture are made in the room whose table and chair have mass
 (`Specs/rooms/movable_room.json`, 30 and 5 kg).
 
+**As built so far (30 November 2026, night; `docs/testing.md`, "L5, step 1"; nothing acts on it).** Step 1, the earlier moment as a measure:
+the capture point 60 cm or more outside the support for 0.03 s while the body flinches or staggers (`fall.sign_outside_cm`, `fall.sign_hold_s`;
+`control.fall.sign`). After a blow of 200 N·s it comes 0.34 to 0.40 s before the fall is called (all 27 falls of the knockdowns and the push
+matrix), and 7 of 141 runs that stood had it. After a shove by two hands it comes 0.03 to 0.06 s before the fall is called, which is 0.16 to 0.22 s
+after the first touch: item 1 does not answer the plan's worst case, and step 2 has to find that time in the felt push or in the arms' speed.
+
 ### L6. The get-up's start
 
 **The owner:** each get-up is good, "but at its start it bends its arms to a right angle at chest level very abruptly, with a jerk:

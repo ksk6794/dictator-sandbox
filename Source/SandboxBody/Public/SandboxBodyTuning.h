@@ -951,6 +951,12 @@ struct FSandboxFallAimTuning
 	 */
 	double Crouch = 0.0;
 	double CrouchBlendS = 0.0;
+	/**
+	 * L5, step 1: the sign of a fall before it is called one, as a measure (nothing acts on it): the capture point SignOutsideCm or
+	 * more outside the support for SignHoldS, while the body flinches or staggers. 0: not measured. cm, s.
+	 */
+	double SignOutsideCm = 0.0;
+	double SignHoldS = 0.0;
 };
 
 /** What the body makes of what moves near it (N5, "perception.*"). Step 1 judges and does nothing with it. */

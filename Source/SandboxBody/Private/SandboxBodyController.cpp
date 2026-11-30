@@ -7889,13 +7889,30 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// L4, on the floor (reactions.lying_flinch): lying, a hit is felt as it is standing: the struck part gives way and its
 			// muscles are weak for a moment, under a cover too. The body does not leave its state for it; what else a hit does to a
 			// lying body (a cover, fear, a get-up put off) is decided where it was.
-			LyingFlinchGroup = FSandboxBodyTuning::GroupOfBone(FrameBone);
-			LyingFlinchBone = FrameBone;
-			LyingFlinchNs = HitImpulseNs;
-			LyingFlinchS = ElapsedS;
-			++LyingFlinches;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while lying, at %.3f s: the struck part gives"), HitImpulseNs.Size(), *FrameBone.ToString(), ElapsedS);
-			HitImpulseNs = FVector::ZeroVector;
+			// One contact is one flinch (the sixth reading: with the sum set back in the frame it was told, a push spread over
+			// frames was a new flinch every second frame, each of a few N*s): while the same contact lasts, its sum grows and
+			// the flinch grows with it, on the clock it began by. A new contact takes the place of one that still recovers
+			// only if what it asks for now is no less (a later, weaker blow does not hand the first part its strength back).
+			const double Full = FMath::Max(Reactions.FlinchPoseFullNs, KINDA_SMALL_NUMBER);
+			const double LeftNow = LyingFlinches > 0 && Reactions.FlinchRecoveryS > 0.0
+				? FMath::Clamp(LyingFlinchNs.Size() / Full, 0.0, 1.0) * FMath::Clamp(1.0 - (ElapsedS - LyingFlinchS) / Reactions.FlinchRecoveryS, 0.0, 1.0) : 0.0;
+			if (HitStartedS == LyingFlinchContactS)
+			{
+				if (HitImpulseNs.Size() > LyingFlinchNs.Size())
+				{
+					LyingFlinchNs = HitImpulseNs;
+				}
+			}
+			else if (FMath::Clamp(HitImpulseNs.Size() / Full, 0.0, 1.0) >= LeftNow)
+			{
+				LyingFlinchGroup = FSandboxBodyTuning::GroupOfBone(FrameBone);
+				LyingFlinchBone = FrameBone;
+				LyingFlinchNs = HitImpulseNs;
+				LyingFlinchS = ElapsedS;
+				LyingFlinchContactS = HitStartedS;
+				++LyingFlinches;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while lying, at %.3f s: the struck part gives"), HitImpulseNs.Size(), *FrameBone.ToString(), ElapsedS);
+			}
 		}
 	}
 
@@ -7967,8 +7984,55 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 	FrameBoneImpulseNs = 0.0;
 }
 
+void USandboxBodyController::MeasureFallSign(float DeltaTime)
+{
+	// L5, step 1: read only. The sign is looked for while the body flinches or staggers; what it was a sign of is told by the state
+	// the body is in once it does neither: falling (the sign came before the fall was called, by so long) or standing (it stood).
+	const FSandboxFallAimTuning& Limits = Tuning.FallAim;
+	if (Limits.SignOutsideCm <= 0.0)
+	{
+		return;
+	}
+	const bool bUp = State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+	if (bUp)
+	{
+		const bool bOut = Balance.bValid && Balance.IsSupported() && Balance.CaptureMarginCm <= -Limits.SignOutsideCm;
+		FallSignHeldS = bOut ? FallSignHeldS + DeltaTime : 0.0;
+		if (FallSignS < 0.0 && bOut && FallSignHeldS >= Limits.SignHoldS - KINDA_SMALL_NUMBER)
+		{
+			FallSignS = ElapsedS;
+			++FallSignView.Signs;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a sign of a fall at %.3f s: the capture point %.1f cm outside the support for %.2f s"),
+				ElapsedS, -Balance.CaptureMarginCm, FallSignHeldS);
+		}
+	}
+	else
+	{
+		FallSignHeldS = 0.0;
+		if (State == ESandboxBodyState::Falling && bFallSignWasUp)
+		{
+			if (FallSignS >= 0.0)
+			{
+				FallSignView.LeadS.Add(ElapsedS - FallSignS);
+			}
+			else
+			{
+				++FallSignView.FallsWithout;
+			}
+			FallSignS = -1.0;
+		}
+		else if (FallSignS >= 0.0 && State == ESandboxBodyState::Standing)
+		{
+			++FallSignView.Stood;
+			FallSignS = -1.0;
+		}
+	}
+	bFallSignWasUp = bUp;
+}
+
 void USandboxBodyController::UpdateState(float DeltaTime)
 {
+	MeasureFallSign(DeltaTime);
 	// A body whose pose is asked for from outside (SetClipPose) does not judge its balance, by the capture point or
 	// by its posture: it cannot step for it, the pose may be one of lying down, and whoever asks for it holds the body.
 	// (Carried through a get-up by its pelvis, it took itself for fallen as the pelvis was laid down, and hung limp.)
@@ -8072,6 +8136,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		StepChosen.bPending = false;
 	}
 
+	LastTiltDeg = -1.0;
 	if (bJudged && IsUpright())
 	{
 		// Whatever the capture point says, the posture itself can give way: the legs fold (the pelvis sinks) or
@@ -8087,6 +8152,8 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			// How far the direction that pointed up when standing has turned away from up.
 			const FVector Up = Now.GetRotation().RotateVector(Pelvis->Target.GetRotation().UnrotateVector(FVector::UpVector));
 			const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Z, -1.0, 1.0)));
+			LastTiltDeg = TiltDeg;
+			LastDropCm = DropCm;
 
 			const FSandboxThresholdTuning& Limits = Tuning.Thresholds;
 			// R4, decision 11 (thresholds.fall_tilt_by_pose): judged against the pose asked of the muscles, a body asked to double over may

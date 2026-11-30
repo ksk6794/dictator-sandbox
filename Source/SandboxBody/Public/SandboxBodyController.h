@@ -920,6 +920,18 @@ public:
 	const FSandboxAuthority& GetAuthority() const { return Authority; }
 	/** R3: the way and the time of the fall under way (invalid when not Falling), and when the trunk first met the floor in it (below 0: not yet). */
 	const FSandboxFallSense& GetFallSense() const { return FallSense; }
+	/**
+	 * L5, step 1 (fall.sign_outside_cm): the sign of a fall before it is called one, as measured: how many times it came, for each
+	 * fall it came before by how long (s), how many falls from upright came without it, and how many times the body stood after it.
+	 */
+	struct FFallSignView
+	{
+		int32 Signs = 0;
+		TArray<double> LeadS;
+		int32 FallsWithout = 0;
+		int32 Stood = 0;
+	};
+	const FFallSignView& GetFallSignView() const { return FallSignView; }
 	double GetTrunkTouchedS() const { return TrunkTouchedS; }
 	/** R3 (items a to f): how many falls R3 has run, whether the last one curled, which side it turned to (1 left, -1 right, 0 none). */
 	int32 GetFallRunCount() const { return FallRun.Count; }
@@ -974,6 +986,13 @@ public:
 	bool IsStepNeeded() const { return bStepNeeded; }
 	/** The capture point's margin to the support that the last decision was made on, cm; positive inside. */
 	double GetDecisionMarginCm() const { return LastDecisionMarginCm; }
+	/**
+	 * What the fall is decided on, as last read while the body was upright and judged: how far the pelvis has tilted from upright
+	 * (degrees; -1 while it is not judged: falling, lying, getting up) and how far it is below the height its stance holds it at
+	 * (cm). Read only: a run writes them frame by frame (L5, step 1: a sign of a fall before it is called one).
+	 */
+	double GetPelvisTiltDeg() const { return LastTiltDeg; }
+	double GetPelvisDropCm() const { return LastDropCm; }
 	/** How many times a foot was planted anew, its assist anchor moved to where it landed. */
 	int32 GetReplantCount() const { return ReplantCount; }
 
@@ -1070,6 +1089,14 @@ private:
 	double LostS = 0.0;
 	bool bStepNeeded = false;
 	double LastDecisionMarginCm = 0.0;
+	double LastTiltDeg = -1.0;
+	double LastDropCm = 0.0;
+	/** L5, step 1: the sign's measure, how long the capture point has been that far out, when the sign that waits for its end came, and whether the body flinched or staggered in the tick before. */
+	FFallSignView FallSignView;
+	double FallSignHeldS = 0.0;
+	double FallSignS = -1.0;
+	bool bFallSignWasUp = false;
+	void MeasureFallSign(float DeltaTime);
 	/** Stagger: how long the centre of mass has been over the support with the capture point within reach of the ankles. */
 	double RecoveredS = 0.0;
 	/** Stagger: how long the body has been at rest on both feet with its centre of mass and capture point off the support that touches. */
@@ -2391,6 +2418,8 @@ private:
 	 * once more).
 	 */
 	double LyingFlinchS = -1.0e9;
+	/** When the contact began that the lying flinch was told of (HitStartedS then): one contact is one flinch, however many frames it lasts. */
+	double LyingFlinchContactS = -1.0e9;
 	ESandboxMuscleGroup LyingFlinchGroup = ESandboxMuscleGroup::Spine;
 	FName LyingFlinchBone;
 	FVector LyingFlinchNs = FVector::ZeroVector;

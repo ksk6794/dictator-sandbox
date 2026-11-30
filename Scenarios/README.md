@@ -591,7 +591,11 @@ reported apart (`spawn_world_cm`, `spawn_self_cm`). Boxes, capsules and spheres 
 kinetic and gravitational energy, the body's speed as a whole, both margins, both penetrations, the
 assist's force share, the fastest joint of that frame with its speed, and last `decision_margin_cm`, the margin
 the controller decides on (the capture point against the whole sole of every foot the floor touches; the two
-margins before it are against the part of the soles that touches). The joint speed is the relative
+margins before it are against the part of the soles that touches); and after it, since 30 November 2026, what the fall is decided
+on and the centre of mass: `pelvis_tilt_deg` and `pelvis_drop_cm` (empty while the body is not judged: falling, lying, getting up),
+`com_height_cm` over the support, `com_speed_mps` over the floor and `com_down_mps`. `control.fall.sign` is the sign of a fall before it
+is called one, as measured (`fall.sign_outside_cm`): `signs`, `lead_s` (for each fall from upright that it came before, by how long),
+`falls_without` and `stood` (the body stood after it). The joint speed is the relative
 angular velocity of the two bodies at the end of the frame: a peak in one frame that is gone in the next is
 a snap of one substep, not a body that is flying apart.
 

@@ -1325,13 +1325,15 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 
 		if (Series.IsEmpty())
 		{
-			Series = TEXT("t,state,feet,foot_left_n,foot_right_n,kinetic_j,potential_j,rms_speed_mps,rms_angular_speed_rads,com_margin_cm,capture_margin_cm,penetration_world_cm,penetration_self_cm,assist_force_share,fastest_joint_rads,fastest_joint,decision_margin_cm\n");
+			Series = TEXT("t,state,feet,foot_left_n,foot_right_n,kinetic_j,potential_j,rms_speed_mps,rms_angular_speed_rads,com_margin_cm,capture_margin_cm,penetration_world_cm,penetration_self_cm,assist_force_share,fastest_joint_rads,fastest_joint,decision_margin_cm,pelvis_tilt_deg,pelvis_drop_cm,com_height_cm,com_speed_mps,com_down_mps\n");
 		}
 		const auto Optional = [](bool bHave, double Value, int32 Digits) { return bHave ? FString::Printf(TEXT("%.*f"), Digits, Value) : FString(); };
 		// The last column is the margin the controller decides on (the whole sole of every foot the floor touches),
 		// beside the two measured on the part of the soles that touches: a body can be inside the one and outside the
 		// other, and what it then does is read off these three.
-		Series += FString::Printf(TEXT("%.4f,%s,%s,%s,%s,%.3f,%.3f,%.4f,%.4f,%s,%s,%.3f,%.3f,%s,%.2f,%s,%s\n"),
+		// (The last five, L5's step 1: what the fall is decided on, the pelvis's tilt and its drop while the body is upright, and the
+		// centre of mass over its support: its height, its speed over the floor and its speed downward.)
+		Series += FString::Printf(TEXT("%.4f,%s,%s,%s,%s,%.3f,%.3f,%.4f,%.4f,%s,%s,%.3f,%.3f,%s,%.2f,%s,%s,%s,%s,%s,%s,%s\n"),
 			(FrameIndex + 1) * FixedDt,
 			Controller ? FSandboxBodyTuning::StateName(State) : TEXT("passive"),
 			*Optional(Balance.bValid, Balance.StandingFeet.Num(), 0),
@@ -1343,7 +1345,12 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			Penetration.WorldCm, Penetration.SelfCm,
 			*Optional(Controller != nullptr, Controller ? Controller->GetAssistLoad().ForceShare : 0.0, 4),
 			JointSpeed, FrameFastestJoint.IsNone() ? TEXT("") : *FrameFastestJoint.ToString(),
-			*Optional(Controller != nullptr && Balance.bValid, Controller ? Controller->GetDecisionMarginCm() : 0.0, 2));
+			*Optional(Controller != nullptr && Balance.bValid, Controller ? Controller->GetDecisionMarginCm() : 0.0, 2),
+			*Optional(Controller != nullptr && Controller->GetPelvisTiltDeg() >= 0.0, Controller ? Controller->GetPelvisTiltDeg() : 0.0, 2),
+			*Optional(Controller != nullptr && Controller->GetPelvisTiltDeg() >= 0.0, Controller ? Controller->GetPelvisDropCm() : 0.0, 2),
+			*Optional(Balance.bValid, Balance.CenterOfMass.Z - Balance.SupportHeightCm, 2),
+			*Optional(Balance.bValid, FVector2D(Balance.Velocity.X, Balance.Velocity.Y).Size() * 0.01, 3),
+			*Optional(Balance.bValid, -Balance.Velocity.Z * 0.01, 3));
 	}
 
 	if (Spec.bSimulate && !bSawNaN)
@@ -3837,6 +3844,21 @@ void UScenarioRunnerSubsystem::Finish()
 			SenseJson->SetField(TEXT("went_cm"), bMet ? Number(WentCm.Size()) : Null());
 			SenseJson->SetField(TEXT("way_error_deg"), bWays ? Number(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector2D::DotProduct(FallSenseWay, Went), -1.0, 1.0)))) : Null());
 			FallJson->SetObjectField(TEXT("sense"), SenseJson);
+		}
+		// L5, step 1 (fall.sign_outside_cm): the sign of a fall before it is called one, as measured.
+		{
+			const USandboxBodyController::FFallSignView& Sign = Controller->GetFallSignView();
+			const TSharedRef<FJsonObject> SignJson = MakeShared<FJsonObject>();
+			SignJson->SetNumberField(TEXT("signs"), Sign.Signs);
+			TArray<TSharedPtr<FJsonValue>> Leads;
+			for (const double Lead : Sign.LeadS)
+			{
+				Leads.Add(Number(Lead));
+			}
+			SignJson->SetArrayField(TEXT("lead_s"), Leads);
+			SignJson->SetNumberField(TEXT("falls_without"), Sign.FallsWithout);
+			SignJson->SetNumberField(TEXT("stood"), Sign.Stood);
+			FallJson->SetObjectField(TEXT("sign"), SignJson);
 		}
 		// R3 (items a to f, docs/recon/r3_plan.md): what the controller's last fall run did, when one ran (read only).
 		if (Controller->GetFallRunCount() > 0)

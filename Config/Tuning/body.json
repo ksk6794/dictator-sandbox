@@ -241,7 +241,9 @@
     "palms": 0,
     "palm_share": 0.6,
     "crouch": 1,
-    "crouch_blend_s": 0.15
+    "crouch_blend_s": 0.15,
+    "sign_outside_cm": 60,
+    "sign_hold_s": 0.03
   },
   "tone": {
     "limp": { "spine": { "stiffness": 1, "damping": 1 }, "neck": { "stiffness": 1, "damping": 1 }, "arms": { "stiffness": 1, "damping": 1 }, "legs": { "stiffness": 1, "damping": 1 }, "toes": { "stiffness": 1, "damping": 1 } },

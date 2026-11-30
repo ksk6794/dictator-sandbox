@@ -164,6 +164,11 @@ muscles while standing; a hit, a push and a grab of the holding arm while the ha
   foot at once on 29 November: it left the body behind its only foot).
 - 00:54 to 00:58 all twelve films of L3 rendered again on the final code (the flat hand's weight changed their right halves:
   the figures read from the films' own runs are the trials') and L4's two films put after them; the page published (version 8).
+- 00:59 to 01:15 the tables on today's body at the night's code (`Saved\Checks\w6_night`: the matrix 160 of 160, the knockdowns
+  8 of 8, the stand on three seeds 150 of 150 with 143 at the first attempt, the pulls 93 of 93: as at 22:55). The sixth
+  independent reading (L4's floor half): one finding put right. L5's step 1: the sign of a fall measured (`control.fall.sign`,
+  five more columns of `series.csv`): a third of a second before the fall is called after a blow, next to nothing after a
+  shove by two hands.
 
 ## For the owner's look
 
