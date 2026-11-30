@@ -371,7 +371,7 @@
     "follow_quick_width_cm": 4,
     "follow_quick_fore_aft_cm": 8,
     "follow_shift_min_s": 0.15,
-    "chosen_step_again": 0,
+    "chosen_step_again": 1,
     "follow_time_s": 0.5,
     "follow_shift_gain_per_s": 1,
     "regroup_always": 1,

@@ -10162,6 +10162,8 @@ first attempt); the grab's pulls 93 of 93. Tried and taken out on the way: the f
 body's speed (with the blows 0.55 s apart, seven steps). Film: `Saved\Films\l2c_two_chest\pair.mp4` (the owner's film 5,
 `l1_two_chest`, the files and the switch).
 
+**Switched on by the owner's yes (decision 149)**: the same check set and both matrices of pushes over time as with the switch above; `legs_two_chest_stands` alone other than `d148_catch`. Baseline `d149_two`.
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
