@@ -10222,6 +10222,21 @@ regrouping step, which is a stagger; and every step of L2), all passing; the pus
 the knockdowns 8 of 8; the stand on three seeds 150 of 150 with 141 at the first attempt; the grab's pulls 93 of 93; the quick
 scorecard as `d149_two`. Film: `Saved\Films\l2c_thigh_upright\pair.mp4` (the owner's film 6, `au_hit_thigh_front_60`).
 
+**Switched on at 0.25 (decision 152)**, by the owner's word that the stance comes back much faster and looks better; the same check set
+and both matrices of pushes over time pass, 161 scenarios other than `d149_two`; baseline `d152_settle`. The lean that is left (the
+owner: "better that such a lean did not arise without support"): on the film the whole body leans forward from the ankles, the knees a
+little bent, once the step back has landed. Tried with the rule on (`Saved\Sweeps\upright3`, `upright4`):
+
+| | Thigh, 60 | Shin, 59 | Chest, 80 | Chest, 30 | Wall, 200 |
+| --- | --- | --- | --- | --- | --- |
+| The rule alone: back within 0.5 cm, after the blow | 2.5 s | 2.5 s | 0.7 s | 1.9 s | 3.9 s |
+| `balance.stance_follow` 0.8 (the pull back toward the stance less) | 1.7 s | 2.4 s | 5.3 s | 1.9 s | 2.6 s |
+| `balance.stance_follow` 1 | never; seven steps | 1.7 s, fails its stance | 3.6 s, fails | 0.9 s | 1.4 s |
+| `balance.hip_deg_per_cm` 0 (no hip strategy) | 2.4 s | 3.1 s | 3.2 s | 2.0 s, fails its counts | 2.9 s |
+| `balance.ankle_max_deg` 4 for 8 | 2.4 s | 1.6 s | 2.4 s | 1.7 s (3.9 cm low at 1.5 s) | 1.4 s |
+| `balance.ankle_max_deg` 2 | 1.4 s | 2.2 s | 2.0 s | 4.6 s, nine steps | 6.5 s, seven steps |
+| `balance.ankle_gain` 0.5 for 1 | 1.7 s | 1.6 s | 0.7 s | 2.0 s | 1.5 s |
+
 ## Known behaviour of the stock mannequin
 
 - **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
