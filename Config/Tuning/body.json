@@ -499,7 +499,7 @@
     "match_given_up_cm": 20,
     "match_late_cm_per_s": 40,
     "roll": 1,
-    "roll_side_deg": 50,
+    "roll_side_deg": 60,
     "roll_done_deg": 45,
     "roll_s": 2.0,
     "roll_way": 0,

@@ -10873,3 +10873,16 @@ toward the wall with 200 N·s the body now has its catch, its arm meets the wall
 `fall_hurt_wall_side`, now has 280 N·s (the palm on the head 1.86 s), and the blow of 200 N·s is a scenario of its own,
 `fall_wall_side_braces` (`docs/recon/w7/wall_side_scenarios.py`). Every table again (`Saved\Checks\w7_fix`): the suite 294 of 295,
 the matrix 160 of 160, the knockdowns 8 of 8, the stand 149 of 150 and 135 at the first attempt, the pulls 93 of 93; C25 402 N·m.
+
+**L6: a body that is nearly on its back or its front gets up without a roll** (decision 177; 1 December, 00:02 to 00:11; baseline
+`l6_roll60`). Most rolls are over in a third of a second: the body lay between 50 and 60 degrees from level and `getup.roll_side_deg`
+(50) sent it into the roll's whole pose (the thigh at 90 degrees, the knee at 100, the upper arm at 90) to turn it ten degrees, and that
+pose's flick is the jerk the stand's rolled get-ups have. With the threshold at 60 such a body gets up by its clip, gathered part by part
+(decision 175). On six seeds (`Saved\Matrix\getup_seeds\w7_rs60`, `w7_rs60_456`, against `checks_w7_l6on` and `w7_l6on456`): 276 first
+attempts of 300 for 273, 12.0% of attempts given up for 13.3%; the get-ups with a roll 129 of 327 for 184 of 332; over all get-ups a
+hand's largest change of velocity in the first 1.2 s 36 and 47 m/s² in the median for 65 and 73, a foot's 38 and 43 for 52 and 58. At
+70 degrees: 275 and 13.1%, the hand's change 32 and 39. Every table with 60 in the files (`Saved\Checks\w7_rs60`): the suite 294 of 295,
+the matrix 160 of 160, the knockdowns 8 of 8, the stand 149 of 150 and 136 at the first attempt, the pulls 93 of 93; C25 402 N·m. On the
+film (`Saved\Films\w7_rs60`, a body laid at 53 degrees on its front and right side): today the near knee is snatched up toward the
+chest as it rolls, with 60 the body goes to its hands and knees without that. Against `w7_fix` nine scenarios moved, each a get-up of a
+body lying between 50 and 60 degrees: command_give_hand_rolling effector_shove_knockdown_gets_up fall_hurt_wall_forward getup_drag_ankles_rise getup_drag_wrists_crouch getup_laid_front_left getup_laid_front_right getup_left getup_right .

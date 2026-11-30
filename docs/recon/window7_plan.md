@@ -112,3 +112,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 23:02 to 23:28 the roll's start (`getup.start_order_roll`, three roll poses by tuning) and L4's half while getting up (`getup.hit_frees_part`, `reactions.rising_flinch`): built, measured, nothing on (the films small, one scenario fails with L4).
 - 23:31 to 23:41 L7: `perception.guard_both` built, three scenarios, on in the files (decision 176; it acts only in a session with -Perception), baseline `l7_guard`.
 - 23:43 to 00:02 the window's code read by an independent agent: nine findings put right; with the ready phase judged by the state the body braces on the wall it is struck toward (200 N*s) and stays up; FR-62's wall-side scenario at 280; every table; baseline `w7_fix`.
+- 00:02 to 00:11 the roll threshold 60 for 50 (decision 177): fewer rolls, the stand's jerk about halved, attempts as today; every table; baseline `l6_roll60`.
