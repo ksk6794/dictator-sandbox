@@ -9677,7 +9677,7 @@ two frames into the second step of a body felled from a side. Switched one thing
 | One change | The largest jump | And |
 | --- | --- | --- |
 | The files | 439 N·m, the calf at 3.322 s; the knee's target goes 22 degrees in that frame | |
-| `balance.step_ease_s` 0.1 for 0.05 | 227 N·m | 0.2: 149 |
+| `balance.step_ease_s` 0.1 for 0.05 | 227 N·m | 0.2: 149 in the side fall (251 in `getup_left`, at another moment of its run) |
 | `balance.swing_stiffness_scale` 1 for 2 | 312 N·m | |
 | `balance.swing_damping_scale` 1 for 2 | 240 N·m | both at 1: 273 |
 
@@ -9686,7 +9686,7 @@ smooth step: a third of the way in one frame) while the leg's strength doubles o
 tilted by 21 degrees and going down the two frames are far apart, and the knee's target goes 22 degrees in a frame. Three remedies
 tried, each alone:
 
-1. *Every step eased over 0.1 s* (`balance.step_ease_s`; `Saved\Checks\ease01`): the jump goes and the balance with it. Nine more
+1. *Every step eased over 0.1 s* (`balance.step_ease_s`; `Saved\Checks\ease01`): the jump goes and the balance with it. Ten more
    scenarios of the suite fail (bodies that should stand fall: `strike_punch_torso`, `push_thigh_200_stumbles`,
    `legs_chest_80_stays` steps three times), the knockdowns 6 of 8, and the suite's largest jump is 433 N·m elsewhere. No.
 2. *A step begun after the sign of a fall eased over 0.15 s* (built, tried, taken out; `Saved\Checks\sign015`): the suite's
@@ -9800,8 +9800,8 @@ a start the get-up's own rule gives up at its first tick should not be begun (it
 **Looked at next, 05:02 to 05:07, and it is not the matcher's choice.** A switch was built for it (the matcher passing every start
 that lays the clip's pelvis beyond `getup.lost_cm` and taking the cheapest within), run on six seeds, and changed nothing:
 in all ten such attempts every start the matcher may choose is beyond reach. Those bodies hang over the table, the trunk on the tabletop and the feet on the floor (filmed: `Saved\Films\w6_on_the_table\film.mp4`, the stand's trial 37 of seed 3, nine seconds so before it slides off, lies and gets up): their centre
-of mass is 72 to 95 cm over the floor as the attempt is given up (14 cm for a body on the bare floor), in three trials of
-the stand's eight at the table on each seed (the stand's trials 35, 37 and 40). A clip is laid on the floor (or on what the
+of mass is 72 to 95 cm over the floor as the attempt is given up (14 cm for a body on the bare floor): on seeds 1 to 3 in three falls of 150, one a seed
+(trials 40, 35 and 37), on seeds 4 to 6 in four (two of seed 4, two of seed 5, none of seed 6): ten of the twenty attempts given up on six seeds, six of the seven bodies with their feet on the floor and one lying up on the table. On today's body such a body is given up at most four times before it slides off (the ten times in one run above were the trial's first run). A clip is laid on the floor (or on what the
 pelvis lies on, `getup.fit_surface`), no start of it has a body bent over a tabletop, and the attempt is given up until
 the body has slid off, which the let-go layer's motion helps by chance. The switch is taken out again (nothing of it is in
 the code). What a person does there is push off the tabletop with the hands and stand: M4's support from a thing and FR-63, not L6. For the
@@ -9812,7 +9812,7 @@ begins a tenth of a second before the get-up). Scenario `getup_start_part_by_par
 standing, a hand's 13.5 cm in the first 0.3 s held under 20 (30.4 without the switch, seen to fail): the suite 279 of 280,
 baseline `night_order`. The table's figures are the final code's (after the reading below; the first table had 87 under the
 press for 95 and 142 and 141 first attempts, on the code before it). Not in the trial: the start from a side and the roll's (step 3), a bound on each hand's and foot's
-speed, the clip's clock waiting for the gathering. Not switched on: the owner's (row 31).
+speed, the clip's clock waiting for the gathering. A caution a reader added: the arms cross from 0.09 to 0.45 s, so a hand's travel in the first 0.3 s falls partly by construction, and no figure here measures the jerk itself: only the films settle it. Not switched on: the owner's (row 31).
 
 *Its code read by someone who did not write it* (04:40 to 04:44; commit `2fbcd5c`; put right by 05:01). With the switch at 0
 nothing changes. With it on: (1) a real defect: an attempt given up in the middle of the start switched every bone from
