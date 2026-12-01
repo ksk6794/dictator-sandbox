@@ -11203,3 +11203,28 @@ clip has it; one clip attempt is given up by the stand's still hand on the head,
 with movable furniture round every fall on the floor (`-PropsFile Tools\stand_furniture_props.json -Only floor -Floor 50`, seeds 1 and
 2) 0 of 38, 100 of 100 standing at the first attempt. So a roll given up by the head is this one scenario, and its cause is a still thing
 pressing on the head, which is decision 199's rule (a hit judged by the speed of what comes at the body), not the neck's hold or the floor.
+
+**Decision 199: a hit judged by the speed of what comes at the body** (1 December 2026, evening; `reactions.hit_by_speed`, built at
+0; decision 205 took decision 198's case, the table resting on the head, into it). Measured first, with a log line of every contact on a
+body that lies or gets up (taken out after): on the stand held by one hand (seeds 1 to 3, the code of `d197_twitch`, 136 of 150 end
+standing, 35 at the first attempt) 22 attempts are given up to cover the struck place, 15 the head (10.0 to 10.6 N·s for the bound of 10)
+and 7 the trunk (40.0 to 40.3 for 40), and in every one the stand's hand came at the body at 0.07 m/s or less (it held the chest, let go
+and stays where it was); the other 111 attempts given up there are the pelvis lost by the clip with no hit before it, the hold doing what
+it is for. Pressed by 300 N nothing is a hit at all (the press is the scenario's force, not a contact): decision 196's cost there, 121
+stood while pressed for 138, is the slower rate's, not the head's. A contact's own report comes after the solve: a fist that struck a
+lying belly (`palm_fist_lying_belly`, 43 N·s) reads -0.23 to 0.14 m/s along its push from its second frame, as slow as the still hand,
+so the rule takes each thing's velocity as the step begins (a scene query of the simulated things within `hit_seen_margin_cm` of the
+body's bounds), and one contact keeps the share it began with for the flinch's window (`thresholds.flinch_window_s`), as one contact is
+one hit; the fist and the kick into the lying belly, the throws while rising and the offered hand then keep every hash. The share of a
+contact that is a hit: none at `hit_none_mps` 0.5 or slower, all from `hit_full_mps`, graded between; a scripted impulse is all hit. At
+1.5 for the full share `grab_palm_lift_arm` fell (a palm that comes at 0.84 m/s to take the forearm, half a hit, and six steps after
+the lift), at 1.0, 0.6 and with 0.3 to 1.0 it stands: it stands on an edge of the rule's grading, and 1.0 is taken. At 0 the suite keeps
+every hash of `d197_twitch` (302 of 302), 68 unit tests. On (`Saved\Suites\d199_on10`): the suite 301 of 302, 12 scenarios moved, each
+by fewer or smaller hits from slow contacts (`body_walks_into_npc_slow` three hits to none, the player's body walking in slowly;
+`effector_hold_chest`, `getup_gather_hold`, `getup_phase_rise_hold`, `getup_phase_sit_hold`, `grab_two_hands_one_arm` a hand that holds
+or takes hold; `effector_push_chest_falls` and `_steps`, `getup_held`, `grab_palm_lift_arm`, `guard_both_hit` the same hits a frame
+later or a little smaller; `room_movable_fall_gets_up` the table). Held by one hand on three seeds 147 of 150 end standing (136), 39 at
+the first attempt (35), no attempt given up to cover (22); pressed by 300 N as before (148, 105, 121 stood while pressed);
+`room_movable_fall_gets_up` stands at 13.7 s (44.7): its fall differs from the first contact with the still table (the thigh into its
+edge, 44.6 N·s, no hit now), and the body lies beside the upturned table, not under it. Two film pairs (`docs/recon/w8/build_d199_page.py`):
+https://claude.ai/artifact/CNeooF29m6qyFBH7vi8NbM.
