@@ -1,0 +1,1 @@
+fall.catch=0,fall.arm_curve=0,fall.head=0,fall.palms=0,fall.turn=0,fall.turn_side_fall=0,fall.ready=0,fall.plain_falls=0,fall.turn_head=0,fall.catch_max_torque_scale=1,getup.start_order=0,getup.ease_s=0.6,getup.start_order_s=0.6,getup.roll_side_deg=50,getup.over_surface=0

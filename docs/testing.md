@@ -10965,3 +10965,8 @@ a get-up since it became the gathering. Three now (`docs/recon/w7/make_gather_su
 stands), `getup_gather_push` (the same over 0.5 s: one attempt, stands), `getup_gather_hold` (a hand takes hold of the left forearm at 6.0 s
 for 1.2 s: the arm yields, held 0.26 s while led, stands). All three end standing; the largest command jump 148 N·m. Baseline `w7_gather`,
 the suite 298 of 299.
+
+*The pressed and the held stands with the window's switches, and without them* (01:18 to 01:31; `Saved\Matrix\getup_seeds\w7_press`,
+`w7_hold1`, `w7_hold2`, and `_off` with the window's switches put back, `docs/recon/w7/before_window.txt`): pressed with 300 N, 145 of
+150 end standing either way, 87 at the first attempt for 81; held by one hand, 147 for 146, 38 at the first attempt for 25; by two hands,
+143 for 144, 2 for 1. The window costs these stands nothing.
