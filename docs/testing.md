@@ -11021,3 +11021,11 @@ attempt, 10.8% and 6.3% given up, one body fewer standing on seeds 4 to 6: no ga
 *And the second hand once the first has touched* (02:23 to 02:24): letting an arm that has not begun its catch begin it after the other
 hand's touch, while the trunk has not (a switch tried and taken out again): no change on the side falls of 160 and 200 N·s; the near hand
 touches 0.03 s before the trunk, so there is no time left by then.
+
+**L7: C12 on the owner's recordings** (02:24 to 02:26; L7's gate for the perception in the files). The owner's 29 recordings of the
+headset sessions of 29 November (31 minutes of play) replayed on the new body with the perception switched on (the gaze, the anticipation,
+the guard; `Saved\Recon\w7\rec`, `Saved\Sweeps\w7_rec`): 341 threats seen, of them **127 false alarms** (no contact within a second; 143
+with today's one-armed guard), 140 guards raised (126 with both forearms), 174 anticipations; every replay ends without an error, the
+largest command jump 421 N·m (441 with the one-armed guard, over decision 15's bound). C12's proposed limit is none: the player's hands
+come near the face without striking two times in five. So the perception stays on in a session with `-Perception` only, as decision 176
+says; what tells a hand that comes to strike from one that comes near is C12's own work, before the files.
