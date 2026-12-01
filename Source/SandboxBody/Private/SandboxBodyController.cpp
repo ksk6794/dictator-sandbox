@@ -5576,6 +5576,12 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			FSandboxCarry::ChainHolds(Carry.GetParents(), Index, FMath::RoundToInt32(Limits.HoldChain), Hold.ForceN / Limits.HoldChainFullN, Held);
 			HeldN += Hold.ForceN;
 		}
+		// L4 (getup.hit_frees_part): a part a hand holds is the hold's to answer (above), not the hit's: the hand that struck it as it
+		// took hold does not leave it without the pull.
+		if (Index != INDEX_NONE && CarryHitFree.IsValidIndex(Index))
+		{
+			CarryHitFree[Index] = 1.0;
+		}
 	}
 	// What every body keeps at most, in a chain or not (getup.hold_rest_full_n; 0: the rest is led whole).
 	const double RestKept = Limits.HoldRestFullN > 0.0 ? 1.0 - FMath::Clamp(HeldN / Limits.HoldRestFullN, 0.0, 1.0) : 1.0;

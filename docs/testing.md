@@ -11004,3 +11004,10 @@ the tabletop, falls off it and gets up from the floor; with it its legs come dow
 for 12. Every table with it (`Saved\Checks\w7_feet95`: the suite 298 of 299 with every hash, the push matrix 160 of 160, the knockdowns 8 of 8,
 the stand on three seeds 149 of 150 and 140 at the first attempt, the pulls 93 of 93); a scenario of its own, `getup_on_table_stands` (one
 attempt; two with the feet at 20 cm). The chair's 24 falls unchanged (`Saved\Sweeps\w7_chair`: no body sits on the seat with its feet down).
+
+*L4's half while getting up, again* (02:11 to 02:17; at 0, every hash of `fr63_ontable`): a part a hand holds gets the world's pull back
+from the hit that came as the hand took hold (the hold answers it, as R2's held arm does): with `getup.hit_frees_part` 1 the suite now
+passes whole (`Saved\Checks\w7_l4on2`: 299 of 300, `getup_phase_rise_hold` among them), the stand on three seeds 149 of 150 and 140 at the
+first attempt, C25 400 N·m; a head struck with 15 N·s while rising goes 7.9 and 9.0 cm in 0.2 s for 3.4 and 2.9 (a standing head 18 to
+19), the trunk 18.3 for 9.6. On the film (`Saved\Films\w7_l4head`, rendered again closer) the head's give is larger but still hard to see:
+left at 0, a film for the owner.
