@@ -11187,3 +11187,19 @@ toward it; 4 began by a clip. Three videos for the owner (two get-ups by a roll,
 127, 109 at the first attempt for 114, 148 end standing either way; on six seeds 245 of 300 for 249, the same sign on both sets, so more
 likely a small cost than noise (which switch gives it is not separated; the damper's slower first fraction of a second under the press is a
 guess). Kept on by the owner's choice (1 December 2026): at the end the same bodies stand, and the twitch was in every get-up from the front.
+
+**Decision 198 measured: what the head of `room_movable_fall_gets_up` meets as it rolls** (1 December 2026, evening; no code changed,
+a log line of every contact on the head and the neck added for the measure and taken out, the scenario's hashes the same with it). The
+floor is no hit and never was: a contact with the static world, and one between the body's own parts, never reaches what the body counts
+(`USandboxBodyController::OnBodyHit` returns before `FeelImpulse`). What gives the six rolls up is the table: the blow of 245 N·s throws
+the body over it at 3.3 s, the table tips over the body and lies upside down at (-1, -209), and the body lies with the edge of its top on
+its head and neck (film `Saved\Films\r198_fall_table`, `r198_roll2_top`). Of 4726 contacts logged on the head and the neck, 4725 are
+`Prop_table`, the impulse pointing down (-0.89 to -0.97 of it), the table's velocity at the contact that of the head (both 29 cm/s down
+at 20.98 s): a thing of 30 kg that rests on the head, 150 to 300 N. As the roll moves the head, that weight rises and falls, and what rises
+beyond the smoothed pressure (`reactions.pressure_s` 0.1) adds up over a window to 10 to 14 N·s, past `behaviour.protect_from_head_ns`
+(10). How often a roll is given up so (the same log, the code as at `d197_twitch`): on the stand on seeds 1 to 3 none of 62 rolls is
+given up at all; held by one hand (seed 1) 0 of 24 rolls by the head (the 16 given up are the clip after them, the pelvis off where the
+clip has it; one clip attempt is given up by the stand's still hand on the head, 15.8 N·s, decision 199's case); pressed by 300 N 0 of 20;
+with movable furniture round every fall on the floor (`-PropsFile Tools\stand_furniture_props.json -Only floor -Floor 50`, seeds 1 and
+2) 0 of 38, 100 of 100 standing at the first attempt. So a roll given up by the head is this one scenario, and its cause is a still thing
+pressing on the head, which is decision 199's rule (a hit judged by the speed of what comes at the body), not the neck's hold or the floor.
