@@ -10939,3 +10939,22 @@ seeds 1 to 3, 18 of 24 at the first attempt with L5 for 17 without (32 attempts 
 is as hard either way (about two falls in three stand at the first attempt); the full stand's difference was its reshuffled trials.
 Also tried: the roll's pose C with no push past it (`getup.roll_push` 1.0): a pose held over a second in 32 and 39 get-ups for 3 to 5,
 discarded.
+
+### FR-63: a body bent over the tabletop straightens up from it (decision 178; 1 December, 00:56 to 01:13; baseline `fr63_over`)
+
+The table's lost attempts read from their logs (`Saved\Matrix\getup_seeds\w7_tab_on`, `w7_tab_on456`): 18 of the attempts given up there
+were given up at their first tick with "the pelvis is 70 to 72 cm from where the clip has it": a body bent over the table's edge, its
+feet on the floor and its pelvis at about 86 cm, given a clip laid on the floor (the sweep from the pelvis finds the floor past the edge).
+`getup.over_surface` (built at 0 in this window) did not take these bodies because it measured the pelvis's height from the floor last
+stood on, which a body thrown at the table can have taken from the tabletop; measured from the floor under the pelvis it takes them: the
+body is matched by its feet and its knees against the clips' keys from 2 s on (the part that straightens up from a crouch or a bend),
+laid on that floor, and lost only at 80 cm. On the 48 falls at the table of six seeds run as files (`Saved\Sweeps\w7_tab48`; the stand
+itself draws a trial again when its body never comes down to the floor, and a body that straightens up from the table does not):
+**43 stand at their first attempt for 32**, 60 attempts for 73, 11 bodies straighten up from the table. On the film
+(`Saved\Films\w7_over03`, the stand's seed 1, trial 3, a blow of 284 N·s on the head toward the table): today the body lies over the
+table, slides down its edge, sits on the floor and gets up from there; with it the body straightens up from the tabletop and stands
+beside the table 2 s after it lay still. Every table with it on (`Saved\Checks\w7_over`): the suite 294 of 295, the push matrix 160 of
+160, the knockdowns 8 of 8, the stand on three seeds 149 of 150 and 140 at the first attempt (136 without; seeds 4 to 6 150 of 150 and 140
+for 139, 6.8% of attempts given up for 8.5), the pulls 93 of 93, C25 402 N·m; every hash of the suite as before, and a scenario of its
+own, `getup_over_table_stands` (one attempt, the clip begun after 1.5 s of it; it fails with the switch at 0). Not in it: a body that
+lies wholly on the tabletop, its feet off the floor, still gets up on the tabletop and comes off it (two to three falls of 24).

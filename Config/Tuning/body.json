@@ -509,7 +509,7 @@
     "roll_blend_s": 0.4,
     "roll_push": 1.3,
     "fit_surface": 1,
-    "over_surface": 0,
+    "over_surface": 1,
     "over_surface_cm": 45,
     "over_feet_cm": 20,
     "over_from_s": 2.0,

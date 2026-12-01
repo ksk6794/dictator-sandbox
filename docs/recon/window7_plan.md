@@ -117,3 +117,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 00:27 corrected: C14 by blows on the values as switched on is 71% of 7, not the 100% of 5 written from an earlier set (the commits 422c56e and fa51395 say 100%).
 - 00:30 to 00:36 the morning page published (https://claude.ai/artifact/FBTM4AihmcCx3Q9f7YBsdX); the gathering over 1.0 s tried (not kept); the elbows at the touch measured (C48).
 - 00:42 to 00:50 the second independent reading (the code since 6a74663): six findings put right, one on the switched-on path; every hash, the stand as before.
+- 00:56 to 01:13 FR-63: the table's given-up attempts read (a body bent over the edge, its clip on the floor); `getup.over_surface` measured from the floor under the pelvis takes them: 43 of 48 table falls at the first attempt for 32; every table; **on** (decision 178), baseline `fr63_over`.

@@ -2727,21 +2727,24 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 		static const FName Feet[2] = { FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
 		const FBodyInstance* FootL = Mesh->GetBodyInstance(Feet[0]);
 		const FBodyInstance* FootR = Mesh->GetBodyInstance(Feet[1]);
+		// Over the floor the pelvis hangs above (fit_surface's sweep: past a table's edge it is the floor), else the floor last stood on
+		// (which a body thrown onto a table may have taken from the tabletop).
+		const double FloorZ = bChoosingFloorSet ? FMath::Min(ChoosingFloorZ, LastSupportHeightCm) : LastSupportHeightCm;
 		const bool bFeetDown = FootL && FootL->IsValidBodyInstance() && FootR && FootR->IsValidBodyInstance() &&
-			FootL->GetCOMPosition().Z - LastSupportHeightCm <= Tuning.GetUp.OverFeetCm && FootR->GetCOMPosition().Z - LastSupportHeightCm <= Tuning.GetUp.OverFeetCm;
-		const double PelvisOverCm = Body->GetCOMPosition().Z - LastSupportHeightCm;
+			FootL->GetCOMPosition().Z - FloorZ <= Tuning.GetUp.OverFeetCm && FootR->GetCOMPosition().Z - FloorZ <= Tuning.GetUp.OverFeetCm;
+		const double PelvisOverCm = Body->GetCOMPosition().Z - FloorZ;
 		if (PelvisOverCm >= Tuning.GetUp.OverSurfaceCm)
 		{
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: the pelvis is %.0f cm over the floor, the feet %.0f and %.0f cm: %s"), PelvisOverCm,
-				FootL && FootL->IsValidBodyInstance() ? FootL->GetCOMPosition().Z - LastSupportHeightCm : -1.0,
-				FootR && FootR->IsValidBodyInstance() ? FootR->GetCOMPosition().Z - LastSupportHeightCm : -1.0,
+				FootL && FootL->IsValidBodyInstance() ? FootL->GetCOMPosition().Z - FloorZ : -1.0,
+				FootR && FootR->IsValidBodyInstance() ? FootR->GetCOMPosition().Z - FloorZ : -1.0,
 				bFeetDown ? TEXT("over a surface, its feet on the floor") : TEXT("its feet not on the floor"));
 		}
 		if (bFeetDown && PelvisOverCm >= Tuning.GetUp.OverSurfaceCm)
 		{
 			bChoosingOverSurface = true;
 			bChoosingFloorSet = true;
-			ChoosingFloorZ = LastSupportHeightCm;
+			ChoosingFloorZ = FloorZ;
 		}
 	}
 	// R2, step 8: the motion library's matcher chooses the clip (a get-up or its mirror image), the time and where it is laid (since
