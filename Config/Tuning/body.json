@@ -520,7 +520,7 @@
     "stood_one_foot_s": 0.5,
     "stood_one_foot_share": 0.8,
     "held_up_carry": 1,
-    "lift_cap_share": 0,
+    "lift_cap_share": 0.9,
     "lift_drop_s": 0.2,
     "lift_back_s": 0.4,
     "lift_release_share": 0.8,
