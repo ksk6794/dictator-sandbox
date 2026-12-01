@@ -583,6 +583,7 @@ namespace
 		Visitor(FString(TEXT("getup.over_surface_cm")), Tuning.GetUp.OverSurfaceCm);
 		Visitor(FString(TEXT("getup.over_feet_cm")), Tuning.GetUp.OverFeetCm);
 		Visitor(FString(TEXT("getup.over_from_s")), Tuning.GetUp.OverFromS);
+		Visitor(FString(TEXT("getup.over_shins_cm")), Tuning.GetUp.OverShinsCm);
 		Visitor(FString(TEXT("getup.over_lost_cm")), Tuning.GetUp.OverLostCm);
 		Visitor(FString(TEXT("getup.fit_floor")), Tuning.GetUp.FitFloor);
 		Visitor(FString(TEXT("getup.fit_ease_s")), Tuning.GetUp.FitEaseS);
@@ -1092,7 +1093,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.PlainBackShare, 1.0, TEXT("fall"), TEXT("plain_back_share"), OutError) ||
 		!CheckRange(FallAim.PlainBlowNs, 2000.0, TEXT("fall"), TEXT("plain_blow_ns"), OutError) ||
 		!CheckRange(FallAim.PlainForwardShare, 1.0, TEXT("fall"), TEXT("plain_forward_share"), OutError) ||
-		!CheckRange(FallAim.CatchReachForward, 2.0, TEXT("fall"), TEXT("catch_reach_forward"), OutError) ||
+		!CheckRange(FallAim.CatchReachForward, 1.0, TEXT("fall"), TEXT("catch_reach_forward"), OutError) ||
 		!CheckRange(FallAim.FarArmForward, 5.0, TEXT("fall"), TEXT("far_arm_forward"), OutError) ||
 		!CheckRange(FallAim.CatchSurface, 1.0, TEXT("fall"), TEXT("catch_surface"), OutError) ||
 		!CheckRange(FallAim.CatchThing, 1.0, TEXT("fall"), TEXT("catch_thing"), OutError) ||
@@ -1215,6 +1216,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.OverSurfaceCm, 200.0, TEXT("getup"), TEXT("over_surface_cm"), OutError) ||
 		!CheckRange(GetUp.OverFeetCm, 100.0, TEXT("getup"), TEXT("over_feet_cm"), OutError) ||
 		!CheckRange(GetUp.OverFromS, 10.0, TEXT("getup"), TEXT("over_from_s"), OutError) ||
+		!CheckRange(GetUp.OverShinsCm, 100.0, TEXT("getup"), TEXT("over_shins_cm"), OutError) ||
 		!CheckRange(GetUp.OverLostCm, 300.0, TEXT("getup"), TEXT("over_lost_cm"), OutError) ||
 		!CheckRange(GetUp.FitFloor, 1.0, TEXT("getup"), TEXT("fit_floor"), OutError) ||
 		!CheckRange(GetUp.FitEaseS, 10.0, TEXT("getup"), TEXT("fit_ease_s"), OutError) ||

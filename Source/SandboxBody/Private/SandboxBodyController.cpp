@@ -971,7 +971,8 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.Weights[Index] = bWeights ? Start[Index] : (Index == 1 ? 1.0 : 0.0);
 		}
 		// (The struck part's sum within the second before, as FellByNs is taken when the fall is called: a run begun at the sign is earlier.)
-		const double FelledNowNs = RecentHitS >= 0.0 && ElapsedS - RecentHitS <= 1.0 ? RecentHitNs : 0.0;
+		// (By the largest hit's own time: a chain of light hits after an old blow does not carry the blow along; the third reading.)
+		const double FelledNowNs = RecentHitPeakS >= 0.0 && ElapsedS - RecentHitPeakS <= 1.0 ? RecentHitNs : 0.0;
 		// fall.plain_falls: a fall mostly backward as it begins, or the fall of a knockdown by the head, keeps today's arms, neck and
 		// head and no turn (the owner: the falls backward "stay as they are"; L5's plan leaves the knockdown too); decided once, as the
 		// turn's side is. (Not for a fall from a crouch, whose own run it is.)
@@ -2746,7 +2747,13 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 				FootR && FootR->IsValidBodyInstance() ? FootR->GetCOMPosition().Z - FloorZ : -1.0,
 				bFeetDown ? TEXT("over a surface, its feet on the floor") : TEXT("its feet not on the floor"));
 		}
-		if (bFeetDown && PelvisOverCm >= Tuning.GetUp.OverSurfaceCm)
+		// (Kneeling or on all fours the pelvis is as high, with the shins on the floor: not over a surface; the third reading.)
+		static const FName Calves[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
+		const FBodyInstance* CalfL = Mesh->GetBodyInstance(Calves[0]);
+		const FBodyInstance* CalfR = Mesh->GetBodyInstance(Calves[1]);
+		const bool bShinsUp = CalfL && CalfL->IsValidBodyInstance() && CalfR && CalfR->IsValidBodyInstance() &&
+			CalfL->GetCOMPosition().Z - FloorZ >= Tuning.GetUp.OverShinsCm && CalfR->GetCOMPosition().Z - FloorZ >= Tuning.GetUp.OverShinsCm;
+		if (bFeetDown && bShinsUp && PelvisOverCm >= Tuning.GetUp.OverSurfaceCm)
 		{
 			bChoosingOverSurface = true;
 			bChoosingFloorSet = true;
@@ -7949,6 +7956,11 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			{
 				// N7: what felled the body, for how long it lies (getup.rest_per_ns_s). Measuring only: nothing reads it otherwise.
 				const double HitSizeNs = (bBlowIntoContact ? HitNs : EventHitNs).Size();
+				// (L5: when the largest hit of the chain came, read by fall.plain_blow_ns.)
+				if (ElapsedS - RecentHitS > 1.0 || HitSizeNs >= RecentHitNs)
+				{
+					RecentHitPeakS = ElapsedS;
+				}
 				RecentHitNs = ElapsedS - RecentHitS > 1.0 ? HitSizeNs : FMath::Max(RecentHitNs, HitSizeNs);
 				RecentHitS = ElapsedS;
 				if (State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying)

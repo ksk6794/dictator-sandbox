@@ -120,3 +120,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 00:56 to 01:13 FR-63: the table's given-up attempts read (a body bent over the edge, its clip on the floor); `getup.over_surface` measured from the floor under the pelvis takes them: 43 of 48 table falls at the first attempt for 32; every table; **on** (decision 178), baseline `fr63_over`.
 - 01:15 to 01:18 three scenarios of a hit, a push and a hold in the gathering (C26); the page's version 2 with FR-63's film.
 - 01:37 to 01:51 the fall forward from a blow put back as it was (decision 179, `fall.plain_blow_ns` 100), baseline `plain_blow`; `fall.catch_reach_forward` at 0.75 (0.65 tried: elbows in range, C14 by hand 80%).
+- 01:53 to 02:05 the third independent reading (five findings put right) and the body lying on the tabletop: `getup.over_feet_cm` 95, **on** (decision 180), baseline `fr63_ontable`.

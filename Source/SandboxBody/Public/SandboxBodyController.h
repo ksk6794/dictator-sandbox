@@ -1374,6 +1374,8 @@ private:
 	 */
 	double RecentHitNs = 0.0;
 	double RecentHitS = -1.0;
+	/** When the largest hit of the chain RecentHitNs holds came (L5, fall.plain_blow_ns). */
+	double RecentHitPeakS = -1.0;
 	double FellByNs = 0.0;
 	/** How long a body that lies waits before it gets up (getup.rest_s, and getup.rest_per_ns_s of FellByNs). Seconds. */
 	double GetUpRestS() const;

@@ -1679,6 +1679,8 @@ struct FSandboxGetUpTuning
 	/** Such a body is matched by its feet and knees alone against the clips' keys from OverFromS on (the part that straightens up), and
 	 * its attempt is given up as lost at OverLostCm (its pelvis starts over the table, ahead of the feet). s, cm. */
 	double OverFromS = 0.0;
+	/** Both shins' middles at least this far over that floor (kneeling or on all fours they lie on it). cm. */
+	double OverShinsCm = 0.0;
 	double OverLostCm = 0.0;
 	double FitFloor = 0.0;
 	double FitEaseS = 0.0;

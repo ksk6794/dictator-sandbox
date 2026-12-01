@@ -10989,3 +10989,18 @@ the first attempt); four scenarios with a fall forward from a blow moved; `fall_
 switches the rule off for itself. *Also tried, at 0:* `fall.catch_reach_forward` (the reach by the way's forward weight): at 0.65 the
 shoves forward bend their elbows 66 to 73 degrees at the touch (the angle between the upper arm and the forearm 107 to 114, inside the
 owner's 80 to 120, for 132 to 142 today), and C14 by hand goes to 80% of 5 for 100%: a film for the owner rather than a switch.
+
+**FR-63: a body lying wholly on the tabletop gets off it and stands; the third reading** (decision 180; 1 December, 01:53 to 02:05;
+baseline `fr63_ontable`). *The third reading* of the window's code (the diff from `44cafe8`, by someone who did not write it; five findings,
+put right): a body kneeling or on all fours on the bare floor has its pelvis as high as one bent over a table and its feet on the floor,
+and would have been taken for one over a surface: both shins' middles must now be 18 cm or more over that floor too
+(`getup.over_shins_cm`); a chain of light hits after an old blow carried the blow's size along as "what felled the body" for
+`fall.plain_blow_ns`: the largest hit's own time is kept now (`RecentHitPeakS`); `fall.catch_reach_forward` is bounded by 1 as the reach
+is; the README's row of `getup.over_surface`. Every hash of `plain_blow` with them. *The body on the tabletop:* with the feet allowed up to
+95 cm over the floor under the pelvis (`getup.over_feet_cm` 95 for 20), a body that lies on the tabletop with its legs on it gets up by the
+same part of a clip: on the film (`Saved\Films\w7_ontable`, the stand's seed 1, trial 8, a blow of 247 N·s on the head) today it kneels on
+the tabletop, falls off it and gets up from the floor; with it its legs come down off the table's edge and it stands beside the table. On the
+48 falls at the table (`Saved\Sweeps\w7_tab48c`): all 48 stand, 45 at the first attempt for 43, 57 attempts for 60, 15 bodies over the table
+for 12. Every table with it (`Saved\Checks\w7_feet95`: the suite 298 of 299 with every hash, the push matrix 160 of 160, the knockdowns 8 of 8,
+the stand on three seeds 149 of 150 and 140 at the first attempt, the pulls 93 of 93); a scenario of its own, `getup_on_table_stands` (one
+attempt; two with the feet at 20 cm). The chair's 24 falls unchanged (`Saved\Sweeps\w7_chair`: no body sits on the seat with its feet down).
