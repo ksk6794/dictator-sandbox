@@ -106,7 +106,7 @@ back or the front (`getup.roll_side_deg` 60, decision 177): the jerk about halve
 (decision 176), in a session with `-Perception` only. FR-63: a body bent over the tabletop straightens up from it, one lying on it gets off it (decisions 178 and 180,
 `getup.over_surface`; 45 of 48 table falls at the first attempt for 32). At 0 with films: a smaller roll pose, L4's half while getting up
 (`getup.hit_frees_part`), a hand aimed at a tabletop (`fall.catch_thing`). Not done: both hands before the trunk to a side. The
-window's code read four times by someone who did not write it. An upright body on one foot at its clip's end has stood (decision 181) and a body its carry lifts is not taken for one held up (decision 182): the stand 150 of 150, 147 at the first attempt. The suite 301 of 302, baseline `w7_carried`.
+window's code read four times by someone who did not write it. An upright body on one foot at its clip's end has stood (decision 181) and a body its carry lifts is not taken for one held up (decision 182): the stand 150 of 150, 147 at the first attempt. The suite 301 of 302, baseline `w7_final`.
 Next: the owner's look at the window's films, then L8 (the headset session, the owner's) by `docs/active-ragdoll.md`, section 8.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,

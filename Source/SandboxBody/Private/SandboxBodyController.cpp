@@ -1529,7 +1529,9 @@ void USandboxBodyController::UpdateHeld(double DeltaTime)
 {
 	// (getup.held_up_carry: a body getting up that the carry holds and nothing else touches is held by its own get-up, not by the
 	// world: it is not taken for one held up (which gave up an attempt nearly stood, the body lifted clear of the floor by the carry).)
-	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && State == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0;
+	// (Not one a hand holds, which is held up as before, nor one its clip lowers, which R10's step 5 lets down; the fifth reading.)
+	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && State == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0 && Holds.Num() == 0 &&
+		!GetUpRun.bLowering;
 	const bool bTouched = bWorldTouched || bCarried;
 	bWorldTouched = false;
 	const bool bWasHeld = bHeldUp;
@@ -5311,8 +5313,11 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		// (getup.stood_one_foot_s: upright at the clip's end on one foot that carries the weight, the other off the floor (caught on a
 		// chair's rail, or set down short), for that long: it has stood, and the standing body's own step sets the other foot down,
 		// rather than the attempt given up and the upright body let fall.)
-		const bool bOnOneFoot = Tuning.GetUp.StoodOneFootS > 0.0 && Balance.bValid && GetUpRun.StallS >= Tuning.GetUp.StoodOneFootS &&
+		// (For that long without a break, upright and one foot carrying the weight: not one frame's bounce after a wait; the fifth reading.)
+		const bool bOneFootNow = Tuning.GetUp.StoodOneFootS > 0.0 && Balance.bValid && !bBehind && TiltDeg <= Limits.UprightDeg &&
 			FMath::Max(Balance.FootForceN[0], Balance.FootForceN[1]) >= Tuning.GetUp.StoodOneFootShare * WeightN;
+		GetUpRun.OneFootS = bOneFootNow ? GetUpRun.OneFootS + DeltaTime : 0.0;
+		const bool bOnOneFoot = bOneFootNow && GetUpRun.OneFootS >= Tuning.GetUp.StoodOneFootS - KINDA_SMALL_NUMBER;
 		if (!bBehind && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot))
 		{
 			++GetUpView.Successes;

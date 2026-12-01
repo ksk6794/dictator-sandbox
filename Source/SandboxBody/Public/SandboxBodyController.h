@@ -1305,6 +1305,8 @@ private:
 		double WaitedS = 0.0;
 		/** How long it has waited in all while nothing pressed on the body (getup.wait_s). */
 		double FreeWaitS = 0.0;
+		/** At the clip's end, how long it has been upright with one foot carrying the weight, without a break (getup.stood_one_foot_s). */
+		double OneFootS = 0.0;
 		bool bEased = false;
 		/** Whether the attempt has a clip to be led by, and whether it has been counted as led or not (FSandboxGetUpView, decision 17). */
 		bool bCarryAsked = false;

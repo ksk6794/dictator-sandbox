@@ -11110,3 +11110,12 @@ at the first attempt for 142, 8 attempts given up for 13; the four trials that c
 matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 147 at the first attempt, the pulls 93 of 93, C25 402 N·m; no scenario of
 the suite moved. Switched on (decision 182), with `getup_carried_stands` (one attempt; with 0, the attempt given up). The lift itself (the
 carry raising the whole body for a moment) is not touched: the authority's budget is R7's. Baseline `w7_carried`.
+
+*Decisions 181 and 182 read by someone who did not write them* (the fifth reading, 04:36 to 04:48; three findings, put right). (1) The carry
+held a body that a hand lifted while it got up as well: with `getup.held_up_carry` such a body was no longer held up and its attempt went
+on hanging from the hand; now a body a hand holds, and one its clip lowers (R10's step 5, which lets it down there), are held up as before.
+(2) `getup.stood_one_foot_s` counted the clip's wait, so one frame of a foot's load after 0.5 s of waiting was enough: it now counts the
+time upright on one foot without a break, as the README says. (3) R10's lowering, which (1) had left unreachable, is reached again. On the fixed falls (`Saved\Sweeps\w7_fix5`) 150 stand, 146 at
+the first attempt, 8 given up, as before; every table (`Saved\Checks\w7_fix5`) as with 182; only `getup_one_foot_stands` moved (it stands
+as before). On seeds 4 to 6 (`Saved\Matrix\getup_seeds\w7_456_now`, `w7_456_off`) 147 at the first attempt for 146, 2 attempts given
+up for 3. Baseline `w7_final`.
