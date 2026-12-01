@@ -121,4 +121,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 01:15 to 01:18 three scenarios of a hit, a push and a hold in the gathering (C26); the page's version 2 with FR-63's film.
 - 01:37 to 01:51 the fall forward from a blow put back as it was (decision 179, `fall.plain_blow_ns` 100), baseline `plain_blow`; `fall.catch_reach_forward` at 0.75 (0.65 tried: elbows in range, C14 by hand 80%).
 - 01:53 to 02:05 the third independent reading (five findings put right) and the body lying on the tabletop: `getup.over_feet_cm` 95, **on** (decision 180), baseline `fr63_ontable`.
-- 02:27 to 02:33 every table on the final files (`Saved\Checks\w7_final`); C12 on the owner's recordings (127 false alarms of 341 threats); the stand on six seeds 286 first of 300.
+- 02:27 to 02:31 every table on the final files (`Saved\Checks\w7_final`); C12 on the owner's recordings (127 false alarms of 341 threats); the stand on six seeds 286 first of 300.

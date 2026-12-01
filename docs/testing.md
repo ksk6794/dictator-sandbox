@@ -11030,7 +11030,7 @@ largest command jump 421 N·m (441 with the one-armed guard, over decision 15's 
 come near the face without striking two times in five. So the perception stays on in a session with `-Perception` only, as decision 176
 says; what tells a hand that comes to strike from one that comes near is C12's own work, before the files.
 
-**The window's final files, every table** (1 December, 02:27 to 02:33; `Saved\Checks\w7_final`): the suite 299 of 300 (`grab_pull_along_wrist`
+**The window's final files, every table** (1 December, 02:27 to 02:31; `Saved\Checks\w7_final`): the suite 299 of 300 (`grab_pull_along_wrist`
 on purpose), the push matrix 160 of 160, the knockdowns 8 of 8 (at rest within 2.03 s, 25.6 J, 1.37 cm), the stand on three seeds 149 of 150
 and 140 at the first attempt (seeds 4 to 6: 150 and 146), the pulls 93 of 93, the compliance table; on the scorecard C14 by hand 100% of 5
 and by blows 71% of 7, C15 0% and 0%, C16 0.15 and 0.36 m/s, C17 2.03 s, 25.6 J, 1.37 cm, C19 within, C21 4.7 s (out: 4.2); C25's largest
