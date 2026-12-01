@@ -5926,6 +5926,15 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		++FallSignView.Stood;
 		FallSignS = -1.0;
 	}
+	// Decision 201 (getup.keep_risen_stance_cm): a body stands in the stance it rose in until anything else makes it leave Standing.
+	if (NewState != ESandboxBodyState::Standing)
+	{
+		bRisenStance = false;
+	}
+	else if (OldState == ESandboxBodyState::GetUp)
+	{
+		bRisenStance = true;
+	}
 	if ((OldState == ESandboxBodyState::Stagger || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::GetUp) && NewState == ESandboxBodyState::Standing)
 	{
 		// The feet are anchored where they stand: without the assist's pull they may have turned or slid a little.
@@ -5962,7 +5971,8 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 			Now.SetLocation(FVector(Now.GetLocation().X, Now.GetLocation().Y, Assist.FollowTo.GetLocation().Z));
 			Assist.FollowFrom = Now;
 			Assist.FollowElapsedS = 0.0;
-			Assist.FollowS = GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation());
+			Assist.FollowS = GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation(),
+				OldState == ESandboxBodyState::GetUp && Tuning.Balance.GlideLoadedSoles > 0.5);
 			// Decision 115: after a stagger, over balance.settle_follow_s when it is set, whatever room the support leaves. (Bounded
 			// by balance.anchor_room_share, the anchors took a body that had stepped back from a blow into its thigh five seconds
 			// to come upright over its new feet: "it stands leaning slightly forward". Every glide that fast made five scenarios fail.)
@@ -6157,7 +6167,7 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 	return Solved;
 }
 
-double USandboxBodyController::GlideSeconds(const FVector& From, const FVector& To) const
+double USandboxBodyController::GlideSeconds(const FVector& From, const FVector& To, bool bLoadedSoles) const
 {
 	const double FollowS = Tuning.Balance.AnchorFollowS;
 	const FVector2D Way(To.X - From.X, To.Y - From.Y);
@@ -6167,10 +6177,17 @@ double USandboxBodyController::GlideSeconds(const FVector& From, const FVector& 
 	{
 		return FollowS;
 	}
-	// The support: both soles, each where it lies (a foot just set down may not be quite on the floor yet).
+	// The support: both soles, each where it lies (a foot just set down may not be quite on the floor yet). Asked so (the glide that
+	// ends a get-up, with balance.glide_loaded_soles; decision 201), only the soles that carry weight when one does: a foot in the
+	// air is no room.
+	const bool bLoadedOnly = bLoadedSoles && Balance.bValid && (Balance.FootForceN[0] > 0.0 || Balance.FootForceN[1] > 0.0);
 	TArray<FVector2D> Points;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
+		if (bLoadedOnly && Balance.FootForceN[Side] <= 0.0)
+		{
+			continue;
+		}
 		TArray<FVector2D> Sole;
 		FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[Side] }, Tuning.Balance.SoleToleranceCm, Sole);
 		Points.Append(Sole);
@@ -6983,7 +7000,9 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	FVector FootAt[2];
 	FVector Stance;
 	const FVector Off = StanceError(FootAt, Stance);
-	if (Off.Size2D() <= Limits.RegroupToleranceCm)
+	// (Decision 201, getup.keep_risen_stance_cm: after a get-up the stance it rose in is a stance too, within its own tolerance.)
+	const bool bKeepRisen = bRisenStance && Tuning.GetUp.KeepRisenStanceCm > 0.0 && Off.Size2D() <= Tuning.GetUp.KeepRisenStanceCm;
+	if (Off.Size2D() <= Limits.RegroupToleranceCm || bKeepRisen)
 	{
 		RegroupLeft = 0;
 		return;

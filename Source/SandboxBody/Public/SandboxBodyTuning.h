@@ -396,6 +396,13 @@ struct FSandboxBalanceTuning
 	 * back, a half-second glide put the capture point outside the new support. 0: no limit.
 	 */
 	double AnchorRoomShare = 0.0;
+	/**
+	 * Decision 201 (1 or 0): for the glide that ends a get-up, that room is taken from the soles of the feet that carry weight (when
+	 * one does); every other glide as before. 0: from both soles,
+	 * where they lie: a body that had got up on one foot, the other in the air, glided over the middle of both in 0.6 s, out of its
+	 * one foot's support, and stepped.
+	 */
+	double GlideLoadedSoles = 0.0;
 	/** How long the swing of a step asked for takes (a recovery step's takes balance.step_time_s). Seconds. */
 	double StepAskedTimeS = 0.0;
 	/**
@@ -1740,6 +1747,13 @@ struct FSandboxGetUpTuning
 	double LiftReleaseShare = 0.0;
 	/** The share of the body's weight that one foot carries for StoodOneFootS. */
 	double StoodOneFootShare = 0.0;
+	/**
+	 * Decision 201: a body that has got up keeps the stance it rose in while its feet are within this of the stance's (cm): no step
+	 * to gather the stance after the get-up (the clips end in a stance some 28 cm from the body's, and the gathering step with its
+	 * weight shift was a body that "moves its knees and lifts a foot" when it is only to stand). A later stumble gathers it as before.
+	 * 0: gathered after every get-up.
+	 */
+	double KeepRisenStanceCm = 0.0;
 	/** Both shins' middles at least this far over that floor (kneeling or on all fours they lie on it). cm. */
 	double OverShinsCm = 0.0;
 	double OverLostCm = 0.0;

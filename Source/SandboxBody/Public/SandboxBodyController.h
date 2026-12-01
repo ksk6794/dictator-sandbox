@@ -1159,6 +1159,8 @@ private:
 		FVector ComCm = FVector::ZeroVector;
 	};
 	TArray<FComingThing> ComingThings;
+	/** Decision 201 (getup.keep_risen_stance_cm): the body stands as it rose from its last get-up, and nothing has made it leave Standing since. */
+	bool bRisenStance = false;
 	/**
 	 * One contact with a thing, judged by how fast it came as it began: a fist that lands is a hit for the flinch's window after it
 	 * landed, though it moves with what it struck from its second frame on; after that window what it brings is judged frame by frame.
@@ -1746,9 +1748,10 @@ private:
 	/**
 	 * How long an anchor takes to glide from one point to another over the floor: balance.anchor_follow_s, or
 	 * longer, so that a body pulled along keeps its capture point (v / omega ahead of it) within
-	 * balance.anchor_room_share of the way from the glide's end to the edge of the support, along the glide.
+	 * balance.anchor_room_share of the way from the glide's end to the edge of the support, along the glide. bLoadedSoles: the
+	 * support is the soles that carry weight (decision 201, the glide that ends a get-up).
 	 */
-	double GlideSeconds(const FVector& From, const FVector& To) const;
+	double GlideSeconds(const FVector& From, const FVector& To, bool bLoadedSoles = false) const;
 	/** How far the upright frames are lowered now, cm, following what the planted (and the swinging) legs need. */
 	double LowerCm = 0.0;
 	void UpdateLowering(double DeltaTime);

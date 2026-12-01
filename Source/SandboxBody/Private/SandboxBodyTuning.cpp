@@ -399,6 +399,7 @@ namespace
 		Visitor(FString(TEXT("balance.step_shift_max_s")), Tuning.Balance.StepShiftMaxS);
 		Visitor(FString(TEXT("balance.step_asked_time_s")), Tuning.Balance.StepAskedTimeS);
 		Visitor(FString(TEXT("balance.anchor_room_share")), Tuning.Balance.AnchorRoomShare);
+		Visitor(FString(TEXT("balance.glide_loaded_soles")), Tuning.Balance.GlideLoadedSoles);
 		Visitor(FString(TEXT("balance.lower_s")), Tuning.Balance.LowerS);
 		Visitor(FString(TEXT("balance.lower_max_cm")), Tuning.Balance.LowerMaxCm);
 		Visitor(FString(TEXT("balance.cross_past_cm")), Tuning.Balance.CrossPastCm);
@@ -604,6 +605,7 @@ namespace
 		Visitor(FString(TEXT("getup.lift_back_s")), Tuning.GetUp.LiftBackS);
 		Visitor(FString(TEXT("getup.lift_release_share")), Tuning.GetUp.LiftReleaseShare);
 		Visitor(FString(TEXT("getup.stood_one_foot_share")), Tuning.GetUp.StoodOneFootShare);
+		Visitor(FString(TEXT("getup.keep_risen_stance_cm")), Tuning.GetUp.KeepRisenStanceCm);
 		Visitor(FString(TEXT("getup.over_shins_cm")), Tuning.GetUp.OverShinsCm);
 		Visitor(FString(TEXT("getup.over_lost_cm")), Tuning.GetUp.OverLostCm);
 		Visitor(FString(TEXT("getup.fit_floor")), Tuning.GetUp.FitFloor);
@@ -1252,6 +1254,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.LiftBackS, 5.0, TEXT("getup"), TEXT("lift_back_s"), OutError) ||
 		!CheckRange(GetUp.LiftReleaseShare, 1.0, TEXT("getup"), TEXT("lift_release_share"), OutError) ||
 		!CheckRange(GetUp.StoodOneFootShare, 2.0, TEXT("getup"), TEXT("stood_one_foot_share"), OutError) ||
+		!CheckRange(GetUp.KeepRisenStanceCm, 200.0, TEXT("getup"), TEXT("keep_risen_stance_cm"), OutError) ||
 		!CheckRange(GetUp.OverShinsCm, 100.0, TEXT("getup"), TEXT("over_shins_cm"), OutError) ||
 		!CheckRange(GetUp.OverLostCm, 300.0, TEXT("getup"), TEXT("over_lost_cm"), OutError) ||
 		!CheckRange(GetUp.FitFloor, 1.0, TEXT("getup"), TEXT("fit_floor"), OutError) ||
@@ -1397,6 +1400,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.StepShiftMaxS, 5.0, TEXT("balance"), TEXT("step_shift_max_s"), OutError) ||
 		!CheckRange(Balance.StepAskedTimeS, 2.0, TEXT("balance"), TEXT("step_asked_time_s"), OutError) ||
 		!CheckRange(Balance.AnchorRoomShare, 1.0, TEXT("balance"), TEXT("anchor_room_share"), OutError) ||
+		!CheckRange(Balance.GlideLoadedSoles, 1.0, TEXT("balance"), TEXT("glide_loaded_soles"), OutError) ||
 		!CheckRange(Balance.LowerS, 2.0, TEXT("balance"), TEXT("lower_s"), OutError) ||
 		!CheckRange(Balance.LowerMaxCm, 60.0, TEXT("balance"), TEXT("lower_max_cm"), OutError) ||
 		!CheckRange(Balance.CrossPastCm, 300.0, TEXT("balance"), TEXT("cross_past_cm"), OutError) ||
