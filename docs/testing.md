@@ -11443,3 +11443,12 @@ lying body's spine, 40 N·m/rad, does not lift the trunk's weight). A scenario o
 for itself; never still over 3 s while it sits; it fails with the switch at 0). With the switch on, the suite moves two scenarios besides
 it, `fall_hurt_wall_back` and `offer_phase_hit`, both passing (`Saved\Suites\d204_tune`). Two film pairs, now and the probe, by the chair
 and against the wall (`Saved\Films\d204_pair_chair`, `d204_pair_wall`).
+
+**Decision 217: the sitting breath on by the owner's yes** (1 December, 20:50 to 21:20; `behaviour.breath_sit` 1, after "Годится" to both pairs, decisions 216 and 217). The suite 306 of 307, baseline `d217_on`: against `d215_on` two scenarios moved, `fall_hurt_wall_back` and `offer_phase_hit` (both pass; a body that comes to sit against the wall breathes otherwise), and `breath_sit_chair` is new. The checks with the pool
+stopped (`Saved\Checks\d217_on`): the push matrix, the knockdowns 8 of 8, the grab's 93 pulls and the scorecard pass;
+the stand on seeds 1 to 3 150 of 150, 144 at the first attempt, and on seeds 4 to 6 150 of 150, 147, as before; C25 388 N·m, as before;
+held by one hand 147 of 150, as before. Pressed by 300 N, seeds 1 to 3: 146 of 150 and 119 stood pressed, for 148 and 121: one fall,
+trial 35, a body that sits slumped by the table (its share of the sitting pose 0.76), on seeds 1 and 2 got up before and now gives up
+three attempts under the press; on seeds 4 to 6 the switch at 0 and at 1 give the same, 147 of 150 and 124 (`d217_press456_off`,
+`_on`). The table's falls by the stand (`-Only table`, seeds 1 to 6) 48 of 48, 44 at the first attempt, the same at 0
+and at 1 (decision 213's 47 of 48 were counted on the falls' own scenario files, not by the stand's draw).
