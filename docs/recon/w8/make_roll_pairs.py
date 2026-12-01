@@ -1,27 +1,28 @@
-"""Two film pairs of the staged roll (decision 193): Tools/film-pair.ps1 once per pair, then the page."""
+"""Film pairs for decision 194: Tools/film-pair.ps1 once per pair (run with python -X utf8 -I)."""
 import os
 import subprocess
+import sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
-SETS = os.path.join(REPO, 'docs', 'recon', 'w8', 'front_sets.txt')
 
-BACK = 'getup.roll_staged=1,getup.roll_s=4.5'
-with open(SETS, encoding='utf-8') as f:
-    FRONT = [l for l in f.read().splitlines() if l.strip()][0].lstrip('|')
+BACK = 'getup.roll_staged=1,getup.roll_s=4.5,getup.roll_way=2'
+CAM = '170,-200,200;0,40,10'
 
-PAIRS = [
-    ('getup_roll_left_back', BACK, 'w8_pair_back'),
-    ('getup_roll_right_front', FRONT, 'w8_pair_front'),
-]
+PAIRS = {
+    'roll': ('getup_roll_right_front', BACK, 'w8_pair_toback', 1.9, 8.0, 'СЕЙЧАС', 'ПРОБА'),
+    'rate05': ('getup_laid_front', 'getup.rate=0.5', 'w8_pair_rate05', 3.4, 7.5, 'СЕЙЧАС 0.75', 'ПРОБА 0.5'),
+    'rate04': ('getup_laid_front', 'getup.rate=0.4', 'w8_pair_rate04', 3.4, 8.5, 'СЕЙЧАС 0.75', 'ПРОБА 0.4'),
+}
 
 
 def main():
-    for name, tune, tag in PAIRS:
-        cmd = ['powershell', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(REPO, 'Tools', 'film-pair.ps1'), '-Name', name, '-Around', '1.9',
-               '-Span', '6.5', '-TuneB', tune, '-LabelA', 'СЕЙЧАС', '-LabelB', 'ПРОБА', '-Camera', '170,-200,200;0,40,10', '-Tag', tag]
+    for key in (sys.argv[1:] or list(PAIRS)):
+        name, tune, tag, around, span, la, lb = PAIRS[key]
+        cmd = ['powershell', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(REPO, 'Tools', 'film-pair.ps1'), '-Name', name, '-Around', str(around),
+               '-Span', str(span), '-TuneB', tune, '-LabelA', la, '-LabelB', lb, '-Camera', CAM, '-Tag', tag]
         out = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, encoding='utf-8', errors='replace')
         line = [l for l in out.stdout.splitlines() if l.startswith('FILM PAIR')]
-        print(name, line[-1] if line else out.stdout[-400:])
+        print(key, line[-1] if line else out.stdout[-400:])
 
 
 if __name__ == '__main__':
