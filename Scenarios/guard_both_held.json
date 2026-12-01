@@ -20,6 +20,11 @@
     {
       "t": 0,
       "type": "console",
+      "command": "Sandbox.Tune perception.guard_both=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
       "command": "Sandbox.Tune perception.gaze=1"
     },
     {
