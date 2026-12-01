@@ -1,0 +1,6 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_hinge_knee_out", "file": "docs/recon/w8/kick_47_outside_40.json", "around": 3.05, "span": 2.0, "every": 0.025, "camera": "260,120,110;10,0,50",
+  "tune_b": "balance.leg_anatomic_hinge=1", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
+ {"name": "w8_hinge_shin_out", "file": "docs/recon/w8/kick_28_outside_70.json", "around": 3.05, "span": 2.0, "every": 0.025, "camera": "260,120,110;10,0,50",
+  "tune_b": "balance.leg_anatomic_hinge=1", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"}
+]}

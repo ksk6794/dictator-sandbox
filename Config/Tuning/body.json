@@ -323,7 +323,21 @@
     "brace_from_ns": 0,
     "brace_delay_s": 0.08,
     "brace_hold_s": 1.0,
-    "upright_only": 0
+    "upright_only": 0,
+    "relaxed_joints": {
+      "spine_02": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "spine_04": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "neck_01": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "head": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "clavicle": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "upperarm": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "lowerarm": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "hand": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "thigh": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "calf": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "foot": { "stiffness": 1, "damping": 1, "max_torque": 1 },
+      "ball": { "stiffness": 1, "damping": 1, "max_torque": 1 }
+    }
   },
   "assist": {
     "pelvis": { "horizontal_n_per_m": 1500, "vertical_n_per_m": 0, "angular_nm_per_rad": 60, "damping_s": 0.2, "max_torque_nm": 0, "max_force_n": 0 },
@@ -438,6 +452,11 @@
     "follow_quick_fore_aft_cm": 8,
     "follow_shift_min_s": 0.15,
     "chosen_step_again": 1,
+    "led_from_n": 0,
+    "led_wait_s": 0.25,
+    "led_step_cm": 30,
+    "led_lean_share": 1,
+    "leg_anatomic_hinge": 0,
     "settle_follow_s": 0.25,
     "follow_time_s": 0.5,
     "follow_shift_gain_per_s": 1,

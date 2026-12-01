@@ -1,0 +1,4 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_led_along", "file": "Scenarios/grab_pull_along_wrist.json", "around": 3.9, "span": 2.4, "every": 0.04, "camera": "0,-420,130;90,0,80",
+  "tune_b": "balance.led_from_n=60,balance.led_wait_s=0.15", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "1280:720:0:0"}
+]}

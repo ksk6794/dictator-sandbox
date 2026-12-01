@@ -191,6 +191,12 @@ public:
 	void SetFingerTurns(const TArray<FSandboxPoseTurn>& InTurns) { FingerTurns = InTurns; }
 
 	/**
+	 * R4, the legs (balance.leg_anatomic_hinge; window 8): every leg's knee is placed about its anatomical axis, the reference pose's
+	 * hinge carried by the thigh, instead of the bend's own axis signed against the mesh's fallback (FSandboxLimbTarget::bAnatomicHinge).
+	 */
+	void SetLegAnatomicHinge(bool bOn) { bLegAnatomicHinge = bOn; }
+
+	/**
 	 * Places the end of a limb at a point (two-bone placement, for a leg), after the pose and its turns. The
 	 * end bone keeps the orientation the pose gives it, so a foot set down flat stays flat. The placement's
 	 * weight goes from where it is to Weight over BlendS, eased in and out, as poses do: a target that jumped
@@ -281,6 +287,8 @@ private:
 	TSet<int32> EasedTwice;
 	/** Arms whose elbow's hinge is its anatomical axis (FSandboxLimbTarget::bAnatomicHinge; R3's catch). */
 	TSet<int32> AnatomicHinge;
+	/** Legs placed about the knee's anatomical axis (SetLegAnatomicHinge). */
+	bool bLegAnatomicHinge = false;
 	TMap<int32, TPair<FSandboxJointLimits, FSandboxJointLimits>> Ranges;
 
 	double BlendS = 0.0;

@@ -130,6 +130,11 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 					}
 					Added.bAnatomicHinge = Instance->AnatomicHinge.Contains(Limb.Target.EndMeshBoneIndex);
 				}
+				else if (Instance->bLegAnatomicHinge)
+				{
+					// R4, the legs (balance.leg_anatomic_hinge): a leg's knee about its anatomical axis (PlaceLimbs).
+					Added.bAnatomicHinge = true;
+				}
 				if (const TPair<FSandboxJointLimits, FSandboxJointLimits>* Range = Instance->Ranges.Find(Limb.Target.EndMeshBoneIndex))
 				{
 					Added.RootLimits = Range->Key;
@@ -310,7 +315,33 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			FVector HingeBefore = HingeOf(KneeBefore - Hip, EndBefore - KneeBefore, Limb.HingeFallback);
 			const FQuat Least = FQuat::FindBetweenVectors(KneeBefore - Hip, KneeNow - Hip);
 			FVector HingeNow = HingeOf(KneeNow - Hip, EndNow - KneeNow, Least.RotateVector(HingeBefore));
-			if (Limb.bAnatomicHinge)
+			if (Limb.bAnatomicHinge && !Limb.bArm)
+			{
+				// R4, the legs (balance.leg_anatomic_hinge; window 8): a knee bends about one axis of its thigh. The pose's own bend tells
+				// that axis while the knee is bent about it; a stance leg whose pose bent the knee to the side after a kick from outside had
+				// its bend's axis across the thigh's hinge, signed against the mesh's fallback by a product near nothing: the sign flipped
+				// from frame to frame, and the thigh's target with it (168 to 171 degrees in a frame, foot_l's command 586 to 636 N*m, the
+				// kick table of 1 December). Where the bend's axis lies off the hinge (its cosine to it under 0.95, wholly under 0.6) the axis
+				// before is taken over by the hinge itself: the reference pose's (the mesh's fallback, -x: this mesh stands with straight
+				// legs) carried by the thigh's turn from the reference pose; and the solution's hinge is signed against that. Where the bend
+				// is about the hinge nothing changes, bit for bit (a first version that always took the hinge moved the suite's edges).
+				const FReferenceSkeleton& Reference = Container.GetReferenceSkeleton();
+				const FQuat RootRef = FAnimationRuntime::GetComponentSpaceTransformRefPose(Reference, Container.MakeMeshPoseIndex(Root).GetInt()).GetRotation();
+				const FVector Anatomic = RootBefore.GetRotation().RotateVector(RootRef.UnrotateVector(Limb.HingeFallback)).GetSafeNormal();
+				const double OnHinge = HingeBefore | Anatomic;
+				const double Off = 1.0 - FMath::SmoothStep(0.6, 0.95, FMath::Abs(OnHinge));
+				if (!Anatomic.IsNearlyZero() && Off > 0.0)
+				{
+					const FVector Signed = OnHinge >= 0.0 ? HingeBefore : -HingeBefore;
+					const FVector Taken = (Signed * (1.0 - Off) + Anatomic * Off).GetSafeNormal();
+					if (!Taken.IsNearlyZero())
+					{
+						HingeBefore = Taken;
+						HingeNow = HingeOf(KneeNow - Hip, EndNow - KneeNow, Least.RotateVector(HingeBefore));
+					}
+				}
+			}
+			else if (Limb.bAnatomicHinge)
 			{
 				// An elbow bends about one axis of its upper arm (R3's catch, FSandboxLimbTarget::bAnatomicHinge): before, that axis as the
 				// reference pose has it (bent there), carried by the upper arm; after, across the plane the pole put the elbow in, which for the

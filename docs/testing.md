@@ -11452,3 +11452,77 @@ trial 35, a body that sits slumped by the table (its share of the sitting pose 0
 three attempts under the press; on seeds 4 to 6 the switch at 0 and at 1 give the same, 147 of 150 and 124 (`d217_press456_off`,
 `_on`). The table's falls by the stand (`-Only table`, seeds 1 to 6) 48 of 48, 44 at the first attempt, the same at 0
 and at 1 (decision 213's 47 of 48 were counted on the falls' own scenario files, not by the stand's draw).
+
+### The eighth window: R4, the soft body (1 to 2 December, from 21:40; the owner away, decision 219; `docs/recon/window8_plan.md`)
+
+**Stage 0, the baseline** (21:40 to 21:57; commit `03ebf5d`, baseline `w8_start`). The suite 306 of 307 (`grab_pull_along_wrist` on
+purpose). The check set (`Saved\Checks\w8_start`, the pool stopped): the push matrix 160 of 160 by decision 96's rules, the knockdowns 8 of
+8 (rest 2.03 s at most, 25.6 J), the stand on seeds 1 to 3 150 of 150 and 144 at the first attempt, the 93 pulls (1 m/s: 10 stood, 21
+stepped, 0 fell; 2 m/s: 1 fell; 4 m/s: 2 fell, `lowerarm_l` pulled left and `upperarm_l` back; the held limb ahead of the chest by 0.100 s
+in the median of 11; C29 along the floor at 1 m/s 0 of 17 fell, a foot lifted at 0.37 s in the median), the scorecard (C3 2.57, C4 the
+wrist 38 and the neck 40 N·m/rad, C5 4 of 8 caps apart: foot 245 for 112, thigh 245 for 178, forearm 75 for 51, hand 75 for 25; C14 100%
+by hand, 71% by blows; C15 0%; C16 0.15 and 0.36 m/s; C17 2.03 s, 25.6 J; C25 388 N·m). The stand on seeds 4 to 6 150 of 150, 147 at the
+first attempt; held by one hand, seeds 1 to 3, 147 of 150, 38 at the first attempt, 24 pulled free and stood within the hold; pressed by
+300 N, seeds 1 to 3, 146 of 150, 104 at the first attempt, 119 stood while pressed (`Saved\Matrix\getup_seeds\w8_start_s456`,
+`w8_start_hold1`, `w8_start_press`). Two runs of the evening were spoilt by my own hand and run again: a build while the held and pressed
+stands ran (no result), and `Config\Tuning\body.json` edited while the first trial of stage 1 ran (164 of 307 failed on names the
+binary did not know yet; the pitfall of measuring, "a tuning file edited while runs go is read by them").
+
+**Stage 1, the arms and the neck, built at 0 and left there** (22:00 to 22:28). Built: a person's relaxed joint while upright,
+`tone.relaxed_joints.<joint>.stiffness`, `damping`, `max_torque` (factors on one joint kind while the body is upright and its group stands
+relaxed or limp, eased in and out with the tone's times; all 1, every hash of `w8_start`), beside R4's step 2 (`tone.upright_only`) of the
+fifth window. Tried by `-Tune` on the whole check set (`Saved\Checks\w8_t1` to `w8_t3`) and on the suite piece by piece (`Saved\Suites\w8_t4`
+to `w8_t6`; `docs/recon/w8/trial_arms_neck.ps1`, `trial_arms_neck2.ps1`), every set with `tone.upright_only` 1:
+
+| Set | What | The suite | Else |
+| --- | --- | --- | --- |
+| t1 | the neck relaxed to 24 N·m/rad (`tone.relaxed.neck.stiffness` 0.6), braced from 10 N·s | 8 fail | the pull table: one fall along the floor at 1 m/s (C29 allows none) |
+| t2 | t1 and a person's wrist (10 N·m/rad, `relaxed_joints.hand` 0.27, its damping with it) and caps (hand 25, forearm 51 N·m) | 6 fail | the same pull table |
+| t3 | t2 and the arms relaxed to 20 N·m/rad | 12 fail | the pull table passes (4 m/s: 1 fell for 2); C14 by hand 80% for 100% |
+| t4 | the wrist and the caps alone | 4 fail | |
+| t5 | the neck alone, no brace | 8 fail | |
+| t6 | the arms at 20 alone | 12 fail | |
+
+What fails is the suite's edges and the owner's behaviours on film: `strike_punch_head` sums 35.0 N·s on the head today against the
+knockdown's 35 and is not knocked down with any piece; `strike_punch_torso`'s pelvis tilts 40.5 degrees for 40 allowed; and among them
+the brace at the wall (`fall_wall_side_braces`, decision 184), a palm at the head after the falls at a wall (`fall_hurt_wall_*`, FR-62),
+pushed sideways into a wall it stands (`legs_wall_side_stands`, decision 122), the palms at the jaw (`palm_jaw_*`, L3). Films of now and
+the probe t3 from close (`Saved\Recon\w8\films\w8_soft_*.mp4`: 30 N·s into the chest, 30 N·s at the head, the yank, a punch at the
+forearm): I cannot tell the two halves apart. The neck is taken back by the brace 0.08 s after the blow (as in the fifth window); the
+yanked arm leads the chest by 0.100 s today already, and the yank fells the body on both halves. So the gate's first condition (a body
+more alive on my own film) is not met, and the values stay 1: decision 220. They are ready as one `-Tune` for the owner's hand in the
+headset, which is where the plan put the judgement of softness (decision 103).
+
+**Stage 2, the body led by a pull (C29), built at 0 and left there** (22:05 to 22:20). Built: `balance.led_from_n`, `led_wait_s`,
+`led_step_cm`, `led_lean_share` (`UpdateLed`): a standing body that the holds pull level with that much force for that long asks for
+L2's chosen step the pull's way whenever none is under way, waiting or needed (never across the other foot, the feet taking turns, the
+weight over first), and leans against the pull less; `control.led_step_count`. At 0 every hash of `w8_start`. Sweeps `Saved\Sweeps\w8_led1`,
+`w8_led2` (fourteen scenarios that hold, pull, yank or lift; `docs/recon/w8/led_sweep.ps1`): `grab_pull_along_wrist` falls with every set
+(from 120 N after 0.25 s the step needed by the capture point comes 0.04 s after the body is led, and the loaded left foot cannot step:
+the right crosses behind, as today; from 60 N after 0.15 s the left foot steps out the pull's way first, three led steps, and the steps,
+cut to the reach and landing 22 to 37 cm from their targets, do not keep up with a hand that goes on at 1 m/s: the pelvis tilts past 30
+degrees after 1.2 s); and `grab_pull_standing`, which stands today, falls with every set that leads it. The film pair
+(`Saved\Recon\w8\films\w8_led_along.mp4`): the step out instead of across is right, the fall the same. Why: a chosen step makes the body
+stagger, and a staggering body has none of the standing assist's hold on the pelvis and the feet; today's standing body stands a pull
+by that hold, the world's (the recorded exception, C1). A body that is to follow a pull with its own legs needs what R4's plan names
+last, the assist as torques of the standing legs (N2's step 5), which failed 41 scenarios when it was tried (N2, 25 November). Decision 221.
+
+**Stage 2, the sweep table (C30) as a tool, and a knee that turned over** (22:27 to 22:50). `Tools\kick-table.ps1`: the player's
+foot (`foot_right`) at the standing body's left leg, at the lower leg (28 cm) and the knee (47 cm), from the front, behind, outside and
+inside (from the front and the right at 45 degrees, not past the right leg), at 4, 7 and 10 m/s, through the leg by 10 cm; the outcome
+of each as the push matrix names them (a step a foot carried 10 cm or more), the foot's impulse, the largest command jump; it judges no
+outcome (decision 43: the owner sets the table from it). Today's body (`Saved\Matrix\kick_table`): 4 m/s 7 stepped and 1 fell, 7 m/s 5
+stepped and 3 fell, 10 m/s 6 stepped and 2 fell, none stood (the foot brings 48 to 153 N·s); it fells from behind (the calf at 7 and 10
+m/s and at 4, the knee at 7 and 10, FR-64's knee that gives) and the shin from outside at 7 m/s; from the front and from inside never,
+four to six steps at 130 N·s into the knee. And the kicks from outside asked the largest command jumps of the whole set, 586 to 636 N·m
+(C25's bound is 439), with the left thigh's target turned 168 to 171 degrees in one frame 0.09 s after the kick.
+
+The thigh's turn-over, traced (a log of the leg's placement in the frames around it): the stance leg's pose, with the kick, bends its knee
+to the side (thigh and shin 8 cm apart across the body); the hinge before the placement is taken as the axis across that bend, signed
+against the mesh's fallback (-x), and an axis across the body is perpendicular to it, so its sign flipped from frame to frame (y -0.997,
+then +0.993) and the thigh's frame with it. `balance.leg_anatomic_hinge` (0): where the bend's axis lies off the knee's anatomical hinge
+(the reference pose's -x carried by the thigh's turn; its cosine to it under 0.95, wholly under 0.6) the axis before is taken over by
+that hinge, and the solution's is signed against it; where the bend is about the hinge nothing changes. Three versions: the hinge
+always taken (the kick table's largest jump 354 N·m, but 4 scenarios of the suite flipped on their edges and one more fall in the pull
+table), within 0.3 to 0.6 (534; no hash of the suite moved), within 0.6 to 0.95 (396; no hash of the suite moved, `Saved\Suites\w8_hinge4`).
+The last is kept.

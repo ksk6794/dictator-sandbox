@@ -80,6 +80,12 @@ namespace
 			Visitor(FString(TEXT("tone.brace_hold_s")), Tuning.Tone.BraceHoldS);
 			Visitor(FString(TEXT("tone.upright_only")), Tuning.Tone.UprightOnly);
 			Visitor(FString(TEXT("tone.fall_s")), Tuning.Tone.FallS);
+			for (int32 Kind = 0; Kind < SandboxJointKindCount; ++Kind)
+			{
+				Visitor(FString::Printf(TEXT("tone.relaxed_joints.%s.stiffness"), SandboxJointKinds[Kind]), Tuning.Tone.RelaxedJointStiffness[Kind]);
+				Visitor(FString::Printf(TEXT("tone.relaxed_joints.%s.damping"), SandboxJointKinds[Kind]), Tuning.Tone.RelaxedJointDamping[Kind]);
+				Visitor(FString::Printf(TEXT("tone.relaxed_joints.%s.max_torque"), SandboxJointKinds[Kind]), Tuning.Tone.RelaxedJointMaxTorque[Kind]);
+			}
 		}
 		Visitor(FString(TEXT("perception.enabled")), Tuning.Perception.Enabled);
 		Visitor(FString(TEXT("perception.view_half_angle_deg")), Tuning.Perception.ViewHalfAngleDeg);
@@ -450,6 +456,11 @@ namespace
 		Visitor(FString(TEXT("balance.follow_quick_fore_aft_cm")), Tuning.Balance.FollowQuickForeAftCm);
 		Visitor(FString(TEXT("balance.follow_shift_min_s")), Tuning.Balance.FollowShiftMinS);
 		Visitor(FString(TEXT("balance.chosen_step_again")), Tuning.Balance.ChosenStepAgain);
+		Visitor(FString(TEXT("balance.led_from_n")), Tuning.Balance.LedFromN);
+		Visitor(FString(TEXT("balance.led_wait_s")), Tuning.Balance.LedWaitS);
+		Visitor(FString(TEXT("balance.led_step_cm")), Tuning.Balance.LedStepCm);
+		Visitor(FString(TEXT("balance.led_lean_share")), Tuning.Balance.LedLeanShare);
+		Visitor(FString(TEXT("balance.leg_anatomic_hinge")), Tuning.Balance.LegAnatomicHinge);
 		Visitor(FString(TEXT("balance.settle_follow_s")), Tuning.Balance.SettleFollowS);
 		Visitor(FString(TEXT("balance.chosen_step_hold_back_s")), Tuning.Balance.ChosenStepHoldBackS);
 		Visitor(FString(TEXT("balance.chosen_step_push")), Tuning.Balance.ChosenStepPush);
@@ -951,6 +962,15 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Tone.BraceHoldS, 30.0, TEXT("tone"), TEXT("brace_hold_s"), OutError) || !CheckRange(Tone.UprightOnly, 1.0, TEXT("tone"), TEXT("upright_only"), OutError))
 	{
 		return false;
+	}
+	for (int32 Kind = 0; Kind < SandboxJointKindCount; ++Kind)
+	{
+		if (!CheckRange(Tone.RelaxedJointStiffness[Kind], 20.0, TEXT("tone.relaxed_joints"), TEXT("stiffness"), OutError) ||
+			!CheckRange(Tone.RelaxedJointDamping[Kind], 20.0, TEXT("tone.relaxed_joints"), TEXT("damping"), OutError) ||
+			!CheckRange(Tone.RelaxedJointMaxTorque[Kind], 20.0, TEXT("tone.relaxed_joints"), TEXT("max_torque"), OutError))
+		{
+			return false;
+		}
 	}
 	if (!CheckRange(Perception.Enabled, 1.0, TEXT("perception"), TEXT("enabled"), OutError) || !CheckRange(Perception.ViewHalfAngleDeg, 180.0, TEXT("perception"), TEXT("view_half_angle_deg"), OutError) ||
 		!CheckRange(Perception.NoticeS, 10.0, TEXT("perception"), TEXT("notice_s"), OutError) || !CheckRange(Perception.ThreatSpeedMps, 50.0, TEXT("perception"), TEXT("threat_speed_mps"), OutError) ||
@@ -1565,6 +1585,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.FollowQuickForeAftCm, 100.0, TEXT("balance"), TEXT("follow_quick_fore_aft_cm"), OutError) ||
 		!CheckRange(Balance.FollowShiftMinS, 2.0, TEXT("balance"), TEXT("follow_shift_min_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepAgain, 1.0, TEXT("balance"), TEXT("chosen_step_again"), OutError) ||
+		!CheckRange(Balance.LedFromN, 5000.0, TEXT("balance"), TEXT("led_from_n"), OutError) ||
+		!CheckRange(Balance.LedWaitS, 3.0, TEXT("balance"), TEXT("led_wait_s"), OutError) ||
+		!CheckRange(Balance.LedStepCm, 100.0, TEXT("balance"), TEXT("led_step_cm"), OutError) ||
+		!CheckRange(Balance.LedLeanShare, 1.0, TEXT("balance"), TEXT("led_lean_share"), OutError) ||
+		!CheckRange(Balance.LegAnatomicHinge, 1.0, TEXT("balance"), TEXT("leg_anatomic_hinge"), OutError) ||
 		!CheckRange(Balance.SettleFollowS, 5.0, TEXT("balance"), TEXT("settle_follow_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepHoldBackS, 3.0, TEXT("balance"), TEXT("chosen_step_hold_back_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepPush, 1.0, TEXT("balance"), TEXT("chosen_step_push"), OutError) ||

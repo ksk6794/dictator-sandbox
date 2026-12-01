@@ -1,0 +1,75 @@
+# The eighth unattended window, 1 to 2 December 2026 (the owner away, full delegation)
+
+Start 21:40:55 (`date`), the end 07:40 on 2 December; from about 06:30 only the close. The clock is read at every change of
+stage and written here, from `date` only.
+
+The owner's task (1 December, evening, after decision 218): ten hours on my own, the headset not touched (L8's second session moves
+to tomorrow). In the order of decision 106 and `docs/active-ragdoll.md`, section 8: **R4, the soft body**: first the arms and the
+neck with the yanked arm's answer (C28: the arm gives before the body, a hard yank fells), then the legs (the pull along, C29,
+`grab_pull_along_wrist` failing on purpose "until R4"; a kick at a leg that fells, C30, FR-46; the sweep table), then the new
+tables (the push matrix, the knockdowns, the stand, the pull table, the sweep table). If R4 ends with time left: item 5 (the rest
+of M4, the grab's verbs on the soft body, built and checked without the headset); then the small open rows of `docs/PRD.md`'s
+Status (the roll's start of decision 191, C12's false alarms of the graded guard on the owner's recordings).
+
+Every choice is mine, a row of `docs/decisions.md` marked "taken under the owner's delegation of 1 December 2026 (window 8)", with
+its data and the options turned down; the first row of the window is the delegation itself. Switched on only as a whole step and
+only when (a) my own film pair of now and the probe shows a body more alive, not worse; (b) C25 at 439 N·m or less (decision 15),
+the stand at 90% or more on three seeds and no worse than before, `-HoldHands 1` and `-PressN 300` no worse, the suite green but
+for scenarios explained, and nothing the owner already said yes to (L1 to L7, the breaths, L2's steps, L3's palms, L5's hands, L6's
+get-up, decisions 202 to 204) broken on film. A worse figure taken for noise is shown so on other seeds (as decision 218's fall 35).
+Each switch a commit of its own with its baseline and figures, so that one `git revert` takes it back. Not delegated: the headset,
+a push, purchases. Nine engine processes at most; the pool stopped before `checks.ps1`.
+
+Start: commit `03ebf5d`, the tree clean, the suite 306 of 307 (`grab_pull_along_wrist` on purpose), baseline `w8_start`, the last
+decision 218; 373 GB free on the disk (no cleaning needed first).
+
+## Stages
+
+| Stage | What | Read of `docs/pitfalls.md` |
+| --- | --- | --- |
+| 0 | The baseline: `suite.ps1 -SaveBaseline w8_start`; `checks.ps1 -What suite,matrix,knockdowns,seeds,grabs,natural_quick -Label w8_start`; the stand on seeds 4 to 6; held by one hand and pressed by 300 N on seeds 1 to 3 | all five below |
+| 1 | R4, the arms and the neck with C28: what earlier trials found, measured again on today's body (FR-66's old man, L5's catching arms); a person's relaxed neck and wrist and C5's caps while upright only, braced by a hit or a threat; the yanked arm's answer (the elbow opens toward the pull, the legs follow, a hard yank fells by the mechanics); film pairs; gates; on as one step only if they hold | muscles, poses and the standing body; hands, the grab and blows; measuring, runs and tests |
+| 2 | R4, the legs: the pull along (C29: a body pulled by the wrist at walking pace leans and follows with steps, a foot lifted from 0.20 s); a kick at a leg that fells (C30, FR-46) and the sweep table as a tool; a person's ankle (C3) with the weight carried as feed-forward, tried | muscles, poses and the standing body; falls and the get-up; the solver |
+| 3 | The new tables on whatever is on: the push matrix (decision 96), the knockdowns, the stand on three seeds, the pull table, the sweep table | measuring, runs and tests |
+| 4 | If time is left: item 5 (the grab's verbs on the soft body, without the headset), then the small open rows | hands, the grab and blows |
+| Close | an independent reading of the window's diff (the code, not my account); the final check set and baseline `w8_final`; Status, `CLAUDE.md`, the memory; the morning page of films; `Tools\check-links.ps1`; `Tools\clean-saved.ps1` with `-Keep` for films not yet published | - |
+
+## What was tried before (read before planning; `docs/testing.md`, the fifth window's section and N2 to N4)
+
+- **A person's neck and wrist and C5's caps by the joints' scales** (fifth window, old body): the suite 4 failing, knockdowns 7 of 8,
+  the stand's first attempts and the held stand worse: a scale is the same in every state, so the get-up and the rest after a fall
+  lose strength. Hence `tone.upright_only` (R4's step 2, built at 0): the standing levels only while upright.
+- **A relaxed neck while upright** (`tone.upright_only` 1, the neck at 0.6): shows nowhere, since the brace (`tone.brace_from_ns`
+  10) took it back 0.08 s after the blow; the head in falls by blows over 3.2 m/s in 7 knockdowns of 64 for 5. **The arms at 0.5**:
+  `grab_pull_standing` falls, C16 by blows 3.74 m/s for its 3.2. Both measured before L5's catching arms and before FR-66's body.
+- **The weight carried as feed-forward** (N2, again in the fifth window): the legs at 1 fail 5 scenarios (an anchor shifted 2.9 cm
+  after steps, a foot under a pinned pelvis, a get-up among furniture, a punch counted twice); the arms at 1 fail 3 (a fall onto a
+  box slow to rest, a box lifted). Not exact on an arm held to the side (65 to 75% arrives).
+- **C29 by the assist** (the stagger's upright hold at 0, a hold that takes the assist away): the pull along still falls and blows of
+  200 N*s are stepped through: "a gait under a pull, not a setting"; the steps land 20 to 43 cm short while the capture point runs.
+- **C28's first figure**: the held limb ahead of the chest by 0.117 s in the median of the 4 m/s row (old body); a hard yank fells
+  1 of 31.
+
+So the plan of stage 1 measures every one of these again on today's body before building anything, and builds only what a figure
+or a film then asks for.
+
+## What a hit, a push and a grab do in the new phase (the rule of `CLAUDE.md`)
+
+| Phase | A hit | A push | A grab |
+| --- | --- | --- | --- |
+| Relaxed upright (the soft arms and neck) | Braced after the reflex's delay (`tone.brace_*`), the struck part gives first on soft springs | Held pushes brace the trunk as today; the arms swing with the trunk | The held arm gives toward the pull first (C28); after the reflex's delay a standing body yields and its legs follow (decision 48) |
+| Led by a pull (stage 2) | Ends the lead; the step logic of L2 decides | The pull is a push: the same | The hand that pulls is what leads; a second hand that pulls against stops it |
+
+## Gates of every switch
+
+C25 over the whole suite (439 N·m), the scorecard's C14 to C17 (the falls), the stand on seeds 1 to 3 (and 4 to 6 when a figure is
+on its edge), held by one hand, pressed by 300 N, the push matrix by decision 96, the knockdowns, the pull table, the suite's
+scenarios explained, a film pair looked at by me. Figures of today (stage 0) are in "Stage 0" below.
+
+## Journal
+
+(Written as the window goes; the figures in `docs/testing.md`, "The eighth window".)
+
+## For the owner's look
+
+(Filled at the end of the window.)

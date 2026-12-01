@@ -1,0 +1,11 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_arms_chest30", "file": "Scenarios/legs_chest_30_steps.json", "around": 2.9, "span": 2.6, "every": 0.033, "camera": "side",
+  "tune_b": "tone.upright_only=1,tone.brace_from_ns=10,tone.standing.neck=1,tone.relaxed.neck.stiffness=0.6,tone.standing.arms=1,tone.relaxed_joints.hand.stiffness=0.27,tone.relaxed_joints.hand.damping=0.27,tone.relaxed_joints.hand.max_torque=0.33,tone.relaxed_joints.lowerarm.max_torque=0.68,tone.relaxed.arms.stiffness=0.5",
+  "label_a": "СЕЙЧАС", "label_b": "ПРОБА"},
+ {"name": "w8_arms_head30", "file": "Scenarios/hit_head_30_stands.json", "around": 2.9, "span": 2.2, "every": 0.033, "camera": "front",
+  "tune_b": "tone.upright_only=1,tone.brace_from_ns=10,tone.standing.neck=1,tone.relaxed.neck.stiffness=0.6,tone.standing.arms=1,tone.relaxed_joints.hand.stiffness=0.27,tone.relaxed_joints.hand.damping=0.27,tone.relaxed_joints.hand.max_torque=0.33,tone.relaxed_joints.lowerarm.max_torque=0.68,tone.relaxed.arms.stiffness=0.5",
+  "label_a": "СЕЙЧАС", "label_b": "ПРОБА"},
+ {"name": "w8_arms_yank", "file": "Scenarios/grab_yank_arm_fast.json", "around": 3.9, "span": 2.4, "every": 0.033, "camera": "front",
+  "tune_b": "tone.upright_only=1,tone.brace_from_ns=10,tone.standing.neck=1,tone.relaxed.neck.stiffness=0.6,tone.standing.arms=1,tone.relaxed_joints.hand.stiffness=0.27,tone.relaxed_joints.hand.damping=0.27,tone.relaxed_joints.hand.max_torque=0.33,tone.relaxed_joints.lowerarm.max_torque=0.68,tone.relaxed.arms.stiffness=0.5",
+  "label_a": "СЕЙЧАС", "label_b": "ПРОБА"}
+]}

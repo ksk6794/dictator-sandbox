@@ -2347,6 +2347,11 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	if (bUpright && WeightN > 0.0)
 	{
 		LeanGoal2 = -SustainedMomentNCm / WeightN;
+		// R4, the legs (balance.led_lean_share): a body led by a pull leans against it less (1: as much as ever).
+		if (bLedByPull)
+		{
+			LeanGoal2 *= Tuning.Balance.LedLeanShare;
+		}
 		if (LeanGoal2.Size() > Limits.LeanMaxCm)
 		{
 			LeanGoal2 = LeanGoal2.GetSafeNormal() * Limits.LeanMaxCm;
@@ -7212,6 +7217,8 @@ void USandboxBodyController::UpdatePlacements(double DeltaTime)
 	{
 		return;
 	}
+	// R4, the legs (balance.leg_anatomic_hinge): every leg's knee placed about its anatomical axis (0: as before, bit for bit).
+	Animation->SetLegAnatomicHinge(Tuning.Balance.LegAnatomicHinge > 0.5);
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		FFootPlacement& Foot = Placement[Side];
@@ -7919,6 +7926,59 @@ bool USandboxBodyController::IsPushedOrHeld() const
 	return LeanCm.Size() >= BracedCm || (HeldN > 0.0 && (HeldByWorldN >= HeldN || SustainedN.Size() >= HeldN));
 }
 
+void USandboxBodyController::UpdateLed(double DeltaTime)
+{
+	// R4, the legs (C29, FR-45, decision 48: after the reflex's delay a standing body yields and its legs follow the pull). What
+	// the holds pull the body with, level: a hand that pulls a standing body along leads it, a chosen step at a time, the way of
+	// the pull. The steps are L2's chosen steps (never across the other foot, the feet taking turns, the weight over first), so
+	// a step that is needed still comes first and a body that falls is let go.
+	const FSandboxBalanceTuning& Limits = Tuning.Balance;
+	FVector2D PullN = FVector2D::ZeroVector;
+	for (const FSandboxBodyHold& Hold : Holds)
+	{
+		PullN += FVector2D(Hold.PullN.X, Hold.PullN.Y);
+	}
+	const bool bPulled = Limits.LedFromN > 0.0 && IsUpright() && PlacedFeet.Num() == 0 && PullN.Size() >= Limits.LedFromN;
+	if (!bPulled)
+	{
+		if (bLedByPull)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: no longer led by a pull at %.3f s (%d steps asked)"), ElapsedS, LedAsks);
+		}
+		LedSinceS = -1.0;
+		bLedByPull = false;
+		return;
+	}
+	if (LedSinceS < 0.0)
+	{
+		LedSinceS = ElapsedS;
+	}
+	if (ElapsedS - LedSinceS < Limits.LedWaitS - KINDA_SMALL_NUMBER)
+	{
+		return;
+	}
+	if (!bLedByPull)
+	{
+		bLedByPull = true;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: led by a pull of %.0f N toward (%.2f, %.2f) from %.3f s"), PullN.Size(),
+			PullN.GetSafeNormal().X, PullN.GetSafeNormal().Y, ElapsedS);
+	}
+	if (Swing.bActive || Pending.bActive || StepChosen.bPending || bStepNeeded || InMechanics())
+	{
+		return;
+	}
+	StepChosen.bPending = true;
+	StepChosen.bBegun = false;
+	StepChosen.bAgain = false;
+	StepChosen.bLed = true;
+	StepChosen.Way = PullN.GetSafeNormal();
+	StepChosen.Ns = PullN.Size();
+	StepChosen.LeastCm = Limits.LedStepCm;
+	StepChosen.AskedS = ElapsedS;
+	LedAskedS = ElapsedS;
+	++LedAsks;
+}
+
 void USandboxBodyController::UpdateFollow(double DeltaTime)
 {
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
@@ -8167,6 +8227,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 					PlanStep(StepSide, Limits.StepTimeS, Plan, Sole, nullptr, nullptr, 2, nullptr, &PendingLeastMove))
 				{
 					Plan.bChosen = true;
+					Plan.bLed = Pending.Plan.bLed;
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: weight shifted for %.3f s%s; the chosen step begins"), Pending.ElapsedS,
 						bOver ? TEXT("") : TEXT(", not yet over the stance foot"));
 					// The shift is held while the foot swings, unless the body went the other way and the other foot steps.
@@ -8427,6 +8488,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// pelvis's goal, which moves toward the stance foot (UpdateShift), as for a step asked for.
 			StepChosen.bPending = false;
 			Plans[Side].bChosen = true;
+			Plans[Side].bLed = StepChosen.bLed;
 			Pending.bActive = true;
 			Pending.Plan = Plans[Side];
 			Pending.TargetSole = Soles[Side];
@@ -9185,6 +9247,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 						StepChosen.bPending = true;
 						StepChosen.bBegun = false;
 						StepChosen.bAgain = false;
+						StepChosen.bLed = false;
 						StepChosen.Way = Level.GetSafeNormal();
 						StepChosen.Ns = Level.Size();
 						StepChosen.LeastCm = FMath::Max(Tuning.Balance.ChosenStepMinCm, Tuning.Balance.ChosenStepCmPerNs * StepChosen.Ns);
@@ -9803,7 +9866,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			// blows are seen, the second carrying the body a step further. (Dropped, the second of two blows of 30 N*s 0.4 s
 			// apart came on a body that had just stepped, and nothing of it showed: "the second push is not even seen".)
 			const bool bAgain = Limits.ChosenStepAgain > 0.5 && State == ESandboxBodyState::Stagger && !StepChosen.bBegun && bCanStep && !bStepNeeded &&
-				!Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bChosen && StepLog.Last().LandS >= 0.0;
+				!Swing.bActive && StepLog.Num() > 0 && (StepLog.Last().bChosen || StepChosen.bLed) && StepLog.Last().LandS >= 0.0;
 			if (bAgain)
 			{
 				StepChosen.bBegun = true;
@@ -9814,7 +9877,8 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 					Pending.bActive = false;
 				}
 				bShiftHeld = false;
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: a blow of %.1f N*s while staggering from a chosen step chooses another, at %.3f s"), StepChosen.Ns, ElapsedS);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s %.1f %s while staggering from a chosen step chooses another, at %.3f s"),
+					StepChosen.bLed ? TEXT("a pull of") : TEXT("a blow of"), StepChosen.Ns, StepChosen.bLed ? TEXT("N") : TEXT("N*s"), ElapsedS);
 			}
 			else if (!bCanStep || bStepNeeded || (State == ESandboxBodyState::Stagger && !StepChosen.bBegun) ||
 				ElapsedS - StepChosen.AskedS > KeepS + FMath::Max(Tuning.Reactions.ReflexDelayS, 0.0))
@@ -9829,7 +9893,8 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 				StaggerSteps = 0;
 				RegroupLeft = FMath::RoundToInt32(Limits.RegroupMaxSteps);
 				StepChosen.bBegun = true;
-				EnterState(ESandboxBodyState::Stagger, FString::Printf(TEXT("a blow of %.1f N*s into the upper trunk: a step is chosen"), StepChosen.Ns));
+				EnterState(ESandboxBodyState::Stagger, StepChosen.bLed ? FString::Printf(TEXT("led by a pull of %.0f N: a step is chosen"), StepChosen.Ns) :
+					FString::Printf(TEXT("a blow of %.1f N*s into the upper trunk: a step is chosen"), StepChosen.Ns));
 			}
 		}
 	}
@@ -10483,6 +10548,12 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		AskedTone = -1;
 	}
 	bool bChanged = false;
+	bool bRelaxedJoints = false;
+	for (int32 Kind = 0; Kind < SandboxJointKindCount; ++Kind)
+	{
+		bRelaxedJoints = bRelaxedJoints || Tone.RelaxedJointStiffness[Kind] != 1.0 || Tone.RelaxedJointDamping[Kind] != 1.0 ||
+			Tone.RelaxedJointMaxTorque[Kind] != 1.0;
+	}
 	for (int32 Group = 0; Group < 5; ++Group)
 	{
 		// A level asked for from outside, or the standing level of the group. (The states' own strengths are the states'.)
@@ -10541,6 +10612,23 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		};
 		Follow(ToneStiffness[Group], GoalStiffness);
 		Follow(ToneDamping[Group], GoalDampingNow);
+		// R4, the arms and the neck (tone.relaxed_joints.*): a person's relaxed joints while upright and relaxed or limp by the
+		// group's own level. Relaxing goes with tone.fall_s, bracing with tone.rise_s (the share going down is the tone going up).
+		if (bRelaxedJoints || RelaxShare[Group] > 0.0)
+		{
+			const double Goal = bRelaxedJoints && IsUpright() && Level <= static_cast<int32>(ESandboxTone::Relaxed) ? 1.0 : 0.0;
+			if (RelaxShare[Group] != Goal)
+			{
+				const double TimeS = Goal < RelaxShare[Group] ? Tone.RiseS : Tone.FallS;
+				const double Share = TimeS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / TimeS) : 1.0;
+				RelaxShare[Group] += (Goal - RelaxShare[Group]) * Share;
+				if (FMath::Abs(Goal - RelaxShare[Group]) < 1.0e-4)
+				{
+					RelaxShare[Group] = Goal;
+				}
+				bChanged = true;
+			}
+		}
 	}
 	if (bChanged || bToneMoving)
 	{
@@ -12718,9 +12806,21 @@ void USandboxBodyController::PushTuningToControls()
 		// The joint's own muscle and the body's tone (N3); 1 and ready are the group's muscle as it was.
 		const FSandboxJointScale* Joint = Tuning.JointScale(Muscle.ChildBone);
 		const int32 GroupIndex = static_cast<int32>(Muscle.Group);
-		const double JointStiffness = (Joint ? Joint->StiffnessScale : 1.0) * ToneStiffness[GroupIndex];
-		const double JointDamping = (Joint ? Joint->DampingScale : 1.0) * ToneDamping[GroupIndex];
-		Group.MaxTorqueNm *= Joint ? Joint->MaxTorqueScale : 1.0;
+		// R4, the arms and the neck (tone.relaxed_joints.*): a person's relaxed joint, by the group's share (1 at 0: exact).
+		double RelaxStiffness = 1.0;
+		double RelaxDamping = 1.0;
+		double RelaxCap = 1.0;
+		if (Joint && RelaxShare[GroupIndex] > 0.0)
+		{
+			const int32 Kind = static_cast<int32>(Joint - Tuning.Joints);
+			const double Share = RelaxShare[GroupIndex];
+			RelaxStiffness = FMath::Lerp(1.0, Tuning.Tone.RelaxedJointStiffness[Kind], Share);
+			RelaxDamping = FMath::Lerp(1.0, Tuning.Tone.RelaxedJointDamping[Kind], Share);
+			RelaxCap = FMath::Lerp(1.0, Tuning.Tone.RelaxedJointMaxTorque[Kind], Share);
+		}
+		const double JointStiffness = (Joint ? Joint->StiffnessScale : 1.0) * ToneStiffness[GroupIndex] * RelaxStiffness;
+		const double JointDamping = (Joint ? Joint->DampingScale : 1.0) * ToneDamping[GroupIndex] * RelaxDamping;
+		Group.MaxTorqueNm *= (Joint ? Joint->MaxTorqueScale : 1.0) * RelaxCap;
 		// R3, item b (fall.catch_max_torque_scale): the catching arms' caps (1 otherwise, and then left alone: exact).
 		if (FallArmCapScale != 1.0 && Muscle.Group == ESandboxMuscleGroup::Arms)
 		{
@@ -13113,6 +13213,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		UpdateFear();
 		UpdateStayDown(DeltaTime);
+	}
+	// R4, the legs (balance.led_from_n): nothing at all at 0.
+	if (Tuning.Balance.LedFromN > 0.0 || LedSinceS >= 0.0)
+	{
+		UpdateLed(DeltaTime);
 	}
 	UpdateState(DeltaTime);
 	UpdateHeld(DeltaTime);

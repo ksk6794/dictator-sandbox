@@ -481,6 +481,8 @@ struct FSandboxStepRecord
 	bool bFollow = false;
 	/** L2: a step that was chosen, not needed: asked for by a blow while the capture point was inside the support (balance.chosen_step). */
 	bool bChosen = false;
+	/** R4 (balance.led_*): a chosen step asked for by a pull that leads the body. */
+	bool bLed = false;
 	/** L2, decision 123: a follow lifted at once after a chosen step (balance.follow_quick_s), with no weight shift. */
 	bool bQuickFollow = false;
 	/** A step asked for through RequestStep (a scenario's step event, a regrouping step, a follow): not one the body's balance called for. Read only by the follow. */
@@ -1950,6 +1952,11 @@ private:
 	double BraceFromS = -1.0;
 	double BraceUntilS = -1.0;
 	bool bToneMoving = false;
+	/**
+	 * R4, the arms and the neck (tone.relaxed_joints.*): how far each group's joints are a person's relaxed ones now, 0 to 1,
+	 * following the tone's times; stays 0 while every factor is 1.
+	 */
+	double RelaxShare[5] = { 0.0, 0.0, 0.0, 0.0, 0.0 };
 	/** Follows the level asked for, and hands the controls the strengths while they change. */
 	void UpdateTone(double DeltaTime);
 
@@ -2570,12 +2577,24 @@ private:
 		bool bBegun = false;
 		/** Decision 124: a step chosen while the body staggers from a chosen step (balance.chosen_step_again). */
 		bool bAgain = false;
+		/** R4 (balance.led_*): asked by a pull that leads the body, not by a blow. */
+		bool bLed = false;
 		FVector2D Way = FVector2D::ZeroVector;
 		double LeastCm = 0.0;
 		double Ns = 0.0;
 		double AskedS = 0.0;
 	};
 	FChosenStep StepChosen;
+	/**
+	 * R4, the legs (balance.led_*; C29): a body led by a pull. Since when the holds have pulled the upright body level with
+	 * balance.led_from_n or more (-1: they do not), whether it is led now (after balance.led_wait_s), when it last asked for a
+	 * step the pull's way, and how many it asked for. UpdateLed asks; UpdateState and UpdateStep make the steps as chosen ones.
+	 */
+	double LedSinceS = -1.0;
+	bool bLedByPull = false;
+	double LedAskedS = -1.0;
+	int32 LedAsks = 0;
+	void UpdateLed(double DeltaTime);
 	FVector ChosenHitNs = FVector::ZeroVector;
 	double ChosenFeltS = -1.0e9;
 	double ChosenStartS = -1.0e9;

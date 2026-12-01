@@ -3191,6 +3191,7 @@ void UScenarioRunnerSubsystem::Finish()
 			int32 RegroupSteps = 0;
 			int32 FollowSteps = 0;
 			int32 ChosenSteps = 0;
+			int32 LedSteps = 0;
 			for (const FSandboxStepRecord& Record : Controller->GetStepLog())
 			{
 				const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
@@ -3215,6 +3216,8 @@ void UScenarioRunnerSubsystem::Finish()
 				Entry->SetBoolField(TEXT("regroup"), Record.bRegroup);
 				Entry->SetBoolField(TEXT("follow"), Record.bFollow);
 				Entry->SetBoolField(TEXT("chosen"), Record.bChosen);
+				Entry->SetBoolField(TEXT("led"), Record.bLed);
+				LedSteps += Record.bLed ? 1 : 0;
 				FollowSteps += Record.bFollow ? 1 : 0;
 				ChosenSteps += Record.bChosen ? 1 : 0;
 				RegroupSteps += Record.bRegroup ? 1 : 0;
@@ -3231,6 +3234,8 @@ void UScenarioRunnerSubsystem::Finish()
 			// support's frame beside the stance's; the last step's landing; the knee that carried the body.
 			ControlJson->SetNumberField(TEXT("follow_step_count"), FollowSteps);
 			ControlJson->SetNumberField(TEXT("chosen_step_count"), ChosenSteps);
+			// R4 (balance.led_*): the chosen steps a pull that led the body asked for.
+			ControlJson->SetNumberField(TEXT("led_step_count"), LedSteps);
 			const TSharedRef<FJsonObject> StanceJson = MakeShared<FJsonObject>();
 			FVector2D FeetTravel, FeetNow, FeetStance;
 			if (FeetTravelCm(FeetTravel) && Controller->GetFeetOffsetsCm(FeetNow, FeetStance))

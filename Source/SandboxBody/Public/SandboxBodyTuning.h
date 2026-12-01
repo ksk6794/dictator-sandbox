@@ -475,6 +475,20 @@ struct FSandboxBalanceTuning
 	double FollowShiftMinS = 0.0;
 	/** 1: a blow that chooses a step while the body staggers from a chosen step, no foot in the air, is answered by a step of its own (decision 124). */
 	double ChosenStepAgain = 0.0;
+	/**
+	 * R4, the legs (C29, FR-45; window 8): a body led by a pull. A standing body that the holds pull level with this much force or
+	 * more for LedWaitS is led: it asks for a chosen step the pull's way, at least LedStepCm long, whenever no step is under way,
+	 * waiting or needed, and keeps LedLeanShare of its lean against the pull. 0: never, bit for bit. N, s, cm, share.
+	 */
+	double LedFromN = 0.0;
+	double LedWaitS = 0.0;
+	double LedStepCm = 0.0;
+	double LedLeanShare = 0.0;
+	/**
+	 * R4, the legs (window 8): 1 places every leg's knee about its anatomical axis (the reference pose's hinge carried by the thigh), so
+	 * that a stance leg whose pose bends the knee to the side does not turn its thigh's target over from frame to frame. 0: as before.
+	 */
+	double LegAnatomicHinge = 0.0;
 	/** After a stagger the anchors of pelvis, chest and head glide over the new support in this long, whatever room it leaves (0: as every glide). s. */
 	double SettleFollowS = 0.0;
 	/**
@@ -888,6 +902,15 @@ struct FSandboxToneTuning
 	 * lying and getting up every group is at ready. 0: the standing levels in every state, as before.
 	 */
 	double UprightOnly = 0.0;
+	/**
+	 * R4, the arms and the neck (window 8): a person's relaxed joint. While the body is upright and the joint's group stands at
+	 * the relaxed or the limp level, factors on the joint's stiffness, damping and cap, by joint kind (SandboxJointKinds), eased
+	 * in and out with the tone's own times; braced, asked for another level, falling, lying or getting up the joint is as its
+	 * group has it. 1: none, bit for bit.
+	 */
+	double RelaxedJointStiffness[SandboxJointKindCount] = {};
+	double RelaxedJointDamping[SandboxJointKindCount] = {};
+	double RelaxedJointMaxTorque[SandboxJointKindCount] = {};
 };
 
 /** The fall with an aim (N6, "fall.*"): the arms reach for the floor while the body goes down. */
