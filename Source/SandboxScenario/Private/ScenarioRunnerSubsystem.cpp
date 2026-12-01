@@ -3674,6 +3674,7 @@ void UScenarioRunnerSubsystem::Finish()
 			GetUpJson->SetNumberField(TEXT("table_palm_on_right_s"), GetUps.TablePalmOnS[1]);
 			GetUpJson->SetNumberField(TEXT("table_palm_flat_left_s"), GetUps.TablePalmFlatS[0]);
 			GetUpJson->SetNumberField(TEXT("table_palm_flat_right_s"), GetUps.TablePalmFlatS[1]);
+			GetUpJson->SetNumberField(TEXT("table_steps"), GetUps.TableSteps);
 			GetUpJson->SetNumberField(TEXT("table_arm_reach_max"), GetUps.TableArmReachMax);
 			GetUpJson->SetNumberField(TEXT("table_released_s"), GetUps.TableReleasedS);
 			// How every attempt began (R2, step 8): the clip and the time it took, how far the clip as laid stood from the body, and with

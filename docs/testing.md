@@ -11360,3 +11360,16 @@ hardly matters there (1.0, 1.5, 2.0: the same times), the push's length does: fr
 (`Saved\Sweeps\t211_final`): 48 stand, 47 at the first attempt, every body over the edge with a palm flat 1 s or more (12 palms, 31.7 s),
 from the get-up's start to standing 4.1 s in the median; the largest command jump 277 N·m (not a table get-up). Three film pairs
 (`Saved\Films\t211_pair_s1_03`, `_s6_02`, `_s3_07`), version 4 of the page.
+
+**Decision 212: a foot steps under the body in the push** (1 December, 18:58 to 19:14; at 0, every hash of `d200_on`). The owner on
+decision 211's pairs: almost; the legs still look wooden and unnatural. On a low film of the legs (`Saved\Films\t212_legs`) and the trace:
+from the palms to standing both feet stood on their toes (their bodies 16 to 30 cm up, 8 when flat) 38 cm behind the pelvis, the legs
+straight and parallel like stilts; the world brought the pelvis back over them and the feet slid 10 cm back; the heels came down only
+after standing. `getup.table_step` (0): once the push is 0.1 on (`table_step_at`), the foot farther behind the pelvis steps 25 cm forward
+under the body (`table_step_cm`) over 0.5 s (`table_step_s`), lifted 8 cm at the middle (`table_step_lift_cm`), set down flat with its sole
+turned along the trunk's way (the foot's own axes from the reference pose, its end aimed as a palm's; `FootAlongLocal`, `FootDownLocal`);
+the world leaves that leg (`TableCarryShare`) and the foot stays where it was set down until the get-up ends; the other foot stays behind
+on its ball. On the film (`Saved\Films\t212_step`): the left foot comes forward and stands flat (8 cm), the body rises from a stance of one
+foot forward and one behind. On the 48 table falls (`Saved\Sweeps\t212_a`, `t212_final`): 9 steps, 48 stand, 47 at the first attempt, from
+the palms leaving to standing 1.16 s, the palms flat as before (12 palms), the largest command jump 277 N·m (not a table get-up). Four film
+pairs (`Saved\Films\t212_pair_s1_03`, `_s6_02`, `_s3_07`, `t212_pair_legs` with a low camera on the legs), version 5 of the page.

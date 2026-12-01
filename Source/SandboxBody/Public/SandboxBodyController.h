@@ -680,6 +680,8 @@ struct FSandboxGetUpView
 	double TablePalmOnS[2] = { 0.0, 0.0 };
 	/** Decision 210: and the seconds each palm lay flat on it (facing down within 37 degrees, within getup.table_palm_on_cm). */
 	double TablePalmFlatS[2] = { 0.0, 0.0 };
+	/** Decision 212: steps of a foot under the body in a push from a tabletop. */
+	int32 TableSteps = 0;
 	double TableArmReachMax = 0.0;
 	double TableReleasedS = -1.0;
 };
@@ -1459,6 +1461,9 @@ private:
 	void ReleaseTablePalm(int32 Side);
 	/** Decision 202: the get-up has ended (stood, given up): every palm still on the tabletop let go, the pose it lay in let go. */
 	void EndTablePalms();
+	/** Decision 212 (getup.table_step): the step of the back foot under the body in the push, followed every tick; and its release. */
+	void UpdateTableStep(double DeltaTime);
+	void ReleaseTableStep();
 	/** Decision 202: how much stronger the muscle of an arm whose palm lies on the tabletop is (1 for every other muscle: exact). */
 	double TableArmScale(FName ChildBone) const;
 	/** Decision 202: the carry's share left to a body of an arm whose palm lies on the tabletop (1 for every other body: exact). */
@@ -1487,10 +1492,27 @@ private:
 		bool bLayHeld = false;
 		/** Where each body lay as the palms began (world): the carry holds it there while they come. */
 		TMap<FName, FTransform> LayBodies;
-		bool Any() const { return bPalming || bPlaced[0] || bPlaced[1] || bReleasing[0] || bReleasing[1] || bLayHeld; }
+		/**
+		 * Decision 212 (getup.table_step): the foot that steps under the body in the push (-1: none yet), its way from where it stood to
+		 * where it is set down flat, when it began, its last target, the trunk's way over the floor, and whether it is placed or let go.
+		 */
+		int32 StepSide = INDEX_NONE;
+		bool bStepPlaced = false;
+		bool bStepReleasing = false;
+		double StepStartS = -1.0;
+		FVector StepFrom = FVector::ZeroVector;
+		FVector StepTo = FVector::ZeroVector;
+		FVector StepTarget = FVector::ZeroVector;
+		FVector StepAlong = FVector::ZeroVector;
+		bool Any() const { return bPalming || bPlaced[0] || bPlaced[1] || bReleasing[0] || bReleasing[1] || bLayHeld || bStepPlaced || bStepReleasing; }
 	};
 	FTablePalms TableRun;
 	bool bTableArmWasStrong = false;
+	/** Decision 212: each foot's ways in its own frame where the reference pose stands it flat (along toward the ball, the sole down), and the ankle's range; read once. */
+	bool FootAxesSet[2] = { false, false };
+	FVector FootAlongLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	FVector FootDownLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	FSandboxJointLimits FootLimits[2];
 	/** Decision 202 (getup.table_legs): the clip being chosen follows a push from a tabletop (the matcher's window is table_from_s to table_to_s). */
 	bool bChoosingTableLegs = false;
 	/** The view's figures of one attempt set back as it begins (StartClip, StartRoll). */

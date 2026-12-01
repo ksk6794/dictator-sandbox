@@ -1829,6 +1829,17 @@ struct FSandboxGetUpTuning
 	double TablePushChestAt = 0.0;
 	double TablePushHeadAt = 0.0;
 	double TablePushPartShare = 0.0;
+	/**
+	 * Decision 212: TableStep 1: once the push is TableStepAt on, the foot farther behind the pelvis steps TableStepCm forward under the
+	 * body over TableStepS, lifted TableStepLiftCm at the middle, set down flat along the trunk's way, its placement coming in over
+	 * TableStepBlendS; the world leaves that leg, and the foot stays where it was set down until the get-up ends. 0: none. Share, cm, cm, s, s.
+	 */
+	double TableStep = 0.0;
+	double TableStepAt = 0.0;
+	double TableStepCm = 0.0;
+	double TableStepLiftCm = 0.0;
+	double TableStepS = 0.0;
+	double TableStepBlendS = 0.0;
 	double TableReleaseShare = 0.0;
 	double TableReleaseS = 0.0;
 	/**

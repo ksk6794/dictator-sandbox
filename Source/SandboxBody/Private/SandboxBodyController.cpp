@@ -3518,6 +3518,11 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 			ReleaseTablePalm(Side);
 		}
 	}
+	// Decision 212: the step under the body in the push (nothing at all with getup.table_step 0 and no step under way).
+	if (Limits.TableStep > 0.5 || TableRun.bStepPlaced || TableRun.bStepReleasing)
+	{
+		UpdateTableStep(DeltaTime);
+	}
 	// The palms' time is over: the clip begins (after the roll's way: the attempt goes on), the push from the tabletop.
 	if (TableRun.bPalming && State == ESandboxBodyState::GetUp && ElapsedS - TableRun.StartedS >= Limits.TablePalmS)
 	{
@@ -3575,6 +3580,7 @@ void USandboxBodyController::EndTablePalms()
 {
 	ReleaseTablePalm(0);
 	ReleaseTablePalm(1);
+	ReleaseTableStep();
 	TableRun.bPalming = false;
 	TableRun.bTabled = false;
 	if (TableRun.bLayHeld)
@@ -3630,7 +3636,125 @@ double USandboxBodyController::TableCarryShare(FName Bone) const
 			return End != INDEX_NONE ? 1.0 - FMath::Clamp(Animation->GetLimbWeight(End), 0.0, 1.0) : 1.0;
 		}
 	}
+	// Decision 212: the leg that steps under the body is its step's, not the clip's: the world does not pull it back to where the clip has it.
+	static const FName Legs[2][3] = { { FName(TEXT("foot_l")), FName(TEXT("calf_l")), FName(TEXT("thigh_l")) },
+		{ FName(TEXT("foot_r")), FName(TEXT("calf_r")), FName(TEXT("thigh_r")) } };
+	const int32 Step = TableRun.StepSide;
+	if ((TableRun.bStepPlaced || TableRun.bStepReleasing) && (Step == 0 || Step == 1) && (Bone == Legs[Step][0] || Bone == Legs[Step][1] || Bone == Legs[Step][2]))
+	{
+		const USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+		return Animation && FootBoneIndex[Step] != INDEX_NONE ? 1.0 - FMath::Clamp(Animation->GetLimbWeight(FootBoneIndex[Step]), 0.0, 1.0) : 1.0;
+	}
 	return 1.0;
+}
+
+void USandboxBodyController::UpdateTableStep(double DeltaTime)
+{
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
+	if (!Animation)
+	{
+		return;
+	}
+	// Let go: forgotten once its weight has gone, unless balance has placed that foot since (its settings are then balance's).
+	if (TableRun.bStepReleasing)
+	{
+		const int32 Side = TableRun.StepSide;
+		if ((Side != 0 && Side != 1) || Animation->GetLimbWeight(FootBoneIndex[Side]) <= 0.0 || Placement[Side].Mode != EPlacement::None)
+		{
+			if ((Side == 0 || Side == 1) && Placement[Side].Mode == EPlacement::None && Animation->GetLimbGoalWeight(FootBoneIndex[Side]) <= 0.0)
+			{
+				Animation->ClearLimbSettings(FootBoneIndex[Side]);
+			}
+			TableRun.bStepReleasing = false;
+			TableRun.StepSide = INDEX_NONE;
+		}
+		return;
+	}
+	// Decision 212 (getup.table_step): once the push is this far on, the foot farther behind the pelvis steps forward under the body,
+	// lifted over an arc and set down flat, while the palms still bear the weight. (Without it both legs stayed straight and on their toes
+	// behind the body, parallel, and were pulled under it by the world: "the legs still look wooden".)
+	if (TableRun.StepSide == INDEX_NONE && Limits.TableStep > 0.5 && State == ESandboxBodyState::GetUp && GetUpRun.bTablePush &&
+		!ClipHold.Path.IsEmpty() && ClipHold.CrossShare >= Limits.TableStepAt && FootBoneIndex[0] != INDEX_NONE && FootBoneIndex[1] != INDEX_NONE)
+	{
+		const FBodyInstance* Hips = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+		if (Hips && Hips->IsValidBodyInstance())
+		{
+			// The trunk's way over the floor: from the feet's middle toward the pelvis (the body leans over the table that way).
+			const FVector FootAt[2] = { Mesh->GetBoneLocation(Mesh->GetBoneName(FootBoneIndex[0])), Mesh->GetBoneLocation(Mesh->GetBoneName(FootBoneIndex[1])) };
+			FVector Along = Hips->GetCOMPosition() - (FootAt[0] + FootAt[1]) * 0.5;
+			Along.Z = 0.0;
+			Along = Along.GetSafeNormal();
+			if (!Along.IsNearlyZero())
+			{
+				const int32 Side = (FootAt[0] | Along) <= (FootAt[1] | Along) ? 0 : 1;
+				// The ankle's height over the floor as the reference pose stands (its root on the floor).
+				const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+				const double AnkleCm = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, FootBoneIndex[Side]).GetLocation().Z;
+				TableRun.StepSide = Side;
+				TableRun.bStepPlaced = true;
+				TableRun.StepStartS = ElapsedS;
+				TableRun.StepAlong = Along;
+				TableRun.StepFrom = FootAt[Side];
+				TableRun.StepTo = FVector(FootAt[Side].X, FootAt[Side].Y, GetUpFloorZ() + AnkleCm) + Along * Limits.TableStepCm;
+				TableRun.StepTarget = TableRun.StepFrom;
+				Animation->ClearLimbSettings(FootBoneIndex[Side]);
+				Animation->SetLimbTarget(FootBoneIndex[Side], TableRun.StepTarget, 1.0, Limits.TableStepBlendS);
+				++GetUpView.TableSteps;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: steps its %s foot %.0f cm under the body at %.3f s, the push %.2f on"), Side == 0 ? TEXT("left") : TEXT("right"),
+					FVector::Dist2D(TableRun.StepFrom, TableRun.StepTo), ElapsedS, ClipHold.CrossShare);
+			}
+		}
+	}
+	if (!TableRun.bStepPlaced || (TableRun.StepSide != 0 && TableRun.StepSide != 1))
+	{
+		return;
+	}
+	// Over table_step_s from where the foot stood to where it is set down, lifted table_step_lift_cm at the middle; its sole turned flat
+	// along the trunk's way (the end's aim, as a palm's).
+	const int32 Side = TableRun.StepSide;
+	const double Share = Limits.TableStepS > 0.0 ? FMath::Clamp((ElapsedS - TableRun.StepStartS) / Limits.TableStepS, 0.0, 1.0) : 1.0;
+	const double Eased = FMath::SmoothStep(0.0, 1.0, Share);
+	TableRun.StepTarget = FMath::Lerp(TableRun.StepFrom, TableRun.StepTo, Eased) + FVector(0.0, 0.0, Limits.TableStepLiftCm * FMath::Sin(PI * Share));
+	Animation->MoveLimbTarget(FootBoneIndex[Side], TableRun.StepTarget, nullptr, nullptr, 0.0, 0.0);
+	if (!FootAxesSet[Side])
+	{
+		// The foot's own ways in the reference pose, where it stands flat: along it toward the ball of the foot, and its sole down.
+		FootAxesSet[Side] = true;
+		const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+		const int32 Ball = Skeleton.FindBoneIndex(FName(Side == 0 ? TEXT("ball_l") : TEXT("ball_r")));
+		const FTransform FootRef = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, FootBoneIndex[Side]);
+		FVector Toward = Ball != INDEX_NONE ? FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Ball).GetLocation() - FootRef.GetLocation() : FVector::YAxisVector;
+		Toward.Z = 0.0;
+		FootAlongLocal[Side] = FootRef.GetRotation().UnrotateVector(Toward.GetSafeNormal());
+		FootDownLocal[Side] = FootRef.GetRotation().UnrotateVector(FVector(0.0, 0.0, -1.0));
+		FSandboxPoseRig::ReadJointLimits(Mesh, Mesh->GetBoneName(FootBoneIndex[Side]), FootLimits[Side]);
+	}
+	if (!FootAlongLocal[Side].IsNearlyZero())
+	{
+		Animation->SetLimbEndAim(FootBoneIndex[Side], TableRun.StepAlong, FVector(0.0, 0.0, -1.0), FootAlongLocal[Side], FootDownLocal[Side], FootLimits[Side], 1.0, 0.0, 0.0);
+	}
+}
+
+void USandboxBodyController::ReleaseTableStep()
+{
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const int32 Side = TableRun.StepSide;
+	if (!TableRun.bStepPlaced || (Side != 0 && Side != 1) || !Animation)
+	{
+		return;
+	}
+	TableRun.bStepPlaced = false;
+	// From its last target, over the release's time; balance places that foot itself once the body stands (a later placement takes over).
+	if (Placement[Side].Mode == EPlacement::None)
+	{
+		Animation->SetLimbTarget(FootBoneIndex[Side], TableRun.StepTarget, 0.0, Tuning.GetUp.TableReleaseS);
+		TableRun.bStepReleasing = true;
+	}
+	else
+	{
+		TableRun.StepSide = INDEX_NONE;
+	}
 }
 
 bool USandboxBodyController::ReadMotionSpec(FString& OutError)
@@ -4858,6 +4982,10 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		if (TableRun.bPlaced[Side] || TableRun.bReleasing[Side])
 		{
 			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
+		}
+		if ((TableRun.bStepPlaced || TableRun.bStepReleasing) && TableRun.StepSide == Side)
+		{
+			LimbClaims.Ask(LegLimbs[Side], ESandboxLimbUser::Palm);
 		}
 	}
 	LimbClaims.EndTick(ElapsedS, DeltaTime);
@@ -6369,7 +6497,8 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	}
 	// L4 (getup.hit_frees_part): a struck part's own share, coming back over hit_back_s.
 	// Decision 202: the arms whose palms lie on the tabletop are the palms' (nothing at all while none does).
-	const bool bTableArms = TableRun.bPlaced[0] || TableRun.bPlaced[1] || TableRun.bReleasing[0] || TableRun.bReleasing[1];
+	const bool bTableArms = TableRun.bPlaced[0] || TableRun.bPlaced[1] || TableRun.bReleasing[0] || TableRun.bReleasing[1] ||
+		TableRun.bStepPlaced || TableRun.bStepReleasing;
 	if (bTableArms && CarryHitFree.Num() != Carry.Num())
 	{
 		TArray<double, TInlineAllocator<32>> Shares;

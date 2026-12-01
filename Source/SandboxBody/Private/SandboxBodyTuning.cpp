@@ -640,6 +640,12 @@ namespace
 		Visitor(FString(TEXT("getup.table_push_chest_at")), Tuning.GetUp.TablePushChestAt);
 		Visitor(FString(TEXT("getup.table_push_head_at")), Tuning.GetUp.TablePushHeadAt);
 		Visitor(FString(TEXT("getup.table_push_part_share")), Tuning.GetUp.TablePushPartShare);
+		Visitor(FString(TEXT("getup.table_step")), Tuning.GetUp.TableStep);
+		Visitor(FString(TEXT("getup.table_step_at")), Tuning.GetUp.TableStepAt);
+		Visitor(FString(TEXT("getup.table_step_cm")), Tuning.GetUp.TableStepCm);
+		Visitor(FString(TEXT("getup.table_step_lift_cm")), Tuning.GetUp.TableStepLiftCm);
+		Visitor(FString(TEXT("getup.table_step_s")), Tuning.GetUp.TableStepS);
+		Visitor(FString(TEXT("getup.table_step_blend_s")), Tuning.GetUp.TableStepBlendS);
 		Visitor(FString(TEXT("getup.table_release_share")), Tuning.GetUp.TableReleaseShare);
 		Visitor(FString(TEXT("getup.table_release_s")), Tuning.GetUp.TableReleaseS);
 		Visitor(FString(TEXT("getup.table_legs")), Tuning.GetUp.TableLegs);
@@ -1326,6 +1332,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.TablePushChestAt, 0.9, TEXT("getup"), TEXT("table_push_chest_at"), OutError) ||
 		!CheckRange(GetUp.TablePushHeadAt, 0.9, TEXT("getup"), TEXT("table_push_head_at"), OutError) ||
 		!CheckRange(GetUp.TablePushPartShare, 1.0, TEXT("getup"), TEXT("table_push_part_share"), OutError) ||
+		!CheckRange(GetUp.TableStep, 1.0, TEXT("getup"), TEXT("table_step"), OutError) ||
+		!CheckRange(GetUp.TableStepAt, 1.0, TEXT("getup"), TEXT("table_step_at"), OutError) ||
+		!CheckRange(GetUp.TableStepCm, 80.0, TEXT("getup"), TEXT("table_step_cm"), OutError) ||
+		!CheckRange(GetUp.TableStepLiftCm, 40.0, TEXT("getup"), TEXT("table_step_lift_cm"), OutError) ||
+		!CheckRange(GetUp.TableStepS, 3.0, TEXT("getup"), TEXT("table_step_s"), OutError) ||
+		!CheckRange(GetUp.TableStepBlendS, 2.0, TEXT("getup"), TEXT("table_step_blend_s"), OutError) ||
 		!CheckRange(GetUp.TableReleaseShare, 1.2, TEXT("getup"), TEXT("table_release_share"), OutError) ||
 		!CheckRange(GetUp.TableReleaseS, 2.0, TEXT("getup"), TEXT("table_release_s"), OutError) ||
 		!CheckRange(GetUp.TableLegs, 1.0, TEXT("getup"), TEXT("table_legs"), OutError) ||
