@@ -143,3 +143,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 04:12 to 04:32 L6: a body the carry holds is not held up (`getup.held_up_carry` 1): found by the stand's given-up attempts, filmed, every table and the held stand, switched on under the delegation (decision 182); baseline `w7_carried`.
 - 04:34 the morning page's version 10: decision 182's two films (19 and 20).
 - 04:36 to 04:48 the fifth reading (decisions 181 and 182): three findings put right (a body a hand holds or its clip lowers is held up as before; one foot's time counted without a break); every table; seeds 4 to 6 the same way; baseline `w7_final`.
+- 04:49 to 04:53 the bootstrap on the window's last code: 16 of 16 in 203 s.
