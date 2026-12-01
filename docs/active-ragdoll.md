@@ -282,8 +282,8 @@ by part, each part passed by the owner's look. Then, by the owner's choice of 29
 confirm or change after L8's session in the headset (decision 106): what is left of item 7, the soft body (R4: first the arms and
 the neck, with the yanked arm's answer, C28; then the legs, with the pull along, C29, the kick at a leg that fells and the sweep
 table, C30, and the new tables); then item 5 (the rest of M4 and its one gate in the headset, where the grab's verbs are judged on
-the soft body); then item 9 (M4b) and item 11 (M5). R7 (the authority down) and R9's variation are a question of their own for the
-owner after L8. Of items 8 and 10 only what the living body neither took nor dropped is left; [the table below](#the-owners-review-of-29-november-2026-and-where-the-open-parts-went)
+the soft body); then item 9 (M4b) and item 11 (M5). R7 (the authority down) comes after the soft body and the rest of M4 and before item 9 (decision 192, 1 December); R9's
+variation is a question of its own for the owner after L8. Of items 8 and 10 only what the living body neither took nor dropped is left; [the table below](#the-owners-review-of-29-november-2026-and-where-the-open-parts-went)
 says where each open piece went. The items keep their numbers, which other documents cite.
 
 Done before the list: **the player's movement in VR** (FR-42, decisions 24 to 28; built on 26 November 2026, the player's side
@@ -362,8 +362,8 @@ the owner wants it (decision 54 put R3 before it).
    the stirring are dropped until the owner asks (decisions 95 and 102); R7 is put off (decision 103).
 9. **M4b**, the NPC's own actions (walk to a chair and sit, right a chair, get out from under the table), on the soft body and
    led within the budgets R7 leaves (decision 10); it begins with the seated body of FR-53 and takes the commands that are actions
-   (FR-52; decision 40). (Since 29 November 2026, decision 106: after the soft body and the rest of M4; whether R7 comes before it
-   is asked after L8's session.)
+   (FR-52; decision 40). (Since 29 November 2026, decision 106: after the soft body and the rest of M4; R7 comes before it, decision
+   192.)
 10. **R9**, variation by physics and the gate (its seeds came forward to R10, decision 40). **Since 29 November 2026:** the gate's
     tables are L8's (of them only the stand has a seed while variation is put off); variation is put off (decision 103).
 11. **M5**, polish and the soak.
