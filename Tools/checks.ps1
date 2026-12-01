@@ -3,7 +3,8 @@
 # draws again, the grab's probes and pulls); then every tool's verdict. In place of a battery that runs the tools one after
 # another, each starting its processes again.
 #   powershell -ExecutionPolicy Bypass -File Tools\checks.ps1 -What suite,matrix,knockdowns,seeds
-#   ... -What "..."              of: suite, matrix, knockdowns, stand, seeds, compliance, natural, natural_quick, grabs, links
+#   ... -What "..."              of: suite, matrix, knockdowns, stand, seeds, compliance, natural, natural_quick, grabs, kicks, links
+#                                (kicks: Tools\kick-table.ps1, the sweep table of C30, at its own speeds and heights)
 #                                (links: Tools\check-links.ps1, the documents; no engine, no tuning)
 #   ... -Tune "name=value,..."   tuning overrides for every run of every tool (needs -Label)
 #   ... -Label <name>            every tool writes into a folder of its own with this label (Saved\Checks\<label>\<tool>, the
@@ -70,6 +71,7 @@ function Get-CheckTool([string]$Name) {
             return @{ script = 'natural.ps1'; arguments = @('-Quick', '-Label', $naturalLabel); result = (Join-Path $RepoRoot "Saved\Natural\$naturalLabel\report.json"); passed = $isThere }
         }
         'grabs' { $out = & $folder 'Saved\Matrix\grab_pulls'; return @{ script = 'grab-pulls.ps1'; arguments = @('-Out', $out); result = (Join-Path $out 'grab_pulls.json'); passed = $okField } }
+        'kicks' { $out = & $folder 'Saved\Matrix\kick_table'; return @{ script = 'kick-table.ps1'; arguments = @('-Out', $out); result = (Join-Path $out 'kick_table.json'); passed = $okField } }
         # The documents' links and names: no engine and no tuning, so neither the label nor -Tune reaches it.
         'links' { return @{ script = 'check-links.ps1'; arguments = @(); untuned = $true; result = (Join-Path $ToolsOut 'links.json'); passed = $okField } }
     }
@@ -78,7 +80,7 @@ function Get-CheckTool([string]$Name) {
 $names = @($What.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique)
 if ($names.Count -eq 0) { Write-Output 'CHECKS ERROR: -What names no tool'; exit 2 }
 foreach ($name in $names) {
-    if (-not (Get-CheckTool $name)) { Write-Output "CHECKS ERROR: '$name' is no tool of a check set (suite, matrix, knockdowns, stand, seeds, compliance, natural, natural_quick, grabs, links)"; exit 2 }
+    if (-not (Get-CheckTool $name)) { Write-Output "CHECKS ERROR: '$name' is no tool of a check set (suite, matrix, knockdowns, stand, seeds, compliance, natural, natural_quick, grabs, kicks, links)"; exit 2 }
 }
 $started = Get-Date
 $queue = Enter-CheckQueue -Parallel $Parallel

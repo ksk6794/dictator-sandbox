@@ -11669,3 +11669,6 @@ side of the carried hinge for a thigh turned far from the reference pose (now si
 agree); with `perception.anticipate_near` 0 a near hand still asked for the old guard and a coming one did not extend a running
 anticipation; the slap's way home was worked out from a rest that moved with the camera, and a slap went on after the tool was changed.
 The sweep tables (`Saved\Matrix\kick_table_w8c`, `kick_sweep_mps_5b`) as before; the grab's demo passes.
+At 100 N·m (`Saved\Suites\w8_cap100s`): 8 of the suite fail, among them the three punches into the trunk now felling the body (the belly
+punch's "doubles over and steps" of decision 11) and the brace at the wall (decision 184): even the first step down of the hold moves
+behaviours the owner said yes to.
