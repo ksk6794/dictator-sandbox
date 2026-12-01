@@ -107,7 +107,7 @@ back or the front (`getup.roll_side_deg` 60, decision 177): the jerk about halve
 `getup.over_surface`; 45 of 48 table falls at the first attempt for 32). At 0 with films: a smaller roll pose, L4's half while getting up
 (`getup.hit_frees_part`), a hand aimed at a tabletop (`fall.catch_thing`). Not done: both hands before the trunk to a side. The
 window's code read four times by someone who did not write it. An upright body on one foot at its clip's end has stood (decision 181) and a body its carry lifts is not taken for one held up (decision 182): the stand 150 of 150, 147 at the first attempt. The suite 301 of 302, baseline `w7_final`.
-Next: the owner's look at the window's films, then L8 (the headset session, the owner's) by `docs/active-ragdoll.md`, section 8.
+**On 1 December the owner answered the window's films** (decisions 183 to 191): L5 and L6 taken, and on since then `getup.lift_cap_share` 0.9, `getup.hit_frees_part` and `fall.catch_thing`; turned back by the owner's no, each by a commit of its own: FR-63's get-up from the table (178, 180: it has to lean on the tabletop with its hands) and L7's guard (176: a guard graded by the threat's distance is wanted); open: an arm's quick swing in the recovery after a blow toward a wall, a sway and moving knees in a body only to stand after a get-up, the roll's start. The suite 301 of 302, baseline `d191_thing`. Next: L8.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

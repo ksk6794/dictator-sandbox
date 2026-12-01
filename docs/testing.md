@@ -11146,3 +11146,25 @@ outlive an attempt. Two points for when it is on: without a gap it switched on a
 until the lift is under `getup.lift_release_share` 0.8 of the cap; every hash of `w7_final` at 0; at 0.9 the fixed falls give 9 lifts of 150,
 the stand the same, every table passes, `Saved\Checks\w7_lift09b`, C25 402 N·m); and it looks only at the feet, so a body sitting up or
 on all fours, whose feet carry nothing while the carry lifts its trunk, eases too at a low cap (not put right; at 0.9 the stand is the same).
+
+
+**The owner's answers to the seventh window's films** (1 December 2026, day; decisions 183 to 191; the page
+https://claude.ai/artifact/FBTM4AihmcCx3Q9f7YBsdX; each change a commit and a baseline of its own, `docs/recon/w8/owner_answers.py`).
+*Turned back:* (1) decision 180, `getup.over_feet_cm` 20 (baseline `d185_ontable_off`): every hash of `w7_final` once
+`getup_on_table_stands` and decision 181's `getup_one_foot_stands` switch 95 on for themselves; without it `getup_one_foot_stands`
+failed (its body lands on the tabletop, every attempt given up at its first tick, "the pelvis is 50 cm from where the clip has it"):
+decision 181's case at that place is reached only by decision 180's way off the table. The tables: the push matrix 160 of 160, the
+knockdowns 8 of 8, the stand on three seeds 149 of 150 and 146 at the first attempt, the pulls 93 of 93. (2) Decision 178,
+`getup.over_surface` 0 (`d185_over_off`): every hash as before (three scenarios switch it on for themselves); the stand 149 of 150, 144.
+(3) Decision 176, `perception.guard_both` 0 (`d187_guard_off`): every hash (the three `guard_both_*` switch it on for themselves);
+`Tools\record-replay.ps1 -Perception` 12 of 12. *Switched on:* (4) `getup.lift_cap_share` 0.9 (`d188_lift`): 36 scenarios moved, every
+one a get-up; the stand 150 of 150, 143; C25 402 N·m. (5) `getup.hit_frees_part` 1 (`d190_hitfree`): 35 scenarios moved, every one a hit,
+push, press or hold while getting up; the stand as before; held by one hand (`Saved\Matrix\getup_seeds\d190_hold1`) 149 of 150, 33 at
+the first attempt, 31 pulled free and stood (146, 34 and 30 at the window's end); pressed by 300 N (`d190_press`) 148 of 150, 138 stood
+while pressed (138); C25 400 N·m. (6) `fall.catch_thing` 1 (`d191_thing`): two scenarios moved (`fall_wall_side_braces`,
+`getup_one_foot_stands`), both pass; the stand on seeds 1 to 3 148 of 150 and 141 at the first attempt (seed 2's trial 36 at the table
+and 43 at the chair, whose edge was known, still getting up at 40 s), on seeds 4 to 6 150 of 150 and 140 (`d191_s456`; without it 150
+and 138, `d191_s456_off`): 298 of 300 on six seeds with it, 281 at the first attempt either way; C25 400 N·m. Every step: the suite 301
+of 302. Open from the answers: an arm's quick swing in the recovery after a blow toward a wall (184), a sway after standing by the chair
+and knees and a foot that move in a body only to stand (186), the table's get-up with the hands on the tabletop (185), a guard graded by
+the threat's distance (187), the roll's start (189).
