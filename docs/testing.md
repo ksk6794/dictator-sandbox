@@ -10970,3 +10970,8 @@ the suite 298 of 299.
 `w7_hold1`, `w7_hold2`, and `_off` with the window's switches put back, `docs/recon/w7/before_window.txt`): pressed with 300 N, 145 of
 150 end standing either way, 87 at the first attempt for 81; held by one hand, 147 for 146, 38 at the first attempt for 25; by two hands,
 143 for 144, 2 for 1. The window costs these stands nothing.
+
+*The stand with a viewer* (R10's C33; 01:32 to 01:37; `-Near 70`, `Saved\Matrix\getup_seeds\w7_near`, `w7_near_off`): 149 of 150 end
+standing either way, 110 at the first attempt for 117 without the window's switches; no body begins an attempt afraid with the viewer
+near (C33's 0) either way; on seed 1 11 attempts are turned back as the viewer comes for 8. The gathering makes a get-up's start 0.6 s
+longer, and a viewer who comes at 5 s finds more attempts begun: a cost of decision 175, written for the owner.
