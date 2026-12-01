@@ -146,3 +146,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 04:49 to 04:53 the bootstrap on the window's last code: 16 of 16 in 203 s.
 - 04:53 the 8 attempts still given up on the fixed falls are all at the table and the chair (the head under the tabletop, the legs caught): M4b's.
 - 04:55 the stand with a viewer at 70 cm (`-Near 70`, `Saved\Matrix\getup_seeds\w7_near_final`) on the last files: 150 of 150, 113 at the first attempt (110 before decisions 181 and 182, 117 without the window); no body begins afraid.
+- 04:58 to 05:06 the pressed stand with 181 and 182: 138 stand while pressed for 119, all of it 181's: upright pressed bodies that fell from standing now stay up (filmed); kept on.

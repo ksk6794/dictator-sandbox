@@ -11119,3 +11119,11 @@ time upright on one foot without a break, as the README says. (3) R10's lowering
 the first attempt, 8 given up, as before; every table (`Saved\Checks\w7_fix5`) as with 182; only `getup_one_foot_stands` moved (it stands
 as before). On seeds 4 to 6 (`Saved\Matrix\getup_seeds\w7_456_now`, `w7_456_off`) 147 at the first attempt for 146, 2 attempts given
 up for 3. Baseline `w7_final`.
+
+*The pressed stand with decisions 181 and 182* (04:58 to 05:06; `-PressN 300`, `Saved\Matrix\getup_seeds\w7_press_final`, `w7_press_off182`,
+`w7_press_only181`, `w7_press_only182`): 147 of 150 end standing for 146, 105 at the first attempt for 85, and 138 bodies stand while
+pressed for 119 (R2's table kept that near 50; it was 94 to 98 on the body before, 119 on this one before tonight). The whole difference is
+decision 181's; 182 changes nothing pressed. Of the 30 trials it moves, the pressed body (300 N down on the pelvis for 20 s) is already
+upright at its clip's end with one foot carrying it and the press: on the film (`Saved\Recon\w7\films\press`, seed 1, trial 24)
+without 181 that upright body gives the attempt up after 3 s and falls flat on its back, with it it stays standing. So the body does not
+get up against the press more often; it no longer falls from standing under it. Kept on.
