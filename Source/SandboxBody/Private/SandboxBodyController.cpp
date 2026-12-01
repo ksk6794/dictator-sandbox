@@ -1790,6 +1790,41 @@ void USandboxBodyController::UpdatePoseTurns()
 				BehaviourView.BreathFrontMax = FMath::Max(BehaviourView.BreathFrontMax, BreathFrontShare);
 			}
 		}
+		// Decision 204 (behaviour.breath_sit): a body that sits slumped against something breathes by its shoulders, chest and head, by how
+		// upright its trunk (the pelvis to the neck) is; followed as the front's share is. Nothing while the switch is 0 and no share is left.
+		if (Life.BreathSit > 0.0 || BreathSitShare > 0.0)
+		{
+			if (bBreathes)
+			{
+				double Wanted = 0.0;
+				const FBodyInstance* PelvisNow = Mesh->GetBodyInstance(FName(TEXT("pelvis")));
+				const FBodyInstance* NeckNow = Mesh->GetBodyInstance(FName(TEXT("neck_01")));
+				if (Life.BreathSit > 0.0 && PelvisNow && PelvisNow->IsValidBodyInstance() && NeckNow && NeckNow->IsValidBodyInstance())
+				{
+					const FVector Line = (NeckNow->GetUnrealWorldTransform().GetLocation() - PelvisNow->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
+					const double FromUpDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Line.Z, -1.0, 1.0)));
+					Wanted = Life.BreathSit * (Life.BreathSitFromDeg > Life.BreathSitFullDeg ?
+						1.0 - FMath::SmoothStep(Life.BreathSitFullDeg, Life.BreathSitFromDeg, FromUpDeg) : (FromUpDeg <= Life.BreathSitFullDeg ? 1.0 : 0.0));
+				}
+				if (Depth <= 0.0 || Life.BreathFrontTurnS <= 0.0)
+				{
+					BreathSitShare = Wanted;
+				}
+				else
+				{
+					const double MostStep = StepS / Life.BreathFrontTurnS;
+					BreathSitShare += FMath::Clamp(Wanted - BreathSitShare, -MostStep, MostStep);
+				}
+			}
+			else if (Depth <= 0.0)
+			{
+				BreathSitShare = 0.0;
+			}
+			if (Depth > 0.0)
+			{
+				BehaviourView.BreathSitMax = FMath::Max(BehaviourView.BreathSitMax, BreathSitShare);
+			}
+		}
 		if (BreathWeight <= 0.0 && !bBreathes)
 		{
 			// Gone: the next breath starts from a breath out, and its clock from the tick it comes back in.
@@ -1815,17 +1850,26 @@ void USandboxBodyController::UpdatePoseTurns()
 					}
 				}
 			};
-			if (BreathFrontShare <= 0.0)
+			// (Decision 204: the sitting body's share comes out of the plain breath's, never out of the front's.)
+			const double SitShare = FMath::Clamp(FMath::Min(BreathSitShare, 1.0 - BreathFrontShare), 0.0, 1.0);
+			if (BreathFrontShare <= 0.0 && SitShare <= 0.0)
 			{
 				LayOn(Tuning.Poses.Breath, Depth);
 			}
 			else
 			{
-				if (BreathFrontShare < 1.0)
+				if (BreathFrontShare + SitShare < 1.0)
 				{
-					LayOn(Tuning.Poses.Breath, Depth * (1.0 - BreathFrontShare));
+					LayOn(Tuning.Poses.Breath, Depth * (1.0 - BreathFrontShare - SitShare));
 				}
-				LayOn(Tuning.Poses.BreathFront, Depth * BreathFrontShare);
+				if (BreathFrontShare > 0.0)
+				{
+					LayOn(Tuning.Poses.BreathFront, Depth * BreathFrontShare);
+				}
+				if (SitShare > 0.0)
+				{
+					LayOn(Tuning.Poses.BreathSit, Depth * SitShare);
+				}
 			}
 		}
 	}

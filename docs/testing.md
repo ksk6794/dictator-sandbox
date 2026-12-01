@@ -11427,3 +11427,19 @@ the body leans a little and the hand comes to 30.0 cm of the face, the threshold
 one threat is counted where the scenario holds none; it is a scenario of the perception's judgement on that threshold's edge, and it switches
 the graded guard off for itself, as the three `guard_both_*` scenarios of the event guard now do. Still the owner's: the look in the
 headset (decision 203), and whether the perception goes on in the headset by default.
+
+**Decision 204: the breath of a body that sits slumped, built at 0** (1 December, 20:27 to 20:41; at 0, every hash of `d215_on`). Open
+since decision 111: a body knocked back against the chair sits slumped and shows no breath (still 6.86 s on today's body, its parts
+travelling 0.8 cm at most over 8 to 14 s; against a wall 1.39 s; `Saved\Recon\d204\sit`, L1's scenarios of 29 November given today's body):
+its back rests on what it leans on, so the breath's arch lifts nothing, and its front is level, so the front's pose is not taken.
+`behaviour.breath_sit` (0) and the pose `poses.breath_sit`: while a body breathes, the share of this pose follows how upright its trunk is
+(the pelvis to the neck: none from 60 degrees from vertical, all from 35; `breath_sit_from_deg`, `_full_deg`), over the front's turn time;
+it comes out of the plain breath's share, never the front's; `control.behaviour.breath_sit_max`. The pose carries the breath where the body
+can move: the shoulders (the collarbones 30 degrees), the chest a little (12) and the head (the neck 12). Measured
+(`Saved\Sweeps\d204_a`, `d204_b`; the largest distance between two places of a part over 8 to 14 s): by the chair, with the pose of 14
+degrees at the collarbones the upper arms 1.2 to 1.4 cm and the head 0.3 (still 2.2 s); with 30 the upper arms 2.8 and 4.0 cm, the head
+1.1 cm, still 2.0 s; against the wall the upper arms 3.5 and 3.7 for 1.1 and 1.4; the chest hardly moves in any (0.1 to 0.2 cm: the
+lying body's spine, 40 N·m/rad, does not lift the trunk's weight). A scenario of its own, `breath_sit_chair` (it switches the pose on
+for itself; never still over 3 s while it sits; it fails with the switch at 0). With the switch on, the suite moves two scenarios besides
+it, `fall_hurt_wall_back` and `offer_phase_hit`, both passing (`Saved\Suites\d204_tune`). Two film pairs, now and the probe, by the chair
+and against the wall (`Saved\Films\d204_pair_chair`, `d204_pair_wall`).

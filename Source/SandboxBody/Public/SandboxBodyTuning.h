@@ -814,6 +814,8 @@ struct FSandboxPoseTuning
 	 * pelvis and the chest that the floor holds (the back's arch and the shoulders' rise of Breath move nothing of a body that lies on both).
 	 */
 	FSandboxPose BreathFront;
+	/** Decision 204: the turns of a full breath in for a body that sits slumped against something (behaviour.breath_sit). */
+	FSandboxPose BreathSit;
 	/**
 	 * The clip whose motion a standing body carries on top of its stance: breathing, the shoulders, a slow sway
 	 * (FSandboxIdleMotion; "poses.idle.animation", an asset path, empty for none). Read when the body starts; a
@@ -1326,6 +1328,15 @@ struct FSandboxBehaviourTuning
 	double BreathFrontFromDeg = 0.0;
 	double BreathFrontFullDeg = 0.0;
 	double BreathFrontTurnS = 0.0;
+	/**
+	 * Decision 204: poses.breath_sit a body breathes by when it sits slumped (its trunk, from the pelvis to the neck, nearer upright than
+	 * BreathSitFromDeg from vertical: none from there, all of this share from BreathSitFullDeg), in place of poses.breath: its back rests
+	 * on what it leans on, so the back's arch moved nothing (still 6.9 s); the shoulders, the chest and the head carry the breath. Followed
+	 * over breath_front_turn_s as the front's share is. 0: none. deg.
+	 */
+	double BreathSit = 0.0;
+	double BreathSitFromDeg = 0.0;
+	double BreathSitFullDeg = 0.0;
 	/**
 	 * R5, C37 (FR-55: "at a moderate blow to the face, when there is no fall, it briefly takes hold of its face"): 1: a hit on the head of
 	 * face_hold_from_ns or more in one contact (below reactions.knockdown_head_ns, which fells it) on a body that stays upright is held, after

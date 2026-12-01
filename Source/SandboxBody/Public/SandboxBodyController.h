@@ -141,6 +141,8 @@ struct FSandboxBehaviourView
 	double WatchTurnMaxDeg = 0.0;
 	/** L1 (behaviour.breath_front): the largest share of a breath that was the pose of a body on its chest, 0 to 1 (0: it never breathed so). */
 	double BreathFrontMax = 0.0;
+	/** Decision 204: the largest share of poses.breath_sit a breath had. */
+	double BreathSitMax = 0.0;
 	/** R6 (behaviour.breath): how much of a breath is laid on the pose now, 0 to 1 (0: the body does not breathe). */
 	double BreathWeightNow = 0.0;
 	/**
@@ -1223,6 +1225,8 @@ private:
 	double BreathDepth = 0.0;
 	/** L1 (behaviour.breath_front): the share of the breath that is the front's pose now (0 to 1), following how the body lies. */
 	double BreathFrontShare = 0.0;
+	/** Decision 204: the share of the breath that is poses.breath_sit (0 to 1). */
+	double BreathSitShare = 0.0;
 	int32 DoubleOvers = 0;
 	double MaxBellyHitNs = 0.0;
 	bool IsIntoBelly(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
