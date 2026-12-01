@@ -970,6 +970,10 @@ into `CLAUDE.md` instead.
 
 ## PowerShell, scripts and building
 
+- **A Windows path in a Python string written through a heredoc can become a control character.** The heredoc halves the backslashes,
+  and in the Python string that is left `\f`, `\b`, `\t` or `\n` is an escape: `Saved\Recon\w8\films` went into `docs/decisions.md` as
+  `w8` and a form feed (found when the decisions were copied to the plan's document, 2 December 2026); a `\k` only warns. Write such text
+  with the file tool or a raw string, and scan what a patch wrote for characters under 0x20 but the tab and the line ends.
 - **Keep the `AndroidFileServer` plugin disabled in the `.uproject`.** When it is enabled, the editor
   appends a section with a generated `SecurityToken` to `Config/DefaultEngine.ini` on first run, which
   must not be committed.
