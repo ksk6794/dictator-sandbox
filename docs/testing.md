@@ -11076,6 +11076,6 @@ before a blow and larger jumps: C12 is left as it is.
 *Over a surface, a fit too poor to take, tried and taken out* (03:22 to 03:23): of the starts over a surface on the 48 falls at the table
 and the stand's last three seeds, most cost 58 to 71 cm, the bodies that lie on the tabletop 110 to 141, and the two that fail (the stand's
 seed 1, trial 36, never up; seed 6 of the table's falls, trial 3, eight attempts) 182 and 183, a lean of 137 to 140 degrees from the clip's.
-Matching such a body as any body instead (`getup.over_max_cost_cm` 120 or 160; `Saved\Sweeps\w7_ovcost`, the 48 falls and that trial) is
+Matching such a body as any body instead when the fit costs over 120 or 160 cm (a value tried and not kept; `Saved\Sweeps\w7_ovcost`, the 48 falls and that trial) is
 worse: 47 of 48 stand for 48, 73 to 75 attempts for 62, and trial 36 falls 15 times. Both are face down across the tabletop; neither way
 up fits them. Not built.
