@@ -11252,3 +11252,24 @@ Switched on: the same 2 scenarios moved against `d199_on` and no other; every ta
 301 of 302, the push matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 142 at the first attempt, on seeds 4 to 6 150
 and 142, the pulls 93 of 93, C25 388 N·m; held by one hand 147 of 150, 39 at the first attempt; pressed by 300 N 148, 121 stood while
 pressed. Baseline `d200_on`.
+
+**Decision 201: a body that has stood sways by the chair, its knees and a foot move** (decision 186's films 18 to 20; 1 December 2026,
+evening; built at 0). Films 18 and 19/20 are the suite's `getup_one_foot_stands` and `getup_carried_stands`, both by the chair (films
+`Saved\Films\d201_onefoot`, `d201_carried`). What the stand's 150 get-ups do in the 3 s after they end standing (the code of `d200_on`,
+the logs of `Saved\Matrix\getup_seeds\seeds`): 135 take a step, 143 of the steps a gathering one (`balance.regroup_always`, decision 97:
+the feet 12.7, 27.9, 29.7 and 30.1 cm from the stance at the 25th, 50th, 75th and 90th percentiles, 32.4 at most: the clips end in a
+stance some 28 cm from the body's, the last foot step of a clip being one the led get-up does not make), 6 a step that is needed. The
+gathering step and its weight shift (0.3 to 0.6 s, the knees bending) are films 19 and 20. Film 18 is another thing: the body stood
+on one foot (decision 181), the other in the air, and the pelvis's anchor glided 10.6 cm in 0.6 s over the middle of both feet, out of
+its one foot's support; the capture point left it by 5.8 cm 0.45 s after standing, and the body stepped 18 cm, the other foot followed
+and an arm went out. The glide's time comes from the room the support leaves (`balance.anchor_room_share`), and that room was taken
+from both soles, the one in the air as well. Two switches, each tried alone (`Saved\Sweeps\d201_try`): `getup.keep_risen_stance_cm` (40):
+after a get-up no gathering step while the feet are within it of the stance, until the body leaves Standing (a later stumble gathers as
+before); `balance.glide_loaded_soles`: the glide that ends a get-up takes its room from the soles that carry weight (2.39 s for 0.6: the
+step that follows sets the foot in the air down 1.8 cm). Taken over every glide at first, it gave two stumbles a step more
+(`legs_chest_80_stays`, `push_chest_80_steps`); kept to the get-up's own glide, no scenario without a get-up moved. At 0 the suite keeps
+every hash of `d200_on` (302 of 302), 68 unit tests. Both on (`Saved\Checks\d201_on2`): 6 of the stand's 150 step after standing, each a
+needed step (five by a wall, the table or the chair after slow glides of 3 to 6 s, the capture point 4.6 to 6.3 cm out; two 15.6 and 35.6:
+not the films' cause, left as they are); 120 scenarios moved, every one ending with a get-up; the suite 301 of 302, the push matrix 160 of
+160 with the same counts in every row, the knockdowns 8 of 8, the stand 150 of 150 and 142 at the first attempt, the pulls 93 of 93, C25
+388 N·m. Two film pairs (`docs/recon/w8/build_d201_page.py`): https://claude.ai/artifact/2dDPmCE1Js4rsRdbKgnD8K.
