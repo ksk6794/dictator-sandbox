@@ -126,6 +126,7 @@ pushing up in parts from the bottom up and stepping a foot under itself (`getup.
 209 to 212 the owner's films on the way); 47 of 48 table falls at the first attempt for 38; the suite 302 of 303, baseline `d213_on`.
 **Decision 203 on by the owner's yes (215):** a guard graded by the fist's distance (`perception.guard_graded`, a session with
 `-Perception`); baseline `d215_on`; the headset's look is the owner's. **Decision 204 on by the owner's yes (217):** the breath of a body that sits slumped (`behaviour.breath_sit`: the shoulders, the chest and the head), baseline `d217_on`.
+**The eighth window (1 to 2 December, night; decision 219, `docs/recon/window8_plan.md`), R4 begun:** on, a kick at the leg from outside no longer turns the stance thigh's target over (`balance.leg_anatomic_hinge`, decision 222; baseline `w8_hinge_on`); at 0, a person's relaxed arms and neck (`tone.relaxed_joints.*`, decision 220: not seen on film, flips edges) and a body led by a pull (`balance.led_*`, decision 221: needs the assist as leg torques); the sweep table of C30, `Tools\kick-table.ps1`.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

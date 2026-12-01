@@ -11526,3 +11526,14 @@ that hinge, and the solution's is signed against it; where the bend is about the
 always taken (the kick table's largest jump 354 N·m, but 4 scenarios of the suite flipped on their edges and one more fall in the pull
 table), within 0.3 to 0.6 (534; no hash of the suite moved), within 0.6 to 0.95 (396; no hash of the suite moved, `Saved\Suites\w8_hinge4`).
 The last is kept.
+
+**The knee's anatomical hinge switched on** (decision 222; 23:00 to 23:10; baseline `w8_hinge_on`). The gate with the switch at 1
+(`docs/recon/w8/gate.ps1`; `Saved\Checks\w8_hingeG`, `Saved\Matrix\getup_seeds\w8_hingeG_*`): every figure of stage 0, figure for figure
+(the suite, the push matrix, the knockdowns, the stand on seeds 1 to 3 and 4 to 6, held by one hand, pressed by 300 N, the pulls, the
+scorecard): the band never takes over in any of their runs. Only the kicks from outside change: the target's largest step 15 to 46
+degrees for 168 to 171, the command's largest jump 162 to 396 N·m for 586 to 636, the fastest joint (the left foot) 14.6 rad/s for 32.8 at
+7 m/s into the knee; outcomes as before. The film pair `Saved\Recon\w8\films\w8_hinge_knee_out.mp4` (and `w8_hinge_shin_out`): on the left
+the leg blurs with the snap, on the right it does not. A scenario of its own, `legs_kick_knee_outside_steps` (7 m/s into the left knee
+from outside: stands after its steps, the command's jump at most 439 N·m and the target's step at most 60 degrees; with the switch at 0
+it fails at 631 N·m and 170 degrees). The sweep table with the switch on (`Saved\Matrix\kick_table_hinge4`): 4 m/s 7 stepped and 1 fell,
+7 m/s 5 and 3, 10 m/s 6 and 2, the largest command jump 396 N·m (`kick_28_outside_70`, a fall).
