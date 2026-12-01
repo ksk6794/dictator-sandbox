@@ -96,16 +96,17 @@ the palms a user of the arbiter, a foot and a fist at a lying body in the suite,
 its face in time (`behaviour.palm_arm_damping_s`); six films wait for the owner (https://claude.ai/artifact/Cyqmh8f9TrLRzAdWK9EQvz); the
 suite 286 of 287, baseline `l3r_read`. **L3 switched on by the owner's yes** (decision 170, baseline `l3_on`); **FR-62 on by the owner's yes**
 (decisions 171 and 172: after a hard fall a palm on the side of the head that can be reached; the suite 290 of 291, baseline `fr62_on`).
-**The seventh window (30 November to 1 December, night), under the owner's delegation, L5 to L7 switched on** (decisions 173 to 177;
+**The seventh window (30 November to 1 December, night), under the owner's delegation, L5 to L7 switched on** (decisions 173 to 179;
 `docs/recon/window7_plan.md`; the films wait for the owner's yes: https://claude.ai/artifact/FBTM4AihmcCx3Q9f7YBsdX): L5, the fall onto
-the hands turned to the floor (decision 143's trials with the falls backward and the knockdown left as they are, `fall.plain_falls`, and
+the hands turned to the floor (decision 143's trials with the falls backward, the knockdown and the fall forward from a blow left as they are, `fall.plain_falls`, and
 the head raised in a turned fall, `fall.turn_head`): on the scorecard the head strikes in none of the falls by hand or by blows (30% and
 25% before), a hand first in 100% by hand and 71% by blows; a body struck toward a wall braces on it; to a side the second hand comes
 with the trunk, not before it. L6: the get-up's start gathered part by part over 1.2 s (decision 175) and no roll within 30 degrees of the
 back or the front (`getup.roll_side_deg` 60, decision 177): the jerk about halved, C21 4.7 s for 4.1. L7: the guard with both forearms
-(decision 176), in a session with `-Perception` only. At 0 with films: a smaller roll pose, L4's half while getting up
-(`getup.hit_frees_part`), a hand aimed at a tabletop (`fall.catch_thing`). Not done: a body over a tabletop that pushes off it. The
-window's code read twice by someone who did not write it. The suite 294 of 295, baseline `l6_roll60`.
+(decision 176), in a session with `-Perception` only. FR-63: a body bent over the tabletop straightens up from it (decision 178,
+`getup.over_surface`; 43 of 48 table falls at the first attempt for 32). At 0 with films: a smaller roll pose, L4's half while getting up
+(`getup.hit_frees_part`), a hand aimed at a tabletop (`fall.catch_thing`). Not done: a body lying wholly on a tabletop. The
+window's code read twice by someone who did not write it. The suite 298 of 299, baseline `plain_blow`.
 Next: the owner's look at the window's films, then L8 (the headset session, the owner's) by `docs/active-ragdoll.md`, section 8.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
