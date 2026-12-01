@@ -11629,7 +11629,9 @@ void USandboxBodyController::PushTuningToControls()
 		// the muscles come up from nothing, a damper with no spring: from nothing the body went limp in its first fifth of a second and
 		// sank 0.6 cm. (A spring there would pull toward what is laid over the clip's layer as it fades, the breath and a palm.) 0: as
 		// before, bit for bit.
-		if (Tuning.GetUp.EaseDampingFloor > 0.0 && State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.bRolled)
+		// (Not the arms: damped there, the first motion of the get-up, a hand's, was 0.1 cm in its first 0.3 s for 4, an empty pause.)
+		if (Tuning.GetUp.EaseDampingFloor > 0.0 && State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.bRolled &&
+			Muscle.Group != ESandboxMuscleGroup::Arms)
 		{
 			const double FloorDamping = Group.StiffnessNmPerRad * Tuning.GetUp.EaseDampingFloor * HeldArm * TorqueToUnreal / ChaosAngularDriveScale *
 				Group.DampingS * JointDamping;
