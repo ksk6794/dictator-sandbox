@@ -11095,3 +11095,18 @@ onto the tabletop and one to the floor by the chair, and with the value each sta
 with it (`Saved\Checks\w7_onefoot`): the suite 299 of 300, the matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 143 at the
 first attempt, the pulls 93 of 93, C25 402 N·m. Switched on (decision 181); a scenario of its own, `getup_one_foot_stands` (seed 3, trial 45:
 one attempt; with 0, two and no standing by 16 s). Baseline `w7_onefoot`.
+
+### L6: a body the carry holds is not held up (decision 182; 1 December, 04:12 to 04:32)
+
+Of the 13 attempts still given up on the stand's 150 fixed falls, five are "the body is held up": nothing has touched it for 0.4 s
+(`thresholds.held_time_s`) and it does not come down. On the bare floor and by the chair, 1.2 to 2.7 s into a get-up, the run's log has
+both feet at 0 N and the carry giving 841 to 977 N upward for a weight of 784 (`Saved\Films\s2_46`: the body leaves the floor out of its
+crouch for a quarter of a second): the carry lifts it, the controller takes that for a body hung up somewhere, and an attempt that was a
+few centimetres from its clip is given up; the body sinks to a crouch, or slides down a wall to sitting. `getup.held_up_carry` (new): a
+body in the GetUp state that the carry holds is not taken for one held up. On the fixed falls (`Saved\Sweeps\w7_heldcarry`) 150 stand, 146
+at the first attempt for 142, 8 attempts given up for 13; the four trials that changed all gave such an attempt up, and on the films
+(`Saved\Recon\w7ilms\heldcarry`) each now stands. With two hands holding the chest of every fallen body (`-HoldHands 2`,
+`w7_hc_hold_base`, `w7_hc_hold_on`) the stand is the same, 144 of 150. Every table (`Saved\Checks\w7_heldcarry`): the suite 300 of 301, the
+matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 147 at the first attempt, the pulls 93 of 93, C25 402 N·m; no scenario of
+the suite moved. Switched on (decision 182), with `getup_carried_stands` (one attempt; with 0, the attempt given up). The lift itself (the
+carry raising the whole body for a moment) is not touched: the authority's budget is R7's. Baseline `w7_carried`.
