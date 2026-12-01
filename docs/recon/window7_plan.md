@@ -129,3 +129,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 02:46 the page's version 6 (what to try in the headset); the memory.
 - 02:50 C12: 273 of the 341 threats are a hand held near the head; the files unchanged.
 - 02:51 the fourth independent reading (the whole window's diff, the switched-on paths where they meet) begun; the journal written at 02:51.
+- 02:53 to 02:55 the get-up at a wall looked at: on the final files the 24 wall falls of three seeds and the fall forward into a wall all stand at the first attempt; a check of the clip's end against the wall built, never triggered, taken out.
