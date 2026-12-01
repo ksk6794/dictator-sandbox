@@ -1137,7 +1137,11 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// way goes on, or is let go (the way turned round, the catch switched off), never left on a point of the world. (A fall forward left
 	// to the written pose's arms too was measured and taken out: docs/testing.md, "R3", the forward catch.) A crouch's propping hand goes
 	// behind it too: a person sitting back puts a hand down behind the hips.
-	const bool bMayBegin = Fall.CatchBack > 0.5 || FallRun.Weights[1] < 0.5 || FallRun.bCrouch;
+	// Decision 200 (fall.ready_catch_sign): while the body still stands on its legs, a catch begins only while the sign still holds: a
+	// body its step had caught after a blow toward a wall threw its other arm up to a catch it never needed as the run's way turned.
+	const bool bSignHolds = !bReadyPhase || Fall.ReadyCatchSign <= 0.5 ||
+		(Balance.bValid && Balance.IsSupported() && Balance.CaptureMarginCm <= -Fall.SignOutsideCm);
+	const bool bMayBegin = (Fall.CatchBack > 0.5 || FallRun.Weights[1] < 0.5 || FallRun.bCrouch) && bSignHolds;
 	bool bAnyCatching = false;
 	if (!bCatch)
 	{

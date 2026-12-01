@@ -279,6 +279,7 @@
     "sign_outside_cm": 60,
     "sign_hold_s": 0.03,
     "ready": 1,
+    "ready_catch_sign": 0,
     "plain_falls": 1,
     "plain_back_share": 0.5,
     "plain_blow_ns": 100,

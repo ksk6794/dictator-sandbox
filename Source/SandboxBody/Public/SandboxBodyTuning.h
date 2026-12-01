@@ -1073,6 +1073,12 @@ struct FSandboxFallAimTuning
 	 */
 	double Ready = 0.0;
 	/**
+	 * Decision 200 (1 or 0): while the body still stands on its legs (the ready phase), a catch begins only while the sign still holds
+	 * (the capture point SignOutsideCm or more outside the support); one under way goes on as before. 0: a catch may begin whenever the
+	 * run's way gives an arm its floor (a body that its step had already caught threw an arm up as the fall's way turned).
+	 */
+	double ReadyCatchSign = 0.0;
+	/**
 	 * L5 (the owner, 29 November: the falls backward "stay as they are"; L5's plan leaves the knockdown as it is too): 1: a fall whose
 	 * way is mostly backward as its run begins (the way's backward weight 0.5 or more), or the fall of a knockdown by a hit on the head,
 	 * keeps today's arms, neck and head and no turn: the arms' curve of tone (ArmCurve), the head's turn and braced neck (Head) and the
