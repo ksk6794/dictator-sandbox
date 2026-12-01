@@ -1603,7 +1603,7 @@ struct FSandboxWeightTuning
 	 * R4, the legs (window 8): 1 gives the upright torque that InternalShare takes from the world (the pelvis's, the chest's and the head's
 	 * added up) down the standing legs as torques of the hip, the knee and the ankle, each leg by its share of the load (a hip strategy:
 	 * the floor answers by a shift of the centre of pressure, as far as the sole goes), instead of as a shifted push of the floor through
-	 * the weight's torques. 0: as N2 built it.
+	 * the weight's torques; 2: by the hip alone (the knee and the ankle answer with their springs). 0: as N2 built it.
 	 */
 	double InternalHips = 0.0;
 };

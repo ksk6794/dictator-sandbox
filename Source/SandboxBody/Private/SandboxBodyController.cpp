@@ -10407,6 +10407,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 				// load, as a torque on each joint's lower body opposite to the one the trunk is given; the floor answers it under the sole.
 				if (Tuning.Weight.InternalHips > 0.5)
 				{
+					// (Values 1 and 2 by the joints they reach, below.)
 					// By the floor's push on each foot now (a foot in the air carries none: given by the smoothed share, a lifted leg's hip
 					// threw it while it swung).
 					const double FloorN = FMath::Max(Balance.FootForceN[0], 0.0) + FMath::Max(Balance.FootForceN[1], 0.0);
@@ -10417,9 +10418,13 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 						{
 							continue;
 						}
+						// 2: the stance hip alone, as a torso is kept upright in walking controllers (SIMBICON's stance hip): the knee and the
+						// ankle answer the thigh's reaction with their own springs, and the floor under the sole as far as it goes.
 						const FName Chain[3] = { ThighBoneName[Side], CalfBoneName[Side], FootBoneName[Side] };
-						for (const FName& Bone : Chain)
+						const int32 Joints = Tuning.Weight.InternalHips > 1.5 ? 1 : 3;
+						for (int32 Link = 0; Link < Joints; ++Link)
 						{
+							const FName& Bone = Chain[Link];
 							const int32 Index = WeightBodies.IndexOfByPredicate([&Bone](const FWeightBody& Body) { return Body.Bone == Bone; });
 							if (Index != INDEX_NONE && WeightBodies[Index].Muscle != INDEX_NONE)
 							{

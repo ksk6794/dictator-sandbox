@@ -11630,3 +11630,14 @@ over four steps (two of them round the other foot), and the fall called at 5.8 s
 and forward for the catch (the hands 20 and 35 cm up in 0.2 s): the pitfall "the energy a fall gains with strong arms is the arms thrown
 forward". The falling legs at 100 or 120 N·m/rad, or the fall's pose blended over 0.3 s, leave it at 48 to 55 J and move the other falls.
 Left as found, for the falls' own part (the catch from a deep lunge); the scenario is kept for it.
+
+**Why the staggering body needs the world's hold** (00:20 to 00:30; sweeps `Saved\Sweeps\w8_frame`, `w8_tilt`, `w8_hips3`, `w8_hips4`). With
+the stagger's hold on the pelvis at 0 a push of 30 N·s into the chest tilts the pelvis to 30 degrees while the centre of mass is only 2 to
+10 cm outside the support (the posture gives, not the whole body over the feet), and the falls are real: with the fall's tilt raised to 45
+or 60 degrees the same eight pushes and pulls end lying. Solving the planted legs for an upright pelvis where the pelvis is now rather than
+60% of the way to its anchor (`balance.stance_follow` 1, with and without the stagger's brake) changes nothing. Given by the legs instead
+(`assist.internal_share` 1): through the floor's shifted push, by the hip, knee and ankle, by the feet on the floor only, or by the stance
+hip alone (`assist.internal_hips` 2, as walking controllers keep a torso upright): every way falls, because what a sole can answer (about
+m·g times half a foot, some 90 N·m) is less than the world's hold gives (up to 150 N·m, a stagger's sum up to 285), and today's steps are
+placed for a body held upright. At 0.5 the hip alone keeps 11 of 14 standing as today. So the world's hold comes down only with steps that
+catch a body nobody holds up (sooner, longer, the stance hip keeping the trunk): the next part of R4, of its own (decision 226).

@@ -1286,7 +1286,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Weight.LegsBy, 1.0, TEXT("muscles"), TEXT("weight_legs_by"), OutError) ||
 		!CheckRange(Weight.AnkleAsTorque, 1.0, TEXT("balance"), TEXT("ankle_as_torque"), OutError) ||
 		!CheckRange(Weight.InternalShare, 1.0, TEXT("assist"), TEXT("internal_share"), OutError) ||
-		!CheckRange(Weight.InternalHips, 1.0, TEXT("assist"), TEXT("internal_hips"), OutError))
+		!CheckRange(Weight.InternalHips, 2.0, TEXT("assist"), TEXT("internal_hips"), OutError))
 	{
 		return false;
 	}
