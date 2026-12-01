@@ -17,7 +17,7 @@ ROWS = {
             " 150 and 140), C25 341 N·m for 400. Baseline `d195_roll` |"),
     '196': ("| 196 | The second page of films, pairs 2 and 3: the get-up's pace 0.5 (1.5 times slower) and 0.4 (nearly twice) for 0.75 |"
             " **Said by the owner on 1 December 2026:** \"подъём с живота 1.5 раза медленнее - ок\", \"слишком медленно, лучше взять 1.5\""
-            " (\"the get-up from the front 1.5 times slower: ok\"; \"too slow, better take 1.5\"). On by me: `getup.rate` 0.5 |"),
+            " (\"the get-up from the front 1.5 times slower: ok\"; \"too slow, better take 1.5\"). On by me: `getup.rate` 0.5; 19 scenarios timed to the get-up given room or their blows and commands moved to the same moment of the clip (`docs/recon/w8/rate_on_scenarios.py`, `rate_on_scenarios2.py`; `grab_throw_rising`'s hands go away after the throw, `command_give_hand_lying`'s bound 9 s, 4.5 / 0.5; `getup_one_foot_stands`, decision 181's own case by the table, switches the roll and the pace before 195 and 196 on for itself); a roll given up no longer turns the next one onto the front when `getup.roll_way` is set (decision 195's intent). The suite 301 of 302, every table passes (the stand 149 of 150 and 142 at the first attempt, on seeds 4 to 6 150 and 142), C25 388 N·m, C21 6.4 s. **Worse, written for the owner:** held by one hand 134 of 150 end standing for 149 (the stand's 90% is 135), pressed by 300 N 122 stood while pressed for 138: the stand's hand stays where it held the chest, the slower rise passes it longer and the head runs into it, which is taken for a hit on the head (about 10 N·s) and the attempt is given up to cover. Baseline `d196_rate` |"),
 }
 
 README = (

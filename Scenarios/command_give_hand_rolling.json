@@ -1,6 +1,6 @@
 {
     "name": "command_give_hand_rolling",
-    "duration_s": 16,
+    "duration_s": 22,
     "body": {
         "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
         "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",

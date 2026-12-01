@@ -459,7 +459,7 @@
   "getup": {
     "rest_s": 1.5,
     "ease_s": 1.2,
-    "rate": 0.75,
+    "rate": 0.5,
     "end_s": 2.6,
     "hold_force_n": 450,
     "stall_s": 3.0,

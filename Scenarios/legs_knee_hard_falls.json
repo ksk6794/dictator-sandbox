@@ -1,6 +1,6 @@
 {
   "name": "legs_knee_hard_falls",
-  "duration_s": 13.0,
+  "duration_s": 16.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",

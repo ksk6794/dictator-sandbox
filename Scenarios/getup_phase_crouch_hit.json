@@ -1,6 +1,6 @@
 {
   "name": "getup_phase_crouch_hit",
-  "duration_s": 20.0,
+  "duration_s": 24.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "t": 7.6,
+      "t": 8.09,
       "type": "impulse",
       "body": "spine_04",
       "impulse_ns": 200,

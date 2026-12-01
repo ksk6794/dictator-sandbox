@@ -1,6 +1,6 @@
 {
   "name": "grab_throw_rising",
-  "duration_s": 22,
+  "duration_s": 26,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
@@ -137,6 +137,15 @@
             110
           ],
           "grip": 0
+        },
+        {
+          "t": 2.5,
+          "location_cm": [
+            42,
+            0,
+            300
+          ],
+          "grip": 0
         }
       ]
     },
@@ -225,6 +234,15 @@
             58,
             0,
             110
+          ],
+          "grip": 0
+        },
+        {
+          "t": 2.5,
+          "location_cm": [
+            58,
+            0,
+            300
           ],
           "grip": 0
         }

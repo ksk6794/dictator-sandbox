@@ -2637,7 +2637,9 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	// (the same roll from the same place fails the same way).
 	const int32 Way = FMath::RoundToInt32(Tuning.GetUp.RollWay);
 	bool bToFront = Way == 1 ? true : Way == 2 ? false : bFacingDown;
-	if (GivenUpRollWay != INDEX_NONE)
+	// (Only when the way is not set: since decision 195 every roll goes onto the back, and the roll onto the front, which the owner
+	// did not take, is not to come back after an attempt given up.)
+	if (GivenUpRollWay != INDEX_NONE && Way == 0)
 	{
 		bToFront = GivenUpRollWay == 0;
 	}

@@ -1,6 +1,6 @@
 {
   "name": "command_give_hand_risen_refused",
-  "duration_s": 10,
+  "duration_s": 13,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
@@ -19,7 +19,7 @@
   },
   "events": [
     {
-      "t": 5.663,
+      "t": 6.889,
       "type": "console",
       "command": "Sandbox.Command give_hand"
     }
