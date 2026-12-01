@@ -1690,6 +1690,8 @@ struct FSandboxGetUpTuning
 	/** ... over this long, and comes back over LiftBackS. s. */
 	double LiftDropS = 0.0;
 	double LiftBackS = 0.0;
+	/** Once easing, it goes on until the lift is under this share of the cap. */
+	double LiftReleaseShare = 0.0;
 	/** The share of the body's weight that one foot carries for StoodOneFootS. */
 	double StoodOneFootShare = 0.0;
 	/** Both shins' middles at least this far over that floor (kneeling or on all fours they lie on it). cm. */

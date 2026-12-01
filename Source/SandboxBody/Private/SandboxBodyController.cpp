@@ -5597,7 +5597,9 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	{
 		FVector LiftNetN = FVector::ZeroVector;
 		Carry.LoadN(CarrySettings(), Carry.GetShare(), &LiftNetN);
-		const bool bLifting = Balance.FootForceN[0] <= 0.0 && Balance.FootForceN[1] <= 0.0 && LiftNetN.Z > Limits.LiftCapShare * WeightN;
+		// (Once easing, it eases on down to lift_release_share of the cap: a limiter without a gap switched on and off every frame; the reading.)
+		const double CapN = (LiftFree < 1.0 ? Limits.LiftReleaseShare : 1.0) * Limits.LiftCapShare * WeightN;
+		const bool bLifting = Balance.FootForceN[0] <= 0.0 && Balance.FootForceN[1] <= 0.0 && LiftNetN.Z > CapN;
 		LiftFree = bLifting ? FMath::Max(LiftFree - (Limits.LiftDropS > 0.0 ? DeltaTime / Limits.LiftDropS : 1.0), 0.0)
 			: FMath::Min(LiftFree + (Limits.LiftBackS > 0.0 ? DeltaTime / Limits.LiftBackS : 1.0), 1.0);
 	}

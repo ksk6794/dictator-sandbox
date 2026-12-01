@@ -11140,3 +11140,9 @@ at 0; 10 at a share of 1.0, 7 with it over 0.1 s, 8 at 0.9, 5 at 0.8; the stand 
 attempts), 149 at 0.8. With 0.9 every table passes (`Saved\Checks\w7_lift09`: the suite 301 of 302 with 36 scenarios of get-ups
 moved, the stand 150 and 147, C25 402 N·m). On the film (`Saved\Recon\w7\films\lift`, by the chair) one foot stays on the
 floor out of the crouch where today both leave it; the difference is small. Left at 0: the authority's budget is the owner's (R7).
+
+*The lift limiter read by someone who did not write it* (05:38 to 05:49): nothing changes at 0, `LoadN` only reads, `LiftFree` does not
+outlive an attempt. Two points for when it is on: without a gap it switched on and off every frame or two (put right: once easing it goes on
+until the lift is under `getup.lift_release_share` 0.8 of the cap; every hash of `w7_final` at 0; at 0.9 the fixed falls give 9 lifts of 150,
+the stand the same, every table passes, `Saved\Checks\w7_lift09b`, C25 402 N·m); and it looks only at the feet, so a body sitting up or
+on all fours, whose feet carry nothing while the carry lifts its trunk, eases too at a low cap (not put right; at 0.9 the stand is the same).
