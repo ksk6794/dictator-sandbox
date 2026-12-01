@@ -143,6 +143,8 @@ void FSandboxDesktopTargetSource::UpdateHand(FHand& Hand, bool bLeft, bool bReac
 		{
 			Across = -Across;
 		}
+		// From where the hand's target is now (a hand held out by its button or the push goes to the side from there, not from its rest).
+		Hand.SlapFrom = Hand.bHasTarget ? Hand.Target.Location : Anchor.TransformPositionNoScale(Rest);
 		Hand.SlapWind = Hand.SlapPoint + Across * Tools.SlapSideCm;
 		Hand.SlapEnd = Hand.SlapPoint - Across * Tools.SlapThroughCm;
 		Hand.SlapS = 0.0;
@@ -156,13 +158,13 @@ void FSandboxDesktopTargetSource::UpdateHand(FHand& Hand, bool bLeft, bool bReac
 		Hand.Reach = 0.0;
 		Hand.SlapS += DeltaTime;
 		const FVector Home = Anchor.TransformPositionNoScale(Rest);
-		const double WindS = FVector::Dist(Home, Hand.SlapWind) / (FMath::Max(Tools.SlapWindupSpeedMps, 0.1) * 100.0);
+		const double WindS = FVector::Dist(Hand.SlapFrom, Hand.SlapWind) / (FMath::Max(Tools.SlapWindupSpeedMps, 0.1) * 100.0);
 		const double StrikeS = FVector::Dist(Hand.SlapWind, Hand.SlapEnd) / (FMath::Max(Tools.SlapSpeedMps, 0.1) * 100.0);
 		const double BackS = FVector::Dist(Hand.SlapEnd, Home) / (FMath::Max(Tools.HandReachSpeedMps, 0.1) * 100.0);
 		const double AtS = Hand.SlapS;
 		if (AtS < WindS)
 		{
-			Location = FMath::Lerp(Home, Hand.SlapWind, FMath::SmoothStep(0.0, 1.0, AtS / FMath::Max(WindS, UE_KINDA_SMALL_NUMBER)));
+			Location = FMath::Lerp(Hand.SlapFrom, Hand.SlapWind, FMath::SmoothStep(0.0, 1.0, AtS / FMath::Max(WindS, UE_KINDA_SMALL_NUMBER)));
 		}
 		else if (AtS < WindS + StrikeS)
 		{

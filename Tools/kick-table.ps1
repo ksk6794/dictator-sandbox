@@ -8,7 +8,8 @@
 #   ... -ThroughCm 10               how far past the leg's middle the foot's target goes (a kick goes through, it does not stop)
 #   ... -Tune "name=value,..."      tuning overrides for every run
 #   ... -Out <dir>                  output directory (default Saved\Matrix\kick_table)
-#   ... -StepMinCm 10               a step is a foot carried this far or more (as the push matrix counts it)
+#   ... -StepMinCm 10               a step is one of the body's own steps that landed this far or more from where its foot stood
+#                                   (control.recovery_steps; a foot the kick itself knocks aside is no step)
 #
 # The left leg stands at x 12, y 0 of the body's frame (+x the character's left, +y forward). A kick comes along its way from
 # 100 cm off at the height asked: from the front it moves backward through the shin, from behind forward through the calf,
@@ -108,7 +109,7 @@ foreach ($trial in $trials) {
     $run = Read-JsonFile (Join-Path $trial.dir 'metrics.json')
     if (-not $run -or -not $run.ok) { $missing += $trial.name; continue }
     $failed = @($run.checks | Where-Object { -not $_.pass } | ForEach-Object { $_.name })
-    $steps = @($run.control.steps | Where-Object { [double]$_.length_cm -ge $StepMinCm })
+    $steps = @($run.control.recovery_steps | Where-Object { $null -ne $_.landed_length_cm -and [double]$_.landed_length_cm -ge $StepMinCm })
     $fell = [bool]$run.metrics.fell
     $outcome = 'stood'
     if ($fell) { $outcome = 'fell' } elseif ($steps.Count -gt 0) { $outcome = 'stepped' }
@@ -119,7 +120,9 @@ foreach ($trial in $trials) {
         speed_mps     = $trial.speed
         outcome       = $outcome
         steps         = $steps.Count
-        knee_gives    = @($run.control.knee_gives).Count
+        knee_gives    = [int]$run.control.knee_gives
+        knee_fells    = [int]$run.control.knee_fells
+        sweep_fells   = [int]$run.control.sweep_fells
         foot_impulse_ns = $run.effectors.contact_impulse_ns
         end_state     = $run.control.end_state
         energy_gain_j = $run.energy.max_gain_j

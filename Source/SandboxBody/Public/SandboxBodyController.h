@@ -1980,6 +1980,8 @@ private:
 		double InViewS = 0.0;
 		bool bNoticed = false;
 		bool bThreat = false;
+		/** C12 (perception.anticipate_near): a threat that has so far been a hand only near the face, not coming at it. */
+		bool bNearOnly = false;
 		/** The time to the contact it reckoned last, for choosing which threat to look at. */
 		double TimeToContactS = 0.0;
 	};
@@ -2589,12 +2591,11 @@ private:
 	FChosenStep StepChosen;
 	/**
 	 * R4, the legs (balance.led_*; C29): a body led by a pull. Since when the holds have pulled the upright body level with
-	 * balance.led_from_n or more (-1: they do not), whether it is led now (after balance.led_wait_s), when it last asked for a
-	 * step the pull's way, and how many it asked for. UpdateLed asks; UpdateState and UpdateStep make the steps as chosen ones.
+	 * balance.led_from_n or more (-1: they do not), whether it is led now (after balance.led_wait_s), and how many steps it asked
+	 * for (a request a staggering body cannot take is asked again in the next tick, and counted again). UpdateLed asks; UpdateState and UpdateStep make the steps as chosen ones.
 	 */
 	double LedSinceS = -1.0;
 	bool bLedByPull = false;
-	double LedAskedS = -1.0;
 	int32 LedAsks = 0;
 	void UpdateLed(double DeltaTime);
 	FVector ChosenHitNs = FVector::ZeroVector;

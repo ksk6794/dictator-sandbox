@@ -7975,7 +7975,6 @@ void USandboxBodyController::UpdateLed(double DeltaTime)
 	StepChosen.Ns = PullN.Size();
 	StepChosen.LeastCm = Limits.LedStepCm;
 	StepChosen.AskedS = ElapsedS;
-	LedAskedS = ElapsedS;
 	++LedAsks;
 }
 
@@ -8499,8 +8498,8 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 				const FVector Point = Placement[Each].Mode != EPlacement::None ? Placement[Each].Point : FlatFootPoint(Each);
 				PlaceFoot(Each, EPlacement::Planted, Point, EFrame::Stance, Limits.StepEaseS);
 			}
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: %s will make the chosen step, for a blow of %.1f N*s (at least %.1f cm the way of the push); the weight goes over first, at %.3f s"),
-				*FootBoneName[Side].ToString(), StepChosen.Ns, StepChosen.LeastCm, ElapsedS);
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: %s will make the chosen step, for %s %.1f %s (at least %.1f cm the way of the push); the weight goes over first, at %.3f s"),
+				*FootBoneName[Side].ToString(), StepChosen.bLed ? TEXT("a pull of") : TEXT("a blow of"), StepChosen.Ns, StepChosen.bLed ? TEXT("N") : TEXT("N*s"), StepChosen.LeastCm, ElapsedS);
 			return;
 		}
 		StartSwing(Plans[Side], Soles[Side], Limits.StepTimeS, true);
@@ -9261,7 +9260,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 
 		// L2 (balance.leg_step, decision 97; reactions.knee_give, FR-64): a blow on a leg from the front or from behind. The leg
 		// is remembered, to make the step that follows; struck from behind at the knee, it gives.
-		if ((Tuning.Balance.LegStep > 0.5 || Tuning.Reactions.KneeGive > 0.5) && (HitNs | Felt) > 0.0 &&
+		if ((Tuning.Balance.LegStep > 0.5 || Tuning.Reactions.KneeGive > 0.5 || Tuning.Reactions.SweepFellFromNs > 0.0) && (HitNs | Felt) > 0.0 &&
 			FSandboxBodyTuning::GroupOfBone(FrameBone) == ESandboxMuscleGroup::Legs)
 		{
 			const int32 Side = FrameBone.ToString().EndsWith(TEXT("_r")) ? 1 : 0;
@@ -10404,6 +10403,29 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 				InternalAssist(ForceN, TorqueNm, TrunkNm);
 				// No more than the soles' friction carries.
 				ForceN = ForceN.GetClampedToMaxSize2D(0.6 * LoadN);
+				// R4 (assist.internal_hips): the upright torque goes down the standing legs, hip, knee and ankle, each leg by its share of the
+				// load, as a torque on each joint's lower body opposite to the one the trunk is given; the floor answers it under the sole.
+				if (Tuning.Weight.InternalHips > 0.5)
+				{
+					for (int32 Side = 0; Side < 2; ++Side)
+					{
+						const double LegShare = FootPushN[Side] / LoadN;
+						if (LegShare <= 0.0)
+						{
+							continue;
+						}
+						const FName Chain[3] = { ThighBoneName[Side], CalfBoneName[Side], FootBoneName[Side] };
+						for (const FName& Bone : Chain)
+						{
+							const int32 Index = WeightBodies.IndexOfByPredicate([&Bone](const FWeightBody& Body) { return Body.Bone == Bone; });
+							if (Index != INDEX_NONE && WeightBodies[Index].Muscle != INDEX_NONE)
+							{
+								TrunkNm.FindOrAdd(WeightBodies[Index].Muscle) -= TorqueNm * LegShare;
+							}
+						}
+					}
+					TorqueNm = FVector::ZeroVector;
+				}
 			}
 			// A push at a place d from the one that only carries the weight turns the body by d x F, so a torque T is a shift of
 			// (-Ty, Tx) / F; and a horizontal force at the floor turns it by its height over the floor, which is shifted away.
@@ -10627,7 +10649,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		// group's own level. Relaxing goes with tone.fall_s, bracing with tone.rise_s (the share going down is the tone going up).
 		if (bRelaxedJoints || RelaxShare[Group] > 0.0)
 		{
-			const double Goal = bRelaxedJoints && IsUpright() && Level <= static_cast<int32>(ESandboxTone::Relaxed) ? 1.0 : 0.0;
+			const double Goal = bRelaxedJoints && IsUpright() && AskedTone < 0 && Level <= static_cast<int32>(ESandboxTone::Relaxed) ? 1.0 : 0.0;
 			if (RelaxShare[Group] != Goal)
 			{
 				const double TimeS = Goal < RelaxShare[Group] ? Tone.RiseS : Tone.FallS;
@@ -10852,7 +10874,18 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 			}
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: %s is a threat to %s at %.3f s (%.2f s to the contact, %.1f cm, %.2f m/s%s)"), *Thing.Name.ToString(), *Worst.Part.ToString(),
 				ElapsedS, Worst.TimeToContactS < 1.0e6 ? Worst.TimeToContactS : -1.0, Worst.GapCm, Worst.ClosingMps, Worst.bNear ? TEXT(", near the face") : TEXT(""));
+			Track.bNearOnly = Worst.bNear;
 		}
+		else if (bThreat && Track.bNearOnly && !Worst.bNear)
+		{
+			// C12 (perception.anticipate_near 0): a hand that was only near the face and now comes at it is anticipated as it begins to come.
+			Track.bNearOnly = false;
+			if (Look.Anticipate > 0.5 && Look.AnticipateNear <= 0.5 && AnticipateDueS < 0.0 && ElapsedS >= AnticipateUntilS)
+			{
+				AnticipateDueS = ElapsedS + Look.ReactS;
+			}
+		}
+		Track.bNearOnly = Track.bNearOnly && bThreat;
 		Track.bThreat = bThreat;
 		Next.Add(Track);
 	}

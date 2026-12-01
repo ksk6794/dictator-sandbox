@@ -649,7 +649,7 @@ struct FSandboxReactionTuning
 	/** With KneeGive: such a blow of this much or more in one contact fells the body, as knockdown_head_ns does for the head (0: never by this rule). N*s. */
 	double KneeFellFromNs = 0.0;
 	/**
-	 * FR-46 (window 8): a lower leg (the calf or the foot) struck from a side, within 60 degrees of across the trunk, by one blow's sum of
+	 * FR-46 (window 8): a lower leg (the calf or the foot) struck from a side, within 30 degrees of across the trunk, by one blow's sum of
 	 * at least SweepFellFromNs while its foot carries SweepLoadShare of the body's weight or more, is swept from under the body: it falls,
 	 * as FR-64's knee from behind does. 0: never, bit for bit. N*s, share.
 	 */
@@ -1599,6 +1599,13 @@ struct FSandboxWeightTuning
 	 * place, bounded by the soles and by friction. What is cut off is not given back to the world. With LegsBy 1.
 	 */
 	double InternalShare = 0.0;
+	/**
+	 * R4, the legs (window 8): 1 gives the upright torque that InternalShare takes from the world (the pelvis's, the chest's and the head's
+	 * added up) down the standing legs as torques of the hip, the knee and the ankle, each leg by its share of the load (a hip strategy:
+	 * the floor answers by a shift of the centre of pressure, as far as the sole goes), instead of as a shifted push of the floor through
+	 * the weight's torques. 0: as N2 built it.
+	 */
+	double InternalHips = 0.0;
 };
 
 /** How a body that lies gets up ("getup.*"). */

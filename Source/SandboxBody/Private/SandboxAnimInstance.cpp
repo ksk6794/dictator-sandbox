@@ -317,26 +317,36 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			FVector HingeNow = HingeOf(KneeNow - Hip, EndNow - KneeNow, Least.RotateVector(HingeBefore));
 			if (Limb.bAnatomicHinge && !Limb.bArm)
 			{
-				// R4, the legs (balance.leg_anatomic_hinge; window 8): a knee bends about one axis of its thigh. The pose's own bend tells
-				// that axis while the knee is bent about it; a stance leg whose pose bent the knee to the side after a kick from outside had
-				// its bend's axis across the thigh's hinge, signed against the mesh's fallback by a product near nothing: the sign flipped
-				// from frame to frame, and the thigh's target with it (168 to 171 degrees in a frame, foot_l's command 586 to 636 N*m, the
-				// kick table of 1 December). Where the bend's axis lies off the hinge (its cosine to it under 0.95, wholly under 0.6) the axis
-				// before is taken over by the hinge itself: the reference pose's (the mesh's fallback, -x: this mesh stands with straight
-				// legs) carried by the thigh's turn from the reference pose; and the solution's hinge is signed against that. Where the bend
-				// is about the hinge nothing changes, bit for bit (a first version that always took the hinge moved the suite's edges).
+				// R4, the legs (balance.leg_anatomic_hinge; window 8): a knee bends about one axis of its thigh, the reference pose's hinge (the
+				// mesh's fallback, -x: this mesh stands with straight legs) carried by the thigh's turn from the reference pose. A stance leg
+				// whose pose bent the knee to the side after a kick from outside had the bend's axis across that hinge, signed against the
+				// mesh's fallback by a product near nothing: the sign flipped from frame to frame, and the thigh's target with it (168 to 171
+				// degrees in a frame, foot_l's command 586 to 636 N*m, the kick table of 1 December). So the hinge before is worked out again
+				// for a leg: the bend's axis signed against the anatomical hinge, and counted as a bend only by how much it lies along that
+				// hinge (all of it from a cosine of 0.95, none under 0.6); a bend to the side leaves the straight leg's axis. Where the bend
+				// is about the hinge the figures are those of HingeOf, bit for bit. (A first version blended the mixed axis toward the hinge
+				// and still let a small sideways bend flip it by up to 36 degrees: found by the reading of 2 December.)
 				const FReferenceSkeleton& Reference = Container.GetReferenceSkeleton();
 				const FQuat RootRef = FAnimationRuntime::GetComponentSpaceTransformRefPose(Reference, Container.MakeMeshPoseIndex(Root).GetInt()).GetRotation();
 				const FVector Anatomic = RootBefore.GetRotation().RotateVector(RootRef.UnrotateVector(Limb.HingeFallback)).GetSafeNormal();
-				const double OnHinge = HingeBefore | Anatomic;
-				const double Off = 1.0 - FMath::SmoothStep(0.6, 0.95, FMath::Abs(OnHinge));
-				if (!Anatomic.IsNearlyZero() && Off > 0.0)
+				const FVector Upper = KneeBefore - Hip;
+				const FVector Lower = EndBefore - KneeBefore;
+				const FVector Across = FVector::CrossProduct(Upper, Lower);
+				const double Sine = Across.Size() / FMath::Max(Upper.Size() * Lower.Size(), UE_SMALL_NUMBER);
+				constexpr double StraightSine = 0.05;
+				constexpr double BentSine = 0.15;
+				if (!Anatomic.IsNearlyZero() && Sine > StraightSine)
 				{
-					const FVector Signed = OnHinge >= 0.0 ? HingeBefore : -HingeBefore;
-					const FVector Taken = (Signed * (1.0 - Off) + Anatomic * Off).GetSafeNormal();
-					if (!Taken.IsNearlyZero())
+					const FVector UpperAlong = Upper.GetSafeNormal();
+					const FVector Straight = (Limb.HingeFallback - UpperAlong * (Limb.HingeFallback | UpperAlong)).GetSafeNormal();
+					FVector Axis = Across.GetSafeNormal();
+					const double OnHinge = Axis | Anatomic;
+					Axis = OnHinge >= 0.0 ? Axis : -Axis;
+					const double Bent = FMath::SmoothStep(StraightSine, BentSine, Sine) * FMath::SmoothStep(0.6, 0.95, FMath::Abs(OnHinge));
+					const FVector Before = Bent >= 1.0 ? Axis : (Straight * (1.0 - Bent) + Axis * Bent).GetSafeNormal();
+					if (!Before.IsNearlyZero() && Before != HingeBefore)
 					{
-						HingeBefore = Taken;
+						HingeBefore = Before;
 						HingeNow = HingeOf(KneeNow - Hip, EndNow - KneeNow, Least.RotateVector(HingeBefore));
 					}
 				}

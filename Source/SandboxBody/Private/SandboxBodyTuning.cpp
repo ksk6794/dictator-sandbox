@@ -362,6 +362,7 @@ namespace
 		Visitor(FString(TEXT("fall.plain_blow_ns")), Tuning.FallAim.PlainBlowNs);
 		Visitor(FString(TEXT("fall.plain_forward_share")), Tuning.FallAim.PlainForwardShare);
 		Visitor(FString(TEXT("assist.internal_share")), Tuning.Weight.InternalShare);
+		Visitor(FString(TEXT("assist.internal_hips")), Tuning.Weight.InternalHips);
 		Assist(TEXT("pelvis"), Tuning.Pelvis);
 		Assist(TEXT("chest"), Tuning.Chest);
 		Assist(TEXT("head"), Tuning.Head);
@@ -1284,7 +1285,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (!CheckRange(Weight.FollowS, 5.0, TEXT("muscles"), TEXT("weight_follow_s"), OutError) ||
 		!CheckRange(Weight.LegsBy, 1.0, TEXT("muscles"), TEXT("weight_legs_by"), OutError) ||
 		!CheckRange(Weight.AnkleAsTorque, 1.0, TEXT("balance"), TEXT("ankle_as_torque"), OutError) ||
-		!CheckRange(Weight.InternalShare, 1.0, TEXT("assist"), TEXT("internal_share"), OutError))
+		!CheckRange(Weight.InternalShare, 1.0, TEXT("assist"), TEXT("internal_share"), OutError) ||
+		!CheckRange(Weight.InternalHips, 1.0, TEXT("assist"), TEXT("internal_hips"), OutError))
 	{
 		return false;
 	}

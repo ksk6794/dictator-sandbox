@@ -1,0 +1,6 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_int_side40", "file": "Scenarios/legs_side_40_stands.json", "around": 2.95, "span": 3.0, "every": 0.03, "camera": "0,300,130;0,0,95",
+  "tune_b": "assist.internal_share=0.5", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
+ {"name": "w8_int_chest80", "file": "Scenarios/legs_chest_80_stays.json", "around": 2.95, "span": 3.0, "every": 0.03, "camera": "-300,60,130;0,-40,95",
+  "tune_b": "assist.internal_share=0.5", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"}
+]}

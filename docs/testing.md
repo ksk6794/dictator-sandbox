@@ -11562,7 +11562,7 @@ go where the balance's arm strategy puts them, not where they swing. What stands
 body stands by the world's hold (the assist), and without it the stepping does not catch the body. A part of its own.
 
 **FR-46, a lower leg swept from a side, built at 0** (23:28 to 23:32). `reactions.sweep_fell_from_ns`, `sweep_load_share`: a calf or a foot
-struck from a side (within 60 degrees of across the trunk) by one blow's sum of that much while its foot carries that share of the weight
+struck from a side (within 30 degrees of across the trunk) by one blow's sum of that much while its foot carries that share of the weight
 falls the body, as FR-64's knee from behind does (`control.sweep_fells`). At 0 every hash of `w8_hinge_on`. The sweep table with it at 70
 N·s and a fourth speed, 2 m/s (`Saved\Matrix\kick_table_sweep70`): every kick at the knee from outside falls, at 2 m/s as at 10 (the foot
 pushes 10 cm through the leg and brings 129 to 204 N·s whatever its speed), the shin from outside at 7 and 10 m/s; from inside (at 45
@@ -11579,3 +11579,35 @@ home as a fist; 69 tests) and the grab's demo with a slap before the kick (`play
 the open hand brings 21 N·s to the head, the body flinches (7.6 N·s on the head), looks at the player and holds its face with the hand of
 the blow's side (L3); the kick after it lands, 146 N·s. Every hash of `w8_hinge_on`; the record and replay as before. Not built: the
 punch's wind-up (holding a button already holds the hand out, which the grab needs), walking on the desktop.
+
+**What holds the staggering body up** (23:47 to 23:49; sweeps `Saved\Sweeps\w8_stag`, `w8_stag2`; fourteen scenarios that push, strike,
+pull or yank a standing body). The stagger's upright hold on the pelvis (the world's torque, `states.stagger.assist.pelvis`, 1000 N·m/rad
+capped at 150 N·m; C1's 285 N·m in a stagger) is what keeps the body up through its steps: at 0 N·m/rad every push from 30 N·s into the
+chest and 40 into the back falls, the belly punch, the kick at the shin and the pushes of 80 N·s with it; at 500 the belly punch and the
+kick at the shin fall and the pull along still does. (Its cap at 0 is no cap at all: the body then stands through 200 N·s into the chest
+and the pull along, held by the world without a bound; not a setting.) So the legs alone do not hold the pelvis upright while the body
+steps: the assist as leg torques has to give the stance hip, knee and ankle what the world gives the pelvis today, within what the sole
+and its friction carry, before the stagger's hold can come down. That is where the next part of R4 begins.
+
+**Half the upright assist from the legs** (23:49 to 23:57; `docs/recon/w8/trial_internal.ps1`; `Saved\Checks\w8_i5`, `w8_i5h`; sweeps
+`w8_hips1`, `w8_hips2`). `assist.internal_share` 0.5 (N2's way: what the world gave the pelvis, the chest and the head given by the legs
+as a push of the floor at a shifted place): the push matrix passes decision 96's table with the outcomes of today almost cell for cell (80
+N·s: 24 stepped and 14 fell, as today; 200: 9 and 31 for 7 and 33), the knockdowns 8 of 8 (rest 1.87 s, 11 J), and 13 of the suite fail
+on their edges (`stand_foot_moved` falls, `prop_stand_on_stick` drives the stick 141 cm, the brace at the wall, the belly punch's steps,
+the knockdown by a punch to the head, among them); at 1, 71 fail. A new way of giving it, `assist.internal_hips` (built, 0): the upright
+torque down the standing legs' hip, knee and ankle by their shares of the load: at 0.5, 30 fail; at 1, worse than N2's way. The film pair
+of 80 N·s into the chest and 40 N·s from a side at 0.5 (`Saved\Recon\w8\films\w8_int_*.mp4`): cannot be told apart from today. So half
+the world's hold on the upright body can go with the owner's push table kept; what is left is the suite's edges and the stagger's hold,
+which no setting of the legs carries yet (decision 226).
+
+**The window's code read by someone who did not write it** (23:52 to 00:00; a subagent given the diff `03ebf5d..HEAD`, not my account).
+Five defects, none that moves a run at the files' values but the knee's, all put right: (1) the knee's hinge still let a small sideways
+bend flip the axis by up to 36 degrees (the band was judged on the axis after it was mixed with the straight leg's): the hinge before is
+now worked out again for a leg, the bend's axis signed against the anatomical hinge and counted as a bend only by how much it lies along it;
+the sweep table's largest jump 354 N·m for 396, and two scenarios of the suite moved (`legs_kick_ankle_back_gathers`,
+`legs_kick_knee_outside_steps`, both passing); (2) the slap wound up from the hand's rest, so a hand held out by its button or the push
+jumped home first: it winds up from where its target is, and a new take ends it; (3) with `perception.anticipate_near` 0 a hand that sat
+near the face and then struck was never anticipated: it is, as it begins to come; (4) the sweep table counted a knee that gave as 1 always
+and took a foot knocked aside for a step: it reads the count, `knee_fells` and `sweep_fells`, and the body's own steps; (5) the sweep rule
+is within 30 degrees of across the trunk (the documents said 60), and no longer needs L2's switches to be read. Smaller: an asked tone
+does not bring the relaxed joints in; the led step's log names a pull in N.

@@ -61,6 +61,13 @@ public:
 	 */
 	void Slap(const FVector& WorldPoint);
 	bool IsSlapping() const { return Right.bSlapping || Right.bSlapAsked; }
+	/** Ends a slap where it is: the hand's target is at its rest from the next Update on (a new take). */
+	void StopSlap()
+	{
+		Right.bHasTarget = Right.bHasTarget && !Right.bSlapping;
+		Right.bSlapping = false;
+		Right.bSlapAsked = false;
+	}
 
 private:
 	struct FHand
@@ -73,6 +80,7 @@ private:
 		bool bSlapAsked = false;
 		FVector SlapPoint = FVector::ZeroVector;
 		bool bSlapping = false;
+		FVector SlapFrom = FVector::ZeroVector;
 		FVector SlapWind = FVector::ZeroVector;
 		FVector SlapEnd = FVector::ZeroVector;
 		double SlapS = 0.0;

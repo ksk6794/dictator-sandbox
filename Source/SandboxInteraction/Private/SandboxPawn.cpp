@@ -303,6 +303,7 @@ void ASandboxPawn::Tick(float DeltaTime)
 		{
 			// A take begins with this frame: a kick under way does not go on into it, and the foot is made at its rest.
 			HandSource->StopKick();
+			HandSource->StopSlap();
 		}
 		HandSource->SetHandsOpen(bHands && (bHandsOpen || bPushDown));
 		HandSource->SetFootRestStrength(Tuning.Foot.MaxForceN > 0.0 ? Tuning.Tools.KickRestForceN / Tuning.Foot.MaxForceN : 1.0);
