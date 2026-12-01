@@ -11011,3 +11011,10 @@ passes whole (`Saved\Checks\w7_l4on2`: 299 of 300, `getup_phase_rise_hold` among
 first attempt, C25 400 N·m; a head struck with 15 N·s while rising goes 7.9 and 9.0 cm in 0.2 s for 3.4 and 2.9 (a standing head 18 to
 19), the trunk 18.3 for 9.6. On the film (`Saved\Films\w7_l4head`, rendered again closer) the head's give is larger but still hard to see:
 left at 0, a film for the owner.
+
+*The stand on six seeds on the window's final files, and a shorter rest tried* (02:20 to 02:30; `Saved\Matrix\getup_seeds\checks_w7_feet95`,
+`w7_now456`): seeds 1 to 3, 149 of 150 and 140 at the first attempt, 169 attempts (11.2% given up); seeds 4 to 6, 150 of 150 and 146 at
+the first attempt, 155 attempts (1.9%). Before the window on the same seeds (`seeds`, `w7_today456`): 139 and 140 at the first attempt,
+11.3% and 10.7% given up. So over six seeds 286 of 300 at the first attempt for 279, the table's bodies standing up from it the most of the
+gain. `getup.rest_s` 1.0 for 1.5 (the owner's "get up without that pause"; `w7_rest10`, `w7_rest10_456`): 141 and 145 at the first
+attempt, 10.8% and 6.3% given up, one body fewer standing on seeds 4 to 6: no gain, 1.5 kept.
