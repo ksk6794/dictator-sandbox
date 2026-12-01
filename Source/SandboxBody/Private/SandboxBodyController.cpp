@@ -8829,6 +8829,23 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 		Contact->LastS = ElapsedS;
 		const double Share = ElapsedS - Contact->StartS <= Tuning.Thresholds.FlinchWindowS ? FMath::Max(Contact->StartShare, ShareNow) : ShareNow;
 		FrameSlowNs += SizeNs * (1.0 - Share);
+		// FR-46 by speed (reactions.sweep_fell_from_mps): how fast the thing came at a lower leg (read here, judged with the leg's blow).
+		if (Tuning.Reactions.SweepFellFromMps > 0.0)
+		{
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				if (Hit.MyBoneName == CalfBoneName[Side] || Hit.MyBoneName == FootBoneName[Side] || (IsFootBone(Hit.MyBoneName) && Hit.MyBoneName.ToString().EndsWith(Side == 0 ? TEXT("_l") : TEXT("_r"))))
+				{
+					const double Mps = ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
+					if (ElapsedS - LegComesS[Side] > Tuning.Thresholds.FlinchWindowS)
+					{
+						LegComesMps[Side] = 0.0;
+					}
+					LegComesMps[Side] = FMath::Max(LegComesMps[Side], Mps);
+					LegComesS[Side] = ElapsedS;
+				}
+			}
+		}
 	}
 	ContactImpulseNs += ImpulseNs.Size();
 	++ContactReports;
@@ -9260,7 +9277,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 
 		// L2 (balance.leg_step, decision 97; reactions.knee_give, FR-64): a blow on a leg from the front or from behind. The leg
 		// is remembered, to make the step that follows; struck from behind at the knee, it gives.
-		if ((Tuning.Balance.LegStep > 0.5 || Tuning.Reactions.KneeGive > 0.5 || Tuning.Reactions.SweepFellFromNs > 0.0) && (HitNs | Felt) > 0.0 &&
+		if ((Tuning.Balance.LegStep > 0.5 || Tuning.Reactions.KneeGive > 0.5 || Tuning.Reactions.SweepFellFromNs > 0.0 || Tuning.Reactions.SweepFellFromMps > 0.0) &&
+			(HitNs | Felt) > 0.0 &&
 			FSandboxBodyTuning::GroupOfBone(FrameBone) == ESandboxMuscleGroup::Legs)
 		{
 			const int32 Side = FrameBone.ToString().EndsWith(TEXT("_r")) ? 1 : 0;
@@ -9292,13 +9310,17 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// FR-46 (reactions.sweep_fell_from_ns; window 8): a lower leg struck from a side while its foot carries the body is swept from
 			// under it, and the body falls, as FR-64's knee from behind does. By the mechanics alone no kick from a side felled it: up to 153
 			// N*s at the knee and 115 at the shin were stepped off (the sweep table, Tools\kick-table.ps1, 1 December).
-			if (Tuning.Reactions.SweepFellFromNs > 0.0 && bUpright && FMath::Abs(Along) <= 0.5 && (FrameBone == CalfBoneName[Side] || IsFootBone(FrameBone)) &&
-				Level.Size() >= Tuning.Reactions.SweepFellFromNs && Balance.bValid && WeightN > 0.0 &&
-				Balance.FootForceN[Side] >= Tuning.Reactions.SweepLoadShare * WeightN)
+			// (Or by how fast the thing came at it, reactions.sweep_fell_from_mps: the player's foot brings a sum that does not tell a weak
+			// kick from a strong one.)
+			const bool bSweptBySum = Tuning.Reactions.SweepFellFromNs > 0.0 && Level.Size() >= Tuning.Reactions.SweepFellFromNs;
+			const bool bSweptBySpeed = Tuning.Reactions.SweepFellFromMps > 0.0 && ElapsedS - LegComesS[Side] <= Tuning.Thresholds.FlinchWindowS &&
+				LegComesMps[Side] >= Tuning.Reactions.SweepFellFromMps;
+			if ((bSweptBySum || bSweptBySpeed) && bUpright && FMath::Abs(Along) <= 0.5 && (FrameBone == CalfBoneName[Side] || IsFootBone(FrameBone)) &&
+				Balance.bValid && WeightN > 0.0 && Balance.FootForceN[Side] >= Tuning.Reactions.SweepLoadShare * WeightN)
 			{
 				++SweepFells;
-				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s from the side on %s"),
-					Side == 0 ? TEXT("left") : TEXT("right"), Level.Size(), *FrameBone.ToString()));
+				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s at %.1f m/s from the side on %s"),
+					Side == 0 ? TEXT("left") : TEXT("right"), Level.Size(), LegComesMps[Side], *FrameBone.ToString()));
 			}
 			const FBodyInstance* Knee = Mesh->GetBodyInstance(CalfBoneName[Side]);
 			if (Tuning.Reactions.KneeGive > 0.5 && bUpright && Along > 0.5 && !IsFootBone(FrameBone) && Knee && Knee->IsValidBodyInstance() &&
@@ -9721,6 +9743,17 @@ void USandboxBodyController::SeeComingThings()
 		Thing.AngularRadS = Body->GetUnrealWorldAngularVelocityInRadians();
 		Thing.ComCm = Body->GetCOMPosition();
 	}
+}
+
+double USandboxBodyController::ComesMpsOf(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const
+{
+	const FComingThing* Thing = ComingThings.FindByPredicate([Other](const FComingThing& Seen) { return Seen.Component.Get() == Other; });
+	if (!Thing)
+	{
+		return 0.0;
+	}
+	const FVector AtPoint = Thing->VelocityCmS + FVector::CrossProduct(Thing->AngularRadS, PointCm - Thing->ComCm);
+	return FVector::DotProduct(AtPoint, Dir) * 0.01;
 }
 
 double USandboxBodyController::HitShareBySpeed(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const

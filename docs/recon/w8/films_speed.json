@@ -1,0 +1,19 @@
+{
+ "out": "Saved/Recon/w8/films",
+ "pairs": [
+  {
+   "name": "w8_sweep_speed",
+   "file": "docs/recon/w8/kick_47_outside_40.json",
+   "file_b": "docs/recon/w8/kick_47_outside_70.json",
+   "around": 3.0,
+   "span": 2.6,
+   "every": 0.025,
+   "camera": "260,120,110;10,0,50",
+   "tune_a": "reactions.sweep_fell_from_mps=5",
+   "tune_b": "reactions.sweep_fell_from_mps=5",
+   "label_a": "4 М/С",
+   "label_b": "7 М/С",
+   "crop": "640:720:320:0"
+  }
+ ]
+}

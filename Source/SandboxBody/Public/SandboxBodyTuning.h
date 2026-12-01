@@ -656,6 +656,12 @@ struct FSandboxReactionTuning
 	double SweepFellFromNs = 0.0;
 	double SweepLoadShare = 0.0;
 	/**
+	 * FR-46 by the kick's speed (window 8): the same sweep when the thing that strikes the lower leg comes at it at this speed or faster
+	 * (along the push it gives, as decision 199 judges a hit), whatever its sum: the player's foot pushes through the leg and its sum does
+	 * not tell a weak kick from a strong one. Needs reactions.hit_by_speed (it is what sees the thing come). 0: never. m/s.
+	 */
+	double SweepFellFromMps = 0.0;
+	/**
 	 * What the body feels is split in two: pressure, the felt force smoothed over this time, and the hit, the
 	 * impulse beyond that pressure. Only a hit makes the body flinch, so a hand held against it is felt once,
 	 * as it lands, and not again for as long as it presses. Seconds.

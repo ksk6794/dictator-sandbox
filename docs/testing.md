@@ -11649,3 +11649,13 @@ catch a body nobody holds up (sooner, longer, the stance hip keeping the trunk):
 L2's steps and stances among them (`legs_chest_80_stays`, `legs_wall_side_stands`, `legs_kick_knee_gives`), the brace at the wall and the
 palms after a fall at a wall, the pull of a standing body; at 50 the matrix fails four cells of 80 N·s (20 falls for 14) and 27 of the
 suite. So a third to a half of the hold can go before the push table moves, and L2's steps, tuned on the hold as it is, are what moves first.
+
+**FR-46 by the kick's speed, built at 0** (00:31 to 00:38; `reactions.sweep_fell_from_mps`; `Saved\Matrix\kick_sweep_mps_*`). The thing
+that strikes a lower leg is seen coming (decision 199's `ComingThings`), and how fast it came along the push it gives is kept for that leg
+for one blow (`ComesMpsOf`); a loaded lower leg struck from a side as fast as that or faster is swept, as by the sum. The player's foot
+arrives at 1.9, 3.9, 6.5 to 6.9 and 9.7 to 10.2 m/s for the table's 2, 4, 7 and 10 (the kicks from inside meet the right foot first at
+1.5 to 2.1). With 4 or 6 m/s: the kicks from outside at the ankle, the shin and the knee at 2 and 4 m/s stand or step, at 7 and 10 m/s
+fall (3 and 3 of 6), none breaks a limit: FR-46's "a weak kick stumbles and stays up, a medium or a strong one fells", told by the kick's
+speed and not by its sum. The film (`Saved\Recon\w8\films\w8_sweep_speed.mp4`, both halves with the rule at 5 m/s): the kick at the knee
+from outside at 4 m/s, a stumble and the body stands; at 7 m/s the leg goes and the body sits down and falls back (without the rule it steps
+and stands). At 0 in the files: a threshold for a kick at a leg is the owner's (decision 43; decision 228).
