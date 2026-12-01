@@ -1,0 +1,55 @@
+{
+  "name": "getup_gather_push",
+  "duration_s": 24.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "get_up": true
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 200,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "t": 5.8,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 40,
+      "duration_s": 0.5,
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": true,
+    "end_state": "standing",
+    "min_get_ups": 1,
+    "max_joint_stretch_cm": 3.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      }
+    }
+  }
+}

@@ -10958,3 +10958,10 @@ beside the table 2 s after it lay still. Every table with it on (`Saved\Checks\w
 for 139, 6.8% of attempts given up for 8.5), the pulls 93 of 93, C25 402 N·m; every hash of the suite as before, and a scenario of its
 own, `getup_over_table_stands` (one attempt, the clip begun after 1.5 s of it; it fails with the switch at 0). Not in it: a body that
 lies wholly on the tabletop, its feet off the floor, still gets up on the tabletop and comes off it (two to three falls of 24).
+
+*A hit, a push and a hold in the gathering* (FR-18, C26; 1 December, 01:15 to 01:22): the suite had no scenario aimed at the first 1.2 s of
+a get-up since it became the gathering. Three now (`docs/recon/w7/make_gather_suite.py`; the body of `getup_back`, its get-up begun at 5.42 s):
+`getup_gather_hit` (40 N·s into the chest from a side at 5.8 s: felt while getting up, the trunk covered, the attempt given up, a second
+stands), `getup_gather_push` (the same over 0.5 s: one attempt, stands), `getup_gather_hold` (a hand takes hold of the left forearm at 6.0 s
+for 1.2 s: the arm yields, held 0.26 s while led, stands). All three end standing; the largest command jump 148 N·m. Baseline `w7_gather`,
+the suite 298 of 299.

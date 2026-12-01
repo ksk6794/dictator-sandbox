@@ -37,6 +37,7 @@ join += [
     {"name": "w7_wallside", "left": "w7_wallside_a", "file": "Scenarios/fall_hurt_wall_side.json", "label_a": "БЫЛО", "label_b": "СТАЛО",
      "crop": "640:720:320:0"},
     {"name": "w7_guard", "file": "Saved/Recon/w7/guard_hand.json", "label_a": "БЫЛО", "label_b": "СТАЛО", "crop": "640:720:320:0"},
+    {"name": "w7_over03", "file": "Saved/Recon/w7/table03.json", "label_a": "БЫЛО", "label_b": "СТАЛО", "crop": "640:720:320:0"},
     {"name": "w7_rollC", "file": "Scenarios/getup_roll_right_front.json", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
     {"name": "w7_l4head", "file": "Scenarios/protect_hit_rising_head.json", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
     {"name": "w7_tablething", "file": "Saved/Recon/w7/table_side.json", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
