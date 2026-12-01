@@ -11641,3 +11641,11 @@ hip alone (`assist.internal_hips` 2, as walking controllers keep a torso upright
 m·g times half a foot, some 90 N·m) is less than the world's hold gives (up to 150 N·m, a stagger's sum up to 285), and today's steps are
 placed for a body held upright. At 0.5 the hip alone keeps 11 of 14 standing as today. So the world's hold comes down only with steps that
 catch a body nobody holds up (sooner, longer, the stance hip keeping the trunk): the next part of R4, of its own (decision 226).
+
+**The stagger's hold capped lower** (00:24 to 00:30; `docs/recon/w8/trial_hold_cap.ps1`, `trial_hold_cap_suite.ps1`; `Saved\Checks\w8_cap100`,
+`w8_cap75`, `w8_cap50`, `Saved\Suites\w8_cap75s`, `w8_cap50s`). The cap of the world's upright hold on a staggering pelvis
+(`states.stagger.assist.pelvis.max_torque_nm`, 150): at 100 and at 75 the push matrix keeps decision 96's table with today's outcomes at 10,
+30 and 80 N·s, and at 200 N·s falls 38 of 40 for 33; the knockdowns pass (rest 2.0 s, 21 to 22 J). At 75 the suite has 26 scenarios fail,
+L2's steps and stances among them (`legs_chest_80_stays`, `legs_wall_side_stands`, `legs_kick_knee_gives`), the brace at the wall and the
+palms after a fall at a wall, the pull of a standing body; at 50 the matrix fails four cells of 80 N·s (20 falls for 14) and 27 of the
+suite. So a third to a half of the hold can go before the push table moves, and L2's steps, tuned on the hold as it is, are what moves first.

@@ -652,6 +652,21 @@ One part, one new baseline, because every table moves with it.
   the largest command jumps under a person's hands (516 to 680 N*m in the owner's recordings, the same with the window's switches off)
   are at step landings, with the swing's stiffness already eased in and out. R7's authority comes down only after this part (the carry's
   caps at 1.5 and 1.0 body weights cost first attempts and the get-up's form).
+- **What the eighth window found** (1 to 2 December 2026, under the owner's delegation; `docs/testing.md`, "The eighth window"; decisions
+  220 to 227). On today's body (FR-66's old man, with L1 to L7 on): a person's relaxed neck, wrist, arms and caps while upright
+  (`tone.relaxed_joints.*`) and a real braced level cannot be told apart on film and flip a dozen edge scenarios; felt by the hand they
+  are the forearm's 10.4 cm to 20 N relaxed, 4.8 braced (7.75 today): one `-Tune` for the owner's session in the headset (decision 227).
+  The weight carried as feed-forward and a person's ankle (C3) and caps (C5) fail 10 to 26 scenarios. The core is the world's hold on a
+  staggering pelvis (up to 150 N·m; C1's 285 N·m in a stagger): without it a push of 30 N·s into the chest tilts the pelvis to 30
+  degrees with the centre of mass still over the support, and the falls are real (a higher fall threshold does not save them); given by
+  the legs instead (`assist.internal_share`, by the floor's shifted push, or by the stance hip alone, `assist.internal_hips` 2) every way
+  falls, because a sole answers some 90 N·m and today's steps are placed for a body held upright. Capped at 75 N·m the hold keeps the
+  push table but moves 26 scenarios of the suite, L2's steps first. The pull along (C29) and a pull of a standing body need the same
+  thing: a led step makes the body stagger, and the stagger is where the hold is. **So the next part of R4 is the steps themselves**:
+  steps that catch a body nobody holds up (sooner, longer, the stance hip keeping the trunk), with the hold brought down step by step
+  (150, 100, 75, 50, 0) and L2's films and the push table shown again at each; the soft springs and the tone come after it, on the
+  owner's hand. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
+  measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
 - **Gate:** the owner's look in the headset: is it softer, does it still stand, does it read as slower than a person.
 
 ### R5. Reactions from recorded people
