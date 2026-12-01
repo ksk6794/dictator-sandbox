@@ -2170,7 +2170,8 @@ uint8 USandboxBodyController::StartPartOf(int32 MeshBoneIndex) const
 		}
 		if (Name.StartsWith(TEXT("thigh_")))
 		{
-			return 2;
+			// (getup.start_knees_first: what lies below the thigh is a part of its own, 3; the thigh itself stays 2.)
+			return Tuning.GetUp.StartKneesFirst > 0.5 && Bone != MeshBoneIndex ? 3 : 2;
 		}
 	}
 	return 0;
@@ -2181,7 +2182,7 @@ double USandboxBodyController::StartPartOver(uint8 Part) const
 	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
 	// No part's own cross is shorter than a tenth of the whole, whatever the values: a part that began at the whole's end, or
 	// with no length, would go in one frame. A part whose own cross would run past the whole's end ends with it.
-	const double At = FMath::Clamp(Part == 1 ? Limits.StartArmsAt : Part == 2 ? Limits.StartLegsAt : 0.0, 0.0, 0.9);
+	const double At = FMath::Clamp(Part == 1 ? Limits.StartArmsAt : Part == 2 ? Limits.StartLegsAt : Part == 3 ? Limits.StartKneesAt : 0.0, 0.0, 0.9);
 	const double End = FMath::Min(At + FMath::Max(Limits.StartPartShare, 0.1), 1.0);
 	return FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ClipHold.CrossShare - At) / (End - At), 0.0, 1.0));
 }
@@ -11623,6 +11624,16 @@ void USandboxBodyController::PushTuningToControls()
 				// (From the spring without the joint's and the tone's factor on stiffness, as above: the reading of 30 November, evening.)
 				ExtraDamping = FMath::Lerp(ExtraDamping, SpringBase * Tuning.Behaviour.PalmArmDampingS * JointDamping, PalmShare);
 			}
+		}
+		// L8 (getup.ease_damping_floor; decision 193): a clip's start without a roll keeps that share of the get-up's full damping while
+		// the muscles come up from nothing, a damper with no spring: from nothing the body went limp in its first fifth of a second and
+		// sank 0.6 cm. (A spring there would pull toward what is laid over the clip's layer as it fades, the breath and a palm.) 0: as
+		// before, bit for bit.
+		if (Tuning.GetUp.EaseDampingFloor > 0.0 && State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.bRolled)
+		{
+			const double FloorDamping = Group.StiffnessNmPerRad * Tuning.GetUp.EaseDampingFloor * HeldArm * TorqueToUnreal / ChaosAngularDriveScale *
+				Group.DampingS * JointDamping;
+			ExtraDamping = FMath::Max(ExtraDamping, FloorDamping);
 		}
 		double VelocityShare = FMath::Lerp(Group.PoseVelocityShare, Tuning.Balance.SwingPoseVelocityShare, SwingShare);
 		if (FallShare < 1.0 && bFallEaseFromSet)

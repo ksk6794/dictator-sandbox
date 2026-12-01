@@ -1612,6 +1612,20 @@ struct FSandboxGetUpTuning
 	double StartLegsAt = 0.0;
 	double StartPartShare = 0.0;
 	/**
+	 * L8 (decision 193, the twitch in the first second of a get-up by a clip): 1, within the legs' part of an ordered start
+	 * (StartOrder) the knees, feet and toes cross from StartKneesAt of the cross and the thighs from StartLegsAt, so that a knee is
+	 * straight before its thigh turns: a thigh twisted by up to 94 degrees from the clip's first pose with its knee bent swung the
+	 * shin up in an arc and both legs rose off the floor and fell back. 0: the whole leg by one share, as before, bit for bit.
+	 */
+	double StartKneesFirst = 0.0;
+	double StartKneesAt = 0.0;
+	/**
+	 * L8 (decision 193): above 0, while the muscles of a get-up by a clip that did not begin with a roll come up from nothing, each
+	 * keeps at least this share of the get-up's full damping (a damper with no spring; its own damping passes it as the strength
+	 * comes up). 0: as before, bit for bit.
+	 */
+	double EaseDampingFloor = 0.0;
+	/**
 	 * The authority rule after an attempt (the audit of 28 November 2026; docs/recon/window3_plan.md, stage 1). 1: (a) a hit that gives
 	 * an attempt up to cover the struck place takes the world's pull by its impulse first, as a hit does while led (decision 20); (b) a
 	 * hit takes the pull in the same way while it fades after an attempt, whatever the state; and the marks of an attempt given up afraid

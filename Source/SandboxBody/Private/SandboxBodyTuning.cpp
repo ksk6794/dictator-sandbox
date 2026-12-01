@@ -563,6 +563,9 @@ namespace
 		Visitor(FString(TEXT("getup.start_arms_at")), Tuning.GetUp.StartArmsAt);
 		Visitor(FString(TEXT("getup.start_legs_at")), Tuning.GetUp.StartLegsAt);
 		Visitor(FString(TEXT("getup.start_part_share")), Tuning.GetUp.StartPartShare);
+		Visitor(FString(TEXT("getup.start_knees_first")), Tuning.GetUp.StartKneesFirst);
+		Visitor(FString(TEXT("getup.start_knees_at")), Tuning.GetUp.StartKneesAt);
+		Visitor(FString(TEXT("getup.ease_damping_floor")), Tuning.GetUp.EaseDampingFloor);
 		Visitor(FString(TEXT("getup.match_window_s")), Tuning.GetUp.MatchWindowS);
 		Visitor(FString(TEXT("getup.match_pelvis")), Tuning.GetUp.MatchPelvis);
 		Visitor(FString(TEXT("getup.match_trunk")), Tuning.GetUp.MatchTrunk);
@@ -1207,6 +1210,9 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.StartArmsAt, 1.0, TEXT("getup"), TEXT("start_arms_at"), OutError) ||
 		!CheckRange(GetUp.StartLegsAt, 1.0, TEXT("getup"), TEXT("start_legs_at"), OutError) ||
 		!CheckRange(GetUp.StartPartShare, 1.0, TEXT("getup"), TEXT("start_part_share"), OutError) ||
+		!CheckRange(GetUp.StartKneesFirst, 1.0, TEXT("getup"), TEXT("start_knees_first"), OutError) ||
+		!CheckRange(GetUp.StartKneesAt, 1.0, TEXT("getup"), TEXT("start_knees_at"), OutError) ||
+		!CheckRange(GetUp.EaseDampingFloor, 1.0, TEXT("getup"), TEXT("ease_damping_floor"), OutError) ||
 		!CheckRange(GetUp.MatchWindowS, 10.0, TEXT("getup"), TEXT("match_window_s"), OutError) ||
 		!CheckRange(GetUp.MatchPelvis, 100.0, TEXT("getup"), TEXT("match_pelvis"), OutError) ||
 		!CheckRange(GetUp.MatchTrunk, 100.0, TEXT("getup"), TEXT("match_trunk"), OutError) ||
