@@ -11373,3 +11373,18 @@ on its ball. On the film (`Saved\Films\t212_step`): the left foot comes forward 
 foot forward and one behind. On the 48 table falls (`Saved\Sweeps\t212_a`, `t212_final`): 9 steps, 48 stand, 47 at the first attempt, from
 the palms leaving to standing 1.16 s, the palms flat as before (12 palms), the largest command jump 277 N·m (not a table get-up). Four film
 pairs (`Saved\Films\t212_pair_s1_03`, `_s6_02`, `_s3_07`, `t212_pair_legs` with a low camera on the legs), version 5 of the page.
+
+**Decision 213: the get-up from the tabletop switched on** (1 December, 19:16 to 19:35; baseline `d213_on`). The owner said "will do, it
+got better" to decision 212's films; `getup.table_palms`, `getup.table_legs` and `getup.table_step` 1 in the files. With them the suite moved
+two scenarios, both written for the turned-down ways off the table (decisions 178 and 180) and switching those on for themselves:
+`getup_on_table_stands` (a body lying wholly on the tabletop, `getup.over_feet_cm` 95 of its own) failed, its body standing and stepping
+again at the run's end; both now switch the palms off for themselves and keep testing their own code (their hashes as in `d200_on`).
+The new way has a scenario of its own, `getup_table_palms_stands` (the stand's seed 1, fall 3: one attempt, a palm flat on the tabletop
+1 s or more, one step under the body, the largest command jump within 439 N·m; it fails with `getup.table_palms` 0). Every table
+(`Saved\Checks\d213_on`): the suite 302 of 303 (`grab_pull_along_wrist` on purpose), the push matrix 160 of 160, the knockdowns 8 of 8, the
+stand on seeds 1 to 3 150 of 150 and 144 at the first attempt, the pulls 93 of 93, the scorecard as before; the stand on seeds 4 to 6
+(`Saved\Matrix\getup_seeds\d213_s456`) 150 of 150 and 147; held by one hand (`d213_hold1`) 147 of 150 (147 in `d200_on`); pressed by
+300 N (`d213_press`) 148 of 150 and 121 stood while pressed (148 and 121); C25's largest command jump 388 N·m (`getup_one_foot_stands`).
+The 48 table falls as files on the files (`Saved\Sweeps\d213_tab48`): 48 stand, 47 at the first attempt (38 before), the nine bodies over
+the edge all at the first attempt in 4.2 s, a palm flat on the tabletop on every one (12 palms), a step under the body in each. Against
+`d200_on` every hash of the suite as before but the new scenario.

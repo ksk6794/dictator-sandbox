@@ -121,13 +121,10 @@ so a body that runs into a still hand is pressed, not struck; held by one hand 1
 (`fall.ready_catch_sign` 1, by the owner's yes); two scenarios moved, every table as before; baseline `d200_on`.
 **After standing (decisions 201, 208):** the gathering step after a get-up kept (the owner: "now was better"), the two probes at 0;
 `getup_one_foot_stands` switches the turned-down front roll and pace on for itself: do not film it as today's get-up.
-**Decision 202 built at 0** (the palms flat on the tabletop and the push by the arms, `getup.table_palms`; the legs without the
-crouch, `getup.table_legs`; 47 of 48 table falls stand at the first attempt for 38). The owner's no to the palms alone (decision 209:
-it fell off the table, its wrists on the tabletop's corner): the palms now lie wholly on the tabletop and are never laid without the
-push; then (decision 210) the palm flat ahead of the shoulder, a hanging hand brought out and over, the knees straightened
-sooner (`getup.table_rate`); then (decision 211) the push in parts from the bottom up, not as one piece, and (212) a foot stepping under the body
-(`getup.table_step`); four film pairs wait
-for the owner (https://claude.ai/artifact/AEfBwMXQhg175vR72CfeJE).
+**Decision 202 done, on by the owner's yes (decision 213):** a body over the tabletop gets up leaning on a palm laid flat on it,
+pushing up in parts from the bottom up and stepping a foot under itself (`getup.table_palms`, `table_legs`, `table_step`; decisions
+209 to 212 the owner's films on the way); 47 of 48 table falls at the first attempt for 38; the suite 302 of 303, baseline `d213_on`.
+Next: decision 203.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

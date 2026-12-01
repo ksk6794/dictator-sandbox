@@ -1,0 +1,64 @@
+{
+  "name": "getup_table_palms_stands",
+  "description": "Decisions 202 and 209 to 213: a blow of 284 N*s on the head throws the body over the long edge of the table (the stand's seed 1, fall 3), its chest on the tabletop and its feet on their toes behind it. It gets up at its first attempt leaning on the tabletop: a palm laid flat on it, the push in parts from the bottom up, a foot stepped under the body, and stands beside the table.",
+  "duration_s": 16.0,
+  "seed": 1,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+    ],
+    "location_cm": [
+      -17.4,
+      -110.7,
+      0
+    ],
+    "control": "active",
+    "get_up": true
+  },
+  "events": [
+    {
+      "t": 3,
+      "type": "impulse",
+      "body": "head",
+      "impulse_ns": 284,
+      "direction": [
+        -0.159881,
+        0.987136,
+        0
+      ],
+      "duration_s": 0.2
+    }
+  ],
+  "expect": {
+    "end_state": "standing",
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.fall.started_t": {
+        "min": 3.0
+      },
+      "control.get_up.attempts": {
+        "min": 1,
+        "max": 1
+      },
+      "control.get_up.table_attempts": {
+        "min": 1,
+        "max": 1
+      },
+      "control.get_up.table_palm_flat_left_s": {
+        "min": 1.0
+      },
+      "control.get_up.table_steps": {
+        "min": 1,
+        "max": 1
+      },
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      }
+    }
+  },
+  "map": "/Game/Generated/Maps/GetUpRoom",
+  "end_when_standing_s": 3
+}

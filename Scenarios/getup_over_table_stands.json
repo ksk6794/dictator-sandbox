@@ -24,6 +24,11 @@
       "command": "Sandbox.Tune getup.over_surface=1"
     },
     {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune getup.table_palms=0"
+    },
+    {
       "t": 3,
       "type": "impulse",
       "body": "head",
