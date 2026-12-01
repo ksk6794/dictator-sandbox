@@ -16,19 +16,12 @@
     ],
     "laid_deg": 90
   },
-  "events": [
-    {
-      "t": 1.0,
-      "type": "console",
-      "command": "Sandbox.Tune getup.roll_way=2"
-    }
-  ],
+  "events": [],
   "expect": {
     "end_state": "standing",
     "min_get_ups": 1,
     "max_get_up_attempts": 1,
     "max_joint_stretch_cm": 2.0,
-    "tuning_changes": 1,
     "measures": {
       "control.get_up.rolls_done": {
         "min": 1

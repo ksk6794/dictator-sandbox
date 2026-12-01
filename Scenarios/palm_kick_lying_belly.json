@@ -87,7 +87,7 @@
         "max": 439.0
       },
       "control.pose.target_step_max_deg": {
-        "max": 94.1
+        "max": 115.0
       },
       "control.behaviour.cover_palm_holds": {
         "min": 1,

@@ -16,7 +16,13 @@
     ],
     "laid_deg": 90
   },
-  "events": [],
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune getup.roll_way=0,getup.roll_staged=0,getup.roll_s=2.0"
+    }
+  ],
   "expect": {
     "end_state": "standing",
     "min_get_ups": 1,
