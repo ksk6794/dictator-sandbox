@@ -11247,4 +11247,8 @@ hash of `d199_on` (302 of 302), 68 unit tests. On (`Saved\Checks\d200_on`): the 
 `fall_wall_side_braces` and `push_thigh_200_stumbles` (the same: the left arm began a catch 1 s after the sign and let it go 0.11 s later);
 the push matrix 160 of 160 with the same outcomes in every row (8 runs moved; shuffles 17 to 16 at 80 N·s, 2 to 0 at 200), the knockdowns
 8 of 8 with the same hashes, the stand 150 of 150 and 142 at the first attempt, the pulls 93 of 93, C25 388 N·m. Two film pairs
-(`docs/recon/w8/build_d200_page.py`): https://claude.ai/artifact/6C3iJQo5RPgFTMgAK4GDBh.
+(`docs/recon/w8/build_d200_page.py`): https://claude.ai/artifact/6C3iJQo5RPgFTMgAK4GDBh. The owner: "Годится" to each (decision 207).
+Switched on: the same 2 scenarios moved against `d199_on` and no other; every table (`Saved\Checks\latest`) as with the trial: the suite
+301 of 302, the push matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 142 at the first attempt, on seeds 4 to 6 150
+and 142, the pulls 93 of 93, C25 388 N·m; held by one hand 147 of 150, 39 at the first attempt; pressed by 300 N 148, 121 stood while
+pressed. Baseline `d200_on`.
