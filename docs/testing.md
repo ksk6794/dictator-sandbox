@@ -11079,3 +11079,19 @@ seed 1, trial 36, never up; seed 6 of the table's falls, trial 3, eight attempts
 Matching such a body as any body instead when the fit costs over 120 or 160 cm (a value tried and not kept; `Saved\Sweeps\w7_ovcost`, the 48 falls and that trial) is
 worse: 47 of 48 stand for 48, 73 to 75 attempts for 62, and trial 36 falls 15 times. Both are face down across the tabletop; neither way
 up fits them. Not built.
+
+### L6: an upright body on one foot has stood (decision 181; 1 December, 03:35 to 04:06)
+
+Of the attempts the stand gives up (`Saved\Matrix\getup_seeds\checks_w7_fix4`: 17 of 166 on three seeds), nine are "the clip stood at its
+end waiting for the body". On the film of the one that never stands (seed 1, trial 36, at the table) the body is upright between the chair
+and the table, its pelvis 4 cm from the clip's, one foot carrying 926 N and the other 0 N, hanging over the chair's rail: the clip's end asks
+both feet to carry weight, so after 3 s the attempt is given up and the upright body falls onto the tabletop. `getup.stood_one_foot_s`
+(new): upright at the clip's end with one foot carrying 0.8 of the weight (`stood_one_foot_share`) for 0.5 s, the body has stood, and the
+Standing state's own step sets the other foot down (on that film a step of 5 cm 0.6 s later). On the stand's 150 falls as fixed files
+(`Saved\Recon\w7\fixed150`, `Saved\Sweeps\w7_fixed150`; the stands with and without the value redraw different trials, so they are
+compared on files): 150 stand to the end of 40 s for 149, 142 at the first attempt for 141, 13 attempts given up for 17; 1.0 s the same.
+The two trials that changed are the two that ended in an upright body let fall: on the films (`Saved\Recon\w7\films\onefoot`) one goes down
+onto the tabletop and one to the floor by the chair, and with the value each stays up and steps. No scenario of the suite moved; every table
+with it (`Saved\Checks\w7_onefoot`): the suite 299 of 300, the matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 143 at the
+first attempt, the pulls 93 of 93, C25 402 N·m. Switched on (decision 181); a scenario of its own, `getup_one_foot_stands` (seed 3, trial 45:
+one attempt; with 0, two and no standing by 16 s). Baseline `w7_onefoot`.

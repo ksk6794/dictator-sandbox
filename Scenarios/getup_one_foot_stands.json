@@ -1,0 +1,40 @@
+{
+  "name": "getup_one_foot_stands",
+  "duration_s": 16.0,
+  "seed": 3,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+    ],
+    "location_cm": [
+      94.8,
+      60.1,
+      0
+    ],
+    "control": "active",
+    "get_up": true
+  },
+  "events": [
+    {
+      "t": 3,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 255,
+      "direction": [
+        -0.985109,
+        -0.171929,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "end_state": "standing",
+    "min_get_ups": 1,
+    "max_get_up_attempts": 1
+  },
+  "map": "/Game/Generated/Maps/GetUpRoom",
+  "end_when_standing_s": 3
+}
