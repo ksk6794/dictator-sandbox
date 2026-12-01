@@ -1681,6 +1681,9 @@ struct FSandboxGetUpTuning
 	double OverFromS = 0.0;
 	/** ... and no later than OverToS (short of EndS, where the clip stands and stops: started there it would never play). s. */
 	double OverToS = 0.0;
+	/** Above 0: upright at the clip's end, waiting this long with one foot carrying StoodOneFootShare of the weight, the body has stood. s. */
+	double StoodOneFootS = 0.0;
+	double StoodOneFootShare = 0.0;
 	/** Both shins' middles at least this far over that floor (kneeling or on all fours they lie on it). cm. */
 	double OverShinsCm = 0.0;
 	double OverLostCm = 0.0;

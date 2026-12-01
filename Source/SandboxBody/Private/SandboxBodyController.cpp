@@ -5305,7 +5305,12 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		const FVector Up = (Now.GetRotation() * Goal.GetRotation().Inverse()).RotateVector(FVector::UpVector);
 		const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Z, -1.0, 1.0)));
 		const bool bOnFeet = Balance.bValid && Balance.FootForceN[0] > 0.0 && Balance.FootForceN[1] > 0.0;
-		if (!bBehind && TiltDeg <= Limits.UprightDeg && bOnFeet)
+		// (getup.stood_one_foot_s: upright at the clip's end on one foot that carries the weight, the other off the floor (caught on a
+		// chair's rail, or set down short), for that long: it has stood, and the standing body's own step sets the other foot down,
+		// rather than the attempt given up and the upright body let fall.)
+		const bool bOnOneFoot = Tuning.GetUp.StoodOneFootS > 0.0 && Balance.bValid && GetUpRun.StallS >= Tuning.GetUp.StoodOneFootS &&
+			FMath::Max(Balance.FootForceN[0], Balance.FootForceN[1]) >= Tuning.GetUp.StoodOneFootShare * WeightN;
+		if (!bBehind && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot))
 		{
 			++GetUpView.Successes;
 			GetUpView.DurationS = ElapsedS - GetUpView.StartedS;

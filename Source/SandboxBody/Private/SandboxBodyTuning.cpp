@@ -584,6 +584,8 @@ namespace
 		Visitor(FString(TEXT("getup.over_feet_cm")), Tuning.GetUp.OverFeetCm);
 		Visitor(FString(TEXT("getup.over_from_s")), Tuning.GetUp.OverFromS);
 		Visitor(FString(TEXT("getup.over_to_s")), Tuning.GetUp.OverToS);
+		Visitor(FString(TEXT("getup.stood_one_foot_s")), Tuning.GetUp.StoodOneFootS);
+		Visitor(FString(TEXT("getup.stood_one_foot_share")), Tuning.GetUp.StoodOneFootShare);
 		Visitor(FString(TEXT("getup.over_shins_cm")), Tuning.GetUp.OverShinsCm);
 		Visitor(FString(TEXT("getup.over_lost_cm")), Tuning.GetUp.OverLostCm);
 		Visitor(FString(TEXT("getup.fit_floor")), Tuning.GetUp.FitFloor);
@@ -1218,6 +1220,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.OverFeetCm, 100.0, TEXT("getup"), TEXT("over_feet_cm"), OutError) ||
 		!CheckRange(GetUp.OverFromS, 10.0, TEXT("getup"), TEXT("over_from_s"), OutError) ||
 		!CheckRange(GetUp.OverToS, 10.0, TEXT("getup"), TEXT("over_to_s"), OutError) ||
+		!CheckRange(GetUp.StoodOneFootS, 10.0, TEXT("getup"), TEXT("stood_one_foot_s"), OutError) ||
+		!CheckRange(GetUp.StoodOneFootShare, 2.0, TEXT("getup"), TEXT("stood_one_foot_share"), OutError) ||
 		!CheckRange(GetUp.OverShinsCm, 100.0, TEXT("getup"), TEXT("over_shins_cm"), OutError) ||
 		!CheckRange(GetUp.OverLostCm, 300.0, TEXT("getup"), TEXT("over_lost_cm"), OutError) ||
 		!CheckRange(GetUp.FitFloor, 1.0, TEXT("getup"), TEXT("fit_floor"), OutError) ||
