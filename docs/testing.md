@@ -10975,3 +10975,17 @@ the suite 298 of 299.
 standing either way, 110 at the first attempt for 117 without the window's switches; no body begins an attempt afraid with the viewer
 near (C33's 0) either way; on seed 1 11 attempts are turned back as the viewer comes for 8. The gathering makes a get-up's start 0.6 s
 longer, and a viewer who comes at 5 s finds more attempts begun: a cost of decision 175, written for the owner.
+
+**L5: the fall forward from a blow left as it is** (decision 179; 1 December, 01:37 to 01:51; baseline `plain_blow`). Decision 100 kept
+"the falls backward and the fall forward from a blow" as they are; `fall.plain_falls` kept the first and not the second. Filmed
+(`Saved\Recon\w7\films\morning\m7_l5_blow_090`, a blow of 200 N·s into the back): before L5 the forearms land and the body lies propped on
+them with its head up, the owner's model; with L5 the arms reach ahead and the body comes down with its head by its hands. What tells a blow
+from a shove by two hands, measured at the run's start (the struck part's sum within the second before, as `FellByNs` is taken when the
+fall is called, which a run begun at the sign is earlier than): the scorecard's and the wider set's blows 150 to 300 N·s, the shoves 8 to 20.
+`fall.plain_blow_ns` (100, on) and `fall.plain_forward_share` (0.7): a fall whose way is 0.7 or more forward, felled by 100 N·s or more,
+is left as it is; the falls between forward and a side keep L5 (the owner looked at them among L5's seven). The scorecard as before (C14
+to C17 the same: the blow forward had a hand first either way); every table passes (`Saved\Checks\w7_pb`: the stand 149 of 150 and 141 at
+the first attempt); four scenarios with a fall forward from a blow moved; `fall_catch_forward`, whose premise is R3's catch in that fall,
+switches the rule off for itself. *Also tried, at 0:* `fall.catch_reach_forward` (the reach by the way's forward weight): at 0.65 the
+shoves forward bend their elbows 66 to 73 degrees at the touch (the angle between the upper arm and the forearm 107 to 114, inside the
+owner's 80 to 120, for 132 to 142 today), and C14 by hand goes to 80% of 5 for 100%: a film for the owner rather than a switch.

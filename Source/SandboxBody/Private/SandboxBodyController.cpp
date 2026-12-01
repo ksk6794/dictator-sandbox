@@ -970,10 +970,14 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		{
 			FallRun.Weights[Index] = bWeights ? Start[Index] : (Index == 1 ? 1.0 : 0.0);
 		}
+		// (The struck part's sum within the second before, as FellByNs is taken when the fall is called: a run begun at the sign is earlier.)
+		const double FelledNowNs = RecentHitS >= 0.0 && ElapsedS - RecentHitS <= 1.0 ? RecentHitNs : 0.0;
 		// fall.plain_falls: a fall mostly backward as it begins, or the fall of a knockdown by the head, keeps today's arms, neck and
 		// head and no turn (the owner: the falls backward "stay as they are"; L5's plan leaves the knockdown too); decided once, as the
 		// turn's side is. (Not for a fall from a crouch, whose own run it is.)
-		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS == StateEnteredS));
+		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS == StateEnteredS) ||
+			(Fall.PlainBlowNs > 0.0 && FallRun.Weights[0] >= Fall.PlainForwardShare && FelledNowNs >= Fall.PlainBlowNs));
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's run: the last hit %.1f N*s, %s"), FelledNowNs, FallRun.bPlainFall ? TEXT("a fall left as it is") : TEXT("L5's"));
 		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
 		// struck part's sum within the second before the fall).
 		FallRun.bCurl = Fall.Curl > 0.5 && (FallSense.TimeToImpactS < Fall.CurlBelowS || (Fall.CurlFromNs > 0.0 && FellByNs >= Fall.CurlFromNs));
@@ -1151,7 +1155,9 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			if (!FallRun.bCatching[Side] || (!FallRun.bAimHeld && FallRun.TouchS[Side] < 0.0))
 			{
 				const FVector ShoulderLocal = ChestNow.InverseTransformPositionNoScale(Upper->GetUnrealWorldTransform().GetLocation());
-				double ReachCm = Fall.CatchReach * ArmLengthCm[Side];
+				// (L5, C48: nearer the shoulder as the way is forward, fall.catch_reach_forward, so that the elbows are bent at the touch.)
+				const double ReachShare = Fall.CatchReach + (Fall.CatchReachForward - Fall.CatchReach) * FMath::Clamp(FallRun.Weights[0], 0.0, 1.0);
+				double ReachCm = ReachShare * ArmLengthCm[Side];
 				// L5, FR-63 (fall.catch_surface; decision 146 and 153): the hand stops at the first thing on its way to the floor, a
 				// tabletop or a wall, its palm on it, as a person's does (a hand sent through a table to the floor hung over its far
 				// edge and the head met the tabletop). A trace from the shoulder along the arm's way, the character left out; read
@@ -1202,7 +1208,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 					// Not through the trunk: an arm whose way to the thing crosses the chest keeps the floor's aim (and the far arm's rule).
 					if ((ChestNow.InverseTransformVectorNoScale(Reach).GetSafeNormal() | Outward) >= -Fall.CatchAcross)
 					{
-						const double MostCm = Fall.CatchReach * ArmLengthCm[Side];
+						const double MostCm = ReachShare * ArmLengthCm[Side];
 						const FVector Point = ShoulderWorld + (Reach.Size() > MostCm ? Reach.GetSafeNormal() * MostCm : Reach);
 						FallRun.CatchLocal[Side] = ChestNow.InverseTransformPositionNoScale(Point);
 						FallRun.bCatchSurface[Side] = true;

@@ -279,6 +279,7 @@ namespace
 		Visitor(FString(TEXT("fall.catch_tilt_deg")), Tuning.FallAim.CatchTiltDeg);
 		Visitor(FString(TEXT("fall.catch_ahead")), Tuning.FallAim.CatchAhead);
 		Visitor(FString(TEXT("fall.catch_reach")), Tuning.FallAim.CatchReach);
+		Visitor(FString(TEXT("fall.catch_reach_forward")), Tuning.FallAim.CatchReachForward);
 		Visitor(FString(TEXT("fall.catch_follow_s")), Tuning.FallAim.CatchFollowS);
 		Visitor(FString(TEXT("fall.catch_hold_s")), Tuning.FallAim.CatchHoldS);
 		Visitor(FString(TEXT("fall.catch_blend_s")), Tuning.FallAim.CatchBlendS);
@@ -323,6 +324,8 @@ namespace
 		Visitor(FString(TEXT("fall.ready")), Tuning.FallAim.Ready);
 		Visitor(FString(TEXT("fall.plain_falls")), Tuning.FallAim.PlainFalls);
 		Visitor(FString(TEXT("fall.plain_back_share")), Tuning.FallAim.PlainBackShare);
+		Visitor(FString(TEXT("fall.plain_blow_ns")), Tuning.FallAim.PlainBlowNs);
+		Visitor(FString(TEXT("fall.plain_forward_share")), Tuning.FallAim.PlainForwardShare);
 		Visitor(FString(TEXT("assist.internal_share")), Tuning.Weight.InternalShare);
 		Assist(TEXT("pelvis"), Tuning.Pelvis);
 		Assist(TEXT("chest"), Tuning.Chest);
@@ -1087,6 +1090,9 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.Ready, 1.0, TEXT("fall"), TEXT("ready"), OutError) ||
 		!CheckRange(FallAim.PlainFalls, 1.0, TEXT("fall"), TEXT("plain_falls"), OutError) ||
 		!CheckRange(FallAim.PlainBackShare, 1.0, TEXT("fall"), TEXT("plain_back_share"), OutError) ||
+		!CheckRange(FallAim.PlainBlowNs, 2000.0, TEXT("fall"), TEXT("plain_blow_ns"), OutError) ||
+		!CheckRange(FallAim.PlainForwardShare, 1.0, TEXT("fall"), TEXT("plain_forward_share"), OutError) ||
+		!CheckRange(FallAim.CatchReachForward, 2.0, TEXT("fall"), TEXT("catch_reach_forward"), OutError) ||
 		!CheckRange(FallAim.FarArmForward, 5.0, TEXT("fall"), TEXT("far_arm_forward"), OutError) ||
 		!CheckRange(FallAim.CatchSurface, 1.0, TEXT("fall"), TEXT("catch_surface"), OutError) ||
 		!CheckRange(FallAim.CatchThing, 1.0, TEXT("fall"), TEXT("catch_thing"), OutError) ||

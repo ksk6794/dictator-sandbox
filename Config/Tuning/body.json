@@ -236,6 +236,7 @@
     "catch_tilt_deg": 70,
     "catch_ahead": 2,
     "catch_reach": 0.75,
+    "catch_reach_forward": 0.75,
     "catch_follow_s": 0.1,
     "catch_hold_s": 0.1,
     "catch_blend_s": 0.08,
@@ -279,7 +280,9 @@
     "sign_hold_s": 0.03,
     "ready": 1,
     "plain_falls": 1,
-    "plain_back_share": 0.5
+    "plain_back_share": 0.5,
+    "plain_blow_ns": 100,
+    "plain_forward_share": 0.7
   },
   "tone": {
     "limp": { "spine": { "stiffness": 1, "damping": 1 }, "neck": { "stiffness": 1, "damping": 1 }, "arms": { "stiffness": 1, "damping": 1 }, "legs": { "stiffness": 1, "damping": 1 }, "toes": { "stiffness": 1, "damping": 1 } },

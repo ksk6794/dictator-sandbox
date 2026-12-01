@@ -17,6 +17,11 @@
   },
   "events": [
     {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.plain_blow_ns=0"
+    },
+    {
       "t": 3.0,
       "type": "impulse",
       "body": "spine_04",

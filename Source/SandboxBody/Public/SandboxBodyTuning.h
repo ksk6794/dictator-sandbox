@@ -926,6 +926,8 @@ struct FSandboxFallAimTuning
 	double CatchAhead = 0.0;
 	/** The hand's distance from its shoulder, a share of the arm's length (1: straight). */
 	double CatchReach = 0.0;
+	/** L5, C48: the reach of a fall whose way is all forward; between, by the way's forward weight (equal to CatchReach: one reach). */
+	double CatchReachForward = 0.0;
 	/** How fast the way the catch is aimed by follows the sensed way; and the time to impact under which it is held. Seconds. */
 	double CatchFollowS = 0.0;
 	double CatchHoldS = 0.0;
@@ -1061,6 +1063,11 @@ struct FSandboxFallAimTuning
 	double PlainFalls = 0.0;
 	/** The way's backward weight from which a fall counts as one backward for PlainFalls (0.5: half or more of the way backward). */
 	double PlainBackShare = 0.0;
+	/** Above 0: a fall mostly forward felled by a blow of this many N*s or more (FellByNs) is left as it is too (decision 100: "the fall
+	 * forward from a blow" stays); 0: only by its way and the knockdown. N*s. */
+	double PlainBlowNs = 0.0;
+	/** The way's forward weight from which such a fall counts as one forward (the falls between forward and a side keep L5's arms). */
+	double PlainForwardShare = 0.0;
 };
 
 /** What the body makes of what moves near it (N5, "perception.*"). Step 1 judges and does nothing with it. */
