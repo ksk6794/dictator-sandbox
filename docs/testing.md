@@ -11063,3 +11063,7 @@ took it): it switches them off for itself. Every table again (`Saved\Checks\w7_f
 the matrix 160 of 160, the knockdowns 8 of 8, the stand 149 of 150 and 141 at the first attempt, the pulls 93 of 93, the scorecard as before;
 the 48 falls at the table 48 and 45 at the first attempt; the owner's recordings with the perception on replay without an error (421 N·m).
 Baseline `w7_close`.
+*A hand near the face only while it closes* (03:10 to 03:10; a switch tried and taken out): counting a hand within 30 cm of the head as a
+threat only while it closes at 0.3 or 0.6 m/s or more splits one hovering hand into many short threats (538 threats at 0.3 m/s, 249 at
+0.6), with 130 and 79 false alarms and 117 and 75 guards (`Saved\Sweeps\w7_rec4`): no better than leaving the near rule out. C12 needs a
+judge of intent over time (a hand that comes and stays is not one that strikes), not a threshold.
