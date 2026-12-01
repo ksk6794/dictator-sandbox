@@ -10407,9 +10407,12 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 				// load, as a torque on each joint's lower body opposite to the one the trunk is given; the floor answers it under the sole.
 				if (Tuning.Weight.InternalHips > 0.5)
 				{
+					// By the floor's push on each foot now (a foot in the air carries none: given by the smoothed share, a lifted leg's hip
+					// threw it while it swung).
+					const double FloorN = FMath::Max(Balance.FootForceN[0], 0.0) + FMath::Max(Balance.FootForceN[1], 0.0);
 					for (int32 Side = 0; Side < 2; ++Side)
 					{
-						const double LegShare = FootPushN[Side] / LoadN;
+						const double LegShare = FloorN > 0.0 ? FMath::Max(Balance.FootForceN[Side], 0.0) / FloorN : 0.0;
 						if (LegShare <= 0.0)
 						{
 							continue;

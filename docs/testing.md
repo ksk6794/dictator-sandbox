@@ -11621,3 +11621,12 @@ more met for the forearm) and 7.75 today; the head 9.1, 5.9 and 7.2; the chest 1
 `measure_fast_target`, `measure_jumps`) and the pose's lean, as they must with a softer arm; the punches' edges (the head's 35.0 N·s, the
 belly and the trunk punch now fall); the kick into the trunk flings a soft arm at 46 rad/s for 30; the two get-ups from the table, whose
 knockdown by the head now lands beside the table instead of over it; the brace of the graded guard held; two figures on their bounds.
+
+**The sweep table at the ankle, and a fall over 40 J** (00:17 to 00:20; `Saved\Matrix\kick_table_ankle`, sweep `w8_fallE`). At 10 cm
+over the floor: from the front, behind and inside every kick is stepped (one or two steps), from outside two stand, one steps and one
+falls (7 m/s), and that fall breaks the limit every fall is held to: 65.6 J gained (40 allowed; `docs/recon/w8/kick_10_outside_70.json`).
+Traced body by body at 30 frames a second: the pelvis rises from 67 to 78 cm from 5.7 s, while the body still staggers out of a deep lunge
+over four steps (two of them round the other foot), and the fall called at 5.8 s by the pelvis's tilt (30.6 degrees) throws both arms up
+and forward for the catch (the hands 20 and 35 cm up in 0.2 s): the pitfall "the energy a fall gains with strong arms is the arms thrown
+forward". The falling legs at 100 or 120 N·m/rad, or the fall's pose blended over 0.3 s, leave it at 48 to 55 J and move the other falls.
+Left as found, for the falls' own part (the catch from a deep lunge); the scenario is kept for it.
