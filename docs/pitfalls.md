@@ -730,6 +730,11 @@ into `CLAUDE.md` instead.
   hands touched. A cap on the arms' torque bounds it (`fall.catch_max_torque_scale` 0.4: 40 J), a softer landing does not.
   Read when the gain peaks before deciding what it is.
 
+- **A scenario that switches settings on for itself films a body that is not today's.** `getup_one_foot_stands` keeps the roll onto the
+  front and the pace of before decisions 195 and 196 (its case needs them); filmed as "the body by the chair" for decision 201, both halves
+  showed a get-up the owner had already turned down, and the owner judged the film by it ("a wooden body"). Before a scenario's film goes
+  to the owner, read its `console` events for `Sandbox.Tune`, or take the case from the stand on today's files.
+
 ## Hands, the grab and blows
 
 - **The character's bodies do not answer the visibility channel** (the engine's `Ragdoll` profile ignores

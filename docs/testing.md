@@ -11272,4 +11272,8 @@ every hash of `d200_on` (302 of 302), 68 unit tests. Both on (`Saved\Checks\d201
 needed step (five by a wall, the table or the chair after slow glides of 3 to 6 s, the capture point 4.6 to 6.3 cm out; two 15.6 and 35.6:
 not the films' cause, left as they are); 120 scenarios moved, every one ending with a get-up; the suite 301 of 302, the push matrix 160 of
 160 with the same counts in every row, the knockdowns 8 of 8, the stand 150 of 150 and 142 at the first attempt, the pulls 93 of 93, C25
-388 N·m. Two film pairs (`docs/recon/w8/build_d201_page.py`): https://claude.ai/artifact/2dDPmCE1Js4rsRdbKgnD8K.
+388 N·m. Two film pairs (`docs/recon/w8/build_d201_page.py`): https://claude.ai/artifact/2dDPmCE1Js4rsRdbKgnD8K. The owner turned
+both down (decision 208): of the first "a wooden body, a living body does not get up like that", of the second "now was better". The first
+was my error: the scenario switches on for itself the roll onto the front and the pace 0.75 the owner had turned down (decision 194),
+and both halves showed that get-up. On today's files (`Saved\Matrix\getup_seeds\seeds`, `d200_on456`, 300 get-ups) a glide of over 5 cm
+in under 1.2 s after standing comes 4 times and is followed by a needed step twice. Both switches stay at 0.

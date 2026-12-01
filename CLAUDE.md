@@ -118,7 +118,9 @@ resting on the head (the static world never counts as a hit; decision 198 closed
 yes: a contact is a hit by the share a thing brought coming at the body (none at 0.5 m/s, all from 1.0, its velocity as the step began),
 so a body that runs into a still hand is pressed, not struck; held by one hand 147 of 150 (136); the suite 301 of 302, baseline `d199_on`.
 **The arm's swing at a wall (decisions 200, 207):** a catch begins while the body still stands only while the sign of the fall holds
-(`fall.ready_catch_sign` 1, by the owner's yes); two scenarios moved, every table as before; baseline `d200_on`. Next: decision 201.
+(`fall.ready_catch_sign` 1, by the owner's yes); two scenarios moved, every table as before; baseline `d200_on`.
+**After standing (decisions 201, 208):** the gathering step after a get-up kept (the owner: "now was better"), the two probes at 0;
+`getup_one_foot_stands` switches the turned-down front roll and pace on for itself: do not film it as today's get-up. Next: decision 202.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
