@@ -514,7 +514,7 @@
     "fit_surface": 1,
     "over_surface": 1,
     "over_surface_cm": 45,
-    "over_feet_cm": 95,
+    "over_feet_cm": 20,
     "over_from_s": 2.0,
     "over_to_s": 2.3,
     "stood_one_foot_s": 0.5,

@@ -19,6 +19,11 @@
   },
   "events": [
     {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune getup.over_feet_cm=95"
+    },
+    {
       "t": 3,
       "type": "impulse",
       "body": "spine_04",
