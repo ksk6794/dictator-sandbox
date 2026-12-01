@@ -286,6 +286,14 @@ into `CLAUDE.md` instead.
   body's tuning by its principle and the owner's tables, not by how many scenarios pass, and put each scenario right by what it is
   meant to show (`docs/testing.md`, "FR-66, the new body").
 
+- **The stand draws a trial again when its body never comes down to the floor, and that hides a body that stands up from a
+  table.** `Tools\getup-stand.ps1` keeps a trial only if `metrics.fell` (the pelvis down near the floor); a body thrown onto the
+  tabletop that gets up from there (FR-63, `getup.over_surface`) never is, so its trial is drawn again and every later trial of
+  the seed is reshuffled. A switch that changes what happens at the table then moves the stand's count by three or four first
+  attempts either way while the table itself got better (the seventh window: 133 and 137 first attempts on the same values; the
+  table's 48 falls run as fixed files gave 43 at the first attempt for 32). Measure such a change on the stand's scenario files as
+  they are (`Saved\Matrix\getup_seeds\<label>\seed_N\scenarios`, through `Tools\sweep.ps1 -Files`), and judge the stand on six seeds.
+
 ## Muscles, poses and the standing body
 
 - **A muscle target that jumps puts energy into the body.** The flinch's pose offset first ended with the
