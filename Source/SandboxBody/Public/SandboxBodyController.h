@@ -1495,6 +1495,8 @@ private:
 	double HoldPace = 1.0;
 	/** Decision 20: what the hits left of the carry's share, 0 to 1; back by getup.hit_back_s. */
 	double HitFree = 1.0;
+	/** R7's question (getup.lift_cap_share): what is left of the carry while it holds the whole body in the air. */
+	double LiftFree = 1.0;
 	/** Decision 20's arithmetic: a hit of ImpulseNs takes ImpulseNs / carry_yield_ns of the share (HitFree), owed beyond it (decision 34). */
 	void TakeCarryByHit(double ImpulseNs, const TCHAR* When, FName StruckBone = NAME_None);
 	/** getup.strict_release: clears the marks of an attempt given up afraid or to cover a place, as the next attempt begins. */

@@ -2634,6 +2634,7 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	GetUpView.Rolls.Add(Roll);
 	HoldPace = 1.0;
 	HitFree = 1.0;
+	LiftFree = 1.0;
 	for (double& Kept : CarryBodyFree)
 	{
 		Kept = 1.0;
@@ -2929,6 +2930,7 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError)
 	}
 	HoldPace = 1.0;
 	HitFree = 1.0;
+	LiftFree = 1.0;
 	// What holds left of each body's springs in an attempt given up is not carried into the next: a hold still there takes its
 	// chain down again in the first frame (UpdateCarry). (Kept, a chain whose share had not come back when the carry's share reached
 	// 0 began the next attempt partly unled.)
@@ -5589,7 +5591,17 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		}
 	}
 	// Decision 20: what the hits left of the share, which then comes back by its own clock.
-	const double Share = FMath::SmoothStep(0.0, 1.0, CarryShare) * CarryFree * FMath::Clamp(HitFree, 0.0, 1.0);
+	// R7's question (getup.lift_cap_share, at 0): a carry that holds the whole body in the air (both feet carrying nothing, the world giving
+	// more than that share of its weight upward) eases off over lift_drop_s, and comes back over lift_back_s once it does not.
+	if (Limits.LiftCapShare > 0.0 && !bFading && Balance.bValid)
+	{
+		FVector LiftNetN = FVector::ZeroVector;
+		Carry.LoadN(CarrySettings(), Carry.GetShare(), &LiftNetN);
+		const bool bLifting = Balance.FootForceN[0] <= 0.0 && Balance.FootForceN[1] <= 0.0 && LiftNetN.Z > Limits.LiftCapShare * WeightN;
+		LiftFree = bLifting ? FMath::Max(LiftFree - (Limits.LiftDropS > 0.0 ? DeltaTime / Limits.LiftDropS : 1.0), 0.0)
+			: FMath::Min(LiftFree + (Limits.LiftBackS > 0.0 ? DeltaTime / Limits.LiftBackS : 1.0), 1.0);
+	}
+	const double Share = FMath::SmoothStep(0.0, 1.0, CarryShare) * CarryFree * FMath::Clamp(HitFree, 0.0, 1.0) * LiftFree;
 	if (!bFading)
 	{
 		HitFree = Limits.HitBackS > 0.0 ? FMath::Min(HitFree + DeltaTime / Limits.HitBackS, 1.0) : 1.0;

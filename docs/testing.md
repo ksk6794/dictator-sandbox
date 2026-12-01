@@ -11133,3 +11133,10 @@ falls on the last files): in 30 of 150 get-ups at least one of the log's samples
 gives more than the body's weight upward, 53 samples of 2468, at 2.0 s of the clip in the median (0 to 2.6): the rise out of the crouch,
 where the body leaves the floor for a moment (`Saved\Films\s2_46`). Decision 182 keeps that from giving the attempt up; the lift
 itself is the authority's budget, R7's question for the owner.
+
+*The carry eased while it holds the body in the air, built at 0 for R7's question* (05:15 to 05:34): `getup.lift_cap_share` (new). On
+the stand's 150 fixed falls (`Saved\Sweeps\w7_lift`, `w7_lift2`, read by `docs/recon/w7/lift_read.py`): the get-ups with a lift 30
+at 0; 10 at a share of 1.0, 7 with it over 0.1 s, 8 at 0.9, 5 at 0.8; the stand the same at 1.0 and 0.9 (150, 146 at the first attempt, 158
+attempts), 149 at 0.8. With 0.9 every table passes (`Saved\Checks\w7_lift09`: the suite 301 of 302 with 36 scenarios of get-ups
+moved, the stand 150 and 147, C25 402 N·m). On the film (`Saved\Recon\w7\films\lift`, by the chair) one foot stays on the
+floor out of the crouch where today both leave it; the difference is small. Left at 0: the authority's budget is the owner's (R7).

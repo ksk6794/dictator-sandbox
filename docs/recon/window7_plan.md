@@ -149,3 +149,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 04:58 to 05:06 the pressed stand with 181 and 182: 138 stand while pressed for 119, all of it 181's: upright pressed bodies that fell from standing now stay up (filmed); kept on.
 - 05:07 to 05:11 the stand held by one hand with 181 and 182 and without (`w7_hold1_final`, `w7_hold1_off182`): the same, 146 of 150 end standing, 30 pulled free and stood, 34 at the first attempt for 33.
 - 05:13 to 05:12 how often the carry lifts the whole body: 30 of 150 get-ups, at 2.0 s of the clip in the median (read only); written as R7's question in Status.
+- 05:15 to 05:34 the carry eased while it holds the body in the air (`getup.lift_cap_share`, at 0, every hash of `w7_final`): 8 lifts of 150 for 30 at 0.9, the stand the same, every table; a small difference on the film: left at 0 for R7.

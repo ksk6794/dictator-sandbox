@@ -1685,6 +1685,11 @@ struct FSandboxGetUpTuning
 	double StoodOneFootS = 0.0;
 	/** 1: a body getting up that the carry holds is not taken for one held up by the world (the attempt is not given up for it). */
 	double HeldUpCarry = 0.0;
+	/** Above 0: the carry eases off while both feet carry nothing and it gives more than this share of the weight upward (R7). */
+	double LiftCapShare = 0.0;
+	/** ... over this long, and comes back over LiftBackS. s. */
+	double LiftDropS = 0.0;
+	double LiftBackS = 0.0;
 	/** The share of the body's weight that one foot carries for StoodOneFootS. */
 	double StoodOneFootShare = 0.0;
 	/** Both shins' middles at least this far over that floor (kneeling or on all fours they lie on it). cm. */
