@@ -834,6 +834,12 @@ into `CLAUDE.md` instead.
   closed 1 cm into the foot summed 41 N*s on the leg, over R10's line of 40, and the leg was covered for 3 s (28 November;
   `getup_drag_ankles_crouch` since R10 was switched on, the struggle's ankle drags). A hand that comes to take hold comes slowly and
   closes on the surface; what a person's hand does there is to be seen in the headset.
+- **A contact's report comes after the solve: the velocities read in it are the ones the contact left.** A fist that struck a lying
+  belly with 43 N·s read -0.23 to 0.14 m/s along its push from its second frame, as slow as a hand held still (1 December 2026,
+  decision 199). What came at the body is read as the step begins (`SeeComingThings`), and one contact is judged by how it began.
+  And a "knock on the floor" cannot be one: the static world never reaches what the body counts (`OnBodyHit`); the knock that gave
+  six rolls up was an upturned table resting on the head. Log what touched (the other component, the impulse's direction) before
+  naming a cause.
 - **"Open" for one user is not "open" for another.** The offered hand followed the player's hand while its grip was under 0.5; the hand
   closing to take it crossed 0.5 a tick before the grab did (0.4 to 0.6 for the effector), and the arm was let go just before the take.
   Once a hand is chosen, it is followed whatever its grip.
