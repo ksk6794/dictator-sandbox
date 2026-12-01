@@ -11036,3 +11036,12 @@ and 140 at the first attempt (seeds 4 to 6: 150 and 146), the pulls 93 of 93, th
 and by blows 71% of 7, C15 0% and 0%, C16 0.15 and 0.36 m/s, C17 2.03 s, 25.6 J, 1.37 cm, C19 within, C21 4.7 s (out: 4.2); C25's largest
 command jump 402 N·m (`getup_drag_ankles_crouch`), the largest step of a target 165 degrees (a held arm's, R2's, as before the window).
 68 unit tests; the bootstrap 16 of 16 (02:07). Baseline `fr63_ontable`.
+
+*The roll's pose once more* (02:33 to 02:48; at 0). Pose C on top of decision 177 measured on six seeds (`w7_rc2_123`, `w7_rc2_456`): the
+same first attempts, the rolled get-ups' hand change 92 and 74 m/s² for 104 and 95, the foot's 71 and 81 for 100 and 115; with the pose's
+blend over 0.7 s less again (75 and 71) for 12.9% given up on seeds 1 to 3. But in the files pose C fails `getup_roll_left_front` and
+`_right_front`: a body on its side at 90 degrees does not roll onto its front in `getup.roll_s` (the check set `Saved\Checks\w7_rollc`):
+the thigh turned out 50 degrees is what rolls it over. With that turn alone at 25 (`poses.roll_to_front.thigh_r.swing2_deg` -25) every
+roll is done, the stand as today (141 and 146 first, 10.2% and 1.9% given up), the rolled get-ups' foot change 71 and 86 for 100 and 115
+and the hand's 97 and 83 for 104 and 95; on the film (`Saved\Films\w7_rollD`) the upper leg is lifted a little less, hard to see. Left in
+`docs/recon/w7/` as candidates, the files unchanged.
