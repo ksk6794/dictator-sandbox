@@ -11631,7 +11631,7 @@ and forward for the catch (the hands 20 and 35 cm up in 0.2 s): the pitfall "the
 forward". The falling legs at 100 or 120 N·m/rad, or the fall's pose blended over 0.3 s, leave it at 48 to 55 J and move the other falls.
 Left as found, for the falls' own part (the catch from a deep lunge); the scenario is kept for it.
 
-**Why the staggering body needs the world's hold** (00:20 to 00:30; sweeps `Saved\Sweeps\w8_frame`, `w8_tilt`, `w8_hips3`, `w8_hips4`). With
+**Why the staggering body needs the world's hold** (00:19 to 00:22; sweeps `Saved\Sweeps\w8_frame`, `w8_tilt`, `w8_hips3`, `w8_hips4`). With
 the stagger's hold on the pelvis at 0 a push of 30 N·s into the chest tilts the pelvis to 30 degrees while the centre of mass is only 2 to
 10 cm outside the support (the posture gives, not the whole body over the feet), and the falls are real: with the fall's tilt raised to 45
 or 60 degrees the same eight pushes and pulls end lying. Solving the planted legs for an upright pelvis where the pelvis is now rather than
