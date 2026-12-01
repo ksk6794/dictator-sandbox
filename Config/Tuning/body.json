@@ -483,7 +483,7 @@
     "hold_slow_from_n": 0,
     "hold_press_pace": 0.15,
     "hit_back_s": 0.6,
-    "hit_frees_part": 0,
+    "hit_frees_part": 1,
     "hit_frees_links": 2,
     "hit_frees_full_ns": 15,
     "strict_release": 1,
