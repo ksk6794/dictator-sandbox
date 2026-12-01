@@ -11045,3 +11045,8 @@ the thigh turned out 50 degrees is what rolls it over. With that turn alone at 2
 roll is done, the stand as today (141 and 146 first, 10.2% and 1.9% given up), the rolled get-ups' foot change 71 and 86 for 100 and 115
 and the hand's 97 and 83 for 104 and 95; on the film (`Saved\Films\w7_rollD`) the upper leg is lifted a little less, hard to see. Left in
 `docs/recon/w7/` as candidates, the files unchanged.
+*What the false alarms are* (02:50 to 02:50): of the 341 threats on the owner's recordings 273 are a hand within 30 cm of the head
+(`perception.threat_near_cm`), not one closing on it. With that rule off (`threat_near_cm` 0; `Saved\Sweeps\w7_rec2`) the threats are 141,
+the false alarms 56, the guards 18 (all with both forearms), the anticipations 72; the suite passes with it (two guard scenarios move).
+Whether a hand held near the face should raise the guard is a question of the look (the owner's film of the hovering hand was of
+exactly such a guard); C12 is not met either way: the files unchanged, the figures for C12's own work.
