@@ -151,3 +151,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 05:13 to 05:12 how often the carry lifts the whole body: 30 of 150 get-ups, at 2.0 s of the clip in the median (read only); written as R7's question in Status.
 - 05:15 to 05:34 the carry eased while it holds the body in the air (`getup.lift_cap_share`, at 0, every hash of `w7_final`): 8 lifts of 150 for 30 at 0.9, the stand the same, every table; a small difference on the film: left at 0 for R7.
 - 05:34 to 05:38 the bootstrap on the last code: 16 of 16 in 190 s; the lift limiter's code given to a reader.
+- 05:39 repeatability under load: `getup_one_foot_stands` and `getup_carried_stands` 30 times each, eight processes side by side (`Saved\Sweeps\w7_rep60`): one pair of hashes each, 60 of 60.
