@@ -11012,7 +11012,7 @@ first attempt, C25 400 N·m; a head struck with 15 N·s while rising goes 7.9 an
 19), the trunk 18.3 for 9.6. On the film (`Saved\Films\w7_l4head`, rendered again closer) the head's give is larger but still hard to see:
 left at 0, a film for the owner.
 
-*The stand on six seeds on the window's final files, and a shorter rest tried* (02:20 to 02:30; `Saved\Matrix\getup_seeds\checks_w7_feet95`,
+*The stand on six seeds on the window's final files, and a shorter rest tried* (02:20 to 02:22; `Saved\Matrix\getup_seeds\checks_w7_feet95`,
 `w7_now456`): seeds 1 to 3, 149 of 150 and 140 at the first attempt, 169 attempts (11.2% given up); seeds 4 to 6, 150 of 150 and 146 at
 the first attempt, 155 attempts (1.9%). Before the window on the same seeds (`seeds`, `w7_today456`): 139 and 140 at the first attempt,
 11.3% and 10.7% given up. So over six seeds 286 of 300 at the first attempt for 279, the table's bodies standing up from it the most of the
