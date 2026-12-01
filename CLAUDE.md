@@ -96,7 +96,7 @@ the palms a user of the arbiter, a foot and a fist at a lying body in the suite,
 its face in time (`behaviour.palm_arm_damping_s`); six films wait for the owner (https://claude.ai/artifact/Cyqmh8f9TrLRzAdWK9EQvz); the
 suite 286 of 287, baseline `l3r_read`. **L3 switched on by the owner's yes** (decision 170, baseline `l3_on`); **FR-62 on by the owner's yes**
 (decisions 171 and 172: after a hard fall a palm on the side of the head that can be reached; the suite 290 of 291, baseline `fr62_on`).
-**The seventh window (30 November to 1 December, night), under the owner's delegation, L5 to L7 switched on** (decisions 173 to 180;
+**The seventh window (30 November to 1 December, night), under the owner's delegation, L5 to L7 switched on** (decisions 173 to 181;
 `docs/recon/window7_plan.md`; the films wait for the owner's yes: https://claude.ai/artifact/FBTM4AihmcCx3Q9f7YBsdX): L5, the fall onto
 the hands turned to the floor (decision 143's trials with the falls backward, the knockdown and the fall forward from a blow left as they are, `fall.plain_falls`, and
 the head raised in a turned fall, `fall.turn_head`): on the scorecard the head strikes in none of the falls by hand or by blows (30% and
@@ -106,7 +106,7 @@ back or the front (`getup.roll_side_deg` 60, decision 177): the jerk about halve
 (decision 176), in a session with `-Perception` only. FR-63: a body bent over the tabletop straightens up from it, one lying on it gets off it (decisions 178 and 180,
 `getup.over_surface`; 45 of 48 table falls at the first attempt for 32). At 0 with films: a smaller roll pose, L4's half while getting up
 (`getup.hit_frees_part`), a hand aimed at a tabletop (`fall.catch_thing`). Not done: both hands before the trunk to a side. The
-window's code read four times by someone who did not write it. The suite 299 of 300, baseline `w7_close`.
+window's code read four times by someone who did not write it. An upright body on one foot at its clip's end has stood (decision 181, `getup.stood_one_foot_s`: the stand 150 of 150). The suite 300 of 301, baseline `w7_onefoot`.
 Next: the owner's look at the window's films, then L8 (the headset session, the owner's) by `docs/active-ragdoll.md`, section 8.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
