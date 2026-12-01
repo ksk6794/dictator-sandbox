@@ -148,3 +148,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 04:55 the stand with a viewer at 70 cm (`-Near 70`, `Saved\Matrix\getup_seeds\w7_near_final`) on the last files: 150 of 150, 113 at the first attempt (110 before decisions 181 and 182, 117 without the window); no body begins afraid.
 - 04:58 to 05:06 the pressed stand with 181 and 182: 138 stand while pressed for 119, all of it 181's: upright pressed bodies that fell from standing now stay up (filmed); kept on.
 - 05:07 to 05:11 the stand held by one hand with 181 and 182 and without (`w7_hold1_final`, `w7_hold1_off182`): the same, 146 of 150 end standing, 30 pulled free and stood, 34 at the first attempt for 33.
+- 05:13 to 05:12 how often the carry lifts the whole body: 30 of 150 get-ups, at 2.0 s of the clip in the median (read only); written as R7's question in Status.

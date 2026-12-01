@@ -11127,3 +11127,9 @@ decision 181's; 182 changes nothing pressed. Of the 30 trials it moves, the pres
 upright at its clip's end with one foot carrying it and the press: on the film (`Saved\Recon\w7\films\press`, seed 1, trial 24)
 without 181 that upright body gives the attempt up after 3 s and falls flat on its back, with it it stays standing. So the body does not
 get up against the press more often; it no longer falls from standing under it. Kept on.
+
+*How often the carry lifts the whole body* (05:13 to 05:12; read only, from the runs' logs, `Saved\Sweeps\w7_fix5`, the stand's 150 fixed
+falls on the last files): in 30 of 150 get-ups at least one of the log's samples (four a second) has both feet carrying 0 N while the carry
+gives more than the body's weight upward, 53 samples of 2468, at 2.0 s of the clip in the median (0 to 2.6): the rise out of the crouch,
+where the body leaves the floor for a moment (`Saved\Films\s2_46`). Decision 182 keeps that from giving the attempt up; the lift
+itself is the authority's budget, R7's question for the owner.
