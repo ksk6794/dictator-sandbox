@@ -1323,6 +1323,10 @@ private:
 		bool bRolled = false;
 		/** The roll's pose has come in and goes on toward getup.roll_push times its angles. */
 		bool bRollPushed = false;
+		/** L6 again (getup.roll_staged): the limbs are at their supports and the trunk turns over them. */
+		bool bRollTrunk = false;
+		/** L6 again: every posed bone's local rotation as the body lay when the roll began (read only of the body); the trunk's are held. */
+		TArray<FSandboxPoseBone> RollLay;
 		bool bRollOnLeft = false;
 		bool bRollToFront = false;
 		/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */

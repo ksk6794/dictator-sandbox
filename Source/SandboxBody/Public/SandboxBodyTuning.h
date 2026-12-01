@@ -757,6 +757,13 @@ struct FSandboxPoseTuning
 	FSandboxPose RollToBack;
 	FSandboxPose RollToFront;
 	/**
+	 * L6 again (decision 193, getup.roll_staged): the roll a person makes, for a body on its left side: onto the front the upper
+	 * hand's palm before the chest and the upper knee forward on the floor, the trunk turned over them; onto the back the same
+	 * backward. Used instead of RollToFront and RollToBack while getup.roll_staged is 1.
+	 */
+	FSandboxPose RollFrontSupport;
+	FSandboxPose RollBackSupport;
+	/**
 	 * R3 (docs/recon/r3_plan.md): the curl of a body that has no time to catch its fall (item d: the pose itself, the knees and the
 	 * arms in, the back rounded, the chin in); and, laid on top of the fall's pose, sitting down going backward and turning toward a
 	 * side (item e; the turn written for the left, mirrored for the right).
@@ -1656,6 +1663,14 @@ struct FSandboxGetUpTuning
 	 */
 	double RollBlendS = 0.0;
 	double RollPush = 0.0;
+	/**
+	 * L6 again (decision 193): 1: the roll in two stages, as a person rolls: first the limbs go to their supports (the support pose's
+	 * arms and legs, the trunk and the head kept as they lay) over RollLimbsS, then the trunk and the head turn over them over
+	 * RollTrunkS; the push (RollPush) only after both. 0: the roll as R2 made it. 0 or 1, s, s.
+	 */
+	double RollStaged = 0.0;
+	double RollLimbsS = 0.0;
+	double RollTrunkS = 0.0;
 	/**
 	 * R2, step 10 (docs/recon/r2_rest_plan.md), each with the matcher (Match 1) and each 0 bit for bit as before:
 	 * FitSurface 1: the clip's floor is what the pelvis lies on as the clip begins (a sweep down, read only), not the floor last stood on;

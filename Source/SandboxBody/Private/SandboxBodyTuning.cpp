@@ -494,6 +494,8 @@ namespace
 		Pose(TEXT("balance_side"), Tuning.Poses.BalanceSide);
 		Pose(TEXT("roll_to_back"), Tuning.Poses.RollToBack);
 		Pose(TEXT("roll_to_front"), Tuning.Poses.RollToFront);
+		Pose(TEXT("roll_front_support"), Tuning.Poses.RollFrontSupport);
+		Pose(TEXT("roll_back_support"), Tuning.Poses.RollBackSupport);
 		Pose(TEXT("fall_curl"), Tuning.Poses.FallCurl);
 		Pose(TEXT("fall_sit"), Tuning.Poses.FallSit);
 		Pose(TEXT("fall_turn"), Tuning.Poses.FallTurn);
@@ -578,6 +580,9 @@ namespace
 		Visitor(FString(TEXT("getup.roll_way")), Tuning.GetUp.RollWay);
 		Visitor(FString(TEXT("getup.roll_blend_s")), Tuning.GetUp.RollBlendS);
 		Visitor(FString(TEXT("getup.roll_push")), Tuning.GetUp.RollPush);
+		Visitor(FString(TEXT("getup.roll_staged")), Tuning.GetUp.RollStaged);
+		Visitor(FString(TEXT("getup.roll_limbs_s")), Tuning.GetUp.RollLimbsS);
+		Visitor(FString(TEXT("getup.roll_trunk_s")), Tuning.GetUp.RollTrunkS);
 		Visitor(FString(TEXT("getup.fit_surface")), Tuning.GetUp.FitSurface);
 		Visitor(FString(TEXT("getup.over_surface")), Tuning.GetUp.OverSurface);
 		Visitor(FString(TEXT("getup.over_surface_cm")), Tuning.GetUp.OverSurfaceCm);
@@ -1219,6 +1224,9 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.RollWay, 2.0, TEXT("getup"), TEXT("roll_way"), OutError) ||
 		!CheckRange(GetUp.RollBlendS, 10.0, TEXT("getup"), TEXT("roll_blend_s"), OutError) ||
 		!CheckRange(GetUp.RollPush, 3.0, TEXT("getup"), TEXT("roll_push"), OutError) ||
+		!CheckRange(GetUp.RollStaged, 1.0, TEXT("getup"), TEXT("roll_staged"), OutError) ||
+		!CheckRange(GetUp.RollLimbsS, 10.0, TEXT("getup"), TEXT("roll_limbs_s"), OutError) ||
+		!CheckRange(GetUp.RollTrunkS, 10.0, TEXT("getup"), TEXT("roll_trunk_s"), OutError) ||
 		!CheckRange(GetUp.FitSurface, 1.0, TEXT("getup"), TEXT("fit_surface"), OutError) ||
 		!CheckRange(GetUp.OverSurface, 1.0, TEXT("getup"), TEXT("over_surface"), OutError) ||
 		!CheckRange(GetUp.OverSurfaceCm, 200.0, TEXT("getup"), TEXT("over_surface_cm"), OutError) ||
@@ -1461,6 +1469,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("fall_back"), &Poses.FallBack }, { TEXT("fall_forward"), &Poses.FallForward }, { TEXT("fall_side"), &Poses.FallSide },
 		{ TEXT("balance_back"), &Poses.BalanceBack }, { TEXT("balance_forward"), &Poses.BalanceForward }, { TEXT("balance_side"), &Poses.BalanceSide },
 		{ TEXT("roll_to_back"), &Poses.RollToBack }, { TEXT("roll_to_front"), &Poses.RollToFront },
+		{ TEXT("roll_front_support"), &Poses.RollFrontSupport }, { TEXT("roll_back_support"), &Poses.RollBackSupport },
 		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront } };

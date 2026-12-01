@@ -519,7 +519,9 @@ void USandboxBodyController::ApplyPose()
 	const bool bRoll = State == ESandboxBodyState::GetUp && GetUpRun.bRolling && !bHeldUp;
 	if (bRoll)
 	{
-		FSandboxPose Roll = GetUpRun.bRollToFront ? Tuning.Poses.RollToFront : Tuning.Poses.RollToBack;
+		const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
+		FSandboxPose Roll = bStaged ? (GetUpRun.bRollToFront ? Tuning.Poses.RollFrontSupport : Tuning.Poses.RollBackSupport) :
+			GetUpRun.bRollToFront ? Tuning.Poses.RollToFront : Tuning.Poses.RollToBack;
 		// Once it has come in, on toward getup.roll_push times its angles (UpdateRoll).
 		if (GetUpRun.bRollPushed)
 		{
@@ -540,7 +542,25 @@ void USandboxBodyController::ApplyPose()
 		UE_LOG(LogSandbox, Error, TEXT("Body controller keeps its pose: %s"), *Error);
 		return;
 	}
-	const double RollBlendS = GetUpRun.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - Tuning.GetUp.RollBlendS, 0.1) : Tuning.GetUp.RollBlendS;
+	// L6 again (decision 193): first the limbs go to their supports, the trunk and the head held as the body lay (StartRoll).
+	if (bRoll && Tuning.GetUp.RollStaged > 0.5 && !GetUpRun.bRollTrunk)
+	{
+		for (FSandboxPoseBone& Bone : Bones)
+		{
+			const FString Name = Mesh->GetBoneName(Bone.MeshBoneIndex).ToString();
+			const FSandboxPoseBone* Lay = GetUpRun.RollLay.FindByPredicate([&Bone](const FSandboxPoseBone& Kept) { return Kept.MeshBoneIndex == Bone.MeshBoneIndex; });
+			if (Lay && (Name.StartsWith(TEXT("spine")) || Name.StartsWith(TEXT("neck"))))
+			{
+				Bone.Rotation = Lay->Rotation;
+			}
+		}
+	}
+	double RollBlendS = GetUpRun.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - Tuning.GetUp.RollBlendS, 0.1) : Tuning.GetUp.RollBlendS;
+	if (bRoll && Tuning.GetUp.RollStaged > 0.5)
+	{
+		const double StagesS = Tuning.GetUp.RollLimbsS + Tuning.GetUp.RollTrunkS;
+		RollBlendS = GetUpRun.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - StagesS, 0.1) : GetUpRun.bRollTrunk ? Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollLimbsS;
+	}
 	// The protective pose comes and goes over its own blend (PoseBlendOverrideS, R10): over the fall's 0.15 s it would be a jump.
 	Animation->SetTargetPose(Bones, PoseBlendOverrideS >= 0.0 ? PoseBlendOverrideS : bRoll ? RollBlendS : bDown ? Tuning.Poses.FallBlendS : Tuning.Poses.BlendS);
 }
@@ -2647,6 +2667,38 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	ClearGiveUpMarks();
 	BeginAttemptView();
 	GetUpView.Clip.Reset();
+	// L6 again (getup.roll_staged; decision 193): the target is first where the body lies, so that the muscles coming up pull it
+	// nowhere (the pose it lay in is its fall's, which it does not lie in: at full strength that turned it onto its back), and the
+	// trunk is held there while the limbs go to their supports.
+	if (Tuning.GetUp.RollStaged > 0.5)
+	{
+		USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+		FString PoseError;
+		if (Animation && PoseRig.Build(Tuning.Poses.Stance, GetUpRun.RollLay, PoseError))
+		{
+			const TArray<FTransform>& Space = Mesh->GetComponentSpaceTransforms();
+			const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+			bool bAll = GetUpRun.RollLay.Num() > 0;
+			for (FSandboxPoseBone& Bone : GetUpRun.RollLay)
+			{
+				const int32 Parent = Skeleton.GetParentIndex(Bone.MeshBoneIndex);
+				if (!Space.IsValidIndex(Bone.MeshBoneIndex) || !Space.IsValidIndex(Parent))
+				{
+					bAll = false;
+					break;
+				}
+				Bone.Rotation = (Space[Parent].GetRotation().Inverse() * Space[Bone.MeshBoneIndex].GetRotation()).GetNormalized();
+			}
+			if (bAll)
+			{
+				Animation->SetTargetPose(GetUpRun.RollLay, 0.0);
+			}
+			else
+			{
+				GetUpRun.RollLay.Reset();
+			}
+		}
+	}
 	// The pose is the roll's (ApplyPose, through the state's tuning), and the muscles come up from nothing as for any get-up.
 	EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; rolls onto its %s from its %s side (%.0f deg)"), GetUpRestS(),
 		bToFront ? TEXT("front") : TEXT("back"), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
@@ -2695,13 +2747,22 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 	{
 		SideDeg = 90.0;
 	}
+	// L6 again (getup.roll_staged): the limbs are at their supports; now the trunk turns over them.
+	const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
+	if (bStaged && !GetUpRun.bRollTrunk && TookS >= Tuning.GetUp.RollLimbsS)
+	{
+		GetUpRun.bRollTrunk = true;
+		ApplyPose();
+	}
 	// The pose has come in: on toward getup.roll_push times it until roll_s, so that the target never stands still (C19).
-	if (!GetUpRun.bRollPushed && TookS >= Tuning.GetUp.RollBlendS && Tuning.GetUp.RollPush != 1.0)
+	const double PushFromS = bStaged ? Tuning.GetUp.RollLimbsS + Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollBlendS;
+	if (!GetUpRun.bRollPushed && (!bStaged || GetUpRun.bRollTrunk) && TookS >= PushFromS && Tuning.GetUp.RollPush != 1.0)
 	{
 		GetUpRun.bRollPushed = true;
 		ApplyPose();
 	}
-	const bool bDone = SideDeg <= Tuning.GetUp.RollDoneDeg;
+	// (Staged, the roll is over once the trunk has turned too: the limbs going to their supports tip the hips past roll_done_deg.)
+	const bool bDone = SideDeg <= Tuning.GetUp.RollDoneDeg && (!bStaged || TookS >= PushFromS);
 	if (!bDone && TookS < Tuning.GetUp.RollS)
 	{
 		return;
