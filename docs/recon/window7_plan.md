@@ -144,3 +144,5 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 04:34 the morning page's version 10: decision 182's two films (19 and 20).
 - 04:36 to 04:48 the fifth reading (decisions 181 and 182): three findings put right (a body a hand holds or its clip lowers is held up as before; one foot's time counted without a break); every table; seeds 4 to 6 the same way; baseline `w7_final`.
 - 04:49 to 04:53 the bootstrap on the window's last code: 16 of 16 in 203 s.
+- 04:53 the 8 attempts still given up on the fixed falls are all at the table and the chair (the head under the tabletop, the legs caught): M4b's.
+- 04:55 the stand with a viewer at 70 cm (`-Near 70`, `Saved\Matrix\getup_seeds\w7_near_final`) on the last files: 150 of 150, 113 at the first attempt (110 before decisions 181 and 182, 117 without the window); no body begins afraid.
