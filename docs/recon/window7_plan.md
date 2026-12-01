@@ -122,3 +122,10 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 01:37 to 01:51 the fall forward from a blow put back as it was (decision 179, `fall.plain_blow_ns` 100), baseline `plain_blow`; `fall.catch_reach_forward` at 0.75 (0.65 tried: elbows in range, C14 by hand 80%).
 - 01:53 to 02:05 the third independent reading (five findings put right) and the body lying on the tabletop: `getup.over_feet_cm` 95, **on** (decision 180), baseline `fr63_ontable`.
 - 02:27 to 02:31 every table on the final files (`Saved\Checks\w7_final`); C12 on the owner's recordings (127 false alarms of 341 threats); the stand on six seeds 286 first of 300.
+- 02:07 to 02:10 the bootstrap, 16 of 16; the plan document's tabs (PRD, Decisions, Active ragdoll 2) brought in step with `e405317` by a background agent.
+- 02:11 to 02:17 L4's half while getting up: a part a hand holds gets its pull back; with it on the whole suite passes; left at 0 (the film small).
+- 02:20 to 02:24 a shorter rest before a get-up (no gain) and the second hand after the first's touch (no time): neither kept.
+- 02:33 to 02:46 the roll's pose: C fails the rolls to the front in the files; the thigh's turn at -25 rolls and softens the foot, hard to see: at 0.
+- 02:46 the page's version 6 (what to try in the headset); the memory.
+- 02:50 C12: 273 of the 341 threats are a hand held near the head; the files unchanged.
+- 02:51 the fourth independent reading (the whole window's diff, the switched-on paths where they meet) begun; the journal written at 02:51.
