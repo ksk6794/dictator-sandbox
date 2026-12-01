@@ -141,3 +141,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 04:09 the morning page's version 9: decision 181's two films (17 and 18) and its line.
 - 04:10 the stand's attempts still given up read (13 on the fixed falls): at the table on seed 2 (trials 35, 40) the head lies under the tabletop and the clip lifts the trunk into it from below, the legs in the air: getting out from under the table is M4b's, left. 
 - 04:12 to 04:32 L6: a body the carry holds is not held up (`getup.held_up_carry` 1): found by the stand's given-up attempts, filmed, every table and the held stand, switched on under the delegation (decision 182); baseline `w7_carried`.
+- 04:34 the morning page's version 10: decision 182's two films (19 and 20).
