@@ -21,6 +21,11 @@
     {
       "t": 0,
       "type": "console",
+      "command": "Sandbox.Tune getup.over_surface=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
       "command": "Sandbox.Tune getup.over_feet_cm=95"
     },
     {
