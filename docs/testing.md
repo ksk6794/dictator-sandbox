@@ -11611,3 +11611,13 @@ near the face and then struck was never anticipated: it is, as it begins to come
 and took a foot knocked aside for a step: it reads the count, `knee_fells` and `sweep_fells`, and the body's own steps; (5) the sweep rule
 is within 30 degrees of across the trunk (the documents said 60), and no longer needs L2's switches to be read. Smaller: an asked tone
 does not bring the relaxed joints in; the led step's log names a pull in N.
+
+**R4's kit for the owner's hand in the headset** (00:13 to 00:17; `docs/recon/w8/kit.ps1`; decision 227). One `-Tune`: a person's relaxed
+neck, arms, wrist and caps while upright (decision 220's) and a real braced level for the first time (decision 12: `tone.braced.arms` 2.5,
+`neck` 1.5, `spine` 1.3; a hit of 10 N·s braces the body 0.08 s after it for 1 s, and in a session with `-Perception` a threat seen does).
+The compliance of 20 N from the front (`Saved\Matrix\compliance_w8_*`): the forearm gives 10.4 cm relaxed, 4.8 braced (2.2 times: C6's 2 or
+more met for the forearm) and 7.75 today; the head 9.1, 5.9 and 7.2; the chest 1.3 in all three (the legs carry it). The suite with it
+(`Saved\Suites\w8_kit`): 12 fail besides the pull along: three of the measures that hold today's arm (`measure_arm_held_out`,
+`measure_fast_target`, `measure_jumps`) and the pose's lean, as they must with a softer arm; the punches' edges (the head's 35.0 N·s, the
+belly and the trunk punch now fall); the kick into the trunk flings a soft arm at 46 rad/s for 30; the two get-ups from the table, whose
+knockdown by the head now lands beside the table instead of over it; the brace of the graded guard held; two figures on their bounds.
