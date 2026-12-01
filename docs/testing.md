@@ -11018,3 +11018,6 @@ the first attempt, 155 attempts (1.9%). Before the window on the same seeds (`se
 11.3% and 10.7% given up. So over six seeds 286 of 300 at the first attempt for 279, the table's bodies standing up from it the most of the
 gain. `getup.rest_s` 1.0 for 1.5 (the owner's "get up without that pause"; `w7_rest10`, `w7_rest10_456`): 141 and 145 at the first
 attempt, 10.8% and 6.3% given up, one body fewer standing on seeds 4 to 6: no gain, 1.5 kept.
+*And the second hand once the first has touched* (02:23 to 02:27): letting an arm that has not begun its catch begin it after the other
+hand's touch, while the trunk has not (a switch tried and taken out again): no change on the side falls of 160 and 200 N·s; the near hand
+touches 0.03 s before the trunk, so there is no time left by then.
