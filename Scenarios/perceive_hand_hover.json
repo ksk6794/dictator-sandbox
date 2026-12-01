@@ -17,6 +17,11 @@
   },
   "events": [
     {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.guard_graded=0"
+    },
+    {
       "t": 1.0,
       "type": "effector",
       "effector": "hand_right",

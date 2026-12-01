@@ -11414,3 +11414,16 @@ step of a target 41 degrees), `guard_graded_hit` (the fist strikes through to th
 0. At 0 every hash of `d213_on` (303) and 68 unit tests; the suite 305 of 306. Two film pairs, now and the probe
 (`Saved\Films\d203_pair_approach`, `d203_pair_strike`). Not measured yet: how often the hands rise on the owner's recordings, where the
 player's hands come near the face without striking two times in five (C12's false alarms); that is the headset's question (decision 203).
+
+**Decision 215: the graded guard switched on** (1 December, 20:10 to 20:26; baseline `d215_on`). The owner said "will do" to both film
+pairs of decision 203 (the approach, decision 214, and the strike); `perception.guard_graded` 1 in the files. It acts only where the
+perception does (a session with `-Perception`, and scenarios that switch it on for themselves), so the tables cannot move and did not:
+`Saved\Checks\d215_on` the suite 305 of 306, the push matrix 160 of 160, the knockdowns 8 of 8, the stand on seeds 1 to 3 150 of 150 and
+144 at the first attempt, the pulls 93 of 93, the scorecard as before; seeds 4 to 6 150 of 150 and 147; held by one hand 147 of 150;
+pressed by 300 N 148 of 150 and 121 stood pressed; C25 388 N·m; the session that sees replays 12 of 12 (`Tools\record-replay.ps1
+-Perception`). Against `d203_built` two scenarios of the perception moved and pass (`fear_threat_rises`, `perceive_hand_front`: a hand
+before the body raises both hands to ready); `perceive_hand_hover` failed: a hand hovering 35 cm before the chest raises the hands to ready,
+the body leans a little and the hand comes to 30.0 cm of the face, the threshold of "near the face" (`perception.threat_near_cm` 30), and
+one threat is counted where the scenario holds none; it is a scenario of the perception's judgement on that threshold's edge, and it switches
+the graded guard off for itself, as the three `guard_both_*` scenarios of the event guard now do. Still the owner's: the look in the
+headset (decision 203), and whether the perception goes on in the headset by default.

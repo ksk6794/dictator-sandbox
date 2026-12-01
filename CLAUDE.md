@@ -124,8 +124,8 @@ so a body that runs into a still hand is pressed, not struck; held by one hand 1
 **Decision 202 done, on by the owner's yes (decision 213):** a body over the tabletop gets up leaning on a palm laid flat on it,
 pushing up in parts from the bottom up and stepping a foot under itself (`getup.table_palms`, `table_legs`, `table_step`; decisions
 209 to 212 the owner's films on the way); 47 of 48 table falls at the first attempt for 38; the suite 302 of 303, baseline `d213_on`.
-**Decision 203 built at 0:** a guard graded by the fist's distance (`perception.guard_graded`, a session with
-`-Perception`); films wait for the owner, then the headset. Then 204.
+**Decision 203 on by the owner's yes (215):** a guard graded by the fist's distance (`perception.guard_graded`, a session with
+`-Perception`); baseline `d215_on`; the headset's look is the owner's. Next: decision 204.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

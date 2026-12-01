@@ -62,7 +62,7 @@
     "guard_spread_cm": 8,
     "guard_up_cm": 3,
     "guard_palm_share": 0.8,
-    "guard_graded": 0,
+    "guard_graded": 1,
     "guard_ready_far_cm": 80,
     "guard_ready_near_cm": 50,
     "guard_face_far_cm": 35,
