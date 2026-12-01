@@ -11067,3 +11067,9 @@ Baseline `w7_close`.
 threat only while it closes at 0.3 or 0.6 m/s or more splits one hovering hand into many short threats (538 threats at 0.3 m/s, 249 at
 0.6), with 130 and 79 false alarms and 117 and 75 guards (`Saved\Sweeps\w7_rec4`): no better than leaving the near rule out. C12 needs a
 judge of intent over time (a hand that comes and stays is not one that strikes), not a threshold.
+*A hand near the face that stays, tried and taken out* (03:16 to 03:19): a hand within `threat_near_cm` of the head held near until it is
+10 cm farther, and one held there 0.8 or 1.5 s with no blow since no longer feared until it leaves (`Saved\Sweeps\w7_calm`, the owner's 29
+recordings with the perception on). The hold alone: 101 false alarms for 128, 104 guards for 142, but 42 braces before a contact for 47 and
+the largest command jump 461 N·m for 421; the calm at 0.8 s: 109, 118 and 41, 502 N·m; both: 139 false alarms, 568 N·m (a calm hand that
+leaves and comes back is a new threat, and the guard rises and falls with it). No setting fewer false alarms without fewer braces that came
+before a blow and larger jumps: C12 is left as it is.
