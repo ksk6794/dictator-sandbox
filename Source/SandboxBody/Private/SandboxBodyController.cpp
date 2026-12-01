@@ -1527,7 +1527,10 @@ int32 USandboxBodyController::ChooseCrouchPropSide() const
 
 void USandboxBodyController::UpdateHeld(double DeltaTime)
 {
-	const bool bTouched = bWorldTouched;
+	// (getup.held_up_carry: a body getting up that the carry holds and nothing else touches is held by its own get-up, not by the
+	// world: it is not taken for one held up (which gave up an attempt nearly stood, the body lifted clear of the floor by the carry).)
+	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && State == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0;
+	const bool bTouched = bWorldTouched || bCarried;
 	bWorldTouched = false;
 	const bool bWasHeld = bHeldUp;
 	if (IsUpright() || !Balance.bValid)

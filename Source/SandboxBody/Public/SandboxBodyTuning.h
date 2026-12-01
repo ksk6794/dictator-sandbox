@@ -1683,6 +1683,8 @@ struct FSandboxGetUpTuning
 	double OverToS = 0.0;
 	/** Above 0: upright at the clip's end, waiting this long with one foot carrying StoodOneFootShare of the weight, the body has stood. s. */
 	double StoodOneFootS = 0.0;
+	/** 1: a body getting up that the carry holds is not taken for one held up by the world (the attempt is not given up for it). */
+	double HeldUpCarry = 0.0;
 	double StoodOneFootShare = 0.0;
 	/** Both shins' middles at least this far over that floor (kneeling or on all fours they lie on it). cm. */
 	double OverShinsCm = 0.0;
