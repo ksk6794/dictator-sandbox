@@ -107,6 +107,7 @@ namespace
 		Visitor(FString(TEXT("perception.anticipate")), Tuning.Perception.Anticipate);
 		Visitor(FString(TEXT("perception.react_s")), Tuning.Perception.ReactS);
 		Visitor(FString(TEXT("perception.anticipate_hold_s")), Tuning.Perception.AnticipateHoldS);
+		Visitor(FString(TEXT("perception.anticipate_near")), Tuning.Perception.AnticipateNear);
 		Visitor(FString(TEXT("perception.anticipate_pose_s")), Tuning.Perception.AnticipatePoseS);
 		Visitor(FString(TEXT("perception.guard")), Tuning.Perception.Guard);
 		Visitor(FString(TEXT("perception.guard_time_s")), Tuning.Perception.GuardTimeS);
@@ -506,6 +507,8 @@ namespace
 		Visitor(FString(TEXT("reactions.knee_give_s")), Tuning.Reactions.KneeGiveS);
 		Visitor(FString(TEXT("reactions.knee_give_weakening")), Tuning.Reactions.KneeGiveWeakening);
 		Visitor(FString(TEXT("reactions.knee_fell_from_ns")), Tuning.Reactions.KneeFellFromNs);
+		Visitor(FString(TEXT("reactions.sweep_fell_from_ns")), Tuning.Reactions.SweepFellFromNs);
+		Visitor(FString(TEXT("reactions.sweep_load_share")), Tuning.Reactions.SweepLoadShare);
 		Visitor(FString(TEXT("reactions.second_blow_within_s")), Tuning.Reactions.SecondBlowWithinS);
 		Visitor(FString(TEXT("reactions.pressure_s")), Tuning.Reactions.PressureS);
 		Visitor(FString(TEXT("reactions.held_push_s")), Tuning.Reactions.HeldPushS);
@@ -983,7 +986,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Perception.GazeMoveMps, 20.0, TEXT("perception"), TEXT("gaze_move_mps"), OutError) ||
 		!CheckRange(Perception.GazeRiseS, 2.0, TEXT("perception"), TEXT("gaze_rise_s"), OutError) ||
 		!CheckRange(Perception.Anticipate, 1.0, TEXT("perception"), TEXT("anticipate"), OutError) || !CheckRange(Perception.ReactS, 2.0, TEXT("perception"), TEXT("react_s"), OutError) ||
-		!CheckRange(Perception.AnticipateHoldS, 10.0, TEXT("perception"), TEXT("anticipate_hold_s"), OutError) || !CheckRange(Perception.AnticipatePoseS, 2.0, TEXT("perception"), TEXT("anticipate_pose_s"), OutError))
+		!CheckRange(Perception.AnticipateHoldS, 10.0, TEXT("perception"), TEXT("anticipate_hold_s"), OutError) || !CheckRange(Perception.AnticipatePoseS, 2.0, TEXT("perception"), TEXT("anticipate_pose_s"), OutError) ||
+		!CheckRange(Perception.AnticipateNear, 1.0, TEXT("perception"), TEXT("anticipate_near"), OutError))
 	{
 		return false;
 	}
@@ -1686,6 +1690,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Reactions.KneeGiveS, 10.0, TEXT("reactions"), TEXT("knee_give_s"), OutError) ||
 		!CheckRange(Reactions.KneeGiveWeakening, 1.0, TEXT("reactions"), TEXT("knee_give_weakening"), OutError) ||
 		!CheckRange(Reactions.KneeFellFromNs, 1000.0, TEXT("reactions"), TEXT("knee_fell_from_ns"), OutError) ||
+		!CheckRange(Reactions.SweepFellFromNs, 1000.0, TEXT("reactions"), TEXT("sweep_fell_from_ns"), OutError) ||
+		!CheckRange(Reactions.SweepLoadShare, 1.0, TEXT("reactions"), TEXT("sweep_load_share"), OutError) ||
 		!CheckRange(Reactions.SecondBlowWithinS, 10.0, TEXT("reactions"), TEXT("second_blow_within_s"), OutError))
 	{
 		return false;

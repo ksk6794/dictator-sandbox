@@ -4109,6 +4109,8 @@ void UScenarioRunnerSubsystem::Finish()
 		// L2 (reactions.knee_give): how many times a knee gave to a blow from behind, and how many such blows felled the body.
 		ControlJson->SetNumberField(TEXT("knee_gives"), Controller->GetKneeGiveCount());
 		ControlJson->SetNumberField(TEXT("knee_fells"), Controller->GetKneeFellCount());
+		// FR-46 (reactions.sweep_fell_from_ns): kicks from a side that swept a loaded lower leg from under the body.
+		ControlJson->SetNumberField(TEXT("sweep_fells"), Controller->GetSweepFellCount());
 		ControlJson->SetNumberField(TEXT("lying_flinches"), Controller->GetLyingFlinchCount());
 		// C47: every blow and push of the scenario, with how far the struck body went in the 0.2 s after it began.
 		{

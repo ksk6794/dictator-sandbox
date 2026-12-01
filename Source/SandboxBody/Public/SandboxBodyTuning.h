@@ -649,6 +649,13 @@ struct FSandboxReactionTuning
 	/** With KneeGive: such a blow of this much or more in one contact fells the body, as knockdown_head_ns does for the head (0: never by this rule). N*s. */
 	double KneeFellFromNs = 0.0;
 	/**
+	 * FR-46 (window 8): a lower leg (the calf or the foot) struck from a side, within 60 degrees of across the trunk, by one blow's sum of
+	 * at least SweepFellFromNs while its foot carries SweepLoadShare of the body's weight or more, is swept from under the body: it falls,
+	 * as FR-64's knee from behind does. 0: never, bit for bit. N*s, share.
+	 */
+	double SweepFellFromNs = 0.0;
+	double SweepLoadShare = 0.0;
+	/**
 	 * What the body feels is split in two: pressure, the felt force smoothed over this time, and the hit, the
 	 * impulse beyond that pressure. Only a hit makes the body flinch, so a hand held against it is felt once,
 	 * as it lands, and not again for as long as it presses. Seconds.
@@ -1163,6 +1170,12 @@ struct FSandboxPerceptionTuning
 	double ReactS = 0.0;
 	double AnticipateHoldS = 0.0;
 	double AnticipatePoseS = 0.0;
+	/**
+	 * C12 (window 8): 1, a hand that is only near the face (within threat_near_cm, not coming at it) is anticipated as a blow, as before;
+	 * 0, only one that comes at a part is (a near hand is the graded guard's, which goes by distance). On the owner's recordings 42 of 53
+	 * anticipations were followed by no contact within a second.
+	 */
+	double AnticipateNear = 0.0;
 	/**
 	 * The guarding arm (N5 step 5): 1 raises the near arm against a threat to the head that has at least guard_time_s to the contact, or is near the
 	 * face; its hand goes guard_reach_cm from the face toward the threat, for guard_hold_s, eased over guard_blend_s. 0 not.

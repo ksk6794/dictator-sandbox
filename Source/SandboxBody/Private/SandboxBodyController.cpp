@@ -9290,6 +9290,17 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				StruckLeg = Side;
 				StruckLegS = ElapsedS;
 			}
+			// FR-46 (reactions.sweep_fell_from_ns; window 8): a lower leg struck from a side while its foot carries the body is swept from
+			// under it, and the body falls, as FR-64's knee from behind does. By the mechanics alone no kick from a side felled it: up to 153
+			// N*s at the knee and 115 at the shin were stepped off (the sweep table, Tools\kick-table.ps1, 1 December).
+			if (Tuning.Reactions.SweepFellFromNs > 0.0 && bUpright && FMath::Abs(Along) <= 0.5 && (FrameBone == CalfBoneName[Side] || IsFootBone(FrameBone)) &&
+				Level.Size() >= Tuning.Reactions.SweepFellFromNs && Balance.bValid && WeightN > 0.0 &&
+				Balance.FootForceN[Side] >= Tuning.Reactions.SweepLoadShare * WeightN)
+			{
+				++SweepFells;
+				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s from the side on %s"),
+					Side == 0 ? TEXT("left") : TEXT("right"), Level.Size(), *FrameBone.ToString()));
+			}
 			const FBodyInstance* Knee = Mesh->GetBodyInstance(CalfBoneName[Side]);
 			if (Tuning.Reactions.KneeGive > 0.5 && bUpright && Along > 0.5 && !IsFootBone(FrameBone) && Knee && Knee->IsValidBodyInstance() &&
 				FMath::Abs(FramePointCm.Z - Knee->GetUnrealWorldTransform().GetLocation().Z) <= Tuning.Reactions.KneeGiveReachCm)
@@ -10827,11 +10838,13 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 				GuardWantedSide = Side.X >= 0.0 ? 0 : 1;
 				GuardWantedOn = Thing.Name;
 			}
-			if (Look.Anticipate > 0.5 && AnticipateDueS < 0.0 && ElapsedS >= AnticipateUntilS)
+			// C12 (perception.anticipate_near): a hand only near the face, not coming at it, is anticipated as a blow only at 1.
+			const bool bAnticipates = Look.Anticipate > 0.5 && (!Worst.bNear || Look.AnticipateNear > 0.5);
+			if (bAnticipates && AnticipateDueS < 0.0 && ElapsedS >= AnticipateUntilS)
 			{
 				AnticipateDueS = ElapsedS + Look.ReactS;
 			}
-			else if (Look.Anticipate > 0.5 && AnticipateFromS >= 0.0 && ElapsedS < AnticipateUntilS)
+			else if (bAnticipates && AnticipateFromS >= 0.0 && ElapsedS < AnticipateUntilS)
 			{
 				// Another threat while it holds: it holds on, rather than letting go before that one lands.
 				AnticipateUntilS = FMath::Max(AnticipateUntilS, ElapsedS + Look.ReactS + Look.AnticipateHoldS);

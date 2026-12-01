@@ -11537,3 +11537,35 @@ the leg blurs with the snap, on the right it does not. A scenario of its own, `l
 from outside: stands after its steps, the command's jump at most 439 N·m and the target's step at most 60 degrees; with the switch at 0
 it fails at 631 N·m and 170 degrees). The sweep table with the switch on (`Saved\Matrix\kick_table_hinge4`): 4 m/s 7 stepped and 1 fell,
 7 m/s 5 and 3, 10 m/s 6 and 2, the largest command jump 396 N·m (`kick_28_outside_70`, a fall).
+
+**C12 on the owner's recordings, with the session's perception** (23:12 to 23:19; `docs/recon/w8/c12_files.py`, `c12_read.py`; sweeps
+`Saved\Sweeps\w8_c12`, `w8_c12b`, `w8_c12c`). The fifteen takes in the headset of 29 November and 1 December replayed twice: as recorded,
+and as `play.ps1 -Perception` would have had them (the body told what it sees, `perception.gaze`, `anticipate`, `guard` 1; the graded guard
+as the files have it, decision 215). Over the fourteen takes with hands (`l8_1dec` is the empty first): 127 threats noticed, 53
+anticipations (a brace and the head drawn in), of which 42 were followed by no contact within a second (`control.perception.false_alarms`,
+C12, whose limit is 0 or each accepted); the graded guard ready before the chest 73.5 s and before the face 29.4 s of about 14 minutes;
+64 hits. Most anticipations start from a hand that is only near the face (within 30 cm at any speed, `bNear`): `perception.anticipate_near`
+(1 in the files, as before) at 0 leaves those to the graded guard: 17 anticipations, 14 false; with `threat_speed_mps` 2.5 or
+`threat_time_s` 0.25 as well, 6 to 11, 5 to 9 false. Every setting cuts the true ones with the false (11 of 53 led to a contact; 3 of 17;
+1 or 2 of 6 to 11): on the owner's play the anticipation hardly ever comes before a hit, whatever its threshold. Left as it is
+(decision 223); with the owner's question of the perception in the headset.
+
+**The legs' other pieces, measured and left at 0** (23:05 to 23:28; `docs/recon/w8/trial_assist_torques.ps1`, `trial_legs.ps1`; suites
+`Saved\Suites\w8_a1` to `w8_a3`, `w8_l1` to `w8_l4`). N2's step 5, the upright assist given as torques of the standing legs
+(`assist.internal_share` 1): 71 of the suite fail, and the push matrix with it (`Saved\Matrix\push_w8_a1`) fells 32 of the 40 pushes of
+80 N·s (today they are stepped off) and 4 of 30 N·s; with the ankle strategy as a torque and the legs' weight carried as well, 143 fail;
+the legs' weight alone, 17. A person's ankle while upright (`tone.relaxed_joints.foot.stiffness` 0.6 and 0.35 with `tone.standing.legs`
+1, C3 1.5 and 0.9): 10 and 24 fail; a person's caps at the ankle and the hip (C5): 8; the soft ankle with the weight carried: 26. The
+arms relaxed with their damping a fifth to a tenth (`tone.relaxed.arms.damping` 0.3, 0.15; `Saved\Sweeps\w8_loose`): twelve pushes and
+blows pass but one, and the film pair (`Saved\Recon\w8\films\w8_loose_side40.mp4`) cannot be told apart either: after a push the arms
+go where the balance's arm strategy puts them, not where they swing. What stands every soft piece off is one thing: today's upright
+body stands by the world's hold (the assist), and without it the stepping does not catch the body. A part of its own.
+
+**FR-46, a lower leg swept from a side, built at 0** (23:28 to 23:32). `reactions.sweep_fell_from_ns`, `sweep_load_share`: a calf or a foot
+struck from a side (within 60 degrees of across the trunk) by one blow's sum of that much while its foot carries that share of the weight
+falls the body, as FR-64's knee from behind does (`control.sweep_fells`). At 0 every hash of `w8_hinge_on`. The sweep table with it at 70
+N·s and a fourth speed, 2 m/s (`Saved\Matrix\kick_table_sweep70`): every kick at the knee from outside falls, at 2 m/s as at 10 (the foot
+pushes 10 cm through the leg and brings 129 to 204 N·s whatever its speed), the shin from outside at 7 and 10 m/s; from inside (at 45
+degrees from the front) none. The kicks of the game carry as much (the player's foot goes 15 cm through at 8 m/s, a spring of 24 kN/m
+capped at 3.5 kN): by its sum no kick at a leg reads as weak. Whether such kicks should fell, and which, is the owner's table (decisions
+43 and 224).

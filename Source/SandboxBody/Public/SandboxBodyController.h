@@ -907,6 +907,8 @@ public:
 	/** L2 (reactions.knee_give), counts for whoever measures: how many times a knee gave to a blow from behind, and how many such blows felled the body. */
 	int32 GetKneeGiveCount() const { return KneeGives; }
 	int32 GetKneeFellCount() const { return KneeFells; }
+	/** FR-46 (reactions.sweep_fell_from_ns): how many kicks from a side swept a loaded lower leg from under the body. */
+	int32 GetSweepFellCount() const { return SweepFells; }
 	/** L4, on the floor (reactions.lying_flinch): hits that a lying body felt as a flinch. */
 	int32 GetLyingFlinchCount() const { return LyingFlinches; }
 	double GetMaxHeadHitNs() const { return MaxHeadHitNs; }
@@ -2659,6 +2661,7 @@ private:
 	double KneeGiveS[2] = { -1.0e9, -1.0e9 };
 	int32 KneeGives = 0;
 	int32 KneeFells = 0;
+	int32 SweepFells = 0;
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */

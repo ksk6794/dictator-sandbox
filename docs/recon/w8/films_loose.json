@@ -1,0 +1,6 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_loose_side40", "file": "Scenarios/legs_side_40_stands.json", "around": 2.95, "span": 2.2, "every": 0.025, "camera": "0,260,130;0,0,100",
+  "tune_b": "tone.upright_only=1,tone.standing.arms=1,tone.relaxed.arms.damping=0.3", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
+ {"name": "w8_loose_chest30", "file": "Scenarios/legs_chest_30_steps.json", "around": 2.95, "span": 2.2, "every": 0.025, "camera": "-240,140,130;0,0,100",
+  "tune_b": "tone.upright_only=1,tone.standing.arms=1,tone.relaxed.arms.damping=0.3", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"}
+]}
