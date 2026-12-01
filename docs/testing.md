@@ -11345,3 +11345,18 @@ command jump 240 N·m. *The knees*: after the push the clip runs at its own pace
 2.45 to 2.55 s of it (`table_from_s`, `table_to_s`): on the film of seed 3, fall 7 (`Saved\Films\t209_r1`, `t209_r3`) the legs are
 straight about 0.6 s sooner after the hands leave the tabletop. The wooden look of the rise as a whole is not touched here (the soft
 body's, decision 106). Three film pairs (`Saved\Films\t210_pair_s1_03`, `_s6_02`, `_s3_07`), version 3 of the page.
+
+**Decision 211: the push in parts, not as one piece** (1 December, 18:40 to 18:55; at 0, every hash of `d200_on`). The owner on decision
+210's pairs: better, but the rise to standing is still wooden, "as if a missile were raised on a Tochka-U launcher". On the films
+(`Saved\Films\t209_r1`, `t211_old`) the whole body went from the tabletop to the clip's pose as one share of the cross, the legs from 0.35:
+from the feet to the shoulders one straight line turning up about the feet, at an even pace. The push now crosses in parts from the bottom
+up (`StartPartOf` gives the trunk three parts of its own in a push: the lower back, the chest, the neck and head): the pelvis and the legs
+from its start, the lower back from 0.3, the chest from 0.4, the neck and head from 0.45, each over 0.55 of it (`getup.table_push_spine_at`,
+`_chest_at`, `_head_at`, `_part_share`). With the clip's straight-legged part (2.45 s, decision 210) the pelvis still rose on straight legs
+(`Saved\Films\t211_new`); with its crouching part (2.0 to 2.3 s) the knees bend and a foot comes under the body while the palms still bear
+the weight, and the trunk rises after (`t211_c2`). The knees stayed bent after the palms left the tabletop; the clip's pace after the push
+hardly matters there (1.0, 1.5, 2.0: the same times), the push's length does: from the palms leaving to standing 1.54 s at 2.4 s, 1.23 at
+1.8 s with the palms let go at 0.95 of the arm (`Saved\Sweeps\t211_b`, `t211_c`; 1.34 in decision 210's version). On the 48 table falls
+(`Saved\Sweeps\t211_final`): 48 stand, 47 at the first attempt, every body over the edge with a palm flat 1 s or more (12 palms, 31.7 s),
+from the get-up's start to standing 4.1 s in the median; the largest command jump 277 N·m (not a table get-up). Three film pairs
+(`Saved\Films\t211_pair_s1_03`, `_s6_02`, `_s3_07`), version 4 of the page.

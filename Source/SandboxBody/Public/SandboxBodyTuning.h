@@ -1820,6 +1820,15 @@ struct FSandboxGetUpTuning
 	 */
 	double TablePushS = 0.0;
 	double TablePushLegsAt = 0.0;
+	/**
+	 * Decision 211: in the push the pelvis begins at once, the legs at TablePushLegsAt, the lower back at TablePushSpineAt, the chest at
+	 * TablePushChestAt, the neck and head at TablePushHeadAt of it, each over TablePushPartShare of the push (one share: the body rose as one
+	 * piece about its feet, "like a missile raised on its launcher"). Shares of the push.
+	 */
+	double TablePushSpineAt = 0.0;
+	double TablePushChestAt = 0.0;
+	double TablePushHeadAt = 0.0;
+	double TablePushPartShare = 0.0;
 	double TableReleaseShare = 0.0;
 	double TableReleaseS = 0.0;
 	/**

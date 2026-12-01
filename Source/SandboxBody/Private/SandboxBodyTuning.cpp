@@ -636,6 +636,10 @@ namespace
 		Visitor(FString(TEXT("getup.table_palm_elbow_fore")), Tuning.GetUp.TablePalmElbowFore);
 		Visitor(FString(TEXT("getup.table_push_s")), Tuning.GetUp.TablePushS);
 		Visitor(FString(TEXT("getup.table_push_legs_at")), Tuning.GetUp.TablePushLegsAt);
+		Visitor(FString(TEXT("getup.table_push_spine_at")), Tuning.GetUp.TablePushSpineAt);
+		Visitor(FString(TEXT("getup.table_push_chest_at")), Tuning.GetUp.TablePushChestAt);
+		Visitor(FString(TEXT("getup.table_push_head_at")), Tuning.GetUp.TablePushHeadAt);
+		Visitor(FString(TEXT("getup.table_push_part_share")), Tuning.GetUp.TablePushPartShare);
 		Visitor(FString(TEXT("getup.table_release_share")), Tuning.GetUp.TableReleaseShare);
 		Visitor(FString(TEXT("getup.table_release_s")), Tuning.GetUp.TableReleaseS);
 		Visitor(FString(TEXT("getup.table_legs")), Tuning.GetUp.TableLegs);
@@ -1318,6 +1322,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.TablePalmElbowFore, 3.0, TEXT("getup"), TEXT("table_palm_elbow_fore"), OutError) ||
 		!CheckRange(GetUp.TablePushS, 6.0, TEXT("getup"), TEXT("table_push_s"), OutError) ||
 		!CheckRange(GetUp.TablePushLegsAt, 0.9, TEXT("getup"), TEXT("table_push_legs_at"), OutError) ||
+		!CheckRange(GetUp.TablePushSpineAt, 0.9, TEXT("getup"), TEXT("table_push_spine_at"), OutError) ||
+		!CheckRange(GetUp.TablePushChestAt, 0.9, TEXT("getup"), TEXT("table_push_chest_at"), OutError) ||
+		!CheckRange(GetUp.TablePushHeadAt, 0.9, TEXT("getup"), TEXT("table_push_head_at"), OutError) ||
+		!CheckRange(GetUp.TablePushPartShare, 1.0, TEXT("getup"), TEXT("table_push_part_share"), OutError) ||
 		!CheckRange(GetUp.TableReleaseShare, 1.2, TEXT("getup"), TEXT("table_release_share"), OutError) ||
 		!CheckRange(GetUp.TableReleaseS, 2.0, TEXT("getup"), TEXT("table_release_s"), OutError) ||
 		!CheckRange(GetUp.TableLegs, 1.0, TEXT("getup"), TEXT("table_legs"), OutError) ||

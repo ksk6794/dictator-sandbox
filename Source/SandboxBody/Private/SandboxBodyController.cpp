@@ -2178,6 +2178,23 @@ uint8 USandboxBodyController::StartPartOf(int32 MeshBoneIndex) const
 			// (getup.start_knees_first: what lies below the thigh is a part of its own, 3; the thigh itself stays 2.)
 			return Tuning.GetUp.StartKneesFirst > 0.5 && Bone != MeshBoneIndex ? 3 : 2;
 		}
+		// Decision 211 (the push from a tabletop): the trunk in three parts of its own, from the bottom up: the lower back (4), the chest
+		// (5), the neck and the head (6). One part, the whole body rose from the tabletop as one piece about its feet.
+		if (GetUpRun.bTablePush)
+		{
+			if (Name.StartsWith(TEXT("neck_")) || Name == TEXT("head"))
+			{
+				return 6;
+			}
+			if (Name == TEXT("spine_03") || Name == TEXT("spine_04") || Name == TEXT("spine_05"))
+			{
+				return 5;
+			}
+			if (Name == TEXT("spine_01") || Name == TEXT("spine_02"))
+			{
+				return 4;
+			}
+		}
 	}
 	return 0;
 }
@@ -2189,9 +2206,16 @@ double USandboxBodyController::StartPartOver(uint8 Part) const
 	// table_push_legs_at of it on.
 	if (GetUpRun.bTablePush)
 	{
-		const double LegsAt = FMath::Clamp(Limits.TablePushLegsAt, 0.0, 0.9);
-		const double PushAt = Part == 2 || Part == 3 ? LegsAt : 0.0;
-		return FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ClipHold.CrossShare - PushAt) / (1.0 - PushAt), 0.0, 1.0));
+		// (Decision 211: the pelvis first, back over the feet with the legs, then the lower back, the chest and the head last, each over
+		// table_push_part_share of the push from its own start; the arms, laid on the tabletop, over all of it.)
+		if (Part == 1)
+		{
+			return FMath::SmoothStep(0.0, 1.0, FMath::Clamp(ClipHold.CrossShare, 0.0, 1.0));
+		}
+		const double PushAt = FMath::Clamp(Part == 2 || Part == 3 ? Limits.TablePushLegsAt : Part == 4 ? Limits.TablePushSpineAt :
+			Part == 5 ? Limits.TablePushChestAt : Part == 6 ? Limits.TablePushHeadAt : 0.0, 0.0, 0.9);
+		const double PushEnd = FMath::Min(PushAt + FMath::Max(Limits.TablePushPartShare, 0.1), 1.0);
+		return FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ClipHold.CrossShare - PushAt) / (PushEnd - PushAt), 0.0, 1.0));
 	}
 	// No part's own cross is shorter than a tenth of the whole, whatever the values: a part that began at the whole's end, or
 	// with no length, would go in one frame. A part whose own cross would run past the whole's end ends with it.
