@@ -296,6 +296,62 @@ bool FInteractionDesktopSourceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// The desktop slap (window 8): the right hand, open, out to the side of the point asked for, across through it at the slap's speed and a
+// little way beyond, and home to its rest; one slap at a time.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInteractionDesktopSlapTest, "DictatorSandbox.Interaction.Source.DesktopSlapSwingsAcross", InteractionTestFlags)
+bool FInteractionDesktopSlapTest::RunTest(const FString& Parameters)
+{
+	FSandboxToolTuning Tools;
+	Tools.HandRestForwardCm = 40.0;
+	Tools.HandRestSideCm = 20.0;
+	Tools.HandRestDownCm = 20.0;
+	Tools.HandReachSpeedMps = 3.0;
+	Tools.SlapSideCm = 45.0;
+	Tools.SlapThroughCm = 12.0;
+	Tools.SlapSpeedMps = 7.0;
+	Tools.SlapWindupSpeedMps = 3.0;
+	const float Dt = 1.0f / 90.0f;
+	// A camera 150 cm up looking along +y: its right is -x.
+	const FTransform Anchor(FRotator(0.0, 90.0, 0.0), FVector(0.0, 0.0, 150.0));
+	FSandboxDesktopTargetSource Source;
+	FSandboxEffectorTarget Right;
+	Source.Update(Anchor, false, false, Tools, 80.0, Dt, false);
+	const FVector Point(0.0, 70.0, 150.0);
+	Source.Slap(Point);
+	TestTrue(TEXT("a slap is under way once asked"), Source.IsSlapping());
+	double PassedS = -1.0;
+	double FastestMps = 0.0;
+	double ClosestCm = 1.0e9;
+	double FarthestOutCm = 0.0;
+	bool bOpenThroughout = true;
+	for (int32 Frame = 1; Frame <= 180; ++Frame)
+	{
+		Source.Update(Anchor, false, false, Tools, 80.0, Dt, true);
+		Source.GetTarget(SandboxEffectors::HandRight, Right);
+		if (Source.IsSlapping())
+		{
+			bOpenThroughout = bOpenThroughout && Right.Grip == 0.0f;
+			FastestMps = FMath::Max(FastestMps, Right.Velocity.Size() * 0.01);
+			FarthestOutCm = FMath::Max(FarthestOutCm, -Right.Location.X);
+			const double AtCm = FVector::Dist(Right.Location, Point);
+			if (AtCm < ClosestCm)
+			{
+				ClosestCm = AtCm;
+				PassedS = Frame * Dt;
+			}
+		}
+	}
+	TestTrue(TEXT("the hand is open while it slaps"), bOpenThroughout);
+	TestTrue(TEXT("it winds up out to the right, the side cm beyond the point"), FarthestOutCm >= 44.0);
+	TestTrue(TEXT("it passes through the point"), ClosestCm <= 4.0);
+	TestEqual(TEXT("at the slap's speed"), FastestMps, 7.0, 0.05);
+	TestTrue(TEXT("within half a second"), PassedS > 0.0 && PassedS < 0.5);
+	TestFalse(TEXT("the slap is over"), Source.IsSlapping());
+	TestEqual(TEXT("and the hand is home, a fist again"), Right.Location, FVector(-20.0, 40.0, 130.0), 1.0e-3f);
+	TestEqual(TEXT("a fist"), Right.Grip, 1.0f);
+	return true;
+}
+
 // The desktop kick: the foot rests below a camera taken as level, goes to the point that is asked for and a
 // little way through it, no further than its reach, and comes back; it has its strength while it kicks and
 // for a moment after, and little of it at rest.

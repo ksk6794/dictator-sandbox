@@ -9,6 +9,13 @@
       "through_cm": 15,
       "open_reach_speed_mps": 2
     },
+    "slap": {
+      "side_cm": 45,
+      "through_cm": 12,
+      "speed_mps": 7,
+      "windup_speed_mps": 3,
+      "depth_cm": 6
+    },
     "kick": {
       "rest_forward_cm": 20,
       "rest_right_cm": 12,

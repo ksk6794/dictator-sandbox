@@ -95,6 +95,11 @@ namespace
 		Visitor(FString(TEXT("tools.hands.reach_speed_mps")), Tuning.Tools.HandReachSpeedMps);
 		Visitor(FString(TEXT("tools.hands.through_cm")), Tuning.Tools.HandThroughCm);
 		Visitor(FString(TEXT("tools.hands.open_reach_speed_mps")), Tuning.Tools.HandOpenReachSpeedMps);
+		Visitor(FString(TEXT("tools.slap.side_cm")), Tuning.Tools.SlapSideCm);
+		Visitor(FString(TEXT("tools.slap.through_cm")), Tuning.Tools.SlapThroughCm);
+		Visitor(FString(TEXT("tools.slap.speed_mps")), Tuning.Tools.SlapSpeedMps);
+		Visitor(FString(TEXT("tools.slap.windup_speed_mps")), Tuning.Tools.SlapWindupSpeedMps);
+		Visitor(FString(TEXT("tools.slap.depth_cm")), Tuning.Tools.SlapDepthCm);
 		Visitor(FString(TEXT("tools.kick.rest_forward_cm")), Tuning.Tools.KickRestForwardCm);
 		Visitor(FString(TEXT("tools.kick.rest_right_cm")), Tuning.Tools.KickRestRightCm);
 		Visitor(FString(TEXT("tools.kick.rest_down_cm")), Tuning.Tools.KickRestDownCm);
@@ -328,6 +333,11 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("tools.hands.reach_speed_mps"), Tools.HandReachSpeedMps, 0.0, 30.0, true, OutError) ||
 		!CheckRange(TEXT("tools.hands.through_cm"), Tools.HandThroughCm, 0.0, 100.0, false, OutError) ||
 		!CheckRange(TEXT("tools.hands.open_reach_speed_mps"), Tools.HandOpenReachSpeedMps, 0.0, 30.0, true, OutError) ||
+		!CheckRange(TEXT("tools.slap.side_cm"), Tools.SlapSideCm, 0.0, 150.0, false, OutError) ||
+		!CheckRange(TEXT("tools.slap.through_cm"), Tools.SlapThroughCm, 0.0, 100.0, false, OutError) ||
+		!CheckRange(TEXT("tools.slap.speed_mps"), Tools.SlapSpeedMps, 0.0, 30.0, true, OutError) ||
+		!CheckRange(TEXT("tools.slap.windup_speed_mps"), Tools.SlapWindupSpeedMps, 0.0, 30.0, true, OutError) ||
+		!CheckRange(TEXT("tools.slap.depth_cm"), Tools.SlapDepthCm, 0.0, 50.0, false, OutError) ||
 		!CheckRange(TEXT("tools.kick.rest_forward_cm"), Tools.KickRestForwardCm, -200.0, 200.0, false, OutError) ||
 		!CheckRange(TEXT("tools.kick.rest_right_cm"), Tools.KickRestRightCm, -200.0, 200.0, false, OutError) ||
 		!CheckRange(TEXT("tools.kick.rest_down_cm"), Tools.KickRestDownCm, 0.0, 300.0, false, OutError) ||

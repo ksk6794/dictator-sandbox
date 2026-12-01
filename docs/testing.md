@@ -11569,3 +11569,13 @@ pushes 10 cm through the leg and brings 129 to 204 N·s whatever its speed), the
 degrees from the front) none. The kicks of the game carry as much (the player's foot goes 15 cm through at 8 m/s, a spring of 24 kN/m
 capped at 3.5 kN): by its sum no kick at a leg reads as weak. Whether such kicks should fell, and which, is the owner's table (decisions
 43 and 224).
+
+**Item 5, the desktop's slap and push** (23:34 to 23:43; M4's verb table, decision 225). The Z key slaps: the right hand, open, is
+drawn out 45 cm to the side of the point aimed at (6 cm into it along the line of sight) at 3 m/s, swung across through it and 12 cm
+beyond at 7 m/s, and goes home at the reach's speed (`tools.slap.*`; `FSandboxDesktopTargetSource::Slap`); the open hand's flat faces look
+to the sides, the way it swings. The X key held pushes: both hands open and reach to what is aimed at, as G with both buttons. A unit test
+(`DictatorSandbox.Interaction.Source.DesktopSlapSwingsAcross`: open throughout, out to the side, through the point within 4 cm, at 7 m/s,
+home as a fist; 69 tests) and the grab's demo with a slap before the kick (`play.ps1 -Demo -Grab`; the character put back first, standing):
+the open hand brings 21 N·s to the head, the body flinches (7.6 N·s on the head), looks at the player and holds its face with the hand of
+the blow's side (L3); the kick after it lands, 146 N·s. Every hash of `w8_hinge_on`; the record and replay as before. Not built: the
+punch's wind-up (holding a button already holds the hand out, which the grab needs), walking on the desktop.

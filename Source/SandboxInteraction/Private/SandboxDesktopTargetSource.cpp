@@ -99,6 +99,15 @@ void FSandboxDesktopTargetSource::UpdateFoot(const FTransform& Anchor, const FSa
 	Foot.bHasTarget = true;
 }
 
+void FSandboxDesktopTargetSource::Slap(const FVector& WorldPoint)
+{
+	if (!Right.bSlapping && !Right.bSlapAsked)
+	{
+		Right.bSlapAsked = true;
+		Right.SlapPoint = WorldPoint;
+	}
+}
+
 FTransform FSandboxDesktopTargetSource::RestPose(const FTransform& Anchor, bool bLeft, const FSandboxToolTuning& Tools)
 {
 	return FTransform(Anchor.GetRotation(), Anchor.TransformPositionNoScale(RestOffset(bLeft, Tools)));
@@ -123,13 +132,60 @@ void FSandboxDesktopTargetSource::UpdateHand(FHand& Hand, bool bLeft, bool bReac
 	const double Step = TravelCm > UE_KINDA_SMALL_NUMBER ? SpeedMps * 100.0 * DeltaTime / TravelCm : 1.0;
 	Hand.Reach = FMath::Clamp(Hand.Reach + (bReach ? Step : -Step), 0.0, 1.0);
 
-	const FVector Location = Anchor.TransformPositionNoScale(FMath::Lerp(Rest, Ahead, Hand.Reach));
+	FVector Location = Anchor.TransformPositionNoScale(FMath::Lerp(Rest, Ahead, Hand.Reach));
+	bool bOpen = bHandsOpen;
+	if (Hand.bSlapAsked)
+	{
+		// The slap (window 8): across the point from the anchor's right, level whatever way the camera looks; a hand slaps from its own side.
+		FVector Across = Anchor.GetRotation().GetRightVector();
+		Across = FVector(Across.X, Across.Y, 0.0).GetSafeNormal();
+		if (bLeft)
+		{
+			Across = -Across;
+		}
+		Hand.SlapWind = Hand.SlapPoint + Across * Tools.SlapSideCm;
+		Hand.SlapEnd = Hand.SlapPoint - Across * Tools.SlapThroughCm;
+		Hand.SlapS = 0.0;
+		Hand.bSlapping = true;
+		Hand.bSlapAsked = false;
+	}
+	if (Hand.bSlapping)
+	{
+		// Out to the side at the wind-up's speed, across at the slap's, back to the rest (as it is now) at the reach's. The reach is put
+		// back to rest meanwhile, so that the hand comes home to where its button has it.
+		Hand.Reach = 0.0;
+		Hand.SlapS += DeltaTime;
+		const FVector Home = Anchor.TransformPositionNoScale(Rest);
+		const double WindS = FVector::Dist(Home, Hand.SlapWind) / (FMath::Max(Tools.SlapWindupSpeedMps, 0.1) * 100.0);
+		const double StrikeS = FVector::Dist(Hand.SlapWind, Hand.SlapEnd) / (FMath::Max(Tools.SlapSpeedMps, 0.1) * 100.0);
+		const double BackS = FVector::Dist(Hand.SlapEnd, Home) / (FMath::Max(Tools.HandReachSpeedMps, 0.1) * 100.0);
+		const double AtS = Hand.SlapS;
+		if (AtS < WindS)
+		{
+			Location = FMath::Lerp(Home, Hand.SlapWind, FMath::SmoothStep(0.0, 1.0, AtS / FMath::Max(WindS, UE_KINDA_SMALL_NUMBER)));
+		}
+		else if (AtS < WindS + StrikeS)
+		{
+			Location = FMath::Lerp(Hand.SlapWind, Hand.SlapEnd, (AtS - WindS) / FMath::Max(StrikeS, UE_KINDA_SMALL_NUMBER));
+		}
+		else if (AtS < WindS + StrikeS + BackS)
+		{
+			Location = FMath::Lerp(Hand.SlapEnd, Home, FMath::SmoothStep(0.0, 1.0, (AtS - WindS - StrikeS) / FMath::Max(BackS, UE_KINDA_SMALL_NUMBER)));
+		}
+		else
+		{
+			Location = Home;
+			Hand.bSlapping = false;
+		}
+		bOpen = true;
+	}
 	// The target's own velocity, which includes the camera's: a hand should keep up with a moving player.
 	Hand.Target.Velocity = bContinuous && Hand.bHasTarget && DeltaTime > 0.0f ? (Location - Hand.Target.Location) / DeltaTime : FVector::ZeroVector;
 	Hand.Target.Location = Location;
 	Hand.Target.Rotation = Anchor.GetRotation();
-	// A desktop hand is a fist, and goes straight ahead as a punch does, unless the player holds the hands open.
-	Hand.Target.Grip = bHandsOpen ? 0.0f : 1.0f;
+	// A desktop fist goes straight ahead as a punch does, unless the player holds the hands open; a slapping hand is open (its flat
+	// faces look to the sides, the way it swings).
+	Hand.Target.Grip = bOpen ? 0.0f : 1.0f;
 	Hand.bHasTarget = true;
 }
 

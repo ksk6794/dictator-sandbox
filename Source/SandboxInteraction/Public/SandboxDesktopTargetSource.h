@@ -7,8 +7,8 @@
 /**
  * The desktop's hands: two targets held in front of the camera. A hand rests below and beside the line of
  * sight; while its button is held its target travels to a point straight ahead, at a set speed, and comes
- * back when the button is let go. The hands are fists unless they are opened (SetHandsOpen). Strike verbs with
- * a wind-up come in M4.
+ * back when the button is let go. The hands are fists unless they are opened (SetHandsOpen). The right hand
+ * also slaps (Slap): open, drawn out to the side of a point and swung across through it.
  *
  * The pawn calls Update once per simulated frame with the camera's pose; the rig then asks for the targets.
  */
@@ -54,6 +54,14 @@ public:
 	}
 	static FTransform FootRestPose(const FTransform& Anchor, const FSandboxToolTuning& Tools);
 
+	/**
+	 * The desktop's slap (M4's verb table; window 8): the right hand, open, out to the side of a point of the world (tools.slap.side_cm
+	 * from it at its height, to the anchor's right), swung across through it and tools.slap.through_cm beyond, and back to its rest. A
+	 * slap under way is not asked again; it begins with the next Update, and the hand's own reach is put back to rest by it.
+	 */
+	void Slap(const FVector& WorldPoint);
+	bool IsSlapping() const { return Right.bSlapping || Right.bSlapAsked; }
+
 private:
 	struct FHand
 	{
@@ -61,6 +69,13 @@ private:
 		double Reach = 0.0;
 		FSandboxEffectorTarget Target;
 		bool bHasTarget = false;
+		/** A slap asked for and where, and one under way: where it winds up and where it ends, and its time so far. */
+		bool bSlapAsked = false;
+		FVector SlapPoint = FVector::ZeroVector;
+		bool bSlapping = false;
+		FVector SlapWind = FVector::ZeroVector;
+		FVector SlapEnd = FVector::ZeroVector;
+		double SlapS = 0.0;
 	};
 
 	void UpdateHand(FHand& Hand, bool bLeft, bool bReach, const FTransform& Anchor, const FSandboxToolTuning& Tools, double ReachCm, float DeltaTime, bool bContinuous);

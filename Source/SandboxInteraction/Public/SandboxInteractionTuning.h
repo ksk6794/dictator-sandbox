@@ -184,6 +184,17 @@ struct FSandboxToolTuning
 	/** A desktop fist that is sent at something the camera aims at goes this far through it, cm (an open hand reaches as far as the wheel has set). */
 	double HandThroughCm = 0.0;
 	/**
+	 * The desktop's slap (M4's verb table; the Z key): the right hand, open, is drawn out to the side of the point aimed at, SlapSideCm
+	 * from it at its height, at SlapWindupSpeedMps, swung across through it and SlapThroughCm beyond at SlapSpeedMps, and goes back to
+	 * its rest at the hands' reach speed. The open hand's flat faces look sideways, the way it swings.
+	 */
+	double SlapSideCm = 0.0;
+	double SlapThroughCm = 0.0;
+	double SlapSpeedMps = 0.0;
+	double SlapWindupSpeedMps = 0.0;
+	/** The slap's line goes this far into what is aimed at, along the line of sight, cm: across the surface itself it only brushes it. */
+	double SlapDepthCm = 0.0;
+	/**
 	 * The desktop's kick. The foot rests below the camera (forward, to the right and down from it, the camera
 	 * taken as level), and a kick takes it in a straight line to KickThroughCm beyond the point that is aimed
 	 * at, at KickSpeedMps, and back. KickReachCm is as far as a kick goes from where the foot rests: a point

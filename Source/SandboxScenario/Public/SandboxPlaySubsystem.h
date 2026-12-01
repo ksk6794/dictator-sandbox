@@ -143,6 +143,11 @@ private:
 	double KickImpulseBeforeNs = 0.0;
 	int32 KickHitsBefore = 0;
 	double KickImpulseNs = 0.0;
+	/** And the desktop's slap before it (window 8): the open right hand reached the character's head and it told of a hit. */
+	bool bSlapLanded = false;
+	double SlapImpulseBeforeNs = 0.0;
+	int32 SlapHitsBefore = 0;
+	double SlapImpulseNs = 0.0;
 	int32 DemoFrame = 0;
 
 	/** -PlayDemoWalk: the headset that stands in for a real one, where the session put the player, and what the walk did. */

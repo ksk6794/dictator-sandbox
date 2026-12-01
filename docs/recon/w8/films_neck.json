@@ -1,0 +1,6 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_neck_slap", "file": "Scenarios/head_slap_cheek_turns.json", "around": 2.95, "span": 1.6, "every": 0.02, "camera": "0,200,150;0,0,145",
+  "tune_b": "tone.upright_only=1,tone.standing.neck=1,tone.relaxed.neck.stiffness=0.6", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
+ {"name": "w8_neck_head30", "file": "Scenarios/hit_head_30_stands.json", "around": 2.95, "span": 1.6, "every": 0.02, "camera": "0,200,150;0,0,145",
+  "tune_b": "tone.upright_only=1,tone.standing.neck=1,tone.relaxed.neck.stiffness=0.6", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"}
+]}

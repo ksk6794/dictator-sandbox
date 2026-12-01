@@ -1,4 +1,4 @@
-# Opens a scenario's scene as an interactive session: the desktop pawn with its hands and tools.
+﻿# Opens a scenario's scene as an interactive session: the desktop pawn with its hands and tools.
 #   powershell -ExecutionPolicy Bypass -File Tools\play.ps1                 the test room with the standing NPC
 #   ... -Name hit_chest_200_falls   any scenario: its map, body and camera are used, its events are not
 #   ... -File <path>                a scenario file from anywhere
@@ -191,7 +191,7 @@ if ($Demo) {
     $errors = @(Get-LogErrors $logFile | Where-Object { $_ -match 'LogSandbox' })
     if ($Grab) {
         $held = $result.grab
-        $told = "took hold $($held.held), lost what it held when the character was put back $($held.lost_on_reset), took hold of the new one $($held.held_again), let go $($held.let_go); $($held.grabs) grab(s), $($held.grabs_lost) lost, $($held.grab_slips) slipped, the joint carried $([Math]::Round([double]$held.max_grab_force_n)) N at most, the hand went $([Math]::Round([double]$held.max_speed_mps, 1)) m/s at most; the kick landed $($held.kick_landed) ($([Math]::Round([double]$held.kick_impulse_ns)) N*s from the foot after the key, and a hit told by the character); the character ends $($held.character_state_at_end)"
+        $told = "took hold $($held.held), lost what it held when the character was put back $($held.lost_on_reset), took hold of the new one $($held.held_again), let go $($held.let_go); $($held.grabs) grab(s), $($held.grabs_lost) lost, $($held.grab_slips) slipped, the joint carried $([Math]::Round([double]$held.max_grab_force_n)) N at most, the hand went $([Math]::Round([double]$held.max_speed_mps, 1)) m/s at most; the slap landed $($held.slap_landed) ($([Math]::Round([double]$held.slap_impulse_ns, 1)) N*s from the open hand after the key); the kick landed $($held.kick_landed) ($([Math]::Round([double]$held.kick_impulse_ns)) N*s from the foot after the key, and a hit told by the character); the character ends $($held.character_state_at_end)"
         if (-not $result.pass -or $errors.Count -gt 0) {
             Stop-Play 1 "PLAY GRAB FAILED on '$Name': $told" @($errors | ForEach-Object { "  log: $_" })
         }

@@ -93,6 +93,10 @@ public:
 	void SetSecondary(bool bDown);
 	/** The desktop's kick (the F key): the foot goes to what the camera aims at, or straight ahead, and back. */
 	void Kick();
+	/** The desktop's slap (the Z key; window 8): the right hand, open, swung across what the camera aims at, from its side. */
+	void Slap();
+	/** The desktop's push (the X key held; window 8): both hands open and reach to what the camera aims at, as G with both buttons. */
+	void SetPush(bool bDown) { bPushDown = bDown; }
 	/** The headset's kick (tools.headset.kick, the left controller's Y): the foot goes to what the head looks at, or straight ahead, and back. */
 	void KickInHeadset();
 	/** The anchor the headset's foot rests under: the head moved so that the foot rests headset.kick_rest_forward_cm ahead of it. */
@@ -241,6 +245,8 @@ private:
 	void OnLook(const FInputActionValue& Value);
 	void OnWheel(const FInputActionValue& Value);
 	void OnFast(const FInputActionValue& Value);
+	void OnPushDown() { SetPush(true); }
+	void OnPushUp() { SetPush(false); }
 	void OnOpenHandsDown() { SetHandsOpen(true); }
 	void OnOpenHandsUp() { SetHandsOpen(false); }
 	void OnPrimaryDown() { SetPrimary(true); }
@@ -344,6 +350,7 @@ private:
 	bool bPrimaryDown = false;
 	bool bSecondaryDown = false;
 	bool bHandsOpen = false;
+	bool bPushDown = false;
 	double ImpulseNs = 0.0;
 	double ReachCm = 0.0;
 	/** Drag handle: how far along the line of sight the held point is pulled to, and where that was last frame. */

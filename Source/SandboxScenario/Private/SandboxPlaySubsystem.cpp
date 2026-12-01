@@ -844,11 +844,46 @@ void USandboxPlaySubsystem::TickDemo()
 			bGrabLetGo = Hand && !Hand->IsGrabbing();
 			Player->SetHandsOpen(false);
 			break;
-		// And the desktop's kick, at what the camera looks at: from the same place, looking down at the thighs.
+		// The desktop's slap (window 8, the Z key): the open right hand swung across the head the camera looks at, from its right.
+		case 462:
+			// A standing character to slap (the pulls of the grab leave it down by now).
+			Player->RequestReset();
+			break;
+		case 470:
+			Player->SetView(Chest + FVector(0.0, 85.0, 26.0), FRotator(0.0, -90.0, 0.0));
+			break;
 		case 480:
+		{
+			const USandboxEffectorComponent* SlapHand = Rig ? Rig->FindEffector(SandboxEffectors::HandRight) : nullptr;
+			const USandboxBodyController* Slapped = Character ? Character->GetController() : nullptr;
+			SlapImpulseBeforeNs = SlapHand ? SlapHand->GetStats().ContactImpulseNs : 0.0;
+			SlapHitsBefore = 0;
+			for (const FSandboxBodyEvent& Event : Slapped ? Slapped->GetEvents() : TArray<FSandboxBodyEvent>())
+			{
+				SlapHitsBefore += Event.Type == ESandboxBodyEventType::Hit ? 1 : 0;
+			}
+			Player->Slap();
+			break;
+		}
+		case 520:
+		{
+			// Landed: the hand delivered something after the key, the character told of a hit, and the hand is open or home.
+			const USandboxEffectorComponent* SlapHand = Rig ? Rig->FindEffector(SandboxEffectors::HandRight) : nullptr;
+			const USandboxBodyController* Slapped = Character ? Character->GetController() : nullptr;
+			int32 Hits = 0;
+			for (const FSandboxBodyEvent& Event : Slapped ? Slapped->GetEvents() : TArray<FSandboxBodyEvent>())
+			{
+				Hits += Event.Type == ESandboxBodyEventType::Hit ? 1 : 0;
+			}
+			SlapImpulseNs = SlapHand ? SlapHand->GetStats().ContactImpulseNs - SlapImpulseBeforeNs : 0.0;
+			bSlapLanded = SlapImpulseNs > 1.0 && Hits > SlapHitsBefore;
+			break;
+		}
+		// And the desktop's kick, at what the camera looks at: from the same place, looking down at the thighs.
+		case 530:
 			Player->SetView(Chest + FVector(0.0, 85.0, 0.0), FRotator(-35.0, -90.0, 0.0));
 			break;
-		case 510:
+		case 560:
 		{
 			const USandboxEffectorComponent* Foot = Rig ? Rig->FindEffector(SandboxEffectors::FootRight) : nullptr;
 			const USandboxBodyController* Kicked = Character ? Character->GetController() : nullptr;
@@ -861,7 +896,7 @@ void USandboxPlaySubsystem::TickDemo()
 			Player->Kick();
 			break;
 		}
-		case 570:
+		case 620:
 		{
 			// Landed: the foot delivered something after the key, and the character told of a hit of its own.
 			const USandboxEffectorComponent* Foot = Rig ? Rig->FindEffector(SandboxEffectors::FootRight) : nullptr;
@@ -875,14 +910,14 @@ void USandboxPlaySubsystem::TickDemo()
 			bKickLanded = KickImpulseNs > 10.0 && Hits > KickHitsBefore;
 			break;
 		}
-		case 595:
+		case 645:
 		{
 			// And the foot is home again, without having been put there: it came back at the kick's speed.
 			const USandboxEffectorComponent* Foot = Rig ? Rig->FindEffector(SandboxEffectors::FootRight) : nullptr;
 			bKickLanded = bKickLanded && Foot && Foot->GetGapCm() < 5.0 && Foot->GetStats().Snaps == 0;
 			break;
 		}
-		case 600:
+		case 650:
 			FinishDemo();
 			return;
 		default:
@@ -1154,13 +1189,15 @@ void USandboxPlaySubsystem::FinishDemo()
 	}
 	if (bDemoGrab)
 	{
-		bPass = bGrabHeld && bGrabLostOnReset && bGrabHeldAgain && bGrabLetGo && bKickLanded;
+		bPass = bGrabHeld && bGrabLostOnReset && bGrabHeldAgain && bGrabLetGo && bKickLanded && bSlapLanded;
 		const TSharedRef<FJsonObject> Grab = MakeShared<FJsonObject>();
 		Grab->SetBoolField(TEXT("held"), bGrabHeld);
 		Grab->SetBoolField(TEXT("lost_on_reset"), bGrabLostOnReset);
 		Grab->SetBoolField(TEXT("held_again"), bGrabHeldAgain);
 		Grab->SetBoolField(TEXT("let_go"), bGrabLetGo);
 		Grab->SetBoolField(TEXT("kick_landed"), bKickLanded);
+		Grab->SetBoolField(TEXT("slap_landed"), bSlapLanded);
+		Grab->SetNumberField(TEXT("slap_impulse_ns"), SlapImpulseNs);
 		const ASandboxEffectorRig* Rig = Pawn.IsValid() ? Pawn->GetRig() : nullptr;
 		if (const USandboxEffectorComponent* Foot = Rig ? Rig->FindEffector(SandboxEffectors::FootRight) : nullptr)
 		{

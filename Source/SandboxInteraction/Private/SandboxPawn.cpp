@@ -304,9 +304,9 @@ void ASandboxPawn::Tick(float DeltaTime)
 			// A take begins with this frame: a kick under way does not go on into it, and the foot is made at its rest.
 			HandSource->StopKick();
 		}
-		HandSource->SetHandsOpen(bHands && bHandsOpen);
+		HandSource->SetHandsOpen(bHands && (bHandsOpen || bPushDown));
 		HandSource->SetFootRestStrength(Tuning.Foot.MaxForceN > 0.0 ? Tuning.Tools.KickRestForceN / Tuning.Foot.MaxForceN : 1.0);
-		HandSource->Update(HandAnchor, bHands && bSecondaryDown, bHands && bPrimaryDown, Tuning.Tools, ReachCm, DeltaTime, bSteppedLastFrame);
+		HandSource->Update(HandAnchor, bHands && (bSecondaryDown || bPushDown), bHands && (bPrimaryDown || bPushDown), Tuning.Tools, ReachCm, DeltaTime, bSteppedLastFrame);
 		RemakeHandsForTake();
 		// R10, step 1: the camera is the player's head on the desktop; a recording keeps it.
 		Rig->SetViewer(GetHeadLocation());
@@ -717,6 +717,29 @@ void ASandboxPawn::Kick()
 		LastAction = TEXT("kick ahead");
 	}
 	HandSource->Kick(Point);
+}
+
+void ASandboxPawn::Slap()
+{
+	// The desktop's slap: at what the camera aims at, or straight ahead at the hands' reach; with the hands tool only.
+	if (!HandSource || Tool != ESandboxTool::Hands || HandSource->IsSlapping())
+	{
+		return;
+	}
+	FHitResult Hit;
+	FVector Point;
+	if (!bCameraDetached && TraceAim(Hit))
+	{
+		// A little way into what is aimed at: a line across its surface only brushes it.
+		Point = Hit.ImpactPoint + (Hit.ImpactPoint - Hit.TraceStart).GetSafeNormal() * Tuning.Tools.SlapDepthCm;
+		LastAction = FString::Printf(TEXT("slap at %s"), !Hit.BoneName.IsNone() ? *Hit.BoneName.ToString() : TEXT("what is aimed at"));
+	}
+	else
+	{
+		Point = HandAnchor.GetLocation() + HandAnchor.GetRotation().GetForwardVector() * ReachCm;
+		LastAction = TEXT("slap ahead");
+	}
+	HandSource->Slap(Point);
 }
 
 FTransform ASandboxPawn::HeadsetFootAnchor(const FTransform& Head) const
@@ -1156,7 +1179,7 @@ void ASandboxPawn::GetHudLines(TArray<FString>& OutLines) const
 	{
 		ExtraHudLines(OutLines);
 	}
-	OutLines.Add(TEXT("1 2 3 tool | buttons use | G open hands | F kick | wheel adjust | P pause | O step | T slow | R reset | C free camera | V overlays | K record | N new take | U get up | J stop | H give hand | Esc quit"));
+	OutLines.Add(TEXT("1 2 3 tool | buttons use | G open hands | Z slap | X push | F kick | wheel adjust | P pause | O step | T slow | R reset | C free camera | V overlays | K record | N new take | U get up | J stop | H give hand | Esc quit"));
 }
 
 void ASandboxPawn::OnMove(const FInputActionValue& Value)
@@ -1264,6 +1287,10 @@ void ASandboxPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 	Input->BindAction(Secondary, ETriggerEvent::Started, this, &ASandboxPawn::OnSecondaryDown);
 	Input->BindAction(Secondary, ETriggerEvent::Completed, this, &ASandboxPawn::OnSecondaryUp);
 	Input->BindAction(MakeKey(TEXT("Kick"), EKeys::F), ETriggerEvent::Started, this, &ASandboxPawn::Kick);
+	Input->BindAction(MakeKey(TEXT("Slap"), EKeys::Z), ETriggerEvent::Started, this, &ASandboxPawn::Slap);
+	UInputAction* Push = MakeKey(TEXT("Push"), EKeys::X);
+	Input->BindAction(Push, ETriggerEvent::Started, this, &ASandboxPawn::OnPushDown);
+	Input->BindAction(Push, ETriggerEvent::Completed, this, &ASandboxPawn::OnPushUp);
 	UInputAction* OpenHands = MakeKey(TEXT("OpenHands"), EKeys::G);
 	Input->BindAction(OpenHands, ETriggerEvent::Started, this, &ASandboxPawn::OnOpenHandsDown);
 	Input->BindAction(OpenHands, ETriggerEvent::Completed, this, &ASandboxPawn::OnOpenHandsUp);
