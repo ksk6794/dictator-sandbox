@@ -1146,6 +1146,37 @@ private:
 	 * makes a standing body flinch.
 	 */
 	void FeelFrame(double DeltaTime);
+	/**
+	 * Decision 199 (reactions.hit_by_speed): the simulated things near the body as the coming step begins, with their velocities then
+	 * (a contact's own report comes after the solve, when a fist that struck moves with what it struck); and of what was felt since
+	 * the last tick, the impulses' sizes summed and the part of them brought by something coming at the body too slowly to strike it.
+	 */
+	struct FComingThing
+	{
+		TWeakObjectPtr<const UPrimitiveComponent> Component;
+		FVector VelocityCmS = FVector::ZeroVector;
+		FVector AngularRadS = FVector::ZeroVector;
+		FVector ComCm = FVector::ZeroVector;
+	};
+	TArray<FComingThing> ComingThings;
+	/**
+	 * One contact with a thing, judged by how fast it came as it began: a fist that lands is a hit for the flinch's window after it
+	 * landed, though it moves with what it struck from its second frame on; after that window what it brings is judged frame by frame.
+	 */
+	struct FComingContact
+	{
+		TWeakObjectPtr<const UPrimitiveComponent> Component;
+		double StartS = 0.0;
+		double LastS = 0.0;
+		double StartShare = 1.0;
+	};
+	TArray<FComingContact> ComingContacts;
+	double FrameSizeNs = 0.0;
+	double FrameSlowNs = 0.0;
+	/** Notes the things near the body and their velocities (a scene query: read only). */
+	void SeeComingThings();
+	/** The share of a contact with Other at PointCm, pushing the body along Dir, that is a hit by the speed Other came at it: 1 if not noted. */
+	double HitShareBySpeed(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const;
 	/** Felt since the last tick: the impulses' sum, N*s; their moment about the support's height, horizontal part times height, N*s*cm; the body felt most. */
 	FVector FrameImpulseNs = FVector::ZeroVector;
 	FVector2D FrameMomentNsCm = FVector2D::ZeroVector;

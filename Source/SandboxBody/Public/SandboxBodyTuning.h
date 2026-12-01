@@ -648,6 +648,17 @@ struct FSandboxReactionTuning
 	/** Above 0.5 a hold is felt as a held push is: the body leans into it, steps for it and, while getting up, is pressed by it. */
 	double HoldFelt = 0.0;
 	double ThingSupportMaxUpMps = 0.0;
+	/**
+	 * Decision 199 (1 or 0): a hit is judged by the speed of what comes at the body. Of a contact with a simulated thing, the share
+	 * of its impulse that the thing brought coming at the body slower than HitNoneMps (its velocity as the step began, along the
+	 * push it gives) is a press and no hit; from HitFullMps it is all hit, graded between. A body that runs into a still hand, or a
+	 * thing that rests on it, is pressed and not struck. What the thing's speed is not known of (a scripted impulse, a thing that
+	 * was not within HitSeenMarginCm of the body's bounds as the step began) is all hit, as before.
+	 */
+	double HitBySpeed = 0.0;
+	double HitNoneMps = 0.0;
+	double HitFullMps = 0.0;
+	double HitSeenMarginCm = 0.0;
 };
 
 /**

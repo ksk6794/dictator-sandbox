@@ -472,6 +472,10 @@ namespace
 		Visitor(FString(TEXT("reactions.thing_support")), Tuning.Reactions.ThingSupport);
 		Visitor(FString(TEXT("reactions.hold_felt")), Tuning.Reactions.HoldFelt);
 		Visitor(FString(TEXT("reactions.thing_support_max_up_mps")), Tuning.Reactions.ThingSupportMaxUpMps);
+		Visitor(FString(TEXT("reactions.hit_by_speed")), Tuning.Reactions.HitBySpeed);
+		Visitor(FString(TEXT("reactions.hit_none_mps")), Tuning.Reactions.HitNoneMps);
+		Visitor(FString(TEXT("reactions.hit_full_mps")), Tuning.Reactions.HitFullMps);
+		Visitor(FString(TEXT("reactions.hit_seen_margin_cm")), Tuning.Reactions.HitSeenMarginCm);
 		Visitor(FString(TEXT("poses.blend_s")), Tuning.Poses.BlendS);
 		const auto Pose = [&Visitor](const TCHAR* Name, auto& Values)
 		{
@@ -1443,6 +1447,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Reactions.ThingSupport, 1.0, TEXT("reactions"), TEXT("thing_support"), OutError) ||
 		!CheckRange(Reactions.HoldFelt, 1.0, TEXT("reactions"), TEXT("hold_felt"), OutError) ||
 		!CheckRange(Reactions.ThingSupportMaxUpMps, 100.0, TEXT("reactions"), TEXT("thing_support_max_up_mps"), OutError) ||
+		!CheckRange(Reactions.HitBySpeed, 1.0, TEXT("reactions"), TEXT("hit_by_speed"), OutError) ||
+		!CheckRange(Reactions.HitNoneMps, 20.0, TEXT("reactions"), TEXT("hit_none_mps"), OutError) ||
+		!CheckRange(Reactions.HitFullMps, 20.0, TEXT("reactions"), TEXT("hit_full_mps"), OutError) ||
+		!CheckRange(Reactions.HitSeenMarginCm, 500.0, TEXT("reactions"), TEXT("hit_seen_margin_cm"), OutError) ||
 		!CheckRange(Reactions.FlinchWeakening, 1.0, TEXT("reactions"), TEXT("flinch_weakening"), OutError) ||
 		!CheckRange(Reactions.FlinchRecoveryS, 10.0, TEXT("reactions"), TEXT("flinch_recovery_s"), OutError))
 	{

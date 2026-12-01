@@ -5,6 +5,7 @@
 #include "Animation/AnimSequence.h"
 #include "AnimationRuntime.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
@@ -7876,6 +7877,27 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 		}
 		return;
 	}
+	// Decision 199 (reactions.hit_by_speed): what of this contact the thing brought coming at the body too slowly to strike it is a press.
+	if (Tuning.Reactions.HitBySpeed > 0.5 && SizeNs > 0.0)
+	{
+		const double ShareNow = HitShareBySpeed(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
+		// One contact, by how it began: within the flinch's window after it began, the speed it came at then holds.
+		FComingContact* Contact = ComingContacts.FindByPredicate([OtherComponent](const FComingContact& Seen) { return Seen.Component.Get() == OtherComponent; });
+		if (!Contact)
+		{
+			Contact = &ComingContacts.AddDefaulted_GetRef();
+			Contact->Component = OtherComponent;
+			Contact->LastS = -1.0e9;
+		}
+		if (ElapsedS - Contact->LastS > Tuning.Thresholds.FlinchWindowS)
+		{
+			Contact->StartS = ElapsedS;
+			Contact->StartShare = ShareNow;
+		}
+		Contact->LastS = ElapsedS;
+		const double Share = ElapsedS - Contact->StartS <= Tuning.Thresholds.FlinchWindowS ? FMath::Max(Contact->StartShare, ShareNow) : ShareNow;
+		FrameSlowNs += SizeNs * (1.0 - Share);
+	}
 	ContactImpulseNs += ImpulseNs.Size();
 	++ContactReports;
 	FeelImpulse(Hit.MyBoneName, ImpulseNs, Hit.ImpactPoint);
@@ -7884,6 +7906,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 void USandboxBodyController::FeelImpulse(FName Bone, const FVector& ImpulseNs, const FVector& PointCm)
 {
 	FrameImpulseNs += ImpulseNs;
+	FrameSizeNs += ImpulseNs.Size();
 	FrameMomentNsCm += FVector2D(ImpulseNs.X, ImpulseNs.Y) * (PointCm.Z - LastSupportHeightCm);
 	if (ImpulseNs.Size() > FrameBoneImpulseNs)
 	{
@@ -8036,7 +8059,13 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 
 	// The hit: what this frame brought beyond the pressure felt so far. A blow is all hit; a hand that keeps
 	// pressing is hit only while its force rises, and its pressure alone makes nobody flinch.
-	const FVector HitNs = Felt - PressureN * DeltaTime;
+	FVector HitNs = Felt - PressureN * DeltaTime;
+	// Decision 199 (reactions.hit_by_speed): of it only the share that came at the body fast enough to strike is a hit; the rest is a
+	// press (it stays in what is felt, the pressure and the press that holds a get-up back).
+	if (Tuning.Reactions.HitBySpeed > 0.5 && FrameSizeNs > 0.0 && FrameSlowNs > 0.0)
+	{
+		HitNs *= FMath::Clamp(1.0 - FrameSlowNs / FrameSizeNs, 0.0, 1.0);
+	}
 	// A blow: a frame that by itself brings what makes a standing body flinch.
 	const bool bBlowFrame = !Felt.IsZero() && HitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitNs | Felt) > 0.0;
 	if (!Felt.IsZero())
@@ -8703,9 +8732,66 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 	}
 
 	FrameImpulseNs = FVector::ZeroVector;
+	FrameSizeNs = 0.0;
+	FrameSlowNs = 0.0;
 	FrameMomentNsCm = FVector2D::ZeroVector;
 	FrameBone = NAME_None;
 	FrameBoneImpulseNs = 0.0;
+}
+
+void USandboxBodyController::SeeComingThings()
+{
+	ComingThings.Reset();
+	// (Contacts over are forgotten: a new one with the same thing begins anew in any case.)
+	ComingContacts.RemoveAll([this](const FComingContact& Contact)
+	{
+		return !Contact.Component.IsValid() || ElapsedS - Contact.LastS > Tuning.Thresholds.FlinchWindowS;
+	});
+	UWorld* World = GetWorld();
+	if (!World || !Mesh)
+	{
+		return;
+	}
+	const FBoxSphereBounds Bounds = Mesh->Bounds;
+	TArray<FOverlapResult> Overlaps;
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SandboxComingThings), false);
+	QueryParams.AddIgnoredComponent(static_cast<const UPrimitiveComponent*>(Mesh));
+	World->OverlapMultiByObjectType(Overlaps, Bounds.Origin, FQuat::Identity, FCollisionObjectQueryParams(FCollisionObjectQueryParams::InitType::AllDynamicObjects),
+		FCollisionShape::MakeSphere(Bounds.SphereRadius + Tuning.Reactions.HitSeenMarginCm), QueryParams);
+	for (const FOverlapResult& Overlap : Overlaps)
+	{
+		const UPrimitiveComponent* Component = Overlap.GetComponent();
+		if (!Component || Component == Mesh || !Component->IsSimulatingPhysics() ||
+			ComingThings.ContainsByPredicate([Component](const FComingThing& Thing) { return Thing.Component.Get() == Component; }))
+		{
+			continue;
+		}
+		const FBodyInstance* Body = Component->GetBodyInstance();
+		if (!Body || !Body->IsValidBodyInstance())
+		{
+			continue;
+		}
+		FComingThing& Thing = ComingThings.AddDefaulted_GetRef();
+		Thing.Component = Component;
+		Thing.VelocityCmS = Body->GetUnrealWorldVelocity();
+		Thing.AngularRadS = Body->GetUnrealWorldAngularVelocityInRadians();
+		Thing.ComCm = Body->GetCOMPosition();
+	}
+}
+
+double USandboxBodyController::HitShareBySpeed(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const
+{
+	const FComingThing* Thing = ComingThings.FindByPredicate([Other](const FComingThing& Seen) { return Seen.Component.Get() == Other; });
+	if (!Thing)
+	{
+		return 1.0;
+	}
+	// Its velocity at the point of contact as the step began, along the push it gives the body: how fast it came at it.
+	const FVector AtPoint = Thing->VelocityCmS + FVector::CrossProduct(Thing->AngularRadS, PointCm - Thing->ComCm);
+	const double ComesMps = FVector::DotProduct(AtPoint, Dir) * 0.01;
+	const double NoneMps = Tuning.Reactions.HitNoneMps;
+	const double Span = Tuning.Reactions.HitFullMps - NoneMps;
+	return Span > 0.0 ? FMath::Clamp((ComesMps - NoneMps) / Span, 0.0, 1.0) : (ComesMps > NoneMps ? 1.0 : 0.0);
 }
 
 bool USandboxBodyController::IsFallReady() const
@@ -11835,6 +11921,16 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// What the body felt since the last tick: a hit may make it flinch, a held push makes it lean.
 	FeelFrame(DeltaTime);
+	// Decision 199 (reactions.hit_by_speed): the things near the body and how they move as the coming step begins (nothing at 0).
+	if (Tuning.Reactions.HitBySpeed > 0.5)
+	{
+		SeeComingThings();
+	}
+	else if (ComingThings.Num() > 0 || ComingContacts.Num() > 0)
+	{
+		ComingThings.Reset();
+		ComingContacts.Reset();
+	}
 	// R10's gate (behaviour.protect_held_leg): a leg struck waits in case a hand takes hold of it (nothing at all with the switch at 0).
 	if (bLegCoverPending || (Tuning.Behaviour.Protect > 0.5 && Tuning.Behaviour.ProtectHeldLeg > 0.5))
 	{
