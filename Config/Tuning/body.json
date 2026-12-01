@@ -267,7 +267,7 @@
     "catch_across": 0.3,
     "far_arm_forward": 0,
     "catch_surface": 0,
-    "catch_thing": 0,
+    "catch_thing": 1,
     "catch_thing_spread_cm": 18,
     "catch_surface_over_floor_cm": 20,
     "catch_surface_hand_cm": 9,
