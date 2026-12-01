@@ -1158,6 +1158,43 @@ struct FSandboxPerceptionTuning
 	double GuardSpreadCm = 0.0;
 	double GuardUpCm = 0.0;
 	double GuardPalmShare = 0.0;
+	/**
+	 * Decision 203 (decision 187: "better by the distance"): GuardGraded 1: both arms follow the nearest fist the body sees (a hand whose
+	 * grip is GuardFistGrip or more), by its gap to the face: from GuardReadyFarCm to GuardReadyNearCm the hands rise to ready before the
+	 * chest (GuardReadyForeCm ahead of it, GuardReadyUpCm up, GuardReadySpreadCm to each side), and from GuardFaceFarCm to GuardFaceNearCm
+	 * they go before the face (GuardFaceForeCm ahead of it, GuardFaceDownCm down, GuardFaceSpreadCm to each side), along the trunk's own
+	 * front, never toward the fist; up over GuardRiseS, down over GuardFallS; the palms turned toward the face by GuardGradedPalmShare and
+	 * the fingers loosely half closed by GuardGradedFistShare as the hands come before the face. The event guard (Guard, GuardBoth) does not
+	 * rise meanwhile. 0: none. cm, s.
+	 */
+	double GuardGraded = 0.0;
+	double GuardReadyFarCm = 0.0;
+	double GuardReadyNearCm = 0.0;
+	double GuardFaceFarCm = 0.0;
+	double GuardFaceNearCm = 0.0;
+	double GuardReadyForeCm = 0.0;
+	double GuardReadyUpCm = 0.0;
+	double GuardReadySpreadCm = 0.0;
+	double GuardFaceForeCm = 0.0;
+	double GuardFaceDownCm = 0.0;
+	double GuardFaceSpreadCm = 0.0;
+	double GuardRiseS = 0.0;
+	double GuardFallS = 0.0;
+	double GuardFistGrip = 0.0;
+	double GuardGradedPalmShare = 0.0;
+	double GuardGradedFistShare = 0.0;
+	/** The level below which an arm is not taken (and is let go). */
+	double GuardGradedStart = 0.0;
+	/** Where a hand hangs as the guard takes or lets go its arm: this share of the arm's length below the shoulder, so far ahead and out. cm. */
+	double GuardRestArmShare = 0.0;
+	double GuardRestForeCm = 0.0;
+	double GuardRestOutCm = 0.0;
+	/** 1: the hang kept where the hand was as the guard took the arm (pelvis frame); 0: from the shoulder down. */
+	double GuardRestKept = 0.0;
+	/** The way the elbow of a graded guard's arm goes, in the body's own frame: out, back and down. */
+	double GuardElbowOut = 0.0;
+	double GuardElbowBack = 0.0;
+	double GuardElbowDown = 0.0;
 };
 
 /** R10's behaviours ("behaviour.*", docs/recon/r10_plan.md): fear (step 4), staying down and lowering (step 5). Every switch 0: none. */

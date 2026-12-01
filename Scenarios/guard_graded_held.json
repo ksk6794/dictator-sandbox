@@ -1,0 +1,174 @@
+{
+  "name": "guard_graded_held",
+  "duration_s": 7.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "perception": true
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.guard_graded=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.gaze=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.anticipate=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune perception.guard=1"
+    },
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 2.5,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            0,
+            110,
+            155
+          ]
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            0,
+            110,
+            155
+          ]
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            0,
+            32,
+            155
+          ]
+        },
+        {
+          "t": 3.0,
+          "location_cm": [
+            0,
+            32,
+            155
+          ]
+        },
+        {
+          "t": 3.6,
+          "location_cm": [
+            0,
+            120,
+            150
+          ]
+        }
+      ]
+    },
+    {
+      "t": 3.25,
+      "type": "effector",
+      "effector": "hand_left",
+      "at_bone": "lowerarm_r",
+      "follow_bone_s": 0.5,
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            -40,
+            60,
+            20
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.4,
+          "location_cm": [
+            0,
+            0,
+            3
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            0,
+            0,
+            1
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.6,
+          "location_cm": [
+            0,
+            0,
+            1
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.7,
+          "location_cm": [
+            0,
+            0,
+            1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 2.2,
+          "location_cm": [
+            -40,
+            60,
+            20
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "end_state": "standing",
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 94.1
+      },
+      "control.perception.graded_ready_s": {
+        "min": 0.5
+      },
+      "control.perception.guard_arms_held": {
+        "min": 1
+      }
+    }
+  }
+}

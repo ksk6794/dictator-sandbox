@@ -1923,6 +1923,15 @@ void USandboxBodyController::UpdateFingers(double DeltaTime)
 			Goal[0] = 0.5;
 			Goal[1] = 0.5;
 		}
+		// Decision 203: a hand the graded guard holds before the face, loosely half closed (nothing at all while it does not).
+		if (GradedFace[Side] > 0.0 && !PalmRun[Side].bOn && State != ESandboxBodyState::Falling && !bCarries)
+		{
+			const double Closed = FMath::Clamp(Tuning.Perception.GuardGradedFistShare * GradedFace[Side], 0.0, 1.0);
+			Goal[0] = 1.0 - Closed;
+			Goal[1] = Closed;
+			Goal[2] = 0.0;
+			Goal[3] = 0.0;
+		}
 		// Toward it with a lag: no jump, whichever pose is asked for and however often that changes.
 		const bool bFirst = !bFingersSet;
 		const double Follow = bFirst || Fingers.BlendS <= 0.0 ? 1.0 : 1.0 - FMath::Exp(-3.0 * DeltaTime / Fingers.BlendS);
@@ -4986,6 +4995,11 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		if ((TableRun.bStepPlaced || TableRun.bStepReleasing) && TableRun.StepSide == Side)
 		{
 			LimbClaims.Ask(LegLimbs[Side], ESandboxLimbUser::Palm);
+		}
+		// Decision 203: the graded guard's arms.
+		if (bGradedPlaced[Side])
+		{
+			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Guard);
 		}
 	}
 	LimbClaims.EndTick(ElapsedS, DeltaTime);
@@ -10600,6 +10614,8 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 	TArray<FSeenTrack> Next;
 	Next.Reserve(Seen.Num());
 	bool bAnyInView = false;
+	// Decision 203 (perception.guard_graded): the nearest fist the body has noticed, its gap to the face (read only).
+	GradedFistGapCm = -1.0;
 	for (const FSandboxSeen& Thing : Seen)
 	{
 		if (Thing.Kind == ESandboxSeenKind::Viewer)
@@ -10618,6 +10634,12 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 			++PerceptionView.Noticed;
 		}
 		Track.bNoticed = Track.bNoticed || bNoticed;
+		if (Track.bNoticed && Thing.Kind == ESandboxSeenKind::Hand && Thing.Grip >= Look.GuardFistGrip)
+		{
+			const double FistGapCm = FMath::Max((Thing.LocationCm - Head->GetCOMPosition()).Size() - Look.HeadRadiusCm -
+				(Thing.RadiusCm > 0.0 ? Thing.RadiusCm : Look.ThingRadiusCm), 0.0);
+			GradedFistGapCm = GradedFistGapCm < 0.0 ? FistGapCm : FMath::Min(GradedFistGapCm, FistGapCm);
+		}
 		// A threat: closing on the head or the trunk fast, with little time left, or held near the face. Only what is noticed.
 		bool bThreat = false;
 		FSandboxThreatEvent Worst;
@@ -10663,7 +10685,7 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 			{
 				AddFear(Tuning.Behaviour.FearPerThreat, false);
 			}
-			if (Look.Guard > 0.5 && Worst.Part == Tuning.Rig.Head && (Worst.bNear || Worst.TimeToContactS >= Look.GuardTimeS) && GuardSide < 0 &&
+			if (Look.Guard > 0.5 && Look.GuardGraded <= 0.5 && Worst.Part == Tuning.Rig.Head && (Worst.bNear || Worst.TimeToContactS >= Look.GuardTimeS) && GuardSide < 0 &&
 				Look.Anticipate > 0.5 && AnticipateDueS < 0.0 && ElapsedS >= AnticipateUntilS)
 			{
 				// Only with an anticipation that falls due: the guard rises with it, or not at all (left over, it rose later for another threat).
@@ -11050,6 +11072,173 @@ void USandboxBodyController::StopGuard()
 	GuardSide = -1;
 	GuardOn = NAME_None;
 	bGuardPlaced = false;
+}
+
+bool USandboxBodyController::IsGradedArmFree(int32 Side) const
+{
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	const USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const int32 End = Animation ? Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]) : INDEX_NONE;
+	if (End == INDEX_NONE)
+	{
+		return false;
+	}
+	// Its own placement aside, nothing else places the arm (a hold of the face or the belly, a palm, a catch, a hand offered, the event
+	// guard, a palm on a tabletop, a hand that holds it, the protective pose), and the hand is not let go from another's hold.
+	const bool bOwn = bGradedPlaced[Side];
+	const bool bOthers = !bOwn && (Animation->GetLimbWeight(End) > 0.0 || Animation->GetLimbGoalWeight(End) > 0.0);
+	return !bOthers && !IsArmHeld(Side) && Side != FaceHoldSide && !bBellyHoldOn && !PalmRun[Side].bOn && !PalmRun[Side].bLetting &&
+		!bHoldReleasing[Side] && !(FallRun.bActive && FallRun.bCatching[Side]) && !(Offer.bActive && Offer.Side == Side) && GuardSide != Side &&
+		GuardSecond != Side && !TableRun.bPlaced[Side] && !TableRun.bReleasing[Side] && !bProtectPose;
+}
+
+void USandboxBodyController::UpdateGradedGuard(double DeltaTime)
+{
+	// Decision 203 (decision 187): "better by the distance: with a fist about 50 cm from the face the hands are as if ready, raised a little
+	// nearer the chest; with the fist close the hands are before the face, something like an opened, relaxed fist". Both arms, by the nearest
+	// fist's gap to the face, along the trunk's own front: the hands never go toward the fist (the event guard "reached its fingers forward").
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	const FSandboxPerceptionTuning& Look = Tuning.Perception;
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
+	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	if (!Animation || !Head || !Head->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance())
+	{
+		return;
+	}
+	const bool bOn = Look.GuardGraded > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside();
+	const double GapCm = GradedFistGapCm;
+	if (GapCm >= 0.0)
+	{
+		PerceptionView.GradedFistMinCm = PerceptionView.GradedFistMinCm < 0.0 ? GapCm : FMath::Min(PerceptionView.GradedFistMinCm, GapCm);
+	}
+	// Ready from far to near, before the face from its own far to near (1 nearer still).
+	const double ReadyWanted = bOn && GapCm >= 0.0 ? 1.0 - FMath::SmoothStep(Look.GuardReadyNearCm, Look.GuardReadyFarCm, GapCm) : 0.0;
+	const double FaceWanted = bOn && GapCm >= 0.0 ? 1.0 - FMath::SmoothStep(Look.GuardFaceNearCm, Look.GuardFaceFarCm, GapCm) : 0.0;
+	// The trunk's own ways: its front over the floor (across the line of the shoulders and the trunk's line: the hips' line, TrunkForward's,
+	// swung round in a step and turned the hands' targets over by 173 degrees), the world's up, and its left.
+	const FBodyInstance* Hips = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	FVector Front = Hips && Hips->IsValidBodyInstance() ? FVector::CrossProduct(Mesh->GetBoneLocation(FName(TEXT("upperarm_r"))) - Mesh->GetBoneLocation(FName(TEXT("upperarm_l"))),
+		Chest->GetUnrealWorldTransform().GetLocation() - Hips->GetUnrealWorldTransform().GetLocation()) : TrunkForward();
+	Front.Z = 0.0;
+	Front = Front.GetSafeNormal();
+	if (Front.IsNearlyZero())
+	{
+		return;
+	}
+	// (Unreal's axes: front cross up is the left, as the event guard has it.)
+	const FVector Left = FVector::CrossProduct(Front, FVector::UpVector).GetSafeNormal();
+	SetPalmAxes();
+	bool bReady = false;
+	bool bFace = false;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]);
+		if (End == INDEX_NONE)
+		{
+			continue;
+		}
+		if (bGradedReleasing[Side])
+		{
+			// Being let go: forgotten once its weight has gone (unless another user has placed the arm since: its settings are that user's).
+			if (Animation->GetLimbWeight(End) <= 0.0 || Animation->GetLimbGoalWeight(End) > 0.0)
+			{
+				if (Animation->GetLimbGoalWeight(End) <= 0.0)
+				{
+					Animation->ClearLimbSettings(End);
+				}
+				bGradedReleasing[Side] = false;
+			}
+			continue;
+		}
+		// An arm that something else has taken is that user's from this tick: its levels go to nothing, its limb is not touched.
+		if (!IsGradedArmFree(Side))
+		{
+			GradedReady[Side] = 0.0;
+			GradedFace[Side] = 0.0;
+			if (bGradedPlaced[Side])
+			{
+				bGradedPlaced[Side] = false;
+				++PerceptionView.GuardArmsHeld;
+			}
+			continue;
+		}
+		// Up quickly, down slowly, never in one step.
+		const auto Ease = [&](double& Level, double Wanted)
+		{
+			const double TimeS = Wanted > Level ? Look.GuardRiseS : Look.GuardFallS;
+			Level += (Wanted - Level) * (TimeS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / TimeS) : 1.0);
+			Level = FMath::Clamp(Level, 0.0, 1.0);
+		};
+		Ease(GradedReady[Side], ReadyWanted);
+		Ease(GradedFace[Side], FaceWanted);
+		const double Weight = FMath::Max(GradedReady[Side], GradedFace[Side]);
+		const double Out = Side == 0 ? 1.0 : -1.0;
+		const FVector ReadyPoint = Chest->GetCOMPosition() + Front * Look.GuardReadyForeCm + FVector::UpVector * Look.GuardReadyUpCm + Left * (Out * Look.GuardReadySpreadCm);
+		// Before the face: at the face's height, but ahead of the chest, not of the head (a head thrown back by a blow put the point above and
+		// behind the shoulder, and the upper arm's target turned over by 173 degrees).
+		const FVector ChestAt = Chest->GetCOMPosition();
+		const FVector FacePoint = FVector(ChestAt.X, ChestAt.Y, Head->GetCOMPosition().Z) + Front * Look.GuardFaceForeCm - FVector::UpVector * Look.GuardFaceDownCm +
+			Left * (Out * Look.GuardFaceSpreadCm);
+		// The hand rises from where it hangs (kept in the chest's frame from the moment the guard took the arm) toward the ready point and
+		// on before the face, the placement whole: weighted in part between the hanging arm and the raised one, the arm swung forward and
+		// out first, "reaching" again.
+		if (!bGradedPlaced[Side] && Weight > Look.GuardGradedStart)
+		{
+			const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[Side]);
+			const FVector HandAt = HandBody && HandBody->IsValidBodyInstance() ? HandBody->GetUnrealWorldTransform().GetLocation() : ReadyPoint;
+			const FBodyInstance* HipsAt = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+			GradedRestLocal[Side] = (HipsAt && HipsAt->IsValidBodyInstance() ? HipsAt->GetUnrealWorldTransform() : Chest->GetUnrealWorldTransform()).InverseTransformPositionNoScale(HandAt);
+			PlaceArm(Hands[Side], HandAt, 1.0, Look.GuardRiseS, /*bElbowDown*/ true);
+			// The elbow back, down and a little out, across the line to the hand wherever it is: the guard's "down" lies along that line for a
+			// hand that hangs below its shoulder, the bend was undefined, and the lowered hand was thrown out to the side.
+			Animation->SetLimbBend(End, FVector(Side == 0 ? Look.GuardElbowOut : -Look.GuardElbowOut, -Look.GuardElbowBack, -Look.GuardElbowDown).GetSafeNormal(),
+				FVector::XAxisVector, /*bEaseTwice*/ true);
+			FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
+			bGradedPlaced[Side] = true;
+			GradedPointCm[Side] = HandAt;
+		}
+		// Where the hand hangs: where it hung as the guard took the arm, in the pelvis's frame (the pose's own hang: let go anywhere else, the
+		// arm swung out on its way back to the pose; kept in the chest's frame, it went forward as the trunk turned to the fist and the lowered
+		// arm reached toward it). Before the arm is taken, from the shoulder straight down, a little ahead and out.
+		const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+		const FName Upper = Skeleton.GetBoneName(Skeleton.GetParentIndex(Skeleton.GetParentIndex(End)));
+		const double ArmCm = ReferenceArmCm(Skeleton, Hands[Side]);
+		const FTransform HipsNow = Hips && Hips->IsValidBodyInstance() ? Hips->GetUnrealWorldTransform() : Chest->GetUnrealWorldTransform();
+		const FVector RestPoint = Look.GuardRestKept > 0.5 && bGradedPlaced[Side] ? HipsNow.TransformPositionNoScale(GradedRestLocal[Side]) :
+			Mesh->GetBoneLocation(Upper) - FVector::UpVector * (ArmCm * Look.GuardRestArmShare) + Front * Look.GuardRestForeCm + Left * (Out * Look.GuardRestOutCm);
+		const FVector Point = FMath::Lerp(FMath::Lerp(RestPoint, ReadyPoint, FMath::Clamp(Weight, 0.0, 1.0)), FacePoint, FMath::Clamp(GradedFace[Side], 0.0, 1.0));
+		if (!bGradedPlaced[Side])
+		{
+			GradedReady[Side] = Weight > 0.0 ? GradedReady[Side] : 0.0;
+			continue;
+		}
+		// (Both levels under the start: they ease toward nothing and never reach it, and an arm asked for nothing more stayed held out.)
+		if (Weight <= Look.GuardGradedStart)
+		{
+			// Back where it hangs: let go from there over the fall's time (over the rise's 0.1 s the arm swung out to the side and back), its
+			// settings forgotten once its weight has gone.
+			Animation->SetLimbTarget(End, RestPoint, 0.0, Look.GuardFallS);
+			bGradedPlaced[Side] = false;
+			bGradedReleasing[Side] = true;
+			GradedReady[Side] = 0.0;
+			GradedFace[Side] = 0.0;
+			continue;
+		}
+		Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+		// The palm toward the face's middle and the fingers up as the hand comes before the face (not toward the fist).
+		if (!PalmLocal[Side].IsNearlyZero())
+		{
+			const FVector PalmWay = (-Front * 0.5 - Left * (Out * 0.85)).GetSafeNormal();
+			Animation->SetLimbEndAim(End, FVector::UpVector, PalmWay, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], Look.GuardGradedPalmShare * GradedFace[Side],
+				Tuning.Behaviour.PalmAimFadeFromDeg, Tuning.Behaviour.PalmAimFadeToDeg);
+		}
+		GradedPointCm[Side] = Point;
+		bReady = bReady || GradedReady[Side] >= 0.5;
+		bFace = bFace || GradedFace[Side] >= 0.5;
+	}
+	PerceptionView.GradedReadyS += bReady ? DeltaTime : 0.0;
+	PerceptionView.GradedFaceS += bFace ? DeltaTime : 0.0;
 }
 
 bool USandboxBodyController::FindSurface(const FBodyInstance& Body, const FVector& NearCm, const FVector& FromWay, FVector& OutPointCm, FVector& OutWay) const
@@ -12659,6 +12848,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (bPerceptionAllowed && Tuning.Perception.Enabled > 0.5)
 	{
 		UpdatePerception(DeltaTime);
+		// Decision 203: nothing at all while the graded guard is off and no arm is raised by it.
+		if (Tuning.Perception.GuardGraded > 0.5 || bGradedPlaced[0] || bGradedPlaced[1] || bGradedReleasing[0] || bGradedReleasing[1])
+		{
+			UpdateGradedGuard(DeltaTime);
+		}
 	}
 	// R10, step 1: the player as a viewer, measured (read only; nothing reads it with every behaviour's switch at 0).
 	MeasureViewer();

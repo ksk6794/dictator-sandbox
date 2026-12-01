@@ -336,6 +336,10 @@ struct FSandboxPerceptionView
 	/** L7 (perception.guard_both): guards that raised the second forearm too; guarding arms let go because a hand took hold of them. */
 	int32 GuardsBoth = 0;
 	int32 GuardArmsHeld = 0;
+	/** Decision 203 (perception.guard_graded): seconds an arm was half or more ready, and half or more before the face; the nearest fist's least gap to the face, cm (-1: none). */
+	double GradedReadyS = 0.0;
+	double GradedFaceS = 0.0;
+	double GradedFistMinCm = -1.0;
 	double AnticipationLeadSumS = 0.0;
 	int32 AnticipationLeads = 0;
 	int32 FalseAlarms = 0;
@@ -2193,6 +2197,21 @@ private:
 	int32 FallSkipSide = -1;
 	void UpdateGuard();
 	void StopGuard();
+	/**
+	 * Decision 203 (perception.guard_graded): both arms by the nearest fist's gap to the face, ready before the chest and then before the
+	 * face; every tick while it is on or an arm is still raised. Whether an arm is free for it (nothing else holds or places it).
+	 */
+	void UpdateGradedGuard(double DeltaTime);
+	bool IsGradedArmFree(int32 Side) const;
+	/** The nearest noticed fist's gap to the face this tick (-1: none), each arm's ready and face levels (0 to 1, eased), placed or not, its point. */
+	double GradedFistGapCm = -1.0;
+	double GradedReady[2] = { 0.0, 0.0 };
+	double GradedFace[2] = { 0.0, 0.0 };
+	bool bGradedPlaced[2] = { false, false };
+	FVector GradedPointCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	/** Where each hand hung as the guard took its arm, in the pelvis's frame; an arm being let go by it. */
+	FVector GradedRestLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	bool bGradedReleasing[2] = { false, false };
 	/**
 	 * R5, C37 (behaviour.face_hold): a hand held to the face after a moderate blow to it: when it is due (-1 none), the way the blow came
 	 * from (level and unit in the world as it landed; zero for none), its size, which hand (-1 none), until when, whether placed and where its

@@ -112,6 +112,30 @@ namespace
 		Visitor(FString(TEXT("perception.guard_spread_cm")), Tuning.Perception.GuardSpreadCm);
 		Visitor(FString(TEXT("perception.guard_up_cm")), Tuning.Perception.GuardUpCm);
 		Visitor(FString(TEXT("perception.guard_palm_share")), Tuning.Perception.GuardPalmShare);
+		Visitor(FString(TEXT("perception.guard_graded")), Tuning.Perception.GuardGraded);
+		Visitor(FString(TEXT("perception.guard_ready_far_cm")), Tuning.Perception.GuardReadyFarCm);
+		Visitor(FString(TEXT("perception.guard_ready_near_cm")), Tuning.Perception.GuardReadyNearCm);
+		Visitor(FString(TEXT("perception.guard_face_far_cm")), Tuning.Perception.GuardFaceFarCm);
+		Visitor(FString(TEXT("perception.guard_face_near_cm")), Tuning.Perception.GuardFaceNearCm);
+		Visitor(FString(TEXT("perception.guard_ready_fore_cm")), Tuning.Perception.GuardReadyForeCm);
+		Visitor(FString(TEXT("perception.guard_ready_up_cm")), Tuning.Perception.GuardReadyUpCm);
+		Visitor(FString(TEXT("perception.guard_ready_spread_cm")), Tuning.Perception.GuardReadySpreadCm);
+		Visitor(FString(TEXT("perception.guard_face_fore_cm")), Tuning.Perception.GuardFaceForeCm);
+		Visitor(FString(TEXT("perception.guard_face_down_cm")), Tuning.Perception.GuardFaceDownCm);
+		Visitor(FString(TEXT("perception.guard_face_spread_cm")), Tuning.Perception.GuardFaceSpreadCm);
+		Visitor(FString(TEXT("perception.guard_rise_s")), Tuning.Perception.GuardRiseS);
+		Visitor(FString(TEXT("perception.guard_fall_s")), Tuning.Perception.GuardFallS);
+		Visitor(FString(TEXT("perception.guard_fist_grip")), Tuning.Perception.GuardFistGrip);
+		Visitor(FString(TEXT("perception.guard_graded_palm_share")), Tuning.Perception.GuardGradedPalmShare);
+		Visitor(FString(TEXT("perception.guard_graded_fist_share")), Tuning.Perception.GuardGradedFistShare);
+		Visitor(FString(TEXT("perception.guard_graded_start")), Tuning.Perception.GuardGradedStart);
+		Visitor(FString(TEXT("perception.guard_rest_arm_share")), Tuning.Perception.GuardRestArmShare);
+		Visitor(FString(TEXT("perception.guard_rest_fore_cm")), Tuning.Perception.GuardRestForeCm);
+		Visitor(FString(TEXT("perception.guard_rest_out_cm")), Tuning.Perception.GuardRestOutCm);
+		Visitor(FString(TEXT("perception.guard_rest_kept")), Tuning.Perception.GuardRestKept);
+		Visitor(FString(TEXT("perception.guard_elbow_out")), Tuning.Perception.GuardElbowOut);
+		Visitor(FString(TEXT("perception.guard_elbow_back")), Tuning.Perception.GuardElbowBack);
+		Visitor(FString(TEXT("perception.guard_elbow_down")), Tuning.Perception.GuardElbowDown);
 		// R10 (docs/recon/r10_plan.md): fear (step 4), staying down and lowering (step 5).
 		Visitor(FString(TEXT("behaviour.fear")), Tuning.Behaviour.Fear);
 		Visitor(FString(TEXT("behaviour.fear_per_ns")), Tuning.Behaviour.FearPerNs);
@@ -946,7 +970,31 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Perception.GuardNearCm, 60.0, TEXT("perception"), TEXT("guard_near_cm"), OutError) ||
 		!CheckRange(Perception.GuardSpreadCm, 40.0, TEXT("perception"), TEXT("guard_spread_cm"), OutError) ||
 		!CheckRange(Perception.GuardUpCm, 40.0, TEXT("perception"), TEXT("guard_up_cm"), OutError) ||
-		!CheckRange(Perception.GuardPalmShare, 1.0, TEXT("perception"), TEXT("guard_palm_share"), OutError))
+		!CheckRange(Perception.GuardPalmShare, 1.0, TEXT("perception"), TEXT("guard_palm_share"), OutError) ||
+		!CheckRange(Perception.GuardGraded, 1.0, TEXT("perception"), TEXT("guard_graded"), OutError) ||
+		!CheckRange(Perception.GuardReadyFarCm, 200.0, TEXT("perception"), TEXT("guard_ready_far_cm"), OutError) ||
+		!CheckRange(Perception.GuardReadyNearCm, 200.0, TEXT("perception"), TEXT("guard_ready_near_cm"), OutError) ||
+		!CheckRange(Perception.GuardFaceFarCm, 200.0, TEXT("perception"), TEXT("guard_face_far_cm"), OutError) ||
+		!CheckRange(Perception.GuardFaceNearCm, 200.0, TEXT("perception"), TEXT("guard_face_near_cm"), OutError) ||
+		!CheckRange(Perception.GuardReadyForeCm, 80.0, TEXT("perception"), TEXT("guard_ready_fore_cm"), OutError) ||
+		!CheckRange(Perception.GuardReadyUpCm, 60.0, TEXT("perception"), TEXT("guard_ready_up_cm"), OutError) ||
+		!CheckRange(Perception.GuardReadySpreadCm, 40.0, TEXT("perception"), TEXT("guard_ready_spread_cm"), OutError) ||
+		!CheckRange(Perception.GuardFaceForeCm, 60.0, TEXT("perception"), TEXT("guard_face_fore_cm"), OutError) ||
+		!CheckRange(Perception.GuardFaceDownCm, 40.0, TEXT("perception"), TEXT("guard_face_down_cm"), OutError) ||
+		!CheckRange(Perception.GuardFaceSpreadCm, 40.0, TEXT("perception"), TEXT("guard_face_spread_cm"), OutError) ||
+		!CheckRange(Perception.GuardRiseS, 2.0, TEXT("perception"), TEXT("guard_rise_s"), OutError) ||
+		!CheckRange(Perception.GuardFallS, 5.0, TEXT("perception"), TEXT("guard_fall_s"), OutError) ||
+		!CheckRange(Perception.GuardFistGrip, 1.0, TEXT("perception"), TEXT("guard_fist_grip"), OutError) ||
+		!CheckRange(Perception.GuardGradedPalmShare, 1.0, TEXT("perception"), TEXT("guard_graded_palm_share"), OutError) ||
+		!CheckRange(Perception.GuardGradedFistShare, 1.0, TEXT("perception"), TEXT("guard_graded_fist_share"), OutError) ||
+		!CheckRange(Perception.GuardGradedStart, 0.5, TEXT("perception"), TEXT("guard_graded_start"), OutError) ||
+		!CheckRange(Perception.GuardRestArmShare, 1.0, TEXT("perception"), TEXT("guard_rest_arm_share"), OutError) ||
+		!CheckRange(Perception.GuardRestForeCm, 40.0, TEXT("perception"), TEXT("guard_rest_fore_cm"), OutError) ||
+		!CheckRange(Perception.GuardRestOutCm, 40.0, TEXT("perception"), TEXT("guard_rest_out_cm"), OutError) ||
+		!CheckRange(Perception.GuardRestKept, 1.0, TEXT("perception"), TEXT("guard_rest_kept"), OutError) ||
+		!CheckRange(Perception.GuardElbowOut, 3.0, TEXT("perception"), TEXT("guard_elbow_out"), OutError) ||
+		!CheckRange(Perception.GuardElbowBack, 3.0, TEXT("perception"), TEXT("guard_elbow_back"), OutError) ||
+		!CheckRange(Perception.GuardElbowDown, 3.0, TEXT("perception"), TEXT("guard_elbow_down"), OutError))
 	{
 		return false;
 	}

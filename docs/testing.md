@@ -11388,3 +11388,29 @@ stand on seeds 1 to 3 150 of 150 and 144 at the first attempt, the pulls 93 of 9
 The 48 table falls as files on the files (`Saved\Sweeps\d213_tab48`): 48 stand, 47 at the first attempt (38 before), the nine bodies over
 the edge all at the first attempt in 4.2 s, a palm flat on the tabletop on every one (12 palms), a step under the body in each. Against
 `d200_on` every hash of the suite as before but the new scenario.
+
+**Decision 203: a guard graded by the fist's distance, built at 0** (1 December, 19:37 to 20:04; baseline `d203_built`). Decision 187:
+"better by the distance: with a fist about 50 cm from the face the hands as if ready, raised a little nearer the chest; with the fist close
+the hands before the face, the palms something like an opened, relaxed fist". Today's guard (`UpdateGuard`, in a session with `-Perception`
+only) rises on a threat's event for a second, one arm held out toward the hand (both forearms with `perception.guard_both`, turned down:
+"it reaches its fingers forward"). `perception.guard_graded` (0; `UpdateGradedGuard`): both arms follow the nearest fist the body has
+noticed (a hand with a grip of 0.5 or more), by its gap to the face: ready from 80 to 50 cm (the hands before the chest, 20 cm ahead of it,
+5 up, 12 to each side), before the face from 35 to 18 cm (at the face's height, 24 cm ahead of the chest, 7 down, 11 to each side); up over
+0.1 s, down over 0.6 s; the palms turned toward the face's middle and the fingers loosely half closed (the finger rig's fist by half) as the
+hands come before the face; the event guard does not rise meanwhile; an arm that anything else takes (a hold, a palm, a catch, a hand
+offered, a hand that holds it) is that user's at once. What the films showed on the way (`Saved\Films\d203_g1` to `d203_g13`, a fist that
+comes to 75, 45 and 9 cm of the face and goes, `Saved\Recon\d203\guard_graded_approach.json`): (1) weighted in part between the hanging arm and
+the raised one, the arm swung forward and out first ("reaching" again): the placement is whole from the start and its point goes from where
+the hand hangs to the ready point; (2) the hand never let go (the levels ease toward nothing and never reach it); (3) the hanging point
+straight below the shoulder joint lies inside the thigh, and the hand was pushed 19 cm out to the side by it: 11 cm out
+(`perception.guard_rest_out_cm`); (4) the guard's "elbow down" lies along the line to a hand that hangs below its shoulder, the bend was
+undefined and the lowered hand was thrown out (`docs/pitfalls.md`, the pole along the arm): the elbow back, down and a little out
+(`perception.guard_elbow_*`); (5) the trunk's forward by the hips' line (`TrunkForward`) swung round in a step after a blow, and the point
+before the face, taken from a head thrown back by the blow, lay above and behind the shoulder: the upper arm's target turned over by 173
+degrees: the forward is by the shoulders' line and the point is ahead of the chest at the face's height. Three scenarios that switch the
+perception and the graded guard on for themselves: `guard_graded_approach` (ready 5.8 s, before the face 2.3 s, no event guard, the largest
+step of a target 41 degrees), `guard_graded_hit` (the fist strikes through to the face: the body stays up, 143 N·m, 46 degrees),
+`guard_graded_held` (a second hand takes hold of a guarding forearm: the arm is let go to it, the body stands); each fails with the switch at
+0. At 0 every hash of `d213_on` (303) and 68 unit tests; the suite 305 of 306. Two film pairs, now and the probe
+(`Saved\Films\d203_pair_approach`, `d203_pair_strike`). Not measured yet: how often the hands rise on the owner's recordings, where the
+player's hands come near the face without striking two times in five (C12's false alarms); that is the headset's question (decision 203).
