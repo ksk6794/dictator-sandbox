@@ -3665,6 +3665,15 @@ void UScenarioRunnerSubsystem::Finish()
 			GetUpJson->SetNumberField(TEXT("hit_off_cm"), GetUps.HitOffCm);
 			GetUpJson->SetNumberField(TEXT("rise_clip_trunk_deg"), GetUps.RiseClipTrunkDeg);
 			GetUpJson->SetNumberField(TEXT("rise_clip_feet_cm"), GetUps.RiseClipFeetCm);
+			// Decision 202 (getup.table_palms): the palms on a tabletop.
+			GetUpJson->SetNumberField(TEXT("table_attempts"), GetUps.TableAttempts);
+			GetUpJson->SetNumberField(TEXT("table_palms"), GetUps.TablePalms);
+			GetUpJson->SetNumberField(TEXT("table_palm_gap_min_left_cm"), GetUps.TablePalmGapMinCm[0]);
+			GetUpJson->SetNumberField(TEXT("table_palm_gap_min_right_cm"), GetUps.TablePalmGapMinCm[1]);
+			GetUpJson->SetNumberField(TEXT("table_palm_on_left_s"), GetUps.TablePalmOnS[0]);
+			GetUpJson->SetNumberField(TEXT("table_palm_on_right_s"), GetUps.TablePalmOnS[1]);
+			GetUpJson->SetNumberField(TEXT("table_arm_reach_max"), GetUps.TableArmReachMax);
+			GetUpJson->SetNumberField(TEXT("table_released_s"), GetUps.TableReleasedS);
 			// How every attempt began (R2, step 8): the clip and the time it took, how far the clip as laid stood from the body, and with
 			// getup.match 1 the matcher's choice.
 			TArray<TSharedPtr<FJsonValue>> StartsJson;

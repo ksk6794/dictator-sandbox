@@ -608,6 +608,33 @@ namespace
 		Visitor(FString(TEXT("getup.keep_risen_stance_cm")), Tuning.GetUp.KeepRisenStanceCm);
 		Visitor(FString(TEXT("getup.over_shins_cm")), Tuning.GetUp.OverShinsCm);
 		Visitor(FString(TEXT("getup.over_lost_cm")), Tuning.GetUp.OverLostCm);
+		Visitor(FString(TEXT("getup.table_palms")), Tuning.GetUp.TablePalms);
+		Visitor(FString(TEXT("getup.table_palm_out_cm")), Tuning.GetUp.TablePalmOutCm);
+		Visitor(FString(TEXT("getup.table_palm_back_cm")), Tuning.GetUp.TablePalmBackCm);
+		Visitor(FString(TEXT("getup.table_palm_approach_cm")), Tuning.GetUp.TablePalmApproachCm);
+		Visitor(FString(TEXT("getup.table_palm_press_cm")), Tuning.GetUp.TablePalmPressCm);
+		Visitor(FString(TEXT("getup.table_palm_blend_s")), Tuning.GetUp.TablePalmBlendS);
+		Visitor(FString(TEXT("getup.table_palm_in_s")), Tuning.GetUp.TablePalmInS);
+		Visitor(FString(TEXT("getup.table_palm_s")), Tuning.GetUp.TablePalmS);
+		Visitor(FString(TEXT("getup.table_palm_strength")), Tuning.GetUp.TablePalmStrength);
+		Visitor(FString(TEXT("getup.table_palm_min_cm")), Tuning.GetUp.TablePalmMinCm);
+		Visitor(FString(TEXT("getup.table_palm_reach_min_share")), Tuning.GetUp.TablePalmReachMinShare);
+		Visitor(FString(TEXT("getup.table_palm_near_cm")), Tuning.GetUp.TablePalmNearCm);
+		Visitor(FString(TEXT("getup.table_palm_travel_strength")), Tuning.GetUp.TablePalmTravelStrength);
+		Visitor(FString(TEXT("getup.table_palm_on_s")), Tuning.GetUp.TablePalmOnS);
+		Visitor(FString(TEXT("getup.table_palm_on_cm")), Tuning.GetUp.TablePalmOnCm);
+		Visitor(FString(TEXT("getup.table_palm_edge_cm")), Tuning.GetUp.TablePalmEdgeCm);
+		Visitor(FString(TEXT("getup.table_palm_elbow_out")), Tuning.GetUp.TablePalmElbowOut);
+		Visitor(FString(TEXT("getup.table_palm_elbow_back")), Tuning.GetUp.TablePalmElbowBack);
+		Visitor(FString(TEXT("getup.table_palm_elbow_down")), Tuning.GetUp.TablePalmElbowDown);
+		Visitor(FString(TEXT("getup.table_push")), Tuning.GetUp.TablePush);
+		Visitor(FString(TEXT("getup.table_push_s")), Tuning.GetUp.TablePushS);
+		Visitor(FString(TEXT("getup.table_push_legs_at")), Tuning.GetUp.TablePushLegsAt);
+		Visitor(FString(TEXT("getup.table_release_share")), Tuning.GetUp.TableReleaseShare);
+		Visitor(FString(TEXT("getup.table_release_s")), Tuning.GetUp.TableReleaseS);
+		Visitor(FString(TEXT("getup.table_legs")), Tuning.GetUp.TableLegs);
+		Visitor(FString(TEXT("getup.table_from_s")), Tuning.GetUp.TableFromS);
+		Visitor(FString(TEXT("getup.table_to_s")), Tuning.GetUp.TableToS);
 		Visitor(FString(TEXT("getup.fit_floor")), Tuning.GetUp.FitFloor);
 		Visitor(FString(TEXT("getup.fit_ease_s")), Tuning.GetUp.FitEaseS);
 		Visitor(FString(TEXT("getup.fit_free_z")), Tuning.GetUp.FitFreeZ);
@@ -1257,6 +1284,33 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.KeepRisenStanceCm, 200.0, TEXT("getup"), TEXT("keep_risen_stance_cm"), OutError) ||
 		!CheckRange(GetUp.OverShinsCm, 100.0, TEXT("getup"), TEXT("over_shins_cm"), OutError) ||
 		!CheckRange(GetUp.OverLostCm, 300.0, TEXT("getup"), TEXT("over_lost_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalms, 1.0, TEXT("getup"), TEXT("table_palms"), OutError) ||
+		!CheckRange(GetUp.TablePalmOutCm, 40.0, TEXT("getup"), TEXT("table_palm_out_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmBackCm, 40.0, TEXT("getup"), TEXT("table_palm_back_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmApproachCm, 30.0, TEXT("getup"), TEXT("table_palm_approach_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmPressCm, 10.0, TEXT("getup"), TEXT("table_palm_press_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmBlendS, 3.0, TEXT("getup"), TEXT("table_palm_blend_s"), OutError) ||
+		!CheckRange(GetUp.TablePalmInS, 3.0, TEXT("getup"), TEXT("table_palm_in_s"), OutError) ||
+		!CheckRange(GetUp.TablePalmS, 5.0, TEXT("getup"), TEXT("table_palm_s"), OutError) ||
+		!CheckRange(GetUp.TablePalmStrength, 10.0, TEXT("getup"), TEXT("table_palm_strength"), OutError) ||
+		!CheckRange(GetUp.TablePalmMinCm, 200.0, TEXT("getup"), TEXT("table_palm_min_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmReachMinShare, 1.0, TEXT("getup"), TEXT("table_palm_reach_min_share"), OutError) ||
+		!CheckRange(GetUp.TablePalmNearCm, 30.0, TEXT("getup"), TEXT("table_palm_near_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmTravelStrength, 10.0, TEXT("getup"), TEXT("table_palm_travel_strength"), OutError) ||
+		!CheckRange(GetUp.TablePalmOnS, 3.0, TEXT("getup"), TEXT("table_palm_on_s"), OutError) ||
+		!CheckRange(GetUp.TablePalmOnCm, 20.0, TEXT("getup"), TEXT("table_palm_on_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmEdgeCm, 30.0, TEXT("getup"), TEXT("table_palm_edge_cm"), OutError) ||
+		!CheckRange(GetUp.TablePalmElbowOut, 3.0, TEXT("getup"), TEXT("table_palm_elbow_out"), OutError) ||
+		!CheckRange(GetUp.TablePalmElbowBack, 3.0, TEXT("getup"), TEXT("table_palm_elbow_back"), OutError) ||
+		!CheckRange(GetUp.TablePalmElbowDown, 3.0, TEXT("getup"), TEXT("table_palm_elbow_down"), OutError) ||
+		!CheckRange(GetUp.TablePush, 1.0, TEXT("getup"), TEXT("table_push"), OutError) ||
+		!CheckRange(GetUp.TablePushS, 6.0, TEXT("getup"), TEXT("table_push_s"), OutError) ||
+		!CheckRange(GetUp.TablePushLegsAt, 0.9, TEXT("getup"), TEXT("table_push_legs_at"), OutError) ||
+		!CheckRange(GetUp.TableReleaseShare, 1.2, TEXT("getup"), TEXT("table_release_share"), OutError) ||
+		!CheckRange(GetUp.TableReleaseS, 2.0, TEXT("getup"), TEXT("table_release_s"), OutError) ||
+		!CheckRange(GetUp.TableLegs, 1.0, TEXT("getup"), TEXT("table_legs"), OutError) ||
+		!CheckRange(GetUp.TableFromS, 10.0, TEXT("getup"), TEXT("table_from_s"), OutError) ||
+		!CheckRange(GetUp.TableToS, 10.0, TEXT("getup"), TEXT("table_to_s"), OutError) ||
 		!CheckRange(GetUp.FitFloor, 1.0, TEXT("getup"), TEXT("fit_floor"), OutError) ||
 		!CheckRange(GetUp.FitEaseS, 10.0, TEXT("getup"), TEXT("fit_ease_s"), OutError) ||
 		!CheckRange(GetUp.FitFreeZ, 1.0, TEXT("getup"), TEXT("fit_free_z"), OutError) ||

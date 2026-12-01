@@ -669,6 +669,17 @@ struct FSandboxGetUpView
 	 */
 	double RiseClipTrunkDeg = -1.0;
 	double RiseClipFeetCm = -1.0;
+	/**
+	 * Decision 202 (getup.table_palms; read only): attempts begun with the palms on a tabletop, palms laid; for each hand the least
+	 * height of its palm's middle over the tabletop while placed and the seconds within 2 cm of it; the largest share of the arm's length
+	 * between wrist and shoulder while placed, and when the last palm was let go (-1: none).
+	 */
+	int32 TableAttempts = 0;
+	int32 TablePalms = 0;
+	double TablePalmGapMinCm[2] = { -1.0, -1.0 };
+	double TablePalmOnS[2] = { 0.0, 0.0 };
+	double TableArmReachMax = 0.0;
+	double TableReleasedS = -1.0;
 };
 
 /**
@@ -1332,6 +1343,8 @@ private:
 		FString Path;
 		/** FR-63 (getup.over_surface): this attempt began over a surface, its feet on the floor. */
 		bool bOverSurface = false;
+		/** Decision 202 (getup.table_push): its start is the push from the tabletop (StartPartOver's parts; the clip waits for it). */
+		bool bTablePush = false;
 		FTransform Frame = FTransform::Identity;
 		/** How long the clip's time has stood still now, and how long it has waited in all. */
 		double StallS = 0.0;
@@ -1425,7 +1438,57 @@ private:
 	 * The clip of a get-up chosen and begun (the matcher's or the rule's), as an attempt of its own (bNewAttempt: counted, the state
 	 * entered) or after a roll within the attempt (the state as it is, the muscles as they have come up). False with a reason.
 	 */
-	bool StartClip(bool bNewAttempt, FString& OutError);
+	bool StartClip(bool bNewAttempt, FString& OutError, bool bAfterTable = false);
+	/**
+	 * Decision 202 (getup.table_palms, table_push): whether the body lies over a surface with its feet on the floor (getup.over_surface's
+	 * test), and the floor under it. Read only.
+	 */
+	bool IsOverSurface(double& OutFloorZ, bool bLog) const;
+	/**
+	 * Decision 202: where each palm would lie on a fixed surface under its shoulder (false for a side without one), the fingers' way along
+	 * it, and the surface's height. Read only.
+	 */
+	bool FindTablePalms(double FloorZ, FVector OutPalm[2], FVector OutAlong[2], bool bOutSide[2], double& OutTopZ) const;
+	/** Decision 202: the attempt begun with its palms on the tabletop (the state entered, counted as an attempt). */
+	bool StartTablePalms(const FVector Palms[2], const FVector Alongs[2], const bool bSides[2], double TopZ, FString& OutError);
+	/** Decision 202: the palms followed every tick (placed, lowered, pressed, let go), and the phase before the clip ended in time. */
+	void UpdateTablePalms(double DeltaTime);
+	/** Decision 202: a palm on the tabletop let go over getup.table_release_s, its turn with it. */
+	void ReleaseTablePalm(int32 Side);
+	/** Decision 202: the get-up has ended (stood, given up): every palm still on the tabletop let go, the pose it lay in let go. */
+	void EndTablePalms();
+	/** Decision 202: how much stronger the muscle of an arm whose palm lies on the tabletop is (1 for every other muscle: exact). */
+	double TableArmScale(FName ChildBone) const;
+	/** Decision 202: the carry's share left to a body of an arm whose palm lies on the tabletop (1 for every other body: exact). */
+	double TableCarryShare(FName Bone) const;
+	struct FTablePalms
+	{
+		/** In the phase before the clip, its palms coming onto the tabletop; the attempt began so (kept while its clip runs). */
+		bool bPalming = false;
+		bool bTabled = false;
+		double StartedS = -1.0;
+		/** Each palm: on the tabletop (placed), being let go, the point of the palm's middle on it, the fingers' way, when it was placed. */
+		bool bPlaced[2] = { false, false };
+		bool bReleasing[2] = { false, false };
+		FVector PalmCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		FVector AlongWorld[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		FVector WristCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		/** How far above the surface each palm comes first (0 for a hand that lies where its palm goes). cm. */
+		double ApproachCm[2] = { 0.0, 0.0 };
+		/** When each palm first lay on the surface (-1: not yet). */
+		double OnS[2] = { -1.0, -1.0 };
+		double TopZ = 0.0;
+		/** The pose the body lay in (each posed bone's local rotation), held under the palms while they come. */
+		TArray<FSandboxPoseBone> Lay;
+		bool bLayHeld = false;
+		/** Where each body lay as the palms began (world): the carry holds it there while they come. */
+		TMap<FName, FTransform> LayBodies;
+		bool Any() const { return bPalming || bPlaced[0] || bPlaced[1] || bReleasing[0] || bReleasing[1] || bLayHeld; }
+	};
+	FTablePalms TableRun;
+	bool bTableArmWasStrong = false;
+	/** Decision 202 (getup.table_legs): the clip being chosen follows a push from a tabletop (the matcher's window is table_from_s to table_to_s). */
+	bool bChoosingTableLegs = false;
 	/** The view's figures of one attempt set back as it begins (StartClip, StartRoll). */
 	void BeginAttemptView();
 	/**

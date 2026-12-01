@@ -1757,6 +1757,65 @@ struct FSandboxGetUpTuning
 	/** Both shins' middles at least this far over that floor (kneeling or on all fours they lie on it). cm. */
 	double OverShinsCm = 0.0;
 	double OverLostCm = 0.0;
+	/**
+	 * Decision 202 (FR-63; decisions 146, 185): a body that lies bent over a tabletop gets up leaning on it with its palms. TablePalms 1:
+	 * such a body (OverSurface's test: its pelvis OverSurfaceCm over the floor under it, both feet within OverFeetCm of that floor and both
+	 * shins OverShinsCm over it) with a fixed surface under a shoulder begins its get-up by laying each palm that finds the surface on it:
+	 * TablePalmOutCm out from under its shoulder and TablePalmBackCm toward its hips, the fingers along the trunk, the body held in the pose
+	 * it lay in while the muscles come up; the palm comes over TablePalmBlendS to TablePalmApproachCm above the surface, goes down over
+	 * TablePalmInS and is pressed TablePalmPressCm into it; the arm's muscles TablePalmStrength times as strong by the palm's weight. After
+	 * TablePalmS the clip begins. 0: no palms, bit for bit as before. cm, s.
+	 */
+	double TablePalms = 0.0;
+	double TablePalmOutCm = 0.0;
+	double TablePalmBackCm = 0.0;
+	double TablePalmApproachCm = 0.0;
+	double TablePalmPressCm = 0.0;
+	double TablePalmBlendS = 0.0;
+	double TablePalmInS = 0.0;
+	double TablePalmS = 0.0;
+	double TablePalmStrength = 0.0;
+	/** A surface is a tabletop for the palms TablePalmMinCm or more over the floor under the body; a wrist is kept TablePalmReachMinShare of
+	 * the arm's length or more from its shoulder (out along the surface): placed nearer, the elbow turns over. cm. */
+	double TablePalmMinCm = 0.0;
+	double TablePalmReachMinShare = 0.0;
+	/** A hand whose palm is this near the surface already is laid flat where it lies (no way over the tabletop). cm. */
+	double TablePalmNearCm = 0.0;
+	/**
+	 * The arm's strength while its palm is on its way (a hand held back by the edge or by the tabletop's friction would push the body off
+	 * it), and the time over which it comes to TablePalmStrength once the palm lies on the surface; a palm that does not lie on it by the
+	 * palms' end is let go. s.
+	 */
+	double TablePalmTravelStrength = 0.0;
+	double TablePalmOnS = 0.0;
+	/** A palm whose middle is within this of the surface lies on it (the hand's shape at its heel and fingers holds the middle off). cm. */
+	double TablePalmOnCm = 0.0;
+	/** A hand that lies by the surface's edge is laid this much further in (a palm on the very edge slid off it as the trunk rose). cm. */
+	double TablePalmEdgeCm = 0.0;
+	/** The way the elbow of a palm on the tabletop goes, in the body's own frame: out to its side, back (away from the front) and down (toward the feet). */
+	double TablePalmElbowOut = 0.0;
+	double TablePalmElbowBack = 0.0;
+	double TablePalmElbowDown = 0.0;
+	/**
+	 * Decision 202, its second step: TablePush 1 (with TablePalms): the clip that follows is the over-surface one (as OverSurface), its start
+	 * crossed from the pose the body lay in over TablePushS (the trunk over the whole of it, the legs from TablePushLegsAt of it on), the
+	 * clip's clock waiting for the cross; the palms stay where they lie and the carry leaves their arms; each palm is let go over
+	 * TableReleaseS once its wrist is TableReleaseShare of the arm's length from its shoulder, or at the cross's end. 0: the palms are let
+	 * go as the clip begins. s.
+	 */
+	double TablePush = 0.0;
+	double TablePushS = 0.0;
+	double TablePushLegsAt = 0.0;
+	double TableReleaseShare = 0.0;
+	double TableReleaseS = 0.0;
+	/**
+	 * Decision 202, its third step: TableLegs 1 (with TablePush): the clip after the push is matched against the keys from TableFromS to
+	 * TableToS instead of OverFromS to OverToS: its legs nearly straight, they come under the body as the arms push, where from the
+	 * over-surface part's own start the body sank into the clip's crouch after the push and rose again. 0: OverFromS to OverToS. s.
+	 */
+	double TableLegs = 0.0;
+	double TableFromS = 0.0;
+	double TableToS = 0.0;
 	double FitFloor = 0.0;
 	double FitEaseS = 0.0;
 	double FitFreeZ = 0.0;

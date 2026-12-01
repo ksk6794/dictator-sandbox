@@ -11277,3 +11277,38 @@ both down (decision 208): of the first "a wooden body, a living body does not ge
 was my error: the scenario switches on for itself the roll onto the front and the pace 0.75 the owner had turned down (decision 194),
 and both halves showed that get-up. On today's files (`Saved\Matrix\getup_seeds\seeds`, `d200_on456`, 300 get-ups) a glide of over 5 cm
 in under 1.2 s after standing comes 4 times and is followed by a needed step twice. Both switches stay at 0.
+
+### Decision 202: a body fallen onto the table gets up leaning on the tabletop with its palms (1 December, 16:50 to 17:46; at 0, every hash of `d200_on`)
+
+*What there is today* (`Saved\Matrix\getup_seeds\t202_now`, the table stand on seeds 1 to 6, 48 falls): 48 stand, 38 at the first attempt. Nine
+bodies hang over the long edge of the table, all alike: the chest and the head on the tabletop, the pelvis 81 to 83 cm up at the edge, the
+legs straight back to the toes 38 cm behind it, the hands by the hips at the edge or one hanging below it. Each gives up its first attempt
+at its first tick (the pelvis 70 to 72 cm from a clip laid on the floor), slides down to its knees and gets up from the floor. One more
+(seed 6, fall 3) lies head down wedged between the table and the chair (nine attempts): not this case. Decision 178's get-up filmed again
+(`Saved\Films\t202_178`): the trunk comes up 47 degrees in 0.75 s with the arms hanging, the owner's "pushed off with its body".
+
+*What was built, behind switches at 0* (`docs/recon` has no script: the code is in `UpdateTablePalms`, `FindTablePalms`, `StartTablePalms`).
+Step 1, `getup.table_palms`: the get-up of such a body (the test of `getup.over_surface`, now `IsOverSurface`) begins by laying its palms on
+the tabletop: a hand that already lies by the edge is laid flat where it is, moved 8 cm in from the edge; one that does not comes from 8 cm
+above the surface to a place out from under its shoulder. Step 2, `getup.table_push`: then the over-surface clip, its start crossed from
+the pose the body lay in over 2 s (the trunk over all of it, the legs from 0.35 of it), the clip waiting; the palms stay where they lie and
+each is let go once its arm is 0.9 of its length (nearly straight). Step 3, `getup.table_legs`: that clip from 2.3 to 2.45 s instead of
+2.0 to 2.3: after the push the body no longer sinks into the clip's crouch and rises again.
+
+*What went wrong on the way, each found from a log of the hand against its target.* (1) A target pressed 2 cm into the tabletop is solved
+from the pose's shoulder, which moves with the pelvis: the press never ends, and the arms threw the body back off the table (at any
+strength, 1 to 2.5). (2) Without the press the body was still pushed off: the hands, held by the tabletop's friction at the edge, never
+went to targets 25 cm up the table; the arm moved the body instead (the shoulders went 110 cm back). Laid where they lie, the hands no
+longer travel; a hand caught under the edge still pushed the body sideways, at a weak arm too. (3) So while the palms come the carry holds
+every body where it lay, the arms left out (as a clip's start holds the body at its first tick; a hit takes it as while led): the body
+stays, and with step 1 alone the attempt goes on as today. A palm that does not come within 5 cm of the tabletop by the palms' end is let
+go (the hand's shape holds its middle 2 to 4 cm up).
+
+*The 48 table falls run as files* (`Saved\Sweeps\t202_tab48`, `t202_reach`; the stand itself draws a trial again when a body never
+comes down to the floor, and a body that gets up from the table does not): today 48 stand, 38 at the first attempt, 65 attempts; with all
+three steps 48, 47 at the first attempt, 56 attempts; all nine bodies over the edge at the first attempt, 4.0 s from its start (today 7 to
+13 s, two attempts); five of the nine with both palms on the tabletop, four with one. The largest command jump of the 48 the same either
+way (277 N·m, not a table get-up); the largest step of a target 118 degrees for 90, at the palms' start, where the pose the body lay in
+comes in under muscles at nothing (as a clip's start does). Every hash of `d200_on` at 0; 68 unit tests. Four film pairs, now and the
+probe, step 1, steps 1 and 2, steps 1 to 3 on two bodies (`Saved\Films\t202_pair1` to `4`): https://claude.ai/artifact/AEfBwMXQhg175vR72CfeJE.
+Nothing switched on: the owner's look first.
