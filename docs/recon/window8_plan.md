@@ -82,6 +82,12 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   (decision 223); the sweep rule of FR-46 built at 0 (decision 224).
 - 23:34 to 23:43, item 5: the desktop's slap (Z) and push (X) (decision 225).
 - 23:45 to 23:50: the morning page, https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264.
+- 23:49: I ended my turn by mistake, believing the window nearly over; the owner: "Прошло часа 2-3, а не 7!" (it was 23:48). Work went on.
+- 23:49 to 00:13: the independent reading's five defects put right (the knee's hinge reworked, 354 N·m; baseline `w8_review`); half the
+  upright assist from the legs measured (decision 226).
+- 00:13 to 00:17: R4's kit for the owner's hand (decision 227). 00:17 to 00:30: the sweep table at the ankle, a fall over 40 J traced;
+  why the staggering body needs the world's hold; the hold capped lower (75 N·m keeps the push table, moves 26 scenarios).
+- 00:31 to 00:41: FR-46 by the kick's speed (decision 228); the page's version 3. The doc's tabs brought in step (Tab 1, Decisions).
 
 ## For the owner's look
 
@@ -93,6 +99,7 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | --- | --- | --- | --- | --- |
 | A kick at the leg from outside no longer turns the stance thigh's target over (`balance.leg_anatomic_hinge` 1) | 222 | `319b237` | `w8_hinge_on` | 586 to 636 N·m and 168 to 171 degrees in a frame for 162 to 396 and 15 to 46; every table figure for figure |
 | The desktop's slap (Z) and push (X) | 225 | `1a5587b` | (no hash moved) | on the grab's demo the slap brings 21 N·s to the head |
+| The knee's hinge reworked after the independent reading | 222, amended | `78bc0b3` | `w8_review` | the sweep table's largest jump 354 N·m; two scenarios moved, every table figure for figure |
 
 **Built and left at 0, and why:**
 
@@ -102,6 +109,9 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | A body led by a pull (C29) | `balance.led_*` | 221 | Still falls; `grab_pull_standing` falls too: the step drops the world's hold. Needs the assist as leg torques |
 | The sweep of a loaded lower leg from a side (FR-46) | `reactions.sweep_fell_from_ns` | 224 | Every kick at the knee from outside fells, the slow ones too: the table is yours |
 | Near hands not anticipated as blows (C12) | `perception.anticipate_near` (1, as before) | 223 | Fewer false alarms, as few true ones: for your feel in the headset |
+| The upright assist given by the legs | `assist.internal_share`, `assist.internal_hips` | 226 | Half keeps the push table (13 edges flip, no film shows it); all of it fells the body: the next part of R4 is the steps |
+| R4's kit for the hand: relaxed arms and neck and a real braced level | one `-Tune` (on the page) | 227 | Felt, not seen: the forearm gives 10.4 cm relaxed, 4.8 braced, 7.75 today |
+| FR-46: a loaded lower leg swept by a kick from a side faster than 5 m/s | `reactions.sweep_fell_from_mps` | 228 | Weak kicks stand, strong ones fell (the film); a threshold is what your decision 43 turned down |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
@@ -111,7 +121,7 @@ fell; C25 388 N·m in the suite, 396 in the sweep table.
 
 **Questions that stay yours:**
 
-1. Which kicks at a leg should fell (decision 43's table): from the front and from inside none falls today, from behind they do.
+1. Which kicks at a leg should fell (decision 43's table): from the front and from inside none falls today, from behind they do; the rule by the kick's speed is on the page (decision 228).
 2. Soft arms and neck: felt by the hand in the headset (the `-Tune` on the page).
 3. The perception in the headset by default (decision 215), with C12's figures (decision 223).
 4. R4's core, the assist as torques of the standing legs (N2's step 5; on today's body 71 to 143 scenarios fail and 32 of 40 pushes of
