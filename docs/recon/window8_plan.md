@@ -68,8 +68,51 @@ scenarios explained, a film pair looked at by me. Figures of today (stage 0) are
 
 ## Journal
 
-(Written as the window goes; the figures in `docs/testing.md`, "The eighth window".)
+The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`.
+
+- 21:40 to 21:57, stage 0: the baseline `w8_start` and every table (a build while the stands ran and a tuning file edited while a
+  trial ran spoilt two runs, both run again).
+- 22:00 to 22:28, stage 1: `tone.relaxed_joints.*` built; a person's arms and neck tried piece by piece; not seen on film, twelve
+  edge scenarios flipped: at 0 (decision 220).
+- 22:05 to 22:20, stage 2: the body led by a pull (`balance.led_*`) built; the pull along still falls and `grab_pull_standing` falls:
+  at 0 (decision 221).
+- 22:27 to 23:05: `Tools\kick-table.ps1`, the sweep table; a knee that turned over under a kick from outside found, traced and put right
+  (`balance.leg_anatomic_hinge`, on, decision 222, baseline `w8_hinge_on`).
+- 23:05 to 23:32: the assist as leg torques, a person's ankle and caps, loose arms: measured, at 0; C12 on the owner's takes
+  (decision 223); the sweep rule of FR-46 built at 0 (decision 224).
+- 23:34 to 23:43, item 5: the desktop's slap (Z) and push (X) (decision 225).
+- 23:45 to 23:50: the morning page, https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264.
 
 ## For the owner's look
 
-(Filled at the end of the window.)
+The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "годится?" under each).
+
+**Switched on under the delegation** (each one `git revert` away):
+
+| What | Decision | Commit | Baseline | Figures |
+| --- | --- | --- | --- | --- |
+| A kick at the leg from outside no longer turns the stance thigh's target over (`balance.leg_anatomic_hinge` 1) | 222 | `319b237` | `w8_hinge_on` | 586 to 636 N·m and 168 to 171 degrees in a frame for 162 to 396 and 15 to 46; every table figure for figure |
+| The desktop's slap (Z) and push (X) | 225 | `1a5587b` | (no hash moved) | on the grab's demo the slap brings 21 N·s to the head |
+
+**Built and left at 0, and why:**
+
+| What | Switch | Decision | Why at 0 |
+| --- | --- | --- | --- |
+| A person's arms and neck while upright (relaxed tone, wrist 10, neck 24, caps) | `tone.relaxed_joints.*` with `tone.upright_only`, `tone.standing.*` | 220 | I cannot tell the films apart; 12 edge scenarios flip, among them your wall and palm films. Ready as one `-Tune` for your hand in the headset (on the page) |
+| A body led by a pull (C29) | `balance.led_*` | 221 | Still falls; `grab_pull_standing` falls too: the step drops the world's hold. Needs the assist as leg torques |
+| The sweep of a loaded lower leg from a side (FR-46) | `reactions.sweep_fell_from_ns` | 224 | Every kick at the knee from outside fells, the slow ones too: the table is yours |
+| Near hands not anticipated as blows (C12) | `perception.anticipate_near` (1, as before) | 223 | Fewer false alarms, as few true ones: for your feel in the headset |
+
+**New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
+the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
+first attempt; pressed by 300 N 146 of 150, 119 stood pressed; the pull table 93 of 93 (1 m/s: none fell; 4 m/s: 2 fell, C28's lead 0.100
+s); the sweep table (32 kicks, 8 a speed): 2 m/s 1 stood, 7 stepped; 4 m/s 7 stepped, 1 fell; 7 m/s 5 stepped, 3 fell; 10 m/s 6 stepped, 2
+fell; C25 388 N·m in the suite, 396 in the sweep table.
+
+**Questions that stay yours:**
+
+1. Which kicks at a leg should fell (decision 43's table): from the front and from inside none falls today, from behind they do.
+2. Soft arms and neck: felt by the hand in the headset (the `-Tune` on the page).
+3. The perception in the headset by default (decision 215), with C12's figures (decision 223).
+4. R4's core, the assist as torques of the standing legs (N2's step 5; on today's body 71 to 143 scenarios fail and 32 of 40 pushes of
+   80 N·s fell): the next part of its own before C29 and soft legs can come.
