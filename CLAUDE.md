@@ -166,6 +166,7 @@ Run from the repo root in PowerShell. Each script prints a one-line verdict firs
 | Bake a map's lighting | `powershell -ExecutionPolicy Bypass -File Tools\bake-lighting.ps1 [-Quality Preview] [-Force]` |
 | Dress a MetaHuman in the wardrobe's garment and colour it (FR-68) | `powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault` (no network; `-Name <copy> -From SandboxNPC70 -Steps copy,dress,build` for a trial on a copy; `-ColorOnly` sets the colour again, `-Colors` JSON of linear colours; the clothes are `/Game/MetaHumans/<name>/Clothing/<name>_Outfits`, a third mesh in `attached_meshes`) |
 | Create, rig and assemble the MetaHuman | `powershell -ExecutionPolicy Bypass -File Tools\metahuman.ps1` (cloud steps need an Epic sign-in; see `docs/pitfalls.md`, assets) |
+| Clear the runs under `Saved\` older than a day | `powershell -ExecutionPolicy Bypass -File Tools\clean-saved.ps1` (the entries of `Saved\Matrix`, `Films`, `Sweeps`, `Suites`, `Checks`, `Recon` and `Natural`, and the labels of `Saved\Matrix\getup_seeds`; never `Baselines`, `Recordings`, `PosePrior`, `Backups`, `Bench`, `Scenarios`, `Tools`; `-Hours 12`, `-Keep "Films\l7_*"` for what stays whatever its age, `-DryRun` lists what would go; stops the pool and refuses while another engine process runs; `CLEAN OK`, `Saved\Tools\clean.json`) |
 | Links, anchors and names in the documents | `powershell -ExecutionPolicy Bypass -File Tools\check-links.ps1` (every markdown link and its anchor, every path in backquotes to a repo file, every scenario name, tuning name and script parameter a `.md` names; `-Paths` for some files only; `LINKS OK` or `LINKS FAIL: ...`, `Saved\Tools\links.json`) |
 
 Typical times on the reference machine (stage 1 of `docs/fast-checks.md` on 27 November, SP-6 on 28 November; without the pool): a
@@ -185,6 +186,10 @@ scenarios pass, not when the code compiles. For anything visual, run a scenario 
 No loops over tools that start the engine (each start costs seconds that one call pays once): several runs go through one
 `sweep.ps1` (`-Sets` for values changed together), several films through one `film.ps1` (`-Name "a,b"`, `-Films`), several tools
 through one `checks.ps1`, which replaces the batteries of `Saved\Recon` that ran tools one after another.
+
+**At the end of every autonomous session (a night or a window under the owner's delegation), run `Tools\clean-saved.ps1`** after
+the last commit, once no run is under way. `Saved\` grew to 505 GB of old runs by 1 December 2026 and left 8 GB free on the disk.
+Anything older than a day that a page or the owner's look still needs from the disk (films not yet published) goes in `-Keep`.
 
 Before a change to the body or its controller, take a baseline (`suite.ps1 -SaveBaseline <name>`); after
 it, `suite.ps1 -Baseline <name>` names every scenario whose hashes moved. Scenarios the change should not
