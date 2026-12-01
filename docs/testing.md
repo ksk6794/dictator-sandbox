@@ -11232,3 +11232,19 @@ back to 40 s: the 12 scenarios above moved and no other (`Tools\baseline.ps1 -Co
 the suite 301 of 302, the push matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 142 at the first attempt, on seeds 4 to
 6 150 and 142, the pulls 93 of 93, C25 388 N·m (`getup_one_foot_stands`, as before); held by one hand 147 of 150 end standing (seeds 1 to 3:
 49, 49, 49), 39 at the first attempt; pressed by 300 N 148 end standing, 121 stood while pressed (39, 41, 41), as before. Baseline `d199_on`.
+
+**Decision 200: the arm's quick swing after a blow toward a wall** (decision 184's film 10, `fall_wall_side_braces`: 200 N·s into the
+chest toward a wall at the side; 1 December 2026, evening; `fall.ready_catch_sign`, built at 0). Frame by frame (`series.csv`, the fastest
+joint): after the blow the right arm braces on the wall (a catch begun at the sign, 3.044 s); the step lands at 3.267 s and from 3.3 s
+the capture point is 7 to 34 cm inside the support; at 3.433 s the run's way has turned more than 60 degrees and the right arm lets the
+catch go, and at 3.456 s the left arm begins a catch of its own (its floor now on its side): `upperarm_l` at up to 15.3 rad/s from 3.54
+to 3.78 s, the arm above the shoulder until 4.0 s (film `Saved\Films\d200_wall`), and at 15.4 rad/s back down from 4.04 to 4.28 s, once
+the body stands (3.967 s) and the run lets the catch go. The swing is a catch that was never needed: the sign had gone. With
+`fall.ready_catch_sign` a catch begins in the ready phase (the body flinches or staggers) only while the capture point is
+`fall.sign_outside_cm` (60) or more outside the support; one under way goes on (the brace on the wall is as it was). On: no `upperarm_l`
+frame over 6 rad/s after 3.45 s (34 before), the right forearm's release from the wall as before (12.6 rad/s). At 0 the suite keeps every
+hash of `d199_on` (302 of 302), 68 unit tests. On (`Saved\Checks\d200_on`): the suite 301 of 302, 2 scenarios moved,
+`fall_wall_side_braces` and `push_thigh_200_stumbles` (the same: the left arm began a catch 1 s after the sign and let it go 0.11 s later);
+the push matrix 160 of 160 with the same outcomes in every row (8 runs moved; shuffles 17 to 16 at 80 N·s, 2 to 0 at 200), the knockdowns
+8 of 8 with the same hashes, the stand 150 of 150 and 142 at the first attempt, the pulls 93 of 93, C25 388 N·m. Two film pairs
+(`docs/recon/w8/build_d200_page.py`): https://claude.ai/artifact/6C3iJQo5RPgFTMgAK4GDBh.
