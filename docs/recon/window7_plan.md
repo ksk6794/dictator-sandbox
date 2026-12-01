@@ -130,3 +130,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 02:50 C12: 273 of the 341 threats are a hand held near the head; the files unchanged.
 - 02:51 the fourth independent reading (the whole window's diff, the switched-on paths where they meet) begun; the journal written at 02:51.
 - 02:53 to 02:55 the get-up at a wall looked at: on the final files the 24 wall falls of three seeds and the fall forward into a wall all stand at the first attempt; a check of the clip's end against the wall built, never triggered, taken out.
+- 02:56 to 02:56 the knockdowns by two hands (`Tools\knockdowns.ps1 -ByHand`): 8 of 8 with the window's files (at rest within 2.18 s, 37.4 J at most, the bound 40), 8 of 8 without (1.68 s, 29.7 J).
