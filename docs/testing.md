@@ -11312,3 +11312,17 @@ way (277 N·m, not a table get-up); the largest step of a target 118 degrees for
 comes in under muscles at nothing (as a clip's start does). Every hash of `d200_on` at 0; 68 unit tests. Four film pairs, now and the
 probe, step 1, steps 1 and 2, steps 1 to 3 on two bodies (`Saved\Films\t202_pair1` to `4`): https://claude.ai/artifact/AEfBwMXQhg175vR72CfeJE.
 Nothing switched on: the owner's look first.
+
+*Decision 209: the palms alone turned down, the palms laid wholly on the tabletop* (1 December, 17:50 to 18:00; at 0, every hash of
+`d200_on`). The owner on pair 1 (the palms laid where the hands lay by the edge, the rest as today): it falls off the table, it presses its
+wrists on the tabletop's corner, its arms go under the table; it has to lean on the tabletop with its palms and get up onto its feet. So:
+the palms are never laid without the push (`getup.table_push` is gone into `getup.table_palms`); a hand is no longer laid where it lies
+(`getup.table_palm_near_cm` gone): each palm comes down from above onto a place 20 cm out from under its shoulder and 5 cm toward the hips,
+moved in over the tabletop, along the trunk both ways and toward its middle, until the surface is found `getup.table_palm_edge_cm` (10)
+from the palm's middle every way, within reach. With the body held where it lay while the palms come (above), the hands now travel there.
+On the 48 table falls (`Saved\Sweeps\t209_b`): 48 stand, 47 at the first attempt, the nine bodies over the edge all at the first attempt
+in 4.0 s, six of them with both palms on the tabletop (five before); the largest step of a target 96 degrees. On the film
+(`Saved\Films\t209_s1`) the palms lie flat on the tabletop by the shoulders, the trunk rises on the arms, the palms leave the tabletop with
+the arms nearly straight, the body stands by the table. Three film pairs, now and the probe with the palms and the legs
+(`Saved\Films\t209_pair_s1_03`, `_s6_02`, `_s3_07`), on the page of decision 202.
+<!-- removed: getup.table_push getup.table_palm_near_cm -->

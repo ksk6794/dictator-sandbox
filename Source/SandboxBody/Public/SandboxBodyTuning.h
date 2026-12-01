@@ -1779,8 +1779,6 @@ struct FSandboxGetUpTuning
 	 * the arm's length or more from its shoulder (out along the surface): placed nearer, the elbow turns over. cm. */
 	double TablePalmMinCm = 0.0;
 	double TablePalmReachMinShare = 0.0;
-	/** A hand whose palm is this near the surface already is laid flat where it lies (no way over the tabletop). cm. */
-	double TablePalmNearCm = 0.0;
 	/**
 	 * The arm's strength while its palm is on its way (a hand held back by the edge or by the tabletop's friction would push the body off
 	 * it), and the time over which it comes to TablePalmStrength once the palm lies on the surface; a palm that does not lie on it by the
@@ -1797,13 +1795,12 @@ struct FSandboxGetUpTuning
 	double TablePalmElbowBack = 0.0;
 	double TablePalmElbowDown = 0.0;
 	/**
-	 * Decision 202, its second step: TablePush 1 (with TablePalms): the clip that follows is the over-surface one (as OverSurface), its start
-	 * crossed from the pose the body lay in over TablePushS (the trunk over the whole of it, the legs from TablePushLegsAt of it on), the
-	 * clip's clock waiting for the cross; the palms stay where they lie and the carry leaves their arms; each palm is let go over
-	 * TableReleaseS once its wrist is TableReleaseShare of the arm's length from its shoulder, or at the cross's end. 0: the palms are let
-	 * go as the clip begins. s.
+	 * Decision 202, the push (with TablePalms; decision 209: palms are never laid without the get-up they lead to): the clip that follows is
+	 * the over-surface one (as OverSurface), its start crossed from the pose the body lay in over TablePushS (the trunk over the whole of it,
+	 * the legs from TablePushLegsAt of it on), the clip's clock waiting for the cross; the palms stay where they lie and the carry leaves
+	 * their arms; each palm is let go over TableReleaseS once its wrist is TableReleaseShare of the arm's length from its shoulder, or at the
+	 * cross's end. s.
 	 */
-	double TablePush = 0.0;
 	double TablePushS = 0.0;
 	double TablePushLegsAt = 0.0;
 	double TableReleaseShare = 0.0;
