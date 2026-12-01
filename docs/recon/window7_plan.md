@@ -118,4 +118,4 @@ cross of the whole pose. Scripts timed to today's phases. Read: falls and the ge
 - 00:30 to 00:36 the morning page published (https://claude.ai/artifact/FBTM4AihmcCx3Q9f7YBsdX); the gathering over 1.0 s tried (not kept); the elbows at the touch measured (C48).
 - 00:42 to 00:50 the second independent reading (the code since 6a74663): six findings put right, one on the switched-on path; every hash, the stand as before.
 - 00:56 to 01:13 FR-63: the table's given-up attempts read (a body bent over the edge, its clip on the floor); `getup.over_surface` measured from the floor under the pelvis takes them: 43 of 48 table falls at the first attempt for 32; every table; **on** (decision 178), baseline `fr63_over`.
-- 01:15 to 01:22 three scenarios of a hit, a push and a hold in the gathering (C26); the page's version 2 with FR-63's film.
+- 01:15 to 01:18 three scenarios of a hit, a push and a hold in the gathering (C26); the page's version 2 with FR-63's film.
