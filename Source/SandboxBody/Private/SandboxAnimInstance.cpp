@@ -338,7 +338,10 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 				if (!Anatomic.IsNearlyZero() && Sine > StraightSine)
 				{
 					const FVector UpperAlong = Upper.GetSafeNormal();
-					const FVector Straight = (Limb.HingeFallback - UpperAlong * (Limb.HingeFallback | UpperAlong)).GetSafeNormal();
+					// The straight leg's axis on the anatomical hinge's side too (with the thigh turned far from the reference pose, the mesh's
+					// fallback and the carried hinge can lie on opposite sides; the second reading). Where they agree it is HingeOf's, exactly.
+					FVector Straight = (Limb.HingeFallback - UpperAlong * (Limb.HingeFallback | UpperAlong)).GetSafeNormal();
+					Straight = (Straight | Anatomic) >= 0.0 ? Straight : -Straight;
 					FVector Axis = Across.GetSafeNormal();
 					const double OnHinge = Axis | Anatomic;
 					Axis = OnHinge >= 0.0 ? Axis : -Axis;

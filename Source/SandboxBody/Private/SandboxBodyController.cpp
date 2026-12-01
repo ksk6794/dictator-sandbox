@@ -8837,9 +8837,12 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				if (Hit.MyBoneName == CalfBoneName[Side] || Hit.MyBoneName == FootBoneName[Side] || (IsFootBone(Hit.MyBoneName) && Hit.MyBoneName.ToString().EndsWith(Side == 0 ? TEXT("_l") : TEXT("_r"))))
 				{
 					const double Mps = ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
-					if (ElapsedS - LegComesS[Side] > Tuning.Thresholds.FlinchWindowS)
+					// One blow's speed, as the leg's sum: begun anew after the flinch's window without a contact, and also that long after
+					// it began (a foot that keeps pressing on a shin would otherwise keep the speed it came with for good; the second reading).
+					if (ElapsedS - LegComesS[Side] > Tuning.Thresholds.FlinchWindowS || ElapsedS - LegComesStartS[Side] > Tuning.Thresholds.FlinchWindowS)
 					{
 						LegComesMps[Side] = 0.0;
+						LegComesStartS[Side] = ElapsedS;
 					}
 					LegComesMps[Side] = FMath::Max(LegComesMps[Side], Mps);
 					LegComesS[Side] = ElapsedS;
@@ -9313,8 +9316,9 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// (Or by how fast the thing came at it, reactions.sweep_fell_from_mps: the player's foot brings a sum that does not tell a weak
 			// kick from a strong one.)
 			const bool bSweptBySum = Tuning.Reactions.SweepFellFromNs > 0.0 && Level.Size() >= Tuning.Reactions.SweepFellFromNs;
+			// (A blow, not a touch: at least a flinch's sum, so that the blow's way is told; with a sum near nothing the way reads as across.)
 			const bool bSweptBySpeed = Tuning.Reactions.SweepFellFromMps > 0.0 && ElapsedS - LegComesS[Side] <= Tuning.Thresholds.FlinchWindowS &&
-				LegComesMps[Side] >= Tuning.Reactions.SweepFellFromMps;
+				LegComesMps[Side] >= Tuning.Reactions.SweepFellFromMps && Level.Size() >= Tuning.Thresholds.FlinchImpulseNs;
 			if ((bSweptBySum || bSweptBySpeed) && bUpright && FMath::Abs(Along) <= 0.5 && (FrameBone == CalfBoneName[Side] || IsFootBone(FrameBone)) &&
 				Balance.bValid && WeightN > 0.0 && Balance.FootForceN[Side] >= Tuning.Reactions.SweepLoadShare * WeightN)
 			{
@@ -10441,12 +10445,18 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 				if (Tuning.Weight.InternalHips > 0.5)
 				{
 					// (Values 1 and 2 by the joints they reach, below.)
-					// By the floor's push on each foot now (a foot in the air carries none: given by the smoothed share, a lifted leg's hip
-					// threw it while it swung).
-					const double FloorN = FMath::Max(Balance.FootForceN[0], 0.0) + FMath::Max(Balance.FootForceN[1], 0.0);
+					// By the floor's push on each foot now (a foot in the air carries none: given by the weight's smoothed share, a lifted
+					// leg's hip threw it while it swung), followed over muscles.weight_follow_s so that a foot whose contact flickers does
+					// not make the hip's torque jump; with no foot on the floor the torque stays the floor's shifted push, below.
+					const double FloorN = Balance.bValid ? FMath::Max(Balance.FootForceN[0], 0.0) + FMath::Max(Balance.FootForceN[1], 0.0) : 0.0;
 					for (int32 Side = 0; Side < 2; ++Side)
 					{
-						const double LegShare = FloorN > 0.0 ? FMath::Max(Balance.FootForceN[Side], 0.0) / FloorN : 0.0;
+						const double Goal = FloorN > 0.0 ? FMath::Max(Balance.FootForceN[Side], 0.0) / FloorN : 0.0;
+						HipShare[Side] += (Goal - HipShare[Side]) * Follow;
+					}
+					for (int32 Side = 0; Side < 2 && FloorN > 0.0; ++Side)
+					{
+						const double LegShare = HipShare[Side];
 						if (LegShare <= 0.0)
 						{
 							continue;
@@ -10465,7 +10475,10 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 							}
 						}
 					}
-					TorqueNm = FVector::ZeroVector;
+					if (FloorN > 0.0)
+					{
+						TorqueNm = FVector::ZeroVector;
+					}
 				}
 			}
 			// A push at a place d from the one that only carries the weight turns the body by d x F, so a torque T is a shift of
@@ -10892,6 +10905,7 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 				AddFear(Tuning.Behaviour.FearPerThreat, false);
 			}
 			if (Look.Guard > 0.5 && Look.GuardGraded <= 0.5 && Worst.Part == Tuning.Rig.Head && (Worst.bNear || Worst.TimeToContactS >= Look.GuardTimeS) && GuardSide < 0 &&
+				(!Worst.bNear || Look.AnticipateNear > 0.5) &&
 				Look.Anticipate > 0.5 && AnticipateDueS < 0.0 && ElapsedS >= AnticipateUntilS)
 			{
 				// Only with an anticipation that falls due: the guard rises with it, or not at all (left over, it rose later for another threat).
@@ -10924,6 +10938,12 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 			if (Look.Anticipate > 0.5 && Look.AnticipateNear <= 0.5 && AnticipateDueS < 0.0 && ElapsedS >= AnticipateUntilS)
 			{
 				AnticipateDueS = ElapsedS + Look.ReactS;
+			}
+			else if (Look.Anticipate > 0.5 && Look.AnticipateNear <= 0.5 && AnticipateFromS >= 0.0 && ElapsedS < AnticipateUntilS)
+			{
+				// Another that comes while one holds: it holds on, as at a threat's onset.
+				AnticipateUntilS = FMath::Max(AnticipateUntilS, ElapsedS + Look.ReactS + Look.AnticipateHoldS);
+				AnticipatePoseUntilS = FMath::Max(AnticipatePoseUntilS, AnticipateUntilS);
 			}
 		}
 		Track.bNearOnly = Track.bNearOnly && bThreat;

@@ -147,6 +147,7 @@ void FSandboxDesktopTargetSource::UpdateHand(FHand& Hand, bool bLeft, bool bReac
 		Hand.SlapFrom = Hand.bHasTarget ? Hand.Target.Location : Anchor.TransformPositionNoScale(Rest);
 		Hand.SlapWind = Hand.SlapPoint + Across * Tools.SlapSideCm;
 		Hand.SlapEnd = Hand.SlapPoint - Across * Tools.SlapThroughCm;
+		Hand.SlapBackS = FVector::Dist(Hand.SlapEnd, Anchor.TransformPositionNoScale(Rest)) / (FMath::Max(Tools.HandReachSpeedMps, 0.1) * 100.0);
 		Hand.SlapS = 0.0;
 		Hand.bSlapping = true;
 		Hand.bSlapAsked = false;
@@ -160,7 +161,7 @@ void FSandboxDesktopTargetSource::UpdateHand(FHand& Hand, bool bLeft, bool bReac
 		const FVector Home = Anchor.TransformPositionNoScale(Rest);
 		const double WindS = FVector::Dist(Hand.SlapFrom, Hand.SlapWind) / (FMath::Max(Tools.SlapWindupSpeedMps, 0.1) * 100.0);
 		const double StrikeS = FVector::Dist(Hand.SlapWind, Hand.SlapEnd) / (FMath::Max(Tools.SlapSpeedMps, 0.1) * 100.0);
-		const double BackS = FVector::Dist(Hand.SlapEnd, Home) / (FMath::Max(Tools.HandReachSpeedMps, 0.1) * 100.0);
+		const double BackS = Hand.SlapBackS;
 		const double AtS = Hand.SlapS;
 		if (AtS < WindS)
 		{

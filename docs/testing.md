@@ -11659,3 +11659,13 @@ fall (3 and 3 of 6), none breaks a limit: FR-46's "a weak kick stumbles and stay
 speed and not by its sum. The film (`Saved\Recon\w8\films\w8_sweep_speed.mp4`, both halves with the rule at 5 m/s): the kick at the knee
 from outside at 4 m/s, a stumble and the body stands; at 7 m/s the leg goes and the body sits down and falls back (without the rule it steps
 and stands). At 0 in the files: a threshold for a kick at a leg is the owner's (decision 43; decision 228).
+
+**The window's later code read again by someone who did not write it** (00:43 to 00:52; a subagent given `78bc0b3..HEAD` and the
+window's whole diff). No defect that moves a run at the files' values (every hash of `w8_review` again after the fixes); six in the paths
+behind switches, put right: the speed of a kick at a lower leg was kept while a contact lasted (now one blow's, begun anew a window after
+it began, and only for a blow of a flinch's sum); the hip way's shares jumped with a flickering foot and dropped the torque with no foot
+on the floor (now followed over the weight's time, and left to the floor's push then); the knee's straight axis could lie on the other
+side of the carried hinge for a thigh turned far from the reference pose (now signed against it, the same as HingeOf's wherever they
+agree); with `perception.anticipate_near` 0 a near hand still asked for the old guard and a coming one did not extend a running
+anticipation; the slap's way home was worked out from a rest that moved with the camera, and a slap went on after the tool was changed.
+The sweep tables (`Saved\Matrix\kick_table_w8c`, `kick_sweep_mps_5b`) as before; the grab's demo passes.

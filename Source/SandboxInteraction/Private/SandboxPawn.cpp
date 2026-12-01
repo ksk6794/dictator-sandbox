@@ -305,6 +305,11 @@ void ASandboxPawn::Tick(float DeltaTime)
 			HandSource->StopKick();
 			HandSource->StopSlap();
 		}
+		if (!bHands)
+		{
+			// A slap belongs to the hands tool: switched away from it, the hand goes home.
+			HandSource->StopSlap();
+		}
 		HandSource->SetHandsOpen(bHands && (bHandsOpen || bPushDown));
 		HandSource->SetFootRestStrength(Tuning.Foot.MaxForceN > 0.0 ? Tuning.Tools.KickRestForceN / Tuning.Foot.MaxForceN : 1.0);
 		HandSource->Update(HandAnchor, bHands && (bSecondaryDown || bPushDown), bHands && (bPrimaryDown || bPushDown), Tuning.Tools, ReachCm, DeltaTime, bSteppedLastFrame);

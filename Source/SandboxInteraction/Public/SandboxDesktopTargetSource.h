@@ -81,6 +81,8 @@ private:
 		FVector SlapPoint = FVector::ZeroVector;
 		bool bSlapping = false;
 		FVector SlapFrom = FVector::ZeroVector;
+		/** How long the way home takes, worked out as the slap begins (from where the rest was then). */
+		double SlapBackS = 0.0;
 		FVector SlapWind = FVector::ZeroVector;
 		FVector SlapEnd = FVector::ZeroVector;
 		double SlapS = 0.0;

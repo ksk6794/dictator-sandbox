@@ -1202,9 +1202,9 @@ private:
 	double FrameSlowNs = 0.0;
 	/** Notes the things near the body and their velocities (a scene query: read only). */
 	void SeeComingThings();
-	/** The share of a contact with Other at PointCm, pushing the body along Dir, that is a hit by the speed Other came at it: 1 if not noted. */
 	/** How fast a thing seen coming (ComingThings) came at a point along a way, m/s; 0 if it was not seen (FR-46 by speed). */
 	double ComesMpsOf(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const;
+	/** The share of a contact with Other at PointCm, pushing the body along Dir, that is a hit by the speed Other came at it: 1 if not noted. */
 	double HitShareBySpeed(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const;
 	/** Felt since the last tick: the impulses' sum, N*s; their moment about the support's height, horizontal part times height, N*s*cm; the body felt most. */
 	FVector FrameImpulseNs = FVector::ZeroVector;
@@ -2665,9 +2665,12 @@ private:
 	int32 KneeGives = 0;
 	int32 KneeFells = 0;
 	int32 SweepFells = 0;
+	/** R4 (assist.internal_hips): each standing leg's share of the upright torque given by the legs, following the floor's push on its foot. */
+	double HipShare[2] = { 0.0, 0.0 };
 	/** FR-46 by speed (reactions.sweep_fell_from_mps): the fastest a thing came at each lower leg within one blow, m/s, and when. */
 	double LegComesMps[2] = { 0.0, 0.0 };
 	double LegComesS[2] = { -1.0e9, -1.0e9 };
+	double LegComesStartS[2] = { -1.0e9, -1.0e9 };
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */
