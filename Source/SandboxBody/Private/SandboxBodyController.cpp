@@ -960,6 +960,26 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		}
 		// The arm the guard holds as the fall begins stays the guard's (and goes with the guard's own release) for the whole fall, as N6's
 		// reach left it; taken by the catch a tick later, its point and its elbow's pole jumped.
+		// (L7, perception.guard_both: the second guarding arm goes to the catch, let go over the catch's own blend: with both arms the
+		// guard's a guarded body that was felled caught with neither; the fourth reading.)
+		if (GuardSecond >= 0)
+		{
+			if (bGuardSecondPlaced)
+			{
+				static const FName GuardHands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+				if (USandboxAnimInstance* Released = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
+				{
+					const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(GuardHands[GuardSecond]);
+					if (End != INDEX_NONE)
+					{
+						Released->SetLimbTarget(End, GuardSecondPointCm, 0.0, Fall.CatchBlendS);
+					}
+				}
+			}
+			GuardSecond = -1;
+			bGuardSecondPlaced = false;
+			bGuardSecondBlocked = true;
+		}
 		FallRun.SkipSide = GuardSide;
 		// A run that begins again while what the last one laid on the pose still shows (a body held up for a moment) takes the way's
 		// weights and the turn's side as they are: begun anew, the head's turn and the twist jumped.
@@ -978,6 +998,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		// turn's side is. (Not for a fall from a crouch, whose own run it is.)
 		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS == StateEnteredS) ||
 			(Fall.PlainBlowNs > 0.0 && FallRun.Weights[0] >= Fall.PlainForwardShare && FelledNowNs >= Fall.PlainBlowNs));
+		FallRun.bPlainDecidedFalling = State == ESandboxBodyState::Falling;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's run: the last hit %.1f N*s, %s"), FelledNowNs, FallRun.bPlainFall ? TEXT("a fall left as it is") : TEXT("L5's"));
 		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
 		// struck part's sum within the second before the fall).
@@ -1037,6 +1058,21 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		if (!Next.IsNearlyZero())
 		{
 			FallRun.Way = Next;
+		}
+	}
+	// (fall.ready: a run begun at the sign decides the plain fall again in its first tick of the fall, by the way the fall then has,
+	// once; a fall that is plain by then lets the catch go and the turn ease out, one that no longer is takes L5's; the fourth reading.)
+	if (FallRun.bActive && !FallRun.bPlainDecidedFalling && State == ESandboxBodyState::Falling && Fall.PlainFalls > 0.5 && !FallRun.bCrouch)
+	{
+		FallRun.bPlainDecidedFalling = true;
+		const bool bWasPlain = FallRun.bPlainFall;
+		const double FelledThenNs = RecentHitPeakS >= 0.0 && ElapsedS - RecentHitPeakS <= 1.0 ? RecentHitNs : 0.0;
+		FallRun.bPlainFall = FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS >= FallRun.StartS) ||
+			(Fall.PlainBlowNs > 0.0 && FallRun.Weights[0] >= Fall.PlainForwardShare && FelledThenNs >= Fall.PlainBlowNs);
+		if (FallRun.bPlainFall != bWasPlain)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's run, decided again as the fall is called at %.3f s: %s"), ElapsedS,
+				FallRun.bPlainFall ? TEXT("a fall left as it is") : TEXT("L5's"));
 		}
 	}
 	const bool bTouched = FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0;
@@ -3111,7 +3147,7 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 	MotionLibrary.Samples(StartSpace.GetRotation(), bChoosingOverSurface ? WholeClipS : Tuning.GetUp.MatchWindowS, Samples);
 	if (bChoosingOverSurface)
 	{
-		Samples.RemoveAll([this](const FSandboxMatchSample& Sample) { return Sample.TimeS < Tuning.GetUp.OverFromS - KINDA_SMALL_NUMBER; });
+		Samples.RemoveAll([this](const FSandboxMatchSample& Sample) { return Sample.TimeS < Tuning.GetUp.OverFromS - KINDA_SMALL_NUMBER || Sample.TimeS > Tuning.GetUp.OverToS + KINDA_SMALL_NUMBER; });
 		// (No clip that long: matched as any body, rather than no get-up at all; the independent reading.)
 		if (Samples.Num() == 0)
 		{

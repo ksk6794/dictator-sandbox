@@ -516,6 +516,7 @@
     "over_surface_cm": 45,
     "over_feet_cm": 95,
     "over_from_s": 2.0,
+    "over_to_s": 2.3,
     "over_shins_cm": 18,
     "over_lost_cm": 80,
     "fit_floor": 1,

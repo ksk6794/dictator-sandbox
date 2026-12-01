@@ -2627,6 +2627,8 @@ private:
 		bool bTurnForward = false;
 		/** fall.catch_thing: the thing the trunk is about to meet, latched the first time the sweep sees it in this run. */
 		bool bThing = false;
+		/** fall.plain_falls: the plain fall was decided in the Falling state (a run begun at the sign decides it again there, once). */
+		bool bPlainDecidedFalling = false;
 		FVector ThingPointCm = FVector::ZeroVector;
 		FVector ThingNormal = FVector::ZeroVector;
 		/** fall.catch_surface: the arm's reach was stopped by a surface on its way (read only, for the log). */

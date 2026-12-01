@@ -11050,3 +11050,16 @@ and the hand's 97 and 83 for 104 and 95; on the film (`Saved\Films\w7_rollD`) th
 the false alarms 56, the guards 18 (all with both forearms), the anticipations 72; the suite passes with it (two guard scenarios move).
 Whether a hand held near the face should raise the guard is a question of the look (the owner's film of the hovering hand was of
 exactly such a guard); C12 is not met either way: the files unchanged, the figures for C12's own work.
+
+**The whole window read once more by someone who did not write it** (the fourth reading, 1 December, 02:51 to 03:07; the diff from
+`6822b3e`, where its switched-on parts meet; four findings, put right). (1) With the guard of both forearms (a session with
+`-Perception`) a body felled while guarding caught with neither hand: the fall's run kept the first arm for the guard (R3's rule) and the
+second, still placed by the guard, could not begin its catch until the guard let it go over half a second: the second arm now goes to the
+catch at the run's start, let go over the catch's own blend. (2) With `fall.ready` the plain fall (and with it the turn) was decided at the
+sign, up to 0.4 s before the fall is called, by the stagger's way, and never again: a run begun at the sign decides it again in its first
+tick of the fall, by the way it then has, once. (3) Over a surface the matcher could start a clip at or past `getup.end_s`, where it stands
+and stops: the window is now 2 to 2.3 s (`getup.over_to_s`, new). (4) `fall_back_r3` no longer tested R3 in a fall backward (the plain falls
+took it): it switches them off for itself. Every table again (`Saved\Checks\w7_fix4`): the suite 299 of 300 with only `fall_back_r3` moved,
+the matrix 160 of 160, the knockdowns 8 of 8, the stand 149 of 150 and 141 at the first attempt, the pulls 93 of 93, the scorecard as before;
+the 48 falls at the table 48 and 45 at the first attempt; the owner's recordings with the perception on replay without an error (421 N·m).
+Baseline `w7_close`.
