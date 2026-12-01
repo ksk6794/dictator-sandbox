@@ -113,6 +113,10 @@ staged roll (`getup.roll_staged`, `roll_way` 2: 2.5 s, no jerk at its start) and
 pressed stands worse (134 and 122 for 149 and 138). The suite 301 of 302, baseline `d196_rate`.
 **The clip's first-second twitch (decision 197):** the knees before the thighs in the gathering (`getup.start_knees_first`) and the trunk and
 legs damped from the first frame (`getup.ease_damping_floor`), on by the owner's yes; the suite 301 of 302, baseline `d197_twitch`.
+**A hit judged by the speed of what comes at the body (decisions 198, 199, 205, 206):** the staged roll's "knock on the floor" was a table
+resting on the head (the static world never counts as a hit; decision 198 closed with no code); `reactions.hit_by_speed` on by the owner's
+yes: a contact is a hit by the share a thing brought coming at the body (none at 0.5 m/s, all from 1.0, its velocity as the step began),
+so a body that runs into a still hand is pressed, not struck; held by one hand 147 of 150 (136); the suite 301 of 302, baseline `d199_on`.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

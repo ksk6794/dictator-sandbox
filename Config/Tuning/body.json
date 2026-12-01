@@ -437,7 +437,7 @@
     "thing_support": 1,
     "hold_felt": 1,
     "thing_support_max_up_mps": 1,
-    "hit_by_speed": 0,
+    "hit_by_speed": 1,
     "hit_none_mps": 0.5,
     "hit_full_mps": 1.0,
     "hit_seen_margin_cm": 30,

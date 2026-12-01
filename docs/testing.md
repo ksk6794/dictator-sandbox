@@ -11227,4 +11227,8 @@ later or a little smaller; `room_movable_fall_gets_up` the table). Held by one h
 the first attempt (35), no attempt given up to cover (22); pressed by 300 N as before (148, 105, 121 stood while pressed);
 `room_movable_fall_gets_up` stands at 13.7 s (44.7): its fall differs from the first contact with the still table (the thigh into its
 edge, 44.6 N·s, no hit now), and the body lies beside the upturned table, not under it. Two film pairs (`docs/recon/w8/build_d199_page.py`):
-https://claude.ai/artifact/CNeooF29m6qyFBH7vi8NbM.
+https://claude.ai/artifact/CNeooF29m6qyFBH7vi8NbM. The owner: "Годится" to each (decision 206). Switched on, `room_movable_fall_gets_up`
+back to 40 s: the 12 scenarios above moved and no other (`Tools\baseline.ps1 -Compare d197_twitch`). Every table (`Saved\Checks\latest`):
+the suite 301 of 302, the push matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 and 142 at the first attempt, on seeds 4 to
+6 150 and 142, the pulls 93 of 93, C25 388 N·m (`getup_one_foot_stands`, as before); held by one hand 147 of 150 end standing (seeds 1 to 3:
+49, 49, 49), 39 at the first attempt; pressed by 300 N 148 end standing, 121 stood while pressed (39, 41, 41), as before. Baseline `d199_on`.
