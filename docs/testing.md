@@ -11326,3 +11326,22 @@ in 4.0 s, six of them with both palms on the tabletop (five before); the largest
 the arms nearly straight, the body stands by the table. Three film pairs, now and the probe with the palms and the legs
 (`Saved\Films\t209_pair_s1_03`, `_s6_02`, `_s3_07`), on the page of decision 202.
 <!-- removed: getup.table_push getup.table_palm_near_cm -->
+
+**Decision 210: the palm flat on the tabletop, the knees straightened sooner** (1 December, 18:05 to 18:37; at 0, every hash of `d200_on`).
+The owner on decision 209's pairs: it still leans on its wrists, the palm has to lie on the table; the knees stay bent too long once the
+body has left the table; the rise is wooden. *The palm* (measured: `control.get_up.table_palm_flat_left_s` and `_right_s`, new, the
+seconds a palm faces the tabletop within 37 degrees and lies within 5 cm of it). Beside the chest the forearm stood nearly upright (its
+way 0.85 down) and the elbow above the shoulder; this body's wrist bends 60 degrees and turns 70 (the elbow is a hinge, the upper arm
+turns 80), so the palm could not be laid down and the hand stood on its edge or its back, and with the turn faded beyond 90 degrees
+(L3's way) a hand that lay palm up stayed so. Now: the palm 15 cm ahead of the shoulder (`getup.table_palm_ahead_cm`), the elbow out and
+up (`table_palm_elbow_out` 1, `_back` 1, `_down` 0: of five ways tried on the 48 falls, the most time flat, `Saved\Sweeps\t209_pole`),
+the turn never faded (`table_palm_aim_fade_from_deg`, `_to_deg` 0). A hand that hung below the tabletop rose straight into the edge
+under its shoulder and stayed curled on it (filmed from its side, `Saved\Films\t210_left`): each hand now rises clear first over
+`table_palm_lift_s` 0.5, 5 cm back along the trunk, and one below the tabletop's height goes 45 cm out to its own side as it rises
+(`table_palm_lift_out_cm`; 15 and 30 helped less, `Saved\Sweeps\t210_lift2`, `t210_one`). On the 48 table falls (`Saved\Sweeps\t210_final`):
+48 stand, 47 at the first attempt; every one of the nine bodies over the edge has a palm flat on the tabletop 1.9 to 2.7 s (12 palms,
+three bodies with both; the other hand had no place on the tabletop within reach), 28.6 s in all for 0 to 17.9 before; the largest
+command jump 240 N·m. *The knees*: after the push the clip runs at its own pace (`getup.table_rate` 1.0 for the get-up's 0.5) from
+2.45 to 2.55 s of it (`table_from_s`, `table_to_s`): on the film of seed 3, fall 7 (`Saved\Films\t209_r1`, `t209_r3`) the legs are
+straight about 0.6 s sooner after the hands leave the tabletop. The wooden look of the rise as a whole is not touched here (the soft
+body's, decision 106). Three film pairs (`Saved\Films\t210_pair_s1_03`, `_s6_02`, `_s3_07`), version 3 of the page.

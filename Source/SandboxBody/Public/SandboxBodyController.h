@@ -678,6 +678,8 @@ struct FSandboxGetUpView
 	int32 TablePalms = 0;
 	double TablePalmGapMinCm[2] = { -1.0, -1.0 };
 	double TablePalmOnS[2] = { 0.0, 0.0 };
+	/** Decision 210: and the seconds each palm lay flat on it (facing down within 37 degrees, within getup.table_palm_on_cm). */
+	double TablePalmFlatS[2] = { 0.0, 0.0 };
 	double TableArmReachMax = 0.0;
 	double TableReleasedS = -1.0;
 };
@@ -1473,8 +1475,10 @@ private:
 		FVector PalmCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		FVector AlongWorld[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		FVector WristCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
-		/** How far above the surface each palm comes first (0 for a hand that lies where its palm goes). cm. */
+		/** How far above the surface each palm comes first. cm. */
 		double ApproachCm[2] = { 0.0, 0.0 };
+		/** Where each wrist goes first, up clear of the tabletop (decision 209). */
+		FVector LiftCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		/** When each palm first lay on the surface (-1: not yet). */
 		double OnS[2] = { -1.0, -1.0 };
 		double TopZ = 0.0;

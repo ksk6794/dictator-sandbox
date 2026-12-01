@@ -1788,12 +1788,29 @@ struct FSandboxGetUpTuning
 	double TablePalmOnS = 0.0;
 	/** A palm whose middle is within this of the surface lies on it (the hand's shape at its heel and fingers holds the middle off). cm. */
 	double TablePalmOnCm = 0.0;
+	/**
+	 * Decision 209: each hand first rises clear of the tabletop where it is, TablePalmLiftBackCm back along the trunk, over TablePalmLiftS
+	 * (then to its place over TablePalmBlendS and down over TablePalmInS); its palm turned down beyond what the forearm gives faded from
+	 * TablePalmAimFadeFromDeg to TablePalmAimFadeToDeg away (To not above From: never faded, held to the wrist's range). s, cm, deg.
+	 */
+	double TablePalmLiftS = 0.0;
+	double TablePalmLiftBackCm = 0.0;
+	/** A hand below the tabletop goes this far out to its own side as it rises (decision 210). cm. */
+	double TablePalmLiftOutCm = 0.0;
+	double TablePalmAimFadeFromDeg = 0.0;
+	double TablePalmAimFadeToDeg = 0.0;
+	/** Decision 209: the clip's pace after the push from a tabletop (getup.rate's for every other get-up). */
+	double TableRate = 0.0;
 	/** A hand that lies by the surface's edge is laid this much further in (a palm on the very edge slid off it as the trunk rose). cm. */
 	double TablePalmEdgeCm = 0.0;
 	/** The way the elbow of a palm on the tabletop goes, in the body's own frame: out to its side, back (away from the front) and down (toward the feet). */
 	double TablePalmElbowOut = 0.0;
 	double TablePalmElbowBack = 0.0;
 	double TablePalmElbowDown = 0.0;
+	/** Decision 209: the palm this far ahead of the shoulder along the trunk (its forearm then lies low over the tabletop and the palm flat on it,
+	 * where beside the chest the forearm stood up and the wrist could not lay the palm down), and the elbow toward the front (the tabletop). cm. */
+	double TablePalmAheadCm = 0.0;
+	double TablePalmElbowFore = 0.0;
 	/**
 	 * Decision 202, the push (with TablePalms; decision 209: palms are never laid without the get-up they lead to): the clip that follows is
 	 * the over-surface one (as OverSurface), its start crossed from the pose the body lay in over TablePushS (the trunk over the whole of it,

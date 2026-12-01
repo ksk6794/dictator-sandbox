@@ -3106,6 +3106,8 @@ namespace
 	constexpr int32 TableOutSteps = 10;
 	/** The most steps by which a palm is moved in over the tabletop, each way, to lie wholly on it. */
 	constexpr int32 TableInSteps = 10;
+	/** A palm faces the tabletop when its way is this near straight down (37 degrees; measuring only). */
+	constexpr double TableFlatPalm = 0.8;
 }
 
 bool USandboxBodyController::FindTablePalms(double FloorZ, FVector OutPalm[2], FVector OutAlong[2], bool bOutSide[2], double& OutTopZ) const
@@ -3195,7 +3197,7 @@ bool USandboxBodyController::FindTablePalms(double FloorZ, FVector OutPalm[2], F
 			}
 			return true;
 		};
-		FVector First = FVector(Shoulder.X, Shoulder.Y, UnderZ) + Out * Limits.TablePalmOutCm - Along * Limits.TablePalmBackCm;
+		FVector First = FVector(Shoulder.X, Shoulder.Y, UnderZ) + Out * Limits.TablePalmOutCm + Along * (Limits.TablePalmAheadCm - Limits.TablePalmBackCm);
 		for (int32 Step = 0; Step < TableOutSteps && FVector::Dist(First - Along * Tuning.Behaviour.PalmAlongCm, Shoulder) < LeastCm; ++Step)
 		{
 			First += Out * TableOutStepCm;
@@ -3328,16 +3330,25 @@ bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVect
 		}
 		TableRun.PalmCm[Side] = Palms[Side];
 		TableRun.AlongWorld[Side] = Alongs[Side];
-		// A hand that lies where its palm goes comes from nowhere above it; one that comes from away (hanging by the edge, by the head)
-		// comes down onto the surface from table_palm_approach_cm above it.
+		// Decision 209: the hand first rises clear of the tabletop where it is (a hand by the edge went to its place straight and stayed against
+		// the edge, its wrist on the corner), table_palm_lift_back_cm back from the table along the trunk, then goes over to
+		// table_palm_approach_cm above its place, and comes down onto it.
+		TableRun.ApproachCm[Side] = Limits.TablePalmApproachCm;
 		{
-			const FTransform HandNow = Hand->GetUnrealWorldTransform();
-			const FVector PalmNow = HandNow.TransformPositionNoScale(HandAlongLocal[Side] * Tuning.Behaviour.PalmAlongCm);
-			TableRun.ApproachCm[Side] = Limits.TablePalmApproachCm;
+			const FVector WristNow = Hand->GetUnrealWorldTransform().GetLocation();
+			// (A hand that hangs below the tabletop goes out to its own side as it rises, table_palm_lift_out_cm: straight up, its arm met
+			// the edge under the shoulder that lies on it and the hand stayed curled on the edge.)
+			FVector OutWay = Palms[Side] - Mesh->GetBoneLocation(Uppers[Side]);
+			OutWay.Z = 0.0;
+			OutWay -= Alongs[Side] * (OutWay | Alongs[Side]);
+			OutWay = OutWay.GetSafeNormal();
+			const bool bBelow = WristNow.Z < TopZ + Limits.TablePalmApproachCm;
+			TableRun.LiftCm[Side] = FVector(WristNow.X, WristNow.Y, FMath::Max(WristNow.Z, TopZ + HandThickCm[Side] + Limits.TablePalmApproachCm)) -
+				Alongs[Side] * Limits.TablePalmLiftBackCm + (bBelow ? OutWay * Limits.TablePalmLiftOutCm : FVector::ZeroVector);
 		}
-		TableRun.WristCm[Side] = Palms[Side] - Alongs[Side] * Tuning.Behaviour.PalmAlongCm + FVector(0.0, 0.0, HandThickCm[Side] + TableRun.ApproachCm[Side]);
+		TableRun.WristCm[Side] = TableRun.LiftCm[Side];
 		const bool bLeft = Side == 0;
-		const FVector Pole(bLeft ? Limits.TablePalmElbowOut : -Limits.TablePalmElbowOut, -Limits.TablePalmElbowBack, -Limits.TablePalmElbowDown);
+		const FVector Pole(bLeft ? Limits.TablePalmElbowOut : -Limits.TablePalmElbowOut, Limits.TablePalmElbowFore - Limits.TablePalmElbowBack, -Limits.TablePalmElbowDown);
 		Animation->SetLimbBend(End, Pole.GetSafeNormal(), FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
 		FSandboxJointLimits ShoulderRange;
 		FSandboxJointLimits ElbowRange;
@@ -3345,9 +3356,9 @@ bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVect
 		{
 			Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
 		}
-		Animation->SetLimbTarget(End, TableRun.WristCm[Side], 1.0, Limits.TablePalmBlendS);
+		Animation->SetLimbTarget(End, TableRun.WristCm[Side], 1.0, Limits.TablePalmLiftS);
 		Animation->SetLimbEndAim(End, Alongs[Side], FVector(0.0, 0.0, -1.0), HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 1.0,
-			Tuning.Behaviour.PalmAimFadeFromDeg, Tuning.Behaviour.PalmAimFadeToDeg);
+			Limits.TablePalmAimFadeFromDeg, Limits.TablePalmAimFadeToDeg);
 		TableRun.bPlaced[Side] = true;
 		++GetUpView.TablePalms;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s palm on the tabletop at %.3f s, %.0f cm from its shoulder"), bLeft ? TEXT("left") : TEXT("right"),
@@ -3434,7 +3445,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 				continue;
 			}
 			Animation->SetLimbEndAim(End, TableRun.AlongWorld[Side], FVector(0.0, 0.0, -1.0), HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side],
-				FMath::Clamp(Weight, 0.0, 1.0), Tuning.Behaviour.PalmAimFadeFromDeg, Tuning.Behaviour.PalmAimFadeToDeg);
+				FMath::Clamp(Weight, 0.0, 1.0), Limits.TablePalmAimFadeFromDeg, Limits.TablePalmAimFadeToDeg);
 			continue;
 		}
 		// A hand taken hold of is the hold's to answer: the palm leaves the tabletop.
@@ -3443,16 +3454,20 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 			ReleaseTablePalm(Side);
 			continue;
 		}
-		// Placed: from table_palm_approach_cm above the surface, down once its weight has come and pressed table_palm_press_cm into it.
+		// Placed: up clear of the tabletop over table_palm_lift_s, over to table_palm_approach_cm above its place over table_palm_blend_s,
+		// down onto it over table_palm_in_s, pressed table_palm_press_cm into it.
 		const double SinceS = ElapsedS - TableRun.StartedS;
-		const double In = Limits.TablePalmInS > 0.0 ? FMath::Clamp((SinceS - Limits.TablePalmBlendS) / Limits.TablePalmInS, 0.0, 1.0) : (SinceS >= Limits.TablePalmBlendS ? 1.0 : 0.0);
+		const double Over = Limits.TablePalmBlendS > 0.0 ? FMath::Clamp((SinceS - Limits.TablePalmLiftS) / Limits.TablePalmBlendS, 0.0, 1.0) : (SinceS >= Limits.TablePalmLiftS ? 1.0 : 0.0);
+		const double DownFromS = Limits.TablePalmLiftS + Limits.TablePalmBlendS;
+		const double In = Limits.TablePalmInS > 0.0 ? FMath::Clamp((SinceS - DownFromS) / Limits.TablePalmInS, 0.0, 1.0) : (SinceS >= DownFromS ? 1.0 : 0.0);
 		const double Down = FMath::SmoothStep(0.0, 1.0, In);
 		const double AboveCm = TableRun.ApproachCm[Side] * (1.0 - Down) - Limits.TablePalmPressCm * Down;
-		TableRun.WristCm[Side] = TableRun.PalmCm[Side] - TableRun.AlongWorld[Side] * Tuning.Behaviour.PalmAlongCm +
+		const FVector OnPlace = TableRun.PalmCm[Side] - TableRun.AlongWorld[Side] * Tuning.Behaviour.PalmAlongCm +
 			FVector(0.0, 0.0, FMath::Max(HandThickCm[Side], 0.0) + AboveCm);
+		TableRun.WristCm[Side] = FMath::Lerp(TableRun.LiftCm[Side], OnPlace, FMath::SmoothStep(0.0, 1.0, Over));
 		Animation->MoveLimbTarget(End, TableRun.WristCm[Side], nullptr, nullptr, 0.0, 0.0);
 		Animation->SetLimbEndAim(End, TableRun.AlongWorld[Side], FVector(0.0, 0.0, -1.0), HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 1.0,
-			Tuning.Behaviour.PalmAimFadeFromDeg, Tuning.Behaviour.PalmAimFadeToDeg);
+			Limits.TablePalmAimFadeFromDeg, Limits.TablePalmAimFadeToDeg);
 		// Measuring only: how near the palm's middle is to the tabletop, and how far the wrist is from the shoulder.
 		const FTransform HandNow = Hand->GetUnrealWorldTransform();
 		const FVector PalmNow = HandNow.TransformPositionNoScale(HandAlongLocal[Side] * Tuning.Behaviour.PalmAlongCm) +
@@ -3468,6 +3483,11 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 		const double ArmCm = ReferenceArmCm(Skeleton, Hands[Side]);
 		const double Reach = ArmCm > 0.0 ? FVector::Dist(HandNow.GetLocation(), Mesh->GetBoneLocation(Uppers[Side])) / ArmCm : 0.0;
 		GetUpView.TableArmReachMax = FMath::Max(GetUpView.TableArmReachMax, Reach);
+		// Measuring only (decision 210): how long the palm lies flat on the tabletop, facing it within 37 degrees and within its gap.
+		if (HandNow.GetRotation().RotateVector(PalmLocal[Side]).Z <= -TableFlatPalm && FMath::Abs(GapCm) <= Limits.TablePalmOnCm)
+		{
+			GetUpView.TablePalmFlatS[Side] += DeltaTime;
+		}
 		// getup.table_push: once the trunk has risen so far that the arm is near straight, or the push is over, the palm leaves the tabletop.
 		if (!TableRun.bPalming && GetUpRun.bTablePush && (Reach >= Limits.TableReleaseShare || (!ClipHold.Path.IsEmpty() && ClipHold.CrossShare >= 1.0)))
 		{
@@ -5906,7 +5926,9 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	const bool bThrough = ClipHold.TimeS >= FMath::Min(Limits.EndS, Clip->GetLengthS()) - KINDA_SMALL_NUMBER;
 	// (Decision 202, getup.table_push: and while the trunk rises from the tabletop.)
 	const bool bPushing = GetUpRun.bTablePush && ClipHold.CrossShare < 1.0;
-	ClipHold.Rate = Ease < 1.0 || bBehind || bThrough || bPushing ? 0.0 : bPaceByForce ? Limits.Rate * HoldPace : Limits.Rate;
+	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
+	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
+	ClipHold.Rate = Ease < 1.0 || bBehind || bThrough || bPushing ? 0.0 : bPaceByForce ? OwnRate * HoldPace : OwnRate;
 	// R10, step 8 in part: a lowering ended by get_up turns up again over lower_turn_s; a clip held still (pressed down, through its end)
 	// stays still, and the way back never goes below where the attempt began (the independent reading of the fixes).
 	if (GetUpRun.RaiseFromS >= 0.0)
