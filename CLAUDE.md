@@ -110,7 +110,9 @@ window's code read four times by someone who did not write it. An upright body o
 **On 1 December the owner answered the window's films** (decisions 183 to 191): L5 and L6 taken, and on since then `getup.lift_cap_share` 0.9, `getup.hit_frees_part` and `fall.catch_thing`; turned back by the owner's no, each by a commit of its own: FR-63's get-up from the table (178, 180: it has to lean on the tabletop with its hands) and L7's guard (176: a guard graded by the threat's distance is wanted); open: an arm's quick swing in the recovery after a blow toward a wall, a sway and moving knees in a body only to stand after a get-up, the roll's start. The suite 301 of 302, baseline `d191_thing`.
 **L8, the owner's headset session (decisions 193 to 196):** "all ok but the get-ups"; on since then every roll onto the back by a
 staged roll (`getup.roll_staged`, `roll_way` 2: 2.5 s, no jerk at its start) and the get-up 1.5 times slower (`getup.rate` 0.5); held and
-pressed stands worse (134 and 122 for 149 and 138). The suite 301 of 302, baseline `d196_rate`. Next: the clip's first-second twitch.
+pressed stands worse (134 and 122 for 149 and 138). The suite 301 of 302, baseline `d196_rate`.
+**The clip's first-second twitch (decision 197):** the knees before the thighs in the gathering (`getup.start_knees_first`) and the trunk and
+legs damped from the first frame (`getup.ease_damping_floor`), on by the owner's yes; the suite 301 of 302, baseline `d197_twitch`.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

@@ -1,6 +1,6 @@
 {
     "name":  "protect_phase_lowering_hit",
-    "duration_s":  24,
+    "duration_s":  26,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
                  "physics_asset":  "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
