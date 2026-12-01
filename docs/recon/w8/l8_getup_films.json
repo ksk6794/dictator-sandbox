@@ -1,0 +1,5 @@
+[
+  {"name": "getup_roll_right_front", "around": 1.9, "span": 4.5, "every": 0.033, "camera": "230,-80,120;0,90,45", "video": true, "tag": "l8_roll_front"},
+  {"name": "getup_roll_left_back", "around": 1.9, "span": 4.8, "every": 0.033, "camera": "230,-80,120;0,90,45", "video": true, "tag": "l8_roll_back"},
+  {"name": "getup_laid_front", "around": 3.5, "span": 5.2, "every": 0.033, "camera": "230,-80,120;0,90,45", "video": true, "tag": "l8_clip_front"}
+]
