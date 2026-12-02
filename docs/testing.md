@@ -12107,3 +12107,14 @@ So the switch does not move what a punch does; each scenario stood on its family
 trunk punch at 108 cm fell in 10 of 15 nearby punches today, its scenario's "stands" the exception). Each moved to where every nearby
 punch agrees, its expectations as they were: the head 157 cm, the belly 102, the trunk 102. The suite 309 of 310, every hash of
 `d231_sweep` but those three; baseline `d238_edges`.
+
+**Decision 238, the head held steady switched on** (09:05 to 09:30; `Saved\Checks\d238_on`, stands `d238_s456`, `d238_n123`, `d238_n456`,
+`d238_hold`, `d238_press`, sweep `w8_kickfam`). `reactions.head_steady_damping` 4 by the owner's yes. The suite 309 of 310 (296 scenarios with
+other hashes against `d238_edges`: every body that stands calm before its event), the push matrix 160 of 160, the knockdowns 8 of 8, the
+scorecard's C25 388 N·m. The stand: seeds 1 to 3 148 of 150 (145 at the first attempt; 150 and 144 before), seeds 4 to 6 149 (142; 150
+and 147 before); with the switch at 1.1, next to off, 147 (143) and 150 (146): the same 297 of 300, the falls by the table and the chair
+(trials 35, 40 and 43 of seed 2 among them, 35 at three attempts before too), whose get-up depends on where the body comes to lie. Held by
+one hand 148 of 150 (39 at the first attempt), pressed by 300 N 147 (107). The sweep table: one kick breaks a limit, from behind at the
+shin at 4 m/s, its fall gaining 47.4 J for 40 (39.4 before); of 15 nearby kicks (the pace 0.9 to 1.1, 2 cm up or down) 3 fall today, one
+of them gaining 46.6 J, and 4 with the switch, two over 40: the falls' known gain after a stumble (the falls' part), not the neck's.
+Baseline `d238_on`.
