@@ -12187,3 +12187,7 @@ at 0.7 it passes 309 of 310 with six scenarios of other hashes, the asked steps 
 `step_forward`, `step_forward_right`, `step_side`, `step_side_right`). Still off: the long step back across at 58 cm, 13 to 15 cm.
 The films (ahead 58 cm: today a lunge with the foot hanging and the body leaning back, with the carry a walking step and the other foot
 brought up; to the side 50 cm; back 58 cm) wait for the owner: https://claude.ai/artifact/7KVN1jtVebxC8LaVvRwftW.
+
+**Decision 242** (12:50). The owner of decision 241's films: "no, not good at all! the step is very crooked and unnatural, the legs
+splay apart, the body wobbles". The carry stays 0. The figures of decision 241 (29 of 32 steps within 8 cm) measured where the foot
+came down, not how the step looked: a step judged by its landing alone was the wrong measure for R4.
