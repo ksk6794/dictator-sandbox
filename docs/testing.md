@@ -11796,3 +11796,7 @@ would have to be to take the spin away in 1/gain seconds, (Ly, -Lx) / (m g) time
 unit of gain). Without the hold, on the push matrix: at a gain of 5 the falls are 4 at 30 N·s and 29 at 80 (6 and 31 without it); at 10,
 6 and 35; turned the other way at 5, 6 and 33. The sign is the one built, and the gain small; a body that turns is not caught by a step
 moved a few centimetres. Every hash of `w8_final` at 0 (the suite 307 of 308, 69 unit tests).
+At 02:10, the night's small levers together (the spun capture point at 5, the follow held at 20 degrees a second, the hips' parallelogram,
+the arms sooner): without the hold 2 falls at 30 N·s and 29 at 80 (6 and 31 alone); with the hold at 50 N·m none at 30 and 19 at 80 (20 at
+50 without them, 14 at 150), 3 broken by the table (4). They add up at 30 N·s and hardly at 80: the blows of 80 N·s into the upper trunk
+are what the hold catches, and nothing tried that night catches them.
