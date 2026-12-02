@@ -12023,3 +12023,11 @@ With the lift by the centre of mass and that lead, the foot now lifts with the c
 weight on it (for -4.5 cm and 64%), and 15 of the 24 steps fall without the hold (13 untouched; 16 to 24 with a longer lead or a margin
 asked inside). So the lift by the centre of mass's 9 of 24 is the table's spread, not a cause found: the long step fails after the lift,
 in the swing and the landing, whatever the weight was then. Every hash of `w8_final` at 0 (the suite 307 of 308).
+
+**The long step does not reach its target, with the hold or without** (04:47 to 04:49; read from the step logs of the lunge table's
+runs, "landed ... cm from its target"). An asked step lands 11 cm from its target in the median at 40 cm, 15 to 17 at 50 and 22 to 23 at
+58, with the hold and without it alike (the steps across a stance and back the furthest off, 24 to 44 cm); of the 50 and 58 cm steps 1 to
+3 of 16 come within 8 cm whatever was changed that night (a swing lifted 12 or 16 cm, slower or quicker, its shape, the lowering, the
+legs). Without the hold every fall comes after the landing, 0.10 to 1.23 s after it. So what the hold forgives is a step that comes down
+short and leaves the body leaning out over it; without the hold the body goes on over. The long step's first measure for R4's next
+piece is therefore the swing's own: a foot that lands where it was sent (L2's steps of 20 to 25 cm land 1 to 3 cm off).
