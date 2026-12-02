@@ -11977,3 +11977,9 @@ pace, decision 196), C25 388 N·m.
 At 04:18, the asked step's swing on the lunge table without the hold (sweep `w8_lunges7`): its time 0.35 and 0.7 s for 0.5, the swing's
 shape (over and down at 0.5 or 1 of the way), no press at the landing, a settle of 0.4 s: 12 to 19 of 24 fall (13 untouched). The swing
 is not what the long step lacks either.
+At 04:20, which way the hold works in a blow's stagger (the push matrix with the split, `Saved\Matrix\push_w8_axes`; a blow at 0 or 180
+degrees goes along the world's x, the body's side, one at 90 or 270 along y, its front and back; the staggers of 0, 90, 180 and 270 that
+ended standing): about the axis the blow tips the body over, 41 to 62 N·m at 30 and 80 N·s and 131 to 151 at 200; across it 29 to 51 and
+33 to 35. The blow's stagger is held mostly against the blow's own tipping, with a share across it that is nearly as large at 80 N·s
+from the front or back (62 and 51). In the asked long steps the hold works across the step (the trunk toward the lifted foot) more than
+along it. Two jobs, both the steps' to take over.
