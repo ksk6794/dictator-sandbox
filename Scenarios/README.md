@@ -34,7 +34,7 @@ The file name must equal the `name` field (a unit test checks this).
 | --- | --- | --- |
 | `name` | yes | Scenario name; equals the file name |
 | `duration_s` | yes | Simulated time |
-| `known_failure` | no | The reason a scenario fails on purpose, and until when (`grab_getup_held` had it until R2's hold was switched on, 27 November 2026; none has it now). Read by `Tools\suite.ps1` only, not by the run: such a scenario is run and printed as `SCENARIO KNOWN FAILURE`, does not fail the suite (so the bootstrap goes on), and is named in `suite.json`'s `known_failures`; one that passes is printed as `KNOWN FAILURE PASSES`, for the mark to be taken away. The owner's decision of 26 November 2026 (`docs/active-ragdoll.md`, decision 23) |
+| `known_failure` | no | The reason a scenario fails on purpose, and until when (`grab_getup_held` had it until R2's hold was switched on, 27 November 2026; `grab_pull_along_wrist` has it until R4). Read by `Tools\suite.ps1` only, not by the run: such a scenario is run and printed as `SCENARIO KNOWN FAILURE`, does not fail the suite (so the bootstrap goes on), and is named in `suite.json`'s `known_failures`; one that passes is printed as `KNOWN FAILURE PASSES`, for the mark to be taken away. The owner's decision of 26 November 2026 (`docs/active-ragdoll.md`, decision 23) |
 | `map` | no | Map package to run in, e.g. `/Game/Generated/Maps/TestRoom`. Without it the runner builds a bare floor and two lights |
 | `fixed_fps` | no, default 90 | Engine frames per simulated second. Physics substeps come from `Config/DefaultEngine.ini` |
 | `checkpoint_interval_s` | no, default 0.5 | How often body and bone transforms are written to `trace.json` |
@@ -61,7 +61,8 @@ The file name must equal the `name` field (a unit test checks this).
 | `events` | no | Scripted stimuli, applied at simulated time `t` |
 | `expect` | no | Pass criteria; omitted ones are not checked |
 
-Event types. Unknown types are a parse error.
+Event types. Unknown types are a parse error, as is an unknown name under `expect`; any other key a reader does not know is
+ignored, so a misspelt optional key changes nothing and says nothing.
 
 - `impulse` applies `impulse_ns` newton-seconds along `direction` (normalised for you) to the body on bone
   `body`. Without `duration_s` it is a single blow; with it, a push: the same impulse delivered as a steady
@@ -135,7 +136,7 @@ Event types. Unknown types are a parse error.
   recording, not both.
 - `"seed"` (R10, step 2; top level, a whole number, 0 when left out): what the body's choices draw from (`FSandboxChance`,
   a stream per purpose). 0 draws nothing and every choice takes its fixed answer; the struggle draws (`behaviour.struggle`,
-  0 in the files). `control.chance` has the seed and every draw (`draw_count`); `chance_seed_told` has `stand_npc`'s hashes.
+  1 in the files since decision 72). `control.chance` has the seed and every draw (`draw_count`); `chance_seed_told` has `stand_npc`'s hashes.
   The stand (`Tools\getup-stand.ps1`) hands its `-Seed` to every trial; a session takes a seed from its own counter
   (`Saved\Play\session_seed.txt`) and writes it into the scenario that replays its recording.
 - A command to the body (R10, step 8 in part) is a `console` event, `Sandbox.Command get_up` or `stop`, answered with
@@ -206,7 +207,7 @@ own contact events, by the same rules as for an `impulse` event, and may flinch.
   scenarios still have (`Sandbox.Tune effectors.hand.palm_collides=1`, as `palm_slap_head` does) is redundant.
 - In the scenario's own space the character faces +y and its left is +x, when it is spawned unrotated.
 
-`effectors` in `metrics.json` has, for each hand: `contact_impulse_ns` (the sum of all contact impulses),
+`effectors` in `metrics.json` has the sums of all hands at its top and, for each hand under `effectors.list.<hand>`: `contact_impulse_ns` (the sum of all contact impulses),
 `touched_impulse_ns` (the same by what was touched: a bone of the character, or an actor's name),
 `first_contact_t`, `contact_frames`, `max_contact_force_n` (the largest net contact force over one frame),
 `final_contact_force_n` (the same in the run's last frame), `max_gap_cm` and `final_gap_cm` (distance from
@@ -341,8 +342,8 @@ moves, and the hand lags a moving limb by what its spring leaves (`hands.csv`'s 
 trajectory's speed alone). Two `effector` events of one hand at the same `t` are not refused, but only the later one's
 trajectory is played, and both events' `at_bone` and `follow_bone_s` move it: give a hand one event at a time.
 
-A grab and its end are events too (`"type": "grab"` and `"release"`, with `bone` and `holder`, the
-hand's name): the body does not feel a hold, it is told of it by the run, which knows both the hands and the
+A grab and its end are entries of the run's `control.events` (`"type": "grab"` and `"release"`, with `bone` and `holder`, the
+hand's name; not event types a scenario file gives): the body does not feel a hold, it is told of it by the run, which knows both the hands and the
 body. `control.grab_events` counts the grabs, and the expectation `"grab_events": 1` holds the count and that
 what the body was last told is held is what the hands hold of it at the run's end. `control.blows` lists every `impulse` event of the scenario (time, body, N*s, the body's state as it began) with `travel_cm`, how far the struck body's centre of mass went in the 0.2 s after it began (C47; read only), and `control.lying_flinches` counts the hits a lying body gave to (`reactions.lying_flinch`). `control.hit_events` counts the hits, and the expectation `"hit_events": 1` holds the count. A hit is
 one contact that has brought what makes a standing body flinch: a hand that lands and keeps pressing is one, and
