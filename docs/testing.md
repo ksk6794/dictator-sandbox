@@ -11732,13 +11732,14 @@ At 01:33 (sweep `w8_simb`): the legs three times as stiff with the trunk righted
 0.5 to 1, 0.05 to 0.1 s, up to 40 degrees): 1 of 8 stands without the hold, fewer than the stiff legs alone (2). `docs/active-ragdoll.md`,
 R4, says what is left to try.
 
-**How much of the hold the push matrix needs** (01:35 to 01:39; `Tools\push-matrix.ps1 -Tune`, `Saved\Matrix\push_w8_*`): the stagger's
+**How much of the hold the push matrix needs** (01:34 to 01:39; `Tools\push-matrix.ps1 -Tune`, `Saved\Matrix\push_w8_*`): the stagger's
 upright hold capped lower, 160 blows each, by L2's rules (decision 96's row).
 
 | The stagger's hold | 30 N·s: stood, stepped, fell | 80 N·s: stood, stepped, fell | 200 N·s: stepped, fell | Broken by the table |
 | --- | --- | --- | --- | --- |
 | 150 N·m (today) | 27, 13, 0 | 2, 24, 14 | 7, 33 | 0 |
-| 75 N·m (00:30) | | | | 0 |
+| 100 N·m | 27, 13, 0 | 2, 24, 14 | 2, 38 | 0 |
+| 75 N·m | 27, 13, 0 | 2, 24, 14 | 2, 38 | 0 |
 | 50 N·m | 27, 13, 0 | 2, 18, 20 | 2, 38 | 4 |
 | 25 N·m | 27, 11, 2 | 2, 14, 24 | 1, 39 | 9 |
 | 0 | 27, 7, 6 | 2, 7, 31 | 0, 40 | 14 |
@@ -11747,4 +11748,5 @@ upright hold capped lower, 160 blows each, by L2's rules (decision 96's row).
 The blows of 30 N·s that fall without it are those into the back of the head and the upper back (225 to 315 degrees); of 80 N·s,
 those into the upper trunk from any side. Each 25 N·m taken off costs some four falls at 80 N·s; the other foot's follow step,
 which L2's films were passed with, costs three of the six at 30 N·s once nothing holds the trunk. The hold's own share is clearest at
-200 N·s: 7 of 40 step it off with it, none without.
+200 N·s: 7 of 40 step it off with 150 N·m, 2 with 100 or 75, none without. Down to 75 N·m nothing else moves: the 80 N·s row
+needs 75 N·m and no more.
