@@ -11936,3 +11936,8 @@ that can stand on one leg for the time of a long swing: today it is the world's 
 At 03:53, the time on one leg alone (the same table's 40 cm steps at half their length, 20 cm, with the swing 0.25 to 0.9 s; sweep
 `w8_onefoot`): without the hold 1 or 2 of 8 fall whatever the swing's time (0 with the hold at 0.6 s). The body can stand on one leg for
 0.9 s; what it cannot do without the hold is go over half a metre onto the new foot: the long step's own motion, not standing on one leg.
+At 03:54 to 03:56, today's legs on the lunge table without the hold (sweeps `w8_lunges4`, `w8_lunges5`; thirteen settings: the staggering
+legs stiffer, capped higher, damped two to three times, with the spine, the swing slower and higher, the stance's follow, no braking, no
+ankle or hip strategy): 9 to 23 of the 24 steps fall (13 with nothing changed; the 40 cm row, 0 of 8 untouched, takes 2 to 7 with almost
+any change). The best, the legs at 1600 N·m/rad damped at 0.12 s, 3, 3 and 3 of 8. No value of today's legs makes the long step the
+body's own: it is a piece of R4 to be built (the weight's way onto a far foot), not a tuning.
