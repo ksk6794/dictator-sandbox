@@ -663,9 +663,14 @@ One part, one new baseline, because every table moves with it.
   falls, because a sole answers some 90 N·m and today's steps are placed for a body held upright. Capped at 75 N·m the hold keeps the
   push table but moves 26 scenarios of the suite, L2's steps first. The pull along (C29) and a pull of a standing body need the same
   thing: a led step makes the body stagger, and the stagger is where the hold is. **So the next part of R4 is the steps themselves**:
-  steps that catch a body nobody holds up (sooner, longer, the stance hip keeping the trunk), with the hold brought down step by step
-  (150, 100, 75, 50, 0) and L2's films and the push table shown again at each; the soft springs and the tone come after it, on the
-  owner's hand. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
+  steps that catch a body nobody holds up, with the hold brought down step by step (150, 100, 75, 50, 0) and L2's films and the push
+  table shown again at each; the soft springs and the tone come after it, on the owner's hand. Tried that night on eight pushes, pulls
+  and kicks without the hold, none standing in for it (2 of 8 stand without it, 8 with it): legs three times as stiff, steps quicker and
+  longer, a wider margin, the fall's call at 50 or 70 degrees, the legs damped, and the trunk kept upright and damped in the world by the
+  standing hips (`balance.upright_share`, `upright_damping_s`, at 0): without the hold the trunk swings back over the hips and then
+  forward, and a hip's torque turns the stance leg as much as the pelvis. Left to try: each step placed by where the centre of mass is
+  and how fast it goes as the step begins (SIMBICON's feedback, a step at a time, not a step planned once), the arms swung against the
+  turn, and the hold taken down in the stagger only once those catch. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
 - **Gate:** the owner's look in the headset: is it softer, does it still stand, does it read as slower than a person.
 

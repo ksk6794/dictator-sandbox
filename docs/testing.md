@@ -11728,3 +11728,6 @@ pitch and roll in the world, the stepping leg left alone. At 0.05, 0.1 and 0.2 s
 without the hold, as before. It is the arithmetic of the whole body: a hip's torque turns the pelvis one way and the stance leg the other,
 and the leg's turn is held only by its sole, the same 90 N·m; what turns the body as a whole can come only from the floor, through where
 the feet are put. Every hash of `w8_final` (the suite 307 of 308).
+At 01:33 (sweep `w8_simb`): the legs three times as stiff with the trunk righted and damped in the world by the standing hips (share
+0.5 to 1, 0.05 to 0.1 s, up to 40 degrees): 1 of 8 stands without the hold, fewer than the stiff legs alone (2). `docs/active-ragdoll.md`,
+R4, says what is left to try.
