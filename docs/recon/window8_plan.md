@@ -114,7 +114,7 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   the page's version 7); **the lunge table: without the hold the body cannot take its own step of 50 cm, no blow (7 of 8 fall)**, the hold
   working mostly sideways there (a new read-only split of the authority's torque by axes); no value of today's legs, the swing, the
   shift or a counterweight of the trunk (built at 0) changes it; the page's version 8 with the step's film and R4's plan as a question.
-- 04:07 to 04:40: the fourth, fifth and sixth readings (defects put right); the bootstrap and the full scorecard on the last code; why
+- 04:07 to 04:38: the fourth, fifth and sixth readings (defects put right); the bootstrap and the full scorecard on the last code; why
   the long step fails: the joints hold their targets (a new read-only measure), and the foot lifts with 64% of the weight on the stance
   foot; the lift by the centre of mass (at 0) takes a third of the falls; the page's versions 9 and 10.
 
