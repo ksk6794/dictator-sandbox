@@ -731,6 +731,16 @@ struct FSandboxReactionTuning
 	 */
 	double SweepFellFromMps = 0.0;
 	/**
+	 * The head held steady in space while upright (the owner on decision 229's film 7, 2 December 2026: "the head wobbles a lot" in a
+	 * calm step to the side): the neck's target turned against the chest's quick sway, so that the head keeps the way the chest had
+	 * over the last head_steady_s instead of every rock of it, as a person's head does in a step. This share of the sway is taken out
+	 * (0 off), at most head_steady_max_deg; after a hit none, coming back over head_steady_after_hit_s (the head is thrown by a blow).
+	 */
+	double HeadSteady = 0.0;
+	double HeadSteadyS = 0.0;
+	double HeadSteadyMaxDeg = 0.0;
+	double HeadSteadyAfterHitS = 0.0;
+	/**
 	 * What the body feels is split in two: pressure, the felt force smoothed over this time, and the hit, the
 	 * impulse beyond that pressure. Only a hit makes the body flinch, so a hand held against it is felt once,
 	 * as it lands, and not again for as long as it presses. Seconds.

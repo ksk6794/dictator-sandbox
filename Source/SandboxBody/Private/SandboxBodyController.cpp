@@ -1601,6 +1601,48 @@ void USandboxBodyController::UpdateHeld(double DeltaTime)
 	}
 }
 
+void USandboxBodyController::UpdateHeadSteady(double DeltaTime)
+{
+	const FSandboxReactionTuning& Reactions = Tuning.Reactions;
+	HeadSteadyTurn = FQuat::Identity;
+	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	if (Reactions.HeadSteady <= 0.0 || !Chest || !Chest->IsValidBodyInstance() || NeckMeshIndex == INDEX_NONE)
+	{
+		bHeadSteadyChest = false;
+		HeadSteadyWeight = 0.0;
+		return;
+	}
+	const FQuat ChestNow = Chest->GetUnrealWorldTransform().GetRotation();
+	// Upright and its pose its own (falling, lying, getting up or posed from outside, the head goes with the body); none just after a
+	// hit, coming back over head_steady_after_hit_s.
+	const bool bOn = IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside();
+	const double SinceHit = LastHitS >= 0.0 ? ElapsedS - LastHitS : TNumericLimits<double>::Max();
+	const double AfterHit = Reactions.HeadSteadyAfterHitS > 0.0 ? FMath::Clamp(SinceHit / Reactions.HeadSteadyAfterHitS, 0.0, 1.0) : 1.0;
+	const double Goal = bOn ? Reactions.HeadSteady * AfterHit : 0.0;
+	// Never on or off in one frame: the neck's target would jump.
+	const double Rate = DeltaTime / 0.3;
+	HeadSteadyWeight = FMath::Clamp(Goal, HeadSteadyWeight - Rate, HeadSteadyWeight + Rate);
+	if (!bHeadSteadyChest || HeadSteadyWeight <= 0.0)
+	{
+		HeadSteadyChest = ChestNow;
+		bHeadSteadyChest = true;
+		return;
+	}
+	const double Alpha = Reactions.HeadSteadyS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Reactions.HeadSteadyS) : 1.0;
+	HeadSteadyChest = FQuat::Slerp(HeadSteadyChest, ChestNow, Alpha).GetNormalized();
+	// The turn of the world that takes the chest's way now to the smoothed one: laid on the neck, the head keeps the smoothed way.
+	FQuat Sway = (HeadSteadyChest * ChestNow.Inverse()).GetNormalized();
+	if (Sway.W < 0.0)
+	{
+		Sway = FQuat(-Sway.X, -Sway.Y, -Sway.Z, -Sway.W);
+	}
+	FVector Axis;
+	double Angle;
+	Sway.ToAxisAndAngle(Axis, Angle);
+	Angle = FMath::Min(Angle * HeadSteadyWeight, FMath::DegreesToRadians(Reactions.HeadSteadyMaxDeg));
+	HeadSteadyTurn = Angle > 0.0 && !Axis.IsNearlyZero() ? FQuat(Axis.GetSafeNormal(), Angle) : FQuat::Identity;
+}
+
 void USandboxBodyController::UpdatePoseTurns()
 {
 	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
@@ -1707,6 +1749,24 @@ void USandboxBodyController::UpdatePoseTurns()
 		else
 		{
 			Turns.Add(FSandboxPoseTurn{ NeckMeshIndex, Look });
+		}
+	}
+	// The head held steady in space (reactions.head_steady): the world's turn of UpdateHeadSteady, made one of the neck's own.
+	if (NeckMeshIndex != INDEX_NONE && !HeadSteadyTurn.Equals(FQuat::Identity, 1.0e-6))
+	{
+		const FBodyInstance* Neck = Mesh->GetBodyInstance(Tuning.Rig.Head);
+		if (Neck && Neck->IsValidBodyInstance())
+		{
+			const FQuat NeckWorld = Neck->GetUnrealWorldTransform().GetRotation();
+			const FQuat Steady = (NeckWorld.Inverse() * HeadSteadyTurn * NeckWorld).GetNormalized();
+			if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([this](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == NeckMeshIndex; }))
+			{
+				Existing->Turn = (Existing->Turn * Steady).GetNormalized();
+			}
+			else
+			{
+				Turns.Add(FSandboxPoseTurn{ NeckMeshIndex, Steady });
+			}
 		}
 	}
 	// Doubled over: the pose of it, as much as is on now (FeelFrame), on top of whatever else turns the joints.
@@ -13570,6 +13630,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
 	UpdateClipPose(DeltaTime);
+	UpdateHeadSteady(DeltaTime);
 	UpdatePoseTurns();
 	UpdateAssistLoad();
 	Control->UpdateControls(DeltaTime);

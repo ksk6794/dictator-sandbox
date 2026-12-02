@@ -1283,6 +1283,12 @@ private:
 	void ApplyPose();
 	/** Works out the turns added on top of the pose this tick (the flinch's offset) and hands them over. */
 	void UpdatePoseTurns();
+	/** The head held steady in space (reactions.head_steady): the chest's way smoothed, and the turn of the world that takes the chest's way now to it. */
+	void UpdateHeadSteady(double DeltaTime);
+	FQuat HeadSteadyChest = FQuat::Identity;
+	bool bHeadSteadyChest = false;
+	double HeadSteadyWeight = 0.0;
+	FQuat HeadSteadyTurn = FQuat::Identity;
 	/** Whether the animation instance holds turns from an earlier tick. */
 	bool bPoseTurnsSet = false;
 	/**
