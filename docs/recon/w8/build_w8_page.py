@@ -108,10 +108,18 @@ def main():
                  '<tr><th>Скорость</th><th>устоял</th><th>шагнул</th><th>упал</th></tr>' +
                  ''.join('<tr><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td><td>' + d + '</td></tr>' for a, b, c, d in KICKS) +
                  '</table></div><p class="muted">Падает: сзади по икре (от 4 м/с) и под колено (от 7 м/с), по голени снаружи на 7 м/с. Не падает: спереди и изнутри. Нога игрока продавливает 10 см сквозь ногу и приносит 39–204 Н·с.</p></section>')
-    parts.append('<h2>Для сессии в шлеме</h2>')
-    parts.append('<section class="lead"><p>Набор R4 «для руки»: расслабленные руки, кисть и шея, пока тело стоит, и настоящий «собранный» тонус на 1 с после удара от 10 Н·с (или при замеченной угрозе в сессии с <code>-Perception</code>). Толчок 20 Н в предплечье: расслабленное уступает 10,4 см, собранное 4,8, сейчас 7,75. На фильмах не видно; это нужно почувствовать.</p>'
-                 '<p><code>Tools\play.ps1 -VR -Grab -Tune "tone.upright_only=1,tone.standing.neck=1,tone.standing.arms=1,tone.relaxed.neck.stiffness=0.6,tone.relaxed.arms.stiffness=0.5,tone.relaxed_joints.hand.stiffness=0.27,tone.relaxed_joints.hand.damping=0.27,tone.relaxed_joints.hand.max_torque=0.33,tone.relaxed_joints.lowerarm.max_torque=0.68,tone.braced.arms.stiffness=2.5,tone.braced.neck.stiffness=1.5,tone.braced.spine.stiffness=1.3,tone.brace_from_ns=10"</code></p>'
-                 '<p>Правило подсечки по скорости: добавьте <code>reactions.sweep_fell_from_mps=5</code>. На десктопе: Z — шлепок, X (удерживать) — толчок.</p></section>')
+    parts.append('<h2>Сессия в шлеме (L8, вторая): что попробовать</h2>')
+    parts.append('<section class="lead">'
+                 '<p><b>1. Тело как сейчас</b> (с коленом решения 222): <code>Tools\\play.ps1 -VR -Grab</code>. Пнуть кнопкой Y по ноге сбоку на уровне колена: '
+                 'должно переступить и устоять, нога не дёргается рывком. Схватить за запястье и дёрнуть: рука подаётся первой, сильный рывок валит.</p>'
+                 '<p><b>2. Набор R4 «для руки»</b>: толкнуть рукой предплечье и голову, схватить кисть — мягче, чем сейчас; ударить — на секунду тело «собирается» и '
+                 'становится твёрже. <code>Tools\\play.ps1 -VR -Grab -Tune "tone.upright_only=1,tone.standing.neck=1,tone.standing.arms=1,tone.relaxed.neck.stiffness=0.6,tone.relaxed.arms.stiffness=0.5,tone.relaxed_joints.hand.stiffness=0.27,tone.relaxed_joints.hand.damping=0.27,tone.relaxed_joints.hand.max_torque=0.33,tone.relaxed_joints.lowerarm.max_torque=0.68,tone.braced.arms.stiffness=2.5,tone.braced.neck.stiffness=1.5,tone.braced.spine.stiffness=1.3,tone.brace_from_ns=10"</code></p>'
+                 '<p><b>3. Правило подсечки по скорости</b>: добавьте к команде <code>-Tune "reactions.sweep_fell_from_mps=5"</code>. Пинок Y всегда идёт '
+                 'со скоростью 8 м/с, поэтому любой пинок сбоку по нагруженной ноге будет валить; слабый пинок в шлеме дать нечем (на десктопе тоже).</p>'
+                 '<p><b>4. Восприятие</b> (C12): <code>Tools\\play.ps1 -VR -Grab -Perception</code>. На ваших записях 42 из 53 «предвосхищений удара» '
+                 'не кончались ударом: тело вздрагивает, когда рука просто рядом с лицом. Добавьте <code>-Tune "perception.anticipate_near=0"</code> — '
+                 'вздрагиваний меньше, но и перед настоящим ударом реже.</p>'
+                 '<p class="muted">На десктопе теперь есть шлепок (Z) и толчок (X, удерживать).</p></section>')
     parts.append('</main>')
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as handle:
