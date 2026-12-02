@@ -389,6 +389,8 @@
     "ankle_max_deg": 8,
     "hip_deg_per_cm": 3,
     "hip_max_deg": 15,
+    "upright_share": 0,
+    "upright_max_deg": 20,
     "response_s": 0.05,
     "lean_max_cm": 10,
     "recover_s": 0.05,

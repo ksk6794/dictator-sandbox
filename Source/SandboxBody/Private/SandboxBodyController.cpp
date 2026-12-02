@@ -2479,10 +2479,36 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		AnkleIntegralCm = FVector2D::ZeroVector;
 	}
 
+	// R4, the righting of the pelvis (balance.upright_share): while the body flinches or staggers, the hips of the feet that stand
+	// turn the pelvis back toward upright (the direction that pointed up when standing, as the fall's tilt reads it).
+	FVector UprightGoal = FVector::ZeroVector;
+	if (Limits.UprightShare > 0.0 && bUpright && Feet > 0 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger))
+	{
+		const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+		if (Body && Body->IsValidBodyInstance())
+		{
+			const FVector Up = Body->GetUnrealWorldTransform().GetRotation().RotateVector(Pelvis->Target.GetRotation().UnrotateVector(FVector::UpVector));
+			const FVector Axis = FVector::CrossProduct(Up, FVector::UpVector);
+			const double Sine = Axis.Size();
+			if (Sine > 1.0e-6)
+			{
+				const double TiltRad = FMath::Atan2(Sine, Up.Z);
+				const double TurnRad = FMath::Min(TiltRad * Limits.UprightShare, FMath::DegreesToRadians(Limits.UprightMaxDeg));
+				UprightGoal = Axis / Sine * TurnRad;
+			}
+		}
+	}
+
 	// Follow, never jump: a first-order lag toward the goal, also on the way out when the body falls.
 	const double Follow = Limits.ResponseS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Limits.ResponseS) : 1.0;
 	AnkleLeanRad += (LeanGoal - AnkleLeanRad) * Follow;
 	HipBendRad += (HipGoal - HipBendRad) * Follow;
+	UprightRad += (UprightGoal - UprightRad) * Follow;
+	if (UprightGoal.IsZero() && UprightRad.Size() < 1.0e-7)
+	{
+		UprightRad = FVector::ZeroVector;
+	}
 	StrategyShiftCm += (ShiftGoal - StrategyShiftCm) * Follow;
 	// A turn too small to matter is no turn: a body without strategies carries none, and its run is unchanged.
 	constexpr double NegligibleRad = 1.0e-7;
@@ -2494,7 +2520,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	{
 		HipBendRad = FVector2D::ZeroVector;
 	}
-	bStrategyActive = !AnkleLeanRad.IsZero() || !HipBendRad.IsZero();
+	bStrategyActive = !AnkleLeanRad.IsZero() || !HipBendRad.IsZero() || !UprightRad.IsZero();
 
 	// The arms follow the same way, with a lag of their own, and come down again as the balance comes back.
 	const double ArmFollow = Limits.ArmResponseS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Limits.ArmResponseS) : 1.0;
@@ -2596,6 +2622,12 @@ void USandboxBodyController::AddStrategyTurns(TArray<FSandboxPoseTurn>& Turns) c
 		// The thigh stays while the trunk bends: relative to the pelvis it turns back.
 		const FQuat ThighWorld = Thigh->GetUnrealWorldTransform().GetRotation();
 		AddTurn(ThighBoneIndex[Side], ThighWorld.Inverse() * Trunk.Inverse() * ThighWorld);
+		// The righting of the pelvis (balance.upright_share): only the legs that stand turn it, a stepping leg is left to its step.
+		if (!UprightRad.IsZero() && Balance.bValid && Balance.StandingFeet.Contains(FootBoneName[Side]))
+		{
+			const FQuat Upright(UprightRad.GetSafeNormal(), UprightRad.Size());
+			AddTurn(ThighBoneIndex[Side], ThighWorld.Inverse() * Upright.Inverse() * ThighWorld);
+		}
 	}
 }
 

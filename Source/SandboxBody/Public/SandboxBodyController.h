@@ -1784,6 +1784,8 @@ private:
 	/** The strategies' current lean of the legs about the ankles (forward, sideways) and bend of the trunk at the hips, radians, after the lag. */
 	FVector2D AnkleLeanRad = FVector2D::ZeroVector;
 	FVector2D HipBendRad = FVector2D::ZeroVector;
+	/** The righting of the pelvis (balance.upright_share): the turn the standing feet's hips give the pelvis, as a rotation vector in the world, radians, after the lag. */
+	FVector UprightRad = FVector::ZeroVector;
 	/** The ankle strategy's slow part: the shift of the centre of pressure it has built up, cm (forward, sideways). */
 	FVector2D AnkleIntegralCm = FVector2D::ZeroVector;
 	/** The support's forward and sideways directions this tick (the character faces +y at Start). */

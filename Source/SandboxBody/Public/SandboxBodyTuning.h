@@ -243,6 +243,14 @@ struct FSandboxBalanceTuning
 	double HipDegPerCm = 0.0;
 	/** ...up to this. Degrees. */
 	double HipMaxDeg = 0.0;
+	/**
+	 * R4, the righting of the pelvis (window 8): in a body that flinches or staggers, the hips of the feet that stand turn the
+	 * pelvis back toward upright by this share of its tilt from upright (a person's righting reflex: the trunk is kept over
+	 * the legs whatever the legs do). 0 switches it off; 1 asks for the whole tilt back.
+	 */
+	double UprightShare = 0.0;
+	/** ...by this much at most. Degrees. */
+	double UprightMaxDeg = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**
