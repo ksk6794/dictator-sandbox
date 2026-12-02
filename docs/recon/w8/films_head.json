@@ -1,0 +1,6 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w9_head_side", "file": "Scenarios/step_side.json", "around": 3.8, "span": 2.4, "every": 0.025, "camera": "0,380,120;0,0,85",
+  "tune_b": "reactions.head_steady_damping=4", "label_a": "СЕЙЧАС", "label_b": "ГОЛОВА ДЕРЖИТСЯ", "crop": "640:720:320:0"},
+ {"name": "w9_head_side_close", "file": "Scenarios/step_side.json", "around": 3.8, "span": 2.4, "every": 0.025, "camera": "0,170,150;0,0,140",
+  "tune_b": "reactions.head_steady_damping=4", "label_a": "СЕЙЧАС", "label_b": "ГОЛОВА ДЕРЖИТСЯ", "crop": "640:720:320:0"}
+]}

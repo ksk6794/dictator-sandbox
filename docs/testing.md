@@ -12067,10 +12067,28 @@ break a limit, the largest command jump 354 N·m.
 on the upper chest: today 15.5 degrees at most from where it began, 123 degrees a second at the fastest, 73 degrees of path; with the
 probe of film 7 16.3, 127 and 68; with the relaxed neck and arms of decision 220 19.1, 155 and 89; the same span of `stand_npc` 3.0, 7
 and 8. In `legs_chest_30_steps` (a blow) 18.9, 319 and 100 today. So the wobble is today's step's: the neck's target is held on the
-chest, and the head goes with every rock of it. Built at 0: `reactions.head_steady` (with `head_steady_s` 0.3, `head_steady_max_deg` 20,
-`head_steady_after_hit_s` 0.6): while upright and not getting up, the neck's target turned by the world's turn that takes the chest's
-way now to its way smoothed over 0.3 s, by this share, so that the head keeps a steady way in space; none just after a hit (the head is
-thrown by a blow), back over 0.6 s. At 0 every hash of `w8_final` (the suite above).
+chest, and the head goes with every rock of it. First built (commit 90ff094) as the neck's target turned against the chest's quick sway
+(then named reactions.head_steady, a share): at 1 the step's head path in space 92 to 71 degrees and its fastest turn 159 to 114 degrees a second,
+little, and taken out again (below).
 
 **Decisions 236 and 237, R4's way** (08:40). Of the calm step without the hold the owner said it will not do (a zombie that falls), and
 chose, of three ways, the hold kept as a lasting part of the body with the work on what the eye sees, then steps from recorded motion.
+
+**Decision 234, the head's wobble is the neck's own** (08:40 to 08:55; sweeps `Saved\Sweeps\w8_head2` to `w8_head5`, `w8_punch`). Over the
+side step the chest (spine_04) turns 8 degrees at most and 32 degrees of path, the neck on the chest 8 and 42, the head on the neck 7 and
+32, the head in space 18 and 92: the head swings on its two joints as on a loose spring, the chest's sway is not what moves it. More of the
+neck's damping (`muscles.neck.damping_s` 0.05 today): at 0.1, 0.2 and 0.3 s the head's path in space 69, 51 and 45 degrees and its fastest
+turn 121, 90 and 77 degrees a second; after 30 N·s into the chest 79, 56 and 50 degrees; standing 8, 6 and 5. But damped in every state it
+takes the knockdown from `strike_punch_head`, whose fist sums exactly 35.0 N·s on the head against the knockdown's 35. So it is built as
+`reactions.head_steady_damping` (1 in the files, off) with `head_steady_after_hit_s` 1.0: while the body is upright, not getting up, not
+braced and not struck within that second, the neck's damping is this many times its level's; a hit drops it to the level's at once. At 4:
+the side step 90 to 50 degrees of path and 159 to 90 degrees a second; the step after 30 N·s into the chest, the blow of 30 N·s at the
+head and the slap as before (103, 223 to 243, 139 to 141 degrees of path; the head thrown as far and as fast); standing 8 to 6. The turn
+of the first build adds nothing to it (44 for 45 with both) and is taken out. At 1 every hash of `d231_sweep` (the suite 309 of 310), the
+unit tests 69. Switched on for the whole suite (`Saved\Suites\head4`): three punches flip on their edges, `strike_punch_head` (the
+knockdown not reached; the first frame of the contact is still damped), `strike_punch_belly_steps` and `strike_punch_torso` (the pelvis
+tilts 40.0 and 40.3 degrees in the stagger for 40 allowed, and falls): the same three punches flip with any piece of R4 tried (the
+eighth window: the soft arms and neck, the hold at 100 N·m). And the fist's knockdown at the head is an edge of its own: today the same
+punch made quicker (the path in 0.08, 0.075 and 0.07 s for 0.0875) knocks the body down in none of three; the head's sum does not grow
+with the fist's speed (the hand's strike force is capped), as with the kicks at the legs before decision 231. Films (two pairs, the
+side step from the front and close; `docs/recon/w8/films_head.json`): https://claude.ai/artifact/VyDXKPqdbSphMNF6pjoRpx.

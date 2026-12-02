@@ -694,7 +694,7 @@ One part, one new baseline, because every table moves with it.
   at 30 N·s go from 6 to 2 without the hold, and none at 50 N·m; at 80 N·s they stay where they were. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
 - **R4's way on, the owner's decision 237 (2 December 2026):** the hold stays; first (1) what the eye sees with it: the swing that
-  lands where and when it was aimed, the head steady in a step (`reactions.head_steady`, decision 234), the relaxed arms and neck
+  lands where and when it was aimed, the head steady in a step (`reactions.head_steady_damping`, decision 234), the relaxed arms and neck
   (decision 232), the body led by a pull (decision 233), the hold's strength lowered where no film shows it; then (2) steps, stumbles
   and staggers from recorded motion, as the get-up's clips, targets of the muscles within a carry's budget. The piece below, the hold
   taken away, is withdrawn (decision 236: "without the hold the step is no good at all"); it is kept as the record of what was found.

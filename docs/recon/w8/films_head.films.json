@@ -1,0 +1,40 @@
+[
+  {
+    "around": 3.8,
+    "span": 2.4,
+    "every": 0.025,
+    "camera": "0,380,120;0,0,85",
+    "tag": "w9_head_side_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/step_side.json",
+    "video": true
+  },
+  {
+    "around": 3.8,
+    "span": 2.4,
+    "every": 0.025,
+    "camera": "0,380,120;0,0,85",
+    "tag": "w9_head_side_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/step_side.json",
+    "video": true,
+    "tune": "reactions.head_steady_damping=4"
+  },
+  {
+    "around": 3.8,
+    "span": 2.4,
+    "every": 0.025,
+    "camera": "0,170,150;0,0,140",
+    "tag": "w9_head_side_close_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/step_side.json",
+    "video": true
+  },
+  {
+    "around": 3.8,
+    "span": 2.4,
+    "every": 0.025,
+    "camera": "0,170,150;0,0,140",
+    "tag": "w9_head_side_close_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/step_side.json",
+    "video": true,
+    "tune": "reactions.head_steady_damping=4"
+  }
+]
