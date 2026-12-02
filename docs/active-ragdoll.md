@@ -675,7 +675,11 @@ One part, one new baseline, because every table moves with it.
   the falls at 30 N·s. The arms thrown sooner and the follow held back while the trunk swings (`balance.follow_wait_tilt_deg_per_s`, at 0) are
   small levers (at most three falls of six). And the matrix is not the hold's whole use: at 75 N·m the suite fails 26 scenarios, the
   get-ups first, whose gathering step after standing leans on it. So the staircase begins with the small, slow steps a body takes by
-  itself (after a get-up, by a wall), not with the blows. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
+  itself (after a get-up, by a wall), not with the blows. For those, two pieces built at 0: the ankle strategy's sideways lean as a
+  parallelogram by the hips (`balance.lean_hips_level`: the weight shift before a step no longer needs the hold to keep the pelvis
+  level; at 75 N·m the gathering step after a get-up then lands, and a second step still fails), and the capture point of a turning
+  body (`balance.capture_spin_per_s`, from its angular momentum about the centre of mass). With every small lever together the falls
+  at 30 N·s go from 6 to 2 without the hold, and none at 50 N·m; at 80 N·s they stay where they were. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
 - **Gate:** the owner's look in the headset: is it softer, does it still stand, does it read as slower than a person.
 

@@ -96,6 +96,9 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   call, the legs damped, the pelvis righted and damped by the standing hips (`balance.upright_*`, at 0), the follow held back
   (`balance.follow_wait_tilt_deg_per_s`, at 0), the arms thrown sooner: none; the push matrix needs 75 N·m of the hold and no more;
   the pull table on R4's kit (C28's lead as today's).
+- 01:46 to 02:10: the second independent reading (two defects in paths at 0, put right); R4's staircase tried: the hold at 75
+  N·m fails 26 scenarios, the get-ups' gathering step first; the righting mends 15 of them and spoils others (33 on the suite); the
+  hips' parallelogram and the capture point of a turning body built at 0; the levers together: 2 falls of 6 at 30 N·s without the hold.
 
 ## For the owner's look
 
@@ -122,6 +125,8 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | FR-46: a loaded lower leg swept by a kick from a side faster than 5 m/s | `reactions.sweep_fell_from_mps` | 228 | Weak kicks stand, strong ones fell (the film); a threshold is what your decision 43 turned down |
 | The pelvis righted and its swing damped by the standing hips while the body staggers | `balance.upright_share`, `upright_max_deg`, `upright_damping_s` | (none: a trial) | Without the stagger's hold 1 or 2 of 8 pushes stand, as without it: a hip's torque turns the stance leg too; the hold's place is taken only by where the feet go |
 | The other foot's follow held back while the trunk swings | `balance.follow_wait_tilt_deg_per_s` | (none: a trial) | Without the hold 3 falls of 6 at 30 N·s; with the hold untried on film: L2's follow is the owner's |
+| The ankle strategy's sideways lean as a parallelogram by the hips (the pelvis level without the hold) | `balance.lean_hips_level` | (none: a trial) | At 75 N·m the gathering step after a get-up lands; with the full hold it changes 3 of 26 edges and every hash: nothing to see for it yet |
+| The capture point of a turning body (its angular momentum about the centre of mass) | `balance.capture_spin_per_s`, `capture_spin_flip` | (none: a trial) | A few centimetres; 2 falls fewer of 6 at 30 N·s without the hold, none at 80 |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
