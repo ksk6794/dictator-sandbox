@@ -1954,7 +1954,7 @@ void UScenarioRunnerSubsystem::ApplyDueEvents(double SimTimeS)
 				++EventsApplied;
 				bInputPending = true;
 			}
-			else if (Controller->SetClipPose(Event.Clip, Event.ClipTimeS, Event.ClipRate, Error))
+			else if (Controller->SetClipPose(Event.Clip, Event.ClipTimeS, Event.ClipRate, Error, Event.ClipLead))
 			{
 				++EventsApplied;
 				bInputPending = true;

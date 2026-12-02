@@ -836,7 +836,7 @@ public:
 	 * neither steps nor adds its idle's motion or its balance strategies to the pose. False with a reason if the
 	 * clip cannot be read.
 	 */
-	bool SetClipPose(const FString& ClipPath, double TimeS, double Rate, FString& OutError);
+	bool SetClipPose(const FString& ClipPath, double TimeS, double Rate, FString& OutError, double LeadShare = 0.0);
 	/**
 	 * Whether a body that lies gets up by itself (getup.*). It does unless told otherwise; a scenario about a fall
 	 * tells it otherwise.
@@ -1629,6 +1629,24 @@ private:
 	 */
 	FSandboxCarry Carry;
 	double CarryShare = 0.0;
+	/**
+	 * Decision 243's trial (a scenario's clip_pose with "lead"): a clip asked for from outside laid at the standing body's feet (Frame: the
+	 * clip's feet at its first time onto the body's, turned about the vertical) and leading it, the carry's springs pulling every body toward
+	 * where the clip has it, up to Share; ends when the clip's pose is let go.
+	 */
+	struct FClipLead
+	{
+		bool bActive = false;
+		FString Path;
+		FTransform Frame = FTransform::Identity;
+		double Share = 0.0;
+		/** The clip's places scaled by the body's pelvis height over the clip's (the sample's actor is taller), before Frame. */
+		double Scale = 1.0;
+	};
+	FClipLead ClipLead;
+	/** While a clip's lead ends: the body is stood anew where it is (EnterState's anchors, as after a stagger). */
+	bool bClipLeadEnding = false;
+	bool IsClipLed() const { return ClipLead.bActive && !ClipHold.bReleased && ClipHold.bOutside && ClipHold.Path == ClipLead.Path && !bCarryBroken; }
 	/** How much of the carry a press or a hold from outside leaves, 0 to 1: down at once, back by the release's clock. */
 	double CarryFree = 1.0;
 	bool bCarryBroken = false;

@@ -196,6 +196,11 @@ namespace
 				OutError = FString::Printf(TEXT("events[%d].rate must be a number >= 0"), Index);
 				return false;
 			}
+			if (Json->HasField(TEXT("lead")) && (!Json->TryGetNumberField(TEXT("lead"), OutEvent.ClipLead) || OutEvent.ClipLead < 0.0 || OutEvent.ClipLead > 1.0))
+			{
+				OutError = FString::Printf(TEXT("events[%d].lead must be a number from 0 to 1"), Index);
+				return false;
+			}
 			return true;
 		}
 

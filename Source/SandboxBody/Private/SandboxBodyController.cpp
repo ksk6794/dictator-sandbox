@@ -1994,17 +1994,123 @@ void USandboxBodyController::UpdateFingers(double DeltaTime)
 	bFingersSet = true;
 }
 
-bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, double Rate, FString& OutError)
+bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, double Rate, FString& OutError, double LeadShare)
 {
 	if (State == ESandboxBodyState::GetUp)
 	{
 		GiveUpGetUp(ESandboxGiveUp::PosedFromOutside, TEXT("a pose was asked for from outside"));
 	}
+	// A lead that goes on from one that leads now: where the clip before had the pelvis, by its frame.
+	const FClipLead Before = ClipLead;
+	const double BeforeTimeS = ClipHold.TimeS;
+	const FSandboxClipPose* BeforeClip = IsClipLed() ? Clips.Find(Before.Path) : nullptr;
 	if (!HoldClip(ClipPath, TimeS, Rate, OutError))
 	{
 		return false;
 	}
 	ClipHold.bOutside = true;
+	ClipLead = FClipLead();
+	FTransform BeforePelvis;
+	FTransform NextPelvis;
+	const FSandboxClipPose* NextClip = Clips.Find(ClipHold.Path);
+	if (LeadShare > 0.0 && BeforeClip && NextClip && BeforeClip->ReachedBodyAt(Tuning.Rig.Pelvis, BeforeTimeS, BeforePelvis) &&
+		NextClip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, NextPelvis))
+	{
+		BeforePelvis.SetLocation(BeforePelvis.GetLocation() * Before.Scale);
+		const FTransform BeforeWorld = BeforePelvis * Before.Frame;
+		// Turned so that the next clip's pelvis faces as the clip before had it, by the axis of the pelvis that lies flattest.
+		const FVector Axes[3] = { FVector::XAxisVector, FVector::YAxisVector, FVector::ZAxisVector };
+		int32 Flat = 0;
+		for (int32 Axis = 1; Axis < 3; ++Axis)
+		{
+			if (FMath::Abs(BeforeWorld.GetRotation().RotateVector(Axes[Axis]).Z) < FMath::Abs(BeforeWorld.GetRotation().RotateVector(Axes[Flat]).Z))
+			{
+				Flat = Axis;
+			}
+		}
+		const FVector BeforeWay = BeforeWorld.GetRotation().RotateVector(Axes[Flat]);
+		const FVector NextWay = NextPelvis.GetRotation().RotateVector(Axes[Flat]);
+		const FQuat Turn(FVector::UpVector, FMath::Atan2(BeforeWay.Y, BeforeWay.X) - FMath::Atan2(NextWay.Y, NextWay.X));
+		const FVector NextAt = Turn.RotateVector(NextPelvis.GetLocation() * Before.Scale);
+		const FVector BeforeAt = BeforeWorld.GetLocation();
+		ClipLead.bActive = true;
+		ClipLead.Path = ClipHold.Path;
+		ClipLead.Scale = Before.Scale;
+		ClipLead.Share = LeadShare;
+		// Level from the clip before, height as the frame before had it.
+		ClipLead.Frame = FTransform(Turn, FVector(BeforeAt.X - NextAt.X, BeforeAt.Y - NextAt.Y, Before.Frame.GetLocation().Z));
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip leads on from the clip before, where it had the pelvis"));
+	}
+	else if (LeadShare > 0.0)
+	{
+		// Decision 243's trial: the clip laid at the body's feet, its feet at the time asked for onto the body's, turned about the vertical.
+		const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
+		const FBodyInstance* BodyFeet[2] = { Mesh->GetBodyInstance(Tuning.Rig.FootLeft), Mesh->GetBodyInstance(Tuning.Rig.FootRight) };
+		FTransform ClipFeet[2];
+		if (Clip && BodyFeet[0] && BodyFeet[1] && Clip->ReachedBodyAt(Tuning.Rig.FootLeft, ClipHold.TimeS, ClipFeet[0]) &&
+			Clip->ReachedBodyAt(Tuning.Rig.FootRight, ClipHold.TimeS, ClipFeet[1]))
+		{
+			const FVector BodyAt[2] = { BodyFeet[0]->GetUnrealWorldTransform().GetLocation(), BodyFeet[1]->GetUnrealWorldTransform().GetLocation() };
+			// The sample's actor is taller than this body: the clip's places are scaled by the pelvis's height over the feet.
+			const FBodyInstance* BodyPelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+			FTransform ClipPelvis;
+			double Scale = 1.0;
+			if (BodyPelvis && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, ClipPelvis))
+			{
+				const double BodyHigh = BodyPelvis->GetUnrealWorldTransform().GetLocation().Z - 0.5 * (BodyAt[0].Z + BodyAt[1].Z);
+				const double ClipHigh = ClipPelvis.GetLocation().Z - 0.5 * (ClipFeet[0].GetLocation().Z + ClipFeet[1].GetLocation().Z);
+				Scale = ClipHigh > 1.0 ? FMath::Clamp(BodyHigh / ClipHigh, 0.5, 1.5) : 1.0;
+			}
+			const FVector ClipAt[2] = { ClipFeet[0].GetLocation() * Scale, ClipFeet[1].GetLocation() * Scale };
+			// Turned by the pelvis (the clip's is this body's pelvis as the clip turns it): the pelvis's axis that lies flattest. (By the
+			// feet, a clip whose feet do not stand side by side was laid 46 degrees off.)
+			double Yaw = 0.0;
+			if (BodyPelvis)
+			{
+				const FQuat BodyTurn = BodyPelvis->GetUnrealWorldTransform().GetRotation();
+				const FQuat ClipTurn = ClipPelvis.GetRotation();
+				const FVector Axes[3] = { FVector::XAxisVector, FVector::YAxisVector, FVector::ZAxisVector };
+				int32 Flat = 0;
+				for (int32 Axis = 1; Axis < 3; ++Axis)
+				{
+					if (FMath::Abs(BodyTurn.RotateVector(Axes[Axis]).Z) < FMath::Abs(BodyTurn.RotateVector(Axes[Flat]).Z))
+					{
+						Flat = Axis;
+					}
+				}
+				const FVector BodyWay = BodyTurn.RotateVector(Axes[Flat]);
+				const FVector ClipWay = ClipTurn.RotateVector(Axes[Flat]);
+				Yaw = FMath::Atan2(BodyWay.Y, BodyWay.X) - FMath::Atan2(ClipWay.Y, ClipWay.X);
+			}
+			const FQuat Turn(FVector::UpVector, Yaw);
+			const FVector BodyMiddle = 0.5 * (BodyAt[0] + BodyAt[1]);
+			const FVector ClipMiddle = Turn.RotateVector(0.5 * (ClipAt[0] + ClipAt[1]));
+			ClipLead.bActive = true;
+			ClipLead.Path = ClipHold.Path;
+			ClipLead.Frame = FTransform(Turn, BodyMiddle - ClipMiddle);
+			ClipLead.Share = LeadShare;
+			ClipLead.Scale = Scale;
+			// The legs are the clip's: the feet's placements, laid over the pose after it, are let go.
+			ReleaseFootTargets();
+			// (Read only: the clip's feet and pelvis over its length, in its own space, for choosing where two clips join.)
+			for (double At = 0.0; At <= Clip->GetLengthS() + 1.0e-6; At += 0.05)
+			{
+				FTransform L, R, P;
+				if (Clip->ReachedBodyAt(Tuning.Rig.FootLeft, At, L) && Clip->ReachedBodyAt(Tuning.Rig.FootRight, At, R) && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, At, P))
+				{
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: clip at %.2f s: left foot (%.1f, %.1f, %.1f), right foot (%.1f, %.1f, %.1f), pelvis (%.1f, %.1f, %.1f)"), At,
+						L.GetLocation().X, L.GetLocation().Y, L.GetLocation().Z, R.GetLocation().X, R.GetLocation().Y, R.GetLocation().Z,
+						P.GetLocation().X, P.GetLocation().Y, P.GetLocation().Z);
+				}
+			}
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip leads the body, laid at its feet turned by %.1f degrees and scaled by %.3f, up to %.2f of the carry"),
+				FMath::RadiansToDegrees(Yaw), Scale, LeadShare);
+		}
+		else
+		{
+			UE_LOG(LogSandbox, Warning, TEXT("Body controller: the clip cannot lead the body: its feet or the body's are not found"));
+		}
+	}
 	return true;
 }
 
@@ -2131,6 +2237,23 @@ bool USandboxBodyController::HoldClip(const FString& ClipPath, double TimeS, dou
 
 void USandboxBodyController::ReleaseClipPose()
 {
+	if (ClipLead.bActive)
+	{
+		// Decision 243's trial: the body stands where the clip led it: its feet placed where they are, and the assist's anchors planted
+		// there anew at the next tick (as after a step, FollowSupport), not left where the body stood before the clip.
+		ClipLead.bActive = false;
+		for (int32 Each = 0; Each < 2; ++Each)
+		{
+			PlaceFoot(Each, EPlacement::Planted, FlatFootPoint(Each), EFrame::Anchor, Tuning.Balance.AnchorFollowS);
+		}
+		// The anchors where the body stands now, as a body that stands after a stagger has them (EnterState).
+		if (IsUpright())
+		{
+			bClipLeadEnding = true;
+			EnterState(ESandboxBodyState::Standing, TEXT("the clip's lead ends; the feet are planted where they stand"));
+			bClipLeadEnding = false;
+		}
+	}
 	if (!ClipHold.Path.IsEmpty() && !ClipHold.bReleased)
 	{
 		ClipHold.bReleased = true;
@@ -6427,7 +6550,9 @@ void USandboxBodyController::TakeCarryByHit(double ImpulseNs, const TCHAR* When,
 
 void USandboxBodyController::UpdateCarry(double DeltaTime)
 {
-	bool bLed = IsLed();
+	// Decision 243's trial: a clip asked for from outside that leads the standing body (SetClipPose with a lead).
+	const bool bClipLed = IsClipLed();
+	bool bLed = IsLed() || bClipLed;
 	if (bLed && !Carry.IsCreated())
 	{
 		FString Error;
@@ -6453,8 +6578,27 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	{
 		return;
 	}
-	const FSandboxClipPose* Clip = bLed ? Clips.Find(GetUpRun.Path) : nullptr;
-	if (Clip)
+	const FSandboxClipPose* Clip = bClipLed ? Clips.Find(ClipLead.Path) : bLed ? Clips.Find(GetUpRun.Path) : nullptr;
+	if (Clip && bClipLed)
+	{
+		if (!bCarryAimed)
+		{
+			Carry.ForgetTargets();
+		}
+		for (int32 Index = 0; Index < Carry.Num(); ++Index)
+		{
+			FTransform InClip;
+			if (Clip->ReachedBodyAt(Carry.BoneAt(Index), ClipHold.TimeS, InClip))
+			{
+				InClip.SetLocation(InClip.GetLocation() * ClipLead.Scale);
+				Carry.SetTarget(Index, InClip * ClipLead.Frame, DeltaTime);
+			}
+		}
+		// Up over poses.blend_s to the lead's share.
+		const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
+		CarryShare = FMath::Min(CarryShare + Step, ClipLead.Share);
+	}
+	else if (Clip)
 	{
 		if (!bCarryAimed)
 		{
@@ -6868,7 +7012,7 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		bRisenStance = true;
 	}
-	if ((OldState == ESandboxBodyState::Stagger || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::GetUp) && NewState == ESandboxBodyState::Standing)
+	if ((OldState == ESandboxBodyState::Stagger || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::GetUp || bClipLeadEnding) && NewState == ESandboxBodyState::Standing)
 	{
 		// The feet are anchored where they stand: without the assist's pull they may have turned or slid a little.
 		// (After a flinch too: a foot that had slid 7 cm under a push to the pelvis was pulled back by its spring, and

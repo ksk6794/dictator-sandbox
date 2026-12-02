@@ -12191,3 +12191,18 @@ brought up; to the side 50 cm; back 58 cm) wait for the owner: https://claude.ai
 **Decision 242** (12:50). The owner of decision 241's films: "no, not good at all! the step is very crooked and unnatural, the legs
 splay apart, the body wobbles". The carry stays 0. The figures of decision 241 (29 of 32 steps within 8 cm) measured where the foot
 came down, not how the step looked: a step judged by its landing alone was the wrong measure for R4.
+
+**Decision 243, steps from recorded motion: the first trial** (12:55 to 13:16; `docs/recon/r4/clip_led.py`, `docs/recon/r4/clip_feet.py`,
+films `docs/recon/r4/films_clipstep.json`). The sample's walk clips in the project: starts and stops forward, back and to either side
+by either foot (`M_Neutral_Walk_Start_*`, `Stop_*`; the standing body shoved, `M_relaxed_ragdoll_shove_stand_*_V`, is a fall onto the
+back, not a recovery). Asked of a standing body's muscles alone (a scenario's `clip_pose`, rate 1), the walk's start makes it crouch
+and lean back on the spot: the clip's joints assume a pelvis that travels, and nothing moves it. Led (`clip_pose` with `"lead"`, built
+for the trial: the clip laid at the feet, the carry's springs toward where it has every body): first the body was lifted and thrown
+on its face (the clip laid by its feet turned 46 degrees off, as they do not stand side by side: turned by the pelvis instead, 16;
+scaled by the pelvis's height, 1.06); then dragged with its legs behind it (the feet's placements, laid over the pose after the clip's,
+and the assist's feet held the legs: placements let go at the lead, the assist's springs at 0 while it leads); then it walked. Let go
+mid-walk, the stagger took over with its arms held out; joined to the stop on the right foot at the same phase of the feet (the left
+down, the right passing it: the start at 0.58 s, the stop at 1.22 s) the body walks two steps and brings its feet together; let go
+then, the assist's anchors pulled it back to where it had stood 1.5 m behind and it fell, until the body was stood anew where it is
+(EnterState's anchors after a stagger, `bClipLeadEnding`: the pelvis's anchor glides 1 cm). At the carry's whole share it stands at
+the end; at half it stumbles. The suite at 0 has every hash of `d240_on` (the lead acts only where a scenario asks for it).

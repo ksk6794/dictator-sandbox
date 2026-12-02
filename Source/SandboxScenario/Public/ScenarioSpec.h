@@ -77,6 +77,8 @@ struct FScenarioEvent
 	FString Clip;
 	double ClipTimeS = 0.0;
 	double ClipRate = 0.0;
+	/** clip_pose: with a share above 0 the clip is laid at the standing body's feet and leads it, the world's carry pulling every body toward where the clip has it (decision 243's trial). */
+	double ClipLead = 0.0;
 	bool bRelease = false;
 };
 

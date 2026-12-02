@@ -83,6 +83,11 @@ Event types. Unknown types are a parse error.
   its balance alone: no step, no fall by its posture, no idle. Hold the body (`pin`) or expect it to go
   over. `control.clip_pose` is the clip and time at the end, `control.clips` every clip read. Active control
   only.
+  With `"lead"` (a share from 0 to 1; decision 243's trial) the clip is laid at the standing body's feet (turned by its pelvis, its
+  places scaled by the body's pelvis height over the clip's) and leads it: the feet's placements are let go and the carry's springs
+  (`getup.carry_*`) pull every body toward where the clip has it, up to that share; a lead asked for while another leads goes on from
+  where that clip had the pelvis; let go, the body is stood anew where it is. The assist's springs are not let go by it: a scenario
+  sets them to 0 for the lead and back after it (`docs/recon/r4/clip_led.py`).
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`
   from where the foot is when the event fires, with `weight` from 0 to 1. The thigh and the calf turn
   (two-bone placement) and the foot keeps the orientation the pose gives it; the weight eases in over
