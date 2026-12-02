@@ -11690,3 +11690,7 @@ Nothing tunnels at any speed or height, nothing goes 2 cm into the body, the bod
 stick on after the touch (the blow's 0.15 s); a fast stick touches briefly and glances off. A firmer hold before the blow (120 N·m, 600 N·m/rad)
 and a hand of 600 N change none of it. So M4's "the impulse grows with the speed" is not the measure for a held thing: the stick's speed as
 it meets the body (here 4 to 11 m/s) and what the struck part does with it would be, and that is left for the criterion's owner to set.
+Tried at 01:21 (sweep `Saved\Sweeps\w8_stiffleg`): without the stagger's hold, the staggering legs three times as stiff (2400 N·m/rad) and
+their cap at 600 N·m, with the spine at 1800 too: of eight pushes and pulls only the push of 30 N·s into the chest and the one from a side
+stand; the others still fall. The compliance of the leg in series is not what the hold makes up for: the body goes over its feet, and only
+a step that is placed sooner catches it. The bootstrap at 01:20: 16 of 16 in 195 s.
