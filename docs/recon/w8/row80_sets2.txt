@@ -1,0 +1,6 @@
+states.stagger.muscles.legs.stiffness_nm_per_rad=1600,balance.capture_spin_per_s=3,balance.step_settle_s=0.05,balance.step_ease_s=0.01,balance.hip_deg_per_cm=0
+states.stagger.muscles.legs.stiffness_nm_per_rad=2400,states.stagger.muscles.legs.max_torque_nm=600,balance.capture_spin_per_s=3,balance.step_settle_s=0.05,balance.hip_deg_per_cm=0
+states.stagger.muscles.legs.stiffness_nm_per_rad=1600,states.stagger.muscles.spine.stiffness_nm_per_rad=1200,balance.capture_spin_per_s=3,balance.follow_step=0
+states.stagger.muscles.legs.stiffness_nm_per_rad=1600,balance.capture_spin_per_s=5,balance.quick_follow_after_needed=1,balance.follow_wait_s=0
+states.stagger.muscles.legs.stiffness_nm_per_rad=3200,states.stagger.muscles.legs.max_torque_nm=800,states.stagger.muscles.spine.stiffness_nm_per_rad=2400,states.stagger.muscles.spine.max_torque_nm=600
+states.stagger.muscles.legs.stiffness_nm_per_rad=1600,balance.lean_hips_level=1,balance.capture_spin_per_s=3,balance.follow_wait_tilt_deg_per_s=20

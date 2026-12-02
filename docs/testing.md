@@ -11875,3 +11875,9 @@ At 03:01, M4 part 4's stand with movable furniture on today's body (`getup-seeds
 the stand's room passed on by `getup-seeds.ps1` now; `w8_movable`, `w8_static_tc`): at the table and the chair, seeds 1 to 3, 48 of 48
 end standing with the table of 30 kg and the chair of 5 kg movable, 44 at the first attempt; with them static 48 of 48, 46. (25 November,
 the old body: 16, 16, 16 of 16 movable.) The criterion's figure holds on the new body.
+At 03:03 to 03:06, a search over today's step and leg values without the hold, on the push matrix's row of 80 N·s
+(`docs/recon/w8/row80.py`, the sets in `docs/recon/w8/row80_sets1.txt` and `_sets2.txt`, sweeps `w8_row80a`, `w8_row80b`; 1040 runs):
+twenty values one at a time (the staggering legs and spine stiffer, damped, capped; the step's time, margin, lift, swing, press, settle and
+ease; the stance's follow; no follow, no chosen step, no hip or ankle strategy; the spun capture point) give 27 to 34 falls of 40 (31
+without the hold, 14 with it); six combinations of the best 26 to 37. Nothing in today's values catches the blow: the spread is the
+row's own noise.
