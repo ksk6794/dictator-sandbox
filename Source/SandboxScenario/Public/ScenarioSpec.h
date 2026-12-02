@@ -394,4 +394,7 @@ struct SANDBOXSCENARIO_API FScenarioSpec
 	static bool FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec& OutSpec, FString& OutError);
 	static bool FromString(const FString& Text, FScenarioSpec& OutSpec, FString& OutError);
 	static bool LoadFile(const FString& FilePath, FScenarioSpec& OutSpec, FString& OutError);
+	/** A scenario named on the command line as a full path: a bare name ("drop_passive") is Scenarios/<name>.json, a relative path is
+	 * the project's. */
+	static FString ResolveFile(const FString& Argument);
 };

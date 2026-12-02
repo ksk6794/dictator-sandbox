@@ -5,7 +5,9 @@
 #include "Chaos/GeometryQueries.h"
 #include "Chaos/ImplicitObject.h"
 #include "CollisionShape.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/EngineTypes.h"
+#include "Engine/OverlapResult.h"
 #include "Chaos/ShapeInstance.h"
 #include "Physics/Experimental/PhysInterface_Chaos.h"
 #include "Physics/PhysicsInterfaceCore.h"
@@ -204,4 +206,35 @@ float SandboxShapes::DistanceToBody(const FBodyInstance& Body, const FVector& Po
 {
 	float DistanceSqr = -1.f;
 	return SquaredDistanceToBody(Body, Point, DistanceSqr, OutOnBody) ? FMath::Sqrt(DistanceSqr) : -1.f;
+}
+
+double SandboxShapes::DeepestOverlapCm(const TArray<FOverlapResult>& Overlaps, const FVector& Position, const FQuat& Rotation, const FCollisionShape& Shape)
+{
+	double DepthCm = 0.0;
+	TArray<const UPrimitiveComponent*, TInlineAllocator<4>> Seen;
+	for (const FOverlapResult& Overlap : Overlaps)
+	{
+		UPrimitiveComponent* Component = Overlap.GetComponent();
+		if (!Component || Seen.Contains(Component))
+		{
+			continue;
+		}
+		Seen.Add(Component);
+		FMTDResult Separation;
+		if (const USkeletalMeshComponent* Skeletal = Cast<USkeletalMeshComponent>(Component))
+		{
+			for (const FBodyInstance* Part : Skeletal->Bodies)
+			{
+				if (Part && Part->IsValidBodyInstance() && OverlapTest(*Part, Position, Rotation, Shape, &Separation))
+				{
+					DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
+				}
+			}
+		}
+		else if (Component->ComputePenetration(Separation, Shape, Position, Rotation))
+		{
+			DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
+		}
+	}
+	return DepthCm;
 }

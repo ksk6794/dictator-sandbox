@@ -981,6 +981,20 @@ bool FScenarioSpec::FromString(const FString& Text, FScenarioSpec& OutSpec, FStr
 	return SandboxJson::ParseObject(Text, Json, OutError) && FromJson(Json, OutSpec, OutError);
 }
 
+FString FScenarioSpec::ResolveFile(const FString& Argument)
+{
+	FString File = Argument;
+	if (FPaths::GetExtension(File).IsEmpty())
+	{
+		File = FPaths::Combine(TEXT("Scenarios"), File + TEXT(".json"));
+	}
+	if (FPaths::IsRelative(File))
+	{
+		File = FPaths::Combine(FPaths::ProjectDir(), File);
+	}
+	return FPaths::ConvertRelativePathToFull(File);
+}
+
 bool FScenarioSpec::LoadFile(const FString& FilePath, FScenarioSpec& OutSpec, FString& OutError)
 {
 	TSharedPtr<FJsonObject> Json;

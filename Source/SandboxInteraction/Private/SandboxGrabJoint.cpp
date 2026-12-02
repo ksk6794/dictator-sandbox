@@ -3,6 +3,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/ConstraintInstance.h"
+#include "SandboxUnits.h"
 
 FSandboxGrabJoint::FSandboxGrabJoint() = default;
 
@@ -13,10 +14,9 @@ FSandboxGrabJoint::~FSandboxGrabJoint()
 
 namespace
 {
-	// As for the hand's own spring (FSandboxWorldSpring): 1 N*m = 1e4 kg*cm^2/s^2, and Chaos multiplies an
-	// angular drive's stiffness and damping by 1.5, which is divided out.
-	constexpr double GrabTorqueToUnreal = 1.0e4;
-	constexpr double GrabChaosAngularDriveScale = 1.5;
+	// Physical units into the engine's, as for the hand's own spring (SandboxUnits).
+	using SandboxUnits::ChaosAngularDriveScale;
+	using SandboxUnits::TorqueToUnreal;
 }
 
 bool FSandboxGrabJoint::Attach(FBodyInstance* InHand, const FVector& WorldPoint, UPrimitiveComponent* InComponent, FName InBone, UObject* DebugOwner,
@@ -53,8 +53,8 @@ bool FSandboxGrabJoint::Attach(FBodyInstance* InHand, const FVector& WorldPoint,
 		Constraint->SetOrientationDriveSLERP(true);
 		Constraint->SetAngularVelocityDriveSLERP(true);
 		Constraint->SetAngularDriveAccelerationMode(false);
-		const double Spring = HoldNmPerRad * GrabTorqueToUnreal / GrabChaosAngularDriveScale;
-		Constraint->SetAngularDriveParams(static_cast<float>(Spring), static_cast<float>(Spring * HoldDampingS), static_cast<float>(HoldMaxTorqueNm * GrabTorqueToUnreal));
+		const double Spring = HoldNmPerRad * TorqueToUnreal / ChaosAngularDriveScale;
+		Constraint->SetAngularDriveParams(static_cast<float>(Spring), static_cast<float>(Spring * HoldDampingS), static_cast<float>(HoldMaxTorqueNm * TorqueToUnreal));
 		Constraint->SetAngularOrientationTarget(FQuat::Identity);
 		Constraint->SetAngularVelocityTarget(FVector::ZeroVector);
 	}
@@ -78,8 +78,8 @@ void FSandboxGrabJoint::SetHold(double HoldNmPerRad, double HoldDampingS, double
 {
 	if (Constraint && bHeldInDirection)
 	{
-		const double Spring = HoldNmPerRad * GrabTorqueToUnreal / GrabChaosAngularDriveScale;
-		Constraint->SetAngularDriveParams(static_cast<float>(Spring), static_cast<float>(Spring * HoldDampingS), static_cast<float>(HoldMaxTorqueNm * GrabTorqueToUnreal));
+		const double Spring = HoldNmPerRad * TorqueToUnreal / ChaosAngularDriveScale;
+		Constraint->SetAngularDriveParams(static_cast<float>(Spring), static_cast<float>(Spring * HoldDampingS), static_cast<float>(HoldMaxTorqueNm * TorqueToUnreal));
 	}
 }
 

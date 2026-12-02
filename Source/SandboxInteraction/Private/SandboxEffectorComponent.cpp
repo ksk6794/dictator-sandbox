@@ -28,6 +28,15 @@ namespace
 	// The visible hands (effectors.hand.mesh): the engine's XR mannequin's, copied by Tools\fetch-stock-content.ps1.
 	const TCHAR* const EffectorHandMeshLeftPath = TEXT("/Game/XRMannequins/Meshes/SKM_MannyXR_left.SKM_MannyXR_left");
 	const TCHAR* const EffectorHandMeshRightPath = TEXT("/Game/XRMannequins/Meshes/SKM_MannyXR_right.SKM_MannyXR_right");
+
+	// How much of a blow a hand that came at this speed lands: none at FromMps, all of it at FullMps, linear between (all of it
+	// at FromMps and above when FullMps is not above it).
+	double StrikeShareBySpeed(double SpeedMps, double FromMps, double FullMps)
+	{
+		return FullMps > FromMps
+			? FMath::Clamp((SpeedMps - FromMps) / (FullMps - FromMps), 0.0, 1.0)
+			: (SpeedMps >= FromMps ? 1.0 : 0.0);
+	}
 }
 
 FName SandboxEffectors::KindOf(FName Effector)
@@ -710,35 +719,7 @@ double USandboxEffectorComponent::DepthInBodiesCm() const
 	}
 	TArray<FOverlapResult> Overlaps;
 	World->OverlapMultiByObjectType(Overlaps, Center, Rotation, Objects, Shape, NotThisHand);
-
-	double DepthCm = 0.0;
-	TArray<const UPrimitiveComponent*, TInlineAllocator<4>> Seen;
-	for (const FOverlapResult& Overlap : Overlaps)
-	{
-		UPrimitiveComponent* Component = Overlap.GetComponent();
-		if (!Component || Seen.Contains(Component))
-		{
-			continue;
-		}
-		Seen.Add(Component);
-		FMTDResult Separation;
-		if (const USkeletalMeshComponent* Skeletal = Cast<USkeletalMeshComponent>(Component))
-		{
-			// A skeletal mesh is asked body by body, as in FindGrabbable.
-			for (const FBodyInstance* Part : Skeletal->Bodies)
-			{
-				if (Part && Part->IsValidBodyInstance() && SandboxShapes::OverlapTest(*Part, Center, Rotation, Shape, &Separation))
-				{
-					DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
-				}
-			}
-		}
-		else if (Component->ComputePenetration(Separation, Shape, Center, Rotation))
-		{
-			DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
-		}
-	}
-	return DepthCm;
+	return SandboxShapes::DeepestOverlapCm(Overlaps, Center, Rotation, Shape);
 }
 
 bool USandboxEffectorComponent::WouldOverlap(bool bAsPalm) const
@@ -1272,10 +1253,7 @@ void USandboxEffectorComponent::OnHeldHit(UPrimitiveComponent* HitComponent, AAc
 	}
 	const FVector PointVelocity = HeldVelocityCmS + FVector::CrossProduct(HeldAngularRadS, Hit.ImpactPoint - HeldComCm);
 	const double SpeedMps = PointVelocity.Size() * 0.01;
-	const double Full = Tuning.StrikeHeldFullSpeedMps;
-	const double Share = Full > Tuning.StrikeSpeedMps
-		? FMath::Clamp((SpeedMps - Tuning.StrikeSpeedMps) / (Full - Tuning.StrikeSpeedMps), 0.0, 1.0)
-		: (SpeedMps >= Tuning.StrikeSpeedMps ? 1.0 : 0.0);
+	const double Share = StrikeShareBySpeed(SpeedMps, Tuning.StrikeSpeedMps, Tuning.StrikeHeldFullSpeedMps);
 	if (Share > 0.0)
 	{
 		StrikeLeftS = Tuning.StrikeS;
@@ -1301,9 +1279,7 @@ void USandboxEffectorComponent::OnEffectorHit(UPrimitiveComponent* HitComponent,
 		if (ImpulseFrame < Frame - 1 && StrikeLeftS <= 0.0 && !bStrikeOn && !bStrikeReturning && bFist && !bPalmActive && Tuning.StrikeForceN > Tuning.MaxForceN && !Grab.IsAttached())
 		{
 			const double SpeedMps = StepStartSpeedCmS * 0.01;
-			const double Share = Tuning.StrikeFullSpeedMps > Tuning.StrikeSpeedMps
-				? FMath::Clamp((SpeedMps - Tuning.StrikeSpeedMps) / (Tuning.StrikeFullSpeedMps - Tuning.StrikeSpeedMps), 0.0, 1.0)
-				: (SpeedMps >= Tuning.StrikeSpeedMps ? 1.0 : 0.0);
+			const double Share = StrikeShareBySpeed(SpeedMps, Tuning.StrikeSpeedMps, Tuning.StrikeFullSpeedMps);
 			if (Share > 0.0)
 			{
 				StrikeLeftS = Tuning.StrikeS;

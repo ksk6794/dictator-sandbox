@@ -626,33 +626,7 @@ double ASandboxPawn::MeasureHeadFade(const FVector& Eyes) const
 	}
 	TArray<FOverlapResult> Overlaps;
 	World->OverlapMultiByObjectType(Overlaps, Eyes, FQuat::Identity, Objects, Ball, Params);
-	double DepthCm = 0.0;
-	TArray<const UPrimitiveComponent*, TInlineAllocator<4>> Seen;
-	for (const FOverlapResult& Overlap : Overlaps)
-	{
-		UPrimitiveComponent* Component = Overlap.GetComponent();
-		if (!Component || Seen.Contains(Component))
-		{
-			continue;
-		}
-		Seen.Add(Component);
-		FMTDResult Separation;
-		if (const USkeletalMeshComponent* Skeletal = Cast<USkeletalMeshComponent>(Component))
-		{
-			// A skeletal mesh answers an overlap as one thing: its bodies are asked one by one.
-			for (const FBodyInstance* Part : Skeletal->Bodies)
-			{
-				if (Part && Part->IsValidBodyInstance() && SandboxShapes::OverlapTest(*Part, Eyes, FQuat::Identity, Ball, &Separation))
-				{
-					DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
-				}
-			}
-		}
-		else if (Component->ComputePenetration(Separation, Ball, Eyes, FQuat::Identity))
-		{
-			DepthCm = FMath::Max(DepthCm, static_cast<double>(Separation.Distance));
-		}
-	}
+	const double DepthCm = SandboxShapes::DeepestOverlapCm(Overlaps, Eyes, FQuat::Identity, Ball);
 	// The ball's radius deep: the eyes are at the surface, and the view is black.
 	return FMath::Clamp(DepthCm / RadiusCm, 0.0, 1.0);
 }

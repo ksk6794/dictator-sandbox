@@ -68,3 +68,26 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
 - 23:29 `suite.ps1 -SaveBaseline audit_before`: `SUITE OK`, 310 of 311 (the known failure `grab_pull_along_wrist`, on purpose), 113.8 s;
   the largest joint stretch 0.862 cm, the longest mean step 0.956 ms. `check-links.ps1`: `LINKS OK` (47 files).
 - 23:31 `bench.ps1 -Hashes -Label audit_before` begun; the six agents of stage 1 launched.
+- 23:48 `bench.ps1 -Hashes -Label audit_before`: every tool's hashes and verdicts kept, 25 tools, 1946 runs and files, 1064 s.
+  The six agents' findings saved as `findings_a.md` to `findings_f.md` and sorted into `findings.md`.
+- 23:55 step 1 committed (`b18fba2`): the body's dead branches and stale comments; build, 69 tests, the suite 311 with the same
+  hashes, 0 changed.
+- 00:00 step 2 committed (`a218443`): bugs in paths no run reaches, dead accessors, stale comments of the player side, the runner
+  and the generator; the same gates, 0 changed.
+- 00:07 to 00:23 `bench.ps1 -Hashes -Label audit_tools1 -Against audit_before` after the Tools edits of step 3: 1950 of 1951 runs
+  and files the same, 24 of 25 verdicts the same; the one is `scenario-shot`, the rendered run of `hit_chest_200_falls`: bodies
+  `ed0cef06` as before, bones `e15a4382` for `56f943c3`. Bisected by building the Source of each commit in place: `18a241d` and
+  `b18fba2` give `56f943c3`; `a218443` gives `e15a4382`, as does `a218443` with the pawn's and the hand rig's files as in `b18fba2`; with
+  `ScenarioSpec.cpp` new and `SandboxPlaySubsystem.cpp` old it gives `56f943c3`, and **`b18fba2`'s
+  `SandboxPlaySubsystem.cpp` with one comment line added at its top gives `e15a4382`**. The change of step 2 there is in
+  `SaveRecording`, which a scenario run never calls. The rendered run's bones hash moves with the compiled binary alone: in its
+  `trace.json` every body is the same at every checkpoint, and from t = 4 s (the body down) 144 of 342 bones differ by
+  centimetres. Headless runs, the film of the same scenario and every bodies hash are not touched. A finding for the owner
+  (`report.md`), not a change of behaviour; the Tools step kept.
+- 00:25 step 3 committed (`494af0f`).
+- 00:27 the C++ refactors (A2, A3, A29, A35/B4/F6, B3, B11, C8): `BUILD OK`, 0 warnings; `TESTS OK`, 69; the suite against
+  `audit_before`: 311 with the same hashes, 0 changed. `play.ps1 -Demo -Walk -Room` 10 of 10, `record-replay.ps1 -Walk` the
+  bench's hashes (`1c4e0300`, `c8d2587e`), `play.ps1 -Demo -Grab` and `-Smoke` OK. `checks.ps1 -What grabs,kicks`: the pulls 93 of
+  93; the sweep table `FAILED` on `kick_28_back_40` (`max_energy_gain_j`, 47.4 J): the same hash, `07175643`, and the same failure
+  in `Saved\Checks\d238_on` and `d239_on` (decision 238's head held steady; `d230_sweep` and `w8_close` passed with `30943ab6`):
+  every kick's hash as in `d239_on`, 24 of 24. Not this session's; for the owner.

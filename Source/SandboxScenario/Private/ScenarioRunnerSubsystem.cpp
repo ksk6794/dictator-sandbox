@@ -296,16 +296,7 @@ void UScenarioRunnerSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	}
 
 	// Accept a bare name ("drop_passive"), a project-relative path or an absolute path.
-	ScenarioFile = ScenarioArg;
-	if (FPaths::GetExtension(ScenarioFile).IsEmpty())
-	{
-		ScenarioFile = FPaths::Combine(TEXT("Scenarios"), ScenarioFile + TEXT(".json"));
-	}
-	if (FPaths::IsRelative(ScenarioFile))
-	{
-		ScenarioFile = FPaths::Combine(FPaths::ProjectDir(), ScenarioFile);
-	}
-	ScenarioFile = FPaths::ConvertRelativePathToFull(ScenarioFile);
+	ScenarioFile = FScenarioSpec::ResolveFile(ScenarioArg);
 
 	if (!Batch && !FParse::Value(FCommandLine::Get(), TEXT("Out="), OutDir))
 	{

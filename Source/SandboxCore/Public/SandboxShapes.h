@@ -6,6 +6,7 @@ struct FBodyInstance;
 struct FCollisionShape;
 struct FKShapeElem;
 struct FMTDResult;
+struct FOverlapResult;
 
 /**
  * The shapes of a body that collide. A body may carry shapes that are there for its mass, its centre of mass and its inertia
@@ -38,4 +39,10 @@ namespace SandboxShapes
 	 * shape whatever its collision, so a hand passed through a shape that only weighs was measured as deep inside the body.
 	 */
 	SANDBOXCORE_API bool OverlapTest(const FBodyInstance& Body, const FVector& Position, const FQuat& Rotation, const FCollisionShape& Shape, FMTDResult* OutMTD = nullptr);
+
+	/**
+	 * How deep a shape lies in what an overlap query found with it (cm, the largest separation; 0 for none): each component once, a
+	 * skeletal mesh body by body through OverlapTest (it answers an overlap as one thing), any other by its own ComputePenetration.
+	 */
+	SANDBOXCORE_API double DeepestOverlapCm(const TArray<FOverlapResult>& Overlaps, const FVector& Position, const FQuat& Rotation, const FCollisionShape& Shape);
 }

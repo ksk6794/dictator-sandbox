@@ -4,20 +4,12 @@
 #include "Engine/SkeletalMesh.h"
 #include "PhysicsControlComponent.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include "SandboxUnits.h"
 
 namespace
 {
 	const FName CarrySet(TEXT("Carry"));
 
-	// As in the body controller: Physics Control's strength is a spring of (2 pi strength)^2, used as it is in force mode.
-	float CarryStrengthForSpring(double SpringUnrealUnits)
-	{
-		return static_cast<float>(FMath::Sqrt(FMath::Max(SpringUnrealUnits, 0.0)) / UE_DOUBLE_TWO_PI);
-	}
-
-	// 1 N*m = 1e4 kg*cm^2/s^2; Chaos multiplies angular drive stiffness and damping by 1.5, divided out here.
-	constexpr double CarryTorqueToUnreal = 1.0e4;
-	constexpr double CarryChaosAngularDriveScale = 1.5;
 	constexpr double CarryGravityMps2 = 9.81;
 }
 
@@ -161,18 +153,18 @@ void FSandboxCarry::Apply(const FSandboxCarrySettings& Settings, double Share, T
 		}
 		// Without a hold the share is exactly 1 and every product is what it was.
 		const double LinearSpring = Settings.LinearNPerMPerKg * Body.MassKg * Share * Body.BodyShare;
-		const double AngularSpring = Settings.AngularNmPerRadPerKg * Body.MassKg * Share * Body.BodyShare * CarryTorqueToUnreal / CarryChaosAngularDriveScale;
+		const double AngularSpring = Settings.AngularNmPerRadPerKg * Body.MassKg * Share * Body.BodyShare * SandboxUnits::TorqueToUnreal / SandboxUnits::ChaosAngularDriveScale;
 		FPhysicsControlData Data;
 		Data.bUseAccelerationDriveMode = false;
-		Data.LinearStrength = CarryStrengthForSpring(LinearSpring);
+		Data.LinearStrength = SandboxUnits::StrengthForSpring(LinearSpring);
 		Data.LinearDampingRatio = 0.0f;
 		Data.LinearExtraDamping = static_cast<float>(LinearSpring * Settings.DampingS);
-		Data.AngularStrength = CarryStrengthForSpring(AngularSpring);
+		Data.AngularStrength = SandboxUnits::StrengthForSpring(AngularSpring);
 		Data.AngularDampingRatio = 0.0f;
 		Data.AngularExtraDamping = static_cast<float>(AngularSpring * Settings.DampingS);
 		// 1 N = 100 kg*cm/s^2. The caps do not go down with the share: the springs do, and a cap of 0 would mean none.
 		Data.MaxForce = static_cast<float>(Settings.CapShare * Settings.MaxWeights * Body.MassKg * CarryGravityMps2 * 100.0);
-		Data.MaxTorque = static_cast<float>(Settings.CapShare * Settings.MaxNmPerKg * Body.MassKg * CarryTorqueToUnreal);
+		Data.MaxTorque = static_cast<float>(Settings.CapShare * Settings.MaxNmPerKg * Body.MassKg * SandboxUnits::TorqueToUnreal);
 		// The reference's own velocity is given with the target; nothing is taken from the mesh's pose.
 		Data.LinearTargetVelocityMultiplier = 0.0f;
 		Data.AngularTargetVelocityMultiplier = 0.0f;

@@ -78,16 +78,7 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 	FString ScenarioArg;
 	FParse::Value(FCommandLine::Get(), TEXT("Play="), ScenarioArg);
-	ScenarioFile = ScenarioArg;
-	if (FPaths::GetExtension(ScenarioFile).IsEmpty())
-	{
-		ScenarioFile = FPaths::Combine(TEXT("Scenarios"), ScenarioFile + TEXT(".json"));
-	}
-	if (FPaths::IsRelative(ScenarioFile))
-	{
-		ScenarioFile = FPaths::Combine(FPaths::ProjectDir(), ScenarioFile);
-	}
-	ScenarioFile = FPaths::ConvertRelativePathToFull(ScenarioFile);
+	ScenarioFile = FScenarioSpec::ResolveFile(ScenarioArg);
 
 	bSmoke = FParse::Param(FCommandLine::Get(), TEXT("PlaySmoke"));
 	bDemoTakes = !bSmoke && FParse::Param(FCommandLine::Get(), TEXT("PlayDemoTakes"));

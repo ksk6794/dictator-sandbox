@@ -2,15 +2,15 @@
 
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/ConstraintInstance.h"
+#include "SandboxUnits.h"
 
 namespace
 {
 	// 1 N = 1 kg*m/s^2 = 100 kg*cm/s^2. A linear spring needs no factor: 1 N/m = 1 kg/s^2 in both systems.
 	constexpr double ForceToUnreal = 100.0;
-	// 1 N*m = 1e4 kg*cm^2/s^2. Chaos multiplies angular drive stiffness and damping by 1.5
-	// (p.Chaos.JointConstraint.AngularDriveStiffnessScale); the factor is divided out, as for the muscles.
-	constexpr double TorqueToUnreal = 1.0e4;
-	constexpr double ChaosAngularDriveScale = 1.5;
+	// Torques into the engine's units, Chaos's angular drive scale divided out, as for the muscles (SandboxUnits).
+	using SandboxUnits::ChaosAngularDriveScale;
+	using SandboxUnits::TorqueToUnreal;
 
 	// The smallest share of the cap an axis keeps when the force points elsewhere, so that damping across
 	// the direction of pull is never switched off. It lets the force exceed the cap by a quarter of a percent.

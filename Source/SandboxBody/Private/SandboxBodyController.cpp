@@ -21,26 +21,33 @@
 #include "SandboxCore.h"
 #include "SandboxParamStore.h"
 #include "SandboxShapes.h"
+#include "SandboxUnits.h"
 
 namespace
 {
 	const FName MuscleSet(TEXT("Muscles"));
 	const FName AssistSet(TEXT("Assist"));
 
-	// Physics Control takes a "strength" and turns it into a spring constant of (2 pi strength)^2. With the
-	// drives in force mode that constant is used as it is, in Unreal units, so a stiffness in physical units
-	// is fed in through the inverse of that formula.
-	float StrengthForSpring(double SpringUnrealUnits)
+	// Physical units into the engine's (SandboxUnits).
+	using SandboxUnits::ChaosAngularDriveScale;
+	using SandboxUnits::StrengthForSpring;
+	using SandboxUnits::TorqueToUnreal;
+
+	// Whether a limb's holder places the limb itself (a scenario's target, the fall's, the steps', the guard's, the palm's): its
+	// target is the limb's, and the struggle, the offer and the held arm leave it alone. (Balance claims only the legs.)
+	bool PlacesLimbItself(ESandboxLimbUser Holder)
 	{
-		return static_cast<float>(FMath::Sqrt(FMath::Max(SpringUnrealUnits, 0.0)) / UE_DOUBLE_TWO_PI);
+		return Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
+			Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm;
 	}
 
-	// 1 N*m = 1e4 kg*cm^2/s^2. Chaos then multiplies angular drive stiffness and damping by 1.5
-	// (p.Chaos.JointConstraint.AngularDriveStiffnessScale and ...DampingScale); the factor is divided out
-	// here so that the tuning values are the torques the solver really applies. Torque caps are not scaled.
-	constexpr double TorqueToUnreal = 1.0e4;
-	constexpr double ChaosAngularDriveScale = 1.5;
-	// 1 N/m = 1 kg/s^2 in Unreal units as well (force in kg*cm/s^2 per cm), and Chaos does not scale it.
+	// The plank, measured (read only): the feet carry the body (0.8 of its weight) while its centre of mass is 5 cm or more outside
+	// them, so the world holds it up.
+	bool IsPlank(const FSandboxBalanceView& Balance, double WeightN)
+	{
+		return Balance.bValid && Balance.IsSupported() && WeightN > 0.0 &&
+			Balance.FootForceN[0] + Balance.FootForceN[1] >= 0.8 * WeightN && Balance.CenterOfMassMarginCm < -5.0;
+	}
 }
 
 USandboxBodyController::USandboxBodyController()
@@ -4516,8 +4523,7 @@ void USandboxBodyController::MeasureGetUpShape(const FTransform& PelvisNow, doub
 	// The plank, measured (read only): the feet carry the body while its centre of mass is outside them (the world holds it up); and
 	// the body's shape as the pelvis comes up through 70 cm. The body rose like a plank over feet left behind it (the owner's look of
 	// 26 November).
-	if (Ease >= 1.0 && Balance.bValid && Balance.IsSupported() && WeightN > 0.0 &&
-		Balance.FootForceN[0] + Balance.FootForceN[1] >= 0.8 * WeightN && Balance.CenterOfMassMarginCm < -5.0)
+	if (Ease >= 1.0 && IsPlank(Balance, WeightN))
 	{
 		GetUpView.PlankS += DeltaTime;
 		GetUpView.PlankMaxCm = FMath::Max(GetUpView.PlankMaxCm, -Balance.CenterOfMassMarginCm);
@@ -5698,8 +5704,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 			// Taken by a user that places the limb itself (a scenario's target, the fall's, the steps', the guard's): that user's target is
 			// the limb's now, and the struggle does not write over it (the independent reading); a leg's settings go at once.
 			const ESandboxLimbUser Holder = LimbClaims.Holder(Limbs[Limb]);
-			const bool bPlacer = Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
-				(Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm);
+			const bool bPlacer = PlacesLimbItself(Holder);
 			bStrugglePlaced[Limb] = false;
 			if (bPlacer)
 			{
@@ -5724,8 +5729,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 			const ESandboxLimbUser Holder = LimbClaims.Holder(Limbs[Limb]);
 			// (An offered arm takes it back by placing it again, which ends this release: UpdateOffer. Stopped here while the offer had not
 			// placed it, its target was left at a point of the world.)
-			const bool bOthers = Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
-				(Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm) || (Limb < 2 && HeldArmAnswer[Limb] != 0);
+			const bool bOthers = PlacesLimbItself(Holder) || (Limb < 2 && HeldArmAnswer[Limb] != 0);
 			if (bOthers || !bFrame || Animation->GetLimbWeight(End) <= 0.0)
 			{
 				bStruggleReleasing[Limb] = false;
@@ -5765,7 +5769,7 @@ void USandboxBodyController::ReleaseOfferArm(int32 Side)
 	// that user's target is the arm's now, and the release does not write over it (the independent reading of the window's diff: a catch
 	// begun in the tick a cover gave the get-up up was faded to 0 by the offer's release).
 	const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-	if (Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || (Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm) || HeldArmAnswer[Side] != 0 ||
+	if (PlacesLimbItself(Holder) || HeldArmAnswer[Side] != 0 ||
 		bStrugglePlaced[Side])
 	{
 		bOfferReleasing[Side] = false;
@@ -6034,7 +6038,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 			}
 			const int32 End = Mesh->GetBoneIndex(Hands[Side]);
 			const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-			const bool bOthers = HeldArmAnswer[Side] != 0 || Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || (Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm) ||
+			const bool bOthers = HeldArmAnswer[Side] != 0 || PlacesLimbItself(Holder) ||
 				bStrugglePlaced[Side];
 			if (bOthers || Animation->GetLimbWeight(End) <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
 			{
@@ -6102,7 +6106,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 		// now, and the hold's answer drops its own without writing over it (the independent reading of the arbiter). Taken by a pose's user
 		// (protection's lowering) or let go, the answer eases it back to the pose as before.
 		const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-		const bool bTakenByPlacer = Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || (Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm);
+		const bool bTakenByPlacer = PlacesLimbItself(Holder);
 		if (Answer == 0)
 		{
 			const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
@@ -10697,22 +10701,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// The speed of the body as a whole: the root mean square over its bodies, weighted by mass. A hand
 		// that trembles against the floor does not keep an 80 kg character from being at rest; a moving
 		// trunk does.
-		double MassKg = 0.0;
-		double LinearSquared = 0.0;
-		double AngularSquared = 0.0;
-		for (const FBodyInstance* Body : Mesh->Bodies)
-		{
-			if (Body && Body->IsValidBodyInstance())
-			{
-				const double BodyMassKg = Body->GetBodyMass();
-				MassKg += BodyMassKg;
-				LinearSquared += BodyMassKg * (Body->GetUnrealWorldVelocity() * 0.01).SizeSquared();
-				AngularSquared += BodyMassKg * Body->GetUnrealWorldAngularVelocityInRadians().SizeSquared();
-			}
-		}
-		const bool bAtRest = MassKg > 0.0 &&
-			FMath::Sqrt(LinearSquared / MassKg) <= Tuning.Thresholds.RestSpeedMps &&
-			FMath::Sqrt(AngularSquared / MassKg) <= Tuning.Thresholds.RestAngularSpeedRadS;
+		const bool bAtRest = IsAtRest();
 		RestS = bAtRest ? RestS + DeltaTime : 0.0;
 		// Or the fall is over because the trunk or the head has met the floor: the pose of the fall was for that
 		// moment, and the muscles let go a little after it (thresholds.impact_let_go_s), at rest or not. (Held until
@@ -14058,8 +14047,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// The plank after a get-up, measured (read only): the same rule as while getting up, for 3 s after it ended standing.
 	if (State != ESandboxBodyState::GetUp && GetUpView.DurationS >= 0.0 && ElapsedS - (GetUpView.StartedS + GetUpView.DurationS) <= 3.0 &&
-		Balance.bValid && Balance.IsSupported() && WeightN > 0.0 &&
-		Balance.FootForceN[0] + Balance.FootForceN[1] >= 0.8 * WeightN && Balance.CenterOfMassMarginCm < -5.0)
+		IsPlank(Balance, WeightN))
 	{
 		GetUpView.PlankAfterS += DeltaTime;
 	}
