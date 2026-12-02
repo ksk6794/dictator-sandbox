@@ -53,7 +53,7 @@ foreach ($seedText in $seedList) {
     if ($PressN -gt 0) { $arguments += " -PressN $PressN" }
     if ($HoldHands -gt 0) { $arguments += " -HoldHands $HoldHands" }
     if ($Only) { $arguments += " -Only `"$Only`"" }
-    if ($FurnitureRoom) { $arguments += " -FurnitureRoom $FurnitureRoom" }
+    if ($FurnitureRoom) { $arguments += " -FurnitureRoom `"$FurnitureRoom`"" }
     if ($StopStandingS -ge 0) { $arguments += " -StopStandingS $StopStandingS" }
     if ($Near -gt 0) { $arguments += " -Near $Near" }
     if ($Near -gt 0 -and $CommandAtS -ge 0) { $arguments += " -CommandAtS $CommandAtS" }

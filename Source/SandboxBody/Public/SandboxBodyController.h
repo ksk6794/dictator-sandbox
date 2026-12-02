@@ -2636,6 +2636,8 @@ private:
 	int32 FollowSide = 0;
 	/** Whether the step the follow is due after was a chosen one: only then may it be made at once, with no weight shift (balance.follow_quick_s). */
 	bool bFollowAfterChosen = false;
+	/** Whether the quick follow may be tried for the follow that is due: after a chosen step, or after a needed one with balance.quick_follow_after_needed (that gate alone). */
+	bool bQuickFollowAllowed = false;
 	/** Whether the regrouping step asked for last is a follow (RegroupLead's rate). */
 	bool bRegroupIsFollow = false;
 	/**

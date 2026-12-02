@@ -2481,13 +2481,19 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 			if (StanceFoot && StanceFoot->IsValidBodyInstance())
 			{
 				const FVector StanceAt = StanceFoot->GetUnrealWorldTransform().GetLocation();
-				const FVector2D Reach(Swing.Point.X - StanceAt.X, Swing.Point.Y - StanceAt.Y);
+				// How far the foot has swung from where it lifted (from the stance foot it would bend every step sideways at once).
+				const FVector2D Reach(Swing.Point.X - Swing.From.X, Swing.Point.Y - Swing.From.Y);
 				const double ReachCm = Reach.Size();
 				if (ReachCm > 1.0)
 				{
 					const FVector2D Away = -Reach / ReachCm;
 					const double CounterRad = FMath::DegreesToRadians(FMath::Min(ReachCm * Limits.SwingCounterDegPerCm, Limits.SwingCounterMaxDeg));
 					HipGoal += FVector2D(Away.X * SupportForward.X + Away.Y * SupportForward.Y, Away.X * SupportSide.X + Away.Y * SupportSide.Y) * CounterRad;
+					const double MostRad = FMath::DegreesToRadians(FMath::Max(Limits.HipMaxDeg, Limits.SwingCounterMaxDeg));
+					if (HipGoal.Size() > MostRad)
+					{
+						HipGoal = HipGoal.GetSafeNormal() * MostRad;
+					}
 				}
 			}
 		}
@@ -8102,7 +8108,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 	// Only after a chosen step, where the capture point was inside the support all along. After a step that was needed
 	// the body is still being caught: followed at once after 80 N*s into the chest, it took five more steps where the
 	// follow with its weight shift takes one.
-	if (bFollowAfterChosen && Limits.FollowQuickS > 0.0 && ElapsedS <= FollowDueS + Limits.FollowQuickS)
+	if (bQuickFollowAllowed && Limits.FollowQuickS > 0.0 && ElapsedS <= FollowDueS + Limits.FollowQuickS)
 	{
 		FVector QuickFootAt[2];
 		FVector QuickStance;
@@ -8733,8 +8739,10 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// with command jumps of 540 N*m; a tenth of a second later the same follow takes one step.)
 			FollowDueS = StaggerFollows < MaxFollows ? ElapsedS + (Record.bChosen ? 0.0 : Limits.FollowWaitS) : -1.0;
 			FollowSide = 1 - Swing.Side;
-			// R4 (balance.quick_follow_after_needed): the quick follow after a needed step too.
-			bFollowAfterChosen = Record.bChosen || Limits.QuickFollowAfterNeeded > 0.5;
+			bFollowAfterChosen = Record.bChosen;
+			// R4 (balance.quick_follow_after_needed): the quick follow may be tried after a needed step too (its gate alone; the
+			// hold-back of the planted legs, the slow follow's shift and the width a follow is judged by stay a chosen step's).
+			bQuickFollowAllowed = Record.bChosen || Limits.QuickFollowAfterNeeded > 0.5;
 			LastBalanceStepSide = Swing.Side;
 			LastBalanceStepS = ElapsedS;
 		}

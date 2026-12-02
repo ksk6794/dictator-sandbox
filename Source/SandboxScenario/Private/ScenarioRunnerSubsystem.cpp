@@ -1063,7 +1063,8 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			{
 				Track.ReleaseSpeedCmS = PropBody->GetUnrealWorldVelocity().Size();
 				Track.ReleaseHandSpeedCmS = Track.HandVelocityCmS.Size();
-				Track.ReleaseS = FrameIndex * FixedDt;
+				// The state seen here is after FrameIndex + 1 steps (as series.csv counts them).
+				Track.ReleaseS = (FrameIndex + 1) * FixedDt;
 			}
 			Track.HeldBy = HeldBy;
 			Track.HandVelocityCmS = HeldBy > 0 ? HandVelocity / HeldBy : FVector::ZeroVector;

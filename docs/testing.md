@@ -11961,3 +11961,13 @@ At 04:03 to 04:06, the trunk as a counterweight in a long step (`balance.swing_c
 foot swings the trunk bends at the hips away from it, by so many degrees per cm of the foot's distance from the stance foot; sweep
 `w8_counter`): without the hold at 0.2 to 0.6 degrees a cm, up to 20 to 40 degrees, 5 to 6, 6 to 8 and 6 to 8 of 8 fall at 40, 50 and 58
 cm (0, 7 and 6 without it): worse, the 40 cm steps too. Every hash of `w8_final` at 0 (the suite 307 of 308).
+
+**The fourth independent reading** (04:07 to 04:09; the diff from `fc66e73`, the code given): the measures (the throw's release, the
+tally's split by axes) read only and right, every switch inert at 0. Put right at 04:10 (every hash of `w8_final`, 69 unit tests): the
+quick follow after a needed step had been given by setting the flag of a chosen step, which also took away the planted legs' hold-back,
+made the slow follow wait for its shift and changed the width a follow is judged by; now it reaches the quick follow's gate alone
+(`bQuickFollowAllowed`); the counterweight measured the foot's reach from the stance foot, so every step began with the trunk bent
+sideways by the stance's width; now from where the foot lifted, and the bend with the hip strategy's kept to the larger cap; the
+release's time is the frame after (as `series.csv` counts); `getup-seeds.ps1` quotes the room. Measured again (04:12): the quick follow
+after a needed step, without the hold, 6 and 30 falls at 30 and 80 N·s; the counterweight at 0.2 and 0.4 degrees a cm 3, 6, 7 and 3, 7,
+8 of 8 on the lunge table: the verdicts stand.
