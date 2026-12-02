@@ -11881,3 +11881,6 @@ twenty values one at a time (the staggering legs and spine stiffer, damped, capp
 ease; the stance's follow; no follow, no chosen step, no hip or ankle strategy; the spun capture point) give 27 to 34 falls of 40 (31
 without the hold, 14 with it); six combinations of the best 26 to 37. Nothing in today's values catches the blow: the spread is the
 row's own noise.
+At 03:07, the owner's seven takes of L8's session (1 December) replayed on the last code (`recording-report.ps1 -Name "l8_1dec*"`): 50
+hits on the body in all; no hand tunnels (0.13 cm into a body at most); six end standing and one getting up; the replays differ from what
+the sessions saw from the first fall on, as they must since decisions 196 to 228 changed the body; nothing launched or broke.
