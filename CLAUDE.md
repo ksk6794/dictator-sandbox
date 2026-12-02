@@ -130,7 +130,8 @@ pushing up in parts from the bottom up and stepping a foot under itself (`getup.
 **On 2 December (morning) the owner answered them** (decisions 230 to 238): the sweep by the kick's speed on (`reactions.sweep_fell_from_mps` 5, 231);
 **the stagger's hold stays** (237: without it the step is no good; R4 now works on what the eye sees with it, then on steps from recorded motion);
 the head held steady in a step on (`reactions.head_steady_damping` 4, 238); the relaxed arms and neck and the led body said yes to, waiting for
-the scenarios they flip. The suite 309 of 310, baseline `d238_on`.
+the scenarios they flip; a punch at the head knocks down by the fist's speed (`reactions.knockdown_head_from_mps` 8, 239 and 240).
+The suite 309 of 310, baseline `d240_on`.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).

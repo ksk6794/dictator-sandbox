@@ -12140,3 +12140,13 @@ At 8 m/s every punch that reached the head at 8 or faster fell and every one at 
 from the front no punch does, even 11.6 m/s (24 to 31 N*s). From the front at 9 and 11 m/s the fist does not keep up with its path and reaches
 the face at 4 to 6 m/s. With 8 m/s the suite fails `effector_hit_head` and `palm_hit_head_stands` (knocked down at 8.12 m/s): moderate punches
 to move to 7 m/s if the owner takes the threshold.
+
+**Decision 240, the knockdown by the fist's speed switched on** (12:12 to 12:25; sweep `Saved\Sweeps\w8_facefam`, `Saved\Checks\d239_on`).
+The owner's "Годится" on decision 239's page. First `effector_hit_head` and `palm_hit_head_stands` (the fist at the face at 8.12 m/s, stood) moved
+to a path of 7 m/s: of 15 nearby punches (the pace 0.9 to 1.1, 3 cm up or down) every one stands today, and with the rule all but the fastest
+(the pace 0.9, 3 cm higher, the fist at the face at 8.2 m/s), which falls as the rule says; the suite 309 of 310, every hash of `d238_on` but
+those two; baseline `d239_edges`. Then `reactions.knockdown_head_from_mps` 8: the suite 309 of 310, one scenario with other hashes,
+`strike_punch_head` (8.33 m/s: knocked down by its speed, sooner than by its sum); the push matrix 160 of 160, the knockdowns 8 of 8 and the
+sweep table (the same kick from behind at the shin over its limit, 47.4 J) with every hash of `d238_on`; the stand on three seeds 148 of 150
+(145 at the first attempt), as with `d238_on`. The scorecard's C25 read 469 N*m this time, from `grab_pull_along_wrist`, the suite's known
+failure, whose hashes and figure (469.2) are the same in `d238_on`; without it 388 N*m as before. Baseline `d240_on`.
