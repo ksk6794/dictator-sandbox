@@ -5,7 +5,8 @@
   SANDBOX_MH_SLOT       the wardrobe slot it goes in, Outfits by default (Eyebrows for a groom of
                         /MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows)
   SANDBOX_MH_PARAMS     instance parameters to set, JSON {"<item path>|<parameter>": [r, g, b, a] or number}; empty: only list them
-  SANDBOX_MH_STEPS      comma-separated: copy, dress, params, build
+  SANDBOX_MH_STEPS      comma-separated: copy, dress, params, build (params only by hand: the wrapper never sets SANDBOX_MH_PARAMS)
+  SANDBOX_MH_QUALITY    the build's quality level, MEDIUM by default (Tools/metahuman-outfit.ps1 -Quality)
   SANDBOX_RESULT        the result JSON
 Reads back every instance parameter the dressed character exposes, with its value, into the result."""
 
@@ -120,7 +121,7 @@ try:
     if "build" in STEPS:
         params = unreal.MetaHumanCharacterEditorBuildParameters()
         params.pipeline_type = unreal.MetaHumanDefaultPipelineType.OPTIMIZED
-        params.pipeline_quality = unreal.MetaHumanQualityLevel.MEDIUM
+        params.pipeline_quality = getattr(unreal.MetaHumanQualityLevel, os.environ.get("SANDBOX_MH_QUALITY", "MEDIUM"))
         params.absolute_build_path = "/Game/MetaHumans"
         params.common_folder_path = "/Game/MetaHumans/Common"
         params.enable_wardrobe_item_validation = False

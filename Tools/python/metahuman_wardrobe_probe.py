@@ -1,6 +1,6 @@
 """What the MetaHuman wardrobe offers a character, for FR-68 (a green uniform): the character's slots and what each holds,
 the palette's items, the engine's wardrobe items, and the parameters an item's instance exposes. Read only; nothing is saved.
-Run by Tools/metahuman.ps1 -Probe (SANDBOX_MH_NAME, SANDBOX_RESULT)."""
+Run by hand: UnrealEditor.exe <project> -ExecutePythonScript=<this file>, with SANDBOX_MH_NAME and SANDBOX_RESULT set (no tool runs it)."""
 
 import json
 import os

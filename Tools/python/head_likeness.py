@@ -7,7 +7,6 @@ apart by their shape: the skin is the largest, the eyes the two balls of about 2
 dropped. Writes <out dir>/likeness_<view>.png (the delivery left, the face right) for the views front, quarter, side, eyes,
 eyes_quarter, mouth."""
 
-import math
 import os
 import sys
 

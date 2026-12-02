@@ -190,7 +190,8 @@ foreach ($result in $after.results) {
     $new = Read-JsonFile (Join-Path $RepoRoot "Saved\Scenarios\$name\metrics.json")
     $oldHashes = "$(Get-JsonPath $old 'hashes.bodies') $(Get-JsonPath $old 'hashes.bones')"
     $newHashes = "$(Get-JsonPath $new 'hashes.bodies') $(Get-JsonPath $new 'hashes.bones')"
-    if ($old -and $new -and $oldHashes -eq $newHashes) { $same += $name; continue }
+    # (Both runs with hashes: two runs that gave none are not "the same".)
+    if ($old -and $new -and $oldHashes.Trim() -ne '' -and $oldHashes -eq $newHashes) { $same += $name; continue }
     $differences = @()
     foreach ($field in $fields) {
         $was = Format-Field (Get-JsonPath $old $field.path) $field.digits

@@ -77,7 +77,7 @@ New-Item -ItemType Directory -Force $outDir | Out-Null
 $eventFile = Join-Path $outDir 'events.json'
 [System.IO.File]::WriteAllText($eventFile, (ConvertTo-Json @($eventList) -Depth 8))
 
-$filmArguments = @('-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'film.ps1'), '-Name', 'clip_pose_hold', '-Tag', $Tag,
+$filmArguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'film.ps1'), '-Name', 'clip_pose_hold', '-Tag', $Tag,
     '-Events', $eventFile, '-Duration', ($start + $shotTimes.Count * $HoldS + 0.2).ToString($culture),
     '-Times', (($shotTimes | ForEach-Object { $_.ToString('F3', $culture) }) -join ','),
     '-Labels', ($captions -join ','),

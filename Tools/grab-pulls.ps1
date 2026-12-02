@@ -328,7 +328,7 @@ foreach ($r in $results) {
 }
 
 $summary = [ordered]@{
-    ok          = ($notPassed.Count -eq 0)
+    ok          = ($notPassed.Count -eq 0) -and (-not $Enforce -or $tablePass)
     runs        = $results.Count
     seconds     = $seconds
     bodies      = $bodyList

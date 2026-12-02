@@ -50,6 +50,9 @@ param(
 )
 . "$PSScriptRoot\common.ps1"
 
+# The films are rendered by Tools\film.ps1, which takes no console variables: they would show falls without them.
+if ($Film -and $CVars) { Write-Output 'KNOCKDOWNS ERROR: -Film renders the falls without -CVars; film them by a run of their own'; exit 2 }
+
 if (-not $Out) {
     $Out = Join-Path $RepoRoot 'Saved\Matrix\knockdowns'
     if ($ByHand) { $Out = Join-Path $RepoRoot 'Saved\Matrix\knockdowns_by_hand' }

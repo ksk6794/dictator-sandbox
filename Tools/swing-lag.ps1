@@ -186,6 +186,9 @@ Invoke-ScenarioBatch -Jobs $jobs -Parallel 8
 
 # ------------------------------------------------------------------------------------------------------ results
 $failed = $false
+# The verdict first (a reader takes the first line): an error when a swing gave no result, the table after it all the same.
+$noHands = @($swings | Where-Object { -not (Test-Path (Join-Path $_.Dir 'hands.csv')) })
+if ($noHands.Count -gt 0) { Write-Output "SWING LAG ERROR: $($noHands.Count) of $($swings.Count) swing(s) gave no hands.csv, first: $($noHands[0].Dir)" }
 Write-Output ("SWING LAG: the right hand behind a target that travels {0:N0} cm, by how the spring is told the target's velocity" -f $DistanceCm)
 Write-Output '  peak speed  velocity     gap in the swing  gap at the peak  gap after the stop  within 1 cm after  spring asked for'
 foreach ($swing in $swings) {

@@ -59,7 +59,7 @@ $wayVectors = @{
 $trials = @()
 foreach ($height in $heightList) {
     foreach ($way in $wayList) {
-        if (-not $wayVectors.ContainsKey($way)) { throw "kick-table: unknown way '$way' (front, back, outside, inside)" }
+        if (-not $wayVectors.ContainsKey($way)) { Write-Output "SWEEP TABLE ERROR: unknown way '$way' (front, back, outside, inside)"; exit 2 }
         $v = $wayVectors[$way]
         foreach ($speed in $speedList) {
             $name = ('kick_{0:00}_{1}_{2:00}' -f $height, $way, ($speed * 10))

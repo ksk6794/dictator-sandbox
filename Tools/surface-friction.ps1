@@ -48,7 +48,7 @@ $scenario = [ordered]@{
 $file = Join-Path $Out "$name.json"
 $scenario | ConvertTo-Json -Depth 6 | Set-Content -Path $file -Encoding ascii
 
-$arguments = @('-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'scenario.ps1'), '-File', $file)
+$arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'scenario.ps1'), '-File', $file)
 if ($Tune) { $arguments += @('-Tune', $Tune) }
 $printed = & powershell @arguments
 $runDir = Join-Path $RepoRoot "Saved\Scenarios\$name"

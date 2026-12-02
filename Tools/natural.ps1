@@ -27,8 +27,9 @@ param(
 . "$PSScriptRoot\common.ps1"
 
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
+if ($Label -notmatch '^[A-Za-z0-9_\-\.]+$') { Write-Output "NATURAL ERROR: -Label takes letters, digits, '_', '-' and '.', not '$Label'"; exit 2 }
 $naturalRoot = Join-Path $RepoRoot 'Saved\Natural'
-$out = Join-Path $naturalRoot $Label
+$out =Join-Path $naturalRoot $Label
 if ($Baseline -eq $Label) { Write-Output 'NATURAL ERROR: a report cannot be its own baseline'; exit 2 }
 $old = $null
 if ($Baseline) {
@@ -40,7 +41,7 @@ $scenarioDir = Join-Path $out 'scenarios'
 New-Item -ItemType Directory -Force $scenarioDir | Out-Null
 $prior = Join-Path $RepoRoot 'Saved\PosePrior\prior.bin'
 if (-not $NoPrior) {
-    $priorSays = & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'pose-prior.ps1')
+    $priorSays = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'pose-prior.ps1')
     if ($LASTEXITCODE -ne 0) { Write-Output "NATURAL ERROR: $priorSays (or -NoPrior)"; exit 2 }
 }
 
@@ -122,7 +123,9 @@ $pushed = @((Read-JsonFile (Join-Path $compliance 'compliance.json')).results)
 $standRuns = @()
 $stands = @()
 if (-not $Quick) {
-    foreach ($seedDir in @(Get-ChildItem (Join-Path $RepoRoot "Saved\Matrix\getup_seeds\$seedLabel") -Directory)) {
+    $seedRoot = Join-Path $RepoRoot "Saved\Matrix\getup_seeds\$seedLabel"
+    if (-not (Test-Path $seedRoot)) { Write-Output "NATURAL ERROR: Tools\getup-seeds.ps1 gave no result (see $(Join-Path $out 'seeds.txt'))"; exit 2 }
+    foreach ($seedDir in @(Get-ChildItem $seedRoot -Directory)) {
         $stand = Read-JsonFile (Join-Path $seedDir.FullName 'getup-stand.json')
         if (-not $stand) { Write-Output "NATURAL ERROR: the stand of $($seedDir.Name) gave no result"; exit 2 }
         $stands += $stand

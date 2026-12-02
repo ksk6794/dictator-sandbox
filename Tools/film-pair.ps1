@@ -34,6 +34,7 @@ param(
 if ($File -and -not $Name) { $Name = [System.IO.Path]::GetFileNameWithoutExtension($File) }
 if (-not $Name) { Write-Output 'FILM PAIR ERROR: give -Name <scenario> or -File <scenario file>'; exit 1 }
 if (-not $Tag) { $Tag = "${Name}_pair" }
+if ($Tag -notmatch '^[A-Za-z0-9_\-\.]+$') { Write-Output "FILM PAIR ERROR: -Tag takes letters, digits, '_', '-' and '.', not '$Tag'"; exit 1 }
 $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
 if (-not $ffmpeg) { Write-Output 'FILM PAIR ERROR: ffmpeg is not installed'; exit 1 }
 $outDir = Join-Path $RepoRoot "Saved\Films\$Tag"
@@ -65,7 +66,7 @@ foreach ($side in $sides) {
 }
 $listFile = Join-Path $outDir 'films.json'
 [System.IO.File]::WriteAllText($listFile, (ConvertTo-Json @($filmList) -Depth 6))
-$arguments = @('-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'film.ps1'), '-Films', $listFile)
+$arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'film.ps1'), '-Films', $listFile)
 if ($Overlay) { $arguments += @('-Overlay', $Overlay) }
 $printed = @(& powershell @arguments)
 $videos = @()

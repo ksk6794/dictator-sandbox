@@ -4,7 +4,6 @@ views: front, side, quarter, ear (the left ear), eyes (both eyes close, a little
 front and below), mouth (the lips close from the front)
 Several meshes are drawn in different colours over each other (the first opaque grey, the rest coloured wireframe-free)."""
 
-import math
 import sys
 
 import bpy

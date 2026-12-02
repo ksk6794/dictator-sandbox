@@ -24,7 +24,7 @@ if (-not $Build) {
     exit 0
 }
 
-$fetch = & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'fetch-sample-anims.ps1') -PosePrior
+$fetch = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'fetch-sample-anims.ps1') -PosePrior
 $fetch | Select-Object -First 3
 if ($LASTEXITCODE -ne 0) { Write-Output 'PRIOR ERROR: the clips are not all there'; exit 2 }
 
@@ -61,7 +61,7 @@ Write-JsonFile $scenarioFile $scenario
 # Neither the old database nor its account is left to be taken for the new one if a check below fails.
 foreach ($old in @($database, $infoFile)) { if (Test-Path $old) { Remove-Item $old -Force } }
 $runDir = Join-Path $outDir 'run'
-$runOut = & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'scenario.ps1') -File $scenarioFile -Out $runDir -Quiet
+$runOut = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'scenario.ps1') -File $scenarioFile -Out $runDir -Quiet
 $line = $null
 if (Test-Path (Join-Path $runDir 'run.log')) {
     $line = Get-Content (Join-Path $runDir 'run.log') | Where-Object { $_ -match 'Pose database: (\d+) poses of (\d+) clips, stamp ([0-9a-f]+)' } | Select-Object -First 1
@@ -82,7 +82,7 @@ function Measure-Pose([string]$Name, $Events, [double]$Duration) {
     $check = [ordered]@{ name = $Name; duration_s = $Duration; settle_s = 3.0; pose_prior = $database; body = $base.body; events = @($Events); expect = [ordered]@{} }
     $file = Join-Path $outDir "$Name.json"
     Write-JsonFile $file $check
-    $null = & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'scenario.ps1') -File $file -Out (Join-Path $outDir $Name) -Quiet
+    $null = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'scenario.ps1') -File $file -Out (Join-Path $outDir $Name) -Quiet
     return (Read-JsonFile (Join-Path $outDir "$Name\metrics.json"))
 }
 $weld = [ordered]@{ t = 0.0; type = 'pin'; body = 'pelvis'; lock_rotation = $true; follow_clip = $true; raise_cm = 60 }

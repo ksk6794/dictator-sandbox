@@ -100,7 +100,7 @@ if ($poolDir) {
     $processLog = Join-Path $Out 'run.log'
     # Past its time the job is given up and its process ended (Submit-CheckJobs).
     $timedOut = $script:LastBatchLost -gt 0 -and ((Get-Date) - $poolStarted).TotalSeconds -ge $TimeoutSec
-    if ($timedOut) { $metrics = $null; Remove-Item $metricsFile -Force -ErrorAction SilentlyContinue }
+    if ($timedOut) { Remove-Item $metricsFile -Force -ErrorAction SilentlyContinue }
     $run = [pscustomobject]@{ TimedOut = $timedOut; ExitCode = 0 }
 } else {
     # Without the Zen server and the platform check (SP-2), but in the headset.

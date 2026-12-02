@@ -30,7 +30,6 @@ The brows: the delivery painted them in; in a band over each eye (in the face's 
 skin round it (a wide blur of the band with its dark texels left out) is painted with that skin, and its normal flattened."""
 
 import json
-import math
 import os
 import sys
 

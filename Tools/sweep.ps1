@@ -35,6 +35,7 @@ param(
 )
 . "$PSScriptRoot\common.ps1"
 
+if ($Name -notmatch '^[A-Za-z0-9_\-\.]+$') { Write-Output "SWEEP ERROR: -Name takes letters, digits, '_', '-' and '.', not '$Name'"; exit 2 }
 $out = Join-Path $RepoRoot "Saved\Sweeps\$Name"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -168,7 +169,12 @@ foreach ($entry in $table) {
 }
 [System.IO.File]::WriteAllLines((Join-Path $out 'sweep.csv'), $lines, (New-Object System.Text.UTF8Encoding $false))
 
-Write-Output ("SWEEP DONE: {0}, {1} run(s) ({2} setting(s) on {3} scenario(s)) in {4} s" -f $Name, $table.Count, $settings.Count, $targets.Count, $seconds)
+# The verdict first (a reader takes the first line): an error when a run gave no result, its table after it all the same.
+if ($missing.Count -gt 0) {
+    Write-Output "SWEEP ERROR: $($missing.Count) run(s) produced no result, first: $($missing[0]) ($($table | Where-Object { $_.error } | Select-Object -First 1 | ForEach-Object { $_.error }))"
+} else {
+    Write-Output ("SWEEP DONE: {0}, {1} run(s) ({2} setting(s) on {3} scenario(s)) in {4} s" -f $Name, $table.Count, $settings.Count, $targets.Count, $seconds)
+}
 # A verdict line a run, as Tools\scenario.ps1 prints it, its setting after the scenario's name.
 foreach ($row in $rows) {
     Write-Output (Format-ScenarioVerdict ('{0} [setting {1}]' -f $row.scenario, $row.setting) (Read-JsonFile (Join-Path $row.out 'metrics.json')) $row.out)
@@ -185,8 +191,5 @@ foreach ($entry in $table) {
     Write-Output ('  {0,-4} {1,-22} {2,-5} {3}   {4}' -f $entry.setting, $scenarioText, $entry.pass, ($cells -join ' '), $entry.values)
 }
 Write-Output "  table: $(Join-Path $out 'sweep.csv')"
-if ($missing.Count -gt 0) {
-    Write-Output "SWEEP ERROR: $($missing.Count) run(s) produced no result, first: $($missing[0]) ($($table | Where-Object { $_.error } | Select-Object -First 1 | ForEach-Object { $_.error }))"
-    exit 2
-}
+if ($missing.Count -gt 0) { exit 2 }
 exit 0

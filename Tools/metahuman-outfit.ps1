@@ -1,11 +1,12 @@
 # Dresses a MetaHuman in a wardrobe item and colours it (FR-68; no network, the build is local):
-#   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault
+#   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70W -DressDefault -Quality HIGH
 #   ... -Name SandboxNPC70U -From SandboxNPC70 -Steps copy,dress,build     a trial on a copy, the default left alone
 #   ... -Name SandboxNPC70W -ColorOnly                                      set the clothes' colour again (after any build)
+#   ... -Quality HIGH             the build step's quality (MEDIUM by default; SandboxNPC70W, today's character, is built at HIGH)
 #   (and the colour of its grooms, the brows and the hair: -GroomScalars, set on the material instances under
 #   /Game/MetaHumans/<Name>/Grooms, by a part of their name: the brows dark, the hair silver grey after the owner's photo)
 #   ... -Name SandboxNPC70W -From SandboxNPC70 -Steps dress -Slot Eyebrows -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_M_Fine.WI_Eyebrows_M_Fine'
-#                                                                           hair brows (then Tools\metahuman.ps1 -Steps build and -ColorOnly)
+#                                                                           hair brows (then Tools\metahuman.ps1 -Steps build -Quality HIGH and -ColorOnly)
 #   ... -Slot Hair -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Hair/WI_Hair_S_HairLoss.WI_Hair_S_HairLoss'   the hair, the same way
 # From Git Bash, set MSYS_NO_PATHCONV=1 first: it turns an -Item that begins with / into a path under Git's folder, and the item is
 # then not found (the editor's log says so; the result's item_keys is empty).
@@ -25,6 +26,7 @@ param(
     [string]$GroomScalars = '{"Eyebrows":{"hairMelanin":0.9,"hairRedness":0.15,"WhiteAmount":0.1},"Hair_":{"hairMelanin":0.3,"hairRedness":0.08,"WhiteAmount":0.85,"Desat":0.4}}',
     [switch]$DressDefault,
     [switch]$ColorOnly,
+    [string]$Quality = 'MEDIUM',
     [int]$TimeoutSec = 1800
 )
 . "$PSScriptRoot\common.ps1"
@@ -46,6 +48,7 @@ $env:SANDBOX_MH_FROM = $From
 $env:SANDBOX_MH_ITEM = $Item
 $env:SANDBOX_MH_STEPS = $Steps
 $env:SANDBOX_MH_SLOT = $Slot
+$env:SANDBOX_MH_QUALITY = $Quality
 $env:SANDBOX_MH_DRESS_DEFAULT = $(if ($DressDefault) { $Name } else { '' })
 if (-not $ColorOnly) {
     $dressed = Invoke-EditorScript 'metahuman_outfit.py' 'metahuman_outfit.json'

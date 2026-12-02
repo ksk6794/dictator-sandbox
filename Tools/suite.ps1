@@ -97,7 +97,8 @@ function Read-SuiteResult($job) {
     if ($metrics -and $metrics.hashes) { $bodies = $metrics.hashes.bodies; $bones = $metrics.hashes.bones }
     return [ordered]@{
         scenario = $job.Name; pass = [bool]($metrics -and $metrics.ok -and $metrics.pass); failed_checks = $failedChecks
-        known_failure = $job.KnownFailure
+        # (A known failure is one that ran and failed its checks: a run that gave no result is a failure whatever its mark.)
+        known_failure = $(if ($metrics -and $metrics.ok) { $job.KnownFailure } else { $null })
         max_joint_stretch_cm = $stretch; physics_step_mean_ms = $stepMs; timed_alone = ($Parallel -le 1)
         hash_bodies = $bodies; hash_bones = $bones
         verdict = (Format-ScenarioVerdict $job.Name $metrics $job.Out)

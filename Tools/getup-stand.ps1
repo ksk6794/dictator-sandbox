@@ -648,13 +648,13 @@ if ($Film) {
             $cameraX = [Math]::Max(-$halfX + 25, [Math]::Min($halfX - 25, $cameraX))
             $cameraY = [Math]::Max(-$halfY + 25, [Math]::Min($halfY - 25, $cameraY))
         }
-        $camera = ('{0},{1},170;{2},{3},50' -f $cameraX, $cameraY, $x, $y)
+        $camera = [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0},{1},170;{2},{3},50', $cameraX, $cameraY, $x, $y)
         $filmList += [ordered]@{ file = $r.file; tag = $r.name; camera = $camera }
     }
     if ($filmList.Count -gt 0) {
         $listFile = Join-Path $Out 'films.json'
         [System.IO.File]::WriteAllText($listFile, (ConvertTo-Json @($filmList) -Depth 4))
-        $filmArguments = @('-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'film.ps1'), '-Films', $listFile,
+        $filmArguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'film.ps1'), '-Films', $listFile,
             '-Times', '3.2,4,5,6,7,8,9,10,11,12,13,14,16,18,20,24', '-Cols', 8)
         if ($Tune) { $filmArguments += @('-Tune', $Tune) }
         if ($TuningDir) { $filmArguments += @('-TuningDir', $TuningDir) }

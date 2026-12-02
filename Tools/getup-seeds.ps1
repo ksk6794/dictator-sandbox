@@ -35,6 +35,8 @@ param(
 )
 . "$PSScriptRoot\common.ps1"
 
+# (The label names a folder that is emptied: nothing that reaches outside Saved.)
+if ($Label -notmatch '^[A-Za-z0-9_\-\.]+$') { Write-Output "GETUP SEEDS ERROR: -Label takes letters, digits, '_', '-' and '.', not '$Label'"; exit 2 }
 $root = Join-Path $RepoRoot "Saved\Matrix\getup_seeds\$Label"
 if (Test-Path $root) { Remove-Item $root -Recurse -Force }
 New-Item -ItemType Directory -Force $root | Out-Null
@@ -46,7 +48,7 @@ $running = @()
 foreach ($seedText in $seedList) {
     $seedNumber = [int]$seedText.Trim()
     $outDir = Join-Path $root "seed_$seedNumber"
-    $arguments = "-ExecutionPolicy Bypass -File `"$stand`" -Seed $seedNumber -Parallel $Parallel -Out `"$outDir`""
+    $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$stand`" -Seed $seedNumber -Parallel $Parallel -Out `"$outDir`""
     if ($Tune) { $arguments += " -Tune `"$Tune`"" }
     # Without a trailing backslash, which would escape the closing quote of the argument.
     if ($TuningDir) { $arguments += " -TuningDir `"$([System.IO.Path]::GetFullPath($TuningDir).TrimEnd('\'))`"" }

@@ -522,7 +522,7 @@ function Wait-EngineRoom {
 # --- One queue for several tools (Tools\checks.ps1; docs/fast-checks.md, SP-3) ---------------------------------------------
 # A tool that runs inside a check set starts no engine processes of its own: Invoke-ScenarioBatch hands its jobs to the set's
 # queue (SANDBOX_CHECK_QUEUE, a folder under Saved\Queue) and waits for their results; the process that made the queue
-# (checks.ps1, or getup-seeds.ps1 and natural.ps1 run alone) keeps up to its number of engine processes on it while its tools
+# (checks.ps1, or natural.ps1 run alone) keeps up to its number of engine processes on it while its tools
 # run. A tool's plan, run and judgement meet at Invoke-ScenarioBatch: what comes before a call is the plan, the call is the
 # run, what follows is the judgement, and a tool that calls it again with what it read (the stand's draws again, the grab's
 # probes and pulls) asks for another round. A job's file name begins with its simulated length, so that the processes take
