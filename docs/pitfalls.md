@@ -153,6 +153,12 @@ into `CLAUDE.md` instead.
 
 ## Measuring, runs and tests
 
+- **The suite's failures under a setting are no measure of what the setting does to a behaviour.** With the stagger's hold at 75
+  N·m, 26 scenarios failed, the get-ups first, and it was written (2 December, the eighth window) that the get-ups' gathering step
+  leans on the hold; the stand of 150 falls on three seeds then ended standing without the hold as with it (148 of 149, 143 at the
+  first attempt, against 150 and 144), and `getup_laid_back`, failing at 75, passed at 0. A scenario's expectations sit at an edge
+  and a setting moves it across; what a behaviour needs is read from the tool that counts it over many trials (the stand, the push
+  matrix, the tables), on three seeds, before it is written.
 - **A strike scenario can pass because it lands on a lucky spot.** `strike_punch_forearm` passed M2 at
   10 rad/s; 2 cm higher the same punch snapped the wrist at 37 rad/s, and adding the collarbones moved the
   arm enough to land in that band. Sweeping the point of impact (and the stiffness: 11, 49, 41, 35, 30,
