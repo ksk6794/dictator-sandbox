@@ -11974,3 +11974,6 @@ after a needed step, without the hold, 6 and 30 falls at 30 and 80 N·s; the cou
 At 04:13 to 04:18, on the last code: the bootstrap 16 of 16 in 196.5 s; the full scorecard (`natural.ps1 -Label w8_close_natural`) C20
 100% end standing on each seed, 48, 48 and 48 of 50 at the first attempt, C21 6.4 s in the median of 78 get-ups (the owner's slower
 pace, decision 196), C25 388 N·m.
+At 04:18, the asked step's swing on the lunge table without the hold (sweep `w8_lunges7`): its time 0.35 and 0.7 s for 0.5, the swing's
+shape (over and down at 0.5 or 1 of the way), no press at the landing, a settle of 0.4 s: 12 to 19 of 24 fall (13 untouched). The swing
+is not what the long step lacks either.
