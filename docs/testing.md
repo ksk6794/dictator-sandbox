@@ -11711,3 +11711,8 @@ hold, at a share of 0.5, 1 and 1.5: the tilt of the push of 30 N·s into the che
 and the same seven fall; the body hops (both feet off the floor at 3.67 s in one run). With the hold and a share of 1, four of eight end
 otherwise (the push of 80 N·s still staggering at its end, the punch into the belly 11 steps). Left at 0, every hash of `w8_final`
 (the suite 307 of 308, 69 unit tests). What the steps lack is not a posture held but a step placed where a turning body goes.
+At 01:27, item 5, the grab's verbs on the soft arms: the pull table (`Tools\grab-pulls.ps1`) on R4's kit (decision 227's `-Tune`,
+`Saved\Matrix\grab_pulls_w8_kit`): 93 of 93; 1 m/s 10 stood, 20 stepped, 1 fell (the hand pulled up at 1 m/s, its grip slipped); 2 m/s
+none fell; 4 m/s 1 fell (today's: none at 1 m/s, 2 at 4 m/s); C28's lead of the held limb over the chest 0.100 s in the median of the 4
+m/s row, as today's; C29 along the floor 0 of 17 fell, a foot lifted at 0.39 s in the median. Three pulls of 93 end otherwise. The soft
+arms do not make the arm give before the body any sooner: the lead is the grab's, not the tone's.
