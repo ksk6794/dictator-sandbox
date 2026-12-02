@@ -11859,3 +11859,11 @@ push of the planted foot, not the pelvis's target moved behind by the body's spe
 -Label w8_close`, every new switch at 0): the suite 307 of 308; the push matrix 160 of 160; the knockdowns 8 of 8 (rest 2.03 s, 25.6
 J, 1.37 cm); the stand on seeds 1 to 3 150 of 150, 144 at the first attempt; the pull table 93 of 93; the sweep table 0 breaking a limit,
 C25 354 N·m; the scorecard as at `w8_final`. The tables of `w8_final` stand for the code as it is.
+
+**M4 part 4's lift on today's build** (02:57 to 02:59; `prop_lift_box` and its two-handed copy `docs/recon/w8/lift5_two.json`, sweep
+`Saved\Sweeps\w8_lift`): a box of 5 kg taken from the floor, carried 1 m and put down. One hand: the hand 1.3 cm behind its target in the
+median while it holds, 3.1 cm at most, the grab's force 122 N at most; two hands 12 cm apart: 1.1 and 1.1 cm, 1.7 at most, 79 N each; no
+slip, no overload, the joint stretches nothing. With the crate of 40 kg (`prop_lift_heavy_*`, the suite): one hand slips and the crate does
+not move, two lift it 53 cm at 254 N. So the weight shows in the hand's lag (some 2 cm more for one hand under 5 kg) and in what one hand
+cannot lift; nothing launched. M4's "one hand lags under a 5 kg chair and two hands lift it" stands on a box; the chair of the movable
+room is a thing of several boxes and was not taken by a hand here.
