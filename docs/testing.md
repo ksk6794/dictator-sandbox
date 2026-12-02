@@ -12044,3 +12044,8 @@ why the foot comes down short is the long step's first question. Every hash of `
 The seventh reading (04:52 to 04:53, the centre of mass's lead of the shift and the asked step's carry, the code given): no defect; both
 inert at 0; the lead goes into the swing through the shift at the lift and is cleared at the landing; the carry reaches a scenario's step
 events only. A header comment said so (04:54).
+At 04:53, the long step's shortfall in the step records (`control.recovery_steps[].landed_length_cm`, `control.steps[]`): asked for 40, 50
+and 58 cm the foot comes down at 29, 36 and 37 to 39 cm in the median, with the hold and without (about 0.7 of the way at every length; the
+two steps across the stance 15 to 19 cm whatever was asked), and after 0.33 s of a swing asked to take 0.5. With the pelvis's goal carried
+(0.5 and 0.7) 29, 33 to 34 and 36 to 41. So the asked foot comes down early at every length, not only where a hip's limit could stop it:
+a swing that ends at its time and place is the long step's first piece to build.

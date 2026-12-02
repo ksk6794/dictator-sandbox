@@ -701,8 +701,9 @@ One part, one new baseline, because every table moves with it.
   (`balance.lift_by_com`, `shift_com_gain`, at 0) as many fall: the long step fails in its swing and landing, the foot coming down
   15 to 23 cm short of a 50 or 58 cm target with the hold or without (L2's short steps land 1 to 3 cm off), every fall after it, and
   neither a higher, slower or quicker swing nor the pelvis's goal carried with the step (`balance.asked_step_carry`, at 0) moves the
-  landing (a hip that extends 30 degrees, reaching back some 45 cm with the pelvis over the stance foot, is a reading not yet
-  confirmed); so why the foot comes down short is the first question, and the long step comes first,
+  landing: the asked foot comes down at about 0.7 of its length at 40 cm as at 58, after 0.33 s of a swing asked to take 0.5 (so
+  not a hip's limit, which would stop only the long ones); a swing that ends at its time and place is the first piece, and the long
+  step comes first,
   before any blow, as a plan of its own. And
   the pelvis is 16 to 18 degrees over by the first step's landing (0.29 s) after 80 N·s;
   at the landing the point-mass capture point is inside the new support, so the other foot begins a slow follow and the same foot has to
