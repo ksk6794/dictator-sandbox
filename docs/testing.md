@@ -11983,3 +11983,5 @@ ended standing): about the axis the blow tips the body over, 41 to 62 N·m at 30
 33 to 35. The blow's stagger is held mostly against the blow's own tipping, with a share across it that is nearly as large at 80 N·s
 from the front or back (62 and 51). In the asked long steps it works mostly against the body's roll (about the world's y, the body
 facing +y), toward the side of the lifted foot, whichever way the step goes. Two jobs, both the steps' to take over.
+At 04:21, the pelvis's lowering for a far foot (`balance.lower_max_cm` 5 and 25 for 14.7, `lower_s` 0.3 for 0.1, `leg_extension_max` 0.95
+for 0.995; sweep `w8_lunges8`): 14 to 22 of the 24 steps fall without the hold (13 untouched). The long step's failure is not the lowering.
