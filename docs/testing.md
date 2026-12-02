@@ -11933,3 +11933,6 @@ short and the body goes over. Tried on the table, each without the hold: the sta
 alone twice as stiff (5, 4, 7), the swing lifted 12 or 16 cm (2, 6, 7 and 5, 3, 5), slower (0, 7, 6), the hips' parallelogram, the whole
 weight shifted before the lift (1, 7, 7 to 2, 5, 6). So the first thing R4's steps need is not a better place for the foot but a body
 that can stand on one leg for the time of a long swing: today it is the world's hold that keeps the pelvis level then.
+At 03:53, the time on one leg alone (the same table's 40 cm steps at half their length, 20 cm, with the swing 0.25 to 0.9 s; sweep
+`w8_onefoot`): without the hold 1 or 2 of 8 fall whatever the swing's time (0 with the hold at 0.6 s). The body can stand on one leg for
+0.9 s; what it cannot do without the hold is go over half a metre onto the new foot: the long step's own motion, not standing on one leg.

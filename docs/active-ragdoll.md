@@ -692,7 +692,10 @@ One part, one new baseline, because every table moves with it.
   at 30 N·s go from 6 to 2 without the hold, and none at 50 N·m; at 80 N·s they stay where they were. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
 - **The next piece, proposed at the end of the eighth window (for the owner's word; nothing built):** steps that catch a blow with the
-  stagger's hold at 0. *Known:* without the hold the pelvis is 16 to 18 degrees over by the first step's landing (0.29 s) after 80 N·s;
+  stagger's hold at 0. *Known:* without the hold the body cannot take its own step of half a metre, no blow at all (the lunge table,
+  `docs/recon/w8/lunges.py`: 7 and 6 of 8 fall at 50 and 58 cm, none with the hold; steps of 20 cm with a swing of 0.9 s stand), the
+  trunk falling toward the lifted foot as the body goes over onto the new one; so the long step comes first, before any blow. And
+  the pelvis is 16 to 18 degrees over by the first step's landing (0.29 s) after 80 N·s;
   at the landing the point-mass capture point is inside the new support, so the other foot begins a slow follow and the same foot has to
   step again; the hold gives some 85 N·m for 1.45 s, its first half second most of its work. *To try, in order, each by `-Tune` on the
   push matrix with the hold at 0:* (1) the first step aimed by where the body will be when the foot lands, with the trunk's turn in it,
