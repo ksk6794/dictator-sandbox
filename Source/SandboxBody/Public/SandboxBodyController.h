@@ -2469,7 +2469,15 @@ private:
 	/** Whether the legs' torques are worked out from a push at a place, so that the strategies and the assist can move that place. */
 	bool IsPushByPlace() const { return Tuning.Weight.LegsBy > 0.5 && IsUpright(); }
 	/** The share of an assist's force and torque that still comes from the world (assist.internal_share). */
-	double WorldShareOf(EAssistSlot Slot) const { return Slot != EAssistSlot::Feet && IsPushByPlace() ? 1.0 - Tuning.Weight.InternalShare : 1.0; }
+	double WorldShareOf(EAssistSlot Slot) const
+	{
+		const double Share = Slot != EAssistSlot::Feet && IsPushByPlace() ? 1.0 - Tuning.Weight.InternalShare : 1.0;
+		// R4's staircase (assist.stagger_hold_after_hit_s): the stagger's hold on the pelvis only after a hit.
+		return Slot == EAssistSlot::Pelvis && State == ESandboxBodyState::Stagger ? Share * StaggerHoldShare : Share;
+	}
+	/** How much of the stagger's hold on the pelvis is given (assist.stagger_hold_after_hit_s; 1 with it off), and its update. */
+	double StaggerHoldShare = 1.0;
+	void UpdateStaggerHold();
 	/**
 	 * What the assist wants of an upright body, as the legs and the trunk can give it: the horizontal force on the pelvis
 	 * (N), the torque on the pelvis, the chest and the head together (N*m), and each trunk joint's part of it by muscle.

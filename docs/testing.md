@@ -11820,3 +11820,9 @@ attempt; at 75, 149 and 134; at 0, 148 of 149 (one blow did not fell its body) a
 was written above from the suite at 75, that the get-ups' gathering step leans on the hold, was a figure from single scenarios at their
 edges, and it is wrong:** `getup_laid_back` fails at 75 and passes at 0 (sweep `w8_gather`), and the stand of 150 falls is as good at 0
 as today. What needs the hold is the blows: the push matrix's 80 N·s (14 falls at 150, 31 at 0) and the punches into the trunk.
+At 02:22 to 02:28, the hold kept for a stagger a blow began (`assist.stagger_hold_after_hit_s`, `stagger_hold_fade_s`, at 0; the
+stagger's hold on the pelvis only for so long after a hit, or while the body is pushed or held, then taken away over 0.3 s). At 2 s: the
+push matrix 0 falls at 30 N·s, 16 at 80 (14 today), 2 broken by the table; the stand on seeds 1 to 3 149 of 150 and **125** at the first
+attempt (144 today, 143 with no hold at all); the suite 14 fail, nine of them get-ups that end the scenario still getting up after a
+second attempt, and `step_forward` (a body set leaning, no hit) falls. A hold taken away in the middle of a stagger is worse than none:
+the body that leaned on it is let go while it leans. Every hash of `w8_final` at 0.

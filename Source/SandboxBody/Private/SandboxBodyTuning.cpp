@@ -363,6 +363,8 @@ namespace
 		Visitor(FString(TEXT("fall.plain_forward_share")), Tuning.FallAim.PlainForwardShare);
 		Visitor(FString(TEXT("assist.internal_share")), Tuning.Weight.InternalShare);
 		Visitor(FString(TEXT("assist.internal_hips")), Tuning.Weight.InternalHips);
+		Visitor(FString(TEXT("assist.stagger_hold_after_hit_s")), Tuning.Weight.StaggerHoldAfterHitS);
+		Visitor(FString(TEXT("assist.stagger_hold_fade_s")), Tuning.Weight.StaggerHoldFadeS);
 		Assist(TEXT("pelvis"), Tuning.Pelvis);
 		Assist(TEXT("chest"), Tuning.Chest);
 		Assist(TEXT("head"), Tuning.Head);
@@ -1294,7 +1296,9 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Weight.LegsBy, 1.0, TEXT("muscles"), TEXT("weight_legs_by"), OutError) ||
 		!CheckRange(Weight.AnkleAsTorque, 1.0, TEXT("balance"), TEXT("ankle_as_torque"), OutError) ||
 		!CheckRange(Weight.InternalShare, 1.0, TEXT("assist"), TEXT("internal_share"), OutError) ||
-		!CheckRange(Weight.InternalHips, 2.0, TEXT("assist"), TEXT("internal_hips"), OutError))
+		!CheckRange(Weight.InternalHips, 2.0, TEXT("assist"), TEXT("internal_hips"), OutError) ||
+		!CheckRange(Weight.StaggerHoldAfterHitS, 30.0, TEXT("assist"), TEXT("stagger_hold_after_hit_s"), OutError) ||
+		!CheckRange(Weight.StaggerHoldFadeS, 5.0, TEXT("assist"), TEXT("stagger_hold_fade_s"), OutError))
 	{
 		return false;
 	}

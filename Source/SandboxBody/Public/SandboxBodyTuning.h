@@ -1645,6 +1645,14 @@ struct FSandboxWeightTuning
 	 * the weight's torques; 2: by the hip alone (the knee and the ankle answer with their springs). 0: as N2 built it.
 	 */
 	double InternalHips = 0.0;
+	/**
+	 * R4's staircase (window 8): the stagger's hold on the pelvis is given only for this long after a hit (or while the body is
+	 * pushed or held), then taken away over assist.stagger_hold_fade_s: a body's own steps (after a get-up, a regrouping, a step led
+	 * by a pull) have none of the world's hold. Seconds; 0 off (the hold in every stagger, as before).
+	 */
+	double StaggerHoldAfterHitS = 0.0;
+	/** ...taken away over this. Seconds. */
+	double StaggerHoldFadeS = 0.0;
 };
 
 /** How a body that lies gets up ("getup.*"). */

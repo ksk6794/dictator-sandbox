@@ -346,7 +346,9 @@
     "head": { "horizontal_n_per_m": 0, "vertical_n_per_m": 0, "angular_nm_per_rad": 0, "damping_s": 0.2, "max_torque_nm": 0, "max_force_n": 0 },
     "feet": { "horizontal_n_per_m": 1500, "vertical_n_per_m": 1500, "angular_nm_per_rad": 15, "damping_s": 0.2, "max_torque_nm": 0, "max_force_n": 0 },
     "internal_share": 0,
-    "internal_hips": 0
+    "internal_hips": 0,
+    "stagger_hold_after_hit_s": 0,
+    "stagger_hold_fade_s": 0.3
   },
   "solver": {
     "position_iterations": 64,

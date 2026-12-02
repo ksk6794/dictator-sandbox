@@ -12913,6 +12913,26 @@ void USandboxBodyController::UpdateStrengthEases()
 	}
 }
 
+void USandboxBodyController::UpdateStaggerHold()
+{
+	const FSandboxWeightTuning& Limits = Tuning.Weight;
+	double Share = 1.0;
+	if (Limits.StaggerHoldAfterHitS > 0.0 && !IsPushedOrHeld())
+	{
+		const double SinceS = LastHitS >= 0.0 ? ElapsedS - LastHitS : TNumericLimits<double>::Max();
+		const double OverS = SinceS - Limits.StaggerHoldAfterHitS;
+		Share = OverS <= 0.0 ? 1.0 : (Limits.StaggerHoldFadeS > 0.0 ? FMath::Clamp(1.0 - OverS / Limits.StaggerHoldFadeS, 0.0, 1.0) : 0.0);
+	}
+	if (Share != StaggerHoldShare)
+	{
+		StaggerHoldShare = Share;
+		if (State == ESandboxBodyState::Stagger)
+		{
+			PushTuningToControls();
+		}
+	}
+}
+
 void USandboxBodyController::PushTuningToControls()
 {
 	ApplySurface();
@@ -13167,6 +13187,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		LastSupportPolygon = Balance.SupportPolygon;
 	}
 	FollowSupport(DeltaTime);
+	UpdateStaggerHold();
 	UpdateFingers(DeltaTime);
 	if (bPerceptionAllowed && Tuning.Perception.Enabled > 0.5)
 	{
