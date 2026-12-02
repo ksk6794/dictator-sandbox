@@ -12263,3 +12263,18 @@ the feet 1.4 and 2.4 cm, the slide 14 and 6 cm in all (9 cm once at the first la
 (push offs), the body over its feet at the end (the anchor glides 1 cm). The price, measured: the feet bore under half the weight
 for 52 cm of the pelvis's 127, the world's mean 2.7 body weights along the floor while led (17 at the most). Nothing switched on; the
 suite 309 of 310 with every hash of `d240_on`.
+
+**Decision 247, the lean, a slow and a fast walk and a run** (16:57 to 17:12; `docs/recon/r4/trunk_lean.py`,
+`docs/recon/r4/clip_speeds.py`, films `docs/recon/r4/films_speeds.json`, page `docs/recon/r4/build_speeds_page.py`,
+https://claude.ai/artifact/EvWcNRXyPQpNBVAiKpaGD3). The lean the owner saw is the clip's: the relaxed walk's start leans the trunk
+(the pelvis to the chest) 19 degrees in its first half second and 8 to 10 in the walk, and the led body follows it to a degree. Built
+`balance.clip_lead_trunk_upright` (at 0): that share of the clip's forward lean taken away, a turn on the first spine bone in the
+muscles' pose and the carry's targets above the pelvis turned about the pelvis's (the clip's tilts and lean now in its log line as it
+is laid): at 0.5 the start's peak is 11 degrees, at 0.8, 7; the slide and the tracking as before. Speeds, each a start chained to a
+stop: slow, the relaxed walk at 0.7 of its rate (about 1 m/s), upright 0.8; the walk (1.5 m/s), 0.6; fast, the neutral walk (1.9 m/s),
+0.5 (its start's stance is wider than the body's: the left foot slides 20 cm in the first step); the run, the sample's relaxed run
+(`Tools\fetch-sample-anims.ps1 -Locomotion` copies the run's clips forward; the start left at 2.05 s, the stop joined at 0.10 s, both
+with the left foot down), about 3.7 m/s with its flight, 9.5 m, upright 0.3: tracked to 2 to 4 cm, the slide 5 and 2 cm, standing at
+the end. Turned on by the scenario at the walk's nominal end while a run that had waited for its first foot still went, the assist's
+anchors 9 m back pulled the pelvis 40 cm: the scenario turns it on after the chain's end. Nothing switched on; the suite 309 of 310
+with every hash of `d240_on`, 69 unit tests.

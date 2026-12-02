@@ -1910,6 +1910,25 @@ void USandboxBodyController::UpdatePoseTurns()
 		}
 	}
 
+	// Decision 247 (balance.clip_lead_trunk_upright): the leading clip's trunk turned back, on the first spine bone (its local turn that is the
+	// world's turn about the level axis across the way).
+	{
+		const FQuat Upright = ClipLeadUpright();
+		const int32 SpineBone = Upright.Equals(FQuat::Identity) ? INDEX_NONE : Mesh->GetBoneIndex(FName(TEXT("spine_01")));
+		if (SpineBone != INDEX_NONE)
+		{
+			const FQuat BoneWorld = Mesh->GetBoneQuaternion(FName(TEXT("spine_01")), EBoneSpaces::WorldSpace);
+			const FQuat Local = (BoneWorld.Inverse() * Upright * BoneWorld).GetNormalized();
+			if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([SpineBone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == SpineBone; }))
+			{
+				Existing->Turn = (Existing->Turn * Local).GetNormalized();
+			}
+			else
+			{
+				Turns.Add(FSandboxPoseTurn{ SpineBone, Local });
+			}
+		}
+	}
 	// Nothing to hand over while there is no offset now and there was none before.
 	if (Turns.Num() > 0 || bPoseTurnsSet)
 	{
@@ -2117,9 +2136,13 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 			// (Read only: the clip's feet and pelvis over its length, in its own space, for choosing where two clips join.)
 			for (double At = 0.0; At <= Clip->GetLengthS() + 1.0e-6; At += 0.05)
 			{
-				FTransform L, R, P;
-				if (Clip->ReachedBodyAt(Tuning.Rig.FootLeft, At, L) && Clip->ReachedBodyAt(Tuning.Rig.FootRight, At, R) && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, At, P))
+				FTransform L, R, P, Top;
+				if (Clip->ReachedBodyAt(Tuning.Rig.FootLeft, At, L) && Clip->ReachedBodyAt(Tuning.Rig.FootRight, At, R) && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, At, P) &&
+					Clip->ReachedBodyAt(Tuning.Rig.Chest, At, Top))
 				{
+					// (Decision 247, read only: the trunk's lean from the vertical, the pelvis to the chest, along the clip's way +y, degrees.)
+					const FVector Trunk = Top.GetLocation() - P.GetLocation();
+					const double LeanDeg = FMath::RadiansToDegrees(FMath::Atan2(Trunk.Y, Trunk.Z));
 					// (Decision 246, read only: each foot's tilt from how the body's own foot is turned now, standing flat: the angle of the
 					// foot's turn about a level axis, degrees, + toe up. The clip's frame turns about the vertical only.)
 					double Tilt[2] = { 0.0, 0.0 };
@@ -2135,9 +2158,9 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 						const FVector Moved = Level.RotateVector(FVector::YAxisVector);
 						Tilt[Side] = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Moved.Z, -1.0, 1.0)));
 					}
-					UE_LOG(LogSandbox, Display, TEXT("Body controller: clip at %.2f s: left foot (%.1f, %.1f, %.1f), right foot (%.1f, %.1f, %.1f), pelvis (%.1f, %.1f, %.1f); tilts %+.1f and %+.1f"), At,
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: clip at %.2f s: left foot (%.1f, %.1f, %.1f), right foot (%.1f, %.1f, %.1f), pelvis (%.1f, %.1f, %.1f); tilts %+.1f and %+.1f; trunk %+.1f"), At,
 						L.GetLocation().X, L.GetLocation().Y, L.GetLocation().Z, R.GetLocation().X, R.GetLocation().Y, R.GetLocation().Z,
-						P.GetLocation().X, P.GetLocation().Y, P.GetLocation().Z, Tilt[0], Tilt[1]);
+						P.GetLocation().X, P.GetLocation().Y, P.GetLocation().Z, Tilt[0], Tilt[1], LeanDeg);
 				}
 			}
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip leads the body, laid at its feet turned by %.1f degrees and scaled by %.3f, up to %.2f of the carry"),
@@ -2405,6 +2428,26 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 	}
 	Animation->SetLayer(Bones, ClipWeight());
 	ClipHold.Last = MoveTemp(Bones);
+}
+
+FQuat USandboxBodyController::ClipLeadUpright() const
+{
+	const FSandboxClipPose* Clip = Tuning.Balance.ClipLeadTrunkUpright > 0.0 && IsClipLed() ? Clips.Find(ClipLead.Path) : nullptr;
+	FTransform Pelvis;
+	FTransform Chest;
+	if (!Clip || !Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, Pelvis) || !Clip->ReachedBodyAt(Tuning.Rig.Chest, ClipHold.TimeS, Chest))
+	{
+		return FQuat::Identity;
+	}
+	// In the clip's space its way is +y and the level axis across it +x: a trunk leaning along +y is turned back by a turn about +x.
+	const FVector Trunk = Chest.GetLocation() - Pelvis.GetLocation();
+	const double Lean = FMath::Atan2(Trunk.Y, Trunk.Z);
+	if (Lean <= 0.0)
+	{
+		return FQuat::Identity;
+	}
+	const FVector Across = ClipLead.Frame.GetRotation().RotateVector(FVector::XAxisVector);
+	return FQuat(Across, Tuning.Balance.ClipLeadTrunkUpright * Lean);
 }
 
 double USandboxBodyController::ClipLeadPace(double DeltaTime)
@@ -6798,6 +6841,15 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			ClipLead.Frame.AddToTranslation(Move);
 			ClipLead.PendingCm -= Move;
 		}
+		// Decision 247 (balance.clip_lead_trunk_upright): the bodies above the pelvis turned back about the pelvis's target.
+		const FQuat Upright = ClipLeadUpright();
+		FTransform PelvisGoal;
+		const bool bUpright = !Upright.Equals(FQuat::Identity) && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, PelvisGoal);
+		if (bUpright)
+		{
+			PelvisGoal.SetLocation(PelvisGoal.GetLocation() * ClipLead.Scale);
+			PelvisGoal = PelvisGoal * ClipLead.Frame;
+		}
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{
 			FTransform InClip;
@@ -6805,6 +6857,17 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			{
 				InClip.SetLocation(InClip.GetLocation() * ClipLead.Scale);
 				FTransform Goal = InClip * ClipLead.Frame;
+				if (bUpright)
+				{
+					const FString Bone = Carry.BoneAt(Index).ToString();
+					const bool bBelow = Carry.BoneAt(Index) == Tuning.Rig.Pelvis || Bone.StartsWith(TEXT("thigh_")) || Bone.StartsWith(TEXT("calf_")) ||
+						Bone.StartsWith(TEXT("foot_")) || Bone.StartsWith(TEXT("ball_"));
+					if (!bBelow)
+					{
+						const FVector About = PelvisGoal.GetLocation();
+						Goal = FTransform((Upright * Goal.GetRotation()).GetNormalized(), About + Upright.RotateVector(Goal.GetLocation() - About));
+					}
+				}
 				// Decision 245 (balance.clip_lead_feet_own): a foot the clip has down stays where the body's foot came down, along the floor; its
 				// height and its turn are the clip's, flat. (Held whole as it came down, a foot set down on its toe was held on it, 14 cm up, to
 				// the end of the walk.)

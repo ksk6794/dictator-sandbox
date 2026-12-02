@@ -394,6 +394,13 @@ struct FSandboxBalanceTuning
 	 * pulled on along the floor under load toward the clip's, 10 to 25 cm. 0 off. m/s.
 	 */
 	double ClipLeadTouchMps = 0.0;
+	/**
+	 * Decision 247: the share of a leading clip's forward lean of the trunk (the pelvis to the chest, along the clip's way) that is taken
+	 * away: the trunk above the pelvis turned back about the level axis across the way, in the muscles' pose (a turn on the first spine bone)
+	 * and in the carry's targets above the pelvis. (The sample's walk starts lean 19 degrees as they set off, 8 to 10 in the walk: "as if he
+	 * were running".) 0 the clip's own lean. 0..1.
+	 */
+	double ClipLeadTrunkUpright = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

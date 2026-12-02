@@ -79,6 +79,12 @@ SETS = {
     'o_u15_v1': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1,muscles.legs.pose_velocity_share=1'),
     'o_u15_all': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',balance.clip_lead_unload_share=0.15'),
 }
+# Decision 247: the walk led to the clip (o_u15_v1) with the trunk more upright (balance.clip_lead_trunk_upright) and slower (the clip's
+# rate): name: (upright, rate).
+EXACT = OWN + ',balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1,muscles.legs.pose_velocity_share=1'
+for name, (upright, rate) in {'p_u0': (0, 1.0), 'p_u05': (0.5, 1.0), 'p_u08': (0.8, 1.0), 'p_u05_r07': (0.5, 0.7), 'p_u08_r07': (0.8, 0.7),
+                              'p_u08_r06': (0.8, 0.6)}.items():
+    SETS[name] = ((8000, 80, 12, 2, 80, 0.1), 0, EXACT + ',balance.clip_lead_trunk_upright=%g' % upright, rate)
 
 
 def carry(values):
@@ -90,11 +96,13 @@ def carry(values):
 def main():
     os.makedirs(OUT, exist_ok=True)
     base = json.load(open(os.path.join(REPO, 'Scenarios', 'step_back.json'), encoding='utf-8-sig'))
-    for name, (values, held, extra) in SETS.items():
-        end = round(3.0 + LEAVE + (3.67 - JOINED), 3)
+    for name, entry in SETS.items():
+        values, held, extra = entry[:3]
+        rate = entry[3] if len(entry) > 3 else 1.0
+        end = round(3.0 + (LEAVE + (3.67 - JOINED)) / rate, 3)
         events = [
             {'t': 2.9, 'type': 'console', 'command': 'Sandbox.Tune ' + BASE + ',balance.clip_lead_feet_held=%d,' % held + carry(values) + (',' + extra if extra else '')},
-            {'t': 3.0, 'type': 'clip_pose', 'clip': WALK + START, 'time_s': 0.0, 'rate': 1, 'lead': 1,
+            {'t': 3.0, 'type': 'clip_pose', 'clip': WALK + START, 'time_s': 0.0, 'rate': rate, 'lead': 1,
              'then': {'clip': WALK + STOP, 'leave_s': LEAVE, 'from_s': JOINED}, 'release_at_end': True}]
         if not held:
             events += [{'t': 3.0, 'type': 'console', 'command': ASSIST_OFF}, {'t': end, 'type': 'console', 'command': ASSIST_ON}]

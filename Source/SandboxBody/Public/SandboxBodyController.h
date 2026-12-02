@@ -1667,6 +1667,11 @@ private:
 		/** Decision 245 (balance.clip_lead_feet_own): which feet are held where the body's came down (the clip's set down, or the body's touched, clip_lead_touch_mps). */
 		bool bOwnHeld[2] = { false, false };
 	};
+	/**
+	 * Decision 247 (balance.clip_lead_trunk_upright): the turn, in the world, that takes the share of the leading clip's forward lean of the
+	 * trunk away at its time now; identity without a lead or at 0. OutAxis is the level axis across the clip's way.
+	 */
+	FQuat ClipLeadUpright() const;
 	/** Decision 244's trial: 0 while a leading clip waits for the foot it lifts next to unload (balance.clip_lead_unload_share), else 1; moves the shift. */
 	double ClipLeadPace(double DeltaTime);
 	FClipLead ClipLead;
