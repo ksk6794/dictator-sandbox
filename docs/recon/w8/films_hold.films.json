@@ -1,0 +1,21 @@
+[
+  {
+    "around": 4.1,
+    "span": 2.6,
+    "every": 0.025,
+    "camera": "380,-40,110;0,-40,85",
+    "tag": "w8_hold_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/push_chest_80_steps.json",
+    "video": true
+  },
+  {
+    "around": 4.1,
+    "span": 2.6,
+    "every": 0.025,
+    "camera": "380,-40,110;0,-40,85",
+    "tag": "w8_hold_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/push_chest_80_steps.json",
+    "video": true,
+    "tune": "states.stagger.assist.pelvis.angular_nm_per_rad=0,thresholds.fall_tilt_deg=70"
+  }
+]

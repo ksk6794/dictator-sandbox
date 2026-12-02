@@ -1,0 +1,4 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_hold", "file": "Scenarios/push_chest_80_steps.json", "around": 4.1, "span": 2.6, "every": 0.025, "camera": "380,-40,110;0,-40,85",
+  "tune_b": "states.stagger.assist.pelvis.angular_nm_per_rad=0,thresholds.fall_tilt_deg=70", "label_a": "СЕЙЧАС", "label_b": "БЕЗ ОПОРЫ", "crop": "640:720:320:0"}
+]}
