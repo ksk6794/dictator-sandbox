@@ -11914,9 +11914,9 @@ needed step allowed past the first foot (`balance.follow_quick_fore_aft_cm` 40 a
 wider): 34 of 40 fall at 80 N·s without the hold, more than the 31 without it. The quick follow's catch is a foot set beside the first
 in a body that has stopped; a backward run is another step, to be built as one (R4, "The next piece").
 
-**The window's account read against its result files by someone who did not write it** (03:41 to 03:45): the main tables agree (the
+**The window's account read against its result files by someone who did not write it** (03:40 to 03:44): the main tables agree (the
 suite and every hash, the push matrix at every cap, the knockdowns, every stand, the pull table, the compliance, C12, C25). Put right at
-03:47: "at 75 N·m every outcome as at 150" holds at 30 and 80 N·s, not at 200 (2 step it off for 7); the levers together take 2 of the
+03:45: "at 75 N·m every outcome as at 150" holds at 30 and 80 N·s, not at 200 (2 step it off for 7); the levers together take 2 of the
 31 falls at 80 N·s, not none; the spun capture point 29 for 31 at 80; the plan's sweep table row and C25 were from before the knee's
 amendment (2 m/s: 2 stood, 6 stepped; 354 N·m), as was the page's table (its version 7); decision 228's "no kick from a side up to 153
 N·s" is the knee from outside, up to 185 N·s (the shin from outside at 7 m/s falls); the kit's suite 13 fail besides the pull along, not
