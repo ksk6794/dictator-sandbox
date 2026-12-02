@@ -668,9 +668,12 @@ One part, one new baseline, because every table moves with it.
   and kicks without the hold, none standing in for it (2 of 8 stand without it, 8 with it): legs three times as stiff, steps quicker and
   longer, a wider margin, the fall's call at 50 or 70 degrees, the legs damped, and the trunk kept upright and damped in the world by the
   standing hips (`balance.upright_share`, `upright_damping_s`, at 0): without the hold the trunk swings back over the hips and then
-  forward, and a hip's torque turns the stance leg as much as the pelvis. Left to try: each step placed by where the centre of mass is
-  and how fast it goes as the step begins (SIMBICON's feedback, a step at a time, not a step planned once), the arms swung against the
-  turn, and the hold taken down in the stagger only once those catch. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
+  forward, and a hip's torque turns the stance leg as much as the pelvis. The capture point the steps aim at is already SIMBICON's
+  feedback on where the centre of mass is and how fast it goes; its other half, the trunk held in the world by the stance hip, is the
+  righting tried. The push matrix needs 75 N·m of the hold and no more (every outcome as at 150; at 50, 25 and 0 the falls at 80 N·s go
+  14, 20, 24, 31; `docs/testing.md`, "How much of the hold the push matrix needs"), and without it the other foot's follow step costs half
+  the falls at 30 N·s. Left to try: the arms swung against the trunk's turn, a lower body in the step, the follow step held back while
+  the trunk swings, and the hold taken down in the stage the matrix allows. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
 - **Gate:** the owner's look in the headset: is it softer, does it still stand, does it read as slower than a person.
 
