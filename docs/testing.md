@@ -11850,7 +11850,7 @@ after a needed step too (`balance.quick_follow_after_needed`, new: 6 and 33 fall
 (`step_reach_cm` 45 and 40: 6 and 32, 6 and 30), the planted legs' braking two and four times as long (`stagger_damping_s` 0.4 and 0.8:
 7 and 31, 3 and 31). None. The next part of R4 is a step designed as a brake: where the foot goes and how hard the planted leg pushes back,
 from the body's turn as well as its speed. Every hash of `w8_final` at 0 (the suite 307 of 308).
-At 02:53, the brake as the legs can give it today: without the hold, the staggering legs three times as stiff with a cap of 600 N·m and
+At 02:50, the brake as the legs can give it today: without the hold, the staggering legs three times as stiff with a cap of 600 N·m and
 the planted legs' braking at 0.8 s: 4 and 34 falls at 30 and 80 N·s; with the quick follow after a needed step and the spun capture
 point too, 5 and 34. Stiffer, stronger and braking harder by the same rule, the legs do not stop the turn: the brake has to be a planned
 push of the planted foot, not the pelvis's target moved behind by the body's speed. Left for the next part.
