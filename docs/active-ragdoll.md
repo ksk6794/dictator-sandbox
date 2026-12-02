@@ -695,7 +695,9 @@ One part, one new baseline, because every table moves with it.
   stagger's hold at 0. *Known:* without the hold the body cannot take its own step of half a metre, no blow at all (the lunge table,
   `docs/recon/w8/lunges.py`: 7 and 6 of 8 fall at 50 and 58 cm, none with the hold; steps of 20 cm with a swing of 0.9 s stand), the
   trunk falling toward the lifted foot as the body goes over onto the new one (the hold's torque there is mostly sideways, in 18 of
-  the 24 steps, `control.authority...torque_y_mean_nm`); so the long step comes first, before any blow. And
+  the 24 steps, `control.authority...torque_y_mean_nm`), while every joint follows its target as well as with the hold
+  (`control.pose.stagger_errors`: the targets fail, not the muscles; no value of today's legs, swing, shift, lowering or a
+  counterweight of the trunk changes it); so the long step comes first, before any blow, as a plan of its own. And
   the pelvis is 16 to 18 degrees over by the first step's landing (0.29 s) after 80 N·s;
   at the landing the point-mass capture point is inside the new support, so the other foot begins a slow follow and the same foot has to
   step again; the hold gives some 85 N·m for 1.45 s, its first half second most of its work. *To try, in order, each by `-Tune` on the
