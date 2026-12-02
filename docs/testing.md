@@ -11893,3 +11893,8 @@ most). The blow's own turn is some 15 N·m·s at 30 N·s and 38 at 80: the hold 
 it takes away so much as the pelvis's lean under the weight: 85 N·m is as much as the body's weight some 11 cm off where its feet
 push, for a second and a half. That is the
 steps' job without the hold: the feet under the centre of mass within a few tenths of a second of the blow, not after the stagger's 1.5 s.
+At 03:11, when in the stagger the hold matters (`assist.stagger_hold_after_hit_s` 0.5, 1 and 2 s after the hit, then taken away over
+0.3 s; the push matrix): falls at 30 N·s 0, 0, 0 (6 with no hold, 0 with it throughout); at 80 N·s 21, 19, 16 (31 and 14); at 200 N·s 37,
+35, 34 (40 and 33). The first half second of the hold does all of its work at 30 N·s and a third of it at 80 (10 of the 17 falls it
+saves); what it does later is the rest. So a staircase can be in time as well as in strength: the hold for the first moments of a
+blow's stagger, and the steps made to carry the rest.
