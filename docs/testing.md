@@ -11800,7 +11800,7 @@ At 02:08, the night's small levers together (the spun capture point at 5, the fo
 the arms sooner): without the hold 2 falls at 30 N·s and 29 at 80 (6 and 31 alone); with the hold at 50 N·m none at 30 and 19 at 80 (20 at
 50 without them, 14 at 150), 3 broken by the table (4). They add up at 30 N·s and hardly at 80: the blows of 80 N·s into the upper trunk
 are what the hold catches, and nothing tried that night catches them.
-At 02:12, the pair of what the hold does (`Saved\Films\w8_hold_pair`, `push_chest_80_steps` from the side, the hold as today and none
+At 02:10, the pair of what the hold does (`Saved\Films\w8_hold_pair`, `push_chest_80_steps` from the side, the hold as today and none
 with the fall's call at 70 degrees): with it the trunk stays upright through a long step back and a second, and the body stands; without
 it the trunk is bent forward as the first step goes back (3.5 to 3.7 s), then whips back over the hips (3.9 to 4.0 s, the head thrown back,
 the arms out), the feet go wide to the sides and the body sits down backward between them (4.1 to 5.1 s). The steps are not what fails
