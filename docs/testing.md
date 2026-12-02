@@ -11756,7 +11756,7 @@ all), at 40 they are 5, and at 80 N·s 30 either way (31 without it). A small le
 At 01:45, the arms thrown against the fall sooner and fuller (`balance.arm_full_cm` 8 for 30, `arm_dead_cm` 1 for 4, and `arm_response_s`
 0.03 for 0.12), without the hold: 5 and 4 falls at 30 N·s, 31 and 28 at 80 (6 and 31 without them). The arms are 4 kg each on 40 N·m/rad:
 what they throw does not turn an 80 kg body.
-At 01:49, the hold at 75 N·m on the whole suite (`suite.ps1 -Tune ... -Label w8_cap75`): 26 fail besides the pull along, among them
+At 01:47, the hold at 75 N·m on the whole suite (`suite.ps1 -Tune ... -Label w8_cap75`): 26 fail besides the pull along, among them
 the get-ups (`getup_laid_back`: stood at 8.4 s, the gathering step after it, decision 208's, makes the body stagger, three steps to the
 stance are given up with the capture point 4 to 6 cm out, and it goes down again), the falls at a wall, the punches into the trunk and
 the palms' scenarios. So the push matrix is not what the hold is for: the steps a body takes by itself, slowly, after a get-up or by a

@@ -672,8 +672,10 @@ One part, one new baseline, because every table moves with it.
   feedback on where the centre of mass is and how fast it goes; its other half, the trunk held in the world by the stance hip, is the
   righting tried. The push matrix needs 75 N·m of the hold and no more (every outcome as at 150; at 50, 25 and 0 the falls at 80 N·s go
   14, 20, 24, 31; `docs/testing.md`, "How much of the hold the push matrix needs"), and without it the other foot's follow step costs half
-  the falls at 30 N·s. Left to try: the arms swung against the trunk's turn, a lower body in the step, the follow step held back while
-  the trunk swings, and the hold taken down in the stage the matrix allows. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
+  the falls at 30 N·s. The arms thrown sooner and the follow held back while the trunk swings (`balance.follow_wait_tilt_deg_per_s`, at 0) are
+  small levers (at most three falls of six). And the matrix is not the hold's whole use: at 75 N·m the suite fails 26 scenarios, the
+  get-ups first, whose gathering step after standing leans on it. So the staircase begins with the small, slow steps a body takes by
+  itself (after a get-up, by a wall), not with the blows. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
 - **Gate:** the owner's look in the headset: is it softer, does it still stand, does it read as slower than a person.
 
