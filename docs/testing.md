@@ -11805,7 +11805,7 @@ with the fall's call at 70 degrees): with it the trunk stays upright through a l
 it the trunk is bent forward as the first step goes back (3.5 to 3.7 s), then whips back over the hips (3.9 to 4.0 s, the head thrown back,
 the arms out), the feet go wide to the sides and the body sits down backward between them (4.1 to 5.1 s). The steps are not what fails
 first: the trunk's swing over the hips is, and the steps then go where a body whose trunk has turned 40 degrees cannot use them.
-Why the righting did so little (02:13, read in the code): a planted foot's leg is solved by its placement in a frame whose pelvis is
+Why the righting did so little (02:11, read in the code): a planted foot's leg is solved by its placement in a frame whose pelvis is
 the assist's upright goal (`FrameTransform`, `EFrame::Stance` and `Anchor`), so a standing leg already asks for an upright pelvis at the
 legs' stiffness, and the righting's turn of the thigh is laid over a target that was upright already. What it adds is a second asking
 of the same thing; the pelvis tilts because the stance leg cannot deliver it, as the arithmetic of the sole says.
