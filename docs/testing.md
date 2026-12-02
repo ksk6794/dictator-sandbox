@@ -11945,6 +11945,6 @@ At 03:57 to 03:59, which way the hold works in a step (`control.authority.states
 every hash of `w8_final`: the torques' parts about the world's axes; the lunge table with the hold, sweep `w8_lunge_tally`). In the steps
 straight back and forward 16 to 52 N·m about the body's side axis and 25 to 59 about its front axis; in the steps to a side and
 between, 29 to 66 and 25 to 81. The part about the front axis (sideways) is the larger in 18 of the 24 steps, all six straight ones
-among them: **the hold works mostly sideways**, keeping the trunk from falling toward the lifted foot, as the film showed. And in 9 of the 24 steps (seven of them to a side or between) the body is still staggering at the run's end, 3 s after the step,
+among them: **the hold works mostly sideways**, keeping the trunk from falling toward the lifted foot, as the film showed. And in 9 of the 24 steps (eight of them to a side or between) the body is still staggering at the run's end, 3 s after the step,
 held all that while with 68 to 109 N·m on average: the
 hold is the body's lateral balance in a long step, not only the catch of a blow.
