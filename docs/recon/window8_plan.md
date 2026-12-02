@@ -105,6 +105,11 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
 - 02:30 to 02:48: the third independent reading (two defects in the hold after a hit, put right); the documents' tabs brought in step;
   the memory; why the steps do not catch 80 N·s without the hold, read in the step logs (the slow follow, then the same foot again;
   the blow's turn wants a brake of some 125 N·m); the quick follow after a needed step built at 0.
+- 02:48 to 03:15: stronger braking legs; the check set at the close on the last code (every table as `w8_final`); M4 part 4's lift
+  (one hand and two under 5 kg) and throw (the box leaves at 1.1 times the hand's speed, a new read-only measure), the stand with movable
+  furniture (48 of 48; `getup-seeds.ps1 -FurnitureRoom`); a search of 26 settings on the 80 N·s row without the hold (the row's noise);
+  the owner's L8 takes replayed; what the hold gives by the matrix's tally (85 N·m for 1.45 s, not the blow's spin) and when (its first
+  half second does all its work at 30 N·s; ended inside a stagger it costs the get-ups and 29 scenarios). 03:15: `Toolsench.ps1`.
 
 ## For the owner's look
 
