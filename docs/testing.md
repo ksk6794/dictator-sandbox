@@ -11829,3 +11829,11 @@ the body that leaned on it is let go while it leans. Every hash of `w8_final` at
 At 02:30, without the hold and without the flinch's weakening of the muscles (`reactions.flinch_weakening` 0, and the flinch's give
 `flinch_give_deg` 0 too): 7 and 4 falls at 30 N·s, 34 at 80 (6 and 31 with them). The weakening at a hit is not what lets the trunk swing.
 Here the night's trials of R4's core end: what is left is the step itself, designed for a body that turns (`docs/active-ragdoll.md`, R4).
+
+**The third independent reading** (02:31 to 02:35; the diff from `5a41f50`, the code given): every new switch inert at 0, the
+centroidal angular momentum's arithmetic and sign right (`R I Rᵀ ω` plus the bodies' motion about the centre, the support's velocity
+put back), every tuning row complete. Two defects, both in `assist.stagger_hold_after_hit_s` (at 0), put right at 02:37 (every hash of
+`w8_final`, 69 unit tests): the share was worked out before the tick felt its hit, so a stagger a blow began had its first frame without
+the hold (now worked out again as a state is entered); and a share that had faded came back to the whole hold in one tick against
+whatever tilt the pelvis had come to (now it comes back over `stagger_hold_fade_s` inside a stagger). Measured again with them (02:40):
+the push matrix 0 and 16 falls at 30 and 80 N·s, the stand 150 of 150 and 125 at the first attempt: as before, the trial's verdict stands.

@@ -6739,6 +6739,8 @@ void USandboxBodyController::TellHolds(TConstArrayView<FSandboxBodyHold> InHolds
 
 void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FString& Reason)
 {
+	// The stagger's hold as it is this tick (the hit that begins a stagger was felt after the tick's first update of it).
+	UpdateStaggerHold(true);
 	const ESandboxBodyState OldState = State;
 	// Decision 202: a get-up that ends (stood or given up) lets go of the tabletop (nothing at all while no palm was laid on it).
 	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp && TableRun.Any())
@@ -12913,7 +12915,7 @@ void USandboxBodyController::UpdateStrengthEases()
 	}
 }
 
-void USandboxBodyController::UpdateStaggerHold()
+void USandboxBodyController::UpdateStaggerHold(bool bAtOnce)
 {
 	const FSandboxWeightTuning& Limits = Tuning.Weight;
 	double Share = 1.0;
@@ -12923,6 +12925,13 @@ void USandboxBodyController::UpdateStaggerHold()
 		const double OverS = SinceS - Limits.StaggerHoldAfterHitS;
 		Share = OverS <= 0.0 ? 1.0 : (Limits.StaggerHoldFadeS > 0.0 ? FMath::Clamp(1.0 - OverS / Limits.StaggerHoldFadeS, 0.0, 1.0) : 0.0);
 	}
+	// Back inside a stagger, over assist.stagger_hold_fade_s as it went (at once it would set the whole hold against whatever tilt
+	// the pelvis has come to without it).
+	if (Limits.StaggerHoldAfterHitS > 0.0 && !bAtOnce && State == ESandboxBodyState::Stagger && Share > StaggerHoldShare && Limits.StaggerHoldFadeS > 0.0)
+	{
+		Share = FMath::Min(Share, StaggerHoldShare + FMath::Max(ElapsedS - StaggerHoldAtS, 0.0) / Limits.StaggerHoldFadeS);
+	}
+	StaggerHoldAtS = ElapsedS;
 	if (Share != StaggerHoldShare)
 	{
 		StaggerHoldShare = Share;
@@ -13187,7 +13196,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		LastSupportPolygon = Balance.SupportPolygon;
 	}
 	FollowSupport(DeltaTime);
-	UpdateStaggerHold();
+	UpdateStaggerHold(false);
 	UpdateFingers(DeltaTime);
 	if (bPerceptionAllowed && Tuning.Perception.Enabled > 0.5)
 	{

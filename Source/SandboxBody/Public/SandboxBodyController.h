@@ -2477,7 +2477,9 @@ private:
 	}
 	/** How much of the stagger's hold on the pelvis is given (assist.stagger_hold_after_hit_s; 1 with it off), and its update. */
 	double StaggerHoldShare = 1.0;
-	void UpdateStaggerHold();
+	double StaggerHoldAtS = 0.0;
+	/** bAtOnce: as a state is entered, the share as it is now (a stagger a hit began has its hold from its first frame); else it comes back over assist.stagger_hold_fade_s. */
+	void UpdateStaggerHold(bool bAtOnce);
 	/**
 	 * What the assist wants of an upright body, as the legs and the trunk can give it: the horizontal force on the pelvis
 	 * (N), the torque on the pelvis, the chest and the head together (N*m), and each trunk joint's part of it by muscle.
