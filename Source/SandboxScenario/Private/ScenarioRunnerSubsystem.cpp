@@ -1204,8 +1204,17 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		PoseOffsetJoint = NAME_None;
 		double ErrorSumDeg = 0.0;
 		int32 Driven = 0;
+		const bool bStaggering = Controller->GetState() == ESandboxBodyState::Stagger;
+		StaggerErrorFrames += bStaggering ? 1 : 0;
 		for (const FSandboxMuscleView& Muscle : View.Muscles)
 		{
+			if (bStaggering && Muscle.bDriven)
+			{
+				const double StaggerDeg = FMath::RadiansToDegrees(Muscle.ErrorRad);
+				double& Worst = StaggerErrorWorstDeg.FindOrAdd(Muscle.ChildBone);
+				Worst = FMath::Max(Worst, StaggerDeg);
+				StaggerErrorSumDeg.FindOrAdd(Muscle.ChildBone) += StaggerDeg;
+			}
 			const double OffsetDeg = FMath::RadiansToDegrees(Muscle.TargetOffsetRad);
 			if (OffsetDeg > PoseOffsetMaxDeg)
 			{
@@ -3298,6 +3307,23 @@ void UScenarioRunnerSubsystem::Finish()
 		PoseJson->SetNumberField(TEXT("error_worst_deg"), PoseErrorWorstDeg);
 		PoseJson->SetStringField(TEXT("error_worst_joint"), PoseErrorWorstJoint.IsNone() ? FString() : PoseErrorWorstJoint.ToString());
 		PoseJson->SetNumberField(TEXT("frames"), PoseErrorFrames);
+		// While staggering (R4, read only): every driven joint's mean and largest error from its target, the largest first.
+		{
+			TArray<FName> Joints;
+			StaggerErrorWorstDeg.GetKeys(Joints);
+			Joints.Sort([this](const FName& A, const FName& B) { return StaggerErrorWorstDeg[A] > StaggerErrorWorstDeg[B]; });
+			TArray<TSharedPtr<FJsonValue>> StaggerJson;
+			for (const FName& Joint : Joints)
+			{
+				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+				One->SetStringField(TEXT("joint"), Joint.ToString());
+				One->SetNumberField(TEXT("worst_deg"), StaggerErrorWorstDeg[Joint]);
+				One->SetNumberField(TEXT("mean_deg"), StaggerErrorFrames > 0 ? StaggerErrorSumDeg.FindRef(Joint) / StaggerErrorFrames : 0.0);
+				StaggerJson.Add(MakeShared<FJsonValueObject>(One));
+			}
+			PoseJson->SetArrayField(TEXT("stagger_errors"), StaggerJson);
+			PoseJson->SetNumberField(TEXT("stagger_frames"), StaggerErrorFrames);
+		}
 		Natural.WritePose(*PoseJson);
 		ControlJson->SetObjectField(TEXT("pose"), PoseJson);
 

@@ -466,6 +466,10 @@ private:
 	double PoseErrorWorstDeg = 0.0;
 	FName PoseErrorWorstJoint;
 	int32 PoseErrorFrames = 0;
+	/** While the body staggers: each driven joint's largest error from its target and its mean, degrees, and the frames (read only; R4). */
+	TMap<FName, double> StaggerErrorWorstDeg;
+	TMap<FName, double> StaggerErrorSumDeg;
+	int32 StaggerErrorFrames = 0;
 	/** How far the muscles' targets are turned from the reference pose in the last frame, the largest. Degrees. */
 	double PoseOffsetMaxDeg = 0.0;
 	FName PoseOffsetJoint;

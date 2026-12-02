@@ -11985,3 +11985,9 @@ from the front or back (62 and 51). In the asked long steps it works mostly agai
 facing +y), toward the side of the lifted foot, whichever way the step goes. Two jobs, both the steps' to take over.
 At 04:21, the pelvis's lowering for a far foot (`balance.lower_max_cm` 5 and 25 for 14.7, `lower_s` 0.3 for 0.1, `leg_extension_max` 0.95
 for 0.995; sweep `w8_lunges8`): 14 to 22 of the 24 steps fall without the hold (13 untouched). The long step's failure is not the lowering.
+At 04:22 to 04:25, how well the joints hold their targets in a long step (`control.pose.stagger_errors`, new, read only, every hash of
+`w8_final`: each driven joint's largest and mean error while the body staggers; the 50 and 58 cm steps of the lunge table, sweep
+`w8_lunge_err`). With the hold: the upper arms 8 degrees in the mean, the thighs 5 and 5, the feet 4, the neck 4; without it the thighs 6
+and 6, the rest about the same. The joints follow their targets as well without the hold as with it, while the body goes over: the
+muscles are not what fails, the targets are (where the controller asks the legs and the trunk to be). The long step wants another plan,
+not stronger muscles.

@@ -630,7 +630,8 @@ a snap of one substep, not a body that is flying apart.
 last frame (`target_offset_max_deg` and its joint; 0 for the standing pose of zeros), and how well the
 muscles hold them while the body stands: the mean over driven muscles of target-to-body angle per frame,
 averaged (`error_mean_deg`, 1.08 standing) and at its largest (`error_mean_max_deg`), and the single worst
-muscle (`error_worst_deg`, `error_worst_joint`; a collarbone under the arm's weight, about 5 degrees).
+muscle (`error_worst_deg`, `error_worst_joint`; a collarbone under the arm's weight, about 5 degrees). While the body staggers, every driven joint's largest and mean error from its
+target, the largest first (`stagger_errors`: `joint`, `worst_deg`, `mean_deg`; `stagger_frames`), read only.
 
 **Get-ups** (`control.get_up`, in a run with `"get_up": true`): how many times the body began to get up and how many
 ended standing (`attempts`, `successes`); the last attempt's clip, when it began and how long it took to stand
