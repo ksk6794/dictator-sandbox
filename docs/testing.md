@@ -12041,3 +12041,6 @@ by a share of its length as the foot travels, as L2's `chosen_step_carry` can; s
 13 and 13 of 24 fall, and the steps still land 22 to 24 cm from their targets in the median (2 of 16 within 8 cm); with the hold at 0.5,
 none falls and 19 cm. Moving the pelvis's goal does not move the landing: the hip's limit is a reading the night could not confirm, and
 why the foot comes down short is the long step's first question. Every hash of `w8_final` at 0 (the suite 307 of 308).
+The seventh reading (04:52 to 04:53, the centre of mass's lead of the shift and the asked step's carry, the code given): no defect; both
+inert at 0; the lead goes into the swing through the shift at the lift and is cleared at the landing; the carry reaches a scenario's step
+events only. A header comment said so (04:54).

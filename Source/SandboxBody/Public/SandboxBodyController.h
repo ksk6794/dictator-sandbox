@@ -2638,7 +2638,7 @@ private:
 	bool bFollowAfterChosen = false;
 	/** Whether the quick follow may be tried for the follow that is due: after a chosen step, or after a needed one with balance.quick_follow_after_needed (that gate alone). */
 	bool bQuickFollowAllowed = false;
-	/** The weight shift's part led by the centre of mass (balance.shift_com_gain), cm, world x and y; built up while a step is pending, held while it swings. */
+	/** The weight shift's part led by the centre of mass (balance.shift_com_gain), cm, world x and y; built up while a step is pending (its effect goes into the swing with ShiftAtLiftCm), cleared once no step is pending or swinging. */
 	FVector2D ShiftComCm = FVector2D::ZeroVector;
 	/** Whether the regrouping step asked for last is a follow (RegroupLead's rate). */
 	bool bRegroupIsFollow = false;
