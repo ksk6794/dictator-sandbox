@@ -11682,3 +11682,11 @@ along a line that fast by a hand whose hold is 40 N·m until the blow begins, it
 front of the body. A stick's end at 12 m/s comes from a turn of the wrist and the arm, not from a hand carried at 12 m/s: the criterion's
 higher speeds need a swing that turns the stick (a path of the hand with the stick's own turn), which no tool makes yet. Left open in M4's
 list with these figures.
+Swung as a person swings it (`docs/recon/w8/stick_swing.py`, sweeps `w8_swing`, `w8_swing2`): the hand round an arc of 50 cm about the
+player's shoulder, turning with it so that the stick points out and its end goes 2.7 times as fast as the hand, the end at 3 to 12 m/s.
+Nothing tunnels at any speed or height, nothing goes 2 cm into the body, the body never falls, and a hit is told in 14 of the 16 swings of
+5 m/s or more (one of twelve on 25 November, before decision 199's hit by speed). The sum of the contacts does not grow with the speed: 16 to
+23 N·s at the belly from 3 to 7 m/s, 6 to 9 at 10 and 12; at the head 8 to 15, then 3 to 5. At the slower swings it is the hand pressing the
+stick on after the touch (the blow's 0.15 s); a fast stick touches briefly and glances off. A firmer hold before the blow (120 N·m, 600 N·m/rad)
+and a hand of 600 N change none of it. So M4's "the impulse grows with the speed" is not the measure for a held thing: the stick's speed as
+it meets the body (here 4 to 11 m/s) and what the struck part does with it would be, and that is left for the criterion's owner to set.
