@@ -11783,3 +11783,10 @@ the old man is the owner's (decision 163's lower threshold); nothing switched.
 On the whole suite (01:57, `Saved\Suites\w8_c75r`), the hold at 75 with that righting fails 33 scenarios against 26 at 75 alone: what
 it puts right after a get-up it spoils elsewhere (a flinch that righted itself, the covers, the steps of L2's films, `legs_back_40_steps`,
 `push_chest_80_steps`). The righting is no part of the staircase; it stays at 0 as a trial.
+At 01:59, the parallelogram by the muscles (`balance.lean_hips_level`, at 0; sweep `w8_level`): the ankle strategy's sideways lean
+(the weight shift before a step, the idle's sway) turned the feet back but not the hips, so that the pelvis was kept level by the hold
+alone; with it on, the hips turn back by the legs' lean. At 75 N·m 8 of the 26 pass again: after a get-up the weight is now shifted
+(in 1.32 s, the pelvis held at 11 degrees and then brought back to 3) and the first step lands, but a second is needed and the body
+goes down. With the full hold 23 of the 26 pass (the punches into the trunk and the side fall at a wall end otherwise). Every hash of
+`w8_final` at 0. The pelvis after a get-up begins its gathering tilted by 7.7 degrees: the get-up ends with the pelvis not level,
+and the hold is what levels it.

@@ -223,6 +223,7 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
 | `balance.upright_max_deg` | degrees | ...by this much at most |
 | `balance.upright_damping_s` | seconds | ...and against the pelvis's pitch and roll in the world: the standing hips turn it back by its angular velocity times this (the trunk's swing damped by the stance leg alone); 0 off |
 | `balance.follow_wait_tilt_deg_per_s` | degrees a second | R4 (window 8): the other foot's follow step waits while the pelvis turns faster than this in pitch and roll; 0 never waits |
+| `balance.lean_hips_level` | 0 or 1 | R4 (window 8): the ankle strategy's sideways lean (a weight shift, the idle's sway) as a parallelogram by the muscles: the hips turn back by the legs' lean so that the pelvis stays level without the hold; 0 off |
 | `balance.response_s` | s | Time constant with which the strategies' turns and the lean follow what they are asked for, also on the way out when the body falls: no target jumps |
 | `balance.lean_max_cm` | cm | Under a held push (a force felt in every frame of `reactions.held_push_s`) the centre of mass leans F h / (m g) toward the force, the assist's anchors with it: at most this far. The capture point a decision is made on moves the other way by the same amount |
 | `balance.recover_s`, `recover_speed_mps` | s, m/s | A staggering body stands again once its centre of mass has been over the support, the capture point within `recoverable_cm`, both feet down and the body slower than `recover_speed_mps`, for `recover_s` |

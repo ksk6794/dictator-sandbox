@@ -2637,6 +2637,12 @@ void USandboxBodyController::AddStrategyTurns(TArray<FSandboxPoseTurn>& Turns) c
 		// The thigh stays while the trunk bends: relative to the pelvis it turns back.
 		const FQuat ThighWorld = Thigh->GetUnrealWorldTransform().GetRotation();
 		AddTurn(ThighBoneIndex[Side], ThighWorld.Inverse() * Trunk.Inverse() * ThighWorld);
+		// R4 (balance.lean_hips_level): the parallelogram by the muscles. The thigh leans with the legs while the pelvis stays level:
+		// relative to the pelvis it turns by the sideways lean.
+		if (Tuning.Balance.LeanHipsLevel > 0.5 && !Sideways.Equals(FQuat::Identity, 0.0))
+		{
+			AddTurn(ThighBoneIndex[Side], ThighWorld.Inverse() * Sideways * ThighWorld);
+		}
 		// The righting of the pelvis (balance.upright_share): only the legs that stand turn it, a stepping leg is left to its step
 		// (each leg's share follows its foot with the lag, UprightLeg).
 		if (!UprightRad.IsZero() && UprightLeg[Side] > 0.0)

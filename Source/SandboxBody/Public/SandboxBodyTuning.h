@@ -262,6 +262,12 @@ struct FSandboxBalanceTuning
 	 * swinging over the stance leg), for as long as a follow may wait. Degrees a second; 0 never waits.
 	 */
 	double FollowWaitTiltDegPerS = 0.0;
+	/**
+	 * R4 (window 8): the sideways lean of the ankle strategy (a weight shift before a step, the idle's sway) is a parallelogram by the
+	 * muscles: the hips turn back by the legs' lean, so that the pelvis stays level without the assist's hold. 1 on, 0 off (the
+	 * pelvis kept level by the hold alone, as before).
+	 */
+	double LeanHipsLevel = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**
