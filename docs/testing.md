@@ -12031,9 +12031,13 @@ runs, "landed ... cm from its target"). An asked step lands 11 cm from its targe
 legs). Without the hold every fall comes after the landing, 0.10 to 1.23 s after it. So what the hold forgives is a step that comes down
 short and leaves the body leaning out over it; without the hold the body goes on over. The long step's first measure for R4's next
 piece is therefore the swing's own: a foot that lands where it was sent (L2's steps of 20 to 25 cm land 1 to 3 cm off).
-At 04:49, why the long step comes down short, read in the body's spec (`Specs/physics/npc_body.json`): the hip extends 30 degrees at most
+At 04:47, why the long step comes down short, read in the body's spec (`Specs/physics/npc_body.json`): the hip extends 30 degrees at most
 (`swing1` -30 to 100) and opens sideways 40 (`swing2` -40 to 20). With the pelvis held over the stance foot, as the weight shift holds it
 while the other foot swings (`UpdateShift`: what lies along the step goes over only as the foot comes down), a leg of some 85 cm reaches
 back about 45 cm before its hip is at the limit; a step of 50 or 58 cm back can only come down short. A person's long step is a fall onto
-the new foot: the pelvis travels toward it during the swing, and the foot lands where the body is going. That is the plan the long step
-needs (R4's next piece, step 0), and why no value of the night reached it.
+the new foot: the pelvis travels toward it during the swing, and the foot lands where the body is going. (A reading, tried next.)
+At 04:48 to 04:51, that reading tried (`balance.asked_step_carry`, built at 0: an asked step carries the pelvis's goal the way of the step
+by a share of its length as the foot travels, as L2's `chosen_step_carry` can; sweep `w8_carry`): at 0.3, 0.5 and 0.7 without the hold 16,
+13 and 13 of 24 fall, and the steps still land 22 to 24 cm from their targets in the median (2 of 16 within 8 cm); with the hold at 0.5,
+none falls and 19 cm. Moving the pelvis's goal does not move the landing: the hip's limit is a reading the night could not confirm, and
+why the foot comes down short is the long step's first question. Every hash of `w8_final` at 0 (the suite 307 of 308).

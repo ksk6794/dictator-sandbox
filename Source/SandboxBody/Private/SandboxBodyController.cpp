@@ -7724,6 +7724,12 @@ void USandboxBodyController::UpdateShift(double DeltaTime)
 		const FVector2D AlongCm = Along * FVector2D::DotProduct(ShiftAtLiftCm, Along);
 		ShiftGoalCm = ShiftAtLiftCm - AlongCm * Swing.Descent;
 	}
+	// R4 (balance.asked_step_carry): an asked step carries the body with it as the foot travels.
+	if (Swing.bActive && Tuning.Balance.AskedStepCarry > 0.0 && StepLog.Num() > 0 && StepLog.Last().bAsked && !StepLog.Last().bChosen &&
+		!StepLog.Last().bRegroup)
+	{
+		ShiftGoalCm += FVector2D(Swing.Target.X - Swing.From.X, Swing.Target.Y - Swing.From.Y) * (Tuning.Balance.AskedStepCarry * Swing.Across);
+	}
 	if (Swing.bActive && Tuning.Balance.ChosenStepCarry > 0.0 && StepLog.Num() > 0 && StepLog.Last().bChosen)
 	{
 		// L2: a chosen step carries the body with it. The pelvis's goal goes the way of the step, by

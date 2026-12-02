@@ -306,6 +306,12 @@ struct FSandboxBalanceTuning
 	double ShiftComGain = 0.0;
 	/** ...by this much at most, cm. */
 	double ShiftComMaxCm = 0.0;
+	/**
+	 * R4 (window 8): an asked step (not a chosen, regrouping or recovery one) carries the body with it, as L2's chosen step can
+	 * (balance.chosen_step_carry): the pelvis's goal goes the way of the step by this share of its length as the foot travels, so that a
+	 * long step is a fall onto the new foot and not a reach from over the old one. 0 off.
+	 */
+	double AskedStepCarry = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**
