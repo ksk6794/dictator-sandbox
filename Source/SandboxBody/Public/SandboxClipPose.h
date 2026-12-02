@@ -80,7 +80,6 @@ public:
 	int32 GetKeyCount() const { return KeyCount; }
 	/** Seconds from one key to the next. */
 	double GetKeyS() const { return KeyS; }
-	bool IsMirrored() const { return bMirrored; }
 	/** A mirrored reading: how far the clip skeleton's reference pose is from its own mirror image, at the bones read (worst, cm). */
 	double GetMirrorAsymmetryCm() const { return MirrorAsymmetryCm; }
 
@@ -158,6 +157,5 @@ private:
 	TArray<TArray<FTransform>> ReachedTracks;
 	int32 KeyCount = 0;
 	double KeyS = 0.0;
-	bool bMirrored = false;
 	double MirrorAsymmetryCm = 0.0;
 };

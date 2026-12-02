@@ -1,8 +1,7 @@
 using UnrealBuildTool;
 
-// The simulated body: ragdoll actor, the controller that makes it an active ragdoll (muscles and balance
-// assist through Physics Control) and probes that measure it.
-// Later: balance controller, state machine, reactions.
+// The simulated body: ragdoll actor, the controller that makes it an active ragdoll (muscles, balance assist through
+// Physics Control, the states and their reactions, the get-up led by recorded clips) and probes that measure it.
 // Must not depend on SandboxInteraction or SandboxScenario.
 public class SandboxBody : ModuleRules
 {

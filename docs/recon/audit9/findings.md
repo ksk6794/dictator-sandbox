@@ -1,0 +1,47 @@
+# Audit 9: the findings brought together and sorted
+
+Six areas, 165 findings (`findings_a.md` 48, `findings_b.md` 16, `findings_c.md` 16, `findings_d.md` 24, `findings_e.md` 48,
+`findings_f.md` 13), each confirmed by its agent against the code (the six agents could not write files; their reports are saved
+here as they gave them). Sorted here by what is done with each: first what is safe and useful, then the refactors that touch code
+the runs reach, then what is the owner's. The column "Done" is filled in as the steps go (the commit, or why not).
+
+## 1. Safe and useful: documents, comments, dead code, bugs in paths no run reaches
+
+| Group | Findings | Why safe | Done |
+| --- | --- | --- | --- |
+| The documents that say a switch is off when it is on, or values the files do not have | E1 to E7, E17 to E19, E22 | documents only | |
+| The documents' stale state and missing pieces (decisions 241 to 248 and the head switch in the Status; "Next: L8"; the suite's figures) | E8 to E16, E20, E21, E23 to E48 | documents only | |
+| The rules of `CLAUDE.md` put in words the code keeps (Epic's post-process blueprint, the pawn's console commands, the time key `t`, the Layout's missing names) | F1, F8, F12, F13 | documents only | |
+| Comments in code that say what the code no longer does | A6 to A15, A47 (a), A48/F5 (documented), B6 to B9, C3 to C6, D4, D5, smaller items of A | comments only | |
+| Dead code: branches that never run, members nothing reads, an unused include and parameter | A1, A4, A16 to A19, A21, A22, B5, C7, D17 | the same arithmetic; branches removed only where they cannot run | |
+| Bugs in paths no scenario reaches | B1 (the headset's rig tried 90 times a second), B2 (`-Tune x=-` read as 0), C1 (b) (a session's replay keeps `laid_deg` and the scenario's `perception`), C2 (booleans taken as numbers in expectations), C12, C13, A43 to A46 | only malformed input, sessions, or states no run reaches | |
+| Tool bugs on error paths | D1, D2, D6, D15, D18, D19, D20, D22 | verdicts of passing runs unchanged | |
+| Tool quality | D3 (`-Quality` for the outfit's build), D7, D8, D14 | no input of the engine changes | |
+| Code quality | C14/F10 (`LogSandbox`), C16, A38, B16, A39, A40 | no arithmetic changes | |
+
+## 2. Refactors of code the runs reach (each by itself, the suite against `audit_before`)
+
+| Findings | What | Risk |
+| --- | --- | --- |
+| A2, A3, A29 | the controller's rest test, the "places the limb itself" predicate, the plank rule: one copy each | none: the same operations in the same order |
+| A35, B4, F6 | the engine's drive scale and the strength conversion: one copy in `SandboxCore` | none: the same expressions |
+| B3, B11, C8 | the penetration walk of the hand and the pawn, the strike share, the scenario path | none: the same queries and expressions |
+| D9 to D12, D16 | the tools' copied helpers into `common.ps1` | none if word for word; held by `bench.ps1 -Hashes` |
+| A23 to A28, A30 to A34, A36, A37, B12, B13, C9, C15 | the larger refactors of the controller and the runner | none if the order is kept; each is wide, done only as time allows |
+
+## 3. The owner's (into the report, not done)
+
+| Findings | Why |
+| --- | --- |
+| F2, A's list of behaviour numbers, B15, F7 | Each needs a new tuning name, a public name: the owner's choice whether they are tuning or fixed design constants |
+| F3 | Reading `surface.feet_friction` (0.7) where the code has 0.6 would change trials with `assist.internal_share` on |
+| A41 | Moves hashes where something carries the feet just after a landing |
+| A42 | Setting `bTablePush` outside the blend changes get-ups whose start pose could not be read |
+| A5 | The authority's figures with `balance.clip_lead_feet_held` 1 (a trial switch at 0): a measuring fix best made with that trial |
+| F4 | A live change of a text value is dropped: making it apply is a change of the hot reload |
+| A20, D21, D24, F11 | Result or printed fields that would disappear or be renamed |
+| D23 | The friction tool's own scenario: its bytes would change |
+| C1 (a) | A session that lays the body down as its scenario asks: a change of what a person sees |
+| B14 | The foot's strength after a take in a person's session |
+| A47 (b) | Refusing `getup.carry_max_up_weights` 0 |
+| A48/F5 | `CarryGravityMps2` 9.81 against the world's 9.80: moves every carried get-up if changed |

@@ -67,7 +67,6 @@ bool FSandboxClipPose::Load(const UAnimSequence* Sequence, const USkeletalMeshCo
 	ReachedTracks.Reset();
 	KeyCount = 0;
 	KeyS = 0.0;
-	bMirrored = false;
 	MirrorAsymmetryCm = 0.0;
 
 	const USkeletalMesh* SkeletalMesh = Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr;
@@ -251,7 +250,6 @@ bool FSandboxClipPose::Load(const UAnimSequence* Sequence, const USkeletalMeshCo
 				*Sequence->GetPathName(), MirrorNormal, *WorstBone, MirrorAsymmetryCm, MirrorToleranceCm);
 			return false;
 		}
-		bMirrored = true;
 	}
 
 	// The clip's bones in the space of the whole body, key by key. A bone the clip has no keys for is where the

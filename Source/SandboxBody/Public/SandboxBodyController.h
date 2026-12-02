@@ -761,7 +761,7 @@ struct FSandboxBodyControlView
  *   Balance assist  world-space controls on pelvis, chest, head and both feet. A foot's anchor is where it
  *                   was planted (at Start, or where it landed); the anchors of pelvis, chest and head are
  *                   kept in the frame of the feet's and follow them (FollowSupport), and lean with a held push.
- *   States          Standing, Flinch, Falling, Lying. Each state reads its own tuning ("states.falling...");
+ *   States          Standing, Flinch, Stagger, Falling, Lying, GetUp. Each state reads its own tuning ("states.falling...");
  *                   the thresholds that move the body between them are tuning values too.
  *   Balance sense   Which feet stand (the floor's push on them, from the body's own contact events), the
  *                   support polygon under them, the centre of mass and the capture point (GetBalance,
@@ -1365,9 +1365,10 @@ private:
 	 * The get-up (ESandboxBodyState::GetUp). A body that has lain still for getup.rest_s takes the clip whose pelvis
 	 * lies most like its own, turned about the vertical to how the body lies and put where its pelvis is (Frame: the
 	 * clip's root in the world). The muscles are asked for the clip's pose; the pelvis's assist is aimed at where the
-	 * clip has the pelvis; both come up from nothing over getup.ease_s. The clip's time runs while the pelvis keeps
-	 * up with it and waits while it does not. Through the clip, upright and on both feet, the body stands; thrown
-	 * off, held up or kept waiting too long, it lets go and lies again.
+	 * clip has the pelvis; both come up from nothing over getup.ease_s. Led (FSandboxCarry), the clip's time runs at its
+	 * own rate and stops only for a press that holds the body down (or slows with the holds, decision 14); a pelvis that
+	 * falls too far behind gives the attempt up as lost. Through the clip, upright and on both feet, the body stands;
+	 * thrown off, held up or kept waiting too long, it lets go and lies again.
 	 */
 	struct FGetUpRun
 	{
@@ -1669,7 +1670,7 @@ private:
 	};
 	/**
 	 * Decision 247 (balance.clip_lead_trunk_upright): the turn, in the world, that takes the share of the leading clip's forward lean of the
-	 * trunk away at its time now; identity without a lead or at 0. OutAxis is the level axis across the clip's way.
+	 * trunk away at its time now; identity without a lead or at 0.
 	 */
 	FQuat ClipLeadUpright() const;
 	/** Decision 244's trial: 0 while a leading clip waits for the foot it lifts next to unload (balance.clip_lead_unload_share), else 1; moves the shift. */
@@ -2676,7 +2677,7 @@ private:
 	double LedSinceS = -1.0;
 	bool bLedByPull = false;
 	int32 LedAsks = 0;
-	void UpdateLed(double DeltaTime);
+	void UpdateLed();
 	FVector ChosenHitNs = FVector::ZeroVector;
 	double ChosenFeltS = -1.0e9;
 	double ChosenStartS = -1.0e9;
@@ -2765,7 +2766,7 @@ private:
 	bool IsKneeGiving() const;
 	/**
 	 * L4, on the floor (reactions.lying_flinch): the hit a lying body gives to now: when, which group and body, how hard and which
-	 * way; how many there were; and whether its weakening is on (a tick past its end, so that the muscles are handed their strength
+	 * way; how many there were; and whether its weakening is on (0.05 s past its end, so that the muscles are handed their strength
 	 * once more).
 	 */
 	double LyingFlinchS = -1.0e9;
@@ -2925,7 +2926,7 @@ private:
 		/**
 		 * fall.crouch (the fourth window of 28 November 2026): a fall that follows an attempt given up to cover a struck place, as its run
 		 * began; then the head, the sit and one arm's catch are on whatever R3's own switches say, the other arm stays in the cover, and
-		 * poses.fall_crouch comes in over fall.crouch_blend_s (CrouchShare). The arm that props (-1 none) and the time it was chosen.
+		 * poses.fall_crouch comes in over fall.crouch_blend_s (CrouchShare). The arm that props (-1 none).
 		 */
 		bool bCrouch = false;
 		double CrouchShare = 0.0;

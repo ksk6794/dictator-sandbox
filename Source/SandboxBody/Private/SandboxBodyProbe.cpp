@@ -149,11 +149,14 @@ double FSandboxBodyProbe::SupportPolygon(const USkeletalMeshComponent* Mesh, TCo
 		// of its boxes and the undersides of its capsules' end spheres and of its spheres.
 		TArray<FVector, TInlineAllocator<32>> Points;
 		TArray<FName, TInlineAllocator<2>> Parts = { Bone };
-		for (const FConstraintInstance* Joint : Mesh ? Mesh->Constraints : TArray<FConstraintInstance*>())
+		if (Mesh)
 		{
-			if (Joint && Joint->GetParentBoneName() == Bone)
+			for (const FConstraintInstance* Joint : Mesh->Constraints)
 			{
-				Parts.Add(Joint->GetChildBoneName());
+				if (Joint && Joint->GetParentBoneName() == Bone)
+				{
+					Parts.Add(Joint->GetChildBoneName());
+				}
 			}
 		}
 		for (const FName Part : Parts)

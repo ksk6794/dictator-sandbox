@@ -1,6 +1,7 @@
 using UnrealBuildTool;
 
-// Shared services: logging, JSON helpers, the parameter store behind Config/Tuning. Later: metric types.
+// Shared services: logging, JSON helpers, the parameter store behind Config/Tuning, chance with a seed (FSandboxChance) and the
+// shapes of a body that collide (SandboxShapes).
 // Every other Sandbox module may depend on this one; it depends on none of them.
 public class SandboxCore : ModuleRules
 {

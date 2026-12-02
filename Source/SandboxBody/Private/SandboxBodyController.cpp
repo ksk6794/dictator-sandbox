@@ -49,7 +49,6 @@ USandboxBodyController::USandboxBodyController()
 	PrimaryComponentTick.TickGroup = TG_PrePhysics;
 }
 
-/** A regrouping step's weight shift is asked for at most this many times the way to the stance foot. */
 // A tolerance that takes in every corner of a sole, however the foot is tilted (FSandboxBodyProbe::SupportPolygon).
 static constexpr double WholeSoleToleranceCm = 30.0;
 
@@ -964,9 +963,9 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.bCatchDropped[Side] = false;
 			FallRun.bCatchSurface[Side] = false;
 			FallRun.PalmToFloorDeg[Side] = -1.0;
-			FallRun.bThing = false;
 			FallRun.ElbowAtTouchDeg[Side] = -1.0;
 		}
+		FallRun.bThing = false;
 		// The palms' axes before the first catch turns a hand (item f) or a touch is measured.
 		SetPalmAxes();
 		++FallRun.Count;
@@ -2077,7 +2076,8 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 			const FBodyInstance* BodyPelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
 			FTransform ClipPelvis;
 			double Scale = 1.0;
-			if (BodyPelvis && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, ClipPelvis))
+			const bool bPelvisReached = BodyPelvis && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, ClipPelvis);
+			if (bPelvisReached)
 			{
 				const double BodyHigh = BodyPelvis->GetUnrealWorldTransform().GetLocation().Z - 0.5 * (BodyAt[0].Z + BodyAt[1].Z);
 				const double ClipHigh = ClipPelvis.GetLocation().Z - 0.5 * (ClipFeet[0].GetLocation().Z + ClipFeet[1].GetLocation().Z);
@@ -2087,7 +2087,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 			// Turned by the pelvis (the clip's is this body's pelvis as the clip turns it): the pelvis's axis that lies flattest. (By the
 			// feet, a clip whose feet do not stand side by side was laid 46 degrees off.)
 			double Yaw = 0.0;
-			if (BodyPelvis)
+			if (bPelvisReached)
 			{
 				const FQuat BodyTurn = BodyPelvis->GetUnrealWorldTransform().GetRotation();
 				const FQuat ClipTurn = ClipPelvis.GetRotation();
@@ -3615,7 +3615,6 @@ bool USandboxBodyController::FindTablePalms(double FloorZ, FVector OutPalm[2], F
 		return true;
 	};
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	bool bAny = false;
 	double SumZ = 0.0;
 	int32 Found = 0;
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -3693,12 +3692,11 @@ bool USandboxBodyController::FindTablePalms(double FloorZ, FVector OutPalm[2], F
 		OutPalm[Side] = Palm;
 		OutAlong[Side] = Along;
 		bOutSide[Side] = true;
-		bAny = true;
 		SumZ += PalmZ;
 		++Found;
 	}
 	OutTopZ = Found > 0 ? SumZ / Found : 0.0;
-	return bAny;
+	return Found > 0;
 }
 
 bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVector Alongs[2], const bool bSides[2], double TopZ, FString& OutError)
@@ -6352,8 +6350,8 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
 	// Led, the world pulls every body toward the clip, and what it gives it would give against a blow too: a hit takes the pull in
 	// proportion to its impulse (decision 20). Each hit is judged once.
-	const bool bLed = IsLed();
-	if (bLed && Limits.CarryYieldNs > 0.0 && FlinchStartedS >= StateEnteredS && FlinchStartedS > CarryYieldSeenS)
+	// (Every get-up that reaches this point is led: IsLed() holds below.)
+	if (Limits.CarryYieldNs > 0.0 && FlinchStartedS >= StateEnteredS && FlinchStartedS > CarryYieldSeenS)
 	{
 		CarryYieldSeenS = FlinchStartedS;
 		// How far the blow moves the struck body from where the carry has it, for a second (read only, in every mode).
@@ -6476,9 +6474,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	const double PressedN = SustainedN.Size();
 	// Decision 14: led, the clip's pace goes down in proportion to the press and the holds together, to a stop at hold_force_n; down at
 	// once, back by the release's clock, so that a hand that pulls is felt in the frame it pulls in.
-	const bool bPaceByForce = bLed;
-	const double PaceForceN = bPaceByForce ? HoldPaceForceN() : 0.0;
-	if (bPaceByForce)
+	const double PaceForceN = HoldPaceForceN();
 	{
 		const double Span = Limits.HoldForceN - Limits.HoldSlowFromN;
 		const double Wanted = Limits.HoldForceN > 0.0 && Span > 0.0 ? 1.0 - FMath::Clamp((PaceForceN - Limits.HoldSlowFromN) / Span, 0.0, 1.0) : 1.0;
@@ -6486,9 +6482,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		GetUpView.PaceMin = FMath::Min(GetUpView.PaceMin, HoldPace);
 	}
 	// A press of hold_force_n holds the body down whatever share of it slows the clip (getup.hold_press_pace), as before.
-	const bool bHeldDown = bPaceByForce
-		? Limits.HoldForceN > 0.0 && (HoldPace <= 0.0 || SustainedContactN.Size() >= Limits.HoldForceN)
-		: Limits.HoldForceN > 0.0 && PressedN >= Limits.HoldForceN;
+	const bool bHeldDown = Limits.HoldForceN > 0.0 && (HoldPace <= 0.0 || SustainedContactN.Size() >= Limits.HoldForceN);
 	GetUpView.PressedMaxN = FMath::Max(GetUpView.PressedMaxN, PressedN);
 	// How long and how hard a hand held the body while it got up (read only).
 	if (Holds.Num() > 0)
@@ -6509,7 +6503,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 			ElapsedS, ClipHold.TimeS, LagCm, Off.X, Off.Y, Off.Z, Now.GetLocation().Z - LastSupportHeightCm,
 			FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Leans.Z, -1.0, 1.0))), FootLagCm[0], FootLagCm[1],
 			Balance.bValid ? Balance.FootForceN[0] : 0.0, Balance.bValid ? Balance.FootForceN[1] : 0.0, AssistLoad.ForceShare);
-		if (bLed && Carry.GetShare() > 0.0)
+		if (Carry.GetShare() > 0.0)
 		{
 			FVector NetN;
 			const double SumN = Carry.LoadN(CarrySettings(), Carry.GetShare(), &NetN);
@@ -6519,13 +6513,12 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	}
 	// Led, the clip runs at its own rate and stops at the time by which it stands: the body is brought along, and a body that cannot
 	// be (something is in the way) is told by the pelvis's distance above. Only a press that holds it down stops the clip.
-	const bool bBehind = bHeldDown;
 	const bool bThrough = ClipHold.TimeS >= FMath::Min(Limits.EndS, Clip->GetLengthS()) - KINDA_SMALL_NUMBER;
 	// (Decision 202, getup.table_push: and while the trunk rises from the tabletop.)
 	const bool bPushing = GetUpRun.bTablePush && ClipHold.CrossShare < 1.0;
 	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
 	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
-	ClipHold.Rate = Ease < 1.0 || bBehind || bThrough || bPushing ? 0.0 : bPaceByForce ? OwnRate * HoldPace : OwnRate;
+	ClipHold.Rate = Ease < 1.0 || bHeldDown || bThrough || bPushing ? 0.0 : OwnRate * HoldPace;
 	// R10, step 8 in part: a lowering ended by get_up turns up again over lower_turn_s; a clip held still (pressed down, through its end)
 	// stays still, and the way back never goes below where the attempt began (the independent reading of the fixes).
 	if (GetUpRun.RaiseFromS >= 0.0)
@@ -6556,12 +6549,12 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	// A clip slowed by a hold to under a tenth of its pace (decision 14) reads as a pause and is bounded as one: held this
 	// slow for stall_s, the attempt is given up as one held down. (Without it a pace just above 0 crept on for tens of seconds,
 	// neither stalled nor waiting.)
-	const bool bCrawling = bPaceByForce && !bThrough && Ease >= 1.0 && HoldPace < 0.1;
-	if (Ease >= 1.0 && (bBehind || bCrawling) && !bThrough)
+	const bool bCrawling = !bThrough && Ease >= 1.0 && HoldPace < 0.1;
+	if (Ease >= 1.0 && (bHeldDown || bCrawling) && !bThrough)
 	{
 		GetUpView.BehindHeldS += bHeldDown || bCrawling ? DeltaTime : 0.0;
 	}
-	if (Ease >= 1.0 && (bBehind || bThrough || bCrawling))
+	if (Ease >= 1.0 && (bHeldDown || bThrough || bCrawling))
 	{
 		GetUpRun.StallS += DeltaTime;
 		GetUpRun.WaitedS += DeltaTime;
@@ -6584,11 +6577,11 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		// chair's rail, or set down short), for that long: it has stood, and the standing body's own step sets the other foot down,
 		// rather than the attempt given up and the upright body let fall.)
 		// (For that long without a break, upright and one foot carrying the weight: not one frame's bounce after a wait; the fifth reading.)
-		const bool bOneFootNow = Tuning.GetUp.StoodOneFootS > 0.0 && Balance.bValid && !bBehind && TiltDeg <= Limits.UprightDeg &&
+		const bool bOneFootNow = Tuning.GetUp.StoodOneFootS > 0.0 && Balance.bValid && !bHeldDown && TiltDeg <= Limits.UprightDeg &&
 			FMath::Max(Balance.FootForceN[0], Balance.FootForceN[1]) >= Tuning.GetUp.StoodOneFootShare * WeightN;
 		GetUpRun.OneFootS = bOneFootNow ? GetUpRun.OneFootS + DeltaTime : 0.0;
 		const bool bOnOneFoot = bOneFootNow && GetUpRun.OneFootS >= Tuning.GetUp.StoodOneFootS - KINDA_SMALL_NUMBER;
-		if (!bBehind && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot))
+		if (!bHeldDown && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot))
 		{
 			++GetUpView.Successes;
 			GetUpView.DurationS = ElapsedS - GetUpView.StartedS;
@@ -6608,7 +6601,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	{
 		if (bHeldDown || bCrawling)
 		{
-			GiveUpGetUp(ESandboxGiveUp::HeldDown, FString::Printf(TEXT("held down with %.0f N for %.1f s, at %.2f s of the clip"), bPaceByForce ? FMath::Max(PaceForceN, SustainedContactN.Size()) : PressedN, GetUpRun.StallS, ClipHold.TimeS));
+			GiveUpGetUp(ESandboxGiveUp::HeldDown, FString::Printf(TEXT("held down with %.0f N for %.1f s, at %.2f s of the clip"), FMath::Max(PaceForceN, SustainedContactN.Size()), GetUpRun.StallS, ClipHold.TimeS));
 			return;
 		}
 		GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip stood at %.2f s for %.1f s waiting for the body (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
@@ -7343,9 +7336,6 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		ReleaseFootTargets();
 	}
 
-	// Back from a stagger or a flinch (states without the assist's horizontal pull) the assist takes hold again,
-	// at full strength. Its anchors of pelvis, chest and head start where those bodies are and glide to their
-	// places over the support, so that the pull grows from nothing instead of arriving at once.
 	if (OldState == ESandboxBodyState::GetUp && NewState == ESandboxBodyState::Standing)
 	{
 		// The feet stand where the get-up left them: brought back together like after a step.
@@ -7367,6 +7357,9 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		bRisenStance = true;
 	}
+	// Back from a stagger or a flinch (states without the assist's horizontal pull) the assist takes hold again,
+	// at full strength. Its anchors of pelvis, chest and head start where those bodies are and glide to their
+	// places over the support, so that the pull grows from nothing instead of arriving at once.
 	if ((OldState == ESandboxBodyState::Stagger || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::GetUp || bClipLeadEnding) && NewState == ESandboxBodyState::Standing)
 	{
 		// The feet are anchored where they stand: without the assist's pull they may have turned or slid a little.
@@ -8532,7 +8525,7 @@ bool USandboxBodyController::IsPushedOrHeld() const
 	return LeanCm.Size() >= BracedCm || (HeldN > 0.0 && (HeldByWorldN >= HeldN || SustainedN.Size() >= HeldN));
 }
 
-void USandboxBodyController::UpdateLed(double DeltaTime)
+void USandboxBodyController::UpdateLed()
 {
 	// R4, the legs (C29, FR-45, decision 48: after the reflex's delay a standing body yields and its legs follow the pull). What
 	// the holds pull the body with, level: a hand that pulls a standing body along leads it, a chosen step at a time, the way of
@@ -9610,7 +9603,7 @@ bool USandboxBodyController::IsKneeGiving() const
 {
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		// A tick past its end, so that the muscles are handed their full strength once more.
+		// 0.05 s past its end, so that the muscles are handed their full strength once more.
 		if (KneeGiveAmount[Side] > 0.0 && ElapsedS - KneeGiveS[Side] <= Tuning.Reactions.KneeGiveS * KneeGiveAmount[Side] + 0.05)
 		{
 			return true;
@@ -9715,7 +9708,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			LastHitS = ElapsedS;
 			{
-				// N7: what felled the body, for how long it lies (getup.rest_per_ns_s). Measuring only: nothing reads it otherwise.
+				// N7: what felled the body, for how long it lies (getup.rest_per_ns_s) and the fall's curl (fall.curl_from_ns).
 				const double HitSizeNs = (bBlowIntoContact ? HitNs : EventHitNs).Size();
 				// (L5: when the largest hit of the chain came, read by fall.plain_blow_ns.)
 				if (ElapsedS - RecentHitS > 1.0 || HitSizeNs >= RecentHitNs)
@@ -10473,11 +10466,7 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 			}
 			FallSignS = -1.0;
 		}
-		else if (FallSignS >= 0.0 && State == ESandboxBodyState::Standing)
-		{
-			++FallSignView.Stood;
-			FallSignS = -1.0;
-		}
+		// (A sign followed by standing is counted by EnterState, in the tick the body stands.)
 	}
 	bFallSignWasUp = bUp;
 }
@@ -11679,8 +11668,7 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 {
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
 	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
-	if (!Head || !Chest || NeckMeshIndex == INDEX_NONE)
+	if (!Head || NeckMeshIndex == INDEX_NONE)
 	{
 		return;
 	}
@@ -13704,7 +13692,7 @@ void USandboxBodyController::PushTuningToControls()
 		// The two bodies are jointed and must never collide, whatever this extra constraint says.
 		Data.bDisableCollision = true;
 		Control->SetControlData(Muscle.Control, Data);
-		// The same in physical units, for whoever looks at the controls (GetControlView); nothing here reads it.
+		// The same in physical units, for whoever looks at the controls (GetControlView), for EnterState and for GiveWeightTorque.
 		Muscle.StiffnessNmPerRad = Spring * ChaosAngularDriveScale / TorqueToUnreal;
 		const bool bAsBefore = JointStiffness == 1.0 && JointDamping == 1.0 && !(FallShare < 1.0 && bFallEaseFromSet);
 		Muscle.DampingNmsPerRad = bAsBefore ? Muscle.StiffnessNmPerRad * Group.DampingS * SwingDampingScale : ExtraDamping * ChaosAngularDriveScale / TorqueToUnreal;
@@ -14033,7 +14021,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// R4, the legs (balance.led_from_n): nothing at all at 0.
 	if (Tuning.Balance.LedFromN > 0.0 || LedSinceS >= 0.0)
 	{
-		UpdateLed(DeltaTime);
+		UpdateLed();
 	}
 	UpdateState(DeltaTime);
 	UpdateHeld(DeltaTime);
