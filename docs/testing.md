@@ -11814,7 +11814,7 @@ The pressed stand's "stood while pressed" (119 of 150 at `w8_final`, 138 before 
 the press ends at 25 s; with the get-up 1.5 times slower by the owner's decision 196 fewer are up by then, and 146 of 150 end standing:
 the clock of the measure, not a defect.
 
-**The get-ups do not need the hold: the stand on three seeds** (02:16 to 02:21; `getup-seeds.ps1 -Tune`, `w8_seeds_cap75`,
+**The get-ups do not need the hold: the stand on three seeds** (02:16 to 02:20; `getup-seeds.ps1 -Tune`, `w8_seeds_cap75`,
 `w8_seeds_cap0`). Seeds 1 to 3, 150 falls: with the stagger's hold at 150 N·m (today, `w8_final`) 150 end standing, 144 at the first
 attempt; at 75, 149 and 134; at 0, 148 of 149 (one blow did not fell its body) and 143, with 1.07 attempts a fall for 1.15 at 75. **What
 was written above from the suite at 75, that the get-ups' gathering step leans on the hold, was a figure from single scenarios at their
