@@ -11769,3 +11769,14 @@ one frame as its foot landed or lifted (a jump C25 counts): each leg's share now
 (`UprightLeg`); and with `assist.internal_hips`, the legs' shares decayed while no foot was on the floor and the whole torque was
 taken off the floor's push when a foot came down, though only the legs' share had gone down them: the shares are held in the air and
 only what the legs took is taken off. One cosmetic: a sweep by the kick's sum now names the kick's real speed in its log line.
+
+**R4's staircase, its first step tried: the hold at 75 N·m with the pelvis righted** (01:48 to 01:57; sweeps `w8_c75up`, `w8_c75up2`,
+`w8_c75up3`, the last with the reading's smoothing). Why the get-ups' gathering step fails at 75: the weight is shifted over the stance
+foot before the step, and with half the hold the pelvis rolls 12.6 degrees instead of going over; the shift is given up after 1.68 s and
+the step that is then needed is a recovery step, out of the stance. With the standing hips righting the pelvis
+(`balance.upright_share` 0.7, `upright_damping_s` 0.05) 15 of the 26 pass again (10 to 15 over eight settings): the get-ups, the
+commands after them, the palms and the kicks at the knee from outside. What still fails is where 150 N·m was being used to the edge:
+the punches into the trunk (`strike_punch_torso`: doubled over by 42 N·s into the belly, the second step begins with the pelvis at
+30.6 degrees with the full hold, 39.5 at 75, and the fall's call is 40), the push of 200 N·s at the thigh, the pull of a standing
+body, the knee that gives, the covers hit or held while getting up, the falls at a wall. Whether a punch of that size should fell
+the old man is the owner's (decision 163's lower threshold); nothing switched.
