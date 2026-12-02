@@ -12,6 +12,11 @@ Steps (SANDBOX_MH_STEPS, comma-separated):
             wrap_head.fbx and the eyes in SANDBOX_MH_WRAP_DIR), its vertices found by their UVs (ImportFromTemplate,
             no alignment, the neck adapted to the body)
   unrig     the face rig taken off (it is the old face's until the cloud rigs the new one)
+  texout    the built character's skin textures (/Game/MetaHumans/<name>, face and body) and the face mesh's materials
+            by LOD, written as PNG to SANDBOX_MH_EXPORT_DIR (what the new face's textures are made to match)
+  skin      the face's own textures (Tools/python/head_bake.py: T_Face_BC.png, T_Face_N.png in SANDBOX_MH_SKIN_DIR)
+            imported under /Game/HeadImport/<name>/Skin and set as the character's face texture overrides (the build
+            then bakes them as it does the textures it makes itself); the body's textures are left as they are
   export    the conformed head as a skeletal mesh (/Game/HeadImport/<name>/Export) and as an FBX on disk, to be held
             against the target (SANDBOX_MH_EXPORT_DIR)
 Inputs: SANDBOX_MH_NAME, SANDBOX_MH_FROM, SANDBOX_MH_HEAD_DIR (head_target.fbx, tracking.bgra, tracking_camera.json),
@@ -32,6 +37,7 @@ FACE_ITERATIONS = int(os.environ.get("SANDBOX_MH_FACE_ITERATIONS", "7"))
 SEAM = os.environ.get("SANDBOX_MH_SEAM", "1") == "1"
 EXPORT_DIR = os.environ.get("SANDBOX_MH_EXPORT_DIR", "")
 WRAP_DIR = os.environ.get("SANDBOX_MH_WRAP_DIR", "")
+SKIN_DIR = os.environ.get("SANDBOX_MH_SKIN_DIR", "")
 RESULT_PATH = os.environ.get("SANDBOX_RESULT", "")
 CHAR_DIR = "/Game/Characters/MetaHumans"
 IMPORT_DIR = f"/Game/HeadImport/{NAME}"
@@ -294,8 +300,102 @@ def step_export():
     return f"{len(meshes)} meshes: {meshes}"
 
 
+def step_texout():
+    built = f"/Game/MetaHumans/{NAME}"
+    written = []
+    for path in assets(built, "Texture2D"):
+        texture = unreal.load_asset(path)
+        task = unreal.AssetExportTask()
+        task.object = texture
+        task.filename = os.path.join(EXPORT_DIR, "textures", path.split("/")[-1] + ".png")
+        task.automated = True
+        task.replace_identical = True
+        task.prompt = False
+        task.exporter = unreal.TextureExporterPNG()
+        if unreal.Exporter.run_asset_export_task(task):
+            written.append({"texture": path, "size": [texture.blueprint_get_size_x(), texture.blueprint_get_size_y()],
+                            "srgb": bool(texture.get_editor_property("srgb"))})
+    face = unreal.load_asset(f"{built}/Face/SKM_{NAME}_FaceMesh")
+    slots = [{"slot": str(m.material_slot_name), "material": m.material_interface.get_path_name() if m.material_interface else None}
+             for m in face.materials]
+    lods = []
+    for lod in range(face.get_lod_num() if hasattr(face, "get_lod_num") else 0):
+        lods.append(lod)
+    out["face_slots"] = slots
+    out["textures"] = written
+    for slot in slots:
+        mi = unreal.load_asset(slot["material"]) if slot["material"] else None
+        if isinstance(mi, unreal.MaterialInstance):
+            slot["parent"] = mi.get_editor_property("parent").get_path_name() if mi.get_editor_property("parent") else None
+            slot["textures"] = {str(p.parameter_info.name): (p.parameter_value.get_path_name() if p.parameter_value else None)
+                                for p in mi.get_editor_property("texture_parameter_values")}
+    os.makedirs(os.path.join(EXPORT_DIR, "textures"), exist_ok=True)
+    # The built face mesh itself, as the game draws it (its normals among it).
+    task = unreal.AssetExportTask()
+    task.object = face
+    task.filename = os.path.join(EXPORT_DIR, f"built_{NAME}_FaceMesh.fbx")
+    task.automated = True
+    task.replace_identical = True
+    task.prompt = False
+    unreal.Exporter.run_asset_export_task(task)
+    return f"{len(written)} textures, {len(slots)} slots, the face mesh"
+
+
+def face_texture_type(name):
+    enum = getattr(unreal, "FaceTextureType", None) or getattr(unreal, "EFaceTextureType")
+    for member in dir(enum):
+        if member.upper() == name.upper():
+            return getattr(enum, member)
+    raise RuntimeError(f"no face texture type {name}: {[m for m in dir(enum) if m.isupper()]}")
+
+
+def step_skin():
+    if not SKIN_DIR:
+        raise RuntimeError("SANDBOX_MH_SKIN_DIR is not set")
+    folder = f"{IMPORT_DIR}/Skin"
+    for old in assets(folder, "Texture2D"):
+        unreal.EditorAssetLibrary.delete_asset(old)
+    files = {"Basecolor": os.path.join(SKIN_DIR, "T_Face_BC.png"), "Normal": os.path.join(SKIN_DIR, "T_Face_N.png")}
+    textures = {}
+    for kind, path in files.items():
+        if not os.path.exists(path):
+            raise RuntimeError(f"no {path}")
+        imported = import_files([path], folder)
+        texture = unreal.load_asset(imported[0])
+        if kind == "Normal":
+            texture.set_editor_property("srgb", False)
+            texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+            texture.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_CHARACTER_NORMAL_MAP)
+        else:
+            texture.set_editor_property("srgb", True)
+            texture.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_CHARACTER)
+        unreal.EditorAssetLibrary.save_loaded_asset(texture, only_if_is_dirty=False)
+        textures[kind] = texture
+    ch = character()
+    settings = ch.get_editor_property("skin_settings")
+    overrides = settings.get_editor_property("texture_material_overrides")
+    soft = overrides.get_editor_property("texture_overrides")
+    face = {face_texture_type(kind): texture for kind, texture in textures.items()}
+    soft.set_editor_property("face", face)
+    overrides.set_editor_property("texture_overrides", soft)
+    overrides.set_editor_property("enable_texture_overrides", True)
+    settings.set_editor_property("texture_material_overrides", overrides)
+    if not subsystem().try_add_object_to_edit(ch):
+        raise RuntimeError("cannot open the character for editing")
+    try:
+        subsystem().commit_skin_settings(ch, settings)
+    finally:
+        if subsystem().is_object_added_for_editing(ch):
+            subsystem().remove_object_to_edit(ch)
+    unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
+    after = ch.get_editor_property("skin_settings").get_editor_property("texture_material_overrides")
+    out["skin_overrides"] = {"enabled": bool(after.get_editor_property("enable_texture_overrides")),
+                             "face": {str(k): str(v) for k, v in after.get_editor_property("texture_overrides").get_editor_property("face").items()}}
+    return json.dumps(out["skin_overrides"])
+
+
 HANDLERS = {"copy": step_copy, "import": step_import, "track": step_track, "conform": step_conform, "template": step_template,
-            "unrig": step_unrig,
+            "unrig": step_unrig, "texout": step_texout, "skin": step_skin,
             "export": step_export}
 
 try:
