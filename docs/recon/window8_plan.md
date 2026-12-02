@@ -116,7 +116,8 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   shift or a counterweight of the trunk (built at 0) changes it; the page's version 8 with the step's film and R4's plan as a question.
 - 04:07 to 04:38: the fourth, fifth and sixth readings (defects put right); the bootstrap and the full scorecard on the last code; why
   the long step fails: the joints hold their targets (a new read-only measure), and the foot lifts with 64% of the weight on the stance
-  foot; the lift by the centre of mass (at 0) takes a third of the falls; the page's versions 9 and 10.
+  foot, yet lifted with 87% on it as many fall; the long step lands 15 to 23 cm short with the hold too, and neither the swing nor
+  the pelvis's goal carried with it (at 0) moves the landing; decision 229; the page's versions 9 to 12.
 
 ## For the owner's look
 
@@ -149,6 +150,7 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | The quick follow after a needed step as well as after a chosen one | `balance.quick_follow_after_needed` | (none: a trial) | Without the hold 6 and 33 falls at 30 and 80 N·s, as without it: the step has to brake, not only come sooner |
 | The trunk as a counterweight while a foot swings far | `balance.swing_counter_deg_per_cm`, `swing_counter_max_deg` | (none: a trial) | Worse on the lunge table without the hold, the 40 cm steps too |
 | A step's weight shift over when the centre of mass itself is over the stance foot (today the foot lifts with 64% of the weight on it), and the shift led by the centre of mass | `balance.lift_by_com`, `lift_com_inside_cm`, `shift_com_gain`, `shift_com_max_cm` | 229 | With the hold it passes every gate (23 step scenarios moved, your L2 films among them); without the hold, lifted with 87% of the weight on the stance foot, as many long steps fall: not the cause. Two films on the page show only how such a step looks |
+| An asked step that carries the pelvis's goal with it (a long step as a fall onto the new foot) | `balance.asked_step_carry` | 229 | The long step still lands 22 to 24 cm short; why it does is R4's first question |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
