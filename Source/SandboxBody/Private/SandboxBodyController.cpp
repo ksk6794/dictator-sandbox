@@ -7648,6 +7648,11 @@ double USandboxBodyController::LandingMarginCm(int32 Side, const TArray<FVector2
 void USandboxBodyController::UpdateShift(double DeltaTime)
 {
 	ShiftGoalCm = FVector2D::ZeroVector;
+	// The centre of mass's lead of a weight shift lasts while a step is pending or swings, and is let go with the shift.
+	if (!Pending.bActive && !Swing.bActive)
+	{
+		ShiftComCm = FVector2D::ZeroVector;
+	}
 	if (Pending.bActive)
 	{
 		// From the middle of the two soles toward the middle of the stance sole: sideways when the feet stand side
@@ -7670,6 +7675,18 @@ void USandboxBodyController::UpdateShift(double DeltaTime)
 			};
 			const int32 Stance = 1 - Pending.Plan.Side;
 			ShiftGoalCm = (Middle(Soles[Stance]) - Middle(Soles[Pending.Plan.Side])) * (0.5 * Tuning.Balance.StepShiftShare);
+			// R4 (balance.shift_com_gain): led on by what the centre of mass still lacks of the stance sole's middle (not for a regrouping step,
+			// which has its own lead below).
+			if (Tuning.Balance.ShiftComGain > 0.0 && !Pending.Plan.bRegroup && Balance.bValid)
+			{
+				const FVector2D Lacks = Middle(Soles[Stance]) - FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y);
+				ShiftComCm += Lacks * (Tuning.Balance.ShiftComGain * DeltaTime);
+				if (ShiftComCm.Size() > Tuning.Balance.ShiftComMaxCm)
+				{
+					ShiftComCm = ShiftComCm.GetSafeNormal() * Tuning.Balance.ShiftComMaxCm;
+				}
+				ShiftGoalCm += ShiftComCm;
+			}
 			if (Pending.Plan.bRegroup && Pending.TargetSole.Num() > 0)
 			{
 				// A regrouping step starts from wherever the recovery steps left the feet (a lunge of 50 cm), and ends

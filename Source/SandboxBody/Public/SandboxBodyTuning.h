@@ -298,6 +298,14 @@ struct FSandboxBalanceTuning
 	double LiftByCom = 0.0;
 	/** ...and with it, how far inside the stance sole the centre of mass has to be, cm (in place of balance.step_shift_ready_cm's tolerance outside it). */
 	double LiftComInsideCm = 0.0;
+	/**
+	 * R4 (window 8): the weight shift before an asked or a chosen step led by the centre of mass: the pelvis's goal is moved on by this
+	 * share of what the centre of mass still lacks of the stance sole's middle (the pelvis reached its goal with the centre of mass 4.5 cm
+	 * short, outside the sole). 0 off.
+	 */
+	double ShiftComGain = 0.0;
+	/** ...by this much at most, cm. */
+	double ShiftComMaxCm = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

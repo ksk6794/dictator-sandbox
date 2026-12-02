@@ -12003,10 +12003,10 @@ without, the body falls toward the lifted foot. Built at 0: `balance.lift_by_com
 `lift_com_inside_cm` (how far inside). Without the hold on the lunge table: by the centre of mass, the shift whole and up to 1.2 s, the
 foot lifts at the sole's edge (-0.5 cm, 76% of the weight) and 9 of 24 fall (13 untouched; 2, 5 and 2 at 40, 50 and 58 cm); asked 1 to 3
 cm inside, 14 to 18 (the shift then runs out its time and the foot lifts anyway, later). With the hold, by the centre of mass, none of 24.
-The first real piece of the long step: a weight shift that ends with the weight on the stance foot. Every hash of `w8_final` at 0.
+(The sentence that stood here, "the first real piece of the long step", is taken back below.) Every hash of `w8_final` at 0.
 At 04:32 (sweep `w8_liftcom3`), the lift by the centre of mass with the hips' parallelogram, with the staggering legs braced (1600
 N·m/rad, 0.12 s), or both: 10, 10 and 9 of 24 fall without the hold (9 with the lift alone, 13 untouched). The lift by the centre of mass
-is the one lever of the night that holds across settings on the long step; it takes a third of the falls, not all.
+held across these settings (9 and 10 of 24), but see the next paragraph: within the table's spread.
 The sixth reading (04:33, the lift by the centre of mass, the code given): no defect; it reaches asked and chosen steps, not regrouping
 steps and follows, which keep their own test (said so in `Config/Tuning/README.md`).
 At 04:33 to 04:37, the lift by the centre of mass as a whole, with the hold (`balance.lift_by_com` 1, `step_shift_share` 1,
@@ -12017,3 +12017,9 @@ for 0.39. Two film pairs on the page (version 10), at 0: whether a step that wai
 At 04:38 to 04:40, the lift by the centre of mass, the rest of its gates: the stand on seeds 1 to 3 150 of 150, 144 at the first attempt (as today); C25 388 N·m in its
 suite (`Saved\Suites\w8_liftcom`; as today); C10's lift of a recovery step as before (a blow's step is not an asked one).
 Everything but the owner's eye holds; it stays at 0 for that.
+At 04:41 to 04:46, **the weight at the lift is not the cause either** (`balance.shift_com_gain`, `shift_com_max_cm`, built at 0: the
+weight shift of an asked or a chosen step led on by what the centre of mass still lacks of the stance sole's middle; sweep `w8_shiftcom`).
+With the lift by the centre of mass and that lead, the foot now lifts with the centre of mass 2.6 cm inside the stance sole and 87% of the
+weight on it (for -4.5 cm and 64%), and 15 of the 24 steps fall without the hold (13 untouched; 16 to 24 with a longer lead or a margin
+asked inside). So the lift by the centre of mass's 9 of 24 is the table's spread, not a cause found: the long step fails after the lift,
+in the swing and the landing, whatever the weight was then. Every hash of `w8_final` at 0 (the suite 307 of 308).

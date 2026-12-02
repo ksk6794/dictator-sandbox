@@ -233,6 +233,8 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
 | `balance.swing_counter_max_deg` | degrees | ...up to this |
 | `balance.lift_by_com` | 0 or 1 | R4 (window 8): a weight shift before an asked or a chosen step is over only when the centre of mass itself, not only the capture point, is within `step_shift_ready_cm` of the stance sole (regrouping steps and follows keep their own test; a held push's offset is the capture point's only); 0 off |
 | `balance.lift_com_inside_cm` | cm | ...and with it, how far inside the stance sole the centre of mass has to be (0: within `step_shift_ready_cm` outside it) |
+| `balance.shift_com_gain` | 1/s | R4 (window 8): the weight shift before an asked or a chosen step led on by what the centre of mass still lacks of the stance sole's middle (an integral: this share of the lack a second); 0 off |
+| `balance.shift_com_max_cm` | cm | ...by this much at most |
 | `balance.response_s` | s | Time constant with which the strategies' turns and the lean follow what they are asked for, also on the way out when the body falls: no target jumps |
 | `balance.lean_max_cm` | cm | Under a held push (a force felt in every frame of `reactions.held_push_s`) the centre of mass leans F h / (m g) toward the force, the assist's anchors with it: at most this far. The capture point a decision is made on moves the other way by the same amount |
 | `balance.recover_s`, `recover_speed_mps` | s, m/s | A staggering body stands again once its centre of mass has been over the support, the capture point within `recoverable_cm`, both feet down and the body slower than `recover_speed_mps`, for `recover_s` |
