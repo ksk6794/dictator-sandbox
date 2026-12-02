@@ -11971,3 +11971,6 @@ sideways by the stance's width; now from where the foot lifted, and the bend wit
 release's time is the frame after (as `series.csv` counts); `getup-seeds.ps1` quotes the room. Measured again (04:12): the quick follow
 after a needed step, without the hold, 6 and 30 falls at 30 and 80 N·s; the counterweight at 0.2 and 0.4 degrees a cm 3, 6, 7 and 3, 7,
 8 of 8 on the lunge table: the verdicts stand.
+At 04:13 to 04:18, on the last code: the bootstrap 16 of 16 in 196.5 s; the full scorecard (`natural.ps1 -Label w8_close_natural`) C20
+100% end standing on each seed, 48, 48 and 48 of 50 at the first attempt, C21 6.4 s in the median of 78 get-ups (the owner's slower
+pace, decision 196), C25 388 N·m.
