@@ -11898,3 +11898,7 @@ At 03:10, when in the stagger the hold matters (`assist.stagger_hold_after_hit_s
 35, 34 (40 and 33). The first half second of the hold does all of its work at 30 N·s and more than half of it at 80 (10 of the 17
 falls it saves); what it does later is the rest. So a staircase can be in time as well as in strength: the hold for the first moments of a
 blow's stagger, and the steps made to carry the rest.
+At 03:11 to 03:14, the hold for half a second after a hit, as a whole: the stand on seeds 1 to 3 150 of 150, 125 at the first attempt
+(144 today, as with 2 s: the get-ups' small steps that follow a fall's hit are what lose it); the suite 29 fail, L2's steps of the
+owner's films among them (`push_chest_80_steps`, `legs_kick_shin_gathers`, `legs_thigh_front_60_follows`), the punches, the palms. The
+push matrix's 30 N·s row is not what a change of the hold is judged by; nothing offered.
