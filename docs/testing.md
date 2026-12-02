@@ -11673,7 +11673,7 @@ At 100 N·m (`Saved\Suites\w8_cap100s`): 8 of the suite fail, among them the thr
 punch's "doubles over and steps" of decision 11) and the brace at the wall (decision 184): even the first step down of the hold moves
 behaviours the owner said yes to.
 
-**M4 part 4's stick on today's body** (01:09 to 01:20; `docs/recon/w8/stick_table.py`, sweep `Saved\Sweeps\w8_stick`). The stick of
+**M4 part 4's stick on today's body** (01:07 to 01:11; `docs/recon/w8/stick_table.py`, sweep `Saved\Sweeps\w8_stick`). The stick of
 `prop_stick_blow_torso` (90 cm, 0.8 kg, taken by its handle, the hold 5 times in a blow) swung level across the body by a hand carried
 along a line at 3, 5, 7, 10 and 12 m/s, at 95, 120, 140 and 152 cm (the belly, the chest, the shoulder, the head of the 168 cm body). The
 body's contacts add up to 20, 28 and 31 to 35 N·s at 3, 5 and 7 m/s at the trunk (grows with the speed; a hit told at 5 and 7 m/s, none at
