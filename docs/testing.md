@@ -1,4 +1,4 @@
-﻿# Testing: repeatability policy and measurements
+# Testing: repeatability policy and measurements
 
 **Contents** (added 28 November 2026). [Policy](#policy), with how this journal is kept and how to read it. [Measurements](#measurements), a section a part or a check, in the order they were written:
 
@@ -11780,3 +11780,6 @@ the punches into the trunk (`strike_punch_torso`: doubled over by 42 N·s into t
 30.6 degrees with the full hold, 39.5 at 75, and the fall's call is 40), the push of 200 N·s at the thigh, the pull of a standing
 body, the knee that gives, the covers hit or held while getting up, the falls at a wall. Whether a punch of that size should fell
 the old man is the owner's (decision 163's lower threshold); nothing switched.
+On the whole suite (01:57, `Saved\Suites\w8_c75r`), the hold at 75 with that righting fails 33 scenarios against 26 at 75 alone: what
+it puts right after a get-up it spoils elsewhere (a flinch that righted itself, the covers, the steps of L2's films, `legs_back_40_steps`,
+`push_chest_80_steps`). The righting is no part of the staircase; it stays at 0 as a trial.
