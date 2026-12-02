@@ -88,6 +88,14 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
 - 00:13 to 00:17: R4's kit for the owner's hand (decision 227). 00:17 to 00:30: the sweep table at the ankle, a fall over 40 J traced;
   why the staggering body needs the world's hold; the hold capped lower (75 N·m keeps the push table, moves 26 scenarios).
 - 00:31 to 00:41: FR-46 by the kick's speed (decision 228); the page's version 3. The doc's tabs brought in step (Tab 1, Decisions).
+- 00:41 to 01:08: the final check set and baseline `w8_final` (every table as below); the page's version 4 with the headset's commands;
+  the scorecard says when it has no finished suite to read C25 from.
+- 01:07 to 01:16, item 5: M4 part 4's stick on today's body, carried and swung by a turning hand (no tunnelling to 12 m/s at its end;
+  the sum does not grow with the speed); the sweep table reports the foot's speed as it met the leg. 01:17 to 01:20: the bootstrap 16 of 16.
+- 01:20 to 01:46, R4's core: what could stand in for the stagger's hold, without it: stiffer legs, quicker and longer steps, the fall's
+  call, the legs damped, the pelvis righted and damped by the standing hips (`balance.upright_*`, at 0), the follow held back
+  (`balance.follow_wait_tilt_deg_per_s`, at 0), the arms thrown sooner: none; the push matrix needs 75 N·m of the hold and no more;
+  the pull table on R4's kit (C28's lead as today's).
 
 ## For the owner's look
 

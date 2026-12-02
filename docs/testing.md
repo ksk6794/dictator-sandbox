@@ -11753,3 +11753,6 @@ needs 75 N·m and no more.
 At 01:41, the follow step held back while the trunk swings (`balance.follow_wait_tilt_deg_per_s`, at 0; the follow waits while the
 pelvis turns faster than this in pitch and roll): without the hold, at 20 degrees a second the falls at 30 N·s are 3 (as with no follow at
 all), at 40 they are 5, and at 80 N·s 30 either way (31 without it). A small lever, not the step that catches. Every hash of `w8_final`.
+At 01:45, the arms thrown against the fall sooner and fuller (`balance.arm_full_cm` 8 for 30, `arm_dead_cm` 1 for 4, and `arm_response_s`
+0.03 for 0.12), without the hold: 5 and 4 falls at 30 N·s, 31 and 28 at 80 (6 and 31 without them). The arms are 4 kg each on 40 N·m/rad:
+what they throw does not turn an 80 kg body.
