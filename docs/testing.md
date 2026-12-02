@@ -12007,3 +12007,5 @@ The first real piece of the long step: a weight shift that ends with the weight 
 At 04:32 (sweep `w8_liftcom3`), the lift by the centre of mass with the hips' parallelogram, with the staggering legs braced (1600
 N·m/rad, 0.12 s), or both: 10, 10 and 9 of 24 fall without the hold (9 with the lift alone, 13 untouched). The lift by the centre of mass
 is the one lever of the night that holds across settings on the long step; it takes a third of the falls, not all.
+The sixth reading (04:33, the lift by the centre of mass, the code given): no defect; it reaches asked and chosen steps, not regrouping
+steps and follows, which keep their own test (said so in `Config/Tuning/README.md`).

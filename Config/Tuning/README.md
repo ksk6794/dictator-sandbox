@@ -231,7 +231,7 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
 | `balance.quick_follow_after_needed` | 0 or 1 | R4 (window 8): the other foot's quick follow after a needed step as well as after a chosen one; 0 off |
 | `balance.swing_counter_deg_per_cm` | degrees per cm | R4 (window 8): while a foot swings, the trunk bends at the hips away from it by this much per cm of the foot's distance from the stance foot (a counterweight in a long step); 0 off |
 | `balance.swing_counter_max_deg` | degrees | ...up to this |
-| `balance.lift_by_com` | 0 or 1 | R4 (window 8): a weight shift before a step is over only when the centre of mass itself, not only the capture point, is within `step_shift_ready_cm` of the stance sole; 0 off |
+| `balance.lift_by_com` | 0 or 1 | R4 (window 8): a weight shift before an asked or a chosen step is over only when the centre of mass itself, not only the capture point, is within `step_shift_ready_cm` of the stance sole (regrouping steps and follows keep their own test; a held push's offset is the capture point's only); 0 off |
 | `balance.lift_com_inside_cm` | cm | ...and with it, how far inside the stance sole the centre of mass has to be (0: within `step_shift_ready_cm` outside it) |
 | `balance.response_s` | s | Time constant with which the strategies' turns and the lean follow what they are asked for, also on the way out when the body falls: no target jumps |
 | `balance.lean_max_cm` | cm | Under a held push (a force felt in every frame of `reactions.held_push_s`) the centre of mass leans F h / (m g) toward the force, the assist's anchors with it: at most this far. The capture point a decision is made on moves the other way by the same amount |
