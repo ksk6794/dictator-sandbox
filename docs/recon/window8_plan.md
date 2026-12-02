@@ -141,5 +141,5 @@ fell; C25 388 N·m in the suite, 396 in the sweep table.
 3. The perception in the headset by default (decision 215), with C12's figures (decision 223).
 4. R4's core, the assist as torques of the standing legs (N2's step 5; on today's body 71 to 143 scenarios fail and 32 of 40 pushes of
    80 N·s fell): the next part of its own before C29 and soft legs can come. Measured that night: the push matrix keeps every outcome with the stagger's hold at 75 N·m (14, 20, 24 and 31 falls at 80
-   N·s at 150 or 75, 50, 25 and 0), but the suite fails 26 scenarios at 75, the get-ups' gathering step first: R4's staircase begins
-   with the slow steps a body takes by itself.
+   N·s at 150 or 75, 50, 25 and 0), and the suite fails 26 scenarios at 75 at their edges; the stand of 150 falls is as good at 0 N·m as
+   today (148 of 149, 143 at the first attempt): the blows need the hold, the get-ups and the body's own steps do not.
