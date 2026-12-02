@@ -1,4 +1,4 @@
-# Testing: repeatability policy and measurements
+﻿# Testing: repeatability policy and measurements
 
 **Contents** (added 28 November 2026). [Policy](#policy), with how this journal is kept and how to read it. [Measurements](#measurements), a section a part or a check, in the order they were written:
 
@@ -11770,7 +11770,7 @@ one frame as its foot landed or lifted (a jump C25 counts): each leg's share now
 taken off the floor's push when a foot came down, though only the legs' share had gone down them: the shares are held in the air and
 only what the legs took is taken off. One cosmetic: a sweep by the kick's sum now names the kick's real speed in its log line.
 
-**R4's staircase, its first step tried: the hold at 75 N·m with the pelvis righted** (01:48 to 01:57; sweeps `w8_c75up`, `w8_c75up2`,
+**R4's staircase, its first step tried: the hold at 75 N·m with the pelvis righted** (01:48 to 01:55; sweeps `w8_c75up`, `w8_c75up2`,
 `w8_c75up3`, the last with the reading's smoothing). Why the get-ups' gathering step fails at 75: the weight is shifted over the stance
 foot before the step, and with half the hold the pelvis rolls 12.6 degrees instead of going over; the shift is given up after 1.68 s and
 the step that is then needed is a recovery step, out of the stance. With the standing hips righting the pelvis
