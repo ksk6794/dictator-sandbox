@@ -10,6 +10,12 @@ eyeball's surface as the MetaHuman had it, and phi moved so that the opening (fo
 skin covers the eyeball) becomes the freelancer's: the target's skin, whose caps over the eyeballs head_prepare.py cut away,
 seen from the eyeball's centre. The move is whole up to just past the lid's edge and fades out toward the back of the
 eye. Round it the skin keeps the wrap's shape; a smooth solve joins the two over a few millimetres.
+Then the opening as the front sees it (rays straight back into the face, the eyeball's sphere before the skin or not): the
+MetaHuman's lid edge is thick and rounded and stands off the eyeball, so the same angles on the eyeball left an opening
+taller and blunter at the inner corner than the freelancer's. For each direction in the face's plane the reach of the
+opening is made the target's: the lid's points are moved toward or away from the eye's axis, each kept at its distance from
+the eyeball's centre, whole up to 1 mm past the edge and none from 5 mm, and solved smoothly again (weight 15, bending
+0.012), six rounds; SANDBOX_LIDS_FRONT_WEIGHT, _LAM and _ROUNDS change them.
 Writes wrap_head.fbx (the skin), copies wrap_eye_l.fbx and wrap_eye_r.fbx, and lids.json (the openings before and after)."""
 
 import json
@@ -314,6 +320,103 @@ for side in ("l", "r"):
                                          "shallow_metahuman": shallow(rho_m, phi_m, r_from),
                                          "shallow_wrap": shallow(rho_w, phi_w, r_to), "shallow_final": shallow(rho, phi, r_to)}
     print("LIDS", side, report[side]["opening_miss_deg"], report[side]["skin_inside_front"], flush=True)
+
+# --- the opening as the front sees it
+FRONT_BINS = 144
+f_thetas = (np.arange(FRONT_BINS) + 0.5) / FRONT_BINS * 2 * math.pi
+RAY = np.array([0.0, 1.0, 0.0])
+
+
+def front_reach(tree, centre, radius):
+    """For each direction in the face's plane, how far from the eye's axis (cm) a ray straight back still meets the eyeball
+    before the skin."""
+    out = np.zeros(FRONT_BINS)
+    for k, th in enumerate(f_thetas):
+        u = np.array([math.cos(th), 0.0, math.sin(th)])
+        reach = 0.0
+        for s_ in np.arange(0.005, radius, 0.005):
+            o = centre + u * s_ - RAY * 5.0
+            # the sphere first: distance along the ray to it
+            q = o - centre
+            bq = (q * RAY).sum()
+            disc = bq * bq - ((q * q).sum() - radius * radius)
+            if disc < 0:
+                break
+            t_eye = -bq - math.sqrt(disc)
+            hit = tree.ray_cast(Vector(o), Vector(RAY), t_eye)
+            if hit[0] is not None:
+                break
+            reach = s_
+        out[k] = reach
+    return out
+
+
+def front_area(reach):
+    return float(0.5 * (reach ** 2).sum() * (2 * math.pi / FRONT_BINS)) * 100  # mm^2
+
+
+FRONT_WEIGHT = float(os.environ.get("SANDBOX_LIDS_FRONT_WEIGHT", "15"))
+FRONT_LAM = float(os.environ.get("SANDBOX_LIDS_FRONT_LAM", "0.012"))
+FRONT_ROUNDS = int(os.environ.get("SANDBOX_LIDS_FRONT_ROUNDS", "6"))
+report["front"] = []
+for round_ in range(FRONT_ROUNDS + 1):
+    cur_pts = s0 + disp
+    tree_f = BVHTree.FromPolygons([Vector(p) for p in cur_pts], tri.tolist())
+    wanted_f = cur_pts.copy()
+    w_front = np.zeros(n_nodes)
+    entry = {"round": round_}
+    for side in ("l", "r"):
+        c_to, r_to = eye_to[side]
+        r_t = front_reach(target_tree, c_to, r_to)
+        r_f = front_reach(tree_f, c_to, r_to)
+        miss = np.abs(r_f - r_t)
+        entry[side] = {"area_target_mm2": round(front_area(r_t), 1), "area_mm2": round(front_area(r_f), 1),
+                       "miss_mm_median": round(float(np.median(miss)) * 10, 2), "miss_mm_max": round(float(miss.max()) * 10, 2)}
+        if round_ == FRONT_ROUNDS:
+            continue
+        r_t_s = smooth_circular(r_t, 1)
+        r_f_s = smooth_circular(r_f, 1)
+        d = cur_pts - c_to
+        rho = np.linalg.norm(d, axis=1)
+        plane = d[:, [0, 2]]
+        s_ = np.linalg.norm(plane, axis=1)
+        th = np.mod(np.arctan2(plane[:, 1], plane[:, 0]), 2 * math.pi)
+        kb = np.minimum((th / (2 * math.pi) * FRONT_BINS).astype(int), FRONT_BINS - 1)
+        edge = r_f_s[kb]
+        fade = np.clip((edge + 0.5 - s_) / 0.4, 0, 1)
+        lid = (rho < r_to + 0.8) & (d[:, 1] < 0) & (np.linalg.norm(cur_pts - eye_to["r" if side == "l" else "l"][0], axis=1) > rho)
+        w = fade * lid
+        s_new = s_ + (r_t_s[kb] - edge) * w
+        scale = np.where(s_ > 1e-6, s_new / np.maximum(s_, 1e-6), 1.0)
+        p_new = plane * scale[:, None]
+        y_new = -np.sqrt(np.maximum(rho ** 2 - (p_new ** 2).sum(1), 0.0))
+        place = c_to + np.stack([p_new[:, 0], y_new, p_new[:, 1]], 1)
+        take = w > w_front
+        wanted_f[take] = place[take]
+        w_front = np.maximum(w_front, w)
+    report["front"].append(entry)
+    print("FRONT", entry, flush=True)
+    if round_ == FRONT_ROUNDS:
+        break
+    keep_w = np.where(w_front > 0, 0.0, 1.0 - 0.98 * near_lid) + np.where(ring & (w_front == 0), 1.0, 0.0)
+    weight = FRONT_WEIGHT * w_front + keep_w
+    target_disp = np.where(w_front[:, None] > 0, wanted_f - s0, cur_pts - s0)
+    disp, iters = solve(weight, target_disp, FRONT_LAM, disp)
+final = s0 + disp
+f1 = np.cross(final[tri[:, 1]] - final[tri[:, 0]], final[tri[:, 2]] - final[tri[:, 0]])
+turn = (f0 * f1).sum(1) / (np.linalg.norm(f0, axis=1) * np.linalg.norm(f1, axis=1) + 1e-12)
+report["folded_triangles_after_front"] = int((turn < 0).sum())
+report["move_outside_eyes_cm_max_after_front"] = round(float(np.linalg.norm(final - cur, axis=1)[(lid_w == 0) & (near_lid == 0)].max()), 4)
+folded = np.where(turn < 0)[0]
+at = []
+for t_ in folded:
+    c_ = final[tri[t_]].mean(0)
+    side = "l" if c_[0] > 0 else "r"
+    d_ = c_ - eye_to[side][0]
+    n_ = f1[t_] / (np.linalg.norm(f1[t_]) + 1e-12)
+    at.append([side, *np.round(d_ * 10, 1).tolist(), round(float(np.linalg.norm(d_) * 10 - eye_to[side][1] * 10), 1), round(float(-n_[1]), 2)])
+report["folded_after_front_at_mm"] = at
+print("FRONT folded", report["folded_triangles_after_front"], flush=True)
 
 set_coords(skin, final[node_of])
 export = dict(use_selection=True, apply_scale_options="FBX_SCALE_UNITS", object_types={"MESH"}, mesh_smooth_type="FACE",

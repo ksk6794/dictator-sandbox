@@ -349,6 +349,20 @@ def face_texture_type(name):
     raise RuntimeError(f"no face texture type {name}: {[m for m in dir(enum) if m.isupper()]}")
 
 
+def body_texture_type(name):
+    enum = None
+    for candidate in ("BodyTextureType", "EBodyTextureType", "MetaHumanBodyTextureType"):
+        enum = getattr(unreal, candidate, None)
+        if enum:
+            break
+    if enum is None:
+        raise RuntimeError(f"no body texture type enum: {[n for n in dir(unreal) if 'TextureType' in n]}")
+    for member in dir(enum):
+        if member.upper() == name.upper():
+            return getattr(enum, member)
+    raise RuntimeError(f"no body texture type {name}: {[m for m in dir(enum) if m.isupper()]}")
+
+
 def step_skin():
     if not SKIN_DIR:
         raise RuntimeError("SANDBOX_MH_SKIN_DIR is not set")
@@ -377,6 +391,16 @@ def step_skin():
     soft = overrides.get_editor_property("texture_overrides")
     face = {face_texture_type(kind): texture for kind, texture in textures.items()}
     soft.set_editor_property("face", face)
+    # The body's colour, when head_bake.py wrote one (tone=delivery): the body brought to the face's tone.
+    body_path = os.path.join(SKIN_DIR, "T_Body_BC.png")
+    body = {}
+    if os.path.exists(body_path):
+        texture = unreal.load_asset(import_files([body_path], folder)[0])
+        texture.set_editor_property("srgb", True)
+        texture.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_CHARACTER)
+        unreal.EditorAssetLibrary.save_loaded_asset(texture, only_if_is_dirty=False)
+        body = {body_texture_type("Body_Basecolor"): texture}
+    soft.set_editor_property("body", body)
     overrides.set_editor_property("texture_overrides", soft)
     overrides.set_editor_property("enable_texture_overrides", True)
     settings.set_editor_property("texture_material_overrides", overrides)
@@ -390,7 +414,8 @@ def step_skin():
     unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
     after = ch.get_editor_property("skin_settings").get_editor_property("texture_material_overrides")
     out["skin_overrides"] = {"enabled": bool(after.get_editor_property("enable_texture_overrides")),
-                             "face": {str(k): str(v) for k, v in after.get_editor_property("texture_overrides").get_editor_property("face").items()}}
+                             "face": {str(k): str(v) for k, v in after.get_editor_property("texture_overrides").get_editor_property("face").items()},
+                             "body": {str(k): str(v) for k, v in after.get_editor_property("texture_overrides").get_editor_property("body").items()}}
     return json.dumps(out["skin_overrides"])
 
 

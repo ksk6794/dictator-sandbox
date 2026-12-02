@@ -12311,6 +12311,27 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   most) and draws the ring round them, 2.5 mm to 2.2 cm off the eyeball, onto the freelancer's skin again (0.5 mm in the median);
   then `-Steps template,unrig,export -WrapDir ...\wrap_lids`, the rig, the bake and the build again. The skin's gains moved by
   less than 0.01. Pictures: `Saved\Films\head_owner\eyes_*.png`.
+- **More like the delivery, after the owner's look** ("more likeness to the freelancer's model: the features, the wrinkles, the
+  eyes' cut"). Measured first against the delivery in clay, the same light and its own normal map on each
+  (`Tools\python\head_likeness.py`): the form is the delivery's (the width at every centimetre of height within 0.2 cm but the ears,
+  lowered on purpose); what differed was the build, the map and the lids. Four changes, on the copy only:
+  - the build at HIGH (`Tools\metahuman.ps1 -Quality HIGH`): the face at LOD 1, 12227 skin vertices for 2656, its normal at 4096
+    (CINEMATIC builds the same);
+  - the delivery's whole normal map (`head_bake.py normal_texels=0`: the broad part keeps its wrinkles and folds; the MetaHuman's
+    fine detail only where the delivery has none);
+  - the delivery's own tone (`tone=delivery`): its hue kept and its lightness halfway to the MetaHuman's in the log
+    (`tone_light=0.5`; whole, it is three times the MetaHuman's albedo and white under the engine's light), and the body's colour
+    brought to it (`T_Body_BC.png`, set by `-Steps skin` as the body's texture override) by the gain measured in the band where the
+    face's skin ends (1.41, 1.44, 2.20 in linear): taken over the whole face the gain made the neck lilac, and the local ratio of
+    `tone=metahuman`, filled out past the skin, made it white. The colour's cell pattern, as of a reptile's skin, with light baked
+    in, softened (`colour_detail=0.4`: of the colour finer than some 3 mm, that share);
+  - the eyes' cut as the front sees it. The opening matched about the eyeball's centre (0.5 degrees) was 125 mm2 from the front
+    against the delivery's 105, the upper lid 1 mm higher and the inner corner blunt: the MetaHuman's lid edge is thick and stands
+    off the eyeball. `head_lids.py` now makes the reach of the opening seen from the front the target's in 144 directions (six rounds
+    of a smooth solve, weight 15, bending 0.012; 1 folded triangle, 3 before): built, 103 mm2, the overlap with the delivery's 0.88
+    for 0.79; the inner corner's tip still about 1 mm short.
+  Then the rig again, the bake, the build. Pictures: `Saved\Films\head_owner_v2` (the films, today's face over the new one, and the
+  clay pairs, the delivery on the left). Nothing switched.
 - **Not changed:** the groove over each temple is in the approved shape (the delivery's own clay picture has it); the build draws the
   face at LOD 3 with 2048 textures (`docs/pitfalls.md`).
 - The suite 310 of 311 with every hash of `d240_on`, `face_expressions` new; 69 unit tests. The pictures for the owner, today's face

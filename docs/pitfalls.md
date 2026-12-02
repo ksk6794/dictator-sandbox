@@ -1133,6 +1133,13 @@ into `CLAUDE.md` instead.
   the opening missed the head's by 15 degrees about the eyeball, and only the owner's eye on a close picture saw it. Measure the
   opening about the eyeball's centre on both meshes, and carry the MetaHuman's own lids onto the new eyeball
   (`Tools\python\head_lids.py`).
+- **The eye opening about the eyeball's centre is not the one the camera sees.** (2 December 2026.) The MetaHuman's lid edge is
+  thick and stands off the eyeball: matched to 0.5 degrees about the centre, the opening seen from the front was a fifth larger than
+  the delivery's, taller, with a blunt inner corner, and the face looked less like it. Measure the opening as the front sees it
+  (rays straight back, the eyeball before the skin) on both heads (`Tools\python\head_lids.py`, its front pass).
+- **A colour map made by a generator can carry a pattern that no normal map shows.** (2 December 2026.) The delivered head's
+  BaseColor (made with Meshy AI) has cells some 3 mm across, as of a reptile's skin, with light baked in; at 2048 and from afar
+  it reads as skin, close up as scales. Look at a close picture of the colour alone (`head_bake.py colour_detail` softens it).
 - **An FBX exported from the editor carries seams, LODs and the old normals.** Its skin's vertices are split at every UV seam (weld
   by position before any arithmetic over the surface), LOD 1 to 7 come in the same file (take `_LOD0` only), and an export of a
   fitted face carries the normals of the face it was made from: drawn with them the skin shows patches; clear them

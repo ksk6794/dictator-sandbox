@@ -1,6 +1,14 @@
 """Head replacement: the freelancer's skin textures baked onto the MetaHuman face's own UVs (Blender, background).
   blender -b --python Tools/python/head_bake.py -- <head_source.blend> <fitted face.fbx> <T_Head_Normal.png>
-      <Head_Neck_Mask.png> <mh BC.png> <mh N.png> <out dir> [size]
+      <Head_Neck_Mask.png> <mh BC.png> <mh N.png> <out dir> [size] [name=value ...]
+options: normal_texels=32 (of the delivery's normal only what is finer than that many texels at 4096; 0 the whole map),
+         tone=metahuman (the face's tone brought to the MetaHuman's) or tone=delivery (the delivery's own tone kept, and the
+         MetaHuman's colour where it shows on the face, and the body with body_bc=<T_Body_BC.png>, brought to it instead:
+         T_Body_BC.png is written, for metahuman-head.ps1 -Steps skin; its hue is the delivery's, its lightness
+         tone_light=0.5 of the way from the MetaHuman's to the delivery's in the log: the delivery's albedo is three times
+         the MetaHuman's, white under Unreal's light), brows=out (painted out) or brows=keep, colour_detail=1 (the share
+         of the delivery's colour finer than some 3 mm that is kept: its colour has a cell pattern, as of a reptile's
+         skin, with light baked in, that no normal map carries; 1 all of it)
 
 head_source.blend  the delivery's head with its ears moved as the wrap's target (Tools/python/head_prepare.py), its UVs and
                    its BaseColor; the normal map (DirectX, green down) is given apart, as the delivery's file, and so is
@@ -34,9 +42,17 @@ from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SOURCE, FACE, NORMAL, NECK_MASK, MH_BC, MH_N, OUT = [os.path.abspath(a) for a in argv[:7]]
-SIZE = int(argv[7]) if len(argv) > 7 else 4096
+extra = argv[7:]
+SIZE = int(extra.pop(0)) if extra and extra[0].isdigit() else 4096
+OPTIONS = {"normal_texels": "32", "tone": "metahuman", "brows": "out", "body_bc": "", "tone_light": "0.5", "colour_detail": "1"}
+for item in extra:
+    name, _, value = item.partition("=")
+    if name not in OPTIONS:
+        raise SystemExit(f"unknown option {name}: {sorted(OPTIONS)}")
+    OPTIONS[name] = value
+assert OPTIONS["tone"] in ("metahuman", "delivery") and OPTIONS["brows"] in ("out", "keep"), OPTIONS
 os.makedirs(OUT, exist_ok=True)
-report = {"source": SOURCE, "face": FACE, "size": SIZE}
+report = {"source": SOURCE, "face": FACE, "size": SIZE, "options": OPTIONS}
 
 # Where the delivery's skin is taken: within COVER_NEAR of its surface fully, none past COVER_FAR (metres), and only
 # where the two surfaces face the same way.
@@ -317,6 +333,14 @@ def fill_holes(image, known):
 # widened a little; painted with the skin round them (a fill from outside inward, coarse to fine) and the grain of the
 # delivery's own forehead just above (its pigment and pores, relative to its blur), and the MetaHuman's normal there.
 scale = SIZE / 4096
+COLOUR_DETAIL = float(OPTIONS["colour_detail"])
+if COLOUR_DETAIL < 1:
+    valid = (cover_tex > 0.99) & inside_uv
+    filled = fill_holes(bc, valid)
+    low_c = blur(filled, max(int(32 * scale), 1))
+    rel = np.clip(filled / np.maximum(low_c, 1e-4), 0.3, 3.0)
+    bc = np.where(valid[:, :, None], low_c * rel ** COLOUR_DETAIL, bc)
+    report["colour_detail"] = COLOUR_DETAIL
 raw_bc = bc.copy()
 lum_w = np.array([0.2126, 0.7152, 0.0722], np.float32)
 luminance = bc @ lum_w
@@ -335,16 +359,17 @@ grain = np.clip(above / np.maximum(blur(above, max(int(8 * scale), 1)), 1e-4), 0
 # Not where the forehead above is itself a brow (above an eyelid's crease).
 grain = np.where((np.roll(hair, -int(220 * scale), axis=0) < 0.05)[:, :, None], grain, 1.0)
 painted = low * grain
-bc = bc * (1 - hair[:, :, None]) + painted * hair[:, :, None]
-nrm = nrm * (1 - hair[:, :, None]) + mh_n * hair[:, :, None]
+if OPTIONS["brows"] == "out":
+    bc = bc * (1 - hair[:, :, None]) + painted * hair[:, :, None]
+    nrm = nrm * (1 - hair[:, :, None]) + mh_n * hair[:, :, None]
 report["brow_texels"] = int((hair > 0.5).sum())
 
 # The normal: of the delivery's map only what is finer than a few millimetres (pores, creases); what is broader is the
 # shape, which the mesh has, and the map's broad part (made from the reference picture) draws ridges the head does not
 # have (a groove over each temple). Where the delivery's map has little fine detail (the scalp) the MetaHuman's own
 # fine detail is added, and its colour's grain with it.
-NORMAL_DETAIL_TEXELS = 32
-r = max(int(NORMAL_DETAIL_TEXELS * scale), 1)
+NORMAL_DETAIL_TEXELS = int(OPTIONS["normal_texels"])
+r = max(int((NORMAL_DETAIL_TEXELS or 32) * scale), 1)
 d_xy = (nrm[:, :, :2] * 2 - 1) - blur(nrm[:, :, :2] * 2 - 1, r)
 m_xy = (mh_n[:, :, :2] * 2 - 1) - blur(mh_n[:, :, :2] * 2 - 1, r)
 energy = np.sqrt(blur((d_xy ** 2).sum(2), max(int(24 * scale), 1)))
@@ -352,7 +377,9 @@ mh_energy = np.sqrt(blur((m_xy ** 2).sum(2), max(int(24 * scale), 1)))
 plain = np.clip(1 - energy / np.maximum(0.6 * mh_energy, 1e-4), 0, 1)
 plain = blur(plain, max(int(16 * scale), 1))[:, :, None]
 report["plain_share"] = round(float(plain[cover_tex > 0.99].mean()), 3)
-xy = d_xy + plain * m_xy
+# With the whole map (normal_texels=0) the delivery's broad part stays and the MetaHuman's fine detail fills in only where
+# the delivery has none.
+xy = (nrm[:, :, :2] * 2 - 1 if NORMAL_DETAIL_TEXELS == 0 else d_xy) + plain * m_xy
 z = np.sqrt(np.clip(1 - (xy ** 2).sum(2, keepdims=True), 0.05, 1))
 nrm = np.concatenate([xy, z], 2) * 0.5 + 0.5
 mh_rel = mh_bc / np.maximum(blur(mh_bc, max(int(8 * scale), 1)), 1e-4)
@@ -368,7 +395,27 @@ gain = np.exp(np.log(mh_bc[skin] + eps).mean(0) - np.log(bc[skin] + eps).mean(0)
 report["gain_rgb"] = [round(float(g), 4) for g in gain]
 report["mean_before_srgb"] = [round(float(x), 4) for x in to_srgb(np.exp(np.log(bc[skin] + eps).mean(0)))]
 report["mean_mh_srgb"] = [round(float(x), 4) for x in to_srgb(np.exp(np.log(mh_bc[skin] + eps).mean(0)))]
-bc = bc * gain
+if OPTIONS["tone"] == "delivery":
+    # The other way round: the delivery's hue kept, its lightness brought part of the way to the MetaHuman's, and the
+    # MetaHuman's colour (where it shows on the face, and the body) brought to that.
+    lum = np.array([0.2126, 0.7152, 0.0722])
+    mean_d = np.exp(np.log(bc[skin] + eps).mean(0))
+    mean_m = np.exp(np.log(mh_bc[skin] + eps).mean(0))
+    share = float(OPTIONS["tone_light"])
+    k = float(np.exp(share * np.log(lum @ mean_d) + (1 - share) * np.log(lum @ mean_m)) / (lum @ mean_d))
+    bc = bc * k
+    # the gain from the band where the face's skin ends (the neck, the scalp's edge), where the two colours meet: the
+    # MetaHuman's hue there is not its face's mean
+    band = skin & (blur(skin.astype(np.float32), max(int(48 * scale), 2)) < 0.85)
+    report["band_texels"] = int(band.sum())
+    body_gain = np.exp(np.log(bc[band] + eps).mean(0) - np.log(mh_bc[band] + eps).mean(0))
+    mh_bc = mh_bc * body_gain
+    gain = 1 / body_gain
+    report["face_scale"] = round(k, 4)
+    report["body_gain_rgb"] = [round(float(g), 4) for g in body_gain]
+    report["mean_target_srgb"] = [round(float(x), 4) for x in to_srgb(mean_d * k)]
+else:
+    bc = bc * gain
 # What is left, over areas of a few centimetres (the face's island is some 40 cm across 4096 texels): most of it.
 # All of it near where the MetaHuman's own skin takes over (no seam), three quarters inside the face.
 TONE_SHARE = 0.75 + 0.25 * (1 - blur(skin.astype(np.float32), max(int(96 * scale), 2)))[:, :, None]
@@ -379,7 +426,10 @@ local_bc = blur(bc * w_tone[:, :, None], radius)
 ratio = np.clip((local_mh + 1e-5) / (local_bc + 1e-5), 0.5, 2.0) ** TONE_SHARE
 ratio = fill_holes(ratio, blur(w_tone, radius) > 0.3)
 report["local_ratio_p5_p95"] = [[round(float(np.percentile(ratio[skin][:, c], q)), 3) for q in (5, 95)] for c in range(3)]
-bc = bc * ratio
+if OPTIONS["tone"] != "delivery":
+    # (with tone=delivery the face keeps its own tone and the MetaHuman's colour, already brought to its mean, meets it
+    # through the blend below: the local ratio, filled out past the skin, would whiten the neck)
+    bc = bc * ratio
 
 # Blend: the delivery where it covers the face above the neck's seam, the MetaHuman's own elsewhere. The weight is
 # blurred a little so that the edge is no line.
@@ -405,6 +455,26 @@ def save(name, rgb, srgb):
 
 
 save("T_Face_BC", final_bc, True)
+if OPTIONS["tone"] == "delivery" and OPTIONS["body_bc"]:
+    body = bpy.data.images.load(os.path.abspath(OPTIONS["body_bc"]))
+    body.colorspace_settings.name = "sRGB"
+    bw, bh = body.size
+    raw = np.empty(bw * bh * 4, np.float32)
+    body.pixels.foreach_get(raw)
+    body_rgb = to_linear(raw.reshape(bh, bw, 4)[:, :, :3])
+    del raw
+    body_rgb = body_rgb / gain
+    report["body_clipped_share"] = round(float((body_rgb > 1).any(2).mean()), 4)
+    body_rgb = np.clip(body_rgb, 0, 1)
+    out_image = bpy.data.images.new("T_Body_BC", bw, bh, alpha=False)
+    out_image.colorspace_settings.name = "sRGB"
+    data = np.ones((bh, bw, 4), np.float32)
+    data[:, :, :3] = to_srgb(body_rgb)
+    out_image.pixels.foreach_set(data.ravel())
+    out_image.filepath_raw = os.path.join(OUT, "T_Body_BC.png")
+    out_image.file_format = "PNG"
+    out_image.save()
+    report["body_size"] = [bw, bh]
 save("T_Face_N", final_n, False)
 save("mask_weight", np.repeat(weight, 3, 2), False)
 save("mask_brow", np.stack([hair, brow_tex * 0.5, np.zeros_like(hair)], 2), False)
