@@ -58,6 +58,26 @@ SETS = {
     'l_t05_u15': ((1000, 10, 4, 0.5, 10, 0.1), 0, '%s,balance.clip_lead_touch_mps=0.5,balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1' % OWN),
     'l_t10_u15': ((1000, 10, 4, 0.5, 10, 0.1), 0, '%s,balance.clip_lead_touch_mps=1.0,balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1' % OWN),
     'l_t10_u15_k1500': ((1500, 15, 5, 0.5, 15, 0.1), 0, '%s,balance.clip_lead_touch_mps=1.0,balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1' % OWN),
+    # Decision 246: the legs' muscles under the walk's load (muscles.legs.*): stiffer, a higher cap, following the clip's own velocity.
+    'm_k1600': ((1000, 10, 4, 0.5, 10, 0.1), 0, '%s,muscles.legs.stiffness_nm_per_rad=1600,muscles.legs.max_torque_nm=500' % OWN),
+    'm_k3200': ((1000, 10, 4, 0.5, 10, 0.1), 0, '%s,muscles.legs.stiffness_nm_per_rad=3200,muscles.legs.max_torque_nm=800' % OWN),
+    'm_v1': ((1000, 10, 4, 0.5, 10, 0.1), 0, '%s,muscles.legs.pose_velocity_share=1' % OWN),
+    'm_k1600_v1': ((1000, 10, 4, 0.5, 10, 0.1), 0, '%s,muscles.legs.stiffness_nm_per_rad=1600,muscles.legs.max_torque_nm=500,muscles.legs.pose_velocity_share=1' % OWN),
+    'm_k3200_v1': ((1000, 10, 4, 0.5, 10, 0.1), 0, '%s,muscles.legs.stiffness_nm_per_rad=3200,muscles.legs.max_torque_nm=800,muscles.legs.pose_velocity_share=1' % OWN),
+    'm_k3200_v1_u1': ((1000, 10, 4, 1.0, 10, 0.1), 0, '%s,muscles.legs.stiffness_nm_per_rad=3200,muscles.legs.max_torque_nm=800,muscles.legs.pose_velocity_share=1' % OWN),
+    # Decision 246: led to the clip within a centimetre, so that what is seen is the recording (the start eased in, the feet the clip has down kept).
+    'n_k4000': ((4000, 40, 8, 2, 40, 0.1), 0, OWN),
+    'n_k8000': ((8000, 80, 12, 2, 80, 0.1), 0, OWN),
+    'n_k8000_v1': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',muscles.legs.pose_velocity_share=1'),
+    'n_k8000_d05': ((8000, 80, 12, 2, 80, 0.05), 0, OWN),
+    'n_k8000_b08': ((8000, 80, 12, 2, 80, 0.1), 0, 'balance.clip_lead_feet_own=1,balance.clip_lead_start_blend_s=0.8'),
+    'n_k8000_noown': ((8000, 80, 12, 2, 80, 0.1), 0, 'balance.clip_lead_start_blend_s=0.4'),
+    # And the weight shifted onto the standing foot before the first step (balance.clip_lead_unload_*).
+    'o_u15': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1'),
+    'o_u15_s12': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1,balance.clip_lead_shift_max_cm=12,balance.clip_lead_shift_cm_per_s=30'),
+    'o_u05': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',balance.clip_lead_unload_share=0.05,balance.clip_lead_unload_first=1,balance.clip_lead_shift_max_cm=12,balance.clip_lead_shift_cm_per_s=30'),
+    'o_u15_v1': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1,muscles.legs.pose_velocity_share=1'),
+    'o_u15_all': ((8000, 80, 12, 2, 80, 0.1), 0, OWN + ',balance.clip_lead_unload_share=0.15'),
 }
 
 

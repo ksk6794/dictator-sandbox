@@ -2120,9 +2120,24 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 				FTransform L, R, P;
 				if (Clip->ReachedBodyAt(Tuning.Rig.FootLeft, At, L) && Clip->ReachedBodyAt(Tuning.Rig.FootRight, At, R) && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, At, P))
 				{
-					UE_LOG(LogSandbox, Display, TEXT("Body controller: clip at %.2f s: left foot (%.1f, %.1f, %.1f), right foot (%.1f, %.1f, %.1f), pelvis (%.1f, %.1f, %.1f)"), At,
+					// (Decision 246, read only: each foot's tilt from how the body's own foot is turned now, standing flat: the angle of the
+					// foot's turn about a level axis, degrees, + toe up. The clip's frame turns about the vertical only.)
+					double Tilt[2] = { 0.0, 0.0 };
+					for (int32 Side = 0; Side < 2; ++Side)
+					{
+						const FBodyInstance* Own = BodyFeet[Side];
+						const FQuat Clipped = Turn * (Side == 0 ? L : R).GetRotation();
+						const FQuat Delta = Clipped * Own->GetUnrealWorldTransform().GetRotation().Inverse();
+						FQuat Level;
+						FQuat Twist;
+						Delta.ToSwingTwist(FVector::UpVector, Level, Twist);
+						// (The body faces +y.)
+						const FVector Moved = Level.RotateVector(FVector::YAxisVector);
+						Tilt[Side] = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Moved.Z, -1.0, 1.0)));
+					}
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: clip at %.2f s: left foot (%.1f, %.1f, %.1f), right foot (%.1f, %.1f, %.1f), pelvis (%.1f, %.1f, %.1f); tilts %+.1f and %+.1f"), At,
 						L.GetLocation().X, L.GetLocation().Y, L.GetLocation().Z, R.GetLocation().X, R.GetLocation().Y, R.GetLocation().Z,
-						P.GetLocation().X, P.GetLocation().Y, P.GetLocation().Z);
+						P.GetLocation().X, P.GetLocation().Y, P.GetLocation().Z, Tilt[0], Tilt[1]);
 				}
 			}
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip leads the body, laid at its feet turned by %.1f degrees and scaled by %.3f, up to %.2f of the carry"),

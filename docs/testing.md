@@ -12246,3 +12246,20 @@ and glides as before (the upward cap is what matters). Tried and left: the assis
 the first step's slide 0.4 cm, but the later steps slid 10 and 24 cm as the walk came later); a foot held from when it touches
 (`clip_lead_touch_mps`: no change). In the first step the knees bend and the trunk leans: the relaxed clip's own pelvis comes down
 8 cm there. Nothing switched on; the suite 309 of 310 with every hash of `d240_on`, 69 unit tests.
+
+**Decision 246, the owner's no to the walk on tiptoe, and the walk led to the clip within a centimetre** (16:44 to 17:20; measures
+`docs/recon/r4/foot_pitch.py` and `lead_error.py`, sets `m_*`, `n_*`, `o_*` of `docs/recon/r4/clip_firm.py`, films
+`docs/recon/r4/films_exact.json`, page `docs/recon/r4/build_exact_page.py`, https://claude.ai/artifact/5GMCNC6zvZYNPNbniquxzJ). The
+led run's feet under load stood on the toe: tilted toe down 25 to 57 degrees from 3.5 to 4.8 s, the right one up to 940 N on it (on
+the toe in 43% of its loaded frames; the walk of decision 243, 81%). The clip's own feet, read by a log line of the clip's tilts at
+the lead's start: the loaded foot flat (within 10 degrees), the heel's strike toe up 25 to 38, the push off toe down 50 to 77, as a
+person's; so the legs, led loosely, did not hold the clip's pose under the weight. Stiffer legs (`muscles.legs.*` 1600 to 3200 N*m/rad,
+following the clip's velocity) take the toe off (2 to 6%) and bring the slide back (30 to 67 cm). Led to the clip at 8000 N/m and
+80 N*m/rad per kg (12 weights, 2 upward): the pelvis 0.8 cm from the clip's on average, the feet 2 to 3 cm, the slide 2 cm but for
+the left foot of the first step, dragged 40 to 60 cm under load (the clip lifts it 3 cm with the pelvis 1 cm toward the other foot:
+a person's weight leaves it by momentum the clip does not hold); with the weight moved onto the standing foot first
+(`clip_lead_unload_share` 0.15, `clip_lead_unload_first` 1) and the legs following the clip's velocity (`o_u15_v1`): the pelvis 0.7 cm,
+the feet 1.4 and 2.4 cm, the slide 14 and 6 cm in all (9 cm once at the first landing), on the toe 18% and 6% of the loaded frames
+(push offs), the body over its feet at the end (the anchor glides 1 cm). The price, measured: the feet bore under half the weight
+for 52 cm of the pelvis's 127, the world's mean 2.7 body weights along the floor while led (17 at the most). Nothing switched on; the
+suite 309 of 310 with every hash of `d240_on`.

@@ -1,0 +1,11 @@
+{"out": "Saved/Recon/r4/films", "pairs": [
+ {"name": "r4_exact_side", "file": "Saved/Recon/r4/clipfirm8/l_t05.json", "file_b": "Saved/Recon/r4/clipfirm11/o_u15_v1.json",
+  "around": 2.9, "span": 3.8, "every": 0.033, "camera": "380,90,115;0,90,80",
+  "label_a": "ОТКЛОНЕНО (246)", "label_b": "ТОЧНО ПО ЗАПИСИ", "crop": "800:720:240:0"},
+ {"name": "r4_exact_legs", "file": "Saved/Recon/r4/clipfirm8/l_t05.json", "file_b": "Saved/Recon/r4/clipfirm11/o_u15_v1.json",
+  "around": 2.9, "span": 3.8, "every": 0.033, "camera": "300,120,60;0,120,40",
+  "label_a": "ОТКЛОНЕНО (246)", "label_b": "ТОЧНО ПО ЗАПИСИ", "crop": "800:720:240:0"},
+ {"name": "r4_exact_quarter", "file": "Saved/Recon/r4/clipfirm8/l_t05.json", "file_b": "Saved/Recon/r4/clipfirm11/o_u15_v1.json",
+  "around": 2.9, "span": 3.8, "every": 0.033, "camera": "260,330,140;0,90,85",
+  "label_a": "ОТКЛОНЕНО (246)", "label_b": "ТОЧНО ПО ЗАПИСИ", "crop": "800:720:240:0"}
+]}
