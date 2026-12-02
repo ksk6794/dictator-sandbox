@@ -4163,6 +4163,9 @@ void UScenarioRunnerSubsystem::Finish()
 		// The fastest a thing came at each lower leg (the kick's speed as the leg met it; read only).
 		ControlJson->SetNumberField(TEXT("leg_comes_left_mps"), Controller->GetLegComesMaxMps(0));
 		ControlJson->SetNumberField(TEXT("leg_comes_right_mps"), Controller->GetLegComesMaxMps(1));
+		// The fastest a thing came at the head of the upright body (read only), and the knockdowns by that speed (reactions.knockdown_head_from_mps).
+		ControlJson->SetNumberField(TEXT("head_comes_upright_mps"), Controller->GetHeadComesMaxMps());
+		ControlJson->SetNumberField(TEXT("knockdowns_by_speed"), Controller->GetKnockdownBySpeedCount());
 		ControlJson->SetNumberField(TEXT("lying_flinches"), Controller->GetLyingFlinchCount());
 		// C47: every blow and push of the scenario, with how far the struck body went in the 0.2 s after it began.
 		{

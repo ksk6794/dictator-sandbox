@@ -8975,6 +8975,23 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					LegComesMaxMps[Side] = FMath::Max(LegComesMaxMps[Side], Mps);
 				}
 			}
+			// A knockdown by speed (reactions.knockdown_head_from_mps): how fast the thing came at the head, as at a lower leg above (read in
+			// every run, control.head_comes_upright_mps).
+			if (FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Neck)
+			{
+				const double Mps = ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
+				if (ElapsedS - HeadComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - HeadComesStartS > Tuning.Thresholds.FlinchWindowS)
+				{
+					HeadComesMps = 0.0;
+					HeadComesStartS = ElapsedS;
+				}
+				HeadComesMps = FMath::Max(HeadComesMps, Mps);
+				HeadComesS = ElapsedS;
+				if (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger)
+				{
+					HeadComesMaxMps = FMath::Max(HeadComesMaxMps, Mps);
+				}
+			}
 		}
 	}
 	ContactImpulseNs += ImpulseNs.Size();
@@ -9548,10 +9565,16 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				StartCover(ECoverPlace::Head, HeadHitNs, FrameBone, UnjudgedNs);
 			}
 			const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
-			if (Reactions.KnockdownHeadNs > 0.0 && !bHeadFelled && bUpright && HeadHitNs >= Reactions.KnockdownHeadNs)
+			// (Or by how fast the thing came at the head, reactions.knockdown_head_from_mps: a fist's sum on the head does not grow with its
+			// speed. A blow, not a touch: at least a flinch's sum.)
+			const bool bFelledBySum = Reactions.KnockdownHeadNs > 0.0 && HeadHitNs >= Reactions.KnockdownHeadNs;
+			const bool bFelledBySpeed = Reactions.KnockdownHeadFromMps > 0.0 && ElapsedS - HeadComesS <= Tuning.Thresholds.FlinchWindowS &&
+				HeadComesMps >= Reactions.KnockdownHeadFromMps && HeadHitNs >= Tuning.Thresholds.FlinchImpulseNs;
+			if ((bFelledBySum || bFelledBySpeed) && !bHeadFelled && bUpright)
 			{
 				bHeadFelled = true;
 				++Knockdowns;
+				KnockdownsBySpeed += bFelledBySum ? 0 : 1;
 				KnockdownFallS = ElapsedS;
 				// (A run begun at the sign is under way already: the knockdown is left as it is from now on, fall.plain_falls.)
 				if (FallRun.bActive && Tuning.FallAim.PlainFalls > 0.5)
@@ -9559,7 +9582,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					// (The turn and the head's raise ease out over their own time: TurnSide is kept, the second reading.)
 					FallRun.bPlainFall = true;
 				}
-				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head"), HeadHitNs));
+				EnterState(ESandboxBodyState::Falling, bFelledBySum ? FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head"), HeadHitNs)
+					: FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head at %.1f m/s"), HeadHitNs, HeadComesMps));
 				// L3, C44 (behaviour.knockdown_face): once it lies it takes its face in both palms.
 				if (Tuning.Behaviour.KnockdownFace > 0.5 && Tuning.Behaviour.PalmHold > 0.5)
 				{

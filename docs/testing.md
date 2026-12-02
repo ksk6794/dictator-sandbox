@@ -12118,3 +12118,25 @@ one hand 148 of 150 (39 at the first attempt), pressed by 300 N 147 (107). The s
 shin at 4 m/s, its fall gaining 47.4 J for 40 (39.4 before); of 15 nearby kicks (the pace 0.9 to 1.1, 2 cm up or down) 3 fall today, one
 of them gaining 46.6 J, and 4 with the switch, two over 40: the falls' known gain after a stumble (the falls' part), not the neck's.
 Baseline `d238_on`.
+
+**Decision 239, the knockdown by the fist's speed, built at 0** (11:55 to 12:10; `docs/recon/w8/punch_speed.py`, sweep `Saved\Sweeps\w8_punchspeed`,
+the suite `Saved\Suites\kd8`, films `docs/recon/w8/films_punch.json`, page `docs/recon/w8/build_punch_page.py`). `reactions.knockdown_head_from_mps`
+(0 off): a hit on the head of an upright body knocks it down when the thing came at the head this fast or faster, as the leg's speed is read for
+decision 231, and brought at least a flinch's sum; `control.head_comes_upright_mps` and `control.knockdowns_by_speed` read it in every run. At 0
+the suite 309 of 310 with every hash of `d238_on`. In the suite the fist reaches an upright head at 8.33 m/s in `strike_punch_head`, 8.12 in
+`effector_hit_head` and `palm_hit_head_stands` (both stand today), slaps at 6.25 to 6.72, the rest at 3.9 or slower. 42 punches (from the side
+as `strike_punch_head`, from the front as `effector_hit_head`; the path at 5 to 11 m/s; the fist as is, 3 cm lower and higher), knocked down of
+21 a way:
+
+| Setting | From the side | From the front |
+| --- | --- | --- |
+| today | 15 | 0 |
+| 7 m/s | 19 | 6 |
+| 8 m/s | 18 | 4 |
+| 9 m/s | 17 | 3 |
+
+At 8 m/s every punch that reached the head at 8 or faster fell and every one at 7.5 or slower did as today. Today a slow punch from the side
+(the path 5 m/s, the fist at the head 3.6 to 5.0) knocks down by its sum, 40 to 47 N*s, since the scripted fist pushes on through the head;
+from the front no punch does, even 11.6 m/s (24 to 31 N*s). From the front at 9 and 11 m/s the fist does not keep up with its path and reaches
+the face at 4 to 6 m/s. With 8 m/s the suite fails `effector_hit_head` and `palm_hit_head_stands` (knocked down at 8.12 m/s): moderate punches
+to move to 7 m/s if the owner takes the threshold.

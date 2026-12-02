@@ -528,6 +528,7 @@ namespace
 		Visitor(FString(TEXT("reactions.sweep_fell_from_ns")), Tuning.Reactions.SweepFellFromNs);
 		Visitor(FString(TEXT("reactions.sweep_load_share")), Tuning.Reactions.SweepLoadShare);
 		Visitor(FString(TEXT("reactions.sweep_fell_from_mps")), Tuning.Reactions.SweepFellFromMps);
+		Visitor(FString(TEXT("reactions.knockdown_head_from_mps")), Tuning.Reactions.KnockdownHeadFromMps);
 		Visitor(FString(TEXT("reactions.head_steady_damping")), Tuning.Reactions.HeadSteadyDamping);
 		Visitor(FString(TEXT("reactions.head_steady_after_hit_s")), Tuning.Reactions.HeadSteadyAfterHitS);
 		Visitor(FString(TEXT("reactions.second_blow_within_s")), Tuning.Reactions.SecondBlowWithinS);
@@ -1732,6 +1733,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Reactions.SweepFellFromNs, 1000.0, TEXT("reactions"), TEXT("sweep_fell_from_ns"), OutError) ||
 		!CheckRange(Reactions.SweepLoadShare, 1.0, TEXT("reactions"), TEXT("sweep_load_share"), OutError) ||
 		!CheckRange(Reactions.SweepFellFromMps, 50.0, TEXT("reactions"), TEXT("sweep_fell_from_mps"), OutError) ||
+		!CheckRange(Reactions.KnockdownHeadFromMps, 50.0, TEXT("reactions"), TEXT("knockdown_head_from_mps"), OutError) ||
 		!CheckRange(Reactions.HeadSteadyDamping, 20.0, TEXT("reactions"), TEXT("head_steady_damping"), OutError) ||
 		!CheckRange(Reactions.HeadSteadyAfterHitS, 10.0, TEXT("reactions"), TEXT("head_steady_after_hit_s"), OutError) ||
 		!CheckRange(Reactions.SecondBlowWithinS, 10.0, TEXT("reactions"), TEXT("second_blow_within_s"), OutError))

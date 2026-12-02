@@ -1,0 +1,14 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w9_punch_side", "file": "Saved/Recon/w8/punch_speed/punch_side_v07_z+3.json", "file_b": "Saved/Recon/w8/punch_speed/punch_side_v09_z+3.json",
+  "around": 2.95, "span": 3.0, "every": 0.033, "camera": "190,140,140;0,-20,95",
+  "tune_a": "reactions.knockdown_head_from_mps=8", "tune_b": "reactions.knockdown_head_from_mps=8",
+  "label_a": "СБОКУ 7 М/С", "label_b": "СБОКУ 9 М/С", "crop": "800:720:240:0"},
+ {"name": "w9_punch_front", "file": "Saved/Recon/w8/punch_speed/punch_front_v07_z+0.json", "file_b": "Saved/Recon/w8/punch_speed/punch_front_v10_z+0.json",
+  "around": 2.95, "span": 3.0, "every": 0.033, "camera": "190,140,140;0,-20,95",
+  "tune_a": "reactions.knockdown_head_from_mps=8", "tune_b": "reactions.knockdown_head_from_mps=8",
+  "label_a": "СПЕРЕДИ 7 М/С", "label_b": "СПЕРЕДИ 10 М/С", "crop": "800:720:240:0"},
+ {"name": "w9_punch_today", "file": "Saved/Recon/w8/punch_speed/punch_side_v09_z+3.json",
+  "around": 2.95, "span": 3.0, "every": 0.033, "camera": "190,140,140;0,-20,95",
+  "tune_b": "reactions.knockdown_head_from_mps=8",
+  "label_a": "СЕЙЧАС 9 М/С", "label_b": "ПО СКОРОСТИ 9 М/С", "crop": "800:720:240:0"}
+]}

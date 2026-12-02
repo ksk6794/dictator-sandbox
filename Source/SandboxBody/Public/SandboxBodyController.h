@@ -911,6 +911,9 @@ public:
 	int32 GetSweepFellCount() const { return SweepFells; }
 	/** The fastest a thing came at each lower leg in the run (read only; with reactions.hit_by_speed, which sees things come), m/s. */
 	double GetLegComesMaxMps(int32 Side) const { return Side == 0 || Side == 1 ? LegComesMaxMps[Side] : 0.0; }
+	/** The fastest a thing came at the head of an upright body in the run, m/s, and the knockdowns by that speed (reactions.knockdown_head_from_mps). */
+	double GetHeadComesMaxMps() const { return HeadComesMaxMps; }
+	int32 GetKnockdownBySpeedCount() const { return KnockdownsBySpeed; }
 	/** L4, on the floor (reactions.lying_flinch): hits that a lying body felt as a flinch. */
 	int32 GetLyingFlinchCount() const { return LyingFlinches; }
 	double GetMaxHeadHitNs() const { return MaxHeadHitNs; }
@@ -2694,6 +2697,12 @@ private:
 	double LegComesS[2] = { -1.0e9, -1.0e9 };
 	double LegComesStartS[2] = { -1.0e9, -1.0e9 };
 	double LegComesMaxMps[2] = { 0.0, 0.0 };
+	/** A knockdown by speed (reactions.knockdown_head_from_mps): the fastest a thing came at the head within one blow, m/s, and when; the run's largest while upright. */
+	double HeadComesMps = 0.0;
+	double HeadComesS = -1.0e9;
+	double HeadComesStartS = -1.0e9;
+	double HeadComesMaxMps = 0.0;
+	int32 KnockdownsBySpeed = 0;
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */

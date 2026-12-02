@@ -731,6 +731,14 @@ struct FSandboxReactionTuning
 	 */
 	double SweepFellFromMps = 0.0;
 	/**
+	 * A knockdown by the fist's speed (the owner's yes of 2 December 2026, after decision 238: a punch at the head knocked the body down
+	 * only where it landed exactly, 9 m/s at one spot and not 10 m/s, since the sum a fist brings onto the head does not grow with its
+	 * speed, as the foot's did not on the leg before decision 231): a hit on the head of an upright body knocks it down, as
+	 * knockdown_head_ns does, when the thing came at the head this fast or faster (along the push it gives, as reactions.hit_by_speed
+	 * judges a hit, which it needs) and brought at least a flinch's sum. 0: never by this rule. m/s.
+	 */
+	double KnockdownHeadFromMps = 0.0;
+	/**
 	 * The head held steady while upright (the owner on decision 229's film 7, 2 December 2026: "the head wobbles a lot" in a calm step
 	 * to the side): the head swung on its two joints as on a loose spring, the chest itself turning little (decision 234). While the body
 	 * is upright, not getting up, not braced and not struck within head_steady_after_hit_s, the neck's damping is this many times its

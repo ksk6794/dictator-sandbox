@@ -1,0 +1,61 @@
+[
+  {
+    "around": 2.95,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "190,140,140;0,-20,95",
+    "tag": "w9_punch_side_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/w8/punch_speed/punch_side_v07_z+3.json",
+    "video": true,
+    "tune": "reactions.knockdown_head_from_mps=8"
+  },
+  {
+    "around": 2.95,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "190,140,140;0,-20,95",
+    "tag": "w9_punch_side_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/w8/punch_speed/punch_side_v09_z+3.json",
+    "video": true,
+    "tune": "reactions.knockdown_head_from_mps=8"
+  },
+  {
+    "around": 2.95,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "190,140,140;0,-20,95",
+    "tag": "w9_punch_front_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/w8/punch_speed/punch_front_v07_z+0.json",
+    "video": true,
+    "tune": "reactions.knockdown_head_from_mps=8"
+  },
+  {
+    "around": 2.95,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "190,140,140;0,-20,95",
+    "tag": "w9_punch_front_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/w8/punch_speed/punch_front_v10_z+0.json",
+    "video": true,
+    "tune": "reactions.knockdown_head_from_mps=8"
+  },
+  {
+    "around": 2.95,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "190,140,140;0,-20,95",
+    "tag": "w9_punch_today_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/w8/punch_speed/punch_side_v09_z+3.json",
+    "video": true
+  },
+  {
+    "around": 2.95,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "190,140,140;0,-20,95",
+    "tag": "w9_punch_today_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/w8/punch_speed/punch_side_v09_z+3.json",
+    "video": true,
+    "tune": "reactions.knockdown_head_from_mps=8"
+  }
+]

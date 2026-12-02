@@ -528,6 +528,7 @@
     "sweep_fell_from_ns": 0,
     "sweep_load_share": 0.3,
     "sweep_fell_from_mps": 5,
+    "knockdown_head_from_mps": 0,
     "head_steady_damping": 4,
     "head_steady_after_hit_s": 1.0,
     "second_blow_within_s": 0
