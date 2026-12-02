@@ -131,7 +131,7 @@ bool FSandboxTargetRecording::Load(const FString& FilePath, FSandboxTargetRecord
 		FString Name;
 		if (!Value.IsValid() || !Value->TryGetString(Name) || !SandboxEffectors::IsKnown(FName(*Name)) || Read.Effectors.Contains(FName(*Name)))
 		{
-			return Fail(FString::Printf(TEXT("'%s' in 'effectors' is not an effector (hand_left, hand_right), or is named twice"), *Name));
+			return Fail(FString::Printf(TEXT("'%s' in 'effectors' is not an effector (hand_left, hand_right, foot_left, foot_right, body), or is named twice"), *Name));
 		}
 		Read.Effectors.Add(FName(*Name));
 	}

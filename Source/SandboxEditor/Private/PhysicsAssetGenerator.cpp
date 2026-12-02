@@ -11,6 +11,7 @@
 #include "PhysicsEngine/PhysicsConstraintTemplate.h"
 #include "PhysicsEngine/SkeletalBodySetup.h"
 #include "ReferenceSkeleton.h"
+#include "SandboxCore.h"
 #include "UObject/Package.h"
 #include "UObject/SavePackage.h"
 
@@ -319,7 +320,7 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 			for (const FKSphereElem& Elem : Body->AggGeom.SphereElems) { Add(TEXT("sphere"), Elem.GetTransform(), FString::Printf(TEXT("r %.2f"), Elem.Radius)); }
 			for (const FKSphylElem& Elem : Body->AggGeom.SphylElems) { Add(TEXT("capsule"), Elem.GetTransform(), FString::Printf(TEXT("r %.2f length %.2f"), Elem.Radius, Elem.Length)); }
 			for (const FKBoxElem& Elem : Body->AggGeom.BoxElems) { Add(TEXT("box"), Elem.GetTransform(), FString::Printf(TEXT("%.2f x %.2f x %.2f"), Elem.X, Elem.Y, Elem.Z)); }
-			UE_LOG(LogTemp, Display, TEXT("Physics asset '%s': body '%s' at (%.2f, %.2f, %.2f), %d other shapes:%s"), *Spec.Name, *BodySpec.Bone.ToString(),
+			UE_LOG(LogSandbox, Display, TEXT("Physics asset '%s': body '%s' at (%.2f, %.2f, %.2f), %d other shapes:%s"), *Spec.Name, *BodySpec.Bone.ToString(),
 				BodyBone.GetLocation().X, BodyBone.GetLocation().Y, BodyBone.GetLocation().Z, Body->AggGeom.TaperedCapsuleElems.Num() + Body->AggGeom.ConvexElems.Num(), *Shapes);
 		}
 
@@ -387,7 +388,7 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 				OutError = FString::Printf(TEXT("Body '%s': a body with 'weighs_as' may not have both tapered capsules and convex shapes"), *BodySpec.Bone.ToString());
 				return nullptr;
 			}
-			UE_LOG(LogTemp, Display, TEXT("Physics asset '%s': body '%s' weighs as %d template shape(s) that collide with nothing"), *Spec.Name, *BodySpec.Bone.ToString(), Weight.GetElementCount());
+			UE_LOG(LogSandbox, Display, TEXT("Physics asset '%s': body '%s' weighs as %d template shape(s) that collide with nothing"), *Spec.Name, *BodySpec.Bone.ToString(), Weight.GetElementCount());
 			Body->AggGeom.SphereElems.Append(Weight.SphereElems);
 			Body->AggGeom.BoxElems.Append(Weight.BoxElems);
 			Body->AggGeom.SphylElems.Append(Weight.SphylElems);
@@ -534,7 +535,7 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 					continue;
 				}
 				const FVector Depth = Bounds[A].Overlap(Bounds[B]).GetSize();
-				UE_LOG(LogTemp, Display, TEXT("Physics asset '%s': colliding bodies '%s' and '%s' have bounds that overlap by %.1f cm in the reference pose"),
+				UE_LOG(LogSandbox, Display, TEXT("Physics asset '%s': colliding bodies '%s' and '%s' have bounds that overlap by %.1f cm in the reference pose"),
 					*Spec.Name, *Asset->SkeletalBodySetups[A]->BoneName.ToString(), *Asset->SkeletalBodySetups[B]->BoneName.ToString(), Depth.GetMin());
 			}
 		}

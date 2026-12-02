@@ -245,7 +245,7 @@ namespace
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Values)->Values)
 			{
 				double Value = 0.0;
-				if (!Entry.Value.IsValid() || !Entry.Value->TryGetNumber(Value))
+				if (!Entry.Value.IsValid() || Entry.Value->Type != EJson::Number || !Entry.Value->TryGetNumber(Value))
 				{
 					OutError = FString::Printf(TEXT("events[%d].values.%s must be a number"), Index, *Entry.Key);
 					return false;
@@ -619,7 +619,7 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Object->Values)
 			{
 				double Value = 0.0;
-				if (!Field.Value.IsValid() || !Field.Value->TryGetNumber(Value))
+				if (!Field.Value.IsValid() || Field.Value->Type != EJson::Number || !Field.Value->TryGetNumber(Value))
 				{
 					return false;
 				}
@@ -656,10 +656,14 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			return false;
 		}
 	}
-	if ((*Body)->HasField(TEXT("simulate")) && !(*Body)->TryGetBoolField(TEXT("simulate"), OutSpec.bSimulate))
+	if (const TSharedPtr<FJsonValue> Simulate = (*Body)->TryGetField(TEXT("simulate")))
 	{
-		OutError = TEXT("'body.simulate' must be true or false");
-		return false;
+		if (Simulate->Type != EJson::Boolean)
+		{
+			OutError = TEXT("'body.simulate' must be true or false");
+			return false;
+		}
+		OutSpec.bSimulate = Simulate->AsBool();
 	}
 	if (OutSpec.bLaid && !OutSpec.bSimulate)
 	{
@@ -942,7 +946,7 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 				if (Entry.Key == Field.Key)
 				{
 					bKnown = true;
-					if (!Entry.Value.IsValid() || !Entry.Value->TryGetNumber(Value))
+					if (!Entry.Value.IsValid() || Entry.Value->Type != EJson::Number || !Entry.Value->TryGetNumber(Value))
 					{
 						OutError = FString::Printf(TEXT("'expect.%s' must be a number"), *Entry.Key);
 						return false;

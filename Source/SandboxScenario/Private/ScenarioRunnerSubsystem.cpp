@@ -3645,7 +3645,7 @@ void UScenarioRunnerSubsystem::Finish()
 				CommandList.Add(MakeShared<FJsonValueObject>(One));
 			}
 			ControlJson->SetArrayField(TEXT("commands"), CommandList);
-			// Step 2: the run's seed and every draw with its purpose (none yet: nothing draws before the struggle of step 7).
+			// Step 2: the run's seed and every draw with its purpose.
 			const FSandboxChance& Chance = Controller->GetChance();
 			const TSharedRef<FJsonObject> ChanceJson = MakeShared<FJsonObject>();
 			ChanceJson->SetNumberField(TEXT("seed"), Chance.GetSeed());

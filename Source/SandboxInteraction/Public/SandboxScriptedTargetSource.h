@@ -14,8 +14,8 @@ struct FSandboxPathKey
 };
 
 /**
- * A target source that plays trajectories: what a scenario file's "effector" events turn into, and what a
- * recorded session will replay through (M4).
+ * A target source that plays trajectories: what a scenario file's "effector" events turn into (a recorded session
+ * replays through FSandboxRecordedTargetSource).
  *
  * A trajectory is a list of keys; the target moves in a straight line between two keys at constant speed
  * and stays on the last key when the trajectory has ended. Before an effector's first trajectory begins its
@@ -34,7 +34,6 @@ public:
 	bool AddPath(FName Effector, double StartS, const TArray<FSandboxPathKey>& Keys, FString& OutError);
 
 	void SetTime(double InTimeS) { TimeS = InTimeS; }
-	double GetTime() const { return TimeS; }
 
 	virtual bool GetTarget(FName Effector, FSandboxEffectorTarget& OutTarget) const override;
 

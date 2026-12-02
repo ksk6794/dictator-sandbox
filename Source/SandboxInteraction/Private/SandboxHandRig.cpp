@@ -16,7 +16,6 @@ bool FSandboxHandRig::Build(const TArray<FName>& InNames, const TArray<int32>& I
 	Names = InNames;
 	Parents = InParents;
 	RefLocal = InRefLocal;
-	bLeftHand = bLeft;
 	RefMesh.SetNum(RefLocal.Num());
 	for (int32 Index = 0; Index < RefLocal.Num(); ++Index)
 	{

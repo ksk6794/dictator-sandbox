@@ -524,13 +524,17 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 	}
 	// A session with perception: its replay judges what moves as the session did, with the same switches of what the
 	// body does with it (without them the replay's body would not turn its head or raise a guard where the session's did).
+	// The replay's body as the session's was: it perceives only if the session did (-PlayPerception, whatever the scenario's own
+	// "perception"), and stands, as the session does not lay a body down (the scenario's "laid_deg" is the runner's alone).
+	const TSharedPtr<FJsonObject>* SessionBody = nullptr;
+	if (Scenario->TryGetObjectField(TEXT("body"), SessionBody))
+	{
+		(*SessionBody)->SetBoolField(TEXT("perception"), bPerception);
+		(*SessionBody)->RemoveField(TEXT("laid_deg"));
+		(*SessionBody)->RemoveField(TEXT("laid_height_cm"));
+	}
 	if (bPerception)
 	{
-		const TSharedPtr<FJsonObject>* SeeingBody = nullptr;
-		if (Scenario->TryGetObjectField(TEXT("body"), SeeingBody))
-		{
-			(*SeeingBody)->SetBoolField(TEXT("perception"), true);
-		}
 		if (const USandboxBodyController* Seeing = Character ? Character->GetController() : nullptr)
 		{
 			const FSandboxPerceptionTuning& Look = Seeing->GetTuning().Perception;

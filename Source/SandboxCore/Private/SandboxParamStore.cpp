@@ -94,7 +94,14 @@ namespace
 		for (const FString& Entry : Entries)
 		{
 			FString Key, ValueText;
-			if (!Entry.Split(TEXT("="), &Key, &ValueText) || Key.TrimStartAndEnd().IsEmpty() || !ValueText.TrimStartAndEnd().IsNumeric())
+			// (IsNumeric takes "-", "+" and "." alone, which Atod reads as 0: a number has a digit.)
+			const bool bSplit = Entry.Split(TEXT("="), &Key, &ValueText);
+			bool bDigit = false;
+			for (const TCHAR Each : ValueText)
+			{
+				bDigit = bDigit || FChar::IsDigit(Each);
+			}
+			if (!bSplit || Key.TrimStartAndEnd().IsEmpty() || !ValueText.TrimStartAndEnd().IsNumeric() || !bDigit)
 			{
 				OutError = FString::Printf(TEXT("Tuning override '%s' is not name=number"), *Entry.TrimStartAndEnd());
 				return false;

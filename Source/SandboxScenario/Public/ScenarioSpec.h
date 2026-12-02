@@ -21,7 +21,9 @@ namespace ScenarioViewer
  *   "edit_tuning_file"  writes new values into the run's own copy of the tuning files, as an editor would
  *   "effector"          starts a trajectory of one of the player's hands: its target moves along the keys
  *   "foot_target"       asks the body's target pose to put a foot at a point: offset_cm from where the foot
- *                       is when the event fires, with weight 0 to 1 (0 lets the foot go back to the pose)
+ *                       is when the event fires, with weight 0 to 1 (0 lets the foot go back to the pose);
+ *                       "hand_target" is the same for a hand
+ *   "tone"              sets the body's tone to a level (limp, relaxed, ready, braced) for duration_s
  *   "step"              asks the body for a step with one foot, to offset_cm from where the foot is
  *   "clip_pose"         asks the body's muscles for the pose a recorded clip has at time_s, and holds it; with a
  *                       rate the clip's time runs on from there; "release": true lets the pose go again
@@ -88,8 +90,6 @@ struct FScenarioEvent
 	bool bRelease = false;
 };
 
-/** Optional pass criteria. Unset values are not checked. Field names are listed in Scenarios/README.md. */
-/** A thing with mass that a scenario puts into its world: a box that can be pushed, taken hold of and fallen on. */
 /** One box of a thing made of several. */
 struct FScenarioPropBox
 {
@@ -98,6 +98,7 @@ struct FScenarioPropBox
 	FVector SizeCm = FVector::ZeroVector;
 };
 
+/** A thing with mass that a scenario puts into its world: a box that can be pushed, taken hold of and fallen on. */
 struct FScenarioProp
 {
 	FName Name;
@@ -113,6 +114,7 @@ struct FScenarioProp
 	TOptional<FVector> HandleCm;
 };
 
+/** Optional pass criteria. Unset values are not checked. Field names are listed in Scenarios/README.md. */
 struct FScenarioExpect
 {
 	TOptional<double> RestWithinS;
@@ -281,7 +283,8 @@ enum class EScenarioBodyControl : uint8
 
 /**
  * One scenario file from Scenarios/*.json. See Scenarios/README.md for the format.
- * Parsing is strict: unknown event types and malformed fields are errors, so a typo cannot silently pass.
+ * Parsing is strict about what it reads: unknown event types, unknown expectations and malformed fields are errors. Other
+ * keys it does not know (a "description", the suite's "known_failure") are not read.
  */
 struct SANDBOXSCENARIO_API FScenarioSpec
 {

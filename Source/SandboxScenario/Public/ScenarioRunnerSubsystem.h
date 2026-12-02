@@ -24,7 +24,7 @@ class FSandboxScriptedTargetSource;
 /**
  * Runs one scenario and exits. Exists only when the process was started with -Scenario=, or with -ScenarioQueue=
  * (UScenarioBatchSubsystem: many scenarios in one process, each in a world of its own; the options below then come
- * from each job, and -Shot is not available).
+ * from each job, -Shot and -ShotAt among them).
  *
  *   -Scenario=<file or name>   Scenarios/<name>.json, or a path (relative paths resolve against the project dir)
  *   -Out=<dir>                 output directory (default Saved/Scenarios/<name>)

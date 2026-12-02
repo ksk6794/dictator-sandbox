@@ -31,8 +31,6 @@ public:
 	bool Build(const TArray<FName>& Names, const TArray<int32>& Parents, const TArray<FTransform>& RefLocal, bool bLeft, FString& OutError);
 
 	bool IsBuilt() const { return bBuilt; }
-	bool IsLeft() const { return bLeftHand; }
-	int32 NumBones() const { return RefLocal.Num(); }
 	/** The hand's own frame in the mesh's space, with its origin at the wrist (the hand bone). */
 	const FTransform& GetHandFrame() const { return HandFrame; }
 	/** The palm's normal in the mesh's space (the way the palm faces). */
@@ -48,7 +46,6 @@ public:
 
 private:
 	bool bBuilt = false;
-	bool bLeftHand = false;
 	TArray<FName> Names;
 	TArray<int32> Parents;
 	TArray<FTransform> RefLocal;

@@ -146,7 +146,7 @@ void ASandboxPawn::BeginPlay()
 	if (Rig && Rig->Start(FSandboxParamStore::Get(), Error) &&
 		Rig->AddEffector(SandboxEffectors::HandLeft, FSandboxDesktopTargetSource::RestPose(HandAnchor, /*bLeft*/ true, Tuning.Tools), Error) &&
 		Rig->AddEffector(SandboxEffectors::HandRight, FSandboxDesktopTargetSource::RestPose(HandAnchor, /*bLeft*/ false, Tuning.Tools), Error) &&
-		// The kicking foot, on the desktop: in a headset a kick waits for a button that is known to arrive.
+		// The kicking foot, on the desktop (in a headset MakeHeadsetRig makes it under tools.headset.kick).
 		Rig->AddEffector(SandboxEffectors::FootRight, FSandboxDesktopTargetSource::FootRestPose(HandAnchor, Tuning.Tools), Error))
 	{
 		HandSource = MakeShared<FSandboxDesktopTargetSource>();
@@ -286,10 +286,11 @@ void ASandboxPawn::Tick(float DeltaTime)
 		{
 			Camera->SetRelativeLocationAndRotation(HeadLocal, HeadLocalRotation);
 		}
-		// The hands and the body are made once the head is known; a headset that gives no head is not waited for long.
-		if (!Rig && (bHeadSeen || ++HeadWaitFrames >= MaxHeadWaitFrames))
+		// The hands and the body are made once the head is known; a headset that gives no head is not waited for long. Tried
+		// once: a rig that cannot be made (its error is in the log) is not made and destroyed again in every frame.
+		if (!Rig && !bHeadsetRigFailed && (bHeadSeen || ++HeadWaitFrames >= MaxHeadWaitFrames))
 		{
-			MakeHeadsetRig();
+			bHeadsetRigFailed = !MakeHeadsetRig();
 		}
 		if (Rig)
 		{

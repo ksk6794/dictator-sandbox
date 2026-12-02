@@ -26,7 +26,7 @@ struct FSandboxEffectorTarget
 	FQuat Rotation = FQuat::Identity;
 	/** Velocity of the target itself, cm/s, so that a hand following a moving target does not lag behind it. */
 	FVector Velocity = FVector::ZeroVector;
-	/** 0 open hand to 1 closed. Nothing reads it before grabbing exists (M4). */
+	/** 0 open hand to 1 closed: a fist or an open hand (the plate), and a grip that closes takes hold (effectors.hand.grab). */
 	float Grip = 0.0f;
 	/**
 	 * The share of its force cap the effector is held with, 0 to 1. 1 unless a source says otherwise: the

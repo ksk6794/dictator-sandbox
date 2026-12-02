@@ -44,6 +44,8 @@ enum class ESandboxTool : uint8
  *   K                record the hands / end    N           a new take: character back, a new recording
  *   U                tell the body: get up    J           tell the body: stop (R10; answered with behaviour.commands on)
  *   H                tell the body: give me a hand (R10; answered with behaviour.give_hand on)
+ *   G                hold the hands open       F           kick with the foot
+ *   Z                slap with the open hand   X           push with the open hands while held
  *
  * Input is made in C++ when the pawn is possessed; there are no input assets. Every key calls one of the
  * public functions below, which a test can call just as well.
@@ -292,6 +294,8 @@ private:
 	FQuat HeadLocalRotation = FQuat::Identity;
 	bool bHeadSeen = false;
 	int32 HeadWaitFrames = 0;
+	/** The headset's rig could not be made (MakeHeadsetRig): it is not tried again. */
+	bool bHeadsetRigFailed = false;
 	FVector StandPoint = FVector::ZeroVector;
 	double StandYawDeg = 0.0;
 	bool bHasStand = false;

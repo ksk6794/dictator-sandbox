@@ -335,7 +335,7 @@ private:
 	bool bStarted = false;
 	bool bFist = true;
 	bool bPalmActive = false;
-	/** A change of body that waits for room, and whether a closing grip that waits has been counted. */
+	/** Whether a closing grip that waits has been counted. */
 	bool bGripCounted = false;
 	/** What the hand touched last, and in which of its frames. */
 	FName LastTouched;
