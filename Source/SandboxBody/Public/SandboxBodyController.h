@@ -1657,6 +1657,15 @@ private:
 		FVector ShiftCm = FVector::ZeroVector;
 		double WaitS = 0.0;
 		int32 WaitSide = -1;
+		/** Decision 245 (balance.clip_lead_feet_own): where each foot the clip has down is held, as the body's foot was when the clip set it down. */
+		FTransform FootHold[2] = { FTransform::Identity, FTransform::Identity };
+		/** Decision 245 (balance.clip_lead_start_blend_s): when the lead's carry began (-1 before), and where each body was then. */
+		double StartS = -1.0;
+		TMap<FName, FTransform> StartBodies;
+		/** Decision 245 (balance.clip_lead_unload_first): the clip has lifted a foot in this lead. */
+		bool bLifted = false;
+		/** Decision 245 (balance.clip_lead_feet_own): which feet are held where the body's came down (the clip's set down, or the body's touched, clip_lead_touch_mps). */
+		bool bOwnHeld[2] = { false, false };
 	};
 	/** Decision 244's trial: 0 while a leading clip waits for the foot it lifts next to unload (balance.clip_lead_unload_share), else 1; moves the shift. */
 	double ClipLeadPace(double DeltaTime);

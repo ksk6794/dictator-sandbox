@@ -361,6 +361,12 @@ struct FSandboxBalanceTuning
 	/** Decision 244's trial: the longest a clip waits for a foot to unload before it goes on. Seconds. */
 	double ClipLeadWaitMaxS = 0.0;
 	/**
+	 * Decision 245: 1, a clip waits for a foot to unload only before it first lifts a foot in a lead that does not go on from another (the
+	 * first step from standing); 0 before every foot it lifts. (Firmly led, the walk's later steps came with the weight already off the foot,
+	 * and a wait there put the next foot down late and slid it.) 0 or 1.
+	 */
+	double ClipLeadUnloadFirst = 0.0;
+	/**
 	 * Decision 244's trial: 1 places the feet of a body a clip leads by the legs' own placement (as a step's foot is placed): a foot the clip
 	 * has in the air where the clip has it in the world, clip_lead_swing_lift_cm higher at its full speed (less as it slows to be set down),
 	 * and a foot it sets down where the body's foot came down, flat on the floor. (By the clip's joints alone the swinging foot, 3 cm over the
@@ -371,6 +377,23 @@ struct FSandboxBalanceTuning
 	double ClipLeadSwingLiftCm = 0.0;
 	/** Decision 244's trial: over how long a foot's placement comes in from the pose. Seconds. */
 	double ClipLeadFootIkBlendS = 0.0;
+	/**
+	 * Decision 245: 1, a foot the leading clip has set down (by clip_lead_plant_mps) is carried toward where the body's foot is along the floor
+	 * as the clip sets it down, at the clip's height and turn: a recorded foot that stands stays where this body's foot stands. 0 or 1.
+	 */
+	double ClipLeadFeetOwn = 0.0;
+	/**
+	 * Decision 245: over this time from a lead's first tick (not one that goes on from another) the carry's targets go from where each body
+	 * is to where the clip has it, eased: at once, the relaxed walk's start pulled both feet 20 cm over the floor in its first 0.3 s toward its
+	 * own stance. 0 at once. Seconds.
+	 */
+	double ClipLeadStartBlendS = 0.0;
+	/**
+	 * Decision 245: with clip_lead_feet_own, a foot the floor pushes with a fifth of the body's weight or more while the clip's foot moves
+	 * slower than this is held where it is too, before the clip sets its own down (by clip_lead_plant_mps): a foot that touched first was
+	 * pulled on along the floor under load toward the clip's, 10 to 25 cm. 0 off. m/s.
+	 */
+	double ClipLeadTouchMps = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

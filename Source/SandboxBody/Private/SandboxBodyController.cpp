@@ -2399,6 +2399,12 @@ double USandboxBodyController::ClipLeadPace(double DeltaTime)
 	{
 		return 1.0;
 	}
+	// (balance.clip_lead_unload_first) Only before the first step from standing.
+	if (Tuning.Balance.ClipLeadUnloadFirst > 0.5 && (ClipLead.bContinued || ClipLead.bLifted) && ClipLead.WaitSide < 0)
+	{
+		ClipLead.ShiftCm -= ClipLead.ShiftCm.GetClampedToMaxSize(Tuning.Balance.ClipLeadShiftCmPerS * DeltaTime);
+		return 1.0;
+	}
 	const FName FootBones[2] = { Tuning.Rig.FootLeft, Tuning.Rig.FootRight };
 	int32 Lifting = INDEX_NONE;
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -6706,7 +6712,8 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		// is moved along the floor, over anchor_s, by how far the body's foot is from the clip's as the clip plants it, so that the pelvis is
 		// led over the foot that stands and not away from it (led as laid, the foot that bore the weight slid while the body went on). The
 		// first lead's feet are where it was laid; a lead that goes on from another anchors to the foot it begins on.
-		if (Tuning.Balance.ClipLeadAnchorS > 0.0 || Tuning.Balance.ClipLeadFeetHeld > 0.5 || Tuning.Balance.ClipLeadFootIk > 0.5)
+		if (Tuning.Balance.ClipLeadAnchorS > 0.0 || Tuning.Balance.ClipLeadFeetHeld > 0.5 || Tuning.Balance.ClipLeadFootIk > 0.5 ||
+			Tuning.Balance.ClipLeadFeetOwn > 0.5)
 		{
 			const FName FootBones[2] = { Tuning.Rig.FootLeft, Tuning.Rig.FootRight };
 			const double BackS = 1.0 / 30.0;
@@ -6734,6 +6741,18 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 						}
 					}
 				}
+				// (balance.clip_lead_feet_own) Where the body's foot is as the clip sets it down, or as the body's touches while the clip's slows
+				// (clip_lead_touch_mps), and at the lead's start.
+				const bool bTouched = Tuning.Balance.ClipLeadTouchMps > 0.0 && WeightN > 0.0 && SpeedMps < Tuning.Balance.ClipLeadTouchMps &&
+					Balance.FootForceN[Side] >= 0.2 * WeightN;
+				const bool bHold = bPlanted || bTouched;
+				if (bHold && !ClipLead.bOwnHeld[Side])
+				{
+					ClipLead.FootHold[Side] = Foot->GetUnrealWorldTransform();
+					ClipLead.FootHold[Side].SetScale3D(FVector::OneVector);
+				}
+				// Held while the clip's foot is down or the body's bears on it while the clip's is slow; let go as the clip's moves on.
+				ClipLead.bOwnHeld[Side] = bHold;
 				// (balance.clip_lead_foot_ik) The legs place the feet: one in the air where the clip has it, higher by the lift; one set down where it came down.
 				if (Tuning.Balance.ClipLeadFootIk > 0.5)
 				{
@@ -6757,6 +6776,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 						Side == 0 ? TEXT("left") : TEXT("right"), ClipHold.TimeS, ClipLead.PendingCm.Size());
 				}
 				ClipLead.bPlanted[Side] = bPlanted;
+				ClipLead.bLifted = ClipLead.bLifted || (!bPlanted && ClipLead.bPlantsSeen);
 			}
 			ClipLead.bPlantsSeen = true;
 			const FVector Move = Tuning.Balance.ClipLeadAnchorS > 0.0 ? ClipLead.PendingCm * FMath::Min(DeltaTime / Tuning.Balance.ClipLeadAnchorS, 1.0) : FVector::ZeroVector;
@@ -6770,6 +6790,40 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			{
 				InClip.SetLocation(InClip.GetLocation() * ClipLead.Scale);
 				FTransform Goal = InClip * ClipLead.Frame;
+				// Decision 245 (balance.clip_lead_feet_own): a foot the clip has down stays where the body's foot came down, along the floor; its
+				// height and its turn are the clip's, flat. (Held whole as it came down, a foot set down on its toe was held on it, 14 cm up, to
+				// the end of the walk.)
+				if (Tuning.Balance.ClipLeadFeetOwn > 0.5)
+				{
+					for (int32 Side = 0; Side < 2; ++Side)
+					{
+						if (ClipLead.bOwnHeld[Side] && Carry.BoneAt(Index) == (Side == 0 ? Tuning.Rig.FootLeft : Tuning.Rig.FootRight))
+						{
+							const FVector Hold = ClipLead.FootHold[Side].GetLocation();
+							Goal.SetLocation(FVector(Hold.X, Hold.Y, Goal.GetLocation().Z));
+						}
+					}
+				}
+				// Decision 245 (balance.clip_lead_start_blend_s): from where each body was as the lead began, eased.
+				if (Tuning.Balance.ClipLeadStartBlendS > 0.0 && !ClipLead.bContinued)
+				{
+					if (ClipLead.StartS < 0.0)
+					{
+						ClipLead.StartS = ElapsedS;
+					}
+					const FBodyInstance* Now = Mesh->GetBodyInstance(Carry.BoneAt(Index));
+					if (!ClipLead.StartBodies.Contains(Carry.BoneAt(Index)) && Now && Now->IsValidBodyInstance())
+					{
+						FTransform Was = Now->GetUnrealWorldTransform();
+						Was.SetScale3D(FVector::OneVector);
+						ClipLead.StartBodies.Add(Carry.BoneAt(Index), Was);
+					}
+					const double Over = FMath::SmoothStep(0.0, 1.0, FMath::Min((ElapsedS - ClipLead.StartS) / Tuning.Balance.ClipLeadStartBlendS, 1.0));
+					if (const FTransform* Was = Over < 1.0 ? ClipLead.StartBodies.Find(Carry.BoneAt(Index)) : nullptr)
+					{
+						Goal = FTransform(FQuat::Slerp(Was->GetRotation(), Goal.GetRotation(), Over).GetNormalized(), FMath::Lerp(Was->GetLocation(), Goal.GetLocation(), Over));
+					}
+				}
 				// Decision 244's trial (balance.clip_lead_unload_share): above the legs, toward the foot that stands while the clip waits.
 				if (!ClipLead.ShiftCm.IsNearlyZero())
 				{

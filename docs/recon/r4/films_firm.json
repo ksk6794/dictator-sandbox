@@ -1,0 +1,8 @@
+{"out": "Saved/Recon/r4/films", "pairs": [
+ {"name": "r4_firm_side", "file": "Saved/Recon/r4/clipled/walkstop_F_100.json", "file_b": "Saved/Recon/r4/clipfirm8/l_t05.json",
+  "around": 2.9, "span": 4.0, "every": 0.033, "camera": "380,90,115;0,90,80",
+  "label_a": "БЫЛО (РЕШЕНИЕ 243)", "label_b": "ТВЁРДОЕ ВЕДЕНИЕ", "crop": "800:720:240:0"},
+ {"name": "r4_firm_quarter", "file": "Saved/Recon/r4/clipled/walkstop_F_100.json", "file_b": "Saved/Recon/r4/clipfirm8/l_t05.json",
+  "around": 2.9, "span": 4.0, "every": 0.033, "camera": "260,330,140;0,90,85",
+  "label_a": "БЫЛО (РЕШЕНИЕ 243)", "label_b": "ТВЁРДОЕ ВЕДЕНИЕ", "crop": "800:720:240:0"}
+]}

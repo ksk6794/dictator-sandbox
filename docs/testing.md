@@ -12228,3 +12228,21 @@ back to it; on film (`r4w_k_a15_u15`) the carry pulls the trunk ahead, the legs 
 without a step worth the name. A soft carry with the legs left to the muscles does not walk this body; what remains is the owner's
 (decision 245): a firmer lead that the legs follow, with a hit taking it away, or the legs' own control built step by step. Nothing
 switched on; the suite 309 of 310 with every hash of `d240_on`, 69 unit tests.
+
+**Decision 245, the walk led firmly: its first piece** (16:12 to 16:35; `docs/recon/r4/clip_firm.py`, the measure
+`docs/recon/r4/foot_slide.py`, films `docs/recon/r4/films_firm.json`, page `docs/recon/r4/build_firm_page.py`,
+https://claude.ai/artifact/RxjTLx3bTe4YxZNrBCn1qA). The measure of the afternoon's slide was wrong: it followed the ankle, which a
+rising heel turns forward over a toe that stays, and then the lower of the toe's and the heel's points, which jumps 19 cm as a flat sole
+tips; followed by the same point of the sole, the walk the owner saw slid 4 and 7 cm under load, and what reads as "the legs on their
+own, the body on its own" is the pelvis's way while the feet bore under half the weight: 79 cm of its 114 (the carry, up to 2 weights
+upward, held the body). The relaxed walk (the start to 0.85 s, the stop from 1.25 s) led firmly along the floor and little upward
+(the carry 1000 N/m and 10 N*m/rad per kg, 4 weights along the floor and 0.5 upward, by console; `balance.clip_lead_scale` 0,
+`clip_lead_lay_by_stance` 1, `clip_lead_feet_own` 1: a foot the clip has down carried toward where the body's came down, along the
+floor, at the clip's height and turn (held whole, a foot set down on its toe stayed on it 14 cm up); `clip_lead_start_blend_s` 0.4):
+the pelvis's way with the feet under half the weight 2 cm, the feet's slide 1 cm but for the left foot in the first step, 18 cm, the
+body over its feet at the end (the pelvis's anchor glides 3 cm) and standing; at 8000 N/m the body follows the clip to a centimetre
+and glides as before (the upward cap is what matters). Tried and left: the assist holding the feet the clip has down (the feet stayed
+50 cm behind, 14 cm up, and the body fell after the lead); the clip waiting for the first foot to unload (`clip_lead_unload_first`:
+the first step's slide 0.4 cm, but the later steps slid 10 and 24 cm as the walk came later); a foot held from when it touches
+(`clip_lead_touch_mps`: no change). In the first step the knees bend and the trunk leans: the relaxed clip's own pelvis comes down
+8 cm there. Nothing switched on; the suite 309 of 310 with every hash of `d240_on`, 69 unit tests.

@@ -429,9 +429,13 @@ namespace
 		Visitor(FString(TEXT("balance.clip_lead_shift_cm_per_s")), Tuning.Balance.ClipLeadShiftCmPerS);
 		Visitor(FString(TEXT("balance.clip_lead_shift_max_cm")), Tuning.Balance.ClipLeadShiftMaxCm);
 		Visitor(FString(TEXT("balance.clip_lead_wait_max_s")), Tuning.Balance.ClipLeadWaitMaxS);
+		Visitor(FString(TEXT("balance.clip_lead_unload_first")), Tuning.Balance.ClipLeadUnloadFirst);
 		Visitor(FString(TEXT("balance.clip_lead_foot_ik")), Tuning.Balance.ClipLeadFootIk);
 		Visitor(FString(TEXT("balance.clip_lead_swing_lift_cm")), Tuning.Balance.ClipLeadSwingLiftCm);
 		Visitor(FString(TEXT("balance.clip_lead_foot_ik_blend_s")), Tuning.Balance.ClipLeadFootIkBlendS);
+		Visitor(FString(TEXT("balance.clip_lead_feet_own")), Tuning.Balance.ClipLeadFeetOwn);
+		Visitor(FString(TEXT("balance.clip_lead_start_blend_s")), Tuning.Balance.ClipLeadStartBlendS);
+		Visitor(FString(TEXT("balance.clip_lead_touch_mps")), Tuning.Balance.ClipLeadTouchMps);
 		Visitor(FString(TEXT("balance.response_s")), Tuning.Balance.ResponseS);
 		Visitor(FString(TEXT("balance.lean_max_cm")), Tuning.Balance.LeanMaxCm);
 		Visitor(FString(TEXT("balance.recover_s")), Tuning.Balance.RecoverS);
@@ -1597,9 +1601,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipLeadShiftCmPerS, 200.0, TEXT("balance"), TEXT("clip_lead_shift_cm_per_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadShiftMaxCm, 30.0, TEXT("balance"), TEXT("clip_lead_shift_max_cm"), OutError) ||
 		!CheckRange(Balance.ClipLeadWaitMaxS, 3.0, TEXT("balance"), TEXT("clip_lead_wait_max_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadUnloadFirst, 1.0, TEXT("balance"), TEXT("clip_lead_unload_first"), OutError) ||
 		!CheckRange(Balance.ClipLeadFootIk, 1.0, TEXT("balance"), TEXT("clip_lead_foot_ik"), OutError) ||
 		!CheckRange(Balance.ClipLeadSwingLiftCm, 20.0, TEXT("balance"), TEXT("clip_lead_swing_lift_cm"), OutError) ||
 		!CheckRange(Balance.ClipLeadFootIkBlendS, 1.0, TEXT("balance"), TEXT("clip_lead_foot_ik_blend_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadFeetOwn, 1.0, TEXT("balance"), TEXT("clip_lead_feet_own"), OutError) ||
+		!CheckRange(Balance.ClipLeadStartBlendS, 2.0, TEXT("balance"), TEXT("clip_lead_start_blend_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadTouchMps, 5.0, TEXT("balance"), TEXT("clip_lead_touch_mps"), OutError) ||
 		!CheckRange(Balance.ResponseS, 2.0, TEXT("balance"), TEXT("response_s"), OutError) ||
 		!CheckRange(Balance.LeanMaxCm, 50.0, TEXT("balance"), TEXT("lean_max_cm"), OutError) ||
 		!CheckRange(Balance.RecoverS, 10.0, TEXT("balance"), TEXT("recover_s"), OutError) ||

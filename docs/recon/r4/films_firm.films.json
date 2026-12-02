@@ -1,0 +1,38 @@
+[
+  {
+    "around": 2.9,
+    "span": 4.0,
+    "every": 0.033,
+    "camera": "380,90,115;0,90,80",
+    "tag": "r4_firm_side_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/clipled/walkstop_F_100.json",
+    "video": true
+  },
+  {
+    "around": 2.9,
+    "span": 4.0,
+    "every": 0.033,
+    "camera": "380,90,115;0,90,80",
+    "tag": "r4_firm_side_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/clipfirm8/l_t05.json",
+    "video": true
+  },
+  {
+    "around": 2.9,
+    "span": 4.0,
+    "every": 0.033,
+    "camera": "260,330,140;0,90,85",
+    "tag": "r4_firm_quarter_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/clipled/walkstop_F_100.json",
+    "video": true
+  },
+  {
+    "around": 2.9,
+    "span": 4.0,
+    "every": 0.033,
+    "camera": "260,330,140;0,90,85",
+    "tag": "r4_firm_quarter_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/clipfirm8/l_t05.json",
+    "video": true
+  }
+]
