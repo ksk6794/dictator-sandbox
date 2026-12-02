@@ -1,0 +1,43 @@
+{
+ "name": "lunge_180_50",
+ "duration_s": 6.0,
+ "body": {
+  "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+  "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+  "attached_meshes": [
+   "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh",
+   "/Game/MetaHumans/SandboxNPC70/Clothing/SandboxNPC70_Outfits.SandboxNPC70_Outfits"
+  ],
+  "location_cm": [
+   0,
+   0,
+   0
+  ],
+  "control": "active"
+ },
+ "camera": {
+  "location_cm": [
+   300,
+   -40,
+   110
+  ],
+  "look_at_cm": [
+   0,
+   -10,
+   70
+  ]
+ },
+ "events": [
+  {
+   "t": 3.0,
+   "type": "step",
+   "body": "foot_r",
+   "offset_cm": [
+    -0.0,
+    -50.0,
+    0
+   ]
+  }
+ ],
+ "expect": {}
+}

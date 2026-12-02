@@ -11922,3 +11922,14 @@ amendment (2 m/s: 2 stood, 6 stepped; 354 N·m), as was the page's table (its ve
 N·s" is the knee from outside, up to 185 N·s (the shin from outside at 7 m/s falls); the kit's suite 13 fail besides the pull along, not
 12; at 100 N·m 9, not 8; the no-hold no-follow matrix 10 broken, not 9. Not checkable on disk: the sweep table from before the knee's
 switch and three runs since overwritten (named in the reading).
+
+**The body's own long step without the hold: the lunge table** (03:46 to 03:53; `docs/recon/w8/lunges.py`: a step asked of a standing
+body, no blow, 8 ways at 40, 50 and 58 cm by the foot on that side; sweeps `w8_lunges`, `w8_lunges2`, `w8_lunges3`; the film
+`Saved\Films\w8_lunge_pair`, `docs/recon/w8/lunge_180_50.json` from the front). With the stagger's hold: 1, 0 and 0 of 8 fall at 40, 50
+and 58 cm. **Without it: 0, 7 and 6 of 8**: the body cannot take its own step of half a metre, with no blow at all. On the film the weight
+is shifted, the foot lifts, and in the 0.3 to 0.4 s on one leg the trunk falls sideways toward the lifted foot (the pelvis 5.7 degrees
+over in 0.2 s; a hip of 800 N·m/rad under some 70 N·m of the trunk and the swinging leg); the swinging foot meets the floor 20 to 36 cm
+short and the body goes over. Tried on the table, each without the hold: the staggering legs at 1600 N·m/rad (3, 3, 6 of 8), the hips
+alone twice as stiff (5, 4, 7), the swing lifted 12 or 16 cm (2, 6, 7 and 5, 3, 5), slower (0, 7, 6), the hips' parallelogram, the whole
+weight shifted before the lift (1, 7, 7 to 2, 5, 6). So the first thing R4's steps need is not a better place for the foot but a body
+that can stand on one leg for the time of a long swing: today it is the world's hold that keeps the pelvis level then.
