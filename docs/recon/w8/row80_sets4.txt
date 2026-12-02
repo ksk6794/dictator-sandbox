@@ -1,0 +1,4 @@
+states.flinch.muscles.spine.stiffness_nm_per_rad=300,states.stagger.muscles.spine.stiffness_nm_per_rad=300
+states.flinch.muscles.spine.stiffness_nm_per_rad=150,states.stagger.muscles.spine.stiffness_nm_per_rad=150
+states.flinch.muscles.spine.stiffness_nm_per_rad=300,states.stagger.muscles.spine.stiffness_nm_per_rad=300,states.flinch.muscles.spine.damping_s=0.15,states.stagger.muscles.spine.damping_s=0.15
+states.flinch.muscles.spine.stiffness_nm_per_rad=1200,states.stagger.muscles.spine.stiffness_nm_per_rad=1200

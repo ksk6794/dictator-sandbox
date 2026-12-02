@@ -11905,3 +11905,7 @@ push matrix's 30 N·s row is not what a change of the hold is judged by; nothing
 At 03:35, the margin that makes a step needed (`balance.step_margin_cm` 10 and 15 for 5, `recoverable_cm` 8 for 4, with no follow or the
 spun capture point; `docs/recon/w8/row80_sets3.txt`, sweep `w8_row80c`): 29 to 32 falls of 40 at 80 N·s without the hold. Asking for the
 second step sooner by the decision's margin does not change what the second step can do.
+At 03:37, the first moments (`docs/recon/w8/row80_sets4.txt`, sweep `w8_row80d`): the pelvis is tilted 16 to 18 degrees by the first
+step's landing, 0.29 s after a blow of 80 N·s, without the hold (the quick follow after a needed step then fires, and the pelvis passes
+30 degrees 0.1 s later). A spine that lets the chest turn without the pelvis (the flinch's and the stagger's spine at 300 and 150 N·m/rad
+for 600, damped or not) or a stiffer one (1200): 29 to 31 falls of 40. The pelvis's first turn is not the spine's to absorb.
