@@ -160,4 +160,6 @@ fell; C25 388 N·m in the suite, 354 in the sweep table.
 4. R4's core, the assist as torques of the standing legs (N2's step 5; on today's body 71 to 143 scenarios fail and 32 of 40 pushes of
    80 N·s fell): the next part of its own before C29 and soft legs can come. Measured that night: the push matrix keeps every outcome at 30 and 80 N·s with the stagger's hold at 75 N·m (14, 20, 24 and 31 falls at 80
    N·s at 150 or 75, 50, 25 and 0), and the suite fails 26 scenarios at 75 at their edges; the stand of 150 falls is as good at 0 N·m as
-   today (148 of 149, 143 at the first attempt): the blows need the hold, the get-ups and the body's own steps do not.
+   today (148 of 149, 143 at the first attempt): the blows need the hold, the get-ups do not; and the body's own
+   step of 50 cm does (the lunge table: 7 of 8 fall without it). So R4's next part is proposed as: (0) the long step without the hold,
+   (1) steps that catch 80 N·s, then the hold taken away (`docs/active-ragdoll.md`, R4, "The next piece"; the page asks).
