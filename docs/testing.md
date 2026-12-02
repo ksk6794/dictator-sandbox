@@ -11698,3 +11698,9 @@ And at 01:20 (sweep `Saved\Sweeps\w8_faststep`), without the hold, the steps qui
 at a wider margin (15 cm) or the stagger damped twice as long: the push of 40 N·s into the back then stands (six steps), the side push
 stands, and the other six still fall. So neither the legs' stiffness nor the step's speed and reach make the hold up; what does is read
 next, in the series of one of them.
+At 01:25 (sweep `Saved\Sweeps\w8_tiltcall`): is it the fall's call (a pelvis tilted 30 degrees, decision 163) that fells them, not the
+body? Without the hold and with the call at 50 or 70 degrees the same seven fall and lie (one still falling at its end): the body does go
+over. The hold keeps the pelvis upright while the step is in the air, which no torque from the soles can (the stance sole answers about
+90 N·m, the hold up to 150). What a person does instead, and the next part of R4 has to: the step placed for where the body goes over
+(the capture point of a turning trunk, not of a point mass), the arms and the trunk thrown against the turn (the hip strategy), and a
+second step taken before the first has settled.
