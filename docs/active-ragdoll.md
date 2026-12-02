@@ -683,7 +683,9 @@ One part, one new baseline, because every table moves with it.
   by the push matrix's own tally, is not the blow's spin (some 38 N·m·s at 80 N·s) but the weight's: 85 N·m on average for the
   stagger's 1.45 s (137 N·m·s), as much as the body's weight some 11 cm off where its feet push. So the next piece is steps that put the feet
   under the centre of mass within a few tenths of a second (the quick follow after a needed step, `balance.quick_follow_after_needed`,
-  shorter steps, longer braking and a search of 26 settings tried without the hold: none). For those, two pieces built at 0: the ankle strategy's sideways lean as a
+  shorter steps, longer braking and a search of 26 settings tried without the hold: none). The hold's first half second does all its work at
+  30 N·s and more than half at 80 (21 falls for 31 without it), but a hold that ends inside a stagger costs the get-ups' first attempts
+  (125 of 150 for 144) and 29 scenarios: a staircase in time is no shortcut either. For those, two pieces built at 0: the ankle strategy's sideways lean as a
   parallelogram by the hips (`balance.lean_hips_level`: the weight shift before a step no longer needs the hold to keep the pelvis
   level; at 75 N·m the gathering step after a get-up then lands, and a second step still fails), and the capture point of a turning
   body (`balance.capture_spin_per_s`, from its angular momentum about the centre of mass). With every small lever together the falls
