@@ -11761,3 +11761,11 @@ the get-ups (`getup_laid_back`: stood at 8.4 s, the gathering step after it, dec
 stance are given up with the capture point 4 to 6 cm out, and it goes down again), the falls at a wall, the punches into the trunk and
 the palms' scenarios. So the push matrix is not what the hold is for: the steps a body takes by itself, slowly, after a get-up or by a
 wall, lean on it as much as the blows do. Not offered; R4's staircase has to begin with those small steps, not with the blows.
+
+**The second independent reading of the window's code** (01:46 to 01:51; the diff from `78bc0b3`, the code given, not the account):
+every new switch inert at 0 and every new measure read only (confirmed line by line), the righting's sign right, every tuning row
+complete. Two defects in paths at 0, put right (01:52, every hash of `w8_final`): the righting's turn came onto a thigh and off it in
+one frame as its foot landed or lifted (a jump C25 counts): each leg's share now follows its foot with the strategies' lag
+(`UprightLeg`); and with `assist.internal_hips`, the legs' shares decayed while no foot was on the floor and the whole torque was
+taken off the floor's push when a foot came down, though only the legs' share had gone down them: the shares are held in the air and
+only what the legs took is taken off. One cosmetic: a sweep by the kick's sum now names the kick's real speed in its log line.

@@ -1786,6 +1786,8 @@ private:
 	FVector2D HipBendRad = FVector2D::ZeroVector;
 	/** The righting of the pelvis (balance.upright_share): the turn the standing feet's hips give the pelvis, as a rotation vector in the world, radians, after the lag. */
 	FVector UprightRad = FVector::ZeroVector;
+	/** How much of UprightRad each leg gives (left, right), following whether its foot stands with the strategies' lag: no jump as a foot lands or lifts. */
+	double UprightLeg[2] = { 0.0, 0.0 };
 	/** The ankle strategy's slow part: the shift of the centre of pressure it has built up, cm (forward, sideways). */
 	FVector2D AnkleIntegralCm = FVector2D::ZeroVector;
 	/** The support's forward and sideways directions this tick (the character faces +y at Start). */

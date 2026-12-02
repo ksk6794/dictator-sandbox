@@ -2519,6 +2519,11 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	{
 		UprightRad = FVector::ZeroVector;
 	}
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const double LegGoal = !UprightRad.IsZero() && Balance.bValid && Balance.StandingFeet.Contains(FootBoneName[Side]) ? 1.0 : 0.0;
+		UprightLeg[Side] = UprightRad.IsZero() ? 0.0 : UprightLeg[Side] + (LegGoal - UprightLeg[Side]) * Follow;
+	}
 	StrategyShiftCm += (ShiftGoal - StrategyShiftCm) * Follow;
 	// A turn too small to matter is no turn: a body without strategies carries none, and its run is unchanged.
 	constexpr double NegligibleRad = 1.0e-7;
@@ -2632,10 +2637,11 @@ void USandboxBodyController::AddStrategyTurns(TArray<FSandboxPoseTurn>& Turns) c
 		// The thigh stays while the trunk bends: relative to the pelvis it turns back.
 		const FQuat ThighWorld = Thigh->GetUnrealWorldTransform().GetRotation();
 		AddTurn(ThighBoneIndex[Side], ThighWorld.Inverse() * Trunk.Inverse() * ThighWorld);
-		// The righting of the pelvis (balance.upright_share): only the legs that stand turn it, a stepping leg is left to its step.
-		if (!UprightRad.IsZero() && Balance.bValid && Balance.StandingFeet.Contains(FootBoneName[Side]))
+		// The righting of the pelvis (balance.upright_share): only the legs that stand turn it, a stepping leg is left to its step
+		// (each leg's share follows its foot with the lag, UprightLeg).
+		if (!UprightRad.IsZero() && UprightLeg[Side] > 0.0)
 		{
-			const FQuat Upright(UprightRad.GetSafeNormal(), UprightRad.Size());
+			const FQuat Upright(UprightRad.GetSafeNormal(), UprightRad.Size() * UprightLeg[Side]);
 			AddTurn(ThighBoneIndex[Side], ThighWorld.Inverse() * Upright.Inverse() * ThighWorld);
 		}
 	}
@@ -10506,9 +10512,11 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 					// leg's hip threw it while it swung), followed over muscles.weight_follow_s so that a foot whose contact flickers does
 					// not make the hip's torque jump; with no foot on the floor the torque stays the floor's shifted push, below.
 					const double FloorN = Balance.bValid ? FMath::Max(Balance.FootForceN[0], 0.0) + FMath::Max(Balance.FootForceN[1], 0.0) : 0.0;
-					for (int32 Side = 0; Side < 2; ++Side)
+					// (Held while no foot is on the floor: decayed then, a hop or a flickering contact left part of the torque with
+					// neither the legs nor the floor once a foot came down.)
+					for (int32 Side = 0; Side < 2 && FloorN > 0.0; ++Side)
 					{
-						const double Goal = FloorN > 0.0 ? FMath::Max(Balance.FootForceN[Side], 0.0) / FloorN : 0.0;
+						const double Goal = FMath::Max(Balance.FootForceN[Side], 0.0) / FloorN;
 						HipShare[Side] += (Goal - HipShare[Side]) * Follow;
 					}
 					for (int32 Side = 0; Side < 2 && FloorN > 0.0; ++Side)
@@ -10534,7 +10542,8 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 					}
 					if (FloorN > 0.0)
 					{
-						TorqueNm = FVector::ZeroVector;
+						// What the legs did not take stays the floor's shifted push.
+						TorqueNm *= FMath::Max(1.0 - (HipShare[0] + HipShare[1]), 0.0);
 					}
 				}
 			}
