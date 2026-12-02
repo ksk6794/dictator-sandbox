@@ -1128,6 +1128,11 @@ into `CLAUDE.md` instead.
   `match_vertices_by_u_vs` and `unreal.MetaHumanAlignmentOptions.NONE` (not `match_vertices_by_uvs`, not `AlignmentOptions`), and the
   call returns an `unreal.ImportErrorCode`, not an exception. The face rig of the character it was copied from stays on a fitted face
   until it is taken off (`-Steps unrig`): an export or a build shows the old face's rig on the new shape.
+- **A face fitted by landmarks and closest points gets its lids wrong without a sign.** (2 December 2026.) The contours of the
+  lids meet the lid or the eyeball by chance, and the target's eye openings are holes: the fitted lids were jagged and thin and
+  the opening missed the head's by 15 degrees about the eyeball, and only the owner's eye on a close picture saw it. Measure the
+  opening about the eyeball's centre on both meshes, and carry the MetaHuman's own lids onto the new eyeball
+  (`Tools\python\head_lids.py`).
 - **An FBX exported from the editor carries seams, LODs and the old normals.** Its skin's vertices are split at every UV seam (weld
   by position before any arithmetic over the surface), LOD 1 to 7 come in the same file (take `_LOD0` only), and an export of a
   fitted face carries the normals of the face it was made from: drawn with them the skin shows patches; clear them

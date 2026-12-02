@@ -12303,6 +12303,14 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   18.1 by 21.2 cm across and 1.3 cm higher at the top (169.6 cm): the physics is left as it is.
 - **The neck.** Pinned below 137 cm and blended to 139 in the fit: no gap and no step; the colour blends to the MetaHuman's own from 142.5
   cm down and is all its own below 138.5, as today's face meets the body.
+- **The eyelids, after the owner's look** ("the lids sharp, as if cut with scissors; the left pupil goes under the lids"). The
+  wrap gave the lids only the tracker's contours: the opening missed the freelancer's by 15.6 degrees in the median and 49.8 at
+  most on the left eye (8.9 and 34.0 on the right), about the eyeball's centre, with jagged thin edges. `Tools\python\head_lids.py`
+  (after `head_wrap.py`) carries the MetaHuman's own lids and lining onto the freelancer's eyeball (their height over its
+  surface kept), turns them about it until the opening is the freelancer's (0.5 and 0.35 degrees in the median, 9.2 and 5.6 at
+  most) and draws the ring round them, 2.5 mm to 2.2 cm off the eyeball, onto the freelancer's skin again (0.5 mm in the median);
+  then `-Steps template,unrig,export -WrapDir ...\wrap_lids`, the rig, the bake and the build again. The skin's gains moved by
+  less than 0.01. Pictures: `Saved\Films\head_owner\eyes_*.png`.
 - **Not changed:** the groove over each temple is in the approved shape (the delivery's own clay picture has it); the build draws the
   face at LOD 3 with 2048 textures (`docs/pitfalls.md`).
 - The suite 310 of 311 with every hash of `d240_on`, `face_expressions` new; 69 unit tests. The pictures for the owner, today's face
