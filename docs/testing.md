@@ -11991,3 +11991,6 @@ At 04:22 to 04:25, how well the joints hold their targets in a long step (`contr
 and 6, the rest about the same. The joints follow their targets as well without the hold as with it, while the body goes over: the
 muscles are not what fails, the targets are (where the controller asks the legs and the trunk to be). The long step wants another plan,
 not stronger muscles.
+The fifth reading (04:25, the runner's new measure, the code given): no defect; the runner is a world's subsystem, made again for every
+run, so the new sums start empty as the old ones do; the mean is over every frame of the stagger, a frame a joint was not driven in
+counting as 0 (said so in `Scenarios/README.md`).
