@@ -255,12 +255,31 @@ def built_assets():
     return by_class
 
 
+def clear_grooms():
+    """The build writes the grooms it uses (a MetaHuman's brows) under <build>/<name>/Grooms and leaves those of builds before:
+    the folder is emptied before every build, which writes again all it uses. What a loaded asset holds (the groom of the build
+    before, often) is not removed and stays older than the face: Tools/common.ps1 takes only the grooms written with the face.
+    (Removing what nothing refers to, after the build, was tried: the registry's referencers missed some.)"""
+    folder = f"{BUILD_ROOT}/{NAME}/Grooms"
+    if not unreal.EditorAssetLibrary.does_directory_exist(folder):
+        return 0
+    count = 0
+    for asset in unreal.EditorAssetLibrary.list_assets(folder, recursive=True):
+        if unreal.EditorAssetLibrary.delete_asset(asset):
+            count += 1
+        else:
+            # held by a loaded asset: the build writes it again if it is still used
+            result.setdefault("warnings", []).append(f"build: {asset} not removed before the build")
+    return count
+
+
 def step_build():
     character = load_character()
     quality = getattr(unreal.MetaHumanQualityLevel, QUALITY, None)
     if quality is None:
         raise RuntimeError(f"Unknown quality '{QUALITY}'. Available: {enum_names(unreal.MetaHumanQualityLevel)}")
     reported = None
+    cleared = clear_grooms()
     with Editing(character):
         if not subsystem().can_build_meta_human(character, True):
             raise RuntimeError("The character cannot be assembled: it is not rigged or its textures are missing (see the log)")
@@ -284,7 +303,8 @@ def step_build():
         raise RuntimeError(f"Assembly produced no skeletal mesh under {BUILD_ROOT}/{NAME}. Engine message: {reported}")
     if reported:
         result.setdefault("warnings", []).append(f"build: {reported}")
-    return f"built with OPTIMIZED / {QUALITY}, {len(meshes)} skeletal mesh(es)"
+    result["groom_assets_cleared"] = cleared
+    return f"built with OPTIMIZED / {QUALITY}, {len(meshes)} skeletal mesh(es)" + (f", the grooms' folder emptied first ({cleared})" if cleared else "")
 
 
 def step_inspect():

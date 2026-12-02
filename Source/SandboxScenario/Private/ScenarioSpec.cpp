@@ -582,6 +582,36 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			OutSpec.AttachedMeshPaths.Add(Path);
 		}
 	}
+	const TArray<TSharedPtr<FJsonValue>>* Grooms = nullptr;
+	if ((*Body)->TryGetArrayField(TEXT("attached_grooms"), Grooms))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Grooms)
+		{
+			FScenarioSpec::FGroom Groom;
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			bool bOk = Value.IsValid() && (Value->TryGetString(Groom.Binding) || Value->TryGetObject(Object));
+			if (bOk && Object)
+			{
+				bOk = (*Object)->TryGetStringField(TEXT("binding"), Groom.Binding);
+				const TArray<TSharedPtr<FJsonValue>>* Materials = nullptr;
+				if (bOk && (*Object)->TryGetArrayField(TEXT("materials"), Materials))
+				{
+					for (const TSharedPtr<FJsonValue>& Material : *Materials)
+					{
+						FString MaterialPath;
+						bOk &= Material.IsValid() && Material->TryGetString(MaterialPath) && !MaterialPath.IsEmpty();
+						Groom.Materials.Add(MaterialPath);
+					}
+				}
+			}
+			if (!bOk || Groom.Binding.IsEmpty())
+			{
+				OutError = TEXT("'body.attached_grooms' must be an array of groom binding asset paths or {\"binding\": path, \"materials\": [paths]}");
+				return false;
+			}
+			OutSpec.AttachedGrooms.Add(MoveTemp(Groom));
+		}
+	}
 	if ((*Body)->HasField(TEXT("face_controls")))
 	{
 		const auto ReadControls = [](const TSharedPtr<FJsonObject>& Object, FSandboxFaceKey& Key) -> bool

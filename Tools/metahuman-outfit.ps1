@@ -2,6 +2,11 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault
 #   ... -Name SandboxNPC70U -From SandboxNPC70 -Steps copy,dress,build     a trial on a copy, the default left alone
 #   ... -Name SandboxNPC70 -ColorOnly                                       set the clothes' colour again (after any build)
+#   (and the colour of its grooms, the brows: -GroomScalars, set on the material instances under /Game/MetaHumans/<Name>/Grooms)
+#   ... -Name SandboxNPC70W -From SandboxNPC70 -Steps dress -Slot Eyebrows -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_M_Fine.WI_Eyebrows_M_Fine'
+#                                                                           hair brows (then Tools\metahuman.ps1 -Steps build and -ColorOnly)
+# From PowerShell, pass a JSON argument (-Colors, -GroomScalars) to this script through a call in the same process (& or .\):
+# a nested powershell.exe -File loses its double quotes.
 # Steps of Tools\python\metahuman_outfit.py: copy, dress, build. Then Tools\python\metahuman_outfit_color.py sets the clothing
 # material instances' colour (-Colors, JSON of linear colours; army olive #4B5320 by default). The clothes are a skeletal mesh
 # of their own, /Game/MetaHumans/<Name>/Clothing/<Name>_Outfits, that the scenarios name in attached_meshes
@@ -11,7 +16,9 @@ param(
     [string]$From = 'SandboxNPC70',
     [string]$Steps = 'dress,build',
     [string]$Item = '/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment',
+    [string]$Slot = 'Outfits',
     [string]$Colors = '{"diffuse_color_1":[0.070,0.086,0.014],"diffuse_color_2":[0.070,0.086,0.014],"B_diffuse_color_1":[0.070,0.086,0.014]}',
+    [string]$GroomScalars = '{"hairMelanin":0.9,"hairRedness":0.15,"WhiteAmount":0.1}',
     [switch]$DressDefault,
     [switch]$ColorOnly,
     [int]$TimeoutSec = 1800
@@ -34,6 +41,7 @@ $env:SANDBOX_MH_NAME = $Name
 $env:SANDBOX_MH_FROM = $From
 $env:SANDBOX_MH_ITEM = $Item
 $env:SANDBOX_MH_STEPS = $Steps
+$env:SANDBOX_MH_SLOT = $Slot
 $env:SANDBOX_MH_DRESS_DEFAULT = $(if ($DressDefault) { $Name } else { '' })
 if (-not $ColorOnly) {
     $dressed = Invoke-EditorScript 'metahuman_outfit.py' 'metahuman_outfit.json'
@@ -43,11 +51,13 @@ if (-not $ColorOnly) {
     }
 }
 $env:SANDBOX_MH_COLORS = $Colors
+$env:SANDBOX_MH_GROOM_SCALARS = $GroomScalars
 $coloured = Invoke-EditorScript 'metahuman_outfit_color.py' 'metahuman_outfit_color.json'
 if (-not $coloured -or -not $coloured.ok) {
     Write-Output "METAHUMAN OUTFIT ERROR: colouring $Name failed: $(if ($coloured) { $coloured.error } else { 'no result' })"
     exit 1
 }
 $set = @($coloured.materials.PSObject.Properties | Where-Object { @($_.Value.set).Count -gt 0 }).Count
-Write-Output "METAHUMAN OUTFIT OK: $Name, $set clothing material(s) coloured. Results: $ToolsOut"
+$grooms = @($coloured.grooms.PSObject.Properties | Where-Object { @($_.Value.set.PSObject.Properties).Count -gt 0 }).Count
+Write-Output "METAHUMAN OUTFIT OK: $Name, $set clothing material(s) coloured, $grooms groom material(s). Results: $ToolsOut"
 exit 0

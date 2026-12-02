@@ -320,6 +320,23 @@ function New-ScenarioJobEntry {
             if (-not $env:SANDBOX_PHYSICS_ASSET) {
                 $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "PA_$($env:SANDBOX_NPC).PA_$($env:SANDBOX_NPC)`""
             }
+            # Its grooms (the brows its build made, Content\MetaHumans\<name>\Grooms\*_Binding) on a scenario with its face: those
+            # the last build wrote with the face (a groom of a build before stays in the folder, older than the face).
+            $groomDir = Join-Path $RepoRoot "Content\MetaHumans\$($env:SANDBOX_NPC)\Grooms"
+            $faceFile = Join-Path $RepoRoot "Content\MetaHumans\$($env:SANDBOX_NPC)\Face\SKM_$($env:SANDBOX_NPC)_FaceMesh.uasset"
+            if ((Test-Path $groomDir) -and (Test-Path $faceFile) -and $scenarioText -match '/Face/SKM_' -and $scenarioText -notmatch '"attached_grooms"') {
+                $built = (Get-Item $faceFile).LastWriteTime.AddSeconds(-120)
+                # each with the materials its build made for it (the blueprint's overrides, the groom's slots in order)
+                $bindings = @(Get-ChildItem $groomDir -Filter '*_Binding.uasset' | Where-Object { $_.LastWriteTime -ge $built } | ForEach-Object {
+                    $groomName = $_.BaseName -replace '_Binding$', ''
+                    $base = "/Game/MetaHumans/$($env:SANDBOX_NPC)/Grooms"
+                    $materials = @('Hair', 'Facial_Hair' | ForEach-Object { "MI_WI_$($groomName)_$_" } |
+                        Where-Object { Test-Path (Join-Path $groomDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
+                    "{`"binding`": `"$base/$($_.BaseName).$($_.BaseName)`", `"materials`": [$($materials -join ', ')]}" })
+                if ($bindings.Count -gt 0) {
+                    $scenarioText = ([regex]'"attached_meshes"').Replace($scenarioText, "`"attached_grooms`": [$($bindings -join ', ')], `"attached_meshes`"", 1)
+                }
+            }
         }
         if ($env:SANDBOX_PHYSICS_ASSET) {
             $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "$($env:SANDBOX_PHYSICS_ASSET).$($env:SANDBOX_PHYSICS_ASSET)`""

@@ -12332,6 +12332,24 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
     for 0.79; the inner corner's tip still about 1 mm short.
   Then the rig again, the bake, the build. Pictures: `Saved\Films\head_owner_v2` (the films, today's face over the new one, and the
   clay pairs, the delivery on the left). Nothing switched.
+- **Hair brows, after the owner's word** ("let us have hair brows"). The painted brows were painted out of the skin; the brows are
+  now a MetaHuman groom from the wardrobe on the copy (`Tools\metahuman-outfit.ps1 -Steps dress -Slot Eyebrows -Item ...`, the
+  build at HIGH writes the groom, its binding to the face and its materials under `/Game/MetaHumans/SandboxNPC70W/Grooms`). In a
+  scenario a groom is `body.attached_grooms` (`UGroomComponent` on the attached face, the `HairStrands` plugin on). Three things
+  were needed for it to be seen and to move:
+  - the groom's materials: without the build's own instances (the character blueprint's overrides) it is drawn in the common
+    `MI_Hair`, which no colour set on the character reaches; `attached_grooms` takes them by slot;
+  - the face a skeletal mesh: a groom wants a `USkeletalMeshComponent` to bind to. `USandboxFaceRigComponent` poses it through an
+    animation instance of its own (`USandboxFacePoseInstance`, the rig's local pose handed over every frame), and with the face's
+    own post-process blueprint off: it is the MetaHuman's rig with every control at 0 and posed the face neutral again after ours;
+  - the build leaves the grooms of builds before in the folder: `Tools\python\metahuman_build.py` empties it before a build, and
+    `Tools\common.ps1` takes only the grooms written with the face.
+  The style and colour chosen from films beside the delivery (`Saved\Films\brows*`): of `M_Natural` (pale and faint), `M_Full`,
+  `M_Thick` and `M_Dense` (too wide and heavy) and `M_Fine`, the thin `M_Fine` with the outer ends drooping as the delivery's, in a
+  dark colour (`-GroomScalars`: `hairMelanin` 0.9, `hairRedness` 0.15, `WhiteAmount` 0.1; the build resets it: `-ColorOnly` after
+  every build). The brows go down with the pain and up with the shout. Today's face is drawn and posed as before through the same
+  component. The suite 310 of 311 with every hash of `brows_before`; 69 unit tests. Pictures: `Saved\Films\head_owner_v3`. Nothing
+  switched.
 - **Not changed:** the groove over each temple is in the approved shape (the delivery's own clay picture has it); the build draws the
   face at LOD 3 with 2048 textures (`docs/pitfalls.md`).
 - The suite 310 of 311 with every hash of `d240_on`, `face_expressions` new; 69 unit tests. The pictures for the owner, today's face

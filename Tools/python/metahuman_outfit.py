@@ -2,6 +2,8 @@
   SANDBOX_MH_FROM       the character to copy (/Game/Characters/MetaHumans/<name>), e.g. SandboxNPC70
   SANDBOX_MH_NAME       the copy's name, e.g. SandboxNPC70U
   SANDBOX_MH_ITEM       the wardrobe item, e.g. /MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment
+  SANDBOX_MH_SLOT       the wardrobe slot it goes in, Outfits by default (Eyebrows for a groom of
+                        /MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows)
   SANDBOX_MH_PARAMS     instance parameters to set, JSON {"<item path>|<parameter>": [r, g, b, a] or number}; empty: only list them
   SANDBOX_MH_STEPS      comma-separated: copy, dress, params, build
   SANDBOX_RESULT        the result JSON

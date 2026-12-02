@@ -1140,6 +1140,18 @@ into `CLAUDE.md` instead.
 - **A colour map made by a generator can carry a pattern that no normal map shows.** (2 December 2026.) The delivered head's
   BaseColor (made with Meshy AI) has cells some 3 mm across, as of a reptile's skin, with light baked in; at 2048 and from afar
   it reads as skin, close up as scales. Look at a close picture of the colour alone (`head_bake.py colour_detail` softens it).
+- **A MetaHuman face posed by our code is posed again by its own post-process blueprint.** (2 December 2026.) The face mesh
+  carries an animation blueprint that runs after any instance: the MetaHuman's rig with every control at 0. On a skeletal mesh
+  component given our own pose it gave a neutral face in every frame and no sign of why. `SetDisablePostProcessBlueprint(true)` on
+  the component (`USandboxFaceRigComponent`).
+- **A groom binds only to a skeletal mesh component and is drawn in its asset's materials unless told otherwise.** (2 December
+  2026.) A `UGroomComponent` under a poseable mesh is refused (the engine casts its parent to `USkeletalMeshComponent`). And a
+  MetaHuman's colour for its brows lives in the material instances its build writes next to the groom, set as overrides in the
+  character's blueprint: a groom given only its asset and binding is drawn in the common `MI_Hair`, and any colour set showed no
+  change (a red dye found it). `body.attached_grooms` takes the materials by slot.
+- **A MetaHuman build leaves the grooms of earlier builds where it writes the new ones.** (2 December 2026.) After four brow styles
+  were tried, `Content/MetaHumans/<name>/Grooms` held four bindings, and a tool that took every binding there drew four brows on one
+  face. The build step now empties the folder first; an asset a loaded one holds stays, older than the face, and is not taken.
 - **An FBX exported from the editor carries seams, LODs and the old normals.** Its skin's vertices are split at every UV seam (weld
   by position before any arithmetic over the surface), LOD 1 to 7 come in the same file (take `_LOD0` only), and an export of a
   fitted face carries the normals of the face it was made from: drawn with them the skin shows patches; clear them

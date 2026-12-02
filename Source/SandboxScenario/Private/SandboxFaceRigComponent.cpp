@@ -1,6 +1,6 @@
 #include "SandboxFaceRigComponent.h"
 
-#include "Components/PoseableMeshComponent.h"
+#include "Animation/AnimNodeBase.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DNA.h"
 #include "DNAAsset.h"
@@ -101,11 +101,20 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 	}
 
 	Body = InBody;
-	Face = NewObject<UPoseableMeshComponent>(GetOwner());
+	Face = NewObject<USkeletalMeshComponent>(GetOwner());
 	Face->SetupAttachment(InBody);
 	Face->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Face->SetGenerateOverlapEvents(false);
+	Face->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	Face->bEnableUpdateRateOptimizations = false;
+	Face->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	// The MetaHuman face's own post-process blueprint (its rig with every control at 0) would pose it again, neutral.
+	Face->SetDisablePostProcessBlueprint(true);
 	Face->RegisterComponent();
-	Face->SetSkinnedAssetAndUpdate(InFace);
+	Face->SetSkeletalMeshAsset(InFace);
+	Face->SetAnimInstanceClass(USandboxFacePoseInstance::StaticClass());
+	// The face's pose is worked out in this component's tick, after the body's: the face evaluates after both.
+	Face->AddTickPrerequisiteComponent(this);
 
 	const FReferenceSkeleton& FaceBones = InFace->GetRefSkeleton();
 	const FReferenceSkeleton& BodyBones = InBody->GetSkeletalMeshAsset()->GetRefSkeleton();
@@ -188,12 +197,17 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	const TArrayView<const float> Delta = Instance->GetJointOutputs();
 	const TArrayView<const float> Neutral = Logic.GetNeutralJointValues();
 
+	USandboxFacePoseInstance* Anim = Cast<USandboxFacePoseInstance>(Face->GetAnimInstance());
+	if (!Anim)
+	{
+		return;
+	}
 	const FReferenceSkeleton& FaceBones = Face->GetSkinnedAsset()->GetRefSkeleton();
 	const TArray<FTransform>& RefPose = FaceBones.GetRefBonePose();
 	const TArray<FTransform>& BodySpace = Body->GetComponentSpaceTransforms();
 	TArray<FTransform> Space;
 	Space.SetNum(FaceBones.GetNum());
-	TArray<FTransform>& Local = Face->BoneSpaceTransforms;
+	TArray<FTransform>& Local = Anim->Local;
 	Local.SetNum(FaceBones.GetNum());
 	for (int32 Bone = 0; Bone < FaceBones.GetNum(); ++Bone)
 	{
@@ -218,5 +232,38 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 		}
 		Space[Bone] = Local[Bone] * ParentSpace;
 	}
-	Face->MarkRefreshTransformDirty();
+}
+
+void FSandboxFacePoseProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
+{
+	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
+	if (const USandboxFacePoseInstance* Instance = Cast<USandboxFacePoseInstance>(InAnimInstance))
+	{
+		Local = Instance->Local;
+	}
+}
+
+bool FSandboxFacePoseProxy::Evaluate(FPoseContext& Output)
+{
+	Output.ResetToRefPose();
+	const FBoneContainer& Container = Output.Pose.GetBoneContainer();
+	for (int32 Bone = 0; Bone < Local.Num(); ++Bone)
+	{
+		const FCompactPoseBoneIndex Index = Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(Bone));
+		if (Index != INDEX_NONE)
+		{
+			Output.Pose[Index] = Local[Bone];
+		}
+	}
+	return true;
+}
+
+FAnimInstanceProxy* USandboxFacePoseInstance::CreateAnimInstanceProxy()
+{
+	return new FSandboxFacePoseProxy(this);
+}
+
+void USandboxFacePoseInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy)
+{
+	delete InProxy;
 }

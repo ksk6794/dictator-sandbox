@@ -13,6 +13,9 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
+#include "GroomAsset.h"
+#include "GroomBindingAsset.h"
+#include "GroomComponent.h"
 #include "IXRTrackingSystem.h"
 #include "Misc/App.h"
 #include "Misc/PackageName.h"
@@ -162,6 +165,8 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 	}
 
 	bool bFaceRigged = false;
+	// What a groom may attach to: each attached mesh's component (the posed face's for the rigged one).
+	TMap<const USkeletalMesh*, USkeletalMeshComponent*> AttachedComponents;
 	for (const FString& Path : Spec.AttachedMeshPaths)
 	{
 		USkeletalMesh* Attached = LoadObject<USkeletalMesh>(nullptr, *Path);
@@ -179,10 +184,39 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			{
 				return Fail();
 			}
+			AttachedComponents.Add(Attached, Face->GetFace());
 			bFaceRigged = true;
 			continue;
 		}
-		Ragdoll->AddAttachedMesh(Attached);
+		AttachedComponents.Add(Attached, Ragdoll->AddAttachedMesh(Attached));
+	}
+	for (const FScenarioSpec::FGroom& Entry : Spec.AttachedGrooms)
+	{
+		const FString& Path = Entry.Binding;
+		UGroomBindingAsset* Binding = LoadObject<UGroomBindingAsset>(nullptr, *Path);
+		UGroomAsset* GroomAsset = Binding ? Binding->GetGroom() : nullptr;
+		USkeletalMeshComponent* const* Parent = Binding ? AttachedComponents.Find(Binding->GetTargetSkeletalMesh()) : nullptr;
+		if (!GroomAsset || !Parent || !*Parent)
+		{
+			OutError = FString::Printf(TEXT("Cannot attach groom '%s': %s"), *Path, !Binding ? TEXT("no binding asset there")
+				: !GroomAsset ? TEXT("its binding names no groom") : TEXT("the mesh it was bound to is not among 'body.attached_meshes'"));
+			return Fail();
+		}
+		UGroomComponent* Groom = NewObject<UGroomComponent>(Ragdoll);
+		Groom->SetupAttachment(*Parent);
+		Groom->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Groom->SetGroomAsset(GroomAsset, Binding);
+		for (int32 Slot = 0; Slot < Entry.Materials.Num(); ++Slot)
+		{
+			UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, *Entry.Materials[Slot]);
+			if (!Material)
+			{
+				OutError = FString::Printf(TEXT("Cannot load the groom's material '%s'"), *Entry.Materials[Slot]);
+				return Fail();
+			}
+			Groom->SetMaterial(Slot, Material);
+		}
+		Groom->RegisterComponent();
 	}
 	if (!Spec.FaceKeys.IsEmpty() && !bFaceRigged)
 	{

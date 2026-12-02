@@ -327,6 +327,19 @@ struct SANDBOXSCENARIO_API FScenarioSpec
 	/** Extra skeletal meshes that follow the body's pose (a MetaHuman face, for example). No collision. */
 	TArray<FString> AttachedMeshPaths;
 	/**
+	 * "body.attached_grooms": grooms (hair: a MetaHuman's brows), each named by its binding asset, which names the groom and the
+	 * attached mesh it was made for; the groom follows that mesh (the posed face with "body.face_controls"). An entry is the
+	 * binding's path, or {"binding": path, "materials": [paths]}: the groom's material slots in order, as the MetaHuman's build
+	 * gives them (its blueprint's overrides; without them the groom draws in its asset's own materials). Drawn only: no
+	 * collision and no simulation.
+	 */
+	struct FGroom
+	{
+		FString Binding;
+		TArray<FString> Materials;
+	};
+	TArray<FGroom> AttachedGrooms;
+	/**
 	 * "body.face_controls": the face (the attached mesh with a rig, DNA) posed by its own rig for these raw controls, for looking
 	 * at it (USandboxFaceRigComponent): an object of controls held throughout ({"CTRL_expressions_jawOpen": 1}), or keys
 	 * [{"time_s": 0, "controls": {...}}, ...], linear between them. Empty: the face follows the body as any attached mesh.
