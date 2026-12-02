@@ -102,6 +102,9 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
 - 02:10 to 02:30: the pair of what the hold does (the page's version 5, then 6); the long suite 308 of 309; the stand on three seeds
   with the hold at 75 and 0 (the get-ups do not need it; what I had written from single scenarios was wrong, put right); the hold kept
   only after a hit, built at 0 (worse than none).
+- 02:30 to 02:48: the third independent reading (two defects in the hold after a hit, put right); the documents' tabs brought in step;
+  the memory; why the steps do not catch 80 N·s without the hold, read in the step logs (the slow follow, then the same foot again;
+  the blow's turn wants a brake of some 125 N·m); the quick follow after a needed step built at 0.
 
 ## For the owner's look
 
@@ -131,6 +134,7 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | The ankle strategy's sideways lean as a parallelogram by the hips (the pelvis level without the hold) | `balance.lean_hips_level` | (none: a trial) | At 75 N·m the gathering step after a get-up lands; with the full hold it changes 3 of 26 edges and every hash: nothing to see for it yet |
 | The capture point of a turning body (its angular momentum about the centre of mass) | `balance.capture_spin_per_s`, `capture_spin_flip` | (none: a trial) | A few centimetres; 2 falls fewer of 6 at 30 N·s without the hold, none at 80 |
 | The stagger's hold on the pelvis only after a hit, or while pushed or held | `assist.stagger_hold_after_hit_s`, `stagger_hold_fade_s` | (none: a trial) | Taken away mid-stagger it lets go of a body that leans on it: the stand's first attempts 125 for 144, the suite 14 fail |
+| The quick follow after a needed step as well as after a chosen one | `balance.quick_follow_after_needed` | (none: a trial) | Without the hold 6 and 33 falls at 30 and 80 N·s, as without it: the step has to brake, not only come sooner |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
