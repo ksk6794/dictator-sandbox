@@ -670,7 +670,7 @@ One part, one new baseline, because every table moves with it.
   standing hips (`balance.upright_share`, `upright_damping_s`, at 0): without the hold the trunk swings back over the hips and then
   forward, and a hip's torque turns the stance leg as much as the pelvis. The capture point the steps aim at is already SIMBICON's
   feedback on where the centre of mass is and how fast it goes; its other half, the trunk held in the world by the stance hip, is the
-  righting tried. The push matrix needs 75 N·m of the hold and no more (every outcome as at 150; at 50, 25 and 0 the falls at 80 N·s go
+  righting tried. The push matrix needs 75 N·m of the hold and no more (every outcome at 30 and 80 N·s as at 150, and 2 of 40 step off 200 N·s for 7; at 50, 25 and 0 the falls at 80 N·s go
   14, 20, 24, 31; `docs/testing.md`, "How much of the hold the push matrix needs"), and without it the other foot's follow step costs half
   the falls at 30 N·s. The arms thrown sooner and the follow held back while the trunk swings (`balance.follow_wait_tilt_deg_per_s`, at 0) are
   small levers (at most three falls of six). At 75 N·m the suite fails 26 scenarios at their edges, but the stand of 150 falls on

@@ -11617,7 +11617,7 @@ neck, arms, wrist and caps while upright (decision 220's) and a real braced leve
 `neck` 1.5, `spine` 1.3; a hit of 10 N·s braces the body 0.08 s after it for 1 s, and in a session with `-Perception` a threat seen does).
 The compliance of 20 N from the front (`Saved\Matrix\compliance_w8_*`): the forearm gives 10.4 cm relaxed, 4.8 braced (2.2 times: C6's 2 or
 more met for the forearm) and 7.75 today; the head 9.1, 5.9 and 7.2; the chest 1.3 in all three (the legs carry it). The suite with it
-(`Saved\Suites\w8_kit`): 12 fail besides the pull along: three of the measures that hold today's arm (`measure_arm_held_out`,
+(`Saved\Suites\w8_kit`): 13 fail besides the pull along: three of the measures that hold today's arm (`measure_arm_held_out`,
 `measure_fast_target`, `measure_jumps`) and the pose's lean, as they must with a softer arm; the punches' edges (the head's 35.0 N·s, the
 belly and the trunk punch now fall); the kick into the trunk flings a soft arm at 46 rad/s for 30; the two get-ups from the table, whose
 knockdown by the head now lands beside the table instead of over it; the brace of the graded guard held; two figures on their bounds.
@@ -11669,7 +11669,7 @@ side of the carried hinge for a thigh turned far from the reference pose (now si
 agree); with `perception.anticipate_near` 0 a near hand still asked for the old guard and a coming one did not extend a running
 anticipation; the slap's way home was worked out from a rest that moved with the camera, and a slap went on after the tool was changed.
 The sweep tables (`Saved\Matrix\kick_table_w8c`, `kick_sweep_mps_5b`) as before; the grab's demo passes.
-At 100 N·m (`Saved\Suites\w8_cap100s`): 8 of the suite fail, among them the three punches into the trunk now felling the body (the belly
+At 100 N·m (`Saved\Suites\w8_cap100s`): 9 of the suite fail besides the pull along, among them the three punches into the trunk now felling the body (the belly
 punch's "doubles over and steps" of decision 11) and the brace at the wall (decision 184): even the first step down of the hold moves
 behaviours the owner said yes to.
 
@@ -11743,7 +11743,7 @@ upright hold capped lower, 160 blows each, by L2's rules (decision 96's row).
 | 50 N·m | 27, 13, 0 | 2, 18, 20 | 2, 38 | 4 |
 | 25 N·m | 27, 11, 2 | 2, 14, 24 | 1, 39 | 9 |
 | 0 | 27, 7, 6 | 2, 7, 31 | 0, 40 | 14 |
-| 0, no follow step (`balance.follow_step` 0) | 27, 10, 3 | 2, 9, 29 | 0, 40 | 9 |
+| 0, no follow step (`balance.follow_step` 0) | 27, 10, 3 | 2, 9, 29 | 0, 40 | 10 |
 
 The blows of 30 N·s that fall without it are those into the back of the head and the upper back (225 to 315 degrees); of 80 N·s,
 those into the upper trunk from any side. Each 25 N·m taken off costs some four falls at 80 N·s; the other foot's follow step,
@@ -11913,3 +11913,12 @@ At 03:39, the proposal's first try on today's knobs (`docs/recon/w8/row80_sets5.
 needed step allowed past the first foot (`balance.follow_quick_fore_aft_cm` 40 and 60 for 8, its margin 0, no wait, no carried speed,
 wider): 34 of 40 fall at 80 N·s without the hold, more than the 31 without it. The quick follow's catch is a foot set beside the first
 in a body that has stopped; a backward run is another step, to be built as one (R4, "The next piece").
+
+**The window's account read against its result files by someone who did not write it** (03:41 to 03:45): the main tables agree (the
+suite and every hash, the push matrix at every cap, the knockdowns, every stand, the pull table, the compliance, C12, C25). Put right at
+03:47: "at 75 N·m every outcome as at 150" holds at 30 and 80 N·s, not at 200 (2 step it off for 7); the levers together take 2 of the
+31 falls at 80 N·s, not none; the spun capture point 29 for 31 at 80; the plan's sweep table row and C25 were from before the knee's
+amendment (2 m/s: 2 stood, 6 stepped; 354 N·m), as was the page's table (its version 7); decision 228's "no kick from a side up to 153
+N·s" is the knee from outside, up to 185 N·s (the shin from outside at 7 m/s falls); the kit's suite 13 fail besides the pull along, not
+12; at 100 N·m 9, not 8; the no-hold no-follow matrix 10 broken, not 9. Not checkable on disk: the sweep table from before the knee's
+switch and three runs since overwritten (named in the reading).

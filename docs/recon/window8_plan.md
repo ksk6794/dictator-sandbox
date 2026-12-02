@@ -137,15 +137,15 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | The pelvis righted and its swing damped by the standing hips while the body staggers | `balance.upright_share`, `upright_max_deg`, `upright_damping_s` | (none: a trial) | Without the stagger's hold 1 or 2 of 8 pushes stand, as without it: a hip's torque turns the stance leg too; the hold's place is taken only by where the feet go |
 | The other foot's follow held back while the trunk swings | `balance.follow_wait_tilt_deg_per_s` | (none: a trial) | Without the hold 3 falls of 6 at 30 N·s; with the hold untried on film: L2's follow is the owner's |
 | The ankle strategy's sideways lean as a parallelogram by the hips (the pelvis level without the hold) | `balance.lean_hips_level` | (none: a trial) | At 75 N·m the gathering step after a get-up lands; with the full hold it changes 3 of 26 edges and every hash: nothing to see for it yet |
-| The capture point of a turning body (its angular momentum about the centre of mass) | `balance.capture_spin_per_s`, `capture_spin_flip` | (none: a trial) | A few centimetres; 2 falls fewer of 6 at 30 N·s without the hold, none at 80 |
+| The capture point of a turning body (its angular momentum about the centre of mass) | `balance.capture_spin_per_s`, `capture_spin_flip` | (none: a trial) | A few centimetres; without the hold 2 falls fewer at 30 N·s (4 of 40 for 6) and at 80 (29 for 31) |
 | The stagger's hold on the pelvis only after a hit, or while pushed or held | `assist.stagger_hold_after_hit_s`, `stagger_hold_fade_s` | (none: a trial) | Taken away mid-stagger it lets go of a body that leans on it: the stand's first attempts 125 for 144, the suite 14 fail |
 | The quick follow after a needed step as well as after a chosen one | `balance.quick_follow_after_needed` | (none: a trial) | Without the hold 6 and 33 falls at 30 and 80 N·s, as without it: the step has to brake, not only come sooner |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
 first attempt; pressed by 300 N 146 of 150, 119 stood pressed; the pull table 93 of 93 (1 m/s: none fell; 4 m/s: 2 fell, C28's lead 0.100
-s); the sweep table (32 kicks, 8 a speed): 2 m/s 1 stood, 7 stepped; 4 m/s 7 stepped, 1 fell; 7 m/s 5 stepped, 3 fell; 10 m/s 6 stepped, 2
-fell; C25 388 N·m in the suite, 396 in the sweep table.
+s); the sweep table (32 kicks, 8 a speed): 2 m/s 2 stood, 6 stepped; 4 m/s 7 stepped, 1 fell; 7 m/s 5 stepped, 3 fell; 10 m/s 6 stepped, 2
+fell; C25 388 N·m in the suite, 354 in the sweep table.
 
 **Questions that stay yours:**
 
@@ -153,6 +153,6 @@ fell; C25 388 N·m in the suite, 396 in the sweep table.
 2. Soft arms and neck: felt by the hand in the headset (the `-Tune` on the page).
 3. The perception in the headset by default (decision 215), with C12's figures (decision 223).
 4. R4's core, the assist as torques of the standing legs (N2's step 5; on today's body 71 to 143 scenarios fail and 32 of 40 pushes of
-   80 N·s fell): the next part of its own before C29 and soft legs can come. Measured that night: the push matrix keeps every outcome with the stagger's hold at 75 N·m (14, 20, 24 and 31 falls at 80
+   80 N·s fell): the next part of its own before C29 and soft legs can come. Measured that night: the push matrix keeps every outcome at 30 and 80 N·s with the stagger's hold at 75 N·m (14, 20, 24 and 31 falls at 80
    N·s at 150 or 75, 50, 25 and 0), and the suite fails 26 scenarios at 75 at their edges; the stand of 150 falls is as good at 0 N·m as
    today (148 of 149, 143 at the first attempt): the blows need the hold, the get-ups and the body's own steps do not.
