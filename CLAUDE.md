@@ -191,7 +191,7 @@ Run from the repo root in PowerShell. Each script prints a one-line verdict firs
 
 Typical times on the reference machine (stage 1 of `docs/fast-checks.md` on 27 November, SP-6 on 28 November; without the pool): a
 build after an edit of the controller's `.cpp` 10 s, of its header 24 s, a full build 103 s, one scenario 7 s (the 10-minute stand
-scenario 60 s), unit tests 8 s, the whole suite 74 s (220 scenarios, 28 November; 53 s with 154 on 27 November), build, tests and suite after a `.cpp` edit 73 s (with 154), the scorecard
+scenario 60 s), unit tests 8 s, the whole suite 74 s (220 scenarios, 28 November; 53 s with 154 on 27 November; 110 s with 308 on 2 December, `Saved\Bench\w8_bench`: build, tests and suite after a `.cpp` edit 130 s, the stand on three seeds 90 s, the scorecard `-Quick` 38 s), build, tests and suite after a `.cpp` edit 73 s (with 154), the scorecard
 96 s (`-Quick` 36 s), the compliance table 18 s, the pose database 35 s, a record and replay 15 s (three takes 33 s, the walk with
 a made-up headset 23 s), a report on a 72 s recording 14 s, the hand's lag on four speeds 13 s, the push matrix 43 s (one row of
 40: 11 s), the knockdowns 12 s, the grab's 93 pulls 45 s, the stand of 50 falls 34 s (three seeds side by side, nine processes, 78
