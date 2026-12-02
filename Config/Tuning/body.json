@@ -398,6 +398,7 @@
     "lean_hips_level": 0,
     "capture_spin_per_s": 0,
     "capture_spin_flip": 0,
+    "quick_follow_after_needed": 0,
     "response_s": 0.05,
     "lean_max_cm": 10,
     "recover_s": 0.05,

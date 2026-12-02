@@ -8715,7 +8715,8 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// with command jumps of 540 N*m; a tenth of a second later the same follow takes one step.)
 			FollowDueS = StaggerFollows < MaxFollows ? ElapsedS + (Record.bChosen ? 0.0 : Limits.FollowWaitS) : -1.0;
 			FollowSide = 1 - Swing.Side;
-			bFollowAfterChosen = Record.bChosen;
+			// R4 (balance.quick_follow_after_needed): the quick follow after a needed step too.
+			bFollowAfterChosen = Record.bChosen || Limits.QuickFollowAfterNeeded > 0.5;
 			LastBalanceStepSide = Swing.Side;
 			LastBalanceStepS = ElapsedS;
 		}

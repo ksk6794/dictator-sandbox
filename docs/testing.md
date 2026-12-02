@@ -11837,3 +11837,16 @@ put back), every tuning row complete. Two defects, both in `assist.stagger_hold_
 the hold (now worked out again as a state is entered); and a share that had faded came back to the whole hold in one tick against
 whatever tilt the pelvis had come to (now it comes back over `stagger_hold_fade_s` inside a stagger). Measured again with them (02:40):
 the push matrix 0 and 16 falls at 30 and 80 N·s, the stand 150 of 150 and 125 at the first attempt: as before, the trial's verdict stands.
+
+**Why the steps do not catch 80 N·s without the hold, read in the step logs** (02:40 to 02:47; `Saved\Films\w8_hold_a`, `_b`). With
+the hold: step 1 of the right foot 58 cm back, the left foot steps 0.14 s after it lands, three more steps, standing at 6.2 s. Without
+it: step 1 the same, then the left foot begins the slow follow with its weight shift (the capture point inside the support at the landing),
+the shift is given up 0.28 s later because a step is now needed, and the same right foot steps again 0.64 s after it landed, then again:
+the stance goes wide and the body sits down between its feet. The arithmetic of the blow: 80 N·s at the upper chest, 0.47 m above the
+centre of mass, is some 38 N·m·s of turn; the trunk tilts 15 degrees by the first landing. Taking that turn away in 0.3 s is some 125 N·m,
+which no sole gives (about 90) and the hold does (150); a step can, by the floor's horizontal push times the centre's height (150 N at
+0.88 m), if the planted legs brake that hard at once. Tried (all at 0 or by `-Tune`, without the hold, the push matrix): the quick follow
+after a needed step too (`balance.quick_follow_after_needed`, new: 6 and 33 falls at 30 and 80 N·s; with no wait 5 and 34), shorter steps
+(`step_reach_cm` 45 and 40: 6 and 32, 6 and 30), the planted legs' braking two and four times as long (`stagger_damping_s` 0.4 and 0.8:
+7 and 31, 3 and 31). None. The next part of R4 is a step designed as a brake: where the foot goes and how hard the planted leg pushes back,
+from the body's turn as well as its speed. Every hash of `w8_final` at 0 (the suite 307 of 308).

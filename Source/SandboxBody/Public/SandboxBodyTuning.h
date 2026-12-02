@@ -276,6 +276,12 @@ struct FSandboxBalanceTuning
 	double CaptureSpinPerS = 0.0;
 	/** ...the other way round (1), for the trial of the sign. */
 	double CaptureSpinFlip = 0.0;
+	/**
+	 * R4 (window 8): the other foot's quick follow (catching as it comes beside the first) after a step that was needed as well as
+	 * after a chosen one; without the stagger's hold the slow follow's weight shift lost 0.6 s after a step that caught 80 N*s and the
+	 * same foot stepped again. 1 on, 0 off (after a chosen step only, as before).
+	 */
+	double QuickFollowAfterNeeded = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**
