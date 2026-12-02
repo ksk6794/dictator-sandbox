@@ -701,7 +701,9 @@ One part, one new baseline, because every table moves with it.
   push matrix with the hold at 0:* (1) the first step aimed by where the body will be when the foot lands, with the trunk's turn in it,
   and the second step planned with the first, not after its landing (two steps as one plan, as a person's backward run); (2) the planted
   foot's push as a brake planned for that time (how hard, from the body's speed and turn), not the pelvis's target moved behind by a
-  gain; (3) the arms swung against the turn with their own budget. *Measured by:* the push matrix with the hold at 0 (today 6 and 31
+  gain; (3) the arms swung against the turn with their own budget; and before them (0) the body's own long step carried without the
+  hold (how the weight goes over onto the new foot). *Measured by:* the lunge table with the hold at 0 (today 0, 7 and 6 of 8 fall at
+  40, 50 and 58 cm), the push matrix with the hold at 0 (today 6 and 31
   falls at 30 and 80 N·s; with the hold 0 and 14), the stand on three seeds (150 and 144 at the first attempt), the suite. *Gate to
   take the hold away:* the matrix at 0 N·m no worse than today's at 150 by decision 96's table, the stand no worse, and the owner's
   yes on films of L2's steps.
