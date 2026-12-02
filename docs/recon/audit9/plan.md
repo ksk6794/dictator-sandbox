@@ -74,7 +74,7 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   hashes, 0 changed.
 - 00:00 step 2 committed (`a218443`): bugs in paths no run reaches, dead accessors, stale comments of the player side, the runner
   and the generator; the same gates, 0 changed.
-- 00:07 to 00:23 `bench.ps1 -Hashes -Label audit_tools1 -Against audit_before` after the Tools edits of step 3: 1950 of 1951 runs
+- 00:03 to 00:20 `bench.ps1 -Hashes -Label audit_tools1 -Against audit_before` after the Tools edits of step 3: 1950 of 1951 runs
   and files the same, 24 of 25 verdicts the same; the one is `scenario-shot`, the rendered run of `hit_chest_200_falls`: bodies
   `ed0cef06` as before, bones `e15a4382` for `56f943c3`. Bisected by building the Source of each commit in place: `18a241d` and
   `b18fba2` give `56f943c3`; `a218443` gives `e15a4382`, as does `a218443` with the pawn's and the hand rig's files as in `b18fba2`; with
@@ -85,13 +85,20 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   centimetres. Headless runs, the film of the same scenario and every bodies hash are not touched. A finding for the owner
   (`report.md`), not a change of behaviour; the Tools step kept.
 - 00:25 step 3 committed (`494af0f`).
-- 00:27 the C++ refactors (A2, A3, A29, A35/B4/F6, B3, B11, C8): `BUILD OK`, 0 warnings; `TESTS OK`, 69; the suite against
+- 00:26 to 00:32 the C++ refactors (A2, A3, A29, A35/B4/F6, B3, B11, C8): `BUILD OK`, 0 warnings; `TESTS OK`, 69; the suite against
   `audit_before`: 311 with the same hashes, 0 changed. `play.ps1 -Demo -Walk -Room` 10 of 10, `record-replay.ps1 -Walk` the
   bench's hashes (`1c4e0300`, `c8d2587e`), `play.ps1 -Demo -Grab` and `-Smoke` OK. `checks.ps1 -What grabs,kicks`: the pulls 93 of
   93; the sweep table `FAILED` on `kick_28_back_40` (`max_energy_gain_j`, 47.4 J): the same hash, `07175643`, and the same failure
   in `Saved\Checks\d238_on` and `d239_on` (decision 238's head held steady; `d230_sweep` and `w8_close` passed with `30943ab6`):
   every kick's hash as in `d239_on`, 24 of 24. Not this session's; for the owner.
-- 00:43 step 6 committed (`fbfca91`): A24, A25, A28; the suite 311 with the same hashes, 0 changed.
-- 00:46 to 01:03 `bench.ps1 -Hashes -Label audit_mid -Against audit_before` (steps 4 and 6, and the tools' median and CSV reader in
+- 00:32 step 4 committed (`74824e1`) and step 5, the documents (`cde0966`). 00:36 step 6 committed (`fbfca91`): A24, A25, A28; the suite 311 with the same hashes, 0 changed.
+- 00:37 to 00:54 `bench.ps1 -Hashes -Label audit_mid -Against audit_before` (steps 4 and 6, and the tools' median and CSV reader in
   `common.ps1`): 1950 of 1951 the same, 24 of 25 verdicts; the one is again `scenario-shot`'s rendered bones hash, again `e15a4382`
   (the value the step 2 binary and the comment line gave): two values by binary, bodies `ed0cef06` throughout.
+- 00:54 step 7 committed (`ced642c`). (The times of this journal are the commits' and the result folders' own.)
+- 00:54 to 00:58 the rendered bones hash looked into: from t = 4 s, 144 of 342 bones differ, every one a finger bone of either hand
+  or a child of one (indices 23 to 123 and 154, in groups of three to six), by up to 6.23 cm, the same at every later checkpoint.
+  With `-Tune "poses.fingers.weight=0"` the binary of `18a241d` and today's give the same bones hash, `8b253131`: the binary reaches
+  the rendered bones through the finger poses only. `FSandboxFingerRig`, `UpdateFingers` and the animation instance's proxy were
+  read for an uninitialised value and none was seen; the mesh always ticks its pose. Not found within the time given to it: a
+  pitfall in `docs/pitfalls.md` (measuring) and an item of the report. HEAD's Source built again after the trial (`BUILD OK`).

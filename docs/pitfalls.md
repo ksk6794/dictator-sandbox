@@ -304,6 +304,15 @@ into `CLAUDE.md` instead.
   attempts either way while the table itself got better (the seventh window: 133 and 137 first attempts on the same values; the
   table's 48 falls run as fixed files gave 43 at the first attempt for 32). Measure such a change on the stand's scenario files as
   they are (`Saved\Matrix\getup_seeds\<label>\seed_N\scenarios`, through `Tools\sweep.ps1 -Files`), and judge the stand on six seeds.
+- **A rendered run's bones hash moves with the compiled binary alone, through the fingers.** In the audit of 3 December 2026
+  `bench.ps1 -Hashes` held 1950 of 1951 runs and files, the one `scenario-shot` (the rendered `hit_chest_200_falls`): bodies
+  `ed0cef06` as before, bones `e15a4382` for `56f943c3`. Building each commit's Source in place, one comment line added at the
+  top of `SandboxPlaySubsystem.cpp` moved it; from t = 4 s the finger bones of both hands (and their children) sit up to 6 cm
+  apart, the bodies the same at every checkpoint; with `-Tune "poses.fingers.weight=0"` both binaries give the same
+  bones hash (`8b253131`). Headless runs and the film of the same scenario were not touched. The cause is not found (the finger
+  rig and the animation instance read nothing uninitialised that a reading saw; the mesh always ticks). Until it is, a moved
+  bones hash of a rendered run with the bodies hash kept is no sign of a change of behaviour: run it with the fingers off on
+  both builds before believing it (`docs/recon/audit9/plan.md`, journal).
 
 ## Muscles, poses and the standing body
 
