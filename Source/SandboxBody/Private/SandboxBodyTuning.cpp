@@ -413,6 +413,8 @@ namespace
 		Visitor(FString(TEXT("balance.quick_follow_after_needed")), Tuning.Balance.QuickFollowAfterNeeded);
 		Visitor(FString(TEXT("balance.swing_counter_deg_per_cm")), Tuning.Balance.SwingCounterDegPerCm);
 		Visitor(FString(TEXT("balance.swing_counter_max_deg")), Tuning.Balance.SwingCounterMaxDeg);
+		Visitor(FString(TEXT("balance.lift_by_com")), Tuning.Balance.LiftByCom);
+		Visitor(FString(TEXT("balance.lift_com_inside_cm")), Tuning.Balance.LiftComInsideCm);
 		Visitor(FString(TEXT("balance.response_s")), Tuning.Balance.ResponseS);
 		Visitor(FString(TEXT("balance.lean_max_cm")), Tuning.Balance.LeanMaxCm);
 		Visitor(FString(TEXT("balance.recover_s")), Tuning.Balance.RecoverS);
@@ -1559,6 +1561,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.QuickFollowAfterNeeded, 1.0, TEXT("balance"), TEXT("quick_follow_after_needed"), OutError) ||
 		!CheckRange(Balance.SwingCounterDegPerCm, 2.0, TEXT("balance"), TEXT("swing_counter_deg_per_cm"), OutError) ||
 		!CheckRange(Balance.SwingCounterMaxDeg, 60.0, TEXT("balance"), TEXT("swing_counter_max_deg"), OutError) ||
+		!CheckRange(Balance.LiftByCom, 1.0, TEXT("balance"), TEXT("lift_by_com"), OutError) ||
+		!CheckRange(Balance.LiftComInsideCm, 10.0, TEXT("balance"), TEXT("lift_com_inside_cm"), OutError) ||
 		!CheckRange(Balance.ResponseS, 2.0, TEXT("balance"), TEXT("response_s"), OutError) ||
 		!CheckRange(Balance.LeanMaxCm, 50.0, TEXT("balance"), TEXT("lean_max_cm"), OutError) ||
 		!CheckRange(Balance.RecoverS, 10.0, TEXT("balance"), TEXT("recover_s"), OutError) ||

@@ -401,6 +401,8 @@
     "quick_follow_after_needed": 0,
     "swing_counter_deg_per_cm": 0,
     "swing_counter_max_deg": 20,
+    "lift_by_com": 0,
+    "lift_com_inside_cm": 0,
     "response_s": 0.05,
     "lean_max_cm": 10,
     "recover_s": 0.05,

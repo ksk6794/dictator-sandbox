@@ -8293,6 +8293,12 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[1 - Pending.Plan.Side] }, Limits.SoleToleranceCm, StanceSole);
 		const FVector2D Point = Balance.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
 		bool bOver = StanceSole.Num() > 0 && FSandboxBodyProbe::MarginInsidePolygon(StanceSole, Point) >= -Limits.StepShiftReadyCm;
+		// R4 (balance.lift_by_com): and the centre of mass itself over the stance sole.
+		if (bOver && Limits.LiftByCom > 0.5)
+		{
+			const double NeedCm = Limits.LiftComInsideCm > 0.0 ? Limits.LiftComInsideCm : -Limits.StepShiftReadyCm;
+			bOver = FSandboxBodyProbe::MarginInsidePolygon(StanceSole, FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y)) >= NeedCm;
+		}
 		if (Pending.Plan.bChosen)
 		{
 			// L2 (balance.chosen_step): a chosen step waits for its weight shift as an asked one does, but no longer than

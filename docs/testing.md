@@ -11994,3 +11994,13 @@ not stronger muscles.
 The fifth reading (04:25, the runner's new measure, the code given): no defect; the runner is a world's subsystem, made again for every
 run, so the new sums start empty as the old ones do; the mean is over every frame of the stagger, a frame a joint was not driven in
 counting as 0 (said so in `Scenarios/README.md`).
+
+**The weight at the long step's lift** (04:26 to 04:31). In the 50 cm steps of the lunge table, with the hold as without it, the foot
+lifts with **64% of the weight on the stance foot** (499 N and 278 N the frame before) and the centre of mass 4.5 cm outside the stance
+sole (`com_margin_cm` of the series, the median of eight): the weight shift is judged over when the capture point is within 1 cm of the
+stance sole (`bOver` in the pending step), and the capture point leads a body on its way there. With the hold the world forgives it;
+without, the body falls toward the lifted foot. Built at 0: `balance.lift_by_com` (the centre of mass itself has to be there too) and
+`lift_com_inside_cm` (how far inside). Without the hold on the lunge table: by the centre of mass, the shift whole and up to 1.2 s, the
+foot lifts at the sole's edge (-0.5 cm, 76% of the weight) and 9 of 24 fall (13 untouched; 2, 5 and 2 at 40, 50 and 58 cm); asked 1 to 3
+cm inside, 14 to 18 (the shift then runs out its time and the foot lifts anyway, later). With the hold, by the centre of mass, none of 24.
+The first real piece of the long step: a weight shift that ends with the weight on the stance foot. Every hash of `w8_final` at 0.

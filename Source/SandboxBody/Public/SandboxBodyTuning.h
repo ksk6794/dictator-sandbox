@@ -290,6 +290,14 @@ struct FSandboxBalanceTuning
 	double SwingCounterDegPerCm = 0.0;
 	/** ...up to this. Degrees. */
 	double SwingCounterMaxDeg = 0.0;
+	/**
+	 * R4 (window 8): a weight shift before a step is over when the centre of mass itself, not only the capture point, is within
+	 * balance.step_shift_ready_cm of the stance sole (the capture point leads a body on its way, and the foot lifted with the centre
+	 * of mass 4.5 cm outside the stance sole, 64% of the weight on it). 1 on, 0 off (the capture point alone, as before).
+	 */
+	double LiftByCom = 0.0;
+	/** ...and with it, how far inside the stance sole the centre of mass has to be, cm (in place of balance.step_shift_ready_cm's tolerance outside it). */
+	double LiftComInsideCm = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**
