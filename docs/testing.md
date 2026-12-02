@@ -11951,3 +11951,9 @@ hold is the body's lateral balance in a long step, not only the catch of a blow.
 At 04:00 (sweep `w8_lunges6`): the steps' least width (26 and 34 cm for 17.8) and the ankle's lean (20 degrees for 8) leave the lunge
 table without the hold as it was, 0, 7 and 6 of 8 (an asked step goes where it is asked); a weight shift waited for longer and closer
 (`step_shift_ready_cm` 0.3, `step_shift_max_s` 1.0) 3, 7 and 8.
+At 04:04, the step of 58 cm straight back without the hold from the side (`Saved\Films\lunge_180_58`, overlays of the support, the
+contacts and the centre of mass): the weight goes over the stance foot, the right foot travels back some 30 cm of its 58 and is set down
+early, the body then sinks with both knees bending deep (3.85 to 3.95 s) and goes over. Read in the code on the way: the weight shift of
+an asked step is held over the stance foot while the other swings (`UpdateShift`, `bShiftHeld`), so the trunk's fall toward the lifted
+foot is not a shift let go too soon. Three things at once (the swing cut short, the knees giving, the trunk going sideways): the long
+step is a piece to design, not a value to find.
