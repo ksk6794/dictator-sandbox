@@ -1,0 +1,21 @@
+[
+  {
+    "around": 3.9,
+    "span": 2.2,
+    "every": 0.025,
+    "camera": "0,380,120;0,-20,85",
+    "tag": "w8_lunge_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs/recon/w8/lunge_180_50.json",
+    "video": true
+  },
+  {
+    "around": 3.9,
+    "span": 2.2,
+    "every": 0.025,
+    "camera": "0,380,120;0,-20,85",
+    "tag": "w8_lunge_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs/recon/w8/lunge_180_50.json",
+    "video": true,
+    "tune": "states.stagger.assist.pelvis.angular_nm_per_rad=0,thresholds.fall_tilt_deg=70"
+  }
+]
