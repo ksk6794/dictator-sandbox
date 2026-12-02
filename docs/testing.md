@@ -11867,3 +11867,7 @@ slip, no overload, the joint stretches nothing. With the crate of 40 kg (`prop_l
 not move, two lift it 53 cm at 254 N. So the weight shows in the hand's lag (some 2 cm more for one hand under 5 kg) and in what one hand
 cannot lift; nothing launched. M4's "one hand lags under a 5 kg chair and two hands lift it" stands on a box; the chair of the movable
 room is a thing of several boxes and was not taken by a hand here.
+At 02:59, the throw's measure (read only, every hash of `w8_final`): each thing of a scenario now says when its last hand let go, its
+speed then and the hand's (`props[].release_s`, `speed_at_release_mps`, `hand_speed_at_release_mps`). `prop_throw_box`: the box of 2 kg
+leaves at 5.59 m/s from a hand at 5.10 m/s, 1.10 times its speed (its centre is 20 cm out from the hand's point and the swing turns it);
+the box put down by `prop_lift_box` 0.05 m/s. M4's "the thrown object leaves with the hand's speed" is met on this throw.

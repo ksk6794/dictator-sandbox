@@ -229,6 +229,12 @@ private:
 		FVector Start = FVector::ZeroVector;
 		double TravelCm = 0.0;
 		double MaxSpeedCmS = 0.0;
+		/** Read only: how many hands held it last frame, and at the last letting go its speed and the speed of the hand that let go, cm/s (-1 never). */
+		int32 HeldBy = 0;
+		FVector HandVelocityCmS = FVector::ZeroVector;
+		double ReleaseSpeedCmS = -1.0;
+		double ReleaseHandSpeedCmS = -1.0;
+		double ReleaseS = -1.0;
 	};
 	TArray<FPropTrack> PropTracks;
 	TSharedPtr<FSandboxScriptedTargetSource> EffectorSource;

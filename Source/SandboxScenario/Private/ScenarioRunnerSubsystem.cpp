@@ -1046,6 +1046,28 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		FPropTrack& Track = PropTracks[Index];
 		Track.TravelCm = FMath::Max(Track.TravelCm, FVector::Dist(Transform.GetLocation(), Track.Start));
 		Track.MaxSpeedCmS = FMath::Max(Track.MaxSpeedCmS, PropBody->GetUnrealWorldVelocity().Size());
+		// The throw's measure (read only): the frame its last hand lets go, its speed and that hand's speed the frame before.
+		if (EffectorRig)
+		{
+			int32 HeldBy = 0;
+			FVector HandVelocity = FVector::ZeroVector;
+			for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
+			{
+				if (Effector && Effector->IsGrabbing() && Effector->GetGrabbedComponent() == Box)
+				{
+					++HeldBy;
+					HandVelocity += Effector->GetHandVelocity();
+				}
+			}
+			if (Track.HeldBy > 0 && HeldBy == 0)
+			{
+				Track.ReleaseSpeedCmS = PropBody->GetUnrealWorldVelocity().Size();
+				Track.ReleaseHandSpeedCmS = Track.HandVelocityCmS.Size();
+				Track.ReleaseS = FrameIndex * FixedDt;
+			}
+			Track.HeldBy = HeldBy;
+			Track.HandVelocityCmS = HeldBy > 0 ? HandVelocity / HeldBy : FVector::ZeroVector;
+		}
 	}
 
 	if (!bSawNaN)
@@ -4298,6 +4320,10 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetNumberField(TEXT("final_tilt_deg"), bBody ? FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(PropBody->GetUnrealWorldTransform().GetUnitAxis(EAxis::Z).Z, -1.0, 1.0))) : 0.0);
 			Entry->SetNumberField(TEXT("travel_cm"), PropTracks[Index].TravelCm);
 			Entry->SetNumberField(TEXT("max_speed_mps"), PropTracks[Index].MaxSpeedCmS * 0.01);
+			// At the last letting go (M4's throw: "the thrown object leaves with the hand's speed"); -1 if no hand let it go.
+			Entry->SetNumberField(TEXT("release_s"), PropTracks[Index].ReleaseS);
+			Entry->SetNumberField(TEXT("speed_at_release_mps"), PropTracks[Index].ReleaseSpeedCmS < 0.0 ? -1.0 : PropTracks[Index].ReleaseSpeedCmS * 0.01);
+			Entry->SetNumberField(TEXT("hand_speed_at_release_mps"), PropTracks[Index].ReleaseHandSpeedCmS < 0.0 ? -1.0 : PropTracks[Index].ReleaseHandSpeedCmS * 0.01);
 			PropsJson.Add(MakeShared<FJsonValueObject>(Entry));
 		}
 		Root->SetArrayField(TEXT("props"), PropsJson);

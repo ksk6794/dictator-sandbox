@@ -286,7 +286,8 @@ simulated from the first step (`location_cm` is its middle; put it on the floor,
 floor, the character and the hands, and can be taken hold of by a hand with the grab on (a hand's
 `last_grabbed` then reads `Prop_<name>`). `props` in `metrics.json` has, for each: `mass_kg`,
 `start_location_cm`, `final_location_cm`, `final_tilt_deg` (0 upright, 90 on its side), `travel_cm` (the
-furthest it was from where it started) and `max_speed_mps`. Expectations: `min_prop_travel_cm` (of the prop
+furthest it was from where it started), `max_speed_mps`, and at the last letting go by a hand `release_s`,
+`speed_at_release_mps` and `hand_speed_at_release_mps` (the hands' mean the frame before; -1 if no hand let it go). Expectations: `min_prop_travel_cm` (of the prop
 that went least far), `max_prop_travel_cm` and `max_prop_speed_mps` (of the one that went furthest and
 fastest: nothing was launched), and `min_felt_impulse_ns`: the body felt at least that much from the
 simulated bodies that touched it, hands and things alike (`control.contact_impulse_ns`), which is how a
