@@ -699,7 +699,9 @@ One part, one new baseline, because every table moves with it.
   (`control.pose.stagger_errors`: the targets fail, not the muscles; no value of today's legs, swing, shift, lowering or a
   counterweight of the trunk changes it); the foot lifts with only 64% of the weight on the stance foot, but lifted with 87% on it
   (`balance.lift_by_com`, `shift_com_gain`, at 0) as many fall: the long step fails in its swing and landing, the foot coming down
-  15 to 23 cm short of a 50 or 58 cm target with the hold or without (L2's short steps land 1 to 3 cm off), every fall after it; so it comes first,
+  15 to 23 cm short of a 50 or 58 cm target with the hold or without (L2's short steps land 1 to 3 cm off), every fall after it: the
+  pelvis is held over the stance foot while the other swings, and a hip that extends 30 degrees reaches back some 45 cm (a person's long
+  step is a fall onto the new foot, the pelvis travelling toward it during the swing); so it comes first,
   before any blow, as a plan of its own. And
   the pelvis is 16 to 18 degrees over by the first step's landing (0.29 s) after 80 N·s;
   at the landing the point-mass capture point is inside the new support, so the other foot begins a slow follow and the same foot has to

@@ -12031,3 +12031,9 @@ runs, "landed ... cm from its target"). An asked step lands 11 cm from its targe
 legs). Without the hold every fall comes after the landing, 0.10 to 1.23 s after it. So what the hold forgives is a step that comes down
 short and leaves the body leaning out over it; without the hold the body goes on over. The long step's first measure for R4's next
 piece is therefore the swing's own: a foot that lands where it was sent (L2's steps of 20 to 25 cm land 1 to 3 cm off).
+At 04:49, why the long step comes down short, read in the body's spec (`Specs/physics/npc_body.json`): the hip extends 30 degrees at most
+(`swing1` -30 to 100) and opens sideways 40 (`swing2` -40 to 20). With the pelvis held over the stance foot, as the weight shift holds it
+while the other foot swings (`UpdateShift`: what lies along the step goes over only as the foot comes down), a leg of some 85 cm reaches
+back about 45 cm before its hip is at the limit; a step of 50 or 58 cm back can only come down short. A person's long step is a fall onto
+the new foot: the pelvis travels toward it during the swing, and the foot lands where the body is going. That is the plan the long step
+needs (R4's next piece, step 0), and why no value of the night reached it.
