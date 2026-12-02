@@ -257,6 +257,11 @@ struct FSandboxBalanceTuning
 	 * Seconds; 0 off. Counts with or without balance.upright_share.
 	 */
 	double UprightDampingS = 0.0;
+	/**
+	 * R4 (window 8): the other foot's follow step waits while the pelvis turns faster than this in pitch and roll (the trunk still
+	 * swinging over the stance leg), for as long as a follow may wait. Degrees a second; 0 never waits.
+	 */
+	double FollowWaitTiltDegPerS = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

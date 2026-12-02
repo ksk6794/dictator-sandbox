@@ -404,6 +404,7 @@ namespace
 		Visitor(FString(TEXT("balance.upright_share")), Tuning.Balance.UprightShare);
 		Visitor(FString(TEXT("balance.upright_max_deg")), Tuning.Balance.UprightMaxDeg);
 		Visitor(FString(TEXT("balance.upright_damping_s")), Tuning.Balance.UprightDampingS);
+		Visitor(FString(TEXT("balance.follow_wait_tilt_deg_per_s")), Tuning.Balance.FollowWaitTiltDegPerS);
 		Visitor(FString(TEXT("balance.response_s")), Tuning.Balance.ResponseS);
 		Visitor(FString(TEXT("balance.lean_max_cm")), Tuning.Balance.LeanMaxCm);
 		Visitor(FString(TEXT("balance.recover_s")), Tuning.Balance.RecoverS);
@@ -1541,6 +1542,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.UprightShare, 2.0, TEXT("balance"), TEXT("upright_share"), OutError) ||
 		!CheckRange(Balance.UprightMaxDeg, 60.0, TEXT("balance"), TEXT("upright_max_deg"), OutError) ||
 		!CheckRange(Balance.UprightDampingS, 1.0, TEXT("balance"), TEXT("upright_damping_s"), OutError) ||
+		!CheckRange(Balance.FollowWaitTiltDegPerS, 1000.0, TEXT("balance"), TEXT("follow_wait_tilt_deg_per_s"), OutError) ||
 		!CheckRange(Balance.ResponseS, 2.0, TEXT("balance"), TEXT("response_s"), OutError) ||
 		!CheckRange(Balance.LeanMaxCm, 50.0, TEXT("balance"), TEXT("lean_max_cm"), OutError) ||
 		!CheckRange(Balance.RecoverS, 10.0, TEXT("balance"), TEXT("recover_s"), OutError) ||

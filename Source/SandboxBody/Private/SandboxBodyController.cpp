@@ -8047,6 +8047,20 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 	{
 		return;
 	}
+	// R4 (balance.follow_wait_tilt_deg_per_s): not while the trunk still swings over the stance leg.
+	if (Limits.FollowWaitTiltDegPerS > 0.0)
+	{
+		const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+		if (Body && Body->IsValidBodyInstance())
+		{
+			const FVector Spin = Body->GetUnrealWorldAngularVelocityInRadians();
+			if (FMath::RadiansToDegrees(FVector2D(Spin.X, Spin.Y).Size()) > Limits.FollowWaitTiltDegPerS)
+			{
+				return;
+			}
+		}
+	}
 	// The quick follow (the owner, 29 November 2026: "the second foot must follow the first faster, as when a person has
 	// been pushed; it should catch its balance with its feet, not just take a step"). A body that was pushed is still on
 	// its way as its first foot comes down: the other foot lifts at once, with no weight shift, and swings as fast as a

@@ -11750,3 +11750,6 @@ those into the upper trunk from any side. Each 25 N·m taken off costs some four
 which L2's films were passed with, costs three of the six at 30 N·s once nothing holds the trunk. The hold's own share is clearest at
 200 N·s: 7 of 40 step it off with 150 N·m, 2 with 100 or 75, none without. Down to 75 N·m nothing else moves: the 80 N·s row
 needs 75 N·m and no more.
+At 01:41, the follow step held back while the trunk swings (`balance.follow_wait_tilt_deg_per_s`, at 0; the follow waits while the
+pelvis turns faster than this in pitch and roll): without the hold, at 20 degrees a second the falls at 30 N·s are 3 (as with no follow at
+all), at 40 they are 5, and at 80 N·s 30 either way (31 without it). A small lever, not the step that catches. Every hash of `w8_final`.
