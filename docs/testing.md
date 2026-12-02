@@ -11948,3 +11948,6 @@ between, 29 to 66 and 25 to 81. The part about the front axis (sideways) is the 
 among them: **the hold works mostly sideways**, keeping the trunk from falling toward the lifted foot, as the film showed. And in 9 of the 24 steps (eight of them to a side or between) the body is still staggering at the run's end, 3 s after the step,
 held all that while with 68 to 109 N·m on average: the
 hold is the body's lateral balance in a long step, not only the catch of a blow.
+At 04:00 (sweep `w8_lunges6`): the steps' least width (26 and 34 cm for 17.8) and the ankle's lean (20 degrees for 8) leave the lunge
+table without the hold as it was, 0, 7 and 6 of 8 (an asked step goes where it is asked); a weight shift waited for longer and closer
+(`step_shift_ready_cm` 0.3, `step_shift_max_s` 1.0) 3, 7 and 8.
