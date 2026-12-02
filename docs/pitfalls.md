@@ -981,6 +981,9 @@ into `CLAUDE.md` instead.
 
 ## PowerShell, scripts and building
 
+- **PowerShell's variable names ignore case: `$steps` is the parameter `$Steps`.** (2 December 2026.) A list made from a
+  `[string]$Steps` parameter into `$steps` went back through the parameter's type and came out as one string, "grow import".
+  Give a derived variable another name (`$stepList`).
 - **`Set-Content -Encoding utf8` in Windows PowerShell 5.1 writes a byte order mark.** A one-line fix of a time in
   `docs/testing.md` by `(Get-Content -Raw).Replace(...) | Set-Content -Encoding utf8` put three bytes before the title (2 December, the
   eighth window), which a markdown anchor or a diff then carries. Edit documents with the editor; if a shell has to, use Python with
@@ -1140,6 +1143,18 @@ into `CLAUDE.md` instead.
 - **A colour map made by a generator can carry a pattern that no normal map shows.** (2 December 2026.) The delivered head's
   BaseColor (made with Meshy AI) has cells some 3 mm across, as of a reptile's skin, with light baked in; at 2048 and from afar
   it reads as skin, close up as scales. Look at a close picture of the colour alone (`head_bake.py colour_detail` softens it).
+- **A groom's colour from Blender arrives only per point, in three components, and turned.** (2 December 2026.) Unreal's groom
+  builder reads `groom_color` from the points (a value a strand is kept and not used), its Alembic importer reads attributes of
+  one, two or three components and drops Blender's colour type (RGBA) without a word, and Blender's Alembic export turns every
+  vector attribute from Z up to Y up, (x, y, z) to (x, z, -y): a grey came out black, then yellow. `Tools\python\hair_groom.py`
+  writes a float vector a point, turned the other way. To see what arrived, draw the groom with its colour alone.
+- **Unreal's hair shading draws a light base colour far lighter.** (2 December 2026.) The base colour is taken as absorption:
+  a palette of 0.6 to 0.8 linear drew chalk white under the room's light, and silver grey at a third of it. Judge a hair's
+  colour on a film, not by the numbers.
+- **An `.abc` imported by script becomes a geometry cache unless the hair's factory is named,** and that factory knows no `.abc`
+  without the `AlembicHairImporter` plugin: "Unknown extension 'abc'". The groom's binding is made by
+  `unreal.GroomLibrary` (the class's script name, not `GroomBlueprintLibrary`); a rendering group's material slot name is not
+  open to Python, and a group without one draws in slot 0.
 - **A MetaHuman face posed by our code is posed again by its own post-process blueprint.** (2 December 2026.) The face mesh
   carries an animation blueprint that runs after any instance: the MetaHuman's rig with every control at 0. On a skeletal mesh
   component given our own pose it gave a neutral face in every frame and no sign of why. `SetDisablePostProcessBlueprint(true)` on

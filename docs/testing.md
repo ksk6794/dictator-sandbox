@@ -12350,6 +12350,26 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   every build). The brows go down with the pain and up with the shout. Today's face is drawn and posed as before through the same
   component. The suite 310 of 311 with every hash of `brows_before`; 69 unit tests. Pictures: `Saved\Films\head_owner_v3`. Nothing
   switched.
+- **A haircut, after the owner's word** (a short man's haircut with age baldness: a high forehead, deep recessions, 10 to 20%
+  on the top and crown, 70 to 90% on the sides and the back as a horseshoe, fine straight hair, 70 to 80% silver grey with
+  ash-blond and grey-beige, 15 to 30 mm on top, 8 to 15 on the temples, 8 to 18 at the back, lying flat, soft edges, no wig;
+  strands). Grown as strands in Blender on the copy's face as built (`Tools\python\hair_groom.py`, the spec
+  `Specs\hair\balding_short.json`), imported as a groom with its material and bound to the face (`Tools\python\hair_import.py`,
+  `Tools\hair.ps1`); drawn in a scenario through `body.attached_grooms` like the brows. 55230 strands of 5 to 13 points, 0.045 to
+  0.075 mm across, thinner to the tip; the density reached, as a share of 200 strands a cm2: the forehead 2%, the recessions 2%,
+  the top 13%, the crown 19%, the upper sides 47%, the temples 72%, above the ears 82%, the occiput 88%. The palette's shares as
+  the owner gave them, each strand a little lighter or darker (4%). On the way:
+  - an `.abc` goes to the geometry cache's factory unless the hair's is named, and that one reads Alembic only with the
+    `AlembicHairImporter` plugin on (now in the project);
+  - the colour: Unreal's groom builder takes it per point, in three components (Blender's colour type, four, is dropped in
+    silence), and Blender's Alembic export turns every vector from Z up to Y up, so it is written turned the other way;
+  - Unreal's hair shading takes the colour as absorption: the palette as it is drew chalk white, the material's tint is a third
+    of it, with scatter 1 (at 0.3 the strands seen edge-on drew a black line round the skull); a few strands (8%) lie a little
+    higher, so that the edge is a fuzz and not a line;
+  - the nape: the strands shorter toward the edge (to 40%) and the edge 3.2 cm soft, so that it does not hang down as a fringe.
+  The hair stays on the head when the face moves (the shout). The suite 310 of 311 with every hash of `brows_before`; 69 unit
+  tests. Pictures: `Saved\Films\head_owner_v4`, today's face over the new one with the haircut, front, three quarters, side,
+  back, top, neutral and the shout, and the top's edge and the nape close. Nothing switched.
 - **Not changed:** the groove over each temple is in the approved shape (the delivery's own clay picture has it); the build draws the
   face at LOD 3 with 2048 textures (`docs/pitfalls.md`).
 - The suite 310 of 311 with every hash of `d240_on`, `face_expressions` new; 69 unit tests. The pictures for the owner, today's face

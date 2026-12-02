@@ -333,6 +333,15 @@ function New-ScenarioJobEntry {
                     $materials = @('Hair', 'Facial_Hair' | ForEach-Object { "MI_WI_$($groomName)_$_" } |
                         Where-Object { Test-Path (Join-Path $groomDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
                     "{`"binding`": `"$base/$($_.BaseName).$($_.BaseName)`", `"materials`": [$($materials -join ', ')]}" })
+                # and its hair (Tools\hair.ps1: Content\HeadImport\<name>\Hair\<groom>_Binding with its material M_<groom>)
+                $hairDir = Join-Path $RepoRoot "Content\HeadImport\$($env:SANDBOX_NPC)\Hair"
+                if (Test-Path $hairDir) {
+                    $bindings += @(Get-ChildItem $hairDir -Filter '*_Binding.uasset' | ForEach-Object {
+                        $groomName = $_.BaseName -replace '_Binding$', ''
+                        $base = "/Game/HeadImport/$($env:SANDBOX_NPC)/Hair"
+                        $materials = @("M_$groomName" | Where-Object { Test-Path (Join-Path $hairDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
+                        "{`"binding`": `"$base/$($_.BaseName).$($_.BaseName)`", `"materials`": [$($materials -join ', ')]}" })
+                }
                 if ($bindings.Count -gt 0) {
                     $scenarioText = ([regex]'"attached_meshes"').Replace($scenarioText, "`"attached_grooms`": [$($bindings -join ', ')], `"attached_meshes`"", 1)
                 }

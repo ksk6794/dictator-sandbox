@@ -4,6 +4,18 @@ Text descriptions that `Tools\gen-assets.ps1` turns into binary assets under `Co
 committed). Edit the spec, regenerate, run the tests: `DictatorSandbox.Generated.*` checks that every
 generated asset matches its spec.
 
+## hair/*.json: haircuts
+
+Read by `Tools\hair.ps1` (not by `gen-assets.ps1`): a haircut grown as strands on a face mesh by
+`Tools\python\hair_groom.py`. Its zones are placed in the head's own frame, measured on the mesh: heights above the
+top of the ears, angles about the head's vertical axis from the front (0) to the back (180). `density` is the share
+of `strands_per_cm2_at_full` in each zone (the horseshoe of the temples, above the ears and the occiput; the top, the
+crown, the front of the top, the recessions), `horseshoe` and `top` place the zones and their soft edges,
+`length_mm` a range a zone, `colors` a palette by share (sRGB), `flow` the directions (the top back and to the
+character's right, the sides down and back, a whorl at the crown), `lie_mm` how far over the skin the strands lie,
+`material` the groom's material in Unreal (its tint multiplies each strand's own colour). `balding_short.json` is
+the owner's haircut of 2 December 2026.
+
 ## physics/*.json: physics assets
 
 ```json

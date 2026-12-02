@@ -1,0 +1,74 @@
+{
+  "comment": "A short man's haircut with age baldness (the owner, 2 December 2026): a high forehead, deep recessions, 10-20% on the top and crown, a horseshoe of 70-90% on the sides and the back; fine straight hair, mostly silver-grey; lying flat. Grown on a face mesh by Tools/python/hair_groom.py, imported by Tools/hair.ps1. Heights are above the top of the ears, angles about the head's vertical axis from the front (0) to the back (180).",
+  "seed": 7,
+  "strands_per_cm2_at_full": 200,
+  "density": {
+    "temples": 0.8,
+    "above_ears": 0.85,
+    "occiput": 0.9,
+    "top": 0.13,
+    "crown": 0.2,
+    "front_top": 0.03,
+    "recessions": 0.01,
+    "noise": 0.25,
+    "noise_scale_cm": 2.5
+  },
+  "horseshoe": {
+    "top_above_ear_cm": [[55, 2.6], [90, 4.2], [135, 5.4], [180, 5.8]],
+    "front_deg": 62,
+    "front_recede_deg_per_cm": 3.0,
+    "nape_below_ear_top_cm": 6.2,
+    "below_ear_behind_cm": 3.4,
+    "sideburn_below_ear_top_cm": 1.6,
+    "sideburn_width_deg": 8,
+    "ear_margin_cm": 0.5,
+    "transition_cm": 2.4,
+    "nape_transition_cm": 3.2,
+    "nape_length_share": 0.4,
+    "edge_noise_cm": 0.7
+  },
+  "top": {
+    "front_fade": [-0.85, -0.25],
+    "forehead_end": -0.92,
+    "recession_deg": [22, 68],
+    "recession_above_ear_cm": [1.5, 6.5],
+    "crown_above_ear_cm": 8.8,
+    "crown_radius_cm": 3.8
+  },
+  "length_mm": {
+    "top": [15, 30],
+    "crown": [15, 25],
+    "front_top": [6, 14],
+    "temples": [8, 15],
+    "above_ears": [8, 14],
+    "occiput": [8, 18],
+    "sideburns": [4, 8]
+  },
+  "width_mm": [0.045, 0.075],
+  "tip_width_share": 0.35,
+  "colors": [["#D8D5CD", 0.40], ["#B5B1A7", 0.30], ["#A69A85", 0.20], ["#82796C", 0.07], ["#EAE7E0", 0.03]],
+  "color_jitter": 0.04,
+  "flow": {
+    "top_back": 1.0,
+    "top_to_right": 0.6,
+    "side_down": 1.0,
+    "side_back": 0.35,
+    "whorl_out": 0.35,
+    "spread_deg": 12,
+    "wave_deg": 3
+  },
+  "lift_deg": 16,
+  "lie_mm": [0.3, 1.3],
+  "stray_share": 0.08,
+  "stray_lie_mm": [1.5, 3.5],
+  "stiffness": 0.7,
+  "segment_mm": 2.5,
+  "material": {
+    "comment": "Unreal's hair shading takes the colour as absorption: the palette as it is (0.6 to 0.8 linear) draws chalk white under the room's light, at a third of it, with scatter 1, silver grey; scatter 1 keeps hair seen edge-on from drawing a black line round the skull.",
+    "tint": [0.32, 0.32, 0.32],
+    "roughness": 0.5,
+    "specular": 0.3,
+    "scatter": 1.0
+  },
+  "min_points": 5
+}
