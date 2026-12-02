@@ -11694,3 +11694,7 @@ Tried at 01:21 (sweep `Saved\Sweeps\w8_stiffleg`): without the stagger's hold, t
 their cap at 600 N·m, with the spine at 1800 too: of eight pushes and pulls only the push of 30 N·s into the chest and the one from a side
 stand; the others still fall. The compliance of the leg in series is not what the hold makes up for: the body goes over its feet, and only
 a step that is placed sooner catches it. The bootstrap at 01:20: 16 of 16 in 195 s.
+And at 01:24 (sweep `Saved\Sweeps\w8_faststep`), without the hold, the steps quicker (0.18 s for 0.25), longer (75 cm for 58), aimed
+at a wider margin (15 cm) or the stagger damped twice as long: the push of 40 N·s into the back then stands (six steps), the side push
+stands, and the other six still fall. So neither the legs' stiffness nor the step's speed and reach make the hold up; what does is read
+next, in the series of one of them.
