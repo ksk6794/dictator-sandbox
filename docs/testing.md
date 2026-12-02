@@ -11869,5 +11869,5 @@ cannot lift; nothing launched. M4's "one hand lags under a 5 kg chair and two ha
 room is a thing of several boxes and was not taken by a hand here.
 At 02:59, the throw's measure (read only, every hash of `w8_final`): each thing of a scenario now says when its last hand let go, its
 speed then and the hand's (`props[].release_s`, `speed_at_release_mps`, `hand_speed_at_release_mps`). `prop_throw_box`: the box of 2 kg
-leaves at 5.59 m/s from a hand at 5.10 m/s, 1.10 times its speed (its centre is 20 cm out from the hand's point and the swing turns it);
+leaves at 5.59 m/s from a hand at 5.10 m/s, 1.10 times its speed (the 30 cm box is held by its top, its centre some 17 cm below the hand's point, and the swing turns it);
 the box put down by `prop_lift_box` 0.05 m/s. M4's "the thrown object leaves with the hand's speed" is met on this throw.
