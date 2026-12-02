@@ -48,6 +48,22 @@ namespace
 		return Balance.bValid && Balance.IsSupported() && WeightN > 0.0 &&
 			Balance.FootForceN[0] + Balance.FootForceN[1] >= 0.8 * WeightN && Balance.CenterOfMassMarginCm < -5.0;
 	}
+
+	/** The arm's length from the reference pose (shoulder to elbow to wrist), cm; 0 without the bones. */
+	double ReferenceArmCm(const FReferenceSkeleton& Skeleton, FName Hand)
+	{
+		const int32 End = Skeleton.FindBoneIndex(Hand);
+		const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
+		const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
+		if (Root == INDEX_NONE)
+		{
+			return 0.0;
+		}
+		const FVector Shoulder = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Root).GetLocation();
+		const FVector Elbow = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Middle).GetLocation();
+		const FVector Wrist = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, End).GetLocation();
+		return FVector::Dist(Shoulder, Elbow) + FVector::Dist(Elbow, Wrist);
+	}
 }
 
 USandboxBodyController::USandboxBodyController()
@@ -1181,10 +1197,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			}
 			if (ArmLengthCm[Side] <= 0.0)
 			{
-				const FVector Shoulder = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Root).GetLocation();
-				const FVector Elbow = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Middle).GetLocation();
-				const FVector Wrist = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, End).GetLocation();
-				ArmLengthCm[Side] = FVector::Dist(Shoulder, Elbow) + FVector::Dist(Elbow, Wrist);
+				ArmLengthCm[Side] = ReferenceArmCm(Skeleton, Hands[Side]);
 			}
 			// The far arm of a fall to a side: the floor's direction from it crosses the trunk, and it keeps the fall pose's arm. And a catch
 			// begins only with the time for it: under catch_hold_s its target would be held at once (a body pressed down as it got up,
@@ -1292,18 +1305,9 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				// whichever lies more across it; only the part across the line. (Back and out for a hand reaching back and out lay along the
 				// arm: the plane of the bend was all but undefined and the upper arm's target turned over by up to 172 degrees in a frame in
 				// 22 of 96 falls.)
+				// (ArmPoleAcross: the upper arm is the hand's grandparent, upperarm_l or upperarm_r.)
 				const bool bLeft = Side == 0;
-				const FVector Reach = Mesh->GetComponentTransform().InverseTransformVectorNoScale(Point - Upper->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
-				const FVector Ways[3] = { FVector(bLeft ? 0.4 : -0.4, -1.0, -0.3).GetSafeNormal(), FVector(bLeft ? 0.6 : -0.6, 0.0, -1.0).GetSafeNormal(),
-					FVector(bLeft ? 1.0 : -1.0, 0.0, 0.3).GetSafeNormal() };
-				constexpr double AlongArm = 0.8;
-				FVector Across = Ways[0];
-				if (FMath::Abs(Ways[0] | Reach) >= AlongArm)
-				{
-					Across = FMath::Abs(Ways[1] | Reach) <= FMath::Abs(Ways[2] | Reach) ? Ways[1] : Ways[2];
-				}
-				FVector Pole = (Across - Reach * (Across | Reach)).GetSafeNormal();
-				Pole = Pole.IsNearlyZero() ? Across : Pole;
+				const FVector Pole = ArmPoleAcross(Side, Point);
 				// Blended by the joints' turns, as the guard's arm (FSandboxLimbTarget::bJointBlend), coming in and going: blended by where
 				// the hand is, the hand passed near its shoulder and the elbow's target turned over, up to 175 degrees in a frame, in 3 of 174
 				// scenarios (the head struck in fewer falls by hand that way: docs/testing.md, "R3").
@@ -3549,22 +3553,6 @@ bool USandboxBodyController::IsOverSurface(double& OutFloorZ, bool bLog) const
 
 namespace
 {
-	/** The arm's length from the reference pose (shoulder to elbow to wrist), cm; 0 without the bones. */
-	double ReferenceArmCm(const FReferenceSkeleton& Skeleton, FName Hand)
-	{
-		const int32 End = Skeleton.FindBoneIndex(Hand);
-		const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
-		const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-		if (Root == INDEX_NONE)
-		{
-			return 0.0;
-		}
-		const FVector Shoulder = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Root).GetLocation();
-		const FVector Elbow = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Middle).GetLocation();
-		const FVector Wrist = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, End).GetLocation();
-		return FVector::Dist(Shoulder, Elbow) + FVector::Dist(Elbow, Wrist);
-	}
-
 	/** A surface's normal at least this upward is flat enough for a palm. */
 	constexpr double TableFlatZ = 0.9;
 	/** A surface under the palm's point counts as the one under the shoulder within this of its height. cm. */
@@ -13153,9 +13141,8 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 		{
 			if (!PalmRun[Side].bOn)
 			{
-				// The trunk's outermost surface there, whichever of its bodies has it: the belly's own shape lies 9 cm behind
-				// the chest's and the pelvis's, and a palm laid on it was held off by those two. The place is kept on that body.
-				static const FName TrunkBones[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
+				// The trunk's outermost surface there, whichever of its bodies has it (FindTrunkSurface): the belly's own shape lies 9 cm
+				// behind the chest's and the pelvis's, and a palm laid on it was held off by those two. The place is kept on that body.
 				// One palm above the other (the left the upper), each a little to its own side: side by side with the fingers toward
 				// the middle the two hands lay across each other and neither reached the belly.
 				const FVector OwnSide = (Points[(Side == 0) == !bBellyHoldSwap ? 0 : 1] - Place).GetSafeNormal();
@@ -13164,25 +13151,9 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 				FVector Way = Away;
 				FName OnBone = BellyHoldBone;
 				const FBodyInstance* OnBody = Struck;
-				double Least = TNumericLimits<double>::Max();
-				for (const FName& Each : TrunkBones)
+				if (FindTrunkSurface(Near, Away, OnBone, On, Way))
 				{
-					const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
-					FVector EachOn;
-					FVector EachWay;
-					if (Body && Body->IsValidBodyInstance() && FindSurface(*Body, Near, Away, EachOn, EachWay))
-					{
-						// (FindSurface looks from 30 cm out along Away: the nearest to there is the outermost.)
-						const double Far = FVector::DistSquared(Near + Away.GetSafeNormal() * 30.0, EachOn);
-						if (Far < Least)
-						{
-							Least = Far;
-							On = EachOn;
-							Way = EachWay;
-							OnBone = Each;
-							OnBody = Body;
-						}
-					}
+					OnBody = Mesh->GetBodyInstance(OnBone);
 				}
 				const FTransform OnNow = OnBody->GetUnrealWorldTransform();
 				StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
