@@ -1,0 +1,325 @@
+"""Head replacement: a MetaHuman's face conformed to a head mesh of any topology (run by Tools/metahuman-head.ps1).
+
+Steps (SANDBOX_MH_STEPS, comma-separated):
+  copy      duplicate the character SANDBOX_MH_FROM as SANDBOX_MH_NAME (never touches the source)
+  import    import the target head (head_target.fbx: what the conform fits to) under /Game/HeadImport/<name>/Target
+  track     the face's contours found by the MetaHuman landmark tracker in the picture of the head that
+            Tools/python/head_track_render.py rendered in Blender, as the editor's mesh import tool frames it
+  conform   the face conformed to the head: target "head only", the body's own solve off (the body stays as it is),
+            the face's solve on, then the posed state committed as the A pose (the plugin's conform: on the freelancer's
+            head it folds the nose into a cone and shrinks the ears, docs/pitfalls.md; kept to measure against)
+  template  the face fitted to the MetaHuman's own skin wrapped onto the head in Blender (Tools/python/head_wrap.py:
+            wrap_head.fbx and the eyes in SANDBOX_MH_WRAP_DIR), its vertices found by their UVs (ImportFromTemplate,
+            no alignment, the neck adapted to the body)
+  unrig     the face rig taken off (it is the old face's until the cloud rigs the new one)
+  export    the conformed head as a skeletal mesh (/Game/HeadImport/<name>/Export) and as an FBX on disk, to be held
+            against the target (SANDBOX_MH_EXPORT_DIR)
+Inputs: SANDBOX_MH_NAME, SANDBOX_MH_FROM, SANDBOX_MH_HEAD_DIR (head_target.fbx, tracking.bgra, tracking_camera.json),
+SANDBOX_MH_WRAP_DIR, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR, SANDBOX_RESULT."""
+
+import json
+import os
+import time
+import traceback
+
+import unreal
+
+NAME = os.environ.get("SANDBOX_MH_NAME", "SandboxNPC70H")
+FROM = os.environ.get("SANDBOX_MH_FROM", "SandboxNPC70")
+STEPS = [s.strip() for s in os.environ.get("SANDBOX_MH_STEPS", "copy,import,track,conform,export").split(",") if s.strip()]
+HEAD_DIR = os.environ.get("SANDBOX_MH_HEAD_DIR", "")
+FACE_ITERATIONS = int(os.environ.get("SANDBOX_MH_FACE_ITERATIONS", "7"))
+SEAM = os.environ.get("SANDBOX_MH_SEAM", "1") == "1"
+EXPORT_DIR = os.environ.get("SANDBOX_MH_EXPORT_DIR", "")
+WRAP_DIR = os.environ.get("SANDBOX_MH_WRAP_DIR", "")
+RESULT_PATH = os.environ.get("SANDBOX_RESULT", "")
+CHAR_DIR = "/Game/Characters/MetaHumans"
+IMPORT_DIR = f"/Game/HeadImport/{NAME}"
+out = {"name": NAME, "from": FROM, "steps": [], "ok": False}
+
+
+def subsystem():
+    return unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
+
+
+def character():
+    ch = unreal.load_asset(f"{CHAR_DIR}/{NAME}.{NAME}")
+    if ch is None:
+        raise RuntimeError(f"no character {CHAR_DIR}/{NAME}: run the copy step")
+    return ch
+
+
+def text(value):
+    return str(value)[:300]
+
+
+def import_files(files, destination):
+    tasks = []
+    for path in files:
+        task = unreal.AssetImportTask()
+        task.filename = path
+        task.destination_path = destination
+        task.automated = True
+        task.replace_existing = True
+        task.save = True
+        tasks.append(task)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    return [str(p) for t in tasks for p in t.get_editor_property("imported_object_paths")]
+
+
+def assets(path, cls):
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    registry.scan_paths_synchronous([path], True)
+    return sorted(str(a.package_name) for a in registry.get_assets_by_path(path, recursive=True)
+                  if str(a.asset_class_path.asset_name) == cls)
+
+
+def bounds(mesh):
+    box = mesh.get_bounding_box()
+    return {"min": [round(box.min.x, 2), round(box.min.y, 2), round(box.min.z, 2)],
+            "max": [round(box.max.x, 2), round(box.max.y, 2), round(box.max.z, 2)]}
+
+
+def target_mesh():
+    meshes = assets(f"{IMPORT_DIR}/Target", "StaticMesh")
+    if len(meshes) != 1:
+        raise RuntimeError(f"expected one target static mesh under {IMPORT_DIR}/Target, found {meshes}")
+    return unreal.load_asset(meshes[0])
+
+
+def mesh_data(mesh):
+    """The target's vertices and triangle indices as the conform tool reads them (Python gets the out values only)."""
+    found = unreal.MetaHumanCharacterEditorSubsystem.get_mesh_data_for_conforming(mesh)
+    if found is None or len(found) < 2:
+        raise RuntimeError("get_mesh_data_for_conforming failed")
+    verts, indices = found[-2], found[-1]
+    if len(verts) == 0 or len(indices) == 0:
+        raise RuntimeError("get_mesh_data_for_conforming returned an empty mesh")
+    return verts, indices
+
+
+def target_key():
+    key = unreal.MetaHumanCharacterTargetMeshKey()
+    key.set_editor_property("head_mesh", target_mesh())
+    return key
+
+
+def step_copy():
+    if NAME in ("SandboxNPC", "SandboxNPC70") or NAME == FROM:
+        raise RuntimeError(f"refusing to conform {NAME}: work on a copy")
+    if unreal.EditorAssetLibrary.does_asset_exist(f"{CHAR_DIR}/{NAME}"):
+        return "already exists"
+    if not unreal.EditorAssetLibrary.duplicate_asset(f"{CHAR_DIR}/{FROM}", f"{CHAR_DIR}/{NAME}"):
+        raise RuntimeError("duplicate failed")
+    unreal.EditorAssetLibrary.save_asset(f"{CHAR_DIR}/{NAME}", only_if_is_dirty=False)
+    return f"copied from {FROM}"
+
+
+def step_import():
+    if not HEAD_DIR:
+        raise RuntimeError("SANDBOX_MH_HEAD_DIR is not set")
+    if unreal.EditorAssetLibrary.does_directory_exist(f"{IMPORT_DIR}/Target"):
+        unreal.EditorAssetLibrary.delete_directory(f"{IMPORT_DIR}/Target")
+    out["imported_target"] = import_files([os.path.join(HEAD_DIR, "head_target.fbx")], f"{IMPORT_DIR}/Target")
+    mesh = target_mesh()
+    out["target_bounds"] = bounds(mesh)
+    verts, indices = mesh_data(mesh)
+    out["target_vertices"] = len(verts)
+    out["target_triangles"] = len(indices) // 3
+    return f"target {len(verts)} vertices, bounds {out['target_bounds']}"
+
+
+def step_track():
+    """The face's contours in the picture Tools/python/head_track_render.py rendered in Blender (tracking.bgra), with the
+    camera it was rendered from (tracking_camera.json, Unreal's units and axes). The editor's own scene capture renders
+    black in an unattended editor, so the picture is made outside and only the tracker runs here."""
+    with open(os.path.join(HEAD_DIR, "tracking_camera.json"), encoding="utf-8") as handle:
+        camera = json.load(handle)
+    size = camera["size"]
+    raw = open(os.path.join(HEAD_DIR, "tracking.bgra"), "rb").read()
+    if len(raw) != size * size * 4:
+        raise RuntimeError(f"tracking.bgra holds {len(raw)} bytes, not {size}x{size}x4")
+    pixels = [unreal.Color(raw[i + 2], raw[i + 1], raw[i], 255) for i in range(0, len(raw), 4)]
+    found = subsystem().track_face_landmarks_from_image(pixels, size, size)
+    ok, curves = (found[0], found[1]) if isinstance(found, tuple) else (True, found)
+    tracking = {"ok": bool(ok), "image": size, "fov": camera["fov"], "location": camera["location"],
+                "rotation": [camera["pitch"], camera["yaw"], camera["roll"]],
+                "curves": {str(k): [[p.x, p.y] for p in v.get_editor_property("tracking_points")] for k, v in curves.items()}}
+    out["tracking_curves"] = {k: len(v) for k, v in tracking["curves"].items()}
+    with open(os.path.join(EXPORT_DIR, "tracking.json"), "w", encoding="utf-8") as handle:
+        json.dump(tracking, handle)
+    if not ok or not tracking["curves"]:
+        raise RuntimeError("the landmark tracker found no face in the picture")
+    return f"{len(tracking['curves'])} contours"
+
+
+def load_tracking():
+    with open(os.path.join(EXPORT_DIR, "tracking.json"), encoding="utf-8") as handle:
+        tracking = json.load(handle)
+    view = unreal.MinimalViewInfo()
+    view.set_editor_property("location", unreal.Vector(*tracking["location"]))
+    view.set_editor_property("rotation", unreal.Rotator(roll=tracking["rotation"][2], pitch=tracking["rotation"][0], yaw=tracking["rotation"][1]))
+    view.set_editor_property("fov", tracking["fov"])
+    view.set_editor_property("aspect_ratio", 1.0)
+    view.set_editor_property("projection_mode", unreal.CameraProjectionMode.PERSPECTIVE)
+    curves = {}
+    for name, points in tracking["curves"].items():
+        tp = unreal.TrackingPoints()
+        tp.set_editor_property("tracking_points", [unreal.Vector2D(p[0], p[1]) for p in points])
+        curves[name] = tp
+    return view, curves, tracking["image"]
+
+
+def step_conform():
+    ch = character()
+    mesh = target_mesh()
+    verts, indices = mesh_data(mesh)
+    view, curves, image = load_tracking()
+    target = unreal.ConformTargetMesh()
+    target.set_editor_property("target_parts_type", unreal.TargetPartsType.HEAD_ONLY)
+    target.set_editor_property("head_vertices", verts)
+    target.set_editor_property("head_vertex_indices", indices)
+    settings = unreal.BodyConformSolveSettings()
+    settings.set_editor_property("iterations", 0)
+    settings.set_editor_property("face_iterations", FACE_ITERATIONS)
+    settings.set_editor_property("apply_neck_seam_smoothing", SEAM)
+    params = unreal.ConformTargetParams()
+    params.set_editor_property("conform_target_mesh", target)
+    if os.environ.get("SANDBOX_MH_NO_CURVES", "0") != "1":
+        params.set_editor_property("curve_tracking_points", curves)
+        params.set_editor_property("camera_view_info", view)
+        params.set_editor_property("image_size", unreal.IntPoint(image, image))
+    out["curves_used"] = os.environ.get("SANDBOX_MH_NO_CURVES", "0") != "1"
+    params.set_editor_property("auto_solve", False)
+    params.set_editor_property("body_conform_solve_settings", settings)
+    key = target_key()
+    if not subsystem().try_add_object_to_edit(ch):
+        raise RuntimeError("cannot open the character for editing")
+    try:
+        before = subsystem().get_body_constraints(ch)
+        out["body_before"] = {str(c.name): round(c.target_measurement, 2) for c in before}
+        started = time.time()
+        solved = subsystem().conform_to_target_meshes(ch, key, params)
+        out["conform_seconds"] = round(time.time() - started, 1)
+        if not solved:
+            raise RuntimeError("conform_to_target_meshes returned false (see the log)")
+        subsystem().commit_posed_state_as_a_pose(ch, key)
+        out["body_after"] = {str(c.name): round(c.target_measurement, 2) for c in subsystem().get_body_constraints(ch)}
+    finally:
+        if subsystem().is_object_added_for_editing(ch):
+            subsystem().remove_object_to_edit(ch)
+    unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
+    return f"conformed in {out['conform_seconds']} s"
+
+
+def step_template():
+    if not WRAP_DIR:
+        raise RuntimeError("SANDBOX_MH_WRAP_DIR is not set")
+    folder = f"{IMPORT_DIR}/Template"
+    if unreal.EditorAssetLibrary.does_directory_exist(folder):
+        unreal.EditorAssetLibrary.delete_directory(folder)
+    out["imported_template"] = import_files([os.path.join(WRAP_DIR, f) for f in ("wrap_head.fbx", "wrap_eye_l.fbx",
+                                                                                 "wrap_eye_r.fbx")], folder)
+    meshes = {p.split("/")[-1]: unreal.load_asset(p) for p in assets(folder, "StaticMesh")}
+    for name in ("wrap_head", "wrap_eye_l", "wrap_eye_r"):
+        if name not in meshes:
+            raise RuntimeError(f"{name} was not imported: {sorted(meshes)}")
+    params = unreal.ImportFromTemplateParams()
+    params.set_editor_property("isolate_head_from_body", False)
+    params.set_editor_property("match_vertices_by_u_vs", True)  # bMatchVerticesByUVs, as Python spells it
+    params.set_editor_property("use_eye_meshes", True)
+    params.set_editor_property("use_teeth_mesh", False)
+    params.set_editor_property("alignment_options", unreal.MetaHumanAlignmentOptions.NONE)
+    ch = character()
+    if not subsystem().try_add_object_to_edit(ch):
+        raise RuntimeError("cannot open the character for editing")
+    try:
+        out["body_before"] = {str(c.name): round(c.target_measurement, 2) for c in subsystem().get_body_constraints(ch)}
+        started = time.time()
+        code = subsystem().import_from_template(ch, meshes["wrap_head"], meshes["wrap_eye_l"], meshes["wrap_eye_r"], None,
+                                                params)
+        out["template_seconds"] = round(time.time() - started, 1)
+        out["template_code"] = str(code)
+        out["body_after"] = {str(c.name): round(c.target_measurement, 2) for c in subsystem().get_body_constraints(ch)}
+        if code != unreal.ImportErrorCode.SUCCESS:
+            raise RuntimeError(f"import_from_template: {code}")
+    finally:
+        if subsystem().is_object_added_for_editing(ch):
+            subsystem().remove_object_to_edit(ch)
+    unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
+    return f"fitted in {out['template_seconds']} s"
+
+
+def step_unrig():
+    """The face rig of the character it was copied from is still on it and is what an export or a build shows; a
+    conformed face needs it taken off (and the cloud's rig again, Tools/metahuman.ps1 -Steps rig)."""
+    ch = character()
+    if not subsystem().try_add_object_to_edit(ch):
+        raise RuntimeError("cannot open the character for editing")
+    try:
+        subsystem().remove_face_rig(ch)
+    finally:
+        if subsystem().is_object_added_for_editing(ch):
+            subsystem().remove_object_to_edit(ch)
+    unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
+    return "face rig removed"
+
+
+def step_export():
+    ch = character()
+    folder = f"{IMPORT_DIR}/Export"
+    if not subsystem().try_add_object_to_edit(ch):
+        raise RuntimeError("cannot open the character for editing")
+    try:
+        params = unreal.MetaHumanGeometryExportParams()
+        params.set_editor_property("project_path", folder)
+        params.set_editor_property("head_skeletal_mesh", True)
+        params.set_editor_property("body_skeletal_mesh", True)
+        params.set_editor_property("overwrite_existing_assets", True)
+        unreal.MetaHumanCharacterExportBlueprintLibrary.export_geometry(ch, params)
+    finally:
+        if subsystem().is_object_added_for_editing(ch):
+            subsystem().remove_object_to_edit(ch)
+    meshes = assets(folder, "SkeletalMesh")
+    out["exported"] = meshes
+    if EXPORT_DIR:
+        for path in meshes:
+            task = unreal.AssetExportTask()
+            task.object = unreal.load_asset(path)
+            task.filename = os.path.join(EXPORT_DIR, path.split("/")[-1] + ".fbx")
+            task.automated = True
+            task.replace_identical = True
+            task.prompt = False
+            unreal.Exporter.run_asset_export_task(task)
+    return f"{len(meshes)} meshes: {meshes}"
+
+
+HANDLERS = {"copy": step_copy, "import": step_import, "track": step_track, "conform": step_conform, "template": step_template,
+            "unrig": step_unrig,
+            "export": step_export}
+
+try:
+    if EXPORT_DIR:
+        os.makedirs(EXPORT_DIR, exist_ok=True)
+    for name in STEPS:
+        entry = {"step": name, "ok": False}
+        started = time.time()
+        try:
+            entry["detail"] = HANDLERS[name]()
+            entry["ok"] = True
+        except Exception as error:
+            entry["error"] = text(error)
+            entry["traceback"] = traceback.format_exc()
+        entry["seconds"] = round(time.time() - started, 1)
+        out["steps"].append(entry)
+        unreal.log(f"[metahuman_head] {name}: {'ok' if entry['ok'] else 'FAILED'} {entry.get('detail', entry.get('error', ''))}")
+        if not entry["ok"]:
+            break
+    out["ok"] = all(s["ok"] for s in out["steps"]) and len(out["steps"]) == len(STEPS)
+except Exception:
+    out["error"] = traceback.format_exc()
+finally:
+    if RESULT_PATH:
+        with open(RESULT_PATH, "w", encoding="utf-8") as handle:
+            json.dump(out, handle, indent=2)
+    unreal.SystemLibrary.quit_editor()

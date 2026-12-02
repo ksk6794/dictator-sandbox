@@ -1,0 +1,51 @@
+# Head replacement: a copy of the MetaHuman with its face fitted to a head mesh of any topology (no network).
+#   powershell -ExecutionPolicy Bypass -File Tools\metahuman-head.ps1 -Name SandboxNPC70H -From SandboxNPC70
+#       -Steps copy,template,unrig,export -WrapDir Saved\Reference\Head_Stage02\work\wrap
+#   ... -Steps copy,import,track,conform,unrig,export     the plugin's own conform instead (it folds this head's nose)
+# HeadDir holds head_target.fbx and head_render.fbx made by Tools\python\head_prepare.py (Blender), WrapDir the
+# MetaHuman's skin wrapped onto it by Tools\python\head_wrap.py. The steps are those of Tools\python\metahuman_head.py
+# (copy, import, track, conform, template, unrig, export); the tracker's contours and the exported meshes as FBX go to
+# -OutDir.
+# The rig after a conform is the cloud's: Tools\metahuman.ps1 -Name <copy> -Steps unrig,rig,build. Prints METAHUMAN HEAD OK.
+param(
+    [string]$Name = 'SandboxNPC70H',
+    [string]$From = 'SandboxNPC70',
+    [string]$Steps = 'copy,import,track,conform,export',
+    [string]$HeadDir = 'Saved\Reference\Head_Stage02\work',
+    [string]$OutDir = '',
+    [string]$WrapDir = '',
+    [int]$FaceIterations = 7,
+    [int]$Seam = 1,
+    [int]$TimeoutSec = 3600
+)
+. "$PSScriptRoot\common.ps1"
+$editor = Join-Path (Get-EngineRoot) 'Engine\Binaries\Win64\UnrealEditor.exe'
+New-Item -ItemType Directory -Force $ToolsOut | Out-Null
+if (-not $OutDir) { $OutDir = Join-Path $ToolsOut "metahuman_head\$Name" }
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+$result = Join-Path $ToolsOut 'metahuman_head.json'
+$log = Join-Path $ToolsOut 'metahuman_head.log'
+if (Test-Path $result) { Remove-Item $result -Force }
+$env:SANDBOX_RESULT = $result
+$env:SANDBOX_MH_NAME = $Name
+$env:SANDBOX_MH_FROM = $From
+$env:SANDBOX_MH_STEPS = $Steps
+$env:SANDBOX_MH_HEAD_DIR = (Resolve-Path (Join-Path $RepoRoot $HeadDir)).Path
+$env:SANDBOX_MH_EXPORT_DIR = (Resolve-Path $OutDir).Path
+$env:SANDBOX_MH_WRAP_DIR = if ($WrapDir) { (Resolve-Path (Join-Path $RepoRoot $WrapDir)).Path } else { '' }
+$env:SANDBOX_MH_FACE_ITERATIONS = "$FaceIterations"
+$env:SANDBOX_MH_SEAM = "$Seam"
+$arguments = "`"$ProjectFile`" -ExecutePythonScript=`"$(Join-Path $PSScriptRoot 'python\metahuman_head.py')`" -nohmd -DisablePlugins=OpenXR -nosplash -nopause -unattended -abslog=`"$log`""
+$run = Invoke-Process -FilePath $editor -ArgumentString $arguments -TimeoutSec $TimeoutSec
+$out = Read-JsonFile $result
+if (-not $out) {
+    Write-Output "METAHUMAN HEAD ERROR: no result (exit $($run.ExitCode), timed out: $($run.TimedOut)). Log: $log"
+    exit 2
+}
+foreach ($step in $out.steps) {
+    if ($step.ok) { Write-Output ("  [ok  ] {0}: {1} ({2} s)" -f $step.step, $step.detail, $step.seconds) }
+    else { Write-Output ("  [FAIL] {0}: {1} ({2} s)" -f $step.step, $step.error, $step.seconds) }
+}
+if ($out.ok) { Write-Output "METAHUMAN HEAD OK: $Name ($Steps). Out: $OutDir"; exit 0 }
+Write-Output "METAHUMAN HEAD FAILED: $Name. Result: $result  Log: $log"
+exit 1
