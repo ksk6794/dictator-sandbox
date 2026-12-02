@@ -838,6 +838,12 @@ public:
 	 */
 	bool SetClipPose(const FString& ClipPath, double TimeS, double Rate, FString& OutError, double LeadShare = 0.0);
 	/**
+	 * Decision 244's trial: after a leading clip (SetClipPose with a lead), the next: once the clip's own time reaches LeaveS, the clip at
+	 * ThenPath leads on from FromS (as SetClipPose would, from where this one had the pelvis); with bReleaseAtEnd the last clip of the chain
+	 * is let go at its end. A clip that waits (balance.clip_lead_unload_share) moves the join with it. An empty path chains nothing.
+	 */
+	void ChainClipPose(const FString& ThenPath, double LeaveS, double FromS, bool bReleaseAtEnd);
+	/**
 	 * Whether a body that lies gets up by itself (getup.*). It does unless told otherwise; a scenario about a fall
 	 * tells it otherwise.
 	 */
@@ -1642,8 +1648,24 @@ private:
 		double Share = 0.0;
 		/** The clip's places scaled by the body's pelvis height over the clip's (the sample's actor is taller), before Frame. */
 		double Scale = 1.0;
+		/** Decision 244's trial (balance.clip_lead_anchor_s): which of the clip's feet are set down, whether that has been read once, whether this lead goes on from another, and what of the frame's move along the floor is still to come. */
+		bool bPlanted[2] = { false, false };
+		bool bPlantsSeen = false;
+		bool bContinued = false;
+		FVector PendingCm = FVector::ZeroVector;
+		/** Decision 244's trial (balance.clip_lead_unload_share): where the carry's targets above the legs are moved toward the foot that stands, how long the clip has waited for the other foot, and for which (-1 none). */
+		FVector ShiftCm = FVector::ZeroVector;
+		double WaitS = 0.0;
+		int32 WaitSide = -1;
 	};
+	/** Decision 244's trial: 0 while a leading clip waits for the foot it lifts next to unload (balance.clip_lead_unload_share), else 1; moves the shift. */
+	double ClipLeadPace(double DeltaTime);
 	FClipLead ClipLead;
+	/** Decision 244's trial: the clip that leads on after this one (ChainClipPose), and whether the chain's last is let go at its end. */
+	struct FClipChain { FString Path; double LeaveS = -1.0; double FromS = 0.0; bool bReleaseAtEnd = false; };
+	FClipChain ClipChain;
+	/** (Read only) the 0.05 s of the leading clip last logged. */
+	int32 ClipLeadLogged = -1;
 	/** While a clip's lead ends: the body is stood anew where it is (EnterState's anchors, as after a stagger). */
 	bool bClipLeadEnding = false;
 	bool IsClipLed() const { return ClipLead.bActive && !ClipHold.bReleased && ClipHold.bOutside && ClipHold.Path == ClipLead.Path && !bCarryBroken; }
@@ -2582,6 +2604,8 @@ private:
 	};
 	/** Whether an assist control is the one on the foot of a step under way. */
 	bool IsSwingFoot(const FAssist& Assist) const { return Swing.bActive && Assist.Slot == EAssistSlot::Feet && Assist.Side == Swing.Side; }
+	/** Decision 244's trial (balance.clip_lead_feet_held): a clip leads and the assist holds only the feet it has set down. */
+	bool IsClipLedFeetHeld() const { return Tuning.Balance.ClipLeadFeetHeld > 0.5 && IsClipLed(); }
 	/** Whether a step is under way or waiting for its weight shift. */
 	bool IsStepUnderWay() const { return Swing.bActive || Pending.bActive; }
 	FSwing Swing;

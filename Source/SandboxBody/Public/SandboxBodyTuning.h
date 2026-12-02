@@ -319,6 +319,58 @@ struct FSandboxBalanceTuning
 	 * 78.5 cm, came down short of its target or never reached the floor. 0..1.
 	 */
 	double AskedStepStanceFollow = 0.0;
+	/**
+	 * Decision 244's trial, a body led by a clip (a scenario's clip_pose with "lead"): 1 scales the clip's places by the body's pelvis height
+	 * over the clip's as it is laid (decision 243's first trial), 0 leaves them as the clip pose has them (already on this body's proportions:
+	 * scaled by 1.06 the walk's pelvis was 5 cm above what the legs reach and the carry held the body up). 0 or 1.
+	 */
+	double ClipLeadScale = 0.0;
+	/** Decision 244's trial: the share of the carry's vertical springs while a clip leads (1 as the get-up; at 0 the legs bear the weight). 0..1. */
+	double ClipLeadVertical = 0.0;
+	/**
+	 * Decision 244's trial: as the clip sets a foot down, its frame is moved along the floor over this time by how far the body's foot is from
+	 * the clip's, so that the pelvis is led over the foot that stands and not away from it. 0 off. Seconds.
+	 */
+	double ClipLeadAnchorS = 0.0;
+	/** Decision 244's trial: a clip's foot that moves along the floor slower than this is set down (for clip_lead_anchor_s). m/s. */
+	double ClipLeadPlantMps = 0.0;
+	/**
+	 * Decision 244's trial: 1, while a clip leads, the assist holds only the feet the clip has set down, each anchored where the body's foot is
+	 * as the clip sets it down, and lets the feet it swings, the pelvis, the chest and the head go (0: the assist as in any standing body,
+	 * which a scenario let go by console). 0 or 1.
+	 */
+	double ClipLeadFeetHeld = 0.0;
+	/**
+	 * Decision 244's trial: 1 lays a leading clip by its standing foot (the one of its feet that moves least over its first 0.3 s) onto the
+	 * body's same foot, 0 by the middle of its feet onto the middle of the body's. (The walk's start stands with its feet 60 cm apart on a
+	 * diagonal, the body with its own side by side: laid by the middle, the foot the clip swings first bore the body's weight.) 0 or 1.
+	 */
+	double ClipLeadLayByStance = 0.0;
+	/**
+	 * Decision 244's trial: a leading clip that is about to lift a foot (set down now, 2 cm along the floor or 1.5 cm up within the next 0.1 s
+	 * of the clip) while the floor still pushes that foot with more than this share of the body's weight waits, its clock held, and the
+	 * carry's targets above the legs go toward the other foot (clip_lead_shift_cm_per_s, up to clip_lead_shift_max_cm) until the foot is
+	 * unloaded or the clip has waited clip_lead_wait_max_s. (Led as laid, the foot the clip lifts kept the weight, the clip pulled it ahead
+	 * along the floor and the leg, straightened, held the body up.) 0 off. 0..1.
+	 */
+	double ClipLeadUnloadShare = 0.0;
+	/** Decision 244's trial: how fast the carry's targets go toward the foot that stands while a clip waits for the other to unload; they come back as fast. cm/s. */
+	double ClipLeadShiftCmPerS = 0.0;
+	/** Decision 244's trial: the farthest they go. cm. */
+	double ClipLeadShiftMaxCm = 0.0;
+	/** Decision 244's trial: the longest a clip waits for a foot to unload before it goes on. Seconds. */
+	double ClipLeadWaitMaxS = 0.0;
+	/**
+	 * Decision 244's trial: 1 places the feet of a body a clip leads by the legs' own placement (as a step's foot is placed): a foot the clip
+	 * has in the air where the clip has it in the world, clip_lead_swing_lift_cm higher at its full speed (less as it slows to be set down),
+	 * and a foot it sets down where the body's foot came down, flat on the floor. (By the clip's joints alone the swinging foot, 3 cm over the
+	 * floor in the relaxed walk, met the floor, was dragged along it and took the weight back.) 0 or 1.
+	 */
+	double ClipLeadFootIk = 0.0;
+	/** Decision 244's trial: how much higher than the clip has it a swinging foot is placed at its full speed (0.5 m/s over clip_lead_plant_mps). cm. */
+	double ClipLeadSwingLiftCm = 0.0;
+	/** Decision 244's trial: over how long a foot's placement comes in from the pose. Seconds. */
+	double ClipLeadFootIkBlendS = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

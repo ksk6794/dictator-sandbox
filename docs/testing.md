@@ -12206,3 +12206,25 @@ down, the right passing it: the start at 0.58 s, the stop at 1.22 s) the body wa
 then, the assist's anchors pulled it back to where it had stood 1.5 m behind and it fell, until the body was stood anew where it is
 (EnterState's anchors after a stagger, `bClipLeadEnding`: the pelvis's anchor glides 1 cm). At the carry's whole share it stands at
 the end; at half it stumbles. The suite at 0 has every hash of `d240_on` (the lead acts only where a scenario asks for it).
+
+**Decision 244, the owner's no to the led walk's look, and what was tried** (15:38 to 16:09; `docs/recon/r4/clip_walk.py`, `clip_join.py`;
+the runs `Saved\Sweeps\r4_clipwalk*`). Read from the led run's trace and log: the clip's places were scaled by 1.06 on top of a clip pose
+already on this body's proportions (`FSandboxClipPose` scales the pelvis by the reference's height), so the walk's pelvis was 5 cm above
+what the legs reach and the carry, at `getup.carry_max_up_weights` 2, held the body up: flight and the feet sliding under little load. Each
+piece below is a value of `balance.clip_lead_*` (at today's behaviour in the files), set by console in the trial's scenarios, and a log
+line every 0.05 s of a lead ("led at": the pelvis and each foot from where the clip has them, the floor's push, the carry's net force,
+the placements). Not scaled (`clip_lead_scale` 0) and the vertical springs at 0.3: no frame without a foot on the floor, the slide as
+before. The neutral walk's start stands with the feet 60 cm apart on a diagonal (the left 43 cm ahead) where the body's are side by
+side: laid by the middle of the feet, the foot the clip swings first took the whole weight (up to 1000 N) and was dragged; laid by its
+standing foot (`clip_lead_lay_by_stance`) the same; the relaxed walk (`M_Relaxed_Walk_*`, the feet nearly side by side, the pelvis at
+87 cm, 1.5 m/s; joined at 0.85 and 1.25 s by `clip_join.py`) the same: as the clip lifts the left foot the weight goes onto it, up to
+1270 N, and the right is unloaded. A stronger carry (6 weights, 1000 N/m/kg) the same. The clip waiting for the foot it lifts to unload
+(`clip_lead_unload_share` 0.15, the targets above the legs going toward the other foot; with a chain of clips, `ChainClipPose` and
+`"then"`, so that the join moves with the wait) unloads it to about 100 N, and the clip's 3 cm of foot clearance has it meet the floor
+and take the weight back; the legs placing the feet where the clip has them, 4 cm higher in the swing (`clip_lead_foot_ik`), did not lift
+a foot the body's weight was on. With the frame anchored to the foot the clip sets down (`clip_lead_anchor_s` 0.15) the slide falls to
+14 to 23 cm and the body travels 7 to 39 cm of the clip's 125: each foot comes down 55 to 60 cm short of the clip's and the frame goes
+back to it; on film (`r4w_k_a15_u15`) the carry pulls the trunk ahead, the legs stay, and the body bows from the hips and comes back up
+without a step worth the name. A soft carry with the legs left to the muscles does not walk this body; what remains is the owner's
+(decision 245): a firmer lead that the legs follow, with a hit taking it away, or the legs' own control built step by step. Nothing
+switched on; the suite 309 of 310 with every hash of `d240_on`, 69 unit tests.

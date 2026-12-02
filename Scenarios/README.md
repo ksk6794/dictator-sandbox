@@ -88,6 +88,9 @@ Event types. Unknown types are a parse error.
   (`getup.carry_*`) pull every body toward where the clip has it, up to that share; a lead asked for while another leads goes on from
   where that clip had the pelvis; let go, the body is stood anew where it is. The assist's springs are not let go by it: a scenario
   sets them to 0 for the lead and back after it (`docs/recon/r4/clip_led.py`).
+  With a lead, `"then": {"clip": ..., "leave_s": ..., "from_s": ...}` has that clip lead on from `from_s` once this one's own time
+  reaches `leave_s` (a clip that waits for a foot to unload, `balance.clip_lead_unload_share`, moves the join with it), and
+  `"release_at_end": true` lets the chain's last clip go at its end (decision 244's trial, `docs/recon/r4/clip_walk.py`).
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`
   from where the foot is when the event fires, with `weight` from 0 to 1. The thigh and the calf turn
   (two-bone placement) and the foot keeps the orientation the pose gives it; the weight eases in over

@@ -1956,6 +1956,10 @@ void UScenarioRunnerSubsystem::ApplyDueEvents(double SimTimeS)
 			}
 			else if (Controller->SetClipPose(Event.Clip, Event.ClipTimeS, Event.ClipRate, Error, Event.ClipLead))
 			{
+				if (!Event.ThenClip.IsEmpty() || Event.bReleaseAtEnd)
+				{
+					Controller->ChainClipPose(Event.ThenClip, Event.ThenLeaveS, Event.ThenFromS, Event.bReleaseAtEnd);
+				}
 				++EventsApplied;
 				bInputPending = true;
 			}

@@ -201,6 +201,26 @@ namespace
 				OutError = FString::Printf(TEXT("events[%d].lead must be a number from 0 to 1"), Index);
 				return false;
 			}
+			if (Json->HasField(TEXT("then")))
+			{
+				const TSharedPtr<FJsonObject>* Then = nullptr;
+				if (OutEvent.ClipLead <= 0.0 || !Json->TryGetObjectField(TEXT("then"), Then) || !(*Then)->TryGetStringField(TEXT("clip"), OutEvent.ThenClip) ||
+					!(*Then)->TryGetNumberField(TEXT("leave_s"), OutEvent.ThenLeaveS) || !(*Then)->TryGetNumberField(TEXT("from_s"), OutEvent.ThenFromS) ||
+					OutEvent.ThenLeaveS < 0.0 || OutEvent.ThenFromS < 0.0)
+				{
+					OutError = FString::Printf(TEXT("events[%d].then must be {\"clip\", \"leave_s\", \"from_s\"} on a clip_pose with a lead"), Index);
+					return false;
+				}
+			}
+			if (const TSharedPtr<FJsonValue> AtEnd = Json->TryGetField(TEXT("release_at_end")))
+			{
+				if (AtEnd->Type != EJson::Boolean || OutEvent.ClipLead <= 0.0)
+				{
+					OutError = FString::Printf(TEXT("events[%d].release_at_end must be true or false, on a clip_pose with a lead"), Index);
+					return false;
+				}
+				OutEvent.bReleaseAtEnd = AtEnd->AsBool();
+			}
 			return true;
 		}
 

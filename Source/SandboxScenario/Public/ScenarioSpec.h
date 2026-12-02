@@ -79,6 +79,11 @@ struct FScenarioEvent
 	double ClipRate = 0.0;
 	/** clip_pose: with a share above 0 the clip is laid at the standing body's feet and leads it, the world's carry pulling every body toward where the clip has it (decision 243's trial). */
 	double ClipLead = 0.0;
+	/** clip_pose with a lead: "then", the clip that leads on once this one's time reaches ThenLeaveS, from ThenFromS; "release_at_end", the chain's last let go at its end (decision 244's trial). */
+	FString ThenClip;
+	double ThenLeaveS = -1.0;
+	double ThenFromS = 0.0;
+	bool bReleaseAtEnd = false;
 	bool bRelease = false;
 };
 

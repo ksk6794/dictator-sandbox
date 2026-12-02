@@ -419,6 +419,19 @@ namespace
 		Visitor(FString(TEXT("balance.shift_com_max_cm")), Tuning.Balance.ShiftComMaxCm);
 		Visitor(FString(TEXT("balance.asked_step_carry")), Tuning.Balance.AskedStepCarry);
 		Visitor(FString(TEXT("balance.asked_step_stance_follow")), Tuning.Balance.AskedStepStanceFollow);
+		Visitor(FString(TEXT("balance.clip_lead_scale")), Tuning.Balance.ClipLeadScale);
+		Visitor(FString(TEXT("balance.clip_lead_vertical")), Tuning.Balance.ClipLeadVertical);
+		Visitor(FString(TEXT("balance.clip_lead_anchor_s")), Tuning.Balance.ClipLeadAnchorS);
+		Visitor(FString(TEXT("balance.clip_lead_plant_mps")), Tuning.Balance.ClipLeadPlantMps);
+		Visitor(FString(TEXT("balance.clip_lead_feet_held")), Tuning.Balance.ClipLeadFeetHeld);
+		Visitor(FString(TEXT("balance.clip_lead_lay_by_stance")), Tuning.Balance.ClipLeadLayByStance);
+		Visitor(FString(TEXT("balance.clip_lead_unload_share")), Tuning.Balance.ClipLeadUnloadShare);
+		Visitor(FString(TEXT("balance.clip_lead_shift_cm_per_s")), Tuning.Balance.ClipLeadShiftCmPerS);
+		Visitor(FString(TEXT("balance.clip_lead_shift_max_cm")), Tuning.Balance.ClipLeadShiftMaxCm);
+		Visitor(FString(TEXT("balance.clip_lead_wait_max_s")), Tuning.Balance.ClipLeadWaitMaxS);
+		Visitor(FString(TEXT("balance.clip_lead_foot_ik")), Tuning.Balance.ClipLeadFootIk);
+		Visitor(FString(TEXT("balance.clip_lead_swing_lift_cm")), Tuning.Balance.ClipLeadSwingLiftCm);
+		Visitor(FString(TEXT("balance.clip_lead_foot_ik_blend_s")), Tuning.Balance.ClipLeadFootIkBlendS);
 		Visitor(FString(TEXT("balance.response_s")), Tuning.Balance.ResponseS);
 		Visitor(FString(TEXT("balance.lean_max_cm")), Tuning.Balance.LeanMaxCm);
 		Visitor(FString(TEXT("balance.recover_s")), Tuning.Balance.RecoverS);
@@ -1574,6 +1587,19 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ShiftComMaxCm, 30.0, TEXT("balance"), TEXT("shift_com_max_cm"), OutError) ||
 		!CheckRange(Balance.AskedStepCarry, 1.0, TEXT("balance"), TEXT("asked_step_carry"), OutError) ||
 		!CheckRange(Balance.AskedStepStanceFollow, 1.0, TEXT("balance"), TEXT("asked_step_stance_follow"), OutError) ||
+		!CheckRange(Balance.ClipLeadScale, 1.0, TEXT("balance"), TEXT("clip_lead_scale"), OutError) ||
+		!CheckRange(Balance.ClipLeadVertical, 1.0, TEXT("balance"), TEXT("clip_lead_vertical"), OutError) ||
+		!CheckRange(Balance.ClipLeadAnchorS, 2.0, TEXT("balance"), TEXT("clip_lead_anchor_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadPlantMps, 5.0, TEXT("balance"), TEXT("clip_lead_plant_mps"), OutError) ||
+		!CheckRange(Balance.ClipLeadFeetHeld, 1.0, TEXT("balance"), TEXT("clip_lead_feet_held"), OutError) ||
+		!CheckRange(Balance.ClipLeadLayByStance, 1.0, TEXT("balance"), TEXT("clip_lead_lay_by_stance"), OutError) ||
+		!CheckRange(Balance.ClipLeadUnloadShare, 1.0, TEXT("balance"), TEXT("clip_lead_unload_share"), OutError) ||
+		!CheckRange(Balance.ClipLeadShiftCmPerS, 200.0, TEXT("balance"), TEXT("clip_lead_shift_cm_per_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadShiftMaxCm, 30.0, TEXT("balance"), TEXT("clip_lead_shift_max_cm"), OutError) ||
+		!CheckRange(Balance.ClipLeadWaitMaxS, 3.0, TEXT("balance"), TEXT("clip_lead_wait_max_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadFootIk, 1.0, TEXT("balance"), TEXT("clip_lead_foot_ik"), OutError) ||
+		!CheckRange(Balance.ClipLeadSwingLiftCm, 20.0, TEXT("balance"), TEXT("clip_lead_swing_lift_cm"), OutError) ||
+		!CheckRange(Balance.ClipLeadFootIkBlendS, 1.0, TEXT("balance"), TEXT("clip_lead_foot_ik_blend_s"), OutError) ||
 		!CheckRange(Balance.ResponseS, 2.0, TEXT("balance"), TEXT("response_s"), OutError) ||
 		!CheckRange(Balance.LeanMaxCm, 50.0, TEXT("balance"), TEXT("lean_max_cm"), OutError) ||
 		!CheckRange(Balance.RecoverS, 10.0, TEXT("balance"), TEXT("recover_s"), OutError) ||
