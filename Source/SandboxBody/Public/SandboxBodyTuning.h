@@ -251,6 +251,12 @@ struct FSandboxBalanceTuning
 	double UprightShare = 0.0;
 	/** ...by this much at most. Degrees. */
 	double UprightMaxDeg = 0.0;
+	/**
+	 * ...and against the pelvis's turn in the world (pitch and roll): the hips of the feet that stand turn it back by its angular
+	 * velocity times this, so that the trunk's swing over the legs is damped by the stance leg alone (the stepping leg is not slowed).
+	 * Seconds; 0 off. Counts with or without balance.upright_share.
+	 */
+	double UprightDampingS = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

@@ -2482,7 +2482,8 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	// R4, the righting of the pelvis (balance.upright_share): while the body flinches or staggers, the hips of the feet that stand
 	// turn the pelvis back toward upright (the direction that pointed up when standing, as the fall's tilt reads it).
 	FVector UprightGoal = FVector::ZeroVector;
-	if (Limits.UprightShare > 0.0 && bUpright && Feet > 0 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger))
+	if ((Limits.UprightShare > 0.0 || Limits.UprightDampingS > 0.0) && bUpright && Feet > 0
+		&& (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger))
 	{
 		const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
 		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
@@ -2491,11 +2492,20 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 			const FVector Up = Body->GetUnrealWorldTransform().GetRotation().RotateVector(Pelvis->Target.GetRotation().UnrotateVector(FVector::UpVector));
 			const FVector Axis = FVector::CrossProduct(Up, FVector::UpVector);
 			const double Sine = Axis.Size();
-			if (Sine > 1.0e-6)
+			if (Sine > 1.0e-6 && Limits.UprightShare > 0.0)
 			{
-				const double TiltRad = FMath::Atan2(Sine, Up.Z);
-				const double TurnRad = FMath::Min(TiltRad * Limits.UprightShare, FMath::DegreesToRadians(Limits.UprightMaxDeg));
-				UprightGoal = Axis / Sine * TurnRad;
+				UprightGoal = Axis / Sine * (FMath::Atan2(Sine, Up.Z) * Limits.UprightShare);
+			}
+			// The damping part (balance.upright_damping_s): against the pelvis's pitch and roll, not its turn about the vertical.
+			if (Limits.UprightDampingS > 0.0)
+			{
+				const FVector Spin = Body->GetUnrealWorldAngularVelocityInRadians();
+				UprightGoal -= FVector(Spin.X, Spin.Y, 0.0) * Limits.UprightDampingS;
+			}
+			const double MaxRad = FMath::DegreesToRadians(Limits.UprightMaxDeg);
+			if (UprightGoal.Size() > MaxRad)
+			{
+				UprightGoal = UprightGoal.GetSafeNormal() * MaxRad;
 			}
 		}
 	}

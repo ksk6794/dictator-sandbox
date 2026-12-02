@@ -221,6 +221,7 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
 | `balance.hip_max_deg` | degrees | ...up to this |
 | `balance.upright_share` | share | R4, the righting of the pelvis (window 8): in a body that flinches or staggers, the hips of the feet that stand turn the pelvis back toward upright by this share of its tilt; 0 off (`docs/testing.md`, the eighth window) |
 | `balance.upright_max_deg` | degrees | ...by this much at most |
+| `balance.upright_damping_s` | seconds | ...and against the pelvis's pitch and roll in the world: the standing hips turn it back by its angular velocity times this (the trunk's swing damped by the stance leg alone); 0 off |
 | `balance.response_s` | s | Time constant with which the strategies' turns and the lean follow what they are asked for, also on the way out when the body falls: no target jumps |
 | `balance.lean_max_cm` | cm | Under a held push (a force felt in every frame of `reactions.held_push_s`) the centre of mass leans F h / (m g) toward the force, the assist's anchors with it: at most this far. The capture point a decision is made on moves the other way by the same amount |
 | `balance.recover_s`, `recover_speed_mps` | s, m/s | A staggering body stands again once its centre of mass has been over the support, the capture point within `recoverable_cm`, both feet down and the body slower than `recover_speed_mps`, for `recover_s` |

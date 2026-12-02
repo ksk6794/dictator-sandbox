@@ -11723,3 +11723,8 @@ that nothing damps, and the hold was what damped it. The staggering legs' dampin
 0.5 and 0.8 s against 0.06, the spine and the flinch's too): 2, 4, 2, 1 of 8 stand, no trend: the legs' damping slows the stepping leg as
 much as the stance one, and a figure that moves this way with a setting is the luck of one seed. The damping of the trunk's pitch has to
 be the stance leg's own (a hip that damps the pelvis's turn in the world), which the controller cannot ask of one leg today.
+At 01:31, that damping built (`balance.upright_damping_s`, at 0; sweep `w8_updamp`): the standing hips turn the pelvis against its
+pitch and roll in the world, the stepping leg left alone. At 0.05, 0.1 and 0.2 s, with the share of 0.5 or without, 2 or 1 of 8 stand
+without the hold, as before. It is the arithmetic of the whole body: a hip's torque turns the pelvis one way and the stance leg the other,
+and the leg's turn is held only by its sole, the same 90 N·m; what turns the body as a whole can come only from the floor, through where
+the feet are put. Every hash of `w8_final` (the suite 307 of 308).
