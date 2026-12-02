@@ -981,6 +981,10 @@ into `CLAUDE.md` instead.
 
 ## PowerShell, scripts and building
 
+- **Git Bash turns an argument that begins with `/` into a Windows path.** (2 December 2026.) `-Item
+  '/MetaHumanCharacter/Optional/...'` given to a PowerShell script from Git Bash arrived as `C:/Program Files/Git/MetaHumanCharacter/...`;
+  the editor found no such asset and the step went on without it (three builds of the MetaHuman with no hair). Set
+  `MSYS_NO_PATHCONV=1` before such a call, or call from PowerShell; a script that loads an asset by a path fails when it is not found.
 - **PowerShell's variable names ignore case: `$steps` is the parameter `$Steps`.** (2 December 2026.) A list made from a
   `[string]$Steps` parameter into `$steps` went back through the parameter's type and came out as one string, "grow import".
   Give a derived variable another name (`$stepList`).

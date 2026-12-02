@@ -2,9 +2,13 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault
 #   ... -Name SandboxNPC70U -From SandboxNPC70 -Steps copy,dress,build     a trial on a copy, the default left alone
 #   ... -Name SandboxNPC70 -ColorOnly                                       set the clothes' colour again (after any build)
-#   (and the colour of its grooms, the brows: -GroomScalars, set on the material instances under /Game/MetaHumans/<Name>/Grooms)
+#   (and the colour of its grooms, the brows and the hair: -GroomScalars, set on the material instances under
+#   /Game/MetaHumans/<Name>/Grooms, by a part of their name: the brows dark, the hair silver grey after the owner's photo)
 #   ... -Name SandboxNPC70W -From SandboxNPC70 -Steps dress -Slot Eyebrows -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_M_Fine.WI_Eyebrows_M_Fine'
 #                                                                           hair brows (then Tools\metahuman.ps1 -Steps build and -ColorOnly)
+#   ... -Slot Hair -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Hair/WI_Hair_S_HairLoss.WI_Hair_S_HairLoss'   the hair, the same way
+# From Git Bash, set MSYS_NO_PATHCONV=1 first: it turns an -Item that begins with / into a path under Git's folder, and the item is
+# then not found (the editor's log says so; the result's item_keys is empty).
 # From PowerShell, pass a JSON argument (-Colors, -GroomScalars) to this script through a call in the same process (& or .\):
 # a nested powershell.exe -File loses its double quotes.
 # Steps of Tools\python\metahuman_outfit.py: copy, dress, build. Then Tools\python\metahuman_outfit_color.py sets the clothing
@@ -18,7 +22,7 @@ param(
     [string]$Item = '/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment',
     [string]$Slot = 'Outfits',
     [string]$Colors = '{"diffuse_color_1":[0.070,0.086,0.014],"diffuse_color_2":[0.070,0.086,0.014],"B_diffuse_color_1":[0.070,0.086,0.014]}',
-    [string]$GroomScalars = '{"hairMelanin":0.9,"hairRedness":0.15,"WhiteAmount":0.1}',
+    [string]$GroomScalars = '{"Eyebrows":{"hairMelanin":0.9,"hairRedness":0.15,"WhiteAmount":0.1},"Hair_":{"hairMelanin":0.3,"hairRedness":0.08,"WhiteAmount":0.85,"Desat":0.4}}',
     [switch]$DressDefault,
     [switch]$ColorOnly,
     [int]$TimeoutSec = 1800

@@ -2,8 +2,9 @@
 clothing's material instances with its value and, with SANDBOX_MH_COLORS, sets them and saves.
   SANDBOX_MH_NAME     the assembled character, e.g. SandboxNPC70U (its clothing under /Game/MetaHumans/<name>/Clothing)
   SANDBOX_MH_COLORS   JSON {"<parameter>": [r, g, b], ...} in linear colour, set on every clothing material instance that has it
-  SANDBOX_MH_GROOM_SCALARS  JSON {"<parameter>": value, ...} set on every material instance of its grooms (the brows'
-                      colour: hairMelanin, hairRedness, WhiteAmount), under /Game/MetaHumans/<name>/Grooms; the build resets them
+  SANDBOX_MH_GROOM_SCALARS  JSON {"<parameter>": value, ...} set on every material instance of its grooms that has it, or
+                      {"<part of the instance's name>": {"<parameter>": value}, ...} by groom (the brows' and the hair's colour:
+                      hairMelanin, hairRedness, WhiteAmount, Desat), under /Game/MetaHumans/<name>/Grooms; the build resets them
   SANDBOX_RESULT      the result JSON"""
 
 import json
@@ -45,6 +46,11 @@ try:
     groom_root = f"/Game/MetaHumans/{NAME}/Grooms"
     registry.scan_paths_synchronous([groom_root], True)
     scalars = json.loads(GROOM_SCALARS) if GROOM_SCALARS else {}
+    # Flat ({"hairMelanin": 0.9}) for every groom's instances, or by groom ({"Eyebrows": {...}, "Hair_": {...}}: the key a part of
+    # the instance's name). A value goes to every instance that has the parameter (a peach fuzz's has no hairMelanin); a name no
+    # instance knows is an error, a misspelling's sign.
+    by_groom = scalars if scalars and all(isinstance(v, dict) for v in scalars.values()) else {"": scalars}
+    used = set()
     out["grooms"] = {}
     for asset in registry.get_assets_by_path(groom_root, recursive=True):
         if str(asset.asset_class_path.asset_name) != "MaterialInstanceConstant":
@@ -52,16 +58,27 @@ try:
         path = str(asset.package_name)
         mi = unreal.load_asset(path)
         known = {str(n) for n in lib.get_scalar_parameter_names(mi)}
-        entry = {"set": {}}
-        for name, value in scalars.items():
-            if name not in known:
-                raise RuntimeError(f"{path} has no scalar parameter {name}")
-            lib.set_material_instance_scalar_parameter_value(mi, name, float(value))
-            entry["set"][name] = lib.get_material_instance_scalar_parameter_value(mi, name)
+        entry = {"set": {}, "scalars": {n: round(lib.get_material_instance_scalar_parameter_value(mi, n), 4) for n in sorted(known)}}
+        for part, values in by_groom.items():
+            if part and part not in path.rsplit("/", 1)[-1]:
+                continue
+            for name, value in values.items():
+                if name not in known:
+                    continue
+                lib.set_material_instance_scalar_parameter_value(mi, name, float(value))
+                entry["set"][name] = lib.get_material_instance_scalar_parameter_value(mi, name)
+                used.add((part, name))
         if entry["set"]:
             lib.update_material_instance(mi)
             unreal.EditorAssetLibrary.save_loaded_asset(mi, only_if_is_dirty=False)
         out["grooms"][path] = entry
+    # a groom the character does not wear is no error (the brows' and the hair's values are given together); a name that none of
+    # a worn groom's instances has is
+    worn = {part for part in by_groom if any(part in p.rsplit("/", 1)[-1] for p in out["grooms"])}
+    unknown = [f"{part or '*'}: {name}" for part, values in by_groom.items() if part in worn or not part
+               for name in values if (part, name) not in used]
+    if unknown:
+        raise RuntimeError(f"no groom instance has: {', '.join(unknown)}")
     out["ok"] = True
 except Exception:
     out["error"] = traceback.format_exc()

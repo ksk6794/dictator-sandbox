@@ -79,14 +79,18 @@ try:
     out["slots"] = [text(s) for s in collection.get_slot_names()]
     if "dress" in STEPS:
         item = unreal.load_asset(ITEM)
+        if item is None:
+            # (a path from Git Bash without MSYS_NO_PATHCONV=1 arrives as one under Git's folder)
+            raise RuntimeError(f"no wardrobe item {ITEM}")
         slot = os.environ.get("SANDBOX_MH_SLOT", "Outfits")
         added = collection.try_add_item_from_wardrobe_item(slot, item)
         out["add_result"] = text(added)
         keys = collection.get_item_keys_for_wardrobe_item(item)
         out["item_keys"] = [text(k) for k in keys]
         out["item_slot"] = slot
-        if keys:
-            instance.set_single_slot_selection(slot, keys[0])
+        if not keys:
+            raise RuntimeError(f"{ITEM} was not added to the slot {slot}")
+        instance.set_single_slot_selection(slot, keys[0])
         unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
         out["steps"].append("dress")
     out["selected"] = [text(d.get_editor_property("selection")) for d in instance.get_slot_selection_data()]

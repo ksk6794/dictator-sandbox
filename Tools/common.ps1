@@ -320,7 +320,7 @@ function New-ScenarioJobEntry {
             if (-not $env:SANDBOX_PHYSICS_ASSET) {
                 $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "PA_$($env:SANDBOX_NPC).PA_$($env:SANDBOX_NPC)`""
             }
-            # Its grooms (the brows its build made, Content\MetaHumans\<name>\Grooms\*_Binding) on a scenario with its face: those
+            # Its grooms (the brows and the hair its build made, Content\MetaHumans\<name>\Grooms\*_Binding) on a scenario with its face: those
             # the last build wrote with the face (a groom of a build before stays in the folder, older than the face).
             $groomDir = Join-Path $RepoRoot "Content\MetaHumans\$($env:SANDBOX_NPC)\Grooms"
             $faceFile = Join-Path $RepoRoot "Content\MetaHumans\$($env:SANDBOX_NPC)\Face\SKM_$($env:SANDBOX_NPC)_FaceMesh.uasset"

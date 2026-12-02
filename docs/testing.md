@@ -12370,6 +12370,21 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   The hair stays on the head when the face moves (the shout). The suite 310 of 311 with every hash of `brows_before`; 69 unit
   tests. Pictures: `Saved\Films\head_owner_v4`, today's face over the new one with the haircut, front, three quarters, side,
   back, top, neutral and the shout, and the top's edge and the nape close. Nothing switched.
+- **The hair from the MetaHuman wardrobe, after the owner's word** ("generate the hair the same way as the brows", with a photo
+  of the front: where the hair is and its colour). The strands grown by `Tools\hair.ps1` were set aside (out of `Content`, kept
+  under `Saved\Tools\hair\SandboxNPC70W_balding_short\content_moved`). Of the wardrobe's three balding haircuts, filmed front,
+  side and back on the copy (`WI_Hair_S_HairLoss`, `S_RecedeMessy`, `S_BaldingStubble`), `S_HairLoss` is the photo's: a high bare
+  forehead, the corners deep, a thin fuzz over the top and the crown, short hair dense on the temples and the back; `RecedeMessy`
+  is a curly horseshoe with a bare top, `BaldingStubble` stubble everywhere. Dressed like the brows
+  (`metahuman-outfit.ps1 -Slot Hair`, the build, `-ColorOnly`), its colour by the MetaHuman hair material's own values: melanin
+  0.3, redness 0.08, white strands 0.85, desaturation 0.4 (silver grey with an ash cast; 0.4/0.75 and 0.25/0.92 nearly the same on
+  a film, a fill light, `IntensityFillLight` up to 4, no change: the temple that looks dark from the front is in the room's
+  shadow). `-GroomScalars` now takes values by groom (`{"Eyebrows": {...}, "Hair_": {...}}`), its default the brows' and this
+  hair's, so that `-ColorOnly` after a build gives both back. The dress step now fails when its item is not found or not added:
+  from Git Bash an `-Item` path that begins with `/` arrived as one under Git's folder and the step passed with no hair.
+  The hair stays on the head in the shout. The suite 310 of 311 with every hash of `brows_before`. Pictures:
+  `Saved\Films\head_owner_v5`, today's face over the new one with the hair, front close as the photo, front, three quarters,
+  side, back, top, neutral and the shout, and `photo.png`, the photo beside the new face. Nothing switched.
 - **Not changed:** the groove over each temple is in the approved shape (the delivery's own clay picture has it); the build draws the
   face at LOD 3 with 2048 textures (`docs/pitfalls.md`).
 - The suite 310 of 311 with every hash of `d240_on`, `face_expressions` new; 69 unit tests. The pictures for the owner, today's face
