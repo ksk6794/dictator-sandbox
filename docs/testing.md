@@ -11943,7 +11943,7 @@ any change). The best, the legs at 1600 N·m/rad damped at 0.12 s, 3, 3 and 3 of
 body's own: it is a piece of R4 to be built (the weight's way onto a far foot), not a tuning.
 At 03:57 to 03:59, which way the hold works in a step (`control.authority.states.<state>.torque_x_mean_nm`, `_y_`, `_z_`, new, read only,
 every hash of `w8_final`: the torques' parts about the world's axes; the lunge table with the hold, sweep `w8_lunge_tally`). In the steps
-straight back and forward 22 to 52 N·m about the body's side axis and 25 to 59 about its front axis; in the steps to a side and
-between, 29 to 50 and 43 to 81: **the hold works mostly sideways**, keeping the trunk from falling toward the lifted foot, as the film
-showed. And in half the side steps the body is still staggering at the run's end, 3 s, held all that while with 80 to 110 N·m: the
+straight back and forward 16 to 52 N·m about the body's side axis and 25 to 59 about its front axis; in the steps to a side and
+between, 29 to 66 and 25 to 81. The part about the front axis (sideways) is the larger in 18 of the 24 steps, all six straight ones
+among them: **the hold works mostly sideways**, keeping the trunk from falling toward the lifted foot, as the film showed. And in half the side steps the body is still staggering at the run's end, 3 s, held all that while with 80 to 110 N·m: the
 hold is the body's lateral balance in a long step, not only the catch of a blow.
