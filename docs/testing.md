@@ -12004,3 +12004,6 @@ without, the body falls toward the lifted foot. Built at 0: `balance.lift_by_com
 foot lifts at the sole's edge (-0.5 cm, 76% of the weight) and 9 of 24 fall (13 untouched; 2, 5 and 2 at 40, 50 and 58 cm); asked 1 to 3
 cm inside, 14 to 18 (the shift then runs out its time and the foot lifts anyway, later). With the hold, by the centre of mass, none of 24.
 The first real piece of the long step: a weight shift that ends with the weight on the stance foot. Every hash of `w8_final` at 0.
+At 04:32 (sweep `w8_liftcom3`), the lift by the centre of mass with the hips' parallelogram, with the staggering legs braced (1600
+N·m/rad, 0.12 s), or both: 10, 10 and 9 of 24 fall without the hold (9 with the lift alone, 13 untouched). The lift by the centre of mass
+is the one lever of the night that holds across settings on the long step; it takes a third of the falls, not all.
