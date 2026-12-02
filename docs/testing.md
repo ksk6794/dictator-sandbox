@@ -11716,3 +11716,10 @@ At 01:27, item 5, the grab's verbs on the soft arms: the pull table (`Tools\grab
 none fell; 4 m/s 1 fell (today's: none at 1 m/s, 2 at 4 m/s); C28's lead of the held limb over the chest 0.100 s in the median of the 4
 m/s row, as today's; C29 along the floor 0 of 17 fell, a foot lifted at 0.39 s in the median. Three pulls of 93 end otherwise. The soft
 arms do not make the arm give before the body any sooner: the lead is the grab's, not the tone's.
+At 01:29, what the body does without the hold, on film (`Saved\Films\legs_chest_30_steps`, the push of 30 N·s into the chest, the
+hold at 0 and the fall's call at 70 degrees): it steps back with the trunk leaning back over the hips (3.3 to 3.6 s), then the trunk
+swings over forward and bends at the hips (3.9 to 4.2 s) and the feet step forward under it: the trunk's pitch over the legs is a swing
+that nothing damps, and the hold was what damped it. The staggering legs' damping (sweeps `w8_damp`, `w8_damp2`; legs at 0.15, 0.3,
+0.5 and 0.8 s against 0.06, the spine and the flinch's too): 2, 4, 2, 1 of 8 stand, no trend: the legs' damping slows the stepping leg as
+much as the stance one, and a figure that moves this way with a setting is the luck of one seed. The damping of the trunk's pitch has to
+be the stance leg's own (a hip that damps the pelvis's turn in the world), which the controller cannot ask of one leg today.
