@@ -11883,4 +11883,5 @@ without the hold, 14 with it); six combinations of the best 26 to 37. Nothing in
 row's own noise.
 At 03:07, the owner's seven takes of L8's session (1 December) replayed on the last code (`recording-report.ps1 -Name "l8_1dec*"`): 50
 hits on the body in all; no hand tunnels (0.13 cm into a body at most); six end standing and one getting up; the replays differ from what
-the sessions saw from the first fall on, as they must since decisions 196 to 228 changed the body; nothing launched or broke.
+the sessions saw from the first fall on, as they must since decisions 196 to 228 changed the body. The most energy the body gained
+in a replay 47.4 J (`l8_1dec_5`, with the kicking foot at 8 m/s on it), the deepest into the floor 1.18 cm, the fastest joint 49 rad/s.
