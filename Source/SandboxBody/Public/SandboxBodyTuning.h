@@ -282,6 +282,14 @@ struct FSandboxBalanceTuning
 	 * same foot stepped again. 1 on, 0 off (after a chosen step only, as before).
 	 */
 	double QuickFollowAfterNeeded = 0.0;
+	/**
+	 * R4 (window 8), the trunk as a counterweight in a long step: while a foot swings, the trunk bends at the hips away from where the
+	 * swinging foot is, by this many degrees per cm of the foot's distance from the stance foot over the floor (a person reaching far
+	 * back with a foot leans forward, so that the weight stays over the stance foot). 0 off.
+	 */
+	double SwingCounterDegPerCm = 0.0;
+	/** ...up to this. Degrees. */
+	double SwingCounterMaxDeg = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

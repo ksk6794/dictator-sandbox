@@ -229,6 +229,8 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
 | `balance.capture_spin_per_s` | 1/s | R4 (window 8): the capture point of a turning body, moved by where the floor's push would have to be to take the body's angular momentum about its centre of mass away in 1/this seconds; 0 off |
 | `balance.capture_spin_flip` | 0 or 1 | ...the other way round (a trial of the sign) |
 | `balance.quick_follow_after_needed` | 0 or 1 | R4 (window 8): the other foot's quick follow after a needed step as well as after a chosen one; 0 off |
+| `balance.swing_counter_deg_per_cm` | degrees per cm | R4 (window 8): while a foot swings, the trunk bends at the hips away from it by this much per cm of the foot's distance from the stance foot (a counterweight in a long step); 0 off |
+| `balance.swing_counter_max_deg` | degrees | ...up to this |
 | `balance.response_s` | s | Time constant with which the strategies' turns and the lean follow what they are asked for, also on the way out when the body falls: no target jumps |
 | `balance.lean_max_cm` | cm | Under a held push (a force felt in every frame of `reactions.held_push_s`) the centre of mass leans F h / (m g) toward the force, the assist's anchors with it: at most this far. The capture point a decision is made on moves the other way by the same amount |
 | `balance.recover_s`, `recover_speed_mps` | s, m/s | A staggering body stands again once its centre of mass has been over the support, the capture point within `recoverable_cm`, both feet down and the body slower than `recover_speed_mps`, for `recover_s` |

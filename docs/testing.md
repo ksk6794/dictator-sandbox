@@ -11957,3 +11957,7 @@ early, the body then sinks with both knees bending deep (3.85 to 3.95 s) and goe
 an asked step is held over the stance foot while the other swings (`UpdateShift`, `bShiftHeld`), so the trunk's fall toward the lifted
 foot is not a shift let go too soon. Three things at once (the swing cut short, the knees giving, the trunk going sideways): the long
 step is a piece to design, not a value to find.
+At 04:03 to 04:06, the trunk as a counterweight in a long step (`balance.swing_counter_deg_per_cm`, `swing_counter_max_deg`, at 0; while a
+foot swings the trunk bends at the hips away from it, by so many degrees per cm of the foot's distance from the stance foot; sweep
+`w8_counter`): without the hold at 0.2 to 0.6 degrees a cm, up to 20 to 40 degrees, 5 to 6, 6 to 8 and 6 to 8 of 8 fall at 40, 50 and 58
+cm (0, 7 and 6 without it): worse, the 40 cm steps too. Every hash of `w8_final` at 0 (the suite 307 of 308).

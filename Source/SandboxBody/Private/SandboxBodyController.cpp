@@ -2473,6 +2473,24 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 			const double BendRad = FMath::DegreesToRadians(FMath::Min(OutsideCm * Limits.HipDegPerCm, Limits.HipMaxDeg));
 			HipGoal = FVector2D(FMath::Sign(Error.X) * BendRad, 0.0);
 		}
+
+		// R4 (balance.swing_counter_deg_per_cm): the trunk as a counterweight while a foot swings far, bent away from that foot.
+		if (Limits.SwingCounterDegPerCm > 0.0 && Swing.bActive)
+		{
+			const FBodyInstance* StanceFoot = Mesh->GetBodyInstance(FootBoneName[1 - Swing.Side]);
+			if (StanceFoot && StanceFoot->IsValidBodyInstance())
+			{
+				const FVector StanceAt = StanceFoot->GetUnrealWorldTransform().GetLocation();
+				const FVector2D Reach(Swing.Point.X - StanceAt.X, Swing.Point.Y - StanceAt.Y);
+				const double ReachCm = Reach.Size();
+				if (ReachCm > 1.0)
+				{
+					const FVector2D Away = -Reach / ReachCm;
+					const double CounterRad = FMath::DegreesToRadians(FMath::Min(ReachCm * Limits.SwingCounterDegPerCm, Limits.SwingCounterMaxDeg));
+					HipGoal += FVector2D(Away.X * SupportForward.X + Away.Y * SupportForward.Y, Away.X * SupportSide.X + Away.Y * SupportSide.Y) * CounterRad;
+				}
+			}
+		}
 	}
 	else
 	{
