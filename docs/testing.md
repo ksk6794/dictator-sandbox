@@ -12278,3 +12278,33 @@ with the left foot down), about 3.7 m/s with its flight, 9.5 m, upright 0.3: tra
 the end. Turned on by the scenario at the walk's nominal end while a run that had waited for its first foot still went, the assist's
 anchors 9 m back pulled the pelvis 40 cm: the scenario turns it on after the chain's end. Nothing switched on; the suite 309 of 310
 with every hash of `d240_on`, 69 unit tests.
+
+## Head replacement: the freelancer's head as the MetaHuman's face (2 December 2026)
+
+The owner's task: the face of `SandboxNPC70` replaced with the delivered head (`Saved\Reference\Head_Stage02`, not committed) on a
+copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two faces; the delivery's defects put right.
+- **The fit.** The plugin's conform folds this head (`docs/pitfalls.md`, assets). The MetaHuman's own skin is wrapped onto the head in
+  Blender (`Tools\python\head_wrap.py`: landmarks from the MetaHuman tracker on both heads, then a scale-free bending fit in rounds of
+  less stiffness; the face to the target 0.03 cm in the median, 0.71 at the 90th percentile, 2 folds) and given to the character by
+  `import_from_template`; the cloud rigged it (`Tools\metahuman.ps1 -Steps rig,build`). The body: 341 bones and 32334 vertices as
+  before. The ears put 1.25 cm lower (`Tools\python\head_prepare.py`): 155.16 to 158.64 cm against the reference's 155.15 to 158.63.
+- **The mouth.** `body.face_controls` poses a face by its own rig in a scenario (`USandboxFaceRigComponent`, RigLogic from the DNA):
+  `face_expressions` (neutral, the jaw open, speech, a smile, pain, a shout, the eyes shut). On both faces the lips part, the
+  MetaHuman's teeth and tongue are in place, no hole and no lips that stay together.
+- **The skin** (`Tools\python\head_bake.py`, `metahuman-head.ps1 -Steps skin`): the delivery's colour and its own normal map (not the
+  high-poly's 28 um noise) projected onto the face's UVs; the painted brows found as texels darker than the skin round them in a band
+  over each eye and painted out (144 thousand texels at 4096); the tone brought to the MetaHuman's, whose body it matches: the delivery's
+  skin was a pink 0.85, 0.60, 0.57 (sRGB, mean of the log), the MetaHuman's 0.52, 0.36, 0.23; a gain a channel (0.33, 0.34, 0.15 in
+  linear) and three quarters of the rest over a few centimetres, all of it near the seams; the MetaHuman's own texture inside the
+  mouth, on the eyelids' rims, where the delivery's neck was painted from a sample (its `Head_Neck_Mask`) and down to the body's seam;
+  of the delivery's normal only what is finer than a few millimetres (the broad part drew ridges).
+- **The head against the physics** (`Specs/physics/npc_body.json`, the head's capsule, sphere and jaw capsules; skin above 152 cm):
+  outside the shapes 0.40 cm in the median, 2.75 at the 90th percentile, 4.42 at most, against 0.54, 3.21 and 4.80 for today's face;
+  18.1 by 21.2 cm across and 1.3 cm higher at the top (169.6 cm): the physics is left as it is.
+- **The neck.** Pinned below 137 cm and blended to 139 in the fit: no gap and no step; the colour blends to the MetaHuman's own from 142.5
+  cm down and is all its own below 138.5, as today's face meets the body.
+- **Not changed:** the groove over each temple is in the approved shape (the delivery's own clay picture has it); the build draws the
+  face at LOD 3 with 2048 textures (`docs/pitfalls.md`).
+- The suite 310 of 311 with every hash of `d240_on`, `face_expressions` new; 69 unit tests. The pictures for the owner, today's face
+  over the new one, front, three quarters, side, the neck and close: `Saved\Films\head_owner` (not published: a real person's
+  likeness). Nothing switched: every scenario still uses `SandboxNPC70`.

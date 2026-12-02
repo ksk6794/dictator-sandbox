@@ -1121,6 +1121,24 @@ into `CLAUDE.md` instead.
   `Content/MetaHumans/Common/Optional/Clothing` and are committed with it. A wrapper that sets `SANDBOX_MH_NAME` for an editor script
   aims it at whatever name it holds: dressing a trial copy, the first run dressed nothing only because the call failed before it
   saved; the scripts now refuse the default character unless `-DressDefault` names it.
+- **The plugin's conform folds a head it was not made for.** (2 December 2026, head replacement.) `conform` on the freelancer's head
+  (a sculpt of 181 thousand vertices, its own topology) folded the nose into a cone and shrank the ears whatever the iterations: the
+  face is fitted instead to the MetaHuman's own skin wrapped onto the head in Blender (`Tools\python\head_wrap.py`) and given by
+  `import_from_template` with its vertices matched by UVs (`metahuman-head.ps1 -Steps template`). In Python the parameters are spelled
+  `match_vertices_by_u_vs` and `unreal.MetaHumanAlignmentOptions.NONE` (not `match_vertices_by_uvs`, not `AlignmentOptions`), and the
+  call returns an `unreal.ImportErrorCode`, not an exception. The face rig of the character it was copied from stays on a fitted face
+  until it is taken off (`-Steps unrig`): an export or a build shows the old face's rig on the new shape.
+- **An FBX exported from the editor carries seams, LODs and the old normals.** Its skin's vertices are split at every UV seam (weld
+  by position before any arithmetic over the surface), LOD 1 to 7 come in the same file (take `_LOD0` only), and an export of a
+  fitted face carries the normals of the face it was made from: drawn with them the skin shows patches; clear them
+  (`Tools\python\head_look.py`).
+- **The Optimized MEDIUM build draws the face at LOD 3.** (2 December 2026.) The built face mesh's LOD 0 has 4067 vertices, its
+  skin's material is `head_LOD3` with 2048 textures and a 256 baked normal of the finer LODs: a fold of a few millimetres in the
+  fitted shape (the freelancer's temple) shows as a groove, and a texture made at 4096 is baked down to 2048 by the build. A
+  face's own textures go in as the character's texture overrides (`metahuman-head.ps1 -Steps skin`) and the build bakes them; the
+  built textures and face mesh are read back with `-Steps texout`.
+- **A scene capture in an unattended editor renders black.** Pictures of a face for the tracker are rendered in Blender
+  (`Tools\python\head_track_render.py`) and read by the editor's tracker, not captured in the editor.
 - **The conforming calls refuse a built mesh.** `get_mesh_for_body_conforming_from_template` returns `INVALID_INPUT_DATA` and garbage
   for the assembled body mesh (an optimised LOD 0 of 6 to 8 thousand vertices against the model's 30455), by index and by UVs alike: a
   part of another body (a foot) cannot be put on a preset that way.
