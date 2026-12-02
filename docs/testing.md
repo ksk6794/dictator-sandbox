@@ -12024,7 +12024,7 @@ weight on it (for -4.5 cm and 64%), and 15 of the 24 steps fall without the hold
 asked inside). So the lift by the centre of mass's 9 of 24 is the table's spread, not a cause found: the long step fails after the lift,
 in the swing and the landing, whatever the weight was then. Every hash of `w8_final` at 0 (the suite 307 of 308).
 
-**The long step does not reach its target, with the hold or without** (04:47 to 04:49; read from the step logs of the lunge table's
+**The long step does not reach its target, with the hold or without** (04:45 to 04:47; read from the step logs of the lunge table's
 runs, "landed ... cm from its target"). An asked step lands 11 cm from its target in the median at 40 cm, 15 to 17 at 50 and 22 to 23 at
 58, with the hold and without it alike (the steps across a stance and back the furthest off, 24 to 44 cm); of the 50 and 58 cm steps 1 to
 3 of 16 come within 8 cm whatever was changed that night (a swing lifted 12 or 16 cm, slower or quicker, its shape, the lowering, the
