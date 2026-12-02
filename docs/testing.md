@@ -11809,3 +11809,7 @@ Why the righting did so little (02:11, read in the code): a planted foot's leg i
 the assist's upright goal (`FrameTransform`, `EFrame::Stance` and `Anchor`), so a standing leg already asks for an upright pelvis at the
 legs' stiffness, and the righting's turn of the thigh is laid over a target that was upright already. What it adds is a second asking
 of the same thing; the pelvis tilts because the stance leg cannot deliver it, as the arithmetic of the sole says.
+At 02:13, the long suite on the files as they are (`suite.ps1 -Long -Label w8_long`): 308 of 309, `stand_npc_10min` stands its 600 s.
+The pressed stand's "stood while pressed" (119 of 150 at `w8_final`, 138 before decision 196) counts the bodies first standing before
+the press ends at 25 s; with the get-up 1.5 times slower by the owner's decision 196 fewer are up by then, and 146 of 150 end standing:
+the clock of the measure, not a defect.
