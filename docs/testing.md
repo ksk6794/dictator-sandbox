@@ -11826,3 +11826,6 @@ push matrix 0 falls at 30 N·s, 16 at 80 (14 today), 2 broken by the table; the 
 attempt (144 today, 143 with no hold at all); the suite 14 fail, nine of them get-ups that end the scenario still getting up after a
 second attempt, and `step_forward` (a body set leaning, no hit) falls. A hold taken away in the middle of a stagger is worse than none:
 the body that leaned on it is let go while it leans. Every hash of `w8_final` at 0.
+At 02:33, without the hold and without the flinch's weakening of the muscles (`reactions.flinch_weakening` 0, and the flinch's give
+`flinch_give_deg` 0 too): 7 and 4 falls at 30 N·s, 34 at 80 (6 and 31 with them). The weakening at a hit is not what lets the trunk swing.
+Here the night's trials of R4's core end: what is left is the step itself, designed for a body that turns (`docs/active-ragdoll.md`, R4).
