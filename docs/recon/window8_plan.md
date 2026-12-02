@@ -110,6 +110,10 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   furniture (48 of 48; `getup-seeds.ps1 -FurnitureRoom`); a search of 26 settings on the 80 N·s row without the hold (the row's noise);
   the owner's L8 takes replayed; what the hold gives by the matrix's tally (85 N·m for 1.45 s, not the blow's spin) and when (its first
   half second does all its work at 30 N·s; ended inside a stagger it costs the get-ups and 29 scenarios). 03:15: `Tools\bench.ps1`.
+- 03:15 to 04:07: the bench (the suite 110 s with 308 scenarios); the account read against the result files (seven figures put right,
+  the page's version 7); **the lunge table: without the hold the body cannot take its own step of 50 cm, no blow (7 of 8 fall)**, the hold
+  working mostly sideways there (a new read-only split of the authority's torque by axes); no value of today's legs, the swing, the
+  shift or a counterweight of the trunk (built at 0) changes it; the page's version 8 with the step's film and R4's plan as a question.
 
 ## For the owner's look
 
@@ -140,6 +144,7 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | The capture point of a turning body (its angular momentum about the centre of mass) | `balance.capture_spin_per_s`, `capture_spin_flip` | (none: a trial) | A few centimetres; without the hold 2 falls fewer at 30 N·s (4 of 40 for 6) and at 80 (29 for 31) |
 | The stagger's hold on the pelvis only after a hit, or while pushed or held | `assist.stagger_hold_after_hit_s`, `stagger_hold_fade_s` | (none: a trial) | Taken away mid-stagger it lets go of a body that leans on it: the stand's first attempts 125 for 144, the suite 14 fail |
 | The quick follow after a needed step as well as after a chosen one | `balance.quick_follow_after_needed` | (none: a trial) | Without the hold 6 and 33 falls at 30 and 80 N·s, as without it: the step has to brake, not only come sooner |
+| The trunk as a counterweight while a foot swings far | `balance.swing_counter_deg_per_cm`, `swing_counter_max_deg` | (none: a trial) | Worse on the lunge table without the hold, the 40 cm steps too |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
