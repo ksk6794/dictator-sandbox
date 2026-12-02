@@ -909,6 +909,8 @@ public:
 	int32 GetKneeFellCount() const { return KneeFells; }
 	/** FR-46 (reactions.sweep_fell_from_ns): how many kicks from a side swept a loaded lower leg from under the body. */
 	int32 GetSweepFellCount() const { return SweepFells; }
+	/** The fastest a thing came at each lower leg in the run (read only; with reactions.hit_by_speed, which sees things come), m/s. */
+	double GetLegComesMaxMps(int32 Side) const { return Side == 0 || Side == 1 ? LegComesMaxMps[Side] : 0.0; }
 	/** L4, on the floor (reactions.lying_flinch): hits that a lying body felt as a flinch. */
 	int32 GetLyingFlinchCount() const { return LyingFlinches; }
 	double GetMaxHeadHitNs() const { return MaxHeadHitNs; }
@@ -2671,6 +2673,7 @@ private:
 	double LegComesMps[2] = { 0.0, 0.0 };
 	double LegComesS[2] = { -1.0e9, -1.0e9 };
 	double LegComesStartS[2] = { -1.0e9, -1.0e9 };
+	double LegComesMaxMps[2] = { 0.0, 0.0 };
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */

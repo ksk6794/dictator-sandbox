@@ -16,7 +16,8 @@
 # from outside toward the right through the outside of the leg, from inside (from the front and the right, at 45 degrees, so
 # that it does not pass the right leg first) toward the left and back. The foot is the effector `foot_right`.
 #
-# Prints the verdict line (`SWEEP TABLE`: by speed, how many stood, stepped and fell), then one row a kick; writes
+# Prints the verdict line (`SWEEP TABLE`: by speed, how many stood, stepped and fell), then one row a kick (with the speed the foot
+# met the left lower leg at, `control.leg_comes_left_mps`, read with reactions.hit_by_speed); writes
 # <Out>\kick_table.json. Judges nothing of the outcomes (the owner's table is to be set from them, decision 43); exit code 1 when a
 # run breaks a limit every run is held to (energy, joint stretch, penetration), 2 when a run produced no result.
 param(
@@ -123,6 +124,7 @@ foreach ($trial in $trials) {
         knee_gives    = [int]$run.control.knee_gives
         knee_fells    = [int]$run.control.knee_fells
         sweep_fells   = [int]$run.control.sweep_fells
+        foot_mps      = [double]$run.control.leg_comes_left_mps
         foot_impulse_ns = $run.effectors.contact_impulse_ns
         end_state     = $run.control.end_state
         energy_gain_j = $run.energy.max_gain_j
@@ -149,11 +151,11 @@ foreach ($speed in $speedList) {
 $jumpMax = ($results | ForEach-Object { [double]$_.command_jump_max_nm } | Measure-Object -Maximum).Maximum
 Write-Output ("SWEEP TABLE {0}: {1} kick(s) in {2} s; {3}; {4} break a limit; the largest command jump {5:N0} N*m" -f `
     $verdict, $results.Count, $seconds, ($bySpeed -join '; '), $notPassed.Count, $jumpMax)
-Write-Output ('  {0,-22} {1,-8} {2,5} {3,7} {4,-8} {5,9} {6,7} {7,7}  {8}' -f 'kick', 'way', 'cm', 'm/s', 'outcome', 'foot N*s', 'steps', 'jump', 'verdict')
+Write-Output ('  {0,-22} {1,-8} {2,5} {3,7} {4,8} {5,-8} {6,9} {7,7} {8,7}  {9}' -f 'kick', 'way', 'cm', 'm/s', 'met m/s', 'outcome', 'foot N*s', 'steps', 'jump', 'verdict')
 foreach ($r in $results) {
     $verdictText = 'pass'
     if (-not $r.pass) { $verdictText = 'FAIL: ' + ($r.failed_checks -join ', ') }
-    Write-Output ('  {0,-22} {1,-8} {2,5:N0} {3,7:N1} {4,-8} {5,9:N1} {6,7} {7,7:N0}  {8}' -f $r.name, $r.way, $r.height_cm, $r.speed_mps, $r.outcome,
+    Write-Output ('  {0,-22} {1,-8} {2,5:N0} {3,7:N1} {4,8:N1} {5,-8} {6,9:N1} {7,7} {8,7:N0}  {9}' -f $r.name, $r.way, $r.height_cm, $r.speed_mps, $r.foot_mps, $r.outcome,
         [double]$r.foot_impulse_ns, $r.steps, [double]$r.command_jump_max_nm, $verdictText)
 }
 $summary = [ordered]@{

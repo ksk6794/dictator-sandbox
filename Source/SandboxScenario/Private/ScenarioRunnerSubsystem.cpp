@@ -4111,6 +4111,9 @@ void UScenarioRunnerSubsystem::Finish()
 		ControlJson->SetNumberField(TEXT("knee_fells"), Controller->GetKneeFellCount());
 		// FR-46 (reactions.sweep_fell_from_ns): kicks from a side that swept a loaded lower leg from under the body.
 		ControlJson->SetNumberField(TEXT("sweep_fells"), Controller->GetSweepFellCount());
+		// The fastest a thing came at each lower leg (the kick's speed as the leg met it; read only).
+		ControlJson->SetNumberField(TEXT("leg_comes_left_mps"), Controller->GetLegComesMaxMps(0));
+		ControlJson->SetNumberField(TEXT("leg_comes_right_mps"), Controller->GetLegComesMaxMps(1));
 		ControlJson->SetNumberField(TEXT("lying_flinches"), Controller->GetLyingFlinchCount());
 		// C47: every blow and push of the scenario, with how far the struck body went in the 0.2 s after it began.
 		{

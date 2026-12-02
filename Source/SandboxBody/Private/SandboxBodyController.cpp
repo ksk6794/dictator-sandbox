@@ -8829,8 +8829,8 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 		Contact->LastS = ElapsedS;
 		const double Share = ElapsedS - Contact->StartS <= Tuning.Thresholds.FlinchWindowS ? FMath::Max(Contact->StartShare, ShareNow) : ShareNow;
 		FrameSlowNs += SizeNs * (1.0 - Share);
-		// FR-46 by speed (reactions.sweep_fell_from_mps): how fast the thing came at a lower leg (read here, judged with the leg's blow).
-		if (Tuning.Reactions.SweepFellFromMps > 0.0)
+		// FR-46 by speed (reactions.sweep_fell_from_mps): how fast the thing came at a lower leg (read here, judged with the leg's blow; read
+		// in every run for the sweep table, which reports it: nothing here moves a body).
 		{
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
@@ -8846,6 +8846,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					}
 					LegComesMps[Side] = FMath::Max(LegComesMps[Side], Mps);
 					LegComesS[Side] = ElapsedS;
+					LegComesMaxMps[Side] = FMath::Max(LegComesMaxMps[Side], Mps);
 				}
 			}
 		}
