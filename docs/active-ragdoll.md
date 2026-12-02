@@ -674,9 +674,11 @@ One part, one new baseline, because every table moves with it.
   14, 20, 24, 31; `docs/testing.md`, "How much of the hold the push matrix needs"), and without it the other foot's follow step costs half
   the falls at 30 N·s. The arms thrown sooner and the follow held back while the trunk swings (`balance.follow_wait_tilt_deg_per_s`, at 0) are
   small levers (at most three falls of six). At 75 N·m the suite fails 26 scenarios at their edges, but the stand of 150 falls on
-  three seeds is as good without the hold as with it (148 of 149 and 143 at the first attempt at 0 N·m, 150 and 144 today): the
-  get-ups and the body's own slow steps do not need it, the blows do (the push matrix's 80 N·s, the punches into the trunk). So the
-  staircase can begin by keeping the hold for a stagger that a blow began and taking it from the body's own steps. For those, two pieces built at 0: the ankle strategy's sideways lean as a
+  three seeds ends standing without the hold as with it (148 of 149 and 143 at the first attempt at 0 N·m, 150 and 144 today; the
+  first attempts move by ten with any change of the hold, 134 at 75 N·m): the get-ups do not need it, the blows do (the push matrix's
+  80 N·s, the punches into the trunk). Keeping the hold only for a stagger a blow began (`assist.stagger_hold_after_hit_s`, at 0) is
+  worse than none: taken away mid-stagger it lets go of a body that leans on it (125 at the first attempt). So the staircase is the
+  hold taken down as a whole, with the blows' steps made to catch first. For those, two pieces built at 0: the ankle strategy's sideways lean as a
   parallelogram by the hips (`balance.lean_hips_level`: the weight shift before a step no longer needs the hold to keep the pelvis
   level; at 75 N·m the gathering step after a get-up then lands, and a second step still fails), and the capture point of a turning
   body (`balance.capture_spin_per_s`, from its angular momentum about the centre of mass). With every small lever together the falls
