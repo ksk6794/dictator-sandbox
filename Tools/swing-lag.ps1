@@ -85,23 +85,6 @@ function Save-Scenario {
     return $file
 }
 
-function Read-Hands {
-    # hands.csv of a run as rows of doubles by column name.
-    param([string]$Dir)
-    $file = Join-Path $Dir 'hands.csv'
-    if (-not (Test-Path $file)) { return $null }
-    $lines = [System.IO.File]::ReadAllLines($file)
-    $names = $lines[0].Split(',')
-    $rows = New-Object System.Collections.ArrayList
-    for ($i = 1; $i -lt $lines.Length; $i++) {
-        if (-not $lines[$i]) { continue }
-        $cells = $lines[$i].Split(',')
-        $row = @{}
-        for ($c = 0; $c -lt $names.Length; $c++) { $row[$names[$c]] = [double]::Parse($cells[$c], $inv) }
-        [void]$rows.Add($row)
-    }
-    return $rows
-}
 
 $jobs = @()
 $result = [ordered]@{ distance_cm = $DistanceCm; lag_ms = $LagMs; gain = $Gain; tune = $Tune; swings = @(); recording = $null }
@@ -192,7 +175,7 @@ if ($noHands.Count -gt 0) { Write-Output "SWING LAG ERROR: $($noHands.Count) of 
 Write-Output ("SWING LAG: the right hand behind a target that travels {0:N0} cm, by how the spring is told the target's velocity" -f $DistanceCm)
 Write-Output '  peak speed  velocity     gap in the swing  gap at the peak  gap after the stop  within 1 cm after  spring asked for'
 foreach ($swing in $swings) {
-    $rows = Read-Hands $swing.Dir
+    $rows = Read-CsvRows (Join-Path $swing.Dir 'hands.csv')
     if (-not $rows) { Write-Output "  no hands.csv in $($swing.Dir)"; $failed = $true; continue }
     $from = $restBeforeS
     $to = $restBeforeS + $swing.DurationS
@@ -222,7 +205,7 @@ if ($recorded) {
     Write-Output ("  a person's hands ({0}, {1:N0} to {2:N0} s), frames in which the hand touches nothing: mean gap by the target's speed" -f (Split-Path -Leaf $Recording), $FromS, $ToS)
     Write-Output '  velocity      frames   under 0.5 m/s   0.5 to 1   1 to 2   2 to 3   over 3 m/s   95th percentile   largest'
     foreach ($run in $person) {
-        $rows = Read-Hands $run.Dir
+        $rows = Read-CsvRows (Join-Path $run.Dir 'hands.csv')
         if (-not $rows) { Write-Output "  no hands.csv in $($run.Dir)"; $failed = $true; continue }
         $sum = @(0.0, 0.0, 0.0, 0.0, 0.0); $num = @(0, 0, 0, 0, 0)
         $gaps = New-Object System.Collections.ArrayList

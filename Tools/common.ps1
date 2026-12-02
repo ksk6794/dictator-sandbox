@@ -1176,6 +1176,32 @@ function ConvertTo-RunHashSet {
     return $set
 }
 
+function Read-CsvRows([string]$File) {
+    # A run's CSV (hands.csv, series.csv) as rows of doubles by column name; $null without the file.
+    if (-not (Test-Path $File)) { return $null }
+    $inv = [System.Globalization.CultureInfo]::InvariantCulture
+    $lines = [System.IO.File]::ReadAllLines($File)
+    $names = $lines[0].Split(',')
+    $rows = New-Object System.Collections.ArrayList
+    for ($i = 1; $i -lt $lines.Length; $i++) {
+        if (-not $lines[$i]) { continue }
+        $cells = $lines[$i].Split(',')
+        $row = @{}
+        for ($c = 0; $c -lt $names.Length; $c++) { $row[$names[$c]] = [double]::Parse($cells[$c], $inv) }
+        [void]$rows.Add($row)
+    }
+    return $rows
+}
+
+function Get-Median($Values) {
+    # The middle value, or the mean of the two middle ones of an even count; $null for none (a $null among them is left out).
+    $sorted = @($Values | Where-Object { $null -ne $_ } | ForEach-Object { [double]$_ } | Sort-Object)
+    if ($sorted.Count -eq 0) { return $null }
+    $middle = [int][Math]::Floor(($sorted.Count - 1) / 2)
+    if ($sorted.Count % 2 -eq 1) { return $sorted[$middle] }
+    return ($sorted[$middle] + $sorted[$middle + 1]) / 2.0
+}
+
 function Get-EngineProcesses {
     # The engine processes running on this machine (the project's runs, tests and sessions, another session's, the owner's
     # editor): Id, name and start time.

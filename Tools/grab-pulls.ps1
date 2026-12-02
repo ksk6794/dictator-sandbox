@@ -286,12 +286,6 @@ Write-Output ("GRAB PULLS {0}: {1} of {2} pull(s) pass in {3} s; the grab's join
     (Get-Largest 'joint_stretch_cm'), (Get-Largest 'energy_gain_j'), $fellCount, $slipCount, $tornCount)
 
 # The pull table (decision 85): the outcomes by speed, C29's rule on the pulls along the floor, C28's fast row.
-function Get-MedianOf([double[]]$values) {
-    if ($values.Count -eq 0) { return $null }
-    $sorted = @($values | Sort-Object)
-    if ($sorted.Count % 2) { return $sorted[[int][Math]::Floor($sorted.Count / 2)] }
-    return ($sorted[$sorted.Count / 2 - 1] + $sorted[$sorted.Count / 2]) / 2.0
-}
 $bySpeed = foreach ($speed in $speedList) {
     $row = @($results | Where-Object { [double]$_.speed_mps -eq $speed })
     '{0:0.#} m/s: {1} stood, {2} held, {3} stepped, {4} fell' -f $speed, @($row | Where-Object { $_.outcome -eq 'stood' }).Count, @($row | Where-Object { $_.outcome -eq 'held' }).Count,
@@ -300,13 +294,13 @@ $bySpeed = foreach ($speed in $speedList) {
 $along = @($results | Where-Object { @('left', 'right', 'front', 'back') -contains $_.way -and [double]$_.speed_mps -le $AlongMaxMps + 1e-9 })
 $alongFell = @($along | Where-Object { $_.outcome -eq 'fell' })
 $alongLifts = [double[]]@($along | Where-Object { $null -ne $_.step_lift_s } | ForEach-Object { [double]$_.step_lift_s })
-$alongMedian = Get-MedianOf $alongLifts
+$alongMedian = Get-Median $alongLifts
 $fastest = ($speedList | Measure-Object -Maximum).Maximum
 $fastFell = @($results | Where-Object { [double]$_.speed_mps -eq $fastest -and $_.outcome -eq 'fell' } | ForEach-Object { "$($_.body) $($_.way)" })
 # C28: in the fast row, by how much the held body went 10 cm the hand's way before the chest went 5 cm, for the limbs (not the chest).
 $fastLimbs = @($results | Where-Object { [double]$_.speed_mps -eq $fastest -and $_.body -ne 'spine_04' -and $null -ne $_.arm_lead_s })
 $fastLeads = [double[]]@($fastLimbs | ForEach-Object { [double]$_.arm_lead_s })
-$fastLeadMedian = Get-MedianOf $fastLeads
+$fastLeadMedian = Get-Median $fastLeads
 $tablePass = $alongFell.Count -eq 0
 Write-Output ("PULL TABLE {0}: {1}; C29, along the floor at {2:0.#} m/s or less: {3} of {4} fell (none allowed), a foot lifted in {5} at {6} s in the median ({7} within 0.20 to 0.45 s); C28, the {8:0.#} m/s row: {9} fell{10}, the held limb ahead of the chest by {11} s in the median of {12} (it led in {13})" -f `
     $(if ($tablePass) { 'OK' } else { 'FAILED' }), ($bySpeed -join '; '), $AlongMaxMps, $alongFell.Count, $along.Count, $alongLifts.Count,

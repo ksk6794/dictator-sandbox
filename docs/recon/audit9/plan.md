@@ -91,3 +91,7 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   93; the sweep table `FAILED` on `kick_28_back_40` (`max_energy_gain_j`, 47.4 J): the same hash, `07175643`, and the same failure
   in `Saved\Checks\d238_on` and `d239_on` (decision 238's head held steady; `d230_sweep` and `w8_close` passed with `30943ab6`):
   every kick's hash as in `d239_on`, 24 of 24. Not this session's; for the owner.
+- 00:43 step 6 committed (`fbfca91`): A24, A25, A28; the suite 311 with the same hashes, 0 changed.
+- 00:46 to 01:03 `bench.ps1 -Hashes -Label audit_mid -Against audit_before` (steps 4 and 6, and the tools' median and CSV reader in
+  `common.ps1`): 1950 of 1951 the same, 24 of 25 verdicts; the one is again `scenario-shot`'s rendered bones hash, again `e15a4382`
+  (the value the step 2 binary and the comment line gave): two values by binary, bodies `ed0cef06` throughout.

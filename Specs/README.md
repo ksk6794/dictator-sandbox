@@ -22,14 +22,14 @@ the owner's haircut of 2 December 2026.
 {
   "name": "npc_body",
   "output": "/Game/Generated/Physics/PA_SandboxNPC",
-  "skeletal_mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
-  "template": "/Game/MetaHumans/SandboxNPC/Body/PHYS_SandboxNPC.PHYS_SandboxNPC",
+  "skeletal_mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+  "template": "/Game/MetaHumans/SandboxNPC70/Body/PHYS_SandboxNPC70.PHYS_SandboxNPC70",
   "total_mass_kg": 80.0,
   "bodies": [
     {"bone": "pelvis", "mass_fraction": 0.1117, "shapes_from": ["pelvis"]},
     {"bone": "spine_04", "mass_fraction": 0.1436, "shapes_from": ["spine_04"]},
     {"bone": "foot_l", "mass_fraction": 0.0137, "shapes": [
-      {"type": "box", "center_cm": [14.9, 7.0, 3.25], "size_cm": [9.5, 26.0, 6.5], "yaw_deg": -8.5}]}
+      {"type": "box", "center_cm": [14.39, 7.07, 3.25], "size_cm": [10.04, 27.81, 6.5], "yaw_deg": -7.29}]}
   ],
   "joints": [
     {"child": "spine_04", "along": "neck_01", "swing1_axis": [1, 0, 0],
@@ -39,7 +39,7 @@ the owner's haircut of 2 December 2026.
     {"child": "lowerarm_l", "mirror": "lowerarm_r", "along": "hand_l", "swing1_axis": "bend",
      "swing1": [0, 140], "swing2": "locked", "twist": "locked", "limit": {"stiffness": 50, "damping": 5}}
   ],
-  "collision": {"disable": [["thigh_l", "thigh_r"], ["pelvis", "spine_04"]]}
+  "collision": {"disable": [["pelvis", "spine_04"], ["spine_02", "thigh_l"]]}
 }
 ```
 

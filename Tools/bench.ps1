@@ -153,14 +153,6 @@ function Set-SourceStamp([string]$Path) {
     (Get-Item $Path).LastWriteTime = Get-Date
 }
 
-function Get-Median($Values) {
-    $sorted = @($Values | Where-Object { $null -ne $_ } | ForEach-Object { [double]$_ } | Sort-Object)
-    if ($sorted.Count -eq 0) { return $null }
-    $middle = [int][Math]::Floor(($sorted.Count - 1) / 2)
-    if ($sorted.Count % 2 -eq 1) { return $sorted[$middle] }
-    return ($sorted[$middle] + $sorted[$middle + 1]) / 2.0
-}
-
 $commit = ''
 $dirty = 0
 # git writes warnings (line endings) to its error stream, which Windows PowerShell under 'Stop' would turn into a terminating error.

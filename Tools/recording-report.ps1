@@ -48,28 +48,13 @@ if ($jobs.Count -eq 0) {
 }
 Invoke-ScenarioBatch -Jobs $jobs -Parallel 8
 
-function Read-Rows([string]$File) {
-    if (-not (Test-Path $File)) { return $null }
-    $lines = [System.IO.File]::ReadAllLines($File)
-    $names = $lines[0].Split(',')
-    $rows = New-Object System.Collections.ArrayList
-    for ($i = 1; $i -lt $lines.Length; $i++) {
-        if (-not $lines[$i]) { continue }
-        $cells = $lines[$i].Split(',')
-        $row = @{}
-        for ($c = 0; $c -lt $names.Length; $c++) { $row[$names[$c]] = [double]::Parse($cells[$c], $inv) }
-        [void]$rows.Add($row)
-    }
-    return $rows
-}
-
 $failed = $false
 $report = @()
 $lines = @()
 $totalHits = 0
 foreach ($item in $items) {
     $metricsOfRun = Read-JsonFile (Join-Path $item.RunDir 'metrics.json')
-    $rows = Read-Rows (Join-Path $item.RunDir 'hands.csv')
+    $rows = Read-CsvRows (Join-Path $item.RunDir 'hands.csv')
     if (-not $metricsOfRun -or -not $metricsOfRun.ok -or -not $rows) {
         $lines += "  $($item.Name): the replay gave no result"
         $failed = $true
