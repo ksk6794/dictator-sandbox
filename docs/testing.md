@@ -11886,7 +11886,7 @@ hits on the body in all; no hand tunnels (0.13 cm into a body at most); six end 
 the sessions saw from the first fall on, as they must since decisions 196 to 228 changed the body. The most energy the body gained
 in a replay 47.4 J (`l8_1dec_5`, with the kicking foot at 8 m/s on it), the deepest into the floor 1.18 cm, the fastest joint 49 rad/s.
 
-**What the hold gives in a stagger, from the push matrix's tally** (03:09; `control.authority.states.stagger` of `Saved\Matrix\push`,
+**What the hold gives in a stagger, from the push matrix's tally** (03:08; `control.authority.states.stagger` of `Saved\Matrix\push`,
 today's files, the staggers that ended standing). At 30 N·s, 15 staggers: 1.16 s in the median, the hold's torque 67 N·m on average and
 164 at its peak, 73 N·m·s in all (142 at most). At 80 N·s, 24 staggers: 1.45 s, 85 N·m on average, 184 at the peak, 137 N·m·s (412 at
 most). The blow's own turn is some 15 N·m·s at 30 N·s and 38 at 80: the hold gives two to four times that. So it is not the blow's spin

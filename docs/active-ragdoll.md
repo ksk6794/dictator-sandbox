@@ -679,10 +679,11 @@ One part, one new baseline, because every table moves with it.
   80 N·s, the punches into the trunk). Keeping the hold only for a stagger a blow began (`assist.stagger_hold_after_hit_s`, at 0) is
   worse than none: taken away mid-stagger it lets go of a body that leans on it (125 at the first attempt). So the staircase is the
   hold taken down as a whole, with the blows' steps made to catch first. What they lack, read in the step logs: after a step that
-  caught 80 N·s the other foot begins a slow follow, gives it up 0.28 s later and the same foot steps again; the blow's turn (some 38
-  N·m·s) wants some 125 N·m for 0.3 s, which only a hard brake by the planted legs gives without the hold (the floor's horizontal
-  push times the centre's height). A step designed as that brake is the next piece (the quick follow after a needed step,
-  `balance.quick_follow_after_needed`, shorter steps and longer braking tried: none). For those, two pieces built at 0: the ankle strategy's sideways lean as a
+  caught 80 N·s the other foot begins a slow follow, gives it up 0.28 s later and the same foot steps again. And what the hold gives,
+  by the push matrix's own tally, is not the blow's spin (some 38 N·m·s at 80 N·s) but the weight's: 85 N·m on average for the
+  stagger's 1.45 s (137 N·m·s), the body's weight some 11 cm off where its feet push. So the next piece is steps that put the feet
+  under the centre of mass within a few tenths of a second (the quick follow after a needed step, `balance.quick_follow_after_needed`,
+  shorter steps, longer braking and a search of 26 settings tried without the hold: none). For those, two pieces built at 0: the ankle strategy's sideways lean as a
   parallelogram by the hips (`balance.lean_hips_level`: the weight shift before a step no longer needs the hold to keep the pelvis
   level; at 75 N·m the gathering step after a get-up then lands, and a second step still fails), and the capture point of a turning
   body (`balance.capture_spin_per_s`, from its angular momentum about the centre of mass). With every small lever together the falls
