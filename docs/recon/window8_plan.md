@@ -118,6 +118,8 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   the long step fails: the joints hold their targets (a new read-only measure), and the foot lifts with 64% of the weight on the stance
   foot, yet lifted with 87% on it as many fall; the long step lands 15 to 23 cm short with the hold too, and neither the swing nor
   the pelvis's goal carried with it (at 0) moves the landing; decision 229; the page's versions 9 to 12.
+- 04:53 to 04:57, the close: the seventh reading (no defect), the asked foot's shortfall at every length read in the step records; the
+  unit tests 69, the suite 307 of 308 with every hash of `w8_final`, the documents' check, the tabs in step; then `Tools\clean-saved.ps1`.
 
 ## For the owner's look
 
