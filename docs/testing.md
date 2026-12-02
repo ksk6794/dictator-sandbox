@@ -12049,3 +12049,28 @@ and 58 cm the foot comes down at 29, 36 and 37 to 39 cm in the median, with the 
 two steps across the stance 15 to 19 cm whatever was asked), and after 0.33 s of a swing asked to take 0.5. With the pelvis's goal carried
 (0.5 and 0.7) 29, 33 to 34 and 36 to 41. So the asked foot comes down early at every length, not only where a hip's limit could stop it:
 a swing that ends at its time and place is the long step's first piece to build.
+
+## The owner's answers to the eighth window's page (2 December 2026, morning)
+
+**Decision 231** (08:10 to 08:35; `Saved\Checks\d230_sweep`, `Saved\Sweeps\d230_kicks`). The owner said yes to the sweep by the kick's speed, and
+`reactions.sweep_fell_from_mps` is 5 in the files. Checks: the suite 307 of 308 with one hash moved, the knee's guard `legs_kick_knee_outside_steps`
+(its kick at 7 m/s from outside now fells: the rule's work); it switches the rule off for itself (`Sandbox.Tune` at 0 s) and has the
+baseline's hashes again; `legs_kick_knee_outside_swept` (the same kick, one sweep, the body falls, command jump 35 N·m) and
+`legs_kick_knee_outside_slow_stands` (the kick at 4 m/s: no sweep, stands, 127 N·m) are the rule's own. Then the suite 309 of 310, every
+other hash of `w8_final`; the push matrix 160 of 160, the knockdowns 8 of 8, the stand 150 of 150 (144 at the first attempt), held by one
+hand 147 of 150 (38 at the first attempt), pressed by 300 N 146 of 150 (104 at the first attempt), all as before; the sweep table: 4 m/s 7
+stepped and 1 fell, 7 and 10 m/s 4 stepped and 4 fell (every fall from outside; from inside none, the kick meets the near foot first), 0
+break a limit, the largest command jump 354 N·m.
+
+**Decision 234, the head in a step** (08:20 to 08:30; `Saved\Sweeps\w8_head`, the scenarios copied with a trace every frame,
+`Saved\Recon\w8\head`). Of film 7 the owner said the head wobbles a lot. Over 2.5 to 5.0 s of `step_side` (the step asked at 3 s), the head
+on the upper chest: today 15.5 degrees at most from where it began, 123 degrees a second at the fastest, 73 degrees of path; with the
+probe of film 7 16.3, 127 and 68; with the relaxed neck and arms of decision 220 19.1, 155 and 89; the same span of `stand_npc` 3.0, 7
+and 8. In `legs_chest_30_steps` (a blow) 18.9, 319 and 100 today. So the wobble is today's step's: the neck's target is held on the
+chest, and the head goes with every rock of it. Built at 0: `reactions.head_steady` (with `head_steady_s` 0.3, `head_steady_max_deg` 20,
+`head_steady_after_hit_s` 0.6): while upright and not getting up, the neck's target turned by the world's turn that takes the chest's
+way now to its way smoothed over 0.3 s, by this share, so that the head keeps a steady way in space; none just after a hit (the head is
+thrown by a blow), back over 0.6 s. At 0 every hash of `w8_final` (the suite above).
+
+**Decisions 236 and 237, R4's way** (08:40). Of the calm step without the hold the owner said it will not do (a zombie that falls), and
+chose, of three ways, the hold kept as a lasting part of the body with the work on what the eye sees, then steps from recorded motion.

@@ -264,7 +264,8 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
   Besides its muscles the body may be pulled toward its reference by capped springs from the world on every body
   (`FSandboxCarry`), never downward, measured in every run. The budget is 0 for a body that stands, flinches,
   staggers, falls or lies; the get-up takes what it needs now and comes down part by part (R7). The balance assist
-  on an upright body is the one recorded exception until R4 replaces it with torques of the legs. Any contact from
+  on an upright body is the one recorded exception, and since the owner's decision 237 (2 December 2026) a lasting part of the
+  body (without it the body cannot take its own long step), capped and measured in every run; R4 no longer takes it away. Any contact from
   outside takes authority away: a hit at once, a press or a hold in proportion.
 - **A body under control never sleeps** (`USandboxBodyController::Start` sets its bodies to never sleep). It
   has to sense its balance and answer a touch at once; see the pitfall about the solver's sleep below.

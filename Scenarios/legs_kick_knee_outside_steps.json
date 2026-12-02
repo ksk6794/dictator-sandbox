@@ -29,6 +29,11 @@
     },
     "events": [
         {
+            "t": 0,
+            "type": "console",
+            "command": "Sandbox.Tune reactions.sweep_fell_from_mps=0"
+        },
+        {
             "t": 3,
             "type": "effector",
             "effector": "foot_right",

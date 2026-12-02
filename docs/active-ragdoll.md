@@ -198,7 +198,9 @@ flowchart TD
   from outside takes authority away.
 - The world's old assist on an upright body (0.006 of body weight standing, an upright torque of up to 150 N·m in a stagger)
   stays until R4 replaces it with torques of the standing legs. It is the one recorded exception to the budget of 0, measured in
-  every run (`assist_force_share` by state), and R4 removes it.
+  every run (`assist_force_share` by state), and R4 removes it. **Since decision 237 (2 December 2026) it stays:** without it the body
+  cannot take its own step of half a metre (the eighth window), and the owner chose to keep it as a lasting part of the body, capped
+  and measured, and to work on what the eye sees.
 
 ### Why authority and not more honest control, now
 
@@ -691,7 +693,12 @@ One part, one new baseline, because every table moves with it.
   body (`balance.capture_spin_per_s`, from its angular momentum about the centre of mass). With every small lever together the falls
   at 30 N·s go from 6 to 2 without the hold, and none at 50 N·m; at 80 N·s they stay where they were. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
-- **The next piece, proposed at the end of the eighth window (for the owner's word; nothing built):** steps that catch a blow with the
+- **R4's way on, the owner's decision 237 (2 December 2026):** the hold stays; first (1) what the eye sees with it: the swing that
+  lands where and when it was aimed, the head steady in a step (`reactions.head_steady`, decision 234), the relaxed arms and neck
+  (decision 232), the body led by a pull (decision 233), the hold's strength lowered where no film shows it; then (2) steps, stumbles
+  and staggers from recorded motion, as the get-up's clips, targets of the muscles within a carry's budget. The piece below, the hold
+  taken away, is withdrawn (decision 236: "without the hold the step is no good at all"); it is kept as the record of what was found.
+- **The next piece, proposed at the end of the eighth window (withdrawn by decision 237):** steps that catch a blow with the
   stagger's hold at 0. *Known:* without the hold the body cannot take its own step of half a metre, no blow at all (the lunge table,
   `docs/recon/w8/lunges.py`: 7 and 6 of 8 fall at 50 and 58 cm, none with the hold; steps of 20 cm with a swing of 0.9 s stand), the
   trunk falling toward the lifted foot as the body goes over onto the new one (the hold's torque there is mostly sideways, in 18 of
