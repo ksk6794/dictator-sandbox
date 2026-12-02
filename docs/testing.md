@@ -11902,3 +11902,6 @@ At 03:11 to 03:14, the hold for half a second after a hit, as a whole: the stand
 (144 today, as with 2 s: the get-ups' small steps that follow a fall's hit are what lose it); the suite 29 fail, L2's steps of the
 owner's films among them (`push_chest_80_steps`, `legs_kick_shin_gathers`, `legs_thigh_front_60_follows`), the punches, the palms. The
 push matrix's 30 N·s row is not what a change of the hold is judged by; nothing offered.
+At 03:35, the margin that makes a step needed (`balance.step_margin_cm` 10 and 15 for 5, `recoverable_cm` 8 for 4, with no follow or the
+spun capture point; `docs/recon/w8/row80_sets3.txt`, sweep `w8_row80c`): 29 to 32 falls of 40 at 80 N·s without the hold. Asking for the
+second step sooner by the decision's margin does not change what the second step can do.

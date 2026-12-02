@@ -1,0 +1,5 @@
+balance.step_margin_cm=10
+balance.step_margin_cm=15
+balance.recoverable_cm=8
+balance.step_margin_cm=10,balance.follow_step=0
+balance.step_margin_cm=10,balance.capture_spin_per_s=5
