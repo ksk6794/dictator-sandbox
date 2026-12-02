@@ -18,6 +18,8 @@ runs = {}
 for f in glob.glob(os.path.join(REPO, 'Saved', 'Sweeps', sys.argv[2], 'runs', '*', '*', 'metrics.json')):
     parts = f.replace(os.sep, '/').split('/')
     d = json.load(open(f, encoding='utf-8-sig'))
+    if 'metrics' not in d:
+        continue
     runs.setdefault(parts[-3], []).append(bool(d['metrics'].get('fell')))
 table = json.load(open(os.path.join(REPO, 'Saved', 'Sweeps', sys.argv[2], 'sweep.json'), encoding='utf-8-sig')) if os.path.exists(os.path.join(REPO, 'Saved', 'Sweeps', sys.argv[2], 'sweep.json')) else None
 names = {}

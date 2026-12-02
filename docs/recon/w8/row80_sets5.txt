@@ -1,0 +1,4 @@
+balance.quick_follow_after_needed=1,balance.follow_quick_fore_aft_cm=40
+balance.quick_follow_after_needed=1,balance.follow_quick_fore_aft_cm=40,balance.follow_quick_margin_cm=0
+balance.quick_follow_after_needed=1,balance.follow_quick_fore_aft_cm=60,balance.follow_quick_margin_cm=0,balance.follow_wait_s=0,balance.follow_quick_carried_mps=0
+balance.quick_follow_after_needed=1,balance.follow_quick_fore_aft_cm=60,balance.follow_quick_width_cm=20,balance.follow_quick_margin_cm=0,balance.follow_wait_s=0,balance.follow_quick_carried_mps=0

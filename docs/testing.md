@@ -11909,3 +11909,7 @@ At 03:37, the first moments (`docs/recon/w8/row80_sets4.txt`, sweep `w8_row80d`)
 step's landing, 0.29 s after a blow of 80 N·s, without the hold (the quick follow after a needed step then fires, and the pelvis passes
 30 degrees 0.1 s later). A spine that lets the chest turn without the pelvis (the flinch's and the stagger's spine at 300 and 150 N·m/rad
 for 600, damped or not) or a stiffer one (1200): 29 to 31 falls of 40. The pelvis's first turn is not the spine's to absorb.
+At 03:39, the proposal's first try on today's knobs (`docs/recon/w8/row80_sets5.txt`, sweep `w8_row80e`): the quick follow after a
+needed step allowed past the first foot (`balance.follow_quick_fore_aft_cm` 40 and 60 for 8, its margin 0, no wait, no carried speed,
+wider): 34 of 40 fall at 80 N·s without the hold, more than the 31 without it. The quick follow's catch is a foot set beside the first
+in a body that has stopped; a backward run is another step, to be built as one (R4, "The next piece").
