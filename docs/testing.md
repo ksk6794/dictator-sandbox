@@ -11871,3 +11871,7 @@ At 02:59, the throw's measure (read only, every hash of `w8_final`): each thing 
 speed then and the hand's (`props[].release_s`, `speed_at_release_mps`, `hand_speed_at_release_mps`). `prop_throw_box`: the box of 2 kg
 leaves at 5.59 m/s from a hand at 5.10 m/s, 1.10 times its speed (the 30 cm box is held by its top, its centre some 17 cm below the hand's point, and the swing turns it);
 the box put down by `prop_lift_box` 0.05 m/s. M4's "the thrown object leaves with the hand's speed" is met on this throw.
+At 03:01, M4 part 4's stand with movable furniture on today's body (`getup-seeds.ps1 -FurnitureRoom movable_room -Only "table,chair"`,
+the stand's room passed on by `getup-seeds.ps1` now; `w8_movable`, `w8_static_tc`): at the table and the chair, seeds 1 to 3, 48 of 48
+end standing with the table of 30 kg and the chair of 5 kg movable, 44 at the first attempt; with them static 48 of 48, 46. (25 November,
+the old body: 16, 16, 16 of 16 movable.) The criterion's figure holds on the new body.

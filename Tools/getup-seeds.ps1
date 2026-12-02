@@ -14,6 +14,7 @@
 #   ... -PressN 300, -HoldHands 1, -Only "table,chair", -StopStandingS 0     passed on to every stand
 #   ... -Near 70                 passed on as well (R10, step 5: a viewer by every fallen body; its line is printed for each seed)
 #   ... -CommandAtS 3            passed on with -Near (R10, step 8 in part: get_up told with the viewer near; C39's line for each seed)
+#   ... -FurnitureRoom movable_room   passed on: the room whose table and chair the falls are placed by (movable_room: things with mass)
 #
 # Prints, for each seed: the falls that end standing, those at the first attempt, attempts a fall, and the
 # assist's mean share of body weight while getting up; then the sums. Exit code: 0 every stand met its criterion,
@@ -29,7 +30,8 @@ param(
     [string]$Only,
     [double]$StopStandingS = -1,
     [double]$Near = 0,
-    [double]$CommandAtS = -1
+    [double]$CommandAtS = -1,
+    [string]$FurnitureRoom
 )
 . "$PSScriptRoot\common.ps1"
 
@@ -51,6 +53,7 @@ foreach ($seedText in $seedList) {
     if ($PressN -gt 0) { $arguments += " -PressN $PressN" }
     if ($HoldHands -gt 0) { $arguments += " -HoldHands $HoldHands" }
     if ($Only) { $arguments += " -Only `"$Only`"" }
+    if ($FurnitureRoom) { $arguments += " -FurnitureRoom $FurnitureRoom" }
     if ($StopStandingS -ge 0) { $arguments += " -StopStandingS $StopStandingS" }
     if ($Near -gt 0) { $arguments += " -Near $Near" }
     if ($Near -gt 0 -and $CommandAtS -ge 0) { $arguments += " -CommandAtS $CommandAtS" }
