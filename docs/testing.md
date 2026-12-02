@@ -11704,7 +11704,7 @@ over. The hold keeps the pelvis upright while the step is in the air, which no t
 90 N·m, the hold up to 150). What a person does instead, and the next part of R4 has to: the step placed for where the body goes over
 (the capture point of a turning trunk, not of a point mass), the arms and the trunk thrown against the turn (the hip strategy), and a
 second step taken before the first has settled.
-At 01:30, the righting of the pelvis (`balance.upright_share`, `upright_max_deg`, built at 0; sweep `Saved\Sweeps\w8_upright`): while
+At 01:25, the righting of the pelvis (`balance.upright_share`, `upright_max_deg`, built at 0; sweep `Saved\Sweeps\w8_upright`): while
 the body flinches or staggers, the hips of the standing feet turn the pelvis back toward upright by a share of its tilt (a person's
 righting reflex, which the controller had not: its leg targets knew the capture point, not the pelvis's tilt in the world). Without the
 hold, at a share of 0.5, 1 and 1.5: the tilt of the push of 30 N·s into the chest stays 2 to 4 degrees lower for the first half second,
