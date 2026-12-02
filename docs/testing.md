@@ -12014,6 +12014,6 @@ At 04:33 to 04:37, the lift by the centre of mass as a whole, with the hold (`ba
 blow's steps are needed or chosen with a wait of 0.05 s); the suite 307 of 308 with 23 scenarios moved, all of them steps (the asked
 steps, L2's chosen steps of the owner's films, the phases of a step hit or pushed); an asked step to the side shifts its weight for 0.59 s
 for 0.39. Two film pairs on the page (version 10), at 0: whether a step that waits for the whole weight reads better is the owner's.
-At 04:38 to 04:40, the rest of its gates: the stand on seeds 1 to 3 150 of 150, 144 at the first attempt (as today); C25 388 N·m in its
-suite (`Saved\Suites\w8_lift com` is `w8_liftcom`; as today); C10's lift of a recovery step as before (a blow's step is not an asked one).
+At 04:38 to 04:40, the lift by the centre of mass, the rest of its gates: the stand on seeds 1 to 3 150 of 150, 144 at the first attempt (as today); C25 388 N·m in its
+suite (`Saved\Suites\w8_liftcom`; as today); C10's lift of a recovery step as before (a blow's step is not an asked one).
 Everything but the owner's eye holds; it stays at 0 for that.
