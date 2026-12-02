@@ -11890,5 +11890,6 @@ in a replay 47.4 J (`l8_1dec_5`, with the kicking foot at 8 m/s on it), the deep
 today's files, the staggers that ended standing). At 30 N·s, 15 staggers: 1.16 s in the median, the hold's torque 67 N·m on average and
 164 at its peak, 73 N·m·s in all (142 at most). At 80 N·s, 24 staggers: 1.45 s, 85 N·m on average, 184 at the peak, 137 N·m·s (412 at
 most). The blow's own turn is some 15 N·m·s at 30 N·s and 38 at 80: the hold gives two to four times that. So it is not the blow's spin
-it takes away but the weight's: 85 N·m is the body's weight some 11 cm off where its feet push, for a second and a half. That is the
+it takes away so much as the pelvis's lean under the weight: 85 N·m is as much as the body's weight some 11 cm off where its feet
+push, for a second and a half. That is the
 steps' job without the hold: the feet under the centre of mass within a few tenths of a second of the blow, not after the stagger's 1.5 s.
