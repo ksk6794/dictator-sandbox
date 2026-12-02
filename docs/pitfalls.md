@@ -969,11 +969,11 @@ into `CLAUDE.md` instead.
   Read when: anything that writes under `Saved\Recordings`.
 
 ## PowerShell, scripts and building
+
 - **`Set-Content -Encoding utf8` in Windows PowerShell 5.1 writes a byte order mark.** A one-line fix of a time in
   `docs/testing.md` by `(Get-Content -Raw).Replace(...) | Set-Content -Encoding utf8` put three bytes before the title (2 December, the
   eighth window), which a markdown anchor or a diff then carries. Edit documents with the editor; if a shell has to, use Python with
   `encoding='utf-8'` and `newline=''`, and look at the first bytes after (`head -c 3 <file> | od -c`).
-
 - **A Windows path in a Python string written through a heredoc can become a control character.** The heredoc halves the backslashes,
   and in the Python string that is left `\f`, `\b`, `\t` or `\n` is an escape: `Saved\Recon\w8\films` went into `docs/decisions.md` as
   `w8` and a form feed (found when the decisions were copied to the plan's document, 2 December 2026); a `\k` only warns. Write such text
