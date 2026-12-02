@@ -104,6 +104,8 @@ struct SANDBOXBODY_API FSandboxBodyProbe
 
 	/** Velocity of the centre of mass, cm/s. */
 	static FVector CenterOfMassVelocity(const TArray<FSandboxBodySample>& Samples);
+	/** The bodies' angular momentum about their common centre of mass (each body's spin and its motion about that centre), kg*cm^2/s, world space. */
+	static FVector CentroidalAngularMomentum(const TArray<FSandboxBodySample>& Samples, const FVector& CenterOfMassCm, const FVector& VelocityCmS);
 
 	/**
 	 * The capture point of a linear inverted pendulum: where on the floor the body would have to be supported

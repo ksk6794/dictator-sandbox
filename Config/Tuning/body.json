@@ -394,6 +394,8 @@
     "upright_damping_s": 0,
     "follow_wait_tilt_deg_per_s": 0,
     "lean_hips_level": 0,
+    "capture_spin_per_s": 0,
+    "capture_spin_flip": 0,
     "response_s": 0.05,
     "lean_max_cm": 10,
     "recover_s": 0.05,

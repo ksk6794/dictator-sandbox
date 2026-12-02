@@ -13807,6 +13807,21 @@ void USandboxBodyController::MeasureBalance(FSandboxBalanceView& OutView) const
 	// The velocity that counts is the one over what carries the body (0 over a floor that is still).
 	OutView.Velocity -= FVector(SupportVelocityCmS, 0.0);
 	OutView.CapturePoint = FSandboxBodyProbe::CapturePoint(OutView.CenterOfMass, OutView.Velocity, OutView.CenterOfMass.Z - OutView.SupportHeightCm, GravityCmS2);
+	// R4 (balance.capture_spin_per_s): the capture point of a turning body, moved by where the floor's push would take its spin away.
+	if (Tuning.Balance.CaptureSpinPerS > 0.0)
+	{
+		double MassKg = 0.0;
+		for (const FSandboxBodySample& Sample : Bodies)
+		{
+			MassKg += Sample.MassKg;
+		}
+		if (MassKg > 0.0 && GravityCmS2 > 0.0)
+		{
+			const FVector Spin = FSandboxBodyProbe::CentroidalAngularMomentum(Bodies, OutView.CenterOfMass, OutView.Velocity + FVector(SupportVelocityCmS, 0.0));
+			const double Sign = Tuning.Balance.CaptureSpinFlip > 0.5 ? -1.0 : 1.0;
+			OutView.CapturePoint += FVector2D(Spin.Y, -Spin.X) * (Sign * Tuning.Balance.CaptureSpinPerS / (MassKg * GravityCmS2));
+		}
+	}
 	if (OutView.IsSupported())
 	{
 		OutView.CenterOfMassMarginCm = FSandboxBodyProbe::MarginInsidePolygon(OutView.SupportPolygon, FVector2D(OutView.CenterOfMass.X, OutView.CenterOfMass.Y));

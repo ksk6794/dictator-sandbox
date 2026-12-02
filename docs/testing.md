@@ -11790,3 +11790,9 @@ alone; with it on, the hips turn back by the legs' lean. At 75 N·m 8 of the 26 
 goes down. With the full hold 23 of the 26 pass (the punches into the trunk and the side fall at a wall end otherwise). Every hash of
 `w8_final` at 0. The pelvis after a get-up begins its gathering tilted by 7.7 degrees: the get-up ends with the pelvis not level,
 and the hold is what levels it.
+At 02:05, the capture point of a turning body (`balance.capture_spin_per_s`, `capture_spin_flip`, at 0; the body's angular momentum
+about its centre of mass, `FSandboxBodyProbe::CentroidalAngularMomentum`, read only): the capture point moved by where the floor's push
+would have to be to take the spin away in 1/gain seconds, (Ly, -Lx) / (m g) times the gain (after 30 N·s into the chest some 1.7 cm a
+unit of gain). Without the hold, on the push matrix: at a gain of 5 the falls are 4 at 30 N·s and 29 at 80 (6 and 31 without it); at 10,
+6 and 35; turned the other way at 5, 6 and 33. The sign is the one built, and the gain small; a body that turns is not caught by a step
+moved a few centimetres. Every hash of `w8_final` at 0 (the suite 307 of 308, 69 unit tests).

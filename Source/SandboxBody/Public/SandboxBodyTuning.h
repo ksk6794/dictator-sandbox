@@ -268,6 +268,14 @@ struct FSandboxBalanceTuning
 	 * pelvis kept level by the hold alone, as before).
 	 */
 	double LeanHipsLevel = 0.0;
+	/**
+	 * R4 (window 8), the capture point of a turning body: the capture point is moved by the place the floor's push would have to
+	 * be at to take the body's angular momentum about its centre of mass away in 1 / this seconds (the momentum's horizontal part,
+	 * (Ly, -Lx) / (m g) times this). 1/s; 0 off (the capture point of a point mass, as before).
+	 */
+	double CaptureSpinPerS = 0.0;
+	/** ...the other way round (1), for the trial of the sign. */
+	double CaptureSpinFlip = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

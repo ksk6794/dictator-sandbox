@@ -406,6 +406,8 @@ namespace
 		Visitor(FString(TEXT("balance.upright_damping_s")), Tuning.Balance.UprightDampingS);
 		Visitor(FString(TEXT("balance.follow_wait_tilt_deg_per_s")), Tuning.Balance.FollowWaitTiltDegPerS);
 		Visitor(FString(TEXT("balance.lean_hips_level")), Tuning.Balance.LeanHipsLevel);
+		Visitor(FString(TEXT("balance.capture_spin_per_s")), Tuning.Balance.CaptureSpinPerS);
+		Visitor(FString(TEXT("balance.capture_spin_flip")), Tuning.Balance.CaptureSpinFlip);
 		Visitor(FString(TEXT("balance.response_s")), Tuning.Balance.ResponseS);
 		Visitor(FString(TEXT("balance.lean_max_cm")), Tuning.Balance.LeanMaxCm);
 		Visitor(FString(TEXT("balance.recover_s")), Tuning.Balance.RecoverS);
@@ -1545,6 +1547,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.UprightDampingS, 1.0, TEXT("balance"), TEXT("upright_damping_s"), OutError) ||
 		!CheckRange(Balance.FollowWaitTiltDegPerS, 1000.0, TEXT("balance"), TEXT("follow_wait_tilt_deg_per_s"), OutError) ||
 		!CheckRange(Balance.LeanHipsLevel, 1.0, TEXT("balance"), TEXT("lean_hips_level"), OutError) ||
+		!CheckRange(Balance.CaptureSpinPerS, 20.0, TEXT("balance"), TEXT("capture_spin_per_s"), OutError) ||
+		!CheckRange(Balance.CaptureSpinFlip, 1.0, TEXT("balance"), TEXT("capture_spin_flip"), OutError) ||
 		!CheckRange(Balance.ResponseS, 2.0, TEXT("balance"), TEXT("response_s"), OutError) ||
 		!CheckRange(Balance.LeanMaxCm, 50.0, TEXT("balance"), TEXT("lean_max_cm"), OutError) ||
 		!CheckRange(Balance.RecoverS, 10.0, TEXT("balance"), TEXT("recover_s"), OutError) ||

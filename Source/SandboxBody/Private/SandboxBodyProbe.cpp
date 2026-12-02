@@ -358,6 +358,20 @@ double FSandboxBodyProbe::TranslationalKineticEnergyJ(const TArray<FSandboxBodyS
 	return Energy;
 }
 
+FVector FSandboxBodyProbe::CentroidalAngularMomentum(const TArray<FSandboxBodySample>& Samples, const FVector& CenterOfMassCm, const FVector& VelocityCmS)
+{
+	FVector Momentum = FVector::ZeroVector;
+	for (const FSandboxBodySample& Sample : Samples)
+	{
+		// The body's own spin: its inertia in world space, R I R^T, times its angular velocity.
+		const FVector Local = Sample.InertiaRotation.UnrotateVector(Sample.AngularVelocityRad);
+		Momentum += Sample.InertiaRotation.RotateVector(Local * Sample.InertiaKgCm2);
+		// And its motion about the centre of mass.
+		Momentum += FVector::CrossProduct(Sample.CenterOfMass - CenterOfMassCm, Sample.LinearVelocity - VelocityCmS) * Sample.MassKg;
+	}
+	return Momentum;
+}
+
 FVector FSandboxBodyProbe::CenterOfMassVelocity(const TArray<FSandboxBodySample>& Samples)
 {
 	FVector Momentum = FVector::ZeroVector;
