@@ -1,0 +1,42 @@
+{
+  "name": "face_expressions",
+  "description": "The face posed by its own rig (RigLogic) through a set of expressions, each held 1 s: neutral 0-1, the jaw open 1.5-2.5, speech 3-4, a smile 4.5-5.5, pain 6-7, a shout 7.5-8.5, both eyes shut 9-10, neutral from 10.5. The body is kinematic in its reference pose. For looking at the mouth and the teeth: Tools\\film.ps1 -Name face_expressions -Camera \"0,50,156;0,0,154;30\" -Times \"0.5,2,3.5,5,6.5,8,9.5\".",
+  "duration_s": 11.0,
+  "map": "/Game/Generated/Maps/TestRoom",
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70/Body/SKM_SandboxNPC70_BodyMesh.SKM_SandboxNPC70_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70/Face/SKM_SandboxNPC70_FaceMesh.SKM_SandboxNPC70_FaceMesh"
+    ],
+    "location_cm": [0, 0, 0],
+    "simulate": false,
+    "face_controls": [
+      {"time_s": 1.0, "controls": {}},
+      {"time_s": 1.5, "controls": {"CTRL_expressions_jawOpen": 1.0}},
+      {"time_s": 2.5, "controls": {"CTRL_expressions_jawOpen": 1.0}},
+      {"time_s": 3.0, "controls": {"CTRL_expressions_jawOpen": 0.35, "CTRL_expressions_mouthStretchL": 0.3, "CTRL_expressions_mouthStretchR": 0.3,
+        "CTRL_expressions_mouthUpperLipRaiseL": 0.3, "CTRL_expressions_mouthUpperLipRaiseR": 0.3}},
+      {"time_s": 4.0, "controls": {"CTRL_expressions_jawOpen": 0.35, "CTRL_expressions_mouthStretchL": 0.3, "CTRL_expressions_mouthStretchR": 0.3,
+        "CTRL_expressions_mouthUpperLipRaiseL": 0.3, "CTRL_expressions_mouthUpperLipRaiseR": 0.3}},
+      {"time_s": 4.5, "controls": {"CTRL_expressions_mouthCornerPullL": 1.0, "CTRL_expressions_mouthCornerPullR": 1.0, "CTRL_expressions_mouthDimpleL": 0.3,
+        "CTRL_expressions_mouthDimpleR": 0.3, "CTRL_expressions_jawOpen": 0.1}},
+      {"time_s": 5.5, "controls": {"CTRL_expressions_mouthCornerPullL": 1.0, "CTRL_expressions_mouthCornerPullR": 1.0, "CTRL_expressions_mouthDimpleL": 0.3,
+        "CTRL_expressions_mouthDimpleR": 0.3, "CTRL_expressions_jawOpen": 0.1}},
+      {"time_s": 6.0, "controls": {"CTRL_expressions_browDownL": 1.0, "CTRL_expressions_browDownR": 1.0, "CTRL_expressions_mouthUpperLipRaiseL": 0.7,
+        "CTRL_expressions_mouthUpperLipRaiseR": 0.7, "CTRL_expressions_mouthStretchL": 0.6, "CTRL_expressions_mouthStretchR": 0.6, "CTRL_expressions_jawOpen": 0.2,
+        "CTRL_expressions_eyeBlinkL": 0.6, "CTRL_expressions_eyeBlinkR": 0.6}},
+      {"time_s": 7.0, "controls": {"CTRL_expressions_browDownL": 1.0, "CTRL_expressions_browDownR": 1.0, "CTRL_expressions_mouthUpperLipRaiseL": 0.7,
+        "CTRL_expressions_mouthUpperLipRaiseR": 0.7, "CTRL_expressions_mouthStretchL": 0.6, "CTRL_expressions_mouthStretchR": 0.6, "CTRL_expressions_jawOpen": 0.2,
+        "CTRL_expressions_eyeBlinkL": 0.6, "CTRL_expressions_eyeBlinkR": 0.6}},
+      {"time_s": 7.5, "controls": {"CTRL_expressions_jawOpen": 0.9, "CTRL_expressions_mouthStretchL": 1.0, "CTRL_expressions_mouthStretchR": 1.0,
+        "CTRL_expressions_browRaiseInL": 1.0, "CTRL_expressions_browRaiseInR": 1.0, "CTRL_expressions_browRaiseOuterL": 0.7, "CTRL_expressions_browRaiseOuterR": 0.7}},
+      {"time_s": 8.5, "controls": {"CTRL_expressions_jawOpen": 0.9, "CTRL_expressions_mouthStretchL": 1.0, "CTRL_expressions_mouthStretchR": 1.0,
+        "CTRL_expressions_browRaiseInL": 1.0, "CTRL_expressions_browRaiseInR": 1.0, "CTRL_expressions_browRaiseOuterL": 0.7, "CTRL_expressions_browRaiseOuterR": 0.7}},
+      {"time_s": 9.0, "controls": {"CTRL_expressions_eyeBlinkL": 1.0, "CTRL_expressions_eyeBlinkR": 1.0}},
+      {"time_s": 10.0, "controls": {"CTRL_expressions_eyeBlinkL": 1.0, "CTRL_expressions_eyeBlinkR": 1.0}},
+      {"time_s": 10.5, "controls": {}}
+    ]
+  },
+  "expect": {}
+}

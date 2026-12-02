@@ -3,6 +3,7 @@
 #include "SandboxPropComponent.h"
 
 #include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -22,6 +23,7 @@
 #include "SandboxCore.h"
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
+#include "SandboxFaceRigComponent.h"
 #include "SandboxParamStore.h"
 #include "SandboxRagdollActor.h"
 #include "ScenarioSpec.h"
@@ -101,6 +103,10 @@ ACameraActor* FScenarioStage::SpawnEnvironment(UWorld& World, const FScenarioSpe
 			CameraRotation = FRotator(0.0, CameraRotation.Yaw, 0.0);
 		}
 		Camera = World.SpawnActor<ACameraActor>(CameraLocation, CameraRotation);
+		if (Camera && Spec.CameraFovDeg > 0.0 && !IsStereo())
+		{
+			Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Spec.CameraFovDeg));
+		}
 	}
 	if (bOwnMap)
 	{
@@ -155,6 +161,7 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 		return Fail();
 	}
 
+	bool bFaceRigged = false;
 	for (const FString& Path : Spec.AttachedMeshPaths)
 	{
 		USkeletalMesh* Attached = LoadObject<USkeletalMesh>(nullptr, *Path);
@@ -163,7 +170,24 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			OutError = FString::Printf(TEXT("Cannot load attached mesh '%s'"), *Path);
 			return Fail();
 		}
+		// "body.face_controls": the first attached mesh with a rig is posed by it instead of following the body.
+		if (!Spec.FaceKeys.IsEmpty() && !bFaceRigged && Path.Contains(TEXT("FaceMesh")))
+		{
+			USandboxFaceRigComponent* Face = NewObject<USandboxFaceRigComponent>(Ragdoll);
+			Face->RegisterComponent();
+			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Spec.FaceKeys, OutError))
+			{
+				return Fail();
+			}
+			bFaceRigged = true;
+			continue;
+		}
 		Ragdoll->AddAttachedMesh(Attached);
+	}
+	if (!Spec.FaceKeys.IsEmpty() && !bFaceRigged)
+	{
+		OutError = TEXT("'body.face_controls' needs a face among 'body.attached_meshes' (a path with FaceMesh in it)");
+		return Fail();
 	}
 
 	if (Spec.Control == EScenarioBodyControl::Active)

@@ -14,6 +14,7 @@
 #   ... -Video                               also Saved\Films\<tag>\film.mp4 (ffmpeg): the pictures as frames, at -VideoFps (default 1/Every, real time)
 #   ... -Camera side|front|back|quarter      where the camera stands (4.2 m from the spawn point, at chest height)
 #   ... -Camera "400,-120,90;0,-120,60"      or its location and the point it looks at, cm
+#   ... -Camera "0,45,160;0,0,158;20"        and a field of view in degrees (a face close up; the camera's own 90 without)
 #   ... -Events <file.json>                  a JSON array of events that replaces the scenario's own
 #   ... -Duration 6                          another duration, seconds
 #   ... -Tune "name=value,..."               tuning values for this run
@@ -121,6 +122,7 @@ foreach ($one in $asked) {
         location_cm = @($viewParts[0].Split(',') | ForEach-Object { [double]::Parse($_, $culture) })
         look_at_cm  = @($viewParts[1].Split(',') | ForEach-Object { [double]::Parse($_, $culture) })
     }
+    if ($viewParts.Count -ge 3) { $cameraSpec | Add-Member -NotePropertyName fov_deg -NotePropertyValue ([double]::Parse($viewParts[2], $culture)) }
     $film | Add-Member -NotePropertyName camera -NotePropertyValue $cameraSpec -Force
     $eventsFile = [string](Get-Field $one 'events' $Events)
     if ($eventsFile) {

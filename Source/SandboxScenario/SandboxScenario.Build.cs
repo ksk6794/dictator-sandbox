@@ -8,5 +8,7 @@ public class SandboxScenario : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Json", "PhysicsCore", "SandboxCore", "SandboxBody", "SandboxInteraction" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "RHI", "RenderCore", "HeadMountedDisplay", "Chaos" });
+		// RigLogic: a MetaHuman face posed by its own rig in scenarios that ask for it (USandboxFaceRigComponent, "body.face_controls").
+		PublicDependencyModuleNames.AddRange(new string[] { "RigLogicModule", "RigLogicLib" });
 	}
 }

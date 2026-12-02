@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Dom/JsonObject.h"
+#include "SandboxFaceRigComponent.h"
 #include "SandboxScriptedTargetSource.h"
 
 /** R10, step 1: the name a scenario's "viewer" (the player's head, told to the body) goes by, in its own scripted source. */
@@ -325,6 +326,12 @@ struct SANDBOXSCENARIO_API FScenarioSpec
 	FQuat LaidRotation() const;
 	/** Extra skeletal meshes that follow the body's pose (a MetaHuman face, for example). No collision. */
 	TArray<FString> AttachedMeshPaths;
+	/**
+	 * "body.face_controls": the face (the attached mesh with a rig, DNA) posed by its own rig for these raw controls, for looking
+	 * at it (USandboxFaceRigComponent): an object of controls held throughout ({"CTRL_expressions_jawOpen": 1}), or keys
+	 * [{"time_s": 0, "controls": {...}}, ...], linear between them. Empty: the face follows the body as any attached mesh.
+	 */
+	TArray<FSandboxFaceKey> FaceKeys;
 	/** False keeps the body kinematic in its reference pose: for portraits and rendering-cost scenes. */
 	bool bSimulate = true;
 	EScenarioBodyControl Control = EScenarioBodyControl::Passive;
@@ -345,6 +352,8 @@ struct SANDBOXSCENARIO_API FScenarioSpec
 	bool bHasCamera = false;
 	FVector CameraLocationCm = FVector::ZeroVector;
 	FVector CameraLookAtCm = FVector::ZeroVector;
+	/** "camera.fov_deg": the camera's horizontal field of view (a close look at a face); the camera actor's own 90 if not given. */
+	double CameraFovDeg = 0.0;
 
 	TArray<FScenarioEvent> Events;
 	FScenarioExpect Expect;

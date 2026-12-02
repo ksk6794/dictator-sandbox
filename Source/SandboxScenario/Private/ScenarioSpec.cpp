@@ -582,6 +582,50 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			OutSpec.AttachedMeshPaths.Add(Path);
 		}
 	}
+	if ((*Body)->HasField(TEXT("face_controls")))
+	{
+		const auto ReadControls = [](const TSharedPtr<FJsonObject>& Object, FSandboxFaceKey& Key) -> bool
+		{
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Object->Values)
+			{
+				double Value = 0.0;
+				if (!Field.Value.IsValid() || !Field.Value->TryGetNumber(Value))
+				{
+					return false;
+				}
+				Key.Controls.Add(Field.Key, Value);
+			}
+			return true;
+		};
+		const TSharedPtr<FJsonObject>* Held = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Keys = nullptr;
+		bool bRead = false;
+		if ((*Body)->TryGetObjectField(TEXT("face_controls"), Held))
+		{
+			bRead = ReadControls(*Held, OutSpec.FaceKeys.AddDefaulted_GetRef());
+		}
+		else if ((*Body)->TryGetArrayField(TEXT("face_controls"), Keys) && !Keys->IsEmpty())
+		{
+			bRead = true;
+			for (const TSharedPtr<FJsonValue>& Value : *Keys)
+			{
+				const TSharedPtr<FJsonObject>* KeyObject = nullptr;
+				const TSharedPtr<FJsonObject>* Controls = nullptr;
+				FSandboxFaceKey& Key = OutSpec.FaceKeys.AddDefaulted_GetRef();
+				if (!Value.IsValid() || !Value->TryGetObject(KeyObject) || !(*KeyObject)->TryGetNumberField(TEXT("time_s"), Key.TimeS) ||
+					!(*KeyObject)->TryGetObjectField(TEXT("controls"), Controls) || !ReadControls(*Controls, Key))
+				{
+					bRead = false;
+					break;
+				}
+			}
+		}
+		if (!bRead)
+		{
+			OutError = TEXT("'body.face_controls' must be an object of control names and values, or keys [{\"time_s\": t, \"controls\": {...}}]");
+			return false;
+		}
+	}
 	if ((*Body)->HasField(TEXT("simulate")) && !(*Body)->TryGetBoolField(TEXT("simulate"), OutSpec.bSimulate))
 	{
 		OutError = TEXT("'body.simulate' must be true or false");
@@ -658,6 +702,12 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			!SandboxJson::TryGetVector(*Camera, TEXT("look_at_cm"), OutSpec.CameraLookAtCm))
 		{
 			OutError = TEXT("'camera' needs 'location_cm' and 'look_at_cm', each [x, y, z]");
+			return false;
+		}
+		if ((*Camera)->HasField(TEXT("fov_deg")) && (!(*Camera)->TryGetNumberField(TEXT("fov_deg"), OutSpec.CameraFovDeg) ||
+			OutSpec.CameraFovDeg < 5.0 || OutSpec.CameraFovDeg > 170.0))
+		{
+			OutError = TEXT("'camera.fov_deg' must be between 5 and 170 degrees");
 			return false;
 		}
 		OutSpec.bHasCamera = true;
