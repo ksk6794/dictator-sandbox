@@ -691,6 +691,17 @@ One part, one new baseline, because every table moves with it.
   body (`balance.capture_spin_per_s`, from its angular momentum about the centre of mass). With every small lever together the falls
   at 30 N·s go from 6 to 2 without the hold, and none at 50 N·m; at 80 N·s they stay where they were. Found on the way and put right: a stance knee's target that turned over under a kick from outside (decision 222);
   measured: the sweep table of C30 (`Tools\kick-table.ps1`), C12 on the owner's takes (decision 223).
+- **The next piece, proposed at the end of the eighth window (for the owner's word; nothing built):** steps that catch a blow with the
+  stagger's hold at 0. *Known:* without the hold the pelvis is 16 to 18 degrees over by the first step's landing (0.29 s) after 80 N·s;
+  at the landing the point-mass capture point is inside the new support, so the other foot begins a slow follow and the same foot has to
+  step again; the hold gives some 85 N·m for 1.45 s, its first half second most of its work. *To try, in order, each by `-Tune` on the
+  push matrix with the hold at 0:* (1) the first step aimed by where the body will be when the foot lands, with the trunk's turn in it,
+  and the second step planned with the first, not after its landing (two steps as one plan, as a person's backward run); (2) the planted
+  foot's push as a brake planned for that time (how hard, from the body's speed and turn), not the pelvis's target moved behind by a
+  gain; (3) the arms swung against the turn with their own budget. *Measured by:* the push matrix with the hold at 0 (today 6 and 31
+  falls at 30 and 80 N·s; with the hold 0 and 14), the stand on three seeds (150 and 144 at the first attempt), the suite. *Gate to
+  take the hold away:* the matrix at 0 N·m no worse than today's at 150 by decision 96's table, the stand no worse, and the owner's
+  yes on films of L2's steps.
 - **Gate:** the owner's look in the headset: is it softer, does it still stand, does it read as slower than a person.
 
 ### R5. Reactions from recorded people
