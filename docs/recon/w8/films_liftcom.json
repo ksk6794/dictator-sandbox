@@ -1,0 +1,6 @@
+{"out": "Saved/Recon/w8/films", "pairs": [
+ {"name": "w8_liftcom_side", "file": "Scenarios/step_side.json", "around": 3.6, "span": 2.0, "every": 0.025, "camera": "0,380,120;0,0,85",
+  "tune_b": "balance.lift_by_com=1,balance.step_shift_share=1,balance.step_shift_max_s=1.2", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"},
+ {"name": "w8_liftcom_chest30", "file": "Scenarios/legs_chest_30_steps.json", "around": 3.6, "span": 2.0, "every": 0.025, "camera": "380,-20,110;0,-20,85",
+  "tune_b": "balance.lift_by_com=1,balance.step_shift_share=1,balance.step_shift_max_s=1.2", "label_a": "СЕЙЧАС", "label_b": "ПРОБА", "crop": "640:720:320:0"}
+]}

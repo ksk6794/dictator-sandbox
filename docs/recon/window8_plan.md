@@ -114,6 +114,9 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   the page's version 7); **the lunge table: without the hold the body cannot take its own step of 50 cm, no blow (7 of 8 fall)**, the hold
   working mostly sideways there (a new read-only split of the authority's torque by axes); no value of today's legs, the swing, the
   shift or a counterweight of the trunk (built at 0) changes it; the page's version 8 with the step's film and R4's plan as a question.
+- 04:07 to 04:40: the fourth, fifth and sixth readings (defects put right); the bootstrap and the full scorecard on the last code; why
+  the long step fails: the joints hold their targets (a new read-only measure), and the foot lifts with 64% of the weight on the stance
+  foot; the lift by the centre of mass (at 0) takes a third of the falls; the page's versions 9 and 10.
 
 ## For the owner's look
 
@@ -145,6 +148,7 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | The stagger's hold on the pelvis only after a hit, or while pushed or held | `assist.stagger_hold_after_hit_s`, `stagger_hold_fade_s` | (none: a trial) | Taken away mid-stagger it lets go of a body that leans on it: the stand's first attempts 125 for 144, the suite 14 fail |
 | The quick follow after a needed step as well as after a chosen one | `balance.quick_follow_after_needed` | (none: a trial) | Without the hold 6 and 33 falls at 30 and 80 N·s, as without it: the step has to brake, not only come sooner |
 | The trunk as a counterweight while a foot swings far | `balance.swing_counter_deg_per_cm`, `swing_counter_max_deg` | (none: a trial) | Worse on the lunge table without the hold, the 40 cm steps too |
+| A step's weight shift over when the centre of mass itself is over the stance foot (today the foot lifts with 64% of the weight on it) | `balance.lift_by_com`, `lift_com_inside_cm` (with `step_shift_share` 1, `step_shift_max_s` 1.2) | (none: for your look) | With the hold: the suite green, 23 step scenarios moved (your L2 films among them), the push matrix as today; without the hold it takes a third of the long step's falls. Two films on the page |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the

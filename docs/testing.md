@@ -12009,3 +12009,8 @@ N·m/rad, 0.12 s), or both: 10, 10 and 9 of 24 fall without the hold (9 with the
 is the one lever of the night that holds across settings on the long step; it takes a third of the falls, not all.
 The sixth reading (04:33, the lift by the centre of mass, the code given): no defect; it reaches asked and chosen steps, not regrouping
 steps and follows, which keep their own test (said so in `Config/Tuning/README.md`).
+At 04:34 to 04:40, the lift by the centre of mass as a whole, with the hold (`balance.lift_by_com` 1, `step_shift_share` 1,
+`step_shift_max_s` 1.2): the push matrix figure for figure as today (0, 14 and 33 falls; without the hold 6, 31 and 40, as without it: a
+blow's steps are needed or chosen with a wait of 0.05 s); the suite 307 of 308 with 23 scenarios moved, all of them steps (the asked
+steps, L2's chosen steps of the owner's films, the phases of a step hit or pushed); an asked step to the side shifts its weight for 0.59 s
+for 0.39. Two film pairs on the page (version 10), at 0: whether a step that waits for the whole weight reads better is the owner's.

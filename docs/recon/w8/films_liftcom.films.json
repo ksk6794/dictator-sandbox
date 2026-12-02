@@ -1,0 +1,40 @@
+[
+  {
+    "around": 3.6,
+    "span": 2.0,
+    "every": 0.025,
+    "camera": "0,380,120;0,0,85",
+    "tag": "w8_liftcom_side_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/step_side.json",
+    "video": true
+  },
+  {
+    "around": 3.6,
+    "span": 2.0,
+    "every": 0.025,
+    "camera": "0,380,120;0,0,85",
+    "tag": "w8_liftcom_side_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/step_side.json",
+    "video": true,
+    "tune": "balance.lift_by_com=1,balance.step_shift_share=1,balance.step_shift_max_s=1.2"
+  },
+  {
+    "around": 3.6,
+    "span": 2.0,
+    "every": 0.025,
+    "camera": "380,-20,110;0,-20,85",
+    "tag": "w8_liftcom_chest30_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/legs_chest_30_steps.json",
+    "video": true
+  },
+  {
+    "around": 3.6,
+    "span": 2.0,
+    "every": 0.025,
+    "camera": "380,-20,110;0,-20,85",
+    "tag": "w8_liftcom_chest30_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Scenarios/legs_chest_30_steps.json",
+    "video": true,
+    "tune": "balance.lift_by_com=1,balance.step_shift_share=1,balance.step_shift_max_s=1.2"
+  }
+]
