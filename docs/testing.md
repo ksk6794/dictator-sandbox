@@ -12389,4 +12389,18 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   face at LOD 3 with 2048 textures (`docs/pitfalls.md`).
 - The suite 310 of 311 with every hash of `d240_on`, `face_expressions` new; 69 unit tests. The pictures for the owner, today's face
   over the new one, front, three quarters, side, the neck and close: `Saved\Films\head_owner` (not published: a real person's
-  likeness). Nothing switched: every scenario still uses `SandboxNPC70`.
+  likeness). Nothing switched: every scenario still uses `SandboxNPC70` (until the switch below).
+<!-- not-names: head_switch -->
+- **Switched on, by the owner's yes on the films** ("it looks alike, move it onto the ragdoll", 2 December 2026, evening):
+  `docs/recon/head/switch.py` names the copy `SandboxNPC70W`'s body, face and clothes in every scenario, `Tools\walk_room.json`,
+  `Tools\batch_keep.json`, `Tools\surface-friction.ps1` and the finger rig's test, and puts its brows and hair on every body
+  that wears the face (`attached_grooms`, each with the material instances `-ColorOnly` coloured); `SANDBOX_NPC` takes a
+  scenario's grooms off before it puts its own character's on; the copy is now the character `metahuman-outfit.ps1` dresses only
+  with `-DressDefault`. `Specs\physics\npc_body.json` still makes `PA_SandboxNPC` on `SandboxNPC70`'s body. Before it, the suite
+  on the copy's meshes (`SANDBOX_NPC=SandboxNPC70W`) against `brows_before`, and after it the suite itself: 309 scenarios changed,
+  every one in the bones hash alone (the meshes' bones: the face is another mesh), the bodies hash of each as before and none of the
+  listed figures moved; the two that did not change have no MetaHuman. 310 of 311, 69 unit tests, the session's self-test 15 of 15,
+  the walk in the room 10 of 10, the floor's friction 0.52 and 0.54 as before; baseline `head_switch`. Committed with the copy: its
+  own folder, its character asset and the 22 files of `Content\MetaHumans\Common` it uses; not `Content\HeadImport` (the
+  delivery's import, which only a new build of the face needs) and not the wardrobe's other grooms. The four brows of builds before
+  (`Eyebrows_M_Dense`, `M_Full`) deleted from the copy's folder by the editor, none referenced.

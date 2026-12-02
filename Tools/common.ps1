@@ -308,6 +308,7 @@ function New-ScenarioJobEntry {
     # SANDBOX_NPC=<name> puts another MetaHuman in the place of the scenarios' one the same way: its body and face meshes and its
     # physics asset PA_<name>; SANDBOX_PHYSICS_ASSET still wins for the asset. The body before FR-66's switch (decision 160):
     # SANDBOX_NPC=SandboxNPC, SANDBOX_PHYSICS_ASSET=PA_SandboxNPCOld and -Tune of docs/recon/body70/tuning70.py --old.
+    # The face before the head's switch (docs/recon/head/switch.py): SANDBOX_NPC=SandboxNPC70 SANDBOX_PHYSICS_ASSET=PA_SandboxNPC.
     if ($env:SANDBOX_PHYSICS_ASSET -or $env:SANDBOX_NPC) {
         $copy = Join-Path $Queue "scenario_$Number"
         New-Item -ItemType Directory -Force $copy | Out-Null
@@ -315,7 +316,9 @@ function New-ScenarioJobEntry {
         $scenarioText = [System.IO.File]::ReadAllText($scenario)
         if ($env:SANDBOX_NPC) {
             # The default body's clothes (FR-68, decision 163) are its own: another MetaHuman goes without them.
-            $scenarioText = $scenarioText -creplace ',\s*"/Game/MetaHumans/SandboxNPC70/Clothing/[^"]*"', ''
+            $scenarioText = $scenarioText -creplace ',\s*"/Game/MetaHumans/SandboxNPC70W?/Clothing/[^"]*"', ''
+            # and the default's grooms (the head switch): its own go on below
+            $scenarioText = $scenarioText -creplace '"attached_grooms"\s*:\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*,\s*', ''
             $scenarioText = $scenarioText -creplace '/Game/MetaHumans/(SandboxNPC\w*)/(Body|Face)/SKM_\1_(\w+)\.SKM_\1_', "/Game/MetaHumans/$($env:SANDBOX_NPC)/`$2/SKM_$($env:SANDBOX_NPC)_`$3.SKM_$($env:SANDBOX_NPC)_"
             if (-not $env:SANDBOX_PHYSICS_ASSET) {
                 $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "PA_$($env:SANDBOX_NPC).PA_$($env:SANDBOX_NPC)`""

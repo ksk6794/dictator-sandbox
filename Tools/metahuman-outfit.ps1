@@ -1,7 +1,7 @@
 # Dresses a MetaHuman in a wardrobe item and colours it (FR-68; no network, the build is local):
 #   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70 -DressDefault
 #   ... -Name SandboxNPC70U -From SandboxNPC70 -Steps copy,dress,build     a trial on a copy, the default left alone
-#   ... -Name SandboxNPC70 -ColorOnly                                       set the clothes' colour again (after any build)
+#   ... -Name SandboxNPC70W -ColorOnly                                      set the clothes' colour again (after any build)
 #   (and the colour of its grooms, the brows and the hair: -GroomScalars, set on the material instances under
 #   /Game/MetaHumans/<Name>/Grooms, by a part of their name: the brows dark, the hair silver grey after the owner's photo)
 #   ... -Name SandboxNPC70W -From SandboxNPC70 -Steps dress -Slot Eyebrows -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_M_Fine.WI_Eyebrows_M_Fine'
@@ -16,7 +16,7 @@
 # of their own, /Game/MetaHumans/<Name>/Clothing/<Name>_Outfits, that the scenarios name in attached_meshes
 # (docs/recon/body70/uniform_on.py). One editor process; prints METAHUMAN OUTFIT OK or ERROR; results in Saved\Tools.
 param(
-    [string]$Name = 'SandboxNPC70',
+    [string]$Name = 'SandboxNPC70W',
     [string]$From = 'SandboxNPC70',
     [string]$Steps = 'dress,build',
     [string]$Item = '/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment',

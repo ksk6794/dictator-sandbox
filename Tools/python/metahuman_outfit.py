@@ -66,7 +66,7 @@ def read_params(instance):
 
 try:
     # The default character is dressed only when asked by name (SANDBOX_MH_DRESS_DEFAULT=<name>, decision 163); a trial dresses a copy.
-    if (NAME == FROM or NAME in ("SandboxNPC", "SandboxNPC70")) and os.environ.get("SANDBOX_MH_DRESS_DEFAULT", "") != NAME:
+    if (NAME == FROM or NAME in ("SandboxNPC", "SandboxNPC70", "SandboxNPC70W")) and os.environ.get("SANDBOX_MH_DRESS_DEFAULT", "") != NAME:
         raise RuntimeError(f"refusing to dress {NAME}: give the copy's name, or SANDBOX_MH_DRESS_DEFAULT={NAME}")
     if "copy" in STEPS and NAME != FROM:
         if not unreal.EditorAssetLibrary.does_asset_exist(f"{DIR}/{NAME}"):

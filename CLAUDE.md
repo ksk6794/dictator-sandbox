@@ -132,6 +132,12 @@ pushing up in parts from the bottom up and stepping a foot under itself (`getup.
 the head held steady in a step on (`reactions.head_steady_damping` 4, 238); the relaxed arms and neck and the led body said yes to, waiting for
 the scenarios they flip; a punch at the head knocks down by the fist's speed (`reactions.knockdown_head_from_mps` 8, 239 and 240).
 The suite 309 of 310, baseline `d240_on`.
+**That evening the new head was switched on by the owner's yes on its films** ("it looks alike, move it onto the ragdoll"): the
+freelancer's face on the MetaHuman, the copy `SandboxNPC70W`, with hair brows and the wardrobe's hair (`Hair_S_HairLoss`, silver
+grey after the owner's photo), in every scenario (`docs/recon/head/switch.py`; back by `git revert` of the switch;
+`SANDBOX_NPC=SandboxNPC70 SANDBOX_PHYSICS_ASSET=PA_SandboxNPC` shows the face before); every scenario's bodies hash as before,
+the bones hash moved with the face's mesh; the suite 310 of 311, baseline `head_switch` (`docs/testing.md`, "Head replacement").
+<!-- not-names: head_switch -->
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
