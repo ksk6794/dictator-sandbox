@@ -120,6 +120,8 @@ The page: https://claude.ai/artifact/QMwwDRYSPpfTc1JzwHA264 (films with "год�
 | The upright assist given by the legs | `assist.internal_share`, `assist.internal_hips` | 226 | Half keeps the push table (13 edges flip, no film shows it); all of it fells the body: the next part of R4 is the steps |
 | R4's kit for the hand: relaxed arms and neck and a real braced level | one `-Tune` (on the page) | 227 | Felt, not seen: the forearm gives 10.4 cm relaxed, 4.8 braced, 7.75 today |
 | FR-46: a loaded lower leg swept by a kick from a side faster than 5 m/s | `reactions.sweep_fell_from_mps` | 228 | Weak kicks stand, strong ones fell (the film); a threshold is what your decision 43 turned down |
+| The pelvis righted and its swing damped by the standing hips while the body staggers | `balance.upright_share`, `upright_max_deg`, `upright_damping_s` | (none: a trial) | Without the stagger's hold 1 or 2 of 8 pushes stand, as without it: a hip's torque turns the stance leg too; the hold's place is taken only by where the feet go |
+| The other foot's follow held back while the trunk swings | `balance.follow_wait_tilt_deg_per_s` | (none: a trial) | Without the hold 3 falls of 6 at 30 N·s; with the hold untried on film: L2's follow is the owner's |
 
 **New tables** (today's body with decision 222): the suite 307 of 308; the push matrix 160 of 160 by decision 96; the knockdowns 8 of 8;
 the stand 150 of 150 and 144 at the first attempt on seeds 1 to 3, 150 and 147 on seeds 4 to 6; held by one hand 147 of 150, 38 at the
@@ -133,4 +135,6 @@ fell; C25 388 N·m in the suite, 396 in the sweep table.
 2. Soft arms and neck: felt by the hand in the headset (the `-Tune` on the page).
 3. The perception in the headset by default (decision 215), with C12's figures (decision 223).
 4. R4's core, the assist as torques of the standing legs (N2's step 5; on today's body 71 to 143 scenarios fail and 32 of 40 pushes of
-   80 N·s fell): the next part of its own before C29 and soft legs can come.
+   80 N·s fell): the next part of its own before C29 and soft legs can come. Measured that night: the push matrix keeps every outcome with the stagger's hold at 75 N·m (14, 20, 24 and 31 falls at 80
+   N·s at 150 or 75, 50, 25 and 0), but the suite fails 26 scenarios at 75, the get-ups' gathering step first: R4's staircase begins
+   with the slow steps a body takes by itself.
