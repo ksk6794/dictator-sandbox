@@ -31,6 +31,7 @@ void FSandboxAuthorityTally::AddFrame(const FString& State, TConstArrayView<FSan
 	++Sums.Frames;
 	double FrameN[4] = { 0.0, 0.0, 0.0, 0.0 };
 	double FrameNm = 0.0;
+	double FrameAxisNm[3] = { 0.0, 0.0, 0.0 };
 	TArray<FBodySums>* StateBodies = bByBody ? &Bodies.FindOrAdd(State) : nullptr;
 	for (const FSandboxAuthorityEntry& Entry : Entries)
 	{
@@ -41,6 +42,9 @@ void FSandboxAuthorityTally::AddFrame(const FString& State, TConstArrayView<FSan
 			FrameN[Way] += EntryN[Way];
 		}
 		FrameNm += Entry.TorqueNm.Size();
+		FrameAxisNm[0] += FMath::Abs(Entry.TorqueNm.X);
+		FrameAxisNm[1] += FMath::Abs(Entry.TorqueNm.Y);
+		FrameAxisNm[2] += FMath::Abs(Entry.TorqueNm.Z);
 		if (StateBodies)
 		{
 			FBodySums* Body = StateBodies->FindByPredicate([&Entry](const FBodySums& Other) { return Other.Bone == Entry.Bone && Other.Source == Entry.Source; });
@@ -64,6 +68,10 @@ void FSandboxAuthorityTally::AddFrame(const FString& State, TConstArrayView<FSan
 	}
 	Sums.TorqueSumNm += FrameNm;
 	Sums.TorquePeakNm = FMath::Max(Sums.TorquePeakNm, FrameNm);
+	for (int32 Axis = 0; Axis < 3; ++Axis)
+	{
+		Sums.TorqueAxisSumNm[Axis] += FrameAxisNm[Axis];
+	}
 }
 
 TArray<FSandboxAuthorityTally::FBodySums> FSandboxAuthorityTally::BodiesOf(const FString& State) const
@@ -103,6 +111,10 @@ TSharedRef<FJsonObject> FSandboxAuthorityTally::ToJson() const
 		One->SetNumberField(TEXT("down_peak"), Sums.Peak[Down]);
 		One->SetNumberField(TEXT("torque_mean_nm"), Sums.Frames > 0 ? Sums.TorqueSumNm / Sums.Frames : 0.0);
 		One->SetNumberField(TEXT("torque_peak_nm"), Sums.TorquePeakNm);
+		// Its parts about the world's axes (a body facing +y as it starts: x its side, a turn forward or back; y its front, a turn sideways).
+		One->SetNumberField(TEXT("torque_x_mean_nm"), Sums.Frames > 0 ? Sums.TorqueAxisSumNm[0] / Sums.Frames : 0.0);
+		One->SetNumberField(TEXT("torque_y_mean_nm"), Sums.Frames > 0 ? Sums.TorqueAxisSumNm[1] / Sums.Frames : 0.0);
+		One->SetNumberField(TEXT("torque_z_mean_nm"), Sums.Frames > 0 ? Sums.TorqueAxisSumNm[2] / Sums.Frames : 0.0);
 		StatesJson->SetObjectField(Pair.Key, One);
 	}
 	Json->SetObjectField(TEXT("states"), StatesJson);
