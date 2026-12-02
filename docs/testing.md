@@ -12092,3 +12092,18 @@ eighth window: the soft arms and neck, the hold at 100 N·m). And the fist's kno
 punch made quicker (the path in 0.08, 0.075 and 0.07 s for 0.0875) knocks the body down in none of three; the head's sum does not grow
 with the fist's speed (the hand's strike force is capped), as with the kicks at the legs before decision 231. Films (two pairs, the
 side step from the front and close; `docs/recon/w8/films_head.json`): https://claude.ai/artifact/VyDXKPqdbSphMNF6pjoRpx.
+
+**Decision 238, the three punches on their edges** (08:53 to 09:05; `docs/recon/w8/punch_family.py`, sweeps `Saved\Sweeps\w8_punchfam`,
+`w8_torsofam`, `d238_punch`). Each punch of the suite that flips with any change to the standing body, as a family of 15 nearby punches
+(the path's times 0.9 to 1.1 of its own, the fist 3 cm lower, as is and 3 cm higher), today and with `reactions.head_steady_damping` 4:
+
+| Punch | Today | Head held steady | Where every nearby punch agrees |
+| --- | --- | --- | --- |
+| `strike_punch_head` (160 cm) | 6 knocked down of 15 | 6 | 3 cm lower: knocked down at every pace, in both; 3 cm higher: none |
+| `strike_punch_belly_steps` (105 cm) | 5 fell of 15 | 6 | 3 cm lower: stands at every pace, in both; 3 cm higher: falls in 8 of 10 (both settings) |
+| `strike_punch_torso` (108 cm) | 10 fell of 15 | 10 | 6, 9 and 12 cm lower: stands at every pace (7.1 to 10.2 m/s at the contact), in both; 6 cm higher: falls at every pace |
+
+So the switch does not move what a punch does; each scenario stood on its family's boundary, where the height of the fist decides (the
+trunk punch at 108 cm fell in 10 of 15 nearby punches today, its scenario's "stands" the exception). Each moved to where every nearby
+punch agrees, its expectations as they were: the head 157 cm, the belly 102, the trunk 102. The suite 309 of 310, every hash of
+`d231_sweep` but those three; baseline `d238_edges`.
