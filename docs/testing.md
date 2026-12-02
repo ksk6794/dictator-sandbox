@@ -11854,3 +11854,8 @@ At 02:50, the brake as the legs can give it today: without the hold, the stagger
 the planted legs' braking at 0.8 s: 4 and 34 falls at 30 and 80 N·s; with the quick follow after a needed step and the spun capture
 point too, 5 and 34. Stiffer, stronger and braking harder by the same rule, the legs do not stop the turn: the brake has to be a planned
 push of the planted foot, not the pelvis's target moved behind by the body's speed. Left for the next part.
+
+**The check set at the close, on the last code** (02:51 to 02:55; `checks.ps1 -What suite,matrix,knockdowns,seeds,grabs,kicks,natural_quick
+-Label w8_close`, every new switch at 0): the suite 307 of 308; the push matrix 160 of 160; the knockdowns 8 of 8 (rest 2.03 s, 25.6
+J, 1.37 cm); the stand on seeds 1 to 3 150 of 150, 144 at the first attempt; the pull table 93 of 93; the sweep table 0 breaking a limit,
+C25 354 N·m; the scorecard as at `w8_final`. The tables of `w8_final` stand for the code as it is.
