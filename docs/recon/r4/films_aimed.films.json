@@ -1,0 +1,59 @@
+[
+  {
+    "around": 3.1,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "330,30,110;0,30,75",
+    "tag": "r4_step_fwd58_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/steps_aimed/aimed_000_58.json",
+    "video": true
+  },
+  {
+    "around": 3.1,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "330,30,110;0,30,75",
+    "tag": "r4_step_fwd58_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/steps_aimed/aimed_000_58.json",
+    "video": true,
+    "tune": "balance.asked_step_carry=0.7"
+  },
+  {
+    "around": 3.1,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "20,380,120;20,0,75",
+    "tag": "r4_step_side50_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/steps_aimed/aimed_090_50.json",
+    "video": true
+  },
+  {
+    "around": 3.1,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "20,380,120;20,0,75",
+    "tag": "r4_step_side50_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/steps_aimed/aimed_090_50.json",
+    "video": true,
+    "tune": "balance.asked_step_carry=0.7"
+  },
+  {
+    "around": 3.1,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "330,-30,110;0,-30,75",
+    "tag": "r4_step_back58_a",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/steps_aimed/aimed_180_58.json",
+    "video": true
+  },
+  {
+    "around": 3.1,
+    "span": 3.0,
+    "every": 0.033,
+    "camera": "330,-30,110;0,-30,75",
+    "tag": "r4_step_back58_b",
+    "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved/Recon/r4/steps_aimed/aimed_180_58.json",
+    "video": true,
+    "tune": "balance.asked_step_carry=0.7"
+  }
+]

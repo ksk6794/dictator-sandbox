@@ -418,6 +418,7 @@ namespace
 		Visitor(FString(TEXT("balance.shift_com_gain")), Tuning.Balance.ShiftComGain);
 		Visitor(FString(TEXT("balance.shift_com_max_cm")), Tuning.Balance.ShiftComMaxCm);
 		Visitor(FString(TEXT("balance.asked_step_carry")), Tuning.Balance.AskedStepCarry);
+		Visitor(FString(TEXT("balance.asked_step_stance_follow")), Tuning.Balance.AskedStepStanceFollow);
 		Visitor(FString(TEXT("balance.response_s")), Tuning.Balance.ResponseS);
 		Visitor(FString(TEXT("balance.lean_max_cm")), Tuning.Balance.LeanMaxCm);
 		Visitor(FString(TEXT("balance.recover_s")), Tuning.Balance.RecoverS);
@@ -1572,6 +1573,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ShiftComGain, 3.0, TEXT("balance"), TEXT("shift_com_gain"), OutError) ||
 		!CheckRange(Balance.ShiftComMaxCm, 30.0, TEXT("balance"), TEXT("shift_com_max_cm"), OutError) ||
 		!CheckRange(Balance.AskedStepCarry, 1.0, TEXT("balance"), TEXT("asked_step_carry"), OutError) ||
+		!CheckRange(Balance.AskedStepStanceFollow, 1.0, TEXT("balance"), TEXT("asked_step_stance_follow"), OutError) ||
 		!CheckRange(Balance.ResponseS, 2.0, TEXT("balance"), TEXT("response_s"), OutError) ||
 		!CheckRange(Balance.LeanMaxCm, 50.0, TEXT("balance"), TEXT("lean_max_cm"), OutError) ||
 		!CheckRange(Balance.RecoverS, 10.0, TEXT("balance"), TEXT("recover_s"), OutError) ||

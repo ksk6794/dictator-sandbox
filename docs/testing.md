@@ -12150,3 +12150,40 @@ those two; baseline `d239_edges`. Then `reactions.knockdown_head_from_mps` 8: th
 sweep table (the same kick from behind at the shin over its limit, 47.4 J) with every hash of `d238_on`; the stand on three seeds 148 of 150
 (145 at the first attempt), as with `d238_on`. The scorecard's C25 read 469 N*m this time, from `grab_pull_along_wrist`, the suite's known
 failure, whose hashes and figure (469.2) are the same in `d238_on`; without it 388 N*m as before. Baseline `d240_on`.
+
+**Decision 241, R4's first piece under decision 237: the asked step that lands where it was aimed** (12:30 to 12:40; sweeps
+`Saved\Sweeps\w9_lunge50`, `r4_aimed`, `r4_carry`, `r4_carry2`, `r4_carry3`, `r4_asked`, `r4_free`; the suite `Saved\Suites\carry07`;
+films `docs/recon/r4/films_aimed.json`, page `docs/recon/r4/build_aimed_page.py`). First, the window's lunge table read again with a
+trace every frame: its left foot stands at +x and the table took the left for -x, so six of its eight ways were steps across the
+other foot (a step "to the left" of 50 cm came down at 18 cm, beside the right foot it ran into). The table made anew with the foot
+of the side the step goes to (`docs/recon/r4/steps_aimed.py`: 8 ways at 30, 40, 50 and 58 cm), today:
+
+| Length | Within 8 cm of the target | Median off | Worst |
+| --- | --- | --- | --- |
+| 30 cm | 8 of 8 | 1.7 cm | 2.1 |
+| 40 cm | 8 of 8 | 5.0 | 7.8 |
+| 50 cm | 4 of 8 | 14.0 | 17.2 |
+| 58 cm | 0 of 8 | 21.1 | 24.9 |
+
+Two ways of falling short, both the leg's reach: ahead and ahead across the foot never meets the floor (the swing runs its twice
+0.5 s, the leg straight at 78.5 cm from hip to foot, the foot 4 cm over the floor); to a side and back across it comes down at the
+first moment it may (0.8 of the swing) with the leg straight. The pelvis stayed over the stance foot: in a 58 cm step it went 6 cm.
+The carry of window 8 (`balance.asked_step_carry`) moves the pelvis's goal, but the standing leg is solved for a pelvis `stance_follow`
+(0.6) of the way back toward where the body is. On this table, carry and that share together (one setting a row, of 32 steps):
+
+| Setting | Within 8 cm | One step only | Falls | Worst off |
+| --- | --- | --- | --- | --- |
+| today | 20 | 19 | 0 | 24.9 |
+| carry 0.7 | 24 | - | 0 | 17.0 |
+| carry 0.7, stance follow 0.3 (every stagger) | 30 | 26 | 0 | 14.7 |
+| carry 1.0, stance follow 0.2 (every stagger) | 32 | 11 | 0 | 5.7 |
+| carry 0.7, asked step's follow 0.2 (built) | 29 | 27 | 0 | 15.3 |
+| carry 1.0, asked step's follow 0.2, only beyond 20 or 30 cm | 26 to 28 | 19 to 24 | 0 | 16 to 18 |
+
+Carried further, the body goes past the new foot and a second step catches it ("one step only" falls to 11); carried only beyond
+a free reach (tried, taken out again) no better. Built: `balance.asked_step_stance_follow` (0.2 in the files; it acts only with the
+carry, which stays 0), the standing leg's share while an asked step swings. At 0 the suite has every hash of `d240_on`; with the carry
+at 0.7 it passes 309 of 310 with six scenarios of other hashes, the asked steps of 25 cm (`step_back`, `step_back_right`,
+`step_forward`, `step_forward_right`, `step_side`, `step_side_right`). Still off: the long step back across at 58 cm, 13 to 15 cm.
+The films (ahead 58 cm: today a lunge with the foot hanging and the body leaning back, with the carry a walking step and the other foot
+brought up; to the side 50 cm; back 58 cm) wait for the owner: https://claude.ai/artifact/7KVN1jtVebxC8LaVvRwftW.

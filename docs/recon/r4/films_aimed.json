@@ -1,0 +1,8 @@
+{"out": "Saved/Recon/r4/films", "pairs": [
+ {"name": "r4_step_fwd58", "file": "Saved/Recon/r4/steps_aimed/aimed_000_58.json", "around": 3.1, "span": 3.0, "every": 0.033, "camera": "330,30,110;0,30,75",
+  "tune_b": "balance.asked_step_carry=0.7", "label_a": "СЕЙЧАС", "label_b": "ТАЗ ИДЁТ ЗА СТОПОЙ", "crop": "800:720:240:0"},
+ {"name": "r4_step_side50", "file": "Saved/Recon/r4/steps_aimed/aimed_090_50.json", "around": 3.1, "span": 3.0, "every": 0.033, "camera": "20,380,120;20,0,75",
+  "tune_b": "balance.asked_step_carry=0.7", "label_a": "СЕЙЧАС", "label_b": "ТАЗ ИДЁТ ЗА СТОПОЙ", "crop": "800:720:240:0"},
+ {"name": "r4_step_back58", "file": "Saved/Recon/r4/steps_aimed/aimed_180_58.json", "around": 3.1, "span": 3.0, "every": 0.033, "camera": "330,-30,110;0,-30,75",
+  "tune_b": "balance.asked_step_carry=0.7", "label_a": "СЕЙЧАС", "label_b": "ТАЗ ИДЁТ ЗА СТОПОЙ", "crop": "800:720:240:0"}
+]}

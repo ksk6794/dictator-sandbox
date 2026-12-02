@@ -7076,7 +7076,11 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 				Hold = FMath::Lerp(Tuning.Balance.ChosenStepHold, 1.0, Since / Tuning.Balance.ChosenStepHoldBackS);
 			}
 		}
-		const double Follow = Frame == EFrame::Here ? 1.0 : (Hold >= 1.0 ? Tuning.Balance.StanceFollow : 1.0 - (1.0 - Tuning.Balance.StanceFollow) * Hold);
+		// R4 (balance.asked_step_stance_follow): an asked step that carries the body solves the standing leg nearer to the carried goal.
+		const bool bAskedCarry = Tuning.Balance.AskedStepCarry > 0.0 && Swing.bActive && StepLog.Num() > 0 && StepLog.Last().bAsked &&
+			!StepLog.Last().bChosen && !StepLog.Last().bRegroup;
+		const double StanceFollow = bAskedCarry ? Tuning.Balance.AskedStepStanceFollow : Tuning.Balance.StanceFollow;
+		const double Follow = Frame == EFrame::Here ? 1.0 : (Hold >= 1.0 ? StanceFollow : 1.0 - (1.0 - StanceFollow) * Hold);
 		// In a stagger the planted legs also brake the body: the pelvis is solved for behind where it would be by the
 		// body's speed times balance.stagger_damping_s, so that the leg ahead pushes back while the body moves, and
 		// only the pull toward the anchor is left once it stops. (Without it, a step that caught the capture point

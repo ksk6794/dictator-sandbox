@@ -153,6 +153,11 @@ into `CLAUDE.md` instead.
 
 ## Measuring, runs and tests
 
+- **The standing body faces +y and its left foot stands at +x.** Window 8's lunge table (`docs/recon/w8/lunges.py`) took the body's
+  left for -x, so six of its eight ways asked the left foot to cross over the right one (and the right the left), and "the long step
+  lands short at 0.7 of its length" was written from steps that ran into the other leg. With the foot of the side it goes to
+  (`docs/recon/r4/steps_aimed.py`, 2 December) steps of 30 and 40 cm landed within 8 cm everywhere and straight ahead or back 50 cm
+  within 6. Before a table of ways is read, look at where the feet stand in its first frame (`trace.json`).
 - **The suite's failures under a setting are no measure of what the setting does to a behaviour.** With the stagger's hold at 75
   N·m, 26 scenarios failed, the get-ups first, and it was written (2 December, the eighth window) that the get-ups' gathering step
   leans on the hold; the stand of 150 falls on three seeds then ended standing without the hold as with it (148 of 149, 143 at the

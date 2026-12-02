@@ -312,6 +312,13 @@ struct FSandboxBalanceTuning
 	 * long step is a fall onto the new foot and not a reach from over the old one. 0 off.
 	 */
 	double AskedStepCarry = 0.0;
+	/**
+	 * R4, the step that lands where it was aimed (decision 237's first piece): with asked_step_carry, while an asked step swings the standing
+	 * leg is solved for a pelvis this far from its goal toward where the body is, in place of balance.stance_follow (0 drives the body to the
+	 * goal, 1 lets it be). At stance_follow's 0.6 the carried goal moved the pelvis 6 cm in a 58 cm step's swing and the leg, straight at
+	 * 78.5 cm, came down short of its target or never reached the floor. 0..1.
+	 */
+	double AskedStepStanceFollow = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**
