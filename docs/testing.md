@@ -11672,3 +11672,13 @@ The sweep tables (`Saved\Matrix\kick_table_w8c`, `kick_sweep_mps_5b`) as before;
 At 100 N·m (`Saved\Suites\w8_cap100s`): 8 of the suite fail, among them the three punches into the trunk now felling the body (the belly
 punch's "doubles over and steps" of decision 11) and the brace at the wall (decision 184): even the first step down of the hold moves
 behaviours the owner said yes to.
+
+**M4 part 4's stick on today's body** (01:09 to 01:20; `docs/recon/w8/stick_table.py`, sweep `Saved\Sweeps\w8_stick`). The stick of
+`prop_stick_blow_torso` (90 cm, 0.8 kg, taken by its handle, the hold 5 times in a blow) swung level across the body by a hand carried
+along a line at 3, 5, 7, 10 and 12 m/s, at 95, 120, 140 and 152 cm (the belly, the chest, the shoulder, the head of the 168 cm body). The
+body's contacts add up to 20, 28 and 31 to 35 N·s at 3, 5 and 7 m/s at the trunk (grows with the speed; a hit told at 5 and 7 m/s, none at
+3), 22, 30 and 8 at the head; nothing tunnels and the body never falls. At 10 and 12 m/s the stick meets the body with 0 to 4 N·s: carried
+along a line that fast by a hand whose hold is 40 N·m until the blow begins, it trails (its tip turns back along the way) and passes in
+front of the body. A stick's end at 12 m/s comes from a turn of the wrist and the arm, not from a hand carried at 12 m/s: the criterion's
+higher speeds need a swing that turns the stick (a path of the hand with the stick's own turn), which no tool makes yet. Left open in M4's
+list with these figures.
