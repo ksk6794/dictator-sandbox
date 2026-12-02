@@ -109,7 +109,7 @@ The figures are in `docs/testing.md`, "The eighth window"; the clock from `date`
   (one hand and two under 5 kg) and throw (the box leaves at 1.1 times the hand's speed, a new read-only measure), the stand with movable
   furniture (48 of 48; `getup-seeds.ps1 -FurnitureRoom`); a search of 26 settings on the 80 N·s row without the hold (the row's noise);
   the owner's L8 takes replayed; what the hold gives by the matrix's tally (85 N·m for 1.45 s, not the blow's spin) and when (its first
-  half second does all its work at 30 N·s; ended inside a stagger it costs the get-ups and 29 scenarios). 03:15: `Toolsench.ps1`.
+  half second does all its work at 30 N·s; ended inside a stagger it costs the get-ups and 29 scenarios). 03:15: `Tools\bench.ps1`.
 
 ## For the owner's look
 
