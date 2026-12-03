@@ -12788,7 +12788,7 @@ Nothing changed in the code or the files; the question to the owner is which way
 ## R4, decision 273: the broken step finished through the recorded stop, without a lead (3 December 2026, from 13:30)
 
 **The owner's choice** (decision 273): after a hit that drops a lead, the clip and the stop it is chained to play on to the stop's end as
-the muscles' target only, with no world's pull (decision 266 kept). Built behind `balance.clip_lead_drop_stop` and measured over the ten
+the muscles' target only, with no world's pull (decision 266 kept). Built behind a switch (in the patch, balance.clip_lead_drop_stop) and measured over the ten
 struck steps of `Saved\Recon\r4\hitmany` with 271's five values; then taken back (the patch: `docs/recon/r4/drop_stop_tried.patch`).
 
 **Four ways, each measured** (sweeps `r4v1` to `r4v6`):
