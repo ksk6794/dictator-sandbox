@@ -13,6 +13,16 @@ and 13, confirmed on 28 November): section 12. The rest of stage 2 and stage 3 a
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the project's status is
 [`docs/PRD.md`, Status](PRD.md#status).
 
+**As built, 3 December 2026 (audit 9, held against the code).** Built: SP-0 to SP-4 and SP-6; SP-5 in part (`build.ps1`,
+`gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1` and a run in the headset stop the pool; nothing waits for other engine
+processes or starts the pool again after a build); SP-7 to SP-12 have no code. Where the text below says "today", it means 27
+November: since then `bench.ps1` stops the pool and measures the tools on processes of their own, the bootstrap decides by result
+files, `test.ps1` sends `Automation Now;RunTests`, `scenario.ps1` goes through the pool when one runs and is a queue of one
+otherwise, `ScenarioBatchSubsystem.h` describes the marker and the lock, a job's world opens in 0.036 s since SP-6, no result
+folder is locked and no run records the build it ran on, `kick-table.ps1`, `film.ps1` and `pool.ps1` also call
+`Invoke-ScenarioBatch`, and the controller has 14,503 lines (722 KB) and the runner 4,570. Line numbers of the scripts named
+below have moved since.
+
 ## Terms
 
 | Term | Meaning here |
