@@ -12442,7 +12442,8 @@ A change that moved a hash was to be taken back whole; none did. The plan, its j
   documents' check OK, the bootstrap 16 of 16 steps in 200.7 s. Earlier in the night the session's grab demo, `record-replay.ps1
   -Perception` and `-Takes` passed as well.
 - **Found by the measuring:** the rendered run of `bench.ps1 -Hashes` (`hit_chest_200_falls` with a picture) takes one of two bones
-  hashes by the compiled binary alone, its bodies hash the same: the renderer lowers the body mesh's level of detail once it lies
+  hashes, moved by the compiled binary and between runs of one binary as well (the same build gave both at 04:20 and 05:18), its
+  bodies hash the same: the renderer lowers the body mesh's level of detail once it lies
   small on the screen, and the finger bones keep the pose of the frame they dropped out on (`docs/pitfalls.md`, measuring). The
   name `audit_before` was the 28 November audit's: its baseline and bench were written over (its close `audit_after` and `n2end`
   keep its hashes; a pitfall). A claim taken from a reader's finding, that a vertical cap of 0 is no cap to Physics Control, went

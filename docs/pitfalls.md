@@ -313,8 +313,9 @@ into `CLAUDE.md` instead.
   bones hash (`8b253131`). Headless runs and the film of the same scenario were not touched. The cause: a rendered run lets the
   renderer choose the body mesh's level of detail, and once the body lies small on the screen it drops to one without finger bones;
   those keep the pose of the frame they were dropped on, in the middle of the fingers' blend (`poses.fingers.blend_s`), and which
-  frame that is shifts with the build. With `-CVars "r.SkeletalMeshLODBias=-10"` the rendered run gives the headless run's bones
-  hash, `c57203f7`. A moved bones hash of a rendered run with the bodies hash kept is therefore no sign of a change of behaviour;
+  frame that is shifts with the build, and between runs of one build too (the same binary gave `56f943c3` at 04:20 and
+  `e15a4382` at 05:18 on 3 December 2026, the bodies hash the same: what the renderer draws is not stepped with the simulation).
+  With `-CVars "r.SkeletalMeshLODBias=-10"` the rendered run gives the headless run's bones hash, `c57203f7`. A moved bones hash of a rendered run with the bodies hash kept is therefore no sign of a change of behaviour;
   run it with that bias before believing it (`docs/recon/audit9/plan.md`, journal). Nothing in the project forces the body's level
   of detail: films and sessions show what the renderer chose.
 - **A baseline's name is a folder, and saving under a name already taken writes over it without a word.** Audit 9 (2 December

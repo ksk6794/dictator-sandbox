@@ -68,7 +68,9 @@ L2, L4 and L6 done) and `docs/fast-checks.md` (one as-built paragraph: SP-0 to S
 SP-12 no code), the two formats (`Scenarios/README.md`: the body is told of the hands every frame, `at_bone` needs a second
 key; `Specs/README.md`: a clip's `lies` decides with the roll on), `docs/pitfalls.md` (my own clip-map entry was a second copy
 of an older one, folded into it; two entries on PowerShell's names made one) and `Config/Tuning/README.md` (eight rows: what
-0 means for the carry's caps, `roll_way`, `command_tries`, the guard's conditions and others).
+0 means for the carry's caps, `roll_way`, `command_tries`, the guard's conditions and others), the head's procedure in
+`docs/testing.md` (one dated paragraph with the commands as run today; CLAUDE.md's example of `metahuman-head.ps1` took the
+first wrap and would have brought the old lids back), and the scripts' own comments (twenty in fourteen scripts, comments only).
 `Tools\check-links.ps1` now refuses a control character in a document: one had come in by this audit's own script (a
 backspace for the `\b` of a path, found by the tabs' sync and put right).
 
@@ -78,10 +80,13 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
   hashes, 0 changed (every one of steps 1 to 40 that touched code or tools).
 - `bench.ps1 -Hashes -Against audit_before` (every tool that runs scenarios, 1951 runs and files), five times: after the tools'
   step, after the C++ refactors (`audit_mid`), after step 25 (`audit_mid2`: SAME), after step 34 (`audit_mid3`) and at the close
-  (`audit_final`, 04:20: **SAME, 1951 of 1951, verdicts 25 of 25**). The runs in between that were not SAME differed in one place
+  (`audit_final`, 04:20: **SAME, 1951 of 1951, verdicts 25 of 25**), and once more after the last of the tools' comments
+  (`audit_final2`, 05:18: 1950 of 1951, the one the rendered run's bones hash with its bodies hash the same, on the binary that
+  gave SAME at 04:20). The runs in between that were not SAME differed in one place
   only, the rendered run's bones hash (below), each with every other hash and verdict the same.
 - That one: the rendered `hit_chest_200_falls` (`scenario-shot`) has the same bodies hash at every checkpoint; its bones hash
-  takes one of two values by build alone (a comment line moved it). Measured: the renderer lowers the body mesh's level of detail
+  takes one of two values, moved by a build (a comment line moved it) and between runs of one build as well (the same binary
+  gave both, `audit_final` and `audit_final2`). Measured: the renderer lowers the body mesh's level of detail
   once it lies, the finger bones drop out mid-blend and keep that frame's pose. With `-CVars "r.SkeletalMeshLODBias=-10"` the
   rendered run gives the headless run's bones hash, `c57203f7`. No headless run and no film is touched (`docs/pitfalls.md`,
   measuring).
@@ -105,6 +110,8 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
   B16, A40 (taste).
 - C13 is no crash: a JSON `null` is a value object, which the reader refuses.
 - E26's units in `tools.json`'s table.
+- `push-matrix.ps1` still counts and prints a "pending" that is always 0 since the recovery step: taking it out changes the
+  line the matrix prints.
 - The tools' help comments that leave out a parameter whose meaning is not obvious (`-Parallel`, `-TimeoutSec`, `-MaxJointStretchCm`
   and the like in about fifteen scripts): each is in the script's `param()`; adding them all is text for its own sake.
 
@@ -114,7 +121,7 @@ Section 3 of `findings.md`, with the two found since:
 
 | What | Recommendation | What it changes |
 | --- | --- | --- |
-| The rendered run's bones hash moves with the build (the fingers at a lower level of detail) | Force the body mesh's level of detail to 0 in rendered scenario runs and films | The rendered runs' bones hashes once (to the headless ones); films show the fingers' pose to the end |
+| The rendered run's bones hash moves with the build and between runs of one build (the fingers at a lower level of detail) | Force the body mesh's level of detail to 0 in rendered scenario runs and films | The rendered runs' bones hashes once (to the headless ones); films show the fingers' pose to the end |
 | The kick table fails since decision 238: `kick_28_back_40` gains 47.4 J | Look at its film; raise the limit or find the jump | Nothing until decided |
 | F2, A's numbers, B15, F7: thresholds and gains with no tuning name | Name the ones a person would tune; keep the rest as commented constants | New public names |
 | F3: the internal assist caps at 0.6 of the load where the soles' friction is 0.7 | Read `surface.feet_friction` when that switch is next tried | Trials with `assist.internal_share` on |
