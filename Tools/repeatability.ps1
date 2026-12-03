@@ -12,6 +12,9 @@ param(
 # Each run in a process of its own, not in a pool's (Tools\pool.ps1): the deviation between processes is what is measured.
 $env:SANDBOX_NO_POOL = '1'
 
+# Two runs at least, or nothing is compared and every run would be "identical".
+if ($Runs -lt 1 -or ($Runs -lt 2 -and -not $IncludeRendered)) { Write-Output 'REPEATABILITY ERROR: -Runs 2 or more (or 1 with -IncludeRendered): there has to be a run to compare with the first'; exit 2 }
+
 $base = Join-Path $RepoRoot "Saved\Scenarios\$Name\repeat"
 $scenarioScript = Join-Path $PSScriptRoot 'scenario.ps1'
 $compareScript = Join-Path $PSScriptRoot 'compare-runs.ps1'

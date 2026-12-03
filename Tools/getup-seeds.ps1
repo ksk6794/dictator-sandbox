@@ -45,6 +45,7 @@ $stand = Join-Path $PSScriptRoot 'getup-stand.ps1'
 $started = Get-Date
 
 $seedList = @($Seeds -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($seedList.Count -eq 0) { Write-Output 'GETUP SEEDS ERROR: -Seeds names no seed (a gate over no stand would pass)'; exit 2 }
 $running = @()
 foreach ($seedText in $seedList) {
     $seedNumber = [int]$seedText.Trim()

@@ -352,6 +352,8 @@ try {
     }
     # A file deleted from the tree but still in git's index is not read.
     $files = @($files | ForEach-Object { $_ -replace '/', '\' } | Where-Object { $_ -notmatch $excluded -and (Test-Path -LiteralPath (Join-Path $RepoRoot $_)) } | Sort-Object -Unique)
+    # No document read is no document checked: not a pass.
+    if ($files.Count -eq 0) { throw 'no markdown file to read' }
 
     # The repo's files and folders as git spells them: a link or path that names one in another case works on Windows and is broken
     # on GitHub or a clone on Linux. What git does not know (generated content) is only looked for.
