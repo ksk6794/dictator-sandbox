@@ -112,3 +112,7 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
 - 01:10 step 10: C12 (a job whose file cannot be read gets its done marker, code 2, at once; tried on a pool of one process with
   a job of broken JSON: `.done` = 2 within 6 s), E31, E36, E37 (the room spec's fields). Build, tests, the suite 311 the same.
   C13 is no crash (a JSON null is a value object); A39 left (every bone name in the controller is literal, A34).
+- 01:12 the Claude Docs tabs (Tab 1, Active ragdoll 2, Decisions) brought in step with `a8955d7` by a background reader, every
+  passage read back: the PRD's Status of this audit and the eighth window's, decisions 230 to 248, R4's way on.
+- 01:14 step 11: A26 (one `MergeTurn` for ten copies, the two that normalised a new entry keep doing so) and A31 (the support's
+  axes as one lambda, four sites). Build, tests, the suite 311 the same.

@@ -41,6 +41,20 @@ namespace
 			Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm;
 	}
 
+	// Lays a bone's turn on a list of turns: after the one already there (the product normalised), or as a new entry, normalised
+	// first only where the caller asks.
+	void MergeTurn(TArray<FSandboxPoseTurn>& Turns, int32 Bone, const FQuat& Turn, bool bNormaliseNew = false)
+	{
+		if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Each) { return Each.MeshBoneIndex == Bone; }))
+		{
+			Existing->Turn = (Existing->Turn * Turn).GetNormalized();
+		}
+		else
+		{
+			Turns.Add(FSandboxPoseTurn{ Bone, bNormaliseNew ? Turn.GetNormalized() : Turn });
+		}
+	}
+
 	// The plank, measured (read only): the feet carry the body (0.8 of its weight) while its centre of mass is 5 cm or more outside
 	// them, so the world holds it up.
 	bool IsPlank(const FSandboxBalanceView& Balance, double WeightN)
@@ -1449,18 +1463,7 @@ void USandboxBodyController::EndFallRun()
 void USandboxBodyController::AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const
 {
 	const FSandboxFallAimTuning& Fall = Tuning.FallAim;
-	const auto Merge = [&Turns](const FSandboxPoseTurn& Each)
-	{
-		const int32 Bone = Each.MeshBoneIndex;
-		if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == Bone; }))
-		{
-			Existing->Turn = (Existing->Turn * Each.Turn).GetNormalized();
-		}
-		else
-		{
-			Turns.Add(Each);
-		}
-	};
+	const auto Merge = [&Turns](const FSandboxPoseTurn& Each) { MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn); };
 	// Item c: the head's own joint turned away from the floor by the way, in the component's frame made one of the head's own (as the gaze).
 	if (FallRun.HeadShare > 0.0 && NeckMeshIndex != INDEX_NONE)
 	{
@@ -1632,15 +1635,7 @@ void USandboxBodyController::UpdatePoseTurns()
 			if (!Axis.IsNearlyZero())
 			{
 				const FQuat Give(Bone.GetRotation().UnrotateVector(Axis), FMath::DegreesToRadians(Tuning.Reactions.FlinchGiveDeg * Weight));
-				FSandboxPoseTurn* Existing = Turns.FindByPredicate([StruckIndex](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == StruckIndex; });
-				if (Existing)
-				{
-					Existing->Turn = (Existing->Turn * Give).GetNormalized();
-				}
-				else
-				{
-					Turns.Add(FSandboxPoseTurn{ StruckIndex, Give });
-				}
+				MergeTurn(Turns, StruckIndex, Give);
 			}
 		}
 	};
@@ -1678,15 +1673,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		PoseRig.BuildTurns(Tuning.Poses.Flinch, AnticipateExtra, Drawn);
 		for (const FSandboxPoseTurn& Each : Drawn)
 		{
-			const int32 Bone = Each.MeshBoneIndex;
-			if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == Bone; }))
-			{
-				Existing->Turn = (Existing->Turn * Each.Turn).GetNormalized();
-			}
-			else
-			{
-				Turns.Add(Each);
-			}
+			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 		}
 	}
 	// The gaze (N5): the neck turned toward what the body looks at, as a turn in the component's frame made one of the neck's own.
@@ -1694,14 +1681,7 @@ void USandboxBodyController::UpdatePoseTurns()
 	{
 		const FQuat InComponent = (FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(GazeYawDeg)) * FQuat(FVector::XAxisVector, FMath::DegreesToRadians(GazePitchDeg))).GetNormalized();
 		const FQuat Look = (NeckRefRotation.Inverse() * InComponent * NeckRefRotation).GetNormalized();
-		if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([this](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == NeckMeshIndex; }))
-		{
-			Existing->Turn = (Existing->Turn * Look).GetNormalized();
-		}
-		else
-		{
-			Turns.Add(FSandboxPoseTurn{ NeckMeshIndex, Look });
-		}
+		MergeTurn(Turns, NeckMeshIndex, Look);
 	}
 	// Doubled over: the pose of it, as much as is on now (FeelFrame), on top of whatever else turns the joints.
 	if (DoubledWeight > 0.0)
@@ -1710,15 +1690,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		PoseRig.BuildTurns(Tuning.Poses.DoubleOver, FMath::SmoothStep(0.0, 1.0, DoubledWeight), Bend);
 		for (const FSandboxPoseTurn& Each : Bend)
 		{
-			const int32 Bone = Each.MeshBoneIndex;
-			if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == Bone; }))
-			{
-				Existing->Turn = (Existing->Turn * Each.Turn).GetNormalized();
-			}
-			else
-			{
-				Turns.Add(Each);
-			}
+			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 		}
 	}
 	// R3 (items c and e): the head kept off the floor, the sit and the turn, as much of each as is on now.
@@ -1833,15 +1805,7 @@ void USandboxBodyController::UpdatePoseTurns()
 				PoseRig.BuildTurns(Pose, Share, In);
 				for (const FSandboxPoseTurn& Each : In)
 				{
-					const int32 Bone = Each.MeshBoneIndex;
-					if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == Bone; }))
-					{
-						Existing->Turn = (Existing->Turn * Each.Turn).GetNormalized();
-					}
-					else
-					{
-						Turns.Add(Each);
-					}
+					MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 				}
 			};
 			// (Decision 204: the sitting body's share comes out of the plain breath's, never out of the front's.)
@@ -1893,14 +1857,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		{
 			const FQuat Left = FQuat::MakeFromRotationVector(Each.Turn.ToRotationVector() * (1.0 - Posed));
 			const int32 Bone = Each.MeshBoneIndex;
-			if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == Bone; }))
-			{
-				Existing->Turn = (Existing->Turn * Left).GetNormalized();
-			}
-			else
-			{
-				Turns.Add(FSandboxPoseTurn{ Bone, Left.GetNormalized() });
-			}
+			MergeTurn(Turns, Bone, Left, /*bNormaliseNew*/ true);
 		}
 	}
 
@@ -1913,14 +1870,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		{
 			const FQuat BoneWorld = Mesh->GetBoneQuaternion(FName(TEXT("spine_01")), EBoneSpaces::WorldSpace);
 			const FQuat Local = (BoneWorld.Inverse() * Upright * BoneWorld).GetNormalized();
-			if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([SpineBone](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == SpineBone; }))
-			{
-				Existing->Turn = (Existing->Turn * Local).GetNormalized();
-			}
-			else
-			{
-				Turns.Add(FSandboxPoseTurn{ SpineBone, Local });
-			}
+			MergeTurn(Turns, SpineBone, Local);
 		}
 	}
 	// Nothing to hand over while there is no offset now and there was none before.
@@ -2683,15 +2633,18 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		SupportFrame(SupportLocation, SupportRotation);
 		SupportForward = SupportRotation.RotateVector(FVector(0.0, 1.0, 0.0));
 		SupportSide = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
+		// A level way in the support's own axes: forward, sideways.
+		const auto InSupportAxes = [this](double X, double Y)
+		{
+			return FVector2D(X * SupportForward.X + Y * SupportForward.Y, X * SupportSide.X + Y * SupportSide.Y);
+		};
 		const FVector Reference = SupportLocation + SupportRotation.RotateVector(ComSupportLocation);
 		// A weight shift moves the place the body is to stand over, like a lean. (Left out, the ankles brought the
 		// body back toward the middle of its feet while the legs' frames took it to the stance foot: of a shift of
 		// 19 cm forward out of a lunge the pelvis went 5.)
 		StrategyErrorCm = Balance.CapturePoint - (FVector2D(Reference.X, Reference.Y) + LeaningCm + ShiftCm);
 		// The error in the support's own axes: forward, sideways.
-		const FVector2D Error(
-			StrategyErrorCm.X * SupportForward.X + StrategyErrorCm.Y * SupportForward.Y,
-			StrategyErrorCm.X * SupportSide.X + StrategyErrorCm.Y * SupportSide.Y);
+		const FVector2D Error = InSupportAxes(StrategyErrorCm.X, StrategyErrorCm.Y);
 
 		// Ankles: the centre of pressure moves toward the capture point by the gain, plus a slow part that takes
 		// up a steady error. Pressing the toes down by a torque tau moves it by tau / weight; the legs' muscles
@@ -2713,7 +2666,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 					if (Body && Body->IsValidBodyInstance())
 					{
 						const FVector Offset = Body->GetCOMPosition() - AssistGoal(*Pelvis).TransformPositionNoScale(Body->GetMassSpaceLocal().GetLocation());
-						PelvisErrorCm = FVector2D(Offset.X * SupportForward.X + Offset.Y * SupportForward.Y, Offset.X * SupportSide.X + Offset.Y * SupportSide.Y);
+						PelvisErrorCm = InSupportAxes(Offset.X, Offset.Y);
 					}
 				}
 				AnkleIntegralCm += PelvisErrorCm * (DeltaTime / Limits.AnkleIntegralS);
@@ -2735,7 +2688,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 			// lean's angle, so that the muscles hold the lean instead of pulling the body back upright (the
 			// push's torque and the lean's weight cancel at the ankles). A lean forward turns the body away from
 			// a centre of pressure behind it, hence the sign.
-			const FVector2D Lean(LeaningCm.X * SupportForward.X + LeaningCm.Y * SupportForward.Y, LeaningCm.X * SupportSide.X + LeaningCm.Y * SupportSide.Y);
+			const FVector2D Lean = InSupportAxes(LeaningCm.X, LeaningCm.Y);
 			const FVector2D TiltRad = -Lean / ComHeightCm;
 			const double MaxRad = FMath::DegreesToRadians(Limits.AnkleMaxDeg);
 			if (Tuning.Weight.AnkleAsTorque > 0.5 && IsPushByPlace())
@@ -2787,7 +2740,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 				{
 					const FVector2D Away = -Reach / ReachCm;
 					const double CounterRad = FMath::DegreesToRadians(FMath::Min(ReachCm * Limits.SwingCounterDegPerCm, Limits.SwingCounterMaxDeg));
-					HipGoal += FVector2D(Away.X * SupportForward.X + Away.Y * SupportForward.Y, Away.X * SupportSide.X + Away.Y * SupportSide.Y) * CounterRad;
+					HipGoal += InSupportAxes(Away.X, Away.Y) * CounterRad;
 					const double MostRad = FMath::DegreesToRadians(FMath::Max(Limits.HipMaxDeg, Limits.SwingCounterMaxDeg));
 					if (HipGoal.Size() > MostRad)
 					{
@@ -2891,14 +2844,7 @@ void USandboxBodyController::AddArmTurns(TArray<FSandboxPoseTurn>& Turns) const
 		for (const FSandboxPoseTurn& Turn : Added)
 		{
 			const int32 Bone = Turn.MeshBoneIndex;
-			if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Each) { return Each.MeshBoneIndex == Bone; }))
-			{
-				Existing->Turn = (Existing->Turn * Turn.Turn).GetNormalized();
-			}
-			else
-			{
-				Turns.Add(Turn);
-			}
+			MergeTurn(Turns, Bone, Turn.Turn);
 		}
 	}
 }
@@ -2922,15 +2868,7 @@ void USandboxBodyController::AddStrategyTurns(TArray<FSandboxPoseTurn>& Turns) c
 		{
 			return;
 		}
-		FSandboxPoseTurn* Existing = Turns.FindByPredicate([BoneIndex](const FSandboxPoseTurn& Each) { return Each.MeshBoneIndex == BoneIndex; });
-		if (Existing)
-		{
-			Existing->Turn = (Existing->Turn * Turn).GetNormalized();
-		}
-		else
-		{
-			Turns.Add(FSandboxPoseTurn{ BoneIndex, Turn.GetNormalized() });
-		}
+		MergeTurn(Turns, BoneIndex, Turn, /*bNormaliseNew*/ true);
 	};
 
 	// The ankles: the body above the feet leans away from where the centre of pressure is to go, forward
