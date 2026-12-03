@@ -2297,6 +2297,28 @@ void USandboxBodyController::ReleaseClipPose()
 	}
 }
 
+void USandboxBodyController::DropClipLead(const FString& Why)
+{
+	if (!IsClipLed())
+	{
+		return;
+	}
+	++ClipLeadDrops;
+	if (ClipLeadDroppedS < 0.0)
+	{
+		ClipLeadDroppedS = ElapsedS;
+	}
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip's lead is dropped at %.3f s, the body its own: %s"), ElapsedS, *Why);
+	// The world's pull goes in this tick (a hit takes authority away at once: the authority rule), not over the release's clock: what the
+	// hits leave of the share is nothing, and it does not come back while the pull fades (UpdateCarry).
+	HitFree = FMath::Min(HitFree, 0.0);
+	// As at a lead's end: the feet planted where they stand, the body stood anew where it is (the assist anchored there), the clip's pose let
+	// go over poses.blend_s from where it was.
+	ReleaseClipPose();
+	// The body judges its balance again in this tick: the pose that fades is no longer one asked for from outside (UpdateState).
+	ClipHold.bOutside = false;
+}
+
 bool USandboxBodyController::GetClipPose(FString& OutClipPath, double& OutTimeS, double& OutWeight) const
 {
 	OutClipPath = ClipHold.Path;
@@ -6626,6 +6648,13 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 {
 	// Decision 243's trial: a clip asked for from outside that leads the standing body (SetClipPose with a lead).
 	const bool bClipLed = IsClipLed();
+	// R4 after decision 248 (balance.clip_lead_assist_off): the assist let go as a lead begins and given back as it ends, in the tick it does
+	// (a lead's end by its release or a hit also pushes them as it stands the body anew, EnterState).
+	if (IsClipLedAssistOff() != bAssistLetForLead)
+	{
+		bAssistLetForLead = IsClipLedAssistOff();
+		PushTuningToControls();
+	}
 	bool bLed = IsLed() || bClipLed;
 	if (bLed && !Carry.IsCreated())
 	{
@@ -7150,6 +7179,12 @@ void USandboxBodyController::TellHolds(TConstArrayView<FSandboxBodyHold> InHolds
 
 void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FString& Reason)
 {
+	// R4 after decision 248 (balance.clip_lead_yield): a body that falls or staggers while a clip leads is its own (a knockdown by a fist's
+	// speed, a leg swept, a step asked for), the lead ended first.
+	if (Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed() && (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Stagger))
+	{
+		DropClipLead(FString::Printf(TEXT("going to %s: %s"), FSandboxBodyTuning::StateName(NewState), *Reason));
+	}
 	// The stagger's hold as it is this tick (the hit that begins a stagger was felt after the tick's first update of it).
 	UpdateStaggerHold(true);
 	const ESandboxBodyState OldState = State;
@@ -9556,6 +9591,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		}
 		EventFeltS = ElapsedS;
 		EventHitNs += HitNs;
+		// R4 after decision 248 (balance.clip_lead_yield): a contact whose hit reaches clip_lead_drop_ns ends a lead before anything below
+		// answers it, so that the knockdowns, the flinch and the balance of this tick are the body's own.
+		if (Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed() && EventHitNs.Size() >= Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
+		{
+			DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *FrameBone.ToString()));
+		}
 		// R10, step 4 (behaviour.fear): a contact that is a hit (as large as makes a standing body flinch) raises fear by its whole hit,
 		// counted once as its sum grows. The static world never reaches here (OnBodyHit), so the body's own landing is no such hit.
 		if (Tuning.Behaviour.Fear > 0.5 && EventHitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && EventHitNs.Size() > FearContactNs)
@@ -9907,7 +9948,9 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				FadeHitNs += HitNs;
 				if (FadeHitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (FadeHitNs | Felt) > 0.0)
 				{
-					TakeCarryByHit(FadeHitNs.Size(), TEXT("as the world's pull fades"));
+					// R4 after decision 248 (balance.clip_lead_yield): a hit that a lead answers frees the struck part as a hit in the get-up does.
+					const bool bLeadAnswers = Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed();
+					TakeCarryByHit(FadeHitNs.Size(), bLeadAnswers ? TEXT("while a clip leads") : TEXT("as the world's pull fades"), bLeadAnswers ? FrameBone : NAME_None);
 					FadeHitNs = FVector::ZeroVector;
 					FadeHitStartedS = -1.0;
 				}
@@ -13592,6 +13635,13 @@ void USandboxBodyController::PushTuningToControls()
 			Slot.VerticalNPerM = 0.0;
 			Slot.AngularNmPerRad = 0.0;
 		}
+		// R4 after decision 248 (balance.clip_lead_assist_off): while a clip leads, the lead is the world's help and the assist none.
+		if (IsClipLedAssistOff())
+		{
+			Slot.HorizontalNPerM = 0.0;
+			Slot.VerticalNPerM = 0.0;
+			Slot.AngularNmPerRad = 0.0;
+		}
 		if (State == ESandboxBodyState::GetUp)
 		{
 			const double Ease = AssistStateEase();
@@ -14380,6 +14430,12 @@ void USandboxBodyController::GetControlView(FSandboxBodyControlView& OutView) co
 		{
 			Slot.HorizontalNPerM = 0.0;
 			Slot.VerticalNPerM = 0.0;
+		}
+		if (IsClipLedAssistOff())
+		{
+			Slot.HorizontalNPerM = 0.0;
+			Slot.VerticalNPerM = 0.0;
+			Slot.AngularNmPerRad = 0.0;
 		}
 		const double Share = AssistStateEase() * WorldShareOf(Assist.Slot);
 		FSandboxAssistView& View = OutView.Assists.AddDefaulted_GetRef();

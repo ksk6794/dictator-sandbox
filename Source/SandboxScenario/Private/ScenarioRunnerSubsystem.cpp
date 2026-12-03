@@ -1145,10 +1145,12 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		}
 		// The same forces body by body and by direction, by state (decision 15). Body by body only while getting up, where the
 		// budget is not 0.
+		// While a clip leads the body (R4) its frames are the lead's, "led", whatever the state: the lead's budget is not 0, as the get-up's.
 		if (bSettled)
 		{
-			AuthorityTally.AddFrame(FSandboxBodyTuning::StateName(Controller->GetState()), Controller->GetAuthority().Entries,
-				Controller->GetWeightN(), FixedDt, Controller->GetState() == ESandboxBodyState::GetUp);
+			const bool bClipLed = Controller->IsLedByClip();
+			AuthorityTally.AddFrame(bClipLed ? FString(TEXT("led")) : FString(FSandboxBodyTuning::StateName(Controller->GetState())),
+				Controller->GetAuthority().Entries, Controller->GetWeightN(), FixedDt, bClipLed || Controller->GetState() == ESandboxBodyState::GetUp);
 		}
 		if (Controller->GetState() == ESandboxBodyState::GetUp)
 		{
@@ -3868,6 +3870,9 @@ void UScenarioRunnerSubsystem::Finish()
 				Held->SetNumberField(TEXT("weight"), ClipWeight);
 				ControlJson->SetObjectField(TEXT("clip_pose"), Held);
 			}
+			// R4 after decision 248 (balance.clip_lead_yield): the leads a hit or a fall ended, and when the first was (-1 none).
+			ControlJson->SetNumberField(TEXT("clip_lead_drops"), Controller->GetClipLeadDrops());
+			ControlJson->SetNumberField(TEXT("clip_lead_dropped_s"), Controller->GetClipLeadDroppedS());
 			TArray<FString> Paths;
 			Controller->GetClips().GetKeys(Paths);
 			Paths.Sort();

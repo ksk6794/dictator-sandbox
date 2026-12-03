@@ -19,7 +19,8 @@
 $okField = { param($r) return [bool]$r.ok }
 $steps = @(
     @{ name = 'fetch-stock-content'; script = 'fetch-stock-content.ps1'; result = 'Saved\Tools\fetch-stock-content.json'; passed = $okField },
-    @{ name = 'fetch-sample-anims';  script = 'fetch-sample-anims.ps1'; result = 'Saved\Tools\fetch-sample-anims.json'; passed = $okField },
+    # (-Locomotion: the walk's and the run's clips the suite's led walks take, R4.)
+    @{ name = 'fetch-sample-anims';  script = 'fetch-sample-anims.ps1'; arguments = @('-Locomotion'); result = 'Saved\Tools\fetch-sample-anims.json'; passed = $okField },
     @{ name = 'build';               script = 'build.ps1'; result = 'Saved\Tools\build.json'; passed = $okField },
     @{ name = 'gen-assets';          script = 'gen-assets.ps1'; result = 'Saved\Tools\gen-assets.json'; passed = $okField },
     @{ name = 'bake-lighting';       script = 'bake-lighting.ps1'; result = 'Saved\Tools\bake-lighting.json'; passed = $okField },

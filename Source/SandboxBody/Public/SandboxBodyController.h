@@ -978,6 +978,11 @@ public:
 	const FSandboxAssistLoad& GetAssistLoad() const { return AssistLoad; }
 	/** Every force the world gives the body at the start of the current frame's physics step, body by body (decision 15). */
 	const FSandboxAuthority& GetAuthority() const { return Authority; }
+	/** Whether a clip asked for from outside leads the body now (SetClipPose with a lead): the world's help is then the lead's budget. */
+	bool IsLedByClip() const { return IsClipLed(); }
+	/** R4 after decision 248 (balance.clip_lead_yield): how many leads a hit or a fall ended, and when the first was (below 0: none). */
+	int32 GetClipLeadDrops() const { return ClipLeadDrops; }
+	double GetClipLeadDroppedS() const { return ClipLeadDroppedS; }
 	/** R3: the way and the time of the fall under way (invalid when not Falling), and when the trunk first met the floor in it (below 0: not yet). */
 	const FSandboxFallSense& GetFallSense() const { return FallSense; }
 	/**
@@ -1686,6 +1691,19 @@ private:
 	/** While a clip's lead ends: the body is stood anew where it is (EnterState's anchors, as after a stagger). */
 	bool bClipLeadEnding = false;
 	bool IsClipLed() const { return ClipLead.bActive && !ClipHold.bReleased && ClipHold.bOutside && ClipHold.Path == ClipLead.Path && !bCarryBroken; }
+	/** balance.clip_lead_assist_off: the assist's springs are let go while a clip leads (PushTuningToControls). */
+	bool IsClipLedAssistOff() const { return Tuning.Balance.ClipLeadAssistOff > 0.5 && IsClipLed(); }
+	/** Whether the last push of the controls had the assist let go for a lead: a change pushes them again (UpdateCarry). */
+	bool bAssistLetForLead = false;
+	/**
+	 * R4 after decision 248 (balance.clip_lead_yield): the lead ends at once and the body is its own: the carry's share goes to 0 in this tick,
+	 * the clip's pose is let go as at a lead's end (ReleaseClipPose: the feet planted where they stand, the assist anchored there), and the
+	 * body judges its balance again in this tick.
+	 */
+	void DropClipLead(const FString& Why);
+	/** (Read only) how many leads a hit or a fall ended, and when the first was (-1 none). */
+	int32 ClipLeadDrops = 0;
+	double ClipLeadDroppedS = -1.0;
 	/** How much of the carry a press or a hold from outside leaves, 0 to 1: down at once, back by the release's clock. */
 	double CarryFree = 1.0;
 	bool bCarryBroken = false;

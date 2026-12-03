@@ -91,8 +91,11 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   With `"lead"` (a share from 0 to 1; decision 243's trial) the clip is laid at the standing body's feet (turned by its pelvis, its
   places scaled by the body's pelvis height over the clip's) and leads it: the feet's placements are let go and the carry's springs
   (`getup.carry_*`) pull every body toward where the clip has it, up to that share; a lead asked for while another leads goes on from
-  where that clip had the pelvis; let go, the body is stood anew where it is. The assist's springs are not let go by it: a scenario
-  sets them to 0 for the lead and back after it (`docs/recon/r4/clip_led.py`).
+  where that clip had the pelvis; let go, the body is stood anew where it is. The assist's springs are let go by it only with
+  `balance.clip_lead_assist_off` (the lead's set of values in `docs/recon/r4/clip_hits.py`); without it a scenario sets them to 0 for the
+  lead and back after it (`docs/recon/r4/clip_led.py`). With `balance.clip_lead_yield` a hit of `balance.clip_lead_drop_ns` or more ends
+  the lead at once and the body is its own (R4 after decision 248; `control.clip_lead_drops`, `control.clip_lead_dropped_s`: how many
+  leads a hit or a fall ended and when the first was, -1 none).
   With a lead, `"then": {"clip": ..., "leave_s": ..., "from_s": ...}` has that clip lead on from `from_s` once this one's own time
   reaches `leave_s` (a clip that waits for a foot to unload, `balance.clip_lead_unload_share`, moves the join with it), and
   `"release_at_end": true` lets the chain's last clip go at its end (decision 244's trial, `docs/recon/r4/clip_walk.py`).
@@ -710,7 +713,8 @@ and the peak over its frames of the sum of the forces' sizes (`mean`, `peak`), o
 `up_peak`), of their parts over the floor (`horizontal_mean`, `horizontal_peak`) and of their downward parts (`down_mean`,
 `down_peak`; the carry's damping brakes a body that rises faster than its reference), and the torques (`torque_mean_nm`,
 `torque_peak_nm`, and the means of their parts about the world's axes, `torque_x_mean_nm`, `torque_y_mean_nm`, `torque_z_mean_nm`:
-for a body that faces +y as it starts, a turn forward or back, sideways, and about the vertical). `get_up_bodies`: while getting up, each body and source (`carry` or `assist`) given something, by its
+for a body that faces +y as it starts, a turn forward or back, sideways, and about the vertical). The frames a clip leads the body
+(`clip_pose` with a lead, R4) are counted under `states.led` whatever the state, with `led_bodies` body by body as a get-up's. `get_up_bodies`: while getting up, each body and source (`carry` or `assist`) given something, by its
 mean over the state's frames, largest first (`mean`, `peak`, `up_mean`, `horizontal_mean`, `down_mean`). The get-up's
 `mean` is `control.get_up.assist_force_share_mean`. The
 run's log has a line four times a second while the body gets up: the clip's time, how far the pelvis and the feet

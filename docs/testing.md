@@ -12471,3 +12471,44 @@ A change that moved a hash was to be taken back whole; none did. The plan, its j
   floor left); the scorecard's C25 row says when the suite it read was written; `film.ps1` warns of times past the run's end and
   of times without a picture. Each tool with its defaults benched against `audit_final4`: the same; the bootstrap 16 of 16. The pull
   table's C29 under `-Enforce` has one pull along the floor that falls, as it had at `18a241d`: a row for the owner.
+
+## R4: a hit or a shove during a led walk gives the body to physics (3 December 2026, from 09:32)
+
+Decision 245's next step after the owner's yes to the led walk and run (decision 248). Read first, as `CLAUDE.md` asks: `docs/pitfalls.md`,
+falls and the get-up; hands, the grab and blows; muscles, poses and the standing body (the entries that bear on it: a body whose pose is held
+from outside does not judge itself, so a lead that ends must give judging back in the same tick; a decision that waits lets the assist take a
+blow back; a scenario that switches settings on for itself films a body that is not today's, which is why the scenarios set the lead's values
+and not the switch). Baseline `r4_yield_before` (09:35: the suite 310 of 311, the known `grab_pull_along_wrist`).
+
+**What a hit did to a lead** (the three scenarios at the files' values, `docs/recon/r4/clip_hits.py`; `Saved\Sweeps\r4h_a`). A blow of 60
+N*s into the chest 1.0 s into the walk took the carry's whole share (decision 20: impulse over `getup.carry_yield_ns` 60) and it came
+back over `getup.hit_back_s`; the clip ran on meanwhile, and the carry pulled the body after it, to the clip's end at 6.5 s. A shove of 60
+N*s over 0.1 s into the back of the run is felt as hits of 5 to 9 N*s one after another (the rising part of a push is hit, `FeelFrame`): the
+share went to 0.48 and came back, the run went on. A slap across the face at 4 m/s, 7.2 N*s on the head: 0.88 of the share left, the walk
+went on. Nothing ended a lead; the body flinched inside the clip's pose and never judged its balance (a clip asked for from outside).
+
+**Built, at 0** (`balance.clip_lead_yield`, `balance.clip_lead_drop_ns` 20, `balance.clip_lead_assist_off`; `DropClipLead`): a contact
+whose hit, summed as one contact is told, reaches 20 N*s ends the lead before anything else in that tick answers it: the carry's share is
+0 at once (what the hits leave of it is nothing, and it does not come back while the pull fades), the clip's pose is let go as at a lead's
+end (the feet planted where they stand, the body stood anew where it is), and the body judges its balance in the same tick, so the
+knockdowns, the flinch, the chosen step and the capture point are the body's own. A fall or a stagger while led ends the lead too. A
+lighter hit is answered inside the lead, the struck part and two links of its neighbours let go of the carry whole and back over 0.6 s
+(`getup.hit_frees_*`, as a hit in the get-up). A press or a hold took the carry in proportion before this step and still does
+(`getup.hold_force_n`, the hold chains; the lead counts as led there). The assist, let go by a scenario's console events until now, is let
+go by the controller while a clip leads with `clip_lead_assist_off` and comes back with the lead's end, anchored where the body stands:
+let go by console, a lead that a hit ended left a body with no assist to stand by. The world's help is measured in every run as before, and
+a lead's frames are now their own row, `control.authority.states.led` (with `led_bodies`): in the walk 5 body weights in the mean and 16 at
+the peak, in the run 15 to 21 and 32 (decision 246's price of the lead to within a centimetre); after a lead a hit ended, a standing body's
+assist 0.02 and nothing in the flinch, the stagger and the fall.
+
+**With the switch** (`Saved\Sweeps\r4h_files`, the same three at 0 and 1): the walk's blow ends the lead at 4.000 s, the body flinches,
+chooses a step back (the blow into the upper trunk, L2) and stands at 5.19 s, 97 cm from where it set off instead of 142; the run's shove
+ends it at 5.033 s at 22.7 N*s, the capture point 51 cm outside the support: a stagger, a fall forward from 5.53 s (the pelvis 20 cm low), lying from 6.28 s;
+the slap is answered inside the walk (the head let go of the carry, back over 0.6 s), and the walk goes on to its end as at 0. The largest
+command jump 115 and 140 N*m where the lead pulled to 217 and 244.
+
+**Checks at 0:** the console's way and the controller's way of letting the assist go give the same run at 0 for the console's scenarios
+(`*_console` in `Saved\Recon\r4\hits_code`: the hashes of `r4h_today2`); unit tests 69 of 69; the smoke tier 27 of 27; the suite 313 of 314
+with every hash of `r4_yield_before` and three new scenarios (`walk_hit_chest`, `run_push_back`, `walk_slow_slap`, which hold today's
+answer to a hit: no lead ended, no fall). `Tools\fetch-sample-anims.ps1 -Locomotion` also copies the walk's starts and stops forward, and
+the bootstrap asks for it: the suite's led walks take them.

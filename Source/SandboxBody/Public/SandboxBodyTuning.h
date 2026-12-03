@@ -401,6 +401,23 @@ struct FSandboxBalanceTuning
 	 * were running".) 0 the clip's own lean. 0..1.
 	 */
 	double ClipLeadTrunkUpright = 0.0;
+	/**
+	 * R4 after decision 248: 1, while a clip leads, the assist's springs are let go by the controller (until now a scenario's console events
+	 * set them to 0 and back), and come back as the lead ends, anchored where the body stands. (Let go by console, a lead that a hit ended
+	 * left a standing body with no assist to stand by.) 0 or 1.
+	 */
+	double ClipLeadAssistOff = 0.0;
+	/**
+	 * R4 after decision 248 (decision 245's "a hit takes the lead at once"): 1, a contact whose hit, summed as one contact is told
+	 * (FeelFrame), reaches clip_lead_drop_ns ends a lead at once: the clip's pose let go, the carry's share 0 in that tick, and the body judges
+	 * its balance again in the same tick and answers with its own muscles and states (a flinch, a stagger, a fall); a fall or a stagger while
+	 * led ends it too. A lighter hit is answered within the lead: the struck part and its neighbours are let go of the carry whole and come back
+	 * (getup.hit_frees_*), and the rest's share goes by decision 20. 0: every hit takes the share by decision 20 alone and it comes back over
+	 * getup.hit_back_s, the lead going on. A press or a hold takes the carry in proportion either way (getup.hold_*). 0 or 1.
+	 */
+	double ClipLeadYield = 0.0;
+	/** The hit of one contact that ends a lead with clip_lead_yield: a slap is answered within the walk, a blow or a shove is not. N*s. */
+	double ClipLeadDropNs = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

@@ -5,6 +5,8 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\fetch-sample-anims.ps1 [-Source <the sample's project folder>] [-Force]
 #   ... -PosePrior      also the clips the pose database is made of (Specs\pose_prior.json, "from_sample"; 240 MB)
 #   ... -Locomotion     also the run's starts, stops and loops forward (Animations\Run, M_Neutral_ and M_Relaxed_Run_(Start|Stop|Loop)_F*; decision 247)
+#                       and the walk's starts and stops forward (Animations\Walk, M_Neutral_ and M_Relaxed_Walk_(Start|Stop)_F_*), which the
+#                       suite's led walks take (Tools\bootstrap.ps1 asks for them)
 # The sample is looked for in -Source, then in the environment variable GAME_ANIMATION_SAMPLE, then in
 # Documents\Unreal Projects\GameAnimationSample. Only animation sequences are taken (M_ragdoll_*, and those -PosePrior and -Locomotion add) and their skeleton: its montages,
 # blend spaces and chooser tables pull in the rest of the sample. Safe to re-run (skips when up to date).
@@ -57,22 +59,30 @@ function Copy-PriorClips {
     Write-Output "FETCH OK: $copied clips of the pose database copied, $there were there"
 }
 
-# Decision 247: the run's clips forward, from the sample's Animations\Run, to where they are in it.
+# Decision 247: the run's clips forward, from the sample's Animations\Run, to where they are in it; and since R4's step after decision
+# 248 the walk's starts and stops forward (Animations\Walk) that the led walks of the suite (walk_hit_chest, walk_slow_slap) take,
+# which -PosePrior's wider set copied before.
 function Copy-LocomotionClips {
-    $from = Join-Path $sampleContent 'Animations\Run'
-    $to = Join-Path $destination 'Animations\Run'
-    if (-not (Test-Path $from)) { Stop-Fetch 2 "FETCH ERROR: $from was not found (Epic's Game Animation Sample; see the top of this script)" }
-    $files = @(Get-ChildItem $from -Filter '*.uasset' -File | Where-Object { $_.BaseName -match '^M_(Neutral|Relaxed)_Run_(Start|Stop|Loop)_F(_|$)' })
-    if ($files.Count -eq 0) { Stop-Fetch 2 "FETCH ERROR: no run clips forward in $from" }
-    New-Item -ItemType Directory -Force $to | Out-Null
-    $copied = 0
-    foreach ($file in $files) {
-        $target = Join-Path $to $file.Name
-        if ((Test-Path $target) -and -not $Force) { continue }
-        Copy-Item -Path $file.FullName -Destination $target -Force
-        $copied++
+    $sets = @(
+        @{ folder = 'Run'; pattern = '^M_(Neutral|Relaxed)_Run_(Start|Stop|Loop)_F(_|$)'; what = 'run' },
+        @{ folder = 'Walk'; pattern = '^M_(Neutral|Relaxed)_Walk_(Start|Stop)_F_'; what = 'walk' }
+    )
+    foreach ($set in $sets) {
+        $from = Join-Path $sampleContent "Animations\$($set.folder)"
+        $to = Join-Path $destination "Animations\$($set.folder)"
+        if (-not (Test-Path $from)) { Stop-Fetch 2 "FETCH ERROR: $from was not found (Epic's Game Animation Sample; see the top of this script)" }
+        $files = @(Get-ChildItem $from -Filter '*.uasset' -File | Where-Object { $_.BaseName -match $set.pattern })
+        if ($files.Count -eq 0) { Stop-Fetch 2 "FETCH ERROR: no $($set.what) clips forward in $from" }
+        New-Item -ItemType Directory -Force $to | Out-Null
+        $copied = 0
+        foreach ($file in $files) {
+            $target = Join-Path $to $file.Name
+            if ((Test-Path $target) -and -not $Force) { continue }
+            Copy-Item -Path $file.FullName -Destination $target -Force
+            $copied++
+        }
+        Write-Output "FETCH OK: $copied $($set.what) clips copied, $($files.Count - $copied) were there"
     }
-    Write-Output "FETCH OK: $copied run clips copied, $($files.Count - $copied) were there"
 }
 
 if ($Locomotion) { Copy-LocomotionClips }
