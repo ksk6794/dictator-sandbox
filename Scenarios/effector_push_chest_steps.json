@@ -28,6 +28,7 @@
     }
   ],
   "expect": {
+    "min_recovery_steps": 1,
     "max_energy_gain_j": 1.0,
     "max_body_penetration_cm": 2.0,
     "max_self_penetration_cm": 2.0,

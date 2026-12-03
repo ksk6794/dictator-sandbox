@@ -22,6 +22,7 @@
     {"t": 3.0, "type": "impulse", "body": "spine_04", "impulse_ns": 80, "direction": [0, 1, 0]}
   ],
   "expect": {
+    "min_recovery_steps": 1,
     "fell": false,
     "end_state": "standing",
     "max_stance_error_cm": 8.0,
