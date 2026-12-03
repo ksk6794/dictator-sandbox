@@ -4,9 +4,9 @@
 # to be downloaded by a person, from Fab or the Epic Games Launcher, as a project of its own.
 #   powershell -ExecutionPolicy Bypass -File Tools\fetch-sample-anims.ps1 [-Source <the sample's project folder>] [-Force]
 #   ... -PosePrior      also the clips the pose database is made of (Specs\pose_prior.json, "from_sample"; 240 MB)
-#   ... -Locomotion     also the run's starts, stops and loops forward (Animations\Run, M_*_Run_(Start|Stop|Loop)_F*; decision 247)
+#   ... -Locomotion     also the run's starts, stops and loops forward (Animations\Run, M_Neutral_ and M_Relaxed_Run_(Start|Stop|Loop)_F*; decision 247)
 # The sample is looked for in -Source, then in the environment variable GAME_ANIMATION_SAMPLE, then in
-# Documents\Unreal Projects\GameAnimationSample. Only animation sequences are taken (M_ragdoll_*): its montages,
+# Documents\Unreal Projects\GameAnimationSample. Only animation sequences are taken (M_ragdoll_*, and those -PosePrior and -Locomotion add) and their skeleton: its montages,
 # blend spaces and chooser tables pull in the rest of the sample. Safe to re-run (skips when up to date).
 # Exit code: 0 the clips are there, 2 the sample was not found or the copy is incomplete. The verdict is written to
 # Saved\Tools\fetch-sample-anims.json as well (Tools\bootstrap.ps1 decides by it).

@@ -2,7 +2,7 @@
 # by 1 December 2026 (Saved\Matrix\getup_seeds alone 210 GB: 709 labels of 0.3 to 0.4 GB).
 #   powershell -ExecutionPolicy Bypass -File Tools\clean-saved.ps1 [-Hours 24] [-DryRun] [-Keep "Films\l7_*,Sweeps\w8_lift"]
 # Prints CLEAN OK or CLEAN FAIL first, then how much went and how much is free; writes Saved\Tools\clean.json.
-# Exit code: 0 done (or the dry run listed), 1 something could not be removed, 2 refused (an engine process runs).
+# Exit code: 0 done (or the dry run listed), 1 something could not be removed, 2 refused (the pool did not stop or an engine process runs).
 #
 # What goes: every entry directly under Saved\Matrix, Films, Sweeps, Suites, Checks, Recon and Natural, and every label under
 # Saved\Matrix\getup_seeds, written last more than -Hours ago. What stays whatever its age: Saved\Natural\before_track (natural.ps1

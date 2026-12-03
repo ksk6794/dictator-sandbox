@@ -31,9 +31,9 @@
 #   ... -Demo -Grab                 the same for the grab (effectors.hand.grab switched on): the hands open, the right
 #                                   one reaches into the chest and its grip takes hold; the character is put back
 #                                   while it is held; the hand takes hold of the new one, pulls and lets go; then
-#                                   the desktop's kick (the F key) at the chest
+#                                   a slap with the open hand and the desktop's kick (the F key) at the chest
 #   ... -Demo -Takes                the same in three takes: the character is put back before each (the N key of
-#                                   a session; in the headset both grips held for a second), and each take is a
+#                                   a session; in the headset both fists closed and raised 10 cm or more above the eyes for a second), and each take is a
 #                                   recording of its own (Saved\Recordings\demo_takes, demo_takes_2, demo_takes_3)
 #   ... -Demo -Walk                 the way a person in the headset takes, without one or a headset: a made-up headset
 #                                   stands in (the head off the middle of its play space, the controllers by the hips);

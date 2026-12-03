@@ -32,7 +32,7 @@
 #
 # It measures on an idle machine: it refuses, and says why in its first line, while an engine process runs that it did not
 # start (another session's run, the owner's editor) or less than 18 GB of memory is free, and stops if one appears.
-# Progress goes to Saved\Bench\<label>\progress.log. Writes Saved\Bench\<label>.json (times) or Saved\Bench\<label>\hashes.json.
+# Progress goes to Saved\Bench\<label>\times\progress.log (with -Hashes, Saved\Bench\<label>\progress.log). Writes Saved\Bench\<label>.json (times) or Saved\Bench\<label>\hashes.json.
 # Exit code: 0 measured (every tool gave its result, whatever its verdict), 1 with -Hashes -Against: a hash, a verdict or a
 # run differs, 2 refused, stopped, or a tool gave no result.
 param(

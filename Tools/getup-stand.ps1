@@ -22,17 +22,17 @@
 #                               together with -PressN
 #   ... -Near 70                R10, step 5 (C33): a viewer (the player's head, a scenario's "viewer") comes to this many cm
 #                               over the floor from every fallen body's pelvis at -NearFromS 5 (it walks in over 1 s from
-#                               3 m away), stays -NearForS 8 seconds and walks away; with -Tune "behaviour.fear=1,
-#                               behaviour.stay_down=1" the body stays down or lowers itself while it is near. The stand then
+#                               3 m away), stays -NearForS 8 seconds and walks away; the body (behaviour.fear and
+#                               behaviour.stay_down, on in the files) stays down or lowers itself while it is near. The stand then
 #                               also counts the attempts begun afraid with the viewer near (C33: none), the attempts turned
 #                               back and how fast the pelvis and the head came down, and the time from the viewer gone to standing
 #   ... -CommandAtS 3           R10, step 8 in part (C39): with -Near, the console command "Sandbox.Command get_up" this many
-#                               seconds after the viewer has come; with -Tune "...,behaviour.commands=1" every body is told to get
+#                               seconds after the viewer has come: every body (behaviour.commands, on in the files) is told to get
 #                               up with the viewer near. The stand then also counts the commands answered and the time from each to
 #                               its first motion (C39: 0.2 to 1.0 s)
 #   ... -PropsFile <file.json>  a list of things with mass (a scenario's "props") put into every trial on the bare
 #                               floor: the stand among movable furniture (with -Only floor -Floor 50, and
-#                               -Tune "reactions.thing_support=1" for a body that can stand on things)
+#                               reactions.thing_support on in the files: the body can stand on things)
 #   ... -Tune "name=value,..."  tuning overrides for every run
 #   ... -TuningDir <dir>        the tuning files from this directory instead of Config\Tuning (for values -Tune cannot give,
 #                               such as a clip's path)
@@ -296,7 +296,7 @@ function New-Trial([string]$kind, [int]$number) {
     $scenario = [ordered]@{
         name       = $name
         duration_s = $DurationS
-        # R10, step 2: the stand's seed is every trial's, so that three seeds draw three ways (nothing draws yet: the same hashes).
+        # R10, step 2: the stand's seed is every trial's, so that three seeds draw three ways (a body draws only when two hands drag it, R10's struggle; otherwise the same hashes).
         seed       = $Seed
         body       = $body
         events     = $happenings

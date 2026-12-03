@@ -198,7 +198,7 @@ function Invoke-ScenarioBatch {
     # set's; jobs with console variables or a renderer still run in processes of their own. -Alone: a run that has to be
     # alone for its timing (the suite's second run of a scenario over the step limit): inside a set it waits until every
     # process of the set has ended.
-    # -TimeoutSec: the processes of a queue are ended after that long and their jobs reported lost (0: no limit; a film's); in a
+    # -TimeoutSec: the processes of a queue are ended after that long and their jobs reported lost (0: no limit); in a
     # check set or the pool, the process that holds a job past it is ended and the job reported lost.
     param([array]$Jobs, [int]$Parallel = 8, [switch]$Alone, [int]$TimeoutSec = 0)
     # A scenario at a frame rate of its own (`fixed_fps`) is a job at that rate: it goes to a queue of its own, never to the set's

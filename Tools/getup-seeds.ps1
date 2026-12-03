@@ -16,8 +16,9 @@
 #   ... -CommandAtS 3            passed on with -Near (R10, step 8 in part: get_up told with the viewer near; C39's line for each seed)
 #   ... -FurnitureRoom movable_room   passed on: the room whose table and chair the falls are placed by (movable_room: things with mass)
 #
-# Prints, for each seed: the falls that end standing, those at the first attempt, attempts a fall, and the
-# assist's mean share of body weight while getting up; then the sums. Exit code: 0 every stand met its criterion,
+# Prints first the sums over all seeds (the verdict line), R2's gate and the start of the attempts, then for each seed:
+# the falls that end standing, those at the first attempt, attempts a fall, and the assist's mean share of body weight
+# while getting up. Exit code: 0 every stand met its criterion,
 # 1 one did not, 2 a stand gave no result.
 param(
     [string]$Seeds = '1,2,3',

@@ -1,7 +1,7 @@
 # Checks what the documents point at: every markdown link and its anchor, every path in backquotes to a file of the repo, and
 # every scenario name, tuning name and script parameter a .md names in backquotes.
 #   powershell -ExecutionPolicy Bypass -File Tools\check-links.ps1 [-Paths "docs/PRD.md,CLAUDE.md"] [-SelfTest]
-# Prints LINKS OK or LINKS FAIL first, then every problem as file:line; writes Saved\Tools\links.json.
+# Prints LINKS OK, LINKS FAIL or LINKS ERROR first, then every problem as file:line; writes Saved\Tools\links.json.
 # Exit code: 0 nothing wrong, 1 problems found (or a self-test failed), 2 the check itself broke.
 #
 # What is held, and against what:

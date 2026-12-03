@@ -27,7 +27,7 @@
 #            hops less than that is a shuffle: counted for each row, judged by nothing. With 5 cm, the run's own
 #            least, one recovery step read as two wherever the other foot hopped 5 or 6 cm as the first landed
 #   held     it stayed up without a step although its capture point needed one (control.balance.step_needed_frames):
-#            the balance assist held it. Until the recovery step exists (M3 part 4) this is where a step would be.
+#            the balance assist held it. A failure in every cell (below).
 #   stood    it stayed up without a step and never needed one
 #
 # The table (owner's decision after M3 part 1), with the M2 rules for the smallest and the largest impulse:
@@ -299,7 +299,7 @@ Write-JsonFile (Join-Path $Out 'matrix.json') ([ordered]@{
 })
 
 # Table: one row per body and direction, one column per impulse. s stood, h held, S stepped (with the count),
-# F fell; ! a cell the table does not allow, ? pending the recovery step.
+# F fell; ! a cell the table does not allow (the "pending" count is always 0 since the recovery step).
 $worstStretch = ($results | ForEach-Object { $_.max_joint_stretch_cm } | Measure-Object -Maximum).Maximum
 $worstSpeed = ($results | ForEach-Object { $_.max_joint_speed_rads } | Measure-Object -Maximum).Maximum
 $verdictText = 'OK'

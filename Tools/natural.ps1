@@ -4,7 +4,7 @@
 #   ... -Label before_n2          names the output: Saved\Natural\<Label> (default 'latest')
 #   ... -Baseline before_track    prints that report's figures beside this one's
 #   ... -Tune "name=value,..."    tuning overrides for every run
-#   ... -Quick                    leaves out the stand of 150 falls on three seeds (C19, C20 and C21 from the four get-ups alone)
+#   ... -Quick                    leaves out the stand of 150 falls on three seeds (C19 and C21 from the four get-ups alone; C20 not run)
 #   ... -NoPrior                  without the pose database (Tools\pose-prior.ps1 -Build)
 #
 # The set: a stand of 62 s; blows of 30 and 80 N*s on the chest from four sides; knockdowns by a blow of 200 N*s from eight
