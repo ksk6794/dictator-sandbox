@@ -90,7 +90,7 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
   refactors (`audit_mid`), after step 17 (`audit_late`: SAME), after step 25 (`audit_mid2`: SAME), after step 34 (`audit_mid3`)
   and at the close (`audit_final`, 04:20: **SAME, 1951 of 1951, verdicts 25 of 25**); and once more after the tools' comments
   of step 48 (`audit_final2`, ended 05:20: 1950 of 1951, the one the rendered run's bones hash with its bodies hash the same, on the binary that
-  gave SAME at 04:20). The runs in between that were not SAME differed in one place
+  gave SAME at 04:20), and `audit_final3` after the tests of step 51 (06:03: the same, that one hash again). The runs in between that were not SAME differed in one place
   only, the rendered run's bones hash (below), each with every other hash and verdict the same.
 - That one: the rendered `hit_chest_200_falls` (`scenario-shot`) has the same bodies hash at every checkpoint; its bones hash
   takes one of two values, moved by a build (a comment line moved it) and between runs of one build as well (the same binary
