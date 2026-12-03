@@ -70,6 +70,8 @@ bool ASandboxEffectorRig::RemakeEffectors(FString& OutError)
 	{
 		if (!AddEffector(Hand.Key, Hand.Value, OutError))
 		{
+			// A frame of the recording holds a target of every effector: with one missing, every later frame would be read askew.
+			Recording.Reset();
 			return false;
 		}
 	}

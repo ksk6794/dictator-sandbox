@@ -130,6 +130,12 @@ void USandboxPlaySubsystem::TickWalkRoom(ASandboxPawn& Player)
 	const FBodyInstance* Chest = Character ? Character->GetBodyMesh()->GetBodyInstance(TEXT("spine_04")) : nullptr;
 	const FVector ChestAt = Chest ? Chest->GetUnrealWorldTransform().GetLocation() : FVector::ZeroVector;
 
+	if (Frame > 10 && (!Body || !RightHand))
+	{
+		// A take whose hands could not be made anew (ASandboxPawn::RemakeHandsForTake) leaves none to read.
+		Stop(TEXT("the pawn lost its hands or its body at a new take"));
+		return;
+	}
 	if (Frame == 10)
 	{
 		if (!Player.IsInHeadset() || !Rig || !Body || !RightHand || !Pelvis || !Chest)

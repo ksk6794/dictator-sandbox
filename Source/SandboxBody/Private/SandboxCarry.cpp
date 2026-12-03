@@ -276,7 +276,11 @@ FVector FSandboxCarry::ForceOn(int32 Index, const FSandboxCarrySettings& Setting
 	{
 		CommandN.X = FMath::Clamp(CommandN.X, -CapN, CapN);
 		CommandN.Y = FMath::Clamp(CommandN.Y, -CapN, CapN);
-		CommandN.Z = FMath::Clamp(CommandN.Z, -CapUpN, CapUpN);
+		// A vertical cap of 0 is none to the engine, as the multiplier in Apply gives it.
+		if (CapUpN > 0.0)
+		{
+			CommandN.Z = FMath::Clamp(CommandN.Z, -CapUpN, CapUpN);
+		}
 	}
 	return CommandN;
 }

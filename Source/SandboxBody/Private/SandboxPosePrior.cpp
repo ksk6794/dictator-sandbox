@@ -338,6 +338,12 @@ bool FSandboxPosePrior::Load(const FString& File, FString& OutError)
 	Reader << Clips;
 	int32 Count = 0;
 	Reader << Count;
+	// A count no file of this size can hold is a broken file, not an allocation to try.
+	if (Reader.IsError() || Count <= 0 || Count > Bytes.Num() / 16)
+	{
+		OutError = FString::Printf(TEXT("the pose database '%s' is broken or empty; build it again"), *File);
+		return false;
+	}
 	Poses.SetNum(Count);
 	for (FEntry& Entry : Poses)
 	{
@@ -348,7 +354,7 @@ bool FSandboxPosePrior::Load(const FString& File, FString& OutError)
 			Reader << Joint;
 		}
 	}
-	if (Reader.IsError() || Count == 0)
+	if (Reader.IsError() || Poses.ContainsByPredicate([this](const FEntry& Entry) { return !Clips.IsValidIndex(Entry.Clip); }))
 	{
 		OutError = FString::Printf(TEXT("the pose database '%s' is broken or empty; build it again"), *File);
 		return false;
