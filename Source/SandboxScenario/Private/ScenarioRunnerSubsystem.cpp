@@ -2845,11 +2845,14 @@ void UScenarioRunnerSubsystem::Finish()
 			UE_LOG(LogSandbox, Error, TEXT("Scenario '%s': %d get-up attempt(s) asked for the led get-up and were not led: %s"), *Spec.Name, NotLed, *Controller->GetGetUpView().NotLed);
 		}
 	}
+	// The hands of the run, none without a rig (the expectations below sum their counts).
+	static const TArray<TObjectPtr<USandboxEffectorComponent>> NoEffectors;
+	const TArray<TObjectPtr<USandboxEffectorComponent>>& AllEffectors = EffectorRig ? EffectorRig->GetEffectors() : NoEffectors;
 	if (Spec.Expect.EffectorGripsOnBody.IsSet())
 	{
 		const double Wanted = Spec.Expect.EffectorGripsOnBody.GetValue();
 		int32 Grips = 0;
-		for (const USandboxEffectorComponent* Effector : EffectorRig ? EffectorRig->GetEffectors() : TArray<TObjectPtr<USandboxEffectorComponent>>())
+		for (const USandboxEffectorComponent* Effector : AllEffectors)
 		{
 			Grips += Effector->GetStats().GripsOnBody;
 		}
@@ -2858,7 +2861,7 @@ void UScenarioRunnerSubsystem::Finish()
 	if (Spec.Expect.EffectorStrikes.IsSet())
 	{
 		int32 Strikes = 0;
-		for (const USandboxEffectorComponent* Effector : EffectorRig ? EffectorRig->GetEffectors() : TArray<TObjectPtr<USandboxEffectorComponent>>())
+		for (const USandboxEffectorComponent* Effector : AllEffectors)
 		{
 			Strikes += Effector->GetStats().Strikes;
 		}
@@ -2874,7 +2877,7 @@ void UScenarioRunnerSubsystem::Finish()
 		int32 Overloads = 0;
 		double StretchCm = 0.0;
 		double ForceN = 0.0;
-		for (const USandboxEffectorComponent* Effector : EffectorRig ? EffectorRig->GetEffectors() : TArray<TObjectPtr<USandboxEffectorComponent>>())
+		for (const USandboxEffectorComponent* Effector : AllEffectors)
 		{
 			Grabs += Effector->GetStats().Grabs;
 			Slips += Effector->GetStats().GrabSlips;
@@ -2887,7 +2890,7 @@ void UScenarioRunnerSubsystem::Finish()
 		{
 			const double Wanted = Spec.Expect.EffectorHandleGrabs.GetValue();
 			int32 ByHandle = 0;
-			for (const USandboxEffectorComponent* Effector : EffectorRig ? EffectorRig->GetEffectors() : TArray<TObjectPtr<USandboxEffectorComponent>>())
+			for (const USandboxEffectorComponent* Effector : AllEffectors)
 			{
 				ByHandle += Effector->GetStats().HandleGrabs;
 			}
@@ -2928,7 +2931,7 @@ void UScenarioRunnerSubsystem::Finish()
 	{
 		const double Wanted = Spec.Expect.EffectorShapeChanges.GetValue();
 		int32 Changes = 0;
-		for (const USandboxEffectorComponent* Effector : EffectorRig ? EffectorRig->GetEffectors() : TArray<TObjectPtr<USandboxEffectorComponent>>())
+		for (const USandboxEffectorComponent* Effector : AllEffectors)
 		{
 			Changes += Effector->GetStats().ShapeChanges;
 		}
@@ -2955,7 +2958,7 @@ void UScenarioRunnerSubsystem::Finish()
 		// And what the body was last told is what the hands hold of it now: a grab that the hands count and the
 		// body never heard of, or a release it never heard of, shows here.
 		int32 HeldNow = 0;
-		for (const USandboxEffectorComponent* Effector : EffectorRig ? EffectorRig->GetEffectors() : TArray<TObjectPtr<USandboxEffectorComponent>>())
+		for (const USandboxEffectorComponent* Effector : AllEffectors)
 		{
 			HeldNow += Effector && Ragdoll && Effector->IsGrabbing() && Effector->GetGrabbedComponent() == Ragdoll->GetBodyMesh() ? 1 : 0;
 		}

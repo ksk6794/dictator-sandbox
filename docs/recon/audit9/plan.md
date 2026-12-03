@@ -133,3 +133,7 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   put right (step 16).
 - 01:32 step 17: A32 (an attempt's beginning, a roll's, a clip's, the table's, in `BeginAttemptHolds`; the eased test's hit in
   `IsHitOverInState`), E26's units. Build, tests, the suite 311 the same.
+- 01:32 to 01:48 `bench.ps1 -Hashes -Label audit_late -Against audit_before` (every C++ step to 17): SAME, 1951 of 1951 runs and
+  files with the same hashes, 25 of 25 verdicts; this build gives the rendered run's bones hash of `audit_before`, `56f943c3`, as
+  well (the level of detail's frame fell where it did then).
+- 01:51 step 18: C9 in part (one list of the hands for the expectations, where each of six loops copied the rig's). Build, tests, the suite 311 the same.
