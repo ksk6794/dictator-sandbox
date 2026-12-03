@@ -12525,3 +12525,61 @@ with 311 of its hashes the same and the three scenarios of the step moved, to th
 `run_push_back` now hold the switch's answer (the lead dropped once, at 4.00 and 5.03 s; the walk stands, 97 cm carried; the run falls and
 lies), `walk_slow_slap` as it was (no lead dropped). The push matrix, the knockdowns (8 of 8) and the stand (50 of 50, seed 1) pass as before.
 Baseline `r4_yield_on`.
+
+## R4: steps every way from either foot, led through the sample's starts and stops (3 December 2026, from 10:35)
+
+Decision 245's third step after decision 266. Read first, as `CLAUDE.md` asks: `docs/pitfalls.md`, muscles, poses and the standing body; falls
+and the get-up; hands, the grab and blows (the entries that bear on it: a clip made for another skeleton is carried by each bone's turn from
+its own reference; a clip steps a foot the body stands on; a body whose pose is held from outside does not judge itself; a scenario that
+switches settings on for itself films a body that is not today's). Read in this file before it, by the mechanism's words (foot, slide, unload,
+lay, anchor): decisions 243 to 248's trials (the clip laid by the middle of its feet and by its standing foot, the clip's frame anchored to the
+foot it sets down, the clip waiting for the foot it lifts to unload, the legs placing the feet, the feet held where they came down, the lead
+to within a centimetre) and 266's. What is new below was not among them: the clip turned by the body's facing, laid by its pelvis, and the legs
+above a held foot led with it. Baseline `r4_steps_before` (10:37: the suite 313 of 314, the known `grab_pull_along_wrist`).
+
+**The clips** (`Tools\fetch-sample-anims.ps1 -Locomotion` now copies the walk's starts and stops in all ten directions by either foot, 56
+clips, the bootstrap with it; the sample's "Reface" starts, which turn the body round, are not taken). Each start and stop led alone from
+standing (`docs/recon/r4/clip_steps.py probe`, 56 probes, `Saved\Sweeps\r4s_probe`) gives its feet's and pelvis's way from the log: in a
+clip's space the character faces +y and its left is +x (LL goes +x, B -y, the diagonals both). The starts run on into a walk (2.3 to 6.9 m
+over 2.3 to 4.9 s); a step is a start left early and joined to the stop of its direction where one foot stands in both, the free foot as far
+from it and as high, the pelvis as high and as far over the standing foot, with the least way in all (`clip_steps.py join`; a join's cost
+worth 4 cm a unit, under 15). The relaxed set has left (LL), right (RL) and back besides forward; its RL turned the whole body to walk away to
+the right (a walk, not a step to the side) and its side stops travel 2 m, so to the side the neutral set's LL is taken, and to the right
+LL's mirror image (the clip read mirrored, `|mirror`: the sample's own RR from the right foot fits its stop only after 2.4 m). The chosen
+ways: 35 to 159 cm, a step or two and the stop (`docs/recon/r4/clip_steps_joins.json`).
+
+**What the lead did to them** (the lead's values as decision 248 took the walk, set by each scenario; `docs/recon/r4/steps_measure.py`,
+`steps_sum.py`: the feet's slide under load, read as `foot_slide.py` reads it up to the lead's end). Every led step stood, but every one was
+laid turned: "laid at its feet turned by 344.4 degrees". The lead turns a clip so that its pelvis faces as the body's, and the sample's
+standing pelvis is turned from the character's facing by how its feet stand: the neutral start's by 15.6 degrees (its left foot 43 cm ahead
+of the right), the relaxed walk's, which the owner took (248), by 7.7. A step to the left went 15.6 degrees off its way. And the feet slid:
+381 cm over 15 steps, one foot up to 41 cm, most of it in the first 0.3 s, as the start's blend led the body from its own stance to the
+neutral start's diagonal one.
+
+**Built, at 0 in the files** (each a value the step scenarios set by console, as the walk's `lay_by_stance` and `feet_own`):
+`balance.clip_lead_lay_facing`, a clip that begins a lead from standing turned so that its own facing (+y of the sample's root) is the body's
+(the start's facing, +y of the mesh, turned by the feet's mean turn since Start; `BodyFacing`): turned by 0.0 degrees, the steps go their way;
+`balance.clip_lead_lay_pelvis`, laid along the floor with its pelvis over the body's instead of by a foot (20 cm from where its standing foot
+would lay it); `balance.clip_lead_legs_own`, the share of how far a foot `feet_own` holds stands from where the clip has it by which its
+calf's carry target is moved too, the thigh's by half (a foot held where the body stood was dragged by its own leg, led to the clip's place).
+Over the 15 steps of that hour (`Saved\Sweeps\r4s_e`): the facing alone 381 cm, with the legs 295 (at half, 273), all three 227. Tried and
+left: the legs placing the feet (`clip_lead_foot_ik`, 291 to 560 cm), a foot held from its touch (`clip_lead_touch_mps` 0.6, 281); a longer
+start blend cannot be tried by `-Tune` (the scenario sets it at 2.9 s).
+
+**The steps as written** (`Scenarios/step_clip_*`, 15, no tier; `docs/recon/r4/clip_steps.py write --expect clip_steps_expect.json`; the
+sweep `Saved\Sweeps\r4s_g` with a checkpoint every frame): left and right from either foot, back from either foot, the four diagonals from
+either foot, and the step to the left from the left foot struck 1.0 s into it by 60 N*s into the chest from the left. All stand; the pelvis
+goes 44 to 166 cm; the body follows the clip to 1.3 cm at the pelvis and 2.1 at the feet in the mean; the feet slid 246 cm in all over the 15
+(left 92, right 154), mostly 2 to 8 cm a stretch, 12 to 24 cm at a landing near the start's join to the stop, the worst foot 32.7 cm
+(`step_clip_fwd_left_left`'s right, 12.4 of it at 4.93 s); on the toe 0 to 4% of the loaded frames; the world's mean help while led 6.2 body
+weights (decision 246's price of the near-exact lead; the walk's was 5); the largest command jump 272 N*m (decision 15's bound 439). The
+right's are the left's mirror images, and so are their figures (2.1 and 13.5 cm against 14.5 and 2.3). The struck step: the blow ends the lead
+at 4.000 s; the body, going left at 1.7 m/s, is turned into a stagger and steps on to the left three times by its own balance (a step of
+18 cm or more was asked toward the blow's way; its momentum carried it the other way) and stands at 6.91 s, 132 cm from where it set off. Today's
+body asked for the same (`clip_steps.py write --today`: its own L2 step of the same foot to where the clip first sets it down, at most 60 cm)
+stands in 12 of 14, ends in a stagger after a step to the left from the right foot (119 cm) and falls stepping ahead and to the left from the
+right foot; struck the same way, it ends in a stagger.
+
+**Checks:** unit tests 69 of 69; the smoke tier 27 of 27; `step_clip_left_hit` fails, as it must, with `balance.clip_lead_yield` 0 (no lead
+dropped); the suite 328 of 329 with every hash of `r4_steps_before` and the 15 new scenarios (11:02). Nothing is switched on: the files keep
+all three new values at 0, and no behaviour of the body's own leads by a clip yet.

@@ -686,6 +686,15 @@ into `CLAUDE.md` instead.
   the trunk comes up from lying flat, so "the trunk as the pelvis first passes 70 cm" reads 57 degrees on the clip and 63 or 80 on a
   body that follows it to 1 or 2 cm, by which side of 70.0 its pelvis is on (R2's step 8: the matcher laid the pelvis a few cm higher
   and half the L get-ups read 80). A figure taken at a threshold is as steady as the motion is where it crosses it.
+- **A clip laid by its pelvis goes off its way by its stance.** The lead turned a clip so that its pelvis faced as the body's; the sample's
+  standing pelvis is turned from the character's facing by how its feet stand (the neutral starts' by 15.6 degrees, the left foot 43 cm
+  ahead; the relaxed walk's, which the owner took, by 7.7), so every led clip went that far off its way and a step to the left went 15.6
+  degrees off (R4's steps every way, 3 December 2026). A clip's facing is +y of its root; the body's is +y of the mesh at Start turned by
+  its feet (`balance.clip_lead_lay_facing`). Read the log's "turned by" before trusting where a led clip goes.
+- **A foot held where the body stands is dragged by its own leg led elsewhere.** `clip_lead_feet_own` holds a planted foot's carry target
+  where the body's foot is; the calf and the thigh above it were still led to where the clip has them, 20 to 40 cm away when the clip's
+  stance is not the body's, and pulled the foot along the floor (the neutral starts slid a foot 14 to 25 cm in their first 0.3 s). Move a
+  held part's neighbours with it (`clip_lead_legs_own`), or the hold holds nothing.
 - **A pointer into the controller's map of clips does not live past the next clip read.** `Clips` is a `TMap`; reading another clip
   may move every one in it. The old choice of a get-up kept the pointer of its best clip while it read the others (it never showed:
   every hash is the same with it found again by its path, R2's step 8). Keep a clip's key, and find it again after any read.

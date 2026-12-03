@@ -1,0 +1,688 @@
+{
+ "left_left": {
+  "cost": 13.0,
+  "leave_s": 0.5,
+  "from_s": 1.1,
+  "down": "L",
+  "along_cm": 49.1,
+  "gap_cm": [
+   2.5,
+   3.9
+  ],
+  "up_cm": 1.6,
+  "pelvis_cm": -1.9,
+  "rest_cm": 27.1,
+  "way_cm": 76.2,
+  "score": 128.2,
+  "start": "M_Neutral_Walk_Start_LL_Lfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     41.8,
+     -8.3
+    ],
+    "R": [
+     143.8,
+     10.7
+    ]
+   },
+   "length_s": 2.7,
+   "pelvis_way_cm": [
+    431.4,
+    -2.2
+   ],
+   "left_way_cm": [
+    395.8,
+    -6.8
+   ],
+   "right_way_cm": [
+    458.4,
+    6.8
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.1,
+    "R": 0.3
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_LL_Rfoot",
+  "stop_length_s": 5.7
+ },
+ "left_right": {
+  "cost": 13.4,
+  "leave_s": 0.7,
+  "from_s": 1.4,
+  "down": "R",
+  "along_cm": 87.7,
+  "gap_cm": [
+   2.2,
+   -2.5
+  ],
+  "up_cm": -0.9,
+  "pelvis_cm": 0.5,
+  "rest_cm": 4.3,
+  "way_cm": 92.0,
+  "score": 145.6,
+  "start": "M_Neutral_Walk_Start_LL_Rfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     4.6,
+     -9.1
+    ],
+    "R": [
+     106.7,
+     12.1
+    ]
+   },
+   "length_s": 2.5,
+   "pelvis_way_cm": [
+    397.4,
+    -3.2
+   ],
+   "left_way_cm": [
+    358.6,
+    -5.2
+   ],
+   "right_way_cm": [
+    424.5,
+    6.8
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.1,
+    "R": 0.2
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_LL_Rfoot",
+  "stop_length_s": 5.7
+ },
+ "right_left": {
+  "cost": 13.4,
+  "leave_s": 0.7,
+  "from_s": 1.4,
+  "down": "L",
+  "along_cm": 87.7,
+  "gap_cm": [
+   -2.2,
+   -2.5
+  ],
+  "up_cm": -0.9,
+  "pelvis_cm": 0.5,
+  "rest_cm": 4.3,
+  "way_cm": 92.0,
+  "score": 145.6,
+  "start": "M_Neutral_Walk_Start_LL_Rfoot|mirror",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -106.7,
+     12.1
+    ],
+    "R": [
+     -4.6,
+     -9.1
+    ]
+   },
+   "length_s": 2.5,
+   "pelvis_way_cm": [
+    -397.4,
+    -3.2
+   ],
+   "left_way_cm": [
+    -424.5,
+    6.8
+   ],
+   "right_way_cm": [
+    -358.6,
+    -5.2
+   ],
+   "first_moves": "R",
+   "first_move_s": {
+    "L": 0.2,
+    "R": 0.1
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_LL_Rfoot|mirror",
+  "stop_length_s": 5.7
+ },
+ "right_right": {
+  "cost": 13.0,
+  "leave_s": 0.5,
+  "from_s": 1.1,
+  "down": "R",
+  "along_cm": 49.1,
+  "gap_cm": [
+   -2.5,
+   3.9
+  ],
+  "up_cm": 1.6,
+  "pelvis_cm": -1.9,
+  "rest_cm": 27.1,
+  "way_cm": 76.2,
+  "score": 128.2,
+  "start": "M_Neutral_Walk_Start_LL_Lfoot|mirror",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -143.8,
+     10.7
+    ],
+    "R": [
+     -41.8,
+     -8.3
+    ]
+   },
+   "length_s": 2.7,
+   "pelvis_way_cm": [
+    -431.4,
+    -2.2
+   ],
+   "left_way_cm": [
+    -458.4,
+    6.8
+   ],
+   "right_way_cm": [
+    -395.8,
+    -6.8
+   ],
+   "first_moves": "R",
+   "first_move_s": {
+    "L": 0.3,
+    "R": 0.1
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_LL_Rfoot|mirror",
+  "stop_length_s": 5.7
+ },
+ "back_left": {
+  "cost": 11.6,
+  "leave_s": 0.3,
+  "from_s": 1.35,
+  "down": "R",
+  "along_cm": 23.2,
+  "gap_cm": [
+   4.1,
+   -5.1
+  ],
+  "up_cm": 0.9,
+  "pelvis_cm": -0.5,
+  "rest_cm": 11.4,
+  "way_cm": 34.6,
+  "score": 81.0,
+  "start": "M_Neutral_Walk_Start_B_Lfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -10.9,
+     -109.2
+    ],
+    "R": [
+     2.9,
+     -142.5
+    ]
+   },
+   "length_s": 2.85,
+   "pelvis_way_cm": [
+    2.5,
+    -379.5
+   ],
+   "left_way_cm": [
+    -5.7,
+    -397.9
+   ],
+   "right_way_cm": [
+    6.6,
+    -380.0
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.15,
+    "R": 0.4
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_B_Lfoot",
+  "stop_length_s": 2.8
+ },
+ "back_right": {
+  "cost": 9.6,
+  "leave_s": 0.55,
+  "from_s": 1.25,
+  "down": "R",
+  "along_cm": 51.5,
+  "gap_cm": [
+   0.4,
+   2.0
+  ],
+  "up_cm": -0.3,
+  "pelvis_cm": -0.6,
+  "rest_cm": 23.5,
+  "way_cm": 75.0,
+  "score": 113.4,
+  "start": "M_Neutral_Walk_Start_B_Rfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -11.3,
+     -162.4
+    ],
+    "R": [
+     6.9,
+     -39.7
+    ]
+   },
+   "length_s": 4.25,
+   "pelvis_way_cm": [
+    -0.9,
+    -577.0
+   ],
+   "left_way_cm": [
+    -8.2,
+    -589.7
+   ],
+   "right_way_cm": [
+    3.4,
+    -578.2
+   ],
+   "first_moves": "R",
+   "first_move_s": {
+    "L": 0.4,
+    "R": 0.1
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_B_Lfoot",
+  "stop_length_s": 2.8
+ },
+ "fwd_left_left": {
+  "cost": 10.5,
+  "leave_s": 0.65,
+  "from_s": 0.95,
+  "down": "L",
+  "along_cm": 84.9,
+  "gap_cm": [
+   -4.5,
+   -2.4
+  ],
+  "up_cm": 3.2,
+  "pelvis_cm": -0.6,
+  "rest_cm": 23.7,
+  "way_cm": 108.6,
+  "score": 150.6,
+  "start": "M_Neutral_Walk_Start_FL_Lfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     40.9,
+     31.0
+    ],
+    "R": [
+     131.4,
+     153.7
+    ]
+   },
+   "length_s": 3.1,
+   "pelvis_way_cm": [
+    387.8,
+    393.1
+   ],
+   "left_way_cm": [
+    372.1,
+    358.7
+   ],
+   "right_way_cm": [
+    401.4,
+    421.2
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.15,
+    "R": 0.25
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_FL_Rfoot",
+  "stop_length_s": 4.7
+ },
+ "fwd_left_right": {
+  "cost": 9.6,
+  "leave_s": 0.75,
+  "from_s": 1.15,
+  "down": "R",
+  "along_cm": 108.8,
+  "gap_cm": [
+   -3.7,
+   -2.0
+  ],
+  "up_cm": 1.0,
+  "pelvis_cm": -0.2,
+  "rest_cm": 49.8,
+  "way_cm": 158.6,
+  "score": 197.0,
+  "start": "M_Neutral_Walk_Start_FL_Rfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -1.3,
+     -7.4
+    ],
+    "R": [
+     99.5,
+     115.2
+    ]
+   },
+   "length_s": 2.8,
+   "pelvis_way_cm": [
+    348.5,
+    353.0
+   ],
+   "left_way_cm": [
+    324.1,
+    316.4
+   ],
+   "right_way_cm": [
+    362.8,
+    384.1
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.1,
+    "R": 0.15
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_FL_Lfoot",
+  "stop_length_s": 4.7
+ },
+ "fwd_right_left": {
+  "cost": 11.3,
+  "leave_s": 0.45,
+  "from_s": 0.9,
+  "down": "R",
+  "along_cm": 47.1,
+  "gap_cm": [
+   0.6,
+   -2.7
+  ],
+  "up_cm": 2.3,
+  "pelvis_cm": 1.0,
+  "rest_cm": 88.5,
+  "way_cm": 135.6,
+  "score": 180.8,
+  "start": "M_Neutral_Walk_Start_FR_Lfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -93.0,
+     61.4
+    ],
+    "R": [
+     -1.0,
+     18.3
+    ]
+   },
+   "length_s": 3.25,
+   "pelvis_way_cm": [
+    -415.5,
+    407.6
+   ],
+   "left_way_cm": [
+    -421.3,
+    386.5
+   ],
+   "right_way_cm": [
+    -407.3,
+    417.5
+   ],
+   "first_moves": "R",
+   "first_move_s": {
+    "L": 0.2,
+    "R": 0.1
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_FR_Rfoot",
+  "stop_length_s": 5.1
+ },
+ "fwd_right_right": {
+  "cost": 10.9,
+  "leave_s": 0.8,
+  "from_s": 1.2,
+  "down": "R",
+  "along_cm": 99.4,
+  "gap_cm": [
+   -0.8,
+   -2.4
+  ],
+  "up_cm": 1.0,
+  "pelvis_cm": 0.2,
+  "rest_cm": 25.5,
+  "way_cm": 124.9,
+  "score": 168.5,
+  "start": "M_Neutral_Walk_Start_FR_Rfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -5.8,
+     -6.8
+    ],
+    "R": [
+     -62.3,
+     92.5
+    ]
+   },
+   "length_s": 2.75,
+   "pelvis_way_cm": [
+    -335.6,
+    330.9
+   ],
+   "left_way_cm": [
+    -336.7,
+    302.8
+   ],
+   "right_way_cm": [
+    -327.8,
+    343.5
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.1,
+    "R": 0.15
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_FR_Lfoot",
+  "stop_length_s": 5.65
+ },
+ "back_left_left": {
+  "cost": 9.8,
+  "leave_s": 1.05,
+  "from_s": 1.3,
+  "down": "R",
+  "along_cm": 117.4,
+  "gap_cm": [
+   -2.0,
+   -5.2
+  ],
+  "up_cm": -0.4,
+  "pelvis_cm": 0.3,
+  "rest_cm": 13.6,
+  "way_cm": 131.0,
+  "score": 170.2,
+  "start": "M_Neutral_Walk_Start_BL_Lfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     46.2,
+     -70.1
+    ],
+    "R": [
+     84.8,
+     -66.9
+    ]
+   },
+   "length_s": 3.1,
+   "pelvis_way_cm": [
+    290.9,
+    -286.9
+   ],
+   "left_way_cm": [
+    279.9,
+    -305.2
+   ],
+   "right_way_cm": [
+    287.7,
+    -278.6
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.1,
+    "R": 0.5
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_BL_Lfoot",
+  "stop_length_s": 5.6
+ },
+ "back_left_right": {
+  "cost": 10.8,
+  "leave_s": 0.8,
+  "from_s": 1.3,
+  "down": "R",
+  "along_cm": 82.2,
+  "gap_cm": [
+   -3.1,
+   -4.4
+  ],
+  "up_cm": 0.9,
+  "pelvis_cm": 0.2,
+  "rest_cm": 13.6,
+  "way_cm": 95.8,
+  "score": 139.0,
+  "start": "M_Neutral_Walk_Start_BL_Rfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     0.4,
+     -19.0
+    ],
+    "R": [
+     59.4,
+     -41.8
+    ]
+   },
+   "length_s": 2.7,
+   "pelvis_way_cm": [
+    252.4,
+    -248.4
+   ],
+   "left_way_cm": [
+    232.7,
+    -249.3
+   ],
+   "right_way_cm": [
+    259.5,
+    -238.8
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.1,
+    "R": 0.2
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_BL_Lfoot",
+  "stop_length_s": 5.6
+ },
+ "back_right_left": {
+  "cost": 13.5,
+  "leave_s": 0.8,
+  "from_s": 1.7,
+  "down": "L",
+  "along_cm": 85.0,
+  "gap_cm": [
+   0.9,
+   1.5
+  ],
+  "up_cm": 3.1,
+  "pelvis_cm": 0.5,
+  "rest_cm": 2.5,
+  "way_cm": 87.5,
+  "score": 141.5,
+  "start": "M_Neutral_Walk_Start_BR_Lfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -73.9,
+     -84.9
+    ],
+    "R": [
+     -3.5,
+     6.6
+    ]
+   },
+   "length_s": 3.3,
+   "pelvis_way_cm": [
+    -311.0,
+    -309.0
+   ],
+   "left_way_cm": [
+    -327.7,
+    -349.5
+   ],
+   "right_way_cm": [
+    -294.2,
+    -278.7
+   ],
+   "first_moves": "R",
+   "first_move_s": {
+    "L": 0.2,
+    "R": 0.1
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_BR_Lfoot",
+  "stop_length_s": 5.25
+ },
+ "back_right_right": {
+  "cost": 13.1,
+  "leave_s": 0.6,
+  "from_s": 1.35,
+  "down": "R",
+  "along_cm": 56.1,
+  "gap_cm": [
+   -3.5,
+   -4.9
+  ],
+  "up_cm": 1.7,
+  "pelvis_cm": -0.4,
+  "rest_cm": 8.1,
+  "way_cm": 64.2,
+  "score": 116.6,
+  "start": "M_Neutral_Walk_Start_BR_Rfoot",
+  "start_says": {
+   "first_step_cm": {
+    "L": [
+     -5.7,
+     -12.8
+    ],
+    "R": [
+     -24.1,
+     -9.6
+    ]
+   },
+   "length_s": 2.55,
+   "pelvis_way_cm": [
+    -235.1,
+    -233.3
+   ],
+   "left_way_cm": [
+    -248.1,
+    -267.4
+   ],
+   "right_way_cm": [
+    -220.2,
+    -198.9
+   ],
+   "first_moves": "L",
+   "first_move_s": {
+    "L": 0.1,
+    "R": 0.15
+   }
+  },
+  "stop": "M_Neutral_Walk_Stop_BR_Lfoot",
+  "stop_length_s": 5.25
+ }
+}

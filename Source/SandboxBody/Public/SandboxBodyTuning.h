@@ -418,6 +418,26 @@ struct FSandboxBalanceTuning
 	double ClipLeadYield = 0.0;
 	/** The hit of one contact that ends a lead with clip_lead_yield: a slap is answered within the walk, a blow or a shove is not. N*s. */
 	double ClipLeadDropNs = 0.0;
+	/**
+	 * R4's steps every way (decision 245): 1, a clip that begins a lead from standing is turned about the vertical so that its own facing (+y
+	 * of the sample's root) is the body's (the start's facing, +y of the mesh, turned by the feet's mean turn since Start); 0 so that its
+	 * pelvis faces as the body's (the sample's stances turn the pelvis from the facing: the relaxed walk's 7.7 degrees, the neutral set's
+	 * 15.6, which turned a step to the left 15.6 degrees off its way). 0 or 1.
+	 */
+	double ClipLeadLayFacing = 0.0;
+	/**
+	 * R4's steps every way: 1, a clip that begins a lead from standing is laid along the floor so that its pelvis is over the body's (the
+	 * feet the clip has down stay where the body's stand, clip_lead_feet_own); 0 by its feet (clip_lead_lay_by_stance). The neutral set's
+	 * starts stand with the feet 43 cm apart on a diagonal: laid by a foot, the pelvis was pulled 20 cm in the start's blend and dragged the
+	 * loaded feet. 0 or 1.
+	 */
+	double ClipLeadLayPelvis = 0.0;
+	/**
+	 * R4's steps every way: with clip_lead_feet_own, the share of how far a held foot stands from where the clip has it (along the floor)
+	 * by which its calf's carry target is moved too, the thigh's by half of it; 0 the leg led to the clip's place over a foot held elsewhere
+	 * (it dragged the foot: the neutral starts' stance is 43 cm on a diagonal, the body's side by side). 0..1.
+	 */
+	double ClipLeadLegsOwn = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

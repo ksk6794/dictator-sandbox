@@ -5,8 +5,9 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\fetch-sample-anims.ps1 [-Source <the sample's project folder>] [-Force]
 #   ... -PosePrior      also the clips the pose database is made of (Specs\pose_prior.json, "from_sample"; 240 MB)
 #   ... -Locomotion     also the run's starts, stops and loops forward (Animations\Run, M_Neutral_ and M_Relaxed_Run_(Start|Stop|Loop)_F*; decision 247)
-#                       and the walk's starts and stops forward (Animations\Walk, M_Neutral_ and M_Relaxed_Walk_(Start|Stop)_F_*), which the
-#                       suite's led walks take (Tools\bootstrap.ps1 asks for them)
+#                       and the walk's starts and stops in every direction the sample has, by either foot (Animations\Walk, M_Neutral_ and
+#                       M_Relaxed_Walk_(Start|Stop)_<F|FL|FR|LL|LR|RL|RR|B|BL|BR>_<L|R>foot; the relaxed set has F, B, LL and RL only), which the
+#                       suite's led walks and steps take (Tools\bootstrap.ps1 asks for them)
 # The sample is looked for in -Source, then in the environment variable GAME_ANIMATION_SAMPLE, then in
 # Documents\Unreal Projects\GameAnimationSample. Only animation sequences are taken (M_ragdoll_*, and those -PosePrior and -Locomotion add) and their skeleton: its montages,
 # blend spaces and chooser tables pull in the rest of the sample. Safe to re-run (skips when up to date).
@@ -60,19 +61,22 @@ function Copy-PriorClips {
 }
 
 # Decision 247: the run's clips forward, from the sample's Animations\Run, to where they are in it; and since R4's step after decision
-# 248 the walk's starts and stops forward (Animations\Walk) that the led walks of the suite (walk_hit_chest, walk_slow_slap) take,
-# which -PosePrior's wider set copied before.
+# 248 the walk's starts and stops (Animations\Walk) that the led walks of the suite (walk_hit_chest, walk_slow_slap) take, which
+# -PosePrior's wider set copied before; since R4's steps every way (decision 245) in all ten directions by either foot (the sample's
+# "Reface" starts, which turn the body round as they go, are not taken).
 function Copy-LocomotionClips {
     $sets = @(
         @{ folder = 'Run'; pattern = '^M_(Neutral|Relaxed)_Run_(Start|Stop|Loop)_F(_|$)'; what = 'run' },
-        @{ folder = 'Walk'; pattern = '^M_(Neutral|Relaxed)_Walk_(Start|Stop)_F_'; what = 'walk' }
+        @{ folder = 'Walk'; pattern = '^M_(Neutral|Relaxed)_Walk_(Start|Stop)_(F|FL|FR|LL|LR|RL|RR|B|BL|BR)_(L|R)foot$'; what = 'walk'; expected = 56 }
     )
     foreach ($set in $sets) {
         $from = Join-Path $sampleContent "Animations\$($set.folder)"
         $to = Join-Path $destination "Animations\$($set.folder)"
         if (-not (Test-Path $from)) { Stop-Fetch 2 "FETCH ERROR: $from was not found (Epic's Game Animation Sample; see the top of this script)" }
         $files = @(Get-ChildItem $from -Filter '*.uasset' -File | Where-Object { $_.BaseName -match $set.pattern })
-        if ($files.Count -eq 0) { Stop-Fetch 2 "FETCH ERROR: no $($set.what) clips forward in $from" }
+        if ($files.Count -eq 0) { Stop-Fetch 2 "FETCH ERROR: no $($set.what) clips in $from" }
+        # (The walk's: 40 neutral starts and stops, ten directions by either foot, and 16 relaxed, four directions.)
+        if ($set.expected -and $files.Count -ne $set.expected) { Stop-Fetch 2 "FETCH ERROR: $($files.Count) $($set.what) clips in $from, $($set.expected) were expected" }
         New-Item -ItemType Directory -Force $to | Out-Null
         $copied = 0
         foreach ($file in $files) {

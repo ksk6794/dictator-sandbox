@@ -1,0 +1,92 @@
+{
+  "name": "step_clip_back_right_right",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Binding.Eyebrows_M_Fine_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Binding.Hair_S_HairLoss_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "camera": {
+    "location_cm": [
+      300,
+      -40,
+      110
+    ],
+    "look_at_cm": [
+      0,
+      -10,
+      70
+    ]
+  },
+  "events": [
+    {
+      "t": 2.9,
+      "type": "console",
+      "command": "Sandbox.Tune getup.carry_n_per_m_per_kg=8000,getup.carry_nm_per_rad_per_kg=80,getup.carry_max_weights=12,getup.carry_max_up_weights=2,getup.carry_max_nm_per_kg=80,getup.carry_damping_s=0.1,balance.clip_lead_scale=0,balance.clip_lead_lay_by_stance=1,balance.clip_lead_feet_own=1,balance.clip_lead_start_blend_s=0.4,balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1,muscles.legs.pose_velocity_share=1,balance.clip_lead_assist_off=1,balance.clip_lead_lay_facing=1,balance.clip_lead_lay_pelvis=1,balance.clip_lead_legs_own=1,balance.clip_lead_trunk_upright=0.6"
+    },
+    {
+      "t": 3.0,
+      "type": "clip_pose",
+      "clip": "/Game/Characters/UEFN_Mannequin/Animations/Walk/M_Neutral_Walk_Start_BR_Rfoot",
+      "time_s": 0.0,
+      "rate": 1.0,
+      "lead": 1,
+      "then": {
+        "clip": "/Game/Characters/UEFN_Mannequin/Animations/Walk/M_Neutral_Walk_Stop_BR_Lfoot",
+        "leave_s": 0.6,
+        "from_s": 1.35
+      },
+      "release_at_end": true
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "hit_events": 0,
+    "max_joint_stretch_cm": 2.0,
+    "max_joint_speed_rads": 45.0,
+    "max_joint_limit_violation_deg": 3.0,
+    "measures": {
+      "control.authority.states.led.seconds": {
+        "min": 4.18,
+        "max": 5.66
+      },
+      "control.clip_lead_drops": {
+        "min": 0,
+        "max": 0
+      },
+      "metrics.max_pelvis_drift_cm": {
+        "min": 51,
+        "max": 95
+      },
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      }
+    }
+  },
+  "comment": "R4 (decision 245, steps every way from either foot): a standing body led through the sample's M_Neutral_Walk_Start_BR_Rfoot, joined at 0.60 s to M_Neutral_Walk_Stop_BR_Lfoot from 1.35 s: a step or two back right from the right foot and the feet brought together, led as decision 248 took the walk (the lead's values set here; nothing of it is on in the files). docs/recon/r4/clip_steps.py."
+}

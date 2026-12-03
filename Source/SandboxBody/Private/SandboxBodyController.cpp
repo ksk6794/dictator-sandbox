@@ -2052,6 +2052,17 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 				const FVector ClipWay = ClipTurn.RotateVector(Axes[Flat]);
 				Yaw = FMath::Atan2(BodyWay.Y, BodyWay.X) - FMath::Atan2(ClipWay.Y, ClipWay.X);
 			}
+			// R4's steps every way (balance.clip_lead_lay_facing): turned so that the clip's own facing, +y of the sample's root, is the body's,
+			// not its pelvis onto the body's (the sample's stances turn the pelvis from the facing: the neutral set's by 15.6 degrees, which sent
+			// a step to the left 15.6 degrees off its way).
+			if (Tuning.Balance.ClipLeadLayFacing > 0.5)
+			{
+				const double ByPelvisDeg = FMath::RadiansToDegrees(Yaw);
+				const FVector Facing = BodyFacing();
+				Yaw = FMath::Atan2(Facing.Y, Facing.X) - FMath::Atan2(1.0, 0.0);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is turned by the body's facing, %.1f degrees (by the pelvis it would be %.1f)"),
+					FMath::RadiansToDegrees(Yaw), ByPelvisDeg);
+			}
 			const FQuat Turn(FVector::UpVector, Yaw);
 			const FVector BodyMiddle = 0.5 * (BodyAt[0] + BodyAt[1]);
 			const FVector ClipMiddle = Turn.RotateVector(0.5 * (ClipAt[0] + ClipAt[1]));
@@ -2073,6 +2084,17 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 				Shift = FVector(BodyAt[Stance].X - ClipStance.X, BodyAt[Stance].Y - ClipStance.Y, Shift.Z);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is laid by its %s foot, which stands (the other moves %.1f cm in its first 0.3 s)"),
 					Stance == 0 ? TEXT("left") : TEXT("right"), Moves[1 - Stance]);
+			}
+			// R4's steps every way (balance.clip_lead_lay_pelvis): along the floor by the pelvis, the clip's over the body's; the height as before.
+			// (The feet the clip has down stay where the body's stand, clip_lead_feet_own.)
+			if (Tuning.Balance.ClipLeadLayPelvis > 0.5 && bPelvisReached)
+			{
+				const FVector BodyPelvisAt = BodyPelvis->GetUnrealWorldTransform().GetLocation();
+				const FVector ClipPelvisAt = Turn.RotateVector(ClipPelvis.GetLocation() * Scale);
+				const FVector ByFeet = Shift;
+				Shift = FVector(BodyPelvisAt.X - ClipPelvisAt.X, BodyPelvisAt.Y - ClipPelvisAt.Y, Shift.Z);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is laid by its pelvis, %.1f cm along the floor from where its feet would lay it"),
+					FVector::Dist2D(Shift, ByFeet));
 			}
 			ClipLead.bActive = true;
 			ClipLead.Path = ClipHold.Path;
@@ -2418,6 +2440,37 @@ FQuat USandboxBodyController::ClipLeadUpright() const
 	}
 	const FVector Across = ClipLead.Frame.GetRotation().RotateVector(FVector::XAxisVector);
 	return FQuat(Across, Tuning.Balance.ClipLeadTrunkUpright * Lean);
+}
+
+FVector USandboxBodyController::BodyFacing() const
+{
+	// Each foot's turn about the vertical since Start, as the support frame takes it (each later foot on the first one's side of the seam),
+	// read from the feet's bodies, not the assist's targets: a lead lets the assist go.
+	double YawSum = 0.0;
+	double FirstYaw = 0.0;
+	int32 Feet = 0;
+	for (const FAssist& Assist : Assists)
+	{
+		const FBodyInstance* Foot = Assist.Slot == EAssistSlot::Feet ? Mesh->GetBodyInstance(FootBoneName[Assist.Side]) : nullptr;
+		if (!Foot || !Foot->IsValidBodyInstance())
+		{
+			continue;
+		}
+		FQuat Tilt;
+		FQuat Twist;
+		(Foot->GetUnrealWorldTransform().GetRotation() * Assist.StartRotation.Inverse()).ToSwingTwist(FVector::UpVector, Tilt, Twist);
+		const double Yaw = Twist.GetTwistAngle(FVector::UpVector);
+		if (Feet == 0)
+		{
+			FirstYaw = Yaw;
+		}
+		YawSum += FSandboxBodyProbe::OnSideOf(Yaw, FirstYaw);
+		++Feet;
+	}
+	const FQuat Turned = FQuat(FVector::UpVector, Feet > 0 ? YawSum / Feet : 0.0) * StartSpace.GetRotation();
+	FVector Facing = Turned.RotateVector(FVector::YAxisVector);
+	Facing.Z = 0.0;
+	return Facing.GetSafeNormal(UE_SMALL_NUMBER, FVector::YAxisVector);
 }
 
 double USandboxBodyController::ClipLeadPace(double DeltaTime)
@@ -6767,6 +6820,23 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			PelvisGoal.SetLocation(PelvisGoal.GetLocation() * ClipLead.Scale);
 			PelvisGoal = PelvisGoal * ClipLead.Frame;
 		}
+		// R4's steps every way (balance.clip_lead_legs_own): how far, along the floor, each foot that feet_own holds stands from where the clip
+		// has it; its calf's and thigh's targets go that way too (a foot held while the leg above it was led to the clip's place was dragged
+		// by its own leg: the neutral starts' stance is 43 cm on a diagonal, the body's side by side).
+		FVector LegsOwn[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		if (Tuning.Balance.ClipLeadLegsOwn > 0.0 && Tuning.Balance.ClipLeadFeetOwn > 0.5)
+		{
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				FTransform ClipFoot;
+				if (ClipLead.bOwnHeld[Side] && Clip->ReachedBodyAt(Side == 0 ? Tuning.Rig.FootLeft : Tuning.Rig.FootRight, ClipHold.TimeS, ClipFoot))
+				{
+					const FVector ClipAt = ClipLead.Frame.TransformPosition(ClipFoot.GetLocation() * ClipLead.Scale);
+					const FVector Hold = ClipLead.FootHold[Side].GetLocation();
+					LegsOwn[Side] = FVector(Hold.X - ClipAt.X, Hold.Y - ClipAt.Y, 0.0) * Tuning.Balance.ClipLeadLegsOwn;
+				}
+			}
+		}
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{
 			FTransform InClip;
@@ -6774,6 +6844,19 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			{
 				InClip.SetLocation(InClip.GetLocation() * ClipLead.Scale);
 				FTransform Goal = InClip * ClipLead.Frame;
+				if (!LegsOwn[0].IsZero() || !LegsOwn[1].IsZero())
+				{
+					const FString Bone = Carry.BoneAt(Index).ToString();
+					for (int32 Side = 0; Side < 2; ++Side)
+					{
+						if (Bone.EndsWith(Side == 0 ? TEXT("_l") : TEXT("_r")))
+						{
+							// (The calf whole, the thigh half: it hangs from the pelvis, which the clip leads.)
+							const double Share = Bone.StartsWith(TEXT("calf_")) ? 1.0 : Bone.StartsWith(TEXT("thigh_")) ? 0.5 : 0.0;
+							Goal.AddToTranslation(LegsOwn[Side] * Share);
+						}
+					}
+				}
 				if (bUpright)
 				{
 					const FString Bone = Carry.BoneAt(Index).ToString();

@@ -1680,6 +1680,11 @@ private:
 	 * trunk away at its time now; identity without a lead or at 0.
 	 */
 	FQuat ClipLeadUpright() const;
+	/**
+	 * R4's steps every way (balance.clip_lead_lay_facing): the way the body faces, level and of length 1, in the world: the start's facing (+y of
+	 * the mesh, as the character stands at Start) turned about the vertical by the feet's mean turn since Start.
+	 */
+	FVector BodyFacing() const;
 	/** Decision 244's trial: 0 while a leading clip waits for the foot it lifts next to unload (balance.clip_lead_unload_share), else 1; moves the shift. */
 	double ClipLeadPace(double DeltaTime);
 	FClipLead ClipLead;

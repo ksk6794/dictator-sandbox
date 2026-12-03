@@ -29,8 +29,9 @@ hold on the pelvis stays a lasting part of the body, and steps come from recorde
 through the sample's walking clips by the get-up's carry, its look taken by the owner (248), each scenario setting the lead itself;
 a hit or a shove during a walk gives the body to physics at once, on by the owner's yes (266, `balance.clip_lead_yield`); next by 245:
 steps every way from either foot, then stumbles. Behind switches at 0 and waiting for the scenarios they
-flip: a person's relaxed arms and neck (232) and a body led by a pull (233). The suite 313 of 314 (`grab_pull_along_wrist` fails on
-purpose until R4), 69 unit tests.
+flip: a person's relaxed arms and neck (232) and a body led by a pull (233). Steps every way from either foot led through the
+sample's starts and stops built (`step_clip_*`, three lay values at 0), waiting for the owner's look. The suite 328 of 329
+(`grab_pull_along_wrist` fails on purpose until R4), 69 unit tests.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
