@@ -12458,3 +12458,11 @@ A change that moved a hash was to be taken back whole; none did. The plan, its j
   kick table that fails since decision 238; thresholds without a tuning name; the baselines' names; the event guard idle since
   decision 215; seven faults of the MetaHuman, head and hair scripts (a build that cannot run empties the grooms first; steps
   that report ok after a failure), not edited because the pipeline was not run.
+- **After the close (04:30 to 06:31):** every other document held against the code by fresh readers, each finding checked before a
+  word changed (the rule of authority, the scorecard's readings, the commands table, the milestones, the fast checks' as-built
+  paragraph, the formats of scenarios and specs, the pitfalls, the tuning reference, the head's procedure, the scripts' comments),
+  and the night's own documents' diff read again by two readers (thirteen of its claims put right). Then what can fail: five unit
+  tests that could pass over a defect now check it; three scenarios named for steps ask for one; `knockdowns.ps1 -ByHand` excuses
+  only the fall's own checks and `bench.ps1 -Against` no longer says SAME for a tool the other battery never ran. Every hash as
+  before (`audit_final2` to `audit_final4`: 1950 of 1951, the one the rendered run's bones hash, which flips between runs of one
+  binary too). For the owner besides: the scenarios' loose bounds and the tools' verdicts that still pass on empty or partial inputs.
