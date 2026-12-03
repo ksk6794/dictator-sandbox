@@ -1,13 +1,14 @@
 # Dresses a MetaHuman in a wardrobe item and colours it (FR-68; no network, the build is local):
 #   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70W -DressDefault -Quality HIGH
+#                 (-DressDefault: dress a character the scenarios use, SandboxNPC, SandboxNPC70 or SandboxNPC70W; refused without it)
 #   ... -Name SandboxNPC70U -From SandboxNPC70 -Steps copy,dress,build     a trial on a copy, the default left alone
 #   ... -Name SandboxNPC70W -ColorOnly                                      set the clothes' colour again (after any build)
 #   ... -Quality HIGH             the build step's quality (MEDIUM by default; SandboxNPC70W, today's character, is built at HIGH)
 #   (and the colour of its grooms, the brows and the hair: -GroomScalars, set on the material instances under
 #   /Game/MetaHumans/<Name>/Grooms, by a part of their name: the brows dark, the hair silver grey after the owner's photo)
-#   ... -Name SandboxNPC70W -From SandboxNPC70 -Steps dress -Slot Eyebrows -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_M_Fine.WI_Eyebrows_M_Fine'
+#   ... -Name SandboxNPC70W -From SandboxNPC70 -Steps dress -DressDefault -Slot Eyebrows -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_M_Fine.WI_Eyebrows_M_Fine'
 #                                                                           hair brows (then Tools\metahuman.ps1 -Steps build -Quality HIGH and -ColorOnly)
-#   ... -Slot Hair -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Hair/WI_Hair_S_HairLoss.WI_Hair_S_HairLoss'   the hair, the same way
+#   ... -DressDefault -Slot Hair -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Hair/WI_Hair_S_HairLoss.WI_Hair_S_HairLoss'   the hair, the same way
 # From Git Bash, set MSYS_NO_PATHCONV=1 first: it turns an -Item that begins with / into a path under Git's folder, and the item is
 # then not found (the editor's log says so; the result's item_keys is empty).
 # From PowerShell, pass a JSON argument (-Colors, -GroomScalars) to this script through a call in the same process (& or .\):

@@ -12,7 +12,7 @@
 #   ... -Around 3.0 -Span 0.6 -Every 0.033   instead of -Times: a dense strip from 0.1 s before that time on (a frame is
 #                                            1/90 s), for questions of timing that twelve pictures over six seconds cannot answer
 #   ... -Video                               also Saved\Films\<tag>\film.mp4 (ffmpeg): the pictures as frames, at -VideoFps (default 1/Every, real time)
-#   ... -Camera side|front|back|quarter      where the camera stands (4.2 m from the spawn point, at chest height)
+#   ... -Camera side|front|back|quarter      where the camera stands (4.2 m from the room's origin, at chest height, looking at (0, 0, 95))
 #   ... -Camera "400,-120,90;0,-120,60"      or its location and the point it looks at, cm
 #   ... -Camera "0,45,160;0,0,158;20"        and a field of view in degrees (a face close up; the camera's own 90 without)
 #   ... -Events <file.json>                  a JSON array of events that replaces the scenario's own

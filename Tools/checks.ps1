@@ -9,7 +9,7 @@
 #   ... -Tune "name=value,..."   tuning overrides for every run of every tool (needs -Label)
 #   ... -Label <name>            every tool writes into a folder of its own with this label (Saved\Checks\<label>\<tool>, the
 #                                suite into Saved\Suites\checks_<label>, the seeds into Saved\Matrix\getup_seeds\checks_<label>,
-#                                the scorecard into Saved\Natural\checks_<label>) and leaves the tools' usual folders, which
+#                                the scorecard into Saved\Natural\checks_<label>, natural_quick into checks_quick_<label>, latest_quick without a label) and leaves the tools' usual folders, which
 #                                baselines are made of, as they were. Without it each tool writes where it always does
 #   ... -Parallel 8              engine processes of the queue
 # Each tool runs as it does alone, as a process of its own; inside the set its runs go to the set's queue instead of processes

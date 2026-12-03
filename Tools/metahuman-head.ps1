@@ -2,7 +2,8 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\metahuman-head.ps1 -Name SandboxNPC70H -From SandboxNPC70
 #       -Steps copy,template,unrig,export -WrapDir Saved\Reference\Head_Stage02\work\wrap
 #   ... -Steps copy,import,track,conform,unrig,export     the plugin's own conform instead (it folds this head's nose)
-# HeadDir holds head_target.fbx and head_render.fbx made by Tools\python\head_prepare.py (Blender), WrapDir the
+# Without -Steps: copy,import,track,conform,export. HeadDir holds head_target.fbx made by Tools\python\head_prepare.py
+# (Blender) and, for track, tracking.bgra and tracking_camera.json by Tools\python\head_track_render.py; WrapDir the
 # MetaHuman's skin wrapped onto it by Tools\python\head_wrap.py. The steps are those of Tools\python\metahuman_head.py
 # (copy, import, track, conform, template, unrig, export); the tracker's contours and the exported meshes as FBX go to
 # -OutDir.

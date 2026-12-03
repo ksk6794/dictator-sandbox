@@ -2,8 +2,9 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\bake-lighting.ps1 [-Map /Game/Generated/Maps/TestRoom] [-Quality Preview]
 # Quality: Preview, Medium, High, Production. Run Tools\gen-assets.ps1 first; it creates the unlit map.
 # Skips the bake when the map has not changed since the last successful bake at this quality; -Force rebakes.
-# Success means the map's <Map>_BuiltData package exists and was written by this run.
-# Writes Saved\Tools\bake-lighting.json. Exit code: 0 baked, 1 no lighting data produced, 2 the run broke.
+# Success means the map's <Map>_BuiltData package exists and was written by this run, or was already up to date.
+# Writes Saved\Tools\bake-lighting.json. Exit code: 0 baked or up to date, 1 no lighting data produced or the pool did not
+# stop, 2 the run broke.
 param(
     [string]$Map = '/Game/Generated/Maps/TestRoom',
     [ValidateSet('Preview', 'Medium', 'High', 'Production')][string]$Quality = 'Preview',

@@ -2,7 +2,8 @@
 
 Text descriptions that `Tools\gen-assets.ps1` turns into binary assets under `Content/Generated/` (not
 committed). Edit the spec, regenerate, run the tests: `DictatorSandbox.Generated.*` checks that every
-generated physics asset matches its spec (the rooms have no such test). A key the physics spec's reader does not know is ignored.
+generated physics asset matches its spec (the rooms have no such test). A key the physics spec's reader does not know is ignored, but for a key under `collision` other than `disable` and a
+`limit` object's key other than `stiffness` and `damping`, which are refused.
 
 ## hair/*.json: haircuts
 
@@ -54,7 +55,7 @@ eleven entries of its joints (18 joints with the mirrored ones) and two of the n
 | `name` | The spec's name, by custom its file's without `.json`; the generator's log and the tests name the asset by it (the test of which way the NPC's joints open runs on `npc_body` only) |
 | `output` | Package path of the generated asset |
 | `skeletal_mesh` | The mesh the asset is made for: its bones and reference pose, in which shapes and joint frames are placed. A bone the spec names that the mesh lacks is an error |
-| `template` | Existing physics asset that supplies collision shapes, and the projection settings of the joints. It must have a body on every bone a body takes shapes from or weighs as, and a joint whose child is the bone of every body of the spec but the root, its three linear motions locked (its profile is copied; an error otherwise). A body without a physical material of its own takes the template body's |
+| `template` | Existing physics asset that supplies collision shapes, and the projection settings of the joints. It must have a body on every bone a body takes shapes from or weighs as, and a joint whose child is the bone of every body of the spec but the root, its three linear motions locked (its profile is copied; an error otherwise). A body takes the physical material of the first template body it takes shapes from or weighs as (one with written-out shapes only has none) |
 | `total_mass_kg` | Body mass; each body gets `mass_fraction` of it. Fractions must sum to 1 |
 | `bodies[].bone` | Bone the body is attached to. Bones without a body follow their parent rigidly |
 | `bodies[].shapes_from` | Template bodies whose shapes this body takes over. Listing several merges them (`npc_body_neck.json` makes one body of the neck and the head: `["neck_01", "head"]`) |
@@ -249,7 +250,7 @@ throws the baked lighting away; `Tools\gen-assets.ps1 -Force` regenerates regard
 
 `furniture` is optional: pieces of static boxes, each with a `name`, the point of the floor it stands on
 (`location_cm`), a turn about the vertical (`yaw_deg`) and its `boxes` (`center_cm` from that point, `size_cm`).
-`getup_room.json` has a table (a top on four legs, 73 cm high) and a chair (seat, back, four legs) for the stand of
+`getup_room.json` has a table (a top on four legs, its surface 75 cm high) and a chair (seat, back, four legs) for the stand of
 falls and get-ups (`Tools\getup-stand.ps1`); it is not baked, its lights are stationary. They stand in the middle
 of the room as a table and a chair do: the table at the origin, the chair drawn up to its +y long side at (0, 50),
 its back away from the table and the front of its seat 6 cm under the table top. The stand reads where the pieces
@@ -291,9 +292,9 @@ Each clip is carried to the body as a get-up's clip is (`FSandboxClipPose`) and,
 | `comment` | Free text |
 | `folder` | Where the clips are, an asset path (`/Game/...`) |
 | `features` | The bones the matcher compares, by group: an object whose keys are `pelvis`, `trunk`, `hands`, `elbows`, `feet`, `knees` (each weighed by `getup.match_<group>`), each a list of bone names with a body in the physics asset; the pelvis's group is required, 32 bones at most |
-| `clips` | A list of `{ "name", "kind", "lies", "mirror", "match" }`: the clip's asset name in `folder`; `getup` or `roll`; how the recording begins (`back`, `front`, `left`, `right`; for reports); whether its mirror image is read too (true or false); whether the matcher may choose it (true or false; only a `getup`; the owner's decision 39: the four stand clips, which end standing in place, where `getup.end_s` is measured) |
+| `clips` | A list of `{ "name", "kind", "lies", "mirror", "match" }` (`name` and `kind` required, `mirror` and `match` false without them): the clip's asset name in `folder`; `getup` or `roll`; how the recording begins (`back`, `front`, `left`, `right`; for reports, not checked); whether its mirror image is read too (true or false); whether the matcher may choose it (true or false; only a `getup`; the owner's decision 39: the four stand clips, which end standing in place, where `getup.end_s` is measured) |
 
-An unknown field, an unknown group, a number where true or false is asked for, or a roll to be chosen is refused when the list is
-read; a mirrored clip whose skeleton's reference pose is not its own mirror image within 0.5 cm is refused when it is read. A
+An unknown field, an unknown group, a field of the wrong kind, a kind other than `getup` or `roll`, a bone named twice, more than
+32 bones, no pelvis group, an empty `clips`, or a roll to be chosen is refused when the list is read; a mirrored clip whose skeleton's reference pose is not its own mirror image within 0.5 cm is refused when it is read. A
 clip's key in the controller and in result files is `<folder>/<name>.<name>`, and `|mirror` after it for its mirror image (such
 a key also works in a scenario's `clip_pose` event and in `Tools\clip-film.ps1 -Clip`).

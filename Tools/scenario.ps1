@@ -4,8 +4,8 @@
 #   ... -Rendered        render offscreen with the GPU instead of running without a renderer
 #   ... -Shot            also save <Out>\final.png (implies -Rendered)
 #   ... -ShotAt "3.05,3.2"  with -Shot: also a picture at these simulated times, <Out>\shot_3.050.png and so on
-#   ... -Overlay all     debug overlays in the pictures: all, or layers by name, "com,support,joints,assist,
-#                        contacts,state,hands". Rendered runs only; a run without a renderer ignores it
+#   ... -Overlay all     debug overlays in the pictures: all, or layers by name, "com,support,capture,joints,
+#                        assist,contacts,state,hands". Rendered runs only; a run without a renderer ignores it
 #   ... -VR              run in the headset through OpenXR (headset on, runtime running); frames are paced by
 #                        the headset, so the run takes its simulated duration in real time
 #   ... -CVars "a=1,b=2" console variables for this run only (applied at start-up as device-profile overrides)
@@ -16,7 +16,7 @@
 #   ... -Out <dir>       output directory (default Saved\Scenarios\<name>)
 # Prints a one-line verdict plus the checks and writes <Out>\metrics.json, <Out>\trace.json and, for a
 # simulated body, <Out>\series.csv (energy, balance and penetration of every frame); the run's log lines go to
-# <Out>\run.log, the engine process's whole log to <Out>\process.log.
+# <Out>\run.log, the engine process's whole log to <Out>\process.log (not when a pool's process took the run).
 # Exit code: 0 pass, 1 a check failed, 2 the scenario could not run.
 param(
     [string]$Name,

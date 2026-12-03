@@ -12,7 +12,8 @@
 #                                       a shove that fells no one is named and not judged: from a side the body steps it off
 #   ... -ShoveMps 4 -ShoveCm 320        how fast those fists go and how far, from 70 cm before the chest
 #   ... -Film                           also a sheet of pictures of every fall (Saved\Films\knockdown_<...>)
-#   ... -Out <dir>                      output directory (default Saved\Matrix\knockdowns)
+#   ... -Out <dir>                      output directory (default Saved\Matrix\knockdowns, with -ByHand knockdowns_by_hand,
+#                                       whose rows and films are named shove_<angle>)
 #
 # A direction is the way the blow moves the body, as in Tools\push-matrix.ps1: 0 toward the character's left
 # (+x), 90 forward (+y), 180 to its right, 270 backward.

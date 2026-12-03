@@ -5,7 +5,7 @@
 #   ... -Tune "effectors.hand.max_force_n=600"   tuning values for this session only
 #   ... -TuningDir <dir>            read the tuning files from this directory instead of Config\Tuning
 #   ... -Overlay all                start with the debug overlays on (all, or layers by name: "com,support,
-#                                   joints,assist,contacts,state,hands"). In the session the V key switches
+#                                   capture,joints,assist,contacts,state,hands"). In the session the V key switches
 #                                   them, and the console command Sandbox.Overlay chooses layers
 #   ... -ResX 1600 -ResY 900        window size
 #   ... -Smoke                      no window and no person: the session uses every tool itself, checks the

@@ -43,7 +43,7 @@
 # The kinds. "floor": on the bare floor, a blow or a shove of 200 to 320 N*s on the chest or the head from any
 # direction. "wall", "table", "chair": in the room of Specs\rooms\getup_room.json, the body standing 45 to 90 cm
 # from a wall, the table or the chair (65 to 110 cm when that is at its side) and knocked toward it, within 50
-# degrees. The furniture is static: a table in the middle of the room and a chair drawn up to its +y side. Where
+# degrees. The furniture is static (with -FurnitureRoom movable_room the table and the chair have mass): a table in the middle of the room and a chair drawn up to its +y side. Where
 # the furniture stands is read from the spec; a body is never put where its arms, out as it appears, would touch
 # a piece or a wall, and the falls at a wall are in the corners' quarters of the room, away from the furniture:
 # how near each of them came to it is measured and reported.

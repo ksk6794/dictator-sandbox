@@ -1,6 +1,7 @@
 # Creates, rigs and assembles the project's MetaHuman by script.
 #   powershell -ExecutionPolicy Bypass -File Tools\metahuman.ps1
-#   ... -Steps create                 run only some steps (create, rig, textures, build, inspect; or preset and body)
+#   ... -Steps create                 run only some steps (create, rig, textures, build, inspect; or preset, skin, bare, body, unrig:
+#                                     Tools\python\metahuman_build.py says what each does; -Skin "BodyTextureIndex=3" for skin)
 #   ... -Name SandboxNPC70 -Steps preset,body,rig,textures,build,inspect -Preset Walter -Body "Height=168,Waist=90"
 #                                     a copy of one of the engine's presets, its body set by the model's measurements in cm
 #   ... -Name SandboxNPC -Quality MEDIUM
@@ -8,7 +9,7 @@
 #
 # The 'rig' and 'textures' steps call Epic's MetaHuman cloud. On the first run a browser window opens
 # for an Epic Games sign-in; after that the sign-in is remembered and the script runs unattended.
-# Steps whose result already exists are skipped, so the script is safe to re-run.
+# Steps whose result already exists are skipped (but body, which runs every time), so the script is safe to re-run.
 # Success is read from Saved\Tools\metahuman.json. Exit code: 0 ok, 1 a step failed, 2 no result.
 param(
     [string]$Name = 'SandboxNPC',
