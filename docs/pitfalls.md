@@ -541,6 +541,11 @@ into `CLAUDE.md` instead.
   seemed to point, moved the step into the hold and mended nothing: read the step's time again after every change. An aim far
   from what the joint can do is faded out before it is held to the range (from 90 degrees, none at 130), and a user that lets a
   limb go takes such a turn out first.
+- **A pointer into the controller's map of clips does not live across a read of a clip.** `FindOrReadClip` adds a clip not read
+  before to `Clips`, a `TMap`, which may move every clip in it. `SetClipPose` found the clip that led before `HoldClip` read the
+  next one and then read the old clip's pelvis through that pointer: a lead that goes on from a lead (R4's chained walks) read
+  freed memory, which still held the right bytes, so every run gave the expected hashes (audit 9, 3 December 2026). Find a clip
+  again after anything that may read one, or copy what is needed first, as the motion library does.
 
 ## Falls and the get-up
 

@@ -20,8 +20,9 @@ struct FSandboxCarrySettings
 	 * The most force upward, in weights of that body: what the world may carry of it. The rest is for the legs and the arms.
 	 * The spring never pushes down: a body above its reference is given the reference at its own height (gravity brings it down,
 	 * unless the floor holds it there, and then a push would only press it into the floor). The damping still can: a body that
-	 * rises faster than its reference is slowed toward the reference's own velocity. A value of 0 is no cap at all (Physics
-	 * Control reads a cap of 0 as none), not "nothing upward".
+	 * rises faster than its reference is slowed toward the reference's own velocity. A value of 0 (with MaxWeights above 0)
+	 * takes the vertical spring and damping away: Physics Control reads a per-axis multiplier of 0 as no force on that axis
+	 * (only a MaxForce of 0 is no cap).
 	 */
 	double MaxUpWeights = 0.0;
 	/** The most torque on a body, N*m for each kg of it. */
