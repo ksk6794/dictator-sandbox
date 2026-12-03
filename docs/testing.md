@@ -12692,6 +12692,19 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   hand, and the brows on the pictures are the same as before (no pixel of their crop differs by more than 25 of 255).
   `Content/HeadImport` copied to `Saved\Backups\headimport_cheeks`. Pictures (local only):
   `Saved\Films\likeness5_wrinkles`, sheets 30 to 33.
+- **Step 5's fifth piece, the forehead's spots: the MetaHuman's colour weakened** (3 December 2026, decision 288). The
+  head's forehead had brown spots the photos lack. Where they are, by the colour maps' bands in the forehead (the
+  spread of the log of the colour): the MetaHuman's detail finer than 24 texels 0.052 and its blotches between 24 and
+  160 texels 0.057, against the delivery's own 0.022 and 0.043, whose forehead is even but for its thin lines. One zone
+  (from above the brows to the hairline and over it, temple to temple, its edge faded over 60 texels) at two levels,
+  both built and filmed before either was shown: the fine detail kept by 0.4 (1), and the blotches by 0.15 as well (2).
+  Measured as the spread of the picture's brightness in a box of the forehead, finer than 2 pixels and between 2 and 12
+  (before: 2.14 and 3.65): 1.84 and 2.94 at level 1, 1.82 and 2.84 at level 2, whose gain to the eye is the two or
+  three large spots. Held to: the normal map the same bytes as before; the colour map changed within u 0.217 to 0.786
+  and v 0 to 0.368, by 20 of 255 at most; the pictures of the lower face, the cheeks and the neck not one pixel over
+  12 of 255 from before, the brows' crop none over 25; the spec's bake is the built one byte for byte. The suite 330 of
+  331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
+  `Saved\Backups\headimport_forehead`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 40 to 42.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

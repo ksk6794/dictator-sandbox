@@ -82,6 +82,15 @@
       "normal_pores_share": 1.0,
       "pores_tx": 3,
       "fine_share": 0.4
+    },
+    {
+      "name": "the forehead",
+      "comment": "The head's forehead was strewn with brown spots, the MetaHuman's, where the photos' forehead is even. The MetaHuman's colour alone is weakened here, its fine detail to 0.4 as on the cheeks and its blotches to 0.15; the relief and the face's own lines stay (decision 288). From above the brows to the hairline and over it, temple to temple.",
+      "polygon": [[0.27, 0.30], [0.27, 0.16], [0.31, 0.08], [0.40, 0.05], [0.60, 0.05], [0.69, 0.08], [0.73, 0.16],
+                  [0.73, 0.30], [0.62, 0.315], [0.50, 0.31], [0.38, 0.315]],
+      "feather_tx": 60,
+      "fine_share": 0.4,
+      "mid_share": 0.15
     }
   ],
   "keep_out": [
