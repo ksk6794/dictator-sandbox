@@ -34,6 +34,19 @@ USandboxFaceRigComponent::~USandboxFaceRigComponent()
 	delete Instance;
 }
 
+bool USandboxFaceRigComponent::HasRig(USkeletalMesh* InFace)
+{
+	if (!InFace)
+	{
+		return false;
+	}
+	if (const UDNAAssetUserData* UserData = InFace->GetAssetUserData<UDNAAssetUserData>())
+	{
+		return UserData->DNAAsset != nullptr;
+	}
+	return InFace->GetAssetUserData<UDNAAsset>() != nullptr;
+}
+
 bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMesh* InFace, const TArray<FSandboxFaceKey>& InKeys,
 	FString& OutError)
 {

@@ -23,6 +23,7 @@
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "SandboxBodyController.h"
+#include "SandboxBodyTuning.h"
 #include "SandboxCore.h"
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
@@ -32,6 +33,38 @@
 #include "SandboxRagdollActor.h"
 #include "ScenarioSpec.h"
 #include "StereoRendering.h"
+
+namespace
+{
+	/**
+	 * The face at rest (the tuning's face.*, decision 278) added to every key of a face's controls, each control within the rig's
+	 * 0 to 1: the eyes turned up and the upper lids raised, on both sides.
+	 */
+	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FString& OutError)
+	{
+		FSandboxParamStore& Params = FSandboxParamStore::Get();
+		FSandboxBodyTuning Tuning;
+		if (!Params.EnsureLoaded(OutError) || !FSandboxBodyTuning::FromParams(Params, FString(), Tuning, OutError))
+		{
+			return false;
+		}
+		const TPair<const TCHAR*, double> Rest[] = {
+			{TEXT("CTRL_expressions_eyeLookUpL"), Tuning.Face.EyeLookUp}, {TEXT("CTRL_expressions_eyeLookUpR"), Tuning.Face.EyeLookUp},
+			{TEXT("CTRL_expressions_eyeWidenL"), Tuning.Face.EyeWiden}, {TEXT("CTRL_expressions_eyeWidenR"), Tuning.Face.EyeWiden}};
+		for (FSandboxFaceKey& Key : Keys)
+		{
+			for (const TPair<const TCHAR*, double>& Control : Rest)
+			{
+				if (Control.Value != 0.0)
+				{
+					double& Value = Key.Controls.FindOrAdd(Control.Key);
+					Value = FMath::Clamp(Value + Control.Value, 0.0, 1.0);
+				}
+			}
+		}
+		return true;
+	}
+}
 
 bool FScenarioStage::IsStereo()
 {
@@ -176,12 +209,25 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			OutError = FString::Printf(TEXT("Cannot load attached mesh '%s'"), *Path);
 			return Fail();
 		}
-		// "body.face_controls": the first attached mesh with FaceMesh in its path is posed by its own rig instead of following the body.
-		if (!Spec.FaceKeys.IsEmpty() && !bFaceRigged && Path.Contains(TEXT("FaceMesh")))
+		// The first attached mesh with FaceMesh in its path is posed by its own rig instead of following the body, when the scenario
+		// asks for "body.face_controls", or when it has a rig and something may draw it (a headless run has nothing to see, and its
+		// rig every frame cost the suite a sixth of its time): at rest with the tuning's face.* controls, the scenario's added to
+		// them (decision 278).
+		const bool bFaceSeen = FApp::CanEverRender() && USandboxFaceRigComponent::HasRig(Attached);
+		if (!bFaceRigged && Path.Contains(TEXT("FaceMesh")) && (!Spec.FaceKeys.IsEmpty() || bFaceSeen))
 		{
+			TArray<FSandboxFaceKey> Keys = Spec.FaceKeys;
+			if (Keys.IsEmpty())
+			{
+				Keys.AddDefaulted();
+			}
+			if (!AddFaceRest(Keys, OutError))
+			{
+				return Fail();
+			}
 			USandboxFaceRigComponent* Face = NewObject<USandboxFaceRigComponent>(Ragdoll);
 			Face->RegisterComponent();
-			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Spec.FaceKeys, OutError))
+			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Keys, OutError))
 			{
 				return Fail();
 			}

@@ -12448,6 +12448,29 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   the build gives the grooms back as the wardrobe has them). Pictures (local only): `Saved\Films\hair_color_compare`
   (`styled_s6.png`, `s6_grid.png`, `brows_b4.png`). Not like the photo yet: under the room's light the hair that goes down
   draws beige where the side photo's is cool grey.
+- **The skin's detail and the eyes, after the owner's photos** (3 December 2026, decision 278; "the face is somehow soapy", with
+  two close photos of the lower face and the forehead, and "the pupils go down, they should look straight"). The skin: the
+  face's colour (the delivery's, baked by `head_bake.py`) has no pores, spots or blotches and its normal no pores, while the
+  MetaHuman's own skin of the same age, `SandboxNPC70`'s, has them on the same UVs, where the wrap laid its eyes, nose and
+  lips on the delivery's. `Tools\python\head_detail.py` (spec `Specs\face\skin_detail.json`) multiplies into the face's colour
+  the MetaHuman's ratio to the colour round it (what is finer than 24 texels of the 4096 map, 0.85 of it; what is finer than
+  160, 0.5; of the hue of each, apart from its lightness, 0.8 and 0.25: with the whole hue its beard's shadow drew the skin
+  round the mouth olive and its spots orange), clipped to -0.45 and 0.3 in the log, and adds its normal finer than 12 texels
+  to the face's own, whose slopes are made 1.4 times as steep first (with 1.0 the forehead's wrinkles drew fainter than
+  the photo's, among the new detail); the ears, the nostrils and the eyes' openings keep their own (the two faces' do not lie
+  on each other). Set by `metahuman-head.ps1 -Steps skin`, the build at HIGH, `-ColorOnly`, and `hair-style.ps1` for the hair
+  and the brows again (the build empties the grooms' folder; the styled copies come back the same). The material's own pores
+  (`Use Micro Skin Details`, `Use Scalable Normals`) were tried on the built material: barely to be seen at a metre, left off.
+  The eyes: the eyeballs point as the MetaHuman's (3 and 4 degrees down, measured by the point of each eye's texture middle
+  in the built mesh) and the eyes' joints are the same in the rig and the mesh; what differs is the lids fitted to the
+  freelancer's, whose upper lid covers the top third of the iris, so that the pupil sits low in the opening and, seen from a
+  player's height (170 cm against the eyes' 157), the face looks down. Every face that is drawn is now posed by its own rig
+  (`USandboxFaceRigComponent`, before only with `body.face_controls`; a face with no rig and a headless run's face follow the
+  body as before: its rig every frame cost the suite 17 s of 123), at rest with `face.eye_look_up` 0.2 and `face.eye_widen`
+  0.35 of the body's tuning (0.12 and 0.3 still look a little down; the controls `CTRL_expressions_eyeLookUpL` and `R`,
+  `eyeWidenL` and `R`); `upperLidUp` alone moved little. The suite 330 of 331 with every hash of `hair_style_before` (the bones
+  hash is the body mesh's), 69 unit tests, the session's self-test 15 of 15. Pictures (local only): `Saved\Films\hair_color_compare`
+  (`skin4_low.png`, `skin4_brow.png`: the photo, before and now; `look4_eyes.png`; `eyes3.png` the three rests).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

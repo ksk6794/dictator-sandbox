@@ -1,0 +1,121 @@
+"""Head replacement: the skin's fine detail of the MetaHuman laid over the face's own textures (numpy, scipy, Pillow; no Blender).
+  python Tools/python/head_detail.py <spec.json>
+The face's textures (head_bake.py's T_Face_BC.png and T_Face_N.png) are smooth: the delivery's colour has no pores, spots or
+blotches, and its normal no pores. The MetaHuman's own skin (metahuman-head.ps1 -Steps texout of a MetaHuman of the same age,
+SandboxNPC70) is on the same UVs, and the wrap laid its features (eyes, nose, lips) where the delivery's are, so its detail is
+taken as it is: of its colour, the ratio of each texel to the colour around it (spots, freckles, pores, capillaries finer than
+fine_sigma_tx, fine_share of it; blotches and redness finer than mid_sigma_tx, mid_share of it; of each band's hue, apart from
+its lightness, the *_chroma_share), multiplied into the face's colour; of its
+normal, what is finer than normal_sigma_tx, added to the face's (a whiteout blend), whose own slopes are first made
+face_normal_gain times as steep (the photo's wrinkles are deeper). Where the two do not match (the ears, the
+nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
+Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
+the bake when it has one, detail.json, and preview crops."""
+
+import json
+import os
+import shutil
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+Image.MAX_IMAGE_PIXELS = None
+
+
+def load_rgb(path, size):
+    image = Image.open(path).convert("RGB")
+    if image.size != (size, size):
+        image = image.resize((size, size), Image.BICUBIC)
+    return np.asarray(image, dtype=np.float32) / 255.0
+
+
+def to_linear(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def to_srgb(c):
+    c = np.clip(c, 0.0, 1.0)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+
+def blur(a, sigma):
+    return np.stack([ndimage.gaussian_filter(a[..., i], sigma, mode="nearest") for i in range(a.shape[-1])], -1)
+
+
+def keep_out_mask(size, ellipses, feather_tx):
+    """1 where the detail goes, 0 inside the ellipses ([u, v, ru, rv] in 0..1), feathered over feather_tx texels."""
+    v, u = np.mgrid[0:size, 0:size].astype(np.float32) / size
+    inside = np.zeros((size, size), dtype=np.float32)
+    for cu, cv, ru, rv in ellipses:
+        d = np.sqrt(((u - cu) / ru) ** 2 + ((v - cv) / rv) ** 2)
+        inside = np.maximum(inside, (d <= 1.0).astype(np.float32))
+    return 1.0 - np.clip(ndimage.gaussian_filter(inside, feather_tx), 0.0, 1.0) if feather_tx > 0 else 1.0 - inside
+
+
+def main(spec_path):
+    spec = json.load(open(spec_path, encoding="utf-8"))
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    path = lambda p: p if os.path.isabs(p) else os.path.join(root, p)
+    size = int(spec["size"])
+    out = path(spec["out"])
+    os.makedirs(out, exist_ok=True)
+    report = {"spec": spec_path}
+
+    mask = keep_out_mask(size, spec["keep_out"], spec["feather_tx"])
+
+    # The colour: the MetaHuman's ratio to its surroundings, in the log of linear colour, clipped, into the face's.
+    face = to_linear(load_rgb(path(spec["face_bc"]), size))
+    mh = to_linear(load_rgb(path(spec["mh_bc"]), size))
+    log_mh = np.log(np.maximum(mh, 1e-4))
+    fine = log_mh - blur(log_mh, spec["fine_sigma_tx"])
+    mid = blur(log_mh, spec["fine_sigma_tx"]) - blur(log_mh, spec["mid_sigma_tx"])
+    # Each band split into its lightness (the mean of the three channels' logs) and its hue (what is left): the MetaHuman's
+    # beard shadow round the mouth is a hue (olive) the photo's face does not have, its spots are lighter than the photo's.
+    def split(band, chroma_share):
+        light = band.mean(-1, keepdims=True)
+        return light + chroma_share * (band - light)
+    detail = (spec["fine_share"] * split(fine, spec["fine_chroma_share"])
+              + spec["mid_share"] * split(mid, spec["mid_chroma_share"]))
+    lo, hi = spec["clip_log"]
+    detail = np.clip(detail, lo, hi) * mask[..., None]
+    colour = face * np.exp(detail)
+    report["colour_detail_p1_p99"] = [round(float(np.percentile(detail, 1)), 3), round(float(np.percentile(detail, 99)), 3)]
+    Image.fromarray((to_srgb(colour) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Face_BC.png"))
+
+    # The normal (DirectX, green down, both): the MetaHuman's finer than normal_sigma_tx, laid on the face's.
+    fn = load_rgb(path(spec["face_n"]), size) * 2.0 - 1.0
+    mn = load_rgb(path(spec["mh_n"]), size) * 2.0 - 1.0
+    mn_xy = mn[..., :2] - blur(mn[..., :2], spec["normal_sigma_tx"])
+    k = spec["normal_share"] * mask[..., None]
+    # The face's own relief (its wrinkles and folds) deepened by face_normal_gain, then the MetaHuman's fine detail on it.
+    xy = spec["face_normal_gain"] * fn[..., :2] + k * mn_xy
+    z = np.sqrt(np.clip(1.0 - np.clip((xy ** 2).sum(-1), 0.0, 0.999), 0.0, 1.0))
+    n = np.concatenate([xy, z[..., None]], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    report["normal_detail_rms"] = round(float(np.sqrt((mn_xy ** 2 * mask[..., None] ** 2).sum(-1).mean())), 4)
+    Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).clip(0, 255).astype(np.uint8)).save(os.path.join(out, "T_Face_N.png"))
+
+    body = os.path.join(os.path.dirname(path(spec["face_bc"])), "T_Body_BC.png")
+    if os.path.exists(body):
+        shutil.copyfile(body, os.path.join(out, "T_Body_BC.png"))
+        report["body_bc"] = body
+    # Preview crops (sRGB), the face's before and after: spec "previews", [u0, v0, u1, v1] each.
+    before = Image.open(path(spec["face_bc"])).convert("RGB")
+    after = Image.open(os.path.join(out, "T_Face_BC.png"))
+    for i, (u0, v0, u1, v1) in enumerate(spec.get("previews", [])):
+        box = tuple(int(round(x * size)) for x in (u0, v0, u1, v1))
+        a, b = before.crop(box), after.crop(box)
+        sheet = Image.new("RGB", (a.width * 2 + 8, a.height), (20, 20, 20))
+        sheet.paste(a, (0, 0))
+        sheet.paste(b, (a.width + 8, 0))
+        sheet.save(os.path.join(out, f"preview_{i}.png"))
+    Image.fromarray((mask * 255).astype(np.uint8)).resize((1024, 1024)).save(os.path.join(out, "mask_detail.png"))
+    with open(os.path.join(out, "detail.json"), "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=1)
+    print("HEAD DETAIL OK: " + json.dumps(report))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

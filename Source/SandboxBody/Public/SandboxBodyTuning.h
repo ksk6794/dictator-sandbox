@@ -110,6 +110,20 @@ struct FSandboxSurfaceTuning
 	}
 };
 
+/**
+ * The face at rest, as the controls of its own rig (a MetaHuman face's RigLogic, 0 to 1) that every face is posed with before a
+ * scenario's own: the body does not use them; the scenario's stage poses the attached face by them (USandboxFaceRigComponent).
+ * The copy's face had its lids fitted to the freelancer's, which cover the top of the iris: its eyes read as looking down
+ * (decision 278).
+ */
+struct FSandboxFaceTuning
+{
+	/** Both eyes turned up (CTRL_expressions_eyeLookUpL and R). */
+	double EyeLookUp = 0.0;
+	/** Both upper lids raised (CTRL_expressions_eyeWidenL and R). */
+	double EyeWiden = 0.0;
+};
+
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */
 enum class ESandboxBodyState : uint8
 {
@@ -2335,6 +2349,7 @@ struct SANDBOXBODY_API FSandboxBodyTuning
 
 	FSandboxSolverTuning Solver;
 	FSandboxSurfaceTuning Surface;
+	FSandboxFaceTuning Face;
 	FSandboxThresholdTuning Thresholds;
 	FSandboxBalanceTuning Balance;
 	FSandboxReactionTuning Reactions;

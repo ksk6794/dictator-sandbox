@@ -377,6 +377,8 @@ namespace
 		Visitor(FString(TEXT("surface.restitution")), Tuning.Surface.Restitution);
 		Visitor(FString(TEXT("surface.friction_combine")), Tuning.Surface.FrictionCombine);
 		Visitor(FString(TEXT("surface.restitution_combine")), Tuning.Surface.RestitutionCombine);
+		Visitor(FString(TEXT("face.eye_look_up")), Tuning.Face.EyeLookUp);
+		Visitor(FString(TEXT("face.eye_widen")), Tuning.Face.EyeWiden);
 		Visitor(FString(TEXT("thresholds.flinch_impulse_ns")), Tuning.Thresholds.FlinchImpulseNs);
 		Visitor(FString(TEXT("thresholds.flinch_window_s")), Tuning.Thresholds.FlinchWindowS);
 		Visitor(FString(TEXT("thresholds.fall_pelvis_drop_cm")), Tuning.Thresholds.FallPelvisDropCm);
@@ -1584,6 +1586,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		Surface.RestitutionCombine != FMath::RoundToDouble(Surface.RestitutionCombine))
 	{
 		OutError = TEXT("surface.friction_combine and surface.restitution_combine must be whole numbers: 0 average, 1 the smaller, 2 the product, 3 the larger");
+		return false;
+	}
+
+	// The face at rest: controls of its rig, 0 to 1.
+	if (!CheckRange(Face.EyeLookUp, 1.0, TEXT("face"), TEXT("eye_look_up"), OutError) ||
+		!CheckRange(Face.EyeWiden, 1.0, TEXT("face"), TEXT("eye_widen"), OutError))
+	{
 		return false;
 	}
 

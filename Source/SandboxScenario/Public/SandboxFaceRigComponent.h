@@ -49,8 +49,9 @@ protected:
  * A MetaHuman face posed by its own rig (RigLogic, from the face mesh's DNA) for what a scenario asks of it: controls such as
  * "CTRL_expressions_jawOpen" keyed over time, linear between keys. The face is a copy of the mesh attached to the body at its
  * origin, a skeletal mesh posed through USandboxFacePoseInstance (so that a groom binds to it as to any face): every bone the body has is where the body's is, every other bone is the rig's (its neutral pose and what the
- * controls add) or the reference pose. Only for looking at a face (scenarios with "body.face_controls"): it touches no body, no
- * physics and nothing a run measures. In a session or any other scenario the face follows the body as an attached mesh does.
+ * controls add) or the reference pose. Every attached face with a rig is posed by one (FScenarioStage::SpawnBody), at rest with
+ * the tuning's face.* controls and a scenario's "body.face_controls" added to them (decision 278): it touches no body, no physics
+ * and nothing a run measures (the bones hash is the body mesh's).
  */
 UCLASS()
 class SANDBOXSCENARIO_API USandboxFaceRigComponent : public UActorComponent
@@ -60,6 +61,9 @@ class SANDBOXSCENARIO_API USandboxFaceRigComponent : public UActorComponent
 public:
 	USandboxFaceRigComponent();
 	virtual ~USandboxFaceRigComponent() override;
+
+	/** Whether a mesh has a rig this component can pose it by (a MetaHuman face's DNA). */
+	static bool HasRig(USkeletalMesh* InFace);
 
 	/** False with a reason if the mesh has no rig (no DNA) or a control is not the rig's. */
 	bool Init(USkeletalMeshComponent* InBody, USkeletalMesh* InFace, const TArray<FSandboxFaceKey>& InKeys, FString& OutError);
