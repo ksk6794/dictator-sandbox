@@ -83,7 +83,7 @@ bool FSandboxPoseRig::Init(const USkeletalMeshComponent* Mesh, FString& OutError
 		}
 	}
 
-	// A joint of the trunk that no pose names, on a body that a pose does name: it goes on from that one.
+	// A joint of the neck group (the neck, the head) that no pose names, on a body that a pose does name: it goes on from that one.
 	for (const UPhysicsConstraintTemplate* Template : Asset->ConstraintSetup)
 	{
 		FName Child, Parent;

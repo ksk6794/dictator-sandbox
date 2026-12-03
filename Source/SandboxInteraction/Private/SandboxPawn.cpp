@@ -559,8 +559,8 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	bLeftFirstButtonDown = Left.bFirstButton;
 	bLeftSecondButtonDown = Left.bSecondButton;
 	// The controllers vibrate with what their hands press or strike with (the hands' own contacts: the pawn
-	// knows nothing of what they touch), for a moment when a take begins, and the right one for a moment when a button gives a
-	// command. A stand-in has nothing to vibrate.
+	// knows nothing of what they touch), for a moment when a take begins, and the controller whose face button gave a command (the kick
+	// included) for a moment after it, twice if it was refused. A stand-in has nothing to vibrate.
 	const float TakeBuzz = BuzzLeftS > 0.0 ? static_cast<float>(Tuning.Tools.HeadsetTakeBuzzStrength) : 0.0f;
 	const float CommandBuzz = CommandBuzzAmplitude(CommandBuzzS, bCommandBuzzTwice);
 	const float CommandBuzzLeft = CommandBuzzAmplitude(CommandBuzzLeftS, bCommandBuzzTwiceLeft);

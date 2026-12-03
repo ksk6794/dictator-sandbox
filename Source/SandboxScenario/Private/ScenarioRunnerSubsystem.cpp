@@ -1115,7 +1115,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			}
 			++AssistSamples;
 		}
-		// What the assist does while the body staggers: Stagger is where it should give the body up to its feet.
+		// What the assist does while the body staggers (its hold on the pelvis stays, decision 237).
 		if (Controller->GetState() == ESandboxBodyState::Stagger)
 		{
 			const double Share = Controller->GetAssistLoad().ForceShare;
@@ -1467,7 +1467,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			Series = TEXT("t,state,feet,foot_left_n,foot_right_n,kinetic_j,potential_j,rms_speed_mps,rms_angular_speed_rads,com_margin_cm,capture_margin_cm,penetration_world_cm,penetration_self_cm,assist_force_share,fastest_joint_rads,fastest_joint,decision_margin_cm,pelvis_tilt_deg,pelvis_drop_cm,com_height_cm,com_speed_mps,com_down_mps\n");
 		}
 		const auto Optional = [](bool bHave, double Value, int32 Digits) { return bHave ? FString::Printf(TEXT("%.*f"), Digits, Value) : FString(); };
-		// The last column is the margin the controller decides on (the whole sole of every foot the floor touches),
+		// decision_margin_cm is the margin the controller decides on (the whole sole of every foot the floor touches),
 		// beside the two measured on the part of the soles that touches: a body can be inside the one and outside the
 		// other, and what it then does is read off these three.
 		// (The last five, L5's step 1: what the fall is decided on, the pelvis's tilt and its drop while the body is upright, and the
@@ -2340,7 +2340,7 @@ void UScenarioRunnerSubsystem::Finish()
 	const bool bAtRestAtEnd = LastActiveFrame < TotalFrames - 1;
 	const double TimeToRestS = (LastActiveFrame + 1) * FixedDt;
 
-	// Checks. The first four always apply; the rest come from the scenario's "expect" block.
+	// Checks. The first five always apply (two more for a body under active control); the rest come from the scenario's "expect" block.
 	TArray<TSharedPtr<FJsonValue>> Checks;
 	bool bPass = true;
 	const auto AddCheck = [&Checks, &bPass](const FString& Name, bool bCheckPass, const TSharedPtr<FJsonValue>& Value, const TSharedPtr<FJsonValue>& Limit)
@@ -3195,7 +3195,7 @@ void UScenarioRunnerSubsystem::Finish()
 		}
 		ControlJson->SetArrayField(TEXT("steps"), StepsJson);
 		{
-			// Decision 135: steps that landed across the other foot, and the furthest across (cm; the least apart when none crossed).
+			// Decision 135: steps that landed across the other foot, and the furthest across (cm; the least apart when none crossed; 0 with no steps).
 			int32 Crossed = 0;
 			double CrossMax = Steps.Num() > 0 ? -TNumericLimits<double>::Max() : 0.0;
 			for (const FStep& Step : Steps)
@@ -3733,8 +3733,8 @@ void UScenarioRunnerSubsystem::Finish()
 			GetUpJson->SetNumberField(TEXT("table_steps"), GetUps.TableSteps);
 			GetUpJson->SetNumberField(TEXT("table_arm_reach_max"), GetUps.TableArmReachMax);
 			GetUpJson->SetNumberField(TEXT("table_released_s"), GetUps.TableReleasedS);
-			// How every attempt began (R2, step 8): the clip and the time it took, how far the clip as laid stood from the body, and with
-			// getup.match 1 the matcher's choice.
+			// How every attempt began (R2, step 8): the clip and the time it took, how far the clip as laid stood from the body, and, when
+			// the matcher chose it, the matcher's choice.
 			TArray<TSharedPtr<FJsonValue>> StartsJson;
 			for (const FSandboxGetUpStart& Start : GetUps.Starts)
 			{
@@ -3810,7 +3810,7 @@ void UScenarioRunnerSubsystem::Finish()
 		// What the world gave the body: the old assist and the carry, by state, by body while getting up, by direction (decision 15).
 		ControlJson->SetObjectField(TEXT("authority"), AuthorityTally.ToJson());
 
-		// The motion library, once it is built (getup.match 1, R2's step 8): every motion, what it begins and ends with, its contacts
+		// The motion library, once it is built (R2's step 8): every motion, what it begins and ends with, its contacts
 		// with its floor, its mirror's error, and which other get-up begins nearest it.
 		if (Controller->GetMotionLibrary().IsBuilt())
 		{
@@ -3997,8 +3997,8 @@ void UScenarioRunnerSubsystem::Finish()
 		BalanceJson->SetNumberField(TEXT("capture_outside_frames"), CaptureOutsideFrames);
 		// The floor's push on the two feet over the body's weight: 1 when the feet carry all of it.
 		BalanceJson->SetField(TEXT("support_share_mean"), bHaveMargins ? Number(SupportShareSum / SupportedFrames) : Null());
-		// The controller's own decisions: frames in which it needed a step (and the assist held the body
-		// instead), and the lowest margin it decided on.
+		// The controller's own decisions: frames in which it needed a step, the first of them, and the lowest
+		// margin it decided on.
 		BalanceJson->SetNumberField(TEXT("step_needed_frames"), StepNeededFrames);
 		BalanceJson->SetField(TEXT("step_needed_first_t"), FirstStepNeededFrame >= 0 ? Number(FirstStepNeededFrame * FixedDt) : Null());
 		BalanceJson->SetField(TEXT("decision_margin_min_cm"), MinDecisionMarginCm != TNumericLimits<double>::Max() ? Number(MinDecisionMarginCm) : Null());

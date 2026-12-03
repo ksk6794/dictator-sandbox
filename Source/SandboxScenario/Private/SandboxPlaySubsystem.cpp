@@ -365,7 +365,7 @@ void USandboxPlaySubsystem::TellPerception()
 	// the replay's body ended 2 cm off the session's. The viewer the same way: a replay has the head only from its first frame.
 	const bool bHandsSeen = RecordName.IsEmpty() || (Pawn.IsValid() && Pawn->IsRecording());
 	// R10, step 1: the player's head (the camera on the desktop, the head in a headset) is told as a viewer in every session, whether
-	// or not the body perceives; with every behaviour's switch at 0 nothing reads it.
+	// or not the body perceives; fear and staying down read it (on in the files).
 	FSandboxSeen Viewer;
 	const bool bViewer = bHandsSeen && Pawn.IsValid();
 	if (bViewer)

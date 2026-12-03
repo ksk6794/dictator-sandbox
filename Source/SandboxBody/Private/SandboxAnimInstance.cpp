@@ -125,8 +125,10 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 					Added.PoleDirection = Bend->Key;
 					Added.HingeFallback = Bend->Value;
 					Added.bArm = true;
-					// A guard's arm has its weight eased once more on top of the limb's own ease (CurrentWeight): raised in 0.2 s, its upper arm's
-					// target turned 9 degrees beyond its motion as the weight began. (Other arms, and every leg, keep the limb's own ease.)
+					// An arm whose bend asked for it (SetLimbBend's bEaseTwice: the guard, the fall's catch, the palms on a tabletop and on the
+					// body, the offered, held and struggling arms, an elbow-down PlaceArm) has its weight eased once more on top of the limb's
+					// own ease (CurrentWeight) and is blended by its joints' turns (bJointBlend): the guard's arm, raised in 0.2 s, had its upper
+					// arm's target turned 9 degrees beyond its motion as the weight began. (Other arms, and every leg, keep the limb's own ease.)
 					if (Instance->EasedTwice.Contains(Limb.Target.EndMeshBoneIndex))
 					{
 						Added.Weight = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Added.Weight, 0.0, 1.0));
@@ -472,7 +474,7 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 				// turned over by 154 degrees in a frame as a palm was let go (a kick at the thigh of a body that lay).
 				FQuat Aimed = (Wanted * Own.Inverse()).GetNormalized();
 				// A turn the wrist cannot make is not asked for: beyond AimFadeFromDeg from where the forearm has the hand the aim
-				// fades, and from AimFadeToDeg it is none (90 and 130 degrees in the files). (Held to the range from near half a turn away, the result went from one end of
+				// fades, and from AimFadeToDeg it is none (the palm on the body: 90 and 130 degrees in the files; on a tabletop: 0 and 0, never faded). (Held to the range from near half a turn away, the result went from one end of
 				// the range to the other between two frames: a palm on a struck thigh, its fingers asked across the forearm.)
 				const double AwayDeg = FMath::RadiansToDegrees(EndTransform.GetRotation().AngularDistance(Aimed));
 				const double Reachable = Limb.AimFadeToDeg > Limb.AimFadeFromDeg ? 1.0 - FMath::SmoothStep(Limb.AimFadeFromDeg, Limb.AimFadeToDeg, AwayDeg) : 1.0;

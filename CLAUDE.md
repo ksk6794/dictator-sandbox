@@ -285,8 +285,9 @@ get-up"). A new pitfall goes into its area there, or here if it can spoil any pa
   foot the body fell as well. To say what a change does, switch that change alone (`-Tune`).
 - **A change to a path that several features share is measured on each of them.** The arm's blend by its joints' turns was made for
   the guarding arm, which it put right (a target that jumped 9 degrees to 0.5); it reached every arm, and the fall's reach, measured
-  before it, gained 44.7 J by hand instead of 38.3 and the head struck in twice as many falls. It is the guard's alone now
-  (`FSandboxLimbTarget::bJointBlend`). Before calling such a change done, name every caller and run what each was judged by.
+  before it, gained 44.7 J by hand instead of 38.3 and the head struck in twice as many falls. It is asked for by each
+  arm that wants it now (`SetLimbBend`'s `bEaseTwice`, `FSandboxLimbTarget::bJointBlend`: the guard, and since then the fall's catch,
+  the palms, the offered, held and struggling arms). Before calling such a change done, name every caller and run what each was judged by.
 - **A part's own limits are not all its limits.** N8 A's list for the head had no C25, and decision 15 bounds C25 for every
   part: the head raised the largest command jump from 429 to 512 N*m and it was seen only when the scorecard ran on the default
   body, after the owner had chosen it. Before a change is offered, read the plan's decided rules that bound a figure and measure those

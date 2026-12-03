@@ -1008,7 +1008,7 @@ void USandboxEffectorComponent::UpdateGrab(float DeltaTime, bool bGripClosed)
 	if (Grab.IsAttached())
 	{
 		// Let go: the grip opened, what was held is gone, or the hand has been too far behind its target for
-		// too long. The last is a grip that slips: the hand's spring is at its cap from a few centimetres on, so
+		// too long. The last is a grip that slips: the hand's spring is at its cap from about 10 cm on (300 N at 3000 N/m in the files), sooner while it moves, so
 		// a hand left further behind pulls no harder, it only is no longer where the player's hand is.
 		const double GapCm = FVector::Dist(GetHandTransform().GetLocation(), Target.Location);
 		GrabSlipS = Tuning.GrabSlipCm > 0.0 && GapCm > Tuning.GrabSlipCm ? GrabSlipS + DeltaTime : 0.0;

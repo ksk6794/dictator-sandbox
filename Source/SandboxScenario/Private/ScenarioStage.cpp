@@ -175,7 +175,7 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			OutError = FString::Printf(TEXT("Cannot load attached mesh '%s'"), *Path);
 			return Fail();
 		}
-		// "body.face_controls": the first attached mesh with a rig is posed by it instead of following the body.
+		// "body.face_controls": the first attached mesh with FaceMesh in its path is posed by its own rig instead of following the body.
 		if (!Spec.FaceKeys.IsEmpty() && !bFaceRigged && Path.Contains(TEXT("FaceMesh")))
 		{
 			USandboxFaceRigComponent* Face = NewObject<USandboxFaceRigComponent>(Ragdoll);

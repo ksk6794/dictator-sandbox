@@ -8,7 +8,7 @@
 namespace
 {
 	constexpr int32 FormatVersion = 1;
-	// Place, turn (a quaternion), velocity and grip of one effector in one frame.
+	// Place, turn (a quaternion), velocity, grip and strength of one effector in one frame.
 	constexpr int32 NumbersPerTarget = 12;
 	const TCHAR* const Columns = TEXT("x_cm,y_cm,z_cm,qx,qy,qz,qw,vx_cm_s,vy_cm_s,vz_cm_s,grip,strength");
 }

@@ -251,7 +251,7 @@ void FSandboxBodyProbe::ConvexHull2D(TConstArrayView<FVector2D> Points, TArray<F
 		OutHull = MoveTemp(Sorted);
 		return;
 	}
-	// A turn to the left (or straight on) at the last point means it is not on the hull.
+	// A turn to the right (or straight on) at the last point means it is not on the hull: the hull goes counter-clockwise.
 	const auto Chain = [&OutHull](const FVector2D& Point, int32 Floor)
 	{
 		while (OutHull.Num() >= Floor + 2 &&
