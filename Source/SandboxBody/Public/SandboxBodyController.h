@@ -1703,6 +1703,10 @@ private:
 	void TakeCarryByHit(double ImpulseNs, const TCHAR* When, FName StruckBone = NAME_None);
 	/** getup.strict_release: clears the marks of an attempt given up afraid or to cover a place, as the next attempt begins. */
 	void ClearGiveUpMarks();
+	/** An attempt (a roll's, a clip's, the table's) begins with nothing held back: the pace, what hits and lifts freed, each body's share, and the marks. */
+	void BeginAttemptHolds();
+	/** No hit felt since the state began, or the last one's flinch is over: the get-up's muscles may count as eased up. */
+	bool IsHitOverInState() const;
 	/** getup.strict_release: the hit felt while the pull fades after an attempt, not yet judged (summed as a get-up's flinch is), N*s. */
 	FVector FadeHitNs = FVector::ZeroVector;
 	double FadeHitStartedS = -1.0;

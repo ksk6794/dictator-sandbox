@@ -131,3 +131,5 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   or misleading and one small (the free heel is `struggle_leg_in_cm` too; the clavicle's cap 0.98; `npc_body_old.json` has the
   flat hands as well; the stagger's second blow is the face's too; a hand carrying while falling held up is flat). Verified and
   put right (step 16).
+- 01:32 step 17: A32 (an attempt's beginning, a roll's, a clip's, the table's, in `BeginAttemptHolds`; the eased test's hit in
+  `IsHitOverInState`), E26's units. Build, tests, the suite 311 the same.

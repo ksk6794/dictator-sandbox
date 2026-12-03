@@ -3079,19 +3079,7 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	Roll.FromDeg = SideDeg;
 	Roll.bFacingDownFrom = bFacingDown;
 	GetUpView.Rolls.Add(Roll);
-	HoldPace = 1.0;
-	HitFree = 1.0;
-	LiftFree = 1.0;
-	for (double& Kept : CarryBodyFree)
-	{
-		Kept = 1.0;
-	}
-	// (L4: and what a hit freed of each part, getup.hit_frees_part.)
-	for (double& Kept : CarryHitFree)
-	{
-		Kept = 1.0;
-	}
-	ClearGiveUpMarks();
+	BeginAttemptHolds();
 	BeginAttemptView();
 	GetUpView.Clip.Reset();
 	// L6 again (getup.roll_staged; decision 193): the target is first where the body lies, so that the muscles coming up pull it
@@ -3143,7 +3131,7 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 	if (!GetUpRun.bEased)
 	{
 		PushTuningToControls();
-		const bool bHitOver = FlinchStartedS < StateEnteredS || ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
+		const bool bHitOver = IsHitOverInState();
 		GetUpRun.bEased = GetUpEase() >= 1.0 && bHitOver;
 	}
 	// Nothing of the world pulls on a body that rolls: a hit while it rolls has no authority to take, and is not judged again by the clip.
@@ -3406,22 +3394,10 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 			}
 		}
 	}
-	HoldPace = 1.0;
-	HitFree = 1.0;
-	LiftFree = 1.0;
 	// What holds left of each body's springs in an attempt given up is not carried into the next: a hold still there takes its
 	// chain down again in the first frame (UpdateCarry). (Kept, a chain whose share had not come back when the carry's share reached
 	// 0 began the next attempt partly unled.)
-	for (double& Kept : CarryBodyFree)
-	{
-		Kept = 1.0;
-	}
-	// (L4: and what a hit freed of each part, getup.hit_frees_part.)
-	for (double& Kept : CarryHitFree)
-	{
-		Kept = 1.0;
-	}
-	ClearGiveUpMarks();
+	BeginAttemptHolds();
 	Pelvis->Target = First * Frame;
 	Pelvis->Target.SetScale3D(FVector::OneVector);
 	SetAssistTarget(*Pelvis);
@@ -3653,18 +3629,7 @@ bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVect
 	}
 	// The attempt begins as a roll's does (StartRoll).
 	GetUpRun = FGetUpRun();
-	HoldPace = 1.0;
-	HitFree = 1.0;
-	LiftFree = 1.0;
-	for (double& Kept : CarryBodyFree)
-	{
-		Kept = 1.0;
-	}
-	for (double& Kept : CarryHitFree)
-	{
-		Kept = 1.0;
-	}
-	ClearGiveUpMarks();
+	BeginAttemptHolds();
 	BeginAttemptView();
 	GetUpView.Clip.Reset();
 	++GetUpView.TableAttempts;
@@ -3781,7 +3746,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 		if (!GetUpRun.bEased)
 		{
 			PushTuningToControls();
-			const bool bHitOver = FlinchStartedS < StateEnteredS || ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
+			const bool bHitOver = IsHitOverInState();
 			GetUpRun.bEased = GetUpEase() >= 1.0 && bHitOver;
 		}
 		if (IsLed() && Limits.CarryYieldNs > 0.0 && FlinchStartedS >= StateEnteredS && FlinchStartedS > CarryYieldSeenS)
@@ -6282,7 +6247,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	if (!GetUpRun.bEased)
 	{
 		PushTuningToControls();
-		const bool bHitOver = FlinchStartedS < StateEnteredS || ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
+		const bool bHitOver = IsHitOverInState();
 		// After a roll the assist's ease runs from the clip's start (CarryEase), after the muscles' (an independent reader's find:
 		// pushed until the muscles were up, the assist of the clip-following path stayed where the roll had left it, at 0).
 		// Without a roll the two are the same number.
@@ -6563,6 +6528,28 @@ void USandboxBodyController::CountLed(bool bLed)
 	GetUpView.NotLed = CarryBrokenReason;
 	UE_LOG(LogSandbox, Warning, TEXT("Body controller: the get-up at %.2f s cannot be led: %s; it is given up and the body stays down"),
 		ElapsedS, *GetUpView.NotLed);
+}
+
+bool USandboxBodyController::IsHitOverInState() const
+{
+	return FlinchStartedS < StateEnteredS || ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
+}
+
+void USandboxBodyController::BeginAttemptHolds()
+{
+	HoldPace = 1.0;
+	HitFree = 1.0;
+	LiftFree = 1.0;
+	for (double& Kept : CarryBodyFree)
+	{
+		Kept = 1.0;
+	}
+	// (L4: and what a hit freed of each part, getup.hit_frees_part.)
+	for (double& Kept : CarryHitFree)
+	{
+		Kept = 1.0;
+	}
+	ClearGiveUpMarks();
 }
 
 void USandboxBodyController::ClearGiveUpMarks()
