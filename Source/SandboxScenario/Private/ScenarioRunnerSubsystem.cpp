@@ -591,6 +591,17 @@ bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 	{
 		LayBody(*Ragdoll->GetBodyMesh());
 	}
+	if (FApp::CanEverRender())
+	{
+		// A rendered run draws the body at its full level of detail, as a headless run evaluates it: at a lower one the
+		// renderer stops evaluating the fingers of a body lying far from the camera, and their bones (not the bodies) then
+		// differ between runs of one build (docs/pitfalls.md, measuring; decision 249).
+		TInlineComponentArray<USkeletalMeshComponent*> Meshes(Ragdoll);
+		for (USkeletalMeshComponent* Mesh : Meshes)
+		{
+			Mesh->SetForcedLOD(1);
+		}
+	}
 	if (USandboxBodyController* Controller = Ragdoll->GetController())
 	{
 		Controller->GetTuning().ListValues(LastTuningValues);

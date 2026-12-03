@@ -316,8 +316,10 @@ into `CLAUDE.md` instead.
   frame that is shifts with the build, and between runs of one build too (the same binary gave `56f943c3` at 04:20 and
   `e15a4382` at 05:18 on 3 December 2026, the bodies hash the same: what the renderer draws is not stepped with the simulation).
   With `-CVars "r.SkeletalMeshLODBias=-10"` the rendered run gives the headless run's bones hash, `c57203f7`. A moved bones hash of a rendered run with the bodies hash kept is therefore no sign of a change of behaviour;
-  run it with that bias before believing it (`docs/recon/audit9/plan.md`, journal). Nothing in the project forces the body's level
-  of detail: films and sessions show what the renderer chose.
+  run it with that bias before believing it (`docs/recon/audit9/plan.md`, journal). Since decision 249 (3 December 2026) a
+  rendered scenario run, and with it every film, forces the body's meshes to their full level of detail
+  (`UScenarioRunnerSubsystem`, after the body is made): the rendered `hit_chest_200_falls` gives `c57203f7`, the headless hash,
+  run after run. A session still shows what the renderer chooses.
 - **A baseline's name is a folder, and saving under a name already taken writes over it without a word.** Audit 9 (2 December
   2026, 23:30) was told to save `audit_before`, the name the audit of 28 November had used for its own baseline and bench; both
   were replaced (that audit's close, `Saved\Bench\audit_after`, and `n2end` keep the same hashes, so nothing was lost this time).
