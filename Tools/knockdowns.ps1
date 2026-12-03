@@ -150,7 +150,9 @@ foreach ($trial in $trials) {
     if (-not $run -or -not $run.ok) { $missing += $trial.name; continue }
     $failed = @($run.checks | Where-Object { -not $_.pass } | ForEach-Object { $_.name })
     $felled = $null -ne $run.control.fall.started_t
-    if ($ByHand -and -not $felled) { $failed = @() }
+    # A shove by hand that the body steps off is no failure of the fall's checks; every other check still holds (a stretch, a
+    # penetration, NaN, the events).
+    if ($ByHand -and -not $felled) { $failed = @($failed | Where-Object { $_ -notin @('fell', 'end_state', 'min_fall_time_s', 'max_rest_after_fall_s') }) }
     if ($MaxLimitViolationDeg -gt 0 -and $run.metrics.max_joint_limit_violation_deg -gt $MaxLimitViolationDeg) { $failed += 'max_joint_limit_violation_deg' }
     if ($MaxJointSpeedRadS -gt 0 -and $run.metrics.max_joint_speed_rads -gt $MaxJointSpeedRadS) { $failed += 'max_joint_speed_rads' }
     $results += [ordered]@{

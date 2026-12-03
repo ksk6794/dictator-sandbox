@@ -266,7 +266,7 @@ if ($Hashes) {
                 # A set of tools: each of its run sets against the same tool's runs alone in the other battery.
                 for ($i = 0; $i -lt $tool.run_sets.Count -and $i -lt $like.Count; $i++) {
                     $alone = @($againstData.tools | Where-Object { $_.name -eq $like[$i] })[0]
-                    if (-not $alone -or -not $alone.run_sets) { $details += "  $($tool.name): no runs of $($like[$i]) in '$Against'"; continue }
+                    if (-not $alone -or -not $alone.run_sets) { $details += "  $($tool.name): no runs of $($like[$i]) in '$Against'"; $missingRuns++; continue }
                     $result = Compare-RunHashes (ConvertTo-RunHashSet @($alone.run_sets)[0].runs) $tool.run_sets[$i].runs
                     $sameRuns += $result.same.Count; $changedRuns += $result.changed.Count; $missingRuns += $result.missing.Count; $newRuns += $result.added.Count
                     foreach ($entry in $result.changed) { $details += "  $($tool.name): changed $($tool.run_sets[$i].folder)\$($entry.run) against $($like[$i]) alone ($($entry.before) -> $($entry.after))" }
@@ -282,7 +282,8 @@ if ($Hashes) {
                 continue
             }
             $old = @($againstData.tools | Where-Object { $_.name -eq $tool.name })[0]
-            if (-not $old) { $details += "  $($tool.name): not in '$Against'"; continue }
+            # A tool the other battery did not run is compared with nothing: not the same (counted as a verdict that differs).
+            if (-not $old) { $details += "  $($tool.name): not in '$Against'"; $compared++; continue }
             $compared++
             # The verdict line kept, or one read again from what the tool printed then.
             $oldVerdict = [string]$old.call.verdict_line
