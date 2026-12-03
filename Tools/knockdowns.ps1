@@ -9,7 +9,8 @@
 #   ... -CVars "name=value,..."         console variables for every run (p.Chaos.Solver.UseCCD=0 to compare)
 #   ... -ByHand                         felled by two fists that go on through the chest instead of by a blow: the falls
 #                                       a player causes (one row of directions; -Impulses and -Bodies are not used)
-#                                       a shove that fells no one is named and not judged: from a side the body steps it off
+#                                       a shove that fells no one is named and excused only the fall's own checks (fell,
+#                                       end_state, min_fall_time_s, max_rest_after_fall_s): from a side the body steps it off
 #   ... -ShoveMps 4 -ShoveCm 320        how fast those fists go and how far, from 70 cm before the chest
 #   ... -Film                           also a sheet of pictures of every fall (Saved\Films\knockdown_<...>)
 #   ... -Out <dir>                      output directory (default Saved\Matrix\knockdowns, with -ByHand knockdowns_by_hand,
