@@ -22,8 +22,10 @@ light does not draw from the relief): by crease_shade, in the log of the linear 
 under itself smoothed over crease_tx texels, crease_floor at most; a value a zone does not
 name is the spec's own, and outside every zone the result is what it is without zones, to the bit. Where the two do not match (the ears, the
 nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
+The skin's tone (spec "tone_gain", optional: a gain for each channel of the linear colour) is laid on the face's colour
+last and on the body's colour the same, so that the two still meet at the neck.
 Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
-the bake when it has one, detail.json, and preview crops."""
+the bake when it has one (with tone_gain: toned), detail.json, and preview crops."""
 
 import json
 import os
@@ -199,6 +201,11 @@ def main(spec_path):
                                             colour[r0:r1, c0:c1])
             report["crease_shade"].append({"name": zone["name"], "texels_shaded": int((shade < -0.02).sum()),
                                            "deepest_tx": round(float(depth.min()), 3), "darkest": round(float(shade.min()), 3)})
+    # The skin's tone: one gain a channel on the linear colour, the face's and the body's alike, so that they still meet.
+    tone = np.asarray(spec["tone_gain"], np.float32) if "tone_gain" in spec else None
+    if tone is not None:
+        colour = colour * tone
+        report["tone_gain"] = [float(g) for g in tone]
     Image.fromarray((to_srgb(colour) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Face_BC.png"))
 
     k = zone_value(spec, zones, weights, "normal_share") * mask[..., None]
@@ -223,7 +230,11 @@ def main(spec_path):
     Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).clip(0, 255).astype(np.uint8)).save(os.path.join(out, "T_Face_N.png"))
 
     body = os.path.join(os.path.dirname(path(spec["face_bc"])), "T_Body_BC.png")
-    if os.path.exists(body):
+    if os.path.exists(body) and tone is not None:
+        toned = to_linear(np.asarray(Image.open(body).convert("RGB"), np.float32) / 255.0) * tone
+        Image.fromarray((to_srgb(toned) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Body_BC.png"))
+        report["body_bc"] = body
+    elif os.path.exists(body):
         shutil.copyfile(body, os.path.join(out, "T_Body_BC.png"))
         report["body_bc"] = body
     # Preview crops (sRGB), the face's before and after: spec "previews", [u0, v0, u1, v1] each.

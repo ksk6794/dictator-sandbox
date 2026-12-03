@@ -17,6 +17,8 @@
   "normal_share": 1.0,
   "face_normal_gain": 1.4,
   "feather_tx": 24,
+  "tone_comment": "The skin's tone, warmer: the head's skin was a pale pink (on the pictures the forehead's hue 11 degrees and its saturation 0.17, the photos' 18 to 21 and 0.27 to 0.33). A gain for each channel of the linear colour, the luminance about kept, on the face's colour and the body's alike (decision 290).",
+  "tone_gain": [1.07, 0.985, 0.815],
   "normal_smooth": [
     {
       "name": "the left temple's ridges",

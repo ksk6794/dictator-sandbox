@@ -12723,6 +12723,23 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   the built one byte for byte. The suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's
   self-test 15 of 15. `Content/HeadImport` copied to `Saved\Backups\headimport_lines`. Pictures (local only):
   `Saved\Films\likeness5_wrinkles`, sheets 43 and 44.
+- **Step 6, the skin's tone warmer, the body's with the face's** (3 December 2026, decision 290). Measured as the
+  median colour of a patch of the forehead and of a cheek on the front picture and on photos 4 and 5 (hue in degrees and
+  saturation): the head 11 and 0.17, 8 and 0.24; photo 4 18 and 0.27, 16 and 0.38; photo 5 21 and 0.33, 10 and 0.37; the
+  lightness about the photos'. The photos' light and white balance differ: a direction, no aim. A gain a channel on the
+  linear colour (`tone_gain` of the spec, new in `Tools\python\head_detail.py`), laid on the face's colour after all
+  else and on the body's colour the same (the bake's `T_Body_BC.png`, which `metahuman-head.ps1 -Steps skin` sets as the
+  body's colour), the luminance about kept: 1.035, 0.99, 0.90 (level 1) and 1.07, 0.985, 0.815 (level 2). Both built and
+  filmed with three more views (three quarters, the neck with the collar, the whole body): the forehead 14 and 0.21,
+  the cheek 12 and 0.27 at level 1; 19 and 0.24, 15 and 0.31 at level 2; no step of tone at the collar; the lips from
+  hue 8 and saturation 0.33 to 16 and 0.42, the ear from 12 and 0.14 to 18 and 0.18, both redder than the skin as
+  before. Level 2 taken. Held to: without the gain the script writes the committed bake's bytes, the body's colour
+  among them; the normal map the same bytes; no texel of either colour map at 255; the committed skin built a second
+  time gives the first build's pictures (no pixel over 12 of 255 in five views), and so does level 2 built twice; the
+  spec's bake is the built one byte for byte. The first camera of the body's view stood behind the room's wall (a black
+  picture at 230 cm and more from the body; 190 cm is inside), so that the body was filmed at level 2 only. The suite
+  330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport`
+  copied to `Saved\Backups\headimport_tone`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 50 to 53.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
