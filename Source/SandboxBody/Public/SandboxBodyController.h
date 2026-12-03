@@ -170,7 +170,6 @@ struct FSandboxBehaviourView
 	/** And how long the holding hand's body was in contact with the struck body (s), and the hardest it pressed on it, smoothed over a tenth of a second (N). */
 	double PalmContactS[2] = { 0.0, 0.0 };
 	double PalmPressMaxN[2] = { 0.0, 0.0 };
-	/** L3, C44 (behaviour.knockdown_face): faces held on the floor after a knockdown (a count), and from when to when the last was (s; -1: none). */
 	/** L3, C43 (behaviour.cover_palms): covers on the floor over which palms were laid on the struck place (a count), and how many palms in the last. */
 	int32 CoverPalmHolds = 0;
 	int32 CoverPalmHands = 0;
@@ -183,6 +182,7 @@ struct FSandboxBehaviourView
 	/** L3, FR-62 (behaviour.fall_hurt): heads that met the world hard enough in a fall to be held after it (a count), and the fastest of them (m/s). */
 	int32 FallHurts = 0;
 	double FallHurtMaxMps = 0.0;
+	/** L3, C44 (behaviour.knockdown_face): faces held on the floor after a knockdown (a count), and from when to when the last was (s; -1: none). */
 	int32 KnockdownFaceHolds = 0;
 	/** Of them, given up because no palm came to the face (behaviour.knockdown_face_give_up_s, knockdown_face_reach_s). */
 	int32 KnockdownFaceGivenUp = 0;
@@ -211,7 +211,7 @@ struct FSandboxBehaviourView
 		/** When each was fastest. */
 		double PelvisDownAtS = -1.0;
 		double HeadDownAtS = -1.0;
-		/** How it ended: "lowered", "at_once", or the other reason the attempt was given up. */
+		/** How it ended: "lowered", "at_once", "commanded up", or the other reason the attempt was given up. */
 		FString Ended;
 		/** What turned it back: "afraid" (behaviour.stay_down) or "offer" (give_hand told while it rose; NearS is then when it was told). */
 		FString For;
@@ -378,7 +378,7 @@ struct FSandboxMuscleView
 	FName ParentBone;
 	FName ChildBone;
 	ESandboxMuscleGroup Group = ESandboxMuscleGroup::Spine;
-	/** Strength as a fraction of the tuning: below 1 only for the hit region during a flinch. */
+	/** Strength as a fraction of the tuning (MuscleScale): below 1 for the hit region while its weakening runs, and while the get-up's muscles come up. */
 	double Strength = 1.0;
 	/** Whether the group's stiffness is above zero at all. */
 	bool bDriven = false;
@@ -485,7 +485,7 @@ struct FSandboxStepRecord
 	bool bLed = false;
 	/** L2, decision 123: a follow lifted at once after a chosen step (balance.follow_quick_s), with no weight shift. */
 	bool bQuickFollow = false;
-	/** A step asked for through RequestStep (a scenario's step event, a regrouping step, a follow): not one the body's balance called for. Read only by the follow. */
+	/** A step asked for through RequestStep (a scenario's step event, a regrouping step, a follow): not one the body's balance called for. Read by the follow and by balance.asked_step_carry. */
 	bool bAsked = false;
 };
 
@@ -850,8 +850,8 @@ public:
 	void SetGetUpAllowed(bool bAllowed) { bGetUpAllowed = bAllowed; }
 
 	/**
-	 * What moves near the body this frame (N5). The body only judges it (in view, noticed, a threat) and keeps count; step 1
-	 * of N5 does nothing with it. Judged only once SetPerceptionAllowed and perception.enabled.
+	 * What moves near the body this frame (N5). Perception (in view, noticed, a threat; the gaze and the guard) judges it only
+	 * with SetPerceptionAllowed and perception.enabled; the viewer of fear and staying down and the offered hand read it always.
 	 */
 	void TellSeen(TConstArrayView<FSandboxSeen> InSeen) { Seen = InSeen; }
 	void SetPerceptionAllowed(bool bAllowed) { bPerceptionAllowed = bAllowed; }
@@ -965,8 +965,9 @@ public:
 	/**
 	 * Which parts of the body are held from outside now. Called once a frame by whoever knows both the body
 	 * and what holds it (a session, a scenario run); the body itself feels a hold only as the motion it
-	 * causes. It tells its listeners when a hold begins and when it ends, and keeps the list. It does nothing
-	 * else with it: no force, no target and no decision reads it.
+	 * causes. It tells its listeners when a hold begins and when it ends, and keeps the list. What the hands pull
+	 * with counts as a push kept up (reactions.hold_felt), and the holds feed the drag, the carry's hold, the struggle,
+	 * the held arms and the refusal of a command ("held").
 	 */
 	void TellHolds(TConstArrayView<FSandboxBodyHold> InHolds);
 	const TArray<FSandboxBodyHold>& GetHolds() const { return Holds; }
@@ -1041,8 +1042,8 @@ public:
 
 	/**
 	 * Whether the capture point is further outside the support than the ankles and hips can bring back
-	 * (balance.recoverable_cm), but within a step's reach, and has been for balance.decision_s: the body needs
-	 * a step. A standing or flinching body that needs one staggers; result files report the frames.
+	 * (balance.recoverable_cm) and has been for balance.decision_s, or is beyond a step's reach (at once), or a
+	 * staggering body has rested off its support for balance.rest_step_s: the body needs a step. A standing or flinching body that needs one staggers; result files report the frames.
 	 */
 	bool IsStepNeeded() const { return bStepNeeded; }
 	/** The capture point's margin to the support that the last decision was made on, cm; positive inside. */
@@ -1281,7 +1282,7 @@ private:
 	bool ReadStateTuning(FSandboxBodyTuning& OutTuning, FString& OutError) const;
 	void EnterState(ESandboxBodyState NewState, const FString& Reason);
 	void UpdateState(float DeltaTime);
-	/** Strength of a muscle group right now, as a fraction of its tuning: below 1 only while flinching. */
+	/** Strength of a muscle group right now, as a fraction of its tuning: below 1 while a hit's weakening runs (a flinch, the stagger after it, a lying flinch, a hit while getting up) and while the get-up's muscles come up. */
 	double MuscleScale(ESandboxMuscleGroup Group) const;
 	void FollowParams();
 	void PushTuningToControls();
@@ -1364,8 +1365,8 @@ private:
 	/**
 	 * The get-up (ESandboxBodyState::GetUp). A body that has lain still for getup.rest_s takes the clip whose pelvis
 	 * lies most like its own, turned about the vertical to how the body lies and put where its pelvis is (Frame: the
-	 * clip's root in the world). The muscles are asked for the clip's pose; the pelvis's assist is aimed at where the
-	 * clip has the pelvis; both come up from nothing over getup.ease_s. Led (FSandboxCarry), the clip's time runs at its
+	 * clip's root in the world). The muscles are asked for the clip's pose and the carry pulls every body toward
+	 * it (the assist gives nothing while led); both come up from nothing over getup.ease_s. Led (FSandboxCarry), the clip's time runs at its
 	 * own rate and stops only for a press that holds the body down (or slows with the holds, decision 14); a pelvis that
 	 * falls too far behind gives the attempt up as lost. Through the clip, upright and on both feet, the body stands;
 	 * thrown off, held up or kept waiting too long, it lets go and lies again.
@@ -1631,8 +1632,8 @@ private:
 	/**
 	 * The led get-up (getup.carry; docs/active-ragdoll.md, part R1): every body pulled by the world toward where the clip has it.
 	 * The springs are made when a led get-up first begins. Their share follows the get-up's ease up, and goes down by its own clock
-	 * (getup.carry_release_s) when the get-up has ended, with the last targets kept; a hit that throws the body out of the get-up
-	 * (getup.carry_yield_ns) takes it to 0 at once.
+	 * (getup.carry_release_s) when the get-up has ended, with the last targets kept; a hit takes a share of it in proportion to its
+	 * impulse, all of it at getup.carry_yield_ns, which comes back over getup.hit_back_s (decision 20).
 	 */
 	FSandboxCarry Carry;
 	double CarryShare = 0.0;
@@ -1807,7 +1808,7 @@ private:
 	/** Hits (impulse beyond the pressure) received since HitStartedS, added up: a blow delivered over several frames is one hit. */
 	FVector HitImpulseNs = FVector::ZeroVector;
 	double HitStartedS = 0.0;
-	/** The same sum kept for the stream of events, which counts hits in every state and is read by nothing here. */
+	/** The same sum kept for the stream of events, which counts hits in every state; fear, the brace and the look at a blow read it too. */
 	FVector EventHitNs = FVector::ZeroVector;
 	/** When something was last felt, whether the hit of that contact has been told, and whether its force has stopped rising since. */
 	double EventFeltS = 0.0;
@@ -2076,8 +2077,8 @@ private:
 	/**
 	 * R10, step 3: the arbiter of limbs. Every tick, before the held arm is answered, each user's ask is made from its own state (the
 	 * catch, the fall's reach, the steps' feet, the cover and the lowering, the guard, the held arm, a command, staying down, a scenario's
-	 * targets); a user asks the arbiter whether it holds its limb where two meet (today: the held arm and the lowering, decision 63's
-	 * rule), and the rest is a record.
+	 * targets); a user asks the arbiter whether it holds its limb where two meet (today: the held arm, the lowering, the struggle and the
+	 * offered hand; decision 63's rule), and the rest is a record.
 	 */
 	FSandboxLimbClaims LimbClaims;
 	void UpdateLimbClaims(double DeltaTime);
@@ -2222,7 +2223,7 @@ private:
 		FVector DragWay = FVector::ZeroVector;
 	};
 	FStruggleRun StruggleRun;
-	/** How long hands have pulled the lying body with struggle_from_n or more in all (a drag begins after perception.react_s of it). */
+	/** How long, without a break, two hands or more have pulled the lying body with struggle_from_n or more in all (a drag begins after perception.react_s of it). */
 	double StrugglePulledS = 0.0;
 	bool bStrugglePlaced[4] = { false, false, false, false };
 	bool bStruggleReleasing[4] = { false, false, false, false };

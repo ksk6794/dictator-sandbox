@@ -97,7 +97,7 @@ public:
 	void Kick();
 	/** The desktop's slap (the Z key; window 8): the right hand, open, swung across what the camera aims at, from its side. */
 	void Slap();
-	/** The desktop's push (the X key held; window 8): both hands open and reach to what the camera aims at, as G with both buttons. */
+	/** The desktop's push (the X key held; window 8): both hands open and reach along the line of sight by the wheel's reach, as G with both buttons. */
 	void SetPush(bool bDown) { bPushDown = bDown; }
 	/** The headset's kick (tools.headset.kick, the left controller's Y): the foot goes to what the head looks at, or straight ahead, and back. */
 	void KickInHeadset();
@@ -174,7 +174,7 @@ public:
 	/**
 	 * Before the pawn begins to play: a headset that this tracker stands in for, for a session without a person
 	 * (Tools\play.ps1 -Demo -Walk). The pawn then does all it does in a headset, and moves its camera to the
-	 * tracker's head as a headset's runtime would. Nothing vibrates and no key is listened to.
+	 * tracker's head as a headset's runtime would. Nothing vibrates; the sticks, grips and buttons are the stand-in's.
 	 */
 	void UseStandInHeadset(TSharedPtr<ISandboxControllerTracker> InTracker) { StandIn = MoveTemp(InTracker); }
 
@@ -183,7 +183,7 @@ public:
 	/** In a headset: how dark the view is because the eyes are near the NPC or the furniture, 0 to 1, and the darkest it has been. */
 	double GetHeadFade() const { return HeadFade; }
 	double GetMaxHeadFade() const { return MaxHeadFade; }
-	/** In a headset: where the head is in the world, as the pawn last knew it. */
+	/** In a headset: where the head is in the world, as the pawn last knew it; on the desktop, the camera. */
 	FVector GetHeadLocation() const;
 
 	// Requests the pawn cannot carry out itself.

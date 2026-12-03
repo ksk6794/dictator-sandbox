@@ -160,7 +160,7 @@ class SANDBOXBODY_API USandboxAnimInstance : public UAnimInstance
 public:
 	/**
 	 * Goes from the pose the body is asked for now to this one over BlendS seconds, eased in and out. Bones
-	 * the new pose does not list go back to the reference pose. A pose equal to the current target changes
+	 * the new pose does not list keep the target they had. A pose equal to the current target changes
 	 * nothing, and in particular does not restart a blend.
 	 */
 	void SetTargetPose(const TArray<FSandboxPoseBone>& Pose, double BlendS);
@@ -217,7 +217,7 @@ public:
 	double GetLimbGoalWeight(int32 EndMeshBoneIndex) const;
 
 	/**
-	 * Forgets the bend, the ease, the hinge and the ranges set for a limb end, so that its next target is solved as one never set was (R10's
+	 * Forgets the bend, the ease, the hinge and the ranges set for a limb end (not the end's own range, SetLimbEndLimits, which stays), so that its next target is solved as one never set was (R10's
 	 * struggle drew a leg up with a pole of its own, and the steps' feet, which set none, kept it after: the body staggered and fell).
 	 */
 	void ClearLimbSettings(int32 EndMeshBoneIndex)

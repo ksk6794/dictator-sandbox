@@ -35,6 +35,14 @@ Epic's post-process blueprint, the pawn's console commands; its layout and comma
 brought to decisions 241 to 248 and the head (the Claude Docs tabs brought in step with `a8955d7`). `Config/Tuning/README.md`,
 `Scenarios/README.md` and `Specs/README.md` say what the code does (values, distances, switches said off that are on, the states'
 ways out, the hair and room specs' fields, the physics template's requirements). A pitfall: the rendered run's bones hash.
+From 01:50, fresh readers held each document that says what the code does against the code, a part each, and every claim
+they found wrong was checked in the code before it was changed (steps 20 to 26): `Config/Tuning/README.md` (nine rows: the
+event guard rises only with `guard_graded` 0, which is 1 in the files; the face hold's length and blows from behind; where the
+get-up's clip stops; the fall by the pelvis's drop), `Scenarios/README.md` (the energy check watches only a body that falls or
+lies; `measures` cannot reach four parts of the result; a map's movable furniture is every scenario's prop), `docs/fast-checks.md`'s
+as-built pool, `CLAUDE.md` (L3's palm and six of R3's fall switches are on, not at 0; film-pair's example gave two equal halves),
+`Specs/README.md`, eleven tools' help, `docs/pitfalls.md`'s present-tense claims, and 27 comments of the body's and the hands'
+headers (`TellHolds` said nothing reads the holds; the carry said a hit takes it to 0; the get-up said the assist leads it).
 
 ## 2. Proof that the behaviour did not change
 
@@ -56,11 +64,13 @@ ways out, the hair and room specs' fields, the physics template's requirements).
 ## 3. What was not done, and why
 
 - Refactors left for want of value or time, each wide for no change a reader sees: A30 (one copy `FVector`, the other
-  `FVector2D`), A32, A34 (the bone names are literal throughout the controller, so A39's two are left too), A36, A37, B12, B13, C9,
+  `FVector2D`), A34 (the bone names are literal throughout the controller, so A39's two are left too), B12, B13, the rest of C9,
   C15; D9, D10, D16 and the seeds' median (each tool reads its verdict its own way: a shared one changes printed text); C7, C16,
   B16, A40 (taste).
 - C13 is no crash: a JSON `null` is a value object, which the reader refuses.
 - E26's units in `tools.json`'s table.
+- The tools' help comments that leave out a parameter whose meaning is not obvious (`-Parallel`, `-TimeoutSec`, `-MaxJointStretchCm`
+  and the like in about fifteen scripts): each is in the script's `param()`; adding them all is text for its own sake.
 
 ## 4. For the owner
 

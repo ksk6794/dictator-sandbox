@@ -44,8 +44,8 @@ struct FSandboxMuscleTuning
 };
 
 /**
- * Balance assist on one body: springs between the body and a fixed target in the world. This is the one
- * non-physical force acting on the character, so every value here should be as low as standing allows.
+ * Balance assist on one body: springs between the body and a fixed target in the world. With the led get-up's
+ * carry (FSandboxCarry) one of the two non-physical forces acting on the character, so every value here should be as low as standing allows.
  */
 struct FSandboxAssistTuning
 {
@@ -125,7 +125,7 @@ enum class ESandboxBodyState : uint8
 	Lying,
 	/**
 	 * Getting up from the floor: the muscles are asked for the pose of a recorded get-up, the clip's time waits for
-	 * the body, and the assist pulls the pelvis toward where the clip has it, with a capped force (getup.*). Still a
+	 * the body, and the carry pulls every body toward where the clip has it, with capped forces (getup.carry_*). Still a
 	 * simulated body like any other: a push moves it, and one that throws it off the clip's path fells it again.
 	 */
 	GetUp
@@ -763,7 +763,7 @@ struct FSandboxReactionTuning
 	/**
 	 * A knockdown. A hit on the head that brings this much, N*s, beyond what was pressing already, summed over
 	 * one contact, takes the legs from under an upright body: it falls, as it falls when its posture gives
-	 * way, and gets up again as after any fall. A kick does it, a punch does not. 0: never.
+	 * way, and gets up again as after any fall. A kick does it, a punch below reactions.knockdown_head_from_mps does not. 0: never.
 	 */
 	double KnockdownHeadNs = 0.0;
 	/**
@@ -1624,7 +1624,7 @@ struct FSandboxBehaviourTuning
 	double PalmElbowFore = 0.0;
 	/** The pole's share out for a place below the shoulder (the elbow by the side, the forearm across the trunk's front), in place of palm_elbow_out. */
 	double PalmElbowLowOut = 0.0;
-	/** And that pole's share down (1 for the others): little, since an arm that reaches down the trunk to a thigh lies along "down" and its target then turns over. */
+	/** And that pole's share down (1 for the others; 1 in the files too): an arm that reaches down the trunk to a thigh lies along "down" and its target then turns over. */
 	double PalmElbowLowDown = 0.0;
 	/** Two palms on one place of the trunk lie one above the other: each palm_stack_cm above and below the place, and palm_stack_side_cm to its own side. */
 	double PalmStackCm = 0.0;
@@ -1967,8 +1967,8 @@ struct FSandboxGetUpTuning
 	 * or poses.roll_to_front (written for a body on its left side, mirrored for the right), with no pull from the world; the roll is
 	 * done once the hips' line is within RollDoneDeg of level, or after RollS whatever it reached, and the matcher then starts the clip
 	 * from the body as it lies. RollWay: 0 by where the front looks (down: onto the front), 1 always onto the front, 2 always onto the
-	 * back. With Roll 1 the matcher leaves out the get-ups that begin on a side (decision 38: C27 from the back and the front). Needs
-	 * Match 1. 0: no roll, bit for bit as before. Degrees, s.
+	 * back. With Roll 1 the matcher leaves out the get-ups that begin on a side (decision 38: C27 from the back and the front). 0: no
+	 * roll, bit for bit as before. Degrees, s.
 	 */
 	double Roll = 0.0;
 	double RollSideDeg = 0.0;
@@ -1990,7 +1990,7 @@ struct FSandboxGetUpTuning
 	double RollLimbsS = 0.0;
 	double RollTrunkS = 0.0;
 	/**
-	 * R2, step 10 (docs/recon/r2_rest_plan.md), each with the matcher (Match 1) and each 0 bit for bit as before:
+	 * R2, step 10 (docs/recon/r2_rest_plan.md), each with the matcher and each 0 bit for bit as before:
 	 * FitSurface 1: the clip's floor is what the pelvis lies on as the clip begins (a sweep down, read only), not the floor last stood on;
 	 * FitFloor, 0 to 1: that share of the motion library's fit of each key (FSandboxMotionVariant::FitCm: the bones the recording has on
 	 * its floor laid on it with this body's shapes) raises or lowers the reference, followed over FitEaseS so that it never jumps;
@@ -2123,7 +2123,7 @@ struct FSandboxGetUpTuning
 	double TableReleaseShare = 0.0;
 	double TableReleaseS = 0.0;
 	/**
-	 * Decision 202, its third step: TableLegs 1 (with TablePush): the clip after the push is matched against the keys from TableFromS to
+	 * Decision 202, its third step: TableLegs 1 (with TablePalms): the clip after the push is matched against the keys from TableFromS to
 	 * TableToS instead of OverFromS to OverToS: its legs nearly straight, they come under the body as the arms push, where from the
 	 * over-surface part's own start the body sank into the clip's crouch after the push and rose again. 0: OverFromS to OverToS. s.
 	 */

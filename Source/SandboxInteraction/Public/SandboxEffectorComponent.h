@@ -117,7 +117,7 @@ public:
  * With effectors.hand.grab, a grip that closes with a simulated body within reach of the hand takes hold of it: a
  * joint keeps the hand's own point and that body together (FSandboxGrabJoint) until the grip opens, the
  * hand is left too far behind its target (the grip slips), the joint carries more than it may for too long
- * (the grip is torn open) or the body is gone. A grip that closes in the
+ * (the grip is torn open), the hand is put back on a target past snap_distance_cm, or the body is gone. A grip that closes in the
  * air is a fist. The hand knows nothing of what it holds; the held body is pulled as by any other force,
  * and the force is the hand's own spring's, with its cap. A hand that holds something collides with no
  * simulated body (it holds a point), and does again once it has let go and lies no deeper in one than
@@ -135,7 +135,7 @@ public:
 
 	/**
 	 * Makes the body at Pose and ties it to its spring. Call on a registered component. False with a reason
-	 * if the sphere mesh cannot be loaded or no physics body was created.
+	 * if it was started already, the sphere mesh or the visible hand's mesh and bones cannot be loaded, or no physics body was created.
 	 */
 	bool Start(FName InId, const FSandboxEffectorTuning& InTuning, const FTransform& Pose, FString& OutError);
 
@@ -156,7 +156,7 @@ public:
 	void Update(float DeltaTime);
 
 	FName GetId() const { return Id; }
-	/** True while the hand is a fist: its target's grip is above the tuning's fist grip. A new hand is a fist. */
+	/** True while the hand is a fist: it closes above the tuning's fist grip plus fist_grip_slack and opens below it less that. A new hand is a fist. */
 	bool IsFist() const { return bFist; }
 	/** True while the open hand's plate is the body that collides. */
 	bool IsPalmActive() const { return bPalmActive; }
@@ -165,7 +165,7 @@ public:
 	FName GetGrabbedBone() const { return Grab.GetBone(); }
 	/**
 	 * True while the hand does not collide with simulated bodies: while it holds something, and after it has
-	 * let go for as long as it still lies in one. Such a hand is not in anything it could have gone through.
+	 * let go until it lies no deeper in one than effectors.hand.grab_clear_cm. Such a hand is not in anything it could have gone through.
 	 */
 	bool IsPassingBodies() const { return bPassesBodies; }
 	/** The force the hand held on with in the last physics substep, N; 0 while it holds nothing. */
