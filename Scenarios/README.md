@@ -38,15 +38,15 @@ The file name must equal the `name` field (a unit test checks this).
 | `map` | no | Map package to run in, e.g. `/Game/Generated/Maps/TestRoom`. Without it the runner builds a bare floor and two lights |
 | `fixed_fps` | no, default 90 | Engine frames per simulated second. Physics substeps come from `Config/DefaultEngine.ini` |
 | `checkpoint_interval_s` | no, default 0.5 | How often body and bone transforms are written to `trace.json` |
-| `end_when_standing_s` | no | The run ends before `duration_s` once every event is over and the body has been in the Standing state for this long without a break (`timing.ended_when_standing`, `timing.frames`). For runs that only ask whether the body ends on its feet, as the stand of get-ups does: `duration_s` is then the time allowed for the slowest. Active control only; the hashes are those of the frame the run ended on |
-| `pose_prior` | no | A pose database (`Tools\pose-prior.ps1 -Build`; a path, relative to the repository unless absolute) that the body's poses are held against: `metrics.pose_prior`. Not for a scenario of the suite: the database is not committed. `pose_prior_clips`, a list of animation paths beside it, makes the run build the database first |
+| `end_when_standing_s` | no | The run ends before `duration_s` once every event's `t` plus its `duration_s` has passed (an effector's or a viewer's path, a clip's `rate` and `follow_bone_s` are not counted) and the body has been in the Standing state for this long without a break (`timing.ended_when_standing`, `timing.frames`). For runs that only ask whether the body ends on its feet, as the stand of get-ups does: `duration_s` is then the time allowed for the slowest. Active control only; the hashes are those of the frame the run ended on |
+| `pose_prior` | no | A pose database (`Tools\pose-prior.ps1 -Build`; a path, relative to the repository unless absolute) that the body's poses are held against: `metrics.pose_prior`. Not for a scenario of the suite: the database is not committed. `pose_prior_clips`, a list of animation paths beside it, makes the run build the database first. Active control only (an error otherwise) |
 | `body.mesh` | yes | Skeletal mesh object path |
 | `body.physics_asset` | no | Overrides the mesh's own physics asset |
 | `body.location_cm` | no, default `[0, 0, 150]` | Spawn location of the mesh origin (the feet). The floor's top is at z = 0 |
 | `body.rotation_deg` | no | `[pitch, yaw, roll]` |
 | `body.laid_deg` | no | Lays the body down before the first step: spawned standing as above (with `location_cm` z = 0) and its control started, every body is then turned about the spawn point, a quarter turn backward (on its back, the head where its back faced) and this far about its own length (0 on the back, 90 on the right side, 180 on the front, -90 on the left side), and raised so that the lowest corner of its bodies' bounds is `body.laid_height_cm` (default 2) over the floor (the shapes themselves a few cm higher at most). It needs `location_cm` with z = 0 (the controller takes the height it starts at for its floor) and a simulated body. The controller then finds its body falling at 0 s; laid on the back or the front it has no way to fall over the floor and takes the backward fall's pose for the moment before it lies. A rig, as a pin is: a body spawned turned instead (`rotation_deg`) takes that turn for its standing pose. It does not look for what is in the way: a body laid into furniture is thrown out of it. A session (`play.ps1 -Name`) does not lay the body. The eight `getup_laid_<way>` and the two `getup_laid_beside_table_*` (27 November 2026; `rotation_deg` [0, 90, 0] lays it along +x) |
 | `body.attached_meshes` | no | Extra skeletal meshes that follow the body's pose and have no collision (a MetaHuman face) |
-| `body.attached_grooms` | no | Grooms (hair: a MetaHuman's brows) drawn on an attached mesh: each its binding asset's path, or `{"binding": path, "materials": [paths]}` with the groom's material slots in order, as the MetaHuman's build makes them (without them the groom is drawn in its asset's own materials, not the character's colour). The binding names the mesh it was made for, which has to be in `attached_meshes` (or the face); the groom follows it, the posed face's expressions too. No collision, no simulation; it touches nothing a run measures. `Tools\common.ps1` adds the grooms of `SANDBOX_NPC`'s last build to a scenario with its face (2 December 2026) |
+| `body.attached_grooms` | no | Grooms (hair: a MetaHuman's brows and haircut) drawn on an attached mesh: each its binding asset's path, or `{"binding": path, "materials": [paths]}` with the groom's material slots in order, as the MetaHuman's build makes them (without them the groom is drawn in its asset's own materials, not the character's colour). The binding names the mesh it was made for, which has to be in `attached_meshes` (or the face); the groom follows it, the posed face's expressions too. No collision, no simulation; it touches nothing a run measures. `Tools\common.ps1` adds the grooms of `SANDBOX_NPC`'s last build to a scenario with its face (2 December 2026); the scenario files list them themselves since (3 December 2026) |
 | `body.face_controls` | no | The face (the attached mesh whose path has `FaceMesh` in it) posed by its own rig, RigLogic from its DNA, instead of following the body: an object of raw controls held throughout (`{"CTRL_expressions_jawOpen": 1}`, 0 to 1) or keys `[{"time_s": 1.5, "controls": {...}}, ...]`, linear between them (before the first key its controls, after the last its). Bones the body has stay the body's. A control the rig does not have is an error that names the rig's controls like it. For looking at a face only (`USandboxFaceRigComponent`): it touches no body and nothing a run measures. `face_expressions` (2 December 2026) |
 | `body.simulate` | no, default `true` | `false` keeps the body kinematic in its reference pose, for portraits and rendering-cost scenes |
 | `body.get_up` | no, default `false` | Whether a body that lies gets up by itself (`getup.*`). Off unless asked for: a scenario about a fall is about the fall, and its body stays where it came to rest, so that rest time and energy are those of the fall. In a session the body gets up |
@@ -125,7 +125,7 @@ ignored, so a misspelt optional key changes nothing and says nothing.
 - `effector` moves one of the player's hands (`"effector": "hand_left"` or `"hand_right"`), a kicking foot
   (`"foot_left"` or `"foot_right"`), or the player's body (`"body"`), along a `path`. See below.
 - `viewer` (R10, step 1) is the player's head as the body is told of it, `ESandboxSeenKind::Viewer`: a `path` of keys
-  (`t`, `location_cm`) as an effector's, one key for a place, with `at_bone` as an effector's (the keys after the first
+  (`t`, `location_cm`) as an effector's, one key for a place, with `at_bone` as an effector's (which needs a key after the first: a path of one key with `at_bone` is not applied, `all_events_applied`; the keys after the first
   measured from that body as the event begins; no `follow_bone_s`). Before its first event it waits at that event's first
   key. Nothing collides with it. It is told every frame whether or not the body perceives, and nothing reads it unless a
   behaviour's switch asks (`behaviour.stay_down`): `viewer_path_measured` and `viewer_with_gaze` have the hashes of
@@ -187,8 +187,9 @@ ignored, so a misspelt optional key changes nothing and says nothing.
 
 A scenario with `effector` events has the hands a player has: the same bodies on the same springs
 (`ASandboxEffectorRig`, tuned by `effectors.hand.*` in `Config/Tuning`), with their targets read from the
-file instead of from a camera. Nothing tells the character about them. It learns that it was hit from its
-own contact events, by the same rules as for an `impulse` event, and may flinch.
+file instead of from a camera. The run tells the character, every frame, where the hands are with their grips (what
+`give_hand` reaches for) and what they hold; the kicking foot and the things only with `"perception": true`. It learns
+that it was hit from its own contact events, by the same rules as for an `impulse` event, and may flinch.
 
 - A path is the **target's** way, not the hand's. Key times count from the event's `t`, the first is 0 and
   they increase. Between two keys the target moves in a straight line at constant speed, and that speed is
@@ -315,7 +316,8 @@ stronger, `effectors.foot.*`; a foot is always a ball and takes no `"grip"`), an
 its keys at its middle, 82 cm above the floor for a bottom 2 cm above it). The body has an object type of its own: the
 hands and the feet pass through it, and it is blocked by the character, the room and the things. A scenario walks it
 along a path as it walks a hand; the session in the headset moves it with the stick (FR-42). The perception of the
-character (`"perception"`) is not told of it.
+character (`"perception"`) does not judge it; the body is told of it as a viewer, as of a `viewer` event (R10's
+behaviours read viewers).
 
 **The player's body** (`body_*`): `body_walks_into_npc` walks it into the standing character at 1.4 m/s, with the 0.2 s
 of the stick's easing, and holds its target 17 cm into it for 3 s (the character flinches and steps back, and stands);

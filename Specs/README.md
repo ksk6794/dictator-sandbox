@@ -14,8 +14,9 @@ of `strands_per_cm2_at_full` in each zone (the horseshoe of the temples, above t
 crown, the front of the top, the recessions), `horseshoe` and `top` place the zones and their soft edges,
 `length_mm` a range a zone, `colors` a palette by share (sRGB), `flow` the directions (the top back and to the
 character's right, the sides down and back, a whorl at the crown), `lie_mm` how far over the skin the strands lie,
-`material` the groom's material in Unreal (its tint multiplies each strand's own colour; `Tools\hair.ps1` hands it to
-`Tools\python\hair_import.py`). The script also reads `seed`, `width_mm` and `tip_width_share` (a strand's width and how much
+`material` the groom's material in Unreal (`tint`, `roughness`, `specular`, `scatter`, and `strand_color`, false for the tint alone on every strand; its
+tint multiplies each strand's own colour; `Tools\hair.ps1` hands it to `Tools\python\hair_import.py`, and its `-Material`
+replaces it). `density` also has `noise` and `noise_scale_cm`, a patchiness over the zones. The script also reads `seed`, `width_mm` and `tip_width_share` (a strand's width and how much
 of it its tip keeps), `color_jitter`, `lift_deg` (how far a strand rises from the skin at its root), `stray_share` and
 `stray_lie_mm` (the strands that stand off), `stiffness`, `segment_mm` (a point every this long) and `min_points` (the fewest
 a strand has). `balding_short.json` is the owner's haircut of 2 December 2026.
@@ -52,7 +53,7 @@ eleven entries of its joints (18 joints with the mirrored ones) and two of the n
 
 | Field | Meaning |
 | --- | --- |
-| `name` | The spec's name, by custom its file's without `.json`; the generator's log and the tests name the asset by it (the test of which way the NPC's joints open runs on `npc_body` only) |
+| `name` | The spec's name, by custom its file's without `.json`; the generator's log names the asset by it (the tests name it by its file; the test of which way the NPC's joints open runs on the spec whose `name` is `npc_body` only) |
 | `output` | Package path of the generated asset |
 | `skeletal_mesh` | The mesh the asset is made for: its bones and reference pose, in which shapes and joint frames are placed. A bone the spec names that the mesh lacks is an error |
 | `template` | Existing physics asset that supplies collision shapes, and the projection settings of the joints. It must have a body on every bone a body takes shapes from or weighs as, and a joint whose child is the bone of every body of the spec but the root, its three linear motions locked (its profile is copied; an error otherwise). A body takes the physical material of the first template body it takes shapes from or weighs as (one with written-out shapes only has none) |
@@ -277,8 +278,9 @@ Not an asset. The list of recorded clips `Tools\pose-prior.ps1 -Build` makes the
 pushed and felled, lying and getting up, a part of Epic's sample chosen by the owner on 25 November 2026. Each set
 names a folder (`in_project`: below `Content/Characters`; `from_sample`: below the sample's `Animations`, copied by
 `Tools\fetch-sample-anims.ps1 -PosePrior`), a regular expression on a clip's file name, and the number of clips it
-must give: another number is an error, since figures from two databases are not to be compared. `exclude` leaves out
-montages, additives and the like. The database is not committed.
+must give: another number is an error, since figures from two databases are not to be compared (a set is `{ "folder",
+"pattern", "clips" }`; the pattern is matched without case, in the folder's subfolders too). `exclude`, one expression for
+every set, leaves out montages, additives and the like. The database is not committed.
 
 ## motion_library.json: the clips a body gets up by
 
@@ -291,8 +293,8 @@ Each clip is carried to the body as a get-up's clip is (`FSandboxClipPose`) and,
 | --- | --- |
 | `comment` | Free text |
 | `folder` | Where the clips are, an asset path (`/Game/...`) |
-| `features` | The bones the matcher compares, by group: an object whose keys are `pelvis`, `trunk`, `hands`, `elbows`, `feet`, `knees` (each weighed by `getup.match_<group>`), each a list of bone names with a body in the physics asset; the pelvis's group is required, 32 bones at most |
-| `clips` | A list of `{ "name", "kind", "lies", "mirror", "match" }` (`name` and `kind` required, `mirror` and `match` false without them): the clip's asset name in `folder`; `getup` or `roll`; how the recording begins (`back`, `front`, `left`, `right`; for reports, not checked); whether its mirror image is read too (true or false); whether the matcher may choose it (true or false; only a `getup`; the owner's decision 39: the four stand clips, which end standing in place, where `getup.end_s` is measured) |
+| `features` | The bones the matcher compares, by group: an object whose keys are `pelvis`, `trunk`, `hands`, `elbows`, `feet`, `knees` (each weighed by `getup.match_<group>`), each a list of bone names with a body in the physics asset; the pelvis's group is required and has to hold the rig's pelvis bone, 32 bones at most |
+| `clips` | A list of `{ "name", "kind", "lies", "mirror", "match" }` (`name` and `kind` required, `mirror` and `match` false without them): the clip's asset name in `folder`; `getup` or `roll`; how the recording begins (`back`, `front`, `left`, `right`; not checked; with `getup.roll` on, 1 in the files, the matcher chooses only among clips that begin on the `back` or the `front`, a body on its side rolls first, and a library with none of those to choose fails the get-up); whether its mirror image is read too (true or false); whether the matcher may choose it (true or false; only a `getup`; the owner's decision 39: the four stand clips, which end standing in place, where `getup.end_s` is measured) |
 
 An unknown field, an unknown group, a field of the wrong kind, a kind other than `getup` or `roll`, a bone named twice, more than
 32 bones, no pelvis group, an empty `clips`, or a roll to be chosen is refused when the list is read; a mirrored clip whose skeleton's reference pose is not its own mirror image within 0.5 cm is refused when it is read. A
