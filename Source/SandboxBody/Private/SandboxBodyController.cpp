@@ -14141,12 +14141,21 @@ void USandboxBodyController::CarrySupport(double DeltaTime)
 		Swing.Target += Shift;
 		Swing.Point += Shift;
 		Swing.PassPoint += FVector2D(Shift);
-		for (TArray<FVector2D>* Sole : { &Swing.TargetSole, &Swing.LiftSole, &LandedSole })
+		for (TArray<FVector2D>* Sole : { &Swing.TargetSole, &Swing.LiftSole })
 		{
 			for (FVector2D& Each : *Sole)
 			{
 				Each += FVector2D(Shift);
 			}
+		}
+	}
+	// The sole a foot landed on stands for that foot's support until LandedSoleUntilS, read when no swing is under way: it rides on
+	// the support then too, not only during a swing (decision 258; a sole left behind put the support where the foot no longer was).
+	if (Swing.bActive || LandedSoleUntilS > ElapsedS)
+	{
+		for (FVector2D& Each : LandedSole)
+		{
+			Each += FVector2D(Shift);
 		}
 	}
 	for (FVector2D& Each : LastSupportPolygon)
