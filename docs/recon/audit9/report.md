@@ -120,7 +120,8 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
   and the like in about fifteen scripts): each is in the script's `param()`; adding them all is text for its own sake.
 - Two tests that stay weaker than their names: `Body.Tuning.RepoFilesAreValid` and `Interaction.Tuning.RepoFilesAreValid`
   read every value through the same list of names the code reads by, so a name wired to the wrong field passes when the two
-  values are equal (to be caught, the test would read the JSON files on its own); `Core.Params.PicksUpEditedFiles` cannot tell a
+  values are equal (reading the files on its own would give the test the same number under the same name: only a test of what
+  the field does catches a name wired to the wrong field); `Core.Params.PicksUpEditedFiles` cannot tell a
   file read again from one not noticed (the store says neither).
 - The Claude Docs tabs are in step with the files at `0fce6b3` (Tab 1, Natural body, Active ragdoll 2, Fast checks, each
   passage read back); the Decisions tab had nothing to change. `Tools\clean-saved.ps1` ran at the very end (below).
