@@ -469,6 +469,15 @@ struct FSandboxBalanceTuning
 	 * against 2.4 and none. 0 leaves both as before. Seconds.
 	 */
 	double ClipLeadDropNeededS = 0.0;
+	/**
+	 * R4 after decision 271: within clip_lead_drop_needed_s of a lead's drop, how long a body stands quietly before it brings its feet
+	 * together, in place of regroup_wait_s, and only for feet no more than clip_lead_drop_regroup_max_cm from their stance. Struck in the
+	 * middle of a led step the body stood in a low straddle, its trunk leant 13 degrees, and closed its stance only 0.6 s later: a step
+	 * of its own after it had found its balance, the loss of balance the owner saw. 0 waits regroup_wait_s.
+	 */
+	double ClipLeadDropRegroupWaitS = 0.0;
+	/** R4 after decision 271: the widest stance error clip_lead_drop_regroup_wait_s closes sooner (a wider one waits regroup_wait_s). */
+	double ClipLeadDropRegroupMaxCm = 0.0;
 	/** How long after the drop the stumble's lead begins. Seconds. */
 	double ClipStumbleAfterS = 0.0;
 	/** The least speed of the pelvis along the led way, at the hit, that stumbles (the sample's stumble is at a run's pace). m/s. */

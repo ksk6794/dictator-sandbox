@@ -12746,3 +12746,18 @@ the body stands 0.6 s sooner, but two of the ten fall, a regroup begun before th
 
 **Checks of the hair:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as
 they were.
+
+**Built, at 0 in the files: the stance closed sooner after a drop** (`balance.clip_lead_drop_regroup_wait_s`,
+`balance.clip_lead_drop_regroup_max_cm`): within `balance.clip_lead_drop_needed_s` of a lead's drop a body that stands quietly brings its
+feet together after the first value instead of `balance.regroup_wait_s` (0.6 s), when the feet are no more than the second from their
+stance; a wider stance waits as before (the two falls of the global 0.05 s began from 43 cm). Over the ten (`r4t11`): 0.25 s and 32 cm
+give no fall, 2.2 steps a run, one step round the other foot (2 before), and four runs stand sooner (by 0.3 to 1.3 s; the hit at 3.9 s of 60 N*s in two
+steps instead of three), the other six as they were; 0.25 s with no bound on the stance falls once, 0.1 s takes 2.5 to 2.6 steps a run.
+On the film's run the right foot comes in at 4.96 s instead of 5.22, the trunk is within 6 degrees of upright from 5.3 s instead of 5.6,
+and the body stands at 5.53 s instead of 5.91. The largest lean, 13.7 degrees at 4.7 s, comes before the regroup and stays.
+
+**The film** (`docs/recon/r4/films_regroup.py`, `docs/recon/r4/build_regroup_page.py`): https://claude.ai/artifact/GnpR2hzFtwS9Zs1EZ4To1a.
+Two pairs, 270's three values on the left and with the two new ones (0.25, 32) on the right: the film's run and `Saved\Recon\r4\hitmany\hit_39_60.json`.
+
+**Checks:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as they were.
+Nothing is switched on.

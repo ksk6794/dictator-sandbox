@@ -8535,14 +8535,21 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 		!IsStepUnderWay() && Balance.bValid && Balance.FootForceN[0] > 0.0 && Balance.FootForceN[1] > 0.0 &&
 		Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 && LastDecisionMarginCm > 0.0;
 	RegroupQuietS = bQuiet ? RegroupQuietS + DeltaTime : 0.0;
-	if (!bQuiet || RegroupQuietS < Limits.RegroupWaitS - KINDA_SMALL_NUMBER)
+	if (!bQuiet)
+	{
+		return;
+	}
+	FVector FootAt[2];
+	FVector Stance;
+	const FVector Off = StanceError(FootAt, Stance);
+	// (R4, balance.clip_lead_drop_regroup_wait_s: soon after a lead's drop, a stance not too wide is closed sooner, as the end of the step the
+	// hit broke off rather than a step of its own after it.)
+	const bool bSoon = Limits.ClipLeadDropRegroupWaitS > 0.0 && IsNeededStepsOnly() && Off.Size2D() <= Limits.ClipLeadDropRegroupMaxCm;
+	if (RegroupQuietS < (bSoon ? FMath::Min(Limits.ClipLeadDropRegroupWaitS, Limits.RegroupWaitS) : Limits.RegroupWaitS) - KINDA_SMALL_NUMBER)
 	{
 		return;
 	}
 	RegroupQuietS = 0.0;
-	FVector FootAt[2];
-	FVector Stance;
-	const FVector Off = StanceError(FootAt, Stance);
 	// (Decision 201, getup.keep_risen_stance_cm: after a get-up the stance it rose in is a stance too, within its own tolerance.)
 	const bool bKeepRisen = bRisenStance && Tuning.GetUp.KeepRisenStanceCm > 0.0 && Off.Size2D() <= Tuning.GetUp.KeepRisenStanceCm;
 	if (Off.Size2D() <= Limits.RegroupToleranceCm || bKeepRisen)

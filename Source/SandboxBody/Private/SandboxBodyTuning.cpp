@@ -447,6 +447,8 @@ namespace
 		Visitor(FString(TEXT("balance.clip_lead_drop_ready_s")), Tuning.Balance.ClipLeadDropReadyS);
 		Visitor(FString(TEXT("balance.clip_lead_drop_calm_s")), Tuning.Balance.ClipLeadDropCalmS);
 		Visitor(FString(TEXT("balance.clip_lead_drop_needed_s")), Tuning.Balance.ClipLeadDropNeededS);
+		Visitor(FString(TEXT("balance.clip_lead_drop_regroup_wait_s")), Tuning.Balance.ClipLeadDropRegroupWaitS);
+		Visitor(FString(TEXT("balance.clip_lead_drop_regroup_max_cm")), Tuning.Balance.ClipLeadDropRegroupMaxCm);
 		Visitor(FString(TEXT("balance.clip_stumble_after_s")), Tuning.Balance.ClipStumbleAfterS);
 		Visitor(FString(TEXT("balance.clip_stumble_min_mps")), Tuning.Balance.ClipStumbleMinMps);
 		Visitor(FString(TEXT("balance.clip_stumble_cone_deg")), Tuning.Balance.ClipStumbleConeDeg);
@@ -1652,6 +1654,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipLeadDropReadyS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_ready_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadDropCalmS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_calm_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadDropNeededS, 10.0, TEXT("balance"), TEXT("clip_lead_drop_needed_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadDropRegroupWaitS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_regroup_wait_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadDropRegroupMaxCm, 100.0, TEXT("balance"), TEXT("clip_lead_drop_regroup_max_cm"), OutError) ||
 		!CheckRange(Balance.ClipStumbleAfterS, 2.0, TEXT("balance"), TEXT("clip_stumble_after_s"), OutError) ||
 		!CheckRange(Balance.ClipStumbleMinMps, 20.0, TEXT("balance"), TEXT("clip_stumble_min_mps"), OutError) ||
 		!CheckRange(Balance.ClipStumbleConeDeg, 180.0, TEXT("balance"), TEXT("clip_stumble_cone_deg"), OutError) ||
