@@ -207,6 +207,9 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 		Groom->SetupAttachment(*Parent);
 		Groom->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Groom->SetGroomAsset(GroomAsset, Binding);
+		// Its strands at every distance: by the screen size alone a groom goes over to its far levels, which the MetaHuman's haircut
+		// leaves empty, and a body 6 m from the camera was drawn bald (the run shoved into the back, decision 271). Drawing only.
+		Groom->SetForcedLOD(0);
 		for (int32 Slot = 0; Slot < Entry.Materials.Num(); ++Slot)
 		{
 			UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, *Entry.Materials[Slot]);

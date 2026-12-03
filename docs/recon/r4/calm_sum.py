@@ -1,9 +1,11 @@
 """R4 after the owner's look at the struck step made again: a sweep of struck led steps summed, a row a run and a setting.
    python -I docs/recon/r4/calm_sum.py <sweep name>
-For each: the steps after the hit, the longest, a step that crosses round the other foot, when it stood, whether it fell, the head's fastest
+For each: the time it teeters on one foot in the first 1.5 s (one foot loaded, the centre of mass 8 cm or more outside it), the trunk's largest lean from upright (pelvis to neck) from 0.3 to 2.0 s after it, the steps after the hit, the longest, a step that crosses round the other foot, when it stood, whether it fell, the head's fastest
 turn and its largest swing back and forth after the hit's first 0.1 s, and how far each hand went out to the side at most. Read only."""
+import csv
 import glob
 import json
+import math
 import os
 import re
 import subprocess
@@ -31,19 +33,32 @@ def main():
         fastest = max(r[4] for r in rows) if rows else 0.0
         swing = (max(r[2] for r in rows) - min(r[2] for r in rows)) if rows else 0.0
         hand_out = max(max(r[6], r[8]) for r in rows) if rows else 0.0
+        teeter = 0.0
+        prev = None
+        for x in csv.DictReader(open(os.path.join(run, 'series.csv'), encoding='utf-8')):
+            t = float(x['t'])
+            if prev is not None and t0 <= t <= t0 + 1.5 and x['feet'] == '1' and x['com_margin_cm'] and float(x['com_margin_cm']) <= -8.0:
+                teeter += t - prev
+            prev = t
+        lean = 0.0
+        for c in json.load(open(os.path.join(run, 'trace.json'), encoding='utf-8-sig'))['checkpoints']:
+            if t0 + 0.3 <= c['t'] <= t0 + 2.0:
+                b = {x['bone']: x['p'] for x in c['bodies']}
+                d = [b['neck_01'][i] - b['pelvis'][i] for i in range(3)]
+                lean = max(lean, math.degrees(math.acos(d[2] / (math.sqrt(sum(x * x for x in d)) or 1.0))))
         setting = os.path.basename(os.path.dirname(run))
         name = os.path.basename(run)
-        line = '%-12s steps %d longest %5.1f cross %d stood %5s fell %-5s head %4.0f deg/s swing %4.1f hands out %4.1f' % (
-            name, len(steps), max([s[1] for s in steps] or [0.0]), cross, ('%.2f' % (stood[-1] - t0)) if stood else '-', fell, fastest, swing,
+        line = '%-12s lean %4.1f teeter %.2f s steps %d longest %5.1f cross %d stood %5s fell %-5s head %4.0f deg/s swing %4.1f hands out %4.1f' % (
+            name, lean, teeter, len(steps), max([s[1] for s in steps] or [0.0]), cross, ('%.2f' % (stood[-1] - t0)) if stood else '-', fell, fastest, swing,
             hand_out)
-        by_set.setdefault(setting, []).append((line, len(steps), cross, fell, fastest, swing, hand_out))
+        by_set.setdefault(setting, []).append((line, len(steps), cross, fell, fastest, swing, hand_out, teeter, lean))
     for setting, rows in sorted(by_set.items()):
         print('== setting', setting)
         for row in rows:
             print('  ' + row[0])
         n = len(rows)
-        print('  sum: steps %.1f a run, %d crossing, %d fell, head %.0f deg/s, swing %.1f, hands out %.1f' % (
-            sum(r[1] for r in rows) / n, sum(r[2] for r in rows), sum(1 for r in rows if r[3]), sum(r[4] for r in rows) / n,
+        print('  sum: lean %.1f deg, teeter %.2f s, steps %.1f a run, %d crossing, %d fell, head %.0f deg/s, swing %.1f, hands out %.1f' % (
+            sum(r[8] for r in rows) / n, sum(r[7] for r in rows) / n, sum(r[1] for r in rows) / n, sum(r[2] for r in rows), sum(1 for r in rows if r[3]), sum(r[4] for r in rows) / n,
             sum(r[5] for r in rows) / n, sum(r[6] for r in rows) / n))
 
 

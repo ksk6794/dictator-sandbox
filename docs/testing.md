@@ -12720,3 +12720,29 @@ the back.
 
 **Checks:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as they were. Nothing is
 switched on.
+
+## R4 after decision 271: the hair at every distance, and the struck step's last unsteadiness (3 December 2026, from 12:45)
+
+**The bald head.** In the film's last pair, the run shoved into the back seen from 6 m, the body had no hair. The haircut (a groom) goes
+over to its far levels of detail by the size of the head on the screen, and the wardrobe's haircut leaves them empty. `FScenarioStage`
+now sets every groom it attaches to its first level, `SetForcedLOD(0)`: the same film's frame at 4.7 s shows the silver hair
+(`Saved\Recon\r4\hair.json`). Drawing only.
+
+**What the eye reads as the struck step's loss of balance** (the film's run, `step_clip_left_hit`, with the three values; its trace read
+every 1/30 s, `docs/recon/r4/calm_sum.py` with two new columns: the trunk's largest lean from upright from 0.3 to 2.0 s after the hit,
+and the time on one foot with the centre of mass 8 cm or more outside it in the first 1.5 s). The left foot lands 0.1 s after the hit; the
+right foot, behind, carries nothing from 4.23 to 4.46 s and slides in 35 cm by the body's own motion while the body stands on the left,
+its centre of mass 15 to 18 cm outside it. The feet then stand 48 cm apart, the pelvis at 82 cm instead of 87, and the trunk leans 13.7
+degrees, back and to a side, until a regrouping step of the right foot 0.6 s after the body stood (5.2 s) brings it upright. Over the ten
+struck steps of `Saved\Recon\r4\hitmany` the lean is 16.2 degrees on average and the time on one foot 0.41 s.
+
+**Tried and taken back** (sweeps `r4t1` to `r4t10`, each on the ten): the flinch's recovery 0.1 s, `balance.recoverable_cm` 2,
+`balance.decision_s`, `balance.replant_air_s`, `balance.lower_max_cm` 25 and `balance.stance_follow` 1 (each as good or worse, falls in
+two); the hanging foot set down at once after the drop as a step, beside the other foot, under it or toward the capture point (3.0 to
+4.2 steps a run instead of 2.3, falls in two); the foot in the air anchored on the floor at the drop (it was only 2 cm up: no change);
+the stagger's quick settle (`balance.settle_follow_s`) after the drop's flinch (lean 15.7 instead of 16.2: the lean is not the anchors');
+the regrouping step sooner (`balance.regroup_wait_s` 0.25 and 0.05: on the film's run the right foot comes in at 4.64 s instead of 5.2 and
+the body stands 0.6 s sooner, but two of the ten fall, a regroup begun before the body has come to rest).
+
+**Checks of the hair:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as
+they were.

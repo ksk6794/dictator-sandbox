@@ -1205,6 +1205,11 @@ into `CLAUDE.md` instead.
   MetaHuman's colour for its brows lives in the material instances its build writes next to the groom, set as overrides in the
   character's blueprint: a groom given only its asset and binding is drawn in the common `MI_Hair`, and any colour set showed no
   change (a red dye found it). `body.attached_grooms` takes the materials by slot.
+- **A MetaHuman's haircut is drawn bald from a few metres.** (3 December 2026.) A groom picks its level of detail by the size of the head
+  on the screen, and the wardrobe's haircut leaves its far levels empty: the run shoved into the back, filmed from 6 m, showed the
+  body bald while every near film had its hair. `FScenarioStage` now asks every groom it attaches for its first level
+  (`SetForcedLOD(0)`), as rendered runs already force the body's mesh level (decision 249); drawing only, no hash moves. A film
+  from far away is checked for the hair before it is shown.
 - **A MetaHuman build leaves the grooms of earlier builds where it writes the new ones.** (2 December 2026.) After four brow styles
   were tried, `Content/MetaHumans/<name>/Grooms` held four bindings, and a tool that took every binding there drew four brows on one
   face. The build step now empties the folder first; an asset a loaded one holds stays, older than the face, and is not taken.
