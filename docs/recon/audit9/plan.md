@@ -127,3 +127,7 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
 - 01:27 step 15: A36 (`FSandboxClipPose`'s `Pelvis` track was `BodyTracks[0]` made from the same bone, `AddBody(PelvisBone,
   NAME_None)`: dropped, the three samplers one) and A37 (the knee's straight and bent sines declared once, `Evaluate`'s two turn
   loops one). Build, tests, the suite 311 the same.
+- 01:24 to 01:28 every changed sentence of the documents checked against the code by a reader who did not write them: four wrong
+  or misleading and one small (the free heel is `struggle_leg_in_cm` too; the clavicle's cap 0.98; `npc_body_old.json` has the
+  flat hands as well; the stagger's second blow is the face's too; a hand carrying while falling held up is flat). Verified and
+  put right (step 16).
