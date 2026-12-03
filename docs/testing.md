@@ -12784,3 +12784,25 @@ chest's upright spring (`assist.chest.angular_nm_per_rad`) 120: 10.8 degrees, 2.
 does not lean back leaves the speed to the feet.
 
 Nothing changed in the code or the files; the question to the owner is which way to go.
+
+## R4, decision 273: the broken step finished through the recorded stop, without a lead (3 December 2026, from 13:30)
+
+**The owner's choice** (decision 273): after a hit that drops a lead, the clip and the stop it is chained to play on to the stop's end as
+the muscles' target only, with no world's pull (decision 266 kept). Built behind `balance.clip_lead_drop_stop` and measured over the ten
+struck steps of `Saved\Recon\r4\hitmany` with 271's five values; then taken back (the patch: `docs/recon/r4/drop_stop_tried.patch`).
+
+**Four ways, each measured** (sweeps `r4v1` to `r4v6`):
+
+1. The pose plays on, the legs the clip's joint angles, the body judging its balance (`r4v1`): the lean back 6.5 degrees on average
+   instead of 13.5, but 5.9 steps a run and a fall. As the lead ends the start's walk is still under way, the capture point is 88 cm
+   ahead of the one foot down, and balance asks for steps against the clip's.
+2. As 1, the body taking no steps of its own while the clip plays, the stop ended where its pelvis comes to rest (`r4v2`): three falls
+   of ten. The leg the body stands on, set by the clip's angles, is not under the body the hit has moved.
+3. The feet placed by the legs where the clip has them in the frame the lead laid it in (`r4v3`): nine falls of ten. The feet go on
+   with the recording and the pelvis does not; it sinks 40 cm into a split.
+4. As 3, the assist's anchors above the feet moved along the floor with the clip's pelvis (`r4v4`, `r4v5`): ten falls of ten; without
+   the flinch's weakening six (`r4v6`).
+
+**What it says.** This body does not walk on its muscles: the sample's steps are taken because the lead's carry moves it (decision 243),
+and a step finished without it is a step the body cannot hold. The recorded stop could finish the broken step only with the lead's pull
+going on after the hit, which is what decision 266 took away. Nothing is changed in the code or the files.

@@ -1,0 +1,339 @@
+﻿diff --git a/Config/Tuning/README.md b/Config/Tuning/README.md
+index 143b68d..d306b53 100644
+--- a/Config/Tuning/README.md
++++ b/Config/Tuning/README.md
+@@ -260,6 +260,7 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
+ | `balance.clip_lead_drop_needed_s` | s | R4, decision 270 (steps for a moving body): for this long after a lead's drop the body takes only the steps its balance needs; no blow asks for a chosen step (`balance.chosen_step`) and no foot follows the one that stepped (`balance.follow_step`). A body let go in the middle of a led step still carries its speed; a chosen step went against it, and a follow stood it on one foot while it went on (over ten struck steps 4.8 steps a run and one fall, against 2.4 and none); 0 leaves both as before |
+ | `balance.clip_lead_drop_regroup_wait_s` | s | R4 after decision 271: within `balance.clip_lead_drop_needed_s` of a lead's drop, how long a body stands quietly before it brings its feet together, in place of `balance.regroup_wait_s` (never longer), for feet no more than `balance.clip_lead_drop_regroup_max_cm` from their stance; struck in the middle of a led step the body stood in a low straddle, its trunk leant 13 degrees, and closed its stance only 0.6 s later; 0 waits `balance.regroup_wait_s` |
+ | `balance.clip_lead_drop_regroup_max_cm` | cm | The widest stance error `balance.clip_lead_drop_regroup_wait_s` closes sooner; a wider one waits `balance.regroup_wait_s` |
++| `balance.clip_lead_drop_stop` | 0 or 1 | R4, decision 273: a hit that drops a lead does not stop the clip's pose: the clip and the stop it is chained to play on to the stop's end as the muscles' target alone (no world's pull, decision 266), the legs the clip's and the feet's assist let go while it plays; let go as the body goes down; frozen where the hit found it, the body stopped short from the walk's speed and its trunk leant back 13 degrees (decision 272); 0 lets the pose go at once |
+ | `balance.clip_stumble` | 0 or 1 | R4's stumbles (decision 245): 1 makes a lead that a hit drops (`clip_lead_yield`), a hit from behind within `clip_stumble_cone_deg` of the led clip's way on a pelvis going along it at `clip_stumble_min_mps` or faster, led again `clip_stumble_after_s` later by the body itself through the recorded stumble and the stop joined to it, laid along the led way and by the pelvis, part by part as the hit's share comes back (`getup.hit_back_s`) and the start blends (`clip_lead_start_blend_s`); the carry as the files or the run set it; 0 leaves the body to physics after the drop |
+ | `balance.clip_stumble_after_s` | s | How long after the drop the stumble's lead begins |
+ | `balance.clip_stumble_min_mps` | m/s | The least speed of the pelvis along the led way, at the hit, that stumbles (the sample's stumble is at a run's pace) |
+diff --git a/Config/Tuning/body.json b/Config/Tuning/body.json
+index d22f5e3..69ed124 100644
+--- a/Config/Tuning/body.json
++++ b/Config/Tuning/body.json
+@@ -435,6 +435,7 @@
+     "clip_lead_drop_ready_s": 0,
+     "clip_lead_drop_calm_s": 0,
+     "clip_lead_drop_needed_s": 0,
++    "clip_lead_drop_stop": 0,
+     "clip_lead_drop_regroup_wait_s": 0,
+     "clip_lead_drop_regroup_max_cm": 0,
+     "clip_stumble_after_s": 0.1,
+diff --git a/Source/SandboxBody/Private/SandboxBodyController.cpp b/Source/SandboxBody/Private/SandboxBodyController.cpp
+index 525cd2d..046bf26 100644
+--- a/Source/SandboxBody/Private/SandboxBodyController.cpp
++++ b/Source/SandboxBody/Private/SandboxBodyController.cpp
+@@ -2337,12 +2337,100 @@ void USandboxBodyController::DropClipLead(const FString& Why)
+ 	// hits leave of the share is nothing, and it does not come back while the pull fades (UpdateCarry).
+ 	HitFree = FMath::Min(HitFree, 0.0);
+ 	// As at a lead's end: the feet planted where they stand, the body stood anew where it is (the assist anchored there), the clip's pose let
+-	// go over poses.blend_s from where it was.
++	// go over poses.blend_s from where it was. (Decision 273, balance.clip_lead_drop_stop: or the clip plays on to its stop's end, the
++	// muscles' alone.)
++	if (Tuning.Balance.ClipLeadDropStop > 0.5 && !ClipHold.bReleased && !ClipHold.Path.IsEmpty())
++	{
++		// (Its pose still asked for from outside: the clip steps, and the body takes no steps of its own over it, as while it led.)
++		PlayOutClip();
++		return;
++	}
+ 	ReleaseClipPose();
+ 	// The body judges its balance again in this tick: the pose that fades is no longer one asked for from outside (UpdateState).
+ 	ClipHold.bOutside = false;
+ }
+ 
++void USandboxBodyController::PlayOutClip()
++{
++	// Decision 273 (balance.clip_lead_drop_stop): the lead ends as it does at a hit (no world's pull, the body stood anew where it is), but
++	// the clip's pose is not let go: it and the stop it is chained to play on, the muscles' target, so that the step the hit broke off is
++	// finished as the recording finishes it. The feet are not planted: the legs are the clip's while it plays (a step that balance needs
++	// places them over it); and the feet's assist is let go meanwhile (UpdateCarry, PushTuningToControls).
++	ClipLead.bActive = false;
++	ClipHold.bPlaysOut = true;
++	bPlayOutFootDown[0] = false;
++	bPlayOutFootDown[1] = false;
++	UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip's pose plays on to its stop's end, the muscles' alone, from %.3f s (%s at %.2f s)"),
++		ElapsedS, *ClipHold.Path, ClipHold.TimeS);
++	if (IsUpright())
++	{
++		bClipLeadEnding = true;
++		EnterState(ESandboxBodyState::Standing, TEXT("the clip's lead ends; its pose plays on"));
++		bClipLeadEnding = false;
++	}
++}
++
++void USandboxBodyController::UpdatePlayOutFeet()
++{
++	// Decision 273: as balance.clip_lead_foot_ik places a led body's feet, without the lead: a foot the clip has in the air is placed where the
++	// clip has it, in the frame the clip was laid in, higher by the lift; one it sets down is planted where the body's foot came down. The
++	// world pulls neither (the feet's assist is let go while the clip plays out).
++	const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
++	if (!Clip || !IsUpright() || IsStepUnderWay())
++	{
++		return;
++	}
++	const FSandboxBalanceTuning& Limits = Tuning.Balance;
++	const FName FootBones[2] = { Tuning.Rig.FootLeft, Tuning.Rig.FootRight };
++	constexpr double BackS = 1.0 / 30.0;
++	for (int32 Side = 0; Side < 2; ++Side)
++	{
++		FTransform Now;
++		FTransform Before;
++		if (!Clip->ReachedBodyAt(FootBones[Side], ClipHold.TimeS, Now) || !Clip->ReachedBodyAt(FootBones[Side], FMath::Max(ClipHold.TimeS - BackS, 0.0), Before))
++		{
++			continue;
++		}
++		const double SpeedMps = FVector::Dist2D(Now.GetLocation(), Before.GetLocation()) * ClipLead.Scale * 0.01 / BackS;
++		if (SpeedMps >= Limits.ClipLeadPlantMps)
++		{
++			const FVector World = ClipLead.Frame.TransformPosition(Now.GetLocation() * ClipLead.Scale);
++			const double Lift = Limits.ClipLeadSwingLiftCm * FMath::Clamp((SpeedMps - Limits.ClipLeadPlantMps) / 0.5, 0.0, 1.0);
++			PlaceFoot(Side, EPlacement::Swing, World + FVector(0.0, 0.0, Lift), EFrame::Actual, Limits.ClipLeadFootIkBlendS);
++			bPlayOutFootDown[Side] = false;
++		}
++		else if (!bPlayOutFootDown[Side])
++		{
++			PlaceFoot(Side, EPlacement::Planted, FlatFootPoint(Side), EFrame::Actual, Limits.ClipLeadFootIkBlendS);
++			bPlayOutFootDown[Side] = true;
++		}
++	}
++}
++
++void USandboxBodyController::EndPlayOut(const TCHAR* Why)
++{
++	if (!IsPlayingOut())
++	{
++		return;
++	}
++	ClipChain = FClipChain();
++	ClipHold.bPlaysOut = false;
++	// Planted where they stand, as at a lead's end; a foot a step holds keeps its step's placement.
++	if (IsUpright() && !IsStepUnderWay())
++	{
++		for (int32 Each = 0; Each < 2; ++Each)
++		{
++			PlaceFoot(Each, EPlacement::Planted, FlatFootPoint(Each), EFrame::Anchor, Tuning.Balance.AnchorFollowS);
++		}
++		AnchorFeet(INDEX_NONE);
++	}
++	ClipHold.bReleased = true;
++	ClipHold.Rate = 0.0;
++	// The body judges its balance again (UpdateState), as at a lead's end.
++	ClipHold.bOutside = false;
++	UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip that played out is let go at %.3f s: %s"), ElapsedS, Why);
++}
++
+ void USandboxBodyController::ArmStumble(const FVector& HitNs)
+ {
+ 	PendingStumble = FPendingStumble();
+@@ -2452,6 +2540,55 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
+ 			ReleaseClipPose();
+ 		}
+ 	}
++	// Decision 273 (balance.clip_lead_drop_stop): a clip that plays out goes on to its stop as the lead would have, without a lead, and is let
++	// go at the stop's end, or as the body goes down.
++	if (IsPlayingOut())
++	{
++		if (!IsUpright())
++		{
++			EndPlayOut(TEXT("the body goes down"));
++		}
++		else if (!ClipChain.Path.IsEmpty() && ClipHold.TimeS >= ClipChain.LeaveS - 1.0e-6)
++		{
++			const FString Next = ClipChain.Path;
++			const double FromS = ClipChain.FromS;
++			const double Rate = ClipHold.Rate;
++			ClipChain.Path.Reset();
++			FString Error;
++			// Laid as a lead would lay it, by where the body's feet are now (SetClipPose), and then not led: the frame says where its feet go.
++			if (SetClipPose(Next, FromS, Rate, Error, 1.0))
++			{
++				ClipLead.bActive = false;
++				ClipHold.bPlaysOut = true;
++				bPlayOutFootDown[0] = false;
++				bPlayOutFootDown[1] = false;
++				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip that plays out goes on to %s at %.3f s"), *Next, ElapsedS);
++			}
++			else
++			{
++				UE_LOG(LogSandbox, Warning, TEXT("Body controller: the clip that plays out cannot go on: %s"), *Error);
++				EndPlayOut(TEXT("its next clip cannot be held"));
++			}
++		}
++		else if (ClipChain.Path.IsEmpty())
++		{
++			// The stop ends where the recording comes to rest: its pelvis slower than StillCmPerS over the last 1/30 s (a stop's recording
++			// goes on standing for seconds; played to its end, the body stood in its pose for 4.6 s), or at its end.
++			constexpr double StillCmPerS = 5.0;
++			constexpr double BackS = 1.0 / 30.0;
++			const FSandboxClipPose* Ending = Clips.Find(ClipHold.Path);
++			const double SpeedCmPerS = Ending && ClipHold.TimeS > BackS ?
++				FVector::Dist(Ending->PelvisAt(ClipHold.TimeS).GetLocation(), Ending->PelvisAt(ClipHold.TimeS - BackS).GetLocation()) / BackS : 0.0;
++			if (!Ending || ClipHold.TimeS >= Ending->GetLengthS() - 1.0e-6)
++			{
++				EndPlayOut(TEXT("its stop has ended"));
++			}
++			else if (SpeedCmPerS < StillCmPerS)
++			{
++				EndPlayOut(TEXT("its stop has come to rest"));
++			}
++		}
++	}
+ 	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+ 	const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
+ 	if (!Animation || !Clip)
+@@ -6777,6 +6914,16 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
+ 		bAssistLetForLead = IsClipLedAssistOff();
+ 		PushTuningToControls();
+ 	}
++	// Decision 273: and the feet's assist while a dropped lead's clip plays out; its feet placed where the clip has them.
++	if (IsPlayingOut() != bAssistLetForPlayOut)
++	{
++		bAssistLetForPlayOut = IsPlayingOut();
++		PushTuningToControls();
++	}
++	if (IsPlayingOut())
++	{
++		UpdatePlayOutFeet();
++	}
+ 	bool bLed = IsLed() || bClipLed;
+ 	if (bLed && !Carry.IsCreated())
+ 	{
+@@ -13810,6 +13957,13 @@ void USandboxBodyController::PushTuningToControls()
+ 			Slot.VerticalNPerM = 0.0;
+ 			Slot.AngularNmPerRad = 0.0;
+ 		}
++		// Decision 273: while a dropped lead's clip plays out, its feet are the legs' alone (the stop's last step is the muscles').
++		if (IsPlayingOut() && Assist.Slot == EAssistSlot::Feet)
++		{
++			Slot.HorizontalNPerM = 0.0;
++			Slot.VerticalNPerM = 0.0;
++			Slot.AngularNmPerRad = 0.0;
++		}
+ 		if (State == ESandboxBodyState::GetUp)
+ 		{
+ 			const double Ease = AssistStateEase();
+@@ -14485,6 +14639,41 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
+ 		}
+ 		SetAssistTarget(Assist);
+ 	}
++	if (IsPlayingOut())
++	{
++		AnchorsAlongPlayOut();
++	}
++}
++
++void USandboxBodyController::AnchorsAlongPlayOut()
++{
++	// Decision 273: while a dropped lead's clip plays out, the balance assist on the upright body (the recorded exception, decision 237; no
++	// lead's carry) holds the pelvis, the chest and the head over where the clip has the pelvis, along the floor: the body stops as the
++	// recording does, and not short where the hit found it. (With the feet placed where the clip has them and the anchors left where the body
++	// stood, the feet went on and the pelvis did not: it sank 40 cm into a split in nine runs of ten.)
++	const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
++	FTransform ClipPelvis;
++	if (!Clip || !IsUpright() || !Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, ClipPelvis))
++	{
++		return;
++	}
++	const FVector Want = ClipLead.Frame.TransformPosition(ClipPelvis.GetLocation() * ClipLead.Scale);
++	const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
++	if (!Pelvis)
++	{
++		return;
++	}
++	const FVector Move(Want.X - Pelvis->Target.GetLocation().X, Want.Y - Pelvis->Target.GetLocation().Y, 0.0);
++	for (FAssist& Assist : Assists)
++	{
++		if (Assist.Slot == EAssistSlot::Feet)
++		{
++			continue;
++		}
++		Assist.Target.AddToTranslation(Move);
++		Assist.FollowElapsedS = -1.0;
++		SetAssistTarget(Assist);
++	}
+ }
+ 
+ void USandboxBodyController::MeasureBalance(FSandboxBalanceView& OutView) const
+@@ -14600,7 +14789,7 @@ void USandboxBodyController::GetControlView(FSandboxBodyControlView& OutView) co
+ 			Slot.HorizontalNPerM = 0.0;
+ 			Slot.VerticalNPerM = 0.0;
+ 		}
+-		if (IsClipLedAssistOff())
++		if (IsClipLedAssistOff() || (IsPlayingOut() && Assist.Slot == EAssistSlot::Feet))
+ 		{
+ 			Slot.HorizontalNPerM = 0.0;
+ 			Slot.VerticalNPerM = 0.0;
+diff --git a/Source/SandboxBody/Private/SandboxBodyTuning.cpp b/Source/SandboxBody/Private/SandboxBodyTuning.cpp
+index 36e37ee..0803ddf 100644
+--- a/Source/SandboxBody/Private/SandboxBodyTuning.cpp
++++ b/Source/SandboxBody/Private/SandboxBodyTuning.cpp
+@@ -447,6 +447,7 @@ namespace
+ 		Visitor(FString(TEXT("balance.clip_lead_drop_ready_s")), Tuning.Balance.ClipLeadDropReadyS);
+ 		Visitor(FString(TEXT("balance.clip_lead_drop_calm_s")), Tuning.Balance.ClipLeadDropCalmS);
+ 		Visitor(FString(TEXT("balance.clip_lead_drop_needed_s")), Tuning.Balance.ClipLeadDropNeededS);
++		Visitor(FString(TEXT("balance.clip_lead_drop_stop")), Tuning.Balance.ClipLeadDropStop);
+ 		Visitor(FString(TEXT("balance.clip_lead_drop_regroup_wait_s")), Tuning.Balance.ClipLeadDropRegroupWaitS);
+ 		Visitor(FString(TEXT("balance.clip_lead_drop_regroup_max_cm")), Tuning.Balance.ClipLeadDropRegroupMaxCm);
+ 		Visitor(FString(TEXT("balance.clip_stumble_after_s")), Tuning.Balance.ClipStumbleAfterS);
+@@ -1654,6 +1655,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
+ 		!CheckRange(Balance.ClipLeadDropReadyS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_ready_s"), OutError) ||
+ 		!CheckRange(Balance.ClipLeadDropCalmS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_calm_s"), OutError) ||
+ 		!CheckRange(Balance.ClipLeadDropNeededS, 10.0, TEXT("balance"), TEXT("clip_lead_drop_needed_s"), OutError) ||
++		!CheckRange(Balance.ClipLeadDropStop, 1.0, TEXT("balance"), TEXT("clip_lead_drop_stop"), OutError) ||
+ 		!CheckRange(Balance.ClipLeadDropRegroupWaitS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_regroup_wait_s"), OutError) ||
+ 		!CheckRange(Balance.ClipLeadDropRegroupMaxCm, 100.0, TEXT("balance"), TEXT("clip_lead_drop_regroup_max_cm"), OutError) ||
+ 		!CheckRange(Balance.ClipStumbleAfterS, 2.0, TEXT("balance"), TEXT("clip_stumble_after_s"), OutError) ||
+diff --git a/Source/SandboxBody/Public/SandboxBodyController.h b/Source/SandboxBody/Public/SandboxBodyController.h
+index dcc4f48..7a68341 100644
+--- a/Source/SandboxBody/Public/SandboxBodyController.h
++++ b/Source/SandboxBody/Public/SandboxBodyController.h
+@@ -1341,6 +1341,8 @@ private:
+ 		bool bReleased = false;
+ 		/** Asked for from outside (SetClipPose), not by the body's own get-up: the body then leaves its balance alone. */
+ 		bool bOutside = false;
++		/** Decision 273 (balance.clip_lead_drop_stop): a lead dropped by a hit, its clip played on to its stop's end, the muscles' alone. */
++		bool bPlaysOut = false;
+ 		TArray<FSandboxPoseBone> From;
+ 		/**
+ 		 * L6 (getup.start_order): which part each bone of From belongs to (0 the trunk and the head, 1 an arm, 2 a leg), for a
+@@ -1713,6 +1715,19 @@ private:
+ 	double ClipLeadDroppedS = -1.0;
+ 	/** When a lead was last dropped (below 0: never): balance.clip_lead_drop_ready_s. */
+ 	double ClipLeadLastDropS = -1.0;
++	/** Decision 273: ends a lead dropped by a hit and lets its clip play on, to its chain's end, as the muscles' target alone. */
++	void PlayOutClip();
++	/** Decision 273: the clip that plays out has ended (or the body went down): its feet planted, its pose let go. */
++	void EndPlayOut(const TCHAR* Why);
++	/** Decision 273: the feet of a clip that plays out placed by the legs where the clip has them, in the frame it was led in. */
++	void UpdatePlayOutFeet();
++	/** Decision 273: the assist's anchors above the feet moved along the floor with the clip's pelvis while it plays out (FollowSupport). */
++	void AnchorsAlongPlayOut();
++	/** Decision 273: whether each foot has been set down where it stands since the clip last had it in the air. */
++	bool bPlayOutFootDown[2] = { false, false };
++	/** Whether the last push of the controls had the feet's assist let go for a clip that plays out (UpdateCarry). */
++	bool bAssistLetForPlayOut = false;
++	bool IsPlayingOut() const { return ClipHold.bPlaysOut && !ClipHold.bReleased && !ClipHold.Path.IsEmpty(); }
+ 	/** Within balance.clip_lead_drop_calm_s of a lead's drop: no balancing arms, the neck steady. */
+ 	bool IsCalmAfterLeadDrop() const
+ 	{
+diff --git a/Source/SandboxBody/Public/SandboxBodyTuning.h b/Source/SandboxBody/Public/SandboxBodyTuning.h
+index 4770072..532a59e 100644
+--- a/Source/SandboxBody/Public/SandboxBodyTuning.h
++++ b/Source/SandboxBody/Public/SandboxBodyTuning.h
+@@ -469,6 +469,13 @@ struct FSandboxBalanceTuning
+ 	 * against 2.4 and none. 0 leaves both as before. Seconds.
+ 	 */
+ 	double ClipLeadDropNeededS = 0.0;
++	/**
++	 * R4, decision 273: a hit that drops a lead does not stop the clip's pose; the clip and the stop it is chained to play on to the stop's
++	 * end as the muscles' target alone (no world's pull: the lead ends as it does today, decision 266), the legs the clip's, the feet's
++	 * assist let go while it plays. Frozen where the hit found it, the body stopped short from the walk's speed and its trunk leant back
++	 * 13 degrees (decision 272). 0 lets the pose go at once.
++	 */
++	double ClipLeadDropStop = 0.0;
+ 	/**
+ 	 * R4 after decision 271: within clip_lead_drop_needed_s of a lead's drop, how long a body stands quietly before it brings its feet
+ 	 * together, in place of regroup_wait_s, and only for feet no more than clip_lead_drop_regroup_max_cm from their stance. Struck in the
