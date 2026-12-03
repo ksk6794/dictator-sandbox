@@ -230,8 +230,9 @@ body then took 3.3 to 6.7 s to come to rest instead of 2.6. The solver's other j
 A box room centred on the origin with the floor's top face at z = 0: floor, ceiling and four walls built
 from the engine cube, point lights, one reflection capture and a player start. `mobility` is `static`
 (fully baked) or `stationary` (baked bounce light, dynamic shadows on movable objects). `test_room.json` is the
-example above with a second light, a stationary one: the test room of M1, whose lighting is baked, where
-`room_stand_npc` and a session without `-Name` stand.
+example above with a second light, a stationary one, and since 3 December 2026 four soft static ones a metre from the
+walls at 2 m (decision 280: a face is lit from every side, and one lamp still casts the shadows): the test room of M1,
+whose lighting is baked, where `room_stand_npc` and a session without `-Name` stand.
 
 | Field | Meaning |
 | --- | --- |

@@ -12510,6 +12510,47 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   point toward it changed the face the owner had taken (the forehead sloped back carried the hair's line back with it, and the
   spline over the nose's few traced points pressed it flat), while every figure of the fit came closer to the photo. The
   character's assets went back to 3fda249's, `Content/HeadImport` to its copy; the pictures as before to 0.05 of 255 in the mean.
+- **The likeness to the photos analysed, nothing changed** (3 December 2026, evening; the owner's rules after 279: figures do not
+  replace the look, no deformation of the whole head, one feature at a time, each shown as the photo, before and after, nothing
+  touched without the owner's word). Six photos (two close ones of the lower face and the forehead, two fronts, two profiles)
+  against pictures of `room_portrait` from the same cameras, every picture of a pass through one `Tools\film.ps1 -Films`
+  (`Saved\Tools\likeness`: the lists, the sheet maker, the measures; the sheets in `Saved\Films\likeness0`, local only). What
+  the pose and the light do was measured first, and it is most of what 279 took for shape:
+  - both front photos have the head some 5 degrees down toward the camera (the face finder's proportions of our head meet the
+    photos' with the camera raised 5 degrees: the nose's tip 0.83 of the pupils' distance for 0.81 to 0.83, the chin 1.81 for
+    1.81, the mouth's width 0.86 for 0.85 to 0.86, the jaw 1.96 for 1.94), and a soft frontal light; the room's one direct lamp
+    stood 57 degrees to the side of the NPC, the eye sockets in shadow, the iris black, every fold twice as deep;
+  - the face finder's chin moves with the light: 1.93 under the room's lamp, 1.81 to 1.87 under a frontal one, for the photos'
+    1.81. "The chin is 0.7 cm long" was a shadow. A picture is measured only in the photo's pose and light;
+  - a profile's pitch is not known (a nose line of two points 5 cm apart turned the second profile 11 degrees against the
+    first): distances between points and the line from the brow to the back of the head are used, not a fit of an outline.
+  What agrees with the photos, and is left alone: the skull's length and height (3.6 to 3.7 nose heights for 3.67, 4.15 for
+  4.13; the mesh 19.8 cm from the brow to the back), the forehead's slope within 0.5 cm (279's "more upright" came from its
+  alignment), the face's proportions above, the nose, the iris (0.21 of the pupils' distance for 0.20; grey blue under a
+  frontal light). What differs, by what the eye makes of it: the ears (their top 0.5 cm above the pupils' line for the photos'
+  1.3 to 1.7: about 1.2 cm low, the 1.25 cm they were lowered on 2 December; and about 1.5 cm nearer the face by both
+  profiles, to 0.6 cm; size and tilt the same); the wrinkles' depth (the crow's feet, under the eyes, the cheeks' fine net
+  and above all the neck deeper than the photos', the forehead's lines fewer, 2 or 3 for 6 or 7); the skin's tone (green over
+  blue 1.02 to 1.10 for the photos' 1.13 to 1.25: pinker and cooler); the eyes' opening at rest (0.151 of the pupils' distance
+  for 0.13 to 0.14, with `face.eye_widen` 0.35; the photos' upper lid covers the iris's top third) and the upper lid, hollow
+  where the photos' is full; a groove down the left temple; the top above the forehead, 0.4 to 0.7 cm under the photo's
+  outline 5 to 9 cm behind the brow, where the photos have thin hair from a hairline some 3 cm nearer the brows and ours
+  bare skin (hair or skull cannot be told apart there); the brows thinner and 1 to 3 mm higher; the neck thinner. The order
+  taken by the owner: the room's light, the ears up, the ears back, the temple's groove, the wrinkles by zone and the neck,
+  the tone, the eyes' opening, the hair in front on top (accepted in 277: by the owner's word only), the top above the
+  forehead looked at again after it, the upper lid, the brows (277 as well), the neck's thickness last.
+- **Step 1, the test room's light** (3 December 2026, decision 280). Tried on copies of the room (a spec each, generated,
+  baked at Preview in 13 to 19 s, the NPC filmed in each from the front in the photos' pose, turned 180 degrees, from both
+  three quarters and as a session sees it): (1) today's two lamps, the stationary one 1300 for 1800, and four static lamps
+  of 700 half a metre from the walls at 2 m; (2) as 1 with the stationary lamp in front of where the NPC stands; (3) two
+  stationary lamps front left and right. From the front 1 and 2 cannot be told apart (the baked lamps give most of the face's
+  light, soft and with no shadow of its own), 3 is darker with the eye sockets in shadow; in 1 the walls drew light patches
+  at the lamps and, the exposure following the walls, the face in three quarters was darker than today's. With the four
+  lamps a metre from the walls, 600 each (`Specs/rooms/test_room.json`), the patches are gone and the face in three quarters
+  is no darker than it was; at 2.25 m instead of 2 nearly the same. Taken by the owner on the pictures. The map generated and
+  baked again draws as the trial did (0.03 to 0.77 of 255 in the mean over the five pictures; 5.9 to 23.8 from the light
+  before). One lamp casts the shadows as before; the headset's frame time not measured. The suite 330 of 331 with every hash
+  of `r4_finish_on`. The other two rooms keep their two lamps. Pictures (local only): `Saved\Films\likeness1_light`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
