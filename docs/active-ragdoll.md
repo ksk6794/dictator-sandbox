@@ -187,7 +187,8 @@ flowchart TD
 - One spring per body, from the world, on the body's centre of mass, toward where the reference has that body; stiffness, damping
   and caps are per kilogram of the body, so a hand and a pelvis follow alike. The caps are in weights of the body
   (`carry_max_weights` over the floor, `carry_max_up_weights` upward). **The world never pushes a body down:** a body above its
-  reference is given the reference at its own height.
+  reference is given the reference at its own height. (As built, 3 December 2026: that is the spring; its damping still slows a
+  body that rises faster than its reference, `SandboxCarry.h`.)
 - A share from 0 to 1 scales the springs. It rises by a behaviour's ease, falls by its own clock, goes down in proportion to a
   press or a hold from outside (a press whole at `getup.hold_force_n`; a hold body by body, its chain at once and every body whole
   at `getup.hold_rest_full_n`: R2's step 3, decisions 14 and 31), and in proportion to a hit's impulse, all of it at
@@ -195,12 +196,16 @@ flowchart TD
 - Budgets (**the owner's decision 2 of 26 November 2026**): standing, flinch, stagger and the fall: 0 (the fall's catch is
   muscles only). Lying: 0. The get-up: whatever it takes now (R1: 1.16 of body weight on average; 1.12 at R2's gate), then down part by part (R7);
   the measure is the mean and the peak of the world's force over the body's weight, as today's `assist_force_share`. Any contact
-  from outside takes authority away.
+  from outside takes authority away. (As built, 3 December 2026: after a get-up the share comes down over `getup.carry_release_s`
+  in the state that follows, standing or falling; a standing body led through a clip, decision 245, is the second exception, and
+  a hit is to take its lead at once, R4's next step: today its share yields to hits as a fading carry's does and no state ends the
+  lead, only its release.)
 - The world's old assist on an upright body (0.006 of body weight standing, an upright torque of up to 150 N·m in a stagger)
   stays until R4 replaces it with torques of the standing legs. It is the one recorded exception to the budget of 0, measured in
   every run (`assist_force_share` by state), and R4 was to remove it. **Since decision 237 (2 December 2026) it stays:** without it the body
   cannot take its own step of half a metre (the eighth window), and the owner chose to keep it as a lasting part of the body, capped
-  and measured, and to work on what the eye sees.
+  and measured, and to work on what the eye sees. (Its caps, 3 December 2026: 150 N·m on the pelvis in a stagger and the get-up's
+  own; a standing body's assist has no cap in the files, and a flinch keeps its upright springs and the feet's vertical ones.)
 
 ### Why authority and not more honest control, now
 
@@ -215,7 +220,7 @@ These add to FR-24 to FR-32 of `docs/natural-body.md`, which stay.
 
 | ID | Requirement | Priority (proposed) | Part |
 | --- | --- | --- | --- |
-| FR-33 | The body is led by a whole-body reference under an explicit, capped, measured authority; from R4 on no other force acts on it from the world (until then the old assist on an upright body is the one recorded exception, section 5) | Must | R1, R4 |
+| FR-33 | The body is led by a whole-body reference under an explicit, capped, measured authority; from R4 on no other force acts on it from the world (until then the old assist on an upright body is the one recorded exception, section 5; since decision 237 the assist stays past R4, and a clip's lead, decision 245, is a second exception) | Must | R1, R4 |
 | FR-34 | A get-up runs at the recording's pace with no pause in a pose, from however the body lies, and can be interrupted by a touch at every moment | Must | R1, R2 |
 | FR-35 | Motion is picked from a library by the body's physical state; no pose is chosen by a state's name alone | Must | R2, R3, R5 |
 | FR-36 | A fall is driven as the references do it: a blend by direction and time to impact, arms placed in the trunk's frame that give way on contact, the head kept off the floor, a roll-up when there is no time to catch | Must | R3 |

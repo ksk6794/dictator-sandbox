@@ -170,13 +170,17 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
   (below); the body is never moved, only pushed, and every state has to say what a hit, a push and a grab do to it.
 - **Authority is a rule with budgets** (owner's decision of 26 November 2026; `docs/active-ragdoll.md`, section 5).
   Besides its muscles the body may be pulled toward its reference by capped springs from the world on every body
-  (`FSandboxCarry`), never downward, measured in every run. The budget is 0 for a body that stands, flinches,
-  staggers, falls or lies; the get-up takes what it needs now and comes down part by part (R7). The balance assist
+  (`FSandboxCarry`), whose spring never pulls downward (its damping can slow a body that rises faster than its reference),
+  measured in every run. The budget is 0 for a body that stands, flinches, staggers, falls or lies (but for the get-up's release,
+  `getup.carry_release_s`, in the state that follows it); the get-up takes what it needs now and comes down part by part (R7). The balance assist
   on an upright body is the one recorded exception, and since the owner's decision 237 (2 December 2026) a lasting part of the
-  body (without it the body cannot take its own long step), capped and measured in every run; R4 no longer takes it away. A standing body led
+  body (without it the body cannot take its own long step), capped in a stagger (150 N*m; a standing body's has no cap in the
+  files) and measured in every run; R4 no longer takes it away. A standing body led
   through a recorded clip (a scenario's `clip_pose` event with a lead, `SetClipPose`'s `LeadShare`; decision 245) is the second: the
   carry's share it is given, nothing of it in the files. Any contact from
-  outside takes authority away: a hit at once, a press or a hold in proportion.
+  outside takes authority away: a press or a hold in proportion, a hit in the get-up in proportion to its impulse (all of it at
+  `getup.carry_yield_ns`, decision 20). A hit is to take a lead at once (decision 245): that is R4's next step; today a lead's
+  share yields to hits as a fading carry's does, and no state ends the lead, only its release.
 - **A body under control never sleeps** (`USandboxBodyController::Start` sets its bodies to never sleep). It
   has to sense its balance and answer a touch at once; see the pitfall about the solver's sleep below.
 - **Time control never changes the physics step.** Pause, single step and slow motion decide on which

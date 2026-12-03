@@ -58,6 +58,10 @@ design (L3, L5 to L8 done and on, R3's catch on with L5, the struggle on; nine p
 off since 30 November), by additions with the dated text kept; the other modules' headers (15) and the comments of every
 .cpp, the controller's by a reader a third each (42 in all: `getup.table_push` and `getup.match`, names that are gone; the cover
 of any struck place said to be the head's; `lift_cap_share` said 0; the joint blend said the guard's alone, in CLAUDE.md too).
+Last, the rule of authority in CLAUDE.md and `docs/active-ragdoll.md` (a standing body's assist has no cap in the files; a hit in
+the get-up takes the carry in proportion, decision 20; a lead yields to hits and no state ends it yet, R4's next step; the
+get-up's release runs on in the state after it) and how `docs/natural-body.md` says each criterion is read (C18 to C20, C25,
+C28, C29, the scenarios built since), by dated additions.
 `Tools\check-links.ps1` now refuses a control character in a document: one had come in by this audit's own script (a
 backspace for the `\b` of a path, found by the tabs' sync and put right).
 
@@ -120,4 +124,5 @@ Section 3 of `findings.md`, with the two found since:
 | The MetaHuman pipeline (`Tools/python`, read on 3 December, not run: it rebuilds the character's assets): `metahuman_build.py` empties the build's `Grooms` folder before it asks whether the character can be built, so a build that cannot run (a failed cloud rig) leaves the current build without brows and hair | Ask `can_build_meta_human` first; try it on a copy (`-Name <copy> -From SandboxNPC70W`), since opening the character for editing may hold grooms the clearing now removes | The build's order; nothing until a build fails |
 | The same pipeline's steps that report ok after a failure: `metahuman_build.py`'s build is judged by any skeletal mesh under the folder (the old build's pass), `metahuman_outfit.py`'s build is never checked, `metahuman_head.py`'s exports ignore `run_asset_export_task`'s answer and `texout` is ok with no texture written, `hair_import.py` checks a groom the import before left, `metahuman_outfit_color.py` passes a colour name no material has | Require a face mesh newer than the step's start, a true export, written textures, `imported_object_paths`; raise on a name coloured nowhere | A failed step says so; tried on a copy first |
 | `head_bake.py` leaves a `T_Body_BC.png` of an earlier run in its folder, and `metahuman_head.py -Steps skin` sets any it finds as the body's colour | Delete it when this run does not write one (unless keeping the body's colour across bakes is wanted) | The body's colour after a bake in the delivery's tone followed by another |
+| The scorecard's C3 reads the ankle's stiffness as `muscles.legs.stiffness_nm_per_rad` (800) without the foot joint's `stiffness_scale` 0.98 (784 N·m/rad), where C4 applies its joint's scale (`Tools/natural.ps1`) | Apply the scale | C3's figure in every scorecard by 2% |
 | The event guard (`perception.guard`, `guard_both`, `guard_reach_cm`, `guard_near_cm` and the rest) acts only with `perception.guard_graded` 0; the graded guard is 1 since decision 215 | Once the graded guard is final, decide whether the event guard and its values go; until then the tuning README says they are idle | None until removed; removing them takes names out of `body.json` |
