@@ -92,7 +92,7 @@ Run from the repo root in PowerShell. Each script prints a one-line verdict firs
 | A haircut grown as strands on a face and bound to it (not the copy's hair since the owner's photo: the wardrobe's, above) | `powershell -ExecutionPolicy Bypass -File Tools\hair.ps1 -Name SandboxNPC70W -Spec Specs\hair\balding_short.json -Preview` (Blender grows the strands by the spec's zones on the face `metahuman-head.ps1 -Steps texout` wrote, `Tools\python\hair_groom.py`; the editor imports the groom, its material and its binding to the face, `Tools\python\hair_import.py`, under `/Game/HeadImport/<name>/Hair`; `-Steps import` again after every build of the face; a run with `SANDBOX_NPC=<name>` draws it; `HAIR OK` with the density reached by zone; `docs/testing.md`, "Head replacement") |
 | Create, rig and assemble the MetaHuman | `powershell -ExecutionPolicy Bypass -File Tools\metahuman.ps1` (its defaults make the first character, `SandboxNPC`; today's is `SandboxNPC70W`, `-Name SandboxNPC70W -Steps build -Quality HIGH` builds it again; cloud steps need an Epic sign-in; see `docs/pitfalls.md`, assets) |
 | Clear the runs under `Saved\` older than a day | `powershell -ExecutionPolicy Bypass -File Tools\clean-saved.ps1` (the entries of `Saved\Matrix`, `Films`, `Sweeps`, `Suites`, `Checks`, `Recon` and `Natural`, and the labels of `Saved\Matrix\getup_seeds`; never `Baselines`, `Recordings`, `PosePrior`, `Backups`, `Bench`, `Scenarios`, `Tools`, nor `Natural\before_track`; `-Hours 12`, `-Keep "Films\l7_*"` for what stays whatever its age, `-DryRun` lists what would go; stops the pool and refuses while another engine process runs; `CLEAN OK`, `Saved\Tools\clean.json`) |
-| Links, anchors and names in the documents | `powershell -ExecutionPolicy Bypass -File Tools\check-links.ps1` (every markdown link and its anchor, every path in backquotes to a repo file, every scenario name, tuning name and script parameter a `.md` names; `-Paths` for some files only; `LINKS OK` or `LINKS FAIL: ...`, `Saved\Tools\links.json`) |
+| Links, anchors and names in the documents | `powershell -ExecutionPolicy Bypass -File Tools\check-links.ps1` (every markdown link and its anchor, every path in backquotes to a repo file, every scenario name, tuning name and script parameter a `.md` names, and no control character; `-Paths` for some files only; `LINKS OK` or `LINKS FAIL: ...`, `Saved\Tools\links.json`) |
 
 Typical times on the reference machine (stage 1 of `docs/fast-checks.md` on 27 November, SP-6 on 28 November; without the pool): a
 build after an edit of the controller's `.cpp` 10 s, of its header 24 s, a full build 103 s, one scenario 7 s (the 10-minute stand
@@ -228,7 +228,9 @@ get-up"). A new pitfall goes into its area there, or here if it can spoil any pa
   few minutes). `Tools\scenario.ps1` now prints `SCENARIO WARNING` for such a name.
 - **A bash heredoc breaks on an apostrophe in its body when run through the agent's shell tool,** and one
   that survives has its backslashes halved (`\\n` arrives as `\n`, `\t` in a path as a tab). Write the
-  script to a file with the file tool and run that.
+  script to a file with the file tool and run that. A Python or `printf` inside one then reads what is left as an escape: audit 9
+  wrote a backspace into `docs/PRD.md` for the `\b` of `Tools\bench.ps1`, and the edit that was to guard against it wrote control
+  characters into the script itself. `Tools\check-links.ps1` refuses a control character in a document.
 - **Chaos ignores new solver iteration counts on a body whose simulation island does not change.** The
   island's counts are worked out only when something joins or leaves it (`FPBDIslandManager`; the engine
   source has a todo about it). Set before the first step they apply; set on a standing character they were

@@ -18,6 +18,8 @@
 #            Scenarios/ (a * matches)
 #   params   `-Name` after a Tools script in the same backquotes, or in a table row that names one Tools script: a parameter of
 #            that script's param block
+#   chars    no control character but a tab anywhere in a document (a backslash taken as an escape by the script that wrote the
+#            line: a backspace where Tools\bench.ps1 was meant)
 # A name a document calls removed is listed in it once, in a comment: <!-- removed: getup.carry getup.clip_* old_scenario -->;
 # one it proposes for later, <!-- planned: grab_throw_* -->; a word that only looks like a scenario (a recording's or a label's
 # name), <!-- not-names: vr_check3 -->; a script's parameter goes in such a list as -Name. Such a list holds for its whole file.
@@ -404,6 +406,11 @@ try {
         $removed = @()
         foreach ($m in [regex]::Matches([System.IO.File]::ReadAllText($full), '<!--\s*(?:removed|planned|not-names):\s*([^>]*?)\s*-->')) {
             $removed += @($m.Groups[1].Value -split '\s+' | Where-Object { $_ })
+        }
+        $raw = [System.IO.File]::ReadAllLines($full)
+        for ($i = 0; $i -lt $raw.Count; $i++) {
+            $bad = [regex]::Match($raw[$i], '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]')
+            if ($bad.Success) { & $add $rel ($i + 1) 'chars' ('U+{0:X4}' -f [int][char]$bad.Value) 'a control character (an escape where a backslash was meant?)' }
         }
         $row = ''
         $rowStart = 0
