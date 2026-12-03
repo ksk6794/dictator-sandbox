@@ -12407,6 +12407,18 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   own folder, its character asset and the 22 files of `Content\MetaHumans\Common` it uses; not `Content\HeadImport` (the
   delivery's import, which only a new build of the face needs) and not the wardrobe's other grooms. The four brows of builds before
   (`Eyebrows_M_Dense`, `M_Full`) deleted from the copy's folder by the editor, none referenced.
+- **The hair's colour after the owner's photos** (3 December 2026, decision 276). Held against three photos of the person
+  (front close, front, side), the wardrobe's hair was silver white with dark strands among it, the photo's an even ash grey,
+  darker toward the back. `-ColorOnly` with other values of the hair material: melanin 0.35, redness 0.05, white strands 0.5,
+  desaturation 0.6, `MelaninVariationFine` 0.3 and `MelaninVariationRough` 0.2 (0.7 and 0.4 before: the salt and pepper),
+  `WhiteMelaninVariation` 0.15, `Scraggle` 0.05; now the script's default. Lighter and warmer (melanin 0.2, redness 0.12) drew
+  it blond under the room's light. The back looks whiter than the photo for the light, not the colour: the body turned 180
+  degrees in the same scene, its back under the face's light is darker grey and its face under the back's light whiter. The
+  material has no "darker at the back" (its ombre goes along a strand, root to tip). Not like the photo yet: the strands stand
+  up as bristle where the photo's lie flat, combed back, and the edge above the ear hangs; that is the strands' own shape,
+  not the material's. Pictures (local only: a real person's likeness): `Saved\Films\hair_color_compare` (`c2.png` the photos,
+  before and after; `light_check.png` the turned body), taken in the room with `face_expressions` at 0.95 s and a camera 1 m
+  away at 30 degrees: `face_metahuman`'s bare scene has a steep key and a fill from behind, and the eyes are in shadow there.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

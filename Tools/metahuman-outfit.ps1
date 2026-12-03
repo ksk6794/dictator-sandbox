@@ -24,7 +24,7 @@ param(
     [string]$Item = '/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment',
     [string]$Slot = 'Outfits',
     [string]$Colors = '{"diffuse_color_1":[0.070,0.086,0.014],"diffuse_color_2":[0.070,0.086,0.014],"B_diffuse_color_1":[0.070,0.086,0.014]}',
-    [string]$GroomScalars = '{"Eyebrows":{"hairMelanin":0.9,"hairRedness":0.15,"WhiteAmount":0.1},"Hair_":{"hairMelanin":0.3,"hairRedness":0.08,"WhiteAmount":0.85,"Desat":0.4}}',
+    [string]$GroomScalars = '{"Eyebrows":{"hairMelanin":0.9,"hairRedness":0.15,"WhiteAmount":0.1},"Hair_":{"hairMelanin":0.35,"hairRedness":0.05,"WhiteAmount":0.5,"Desat":0.6,"MelaninVariationFine":0.3,"MelaninVariationRough":0.2,"WhiteMelaninVariation":0.15,"Scraggle":0.05}}',
     [switch]$DressDefault,
     [switch]$ColorOnly,
     [string]$Quality = 'MEDIUM',
