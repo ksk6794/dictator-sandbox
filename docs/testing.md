@@ -12465,4 +12465,9 @@ A change that moved a hash was to be taken back whole; none did. The plan, its j
   tests that could pass over a defect now check it; three scenarios named for steps ask for one; `knockdowns.ps1 -ByHand` excuses
   only the fall's own checks and `bench.ps1 -Against` no longer says SAME for a tool the other battery never ran. Every hash as
   before (`audit_final2` to `audit_final4`: 1950 of 1951, the one the rendered run's bones hash, which flips between runs of one
-  binary too). For the owner besides: the scenarios' loose bounds and the tools' verdicts that still pass on empty or partial inputs.
+  binary too). For the owner besides: the scenarios' loose bounds and the tools' verdicts that still pass on partial inputs.
+- **On the owner's word to go on (06:50 to 07:06):** empty inputs that read as passes refuse (`getup-seeds.ps1` with no seed,
+  `repeatability.ps1` with nothing to compare, `check-links.ps1` with no document, `grab-pulls.ps1 -Enforce` with no pull along the
+  floor left); the scorecard's C25 row says when the suite it read was written; `film.ps1` warns of times past the run's end and
+  of times without a picture. Each tool with its defaults benched against `audit_final4`: the same; the bootstrap 16 of 16. The pull
+  table's C29 under `-Enforce` has one pull along the floor that falls, as it had at `18a241d`: a row for the owner.
