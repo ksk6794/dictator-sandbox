@@ -10,6 +10,8 @@ namespace
 {
 	const FName CarrySet(TEXT("Carry"));
 
+	// The weight a cap is counted in. The controller counts a body's weight by the world's gravity (980 cm/s^2), so a cap of N
+	// weights here is 0.1% more than the same N there; changing it moves every carried get-up.
 	constexpr double CarryGravityMps2 = 9.81;
 }
 
