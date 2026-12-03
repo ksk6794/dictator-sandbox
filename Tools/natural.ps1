@@ -29,7 +29,7 @@ param(
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 if ($Label -notmatch '^[A-Za-z0-9_\-\.]+$') { Write-Output "NATURAL ERROR: -Label takes letters, digits, '_', '-' and '.', not '$Label'"; exit 2 }
 $naturalRoot = Join-Path $RepoRoot 'Saved\Natural'
-$out =Join-Path $naturalRoot $Label
+$out = Join-Path $naturalRoot $Label
 if ($Baseline -eq $Label) { Write-Output 'NATURAL ERROR: a report cannot be its own baseline'; exit 2 }
 $old = $null
 if ($Baseline) {
