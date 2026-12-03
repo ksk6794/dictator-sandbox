@@ -12587,3 +12587,48 @@ all three new values at 0, and no behaviour of the body's own leads by a clip ye
 **The film** (`docs/recon/r4/films_steps.py`, nine pairs of 4 s, today's own step on the left and the led one on the right, the camera
 near and ahead of the way; `docs/recon/r4/build_steps_page.py`): https://claude.ai/artifact/QMm1wy7dGWdWxPt2yMLFZ8, with one question for the
 owner, whether the right half reads as a living person's steps (11:10).
+
+## R4: a stumble after a shove, led again by the body itself through a recorded stumble (3 December 2026, from 11:15)
+
+Decision 245's last step: "a stumble after a push led again part by part from a recorded stumble"; the owner's words for it today: a shove
+while running is to become a stumble, not a dive onto the hands. Read first: `docs/pitfalls.md`, muscles, poses and the standing body; falls and
+the get-up; hands, the grab and blows; in this file decision 243's trial (the shove clips are "a fall onto the back, not a recovery") and the
+steps every way above. Baseline `r4_steps_before` and the 15 step scenarios' hashes of 11:02.
+
+**The sample's recorded stumbles** (`Tools\fetch-sample-anims.ps1 -Locomotion` now copies them; `docs/recon/r4/clip_stumbles.py probe`,
+`describe`; the sheet `Saved\Films\r4_shove_clips`). The standing body shoved from four ways (`M_relaxed_ragdoll_shove_stand_<F|B|L|R>_V`,
+1.3 s each) stands 0.6 s, is thrown off its feet by 1.0 s and ends in the air for the ragdoll to take: no step that recovers in any of them.
+The only stumble that recovers is the landing of a forward jump (`M_Neutral_Jump_F_Land_Stumble_<L|R>foot`, 3.2 and 3.4 s): in the air to
+1.0 s, down on one foot at 1.05 (1.10), the pelvis as low as 63 to 67 cm at 1.15 s and back up by 1.5, two low steps, then a run at 4.5 to
+5 m/s that does not stop. It is joined to the run's stop where one foot stands in both (`clip_stumbles.py join`, `clip_steps.join_pair`;
+joined by its cost alone it ran on 1.5 s and off the end of the floor, so within 1.0 s of its lowest frame): the left foot's at 2.00 s to
+`M_Neutral_Run_Stop_F_Rfoot` from 0.70 s (cost 14.3), the right's at 2.15 s to `M_Neutral_Run_Stop_F_Lfoot` from 0.05 (18.1). A stumble
+after a shove from the front or a side, or at a walk's pace, has no recording in the sample.
+
+**Trials by scenario events first** (`clip_stumbles.py trials`: `run_push_back` with a second `clip_pose` lead 0.1 or 0.2 s after the
+shove, from the landing at 0.95 or 1.05 s; `Saved\Sweeps\r4st_t1` to `r4st_t3`): laid by the pelvis's turn the stumble went 37 degrees off
+the run (its pelvis twisted by the shove); laid along the run's way it went straight; joined late it ran off the floor; joined within the
+window, the four left-foot trials ended standing, the right's two of four. A first look (`Saved\Films\r4st_look_b`): the body is pitched
+forward low with its head down for 0.3 s, comes up into the run in two steps and stops.
+
+**Built, at 0 in the files: the body's own stumble, `balance.clip_stumble`.** When a hit drops a lead (`clip_lead_yield`) and the hit points
+within `clip_stumble_cone_deg` (45) of the led clip's way, with the pelvis going along it at `clip_stumble_min_mps` (2.0) or faster
+(`ArmStumble`, read before the drop while the lead has its way), the body leads itself again `clip_stumble_after_s` (0.1) later
+(`UpdateStumble`): through the stumble of its lower foot from its landing, laid along the led way and by the pelvis (whatever
+`clip_lead_lay_facing` and `clip_lead_lay_pelvis` say), chained to its stop and let go at the end; part by part, as the hit's share of the
+carry comes back (`getup.hit_back_s`, 0.6) and the lead's start blends (`clip_lead_start_blend_s`). The clips and their joins are values of
+the files (`balance.clip_stumble_left`, `_left_from_s`, `_left_leave_s`, `_left_stop`, `_left_stop_from_s`, and the right's); every stumble
+is counted, `control.clip_stumbles`. A hit during the stumble drops its lead as any lead's; one from behind arms another stumble. The
+reader's two small points on the steps' code are taken in the same change: the legs' shares are named constants and the bones found by the
+controller's names, not their spelling (every step scenario's hashes as at 11:02).
+
+**What it does** (`run_push_back_stumbles` and `run_stumble_struck`, which switch it on by their console event; `clip_stumbles.py
+write --expect`): the run shoved 60 N*s over 0.1 s into the back at 3.51 m/s, 8 degrees from its way: the lead is dropped at 5.033 s, the
+stumble begins at 5.133 from the left foot, the body comes up into the run, stops and stands at 9.46 s, 10.3 m from where it set off (today it
+dives onto its hands and lies, 7.8 m). While led the world gives it 7.9 body weights in the mean (peak 32, the run's); the largest command jump
+254 N*m (decision 15's bound 439), joints to 34.6 rad/s and 1.9 degrees past a limit. Struck 0.6 s later from the left, 60 N*s into the chest
+(82 degrees from the way: no stumble), the stumble's lead is dropped at 5.600 s and the body falls and lies. The walk's shoves (1.4 m/s) do not
+stumble: below `clip_stumble_min_mps`.
+
+**Checks:** build; unit tests 69 of 69; the suite 330 of 331 (11:30), every hash of `r4_steps_before`, the 15 step scenarios' hashes as at
+11:02, two new (`run_push_back_stumbles`, `run_stumble_struck`). Nothing is switched on.

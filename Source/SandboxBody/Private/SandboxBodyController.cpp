@@ -2055,10 +2055,11 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 			// R4's steps every way (balance.clip_lead_lay_facing): turned so that the clip's own facing, +y of the sample's root, is the body's,
 			// not its pelvis onto the body's (the sample's stances turn the pelvis from the facing: the neutral set's by 15.6 degrees, which sent
 			// a step to the left 15.6 degrees off its way).
-			if (Tuning.Balance.ClipLeadLayFacing > 0.5)
+			// (R4's stumbles: along the led way the hit dropped, StumbleLayWay, whatever clip_lead_lay_facing says.)
+			if (Tuning.Balance.ClipLeadLayFacing > 0.5 || !StumbleLayWay.IsZero())
 			{
 				const double ByPelvisDeg = FMath::RadiansToDegrees(Yaw);
-				const FVector Facing = BodyFacing();
+				const FVector Facing = StumbleLayWay.IsZero() ? BodyFacing() : StumbleLayWay;
 				Yaw = FMath::Atan2(Facing.Y, Facing.X) - FMath::Atan2(1.0, 0.0);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is turned by the body's facing, %.1f degrees (by the pelvis it would be %.1f)"),
 					FMath::RadiansToDegrees(Yaw), ByPelvisDeg);
@@ -2087,7 +2088,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 			}
 			// R4's steps every way (balance.clip_lead_lay_pelvis): along the floor by the pelvis, the clip's over the body's; the height as before.
 			// (The feet the clip has down stay where the body's stand, clip_lead_feet_own.)
-			if (Tuning.Balance.ClipLeadLayPelvis > 0.5 && bPelvisReached)
+			if ((Tuning.Balance.ClipLeadLayPelvis > 0.5 || !StumbleLayWay.IsZero()) && bPelvisReached)
 			{
 				const FVector BodyPelvisAt = BodyPelvis->GetUnrealWorldTransform().GetLocation();
 				const FVector ClipPelvisAt = Turn.RotateVector(ClipPelvis.GetLocation() * Scale);
@@ -2339,6 +2340,72 @@ void USandboxBodyController::DropClipLead(const FString& Why)
 	ReleaseClipPose();
 	// The body judges its balance again in this tick: the pose that fades is no longer one asked for from outside (UpdateState).
 	ClipHold.bOutside = false;
+}
+
+void USandboxBodyController::ArmStumble(const FVector& HitNs)
+{
+	PendingStumble = FPendingStumble();
+	if (Tuning.Balance.ClipStumble <= 0.5 || !IsClipLed())
+	{
+		return;
+	}
+	// The led clip's way: its own facing, +y of the sample's root, as its frame lays it in the world.
+	FVector Way = ClipLead.Frame.GetRotation().RotateVector(FVector::YAxisVector);
+	Way.Z = 0.0;
+	const FVector Push(HitNs.X, HitNs.Y, 0.0);
+	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	if (!Way.Normalize() || Push.IsNearlyZero() || !Pelvis)
+	{
+		return;
+	}
+	const double FromWayDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Push.GetSafeNormal() | Way, -1.0, 1.0)));
+	const double AlongMps = (Pelvis->GetUnrealWorldVelocity() | Way) * 0.01;
+	if (FromWayDeg > Tuning.Balance.ClipStumbleConeDeg || AlongMps < Tuning.Balance.ClipStumbleMinMps)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: no stumble: the hit is %.0f degrees from the led way, the pelvis goes %.2f m/s along it"), FromWayDeg, AlongMps);
+		return;
+	}
+	PendingStumble.AtS = ElapsedS + Tuning.Balance.ClipStumbleAfterS;
+	PendingStumble.Way = Way;
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: a stumble is armed for %.3f s: the hit is %.0f degrees from the led way, the pelvis goes %.2f m/s along it"),
+		PendingStumble.AtS, FromWayDeg, AlongMps);
+}
+
+void USandboxBodyController::UpdateStumble()
+{
+	if (PendingStumble.AtS < 0.0 || ElapsedS < PendingStumble.AtS - 1.0e-6)
+	{
+		return;
+	}
+	const FVector Way = PendingStumble.Way;
+	PendingStumble = FPendingStumble();
+	if (Tuning.Balance.ClipStumble <= 0.5 || IsClipLed() || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the stumble is not led: the body is %s"), FSandboxBodyTuning::StateName(State));
+		return;
+	}
+	// The body's lower foot is the one the stumble has down as its lead begins.
+	const FBodyInstance* Feet[2] = { Mesh->GetBodyInstance(Tuning.Rig.FootLeft), Mesh->GetBodyInstance(Tuning.Rig.FootRight) };
+	if (!Feet[0] || !Feet[1])
+	{
+		return;
+	}
+	const bool bLeft = Feet[0]->GetUnrealWorldTransform().GetLocation().Z <= Feet[1]->GetUnrealWorldTransform().GetLocation().Z;
+	const FSandboxBalanceTuning& B = Tuning.Balance;
+	const FString& Clip = bLeft ? B.ClipStumbleLeft : B.ClipStumbleRight;
+	FString Error;
+	StumbleLayWay = Way;
+	const bool bLed = SetClipPose(Clip, bLeft ? B.ClipStumbleLeftFromS : B.ClipStumbleRightFromS, 1.0, Error, 1.0);
+	StumbleLayWay = FVector::ZeroVector;
+	if (!bLed)
+	{
+		UE_LOG(LogSandbox, Warning, TEXT("Body controller: the stumble cannot be led: %s"), *Error);
+		return;
+	}
+	ChainClipPose(bLeft ? B.ClipStumbleLeftStop : B.ClipStumbleRightStop, bLeft ? B.ClipStumbleLeftLeaveS : B.ClipStumbleRightLeaveS,
+		bLeft ? B.ClipStumbleLeftStopFromS : B.ClipStumbleRightStopFromS, true);
+	++ClipStumbles;
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: the body stumbles at %.3f s, led through %s from its %s foot"), ElapsedS, *Clip, bLeft ? TEXT("left") : TEXT("right"));
 }
 
 bool USandboxBodyController::GetClipPose(FString& OutClipPath, double& OutTimeS, double& OutWeight) const
@@ -6846,15 +6913,14 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 				FTransform Goal = InClip * ClipLead.Frame;
 				if (!LegsOwn[0].IsZero() || !LegsOwn[1].IsZero())
 				{
-					const FString Bone = Carry.BoneAt(Index).ToString();
+					// The calf whole, the thigh half: it hangs from the pelvis, which the clip leads (fixed design shares, decision 261).
+					constexpr double CalfShare = 1.0;
+					constexpr double ThighShare = 0.5;
+					const FName Bone = Carry.BoneAt(Index);
 					for (int32 Side = 0; Side < 2; ++Side)
 					{
-						if (Bone.EndsWith(Side == 0 ? TEXT("_l") : TEXT("_r")))
-						{
-							// (The calf whole, the thigh half: it hangs from the pelvis, which the clip leads.)
-							const double Share = Bone.StartsWith(TEXT("calf_")) ? 1.0 : Bone.StartsWith(TEXT("thigh_")) ? 0.5 : 0.0;
-							Goal.AddToTranslation(LegsOwn[Side] * Share);
-						}
+						const double Share = Bone == CalfBoneName[Side] ? CalfShare : Bone == ThighBoneName[Side] ? ThighShare : 0.0;
+						Goal.AddToTranslation(LegsOwn[Side] * Share);
 					}
 				}
 				if (bUpright)
@@ -9678,6 +9744,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		// answers it, so that the knockdowns, the flinch and the balance of this tick are the body's own.
 		if (Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed() && EventHitNs.Size() >= Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
 		{
+			// (Read while the lead still has its way.)
+			ArmStumble(EventHitNs);
 			DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *FrameBone.ToString()));
 		}
 		// R10, step 4 (behaviour.fear): a contact that is a hit (as large as makes a standing body flinch) raises fear by its whole hit,
@@ -14108,6 +14176,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateIdle(DeltaTime);
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
+	UpdateStumble();
 	UpdateClipPose(DeltaTime);
 	UpdatePoseTurns();
 	UpdateAssistLoad();

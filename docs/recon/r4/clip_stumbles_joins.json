@@ -1,0 +1,40 @@
+{
+ "Lfoot": {
+  "cost": 14.3,
+  "leave_s": 2.0,
+  "from_s": 0.7,
+  "down": "L",
+  "along_cm": 197.7,
+  "gap_cm": [
+   0.2,
+   5.6
+  ],
+  "up_cm": 4.1,
+  "pelvis_cm": -0.2,
+  "stop": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Stop_F_Rfoot",
+  "stop_length_s": 4.05,
+  "stumble": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Stumble_Lfoot",
+  "land_s": 1.05,
+  "low_s": 1.15,
+  "low_pelvis_cm": 67.1
+ },
+ "Rfoot": {
+  "cost": 18.1,
+  "leave_s": 2.15,
+  "from_s": 0.05,
+  "down": "R",
+  "along_cm": 316.7,
+  "gap_cm": [
+   -1.7,
+   -9.9
+  ],
+  "up_cm": -1.4,
+  "pelvis_cm": -0.2,
+  "stop": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Stop_F_Lfoot",
+  "stop_length_s": 4.05,
+  "stumble": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Stumble_Rfoot",
+  "land_s": 1.1,
+  "low_s": 1.15,
+  "low_pelvis_cm": 63.4
+ }
+}

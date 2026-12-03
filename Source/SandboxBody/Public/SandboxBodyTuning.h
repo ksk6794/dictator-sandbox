@@ -438,6 +438,36 @@ struct FSandboxBalanceTuning
 	 * (it dragged the foot: the neutral starts' stance is 43 cm on a diagonal, the body's side by side). 0..1.
 	 */
 	double ClipLeadLegsOwn = 0.0;
+	/**
+	 * R4's stumbles (decision 245: "a stumble after a push led again part by part from a recorded stumble"): 1 makes a lead that a hit drops
+	 * (clip_lead_yield), a hit from behind (within clip_stumble_cone_deg of the led clip's way) on a body going along that way at
+	 * clip_stumble_min_mps or faster, led again clip_stumble_after_s later by the body itself through a recorded stumble and the stop joined
+	 * to it, laid along the led way and by the pelvis; part by part as the hit's share of the carry comes back (getup.hit_back_s) and the
+	 * lead's start blends (clip_lead_start_blend_s). The carry is whatever the files or the run set it to. 0 leaves the body to physics
+	 * after the drop. 0 or 1.
+	 */
+	double ClipStumble = 0.0;
+	/** How long after the drop the stumble's lead begins. Seconds. */
+	double ClipStumbleAfterS = 0.0;
+	/** The least speed of the pelvis along the led way, at the hit, that stumbles (the sample's stumble is at a run's pace). m/s. */
+	double ClipStumbleMinMps = 0.0;
+	/** How far from the led way a hit may point and still be from behind. Degrees. */
+	double ClipStumbleConeDeg = 0.0;
+	/**
+	 * The recorded stumble whose foot that lands first is the left (the right), the time in it the lead begins at (its landing), the time it
+	 * is left for its stop, the stop and the time in the stop it goes on from (docs/recon/r4/clip_stumbles.py join). The body's lower foot
+	 * as the lead begins chooses: it is the one the stumble has down.
+	 */
+	FString ClipStumbleLeft;
+	double ClipStumbleLeftFromS = 0.0;
+	double ClipStumbleLeftLeaveS = 0.0;
+	FString ClipStumbleLeftStop;
+	double ClipStumbleLeftStopFromS = 0.0;
+	FString ClipStumbleRight;
+	double ClipStumbleRightFromS = 0.0;
+	double ClipStumbleRightLeaveS = 0.0;
+	FString ClipStumbleRightStop;
+	double ClipStumbleRightStopFromS = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**

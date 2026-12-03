@@ -686,6 +686,11 @@ into `CLAUDE.md` instead.
   the trunk comes up from lying flat, so "the trunk as the pelvis first passes 70 cm" reads 57 degrees on the clip and 63 or 80 on a
   body that follows it to 1 or 2 cm, by which side of 70.0 its pelvis is on (R2's step 8: the matcher laid the pelvis a few cm higher
   and half the L get-ups read 80). A figure taken at a threshold is as steady as the motion is where it crosses it.
+- **A recorded "shove" is not a recorded stumble.** The sample's `M_relaxed_ragdoll_shove_stand_*_V` stand 0.6 s, are thrown off their feet
+  and end in the air for a ragdoll to take: led to their end they fell the body. Probe a clip's pelvis and feet over its length
+  (`docs/recon/r4/clip_stumbles.py probe`) before building on what its name promises (R4's stumbles, 3 December 2026).
+- **A clip joined to another by its cost alone may run on for metres.** The jump's stumble fits the run's stop best 1.5 s after its low steps,
+  at 4.5 m/s: the body ran off the end of the floor and fell 2 m. Bound a join's time as well as its cost.
 - **A clip laid by its pelvis goes off its way by its stance.** The lead turned a clip so that its pelvis faced as the body's; the sample's
   standing pelvis is turned from the character's facing by how its feet stand (the neutral starts' by 15.6 degrees, the left foot 43 cm
   ahead; the relaxed walk's, which the owner took, by 7.7), so every led clip went that far off its way and a step to the left went 15.6

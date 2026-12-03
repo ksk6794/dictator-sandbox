@@ -3873,6 +3873,7 @@ void UScenarioRunnerSubsystem::Finish()
 			// R4 after decision 248 (balance.clip_lead_yield): the leads a hit or a fall ended, and when the first was (-1 none).
 			ControlJson->SetNumberField(TEXT("clip_lead_drops"), Controller->GetClipLeadDrops());
 			ControlJson->SetNumberField(TEXT("clip_lead_dropped_s"), Controller->GetClipLeadDroppedS());
+			ControlJson->SetNumberField(TEXT("clip_stumbles"), Controller->GetClipStumbles());
 			TArray<FString> Paths;
 			Controller->GetClips().GetKeys(Paths);
 			Paths.Sort();

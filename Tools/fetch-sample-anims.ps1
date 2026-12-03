@@ -7,7 +7,8 @@
 #   ... -Locomotion     also the run's starts, stops and loops forward (Animations\Run, M_Neutral_ and M_Relaxed_Run_(Start|Stop|Loop)_F*; decision 247)
 #                       and the walk's starts and stops in every direction the sample has, by either foot (Animations\Walk, M_Neutral_ and
 #                       M_Relaxed_Walk_(Start|Stop)_<F|FL|FR|LL|LR|RL|RR|B|BL|BR>_<L|R>foot; the relaxed set has F, B, LL and RL only), which the
-#                       suite's led walks and steps take (Tools\bootstrap.ps1 asks for them)
+#                       suite's led walks and steps take, and the stumbles' clips: M_relaxed_ragdoll_shove_stand_<F|B|L|R>_V (Interactions\Shoves)
+#                       and M_Neutral_Jump_F_Land_Stumble_<L|R>foot (Animations\Jump) (Tools\bootstrap.ps1 asks for them)
 # The sample is looked for in -Source, then in the environment variable GAME_ANIMATION_SAMPLE, then in
 # Documents\Unreal Projects\GameAnimationSample. Only animation sequences are taken (M_ragdoll_*, and those -PosePrior and -Locomotion add) and their skeleton: its montages,
 # blend spaces and chooser tables pull in the rest of the sample. Safe to re-run (skips when up to date).
@@ -63,11 +64,14 @@ function Copy-PriorClips {
 # Decision 247: the run's clips forward, from the sample's Animations\Run, to where they are in it; and since R4's step after decision
 # 248 the walk's starts and stops (Animations\Walk) that the led walks of the suite (walk_hit_chest, walk_slow_slap) take, which
 # -PosePrior's wider set copied before; since R4's steps every way (decision 245) in all ten directions by either foot (the sample's
-# "Reface" starts, which turn the body round as they go, are not taken).
+# "Reface" starts, which turn the body round as they go, are not taken); and for its stumbles after a shove, the standing body shoved from four
+# ways (Interactions\Shoves, the shoved one's, _V, which -PosePrior copies as well) and the landing of a jump that stumbles forward (Animations\Jump).
 function Copy-LocomotionClips {
     $sets = @(
         @{ folder = 'Run'; pattern = '^M_(Neutral|Relaxed)_Run_(Start|Stop|Loop)_F(_|$)'; what = 'run' },
-        @{ folder = 'Walk'; pattern = '^M_(Neutral|Relaxed)_Walk_(Start|Stop)_(F|FL|FR|LL|LR|RL|RR|B|BL|BR)_(L|R)foot$'; what = 'walk'; expected = 56 }
+        @{ folder = 'Walk'; pattern = '^M_(Neutral|Relaxed)_Walk_(Start|Stop)_(F|FL|FR|LL|LR|RL|RR|B|BL|BR)_(L|R)foot$'; what = 'walk'; expected = 56 },
+        @{ folder = 'Interactions\Shoves'; pattern = '^M_relaxed_ragdoll_shove_stand_(F|B|L|R)_V$'; what = 'shove'; expected = 4 },
+        @{ folder = 'Jump'; pattern = '^M_Neutral_Jump_F_Land_Stumble_(L|R)foot$'; what = 'stumble'; expected = 2 }
     )
     foreach ($set in $sets) {
         $from = Join-Path $sampleContent "Animations\$($set.folder)"

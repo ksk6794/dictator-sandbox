@@ -443,6 +443,16 @@ namespace
 		Visitor(FString(TEXT("balance.clip_lead_lay_facing")), Tuning.Balance.ClipLeadLayFacing);
 		Visitor(FString(TEXT("balance.clip_lead_lay_pelvis")), Tuning.Balance.ClipLeadLayPelvis);
 		Visitor(FString(TEXT("balance.clip_lead_legs_own")), Tuning.Balance.ClipLeadLegsOwn);
+		Visitor(FString(TEXT("balance.clip_stumble")), Tuning.Balance.ClipStumble);
+		Visitor(FString(TEXT("balance.clip_stumble_after_s")), Tuning.Balance.ClipStumbleAfterS);
+		Visitor(FString(TEXT("balance.clip_stumble_min_mps")), Tuning.Balance.ClipStumbleMinMps);
+		Visitor(FString(TEXT("balance.clip_stumble_cone_deg")), Tuning.Balance.ClipStumbleConeDeg);
+		Visitor(FString(TEXT("balance.clip_stumble_left_from_s")), Tuning.Balance.ClipStumbleLeftFromS);
+		Visitor(FString(TEXT("balance.clip_stumble_left_leave_s")), Tuning.Balance.ClipStumbleLeftLeaveS);
+		Visitor(FString(TEXT("balance.clip_stumble_left_stop_from_s")), Tuning.Balance.ClipStumbleLeftStopFromS);
+		Visitor(FString(TEXT("balance.clip_stumble_right_from_s")), Tuning.Balance.ClipStumbleRightFromS);
+		Visitor(FString(TEXT("balance.clip_stumble_right_leave_s")), Tuning.Balance.ClipStumbleRightLeaveS);
+		Visitor(FString(TEXT("balance.clip_stumble_right_stop_from_s")), Tuning.Balance.ClipStumbleRightStopFromS);
 		Visitor(FString(TEXT("balance.response_s")), Tuning.Balance.ResponseS);
 		Visitor(FString(TEXT("balance.lean_max_cm")), Tuning.Balance.LeanMaxCm);
 		Visitor(FString(TEXT("balance.recover_s")), Tuning.Balance.RecoverS);
@@ -769,6 +779,10 @@ namespace
 		Visitor(TEXT("fall.clip_reach_back"), Tuning.FallAim.ClipReachBack);
 		Visitor(TEXT("fall.clip_reach_left"), Tuning.FallAim.ClipReachLeft);
 		Visitor(TEXT("fall.clip_reach_right"), Tuning.FallAim.ClipReachRight);
+		Visitor(TEXT("balance.clip_stumble_left"), Tuning.Balance.ClipStumbleLeft);
+		Visitor(TEXT("balance.clip_stumble_left_stop"), Tuning.Balance.ClipStumbleLeftStop);
+		Visitor(TEXT("balance.clip_stumble_right"), Tuning.Balance.ClipStumbleRight);
+		Visitor(TEXT("balance.clip_stumble_right_stop"), Tuning.Balance.ClipStumbleRightStop);
 	}
 }
 
@@ -1631,6 +1645,16 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipLeadLayFacing, 1.0, TEXT("balance"), TEXT("clip_lead_lay_facing"), OutError) ||
 		!CheckRange(Balance.ClipLeadLayPelvis, 1.0, TEXT("balance"), TEXT("clip_lead_lay_pelvis"), OutError) ||
 		!CheckRange(Balance.ClipLeadLegsOwn, 1.0, TEXT("balance"), TEXT("clip_lead_legs_own"), OutError) ||
+		!CheckRange(Balance.ClipStumble, 1.0, TEXT("balance"), TEXT("clip_stumble"), OutError) ||
+		!CheckRange(Balance.ClipStumbleAfterS, 2.0, TEXT("balance"), TEXT("clip_stumble_after_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleMinMps, 20.0, TEXT("balance"), TEXT("clip_stumble_min_mps"), OutError) ||
+		!CheckRange(Balance.ClipStumbleConeDeg, 180.0, TEXT("balance"), TEXT("clip_stumble_cone_deg"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLeftFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_from_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLeftLeaveS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_leave_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLeftStopFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_stop_from_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleRightFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_right_from_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleRightLeaveS, 30.0, TEXT("balance"), TEXT("clip_stumble_right_leave_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleRightStopFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_right_stop_from_s"), OutError) ||
 		!CheckRange(Balance.ResponseS, 2.0, TEXT("balance"), TEXT("response_s"), OutError) ||
 		!CheckRange(Balance.LeanMaxCm, 50.0, TEXT("balance"), TEXT("lean_max_cm"), OutError) ||
 		!CheckRange(Balance.RecoverS, 10.0, TEXT("balance"), TEXT("recover_s"), OutError) ||

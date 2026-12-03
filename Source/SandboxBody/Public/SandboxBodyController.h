@@ -983,6 +983,8 @@ public:
 	/** R4 after decision 248 (balance.clip_lead_yield): how many leads a hit or a fall ended, and when the first was (below 0: none). */
 	int32 GetClipLeadDrops() const { return ClipLeadDrops; }
 	double GetClipLeadDroppedS() const { return ClipLeadDroppedS; }
+	/** R4's stumbles (balance.clip_stumble): how many stumbles the body led itself through after a hit dropped its lead. */
+	int32 GetClipStumbles() const { return ClipStumbles; }
 	/** R3: the way and the time of the fall under way (invalid when not Falling), and when the trunk first met the floor in it (below 0: not yet). */
 	const FSandboxFallSense& GetFallSense() const { return FallSense; }
 	/**
@@ -1709,6 +1711,19 @@ private:
 	/** (Read only) how many leads a hit or a fall ended, and when the first was (-1 none). */
 	int32 ClipLeadDrops = 0;
 	double ClipLeadDroppedS = -1.0;
+	/**
+	 * R4's stumbles (balance.clip_stumble): before a hit drops a lead, whether it is one to stumble from (from behind along the led way, the
+	 * pelvis fast enough), and if so a stumble to lead when its time comes.
+	 */
+	void ArmStumble(const FVector& HitNs);
+	/** The armed stumble's lead begun when its time comes: the clip of the body's lower foot, chained to its stop. */
+	void UpdateStumble();
+	struct FPendingStumble { double AtS = -1.0; FVector Way = FVector::ZeroVector; };
+	FPendingStumble PendingStumble;
+	/** While UpdateStumble lays the stumble (SetClipPose): the led way it is laid along, in place of the body's facing; zero otherwise. */
+	FVector StumbleLayWay = FVector::ZeroVector;
+	/** (Read only) how many stumbles were led. */
+	int32 ClipStumbles = 0;
 	/** How much of the carry a press or a hold from outside leaves, 0 to 1: down at once, back by the release's clock. */
 	double CarryFree = 1.0;
 	bool bCarryBroken = false;
