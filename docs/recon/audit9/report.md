@@ -1,0 +1,84 @@
+# Audit 9: the report
+
+The owner's task of 2 December 2026, 23:27: eight hours alone, audit the architecture, the code and the documents, then put right
+what was found, with not one bit of the ragdoll's behaviour changed (the bodies and bones hashes of every run, every tool's
+verdict and the tables' figures as they were). Begun at `18a241d`; 165 findings in six areas (`findings_a.md` to `findings_f.md`),
+sorted in `findings.md` with what became of each; the journal in `plan.md`.
+
+## 1. What was put right, by area
+
+**The body (`SandboxBody`).** Dead branches removed where they cannot run (the get-up's `bLed`, always true; the fall sign's
+check that cannot hold; an unused clip accessor, include and parameter). Copies written once, the same operations in the same
+order: the rest test, "places the limb itself", the plank rule, the fall's catch pole and arm length, the trunk surface, the gaze
+toward a point, the struck part's give for both flinches, the merge of a bone's turn (ten copies), the projection onto the
+support's axes, the pelvis assist's lookup (twelve), the anchoring of the feet (six), the capture point moved by a held push
+(five). The engine's units (`1e4`, Chaos's drive scale 1.5, a spring as Physics Control's strength) in one header,
+`SandboxCore/Public/SandboxUnits.h`, for the controller, the carry, the grab and the world spring. Latent bugs no run reaches:
+`SetClipPose`'s yaw without the pelvis; `UpdateWeight`'s early return that kept a frame's pushes; the cover's palms given
+near-zero ways; the pose database's `Init` that appended. Comments that said what the code no longer does.
+
+**The player side, the runner and the generator.** A headset rig that cannot be made is tried once, not 90 times a second; a
+tuning override must hold a digit (`x=-` was read as 0); a session's replay perceives only if the session did and is not laid
+down; numbers and booleans in scenario files are checked as such; the queue gives a job it cannot read its done marker at once
+(a tool waited for it to its time limit); the hand's and the pawn's penetration walk, the strike share and a scenario's path
+resolved once; the generator logs under `LogSandbox`.
+
+**The tools.** Error paths that printed no verdict or a wrong one: `kick-table` (an unknown way), `natural` (no seeds' result),
+`suite` (a known failure that gave no result counted as one), `baseline` (two empty hashes taken as the same), `grab-pulls` (`ok`
+with a broken table under `-Enforce`), `knockdowns` (`-Film` with `-CVars` filmed runs without them), `sweep` and `swing-lag`
+(the error line first). A label or tag that becomes a folder is checked (`..\` reached outside `Saved`); nested calls take
+`-NoProfile`; `metahuman-outfit.ps1 -Quality` (the build was MEDIUM for a character built at HIGH); one CSV reader and one median
+in `common.ps1`; unused Python imports.
+
+**The documents.** `CLAUDE.md`'s "In short" cut to a paragraph; its rules name the second authority exception (a led clip),
+Epic's post-process blueprint, the pawn's console commands; its layout and commands name what exists. `docs/PRD.md`'s Status
+brought to decisions 241 to 248 and the head (the Claude Docs tabs brought in step with `a8955d7`). `Config/Tuning/README.md`,
+`Scenarios/README.md` and `Specs/README.md` say what the code does (values, distances, switches said off that are on, the states'
+ways out, the hair and room specs' fields, the physics template's requirements). A pitfall: the rendered run's bones hash.
+
+## 2. Proof that the behaviour did not change
+
+- After every step: build without warnings, 69 unit tests, the suite against `audit_before`: 311 scenarios with the same hashes,
+  0 changed (fourteen times).
+- `bench.ps1 -Hashes -Against audit_before` (every tool that runs scenarios, 1951 runs and files): after the tools' step, after
+  the C++ refactors and at the end (section 5): every hash the same but one, the rendered run's bones hash, and every verdict
+  the same but that run's line.
+- That one: the rendered `hit_chest_200_falls` (`scenario-shot`) has the same bodies hash at every checkpoint; its bones hash
+  takes one of two values by build alone (a comment line moved it). Measured: the renderer lowers the body mesh's level of detail
+  once it lies, the finger bones drop out mid-blend and keep that frame's pose. With `-CVars "r.SkeletalMeshLODBias=-10"` the
+  rendered run gives the headless run's bones hash, `c57203f7`. No headless run and no film is touched (`docs/pitfalls.md`,
+  measuring).
+- The session without a person: `play.ps1 -Smoke` 15 of 15, `-Demo -Grab`, `-Demo -Walk -Room` 10 of 10, `record-replay.ps1
+  -Walk` and `-Perception` with the bench's hashes. The headset was not run.
+- The diff read by a reader who did not write it, given the code: no defect (one note, a tag from a file name with spaces is
+  refused with a message).
+
+## 3. What was not done, and why
+
+- Refactors left for want of value or time, each wide for no change a reader sees: A30 (one copy `FVector`, the other
+  `FVector2D`), A32, A34 (the bone names are literal throughout the controller, so A39's two are left too), A36, A37, B12, B13, C9,
+  C15; D9, D10, D16 and the seeds' median (each tool reads its verdict its own way: a shared one changes printed text); C7, C16,
+  B16, A40 (taste).
+- C13 is no crash: a JSON `null` is a value object, which the reader refuses.
+- E26's units in `tools.json`'s table.
+
+## 4. For the owner
+
+Section 3 of `findings.md`, with the two found since:
+
+| What | Recommendation | What it changes |
+| --- | --- | --- |
+| The rendered run's bones hash moves with the build (the fingers at a lower level of detail) | Force the body mesh's level of detail to 0 in rendered scenario runs and films | The rendered runs' bones hashes once (to the headless ones); films show the fingers' pose to the end |
+| The kick table fails since decision 238: `kick_28_back_40` gains 47.4 J | Look at its film; raise the limit or find the jump | Nothing until decided |
+| F2, A's numbers, B15, F7: thresholds and gains with no tuning name | Name the ones a person would tune; keep the rest as commented constants | New public names |
+| F3: the internal assist caps at 0.6 of the load where the soles' friction is 0.7 | Read `surface.feet_friction` when that switch is next tried | Trials with `assist.internal_share` on |
+| A41: a landed sole is not shifted with a moving support after a swing | Shift it in the settle window | Hashes where something carries the feet just after a landing |
+| A42: `bTablePush` set only inside the start blend | Set it outside | None at today's values |
+| A5: with `balance.clip_lead_feet_held` 1 the authority counts springs the solver never gets | Fix with that trial | Figures only, switch at 0 |
+| F4: a live change of a text value is dropped in silence | Warn | The hot reload |
+| A20, D21, D24, F11: fields always 0 or without a unit | Leave, or remove with the next layout change | Result files' keys |
+| D23: the friction tool spells the body out | Copy `body` from `stand_npc.json` | That tool's file bytes |
+| C1 (a): a session never lays the body down as its scenario asks | Decide whether a session should | What a person sees |
+| B14: a take's first frame takes the kick's settle time away | Remove the second `StopKick` | The foot after a take, in a person's session |
+| A47 (b): `getup.carry_max_up_weights` 0 is no cap | Refuse 0 | None at today's values |
+| A48/F5: the carry counts weight by 9.81 where the world has 9.80 | Leave (commented) | Every carried get-up if changed |

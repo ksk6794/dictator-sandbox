@@ -606,7 +606,7 @@ void USandboxBodyController::ChooseFallWay()
 {
 	// Where the body goes: the way its pelvis leans, and the way it moves. Either alone can mislead (a body that
 	// sinks straight down leans nowhere; one knocked back while it leant forward still leans forward for a moment).
-	const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+	const FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
 	{
@@ -643,7 +643,7 @@ void USandboxBodyController::SenseFall()
 		FallSense = FSandboxFallSense();
 		return;
 	}
-	const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+	const FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* PelvisBody = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
 	if (!PelvisBody || !PelvisBody->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !Balance.bValid)
@@ -729,7 +729,7 @@ bool USandboxBodyController::FallBlendTargets(double OutWeights[4]) const
 bool USandboxBodyController::FallWayWeights(const FVector2D& WayOverFloor, double OutWeights[4]) const
 {
 	// The body's own forward and left over the floor, as ChooseFallWay takes them.
-	const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+	const FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
 	{
@@ -2660,7 +2660,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 				// holds it: whatever steady offset the posture settles into under its weight is taken up by the
 				// ankles instead of by the assist.
 				FVector2D PelvisErrorCm = FVector2D::ZeroVector;
-				if (const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }))
+				if (const FAssist* Pelvis = FindPelvisAssist())
 				{
 					const FBodyInstance* Body = Mesh->GetBodyInstance(Pelvis->Bone);
 					if (Body && Body->IsValidBodyInstance())
@@ -2761,7 +2761,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	if ((Limits.UprightShare > 0.0 || Limits.UprightDampingS > 0.0) && bUpright && Feet > 0
 		&& (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger))
 	{
-		const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+		const FAssist* Pelvis = FindPelvisAssist();
 		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 		if (Body && Body->IsValidBodyInstance())
 		{
@@ -3237,7 +3237,7 @@ double USandboxBodyController::AssistStateEase() const
 
 bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTable)
 {
-	FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+	FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
 	{
@@ -6228,7 +6228,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	{
 		return;
 	}
-	FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+	FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 	const FSandboxClipPose* Clip = Clips.Find(GetUpRun.Path);
 	if (!Body || !Body->IsValidBodyInstance() || !Clip || ClipHold.Path != GetUpRun.Path)
@@ -6697,14 +6697,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 				// (balance.clip_lead_feet_held) The assist's foot is anchored where the body's foot is as the clip sets it down, and at the lead's start.
 				if (bPlanted && (!ClipLead.bPlantsSeen || !ClipLead.bPlanted[Side]) && Tuning.Balance.ClipLeadFeetHeld > 0.5)
 				{
-					for (FAssist& Assist : Assists)
-					{
-						if (Assist.Slot == EAssistSlot::Feet && Assist.Side == Side)
-						{
-							Assist.Target = FlatFootTransform(Assist);
-							SetAssistTarget(Assist);
-						}
-					}
+					AnchorFeet(Side);
 				}
 				// (balance.clip_lead_feet_own) Where the body's foot is as the clip sets it down, or as the body's touches while the clip's slows
 				// (clip_lead_touch_mps), and at the lead's start.
@@ -7279,16 +7272,7 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		// The feet are anchored where they stand: without the assist's pull they may have turned or slid a little.
 		// (After a flinch too: a foot that had slid 7 cm under a push to the pelvis was pulled back by its spring, and
 		// the pelvis's anchor was taken from where the feet had been.)
-		{
-			for (FAssist& Assist : Assists)
-			{
-				if (Assist.Slot == EAssistSlot::Feet)
-				{
-					Assist.Target = FlatFootTransform(Assist);
-					SetAssistTarget(Assist);
-				}
-			}
-		}
+		AnchorFeet(INDEX_NONE);
 		FVector SupportLocation;
 		FQuat SupportRotation;
 		SupportFrame(SupportLocation, SupportRotation);
@@ -7441,7 +7425,7 @@ void USandboxBodyController::ReleaseFootTargets()
 FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool bLowered) const
 {
 	const FTransform Component = Mesh->GetComponentTransform();
-	const FAssist* PelvisAssist = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+	const FAssist* PelvisAssist = FindPelvisAssist();
 	const FBodyInstance* Body = PelvisAssist ? Mesh->GetBodyInstance(PelvisAssist->Bone) : nullptr;
 	if (Frame == EFrame::Actual || !Body || !Body->IsValidBodyInstance())
 	{
@@ -7651,6 +7635,23 @@ FVector USandboxBodyController::FlatFootPoint(int32 Side) const
 	return FVector(At.X, At.Y, Balance.SupportHeightCm + FootStandHeightCm[Side]);
 }
 
+FVector2D USandboxBodyController::CaptureWithHeldPush(const FSandboxBalanceView& View) const
+{
+	return View.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
+}
+
+void USandboxBodyController::AnchorFeet(int32 Side)
+{
+	for (FAssist& Assist : Assists)
+	{
+		if (Assist.Slot == EAssistSlot::Feet && (Side == INDEX_NONE || Assist.Side == Side))
+		{
+			Assist.Target = FlatFootTransform(Assist);
+			SetAssistTarget(Assist);
+		}
+	}
+}
+
 FTransform USandboxBodyController::FlatFootTransform(const FAssist& Assist) const
 {
 	const FBodyInstance* Foot = Mesh->GetBodyInstance(Assist.Bone);
@@ -7804,7 +7805,7 @@ bool USandboxBodyController::PlanStep(int32 Side, double TimeS, FSandboxStepReco
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
 
 	// The capture point the step has to catch, and where it will be when the foot lands.
-	const FVector2D Point = Balance.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
+	const FVector2D Point = CaptureWithHeldPush(Balance);
 	const FVector2D Pivot = FSandboxBodyProbe::NearestPointOfPolygon(StanceSole, Point);
 	const FVector2D Landing = CaptureAtLanding(Other, TimeS);
 	FVector2D Way = (Landing - Pivot).GetSafeNormal();
@@ -8030,7 +8031,7 @@ FVector2D USandboxBodyController::CaptureAtLanding(int32 StanceSide, double Time
 {
 	// Moved by a held push as the decision moves it; it runs away from the stance sole (the centre of pressure as
 	// far toward it as the foot reaches) by e^(omega t).
-	const FVector2D Point = Balance.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
+	const FVector2D Point = CaptureWithHeldPush(Balance);
 	TArray<FVector2D> StanceSole;
 	FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[StanceSide] }, Tuning.Balance.SoleToleranceCm, StanceSole);
 	if (StanceSole.Num() == 0 || !Balance.bValid)
@@ -8521,7 +8522,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 	// R4 (balance.follow_wait_tilt_deg_per_s): not while the trunk still swings over the stance leg.
 	if (Limits.FollowWaitTiltDegPerS > 0.0)
 	{
-		const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+		const FAssist* Pelvis = FindPelvisAssist();
 		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 		if (Body && Body->IsValidBodyInstance())
 		{
@@ -8629,14 +8630,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 				FollowDueS = -1.0;
 				++StaggerFollows;
 				// The foot it comes to is anchored where it stands now, as for the slow follow.
-				for (FAssist& Assist : Assists)
-				{
-					if (Assist.Slot == EAssistSlot::Feet && Assist.Side == 1 - FollowSide)
-					{
-						Assist.Target = FlatFootTransform(Assist);
-						SetAssistTarget(Assist);
-					}
-				}
+				AnchorFeet(1 - FollowSide);
 				bShiftHeld = false;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s follows at once, %.1f cm to beside the foot that stepped (the capture point %.1f cm inside the support to come), at %.3f s; a recovery step would go to (%.1f, %.1f), set down at (%.1f, %.1f); the capture point (%.1f, %.1f), the body going (%.2f, %.2f) m/s"),
 					*FootBoneName[FollowSide].ToString(), AwayCm, MarginCm, ElapsedS, RecoveryAt.X, RecoveryAt.Y, CatchTarget.X, CatchTarget.Y,
@@ -8651,14 +8645,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 	// The foot that stepped is anchored where it stands now: its anchor was set as it touched the floor, and a foot that
 	// touches while the body still travels slides on (15 cm after a push of 80 N*s; the other foot then came to where
 	// the anchor was, 18 cm behind the foot it was to stand beside, and a regrouping step had to put that right).
-	for (FAssist& Assist : Assists)
-	{
-		if (Assist.Slot == EAssistSlot::Feet && Assist.Side == 1 - FollowSide)
-		{
-			Assist.Target = FlatFootTransform(Assist);
-			SetAssistTarget(Assist);
-		}
-	}
+	AnchorFeet(1 - FollowSide);
 	FVector FootAt[2];
 	FVector Stance;
 	const FVector Off = StanceError(FootAt, Stance);
@@ -8724,7 +8711,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		const double MarginCm = LandingMarginCm(Pending.Plan.Side, Pending.TargetSole, AskedTimeS, Landing);
 		TArray<FVector2D> StanceSole;
 		FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[1 - Pending.Plan.Side] }, Limits.SoleToleranceCm, StanceSole);
-		const FVector2D Point = Balance.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
+		const FVector2D Point = CaptureWithHeldPush(Balance);
 		bool bOver = StanceSole.Num() > 0 && FSandboxBodyProbe::MarginInsidePolygon(StanceSole, Point) >= -Limits.StepShiftReadyCm;
 		// R4 (balance.lift_by_com): and the centre of mass itself over the stance sole.
 		if (bOver && Limits.LiftByCom > 0.5)
@@ -8840,16 +8827,9 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			{
 				// The foot the follow comes to is anchored where it stands as the other lifts (the target above was taken from there).
 				const int32 StanceSide = 1 - Pending.Plan.Side;
-				for (FAssist& Assist : Assists)
-				{
-					if (Assist.Slot == EAssistSlot::Feet && Assist.Side == StanceSide)
-					{
-						Assist.Target = FlatFootTransform(Assist);
-						SetAssistTarget(Assist);
-					}
-				}
+				AnchorFeet(StanceSide);
 			}
-			Pending.Plan.CapturePoint = Balance.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
+			Pending.Plan.CapturePoint = CaptureWithHeldPush(Balance);
 			Pending.Plan.CaptureAtLanding = Landing;
 			Pending.Plan.PlannedMarginCm = MarginCm;
 			Pending.Plan.From = Mesh->GetBodyInstance(FootBoneName[Pending.Plan.Side])->GetUnrealWorldTransform().GetLocation();
@@ -9154,7 +9134,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		Record.LandS = ElapsedS;
 		Record.bTouched = bTouched;
 		Record.Landed = Landed ? Landed->GetUnrealWorldTransform().GetLocation() : Swing.Target;
-		Record.CaptureAtTouch = Balance.CapturePoint + (WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector);
+		Record.CaptureAtTouch = CaptureWithHeldPush(Balance);
 		Record.MarginAtTouchCm = LastDecisionMarginCm;
 		// L2 (balance.follow_step): after a step for balance the other foot follows; a later such step moves the follow to its own landing.
 		// Not after a step that was asked for from outside (a scenario's step event, a session's): that step is the whole of what was asked.
@@ -9236,13 +9216,9 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		// The assist's control of the landed foot was led along the swing, with the swing's velocity: it is planted
 		// where the foot is now (FollowSupport may have done so as the foot touched, before the swing's last
 		// guidance in the same tick overwrote it).
-		for (FAssist& Assist : Assists)
+		if (Landed && Landed->IsValidBodyInstance())
 		{
-			if (Assist.Slot == EAssistSlot::Feet && Assist.Side == Swing.Side && Landed && Landed->IsValidBodyInstance())
-			{
-				Assist.Target = FlatFootTransform(Assist);
-				SetAssistTarget(Assist);
-			}
+			AnchorFeet(Swing.Side);
 		}
 		PushTuningToControls();
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: step %d landed at %.3f s, %.1f cm from its target%s"),
@@ -10516,7 +10492,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 	{
 		// Whatever the capture point says, the posture itself can give way: the legs fold (the pelvis sinks) or
 		// the body bends over too far to stand.
-		const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+		const FAssist* Pelvis = FindPelvisAssist();
 		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 		if (Body && Body->IsValidBodyInstance())
 		{
@@ -11032,7 +11008,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 			}
 			// A push at a place d from the one that only carries the weight turns the body by d x F, so a torque T is a shift of
 			// (-Ty, Tx) / F; and a horizontal force at the floor turns it by its height over the floor, which is shifted away.
-			const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+			const FAssist* Pelvis = FindPelvisAssist();
 			const FBodyInstance* PelvisBody = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 			const double HeightM = PelvisBody ? FMath::Max(PelvisBody->GetCOMPosition().Z - Balance.SupportHeightCm, 0.0) * 0.01 : 0.0;
 			FVector2D ShiftCm2 = StrategyShiftCm;
@@ -11316,7 +11292,7 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 		return;
 	}
 	// The way the body goes down, as ChooseFallWay takes it, but every tick and smoothed: a fall turns as it goes.
-	const FAssist* Pelvis = Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; });
+	const FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* PelvisBody = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 	if (!PelvisBody || !PelvisBody->IsValidBodyInstance())
 	{

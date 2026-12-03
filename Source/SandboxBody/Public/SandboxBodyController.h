@@ -1828,6 +1828,9 @@ private:
 
 	TArray<FMuscle> Muscles;
 	TArray<FAssist> Assists;
+	/** The pelvis's assist, if the body has one. */
+	const FAssist* FindPelvisAssist() const { return Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }); }
+	FAssist* FindPelvisAssist() { return Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }); }
 	int32 ReplantCount = 0;
 	/**
 	 * The balance strategies (ankle and hip), worked out every tick from the capture point's error and handed
@@ -1996,6 +1999,10 @@ private:
 	 * not to be held so (the pelvis's anchor and the next step's height are taken from the feet's anchors).
 	 */
 	FTransform FlatFootTransform(const FAssist& Assist) const;
+	/** Anchors a foot's assist (or both, INDEX_NONE) where the foot stands now, flat on the floor (FlatFootTransform). */
+	void AnchorFeet(int32 Side);
+	/** The capture point moved by the push held on the body (SustainedMomentNCm over the weight): where a step is aimed and judged. */
+	FVector2D CaptureWithHeldPush(const FSandboxBalanceView& View) const;
 	/**
 	 * The point a leg holds a foot at that stands where it is: over the floor where its bone is, at the height its
 	 * bone has standing flat on the floor. (Taken from the bone as it was, with the heels up after a push forward the
