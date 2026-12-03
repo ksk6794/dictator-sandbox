@@ -16,7 +16,10 @@ same units, its edge faded over feather_tx texels): fine_share, mid_share and no
 gives there (with normal_pores_share, the share of the MetaHuman's normal finer than pores_tx: its pores kept while
 normal_share weakens its lines), face_normal_gain for the face's own slopes coarser than pores_tx with face_pores_gain
 for the finer ones, and face_colour_fine, the share kept of the face's own colour finer than fine_sigma_tx (the neck, whose creases the delivery's
-maps already have: laid on a second time and made steeper they drew far deeper than the photos'); a value a zone does not
+maps already have: laid on a second time and made steeper they drew far deeper than the photos'), and crease_shade, which
+darkens the colour where the face's own relief has a crease that runs across the face (the forehead's lines, which a soft
+light does not draw from the relief): by crease_shade, in the log of the linear colour, for each texel the surface lies
+under itself smoothed over crease_tx texels, crease_floor at most; a value a zone does not
 name is the spec's own, and outside every zone the result is what it is without zones, to the bit. Where the two do not match (the ears, the
 nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
 Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
@@ -101,6 +104,19 @@ def smooth_patch(xy, inside, keep_finer_tx):
     return out, rms(base[ys, xs]), rms(fill)
 
 
+def crease_depth(green, width_tx):
+    """How far the surface lies under itself smoothed over width_tx texels along v, in texels (negative in a crease that
+    runs along u), from the green of its normal alone, column by column: the normal's green is minus that slope (DirectX, green
+    down), so the height's second derivative is minus the green's derivative, and the height less its Gaussian mean is
+    that derivative through (1 - exp(-width^2 k^2 / 2)) / k^2 in the column's Fourier transform. A crease that runs up
+    the face (a seam of the bake up the forehead's middle) has no slope along v and is not read."""
+    rows = green.shape[0]
+    k = np.fft.rfftfreq(rows) * 2.0 * np.pi
+    kernel = np.where(k > 0, (1.0 - np.exp(-0.5 * width_tx ** 2 * k ** 2)) / np.maximum(k ** 2, 1e-12), 0.5 * width_tx ** 2)
+    bent = np.fft.rfft(np.gradient(green.astype(np.float64), axis=0), axis=0) * kernel[:, None]
+    return np.fft.irfft(bent, n=rows, axis=0).astype(np.float32)
+
+
 def zone_weights(size, zones):
     """Each zone's weight, 0 to 1 (float32): its polygon, the edge faded over the zone's feather_tx texels."""
     weights = []
@@ -157,7 +173,6 @@ def main(spec_path):
     detail = np.clip(detail, lo, hi) * mask[..., None]
     colour = face * np.exp(detail)
     report["colour_detail_p1_p99"] = [round(float(np.percentile(detail, 1)), 3), round(float(np.percentile(detail, 99)), 3)]
-    Image.fromarray((to_srgb(colour) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Face_BC.png"))
 
     # The normal (DirectX, green down, both): the MetaHuman's finer than normal_sigma_tx, laid on the face's.
     fn = load_rgb(path(spec["face_n"]), size) * 2.0 - 1.0
@@ -171,6 +186,21 @@ def main(spec_path):
         face_xy, before, after = smooth_patch(face_xy, inside, patch["keep_finer_tx"])
         report["normal_smooth"].append({"name": patch["name"], "texels": int(inside.sum()),
                                         "coarse_slope_rms_before": before, "coarse_slope_rms_after": after})
+    # A zone's creases drawn in the colour: where the face's own relief has a crease that runs across the face, the colour
+    # is darkened by the crease's depth. Under a soft light the relief alone draws little of a line the photos show.
+    report["crease_shade"] = []
+    for zone, weight in zip(zones, weights):
+        if "crease_shade" in zone:
+            rows, cols = np.nonzero(weight > 0)
+            r0, r1, c0, c1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
+            depth = np.minimum(crease_depth(face_xy[r0:r1, c0:c1, 1], zone["crease_tx"]), 0.0)
+            shade = np.clip(np.float32(zone["crease_shade"]) * depth, np.float32(zone["crease_floor"]), 0.0) * weight[r0:r1, c0:c1]
+            colour[r0:r1, c0:c1] = np.where(shade[..., None] < 0, colour[r0:r1, c0:c1] * np.exp(shade)[..., None],
+                                            colour[r0:r1, c0:c1])
+            report["crease_shade"].append({"name": zone["name"], "texels_shaded": int((shade < -0.02).sum()),
+                                           "deepest_tx": round(float(depth.min()), 3), "darkest": round(float(shade.min()), 3)})
+    Image.fromarray((to_srgb(colour) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Face_BC.png"))
+
     k = zone_value(spec, zones, weights, "normal_share") * mask[..., None]
     # The face's own relief (its wrinkles and folds) deepened by face_normal_gain, then the MetaHuman's fine detail on it.
     xy = zone_value(spec, zones, weights, "face_normal_gain") * face_xy + k * mn_xy

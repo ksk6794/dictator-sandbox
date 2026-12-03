@@ -91,6 +91,16 @@
       "feather_tx": 60,
       "fine_share": 0.4,
       "mid_share": 0.15
+    },
+    {
+      "name": "the forehead's lines",
+      "comment": "The head showed two or three thin lines on the forehead, the photos six or seven long wavy ones. The delivery's own relief has four or five there, which the room's soft light does not draw. No line is added: the colour is darkened where the face's relief has a crease that runs across the forehead, by the crease's depth (decision 289). The band of the lines above the brows, between the temples.",
+      "polygon": [[0.355, 0.185], [0.42, 0.170], [0.50, 0.168], [0.58, 0.170], [0.645, 0.185], [0.65, 0.255], [0.60, 0.275],
+                  [0.50, 0.272], [0.40, 0.275], [0.35, 0.255]],
+      "feather_tx": 30,
+      "crease_shade": 0.45,
+      "crease_tx": 6,
+      "crease_floor": -0.55
     }
   ],
   "keep_out": [

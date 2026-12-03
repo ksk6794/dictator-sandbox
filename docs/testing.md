@@ -12705,6 +12705,24 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   12 of 255 from before, the brows' crop none over 25; the spec's bake is the built one byte for byte. The suite 330 of
   331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
   `Saved\Backups\headimport_forehead`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 40 to 42.
+- **Step 5's last piece, the forehead's lines: the relief's creases drawn in the colour** (3 December 2026, decision
+  289). The head showed two or three thin lines for the photos' six or seven. What the delivery has: its colour only
+  faint lines among a worm-like texture finer than 24 texels (a gain of it would draw the texture), its normal four or
+  five long creases between v 0.20 and 0.26 and u 0.37 to 0.63, with a seam of the bake up the forehead's middle and a
+  slanting crack across two of the lines (`Saved\Tools\likeness\crease_probe.py`, `crease_probe2.py`). The convention
+  checked first: the slopes' curl is 0.0049 with the green as it is and 0.0087 with it turned over, and the height read
+  from them is lower where the delivery's own fine colour is darker (correlation 0.13). A zone's creases in
+  `Tools\python\head_detail.py`: the height under its own Gaussian mean of 6 texels along v, from the green alone,
+  column by column (which leaves the seam out and the crack faint), darkens the linear colour by exp of 0.45 a texel of
+  depth, by 0.55 at most (level 2; level 1: 0.25 and 0.3); the face's slopes after the temple's patch are the ones
+  read. On the maps: 117872 texels darkened by more than 0.02, the deepest crease 1.94 texels; the normal map the same
+  bytes; the colour changed within u 0.324 to 0.675 and v 0.144 to 0.302; without the zone the script writes the
+  committed bake's bytes. Built and filmed: the forehead's picture differs from before by more than 25 of 255 in 0
+  pixels at level 1 and 507 at level 2, all in the band of the lines (rows 127 to 253 of the eyes' view, the brows
+  lower); the lower face, the cheeks and the neck not one pixel over 12; five lines read at level 2. The spec's bake is
+  the built one byte for byte. The suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's
+  self-test 15 of 15. `Content/HeadImport` copied to `Saved\Backups\headimport_lines`. Pictures (local only):
+  `Saved\Films\likeness5_wrinkles`, sheets 43 and 44.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
