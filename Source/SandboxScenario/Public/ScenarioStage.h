@@ -43,7 +43,7 @@ struct SANDBOXSCENARIO_API FScenarioStage
 	static ASandboxRagdollActor* SpawnBody(UWorld& World, const FScenarioSpec& Spec, FString& OutError);
 
 	/**
-	 * The scenario's things with mass ("props"): each a box that is simulated from the first step, with its
+	 * The scenario's things with mass ("props"): each a box, or several boxes as one body (USandboxPropComponent), that is simulated from the first step, with its
 	 * mass, that collides with the world, the character and the hands, and that a hand can take hold of. In
 	 * the order of the scenario's list; an entry is null if its box could not be made (logged).
 	 */

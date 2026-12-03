@@ -39,7 +39,8 @@ class FScenarioJobLog;
  * With -ScenarioPoolIdleS=<s> (docs/fast-checks.md, SP-4; Tools\pool.ps1) the process is one of a pool: when the queue is empty
  * it opens the map it started in and waits, sleeping 0.1 s a frame, for the next job, and exits when it has waited that long,
  * when a file 'stop' or 'yield_<pid>' is in the queue, when pool.json beside the queue no longer names the fingerprint it was started
- * with (-ScenarioPoolPrint=), after 500 jobs, or after a job when it uses over 2.2 GB. Why it exited: exited_<pid>.txt.
+ * with (-ScenarioPoolPrint=), after 500 jobs, after a job when it uses over 2.2 GB or the machine has under 1.5 GB free, or when pool.json has been gone
+ * for 2 s. Why it exited: exited_<pid>.txt.
  */
 UCLASS()
 class SANDBOXSCENARIO_API UScenarioBatchSubsystem : public UGameInstanceSubsystem

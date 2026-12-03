@@ -25,7 +25,7 @@ class SANDBOXINTERACTION_API FSandboxHandRig
 public:
 	/**
 	 * From a reference skeleton: Names, Parents (INDEX_NONE for a root; a parent before its child) and RefLocal, each bone's pose in
-	 * its parent's space. Side is the bones' suffix ("l" or "r": hand_r, index_01_r, ...). False, with the reason, if a bone the hand
+	 * its parent's space. bLeft chooses the bones' suffix ("l" or "r": hand_r, index_01_r, ...). False, with the reason, if a bone the hand
 	 * needs is missing or the hand's frame cannot be found.
 	 */
 	bool Build(const TArray<FName>& Names, const TArray<int32>& Parents, const TArray<FTransform>& RefLocal, bool bLeft, FString& OutError);

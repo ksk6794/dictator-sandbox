@@ -401,7 +401,7 @@ UPhysicsAsset* FPhysicsAssetGenerator::Generate(const FPhysicsAssetSpec& Spec, F
 		Body->DefaultInstance.bUseCCD = BodySpec.bCcd;
 	}
 
-	// ---- Joints: axes and limits from the spec; softness and projection settings from the template's joint.
+	// ---- Joints: axes, limits and the limits' softness from the spec; the projection settings from the template's joint.
 	TSet<FRigidBodyIndexPair> JointedPairs;
 	for (const FPhysicsBodySpec& BodySpec : Spec.Bodies)
 	{

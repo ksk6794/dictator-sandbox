@@ -34,7 +34,7 @@ struct FSandboxParamEntry
  *
  * Every change (a reload or an override) is applied as a whole or not at all: if the schema or a validator
  * rejects the new set, the previous values stay in force. Readers follow GetRevision, which moves only when
- * a value really changed.
+ * a value really changed, and at every ResetForRun.
  *
  * Game thread only.
  */

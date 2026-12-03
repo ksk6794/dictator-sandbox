@@ -134,7 +134,7 @@ private:
 		int32 UprightCapFrames = 0;
 		double PowerMaxW = 0.0;
 		double WorkJ = 0.0;
-		/** The joint's torque in the last frame, world, and its mean over the last second of the run. */
+		/** The size of the joint's torque frame by frame over the last second, a rolling window, averaged when written. */
 		TArray<float> Recent;
 	};
 	TArray<FName> MuscleJoints;

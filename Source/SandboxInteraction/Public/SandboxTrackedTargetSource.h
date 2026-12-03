@@ -105,8 +105,9 @@ struct FSandboxTrackedHandStats
  * The hands of a player in a headset: each target is the controller's grip pose, carried from tracking space
  * into the world through the origin of the play space (the pawn), with the hand's body put at a tunable offset
  * from the grip pose (effectors.hand.offset_*) and turned from the grip pose's axes into the hand's own
- * (effectors.hand.grip_*_deg: x along the fingers, z toward the thumb). The target's velocity is the controller's velocity as the
- * runtime tracks it, plus what its turning gives a body that is off the grip pose; the grip is the squeeze
+ * (effectors.hand.grip_*_deg: x along the fingers, z toward the thumb). The target's velocity is the runtime's velocity blended with the
+ * difference of the last two poses by tools.headset.runtime_velocity_share (0 in the files: the difference alone), plus the
+ * play space's own, plus what its turning gives a body that is off the grip pose; the grip is the squeeze
  * axis.
  *
  * Nothing here knows of a headset or its runtime: the poses come through ISandboxControllerTracker, and all

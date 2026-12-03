@@ -196,8 +196,8 @@ struct FSandboxToolTuning
 	double SlapDepthCm = 0.0;
 	/**
 	 * The desktop's kick. The foot rests below the camera (forward, to the right and down from it, the camera
-	 * taken as level), and a kick takes it in a straight line to KickThroughCm beyond the point that is aimed
-	 * at, at KickSpeedMps, and back. KickReachCm is as far as a kick goes from where the foot rests: a point
+	 * taken as level), and a kick draws it up to its chamber (KickChamberCm), then drives it through to KickThroughCm
+	 * beyond the point that is aimed at, at KickSpeedMps, and back. KickReachCm is as far as a kick goes from where the foot rests: a point
 	 * further away is kicked toward, that far, and with nothing aimed at the kick goes that far ahead.
 	 */
 	double KickRestForwardCm = 0.0;

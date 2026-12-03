@@ -21,7 +21,7 @@ public:
 		double Peak[4] = { 0.0, 0.0, 0.0, 0.0 };
 		double TorqueSumNm = 0.0;
 		double TorquePeakNm = 0.0;
-		/** The torques' parts about the world's x, y and z (a body that faces +y as it starts: about its side, its front, the vertical), N*m summed over frames. */
+		/** The torques' parts about the world's x, y and z (a body that faces +y as it starts: about its side, its front, the vertical), N*m, their sizes summed over bodies and frames. */
 		double TorqueAxisSumNm[3] = { 0.0, 0.0, 0.0 };
 		double Mean(int32 Way) const { return Frames > 0 ? Sum[Way] / Frames : 0.0; }
 	};

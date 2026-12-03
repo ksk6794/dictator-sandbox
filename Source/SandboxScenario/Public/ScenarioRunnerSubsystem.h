@@ -135,7 +135,7 @@ private:
 		double HandTravelCm = 0.0;
 		int32 Frames = 0;
 		/**
-		 * The start itself, the first 0.6 s (the time the muscles take to come up, getup.ease_s, before the clip's own rise):
+		 * The start itself, a fixed first 0.6 s (getup.ease_s was 0.6 when it was chosen; 1.2 since L6):
 		 * the fastest a hand and a foot went in it, and the largest change of a hand's and a foot's velocity from one frame to
 		 * the next over the frame's time: the jerk as a figure.
 		 */
@@ -253,8 +253,8 @@ private:
 	TSharedPtr<FSandboxRecordedTargetSource> RecordedSource;
 	int32 RecordingStartFrame = 0;
 	/**
-	 * R10, step 1: the viewer (the player's head) told to the body every frame: a scenario's "viewer" events, or the head a recording
-	 * kept frame by frame; null and none without them. Where it was told last, for its velocity, and what the result file says of it.
+	 * R10, step 1: the viewer (the player's head) told to the body every frame: a scenario's "viewer" events (a recording's heads come
+	 * from RecordedSource); null and none without them. Where it was told last, for its velocity, and what the result file says of it.
 	 */
 	TSharedPtr<FSandboxScriptedTargetSource> ViewerSource;
 	bool TellViewer(double SimTimeS, FSandboxSeen& OutViewer);
@@ -475,7 +475,7 @@ private:
 	FName PoseOffsetJoint;
 
 	// Balance as the body itself senses it (active control only), over the frames after the settle time in
-	// which the body is upright (standing or flinching).
+	// which the body is upright (standing, flinching or staggering).
 	int32 BalanceFrames = 0;
 	int32 UnsupportedFrames = 0;
 	int32 FeetFrames[3] = { 0, 0, 0 };

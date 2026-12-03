@@ -132,7 +132,7 @@ private:
 	 * -PlayPerception (Tools\play.ps1 -Perception). What it does with it is the tuning's (perception.gaze, anticipate, guard).
 	 */
 	bool bPerception = false;
-	/** Tells the character what moves near it and lets it judge that, when the session has perception. */
+	/** Every frame: tells the character the head, the player's body and the hands, and with perception also the feet and the things. */
 	void TellPerception();
 	bool bGrabHeld = false;
 	bool bGrabLostOnReset = false;
