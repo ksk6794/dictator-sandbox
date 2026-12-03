@@ -300,7 +300,7 @@ into `CLAUDE.md` instead.
 - **The stand draws a trial again when its body never comes down to the floor, and that hides a body that stands up from a
   table.** `Tools\getup-stand.ps1` keeps a trial only if `metrics.fell` (the pelvis down near the floor); a body thrown onto the
   tabletop that gets up from there (FR-63, `getup.over_surface`; since decision 213 by `getup.table_palms`, and
-  `getup.over_surface` is 0 since decision 185, 3 December 2026) never is, so its trial is drawn again and every later trial of
+  `getup.over_surface` is 0 since decision 185 of 1 December; noted 3 December 2026) never is, so its trial is drawn again and every later trial of
   the seed is reshuffled. A switch that changes what happens at the table then moves the stand's count by three or four first
   attempts either way while the table itself got better (the seventh window: 133 and 137 first attempts on the same values; the
   table's 48 falls run as fixed files gave 43 at the first attempt for 32). Measure such a change on the stand's scenario files as

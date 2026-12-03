@@ -110,7 +110,7 @@ its gate and C14 to C17 as its bounds. Falls backward are accepted as they are.
 
 C19 to C21 with these limits, and C27, are R2's gate since the owner's decision of 26 November 2026 (`docs/active-ragdoll.md`,
 decisions 16 and 21); C20's "45 or more" is read as 135 or more of 150 over the three seeds (since then the scorecard reads it as 45 or more on
-each seed, the least of the three; `Tools\getup-seeds.ps1` prints the sum and judges nothing); C19 to C21 are read by
+each seed, the least of the three; `Tools\getup-seeds.ps1` prints the sum and judges each stand's own 90% only, not C20's first attempts); C19 to C21 are read by
 `Tools\getup-seeds.ps1` and the scorecard. **Met at R2's gate on 27 November** (decision 52 there; the figures in
 [`docs/testing.md`, "R2's gate with everything on"](testing.md#r2s-gate-with-everything-on-27-november)).
 

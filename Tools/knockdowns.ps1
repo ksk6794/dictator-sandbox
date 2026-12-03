@@ -25,7 +25,8 @@
 # joint are printed, and judged only when -MaxLimitViolationDeg or -MaxJointSpeedRadS is given.
 #
 # Prints one row per fall, writes <Out>\knockdowns.json. Exit code: 0 every fall passes, 1 one does not,
-# 2 a run produced no result, none of the runs felled the body, or -Film was asked with -CVars (refused).
+# 2 a run produced no result, none of the runs felled the body, or refused: -Film with -CVars, or impulses that round
+# to the same whole N*s.
 param(
     [string]$Impulses = '200',
     [string]$Bodies = 'spine_04',

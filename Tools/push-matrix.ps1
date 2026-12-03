@@ -27,7 +27,7 @@
 #            hops less than that is a shuffle: counted for each row, judged by nothing. With 5 cm, the run's own
 #            least, one recovery step read as two wherever the other foot hopped 5 or 6 cm as the first landed
 #   held     it stayed up without a step although its capture point needed one (control.balance.step_needed_frames):
-#            the balance assist held it. A failure in every cell (below).
+#            the balance assist held it. A failure in every cell (below; -Rules m2 judges falls only).
 #   stood    it stayed up without a step and never needed one
 #
 # The table (owner's decision after M3 part 1), with the M2 rules for the smallest and the largest impulse:
