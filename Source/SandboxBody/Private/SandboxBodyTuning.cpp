@@ -447,6 +447,10 @@ namespace
 		Visitor(FString(TEXT("balance.clip_lead_drop_ready_s")), Tuning.Balance.ClipLeadDropReadyS);
 		Visitor(FString(TEXT("balance.clip_lead_drop_calm_s")), Tuning.Balance.ClipLeadDropCalmS);
 		Visitor(FString(TEXT("balance.clip_lead_drop_needed_s")), Tuning.Balance.ClipLeadDropNeededS);
+		Visitor(FString(TEXT("balance.clip_lead_finish")), Tuning.Balance.ClipLeadFinish);
+		Visitor(FString(TEXT("balance.clip_lead_finish_full_ns")), Tuning.Balance.ClipLeadFinishFullNs);
+		Visitor(FString(TEXT("balance.clip_lead_finish_max_s")), Tuning.Balance.ClipLeadFinishMaxS);
+		Visitor(FString(TEXT("balance.clip_lead_finish_to_stop")), Tuning.Balance.ClipLeadFinishToStop);
 		Visitor(FString(TEXT("balance.clip_lead_drop_regroup_wait_s")), Tuning.Balance.ClipLeadDropRegroupWaitS);
 		Visitor(FString(TEXT("balance.clip_lead_drop_regroup_max_cm")), Tuning.Balance.ClipLeadDropRegroupMaxCm);
 		Visitor(FString(TEXT("balance.clip_stumble_after_s")), Tuning.Balance.ClipStumbleAfterS);
@@ -1654,6 +1658,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipLeadDropReadyS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_ready_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadDropCalmS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_calm_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadDropNeededS, 10.0, TEXT("balance"), TEXT("clip_lead_drop_needed_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadFinish, 1.0, TEXT("balance"), TEXT("clip_lead_finish"), OutError) ||
+		!CheckRange(Balance.ClipLeadFinishFullNs, 1000.0, TEXT("balance"), TEXT("clip_lead_finish_full_ns"), OutError) ||
+		!CheckRange(Balance.ClipLeadFinishMaxS, 3.0, TEXT("balance"), TEXT("clip_lead_finish_max_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadFinishToStop, 1.0, TEXT("balance"), TEXT("clip_lead_finish_to_stop"), OutError) ||
 		!CheckRange(Balance.ClipLeadDropRegroupWaitS, 5.0, TEXT("balance"), TEXT("clip_lead_drop_regroup_wait_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadDropRegroupMaxCm, 100.0, TEXT("balance"), TEXT("clip_lead_drop_regroup_max_cm"), OutError) ||
 		!CheckRange(Balance.ClipStumbleAfterS, 2.0, TEXT("balance"), TEXT("clip_stumble_after_s"), OutError) ||

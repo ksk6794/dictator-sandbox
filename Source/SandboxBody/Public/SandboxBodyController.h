@@ -1662,6 +1662,13 @@ private:
 		bool bPlanted[2] = { false, false };
 		bool bPlantsSeen = false;
 		bool bContinued = false;
+		/** Decision 274 (balance.clip_lead_finish): the foot whose step the lead finishes after a hit, and until when at most; INDEX_NONE: none. */
+		int32 FinishSide = INDEX_NONE;
+		double FinishUntilS = -1.0;
+		/** Decision 274 (balance.clip_lead_finish_to_stop): whether that finish goes on through the recorded stop the clip is chained to. */
+		bool bFinishToStop = false;
+		/** Whether this lead is a stumble's (UpdateStumble): a hit ends it at once, whatever balance.clip_lead_finish says. */
+		bool bStumble = false;
 		FVector PendingCm = FVector::ZeroVector;
 		/** Decision 244's trial (balance.clip_lead_unload_share): where the carry's targets above the legs are moved toward the foot that stands, how long the clip has waited for the other foot, and for which (-1 none). */
 		FVector ShiftCm = FVector::ZeroVector;
@@ -1713,6 +1720,8 @@ private:
 	double ClipLeadDroppedS = -1.0;
 	/** When a lead was last dropped (below 0: never): balance.clip_lead_drop_ready_s. */
 	double ClipLeadLastDropS = -1.0;
+	/** Decision 274: the foot the led clip has in the air now (moving along the floor at balance.clip_lead_plant_mps or more), or INDEX_NONE. */
+	int32 ClipSwingingFoot() const;
 	/** Within balance.clip_lead_drop_calm_s of a lead's drop: no balancing arms, the neck steady. */
 	bool IsCalmAfterLeadDrop() const
 	{

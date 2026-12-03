@@ -2343,6 +2343,34 @@ void USandboxBodyController::DropClipLead(const FString& Why)
 	ClipHold.bOutside = false;
 }
 
+int32 USandboxBodyController::ClipSwingingFoot() const
+{
+	const FSandboxClipPose* Clip = IsClipLed() ? Clips.Find(ClipLead.Path) : nullptr;
+	if (!Clip)
+	{
+		return INDEX_NONE;
+	}
+	constexpr double BackS = 1.0 / 30.0;
+	const FName FootBones[2] = { Tuning.Rig.FootLeft, Tuning.Rig.FootRight };
+	int32 Fastest = INDEX_NONE;
+	double FastestMps = Tuning.Balance.ClipLeadPlantMps;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		FTransform Now;
+		FTransform Before;
+		if (Clip->ReachedBodyAt(FootBones[Side], ClipHold.TimeS, Now) && Clip->ReachedBodyAt(FootBones[Side], FMath::Max(ClipHold.TimeS - BackS, 0.0), Before))
+		{
+			const double SpeedMps = FVector::Dist2D(Now.GetLocation(), Before.GetLocation()) * ClipLead.Scale * 0.01 / BackS;
+			if (SpeedMps >= FastestMps)
+			{
+				Fastest = Side;
+				FastestMps = SpeedMps;
+			}
+		}
+	}
+	return Fastest;
+}
+
 void USandboxBodyController::ArmStumble(const FVector& HitNs)
 {
 	PendingStumble = FPendingStumble();
@@ -2398,6 +2426,7 @@ void USandboxBodyController::UpdateStumble()
 	StumbleLayWay = Way;
 	const bool bLed = SetClipPose(Clip, bLeft ? B.ClipStumbleLeftFromS : B.ClipStumbleRightFromS, 1.0, Error, 1.0);
 	StumbleLayWay = FVector::ZeroVector;
+	ClipLead.bStumble = bLed;
 	if (!bLed)
 	{
 		UE_LOG(LogSandbox, Warning, TEXT("Body controller: the stumble cannot be led: %s"), *Error);
@@ -2436,12 +2465,19 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 		const FString Next = ClipChain.Path;
 		const bool bRelease = ClipChain.bReleaseAtEnd;
 		const double Rate = ClipHold.Rate;
+		// (Decision 274: a step the lead finishes after a hit is finished in the next clip as well.)
+		const int32 FinishSide = ClipLead.FinishSide;
+		const double FinishUntilS = ClipLead.FinishUntilS;
+		const bool bFinishToStop = ClipLead.bFinishToStop;
 		FString Error;
 		ClipChain.Path.Reset();
 		if (!SetClipPose(Next, ClipChain.FromS, Rate, Error, ClipLead.Share))
 		{
 			UE_LOG(LogSandbox, Warning, TEXT("Body controller: the next clip of the chain cannot lead: %s"), *Error);
 		}
+		ClipLead.FinishSide = FinishSide;
+		ClipLead.FinishUntilS = FinishUntilS;
+		ClipLead.bFinishToStop = bFinishToStop;
 		ClipChain.bReleaseAtEnd = bRelease;
 	}
 	else if (IsClipLed() && ClipChain.Path.IsEmpty() && ClipChain.bReleaseAtEnd)
@@ -6803,6 +6839,17 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	{
 		return;
 	}
+	// Decision 274 (balance.clip_lead_finish): a lead that finishes its step after a hit is dropped as the clip sets that foot down, or at the
+	// longest.
+	if (bClipLed && ClipLead.FinishSide != INDEX_NONE && !ClipLead.bFinishToStop)
+	{
+		const int32 Swinging = ClipSwingingFoot();
+		if (Swinging != ClipLead.FinishSide || ElapsedS >= ClipLead.FinishUntilS - 1.0e-6)
+		{
+			DropClipLead(Swinging != ClipLead.FinishSide ? FString(TEXT("the step the hit found is finished")) : FString(TEXT("the step the hit found took too long")));
+			return;
+		}
+	}
 	const FSandboxClipPose* Clip = bClipLed ? Clips.Find(ClipLead.Path) : bLed ? Clips.Find(GetUpRun.Path) : nullptr;
 	if (Clip && bClipLed)
 	{
@@ -9755,9 +9802,28 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		// answers it, so that the knockdowns, the flinch and the balance of this tick are the body's own.
 		if (Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed() && EventHitNs.Size() >= Tuning.Balance.ClipLeadDropNs && (EventHitNs | Felt) > 0.0)
 		{
-			// (Read while the lead still has its way.)
-			ArmStumble(EventHitNs);
-			DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *FrameBone.ToString()));
+			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
+			// (once: a lead already finishing is dropped by the next such hit).
+			const int32 Swinging = Tuning.Balance.ClipLeadFinish > 0.5 && ClipLead.FinishSide == INDEX_NONE && !ClipLead.bStumble ? ClipSwingingFoot() : INDEX_NONE;
+			if (Swinging != INDEX_NONE)
+			{
+				const double FullNs = Tuning.Balance.ClipLeadFinishFullNs;
+				const double Kept = FullNs > 0.0 ? 1.0 - FMath::Clamp(EventHitNs.Size() / FullNs, 0.0, 1.0) : 0.0;
+				ClipLead.Share *= Kept;
+				ClipLead.FinishSide = Swinging;
+				ClipLead.FinishUntilS = ElapsedS + Tuning.Balance.ClipLeadFinishMaxS;
+				// Through the stop only where the clip is chained to one, or is the stop a chain went on to (a walk that loops is let go as its
+				// step is down).
+				ClipLead.bFinishToStop = Tuning.Balance.ClipLeadFinishToStop > 0.5 && (!ClipChain.Path.IsEmpty() || ClipLead.bContinued);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s at %.3f s: the lead finishes the step of its %s foot with %.2f of its share"),
+					EventHitNs.Size(), *FrameBone.ToString(), ElapsedS, Swinging == 0 ? TEXT("left") : TEXT("right"), ClipLead.Share);
+			}
+			else
+			{
+				// (Read while the lead still has its way.)
+				ArmStumble(EventHitNs);
+				DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *FrameBone.ToString()));
+			}
 		}
 		// R10, step 4 (behaviour.fear): a contact that is a hit (as large as makes a standing body flinch) raises fear by its whole hit,
 		// counted once as its sum grows. The static world never reaches here (OnBodyHit), so the body's own landing is no such hit.
@@ -10114,7 +10180,14 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					// R4 after decision 248 (balance.clip_lead_yield): a hit that a lead answers frees the struck part as a hit in the get-up does.
 					const bool bLeadAnswers = Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed();
+					const double HitFreeBefore = HitFree;
 					TakeCarryByHit(FadeHitNs.Size(), bLeadAnswers ? TEXT("while a clip leads") : TEXT("as the world's pull fades"), bLeadAnswers ? FrameBone : NAME_None);
+					// (Decision 274: a lead that finishes its step after a hit has the share the hit left it, ClipLead.Share; the struck part is
+					// let go all the same.)
+					if (bLeadAnswers && ClipLead.FinishSide != INDEX_NONE)
+					{
+						HitFree = HitFreeBefore;
+					}
 					FadeHitNs = FVector::ZeroVector;
 					FadeHitStartedS = -1.0;
 				}

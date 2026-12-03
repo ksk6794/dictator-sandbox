@@ -22,7 +22,7 @@ def main():
     for run in sorted(glob.glob(os.path.join(root, '*', '*'))):
         log = open(os.path.join(run, 'run.log'), encoding='utf-8', errors='replace').read()
         spec = json.load(open(os.path.join(run, 'metrics.json'), encoding='utf-8-sig'))
-        hit = re.search(r'dropped at ([\d.]+) s', log)
+        hit = re.search(r'at ([\d.]+) s: the lead finishes the step', log) or re.search(r'dropped at ([\d.]+) s', log)
         t0 = float(hit.group(1)) if hit else 4.0
         steps = [(float(a), float(b)) for a, b in re.findall(r'step \d with foot_\w at ([\d.]+) s, ([\d.]+) cm', log) if float(a) >= t0]
         cross = len(re.findall(r'round the other foot', log))

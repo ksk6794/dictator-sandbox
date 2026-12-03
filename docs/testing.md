@@ -12806,3 +12806,47 @@ struck steps of `Saved\Recon\r4\hitmany` with 271's five values; then taken back
 **What it says.** This body does not walk on its muscles: the sample's steps are taken because the lead's carry moves it (decision 243),
 and a step finished without it is a step the body cannot hold. The recorded stop could finish the broken step only with the lead's pull
 going on after the hit, which is what decision 266 took away. Nothing is changed in the code or the files.
+
+## R4, decision 274: the broken step finished by the lead, weakened by the hit (3 December 2026, from 13:50)
+
+**The owner's choice** (decision 274, "Попробуй"): a hit that would drop a lead while the clip has a foot in the air lets the lead
+finish that step first, at the share the hit leaves it. This is an exception to decision 266 for that step. Measured over the ten
+struck steps of `Saved\Recon\r4\hitmany` on top of 271's five values (sweeps `r4w1` to `r4w10`); the summary is `docs/recon/r4/calm_sum.py`.
+
+**Built, at 0 in the files:**
+
+- `balance.clip_lead_finish` 1: such a hit cuts the lead's share by itself over `balance.clip_lead_finish_full_ns` (120: 60 N*s leaves
+  half). The share is not taken by the hit's yield of the carry, but the struck part is let go all the same.
+- The lead is dropped as the clip sets that foot down, or after `balance.clip_lead_finish_max_s` (0.6), or at a second such hit.
+- The stumble's own lead is never finished: a hit ends it at once, as before.
+- `balance.clip_lead_finish_to_stop` 1: where the clip is chained to a recorded stop, or is that stop, the lead goes on at that
+  share through the stop and is let go at its end.
+
+**Figures, over the ten struck steps:**
+
+| | lean from upright | lean back | steps a run | falls | stands after the hit |
+| --- | --- | --- | --- | --- | --- |
+| 271's five values | 16.2 | 13.5 | 2.2 | 0 | 1.5 s (the film's step) |
+| the step alone finished | 13.4 | 11.6 | 1.9 | 0 | 2.2 s |
+| the step and the stop finished | 5.1 | 4.4 | 1.0 | 0 | 2.9 s |
+
+`balance.clip_lead_finish_full_ns` at 90 or 200 instead of 120 changes these by a tenth.
+
+**Also measured:**
+
+- The head turns at 400 deg/s for one frame against 176, at 4.13 s. That is the change from the start clip to the stop; it is the
+  same in a run without a hit (`r4u4`, a hit of 5 N*s: 646 deg/s there).
+- The neck held steady through the finish took the calm's clock from the hit, and with it the other drop values' clocks: three steps
+  a run and two crossings. Taken back.
+
+**In the scenarios with the switches on:**
+
+- `walk_hit_chest` walks on through its stop: the pelvis carried 142 cm against 108, the body standing at 7.5 s against 5.6, and the
+  checks that want a drop fail.
+- `step_clip_left_hit` fails on the drop's time and the pelvis's drift, as it does with 271's five values.
+- `run_push_back`, `run_push_back_stumbles`, `run_stumble_struck` and `walk_slow_slap` pass.
+
+On a yes these expectations are made again.
+
+**At 0** the suite is 330 of 331 with every hash of `r4_steps_before` the same, and the 17 newer scenarios keep their hashes; 69 unit
+tests. The film (`docs/recon/r4/films_finish.py`, `build_finish_page.py`): https://claude.ai/artifact/Y9cx3GSVoXtW2A9XLfogCC.

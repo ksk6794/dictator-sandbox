@@ -470,6 +470,22 @@ struct FSandboxBalanceTuning
 	 */
 	double ClipLeadDropNeededS = 0.0;
 	/**
+	 * R4, decision 274: a hit that would drop a lead while the clip has a foot in the air lets the lead finish that step first: the lead's
+	 * share falls at once by the hit over clip_lead_finish_full_ns, and the lead is dropped as the clip sets that foot down (or after
+	 * clip_lead_finish_max_s, or at a second such hit). Dropped mid-step, the body stopped short from the walk's speed and its trunk leant
+	 * back 13 degrees (decision 272); finished on its muscles alone, it could not hold the step (decision 273). 0 drops the lead at once.
+	 */
+	double ClipLeadFinish = 0.0;
+	/** R4, decision 274: the hit that takes the whole of the lead's share while it finishes its step, N*s (a lighter one leaves the rest). */
+	double ClipLeadFinishFullNs = 0.0;
+	/** R4, decision 274: the longest a lead finishes its step after a hit, s. */
+	double ClipLeadFinishMaxS = 0.0;
+	/**
+	 * R4, decision 274: 1: the lead that finishes its step after a hit goes on, by the share the hit left it, through the recorded stop it is
+	 * chained to, and is dropped at the stop's end (or as the body staggers or falls, or at a second hit); 0: dropped as the step is down.
+	 */
+	double ClipLeadFinishToStop = 0.0;
+	/**
 	 * R4 after decision 271: within clip_lead_drop_needed_s of a lead's drop, how long a body stands quietly before it brings its feet
 	 * together, in place of regroup_wait_s, and only for feet no more than clip_lead_drop_regroup_max_cm from their stance. Struck in the
 	 * middle of a led step the body stood in a low straddle, its trunk leant 13 degrees, and closed its stance only 0.6 s later: a step
