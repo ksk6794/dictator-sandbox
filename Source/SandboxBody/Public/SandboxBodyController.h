@@ -1367,7 +1367,8 @@ private:
 	 * lies most like its own, turned about the vertical to how the body lies and put where its pelvis is (Frame: the
 	 * clip's root in the world). The muscles are asked for the clip's pose and the carry pulls every body toward
 	 * it (the assist gives nothing while led); both come up from nothing over getup.ease_s. Led (FSandboxCarry), the clip's time runs at its
-	 * own rate and stops only for a press that holds the body down (or slows with the holds, decision 14); a pelvis that
+	 * own rate and stops only while the muscles come up, for a press that holds the body down, for the push from a tabletop and
+	 * at its end until the body is upright on both feet (or slows with the holds, decision 14); a pelvis that
 	 * falls too far behind gives the attempt up as lost. Through the clip, upright and on both feet, the body stands;
 	 * thrown off, held up or kept waiting too long, it lets go and lies again.
 	 */
