@@ -3316,6 +3316,9 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 	GetUpRun.StartIndex = GetUpView.Starts.Num() - 1;
 	GetUpRun.bFloorSet = bFloorSet;
 	GetUpRun.bOverSurface = bOverSurfaceStart;
+	// Decision 202 (the push from a tabletop): after the palms the trunk rises from the tabletop, with the table's rate, release and
+	// step. Set whether or not the start is blended below (decision 254: a start pose that could not be read left it false).
+	GetUpRun.bTablePush = bAfterTable && bOverSurfaceStart;
 	GetUpRun.FloorZ = FloorZ;
 	GetUpRun.Variant = MotionLibrary.IsBuilt() ? MotionLibrary.FindVariant(BestPath) : INDEX_NONE;
 	GetUpRun.Path = BestPath;
@@ -3361,14 +3364,12 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 			// its lying angles for a quarter of a second would lag a clip that plays.
 			// (L6, step 3, getup.start_order_roll: after a roll too, over what is left of the gathering since the attempt began.)
 			const bool bAfterRoll = !bNewAttempt && !bAfterTable;
-			// Decision 202 (the push from a tabletop): after the palms, the trunk rises from the tabletop over table_push_s, by the parts of
-			// StartPartOver's push.
-			const bool bPush = bAfterTable && bOverSurfaceStart;
+			// Decision 202: the trunk rises from the tabletop over table_push_s, by the parts of StartPartOver's push.
+			const bool bPush = GetUpRun.bTablePush;
 			if (bPush || (Tuning.GetUp.StartOrder > 0.5 && (!bAfterRoll || Tuning.GetUp.StartOrderRoll > 0.5)))
 			{
 				ClipHold.CrossS = bPush ? FMath::Max(Tuning.GetUp.TablePushS, Tuning.GetUp.StartBlendS)
 					: FMath::Max(Tuning.GetUp.StartOrderS - (bAfterRoll ? ElapsedS - StateEnteredS : 0.0), Tuning.GetUp.StartBlendS);
-				GetUpRun.bTablePush = bPush;
 				// What was handed over last belongs to the clip before: a layer let go before this cross hands a pose over must
 				// not go on from it (ReleaseClipPose).
 				ClipHold.Last.Reset();

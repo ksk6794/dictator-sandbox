@@ -982,15 +982,8 @@ void ASandboxPawn::RemakeHandsForTake()
 	// The hands start the take as the hands of the scenario that replays it start: made after the character,
 	// on the targets of the take's first frame, at rest and with nothing to their name.
 	bPlaceHands = false;
-	if (HandSource)
-	{
-		// A kick under way does not go on into the take: the foot is made anew at its rest.
-		HandSource->StopKick();
-	}
-	if (HeadsetFoot)
-	{
-		HeadsetFoot->StopKick();
-	}
+	// A kick under way was stopped before this frame's Update, on the desktop and in the headset alike: stopped here again, after the
+	// Update, it took the foot's settling at its rest away (Foot.SettleLeftS; decision 255).
 	FString Error;
 	if (!Rig->RemakeEffectors(Error))
 	{
