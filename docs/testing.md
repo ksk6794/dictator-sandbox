@@ -12583,3 +12583,7 @@ right foot; struck the same way, it ends in a stagger.
 **Checks:** unit tests 69 of 69; the smoke tier 27 of 27; `step_clip_left_hit` fails, as it must, with `balance.clip_lead_yield` 0 (no lead
 dropped); the suite 328 of 329 with every hash of `r4_steps_before` and the 15 new scenarios (11:02). Nothing is switched on: the files keep
 all three new values at 0, and no behaviour of the body's own leads by a clip yet.
+
+**The film** (`docs/recon/r4/films_steps.py`, nine pairs of 4 s, today's own step on the left and the led one on the right, the camera
+near and ahead of the way; `docs/recon/r4/build_steps_page.py`): https://claude.ai/artifact/QMm1wy7dGWdWxPt2yMLFZ8, with one question for the
+owner, whether the right half reads as a living person's steps (11:10).
