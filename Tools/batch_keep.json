@@ -3,8 +3,8 @@
   "assets": [
     "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
     "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
-    "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Binding.Eyebrows_M_Fine_Binding",
-    "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Binding.Hair_S_HairLoss_Binding",
+    "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+    "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
     "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits",
     "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC"
   ]

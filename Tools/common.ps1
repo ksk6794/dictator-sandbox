@@ -336,6 +336,19 @@ function New-ScenarioJobEntry {
                     $materials = @('Hair', 'Facial_Hair' | ForEach-Object { "MI_WI_$($groomName)_$_" } |
                         Where-Object { Test-Path (Join-Path $groomDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
                     "{`"binding`": `"$base/$($_.BaseName).$($_.BaseName)`", `"materials`": [$($materials -join ', ')]}" })
+                # A groom styled by Tools\hair-style.ps1 (<groom>_<style>, decision 277) goes on in place of its groom, with its
+                # groom's materials (the styled copy has none of its own).
+                $names = @($bindings | ForEach-Object { if ($_ -match '/Grooms/(\w+)_Binding\.') { $Matches[1] } })
+                $bindings = @($bindings | ForEach-Object {
+                    $groomName = if ($_ -match '/Grooms/(\w+)_Binding\.') { $Matches[1] } else { '' }
+                    $own = $groomName
+                    if (@($names | Where-Object { $_ -like "$($own)_*" }).Count -gt 0) { return }
+                    $source = @($names | Where-Object { $own -like "$($_)_*" } | Sort-Object Length -Descending | Select-Object -First 1)
+                    if ($source.Count -eq 0) { return $_ }
+                    $base = "/Game/MetaHumans/$($env:SANDBOX_NPC)/Grooms"
+                    $materials = @('Hair', 'Facial_Hair' | ForEach-Object { "MI_WI_$($source[0])_$_" } |
+                        Where-Object { Test-Path (Join-Path $groomDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
+                    $_ -replace '"materials": \[[^\]]*\]', "`"materials`": [$($materials -join ', ')]" })
                 # and its hair (Tools\hair.ps1: Content\HeadImport\<name>\Hair\<groom>_Binding with its material M_<groom>)
                 $hairDir = Join-Path $RepoRoot "Content\HeadImport\$($env:SANDBOX_NPC)\Hair"
                 if (Test-Path $hairDir) {

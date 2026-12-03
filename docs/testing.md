@@ -12419,6 +12419,35 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   not the material's. Pictures (local only: a real person's likeness): `Saved\Films\hair_color_compare` (`c2.png` the photos,
   before and after; `light_check.png` the turned body), taken in the room with `face_expressions` at 0.95 s and a camera 1 m
   away at 30 degrees: `face_metahuman`'s bare scene has a steep key and a fill from behind, and the eyes are in shadow there.
+- **The hair and the brows styled after the owner's photos** (3 December 2026, decision 277). The engine has no way out for a
+  groom's strands (no export, nothing open to Python), so `USandboxGroomStrands` in `Source/SandboxEditor` (for the editor's
+  Python) writes a groom's strands to a file, a skeletal mesh's surface as drawn to another, and puts a file's strands back
+  into a groom: each new strand takes every attribute of a donor strand of the groom (root UV, guide, id, colour, width), its
+  points the donor's at the same share of its length, then its own positions; the groom is built again from them. The
+  wardrobe's groom already lies on the copy's face (its binding has no source mesh), so the strands are styled in the face
+  mesh's own space: `Tools\python\hair_style.py` (numpy, scipy) marches every strand along the skin from its own root, by a
+  spec, `Specs\hair\hairloss_combed.json` and `Specs\hair\brows_soft.json`; `Tools\hair-style.ps1` runs the three steps and
+  makes the styled copy and its binding (`Hair_S_HairLoss_Combed`, `Eyebrows_M_Fine_Soft`), the wardrobe's grooms left as they
+  are; both are made at the first import and kept, the copy's strands replaced at every one (an asset the editor deletes stays on
+  the disk and keeps its name taken, and one made again came out as `_Binding1` to `_Binding9`). The hair: 64686 strands that stood 6 to 8 mm off the skin over 2 cm now lie 3 to 6 mm off it; the sides, the back and
+  the nape straight down and shorter (to 0.68, the nape 0.6), the top combed across to the right over a short side parting on
+  the left (4.5 cm from the middle, from the forehead to the middle of the top, where the strands near its line start along it,
+  so that it is a line and not a bare stripe), turning back at the crown; the edge over the ear cut along the hairline (3112
+  strands); the crown's thin place and the top filled to 1.3 times the top's density by copies of the strands around them:
+  81996 strands. The brows: the strands whose roots lie within 3.5 mm of each brow's middle line (536 of 1117; the band was
+  about 2 cm tall, the photo's about 0.8 cm), laid along the brow toward the temple, 0.7 of their length, each copied beside
+  itself about once (1159), coloured grey brown (melanin 0.55, redness 0.08, white 0.25, desaturation 0.45, now
+  `metahuman-outfit.ps1`'s default). On the way, the owner's corrections on the films: the sides straight down and a parting
+  (the first combed them back and down), the parting not so deep (it ran to the crown as a bare stripe), the top combed to the
+  side and a little fuller, the brows narrower. Two defects of the arithmetic found on the films: the skin under a point taken
+  as the mean of the nearest mesh points drew every strand to the mesh's vertices and laid the hair in rows along its edges (now
+  the point dropped onto their plane); the hair on the part's side behind it combed across grew up the side of the head. Every
+  scenario names the two styled bindings (330 files, `Tools\walk_room.json`, `Tools\batch_keep.json`; `Tools\common.ps1` puts a
+  styled groom in place of its own for `SANDBOX_NPC`). The suite 330 of 331 with every hash of `hair_style_before`; 69 unit
+  tests; the session's self-test 15 of 15. After a build of the face, `hair-style.ps1` again (the binding is per face mesh, and
+  the build gives the grooms back as the wardrobe has them). Pictures (local only): `Saved\Films\hair_color_compare`
+  (`styled_s6.png`, `s6_grid.png`, `brows_b4.png`). Not like the photo yet: under the room's light the hair that goes down
+  draws beige where the side photo's is cool grey.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

@@ -1,0 +1,288 @@
+"""A groom's strands styled by a spec (Specs/hair/hairloss_combed.json; Tools/hair-style.ps1, decision 277): every strand laid
+along the skin in the comb's direction as a thin layer, shorter where the spec says, cut at the hairline, and thin places
+filled by copies of the strands around them. Plain Python with numpy and scipy, no editor:
+
+  python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
+
+The strands file and the surface come from USandboxGroomStrands (export_strands, export_mesh_surface); the strands written
+go back through replace_strands. A strand keeps its own point count; a copy takes its donor's."""
+
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hair_scalp  # noqa: E402
+import hair_strands  # noqa: E402
+
+
+# How far over the skin a strand's point other than its root is kept at least: a fixed tolerance of the arithmetic, not a
+# look (a strand's height is the spec's "lift").
+SKIN_CLEARANCE_CM = 0.02
+
+
+def unit(v):
+    n = np.linalg.norm(v, axis=-1, keepdims=True)
+    return v / np.maximum(n, 1e-9)
+
+
+def on_plane(v, normal):
+    return v - np.einsum("ij,ij->i", v, normal)[:, None] * normal
+
+
+def turn(v, normal, angle_rad):
+    """v (on the plane of normal) turned about normal by angle."""
+    return v * np.cos(angle_rad)[:, None] + np.cross(normal, v) * np.sin(angle_rad)[:, None]
+
+
+def length_share(z, spec):
+    if "share" in spec:
+        return np.full(len(z), float(spec["share"]))
+    top, sides = spec["top_from_z"], spec["sides_below_z"]
+    share = np.where(z >= top, 1.0, np.where(z <= sides, spec["sides_share"],
+                     spec["sides_share"] + (z - sides) / (top - sides) * (1.0 - spec["sides_share"])))
+    return np.where(z < spec["nape_below_z"], np.minimum(share, spec["nape_share"]), share)
+
+
+def comb_of(roots, flow):
+    """The comb's direction for each strand, by where its root is. Above top_from_z, between the far side and the part's
+    line (part_x_cm on part_sign's side), the hair goes across the top to the far side ("across", its x turned away from
+    part_sign's side), and turns to "behind" over crown_fade_cm before crown_y and is "behind" past it. The part's own side
+    and everything below top_from_z (the sides, the back, the nape) go "down". Where the two meet, a strand starts "along"
+    the line: within part_soft_cm of it from part_front_y back to part_back_y (the part one sees), within seam_soft_cm
+    behind that (where the two flows close over the line and no part is to be seen)."""
+    if flow.get("mode") == "own":
+        # every strand keeps its own direction (brows): no comb
+        return np.zeros_like(roots), np.zeros(len(roots), dtype=bool)
+    if flow.get("mode") == "outward":
+        # brows: "outward" with its x turned away from the face's middle on each side
+        comb = np.broadcast_to(np.asarray(flow["outward"], dtype=np.float64), roots.shape).copy()
+        comb[:, 0] *= np.sign(roots[:, 0])
+        return comb, np.zeros(len(roots), dtype=bool)
+    sign = float(flow["part_sign"])
+    across = np.asarray(flow["across"], dtype=np.float64) * np.array([sign, 1.0, 1.0])
+    back = np.asarray(flow["behind"], dtype=np.float64)
+    along = np.asarray(flow["along"], dtype=np.float64)
+    comb = np.broadcast_to(np.asarray(flow["down"], dtype=np.float64), roots.shape).copy()
+    x, y, z = roots[:, 0] * sign, roots[:, 1], roots[:, 2]
+    upper = z >= flow["top_from_z"]
+    top = upper & (x <= flow["part_x_cm"])
+    to_crown = np.clip((y - flow["crown_y"]) / flow["crown_fade_cm"], 0.0, 1.0)[:, None]
+    comb[top] = to_crown[top] * across + (1.0 - to_crown[top]) * back
+    # where the top's hair meets the part's side, a strand starts along the line: within part_soft_cm of it on the part,
+    # within seam_soft_cm behind it, where nothing is to be seen of a part
+    width = np.where(y >= flow["part_back_y"], flow["part_soft_cm"], flow["seam_soft_cm"])
+    soft = np.clip(np.abs(x - flow["part_x_cm"]) / width, 0.0, 1.0)[:, None]
+    seam = upper & (y <= flow["part_front_y"]) & (y >= flow["crown_y"])
+    comb[seam] = soft[seam] * comb[seam] + (1.0 - soft[seam]) * along
+    return comb, top
+
+
+def lay(scalp, roots, own, lengths, counts, flow, lift, rng):
+    """Each strand marched along the skin from its root: its first direction its comb's, with some of its own, its height
+    over the skin rising at the slope up to its cap; every step laid on the skin again under it and drawn a little toward its
+    comb (so a strand that goes over the side of the head turns down with it)."""
+    _, normal = scalp.nearest(roots)
+    comb, _ = comb_of(roots, flow)
+    combed = on_plane(comb, normal)
+    own_flat = unit(on_plane(own, normal))
+    direction = combed + flow["keep_own"] * own_flat
+    weak = np.linalg.norm(direction, axis=1) < 0.2
+    direction[weak] = own_flat[weak]
+    direction = unit(direction)
+    direction = turn(direction, normal, np.radians(rng.normal(0.0, flow["spread_deg"], len(roots))))
+    top = roots[:, 2] >= lift["top_from_z"]
+    cap = np.where(top, lift["cap_cm_top"], lift["cap_cm_sides"]) * rng.uniform(*lift["cap_share"], len(roots))
+    slope = math.tan(math.radians(lift["slope_deg"]))
+    step = lengths / np.maximum(counts - 1, 1)
+
+    most = int(counts.max())
+    path = np.zeros((len(roots), most, 3))
+    path[:, 0] = roots
+    point = roots.copy()
+    for k in range(1, most):
+        ahead = point + direction * step[:, None]
+        under, normal = scalp.nearest(ahead)
+        height = np.minimum(k * step * slope, cap)
+        nxt = under + normal * height[:, None]
+        direction = unit(on_plane(direction, normal) + flow["follow"] * on_plane(comb, normal))
+        direction = turn(direction, normal, np.radians(rng.normal(0.0, flow["wander_deg"], len(roots))))
+        # the step's own length kept: laid on the skin, a step can come out longer or shorter than asked
+        nxt = point + unit(nxt - point) * step[:, None]
+        path[:, k] = nxt
+        point = nxt
+    return path
+
+
+def hairline(roots, edge):
+    """The lowest root's height (the share's quantile) in each bin of the angle about the vertical."""
+    angle, z = hair_scalp.place(roots)
+    bins = np.arange(0.0, 180.0 + edge["bin_deg"], edge["bin_deg"])
+    lowest = np.full(len(bins) - 1, np.nan)
+    for i in range(len(bins) - 1):
+        inside = (angle >= bins[i]) & (angle < bins[i + 1])
+        if inside.sum() >= 20:
+            lowest[i] = np.quantile(z[inside], edge["hairline_share"])
+    # a bin without roots takes its neighbours'
+    known = ~np.isnan(lowest)
+    lowest = np.interp(np.arange(len(lowest)), np.flatnonzero(known), lowest[known])
+    return bins, lowest
+
+
+def below_line(path, counts, bins, lowest, edge):
+    """For each strand, the length it may have before a point goes under the hairline (its full length if none does)."""
+    angle, z = hair_scalp.place(path.reshape(-1, 3))
+    angle = angle.reshape(path.shape[:2])
+    z = z.reshape(path.shape[:2])
+    index = np.clip(np.searchsorted(bins, angle) - 1, 0, len(lowest) - 1)
+    margin = np.where((angle >= edge["ear_deg"][0]) & (angle <= edge["ear_deg"][1]), edge["ear_margin_cm"], edge["other_margin_cm"])
+    under = z < lowest[index] - margin
+    under &= np.arange(path.shape[1])[None, :] < counts[:, None]
+    under[:, 0] = False
+    first = np.where(under.any(axis=1), under.argmax(axis=1), -1)
+    return first
+
+
+def in_band(roots, band):
+    """Brows: the roots within half_height_cm of each brow's middle line (each side's median height of the roots in bins of
+    bin_cm along x, as wide as the face's middle to the brow's end)."""
+    keep = np.zeros(len(roots), dtype=bool)
+    for side in (1.0, -1.0):
+        mine = roots[:, 0] * side > 0
+        x = np.abs(roots[mine, 0])
+        z = roots[mine, 2]
+        edges = np.arange(x.min(), x.max() + band["bin_cm"], band["bin_cm"])
+        centres = []
+        middles = []
+        for i in range(len(edges) - 1):
+            inside = (x >= edges[i]) & (x < edges[i + 1])
+            if inside.sum() >= 5:
+                centres.append(0.5 * (edges[i] + edges[i + 1]))
+                middles.append(np.median(z[inside]))
+        middle = np.interp(x, centres, middles)
+        keep[np.flatnonzero(mine)] = np.abs(z - middle) <= band["half_height_cm"]
+    return keep
+
+
+def clone(scalp, roots, fill_spec, rng):
+    """Copies of the strands, clone_share of them for each strand on average (drawn), each root moved along the skin by about
+    jitter_cm: a thicker brow of its own shape."""
+    donor = np.repeat(np.arange(len(roots)), rng.poisson(fill_spec["clone_share"], len(roots)))
+    moved = roots[donor] + rng.normal(0.0, fill_spec["jitter_cm"], (len(donor), 3))
+    new_roots, _ = scalp.nearest(moved)
+    return new_roots, donor, 0.0, 0
+
+
+def fill(scalp, positions, corners, roots, fill_spec, rng):
+    """New roots where the roots are thinner than the reference band's density, inside the region; and each one's donor."""
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(roots)
+    radius = fill_spec["radius_cm"]
+    area = math.pi * radius * radius
+    band = (roots[:, 2] >= fill_spec["reference_min_z"]) & (roots[:, 1] >= fill_spec["reference_y"][0]) & (roots[:, 1] <= fill_spec["reference_y"][1])
+    target = fill_spec["target_share"] * float(np.median([len(n) for n in tree.query_ball_point(roots[band], radius)])) / area
+
+    a, b, c = (positions[corners[:, i]] for i in range(3))
+    centre = (a + b + c) / 3.0
+    normal = np.cross(c - a, b - a)
+    tri_area = 0.5 * np.linalg.norm(normal, axis=1)
+    outward = np.einsum("ij,ij->i", normal, centre - np.array([0.0, 0.0, 158.0])) > 0
+    region = outward & (centre[:, 2] >= fill_spec["region_min_z"]) & (centre[:, 1] <= fill_spec["region_max_y"])
+    total = tri_area[region].sum()
+    wanted = rng.poisson(total * target)
+    pick = rng.choice(np.flatnonzero(region), size=wanted, p=tri_area[region] / total)
+    u, v = rng.random(wanted), rng.random(wanted)
+    flip = u + v > 1.0
+    u[flip], v[flip] = 1.0 - u[flip], 1.0 - v[flip]
+    candidates = a[pick] + (b[pick] - a[pick]) * u[:, None] + (c[pick] - a[pick]) * v[:, None]
+    have = np.array([len(n) for n in tree.query_ball_point(candidates, radius)]) / area
+    keep = rng.random(wanted) < np.clip(1.0 - have / target, 0.0, 1.0)
+    new_roots, _ = scalp.nearest(candidates[keep])
+    _, donor = tree.query(new_roots)
+    return new_roots, donor, target, int(region.sum())
+
+
+def main(spec_path, strands_in, surface_in, strands_out, report_out):
+    with open(spec_path, encoding="utf-8") as handle:
+        spec = json.load(handle)
+    rng = np.random.default_rng(spec["seed"])
+    positions, corners = hair_scalp.read_surface(surface_in)
+    scalp = hair_scalp.Scalp(positions, corners, spec["scalp_min_z"])
+    source = hair_strands.read(strands_in)
+    roots = source.roots().astype(np.float64)
+    # the strands styled: all of them, or (brows) those whose roots are in the band; donors are indices of the groom's strands
+    base = np.flatnonzero(in_band(roots, spec["band"])) if "band" in spec else np.arange(len(roots))
+    roots = roots[base]
+    tips = source.tips().astype(np.float64)[base]
+    lengths = source.lengths().astype(np.float64)[base]
+
+    if "clone_share" in spec["fill"]:
+        new_roots, new_donor, target, region_tris = clone(scalp, roots, spec["fill"], rng)
+    else:
+        new_roots, new_donor, target, region_tris = fill(scalp, positions, corners, roots, spec["fill"], rng)
+    local = np.concatenate([np.arange(len(roots)), new_donor])
+    donor = base[local].astype(np.int32)
+    all_roots = np.concatenate([roots, new_roots])
+    own = np.concatenate([tips - roots, (tips - roots)[new_donor]])
+    counts = source.counts[donor].astype(np.int64)
+    wanted = lengths[local] * length_share(all_roots[:, 2], spec["length"])
+
+    path = lay(scalp, all_roots, own, wanted, counts, spec["flow"], spec["lift"], rng)
+    if "edge" in spec:
+        bins, lowest = hairline(roots, spec["edge"])
+        first = below_line(path, counts, bins, lowest, spec["edge"])
+    else:
+        first = np.zeros(len(donor), dtype=np.int64)
+    cut = first > 0
+    step = wanted / np.maximum(counts - 1, 1)
+    shortened = wanted.copy()
+    shortened[cut] = np.maximum(0.15, (first[cut] - 1) * step[cut])
+    if cut.any():
+        again = lay(scalp, all_roots[cut], own[cut], shortened[cut], counts[cut], spec["flow"], spec["lift"], rng)
+        path[cut] = again
+
+    points = np.concatenate([path[i, :counts[i]] for i in range(len(donor))])
+    # a point the march left under the skin (where the skin's normal turns fast: the ear, the nape) is put just over it
+    offsets = np.concatenate([[0], np.cumsum(counts)[:-1]])
+    heights, _, normal = scalp.height(points)
+    under = heights < SKIN_CLEARANCE_CM
+    under[offsets] = False
+    points[under] += normal[under] * (SKIN_CLEARANCE_CM - heights[under])[:, None]
+    widths = -np.ones(len(points), dtype=np.float32)
+    hair_strands.write(strands_out, hair_strands.Strands(donor, counts, points, widths))
+
+    heights, _, _ = scalp.height(points)
+    highest = np.maximum.reduceat(heights, offsets)
+    angle, z = hair_scalp.place(all_roots)
+    zones = {
+        "top": (z >= 166.0),
+        "crown": (z >= 161.0) & (z < 166.0) & (angle >= 120.0),
+        "above_ear": (z >= 152.0) & (z < 163.0) & (angle >= 80.0) & (angle < 130.0),
+        "temple": (z >= 155.0) & (z < 163.0) & (angle >= 30.0) & (angle < 80.0),
+        "back": (z >= 155.0) & (z < 161.0) & (angle >= 130.0),
+        "nape": (z < 155.0),
+    }
+    final = shortened
+    report = {
+        "strands_before": int(len(source.counts)), "strands_kept": int(len(roots)), "strands_after": int(len(donor)), "added": int(len(new_roots)),
+        "fill_target_per_cm2": round(target, 1), "fill_region_triangles": region_tris, "cut_at_hairline": int(cut.sum()),
+        "by_zone": {name: {"strands": int(m.sum()), "length_before_cm": round(float(np.median(lengths[local][m])), 2),
+                           "length_after_cm": round(float(np.median(final[m])), 2),
+                           "highest_over_skin_cm": round(float(np.median(highest[m])), 2),
+                           "highest_over_skin_p90_cm": round(float(np.percentile(highest[m], 90)), 2)}
+                    for name, m in zones.items() if m.any()},
+        "length_before_cm": round(float(np.median(lengths[local])), 2), "length_after_cm": round(float(np.median(final)), 2),
+        "highest_over_skin_cm": round(float(np.median(highest)), 2),
+        "deepest_under_skin_cm": round(float(heights.min()), 3),
+    }
+    with open(report_out, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2)
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:6])

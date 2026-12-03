@@ -1,0 +1,13 @@
+{
+  "comment": "The wardrobe's Eyebrows_M_Fine on SandboxNPC70W styled after the owner's photo (3 December 2026, decision 277): a narrower, softer, fuller brow, as an old man's: only the strands whose roots are within the band around each brow's middle line, laid along the brow toward the temple with their own direction and some spread, shorter, and each copied beside itself about once. Read by Tools/python/hair_style.py (Tools/hair-style.ps1 -Spec Specs/hair/brows_soft.json). Lengths in cm, angles in degrees.",
+  "seed": 5,
+  "groom": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine",
+  "face": "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh",
+  "styled": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft",
+  "scalp_min_z": 145.0,
+  "band": {"comment": "the roots kept: within half_height_cm of each brow's middle line (the median height of its roots in bins of bin_cm along x)", "half_height_cm": 0.35, "bin_cm": 0.5},
+  "flow": {"comment": "outward: every strand drawn along the brow toward the temple (outward, its x turned away from the face's middle) with keep_own of its own direction; spread_deg each strand's turn, wander_deg each step's, follow how much each step is drawn to outward", "mode": "outward", "outward": [1.0, 0.0, -0.05], "keep_own": 0.6, "follow": 0.1, "spread_deg": 10.0, "wander_deg": 5.0},
+  "lift": {"comment": "how high over the skin a strand rises: slope at the root, then a cap drawn for each strand between the two shares of cap_cm (one cap: top_from_z under every brow)", "slope_deg": 16.0, "top_from_z": 140.0, "cap_cm_top": 0.18, "cap_cm_sides": 0.18, "cap_share": [0.5, 1.4]},
+  "length": {"comment": "every strand this share of its own length", "share": 0.7},
+  "fill": {"comment": "copies of the strands, clone_share for each on average, each root moved along the skin by about jitter_cm", "clone_share": 1.2, "jitter_cm": 0.08}
+}
