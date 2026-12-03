@@ -48,6 +48,27 @@
       "cap_cm": 0.1,
       "passes": 4,
       "fade": 0.35
+    },
+    {
+      "kind": "lid_arch",
+      "name": "the upper lid's edge an arch, the lower lid's edge a little lower",
+      "comment": "On the photos the upper lid's edge is an arch, highest over the iris and down to both corners; the head's ran flat (the owner: the photos' lid is rounded, ours straight). Each eye drawn on its own scale (from the face finder's inner corner to the outer, 2.45 cm on the head, heights over their line in eye widths) and the edge read by eye and drawn back over the pictures: the photos' upper edge 0.085, 0.145, 0.19, 0.205, 0.195, 0.165, 0.115, 0.055 at 0.2 to 0.9 of the width, the head's 0.12, 0.20, 0.24, 0.25, 0.25, 0.24, 0.21, 0.16 with the lids at rest (decision 291): about 1 mm above the photos over the iris, 2 to 2.5 mm toward the outer corner. The lower edge 0.075 to 0.085 under the line at its lowest on the photos, 0.045 to 0.05 on the head. at_cm is from the eyeball's centre, outward; the same table for both eyes. No control of the face's rig rounds the lid (nine tried on pictures). After it the built head's upper edge lies on the photos' line from 0.35 of the width to the outer corner and its lower edge 0.06 under the line. Left as it is: a dark fold over the inner corner that the photos do not have. Decision 292.",
+      "at_cm": [-1.3, -1.05, -0.8, -0.6, -0.3, 0.0, 0.25, 0.5, 0.75, 1.0, 1.15, 1.5],
+      "drop_cm": [0.0, 0.10, 0.15, 0.15, 0.125, 0.105, 0.12, 0.17, 0.215, 0.23, 0.23, 0.0],
+      "open_share": 0.7,
+      "corner_slope": 1.0,
+      "edge_smooth_cm": 0.04,
+      "above_full_cm": 0.1,
+      "above_to_cm": 1.4,
+      "above_slope": 0.5,
+      "slide_full_cm": 0.3,
+      "slide_to_cm": 0.8,
+      "front_cm": 0.2,
+      "front_fade_cm": 0.4,
+      "lower_at_cm": [-0.6, -0.3, 0.0, 0.25, 0.5, 0.75, 1.0, 1.1],
+      "lower_drop_cm": [0.0, 0.035, 0.07, 0.085, 0.075, 0.05, 0.015, 0.0],
+      "below_full_cm": 0.1,
+      "below_to_cm": 1.0
     }
   ]
 }

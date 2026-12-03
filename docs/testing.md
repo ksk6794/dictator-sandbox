@@ -12757,6 +12757,25 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   copied. From a standing player's height (the camera 170 cm high, 90 cm away) the eyes meet the viewer at 0 as at 0.35.
   The suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. Pictures (local
   only): `Saved\Films\likeness6_eyes`, sheets 01 to 03.
+- **The lids' edges: the upper an arch, the lower a little lower** (3 December 2026, decision 292; after the owner's remark
+  with step 7 and before step 8). The kind `lid_arch` of `Tools\python\head_local.py`: the eyeball a sphere fitted to its
+  mesh (radius 1.2 cm), the opening a raster of 0.1 mm of where the front sees that sphere before the skin, its top and
+  bottom per column the two edges. The upper edge comes down by the spec's table (a monotone curve over the place outward
+  of the eyeball's centre), at the edge by 0.7 of the opening there and by 1 cm a cm from either corner at most, so the
+  lids never meet and the corners stay; the skin above follows whole for 1 mm and not at all from 1.4 cm, and where the
+  edge may not come down as far as asked it gains the rest at 0.5 cm a cm of height (the fold over the outer corner);
+  what lies between the edges at a corner is pressed in proportion. A first table lowered the tiny triangles of the outer
+  corner past their neighbours (3 turned over): hence the limit from the corners. Three trials built (4 minutes each: the
+  template, the cloud's rig, the build, the colours, the hair and the brows), the edge read on each as in step 7: the first
+  put the upper edge on the photos' line from 0.35 of the width outward; the second, 0.3 mm more toward the inner corner,
+  is A; with the upper edge there the eye read as narrower than the photos', whose lower lid lies lower (0.075 to 0.085 of
+  the width under the corners' line, ours 0.045 to 0.05), so B lowers the lower edge by 0.85 mm at most as well (0.06
+  after). The mesh's edges over the eyeball's centre, left eye, at 0.6 cm toward the nose, 0.25 toward it, 0.1, 0.45 and
+  0.8 cm outward: the upper 1.7, 3.5, 3.8, 3.7, 2.8 mm before and 0.2, 2.3, 2.7, 2.1, 0.7 after; the lower 2.4, 3.4, 3.7,
+  2.9, 1.9 mm under it before and 2.4, 3.8, 4.5, 3.7, 2.3 after. The committed spec gives the built trial's points to the
+  bit, so the head was not built again. Not done: the dark fold over the inner corner. The suite 330 of 331 with every
+  hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
+  `Saved\Backups\headimport_lids`. Pictures (local only): `Saved\Films\likeness6_eyes`, sheets 10 to 13.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

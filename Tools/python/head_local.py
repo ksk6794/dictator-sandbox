@@ -29,12 +29,29 @@ groove_fill  A shallow groove in the skin raised, on both sides of the face: wit
            and a node that lies under it is moved out along its normal by "share" of that, "passes" times over, by
            "cap_cm" at most in all; the move fades to nothing over the outer "fade" of the ellipse's radius. Skin that
            stands above its quadric (the bag under an eye, the lid) is not moved: only what is hollow at that size is
-           filled, and the socket's own depth, which is broader, stays."""
+           filled, and the socket's own depth, which is broader, stays.
+lid_arch   The upper lid's edge brought down, by a different amount along the eye, on both sides alike: the photos' edge
+           is an arch, highest over the iris and down to both corners, where the delivery's runs flat. The eye's opening
+           as the front sees it (rays straight back into the face: the eyeball's sphere, fitted to the eyeball's mesh,
+           before the skin or not) gives the upper edge and the lower over the eye's width. "at_cm" (from the eyeball's
+           centre, outward) and "drop_cm" say how far the edge comes down there (a monotone curve through them, nothing
+           outside them). At the edge the drop is "open_share" of the opening there at most, so the lids never meet, and
+           "corner_slope" cm for a cm from either corner, so the corners stay where they are, and
+           what lies between the two edges (the corners) is pressed together in proportion, the lower lid kept. Above the
+           edge the skin follows whole up to "above_full_cm" and not at all from "above_to_cm", and near a corner, where
+           the edge may not come down as far as the table says, it gains the rest over the height at "above_slope" cm a
+           cm: the fold over the outer corner. A point within "slide_full_cm" of the eyeball's surface keeps its distance
+           from the eyeball's centre as it comes down (the lid slides on the eyeball), one beyond "slide_to_cm" moves
+           straight down. Only skin in front of the eyeball's centre by "front_cm" and more. With "lower_at_cm" and
+           "lower_drop_cm" the lower lid's edge comes down as well, by that curve, the skin under it whole down to
+           "below_full_cm" under the edge and not at all from "below_to_cm"."""
 
 import json
 import sys
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 
 SPEC, MESH, OUT, REPORT = sys.argv[1:5]
@@ -249,7 +266,134 @@ def groove_fill(points, edit):
     return out, said
 
 
-KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill}
+# The raster of an eye's opening: 0.1 mm, finer than any drop asked for; 2.4 cm either way holds the eye with its corners.
+LID_STEP_CM = 0.01
+LID_BOX_CM = (2.4, 1.6)
+
+
+def eye_sphere(points):
+    a = np.c_[2 * points, np.ones(len(points))]
+    sol = np.linalg.lstsq(a, (points ** 2).sum(1), rcond=None)[0]
+    return sol[:3], float(np.sqrt(sol[3] + sol[:3] @ sol[:3]))
+
+
+def front_opening(points, centre, radius, sgn):
+    """Where the front sees the eyeball: for each column of the raster that does, its place outward of the eyeball's
+    centre and the opening's top and bottom over the centre (cm), from the nose outward."""
+    x0, x1 = centre[0] - LID_BOX_CM[0], centre[0] + LID_BOX_CM[0]
+    z0, z1 = centre[2] - LID_BOX_CM[1], centre[2] + LID_BOX_CM[1]
+    xs = np.arange(x0, x1, LID_STEP_CM)
+    zs = np.arange(z0, z1, LID_STEP_CM)
+    depth = np.full((len(zs), len(xs)), np.inf)
+    p = points[tri]
+    keep = ((p[..., 0].max(1) > x0) & (p[..., 0].min(1) < x1) & (p[..., 2].max(1) > z0) & (p[..., 2].min(1) < z1)
+            & (p[..., 1].min(1) < centre[1]))
+    for a, b, c in p[keep]:
+        i0, i1 = np.searchsorted(xs, min(a[0], b[0], c[0])), np.searchsorted(xs, max(a[0], b[0], c[0]))
+        j0, j1 = np.searchsorted(zs, min(a[2], b[2], c[2])), np.searchsorted(zs, max(a[2], b[2], c[2]))
+        det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+        if i0 == i1 or j0 == j1 or abs(det) < 1e-12:
+            continue
+        gx, gz = np.meshgrid(xs[i0:i1], zs[j0:j1])
+        w0 = ((b[2] - c[2]) * (gx - c[0]) + (c[0] - b[0]) * (gz - c[2])) / det
+        w1 = ((c[2] - a[2]) * (gx - c[0]) + (a[0] - c[0]) * (gz - c[2])) / det
+        w2 = 1 - w0 - w1
+        inside = (w0 >= 0) & (w1 >= 0) & (w2 >= 0)
+        y = w0 * a[1] + w1 * b[1] + w2 * c[1]
+        view = depth[j0:j1, i0:i1]
+        view[inside] = np.minimum(view[inside], y[inside])
+    gx, gz = np.meshgrid(xs, zs)
+    r2 = radius ** 2 - (gx - centre[0]) ** 2 - (gz - centre[2]) ** 2
+    seen = (r2 > 0) & (centre[1] - np.sqrt(np.maximum(r2, 0)) < depth)
+    cols = np.nonzero(seen.any(0))[0]
+    # the longest run of columns: a stray column beyond a corner is no part of the opening
+    runs = np.split(cols, np.nonzero(np.diff(cols) > 1)[0] + 1)
+    cols = max(runs, key=len)
+    top = np.array([zs[np.nonzero(seen[:, c])[0].max()] for c in cols]) - centre[2]
+    bottom = np.array([zs[np.nonzero(seen[:, c])[0].min()] for c in cols]) - centre[2]
+    out = (xs[cols] - centre[0]) * sgn
+    order = np.argsort(out)
+    return out[order], top[order], bottom[order]
+
+
+def edge_at(marks, places, edge):
+    """An edge at the marks, in cm rounded; None where the opening does not reach."""
+    values = np.interp(marks, places, edge, left=np.nan, right=np.nan)
+    return [None if np.isnan(v) else round(float(v), 3) for v in values]
+
+
+def lid_arch(points, edit):
+    out = points.copy()
+    said = {"sides": {}}
+    at, drop = np.array(edit["at_cm"], float), np.array(edit["drop_cm"], float)
+    curve = PchipInterpolator(at, drop)
+    low_at = np.array(edit.get("lower_at_cm", [at[0], at[-1]]), float)
+    low_curve = PchipInterpolator(low_at, np.array(edit.get("lower_drop_cm", [0.0, 0.0]), float))
+    below_full, below_to = edit.get("below_full_cm", 0.1), edit.get("below_to_cm", 1.0)
+    first, last = min(at[0], low_at[0]), max(at[-1], low_at[-1])
+    marks = np.linspace(at[0], at[-1], 9)[1:-1]
+    for side, sgn, eye in (("left", 1.0, mesh["eye_l"]), ("right", -1.0, mesh["eye_r"])):
+        centre, radius = eye_sphere(eye.astype(float))
+        o_cols, top, bottom = front_opening(points, centre, radius, sgn)
+        sigma = edit["edge_smooth_cm"] / LID_STEP_CM
+        top, bottom = gaussian_filter1d(top, sigma), gaussian_filter1d(bottom, sigma)
+        opening = np.maximum(top - bottom, 0.0)
+
+        def wide(o):
+            return np.where((o > at[0]) & (o < at[-1]), curve(np.clip(o, at[0], at[-1])), 0.0)
+
+        def wide_low(o):
+            return np.where((o > low_at[0]) & (o < low_at[-1]), low_curve(np.clip(o, low_at[0], low_at[-1])), 0.0)
+
+        # the corners stay: an edge comes down by "corner_slope" cm a cm from either end of the opening at most
+        from_end = edit["corner_slope"] * np.minimum(o_cols - o_cols[0], o_cols[-1] - o_cols)
+        low_capped = np.minimum(gaussian_filter1d(np.minimum(wide_low(o_cols), from_end), sigma), from_end)
+        limit = np.minimum(edit["open_share"] * opening + low_capped, from_end)
+        capped = np.minimum(gaussian_filter1d(np.minimum(wide(o_cols), limit), sigma), limit)
+
+        o = (points[:, 0] - centre[0]) * sgn
+        rel = points - centre
+        reach = np.linalg.norm(rel, axis=1)
+        near = np.where((o > first) & (o < last) & (rel[:, 1] < -edit["front_cm"])
+                        & (rel[:, 2] > bottom.min() - below_to - 0.2) & (rel[:, 2] < top.max() + edit["above_to_cm"] + 0.2))[0]
+        on, zc = o[near], rel[near, 2]
+        in_cols = (on >= o_cols[0]) & (on <= o_cols[-1])
+        top_n, bottom_n = np.interp(on, o_cols, top), np.interp(on, o_cols, bottom)
+        open_n = np.where(in_cols, np.interp(on, o_cols, opening), 0.0)
+        cap_n = np.where(in_cols, np.interp(on, o_cols, capped), 0.0)
+        above = zc - top_n
+        fade = 1.0 - smoothstep01((above - edit["above_full_cm"]) / (edit["above_to_cm"] - edit["above_full_cm"]))
+        over = np.minimum(wide(on) * fade, cap_n + edit["above_slope"] * np.clip(above, 0.0, None))
+        low_n = np.where(in_cols, np.interp(on, o_cols, low_capped), 0.0)
+        below = bottom_n - zc
+        under = np.minimum(wide_low(on) * (1.0 - smoothstep01((below - below_full) / (below_to - below_full))),
+                           low_n + edit["above_slope"] * np.clip(below, 0.0, None))
+        between = low_n + (cap_n - low_n) * np.clip((zc - bottom_n) / np.maximum(open_n, 1e-9), 0.0, 1.0)
+        down = np.where(above >= 0, over, np.where(below >= 0, under, np.where(open_n > 0, between, 0.0)))
+        down = down * smoothstep01((-rel[near, 1] - edit["front_cm"]) / edit["front_fade_cm"])
+        new_z = zc - down
+        slide = 1.0 - smoothstep01((reach[near] - radius - edit["slide_full_cm"]) / (edit["slide_to_cm"] - edit["slide_full_cm"]))
+        rho2 = rel[near, 1] ** 2 + zc ** 2
+        slid_y = -np.sqrt(np.maximum(rho2 - new_z ** 2, 1e-6))
+        new_y = rel[near, 1] + slide * (slid_y - rel[near, 1])
+        moved = down > 0
+        out[near[moved], 1] = centre[1] + new_y[moved]
+        out[near[moved], 2] = centre[2] + new_z[moved]
+        o_after, top_after, bottom_after = front_opening(out, centre, radius, sgn)
+        said["sides"][side] = {
+            "eyeball_centre_cm": centre.round(3).tolist(), "eyeball_radius_cm": round(radius, 3),
+            "opening_from_cm": round(float(o_cols[0]), 2), "opening_to_cm": round(float(o_cols[-1]), 2),
+            "moved_nodes": int(moved.sum()), "down_max_cm": round(float(down.max()), 3),
+            "forward_max_cm": round(float((rel[near, 1] - new_y)[moved].max()), 3) if moved.any() else 0.0,
+            "at_cm": marks.round(2).tolist(),
+            "asked_cm": wide(marks).round(3).tolist(),
+            "asked_lower_cm": wide_low(marks).round(3).tolist(),
+            "upper_edge_before_cm": edge_at(marks, o_cols, top), "upper_edge_after_cm": edge_at(marks, o_after, top_after),
+            "lower_edge_before_cm": edge_at(marks, o_cols, bottom), "lower_edge_after_cm": edge_at(marks, o_after, bottom_after)}
+    return out, said
+
+
+KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch}
 start = nodes.copy()
 for edit in spec["edits"]:
     if not edit.get("on", True):
