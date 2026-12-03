@@ -2462,8 +2462,10 @@ private:
 	bool bLookContactTold = false;
 	/** R6 and R10 (behaviour.watch_lying): whether the lying body watches the player now. */
 	bool bWatchingLying = false;
-	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, within the gaze's bounds. */
+	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, not bounded (the caller clamps). */
 	void GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const;
+	/** StepGaze toward a point, its goal clamped to the gaze's bounds (the look at a blow, the watch of the lying body). */
+	void StepGazeToward(double DeltaTime, const FVector& PointCm);
 	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
 	bool NearestViewer(double MaxCm, FVector& OutCm) const;
 	/**

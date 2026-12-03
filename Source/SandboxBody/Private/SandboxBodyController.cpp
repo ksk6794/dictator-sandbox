@@ -1619,6 +1619,31 @@ void USandboxBodyController::UpdatePoseTurns()
 		return;
 	}
 	TArray<FSandboxPoseTurn> Turns;
+	// The struck body gives way: its joint turns so that the body moves along the hit, about the axis across the line from
+	// the joint to the body's centre of mass and the hit (a standing body's flinch and, L4, a lying body's).
+	const auto GiveStruck = [this, &Turns](const FName& BoneName, const FVector& ImpulseNs, double Weight)
+	{
+		const int32 StruckIndex = PoseRig.MeshBoneIndexOf(BoneName);
+		const FBodyInstance* Struck = Mesh->GetBodyInstance(BoneName);
+		if (Weight > 0.0 && StruckIndex != INDEX_NONE && Struck && Struck->IsValidBodyInstance())
+		{
+			const FTransform Bone = Struck->GetUnrealWorldTransform();
+			const FVector Axis = FVector::CrossProduct(Struck->GetCOMPosition() - Bone.GetLocation(), ImpulseNs).GetSafeNormal();
+			if (!Axis.IsNearlyZero())
+			{
+				const FQuat Give(Bone.GetRotation().UnrotateVector(Axis), FMath::DegreesToRadians(Tuning.Reactions.FlinchGiveDeg * Weight));
+				FSandboxPoseTurn* Existing = Turns.FindByPredicate([StruckIndex](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == StruckIndex; });
+				if (Existing)
+				{
+					Existing->Turn = (Existing->Turn * Give).GetNormalized();
+				}
+				else
+				{
+					Turns.Add(FSandboxPoseTurn{ StruckIndex, Give });
+				}
+			}
+		}
+	};
 	// The flinch's pose offset: as strong as the hit, up to reactions.flinch_pose_full_ns, and gone by the time
 	// the muscles are back to full strength. It fades by its own clock, not with the state: a hit that knocks
 	// the body over ends the flinch at once, and an offset dropped in one step had the muscles snap the body
@@ -1631,29 +1656,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		const double Weight = Strength * Left;
 		FlinchPoseWeightNow = Weight;
 		PoseRig.BuildTurns(Tuning.Poses.Flinch, Weight, Turns);
-
-		// The struck body gives way: its joint turns so that the body moves along the hit, about the axis
-		// across the line from the joint to the body's centre of mass and the hit.
-		const int32 StruckIndex = PoseRig.MeshBoneIndexOf(FlinchBone);
-		const FBodyInstance* Struck = Mesh->GetBodyInstance(FlinchBone);
-		if (Weight > 0.0 && StruckIndex != INDEX_NONE && Struck && Struck->IsValidBodyInstance())
-		{
-			const FTransform Bone = Struck->GetUnrealWorldTransform();
-			const FVector Axis = FVector::CrossProduct(Struck->GetCOMPosition() - Bone.GetLocation(), FlinchImpulseNs).GetSafeNormal();
-			if (!Axis.IsNearlyZero())
-			{
-				const FQuat Give(Bone.GetRotation().UnrotateVector(Axis), FMath::DegreesToRadians(Reactions.FlinchGiveDeg * Weight));
-				FSandboxPoseTurn* Existing = Turns.FindByPredicate([StruckIndex](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == StruckIndex; });
-				if (Existing)
-				{
-					Existing->Turn = (Existing->Turn * Give).GetNormalized();
-				}
-				else
-				{
-					Turns.Add(FSandboxPoseTurn{ StruckIndex, Give });
-				}
-			}
-		}
+		GiveStruck(FlinchBone, FlinchImpulseNs, Weight);
 	}
 	// L4, on the floor (reactions.lying_flinch): the struck part of a body that lies gives way along the hit as a standing body's
 	// does, by the same angle and clock; the flinch's pose itself is a standing body's and is not asked of it.
@@ -1663,26 +1666,7 @@ void USandboxBodyController::UpdatePoseTurns()
 		const FSandboxReactionTuning& Reactions = Tuning.Reactions;
 		const double Weight = FMath::Clamp(LyingFlinchNs.Size() / Reactions.FlinchPoseFullNs, 0.0, 1.0) *
 			FMath::Clamp(1.0 - (ElapsedS - LyingFlinchS) / Reactions.FlinchRecoveryS, 0.0, 1.0);
-		const int32 StruckIndex = PoseRig.MeshBoneIndexOf(LyingFlinchBone);
-		const FBodyInstance* Struck = Mesh->GetBodyInstance(LyingFlinchBone);
-		if (Weight > 0.0 && StruckIndex != INDEX_NONE && Struck && Struck->IsValidBodyInstance())
-		{
-			const FTransform Bone = Struck->GetUnrealWorldTransform();
-			const FVector Axis = FVector::CrossProduct(Struck->GetCOMPosition() - Bone.GetLocation(), LyingFlinchNs).GetSafeNormal();
-			if (!Axis.IsNearlyZero())
-			{
-				const FQuat Give(Bone.GetRotation().UnrotateVector(Axis), FMath::DegreesToRadians(Reactions.FlinchGiveDeg * Weight));
-				FSandboxPoseTurn* Existing = Turns.FindByPredicate([StruckIndex](const FSandboxPoseTurn& Turn) { return Turn.MeshBoneIndex == StruckIndex; });
-				if (Existing)
-				{
-					Existing->Turn = (Existing->Turn * Give).GetNormalized();
-				}
-				else
-				{
-					Turns.Add(FSandboxPoseTurn{ StruckIndex, Give });
-				}
-			}
-		}
+		GiveStruck(LyingFlinchBone, LyingFlinchNs, Weight);
 	}
 	// Anticipation (N5): the flinch's pose before the contact, eased in and out by its own clock. Once the hit's own flinch is on, only
 	// what this one has beyond it is added: the two are the same pose, and laid on each other they asked for twice of it.
@@ -13283,6 +13267,15 @@ void USandboxBodyController::CarryHoldReleases()
 	}
 }
 
+void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& PointCm)
+{
+	double GoalYawDeg = 0.0;
+	double GoalPitchDeg = 0.0;
+	GazeGoalToward(PointCm, GoalYawDeg, GoalPitchDeg);
+	StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
+		FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
+}
+
 void USandboxBodyController::GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const
 {
 	// Not bounded here: the caller counts a goal beyond the bounds and then clamps it.
@@ -13798,11 +13791,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			{
 				TargetCm = ViewerCm;
 			}
-			double GoalYawDeg = 0.0;
-			double GoalPitchDeg = 0.0;
-			GazeGoalToward(TargetCm, GoalYawDeg, GoalPitchDeg);
-			StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
-				FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
+			StepGazeToward(DeltaTime, TargetCm);
 			bLookingAtBlow = true;
 			// Measuring only: how far the head turned.
 			BehaviourView.LookTurnMaxDeg = FMath::Max(BehaviourView.LookTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
@@ -13816,11 +13805,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		FVector ViewerCm;
 		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
 		{
-			double GoalYawDeg = 0.0;
-			double GoalPitchDeg = 0.0;
-			GazeGoalToward(ViewerCm, GoalYawDeg, GoalPitchDeg);
-			StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
-				FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
+			StepGazeToward(DeltaTime, ViewerCm);
 			bWatching = true;
 			BehaviourView.WatchTurnMaxDeg = FMath::Max(BehaviourView.WatchTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
 		}
