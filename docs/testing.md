@@ -12505,6 +12505,11 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   the ears (the photo's collar hides it), the colours. Pictures (local only): `Saved\Films\hair_color_compare`
   (`shape_profile.png`, `shape_front.png`: the photo, before and now; `shape_more.png` three quarters, the other side, the
   back) and the fit's in `Saved\Tools\face_fit`.
+  **Turned back by the owner the same evening** (decision 279): "much worse than it was: the features changed a lot, the hairline
+  much further back, the nose flattened". What the figures did not say: a profile traced by eye and a fit that moves every
+  point toward it changed the face the owner had taken (the forehead sloped back carried the hair's line back with it, and the
+  spline over the nose's few traced points pressed it flat), while every figure of the fit came closer to the photo. The
+  character's assets went back to 3fda249's, `Content/HeadImport` to its copy; the pictures as before to 0.05 of 255 in the mean.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
