@@ -126,6 +126,11 @@ bool FBodyTuningOverridesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("overrides can be cleared"), Store.ClearOverrides(FString(), Error));
 	TestTrue(TEXT("the tuning reads"), FSandboxBodyTuning::FromParams(Store, FString(), Tuning, Error));
 	TestTrue(TEXT("and equals the files again"), Tuning.HasSameValues(Base));
+	TestTrue(TEXT("its texts as well"), Tuning.HasSameTexts(Base));
+	FSandboxBodyTuning OtherClip = Tuning;
+	OtherClip.FallAim.ClipReachBack += TEXT("_other");
+	TestTrue(TEXT("a clip's path alone leaves the numbers the same"), OtherClip.HasSameValues(Base));
+	TestFalse(TEXT("but not the texts"), OtherClip.HasSameTexts(Base));
 
 	// By-name access on the struct itself, as the result files use it.
 	TestTrue(TEXT("a value can be set by name"), Tuning.SetValue(TEXT("muscles.arms.stiffness_nm_per_rad"), -1.0, Error));

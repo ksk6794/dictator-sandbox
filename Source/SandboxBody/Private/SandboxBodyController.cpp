@@ -10679,6 +10679,10 @@ void USandboxBodyController::FollowParams()
 	}
 	if (NewTuning.HasSameValues(Tuning))
 	{
+		if (!NewTuning.HasSameTexts(Tuning))
+		{
+			UE_LOG(LogSandbox, Warning, TEXT("Body controller: a text value changed alone (a clip's path, the motion library) with no number changed is dropped: the body goes on with the clips it has"));
+		}
 		return;
 	}
 	if (!ApplyTuning(NewTuning, Error))

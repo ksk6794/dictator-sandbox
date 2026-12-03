@@ -946,6 +946,15 @@ bool FSandboxBodyTuning::HasSameValues(const FSandboxBodyTuning& Other) const
 	return Mine == Theirs;
 }
 
+bool FSandboxBodyTuning::HasSameTexts(const FSandboxBodyTuning& Other) const
+{
+	TArray<FString> Mine = { Poses.IdleAnimation };
+	TArray<FString> Theirs = { Other.Poses.IdleAnimation };
+	VisitClips(*this, [&Mine](const TCHAR*, const FString& Text) { Mine.Add(Text); });
+	VisitClips(Other, [&Theirs](const TCHAR*, const FString& Text) { Theirs.Add(Text); });
+	return Mine == Theirs;
+}
+
 const FSandboxMuscleTuning& FSandboxBodyTuning::Muscle(ESandboxMuscleGroup Group) const
 {
 	switch (Group)

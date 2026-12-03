@@ -18,13 +18,17 @@ support's axes, the pelvis assist's lookup (twelve), the anchoring of the feet (
 near-zero ways; the pose database's `Init` that appended. One that a run reaches without a sign: `SetClipPose` kept a pointer
 into the map of clips across a read that may add to it and move every clip, then read the clip before through it (a lead that
 goes on from a lead; R4's chained walks); found after the read now, and the chained walk of `r4w_k_a15_u15` gives the same
-hashes on both builds. Comments that said what the code no longer does.
+hashes on both builds. Guards where no run goes today: a corrupt pose database (an impossible count, a clip index out of
+range) refused instead of read; the carry's reported upward force not clamped by a vertical cap of 0, which the engine reads
+as none. A live change of a clip's path alone (F4) is said in the log instead of dropped in silence, and the tuning's test
+holds it. Comments that said what the code no longer does.
 
 **The player side, the runner and the generator.** A headset rig that cannot be made is tried once, not 90 times a second; a
 tuning override must hold a digit (`x=-` was read as 0); a session's replay perceives only if the session did and is not laid
 down; numbers and booleans in scenario files are checked as such; the queue gives a job it cannot read its done marker at once
 (a tool waited for it to its time limit); the hand's and the pawn's penetration walk, the strike share and a scenario's path
-resolved once; the generator logs under `LogSandbox`; the pose database a process keeps is keyed by the mesh whose bones it
+resolved once; the generator logs under `LogSandbox`; the walk demo stops on a take that lost its hands instead of reading a
+null, and the rig stops a recording whose effectors could not all be made anew; the pose database a process keeps is keyed by the mesh whose bones it
 indexes.
 
 **The tools.** Error paths that printed no verdict or a wrong one: `kick-table` (an unknown way), `natural` (no seeds' result),
@@ -99,12 +103,11 @@ Section 3 of `findings.md`, with the two found since:
 | A41: a landed sole is not shifted with a moving support after a swing | Shift it in the settle window | Hashes where something carries the feet just after a landing |
 | A42: `bTablePush` set only inside the start blend | Set it outside | None at today's values |
 | A5: with `balance.clip_lead_feet_held` 1 the authority counts springs the solver never gets | Fix with that trial | Figures only, switch at 0 |
-| F4: a live change of a text value is dropped in silence | Warn | The hot reload |
 | A20, D21, D24, F11: fields always 0 or without a unit | Leave, or remove with the next layout change | Result files' keys |
 | D23: the friction tool spells the body out | Copy `body` from `stand_npc.json` | That tool's file bytes |
 | C1 (a): a session never lays the body down as its scenario asks | Decide whether a session should | What a person sees |
 | B14: a take's first frame takes the kick's settle time away | Remove the second `StopKick` | The foot after a take, in a person's session |
-| A47 (b): `getup.carry_max_up_weights` 0 is no cap | Refuse 0 | None at today's values |
+| A47 (b): `getup.carry_max_up_weights` 0 is no cap (the figures say so since step 35; the engine always did) | Refuse 0 | None at today's values |
 | A48/F5: the carry counts weight by 9.81 where the world has 9.80 | Leave (commented) | Every carried get-up if changed |
 | The task's name `audit_before` was the 28 November audit's: its baseline and bench were written over at 23:30 (its close, `audit_after`, and `n2end` keep the same hashes; `docs/pitfalls.md`, measuring) | Have `baseline.ps1 -Save`, `suite.ps1 -SaveBaseline` and `bench.ps1 -Label` refuse a name in use without `-Force` | Those tools' behaviour on a name in use (a refusal where they wrote over) |
 | The event guard (`perception.guard`, `guard_both`, `guard_reach_cm`, `guard_near_cm` and the rest) acts only with `perception.guard_graded` 0; the graded guard is 1 since decision 215 | Once the graded guard is final, decide whether the event guard and its values go; until then the tuning README says they are idle | None until removed; removing them takes names out of `body.json` |

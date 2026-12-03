@@ -2245,6 +2245,9 @@ struct SANDBOXBODY_API FSandboxBodyTuning
 	/** True if every number is the same. The rig is not compared. */
 	bool HasSameValues(const FSandboxBodyTuning& Other) const;
 
+	/** True if every text value is the same: the idle's clip, the motion library and the fall's clips. */
+	bool HasSameTexts(const FSandboxBodyTuning& Other) const;
+
 	const FSandboxMuscleTuning& Muscle(ESandboxMuscleGroup Group) const;
 
 	/** False with a reason if a value is negative, not finite or absurdly large. */
