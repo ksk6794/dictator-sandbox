@@ -3137,14 +3137,7 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 	// Nothing of the world pulls on a body that rolls: a hit while it rolls has no authority to take, and is not judged again by the clip.
 	CarryYieldSeenS = FMath::Max(CarryYieldSeenS, FlinchStartedS);
 	// How long and how hard a hand held the body while it rolled (read only), as while it follows a clip.
-	if (Holds.Num() > 0)
-	{
-		GetUpView.HeldS += DeltaTime;
-		for (const FSandboxBodyHold& Hold : Holds)
-		{
-			GetUpView.HoldMaxN = FMath::Max(GetUpView.HoldMaxN, Hold.ForceN);
-		}
-	}
+	MeasureGetUpHolds(DeltaTime);
 	GetUpView.PressedMaxN = FMath::Max(GetUpView.PressedMaxN, SustainedN.Size());
 	double SideDeg = 90.0;
 	bool bOnLeft = false;
@@ -3754,14 +3747,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 			CarryYieldSeenS = FlinchStartedS;
 			TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("while its palms come onto the tabletop"), FlinchBone);
 		}
-		if (Holds.Num() > 0)
-		{
-			GetUpView.HeldS += DeltaTime;
-			for (const FSandboxBodyHold& Hold : Holds)
-			{
-				GetUpView.HoldMaxN = FMath::Max(GetUpView.HoldMaxN, Hold.ForceN);
-			}
-		}
+		MeasureGetUpHolds(DeltaTime);
 		GetUpView.PressedMaxN = FMath::Max(GetUpView.PressedMaxN, SustainedN.Size());
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -6364,14 +6350,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	const bool bHeldDown = Limits.HoldForceN > 0.0 && (HoldPace <= 0.0 || SustainedContactN.Size() >= Limits.HoldForceN);
 	GetUpView.PressedMaxN = FMath::Max(GetUpView.PressedMaxN, PressedN);
 	// How long and how hard a hand held the body while it got up (read only).
-	if (Holds.Num() > 0)
-	{
-		GetUpView.HeldS += DeltaTime;
-		for (const FSandboxBodyHold& Hold : Holds)
-		{
-			GetUpView.HoldMaxN = FMath::Max(GetUpView.HoldMaxN, Hold.ForceN);
-		}
-	}
+	MeasureGetUpHolds(DeltaTime);
 	MeasureGetUpShape(Now, Ease, DeltaTime);
 	// A line of the log four times a second: where the body is against the clip.
 	if (FMath::FloorToInt32(ElapsedS * 4.0) != FMath::FloorToInt32((ElapsedS - DeltaTime) * 4.0))
@@ -6528,6 +6507,18 @@ void USandboxBodyController::CountLed(bool bLed)
 	GetUpView.NotLed = CarryBrokenReason;
 	UE_LOG(LogSandbox, Warning, TEXT("Body controller: the get-up at %.2f s cannot be led: %s; it is given up and the body stays down"),
 		ElapsedS, *GetUpView.NotLed);
+}
+
+void USandboxBodyController::MeasureGetUpHolds(double DeltaTime)
+{
+	if (Holds.Num() > 0)
+	{
+		GetUpView.HeldS += DeltaTime;
+		for (const FSandboxBodyHold& Hold : Holds)
+		{
+			GetUpView.HoldMaxN = FMath::Max(GetUpView.HoldMaxN, Hold.ForceN);
+		}
+	}
 }
 
 bool USandboxBodyController::IsHitOverInState() const

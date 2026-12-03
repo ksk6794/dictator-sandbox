@@ -137,3 +137,4 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   files with the same hashes, 25 of 25 verdicts; this build gives the rendered run's bones hash of `audit_before`, `56f943c3`, as
   well (the level of detail's frame fell where it did then).
 - 01:51 step 18: C9 in part (one list of the hands for the expectations, where each of six loops copied the rig's). Build, tests, the suite 311 the same.
+- 01:56 step 19: the rest of A32 (how long and how hard hands held a body getting up, three copies, `MeasureGetUpHolds`). Build, tests, the suite 311 the same. Three readers check `Config/Tuning/README.md` (two halves) and `Scenarios/README.md` against the code.

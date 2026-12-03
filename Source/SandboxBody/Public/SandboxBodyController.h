@@ -1707,6 +1707,8 @@ private:
 	void BeginAttemptHolds();
 	/** No hit felt since the state began, or the last one's flinch is over: the get-up's muscles may count as eased up. */
 	bool IsHitOverInState() const;
+	/** Read only: how long a hand held the body while it got up, and the hardest hold (GetUpView). */
+	void MeasureGetUpHolds(double DeltaTime);
 	/** getup.strict_release: the hit felt while the pull fades after an attempt, not yet judged (summed as a get-up's flinch is), N*s. */
 	FVector FadeHitNs = FVector::ZeroVector;
 	double FadeHitStartedS = -1.0;
