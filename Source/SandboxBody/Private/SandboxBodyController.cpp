@@ -544,7 +544,7 @@ void USandboxBodyController::ApplyPose()
 		{
 			Pose = &Tuning.Poses.FallCurl;
 		}
-		// R10, step 5 (behaviour.stay_down): lying, or going down from an attempt it gave up afraid, while it stays down: the head covered.
+		// R10 (behaviour.stay_down, behaviour.protect): down and covering, the struck place's protective pose; staying down afraid, the head's.
 		if (bProtectPose)
 		{
 			Pose = ProtectPosePlace == ECoverPlace::Trunk ? &Tuning.Poses.ProtectTrunk : ProtectPosePlace == ECoverPlace::Groin ? &Tuning.Poses.ProtectGroin :
@@ -885,8 +885,8 @@ void USandboxBodyController::UpdateFallBlend(double DeltaTime)
 
 void USandboxBodyController::UpdateFallRun(double DeltaTime)
 {
-	// R3 (docs/recon/r3_plan.md): every item behind a switch of its own (fall.arm_curve, catch, head, curl, sit, turn, palms); with all of
-	// them 0 nothing here reaches the body: the run is begun only by one of them.
+	// R3 (docs/recon/r3_plan.md): every item behind a switch of its own (fall.arm_curve, catch, head, curl, sit, turn), or begun by
+	// fall.crouch's fall from a crouch; fall.palms acts only in a run already begun. With all of them 0 nothing here reaches the body.
 	const FSandboxFallAimTuning& Fall = Tuning.FallAim;
 	// L5 (fall.ready; the ninth reading's first finding): while a run begun at the sign still stands on its legs, a touch is not the
 	// fall's: a forearm that brushes a wall or a tabletop as the body steps neither counts as a hand on the floor nor holds the aim.
@@ -1050,7 +1050,8 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		// (The struck part's sum within the second before, as FellByNs is taken when the fall is called: a run begun at the sign is earlier.)
 		// (By the largest hit's own time: a chain of light hits after an old blow does not carry the blow along; the third reading.)
 		const double FelledNowNs = RecentHitPeakS >= 0.0 && ElapsedS - RecentHitPeakS <= 1.0 ? RecentHitNs : 0.0;
-		// fall.plain_falls: a fall mostly backward as it begins, or the fall of a knockdown by the head, keeps today's arms, neck and
+		// fall.plain_falls: a fall mostly backward as it begins, the fall of a knockdown by the head, or one mostly forward after a blow of
+		// plain_blow_ns or more, keeps today's arms, neck and
 		// head and no turn (the owner: the falls backward "stay as they are"; L5's plan leaves the knockdown too); decided once, as the
 		// turn's side is. (Not for a fall from a crouch, whose own run it is.)
 		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS == StateEnteredS) ||
@@ -2504,8 +2505,8 @@ uint8 USandboxBodyController::StartPartOf(int32 MeshBoneIndex) const
 double USandboxBodyController::StartPartOver(uint8 Part) const
 {
 	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	// Decision 202 (getup.table_push): the trunk and the arms (placed on the tabletop) over the whole push, the legs from
-	// table_push_legs_at of it on.
+	// Decision 202 (the push from a tabletop, getup.table_palms): the arms (placed on the tabletop) over the whole push; the pelvis and
+	// the legs from table_push_legs_at, the lower back, the chest and the head later, each over table_push_part_share.
 	if (GetUpRun.bTablePush)
 	{
 		// (Decision 211: the pelvis first, back over the feet with the legs, then the lower back, the chest and the head last, each over
@@ -3241,7 +3242,7 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 	// FR-63 (getup.over_surface; decision 146): a body bent over a tabletop, or slumped on a seat, with both feet on the floor gets up
 	// by the part of a clip that fits it, laid on the floor under its feet.
 	bChoosingOverSurface = false;
-	// (Decision 202, getup.table_push: after its palms on the tabletop, the over-surface clip as well.)
+	// (Decision 202, the push from a tabletop: after its palms on the tabletop, the over-surface clip as well.)
 	if (Tuning.GetUp.OverSurface > 0.5 || bAfterTable)
 	{
 		double FloorZ = 0.0;
@@ -3352,13 +3353,13 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 			ClipHold.CrossS = Tuning.GetUp.StartBlendS;
 			ClipHold.FromPart.Reset();
 			// L6, step 2 (getup.start_order; decision 101): the body gathers itself part by part, the trunk and the head, then
-			// the arms, then the legs, each by its own share of a longer cross: by one share the whole pose went at once, the
+			// the knees (start_knees_first), the arms, then the thighs, each by its own share of a longer cross: by one share the whole pose went at once, the
 			// arms to a right angle and the legs apart "with a jerk, as if an animation is switched on".
 			// Not after a roll: the clip's clock runs from its first tick then (the muscles are up already), and a leg that kept
 			// its lying angles for a quarter of a second would lag a clip that plays.
 			// (L6, step 3, getup.start_order_roll: after a roll too, over what is left of the gathering since the attempt began.)
 			const bool bAfterRoll = !bNewAttempt && !bAfterTable;
-			// Decision 202 (getup.table_push): after the palms, the trunk rises from the tabletop over table_push_s, by the parts of
+			// Decision 202 (the push from a tabletop): after the palms, the trunk rises from the tabletop over table_push_s, by the parts of
 			// StartPartOver's push.
 			const bool bPush = bAfterTable && bOverSurfaceStart;
 			if (bPush || (Tuning.GetUp.StartOrder > 0.5 && (!bAfterRoll || Tuning.GetUp.StartOrderRoll > 0.5)))
@@ -3643,7 +3644,7 @@ bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVect
 	}
 	EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; over a tabletop %.0f cm up, lays its %s on it"), GetUpRestS(), TopZ,
 		bSides[0] && bSides[1] ? TEXT("palms") : bSides[0] ? TEXT("left palm") : TEXT("right palm")));
-	// Each palm: its elbow out, back and toward the feet, about the elbow's own axis; the wrist first table_palm_approach_cm above the
+	// Each palm: its elbow out and back (and down by table_palm_elbow_down, 0 in the files), about the elbow's own axis; the wrist first table_palm_approach_cm above the
 	// surface (UpdateTablePalms lowers it).
 	SetPalmAxes();
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -3818,7 +3819,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 		{
 			GetUpView.TablePalmFlatS[Side] += DeltaTime;
 		}
-		// getup.table_push: once the trunk has risen so far that the arm is near straight, or the push is over, the palm leaves the tabletop.
+		// The push from a tabletop (decision 202): once the trunk has risen so far that the arm is near straight, or the push is over, the palm leaves the tabletop.
 		if (!TableRun.bPalming && GetUpRun.bTablePush && (Reach >= Limits.TableReleaseShare || (!ClipHold.Path.IsEmpty() && ClipHold.CrossShare >= 1.0)))
 		{
 			ReleaseTablePalm(Side);
@@ -4252,7 +4253,7 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 	Settings.LateCmPerS = bChoosingOverSurface ? 0.0 : Tuning.GetUp.MatchLateCmPerS;
 	const TArray<int32> PenalizedBefore = Settings.PenalizedVariants;
 	TArray<FSandboxMatchSample> Samples;
-	// FR-63 (getup.over_surface): a body over a surface is matched against the whole of every clip.
+	// FR-63 (getup.over_surface): a body over a surface is matched against the part of every clip between getup.over_from_s and over_to_s (table_from_s and table_to_s after the palms on a tabletop).
 	constexpr double WholeClipS = 1000.0;
 	MotionLibrary.Samples(StartSpace.GetRotation(), bChoosingOverSurface ? WholeClipS : Tuning.GetUp.MatchWindowS, Samples);
 	if (bChoosingOverSurface)
@@ -4449,7 +4450,7 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 		OutWhy = FString::Printf(TEXT("it holds its face (%.2f s more)"), KnockFaceUntilS - ElapsedS);
 		return false;
 	}
-	// R10, step 6 in part (behaviour.protect): not while it covers its head after a hit.
+	// R10, step 6 in part (behaviour.protect): not while it covers the struck place after a hit.
 	if (Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS)
 	{
 		OutWhy = FString::Printf(TEXT("it covers where it was hit (%.2f s more)"), ProtectUntilS - ElapsedS);
@@ -4709,7 +4710,7 @@ bool USandboxBodyController::IsFromFront(const FVector& HitNs) const
 void USandboxBodyController::MeasureCover()
 {
 	// C34 (read only): the gap from the nearer of each side's forearm and hand to the place covered after a hit, while the cover is held
-	// (the place's points below); a limb is taken as 4 cm thick.
+	// (the place's points below); a limb is taken as a ball 4 cm in radius.
 	if (BehaviourView.Covers.Num() == 0 || ElapsedS > ProtectUntilS)
 	{
 		return;
@@ -4723,7 +4724,7 @@ void USandboxBodyController::MeasureCover()
 	{
 		return;
 	}
-	// The place as points with a radius: the head's middle; the chest's; the groin, between the hip joints (the thighs' origins), 8 cm;
+	// The place as points with a radius: the head's middle; the chest's; the groin, 8 cm forward of between the hip joints (the thighs' origins), 5 cm;
 	// a leg, the nearer of the struck side's thigh and calf, 7 cm.
 	TArray<FVector, TInlineAllocator<2>> Points;
 	double PlaceRadiusCm = 7.0;
@@ -5053,8 +5054,8 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 		}
 	}
 
-	// The protective pose: lying (or going down from an attempt it gave up afraid or for a hit on the head) while it stays down, or for
-	// protect_hold_s after a hit on the head (step 6 in part).
+	// The protective pose: lying (or going down from an attempt it gave up afraid or to cover a struck place) while it stays down, or for
+	// protect_hold_s after a hit that starts a cover (StartCover: the head, the trunk, the groin, a leg; step 6 in part).
 	const bool bDownNow = State == ESandboxBodyState::Lying || (State == ESandboxBodyState::Falling && (bAfraidGivenUp || bProtectGivenUp));
 	const bool bCovering = Limits.Protect > 0.5 && ElapsedS < ProtectUntilS;
 	const bool bPose = (bPoseWanted || bCovering) && bDownNow && !bHeldUp;
@@ -6082,7 +6083,7 @@ void USandboxBodyController::TurnBackGetUp(ESandboxGiveUp Kind, double NearS, co
 	GetUpRun.LowerKind = Kind;
 	if (Tuning.Behaviour.LowerRate <= 0.0 || GetUpRun.bRolling || GetUpRun.Path.IsEmpty() || ClipHold.Path != GetUpRun.Path || ClipHold.TimeS <= Lowering.ToClipS + KINDA_SMALL_NUMBER)
 	{
-		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over getup.carry_release_s.
+		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over behaviour.lower_release_s, as after any attempt turned back (UpdateCarry).
 		GiveUpGetUp(Kind, AtOnceWhy);
 		return;
 	}
@@ -6146,7 +6147,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 		GetUpView.Rolls.Last().DurationS = ElapsedS - StateEnteredS;
 		GetUpView.Rolls.Last().Ended = Reason;
 	}
-	// R10: an attempt given up afraid or for a hit on the head is no failure of its clip or its roll: the next attempt is not pushed off
+	// R10: an attempt given up afraid or to cover a struck place is no failure of its clip or its roll: the next attempt is not pushed off
 	// them (found by the independent reading of 28 November: the matcher charged the clip that fit, and the next roll went the other way).
 	const bool bClipFailed = !bTurnedBack && Kind != ESandboxGiveUp::Protect;
 	if (bClipFailed)
@@ -6370,9 +6371,10 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		}
 	}
 	// Led, the clip runs at its own rate and stops at the time by which it stands: the body is brought along, and a body that cannot
-	// be (something is in the way) is told by the pelvis's distance above. Only a press that holds it down stops the clip.
+	// be (something is in the way) is told by the pelvis's distance above. The clip stops while the muscles come up, at its end, while
+	// the trunk rises from a tabletop and for a press that holds it down; holds slow it (HoldPace).
 	const bool bThrough = ClipHold.TimeS >= FMath::Min(Limits.EndS, Clip->GetLengthS()) - KINDA_SMALL_NUMBER;
-	// (Decision 202, getup.table_push: and while the trunk rises from the tabletop.)
+	// (Decision 202, the push from a tabletop: and while the trunk rises from it.)
 	const bool bPushing = GetUpRun.bTablePush && ClipHold.CrossShare < 1.0;
 	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
 	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
@@ -6908,7 +6910,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		}
 		// R10, step 5: after an attempt given up afraid the world's pull goes over behaviour.lower_release_s, so that a body lowered to a
 		// pose it began from sitting sinks the rest of the way instead of dropping (exact otherwise: the get-up's own release).
-		// (Not after a hit on the head, behaviour.protect: a hit takes authority away, and the get-up's own release is kept; the independent
+		// (Not after a cover of a struck place, behaviour.protect: a hit takes authority away, and the get-up's own release is kept; the independent
 		// reading's find.)
 		// getup.strict_release 2 (c): a body that lies keeps the rest only for the get-up's own release (the budget of a lying body is 0).
 		const bool bLyingRelease = Tuning.GetUp.StrictRelease > 1.5 && State == ESandboxBodyState::Lying;
@@ -6945,7 +6947,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		}
 	}
 	// Decision 20: what the hits left of the share, which then comes back by its own clock.
-	// R7's question (getup.lift_cap_share, at 0): a carry that holds the whole body in the air (both feet carrying nothing, the world giving
+	// R7's question (getup.lift_cap_share, 0.9 in the files): a carry that holds the whole body in the air (both feet carrying nothing, the world giving
 	// more than that share of its weight upward) eases off over lift_drop_s, and comes back over lift_back_s once it does not.
 	if (Limits.LiftCapShare > 0.0 && !bFading && Balance.bValid)
 	{
@@ -7242,7 +7244,7 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		bRisenStance = true;
 	}
-	// Back from a stagger or a flinch (states without the assist's horizontal pull) the assist takes hold again,
+	// Back to standing from a stagger, a flinch, a get-up or a clip's lead, the assist takes hold again,
 	// at full strength. Its anchors of pelvis, chest and head start where those bodies are and glide to their
 	// places over the support, so that the pull grows from nothing instead of arriving at once.
 	if ((OldState == ESandboxBodyState::Stagger || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::GetUp || bClipLeadEnding) && NewState == ESandboxBodyState::Standing)
@@ -9054,7 +9056,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 	// The foot leaves the floor at rest and speeds up. (Raised along a sine, it started at its fastest, 1.8 m/s, and the
 	// leg drove its toe into the floor as it lifted: up to 3800 N, the stance foot thrown off the floor.)
 	const double Rise = FMath::SmoothStep(0.0, 1.0, FMath::Min(Progress / (0.5 * Over), 1.0));
-	// The swing leg stiffens over balance.step_ease_s (PushTuningToControls), not at once.
+	// The swing leg stiffens over the swing's ease (Swing.EaseS: balance.step_ease_s, longer for a tilted pelvis), not at once.
 	if (Swing.ElapsedS <= Swing.EaseS + DeltaTime)
 	{
 		PushTuningToControls();
@@ -12410,8 +12412,8 @@ bool USandboxBodyController::ArmCarries(int32 Side) const
 void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 {
 	// L3, item 6 (C43): while a body that lies covers a struck trunk, groin or leg, the palms are laid on the struck place over the
-	// cover's pose. Let go with the cover, when the body is no longer lying, for an offered hand or a struggle, or when a hand from
-	// outside takes a holding arm.
+	// cover's pose. Let go with the cover, when the body is no longer lying, for a struggle, a pose from outside or a knockdown's
+	// face hold, or when a hand from outside takes a holding arm (an offered hand waits for the cover's end).
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	static const FName Forearms[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
@@ -12811,7 +12813,7 @@ void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 {
 	// R5, C37 (behaviour.face_hold): the hand of the side a moderate blow to the face came from goes to that side of the face for
 	// face_hold_s, following the head, and lets go from where it last was (never at once). Only an upright body that is not posed from
-	// outside, and not while the guard has an arm.
+	// outside, and not on an arm the guard has.
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
@@ -13777,8 +13779,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// L3, C44 (behaviour.knockdown_face): nothing at all while no knockdown waits for its face to be held or has it held.
 	// L3, FR-62 (behaviour.fall_hurt): a head that meets the world fast in a fall is held once the body lies, as after a knockdown
-	// (the same hold: its place on the head is the face's two halves, which the hands can come to; the place that struck is
-	// often the one the head now lies on). Read only until then; nothing at all with the switch at 0.
+	// (both palms on the face if it is free; otherwise, with behaviour.fall_hurt_side, one palm on a side or the back of the head
+	// that a free hand can reach; the place that struck is often the one the head now lies on). Needs knockdown_face and palm_hold
+	// too. Read only until then; nothing at all with fall_hurt at 0.
 	// (Which arm carries the body, for the holds on the floor: read only, and only while one of them may ask.)
 	if ((Tuning.Behaviour.KnockdownFace > 0.5 || Tuning.Behaviour.CoverPalms > 0.5) && SupportStepS > 0.0)
 	{
@@ -13860,7 +13863,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		UpdateDrag(DeltaTime);
 	}
-	// R10, steps 4 and 5: fear, and a body that stays down or lowers itself while the player is near (nothing at all with both at 0).
+	// R10, steps 4 and 5: fear, and a body that stays down or lowers itself while the player is near (nothing at all with fear, stay_down and protect at 0 and no fear or cover left over).
 	if (Tuning.Behaviour.Fear > 0.5 || Tuning.Behaviour.StayDown > 0.5 || Tuning.Behaviour.Protect > 0.5 || FearLastS >= 0.0 || bProtectPose || ProtectShare > 0.0)
 	{
 		UpdateFear();

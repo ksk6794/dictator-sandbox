@@ -1376,7 +1376,7 @@ private:
 		FString Path;
 		/** FR-63 (getup.over_surface): this attempt began over a surface, its feet on the floor. */
 		bool bOverSurface = false;
-		/** Decision 202 (getup.table_push): its start is the push from the tabletop (StartPartOver's parts; the clip waits for it). */
+		/** Decision 202 (the push from a tabletop): its start is the push from the tabletop (StartPartOver's parts; the clip waits for it). */
 		bool bTablePush = false;
 		FTransform Frame = FTransform::Identity;
 		/** How long the clip's time has stood still now, and how long it has waited in all. */

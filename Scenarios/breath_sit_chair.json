@@ -1,6 +1,6 @@
 {
   "name": "breath_sit_chair",
-  "description": "Decision 204: a blow of 200 N*s into the chest knocks the body back against the chair, where it sits slumped and stays down. It breathes by its shoulders, chest and head (behaviour.breath_sit, switched on for itself): never still for more than 3 s while it sits (6.9 s with the plain breath alone, whose arch the chair holds).",
+  "description": "Decision 204: a blow of 200 N*s into the chest knocks the body back against the chair, where it sits slumped and stays down. It breathes by its shoulders, chest and head (behaviour.breath_sit, 1 in the files since decision 217; the scenario sets it too): never still for more than 3 s while it sits (6.9 s with the plain breath alone, whose arch the chair holds).",
   "duration_s": 14.0,
   "map": "/Game/Generated/Maps/GetUpRoom",
   "body": {
