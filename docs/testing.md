@@ -12642,6 +12642,21 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. The maps before it are
   `work\bake_detail_before_neck`; `Content/HeadImport` copied to `Saved\Backups\headimport_neck`. Pictures (local only):
   `Saved\Films\likeness5_wrinkles`.
+- **Step 5's second piece, round the eyes: the relief weakened, and the arc that stayed** (3 December 2026, decision
+  285). Against the photos the head has a deep dark arc under each eye and two or three broad folds at the outer corner.
+  Tried as the neck was, on the guess that the face's relief made 1.4 times as steep draws them: a zone under each eye and
+  beside its outer corner (a polygon of the UV map each, the left the right's mirror about u 0.5; the lid's edge its upper
+  side) with the face's slopes coarser than 4 texels at 1.0 (level 1) or 0.7 (level 2), the pores at the face's 1.4, the
+  colour and the MetaHuman's detail as everywhere. Held to: the colour map the same bytes, 587134 texels of the normal map
+  changed, all within u 0.234 to 0.763 and v 0.320 to 0.481. Both built and filmed (`skin_variants.ps1`, 9 minutes for
+  the two). The guess was wrong: the pictures of the eyes differ from before by more than 12 of 255 in 414 pixels of
+  921600 at level 1 and 4320 at level 2, by more than 25 in 2 and 37; the arc is where it was, level 2's corner folds a
+  little softer. Where the arc is not: the built colour map under the eyes has only the delivery's faint violet lines.
+  Where it may be: the mesh, whose skin under each eye lies up to 1.1 mm behind the straight line from the lid's edge to
+  the cheek along a vertical cut through the eye's middle, with a kink at z 155.9; said to the owner as a guess by
+  exclusion. Level 2 taken; the spec's bake is the built one byte for byte. The suite 330 of 331 with every hash of
+  `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
+  `Saved\Backups\headimport_eyes`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 10 to 14.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

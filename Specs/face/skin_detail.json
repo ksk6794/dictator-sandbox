@@ -40,6 +40,26 @@
       "pores_tx": 4,
       "face_pores_gain": 1.0,
       "face_colour_fine": 0.6
+    },
+    {
+      "name": "under the right eye and beside it",
+      "comment": "Under each eye and beside its outer corner the face's own folds are kept by 0.7 where the rest of the face has them 1.4 times as steep: the photos have fine lines there, the head two or three broad folds. The pores keep the face's gain; the colour and the MetaHuman's detail are the spec's own. A small change in the pictures: the dark arc under the eyes is the mesh's (decision 285).",
+      "polygon": [[0.265, 0.345], [0.305, 0.355], [0.325, 0.388], [0.42, 0.392], [0.435, 0.41], [0.43, 0.445], [0.38, 0.455],
+                  [0.32, 0.45], [0.275, 0.43], [0.26, 0.39]],
+      "feather_tx": 30,
+      "face_normal_gain": 0.7,
+      "pores_tx": 4,
+      "face_pores_gain": 1.4
+    },
+    {
+      "name": "under the left eye and beside it",
+      "comment": "The right eye's zone mirrored about u 0.5.",
+      "polygon": [[0.735, 0.345], [0.695, 0.355], [0.675, 0.388], [0.58, 0.392], [0.565, 0.41], [0.57, 0.445], [0.62, 0.455],
+                  [0.68, 0.45], [0.725, 0.43], [0.74, 0.39]],
+      "feather_tx": 30,
+      "face_normal_gain": 0.7,
+      "pores_tx": 4,
+      "face_pores_gain": 1.4
     }
   ],
   "keep_out": [
