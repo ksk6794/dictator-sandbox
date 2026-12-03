@@ -1,5 +1,6 @@
 {
   "name": "drop_passive",
+  "tier": "smoke",
   "duration_s": 6.0,
   "fixed_fps": 90,
   "body": {

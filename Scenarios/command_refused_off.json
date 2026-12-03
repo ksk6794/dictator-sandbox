@@ -1,5 +1,6 @@
 {
     "name":  "command_refused_off",
+    "tier":  "smoke",
     "duration_s":  6,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",

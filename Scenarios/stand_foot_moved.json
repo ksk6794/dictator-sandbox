@@ -1,5 +1,6 @@
 ﻿{
   "name": "stand_foot_moved",
+  "tier": "smoke",
   "duration_s": 9.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",

@@ -1,5 +1,8 @@
 # Runs every scenario in Scenarios\ headless, several at a time, and prints one line per scenario.
 #   powershell -ExecutionPolicy Bypass -File Tools\suite.ps1 [-Filter drop*]
+#   ... -Tier smoke            only the scenarios whose file says "tier": "smoke" (SP-11, decision 262): every state of the
+#                              body with a hit, a push and a grab in it, and every kind of interaction once; the inner loop's
+#                              check. The whole suite with its baseline comparison closes a step
 #   ... -Parallel 8            scenario processes at a time. 1 runs them one after another, which is the way
 #                              to get physics step times that nothing else disturbed
 #   ... -SaveBaseline <name>   afterwards keep the results as Saved\Baselines\<name> (Tools\baseline.ps1 -Save)
@@ -28,6 +31,7 @@
 # Writes Saved\Tools\suite.json. Exit code: 0 all pass, 1 at least one failed, broke a limit or could not run.
 param(
     [string]$Filter = '*',
+    [string]$Tier,
     [int]$Parallel = 8,
     [double]$MaxJointStretchCm = 2.0,
     [double]$MaxPhysicsStepMeanMs = 1.5,
@@ -69,13 +73,16 @@ if ($ownFolder) {
 }
 
 $files = @(Get-ChildItem (Join-Path $RepoRoot 'Scenarios') -Filter '*.json' | Where-Object { $_.BaseName -like $Filter } | Sort-Object Name)
+if ($Tier) {
+    $files = @($files | Where-Object { [string](Read-JsonFile $_.FullName).tier -eq $Tier })
+}
 if (-not $Long) {
     $longFiles = @($files | Where-Object { [double](Read-JsonFile $_.FullName).duration_s -gt 60 })
     foreach ($file in $longFiles) { Write-Output ("SCENARIO SKIPPED: {0} ({1} s simulated; -Long runs it)" -f $file.BaseName, (Read-JsonFile $file.FullName).duration_s) }
     $files = @($files | Where-Object { $longFiles.FullName -notcontains $_.FullName })
 }
 if ($files.Count -eq 0) {
-    Write-Output "SUITE FAILED: no scenario matches '$Filter'"
+    Write-Output "SUITE FAILED: no scenario matches '$Filter'$(if ($Tier) { " in tier '$Tier'" })"
     exit 1
 }
 

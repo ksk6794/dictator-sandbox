@@ -1,5 +1,6 @@
 {
   "name": "tune_live_solver",
+  "tier": "smoke",
   "duration_s": 10.0,
   "settle_s": 4.0,
   "body": {

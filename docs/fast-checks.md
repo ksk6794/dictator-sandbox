@@ -15,7 +15,9 @@ and 13, confirmed on 28 November): section 12. The rest of stage 2 and stage 3 a
 
 **As built, 3 December 2026 (audit 9, held against the code).** Built: SP-0 to SP-4 and SP-6; SP-5 in part (`build.ps1`,
 `gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1`, `clean-saved.ps1` and a run in the headset stop the pool; nothing waits for other engine
-processes or starts the pool again after a build); SP-7 to SP-12 have no code. Where the text below says "today", it means 27
+processes or starts the pool again after a build, and that rest is postponed with decision 263); SP-11 since decision 262 (3 December: 27 scenarios, 7 s on a warm pool and 16 s without, 13 of the 15 failed suite runs kept
+under `Saved\` caught); SP-7, SP-8 and SP-12 postponed until after R4 and SP-10 not done by decision 8's own measure (decision 263); SP-9
+postponed (decision 7). Where the text below says "today", it means 27
 November: since then `bench.ps1` stops the pool and measures the tools on processes of their own, the bootstrap decides by result
 files, `test.ps1` sends `Automation Now;RunTests`, `scenario.ps1` goes through the pool when one runs and is a queue of one
 otherwise, `ScenarioBatchSubsystem.h` describes the marker and the lock, a job's world opens in 0.036 s since SP-6, no result
