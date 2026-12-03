@@ -309,10 +309,13 @@ into `CLAUDE.md` instead.
   `ed0cef06` as before, bones `e15a4382` for `56f943c3`. Building each commit's Source in place, one comment line added at the
   top of `SandboxPlaySubsystem.cpp` moved it; from t = 4 s the finger bones of both hands (and their children) sit up to 6 cm
   apart, the bodies the same at every checkpoint; with `-Tune "poses.fingers.weight=0"` both binaries give the same
-  bones hash (`8b253131`). Headless runs and the film of the same scenario were not touched. The cause is not found (the finger
-  rig and the animation instance read nothing uninitialised that a reading saw; the mesh always ticks). Until it is, a moved
-  bones hash of a rendered run with the bodies hash kept is no sign of a change of behaviour: run it with the fingers off on
-  both builds before believing it (`docs/recon/audit9/plan.md`, journal).
+  bones hash (`8b253131`). Headless runs and the film of the same scenario were not touched. The cause: a rendered run lets the
+  renderer choose the body mesh's level of detail, and once the body lies small on the screen it drops to one without finger bones;
+  those keep the pose of the frame they were dropped on, in the middle of the fingers' blend (`poses.fingers.blend_s`), and which
+  frame that is shifts with the build. With `-CVars "r.SkeletalMeshLODBias=-10"` the rendered run gives the headless run's bones
+  hash, `c57203f7`. A moved bones hash of a rendered run with the bodies hash kept is therefore no sign of a change of behaviour;
+  run it with that bias before believing it (`docs/recon/audit9/plan.md`, journal). Nothing in the project forces the body's level
+  of detail: films and sessions show what the renderer chose.
 
 ## Muscles, poses and the standing body
 

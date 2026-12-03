@@ -102,3 +102,10 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   the rendered bones through the finger poses only. `FSandboxFingerRig`, `UpdateFingers` and the animation instance's proxy were
   read for an uninitialised value and none was seen; the mesh always ticks its pose. Not found within the time given to it: a
   pitfall in `docs/pitfalls.md` (measuring) and an item of the report. HEAD's Source built again after the trial (`BUILD OK`).
+- 01:00 step 8, the documents (`49fc558`): E20 (every way out of each state), E39 (the hair fields). 01:04 step 9 (`8dc045b`):
+  A23 (the gaze toward a point once) and A27 (one give of the struck part for both flinches); the suite 311 the same.
+- 01:05 the rendered bones hash's cause, put forward by a reader of the code and measured: the renderer lowers the body mesh's
+  level of detail once it lies, the finger bones drop out and keep the pose of that frame, mid-blend. On today's binary the
+  rendered run gives `e15a4382`, with `-CVars "r.SkeletalMeshLODBias=-10"` `c57203f7`, the headless run's own bones hash
+  (`audit_before`). The pitfall says so; forcing the level of detail in rendered runs is a change of what they measure, for the
+  owner (report).
