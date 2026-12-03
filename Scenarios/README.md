@@ -65,7 +65,7 @@ Event types. Unknown types are a parse error, as is an unknown name under `expec
 ignored, so a misspelt optional key changes nothing and says nothing.
 
 - `impulse` applies `impulse_ns` newton-seconds along `direction` (normalised for you) to the body on bone
-  `body`. Without `duration_s` it is a single blow; with it, a push: the same impulse delivered as a steady
+  `body`. Without `duration_s` (or with one under a frame and a half, 1/60 s) it is a single blow; with it, a push: the same impulse delivered as a steady
   force over that time. An actively controlled body feels the hit (`USandboxBodyController::ApplyImpulse`)
   and may flinch; a passive one just receives it. This is the calibrated stimulus: it acts at the body's
   centre of mass and touches nothing. The impulse tool of an interactive session uses the same entry.
@@ -208,7 +208,7 @@ own contact events, by the same rules as for an `impulse` event, and may flinch.
   scenarios still have (`Sandbox.Tune effectors.hand.palm_collides=1`, as `palm_slap_head` does) is redundant.
 - In the scenario's own space the character faces +y and its left is +x, when it is spawned unrotated.
 
-`effectors` in `metrics.json` has the sums of all hands at its top and, for each hand under `effectors.list.<hand>`: `contact_impulse_ns` (the sum of all contact impulses),
+`effectors` in `metrics.json` has the sums of all hands at its top (`max_contact_force_n` there the largest of them) and, for each hand under `effectors.list.<hand>`: `contact_impulse_ns` (the sum of all contact impulses),
 `touched_impulse_ns` (the same by what was touched: a bone of the character, or an actor's name),
 `first_contact_t`, `contact_frames`, `max_contact_force_n` (the largest net contact force over one frame),
 `final_contact_force_n` (the same in the run's last frame), `max_gap_cm` and `final_gap_cm` (distance from
@@ -289,6 +289,8 @@ is in, and by type:
 - `grab` and `release`: a hand took hold of a body of the character or let go, with the `bone` and the `holder`
   (the hand's name), as the run tells the body (below).
 
+A scenario on a map whose room spec gives a piece of furniture `mass_kg` (`Specs/README.md`) has that piece as a prop of its
+name, unless it lists a prop of that name itself; such props count in every prop expectation and in the hashes.
 A scenario may put things with mass into its world: `"props": [ { "name": "box", "size_cm": [40, 40, 45],
 "mass_kg": 5, "location_cm": [150, 60, 22.5], "rotation_deg": [0, 0, 0] } ]`. A prop may add `"handle_cm": [40, 0, 0]`,
 a point of it from its middle that a hand takes it by when it closes near it (`effectors.hand.grab_handle_cm`;
@@ -339,7 +341,7 @@ drag: `getup_drag_ankles_rise`, `getup_drag_wrists_crouch`; the chest in the cro
 hand: `getup_phase_crouch_hold`, `getup_phase_rise_hold`). After that time the trajectory stays where it was last put. A later event of the same
 hand plays its own trajectory, as always. 0, or the field left out: measured once, as the event begins. The target's
 velocity is the trajectory's own, worked out from two keys that both move: the hand's spring is not told that the body
-moves, and the hand lags a moving limb by what its spring leaves (`hands.csv`'s `target_speed_mps` reads the
+moves, and the hand lags a moving limb by what its spring leaves (`hands.csv`'s `<hand>_target_speed_mps` reads the
 trajectory's speed alone). Two `effector` events of one hand at the same `t` are not refused, but only the later one's
 trajectory is played, and both events' `at_bone` and `follow_bone_s` move it: give a hand one event at a time.
 
@@ -439,7 +441,7 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 
 | Expectation | Passes when |
 | --- | --- |
-| `measures` | Every figure named by its path in `metrics.json` is within its bounds: `{ "control.fall.head_impact_speed_mps": { "max": 2.0 }, "control.fall.hands_first": { "equals": true }, "control.reactions.0.step_lift_s": { "equals": null } }`. A number in a path is an index into a list; `equals` takes `true`, `false`, a text or `null`. A path that is not there fails |
+| `measures` | Every figure named by its path in `metrics.json` is within its bounds: `{ "control.fall.head_impact_speed_mps": { "max": 2.0 }, "control.fall.hands_first": { "equals": true }, "control.reactions.0.step_lift_s": { "equals": null } }`. A number in a path is an index into a list; `equals` takes `true`, `false`, a text or `null`. A path that is not there fails; paths into `checks`, `performance`, `renderer` and `xr` are not there yet when the bounds are read and always fail |
 | `rest_within_s` | The body is at rest by that time and stays at rest |
 | `max_joint_stretch_cm` | No rigid joint's anchors separate by more, measured from the sixth frame on. A body with `"simulate": false` has no stretch (`metrics.max_joint_stretch_cm` is null) and fails this expectation |
 | `max_pelvis_drift_cm` | The pelvis (the root body) never gets further from where it was spawned, over the whole run |
@@ -473,7 +475,7 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 | `max_body_penetration_cm` | No shape of the body was found deeper inside the world (floor, walls, props), from the sixth frame on |
 | `max_self_penetration_cm` | No two bodies of the character that may collide were found deeper inside each other, from the sixth frame on |
 | `max_pose_error_mean_deg` | While the body stood (not flinching), after the settle time: the angle between each driven muscle's target and its body, averaged over the muscles and then over the frames, stayed at most this (`control.pose.error_mean_deg`) |
-| `max_foot_target_error_cm` | At the end of the run, every foot placed by a `foot_target` event is at most this far from its point |
+| `max_foot_target_error_cm` | At the end of the run, every foot placed by a `foot_target` event is at most this far from its point; fails if none is placed at the end (a `weight` of 0 takes its foot off the list) |
 | `min_pose_offset_deg` | In the last frame some muscle's target was turned at least this far from the reference pose (`control.pose.target_offset_max_deg`): the pose of the tuning reached the solver |
 | `max_assist_force_share_mean` | The balance assist's commanded force over body weight, averaged over the settled frames, stayed at most this (`control.assist_load.force_share_mean`). The standing scenarios hold it to 0.0093, the owner's M3 bound. Active control only |
 | `max_steps` | At most this many steps while upright (`control.step_count`). Active control only |
@@ -517,7 +519,8 @@ scenarios).
 Five checks always run: no NaN, the body stays within 50 m of the origin, every frame used the fixed
 timestep, the solver's determinism mode is on (`deterministic_solver`: `p.Chaos.Solver.Deterministic`, set
 in `Config/DefaultEngine.ini`; without it a run on a busy machine can differ from the one before it), and
-every event found its body. With active control two more: that every joint of the physics
+every event was applied (one that cannot act fails the run: a console command the engine does not know, a prop or a clip
+that is not there, an event for active control on a passive body, an `at_bone` that names no body). With active control two more: that every joint of the physics
 asset got a muscle, and that no two bodies that may collide overlap in the spawn pose
 (`spawn_pose_clear_of_itself`: they would push each other apart from the first step, and the pose could not
 be held). With hands two more: that none of them was snapped to its target, and that none went through
@@ -565,7 +568,7 @@ the scene. Nothing is changed by it: a run gives the same hashes as before they 
 capture point lies ahead of the centre of mass by its horizontal velocity times sqrt(height / gravity), and
 is where the body would have to be supported to come to rest. While it is inside the support polygon the
 body can stop where it stands. The figures cover the frames after `settle_s` in which the body is upright
-(standing or flinching): the lowest and the mean margin of the centre of mass and of the capture point to
+(standing, flinching or staggering): the lowest and the mean margin of the centre of mass and of the capture point to
 the polygon's edge, how many frames the capture point was outside, how many feet stood, and
 `support_share_mean`, the floor's push on the two feet over the body's weight (1 when the feet carry it).
 
@@ -894,7 +897,8 @@ it is down and nearly still it lies and lets its muscles go.
   `min_recovery_steps`, `min_follow_steps`, `min_feet_travel_cm`, `max_feet_travel_cm`, `max_feet_apart_error_cm`,
   `max_feet_fore_aft_cm`, `max_support_knee_deg`.
 - The muscles of a falling body do work: folding the legs and putting the arms out costs 10 to 30 J, which
-  `max_energy_gain_j` counts. The falling scenarios allow 40 J; a standing or stepping body is still held to 1 J.
+  `max_energy_gain_j` counts. The falling scenarios allow 40 J. A body under control is watched only while it falls or lies, so on a standing,
+  stepping or rising body `max_energy_gain_j` checks nothing.
 
 The scenarios: `push_chest_80_steps` and `push_pelvis_80_side_steps` (a step forward, steps across),
 `stagger_rest_off_support` (crossed legs after steps across: a third step out of them),
