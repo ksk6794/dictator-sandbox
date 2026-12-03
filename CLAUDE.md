@@ -151,7 +151,9 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
 - **Tuning values live in `Config/Tuning`, not in code.** A new tunable number gets a name in its module's
   list (`VisitValues` in `SandboxBodyTuning.cpp` for the body, in `SandboxInteractionTuning.cpp` for hands
   and tools) and a value in the JSON file; no default in C++. A value missing from the files, or a name the
-  code does not know, is an error by design.
+  code does not know, is an error by design. A fixed design constant of the arithmetic (a tolerance, a probe's size, a
+  share that only says "down" or "within reach") is no tuning value: it stays in the code as a named `constexpr` with a
+  comment that says why it is fixed (decision 261), and gets a name in the files once someone needs to change it.
 - **The pawn does not know the character and the character does not know the pawn.** The character feels a
   hand through its own contact events (`USandboxBodyController::OnBodyHit`); the drag handle pulls whatever
   body was clicked. What needs the character itself (the calibrated impulse, the reset) the pawn only

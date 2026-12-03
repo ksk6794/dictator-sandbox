@@ -112,7 +112,7 @@ bool FSandboxScriptedTargetSource::ShiftPath(FName Effector, double StartS, cons
 		for (int32 PathIndex = Pair.Value.Num() - 1; PathIndex >= 0; --PathIndex)
 		{
 			FPath& Path = Pair.Value[PathIndex];
-			if (FMath::IsNearlyEqual(Path.StartS, StartS, 1.0e-6))
+			if (FMath::IsNearlyEqual(Path.StartS, StartS, TimeToleranceS))
 			{
 				for (int32 Index = 1; Index < Path.Keys.Num(); ++Index)
 				{

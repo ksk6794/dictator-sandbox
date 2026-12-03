@@ -942,7 +942,9 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 	{
 		bGripCounted = true;
 		++Stats.GripsOnBody;
-		Stats.LastGripped = LastTouchedFrame >= Frame - 3 ? LastTouched : NAME_None;
+		// What the closing hand touched in its last three frames is what it closed on (a fixed design constant, decision 261).
+		constexpr int64 GripTouchFrames = 3;
+		Stats.LastGripped = LastTouchedFrame >= Frame - GripTouchFrames ? LastTouched : NAME_None;
 	}
 	if (bPalmActive)
 	{
@@ -1258,7 +1260,10 @@ void USandboxEffectorComponent::OnHeldHit(UPrimitiveComponent* HitComponent, AAc
 	{
 		StrikeLeftS = Tuning.StrikeS;
 		StrikeShare = Share;
-		StrikeDirection = StepStartSpeedCmS > 50.0 ? StepStartVelocityCmS.GetSafeNormal() : PointVelocity.GetSafeNormal();
+		// The step's start velocity is the blow's way when it is a velocity at all, over half a metre a second (a fixed design constant,
+		// decision 261); below it the way is noise, and the point's own velocity is taken.
+		constexpr double WayFromStepCmS = 50.0;
+		StrikeDirection = StepStartSpeedCmS > WayFromStepCmS ? StepStartVelocityCmS.GetSafeNormal() : PointVelocity.GetSafeNormal();
 		StrikePoint = GetHandTransform().GetLocation();
 		bHeldBlow = true;
 	}

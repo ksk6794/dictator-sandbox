@@ -40,12 +40,15 @@ void FSandboxDesktopTargetSource::UpdateFoot(const FTransform& Anchor, const FSa
 		const FVector Sight = Foot.AskedPoint - Anchor.GetLocation();
 		FVector Along = FVector(Sight.X, Sight.Y, 0.0);
 		// Looking almost straight down or up there is no level way to look: along the line of sight then.
-		Along = Along.Size() > 0.2 * Sight.Size() ? Along.GetSafeNormal() : Sight.GetSafeNormal();
+		constexpr double LevelShare = 0.2;
+		Along = Along.Size() > LevelShare * Sight.Size() ? Along.GetSafeNormal() : Sight.GetSafeNormal();
 		if (Along.IsNearlyZero())
 		{
 			Along = (Foot.AskedPoint - Home).GetSafeNormal();
 		}
-		const double BackCm = FMath::Min(Tools.KickChamberCm, 0.8 * FVector::DotProduct(Sight, Along));
+		// Drawn back no further than most of the way to where it looks (fixed design constants, decision 261).
+		constexpr double ChamberShare = 0.8;
+		const double BackCm = FMath::Min(Tools.KickChamberCm, ChamberShare * FVector::DotProduct(Sight, Along));
 		Foot.Chamber = Home + (Foot.AskedPoint - Along * FMath::Max(BackCm, 0.0) - Home).GetClampedToMaxSize(Tools.KickReachCm);
 		Foot.Strike = Home + (Foot.AskedPoint + Along * Tools.KickThroughCm - Home).GetClampedToMaxSize(Tools.KickReachCm);
 		Foot.Phase = 0.0;

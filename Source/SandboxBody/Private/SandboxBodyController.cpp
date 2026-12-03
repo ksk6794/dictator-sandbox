@@ -4175,8 +4175,11 @@ bool USandboxBodyController::SurfaceUnderPelvis(double& OutZ) const
 	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
 	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
 	const FVector From = Pelvis->GetCOMPosition();
+	// Fixed design constants (decision 261): looked for well below any floor a body lies on, by a small sphere that finds a thin edge.
+	constexpr double LookDownCm = 250.0;
+	constexpr double ProbeRadiusCm = 3.0;
 	FHitResult Hit;
-	if (!GetWorld()->SweepSingleByObjectType(Hit, From, From - FVector(0.0, 0.0, 250.0), FQuat::Identity, Objects, FCollisionShape::MakeSphere(3.0), Query))
+	if (!GetWorld()->SweepSingleByObjectType(Hit, From, From - FVector(0.0, 0.0, LookDownCm), FQuat::Identity, Objects, FCollisionShape::MakeSphere(ProbeRadiusCm), Query))
 	{
 		return false;
 	}
@@ -6684,8 +6687,10 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 				}
 				// (balance.clip_lead_feet_own) Where the body's foot is as the clip sets it down, or as the body's touches while the clip's slows
 				// (clip_lead_touch_mps), and at the lead's start.
+				// (A foot that bears a fifth of the weight is down: a fixed design constant, decision 261.)
+				constexpr double BearingShare = 0.2;
 				const bool bTouched = Tuning.Balance.ClipLeadTouchMps > 0.0 && WeightN > 0.0 && SpeedMps < Tuning.Balance.ClipLeadTouchMps &&
-					Balance.FootForceN[Side] >= 0.2 * WeightN;
+					Balance.FootForceN[Side] >= BearingShare * WeightN;
 				const bool bHold = bPlanted || bTouched;
 				if (bHold && !ClipLead.bOwnHeld[Side])
 				{
@@ -10940,7 +10945,9 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 			}
 		}
 		const double LoadN = FootPushN[0] + FootPushN[1];
-		if (IsUpright() && LoadN > 0.2 * WeightN && (Tuning.Weight.InternalShare > 0.0 || Tuning.Weight.AnkleAsTorque > 0.5))
+		// Feet that bear a fifth of the weight between them stand on the floor (a fixed design constant, decision 261).
+		constexpr double StandingShare = 0.2;
+		if (IsUpright() && LoadN > StandingShare * WeightN && (Tuning.Weight.InternalShare > 0.0 || Tuning.Weight.AnkleAsTorque > 0.5))
 		{
 			FVector ForceN = FVector::ZeroVector;
 			FVector TorqueNm = FVector::ZeroVector;
@@ -11410,7 +11417,8 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 			const bool bOnCourse = MissCm <= 0.0;
 			const bool bComing = bOnCourse && ClosingCmS >= Look.ThreatSpeedMps * 100.0 && TimeS <= Look.ThreatTimeS;
 			// Once a threat, it stays one while it still closes in twice the time: a speed or a time on its threshold made one hand many threats.
-			const bool bStill = Track.bThreat && bOnCourse && ClosingCmS > 0.0 && TimeS <= 2.0 * Look.ThreatTimeS;
+			constexpr double KeptTimes = 2.0;
+			const bool bStill = Track.bThreat && bOnCourse && ClosingCmS > 0.0 && TimeS <= KeptTimes * Look.ThreatTimeS;
 			const bool bNear = Part.bHead && GapCm <= Look.ThreatNearCm;
 			if (bNoticed && (bComing || bStill || bNear) && (!bThreat || TimeS < Worst.TimeToContactS))
 			{
@@ -12473,7 +12481,9 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 				const FVector ShoulderAt = Shoulder->GetUnrealWorldTransform().GetLocation();
 				const double ReachCm = FVector::Dist(ShoulderAt, Forearm->GetUnrealWorldTransform().GetLocation()) +
 					FVector::Dist(Forearm->GetUnrealWorldTransform().GetLocation(), Hand->GetUnrealWorldTransform().GetLocation()) + Life.PalmAlongCm;
-				bUse[Side] = !IsArmHeld(Side) && !ArmCarries(Side) && FVector::Dist(ShoulderAt, Place) <= 0.95 * ReachCm;
+				// Within the arm's reach, short of the straight arm a palm cannot lie flat with (a fixed design constant, decision 261).
+				constexpr double ReachShare = 0.95;
+				bUse[Side] = !IsArmHeld(Side) && !ArmCarries(Side) && FVector::Dist(ShoulderAt, Place) <= ReachShare * ReachCm;
 				// A hand that could come but is still being let go by another hold (the face held after a knockdown) is waited
 				// for: the palms are laid together.
 				bWait = bWait || (bUse[Side] && !IsHandFree(Side));

@@ -66,7 +66,8 @@ bool FSandboxHandRig::Build(const TArray<FName>& InNames, const TArray<int32>& I
 	// Each joint's hinge: across its segment and the palm's normal (a positive turn brings the segment toward the palm), in its bone's frame.
 	// The thumb folds across the palm instead, toward a point 3 cm out of the palm in front of the middle finger's knuckle: bent toward the
 	// palm's normal alone it pointed at the other hand (the first pictures of 28 November).
-	const FVector ThumbGoal = RefMesh[Joints[2][0]].GetLocation() + PalmNormal * 3.0;
+	constexpr double ThumbGoalCm = 3.0;
+	const FVector ThumbGoal = RefMesh[Joints[2][0]].GetLocation() + PalmNormal * ThumbGoalCm;
 	for (int32 Finger = 0; Finger < 5; ++Finger)
 	{
 		for (int32 Joint = 0; Joint < 3; ++Joint)
