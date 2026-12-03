@@ -198,7 +198,7 @@ flowchart TD
   from outside takes authority away.
 - The world's old assist on an upright body (0.006 of body weight standing, an upright torque of up to 150 N·m in a stagger)
   stays until R4 replaces it with torques of the standing legs. It is the one recorded exception to the budget of 0, measured in
-  every run (`assist_force_share` by state), and R4 removes it. **Since decision 237 (2 December 2026) it stays:** without it the body
+  every run (`assist_force_share` by state), and R4 was to remove it. **Since decision 237 (2 December 2026) it stays:** without it the body
   cannot take its own step of half a metre (the eighth window), and the owner chose to keep it as a lasting part of the body, capped
   and measured, and to work on what the eye sees.
 
@@ -469,14 +469,14 @@ The order of the R parts themselves is by what the owner sees first. The parts o
 | --- | --- | --- |
 | R1 | The led get-up: the whole body under authority follows the clip at its pace. **On since 26 November; the only get-up since 27 November** (its switch `getup.carry` and the clip-following path taken out with R2's rest) | - |
 | R2 | The get-up from however the body lies: a matcher over the four stand clips and their mirrors (decision 39), a roll by the body's own muscles from a side (decision 50), the reference fitted to the surface and the floor, the blend from the lying pose. **Done on 27 November, its gate met** | R1 |
-| R3 | The fall as the references drive it. **Built behind switches at 0; not switched on** (decision 58) | The hand target (exists) |
+| R3 | The fall as the references drive it. **Built behind switches at 0; not switched on** (decision 58); its catch, head, palms and turn on as L5's landing since 30 November (decision 174), `fall.blend`, `aim`, `curl` and `sit` at 0 | The hand target (exists) |
 | R4 | The soft upright body: feed-forward weight, a person's springs, tone, reflex delays, the assist as leg torques; a new baseline and new tables | - |
 | R5 | Reactions from recorded people: the shoved, tackled and taken-down clips as targets after a hit, the hand to the struck place | R2's matcher, R4 |
 | R6 | Life on the floor: breath, settling, stirring, struggling when held | R2 |
 | R7 | Authority down: clips made feasible on this body offline, forces through the standing legs instead of the world | R1, R2 |
 | R8 | A learned controller: a spike that measures what Chaos can train, then go or no-go | R4 |
 | R9 | Variation by physics, and the gate: every table on three seeds, the headset session | All |
-| R10 | **Since the owner's decision 40 of 27 November 2026, after R3:** behaviours, protection and commands: the choice by priority (FR-40), the player told to the body, staying down and covered, a rise given up, a drag, the struggle by a seeded chance, the commands of a body on the floor. **Built to its gate on 28 November; on but the struggle** (decisions 67 to 74) | R2, R3, N5's perception (exists) |
+| R10 | **Since the owner's decision 40 of 27 November 2026, after R3:** behaviours, protection and commands: the choice by priority (FR-40), the player told to the body, staying down and covered, a rise given up, a drag, the struggle by a seeded chance, the commands of a body on the floor. **Built to its gate on 28 November; on** (decisions 67 to 74; the struggle since 29 November, decision 72 (e)) | R2, R3, N5's perception (exists) |
 
 ### R1. The led get-up (built and switched on on 26 November)
 
@@ -629,7 +629,7 @@ One part, one new baseline, because every table moves with it.
   and a seen punch moves the chest as far as an unseen one).
 - **The fall decided by a pose** (decision 11; **built and on since 29 November, R4's step 1, `thresholds.fall_tilt_by_pose` 0.2**,
   decision 11's row): the pelvis's tilt that makes an upright body Falling
-  (`thresholds.fall_tilt_deg`, 35) is measured against the stance, so a pose the body is asked for crosses it. A punch into the
+  (`thresholds.fall_tilt_deg`, 35 then, 30 since FR-67) is measured against the stance, so a pose the body is asked for crosses it. A punch into the
   belly doubles the body over, the pelvis tilts 36.9 degrees, and it falls; at 45 the same punch is stepped off and the body
   stands (`docs/testing.md`, checks after the audit; videos `Saved\Films\belly_punch_side`, `belly_punch_side_tilt45`). The tilt is
   judged against the pose asked of the muscles; every scenario that doubles over (`strike_punch_belly_falls`, `strike_punch_torso`,
@@ -802,7 +802,7 @@ FR-40 brought forward and made a Must, built for these behaviours and the ones t
 
 **Built to its gate on 28 November 2026; its automatic part met** (C33, C34 and C39; C35 only with the struggle on). On in the
 files: `behaviour.fear`, `stay_down`, `protect`, `commands` (decision 67), `give_hand` (71), `protect_held_leg` (73),
-`command_cover_react` (74); at 0: `behaviour.struggle` (decision 72, the owner's). The steps as built: 1, the player told to the body
+`command_cover_react` (74); `behaviour.struggle` at 0 then, on since 29 November (decision 72 (e)). The steps as built: 1, the player told to the body
 (a scenario's `viewer`, the session's head and capsule, a hand's grip, the head in recordings); 2, chance with a seed
 (`FSandboxChance`); 3, the arbiter of limbs (`FSandboxLimbClaims`, decision 70); 4, fear; 5, staying down and lowering
 (`poses.protect_head`; decisions 59 to 62); 6, the struck place covered (decision 65); 7, the struggle (decision 72); 8, the commands
@@ -934,12 +934,12 @@ for every part; what the owner said is not.
 | --- | --- | --- | --- | --- |
 | L1 | A body that lies breathes | C51 | - | **Done on 29 November:** on (decision 110), on the chest by a pose of its own (decision 111) |
 | L2 | A push into the chest is stepped off, the other foot follows, the body stays where it went and gathers its stance after any stumble; no dance of the legs | C45, C46; C8 to C10 | - | **Built and on since 29 November (night):** the owner's yes on the films of the chest and the face (decision 113), switched on under the owner's delegation (decision 114), baseline `l2_legs`; eight films wait for the owner's look; the delays (step 8) tried and left at 0, with a film of their own |
-| L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor. **Begun on 29 November (night), nothing on:** the palm on a surface built behind `behaviour.palm_hold` for the head, the back of the head, the belly and the groin of a body that stays up; six films wait for the owner; it needs flat hands, a change of the body that is the owner's to decide; the floor and the knockdown not yet |
+| L3 | The hand of the blow's side takes hold of the struck place and its palm lies on it for 2 to 3 s: the face, the back of the head, the belly, the groin; the same on the floor; the face held after a knockdown | C41 to C44 | L2's baseline | Medium; it builds the placement of an arm that L5 and L7 use, and its floor step carries L4's half on the floor. **Begun on 29 November (night), nothing on:** the palm on a surface built behind `behaviour.palm_hold` for the head, the back of the head, the belly and the groin of a body that stays up; six films wait for the owner; it needs flat hands, a change of the body that is the owner's to decide; the floor and the knockdown not yet. **Done: on since 30 November** (decision 170: `palm_hold`, `palm_hold_behind`, `cover_palms`, `cover_head_palms`, `knockdown_face` at 1) |
 | L4 | A struck part moves with the blow while the body lies, covers itself or gets up | C47 | L3's covers and its kicks at a lying body. Built in two halves (the owner's choice of 29 November, afternoon): on the floor inside L3's floor step, while getting up with L6 | Small |
 | L5 | Falling forward or to a side, the body lands on both hands, turned to the floor | C48, bounded by C14 to C17 | L2 (when balance is lost), L3 (the placement) | Large. **On since 30 November (night), under the delegation (decision 174):** decision 143's trials with the falls backward and the knockdown left as they are; C15 to C17 within, C14 100% by hand and 71% by blows; to a side the second hand comes with the trunk, not before it; the tabletop and a body over it not done. **Taken by the owner on 1 December (decision 183)**, the body that braces on a wall too (184: its quick arm swing in the recovery to go); a hand aimed at the tabletop or the wall on (191) |
 | L6 | A get-up begins without a jerk | C49, bounded by R2's gate | - (the jerk after a leg's cover is the roll's start, taken here); it carries L4's half while getting up, which changes the same get-up | Medium. **On since 30 November (night), under the delegation (decisions 175, 177):** the gathering over 1.2 s, and no roll for a body within 30 degrees of its back or front; the jerk about halved; the roll's own pose and L4's half while getting up built at 0; and on 1 December (night) an upright body on one foot at its clip's end has stood and one its carry lifts is not taken for one held up (decisions 181, 182: the stand 150 of 150, 147 at the first attempt). **Taken by the owner on 1 December (decisions 183, 186)**; open: a sway after standing by the chair, knees and a foot that move in a body only to stand, the roll's start (186, 189: the smaller roll pose not taken); L4's half while getting up on (190); FR-63's get-up from the table turned back (185: it has to lean on the tabletop with its hands) |
-| L7 | A hand at the face is guarded against, and it reads as a guard | C50, C36, C11 to C13 | L3 | Medium. Both forearms before the face were on for the session that sees under the delegation (decision 176) and **turned back by the owner's no on 1 December (decision 187)**: "it reaches its fingers forward"; to be made again as a guard graded by the threat's distance: ready, raised near the chest, at about 50 cm; the forearms before the face with loose half-closed hands when the fist is near. Whether the perception goes on in the files is the owner's |
-| L8 | The gate: the headset, every table (the stand on three seeds), the documents | All | All | - |
+| L7 | A hand at the face is guarded against, and it reads as a guard | C50, C36, C11 to C13 | L3 | Medium. Both forearms before the face were on for the session that sees under the delegation (decision 176) and **turned back by the owner's no on 1 December (decision 187)**: "it reaches its fingers forward"; to be made again as a guard graded by the threat's distance: ready, raised near the chest, at about 50 cm; the forearms before the face with loose half-closed hands when the fist is near. Whether the perception goes on in the files is the owner's. **Done:** the graded guard built and on (`perception.guard_graded` 1, decision 215), in a session with `-Perception` |
+| L8 | The gate: the headset, every table (the stand on three seeds), the documents | All | All | **Done:** the owner's session in the headset on 1 December (decision 193) |
 
 **Why this order.** L1 costs a switch and shows at once. L2 changes when the body steps, and with that every table and every
 baseline, so it comes before anything measured on them; what it leaves is the base of L3 to L7. L3 builds one way to lay a palm on
