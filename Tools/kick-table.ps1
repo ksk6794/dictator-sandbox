@@ -45,6 +45,11 @@ $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $speedList = @($Speeds.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) } | Sort-Object)
 $heightList = @($Heights.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) })
 $wayList = @($Ways.Split(',') | ForEach-Object { $_.Trim() })
+# A run is named by its height in whole cm and its speed in tenths of m/s: two values that round to the same would be one run.
+$named = @($speedList | ForEach-Object { '{0:00}' -f ($_ * 10) })
+if (@($named | Select-Object -Unique).Count -ne $named.Count) { Write-Output 'SWEEP TABLE ERROR: the speeds have to differ by 0.1 m/s or more (a run is named by it)'; exit 2 }
+$named = @($heightList | ForEach-Object { '{0:00}' -f $_ })
+if (@($named | Select-Object -Unique).Count -ne $named.Count) { Write-Output 'SWEEP TABLE ERROR: the heights have to round to different whole cm (a run is named by it)'; exit 2 }
 $base = Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')
 $kickAt = 3.0
 $leg = @(12.0, 0.0)

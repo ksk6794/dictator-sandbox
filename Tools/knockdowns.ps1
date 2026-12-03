@@ -65,6 +65,9 @@ New-Item -ItemType Directory -Force $scenarioDir | Out-Null
 
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $impulseList = @($Impulses.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) } | Sort-Object)
+# A run is named by its impulse in whole N*s: two impulses that round to the same would be one run.
+$named = @($impulseList | ForEach-Object { '{0:000}' -f $_ })
+if (@($named | Select-Object -Unique).Count -ne $named.Count) { Write-Output 'KNOCKDOWNS ERROR: the impulses have to round to different whole N*s (a run is named by it)'; exit 2 }
 $bodyList = @($Bodies.Split(',') | ForEach-Object { $_.Trim() })
 $base = Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')
 $hitTime = 3.0

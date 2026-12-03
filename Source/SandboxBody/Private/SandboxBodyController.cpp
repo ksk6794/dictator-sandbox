@@ -1969,11 +1969,13 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 	// (A chain is the asker's to set again after this: ChainClipPose.)
 	ClipChain = FClipChain();
 	const double BeforeTimeS = ClipHold.TimeS;
-	const FSandboxClipPose* BeforeClip = IsClipLed() ? Clips.Find(Before.Path) : nullptr;
+	const bool bBeforeLed = IsClipLed();
 	if (!HoldClip(ClipPath, TimeS, Rate, OutError))
 	{
 		return false;
 	}
+	// Found after the hold: a clip read for the first time is added to the map, which may move every clip in it.
+	const FSandboxClipPose* BeforeClip = bBeforeLed ? Clips.Find(Before.Path) : nullptr;
 	ClipHold.bOutside = true;
 	ClipLead = FClipLead();
 	FTransform BeforePelvis;

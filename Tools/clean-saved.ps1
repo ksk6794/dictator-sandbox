@@ -79,7 +79,12 @@ if ($DryRun) {
 $failed = New-Object System.Collections.Generic.List[string]
 foreach ($target in $targets) {
     # rd is several times faster than Remove-Item on folders of tens of thousands of small files.
-    if ($target.PSIsContainer) { cmd /c rd /s /q "`"$($target.FullName)`"" 2>$null | Out-Null }
+    # rd's complaint of a file in use is an error record under common.ps1's Stop; what stays is counted below instead.
+    if ($target.PSIsContainer) {
+        $ErrorActionPreference = 'Continue'
+        cmd /c rd /s /q "`"$($target.FullName)`"" 2>$null | Out-Null
+        $ErrorActionPreference = 'Stop'
+    }
     else { Remove-Item -LiteralPath $target.FullName -Force -ErrorAction SilentlyContinue }
     if (Test-Path -LiteralPath $target.FullName) { $failed.Add($target.FullName.Substring($saved.Length + 1)) }
 }

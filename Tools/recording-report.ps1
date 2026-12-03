@@ -27,7 +27,10 @@ if ($dirs.Count -eq 0) {
     Write-Output "RECORDING REPORT ERROR: no recording under $recordingsRoot matches '$Name'"
     exit 2
 }
-if (-not $Out) { $Out = Join-Path $RepoRoot ("Saved\Reports\" + ($Name -replace '[^A-Za-z0-9_\-]', '')) }
+# A name of wildcards alone ("*") would leave the folder of every report, which is emptied below.
+$leaf = $Name -replace '[^A-Za-z0-9_\-]', ''
+if (-not $leaf) { $leaf = 'all' }
+if (-not $Out) { $Out = Join-Path $RepoRoot ("Saved\Reports\" + $leaf) }
 $Out = [System.IO.Path]::GetFullPath($Out)
 if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
 New-Item -ItemType Directory -Force $Out | Out-Null

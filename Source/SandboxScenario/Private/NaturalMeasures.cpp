@@ -3,6 +3,7 @@
 #include "Chaos/PBDCollisionConstraints.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Dom/JsonValue.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "PBDRigidsSolver.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
@@ -687,16 +688,16 @@ void FNaturalMeasures::EndSwayStretch()
 
 namespace
 {
-	/** The databases this process has read, by file and by the joints they were read for. */
+	/** The databases this process has read, by file, by the mesh whose bones they index and by the joints they were read for. */
 	TMap<FString, TSharedPtr<const FSandboxPosePrior>>& PriorCache()
 	{
 		static TMap<FString, TSharedPtr<const FSandboxPosePrior>> Databases;
 		return Databases;
 	}
 
-	FString PriorKey(const FString& File, const TArray<TPair<FName, FName>>& Joints)
+	FString PriorKey(const FString& File, const USkeletalMeshComponent* Mesh, const TArray<TPair<FName, FName>>& Joints)
 	{
-		FString Key = File;
+		FString Key = File + TEXT("|") + (Mesh && Mesh->GetSkeletalMeshAsset() ? Mesh->GetSkeletalMeshAsset()->GetPathName() : FString());
 		for (const TPair<FName, FName>& Joint : Joints)
 		{
 			Key += TEXT("|") + Joint.Key.ToString();
@@ -727,7 +728,7 @@ bool FNaturalMeasures::BuildPrior(USandboxBodyController& Controller, const USke
 	{
 		return false;
 	}
-	PriorCache().Remove(PriorKey(File, Joints));
+	PriorCache().Remove(PriorKey(File, Mesh, Joints));
 	UE_LOG(LogSandbox, Display, TEXT("Pose database: %d poses of %d clips, stamp %08x, written to %s"), Database.Num(), Database.NumClips(), Database.GetStamp(), *File);
 	return true;
 }
@@ -737,7 +738,7 @@ bool FNaturalMeasures::UsePrior(const USandboxBodyController& Controller, const 
 	// Read once a process: the runs of a queue ask for the same one.
 	TArray<TPair<FName, FName>> Joints;
 	Controller.GetMuscleJoints(Joints);
-	const FString Key = PriorKey(File, Joints);
+	const FString Key = PriorKey(File, Mesh, Joints);
 	if (const TSharedPtr<const FSandboxPosePrior>* Known = PriorCache().Find(Key))
 	{
 		Prior = *Known;

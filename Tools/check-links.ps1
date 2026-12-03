@@ -400,7 +400,8 @@ try {
     foreach ($rel in $files) {
         $full = Join-Path $RepoRoot $rel
         $structure = & $getStructure $full
-        $lines = Join-OpenSpans ([System.IO.File]::ReadAllLines($full)) $structure.Code
+        # @(): a document of one line comes back as a string, which would be indexed by its characters.
+        $lines = @(Join-OpenSpans ([System.IO.File]::ReadAllLines($full)) $structure.Code)
         $dir = Split-Path -Parent $full
         $archive = $rel -match '^docs\\recon\\'
         $removed = @()
