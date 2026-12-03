@@ -71,7 +71,7 @@
     "max_joint_stretch_cm": 2.0,
     "max_joint_speed_rads": 30,
     "max_effector_penetration_cm": 1,
-    "min_struck_displacement_cm": 10,
+    "min_struck_displacement_cm": 28,
     "hit_events": 1,
     "double_overs": 0
   }

@@ -70,6 +70,6 @@
     "end_state": "standing",
     "min_get_ups": 1,
     "max_joint_stretch_cm": 2.0,
-    "max_prop_speed_mps": 3
+    "max_prop_speed_mps": 0.2
   }
 }

@@ -155,8 +155,8 @@
     "effector_grab_overloads": 0,
     "max_grab_force_n": 330,
     "max_grab_stretch_cm": 3.0,
-    "max_prop_travel_cm": 5,
-    "max_prop_speed_mps": 1,
+    "max_prop_travel_cm": 1,
+    "max_prop_speed_mps": 0.2,
     "grab_events": 0
   }
 }

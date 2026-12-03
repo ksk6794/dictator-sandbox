@@ -20,7 +20,7 @@
   "expect": {
     "state_sequence": "standing>flinch>standing",
     "fell": false,
-    "max_pelvis_drift_cm": 5.0,
+    "max_pelvis_drift_cm": 2,
     "max_joint_stretch_cm": 2.0,
     "max_joint_speed_rads": 30.0
   }

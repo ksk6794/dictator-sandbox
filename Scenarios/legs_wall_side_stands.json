@@ -36,7 +36,7 @@
   "expect": {
     "fell": false,
     "end_state": "standing",
-    "max_stance_error_cm": 8.0,
+    "max_stance_error_cm": 1.8,
     "max_energy_gain_j": 5.0,
     "max_joint_stretch_cm": 2.0,
     "max_recovery_steps": 5,

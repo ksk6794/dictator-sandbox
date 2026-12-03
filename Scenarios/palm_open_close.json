@@ -109,12 +109,12 @@
     "effector_shape_changes": 2,
     "fell": true,
     "min_effector_impact_speed_mps": 6.0,
-    "min_effector_impulse_ns": 10,
+    "min_effector_impulse_ns": 56,
     "max_joint_stretch_cm": 2.0,
     "max_effector_penetration_cm": 1,
     "effector_grips_on_body": 0,
     "end_state": "lying",
-    "max_steps": 6,
+    "max_steps": 3,
     "effector_strikes": 1
   }
 }

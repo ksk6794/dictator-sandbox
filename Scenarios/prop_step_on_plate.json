@@ -68,7 +68,7 @@
     "fell": false,
     "end_state": "standing",
     "max_recovery_steps": 4,
-    "max_prop_travel_cm": 5,
+    "max_prop_travel_cm": 1,
     "max_joint_stretch_cm": 2.0
   }
 }

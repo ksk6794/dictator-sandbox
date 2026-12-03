@@ -26,7 +26,7 @@
     "tuning_changes": 1,
     "fell": false,
     "end_state": "standing",
-    "max_stance_error_cm": 8.0,
+    "max_stance_error_cm": 2.2,
     "max_joint_stretch_cm": 2.0,
     "max_joint_speed_rads": 30.0
   }

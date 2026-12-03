@@ -132,7 +132,7 @@
     "fell": true,
     "end_state": "standing",
     "min_get_ups": 1,
-    "min_effector_impulse_ns": 100,
+    "min_effector_impulse_ns": 910,
     "max_effector_force_n": 1500,
     "max_joint_stretch_cm": 2.0,
     "max_joint_limit_violation_deg": 10

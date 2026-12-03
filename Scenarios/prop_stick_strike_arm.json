@@ -218,7 +218,7 @@
     "max_grab_stretch_cm": 3.0,
     "min_prop_travel_cm": 150,
     "max_prop_speed_mps": 10,
-    "min_felt_impulse_ns": 1.5,
+    "min_felt_impulse_ns": 9,
     "max_body_penetration_cm": 2.0,
     "max_joint_stretch_cm": 2.0,
     "grab_events": 0,

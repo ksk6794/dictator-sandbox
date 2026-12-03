@@ -26,7 +26,7 @@
     "max_self_penetration_cm": 0.5,
     "fell": false,
     "state_sequence": "standing",
-    "max_pelvis_drift_cm": 5.0,
+    "max_pelvis_drift_cm": 1.8,
     "min_head_height_cm": 150.0,
     "max_joint_stretch_cm": 2.0,
     "max_joint_limit_violation_deg": 1.0,
