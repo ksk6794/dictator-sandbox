@@ -7,7 +7,11 @@ taken as it is: of its colour, the ratio of each texel to the colour around it (
 fine_sigma_tx, fine_share of it; blotches and redness finer than mid_sigma_tx, mid_share of it; of each band's hue, apart from
 its lightness, the *_chroma_share), multiplied into the face's colour; of its
 normal, what is finer than normal_sigma_tx, added to the face's (a whiteout blend), whose own slopes are first made
-face_normal_gain times as steep (the photo's wrinkles are deeper). Where the two do not match (the ears, the
+face_normal_gain times as steep (the photo's wrinkles are deeper). Before that, a piece of relief the delivery has and the
+photos do not is taken out of the face's normal (spec "normal_smooth", each a "polygon" of [u, v] corners in the texture's
+units, v down): inside it the slopes coarser than keep_finer_tx are replaced by a membrane stretched from the polygon's edge
+(Laplace's equation, the edge's values held), and what is finer (pores, the thin ends of wrinkles) stays; every texel outside
+the polygon keeps its value to the bit. Where the two do not match (the ears, the
 nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
 Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
 the bake when it has one, detail.json, and preview crops."""
@@ -18,8 +22,9 @@ import shutil
 import sys
 
 import numpy as np
-from PIL import Image
-from scipy import ndimage
+from PIL import Image, ImageDraw
+from scipy import ndimage, sparse
+from scipy.sparse.linalg import splu
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -52,6 +57,42 @@ def keep_out_mask(size, ellipses, feather_tx):
         d = np.sqrt(((u - cu) / ru) ** 2 + ((v - cv) / rv) ** 2)
         inside = np.maximum(inside, (d <= 1.0).astype(np.float32))
     return 1.0 - np.clip(ndimage.gaussian_filter(inside, feather_tx), 0.0, 1.0) if feather_tx > 0 else 1.0 - inside
+
+
+def polygon_mask(size, polygon):
+    """True inside a polygon of [u, v] corners (0 to 1, v down)."""
+    image = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(image).polygon([(u * size, v * size) for u, v in polygon], fill=255)
+    return np.asarray(image) > 0
+
+
+def smooth_patch(xy, inside, keep_finer_tx):
+    """The slopes inside a patch without what is coarser than keep_finer_tx: that part is replaced by a membrane stretched
+    from the patch's edge (Laplace's equation, the smoothed slopes just outside held), the finer part stays as it is.
+    Returns the new slopes and the root mean square of the coarse part inside, before and after."""
+    base = blur(xy, keep_finer_tx)
+    ys, xs = np.nonzero(inside)
+    if ys.min() < 1 or xs.min() < 1 or ys.max() > inside.shape[0] - 2 or xs.max() > inside.shape[1] - 2:
+        raise SystemExit("HEAD DETAIL ERROR: a normal_smooth polygon reaches the texture's border")
+    count = len(ys)
+    index = np.full(inside.shape, -1, dtype=np.int64)
+    index[ys, xs] = np.arange(count)
+    own = np.arange(count)
+    rows, cols, values = [own], [own], [np.full(count, 4.0)]
+    held = np.zeros((count, xy.shape[-1]), dtype=np.float64)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        other = index[ys + dy, xs + dx]
+        inner = other >= 0
+        rows.append(own[inner])
+        cols.append(other[inner])
+        values.append(np.full(int(inner.sum()), -1.0))
+        held[~inner] += base[ys[~inner] + dy, xs[~inner] + dx]
+    solve = splu(sparse.csc_matrix((np.concatenate(values), (np.concatenate(rows), np.concatenate(cols))), shape=(count, count)))
+    fill = np.stack([solve.solve(held[:, i]) for i in range(xy.shape[-1])], -1)
+    out = xy.copy()
+    out[ys, xs] = (fill + (xy - base)[ys, xs]).astype(xy.dtype)
+    rms = lambda a: round(float(np.sqrt(((a - a.mean(0)) ** 2).sum(-1).mean())), 4)
+    return out, rms(base[ys, xs]), rms(fill)
 
 
 def main(spec_path):
@@ -88,9 +129,17 @@ def main(spec_path):
     fn = load_rgb(path(spec["face_n"]), size) * 2.0 - 1.0
     mn = load_rgb(path(spec["mh_n"]), size) * 2.0 - 1.0
     mn_xy = mn[..., :2] - blur(mn[..., :2], spec["normal_sigma_tx"])
+    # Relief the delivery has and the photos do not, taken out of the face's own slopes before anything is laid on them.
+    face_xy = fn[..., :2]
+    report["normal_smooth"] = []
+    for patch in spec.get("normal_smooth", []):
+        inside = polygon_mask(size, patch["polygon"])
+        face_xy, before, after = smooth_patch(face_xy, inside, patch["keep_finer_tx"])
+        report["normal_smooth"].append({"name": patch["name"], "texels": int(inside.sum()),
+                                        "coarse_slope_rms_before": before, "coarse_slope_rms_after": after})
     k = spec["normal_share"] * mask[..., None]
     # The face's own relief (its wrinkles and folds) deepened by face_normal_gain, then the MetaHuman's fine detail on it.
-    xy = spec["face_normal_gain"] * fn[..., :2] + k * mn_xy
+    xy = spec["face_normal_gain"] * face_xy + k * mn_xy
     z = np.sqrt(np.clip(1.0 - np.clip((xy ** 2).sum(-1), 0.0, 0.999), 0.0, 1.0))
     n = np.concatenate([xy, z[..., None]], -1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True)

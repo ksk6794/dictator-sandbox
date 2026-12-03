@@ -12599,6 +12599,26 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   3110 cut at the hairline), its edge over and behind the ear gone with it. The suite 330 of 331 with every hash of
   `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
   `Saved\Backups\headimport_ears_back`. Pictures (local only): `Saved\Films\likeness3_ears_back`.
+- **Step 4, the left temple's ridges out of the normal map** (3 December 2026, decision 283). Both temples filmed close
+  from 25, 50 and 75 degrees (`Saved\Tools\likeness\temple_films.py`, the right one mirrored beside the left): two or three
+  upright lines on the left between the forehead's edge and the hairline, none on the right. Where they sit, by the two
+  temples cut out of the textures in UV space (`Saved\Tools\likeness\temple_look.py`; the wrap's UVs written out of Blender
+  by `dump_uv.py`): nothing in the colour; in the normal map an arch of two upright ridges, u 0.635 to 0.70 and v 0.15 to
+  0.285 of the 4096 map (about 2 cm by 4 cm on the head), already in the first bake of the delivery's relief
+  (`work\bake`), and steeper by decision 278's gain of 1.4; the mesh's edges there are 3 mm and hold none of it. The right
+  temple's map has a slanted trace of the same, far weaker, that no picture shows: left alone. The photo of the forehead
+  has both temples smooth. `Tools\python\head_detail.py` now takes such a piece out before the gain and the MetaHuman's
+  detail (the spec's `normal_smooth`: a polygon of the texture and `keep_finer_tx`): the slopes smoothed over 6 texels are
+  replaced inside the polygon by the solution of Laplace's equation with the smoothed slopes just outside held (a sparse
+  solve of 200437 unknowns, a few seconds), and the part finer than 6 texels (pores, the thin ends of the forehead's
+  wrinkles that reach the polygon's inner edge) is put back; the coarse slopes' spread inside went from 0.135 to 0.030.
+  Held to: `T_Face_BC.png` and `T_Body_BC.png` the same bytes as before, 197122 texels of `T_Face_N.png` changed, none
+  outside the polygon. No new shape: `metahuman-head.ps1 -Steps skin`, `metahuman.ps1 -Steps build -Quality HIGH`,
+  `-ColorOnly`, both `hair-style.ps1` (3 minutes 30 s; the hair came out with the same 81515 strands). In the pictures
+  the lines are gone from all three angles; the forehead from the front and the right temple differ by nothing over 40 of
+  255 in any pixel. The suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of
+  15. The map before it is `work\bake_detail_before_temple`; `Content/HeadImport` copied to
+  `Saved\Backups\headimport_temple`. Pictures (local only): `Saved\Films\likeness4_temple`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
