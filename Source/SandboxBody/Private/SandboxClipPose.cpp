@@ -7,6 +7,16 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 
+namespace
+{
+	// A track's transform between two keys: the turn slerped, the place lerped.
+	FTransform SampleTrack(const TArray<FTransform>& Track, int32 From, int32 To, double Alpha)
+	{
+		return FTransform(FQuat::Slerp(Track[From].GetRotation(), Track[To].GetRotation(), Alpha).GetNormalized(),
+			FMath::Lerp(Track[From].GetLocation(), Track[To].GetLocation(), Alpha));
+	}
+}
+
 FVector FSandboxClipPose::MirrorPoint(const FVector& Point, int32 Axis)
 {
 	FVector Result = Point;
@@ -61,7 +71,6 @@ bool FSandboxClipPose::Load(const UAnimSequence* Sequence, const USkeletalMeshCo
 {
 	Joints.Reset();
 	Fits.Reset();
-	Pelvis.Reset();
 	BodyBones.Reset();
 	BodyTracks.Reset();
 	ReachedTracks.Reset();
@@ -309,10 +318,6 @@ bool FSandboxClipPose::Load(const UAnimSequence* Sequence, const USkeletalMeshCo
 		return bMirror ? MirrorTurn(Space[Body.SourceBoneMirror].GetRotation(), Body.SourceMirrorReference, Body.SourceReference, MirrorNormal)
 			: Space[Body.SourceBone].GetRotation();
 	};
-	const auto SourcePlace = [&](const FBody& Body)
-	{
-		return bMirror ? MirrorPoint(Space[Body.SourceBoneMirror].GetLocation(), MirrorNormal) : Space[Body.SourceBone].GetLocation();
-	};
 	const auto SelfPlace = [&](const FBody& Body)
 	{
 		return bMirror ? MirrorPoint(Space[Body.SourceSelfMirror].GetLocation(), MirrorNormal) : Space[Body.SourceSelf].GetLocation();
@@ -326,7 +331,6 @@ bool FSandboxClipPose::Load(const UAnimSequence* Sequence, const USkeletalMeshCo
 		Joints[Index].Reference = Target.GetRefBonePose()[Body.TargetBone].GetRotation();
 		Joints[Index].Rotations.Reserve(Keys);
 	}
-	Pelvis.Reserve(Keys);
 	BodyTracks.SetNum(Bodies.Num());
 	ReachedTracks.SetNum(Bodies.Num());
 	TArray<FQuat> InRanges;
@@ -350,7 +354,6 @@ bool FSandboxClipPose::Load(const UAnimSequence* Sequence, const USkeletalMeshCo
 			const FBody& Body = Bodies[Index];
 			Orientation[Index] = Carry(SourceRotation(Body), Body.SourceReference, Body.Align, Body.TargetReference);
 		}
-		Pelvis.Add(FTransform(Orientation[0], SourcePlace(Bodies[0]) * Scale));
 		for (int32 Index = 0; Index < Bodies.Num(); ++Index)
 		{
 			BodyTracks[Index].Add(FTransform(Orientation[Index], SelfPlace(Bodies[Index]) * Scale));
@@ -441,9 +444,7 @@ bool FSandboxClipPose::BodyAt(FName Bone, double TimeS, FTransform& OutTransform
 	int32 From, To;
 	double Alpha;
 	Locate(TimeS, From, To, Alpha);
-	const TArray<FTransform>& Track = BodyTracks[Index];
-	OutTransform = FTransform(FQuat::Slerp(Track[From].GetRotation(), Track[To].GetRotation(), Alpha).GetNormalized(),
-		FMath::Lerp(Track[From].GetLocation(), Track[To].GetLocation(), Alpha));
+	OutTransform = SampleTrack(BodyTracks[Index], From, To, Alpha);
 	return true;
 }
 
@@ -457,9 +458,7 @@ bool FSandboxClipPose::ReachedBodyAt(FName Bone, double TimeS, FTransform& OutTr
 	int32 From, To;
 	double Alpha;
 	Locate(TimeS, From, To, Alpha);
-	const TArray<FTransform>& Track = ReachedTracks[Index];
-	OutTransform = FTransform(FQuat::Slerp(Track[From].GetRotation(), Track[To].GetRotation(), Alpha).GetNormalized(),
-		FMath::Lerp(Track[From].GetLocation(), Track[To].GetLocation(), Alpha));
+	OutTransform = SampleTrack(ReachedTracks[Index], From, To, Alpha);
 	return true;
 }
 
@@ -472,6 +471,6 @@ FTransform FSandboxClipPose::PelvisAt(double TimeS) const
 	int32 From, To;
 	double Alpha;
 	Locate(TimeS, From, To, Alpha);
-	return FTransform(FQuat::Slerp(Pelvis[From].GetRotation(), Pelvis[To].GetRotation(), Alpha).GetNormalized(),
-		FMath::Lerp(Pelvis[From].GetLocation(), Pelvis[To].GetLocation(), Alpha));
+	// The pelvis is the first body (its track is the clip's pelvis bone's, carried as it is).
+	return SampleTrack(BodyTracks[0], From, To, Alpha);
 }

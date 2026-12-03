@@ -7,6 +7,10 @@
 
 namespace
 {
+	// A leg counts as straight while the sine of its bend is at most this, as bent from the second on; blended in between.
+	constexpr double KneeStraightSine = 0.05;
+	constexpr double KneeBentSine = 0.15;
+
 	FQuat Blend(const FSandboxPosedBone& Bone, double Weight)
 	{
 		// The ends exactly, so that a finished blend leaves the very rotation it was given.
@@ -171,20 +175,16 @@ bool FSandboxAnimInstanceProxy::Evaluate(FPoseContext& Output)
 			Output.Pose[Index].SetRotation(LayerWeight >= 1.0 ? Bone.Rotation : FQuat::Slerp(Output.Pose[Index].GetRotation(), Bone.Rotation, LayerWeight).GetNormalized());
 		}
 	}
-	for (const FSandboxPoseTurn& Turn : Turns)
+	// Turns added on top, the body's and then the fingers'.
+	for (const TArray<FSandboxPoseTurn>* Added : { &Turns, &FingerTurns })
 	{
-		const FCompactPoseBoneIndex Index = Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(Turn.MeshBoneIndex));
-		if (Index != INDEX_NONE)
+		for (const FSandboxPoseTurn& Turn : *Added)
 		{
-			Output.Pose[Index].SetRotation((Output.Pose[Index].GetRotation() * Turn.Turn).GetNormalized());
-		}
-	}
-	for (const FSandboxPoseTurn& Turn : FingerTurns)
-	{
-		const FCompactPoseBoneIndex Index = Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(Turn.MeshBoneIndex));
-		if (Index != INDEX_NONE)
-		{
-			Output.Pose[Index].SetRotation((Output.Pose[Index].GetRotation() * Turn.Turn).GetNormalized());
+			const FCompactPoseBoneIndex Index = Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(Turn.MeshBoneIndex));
+			if (Index != INDEX_NONE)
+			{
+				Output.Pose[Index].SetRotation((Output.Pose[Index].GetRotation() * Turn.Turn).GetNormalized());
+			}
 		}
 	}
 	if (Limbs.Num() > 0)
@@ -294,15 +294,13 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 				const FVector Along = Upper.GetSafeNormal();
 				const FVector Straight = (Fallback - Along * (Fallback | Along)).GetSafeNormal();
 				const double Sine = Across.Size() / FMath::Max(Upper.Size() * Lower.Size(), UE_SMALL_NUMBER);
-				constexpr double StraightSine = 0.05;
-				constexpr double BentSine = 0.15;
-				if (Sine <= StraightSine)
+				if (Sine <= KneeStraightSine)
 				{
 					return Straight;
 				}
 				FVector Axis = Across.GetSafeNormal();
 				Axis = (Axis | Fallback) >= 0.0 ? Axis : -Axis;
-				const double Bent = FMath::SmoothStep(StraightSine, BentSine, Sine);
+				const double Bent = FMath::SmoothStep(KneeStraightSine, KneeBentSine, Sine);
 				return Bent >= 1.0 ? Axis : (Straight * (1.0 - Bent) + Axis * Bent).GetSafeNormal();
 			};
 			const auto Basis = [](const FVector& Along, const FVector& Hinge)
@@ -333,9 +331,7 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 				const FVector Lower = EndBefore - KneeBefore;
 				const FVector Across = FVector::CrossProduct(Upper, Lower);
 				const double Sine = Across.Size() / FMath::Max(Upper.Size() * Lower.Size(), UE_SMALL_NUMBER);
-				constexpr double StraightSine = 0.05;
-				constexpr double BentSine = 0.15;
-				if (!Anatomic.IsNearlyZero() && Sine > StraightSine)
+				if (!Anatomic.IsNearlyZero() && Sine > KneeStraightSine)
 				{
 					const FVector UpperAlong = Upper.GetSafeNormal();
 					// The straight leg's axis on the anatomical hinge's side too (with the thigh turned far from the reference pose, the mesh's
@@ -345,7 +341,7 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 					FVector Axis = Across.GetSafeNormal();
 					const double OnHinge = Axis | Anatomic;
 					Axis = OnHinge >= 0.0 ? Axis : -Axis;
-					const double Bent = FMath::SmoothStep(StraightSine, BentSine, Sine) * FMath::SmoothStep(0.6, 0.95, FMath::Abs(OnHinge));
+					const double Bent = FMath::SmoothStep(KneeStraightSine, KneeBentSine, Sine) * FMath::SmoothStep(0.6, 0.95, FMath::Abs(OnHinge));
 					const FVector Before = Bent >= 1.0 ? Axis : (Straight * (1.0 - Bent) + Axis * Bent).GetSafeNormal();
 					if (!Before.IsNearlyZero() && Before != HingeBefore)
 					{

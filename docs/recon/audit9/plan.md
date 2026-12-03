@@ -124,3 +124,6 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   (`film-pair.ps1` refuses a default tag from a file name with spaces, with a message saying to pass `-Tag`).
 - 01:23 step 14: A33 (the pelvis assist's lookup, twelve copies; the feet anchored where they stand, six; the capture point moved
   by a held push, five). Build, tests, the suite 311 the same. The report drafted (`report.md`).
+- 01:27 step 15: A36 (`FSandboxClipPose`'s `Pelvis` track was `BodyTracks[0]` made from the same bone, `AddBody(PelvisBone,
+  NAME_None)`: dropped, the three samplers one) and A37 (the knee's straight and bent sines declared once, `Evaluate`'s two turn
+  loops one). Build, tests, the suite 311 the same.

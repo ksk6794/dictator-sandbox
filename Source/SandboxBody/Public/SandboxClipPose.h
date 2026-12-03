@@ -150,7 +150,6 @@ private:
 
 	TArray<FJoint> Joints;
 	TArray<FSandboxClipJointFit> Fits;
-	TArray<FTransform> Pelvis;
 	/** Every body's bone, key by key: the pelvis first, then the joints in their order. */
 	TArray<FName> BodyBones;
 	TArray<TArray<FTransform>> BodyTracks;
