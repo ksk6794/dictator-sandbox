@@ -12471,6 +12471,40 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   `eyeWidenL` and `R`); `upperLidUp` alone moved little. The suite 330 of 331 with every hash of `hair_style_before` (the bones
   hash is the body mesh's), 69 unit tests, the session's self-test 15 of 15. Pictures (local only): `Saved\Films\hair_color_compare`
   (`skin4_low.png`, `skin4_brow.png`: the photo, before and now; `look4_eyes.png`; `eyes3.png` the three rests).
+- **The shape after the owner's photos: the profile, the ears and the widths** (3 December 2026, decision 279; the owner, with a
+  profile and a front photo: "bring the skull's shape, the colours, the features and proportions of the face, the eyes' cut and
+  colour close to the photo; the skull in profile differs"; of the list then written, part A, the shape, first). Measured first on
+  the base wrap (`wrap_lids2`) drawn in Blender with an orthographic camera (`Tools\python\head_photo_render.py`):
+  - the front: MediaPipe's face landmarker (local; `Tools\python\head_photo_landmarks.py`) on the photo and on the picture, the
+    photo put on the picture by a similarity over the 432 inner landmarks: the eyes, the nose, the mouth and the brows where the
+    photo has them to 0.15 cm in the median (the finder pulls every face toward its own mean: it says little of small
+    differences); the outline against the photo's background (its flag on one side, the wall on the other; the head is turned
+    some 4 degrees, so each row's two halves are averaged) narrower than the model's: the skull above the ears by 0.5 to 0.7
+    cm a side, the cheeks under the ears by about 0.2, once the hair (0.8 cm on the sides) is taken off and the photo's near
+    camera allowed for (an outline 6 to 9 cm behind the eyes is drawn 4 to 6% smaller from 1.5 m, `camera_distance_cm`);
+  - the profile: no face finder finds a profile; it is traced by eye on a 5-pixel grid (`Specs\face\photo_fit.json`, 51 points
+    with the hair's thickness at each) and put on the model's side by a similarity over the nasion, the nose's tip and base and
+    the chin (0.12 to 0.24 cm off each). Against it the model's forehead stood more upright and the top in front of the crown
+    lower by up to 1 cm, the back of the skull 0.6 cm in, the chin and the throat under it thin, and the ears 2.5 cm low and 1.7
+    cm forward: in the photo the ear's top is above the brow and its lobe at the nose's tip, on the model the top at the eye
+    and the lobe at the mouth; the front photo says the same of the height (2.1 cm). (The ears had been lowered 1.25 cm on
+    2 December to the MetaHuman's reference, `head_prepare.py`.)
+  `Tools\python\head_photo_fit.py` then moves every point of the wrap: `side`, a thin plate spline in the side plane from each
+  point of the model's outline to the closest of the photo's (0.18 cm apart in the median, 0.79 at the 90th percentile, 1.05
+  at most), held at 0 on the neck below 137 cm and whole from 139.5; the ears moved whole (inside their outline as the side
+  sees it, `ear_outline_model`, and 0.5 cm round it), out from the head by 0.54 cm where the head is wider, and the skin round
+  them sliding along the head (the move's part along the head's normal, smoothed over 2.5 cm, taken off; whole within 3.6 cm,
+  none from 13, counted twice over toward the face and down). Moved with the normal part kept, the skin behind the ear bulged;
+  with the ear's own normals it folded the ear flat. `front`, a spline in (|x|, z) of each outline row's change and the inner
+  landmarks', mirrored. The eyes move whole with the skin within 1.4 cm of them (0.53 cm forward, 0.16 down: the brow and the
+  face in front of the ears came forward). At most 3.3 cm moved (the ears), 0.56 in the median. `Tools\head-photo-fit.ps1` runs
+  it all from the base wrap and gives the same wrap again to the last digit; then the template, the cloud's rig, the build at
+  HIGH, `-ColorOnly` and `hair-style.ps1` for the hair and the brows as after any wrap (the skin's maps are on the UVs and
+  follow). The suite 330 of 331 with every hash of `hair_style_before` (the bones hash is the body mesh's), the session's
+  self-test 15 of 15. Not yet changed: the eyes' cut (the photo's upper lid hangs over the outer third), the jaw's width under
+  the ears (the photo's collar hides it), the colours. Pictures (local only): `Saved\Films\hair_color_compare`
+  (`shape_profile.png`, `shape_front.png`: the photo, before and now; `shape_more.png` three quarters, the other side, the
+  back) and the fit's in `Saved\Tools\face_fit`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
