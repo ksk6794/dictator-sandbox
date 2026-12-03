@@ -664,10 +664,10 @@ section 3's 10.7 s timed, takes 5.8 to 6.1 s now; the rest is PowerShell, the sc
 - **SP-3.** The split of a tool into plan, run and judgement is at `Invoke-ScenarioBatch`: inside a check set (`SANDBOX_CHECK_QUEUE`)
   a tool's call hands its jobs to the set's queue and waits for each job's `taken\<job>.done`, which its process writes once every
   file of the job is written; so what comes before a call is the plan, what follows is the judgement, and a further call is a round;
-  each tool runs as a process of its own, unchanged, and alone it runs as before. The suite's second run over the step limit waits
+  each tool runs as a process of its own, unchanged, and alone it runs as before (with a live pool, SP-4 below, its headless jobs go to the pool's queue). The suite's second run over the step limit waits
   until every process of the set, and every other run of the machine (two minutes at most), has ended. `checks.ps1` judges each tool
   by its result file. `getup-seeds.ps1` alone keeps its three
-  queues: one queue of nine took 87 to 91 s against 78 s, since a stand's trials drawn again wait there for a process the other stands
+  queues when no pool runs (with a live pool its stands go to the pool's one queue): one queue of nine took 87 to 91 s against 78 s, since a stand's trials drawn again wait there for a process the other stands
   keep busy; inside a set its stands use the set's queue.
 - **SP-3's acceptance, corrected by decision 10:** the four tools as one set took 147.4 s against 185.4 s one after another on the
   same build, 21% less where 35% was asked. The set started its eight processes once and its queue never emptied: what is left is
@@ -681,8 +681,8 @@ By decision 54 stage 2 comes after R3; R3 was built in the night behind its swit
 needs nothing of the owner and nothing of SP-4 (a process of a queue lives for its batch: the suite's 174 jobs are about 22 a process), so it was taken first.
 
 - **Built:** `-ScenarioKeep=<file>` (`UScenarioBatchSubsystem::KeepAssets`): after the warm-up a queue's process loads the assets
-  `Tools\batch_keep.json` lists and holds them for its life, a fixed set whatever its jobs: the NPC's body and face meshes and its
-  physics asset. `Get-QueueArguments` passes it to every queue's process; `SANDBOX_KEEP_ASSETS=0` runs without it; a rendered
+  `Tools\batch_keep.json` lists and holds them for its life, a fixed set whatever its jobs: the NPC's body and face meshes, its grooms' bindings (brows and hair), its outfit
+  and its physics asset. `Get-QueueArguments` passes it to every queue's process; `SANDBOX_KEEP_ASSETS=0` runs without it; a rendered
   process (films, shots, the headset) keeps nothing (after the third reading: kept meshes keep their textures streamed in, so a
   rendered job's pictures could depend on the jobs before it, and in the headset the load is a hitch). Each job's
   `run.log` now says how much memory its process uses as the job ends (read only). The clips are not in the set: their reading showed
@@ -702,12 +702,12 @@ needs nothing of the owner and nothing of SP-4 (a process of a queue lives for i
   `Tools\pool.ps1 -Start [-Processes 8] [-IdleS 600] | -Stop | -Status`. Its processes (`-ScenarioPoolIdleS`, `-ScenarioPoolPrint`)
   wait in the start map when their queue (`Saved\Pool\queue`) is empty, sleeping 0.1 s a frame, and exit when they have waited that
   long, on a file `stop` or `yield_<pid>`, when `Saved\Pool\pool.json` no longer names the fingerprint they started with, after 500
-  jobs, over 2.2 GB, or with under 1.5 GB of the machine free (why: `exited_<pid>.txt`). `Invoke-ScenarioBatch` and `scenario.ps1`
-  hand a live pool with today's fingerprint (the project's DLLs, `Config\*.ini`, the warm-up, the kept assets, the motion library,
+  jobs, over 2.2 GB, with under 1.5 GB of the machine free, or when `pool.json` has been gone for 2 s (why: `exited_<pid>.txt`). `Invoke-ScenarioBatch` and `scenario.ps1`
+  hand a live pool with today's fingerprint (the project's DLLs, `Config\*.ini`, the warm-up, the list of kept assets, the motion library,
   the pose database) their headless jobs through the check set's `Submit-CheckJobs`, and top it up while their jobs wait; runs that
   must be alone, rendered ones and those with console variables keep processes of their own; a start with no room asks the pool's
   idle processes to give way (`Test-EngineRoom`, `Request-PoolYield`); `SANDBOX_NO_POOL=1` ignores a pool. **SP-5 in part:**
-  `build.ps1`, `gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1` and every run in the headset stop the pool first (once the jobs in
+  `build.ps1`, `gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1`, `clean-saved.ps1` and every run in the headset stop the pool first (once the jobs in
   it are done, 5 minutes at most, then they refuse); a build does not start it again (decision 13).
 - **Measured:** an idle pool process 0.6 to 1.4% of a core (3 to 4.5% when it slept 0.05 s a frame), 1.69 GB, flat over 10 minutes;
   the suite through the pool 48.4 s (57.1 s without), its 174 hashes those of `r3rev2` in a fresh pool, after 10 minutes idle and
