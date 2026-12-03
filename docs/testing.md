@@ -12632,3 +12632,6 @@ stumble: below `clip_stumble_min_mps`.
 
 **Checks:** build; unit tests 69 of 69; the suite 330 of 331 (11:30), every hash of `r4_steps_before`, the 15 step scenarios' hashes as at
 11:02, two new (`run_push_back_stumbles`, `run_stumble_struck`). Nothing is switched on.
+
+**The film** (`docs/recon/r4/films_stumbles.py`, two pairs, the left half each scenario without its switch; `docs/recon/r4/build_stumbles_page.py`):
+https://claude.ai/artifact/2j6N3Hq6xTfpb9Vy4jDP3v, with one question for the owner, whether the right half's stumble reads as a living person's (11:43).
