@@ -1718,6 +1718,11 @@ private:
 	{
 		return Tuning.Balance.ClipLeadDropCalmS > 0.0 && ClipLeadLastDropS >= 0.0 && ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropCalmS;
 	}
+	/** Within balance.clip_lead_drop_needed_s of a lead's drop: only the steps balance needs, no chosen step and no follow. */
+	bool IsNeededStepsOnly() const
+	{
+		return Tuning.Balance.ClipLeadDropNeededS > 0.0 && ClipLeadLastDropS >= 0.0 && ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropNeededS;
+	}
 	/**
 	 * R4's stumbles (balance.clip_stumble): before a hit drops a lead, whether it is one to stumble from (from behind along the led way, the
 	 * pelvis fast enough), and if so a stumble to lead when its time comes.

@@ -8676,7 +8676,9 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 	// How long a follow that is due may wait to be asked for: a body that goes on stepping for longer keeps its feet
 	// where they are, and the regrouping step sees to them later.
 	constexpr double KeepS = 1.0;
-	if (Limits.FollowStep <= 0.5 || !IsUpright() || PlacedFeet.Num() > 0 || ElapsedS > FollowDueS + KeepS)
+	// (R4, balance.clip_lead_drop_needed_s: nor on a body just let go in the middle of a led step; a follow stood it on one foot while it
+	// went on.)
+	if (Limits.FollowStep <= 0.5 || !IsUpright() || PlacedFeet.Num() > 0 || ElapsedS > FollowDueS + KeepS || IsNeededStepsOnly())
 	{
 		FollowDueS = -1.0;
 		return;
@@ -9956,7 +9958,9 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				const double FromNs = Place == 1 ? Tuning.Balance.ChosenStepFromNs : Tuning.Balance.ChosenStepHeadFromNs;
 				const FVector2D Level(ChosenHitNs.X, ChosenHitNs.Y);
 				const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
-				if (!bChosenAsked && bUpright && FromNs > 0.0 && Level.Size() >= FromNs - 1.0e-6)
+				// (R4, balance.clip_lead_drop_needed_s: not on a body just let go in the middle of a led step; it still carries the step's
+				// speed, and a step the way of the blow went against it.)
+				if (!bChosenAsked && bUpright && FromNs > 0.0 && Level.Size() >= FromNs - 1.0e-6 && !IsNeededStepsOnly())
 				{
 					bChosenAsked = true;
 					// A second such blow while the body still catches its balance from the first fells it (the owner, 29

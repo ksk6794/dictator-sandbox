@@ -461,6 +461,14 @@ struct FSandboxBalanceTuning
 	 * 57 cm, and the neck, its damping given back by the hit, swung the head at 336 degrees a second. 0 leaves both as before. Seconds.
 	 */
 	double ClipLeadDropCalmS = 0.0;
+	/**
+	 * R4, decision 270 (steps for a moving body): for this long after a lead's drop the body takes only the steps its balance needs. No
+	 * blow asks for a chosen step (chosen_step) and no foot follows the one that stepped (follow_step). A body let go in the middle of a led
+	 * step still carries its speed. A chosen step sent a foot the way of the blow against it, and a follow stood the body on one foot for
+	 * half a second while it went on, tipping it into the next step at full reach: over ten struck steps, 4.8 steps a run and one fall,
+	 * against 2.4 and none. 0 leaves both as before. Seconds.
+	 */
+	double ClipLeadDropNeededS = 0.0;
 	/** How long after the drop the stumble's lead begins. Seconds. */
 	double ClipStumbleAfterS = 0.0;
 	/** The least speed of the pelvis along the led way, at the hit, that stumbles (the sample's stumble is at a run's pace). m/s. */

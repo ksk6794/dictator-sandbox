@@ -12688,3 +12688,35 @@ body that still carries a led step's speed does not stop it.
 **Checks:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as they were. Nothing is
 switched on.
 
+## R4, decision 270: steps for a moving body (3 December 2026, from 12:30)
+
+**The owner's choice** (decision 270): steps that reckon with the body's own speed after a hit during a led step.
+
+**Where the steps went wrong** (sweep `r4h10`, ten struck steps, `Saved\Recon\r4\hitmany`; series and logs read): the hit comes while the led body
+moves at 1.3 to 1.8 m/s with little weight on its feet. Two of the body's own answers then work against it. The blow asks for a chosen step its
+way (L2, `balance.chosen_step`), against the way the body goes. And each needed step is followed by the other foot (`balance.follow_step`), a
+swing of `balance.follow_time_s` (0.5 s) on one foot while the body still moves. In the run of ten steps the body nearly stopped at 4.74 s
+(0.09 m/s), stood on one foot, sped up again to 0.4 to 0.6 m/s, and the next needed step went to the full reach (58.4 cm), now one way and now the
+other: x 97, 23, -21, -85.
+
+**What each lever does** over the ten (sweeps `r4s1`, `r4s2`, with 0.3 s of no sign and the calm 1.0 s; steps a run, steps round the other foot,
+falls): as they are 4.8, 5, 1; `balance.follow_step` 0: 3.1, 2, 0; `balance.chosen_step` 0: 3.1, 3, 0; both 0: 2.4, 2, 0; and with
+`balance.stagger_damping_s` 0.3 as well: 2.2, 3, 0. Neither the reach (45 cm), the step's time, the margins, the quick follow nor the capture point's
+spin did better. `balance.leg_step_from_ns` changed nothing.
+
+**Built, at 0 in the files: `balance.clip_lead_drop_needed_s`**: for this long after a lead's drop only the steps balance needs. No blow asks for a
+chosen step and no foot follows the one that stepped (a body that stands afterwards on feet apart regroups as it always has). Over the ten (`r4s3`,
+with the other two values): 1.0 s 2.8 steps a run, 2 round, no fall; 2.0 s 2.3, 2, none; 3.0 s the same as 2.0. 2.0 is taken. On the film's run
+(`step_clip_left_hit`): one step of 30 cm, standing 1.9 s after the hit, the pelvis 62 cm from where it set off (132 today).
+
+**What else it touches** (`r4s4`; the scenarios whose lead a hit drops): `walk_hit_chest` takes no chosen step and no follow: it stands at 4.356 s,
+then one regrouping step at 5.333 s (today a step at 4.111 s and a follow at 4.578 s); it passes. `walk_slow_slap` keeps its hashes (the slap does
+not drop its lead). `run_push_back` still falls onto its hands (other hashes: a second step at 5.544 s before the fall at 5.567 s, today the fall
+at 5.533 s).
+
+**The film** (`docs/recon/r4/films_ready.py`, `docs/recon/r4/build_moving_page.py`): https://claude.ai/artifact/L7c6YhoYnv6h9uoSBUxUoh. It holds
+three pairs, the files as they are and with the three values (0.3, 1.0, 2.0): the struck step, the walk struck in the chest, and the run shoved into
+the back.
+
+**Checks:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as they were. Nothing is
+switched on.
