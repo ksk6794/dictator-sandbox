@@ -12761,3 +12761,26 @@ Two pairs, 270's three values on the left and with the two new ones (0.25, 32) o
 
 **Checks:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as they were.
 Nothing is switched on.
+
+## R4 after decision 272: the struck step pulled back (3 December 2026, from 13:20)
+
+**What the owner saw, measured** (`docs/recon/r4/trunk_arch.py`; `docs/recon/r4/calm_sum.py` now also gives the trunk's largest lean
+back). With 271's five values the trunk (pelvis to neck) leans back by up to 13 degrees in the body's own frame, from 0.4 to 1.2 s after
+the hit (at rest 0 to 5): the lower and the upper back each about 6 degrees past their standing shape, the front foot planted ahead, the
+hips forward and the shoulders back, the centre of mass over the middle of the support. Over the ten struck steps of `Saved\Recon\r4\hitmany`
+the largest lean back is 13.5 degrees on average.
+
+**Where it comes from.** Not from the blow: it is sideways, against the step ([-1, 0, 0]). With the same blow at 25 N*s (enough to drop
+the lead) the trunk leans back as well; at 5 N*s (the lead kept) it does not (`Saved\Recon\r4\hitdrop`). It is the drop: the body still goes at
+the walk's speed, its feet are planted where they stand and only the steps balance needs are taken, and the trunk takes what is left of
+the speed by leaning back, as a person who stops short. The overlay's targets lean back with the pelvis: nothing but the assist's weak
+upright spring (60 N*m/rad) holds the pelvis and the chest upright.
+
+**What does not change it** (sweeps `r4u1`, `r4u2`, `r4u5`, `r4u6`, each on the ten): the hip and the ankle strategies, the lean into a
+push, the look at who struck, the flinch's give and weakening, the spine's stiffness, the lowering of the legs, the pose's blend, the
+legs' stiffness, the head's steadiness, the regrouping step's time (13.3 to 14.3 degrees in all). What does (`r4u2`, `r4u3`, `r4u7`): the
+chest's upright spring (`assist.chest.angular_nm_per_rad`) 120: 10.8 degrees, 2.1 steps a run, no fall; 200 with the pelvis's 120: 8.7,
+2.5 steps; 300: 7.4, 3.1 steps and a fall; the spine's damping 0.2: 11.0, 2.7 steps. The stiffer the trunk, the more steps: a trunk that
+does not lean back leaves the speed to the feet.
+
+Nothing changed in the code or the files; the question to the owner is which way to go.
