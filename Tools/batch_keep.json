@@ -1,5 +1,5 @@
 {
-  "comment": "The assets every engine process of a queue loads after its warm-up and keeps for its life (docs/fast-checks.md, SP-6; UScenarioBatchSubsystem::KeepAssets): a fixed set, the same in every process whatever its jobs. Without it a job's world loaded and built the NPC's meshes anew, about 0.4 s a job. SANDBOX_KEEP_ASSETS=0 runs without it.",
+  "comment": "The assets every engine process of a queue loads after its warm-up and keeps for its life (docs/fast-checks.md, SP-6; UScenarioBatchSubsystem::KeepAssets): a fixed set, the same in every process whatever its jobs; a rendered process (films, shots, the headset) keeps none. Without it a job's world loaded and built the NPC's meshes anew, about 0.4 s a job. SANDBOX_KEEP_ASSETS=0 runs without it.",
   "assets": [
     "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
     "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",

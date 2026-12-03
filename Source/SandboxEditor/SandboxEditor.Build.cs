@@ -1,6 +1,6 @@
 using UnrealBuildTool;
 
-// Editor-only: turns text specs into binary assets (physics asset, room map, imports) from the command line.
+// Editor-only: turns text specs into binary assets (physics assets, room maps) from the command line, and dumps a mesh's bones.
 public class SandboxEditor : ModuleRules
 {
 	public SandboxEditor(ReadOnlyTargetRules Target) : base(Target)
