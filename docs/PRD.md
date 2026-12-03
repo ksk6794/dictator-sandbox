@@ -271,7 +271,7 @@ Config/Tuning/       parameter JSON
 Specs/               physics asset and room specs
 Scenarios/           scenarios and metric baselines
 Tools/               CLI scripts
-Content/Imported/    art, tracked in Git LFS (not made: the MetaHuman is made by script and committed under `Content/MetaHumans`; the XR hands are copied by `Tools\fetch-stock-content.ps1`, not committed)
+Content/Imported/    art, tracked in Git LFS (not made: the MetaHuman is made by script and committed under Content/MetaHumans; the XR hands are copied by Tools\fetch-stock-content.ps1, not committed)
 Content/Generated/   generator output
 ```
 
