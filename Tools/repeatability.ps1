@@ -2,7 +2,7 @@
 # each compared with the first headless run.
 #   powershell -ExecutionPolicy Bypass -File Tools\repeatability.ps1 -Name drop_passive [-Runs 3] [-IncludeRendered]
 # Writes Saved\Scenarios\<name>\repeat\repeatability.json.
-# Exit code: 0 every run identical to the first, 1 deviation found, 2 a run failed to produce results.
+# Exit code: 0 every run identical to the first, 1 deviation found, 2 a run failed to produce results or there is nothing to compare.
 param(
     [Parameter(Mandatory = $true)][string]$Name,
     [int]$Runs = 3,

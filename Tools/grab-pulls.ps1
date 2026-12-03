@@ -82,10 +82,6 @@ if (@($speedList | Where-Object { $_ -lt 0.1 }).Count -gt 0) { Write-Output 'GRA
 $tenths = @($speedList | ForEach-Object { [int][Math]::Round($_ * 10.0) })
 if (@($tenths | Select-Object -Unique).Count -ne $tenths.Count) { Write-Output 'GRAB PULLS ERROR: the speeds have to differ by 0.1 m/s or more'; exit 2 }
 if ($DistanceCm -lt 1.0) { Write-Output 'GRAB PULLS ERROR: -DistanceCm has to be 1 cm or more'; exit 2 }
-# The rule judges the pulls along the floor at -AlongMaxMps or less: with none asked for it would pass on nothing.
-if ($Enforce -and (@($speedList | Where-Object { $_ -le $AlongMaxMps + 1e-9 }).Count -eq 0 -or @($wayList | Where-Object { @('left', 'right', 'front', 'back') -contains $_ }).Count -eq 0)) {
-    Write-Output "GRAB PULLS ERROR: -Enforce judges the pulls along the floor (left, right, front, back) at $AlongMaxMps m/s or less, and none is asked for"; exit 2
-}
 $base = Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')
 $startTime = 3.0
 # The grip closes 1 s into the hand's path (its keys below) and the pull begins.
@@ -196,6 +192,10 @@ foreach ($probe in $probes) {
 }
 
 if ($trials.Count -eq 0) { Write-Output 'GRAB PULLS ERROR: no pull is left: every direction asked for is a push for the bodies asked for'; exit 2 }
+# The rule judges the pulls along the floor at -AlongMaxMps or less: with none left it would pass on nothing.
+if ($Enforce -and @($trials | Where-Object { @('left', 'right', 'front', 'back') -contains $_.way -and $_.speed -le $AlongMaxMps + 1e-9 }).Count -eq 0) {
+    Write-Output "GRAB PULLS ERROR: -Enforce judges the pulls along the floor (left, right, front, back) at $AlongMaxMps m/s or less, and none is left (a pull back into a body is a push)"; exit 2
+}
 $jobs = @()
 foreach ($trial in $trials) {
     $job = @{ File = $trial.file; Out = $trial.dir }
