@@ -138,6 +138,13 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
 
 Section 3 of `findings.md` (F4 closed by step 36), with nine found since:
 
+**Every row decided on 3 December 2026** (from 07:20, by Claude under the owner's delegation, decision 249 of `docs/decisions.md`;
+the journal is `plan.md`'s last section): the rendered run's level of detail 249; the kick table and the pull table's C29 257; F2,
+A's numbers, B15 and F7 261; F3, A5, A20, D21, F11, D24, A48/F5 and the event guard 256 (kept, or done with the work they belong
+to); A41 258; A42 254; D23 260; C1 (a) 259; B14 255; A47 (b) 265 (kept); the baselines' names 251; the
+MetaHuman pipeline's three rows 264; the scorecard's C3 253; `docs/fast-checks.md`'s rest 262 (SP-11 built) and 263; the far
+bounds 252; the verdicts that passed over a failure 250.
+
 | What | Recommendation | What it changes |
 | --- | --- | --- |
 | The rendered run's bones hash moves with the build and between runs of one build (the fingers at a lower level of detail) | Force the body mesh's level of detail to 0 in rendered scenario runs and films | The rendered runs' bones hashes once (to the headless ones); films show the fingers' pose to the end |
