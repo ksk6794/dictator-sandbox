@@ -12776,6 +12776,23 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   bit, so the head was not built again. Not done: the dark fold over the inner corner. The suite 330 of 331 with every
   hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
   `Saved\Backups\headimport_lids`. Pictures (local only): `Saved\Films\likeness6_eyes`, sheets 10 to 13.
+- **Step 8, thin hair in front on top** (3 December 2026, decision 293). Where the styled hair's roots are, from the
+  styled strands and the face's surface (within 4 cm of the head's middle, by the place from the back to the front, y):
+  144 to 169 roots a cm2 from the crown to y 2, 91 at y 2 to 3, 12 to 14 from 3 to 6, 3.5 at 6 to 7, none in front of 7
+  (the brow's front at y 11.7). The two profile photos, put on the head's scale by the brow's front and the ear: the
+  top's hair ends 60 to 67 px of 15.15 a cm behind the brow's front on one, 3.5 cm on the other, whose head is bowed: 4
+  to 4.5 cm, y 7 to 7.5; the temple's front edge 7.7 and 7.3 cm behind the brow at the ear's top, 6 cm higher up, the
+  head's 6 to 7.3 by its foremost roots: left as it is. The spec's `front`: candidates drawn over the skin between the
+  line and 5 cm behind it at the largest density wanted, each kept by how far the roots round it (within 0.8 cm) fall
+  short of the density wanted at its distance behind the line; a copy of the nearest strand of the groom, laid by the
+  same comb and lift; a random stream of its own, after every other strand is made, so that the committed spec without
+  it gave the same strands to the byte. Two trials styled and filmed (2 minutes for both): A, shares 0.05, 0.2, 0.4,
+  0.75 and 1 at 0, 1, 2.5, 4 and 5 cm behind the line, 1178 strands; B, 0.1, 0.35, 0.65, 0.9 and 1, 2086 strands. Roots
+  a cm2 by the centimetre behind the line, before and B: 7 and 26, 23 and 60, 36 and 86, 53 and 97, 132 and 142. The
+  committed spec gives B's strands to the byte. Seen from the side the new hair hardly shows: it is 2.2 cm long, lies
+  across the top and rises 0.6 cm over the skin, where the photos' is longer and stands higher. The suite 330 of 331
+  with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. Pictures (local only):
+  `Saved\Films\likeness7_hair`, sheets 20 to 22.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

@@ -1,6 +1,7 @@
 """A groom's strands styled by a spec (Specs/hair/hairloss_combed.json; Tools/hair-style.ps1, decision 277): every strand laid
 along the skin in the comb's direction as a thin layer, shorter where the spec says, cut at the hairline, and thin places
-filled by copies of the strands around them. Plain Python with numpy and scipy, no editor:
+filled by copies of the strands around them; with the spec's "front", thin hair in front of the top's (decision 293). Plain
+Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
 
@@ -206,6 +207,57 @@ def fill(scalp, positions, corners, roots, fill_spec, rng):
     return new_roots, donor, target, int(region.sum())
 
 
+def front_fill(scalp, positions, corners, roots, all_roots, fill_spec, front, rng):
+    """Thin hair in front of the top's (the spec's "front"): new roots between a front line (its y by the distance from the
+    head's middle, line_x_cm and line_y_cm) and the last of behind_cm behind it, above min_z. The density wanted is the
+    fill's reference band's times a share by the distance behind the line (behind_cm, share), and roots are added where the
+    roots there (the groom's and the fill's) are thinner than that. A new strand is a copy of the groom's strand nearest to
+    it. Its own random stream, so that the strands styled without it stay as they are to the bit."""
+    from scipy.spatial import cKDTree
+
+    radius = front["radius_cm"]
+    area = math.pi * radius * radius
+    tree = cKDTree(roots)
+    band = (roots[:, 2] >= fill_spec["reference_min_z"]) & (roots[:, 1] >= fill_spec["reference_y"][0]) & (roots[:, 1] <= fill_spec["reference_y"][1])
+    reference = float(np.median([len(n) for n in tree.query_ball_point(roots[band], fill_spec["radius_cm"])])) / (math.pi * fill_spec["radius_cm"] ** 2)
+    line_x, line_y = np.asarray(front["line_x_cm"], float), np.asarray(front["line_y_cm"], float)
+    behind_cm, share = np.asarray(front["behind_cm"], float), np.asarray(front["share"], float)
+
+    a, b, c = (positions[corners[:, i]] for i in range(3))
+    centre = (a + b + c) / 3.0
+    normal = np.cross(c - a, b - a)
+    tri_area = 0.5 * np.linalg.norm(normal, axis=1)
+    outward = np.einsum("ij,ij->i", normal, centre - np.array([0.0, 0.0, 158.0])) > 0
+    behind = np.interp(np.abs(centre[:, 0]), line_x, line_y) - centre[:, 1]
+    region = outward & (centre[:, 2] >= front["min_z"]) & (np.abs(centre[:, 0]) <= line_x[-1]) & (behind >= -0.5) & (behind <= behind_cm[-1] + 0.5)
+    total = tri_area[region].sum()
+    most = reference * share.max()
+    wanted = rng.poisson(total * most)
+    pick = rng.choice(np.flatnonzero(region), size=wanted, p=tri_area[region] / total)
+    u, v = rng.random(wanted), rng.random(wanted)
+    flip = u + v > 1.0
+    u[flip], v[flip] = 1.0 - u[flip], 1.0 - v[flip]
+    candidates = a[pick] + (b[pick] - a[pick]) * u[:, None] + (c[pick] - a[pick]) * v[:, None]
+    behind = np.interp(np.abs(candidates[:, 0]), line_x, line_y) - candidates[:, 1]
+    inside = (np.abs(candidates[:, 0]) <= line_x[-1]) & (behind >= 0.0) & (behind <= behind_cm[-1])
+    target = reference * np.interp(behind, behind_cm, share)
+    have = np.array([len(n) for n in cKDTree(all_roots).query_ball_point(candidates, radius)]) / area
+    keep = inside & (rng.random(wanted) < np.clip((target - have) / most, 0.0, 1.0))
+    new_roots, _ = scalp.nearest(candidates[keep])
+    _, donor = tree.query(new_roots)
+    by_cm = {}
+    for d0 in np.arange(0.0, behind_cm[-1], 1.0):
+        tri = region & (np.interp(np.abs(centre[:, 0]), line_x, line_y) - centre[:, 1] >= d0) & (np.interp(np.abs(centre[:, 0]), line_x, line_y) - centre[:, 1] < d0 + 1.0)
+        b_new = np.interp(np.abs(new_roots[:, 0]), line_x, line_y) - new_roots[:, 1]
+        b_all = np.interp(np.abs(all_roots[:, 0]), line_x, line_y) - all_roots[:, 1]
+        there = (np.abs(all_roots[:, 0]) <= line_x[-1]) & (all_roots[:, 2] >= front["min_z"]) & (b_all >= d0) & (b_all < d0 + 1.0)
+        if tri.any():
+            by_cm["%g to %g cm behind the line" % (d0, d0 + 1.0)] = {
+                "before_per_cm2": round(float(there.sum() / tri_area[tri].sum()), 1),
+                "after_per_cm2": round(float((there.sum() + ((b_new >= d0) & (b_new < d0 + 1.0)).sum()) / tri_area[tri].sum()), 1)}
+    return new_roots, donor, {"added": int(len(new_roots)), "reference_per_cm2": round(reference, 1), "by_distance": by_cm}
+
+
 def main(spec_path, strands_in, surface_in, strands_out, report_out):
     with open(spec_path, encoding="utf-8") as handle:
         spec = json.load(handle)
@@ -245,7 +297,20 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         again = lay(scalp, all_roots[cut], own[cut], shortened[cut], counts[cut], spec["flow"], spec["lift"], rng)
         path[cut] = again
 
-    points = np.concatenate([path[i, :counts[i]] for i in range(len(donor))])
+    pieces = [path[i, :counts[i]] for i in range(len(donor))]
+    front_said = None
+    if "front" in spec:
+        front = spec["front"]
+        front_rng = np.random.default_rng(front["seed"])
+        f_roots, f_local, front_said = front_fill(scalp, positions, corners, roots, all_roots, spec["fill"], front, front_rng)
+        f_donor = base[f_local].astype(np.int32)
+        f_counts = source.counts[f_donor].astype(np.int64)
+        f_wanted = lengths[f_local] * length_share(f_roots[:, 2], spec["length"]) * front["length_share"]
+        f_path = lay(scalp, f_roots, (tips - roots)[f_local], f_wanted, f_counts, spec["flow"], spec["lift"], front_rng)
+        pieces += [f_path[i, :f_counts[i]] for i in range(len(f_donor))]
+        donor, counts, local = np.concatenate([donor, f_donor]), np.concatenate([counts, f_counts]), np.concatenate([local, f_local])
+        all_roots, shortened = np.concatenate([all_roots, f_roots]), np.concatenate([shortened, f_wanted])
+    points = np.concatenate(pieces)
     # a point the march left under the skin (where the skin's normal turns fast: the ear, the nape) is put just over it
     offsets = np.concatenate([[0], np.cumsum(counts)[:-1]])
     heights, _, normal = scalp.height(points)
@@ -279,6 +344,8 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         "highest_over_skin_cm": round(float(np.median(highest)), 2),
         "deepest_under_skin_cm": round(float(heights.min()), 3),
     }
+    if front_said is not None:
+        report["front"] = front_said
     with open(report_out, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     print(json.dumps(report, indent=2))
