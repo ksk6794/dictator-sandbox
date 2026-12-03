@@ -12408,6 +12408,15 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   delivery's import, which only a new build of the face needs) and not the wardrobe's other grooms. The four brows of builds before
   (`Eyebrows_M_Dense`, `M_Full`) deleted from the copy's folder by the editor, none referenced.
 
+**The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
+`-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
+`head_bake.py` writes `T_Body_BC.png` only with `body_bc=<the body's colour, from -Steps texout>` beside `tone=delivery` (without it
+no file, and `-Steps skin` clears the body's overrides); since the switch the copy is dressed only with `-DressDefault`, and the
+brows and the hair with their item, `metahuman-outfit.ps1 -Name SandboxNPC70W -Steps dress -DressDefault -Slot Eyebrows|Hair -Item
+'<the groom's path>'` (the paths in the script's header; from Git Bash with `MSYS_NO_PATHCONV=1`), then the build at HIGH and
+`-ColorOnly`; "LOD 3 with 2048 textures" is a MEDIUM build's, the scripts' default, and the copy is built at HIGH (LOD 1, its
+normal at 4096); the lids of today's face are the second pass's, `work\wrap_lids2`, not `wrap_lids`.
+
 ## Audit 9: the architecture, the code and the documents, not one bit of behaviour changed (the night of 2 to 3 December 2026, from 23:27)
 
 Under the owner's delegation for one night, with no question asked: the code and the documents made consistent and simpler, and
