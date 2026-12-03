@@ -61,7 +61,14 @@ of any struck place said to be the head's; `lift_cap_share` said 0; the joint bl
 Last, the rule of authority in CLAUDE.md and `docs/active-ragdoll.md` (a standing body's assist has no cap in the files; a hit in
 the get-up takes the carry in proportion, decision 20; a lead yields to hits and no state ends it yet, R4's next step; the
 get-up's release runs on in the state after it) and how `docs/natural-body.md` says each criterion is read (C18 to C20, C25,
-C28, C29, the scenarios built since), by dated additions.
+C28, C29, the scenarios built since), by dated additions. Then every other document that says what is built or what a thing
+does, each by a fresh reader and every finding checked in the code before a word changed: CLAUDE.md's commands table (the
+walk's replay has ten checks, not nine), the PRD's milestones from M4 (the headset's kick, R2's closing of the one-hand hold,
+L2, L4 and L6 done) and `docs/fast-checks.md` (one as-built paragraph: SP-0 to SP-4 and SP-6 built, SP-5 in part, SP-7 to
+SP-12 no code), the two formats (`Scenarios/README.md`: the body is told of the hands every frame, `at_bone` needs a second
+key; `Specs/README.md`: a clip's `lies` decides with the roll on), `docs/pitfalls.md` (my own clip-map entry was a second copy
+of an older one, folded into it; two entries on PowerShell's names made one) and `Config/Tuning/README.md` (eight rows: what
+0 means for the carry's caps, `roll_way`, `command_tries`, the guard's conditions and others).
 `Tools\check-links.ps1` now refuses a control character in a document: one had come in by this audit's own script (a
 backspace for the `\b` of a path, found by the tabs' sync and put right).
 
@@ -125,4 +132,5 @@ Section 3 of `findings.md`, with the two found since:
 | The same pipeline's steps that report ok after a failure: `metahuman_build.py`'s build is judged by any skeletal mesh under the folder (the old build's pass), `metahuman_outfit.py`'s build is never checked, `metahuman_head.py`'s exports ignore `run_asset_export_task`'s answer and `texout` is ok with no texture written, `hair_import.py` checks a groom the import before left, `metahuman_outfit_color.py` passes a colour name no material has | Require a face mesh newer than the step's start, a true export, written textures, `imported_object_paths`; raise on a name coloured nowhere | A failed step says so; tried on a copy first |
 | `head_bake.py` leaves a `T_Body_BC.png` of an earlier run in its folder, and `metahuman_head.py -Steps skin` sets any it finds as the body's colour | Delete it when this run does not write one (unless keeping the body's colour across bakes is wanted) | The body's colour after a bake in the delivery's tone followed by another |
 | The scorecard's C3 reads the ankle's stiffness as `muscles.legs.stiffness_nm_per_rad` (800) without the foot joint's `stiffness_scale` 0.98 (784 N·m/rad), where C4 applies its joint's scale (`Tools/natural.ps1`) | Apply the scale | C3's figure in every scorecard by 2% |
+| `docs/fast-checks.md`: SP-5 is built in part (the pool stopped before a build; nothing waits for other engine processes or starts the pool again after it), SP-7 to SP-12 have no code | Say which of the rest of stage 2 and stage 3 to build, or close them | Nothing in a run; how long the loop takes |
 | The event guard (`perception.guard`, `guard_both`, `guard_reach_cm`, `guard_near_cm` and the rest) acts only with `perception.guard_graded` 0; the graded guard is 1 since decision 215 | Once the graded guard is final, decide whether the event guard and its values go; until then the tuning README says they are idle | None until removed; removing them takes names out of `body.json` |
