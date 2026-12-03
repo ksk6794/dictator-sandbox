@@ -33,6 +33,21 @@
       "whole_full": 1.0,
       "ring_to": 1.7,
       "normal_radius_cm": 2.5
+    },
+    {
+      "kind": "groove_fill",
+      "name": "the groove under each eye",
+      "comment": "Under each eye the head drew a dark arc along the lower edge of the bag where the photos have a soft bag with fine lines; weakening the relief of the skin's maps there did not move it (decision 285). The skin that lies under a quadric fitted to the skin round it, at half a centimetre's size, is raised to it, by 1 mm at most: the lids (above the ellipse), the bag itself and the socket's own depth stay. The ellipse is in the front view, mirrored for the other side; its top is 0.5 cm under the lower lid's edge.",
+      "centre_x_cm": 3.3,
+      "centre_z_cm": 155.9,
+      "radius_x_cm": 2.3,
+      "radius_z_cm": 1.15,
+      "front_of_y_cm": -6.5,
+      "sigma_cm": 0.6,
+      "share": 1.0,
+      "cap_cm": 0.1,
+      "passes": 4,
+      "fade": 0.35
     }
   ]
 }

@@ -12657,6 +12657,23 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   exclusion. Level 2 taken; the spec's bake is the built one byte for byte. The suite 330 of 331 with every hash of
   `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
   `Saved\Backups\headimport_eyes`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 10 to 14.
+- **Step 5's third piece, the groove under each eye filled in the mesh** (3 December 2026, decision 286). What the mesh
+  has there, measured two ways on the wrap (`Saved\Tools\likeness\groove_probe.py`, `groove_probe2.py`): a thin plate
+  laid over the whole region under an eye from its edge has the skin up to 3.3 mm under it, which is the socket's own
+  depth and no groove; a quadric fitted to the skin round every node with Gaussian weights of 0.5 cm has three hollows of
+  up to 0.8 mm: a band right under the lid's edge (the lid's crease), a slanting band from the inner corner down and
+  outward along the bag's lower edge (the arc), and the fold beside the nose's wing. A third kind of edit in
+  `Tools\python\head_local.py`, `groove_fill`: within an ellipse of the front view under each eye (its top 0.5 cm under
+  the lid's edge, so that the lid's crease stays; the nose's fold outside it) a node that lies under its quadric
+  (weights of 0.6 cm) is moved out along its normal by that much, four passes, 1 mm at most in all, fading over the outer
+  0.35 of the ellipse's radius; skin that stands above its quadric is not moved. On the wrap: 434 points, 0.88 mm at
+  most, 34 and 24 points by more than half a millimetre, the hollow inside from 0.48 and 0.54 mm to 0.1 before the last
+  pass; no triangle turned over; the ears' edits before it the same to the bit. Built through the whole chain (the rig
+  again, 4 minutes) and filmed: the pictures of the eyes differ from before by more than 25 of 255 in 4700 pixels (37
+  with 285's zones), all under the eyes but for the hair's strands, laid again; the arc softer, the sharp fold under the
+  left eye's bag most of all, a violet tone left that the colour map has. The suite 330 of 331 with every hash of
+  `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
+  `Saved\Backups\headimport_groove`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 20 to 22.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

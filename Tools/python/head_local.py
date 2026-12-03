@@ -22,7 +22,14 @@ ear_back   The ears toward the back of the head by "cm": an ellipse round the ea
            "band_cm" beyond the ellipse ("front", "behind", "up", "down"), and toward the head's middle from
            "lateral_full_x_cm" to "lateral_from_x_cm"; between "whole_full" and "whole_to" ellipse radii the two are
            blended. The weights are taken half way between where a point was and where it ends up, so that the skin in
-           front is stretched and the skin behind pressed together by the same share."""
+           front is stretched and the skin behind pressed together by the same share.
+groove_fill  A shallow groove in the skin raised, on both sides of the face: within an ellipse of the front view
+           ("centre_x_cm" from the head's middle, "centre_z_cm", "radius_x_cm", "radius_z_cm"; only skin that faces forward,
+           in front of "front_of_y_cm") a quadric is fitted to the skin round every node (Gaussian weights of "sigma_cm"),
+           and a node that lies under it is moved out along its normal by "share" of that, "passes" times over, by
+           "cap_cm" at most in all; the move fades to nothing over the outer "fade" of the ellipse's radius. Skin that
+           stands above its quadric (the bag under an eye, the lid) is not moved: only what is hollow at that size is
+           filled, and the socket's own depth, which is broader, stays."""
 
 import json
 import sys
@@ -201,7 +208,48 @@ def ear_back(points, edit):
     return out, said
 
 
-KINDS = {"ear_lift": ear_lift, "ear_back": ear_back}
+def groove_fill(points, edit):
+    sigma, cap = float(edit["sigma_cm"]), float(edit["cap_cm"])
+    out = points.copy()
+    said = {"sides": {}}
+    for side, sgn in (("left", 1.0), ("right", -1.0)):
+        normals = node_normals(points)
+        radius = np.sqrt(((points[:, 0] * sgn - edit["centre_x_cm"]) / edit["radius_x_cm"]) ** 2
+                         + ((points[:, 2] - edit["centre_z_cm"]) / edit["radius_z_cm"]) ** 2)
+        inside = np.where((radius < 1.0) & (points[:, 1] < edit["front_of_y_cm"]) & (normals[:, 1] < -0.3))[0]
+        weight = smoothstep01((1.0 - radius[inside]) / edit["fade"])
+        raised = np.zeros(len(inside))
+        first = None
+        for _ in range(int(edit["passes"])):
+            normals = node_normals(out)
+            tree = cKDTree(out)
+            under = np.zeros(len(inside))
+            for a, i in enumerate(inside):
+                near = np.array(tree.query_ball_point(out[i], 2.5 * sigma))
+                near = near[(normals[near] @ normals[i]) > 0.3]
+                normal = normals[i]
+                t1 = np.cross(normal, [0.0, 0.0, 1.0])
+                t1 /= np.linalg.norm(t1)
+                t2 = np.cross(normal, t1)
+                q = out[near] - out[i]
+                u, v, h = q @ t1, q @ t2, q @ normal
+                w = np.exp(-(u * u + v * v) / (2 * sigma * sigma))
+                fit = np.stack([np.ones_like(u), u, v, u * u, u * v, v * v], 1) * w[:, None]
+                under[a] = np.linalg.lstsq(fit, h * w, rcond=None)[0][0]
+            if first is None:
+                first = under * weight
+            step = np.minimum(np.clip(under, 0.0, None) * edit["share"] * weight, cap - raised)
+            raised += step
+            out[inside] += step[:, None] * normals[inside]
+        said["sides"][side] = {"nodes_in_the_ellipse": int(len(inside)), "raised_nodes": int((raised > 0).sum()),
+                               "hollow_before_max_cm": round(float(first.max()), 4),
+                               "hollow_before_the_last_pass_max_cm": round(float((under * weight).max()), 4),
+                               "raised_max_cm": round(float(raised.max()), 4),
+                               "raised_over_half_a_mm": int((raised > 0.05).sum())}
+    return out, said
+
+
+KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill}
 start = nodes.copy()
 for edit in spec["edits"]:
     if not edit.get("on", True):
