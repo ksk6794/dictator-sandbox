@@ -22,8 +22,9 @@
 # for the set) is run once more by itself, and that run is the one that counts. Sharing the processor never
 # makes a step read shorter, so nothing over the limit can slip through.
 # A scenario whose file names a "known_failure" (the reason, and until when) fails on purpose: it is run and printed
-# as SCENARIO KNOWN FAILURE and does not fail the suite; if it passes, the suite says so (KNOWN FAILURE PASSES), so
-# that the mark is taken away. The limits for the whole set still hold for it.
+# as SCENARIO KNOWN FAILURE and does not fail the suite, as long as the checks it fails are among those its file names in
+# "known_failure_checks" (any other failed check fails the suite); if it passes, the suite says so (KNOWN FAILURE PASSES),
+# so that the mark is taken away. The limits for the whole set still hold for it.
 # Writes Saved\Tools\suite.json. Exit code: 0 all pass, 1 at least one failed, broke a limit or could not run.
 param(
     [string]$Filter = '*',
@@ -31,6 +32,8 @@ param(
     [double]$MaxJointStretchCm = 2.0,
     [double]$MaxPhysicsStepMeanMs = 1.5,
     [string]$SaveBaseline,
+    # With -SaveBaseline: write over a baseline of that name (refused before the runs without it; decision 251).
+    [switch]$Force,
     [string]$Baseline,
     [switch]$Long,
     [string]$Tune,
@@ -38,6 +41,10 @@ param(
 )
 . "$PSScriptRoot\common.ps1"
 
+if ($SaveBaseline -and -not $Force -and (Test-Path (Join-Path $RepoRoot "Saved\Baselines\$SaveBaseline"))) {
+    Write-Output "SUITE ERROR: a baseline '$SaveBaseline' is already kept (Saved\Baselines\$SaveBaseline); another name, or -Force to write over it"
+    exit 1
+}
 if ($Tune -and ($SaveBaseline -or $Baseline)) {
     Write-Output 'SUITE ERROR: a suite run with -Tune is not what a baseline is made of or compared with'
     exit 1
@@ -76,8 +83,11 @@ $started = Get-Date
 $jobs = @()
 foreach ($file in $files) {
     $job = @{ Name = $file.BaseName; Out = (Join-Path $runRoot $file.BaseName) }
-    $known = (Read-JsonFile $file.FullName).known_failure
-    if ($known) { $job.KnownFailure = [string]$known }
+    $scenarioFile = Read-JsonFile $file.FullName
+    if ($scenarioFile.known_failure) {
+        $job.KnownFailure = [string]$scenarioFile.known_failure
+        $job.KnownChecks = @($scenarioFile.known_failure_checks | Where-Object { $_ } | ForEach-Object { [string]$_ })
+    }
     if ($Tune) { $job.Tune = $Tune }
     $jobs += $job
 }
@@ -97,9 +107,13 @@ function Read-SuiteResult($job) {
     if ($metrics -and $metrics.hashes) { $bodies = $metrics.hashes.bodies; $bones = $metrics.hashes.bones }
     return [ordered]@{
         scenario = $job.Name; pass = [bool]($metrics -and $metrics.ok -and $metrics.pass); failed_checks = $failedChecks
-        # (A known failure is one that ran and failed its checks: a run that gave no result is a failure whatever its mark.)
-        known_failure = $(if ($metrics -and $metrics.ok) { $job.KnownFailure } else { $null })
+        # (A known failure is one that ran and failed only the checks its file names, known_failure_checks: a run that gave no
+        # result, or failed any other check, is a failure whatever its mark; decision 250.)
+        known_failure = $(if ($metrics -and $metrics.ok -and @($failedChecks | Where-Object { $job.KnownChecks -notcontains $_ }).Count -eq 0) { $job.KnownFailure } else { $null })
         max_joint_stretch_cm = $stretch; physics_step_mean_ms = $stepMs; timed_alone = ($Parallel -le 1)
+        # What each limit of the whole set is owed by: a run that gave a result owes its step time, one whose body simulates
+        # (the runner writes "energy" for it alone) its joint stretch as well; a picture scene owes no stretch.
+        ran = [bool]($metrics -and $metrics.ok); simulated = [bool]($metrics -and $metrics.ok -and $metrics.energy)
         hash_bodies = $bodies; hash_bones = $bones
         verdict = (Format-ScenarioVerdict $job.Name $metrics $job.Out)
     }
@@ -131,15 +145,20 @@ $seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 # The limits that hold for every scenario, whatever its own expectations say.
 $limits = @()
 foreach ($limit in @(
-        @{ name = 'max_joint_stretch_cm'; field = 'max_joint_stretch_cm'; limit = $MaxJointStretchCm; unit = 'cm'; what = 'largest joint stretch of a simulated body' },
-        @{ name = 'max_physics_step_mean_ms'; field = 'physics_step_mean_ms'; limit = $MaxPhysicsStepMeanMs; unit = 'ms'; what = 'longest mean physics step' })) {
+        @{ name = 'max_joint_stretch_cm'; field = 'max_joint_stretch_cm'; owed = 'simulated'; limit = $MaxJointStretchCm; unit = 'cm'; what = 'largest joint stretch of a simulated body' },
+        @{ name = 'max_physics_step_mean_ms'; field = 'physics_step_mean_ms'; owed = 'ran'; limit = $MaxPhysicsStepMeanMs; unit = 'ms'; what = 'longest mean physics step' })) {
     $measured = @($results | Where-Object { $null -ne $_[$limit.field] } | Sort-Object { $_[$limit.field] } -Descending)
-    if ($measured.Count -eq 0) { continue }
-    $worst = $measured[0]
+    # A run that owes the figure and has none (a field the runner no longer writes) breaks the limit: not measured is not within
+    # it (decision 250). A set with no run that owes it (the picture scenes alone) has no such limit.
+    $unmeasured = @($results | Where-Object { $_[$limit.owed] -and $null -eq $_[$limit.field] } | ForEach-Object { $_.scenario })
+    if ($measured.Count -eq 0 -and $unmeasured.Count -eq 0) { continue }
+    $worstValue = $null
+    $worstScenario = '-'
+    if ($measured.Count -gt 0) { $worstValue = [math]::Round($measured[0][$limit.field], 4); $worstScenario = $measured[0].scenario }
     $over = @($measured | Where-Object { $_[$limit.field] -gt $limit.limit } | ForEach-Object { $_.scenario })
     $limits += [ordered]@{
-        name = $limit.name; pass = ($over.Count -eq 0); limit = $limit.limit; worst = [math]::Round($worst[$limit.field], 4)
-        worst_scenario = $worst.scenario; measured_in = $measured.Count; over = $over; what = $limit.what; unit = $limit.unit
+        name = $limit.name; pass = ($over.Count -eq 0 -and $unmeasured.Count -eq 0); limit = $limit.limit; worst = $worstValue
+        worst_scenario = $worstScenario; measured_in = $measured.Count; over = $over; not_measured = $unmeasured; what = $limit.what; unit = $limit.unit
     }
 }
 
@@ -174,12 +193,13 @@ foreach ($limit in $limits) {
     $note = ''
     if ($limit.name -eq 'max_physics_step_mean_ms' -and $Parallel -gt 1) { $note = '; timed while sharing the processor, -Parallel 1 for undisturbed figures' }
     Write-Output ("  [{0}] {1}: {2} {3} in {4} (limit {5} {3}, {6} scenario(s) measured{7})" -f $mark, $limit.what, $limit.worst, $limit.unit, $limit.worst_scenario, $limit.limit, $limit.measured_in, $note)
-    if (-not $limit.pass) { Write-Output "         over the limit: $($limit.over -join ', ')" }
+    if ($limit.over.Count -gt 0) { Write-Output "         over the limit: $($limit.over -join ', ')" }
+    if ($limit.not_measured.Count -gt 0) { Write-Output "         not measured in: $($limit.not_measured -join ', ')" }
 }
 
 $baselineScript = Join-Path $PSScriptRoot 'baseline.ps1'
 if ($SaveBaseline) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $baselineScript -Save $SaveBaseline | ForEach-Object { Write-Output $_ }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $baselineScript -Save $SaveBaseline @(if ($Force) { '-Force' }) | ForEach-Object { Write-Output $_ }
 }
 if ($Baseline) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File $baselineScript -Compare $Baseline | ForEach-Object { Write-Output $_ }

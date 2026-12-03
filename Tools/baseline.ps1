@@ -28,7 +28,9 @@ param(
     [string]$CompareRuns,
     [string]$Name,
     [switch]$List,
-    [switch]$FailOnChange
+    [switch]$FailOnChange,
+    # A name in use is not written over without it (decision 251: the task's "audit_before" wrote over the 28 November audit's).
+    [switch]$Force
 )
 . "$PSScriptRoot\common.ps1"
 
@@ -59,6 +61,7 @@ if ($SaveRuns -or $CompareRuns) {
     $now = Get-RunHashes $folder
     $keptFile = Join-Path $runHashRoot "$Name.json"
     if ($SaveRuns) {
+        if ((Test-Path $keptFile) -and -not $Force) { Write-Output "BASELINE ERROR: runs are already kept as '$Name' ($keptFile); another name, or -Force to write over them"; exit 2 }
         if ($now.Count -eq 0) { Write-Output "BASELINE ERROR: no run (metrics.json) under $folder"; exit 2 }
         $withoutHashes = @($now.Keys | Where-Object { -not $now[$_].bodies })
         Write-JsonFile $keptFile ([ordered]@{ name = $Name; folder = $folder; saved = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); runs = $now })
@@ -85,6 +88,7 @@ if ($Save) {
     $suite = Read-JsonFile $suiteFile
     if (-not $suite) { Write-Output "BASELINE ERROR: no suite run to keep ($suiteFile); run Tools\suite.ps1 first"; exit 2 }
     $destination = Join-Path $baselineRoot $Save
+    if ((Test-Path $destination) -and -not $Force) { Write-Output "BASELINE ERROR: a baseline '$Save' is already kept ($destination); another name, or -Force to write over it"; exit 2 }
     if (Test-Path $destination) { Remove-Item $destination -Recurse -Force }
     New-Item -ItemType Directory -Force $destination | Out-Null
     Copy-Item $suiteFile (Join-Path $destination 'suite.json')

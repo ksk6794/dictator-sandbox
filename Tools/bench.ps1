@@ -42,7 +42,9 @@ param(
     [switch]$Builds,
     [switch]$Full,
     [string]$Against,
-    [switch]$Hashes
+    [switch]$Hashes,
+    # A label in use (its hashes with -Hashes, its times without) is not written over without it (decision 251).
+    [switch]$Force
 )
 . "$PSScriptRoot\common.ps1"
 
@@ -73,6 +75,8 @@ if ($freeAtStart -lt $minFreeGB) {
 }
 
 $againstData = $null
+$inUse = $(if ($Hashes) { Join-Path $work 'hashes.json' } else { Join-Path $benchRoot "$Label.json" })
+if ((Test-Path $inUse) -and -not $Force) { Write-Output "BENCH ERROR: '$Label' is already measured ($inUse); another label, or -Force to write over it"; exit 2 }
 if ($Against) {
     if ($Hashes) { $againstFile = Join-Path $benchRoot "$Against\hashes.json" } else { $againstFile = Join-Path $benchRoot "$Against.json" }
     $againstData = Read-JsonFile $againstFile

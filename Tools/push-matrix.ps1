@@ -304,6 +304,8 @@ $worstStretch = ($results | ForEach-Object { $_.max_joint_stretch_cm } | Measure
 $worstSpeed = ($results | ForEach-Object { $_.max_joint_speed_rads } | Measure-Object -Maximum).Maximum
 $verdictText = 'OK'
 if ($broken.Count -gt 0) { $verdictText = 'FAILED' }
+# No impulse of -Enforce among those run: the rows are reported, none judged, and the verdict says so (decision 250).
+elseif (@($impulseList | Where-Object { $enforced -contains $_ }).Count -eq 0) { $verdictText = 'REPORTED, NOTHING JUDGED' }
 Write-Output ("PUSH MATRIX {0}: {1} runs in {2} s, rules {3} judged at {4} N*s, push over {5} s, worst joint stretch {6} cm, fastest joint {7} rad/s" -f $verdictText, $results.Count, $seconds, $Rules, ($enforced -join '/'), $PushSeconds, $worstStretch, $worstSpeed)
 Write-Output ('  {0,-12} {1,5}   {2}' -f 'body', 'angle', (($impulseList | ForEach-Object { '{0,6}' -f $_ }) -join ' '))
 foreach ($body in $bodyList) {
