@@ -63,20 +63,28 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
 
 ## 2. Proof that the behaviour did not change
 
-- After every step: build without warnings, 69 unit tests, the suite against `audit_before`: 311 scenarios with the same hashes,
-  0 changed (fourteen times).
-- `bench.ps1 -Hashes -Against audit_before` (every tool that runs scenarios, 1951 runs and files): after the tools' step, after
-  the C++ refactors and at the end (section 5): every hash the same but one, the rendered run's bones hash, and every verdict
-  the same but that run's line.
+- After every step of code: build without warnings, 69 unit tests, the suite against `audit_before`: 311 scenarios with the same
+  hashes, 0 changed (every one of steps 1 to 40 that touched code or tools).
+- `bench.ps1 -Hashes -Against audit_before` (every tool that runs scenarios, 1951 runs and files), five times: after the tools'
+  step, after the C++ refactors (`audit_mid`), after step 25 (`audit_mid2`: SAME), after step 34 (`audit_mid3`) and at the close
+  (`audit_final`, 04:20: **SAME, 1951 of 1951, verdicts 25 of 25**). The runs in between that were not SAME differed in one place
+  only, the rendered run's bones hash (below), each with every other hash and verdict the same.
 - That one: the rendered `hit_chest_200_falls` (`scenario-shot`) has the same bodies hash at every checkpoint; its bones hash
   takes one of two values by build alone (a comment line moved it). Measured: the renderer lowers the body mesh's level of detail
   once it lies, the finger bones drop out mid-blend and keep that frame's pose. With `-CVars "r.SkeletalMeshLODBias=-10"` the
   rendered run gives the headless run's bones hash, `c57203f7`. No headless run and no film is touched (`docs/pitfalls.md`,
   measuring).
-- The session without a person: `play.ps1 -Smoke` 15 of 15, `-Demo -Grab`, `-Demo -Walk -Room` 10 of 10, `record-replay.ps1
-  -Walk` and `-Perception` with the bench's hashes. The headset was not run.
-- The diff read by a reader who did not write it, given the code: no defect (one note, a tag from a file name with spaces is
-  refused with a message).
+- The one fix a run reaches (`SetClipPose`'s pointer, step 34) was run on its own path, a chained led walk, on the build before it
+  and after it: the same hashes, `bodies=6fde77b4 bones=0347e10a`.
+- The close (04:00 to 04:25): `build.ps1 -Rebuild`, tests, the suite, the bench above, `play.ps1 -Smoke` 15 of 15, `-Demo -Walk
+  -Room` 10 of 10, `record-replay.ps1` 12 of 12 and `-Walk` 18 of 18, `check-links.ps1` OK, `bootstrap.ps1` 16 of 16 steps in
+  200.7 s. Earlier: `-Demo -Grab`, `record-replay.ps1 -Perception` 12 of 12 and `-Takes` 3 of 3. The headset was not run.
+- Read by readers who did not write it, given the code: the diff of steps 1 to 11, of steps 12 to 33, of 34 to 36, and at the
+  close the whole diff in two halves (the C++, the tools). One defect found, in step 35 (a vertical cap of 0 read as no cap),
+  taken back in step 37 with the comments that carried the same wrong claim; the rest notes, taken where they were right.
+- Changed on purpose outside the hashes: a session's recording writes the perception and the laid pose as the session had them,
+  so the replay of a session opened on a scenario that perceives or lays the body down runs as the session did (it did not); a
+  live change of a clip's path alone is said in the log; the tools refuse inputs that did something wrong.
 
 ## 3. What was not done, and why
 

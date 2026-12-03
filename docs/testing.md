@@ -12407,3 +12407,44 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   own folder, its character asset and the 22 files of `Content\MetaHumans\Common` it uses; not `Content\HeadImport` (the
   delivery's import, which only a new build of the face needs) and not the wardrobe's other grooms. The four brows of builds before
   (`Eyebrows_M_Dense`, `M_Full`) deleted from the copy's folder by the editor, none referenced.
+
+## Audit 9: the architecture, the code and the documents, not one bit of behaviour changed (the night of 2 to 3 December 2026, from 23:27)
+
+Under the owner's delegation for one night, with no question asked: the code and the documents made consistent and simpler, and
+nothing the body does changed. The rule was the hashes: every run's bodies and bones hashes, every tool's verdict and the tables'
+figures as at `18a241d`, held after every step (`suite.ps1 -Baseline audit_before`, `bench.ps1 -Hashes -Against audit_before`).
+A change that moved a hash was to be taken back whole; none did. The plan, its journal and every reader's findings are in
+`docs/recon/audit9` (`plan.md`, `findings*.md`); what was done, what was not and what waits for the owner is its `report.md`.
+
+- **What changed** (about 45 commits from `18a241d`): copies in the controller written once with the same operations in the same
+  order (the merge of a bone's turn, ten copies; the pelvis assist's lookup, twelve; the anchoring of the feet, six; the capture
+  point moved by a held push, five; the get-up's hold measure, three; and smaller ones), the engine's units in one header
+  (`SandboxUnits.h`), dead branches and parameters removed, latent bugs fixed on paths no run reaches, and one that R4's chained
+  leads reach: `SetClipPose` kept a pointer into the controller's map of clips across a read that may move every clip in it (found
+  after the read now; the chained walk of `Saved\Films\r4w_k_a15_u15` gives `bodies=6fde77b4 bones=0347e10a` on both builds).
+  The tools: error paths that printed no verdict or a wrong one, Windows PowerShell 5.1's traps (`clean-saved.ps1` died at a folder
+  with a file in use; `check-links.ps1` read a one-line document by its characters; three tables refused values that round to one
+  run's name), one CSV reader and one median. The documents: every one that says what the code does held against the code by
+  fresh readers, a part each, and every claim they found wrong checked in the code before it was changed; `check-links.ps1`
+  refuses a control character.
+- **The close** (04:00 to 04:25): `build.ps1 -Rebuild` without warnings, 69 unit tests, the suite 310 of 311 with every hash of
+  `audit_before`, `bench.ps1 -Hashes -Against audit_before -Label audit_final` SAME (1951 of 1951 runs and files, verdicts 25 of
+  25, 992 s), `play.ps1 -Smoke` 15 of 15, `-Demo -Walk -Room` 10 of 10, `record-replay.ps1` 12 of 12 and `-Walk` 18 of 18, the
+  documents' check OK, the bootstrap 16 of 16 steps in 200.7 s. Earlier in the night the session's grab demo, `record-replay.ps1
+  -Perception` and `-Takes` passed as well.
+- **Found by the measuring:** the rendered run of `bench.ps1 -Hashes` (`hit_chest_200_falls` with a picture) takes one of two bones
+  hashes by the compiled binary alone, its bodies hash the same: the renderer lowers the body mesh's level of detail once it lies
+  small on the screen, and the finger bones keep the pose of the frame they dropped out on (`docs/pitfalls.md`, measuring). The
+  name `audit_before` was the 28 November audit's: its baseline and bench were written over (its close `audit_after` and `n2end`
+  keep its hashes; a pitfall). A claim taken from a reader's finding, that a vertical cap of 0 is no cap to Physics Control, went
+  into a comment, the tuning README and one change of code before the engine's source said otherwise (a per-axis multiplier of 0
+  is no force on that axis): the change taken back, the texts corrected, and every claim the night wrote about the engine held
+  against the engine's source afterwards (14 true, 8 measured or not in the source, none false).
+- **Changed on purpose outside the hashes:** a session's recording now writes the perception and the laid pose as the session had
+  them, so the replay of a session opened on a scenario that perceives or lays the body down runs as the session did; a live change
+  of a clip's path alone is told in the log; the tools refuse inputs that did something wrong (a label that reaches outside
+  `Saved`, values that share a run's name, `recording-report.ps1 -Name "*"`).
+- **For the owner** (`docs/recon/audit9/report.md`, section 4, each with a recommendation): the rendered runs' level of detail; the
+  kick table that fails since decision 238; thresholds without a tuning name; the baselines' names; the event guard idle since
+  decision 215; seven faults of the MetaHuman, head and hair scripts (a build that cannot run empties the grooms first; steps
+  that report ok after a failure), not edited because the pipeline was not run.
