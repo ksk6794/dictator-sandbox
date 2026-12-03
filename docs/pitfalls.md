@@ -316,6 +316,11 @@ into `CLAUDE.md` instead.
   hash, `c57203f7`. A moved bones hash of a rendered run with the bodies hash kept is therefore no sign of a change of behaviour;
   run it with that bias before believing it (`docs/recon/audit9/plan.md`, journal). Nothing in the project forces the body's level
   of detail: films and sessions show what the renderer chose.
+- **A baseline's name is a folder, and saving under a name already taken writes over it without a word.** Audit 9 (2 December
+  2026, 23:30) was told to save `audit_before`, the name the audit of 28 November had used for its own baseline and bench; both
+  were replaced (that audit's close, `Saved\Bench\audit_after`, and `n2end` keep the same hashes, so nothing was lost this time).
+  `baseline.ps1 -Save`, `suite.ps1 -SaveBaseline` and `bench.ps1 -Label` do not refuse a name in use. Look in `Saved\Baselines`
+  and `Saved\Bench` before choosing one, and give an audit's baseline its number (`audit9_before`).
 
 ## Muscles, poses and the standing body
 

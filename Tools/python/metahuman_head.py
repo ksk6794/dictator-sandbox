@@ -12,15 +12,18 @@ Steps (SANDBOX_MH_STEPS, comma-separated):
             wrap_head.fbx and the eyes in SANDBOX_MH_WRAP_DIR), its vertices found by their UVs (ImportFromTemplate,
             no alignment, the neck adapted to the body)
   unrig     the face rig taken off (it is the old face's until the cloud rigs the new one)
-  texout    the built character's skin textures (/Game/MetaHumans/<name>, face and body) and the face mesh's materials
-            by LOD, written as PNG to SANDBOX_MH_EXPORT_DIR (what the new face's textures are made to match)
+  texout    every texture of the built character (/Game/MetaHumans/<name>) as PNG to SANDBOX_MH_EXPORT_DIR/textures (what
+            the new face's textures are made to match), the face mesh's material slots into the result (face_slots), and
+            the face mesh as built_<name>_FaceMesh.fbx
   skin      the face's own textures (Tools/python/head_bake.py: T_Face_BC.png, T_Face_N.png in SANDBOX_MH_SKIN_DIR)
             imported under /Game/HeadImport/<name>/Skin and set as the character's face texture overrides (the build
-            then bakes them as it does the textures it makes itself); the body's textures are left as they are
-  export    the conformed head as a skeletal mesh (/Game/HeadImport/<name>/Export) and as an FBX on disk, to be held
-            against the target (SANDBOX_MH_EXPORT_DIR)
+            then bakes them as it does the textures it makes itself); and, if T_Body_BC.png is there (head_bake.py's delivery
+            tone), the body's Basecolor override; otherwise the body's overrides are cleared
+  export    the conformed head and body as skeletal meshes (/Game/HeadImport/<name>/Export) and each as an FBX on disk,
+            to be held against the target (SANDBOX_MH_EXPORT_DIR)
 Inputs: SANDBOX_MH_NAME, SANDBOX_MH_FROM, SANDBOX_MH_HEAD_DIR (head_target.fbx, tracking.bgra, tracking_camera.json),
-SANDBOX_MH_WRAP_DIR, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR, SANDBOX_RESULT."""
+SANDBOX_MH_WRAP_DIR, SANDBOX_MH_SKIN_DIR, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR,
+SANDBOX_RESULT; SANDBOX_MH_NO_CURVES=1, set by hand, conforms without the tracked contours."""
 
 import json
 import os

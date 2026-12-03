@@ -1,6 +1,6 @@
 """Creates, rigs and assembles a MetaHuman from the command line (run by Tools/metahuman.ps1).
 
-Steps, each skipped when its result already exists:
+Steps (create, preset, rig and textures are skipped when their result exists; the others run every time):
   create    make the MetaHumanCharacter asset (no network)
   preset    make it instead as a copy of one of the engine's preset characters (SANDBOX_MH_PRESET; no network)
   skin      set fields of the skin's settings (SANDBOX_MH_SKIN, "BodyTextureIndex=3"; the textures are made again by the
@@ -22,6 +22,7 @@ Inputs come from environment variables set by the wrapper script:
   SANDBOX_MH_STEPS    comma-separated steps
   SANDBOX_MH_QUALITY  assembly quality level name (see result["quality_levels"])
   SANDBOX_MH_PRESET   the preset for the 'preset' step, e.g. Walter (/MetaHumanCharacter/Optional/Presets/<name>)
+  SANDBOX_MH_SKIN     for the 'skin' step: fields of the skin's settings, "BodyTextureIndex=3"
   SANDBOX_MH_BODY     for the 'body' step: the model's measurement names to values, "Height=168,Waist=90" or JSON;
                       a name given is made active with that target, every other is let go (the model fits it)
 """

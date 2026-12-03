@@ -9,7 +9,7 @@
 #
 # The 'rig' and 'textures' steps call Epic's MetaHuman cloud. On the first run a browser window opens
 # for an Epic Games sign-in; after that the sign-in is remembered and the script runs unattended.
-# Steps whose result already exists are skipped (but body, which runs every time), so the script is safe to re-run.
+# create, preset, rig and textures are skipped when their result exists; body, skin, bare, unrig, build and inspect run every time.
 # Success is read from Saved\Tools\metahuman.json. Exit code: 0 ok, 1 a step failed, 2 no result.
 param(
     [string]$Name = 'SandboxNPC',

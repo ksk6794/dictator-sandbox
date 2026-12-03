@@ -1,4 +1,5 @@
-"""FR-68: dress a MetaHuman in the wardrobe's garment, coloured, as a copy of the character (run by a wrapper; no network).
+"""FR-68: dress a MetaHuman in the wardrobe's garment, coloured (run by a wrapper; no network): a copy made by the copy step,
+or the named character in place; SandboxNPC, SandboxNPC70 or SandboxNPC70W only when SANDBOX_MH_DRESS_DEFAULT names it.
   SANDBOX_MH_FROM       the character to copy (/Game/Characters/MetaHumans/<name>), e.g. SandboxNPC70
   SANDBOX_MH_NAME       the copy's name, e.g. SandboxNPC70U
   SANDBOX_MH_ITEM       the wardrobe item, e.g. /MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment

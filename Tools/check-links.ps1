@@ -23,7 +23,7 @@
 # A name a document calls removed is listed in it once, in a comment: <!-- removed: getup.carry getup.clip_* old_scenario -->;
 # one it proposes for later, <!-- planned: grab_throw_* -->; a word that only looks like a scenario (a recording's or a label's
 # name), <!-- not-names: vr_check3 -->; a script's parameter goes in such a list as -Name. Such a list holds for its whole file.
-# docs/recon/ is the archive of plans as they were: only its links and anchors are held.
+# docs/recon/ is the archive of plans as they were: only its links, its anchors and its characters are held.
 param(
     [string]$Paths = '',
     [switch]$SelfTest

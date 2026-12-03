@@ -6083,7 +6083,7 @@ void USandboxBodyController::TurnBackGetUp(ESandboxGiveUp Kind, double NearS, co
 	GetUpRun.LowerKind = Kind;
 	if (Tuning.Behaviour.LowerRate <= 0.0 || GetUpRun.bRolling || GetUpRun.Path.IsEmpty() || ClipHold.Path != GetUpRun.Path || ClipHold.TimeS <= Lowering.ToClipS + KINDA_SMALL_NUMBER)
 	{
-		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over behaviour.lower_release_s, as after any attempt turned back (UpdateCarry).
+		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over behaviour.lower_release_s, as after any attempt turned back (UpdateCarry; getup.carry_release_s for a body that lies with getup.strict_release 2).
 		GiveUpGetUp(Kind, AtOnceWhy);
 		return;
 	}

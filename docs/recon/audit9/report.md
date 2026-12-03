@@ -36,13 +36,20 @@ brought to decisions 241 to 248 and the head (the Claude Docs tabs brought in st
 `Scenarios/README.md` and `Specs/README.md` say what the code does (values, distances, switches said off that are on, the states'
 ways out, the hair and room specs' fields, the physics template's requirements). A pitfall: the rendered run's bones hash.
 From 01:50, fresh readers held each document that says what the code does against the code, a part each, and every claim
-they found wrong was checked in the code before it was changed (steps 20 to 26): `Config/Tuning/README.md` (nine rows: the
+they found wrong was checked in the code before it was changed (steps 20 to 32): `Config/Tuning/README.md` (nine rows: the
 event guard rises only with `guard_graded` 0, which is 1 in the files; the face hold's length and blows from behind; where the
 get-up's clip stops; the fall by the pelvis's drop), `Scenarios/README.md` (the energy check watches only a body that falls or
 lies; `measures` cannot reach four parts of the result; a map's movable furniture is every scenario's prop), `docs/fast-checks.md`'s
 as-built pool, `CLAUDE.md` (L3's palm and six of R3's fall switches are on, not at 0; film-pair's example gave two equal halves),
 `Specs/README.md`, eleven tools' help, `docs/pitfalls.md`'s present-tense claims, and 27 comments of the body's and the hands'
 headers (`TellHolds` said nothing reads the holds; the carry said a hit takes it to 0; the get-up said the assist leads it).
+Then what says what is on: `docs/active-ragdoll.md`'s order of work, `docs/natural-body.md` and the PRD's requirements and
+design (L3, L5 to L8 done and on, R3's catch on with L5, the struggle on; nine pairs that do not collide, not four; a cell cut
+off since 30 November), by additions with the dated text kept; the other modules' headers (15) and the comments of every
+.cpp, the controller's by a reader a third each (42 in all: `getup.table_push` and `getup.match`, names that are gone; the cover
+of any struck place said to be the head's; `lift_cap_share` said 0; the joint blend said the guard's alone, in CLAUDE.md too).
+`Tools\check-links.ps1` now refuses a control character in a document: one had come in by this audit's own script (a
+backspace for the `\b` of a path, found by the tabs' sync and put right).
 
 ## 2. Proof that the behaviour did not change
 
@@ -92,3 +99,5 @@ Section 3 of `findings.md`, with the two found since:
 | B14: a take's first frame takes the kick's settle time away | Remove the second `StopKick` | The foot after a take, in a person's session |
 | A47 (b): `getup.carry_max_up_weights` 0 is no cap | Refuse 0 | None at today's values |
 | A48/F5: the carry counts weight by 9.81 where the world has 9.80 | Leave (commented) | Every carried get-up if changed |
+| The task's name `audit_before` was the 28 November audit's: its baseline and bench were written over at 23:30 (its close, `audit_after`, and `n2end` keep the same hashes; `docs/pitfalls.md`, measuring) | Have `baseline.ps1 -Save`, `suite.ps1 -SaveBaseline` and `bench.ps1 -Label` refuse a name in use without `-Force` | Those tools' behaviour on a name in use (a refusal where they wrote over) |
+| The event guard (`perception.guard`, `guard_both`, `guard_reach_cm`, `guard_near_cm` and the rest) acts only with `perception.guard_graded` 0; the graded guard is 1 since decision 215 | Once the graded guard is final, decide whether the event guard and its values go; until then the tuning README says they are idle | None until removed; removing them takes names out of `body.json` |

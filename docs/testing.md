@@ -1,6 +1,7 @@
 # Testing: repeatability policy and measurements
 
-**Contents** (added 28 November 2026). [Policy](#policy), with how this journal is kept and how to read it. [Measurements](#measurements), a section a part or a check, in the order they were written:
+**Contents** (added 28 November 2026). [Policy](#policy), with how this journal is kept and how to read it. [Measurements](#measurements), a section a part or a check, in the order they were written (the list stops at 29 November
+afternoon; the sections after it are in the order of their headings):
 
 - **22 November:** [M0](#m0-2026-11-22); [M1](#m1-2026-11-22); [M2 step 1 (the character stands)](#m2-step-1-the-character-stands-2026-11-22); [M2 step 2 (the parameter file)](#m2-step-2-the-parameter-file-2026-11-22); [M2 step 3 (states and the push matrix)](#m2-step-3-states-and-the-push-matrix-2026-11-22); [M2 step 4 (desktop pawn with effectors and tools)](#m2-step-4-desktop-pawn-with-effectors-and-tools-2026-11-22); [M2 step 5 (overlays, strikes and the M2 gate figures)](#m2-step-5-overlays-strikes-and-the-m2-gate-figures-2026-11-22)
 - **23 November:** [M3 part 1 (senses, metrics and tools; three corrections)](#m3-part-1-senses-metrics-and-tools-three-corrections-2026-11-23); [M3 part 2, step 0 (collarbones, inertia of the hands)](#m3-part-2-step-0-collarbones-inertia-of-the-hands-2026-11-23); [M3 part 2, steps 1 to 3 (animation instance, poses from text, flinch offset)](#m3-part-2-steps-1-to-3-animation-instance-poses-from-text-flinch-offset-2026-11-23); [M3 part 3 (standing balance)](#m3-part-3-standing-balance-2026-11-23)
@@ -19,7 +20,8 @@
 ## Policy
 
 1. **Same build, same machine, same scenario: results must be identical.** Every run writes two hashes
-   (all body transforms and all bone transforms, every frame). `Tools\repeatability.ps1` runs a scenario
+   (the bodies hash: every simulated body's, hand's and thing's world transform; the bones hash: every bone in component
+   space; every frame; `hashes.bodies` and `hashes.bones` in `metrics.json`). `Tools\repeatability.ps1` runs a scenario
    several times and fails if any hash differs. A mismatch is a defect to investigate, not noise to tolerate.
 2. **Headless and rendered runs must agree.** `-IncludeRendered` adds one GPU-rendered run to the comparison.
    If they diverge, something in the simulation depends on rendering (visibility-based pose updates are the
@@ -28,8 +30,8 @@
    built-in checks. Hashes are not committed as baselines, because a different CPU, compiler or engine hotfix
    may legitimately change floating-point results. They are kept on the reference machine instead
    (`Saved\Baselines\<name>`, `Tools\baseline.ps1` or `suite.ps1 -SaveBaseline`), and a change is held to them
-   scenario by scenario, or run by run for the other tools (`baseline.ps1 -SaveRuns`, `-CompareRuns`); the
-   baselines this journal names are those.
+   scenario by scenario, or run by run for the other tools (`baseline.ps1 -SaveRuns`, `-CompareRuns`, kept in
+   `Saved\RunHashes\<name>.json`); the baselines this journal names are those.
 4. **Fallback if exact repeatability is lost.** Should a later feature make identical runs impossible (async
    physics is the likely one), switch the affected scenarios to a tolerance of 0.1 cm and 0.1 degrees at every
    checkpoint over three runs (`Tools\compare-runs.ps1 -PositionToleranceCm 0.1 -RotationToleranceDeg 0.1`),
@@ -54,8 +56,9 @@ work only in [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-
 [`docs/decisions.md`](decisions.md#the-register) (that file's section 10 until 29 November 2026, by which name the sections below cite them); the criteria and their limits in
 [`docs/natural-body.md`](natural-body.md#requirements-and-criteria) (C27 with them since 29 November 2026). Sections whose
 heading says a switch is at 0 and that were switched on later, or whose code was taken out, carry a note of 28 November
-2026 under the heading. The baseline at the end of the journal is `n2end` (220 scenarios, 28 November 14:21) and
-`audit_before` (the same hashes); the clip-following get-up and its switches (`getup.carry`, `getup.match`,
+2026 under the heading. The baseline at the end of the journal is `head_switch` (311 scenarios, 2 December); on 28 November it was `n2end`
+(220 scenarios, 14:21) and `audit_before` (the same hashes; that name was saved anew on 2 December 23:30 by audit 9, and the
+28 November audit's own close, `Saved\Bench\audit_after`, keeps its hashes); the clip-following get-up and its switches (`getup.carry`, `getup.match`,
 `getup.clip_*`) were taken out on 27 November ("R2's rest finished"), so every get-up measured before R1 was switched
 on (26 November) is that path's, and every later one is led.
 
