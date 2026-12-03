@@ -71,6 +71,9 @@ of an older one, folded into it; two entries on PowerShell's names made one) and
 0 means for the carry's caps, `roll_way`, `command_tries`, the guard's conditions and others), the head's procedure in
 `docs/testing.md` (one dated paragraph with the commands as run today; CLAUDE.md's example of `metahuman-head.ps1` took the
 first wrap and would have brought the old lids back), and the scripts' own comments (twenty in fourteen scripts, comments only).
+Last, the unit tests held to whether each can fail (step 51): five could pass over a defect and now cannot (the authority's JSON
+with the wrong number of bodies; the joints' anatomy with no spec, a renamed `npc_body` or a misspelt bone; the fingers with a
+missing bone read as the root; the contact marks with too few marks; the weight torques' refusal without its zero torques).
 `Tools\check-links.ps1` now refuses a control character in a document: one had come in by this audit's own script (a
 backspace for the `\b` of a path, found by the tabs' sync and put right).
 
@@ -115,6 +118,10 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
   line the matrix prints.
 - The tools' help comments that leave out a parameter whose meaning is not obvious (`-Parallel`, `-TimeoutSec`, `-MaxJointStretchCm`
   and the like in about fifteen scripts): each is in the script's `param()`; adding them all is text for its own sake.
+- Two tests that stay weaker than their names: `Body.Tuning.RepoFilesAreValid` and `Interaction.Tuning.RepoFilesAreValid`
+  read every value through the same list of names the code reads by, so a name wired to the wrong field passes when the two
+  values are equal (to be caught, the test would read the JSON files on its own); `Core.Params.PicksUpEditedFiles` cannot tell a
+  file read again from one not noticed (the store says neither).
 - The Claude Docs tabs are in step with the files at `0fce6b3` (Tab 1, Natural body, Active ragdoll 2, Fast checks, each
   passage read back); the Decisions tab had nothing to change. `Tools\clean-saved.ps1` ran at the very end (below).
 

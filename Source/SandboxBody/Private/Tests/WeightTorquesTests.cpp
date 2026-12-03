@@ -11,7 +11,7 @@ namespace
 	const FVector Gravity(0.0, 0.0, -9.8);
 }
 
-/** A hanging chain against its analytic torques, a leg under a known load, and that what is applied adds up to nothing. */
+/** A hanging chain against its analytic torques, a leg under a known load, and a chain out of order refused with no torques. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeightTorquesTest, "DictatorSandbox.Body.WeightTorques.HoldWhatHangsAndCarryWhatPushes", WeightTestFlags)
 bool FWeightTorquesTest::RunTest(const FString& Parameters)
 {
@@ -67,6 +67,7 @@ bool FWeightTorquesTest::RunTest(const FString& Parameters)
 	TArray<FSandboxWeightTorques::FBody> Wrong = Arm;
 	Wrong[1].Parent = 2;
 	TestFalse(TEXT("a body before its parent is refused"), FSandboxWeightTorques::Compute(Wrong, Gravity, Torques));
+	TestTrue(TEXT("and gives no torques"), Torques.Num() == Wrong.Num() && !Torques.ContainsByPredicate([](const FVector& T) { return !T.IsZero(); }));
 	return true;
 }
 

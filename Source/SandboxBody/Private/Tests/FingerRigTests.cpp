@@ -28,8 +28,10 @@ bool FFingerRigTest::RunTest(const FString& Parameters)
 	}
 
 	// Where a bone is, in the mesh's space, with a set of turns on the reference pose.
-	const auto Place = [&Skeleton](const TArray<FSandboxPoseTurn>& Turns, const TCHAR* Bone)
+	const auto Place = [this, &Skeleton](const TArray<FSandboxPoseTurn>& Turns, const TCHAR* Bone)
 	{
+		// A bone the mesh does not have would be read as its root, at the origin, which is its own mirror image.
+		TestTrue(*FString::Printf(TEXT("bone %s exists"), Bone), Skeleton.FindBoneIndex(Bone) != INDEX_NONE);
 		TArray<FTransform> Local = Skeleton.GetRefBonePose();
 		for (const FSandboxPoseTurn& Turn : Turns)
 		{

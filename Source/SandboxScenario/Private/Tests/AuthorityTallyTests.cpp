@@ -86,7 +86,8 @@ bool FAuthorityTallyTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("its mean"), (*GetUpJson)->GetNumberField(TEXT("mean")), 0.6125, 1.0e-12);
 	}
 	const TArray<TSharedPtr<FJsonValue>>* BodiesJson = nullptr;
-	if (TestTrue(TEXT("the get-up's bodies"), Json->TryGetArrayField(TEXT("get_up_bodies"), BodiesJson)) && BodiesJson->Num() == 3)
+	if (TestTrue(TEXT("the get-up's bodies"), Json->TryGetArrayField(TEXT("get_up_bodies"), BodiesJson)) &&
+		TestEqual(TEXT("three bodies in the get-up's list"), BodiesJson->Num(), 3))
 	{
 		TestEqual(TEXT("the thigh's mean over both frames"), (*BodiesJson)[0]->AsObject()->GetNumberField(TEXT("mean")), 0.3125, 1.0e-12);
 		TestEqual(TEXT("the thigh is carried"), (*BodiesJson)[0]->AsObject()->GetStringField(TEXT("source")), FString(TEXT("carry")));

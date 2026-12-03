@@ -222,7 +222,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPhysicsJointAnatomyTest, "DictatorSandbox.Gene
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FPhysicsJointAnatomyTest::RunTest(const FString& Parameters)
 {
-	for (const FString& SpecFile : FPhysicsAssetSpec::FindSpecFiles())
+	const TArray<FString> SpecFiles = FPhysicsAssetSpec::FindSpecFiles();
+	TestTrue(TEXT("at least one physics spec exists"), SpecFiles.Num() > 0);
+	// The checks of which way the NPC's joints open run on one spec only: a rename of it is not to leave them out in silence.
+	bool bSawNpcBody = false;
+	for (const FString& SpecFile : SpecFiles)
 	{
 		const FString Label = FPaths::GetBaseFilename(SpecFile);
 		FPhysicsAssetSpec Spec;
@@ -240,7 +244,12 @@ bool FPhysicsJointAnatomyTest::RunTest(const FString& Parameters)
 		const FReferenceSkeleton& Skeleton = Mesh->GetRefSkeleton();
 		TArray<FTransform> ComponentSpace;
 		FAnimationRuntime::FillUpComponentSpaceTransforms(Skeleton, Skeleton.GetRefBonePose(), ComponentSpace);
-		const auto BoneLocation = [&](FName Bone) { return ComponentSpace[FMath::Max(Skeleton.FindBoneIndex(Bone), 0)].GetLocation(); };
+		const auto BoneLocation = [&](FName Bone)
+		{
+			const int32 Index = Skeleton.FindBoneIndex(Bone);
+			TestTrue(*FString::Printf(TEXT("%s: bone %s exists"), *Label, *Bone.ToString()), Index != INDEX_NONE);
+			return ComponentSpace[FMath::Max(Index, 0)].GetLocation();
+		};
 
 		// Reflection in the body's midplane, x = 0.
 		const auto Mirror = [](const FVector& V) { return FVector(-V.X, V.Y, V.Z); };
@@ -306,6 +315,7 @@ bool FPhysicsJointAnatomyTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
+		bSawNpcBody = true;
 		const auto EndAtMiddle = [&](const TCHAR* Child, const TCHAR* Along, FVector& OutEnd)
 		{
 			FPhysicsJointFrames Frames;
@@ -365,6 +375,7 @@ bool FPhysicsJointAnatomyTest::RunTest(const FString& Parameters)
 			TestTrue(TEXT("npc_body: the collarbone's middle has the shoulder raised"), End.Z > Reference.Z + 2.0);
 		}
 	}
+	TestTrue(TEXT("the spec named npc_body was checked"), bSawNpcBody);
 	return true;
 }
 

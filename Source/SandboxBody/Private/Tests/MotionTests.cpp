@@ -222,7 +222,8 @@ bool FMotionContactsTest::RunTest(const FString& Parameters)
 	TArray<FVector2D> Stretches;
 	FSandboxMotionLibrary::MarkContacts(Lowest, Speed, 0.1, 3.0, 0.3, Touch, Stretches);
 	const bool Expected[] = { false, false, true, true, true, false, false, true, false };
-	for (int32 Key = 0; Key < Touch.Num(); ++Key)
+	TestEqual(TEXT("one mark a key"), Touch.Num(), 9);
+	for (int32 Key = 0; Key < Touch.Num() && Key < 9; ++Key)
 	{
 		TestEqual(*FString::Printf(TEXT("key %d"), Key), Touch[Key], Expected[Key]);
 	}
@@ -236,6 +237,7 @@ bool FMotionContactsTest::RunTest(const FString& Parameters)
 	const TArray<double> Down = { 5.0, 1.0, 1.0 };
 	const TArray<double> Still = { 0.0, 0.0, 0.0 };
 	FSandboxMotionLibrary::MarkContacts(Down, Still, 0.5, 3.0, 0.3, Touch, Stretches);
+	TestEqual(TEXT("one mark a key of three"), Touch.Num(), 3);
 	TestTrue(TEXT("a stretch to the end"), Stretches.Num() == 1 && Stretches[0].Equals(FVector2D(0.5, 1.0), 1.0e-9));
 
 	// The lowest point of a body's shapes: a sphere above the bone, a box on a corner, a capsule laid flat.
