@@ -12660,3 +12660,31 @@ step and the run's shove, each with the files as they are and with 0.3, one ques
 
 **Checks:** build; unit tests 69 of 69; the suite 330 of 331 (12:03), every hash of `r4_steps_before` and the 17 scenarios since as they were.
 Nothing is switched on.
+
+## R4 after decision 269: the struck step unsteady (3 December 2026, from 12:10)
+
+**The owner's answer** (decision 269): the struck step made again still looks unsteady, losing its balance a little, the head tipping over.
+
+**What the trace says** (`docs/recon/r4/head_arms.py`, a copy of the scenario with a checkpoint every 0.033 s, `Saved\Recon\r4\hitvar`; the
+head's turn from the chest, its tilt along the body's facing, its fastest turn, each hand out to the side): with 0.3 s of no sign the arm no longer
+reaches for the floor, but the balancing arms (`balance.arm_dead_cm`, `arm_full_cm`) throw the right hand 57 cm out and 25 cm up from 4.2 to 4.8 s,
+and the neck, its steady damping (`reactions.head_steady_damping`) given back by the hit for `reactions.head_steady_after_hit_s`, swings the head
+forward and back by 33 degrees, at up to 336 degrees a second (standing still: 5). The look back at who struck (`behaviour.look_at_blow`) turns it a
+further 40 degrees from 4.6 s, at up to 250 degrees a second.
+
+**Built, at 0 in the files: `balance.clip_lead_drop_calm_s`**: for this long after a lead's drop the arms take no part in the fight for balance and
+the neck keeps its steady damping as if not struck. At 1.0 s on the struck step: the hands within 39 cm out and 8 cm up, the head's swing back and
+forth 20 degrees and its fastest turn after the blow's first 0.1 s 167 degrees a second.
+
+**But the steps are the larger part** (`docs/recon/r4/calm_sum.py` over ten copies, the hit at 3.8, 3.9, 4.0, 4.1 and 4.2 s and of 45 and 60 N*s,
+`Saved\Recon\r4\hitmany`, sweep `r4h10`): with the files as they are, 4.7 steps a run, 6 steps round the other foot, the head's mean fastest turn
+415 degrees a second; with 0.3 s of no sign 4.2, 5, 331; with the calm 1.0 s as well 4.8, 5, 179 and one run of ten falling; the arms off for good and
+the neck steady after every hit 4.6, 8, 171 and two falling. The film's run (4.0 s, 60 N*s) is among the quietest: 2 steps with 0.3 s of no sign;
+with the calm the second is a step of 58 cm round the other foot in front. A run of ten steps (4.1 s, 60 N*s) steps the full reach (58.4 cm, "cut
+to the reach") to and fro, x 97, 23, -21, -85: the step controller chases a capture point the body's own speed carries past each new foot. Without
+the blow's chosen step (`balance.leg_step_from_ns` 1000) nothing changed. The calm does not make the struck step steady; the step controller on a
+body that still carries a led step's speed does not stop it.
+
+**Checks:** build; unit tests 69 of 69; the suite 330 of 331, every hash of `r4_steps_before` and the 17 scenarios since as they were. Nothing is
+switched on.
+

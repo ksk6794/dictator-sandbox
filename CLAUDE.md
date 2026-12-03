@@ -31,7 +31,7 @@ a hit or a shove during a walk gives the body to physics at once, on by the owne
 steps every way from either foot, then stumbles. Behind switches at 0 and waiting for the scenarios they
 flip: a person's relaxed arms and neck (232) and a body led by a pull (233). Steps every way from either foot led through the
 sample's starts and stops built (`step_clip_*`, three lay values at 0), their look taken but the struck one (267), made again
-(`balance.clip_lead_drop_ready_s` at 0) and waiting for the owner's look; the run's stumble after a shove turned back (268). The suite 330 of 331
+(`balance.clip_lead_drop_ready_s` at 0) and turned back (269: unsteady; the steps after a hit mid-step chase the body's speed); the run's stumble after a shove turned back (268). The suite 330 of 331
 (`grab_pull_along_wrist` fails on purpose until R4), 69 unit tests.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,

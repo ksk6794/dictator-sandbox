@@ -433,6 +433,7 @@
     "clip_lead_legs_own": 0,
     "clip_stumble": 0,
     "clip_lead_drop_ready_s": 0,
+    "clip_lead_drop_calm_s": 0,
     "clip_stumble_after_s": 0.1,
     "clip_stumble_min_mps": 2.0,
     "clip_stumble_cone_deg": 45,

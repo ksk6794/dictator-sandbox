@@ -2853,7 +2853,8 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 
 		// Arms: thrown the way the body tips, in proportion to how far the capture point has got from where the body
 		// stands (poses.balance_*). Nothing inside the dead zone, where quiet standing and the idle's sway stay.
-		if (Limits.ArmFullCm > Limits.ArmDeadCm)
+		// (Not within balance.clip_lead_drop_calm_s of a lead's drop: the led step's speed is no tipping to throw the arms for.)
+		if (Limits.ArmFullCm > Limits.ArmDeadCm && !IsCalmAfterLeadDrop())
 		{
 			const auto Share = [&Limits](double Cm) { return FMath::Clamp((Cm - Limits.ArmDeadCm) / (Limits.ArmFullCm - Limits.ArmDeadCm), 0.0, 1.0); };
 			ArmGoal[ArmForward] = Share(Error.X);
@@ -11420,7 +11421,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		if (Group == static_cast<int32>(ESandboxMuscleGroup::Neck) && Tuning.Reactions.HeadSteadyDamping > 1.0)
 		{
 			const bool bCalm = IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && AskedTone < 0 && !bBraced &&
-				!(FallRun.bActive) && (LastHitS < 0.0 || ElapsedS - LastHitS >= Tuning.Reactions.HeadSteadyAfterHitS);
+				!(FallRun.bActive) && (LastHitS < 0.0 || ElapsedS - LastHitS >= Tuning.Reactions.HeadSteadyAfterHitS || IsCalmAfterLeadDrop());
 			if (bCalm)
 			{
 				GoalDampingNow *= Tuning.Reactions.HeadSteadyDamping;

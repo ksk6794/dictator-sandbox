@@ -454,6 +454,13 @@ struct FSandboxBalanceTuning
 	 * 1.7 s while it stepped on and stood. 0 takes the sign as before. Seconds.
 	 */
 	double ClipLeadDropReadyS = 0.0;
+	/**
+	 * R4 after the owner's look at the struck step made again: for this long after a lead's drop the arms take no part in the fight for
+	 * balance (arm_dead_cm, arm_full_cm) and the neck keeps its steady damping (reactions.head_steady_damping) as if it were not struck.
+	 * The body let go in the middle of a led step carries the step's speed: its capture point far from where it stands threw an arm out
+	 * 57 cm, and the neck, its damping given back by the hit, swung the head at 336 degrees a second. 0 leaves both as before. Seconds.
+	 */
+	double ClipLeadDropCalmS = 0.0;
 	/** How long after the drop the stumble's lead begins. Seconds. */
 	double ClipStumbleAfterS = 0.0;
 	/** The least speed of the pelvis along the led way, at the hit, that stumbles (the sample's stumble is at a run's pace). m/s. */
