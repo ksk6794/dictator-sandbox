@@ -364,7 +364,7 @@
   },
   "face": {
     "eye_look_up": 0.2,
-    "eye_widen": 0.35
+    "eye_widen": 0.0
   },
   "thresholds": {
     "flinch_impulse_ns": 5,

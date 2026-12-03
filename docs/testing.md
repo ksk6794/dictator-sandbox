@@ -12740,6 +12740,23 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   picture at 230 cm and more from the body; 190 cm is inside), so that the body was filmed at level 2 only. The suite
   330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport`
   copied to `Saved\Backups\headimport_tone`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 50 to 53.
+- **Step 7, the upper lids at rest no longer raised** (3 December 2026, decision 291). `face.eye_widen` filmed at 0.35, 0.2,
+  0.1 and 0 through one list of films, each with its own tuning and nothing on disk changed (the eyes, the front, a
+  quarter, the whole face). On the pictures the upper lid comes down with the value and 0 is nearest the photos. Three
+  measures were tried on the pictures and the photos, and none chooses better than the eye: the face finder's opening over
+  the pupils' distance (0.141, 0.142, 0.139 and 0.136 for the four values, the photos' 0.129 and 0.142: it hardly moves
+  with the value), an opening traced by colour (the photos' trace stops at the iris) and the share of the iris hidden (a
+  threshold on darkness takes the lashes' shadow with it). What did measure: each eye drawn on its own scale, from the
+  finder's inner corner to the outer and over their line, in eye widths (2.45 cm on the head), and the upper lid's edge
+  read by eye and drawn back over the pictures to check it. The photos' edge is an arch: 0.04, 0.09, 0.15, 0.19, 0.205,
+  0.195, 0.165, 0.115, 0.055 at 0.1 to 0.9 of the width on the head's left eye (the right one the same with its top at
+  0.6); the head's at 0 is 0.21, 0.225, 0.24, 0.25, 0.25, 0.25, 0.24, 0.215, 0.165: flat over the middle, 1 mm above the
+  photos there and 2 to 4 mm above them toward both corners. The rig does not round it: the blink at 0.15 lowers the line
+  whole, the inner squint and the cheek raise the lower lid, the relaxed lid closes the eye, the brow comes down over it
+  (nine pictures, a scenario's face controls). It is the mesh, the lid as the delivery has it, which the lids' second pass
+  copied. From a standing player's height (the camera 170 cm high, 90 cm away) the eyes meet the viewer at 0 as at 0.35.
+  The suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. Pictures (local
+  only): `Saved\Films\likeness6_eyes`, sheets 01 to 03.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
