@@ -2327,6 +2327,7 @@ void USandboxBodyController::DropClipLead(const FString& Why)
 		return;
 	}
 	++ClipLeadDrops;
+	ClipLeadLastDropS = ElapsedS;
 	if (ClipLeadDroppedS < 0.0)
 	{
 		ClipLeadDroppedS = ElapsedS;
@@ -10511,7 +10512,11 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 	const bool bUp = State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
 	if (bUp)
 	{
-		const bool bOut = Balance.bValid && Balance.IsSupported() && Balance.CaptureMarginCm <= -Limits.SignOutsideCm;
+		// (R4 after decision 267, balance.clip_lead_drop_ready_s: no sign so soon after a lead's drop; the led step's speed puts the capture
+		// point outside the one foot it stands on.)
+		const bool bJustLetGo = Tuning.Balance.ClipLeadDropReadyS > 0.0 && ClipLeadLastDropS >= 0.0 &&
+			ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropReadyS;
+		const bool bOut = !bJustLetGo && Balance.bValid && Balance.IsSupported() && Balance.CaptureMarginCm <= -Limits.SignOutsideCm;
 		FallSignHeldS = bOut ? FallSignHeldS + DeltaTime : 0.0;
 		if (FallSignS < 0.0 && bOut && FallSignHeldS >= Limits.SignHoldS - KINDA_SMALL_NUMBER)
 		{

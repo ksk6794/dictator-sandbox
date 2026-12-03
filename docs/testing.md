@@ -12635,3 +12635,28 @@ stumble: below `clip_stumble_min_mps`.
 
 **The film** (`docs/recon/r4/films_stumbles.py`, two pairs, the left half each scenario without its switch; `docs/recon/r4/build_stumbles_page.py`):
 https://claude.ai/artifact/2j6N3Hq6xTfpb9Vy4jDP3v, with one question for the owner, whether the right half's stumble reads as a living person's (11:43).
+
+## R4 after the owner's answers 267 and 268: the struck step made again (3 December 2026, from 11:52)
+
+**The owner's answers** (decisions 267 and 268): the led steps' look taken but the struck one ("he threw his arms up and began to jerk his
+head"); the stumble turned back ("as if he breaks off the fall and runs on"), `balance.clip_stumble` stays 0.
+
+**Why the struck step raised its arms** (`step_clip_left_hit`'s log): the blow drops the lead at 4.000 s in the middle of the step, and the body
+still goes left at the step's speed. 0.067 s later its capture point was 83.5 cm outside the one foot it stood on, which is a sign of a fall
+(`fall.sign_outside_cm` 60); with `fall.ready` (L5, on) the sign begins R3's fall at once, turned to its left, and the left arm reached for the
+floor and held it, up and out, until 5.811 s ("the fall's way turned more than 60 degrees"), while the body stepped four times and stood at 6.911
+s. No fall came. The head's look back at who struck (`behaviour.look_at_blow`) is not what jerks it: with it off the pictures are the same to 5 s;
+the head is thrown back by the blow and the steps, and held back while R3's fall had it.
+
+**Built, at 0 in the files: `balance.clip_lead_drop_ready_s`**: for this long after a lead's drop the capture point outside the support is no sign
+of a fall, so `fall.ready`'s catch is not begun by it; a fall is still called as ever. Over the five led scenarios with a hit (`Saved\Sweeps\r4h_b`):
+at 0.3, 0.6 and 1.0 s the struck step makes no catch, takes two steps and stands at 5.478 s (74 cm from where it set off instead of 132);
+`walk_hit_chest` and `walk_slow_slap` keep their hashes at every value; `run_push_back` and `run_stumble_struck` fall and lie as before, the catch
+begun as the fall is called (at 0.3 s `run_push_back` lies at 6.244 s instead of 6.278, other hashes). 0.3 is taken for the film: the smallest
+that does it. Without `fall.ready` at all (`Saved\Sweeps\r4h_a`) the struck step is the same; the switch keeps L5's ready for every other fall.
+
+**The film** (`docs/recon/r4/films_ready.py`; `docs/recon/r4/build_ready_page.py`): https://claude.ai/artifact/QjSHsPtkedh38evEr59B6Z, the struck
+step and the run's shove, each with the files as they are and with 0.3, one question for the owner.
+
+**Checks:** build; unit tests 69 of 69; the suite 330 of 331 (12:03), every hash of `r4_steps_before` and the 17 scenarios since as they were.
+Nothing is switched on.

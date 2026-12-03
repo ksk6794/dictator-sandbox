@@ -447,6 +447,13 @@ struct FSandboxBalanceTuning
 	 * after the drop. 0 or 1.
 	 */
 	double ClipStumble = 0.0;
+	/**
+	 * R4 after decision 267: for this long after a lead's drop the capture point outside the support is no sign of a fall (fall.ready's
+	 * early catch is not begun by it); a fall is still called as ever. A body let go in the middle of a led step carries the step's speed,
+	 * and its capture point is outside its one foot as any walker's: the struck step to the left caught at the floor with a raised arm for
+	 * 1.7 s while it stepped on and stood. 0 takes the sign as before. Seconds.
+	 */
+	double ClipLeadDropReadyS = 0.0;
 	/** How long after the drop the stumble's lead begins. Seconds. */
 	double ClipStumbleAfterS = 0.0;
 	/** The least speed of the pelvis along the led way, at the hit, that stumbles (the sample's stumble is at a run's pace). m/s. */

@@ -1711,6 +1711,8 @@ private:
 	/** (Read only) how many leads a hit or a fall ended, and when the first was (-1 none). */
 	int32 ClipLeadDrops = 0;
 	double ClipLeadDroppedS = -1.0;
+	/** When a lead was last dropped (below 0: never): balance.clip_lead_drop_ready_s. */
+	double ClipLeadLastDropS = -1.0;
 	/**
 	 * R4's stumbles (balance.clip_stumble): before a hit drops a lead, whether it is one to stumble from (from behind along the led way, the
 	 * pelvis fast enough), and if so a stumble to lead when its time comes.
