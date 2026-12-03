@@ -12518,3 +12518,10 @@ and at 1 on the right, cameras nearer than decision 247's (the walks from 4 m at
 https://claude.ai/artifact/AuyjusE85nJVuuKy424qUZ, asks one question: is the right half good, to switch on. The slap's halves differ by
 nothing the eye or a figure tells (the head's largest turn 11.4 degrees in both): the struck head let go of the carry changes no more than
 the walk's own sway.
+
+**On by the owner's yes** (10:05; decision 266, "Годится"): `balance.clip_lead_yield` 1 and `balance.clip_lead_assist_off` 1 in the
+files (the film's right half had both; without a lead neither does anything). Baseline `r4_yield_built` before it: the suite 313 of 314
+with 311 of its hashes the same and the three scenarios of the step moved, to the hashes of the film's right half; `walk_hit_chest` and
+`run_push_back` now hold the switch's answer (the lead dropped once, at 4.00 and 5.03 s; the walk stands, 97 cm carried; the run falls and
+lies), `walk_slow_slap` as it was (no lead dropped). The push matrix, the knockdowns (8 of 8) and the stand (50 of 50, seed 1) pass as before.
+Baseline `r4_yield_on`.

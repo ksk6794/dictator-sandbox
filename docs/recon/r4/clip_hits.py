@@ -6,7 +6,7 @@ Writes the three scenarios of the step, each a speed of docs/recon/r4/clip_speed
    python -I docs/recon/r4/clip_hits.py [--out <dir>] [--console-assist]
 --out: where the files go (default Scenarios/); --console-assist: the assist let go by console events as clip_speeds.py does (today's way,
 before balance.clip_lead_assist_off). The lead's values are set by the scenario (nothing of the lead is on in the files); the switch of
-this step, balance.clip_lead_yield, is not: the suite runs it at the files' 0, and a film's -TuneB sets it."""
+this step, balance.clip_lead_yield, is not: it is the files' (1 since decision 266, with clip_lead_assist_off; the film's left half was 0)."""
 import argparse
 import copy
 import json
@@ -70,14 +70,15 @@ def main():
         scenario('walk_hit_chest', 'walk',
                  [{'t': 4.0, 'type': 'impulse', 'body': 'spine_04', 'impulse_ns': 60, 'direction': [0, -1, 0]}], args.console_assist,
                  'R4 (decision 245): a blow of 60 N*s into the chest from the front 1.0 s into a walk led by the sample\'s clips as decision 248 '
-                 'took it (the lead\'s values set here; nothing of it is on in the files). balance.clip_lead_yield gives the body to physics at the '
-                 'blow; at the files\' 0 the lead only weakens by the blow\'s impulse (decision 20) and comes back. docs/recon/r4/clip_hits.py.',
+                 'took it (the lead\'s values set here; nothing of it is on in the files). balance.clip_lead_yield (on since decision 266) gives the '
+                 'body to physics at the blow: it flinches, steps back and stands; at 0 the lead only weakened by the blow\'s impulse '
+                 '(decision 20) and came back, and the body walked on. docs/recon/r4/clip_hits.py.',
                  expects.get('walk_hit_chest', {})),
         scenario('run_push_back', 'run',
                  [{'t': 5.0, 'type': 'impulse', 'body': 'spine_04', 'impulse_ns': 60, 'duration_s': 0.1, 'direction': [0, 1, 0]}],
                  args.console_assist,
                  'R4 (decision 245): a shove of 60 N*s over 0.1 s into the back 2.0 s into a run led by the sample\'s clips (decision 248). '
-                 'balance.clip_lead_yield gives the body to physics at the shove. docs/recon/r4/clip_hits.py.',
+                 'balance.clip_lead_yield (on since decision 266) gives the body to physics at the shove: thrown forward, it falls onto its hands. docs/recon/r4/clip_hits.py.',
                  expects.get('run_push_back', {})),
         scenario('walk_slow_slap', 'slow', SLAP, args.console_assist,
                  'R4 (decision 245): a light slap of the open left hand across the face 1.3 s into a slow walk led by the sample\'s clips '
