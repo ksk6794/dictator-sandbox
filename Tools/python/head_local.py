@@ -44,7 +44,13 @@ lid_arch   The upper lid's edge brought down, by a different amount along the ey
            from the eyeball's centre as it comes down (the lid slides on the eyeball), one beyond "slide_to_cm" moves
            straight down. Only skin in front of the eyeball's centre by "front_cm" and more. With "lower_at_cm" and
            "lower_drop_cm" the lower lid's edge comes down as well, by that curve, the skin under it whole down to
-           "below_full_cm" under the edge and not at all from "below_to_cm"."""
+           "below_full_cm" under the edge and not at all from "below_to_cm".
+vault_raise  The skin above the forehead raised, where the forehead turns into the top of the head: seen from the side,
+           about a centre in the head ("centre_forward_cm" in front of the head's middle, "centre_z_cm"), a node at an
+           angle from straight ahead (0) toward the top (90) moves away from the centre, in the side's plane, by the
+           curve through "at_deg" and "raise_cm" (monotone between its points; its first and last are 0, and the curve
+           is flat beyond them, so the raise begins and ends without a crease). Whole within "full_x_cm" of the head's
+           middle, fading to nothing at "to_x_cm" to either side."""
 
 import json
 import sys
@@ -393,7 +399,29 @@ def lid_arch(points, edit):
     return out, said
 
 
-KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch}
+def vault_raise(points, edit):
+    at, cm = np.asarray(edit["at_deg"], float), np.asarray(edit["raise_cm"], float)
+    if cm[0] != 0.0 or cm[-1] != 0.0:
+        raise ValueError("vault_raise: the first and the last of raise_cm are 0")
+    # a point of 0 beyond either end makes the curve's slope 0 at its ends
+    curve = PchipInterpolator(np.concatenate([[at[0] - 1.0], at, [at[-1] + 1.0]]), np.concatenate([[0.0], cm, [0.0]]), extrapolate=False)
+    side = np.c_[-points[:, 1], points[:, 2]] - np.array([edit["centre_forward_cm"], edit["centre_z_cm"]])
+    radius = np.linalg.norm(side, axis=1)
+    angle = np.degrees(np.arctan2(side[:, 1], side[:, 0]))
+    across = 1.0 - smoothstep01((np.abs(points[:, 0]) - edit["full_x_cm"]) / (edit["to_x_cm"] - edit["full_x_cm"]))
+    move = np.nan_to_num(curve(angle)) * across
+    hit = move > 0
+    out = points.copy()
+    out[hit, 1] -= move[hit] * side[hit, 0] / radius[hit]
+    out[hit, 2] += move[hit] * side[hit, 1] / radius[hit]
+    middle = hit & (np.abs(points[:, 0]) < 0.5)
+    by_angle = {"%d" % a: round(float(move[middle & (np.abs(angle - a) < 2.0)].mean()), 3)
+                for a in range(int(at[0]), int(at[-1]) + 1, 4) if (middle & (np.abs(angle - a) < 2.0)).any()}
+    return out, {"raised_nodes": int(hit.sum()), "raised_max_cm": round(float(move.max()), 4),
+                 "raised_at_the_middle_by_angle_cm": by_angle}
+
+
+KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise}
 start = nodes.copy()
 for edit in spec["edits"]:
     if not edit.get("on", True):

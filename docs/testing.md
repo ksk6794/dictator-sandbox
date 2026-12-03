@@ -12793,6 +12793,32 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   across the top and rises 0.6 cm over the skin, where the photos' is longer and stands higher. The suite 330 of 331
   with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. Pictures (local only):
   `Saved\Films\likeness7_hair`, sheets 20 to 22.
+- **Step 9, the top above the forehead: measured, two raises tried, left as it is** (4 December 2026, decision 294).
+  The measurement: one profile photo put on the head's side plane by a similarity over the nasion, the nose's tip, the
+  point under the nose and the chin (14.71 px a cm, the photo turned 0.7 degrees, the points left 0.23 cm apart at
+  most); the outline read along rays from a centre over the ear at the brow's height, an angle from straight ahead (0)
+  over the top (90) to the back (180): the photo's the outermost pixel that is not background, the head's the furthest
+  point of its skin (the built face's surface, sampled) and of its skin and hair (the outermost cell of a degree by half
+  a millimetre with four of the strands' points in it). The photo less the head with its hair, cm: +0.09, +0.05, -0.23,
+  -0.16 and +0.06 at 0 to 40 degrees (the forehead); +0.23 at 44, +0.50 at 48 (bare skin on both; 0.3 by the eye, the
+  rest the photo's first hairs), +0.47, +0.62, +0.87, +0.49 and +0.33 at 52 to 68; within 0.07 from 76 to 105 (the
+  top); -0.43 at 120; +0.2 to +0.44 from 150 to 180 (the back). What did not serve: the same photo by the face's points
+  and the ear's (15.04 px a cm, turned 3.7 degrees, the points left 0.99 cm apart: the forehead, bare on both, would be
+  0.4 to 0.8 cm inside the head); the other profile photo (the head bowed, three points of the nose only, 21.70 px a cm:
+  its scale is unsure by 3%, 0.6 cm at the top); the line from the brow's front to the back of the head as a frame (the
+  brow's front is a flat stretch of a centimetre, and 44 of the groom's roots stand up to 2.4 cm off the skin at the
+  back: an outline is read where points are dense, never from an extreme). The trials: `vault_raise`, about the same
+  centre, whole within 2.5 cm of the head's middle and nothing at 6: A 0.12, 0.27, 0.37, 0.40, 0.40, 0.28 and 0.12 cm
+  at 44, 48, 52, 56, 60, 66 and 72 degrees, nothing at 40 and 78 (431 points of the wrap); B 0.15, 0.32, 0.47, 0.57,
+  0.60, 0.42 and 0.20, nothing at 40 and 80 (446 points). No triangle turned over. Built (nine minutes for both with
+  their films): the built skin up by 0.39 and 0.58 cm at most; outside the zone its 18925 points moved 0.0004 cm at
+  most, the build's rounding; the photo less the skin at 48 degrees 0.24 and 0.18 for 0.50, the photo less the head
+  with its hair at 56, 60 and 64 degrees 0.22, 0.52 and 0.19 (A) and 0.07, 0.32 and -0.06 (B) for 0.62, 0.87 and 0.49.
+  The hair, styled again by the same spec on the new skin, is not the same strands: 83402 and 83611 for 83600, the top's
+  filling drawn again at the same density (its count of candidates goes with the skin's area); said to the owner. The
+  owner took neither. Put back: the tracked assets from git, the imported head from `Saved\Backups\headimport_lids`
+  (equal file by file), the hair styling's files; the suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests,
+  the session's self-test 15 of 15. Pictures (local only): `Saved\Films\likeness8_vault`, sheets 30 to 33.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
