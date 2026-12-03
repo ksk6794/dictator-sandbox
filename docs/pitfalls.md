@@ -102,7 +102,7 @@ into `CLAUDE.md` instead.
   `impulse_passive` slide and bounce on 0.7 and 0.3.
 - **A skeletal mesh answers an overlap query as one thing.** `FOverlapResult::ItemIndex`, by the engine's own
   comment the body's index, came back -1 from `OverlapMultiByObjectType`. To learn which body of a character is
-  near, ask each (`FBodyInstance::OverlapTest`), as `USandboxEffectorComponent::FindGrabbable` and the runner's
+  near, ask each (`SandboxShapes::OverlapTest`: the engine's `FBodyInstance::OverlapTest` over the shapes that collide), as `USandboxEffectorComponent::FindGrabbable` and the runner's
   hand probe do.
 - **A joint's "force" from the engine is its impulse over the last substep of the frame** (`FConstraintInstance::
   GetConstraintForce`): divide by the substep. Calibrated on a hand that drags at a steady 231 N of its spring
@@ -700,7 +700,7 @@ into `CLAUDE.md` instead.
   its sensed way by 180 degrees in 0.4 s; the catch followed it, its target swept past the shoulder and the elbow's target turned over.
   Whatever is aimed by the way is let go when the way turns far (`fall.catch_turn_deg`), not followed round.
 - **The time to impact at a fall's start does not tell a blow from a shove.** The state Falling begins late (the pelvis tilted 35
-  degrees or 20 cm down): 0.25 to 0.40 s are left for a blow of 200 N*s and for two fists through the chest alike, so "no time to catch"
+  degrees or 20 cm down when this was found; 30 and 19.6 cm in the files now, `thresholds.fall_*`): 0.25 to 0.40 s are left for a blow of 200 N*s and for two fists through the chest alike, so "no time to catch"
   by that time curls all of them or none (R3's `fall.curl`). And the forward shove by hand reaches the floor 0.31 s after it becomes a
   fall: no arm of the falling body's strength gets forward in that time. What has to happen earlier belongs to the stagger, before the
   fall.
@@ -750,7 +750,7 @@ into `CLAUDE.md` instead.
 - **The energy a fall "gains" with strong arms is the arms thrown forward, and it peaks before anything touches.** (When
   arms are made stiffer or faster in a fall; 30 November 2026.) Arms eight times as stiff gained 109 J against a bound of 40,
   read as muscles pushing the body off the floor; `energy.max_gain_t` put the peak 0.12 s into the fall, 0.12 s before the
-  hands touched. A cap on the arms' torque bounds it (`fall.catch_max_torque_scale` 0.4: 40 J), a softer landing does not.
+  hands touched. A cap on the arms' torque bounds it (`fall.catch_max_torque_scale` 0.4: 40 J when this was found; 0.35 in the files now), a softer landing does not.
   Read when the gain peaks before deciding what it is.
 
 - **A scenario that switches settings on for itself films a body that is not today's.** `getup_one_foot_stands` keeps the roll onto the
@@ -812,7 +812,7 @@ into `CLAUDE.md` instead.
   setting further.
 - **A rule that switches at one speed makes an edge of that speed.** A blow for every hand that arrives at
   2 m/s or faster turned a scripted push at 2.5 m/s into a punch (17 to 43 N*s, two steps). A blow's strength is
-  graded from none at 2 m/s to all of it at 5.
+  graded from none at 2 m/s (`effectors.hand.strike_speed_mps`) to all of it at 4.5 (`strike_full_speed_mps`).
 - **A scripted impulse is felt at its body's centre of mass, and the chest's is at the solar plexus.** A zone
   for "the belly" that ended 1 cm above it made every scripted blow on the chest a hit into the belly: 20
   scenarios changed for a rule that was meant to touch three. Before a rule about where a hit lands is believed,
@@ -883,7 +883,8 @@ into `CLAUDE.md` instead.
   and every rendered run records the deciding console variables in `metrics.json` (`renderer`).
 - **With a fixed timestep the engine does not limit the frame rate.** An interactive session would run as
   fast as the machine allows. `USandboxPlaySubsystem::HoldFrameRate` waits each frame out; it is the one
-  place that reads the clock, and it must stay outside simulation code.
+  place in the session that reads the clock (the runner and the queue read it only to measure and to time out), and it must
+  stay outside simulation code.
 - **A pause set during a frame takes effect on the next one.** The pawn decides at the end of its tick
   whether the next frame steps. The engine also stops updating the camera of a paused game unless the
   player controller has `bShouldPerformFullTickWhenPaused`, and input actions need `bTriggerWhenPaused`.
@@ -1071,7 +1072,8 @@ into `CLAUDE.md` instead.
 - **Headless runs do not render, so nothing is "recently rendered".** Skeletal meshes must use
   `AlwaysTickPoseAndRefreshBones` and disable update-rate optimisation, as `ASandboxRagdollActor` does.
 - **The stock MetaHuman physics asset cannot be simulated as it is.** Three defects, all fixed by the
-  generator for `PA_SandboxNPC` and all still present in `PHYS_SandboxNPC` (scenario `drop_metahuman`):
+  generator for `PA_SandboxNPC` and found in the stock `PHYS_SandboxNPC` (scenario `drop_metahuman` drops a stock asset, today the default body's own
+  `PHYS_SandboxNPC70W`):
   joint anchors sit 1.5 to 3.6 cm apart on all 15 joints, because they were placed for another body's
   proportions (M1 reported only the worst one, `spine_02`); every joint has an orientation motor that pulls
   it away from the reference pose; and the foot shapes do not lie flat on the floor. See `Specs/README.md`.
