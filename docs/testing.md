@@ -12551,6 +12551,30 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   baked again draws as the trial did (0.03 to 0.77 of 255 in the mean over the five pictures; 5.9 to 23.8 from the light
   before). One lamp casts the shadows as before; the headset's frame time not measured. The suite 330 of 331 with every hash
   of `r4_finish_on`. The other two rooms keep their two lamps. Pictures (local only): `Saved\Films\likeness1_light`.
+- **Step 2, the ears up 1.2 cm** (3 December 2026, decision 281). `Tools\head-local.ps1` (new) reads the base wrap out of
+  Blender, moves its points by the edits of `Specs\face\local_edits.json` (`Tools\python\head_local.py`) and writes
+  `work\wrap_local`; a point no edit reaches keeps its place to the bit, and a triangle turned over refuses the wrap. The
+  first edit, `ear_lift`, is `head_prepare.py`'s lowering of 2 December turned round, with its own figures: an ellipse round
+  the ear in the side view, 1.15 of its box, moves whole; the skin beyond 5 cm to the side slides after it along the head
+  out to 2.2 ellipse radii (about 3 cm in front and behind, 5 above and below), the head's normal there the skin's own
+  within 2.5 cm without the ear and, under the ear, a quadric of the ring round where the ear will be; the weights are
+  taken where a point ends up, so that the lowering applied to the result gives the wrap back, and the skin's maps, baked
+  after the lowering, lose the shear it left in them. 4637 of 24049 points moved, 1.23 cm at most, no triangle turned over,
+  the touched triangles' area 0.68 to 1.93 of what it was (1.02 in the median). Held against the delivered head as the
+  freelancer made it (`Head_Neck.fbx`): the rim's top 159.87 and 159.85 cm for its 159.88 and 159.87, the ear's points 0.09
+  cm from its surface in the median (0.22 at the 90th percentile), as today's wrap lies to the lowered target (0.09, 0.22).
+  The ears go 0.2 cm out a side with it (9.21 to 9.41 cm at the widest; the lowering had taken 0.19 in, and the wrap's rim
+  stands 0.17 cm outside its target either way). Fitted first round where the ear is today the quadric gave 0.27 out: the
+  ring then lies lower, where the head narrows faster. Then as after any wrap (`template,unrig,export,skin` with `work\bake_detail`, the
+  cloud's rig, the build at HIGH, `-ColorOnly`, `hair-style.ps1` for the hair and the brows: 4 minutes in all). Pictures
+  from fourteen cameras in the test room before and after, through one `Tools\film.ps1 -Films` each: the face's pixels the
+  same (the difference maps are black there), the ear's top above the pupils' line from the front as on both front photos
+  and at the nasion's height in profile with the lobe at the nose's base as on the profile photo, no fold round the ear, a
+  thin dark line under the lobe. The hair is laid again by the same spec as after any build: 81570 strands for 81996, 3026
+  cut at the hairline for 3112, the same shape, line and edge over the ear, which went up with it, and other single strands
+  over the whole head (the difference maps show it as fine noise). Taken by the owner on the pictures. The suite 330 of 331
+  with every hash of `r4_finish_on`, the session's self-test 15 of 15. `Content/HeadImport` copied to
+  `Saved\Backups\headimport_ears_up`. Pictures (local only): `Saved\Films\likeness2_ears`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

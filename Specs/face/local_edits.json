@@ -1,0 +1,21 @@
+{
+  "comment": "Local changes to the wrapped face of SandboxNPC70W, one feature at a time, each taken by the owner on pictures of the photo, before and after (Tools/head-local.ps1, Tools/python/head_local.py; the rules after decision 279: no change to the whole head, what is accepted stays). Lengths in cm in Blender's axes of the wrap (x to the head's left, -y forward, z up). An edit with \"on\": false is skipped.",
+  "base_wrap": "Saved/Reference/Head_Stage02/work/wrap_lids2",
+  "face_colour": "Saved/Reference/Head_Stage02/work/bake_detail/T_Face_BC.png",
+  "edits": [
+    {
+      "kind": "ear_lift",
+      "name": "the ears up, back where the delivered head has them",
+      "comment": "head_prepare.py had put the delivery's ears 1.25 cm down to the reference MetaHuman's (its prepare.json: the ear from 0.91 cm in front of the head's middle to 2.01 behind, 153.15 to 159.88 cm high before it); on the photos their top is 1.3 to 1.7 cm above the pupils' line, on the head 0.5. ear_y_cm and ear_z_cm: the ear's box as it is today, the delivery's less that 1.25; the ellipse round it grown by ellipse_grow moves whole, the skin beyond lateral_beyond_x_cm to either side slides after it out to band_to ellipse radii, along the head (the normal of the skin within normal_radius_cm, the ear's left out; a quadric of the ring round the ear inside quadric_to radii, all of it from quadric_full). The figures are head_prepare.py's own.",
+      "cm": 1.2,
+      "ear_y_cm": [-0.91, 2.01],
+      "ear_z_cm": [151.90, 158.63],
+      "lateral_beyond_x_cm": 5.0,
+      "ellipse_grow": 1.15,
+      "band_to": 2.2,
+      "quadric_to": 1.4,
+      "quadric_full": 1.0,
+      "normal_radius_cm": 2.5
+    }
+  ]
+}
