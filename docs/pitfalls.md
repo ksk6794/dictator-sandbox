@@ -299,7 +299,8 @@ into `CLAUDE.md` instead.
 
 - **The stand draws a trial again when its body never comes down to the floor, and that hides a body that stands up from a
   table.** `Tools\getup-stand.ps1` keeps a trial only if `metrics.fell` (the pelvis down near the floor); a body thrown onto the
-  tabletop that gets up from there (FR-63, `getup.over_surface`) never is, so its trial is drawn again and every later trial of
+  tabletop that gets up from there (FR-63, `getup.over_surface`; since decision 213 by `getup.table_palms`, and
+  `getup.over_surface` is 0 since decision 185, 3 December 2026) never is, so its trial is drawn again and every later trial of
   the seed is reshuffled. A switch that changes what happens at the table then moves the stand's count by three or four first
   attempts either way while the table itself got better (the seventh window: 133 and 137 first attempts on the same values; the
   table's 48 falls run as fixed files gave 43 at the first attempt for 32). Measure such a change on the stand's scenario files as
@@ -541,11 +542,6 @@ into `CLAUDE.md` instead.
   seemed to point, moved the step into the hold and mended nothing: read the step's time again after every change. An aim far
   from what the joint can do is faded out before it is held to the range (from 90 degrees, none at 130), and a user that lets a
   limb go takes such a turn out first.
-- **A pointer into the controller's map of clips does not live across a read of a clip.** `FindOrReadClip` adds a clip not read
-  before to `Clips`, a `TMap`, which may move every clip in it. `SetClipPose` found the clip that led before `HoldClip` read the
-  next one and then read the old clip's pelvis through that pointer: a lead that goes on from a lead (R4's chained walks) read
-  freed memory, which still held the right bytes, so every run gave the expected hashes (audit 9, 3 December 2026). Find a clip
-  again after anything that may read one, or copy what is needed first, as the motion library does.
 
 ## Falls and the get-up
 
@@ -690,6 +686,9 @@ into `CLAUDE.md` instead.
 - **A pointer into the controller's map of clips does not live past the next clip read.** `Clips` is a `TMap`; reading another clip
   may move every one in it. The old choice of a get-up kept the pointer of its best clip while it read the others (it never showed:
   every hash is the same with it found again by its path, R2's step 8). Keep a clip's key, and find it again after any read.
+  (Again in audit 9, 3 December 2026: `SetClipPose` found the clip that led before `HoldClip` read the next, and a lead that goes on
+  from a lead, R4's chained walks, read the old clip's pelvis from freed memory that still held the right bytes, every hash as
+  expected; it finds it after the hold now.)
 - **A body laid on its side tips onto its back by itself.** R2's roll (27 November, step 9) was first written by intuition, both arms
   forward and the upper knee up, to roll the body onto its front; it rolled it onto its back. Every one of eight changes made one at a
   time from a neutral pose, the neutral pose too, did the same in 0.57 to 0.94 s: this body's round back rocks it backward, and an arm
@@ -1008,23 +1007,20 @@ into `CLAUDE.md` instead.
   '/MetaHumanCharacter/Optional/...'` given to a PowerShell script from Git Bash arrived as `C:/Program Files/Git/MetaHumanCharacter/...`;
   the editor found no such asset and the step went on without it (three builds of the MetaHuman with no hair). Set
   `MSYS_NO_PATHCONV=1` before such a call, or call from PowerShell; a script that loads an asset by a path fails when it is not found.
-- **PowerShell's variable names ignore case: `$steps` is the parameter `$Steps`.** (2 December 2026.) A list made from a
-  `[string]$Steps` parameter into `$steps` went back through the parameter's type and came out as one string, "grow import".
-  Give a derived variable another name (`$stepList`).
 - **`Set-Content -Encoding utf8` in Windows PowerShell 5.1 writes a byte order mark.** A one-line fix of a time in
   `docs/testing.md` by `(Get-Content -Raw).Replace(...) | Set-Content -Encoding utf8` put three bytes before the title (2 December, the
   eighth window), which a markdown anchor or a diff then carries. Edit documents with the editor; if a shell has to, use Python with
   `encoding='utf-8'` and `newline=''`, and look at the first bytes after (`head -c 3 <file> | od -c`).
-- **A Windows path in a Python string written through a heredoc can become a control character.** The heredoc halves the backslashes,
-  and in the Python string that is left `\f`, `\b`, `\t` or `\n` is an escape: `Saved\Recon\w8\films` went into `docs/decisions.md` as
-  `w8` and a form feed (found when the decisions were copied to the plan's document, 2 December 2026); a `\k` only warns. Write such text
-  with the file tool or a raw string, and scan what a patch wrote for characters under 0x20 but the tab and the line ends.
+- **A Windows path in a Python string written through a heredoc can become a control character:** `CLAUDE.md`'s entry on the
+  heredoc, which holds it for every part since audit 9 (3 December 2026). Here its first case: `Saved\Recon\w8\films` went into
+  `docs/decisions.md` as `w8` and a form feed (2 December 2026); a `\k` only warns.
 - **Keep the `AndroidFileServer` plugin disabled in the `.uproject`.** When it is enabled, the editor
   appends a section with a generated `SecurityToken` to `Config/DefaultEngine.ini` on first run, which
   must not be committed.
 - **PowerShell variable names do not tell case apart, and a typed parameter converts what is assigned to
   it.** In a script with a `[string]$Metrics` parameter, `$metrics = Read-JsonFile ...` stores the text of
-  the object, and every field of it reads as empty. Give locals names no parameter has.
+  the object, and every field of it reads as empty. Give locals names no parameter has. (Again on 2 December 2026: a list made
+  from a `[string]$Steps` parameter into `$steps` came out as one string, "grow import"; `$stepList` since.)
 - **Scripts target Windows PowerShell 5.1.** No `&&`, ternaries or null-coalescing.
 - **Moving a file is not a way to take a job from a shared queue.** Windows renames through a handle; two
   processes can each open the file before either renames, both renames succeed, and neither process can then
