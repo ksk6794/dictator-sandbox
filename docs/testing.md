@@ -12850,3 +12850,27 @@ On a yes these expectations are made again.
 
 **At 0** the suite is 330 of 331 with every hash of `r4_steps_before` the same, and the 17 newer scenarios keep their hashes; 69 unit
 tests. The film (`docs/recon/r4/films_finish.py`, `build_finish_page.py`): https://claude.ai/artifact/Y9cx3GSVoXtW2A9XLfogCC.
+
+## R4, decision 275: the struck step's values switched on (3 December 2026, from 14:10)
+
+The owner said "Годится" to decision 274's film. The nine values went into `Config/Tuning/body.json`:
+
+- 269 to 271's five: `balance.clip_lead_drop_ready_s` 0.3, `clip_lead_drop_calm_s` 1.0, `clip_lead_drop_needed_s` 2.0,
+  `clip_lead_drop_regroup_wait_s` 0.25, `clip_lead_drop_regroup_max_cm` 32
+- 274's: `balance.clip_lead_finish` 1, `clip_lead_finish_to_stop` 1 (with `clip_lead_finish_full_ns` 120 and
+  `clip_lead_finish_max_s` 0.6 as they were)
+
+Every run now writes `control.clip_lead_finishes` and `control.clip_lead_finished_s`. Adding them left every hash as it was.
+
+**Against `r4_finish_built`:** 326 scenarios kept their hashes. Five moved, the five with a hit during a lead:
+
+- `walk_hit_chest`: the lead finishes the step and walks on through its stop, let go at the stop's end. The pelvis is carried 142 cm
+  against 108; 3.5 s led. New expectations: a finish at 4.0 s and no drop.
+- `step_clip_left_hit`: the lead finishes the step and the stop, 2.9 s led. The pelvis is carried 84 cm. A drop as the body staggers
+  is allowed at the end. New expectations: a finish at 4.0 s.
+- `run_push_back`, `run_push_back_stumbles`, `run_stumble_struck`: the shove's first contact, 22.7 N*s, finishes a step. Its next,
+  0.011 s later, drops the lead as before, so the outcomes and the checks are the same.
+
+The suite is 330 of 331 and there are 69 unit tests; baseline `r4_finish_on`. No other tool's runs lead a clip, so the push matrix,
+the stand and the scorecard are untouched. The largest command jump in the five is 250 N*m (`step_clip_left_hit`), under decision
+15's bound.

@@ -3874,6 +3874,9 @@ void UScenarioRunnerSubsystem::Finish()
 			ControlJson->SetNumberField(TEXT("clip_lead_drops"), Controller->GetClipLeadDrops());
 			ControlJson->SetNumberField(TEXT("clip_lead_dropped_s"), Controller->GetClipLeadDroppedS());
 			ControlJson->SetNumberField(TEXT("clip_stumbles"), Controller->GetClipStumbles());
+			// R4, decision 274 (balance.clip_lead_finish): the hits a lead finished its step after, and when the first was (-1 none).
+			ControlJson->SetNumberField(TEXT("clip_lead_finishes"), Controller->GetClipLeadFinishes());
+			ControlJson->SetNumberField(TEXT("clip_lead_finished_s"), Controller->GetClipLeadFinishedS());
 			TArray<FString> Paths;
 			Controller->GetClips().GetKeys(Paths);
 			Paths.Sort();

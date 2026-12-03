@@ -95,7 +95,9 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   `balance.clip_lead_assist_off` (the lead's set of values in `docs/recon/r4/clip_hits.py`); without it a scenario sets them to 0 for the
   lead and back after it (`docs/recon/r4/clip_led.py`). With `balance.clip_lead_yield` a hit of `balance.clip_lead_drop_ns` or more ends
   the lead at once and the body is its own (R4 after decision 248; `control.clip_lead_drops`, `control.clip_lead_dropped_s`: how many
-  leads a hit or a fall ended and when the first was, -1 none).
+  leads a hit or a fall ended and when the first was, -1 none). With `balance.clip_lead_finish` (decision 274) a hit while the clip has a
+  foot in the air leaves the lead the share the hit spares and lets it finish that step, and with `balance.clip_lead_finish_to_stop` the
+  recorded stop chained after it, first (`control.clip_lead_finishes`, `control.clip_lead_finished_s`: how many hits and when the first was).
   With a lead, `"then": {"clip": ..., "leave_s": ..., "from_s": ...}` has that clip lead on from `from_s` once this one's own time
   reaches `leave_s` (a clip that waits for a foot to unload, `balance.clip_lead_unload_share`, moves the join with it), and
   `"release_at_end": true` lets the chain's last clip go at its end (decision 244's trial, `docs/recon/r4/clip_walk.py`).

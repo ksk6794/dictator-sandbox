@@ -985,6 +985,9 @@ public:
 	double GetClipLeadDroppedS() const { return ClipLeadDroppedS; }
 	/** R4's stumbles (balance.clip_stumble): how many stumbles the body led itself through after a hit dropped its lead. */
 	int32 GetClipStumbles() const { return ClipStumbles; }
+	/** R4, decision 274 (balance.clip_lead_finish): how many hits a lead finished its step after, and when the first was (below 0: none). */
+	int32 GetClipLeadFinishes() const { return ClipLeadFinishes; }
+	double GetClipLeadFinishedS() const { return ClipLeadFinishedS; }
 	/** R3: the way and the time of the fall under way (invalid when not Falling), and when the trunk first met the floor in it (below 0: not yet). */
 	const FSandboxFallSense& GetFallSense() const { return FallSense; }
 	/**
@@ -1718,6 +1721,9 @@ private:
 	/** (Read only) how many leads a hit or a fall ended, and when the first was (-1 none). */
 	int32 ClipLeadDrops = 0;
 	double ClipLeadDroppedS = -1.0;
+	/** (Read only) how many hits a lead finished its step after, and when the first was (-1 none). */
+	int32 ClipLeadFinishes = 0;
+	double ClipLeadFinishedS = -1.0;
 	/** When a lead was last dropped (below 0: never): balance.clip_lead_drop_ready_s. */
 	double ClipLeadLastDropS = -1.0;
 	/** Decision 274: the foot the led clip has in the air now (moving along the floor at balance.clip_lead_plant_mps or more), or INDEX_NONE. */

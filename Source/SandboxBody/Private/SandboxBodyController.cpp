@@ -9812,6 +9812,11 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				ClipLead.Share *= Kept;
 				ClipLead.FinishSide = Swinging;
 				ClipLead.FinishUntilS = ElapsedS + Tuning.Balance.ClipLeadFinishMaxS;
+				++ClipLeadFinishes;
+				if (ClipLeadFinishedS < 0.0)
+				{
+					ClipLeadFinishedS = ElapsedS;
+				}
 				// Through the stop only where the clip is chained to one, or is the stop a chain went on to (a walk that loops is let go as its
 				// step is down).
 				ClipLead.bFinishToStop = Tuning.Balance.ClipLeadFinishToStop > 0.5 && (!ClipChain.Path.IsEmpty() || ClipLead.bContinued);
