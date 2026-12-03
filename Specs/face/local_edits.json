@@ -16,6 +16,23 @@
       "quadric_to": 1.4,
       "quadric_full": 1.0,
       "normal_radius_cm": 2.5
+    },
+    {
+      "kind": "ear_back",
+      "name": "the ears toward the back of the head",
+      "comment": "On the profile photo the ear lies 1.6 cm (the photo put on the head by the nose and the chin) to 2.3 cm (by the nose alone) further from the face than the head's; 5% of the photo's scale is 0.6 cm of it. ear_y_cm and ear_z_cm: the ear's box after the lift above, its front taken 0.6 cm further forward so that the tragus goes with the ear. The ear goes whole and keeps its distance from the head's middle (with_the_head_sideways false: the head is 0.19 cm narrower where the ear comes to stand, and following it the ears lay closer than on the front photos). The skin slides along the head and fades over band_cm beyond the ellipse, and from lateral_full_x_cm to lateral_from_x_cm toward the head's middle; between whole_full and whole_to ellipse radii the ear's move and the skin's are blended; ring_to: how far the ring of skin the head's shape is read from reaches.",
+      "cm": 1.5,
+      "ear_y_cm": [-1.5, 2.01],
+      "ear_z_cm": [153.10, 159.83],
+      "ellipse_grow": 1.15,
+      "with_the_head_sideways": false,
+      "band_cm": {"front": 5.5, "behind": 5.5, "up": 3.5, "down": 3.5},
+      "lateral_from_x_cm": 4.0,
+      "lateral_full_x_cm": 5.5,
+      "whole_to": 1.4,
+      "whole_full": 1.0,
+      "ring_to": 1.7,
+      "normal_radius_cm": 2.5
     }
   ]
 }

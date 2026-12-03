@@ -12575,6 +12575,30 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   over the whole head (the difference maps show it as fine noise). Taken by the owner on the pictures. The suite 330 of 331
   with every hash of `r4_finish_on`, the session's self-test 15 of 15. `Content/HeadImport` copied to
   `Saved\Backups\headimport_ears_up`. Pictures (local only): `Saved\Films\likeness2_ears`.
+- **Step 3, the ears back 1.5 cm** (3 December 2026, decision 282). A second kind of edit in `Tools\python\head_local.py`,
+  `ear_back`, after the lift in `Specs\face\local_edits.json` (the lift's points come out the same to the bit with it in the
+  file): the ellipse round the ear, its box taken 0.6 cm further forward so that the tragus goes with the ear, moves whole;
+  the skin round it slides along the head (the move less its part along the skin's normal, not made longer: made up to the
+  whole move, as the lift's is, the skin of the nape, which faces backward, ran toward the head's middle and its triangles
+  shrank to 0.38) and fades over 5.5 cm in front and behind and 3.5 above and below, and toward the head's middle between
+  5.5 and 4 cm from it; the weights are taken half way between where a point was and where it ends up, so that the skin in
+  front is stretched and the skin behind pressed together by the same share (taken where it ends up, as the lift's, the
+  front took it all: areas to 2.7). Three variants built and filmed, each through the whole chain (4 minutes) and one
+  `Tools\film.ps1 -Films` of fourteen cameras: 1.0 cm (areas 0.72 to 1.33, the ears 0.10 cm in a side with the head, which is
+  narrower where they come to stand), 1.5 cm (0.57 to 1.6; 0.19 cm in) and 1.5 cm with the ears kept as far from the head's
+  middle as they were (`with_the_head_sideways` false: from the front the ears stand out as before, where following the
+  head they read narrower than on the front photos). What the photos say, measured after the owner asked which is closest
+  (`Saved\Tools\likeness\ear_back_measure.py`): the profile photo put on the head's side plane by a similarity over the
+  nasion, the nose's tip and base and the chin has its four ear points 1.5 to 1.9 cm behind the head's (1.6 in the mean),
+  over the three nose points alone 2.0 to 2.5 (2.3); 5% of the photo's scale moves the mean by 0.6 cm; the second profile
+  (head bowed, mouth open, points by eye) gives about 3 with its four points 2 to 4.3 apart and is not used. Before that
+  measure a reading of the sheet by eye, "1.0 is about the photo's", had been put to the owner with 1.0 recommended: wrong,
+  and said so. The third variant taken by the owner on the pictures: 5483 of 24049 points moved, 1.5 cm at most, no
+  triangle turned over; the face's pixels the same in the difference maps; the ear's shape whole, the skin in front of it a
+  little smeared from close by (stretched by up to 1.5 in a narrow strip), the hair laid again by its spec (81515 strands,
+  3110 cut at the hairline), its edge over and behind the ear gone with it. The suite 330 of 331 with every hash of
+  `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
+  `Saved\Backups\headimport_ears_back`. Pictures (local only): `Saved\Films\likeness3_ears_back`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

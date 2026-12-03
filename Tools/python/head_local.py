@@ -13,7 +13,16 @@ ear_lift   The ears up by "cm", the way head_prepare.py put them down (its ear_d
            head (the move less its part along the normal of the head
            without the ear, so the skull keeps its shape), fading to nothing at "band_to" ellipse radii. The weights are
            taken where a node ends up, so that lowering the result by the same amount with head_prepare.py's weights
-           gives the mesh back: the skin's maps, baked after that lowering, lose the shear it left in them."""
+           gives the mesh back: the skin's maps, baked after that lowering, lose the shear it left in them.
+ear_back   The ears toward the back of the head by "cm": an ellipse round the ear as before ("ear_y_cm", "ear_z_cm": its
+           box before this edit, the tragus in it) goes whole, and with "with_the_head_sideways" in or out as the head
+           under it does between the two places (a quadric of the skin in a ring round the place half way, out to
+           "ring_to" ellipse radii; the report's head_sideways_cm either way); the skin
+           round it slides along the head (the move less its part along the skin's normal) and fades to nothing over
+           "band_cm" beyond the ellipse ("front", "behind", "up", "down"), and toward the head's middle from
+           "lateral_full_x_cm" to "lateral_from_x_cm"; between "whole_full" and "whole_to" ellipse radii the two are
+           blended. The weights are taken half way between where a point was and where it ends up, so that the skin in
+           front is stretched and the skin behind pressed together by the same share."""
 
 import json
 import sys
@@ -114,7 +123,85 @@ def ear_lift(points, edit):
     return out, said
 
 
-KINDS = {"ear_lift": ear_lift}
+def ear_back(points, edit):
+    back = float(edit["cm"])
+    lo, hi = np.array(edit["ear_y_cm"], float), np.array(edit["ear_z_cm"], float)
+    lo, hi = np.array([lo[0], hi[0]]), np.array([lo[1], hi[1]])
+    band = edit["band_cm"]
+    x_from, x_full = edit["lateral_from_x_cm"], edit["lateral_full_x_cm"]
+    quad_to, quad_full, ring_to = edit["whole_to"], edit["whole_full"], edit["ring_to"]
+    normals = node_normals(points)
+    out = points.copy()
+    said = {"cm": back, "sides": {}}
+    toward = np.array([0.0, 1.0, 0.0])
+    for name, sgn in (("left", 1.0), ("right", -1.0)):
+        x = points[:, 0] * sgn
+        centre = (lo + hi) / 2
+        radii = (hi - lo) / 2 * edit["ellipse_grow"]
+        after = centre + np.array([back, 0.0])
+
+        def reach(p, c):
+            """d: 1 on the ellipse; t: 0 on the ellipse, 1 on the band's outer edge, along the ray from the centre."""
+            rel = p[:, 1:] - c
+            d = np.maximum(np.linalg.norm(rel / radii, axis=1), 1e-9)
+            outer = np.stack([radii[0] + np.where(rel[:, 0] > 0, band["behind"], band["front"]),
+                              radii[1] + np.where(rel[:, 1] > 0, band["up"], band["down"])], 1)
+            do = np.maximum(np.linalg.norm(rel / outer, axis=1), 1e-9)
+            return d, (1 - 1 / d) / np.maximum(1 / do - 1 / d, 1e-9)
+
+        d0, t0 = reach(points, centre)
+        d1, t1 = reach(points, after)
+        side = smoothstep01((x - x_from) / (x_full - x_from))
+        near = (side > 0) & ((t0 < 1.2) | (t1 < 1.2))
+        skin = ~((x > x_full) & (d0 <= 1.0))
+        tree = cKDTree(points[skin])
+        smooth = normals.copy()
+        for i in np.nonzero(near)[0]:
+            j = tree.query_ball_point(points[i], edit["normal_radius_cm"])
+            if j:
+                smooth[i] = normals[skin][j].sum(0)
+        smooth /= np.maximum(np.linalg.norm(smooth, axis=1, keepdims=True), 1e-12)
+        # the ear goes whole: back by the move, and in or out as the head under it does between where it is and where it
+        # will be (a quadric of the ring of skin round the place half way: x as a quadratic of y and z)
+        half = (centre + after) / 2
+        dh = np.linalg.norm((points[:, 1:] - half) / radii, axis=1)
+        ring = (x > x_full) & (dh > 1.0) & (dh < ring_to)
+        y, z = points[ring, 1], points[ring, 2]
+        coef = np.linalg.lstsq(np.stack([np.ones_like(y), y, z, y * y, y * z, z * z], 1), x[ring], rcond=None)[0]
+
+        def head_x(c):
+            return coef @ np.array([1.0, c[0], c[1], c[0] * c[0], c[0] * c[1], c[1] * c[1]])
+
+        sideways = head_x(after) - head_x(centre)
+        whole = np.array([sgn * sideways if edit["with_the_head_sideways"] else 0.0, back, 0.0])
+        # the skin round it slides along the head: the move less its part along the skin's own normal
+        own = back * (toward - (smooth[near] @ toward)[:, None] * smooth[near])
+        p0 = points[near]
+        p = p0.copy()
+        for _ in range(80):
+            # the weights half way between where a node was and where it ends up: the skin in front is stretched and the
+            # skin behind pressed together by the same share
+            d, t = reach((p0 + p) / 2, half)
+            weight = np.where(d <= 1.0, 1.0, smoothstep01(1 - t)) * side[near]
+            u = np.clip((quad_to - d) / (quad_to - quad_full), 0.0, 1.0)[:, None]
+            step = p0 + weight[:, None] * ((1 - u) * own + u * whole)
+            change = float(np.abs(step - p).max())
+            p = step
+            if change < 1e-6:
+                break
+        moved = np.linalg.norm(p - p0, axis=1) > 1e-9
+        out[np.nonzero(near)[0][moved]] = p[moved]
+        ear = d <= 1.0
+        said["sides"][name] = {
+            "whole_nodes": int(ear.sum()), "moved_nodes": int(moved.sum()), "settled_to_cm": change,
+            "head_sideways_cm": round(float(sideways), 3),
+            "ear_out_cm": round(float(((p - p0)[ear, 0] * sgn).mean()), 3),
+            "ear_back_cm": round(float((p - p0)[ear, 1].mean()), 3),
+            "ear_up_cm": round(float((p - p0)[ear, 2].mean()), 3)}
+    return out, said
+
+
+KINDS = {"ear_lift": ear_lift, "ear_back": ear_back}
 start = nodes.copy()
 for edit in spec["edits"]:
     if not edit.get("on", True):
