@@ -54,7 +54,7 @@ eleven entries of its joints (18 joints with the mirrored ones) and two of the n
 | `name` | The spec's name, by custom its file's without `.json`; the generator's log and the tests name the asset by it (the test of which way the NPC's joints open runs on `npc_body` only) |
 | `output` | Package path of the generated asset |
 | `skeletal_mesh` | The mesh the asset is made for: its bones and reference pose, in which shapes and joint frames are placed. A bone the spec names that the mesh lacks is an error |
-| `template` | Existing physics asset that supplies collision shapes, and the projection settings of the joints |
+| `template` | Existing physics asset that supplies collision shapes, and the projection settings of the joints. It must have a body on every bone a body takes shapes from or weighs as, and a joint whose child is the bone of every body of the spec but the root, its three linear motions locked (its profile is copied; an error otherwise). A body without a physical material of its own takes the template body's |
 | `total_mass_kg` | Body mass; each body gets `mass_fraction` of it. Fractions must sum to 1 |
 | `bodies[].bone` | Bone the body is attached to. Bones without a body follow their parent rigidly |
 | `bodies[].shapes_from` | Template bodies whose shapes this body takes over. Listing several merges them (`npc_body_neck.json` makes one body of the neck and the head: `["neck_01", "head"]`) |
@@ -230,6 +230,18 @@ from the engine cube, point lights, one reflection capture and a player start. `
 (fully baked) or `stationary` (baked bounce light, dynamic shadows on movable objects). `test_room.json` is the
 example above with a second light, a stationary one: the test room of M1, whose lighting is baked, where
 `room_stand_npc` and a session without `-Name` stand.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Required, not empty |
+| `output` | Required: the map's package path, `/Game/...` |
+| `size_cm` | Required: `[x, y, height]` inside the walls, each above 0 |
+| `wall_thickness_cm` | Above 0; 20 when left out |
+| `lightmap_resolution` | 4 or more; 128 when left out |
+| `lights[]` | At least one: `location_cm` and `intensity` (above 0) required; `color` `[r, g, b]` (meant in 0..1; the range is not checked), white when left out; `attenuation_radius_cm` 1000 and `source_radius_cm` 5 when left out; `mobility` `static` (the default) or `stationary` |
+| `furniture[]` | Optional (below): `name` and `location_cm` required, `yaw_deg` 0 when left out, `boxes` at least one, each with `center_cm` and `size_cm` (every size above 0), `mass_kg` above 0 if given |
+
+A field the reader does not know is not an error: it is passed over.
 
 The generator saves the map unlit. `Tools\bake-lighting.ps1` then builds lightmaps and reflection captures
 with CPU Lightmass. A map is regenerated only when its spec file is newer than the map, because regenerating

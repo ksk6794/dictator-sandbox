@@ -132,7 +132,8 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   `stand_npc` and `gaze_follows_hand`. `control.behaviour.viewer_cm` (last frame), `viewer_min_cm`, `viewer_frames` and
   `viewer_series` (every 0.25 s) are the nearest viewer's distance over the floor to the nearest body of the character;
   `viewer_from` says where it came from (`scenario`, `recording`, `none`). A replay of a recording has the head its
-  session kept (`"heads"`); one made before R10 has none, and `viewer_from` says so. A scenario has viewer events or a
+  session kept (`"heads"`); one made before R10 has none, and `viewer_from` says so (`none: the recording has no head (made
+  before R10)`). A scenario has viewer events or a
   recording, not both.
 - `"seed"` (R10, step 2; top level, a whole number, 0 when left out): what the body's choices draw from (`FSandboxChance`,
   a stream per purpose). 0 draws nothing and every choice takes its fixed answer; the struggle draws (`behaviour.struggle`,

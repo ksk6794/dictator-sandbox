@@ -377,6 +377,12 @@ bool UScenarioBatchSubsystem::TakeJob(FJob& OutJob)
 		if (!bRead)
 		{
 			UE_LOG(LogSandbox, Error, TEXT("Scenario batch: %s"), *Error);
+			// Its done marker, so that the tool that waits for it finds the job ended without a result at once, not at its time limit.
+			const FString DoneMarker = FPaths::Combine(TakenDir, Name + TEXT(".done"));
+			if (!FFileHelper::SaveStringToFile(FString::FromInt(2), *DoneMarker))
+			{
+				UE_LOG(LogSandbox, Error, TEXT("Scenario batch: cannot write '%s'"), *DoneMarker);
+			}
 			continue;
 		}
 		OutJob = FJob();

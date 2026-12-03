@@ -109,3 +109,6 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   rendered run gives `e15a4382`, with `-CVars "r.SkeletalMeshLODBias=-10"` `c57203f7`, the headless run's own bones hash
   (`audit_before`). The pitfall says so; forcing the level of detail in rendered runs is a change of what they measure, for the
   owner (report).
+- 01:10 step 10: C12 (a job whose file cannot be read gets its done marker, code 2, at once; tried on a pool of one process with
+  a job of broken JSON: `.done` = 2 within 6 s), E31, E36, E37 (the room spec's fields). Build, tests, the suite 311 the same.
+  C13 is no crash (a JSON null is a value object); A39 left (every bone name in the controller is literal, A34).
