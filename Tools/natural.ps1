@@ -200,9 +200,6 @@ $getupShare = Average (Values @($getupFrom | Where-Object { [double]$_.control.g
 Row 'C2' 'The world pulls on a body getting up with' "$(Num $getupShare) of body weight" 'nothing' '0.10 or less' @(, @($getupShare, $null, 0.10)) @{ assist_share = $getupShare }
 
 $tuning = $stand.control.tuning
-$legs = [double]$tuning.'muscles.legs.stiffness_nm_per_rad'
-$ankleRatio = 2.0 * $legs / $loadStiffness
-Row 'C3' 'Ankle stiffness of both legs over m g h' "$(Num $ankleRatio) ($(Num $legs 'F0') N*m/rad a leg, m g h $(Num $loadStiffness 'F0'))" '0.64 to 0.91' '0.6 to 1.0' @(, @($ankleRatio, 0.6, 1.0)) @{ ratio = $ankleRatio }
 
 # In the standing tone: the group's spring, the joint's own scale and the factor of the level the group stands at (R4, step 2).
 function StandingTone($group) {
@@ -218,6 +215,10 @@ function JointScale($joint) {
     if ($null -eq $scale) { return 1.0 }
     return [double]$scale
 }
+# The ankle is the foot's joint: the legs' spring by its scale and the legs' standing tone, as C4's (decision 253).
+$legs = [double]$tuning.'muscles.legs.stiffness_nm_per_rad' * (JointScale 'foot') * (StandingTone 'legs')
+$ankleRatio = 2.0 * $legs / $loadStiffness
+Row 'C3' 'Ankle stiffness of both legs over m g h' "$(Num $ankleRatio) ($(Num $legs 'F0') N*m/rad a leg, m g h $(Num $loadStiffness 'F0'))" '0.64 to 0.91' '0.6 to 1.0' @(, @($ankleRatio, 0.6, 1.0)) @{ ratio = $ankleRatio }
 $wrist = [double]$tuning.'muscles.arms.stiffness_nm_per_rad' * (JointScale 'hand') * (StandingTone 'arms')
 $neck = [double]$tuning.'muscles.neck.stiffness_nm_per_rad' * (JointScale 'neck_01') * (StandingTone 'neck')
 Row 'C4' 'Stiffness of the relaxed wrist and neck' "$(Num $wrist 'F0') and $(Num $neck 'F0') N*m/rad" '3 to 4 and 24' '10 or less; 20 to 30' @(@($wrist, $null, 10), @($neck, 20, 30)) @{ wrist = $wrist; neck = $neck }
