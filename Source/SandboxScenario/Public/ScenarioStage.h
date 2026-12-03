@@ -5,6 +5,7 @@
 class ACameraActor;
 class ASandboxEffectorRig;
 class ASandboxRagdollActor;
+class USkeletalMeshComponent;
 class UWorld;
 struct FScenarioSpec;
 struct FSandboxSeen;
@@ -41,6 +42,9 @@ struct SANDBOXSCENARIO_API FScenarioStage
 	 * the process-wide tuning store, which is loaded if it was not. Null with a reason on failure.
 	 */
 	static ASandboxRagdollActor* SpawnBody(UWorld& World, const FScenarioSpec& Spec, FString& OutError);
+	/** The body laid down as the scenario's body.laid_deg asks: turned about the spawn point, its lowest colliding point raised to
+	 * body.laid_height_cm, at rest. A run and a session opened on the scenario do it alike (decision 259). */
+	static void LayBody(USkeletalMeshComponent& BodyMesh, const FScenarioSpec& Spec);
 
 	/**
 	 * The scenario's things with mass ("props"): each a box, or several boxes as one body (USandboxPropComponent), that is simulated from the first step, with its

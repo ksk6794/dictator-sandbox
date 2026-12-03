@@ -536,40 +536,6 @@ bool UScenarioRunnerSubsystem::SpawnEffectors(UWorld& World, FString& OutError)
 	return true;
 }
 
-void UScenarioRunnerSubsystem::LayBody(USkeletalMeshComponent& BodyMesh) const
-{
-	// Turned about the spawn point (FScenarioSpec::LaidRotation), then raised.
-	const FQuat Delta = Spec.LaidRotation();
-	const FVector Pivot = Spec.SpawnLocationCm;
-	TArray<FBodyInstance*> Bodies;
-	for (FBodyInstance* Body : BodyMesh.Bodies)
-	{
-		if (Body && Body->IsValidBodyInstance())
-		{
-			Bodies.Add(Body);
-		}
-	}
-	for (FBodyInstance* Body : Bodies)
-	{
-		const FTransform Was = Body->GetUnrealWorldTransform();
-		Body->SetBodyTransform(FTransform(Delta * Was.GetRotation(), Pivot + Delta.RotateVector(Was.GetLocation() - Pivot)), ETeleportType::TeleportPhysics);
-	}
-	double LowestCm = TNumericLimits<double>::Max();
-	for (const FBodyInstance* Body : Bodies)
-	{
-		// (Of the shapes that collide: a body laid by the engine's bound stood on a hand's box that only weighs; the fifth reading.)
-		LowestCm = FMath::Min(LowestCm, SandboxShapes::LowestPointCm(*Body));
-	}
-	const FVector Raise(0.0, 0.0, Spec.LaidHeightCm - LowestCm);
-	for (FBodyInstance* Body : Bodies)
-	{
-		const FTransform Was = Body->GetUnrealWorldTransform();
-		Body->SetBodyTransform(FTransform(Was.GetRotation(), Was.GetLocation() + Raise), ETeleportType::TeleportPhysics);
-		Body->SetLinearVelocity(FVector::ZeroVector, false);
-		Body->SetAngularVelocityInRadians(FVector::ZeroVector, false);
-	}
-	UE_LOG(LogSandbox, Display, TEXT("Scenario: the body laid down, turned %.0f deg about its length, its lowest point %.1f cm over the floor"), Spec.LaidTurnDeg, Spec.LaidHeightCm);
-}
 
 bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 {
@@ -589,7 +555,7 @@ bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 	}
 	if (Spec.bLaid)
 	{
-		LayBody(*Ragdoll->GetBodyMesh());
+		FScenarioStage::LayBody(*Ragdoll->GetBodyMesh(), Spec);
 	}
 	if (FApp::CanEverRender())
 	{

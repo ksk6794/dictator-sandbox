@@ -161,7 +161,6 @@ private:
 
 	bool SpawnBody(UWorld& World, FString& OutError);
 	/** Lays the spawned body down before the first step, as `body.laid_deg` asks (FScenarioSpec::bLaid). */
-	void LayBody(USkeletalMeshComponent& BodyMesh) const;
 	bool SpawnEffectors(UWorld& World, FString& OutError);
 	void SampleFrame(float DeltaTime);
 	void ApplyDueEvents(double SimTimeS);

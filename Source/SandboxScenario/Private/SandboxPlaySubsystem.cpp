@@ -105,6 +105,8 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Fail(Error);
 		return;
 	}
+	// The scenario's scene as its run has it (decision 259): a body that perceives if the scenario's does, or with -PlayPerception.
+	bPerception = bPerception || Spec.bPerception;
 
 	// Asked for the headset and there is none: a window with desktop hands would look like a session that
 	// worked. The session ends and says why.
@@ -126,6 +128,11 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		Fail(Error);
 		return;
+	}
+	// And laid down if the scenario lays it (decision 259).
+	if (Spec.bLaid)
+	{
+		FScenarioStage::LayBody(*Character->GetBodyMesh(), Spec);
 	}
 	// R10, step 2: the session's seed, from a counter of its own (never the clock): said in the log, written into every recording's
 	// replay, told to every character the session puts into the world.
@@ -265,6 +272,10 @@ void USandboxPlaySubsystem::ResetCharacter()
 	}
 	FString Error;
 	Character = FScenarioStage::SpawnBody(GetWorldRef(), Spec, Error);
+	if (Character && Spec.bLaid)
+	{
+		FScenarioStage::LayBody(*Character->GetBodyMesh(), Spec);
+	}
 	++Resets;
 	BodySpawnFrame = Pawn.IsValid() ? Pawn->GetSimulatedFrames() : 0;
 	if (USandboxBodyController* Seeded = Character ? Character->GetController() : nullptr)
@@ -515,14 +526,12 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 	}
 	// A session with perception: its replay judges what moves as the session did, with the same switches of what the
 	// body does with it (without them the replay's body would not turn its head or raise a guard where the session's did).
-	// The replay's body as the session's was: it perceives only if the session did (-PlayPerception, whatever the scenario's own
-	// "perception"), and stands, as the session does not lay a body down (the scenario's "laid_deg" is the runner's alone).
+	// The replay's body as the session's was: it perceives if the session did (the scenario's own "perception" or -PlayPerception),
+	// and is laid down as the session laid it, by the scenario's "laid_deg" (decision 259).
 	const TSharedPtr<FJsonObject>* SessionBody = nullptr;
 	if (Scenario->TryGetObjectField(TEXT("body"), SessionBody))
 	{
 		(*SessionBody)->SetBoolField(TEXT("perception"), bPerception);
-		(*SessionBody)->RemoveField(TEXT("laid_deg"));
-		(*SessionBody)->RemoveField(TEXT("laid_height_cm"));
 	}
 	if (bPerception)
 	{

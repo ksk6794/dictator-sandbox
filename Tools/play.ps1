@@ -1,6 +1,8 @@
 ﻿# Opens a scenario's scene as an interactive session: the desktop pawn with its hands and tools.
 #   powershell -ExecutionPolicy Bypass -File Tools\play.ps1                 the test room with the standing NPC
-#   ... -Name hit_chest_200_falls   any scenario: its map, body and camera are used, its events are not
+#   ... -Name hit_chest_200_falls   any scenario: its map, body and camera are used, the body laid down (body.laid_deg) and
+#                                   perceiving (body.perception) as the scenario has it (decision 259); its events are not.
+#                                   -Smoke checks a standing body: on a scenario that lays it down its checks do not hold
 #   ... -File <path>                a scenario file from anywhere
 #   ... -Tune "effectors.hand.max_force_n=600"   tuning values for this session only
 #   ... -TuningDir <dir>            read the tuning files from this directory instead of Config\Tuning
