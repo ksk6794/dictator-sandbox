@@ -105,7 +105,7 @@ backspace for the `\b` of a path, found by the tabs' sync and put right).
   and after it: the same hashes, `bodies=6fde77b4 bones=0347e10a`.
 - The close (04:00 to 04:25): `build.ps1 -Rebuild`, tests, the suite, the bench above, `play.ps1 -Smoke` 15 of 15, `-Demo -Walk
   -Room` 10 of 10, `record-replay.ps1` 12 of 12 and `-Walk` 18 of 18, `check-links.ps1` OK, `bootstrap.ps1` 16 of 16 steps in
-  200.7 s. Earlier: `-Demo -Grab`, `record-replay.ps1 -Perception` 12 of 12 and `-Takes` 3 of 3. The headset was not run.
+  200.7 s, and once more at the end of the window (06:38: 16 of 16 in 205.3 s). Earlier: `-Demo -Grab`, `record-replay.ps1 -Perception` 12 of 12 and `-Takes` 3 of 3. The headset was not run.
 - Read by readers who did not write it, given the code: the diff of steps 1 to 11, of steps 12 to 33, of 34 to 36, and at the
   close the whole diff in two halves (the C++, the tools). One defect found, in step 35 (a vertical cap of 0 read as no cap),
   taken back in step 37 with the comments that carried the same wrong claim; the rest notes, taken where they were right.
