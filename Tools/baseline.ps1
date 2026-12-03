@@ -87,6 +87,7 @@ if ($SaveRuns -or $CompareRuns) {
 if ($Save) {
     $suite = Read-JsonFile $suiteFile
     if (-not $suite) { Write-Output "BASELINE ERROR: no suite run to keep ($suiteFile); run Tools\suite.ps1 first"; exit 2 }
+    if ($suite.tier) { Write-Output "BASELINE ERROR: the latest suite run is the tier '$($suite.tier)', not the whole suite; run Tools\suite.ps1 first"; exit 2 }
     $destination = Join-Path $baselineRoot $Save
     if ((Test-Path $destination) -and -not $Force) { Write-Output "BASELINE ERROR: a baseline '$Save' is already kept ($destination); another name, or -Force to write over it"; exit 2 }
     if (Test-Path $destination) { Remove-Item $destination -Recurse -Force }

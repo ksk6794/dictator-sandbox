@@ -49,6 +49,11 @@ if ($SaveBaseline -and -not $Force -and (Test-Path (Join-Path $RepoRoot "Saved\B
     Write-Output "SUITE ERROR: a baseline '$SaveBaseline' is already kept (Saved\Baselines\$SaveBaseline); another name, or -Force to write over it"
     exit 1
 }
+if ($Tier -and $SaveBaseline) {
+    # a baseline is the whole suite's: one of a tier's 27 would hold no other scenario's hashes (decision 262)
+    Write-Output 'SUITE ERROR: a baseline is made of the whole suite, not of a tier; -Baseline compares a tier with one'
+    exit 1
+}
 if ($Tune -and ($SaveBaseline -or $Baseline)) {
     Write-Output 'SUITE ERROR: a suite run with -Tune is not what a baseline is made of or compared with'
     exit 1
@@ -178,6 +183,8 @@ Write-JsonFile (Join-Path $resultDir 'suite.json') ([ordered]@{
     total    = $results.Count
     passed   = $results.Count - $failed.Count - $knownFailed.Count
     known_failures = @($knownFailed | ForEach-Object { $_.scenario })
+    # a tier's run says so: the scorecard and a baseline read the whole suite only (decision 262)
+    tier     = $(if ($Tier) { $Tier } else { $null })
     parallel = $Parallel
     seconds  = $seconds
     limits   = $limits

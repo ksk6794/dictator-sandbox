@@ -349,6 +349,9 @@ Row 'C24' 'The outcome tables hold on three seeds' 'no variation yet' '-' 'all p
 
 # From the latest run of the suite, which has to be of the build that is there: its figures are not of this set, nor of -Tune.
 $suite = Read-JsonFile (Join-Path $ToolsOut 'suite.json')
+# A tier's run (suite.ps1 -Tier smoke) is not the suite: C25 is the whole set's largest (decision 262).
+$suiteTier = ''
+if ($suite -and $suite.tier) { $suiteTier = [string]$suite.tier; $suite = $null }
 # When that suite was written, said in the row: a reader of a report under -Tune, or of one made long after the suite, sees whose figures they are.
 $suiteWritten = ''
 if ($suite) { $suiteWritten = (Get-Item (Join-Path $ToolsOut 'suite.json')).LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
@@ -371,7 +374,8 @@ if ($turns.Count -gt 0) {
     Row 'C25' 'Largest jump of the torque a command asks for; its largest change in a frame, a motion''s included; a target''s; a strength''s' "$(Num $leaps[0].jump 'F0') N*m ($($leaps[0].jump_joint), $($leaps[0].scenario) at $(Num $leaps[0].jump_t) s; over 100 N*m in $(@($jumps | Where-Object { $_.jump -gt 100 }).Count) scenarios); $(Num $torques[0].torque 'F0') N*m ($($torques[0].torque_joint), $($torques[0].scenario) at $(Num $torques[0].torque_t) s); $(Num $turns[0].turn 'F1') degrees ($($turns[0].turn_joint), $($turns[0].scenario) at $(Num $turns[0].turn_t) s); strength by $(Num (100 * $drops[0].strength) 'F0')% ($($drops[0].strength_joint), $($drops[0].scenario)); $($turns.Count) scenarios of the suite written $suiteWritten, with the files' values" '-' 'set in N2; until then the baseline''s' @() @{ jump_nm = $leaps[0].jump; torque_nm = $torques[0].torque; target_deg = $turns[0].turn; strength = $drops[0].strength }
 } else {
     # (In a check set with the suite the scorecard may read suite.json while the suite is still running: said, not left out.)
-    Row 'C25' 'Largest jump of the torque a command asks for' 'no finished run of the suite to read (run Tools\suite.ps1 first, or apart from a check set that runs it)' '-' 'no larger than the baseline' @()
+    $why = if ($suiteTier) { "the latest suite run is the tier '$suiteTier', not the whole suite (run Tools\suite.ps1)" } else { 'no finished run of the suite to read (run Tools\suite.ps1 first, or apart from a check set that runs it)' }
+    Row 'C25' 'Largest jump of the torque a command asks for' $why '-' 'no larger than the baseline' @()
 }
 Row 'C26' 'Hit, pushed and held in every new phase' 'the get-up has its three scenarios' '-' 'each new phase its three' @()
 

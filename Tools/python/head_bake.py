@@ -474,7 +474,8 @@ if OPTIONS["tone"] == "delivery" and OPTIONS["body_bc"]:
     out_image.file_format = "PNG"
     out_image.save()
     report["body_size"] = [bw, bh]
-elif os.path.exists(os.path.join(OUT, "T_Body_BC.png")):
+elif os.path.exists(os.path.join(OUT, "T_Body_BC.png")) and not (
+        OPTIONS["body_bc"] and os.path.samefile(os.path.abspath(OPTIONS["body_bc"]), os.path.join(OUT, "T_Body_BC.png"))):
     # an earlier bake's body colour is not this one's: metahuman-head.ps1 -Steps skin sets any it finds (audit 9; decision 264)
     os.remove(os.path.join(OUT, "T_Body_BC.png"))
     report["body_bc_removed"] = True

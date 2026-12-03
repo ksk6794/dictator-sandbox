@@ -307,6 +307,7 @@ def step_export():
 def step_texout():
     built = f"/Game/MetaHumans/{NAME}"
     written = []
+    os.makedirs(os.path.join(EXPORT_DIR, "textures"), exist_ok=True)
     for path in assets(built, "Texture2D"):
         texture = unreal.load_asset(path)
         task = unreal.AssetExportTask()
@@ -333,7 +334,6 @@ def step_texout():
             slot["parent"] = mi.get_editor_property("parent").get_path_name() if mi.get_editor_property("parent") else None
             slot["textures"] = {str(p.parameter_info.name): (p.parameter_value.get_path_name() if p.parameter_value else None)
                                 for p in mi.get_editor_property("texture_parameter_values")}
-    os.makedirs(os.path.join(EXPORT_DIR, "textures"), exist_ok=True)
     # The built face mesh itself, as the game draws it (its normals among it).
     task = unreal.AssetExportTask()
     task.object = face
