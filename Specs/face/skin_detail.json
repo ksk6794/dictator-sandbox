@@ -1,5 +1,5 @@
 {
-  "comment": "The skin's fine detail of the MetaHuman SandboxNPC70 (a man of about 70) laid over SandboxNPC70W's face, after the owner's photos (3 December 2026): read by Tools/python/head_detail.py. Sigmas in texels of the 4096 map; keep_out ellipses [u, v, ru, rv] in the map's units (0 to 1, v down) where the two faces' features do not lie on each other. normal_smooth: polygons of [u, v] corners in the same units where a piece of the delivery's relief is taken out of the face's normal, what is finer than keep_finer_tx texels kept.",
+  "comment": "The skin's fine detail of the MetaHuman SandboxNPC70 (a man of about 70) laid over SandboxNPC70W's face, after the owner's photos (3 December 2026): read by Tools/python/head_detail.py. Sigmas in texels of the 4096 map; keep_out ellipses [u, v, ru, rv] in the map's units (0 to 1, v down) where the two faces' features do not lie on each other. normal_smooth: polygons of [u, v] corners in the same units where a piece of the delivery's relief is taken out of the face's normal, what is finer than keep_finer_tx texels kept. zones: polygons in the same units, the edge faded over feather_tx texels, where a part of the face has its own values (a value a zone does not name is the spec's own).",
   "size": 4096,
   "face_bc": "Saved/Reference/Head_Stage02/work/bake_like_cd/T_Face_BC.png",
   "face_n": "Saved/Reference/Head_Stage02/work/bake_like_cd/T_Face_N.png",
@@ -24,6 +24,22 @@
       "polygon": [[0.630, 0.170], [0.640, 0.145], [0.670, 0.135], [0.715, 0.135], [0.725, 0.160], [0.705, 0.200],
                   [0.700, 0.290], [0.665, 0.300], [0.640, 0.290], [0.630, 0.250]],
       "keep_finer_tx": 6
+    }
+  ],
+  "zones": [
+    {
+      "name": "the neck",
+      "comment": "Below the jaw's line the delivery's maps are the MetaHuman's own neck, creases, spots and pores: with the MetaHuman's detail laid on a second time and the slopes made 1.4 times as steep the neck drew a dense dark net, where the photos have smooth skin with a few soft folds under the jaw (the collar hides the rest). Nothing of the MetaHuman's is laid here; the face's own slopes coarser than pores_tx and its own colour finer than fine_sigma_tx are kept by 0.6, the pores as they are (the owner's choice of three levels, decision 284).",
+      "polygon": [[0.0, 0.655], [0.10, 0.655], [0.20, 0.695], [0.32, 0.735], [0.42, 0.75], [0.50, 0.755], [0.58, 0.75],
+                  [0.68, 0.735], [0.80, 0.695], [0.90, 0.655], [1.0, 0.655], [1.0, 1.0], [0.0, 1.0]],
+      "feather_tx": 80,
+      "fine_share": 0.0,
+      "mid_share": 0.0,
+      "normal_share": 0.0,
+      "face_normal_gain": 0.6,
+      "pores_tx": 4,
+      "face_pores_gain": 1.0,
+      "face_colour_fine": 0.6
     }
   ],
   "keep_out": [

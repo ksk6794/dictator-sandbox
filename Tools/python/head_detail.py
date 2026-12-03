@@ -11,7 +11,12 @@ face_normal_gain times as steep (the photo's wrinkles are deeper). Before that, 
 photos do not is taken out of the face's normal (spec "normal_smooth", each a "polygon" of [u, v] corners in the texture's
 units, v down): inside it the slopes coarser than keep_finer_tx are replaced by a membrane stretched from the polygon's edge
 (Laplace's equation, the edge's values held), and what is finer (pores, the thin ends of wrinkles) stays; every texel outside
-the polygon keeps its value to the bit. Where the two do not match (the ears, the
+the polygon keeps its value to the bit. A part of the face may have its own values (spec "zones", each a "polygon" in the
+same units, its edge faded over feather_tx texels): fine_share, mid_share and normal_share for what the MetaHuman's skin
+gives there, face_normal_gain for the face's own slopes coarser than pores_tx with face_pores_gain for the finer ones, and
+face_colour_fine, the share kept of the face's own colour finer than fine_sigma_tx (the neck, whose creases the delivery's
+maps already have: laid on a second time and made steeper they drew far deeper than the photos'); a value a zone does not
+name is the spec's own, and outside every zone the result is what it is without zones, to the bit. Where the two do not match (the ears, the
 nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
 Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
 the bake when it has one, detail.json, and preview crops."""
@@ -95,6 +100,24 @@ def smooth_patch(xy, inside, keep_finer_tx):
     return out, rms(base[ys, xs]), rms(fill)
 
 
+def zone_weights(size, zones):
+    """Each zone's weight, 0 to 1 (float32): its polygon, the edge faded over the zone's feather_tx texels."""
+    weights = []
+    for zone in zones:
+        inside = polygon_mask(size, zone["polygon"]).astype(np.float32)
+        weights.append(np.clip(ndimage.gaussian_filter(inside, zone["feather_tx"], mode="nearest"), 0.0, 1.0))
+    return weights
+
+
+def zone_value(spec, zones, weights, name):
+    """The spec's value of that name, as it is where no zone names it, else a map with each such zone's own value in it."""
+    value = np.float32(spec[name])
+    for zone, weight in zip(zones, weights):
+        if name in zone:
+            value = value * (1.0 - weight) + np.float32(zone[name]) * weight
+    return value[..., None] if isinstance(value, np.ndarray) and value.ndim == 2 else value
+
+
 def main(spec_path):
     spec = json.load(open(spec_path, encoding="utf-8"))
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -105,9 +128,19 @@ def main(spec_path):
     report = {"spec": spec_path}
 
     mask = keep_out_mask(size, spec["keep_out"], spec["feather_tx"])
+    zones = spec.get("zones", [])
+    weights = zone_weights(size, zones)
+    report["zones"] = [{"name": zone["name"], "texels": int((weight > 0.5).sum())} for zone, weight in zip(zones, weights)]
 
     # The colour: the MetaHuman's ratio to its surroundings, in the log of linear colour, clipped, into the face's.
     face = to_linear(load_rgb(path(spec["face_bc"]), size))
+    # A zone's share of the face's own fine colour (its creases and spots): what is finer than fine_sigma_tx, in the log.
+    for zone, weight in zip(zones, weights):
+        if "face_colour_fine" in zone:
+            log_face = np.log(np.maximum(face, 1e-4))
+            own = log_face - blur(log_face, spec["fine_sigma_tx"])
+            less = (1.0 - np.float32(zone["face_colour_fine"])) * weight[..., None]
+            face = np.where(weight[..., None] > 0, np.exp(log_face - less * own), face).astype(np.float32)
     mh = to_linear(load_rgb(path(spec["mh_bc"]), size))
     log_mh = np.log(np.maximum(mh, 1e-4))
     fine = log_mh - blur(log_mh, spec["fine_sigma_tx"])
@@ -117,8 +150,8 @@ def main(spec_path):
     def split(band, chroma_share):
         light = band.mean(-1, keepdims=True)
         return light + chroma_share * (band - light)
-    detail = (spec["fine_share"] * split(fine, spec["fine_chroma_share"])
-              + spec["mid_share"] * split(mid, spec["mid_chroma_share"]))
+    detail = (zone_value(spec, zones, weights, "fine_share") * split(fine, spec["fine_chroma_share"])
+              + zone_value(spec, zones, weights, "mid_share") * split(mid, spec["mid_chroma_share"]))
     lo, hi = spec["clip_log"]
     detail = np.clip(detail, lo, hi) * mask[..., None]
     colour = face * np.exp(detail)
@@ -137,9 +170,15 @@ def main(spec_path):
         face_xy, before, after = smooth_patch(face_xy, inside, patch["keep_finer_tx"])
         report["normal_smooth"].append({"name": patch["name"], "texels": int(inside.sum()),
                                         "coarse_slope_rms_before": before, "coarse_slope_rms_after": after})
-    k = spec["normal_share"] * mask[..., None]
+    k = zone_value(spec, zones, weights, "normal_share") * mask[..., None]
     # The face's own relief (its wrinkles and folds) deepened by face_normal_gain, then the MetaHuman's fine detail on it.
-    xy = spec["face_normal_gain"] * face_xy + k * mn_xy
+    xy = zone_value(spec, zones, weights, "face_normal_gain") * face_xy + k * mn_xy
+    # A zone's pores keep their own gain: the face's slopes finer than its pores_tx.
+    for zone, weight in zip(zones, weights):
+        if "face_pores_gain" in zone:
+            pores = face_xy - blur(face_xy, zone["pores_tx"])
+            more = np.float32(zone["face_pores_gain"] - zone.get("face_normal_gain", spec["face_normal_gain"]))
+            xy = xy + (weight[..., None] * more) * pores
     z = np.sqrt(np.clip(1.0 - np.clip((xy ** 2).sum(-1), 0.0, 0.999), 0.0, 1.0))
     n = np.concatenate([xy, z[..., None]], -1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True)

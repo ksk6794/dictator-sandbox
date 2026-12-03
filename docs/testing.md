@@ -12619,6 +12619,29 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   255 in any pixel. The suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of
   15. The map before it is `work\bake_detail_before_temple`; `Content/HeadImport` copied to
   `Saved\Backups\headimport_temple`. Pictures (local only): `Saved\Films\likeness4_temple`.
+- **Step 5, the wrinkles by zone; its first piece, the neck** (3 December 2026, decision 284). The zones filmed close under
+  the room's new light (`Saved\Tools\likeness\wrinkle_films.py`: the forehead, the eyes, the lower face and the neck from
+  the front, each eye and cheek from three quarters, the neck from three quarters and the side), the step split into pieces
+  shown one by one: the neck, round the eyes, the cheeks, the forehead's lines (2 or 3 for the photos' 6 or 7: lines to
+  add, not to weaken). The neck first, the largest difference: a dense dark net of creases, where the profile photos have
+  smooth skin with a few soft folds under the jaw; every photo's collar hides the rest. Where it comes from, by the neck
+  cut out of each map (v from 0.66 of the face's UV map down, the whole width; `uv_maps.py` writes the wrap's position at
+  every texel): the delivery's own colour and normal there are the MetaHuman's neck (the same creases, the same moles),
+  and `head_detail.py` multiplied the MetaHuman's fine and middle colour into it once more, added its fine normal once
+  more and made the face's slopes 1.4 times as steep: the pores came out 2.4 times as steep, the creases' colour twice as
+  dark. `Tools\python\head_detail.py` now reads `zones` from the spec: a polygon with its edge faded over `feather_tx`
+  texels and the zone's own `fine_share`, `mid_share`, `normal_share`, its gain of the face's slopes coarser than
+  `pores_tx`, its gain of the finer ones and its share kept of the face's own colour (the share kept of what is finer
+  than `fine_sigma_tx`); the values are maps that are the spec's own number wherever the zone's weight is 0, so that the
+  maps without zones are the same bytes as before (held), and with the neck's zone 446 and 550 texels above v 0.60 differ
+  (the faded edge's tail). Three levels built and filmed one after the other (`skin_variants.ps1`, 4 minutes each): A, the
+  neck as the delivery has it (nothing laid on, gain 1); B, the creases by 0.6 in the slopes and the colour, the pores as
+  they are; C, by 0.35, which reads too young for 70. All three are lighter and pinker than before, the brownish tone
+  having come with the MetaHuman's middle band; the eyes and the forehead differ by nothing over 40 of 255 in any pixel. B
+  taken by the owner on the pictures; the spec's bake is the built one byte for byte. The suite 330 of 331 with every hash
+  of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. The maps before it are
+  `work\bake_detail_before_neck`; `Content/HeadImport` copied to `Saved\Backups\headimport_neck`. Pictures (local only):
+  `Saved\Films\likeness5_wrinkles`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
