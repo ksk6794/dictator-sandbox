@@ -65,6 +65,13 @@ bool FSandboxPosePrior::Init(const USkeletalMeshComponent* Mesh, FName InPelvis,
 		return false;
 	}
 	PelvisReference = Reference(PelvisBone);
+	// What a joint list of an earlier call left (every call today is on a new database).
+	Parents.Reset();
+	Mirrored.Reset();
+	References.Reset();
+	ParentToBoneParent.Reset();
+	MeshBones.Reset();
+	Order.Reset();
 	for (const TPair<FName, FName>& Joint : Joints)
 	{
 		const int32 Bone = Skeleton.FindBoneIndex(Joint.Key);

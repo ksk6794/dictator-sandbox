@@ -10910,6 +10910,10 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 		const FBodyInstance* Body = Mesh->GetBodyInstance(Each.Bone);
 		if (!Body || !Body->IsValidBodyInstance())
 		{
+			// What was collected this frame is not carried into the next one.
+			for (FVector& Pushed : PushImpulseNs) { Pushed = FVector::ZeroVector; }
+			for (FVector& Pushed : PushMomentNsCm) { Pushed = FVector::ZeroVector; }
+			for (double& Pushed : PushSizeNs) { Pushed = 0.0; }
 			return;
 		}
 		const int32 Instance = Body->InstanceBodyIndex;
@@ -12482,7 +12486,14 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 			const FVector Out = StruckNow.TransformVectorNoScale(CoverPalmOutLocal).GetSafeNormal();
 			FVector Up = FVector::UpVector;
 			FVector Front = Out;
-			TrunkOwnWays(Up, Front);
+			// The trunk's own ways when they can be had; otherwise the world's up and the way out of the place.
+			FVector OwnUp;
+			FVector OwnFront;
+			if (TrunkOwnWays(OwnUp, OwnFront))
+			{
+				Up = OwnUp;
+				Front = OwnFront;
+			}
 			const FVector LeftWay = -FVector::CrossProduct(Up, Front).GetSafeNormal();
 			// Which hands: free, not held, not carrying the body, and within the arm's reach of the place.
 			bool bUse[2] = { false, false };

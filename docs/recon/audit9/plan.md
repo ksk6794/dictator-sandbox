@@ -116,5 +116,7 @@ differs (the queue's warm-up); a falling body that does not repeat on a busy mac
   passage read back: the PRD's Status of this audit and the eighth window's, decisions 230 to 248, R4's way on.
 - 01:14 step 11: A26 (one `MergeTurn` for ten copies, the two that normalised a new entry keep doing so) and A31 (the support's
   axes as one lambda, four sites). Build, tests, the suite 311 the same.
-- 01:20 drafting the report, every item of the "comments only" row checked at HEAD: A47 (a) (the carry's "never pushed down",
+- 01:16 drafting the report, every item of the "comments only" row checked at HEAD: A47 (a) (the carry's "never pushed down",
   its damping and a cap of 0) and A48/F5 (9.81 beside the world's 980) had been marked done and were not; written now (step 12).
+- 01:19 step 13: A44 to A46 (in the bugs row with nothing said of them; not done until now). Build, tests, the suite 311 the same.
+  Every other "done" of findings.md checked at HEAD: B1, B2, C1 (b), C2, the D rows and the comments are in the code.
