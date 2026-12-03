@@ -43,6 +43,10 @@ try:
             lib.update_material_instance(mi)
             unreal.EditorAssetLibrary.save_loaded_asset(mi, only_if_is_dirty=False)
         out["materials"][path] = entry
+    # a colour's name that no material of the clothes has is an error, a misspelling's sign (audit 9; decision 264)
+    nowhere = [name for name in wanted if not any(name in entry["set"] for entry in out["materials"].values())]
+    if nowhere:
+        raise RuntimeError(f"no material of the clothes has: {', '.join(nowhere)}")
     groom_root = f"/Game/MetaHumans/{NAME}/Grooms"
     registry.scan_paths_synchronous([groom_root], True)
     scalars = json.loads(GROOM_SCALARS) if GROOM_SCALARS else {}

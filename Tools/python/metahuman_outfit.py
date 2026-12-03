@@ -13,6 +13,7 @@ Reads back every instance parameter the dressed character exposes, with its valu
 
 import json
 import os
+import time
 import traceback
 
 import unreal
@@ -25,6 +26,13 @@ STEPS = [s.strip() for s in os.environ.get("SANDBOX_MH_STEPS", "copy,dress").spl
 RESULT_PATH = os.environ.get("SANDBOX_RESULT", "")
 DIR = "/Game/Characters/MetaHumans"
 out = {"name": NAME, "from": FROM, "steps": [], "ok": False}
+
+
+def written_since(package, started):
+    """Whether the package's file on disk was written at or after the time.time() given: a step that builds or imports is judged
+    by what it wrote, not by an asset an earlier run left (audit 9; decision 264)."""
+    path = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir() + package[len("/Game/"):] + ".uasset")
+    return os.path.exists(path) and os.path.getmtime(path) >= started - 2.0
 
 
 def subsystem():
@@ -120,6 +128,7 @@ try:
         out["params_after"] = read_params(instance)
         out["steps"].append("params")
     if "build" in STEPS:
+        started = time.time()
         params = unreal.MetaHumanCharacterEditorBuildParameters()
         params.pipeline_type = unreal.MetaHumanDefaultPipelineType.OPTIMIZED
         params.pipeline_quality = getattr(unreal.MetaHumanQualityLevel, os.environ.get("SANDBOX_MH_QUALITY", "MEDIUM"))
@@ -141,6 +150,9 @@ try:
         out["built"] = sorted(str(a.asset_class_path.asset_name) + " " + str(a.package_name)
                               for a in registry.get_assets_by_path(f"/Game/MetaHumans/{NAME}", recursive=True)
                               if "Mesh" in str(a.asset_class_path.asset_name) or "Material" in str(a.asset_class_path.asset_name))
+        # judged by a face mesh this build wrote, not by the one an earlier build left (audit 9; decision 264)
+        if not written_since(f"/Game/MetaHumans/{NAME}/Face/SKM_{NAME}_FaceMesh", started):
+            raise RuntimeError(f"the build wrote no face mesh for {NAME}: {out.get('warnings', [])}")
         out["steps"].append("build")
     out["ok"] = True
 except Exception:

@@ -97,9 +97,11 @@ try:
     # an .abc goes to the geometry cache's factory unless the hair's is named
     task.set_editor_property("factory", unreal.HairStrandsFactory())
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    imported = [str(p) for p in task.get_editor_property("imported_object_paths")]
     groom = unreal.load_asset(f"{DEST}/{NAME}")
-    if not isinstance(groom, unreal.GroomAsset):
-        raise RuntimeError(f"the import made no groom at {DEST}/{NAME}: {list(task.get_editor_property('imported_object_paths'))}")
+    # the import's own answer, not a groom an import before left at the place (audit 9; decision 264)
+    if not isinstance(groom, unreal.GroomAsset) or not any(p.split(".")[0] == f"{DEST}/{NAME}" for p in imported):
+        raise RuntimeError(f"the import made no groom at {DEST}/{NAME}: {imported}")
     out["steps"].append("import")
 
     # The import makes no material slot; a group whose slot is not named (its name is not open to Python) draws in slot 0

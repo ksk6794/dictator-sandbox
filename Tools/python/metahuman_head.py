@@ -299,7 +299,8 @@ def step_export():
             task.automated = True
             task.replace_identical = True
             task.prompt = False
-            unreal.Exporter.run_asset_export_task(task)
+            if not unreal.Exporter.run_asset_export_task(task):
+                raise RuntimeError(f"the export of {path} to {task.filename} failed")
     return f"{len(meshes)} meshes: {meshes}"
 
 
@@ -340,7 +341,10 @@ def step_texout():
     task.automated = True
     task.replace_identical = True
     task.prompt = False
-    unreal.Exporter.run_asset_export_task(task)
+    if not unreal.Exporter.run_asset_export_task(task):
+        raise RuntimeError(f"the export of the built face mesh to {task.filename} failed")
+    if not written:
+        raise RuntimeError(f"no texture of {built} was written")
     return f"{len(written)} textures, {len(slots)} slots, the face mesh"
 
 

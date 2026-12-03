@@ -247,6 +247,13 @@ def step_textures():
     return "downloaded"
 
 
+def written_since(package, started):
+    """Whether the package's file on disk was written at or after the time.time() given: a step that builds or imports is judged
+    by what it wrote, not by an asset an earlier run left (audit 9; decision 264)."""
+    path = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir() + package[len("/Game/"):] + ".uasset")
+    return os.path.exists(path) and os.path.getmtime(path) >= started - 2.0
+
+
 def built_assets():
     registry = unreal.AssetRegistryHelpers.get_asset_registry()
     registry.scan_paths_synchronous([BUILD_ROOT], True)
@@ -280,6 +287,12 @@ def step_build():
     if quality is None:
         raise RuntimeError(f"Unknown quality '{QUALITY}'. Available: {enum_names(unreal.MetaHumanQualityLevel)}")
     reported = None
+    # Asked first, so that a character that cannot be built (a failed cloud rig) leaves the build there as it is, its grooms with it
+    # (audit 9; decision 264). The grooms' folder is emptied with the character closed, as before: open, it may hold them.
+    with Editing(character):
+        if not subsystem().can_build_meta_human(character, True):
+            raise RuntimeError("The character cannot be assembled: it is not rigged or its textures are missing (see the log)")
+    started = time.time()
     cleared = clear_grooms()
     with Editing(character):
         if not subsystem().can_build_meta_human(character, True):
@@ -300,8 +313,10 @@ def step_build():
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 
     meshes = [m for m in built_assets().get("SkeletalMesh", []) if f"/{NAME}/" in m]
-    if not meshes:
-        raise RuntimeError(f"Assembly produced no skeletal mesh under {BUILD_ROOT}/{NAME}. Engine message: {reported}")
+    fresh = [m for m in meshes if written_since(m, started)]
+    if not fresh:
+        raise RuntimeError(f"Assembly wrote no skeletal mesh under {BUILD_ROOT}/{NAME} ({len(meshes)} of earlier builds there). "
+                           f"Engine message: {reported}")
     if reported:
         result.setdefault("warnings", []).append(f"build: {reported}")
     result["groom_assets_cleared"] = cleared
