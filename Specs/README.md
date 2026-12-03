@@ -13,8 +13,11 @@ of `strands_per_cm2_at_full` in each zone (the horseshoe of the temples, above t
 crown, the front of the top, the recessions), `horseshoe` and `top` place the zones and their soft edges,
 `length_mm` a range a zone, `colors` a palette by share (sRGB), `flow` the directions (the top back and to the
 character's right, the sides down and back, a whorl at the crown), `lie_mm` how far over the skin the strands lie,
-`material` the groom's material in Unreal (its tint multiplies each strand's own colour). `balding_short.json` is
-the owner's haircut of 2 December 2026.
+`material` the groom's material in Unreal (its tint multiplies each strand's own colour; `Tools\hair.ps1` hands it to
+`Tools\python\hair_import.py`). The script also reads `seed`, `width_mm` and `tip_width_share` (a strand's width and how much
+of it its tip keeps), `color_jitter`, `lift_deg` (how far a strand rises from the skin at its root), `stray_share` and
+`stray_lie_mm` (the strands that stand off), `stiffness`, `segment_mm` (a point every this long) and `min_points` (the fewest
+a strand has). `balding_short.json` is the owner's haircut of 2 December 2026.
 
 ## physics/*.json: physics assets
 
