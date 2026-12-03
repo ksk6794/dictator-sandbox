@@ -31,14 +31,8 @@ $scenario = [ordered]@{
     name                  = $name
     duration_s            = 14.0
     checkpoint_interval_s = 0.1
-    body                  = [ordered]@{
-        mesh            = '/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh'
-        physics_asset   = '/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC'
-        attached_grooms = @([ordered]@{ binding = '/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Binding.Eyebrows_M_Fine_Binding'; materials = @('/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair', '/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair') }, [ordered]@{ binding = '/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Binding.Hair_S_HairLoss_Binding'; materials = @('/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair') })
-        attached_meshes = @('/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh', '/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits')
-        location_cm     = @(0, 0, 0)
-        control         = 'active'
-    }
+    # The standing NPC's body as the other tools take it (decision 260): a change of the body reaches this tool too.
+    body                  = (Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')).body
     events                = @(
         [ordered]@{ t = 1.0; type = 'impulse'; body = 'spine_04'; impulse_ns = 200; direction = @(0, -1, 0) },
         [ordered]@{ t = $startS; type = 'impulse'; body = 'pelvis'; impulse_ns = ($ForceN * $PushS); duration_s = $PushS; direction = @(0, 1, 0) }
