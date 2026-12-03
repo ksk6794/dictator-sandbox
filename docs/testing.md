@@ -12674,6 +12674,24 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   left eye's bag most of all, a violet tone left that the colour map has. The suite 330 of 331 with every hash of
   `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. `Content/HeadImport` copied to
   `Saved\Backups\headimport_groove`. Pictures (local only): `Saved\Films\likeness5_wrinkles`, sheets 20 to 22.
+- **Step 5's fourth piece, the cheeks' fine net: the MetaHuman's lines weakened in the colour** (3 December 2026,
+  decision 287). Against the photos the head's cheeks and jowls have a net of slanting lines. Four trials in a zone over
+  each cheek and jowl (a polygon of the UV map from the zone under the eye to the jaw's line, the left the right's
+  mirror about u 0.5, its edge faded over 40 texels), each built and filmed (`skin_variants.ps1`), measured as the spread
+  of the picture's brightness finer than 2 pixels in a box of the cheek seen at three quarters, left and right (before:
+  1.54 and 1.60): the face's own relief without its gain of 1.4 (1.53, 1.58) and kept by 0.7 (1.52, 1.58), the two
+  levels promised to the owner, which changed almost nothing though the maps differ by up to 104 of 255: under the
+  room's soft light (decision 280) the relief draws little; the MetaHuman's normal kept by 0.35 with its part finer than
+  3 texels whole (a zone's share of the pores apart from the lines, new in `Tools\python\head_detail.py`; 1.46, 1.49);
+  that, and the MetaHuman's fine detail of the colour kept by 0.4 (1.15, 1.18): the net is in the colour. The last
+  taken; it fades the cheeks' small spots with the lines, said to the owner beforehand. The deep folds at the mouth's
+  corners stay in every trial. Held to: without the new zones the script writes the committed bake's bytes; the spec's
+  bake is the built one byte for byte; the pictures of the forehead do not differ from before. The suite 330 of 331
+  with every hash of `r4_finish_on`, 69 unit tests, the session's self-test 15 of 15. In the first trial's build the
+  editor that lays the brows hung at its exit for half an hour with its work written and its log closed; it was ended by
+  hand, and the brows on the pictures are the same as before (no pixel of their crop differs by more than 25 of 255).
+  `Content/HeadImport` copied to `Saved\Backups\headimport_cheeks`. Pictures (local only):
+  `Saved\Films\likeness5_wrinkles`, sheets 30 to 33.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

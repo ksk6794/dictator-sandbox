@@ -13,8 +13,9 @@ units, v down): inside it the slopes coarser than keep_finer_tx are replaced by 
 (Laplace's equation, the edge's values held), and what is finer (pores, the thin ends of wrinkles) stays; every texel outside
 the polygon keeps its value to the bit. A part of the face may have its own values (spec "zones", each a "polygon" in the
 same units, its edge faded over feather_tx texels): fine_share, mid_share and normal_share for what the MetaHuman's skin
-gives there, face_normal_gain for the face's own slopes coarser than pores_tx with face_pores_gain for the finer ones, and
-face_colour_fine, the share kept of the face's own colour finer than fine_sigma_tx (the neck, whose creases the delivery's
+gives there (with normal_pores_share, the share of the MetaHuman's normal finer than pores_tx: its pores kept while
+normal_share weakens its lines), face_normal_gain for the face's own slopes coarser than pores_tx with face_pores_gain
+for the finer ones, and face_colour_fine, the share kept of the face's own colour finer than fine_sigma_tx (the neck, whose creases the delivery's
 maps already have: laid on a second time and made steeper they drew far deeper than the photos'); a value a zone does not
 name is the spec's own, and outside every zone the result is what it is without zones, to the bit. Where the two do not match (the ears, the
 nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
@@ -173,6 +174,12 @@ def main(spec_path):
     k = zone_value(spec, zones, weights, "normal_share") * mask[..., None]
     # The face's own relief (its wrinkles and folds) deepened by face_normal_gain, then the MetaHuman's fine detail on it.
     xy = zone_value(spec, zones, weights, "face_normal_gain") * face_xy + k * mn_xy
+    # A zone's share of the MetaHuman's pores, apart from its lines: its normal finer than the zone's pores_tx.
+    for zone, weight in zip(zones, weights):
+        if "normal_pores_share" in zone:
+            pores = mn_xy - blur(mn_xy, zone["pores_tx"])
+            more = np.float32(zone["normal_pores_share"] - zone.get("normal_share", spec["normal_share"]))
+            xy = xy + (weight[..., None] * more * mask[..., None]) * pores
     # A zone's pores keep their own gain: the face's slopes finer than its pores_tx.
     for zone, weight in zip(zones, weights):
         if "face_pores_gain" in zone:

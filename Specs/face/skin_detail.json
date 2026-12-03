@@ -60,6 +60,28 @@
       "face_normal_gain": 0.7,
       "pores_tx": 4,
       "face_pores_gain": 1.4
+    },
+    {
+      "name": "the right cheek and jowl",
+      "comment": "The head's cheeks had a net of slanting lines where the photos' cheeks are full and almost smooth, with pores only. The MetaHuman's detail draws it, most of all in the colour (the face's own relief weakened here changed almost nothing in the pictures): its lines in the relief kept by 0.35 with its pores whole, its fine detail of the colour by 0.4, which fades the small spots of the cheeks with the lines (decision 287). From the zone under the eye down to the jaw's line, beside the nose's wing and the mouth's corner.",
+      "polygon": [[0.21, 0.44], [0.27, 0.445], [0.33, 0.46], [0.40, 0.47], [0.415, 0.50], [0.40, 0.56], [0.395, 0.60],
+                  [0.41, 0.66], [0.40, 0.71], [0.33, 0.72], [0.22, 0.685], [0.195, 0.62], [0.20, 0.52]],
+      "feather_tx": 40,
+      "normal_share": 0.35,
+      "normal_pores_share": 1.0,
+      "pores_tx": 3,
+      "fine_share": 0.4
+    },
+    {
+      "name": "the left cheek and jowl",
+      "comment": "The right cheek's zone mirrored about u 0.5.",
+      "polygon": [[0.79, 0.44], [0.73, 0.445], [0.67, 0.46], [0.60, 0.47], [0.585, 0.50], [0.60, 0.56], [0.605, 0.60],
+                  [0.59, 0.66], [0.60, 0.71], [0.67, 0.72], [0.78, 0.685], [0.805, 0.62], [0.80, 0.52]],
+      "feather_tx": 40,
+      "normal_share": 0.35,
+      "normal_pores_share": 1.0,
+      "pores_tx": 3,
+      "fine_share": 0.4
     }
   ],
   "keep_out": [
