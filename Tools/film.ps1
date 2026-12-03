@@ -202,6 +202,16 @@ function New-FilmSheet($one) {
     $sheet.Save($sheetFile, [System.Drawing.Imaging.ImageFormat]::Png)
     $sheet.Dispose()
     $printed += "FILM OK: $($tiles.Count) pictures in $sheetFile"
+    # Times past the run's end are taken by the runner at its last frame, one picture among them, captioned with a time it does not
+    # show; a time without a picture before the end is a run that failed. Both said, not dropped.
+    $ran = Read-JsonFile (Join-Path $one.out 'metrics.json')
+    $past = @()
+    if ($ran -and $null -ne $ran.timing.sim_time_s) { $past = @($shotList | Where-Object { $_ -gt [double]$ran.timing.sim_time_s + 0.006 }) }
+    if ($past.Count -gt 0) {
+        $printed += "FILM WARNING: $(($past | ForEach-Object { $_.ToString('F2', $culture) }) -join ', ') s past the run's $(([double]$ran.timing.sim_time_s).ToString('F2', $culture)) s: the runner takes them at its last frame, so at most one has a picture, of that frame"
+    }
+    $without = @($shotList | Where-Object { $t = $_; $past -notcontains $t -and -not @($tiles | Where-Object { $_.T -eq $t }) } | ForEach-Object { $_.ToString('F2', $culture) })
+    if ($without.Count -gt 0) { $printed += "FILM WARNING: $($without.Count) of $($shotList.Count) times have no picture: $($without -join ', ') (the run's line above)" }
     if ($one.video) {
         $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
         if (-not $ffmpeg) { $printed += 'FILM WARNING: ffmpeg is not installed, no video'; return @{ ok = $true; lines = $printed } }
