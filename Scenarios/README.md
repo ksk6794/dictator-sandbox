@@ -714,7 +714,7 @@ and the peak over its frames of the sum of the forces' sizes (`mean`, `peak`), o
 `down_peak`; the carry's damping brakes a body that rises faster than its reference), and the torques (`torque_mean_nm`,
 `torque_peak_nm`, and the means of their parts about the world's axes, `torque_x_mean_nm`, `torque_y_mean_nm`, `torque_z_mean_nm`:
 for a body that faces +y as it starts, a turn forward or back, sideways, and about the vertical). The frames a clip leads the body
-(`clip_pose` with a lead, R4) are counted under `states.led` whatever the state, with `led_bodies` body by body as a get-up's. `get_up_bodies`: while getting up, each body and source (`carry` or `assist`) given something, by its
+(`clip_pose` with a lead, R4) are counted as a state of their own, `led`, whatever the state, with `led_bodies` body by body as a get-up's. `get_up_bodies`: while getting up, each body and source (`carry` or `assist`) given something, by its
 mean over the state's frames, largest first (`mean`, `peak`, `up_mean`, `horizontal_mean`, `down_mean`). The get-up's
 `mean` is `control.get_up.assist_force_share_mean`. The
 run's log has a line four times a second while the body gets up: the clip's time, how far the pelvis and the feet

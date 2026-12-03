@@ -12497,7 +12497,7 @@ lighter hit is answered inside the lead, the struck part and two links of its ne
 (`getup.hold_force_n`, the hold chains; the lead counts as led there). The assist, let go by a scenario's console events until now, is let
 go by the controller while a clip leads with `clip_lead_assist_off` and comes back with the lead's end, anchored where the body stands:
 let go by console, a lead that a hit ended left a body with no assist to stand by. The world's help is measured in every run as before, and
-a lead's frames are now their own row, `control.authority.states.led` (with `led_bodies`): in the walk 5 body weights in the mean and 16 at
+a lead's frames are now their own row of `control.authority`, the state `led` (with `led_bodies`): in the walk 5 body weights in the mean and 16 at
 the peak, in the run 15 to 21 and 32 (decision 246's price of the lead to within a centimetre); after a lead a hit ended, a standing body's
 assist 0.02 and nothing in the flinch, the stagger and the fall.
 
@@ -12512,3 +12512,9 @@ command jump 115 and 140 N*m where the lead pulled to 217 and 244.
 with every hash of `r4_yield_before` and three new scenarios (`walk_hit_chest`, `run_push_back`, `walk_slow_slap`, which hold today's
 answer to a hit: no lead ended, no fall). `Tools\fetch-sample-anims.ps1 -Locomotion` also copies the walk's starts and stops forward, and
 the bootstrap asks for it: the suite's led walks take them.
+
+**The film** (09:50; `docs/recon/r4/films_hits.py`, `build_hits_page.py`): the three scenarios one after another, each at 0 on the left
+and at 1 on the right, cameras nearer than decision 247's (the walks from 4 m at 55 degrees, the run from 6.4 m at 70). The page,
+https://claude.ai/artifact/AuyjusE85nJVuuKy424qUZ, asks one question: is the right half good, to switch on. The slap's halves differ by
+nothing the eye or a figure tells (the head's largest turn 11.4 degrees in both): the struck head let go of the carry changes no more than
+the walk's own sway.

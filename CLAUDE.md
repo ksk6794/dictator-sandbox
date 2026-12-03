@@ -27,8 +27,9 @@ olive clothes, FR-68; the freelancer's face and silver hair since 2 December, `d
 `SANDBOX_NPC=SandboxNPC70 SANDBOX_PHYSICS_ASSET=PA_SandboxNPC` shows the face before). **Now R4** (decision 237): the stagger's
 hold on the pelvis stays a lasting part of the body, and steps come from recorded motion (decision 243): a standing body led
 through the sample's walking clips by the get-up's carry, its look taken by the owner (248) and nothing of it on in the files;
-next, a hit or a push during a walk gives the body to physics at once. Behind switches at 0 and waiting for the scenarios they
-flip: a person's relaxed arms and neck (232) and a body led by a pull (233). The suite 310 of 311 (`grab_pull_along_wrist` fails on
+a hit or a shove during a walk gives the body to physics at once, built at 0 and waiting for the owner's look on its film
+(`balance.clip_lead_yield`, 3 December). Behind switches at 0 and waiting for the scenarios they
+flip: a person's relaxed arms and neck (232) and a body led by a pull (233). The suite 313 of 314 (`grab_pull_along_wrist` fails on
 purpose until R4), 69 unit tests.
 A part is passed by the owner's yes on a film
 of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,

@@ -9,8 +9,8 @@ import sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 OUT = os.path.join(REPO, 'Saved', 'Recon', 'r4')
-WALK_CAMERA = '380,90,115;0,90,80'
-RUN_CAMERA = '1300,480,170;0,480,70'
+WALK_CAMERA = '420,90,120;15,90,92;55'
+RUN_CAMERA = '700,100,150;60,100,80;70'
 # (scenario, camera, from, span, the pair's title on the frame)
 PAIRS = [
     ('walk_hit_chest', WALK_CAMERA, 3.0, 6.0, '1  удар в грудь на ходу, 60 Н*с'),
