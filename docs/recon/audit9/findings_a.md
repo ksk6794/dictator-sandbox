@@ -53,7 +53,7 @@ quality standard. Only A41, A47 and A48 can move a body's hash. Line numbers of 
 | A44 | Ctl:11025 (`UpdateWeight`) | bug (latent) | An early `return` skips the clearing of the push arrays. | `continue`. | none in practice |
 | A45 | Ctl:12598 (`UpdateCoverPalms`) | bug (latent) | `TrunkOwnWays`'s return ignored; it writes near-zero vectors before returning false. | Temporaries. | none in practice |
 | A46 | SandboxPosePrior.cpp:50-100 | bug (latent) | `Init` appends without resetting; each call today is on a fresh object. | Reset first. | none: measuring only |
-| A47 | SandboxCarry.h:19-23 against .cpp:183, 279-285 | doc-code mismatch | "Nothing is ever pushed down": the damping term still pushes a body rising faster than its reference; `carry_max_up_weights` 0 passes the range and becomes "no cap". | Correct the comment; refuse 0. | none for the comment |
+| A47 | SandboxCarry.h:19-23 against .cpp:183, 279-285 | doc-code mismatch | "Nothing is ever pushed down": the damping term still pushes a body rising faster than its reference; `carry_max_up_weights` 0 passes the range and becomes "no cap". (Wrong, found in step 37: Physics Control reads a per-axis multiplier of 0 as no force on that axis, so 0 is no vertical pull at all.) | Correct the comment; refuse 0. | none for the comment |
 | A48 | SandboxCarry.cpp:21 | quality standard | `CarryGravityMps2 = 9.81` where the controller takes g from the world. | Document. | yes if changed |
 
 Smaller items: `MeasureFallSign(float)` where its siblings take `double`; `FName("pelvis")` built every tick (1800-1801);
