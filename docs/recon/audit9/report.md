@@ -15,20 +15,27 @@ support's axes, the pelvis assist's lookup (twelve), the anchoring of the feet (
 (five). The engine's units (`1e4`, Chaos's drive scale 1.5, a spring as Physics Control's strength) in one header,
 `SandboxCore/Public/SandboxUnits.h`, for the controller, the carry, the grab and the world spring. Latent bugs no run reaches:
 `SetClipPose`'s yaw without the pelvis; `UpdateWeight`'s early return that kept a frame's pushes; the cover's palms given
-near-zero ways; the pose database's `Init` that appended. Comments that said what the code no longer does.
+near-zero ways; the pose database's `Init` that appended. One that a run reaches without a sign: `SetClipPose` kept a pointer
+into the map of clips across a read that may add to it and move every clip, then read the clip before through it (a lead that
+goes on from a lead; R4's chained walks); found after the read now, and the chained walk of `r4w_k_a15_u15` gives the same
+hashes on both builds. Comments that said what the code no longer does.
 
 **The player side, the runner and the generator.** A headset rig that cannot be made is tried once, not 90 times a second; a
 tuning override must hold a digit (`x=-` was read as 0); a session's replay perceives only if the session did and is not laid
 down; numbers and booleans in scenario files are checked as such; the queue gives a job it cannot read its done marker at once
 (a tool waited for it to its time limit); the hand's and the pawn's penetration walk, the strike share and a scenario's path
-resolved once; the generator logs under `LogSandbox`.
+resolved once; the generator logs under `LogSandbox`; the pose database a process keeps is keyed by the mesh whose bones it
+indexes.
 
 **The tools.** Error paths that printed no verdict or a wrong one: `kick-table` (an unknown way), `natural` (no seeds' result),
 `suite` (a known failure that gave no result counted as one), `baseline` (two empty hashes taken as the same), `grab-pulls` (`ok`
 with a broken table under `-Enforce`), `knockdowns` (`-Film` with `-CVars` filmed runs without them), `sweep` and `swing-lag`
 (the error line first). A label or tag that becomes a folder is checked (`..\` reached outside `Saved`); nested calls take
 `-NoProfile`; `metahuman-outfit.ps1 -Quality` (the build was MEDIUM for a character built at HIGH); one CSV reader and one median
-in `common.ps1`; unused Python imports.
+in `common.ps1`; unused Python imports. Windows PowerShell 5.1's traps, by a reader who tried each: `clean-saved` died at the
+first folder with a file in use (no verdict, the rest left on disk); `check-links` read a one-line document by its characters;
+`push-matrix`, `knockdowns` and `kick-table` refuse values that round to one run's name (24.5 and 25 N*s were one run judged
+twice); `recording-report -Name "*"` emptied every report.
 
 **The documents.** `CLAUDE.md`'s "In short" cut to a paragraph; its rules name the second authority exception (a led clip),
 Epic's post-process blueprint, the pawn's console commands; its layout and commands name what exists. `docs/PRD.md`'s Status
