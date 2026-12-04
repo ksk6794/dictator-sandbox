@@ -13029,8 +13029,10 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   With today's hair the headset ran at half rate, 45 frames a second, the whole run; with the hair before, part of the
   run; with none, near 90 with frames dropped. About 4 ms came since M1 from something other than the hair: not taken
   apart here (the character built at HIGH, its clothes and face textures, the light of decision 280 are what changed).
-  Where the owner looked during the runs is not recorded; the four runs were made in one sitting. Runs:
-  `Saved\Tools\likeness\vr_hair_cost.ps1` (gitignored).
+  The owner, after the runs: "70% времени я смотрел на лицо ragdoll и немного по сторонам": the head was in view most
+  of each run and the view was not the same from run to run, so a difference of a tenth of a millisecond between two
+  of them is not a measure of the strands; the whole hair's 0.9 ms and the scene's 11.3 ms without it are far outside
+  that. The four runs were made in one sitting. Runs: `Saved\Tools\likeness\vr_hair_cost.ps1` (gitignored).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
