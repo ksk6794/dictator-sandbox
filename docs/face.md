@@ -23,8 +23,8 @@ F10's teeth are measured. F11's first step, the blink, is on: `face.blink` 1 in 
 film, 4 December 2026 (decisions 318 and 324); its second, the eyes that look at what the body attends to and make small moves, is on:
 `face.gaze` and `face.darts` 1 in the files since the owner's yes on its pair film that evening (decisions 320 and 325).
 F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
-before a blow seen coming, fright while it falls, effort while it gets up), is built with `face.react` at 0 until the
-owner's yes on its pair films (decision 321).
+before a blow seen coming, fright while it falls, effort while it gets up), is on: `face.react` 1 in the files since
+the owner's yes on its film and the sheet of its faces that evening (decisions 321 and 326).
 
 ## 1. The owner's words
 
@@ -380,7 +380,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is `stern` (decision 317), taken by the owner (decision 322); e4 is built as `scowl` (decision 323) and waits for the owner's yes | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
 | F11, the eyes alive | Step 1, the blink, on by the owner's yes (decisions 318 and 324); step 2, the gaze and the small moves, on by the owner's yes (decisions 320 and 325); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
-| F12, the face by the body's state | Built at 0 (decision 321). FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
+| F12, the face by the body's state | On by the owner's yes (decisions 321 and 326). FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
 | F13, the hands of e2 and e5 | A palm at the mouth (L3's palm on the face is there) and a raised finger (the finger rig). The body's work, not the face's: placed by the owner when it comes | The expression with its gesture |
 | F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger | Decided then |
 
@@ -514,7 +514,7 @@ F11").**
   where the viewer first stands) sets `face.gaze` and `face.darts` to 1. Not in this step: a look away from the viewer
   now and then, the eyes of a body that lies or is afraid (F12's), the brows' part in a look up.
 
-**F12, the face by the body's state: built on 4 December 2026 with `face.react` at 0 (decision 321; `docs/testing.md`,
+**F12, the face by the body's state: built on 4 December 2026 (decision 321) and on since the owner's yes that evening (decision 326; `docs/testing.md`,
 "The face, F12").**
 
 - **What the face answers.** A hit of `face.pain_from_ns` (10 N*s) or more: the named expression `pain`, by the
@@ -535,10 +535,10 @@ F11").**
   get-up): pain 0.55 at the first hit with the eyes shut 0.24 s, calm 0.74 s after it; pain 1.0 at the second through
   the fall, calm 1.2 s after; effort from the get-up's start to standing, 6.4 s. A guarded blow of a body that sees:
   the wince from the sign to the landing, 0.82 s, the eyes open a quarter of a second later. The body's hashes are the same with the face answering and without, in each.
-- **Open:** the owner's yes on `Saved\Films\f12_hit\pair.mp4` (the hit on the head) and the sheet of the faces
-  (`Saved\Films\f12_show\faces.png`) sets `face.react` to 1; the film of the fall and the get-up has the face too
-  small to judge, and a camera that keeps the head is not made yet; the looks of `fright` and `effort` are the owner's to take or
-  change. Not in this part: pain at the landing of a fall (the floor's blow is not told as a hit), fright shown in a
+- **On since the owner's yes of 4 December 2026 (decision 326)** on `Saved\Films\f12_hit\pair.mp4` (the hit on the
+  head) and the sheet of the faces (`Saved\Films\f12_show\faces.png`): `face.react` is 1 in the files, with `fright`
+  and `effort` as they are on that sheet. Still open: the film of the fall and the get-up has the face too small to
+  judge, and a camera that keeps the head is not made yet. Not in this part: pain at the landing of a fall (the floor's blow is not told as a hit), fright shown in a
   fall from a hard hit (pain has the face then), the lying body's face, a sound.
 
 **F6, built on 4 December 2026 (decision 312; `docs/testing.md`, "The face, F6").** `Specs/face/expressions.json`: layers in

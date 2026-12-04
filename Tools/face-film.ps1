@@ -69,10 +69,10 @@ $outDir = Join-Path $RepoRoot "Saved\Films\$Tag"
 if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
 New-Item -ItemType Directory -Force $outDir | Out-Null
 
-# The face's own life (its blinks, its eyes' look and their small moves) is off in these films, each unless the call names
-# its value: a picture is of the state its moment keys, and a blink or a look of the face's own would change it (decisions
-# 318, 324 and 325).
-$lifeOff = (@('face.blink', 'face.gaze', 'face.darts') | Where-Object { "$Tune,$TuneB" -notmatch ([regex]::Escape($_) + '=') } | ForEach-Object { "$_=0" }) -join ','
+# The face's own life (its blinks, its eyes' look and their small moves, its answers to the body) is off in these films, each
+# unless the call names its value: a picture is of the state its moment keys, and a blink or a look of the face's own would
+# change it (decisions 318 and 324 to 326).
+$lifeOff = (@('face.blink', 'face.gaze', 'face.darts', 'face.react') | Where-Object { "$Tune,$TuneB" -notmatch ([regex]::Escape($_) + '=') } | ForEach-Object { "$_=0" }) -join ','
 if ($lifeOff) { $Tune = (@($lifeOff, $Tune) | Where-Object { $_ }) -join ',' }
 
 # The rows: the scenario as it is, and the second row's with other values or another character.

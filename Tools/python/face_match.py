@@ -163,7 +163,7 @@ def plan(spec_path, find_path, films_path, args):
         # the face's own life (F11) is off, each value unless the call names it: a blink would shut the eyes of whichever
         # trial it fell on, and the eyes' own look is no part of an expression
         tune = option(args, "--tune", "")
-        own = ",".join(name + "=0" for name in ("face.blink", "face.gaze", "face.darts") if name + "=" not in tune)
+        own = ",".join(name + "=0" for name in ("face.blink", "face.gaze", "face.darts", "face.react") if name + "=" not in tune)
         film["tune"] = ",".join(t for t in (own, tune) if t)
         films.append(film)
         print("  %s: %s, %d trial(s); the camera %.0f deg to the side, %.0f deg up" % (photo, source, len(trials), side, rise))

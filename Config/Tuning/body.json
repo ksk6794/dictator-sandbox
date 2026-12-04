@@ -388,7 +388,7 @@
     "dart_min_s": 0.8,
     "dart_max_s": 3.0,
     "dart_deg": 2.0,
-    "react": 0.0,
+    "react": 1.0,
     "pain_from_ns": 10.0,
     "pain_full_ns": 90.0,
     "pain_least": 0.4,

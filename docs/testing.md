@@ -14511,3 +14511,19 @@ The error in `face_gaze` is the small moves' own (0.07 and 1.80 without them, me
   337 in 122 s; 73 unit tests; the session's self-test 15 of 15.
 - **Not measured:** what the eyes' arithmetic costs a frame in the headset, and the look at a player in a headset
   whose body lies (the review's first finding, fixed by reading): the first headset session will show both.
+
+## The face, F12: the face's answers switched on (4 December 2026, 19:52 to 19:57)
+
+Decision 326, the owner's yes on the hit's pair film and the sheet of the faces. `face.react` is 1 in the files; no
+code changed. `Tools\face-film.ps1`, `Tools\face-probe.ps1` and the stand against the photos add `face.react=0` to
+their own runs beside the blink's and the eyes', each unless the call names it.
+
+- **With the files as they are,** `face_reacts` lists the answers it listed with the value given by `-Tune`: pain 0.55
+  and the eyes shut at 3.00 s, open at 3.24, calm at 3.74; pain 1.0 at 8.00, open at 8.24, calm at 9.19; effort 0.7
+  from 11.73 to 18.13 s. The probe's run lists no blink, no look and no answer.
+- **The checks.** The suite against `f1_before`: 331 with the same hashes, 0 changed, six face scenarios new; 336 of
+  337 in 123 s; 73 unit tests; the session's self-test 15 of 15.
+- **To know:** every rendered film of a body that is hit now shows pain on its face, and of one that gets up, effort;
+  a pair film of two halves that are to differ in something else alone gives `face.react=0` to both.
+- **Not shown to the owner:** fright in motion (no scenario shows it: a fall from a push without a hit that hurts
+  would), the wince before a blow seen, and the faces of the fall and the get-up in a film that keeps the head.
