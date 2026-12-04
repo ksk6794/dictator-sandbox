@@ -13804,3 +13804,80 @@ copy and the old garment's two material instances removed after it.
 **Open.** Light lines along the jacket's collar edge and shoulder seams in a side view: not in the colour texture, and the
 material's `EdgeBrightness` is 0; the outfit's surface texture is untried. The round patch sits higher than in the photos.
 The uniform's cost in the headset's frame is not measured (decision 302).
+
+## The face, F4: the corrective that makes the lids meet (4 December 2026, 14:30 to 15:15)
+
+**What was built.** The trial named the cause (the section before the uniform's): the arch of 292 bends the upper edge and the
+middle stays open without it. The repair is the plan's preferred one, a corrective on the lids' joints by the blink's share
+(decision 309), behind `face.lid_close` at 0.
+
+- `USandboxFaceRigComponent` computes every face bone's place itself from the rig's output, so a corrective is a translation
+  added to a joint's local place: `SetCorrectives` takes, for a raw control, keys by the control's value, each a translation
+  for named joints; `Pose` adds them, linear between the keys from nothing at 0. `FScenarioStage` reads them from
+  `Specs/face/lid_close.json` for the face mesh by its name when `face.lid_close` is over 0; a control or a joint the rig
+  does not have fails the face's start.
+- `FSandboxFaceProbe` also writes `face_probe_skin.bin` (each vertex's bones and weights, every bone's place at each moment)
+  and the bones' names and parents: 875 bones, 19283 vertices, 8 influences a vertex on this face.
+- `Tools/python/lid_close.py` works out what a translation of a joint does to every vertex (its weight on the joint and on
+  the joints under it, turned by the parent's place) and solves by least squares, four rounds, for the ten joints of each
+  eye (`EyelidUpperA1` to `A3`, `EyelidLowerA1` to `A3`, `EyeCornerInner1` and `2`, `EyeCornerOuter1` and `2`): the upper
+  lid's edge 0.8 mm under the lower's at 37 places across the eye, both edges smooth, the edges kept across and in depth,
+  the skin round the eye moved little, the translations small. `Tools\lid-close.ps1` runs the probe, the fit and the check.
+
+**The fit against the engine.** The probe of the engine with the spec on gave the fit's own figures to 0.01 mm (the crossing
+by thirds 0.84, 0.80, 0.80 and 0.81, 0.75, 0.79 from both).
+
+**The lids, by the probe (mm; right eye, then left).**
+
+| | today's head | with `face.lid_close=1` | `SandboxNPC70` (F4's trial) |
+| --- | --- | --- | --- |
+| Shut: the lids crossed at the inner corner, the middle, the outer corner | 2.00, 0.42, 1.70; 2.08, 0.18, 1.60 | 0.84, 0.80, 0.80; 0.81, 0.75, 0.79 | 1.00, 0.73, 1.56; 0.86, 1.05, 1.45 |
+| Shut: the eyeball seen | none; 0.25 over 16% of the width | none; none | none; none |
+| Shut: the upper edge's wave, peak to peak | 1.00; 1.32 | 0.47; 0.60 | 0.57; 1.23 |
+| Blink 0.75: the upper edge's wave | 1.15; 1.26 | 0.52; 0.56 | |
+| Blink 0.75: crossed at the corners while the middle is open | 0.66 and 0.48; 0.74 and 0.61 | 0.00 and 0.11; 0.00 and 0.13 | |
+| Blink 0.5: the upper edge's wave | 0.88; 1.03 | 0.43; 0.55 | |
+| Blink 0.5: the eyeball seen at the inner corner, the middle, the outer corner | 0.90, 3.78, 0.83; 0.84, 4.04, 0.77 | 1.76, 3.61, 1.20; 1.53, 3.67, 1.09 | |
+| Shut: the rims' front edges apart in the middle | 2.17; 3.32 | 1.73; 2.52 | no rim strip on this mesh |
+| Shut: the lower lid's rim seen from the front, mm2 | 18.1; 24.3 | 25.8; 28.0 | |
+
+The proposed bounds hold but one: no eyeball seen; the crossing even (0.73 to 0.92 and 0.62 to 1.01 across the eye, no more
+than 1.8); the upper edge's wave no more than 0.6 mm, shut and at 0.5 and 0.75 (the left eye's is on the bound). The skin
+moves 2.1 and 2.2 mm at most; the largest translation, of a corner's joint that carries little skin, is 5.6 and 6.1 mm.
+
+**The open eye.** With the corrective on, no point of the face moves at the open moment, with the brows up, in the squint or
+in the frown (0.0000 mm, the probe's points of both runs). The pictures of those states differ from today's as two runs of
+one build do (the mean 0.03 to 1.6 of 255, the brows' strands).
+
+**The bound that was wrong: "the wet rim not seen".** The probe's crossing is between the rims' back edges. Between the
+front edges a viewer sees the lower lid's wet rim, a band 1.2 to 1.8 mm high in the middle of the shut eye (what a viewer in
+front sees first, part by part: the rim strip, and above it up to 1 mm of the shell that shades the eye). Two fits tried to
+hide it:
+
+- The front edges brought together (the upper 0.3 mm under the lower): the engine gave it (-0.27 and -0.21 mm in the middle,
+  the lower rim's seen area 0.0), and the picture was worse. The upper lid's back edge came 2.3 mm down for the front edge's
+  1.0, so the rim turned out to the viewer as a membrane 2.7 mm high; the lids crossed 4.1 to 4.7 mm inside; no eyeball was
+  seen at a blink of 0.75 already.
+- The same with each rim's turn kept (its back edge as far over and behind its front as before): crossed 3.0 to 4.2 mm, the
+  upper edge's wave 0.76 and 0.90 mm, a kink at the left eye's outer end; the band under the upper lid's edge was as high as
+  before, since it is the upper lid's own edge standing 2 to 3 mm proud of the lower lid.
+
+F1's film of both heads settles it: `SandboxNPC70`'s shut eye has the same band under the upper lid's edge, straight and
+even, and the same step in the profile (the upper lid 2.6 mm in front of the lower within a millimetre of height at the line on its right eye, 2.0
+on today's). It is where the lashes lie. The aim is therefore that head's own shut, an even crossing of 0.8 mm; the band is
+left to F5. Neither of the two fits is in the tool.
+
+Also read while looking for the band's cause: the built skin's roughness up the lids from their edges is 0.5 to 0.7, as the
+whole face's (the mean 0.66): the lid's skin is not glossier than the cheek's.
+
+**The checks.** The suite against `f1_before`: 331 scenarios with the same hashes, 0 changed, `face_lids` new; 331 of 332 in
+123 s. 69 unit tests. The session's self-test 15 of 15. The frame, one rendered process at a time, twice each, while the
+clothes' session's editor ran beside: the GPU's median 2.186 and 2.186 ms at 0, 2.184 and 2.188 at 1; the game thread's
+1.148 and 1.242 against 1.109 and 1.110. No cost that can be measured.
+
+**The pictures.** `Saved\Films\f4_on\<view>.png`, seven views, today's row over the corrected one, seven states; and two
+blinks at a person's speed (0.1 s down, 0.2 s up) and a slow one in real time, today's face beside the corrected one,
+`Saved\Films\f4_blink\pair.mp4`. Sent to the owner.
+
+**Open.** The owner's yes sets `face.lid_close` to 1. The band under the upper lid's edge and the bare seam are F5's. The
+corrective is fitted to this mesh: after a build that changes the face's shape or its rig, `Tools\lid-close.ps1` again.

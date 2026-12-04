@@ -17,6 +17,11 @@ bool FSandboxFaceProbe::Begin(const USandboxFaceRigComponent& Face, FString& Out
 		Surface = FSandboxFaceSurface();
 		return false;
 	}
+	if (!Face.ReadSkin(Skin, OutError))
+	{
+		Surface = FSandboxFaceSurface();
+		return false;
+	}
 	const USkeletalMeshComponent* Component = Face.GetFace();
 	MeshName = Component && Component->GetSkeletalMeshAsset() ? Component->GetSkeletalMeshAsset()->GetPathName() : FString();
 	return true;
@@ -36,6 +41,7 @@ bool FSandboxFaceProbe::AddMoment(const USandboxFaceRigComponent& Face, double T
 		OutError = FString::Printf(TEXT("face probe: %d posed vertices for the surface's %d"), Moment.Positions.Num(), Surface.UVs.Num());
 		return false;
 	}
+	Face.ReadBones(Moment.Bones);
 	Face.ReadControls(Moment.Controls);
 	Face.ReadMaps(MapNames, Moment.Maps);
 	Moments.Add(MoveTemp(Moment));
@@ -83,8 +89,55 @@ bool FSandboxFaceProbe::Write(const FString& Dir, FString& OutError) const
 		return false;
 	}
 
+	{
+		TArray<uint8> SkinBytes;
+		FMemoryWriter SkinWriter(SkinBytes);
+		uint32 SkinMagic = 0x31534653; // "SFS1"
+		int32 NumBones = Skin.Bones.Num();
+		int32 NumInfluences = Skin.MaxInfluences;
+		SkinWriter << SkinMagic << NumBones << NumVertices << NumInfluences << NumMoments;
+		for (uint16 Bone : Skin.InfluenceBones)
+		{
+			SkinWriter << Bone;
+		}
+		for (float Weight : Skin.InfluenceWeights)
+		{
+			SkinWriter << Weight;
+		}
+		for (const FMoment& Moment : Moments)
+		{
+			for (int32 Bone = 0; Bone < NumBones; ++Bone)
+			{
+				const FMatrix44f Matrix(Moment.Bones.IsValidIndex(Bone) ? Moment.Bones[Bone].ToMatrixWithScale() : FMatrix::Identity);
+				for (int32 Row = 0; Row < 4; ++Row)
+				{
+					for (int32 Column = 0; Column < 4; ++Column)
+					{
+						float Value = Matrix.M[Row][Column];
+						SkinWriter << Value;
+					}
+				}
+			}
+		}
+		const FString SkinFile = FPaths::Combine(Dir, TEXT("face_probe_skin.bin"));
+		if (!FFileHelper::SaveArrayToFile(SkinBytes, *SkinFile))
+		{
+			OutError = FString::Printf(TEXT("Cannot write '%s'"), *SkinFile);
+			return false;
+		}
+	}
+
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	Root->SetStringField(TEXT("mesh"), MeshName);
+	TArray<TSharedPtr<FJsonValue>> BoneList;
+	for (int32 Bone = 0; Bone < Skin.Bones.Num(); ++Bone)
+	{
+		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+		Entry->SetStringField(TEXT("name"), Skin.Bones[Bone].ToString());
+		Entry->SetNumberField(TEXT("parent"), Skin.Parents[Bone]);
+		BoneList.Add(MakeShared<FJsonValueObject>(Entry));
+	}
+	Root->SetArrayField(TEXT("bones"), BoneList);
 	Root->SetNumberField(TEXT("lod"), 0);
 	Root->SetNumberField(TEXT("vertices"), NumVertices);
 	Root->SetNumberField(TEXT("triangles"), NumTriangles);

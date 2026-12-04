@@ -469,23 +469,9 @@ def draw(path, labels, drawn_all, widths):
     sheet.save(path)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('run')
-    parser.add_argument('--folds', default='')
-    parser.add_argument('--out', default='')
-    parser.add_argument('--columns', type=int, default=19)
-    parser.add_argument('--label', default='')
-    args = parser.parse_args()
-    out_dir = args.out or args.run
-    os.makedirs(out_dir, exist_ok=True)
-
-    info, uv, ref, pos, sections = read_probe(args.run)
-    labels = [moment['label'] or ('%g s' % moment['t']) for moment in info['moments']]
-    if not labels:
-        fail('the probe has no moment')
-    open_index = labels.index('open') if 'open' in labels else 0
-    open_place = pos[open_index]
+def find_eyes(ref, pos, sections, open_place):
+    """The face's two eyes with their lids and rims, found on the open eye: the eyes by side, the skin's triangles, the rim
+    strip's triangles (None on a mesh without one) and how far the strip's points leave the skin's at most, mm."""
     skin = find_section(sections, 'head')
     strip = find_section(sections, 'cartilage', needed=False)
 
@@ -521,6 +507,27 @@ def main():
             eyes[side] = Eye(side, open_place, skin, triangles, outward, strip_parts.get(side), strip_to_skin)
     if set(eyes) != {'left', 'right'}:
         fail('the face does not have a left and a right eyeball (sections "eyeLeft" and "eyeRight")')
+    return eyes, skin, strip, strip_off_mm
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('run')
+    parser.add_argument('--folds', default='')
+    parser.add_argument('--out', default='')
+    parser.add_argument('--columns', type=int, default=19)
+    parser.add_argument('--label', default='')
+    args = parser.parse_args()
+    out_dir = args.out or args.run
+    os.makedirs(out_dir, exist_ok=True)
+
+    info, uv, ref, pos, sections = read_probe(args.run)
+    labels = [moment['label'] or ('%g s' % moment['t']) for moment in info['moments']]
+    if not labels:
+        fail('the probe has no moment')
+    open_index = labels.index('open') if 'open' in labels else 0
+    open_place = pos[open_index]
+    eyes, skin, strip, strip_off_mm = find_eyes(ref, pos, sections, open_place)
 
     fold_points = {}
     fold_note = ''

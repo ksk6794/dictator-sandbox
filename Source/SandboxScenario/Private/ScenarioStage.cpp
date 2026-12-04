@@ -7,6 +7,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Dom/JsonObject.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/Engine.h"
 #include "Engine/SkeletalMesh.h"
@@ -19,6 +20,7 @@
 #include "IXRTrackingSystem.h"
 #include "Misc/App.h"
 #include "Misc/PackageName.h"
+#include "Misc/Paths.h"
 #include "PBDRigidsSolver.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "PhysicsEngine/PhysicsAsset.h"
@@ -28,6 +30,7 @@
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
 #include "SandboxFaceRigComponent.h"
+#include "SandboxJson.h"
 #include "SandboxParamStore.h"
 #include "SandboxShapes.h"
 #include "SandboxRagdollActor.h"
@@ -41,7 +44,62 @@ namespace
 	 * 0 to 1: the eyes turned up and the upper lids raised, on both sides. And the tuning's shares of the rig's wrinkle maps
 	 * (face.wrinkle_*, F1 of docs/face.md).
 	 */
-	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FSandboxFaceMapShares& OutShares, FString& OutError)
+	/**
+	 * The correctives Specs/face/lid_close.json has for a face mesh, by its name (F4 of docs/face.md); none for a face the spec
+	 * does not name. {"faces": {"<mesh>": [{"control": ..., "keys": [{"at": 1.0, "joints": {"<joint>": [x, y, z]}}]}]}}.
+	 */
+	bool LoadFaceCorrectives(const USkeletalMesh& Face, TArray<FSandboxFaceCorrective>& OutCorrectives, FString& OutError)
+	{
+		const FString File = FPaths::Combine(FPaths::ProjectDir(), TEXT("Specs"), TEXT("face"), TEXT("lid_close.json"));
+		TSharedPtr<FJsonObject> Root;
+		if (!SandboxJson::LoadObject(File, Root, OutError))
+		{
+			return false;
+		}
+		const TSharedPtr<FJsonObject>* Faces = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Entries = nullptr;
+		if (!Root->TryGetObjectField(TEXT("faces"), Faces) || !(*Faces)->TryGetArrayField(Face.GetName(), Entries))
+		{
+			return true;
+		}
+		for (const TSharedPtr<FJsonValue>& Value : *Entries)
+		{
+			const TSharedPtr<FJsonObject>* Entry = nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Keys = nullptr;
+			FSandboxFaceCorrective& Corrective = OutCorrectives.AddDefaulted_GetRef();
+			if (!Value->TryGetObject(Entry) || !(*Entry)->TryGetStringField(TEXT("control"), Corrective.Control) ||
+				!(*Entry)->TryGetArrayField(TEXT("keys"), Keys))
+			{
+				OutError = FString::Printf(TEXT("'%s': an entry of '%s' needs \"control\" and \"keys\""), *File, *Face.GetName());
+				return false;
+			}
+			for (const TSharedPtr<FJsonValue>& KeyValue : *Keys)
+			{
+				const TSharedPtr<FJsonObject>* KeyObject = nullptr;
+				const TSharedPtr<FJsonObject>* Joints = nullptr;
+				FSandboxFaceCorrective::FKey& Key = Corrective.Keys.AddDefaulted_GetRef();
+				if (!KeyValue->TryGetObject(KeyObject) || !(*KeyObject)->TryGetNumberField(TEXT("at"), Key.At) ||
+					!(*KeyObject)->TryGetObjectField(TEXT("joints"), Joints))
+				{
+					OutError = FString::Printf(TEXT("'%s': a key of '%s' needs \"at\" and \"joints\""), *File, *Corrective.Control);
+					return false;
+				}
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Joint : (*Joints)->Values)
+				{
+					FVector Offset;
+					if (!SandboxJson::TryGetVector(*Joints, Joint.Key, Offset))
+					{
+						OutError = FString::Printf(TEXT("'%s': joint '%s' needs three numbers"), *File, *Joint.Key);
+						return false;
+					}
+					Key.Offsets.Add(FName(*Joint.Key), Offset);
+				}
+			}
+		}
+		return true;
+	}
+
+	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FSandboxFaceMapShares& OutShares, double& OutLidClose, FString& OutError)
 	{
 		FSandboxParamStore& Params = FSandboxParamStore::Get();
 		FSandboxBodyTuning Tuning;
@@ -55,6 +113,7 @@ namespace
 		OutShares.Cheeks = Tuning.Face.WrinkleCheeks;
 		OutShares.Mouth = Tuning.Face.WrinkleMouth;
 		OutShares.Neck = Tuning.Face.WrinkleNeck;
+		OutLidClose = Tuning.Face.LidClose;
 		const TPair<const TCHAR*, double> Rest[] = {
 			{TEXT("CTRL_expressions_eyeLookUpL"), Tuning.Face.EyeLookUp}, {TEXT("CTRL_expressions_eyeLookUpR"), Tuning.Face.EyeLookUp},
 			{TEXT("CTRL_expressions_eyeWidenL"), Tuning.Face.EyeWiden}, {TEXT("CTRL_expressions_eyeWidenR"), Tuning.Face.EyeWiden}};
@@ -229,13 +288,17 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 				Keys.AddDefaulted();
 			}
 			FSandboxFaceMapShares MapShares;
-			if (!AddFaceRest(Keys, MapShares, OutError))
+			double LidClose = 0.0;
+			TArray<FSandboxFaceCorrective> Correctives;
+			if (!AddFaceRest(Keys, MapShares, LidClose, OutError) ||
+				(LidClose > 0.0 && !LoadFaceCorrectives(*Attached, Correctives, OutError)))
 			{
 				return Fail();
 			}
 			USandboxFaceRigComponent* Face = NewObject<USandboxFaceRigComponent>(Ragdoll);
 			Face->RegisterComponent();
 			Face->SetMapShares(MapShares);
+			Face->SetCorrectives(Correctives, LidClose);
 			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Keys, OutError))
 			{
 				return Fail();

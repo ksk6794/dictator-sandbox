@@ -178,6 +178,49 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 	Instance = new FRigInstance(Rig->RigLogic.Get());
 	Instance->SetLOD(0);
 
+	// The correctives by the rig's own indices. Nothing is kept with no share: the pose is then the rig's to the bit.
+	ResolvedCorrectives.Reset();
+	for (const FSandboxFaceCorrective& Corrective : Correctives)
+	{
+		if (CorrectiveShare <= 0.0)
+		{
+			break;
+		}
+		const int32* Control = ControlIndex.Find(CurveName(Corrective.Control));
+		if (!Control)
+		{
+			OutError = FString::Printf(TEXT("face rig: a corrective's control '%s' is not a control of %s's rig"), *Corrective.Control,
+				*InFace->GetName());
+			return false;
+		}
+		FResolvedCorrective& Resolved = ResolvedCorrectives.AddDefaulted_GetRef();
+		Resolved.Control = *Control;
+		TArray<FSandboxFaceCorrective::FKey> Sorted = Corrective.Keys;
+		Sorted.StableSort([](const FSandboxFaceCorrective::FKey& A, const FSandboxFaceCorrective::FKey& B) { return A.At < B.At; });
+		for (const FSandboxFaceCorrective::FKey& Key : Sorted)
+		{
+			if (Key.At <= 0.0 || Key.At > 1.0 || (!Resolved.At.IsEmpty() && Key.At <= Resolved.At.Last()))
+			{
+				OutError = FString::Printf(TEXT("face rig: a corrective of '%s' has a key at %g (keys are over 0, up to 1 and apart)"),
+					*Corrective.Control, Key.At);
+				return false;
+			}
+			Resolved.At.Add(Key.At);
+			TArray<TPair<int32, FVector>>& Offsets = Resolved.Offsets.AddDefaulted_GetRef();
+			for (const TPair<FName, FVector>& Offset : Key.Offsets)
+			{
+				const int32 Bone = FaceBones.FindBoneIndex(Offset.Key);
+				if (Bone == INDEX_NONE || RigJoint[Bone] == INDEX_NONE || BodyBone[Bone] != INDEX_NONE)
+				{
+					OutError = FString::Printf(TEXT("face rig: a corrective's joint '%s' is not a joint %s's rig poses"),
+						*Offset.Key.ToString(), *InFace->GetName());
+					return false;
+				}
+				Offsets.Emplace(Bone, Offset.Value * CorrectiveShare);
+			}
+		}
+	}
+
 	// The rig's animated maps: the scalar of the skin's material each one is, and its share. With no share nothing more is
 	// done here or in any frame, and the face's materials stay the assets they are.
 	MapParameter.Reset();
@@ -301,6 +344,38 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	Space.SetNum(FaceBones.GetNum());
 	TArray<FTransform>& Local = Anim->Local;
 	Local.SetNum(FaceBones.GetNum());
+	// The correctives: each control's value between its keys, from nothing at 0.
+	ExtraTranslation.Reset();
+	for (const FResolvedCorrective& Corrective : ResolvedCorrectives)
+	{
+		const double Value = Values.IsValidIndex(Corrective.Control) ? Values[Corrective.Control] : 0.0;
+		if (Value <= 0.0 || Corrective.At.IsEmpty())
+		{
+			continue;
+		}
+		if (ExtraTranslation.IsEmpty())
+		{
+			ExtraTranslation.Init(FVector::ZeroVector, FaceBones.GetNum());
+		}
+		int32 Next = 0;
+		while (Next < Corrective.At.Num() - 1 && Value > Corrective.At[Next])
+		{
+			++Next;
+		}
+		const double From = Next > 0 ? Corrective.At[Next - 1] : 0.0;
+		const double Alpha = FMath::Clamp((Value - From) / (Corrective.At[Next] - From), 0.0, 1.0);
+		for (const TPair<int32, FVector>& Offset : Corrective.Offsets[Next])
+		{
+			ExtraTranslation[Offset.Key] += Offset.Value * Alpha;
+		}
+		if (Next > 0)
+		{
+			for (const TPair<int32, FVector>& Offset : Corrective.Offsets[Next - 1])
+			{
+				ExtraTranslation[Offset.Key] += Offset.Value * (1.0 - Alpha);
+			}
+		}
+	}
 	for (int32 Bone = 0; Bone < FaceBones.GetNum(); ++Bone)
 	{
 		const int32 Parent = FaceBones.GetParentIndex(Bone);
@@ -317,6 +392,10 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 			const float* D = Delta.GetData() + RigJoint[Bone] * AttrsPerJoint;
 			Local[Bone] = FTransform(FQuat(N[3], N[4], N[5], N[6]) * FQuat(D[3], D[4], D[5], D[6]),
 				FVector(N[0] + D[0], N[1] + D[1], N[2] + D[2]), FVector(N[7] + D[7], N[8] + D[8], N[9] + D[9]));
+			if (!ExtraTranslation.IsEmpty())
+			{
+				Local[Bone].AddToTranslation(ExtraTranslation[Bone]);
+			}
 		}
 		else
 		{
@@ -437,6 +516,67 @@ bool USandboxFaceRigComponent::ReadPosed(TArray<FVector3f>& OutPositions, FStrin
 		Position = FVector3f(ToWorld.TransformPosition(FVector(Position)));
 	}
 	return true;
+}
+
+bool USandboxFaceRigComponent::ReadSkin(FSandboxFaceSkin& OutSkin, FString& OutError) const
+{
+	const USkeletalMesh* Mesh = Face ? Face->GetSkeletalMeshAsset() : nullptr;
+	const FSkeletalMeshRenderData* RenderData = Mesh ? Mesh->GetResourceForRendering() : nullptr;
+	if (!RenderData || RenderData->LODRenderData.IsEmpty() || RenderData->LODRenderData[0].SkinWeightVertexBuffer.GetNumVertices() == 0)
+	{
+		OutError = TEXT("face rig: the face keeps no weights of its finest level for the processor");
+		return false;
+	}
+	const FReferenceSkeleton& Bones = Mesh->GetRefSkeleton();
+	OutSkin.Bones.Reset();
+	OutSkin.Parents.Reset();
+	for (int32 Bone = 0; Bone < Bones.GetNum(); ++Bone)
+	{
+		OutSkin.Bones.Add(Bones.GetBoneName(Bone));
+		OutSkin.Parents.Add(Bones.GetParentIndex(Bone));
+	}
+	const FSkeletalMeshLODRenderData& Data = RenderData->LODRenderData[0];
+	const FSkinWeightVertexBuffer& Weights = Data.SkinWeightVertexBuffer;
+	const int32 NumVertices = static_cast<int32>(Weights.GetNumVertices());
+	OutSkin.MaxInfluences = FMath::Min<int32>(Weights.GetMaxBoneInfluences(), MAX_TOTAL_INFLUENCES);
+	OutSkin.InfluenceBones.Init(0, NumVertices * OutSkin.MaxInfluences);
+	OutSkin.InfluenceWeights.Init(0.0f, NumVertices * OutSkin.MaxInfluences);
+	for (int32 Vertex = 0; Vertex < NumVertices; ++Vertex)
+	{
+		// A vertex names its bones through its section's own list of them.
+		int32 Section = INDEX_NONE;
+		int32 InSection = INDEX_NONE;
+		Data.GetSectionFromVertexIndex(Vertex, Section, InSection);
+		if (!Data.RenderSections.IsValidIndex(Section))
+		{
+			continue;
+		}
+		const TArray<FBoneIndexType>& SectionBones = Data.RenderSections[Section].BoneMap;
+		const FSkinWeightInfo Info = Weights.GetVertexSkinWeights(Vertex);
+		for (int32 Influence = 0; Influence < OutSkin.MaxInfluences; ++Influence)
+		{
+			if (Info.InfluenceWeights[Influence] > 0 && SectionBones.IsValidIndex(Info.InfluenceBones[Influence]))
+			{
+				OutSkin.InfluenceBones[Vertex * OutSkin.MaxInfluences + Influence] = SectionBones[Info.InfluenceBones[Influence]];
+				OutSkin.InfluenceWeights[Vertex * OutSkin.MaxInfluences + Influence] = Info.InfluenceWeights[Influence] / 65535.0f;
+			}
+		}
+	}
+	return true;
+}
+
+void USandboxFaceRigComponent::ReadBones(TArray<FTransform>& OutBones) const
+{
+	OutBones.Reset();
+	if (!Face)
+	{
+		return;
+	}
+	const FTransform ToWorld = Face->GetComponentTransform();
+	for (const FTransform& Bone : PosedSpace)
+	{
+		OutBones.Add(Bone * ToWorld);
+	}
 }
 
 void USandboxFaceRigComponent::ReadControls(TMap<FString, float>& OutControls) const

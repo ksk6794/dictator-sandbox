@@ -11,7 +11,9 @@ section. Where this work stands among the project's other work is
 
 **State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
 lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is built behind `face.wrinkle_maps` at 0, the drawn fold
-taken out by the rig as the lid comes down or the brow goes up, and waits for the owner's yes on its pictures. Next: F4.
+taken out by the rig as the lid comes down or the brow goes up, and waits for the owner's yes on its pictures. F4 is built
+behind `face.lid_close` at 0, a corrective on the lids' joints by the blink's share that makes the shut lids meet as the
+MetaHuman's own head's do, and waits for the owner's yes as well. Next: F5.
 
 ## 1. The owner's words
 
@@ -136,8 +138,10 @@ only bound a part. The figures in the parts below are proposals until the owner 
   (decision 302).
 - A build of the face needs the head import made again (`Content/HeadImport` is absent by decision 303; the chain is about 6
   minutes) and, after it, the uniform's cloth (`Tools\outfit-style.ps1 -Steps apply`, decision 307), the grooms' colours
-  (`Tools\metahuman-outfit.ps1 -ColorOnly`) and both `Tools\hair-style.ps1` specs. The import is removed again after the part
-  unless the owner says otherwise.
+  (`Tools\metahuman-outfit.ps1 -ColorOnly`), both `Tools\hair-style.ps1` specs and the fold's textures on the skin's
+  materials (`Tools\face-fold.ps1 -Steps apply`, F3); when the build changed the face's shape or its rig, also the lids'
+  corrective fitted again (`Tools\lid-close.ps1`, F4). The import is removed again after the part unless the owner says
+  otherwise.
 - Read before a part's plan: `docs/pitfalls.md`, "Assets, the MetaHuman, maps and lighting" and "Measuring, runs and tests";
   for F6, F11 and F12 also "The session, recordings and the headset".
 
@@ -289,13 +293,39 @@ that day on the pictures, before over after from the five views, the change on t
   So the repair cannot be "take 292 back": the middle would stay open, and the open eye's arch is taken. It is the corrective.
 - **The repair, by what the trial says.** Preferred, because it leaves the open eye alone: a corrective of our own on the lids'
   joints, by the blink's share, fitted from the probe so that the upper edge lands on the lower one along a smooth line, the
-  rims turned to each other (a spec, planned: Specs/face/lid_close.json, laid on the rig's joints by the component, behind a
+  rims turned to each other (a spec, `Specs/face/lid_close.json`, laid on the rig's joints by the component, behind a
   switch at 0). Otherwise the lid's shape in the wrap, which is the owner's question, since 292 is taken.
 - **Proposed bounds at blink 1,** put right by F1's measure of the MetaHuman's own head: no eyeball seen anywhere across the eye;
   the upper lid over the lower by an even amount, within 0.5 mm of its mean across the eye and no more than `SandboxNPC70`'s 1.8
   mm; the upper edge's wave no more than `SandboxNPC70`'s right eye's, 0.6 mm peak to peak; the wet rim not seen from the front,
   the quarter and the player's height. The wave held at 0.5 and 0.75 too. (The first proposal, "no crossing over 0.3 mm", would
   have failed the head that shuts well.)
+- **Built on 4 December 2026 (decision 309; `face.lid_close` at 0 until the owner's yes; `docs/testing.md`, "The face, F4:
+  the corrective").** `USandboxFaceRigComponent` adds to the rig's pose, for each eye's blink control and by its value, a
+  translation of ten of the lids' joints (the upper and the lower lid's three edge joints and the two corners' pairs), read
+  from `Specs/face/lid_close.json` for the face mesh by its name. The spec is fitted, never written by hand:
+  `Tools\lid-close.ps1` probes the face (the probe now writes each vertex's bones and weights and every bone's place,
+  `face_probe_skin.bin`), `Tools/python/lid_close.py` solves by least squares for the translations that put the upper lid's
+  edge 0.8 mm under the lower's at every place across the shut eye, both edges smooth, the skin round the eye moved little,
+  and the probe measures what the engine then gives. The skinning is linear in a joint's translation, so the fit's figures
+  and the engine's agree to 0.01 mm.
+  - **What it gives, shut:** no eyeball seen on either eye (the left showed 0.25 mm over 16% of its width); the lids crossed
+    0.84, 0.80 and 0.80 mm at the inner corner, the middle and the outer corner on the right eye and 0.81, 0.75 and 0.79 on the
+    left (2.00, 0.42, 1.70 and 2.08, 0.18, 1.60 before; `SandboxNPC70` 0.7 to 1.0); the upper edge's wave 0.47 and 0.60 mm
+    (1.00 and 1.32). At a blink of 0.5 and 0.75 the wave is 0.43 to 0.56 mm (0.88 to 1.26) and the corners no longer cross
+    while the middle is open (0.0 to 0.13 mm at 0.75, 0.48 to 0.74 before). The skin moves 2.2 mm at most.
+  - **The open eye is the rig's to the last digit** (no point of the face moves at blink 0, nor with the brows up, in the
+    squint or the frown), and so is every other state: the corrective is the blink's alone.
+  - **The half blink changes a little:** the corrective is laid on in proportion to the blink, so at 0.5 the corners stand
+    0.3 to 0.9 mm more open than before and the middle 0.2 to 0.4 mm less.
+  - **One bound was wrong and is taken out: "the wet rim not seen".** On the shut eye a band 1.4 to 2.7 mm high shows under
+    the upper lid's edge, the lower lid's wet rim, which faces up and forward (54 degrees) on this head. A fit that brought
+    the rims' front edges together hid it and was worse on the pictures: the upper lid comes 1 to 2.5 mm further down, the
+    lids cross 3 to 5 mm inside, the eye is shut at 0.75, the upper rim turns out toward the viewer or the line sags. The
+    MetaHuman's own head shows the same band on its shut eye (F1's film of both heads); it is where the lashes lie. So the
+    aim is that head's own shut, and the band is F5's.
+  - **Tools:** `Tools\lid-close.ps1` (`-Steps probe,fit,check`), again after any change of the face's shape or its rig.
+    The suite's hashes do not move (331 the same); the frame costs nothing that can be measured.
 - **Done when:** the bounds hold and the owner says yes to before and after from the five views, and to a blink in real time.
 
 ### F5. Eyelashes
@@ -327,7 +357,8 @@ F6 to F8 are code and tools and change no taken look. F9, F10 and F14 change wha
 
 ## 8. Risks and what is not known
 
-- **The lids' cause** (F4): not proven until the trial.
+- **The lids' cause** (F4): named by the trial, and the corrective built. Left: the band under the upper lid's edge on the
+  shut eye, which the MetaHuman's own head has as well and the lashes cover (F5).
 - **The fold by the rig's map** (F3): the material adds a difference (F1), so the way is open. The blink's mask is uneven along
   the line and the stock difference textures are too coarse for it.
 - **The MetaHuman's wrinkle maps on a skin that is not its own** (F7): they add to this face's lines and do not replace them
@@ -378,7 +409,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

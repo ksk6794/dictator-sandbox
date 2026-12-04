@@ -33,6 +33,33 @@ struct FSandboxFaceMapShares
 	double Neck = 0.0;
 };
 
+/**
+ * A corrective of our own on the rig's joints, by one raw control of the rig (F4 of docs/face.md): keys by the control's value,
+ * each a translation for a joint, cm, relative to its parent, added to what the rig gives. Linear between keys, nothing at 0,
+ * the last key's from there on.
+ */
+struct FSandboxFaceCorrective
+{
+	FString Control;
+	struct FKey
+	{
+		double At = 1.0;
+		TMap<FName, FVector> Offsets;
+	};
+	TArray<FKey> Keys;
+};
+
+/** How the drawn face's finest level is bound to its bones, for a probe: what does not change with the pose. */
+struct FSandboxFaceSkin
+{
+	TArray<FName> Bones;
+	TArray<int32> Parents;
+	/** Per vertex MaxInfluences bones of the mesh (by index into Bones) and their weights, 0 where there is none. */
+	int32 MaxInfluences = 0;
+	TArray<uint16> InfluenceBones;
+	TArray<float> InfluenceWeights;
+};
+
 /** The drawn face's surface as its finest level has it, for a probe: what does not change with the pose. */
 struct FSandboxFaceSurface
 {
@@ -112,6 +139,12 @@ public:
 
 	/** The wrinkle maps' shares; before Init. */
 	void SetMapShares(const FSandboxFaceMapShares& InShares) { MapShares = InShares; }
+	/** The joints' correctives, each times a share; before Init. A control or a joint that is not the rig's fails Init. */
+	void SetCorrectives(const TArray<FSandboxFaceCorrective>& InCorrectives, double InShare)
+	{
+		Correctives = InCorrectives;
+		CorrectiveShare = InShare;
+	}
 
 	// What a probe reads of the posed face (FSandboxFaceProbe). Each reads only: no bone, no material and no body is written to.
 
@@ -122,6 +155,10 @@ public:
 	 * processor by this component's bones, which are the ones the drawn face is given (the face has no morph target).
 	 */
 	bool ReadPosed(TArray<FVector3f>& OutPositions, FString& OutError) const;
+	/** The bones and the weights of that surface's vertices. */
+	bool ReadSkin(FSandboxFaceSkin& OutSkin, FString& OutError) const;
+	/** Where each bone is in the world for the pose last worked out. */
+	void ReadBones(TArray<FTransform>& OutBones) const;
 	/** The rig's raw controls that are not 0 in the pose last worked out, by their curve names. */
 	void ReadControls(TMap<FString, float>& OutControls) const;
 	/** The rig's animated maps for the pose last worked out, by the names of the material's scalars, whatever the shares are. */
@@ -164,4 +201,17 @@ private:
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> MapMaterials;
 	/** Per bone of the face: where the pose last worked out has it, in the component's space. */
 	TArray<FTransform> PosedSpace;
+
+	TArray<FSandboxFaceCorrective> Correctives;
+	double CorrectiveShare = 0.0;
+	/** A corrective by the rig's indices: its control, and per key its value and each bone's translation. */
+	struct FResolvedCorrective
+	{
+		int32 Control = INDEX_NONE;
+		TArray<double> At;
+		TArray<TArray<TPair<int32, FVector>>> Offsets;
+	};
+	TArray<FResolvedCorrective> ResolvedCorrectives;
+	/** Per bone of the face: what the correctives add to its translation in the pose being worked out; empty with none. */
+	TArray<FVector> ExtraTranslation;
 };

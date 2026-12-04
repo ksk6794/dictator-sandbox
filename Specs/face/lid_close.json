@@ -1,0 +1,127 @@
+{
+ "comment": "The correctives that make the shut lids meet (docs/face.md, part F4), written by Tools/python/lid_close.py through Tools\\lid-close.ps1 and never by hand: for a face mesh by its name, for each blink control keys by the control's value, each a translation for a joint of the face rig, cm, relative to its parent. Laid on by face.lid_close of the body's tuning (USandboxFaceRigComponent); a face the spec does not name gets nothing.",
+ "faces": {
+  "SKM_SandboxNPC70W_FaceMesh": [
+   {
+    "control": "CTRL_expressions_eyeBlinkL",
+    "keys": [
+     {
+      "at": 1.0,
+      "joints": {
+       "FACIAL_L_EyelidUpperA1": [
+        -0.0241,
+        -0.2043,
+        -0.0638
+       ],
+       "FACIAL_L_EyelidUpperA2": [
+        -0.0009,
+        -0.0073,
+        -0.0023
+       ],
+       "FACIAL_L_EyelidUpperA3": [
+        -0.0118,
+        -0.0996,
+        -0.0311
+       ],
+       "FACIAL_L_EyeCornerInner1": [
+        0.0091,
+        0.1611,
+        0.0156
+       ],
+       "FACIAL_L_EyeCornerOuter1": [
+        -0.0013,
+        0.0183,
+        -0.0001
+       ],
+       "FACIAL_L_EyelidLowerA1": [
+        0.0054,
+        0.082,
+        0.0445
+       ],
+       "FACIAL_L_EyelidLowerA2": [
+        -0.0064,
+        -0.0964,
+        -0.0523
+       ],
+       "FACIAL_L_EyelidLowerA3": [
+        -0.0116,
+        -0.1747,
+        -0.0948
+       ],
+       "FACIAL_L_EyeCornerInner2": [
+        0.0033,
+        0.0575,
+        0.0056
+       ],
+       "FACIAL_L_EyeCornerOuter2": [
+        -0.0426,
+        0.6078,
+        -0.0037
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "control": "CTRL_expressions_eyeBlinkR",
+    "keys": [
+     {
+      "at": 1.0,
+      "joints": {
+       "FACIAL_R_EyelidUpperA1": [
+        0.0361,
+        -0.2553,
+        -0.0823
+       ],
+       "FACIAL_R_EyelidUpperA2": [
+        0.0011,
+        -0.0079,
+        -0.0026
+       ],
+       "FACIAL_R_EyelidUpperA3": [
+        0.0077,
+        -0.0546,
+        -0.0176
+       ],
+       "FACIAL_R_EyeCornerInner1": [
+        -0.0075,
+        0.1386,
+        0.0073
+       ],
+       "FACIAL_R_EyeCornerOuter1": [
+        0.0118,
+        0.1882,
+        -0.0024
+       ],
+       "FACIAL_R_EyelidLowerA1": [
+        -0.0035,
+        0.0544,
+        0.029
+       ],
+       "FACIAL_R_EyelidLowerA2": [
+        0.004,
+        -0.0618,
+        -0.0329
+       ],
+       "FACIAL_R_EyelidLowerA3": [
+        0.0056,
+        -0.0874,
+        -0.0466
+       ],
+       "FACIAL_R_EyeCornerInner2": [
+        -0.0063,
+        0.1174,
+        0.0062
+       ],
+       "FACIAL_R_EyeCornerOuter2": [
+        0.0353,
+        0.5622,
+        -0.0071
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

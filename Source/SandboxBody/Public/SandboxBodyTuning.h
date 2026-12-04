@@ -137,6 +137,11 @@ struct FSandboxFaceTuning
 	double WrinkleCheeks = 0.0;
 	double WrinkleMouth = 0.0;
 	double WrinkleNeck = 0.0;
+	/**
+	 * F4 (docs/face.md): the share of the correctives of Specs/face/lid_close.json laid on the face rig's joints by the blink's
+	 * controls, so that the shut lids meet along a smooth line. 0: the spec is not read and the rig's joints are the rig's.
+	 */
+	double LidClose = 0.0;
 };
 
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */

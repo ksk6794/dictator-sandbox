@@ -1102,6 +1102,11 @@ into `CLAUDE.md` instead.
   `body.json` (29 November 2026). Build before running anything after a new name goes into the files, or keep the names out of the
   files until the build has them; a reader of runs prints a run's `error` when it has no metrics.
 
+- **`powershell -File script.ps1 -Name ''` loses the empty string.** A tool that called another with `-Folds ''` got "Missing an
+  argument for parameter 'Folds'": the empty argument does not survive the command line. Leave the parameter out and let the
+  callee's default stand, or give the callee a word for "none" (4 December 2026, `Tools\lid-close.ps1`).
+
+
 ## Assets, the MetaHuman, maps and lighting
 
 - **`/Engine/Tutorial/.../TutorialTPP` is not a usable ragdoll.** It explodes when all bodies simulate.
@@ -1312,6 +1317,17 @@ into `CLAUDE.md` instead.
 - **`Tools\metahuman-outfit.ps1 -Colors` names the parameters of one garment.** A name no material of the clothes has is an
   error by design (decision 264), and the wardrobe's own garment's three names are on no material of the bought uniform: the
   default is empty since decision 307.
+
+
+- **A lid has two edges, and a figure for "the lids meet" has to say which.** (4 December 2026, F4.) The probe's crossing is
+  between the upper lid's lowest point and the lower lid's highest, which on a face with a rim strip are the rims' back
+  edges, by the eyeball. What a viewer sees between the lids of a shut eye is bounded by the front edges, 1.4 to 2.7 mm
+  apart on a head whose lids "cross" 0.8 mm. A fit that brought the front edges together moved each rim's back edge more than
+  its front (they hang on the same joints with other weights) and turned the upper rim out to the viewer: a target on one
+  edge of a strip has to hold the other edge too.
+- **Before repairing a look, film the MetaHuman's own head in the same state.** The band under the upper lid's edge on the
+  shut eye looked like the defect to remove; `SandboxNPC70` has the same band (the lashes lie there), and an hour went into a
+  fit that hid it and made the eye worse. `Tools\face-film.ps1 -CharacterB SandboxNPC70` is 30 s.
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->

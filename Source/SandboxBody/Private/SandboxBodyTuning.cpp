@@ -385,6 +385,7 @@ namespace
 		Visitor(FString(TEXT("face.wrinkle_cheeks")), Tuning.Face.WrinkleCheeks);
 		Visitor(FString(TEXT("face.wrinkle_mouth")), Tuning.Face.WrinkleMouth);
 		Visitor(FString(TEXT("face.wrinkle_neck")), Tuning.Face.WrinkleNeck);
+		Visitor(FString(TEXT("face.lid_close")), Tuning.Face.LidClose);
 		Visitor(FString(TEXT("thresholds.flinch_impulse_ns")), Tuning.Thresholds.FlinchImpulseNs);
 		Visitor(FString(TEXT("thresholds.flinch_window_s")), Tuning.Thresholds.FlinchWindowS);
 		Visitor(FString(TEXT("thresholds.fall_pelvis_drop_cm")), Tuning.Thresholds.FallPelvisDropCm);
@@ -1603,7 +1604,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Face.WrinkleBrows, 1.0, TEXT("face"), TEXT("wrinkle_brows"), OutError) ||
 		!CheckRange(Face.WrinkleCheeks, 1.0, TEXT("face"), TEXT("wrinkle_cheeks"), OutError) ||
 		!CheckRange(Face.WrinkleMouth, 1.0, TEXT("face"), TEXT("wrinkle_mouth"), OutError) ||
-		!CheckRange(Face.WrinkleNeck, 1.0, TEXT("face"), TEXT("wrinkle_neck"), OutError))
+		!CheckRange(Face.WrinkleNeck, 1.0, TEXT("face"), TEXT("wrinkle_neck"), OutError) ||
+		!CheckRange(Face.LidClose, 1.0, TEXT("face"), TEXT("lid_close"), OutError))
 	{
 		return false;
 	}

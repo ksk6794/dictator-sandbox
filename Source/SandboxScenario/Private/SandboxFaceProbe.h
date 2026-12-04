@@ -15,6 +15,11 @@ class FJsonObject;
  * face_probe.bin, little endian: "SFP1"; int32 vertices, triangles, moments; per vertex its UV (2 float32); per triangle its
  * three vertices (int32); per vertex its place in the reference pose (3 float32, the mesh's space); then per moment its
  * vertices' places in the world (3 float32 each, cm).
+ *
+ * face_probe_skin.bin, for what fits a corrective on the rig's joints (F4): "SFS1"; int32 bones, vertices, influences a
+ * vertex, moments; per vertex its bones (uint16 each, an index into face_probe.json's "bones") and then its weights (float32
+ * each, 0 where there is none); then per moment each bone's place in the world as a matrix (16 float32, rows; a point as a
+ * row times it).
  */
 class FSandboxFaceProbe
 {
@@ -36,12 +41,14 @@ private:
 		double TimeS = 0.0;
 		FString Label;
 		TArray<FVector3f> Positions;
+		TArray<FTransform> Bones;
 		TMap<FString, float> Controls;
 		TArray<float> Maps;
 	};
 
 	FString MeshName;
 	FSandboxFaceSurface Surface;
+	FSandboxFaceSkin Skin;
 	TArray<FString> MapNames;
 	TArray<FMoment> Moments;
 };

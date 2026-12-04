@@ -55,7 +55,10 @@ under `Saved\Reference\Head_Stage02\work` (`wrap_local`, `bake_detail`). The PNG
 `Specs/face/lid_shown.png` is a tool's result kept as a spec (`Tools/python/lid_zone.py`, `docs/face.md`, F2): how much of
 each texel of the lids an open eye shows; `skin_detail.json`'s `lid_clean` names it. `Specs/face/fold_follow.json` is read by
 `Tools\face-fold.ps1` (F3): whose face, where the textures go, the folds' spec and the skin's colour they are made from, and
-how much of the fold a full blink takes out.
+how much of the fold a full blink takes out. `Specs/face/lid_close.json` is a tool's result kept as a spec as well
+(`Tools\lid-close.ps1`, F4; never edited by hand): for a face mesh by its name, for each blink control, keys by the control's
+value, each a translation (cm, relative to the joint's parent) for joints of the face rig; the engine reads it when
+`face.lid_close` of the body's tuning is over 0, and a name of a control or a joint the rig does not have is an error.
 
 ## physics/*.json: physics assets
 
