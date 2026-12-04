@@ -14642,3 +14642,9 @@ self-test 15 of 15; the face's nine scenarios pass with `face.flush=1`; `face_sk
 has the same hashes of bodies and bones. After the trial the content was put back from git: the repository's maps are
 today's. With every gain of `own_lines` at 0, as the spec has them, the script writes the eight textures and
 the two masks byte for byte as the ones the repository's content was made from.
+
+## The face: the laugh taken out by the owner (4 December 2026, 21:33)
+
+Decision 338. `laugh` is out of `Specs/face/expressions.json`; nothing else of the file changed (the other twenty
+expressions and the layers compare equal, in their order). No code names an expression of the photos; scenario
+`face_skin` asked for it and asks for `soft_smile` now.

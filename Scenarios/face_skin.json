@@ -1,6 +1,6 @@
 {
   "name": "face_skin",
-  "description": "F14 of docs/face.md: a standing body's face asked for the sharp speech, the scowl and the laugh, each held four seconds with a second of rest between: the expressions that ask for a flush of the skin (their \"flush\" in Specs/face/expressions.json; it shows with face.flush over 0, rising over face.flush_rise_s and going over face.flush_fall_s), and whose lines are the face's own (Tools\face-fold.ps1, the spec's own_lines). Film: Tools\film.ps1 -Name face_skin -Times \"0.5,5.5,11.5,17.5\" -Camera \"0,70,157;0,10,157;24\" -Tune \"face.blink=0,face.gaze=0,face.darts=0\".",
+  "description": "F14 of docs/face.md: a standing body's face asked for the sharp speech, the scowl and the soft smile, each held four seconds with a second of rest between: the expressions that ask for a flush of the skin (their \"flush\" in Specs/face/expressions.json; it shows with face.flush over 0, rising over face.flush_rise_s and going over face.flush_fall_s), and whose lines are the face's own (Tools\face-fold.ps1, the spec's own_lines). Film: Tools\film.ps1 -Name face_skin -Times \"0.5,5.5,11.5,17.5\" -Camera \"0,70,157;0,10,157;24\" -Tune \"face.blink=0,face.gaze=0,face.darts=0\".",
   "duration_s": 19.0,
   "map": "/Game/Generated/Maps/TestRoom",
   "body": {
@@ -57,7 +57,7 @@
     {
       "t": 13.0,
       "type": "console",
-      "command": "Sandbox.Face laugh"
+      "command": "Sandbox.Face soft_smile"
     },
     {
       "t": 18.0,

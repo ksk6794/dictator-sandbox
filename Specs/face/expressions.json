@@ -135,28 +135,6 @@
         "CTRL_expressions_eyeUpperLidUpR": 0.3
       }
     },
-    "laugh": {
-      "layer": "emotion",
-      "flush": 0.35,
-      "controls": {
-        "CTRL_expressions_mouthCornerPullL": 0.8,
-        "CTRL_expressions_mouthCornerPullR": 0.8,
-        "CTRL_expressions_mouthDimpleL": 0.4,
-        "CTRL_expressions_mouthDimpleR": 0.4,
-        "CTRL_expressions_mouthStretchL": 0.3,
-        "CTRL_expressions_mouthStretchR": 0.3,
-        "CTRL_expressions_jawOpen": 0.3,
-        "CTRL_expressions_mouthUpperLipRaiseL": 0.5,
-        "CTRL_expressions_mouthUpperLipRaiseR": 0.5,
-        "CTRL_expressions_teethDownU": 0.25,
-        "CTRL_expressions_eyeCheekRaiseL": 0.75,
-        "CTRL_expressions_eyeCheekRaiseR": 0.75,
-        "CTRL_expressions_eyeSquintInnerL": 0.45,
-        "CTRL_expressions_eyeSquintInnerR": 0.45,
-        "CTRL_expressions_eyeUpperLidUpL": 0.25,
-        "CTRL_expressions_eyeUpperLidUpR": 0.25
-      }
-    },
     "sharp_speech": {
       "layer": "emotion",
       "flush": 1.0,
