@@ -15,7 +15,7 @@ taken out by the rig as the lid comes down or the brow goes up, and waits for th
 behind `face.lid_close` at 0, a corrective on the lids' joints by the blink's share that makes the shut lids meet as the
 MetaHuman's own head's do, and waits for the owner's yes as well. F5 is built, the lashes drawn: short, sparse and thin
 (decision 310); it changes the open eye a little and waits for the owner's yes on the three pictures at rest and the views'
-sheets. Next: the gate of stage 1.
+sheets. The gate of stage 1 is filmed, the three parts together, and waits with them.
 
 ## 1. The owner's words
 
@@ -356,6 +356,10 @@ that day on the pictures, before over after from the five views, the change on t
 
 One film for the owner: a standing body close up, blinking, squinting and shutting its eyes in real time, with the five views'
 sheets beside it, before and after.
+
+**Filmed on 4 December 2026** (`docs/testing.md`, "The face: the gate of stage 1"): `Saved\Films\f_gate\pair.mp4`, the
+switches at 0 beside F3 and F4 on, the lashes in both, and the views' sheets `Saved\Films\f_gate_views`. The gate is
+passed by the owner's yes to F3, F4 and F5.
 
 ## 7. Stage 2: expressions
 

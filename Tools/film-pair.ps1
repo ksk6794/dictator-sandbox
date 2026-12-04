@@ -69,6 +69,8 @@ $listFile = Join-Path $outDir 'films.json'
 $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'film.ps1'), '-Films', $listFile)
 if ($Overlay) { $arguments += @('-Overlay', $Overlay) }
 $printed = @(& powershell @arguments)
+# A warning of the film tool names no side (times past a run's end, times without a picture): said once, not dropped.
+$printed | Where-Object { $_ -like 'FILM WARNING*' } | Select-Object -Unique | ForEach-Object { Write-Output "  $_" }
 $videos = @()
 foreach ($side in $sides) {
     $mine = @($printed | Where-Object { $_ -match "^SCENARIO \w+: $([regex]::Escape($side.Tag)) " -or $_ -match [regex]::Escape("Saved\Films\$($side.Tag)\") })

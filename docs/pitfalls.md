@@ -342,6 +342,12 @@ into `CLAUDE.md` instead.
 - **A patch filled from its own edge takes what the edge has.** The lid's zone ends under the fold, where the bake has the
   fold's shadow: a membrane from that edge made the shut lid an even brown band. The colour is taken from farther out
   (`lid_clean`'s `reach_tx`). Look at the edge's texels before a fill is stretched from them.
+- **`Tools\film.ps1 -Around` is where the strip starts, not its middle, and a window past the scenario's end made a slow
+  video.** `-Around 2.4 -Span 4.0` over a scenario of 4.6 s took 2.3 to 4.6 s and missed the two blinks before it; the run's
+  last frame came once more under the last time asked, and the video's rate, worked out from the first and last times,
+  played 2.3 s over 4.0. The owner was sent it as "real time". The tool now leaves that picture out of the video, and
+  `Tools\film-pair.ps1` no longer drops the film tool's warnings. After a video is made, hold its length (`ffprobe`) against
+  the span of motion it is to show, and look at frames at the moments named in what the owner is told.
 
 ## Muscles, poses and the standing body
 

@@ -9,7 +9,7 @@
 #                                            (a file), duration, tune, tuning_dir, labels, video, video_fps, crop_w, cols,
 #                                            tile_h; what a film leaves out is this call's value (Tools\film-pair.ps1, the
 #                                            stand's and the knockdowns' -Film). -Overlay is the call's, for every film
-#   ... -Around 3.0 -Span 0.6 -Every 0.033   instead of -Times: a dense strip from 0.1 s before that time on (a frame is
+#   ... -Around 3.0 -Span 0.6 -Every 0.033   instead of -Times: a dense strip from 0.1 s before that time on, -Span long: -Around is where it starts, not its middle (a frame is
 #                                            1/90 s), for questions of timing that twelve pictures over six seconds cannot answer
 #   ... -Video                               also Saved\Films\<tag>\film.mp4 (ffmpeg): the pictures as frames, at -VideoFps (default as fast as the pictures were taken, real time; 15 for one picture)
 #   ... -Camera side|front|back|quarter      where the camera stands (4.2 m from the room's origin, at chest height, looking at (0, 0, 95))
@@ -216,16 +216,20 @@ function New-FilmSheet($one) {
     if ($one.video) {
         $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
         if (-not $ffmpeg) { $printed += 'FILM WARNING: ffmpeg is not installed, no video'; return @{ ok = $true; lines = $printed } }
+        # A picture of a time past the run's end is the run's last frame under another time: it is no frame of the video, and
+        # with it the rate came out too low (a window 4 s long over a run that ended 2.3 s into it played at 0.57 of real time).
+        $frames = @($tiles | Where-Object { $past -notcontains $_.T })
+        if ($frames.Count -eq 0) { $frames = $tiles }
         $fpsOfVideo = $one.video_fps
         if ($fpsOfVideo -le 0) {
             $fpsOfVideo = 15
-            if ($tiles.Count -gt 1 -and $tiles[-1].T -gt $tiles[0].T) { $fpsOfVideo = ($tiles.Count - 1) / ($tiles[-1].T - $tiles[0].T) }
+            if ($frames.Count -gt 1 -and $frames[-1].T -gt $frames[0].T) { $fpsOfVideo = ($frames.Count - 1) / ($frames[-1].T - $frames[0].T) }
         }
         $fpsText = $fpsOfVideo.ToString('F3', $culture)
         # The pictures in order, each for one frame; ffmpeg reads the list.
         $listFile = Join-Path $one.out 'film.txt'
         $length = (1.0 / $fpsOfVideo).ToString('F5', $culture)
-        $lines = @($tiles | ForEach-Object { "file '$(Split-Path -Leaf $_.Path)'"; "duration $length" })
+        $lines = @($frames | ForEach-Object { "file '$(Split-Path -Leaf $_.Path)'"; "duration $length" })
         [System.IO.File]::WriteAllLines($listFile, $lines)
         $videoFile = Join-Path $one.out 'film.mp4'
         $null = Invoke-Process -FilePath $ffmpeg.Source -TimeoutSec 120 -ArgumentString "-y -loglevel error -f concat -safe 0 -i `"$listFile`" -vf `"scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=$fpsText`" -pix_fmt yuv420p `"$videoFile`""

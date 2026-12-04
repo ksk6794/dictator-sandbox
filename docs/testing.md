@@ -13877,7 +13877,9 @@ clothes' session's editor ran beside: the GPU's median 2.186 and 2.186 ms at 0, 
 
 **The pictures.** `Saved\Films\f4_on\<view>.png`, seven views, today's row over the corrected one, seven states; and two
 blinks at a person's speed (0.1 s down, 0.2 s up) and a slow one in real time, today's face beside the corrected one,
-`Saved\Films\f4_blink\pair.mp4`. Sent to the owner.
+`Saved\Films\f4_blink\pair.mp4`. Sent to the owner. (Wrong, found at 16:05 the same day: the film's window began at 2.3 s
+and ran past the scenario's end, so that video holds the slow blink alone, at 0.57 of real time; see "The face: the gate
+of stage 1" below. The right one is `Saved\Films\f5_blink\pair.mp4`.)
 
 **Open.** The owner's yes sets `face.lid_close` to 1. The band under the upper lid's edge and the bare seam are F5's. The
 corrective is fitted to this mesh: after a build that changes the face's shape or its rig, `Tools\lid-close.ps1` again.
@@ -13938,3 +13940,29 @@ that band to the lashes, and thin lashes do not cover it.
 
 **Open.** The owner's yes on the pictures. A no is the spec's opacity at 0 and one run of the step. `Content\HeadImport` is
 removed again (decision 303).
+
+## The face: the gate of stage 1, and a film that was not real time (4 December 2026, 16:00 to 16:20)
+
+**The error.** `Tools\film.ps1 -Around X -Span S` takes its pictures from 0.1 s before X on, S long: X is where the strip
+starts. I gave it the middle. F4's blink video (`-Around 2.4 -Span 4.0` over a scenario of 4.6 s) therefore began at 2.3 s,
+after both quick blinks, and its window ran 1.7 s past the run's end. The runner takes every time past the end at the last
+frame, one picture under the last time asked; the video's rate was worked out from the first and the last picture's times,
+69 pictures over 4.0 s, and the 2.3 s of the slow blink played at 0.57 of real time. The owner was told "two blinks at a
+person's speed and a slow one in real time". The film tool's warning for times past the end was printed and dropped by
+`Tools\film-pair.ps1`, which passes on only the lines that name a side. Found when the gate's film, made the same way,
+showed the brows where the squint was expected.
+
+**Put right.** `Tools\film.ps1`: a picture of a time past the run's end is no frame of the video, and the rate is that of
+the pictures before it (the same call again: 70 frames, 2.33 s, 30 a second). `Tools\film-pair.ps1` prints the film tool's
+warnings once. The tool's head says that `-Around` is the start. Both videos made again.
+
+**The gate's film.** A standing body under control in the test room (`Saved\Tools\face\f5\face_gate.json`, the body of
+`stand_npc` with the face's controls: two blinks of 0.1 s down and 0.2 s up, a squint held 1 s, the eyes shut 1.2 s, a
+blink, the brows up 0.9 s, a blink), from 0.3 to 10.0 s at 30 pictures a second, the camera 60 cm in front of the face:
+`Tools\film-pair.ps1 -File ... -Tag f_gate -Around 0.4 -Span 9.7 -Every 0.0333 -Camera "0,70,157;0,10,157;24" -TuneB
+"face.wrinkle_maps=1,face.lid_close=1"`, the switches at 0 on the left (the lids' skin cleaned and the lashes are in both),
+F3 and F4 on on the right: `Saved\Films\f_gate\pair.mp4`, 292 frames, 9.73 s. The views' sheets of the same two,
+`Saved\Films\f_gate_views\<view>.png`. The blink alone, close: `Saved\Films\f5_blink\pair.mp4` (0.4 to 4.4 s, 121 frames,
+4.03 s). The face before stage 1 is not on the disk as a build; its pictures are `Saved\Reference\face\baseline_2026-12-04`.
+
+**Open.** The owner's yes or no to F3, F4 and F5, each on its own pictures; the gate's film shows the three together.
