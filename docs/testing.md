@@ -14191,7 +14191,7 @@ Pictures: `Saved\Films\uniform_owner\uniform_v6_pockets.jpg` (before and after),
 
 **Open.** As after decision 311: the light lines along the hems; the uniform's cost in the headset's frame.
 
-## The face, F8: the stand against the photos (4 December 2026, 17:20 to 17:40)
+## The face, F8: the stand against the photos (4 December 2026, 17:20 to 17:35)
 
 Decision 316. Read before it: `docs/pitfalls.md`, measuring, runs and tests; PowerShell, scripts and building. The photos
 and every sheet stay on this disk (`Saved\Reference\photos\expressions`, `Saved\Matrix\face_match`).

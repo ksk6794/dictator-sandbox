@@ -393,7 +393,9 @@ F6 to F8 are code and tools and change no taken look. F9, F10 and F14 change wha
   the pupil, not the corners); under them the finder's weights that differ most, the photo against the neutral photo and
   the trial against today's rest, and the two cameras. It holds the photo and stays on this disk.
 - **The trial** is the first guess, a file of raw controls (`-Controls`), or a named expression (`-Expression`); `-Tune`
-  for other tuning (the wrinkle maps' shares). A control the rig does not have is refused by the run itself.
+  for other tuning (the wrinkle maps' shares). A control the rig does not have is refused by the run itself. A file may
+  hold several trials by name: one film holds the face in each in turn, and the sheet has them side by side (four trials
+  of one photo 14 s). `renders.png` beside a sheet is the same pictures without the photo.
 - **The first guess.** The finder's 52 weights, ARKit's names, through the spec's `map` to the rig's raw controls (51 of
   them; the finder's left is the rig's L: checked by a trial of the left side alone). The neutral photo itself reads as a
   frown of 0.42 and a squint of 0.64, so a guess is the photo's weights less the neutral photo's. What it gave: e1 the

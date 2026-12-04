@@ -2,18 +2,23 @@
 # controls side by side, the face seen from where the photo's camera stood.
 #   powershell -ExecutionPolicy Bypass -File Tools\face-match.ps1                          every photo of the spec, the first guess
 #   ... -Photos "e1_laugh,e4_frown"                                                        some of them (a file's name without its extension)
-#   ... -Controls Saved\Matrix\face_match\e1_laugh\try.json                                the trial: raw controls of the rig by name
-#                                                                                          (or, in one file, controls by photo)
+#   ... -Controls Saved\Tools\face\e1_try.json                                             the trial: raw controls of the rig by name;
+#                                                                                          or several, {"trials": [{"name": "a",
+#                                                                                          "controls": {...}}, ...]}, side by side on
+#                                                                                          the sheet from one film; either under a
+#                                                                                          photo's name for that photo alone
 #   ... -Expression smile                                                                  the trial: a name of Specs\face\expressions.json
 #   ... -Tune "face.wrinkle_brows=1,face.wrinkle_cheeks=1"                                 the trial's body with other tuning
 # Without -Controls and -Expression the trial is the first guess: what the face finder (MediaPipe's face landmarker, run on
 # this machine; the venv and the model of Tools\head-photo-fit.ps1) reads in the photo over what it reads in the spec's
 # neutral photo, through the spec's map to the rig's controls. A guess is where a person starts: it is no result.
 # Steps: the finder reads the photos; Tools\python\face_match.py plans a film a photo (the camera, the scenario: the face at
-# rest, then held in the trial); one call of Tools\film.ps1 renders them; the finder reads the rendered pictures; face_match.py
-# draws a sheet a photo: the photo, today's face at rest and the trial, each turned and scaled by its own eyes to the photo's,
-# and what the finder reads in each as an expression. A sheet holds the photo: it stays under the spec's "out", on this disk.
-# Judges nothing. Prints FACE MATCH OK and a line a photo, or FACE MATCH ERROR; <out>\<photo>\sheet.png, match.json, trial.json.
+# rest, then held in each trial in turn); one call of Tools\film.ps1 renders them; the finder reads the rendered pictures;
+# face_match.py draws a sheet a photo: the photo, today's face at rest and each trial, every picture turned and scaled by its
+# own eyes to the photo's, and what the finder reads in each as an expression. A sheet holds the photo: it stays under the
+# spec's "out", on this disk; renders.png beside it is the same without the photo.
+# Judges nothing. Prints FACE MATCH OK and a line a photo, or FACE MATCH ERROR; <out>\<photo>\sheet.png, renders.png,
+# match.json, trial.json.
 param(
     [string]$Spec = 'Specs\face\match.json',
     [string]$Photos,
