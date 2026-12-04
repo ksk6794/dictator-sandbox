@@ -371,7 +371,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F7, the wrinkle maps on | F1's switch at 1 over the whole face. If the MetaHuman's own maps put its wrinkles in place of this skin's, the maps are made again as this skin plus what the MetaHuman's maps add | A film pair, the maps off and on: the brows up, a smile, the frown, pain |
 | F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is built as `stern` (decision 317) and waits for the owner's yes | The photo, before and after, each by a yes |
-| F10, the teeth, then the laugh | Measured first: where the teeth stand against the lips, and what of them can be changed on a built face (not known). Then e1 | The laugh with its row of upper teeth |
+| F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
 | F11, the eyes alive | A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
 | F12, the face by the body's state | FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
 | F13, the hands of e2 and e5 | A palm at the mouth (L3's palm on the face is there) and a raised finger (the finger rig). The body's work, not the face's: placed by the owner when it comes | The expression with its gesture |
@@ -420,6 +420,26 @@ an expression (it is the gaze's layer and F11's): a sheet shows the expression a
   the upper lip rolled out 0.2 and the lower 0.12. Tried and left: a pressed mouth and a raised chin (the lips thinner,
   further from the photo), the same at one and a half times (a pout). The sheet with the photo:
   `Saved\Matrix\face_match\e3_neutral\sheet.png`; without it, `Saved\Films\f9_show\e3_stern.png`.
+
+**F10's measurement, 4 December 2026 (`docs/testing.md`, "The face, F10: the teeth measured").** No look changes.
+
+- **Where the teeth stand.** At rest and in the stock smile no tooth is seen from the front. The jaw opened alone shows
+  the lower row and none of the upper, whose edge stays 0.3 mm above the upper lip's; the stock shout shows the lower row
+  4.8 cm wide and 5.9 mm high and no upper tooth: this is why the open mouth of F6's stock poses reads as a grimace. The
+  upper row comes out when the upper lip is raised with the corners pulled: at a half, 5.0 cm wide and 5.4 mm high in the
+  middle; at all of it, 6.5 mm.
+- **What can be changed on a built face.** The rows' places: the rig has controls for each row, up, down, forward, back
+  and to the sides, 1.25 cm up or down and 0.87 cm forward or back at 1, so a row can be set for an expression as any
+  other control. The colour: the teeth's material reads baked textures of this character
+  (`/Game/MetaHumans/SandboxNPC70W/Face/Baked/T_Teeth_BC` and three more), which a script can write as it writes the
+  skin's. **What cannot:** the teeth's shape, their gaps and the uneven row are the character's and take a build of the
+  face.
+- **The laugh, first trials** (the wrinkle maps on by the stand's `-Tune`; pictures without the photo:
+  `Saved\Films\f10_show\e1_laugh_trials.png`). The corners pulled, the jaw 0.3, the upper lip up a half, the cheeks up
+  and the eyes narrowed give a laugh with its row of upper teeth; the upper row a quarter down (3 mm) fills the opening
+  as the photo's does and hides the lower row and the tongue. Against the photo: our teeth are yellower and uneven with
+  gaps, and the mouth's corners turn up more sharply than the photo's wide, flat crescent. The laugh itself is made
+  after F9, by the owner's yes; whether the teeth's colour and shape are touched is the owner's to say then.
 
 **F6, built on 4 December 2026 (decision 312; `docs/testing.md`, "The face, F6").** `Specs/face/expressions.json`: layers in
 order (`emotion`, `blink`, `gaze`, `mouth`) and named expressions, each of one layer, as raw controls of the rig. The first set

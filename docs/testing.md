@@ -14247,7 +14247,7 @@ picture's exposure was still settling and the rest looked paler than the trials 
 wall reads 153.2, 153.1 and 153.1 of 255. For the neutral photo the sheet prints what the finder reads in each face as
 it is, since the photo against itself is nothing.
 
-**e3, 17:35 to 17:50.** What the finder reads in the photo and in today's rest: the brows down 0.42 and 0.43 against 0.22
+**e3, 17:35 to 17:42.** What the finder reads in the photo and in today's rest: the brows down 0.42 and 0.43 against 0.22
 and 0.16, the mouth pressed 0.35 and 0.39 against 0.30 and 0.24, the look up 0.33 against 0.23; the rest is within 0.1.
 Three sheets of trials:
 
@@ -14262,3 +14262,38 @@ photo's, in sum: today's rest 1.50, `stern` 1.51, `stern` with the eyes to the c
 gaze and says nothing of the mouth, which is what the pictures changed most. Between the rest's picture and the
 trial's the skin's tone is the same (the forehead 217.5, 181.4, 163.3 against 217.1, 180.9, 162.6) and the pixels that
 differ by over 12 of 255 are all between the forehead's lines and the mouth.
+
+## The face, F10: the teeth measured (4 December 2026, 17:42 to 17:47)
+
+A study, `Saved\Tools\face\f10` (outside git): `make.py` writes a scenario of ten held poses read by the face probe,
+`teeth.py` draws what a viewer straight in front sees first over the mouth (the probe's own `first_hits`, 0.25 mm a
+cell): the skin, the upper row, the lower row, the gums and the tongue. The teeth's section is one connected mesh of
+5950 triangles; its teeth are told from its gums and tongue by the baked colour at their texture points (pale: 3449
+triangles) and the lower row from the upper by whether it moves with the jaw (1718 and 1731). One editor run, read-only,
+wrote the teeth's seven textures to pictures.
+
+| Pose | Upper teeth, cm2 | Lower teeth | Gums and tongue | The upper row: width cm, height in the middle mm | The lower row |
+| --- | --- | --- | --- | --- | --- |
+| Rest | 0 | 0 | 0 | none | none |
+| The jaw open 0.3 | 0 | 0.46 | 1.24 | none | 3.8, 0.4 |
+| The stock smile | 0 | 0 | 0 | none | none |
+| A laugh: the corners 1, the jaw 0.3, the upper lip up 0.5, the cheeks 0.6, a squint 0.5 | 2.04 | 0.84 | 1.10 | 5.0, 5.4 | 5.1, 0.1 |
+| The same, the upper lip up 1 | 2.64 | 0.82 | 1.26 | 5.1, 6.5 | 5.1, 0.1 |
+| The same, the upper row's control down at 1 | 1.21 | 0.03 | 2.96 | 4.5, 3.2 | 2.9, 0 |
+| The same, the upper row forward at 1 | 2.57 | 0.84 | 1.57 | 5.0, 7.7 | 5.1, 0.1 |
+| The same, the lower row down at 1 | 2.04 | 0.44 | 1.04 | 5.0, 5.4 | 2.2, 2.1 |
+| The same, the lower row back at 1 | 2.04 | 0.87 | 1.06 | 5.0, 5.4 | 5.2, 0 |
+| The stock shout | 0 | 3.88 | 4.65 | none | 4.8, 5.9 |
+
+The rows' controls at 1 move a row whole: the upper down 1.26 cm, forward 0.87 cm; the lower down 1.25 cm (and 0.15 cm
+back), back 0.87 cm (and 0.10 cm up). At 1 the upper row drops behind the lower lip, which is why less of it is seen.
+
+The teeth's material, `MI_Teeth_Baked` (F1's dump): the switch `Use Baked Material` on, its colour, roughness, normal
+and scatter read from four textures under the character's `Face/Baked`, the colour 1024 px; the parent's values for the
+teeth's and the gums' colour are not read while the bake is on.
+
+**The laugh's first trials** on the stand (e1, the four wrinkle shares at 1 by `-Tune`): the laugh of the table's
+fourth row; the upper lip up 1; the upper row down 0.25; the lower lip down 0.5 with the row down 0.15. All four show a
+row of upper teeth. The row down a quarter hides the lower teeth and the tongue behind it, as in the photo; the lower
+lip down opens the lower row and the tongue, which the photo does not show. The finder's weights apart, in sum: 1.67,
+2.02, 1.72 and 2.21 against the first guess's 2.04.
