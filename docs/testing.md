@@ -12966,6 +12966,33 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   session's self-test 15 of 15, 69 unit tests, the documents' check. Not measured: what 22425 more strands cost in the
   headset. Seen and not touched: a dark tuft at the very top of the back of the head. Pictures (local only):
   `Saved\Films\likeness13_hair`, sheets 81 to 85.
+- **The dark tuft at the back end of the part** (4 December 2026, decision 300). From behind: a dark wedge on the head's
+  left at the top of the back, its point down, and a smaller blot at the middle of the crown; there before decision 299
+  as well. The strands drawn from above (`Saved\Tools\likeness\hair_top_draw.py`) and from behind
+  (`hair_back_draw.py`). The cover measured by the skin's own area (`hair_cover.py`: the strands' length over each cell
+  of the skin, the cell's area from the surface sampled by area; a first table by x and y alone read 1274 at the
+  wedge for 640 beside it, most of it the skin's slope, a cell of steep skin holding three times the skin): 404 to 462
+  cm of strand a cm2 at x 2.8 to 3.8, y -6.25 to -7.75, the median behind y -1 310, the crown beside it 160 to 250.
+  The strands rooted at x 4.5 to 5, y -6 to -4 run (-0.65, -2.23, -1.45) cm from root to tip, the back's under them
+  (-0.07, -0.93, -1.82): "along", straight back, laid on skin whose normal is (0.60, -0.62, 0.48) turns toward the
+  head's middle, "down" on the same skin away from it, 51 degrees between them. Close pictures show the hatching of
+  the two and the point where the upper ones end. Probes, each alone, the wedge there in all: the top's lift capped at
+  0.45 cm for 0.85; the band along the line 0.8 cm wide for 2.5; a whorl (the hair away from a point of the line: a
+  bare spot of 78 to 100 cm a cm2 and a new ridge of 657). Of the 2877 strands that pass the wedge they move 606,
+  1038 and 1114 by more than 0.3 cm; the change taken moves 1933.
+  The head filmed without its hair (`body.attached_grooms` without it): clean skin under the wedge, and a paler strip
+  of the skin's texture over the nape, which is the light strip seen under the hair there. `flow.back`: for a strand
+  with a root at 163.5 cm or above on the part's half, the comb at the root and at every step turns to down by the
+  skin's normal (its own at an up share of 0.8, down at 0.5), nothing of it at y -2 and before, all at -4.5 and
+  behind. Two trials: 0.8 and 0.5, and 0.9 and 0.65, which thinned the crown to 141 to 160 and was not built. With the
+  first: 329 to 391 where 428 to 462 was, 282 to 319 where 426 to 445 was, the left of the back 356 to 438 for 290 to
+  357, the crown 162 to 254; 7390 strands change, 4713 by more than 0.3 cm, 3.39 at most, their roots at x -0.2 to
+  7.0. Pictures against before, in levels in the mean: the right side 0.12, the front from above 0.32, the left side
+  0.81, the back 1.26, the rear left 1.82. The wedge and the hatching are gone; from above and behind the crown is a
+  little thinner. The committed spec before the change gives the same strands to the bit with the new code. Built
+  again from the committed files: the strands the trial's to the bit, six views' pictures within 0.08 to 0.45 levels of the trial's in the mean. The suite 330 of 331 with every hash of `r4_finish_on`, the session's
+  self-test 15 of 15, 69 unit tests, the documents' check. Pictures (local only): `Saved\Films\likeness13_hair`,
+  sheets 87 and 88.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

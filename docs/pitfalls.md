@@ -1251,6 +1251,11 @@ into `CLAUDE.md` instead.
   the engine gives each curve in turn: `WhiteAmount` cannot differ between the temple and the back. A colour by place goes in
   by the strand's own colour (the strands file's tone, the material's Ombre), by the group or by a mask at the root's UV
   (decision 299).
+- **A table of the hair by x and y is the skin's slope.** (4 December 2026.) The cover of the hair binned by x and y read
+  twice as dense at a dark tuft as beside it; most of that was the skin, steep there, a cell holding three times the skin
+  of a cell on top. Measure by the skin's own area (`Saved\Tools\likeness\hair_cover.py`). And before a probe's picture
+  is read, count which strands it changed at the place in question: three probes of the tuft's cause moved 606 to 1114 of
+  the 2877 strands that pass it and left it standing, the change that took it away moved 1933 (decision 300).
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

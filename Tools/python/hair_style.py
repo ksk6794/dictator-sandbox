@@ -3,7 +3,8 @@ along the skin in the comb's direction as a thin layer, shorter where the spec s
 filled by copies of the strands around them; with the spec's "front", thin hair in front of the top's (decision 293); with
 its "reshape", brows whose ends are thinned out and whose roots come down along the skin (decision 296); with the flow's
 "far_side", the top's hair turned down where it reaches the far side of the head, with "thicken", more strands on the sides
-and the back, and with "tone", a tone for each strand by where its root is, written as the strand's colour (decision 299).
+and the back, and with "tone", a tone for each strand by where its root is, written as the strand's colour (decision 299);
+with the flow's "back", the top's hair behind the part turned down as the skin turns from facing up (decision 300).
 Plain Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
@@ -98,13 +99,30 @@ def far_side_comb(comb, top, points, normal, flow):
     return comb * (1.0 - share)[:, None] + np.asarray(far["down"], dtype=np.float64) * share[:, None]
 
 
+def back_comb(comb, upper, points, normal, flow):
+    """With the flow's "back": behind the part one sees, the hair of the top (a root at top_from_z or above, on the part's
+    half of the head; the far half is far_side's) turns to "down" as the skin under it turns from facing up to facing back
+    or sideways: its own comb where the normal's up share is "up_whole" or more, down at "up_none" or less; nothing of it at
+    "from_y" and in front of it, all of it at "whole_y" and behind. Without it the strands that start along the part's line
+    run straight back over the rounded back of the head, across the hair of the back that goes down, and end together in a
+    point: a dark tuft seen from behind (decision 300)."""
+    back = flow.get("back")
+    if back is None:
+        return comb
+    share = np.clip((back["up_whole"] - normal[:, 2]) / (back["up_whole"] - back["up_none"]), 0.0, 1.0)
+    share = share * share * (3.0 - 2.0 * share) * (upper & (points[:, 0] * float(flow["part_sign"]) >= 0.0))
+    share = share * np.clip((back["from_y"] - points[:, 1]) / (back["from_y"] - back["whole_y"]), 0.0, 1.0)
+    return comb * (1.0 - share)[:, None] + np.asarray(back["down"], dtype=np.float64) * share[:, None]
+
+
 def lay(scalp, roots, own, lengths, counts, flow, lift, rng):
     """Each strand marched along the skin from its root: its first direction its comb's, with some of its own, its height
     over the skin rising at the slope up to its cap; every step laid on the skin again under it and drawn a little toward its
     comb (so a strand that goes over the side of the head turns down with it)."""
     _, normal = scalp.nearest(roots)
     comb, of_top = comb_of(roots, flow)
-    combed = on_plane(far_side_comb(comb, of_top, roots, normal, flow), normal)
+    of_upper = roots[:, 2] >= flow["top_from_z"] if "back" in flow else None
+    combed = on_plane(back_comb(far_side_comb(comb, of_top, roots, normal, flow), of_upper, roots, normal, flow), normal)
     own_flat = unit(on_plane(own, normal))
     direction = combed + flow["keep_own"] * own_flat
     weak = np.linalg.norm(direction, axis=1) < 0.2
@@ -125,7 +143,7 @@ def lay(scalp, roots, own, lengths, counts, flow, lift, rng):
         under, normal = scalp.nearest(ahead)
         height = np.minimum(k * step * slope, cap)
         nxt = under + normal * height[:, None]
-        direction = unit(on_plane(direction, normal) + flow["follow"] * on_plane(far_side_comb(comb, of_top, nxt, normal, flow), normal))
+        direction = unit(on_plane(direction, normal) + flow["follow"] * on_plane(back_comb(far_side_comb(comb, of_top, nxt, normal, flow), of_upper, nxt, normal, flow), normal))
         direction = turn(direction, normal, np.radians(rng.normal(0.0, flow["wander_deg"], len(roots))))
         # the step's own length kept: laid on the skin, a step can come out longer or shorter than asked
         nxt = point + unit(nxt - point) * step[:, None]
