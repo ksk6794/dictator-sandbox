@@ -1,5 +1,5 @@
 {
-  "about": "FR-68: the bought field uniform (Lespol's Military Outfit 2, /Game/Outfits/MilitaryOutfit2) in the four-colour pixel camouflage of the owner's photos of 4 December 2026 (Saved/Reference/photos/uniform), with the photos' patches sewn on blank where the photos have them (the tapes on the pockets' flaps, the round one above the pocket; decision 311), the seams' light stitches taken out of the outfit's surface and relief, and the photos' T-shirt under the jacket (the outfit's zipped stand collar cut to a round neck). Tools/outfit-style.ps1.",
+  "about": "FR-68: the bought field uniform (Lespol's Military Outfit 2, /Game/Outfits/MilitaryOutfit2) in the four-colour pixel camouflage of the owner's photos of 4 December 2026 (Saved/Reference/photos/uniform), with the photos' patches sewn on blank where the photos have them (the tapes on the pockets' flaps, the round one above the pocket, decision 311; each tape on its own flap's middle and the sleeves' panels cut square on the cloth, decision 313), the seams' light stitches taken out of the outfit's surface and relief, and the photos' T-shirt under the jacket (the outfit's zipped stand collar cut to a round neck). Tools/outfit-style.ps1.",
   "outfit": "/Game/Outfits/MilitaryOutfit2",
   "made": "/Game/Clothes/uniform_emr",
   "also": ["T_MilitaryJacket_N", "T_MilitaryJacket_ORM", "T_TacticalPants_N", "T_TacticalPants_ORM", "T_TacticalShirt_N", "T_TacticalShirt_ORM"],
@@ -29,10 +29,10 @@
       "rest_tint": "#2E3322",
       "patches": [
         { "name": "chest_round", "view": "front", "at": [-13.8, 139.6], "size_cm": [7.0, 7.0], "shape": "oval", "srgb": "#30361F", "rings_cm": [0.7], "under_pieces_smaller_than_cm2": 1000 },
-        { "name": "tape_right", "view": "front", "at": [-11.0, 133.7], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
-        { "name": "tape_left", "view": "front", "at": [11.0, 133.7], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
-        { "name": "sleeve_left", "view": "left", "at": [0.0, 134.5], "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" },
-        { "name": "sleeve_right", "view": "right", "at": [0.0, 134.5], "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" }
+        { "name": "tape_right", "view": "front", "at": [-11.0, 132.9], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
+        { "name": "tape_left", "view": "front", "at": [11.6, 132.9], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
+        { "name": "sleeve_left", "view": "left", "at": [0.0, 134.5], "lay": "cloth", "turn_deg": -7.0, "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" },
+        { "name": "sleeve_right", "view": "right", "at": [0.0, 134.5], "lay": "cloth", "turn_deg": 5.0, "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" }
       ],
       "surface": {
         "source": "T_MilitaryJacket_ORM", "output": "T_MilitaryJacket_Dull_ORM", "roughness_floor": 0.76, "metal": 0.0,

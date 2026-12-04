@@ -1340,6 +1340,13 @@ into `CLAUDE.md` instead.
   camouflage a hem's relief turned to a lamp reads as a white line, and the whole garment as washed. A material of our own
   (`own_material` with `specular`) with the same textures is the same picture at 0.5 and takes the lines out at 0.15, with
   all of the cloth darker and more matte; the owner saw both and kept the outfit's material (decision 311).
+- **A patch laid on a garment as its mesh is seen is right only in the pose the mesh is written in.** (4 December 2026,
+  decision 313.) The sleeves' panels were rectangles in the side view of the exported jacket, whose arms are out, and
+  skewed quadrangles on the standing body, which the owner saw. The garment's pieces lie in the texture as patterns do
+  (32 texels a cm along the sleeve, 29 across, square to within 6 degrees), so a rectangle in the texture is one on the
+  cloth in every pose (`"lay": "cloth"`). And a pair of pockets is not a mirror pair: the left flap is 0.6 cm further
+  out than the right. Measure each piece on the mesh, and film the standing body straight from the side before calling
+  a patch's shape done.
 
 
 - **A lid has two edges, and a figure for "the lids meet" has to say which.** (4 December 2026, F4.) The probe's crossing is

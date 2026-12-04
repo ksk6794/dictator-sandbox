@@ -18,7 +18,9 @@ cloth about it by "thread_under").
 A garment's "gain" makes all of it darker or lighter; its "neck" makes a stand collar a round neck (round_neck below).
 A garment's "patches" are sewn on after the cloth: each a flat piece of one colour ("srgb") of "size_cm" on the cloth, a "box"
 or an "oval", laid as the garment is seen from "view" (front, back, left, right) at "at" (across and up, the mesh's cm); with
-"under_pieces_smaller_than_cm2" it is sewn on the garment's larger pieces alone, and a collar's tip that lies there lies over it.
+"under_pieces_smaller_than_cm2" it is sewn on the garment's larger pieces alone, and a collar's tip that lies there lies over it;
+with "lay": "cloth" it is cut square on the cloth itself, a rectangle in the texture along the length of the piece it lies on (a
+sleeve's panel, which laid by the view is skewed on an arm that hangs).
 
 The cloth is one tile that repeats, drawn at the garment's own scale: the texture's texels a centimetre are measured on the mesh
 (the area of its triangles in the texture over their area on the body), so a pixel of the camouflage is as wide on a sleeve as on
@@ -155,6 +157,8 @@ def paint_patch(painted, shade, mesh, patch, size, density):
         area = 0.5 * np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
         large = np.bincount(island, weights=area) >= float(patch["under_pieces_smaller_than_cm2"])
         mesh = (vertices, uvs, faces[large[island]])
+    if patch.get("lay", "view") == "cloth":
+        return paint_patch_on_cloth(painted, shade, mesh, patch, size)
     reach = 0.5 * float(np.hypot(width, height)) + 0.3
     centre = (float(patch["at"][0]), float(patch["at"][1]))
     # how many cm of cloth a cm of the view is, across and up: the texture's texels a cm of the view over those a cm of cloth
@@ -178,17 +182,128 @@ def paint_patch(painted, shade, mesh, patch, size, density):
         qa, qb = np.abs(along) - (width / 2 - corner), np.abs(up) - (height / 2 - corner)
         inside = corner - (np.hypot(np.maximum(qa, 0.0), np.maximum(qb, 0.0)) + np.minimum(np.maximum(qa, qb), 0.0))
     hit = (inside > 0.0) & np.isfinite(uv[..., 0])
+    gain = patch_gain(patch, inside)
+    column = np.clip((uv[..., 0][hit] * size).astype(np.int64), 0, size - 1)
+    row = np.clip(((1.0 - uv[..., 1][hit]) * size).astype(np.int64), 0, size - 1)
+    painted[row, column] = srgb_to_linear(hex_rgb(patch["srgb"])) * (gain[hit] * shade[row, column])[:, None]
+    return {"lean": lean, "texels": int(np.unique(row * size + column).size),
+            "cells_off_the_garment": int((inside > 0.0).sum() - hit.sum())}
+
+
+def patch_gain(patch, inside):
+    """What a patch's colour is multiplied by, from how far inside its outline a place is (cm): a dark edge, a line of
+    stitches inside it, rings."""
     gain = np.ones_like(inside)
     gain[inside < float(patch.get("edge_cm", 0.1))] = float(patch.get("edge_gain", 0.55))
     stitch = float(patch.get("stitch_cm", 0.3))
     gain[(inside >= stitch) & (inside < stitch + 0.07)] = float(patch.get("stitch_gain", 0.7))
     for ring in patch.get("rings_cm", []):
         gain[(inside >= ring) & (inside < ring + 0.12)] = float(patch.get("ring_gain", 1.25))
-    column = np.clip((uv[..., 0][hit] * size).astype(np.int64), 0, size - 1)
-    row = np.clip(((1.0 - uv[..., 1][hit]) * size).astype(np.int64), 0, size - 1)
+    return gain
+
+
+def paint_patch_on_cloth(painted, shade, mesh, patch, size):
+    """A patch cut square on the cloth itself ("lay": "cloth"), as a sewn one is: laid by the view, a panel on a sleeve is a
+    rectangle only in the pose the mesh was written in, and a skewed one on an arm that hangs (the owner saw it on 4 December
+    2026). The garment's pieces lie in the texture as the cloth's patterns do, nearly without stretch, so the patch is a
+    rectangle in the texture: its middle where "view" and "at" point, on the one piece that lies there, its "size_cm" by
+    the texels a centimetre of that piece's cloth is along and across the piece's own length (a sleeve's length), "turn_deg"
+    from that length. The report says how far the cloth under the patch is from lying square in the texture."""
+    vertices, uvs, faces = mesh
+    width, height = (float(x) for x in patch["size_cm"])
+    centre = (float(patch["at"][0]), float(patch["at"][1]))
+    middle = project(mesh, patch["view"], centre, (0.3, 0.3), 0.1)
+    middle = middle[np.isfinite(middle[..., 0])]
+    if not len(middle):
+        raise RuntimeError(f"patch {patch['name']}: no cloth at {centre} seen from {patch['view']}")
+    column0, row0 = float(middle[:, 0].mean()) * size, (1.0 - float(middle[:, 1].mean())) * size
+    points = vertices[faces[:, :, 0]]
+    t = uvs[faces[:, :, 1]]
+    texel = np.stack([t[:, :, 0] * size, (1.0 - t[:, :, 1]) * size], axis=2)
+    area = 0.5 * np.linalg.norm(np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0]), axis=1)
+    centres = points.mean(axis=1)
+
+    def weights_in(k, x, y):
+        a, b, c = texel[k]
+        det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(det) < 1e-12:
+            return None
+        w0 = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / det
+        w1 = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / det
+        return w0, w1, 1.0 - w0 - w1
+
+    under = None
+    for k in range(len(faces)):
+        w = weights_in(k, column0, row0)
+        if w is not None and min(w) >= -1e-6:
+            under = k
+            break
+    if under is None:
+        raise RuntimeError(f"patch {patch['name']}: its middle is on no triangle of the texture")
+    island = islands_of(mesh)
+    piece = island == island[under]
+    w = weights_in(under, column0, row0)
+    point = w[0] * points[under, 0] + w[1] * points[under, 1] + w[2] * points[under, 2]
+    # the piece's own length: the direction its area is spread along most, pointing up
+    spread = centres[piece] - np.average(centres[piece], axis=0, weights=area[piece])
+    length = np.linalg.eigh((spread * area[piece][:, None]).T @ spread)[1][:, -1]
+    length = length if length[1] > 0 else -length
+    # texels a cm of cloth along that length and across it, over the triangles the patch reaches
+    reach = 0.5 * float(np.hypot(width, height)) + 0.5
+    near = np.nonzero(piece & (np.linalg.norm(centres - point, axis=1) < reach))[0]
+    alongs, acrosses = [], []
+    for k in near:
+        edges = np.stack([points[k, 1] - points[k, 0], points[k, 2] - points[k, 0]], axis=1)
+        in_texture = np.stack([texel[k, 1] - texel[k, 0], texel[k, 2] - texel[k, 0]], axis=1)
+        normal = np.cross(edges[:, 0], edges[:, 1])
+        normal /= np.linalg.norm(normal)
+        up = length - (length @ normal) * normal
+        up /= np.linalg.norm(up)
+        alongs.append(in_texture @ np.linalg.lstsq(edges, up, rcond=None)[0])
+        acrosses.append(in_texture @ np.linalg.lstsq(edges, np.cross(normal, up), rcond=None)[0])
+    alongs, acrosses = np.array(alongs), np.array(acrosses)
+    along_t = np.average(alongs, axis=0, weights=area[near])
+    across_t = np.average(acrosses, axis=0, weights=area[near])
+    # square in the texture: across is along turned a quarter, with its own texels a cm
+    quarter = np.array([-along_t[1], along_t[0]]) / np.linalg.norm(along_t)
+    across_t = quarter * np.linalg.norm(across_t) * (1.0 if quarter @ across_t >= 0 else -1.0)
+    angles = np.degrees(np.arctan2(alongs[:, 1], alongs[:, 0]))
+    square = np.degrees(np.arccos(np.clip(np.einsum("ij,ij->i", alongs, acrosses)
+                                          / np.linalg.norm(alongs, axis=1) / np.linalg.norm(acrosses, axis=1), -1.0, 1.0)))
+    # the texels about the middle that lie on the piece, and where each is on the patch, cm
+    span = int(np.ceil(reach * max(np.linalg.norm(along_t), np.linalg.norm(across_t)))) + 2
+    c0, c1 = max(int(column0) - span, 0), min(int(column0) + span + 1, size)
+    r0, r1 = max(int(row0) - span, 0), min(int(row0) + span + 1, size)
+    gx, gy = np.meshgrid(np.arange(c0, c1) + 0.5, np.arange(r0, r1) + 0.5)
+    on_piece = np.zeros(gx.shape, dtype=bool)
+    for k in np.nonzero(piece & (texel[:, :, 0].max(axis=1) >= c0) & (texel[:, :, 0].min(axis=1) <= c1)
+                        & (texel[:, :, 1].max(axis=1) >= r0) & (texel[:, :, 1].min(axis=1) <= r1))[0]:
+        w = weights_in(k, gx, gy)
+        if w is not None:
+            on_piece |= (w[0] >= -1e-3) & (w[1] >= -1e-3) & (w[2] >= -1e-3)
+    back = np.linalg.inv(np.stack([across_t, along_t], axis=1))
+    a = back[0, 0] * (gx - column0) + back[0, 1] * (gy - row0)
+    b = back[1, 0] * (gx - column0) + back[1, 1] * (gy - row0)
+    turn = np.radians(float(patch.get("turn_deg", 0.0)))
+    along = a * np.cos(turn) + b * np.sin(turn)
+    up = -a * np.sin(turn) + b * np.cos(turn)
+    if patch.get("shape", "box") == "oval":
+        inside = (1.0 - np.sqrt((along / (width / 2)) ** 2 + (up / (height / 2)) ** 2)) * min(width, height) / 2
+    else:
+        corner = float(patch.get("corner_cm", 0.3))
+        qa, qb = np.abs(along) - (width / 2 - corner), np.abs(up) - (height / 2 - corner)
+        inside = corner - (np.hypot(np.maximum(qa, 0.0), np.maximum(qb, 0.0)) + np.minimum(np.maximum(qa, qb), 0.0))
+    hit = (inside > 0.0) & on_piece
+    gain = patch_gain(patch, inside)
+    row, column = (gy[hit]).astype(np.int64), (gx[hit]).astype(np.int64)
     painted[row, column] = srgb_to_linear(hex_rgb(patch["srgb"])) * (gain[hit] * shade[row, column])[:, None]
-    return {"lean": lean, "texels": int(np.unique(row * size + column).size),
-            "cells_off_the_garment": int((inside > 0.0).sum() - hit.sum())}
+    return {"lay": "cloth", "middle_texel": [round(column0), round(row0)], "middle_cm": [round(float(x), 1) for x in point],
+            "length": [round(float(x), 2) for x in length],
+            "texels_per_cm": {"along": round(float(np.linalg.norm(along_t)), 1), "across": round(float(np.linalg.norm(across_t)), 1)},
+            "cloth_under_it": {"triangles": int(len(near)),
+                               "length_in_texture_deg": [round(float(angles.min()), 0), round(float(angles.max()), 0)],
+                               "along_to_across_deg": [round(float(square.min()), 0), round(float(square.max()), 0)]},
+            "texels": int(hit.sum()), "texels_off_the_piece": int(((inside > 0.0) & ~on_piece).sum())}
 
 
 def texels_per_cm(obj_path, size):

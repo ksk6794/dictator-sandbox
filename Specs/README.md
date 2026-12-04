@@ -35,7 +35,9 @@ the source's shading (seams, folds, wear) stays, `gain` the painted cloth's brig
 one colour. `patches[]` are sewn on as seen from a side (`view`: front, back, left, right; `at` and `size_cm` in the mesh's
 cm, across and up; `shape` box or oval, `corner_cm`, `rings_cm`), one colour each; with
 `under_pieces_smaller_than_cm2` a patch is sewn on the garment's larger pieces alone, and a collar's tip that lies there
-lies over it. `surface` writes the outfit's occlusion, roughness and metal texture anew (`source`, `output`): on the
+lies over it; with `"lay": "cloth"` it is cut square on the cloth itself, a rectangle in the texture along the length of
+the piece it lies on, `turn_deg` from that length (a sleeve's panel: laid by the view it is skewed on an arm that hangs).
+`surface` writes the outfit's occlusion, roughness and metal texture anew (`source`, `output`): on the
 cloth no roughness under `roughness_floor` and `metal` of the source's metal; its `relief` the normal map the same way,
 with the threads' ridges taken out (a thread is where the source is smoother than the cloth about it by `thread_under`,
 0.06; `thread_grow_texels`, `beside_texels`, `share`): a seam's stitches then no longer catch a lamp as light dashes. `neck` cuts a stand collar to a round
@@ -46,7 +48,7 @@ textures a garment's painting writes. `set` names the built instance's parameter
 texture>`); `own_material` gives the garment a material of our own, which a mask can cut, on its slot of the clothes' mesh; its
 `specular` (the engine's is 0.5) is how much of a lamp the cloth mirrors, which the outfit's materials do not let be set
 (tried on the jacket and the trousers at 0.15 and not taken by the owner, decision 311).
-`uniform_emr.json` is the field uniform of the owner's photos of 4 December 2026 (decisions 307 and 311).
+`uniform_emr.json` is the field uniform of the owner's photos of 4 December 2026 (decisions 307, 311 and 313).
 
 ## face/source: the face's base wrap and base bake
 

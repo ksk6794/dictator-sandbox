@@ -14059,3 +14059,34 @@ back; the pitfall of the halved backslashes is in `CLAUDE.md`.
 
 **Left out.** A session's recording keeps no ask and the headset has no key for one (decision 312 f). The first set's
 poses are stock ones and are not shown to the owner as his expressions: F9 makes those against the photos.
+
+## FR-68: the tapes' middles and the sleeves' panels (4 December 2026, 16:45 to 17:10; decision 313)
+
+**What was asked.** The owner on the default character's pictures: the tapes exactly on the pockets' middles, and a check
+that the square patch on the left arm is an even square.
+
+**The tapes.** The flaps measured on the jacket's mesh, as seen from the front: the right pocket's is a piece of x -17.14 to
+-4.87 and y 128.97 to 135.80 cm (the box's middle -11.01, 132.38; the middle by area -11.37, 132.87), the left one's of x
+5.45 to 17.73 and y 129.09 to 136.22 (11.59, 132.65; by area 11.88, 132.91). The tapes were mirror images at -11.0 and
+11.0: the left one 0.6 cm off its flap's middle. Now (-11.0, 132.9) and (11.6, 132.9): the box's middle across, where the
+flap's top edge is as wide as the flap, and the middle by area in height, since the lower edge is slanted.
+
+**The sleeves' panels.** Filmed straight from each side, close (`Saved\Films\uniform_w3_arm_left`, `_right`): on the standing
+body each was a skewed quadrangle, the top edge sloping about 10 degrees and the upright sides leaning 5. The cause: a patch
+is laid as the mesh is seen from a side, and the exported jacket has its arms out. How the sleeve's cloth lies in the
+texture, over the triangles under the panel: 32.4 texels a cm along the sleeve's length, 28.9 across, the two at 84 to 94
+degrees, the length within 10 degrees of one direction of the texture: a pattern laid flat. So the panel is a rectangle in
+the texture now, along the length of the piece it lies on (`"lay": "cloth"`, `paint_patch_on_cloth`): its sides came out
+parallel, the whole turned with the arm, about 7 degrees on the left and 3 the other way on the right (the hanging arm
+leans). `turn_deg` -7 and 5 stand them upright on the standing body (`uniform_w6_arm_left`, `_right`).
+
+**On the default character.** `Tools\outfit-style.ps1 -Name SandboxNPC70W -Steps apply` after each painting (three, 20 s
+each; no trial copy: the owner's word named the change). The suite against `uniform_patches_before`: 332 scenarios with
+the same hashes, 0 changed, 1 new (the face's of F6); 332 of 333 in 121 s. Pictures: `Saved\Films\uniform_owner\uniform_v5_sleeves.jpg`
+(each arm before and after), `uniform_v5_pockets.jpg`.
+
+**A tool that did not work.** Finding the panel's outline in a picture by its colour: the cloth's shading across the arm
+split the panel in two, and the fitted sides were off by 10 degrees and more. The angles above are read off the pictures
+by eye, to about 2 degrees.
+
+**Open.** As after decision 311: the light lines along the hems; the uniform's cost in the headset's frame.
