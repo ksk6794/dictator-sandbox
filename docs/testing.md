@@ -14825,3 +14825,23 @@ at the first attempt (145 before: its trials have seeds), the scorecard's quick 
 The films: `Saved\Films\a10_f5_head\pair.mp4`, `Saved\Films\a10_f5_chest\pair.mp4`. Not done: another gesture by choice (the
 other hand, both hands, a step back), a varied lying pose, a varied get-up. Not measured: the session itself (a seed's run
 of a recording).
+
+## Audit 10, fix 6: a cover that tires (`life.cover_tire`); the fall's unused switches tried (5 December 2026, 00:36 to 00:46)
+
+Decision 346, theme T10. `protect_near_lying` (a viewer 70 cm from a fallen body for 9 s): with the switch on the cover is tired
+for 7.7 s of its 9.7 s; in the film the feet come down to the floor between 4 and 5 s and the head and shoulders lie back,
+the hands stay behind the head; the body watches the viewer as before (the head turned 36 degrees). The suite: 322 hashes
+those of `a10_f5`, 22 changed (each a scenario with a body that stays down or covers itself for 2 s or more), 343 of 344.
+The stand with a viewer near every fallen body, three seeds, with it and without (`-Tune life.cover_tire=0`): 148 of 150
+for 149 of 150, 112 for 115 at the first attempt, 22.0 for 19.9 percent of the attempts given up, no attempt begun afraid in
+either; seed by seed 50, 49, 49 for 50, 49, 50: one fall of 150, within what a seed gives.
+
+**Theme T7 (falls as a board), tried and left open.** The fall's four built switches that are 0 in the files, each alone on
+six falls (`Saved\Recon\a10\f6`: 300 N*s on the chest, 120 on the head, 200 on the pelvis from a side, 200 on the chest from
+the front, a side and behind), read by what meets the floor first: `fall.sit`, `fall.catch_back` and `fall.curl` change
+nothing in four of the six and, in the two backward falls, `fall.sit` puts the chest down 0.01 s before the head, which
+still lands at 5.9 m/s, and doubles the time to rest (3.3 s for 1.5) and the energy gained; `fall.aim` puts the hands down
+first at 10 m/s with the head at 5.6 m/s and up to 50 J gained. None of them bends the hips in the air. What the falls need
+is not behind a switch: a step that fails before the fall and a fold at the hips and knees while going down, R3's and R4's work.
+
+The film: `Saved\Films\a10_f6_cover\pair.mp4`.

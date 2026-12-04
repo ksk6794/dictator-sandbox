@@ -159,6 +159,9 @@ struct FSandboxBehaviourView
 	int32 HoldLooks = 0;
 	int32 CommandLooks = 0;
 	/** Audit 10 (life.vary): the answers drawn from the run's chance (0 without a seed), and the last one's factors. */
+	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
+	double CoverTireMax = 0.0;
+	double CoverTiredS = 0.0;
 	int32 Variations = 0;
 	double VaryFlinch = 1.0;
 	double VaryArmLeft = 1.0;
@@ -1328,6 +1331,9 @@ private:
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
 	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'.
 	 */
+	/** Audit 10 (life.cover_tire): since when the body has covered itself without a break (-1: it does not), and how tired the cover is, 0 to 1. */
+	double CoverSinceS = -1.0;
+	double CoverTireNow = 0.0;
 	double VaryFlinchNow = 1.0;
 	double VaryArmGoal[2] = { 1.0, 1.0 };
 	double VaryArmNow[2] = { 1.0, 1.0 };

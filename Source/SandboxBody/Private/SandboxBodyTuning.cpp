@@ -222,6 +222,10 @@ namespace
 		Visitor(FString(TEXT("life.vary_arms")), Tuning.Life.VaryArms);
 		Visitor(FString(TEXT("life.vary_times")), Tuning.Life.VaryTimes);
 		Visitor(FString(TEXT("life.vary_in_s")), Tuning.Life.VaryInS);
+		Visitor(FString(TEXT("life.cover_tire")), Tuning.Life.CoverTire);
+		Visitor(FString(TEXT("life.cover_tire_after_s")), Tuning.Life.CoverTireAfterS);
+		Visitor(FString(TEXT("life.cover_tire_in_s")), Tuning.Life.CoverTireInS);
+		Visitor(FString(TEXT("life.cover_tire_share")), Tuning.Life.CoverTireShare);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
@@ -1377,6 +1381,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (!CheckRange(Life.Vary, 1.0, TEXT("life"), TEXT("vary"), OutError) || !CheckRange(Life.VaryFlinch, 0.9, TEXT("life"), TEXT("vary_flinch"), OutError) ||
 		!CheckRange(Life.VaryArms, 0.9, TEXT("life"), TEXT("vary_arms"), OutError) || !CheckRange(Life.VaryTimes, 0.9, TEXT("life"), TEXT("vary_times"), OutError) ||
 		!CheckRange(Life.VaryInS, 10.0, TEXT("life"), TEXT("vary_in_s"), OutError))
+	{
+		return false;
+	}
+	if (!CheckRange(Life.CoverTire, 1.0, TEXT("life"), TEXT("cover_tire"), OutError) || !CheckRange(Life.CoverTireAfterS, 600.0, TEXT("life"), TEXT("cover_tire_after_s"), OutError) ||
+		!CheckRange(Life.CoverTireInS, 60.0, TEXT("life"), TEXT("cover_tire_in_s"), OutError) || !CheckRange(Life.CoverTireShare, 1.0, TEXT("life"), TEXT("cover_tire_share"), OutError))
 	{
 		return false;
 	}

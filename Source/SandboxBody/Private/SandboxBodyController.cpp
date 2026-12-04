@@ -458,6 +458,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	IdleShiftDraws = 0;
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
+	CoverSinceS = -1.0;
+	CoverTireNow = 0.0;
 	VaryFlinchNow = VaryDelayNow = VaryHoldNow = 1.0;
 	VaryArmGoal[0] = VaryArmGoal[1] = VaryArmNow[0] = VaryArmNow[1] = 1.0;
 	bVaryDrawn = false;
@@ -5634,6 +5636,17 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 		ProtectShare = WantedShare > ProtectShare ? FMath::Min(ProtectShare + Step, 1.0) : FMath::Max(ProtectShare - Step, 0.0);
 		PushTuningToControls();
 	}
+	// Audit 10 (life.cover_tire): a cover held with no hit tires: its legs, trunk and neck let go, the arms stay.
+	CoverSinceS = !bPose ? -1.0 : CoverSinceS < 0.0 ? ElapsedS : CoverSinceS;
+	const double TireGoal = Tuning.Life.CoverTire > 0.5 && bPose && !bCovering && ElapsedS - CoverSinceS >= Tuning.Life.CoverTireAfterS ? 1.0 : 0.0;
+	if (CoverTireNow != TireGoal)
+	{
+		const double Step = Tuning.Life.CoverTireInS > 0.0 ? DeltaTime / Tuning.Life.CoverTireInS : 1.0;
+		CoverTireNow = TireGoal > CoverTireNow ? FMath::Min(CoverTireNow + Step, 1.0) : FMath::Max(CoverTireNow - Step, 0.0);
+		PushTuningToControls();
+	}
+	BehaviourView.CoverTireMax = FMath::Max(BehaviourView.CoverTireMax, CoverTireNow);
+	BehaviourView.CoverTiredS += CoverTireNow >= 0.5 ? DeltaTime : 0.0;
 }
 
 FVector USandboxBodyController::HoldsPullN() const
@@ -14164,8 +14177,11 @@ void USandboxBodyController::PushTuningToControls()
 				Muscle.Group == ESandboxMuscleGroup::Arms ? Behaviour.ProtectArmsNmPerRad : Muscle.Group == ESandboxMuscleGroup::Legs ? Behaviour.ProtectLegsNmPerRad : -1.0;
 			if (Wanted >= 0.0)
 			{
-				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, ProtectShare);
-				Group.DampingS = FMath::Lerp(Group.DampingS, Behaviour.ProtectDampingS, ProtectShare);
+				// Audit 10 (life.cover_tire): a tired cover's legs, trunk and neck have less of it (all of it at 0: exact).
+				const double Tired = Muscle.Group == ESandboxMuscleGroup::Arms ? 0.0 : CoverTireNow * Tuning.Life.CoverTireShare;
+				const double Share = Tired > 0.0 ? ProtectShare * (1.0 - Tired) : ProtectShare;
+				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, Share);
+				Group.DampingS = FMath::Lerp(Group.DampingS, Behaviour.ProtectDampingS, Share);
 			}
 		}
 		// R10, step 8's rest: the arm of a hand offered (its shoulder, elbow and wrist) is lifted by muscles of its own, in by its share.

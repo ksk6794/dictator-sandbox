@@ -2070,6 +2070,17 @@ struct FSandboxLifeTuning
 	double VaryArms = 0.0;
 	double VaryTimes = 0.0;
 	double VaryInS = 0.0;
+	/**
+	 * A cover that tires (theme T10 of the audit: a body that stays down afraid held one crunch for eight seconds, the head and
+	 * both feet in the air). cover_tire 1: once the body has covered itself for cover_tire_after_s without a hit, the cover's
+	 * muscles of the legs, the trunk and the neck go down to 1 - cover_tire_share of their strength over cover_tire_in_s, so the
+	 * feet, the shoulders and the head come to rest on the floor; the arms keep the cover. A hit that starts a cover brings the
+	 * whole strength back (over cover_tire_in_s again).
+	 */
+	double CoverTire = 0.0;
+	double CoverTireAfterS = 0.0;
+	double CoverTireInS = 0.0;
+	double CoverTireShare = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */
