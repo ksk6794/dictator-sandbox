@@ -12980,8 +12980,12 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   0.45 cm for 0.85; the band along the line 0.8 cm wide for 2.5; a whorl (the hair away from a point of the line: a
   bare spot of 78 to 100 cm a cm2 and a new ridge of 657). Of the 2877 strands that pass the wedge they move 606,
   1038 and 1114 by more than 0.3 cm; the change taken moves 1933.
-  The head filmed without its hair (`body.attached_grooms` without it): clean skin under the wedge, and a paler strip
-  of the skin's texture over the nape, which is the light strip seen under the hair there. `flow.back`: for a strand
+  The head filmed without its hair (`body.attached_grooms` without it): clean skin under the wedge. (Written here first: the light strip seen over
+  the nape is a paler strip of the skin's texture. Wrong, read from one picture: the skin there is mottled, not
+  paler, and by the skin's area, `Saved\Tools\likeness\hair_nape_cover.py`, the hair's cover falls from 400 to 500
+  cm a cm2 at 154.5 cm and above to 240 to 330 at 153.5 and 210 to 280 at 151.5 to 152.5, with 200 to 260 roots a cm2
+  all the way down: short strands, the nape's length share and the cut at the hairline; a little thinner right of the
+  middle, 240 to 280 at 153.5 cm for 290 to 500 left of it.) `flow.back`: for a strand
   with a root at 163.5 cm or above on the part's half, the comb at the root and at every step turns to down by the
   skin's normal (its own at an up share of 0.8, down at 0.5), nothing of it at y -2 and before, all at -4.5 and
   behind. Two trials: 0.8 and 0.5, and 0.9 and 0.65, which thinned the crown to 141 to 160 and was not built. With the
