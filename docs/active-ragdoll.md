@@ -293,6 +293,12 @@ the soft body); then item 9 (M4b) and item 11 (M5). R7 (the authority down) come
 variation is a question of its own for the owner after L8. Of items 8 and 10 only what the living body neither took nor dropped is left; [the table below](#the-owners-review-of-29-november-2026-and-where-the-open-parts-went)
 says where each open piece went. The items keep their numbers, which other documents cite.
 
+**The face, from 4 December 2026 (decision 304).** The owner turned to the face's expressions that day: a track of its own beside
+the list, planned in [`docs/face.md`](face.md) (parts F1 to F14: the lids' two defects first, then the expressions; FR-23, which
+item 11 held as "simple expressions", is widened to it). It touches no body and moves no hash. R4's next step by decision 245, the
+stumbles, waits for the owner's word; F13 (the hands' gestures of two photos) is the body's work and is placed by the owner when
+it comes.
+
 Done before the list: **the player's movement in VR** (FR-42, decisions 24 to 28; built on 26 November 2026, the player's side
 only; the owner's look in the headset is to come) and **stage 1 of the faster checks** (`docs/fast-checks.md`, its decisions 9 and
 10; 27 November). Of stage 2, SP-6 and SP-4 were built on 28 November (its decisions 12 and 13); its rest comes after the audit, if
