@@ -16,7 +16,10 @@
 # From PowerShell, pass a JSON argument (-Colors, -GroomScalars) to this script through a call in the same process (& or .\):
 # a nested powershell.exe -File loses its double quotes.
 # Steps of Tools\python\metahuman_outfit.py: copy, dress, build. Then Tools\python\metahuman_outfit_color.py sets the clothing
-# material instances' colour (-Colors, JSON of linear colours; army olive #4B5320 by default). The clothes are a skeletal mesh
+# material instances' colour (-Colors, JSON of linear colours; none by default since SandboxNPC70W wears the bought uniform, whose
+# cloth is painted by Tools\outfit-style.ps1, decision 307; the wardrobe's own garment in army olive #4B5320, SandboxNPC70's, is
+# -Colors '{"diffuse_color_1":[0.070,0.086,0.014],"diffuse_color_2":[0.070,0.086,0.014],"B_diffuse_color_1":[0.070,0.086,0.014]}';
+# a colour's name that no material of the clothes has is an error). The clothes are a skeletal mesh
 # of their own, /Game/MetaHumans/<Name>/Clothing/<Name>_Outfits, that the scenarios name in attached_meshes
 # (docs/recon/body70/uniform_on.py). One editor process; prints METAHUMAN OUTFIT OK or ERROR; results in Saved\Tools
 # (metahuman_outfit.json and metahuman_outfit_color.json; for a character other than SandboxNPC70W with its name, as
@@ -31,7 +34,7 @@ param(
     [string]$Steps = 'dress,build',
     [string]$Item = '/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment',
     [string]$Slot = 'Outfits',
-    [string]$Colors = '{"diffuse_color_1":[0.070,0.086,0.014],"diffuse_color_2":[0.070,0.086,0.014],"B_diffuse_color_1":[0.070,0.086,0.014]}',
+    [string]$Colors = '',
     [string]$GroomScalars = '{"Eyebrows":{"hairMelanin":0.5,"hairRedness":0.3,"WhiteAmount":0.15,"Desat":0.2},"Hair_":{"hairMelanin":0.6,"hairRedness":0.05,"WhiteAmount":0.25,"Desat":0.6,"MelaninVariationFine":0.3,"MelaninVariationRough":0.2,"WhiteMelaninVariation":0.15,"Scraggle":0.05,"Ombre":1.0,"OmbreShift":0.44,"OmbreContrast":0.0,"OmbreIntensity":1.0,"OmbreMelanin":0.27,"OmbreRedness":0.05,"OmbreMelaninVariationFine":0.3,"OmbreMelaninVariationRough":0.2}}',
     [switch]$DressDefault,
     [switch]$ColorOnly,

@@ -21,6 +21,26 @@ of it its tip keeps), `color_jitter`, `lift_deg` (how far a strand rises from th
 `stray_lie_mm` (the strands that stand off), `stiffness`, `segment_mm` (a point every this long) and `min_points` (the fewest
 a strand has). `balding_short.json` is the owner's haircut of 2 December 2026.
 
+## clothes/*.json: a bought outfit's look
+
+Read by `Tools\outfit-style.ps1` (not by `gen-assets.ps1`): which outfit under `/Game/Outfits` (`outfit`), where what is
+made goes (`made`), the cloth and each garment. `pattern`: a pixel camouflage drawn at the garment's own scale, measured
+from its mesh: the pixel's size (`pixel_cm`), the blots' (`blot_cm`, a colour's own if it has one), how much longer than
+high they are (`stretch`), how ragged (`ragged`), the colours as sRGB with the share of the cloth each takes (the first is
+the ground), a `seed`. A garment (`garments[]`): the clothing material it is found by (`material`, a part of the built
+instance's name), the outfit's colour texture it is painted over (`source`) and its mesh (`mesh`), the texture written
+(`output`); `other`, the outfit's second colour texture, tells cloth from what is not cloth (where the two are alike: a
+zip, buttons), which keeps the source's colour or, with `rest_tint`, that tint by its brightness; `detail` is how much of
+the source's shading (seams, folds, wear) stays, `gain` the painted cloth's brightness. `tint` in place of the pattern is
+one colour. `patches[]` are sewn on as seen from a side (`view`: front, back, left, right; `at` and `size_cm` in the mesh's
+cm, across and up; `shape` box or oval, `corner_cm`, `rings_cm`), one colour each. `neck` cuts a stand collar to a round
+neck by a mask: a plane through `front_cm` and `back_cm` (how far forward, how high), the pieces under `smaller_than_cm2`
+gone, a rib of `rib_cm`, the zip `zip_half_cm` each side of the middle painted over with the cloth from beside it in the
+colour, the relief and the surface (`normal`, `orm`: the outfit's texture and the name written). `made_also` are the other
+textures a garment's painting writes. `set` names the built instance's parameters and what each gets (`@output`, `@<a made
+texture>`); `own_material` gives the garment a material of our own, which a mask can cut, on its slot of the clothes' mesh.
+`uniform_emr.json` is the field uniform of the owner's photos of 4 December 2026 (decision 307).
+
 ## face/source: the face's base wrap and base bake
 
 Not text, and kept here because nothing else holds them (the owner's decision 303, 4 December 2026): what every change to

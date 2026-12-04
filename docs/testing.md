@@ -13747,3 +13747,60 @@ the upper edge's wave; the eyeball seen at most.
 
 **What follows.** Taking 292 back would not shut the eye and would change the taken open eye. F4's repair is the plan's
 preferred one: a corrective on the lids' joints by the blink's share, which leaves the open eye alone.
+
+## FR-68: the field uniform (4 December 2026, the switch 14:35 to 14:50; decision 307)
+
+**What was asked.** The owner, with two photos (`Saved\Reference\photos\uniform`, local only): a field jacket in the
+four-colour pixel camouflage, a turn-down collar with a zip, two flapped chest pockets with name tapes over them, a round
+patch on the chest, a panel on the sleeve, an olive T-shirt under it. He bought Lespol's "Military Outfit 2 for MetaHuman"
+(Fab, 90.25 zł net): a jacket, trousers, boots and an undershirt as one wardrobe item, `militaryoutfit2.mhpkg`.
+
+**The package.** A zip of 38 assets (406 MB) with a manifest that names the path they were made at.
+`Tools\metahuman-outfit.ps1 -Package` puts them there, `Content/Outfits/MilitaryOutfit2`, before the editor starts; the
+wardrobe item then dresses a character as the engine's own garment does (`-Item
+/Game/Outfits/MilitaryOutfit2/WI_MilitaryOutfit2.WI_MilitaryOutfit2`). The build makes one skeletal mesh,
+`/Game/MetaHumans/<name>/Clothing/<name>_Outfits`, of four slots (undershirt, trousers, boots, jacket) and a material
+instance for each, new at every build.
+
+**The trial copy.** `SandboxNPC70V`, a copy of `SandboxNPC70W` dressed and built at HIGH. The clothes fit the body of 168 cm
+standing, lying, rising and held by the wrist with no skin through the cloth, and the nape's hair clears the collar. Built
+without `Content/HeadImport` its body skin was white; the copy borrowed the default character's body textures for the
+pictures. The copy's scenarios give the default body's hashes (the stand `44f6759e`, `a7b6abd2`; the get-up `b234b365`,
+`84f0e480`; the grab `9ae43550`, `42c90651`).
+
+**The cloth** (`Tools\outfit-style.ps1`, `Specs/clothes/uniform_emr.json`; the spec's format in `Specs/README.md`). The
+outfit's own two patterns are a plain olive and a multicam. Ours is drawn in each garment's texture at the garment's own
+scale, measured from its mesh (31.7 texels a cm on the jacket): a pixel of 0.2 cm, blots of 0.5 to 1.1 cm, four colours
+read off the photos. The outfit's seams, folds and wear stay as shading (`detail` 0.6). Where the outfit's two colour
+textures are alike there is no cloth (the zip, the buttons): tinted olive by its brightness, the zip was white. The patches
+are laid as seen from a side, by a projection of the mesh, over whichever pieces of the garment lie there.
+
+- First set to the owner: the pattern, the white zip, no patches. Second: a finer pixel, the zip olive, the patches blank.
+- His word on the second: darker, and a T-shirt at the neck. The photos' jacket is far darker than the render was (a
+  luminance of 0.03 to 0.05 against 0.19); "a little darker" is `gain` 0.6 on the jacket and the trousers.
+- The undershirt is a dickey of 577 triangles: a stand collar, a bib, strips over the shoulders and behind the neck. A mask
+  hides what lies above a plane from the front of the bib (145.5 cm of the mesh at the middle) to the back strip's top
+  (152.1 cm), which leaves a round neck; a rib of 1.3 cm under the cut; the zip down the bib painted over with the cloth from
+  beside it, as in a mirror at the strip's edge, in the colour, the relief and the surface.
+- The mask on the outfit's material: its copy made masked drew the collar whole, with our mask and with an all-black one; a
+  material that draws nothing on the slot hid the undershirt, so the slot and the mesh were the right ones; a material of our
+  own with the same four textures cut (`M_Undershirt`). `docs/pitfalls.md`, assets.
+
+**The switch, after "Подходит" on the third set** (`Saved\Scenarios\uniform\switch_default.ps1`, local; 292 s): the head
+import made again from `wrap_local` and `bake_detail` (template, unrig, export, skin; 36 s), the wardrobe's selection
+changed on `SandboxNPC70W` (`-DressDefault -Steps dress`, 32 s), the cloud's rig and the build at HIGH (97 s), the cloth
+(20 s), the grooms' colours (17 s), the hair (39 s), the brows (33 s), the lids' fold (18 s). `Content/HeadImport`, the trial
+copy and the old garment's two material instances removed after it.
+
+**The checks on the default character.**
+
+- The suite against `f1_before`: 331 scenarios with the same hashes, 0 changed, 331 of 332 in 120 s. The session's self-test
+  15 of 15.
+- The face as before the build: the lids' probe at "shut" 2.00, 0.42 and 1.70 mm crossed on the right eye, 2.08, 0.18 and
+  1.60 on the left, F4's figures to the last digit; the skin's three materials read the fold's textures.
+- Pictures (local only, `Saved\Films\uniform_owner` and `uniform_w_*`): the chest beside the photo, the neck, the full
+  height from four sides, the fall and the get-up; the body's skin as it was.
+
+**Open.** Light lines along the jacket's collar edge and shoulder seams in a side view: not in the colour texture, and the
+material's `EdgeBrightness` is 0; the outfit's surface texture is untried. The round patch sits higher than in the photos.
+The uniform's cost in the headset's frame is not measured (decision 302).

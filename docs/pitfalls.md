@@ -1295,6 +1295,23 @@ into `CLAUDE.md` instead.
   `head_wm1_normal_head_wm1_blink_L` and `head_cm1_color_head_wm1_blink_L` for each of 41; the material has 41 scalars, by the
   relief's name, and each drives the colour too. Half of the rig's maps finding no scalar is right, and none finding one is the
   error (`face.wrinkle_maps`, decision 305).
+- **A build of the character makes its clothes again: the mesh, its slots' materials and the clothing material instances.**
+  Whatever a script set on them is gone, and the bought uniform is the outfit's own cloth with a zipped stand collar again.
+  `Tools\outfit-style.ps1 -Steps apply` follows every build, as the hair's specs and the lids' fold do (decision 307).
+- **A copy of a bought outfit's opaque material told to be masked is still drawn whole.** The undershirt's material has no
+  opacity input. Its copy with a mask's texture on that input, the blend mode Masked on the copy and on its instance's
+  override, read back as masked by every call, and an all-black mask cut nothing in the picture; a new material made by the
+  script, with the same textures, cut at the first try (`own_material` in `Specs/clothes/uniform_emr.json`). Not found why.
+  To see whether a mask is in effect at all, give it black and film, before any work on the mask's shape.
+- **A MetaHuman package's assets name each other by the path they were made at.** `militaryoutfit2.mhpkg` is a zip with a
+  manifest; its files go to that path (`Content/Outfits/MilitaryOutfit2`) by `Tools\metahuman-outfit.ps1 -Package`, and then
+  load as they are. The engine's own import puts them wherever it is told, redirects and opens a summary window.
+- **A copy of the character built without `Content/HeadImport` has white body skin.** The build takes the skin's textures
+  from the import (decision 303 keeps it off the disk between builds). A trial copy that only tries clothes borrows the
+  default character's body textures; the default character is built with the import made again (`docs/face.md`, section 5).
+- **`Tools\metahuman-outfit.ps1 -Colors` names the parameters of one garment.** A name no material of the clothes has is an
+  error by design (decision 264), and the wardrobe's own garment's three names are on no material of the bought uniform: the
+  default is empty since decision 307.
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->

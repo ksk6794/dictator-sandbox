@@ -135,7 +135,8 @@ only bound a part. The figures in the parts below are proposals until the owner 
 - The cost in the frame is measured for each part that adds work every frame. Nothing is optimised for the headset now
   (decision 302).
 - A build of the face needs the head import made again (`Content/HeadImport` is absent by decision 303; the chain is about 6
-  minutes) and both `Tools\hair-style.ps1` specs and the outfit's colour after it. The import is removed again after the part
+  minutes) and, after it, the uniform's cloth (`Tools\outfit-style.ps1 -Steps apply`, decision 307), the grooms' colours
+  (`Tools\metahuman-outfit.ps1 -ColorOnly`) and both `Tools\hair-style.ps1` specs. The import is removed again after the part
   unless the owner says otherwise.
 - Read before a part's plan: `docs/pitfalls.md`, "Assets, the MetaHuman, maps and lighting" and "Measuring, runs and tests";
   for F6, F11 and F12 also "The session, recordings and the headset".
