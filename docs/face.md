@@ -16,8 +16,8 @@ gate's film and the sheets on 4 December 2026 ("Да"). Stage 2: F6 is built, ex
 `Sandbox.Face` (decision 312); it changes no look. F7 is on: the wrinkle maps of the whole face in the skin's whole maps
 (decision 314), the brows', the cheeks', the mouth's and the neck's shares 1 in the files since the owner's yes on the
 sheet and the pair film, 4 December 2026 (decision 319). F8 is built: the stand against the photos, `Tools\face-match.ps1` (decision 316); it
-changes no look. F9 is begun: `stern`, the expression after e3, is built as a named expression and waits for the
-owner's yes on its sheet (decision 317); e4 is next, after that yes and the one on F7's wrinkle maps, which e4 needs.
+changes no look. F9 is begun: `stern`, the expression after e3, is a named expression (decision 317) taken by the owner's yes on
+its sheet, 4 December 2026 (decision 322); e4 is next.
 F10's teeth are measured. F11's first step, the blink, is built with `face.blink` at 0 until the owner's yes on its pair
 film (decision 318); its second, the eyes that look at what the body attends to and make small moves, is built with
 `face.gaze` and `face.darts` at 0 until the owner's yes on its pair film (decision 320).
@@ -376,7 +376,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F6, expressions by name | Named expressions in a spec (planned: Specs/face/expressions.json), eased from one to the next over the rest, in layers (the emotion, the blink, the gaze, the mouth); a scenario's event and a console command (planned: Sandbox.Face), so a session and the headset show them | The face going from one expression to another in a film; the rest unchanged |
 | F7, the wrinkle maps on | F1's switch at 1 over the whole face. If the MetaHuman's own maps put its wrinkles in place of this skin's, the maps are made again as this skin plus what the MetaHuman's maps add | A film pair, the maps off and on: the brows up, a smile, the frown, pain |
 | F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
-| F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is built as `stern` (decision 317) and waits for the owner's yes | The photo, before and after, each by a yes |
+| F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is `stern` (decision 317), taken by the owner (decision 322); e4 next | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
 | F11, the eyes alive | Step 1, the blink, built at 0 (decision 318); step 2, the gaze and the small moves, built at 0 (decision 320); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
 | F12, the face by the body's state | Built at 0 (decision 321). FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
@@ -420,7 +420,7 @@ of `Specs/face/expressions.json`, made by eye on the stand's sheets, several tri
 is asked for, so it changes no taken look, and it is the photo's by the owner's yes on the sheet. The gaze is no part of
 an expression (it is the gaze's layer and F11's): a sheet shows the expression as it is and with the eyes to the camera.
 
-- **e3, `stern` (decision 317), waits for the owner's yes.** Against today's rest the photo has the brows lower, the
+- **e3, `stern` (decision 317), taken by the owner's yes on its sheet, 4 December 2026 (decision 322).** Against today's rest the photo has the brows lower, the
   eyes under them firm and the closed mouth a straighter, fuller line. The brows down 0.4 and together 0.2, the lower
   lids up 0.3 with the upper held up 0.3 (or the low brows shut the eyes to a sleepy look), the mouth's corners up 0.3,
   the upper lip rolled out 0.2 and the lower 0.12. Tried and left: a pressed mouth and a raised chin (the lips thinner,

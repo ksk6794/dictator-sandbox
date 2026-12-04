@@ -14446,3 +14446,10 @@ switch that is at 0:
 After the fixes: a build 28.9 s, 73 unit tests, the suite against `f1_before` 331 the same, 0 changed, 336 of 337 in
 121.4 s, the session's self-test 15 of 15. The films of F11 and F12 were made before the fixes; none of the three
 shows in them (no headset, no asked expression, no blow seen coming).
+
+## The face, F9: `stern` taken by the owner (4 December 2026, 19:15)
+
+Decision 322. The owner was shown, in the conversation, the sheet of today's rest beside `stern`, the pair films of the
+blink, of the eyes and of the hit, and the sheet of F12's faces, and answered the question on `stern`: taken. Nothing in
+the files changes: a named expression shows only when it is asked for. The blink, the eyes and F12 wait for their own
+answers, one at a time.
