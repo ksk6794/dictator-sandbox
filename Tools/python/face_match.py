@@ -42,8 +42,8 @@ EYES = ((33, 133), (362, 263))
 PANEL = (560, 720)       # a picture of the sheet, px
 EYES_AT = (280, 300)     # where the middle between the eyes is put in it
 EYES_APART = 150.0       # and how far apart the eyes are drawn, px
-REST_S = 1.5             # when the face at rest is taken
-FIRST_S, EVERY_S = 3.0, 1.5   # when the first trial is taken, and each one after it
+REST_S = 3.0             # when the face at rest is taken: the picture's exposure is still settling at 1.5 s
+FIRST_S, EVERY_S = 4.5, 1.5   # when the first trial is taken, and each one after it
 EASE_S = 0.4             # over how long the face goes from one held pose to the next
 ROWS = 14                # the weights a sheet lists
 

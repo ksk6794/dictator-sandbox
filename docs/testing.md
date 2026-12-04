@@ -14235,3 +14235,30 @@ changed, the three face scenarios new; 333 of 334 in 119.8 s. The face probe's f
 heredoc again halved a doubled backslash in a C++ comment and Python read what was left as a form feed
 (`Tools`, a form feed, `ace-match.ps1`); found by looking for control characters in every file a script wrote, before the
 build.
+
+## The face, F9: the expressions after the photos (4 December 2026, from 17:35)
+
+Decision 317 for e3. Read before it: `docs/pitfalls.md`, measuring, runs and tests (the finder's weights are a reading).
+Every sheet with a photo stays under `Saved\Matrix\face_match`; the trials' files are `Saved\Tools\face\f8`.
+
+**The stand, changed for this work.** A file of several trials: one film holds the face in each in turn and the sheet
+has them side by side (the commit after F8's). The rest is taken at 3.0 s and the first trial at 4.5 s: at 1.5 s the
+picture's exposure was still settling and the rest looked paler than the trials beside it; at 3.0, 4.5 and 6.0 s the
+wall reads 153.2, 153.1 and 153.1 of 255. For the neutral photo the sheet prints what the finder reads in each face as
+it is, since the photo against itself is nothing.
+
+**e3, 17:35 to 17:50.** What the finder reads in the photo and in today's rest: the brows down 0.42 and 0.43 against 0.22
+and 0.16, the mouth pressed 0.35 and 0.39 against 0.30 and 0.24, the look up 0.33 against 0.23; the rest is within 0.1.
+Three sheets of trials:
+
+| Sheet | Trials | What the pictures showed |
+| --- | --- | --- |
+| 1 | The brows down 0.35; with the mouth pressed 0.3; with the corners up 0.4; the brows 0.5 with the upper lids up | The brows nearer the photo's; a pressed mouth thinner than the photo's; low brows alone give a sleepy eye |
+| 2 | The eyes up 0.25; with the brows 0.4 and both lids firm; with the lips rolled out; with thick lips | The look meets the camera; the lids firm keep the eye open under the brows; the lips rolled out give the photo's fuller, straighter mouth |
+| 3 | Sheet 2's third; the same at one and a half times; with the chin raised and the mouth pressed | The stronger one pouts and narrows the eyes too far; the chin and the press thin the lips again |
+
+Taken: sheet 2's third with the lips rolled out a third less (0.2 and 0.12). The finder's 52 weights apart from the
+photo's, in sum: today's rest 1.50, `stern` 1.51, `stern` with the eyes to the camera 1.21: the figure moves with the
+gaze and says nothing of the mouth, which is what the pictures changed most. Between the rest's picture and the
+trial's the skin's tone is the same (the forehead 217.5, 181.4, 163.3 against 217.1, 180.9, 162.6) and the pixels that
+differ by over 12 of 255 are all between the forehead's lines and the mouth.

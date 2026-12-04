@@ -1,5 +1,5 @@
 {
-  "comment": "The face's named expressions (docs/face.md, F6; decision 312): what Sandbox.Face asks for by name, in a session's console or a scenario's console event. Each belongs to a layer and sets raw controls of the face's own rig (0 to 1, the rig's names as an animation curve has them); a layer shows one expression at a time and eases from what it shows to the next (face.blend_s of the body's tuning, or the ask's own seconds); the layers add over the face's rest and a scenario's body.face_controls, each control kept within 0 to 1. Read when a face is made; a control the rig does not have is an error. This first set is stock poses of the rig, to build and check the layer by; the expressions after the owner's photos are F9's and replace or join them.",
+  "comment": "The face's named expressions (docs/face.md, F6; decision 312): what Sandbox.Face asks for by name, in a session's console or a scenario's console event. Each belongs to a layer and sets raw controls of the face's own rig (0 to 1, the rig's names as an animation curve has them); a layer shows one expression at a time and eases from what it shows to the next (face.blend_s of the body's tuning, or the ask's own seconds); the layers add over the face's rest and a scenario's body.face_controls, each control kept within 0 to 1. Read when a face is made; a control the rig does not have is an error. This first set is stock poses of the rig, to build and check the layer by; the expressions after the owner's photos are F9's and replace or join them. Of F9: stern (the photo e3: the brows low, the lids firm, the mouth a straight closed line), built by eye on the sheets of Tools/face-match.ps1 and waiting for the owner's yes.",
   "layers": [
     "emotion",
     "blink",
@@ -57,6 +57,25 @@
         "CTRL_expressions_jawOpen": 0.2,
         "CTRL_expressions_eyeBlinkL": 0.6,
         "CTRL_expressions_eyeBlinkR": 0.6
+      }
+    },
+    "stern": {
+      "layer": "emotion",
+      "controls": {
+        "CTRL_expressions_browDownL": 0.4,
+        "CTRL_expressions_browDownR": 0.4,
+        "CTRL_expressions_browLateralL": 0.2,
+        "CTRL_expressions_browLateralR": 0.2,
+        "CTRL_expressions_eyeLowerLidUpL": 0.3,
+        "CTRL_expressions_eyeLowerLidUpR": 0.3,
+        "CTRL_expressions_eyeUpperLidUpL": 0.3,
+        "CTRL_expressions_eyeUpperLidUpR": 0.3,
+        "CTRL_expressions_mouthCornerUpL": 0.3,
+        "CTRL_expressions_mouthCornerUpR": 0.3,
+        "CTRL_expressions_mouthUpperLipRollOutL": 0.2,
+        "CTRL_expressions_mouthUpperLipRollOutR": 0.2,
+        "CTRL_expressions_mouthLowerLipRollOutL": 0.12,
+        "CTRL_expressions_mouthLowerLipRollOutR": 0.12
       }
     },
     "shut": {
