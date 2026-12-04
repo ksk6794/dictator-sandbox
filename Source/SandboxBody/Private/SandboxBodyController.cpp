@@ -436,6 +436,13 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	}
 	IdleShare = 0.0;
 	IdleSwayCm = FVector2D::ZeroVector;
+	StirAtLast = 0.0;
+	StirLastS = -1.0;
+	StirContactNs = 0.0;
+	StirShow = 0.0;
+	StirBreathPhase = 0.0;
+	StirGlanceDueS = -1.0;
+	bStirLook = false;
 
 	// A foot the pose places is never turned beyond its ankle's range.
 	if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
@@ -1831,6 +1838,26 @@ void USandboxBodyController::UpdatePoseTurns()
 				}
 			}
 		}
+	}
+	// Audit 10 (life.stir): an upright body that was struck, fell or got up a moment ago breathes with its chest and shoulders and
+	// stands a little bent, by as much of the stir as it shows now (UpdateStir). Nothing at all while none is shown.
+	if (StirShow > 0.0)
+	{
+		const auto LayStir = [this, &Turns](const FSandboxPose& Pose, double Share)
+		{
+			if (Share <= 0.0)
+			{
+				return;
+			}
+			TArray<FSandboxPoseTurn> In;
+			PoseRig.BuildTurns(Pose, Share, In);
+			for (const FSandboxPoseTurn& Each : In)
+			{
+				MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
+			}
+		};
+		LayStir(Tuning.Poses.BreathStand, Tuning.Life.StirBreath * StirShow * 0.5 * (1.0 - FMath::Cos(StirBreathPhase)));
+		LayStir(Tuning.Poses.Stoop, Tuning.Life.StirStoop * StirShow);
 	}
 	// What the body adds for its balance and while it idles is its own, and gives way to a pose asked for from
 	// outside (SetClipPose) as that pose comes in.
@@ -5132,6 +5159,58 @@ bool USandboxBodyController::IsAfraid() const
 	return Tuning.Behaviour.Fear > 0.5 && BehaviourView.Fear > 0.0 && BehaviourView.Fear >= Tuning.Behaviour.FearStayDown;
 }
 
+double USandboxBodyController::StirNow() const
+{
+	// Read only of its own clock, as the fear: the stir at its last rise, gone in a straight line over stir_fade_s from then.
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	if (Life.Stir <= 0.5 || StirLastS < 0.0 || Life.StirFadeS <= 0.0)
+	{
+		return 0.0;
+	}
+	return StirAtLast * FMath::Clamp(1.0 - (ElapsedS - StirLastS) / Life.StirFadeS, 0.0, 1.0);
+}
+
+void USandboxBodyController::AddStir(double Amount, bool bAtLeast)
+{
+	if (Tuning.Life.Stir <= 0.5 || Amount <= 0.0)
+	{
+		return;
+	}
+	// From what is left of it now: added to it (a hit, a stagger), or raised to at least this much (a fall, a get-up).
+	const double Now = StirNow();
+	StirAtLast = bAtLeast ? FMath::Max(Now, FMath::Min(Amount, 1.0)) : FMath::Min(Now + Amount, 1.0);
+	StirLastS = ElapsedS;
+	BehaviourView.StirMax = FMath::Max(BehaviourView.StirMax, StirAtLast);
+}
+
+void USandboxBodyController::UpdateStir(double DeltaTime)
+{
+	// Nothing at all while the switch is 0 and nothing of it is left on the pose.
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	if (Life.Stir <= 0.5 && StirShow <= 0.0)
+	{
+		return;
+	}
+	// What a body that stands and whose pose is its own shows of the stir, eased: never in a step when a hit raises the stir, and
+	// going as the body flinches, staggers or leaves its feet (in a stagger the breath's sway of the trunk moved the capture point and
+	// with it the steps: of ten scenarios on an edge six changed their outcome; lying the body breathes by behaviour.breath, and a
+	// get-up's pose is the clip's).
+	const double Goal = State == ESandboxBodyState::Standing && !IsPosedFromOutside() ? StirNow() : 0.0;
+	const double Step = Life.StirInS > 0.0 ? DeltaTime / Life.StirInS : 1.0;
+	StirShow += FMath::Clamp(Goal - StirShow, -Step, Step);
+	BehaviourView.StirShowMax = FMath::Max(BehaviourView.StirShowMax, StirShow);
+	if (StirShow <= 0.0)
+	{
+		// Gone: the next breath starts from a breath out.
+		StirShow = 0.0;
+		StirBreathPhase = 0.0;
+		return;
+	}
+	const FSandboxBehaviourTuning& Breath = Tuning.Behaviour;
+	const double RatePerMin = Breath.BreathRestPerMin + (Breath.BreathEffortPerMin - Breath.BreathRestPerMin) * StirShow;
+	StirBreathPhase = FMath::Fmod(StirBreathPhase + UE_DOUBLE_TWO_PI * RatePerMin / 60.0 * DeltaTime, UE_DOUBLE_TWO_PI);
+}
+
 void USandboxBodyController::AddFear(double Amount, bool bHit)
 {
 	// From what is left of it now, to at most 1; it falls from here over fear_fade_s (UpdateFear).
@@ -7393,6 +7472,24 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	}
 	State = NewState;
 	StateEnteredS = ElapsedS;
+	// Audit 10 (life.stir): a stagger, a fall and a get-up that ends standing stir the body.
+	if (Tuning.Life.Stir > 0.5)
+	{
+		if (NewState == ESandboxBodyState::Stagger && OldState != ESandboxBodyState::Stagger)
+		{
+			AddStir(Tuning.Life.StirStagger, false);
+		}
+		else if (NewState == ESandboxBodyState::Falling)
+		{
+			AddStir(Tuning.Life.StirFall, true);
+			// Where a blow came from before the fall is not where anyone is after it.
+			bStirLook = false;
+		}
+		else if (NewState == ESandboxBodyState::Standing && OldState == ESandboxBodyState::GetUp)
+		{
+			AddStir(Tuning.Life.StirGetUp, true);
+		}
+	}
 	// R10, step 8 in part: a get_up in force is done when the body stands from its get-up.
 	if (bGetUpCommanded && NewState == ESandboxBodyState::Standing && OldState == ESandboxBodyState::GetUp)
 	{
@@ -9795,6 +9892,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			bEventHitTold = false;
 			bLookContactTold = false;
 			FearContactNs = 0.0;
+			StirContactNs = 0.0;
 		}
 		EventFeltS = ElapsedS;
 		EventHitNs += HitNs;
@@ -9832,6 +9930,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		}
 		// R10, step 4 (behaviour.fear): a contact that is a hit (as large as makes a standing body flinch) raises fear by its whole hit,
 		// counted once as its sum grows. The static world never reaches here (OnBodyHit), so the body's own landing is no such hit.
+		// Audit 10 (life.stir): the same hit stirs the body, counted the same way.
+		if (Tuning.Life.Stir > 0.5 && EventHitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && EventHitNs.Size() > StirContactNs)
+		{
+			AddStir((EventHitNs.Size() - StirContactNs) * Tuning.Life.StirPerNs, false);
+			StirContactNs = EventHitNs.Size();
+		}
 		if (Tuning.Behaviour.Fear > 0.5 && EventHitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && EventHitNs.Size() > FearContactNs)
 		{
 			const double NewNs = EventHitNs.Size() - FearContactNs;
@@ -9927,6 +10031,11 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					bLookBlowMade = false;
 				}
 				LookBlowUntilS = ElapsedS + Tuning.Behaviour.LookDelayS + Tuning.Behaviour.LookHoldS;
+				// Audit 10 (life.stir): where it came from is remembered, for the glances back while the body is stirred.
+				StirLookCm = Point;
+				bStirLookAtViewer = bAtViewer;
+				bStirLook = Tuning.Life.Stir > 0.5;
+				StirGlanceDueS = -1.0;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
 					bAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), LookNs.Size(), ElapsedS);
 			}
@@ -14030,6 +14139,32 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// R5 (behaviour.look_at_blow): the look at who struck, while the body stays upright and its pose is its own; not over the perceiving
 	// gaze, which looks at threats itself.
 	bool bLookingAtBlow = false;
+	// Audit 10 (life.stir): while the body is stirred it looks again, now and then, toward where the last blow came from: the look's
+	// own machinery, begun again for a glance (not counted as a look at a blow).
+	if (bStirLook && LookBlowDueS < 0.0)
+	{
+		const FSandboxLifeTuning& Life = Tuning.Life;
+		if (Life.Stir <= 0.5 || StirNow() < Life.StirGlanceFrom || !IsUpright())
+		{
+			bStirLook = false;
+			StirGlanceDueS = -1.0;
+		}
+		else if (StirGlanceDueS < 0.0)
+		{
+			StirGlanceDueS = ElapsedS + Life.StirGlanceEveryS;
+		}
+		else if (ElapsedS >= StirGlanceDueS && !bGazeSteered && !IsPosedFromOutside() && Tuning.Behaviour.LookAtBlow > 0.5)
+		{
+			LookBlowPointCm = StirLookCm;
+			bLookBlowAtViewer = bStirLookAtViewer;
+			LookBlowDueS = ElapsedS;
+			LookBlowUntilS = ElapsedS + Life.StirGlanceS;
+			LookBlowNextDueS = -1.0;
+			bLookBlowMade = true;
+			StirGlanceDueS = -1.0;
+			++BehaviourView.StirGlances;
+		}
+	}
 	if (LookBlowDueS >= 0.0)
 	{
 		if (!IsUpright() || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS || Tuning.Behaviour.LookAtBlow <= 0.5)
@@ -14320,6 +14455,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateShift(DeltaTime);
 	UpdateLowering(DeltaTime);
 	UpdateIdle(DeltaTime);
+	UpdateStir(DeltaTime);
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
 	UpdateStumble();

@@ -3455,6 +3455,10 @@ void UScenarioRunnerSubsystem::Finish()
 			// L1 (behaviour.breath_front): the largest share of a breath that was the pose of a body on its chest.
 			BehaviourJson->SetNumberField(TEXT("breath_front_max"), Behaviour.BreathFrontMax);
 			BehaviourJson->SetNumberField(TEXT("breath_sit_max"), Behaviour.BreathSitMax);
+			// Audit 10 (life.stir): the largest stir, the largest of it shown on an upright body, the glances back at the last blow.
+			BehaviourJson->SetNumberField(TEXT("stir_max"), Behaviour.StirMax);
+			BehaviourJson->SetNumberField(TEXT("stir_show_max"), Behaviour.StirShowMax);
+			BehaviourJson->SetNumberField(TEXT("stir_glances"), Behaviour.StirGlances);
 			// L3 (behaviour.palm_hold; C41 to C44): palms laid, the face hold's hand, and for each hand its palm's least gap to the struck
 			// surface, how long it was within 1 cm of it and how long it held.
 			BehaviourJson->SetNumberField(TEXT("palm_holds"), Behaviour.PalmHolds);

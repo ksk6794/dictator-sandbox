@@ -14670,3 +14670,56 @@ Decision 340. `face.flush` 1 in the files. The suite 337 of 338 in 122.7 s, 331 
 changed, 7 new; 73 unit tests; the session's self-test 15 of 15. `face_skin`: `flush_max` 0.96 (the sharp speech),
 0.29 as the run ends, five seconds after the scowl was let go; `face_reacts` (a hit on the head, a knockdown and a
 get-up): `flush_max` 0.62, 0.36 as the run ends. Not measured: the headset's frame cost.
+
+## Audit 10: the window, what the body was before it, and the films' reading (4 December 2026, 22:11 to 23:08)
+
+The owner's tenth window: ten hours from 22:11 on 4 December, an independent audit of the active ragdoll for natural motion
+with fixes, not bound by earlier decisions (`docs/recon/audit10/plan.md`; the engineering rules and "simulated and answers a
+contact at every moment" stay; the face and the clothes are not touched). Four other sessions were listed and idle at 22:12.
+
+Before any change (baseline `a10_before`, checks under the label `a10_before`, a backup under `Saved\Backups`): the build, 73
+unit tests, the suite 337 of 338 (the known `grab_pull_along_wrist`), the push matrix of 160 passes, the knockdowns 8 of 8,
+the stand on three seeds 148 of 150 (145 at the first attempt), the compliance table, the grabs 93 of 93; **the kick table
+fails before the night** (`kick_28_back_40`, `max_energy_gain_j`: decision 257's), and fails the same way after every fix
+below. The scorecard: 6 criteria in, 11 out, 9 not measured.
+
+How a living man of seventy answers each stimulus was written first (`docs/recon/audit10/human.md`), then the map of what is
+filmed (`scenario_map.md`: 339 scenarios by state and stimulus, with the cells nothing covered), 22 scenarios for the main
+empty cells (`docs/recon/audit10/scenarios`, made by `make_films.py`), and 80 films through one call of `Tools\film.ps1 -Films`
+(`Saved\Films\a10b_*`, each with a brightened sheet). Seven readers who were given the films and the description of the person,
+and neither the code nor the decisions, graded 76 films: 2.6 of 5 in the mean (`read_before_*.md`). What they found, as themes
+(`findings.md`): T1 the body forgets what happened to it two seconds later; T2 the neck folds to its end stop; T3 the arms keep
+one shape, frozen, and the forearms hover over a lying body; T4 the same motion every time (by the code: the body's chance
+draws only the struggle); T5 a standing body is a statue on a loop of 7.6 s; T6 holds, commands and light touches get no
+answer; T7 falls as a plank; T8 a regrouping step that reads as a new stagger, and held lunges; T9 one get-up whose hands
+carry nothing; T10 a frozen cover on the floor; T11 a tower's lean when yanked (C29, known); T12 a kicked leg moves as a
+pushed limb; T13 a limbo crouch under a press on the chest; T14 jerks where a led clip changes (17 to 33 rad/s in a frame at
+the ends of led steps); T15 what the tools lost (two black films in the rooms, a run the camera does not follow).
+
+Not measured here: sameness across seeds by film (by the code a scenario's seed is 0 and nothing of the body is drawn).
+
+## Audit 10, fix 1: the body remembers what happened to it (`life.stir`) (4 December 2026, 22:41 to 23:08)
+
+Decision 341, theme T1. One number, the stir, raised by a hit (0.02 a N*s), a stagger (0.2), a fall (to 1) and a get-up that
+ends standing (to 0.8), gone over 16 s; a body that stands with its own pose shows it as a breath of the shoulders and the
+chest, a slight stoop of the trunk and the head, and glances back toward the last blow. Scenario `life_stir_after_blow` (a
+blow of 30 N*s into the chest): the stir 0.80, shown 0.71, two glances.
+
+What was tried on the way. The first build showed the stir in every upright state and bent the small of the back 5 and the
+chest 8 degrees: the suite against `a10_before` had six scenarios that no longer passed (a stance 2 to 7 cm off, a step
+more, a body that ended in a stagger 22 s in), and after the stoop was made smaller six others. A sweep of the ten over the
+stir's parts (`Saved\Sweeps\a10_f1`): the failures belong to the breath's turn of the spine and to the stoop both, each
+through the centre of mass; with neither, none. So: the stir is shown only while the body stands (not in a flinch or a
+stagger, where the breath's sway moved the capture point), the breath is carried by the collarbones (swing1 10 degrees: of
+the three axes the one that lifts the upper arm: at 8 degrees its height ranged over 2.0 cm against 1.1 to 1.2 by the other two, on per-frame traces) with 3 degrees
+of the chest, and the stoop is mostly the neck's (`neck_01` -8, `spine_04` -5, `spine_02` -2). Measured on the traces from 6
+to 12 s after the blow: the head 2.6 cm further forward over the pelvis than without the stir (3.4 cm after a get-up).
+
+With it on: the suite 337 of 338 in 122.2 s, 122 hashes the same as `a10_before` and 216 changed (every scenario with a hit
+on a body that then stands), one expectation moved (`strike_punch_forearm`: 9 steps for 8, `max_steps` 9). The tables under
+the label `a10_f1`: the push matrix passes, the knockdowns 8 of 8 (the same figures), the stand on three seeds 148 of 150
+with 145 at the first attempt, the grabs 93 of 93; the kick table as before the night.
+
+The film of two halves, the same blow with `life.stir` 0 and 1: `Saved\Films\a10_f1_stir\pair.mp4`. In stills the head is
+bowed further after the blow; the breath shows only in the video, and it is small: the picture is a slight change, not a
+strong one. Not measured: the headset; a session with `-Perception`, where the glance yields to a gaze that is steered.

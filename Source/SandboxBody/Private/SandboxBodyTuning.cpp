@@ -182,6 +182,18 @@ namespace
 		Visitor(FString(TEXT("behaviour.offer_along_deg")), Tuning.Behaviour.OfferAlongDeg);
 		Visitor(FString(TEXT("behaviour.offer_turn_back_cm")), Tuning.Behaviour.OfferTurnBackCm);
 		Visitor(FString(TEXT("behaviour.struggle")), Tuning.Behaviour.Struggle);
+		Visitor(FString(TEXT("life.stir")), Tuning.Life.Stir);
+		Visitor(FString(TEXT("life.stir_per_ns")), Tuning.Life.StirPerNs);
+		Visitor(FString(TEXT("life.stir_stagger")), Tuning.Life.StirStagger);
+		Visitor(FString(TEXT("life.stir_fall")), Tuning.Life.StirFall);
+		Visitor(FString(TEXT("life.stir_getup")), Tuning.Life.StirGetUp);
+		Visitor(FString(TEXT("life.stir_fade_s")), Tuning.Life.StirFadeS);
+		Visitor(FString(TEXT("life.stir_breath")), Tuning.Life.StirBreath);
+		Visitor(FString(TEXT("life.stir_stoop")), Tuning.Life.StirStoop);
+		Visitor(FString(TEXT("life.stir_in_s")), Tuning.Life.StirInS);
+		Visitor(FString(TEXT("life.stir_glance_from")), Tuning.Life.StirGlanceFrom);
+		Visitor(FString(TEXT("life.stir_glance_every_s")), Tuning.Life.StirGlanceEveryS);
+		Visitor(FString(TEXT("life.stir_glance_s")), Tuning.Life.StirGlanceS);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
@@ -660,6 +672,8 @@ namespace
 		Pose(TEXT("breath"), Tuning.Poses.Breath);
 		Pose(TEXT("breath_front"), Tuning.Poses.BreathFront);
 		Pose(TEXT("breath_sit"), Tuning.Poses.BreathSit);
+		Pose(TEXT("breath_stand"), Tuning.Poses.BreathStand);
+		Pose(TEXT("stoop"), Tuning.Poses.Stoop);
 		Visitor(FString(TEXT("poses.fingers.weight")), Tuning.Poses.Fingers.Weight);
 		Visitor(FString(TEXT("poses.fingers.blend_s")), Tuning.Poses.Fingers.BlendS);
 		const auto Fingers = [&Visitor](const TCHAR* Name, auto& Values)
@@ -1292,6 +1306,21 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
+	if (!CheckRange(Life.Stir, 1.0, TEXT("life"), TEXT("stir"), OutError) || !CheckRange(Life.StirPerNs, 1.0, TEXT("life"), TEXT("stir_per_ns"), OutError) ||
+		!CheckRange(Life.StirStagger, 1.0, TEXT("life"), TEXT("stir_stagger"), OutError) || !CheckRange(Life.StirFall, 1.0, TEXT("life"), TEXT("stir_fall"), OutError) ||
+		!CheckRange(Life.StirGetUp, 1.0, TEXT("life"), TEXT("stir_getup"), OutError) || !CheckRange(Life.StirFadeS, 600.0, TEXT("life"), TEXT("stir_fade_s"), OutError) ||
+		!CheckRange(Life.StirBreath, 3.0, TEXT("life"), TEXT("stir_breath"), OutError) || !CheckRange(Life.StirStoop, 3.0, TEXT("life"), TEXT("stir_stoop"), OutError) ||
+		!CheckRange(Life.StirInS, 10.0, TEXT("life"), TEXT("stir_in_s"), OutError) || !CheckRange(Life.StirGlanceFrom, 1.0, TEXT("life"), TEXT("stir_glance_from"), OutError) ||
+		!CheckRange(Life.StirGlanceEveryS, 60.0, TEXT("life"), TEXT("stir_glance_every_s"), OutError) || !CheckRange(Life.StirGlanceS, 10.0, TEXT("life"), TEXT("stir_glance_s"), OutError))
+	{
+		return false;
+	}
+	if (Life.Stir > 0.5 && (Life.StirFadeS <= 0.0 || Life.StirInS < 0.02))
+	{
+		// A stir that never fades would stay for the run; a pose that comes in faster than 0.02 s is a jump of the target (C25).
+		OutError = TEXT("life.stir needs stir_fade_s above 0 and stir_in_s of at least 0.02 s");
+		return false;
+	}
 	if (Behaviour.StayDown > 0.5 && (Behaviour.Fear <= 0.5 || Behaviour.FearFadeS <= 0.0 || Behaviour.ProtectBlendS < 0.02 || Behaviour.LowerTurnS < 0.02))
 	{
 		// Without fear nothing is ever afraid; a pose that comes in faster than 0.02 s is a jump of the target (C25), and a clip whose
@@ -1905,7 +1934,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("roll_front_support"), &Poses.RollFrontSupport }, { TEXT("roll_back_support"), &Poses.RollBackSupport },
 		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
-		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit } };
+		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit },
+		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop } };
 	for (const TPair<const TCHAR*, const FSandboxPose*>& Entry : PoseList)
 	{
 		for (int32 Index = 0; Index < SandboxPoseJointCount; ++Index)

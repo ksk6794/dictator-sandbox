@@ -1227,6 +1227,10 @@ struct FSandboxPoseTuning
 	FSandboxPose BreathFront;
 	/** Decision 204: the turns of a full breath in for a body that sits slumped against something (behaviour.breath_sit). */
 	FSandboxPose BreathSit;
+	/** Audit 10 (life.stir): the turns of a full breath in for a body that stands stirred: the chest up, the shoulders raised. */
+	FSandboxPose BreathStand;
+	/** Audit 10 (life.stir): how a body that was just struck, fell or got up stands at the full stir: the trunk and the head a little bent. */
+	FSandboxPose Stoop;
 	/**
 	 * The clip whose motion a standing body carries on top of its stance: breathing, the shoulders, a slow sway
 	 * (FSandboxIdleMotion; "poses.idle.animation", an asset path, empty for none). Read when the body starts; a
@@ -1966,6 +1970,36 @@ struct FSandboxBehaviourTuning
 	double StruggleMaxTorqueNm = 0.0;
 };
 
+/**
+ * The life of the body beside its reactions ("life.*"; audit 10 of 4 to 5 December 2026, docs/recon/audit10): what a living person
+ * shows that no single reaction asks for. Every part has a switch of its own and nothing of it runs at 0.
+ */
+struct FSandboxLifeTuning
+{
+	/**
+	 * The body remembers what happened to it (theme T1 of the audit: "the body forgets"). 1 keeps one number from 0 to 1, the stir, that
+	 * rises by stir_per_ns for each N*s of a hit (counted as fear counts it), by stir_stagger when a stagger begins, to stir_fall when
+	 * a fall begins and to stir_getup when a get-up ends standing, and falls to 0 in a straight line over stir_fade_s from its last
+	 * rise. While the body is upright and its pose is its own, the stir shows: it breathes with the chest and the shoulders
+	 * (poses.breath_stand by stir_breath times the stir, at behaviour.breath_rest_per_min to breath_effort_per_min by the stir), stands
+	 * a little bent (poses.stoop by stir_stoop times the stir) and, from stir_glance_from on, looks again toward where the last
+	 * blow came from every stir_glance_every_s for stir_glance_s. 0: none, as before.
+	 */
+	double Stir = 0.0;
+	double StirPerNs = 0.0;
+	double StirStagger = 0.0;
+	double StirFall = 0.0;
+	double StirGetUp = 0.0;
+	double StirFadeS = 0.0;
+	double StirBreath = 0.0;
+	double StirStoop = 0.0;
+	/** How long the stir's breath and stoop take to come in on a body that is upright again, and to go as it leaves its feet, s. */
+	double StirInS = 0.0;
+	double StirGlanceFrom = 0.0;
+	double StirGlanceEveryS = 0.0;
+	double StirGlanceS = 0.0;
+};
+
 /** How the weight torques are worked out ("muscles.weight_*"). */
 struct FSandboxWeightTuning
 {
@@ -2420,6 +2454,7 @@ struct SANDBOXBODY_API FSandboxBodyTuning
 	FSandboxFallAimTuning FallAim;
 	FSandboxPerceptionTuning Perception;
 	FSandboxBehaviourTuning Behaviour;
+	FSandboxLifeTuning Life;
 	/** The values of the joint whose child is this bone (its kind with the side taken off); null for a bone of no kind. */
 	const FSandboxJointScale* JointScale(FName ChildBone) const;
 

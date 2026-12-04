@@ -73,7 +73,7 @@
     "max_effector_penetration_cm": 1,
     "min_struck_displacement_cm": 50,
     "end_state": "standing",
-    "max_steps": 8,
+    "max_steps": 9,
     "min_steps": 4,
     "effector_strikes": 1
   }

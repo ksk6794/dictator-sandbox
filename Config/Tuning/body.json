@@ -233,6 +233,20 @@
     "struggle_from_n": 150,
     "struggle_max_torque_nm": 250
   },
+  "life": {
+    "stir": 1,
+    "stir_per_ns": 0.02,
+    "stir_stagger": 0.2,
+    "stir_fall": 1.0,
+    "stir_getup": 0.8,
+    "stir_fade_s": 16,
+    "stir_breath": 1.0,
+    "stir_stoop": 1.0,
+    "stir_in_s": 0.6,
+    "stir_glance_from": 0.25,
+    "stir_glance_every_s": 2.0,
+    "stir_glance_s": 1.2
+  },
   "fall": {
     "aim": 0,
     "reach_ahead_cm": 28.2,

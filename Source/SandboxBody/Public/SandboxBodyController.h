@@ -145,6 +145,10 @@ struct FSandboxBehaviourView
 	double BreathSitMax = 0.0;
 	/** R6 (behaviour.breath): how much of a breath is laid on the pose now, 0 to 1 (0: the body does not breathe). */
 	double BreathWeightNow = 0.0;
+	/** Audit 10 (life.stir): the largest stir of the run, 0 to 1; the largest of it shown on an upright body; the glances back at the last blow. */
+	double StirMax = 0.0;
+	double StirShowMax = 0.0;
+	int32 StirGlances = 0;
 	/**
 	 * L3 (decision 137): whether palms hold a place of a body that lies now (the face after a knockdown or a fall, the palms over a cover),
 	 * as they are laid or let go: the rest after a fall is then judged by the trunk and the legs.
@@ -1258,6 +1262,23 @@ private:
 	double BreathPhase = 0.0;
 	double BreathLastS = -1.0;
 	double BreathDepth = 0.0;
+	/**
+	 * Audit 10 (life.stir): the stir at its last rise and when that was; what of the contact felt now it has counted; how much of the
+	 * stir an upright body shows now (0 to 1, eased), where in its breath that body is (radians); when the next glance back at the
+	 * last blow is due, and where that blow came from.
+	 */
+	double StirAtLast = 0.0;
+	double StirLastS = -1.0;
+	double StirContactNs = 0.0;
+	double StirShow = 0.0;
+	double StirBreathPhase = 0.0;
+	double StirGlanceDueS = -1.0;
+	FVector StirLookCm = FVector::ZeroVector;
+	bool bStirLookAtViewer = false;
+	bool bStirLook = false;
+	double StirNow() const;
+	void AddStir(double Amount, bool bAtLeast);
+	void UpdateStir(double DeltaTime);
 	/** L1 (behaviour.breath_front): the share of the breath that is the front's pose now (0 to 1), following how the body lies. */
 	double BreathFrontShare = 0.0;
 	/** Decision 204: the share of the breath that is poses.breath_sit (0 to 1). */

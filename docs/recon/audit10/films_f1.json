@@ -1,0 +1,42 @@
+[
+ {
+  "tag": "a10f_stand_hit_head_30_stands",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "hit_head_30_stands",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10f_stand_three_blows",
+  "times": "2.9,3.3,3.7,4.1,4.5,4.9,5.3,5.7,6.1,6.5,6.9,7.3,7.7,8.1,8.5,8.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 9.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_three_blows.json",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10f_step_legs_chest_30_steps",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "legs_chest_30_steps",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10f_fall_hit_chest_120",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_chest_120.json",
+  "camera": "420,0,105;0,-70,60;75"
+ }
+]
