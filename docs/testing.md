@@ -14532,3 +14532,20 @@ their own runs beside the blink's and the eyes', each unless the call names it.
 
 Decision 327. The owner was shown the sheet of today's rest beside `scowl` and told where it is short of the photo
 (the brows' inner ends, the furrows between them): taken. Nothing in the files changes.
+
+## The face, F9: e6, the expression `soft_smile` (4 December 2026, 20:06 to 20:09)
+
+Decision 328. The stand as for e3 and e4 (`-Photos e6_soft_smile`; the photo's camera is 16 degrees above the face,
+so the lids read as lower than from the front); the trials' files are `Saved\Tools\face\f9`. The finder reads in the
+photo a smile of 0.56 and 0.55, the mouth less pressed and the look aside.
+
+| Sheet | Trials | What the pictures showed |
+| --- | --- | --- |
+| 1 | The corners pulled 0.6 with the cheeks 0.6 and the squint 0.5; with the lids down 0.35; uneven 0.75 and 0.5 with the cheeks 0.8; 0.9 and 0.65 with dimples | From the second on the eyes are shut whole; the mouth a deep curve, the photo's is flatter |
+| 2 | Uneven 0.8 and 0.55, the jaw 0.15, the upper lip up 0.2, the lower down 0.25; the jaw 0.25; the lids 0.15; the corners 1 and 0.7 | Every one shows the row of lower teeth; the photo shows none |
+| 3 | Uneven 0.6 and 0.35 with the jaw 0.08; the jaw 0.14; the upper lids held up 0.25; 0.75 and 0.45 with the lower lip rolled out and the left side stretched | A soft closed smile; the lids held up keep the iris in the slit; the last the nearest mouth |
+| 4 | Sheet 3's last with sheet 3's third's eyes: the lips parted (the upper up 0.15, the lower down 0.08, the jaw 0.15); the same closed; the corners 0.9 and 0.55 | The lower teeth again in all three, in the closed one by the jaw at 0.15 alone |
+
+Taken: sheet 4's second with the jaw at 0.1. Rendered by its name (`-Expression soft_smile`); the face's eight
+scenarios pass and the 73 unit tests. The finder's weights apart from the photo's, in sum: the first guess 1.87,
+`soft_smile` 2.23, which again follows the eyes and not the mouth.

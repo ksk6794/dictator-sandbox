@@ -105,6 +105,23 @@
         "CTRL_expressions_mouthPressDR": 0.1
       }
     },
+    "soft_smile": {
+      "layer": "emotion",
+      "controls": {
+        "CTRL_expressions_mouthCornerPullL": 0.75,
+        "CTRL_expressions_mouthCornerPullR": 0.45,
+        "CTRL_expressions_eyeCheekRaiseL": 0.75,
+        "CTRL_expressions_eyeCheekRaiseR": 0.75,
+        "CTRL_expressions_eyeSquintInnerL": 0.35,
+        "CTRL_expressions_eyeSquintInnerR": 0.35,
+        "CTRL_expressions_eyeUpperLidUpL": 0.25,
+        "CTRL_expressions_eyeUpperLidUpR": 0.25,
+        "CTRL_expressions_jawOpen": 0.1,
+        "CTRL_expressions_mouthLowerLipRollOutL": 0.2,
+        "CTRL_expressions_mouthLowerLipRollOutR": 0.2,
+        "CTRL_expressions_mouthStretchL": 0.2
+      }
+    },
     "fright": {
       "layer": "emotion",
       "controls": {
