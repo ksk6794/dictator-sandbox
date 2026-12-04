@@ -13718,3 +13718,32 @@ maps cost 0.02 ms of the GPU or the day does, and the maps being on costs nothin
 **Open.** The owner's yes on the pictures sets `face.wrinkle_maps` to 1. The expressions' parts (F6 on) put their wrinkles
 into the same whole maps; Epic's difference textures of this face are no longer read. After a build of the face:
 `Tools\face-fold.ps1 -Steps apply` (added to `Saved\Tools\likeness\rebuild_head.ps1` and `Saved\Tools\face\f2\reskin.ps1`).
+
+## The face, F4: the trial that names the cause (4 December 2026, 14:20 to 14:30)
+
+**What was asked** (`docs/face.md`, F4): does the head shut clean without the lids' edits of decisions 292 and 295? One
+change at a time: three trial specs from `Specs/face/local_edits.json`, each with an edit switched off and the ears, the
+groove and the nape kept (`Saved\Tools\face\f4`), three wraps by `Tools\head-local.ps1`, three copies built by
+`Saved\Tools\face\f4\trial.ps1` (copy, template, unrig, export; the cloud's rig; the build at HIGH; 108 s a copy, no skin and
+no hair, which the probe does not need), and one call of `Tools\face-probe.ps1` over five heads. The copies and
+`Content/HeadImport` were removed after it.
+
+The shut eye, right and left (mm): the lids' crossing toward the inner corner, in the middle and toward the outer corner;
+the upper edge's wave; the eyeball seen at most.
+
+| Head | Right: crossed | Right: wave | Left: crossed | Left: wave | Left: eyeball seen |
+| --- | --- | --- | --- | --- | --- |
+| Today's (`SandboxNPC70W`) | 2.00, 0.42, 1.70 | 1.00 | 2.08, 0.18, 1.60 | 1.32 | 0.25 over 16% of the width |
+| Without the arch and the fold's shape | 1.36, 0.26, 0.62 | 0.51 | 1.49, 0.04, 1.00 | 0.65 | 0.25 over 21% |
+| Without the arch alone | 1.36, 0.25, 0.61 | 0.51 | 1.48, 0.04, 1.01 | 0.65 | 0.25 over 21% |
+| Without the fold's shape alone | 2.00, 0.43, 1.71 | 1.00 | 2.08, 0.18, 1.60 | 1.32 | 0.25 over 16% |
+| The MetaHuman's own (`SandboxNPC70`) | 1.00, 0.73, 1.56 | 0.57 | 0.86, 1.05, 1.45 | 1.23 | none |
+
+- The fold's shape (295) changes nothing of the lids.
+- The arch (292) adds the crossing at the corners and doubles the upper edge's wave. At blink 0.75 it has the corners
+  crossed already (0.66 and 0.48 mm on the right eye against 0.09 and 0.15 without it), with the middle still 2 mm open.
+- The open middle is not the arch's: without it the left eye's lids touch by 0.04 mm and show the eyeball as today. It is the
+  wrap's lids or the rig the cloud makes for them.
+
+**What follows.** Taking 292 back would not shut the eye and would change the taken open eye. F4's repair is the plan's
+preferred one: a corrective on the lids' joints by the blink's share, which leaves the open eye alone.

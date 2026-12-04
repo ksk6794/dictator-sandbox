@@ -276,6 +276,16 @@ that day on the pictures, before over after from the five views, the change on t
 - **The trial that names the cause:** the head built from the base wrap without the edits of 292 and 295 (as a copy of the
   character, never the committed one), shut, and measured by the probe beside today's. If it shuts clean, the edits bend the
   edge; if not, the wrap's lids or the rig made for them do.
+- **The trial, run on 4 December 2026** (`docs/testing.md`, "The face, F4: the trial"): three copies built from the base
+  wrap with the other edits kept, without the lids' two edits, without the arch of 292 alone and without the fold's shape of
+  295 alone, measured beside today's head and `SandboxNPC70`. Both causes are there:
+  - The fold's shape (295) does nothing to the lids: with it or without, the figures are the same to 0.02 mm.
+  - The arch (292) bends the upper edge: it adds 0.6 to 1.1 mm of crossing toward the corners (2.0 and 1.7 mm against 1.4 and
+    0.6 on the right eye) and doubles the upper edge's wave on the shut eye (1.00 and 1.32 mm against 0.51 and 0.65).
+  - Without it the lids still do not meet in the middle: crossed 0.26 mm on the right eye and 0.04 on the left, where the
+    eyeball is seen 0.25 mm over a fifth of the width, as on today's head. `SandboxNPC70` crosses 0.7 to 1.1 mm there. That is
+    the wrap's lids or the rig made for them.
+  So the repair cannot be "take 292 back": the middle would stay open, and the open eye's arch is taken. It is the corrective.
 - **The repair, by what the trial says.** Preferred, because it leaves the open eye alone: a corrective of our own on the lids'
   joints, by the blink's share, fitted from the probe so that the upper edge lands on the lower one along a smooth line, the
   rims turned to each other (a spec, planned: Specs/face/lid_close.json, laid on the rig's joints by the component, behind a
