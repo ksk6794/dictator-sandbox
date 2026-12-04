@@ -623,6 +623,19 @@ void USandboxFaceRigComponent::ReadControls(TMap<FString, float>& OutControls) c
 	}
 }
 
+void USandboxFaceRigComponent::ReadControlNames(TArray<FString>& OutNames) const
+{
+	OutNames.Reset();
+	if (!Rig.IsValid() || !Rig->DNAReader.IsValid())
+	{
+		return;
+	}
+	for (uint16 Index = 0; Index < Rig->DNAReader->GetRawControlCount(); ++Index)
+	{
+		OutNames.Add(CurveName(Rig->DNAReader->GetRawControlName(Index)));
+	}
+}
+
 void USandboxFaceRigComponent::ReadMaps(TArray<FString>& OutNames, TArray<float>& OutValues) const
 {
 	OutNames.Reset();

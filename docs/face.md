@@ -1,7 +1,5 @@
 # The face: the lids put right, then expressions (parts F1 to F14)
 
-<!-- planned: Tools\face-match.ps1 -->
-
 Written on 4 December 2026 on the owner's request (decision 304). The owner asked for the body's face to make expressions like
 those of six photos, saw two defects on today's face on the way, and set the order: the defects first, the expressions after.
 This document is the analysis of that day, the requirements and the plan of parts; what a part built is written into its own
@@ -17,7 +15,8 @@ the lashes drawn: short, sparse and thin (decision 310). **Stage 1 is done:** th
 gate's film and the sheets on 4 December 2026 ("Да"). Stage 2: F6 is built, expressions by name in layers through
 `Sandbox.Face` (decision 312); it changes no look. F7 is built with its switches at 0: the wrinkle maps of the whole face
 in the skin's whole maps, the brows', the cheeks', the mouth's and the neck's shares 0 in the files until the owner's yes on
-the pair film (decision 314). Next: F8.
+the pair film (decision 314). F8 is built: the stand against the photos, `Tools\face-match.ps1` (decision 316); it
+changes no look. Next: F9, the expressions one at a time against the photos, each by the owner's yes.
 
 ## 1. The owner's words
 
@@ -369,7 +368,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | --- | --- | --- |
 | F6, expressions by name | Named expressions in a spec (planned: Specs/face/expressions.json), eased from one to the next over the rest, in layers (the emotion, the blink, the gaze, the mouth); a scenario's event and a console command (planned: Sandbox.Face), so a session and the headset show them | The face going from one expression to another in a film; the rest unchanged |
 | F7, the wrinkle maps on | F1's switch at 1 over the whole face. If the MetaHuman's own maps put its wrinkles in place of this skin's, the maps are made again as this skin plus what the MetaHuman's maps add | A film pair, the maps off and on: the brows up, a smile, the frown, pain |
-| F8, the stand against the photos | Planned: Tools\face-match.ps1. For a reference: the photo, today's face and the trial, the camera and the head's tilt set to the photo's. A first guess of the controls from the photo by the face finder already used for the head (`Tools/python/head_photo_landmarks.py`'s environment; whether its model gives expression weights is not checked) | A sheet an expression |
+| F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured first: where the teeth stand against the lips, and what of them can be changed on a built face (not known). Then e1 | The laugh with its row of upper teeth |
 | F11, the eyes alive | A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
@@ -378,6 +377,34 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger | Decided then |
 
 F6 to F8 are code and tools and change no taken look. F9, F10 and F14 change what is seen and go by the owner's yes.
+
+**F8, built on 4 December 2026 (decision 316; `docs/testing.md`, "The face, F8").**
+
+- **The tool.** `Tools\face-match.ps1` with `Specs/face/match.json`: the face finder (MediaPipe's face landmarker, on
+  this machine) reads the photos; `Tools/python/face_match.py` plans a film a photo; one call of `Tools\film.ps1` renders
+  them; the finder reads the rendered pictures; a sheet a photo is drawn. Six photos 22 s, one 12 s.
+- **The camera.** The finder gives each photo's head a turn and a place before its camera. The direction from the head to
+  the camera, in the head's own frame, is laid on the body's head: the camera stands that way from the spec's point of the
+  head, 150 cm off, 21 degrees across (a portrait's distance; the photos' own are not known). The finder reads the rendered
+  pictures at the photos' directions to within 0 to 4 degrees (e2's rise 6 against 10), so the spec's correction for the
+  body's head, `head_deg`, is 0.
+- **The sheet** (`Saved\Matrix\face_match\<photo>\sheet.png`): the photo, today's face at rest and the trial, each turned
+  and scaled so that its eyes lie where the photo's do (an eye is the middle of its two corners: a look to the side moves
+  the pupil, not the corners); under them the finder's weights that differ most, the photo against the neutral photo and
+  the trial against today's rest, and the two cameras. It holds the photo and stays on this disk.
+- **The trial** is the first guess, a file of raw controls (`-Controls`), or a named expression (`-Expression`); `-Tune`
+  for other tuning (the wrinkle maps' shares). A control the rig does not have is refused by the run itself.
+- **The first guess.** The finder's 52 weights, ARKit's names, through the spec's `map` to the rig's raw controls (51 of
+  them; the finder's left is the rig's L: checked by a trial of the left side alone). The neutral photo itself reads as a
+  frown of 0.42 and a squint of 0.64, so a guess is the photo's weights less the neutral photo's. What it gave: e1 the
+  mouth's corners pulled 0.74 and 0.76 and a squint of 0.16; e2 the brows' inner raise 0.84, the outer 0.65 and 0.21; e4
+  the brows down 0.26 and 0.20; e5 the inner raise 0.48 and the jaw open 0.25; e6 the corners pulled 0.55. A guess opens
+  no mouth to the teeth and draws no cheek: it is where F9 starts, and no result.
+- **What the finder does not see.** The outer brow's raise at 1 on our face reads as nothing (under 0.05); a smile on one
+  side at 1 reads as 0.37 of a smile and 0.63 of a dimple. The figures under a sheet say which way a trial is off; the
+  pictures above them are what a trial is judged by, and by the owner.
+- **In the code:** the face probe's file lists every raw control of the rig, `raw_controls` (263 for this face), which
+  the spec's map was checked against.
 
 **F6, built on 4 December 2026 (decision 312; `docs/testing.md`, "The face, F6").** `Specs/face/expressions.json`: layers in
 order (`emotion`, `blink`, `gaze`, `mouth`) and named expressions, each of one layer, as raw controls of the rig. The first set
@@ -484,7 +511,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

@@ -50,5 +50,7 @@ private:
 	FSandboxFaceSurface Surface;
 	FSandboxFaceSkin Skin;
 	TArray<FString> MapNames;
+	/** Every raw control the rig has, by name. */
+	TArray<FString> ControlNames;
 	TArray<FMoment> Moments;
 };

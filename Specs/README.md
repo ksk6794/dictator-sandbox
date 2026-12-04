@@ -70,7 +70,11 @@ each texel of the lids an open eye shows; `skin_detail.json`'s `lid_clean` names
 how much of the fold a full blink takes out; its `wrinkles` (F7, decision 314) names the build's six difference textures
 of the wrinkle maps as pictures, a gain for each set's relief and colour, `colour_hue` (how much of the colour
 difference's tint is kept: 0, its light and dark alone) and `masks`: the first set's mask pictures with the channels a map
-reads in each, and over how many texels a mask taken off the fold comes back to Epic's. `Specs/face/lid_close.json` is a tool's result kept as a spec as well
+reads in each, and over how many texels a mask taken off the fold comes back to Epic's. `Specs/face/match.json` is read by `Tools\face-match.ps1` (F8, decision 316): where the reference photos are and which
+of them is the face at rest, the scenario whose body is filmed, the point of the head the camera looks at with its distance
+and field of view (`head_deg`: how the body's head at rest reads to the face finder from straight in front, taken off a
+photo's direction), and `map`, the face finder's 52 expression weights to the rig's raw controls, with `gain` and `floor`
+for the first guess. `Specs/face/lid_close.json` is a tool's result kept as a spec as well
 (`Tools\lid-close.ps1`, F4; never edited by hand): for a face mesh by its name, for each blink control, keys by the control's
 value, each a translation (cm, relative to the joint's parent) for joints of the face rig; the engine reads it when
 `face.lid_close` of the body's tuning is over 0, and a name of a control or a joint the rig does not have is an error.

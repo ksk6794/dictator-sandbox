@@ -14091,7 +14091,7 @@ by eye, to about 2 degrees.
 
 **Open.** As after decision 311: the light lines along the hems; the uniform's cost in the headset's frame.
 
-## The face, F7: the wrinkle maps over the whole face (4 December 2026, 16:55 to 17:30)
+## The face, F7: the wrinkle maps over the whole face (4 December 2026, 16:55 to 17:20)
 
 Decision 314. Read before it: `docs/pitfalls.md`, assets; measuring, runs and tests. The study's scripts and pictures
 are `Saved\Tools\face\f7`, outside git.
@@ -14190,3 +14190,48 @@ Pictures: `Saved\Films\uniform_owner\uniform_v6_pockets.jpg` (before and after),
 `_front`, `_quarter`.
 
 **Open.** As after decision 311: the light lines along the hems; the uniform's cost in the headset's frame.
+
+## The face, F8: the stand against the photos (4 December 2026, 17:20 to 17:40)
+
+Decision 316. Read before it: `docs/pitfalls.md`, measuring, runs and tests; PowerShell, scripts and building. The photos
+and every sheet stay on this disk (`Saved\Reference\photos\expressions`, `Saved\Matrix\face_match`).
+
+**The question the plan left open:** whether the head's face finder gives expression weights. It does: MediaPipe's face
+landmarker, with its `output_face_blendshapes`, gives 52 weights by ARKit's names beside the 478 points and the head's
+transform. `Tools/python/head_photo_landmarks.py` writes them as `weights` (the head's tool reads the points as before).
+
+**What the finder reads in the six photos** (weights of 0.15 and more, the two sides together where they agree):
+
+| Photo | The finder's weights |
+| --- | --- |
+| e1 | the brows down 0.45, a squint 0.79, a smile 0.75, a blink 0.2, the upper lip up 0.16 on one side |
+| e2 | the inner brows up 0.84, the outer 0.65 and 0.21, a squint 0.40 and 0.21, the lower lip rolled 0.29 |
+| e3, the face at rest | the brows down 0.42, a squint 0.63, the mouth pressed 0.37, the lower lip rolled 0.25 |
+| e4 | the brows down 0.68 and 0.63, a squint 0.73 and 0.54 |
+| e5 | the inner brows up 0.48, a squint 0.48 and 0.62, the jaw open 0.27, a smile 0.20 on one side |
+| e6 | the brows down 0.48, a squint 0.74, a smile 0.56, a blink 0.2 |
+
+The face at rest reads as a frown and a squint, so only a difference from e3 means an expression.
+
+**The cameras.** The finder's direction from the head to the camera, to the side and up, in the photo and in the trial's
+picture rendered from that direction: e1 4 and 10 against 3 and 10 degrees; e2 6 and 10 against 6 and 6; e3 0 and 13
+against 0 and 11; e4 6 and 9 against 6 and 8; e5 2 and 12 against 2 and 10; e6 7 and 16 against 7 and 15. The body's
+head at rest reads as the finder's own straight head to within those: no correction is set.
+
+**The sides.** A trial of the rig's left alone (the outer brow up, the mouth's corner pulled, both eyes to the left, each
+at 1) reads as: the smile's left 0.37 and right 0.08, the left dimple 0.63, the left eye's look out 0.70 and the right
+eye's look in 0.71, and no outer brow at all. The finder's left is the rig's L, the body's +x.
+
+**The first guesses** and how far the finder's 52 weights of the trial are from the photo's, in sum: e1 2.04 (seven
+controls), e2 3.75 (eight), e3 0.13 (none: the face at rest against itself), e4 1.20 (four), e5 3.76 (nine), e6 1.91
+(seven). On the sheets the guesses are faint beside the photos: e1's trial smiles with a shut mouth where the photo shows
+the teeth. That is F9's and F10's work.
+
+**The refusals:** a photo that is not there (the names that are), an expression that is not in the spec, a control that
+is not the rig's (the run's own error, shown), `-Controls` with `-Expression`.
+
+**The checks.** A build 31.8 s; 70 unit tests; the suite against `f1_before`: 331 scenarios with the same hashes, 0
+changed, the three face scenarios new; 333 of 334 in 119.8 s. The face probe's file gains `raw_controls`, 263 names. A
+heredoc again halved a doubled backslash in a C++ comment and Python read what was left as a form feed
+(`Tools`, a form feed, `ace-match.ps1`); found by looking for control characters in every file a script wrote, before the
+build.

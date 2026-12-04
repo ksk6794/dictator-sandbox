@@ -197,6 +197,8 @@ public:
 	void ReadBones(TArray<FTransform>& OutBones) const;
 	/** The rig's raw controls that are not 0 in the pose last worked out, by their curve names. */
 	void ReadControls(TMap<FString, float>& OutControls) const;
+	/** Every raw control of the rig by the name a scenario gives it, in the rig's order (Tools\face-match.ps1 checks its guesses by them). */
+	void ReadControlNames(TArray<FString>& OutNames) const;
 	/** The rig's animated maps for the pose last worked out, by the names of the material's scalars, whatever the shares are. */
 	void ReadMaps(TArray<FString>& OutNames, TArray<float>& OutValues) const;
 

@@ -44,6 +44,7 @@ bool FSandboxFaceProbe::AddMoment(const USandboxFaceRigComponent& Face, double T
 	Face.ReadBones(Moment.Bones);
 	Face.ReadControls(Moment.Controls);
 	Face.ReadMaps(MapNames, Moment.Maps);
+	Face.ReadControlNames(ControlNames);
 	Moments.Add(MoveTemp(Moment));
 	return true;
 }
@@ -174,5 +175,12 @@ bool FSandboxFaceProbe::Write(const FString& Dir, FString& OutError) const
 		States.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	Root->SetArrayField(TEXT("moments"), States);
+	// Which controls the rig has at all: a moment lists only those that are not 0.
+	TArray<TSharedPtr<FJsonValue>> Names;
+	for (const FString& Name : ControlNames)
+	{
+		Names.Add(MakeShared<FJsonValueString>(Name));
+	}
+	Root->SetArrayField(TEXT("raw_controls"), Names);
 	return SandboxJson::SaveObject(FPaths::Combine(Dir, TEXT("face_probe.json")), Root, OutError);
 }

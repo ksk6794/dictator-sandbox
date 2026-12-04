@@ -348,6 +348,10 @@ into `CLAUDE.md` instead.
   played 2.3 s over 4.0. The owner was sent it as "real time". The tool now leaves that picture out of the video, and
   `Tools\film-pair.ps1` no longer drops the film tool's warnings. After a video is made, hold its length (`ffprobe`) against
   the span of motion it is to show, and look at frames at the moments named in what the owner is told.
+- **The face finder's expression weights are a reading, not the face.** A photo of the face at rest reads as a frown of
+  0.42 and a squint of 0.64; an outer brow raised all the way on our face reads as nothing; a smile on one side reads
+  more as a dimple than as a smile (F8). Take a weight only as a difference from the same face at rest, use it to say
+  which way a trial is off, and judge the expression on the pictures (`Tools\face-match.ps1`).
 
 ## Muscles, poses and the standing body
 
