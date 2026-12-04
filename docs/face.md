@@ -21,6 +21,9 @@ owner's yes on its sheet (decision 317); e4 is next, after that yes and the one 
 F10's teeth are measured. F11's first step, the blink, is built with `face.blink` at 0 until the owner's yes on its pair
 film (decision 318); its second, the eyes that look at what the body attends to and make small moves, is built with
 `face.gaze` and `face.darts` at 0 until the owner's yes on its pair film (decision 320).
+F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
+before a blow seen coming, fright while it falls, effort while it gets up), is built with `face.react` at 0 until the
+owner's yes on its pair films (decision 321).
 
 ## 1. The owner's words
 
@@ -376,7 +379,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is built as `stern` (decision 317) and waits for the owner's yes | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
 | F11, the eyes alive | Step 1, the blink, built at 0 (decision 318); step 2, the gaze and the small moves, built at 0 (decision 320); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
-| F12, the face by the body's state | FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
+| F12, the face by the body's state | Built at 0 (decision 321). FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
 | F13, the hands of e2 and e5 | A palm at the mouth (L3's palm on the face is there) and a raised finger (the finger rig). The body's work, not the face's: placed by the owner when it comes | The expression with its gesture |
 | F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger | Decided then |
 
@@ -493,6 +496,32 @@ F11").**
   where the viewer first stands) sets `face.gaze` and `face.darts` to 1. Not in this step: a look away from the viewer
   now and then, the eyes of a body that lies or is afraid (F12's), the brows' part in a look up.
 
+**F12, the face by the body's state: built on 4 December 2026 with `face.react` at 0 (decision 321; `docs/testing.md`,
+"The face, F12").**
+
+- **What the face answers.** A hit of `face.pain_from_ns` (10 N*s) or more: the named expression `pain`, by the
+  impulse, from the share `face.pain_least` (0.4) to all of it at `face.pain_full_ns` (90), on the face within 0.08 s,
+  held `face.pain_hold_s` (1.2 s at all of it, half that at the least) and let go over `face.pain_fade_s` (1 s); the
+  eyes shut for `face.blow_shut_s` (0.25 s). A blow seen coming (the body's anticipation, a body that perceives): half
+  of pain with shut eyes, for `face.wince_s` (0.6 s) or until the blow lands and pain takes its place. Falling with no
+  pain on the face: `fright`. Getting up: `effort` by the share `face.effort` (0.7). Else nothing: calm.
+- **How.** `FSandboxFaceReact` (arithmetic, a unit test) is told of hits, changes of state and blows seen and says what
+  the emotion's layer and the blink's layer are to show; the component hears the body's events (`OnBodyEvent`, which
+  the body tells whoever listens), reads its perception's count of anticipations, and asks its own layers, each ask
+  with a share (`FSandboxFaceLayers::Ask`). The body knows nothing of its face; no hash moves.
+- **Two new named expressions**, first versions of mine, not after a photo: `fright` (the brows up and together, the
+  eyes wide, the mouth a little open) and `effort` (the brows down, the eyes narrowed, the lips pressed, the jaw
+  clenched), in `Specs/face/expressions.json`; `pain` is F6's.
+- **Measured** on scenario `face_reacts` (a hit of 30 N*s on the head, then one of 200 into the chest, a fall, a
+  get-up): pain 0.55 at the first hit with the eyes shut 0.24 s, calm 0.74 s after it; pain 1.0 at the second through
+  the fall, calm 1.2 s after; effort from the get-up's start to standing, 6.4 s. A guarded blow of a body that sees:
+  the wince 0.6 s. The body's hashes are the same with the face answering and without, in each.
+- **Open:** the owner's yes on `Saved\Films\f12_hit\pair.mp4` (the hit on the head) and the sheet of the faces
+  (`Saved\Films\f12_show\faces.png`) sets `face.react` to 1; the film of the fall and the get-up has the face too
+  small to judge, and a camera that keeps the head is not made yet; the looks of `fright` and `effort` are the owner's to take or
+  change. Not in this part: pain at the landing of a fall (the floor's blow is not told as a hit), fright shown in a
+  fall from a hard hit (pain has the face then), the lying body's face, a sound.
+
 **F6, built on 4 December 2026 (decision 312; `docs/testing.md`, "The face, F6").** `Specs/face/expressions.json`: layers in
 order (`emotion`, `blink`, `gaze`, `mouth`) and named expressions, each of one layer, as raw controls of the rig. The first set
 is thirteen stock poses of the rig to build the layer by; the expressions after the photos are F9's (the first, `stern`, since decision 317). `FSandboxFaceLayers`,
@@ -601,7 +630,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves), 321 (F12: what the face answers the body with, and how it hears it). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

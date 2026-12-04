@@ -24,9 +24,10 @@ public:
 	/**
 	 * An expression by its name takes its layer (a layer given with it has to be that one). "none" empties the layer named, or
 	 * every layer when none is named. From what the layer shows at NowS, over BlendS (0: at once). False with a reason for a
-	 * name or a layer that is not known; nothing changes then.
+	 * name or a layer that is not known; nothing changes then. Share: that much of the expression, 0 to 1 (F12: pain by a
+	 * hit's impulse).
 	 */
-	bool Ask(const FString& Name, const FString& Layer, double NowS, double BlendS, FString& OutError);
+	bool Ask(const FString& Name, const FString& Layer, double NowS, double BlendS, FString& OutError, double Share = 1.0);
 
 	/** Adds what the layers show at a time to the controls, each kept within 0 to 1. */
 	void AddTo(double TimeS, TArray<float>& InOutValues) const;

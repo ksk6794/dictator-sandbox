@@ -1,0 +1,71 @@
+{
+  "name": "face_reacts",
+  "description": "F12 of docs/face.md: a standing body struck on the head (30 N*s) and then felled by a blow into the chest (200 N*s), which gets up. With face.react over 0 (0 in the files until the owner's yes) the face answers: pain by the hit's impulse with the eyes shut for a moment, fright while it falls, effort while it gets up, calm again; metrics.json then lists the answers under face. The body is the same body either way.",
+  "duration_s": 40.0,
+  "end_when_standing_s": 3.0,
+  "seed": 11,
+  "map": "/Game/Generated/Maps/TestRoom",
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "face_controls": [
+      {
+        "time_s": 0.0,
+        "controls": {}
+      }
+    ],
+    "get_up": true
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "head",
+      "impulse_ns": 30,
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "t": 8.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 200,
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": true
+  }
+}

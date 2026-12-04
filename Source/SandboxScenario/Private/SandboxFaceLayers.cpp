@@ -67,7 +67,7 @@ void FSandboxFaceLayers::Turn(FLayer& Layer, const FString& Asked, const TArray<
 	Layer.Asked = Asked;
 }
 
-bool FSandboxFaceLayers::Ask(const FString& Name, const FString& Layer, double NowS, double BlendS, FString& OutError)
+bool FSandboxFaceLayers::Ask(const FString& Name, const FString& Layer, double NowS, double BlendS, FString& OutError, double Share)
 {
 	const FString Key = Name.ToLower();
 	const FString LayerKey = Layer.ToLower();
@@ -99,7 +99,17 @@ bool FSandboxFaceLayers::Ask(const FString& Name, const FString& Layer, double N
 		OutError = FString::Printf(TEXT("'%s' is an expression of the layer '%s', not of '%s'"), *Name, *Layers[Expression->Layer].Name, *Layer);
 		return false;
 	}
-	Turn(Layers[Expression->Layer], Key, Expression->Values, NowS, BlendS);
+	if (Share >= 1.0)
+	{
+		Turn(Layers[Expression->Layer], Key, Expression->Values, NowS, BlendS);
+		return true;
+	}
+	TArray<float> Part = Expression->Values;
+	for (float& Value : Part)
+	{
+		Value *= static_cast<float>(FMath::Max(Share, 0.0));
+	}
+	Turn(Layers[Expression->Layer], Key, Part, NowS, BlendS);
 	return true;
 }
 

@@ -175,6 +175,22 @@ struct FSandboxFaceTuning
 	double DartMinS = 0.0;
 	double DartMaxS = 0.0;
 	double DartDeg = 0.0;
+	/**
+	 * F12 (docs/face.md; FR-23): the face answers what happens to the body. React is the share of every answer (0: the face
+	 * listens to nothing). Pain at a hit from PainFromNs, with the share PainLeast, to all of it at PainFullNs, held PainHoldS at
+	 * all of it (half that at the least) and let go over PainFadeS; the eyes shut BlowShutS at such a hit; a blow seen coming
+	 * (the body's anticipation) is a wince with shut eyes for WinceS or until it lands; fright while the body falls; Effort is
+	 * the share of effort while it gets up. Shares, N*s, s.
+	 */
+	double React = 0.0;
+	double PainFromNs = 0.0;
+	double PainFullNs = 0.0;
+	double PainLeast = 0.0;
+	double PainHoldS = 0.0;
+	double PainFadeS = 0.0;
+	double BlowShutS = 0.0;
+	double WinceS = 0.0;
+	double Effort = 0.0;
 };
 
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */

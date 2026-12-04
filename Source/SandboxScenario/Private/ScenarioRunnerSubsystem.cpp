@@ -4517,9 +4517,27 @@ void UScenarioRunnerSubsystem::Finish()
 	const USandboxFaceRigComponent* PosedFace = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
 	const bool bFaceBlinks = PosedFace && PosedFace->GetLife().GetTuning().Blink > 0.0;
 	const bool bFaceEyes = PosedFace && PosedFace->GetLife().HasEyes();
-	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks || bFaceEyes)
+	const bool bFaceReacts = PosedFace && PosedFace->GetReact().IsOn();
+	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks || bFaceEyes || bFaceReacts)
 	{
 		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
+		if (bFaceReacts)
+		{
+			// F12: what the face answered the body with, in order.
+			TArray<TSharedPtr<FJsonValue>> ReactionsJson;
+			for (const USandboxFaceRigComponent::FReaction& Reaction : PosedFace->GetReactions())
+			{
+				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+				One->SetNumberField(TEXT("t"), Reaction.TimeS);
+				One->SetStringField(TEXT("name"), Reaction.Name);
+				One->SetStringField(TEXT("layer"), Reaction.Layer);
+				One->SetNumberField(TEXT("share"), Reaction.Share);
+				One->SetStringField(TEXT("why"), Reaction.Why);
+				One->SetBoolField(TEXT("taken"), Reaction.bTaken);
+				ReactionsJson.Add(MakeShared<FJsonValueObject>(One));
+			}
+			FaceJson->SetArrayField(TEXT("reactions"), ReactionsJson);
+		}
 		if (bFaceEyes)
 		{
 			// F11, step 2: what the eyes looked at, and their small moves.

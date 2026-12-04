@@ -141,7 +141,7 @@ namespace
 	}
 
 	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FSandboxFaceMapShares& OutShares, double& OutLidClose, double& OutBlendS,
-		FSandboxFaceLifeTuning& OutLife, FString& OutError)
+		FSandboxFaceLifeTuning& OutLife, FSandboxFaceReactTuning& OutReact, FString& OutError)
 	{
 		FSandboxParamStore& Params = FSandboxParamStore::Get();
 		FSandboxBodyTuning Tuning;
@@ -172,6 +172,15 @@ namespace
 		OutLife.DartMinS = Tuning.Face.DartMinS;
 		OutLife.DartMaxS = Tuning.Face.DartMaxS;
 		OutLife.DartDeg = Tuning.Face.DartDeg;
+		OutReact.React = Tuning.Face.React;
+		OutReact.PainFromNs = Tuning.Face.PainFromNs;
+		OutReact.PainFullNs = Tuning.Face.PainFullNs;
+		OutReact.PainLeast = Tuning.Face.PainLeast;
+		OutReact.PainHoldS = Tuning.Face.PainHoldS;
+		OutReact.PainFadeS = Tuning.Face.PainFadeS;
+		OutReact.BlowShutS = Tuning.Face.BlowShutS;
+		OutReact.WinceS = Tuning.Face.WinceS;
+		OutReact.Effort = Tuning.Face.Effort;
 		const TPair<const TCHAR*, double> Rest[] = {
 			{TEXT("CTRL_expressions_eyeLookUpL"), Tuning.Face.EyeLookUp}, {TEXT("CTRL_expressions_eyeLookUpR"), Tuning.Face.EyeLookUp},
 			{TEXT("CTRL_expressions_eyeWidenL"), Tuning.Face.EyeWiden}, {TEXT("CTRL_expressions_eyeWidenR"), Tuning.Face.EyeWiden}};
@@ -349,10 +358,11 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			double LidClose = 0.0;
 			double BlendS = 0.0;
 			FSandboxFaceLifeTuning Life;
+			FSandboxFaceReactTuning React;
 			TArray<FSandboxFaceCorrective> Correctives;
 			TArray<FString> ExpressionLayers;
 			TMap<FString, FSandboxFaceExpression> Expressions;
-			if (!AddFaceRest(Keys, MapShares, LidClose, BlendS, Life, OutError) ||
+			if (!AddFaceRest(Keys, MapShares, LidClose, BlendS, Life, React, OutError) ||
 				(LidClose > 0.0 && !LoadFaceCorrectives(*Attached, Correctives, OutError)) ||
 				!LoadFaceExpressions(ExpressionLayers, Expressions, OutError))
 			{
@@ -365,6 +375,7 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			Face->SetExpressions(ExpressionLayers, Expressions, BlendS);
 			// The face's own blinks by the run's seed; a session gives its characters its own seed after this (SetLifeSeed).
 			Face->SetLife(Life, Spec.Seed);
+			Face->SetReact(React);
 			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Keys, OutError))
 			{
 				return Fail();

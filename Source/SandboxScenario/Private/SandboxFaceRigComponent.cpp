@@ -396,6 +396,7 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	}
 	TArray<float> Values;
 	ControlsAt(TimeS, Values);
+	ReactToBody(TimeS);
 	Layers.AddTo(TimeS, Values);
 	// The face's own blink shuts what is left open of the lids.
 	const float Blink = static_cast<float>(Life.BlinkAt(TimeS));
@@ -518,6 +519,72 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	}
 	Gaze.On = bLooksAt ? LookWhat : NAME_None;
 	ApplyMaps();
+}
+
+void USandboxFaceRigComponent::HearBody(const FSandboxBodyEvent& Event)
+{
+	// The face's own time: what the body tells between two poses happened at the last one.
+	if (Event.Type == ESandboxBodyEventType::Hit)
+	{
+		React.TellHit(PosedTimeS, Event.ImpulseNs.Size());
+	}
+	else if (Event.Type == ESandboxBodyEventType::StateChanged)
+	{
+		const ESandboxFaceBodyState State = Event.State == ESandboxBodyState::Falling ? ESandboxFaceBodyState::Falling
+			: Event.State == ESandboxBodyState::Lying ? ESandboxFaceBodyState::Lying
+			: Event.State == ESandboxBodyState::GetUp ? ESandboxFaceBodyState::GettingUp : ESandboxFaceBodyState::Upright;
+		React.TellState(PosedTimeS, State);
+	}
+}
+
+void USandboxFaceRigComponent::ReactToBody(double TimeS)
+{
+	if (!React.IsOn())
+	{
+		return;
+	}
+	if (!Attention.IsValid() && GetOwner())
+	{
+		Attention = GetOwner()->FindComponentByClass<USandboxBodyController>();
+	}
+	if (!Attention.IsValid())
+	{
+		return;
+	}
+	if (!bHearsBody)
+	{
+		// The body tells whoever listens and does not know who hears: listening changes nothing of it.
+		if (USandboxBodyController* Teller = GetOwner()->FindComponentByClass<USandboxBodyController>())
+		{
+			Teller->OnBodyEvent.AddUObject(this, &USandboxFaceRigComponent::HearBody);
+		}
+		bHearsBody = true;
+		BlowsSeen = Attention->GetPerceptionView().Anticipations;
+	}
+	// A blow seen coming: the body's own anticipation began (a body that perceives).
+	const int32 Seen = Attention->GetPerceptionView().Anticipations;
+	if (Seen > BlowsSeen)
+	{
+		React.TellThreat(TimeS);
+	}
+	BlowsSeen = Seen;
+	TArray<FSandboxFaceReact::FAsk> Due;
+	React.Advance(TimeS, Due);
+	for (const FSandboxFaceReact::FAsk& Ask : Due)
+	{
+		FReaction& Reaction = Reactions.AddDefaulted_GetRef();
+		Reaction.TimeS = TimeS;
+		Reaction.Name = Ask.Name;
+		Reaction.Layer = Ask.Layer;
+		Reaction.Share = Ask.Share;
+		Reaction.Why = Ask.Why;
+		FString Reason;
+		Reaction.bTaken = Layers.Ask(Ask.Name, Ask.Layer, TimeS, Ask.BlendS, Reason, Ask.Share);
+		if (!Reaction.bTaken)
+		{
+			Reaction.Why += TEXT(" (refused: ") + Reason + TEXT(")");
+		}
+	}
 }
 
 void USandboxFaceRigComponent::LookWithEyes(double TimeS, TArray<float>& Values)

@@ -14388,3 +14388,42 @@ Five findings in the tools:
 And one that is none yet: no face tool gives `face.blink=0`, so a blink could fall on a picture once the blink is on.
 The stand gives it now unless the call's `-Tune` names `face.blink`; the lids' film and probe get it with the blink's
 switch-on.
+
+## The face, F12: the face by the body's state (4 December 2026, 18:31 to 18:48)
+
+Decision 321. Read before it: `docs/pitfalls.md`, measuring, runs and tests (measuring changes nothing: the face hears
+and reads; every run below is held to the hashes of the same run without it); the session, recordings and the headset
+(a reset makes a new face component, which listens to the new body).
+
+**The build.** `FSandboxFaceReact` with its test (`DictatorSandbox.Scenario.Face.ReactsToBody`: nothing without its
+share; a touch under the least is nothing; the least hit the least pain with shut eyes, half the hold, then calm over
+pain's fade; a harder hit while it hurts takes over and a lighter one changes nothing; fright in a fall, pain over it
+at a blow, effort in the get-up, calm standing; a wince that ends by itself or gives way to pain; half a share half of
+everything; the layers show an expression by a share), a share in `FSandboxFaceLayers::Ask`, nine tuning values, the
+component's `HearBody` and `ReactToBody`, the metrics, the named expressions `fright` and `effort`.
+
+| Run, each a sweep of the files and `face.react=1` | What the face answered, s of the run | The body's hashes |
+| --- | --- | --- |
+| `face_reacts`: 30 N*s on the head at 3 s, 200 into the chest at 8 s, a fall, a get-up | 3.00 pain 0.55 and the eyes shut, 3.24 open, 3.74 calm; 8.00 pain 1.0 and shut, 8.24 open, 9.19 calm; 11.73 effort 0.7, 18.13 calm | f550df6e, b9f469c9 both ways |
+| `guard_both_hit` with the face posed (a body that sees a fist come) | 3.22 half of pain and the eyes shut, why "blow seen"; 3.82 calm and open | 35adb1a5, 57bf6195, the suite's own |
+
+No fright in `face_reacts`: the blow that fells the body is pain for 1.2 s, and the body lies before that is over
+(decision 321 b). The fist of `guard_both_hit` lands as a hit the body tells of, under 10 N*s: no pain after the wince.
+
+**The looks**, on the stand (`Tools\face-match.ps1 -Controls`, the renders only): `pain` shows the teeth in a grimace
+with the eyes nearly shut; at 0.4 a mild wince; `fright` wide eyes under raised brows with the mouth a little open;
+`effort` first shut the eyes almost wholly (the squint 0.6 with the cheeks 0.5 under lowered brows) and was made with
+the squint 0.35, the cheeks 0.3 and the brows 0.7; rendered again at the shares the scenario gave (pain 0.55 and 1,
+fright, effort 0.7 and 1: `Saved\Films\f12_show\faces.png`), effort then has the eyes narrowed and open and the lips
+pressed.
+
+**The films.** `Saved\Films\f12_hit\pair.mp4` (3.3 s from 2.6 s of the run, the camera 170 cm in front): at the hit
+the right half grimaces with shut eyes while the head goes aside, the palm comes to the struck place in both, and two
+seconds on both faces are the same again. `Saved\Films\f12_fall\pair.mp4` (11.6 s from 7.6 s, from above in front):
+it shows where the answers fall in the motion and no more: the face is too small in it to judge, and the standing
+head is cut at the first frames. The faces of the fall and the get-up are judged on the stand's sheet above until a
+camera that keeps the head is made. The first cameras were wrong too (a close one lost the head at the hit, a low one
+cut the standing body) and both pairs were filmed again.
+
+**The checks.** Builds 34.8 s; 73 unit tests; the suite against `f1_before`: 331 with the same hashes, 0 changed, six
+face scenarios new; 336 of 337 in 122.5 s; the session's self-test 15 of 15.

@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "SandboxFaceLayers.h"
 #include "SandboxFaceLife.h"
+#include "SandboxFaceReact.h"
 #include "SandboxFaceRigComponent.generated.h"
 
 class FRigInstance;
@@ -13,6 +14,7 @@ class UMaterialInstanceDynamic;
 class USandboxBodyController;
 class USkeletalMesh;
 class USkeletalMeshComponent;
+struct FSandboxBodyEvent;
 struct FSharedRigRuntimeContext;
 
 /** One key of a face's expression over a scenario's time: the rig's raw controls (0 to 1) by name. */
@@ -179,6 +181,24 @@ public:
 	/** Another seed for the same life, from the face's time 0: a session's, told to a character as it is put into the world. */
 	void SetLifeSeed(int32 InSeed) { Life.Reset(InSeed, Life.GetTuning()); }
 	const FSandboxFaceLife& GetLife() const { return Life; }
+	/**
+	 * How the face answers what happens to the body (F12 of docs/face.md); before Init. With its share over 0 the face listens to
+	 * the body's events and to what its perception makes of a blow, and asks its own layers for pain, fright, a wince and
+	 * effort; the body is only heard and read.
+	 */
+	void SetReact(const FSandboxFaceReactTuning& InTuning) { React.Reset(InTuning); }
+	const FSandboxFaceReact& GetReact() const { return React; }
+	/** An answer of the face to the body, as it was asked of the layers. */
+	struct FReaction
+	{
+		double TimeS = 0.0;
+		FString Name;
+		FString Layer;
+		double Share = 0.0;
+		FString Why;
+		bool bTaken = false;
+	};
+	const TArray<FReaction>& GetReactions() const { return Reactions; }
 	/** F11, step 2: what the eyes looked at over the face's life, for a result file. */
 	struct FGazeTally
 	{
@@ -235,6 +255,9 @@ private:
 	 * is on (USandboxBodyController::GetLookPoint), with the eyes' small moves. Nothing with face.gaze and face.darts at 0.
 	 */
 	void LookWithEyes(double TimeS, TArray<float>& Values);
+	/** F12: what the body told since the last pose, as asks of the layers. */
+	void ReactToBody(double TimeS);
+	void HearBody(const FSandboxBodyEvent& Event);
 	/** The rig's maps into the skin's materials, for the pose just worked out; only with a share. */
 	void ApplyMaps();
 
@@ -310,6 +333,11 @@ private:
 	FVector LookThingSpace = FVector::ZeroVector;
 	FName LookWhat;
 	FGazeTally Gaze;
+	FSandboxFaceReact React;
+	TArray<FReaction> Reactions;
+	/** Whether the face listens to the body's events yet, and how many blows the body had seen coming at the last pose. */
+	bool bHearsBody = false;
+	int32 BlowsSeen = 0;
 	TArray<FAsk> Asks;
 	/** The time of the pose last worked out, since the face's first: where an ask's change begins. */
 	double PosedTimeS = 0.0;

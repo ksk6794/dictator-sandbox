@@ -402,6 +402,15 @@ namespace
 		Visitor(FString(TEXT("face.dart_min_s")), Tuning.Face.DartMinS);
 		Visitor(FString(TEXT("face.dart_max_s")), Tuning.Face.DartMaxS);
 		Visitor(FString(TEXT("face.dart_deg")), Tuning.Face.DartDeg);
+		Visitor(FString(TEXT("face.react")), Tuning.Face.React);
+		Visitor(FString(TEXT("face.pain_from_ns")), Tuning.Face.PainFromNs);
+		Visitor(FString(TEXT("face.pain_full_ns")), Tuning.Face.PainFullNs);
+		Visitor(FString(TEXT("face.pain_least")), Tuning.Face.PainLeast);
+		Visitor(FString(TEXT("face.pain_hold_s")), Tuning.Face.PainHoldS);
+		Visitor(FString(TEXT("face.pain_fade_s")), Tuning.Face.PainFadeS);
+		Visitor(FString(TEXT("face.blow_shut_s")), Tuning.Face.BlowShutS);
+		Visitor(FString(TEXT("face.wince_s")), Tuning.Face.WinceS);
+		Visitor(FString(TEXT("face.effort")), Tuning.Face.Effort);
 		Visitor(FString(TEXT("thresholds.flinch_impulse_ns")), Tuning.Thresholds.FlinchImpulseNs);
 		Visitor(FString(TEXT("thresholds.flinch_window_s")), Tuning.Thresholds.FlinchWindowS);
 		Visitor(FString(TEXT("thresholds.fall_pelvis_drop_cm")), Tuning.Thresholds.FallPelvisDropCm);
@@ -1638,7 +1647,16 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Face.Darts, 1.0, TEXT("face"), TEXT("darts"), OutError) ||
 		!CheckRange(Face.DartMinS, 60.0, TEXT("face"), TEXT("dart_min_s"), OutError) ||
 		!CheckRange(Face.DartMaxS, 60.0, TEXT("face"), TEXT("dart_max_s"), OutError) ||
-		!CheckRange(Face.DartDeg, 10.0, TEXT("face"), TEXT("dart_deg"), OutError))
+		!CheckRange(Face.DartDeg, 10.0, TEXT("face"), TEXT("dart_deg"), OutError) ||
+		!CheckRange(Face.React, 1.0, TEXT("face"), TEXT("react"), OutError) ||
+		!CheckRange(Face.PainFromNs, 1000.0, TEXT("face"), TEXT("pain_from_ns"), OutError) ||
+		!CheckRange(Face.PainFullNs, 1000.0, TEXT("face"), TEXT("pain_full_ns"), OutError) ||
+		!CheckRange(Face.PainLeast, 1.0, TEXT("face"), TEXT("pain_least"), OutError) ||
+		!CheckRange(Face.PainHoldS, 30.0, TEXT("face"), TEXT("pain_hold_s"), OutError) ||
+		!CheckRange(Face.PainFadeS, 30.0, TEXT("face"), TEXT("pain_fade_s"), OutError) ||
+		!CheckRange(Face.BlowShutS, 5.0, TEXT("face"), TEXT("blow_shut_s"), OutError) ||
+		!CheckRange(Face.WinceS, 5.0, TEXT("face"), TEXT("wince_s"), OutError) ||
+		!CheckRange(Face.Effort, 1.0, TEXT("face"), TEXT("effort"), OutError))
 	{
 		return false;
 	}
@@ -1651,6 +1669,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Face.DartMaxS < Face.DartMinS || Face.DartMinS < 0.05)
 	{
 		OutError = TEXT("face.dart_max_s must not be under face.dart_min_s, and face.dart_min_s must be 0.05 s or more");
+		return false;
+	}
+	if (Face.PainFullNs < Face.PainFromNs)
+	{
+		OutError = TEXT("face.pain_full_ns must not be under face.pain_from_ns");
 		return false;
 	}
 

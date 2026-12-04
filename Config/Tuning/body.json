@@ -387,7 +387,16 @@
     "darts": 0.0,
     "dart_min_s": 0.8,
     "dart_max_s": 3.0,
-    "dart_deg": 2.0
+    "dart_deg": 2.0,
+    "react": 0.0,
+    "pain_from_ns": 10.0,
+    "pain_full_ns": 90.0,
+    "pain_least": 0.4,
+    "pain_hold_s": 1.2,
+    "pain_fade_s": 1.0,
+    "blow_shut_s": 0.25,
+    "wince_s": 0.6,
+    "effort": 0.7
   },
   "thresholds": {
     "flinch_impulse_ns": 5,

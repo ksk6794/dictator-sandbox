@@ -78,6 +78,47 @@
         "CTRL_expressions_mouthLowerLipRollOutR": 0.12
       }
     },
+    "fright": {
+      "layer": "emotion",
+      "controls": {
+        "CTRL_expressions_browRaiseInL": 0.9,
+        "CTRL_expressions_browRaiseInR": 0.9,
+        "CTRL_expressions_browRaiseOuterL": 0.5,
+        "CTRL_expressions_browRaiseOuterR": 0.5,
+        "CTRL_expressions_browLateralL": 0.5,
+        "CTRL_expressions_browLateralR": 0.5,
+        "CTRL_expressions_eyeWidenL": 0.8,
+        "CTRL_expressions_eyeWidenR": 0.8,
+        "CTRL_expressions_jawOpen": 0.25,
+        "CTRL_expressions_mouthStretchL": 0.35,
+        "CTRL_expressions_mouthStretchR": 0.35,
+        "CTRL_expressions_mouthLowerLipDepressL": 0.3,
+        "CTRL_expressions_mouthLowerLipDepressR": 0.3
+      }
+    },
+    "effort": {
+      "layer": "emotion",
+      "controls": {
+        "CTRL_expressions_browDownL": 0.7,
+        "CTRL_expressions_browDownR": 0.7,
+        "CTRL_expressions_browLateralL": 0.6,
+        "CTRL_expressions_browLateralR": 0.6,
+        "CTRL_expressions_eyeSquintInnerL": 0.35,
+        "CTRL_expressions_eyeSquintInnerR": 0.35,
+        "CTRL_expressions_eyeCheekRaiseL": 0.3,
+        "CTRL_expressions_eyeCheekRaiseR": 0.3,
+        "CTRL_expressions_noseWrinkleL": 0.4,
+        "CTRL_expressions_noseWrinkleR": 0.4,
+        "CTRL_expressions_mouthStretchL": 0.3,
+        "CTRL_expressions_mouthStretchR": 0.3,
+        "CTRL_expressions_jawClenchL": 0.8,
+        "CTRL_expressions_jawClenchR": 0.8,
+        "CTRL_expressions_mouthPressUL": 0.6,
+        "CTRL_expressions_mouthPressUR": 0.6,
+        "CTRL_expressions_mouthPressDL": 0.6,
+        "CTRL_expressions_mouthPressDR": 0.6
+      }
+    },
     "shut": {
       "layer": "blink",
       "controls": {
