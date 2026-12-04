@@ -14576,3 +14576,8 @@ Put after F10: the teeth and the mouth's inside decide this expression, and they
 and 0.7; the first with the eyes aside. The third has the photo's lines across the whole forehead; the widened eyes
 look startled. Taken: the third with the upper lids at 0.3, as `brows_high`, rendered by its name. The face's eight
 scenarios pass and the 73 unit tests.
+
+## The face, F9: `brows_high` taken by the owner (4 December 2026, 20:24)
+
+Decision 331. The owner was shown the sheet of today's rest beside `brows_high` and told that e5 waits for F10:
+taken. Nothing in the files changes. F9 has `stern`, `scowl`, `soft_smile` and `brows_high` taken; e5 is left.
