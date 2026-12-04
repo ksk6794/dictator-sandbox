@@ -14527,3 +14527,8 @@ their own runs beside the blink's and the eyes', each unless the call names it.
   a pair film of two halves that are to differ in something else alone gives `face.react=0` to both.
 - **Not shown to the owner:** fright in motion (no scenario shows it: a fall from a push without a hit that hurts
   would), the wince before a blow seen, and the faces of the fall and the get-up in a film that keeps the head.
+
+## The face, F9: `scowl` taken by the owner (4 December 2026, 20:05)
+
+Decision 327. The owner was shown the sheet of today's rest beside `scowl` and told where it is short of the photo
+(the brows' inner ends, the furrows between them): taken. Nothing in the files changes.
