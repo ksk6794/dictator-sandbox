@@ -145,7 +145,7 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   recording, not both.
 - `"seed"` (R10, step 2; top level, a whole number, 0 when left out): what the body's choices draw from (`FSandboxChance`,
   a stream per purpose). 0 draws nothing and every choice takes its fixed answer; the struggle draws (`behaviour.struggle`,
-  1 in the files since decision 72). `control.chance` has the seed and every draw (`draw_count`); `chance_seed_told` has `stand_npc`'s hashes.
+  1 in the files since decision 72). `control.chance` has the seed and every draw (`draw_count`); `chance_seed_told` draws the idle life's first pauses (`life.idle_look`, `life.idle_shift`), and its hashes are no longer `stand_npc`'s.
   The stand (`Tools\getup-stand.ps1`) hands its `-Seed` to every trial; a session takes a seed from its own counter
   (`Saved\Play\session_seed.txt`) and writes it into the scenario that replays its recording.
 - A command to the body (R10, step 8 in part) is a `console` event, `Sandbox.Command get_up` or `stop`, answered with

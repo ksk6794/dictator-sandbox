@@ -14765,3 +14765,27 @@ moves flips six to fourteen nominal runs. From here on a scenario counts as made
 Films of two halves, the levelling with the damping against the body as it is: `Saved\Films\a10_f2_head_front`,
 `a10_f2_head_side`, `a10_f2_second_blow`, `a10_f2_chest_120` (`pair.mp4`). Not tried: a neck that stiffens only at large
 angles and only on its feet (a reflex), which would leave the lying body's neck alone.
+
+## Audit 10, fix 3: a standing body looks about and shifts its weight (`life.idle_look`, `life.idle_shift`) (5 December 2026, 23:58 to 00:05)
+
+Decision 343, theme T5. Built at 0 with the commit before (339 hashes those of `a10_f1` with every new switch at 0), then
+switched on. `life_idle_stands` (40 s): five looks and three shifts without a seed, four and three with seeds 5 and 9, at
+other moments and to other sides; no step; at the first trial's 2.5 cm the pelvis moved over 3.8 cm from side to side for
+0.5 (the head 6.1 for 1.5).
+`measure_stand`: the sway has no period any more (correlation 0 for 0.99 at 7.6 s; C22), the centre of mass's spread to a
+side 1.18 cm, the pressure's 3.7 cm.
+
+With it on: the suite with the long scenarios had 297 hashes the same as `a10_f1` and 42 changed (the scenarios in which a
+body stands calm for 8 s or more), and six scenarios whose limits were a statue's: `stand_npc`, `viewer_path_measured`,
+`chance_seed_told` and `stand_npc_10min` (the head turns at up to 1.6 rad/s: `max_settled_angular_speed_rads` 2.0 for 0.3),
+`stand_npc_10min` also by its drift (2.5 cm; 3.5 for 1.9) and **its assist's mean share, 2.0 percent of the weight for
+under 0.93** (0.025: the shift is laid on the assist's anchors, and the body stands leaned most of the time), `measure_cop`
+(the mean pressure 0.6 cm to a side; 1.5 for 0.1), `chance_seed_told` (two draws at seed 5; 1 to 8 for 0) and
+`measure_stand` (it asked for the loop's period; it asks for none now). The seven run again with the new limits: all pass.
+The tables under the label `a10_f3`: the push matrix passes, the knockdowns 8 of 8, the stand on three seeds 148 of 150
+with 145 at the first attempt, the grabs 93 of 93, the compliance table; the kick table as before the night. Each of them
+the same figures as after fix 1: their bodies are struck before they are settled.
+
+The film of two halves, forty seconds of `stand_npc`: `Saved\Films\a10_f3_idle\pair.mp4`. In stills the turned head and the
+lean are small; they read in the video. Not done: the fingers, a hand that scratches or adjusts, a step in place. Not
+measured: a session with `-Perception` (the gaze is steered there and the looks about do not come), the headset.
