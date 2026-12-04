@@ -19,7 +19,8 @@ sheet and the pair film, 4 December 2026 (decision 319). F8 is built: the stand 
 changes no look. F9 is begun: `stern`, the expression after e3, is built as a named expression and waits for the
 owner's yes on its sheet (decision 317); e4 is next, after that yes and the one on F7's wrinkle maps, which e4 needs.
 F10's teeth are measured. F11's first step, the blink, is built with `face.blink` at 0 until the owner's yes on its pair
-film (decision 318); the gaze and the eyes' small moves are F11's next steps.
+film (decision 318); its second, the eyes that look at what the body attends to and make small moves, is built with
+`face.gaze` and `face.darts` at 0 until the owner's yes on its pair film (decision 320).
 
 ## 1. The owner's words
 
@@ -374,7 +375,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is built as `stern` (decision 317) and waits for the owner's yes | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
-| F11, the eyes alive | Step 1, the blink, built at 0 (decision 318). A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
+| F11, the eyes alive | Step 1, the blink, built at 0 (decision 318); step 2, the gaze and the small moves, built at 0 (decision 320); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
 | F12, the face by the body's state | FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
 | F13, the hands of e2 and e5 | A palm at the mouth (L3's palm on the face is there) and a raised finger (the finger rig). The body's work, not the face's: placed by the owner when it comes | The expression with its gesture |
 | F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger | Decided then |
@@ -463,6 +464,34 @@ F11").**
 - **Open:** the owner's yes on `Saved\Films\f11_blink\pair.mp4` (12 s, today beside the face that blinks) sets
   `face.blink` to 1. Not in this step: the gaze on the viewer or a threat, the eyes' small moves, the lids following
   the gaze, a blink at a blow (F12).
+
+**F11, step 2: the eyes look, built on 4 December 2026 with `face.gaze` and `face.darts` at 0 (decision 320;
+`docs/testing.md`, "The face, F11").**
+
+- **What the eyes look at.** The point the body's attention is on, asked of the body's controller, which is only read
+  (`USandboxBodyController::GetLookPoint`): where its neck is turned to a point (a threat, a hold, a thing that moves,
+  who struck, the viewer a lying body watches; a body that perceives, a session with `-Perception`), else the viewer
+  told whose head is within `face.gaze_viewer_cm` (300 cm) of the body's head: a viewer is told in every session and
+  by a scenario's `viewer` event, whether the body perceives or not. With neither the eyes stay where the pose has
+  them, the rest's look up.
+- **How they turn.** At `face.gaze_speed_dps` (400 deg/s: a jump of two or three frames, as a person's), no further
+  from straight ahead than `face.gaze_max_yaw_deg` and `face.gaze_max_pitch_deg` (30 and 20: beyond that it is the
+  head's to turn), and each eye toward the nose by what a near thing needs (2.3 degrees at 70 cm). The look goes into
+  the rig's eight look controls by the rig's own ranges, measured: 30 degrees up, 40 down, 42.6 away from the nose,
+  37.5 toward it, each linear.
+- **The small moves** (`face.darts`): every `face.dart_min_s` to `face.dart_max_s` (0.8 to 3 s), drawn by the run's
+  seed from the face's own chance (the purpose `Dart`), the eyes shift by up to `face.dart_deg` (2 degrees) to a side
+  and half of it up or down, on a thing or on nothing. Seed 0: none.
+- **The lids follow the look by the rig itself**, measured: with the eyes 40 degrees down the opening is 4.1 mm
+  instead of 7.1 and its middle 5.8 mm lower; 30 degrees up, 7.7 mm and 2.5 mm higher. Nothing of ours is added.
+- **Measured** on scenario `face_gaze` (a viewer 70 cm before the face, to a side and past it, up, down, far to the
+  left): the posed eyes point 0.07 degrees from the viewer in the mean while it is within the bounds, 0.79 with the
+  small moves, eight of those in 17 s; with a neck that follows a hand (the scenario of N5 with the face posed), the
+  head is 9.4 degrees off the hand in the mean and the eyes 0.12. The body's hashes are the same with the eyes and
+  without, in each.
+- **Open:** the owner's yes on `Saved\Films\f11_gaze\pair.mp4` (17 s: today beside the eyes that look; the camera is
+  where the viewer first stands) sets `face.gaze` and `face.darts` to 1. Not in this step: a look away from the viewer
+  now and then, the eyes of a body that lies or is afraid (F12's), the brows' part in a look up.
 
 **F6, built on 4 December 2026 (decision 312; `docs/testing.md`, "The face, F6").** `Specs/face/expressions.json`: layers in
 order (`emotion`, `blink`, `gaze`, `mouth`) and named expressions, each of one layer, as raw controls of the rig. The first set
@@ -572,7 +601,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

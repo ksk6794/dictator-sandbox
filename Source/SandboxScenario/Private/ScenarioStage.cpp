@@ -163,6 +163,15 @@ namespace
 		OutLife.BlinkCloseS = Tuning.Face.BlinkCloseS;
 		OutLife.BlinkHoldS = Tuning.Face.BlinkHoldS;
 		OutLife.BlinkOpenS = Tuning.Face.BlinkOpenS;
+		OutLife.Gaze = Tuning.Face.Gaze;
+		OutLife.GazeSpeedDps = Tuning.Face.GazeSpeedDps;
+		OutLife.GazeMaxYawDeg = Tuning.Face.GazeMaxYawDeg;
+		OutLife.GazeMaxPitchDeg = Tuning.Face.GazeMaxPitchDeg;
+		OutLife.GazeViewerCm = Tuning.Face.GazeViewerCm;
+		OutLife.Darts = Tuning.Face.Darts;
+		OutLife.DartMinS = Tuning.Face.DartMinS;
+		OutLife.DartMaxS = Tuning.Face.DartMaxS;
+		OutLife.DartDeg = Tuning.Face.DartDeg;
 		const TPair<const TCHAR*, double> Rest[] = {
 			{TEXT("CTRL_expressions_eyeLookUpL"), Tuning.Face.EyeLookUp}, {TEXT("CTRL_expressions_eyeLookUpR"), Tuning.Face.EyeLookUp},
 			{TEXT("CTRL_expressions_eyeWidenL"), Tuning.Face.EyeWiden}, {TEXT("CTRL_expressions_eyeWidenR"), Tuning.Face.EyeWiden}};

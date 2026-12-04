@@ -11897,6 +11897,8 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 	if (Target || Held)
 	{
 		GazeGoalToward(TargetCm, GoalYawDeg, GoalPitchDeg);
+		GazePointCm = TargetCm;
+		GazePointAtS = ElapsedS;
 		const double ErrorDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Facing | (TargetCm - Eye).GetSafeNormal(), -1.0, 1.0)));
 		++PerceptionView.GazeFrames;
 		PerceptionView.GazeErrorSumDeg += ErrorDeg;
@@ -13483,8 +13485,43 @@ void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& Poi
 	double GoalYawDeg = 0.0;
 	double GoalPitchDeg = 0.0;
 	GazeGoalToward(PointCm, GoalYawDeg, GoalPitchDeg);
+	GazePointCm = PointCm;
+	GazePointAtS = ElapsedS;
 	StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
 		FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
+}
+
+bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FName& OutWhat) const
+{
+	// Fixed: the face may be posed before the controller's tick of a frame or after it, so a turn of the neck two frames of
+	// 1/90 s old and a little is still this moment's.
+	constexpr double LookFreshS = 0.03;
+	static const FName GazeName(TEXT("gaze"));
+	static const FName ViewerName(TEXT("viewer"));
+	if (GazePointAtS >= 0.0 && ElapsedS - GazePointAtS <= LookFreshS)
+	{
+		OutCm = GazePointCm;
+		OutWhat = GazeName;
+		return true;
+	}
+	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
+	if (!Head)
+	{
+		return false;
+	}
+	const FVector Eye = Head->GetCOMPosition();
+	double BestCm = -1.0;
+	for (const FSandboxSeen& Thing : Seen)
+	{
+		const double DistanceCm = FVector::Dist(Thing.LocationCm, Eye);
+		if (Thing.Kind == ESandboxSeenKind::Viewer && DistanceCm <= MaxViewerCm && (BestCm < 0.0 || DistanceCm < BestCm))
+		{
+			BestCm = DistanceCm;
+			OutCm = Thing.LocationCm;
+		}
+	}
+	OutWhat = ViewerName;
+	return BestCm >= 0.0;
 }
 
 void USandboxBodyController::GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const

@@ -4516,9 +4516,24 @@ void UScenarioRunnerSubsystem::Finish()
 	// The face's probe, only in a run that asked for one, and the asks for named expressions, only in a run that made any.
 	const USandboxFaceRigComponent* PosedFace = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
 	const bool bFaceBlinks = PosedFace && PosedFace->GetLife().GetTuning().Blink > 0.0;
-	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks)
+	const bool bFaceEyes = PosedFace && PosedFace->GetLife().HasEyes();
+	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks || bFaceEyes)
 	{
 		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
+		if (bFaceEyes)
+		{
+			// F11, step 2: what the eyes looked at, and their small moves.
+			const USandboxFaceRigComponent::FGazeTally& Eyes = PosedFace->GetGaze();
+			const TSharedRef<FJsonObject> EyesJson = MakeShared<FJsonObject>();
+			EyesJson->SetNumberField(TEXT("frames"), Eyes.Frames);
+			EyesJson->SetNumberField(TEXT("at_bound_frames"), Eyes.AtBoundFrames);
+			const int32 Within = Eyes.Frames - Eyes.AtBoundFrames;
+			EyesJson->SetNumberField(TEXT("error_mean_deg"), Within > 0 ? Eyes.ErrorSumDeg / Within : 0.0);
+			EyesJson->SetNumberField(TEXT("error_max_deg"), Eyes.ErrorMaxDeg);
+			EyesJson->SetNumberField(TEXT("darts"), PosedFace->GetLife().GetDarts());
+			EyesJson->SetStringField(TEXT("on_at_end"), Eyes.On.IsNone() ? TEXT("nothing") : Eyes.On.ToString());
+			FaceJson->SetObjectField(TEXT("eyes"), EyesJson);
+		}
 		if (bFaceBlinks)
 		{
 			// F11: the face's own blinks, by the seed its pauses were drawn with.

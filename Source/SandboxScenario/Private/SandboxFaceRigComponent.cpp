@@ -11,6 +11,7 @@
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "RigInstance.h"
 #include "RigLogic.h"
+#include "SandboxBodyController.h"
 #include "SandboxCore.h"
 #include "SharedRigRuntimeContext.h"
 #include "UObject/UObjectIterator.h"
@@ -19,6 +20,13 @@ namespace
 {
 	// RigLogic's joint outputs: translation (3), rotation as a quaternion (4), scale (3), as FAnimNode_RigLogic reads them.
 	constexpr int32 AttrsPerJoint = 10;
+	// Fixed, the MetaHuman rig's own: how far a look control at 1 turns an eye, degrees: up, down, away from the nose and toward
+	// it. Measured on the posed face by the probe on 4 December 2026 (docs/testing.md, "The face, F11"); each is linear in its
+	// control. Another rig would need its own.
+	constexpr double EyeUpDeg = 30.0;
+	constexpr double EyeDownDeg = 40.0;
+	constexpr double EyeOutDeg = 42.6;
+	constexpr double EyeInDeg = 37.5;
 
 	FString CurveName(const FString& Control)
 	{
@@ -210,6 +218,43 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 	Instance = new FRigInstance(Rig->RigLogic.Get());
 	Instance->SetLOD(0);
 
+	// The eyes' look (F11, step 2): its eight controls, and each eye's frame at a look straight ahead relative to the nearest
+	// bone above it that the body has.
+	const TCHAR* const LookNames[2][4] = {
+		{TEXT("CTRL_expressions_eyeLookUpL"), TEXT("CTRL_expressions_eyeLookDownL"), TEXT("CTRL_expressions_eyeLookLeftL"),
+			TEXT("CTRL_expressions_eyeLookRightL")},
+		{TEXT("CTRL_expressions_eyeLookUpR"), TEXT("CTRL_expressions_eyeLookDownR"), TEXT("CTRL_expressions_eyeLookLeftR"),
+			TEXT("CTRL_expressions_eyeLookRightR")}};
+	const TCHAR* const EyeNames[2] = {TEXT("FACIAL_L_Eye"), TEXT("FACIAL_R_Eye")};
+	const TArrayView<const float> NeutralJoints = Rig->RigLogic->GetNeutralJointValues();
+	bEyesFound = true;
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		for (int32 Way = 0; Way < 4; ++Way)
+		{
+			const int32* Index = ControlIndex.Find(LookNames[Eye][Way]);
+			LookControls[Eye][Way] = Index ? *Index : INDEX_NONE;
+			bEyesFound = bEyesFound && Index != nullptr;
+		}
+		EyeBone[Eye] = FaceBones.FindBoneIndex(EyeNames[Eye]);
+		EyeZero[Eye] = FTransform::Identity;
+		int32 Bone = EyeBone[Eye];
+		while (Bone != INDEX_NONE && BodyBone[Bone] == INDEX_NONE)
+		{
+			FTransform Neutral = FaceBones.GetRefBonePose()[Bone];
+			if (RigJoint[Bone] != INDEX_NONE && (RigJoint[Bone] + 1) * AttrsPerJoint <= NeutralJoints.Num())
+			{
+				const float* N = NeutralJoints.GetData() + RigJoint[Bone] * AttrsPerJoint;
+				Neutral = FTransform(FQuat(N[3], N[4], N[5], N[6]), FVector(N[0], N[1], N[2]));
+			}
+			EyeZero[Eye] = EyeZero[Eye] * Neutral;
+			Bone = FaceBones.GetParentIndex(Bone);
+		}
+		EyeAnchor[Eye] = Bone;
+		bEyesFound = bEyesFound && EyeBone[Eye] != INDEX_NONE && Bone != INDEX_NONE;
+	}
+	Gaze = FGazeTally();
+
 	// The correctives by the rig's own indices. Nothing is kept with no share: the pose is then the rig's to the bit.
 	ResolvedCorrectives.Reset();
 	for (const FSandboxFaceCorrective& Corrective : Correctives)
@@ -364,6 +409,7 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 			}
 		}
 	}
+	LookWithEyes(TimeS, Values);
 	PosedTimeS = TimeS;
 	TArrayView<float> Raw = Instance->GetRawControlValues();
 	for (int32 Index = 0; Index < Raw.Num() && Index < Values.Num(); ++Index)
@@ -449,7 +495,100 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 		}
 		Space[Bone] = Local[Bone] * ParentSpace;
 	}
+	// What the eyes look at, as the posed eyes have it: how far each points from the way to the thing.
+	if (bLooksAt)
+	{
+		double ErrorDeg = 0.0;
+		for (int32 Eye = 0; Eye < 2; ++Eye)
+		{
+			const FTransform& Posed = Space[EyeBone[Eye]];
+			const FVector Way = (LookThingSpace - Posed.GetLocation()).GetSafeNormal();
+			ErrorDeg += 0.5 * FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Posed.GetUnitAxis(EAxis::Z) | Way, -1.0, 1.0)));
+		}
+		++Gaze.Frames;
+		if (bLookAtBound)
+		{
+			++Gaze.AtBoundFrames;
+		}
+		else
+		{
+			Gaze.ErrorSumDeg += ErrorDeg;
+			Gaze.ErrorMaxDeg = FMath::Max(Gaze.ErrorMaxDeg, ErrorDeg);
+		}
+	}
+	Gaze.On = bLooksAt ? LookWhat : NAME_None;
 	ApplyMaps();
+}
+
+void USandboxFaceRigComponent::LookWithEyes(double TimeS, TArray<float>& Values)
+{
+	bLooksAt = false;
+	bLookAtBound = false;
+	if (!Life.HasEyes() || !bEyesFound)
+	{
+		return;
+	}
+	const TArray<FTransform>& BodySpace = Body->GetComponentSpaceTransforms();
+	FTransform EyeFrame[2];
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		if (!BodySpace.IsValidIndex(BodyBone[EyeAnchor[Eye]]))
+		{
+			return;
+		}
+		EyeFrame[Eye] = EyeZero[Eye] * BodySpace[BodyBone[EyeAnchor[Eye]]];
+	}
+	const auto Value = [&Values](int32 Control) { return Values.IsValidIndex(Control) ? static_cast<double>(Values[Control]) : 0.0; };
+	// Where the pose has the eyes without this: the left eye's controls say it for both.
+	FSandboxEyeLook Base;
+	Base.PitchDeg = Value(LookControls[0][0]) * EyeUpDeg - Value(LookControls[0][1]) * EyeDownDeg;
+	Base.YawDeg = Value(LookControls[0][2]) * EyeOutDeg - Value(LookControls[0][3]) * EyeInDeg;
+	const FSandboxFaceLifeTuning& Tuning = Life.GetTuning();
+	FSandboxEyeLook Target;
+	if (Tuning.Gaze > 0.0)
+	{
+		if (!Attention.IsValid() && GetOwner())
+		{
+			Attention = GetOwner()->FindComponentByClass<USandboxBodyController>();
+		}
+		FVector PointCm = FVector::ZeroVector;
+		if (Attention.IsValid() && Attention->GetLookPoint(Tuning.GazeViewerCm, PointCm, LookWhat))
+		{
+			LookThingSpace = Body->GetComponentTransform().InverseTransformPosition(PointCm);
+			// Seen from between the eyes, in an eye's frame at a look straight ahead: z the look, x the person's left, y down.
+			const FVector Way = 0.5 * (EyeFrame[0].InverseTransformPosition(LookThingSpace) + EyeFrame[1].InverseTransformPosition(LookThingSpace));
+			// Fixed: a thing level with the eyes or behind them is not looked at; a centimetre before them is "in front".
+			constexpr double InFrontCm = 1.0;
+			if (Way.Z > InFrontCm)
+			{
+				bLooksAt = true;
+				Target.YawDeg = FMath::RadiansToDegrees(FMath::Atan2(Way.X, Way.Z));
+				Target.PitchDeg = FMath::RadiansToDegrees(FMath::Atan2(-Way.Y, FVector2D(Way.X, Way.Z).Size()));
+				// Each eye turns toward the nose by the angle half the eyes' distance is seen under from the thing.
+				Target.VergeDeg = FMath::RadiansToDegrees(FMath::Atan2(0.5 * FVector::Dist(EyeFrame[0].GetLocation(), EyeFrame[1].GetLocation()), Way.Size()));
+				bLookAtBound = FMath::Abs(Target.YawDeg) > Tuning.GazeMaxYawDeg || FMath::Abs(Target.PitchDeg) > Tuning.GazeMaxPitchDeg;
+			}
+		}
+	}
+	const FSandboxEyeLook Look = Life.LookAt(TimeS, Base, bLooksAt, Target);
+	const auto Set = [&Values](int32 Control, double To)
+	{
+		if (Values.IsValidIndex(Control))
+		{
+			Values[Control] = static_cast<float>(FMath::Clamp(To, 0.0, 1.0));
+		}
+	};
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		// The left eye is on the person's left: toward the nose it turns to the right, the right eye to the left.
+		const double YawDeg = Look.YawDeg + (Eye == 0 ? -Look.VergeDeg : Look.VergeDeg);
+		const double LeftDeg = Eye == 0 ? EyeOutDeg : EyeInDeg;
+		const double RightDeg = Eye == 0 ? EyeInDeg : EyeOutDeg;
+		Set(LookControls[Eye][0], Look.PitchDeg > 0.0 ? Look.PitchDeg / EyeUpDeg : 0.0);
+		Set(LookControls[Eye][1], Look.PitchDeg < 0.0 ? -Look.PitchDeg / EyeDownDeg : 0.0);
+		Set(LookControls[Eye][2], YawDeg > 0.0 ? YawDeg / LeftDeg : 0.0);
+		Set(LookControls[Eye][3], YawDeg < 0.0 ? -YawDeg / RightDeg : 0.0);
+	}
 }
 
 void USandboxFaceRigComponent::ApplyMaps()

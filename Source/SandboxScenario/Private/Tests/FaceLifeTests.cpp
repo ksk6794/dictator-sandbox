@@ -94,4 +94,107 @@ bool FFaceLifeBlinkTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFaceLifeLooksTest, "DictatorSandbox.Scenario.Face.LifeLooks", FaceLifeTestFlags)
+
+bool FSandboxFaceLifeLooksTest::RunTest(const FString& Parameters)
+{
+	FSandboxFaceLifeTuning Tuning = BlinkTuning(0.0);
+	Tuning.Gaze = 1.0;
+	Tuning.GazeSpeedDps = 400.0;
+	Tuning.GazeMaxYawDeg = 30.0;
+	Tuning.GazeMaxPitchDeg = 20.0;
+	Tuning.DartMinS = 0.8;
+	Tuning.DartMaxS = 3.0;
+	Tuning.DartDeg = 2.0;
+	FSandboxEyeLook Base;
+	Base.PitchDeg = 4.0;
+	FSandboxEyeLook Thing;
+	Thing.YawDeg = 20.0;
+	Thing.PitchDeg = -8.0;
+	Thing.VergeDeg = 2.0;
+
+	FSandboxFaceLife Life;
+	Life.Reset(5, Tuning);
+	TestTrue(TEXT("the eyes do something"), Life.HasEyes());
+	FSandboxEyeLook Look = Life.LookAt(0.0, Base, true, Thing);
+	TestEqual(TEXT("the first time asked the eyes are where the pose has them"), Look.PitchDeg, 4.0, 1.0e-9);
+	TestEqual(TEXT("and not turned"), Look.YawDeg, 0.0, 1.0e-9);
+	Look = Life.LookAt(1.0 / 90.0, Base, true, Thing);
+	const double Gone = FVector(Look.YawDeg, Look.PitchDeg - 4.0, Look.VergeDeg).Size();
+	TestEqual(TEXT("a frame later they have gone a frame of their speed"), Gone, 400.0 / 90.0, 1.0e-6);
+	TestTrue(TEXT("toward the thing"), Look.YawDeg > 0.0 && Look.PitchDeg < 4.0 && Look.VergeDeg > 0.0);
+	TestEqual(TEXT("a time before the last gives what that one gave"), Life.LookAt(0.0, Base, true, Thing).YawDeg, Look.YawDeg, 1.0e-12);
+	Look = Life.LookAt(0.2, Base, true, Thing);
+	TestEqual(TEXT("then they are on it"), Look.YawDeg, 20.0, 1.0e-9);
+	TestEqual(TEXT("down to it"), Look.PitchDeg, -8.0, 1.0e-9);
+	TestEqual(TEXT("and turned in for it"), Look.VergeDeg, 2.0, 1.0e-9);
+	Thing.YawDeg = -70.0;
+	Thing.PitchDeg = 50.0;
+	Look = Life.LookAt(1.0, Base, true, Thing);
+	TestEqual(TEXT("a thing far to the side is looked at from the bound"), Look.YawDeg, -30.0, 1.0e-9);
+	TestEqual(TEXT("and one far up"), Look.PitchDeg, 20.0, 1.0e-9);
+	Look = Life.LookAt(2.0, Base, false, Thing);
+	TestEqual(TEXT("with nothing to look at they are back where the pose has them"), Look.YawDeg, 0.0, 1.0e-9);
+	TestEqual(TEXT("up as the pose"), Look.PitchDeg, 4.0, 1.0e-9);
+	TestEqual(TEXT("and parallel"), Look.VergeDeg, 0.0, 1.0e-9);
+	TestEqual(TEXT("no small move without their share"), Life.GetDarts(), 0);
+
+	Tuning.Gaze = 0.5;
+	Thing.YawDeg = 20.0;
+	Thing.PitchDeg = 4.0;
+	FSandboxFaceLife Half;
+	Half.Reset(5, Tuning);
+	Half.LookAt(0.0, Base, true, Thing);
+	TestEqual(TEXT("half a share goes half the way"), Half.LookAt(1.0, Base, true, Thing).YawDeg, 10.0, 1.0e-9);
+
+	// The small moves: by the seed, within their size, at their pauses; none with seed 0.
+	Tuning.Gaze = 0.0;
+	Tuning.Darts = 1.0;
+	const auto Wander = [&Tuning, &Base](int32 Seed, double& OutFurthestYaw, double& OutFurthestPitch, TArray<double>& OutYaws)
+	{
+		FSandboxFaceLife Eyes;
+		Eyes.Reset(Seed, Tuning);
+		OutFurthestYaw = 0.0;
+		OutFurthestPitch = 0.0;
+		for (int32 Frame = 0; Frame <= 90 * 60; ++Frame)
+		{
+			const FSandboxEyeLook At = Eyes.LookAt(Frame / 90.0, Base, false, FSandboxEyeLook());
+			OutFurthestYaw = FMath::Max(OutFurthestYaw, FMath::Abs(At.YawDeg));
+			OutFurthestPitch = FMath::Max(OutFurthestPitch, FMath::Abs(At.PitchDeg - 4.0));
+			if (Frame % 90 == 0)
+			{
+				OutYaws.Add(At.YawDeg);
+			}
+		}
+		return Eyes.GetDarts();
+	};
+	double Yaw = 0.0;
+	double Pitch = 0.0;
+	TArray<double> Still;
+	TestEqual(TEXT("seed 0 makes no small move"), Wander(0, Yaw, Pitch, Still), 0);
+	TestEqual(TEXT("and the eyes stay"), Yaw + Pitch, 0.0, 1.0e-12);
+	TArray<double> First;
+	const int32 Moves = Wander(7, Yaw, Pitch, First);
+	TestTrue(TEXT("a seed makes 20 to 75 small moves a minute"), Moves >= 20 && Moves <= 75);
+	TestTrue(TEXT("no further to a side than their size"), Yaw > 0.5 && Yaw <= 2.0 + 1.0e-9);
+	TestTrue(TEXT("and half of it up or down"), Pitch > 0.2 && Pitch <= 1.0 + 1.0e-9);
+	TArray<double> Again;
+	double YawAgain = 0.0;
+	TestEqual(TEXT("the same seed moves the same"), Wander(7, YawAgain, Pitch, Again), Moves);
+	TestTrue(TEXT("to the same places"), First == Again);
+	TArray<double> Other;
+	Wander(8, YawAgain, Pitch, Other);
+	TestTrue(TEXT("another seed to others"), First != Other);
+	FSandboxFaceLife Blinks;
+	Tuning.Blink = 1.0;
+	Blinks.Reset(7, Tuning);
+	for (int32 Frame = 0; Frame <= 90 * 60; ++Frame)
+	{
+		Blinks.LookAt(Frame / 90.0, Base, false, FSandboxEyeLook());
+		Blinks.BlinkAt(Frame / 90.0);
+	}
+	TestTrue(TEXT("the small moves draw nothing of the blinks': the same starts with them as without"), Blinks.GetBlinkStarts() == Starts(7, 1.0));
+	return true;
+}
+
 #endif

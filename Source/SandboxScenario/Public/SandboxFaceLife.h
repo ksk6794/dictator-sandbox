@@ -15,6 +15,31 @@ struct FSandboxFaceLifeTuning
 	double BlinkCloseS = 0.0;
 	double BlinkHoldS = 0.0;
 	double BlinkOpenS = 0.0;
+	/**
+	 * Step 2, the eyes look: the share by which they turn to a thing, how fast they turn (deg/s), and how far from straight ahead
+	 * to a side and up or down (deg); a viewer is looked at within GazeViewerCm of the head (the component asks the body).
+	 */
+	double Gaze = 0.0;
+	double GazeSpeedDps = 0.0;
+	double GazeMaxYawDeg = 0.0;
+	double GazeMaxPitchDeg = 0.0;
+	double GazeViewerCm = 0.0;
+	/** The eyes' small moves: their share, the pause between two (drawn between these, s) and how far to a side one goes (deg). */
+	double Darts = 0.0;
+	double DartMinS = 0.0;
+	double DartMaxS = 0.0;
+	double DartDeg = 0.0;
+};
+
+/**
+ * Where the eyes are turned from straight ahead of the face, degrees: to the person's left, up, and how far each eye is turned
+ * toward the nose for a thing that is near.
+ */
+struct FSandboxEyeLook
+{
+	double YawDeg = 0.0;
+	double PitchDeg = 0.0;
+	double VergeDeg = 0.0;
 };
 
 /**
@@ -35,6 +60,20 @@ public:
 	 */
 	double BlinkAt(double TimeS);
 
+	/** Whether the eyes do anything by themselves: without, LookAt is not to be asked and no look control is touched. */
+	bool HasEyes() const { return Tuning.Gaze > 0.0 || Tuning.Darts > 0.0; }
+
+	/**
+	 * Where the eyes are turned at a time (step 2). Base is where the pose has them without this (the rest, a key); with a target
+	 * they go to it by the gaze's share, no further than the gaze's bounds; a small move drawn by the seed is added (none with
+	 * seed 0); and they get there at the gaze's speed, in a straight line. The first time asked they are at Base. Times are asked
+	 * in order; a time before the last one asked gives what that one gave.
+	 */
+	FSandboxEyeLook LookAt(double TimeS, const FSandboxEyeLook& Base, bool bTarget, const FSandboxEyeLook& Target);
+
+	/** How many small moves the eyes have made. */
+	int32 GetDarts() const { return DartCount; }
+
 	/** When each blink so far began, s. */
 	const TArray<double>& GetBlinkStarts() const { return BlinkStarts; }
 	const FSandboxFaceLifeTuning& GetTuning() const { return Tuning; }
@@ -52,4 +91,15 @@ private:
 	double StartS = 0.0;
 	double LastTimeS = 0.0;
 	double LastValue = 0.0;
+
+	/** The pause before the next small move. */
+	double DartPause();
+	bool bLooked = false;
+	FSandboxEyeLook Look;
+	double LookTimeS = 0.0;
+	/** The small move in force, and when the next one comes. */
+	double DartYawDeg = 0.0;
+	double DartPitchDeg = 0.0;
+	double NextDartS = 0.0;
+	int32 DartCount = 0;
 };

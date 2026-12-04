@@ -25,6 +25,11 @@ public:
 		 * own object (FSandboxFaceLife), never by the body's: a face draws nothing of the body's.
 		 */
 		Blink,
+		/**
+		 * F11 of docs/face.md, step 2: the eyes' small moves, the pause before each and where it goes (face.dart_*). The face's own
+		 * object's, as the blink's.
+		 */
+		Dart,
 		Count
 	};
 

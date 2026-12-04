@@ -1,0 +1,127 @@
+{
+  "name": "face_gaze",
+  "description": "F11 of docs/face.md, step 2: a standing body with a viewer before its face: 70 cm in front of the eyes, then to its right and past it to its left at the eyes' height, up, down, back in front, and far to its left. With face.gaze over 0 (0 in the files until the owner's yes) the eyes follow the viewer and stop at their bounds, and with face.darts they make small moves by the scenario's seed; metrics.json then has what the eyes did under face. The body is the same body either way.",
+  "duration_s": 17.5,
+  "seed": 11,
+  "map": "/Game/Generated/Maps/TestRoom",
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "face_controls": [
+      {
+        "time_s": 0.0,
+        "controls": {}
+      }
+    ]
+  },
+  "events": [
+    {
+      "t": 0.5,
+      "type": "viewer",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            0,
+            70,
+            158
+          ]
+        },
+        {
+          "t": 2.0,
+          "location_cm": [
+            0,
+            70,
+            158
+          ]
+        },
+        {
+          "t": 4.5,
+          "location_cm": [
+            -40,
+            100,
+            158
+          ]
+        },
+        {
+          "t": 7.5,
+          "location_cm": [
+            40,
+            100,
+            158
+          ]
+        },
+        {
+          "t": 9.5,
+          "location_cm": [
+            0,
+            70,
+            175
+          ]
+        },
+        {
+          "t": 11.5,
+          "location_cm": [
+            0,
+            70,
+            140
+          ]
+        },
+        {
+          "t": 13.0,
+          "location_cm": [
+            0,
+            70,
+            158
+          ]
+        },
+        {
+          "t": 14.0,
+          "location_cm": [
+            0,
+            70,
+            158
+          ]
+        },
+        {
+          "t": 16.0,
+          "location_cm": [
+            80,
+            60,
+            158
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "state_sequence": "standing",
+    "hit_events": 0
+  }
+}

@@ -878,6 +878,13 @@ public:
 	 * character, cm; below 0 when none is told. Read only: it reads the bodies and what it was told.
 	 */
 	double NearestViewerCm() const;
+	/**
+	 * F11 of docs/face.md, for the eyes of the body's face: the point the body's attention is on. Where its neck was last turned to
+	 * a point, if that was within the last frames (a threat, a hold, a thing that moves, who struck, the viewer a lying body
+	 * watches: OutWhat "gaze"); else the viewer told whose head is nearest the body's head, within MaxViewerCm of it ("viewer").
+	 * False with neither. Read only: it reads the head's body and what the body was told.
+	 */
+	bool GetLookPoint(double MaxViewerCm, FVector& OutCm, FName& OutWhat) const;
 
 	/** Lets the clip's pose go: the target goes back to the state's pose within poses.blend_s. */
 	void ReleaseClipPose();
@@ -2327,6 +2334,9 @@ private:
 	double GazePitchDeg = 0.0;
 	double GazeYawRateDps = 0.0;
 	double GazePitchRateDps = 0.0;
+	/** The point the neck was last turned toward and when (below 0: never): kept for GetLookPoint, read by nothing of the body. */
+	FVector GazePointCm = FVector::ZeroVector;
+	double GazePointAtS = -1.0;
 	/** Moves the gaze's turn toward a goal at its limited speed and acceleration. */
 	void StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg);
 	void UpdateGaze(double DeltaTime, const FVector& Facing);

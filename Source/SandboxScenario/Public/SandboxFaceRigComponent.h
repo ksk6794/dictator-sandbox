@@ -10,6 +10,7 @@
 
 class FRigInstance;
 class UMaterialInstanceDynamic;
+class USandboxBodyController;
 class USkeletalMesh;
 class USkeletalMeshComponent;
 struct FSharedRigRuntimeContext;
@@ -178,6 +179,22 @@ public:
 	/** Another seed for the same life, from the face's time 0: a session's, told to a character as it is put into the world. */
 	void SetLifeSeed(int32 InSeed) { Life.Reset(InSeed, Life.GetTuning()); }
 	const FSandboxFaceLife& GetLife() const { return Life; }
+	/** F11, step 2: what the eyes looked at over the face's life, for a result file. */
+	struct FGazeTally
+	{
+		/** Poses with a thing to look at, and of them those where the thing lay beyond the eyes' bounds. */
+		int32 Frames = 0;
+		int32 AtBoundFrames = 0;
+		/**
+		 * Over the poses with the thing within the bounds, the angle between where a posed eye points and the way from it to the
+		 * thing, both eyes' mean, deg: its sum and its largest. It holds the eyes' small moves and the time they take to turn.
+		 */
+		double ErrorSumDeg = 0.0;
+		double ErrorMaxDeg = 0.0;
+		/** What the eyes are on in the pose last worked out ("gaze", "viewer"), or none. */
+		FName On;
+	};
+	const FGazeTally& GetGaze() const { return Gaze; }
 	/** An ask as it was taken or refused, at the time of the pose it was made after. */
 	struct FAsk
 	{
@@ -213,6 +230,11 @@ public:
 
 private:
 	void Pose(double TimeS);
+	/**
+	 * F11, step 2: turns the look's controls in Values to where the face's life has the eyes: toward the point the body's attention
+	 * is on (USandboxBodyController::GetLookPoint), with the eyes' small moves. Nothing with face.gaze and face.darts at 0.
+	 */
+	void LookWithEyes(double TimeS, TArray<float>& Values);
 	/** The rig's maps into the skin's materials, for the pose just worked out; only with a share. */
 	void ApplyMaps();
 
@@ -269,6 +291,25 @@ private:
 	FSandboxFaceLife Life;
 	/** The blink's two raw controls of the rig, or INDEX_NONE on a rig without them. */
 	int32 BlinkControls[2] = {INDEX_NONE, INDEX_NONE};
+	/** The look's raw controls per eye (the left, the right): up, down, to the person's left, to the right. */
+	int32 LookControls[2][4] = {{INDEX_NONE, INDEX_NONE, INDEX_NONE, INDEX_NONE}, {INDEX_NONE, INDEX_NONE, INDEX_NONE, INDEX_NONE}};
+	/**
+	 * Per eye: its bone; the nearest bone above it that the body has (both by the face's index); and the eye's frame at a look
+	 * straight ahead relative to that bone, the rig's neutral pose down the chain: its z the look, its x the person's left, its
+	 * y down. bEyesFound: the rig has all of it.
+	 */
+	int32 EyeBone[2] = {INDEX_NONE, INDEX_NONE};
+	int32 EyeAnchor[2] = {INDEX_NONE, INDEX_NONE};
+	FTransform EyeZero[2];
+	bool bEyesFound = false;
+	/** The body's controller, asked where its attention is; found when first needed. */
+	TWeakObjectPtr<const USandboxBodyController> Attention;
+	/** The thing looked at in the pose being worked out, in the component's space, and whether it lies beyond the eyes' bounds. */
+	bool bLooksAt = false;
+	bool bLookAtBound = false;
+	FVector LookThingSpace = FVector::ZeroVector;
+	FName LookWhat;
+	FGazeTally Gaze;
 	TArray<FAsk> Asks;
 	/** The time of the pose last worked out, since the face's first: where an ask's change begins. */
 	double PosedTimeS = 0.0;

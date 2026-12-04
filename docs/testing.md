@@ -14322,6 +14322,45 @@ three pictures open, one going down, four shut or nearly, four going up: about 0
 changed, `face_alive`, `face_lids`, `face_named` and `face_wrinkles` new; 334 of 335 in 121.7 s; the session's self-test
 15 of 15. The pair film: `Saved\Films\f11_blink\pair.mp4`, 12.03 s, from 4.9 s of the run, three blinks in it.
 
+**Step 2, the eyes look, 18:15 to 18:30 (decision 320).** First the rig, by the probe (a scratch scenario of nine looks,
+`face.eye_look_up` and `face.eye_widen` at 0): how far a look control turns each eye's bone from the look at 0, and
+the eye's opening in its middle as a viewer in front sees it.
+
+| The look controls of both eyes | Left eye: up, to the left, deg | Right eye | The opening, mm (its middle up, mm): left, right |
+| --- | --- | --- | --- |
+| all 0 | 0, 0 | 0, 0 | 7.1 (-0.8), 6.9 (-0.6) |
+| up 0.5 | +14.9, 0 | +15.0, 0 | 7.4 (+0.5), 7.3 (+0.6) |
+| up 1 | +29.9, 0 | +30.0, 0 | 7.7 (+1.7), 7.7 (+1.8) |
+| down 0.5 | -20.0, 0 | -20.1, 0 | 6.3 (-3.6), 5.9 (-3.3) |
+| down 1 | -40.0, 0 | -40.2, 0 | 4.1 (-6.6), 3.7 (-6.4) |
+| left 1 | 0, +42.4 | 0, +37.5 | 6.7 (-0.6), 6.6 (-0.6) |
+| right 1 | 0, -37.5 | 0, -42.9 | 6.9 (-0.7), 6.8 (-0.3) |
+| up 1 and left 1 | +29.7, +42.6 | +30.0, +37.6 | 7.5 (+1.8), 7.4 (+1.8) |
+
+Each control is linear, the two add, an eye turns further away from the nose than toward it, and the lids go with the
+look by the rig alone. An eye's bone at a look of 0 has its z along the look, its x to the person's left and its y
+down; the eyes are 5.58 cm apart.
+
+Then the build: `FSandboxFaceLife::LookAt` with its test (`DictatorSandbox.Scenario.Face.LifeLooks`: at the pose the
+first time, a frame of the speed a frame, on the thing, the bounds, back with nothing, half a share half the way; the
+small moves by the seed, within their size, none with seed 0, and no blink moved by them), the controller's
+`GetLookPoint`, the component's `LookWithEyes`, nine tuning values, the metrics.
+
+| Run, one sweep each | The eyes on a thing, frames (beyond the bounds) | Off the thing within the bounds, deg: mean, largest | Small moves | The body's hashes |
+| --- | --- | --- | --- | --- |
+| `face_gaze`, the files | nothing written | | | 690ec92a, 951dd51b |
+| `face.gaze=1` | 1574 (192), the viewer | 0.07, 1.80 | 0 | the same |
+| `face.gaze=1`, `face.darts=1` | 1574 (192) | 0.79, 1.80 | 8 | the same |
+| `face.darts=1` | 0 | | 8 | the same |
+| The same on a body that perceives, `perception.gaze=1` | 1574 (192), the viewer: the neck does not turn to a viewer | 0.07, 1.80 | 0 | the same |
+| `gaze_follows_hand` with the face posed, `face.gaze=1` | 986 (0), where the neck is turned; the head 9.35 off the hand in the mean | 0.12, 22.3 (the first jump) | 0 | ea91592a, ea2a0316, the suite's own |
+
+**The checks.** Builds 33.3 and 21.5 s; 72 unit tests; the suite against `f1_before`: 331 with the same hashes, 0
+changed, five face scenarios new; 335 of 336 in 122.5 s; the session's self-test 15 of 15. The pair film:
+`Saved\Films\f11_gaze\pair.mp4`, 16.9 s from 0.5 s of the run, the camera where the viewer first stands; both halves
+have the body's hashes of the headless run. Looked at frame by frame at the viewer's six places: into the camera, to
+each side, up with the lids raised, down with the lids lowered, and at the bound for the viewer far to the left.
+
 ## The face, F7 switched on (4 December 2026, 18:05 to 18:13)
 
 Decision 319: the owner's "Да" after asking what I would do. `face.wrinkle_brows`, `face.wrinkle_cheeks`,

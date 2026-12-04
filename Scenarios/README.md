@@ -159,7 +159,10 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   `controls_at_end` (the rig's raw controls that are not 0 then). A name the spec does not have is refused and changes
   nothing (`face_named`). A session's recording does not keep these asks. With `face.blink` over 0 (F11) the run also
   writes there its `blinks`, `blink_seed` and `blink_starts_s`: the face's own blinks, by the scenario's `"seed"`
-  (`face_alive`).
+  (`face_alive`). With `face.gaze` or `face.darts` over 0 it writes `eyes` there: `frames` (poses with a thing to look
+  at), `at_bound_frames` (of them, the thing beyond the eyes' bounds), `error_mean_deg` and `error_max_deg` (how far the
+  posed eyes point from the thing while it is within the bounds), `darts` (the small moves made) and `on_at_end`
+  (`gaze`: where the neck is turned, `viewer`, or `nothing`); scenario `face_gaze` has a viewer go past the face.
 - R10's behaviours (`behaviour.*`, [`Config/Tuning/README.md`](../Config/Tuning/README.md)) that are on in the files are
   switched off by a scenario that wants one off with a `console` event, `Sandbox.Tune behaviour.commands=0`
   (`command_refused_off`; `getup_hit_strong_protect_off`, R2's ride-out of a strong hit with the cover off; `tune_live_*`,

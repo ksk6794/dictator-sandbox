@@ -393,6 +393,15 @@ namespace
 		Visitor(FString(TEXT("face.blink_close_s")), Tuning.Face.BlinkCloseS);
 		Visitor(FString(TEXT("face.blink_hold_s")), Tuning.Face.BlinkHoldS);
 		Visitor(FString(TEXT("face.blink_open_s")), Tuning.Face.BlinkOpenS);
+		Visitor(FString(TEXT("face.gaze")), Tuning.Face.Gaze);
+		Visitor(FString(TEXT("face.gaze_speed_dps")), Tuning.Face.GazeSpeedDps);
+		Visitor(FString(TEXT("face.gaze_max_yaw_deg")), Tuning.Face.GazeMaxYawDeg);
+		Visitor(FString(TEXT("face.gaze_max_pitch_deg")), Tuning.Face.GazeMaxPitchDeg);
+		Visitor(FString(TEXT("face.gaze_viewer_cm")), Tuning.Face.GazeViewerCm);
+		Visitor(FString(TEXT("face.darts")), Tuning.Face.Darts);
+		Visitor(FString(TEXT("face.dart_min_s")), Tuning.Face.DartMinS);
+		Visitor(FString(TEXT("face.dart_max_s")), Tuning.Face.DartMaxS);
+		Visitor(FString(TEXT("face.dart_deg")), Tuning.Face.DartDeg);
 		Visitor(FString(TEXT("thresholds.flinch_impulse_ns")), Tuning.Thresholds.FlinchImpulseNs);
 		Visitor(FString(TEXT("thresholds.flinch_window_s")), Tuning.Thresholds.FlinchWindowS);
 		Visitor(FString(TEXT("thresholds.fall_pelvis_drop_cm")), Tuning.Thresholds.FallPelvisDropCm);
@@ -1619,7 +1628,17 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Face.BlinkMaxS, 120.0, TEXT("face"), TEXT("blink_max_s"), OutError) ||
 		!CheckRange(Face.BlinkCloseS, 2.0, TEXT("face"), TEXT("blink_close_s"), OutError) ||
 		!CheckRange(Face.BlinkHoldS, 2.0, TEXT("face"), TEXT("blink_hold_s"), OutError) ||
-		!CheckRange(Face.BlinkOpenS, 2.0, TEXT("face"), TEXT("blink_open_s"), OutError))
+		!CheckRange(Face.BlinkOpenS, 2.0, TEXT("face"), TEXT("blink_open_s"), OutError) ||
+		!CheckRange(Face.Gaze, 1.0, TEXT("face"), TEXT("gaze"), OutError) ||
+		!CheckRange(Face.GazeSpeedDps, 2000.0, TEXT("face"), TEXT("gaze_speed_dps"), OutError) ||
+		// The rig turns an eye 37.5 degrees toward the nose, 30 up and 40 down: the bounds stay inside what both eyes can do.
+		!CheckRange(Face.GazeMaxYawDeg, 35.0, TEXT("face"), TEXT("gaze_max_yaw_deg"), OutError) ||
+		!CheckRange(Face.GazeMaxPitchDeg, 28.0, TEXT("face"), TEXT("gaze_max_pitch_deg"), OutError) ||
+		!CheckRange(Face.GazeViewerCm, 2000.0, TEXT("face"), TEXT("gaze_viewer_cm"), OutError) ||
+		!CheckRange(Face.Darts, 1.0, TEXT("face"), TEXT("darts"), OutError) ||
+		!CheckRange(Face.DartMinS, 60.0, TEXT("face"), TEXT("dart_min_s"), OutError) ||
+		!CheckRange(Face.DartMaxS, 60.0, TEXT("face"), TEXT("dart_max_s"), OutError) ||
+		!CheckRange(Face.DartDeg, 10.0, TEXT("face"), TEXT("dart_deg"), OutError))
 	{
 		return false;
 	}
@@ -1627,6 +1646,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Face.BlinkMaxS < Face.BlinkMinS || Face.BlinkMinS + Face.BlinkCloseS + Face.BlinkHoldS + Face.BlinkOpenS < 0.05)
 	{
 		OutError = TEXT("face.blink_max_s must not be under face.blink_min_s, and a pause with a blink must take 0.05 s or more");
+		return false;
+	}
+	if (Face.DartMaxS < Face.DartMinS || Face.DartMinS < 0.05)
+	{
+		OutError = TEXT("face.dart_max_s must not be under face.dart_min_s, and face.dart_min_s must be 0.05 s or more");
 		return false;
 	}
 

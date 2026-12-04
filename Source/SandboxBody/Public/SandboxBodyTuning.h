@@ -159,6 +159,22 @@ struct FSandboxFaceTuning
 	double BlinkCloseS = 0.0;
 	double BlinkHoldS = 0.0;
 	double BlinkOpenS = 0.0;
+	/**
+	 * F11 (docs/face.md), step 2: the eyes look. Gaze is the share by which the eyes turn to what the body's attention is on (the
+	 * point its neck is turned to, else a viewer within GazeViewerCm of its head); they turn at GazeSpeedDps and no further from
+	 * straight ahead than GazeMaxYawDeg to a side and GazeMaxPitchDeg up or down. Darts is the share of the eyes' small moves:
+	 * every DartMinS to DartMaxS, drawn by the run's seed, they shift by up to DartDeg to a side and half of it up or down.
+	 * Shares, deg/s, deg, cm, s.
+	 */
+	double Gaze = 0.0;
+	double GazeSpeedDps = 0.0;
+	double GazeMaxYawDeg = 0.0;
+	double GazeMaxPitchDeg = 0.0;
+	double GazeViewerCm = 0.0;
+	double Darts = 0.0;
+	double DartMinS = 0.0;
+	double DartMaxS = 0.0;
+	double DartDeg = 0.0;
 };
 
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */
