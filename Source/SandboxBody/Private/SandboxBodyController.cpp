@@ -443,6 +443,19 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	StirBreathPhase = 0.0;
 	StirGlanceDueS = -1.0;
 	bStirLook = false;
+	HeadLevelShare = 0.0;
+	bHeadLevelRead = false;
+	IdleCalmS = 0.0;
+	IdleLookDueS = -1.0;
+	IdleLookUntilS = -1.0;
+	IdleShiftDueS = -1.0;
+	IdleShiftGoalCm = 0.0;
+	IdleShiftMidCm = 0.0;
+	IdleShiftNowCm = 0.0;
+	IdleShiftSide = 1.0;
+	IdleShiftWorldCm = FVector2D::ZeroVector;
+	IdleLookDraws = 0;
+	IdleShiftDraws = 0;
 
 	// A foot the pose places is never turned beyond its ankle's range.
 	if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
@@ -1691,6 +1704,20 @@ void USandboxBodyController::UpdatePoseTurns()
 		const FQuat Look = (NeckRefRotation.Inverse() * InComponent * NeckRefRotation).GetNormalized();
 		MergeTurn(Turns, NeckMeshIndex, Look);
 	}
+	// Audit 10 (life.head_level): the neck turned against the chest's tilt, so that the head stays level while the trunk leans.
+	if (HeadLevelShare > 0.0 && bHeadLevelRead && NeckMeshIndex != INDEX_NONE)
+	{
+		FVector Axis = FVector::XAxisVector;
+		double Angle = 0.0;
+		FQuat::FindBetweenNormals(FVector::UpVector, HeadLevelUp).ToAxisAndAngle(Axis, Angle);
+		Angle = FMath::Min(Angle * Tuning.Life.HeadLevel * FMath::SmoothStep(0.0, 1.0, HeadLevelShare), FMath::DegreesToRadians(Tuning.Life.HeadLevelMaxDeg));
+		if (Angle > UE_KINDA_SMALL_NUMBER)
+		{
+			const FQuat InComponent(Axis, Angle);
+			MergeTurn(Turns, NeckMeshIndex, (NeckRefRotation.Inverse() * InComponent * NeckRefRotation).GetNormalized());
+			BehaviourView.HeadLevelMaxDeg = FMath::Max(BehaviourView.HeadLevelMaxDeg, FMath::RadiansToDegrees(Angle));
+		}
+	}
 	// Doubled over: the pose of it, as much as is on now (FeelFrame), on top of whatever else turns the joints.
 	if (DoubledWeight > 0.0)
 	{
@@ -2824,7 +2851,8 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		}
 	}
 	// The idle's sway is a lean like the one into a push, and goes the same way: anchors, reference and ankles.
-	const FVector2D LeaningCm = IdleSwayCm.IsZero() ? LeanCm : LeanCm + IdleSwayCm;
+	const FVector2D IdleLeanCm = IdleShiftWorldCm.IsZero() ? IdleSwayCm : IdleSwayCm + IdleShiftWorldCm;
+	const FVector2D LeaningCm = IdleLeanCm.IsZero() ? LeanCm : LeanCm + IdleLeanCm;
 	// The assist leans with the body rather than holding it upright against the push.
 	for (FAssist& Assist : Assists)
 	{
@@ -5209,6 +5237,163 @@ void USandboxBodyController::UpdateStir(double DeltaTime)
 	const FSandboxBehaviourTuning& Breath = Tuning.Behaviour;
 	const double RatePerMin = Breath.BreathRestPerMin + (Breath.BreathEffortPerMin - Breath.BreathRestPerMin) * StirShow;
 	StirBreathPhase = FMath::Fmod(StirBreathPhase + UE_DOUBLE_TWO_PI * RatePerMin / 60.0 * DeltaTime, UE_DOUBLE_TWO_PI);
+}
+
+bool USandboxBodyController::IsCalm() const
+{
+	return State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Holds.IsEmpty() &&
+		(LastHitS < 0.0 || ElapsedS - LastHitS >= Tuning.Life.IdleAfterS);
+}
+
+double USandboxBodyController::IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count)
+{
+	// Fixed: the golden ratio's sequence, which never repeats and fills 0 to 1 evenly. A run without a seed (a scenario's) takes it
+	// in place of a draw, so that it shows the idle life too and gives the same hashes every time.
+	constexpr double Golden = 0.6180339887498949;
+	const double Fixed = FMath::Frac(0.5 + Golden * static_cast<double>(++Count));
+	return Chance.Draw(Purpose, Fixed);
+}
+
+FVector USandboxBodyController::IdleLookPointCm() const
+{
+	// Fixed: how far away the point looked at is; only its direction matters to the gaze.
+	constexpr double LookAwayCm = 300.0;
+	FVector SupportLocation;
+	FQuat SupportRotation;
+	SupportFrame(SupportLocation, SupportRotation);
+	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
+	const FVector Eye = Head && Head->IsValidBodyInstance() ? Head->GetCOMPosition() : SupportLocation + FVector(0.0, 0.0, 150.0);
+	const double Yaw = FMath::DegreesToRadians(IdleLookYawDeg);
+	const double Pitch = FMath::DegreesToRadians(IdleLookPitchDeg);
+	const FVector Way(FMath::Sin(Yaw) * FMath::Cos(Pitch), FMath::Cos(Yaw) * FMath::Cos(Pitch), FMath::Sin(Pitch));
+	return Eye + SupportRotation.RotateVector(Way) * LookAwayCm;
+}
+
+void USandboxBodyController::UpdateIdleLife(double DeltaTime)
+{
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	const bool bLook = Life.IdleLook > 0.5;
+	const bool bShift = Life.IdleShift > 0.5;
+	if (!bLook && !bShift && IdleLookUntilS < 0.0 && IdleShiftNowCm == 0.0 && IdleShiftMidCm == 0.0)
+	{
+		return;
+	}
+	const bool bCalm = IsCalm();
+	IdleCalmS = bCalm ? IdleCalmS + DeltaTime : 0.0;
+	const bool bSettled = bCalm && IdleCalmS >= Life.IdleAfterS;
+
+	// The look about: begun only by a settled body whose gaze nothing else asks for; ended by its time or by anything that happens.
+	// (A gaze steered by what the body sees, a session with -Perception, is asked for all the time.)
+	const bool bGazeSteered = bPerceptionAllowed && Tuning.Perception.Enabled > 0.5 && Tuning.Perception.Gaze > 0.5;
+	if (IdleLookUntilS >= 0.0 && (!bLook || !bCalm || bGazeSteered || LookBlowDueS >= 0.0 || ElapsedS >= IdleLookUntilS))
+	{
+		IdleLookUntilS = -1.0;
+		IdleLookDueS = -1.0;
+	}
+	if (!bLook || !bSettled)
+	{
+		IdleLookDueS = -1.0;
+	}
+	else if (IdleLookUntilS < 0.0)
+	{
+		if (IdleLookDueS < 0.0)
+		{
+			IdleLookDueS = ElapsedS + Life.IdleLookEveryS + Life.IdleLookEveryMoreS * IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws);
+		}
+		else if (ElapsedS >= IdleLookDueS && !bGazeSteered && LookBlowDueS < 0.0 && !bStirLook)
+		{
+			// To either side, never under a third of the range (a look of two degrees is no look); mostly level or a little down.
+			const double Side = 2.0 * IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws) - 1.0;
+			IdleLookYawDeg = FMath::Sign(Side == 0.0 ? 1.0 : Side) * Life.IdleLookYawDeg * FMath::Lerp(1.0 / 3.0, 1.0, FMath::Abs(Side));
+			IdleLookPitchDeg = Life.IdleLookPitchDeg * FMath::Lerp(-1.0, 1.0 / 3.0, IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws));
+			IdleLookUntilS = ElapsedS + Life.IdleLookS * FMath::Lerp(0.6, 1.4, IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws));
+			++BehaviourView.IdleLooks;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: looks about at %.3f s, %.0f degrees to the side and %.0f up, for %.2f s"), ElapsedS, IdleLookYawDeg,
+				IdleLookPitchDeg, IdleLookUntilS - ElapsedS);
+		}
+	}
+
+	// The shift of the weight: a settled body leans toward one foot and, a pause later, toward the other; anything that happens
+	// brings it back to the middle.
+	if (!bShift || !bSettled)
+	{
+		IdleShiftGoalCm = 0.0;
+		IdleShiftDueS = -1.0;
+	}
+	else if (IdleShiftDueS < 0.0)
+	{
+		IdleShiftDueS = ElapsedS + Life.IdleShiftEveryS + Life.IdleShiftEveryMoreS * IdleDraw(FSandboxChance::EPurpose::IdleShift, IdleShiftDraws);
+	}
+	else if (ElapsedS >= IdleShiftDueS)
+	{
+		IdleShiftSide = -IdleShiftSide;
+		IdleShiftGoalCm = IdleShiftSide * Life.IdleShiftCm * FMath::Lerp(0.6, 1.0, IdleDraw(FSandboxChance::EPurpose::IdleShift, IdleShiftDraws));
+		IdleShiftDueS = -1.0;
+		++BehaviourView.IdleShifts;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: shifts its weight %.1f cm to the side at %.3f s"), IdleShiftGoalCm, ElapsedS);
+	}
+	// Eased twice (a follow of a follow), so that the lean neither starts nor stops in one frame.
+	const double Follow = Life.IdleShiftInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime * 4.0 / Life.IdleShiftInS) : 1.0;
+	IdleShiftMidCm += (IdleShiftGoalCm - IdleShiftMidCm) * Follow;
+	IdleShiftNowCm += (IdleShiftMidCm - IdleShiftNowCm) * Follow;
+	if (IdleShiftGoalCm == 0.0 && FMath::Abs(IdleShiftNowCm) < 1.0e-4 && FMath::Abs(IdleShiftMidCm) < 1.0e-4)
+	{
+		IdleShiftNowCm = 0.0;
+		IdleShiftMidCm = 0.0;
+	}
+	if (IdleShiftNowCm == 0.0)
+	{
+		IdleShiftWorldCm = FVector2D::ZeroVector;
+	}
+	else
+	{
+		FVector SupportLocation;
+		FQuat SupportRotation;
+		SupportFrame(SupportLocation, SupportRotation);
+		const FVector World = SupportRotation.RotateVector(FVector(IdleShiftNowCm, 0.0, 0.0));
+		IdleShiftWorldCm = FVector2D(World.X, World.Y);
+		BehaviourView.IdleShiftMaxCm = FMath::Max(BehaviourView.IdleShiftMaxCm, FMath::Abs(IdleShiftNowCm));
+	}
+}
+
+void USandboxBodyController::UpdateHeadLevel(double DeltaTime)
+{
+	// Nothing at all while the switch is 0 and nothing of it is left on the neck.
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	if (Life.HeadLevel <= 0.0 && HeadLevelShare <= 0.0)
+	{
+		return;
+	}
+	const FBodyInstance* Chest = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Chest) : nullptr;
+	// On its feet only: a fall has its own head (fall.head*), and a get-up's neck is the clip's.
+	const bool bOnFeet = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+	const bool bOn = Life.HeadLevel > 0.0 && bOnFeet && IsUpright() && !IsPosedFromOutside() && Chest && Chest->IsValidBodyInstance() && NeckMeshIndex != INDEX_NONE;
+	const double TimeS = bOn ? Life.HeadLevelInS : Life.HeadLevelOutS;
+	const double Step = TimeS > 0.0 ? DeltaTime / TimeS : 1.0;
+	HeadLevelShare = FMath::Clamp(HeadLevelShare + (bOn ? Step : -Step), 0.0, 1.0);
+	if (HeadLevelShare <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
+	{
+		HeadLevelShare = 0.0;
+		bHeadLevelRead = false;
+		return;
+	}
+	// The world's up as the chest sees it, brought to the component's frame of the reference pose: the turn from the component's up
+	// to it is the turn that, laid on the neck as the gaze's is, stands the head's top up again whatever the chest's tilt.
+	const FVector Up = ChestRefRotation.RotateVector(Chest->GetUnrealWorldTransform().GetRotation().UnrotateVector(FVector::UpVector)).GetSafeNormal();
+	if (Up.IsNearlyZero())
+	{
+		return;
+	}
+	if (!bHeadLevelRead)
+	{
+		HeadLevelUp = Up;
+		bHeadLevelRead = true;
+	}
+	else
+	{
+		const double Follow = Life.HeadLevelFollowS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Life.HeadLevelFollowS) : 1.0;
+		HeadLevelUp = (HeadLevelUp + (Up - HeadLevelUp) * Follow).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	}
 }
 
 void USandboxBodyController::AddFear(double Amount, bool bHit)
@@ -14220,8 +14405,15 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		BehaviourView.WatchLyingStarts += bWatching ? 1 : 0;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: %s the player while it lies at %.3f s"), bWatching ? TEXT("watches") : TEXT("stops watching"), ElapsedS);
 	}
+	// Audit 10 (life.idle_look): a calm body looks about while nothing else asks for its gaze.
+	bool bIdleLooking = false;
+	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLookUntilS >= 0.0)
+	{
+		StepGazeToward(DeltaTime, IdleLookPointCm());
+		bIdleLooking = true;
+	}
 	// A gaze switched off while the head is turned brings it back at the gaze's own pace, not at once and not never.
-	if (!bLookingAtBlow && !bWatching && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
+	if (!bIdleLooking && !bLookingAtBlow && !bWatching && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
 	{
 		StepGaze(DeltaTime, 0.0, 0.0);
 	}
@@ -14456,6 +14648,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateLowering(DeltaTime);
 	UpdateIdle(DeltaTime);
 	UpdateStir(DeltaTime);
+	UpdateHeadLevel(DeltaTime);
+	UpdateIdleLife(DeltaTime);
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
 	UpdateStumble();

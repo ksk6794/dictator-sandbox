@@ -149,6 +149,12 @@ struct FSandboxBehaviourView
 	double StirMax = 0.0;
 	double StirShowMax = 0.0;
 	int32 StirGlances = 0;
+	/** Audit 10 (life.head_level): the largest turn the levelling asked of the neck, degrees. */
+	double HeadLevelMaxDeg = 0.0;
+	/** Audit 10 (life.idle_look, life.idle_shift): the looks about and the shifts of the weight begun, and the largest shift laid on, cm. */
+	int32 IdleLooks = 0;
+	int32 IdleShifts = 0;
+	double IdleShiftMaxCm = 0.0;
 	/**
 	 * L3 (decision 137): whether palms hold a place of a body that lies now (the face after a knockdown or a fall, the palms over a cover),
 	 * as they are laid or let go: the rest after a fall is then judged by the trunk and the legs.
@@ -1279,6 +1285,36 @@ private:
 	double StirNow() const;
 	void AddStir(double Amount, bool bAtLeast);
 	void UpdateStir(double DeltaTime);
+	/**
+	 * Audit 10 (life.head_level): how much of the levelling is on (0 to 1, eased), and where the world's up is as the chest sees it,
+	 * in the component's frame of the reference pose (followed with the reflex's lag; valid once read).
+	 */
+	double HeadLevelShare = 0.0;
+	FVector HeadLevelUp = FVector::UpVector;
+	bool bHeadLevelRead = false;
+	void UpdateHeadLevel(double DeltaTime);
+	/**
+	 * Audit 10 (life.idle_look, life.idle_shift): how long the body has been calm; the look about (when the next is due, until when
+	 * this one lasts, -1 none, and where it goes in the support's frame); the shift of the weight (when the next is due, its goal
+	 * and what is laid on now, toward the support's side, the eased middle value, and the same in the world); the draws made.
+	 */
+	double IdleCalmS = 0.0;
+	double IdleLookDueS = -1.0;
+	double IdleLookUntilS = -1.0;
+	double IdleLookYawDeg = 0.0;
+	double IdleLookPitchDeg = 0.0;
+	double IdleShiftDueS = -1.0;
+	double IdleShiftGoalCm = 0.0;
+	double IdleShiftMidCm = 0.0;
+	double IdleShiftNowCm = 0.0;
+	double IdleShiftSide = 1.0;
+	FVector2D IdleShiftWorldCm = FVector2D::ZeroVector;
+	int32 IdleLookDraws = 0;
+	int32 IdleShiftDraws = 0;
+	bool IsCalm() const;
+	double IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count);
+	void UpdateIdleLife(double DeltaTime);
+	FVector IdleLookPointCm() const;
 	/** L1 (behaviour.breath_front): the share of the breath that is the front's pose now (0 to 1), following how the body lies. */
 	double BreathFrontShare = 0.0;
 	/** Decision 204: the share of the breath that is poses.breath_sit (0 to 1). */

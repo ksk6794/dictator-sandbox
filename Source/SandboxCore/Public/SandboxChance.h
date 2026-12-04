@@ -30,6 +30,13 @@ public:
 		 * object's, as the blink's.
 		 */
 		Dart,
+		/**
+		 * Audit 10 (life.idle_look): a calm standing body's looks about the room, the pause before each, where it goes and how long
+		 * it stays. With seed 0 the body's controller gives a fixed sequence that does not repeat, so a run without a seed shows it too.
+		 */
+		IdleLook,
+		/** Audit 10 (life.idle_shift): a calm standing body's shifts of its weight, the pause before each and how far. As IdleLook. */
+		IdleShift,
 		Count
 	};
 

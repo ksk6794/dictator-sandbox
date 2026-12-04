@@ -194,6 +194,23 @@ namespace
 		Visitor(FString(TEXT("life.stir_glance_from")), Tuning.Life.StirGlanceFrom);
 		Visitor(FString(TEXT("life.stir_glance_every_s")), Tuning.Life.StirGlanceEveryS);
 		Visitor(FString(TEXT("life.stir_glance_s")), Tuning.Life.StirGlanceS);
+		Visitor(FString(TEXT("life.head_level")), Tuning.Life.HeadLevel);
+		Visitor(FString(TEXT("life.head_level_max_deg")), Tuning.Life.HeadLevelMaxDeg);
+		Visitor(FString(TEXT("life.head_level_follow_s")), Tuning.Life.HeadLevelFollowS);
+		Visitor(FString(TEXT("life.head_level_in_s")), Tuning.Life.HeadLevelInS);
+		Visitor(FString(TEXT("life.head_level_out_s")), Tuning.Life.HeadLevelOutS);
+		Visitor(FString(TEXT("life.idle_look")), Tuning.Life.IdleLook);
+		Visitor(FString(TEXT("life.idle_after_s")), Tuning.Life.IdleAfterS);
+		Visitor(FString(TEXT("life.idle_look_every_s")), Tuning.Life.IdleLookEveryS);
+		Visitor(FString(TEXT("life.idle_look_every_more_s")), Tuning.Life.IdleLookEveryMoreS);
+		Visitor(FString(TEXT("life.idle_look_yaw_deg")), Tuning.Life.IdleLookYawDeg);
+		Visitor(FString(TEXT("life.idle_look_pitch_deg")), Tuning.Life.IdleLookPitchDeg);
+		Visitor(FString(TEXT("life.idle_look_s")), Tuning.Life.IdleLookS);
+		Visitor(FString(TEXT("life.idle_shift")), Tuning.Life.IdleShift);
+		Visitor(FString(TEXT("life.idle_shift_cm")), Tuning.Life.IdleShiftCm);
+		Visitor(FString(TEXT("life.idle_shift_every_s")), Tuning.Life.IdleShiftEveryS);
+		Visitor(FString(TEXT("life.idle_shift_every_more_s")), Tuning.Life.IdleShiftEveryMoreS);
+		Visitor(FString(TEXT("life.idle_shift_in_s")), Tuning.Life.IdleShiftInS);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
@@ -1313,6 +1330,34 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Life.StirInS, 10.0, TEXT("life"), TEXT("stir_in_s"), OutError) || !CheckRange(Life.StirGlanceFrom, 1.0, TEXT("life"), TEXT("stir_glance_from"), OutError) ||
 		!CheckRange(Life.StirGlanceEveryS, 60.0, TEXT("life"), TEXT("stir_glance_every_s"), OutError) || !CheckRange(Life.StirGlanceS, 10.0, TEXT("life"), TEXT("stir_glance_s"), OutError))
 	{
+		return false;
+	}
+	if (!CheckRange(Life.HeadLevel, 1.0, TEXT("life"), TEXT("head_level"), OutError) || !CheckRange(Life.HeadLevelMaxDeg, 90.0, TEXT("life"), TEXT("head_level_max_deg"), OutError) ||
+		!CheckRange(Life.HeadLevelFollowS, 5.0, TEXT("life"), TEXT("head_level_follow_s"), OutError) || !CheckRange(Life.HeadLevelInS, 10.0, TEXT("life"), TEXT("head_level_in_s"), OutError))
+	{
+		return false;
+	}
+	if (!CheckRange(Life.IdleLook, 1.0, TEXT("life"), TEXT("idle_look"), OutError) || !CheckRange(Life.IdleAfterS, 600.0, TEXT("life"), TEXT("idle_after_s"), OutError) ||
+		!CheckRange(Life.IdleLookEveryS, 600.0, TEXT("life"), TEXT("idle_look_every_s"), OutError) || !CheckRange(Life.IdleLookEveryMoreS, 600.0, TEXT("life"), TEXT("idle_look_every_more_s"), OutError) ||
+		!CheckRange(Life.IdleLookYawDeg, 90.0, TEXT("life"), TEXT("idle_look_yaw_deg"), OutError) || !CheckRange(Life.IdleLookPitchDeg, 45.0, TEXT("life"), TEXT("idle_look_pitch_deg"), OutError) ||
+		!CheckRange(Life.IdleLookS, 60.0, TEXT("life"), TEXT("idle_look_s"), OutError) || !CheckRange(Life.IdleShift, 1.0, TEXT("life"), TEXT("idle_shift"), OutError) ||
+		!CheckRange(Life.IdleShiftCm, 10.0, TEXT("life"), TEXT("idle_shift_cm"), OutError) || !CheckRange(Life.IdleShiftEveryS, 600.0, TEXT("life"), TEXT("idle_shift_every_s"), OutError) ||
+		!CheckRange(Life.IdleShiftEveryMoreS, 600.0, TEXT("life"), TEXT("idle_shift_every_more_s"), OutError) || !CheckRange(Life.IdleShiftInS, 30.0, TEXT("life"), TEXT("idle_shift_in_s"), OutError))
+	{
+		return false;
+	}
+	if ((Life.IdleLook > 0.5 && (Life.IdleLookEveryS < 0.5 || Life.IdleLookS < 0.1)) || (Life.IdleShift > 0.5 && (Life.IdleShiftEveryS < 0.5 || Life.IdleShiftInS < 0.1)))
+	{
+		OutError = TEXT("life.idle_look and life.idle_shift need a pause of at least 0.5 s (idle_look_every_s, idle_shift_every_s), a look of 0.1 s and a shift eased over 0.1 s");
+		return false;
+	}
+	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))
+	{
+		return false;
+	}
+	if (Life.HeadLevel > 0.0 && (Life.HeadLevelInS < 0.02 || Life.HeadLevelOutS < 0.02))
+	{
+		OutError = TEXT("life.head_level needs head_level_in_s and head_level_out_s of at least 0.02 s (a turn that comes or goes faster is a jump of the neck's target)");
 		return false;
 	}
 	if (Life.Stir > 0.5 && (Life.StirFadeS <= 0.0 || Life.StirInS < 0.02))

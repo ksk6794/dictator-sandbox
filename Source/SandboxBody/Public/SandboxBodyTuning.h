@@ -1998,6 +1998,47 @@ struct FSandboxLifeTuning
 	double StirGlanceFrom = 0.0;
 	double StirGlanceEveryS = 0.0;
 	double StirGlanceS = 0.0;
+	/**
+	 * The head kept level (theme T2 of the audit: "the neck folds to its end stop"; the owner before it: "the head wobbles a lot").
+	 * Above 0, while the body is upright and its pose is its own, the neck's target is turned against the chest's tilt from the
+	 * vertical by this share of it (1 keeps the head's top up whatever the trunk does), at most head_level_max_deg, following the
+	 * chest with head_level_follow_s (a reflex's lag), coming in over head_level_in_s and going over head_level_out_s once the body
+	 * is no longer on its feet (short: eased out over 0.3 s through a fall, it changed how the body came down over the table, and
+	 * two get-ups there lost their first attempt five times of five). A person's head stays level
+	 * and late while the trunk is thrown about; without this the neck's target leans with the chest and the head's own weight
+	 * takes it further. 0: none, as before.
+	 */
+	double HeadLevel = 0.0;
+	double HeadLevelMaxDeg = 0.0;
+	double HeadLevelFollowS = 0.0;
+	double HeadLevelInS = 0.0;
+	double HeadLevelOutS = 0.0;
+	/**
+	 * What a body does while nothing happens (theme T5 of the audit: "a statue on a loop"). A body counts as calm while it stands
+	 * with its own pose, nothing pushes or holds it and no hit was felt for idle_after_s. The pauses and the sizes are drawn from the
+	 * run's chance (a purpose each); a run without a seed takes a fixed sequence that does not repeat.
+	 *
+	 * idle_look 1: a calm body whose gaze nothing else asks for (no viewer seen, no look at a blow) looks about: after a pause of
+	 * idle_look_every_s to that plus idle_look_every_more_s, to a point up to idle_look_yaw_deg to either side (never under a
+	 * third of it) and from idle_look_pitch_deg down to a third of it up, for idle_look_s (0.6 to 1.4 of it), then ahead again.
+	 * The turn is the gaze's (perception.gaze_*), and the body's look point goes there, so the face's eyes lead it.
+	 *
+	 * idle_shift 1: a calm body shifts its weight: after a pause of idle_shift_every_s to that plus idle_shift_every_more_s the
+	 * whole stance leans idle_shift_cm (0.6 to 1 of it) toward one foot, the other way each time, eased over idle_shift_in_s; a
+	 * body no longer calm comes back to the middle the same way. The lean is the idle sway's: anchors, reference and ankles.
+	 */
+	double IdleLook = 0.0;
+	double IdleAfterS = 0.0;
+	double IdleLookEveryS = 0.0;
+	double IdleLookEveryMoreS = 0.0;
+	double IdleLookYawDeg = 0.0;
+	double IdleLookPitchDeg = 0.0;
+	double IdleLookS = 0.0;
+	double IdleShift = 0.0;
+	double IdleShiftCm = 0.0;
+	double IdleShiftEveryS = 0.0;
+	double IdleShiftEveryMoreS = 0.0;
+	double IdleShiftInS = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

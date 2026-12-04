@@ -14723,3 +14723,45 @@ with 145 at the first attempt, the grabs 93 of 93; the kick table as before the 
 The film of two halves, the same blow with `life.stir` 0 and 1: `Saved\Films\a10_f1_stir\pair.mp4`. In stills the head is
 bowed further after the blow; the breath shows only in the video, and it is small: the picture is a slight change, not a
 strong one. Not measured: the headset; a session with `-Perception`, where the glance yields to a gaze that is steered.
+
+## Audit 10, the neck (T2): three mechanisms measured, none switched on (4 December 2026, 23:13 to 23:54)
+
+Decision 342. The readers' theme T2: the neck folds to its end stop and the head lolls while the trunk is thrown about. Measured
+on per-frame traces of eight scenarios (`docs/recon/audit10/run_set.ps1` and `measure.py`: the head's largest tilt from the
+vertical after 2.5 s, and for how long it is over 30 degrees).
+
+Before: a blow of 25 N*s into the face 87.5 degrees (the head lies back flat: the neck's joints allow 50 and 25 degrees of
+extension and the chest's 12.5), from behind 68.7, a blow of 30 N*s from the side 55.3, a second blow into a stagger 58.6 for
+0.39 s, a blow of 120 N*s into the chest 75.3 for 0.44 s.
+
+1. **The head kept level** (`life.head_level`, built; 0 in the files). The neck's target is turned against the chest's tilt
+   (as the gaze's turn is laid on the neck), up to 35 degrees, with a lag of 0.08 s, on its feet only. Alone it made the head
+   hang worse after a push of 80 N*s from behind (over 30 degrees for 1.86 s for 0.29): the struck neck has a quarter of its
+   damping for a second. With the damping of point 3: the second blow 23.5 degrees and never over 30, the blow of 120 N*s 33.1
+   for 0.10 s, the diagonal blow 20.7 for 31.8; the push of 80 N*s from behind still hangs (65 degrees, over 30 for 1.8 s:
+   the body runs eight steps bent forward). The price: `fall_wall_side_braces` and `legs_wall_side_stands` (a push
+   sideways into a wall) fall in every one of 16 nearby settings of the levelling, `fall_hurt_wall_side`'s palm leaves the
+   hurt side sooner (0.5 to 0.6 s for 0.8), and in `guard_both_hit` the left wrist's target turns 114 degrees in one frame
+   (the limit of every part is 94.1; 5 of 5 before, 0 of 5 after). Eased out over 0.3 s through a fall it also changed how
+   the body came down over the table (`getup_over_table_stands`, `getup_table_palms_stands`: the first get-up lost 5 times
+   of 5); leaving in 0.05 s put those right, and `life.head_level_out_s` stays.
+2. **A man of seventy's range of the neck** in the physics asset (a trial asset beside today's, `SANDBOX_PHYSICS_ASSET`):
+   extension 30 and 20 degrees, flexion 30 and 15, to a side 25: the blow into the face 63.9 degrees for 87.5, from behind
+   55.4 for 68.7, from the side 44.8 for 55.3. The price: the two get-ups of a body that lies face down over the table lose
+   their first attempt (5 of 5 to 0 of 5: "the pelvis is 40 cm from where the clip has it"), and `measure_drop_head_first`
+   no longer has the hands ahead (0 of 5). Extension alone at 35 and 20 keeps the get-ups and loses the forward drop;
+   at 40 and 25 nothing is lost and nothing gained (81 degrees). The spec is as it was.
+3. **The struck neck damped twice as much** (`muscles.neck.damping_s` 0.1 with `reactions.head_steady_damping` 2, so that a
+   calm neck is as before, and `reactions.head_steady_after_hit_s` 0.2 for 1.0). In the ensemble none of nine scenarios
+   worse; its gain was not measured apart from the levelling's (with both, the blow into the face 81 degrees for 87.5);
+   seven nominal runs of the suite flip. Not taken alone; the values are as they were.
+
+**The suite stands on edges.** With nothing but the arms' damping moved by one to two percent, four scenarios pass two times
+of five on the body as it was before the night: `fall_wall_side_braces`, `legs_kick_ankle_back_gathers`,
+`legs_wall_side_stands`, `stagger_rest_off_support` (and `fall_hurt_wall_side` three of five). Any change to how a struck body
+moves flips six to fourteen nominal runs. From here on a scenario counts as made worse by `docs/recon/audit10/ensemble.py`
+(five runs before, five after), and the suite still passes at every commit.
+
+Films of two halves, the levelling with the damping against the body as it is: `Saved\Films\a10_f2_head_front`,
+`a10_f2_head_side`, `a10_f2_second_blow`, `a10_f2_chest_120` (`pair.mp4`). Not tried: a neck that stiffens only at large
+angles and only on its feet (a reflex), which would leave the lying body's neck alone.
