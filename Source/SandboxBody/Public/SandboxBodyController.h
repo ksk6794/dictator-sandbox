@@ -155,6 +155,9 @@ struct FSandboxBehaviourView
 	int32 IdleLooks = 0;
 	int32 IdleShifts = 0;
 	double IdleShiftMaxCm = 0.0;
+	/** Audit 10 (life.hold_look, life.command_look): the looks at a hand that holds the body begun, and the looks at who told it a command. */
+	int32 HoldLooks = 0;
+	int32 CommandLooks = 0;
 	/**
 	 * L3 (decision 137): whether palms hold a place of a body that lies now (the face after a knockdown or a fall, the palms over a cover),
 	 * as they are laid or let go: the rest after a fall is then judged by the trunk and the legs.
@@ -1311,6 +1314,9 @@ private:
 	FVector2D IdleShiftWorldCm = FVector2D::ZeroVector;
 	int32 IdleLookDraws = 0;
 	int32 IdleShiftDraws = 0;
+	/** Audit 10 (life.hold_look): since when the body has been held while upright (-1: it is not), and whether it looks at the hand now. */
+	double HoldLookSinceS = -1.0;
+	bool bHoldLookAtHand = false;
 	bool IsCalm() const;
 	double IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count);
 	void UpdateIdleLife(double DeltaTime);

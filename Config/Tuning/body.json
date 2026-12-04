@@ -262,7 +262,13 @@
     "idle_shift_cm": 3,
     "idle_shift_every_s": 7,
     "idle_shift_every_more_s": 9,
-    "idle_shift_in_s": 1.5
+    "idle_shift_in_s": 1.5,
+    "hold_look": 1,
+    "hold_look_delay_s": 0.4,
+    "hold_look_s": 1.4,
+    "hold_look_away_s": 1.6,
+    "command_look": 1,
+    "command_look_s": 1.5
   },
   "fall": {
     "aim": 0,

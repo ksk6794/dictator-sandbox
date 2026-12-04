@@ -456,6 +456,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	IdleShiftWorldCm = FVector2D::ZeroVector;
 	IdleLookDraws = 0;
 	IdleShiftDraws = 0;
+	HoldLookSinceS = -1.0;
+	bHoldLookAtHand = false;
 
 	// A foot the pose places is never turned beyond its ankle's range.
 	if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
@@ -5043,6 +5045,22 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		BehaviourView.Commands[Index].AnsweredS = ElapsedS;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the command %s is %s"), ElapsedS, *BehaviourView.Commands[Index].Name, *Text);
 	};
+	// Audit 10 (life.command_look): a body on its feet looks at who told it, whatever its answer is. The look is the blow's.
+	if (Tuning.Life.CommandLook > 0.5 && Tuning.Behaviour.LookAtBlow > 0.5 && IsUpright() && !IsPosedFromOutside() && LookBlowDueS < 0.0)
+	{
+		FVector ViewerCm;
+		if (NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
+		{
+			LookBlowPointCm = ViewerCm;
+			bLookBlowAtViewer = true;
+			LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
+			LookBlowUntilS = LookBlowDueS + Tuning.Life.CommandLookS;
+			LookBlowNextDueS = -1.0;
+			// Not counted among the looks at a blow.
+			bLookBlowMade = true;
+			++BehaviourView.CommandLooks;
+		}
+	}
 	if (Tuning.Behaviour.Commands <= 0.5)
 	{
 		Answer(TEXT("refused: off"));
@@ -14407,10 +14425,53 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// Audit 10 (life.idle_look): a calm body looks about while nothing else asks for its gaze.
 	bool bIdleLooking = false;
-	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLookUntilS >= 0.0)
+	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLookUntilS >= 0.0 && Holds.IsEmpty())
 	{
 		StepGazeToward(DeltaTime, IdleLookPointCm());
 		bIdleLooking = true;
+	}
+	// Audit 10 (life.hold_look): held by a hand, a standing body looks at the hand and at whose it is, in turns. Not one that
+	// staggers: pulled off its feet it has its steps to find, and the head's turn there cost the pulled body its balance
+	// (grab_pull_standing fell in four runs of five with it, in one without).
+	if (Tuning.Life.HoldLook > 0.5 && !Holds.IsEmpty() && State == ESandboxBodyState::Standing && !IsPosedFromOutside())
+	{
+		if (HoldLookSinceS < 0.0)
+		{
+			HoldLookSinceS = ElapsedS;
+			bHoldLookAtHand = false;
+		}
+		const double HeldS = ElapsedS - HoldLookSinceS - Tuning.Life.HoldLookDelayS;
+		if (HeldS >= 0.0 && !bLookingAtBlow && !bGazeSteered)
+		{
+			const bool bAtHand = FMath::Fmod(HeldS, Tuning.Life.HoldLookS + Tuning.Life.HoldLookAwayS) < Tuning.Life.HoldLookS;
+			if (bAtHand && !bHoldLookAtHand)
+			{
+				++BehaviourView.HoldLooks;
+			}
+			bHoldLookAtHand = bAtHand;
+			// The hand that pulls hardest.
+			const FSandboxBodyHold* Strongest = &Holds[0];
+			for (const FSandboxBodyHold& Hold : Holds)
+			{
+				Strongest = Hold.ForceN > Strongest->ForceN ? &Hold : Strongest;
+			}
+			FVector ViewerCm;
+			if (bAtHand)
+			{
+				StepGazeToward(DeltaTime, Strongest->PointCm);
+				bIdleLooking = true;
+			}
+			else if (NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
+			{
+				StepGazeToward(DeltaTime, ViewerCm);
+				bIdleLooking = true;
+			}
+		}
+	}
+	else
+	{
+		HoldLookSinceS = -1.0;
+		bHoldLookAtHand = false;
 	}
 	// A gaze switched off while the head is turned brings it back at the gaze's own pace, not at once and not never.
 	if (!bIdleLooking && !bLookingAtBlow && !bWatching && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)

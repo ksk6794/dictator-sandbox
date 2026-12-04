@@ -211,6 +211,12 @@ namespace
 		Visitor(FString(TEXT("life.idle_shift_every_s")), Tuning.Life.IdleShiftEveryS);
 		Visitor(FString(TEXT("life.idle_shift_every_more_s")), Tuning.Life.IdleShiftEveryMoreS);
 		Visitor(FString(TEXT("life.idle_shift_in_s")), Tuning.Life.IdleShiftInS);
+		Visitor(FString(TEXT("life.hold_look")), Tuning.Life.HoldLook);
+		Visitor(FString(TEXT("life.hold_look_delay_s")), Tuning.Life.HoldLookDelayS);
+		Visitor(FString(TEXT("life.hold_look_s")), Tuning.Life.HoldLookS);
+		Visitor(FString(TEXT("life.hold_look_away_s")), Tuning.Life.HoldLookAwayS);
+		Visitor(FString(TEXT("life.command_look")), Tuning.Life.CommandLook);
+		Visitor(FString(TEXT("life.command_look_s")), Tuning.Life.CommandLookS);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
@@ -1349,6 +1355,17 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if ((Life.IdleLook > 0.5 && (Life.IdleLookEveryS < 0.5 || Life.IdleLookS < 0.1)) || (Life.IdleShift > 0.5 && (Life.IdleShiftEveryS < 0.5 || Life.IdleShiftInS < 0.1)))
 	{
 		OutError = TEXT("life.idle_look and life.idle_shift need a pause of at least 0.5 s (idle_look_every_s, idle_shift_every_s), a look of 0.1 s and a shift eased over 0.1 s");
+		return false;
+	}
+	if (!CheckRange(Life.HoldLook, 1.0, TEXT("life"), TEXT("hold_look"), OutError) || !CheckRange(Life.HoldLookDelayS, 10.0, TEXT("life"), TEXT("hold_look_delay_s"), OutError) ||
+		!CheckRange(Life.HoldLookS, 60.0, TEXT("life"), TEXT("hold_look_s"), OutError) || !CheckRange(Life.HoldLookAwayS, 60.0, TEXT("life"), TEXT("hold_look_away_s"), OutError) ||
+		!CheckRange(Life.CommandLook, 1.0, TEXT("life"), TEXT("command_look"), OutError) || !CheckRange(Life.CommandLookS, 60.0, TEXT("life"), TEXT("command_look_s"), OutError))
+	{
+		return false;
+	}
+	if (Life.HoldLook > 0.5 && Life.HoldLookS + Life.HoldLookAwayS < 0.2)
+	{
+		OutError = TEXT("life.hold_look needs hold_look_s and hold_look_away_s of 0.2 s together or more (the look's turns)");
 		return false;
 	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))

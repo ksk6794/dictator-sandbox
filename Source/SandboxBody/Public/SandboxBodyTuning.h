@@ -2039,6 +2039,23 @@ struct FSandboxLifeTuning
 	double IdleShiftEveryS = 0.0;
 	double IdleShiftEveryMoreS = 0.0;
 	double IdleShiftInS = 0.0;
+	/**
+	 * A hold and a word answered by a look (theme T6 of the audit: "deaf to a hold, a word"). The body does not feel a grab (it is
+	 * told of it, TellHolds), and until now nothing in it answered one while it stood.
+	 *
+	 * hold_look 1: an upright body that a hand holds looks at that hand hold_look_delay_s after it took hold, for hold_look_s,
+	 * then at whose hand it is (the nearest viewer within behaviour.look_viewer_cm; ahead without one) for hold_look_away_s, and
+	 * so in turns while it is held. A look at a blow comes first; a gaze steered by what the body sees has it already.
+	 *
+	 * command_look 1: a body on its feet that is told a command looks at the nearest viewer for command_look_s after the look's
+	 * delay (behaviour.look_delay_s), whatever its answer to the command is. Without a viewer told to it, nothing.
+	 */
+	double HoldLook = 0.0;
+	double HoldLookDelayS = 0.0;
+	double HoldLookS = 0.0;
+	double HoldLookAwayS = 0.0;
+	double CommandLook = 0.0;
+	double CommandLookS = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

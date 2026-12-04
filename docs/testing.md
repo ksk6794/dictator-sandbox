@@ -14789,3 +14789,22 @@ the same figures as after fix 1: their bodies are struck before they are settled
 The film of two halves, forty seconds of `stand_npc`: `Saved\Films\a10_f3_idle\pair.mp4`. In stills the turned head and the
 lean are small; they read in the video. Not done: the fingers, a hand that scratches or adjusts, a step in place. Not
 measured: a session with `-Perception` (the gaze is steered there and the looks about do not come), the headset.
+
+## Audit 10, fix 4: a hold and a word answered by a look (`life.hold_look`, `life.command_look`) (5 December 2026, 00:04 to 00:20)
+
+Decision 344, theme T6. Two scenarios: `life_hold_looks` (a hand takes the forearm of a standing body and holds it 4 s, a
+viewer to the side: two looks at the hand, the head bowed to it and raised to the viewer between) and `life_command_looks`
+(a viewer, `get_up` at 3 s and `stop` at 6.5 s told to a standing body: two looks at the viewer, the head turned 35 degrees).
+
+First built for any upright body: the suite had one failure, `grab_pull_standing` (the pulled body fell), and the ensemble
+of five said it was the change: 4 of 5 without the look, 1 of 5 with it. Kept to a standing body (a stagger has its steps
+to find): 3 of 5 for 4 of 5 at the scenario's 10 s, where the nominal run was still in its regrouping step after the
+release (it ended at 10.2 s for 8.7 s); with 12 s the scenario passes 5 of 5 for 4 of 5. The suite then: 335 hashes those of
+`a10_f3`, five changed (`grab_lift_arm`, `grab_pull_along_wrist`, `grab_pull_standing`, `grab_two_hands_one_arm`,
+`legs_phase_hold`: each holds a standing body), two new. Under the label `a10_f4`, with the first build: the grab's 93
+pulls pass, four fall as before (the most energy gained 15.8 J for 3.0, in a pull that passes), the stand on three seeds
+148 of 150 with 145 at the first attempt.
+
+The films of two halves: `Saved\Films\a10_f4_hold\pair.mp4`, `a10_f4_command\pair.mp4`, and the pull,
+`a10_f4_pull\pair.mp4`. Not done: a lying body that is held looks nowhere new (it watches the viewer already,
+`behaviour.watch_lying`); a body held in a stagger. The grab table again with the look kept to a standing body (label `a10_f4b`): 93 of 93, four fall, the most energy gained 3.0 J as before the fix; the suite 341 of 342.
