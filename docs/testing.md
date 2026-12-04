@@ -14663,3 +14663,10 @@ and from the quarter: open 0.09% and 0.03%, blink 0.5 0.45% and 2.62%, blink 0.7
 and 0.63% (15.7% with trial 2). The lids shut as they did.
 
 The suite 337 of 338 in 123.2 s, 331 hashes the same as `f1_before`, 0 changed, 7 new.
+
+## The face, F14: the flush on (4 December 2026, 21:47)
+
+Decision 340. `face.flush` 1 in the files. The suite 337 of 338 in 122.7 s, 331 hashes the same as `f1_before`, 0
+changed, 7 new; 73 unit tests; the session's self-test 15 of 15. `face_skin`: `flush_max` 0.96 (the sharp speech),
+0.29 as the run ends, five seconds after the scowl was let go; `face_reacts` (a hit on the head, a knockdown and a
+get-up): `flush_max` 0.62, 0.36 as the run ends. Not measured: the headset's frame cost.

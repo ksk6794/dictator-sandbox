@@ -397,7 +397,7 @@
     "blow_shut_s": 0.25,
     "wince_s": 1.0,
     "effort": 0.7,
-    "flush": 0.0,
+    "flush": 1.0,
     "flush_red": 1.0,
     "flush_green": 0.86,
     "flush_blue": 0.86,
