@@ -18,7 +18,13 @@
 # Steps of Tools\python\metahuman_outfit.py: copy, dress, build. Then Tools\python\metahuman_outfit_color.py sets the clothing
 # material instances' colour (-Colors, JSON of linear colours; army olive #4B5320 by default). The clothes are a skeletal mesh
 # of their own, /Game/MetaHumans/<Name>/Clothing/<Name>_Outfits, that the scenarios name in attached_meshes
-# (docs/recon/body70/uniform_on.py). One editor process; prints METAHUMAN OUTFIT OK or ERROR; results in Saved\Tools.
+# (docs/recon/body70/uniform_on.py). One editor process; prints METAHUMAN OUTFIT OK or ERROR; results in Saved\Tools
+# (metahuman_outfit.json and metahuman_outfit_color.json; for a character other than SandboxNPC70W with its name, as
+# metahuman_outfit.<Name>.json, so that a trial on a copy and the default's colouring do not write over each other).
+#   ... -Package <file.mhpkg> -Name <copy> -From SandboxNPC70W -Steps copy,dress,build -Item /Game/Outfits/<x>/WI_<x>.WI_<x> -Colors ''
+#                 a bought outfit (a MetaHuman package, a zip of assets): its files are put where its manifest says they were
+#                 made (Content\Outfits\<x>), which is where its wardrobe item looks for them, before the editor starts; a file
+#                 already there with the package's size stays. -Colors '' sets no colour and lists the materials' parameters.
 param(
     [string]$Name = 'SandboxNPC70W',
     [string]$From = 'SandboxNPC70',
@@ -30,6 +36,7 @@ param(
     [switch]$DressDefault,
     [switch]$ColorOnly,
     [string]$Quality = 'MEDIUM',
+    [string]$Package,
     [int]$TimeoutSec = 1800
 )
 . "$PSScriptRoot\common.ps1"
@@ -46,6 +53,35 @@ function Invoke-EditorScript([string]$Script, [string]$ResultName) {
     return Read-JsonFile $result
 }
 
+if ($Package) {
+    # The package's assets name each other by the path they were made at (its manifest's dependentPackages): put there, they load
+    # as they are, with no redirect and no editor (the engine's own import, UMetaHumanPackageFactory, puts them wherever it is told
+    # and redirects, and opens a summary window).
+    if (-not (Test-Path $Package)) { Write-Output "METAHUMAN OUTFIT ERROR: no package $Package"; exit 1 }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $Package).Path)
+    try {
+        $manifestEntry = $zip.Entries | Where-Object { $_.FullName -eq 'Manifest.json' }
+        if (-not $manifestEntry) { Write-Output "METAHUMAN OUTFIT ERROR: $Package has no Manifest.json"; exit 1 }
+        $reader = New-Object System.IO.StreamReader($manifestEntry.Open())
+        $manifest = $reader.ReadToEnd() | ConvertFrom-Json
+        $reader.Close()
+        $root = (Split-Path -Parent ([string]$manifest.dependentPackages[0])).Replace('\', '/')
+        if ($root -notmatch '^/Game/[\w/]+$') { Write-Output "METAHUMAN OUTFIT ERROR: the package's assets are not under /Game: $root"; exit 1 }
+        $target = Join-Path $RepoRoot ('Content' + $root.Substring(5).Replace('/', '\'))
+        $written = 0
+        foreach ($entry in $zip.Entries) {
+            if ($entry.FullName -notmatch '\.(uasset|umap)$' -or $entry.FullName -match '\.\.') { continue }
+            $file = Join-Path $target $entry.FullName.Replace('/', '\')
+            if ((Test-Path $file) -and (Get-Item $file).Length -eq $entry.Length) { continue }
+            New-Item -ItemType Directory -Force (Split-Path -Parent $file) | Out-Null
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $file, $true)
+            $written++
+        }
+        Write-Output "The package's assets are under $root ($written file(s) written)."
+    } finally { $zip.Dispose() }
+}
+$suffix = $(if ($Name -ne 'SandboxNPC70W') { ".$Name" } else { '' })
 $env:SANDBOX_MH_NAME = $Name
 $env:SANDBOX_MH_FROM = $From
 $env:SANDBOX_MH_ITEM = $Item
@@ -54,7 +90,7 @@ $env:SANDBOX_MH_SLOT = $Slot
 $env:SANDBOX_MH_QUALITY = $Quality
 $env:SANDBOX_MH_DRESS_DEFAULT = $(if ($DressDefault) { $Name } else { '' })
 if (-not $ColorOnly) {
-    $dressed = Invoke-EditorScript 'metahuman_outfit.py' 'metahuman_outfit.json'
+    $dressed = Invoke-EditorScript 'metahuman_outfit.py' "metahuman_outfit$suffix.json"
     if (-not $dressed -or -not $dressed.ok) {
         Write-Output "METAHUMAN OUTFIT ERROR: dressing $Name failed: $(if ($dressed) { $dressed.error } else { 'no result' })"
         exit 1
@@ -62,7 +98,7 @@ if (-not $ColorOnly) {
 }
 $env:SANDBOX_MH_COLORS = $Colors
 $env:SANDBOX_MH_GROOM_SCALARS = $GroomScalars
-$coloured = Invoke-EditorScript 'metahuman_outfit_color.py' 'metahuman_outfit_color.json'
+$coloured = Invoke-EditorScript 'metahuman_outfit_color.py' "metahuman_outfit_color$suffix.json"
 if (-not $coloured -or -not $coloured.ok) {
     Write-Output "METAHUMAN OUTFIT ERROR: colouring $Name failed: $(if ($coloured) { $coloured.error } else { 'no result' })"
     exit 1

@@ -35,6 +35,14 @@ try:
         for name in lib.get_vector_parameter_names(mi):
             value = lib.get_material_instance_vector_parameter_value(mi, name)
             entry["vectors"][str(name)] = [round(value.r, 4), round(value.g, 4), round(value.b, 4), round(value.a, 4)]
+        # read only: what else a garment's material lets be set (a bought outfit's pattern is a texture or a switch)
+        entry["textures"] = {str(n): str(lib.get_material_instance_texture_parameter_value(mi, n).get_path_name())
+                             for n in lib.get_texture_parameter_names(mi)
+                             if lib.get_material_instance_texture_parameter_value(mi, n) is not None}
+        entry["scalars"] = {str(n): round(lib.get_material_instance_scalar_parameter_value(mi, n), 4)
+                            for n in lib.get_scalar_parameter_names(mi)}
+        entry["switches"] = {str(n): bool(lib.get_material_instance_static_switch_parameter_value(mi, n))
+                             for n in lib.get_static_switch_parameter_names(mi)}
         for name, rgb in wanted.items():
             if name in entry["vectors"]:
                 lib.set_material_instance_vector_parameter_value(mi, name, unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))

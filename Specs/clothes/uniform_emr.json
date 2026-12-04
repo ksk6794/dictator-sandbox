@@ -1,0 +1,47 @@
+{
+  "about": "FR-68: the bought field uniform (Lespol's Military Outfit 2, /Game/Outfits/MilitaryOutfit2) in the four-colour pixel camouflage of the owner's photos of 4 December 2026 (Saved/Reference/photos/uniform). Tools/outfit-style.ps1.",
+  "outfit": "/Game/Outfits/MilitaryOutfit2",
+  "made": "/Game/Clothes/uniform_emr",
+  "pattern": {
+    "seed": 7,
+    "pixel_cm": 0.2,
+    "blot_cm": 1.3,
+    "stretch": 1.15,
+    "ragged": 0.6,
+    "tile_cells": 512,
+    "colours": [
+      { "name": "light", "srgb": "#5E5F44" },
+      { "name": "green", "srgb": "#3F482C", "share": 0.44, "blot_cm": 1.3 },
+      { "name": "brown", "srgb": "#473B2C", "share": 0.08, "blot_cm": 0.8 },
+      { "name": "dark", "srgb": "#1F2319", "share": 0.17, "blot_cm": 0.85 }
+    ]
+  },
+  "garments": [
+    {
+      "material": "MilitaryJacket",
+      "source": "T_MilitaryJacket_D",
+      "other": "T_MilitaryJacket_Multicam_D",
+      "mesh": "SM_MilitaryJacket",
+      "output": "T_MilitaryJacket_EMR_D",
+      "detail": 0.6,
+      "set": { "textures": { "BaseColorTexture": "@output" } }
+    },
+    {
+      "material": "TacticalPants",
+      "source": "T_TacticalPants_D",
+      "other": "T_TacticalPants_Multicam_D",
+      "mesh": "SM_TacticalPants",
+      "output": "T_TacticalPants_EMR_D",
+      "detail": 0.6,
+      "set": { "textures": { "BaseColorTexture": "@output" } }
+    },
+    {
+      "material": "TacticalShirt",
+      "source": "T_TacticalShirt_D",
+      "output": "T_TacticalShirt_Olive_D",
+      "tint": "#2F3521",
+      "detail": 0.8,
+      "set": { "textures": { "BaseColorTexture": "@output" } }
+    }
+  ]
+}
