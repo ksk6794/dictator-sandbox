@@ -122,6 +122,17 @@
         "CTRL_expressions_mouthStretchL": 0.2
       }
     },
+    "brows_high": {
+      "layer": "emotion",
+      "controls": {
+        "CTRL_expressions_browRaiseInL": 1.0,
+        "CTRL_expressions_browRaiseInR": 1.0,
+        "CTRL_expressions_browRaiseOuterL": 1.0,
+        "CTRL_expressions_browRaiseOuterR": 0.7,
+        "CTRL_expressions_eyeUpperLidUpL": 0.3,
+        "CTRL_expressions_eyeUpperLidUpR": 0.3
+      }
+    },
     "fright": {
       "layer": "emotion",
       "controls": {

@@ -14554,3 +14554,25 @@ scenarios pass and the 73 unit tests. The finder's weights apart from the photo'
 
 Decision 329. The owner was shown the sheet of today's rest beside `soft_smile` and told the three places it is short
 of the photo (the closed lips, the cheeks and lines, the head's tilt): "it will do". Nothing in the files changes.
+
+## The face, F9: e5 and e2 (4 December 2026, 20:15 to 20:19)
+
+Decision 330.
+
+**e5, four sheets, no expression.** The finder reads in the photo the jaw open 0.25, the brows' inner ends up 0.48
+and the look aside.
+
+| Sheet | Trials | What the pictures showed |
+| --- | --- | --- |
+| 1 | The jaw 0.35 with the lower lip down 0.5 and the corners stretched 0.3; the jaw 0.5; with dimples; with the brows higher and the eyes aside | A small opening filled by tall, pointed, yellow lower teeth; the photo's row is low and even in a dark mouth |
+| 2 | The stretch 0.6 and 0.7, the lower lip less; the corners down; the lips forward | The stretched corners turn down: pain, not speech |
+| 3 | The corners pulled 0.2 with dimples and the upper lip up 0.15, the lower lip down 0.2 | The corners level and the teeth half covered, the nearest; the tongue fills the opening |
+| 4 | Sheet 3's first with the tongue in 1 and down 0.6; the lower teeth down 0.4; the eyes aside | The tongue as before to the eye: 1116 pixels of a panel differ by over 40 of 765 |
+
+Put after F10: the teeth and the mouth's inside decide this expression, and they are not F9's.
+
+**e2, one sheet.** The finder reads the brows' inner ends up 0.84 and the outer 0.65 and 0.21. Trials: the inner ends
+0.8 with the outer 0.9 and 0.5 and the upper lids up 0.3; the same with the eyes widened; the inner 1 with the outer 1
+and 0.7; the first with the eyes aside. The third has the photo's lines across the whole forehead; the widened eyes
+look startled. Taken: the third with the upper lids at 0.3, as `brows_high`, rendered by its name. The face's eight
+scenarios pass and the 73 unit tests.
