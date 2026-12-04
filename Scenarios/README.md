@@ -157,7 +157,9 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   `body.face_controls`, which may be `{}`. The run then writes under `face` of `metrics.json` its `asks` (`t`, `name`,
   `layer`, `blend_s`, `taken` and for a refusal the `reason`), `layers` (each layer's expression at the end) and
   `controls_at_end` (the rig's raw controls that are not 0 then). A name the spec does not have is refused and changes
-  nothing (`face_named`). A session's recording does not keep these asks.
+  nothing (`face_named`). A session's recording does not keep these asks. With `face.blink` over 0 (F11) the run also
+  writes there its `blinks`, `blink_seed` and `blink_starts_s`: the face's own blinks, by the scenario's `"seed"`
+  (`face_alive`).
 - R10's behaviours (`behaviour.*`, [`Config/Tuning/README.md`](../Config/Tuning/README.md)) that are on in the files are
   switched off by a scenario that wants one off with a `console` event, `Sandbox.Tune behaviour.commands=0`
   (`command_refused_off`; `getup_hit_strong_protect_off`, R2's ride-out of a strong hit with the cover off; `tune_live_*`,

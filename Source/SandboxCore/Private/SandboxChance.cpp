@@ -52,6 +52,7 @@ const TCHAR* FSandboxChance::PurposeName(EPurpose Purpose)
 	{
 	case EPurpose::Struggle: return TEXT("struggle");
 	case EPurpose::Vigour: return TEXT("vigour");
+	case EPurpose::Blink: return TEXT("blink");
 	default: return TEXT("other");
 	}
 }

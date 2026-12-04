@@ -20,6 +20,11 @@ public:
 		Struggle,
 		/** R10, step 7: an attempt's vigour (behaviour.struggle_vigour_min to 1). */
 		Vigour,
+		/**
+		 * F11 of docs/face.md: the pause before the face's next blink (face.blink_min_s to face.blink_max_s). Drawn by the face's
+		 * own object (FSandboxFaceLife), never by the body's: a face draws nothing of the body's.
+		 */
+		Blink,
 		Count
 	};
 

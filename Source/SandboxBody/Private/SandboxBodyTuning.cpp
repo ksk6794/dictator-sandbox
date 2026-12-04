@@ -387,6 +387,12 @@ namespace
 		Visitor(FString(TEXT("face.wrinkle_neck")), Tuning.Face.WrinkleNeck);
 		Visitor(FString(TEXT("face.lid_close")), Tuning.Face.LidClose);
 		Visitor(FString(TEXT("face.blend_s")), Tuning.Face.BlendS);
+		Visitor(FString(TEXT("face.blink")), Tuning.Face.Blink);
+		Visitor(FString(TEXT("face.blink_min_s")), Tuning.Face.BlinkMinS);
+		Visitor(FString(TEXT("face.blink_max_s")), Tuning.Face.BlinkMaxS);
+		Visitor(FString(TEXT("face.blink_close_s")), Tuning.Face.BlinkCloseS);
+		Visitor(FString(TEXT("face.blink_hold_s")), Tuning.Face.BlinkHoldS);
+		Visitor(FString(TEXT("face.blink_open_s")), Tuning.Face.BlinkOpenS);
 		Visitor(FString(TEXT("thresholds.flinch_impulse_ns")), Tuning.Thresholds.FlinchImpulseNs);
 		Visitor(FString(TEXT("thresholds.flinch_window_s")), Tuning.Thresholds.FlinchWindowS);
 		Visitor(FString(TEXT("thresholds.fall_pelvis_drop_cm")), Tuning.Thresholds.FallPelvisDropCm);
@@ -1607,8 +1613,20 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Face.WrinkleMouth, 1.0, TEXT("face"), TEXT("wrinkle_mouth"), OutError) ||
 		!CheckRange(Face.WrinkleNeck, 1.0, TEXT("face"), TEXT("wrinkle_neck"), OutError) ||
 		!CheckRange(Face.LidClose, 1.0, TEXT("face"), TEXT("lid_close"), OutError) ||
-		!CheckRange(Face.BlendS, 5.0, TEXT("face"), TEXT("blend_s"), OutError))
+		!CheckRange(Face.BlendS, 5.0, TEXT("face"), TEXT("blend_s"), OutError) ||
+		!CheckRange(Face.Blink, 1.0, TEXT("face"), TEXT("blink"), OutError) ||
+		!CheckRange(Face.BlinkMinS, 120.0, TEXT("face"), TEXT("blink_min_s"), OutError) ||
+		!CheckRange(Face.BlinkMaxS, 120.0, TEXT("face"), TEXT("blink_max_s"), OutError) ||
+		!CheckRange(Face.BlinkCloseS, 2.0, TEXT("face"), TEXT("blink_close_s"), OutError) ||
+		!CheckRange(Face.BlinkHoldS, 2.0, TEXT("face"), TEXT("blink_hold_s"), OutError) ||
+		!CheckRange(Face.BlinkOpenS, 2.0, TEXT("face"), TEXT("blink_open_s"), OutError))
 	{
+		return false;
+	}
+	// A pause of nothing between blinks of nothing would never end the frame that asks for the lids.
+	if (Face.BlinkMaxS < Face.BlinkMinS || Face.BlinkMinS + Face.BlinkCloseS + Face.BlinkHoldS + Face.BlinkOpenS < 0.05)
+	{
+		OutError = TEXT("face.blink_max_s must not be under face.blink_min_s, and a pause with a blink must take 0.05 s or more");
 		return false;
 	}
 

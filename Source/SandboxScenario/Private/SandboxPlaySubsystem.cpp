@@ -18,6 +18,7 @@
 #include "SandboxCore.h"
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
+#include "SandboxFaceRigComponent.h"
 #include "SandboxJson.h"
 #include "SandboxOverlaySubsystem.h"
 #include "SandboxParamStore.h"
@@ -141,6 +142,10 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (USandboxBodyController* Seeded = Character->GetController())
 	{
 		Seeded->SetChanceSeed(SessionSeed);
+	}
+	if (USandboxFaceRigComponent* Face = Character->FindComponentByClass<USandboxFaceRigComponent>())
+	{
+		Face->SetLifeSeed(SessionSeed);
 	}
 	if (const FBodyInstance* Root = Character->GetBodyMesh()->GetBodyInstance())
 	{
@@ -281,6 +286,10 @@ void USandboxPlaySubsystem::ResetCharacter()
 	if (USandboxBodyController* Seeded = Character ? Character->GetController() : nullptr)
 	{
 		Seeded->SetChanceSeed(SessionSeed);
+	}
+	if (USandboxFaceRigComponent* Face = Character ? Character->FindComponentByClass<USandboxFaceRigComponent>() : nullptr)
+	{
+		Face->SetLifeSeed(SessionSeed);
 	}
 	if (!Character)
 	{

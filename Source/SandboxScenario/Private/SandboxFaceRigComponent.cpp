@@ -140,6 +140,13 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 		}
 		KeyTimes.Add(Key.TimeS);
 	}
+	// The face's own blinks go to the blink's two controls.
+	const TCHAR* const BlinkNames[2] = {TEXT("CTRL_expressions_eyeBlinkL"), TEXT("CTRL_expressions_eyeBlinkR")};
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const int32* Index = ControlIndex.Find(BlinkNames[Side]);
+		BlinkControls[Side] = Index ? *Index : INDEX_NONE;
+	}
 	// The named expressions, each as a value for every raw control.
 	Layers.Reset(ExpressionLayers, Reader.GetRawControlCount());
 	for (const TPair<FString, FSandboxFaceExpression>& Expression : ExpressionSpecs)
@@ -345,6 +352,18 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	TArray<float> Values;
 	ControlsAt(TimeS, Values);
 	Layers.AddTo(TimeS, Values);
+	// The face's own blink shuts what is left open of the lids.
+	const float Blink = static_cast<float>(Life.BlinkAt(TimeS));
+	if (Blink > 0.0f)
+	{
+		for (const int32 Control : BlinkControls)
+		{
+			if (Values.IsValidIndex(Control))
+			{
+				Values[Control] = FMath::Clamp(Values[Control] + (1.0f - Values[Control]) * Blink, 0.0f, 1.0f);
+			}
+		}
+	}
 	PosedTimeS = TimeS;
 	TArrayView<float> Raw = Instance->GetRawControlValues();
 	for (int32 Index = 0; Index < Raw.Num() && Index < Values.Num(); ++Index)

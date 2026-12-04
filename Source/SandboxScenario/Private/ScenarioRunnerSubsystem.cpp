@@ -4515,9 +4515,22 @@ void UScenarioRunnerSubsystem::Finish()
 
 	// The face's probe, only in a run that asked for one, and the asks for named expressions, only in a run that made any.
 	const USandboxFaceRigComponent* PosedFace = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
-	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()))
+	const bool bFaceBlinks = PosedFace && PosedFace->GetLife().GetTuning().Blink > 0.0;
+	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks)
 	{
 		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
+		if (bFaceBlinks)
+		{
+			// F11: the face's own blinks, by the seed its pauses were drawn with.
+			TArray<TSharedPtr<FJsonValue>> StartsJson;
+			for (const double StartS : PosedFace->GetLife().GetBlinkStarts())
+			{
+				StartsJson.Add(MakeShared<FJsonValueNumber>(StartS));
+			}
+			FaceJson->SetNumberField(TEXT("blinks"), StartsJson.Num());
+			FaceJson->SetNumberField(TEXT("blink_seed"), PosedFace->GetLife().GetSeed());
+			FaceJson->SetArrayField(TEXT("blink_starts_s"), StartsJson);
+		}
 		if (FaceProbe.IsValid())
 		{
 			FaceJson->SetNumberField(TEXT("probe_moments"), FaceProbe->NumMoments());

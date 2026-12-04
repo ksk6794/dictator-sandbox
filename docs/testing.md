@@ -14297,3 +14297,27 @@ fourth row; the upper lip up 1; the upper row down 0.25; the lower lip down 0.5 
 row of upper teeth. The row down a quarter hides the lower teeth and the tongue behind it, as in the photo; the lower
 lip down opens the lower row and the tongue, which the photo does not show. The finder's weights apart, in sum: 1.67,
 2.02, 1.72 and 2.21 against the first guess's 2.04.
+
+## The face, F11: the eyes alive (4 December 2026, from 17:47)
+
+Decision 318 for step 1. Read before it: `docs/pitfalls.md`, the session, recordings and the headset (a session and its
+replay are two runs: the face's blinks are by the seed the replay's scenario is given); measuring, runs and tests.
+
+**Step 1, the blink, 17:47 to 17:58.** `FSandboxFaceLife` with its test (`DictatorSandbox.Scenario.Face.LifeBlinksBySeed`:
+no share, no blink; seed 0 blinks every 4.35 s through a half, shut, a half; a seed gives 9 to 26 blinks a minute, every
+pause within 2 to 6 s, the same again for the same seed and others for another; a frame of half a minute loses no
+blink), the purpose `Blink` of `FSandboxChance`, six tuning values, the component's `SetLife` and `SetLifeSeed`, the
+session's seed told to the face, the metrics.
+
+| `face_alive`, 20 s, seed 11 | Blinks | Their starts, s | The body's hashes |
+| --- | --- | --- | --- |
+| The files (`face.blink` 0) | none written | | 288a1e52, 99ebdf4d |
+| `face.blink=1` | 4 | 5.96, 10.44, 15.13, 18.94 | the same |
+| `face.blink=1`, pauses of 1 to 2 s | 10 | 1.99, 3.86, 5.79, 7.50, 9.41, 11.07, 13.29, 15.13, 16.83, 18.94 | the same |
+
+One sweep of three settings, 9.1 s. The strip of the first blink at 30 pictures a second (`Saved\Films\f11_blink_strip`):
+three pictures open, one going down, four shut or nearly, four going up: about 0.13 s shut to the eye of 0.34 s.
+
+**The checks.** A build 34.3 s; 71 unit tests; the suite against `f1_before`: 331 scenarios with the same hashes, 0
+changed, `face_alive`, `face_lids`, `face_named` and `face_wrinkles` new; 334 of 335 in 121.7 s; the session's self-test
+15 of 15. The pair film: `Saved\Films\f11_blink\pair.mp4`, 12.03 s, from 4.9 s of the run, three blinks in it.

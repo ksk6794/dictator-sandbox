@@ -18,6 +18,8 @@ in the skin's whole maps, the brows', the cheeks', the mouth's and the neck's sh
 the pair film (decision 314). F8 is built: the stand against the photos, `Tools\face-match.ps1` (decision 316); it
 changes no look. F9 is begun: `stern`, the expression after e3, is built as a named expression and waits for the
 owner's yes on its sheet (decision 317); e4 is next, after that yes and the one on F7's wrinkle maps, which e4 needs.
+F10's teeth are measured. F11's first step, the blink, is built with `face.blink` at 0 until the owner's yes on its pair
+film (decision 318); the gaze and the eyes' small moves are F11's next steps.
 
 ## 1. The owner's words
 
@@ -372,7 +374,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is built as `stern` (decision 317) and waits for the owner's yes | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
-| F11, the eyes alive | A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
+| F11, the eyes alive | Step 1, the blink, built at 0 (decision 318). A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
 | F12, the face by the body's state | FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
 | F13, the hands of e2 and e5 | A palm at the mouth (L3's palm on the face is there) and a raised finger (the finger rig). The body's work, not the face's: placed by the owner when it comes | The expression with its gesture |
 | F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger | Decided then |
@@ -440,6 +442,27 @@ an expression (it is the gaze's layer and F11's): a sheet shows the expression a
   as the photo's does and hides the lower row and the tongue. Against the photo: our teeth are yellower and uneven with
   gaps, and the mouth's corners turn up more sharply than the photo's wide, flat crescent. The laugh itself is made
   after F9, by the owner's yes; whether the teeth's colour and shape are touched is the owner's to say then.
+
+**F11, step 1: the blink, built on 4 December 2026 with `face.blink` at 0 (decision 318; `docs/testing.md`, "The face,
+F11").**
+
+- **What it is.** The face blinks by itself: both lids come down over `face.blink_close_s` (0.1 s), stay shut
+  `face.blink_hold_s` (0.04 s) and go up over `face.blink_open_s` (0.2 s), slow, fast, slow; the pause from one blink's
+  end to the next one's start is drawn between `face.blink_min_s` and `face.blink_max_s` (2 and 6 s: about 14 blinks a
+  minute, a person's at rest). A blink shuts what the rest, a scenario's keys and the layers leave open, by
+  `face.blink`'s share; with the lids' corrective and the fold's map of stage 1 it is the shut eye the owner took.
+- **The chance** is the face's own: `FSandboxFaceLife` (arithmetic, a unit test) holds an `FSandboxChance` of its own
+  with the purpose `Blink` and the run's seed: a scenario's `"seed"`, a session's seed told to the face as to the body.
+  The body's chance draws nothing for it and its list of draws is as before. Seed 0: every pause is the middle, 4 s.
+- **Where it shows.** Wherever the face is posed by its rig: every rendered run and session, the headset's too. With
+  `face.blink` at 0, the files' value, nothing is drawn and no control is touched. A film that needs open eyes at a set
+  moment gives `face.blink=0` by `-Tune` (the lids' sheets and the stand against the photos will, once it is on).
+- **Measured:** scenario `face_alive` (a standing body, 20 s, seed 11) blinks four times, at 5.96, 10.44, 15.13 and
+  18.94 s; its body's hashes are the same with the blinks and without; a run lists its `blinks`, `blink_seed` and
+  `blink_starts_s` under `face` of `metrics.json`.
+- **Open:** the owner's yes on `Saved\Films\f11_blink\pair.mp4` (12 s, today beside the face that blinks) sets
+  `face.blink` to 1. Not in this step: the gaze on the viewer or a threat, the eyes' small moves, the lids following
+  the gaze, a blink at a blow (F12).
 
 **F6, built on 4 December 2026 (decision 312; `docs/testing.md`, "The face, F6").** `Specs/face/expressions.json`: layers in
 order (`emotion`, `blink`, `gaze`, `mouth`) and named expressions, each of one layer, as raw controls of the rig. The first set
@@ -546,7 +569,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

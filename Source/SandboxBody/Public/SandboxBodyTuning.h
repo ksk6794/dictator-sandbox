@@ -147,6 +147,18 @@ struct FSandboxFaceTuning
 	 * their own (Sandbox.Face without seconds), s. Read when the face is made.
 	 */
 	double BlendS = 0.0;
+	/**
+	 * F11 (docs/face.md): the face blinks by itself. Blink is the share of a blink that reaches the lids (0: it never blinks and
+	 * nothing is drawn); the pause between two blinks is drawn between BlinkMinS and BlinkMaxS by the run's seed (seed 0: the
+	 * middle); a blink brings the lids down over BlinkCloseS, holds them BlinkHoldS and lets them up over BlinkOpenS. Share, s.
+	 * Read when the face is made.
+	 */
+	double Blink = 0.0;
+	double BlinkMinS = 0.0;
+	double BlinkMaxS = 0.0;
+	double BlinkCloseS = 0.0;
+	double BlinkHoldS = 0.0;
+	double BlinkOpenS = 0.0;
 };
 
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */

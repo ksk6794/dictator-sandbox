@@ -5,6 +5,7 @@
 #include "Animation/AnimInstanceProxy.h"
 #include "Components/ActorComponent.h"
 #include "SandboxFaceLayers.h"
+#include "SandboxFaceLife.h"
 #include "SandboxFaceRigComponent.generated.h"
 
 class FRigInstance;
@@ -169,6 +170,14 @@ public:
 	 * the time given to SetExpressions. False with a reason for a name or a layer that is not known. Every ask is kept.
 	 */
 	bool AskExpression(const FString& Name, const FString& Layer, double BlendS, FString& OutError);
+	/**
+	 * What the face does by itself (F11 of docs/face.md: its blinks) and the seed its pauses are drawn by; before Init. A blink
+	 * shuts what the rest, the keys and the layers leave open of the lids, by its share.
+	 */
+	void SetLife(const FSandboxFaceLifeTuning& InTuning, int32 InSeed) { Life.Reset(InSeed, InTuning); }
+	/** Another seed for the same life, from the face's time 0: a session's, told to a character as it is put into the world. */
+	void SetLifeSeed(int32 InSeed) { Life.Reset(InSeed, Life.GetTuning()); }
+	const FSandboxFaceLife& GetLife() const { return Life; }
 	/** An ask as it was taken or refused, at the time of the pose it was made after. */
 	struct FAsk
 	{
@@ -257,6 +266,9 @@ private:
 	TMap<FString, FSandboxFaceExpression> ExpressionSpecs;
 	double ExpressionBlendS = 0.0;
 	FSandboxFaceLayers Layers;
+	FSandboxFaceLife Life;
+	/** The blink's two raw controls of the rig, or INDEX_NONE on a rig without them. */
+	int32 BlinkControls[2] = {INDEX_NONE, INDEX_NONE};
 	TArray<FAsk> Asks;
 	/** The time of the pose last worked out, since the face's first: where an ask's change begins. */
 	double PosedTimeS = 0.0;

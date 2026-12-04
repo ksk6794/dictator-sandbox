@@ -372,7 +372,13 @@
     "wrinkle_mouth": 0.0,
     "wrinkle_neck": 0.0,
     "lid_close": 1.0,
-    "blend_s": 0.3
+    "blend_s": 0.3,
+    "blink": 0.0,
+    "blink_min_s": 2.0,
+    "blink_max_s": 6.0,
+    "blink_close_s": 0.1,
+    "blink_hold_s": 0.04,
+    "blink_open_s": 0.2
   },
   "thresholds": {
     "flinch_impulse_ns": 5,
