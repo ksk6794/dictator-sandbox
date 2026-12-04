@@ -50,7 +50,13 @@ vault_raise  The skin above the forehead raised, where the forehead turns into t
            angle from straight ahead (0) toward the top (90) moves away from the centre, in the side's plane, by the
            curve through "at_deg" and "raise_cm" (monotone between its points; its first and last are 0, and the curve
            is flat beyond them, so the raise begins and ends without a crease). Whole within "full_x_cm" of the head's
-           middle, fading to nothing at "to_x_cm" to either side."""
+           middle, fading to nothing at "to_x_cm" to either side.
+lid_fold   The skin over the upper lid's fold brought forward, so that it hangs over the fold: each side ("sides":
+           "left", "right") has the fold's line in the front view, "x_cm" from the head's middle outward and "z_cm".
+           A node above the line by up to "to_cm" (skin in front of "front_of_y_cm" only) moves forward by "forward_cm"
+           and down by "down_cm" at most: nothing at the line, whole "rise_cm" above it, nothing again at "to_cm", and
+           nothing at the line's ends, whole "ends_cm" in from either. What lies under the line (the lid, its edge, the
+           eye's corners) is not moved."""
 
 import json
 import sys
@@ -421,7 +427,29 @@ def vault_raise(points, edit):
                  "raised_at_the_middle_by_angle_cm": by_angle}
 
 
-KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise}
+def lid_fold(points, edit):
+    out = points.copy()
+    said = {"sides": {}}
+    for side, sgn in (("left", 1.0), ("right", -1.0)):
+        line = edit["sides"][side]
+        x, z = np.asarray(line["x_cm"], float), np.asarray(line["z_cm"], float)
+        curve = PchipInterpolator(x, z)
+        o = points[:, 0] * sgn
+        near = np.where((o > x[0]) & (o < x[-1]) & (points[:, 1] < edit["front_of_y_cm"]))[0]
+        above = points[near, 2] - curve(o[near])
+        share = smoothstep01(above / edit["rise_cm"]) * (1.0 - smoothstep01((above - edit["rise_cm"]) / (edit["to_cm"] - edit["rise_cm"])))
+        share = np.where(above > 0, share, 0.0) * smoothstep01(np.minimum(o[near] - x[0], x[-1] - o[near]) / edit["ends_cm"])
+        moved = share > 0
+        out[near[moved], 1] -= edit["forward_cm"] * share[moved]
+        out[near[moved], 2] -= edit["down_cm"] * share[moved]
+        said["sides"][side] = {"moved_nodes": int(moved.sum()), "whole_nodes": int((share > 0.9).sum()),
+                               "forward_max_cm": round(float(edit["forward_cm"] * share.max()), 4) if moved.any() else 0.0,
+                               "nodes_within_the_rise": int(((above > 0) & (above < edit["rise_cm"]) & moved).sum())}
+    return out, said
+
+
+KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
+         "lid_fold": lid_fold}
 start = nodes.copy()
 for edit in spec["edits"]:
     if not edit.get("on", True):

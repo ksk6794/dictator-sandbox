@@ -12819,6 +12819,38 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   owner took neither. Put back: the tracked assets from git, the imported head from `Saved\Backups\headimport_lids`
   (equal file by file), the hair styling's files; the suite 330 of 331 with every hash of `r4_finish_on`, 69 unit tests,
   the session's self-test 15 of 15. Pictures (local only): `Saved\Films\likeness8_vault`, sheets 30 to 33.
+- **Step 10, the upper lid's fold: drawn, and the skin over it brought forward** (4 December 2026, decision 295).
+  The measurement: each eye of the two front photos and of the head's picture drawn on the eye's own scale, wider
+  than for decision 292 (from 0.35 eye widths before the inner corner to 0.35 past the outer, from 0.45 under the
+  corners' line to 1.0 over it; an eye width 2.45 cm on the head). Heights over the corners' line, in eye widths,
+  read by eye at the pupil: the lid's edge 0.20 on all; the photos' fold 0.48 to 0.50 (the left eye) and 0.40 (the
+  right), a sharp dark arch that comes down to the lid's edge at the outer corner and runs on past it, with finer
+  creases under it on the sharper photo; the head's only crease 0.30, faint, and over it smooth skin with a soft
+  shadow at 0.45 to 0.60 toward the nose; the brow's lower edge 0.55 to 0.60 (left) and 0.50 (right) on the photos,
+  0.70 to 0.78 on the head (step 11's). The wrap cut by vertical planes through each eye and its height map from the
+  front drawn in clay: from the brow's front the skin runs back and down without a step. How deep the eye sits
+  under the brow cannot be read from the photos. The line: read again on a grid of 0.05 eye widths, the mean of the
+  two photos (left: 0.37 at 0.05 of the width, 0.45 at 0.2, 0.495 at 0.4 to 0.5, 0.45 at 0.7, 0.345 at 0.9, 0.165 at
+  1.1; right: 0.30 at 0.1, 0.37 at 0.3, 0.385 at 0.4 to 0.5, 0.33 at 0.7, 0.235 at 0.9, 0.17 at 1.0); the head's
+  corners the face finder's on the wrap drawn straight from the front at 4096 px, made alike on both sides (inner
+  1.43 cm from the middle, outer 3.98, 2.55 cm apart); each point a ray straight back to the first skin, and that
+  skin's place in the texture (103 texels a cm there). The drawing (`folds` of the skin's spec, `fold_maps` of
+  `head_detail.py`): across the line the colour darkened in the log of the linear colour by a Gaussian (the red by
+  0.7 of it), a shade under the line, the relief a crease with a roll over it, all fading over the outer 0.15 of
+  the line at either end; laid on after everything else, inside the eyes' keep-out as well; without the key the
+  maps are the same to the bit. The first drawing: the line 5.5 texels wide (sigma), 0.7 dark, the shade under it
+  0.15 over 20 texels, 5 texels deep, the roll 4 over 14; the denser: 7.5 wide, 1.0 dark, 0.25 over 25, 7 deep, the
+  roll 5 over 16. The shape (`lid_fold` of `head_local.py`): a point above the line by up to 0.55 cm, in front of
+  y -8, moves forward by 0.2 cm and down by 0.05 at most, whole 0.22 cm over the line, nothing at the line and at
+  its ends; 37 and 38 points a side, no triangle turned over; the committed edits before it give the same points to
+  the bit. The trials, each built and filmed (the eyes, both quarters, the whole face, the player's view): A the
+  first drawing on the head as it was; B the first drawing and the shape; C the denser drawing and the shape. A
+  and B differ little: the mesh's edges are about 2.7 mm there and the roll is soft, seen a little in the quarters.
+  C alone shows the fold in the player's view. The owner took C. Then: the committed specs run again, the three
+  maps the same bytes as the trial's and the wrap's 24049 points the same to the bit as the trial's; the head on
+  disk is that build (the hair 64686 strands to 83601: one filling strand more than before, the brows 1117 to 1159).
+  The suite 330 of 331 with every hash of `r4_finish_on`, the session's self-test 15 of 15, 69 unit tests, the
+  documents' check. Pictures (local only): `Saved\Films\likeness9_lid`, sheets 40 to 45.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

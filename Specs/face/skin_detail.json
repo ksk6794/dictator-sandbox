@@ -105,6 +105,44 @@
       "crease_floor": -0.55
     }
   ],
+  "folds": [
+    {
+      "name": "the left upper lid's fold",
+      "comment": "The photos have a sharp dark fold over each upper lid, an arch that comes down over the outer corner and runs on past it; the head had a faint crease lower down and smooth skin up to the brow (decision 295). The line was read on the two front photos in the eye's own frame (from the inner corner to the outer, heights over their line in eye widths: 0.37 at 0.05 of the width, 0.495 over the pupil, 0.165 at 1.1) and laid on the wrap by rays from the front (the face finder's corners on the wrap drawn straight from the front, made alike on both sides), then into the texture. About 103 texels a cm here: the line 1.5 mm wide, the shade under it 2.5 mm.",
+      "line": [[0.56833, 0.34423], [0.56995, 0.33966], [0.57196, 0.33599], [0.57416, 0.33261], [0.57636, 0.32934],
+               [0.57867, 0.32648], [0.58146, 0.32434], [0.58471, 0.32286], [0.58847, 0.32201], [0.59221, 0.32125],
+               [0.59626, 0.32108], [0.60009, 0.32113], [0.6039, 0.32132], [0.60751, 0.32151], [0.61118, 0.32227],
+               [0.61488, 0.32323], [0.61871, 0.32449], [0.62316, 0.32693], [0.62778, 0.32889], [0.63299, 0.3314],
+               [0.63945, 0.33528]],
+      "shade": 1.0,
+      "shade_rgb": [0.7, 1.0, 1.0],
+      "width_tx": 7.5,
+      "under_shade": 0.25,
+      "under_tx": 25,
+      "depth_tx": 7.0,
+      "bulge_tx": 5.0,
+      "bulge_width_tx": 16,
+      "ends_fade": 0.15
+    },
+    {
+      "name": "the right upper lid's fold",
+      "comment": "The same on the right eye, where the photos' fold lies lower: 0.30 at 0.1 of the width, 0.385 over the pupil, 0.17 at the outer corner.",
+      "line": [[0.42819, 0.34516], [0.42622, 0.34218], [0.42403, 0.33945], [0.42161, 0.33715], [0.41921, 0.33504],
+               [0.4168, 0.33296], [0.4144, 0.33105], [0.41154, 0.32973], [0.40842, 0.32878], [0.40537, 0.32801],
+               [0.40217, 0.32766], [0.39888, 0.32775], [0.3959, 0.32763], [0.39301, 0.32752], [0.39025, 0.32772],
+               [0.38746, 0.32816], [0.38451, 0.32876], [0.38161, 0.32919], [0.37807, 0.33056], [0.37438, 0.33158],
+               [0.37013, 0.33262]],
+      "shade": 1.0,
+      "shade_rgb": [0.7, 1.0, 1.0],
+      "width_tx": 7.5,
+      "under_shade": 0.25,
+      "under_tx": 25,
+      "depth_tx": 7.0,
+      "bulge_tx": 5.0,
+      "bulge_width_tx": 16,
+      "ends_fade": 0.15
+    }
+  ],
   "keep_out": [
     [0.3623, 0.3565, 0.07, 0.035], [0.6016, 0.3565, 0.07, 0.035],
     [0.4668, 0.4990, 0.024, 0.02], [0.5352, 0.4990, 0.024, 0.02],

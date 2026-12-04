@@ -22,6 +22,9 @@ light does not draw from the relief): by crease_shade, in the log of the linear 
 under itself smoothed over crease_tx texels, crease_floor at most; a value a zone does not
 name is the spec's own, and outside every zone the result is what it is without zones, to the bit. Where the two do not match (the ears, the
 nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
+A fold the photos have and the maps lack is drawn along its line (spec "folds", each a "line" of [u, v] points and what
+fold_maps reads: the colour darkened across the line, the relief a crease with a roll over it), after everything else and
+inside keep_out as well; without the key the maps are the same to the bit.
 The skin's tone (spec "tone_gain", optional: a gain for each channel of the linear colour) is laid on the face's colour
 last and on the body's colour the same, so that the two still meet at the neck.
 Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
@@ -119,6 +122,57 @@ def crease_depth(green, width_tx):
     return np.fft.irfft(bent, n=rows, axis=0).astype(np.float32)
 
 
+def fold_maps(size, fold):
+    """A fold drawn along a line of [u, v] points (v down): for the box of texels round it, the colour's shade (the log
+    of the linear colour, 0 or less) and the slopes to add to the normal (red and green, DirectX). Across the line, d
+    texels from it toward the top of the texture: the colour darkened by "shade" at the line (a Gaussian of "width_tx")
+    and by "under_shade" under it (a Gaussian of "under_tx", d below 0 only: the shadow of the skin that hangs over), and
+    the surface "depth_tx" texels deep at the line (the same width) with a roll of "bulge_tx" texels over it (a Gaussian
+    of "bulge_width_tx" centred 1.5 widths above the line). Both fade to nothing over the outer "ends_fade" of the
+    line's length at either end. Returns the box (r0, r1, c0, c1), the shade and the slopes."""
+    line = np.asarray(fold["line"], np.float64) * size
+    if line[-1, 0] < line[0, 0]:
+        line = line[::-1]
+    widest = max(fold["width_tx"], fold.get("under_tx", 0.0), 2.5 * fold.get("bulge_width_tx", 0.0))
+    margin = int(np.ceil(4.0 * widest)) + 2
+    c0, r0 = np.floor(line.min(0)).astype(int) - margin
+    c1, r1 = np.ceil(line.max(0)).astype(int) + margin + 1
+    if r0 < 0 or c0 < 0 or r1 > size or c1 > size:
+        raise SystemExit("HEAD DETAIL ERROR: a fold reaches the texture's border")
+    rows, cols = np.mgrid[r0:r1, c0:c1]
+    p = np.stack([cols + 0.5, rows + 0.5], -1).astype(np.float64)
+    step = np.linalg.norm(np.diff(line, axis=0), axis=1)
+    along0 = np.concatenate([[0.0], np.cumsum(step)])
+    best = np.full(p.shape[:2], np.inf)
+    signed = np.zeros(p.shape[:2])
+    along = np.zeros(p.shape[:2])
+    for a, b, s0, length in zip(line[:-1], line[1:], along0[:-1], step):
+        if length <= 0:
+            continue
+        way = (b - a) / length
+        t = np.clip((p - a) @ way, 0.0, length)
+        off = p - (a + t[..., None] * way)
+        far = np.linalg.norm(off, axis=-1)
+        nearer = far < best
+        best[nearer] = far[nearer]
+        # toward the top of the texture: the way turned a quarter, (dv, -du) for a line that runs with u
+        side = off @ np.array([way[1], -way[0]])
+        signed[nearer] = np.where(side[nearer] >= 0, far[nearer], -far[nearer])
+        along[nearer] = (s0 + t[nearer]) / along0[-1]
+    fade = fold["ends_fade"]
+    ends = np.clip(np.minimum(along, 1.0 - along) / fade, 0.0, 1.0)
+    ends = ends * ends * (3.0 - 2.0 * ends)
+    bell = lambda d, width: np.exp(-0.5 * (d / width) ** 2)
+    shade = fold["shade"] * bell(signed, fold["width_tx"])
+    if fold.get("under_shade", 0.0) > 0:
+        shade = shade + fold["under_shade"] * np.where(signed < 0, bell(signed, fold["under_tx"]), bell(signed, fold["width_tx"]))
+    height = -fold.get("depth_tx", 0.0) * bell(signed, fold["width_tx"])
+    if fold.get("bulge_tx", 0.0) > 0:
+        height = height + fold["bulge_tx"] * bell(signed - 1.5 * fold["bulge_width_tx"], fold["bulge_width_tx"])
+    down, right = np.gradient(height * ends)
+    return (r0, r1, c0, c1), (-shade * ends).astype(np.float32), np.stack([-right, -down], -1).astype(np.float32)
+
+
 def zone_weights(size, zones):
     """Each zone's weight, 0 to 1 (float32): its polygon, the edge faded over the zone's feather_tx texels."""
     weights = []
@@ -201,6 +255,12 @@ def main(spec_path):
                                             colour[r0:r1, c0:c1])
             report["crease_shade"].append({"name": zone["name"], "texels_shaded": int((shade < -0.02).sum()),
                                            "deepest_tx": round(float(depth.min()), 3), "darkest": round(float(shade.min()), 3)})
+    # A fold the photos have and the face's maps lack, drawn along its line: in the colour here, in the relief below.
+    folds = [(fold, fold_maps(size, fold)) for fold in spec.get("folds", [])]
+    report["folds"] = []
+    for fold, ((r0, r1, c0, c1), shade, _) in folds:
+        colour[r0:r1, c0:c1] = colour[r0:r1, c0:c1] * np.exp(shade[..., None] * np.asarray(fold.get("shade_rgb", [1, 1, 1]), np.float32))
+        report["folds"].append({"name": fold["name"], "texels_shaded": int((shade < -0.02).sum()), "darkest": round(float(shade.min()), 3)})
     # The skin's tone: one gain a channel on the linear colour, the face's and the body's alike, so that they still meet.
     tone = np.asarray(spec["tone_gain"], np.float32) if "tone_gain" in spec else None
     if tone is not None:
@@ -223,6 +283,9 @@ def main(spec_path):
             pores = face_xy - blur(face_xy, zone["pores_tx"])
             more = np.float32(zone["face_pores_gain"] - zone.get("face_normal_gain", spec["face_normal_gain"]))
             xy = xy + (weight[..., None] * more) * pores
+    for (fold, ((r0, r1, c0, c1), _, slopes)), said in zip(folds, report["folds"]):
+        xy[r0:r1, c0:c1] = xy[r0:r1, c0:c1] + slopes
+        said["steepest"] = round(float(np.abs(slopes).max()), 3)
     z = np.sqrt(np.clip(1.0 - np.clip((xy ** 2).sum(-1), 0.0, 0.999), 0.0, 1.0))
     n = np.concatenate([xy, z[..., None]], -1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
