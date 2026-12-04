@@ -9,6 +9,8 @@
 # -OutDir.
 #   ... -Steps skin -SkinDir Saved\Reference\Head_Stage02\work\bake   the face's textures baked by head_bake.py as its
 #                                                                     texture overrides (then Tools\metahuman.ps1 -Steps build)
+#   ... -Steps eyes [-EyesSpec Specs\face\eyes.json]   the eyes' settings into the result; with a spec, its values set for
+#                                      both eyes (then Tools\metahuman.ps1 -Steps build bakes the eyes' textures)
 #   ... -Steps texout                  the built character's textures as PNG to -OutDir\textures (what head_bake.py matches)
 # The rig after a conform is the cloud's: Tools\metahuman.ps1 -Name <copy> -Steps unrig,rig,build. Prints METAHUMAN HEAD OK.
 param(
@@ -19,6 +21,7 @@ param(
     [string]$OutDir = '',
     [string]$WrapDir = '',
     [string]$SkinDir = '',
+    [string]$EyesSpec = '',
     [int]$FaceIterations = 7,
     [int]$Seam = 1,
     [int]$TimeoutSec = 3600
@@ -39,6 +42,7 @@ $env:SANDBOX_MH_HEAD_DIR = (Resolve-Path (Join-Path $RepoRoot $HeadDir)).Path
 $env:SANDBOX_MH_EXPORT_DIR = (Resolve-Path $OutDir).Path
 $env:SANDBOX_MH_WRAP_DIR = if ($WrapDir) { (Resolve-Path (Join-Path $RepoRoot $WrapDir)).Path } else { '' }
 $env:SANDBOX_MH_SKIN_DIR = if ($SkinDir) { (Resolve-Path (Join-Path $RepoRoot $SkinDir)).Path } else { '' }
+$env:SANDBOX_MH_EYES = if ($EyesSpec) { (Resolve-Path (Join-Path $RepoRoot $EyesSpec)).Path } else { '' }
 $env:SANDBOX_MH_FACE_ITERATIONS = "$FaceIterations"
 $env:SANDBOX_MH_SEAM = "$Seam"
 $arguments = "`"$ProjectFile`" -ExecutePythonScript=`"$(Join-Path $PSScriptRoot 'python\metahuman_head.py')`" -nohmd -DisablePlugins=OpenXR -nosplash -nopause -unattended -abslog=`"$log`""

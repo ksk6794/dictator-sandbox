@@ -12874,6 +12874,26 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   B's values: the styled strands the same bytes as the trial's, the six pictures within 0.13 levels in the mean of
   the trial's (render noise). The suite 330 of 331 with every hash of `r4_finish_on`, the session's self-test 15 of
   15, 69 unit tests, the documents' check. Pictures (local only): `Saved\Films\likeness10_brows`, sheets 51 to 54.
+- **The irises' colour: lighter, a grey with a little green** (4 December 2026, decision 297; asked by the owner before
+  step 12, the neck). Measured on the pictures at the photos' pitch, with the face finder's iris (its centre and four
+  points on its edge): the median of the ring from 0.5 to 0.85 of the radius, its lower part, without the brightest
+  tenth (the lamp's reflection), against the median of the skin two iris diameters under the eye, both in linear
+  light. The photos: 0.098 and 0.113 (the close one, right and left eye), 0.141 and 0.127; the head 0.058 and 0.056.
+  The ring's saturation: the photos 0.20 to 0.28 under a warm light, the head 0.04 to 0.08, and by eye the photos' a
+  grey with a little green where the head's was a cold blue grey. The white of the eye, tried as a second reference,
+  reads the lid's red edge on the head and is not used. The settings as they were: pattern 8, the first colour at
+  0.3445, 0.7891 of the engine's iris colour picker (`T_iris_color_picker`: u from blue over green, near 0.45, to
+  brown, v from dark to light; there a grey, 92 98 96), the second at 0.1699, 0.4375 (a dark blue, 61 71 84), the
+  blend 0.6, the saturation 1.7, the tint (the material's "Iris Color Multiply") 0.349; the pupil's dilation 1.05.
+  The build bakes the iris into `T_EyeIrisL_BC` and `T_EyeIrisR_BC`, so a trial is the step `eyes`, the build at HIGH,
+  the colours and both grooms (185 s) and the films. A first trial (0.43, 0.79 and 0.4, 0.55, the tint 0.7, the
+  saturation 1.7) gave the photos' lightness, 0.124 and 0.116, and a clear green, saturation 0.29 to 0.32: shown as
+  C. A, the tint 0.7 alone: 0.115 and 0.107, a clear blue. B, 0.38, 0.79 and 0.34, 0.55, the saturation 1.2, the tint
+  0.7: 0.124 and 0.117, saturation 0.09 to 0.11, a grey with a little green. The owner took B. The spec
+  `Specs/face/eyes.json` set again on the built head left every setting as the trial's. Not changed and seen: the
+  pupil is larger than the photos'. The suite 330 of 331 with every hash of `r4_finish_on`, the session's self-test
+  15 of 15, 69 unit tests, the documents' check. Pictures (local only): `Saved\Films\likeness11_eyes`, sheets 61 to
+  63.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

@@ -1,0 +1,14 @@
+{
+  "comment": "The eyes' settings of SandboxNPC70W, set for both eyes by Tools\\metahuman-head.ps1 -Steps eyes -EyesSpec (decision 297); the build bakes the eyes' textures from them. Parts: iris, pupil, cornea, sclera; a value's name is the engine's (FMetaHumanCharacterEyeProperties, in snake case). A value not named here stays as the character has it.",
+  "both": {
+    "iris": {
+      "comment_colour": "After the photos: a grey with a little green, about twice as light as before (the iris against the skin under the eye 0.12 for 0.057; the photos 0.10 to 0.14). The two colours are places in the engine's iris colour picker (u from blue over green to brown, v from dark to light): the first was 0.3445, 0.7891, the second 0.1699, 0.4375 (a dark blue), the saturation 1.7, the tint 0.349.",
+      "primary_color_u": 0.38,
+      "primary_color_v": 0.79,
+      "secondary_color_u": 0.34,
+      "secondary_color_v": 0.55,
+      "global_saturation": 1.2,
+      "global_tint": [0.7, 0.7, 0.7]
+    }
+  }
+}

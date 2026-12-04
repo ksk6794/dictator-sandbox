@@ -19,10 +19,13 @@ Steps (SANDBOX_MH_STEPS, comma-separated):
             imported under /Game/HeadImport/<name>/Skin and set as the character's face texture overrides (the build
             then bakes them as it does the textures it makes itself); and, if T_Body_BC.png is there (head_bake.py's delivery
             tone), the body's Basecolor override; otherwise the body's overrides are cleared
+  eyes      the character's eye settings (the iris, the pupil, the cornea, the sclera) written into the result; with
+            SANDBOX_MH_EYES, a JSON file whose "both" names values by part for both eyes, those set and committed (the
+            build then bakes the eyes' textures from them)
   export    the conformed head and body as skeletal meshes (/Game/HeadImport/<name>/Export) and each as an FBX on disk,
             to be held against the target (SANDBOX_MH_EXPORT_DIR)
 Inputs: SANDBOX_MH_NAME, SANDBOX_MH_FROM, SANDBOX_MH_HEAD_DIR (head_target.fbx, tracking.bgra, tracking_camera.json),
-SANDBOX_MH_WRAP_DIR, SANDBOX_MH_SKIN_DIR, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR,
+SANDBOX_MH_WRAP_DIR, SANDBOX_MH_SKIN_DIR, SANDBOX_MH_EYES, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR,
 SANDBOX_RESULT; SANDBOX_MH_NO_CURVES=1, set by hand, conforms without the tracked contours."""
 
 import json
@@ -41,6 +44,15 @@ SEAM = os.environ.get("SANDBOX_MH_SEAM", "1") == "1"
 EXPORT_DIR = os.environ.get("SANDBOX_MH_EXPORT_DIR", "")
 WRAP_DIR = os.environ.get("SANDBOX_MH_WRAP_DIR", "")
 SKIN_DIR = os.environ.get("SANDBOX_MH_SKIN_DIR", "")
+EYES_SPEC = os.environ.get("SANDBOX_MH_EYES", "")
+# The eye settings the tool reads and sets, by the engine's names (FMetaHumanCharacterEyeProperties).
+EYE_PARTS = {"iris": ["pattern", "rotation", "primary_color_u", "primary_color_v", "secondary_color_u", "secondary_color_v",
+                      "color_blend", "color_blend_softness", "blend_method", "shadow_details", "limbal_ring_size",
+                      "limbal_ring_softness", "limbal_ring_color", "global_saturation", "global_tint"],
+             "pupil": ["dilation", "feather"],
+             "cornea": ["size", "limbus_softness", "limbus_color"],
+             "sclera": ["rotation", "use_custom_tint", "tint", "transmission_spread", "transmission_color",
+                        "vascularity_intensity", "vascularity_coverage"]}
 RESULT_PATH = os.environ.get("SANDBOX_RESULT", "")
 CHAR_DIR = "/Game/Characters/MetaHumans"
 IMPORT_DIR = f"/Game/HeadImport/{NAME}"
@@ -426,8 +438,71 @@ def step_skin():
     return json.dumps(out["skin_overrides"])
 
 
+def eye_values(eye):
+    """An eye's settings as plain values: the iris, the pupil, the cornea and the sclera, each property by its name."""
+    said = {}
+    for part, names in EYE_PARTS.items():
+        struct = eye.get_editor_property(part)
+        values = {}
+        for name in names:
+            value = struct.get_editor_property(name)
+            if isinstance(value, unreal.LinearColor):
+                value = [round(value.r, 4), round(value.g, 4), round(value.b, 4)]
+            elif isinstance(value, (bool, int, float)):
+                value = round(value, 4) if isinstance(value, float) else value
+            else:
+                value = str(value).split(".")[-1].split(":")[0].strip("<> ")
+            values[name] = value
+        said[part] = values
+    return said
+
+
+def step_eyes():
+    ch = character()
+    settings = ch.get_editor_property("eyes_settings")
+    out["eyes_before"] = {side: eye_values(settings.get_editor_property(side)) for side in ("eye_left", "eye_right")}
+    if not EYES_SPEC:
+        return json.dumps(out["eyes_before"])
+    with open(EYES_SPEC, encoding="utf-8") as handle:
+        spec = json.load(handle)
+    for side in ("eye_left", "eye_right"):
+        eye = settings.get_editor_property(side)
+        for part, wanted in spec.get("both", {}).items():
+            if part not in EYE_PARTS:
+                raise RuntimeError(f"the eyes' spec names a part the tool does not know: {part}")
+            struct = eye.get_editor_property(part)
+            for name, value in wanted.items():
+                if name.startswith("comment"):
+                    continue
+                if name not in EYE_PARTS[part]:
+                    raise RuntimeError(f"the eyes' spec names a value the tool does not know: {part}.{name}")
+                now = struct.get_editor_property(name)
+                if isinstance(now, unreal.LinearColor):
+                    value = unreal.LinearColor(value[0], value[1], value[2], 1.0)
+                elif isinstance(now, bool):
+                    value = bool(value)
+                elif isinstance(now, (int, float)):
+                    value = float(value)
+                else:
+                    value = getattr(type(now), str(value).upper())
+                struct.set_editor_property(name, value)
+            eye.set_editor_property(part, struct)
+        settings.set_editor_property(side, eye)
+    if not subsystem().try_add_object_to_edit(ch):
+        raise RuntimeError("cannot open the character for editing")
+    try:
+        subsystem().commit_eyes_settings(ch, settings)
+    finally:
+        if subsystem().is_object_added_for_editing(ch):
+            subsystem().remove_object_to_edit(ch)
+    unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
+    after = ch.get_editor_property("eyes_settings")
+    out["eyes_after"] = {side: eye_values(after.get_editor_property(side)) for side in ("eye_left", "eye_right")}
+    return json.dumps(out["eyes_after"]["eye_left"])
+
+
 HANDLERS = {"copy": step_copy, "import": step_import, "track": step_track, "conform": step_conform, "template": step_template,
-            "unrig": step_unrig, "texout": step_texout, "skin": step_skin,
+            "unrig": step_unrig, "texout": step_texout, "skin": step_skin, "eyes": step_eyes,
             "export": step_export}
 
 try:
