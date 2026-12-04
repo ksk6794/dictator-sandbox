@@ -10,7 +10,8 @@ Steps (SANDBOX_MH_STEPS, comma-separated):
             head it folds the nose into a cone and shrinks the ears, docs/pitfalls.md; kept to measure against)
   template  the face fitted to the MetaHuman's own skin wrapped onto the head in Blender (Tools/python/head_wrap.py:
             wrap_head.fbx and the eyes in SANDBOX_MH_WRAP_DIR), its vertices found by their UVs (ImportFromTemplate,
-            no alignment, the neck adapted to the body)
+            no alignment; the head kept apart from the body, so that the neck follows the wrap, unless
+            SANDBOX_MH_ISOLATE is 0: then the neck is adapted to the body's)
   unrig     the face rig taken off (it is the old face's until the cloud rigs the new one)
   texout    every texture of the built character (/Game/MetaHumans/<name>) as PNG to SANDBOX_MH_EXPORT_DIR/textures (what
             the new face's textures are made to match), the face mesh's material slots into the result (face_slots), and
@@ -25,7 +26,7 @@ Steps (SANDBOX_MH_STEPS, comma-separated):
   export    the conformed head and body as skeletal meshes (/Game/HeadImport/<name>/Export) and each as an FBX on disk,
             to be held against the target (SANDBOX_MH_EXPORT_DIR)
 Inputs: SANDBOX_MH_NAME, SANDBOX_MH_FROM, SANDBOX_MH_HEAD_DIR (head_target.fbx, tracking.bgra, tracking_camera.json),
-SANDBOX_MH_WRAP_DIR, SANDBOX_MH_SKIN_DIR, SANDBOX_MH_EYES, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR,
+SANDBOX_MH_WRAP_DIR, SANDBOX_MH_SKIN_DIR, SANDBOX_MH_EYES, SANDBOX_MH_ISOLATE, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR,
 SANDBOX_RESULT; SANDBOX_MH_NO_CURVES=1, set by hand, conforms without the tracked contours."""
 
 import json
@@ -45,6 +46,9 @@ EXPORT_DIR = os.environ.get("SANDBOX_MH_EXPORT_DIR", "")
 WRAP_DIR = os.environ.get("SANDBOX_MH_WRAP_DIR", "")
 SKIN_DIR = os.environ.get("SANDBOX_MH_SKIN_DIR", "")
 EYES_SPEC = os.environ.get("SANDBOX_MH_EYES", "")
+# The template step with the head kept apart from the body (the engine's bIsolateHeadFromBody; decision 298): the neck follows
+# the wrap. Without it the engine adapts the head's neck to the body's and a change to the wrap's neck arrives by a quarter.
+ISOLATE = os.environ.get("SANDBOX_MH_ISOLATE", "1") == "1"
 # The eye settings the tool reads and sets, by the engine's names (FMetaHumanCharacterEyeProperties).
 EYE_PARTS = {"iris": ["pattern", "rotation", "primary_color_u", "primary_color_v", "secondary_color_u", "secondary_color_v",
                       "color_blend", "color_blend_softness", "blend_method", "shadow_details", "limbal_ring_size",
@@ -246,7 +250,7 @@ def step_template():
         if name not in meshes:
             raise RuntimeError(f"{name} was not imported: {sorted(meshes)}")
     params = unreal.ImportFromTemplateParams()
-    params.set_editor_property("isolate_head_from_body", False)
+    params.set_editor_property("isolate_head_from_body", ISOLATE)
     params.set_editor_property("match_vertices_by_u_vs", True)  # bMatchVerticesByUVs, as Python spells it
     params.set_editor_property("use_eye_meshes", True)
     params.set_editor_property("use_teeth_mesh", False)

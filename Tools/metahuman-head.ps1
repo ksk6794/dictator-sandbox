@@ -7,6 +7,9 @@
 # MetaHuman's skin wrapped onto it by Tools\python\head_wrap.py. The steps are those of Tools\python\metahuman_head.py
 # (copy, import, track, conform, template, unrig, export); the tracker's contours and the exported meshes as FBX go to
 # -OutDir.
+# The template step keeps the head apart from the body (-IsolateHead 1, the default since decision 298): the neck follows the
+# wrap. With -IsolateHead 0 the engine adapts the head's neck to the body's, and a change to the wrap's neck arrives by a
+# quarter (the head as it was built before that decision).
 #   ... -Steps skin -SkinDir Saved\Reference\Head_Stage02\work\bake   the face's textures baked by head_bake.py as its
 #                                                                     texture overrides (then Tools\metahuman.ps1 -Steps build)
 #   ... -Steps eyes [-EyesSpec Specs\face\eyes.json]   the eyes' settings into the result; with a spec, its values set for
@@ -22,6 +25,7 @@ param(
     [string]$WrapDir = '',
     [string]$SkinDir = '',
     [string]$EyesSpec = '',
+    [int]$IsolateHead = 1,
     [int]$FaceIterations = 7,
     [int]$Seam = 1,
     [int]$TimeoutSec = 3600
@@ -43,6 +47,7 @@ $env:SANDBOX_MH_EXPORT_DIR = (Resolve-Path $OutDir).Path
 $env:SANDBOX_MH_WRAP_DIR = if ($WrapDir) { (Resolve-Path (Join-Path $RepoRoot $WrapDir)).Path } else { '' }
 $env:SANDBOX_MH_SKIN_DIR = if ($SkinDir) { (Resolve-Path (Join-Path $RepoRoot $SkinDir)).Path } else { '' }
 $env:SANDBOX_MH_EYES = if ($EyesSpec) { (Resolve-Path (Join-Path $RepoRoot $EyesSpec)).Path } else { '' }
+$env:SANDBOX_MH_ISOLATE = "$IsolateHead"
 $env:SANDBOX_MH_FACE_ITERATIONS = "$FaceIterations"
 $env:SANDBOX_MH_SEAM = "$Seam"
 $arguments = "`"$ProjectFile`" -ExecutePythonScript=`"$(Join-Path $PSScriptRoot 'python\metahuman_head.py')`" -nohmd -DisablePlugins=OpenXR -nosplash -nopause -unattended -abslog=`"$log`""

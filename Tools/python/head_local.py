@@ -56,7 +56,13 @@ lid_fold   The skin over the upper lid's fold brought forward, so that it hangs 
            A node above the line by up to "to_cm" (skin in front of "front_of_y_cm" only) moves forward by "forward_cm"
            and down by "down_cm" at most: nothing at the line, whole "rise_cm" above it, nothing again at "to_cm", and
            nothing at the line's ends, whole "ends_cm" in from either. What lies under the line (the lid, its edge, the
-           eye's corners) is not moved."""
+           eye's corners) is not moved.
+nape_fill  The back of the neck brought back, where it is hollow under the back of the head: a node moves straight back
+           by the curve through "at_z_cm" and "back_cm" (monotone between its points; its first and last are 0 and the
+           curve is flat beyond them, so the fill begins under the back of the head and ends above the shoulders
+           without a crease). Whole within "full_x_cm" of the head's middle, fading to nothing at "to_x_cm" to either
+           side (the ears lie beyond it), and only skin behind "behind_y_cm": nothing at its first value, whole from its
+           second. The neck gets deeper and no wider."""
 
 import json
 import sys
@@ -427,6 +433,28 @@ def vault_raise(points, edit):
                  "raised_at_the_middle_by_angle_cm": by_angle}
 
 
+def nape_fill(points, edit):
+    at, cm = np.asarray(edit["at_z_cm"], float), np.asarray(edit["back_cm"], float)
+    if cm[0] != 0.0 or cm[-1] != 0.0:
+        raise ValueError("nape_fill: the first and the last of back_cm are 0")
+    # a point of 0 beyond either end makes the curve's slope 0 at its ends
+    curve = PchipInterpolator(np.concatenate([[at[0] - 1.0], at, [at[-1] + 1.0]]), np.concatenate([[0.0], cm, [0.0]]), extrapolate=False)
+    across = 1.0 - smoothstep01((np.abs(points[:, 0]) - edit["full_x_cm"]) / (edit["to_x_cm"] - edit["full_x_cm"]))
+    behind = smoothstep01((points[:, 1] - edit["behind_y_cm"][0]) / (edit["behind_y_cm"][1] - edit["behind_y_cm"][0]))
+    move = np.nan_to_num(curve(points[:, 2])) * across * behind
+    hit = move > 0
+    out = points.copy()
+    out[hit, 1] += move[hit]
+    middle = np.abs(points[:, 0]) < 1.5
+    by_height = {}
+    for z in range(int(np.ceil(at[0])), int(at[-1]) + 1):
+        level = middle & (np.abs(points[:, 2] - z) < 0.5) & (points[:, 1] > edit["behind_y_cm"][1])
+        if level.any():
+            by_height["%d" % z] = [round(float(points[level, 1].max()), 2), round(float(out[level, 1].max()), 2)]
+    return out, {"filled_nodes": int(hit.sum()), "filled_max_cm": round(float(move.max()), 4),
+                 "back_of_the_middle_by_height_cm_before_after": by_height}
+
+
 def lid_fold(points, edit):
     out = points.copy()
     said = {"sides": {}}
@@ -449,7 +477,7 @@ def lid_fold(points, edit):
 
 
 KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
-         "lid_fold": lid_fold}
+         "lid_fold": lid_fold, "nape_fill": nape_fill}
 start = nodes.copy()
 for edit in spec["edits"]:
     if not edit.get("on", True):

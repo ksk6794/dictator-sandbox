@@ -1233,6 +1233,12 @@ into `CLAUDE.md` instead.
   nearer the eyes, and the lid's fold and edge about 1 mm: "the brows are 2 to 5 mm higher than on the photos" was read
   from a level picture and was mostly the pitch. Before a height is read against a photo, read the photo's pitch and
   film the head from the camera that gives the same (decision 296).
+- **The template step adapts the head's neck to the body's, and a change to the wrap's neck arrives by a quarter.** (4
+  December 2026.) A fill of 1.4 cm at the back of the wrap's neck came to 0.2 to 0.4 cm on the built face, with every
+  step saying OK: `ImportFromTemplate` fits with `bAdaptNeck` unless `bIsolateHeadFromBody` is set. The face above the jaw
+  is not adapted, which is why the ears, the lids and the groove arrived whole. `Tools\metahuman-head.ps1` keeps the head
+  apart from the body since (`-IsolateHead` 1). After a change to the wrap, hold the built surface against the wrap where
+  the change is (`USandboxGroomStrands`' surface, written by `hair-style.ps1`), not only the pictures (decision 298).
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

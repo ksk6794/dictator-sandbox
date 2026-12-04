@@ -12894,6 +12894,40 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   pupil is larger than the photos'. The suite 330 of 331 with every hash of `r4_finish_on`, the session's self-test
   15 of 15, 69 unit tests, the documents' check. Pictures (local only): `Saved\Films\likeness11_eyes`, sheets 61 to
   63.
+- **Step 12, the neck: measured, the hollow of the nape filled by 0.8 cm** (4 December 2026, decision 298). The
+  measurement first, nothing changed. The head with its neck filmed from eight views
+  (`Saved\Tools\likeness\neck_films.py`: the front level and from 10 degrees above, both sides, both rear three
+  quarters, a front three quarters, the player's). All six photos have a shirt's collar up to the jaw; the front
+  photos show the jaw and the collar and nothing of the neck's width (the skin's outline at the collar's top, 1.79
+  pupils' distances on the close photo, is the jaw's; the head's there 1.94). One profile reads. Its scale by the
+  skull's length, the brow to the back of the head: 301 px on the photo, 454 on the head's side picture (22.8 px a
+  cm, 19.9 cm with the hair), so 15.1 px a cm. Behind the bottom of the ear's lobe, at its height: the back of the
+  neck 7.4 cm on the photo, 6.3 on the head; 2.7 cm lower, at the collar's top, 6.5 and 5.4. Against the back of the
+  head: 0.4 and 1.3 cm in on the photo, 2.4 and 3.3 on the head (the photo's hair at the nape is longer). Along the
+  collar's line, from the nape at the collar's top to the front 9.3 cm under the lobe: 10.9 cm on the photo, 10.7 on
+  the head; the reading is good to half a centimetre. Under the chin the photo's line runs down to the collar at
+  about 25 degrees, the head's jaw and neck meet at a right angle: seen, not touched. The built face's surface cut
+  level: 12.0 cm wide, 11.0 deep and 35.5 to 36.7 cm round at 145 to 147 cm; the body's own measures say Neck 37.57,
+  Neck Base 39.93, Neck Length 6.04. The wrap's back in the middle: 8.6 cm behind the head's middle at 159 to 160 cm,
+  5.3 at 146 to 148, out again to 8.0 at 142. The fill, `nape_fill`: straight back by a curve over the height (0 at
+  143.5, whole from 147.5 to 152, 0 at 157.5), whole within 2.5 cm of the middle and nothing from 5.8, only skin
+  behind 1.5 to 3.5 cm; 515 points, no triangle turned over; the committed spec without it the same points to the
+  bit. Built the usual way, B's 1.4 cm came to 0.2 to 0.4 on the built surface (5.2 to 5.4 at 147, 5.9 to 6.3 at
+  152): `ImportFromTemplate` fits with `bAdaptNeck` unless the head is isolated from the body
+  (`MetaHumanCharacterEditorSubsystem.cpp`). With `isolate_head_from_body`: 6.5 at 147, 7.5 at 152, as the wrap. Each
+  thing switched alone: the head apart from the body with no fill, against the head before, to the nearest point of
+  the other surface: the jaw's line and under it 0.13 cm in the mean and 0.41 at most, the neck below 143.5 cm 0.09
+  and 0.39, the chin 0.24 at most, the mouth 0.17, the nose 0.15, the cheeks 0.35 (95 of 100 points under 0.005),
+  the ears 0.38 (19 points of 2529 over 0.1, behind the ear), the eyes and lids 0.06, the brows and the forehead
+  0.00, the ring that meets the body 0.00; 1273 points of 19285 over 0.1 cm; the pictures differ by 1.5 to 2 levels
+  in the mean (the hair's strands drawn again). It brings the built head a little nearer the wrap (the jaw 0.23 cm
+  from the wrap's nearest point for 0.28). Then the fill against that: A 0.80 and B 1.40 cm at most inside its
+  region, 0.002 and 0.004 outside. The hair's filling strands are drawn again with the surface (83506 to 83621 for
+  83601), the brows' 2066 or 2071. The T-shirt's collar is not cut by the skin in any view. The owner took A. The
+  committed spec's points are the trial's to the bit; the head built again by the committed files (the template
+  step's `-IsolateHead` 1 by default) against the trial's: the same surface point for point (19283 points, 0.0000 cm), the pictures within 0.31 levels in the mean. The suite 330 of 331 with every hash of
+  `r4_finish_on`, the session's self-test 15 of 15, 69 unit tests, the documents' check. Pictures (local only):
+  `Saved\Films\likeness12_neck`, sheets 71 to 75.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

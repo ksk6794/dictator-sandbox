@@ -94,6 +94,16 @@
       "to_cm": 0.55,
       "ends_cm": 0.35,
       "front_of_y_cm": -8.0
+    },
+    {
+      "kind": "nape_fill",
+      "name": "the hollow of the nape filled",
+      "comment": "On the profile photo the back of the neck runs down from the back of the head nearly straight; the head's was hollow under it, 3.3 cm in from the back of the head at 147 to 149 cm (decision 298: by 0.8 cm of the 1 to 2 the photo reads, the owner's choice of two). The neck gets deeper, no wider; the fill ends above the shirt's collar and under the back of the head, and stays inside the ears. It reaches the built head only with the template step's head kept apart from the body (Tools\\metahuman-head.ps1 -IsolateHead, 1 by default since): adapted to the body's neck, a quarter of it arrives. 515 points move.",
+      "at_z_cm": [143.5, 147.5, 152.0, 157.5],
+      "back_cm": [0.0, 0.8, 0.8, 0.0],
+      "full_x_cm": 2.5,
+      "to_x_cm": 5.8,
+      "behind_y_cm": [1.5, 3.5]
     }
   ]
 }
