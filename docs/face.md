@@ -13,9 +13,9 @@ taken out by the rig as the lid comes down or the brow goes up. F4 is on (`face.
 joints by the blink's share that makes the shut lids meet as the MetaHuman's own head's do. F5 is in the built character,
 the lashes drawn: short, sparse and thin (decision 310). **Stage 1 is done:** the owner said yes to F3, F4 and F5 on the
 gate's film and the sheets on 4 December 2026 ("Да"). Stage 2: F6 is built, expressions by name in layers through
-`Sandbox.Face` (decision 312); it changes no look. F7 is built with its switches at 0: the wrinkle maps of the whole face
-in the skin's whole maps, the brows', the cheeks', the mouth's and the neck's shares 0 in the files until the owner's yes on
-the pair film (decision 314). F8 is built: the stand against the photos, `Tools\face-match.ps1` (decision 316); it
+`Sandbox.Face` (decision 312); it changes no look. F7 is on: the wrinkle maps of the whole face in the skin's whole maps
+(decision 314), the brows', the cheeks', the mouth's and the neck's shares 1 in the files since the owner's yes on the
+sheet and the pair film, 4 December 2026 (decision 319). F8 is built: the stand against the photos, `Tools\face-match.ps1` (decision 316); it
 changes no look. F9 is begun: `stern`, the expression after e3, is built as a named expression and waits for the
 owner's yes on its sheet (decision 317); e4 is next, after that yes and the one on F7's wrinkle maps, which e4 needs.
 F10's teeth are measured. F11's first step, the blink, is built with `face.blink` at 0 until the owner's yes on its pair
@@ -476,7 +476,8 @@ and the controls then, under `face` of its metrics; the expectations `face_asks_
 a session's recording does not keep an ask (F11 and F12 drive the face from the body, which a replay has), and the headset
 has no key for it.
 
-**F7, built on 4 December 2026 with the regions' shares at 0 (decision 314; `docs/testing.md`, "The face, F7").**
+**F7, built on 4 December 2026 with the regions' shares at 0 (decision 314; `docs/testing.md`, "The face, F7"), and
+switched on that evening by the owner's yes (decision 319).**
 
 - **What stood in the way.** Since F3 the skin's material reads whole maps of ours, so the build's difference textures of
   the wrinkle maps are not read at all, and a share put to 1 laid only the fold's opposite on again. And the material
@@ -510,8 +511,10 @@ has no key for it.
   (`face_wrinkles`, one process alone); four more textures of 4096 px in memory.
 - **After every build of the face:** `Tools\face-fold.ps1 -Force` (the build makes the difference textures and the
   materials again: export, textures, apply).
-- **Open:** the owner's yes on `Saved\Films\f7_pair\pair.mp4` and its sheet sets `face.wrinkle_brows`,
-  `face.wrinkle_cheeks`, `face.wrinkle_mouth` and `face.wrinkle_neck` to 1.
+- **Taken:** the owner's yes on the sheet and `Saved\Films\f7_pair\pair.mp4` (4 December, "Да", after asking what I
+  would do and hearing: on, since the rest and the lids stay and the expressions after the photos need the lines; the
+  wrinkles are the MetaHuman's stock ones, the squint gains a crease under the eye, Epic's array of masks is changed):
+  `face.wrinkle_brows`, `face.wrinkle_cheeks`, `face.wrinkle_mouth` and `face.wrinkle_neck` are 1 in the files.
 
 ## 8. Risks and what is not known
 
@@ -569,7 +572,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 
