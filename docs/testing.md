@@ -13016,6 +13016,21 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   strands to the bit with the new code. Built again from the committed files: the strands the trial's to the bit, eight views' pictures within 0.05 to 0.67 levels of the trial's in the mean. The suite 330 of 331 with
   every hash of `r4_finish_on`, the session's self-test 15 of 15, 69 unit tests, the documents' check. Pictures (local
   only): `Saved\Films\likeness13_hair`, sheets 89 and 90.
+- **The hair's cost in the headset** (4 December 2026; the owner: "Давай проверим стоимость в VR, Steam VR запущен,
+  запускай игру"). `vr_room_perf`'s scene (the character held, not simulated; the project's defaults: TAA, the
+  headset's target at 85%, 7456 x 3800 asked by SteamVR 2.19.6) run in the headset four times one after another, 1260
+  timed frames each, with the hair changed alone: today's (106046 strands), the hair of 032b721 before decisions 299 to
+  301 (83621 strands, imported as a second groom for the measurement and removed after), no hair groom (the brows
+  kept), today's again. GPU ms a frame, mean and 99th percentile, and the frame interval's mean: today's 12.25 / 13.51
+  and 22.25; before 12.17 / 13.14 and 16.29; none 11.33 / 12.53 and 11.85; today's again 12.29 / 13.32 and 22.25. So
+  the whole hair costs about 0.9 ms and today's 22425 strands about 0.1 ms of it, the size of the difference between
+  the two runs of the same hair (0.04 ms). But the scene is over the frame without any hair: 11.33 ms against the 11.1
+  ms of 90 frames a second (the budget is 9 ms), where M1 measured 7.1 ms on 22 November with the first character.
+  With today's hair the headset ran at half rate, 45 frames a second, the whole run; with the hair before, part of the
+  run; with none, near 90 with frames dropped. About 4 ms came since M1 from something other than the hair: not taken
+  apart here (the character built at HIGH, its clothes and face textures, the light of decision 280 are what changed).
+  Where the owner looked during the runs is not recorded; the four runs were made in one sitting. Runs:
+  `Saved\Tools\likeness\vr_hair_cost.ps1` (gitignored).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
