@@ -11,9 +11,14 @@ what of the source's shading is kept ("detail", 0 none to 1 all: the seams, the 
 brightness over its own local mean). A garment with "tint" and no pattern is the source turned to that colour (the undershirt).
 With "other", the outfit's second colouring of the garment, what is not cloth (where the two are alike: a zip, a button) is
 kept as the source has it, or with "rest_tint" turned to that colour by its brightness.
+A garment's "surface" writes its occlusion, roughness and metal texture anew ("source" to "output"): on the cloth no roughness
+under "roughness_floor" and "metal" of the source's metal, so that a seam's stitches are as dull as the cloth; its "relief"
+writes the normal map anew the same way, with the threads' ridges taken out (a thread is where the source is smoother than the
+cloth about it by "thread_under").
 A garment's "gain" makes all of it darker or lighter; its "neck" makes a stand collar a round neck (round_neck below).
 A garment's "patches" are sewn on after the cloth: each a flat piece of one colour ("srgb") of "size_cm" on the cloth, a "box"
-or an "oval", laid as the garment is seen from "view" (front, back, left, right) at "at" (across and up, the mesh's cm).
+or an "oval", laid as the garment is seen from "view" (front, back, left, right) at "at" (across and up, the mesh's cm); with
+"under_pieces_smaller_than_cm2" it is sewn on the garment's larger pieces alone, and a collar's tip that lies there lies over it.
 
 The cloth is one tile that repeats, drawn at the garment's own scale: the texture's texels a centimetre are measured on the mesh
 (the area of its triangles in the texture over their area on the body), so a pixel of the camouflage is as wide on a sleeve as on
@@ -142,6 +147,14 @@ def paint_patch(painted, shade, mesh, patch, size, density):
     garment lie there, of "size_cm" on the cloth itself: where the cloth leans from the view (a sleeve seen from the side) the
     patch is drawn that much shorter in the view. "shade" is what the cloth around it is shaded by, so a fold runs through it."""
     width, height = (float(x) for x in patch["size_cm"])
+    if "under_pieces_smaller_than_cm2" in patch:
+        # sewn on the garment's large pieces only: a collar's tip or a pocket's flap that lies over the place lies over the patch
+        vertices, uvs, faces = mesh
+        island = islands_of(mesh)
+        corners = vertices[faces[:, :, 0]]
+        area = 0.5 * np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
+        large = np.bincount(island, weights=area) >= float(patch["under_pieces_smaller_than_cm2"])
+        mesh = (vertices, uvs, faces[large[island]])
     reach = 0.5 * float(np.hypot(width, height)) + 0.3
     centre = (float(patch["at"][0]), float(patch["at"][1]))
     # how many cm of cloth a cm of the view is, across and up: the texture's texels a cm of the view over those a cm of cloth
@@ -401,6 +414,49 @@ def main():
                     bright = float(np.quantile(luminance[is_cloth < 0.5], 0.9))
                     rest = srgb_to_linear(hex_rgb(garment["rest_tint"])) * np.clip(luminance / max(bright, 1e-4), 0.0, 1.5)[..., None]
                 painted = rest + (painted - rest) * is_cloth[..., None]
+            if "surface" in garment:
+                # The cloth's surface made the cloth's all over (the outfit's occlusion, roughness, metal texture): its stitches are
+                # smoother than the cloth, which in a lit room reads as a light thread. On the cloth no roughness under
+                # "roughness_floor" and "metal" of the source's metal; what is not cloth stays as it is.
+                surface = garment["surface"]
+                orm = np.asarray(Image.open(os.path.join(work, "textures", surface["source"] + ".png")).convert("RGB"),
+                                 dtype=np.float32)
+                where = np.ones(orm.shape[:2], dtype=np.float32)
+                if "other" in garment:
+                    where = np.asarray(Image.fromarray((is_cloth * 255).astype(np.uint8)).resize(
+                        (orm.shape[1], orm.shape[0]), Image.BILINEAR), dtype=np.float32) / 255.0
+                if "relief" in surface:
+                    # The threads stand out of the cloth in the normal map as well, and a lamp above draws each stitch as a
+                    # light dash. A thread is where the source is smoother than the cloth about it by "thread_under"; there,
+                    # and "thread_grow_texels" about it, the relief is the cloth's from beside the thread.
+                    relief = surface["relief"]
+                    normal = np.asarray(Image.open(os.path.join(work, "textures", relief["source"] + ".png")).convert("RGB"),
+                                        dtype=np.float32)
+                    if normal.shape != orm.shape:
+                        raise RuntimeError(f"{relief['source']} and {surface['source']} are not of one size")
+                    rough = orm[..., 1] / 255.0
+                    about = ndimage.median_filter(rough[::2, ::2], 21)
+                    about = np.repeat(np.repeat(about, 2, axis=0), 2, axis=1)[:rough.shape[0], :rough.shape[1]]
+                    thread = ndimage.binary_dilation(rough < about - float(relief.get("thread_under", 0.06)),
+                                                     iterations=int(relief.get("thread_grow_texels", 3)))
+                    thread &= where > 0.5
+                    beside = (~thread).astype(np.float32)
+                    spread = float(relief.get("beside_texels", 6.0))
+                    weight = np.maximum(ndimage.gaussian_filter(beside, spread), 1e-4)
+                    cloths = np.stack([ndimage.gaussian_filter(normal[..., i] * beside, spread) / weight for i in range(3)],
+                                      axis=2)
+                    soft = np.clip(ndimage.gaussian_filter(thread.astype(np.float32), 1.0) * 1.5, 0.0, 1.0)
+                    soft *= float(relief.get("share", 1.0))
+                    normal += (cloths - normal) * soft[..., None]
+                    Image.fromarray((np.clip(normal, 0.0, 255.0) + 0.5).astype(np.uint8)).save(
+                        os.path.join(out_dir, relief["output"] + ".png"))
+                    entry["relief"] = {"thread_texels_share": float(thread.mean())}
+                dull = orm.copy()
+                dull[..., 1] = np.maximum(orm[..., 1], 255.0 * float(surface.get("roughness_floor", 0.0)))
+                dull[..., 2] = orm[..., 2] * float(surface.get("metal", 1.0))
+                entry["surface"] = {"texels_changed_share": float(((np.abs(dull - orm).max(axis=2) > 1.0) & (where > 0.5)).mean())}
+                orm += (dull - orm) * where[..., None]
+                Image.fromarray((orm + 0.5).astype(np.uint8)).save(os.path.join(out_dir, surface["output"] + ".png"))
         if garment.get("patches"):
             mesh = read_obj(os.path.join(work, "meshes", garment["mesh"] + ".obj"))
             shade = np.clip(detail, 0.0, float(garment.get("detail_max", 1.5))) ** strength

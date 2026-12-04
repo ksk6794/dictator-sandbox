@@ -1,8 +1,8 @@
 {
-  "about": "FR-68: the bought field uniform (Lespol's Military Outfit 2, /Game/Outfits/MilitaryOutfit2) in the four-colour pixel camouflage of the owner's photos of 4 December 2026 (Saved/Reference/photos/uniform), with the photos' patches sewn on blank and the photos' T-shirt under the jacket (the outfit's zipped stand collar cut to a round neck). Tools/outfit-style.ps1.",
+  "about": "FR-68: the bought field uniform (Lespol's Military Outfit 2, /Game/Outfits/MilitaryOutfit2) in the four-colour pixel camouflage of the owner's photos of 4 December 2026 (Saved/Reference/photos/uniform), with the photos' patches sewn on blank where the photos have them (the tapes on the pockets' flaps, the round one above the pocket; decision 311), the seams' light stitches taken out of the outfit's surface and relief, and the photos' T-shirt under the jacket (the outfit's zipped stand collar cut to a round neck). Tools/outfit-style.ps1.",
   "outfit": "/Game/Outfits/MilitaryOutfit2",
   "made": "/Game/Clothes/uniform_emr",
-  "also": ["T_TacticalShirt_N", "T_TacticalShirt_ORM"],
+  "also": ["T_MilitaryJacket_N", "T_MilitaryJacket_ORM", "T_TacticalPants_N", "T_TacticalPants_ORM", "T_TacticalShirt_N", "T_TacticalShirt_ORM"],
   "pattern": {
     "seed": 7,
     "pixel_cm": 0.2,
@@ -28,13 +28,21 @@
       "gain": 0.6,
       "rest_tint": "#2E3322",
       "patches": [
-        { "name": "chest_round", "view": "front", "at": [-16.6, 141.9], "size_cm": [5.2, 5.2], "shape": "oval", "srgb": "#30361F", "rings_cm": [0.7] },
-        { "name": "tape_right", "view": "front", "at": [-11.0, 137.7], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
-        { "name": "tape_left", "view": "front", "at": [11.0, 137.7], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
-        { "name": "sleeve_left", "view": "left", "at": [0.0, 131.5], "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" },
-        { "name": "sleeve_right", "view": "right", "at": [0.0, 131.5], "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" }
+        { "name": "chest_round", "view": "front", "at": [-13.8, 139.6], "size_cm": [7.0, 7.0], "shape": "oval", "srgb": "#30361F", "rings_cm": [0.7], "under_pieces_smaller_than_cm2": 1000 },
+        { "name": "tape_right", "view": "front", "at": [-11.0, 133.7], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
+        { "name": "tape_left", "view": "front", "at": [11.0, 133.7], "size_cm": [11.5, 2.6], "srgb": "#30361F" },
+        { "name": "sleeve_left", "view": "left", "at": [0.0, 134.5], "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" },
+        { "name": "sleeve_right", "view": "right", "at": [0.0, 134.5], "size_cm": [8.0, 9.5], "corner_cm": 0.5, "srgb": "#2C3120" }
       ],
-      "set": { "textures": { "BaseColorTexture": "@output" } }
+      "surface": {
+        "source": "T_MilitaryJacket_ORM", "output": "T_MilitaryJacket_Dull_ORM", "roughness_floor": 0.76, "metal": 0.0,
+        "relief": { "source": "T_MilitaryJacket_N", "output": "T_MilitaryJacket_Plain_N" }
+      },
+      "made_also": [
+        { "output": "T_MilitaryJacket_Dull_ORM", "like": "T_MilitaryJacket_ORM" },
+        { "output": "T_MilitaryJacket_Plain_N", "like": "T_MilitaryJacket_N" }
+      ],
+      "set": { "textures": { "BaseColorTexture": "@output", "ORMTexture": "@T_MilitaryJacket_Dull_ORM", "NormalTexture": "@T_MilitaryJacket_Plain_N" } }
     },
     {
       "material": "TacticalPants",
@@ -44,7 +52,15 @@
       "output": "T_TacticalPants_EMR_D",
       "detail": 0.6,
       "gain": 0.6,
-      "set": { "textures": { "BaseColorTexture": "@output" } }
+      "surface": {
+        "source": "T_TacticalPants_ORM", "output": "T_TacticalPants_Dull_ORM", "roughness_floor": 0.76, "metal": 0.0,
+        "relief": { "source": "T_TacticalPants_N", "output": "T_TacticalPants_Plain_N" }
+      },
+      "made_also": [
+        { "output": "T_TacticalPants_Dull_ORM", "like": "T_TacticalPants_ORM" },
+        { "output": "T_TacticalPants_Plain_N", "like": "T_TacticalPants_N" }
+      ],
+      "set": { "textures": { "BaseColorTexture": "@output", "ORMTexture": "@T_TacticalPants_Dull_ORM", "NormalTexture": "@T_TacticalPants_Plain_N" } }
     },
     {
       "material": "TacticalShirt",

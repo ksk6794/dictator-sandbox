@@ -1111,6 +1111,11 @@ into `CLAUDE.md` instead.
 - **`powershell -File script.ps1 -Name ''` loses the empty string.** A tool that called another with `-Folds ''` got "Missing an
   argument for parameter 'Folds'": the empty argument does not survive the command line. Leave the parameter out and let the
   callee's default stand, or give the callee a word for "none" (4 December 2026, `Tools\lid-close.ps1`).
+- **An editor process can stay after `LogExit: Exiting`, its result written.** (4 December 2026.) A bare
+  `UnrealEditor.exe -ExecutePythonScript` run from the shell wrote its JSON, closed its log and stayed for ten minutes as a
+  process of one thread, holding the shell that waited for it and, by the two sessions' rule, the other session's editor.
+  `Stop-Process` ended it. The tools' own editor runs go through `Invoke-Process` with a timeout; a scratch run is watched
+  by its result file, not by its exit.
 
 
 ## Assets, the MetaHuman, maps and lighting
@@ -1323,6 +1328,18 @@ into `CLAUDE.md` instead.
 - **`Tools\metahuman-outfit.ps1 -Colors` names the parameters of one garment.** A name no material of the clothes has is an
   error by design (decision 264), and the wardrobe's own garment's three names are on no material of the bought uniform: the
   default is empty since decision 307.
+- **A bought outfit's light stitches are in its surface and relief textures, not in its colour.** (4 December 2026,
+  decision 311.) Light dashes ran along every seam of the repainted jacket. Our colour texture, drawn on the mesh without
+  light, had none, and a painter's key that darkened what the source has lighter than its cloth changed 0.03% of the texels
+  by more than 10 of 255. The outfit's ORM texture has the threads smoother than the cloth (0.52 against 0.76) with some
+  metal, and its normal map has them as ridges: a lamp above draws each stitch. Dulling the surface made them fainter,
+  taking the ridges out of the relief removed them (`surface` and its `relief` in `Specs/clothes/uniform_emr.json`). To
+  tell colour from light on a garment, draw its texture on the mesh without light before touching the colour.
+- **The light lines along a dark garment's hems are the cloth's mirror of the lamp, and a bought material may give no way
+  to lower it.** The outfit's materials have no specular input, so the engine's 0.5 stands: on a cloth as dark as the
+  camouflage a hem's relief turned to a lamp reads as a white line, and the whole garment as washed. A material of our own
+  (`own_material` with `specular`) with the same textures is the same picture at 0.5 and takes the lines out at 0.15, with
+  all of the cloth darker and more matte; the owner saw both and kept the outfit's material (decision 311).
 
 
 - **A lid has two edges, and a figure for "the lids meet" has to say which.** (4 December 2026, F4.) The probe's crossing is

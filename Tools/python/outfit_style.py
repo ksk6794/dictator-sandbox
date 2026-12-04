@@ -94,7 +94,8 @@ def own_material(spec, garment, textures):
     draws its garment whole: a copy of the outfit's material told to be masked is still drawn whole (tried on 4 December 2026:
     an all-black mask cut nothing of it, a new material's cut everything). Under the spec's "made" folder, made once: two
     sides, masked, for skinned meshes and clothing; the colour "BaseColorTexture", the relief "NormalTexture", the surface
-    "ORMTexture" (occlusion, roughness, metal) and the mask "OpacityTexture", white where the cloth is. Its instance takes the
+    "ORMTexture" (occlusion, roughness, metal) and the mask "OpacityTexture", white where the cloth is; with "specular" (the
+    engine's is 0.5) how much of a lamp the cloth mirrors, which the outfit's materials do not let be set. Its instance takes the
     garment's textures at every apply, and is put on the slot of the character's clothes whose name holds the garment's
     "material": a build makes that mesh again."""
     lib = unreal.MaterialEditingLibrary
@@ -123,6 +124,12 @@ def own_material(spec, garment, textures):
                                      ("OpacityTexture", "R", unreal.MaterialProperty.MP_OPACITY_MASK)):
             if not lib.connect_material_property(nodes[parameter], pin, prop):
                 raise RuntimeError(f"{parameter}.{pin} of {material_path} could not be connected")
+        if "specular" in garment["own_material"]:
+            node = lib.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -500, 1200)
+            node.set_editor_property("parameter_name", "Specular")
+            node.set_editor_property("default_value", 0.5)
+            if not lib.connect_material_property(node, "", unreal.MaterialProperty.MP_SPECULAR):
+                raise RuntimeError(f"Specular of {material_path} could not be connected")
         lib.recompile_material(material)
         unreal.EditorAssetLibrary.save_loaded_asset(material, only_if_is_dirty=False)
         out.setdefault("made", []).append(material_path)
@@ -134,6 +141,8 @@ def own_material(spec, garment, textures):
     instance = unreal.load_asset(instance_path)
     for parameter, texture in textures.items():
         lib.set_material_instance_texture_parameter_value(instance, parameter, texture)
+    if "specular" in garment["own_material"]:
+        lib.set_material_instance_scalar_parameter_value(instance, "Specular", float(garment["own_material"]["specular"]))
     lib.update_material_instance(instance)
     unreal.EditorAssetLibrary.save_loaded_asset(instance, only_if_is_dirty=False)
     if instance.get_blend_mode() != unreal.BlendMode.BLEND_MASKED:

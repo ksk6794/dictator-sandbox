@@ -13966,3 +13966,51 @@ F3 and F4 on on the right: `Saved\Films\f_gate\pair.mp4`, 292 frames, 9.73 s. Th
 4.03 s). The face before stage 1 is not on the disk as a build; its pictures are `Saved\Reference\face\baseline_2026-12-04`.
 
 **Open.** The owner's yes or no to F3, F4 and F5, each on its own pictures; the gate's film shows the three together.
+
+## FR-68: the patches' places and the seams' stitches (4 December 2026, 14:55 to 16:35; decision 311)
+
+**What was asked.** The owner on decision 307's open points: "Продолжай работу над открытым"; and, while the trial was filmed,
+that the photos have the tapes on the pockets and the round patch over the pocket, where ours were all above the pockets, and
+that the sleeve's panel should sit a little higher. All of it tried on a copy, `SandboxNPC70V` (copy, dress, build at HIGH;
+the default's body textures borrowed), with a spec of its own under `Saved`, one change at a time.
+
+**The light stitches: where they are.** Close films of the default character from the side and from behind showed cream
+dashes along the collar, the epaulettes and the shoulder seams.
+
+- Not the colour. The painted texture drawn on the mesh without light has no light line. A painter's key that kept only a
+  share of what the source has lighter than its cloth changed 0.03% of the texels by more than 10 of 255, and the picture
+  not at all (trial A); the key is taken out again.
+- The outfit's material (read by a script): the colour is our texture, the relief the outfit's normal map, roughness and
+  metal the outfit's ORM texture, no input for the cloth's mirror; its fuzz and edge values are 0.
+- The ORM texture on the cloth: roughness 0.765 in the median, and 1.5% of the texels more than 0.08 under the cloth about
+  them, at 0.52 in the mean with a metal of 0.03: the threads. The normal map leans 0.74 from its own smooth on the threads
+  and 0.31 on the weave: the threads stand out.
+- Trial B, the surface alone made the cloth's (no roughness under 0.76, no metal; 17% of the texels changed): the dashes
+  fainter, still there. Trial C, the threads' ridges also taken out of the normal map (4.8% of the jacket's texels, 3.4% of
+  the trousers', each with the cloth's relief from beside it): the dashes gone.
+- What stays is a light line along the collar's edge and the shoulder seam. The mesh has 2828 triangles and no light or
+  stretched one there: the hem is relief in the normal map, and the line is the cloth's mirror of the lamp on it. Trial D,
+  a material of our own on the jacket with the same four textures and the engine's `specular` 0.5: the same picture as C.
+  Trial E, the same at 0.15: the lines nearly gone, and all of the cloth darker and more matte. Trial F: the trousers too.
+
+**The patches.** Measured on the jacket's mesh: the right pocket's flap is a piece of x -17.1 to -4.9 and y 129.0 to 135.8 cm,
+the collar's tip one of x -12.2 to 1.5 and y 138.3 to 144.6. The tapes go on the flaps (y 133.7, were 137.7). The round patch
+is 7 cm (was 5.2) at (-13.8, 139.6): its outer edge over the pocket's, its upper inner part under the collar's tip, which it
+is not painted on (`under_pieces_smaller_than_cm2` 1000 leaves the small pieces out of the patch's projection). The sleeves'
+panels 3 cm higher (y 134.5).
+
+**The owner's choice.** Three variants beside the photo (`Saved\Films\uniform_owner\uniform_v4_chest.jpg`, `_arm`, `_full`;
+local only): 1, as it was; 2, the patches and trial C; 3, the same with trial F's matte cloth. "2".
+
+**On the default character.** `Tools\outfit-style.ps1 -Name SandboxNPC70W -Steps export,paint,apply`, no build: the two new
+textures of the jacket and of the trousers imported under `/Game/Clothes/uniform_emr`, three parameters set on each of the
+two built instances. The suite against `uniform_patches_before`, taken just before: 332 scenarios with the same hashes, 0
+changed; 331 of 332 in 121 s. Eleven films of the default character after it (`Saved\Films\uniform_w2_*`), no load error
+in a run's log. The copy and `/Game/Clothes/uniform_trial` removed.
+
+**By the way.** A bare editor run stayed as a process after its result and its log's last line and held the shell for ten
+minutes (`docs/pitfalls.md`, scripts). `Tools\outfit-style.ps1 -Steps apply` on the copy took 20 s each time, a set of
+eight films 60 s.
+
+**Open.** The light lines along the hems (variant 3 takes them out; shown and not taken). The uniform's cost in the
+headset's frame is not measured (decision 302).
