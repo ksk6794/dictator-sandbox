@@ -13881,3 +13881,60 @@ blinks at a person's speed (0.1 s down, 0.2 s up) and a slow one in real time, t
 
 **Open.** The owner's yes sets `face.lid_close` to 1. The band under the upper lid's edge and the bare seam are F5's. The
 corrective is fitted to this mesh: after a build that changes the face's shape or its rig, `Tools\lid-close.ps1` again.
+
+## The face, F5: the lashes (4 December 2026, 15:15 to 16:00)
+
+Decision 310. Read before it: `docs/pitfalls.md`, assets; PowerShell, scripts and building.
+
+**The cause.** The engine's source (`MetaHumanCharacterEyes.h`, `MetaHumanCharacterSkinMaterials.cpp`): the lashes are a
+setting of the character, `HeadModelSettings.Eyelashes`, whose `Type` is `None` unless someone sets it; `GetEyelashesMask`
+returns the empty mask for `None`, and the type also chooses the cards' shape in the face's state. `SandboxNPC70`'s character
+reads `NONE` with `enable_grooms` true, its built material the mask `T_Flat_Black_M` (`Tools\metahuman-head.ps1 -Name
+SandboxNPC70 -Steps lashes`, which only reads without a spec). Not the build's quality.
+
+**What was built.** A step `lashes` of `Tools\metahuman-head.ps1` and its spec `Specs/face/lashes.json`: the character's
+values through the subsystem's `commit_head_model_settings`, then, on the built face's two lash materials
+(`MI_Face_Eyelashes`, `MI_Face_EyelashesHiLODs`, both of `M_Eyelashes_Cards`, translucent), the colour as a build sets it
+and the spec's `built` scalars. The step checks that what it set reads back. The rebuild script runs it before the build
+(the type) and after it (the materials).
+
+**The build.** The type `SHORT_SPARSE`, `enable_grooms` false; the head made again from the wrap and the bake (the chain,
+with the uniform's cloth, the grooms' colours, the hair, the brows and the fold's textures: 275 s). The built materials read
+the mask `T_Eyelashes_S_Sparse_Coverage` and opacity 1. The lids' probe after it gives F4's figures to the digit with the
+corrective off and on (`Tools\lid-close.ps1 -Steps check`): the lids' mesh did not change, the spec of F4 stands.
+
+**The colour and the opacity, by pictures of the left eye and the whole face** (the material alone, 10 s a set, no build):
+
+| Melanin | Redness | Opacity | The look |
+| --- | --- | --- | --- |
+| 0.3 | 0.28 | 1 | The engine's own values: ginger, a line of lashes over the iris and under the lid |
+| 0.5 | 0.05 | 1 | Nearly black: a drawn line along both lids |
+| 0.3 | 0.1 | 1 | Golden, solid |
+| 0.3 | 0.1 | 0.6 | Golden, thin |
+| 0.2 | 0.12 | 0.6 | Fair, hardly seen on the skin |
+| 0.4 | 0 | 0.6 | A muted brown, thin: taken |
+
+The photos' lashes are hardly seen at the size the photos have: no dark line along either lid.
+
+**The pictures** (`Tools\face-film.ps1 -Tag f5_lashes -States all -Views all -Before f5_before`, seven views of seven
+states, the film of before made before the build): the face with lashes against the face before, the open eye then the shut:
+the whole face 0.89 and 0.44 of 255 in the mean, 0.9% and 1.1% of the pixels by more than 2; both eyes 1.52 and 1.13; the
+left eye 1.35 and 2.38, the right 1.22 and 2.09, the quarter 1.49 and 2.21, from above 1.99 and 2.14 (two runs of one build:
+about 1). The profile's open eye 3.65: its first picture is 3 of 255 darker all over, the wall included, and the next ones
+0.5, 0.2 and 0: the exposure, not the face. With F4's corrective beside (`-Tag f5_close -TuneB "face.lid_close=1"`) the
+upper lashes come down with the lid. The three pictures at rest, the photo over before over after, are on the disk only:
+`Saved\Reference\face\f5\rest_three.png`. A blink in real time with lashes, without and with the corrective:
+`Saved\Films\f5_blink\pair.mp4`.
+
+**The checks.** The suite against `f1_before` after the build and again after the last values: 331 scenarios with the same
+hashes, 0 changed; 331 of 332 in 123 s. The session's self-test with a picture, 15 of 15. The frame, one rendered process
+alone, twice: the GPU's median 2.183 and 2.182 ms (2.186 and 2.186 before the lashes, F4's measure at 0), the game thread's
+1.097 and 1.098 ms (1.148 and 1.242, with an editor beside). No cost that can be measured.
+
+**Not put right.** Three or four of the right eye's upper lashes come out through the skin of the fold above the lid (the
+cards are the MetaHuman's, laid on its lid; this face's fold was brought forward by decision 295), seen in the close views
+of the open eye and from above. On a shut eye the lower lid's wet rim is still seen above the lashes: decision 309 had left
+that band to the lashes, and thin lashes do not cover it.
+
+**Open.** The owner's yes on the pictures. A no is the spec's opacity at 0 and one run of the step. `Content\HeadImport` is
+removed again (decision 303).

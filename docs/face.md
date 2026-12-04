@@ -13,7 +13,9 @@ section. Where this work stands among the project's other work is
 lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is built behind `face.wrinkle_maps` at 0, the drawn fold
 taken out by the rig as the lid comes down or the brow goes up, and waits for the owner's yes on its pictures. F4 is built
 behind `face.lid_close` at 0, a corrective on the lids' joints by the blink's share that makes the shut lids meet as the
-MetaHuman's own head's do, and waits for the owner's yes as well. Next: F5.
+MetaHuman's own head's do, and waits for the owner's yes as well. F5 is built, the lashes drawn: short, sparse and thin
+(decision 310); it changes the open eye a little and waits for the owner's yes on the three pictures at rest and the views'
+sheets. Next: the gate of stage 1.
 
 ## 1. The owner's words
 
@@ -51,7 +53,7 @@ Held against the code and the assets on 4 December.
 - **No corrective shapes.** The face mesh has no morph target (F1's probe reads 0): what the lids do is the joints' alone.
 - **No eyelashes are drawn.** The face mesh has its lash cards and a material for them, `MI_Face_Eyelashes`, whose mask is the
   placeholder `T_Flat_Black_M`: fully transparent. No picture of the face, open or shut, shows a lash, on today's head or on
-  `SandboxNPC70`.
+  `SandboxNPC70`. (The cause, found in F5: the character's own lash type is `NONE`.)
 
 Scenario `face_expressions` runs seven expressions (neutral, the jaw open, speech, a smile, pain, a shout, the eyes shut). Its
 sheet of 4 December is the look before this work (section 9).
@@ -139,7 +141,8 @@ only bound a part. The figures in the parts below are proposals until the owner 
 - A build of the face needs the head import made again (`Content/HeadImport` is absent by decision 303; the chain is about 6
   minutes) and, after it, the uniform's cloth (`Tools\outfit-style.ps1 -Steps apply`, decision 307), the grooms' colours
   (`Tools\metahuman-outfit.ps1 -ColorOnly`), both `Tools\hair-style.ps1` specs and the fold's textures on the skin's
-  materials (`Tools\face-fold.ps1 -Steps apply`, F3); when the build changed the face's shape or its rig, also the lids'
+  materials (`Tools\face-fold.ps1 -Steps apply`, F3) and the lashes' materials (`Tools\metahuman-head.ps1 -Steps lashes
+  -LashesSpec Specs\face\lashes.json`, F5); when the build changed the face's shape or its rig, also the lids'
   corrective fitted again (`Tools\lid-close.ps1`, F4). The import is removed again after the part unless the owner says
   otherwise.
 - Read before a part's plan: `docs/pitfalls.md`, "Assets, the MetaHuman, maps and lighting" and "Measuring, runs and tests";
@@ -333,6 +336,21 @@ that day on the pictures, before over after from the five views, the change on t
 - First find how the build chooses the lashes and why the mask is the black placeholder (the character's own choice of lashes,
   or the build's quality). Then lashes as the photos have them: sparse and light.
 - This changes the open eye, so it is shown at rest too: the photo, before and after.
+- **Built on 4 December 2026 (decision 310; waits for the owner's yes; `docs/testing.md`, "The face, F5: the lashes").**
+  - **The cause.** The lashes are the character's own choice (`HeadModelSettings.Eyelashes` of the MetaHuman character), and
+    its type is `NONE` on a character made by script: the build then gives the lash cards the mask that is black everywhere.
+    Not the build's quality. `SandboxNPC70` reads `NONE` to this day.
+  - **The tool.** `Tools\metahuman-head.ps1 -Steps lashes -LashesSpec Specs\face\lashes.json`: the type on the character
+    (`SHORT_SPARSE`, the cards and not a groom of strands), then a build of the face; the colour (a muted brown, melanin 0.4,
+    redness 0) and how solid a lash is drawn (the materials' opacity 0.6) on the built face's two lash materials at once.
+    Without a spec the step only reads.
+  - **After every build of the face** the materials are the build's again (opacity 1): the step again.
+  - **What it gives.** At rest the eye gains thin lashes under the lower lid and a few over the outer corners; the upper
+    lashes are mostly under the fold of the upper lid. Shut, the upper lashes lie over the lower lid. They follow the lids
+    through the blink, the squint and F4's corrective. No suite hash moves; the frame costs what it did.
+  - **Not put right.** Three or four lashes of the right eye's upper lid come out through the skin of the fold above it,
+    seen in the close views of the open eye; the band of the lower lid's wet rim above the lashes on a shut eye is still
+    seen, thin lashes do not cover it. The owner's no is one run: the spec's opacity 0 draws none.
 
 ### The gate of stage 1
 
@@ -366,7 +384,8 @@ F6 to F8 are code and tools and change no taken look. F9, F10 and F14 change wha
 - **The rig's expressions are a stock set** fitted to this head by the cloud. A trait of a photo may be out of the controls'
   reach; it goes to F14.
 - **The teeth** (F10): nothing is known yet of how to move or recolour them.
-- **Lashes** (F5): why the build left them out is not known.
+- **Lashes** (F5): the build left them out because the character's lash type was `NONE`; built. The cards are the
+  MetaHuman's, laid on its own lid: where this face's fold hangs lower, a few come through it.
 - **The headset.** The scene is already over its frame (decision 302). Each part's cost is measured; none is optimised now.
 - **A corrective on joints is not a shape.** The lids' edge has edges of about 2.7 mm (decision 295); a wave finer than the
   mesh cannot be taken out by joints.
@@ -409,9 +428,9 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 
 Open, each put to the owner when its part comes: F3's second way if the first does not hold; F4's repair if it has to change the
-lid's shape; lashes (F5); where F13 stands beside R4.
+lid's shape; where F13 stands beside R4.

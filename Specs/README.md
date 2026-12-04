@@ -59,6 +59,10 @@ how much of the fold a full blink takes out. `Specs/face/lid_close.json` is a to
 (`Tools\lid-close.ps1`, F4; never edited by hand): for a face mesh by its name, for each blink control, keys by the control's
 value, each a translation (cm, relative to the joint's parent) for joints of the face rig; the engine reads it when
 `face.lid_close` of the body's tuning is over 0, and a name of a control or a joint the rig does not have is an error.
+`Specs/face/lashes.json` is read by `Tools\metahuman-head.ps1 -Steps lashes` (F5, decision 310): `lashes`, the character's
+own choice (the type, cards or a groom, the colour's melanin and redness; the engine's names in snake case), and `built`,
+scalars of the built face's lash materials the character has no value for (`Opacity`, `OpacityRT`: how solid a lash is
+drawn). A name the tool does not know is an error.
 
 ## physics/*.json: physics assets
 

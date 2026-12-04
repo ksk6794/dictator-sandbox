@@ -1328,6 +1328,16 @@ into `CLAUDE.md` instead.
 - **Before repairing a look, film the MetaHuman's own head in the same state.** The band under the upper lid's edge on the
   shut eye looked like the defect to remove; `SandboxNPC70` has the same band (the lashes lie there), and an hour went into a
   fit that hid it and made the eye worse. `Tools\face-film.ps1 -CharacterB SandboxNPC70` is 30 s.
+- **A MetaHuman character made by script has no lashes: its lash type is `NONE`.** The face mesh has the lash cards and their
+  material either way, and the build gives them a mask that is black everywhere (`T_Flat_Black_M`), which reads like a build
+  that failed or a quality that leaves them out. The type is the character's own setting (`head_model_settings.eyelashes`,
+  set through the subsystem's `commit_head_model_settings`), and a build after it draws them. With the character's
+  `enable_grooms`, true by default, the build hides the cards (opacity 0) and expects a groom of strands to be attached.
+  A build also sets the lash materials' opacity back to 1: `Tools\metahuman-head.ps1 -Steps lashes -LashesSpec` after it.
+- **The first frame of a film can be darker all over than the same frame of another run.** The profile's first picture of
+  `Tools\face-film.ps1` came out 3 of 255 darker everywhere, the wall behind the head included, against the film of
+  before, and the next pictures 0.5, 0.2 and 0: the exposure settling. A difference that is the same on the background as on
+  the face is not the face.
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->

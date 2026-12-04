@@ -46,6 +46,7 @@ EXPORT_DIR = os.environ.get("SANDBOX_MH_EXPORT_DIR", "")
 WRAP_DIR = os.environ.get("SANDBOX_MH_WRAP_DIR", "")
 SKIN_DIR = os.environ.get("SANDBOX_MH_SKIN_DIR", "")
 EYES_SPEC = os.environ.get("SANDBOX_MH_EYES", "")
+LASHES_SPEC = os.environ.get("SANDBOX_MH_LASHES", "")
 # The template step with the head kept apart from the body (the engine's bIsolateHeadFromBody; decision 298): the neck follows
 # the wrap. Without it the engine adapts the head's neck to the body's and a change to the wrap's neck arrives by a quarter.
 ISOLATE = os.environ.get("SANDBOX_MH_ISOLATE", "1") == "1"
@@ -505,8 +506,130 @@ def step_eyes():
     return json.dumps(out["eyes_after"]["eye_left"])
 
 
+LASH_NAMES = ("type", "enable_grooms", "dye_color", "melanin", "redness", "roughness", "salt_and_pepper", "lightness")
+
+
+def lash_values(lashes):
+    """The lashes' settings as plain values, each property by its name."""
+    said = {}
+    for name in LASH_NAMES:
+        value = lashes.get_editor_property(name)
+        if isinstance(value, unreal.LinearColor):
+            value = [round(value.r, 4), round(value.g, 4), round(value.b, 4)]
+        elif isinstance(value, (bool, int, float)):
+            value = round(value, 4) if isinstance(value, float) else value
+        else:
+            value = str(value).split(".")[-1].split(":")[0].strip("<> ")
+        said[name] = value
+    return said
+
+
+LASH_BUILT = {"melanin": "HairMelanin", "redness": "HairRedness", "roughness": "Roughness"}
+LASH_OWN = ("Opacity", "OpacityRT", "Exp", "ExpRT")
+
+
+def lash_materials():
+    """The built face's lash materials, where the character has been built."""
+    folder = f"/Game/MetaHumans/{NAME}/Face/Materials"
+    if not unreal.EditorAssetLibrary.does_directory_exist(folder):
+        return []
+    found = []
+    for path in sorted(unreal.EditorAssetLibrary.list_assets(folder, recursive=False)):
+        if "Eyelashes" in path:
+            asset = unreal.load_asset(path.split(".")[0])
+            if isinstance(asset, unreal.MaterialInstanceConstant):
+                found.append(asset)
+    return found
+
+
+def lash_built(materials):
+    mel = unreal.MaterialEditingLibrary
+    said = {}
+    for material in materials:
+        values = {name: round(mel.get_material_instance_scalar_parameter_value(material, parameter), 4) for name, parameter in LASH_BUILT.items()}
+        for parameter in LASH_OWN:
+            values[parameter] = round(mel.get_material_instance_scalar_parameter_value(material, parameter), 4)
+        dye = mel.get_material_instance_vector_parameter_value(material, "DyeColor")
+        values["dye_color"] = [round(dye.r, 4), round(dye.g, 4), round(dye.b, 4)]
+        texture = mel.get_material_instance_texture_parameter_value(material, "Texture")
+        values["mask"] = texture.get_name() if texture else None
+        said[material.get_name()] = values
+    return said
+
+
+def step_lashes():
+    """The character's own choice of lashes (its head model's settings): read, and with a spec set. A character made by script
+    has the type NONE, for which the build gives the lash cards a mask that is black everywhere: no lash is drawn. The colour's
+    values (melanin, redness, roughness, the dye) are also set on the built face's lash materials at once, as a build sets
+    them: a change of colour needs no build, a change of type does (the cards' shape and their mask). The spec's "built" are
+    scalars of the lash materials themselves that the character has no value for (Opacity: how solid a lash is drawn); a
+    build sets them back, so the step runs again after every build of the face."""
+    ch = character()
+    settings = ch.get_editor_property("head_model_settings")
+    lashes = settings.get_editor_property("eyelashes")
+    out["lashes_before"] = lash_values(lashes)
+    if not LASHES_SPEC:
+        out["lashes_built"] = lash_built(lash_materials())
+        return json.dumps({"character": out["lashes_before"], "built": out["lashes_built"]})
+    with open(LASHES_SPEC, encoding="utf-8") as handle:
+        spec = json.load(handle)
+    for name, value in spec.get("lashes", {}).items():
+        if name.startswith("comment"):
+            continue
+        if name not in LASH_NAMES:
+            raise RuntimeError(f"the lashes' spec names a value the tool does not know: {name}")
+        now = lashes.get_editor_property(name)
+        if isinstance(now, unreal.LinearColor):
+            value = unreal.LinearColor(value[0], value[1], value[2], 1.0)
+        elif isinstance(now, bool):
+            value = bool(value)
+        elif isinstance(now, (int, float)):
+            value = float(value)
+        else:
+            value = getattr(type(now), str(value).upper())
+        lashes.set_editor_property(name, value)
+    settings.set_editor_property("eyelashes", lashes)
+    if not subsystem().try_add_object_to_edit(ch):
+        raise RuntimeError("cannot open the character for editing")
+    try:
+        subsystem().commit_head_model_settings(ch, settings)
+    finally:
+        if subsystem().is_object_added_for_editing(ch):
+            subsystem().remove_object_to_edit(ch)
+    unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
+    out["lashes_after"] = lash_values(ch.get_editor_property("head_model_settings").get_editor_property("eyelashes"))
+    for name, value in spec.get("lashes", {}).items():
+        if not name.startswith("comment") and name in ("type", "enable_grooms") and str(out["lashes_after"][name]).upper() != str(value).upper():
+            raise RuntimeError(f"the lashes' {name} is {out['lashes_after'][name]} after the commit, not {value}")
+    materials = lash_materials()
+    out["lashes_built_before"] = lash_built(materials)
+    mel = unreal.MaterialEditingLibrary
+    after = out["lashes_after"]
+    for material in materials:
+        for name, parameter in LASH_BUILT.items():
+            mel.set_material_instance_scalar_parameter_value(material, parameter, float(after[name]))
+        mel.set_material_instance_vector_parameter_value(material, "DyeColor", unreal.LinearColor(*after["dye_color"], 1.0))
+        for parameter, value in spec.get("built", {}).items():
+            if parameter.startswith("comment"):
+                continue
+            if parameter not in LASH_OWN:
+                raise RuntimeError(f"the lashes' spec names a material value the tool does not know: {parameter}")
+            mel.set_material_instance_scalar_parameter_value(material, parameter, float(value))
+        mel.update_material_instance(material)
+        unreal.EditorAssetLibrary.save_loaded_asset(material, only_if_is_dirty=False)
+    out["lashes_built_after"] = lash_built(materials)
+    for name, values in out["lashes_built_after"].items():
+        for key in LASH_BUILT:
+            if abs(values[key] - float(after[key])) > 1e-3:
+                raise RuntimeError(f"{name} reads {key} {values[key]} after it was set to {after[key]}")
+        for parameter, value in spec.get("built", {}).items():
+            if not parameter.startswith("comment") and abs(values[parameter] - float(value)) > 1e-3:
+                raise RuntimeError(f"{name} reads {parameter} {values[parameter]} after it was set to {value}")
+    return json.dumps({"character": after, "built": out["lashes_built_after"]})
+
+
 HANDLERS = {"copy": step_copy, "import": step_import, "track": step_track, "conform": step_conform, "template": step_template,
-            "unrig": step_unrig, "texout": step_texout, "skin": step_skin, "eyes": step_eyes,
+            "unrig": step_unrig, "texout": step_texout, "skin": step_skin, "eyes": step_eyes, "lashes": step_lashes,
             "export": step_export}
 
 try:

@@ -14,6 +14,12 @@
 #                                                                     texture overrides (then Tools\metahuman.ps1 -Steps build)
 #   ... -Steps eyes [-EyesSpec Specs\face\eyes.json]   the eyes' settings into the result; with a spec, its values set for
 #                                      both eyes (then Tools\metahuman.ps1 -Steps build bakes the eyes' textures)
+#   ... -Steps lashes [-LashesSpec Specs\face\lashes.json]   the character's own choice of lashes and what the built face's
+#                                      lash materials hold, into the result; with a spec, its values set: the type on the
+#                                      character (then Tools\metahuman.ps1 -Steps build: the lash cards' shape and their mask
+#                                      follow the type; a character made by script has the type NONE, no lashes), the colour
+#                                      and the spec's "built" scalars on the built materials at once. A build sets "built"
+#                                      back: the step runs again after every build of the face
 #   ... -Steps texout                  the built character's textures as PNG to -OutDir\textures (what head_bake.py matches)
 # The rig after a conform is the cloud's: Tools\metahuman.ps1 -Name <copy> -Steps unrig,rig,build. Prints METAHUMAN HEAD OK.
 param(
@@ -25,6 +31,7 @@ param(
     [string]$WrapDir = '',
     [string]$SkinDir = '',
     [string]$EyesSpec = '',
+    [string]$LashesSpec = '',
     [int]$IsolateHead = 1,
     [int]$FaceIterations = 7,
     [int]$Seam = 1,
@@ -47,6 +54,7 @@ $env:SANDBOX_MH_EXPORT_DIR = (Resolve-Path $OutDir).Path
 $env:SANDBOX_MH_WRAP_DIR = if ($WrapDir) { (Resolve-Path (Join-Path $RepoRoot $WrapDir)).Path } else { '' }
 $env:SANDBOX_MH_SKIN_DIR = if ($SkinDir) { (Resolve-Path (Join-Path $RepoRoot $SkinDir)).Path } else { '' }
 $env:SANDBOX_MH_EYES = if ($EyesSpec) { (Resolve-Path (Join-Path $RepoRoot $EyesSpec)).Path } else { '' }
+$env:SANDBOX_MH_LASHES = if ($LashesSpec) { (Resolve-Path (Join-Path $RepoRoot $LashesSpec)).Path } else { '' }
 $env:SANDBOX_MH_ISOLATE = "$IsolateHead"
 $env:SANDBOX_MH_FACE_ITERATIONS = "$FaceIterations"
 $env:SANDBOX_MH_SEAM = "$Seam"

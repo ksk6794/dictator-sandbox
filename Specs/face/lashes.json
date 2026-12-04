@@ -1,0 +1,17 @@
+{
+  "comment": "The lashes of SandboxNPC70W (docs/face.md, part F5; decision 310), set by Tools/metahuman-head.ps1 -Steps lashes -LashesSpec. 'lashes' is the character's own choice (FMetaHumanCharacterEyelashesProperties, the engine's names in snake case; a value not named stays as the character has it): a build gives the face mesh's lash cards their shape and their mask by the type, so a change of type needs a build of the face. 'built' are scalars of the built face's two lash materials that the character has no value for. The step sets the colour and 'built' on those materials at once; a build sets 'built' back, so the step runs again after every build of the face.",
+  "lashes": {
+    "comment_type": "NONE (what a character made by script has: the cards' mask is black everywhere and no lash is drawn), SHORT_SPARSE, SHORT_FINE, SHORT_THIN, LONG_SLIGHT_CURL, LONG_CURL, LONG_THICK_CURL. The photos' lashes are short, sparse and light.",
+    "type": "SHORT_SPARSE",
+    "comment_enable_grooms": "false: the lashes are the face mesh's own cards, drawn with the face, nothing to attach. true has the build make a groom of strands and hides the cards (their opacity 0); a scene would have to attach the groom as it does the hair and the brows.",
+    "enable_grooms": false,
+    "comment_colour": "A muted brown. The engine's own values, melanin 0.3 and redness 0.28, are ginger on this face; 0.5 and 0.05 nearly black; 0.3 and 0.1 golden.",
+    "melanin": 0.4,
+    "redness": 0.0
+  },
+  "built": {
+    "comment": "How solid a lash is drawn, in the raster and in the ray traced pass. At 1 the lashes are a dark line the photos do not have; at 0.6 they are thin and light. 0 draws none, whatever the type.",
+    "Opacity": 0.6,
+    "OpacityRT": 0.6
+  }
+}
