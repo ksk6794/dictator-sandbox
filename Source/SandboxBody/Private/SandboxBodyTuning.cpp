@@ -379,6 +379,12 @@ namespace
 		Visitor(FString(TEXT("surface.restitution_combine")), Tuning.Surface.RestitutionCombine);
 		Visitor(FString(TEXT("face.eye_look_up")), Tuning.Face.EyeLookUp);
 		Visitor(FString(TEXT("face.eye_widen")), Tuning.Face.EyeWiden);
+		Visitor(FString(TEXT("face.wrinkle_maps")), Tuning.Face.WrinkleMaps);
+		Visitor(FString(TEXT("face.wrinkle_lids")), Tuning.Face.WrinkleLids);
+		Visitor(FString(TEXT("face.wrinkle_brows")), Tuning.Face.WrinkleBrows);
+		Visitor(FString(TEXT("face.wrinkle_cheeks")), Tuning.Face.WrinkleCheeks);
+		Visitor(FString(TEXT("face.wrinkle_mouth")), Tuning.Face.WrinkleMouth);
+		Visitor(FString(TEXT("face.wrinkle_neck")), Tuning.Face.WrinkleNeck);
 		Visitor(FString(TEXT("thresholds.flinch_impulse_ns")), Tuning.Thresholds.FlinchImpulseNs);
 		Visitor(FString(TEXT("thresholds.flinch_window_s")), Tuning.Thresholds.FlinchWindowS);
 		Visitor(FString(TEXT("thresholds.fall_pelvis_drop_cm")), Tuning.Thresholds.FallPelvisDropCm);
@@ -1589,9 +1595,15 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		return false;
 	}
 
-	// The face at rest: controls of its rig, 0 to 1.
+	// The face at rest: controls of its rig, 0 to 1; and the shares of its rig's wrinkle maps, 0 to 1.
 	if (!CheckRange(Face.EyeLookUp, 1.0, TEXT("face"), TEXT("eye_look_up"), OutError) ||
-		!CheckRange(Face.EyeWiden, 1.0, TEXT("face"), TEXT("eye_widen"), OutError))
+		!CheckRange(Face.EyeWiden, 1.0, TEXT("face"), TEXT("eye_widen"), OutError) ||
+		!CheckRange(Face.WrinkleMaps, 1.0, TEXT("face"), TEXT("wrinkle_maps"), OutError) ||
+		!CheckRange(Face.WrinkleLids, 1.0, TEXT("face"), TEXT("wrinkle_lids"), OutError) ||
+		!CheckRange(Face.WrinkleBrows, 1.0, TEXT("face"), TEXT("wrinkle_brows"), OutError) ||
+		!CheckRange(Face.WrinkleCheeks, 1.0, TEXT("face"), TEXT("wrinkle_cheeks"), OutError) ||
+		!CheckRange(Face.WrinkleMouth, 1.0, TEXT("face"), TEXT("wrinkle_mouth"), OutError) ||
+		!CheckRange(Face.WrinkleNeck, 1.0, TEXT("face"), TEXT("wrinkle_neck"), OutError))
 	{
 		return false;
 	}

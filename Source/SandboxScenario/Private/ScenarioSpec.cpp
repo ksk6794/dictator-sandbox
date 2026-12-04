@@ -656,6 +656,28 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			return false;
 		}
 	}
+	if ((*Body)->HasField(TEXT("face_probe")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Moments = nullptr;
+		bool bRead = (*Body)->TryGetArrayField(TEXT("face_probe"), Moments) && !Moments->IsEmpty();
+		for (int32 Index = 0; bRead && Index < Moments->Num(); ++Index)
+		{
+			const TSharedPtr<FJsonObject>* Moment = nullptr;
+			FScenarioSpec::FFaceProbeMoment& Out = OutSpec.FaceProbe.AddDefaulted_GetRef();
+			bRead = (*Moments)[Index].IsValid() && (*Moments)[Index]->TryGetObject(Moment) && (*Moment)->TryGetNumberField(TEXT("t"), Out.TimeS) &&
+				Out.TimeS >= 0.0 && (*Moment)->TryGetStringField(TEXT("label"), Out.Label) && !Out.Label.IsEmpty();
+		}
+		if (!bRead)
+		{
+			OutError = TEXT("'body.face_probe' must be moments [{\"t\": seconds, \"label\": \"name\"}, ...]");
+			return false;
+		}
+		if (OutSpec.FaceKeys.IsEmpty())
+		{
+			OutError = TEXT("'body.face_probe' needs 'body.face_controls': it reads a face posed by its rig");
+			return false;
+		}
+	}
 	if (const TSharedPtr<FJsonValue> Simulate = (*Body)->TryGetField(TEXT("simulate")))
 	{
 		if (Simulate->Type != EJson::Boolean)

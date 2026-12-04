@@ -13543,3 +13543,80 @@ Every run now writes `control.clip_lead_finishes` and `control.clip_lead_finishe
 The suite is 330 of 331 and there are 69 unit tests; baseline `r4_finish_on`. No other tool's runs lead a clip, so the push matrix,
 the stand and the scorecard are untouched. The largest command jump in the five is 250 N*m (`step_clip_left_hit`), under decision
 15's bound.
+
+## The face, F1: the tools to film and to measure the lids (4 December 2026, 12:30 to 13:25)
+
+Part F1 of `docs/face.md` (decisions 304 and 305). Read before the plan: `docs/pitfalls.md`, "Assets, the MetaHuman, maps and
+lighting" and "Measuring, runs and tests". Baseline `f1_before`: 330 of 331.
+
+**How the skin's material mixes a wrinkle map.** The graphs of `M_skin_unified_baked` and its functions were written out as text
+by the editor's Python (`unreal.AssetExportTask` with the T3D exporter; the study's scripts are `Saved\Tools\face`, outside
+git). The chain ends in `MF_skin_animated`. This face's instances (`MI_Face_Skin_Baked_LOD1` and its parents) have `Use Animated
+Maps` and `Use Delta Maps` on. A map is a difference added to the skin's own texture through its mask times the rig's weight: the
+colour (the map less 0.5) times 0.5 in sRGB, the normal 2 times (twice the map less 1). 41 scalars, the same for the colour and the
+relief. The masks are the ten slices of `T_head_wm_msk_Array` at 2048 px; the blink's two are the first slice's red and green
+channels and cover u 0.521 to 0.707 and 0.292 to 0.479, v 0.306 to 0.392. This face's difference textures are 1024 px (relief)
+and 512 px (colour). Along decision 295's drawn fold the blink's mask reads 0.29 to 0.84 on the left eye and 0.49 to 0.81 on the
+right; the outer brow's raise 0 to 0.56; the frown's 0.12 to 0.87.
+
+**Built.**
+
+- `USandboxFaceRigComponent`: the rig's animated maps to the materials that have their scalars, behind `face.wrinkle_maps` (0 in
+  the files) with a share for each of five regions; `ReadSurface`, `ReadPosed`, `ReadControls`, `ReadMaps` for the probe.
+- `FSandboxFaceProbe` and a scenario's `body.face_probe`: the face's 19283 points at each moment, 2.4 MB a run of seven moments.
+- Scenario `face_lids`: open, blink 0.5, 0.75, shut, the brows up, the squint, the frown, each held.
+- `Tools\face-probe.ps1` with `Tools/python/face_probe.py`, and `Tools\face-film.ps1` with `Tools/python/picture_diff.py`.
+- A rendered run loads its character's textures whole before its first picture (`SetTextureForceResidentFlag`, then the
+  streaming manager's `StreamAllResources` at the start and three frames before each picture).
+
+**The probe on today's head and on `SandboxNPC70`** (`Tools\face-probe.ps1 -Characters "SandboxNPC70W,SandboxNPC70"`, 12 s).
+The eye's width is where the open eye shows the eyeball, 19 columns from 0.05 to 0.95 of it; "crossed" is the lower lid's edge
+over the upper's.
+
+| | Today's, right | Today's, left | `SandboxNPC70`, right | `SandboxNPC70`, left |
+| --- | --- | --- | --- | --- |
+| Open: eyeball seen in the middle | 6.86 mm | 7.06 mm | 7.22 mm | 6.49 mm |
+| Blink 0.75: eyeball seen in the middle | 1.67 mm | 1.93 mm | 1.55 mm | 1.22 mm |
+| Blink 0.75: crossed toward the nose, the temple | 0.66, 0.48 mm | 0.74, 0.61 mm | 0, 0.38 mm | 0, 0.53 mm |
+| Shut: eyeball seen at most | 0 | 0.25 mm, over 16% of the width | 0 | 0 |
+| Shut: crossed toward the nose, in the middle, toward the temple | 2.00, 0.42, 1.70 mm | 2.08, 0.18, 1.60 mm | 1.00, 0.73, 1.56 mm | 0.86, 1.05, 1.45 mm |
+| Shut: crossed at most | 2.79 mm | 2.83 mm | 1.80 mm | 2.02 mm |
+| Shut: the upper edge's wave, the lower's (peak to peak) | 1.00, 0.46 mm | 1.32, 0.75 mm | 0.57, 0.76 mm | 1.23, 0.73 mm |
+| Shut: the upper edge has come down | 8.70 mm | 8.28 mm | 7.58 mm | 7.08 mm |
+
+By the rim's strip, which only today's head has: the front edges (where the lashes grow) stand 2.2 mm (right) and 3.3 mm (left)
+apart in the middle of the shut eye; the upper rim faces down within 10 degrees; the lower rim faces the viewer at 55 to 57
+degrees in every state, and 18.1 and 24.3 mm2 of it are seen on the shut eye (27.8 and 28.6 open).
+
+The drawn fold (`folds` of `Specs/face/skin_detail.json`, found on the skin by its texture coordinates), over the upper lid's
+front edge and how far it has come down since the open eye:
+
+| | Right eye: over the edge | down | Left eye: over the edge | down |
+| --- | --- | --- | --- | --- |
+| Open | 2.51 mm | 0 | 4.93 mm | 0 |
+| Blink 0.5 | 6.11 mm | 0.42 mm | 8.47 mm | 0.23 mm |
+| Shut | 9.49 mm | 0.84 mm | 11.99 mm | 0.47 mm |
+| The brows up | 9.96 mm | -7.45 mm | 13.67 mm | -8.31 mm |
+| The squint | 2.50 mm | 2.17 mm | 5.19 mm | 1.78 mm |
+| The frown | -2.43 mm | 4.18 mm | -1.03 mm | 4.59 mm |
+
+**The checks.**
+
+- The suite against `f1_before`: 331 scenarios with the same hashes, 0 changed, `face_lids` new; 331 of 332 in 125.5 s. 69 unit
+  tests. The session's self-test with a picture, 15 of 15.
+- Two rendered runs of one build, the same values in both rows (`Tools\face-film.ps1 -Tag f1_self -TuneB "face.wrinkle_maps=0"
+  -Diff`, five views of four states, 30 s): no picture of 20 the same to the pixel. Before the textures were loaded whole, the
+  quarter's open eye differed by 9.5 of 255 in the mean, one row's skin blurred. After: the right eye, the quarter and from
+  above differ in 80 to 84% of the pixels, by 1.06 to 1.20 in the mean and 23 to 42 at most; the left eye and the profile by
+  0.52 and 0.32 open and 0.01 and 0.002 shut. The difference drawn 20 times stronger is fine noise.
+- The switch at 0 against the pictures of commit 7c18ec1 (`Saved\Reference\face\baseline_2026-12-04`): 1.0 to 1.5 in the mean,
+  19 to 60 at most, the profile's shut eye 0.02. The same size as two runs of one build.
+- The switch at 1 against 0 (`-Tag f1_maps -States all -TuneB "face.wrinkle_maps=1" -Diff`): the open eye 1.10 in the mean,
+  the noise; the shut eye 2.05, the brows up 1.96, the frown 2.93, the squint 5.06 (the left eye's view). The squint's map puts
+  a crease under the lower lid, yellowish on this skin.
+- The frame with the maps, one rendered process alone, twice each: the game thread's median 1.140 and 1.135 ms at 0, 1.140 and
+  1.139 ms at 1; the GPU's 2.167 and 2.165 against 2.170 and 2.163. No cost that can be measured.
+
+**Off the plan.** `SandboxNPC70`'s face has no rim strip and another mesh at its finest level (5048 triangles of skin against
+23860), so the probe finds the lids on the skin itself and uses the strip only for the rim. "To the pixel" could not be held
+(decision 305). F4's proposed bound on the crossing was wrong and is put right in `docs/face.md`.

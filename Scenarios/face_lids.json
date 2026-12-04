@@ -1,0 +1,183 @@
+{
+  "name": "face_lids",
+  "description": "The lids and the skin over them, each state held: open at 1.2 s, blink 0.5 at 2.2, 0.75 at 3.4, shut at 4.8 (the states and times of docs/face.md, section 9), then the brows up at 6.4, the squint at 7.6 and the frown at 8.8 (what moves the drawn fold, F3). The body is kinematic in its reference pose. body.face_probe reads the posed face as numbers at those moments (face_probe.bin and face_probe.json beside the metrics); Tools\\face-probe.ps1 measures the lids from them and Tools\\face-film.ps1 films them from the views of section 9.",
+  "duration_s": 10.0,
+  "map": "/Game/Generated/Maps/TestRoom",
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "simulate": false,
+    "face_controls": [
+      {
+        "time_s": 1.5,
+        "controls": {}
+      },
+      {
+        "time_s": 1.8,
+        "controls": {
+          "CTRL_expressions_eyeBlinkL": 0.5,
+          "CTRL_expressions_eyeBlinkR": 0.5
+        }
+      },
+      {
+        "time_s": 2.6,
+        "controls": {
+          "CTRL_expressions_eyeBlinkL": 0.5,
+          "CTRL_expressions_eyeBlinkR": 0.5
+        }
+      },
+      {
+        "time_s": 3.0,
+        "controls": {
+          "CTRL_expressions_eyeBlinkL": 0.75,
+          "CTRL_expressions_eyeBlinkR": 0.75
+        }
+      },
+      {
+        "time_s": 3.8,
+        "controls": {
+          "CTRL_expressions_eyeBlinkL": 0.75,
+          "CTRL_expressions_eyeBlinkR": 0.75
+        }
+      },
+      {
+        "time_s": 4.2,
+        "controls": {
+          "CTRL_expressions_eyeBlinkL": 1.0,
+          "CTRL_expressions_eyeBlinkR": 1.0
+        }
+      },
+      {
+        "time_s": 5.2,
+        "controls": {
+          "CTRL_expressions_eyeBlinkL": 1.0,
+          "CTRL_expressions_eyeBlinkR": 1.0
+        }
+      },
+      {
+        "time_s": 5.6000000000000005,
+        "controls": {}
+      },
+      {
+        "time_s": 6.0,
+        "controls": {
+          "CTRL_expressions_browRaiseInL": 1.0,
+          "CTRL_expressions_browRaiseInR": 1.0,
+          "CTRL_expressions_browRaiseOuterL": 1.0,
+          "CTRL_expressions_browRaiseOuterR": 1.0
+        }
+      },
+      {
+        "time_s": 6.8,
+        "controls": {
+          "CTRL_expressions_browRaiseInL": 1.0,
+          "CTRL_expressions_browRaiseInR": 1.0,
+          "CTRL_expressions_browRaiseOuterL": 1.0,
+          "CTRL_expressions_browRaiseOuterR": 1.0
+        }
+      },
+      {
+        "time_s": 7.2,
+        "controls": {}
+      },
+      {
+        "time_s": 7.2,
+        "controls": {
+          "CTRL_expressions_eyeSquintInnerL": 1.0,
+          "CTRL_expressions_eyeSquintInnerR": 1.0,
+          "CTRL_expressions_eyeCheekRaiseL": 1.0,
+          "CTRL_expressions_eyeCheekRaiseR": 1.0
+        }
+      },
+      {
+        "time_s": 8.0,
+        "controls": {
+          "CTRL_expressions_eyeSquintInnerL": 1.0,
+          "CTRL_expressions_eyeSquintInnerR": 1.0,
+          "CTRL_expressions_eyeCheekRaiseL": 1.0,
+          "CTRL_expressions_eyeCheekRaiseR": 1.0
+        }
+      },
+      {
+        "time_s": 8.4,
+        "controls": {}
+      },
+      {
+        "time_s": 8.4,
+        "controls": {
+          "CTRL_expressions_browDownL": 1.0,
+          "CTRL_expressions_browDownR": 1.0,
+          "CTRL_expressions_browLateralL": 1.0,
+          "CTRL_expressions_browLateralR": 1.0
+        }
+      },
+      {
+        "time_s": 9.2,
+        "controls": {
+          "CTRL_expressions_browDownL": 1.0,
+          "CTRL_expressions_browDownR": 1.0,
+          "CTRL_expressions_browLateralL": 1.0,
+          "CTRL_expressions_browLateralR": 1.0
+        }
+      },
+      {
+        "time_s": 9.6,
+        "controls": {}
+      }
+    ],
+    "face_probe": [
+      {
+        "t": 1.2,
+        "label": "open"
+      },
+      {
+        "t": 2.2,
+        "label": "blink 0.5"
+      },
+      {
+        "t": 3.4,
+        "label": "blink 0.75"
+      },
+      {
+        "t": 4.8,
+        "label": "shut"
+      },
+      {
+        "t": 6.4,
+        "label": "brows up"
+      },
+      {
+        "t": 7.6,
+        "label": "squint"
+      },
+      {
+        "t": 8.8,
+        "label": "frown"
+      }
+    ]
+  },
+  "expect": {}
+}

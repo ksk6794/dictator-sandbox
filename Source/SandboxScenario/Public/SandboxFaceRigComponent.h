@@ -7,6 +7,7 @@
 #include "SandboxFaceRigComponent.generated.h"
 
 class FRigInstance;
+class UMaterialInstanceDynamic;
 class USkeletalMesh;
 class USkeletalMeshComponent;
 struct FSharedRigRuntimeContext;
@@ -16,6 +17,39 @@ struct FSandboxFaceKey
 {
 	double TimeS = 0.0;
 	TMap<FString, double> Controls;
+};
+
+/**
+ * The shares of the rig's animated maps (its wrinkle maps) that reach the skin's material, the tuning's face.wrinkle_*: All times
+ * the share of a map's region. All 0: no map is worked out and no material is touched (F1 of docs/face.md).
+ */
+struct FSandboxFaceMapShares
+{
+	double All = 0.0;
+	double Lids = 0.0;
+	double Brows = 0.0;
+	double Cheeks = 0.0;
+	double Mouth = 0.0;
+	double Neck = 0.0;
+};
+
+/** The drawn face's surface as its finest level has it, for a probe: what does not change with the pose. */
+struct FSandboxFaceSurface
+{
+	/** Per vertex: its place in the skin's texture, and its place in the reference pose (the mesh's own space, cm). */
+	TArray<FVector2f> UVs;
+	TArray<FVector3f> RefPositions;
+	/** Three vertices a triangle. */
+	TArray<int32> Indices;
+	/** The mesh's sections in the order of their triangles: the material slot's name, the first triangle, how many. */
+	struct FSection
+	{
+		FString Slot;
+		int32 FirstTriangle = 0;
+		int32 NumTriangles = 0;
+	};
+	TArray<FSection> Sections;
+	int32 MorphTargets = 0;
 };
 
 /** The face's pose for the frame, as each bone's transform relative to its parent (by the mesh's bone index), copied in PreUpdate. */
@@ -76,8 +110,27 @@ public:
 	/** The posed face, for what attaches to it (a groom). */
 	USkeletalMeshComponent* GetFace() const { return Face; }
 
+	/** The wrinkle maps' shares; before Init. */
+	void SetMapShares(const FSandboxFaceMapShares& InShares) { MapShares = InShares; }
+
+	// What a probe reads of the posed face (FSandboxFaceProbe). Each reads only: no bone, no material and no body is written to.
+
+	/** The surface of the face's finest level of detail. False with a reason if the mesh keeps none of it for the processor. */
+	bool ReadSurface(FSandboxFaceSurface& OutSurface, FString& OutError) const;
+	/**
+	 * Where each vertex of that surface is in the world, cm, for the pose last worked out: the engine's own skinning on the
+	 * processor by this component's bones, which are the ones the drawn face is given (the face has no morph target).
+	 */
+	bool ReadPosed(TArray<FVector3f>& OutPositions, FString& OutError) const;
+	/** The rig's raw controls that are not 0 in the pose last worked out, by their curve names. */
+	void ReadControls(TMap<FString, float>& OutControls) const;
+	/** The rig's animated maps for the pose last worked out, by the names of the material's scalars, whatever the shares are. */
+	void ReadMaps(TArray<FString>& OutNames, TArray<float>& OutValues) const;
+
 private:
 	void Pose(double TimeS);
+	/** The rig's maps into the skin's materials, for the pose just worked out; only with a share. */
+	void ApplyMaps();
 
 	UPROPERTY()
 	TObjectPtr<USkeletalMeshComponent> Body;
@@ -94,4 +147,21 @@ private:
 	/** Per bone of the face: the rig's joint of that name, or INDEX_NONE. */
 	TArray<int32> RigJoint;
 	double StartS = -1.0;
+
+	FSandboxFaceMapShares MapShares;
+	/**
+	 * Per animated map of the rig: the material's scalar of its name, its share (All times its region's), and whether a material
+	 * has a scalar of that name (the rig has each map twice, for the relief and for the colour, 82 in all; the MetaHuman's skin
+	 * takes the 41 named for the relief for both).
+	 */
+	TArray<FName> MapParameter;
+	TArray<float> MapShare;
+	TArray<bool> MapInMaterial;
+	/** Per animated map: the value last given to the materials (they begin at 0). */
+	TArray<float> MapSet;
+	/** The face's materials that have the maps' scalars, each made dynamic once, when a share is first above 0. */
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> MapMaterials;
+	/** Per bone of the face: where the pose last worked out has it, in the component's space. */
+	TArray<FTransform> PosedSpace;
 };

@@ -348,6 +348,18 @@ struct SANDBOXSCENARIO_API FScenarioSpec
 	 * [{"time_s": 0, "controls": {...}}, ...], linear between them. Empty: the face follows the body as any attached mesh.
 	 */
 	TArray<FSandboxFaceKey> FaceKeys;
+	/**
+	 * "body.face_probe": moments at which the posed face is read as numbers, [{"t": 1.2, "label": "open"}, ...] (F1 of
+	 * docs/face.md): where every vertex of the drawn face is, the rig's controls and its animated maps, written beside the metrics
+	 * as face_probe.bin and face_probe.json (FSandboxFaceProbe; Tools\face-probe.ps1 reads the lids from them). It needs
+	 * "body.face_controls", reads only, and its labels are also what Tools\face-film.ps1 writes on the pictures of those moments.
+	 */
+	struct FFaceProbeMoment
+	{
+		double TimeS = 0.0;
+		FString Label;
+	};
+	TArray<FFaceProbeMoment> FaceProbe;
 	/** False keeps the body kinematic in its reference pose: for portraits and rendering-cost scenes. */
 	bool bSimulate = true;
 	EScenarioBodyControl Control = EScenarioBodyControl::Passive;

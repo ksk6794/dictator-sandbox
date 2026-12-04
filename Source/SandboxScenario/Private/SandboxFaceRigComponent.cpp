@@ -7,6 +7,8 @@
 #include "DNAAssetUserData.h"
 #include "DNAReader.h"
 #include "Engine/SkeletalMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Rendering/SkeletalMeshRenderData.h"
 #include "RigInstance.h"
 #include "RigLogic.h"
 #include "SharedRigRuntimeContext.h"
@@ -20,6 +22,30 @@ namespace
 	{
 		// The rig names a raw control "CTRL_expressions.jawOpen"; an animation's curve for it is "CTRL_expressions_jawOpen".
 		return Control.Replace(TEXT("."), TEXT("_"));
+	}
+
+	/**
+	 * The share of the region a map belongs to, by a word of the map's name (the rig names a map after the expression that drives
+	 * it: "head_wm1_normal.head_wm1_blink_L"). False for a name with none of the words: a map of a rig this was not written for.
+	 */
+	bool RegionShare(const FString& Map, const FSandboxFaceMapShares& Shares, double& OutShare)
+	{
+		const TPair<const TCHAR*, double> Words[] = {
+			{TEXT("blink"), Shares.Lids},
+			{TEXT("brows"), Shares.Brows},
+			{TEXT("squint"), Shares.Cheeks}, {TEXT("cheekRaise"), Shares.Cheeks}, {TEXT("noseWrinkler"), Shares.Cheeks},
+			{TEXT("neckStretch"), Shares.Neck},
+			{TEXT("chinRaise"), Shares.Mouth}, {TEXT("jawOpen"), Shares.Mouth}, {TEXT("purse"), Shares.Mouth}, {TEXT("lips"), Shares.Mouth},
+			{TEXT("mouthStretch"), Shares.Mouth}, {TEXT("smile"), Shares.Mouth}};
+		for (const TPair<const TCHAR*, double>& Word : Words)
+		{
+			if (Map.Contains(Word.Key, ESearchCase::CaseSensitive))
+			{
+				OutShare = Word.Value;
+				return true;
+			}
+		}
+		return false;
 	}
 }
 
@@ -151,6 +177,59 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 	delete Instance;
 	Instance = new FRigInstance(Rig->RigLogic.Get());
 	Instance->SetLOD(0);
+
+	// The rig's animated maps: the scalar of the skin's material each one is, and its share. With no share nothing more is
+	// done here or in any frame, and the face's materials stay the assets they are.
+	MapParameter.Reset();
+	MapShare.Reset();
+	MapMaterials.Reset();
+	for (uint16 Index = 0; Index < Reader.GetAnimatedMapCount(); ++Index)
+	{
+		const FString Name = CurveName(Reader.GetAnimatedMapName(Index));
+		double Region = 0.0;
+		if (!RegionShare(Name, MapShares, Region) && MapShares.All > 0.0)
+		{
+			OutError = FString::Printf(TEXT("face rig: the animated map '%s' of %s's rig belongs to no region of face.wrinkle_*"), *Name,
+				*InFace->GetName());
+			return false;
+		}
+		MapParameter.Add(FName(*Name));
+		MapShare.Add(static_cast<float>(MapShares.All * Region));
+	}
+	MapSet.Init(0.0f, MapParameter.Num());
+	MapInMaterial.Init(false, MapParameter.Num());
+	if (MapShares.All > 0.0)
+	{
+		for (int32 Slot = 0; Slot < Face->GetNumMaterials(); ++Slot)
+		{
+			const UMaterialInterface* Material = Face->GetMaterial(Slot);
+			bool bHasMaps = false;
+			for (int32 Map = 0; Material && Map < MapParameter.Num(); ++Map)
+			{
+				float Value = 0.0f;
+				if (Material->GetScalarParameterValue(FHashedMaterialParameterInfo(MapParameter[Map]), Value))
+				{
+					MapInMaterial[Map] = true;
+					bHasMaps = true;
+				}
+			}
+			if (bHasMaps)
+			{
+				if (UMaterialInstanceDynamic* Dynamic = Face->CreateAndSetMaterialInstanceDynamic(Slot))
+				{
+					MapMaterials.Add(Dynamic);
+				}
+			}
+		}
+		// A switch that is on and reaches nothing must not pass for a setting that makes no difference.
+		if (MapMaterials.IsEmpty())
+		{
+			OutError = FString::Printf(TEXT("face rig: face.wrinkle_maps is %g and no material of %s has a scalar of its rig's %d animated maps"),
+				MapShares.All, *InFace->GetName(), MapParameter.Num());
+			return false;
+		}
+	}
+
 	AddTickPrerequisiteComponent(InBody);
 	Pose(0.0);
 	return true;
@@ -218,7 +297,7 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	const FReferenceSkeleton& FaceBones = Face->GetSkinnedAsset()->GetRefSkeleton();
 	const TArray<FTransform>& RefPose = FaceBones.GetRefBonePose();
 	const TArray<FTransform>& BodySpace = Body->GetComponentSpaceTransforms();
-	TArray<FTransform> Space;
+	TArray<FTransform>& Space = PosedSpace;
 	Space.SetNum(FaceBones.GetNum());
 	TArray<FTransform>& Local = Anim->Local;
 	Local.SetNum(FaceBones.GetNum());
@@ -244,6 +323,154 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 			Local[Bone] = RefPose[Bone];
 		}
 		Space[Bone] = Local[Bone] * ParentSpace;
+	}
+	ApplyMaps();
+}
+
+void USandboxFaceRigComponent::ApplyMaps()
+{
+	if (MapMaterials.IsEmpty())
+	{
+		return;
+	}
+	Rig->RigLogic->CalculateAnimatedMaps(Instance);
+	const TArrayView<const float> Maps = Instance->GetAnimatedMapOutputs();
+	for (int32 Map = 0; Map < MapParameter.Num() && Map < Maps.Num(); ++Map)
+	{
+		// A material is told only of a map that changed: most of the 41 stay where they are from frame to frame.
+		const float Value = Maps[Map] * MapShare[Map];
+		if (MapInMaterial[Map] && Value != MapSet[Map])
+		{
+			for (UMaterialInstanceDynamic* Material : MapMaterials)
+			{
+				Material->SetScalarParameterValue(MapParameter[Map], Value);
+			}
+			MapSet[Map] = Value;
+		}
+	}
+}
+
+bool USandboxFaceRigComponent::ReadSurface(FSandboxFaceSurface& OutSurface, FString& OutError) const
+{
+	const USkeletalMesh* Mesh = Face ? Face->GetSkeletalMeshAsset() : nullptr;
+	const FSkeletalMeshRenderData* RenderData = Mesh ? Mesh->GetResourceForRendering() : nullptr;
+	if (!RenderData || RenderData->LODRenderData.IsEmpty())
+	{
+		OutError = TEXT("face rig: the face has no mesh data to read");
+		return false;
+	}
+	const FSkeletalMeshLODRenderData& Data = RenderData->LODRenderData[0];
+	const FPositionVertexBuffer& Positions = Data.StaticVertexBuffers.PositionVertexBuffer;
+	const FStaticMeshVertexBuffer& Vertices = Data.StaticVertexBuffers.StaticMeshVertexBuffer;
+	const int32 NumVertices = static_cast<int32>(Positions.GetNumVertices());
+	if (NumVertices == 0 || !Positions.GetVertexData() || static_cast<int32>(Vertices.GetNumVertices()) != NumVertices || Vertices.GetNumTexCoords() == 0)
+	{
+		OutError = FString::Printf(TEXT("face rig: %s keeps no vertices of its finest level for the processor"), *Mesh->GetName());
+		return false;
+	}
+	OutSurface = FSandboxFaceSurface();
+	OutSurface.UVs.SetNumUninitialized(NumVertices);
+	OutSurface.RefPositions.SetNumUninitialized(NumVertices);
+	for (int32 Vertex = 0; Vertex < NumVertices; ++Vertex)
+	{
+		OutSurface.UVs[Vertex] = Vertices.GetVertexUV(Vertex, 0);
+		OutSurface.RefPositions[Vertex] = Positions.VertexPosition(Vertex);
+	}
+	TArray<uint32> Indices;
+	Data.MultiSizeIndexContainer.GetIndexBuffer(Indices);
+	OutSurface.Indices.SetNumUninitialized(Indices.Num());
+	for (int32 Index = 0; Index < Indices.Num(); ++Index)
+	{
+		OutSurface.Indices[Index] = static_cast<int32>(Indices[Index]);
+	}
+	// A section's material is the level's own choice of slot where the level has one (the built face draws its finest level's
+	// skin in the slot "head_LOD1", not in the slot its section's index names).
+	const TArray<FSkeletalMaterial>& Materials = Mesh->GetMaterials();
+	const FSkeletalMeshLODInfo* LODInfo = Mesh->GetLODInfo(0);
+	for (int32 SectionIndex = 0; SectionIndex < Data.RenderSections.Num(); ++SectionIndex)
+	{
+		const FSkelMeshRenderSection& Section = Data.RenderSections[SectionIndex];
+		int32 MaterialIndex = Section.MaterialIndex;
+		if (LODInfo && LODInfo->LODMaterialMap.IsValidIndex(SectionIndex) && Materials.IsValidIndex(LODInfo->LODMaterialMap[SectionIndex]))
+		{
+			MaterialIndex = LODInfo->LODMaterialMap[SectionIndex];
+		}
+		FSandboxFaceSurface::FSection& Out = OutSurface.Sections.AddDefaulted_GetRef();
+		Out.Slot = Materials.IsValidIndex(MaterialIndex) ? Materials[MaterialIndex].MaterialSlotName.ToString() : FString();
+		Out.FirstTriangle = static_cast<int32>(Section.BaseIndex / 3);
+		Out.NumTriangles = static_cast<int32>(Section.NumTriangles);
+	}
+	OutSurface.MorphTargets = Mesh->GetMorphTargets().Num();
+	return true;
+}
+
+bool USandboxFaceRigComponent::ReadPosed(TArray<FVector3f>& OutPositions, FString& OutError) const
+{
+	const USkeletalMesh* Mesh = Face ? Face->GetSkeletalMeshAsset() : nullptr;
+	const FSkeletalMeshRenderData* RenderData = Mesh ? Mesh->GetResourceForRendering() : nullptr;
+	if (!RenderData || RenderData->LODRenderData.IsEmpty())
+	{
+		OutError = TEXT("face rig: the face has no mesh data to read");
+		return false;
+	}
+	const FSkeletalMeshLODRenderData& Data = RenderData->LODRenderData[0];
+	const TArray<FMatrix44f>& RefInverse = Mesh->GetRefBasesInvMatrix();
+	if (!Data.StaticVertexBuffers.PositionVertexBuffer.GetVertexData() || Data.SkinWeightVertexBuffer.GetNumVertices() == 0 ||
+		PosedSpace.Num() < RefInverse.Num())
+	{
+		OutError = FString::Printf(TEXT("face rig: %s keeps no vertices or weights of its finest level for the processor, or is not posed yet"),
+			*Mesh->GetName());
+		return false;
+	}
+	// The engine's own skinning, by the bones this component gives the face (not by the face component's, which the animation
+	// takes over a frame later).
+	TArray<FMatrix44f> RefToLocal;
+	RefToLocal.SetNumUninitialized(RefInverse.Num());
+	for (int32 Bone = 0; Bone < RefInverse.Num(); ++Bone)
+	{
+		RefToLocal[Bone] = RefInverse[Bone] * FMatrix44f(PosedSpace[Bone].ToMatrixWithScale());
+	}
+	USkinnedMeshComponent::ComputeSkinnedPositions(Face, OutPositions, RefToLocal, Data, Data.SkinWeightVertexBuffer);
+	const FTransform ToWorld = Face->GetComponentTransform();
+	for (FVector3f& Position : OutPositions)
+	{
+		Position = FVector3f(ToWorld.TransformPosition(FVector(Position)));
+	}
+	return true;
+}
+
+void USandboxFaceRigComponent::ReadControls(TMap<FString, float>& OutControls) const
+{
+	OutControls.Reset();
+	if (!Instance || !Rig.IsValid() || !Rig->DNAReader.IsValid())
+	{
+		return;
+	}
+	const TArrayView<const float> Raw = const_cast<const FRigInstance*>(Instance)->GetRawControlValues();
+	for (int32 Index = 0; Index < Raw.Num(); ++Index)
+	{
+		if (Raw[Index] != 0.0f)
+		{
+			OutControls.Add(CurveName(Rig->DNAReader->GetRawControlName(static_cast<uint16>(Index))), Raw[Index]);
+		}
+	}
+}
+
+void USandboxFaceRigComponent::ReadMaps(TArray<FString>& OutNames, TArray<float>& OutValues) const
+{
+	OutNames.Reset();
+	OutValues.Reset();
+	if (!Instance || !Rig.IsValid() || !Rig->RigLogic.IsValid())
+	{
+		return;
+	}
+	// The maps are an output of their own in the rig: working them out moves no joint and no control.
+	Rig->RigLogic->CalculateAnimatedMaps(Instance);
+	const TArrayView<const float> Maps = Instance->GetAnimatedMapOutputs();
+	for (int32 Map = 0; Map < MapParameter.Num() && Map < Maps.Num(); ++Map)
+	{
+		OutNames.Add(MapParameter[Map].ToString());
+		OutValues.Add(Maps[Map]);
 	}
 }
 

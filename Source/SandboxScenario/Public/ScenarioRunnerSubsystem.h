@@ -311,6 +311,10 @@ private:
 	/** Extra screenshots at moments of the run (-ShotAt=): the frame after which each is taken, and its file. */
 	TArray<TPair<int32, FString>> MomentShots;
 
+	/** "body.face_probe": the posed face read at the scenario's moments (the frame of each, as a picture's), written with the results. */
+	TSharedPtr<class FSandboxFaceProbe> FaceProbe;
+	TArray<int32> FaceProbeFrames;
+
 	// Accumulated over the run.
 	double MaxJointStretchCm = 0.0;
 	double InitialJointOffsetCm = 0.0;

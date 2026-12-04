@@ -38,9 +38,10 @@ namespace
 {
 	/**
 	 * The face at rest (the tuning's face.*, decision 278) added to every key of a face's controls, each control within the rig's
-	 * 0 to 1: the eyes turned up and the upper lids raised, on both sides.
+	 * 0 to 1: the eyes turned up and the upper lids raised, on both sides. And the tuning's shares of the rig's wrinkle maps
+	 * (face.wrinkle_*, F1 of docs/face.md).
 	 */
-	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FString& OutError)
+	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FSandboxFaceMapShares& OutShares, FString& OutError)
 	{
 		FSandboxParamStore& Params = FSandboxParamStore::Get();
 		FSandboxBodyTuning Tuning;
@@ -48,6 +49,12 @@ namespace
 		{
 			return false;
 		}
+		OutShares.All = Tuning.Face.WrinkleMaps;
+		OutShares.Lids = Tuning.Face.WrinkleLids;
+		OutShares.Brows = Tuning.Face.WrinkleBrows;
+		OutShares.Cheeks = Tuning.Face.WrinkleCheeks;
+		OutShares.Mouth = Tuning.Face.WrinkleMouth;
+		OutShares.Neck = Tuning.Face.WrinkleNeck;
 		const TPair<const TCHAR*, double> Rest[] = {
 			{TEXT("CTRL_expressions_eyeLookUpL"), Tuning.Face.EyeLookUp}, {TEXT("CTRL_expressions_eyeLookUpR"), Tuning.Face.EyeLookUp},
 			{TEXT("CTRL_expressions_eyeWidenL"), Tuning.Face.EyeWiden}, {TEXT("CTRL_expressions_eyeWidenR"), Tuning.Face.EyeWiden}};
@@ -221,12 +228,14 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			{
 				Keys.AddDefaulted();
 			}
-			if (!AddFaceRest(Keys, OutError))
+			FSandboxFaceMapShares MapShares;
+			if (!AddFaceRest(Keys, MapShares, OutError))
 			{
 				return Fail();
 			}
 			USandboxFaceRigComponent* Face = NewObject<USandboxFaceRigComponent>(Ragdoll);
 			Face->RegisterComponent();
+			Face->SetMapShares(MapShares);
 			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Keys, OutError))
 			{
 				return Fail();

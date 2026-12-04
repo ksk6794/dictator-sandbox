@@ -326,6 +326,14 @@ into `CLAUDE.md` instead.
   `baseline.ps1 -Save`, `suite.ps1 -SaveBaseline` and `bench.ps1 -Label` do not refuse a name in use. Look in `Saved\Baselines`
   and `Saved\Bench` before choosing one, and give an audit's baseline its number (`audit9_before`).
 
+- **Two rendered runs of one build do not give the same picture, and a picture early in a run could be of blurred skin.** F1 of
+  the face (4 December 2026) filmed the lids twice with the same values: no picture of 20 was the same to the pixel. Part of it was
+  a defect: textures come in by the clock, not by the run's time, and at 1.2 s one row's skin was still smooth (9.5 of 255 in the
+  mean). A rendered run now loads its character's textures whole before its first picture. What is left is fine noise: about 1
+  of 255 in the mean on 80% of the pixels in three views of five, 25 to 42 at most. "The same picture" is held to that
+  (`Tools\face-film.ps1 -Diff` with the same values in both rows), never to the pixel, and a before and an after are read by
+  the eye.
+
 ## Muscles, poses and the standing body
 
 - **A muscle target that jumps puts energy into the body.** The flinch's pose offset first ended with the
@@ -1256,6 +1264,19 @@ into `CLAUDE.md` instead.
   of a cell on top. Measure by the skin's own area (`Saved\Tools\likeness\hair_cover.py`). And before a probe's picture
   is read, count which strands it changed at the place in question: three probes of the tuft's cause moved 606 to 1114 of
   the 2877 strands that pass it and left it standing, the change that took it away moved 1933 (decision 300).
+
+- **A MetaHuman built below HIGH has another mesh at its finest level.** `SandboxNPC70`'s face has 5048 triangles of skin in the
+  slot `head_LOD3` and no section for the rim of the lids (`cartilage`), the saliva or the lash cards; `SandboxNPC70W`, built at
+  HIGH, has 23860 in `head_LOD1` and all of them. A tool that finds a part of the face by its section has to say so when the
+  section is not there (`Tools/python/face_probe.py` does) and not take the two heads for the same mesh.
+- **A skeletal mesh's section names its material through the level's own table.** Read by the section's `MaterialIndex`, the built
+  face's skin came out as "teeth" and every other section one slot off: the finest level has a `LODMaterialMap`
+  (`FSkeletalMeshLODInfo`), and that is what the renderer draws by (`USandboxFaceRigComponent::ReadSurface`, 4 December 2026).
+- **The face's rig names each wrinkle map twice and the skin's material once.** RigLogic has 82 animated maps,
+  `head_wm1_normal_head_wm1_blink_L` and `head_cm1_color_head_wm1_blink_L` for each of 41; the material has 41 scalars, by the
+  relief's name, and each drives the colour too. Half of the rig's maps finding no scalar is right, and none finding one is the
+  error (`face.wrinkle_maps`, decision 305).
+
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

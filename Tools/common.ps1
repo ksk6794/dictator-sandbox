@@ -380,6 +380,18 @@ function New-ScenarioJobEntry {
     return $entry
 }
 
+function ConvertTo-CharacterScenario {
+    # A scenario's text with another MetaHuman of Content\MetaHumans in the place of its own: the body and face meshes, without the
+    # default's clothes and grooms, which are its own. For a tool that runs two characters side by side in one queue
+    # (Tools\face-probe.ps1, Tools\face-film.ps1); SANDBOX_NPC, in New-ScenarioJobEntry, does it for every run of a call and
+    # puts the other character's grooms on. Returns nothing when the character has no face mesh.
+    param([string]$Text, [string]$Character)
+    if (-not (Test-Path (Join-Path $RepoRoot "Content\MetaHumans\$Character\Face\SKM_${Character}_FaceMesh.uasset"))) { return $null }
+    $Text = $Text -creplace ',\s*"/Game/MetaHumans/SandboxNPC70W?/Clothing/[^"]*"', ''
+    $Text = $Text -creplace '"attached_grooms"\s*:\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*,\s*', ''
+    return ($Text -creplace '/Game/MetaHumans/(SandboxNPC\w*)/(Body|Face)/SKM_\1_(\w+)\.SKM_\1_', "/Game/MetaHumans/$Character/`$2/SKM_${Character}_`$3.SKM_${Character}_")
+}
+
 function Get-QueueArguments {
     # Engine arguments of a process that works through a queue. The first run of a process differs bit for bit from
     # every later one (UScenarioBatchSubsystem), so every process runs a short warm-up first: every job then starts

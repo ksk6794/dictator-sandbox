@@ -4,6 +4,7 @@
 
 #include "Camera/CameraActor.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "ContentStreaming.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/GameModeBase.h"
@@ -41,6 +42,7 @@
 #include "SandboxCore.h"
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
+#include "SandboxFaceProbe.h"
 #include "SandboxJson.h"
 #include "SandboxParamStore.h"
 #include "SandboxRagdollActor.h"
@@ -62,6 +64,8 @@ namespace
 	constexpr int32 JointSettleFrames = 5;
 	// Frames rendered after the camera is re-aimed and before the screenshot is requested.
 	constexpr int32 CameraSettleFrames = 30;
+	// Frames between loading what the view wants of the textures and the picture that is to have them.
+	constexpr int32 ShotStreamFrames = 3;
 	// Rendered frames skipped before frame timings are collected (shader and streaming warm-up).
 	constexpr int32 TimingWarmupFrames = 90;
 	// Console variables written to metrics.json: the ones that decide what a frame costs.
@@ -342,6 +346,13 @@ void UScenarioRunnerSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			MomentShots.Emplace(Frame, FPaths::Combine(FPaths::GetPath(ShotPath), FString::Printf(TEXT("shot_%.3f.png"), AtS)));
 		}
 	}
+	// The face read as numbers at the scenario's moments: each at the frame a picture of that time is taken after.
+	FaceProbe.Reset();
+	FaceProbeFrames.Reset();
+	for (const FScenarioSpec::FFaceProbeMoment& Moment : Spec.FaceProbe)
+	{
+		FaceProbeFrames.Add(FMath::Clamp(FMath::RoundToInt32(Moment.TimeS / FixedDt) - 1, 0, TotalFrames - 1));
+	}
 
 	// Decouple simulation time from wall-clock time. The tool scripts also pass -UseFixedTimeStep -FPS=
 	// so that even the first frame is fixed; DtViolations reports any frame that was not.
@@ -566,7 +577,11 @@ bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 		for (USkeletalMeshComponent* Mesh : Meshes)
 		{
 			Mesh->SetForcedLOD(1);
+			// And with every level of its textures loaded before the first picture: they come in by the clock, not by the
+			// run's time, and a picture at 1.2 s was of smooth skin in one run of two (docs/pitfalls.md, measuring).
+			Mesh->SetTextureForceResidentFlag(true);
 		}
+		IStreamingManager::Get().StreamAllResources(0.0f);
 	}
 	if (USandboxBodyController* Controller = Ragdoll->GetController())
 	{
@@ -651,6 +666,7 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 	{
 		if (--FinishCountdown == ScreenshotFrames)
 		{
+			IStreamingManager::Get().StreamAllResources(0.0f);
 			FScreenshotRequest::RequestScreenshot(ShotPath, /*bInShowUI*/ false, /*bAddFilenameSuffix*/ false);
 		}
 		if (FinishCountdown <= 0)
@@ -748,9 +764,34 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 
 	for (const TPair<int32, FString>& Moment : MomentShots)
 	{
+		// What the view wants of the room's textures is loaded a few frames before a picture, so that it is in it.
+		if (Moment.Key - ShotStreamFrames == FrameIndex && FApp::CanEverRender())
+		{
+			IStreamingManager::Get().StreamAllResources(0.0f);
+		}
 		if (Moment.Key == FrameIndex && FApp::CanEverRender())
 		{
 			FScreenshotRequest::RequestScreenshot(Moment.Value, /*bInShowUI*/ false, /*bAddFilenameSuffix*/ false);
+		}
+	}
+	for (int32 Moment = 0; Moment < FaceProbeFrames.Num(); ++Moment)
+	{
+		if (FaceProbeFrames[Moment] != FrameIndex)
+		{
+			continue;
+		}
+		// Reading only: the face's bones as its rig has just posed them, skinned on the side.
+		const USandboxFaceRigComponent* Face = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
+		FString ProbeError = TEXT("'body.face_probe' found no face posed by its rig");
+		if (!FaceProbe.IsValid())
+		{
+			FaceProbe = MakeShared<FSandboxFaceProbe>();
+		}
+		if (!Face || (!FaceProbe->HasBegun() && !FaceProbe->Begin(*Face, ProbeError)) ||
+			!FaceProbe->AddMoment(*Face, Spec.FaceProbe[Moment].TimeS, Spec.FaceProbe[Moment].Label, ProbeError))
+		{
+			FailAndExit(ProbeError);
+			return;
 		}
 	}
 
@@ -4453,6 +4494,16 @@ void UScenarioRunnerSubsystem::Finish()
 	}
 	Root->SetObjectField(TEXT("renderer"), Renderer);
 
+	// The face's probe, only in a run that asked for one.
+	if (FaceProbe.IsValid())
+	{
+		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
+		FaceJson->SetNumberField(TEXT("probe_moments"), FaceProbe->NumMoments());
+		FaceJson->SetNumberField(TEXT("probe_vertices"), FaceProbe->NumVertices());
+		FaceJson->SetNumberField(TEXT("morph_targets"), FaceProbe->NumMorphTargets());
+		Root->SetObjectField(TEXT("face"), FaceJson);
+	}
+
 	const TSharedRef<FJsonObject> Xr = MakeShared<FJsonObject>();
 	Xr->SetBoolField(TEXT("stereo"), FScenarioStage::IsStereo());
 	if (GEngine && GEngine->XRSystem.IsValid())
@@ -4476,7 +4527,8 @@ void UScenarioRunnerSubsystem::Finish()
 	FString Error;
 	bool bSaved =
 		SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("trace.json")), Trace, Error, /*bPretty*/ false) &&
-		SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("metrics.json")), Root, Error);
+		SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("metrics.json")), Root, Error) &&
+		(!FaceProbe.IsValid() || FaceProbe->Write(OutDir, Error));
 	const FString SeriesFile = FPaths::Combine(OutDir, TEXT("series.csv"));
 	if (bSaved && !Series.IsEmpty() && !FFileHelper::SaveStringToFile(Series, *SeriesFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{

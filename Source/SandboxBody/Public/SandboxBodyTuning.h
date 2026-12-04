@@ -122,6 +122,21 @@ struct FSandboxFaceTuning
 	double EyeLookUp = 0.0;
 	/** Both upper lids raised (CTRL_expressions_eyeWidenL and R). */
 	double EyeWiden = 0.0;
+	/**
+	 * F1 (docs/face.md): the share of the rig's animated maps (its wrinkle maps: 41 weights the skin's material adds a difference of
+	 * colour and of relief by, each within its own mask) that reaches the skin's material; 0: none is worked out and no material is
+	 * touched, the skin as its textures have it. Read when the face is made.
+	 */
+	double WrinkleMaps = 0.0;
+	/**
+	 * A share for each region's maps, multiplied into WrinkleMaps: the upper lids (blink), the brows (raised, down, together), the
+	 * cheeks and round the eyes (the squint, the cheeks raised, the nose wrinkled), the mouth and the chin, the neck.
+	 */
+	double WrinkleLids = 0.0;
+	double WrinkleBrows = 0.0;
+	double WrinkleCheeks = 0.0;
+	double WrinkleMouth = 0.0;
+	double WrinkleNeck = 0.0;
 };
 
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */

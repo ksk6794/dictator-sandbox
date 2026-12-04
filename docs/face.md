@@ -1,15 +1,15 @@
 # The face: the lids put right, then expressions (parts F1 to F14)
 
-<!-- planned: Tools\face-film.ps1 Tools\face-probe.ps1 Tools\face-match.ps1 Specs/face/expressions.json Specs/face/lid_close.json face_lids face_named face.wrinkle_maps face.blend_s face.lid_close Sandbox.Face -->
+<!-- planned: Tools\face-match.ps1 Specs/face/expressions.json Specs/face/lid_close.json face_named face.blend_s face.lid_close Sandbox.Face -->
 
 Written on 4 December 2026 on the owner's request (decision 304). The owner asked for the body's face to make expressions like
 those of six photos, saw two defects on today's face on the way, and set the order: the defects first, the expressions after.
-This document is the analysis of that day, the requirements and the plan of parts. Nothing of it is built: the head, the code and
-the tuning files are as they were. Where this work stands among the project's other work is
+This document is the analysis of that day, the requirements and the plan of parts; what a part built is written into its own
+section. Where this work stands among the project's other work is
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts); the project's status is
 [`docs/PRD.md`, Status](PRD.md#status); the head's history is `docs/testing.md`, "Head replacement".
 
-**State of this work (4 December 2026):** analysed and planned. Next: F1.
+**State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids; no look has changed. Next: F2.
 
 ## 1. The owner's words
 
@@ -27,17 +27,24 @@ Held against the code and the assets on 4 December.
 - **The rig poses the face.** `USandboxFaceRigComponent` (`Source/SandboxScenario/Private/SandboxFaceRigComponent.cpp`) runs the
   MetaHuman's rig (RigLogic, from the face mesh's DNA) for raw controls by name and gives the bones to a native animation
   instance. It touches no body and nothing a run measures; a headless run makes no face rig.
-- **Only the bones move.** The component calls the rig's joints and nothing else: the rig's 41 wrinkle maps (its "animated maps")
-  are never worked out and never reach the skin's material. The textures (`T_Face_Normal_Animated_WM1` to `WM3`, three colour
-  maps beside them) and the material's parameters for them are there: the skin's material `M_skin_unified_baked` has a scalar by
-  each map's name, the lids' own among them (`head_wm1_normal_head_wm1_blink_L` and `_R`). Seen in the asset files' names; how
-  the material mixes them is not read yet.
+- **The rig's wrinkle maps reach the skin behind a switch at 0** (F1). The rig has 82 "animated maps", each of 41 twice, for the
+  relief and for the colour. The skin's material `M_skin_unified_baked` has one scalar for each of the 41, by the relief's name
+  (`head_wm1_normal_head_wm1_blink_L`), and that one drives both. With `face.wrinkle_maps` over 0 the component works the maps out
+  and sets the scalars, each by its region's share (`face.wrinkle_lids`, `face.wrinkle_brows`, `face.wrinkle_cheeks`,
+  `face.wrinkle_mouth`, `face.wrinkle_neck`). At 0, the files' value, nothing is worked out and no material is touched.
+- **A map is a difference laid over the skin's own texture, not a texture in its place.** Read in the material's graph on 4
+  December (the function `MF_skin_animated`; this face's instances have `Use Animated Maps` and `Use Delta Maps` on). The colour
+  is the skin's plus (the map less 0.5) times 0.5, in sRGB; the normal is the skin's plus 2 times (twice the map less 1); each
+  through the map's mask times the rig's weight. The masks are the ten slices of `T_head_wm_msk_Array`, 2048 px. This face's
+  difference textures are coarse beside its skin's 4096 px: `T_Face_Normal_Animated_WM1` to `WM3` are 1024 px and the three
+  colour ones 512 px. The maps are drawn at the material's high and epic quality only.
+- **The blink's masks** cover each upper lid from its edge up toward the brow (in the texture u 0.29 to 0.48 and 0.52 to 0.71,
+  v 0.31 to 0.39), not the lower lid.
 - **An expression is a scenario's keys only.** `body.face_controls` gives keys from the scenario's start, linear between them. A
   session and the headset show the face at rest. The rest is two tuning values, `face.eye_look_up` and `face.eye_widen`.
 - **No blink, no gaze, no link to the body's state.** FR-23 (pain, fright, eyes shut, calm, blinking; M5, "Should") is not begun,
   and N5's view of what the body expresses was never built.
-- **No corrective shapes, by the look of it.** The face mesh is 6.5 MB, far too small to carry the rig's blend shapes. Not opened
-  in the editor to make sure.
+- **No corrective shapes.** The face mesh has no morph target (F1's probe reads 0): what the lids do is the joints' alone.
 - **No eyelashes are drawn.** The face mesh has its lash cards and a material for them, `MI_Face_Eyelashes`, whose mask is the
   placeholder `T_Flat_Black_M`: fully transparent. No picture of the face, open or shut, shows a lash, on today's head or on
   `SandboxNPC70`.
@@ -84,8 +91,9 @@ head, on today's head with `face.eye_look_up` at 0, and on `SandboxNPC70` (the M
 - **The smile is closed and rubbery.** The mouth's corners go, the cheeks and the lids do not, no fold deepens.
 - **An open mouth shows mostly the lower teeth,** large and yellow. The photo's laugh shows a row of upper teeth.
 - **The brows up leave the forehead smooth,** and the frown does not deepen the lines between the brows: the wrinkle maps again.
-- **A picture at 0.5 s is soft.** The first half second of a rendered run draws the skin blurred (the textures still loading,
-  by the look; not checked). Pictures of the face are taken from 1.2 s on.
+- **A picture early in a run could be of smooth skin.** The textures came in by the clock, not by the run's time: on 4 December
+  the picture at 1.2 s was of blurred skin in one run of two. Since F1 a rendered run loads its character's textures whole before
+  its first picture.
 
 ## 4. The references
 
@@ -134,19 +142,41 @@ only bound a part. The figures in the parts below are proposals until the owner 
 
 ### F1. The tools to see and to measure the lids
 
-No change of any look.
+Built on 4 December 2026 (decision 305; the figures in `docs/testing.md`, "The face, F1"). No look changed.
 
-- **The study as one call** (planned: Tools\face-film.ps1): the views and the states of section 9 through one queue, a sheet a
-  view, and the same for a second set of values beside it, before and after.
-- **The posed face as numbers** (planned: Tools\face-probe.ps1, a scenario's option): where the drawn face's points are for a set
-  of controls. The lids' edges across the eye's width (the gap, the overlap, the wave), the drawn fold's line, the wet rim's
-  facing. It reads, and writes nothing to the face.
-- **The rig's maps to the material:** the component works out the rig's animated maps and sets the skin's parameters, behind a
-  switch at 0 (planned: face.wrinkle_maps), with a share for each region so that F3 can use the lids' alone. First read how
-  `M_skin_unified_baked` mixes a map in (the whole texture in place of the skin's, or a difference on top of it) and what the
-  blink region covers.
-- **Done when:** the suite's hashes are the baseline's; with the switch at 0 the rest picture is today's to the pixel; the probe's
-  figures for blink 1 say what section 3 saw (the gap in the middle, the overlap at the corners).
+- **The study as one call:** `Tools\face-film.ps1 -Tag <name>` renders scenario `face_lids` from the views of section 9 through
+  one queue and writes a sheet a view. The scenario holds the four states of section 9, then the brows up, the squint and the
+  frown. `-TuneB` or `-CharacterB` adds a second row to every sheet, before over after, and `-Diff` says how far each picture of
+  it is from the first row's. Five views of four states in two rows take 30 s.
+- **The posed face as numbers:** a scenario's `body.face_probe` writes the face's points at its moments, by the engine's own
+  skinning of the mesh's finest level with the rig's bones (`FSandboxFaceProbe`). `Tools\face-probe.ps1` measures the lids from
+  them (`Tools/python/face_probe.py`). Across each eye's width: how much of the eyeball a viewer in front sees, how far the lids
+  have run over each other, the edges' wave; then the wet rim's facing and how much of it is seen, and where the drawn fold lies
+  over the upper lid's edge. `-Characters` runs other heads beside. It reads, and writes nothing to the face.
+- **The rig's maps to the material:** section 2. `face.wrinkle_maps` is 0 in the files; at 1 the pictures change where a map
+  acts and the frame costs no more that can be measured.
+
+**What the probe says of the shut eye** (blink 1; `SandboxNPC70`, the MetaHuman's own head, beside today's):
+
+| At blink 1 | Today's head, right eye | Left eye | `SandboxNPC70`, right eye | Left eye |
+| --- | --- | --- | --- | --- |
+| Eyeball seen from the front | none | 0.25 mm at most, over 16% of the width, in the middle | none | none |
+| The lids run over each other: toward the nose, in the middle, toward the temple | 2.00, 0.42, 1.70 mm | 2.08, 0.18, 1.60 mm | 1.00, 0.73, 1.56 mm | 0.86, 1.05, 1.45 mm |
+| The upper edge's wave, peak to peak | 1.00 mm | 1.32 mm | 0.57 mm | 1.23 mm |
+| The lower lid's rim seen from the front | 18 mm2 | 24 mm2 | not measured | not measured |
+
+- **The MetaHuman's own head shuts by laying the upper lid about 1 mm over the lower one along the whole eye.** Today's head lays
+  it 2 mm over toward the corners and 0.2 to 0.4 mm in the middle, and there the left eye shows the eyeball. This is what section
+  3 saw: the gap in the middle, the lids over each other at the corners. A crossing is no defect by itself; an uneven one is.
+- **The lower lid's rim faces the viewer** at 55 degrees from straight up, open or shut. 18 to 24 mm2 of it is seen on the shut
+  eye: the pale ribbon. `SandboxNPC70` was built at a lower level of detail and has no strip of the rim to measure it by.
+- **The drawn fold does not come down with the lid.** At blink 1 the line has moved 0.5 to 0.8 mm and the lid's edge 8.3 to 8.7
+  mm: the line lies 9.5 mm (right) and 12.0 mm (left) over the edge, against 2.5 and 4.9 mm on the open eye. The brows up carry
+  it 7.5 and 8.3 mm up. The frown brings it 4.2 and 4.6 mm down, to the lid's edge and past it.
+
+**Done:** the suite's 331 scenarios kept their hashes (`face_lids` is new). The probe's figures say what section 3 saw. With the
+switch at 0 the pictures are today's within what two runs of one build differ by; "to the pixel" cannot be held, because two
+rendered runs of one build do not give the same picture (section 9).
 
 ### F2. The lid's skin cleaned where the open eye hides it
 
@@ -159,9 +189,16 @@ No change of any look.
 ### F3. The fold over the lid follows the expression
 
 - **Measure first:** how far the drawn line goes, by the probe, at blink 0.5 and 1, the brows up, the squint and the frown.
-- **The first way:** the fold leaves the skin's base texture for the map the rig already fades by the lid: full on an open eye
-  at rest, less as the lid comes down or the brow goes up. It depends on what F1 reads in the material. Not checked: whether
-  the blink region covers the whole line, and what a raised brow can drive.
+- **The first way:** the rig takes the fold out as the lid comes down or the brow goes up. A map is a difference over the base
+  (section 2), so the fold stays in the skin's base texture, as decision 295 drew it, and its opposite goes into the blink's
+  difference. What F1 found that this has to deal with:
+  - The blink's mask is not whole along the line: 0.29 to 0.84 on the left eye, weakest over the pupil, and 0.49 to 0.81 on the
+    right. The difference has to be stronger where the mask is weak.
+  - The colour's difference reaches 0.25 in sRGB either way at most, and this face's difference textures are 512 and 1024 px. The
+    line is 7.5 texels wide at 4096. The fold needs difference textures of its own at the skin's size; the material takes them as
+    parameters.
+  - The brows' masks lie on the line too: the outer brow's raise 0.2 to 0.56 on the left eye, the frown's 0.12 to 0.87. That is
+    what a raised or a lowered brow can drive.
 - **If that does not hold:** a weaker drawing and more of the shape. That changes the taken look at rest (decision 295's C) and
   goes to the owner as its own question.
 - **Done when:** at rest the fold is decision 295's to the eye; shut, no dark arc over the lid; the brows up, the fold rises
@@ -176,9 +213,11 @@ No change of any look.
   joints, by the blink's share, fitted from the probe so that the upper edge lands on the lower one along a smooth line, the
   rims turned to each other (a spec, planned: Specs/face/lid_close.json, laid on the rig's joints by the component, behind a
   switch at 0). Otherwise the lid's shape in the wrap, which is the owner's question, since 292 is taken.
-- **Proposed bounds at blink 1:** no gap and no crossing over 0.3 mm anywhere across the eye; the edge within 0.3 mm of a
-  smooth arc; the wet rim not seen from the front, the quarter and the player's height. The same held at 0.5 and 0.75 for the
-  wave.
+- **Proposed bounds at blink 1,** put right by F1's measure of the MetaHuman's own head: no eyeball seen anywhere across the eye;
+  the upper lid over the lower by an even amount, within 0.5 mm of its mean across the eye and no more than `SandboxNPC70`'s 1.8
+  mm; the upper edge's wave no more than `SandboxNPC70`'s right eye's, 0.6 mm peak to peak; the wet rim not seen from the front,
+  the quarter and the player's height. The wave held at 0.5 and 0.75 too. (The first proposal, "no crossing over 0.3 mm", would
+  have failed the head that shuts well.)
 - **Done when:** the bounds hold and the owner says yes to before and after from the five views, and to a blink in real time.
 
 ### F5. Eyelashes
@@ -211,9 +250,10 @@ F6 to F8 are code and tools and change no taken look. F9, F10 and F14 change wha
 ## 8. Risks and what is not known
 
 - **The lids' cause** (F4): not proven until the trial.
-- **The fold by the rig's map** (F3): rests on how the material mixes its maps, not read yet.
-- **The MetaHuman's wrinkle maps on a skin that is not its own** (F7): they may replace this face's lines instead of adding to
-  them.
+- **The fold by the rig's map** (F3): the material adds a difference (F1), so the way is open. The blink's mask is uneven along
+  the line and the stock difference textures are too coarse for it.
+- **The MetaHuman's wrinkle maps on a skin that is not its own** (F7): they add to this face's lines and do not replace them
+  (F1). What they add is the MetaHuman's own: in F1's film the squint's map put a yellowish crease under the left eye.
 - **The rig's expressions are a stock set** fitted to this head by the cloud. A trait of a photo may be out of the controls'
   reach; it goes to F14.
 - **The teeth** (F10): nothing is known yet of how to move or recolour them.
@@ -247,9 +287,17 @@ lids' surface about 8 cm in front. The cameras, as `Tools\film.ps1 -Camera` take
 
 The states: `CTRL_expressions_eyeBlinkL` and `R` at 0, 0.5, 0.75 and 1, each held; pictures at 1.2, 2.2, 3.4 and 4.8 s.
 
+**To make them again** (F1): `Tools\face-film.ps1 -Tag <name>` films these views and states of scenario `face_lids`, a sheet a
+view under `Saved\Films\<name>`; `-States all` adds the brows up at 6.4 s, the squint at 7.6 and the frown at 8.8.
+
+**Two rendered runs of one build do not give the same picture.** Measured on 4 December with `-Diff`, the same values in both
+rows: in the right eye's view, the quarter and from above about 80% of the pixels differ, by 1.1 of 255 in the mean and by 25 to
+42 at most; in the left eye's view and the profile fewer, down to 0.2% on the shut eye. It is fine noise with no shape in it. A
+change is read against that, and by the eye.
+
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 
