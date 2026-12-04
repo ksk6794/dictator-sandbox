@@ -856,6 +856,8 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			{ TEXT("min_grab_frames"), &OutSpec.Expect.MinGrabFrames },
 			{ TEXT("effector_grab_overloads"), &OutSpec.Expect.EffectorGrabOverloads },
 			{ TEXT("effector_handle_grabs"), &OutSpec.Expect.EffectorHandleGrabs },
+			{ TEXT("face_asks_taken"), &OutSpec.Expect.FaceAsksTaken },
+			{ TEXT("face_asks_refused"), &OutSpec.Expect.FaceAsksRefused },
 			{ TEXT("max_grab_force_n"), &OutSpec.Expect.MaxGrabForceN },
 			{ TEXT("min_pelvis_anchor_shift_cm"), &OutSpec.Expect.MinPelvisAnchorShiftCm },
 			{ TEXT("min_lean_cm"), &OutSpec.Expect.MinLeanCm } };

@@ -1,0 +1,87 @@
+{
+  "name": "face_named",
+  "description": "F6 of docs/face.md: a standing body's face asked for named expressions through the console (Sandbox.Face), as a session asks: a frown, a blink over it at a person's speed, the gaze to the left, the frown turned into raised brows in the middle of a change, a word the spec does not have (refused, nothing changes), every layer emptied. The face is posed by its rig in a headless run because of the empty body.face_controls. Film: Tools\\film.ps1 -Name face_named -Around 0.5 -Span 7.4 -Every 0.0333 -Camera \"0,70,157;0,10,157;24\" -Video.",
+  "duration_s": 8.0,
+  "map": "/Game/Generated/Maps/TestRoom",
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "face_controls": {}
+  },
+  "events": [
+    {
+      "t": 1.0,
+      "type": "console",
+      "command": "Sandbox.Face frown"
+    },
+    {
+      "t": 2.0,
+      "type": "console",
+      "command": "Sandbox.Face shut 0.1"
+    },
+    {
+      "t": 2.15,
+      "type": "console",
+      "command": "Sandbox.Face none blink 0.2"
+    },
+    {
+      "t": 3.0,
+      "type": "console",
+      "command": "Sandbox.Face look_left 0.2"
+    },
+    {
+      "t": 4.0,
+      "type": "console",
+      "command": "Sandbox.Face brows_up 0.6"
+    },
+    {
+      "t": 4.3,
+      "type": "console",
+      "command": "Sandbox.Face squint 0.4"
+    },
+    {
+      "t": 5.5,
+      "type": "console",
+      "command": "Sandbox.Face grin"
+    },
+    {
+      "t": 6.0,
+      "type": "console",
+      "command": "Sandbox.Face jaw_open 0.3"
+    },
+    {
+      "t": 6.8,
+      "type": "console",
+      "command": "Sandbox.Face none"
+    }
+  ],
+  "expect": {
+    "face_asks_taken": 8,
+    "face_asks_refused": 1
+  }
+}

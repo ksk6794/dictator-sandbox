@@ -2888,6 +2888,25 @@ void UScenarioRunnerSubsystem::Finish()
 		const double Wanted = Spec.Expect.EffectorStrikes.GetValue();
 		AddCheck(TEXT("effector_strikes"), EffectorRig && Strikes == Wanted, EffectorRig ? Number(Strikes) : Null(), Number(Wanted));
 	}
+	if (Spec.Expect.FaceAsksTaken.IsSet() || Spec.Expect.FaceAsksRefused.IsSet())
+	{
+		const USandboxFaceRigComponent* Face = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
+		int32 Taken = 0;
+		int32 Refused = 0;
+		for (const USandboxFaceRigComponent::FAsk& Ask : Face ? Face->GetAsks() : TArray<USandboxFaceRigComponent::FAsk>())
+		{
+			Taken += Ask.bTaken ? 1 : 0;
+			Refused += Ask.bTaken ? 0 : 1;
+		}
+		if (Spec.Expect.FaceAsksTaken.IsSet())
+		{
+			AddCheck(TEXT("face_asks_taken"), Face && Taken == Spec.Expect.FaceAsksTaken.GetValue(), Face ? Number(Taken) : Null(), Number(Spec.Expect.FaceAsksTaken.GetValue()));
+		}
+		if (Spec.Expect.FaceAsksRefused.IsSet())
+		{
+			AddCheck(TEXT("face_asks_refused"), Face && Refused == Spec.Expect.FaceAsksRefused.GetValue(), Face ? Number(Refused) : Null(), Number(Spec.Expect.FaceAsksRefused.GetValue()));
+		}
+	}
 	if (Spec.Expect.EffectorGrabs.IsSet() || Spec.Expect.EffectorGrabSlips.IsSet() || Spec.Expect.MaxGrabStretchCm.IsSet() || Spec.Expect.MinGrabFrames.IsSet() ||
 		Spec.Expect.EffectorGrabOverloads.IsSet() || Spec.Expect.MaxGrabForceN.IsSet() || Spec.Expect.EffectorHandleGrabs.IsSet())
 	{
@@ -4494,13 +4513,54 @@ void UScenarioRunnerSubsystem::Finish()
 	}
 	Root->SetObjectField(TEXT("renderer"), Renderer);
 
-	// The face's probe, only in a run that asked for one.
-	if (FaceProbe.IsValid())
+	// The face's probe, only in a run that asked for one, and the asks for named expressions, only in a run that made any.
+	const USandboxFaceRigComponent* PosedFace = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
+	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()))
 	{
 		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
-		FaceJson->SetNumberField(TEXT("probe_moments"), FaceProbe->NumMoments());
-		FaceJson->SetNumberField(TEXT("probe_vertices"), FaceProbe->NumVertices());
-		FaceJson->SetNumberField(TEXT("morph_targets"), FaceProbe->NumMorphTargets());
+		if (FaceProbe.IsValid())
+		{
+			FaceJson->SetNumberField(TEXT("probe_moments"), FaceProbe->NumMoments());
+			FaceJson->SetNumberField(TEXT("probe_vertices"), FaceProbe->NumVertices());
+			FaceJson->SetNumberField(TEXT("morph_targets"), FaceProbe->NumMorphTargets());
+		}
+		if (PosedFace && !PosedFace->GetAsks().IsEmpty())
+		{
+			TArray<TSharedPtr<FJsonValue>> AsksJson;
+			for (const USandboxFaceRigComponent::FAsk& Ask : PosedFace->GetAsks())
+			{
+				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+				One->SetNumberField(TEXT("t"), Ask.TimeS);
+				One->SetStringField(TEXT("name"), Ask.Name);
+				One->SetStringField(TEXT("layer"), Ask.Layer);
+				One->SetNumberField(TEXT("blend_s"), Ask.BlendS);
+				One->SetBoolField(TEXT("taken"), Ask.bTaken);
+				if (!Ask.bTaken)
+				{
+					One->SetStringField(TEXT("reason"), Ask.Reason);
+				}
+				AsksJson.Add(MakeShared<FJsonValueObject>(One));
+			}
+			FaceJson->SetArrayField(TEXT("asks"), AsksJson);
+			// Each layer's expression at the end, and the rig's raw controls that are not 0 then.
+			const TSharedRef<FJsonObject> LayersJson = MakeShared<FJsonObject>();
+			TArray<TPair<FString, FString>> Asked;
+			PosedFace->GetLayers().GetAsked(Asked);
+			for (const TPair<FString, FString>& Layer : Asked)
+			{
+				LayersJson->SetStringField(Layer.Key, Layer.Value);
+			}
+			FaceJson->SetObjectField(TEXT("layers"), LayersJson);
+			const TSharedRef<FJsonObject> ControlsJson = MakeShared<FJsonObject>();
+			TMap<FString, float> Controls;
+			PosedFace->ReadControls(Controls);
+			Controls.KeySort([](const FString& A, const FString& B) { return A < B; });
+			for (const TPair<FString, float>& Control : Controls)
+			{
+				ControlsJson->SetNumberField(Control.Key, Control.Value);
+			}
+			FaceJson->SetObjectField(TEXT("controls_at_end"), ControlsJson);
+		}
 		Root->SetObjectField(TEXT("face"), FaceJson);
 	}
 

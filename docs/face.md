@@ -1,6 +1,6 @@
 # The face: the lids put right, then expressions (parts F1 to F14)
 
-<!-- planned: Tools\face-match.ps1 Specs/face/expressions.json Specs/face/lid_close.json face_named face.blend_s face.lid_close Sandbox.Face -->
+<!-- planned: Tools\face-match.ps1 -->
 
 Written on 4 December 2026 on the owner's request (decision 304). The owner asked for the body's face to make expressions like
 those of six photos, saw two defects on today's face on the way, and set the order: the defects first, the expressions after.
@@ -14,7 +14,8 @@ lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is on (`face
 taken out by the rig as the lid comes down or the brow goes up. F4 is on (`face.lid_close` 1), a corrective on the lids'
 joints by the blink's share that makes the shut lids meet as the MetaHuman's own head's do. F5 is in the built character,
 the lashes drawn: short, sparse and thin (decision 310). **Stage 1 is done:** the owner said yes to F3, F4 and F5 on the
-gate's film and the sheets on 4 December 2026 ("Да"). Next: stage 2, F6.
+gate's film and the sheets on 4 December 2026 ("Да"). Stage 2: F6 is built, expressions by name in layers through
+`Sandbox.Face` (decision 312); it changes no look. Next: F7.
 
 ## 1. The owner's words
 
@@ -376,6 +377,18 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 
 F6 to F8 are code and tools and change no taken look. F9, F10 and F14 change what is seen and go by the owner's yes.
 
+**F6, built on 4 December 2026 (decision 312; `docs/testing.md`, "The face, F6").** `Specs/face/expressions.json`: layers in
+order (`emotion`, `blink`, `gaze`, `mouth`) and named expressions, each of one layer, as raw controls of the rig. The first set
+is thirteen stock poses of the rig to build the layer by; the expressions after the photos are F9's. `FSandboxFaceLayers`,
+arithmetic alone: a layer shows one expression at a time, goes to the next from what it shows at that moment, slow, fast,
+slow, over `face.blend_s` (0.3 s) or the ask's own seconds, and the layers add over the rest and a scenario's
+`body.face_controls`, each control kept within 0 to 1. Asked through the console, `Sandbox.Face <name> [seconds]`,
+`Sandbox.Face none [layer] [seconds]`: in a session, in the headset's window, and in a scenario as a `console` event
+(`face_named`: nine asks, one of them a word the spec does not have, refused). A run writes the asks, each layer at the end
+and the controls then, under `face` of its metrics; the expectations `face_asks_taken` and `face_asks_refused`. Not built:
+a session's recording does not keep an ask (F11 and F12 drive the face from the body, which a replay has), and the headset
+has no key for it.
+
 ## 8. Risks and what is not known
 
 - **The lids' cause** (F4): named by the trial, and the corrective built. Left: the band under the upper lid's edge on the
@@ -431,7 +444,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

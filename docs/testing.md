@@ -14030,3 +14030,32 @@ switches at 0 beside both on (`Saved\Films\f_gate_show\gate.png`) and the lashes
 - The frame with each switch on was measured in its part (F1 and F4): no cost that can be measured.
 
 Stage 1 of `docs/face.md` is done. Next: stage 2, F6.
+
+## The face, F6: expressions by name (4 December 2026, 16:45 to 17:15)
+
+Decision 312. Read before it: `docs/pitfalls.md`, measuring, runs and tests; the session, recordings and the headset;
+PowerShell, scripts and building.
+
+**What was built.** `FSandboxFaceLayers` (arithmetic, no engine object), the expressions' spec
+`Specs/face/expressions.json` read by the stage when a face is made, `USandboxFaceRigComponent::AskExpression`, the console
+command `Sandbox.Face`, the tuning's `face.blend_s` (0.3 s), a run's `asks`, `layers` and `controls_at_end` under `face` of its metrics,
+the expectations `face_asks_taken` and `face_asks_refused`, scenario `face_named`, and a unit test of the arithmetic
+(a quarter of the time is 0.156 of the way, half is half; an ask in the middle starts from what the layer shows; two layers
+add and stop at 1; a wrong name changes nothing).
+
+**The checks.**
+
+- `face_named`, headless: nine asks at their times, eight taken and `grin` refused with the names it could have been; at
+  the end every layer `none` and the controls the rest's alone (the eyes up 0.2, decision 278).
+- The same rendered, eight pictures (`Tools\film.ps1 -Name face_named -Times "0.8,1.5,2.1,3.5,4.3,5.2,6.5,7.6" -Camera
+  "0,70,157;0,10,157;24"`): the rest, the frown, a blink over the frown, the gaze to the left under it, the brows on their
+  way up, the squint, the jaw open under the squint, the rest again, the same as the first.
+- The suite against `f1_before`: 331 scenarios with the same hashes, 0 changed, `face_lids` and `face_named` new; 332 of
+  333 in 120.3 s. 70 unit tests. The session's self-test with a picture, 15 of 15. A build after the change 37.5 s.
+
+**A slip caught.** The scenario's description was written from a script in a heredoc: `Tools\\film.ps1` arrived as
+`Tools\film.ps1`, and Python read its `\f` as a form feed, which went into the JSON as an escape. Found by reading the file
+back; the pitfall of the halved backslashes is in `CLAUDE.md`.
+
+**Left out.** A session's recording keeps no ask and the headset has no key for one (decision 312 f). The first set's
+poses are stock ones and are not shown to the owner as his expressions: F9 makes those against the photos.

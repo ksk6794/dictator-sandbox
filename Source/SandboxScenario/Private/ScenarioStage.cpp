@@ -48,6 +48,47 @@ namespace
 	 * The correctives Specs/face/lid_close.json has for a face mesh, by its name (F4 of docs/face.md); none for a face the spec
 	 * does not name. {"faces": {"<mesh>": [{"control": ..., "keys": [{"at": 1.0, "joints": {"<joint>": [x, y, z]}}]}]}}.
 	 */
+	/** The named expressions of Specs/face/expressions.json and their layers (F6 of docs/face.md). */
+	bool LoadFaceExpressions(TArray<FString>& OutLayers, TMap<FString, FSandboxFaceExpression>& OutExpressions, FString& OutError)
+	{
+		const FString File = FPaths::Combine(FPaths::ProjectDir(), TEXT("Specs"), TEXT("face"), TEXT("expressions.json"));
+		TSharedPtr<FJsonObject> Root;
+		if (!SandboxJson::LoadObject(File, Root, OutError))
+		{
+			return false;
+		}
+		const TSharedPtr<FJsonObject>* Expressions = nullptr;
+		if (!Root->TryGetStringArrayField(TEXT("layers"), OutLayers) || OutLayers.IsEmpty() || !Root->TryGetObjectField(TEXT("expressions"), Expressions))
+		{
+			OutError = FString::Printf(TEXT("'%s' needs \"layers\", names in order, and \"expressions\""), *File);
+			return false;
+		}
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Named : (*Expressions)->Values)
+		{
+			const TSharedPtr<FJsonObject>* Entry = nullptr;
+			const TSharedPtr<FJsonObject>* Controls = nullptr;
+			FSandboxFaceExpression Expression;
+			if (!Named.Value.IsValid() || !Named.Value->TryGetObject(Entry) || !(*Entry)->TryGetStringField(TEXT("layer"), Expression.Layer) ||
+				!(*Entry)->TryGetObjectField(TEXT("controls"), Controls))
+			{
+				OutError = FString::Printf(TEXT("'%s': expression '%s' needs \"layer\" and \"controls\""), *File, *Named.Key);
+				return false;
+			}
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Control : (*Controls)->Values)
+			{
+				double Value = 0.0;
+				if (!Control.Value.IsValid() || !Control.Value->TryGetNumber(Value) || Value < 0.0 || Value > 1.0)
+				{
+					OutError = FString::Printf(TEXT("'%s': expression '%s': control '%s' needs a number from 0 to 1"), *File, *Named.Key, *Control.Key);
+					return false;
+				}
+				Expression.Controls.Add(Control.Key, Value);
+			}
+			OutExpressions.Add(Named.Key, MoveTemp(Expression));
+		}
+		return true;
+	}
+
 	bool LoadFaceCorrectives(const USkeletalMesh& Face, TArray<FSandboxFaceCorrective>& OutCorrectives, FString& OutError)
 	{
 		const FString File = FPaths::Combine(FPaths::ProjectDir(), TEXT("Specs"), TEXT("face"), TEXT("lid_close.json"));
@@ -99,7 +140,7 @@ namespace
 		return true;
 	}
 
-	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FSandboxFaceMapShares& OutShares, double& OutLidClose, FString& OutError)
+	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FSandboxFaceMapShares& OutShares, double& OutLidClose, double& OutBlendS, FString& OutError)
 	{
 		FSandboxParamStore& Params = FSandboxParamStore::Get();
 		FSandboxBodyTuning Tuning;
@@ -114,6 +155,7 @@ namespace
 		OutShares.Mouth = Tuning.Face.WrinkleMouth;
 		OutShares.Neck = Tuning.Face.WrinkleNeck;
 		OutLidClose = Tuning.Face.LidClose;
+		OutBlendS = Tuning.Face.BlendS;
 		const TPair<const TCHAR*, double> Rest[] = {
 			{TEXT("CTRL_expressions_eyeLookUpL"), Tuning.Face.EyeLookUp}, {TEXT("CTRL_expressions_eyeLookUpR"), Tuning.Face.EyeLookUp},
 			{TEXT("CTRL_expressions_eyeWidenL"), Tuning.Face.EyeWiden}, {TEXT("CTRL_expressions_eyeWidenR"), Tuning.Face.EyeWiden}};
@@ -289,9 +331,13 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			}
 			FSandboxFaceMapShares MapShares;
 			double LidClose = 0.0;
+			double BlendS = 0.0;
 			TArray<FSandboxFaceCorrective> Correctives;
-			if (!AddFaceRest(Keys, MapShares, LidClose, OutError) ||
-				(LidClose > 0.0 && !LoadFaceCorrectives(*Attached, Correctives, OutError)))
+			TArray<FString> ExpressionLayers;
+			TMap<FString, FSandboxFaceExpression> Expressions;
+			if (!AddFaceRest(Keys, MapShares, LidClose, BlendS, OutError) ||
+				(LidClose > 0.0 && !LoadFaceCorrectives(*Attached, Correctives, OutError)) ||
+				!LoadFaceExpressions(ExpressionLayers, Expressions, OutError))
 			{
 				return Fail();
 			}
@@ -299,6 +345,7 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			Face->RegisterComponent();
 			Face->SetMapShares(MapShares);
 			Face->SetCorrectives(Correctives, LidClose);
+			Face->SetExpressions(ExpressionLayers, Expressions, BlendS);
 			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Keys, OutError))
 			{
 				return Fail();

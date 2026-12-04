@@ -11,7 +11,9 @@
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "RigInstance.h"
 #include "RigLogic.h"
+#include "SandboxCore.h"
 #include "SharedRigRuntimeContext.h"
+#include "UObject/UObjectIterator.h"
 
 namespace
 {
@@ -137,6 +139,29 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 			Values[*Index] = FMath::Clamp(static_cast<float>(Control.Value), 0.0f, 1.0f);
 		}
 		KeyTimes.Add(Key.TimeS);
+	}
+	// The named expressions, each as a value for every raw control.
+	Layers.Reset(ExpressionLayers, Reader.GetRawControlCount());
+	for (const TPair<FString, FSandboxFaceExpression>& Expression : ExpressionSpecs)
+	{
+		TArray<float> Values;
+		Values.Init(0.0f, Reader.GetRawControlCount());
+		for (const TPair<FString, double>& Control : Expression.Value.Controls)
+		{
+			const int32* Index = ControlIndex.Find(CurveName(Control.Key));
+			if (!Index)
+			{
+				OutError = FString::Printf(TEXT("face rig: expression '%s': '%s' is not a control of %s's rig"), *Expression.Key, *Control.Key,
+					*InFace->GetName());
+				return false;
+			}
+			Values[*Index] = FMath::Clamp(static_cast<float>(Control.Value), 0.0f, 1.0f);
+		}
+		if (!Layers.Add(Expression.Key, Expression.Value.Layer, Values, OutError))
+		{
+			OutError = TEXT("face rig: ") + OutError;
+			return false;
+		}
 	}
 
 	Body = InBody;
@@ -319,6 +344,8 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	}
 	TArray<float> Values;
 	ControlsAt(TimeS, Values);
+	Layers.AddTo(TimeS, Values);
+	PosedTimeS = TimeS;
 	TArrayView<float> Raw = Instance->GetRawControlValues();
 	for (int32 Index = 0; Index < Raw.Num() && Index < Values.Num(); ++Index)
 	{
@@ -646,4 +673,82 @@ FAnimInstanceProxy* USandboxFacePoseInstance::CreateAnimInstanceProxy()
 void USandboxFacePoseInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy)
 {
 	delete InProxy;
+}
+
+bool USandboxFaceRigComponent::AskExpression(const FString& Name, const FString& Layer, double BlendS, FString& OutError)
+{
+	FAsk& Ask = Asks.AddDefaulted_GetRef();
+	Ask.TimeS = PosedTimeS;
+	Ask.Name = Name.ToLower();
+	Ask.Layer = Layer.ToLower();
+	Ask.BlendS = BlendS < 0.0 ? ExpressionBlendS : BlendS;
+	Ask.bTaken = Layers.Ask(Name, Layer, PosedTimeS, Ask.BlendS, Ask.Reason);
+	OutError = Ask.Reason;
+	return Ask.bTaken;
+}
+
+namespace
+{
+	// F6 of docs/face.md: the console in any session and a scenario's console event ask every face of the world posed by its rig.
+	FAutoConsoleCommandWithWorldAndArgs SandboxFaceCommand(
+		TEXT("Sandbox.Face"),
+		TEXT("Asks the face for a named expression of Specs/face/expressions.json: Sandbox.Face <name> [seconds] takes the name's layer; Sandbox.Face none [layer] [seconds] empties a layer, or all of them; without a word it lists the names."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			if (!World)
+			{
+				UE_LOG(LogSandbox, Error, TEXT("Sandbox.Face: there is no world to ask"));
+				return;
+			}
+			if (Args.Num() > 3)
+			{
+				UE_LOG(LogSandbox, Error, TEXT("Sandbox.Face: give a name, then at most a layer and a time in seconds"));
+				return;
+			}
+			FString Layer;
+			double BlendS = -1.0;
+			for (int32 Index = 1; Index < Args.Num(); ++Index)
+			{
+				if (Args[Index].IsNumeric())
+				{
+					BlendS = FMath::Max(FCString::Atod(*Args[Index]), 0.0);
+				}
+				else
+				{
+					Layer = Args[Index];
+				}
+			}
+			int32 Faces = 0;
+			int32 Taken = 0;
+			for (TObjectIterator<USandboxFaceRigComponent> It; It; ++It)
+			{
+				if (It->GetWorld() != World || !IsValid(*It))
+				{
+					continue;
+				}
+				++Faces;
+				if (Args.IsEmpty())
+				{
+					UE_LOG(LogSandbox, Display, TEXT("Sandbox.Face: %s"), *FString::Join(It->GetLayers().GetNames(), TEXT(", ")));
+					continue;
+				}
+				FString Reason;
+				if (It->AskExpression(Args[0], Layer, BlendS, Reason))
+				{
+					++Taken;
+				}
+				else
+				{
+					UE_LOG(LogSandbox, Error, TEXT("Sandbox.Face: %s"), *Reason);
+				}
+			}
+			if (Faces == 0)
+			{
+				UE_LOG(LogSandbox, Error, TEXT("Sandbox.Face: no face in this world is posed by its rig"));
+			}
+			else if (!Args.IsEmpty())
+			{
+				UE_LOG(LogSandbox, Display, TEXT("Sandbox.Face: %s asked of %d face(s), taken by %d"), *Args[0], Faces, Taken);
+			}
+		}));
 }

@@ -70,6 +70,10 @@ value, each a translation (cm, relative to the joint's parent) for joints of the
 own choice (the type, cards or a groom, the colour's melanin and redness; the engine's names in snake case), and `built`,
 scalars of the built face's lash materials the character has no value for (`Opacity`, `OpacityRT`: how solid a lash is
 drawn). A name the tool does not know is an error.
+`Specs/face/expressions.json` is read by the engine when a face is made (F6, decision 312): `layers`, their names in
+order, and `expressions`, each a name with its `layer` and its `controls`, raw controls of the face's rig from 0 to 1 by
+the names an animation curve has (`CTRL_expressions_browDownL`). `Sandbox.Face` asks for them by name. A layer that is not
+listed, a name used twice, a layer's name or `none` as a name, and a control the rig does not have are errors.
 
 ## physics/*.json: physics assets
 

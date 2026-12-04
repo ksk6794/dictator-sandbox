@@ -264,6 +264,9 @@ struct FScenarioExpect
 	TOptional<double> EffectorGrabOverloads;
 	/** The hands took a thing by its handle exactly this many times in all (effectors.list.<hand>.handle_grabs). */
 	TOptional<double> EffectorHandleGrabs;
+	/** The face took exactly this many asks for a named expression, and refused exactly this many (face.asks; Sandbox.Face). */
+	TOptional<double> FaceAsksTaken;
+	TOptional<double> FaceAsksRefused;
 	/** The joint of a grab carried at most this force at the end of any frame it held (effectors.list.<hand>.max_grab_force_n; the last substep's). N. */
 	TOptional<double> MaxGrabForceN;
 	/** The pelvis's assist anchor ended at least this far, horizontally, from where it started: it followed the support. cm. */

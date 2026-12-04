@@ -4,6 +4,7 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Components/ActorComponent.h"
+#include "SandboxFaceLayers.h"
 #include "SandboxFaceRigComponent.generated.h"
 
 class FRigInstance;
@@ -47,6 +48,13 @@ struct FSandboxFaceCorrective
 		TMap<FName, FVector> Offsets;
 	};
 	TArray<FKey> Keys;
+};
+
+/** A named expression of Specs/face/expressions.json (F6 of docs/face.md): its layer and the rig's raw controls it sets. */
+struct FSandboxFaceExpression
+{
+	FString Layer;
+	TMap<FString, double> Controls;
 };
 
 /** How the drawn face's finest level is bound to its bones, for a probe: what does not change with the pose. */
@@ -146,6 +154,34 @@ public:
 		CorrectiveShare = InShare;
 	}
 
+	/**
+	 * The named expressions the face may be asked for, their layers in order, and the time of a change when an ask gives none;
+	 * before Init. A control that is not the rig's fails Init.
+	 */
+	void SetExpressions(const TArray<FString>& InLayers, const TMap<FString, FSandboxFaceExpression>& InExpressions, double InBlendS)
+	{
+		ExpressionLayers = InLayers;
+		ExpressionSpecs = InExpressions;
+		ExpressionBlendS = InBlendS;
+	}
+	/**
+	 * Asks the face for a named expression, added over its rest and a scenario's keys (FSandboxFaceLayers::Ask); BlendS under 0:
+	 * the time given to SetExpressions. False with a reason for a name or a layer that is not known. Every ask is kept.
+	 */
+	bool AskExpression(const FString& Name, const FString& Layer, double BlendS, FString& OutError);
+	/** An ask as it was taken or refused, at the time of the pose it was made after. */
+	struct FAsk
+	{
+		double TimeS = 0.0;
+		FString Name;
+		FString Layer;
+		double BlendS = 0.0;
+		bool bTaken = false;
+		FString Reason;
+	};
+	const TArray<FAsk>& GetAsks() const { return Asks; }
+	const FSandboxFaceLayers& GetLayers() const { return Layers; }
+
 	// What a probe reads of the posed face (FSandboxFaceProbe). Each reads only: no bone, no material and no body is written to.
 
 	/** The surface of the face's finest level of detail. False with a reason if the mesh keeps none of it for the processor. */
@@ -214,4 +250,12 @@ private:
 	TArray<FResolvedCorrective> ResolvedCorrectives;
 	/** Per bone of the face: what the correctives add to its translation in the pose being worked out; empty with none. */
 	TArray<FVector> ExtraTranslation;
+
+	TArray<FString> ExpressionLayers;
+	TMap<FString, FSandboxFaceExpression> ExpressionSpecs;
+	double ExpressionBlendS = 0.0;
+	FSandboxFaceLayers Layers;
+	TArray<FAsk> Asks;
+	/** The time of the pose last worked out, since the face's first: where an ask's change begins. */
+	double PosedTimeS = 0.0;
 };

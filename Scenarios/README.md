@@ -151,6 +151,13 @@ ignored, so a misspelt optional key changes nothing and says nothing.
 - A command to the body (R10, step 8 in part) is a `console` event, `Sandbox.Command get_up` or `stop`, answered with
   `behaviour.commands` on (`control.commands`: the answer, when, the first motion; `command_*` scenarios); the same command typed into
   a session's console is kept in its recording at its frame and replayed.
+- A named expression of the face (`docs/face.md`, F6) is a `console` event too: `Sandbox.Face <name> [seconds]` for an
+  expression of `Specs/face/expressions.json`, which takes its layer, `Sandbox.Face none [layer] [seconds]` to empty a
+  layer or all of them. The face has to be posed by its rig: a rendered run's is; a headless run's is with
+  `body.face_controls`, which may be `{}`. The run then writes under `face` of `metrics.json` its `asks` (`t`, `name`,
+  `layer`, `blend_s`, `taken` and for a refusal the `reason`), `layers` (each layer's expression at the end) and
+  `controls_at_end` (the rig's raw controls that are not 0 then). A name the spec does not have is refused and changes
+  nothing (`face_named`). A session's recording does not keep these asks.
 - R10's behaviours (`behaviour.*`, [`Config/Tuning/README.md`](../Config/Tuning/README.md)) that are on in the files are
   switched off by a scenario that wants one off with a `console` event, `Sandbox.Tune behaviour.commands=0`
   (`command_refused_off`; `getup_hit_strong_protect_off`, R2's ride-out of a strong hit with the cover off; `tune_live_*`,
@@ -505,6 +512,7 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 | `effector_grab_slips` | The hands' grips slipped, the hand left behind its target, exactly this many times in all (`effectors.list.<hand>.grab_slips`) |
 | `effector_grab_overloads` | The hands' grips were torn open by their load exactly this many times in all (`effectors.list.<hand>.grab_overloads`) |
 | `effector_handle_grabs` | The hands took a thing by its handle exactly this many times in all (`effectors.list.<hand>.handle_grabs`) |
+| `face_asks_taken`, `face_asks_refused` | The face took exactly this many asks for a named expression (`Sandbox.Face`), and refused exactly this many (the run's `asks` under `face`) |
 | `min_grab_frames` | The hands held something for at least this many frames in all (`effectors.list.<hand>.grab_frames`, summed) |
 | `max_grab_stretch_cm` | The two points a grab holds together came at most this far apart, in the hand that stretched furthest (`effectors.list.<hand>.max_grab_stretch_cm`) |
 | `max_grab_force_n` | The joint of a grab carried at most this force at the end of any frame it held (the last substep's), in the hand that carried most (`effectors.list.<hand>.max_grab_force_n`) |

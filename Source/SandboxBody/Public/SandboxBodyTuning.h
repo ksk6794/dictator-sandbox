@@ -142,6 +142,11 @@ struct FSandboxFaceTuning
 	 * controls, so that the shut lids meet along a smooth line. 0: the spec is not read and the rig's joints are the rig's.
 	 */
 	double LidClose = 0.0;
+	/**
+	 * F6 (docs/face.md): how long the face takes from one named expression to the next when whoever asks gives no time of
+	 * their own (Sandbox.Face without seconds), s. Read when the face is made.
+	 */
+	double BlendS = 0.0;
 };
 
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */
