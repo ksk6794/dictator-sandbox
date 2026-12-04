@@ -14581,3 +14581,13 @@ scenarios pass and the 73 unit tests.
 
 Decision 331. The owner was shown the sheet of today's rest beside `brows_high` and told that e5 waits for F10:
 taken. Nothing in the files changes. F9 has `stern`, `scowl`, `soft_smile` and `brows_high` taken; e5 is left.
+
+## The face, F10: the laugh, `laugh` (4 December 2026, 20:25 to 20:27)
+
+Decision 332. One sheet on the stand (`-Photos e1_laugh`), from the first trials of the teeth's measurement: their
+best (the corners 1, the jaw 0.3, the upper lip up 0.5, the cheeks 0.6, the squint 0.5, the upper row down 0.25); the
+corners 0.8 with dimples 0.4 and a stretch 0.3; the first with the cheeks 0.9, the squint 0.6 and the jaw 0.4; that
+with the tongue in and the lower row down. The second has the photo's wide, flat crescent; the eyes of all four are
+nearly shut. Taken: the second's mouth with the cheeks 0.75, the squint 0.45 and the upper lids held up 0.25, as
+`laugh`, rendered by its name; the eyes keep a part of the iris. Against the photo the teeth are yellower, with gaps,
+the middle pair longer. The face's eight scenarios pass and the 73 unit tests.
