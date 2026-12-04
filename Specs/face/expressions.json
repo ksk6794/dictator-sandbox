@@ -78,6 +78,33 @@
         "CTRL_expressions_mouthLowerLipRollOutR": 0.12
       }
     },
+    "scowl": {
+      "layer": "emotion",
+      "controls": {
+        "CTRL_expressions_browDownL": 0.8,
+        "CTRL_expressions_browDownR": 0.8,
+        "CTRL_expressions_browLateralL": 1.0,
+        "CTRL_expressions_browLateralR": 1.0,
+        "CTRL_expressions_browRaiseOuterL": 0.6,
+        "CTRL_expressions_browRaiseOuterR": 0.6,
+        "CTRL_expressions_eyeUpperLidUpL": 0.6,
+        "CTRL_expressions_eyeUpperLidUpR": 0.6,
+        "CTRL_expressions_eyeLowerLidUpL": 0.3,
+        "CTRL_expressions_eyeLowerLidUpR": 0.3,
+        "CTRL_expressions_eyeWidenL": 0.3,
+        "CTRL_expressions_eyeWidenR": 0.3,
+        "CTRL_expressions_mouthCornerUpL": 0.15,
+        "CTRL_expressions_mouthCornerUpR": 0.15,
+        "CTRL_expressions_mouthUpperLipRollOutL": 0.2,
+        "CTRL_expressions_mouthUpperLipRollOutR": 0.2,
+        "CTRL_expressions_mouthLowerLipRollOutL": 0.12,
+        "CTRL_expressions_mouthLowerLipRollOutR": 0.12,
+        "CTRL_expressions_mouthPressUL": 0.1,
+        "CTRL_expressions_mouthPressUR": 0.1,
+        "CTRL_expressions_mouthPressDL": 0.1,
+        "CTRL_expressions_mouthPressDR": 0.1
+      }
+    },
     "fright": {
       "layer": "emotion",
       "controls": {

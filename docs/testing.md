@@ -14453,3 +14453,22 @@ Decision 322. The owner was shown, in the conversation, the sheet of today's res
 blink, of the eyes and of the hit, and the sheet of F12's faces, and answered the question on `stern`: taken. Nothing in
 the files changes: a named expression shows only when it is asked for. The blink, the eyes and F12 wait for their own
 answers, one at a time.
+
+## The face, F9: e4, the expression `scowl` (4 December 2026, 19:17 to 19:21)
+
+Decision 323. The same way as e3: trials side by side on the stand (`Tools\face-match.ps1 -Photos e4_frown -Controls`),
+judged by the pictures; the trials' files are `Saved\Tools\face\f9`, with close cuts of the eyes and of the mouths.
+The finder reads in the photo, over the neutral photo, only the brows down 0.26 and 0.20 and the mouth less pressed.
+
+| Sheet | Trials | What the pictures showed |
+| --- | --- | --- |
+| 1 | `stern`; the brows down 0.7 and together 0.6; with the nose 0.2 and the mouth pressed 0.3; the brows 1 and 1 | Every lowered brow shuts the eyes to a sleepy look, the more the lower; the photo's eyes are open |
+| 2 | Down 0.5, together 0.8, the upper lids up 0.6; with the eyes widened 0.3; together 1 with the nose; down 0.6 with the lids 0.8 | The eyes open with the lids up and the widening; the brow stays level, and the photo's slants down to the nose |
+| 3 | Down 0.6, together 1, the outer ends up 0.4; down 0.8 with 0.6; the first with the nose 0.25; the first with `stern`'s mouth pressed | The outer ends' raise gives the slant, the second the nearest; the nose adds little; `stern`'s mouth under these brows turns up at the corners |
+
+Taken: sheet 3's second with the mouth's corners up 0.15, the lips rolled out as `stern`'s and pressed 0.1. Rendered
+by its name on the stand (`-Expression scowl`). The finder's weights apart from the photo's, in sum: the first guess
+1.29, `scowl` 1.86: as with e3 the figure says nothing of what the pictures changed (it reads the raised outer brow
+and the widened eye as away from the photo). Short of the photo: the brows' inner ends lie lower in it, and the
+furrows between the brows are deeper. The face's eight scenarios pass and the 73 unit tests; the spec's change moves
+no body.

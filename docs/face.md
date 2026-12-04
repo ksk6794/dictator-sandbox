@@ -17,7 +17,8 @@ gate's film and the sheets on 4 December 2026 ("Да"). Stage 2: F6 is built, ex
 (decision 314), the brows', the cheeks', the mouth's and the neck's shares 1 in the files since the owner's yes on the
 sheet and the pair film, 4 December 2026 (decision 319). F8 is built: the stand against the photos, `Tools\face-match.ps1` (decision 316); it
 changes no look. F9 is begun: `stern`, the expression after e3, is a named expression (decision 317) taken by the owner's yes on
-its sheet, 4 December 2026 (decision 322); e4 is next.
+its sheet, 4 December 2026 (decision 322); `scowl`, the expression after e4, is built and waits for the owner's yes
+on its sheet (decision 323).
 F10's teeth are measured. F11's first step, the blink, is built with `face.blink` at 0 until the owner's yes on its pair
 film (decision 318); its second, the eyes that look at what the body attends to and make small moves, is built with
 `face.gaze` and `face.darts` at 0 until the owner's yes on its pair film (decision 320).
@@ -376,7 +377,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F6, expressions by name | Named expressions in a spec (planned: Specs/face/expressions.json), eased from one to the next over the rest, in layers (the emotion, the blink, the gaze, the mouth); a scenario's event and a console command (planned: Sandbox.Face), so a session and the headset show them | The face going from one expression to another in a film; the rest unchanged |
 | F7, the wrinkle maps on | F1's switch at 1 over the whole face. If the MetaHuman's own maps put its wrinkles in place of this skin's, the maps are made again as this skin plus what the MetaHuman's maps add | A film pair, the maps off and on: the brows up, a smile, the frown, pain |
 | F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
-| F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is `stern` (decision 317), taken by the owner (decision 322); e4 next | The photo, before and after, each by a yes |
+| F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is `stern` (decision 317), taken by the owner (decision 322); e4 is built as `scowl` (decision 323) and waits for the owner's yes | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
 | F11, the eyes alive | Step 1, the blink, built at 0 (decision 318); step 2, the gaze and the small moves, built at 0 (decision 320); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
 | F12, the face by the body's state | Built at 0 (decision 321). FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
@@ -426,6 +427,17 @@ an expression (it is the gaze's layer and F11's): a sheet shows the expression a
   the upper lip rolled out 0.2 and the lower 0.12. Tried and left: a pressed mouth and a raised chin (the lips thinner,
   further from the photo), the same at one and a half times (a pout). The sheet with the photo:
   `Saved\Matrix\face_match\e3_neutral\sheet.png`; without it, `Saved\Films\f9_show\e3_stern.png`.
+
+- **e4, `scowl` (decision 323), waits for the owner's yes.** Against today's rest the photo has the brows drawn
+  together and slanted down toward the nose, their inner ends low over open eyes, and a straight, firm mouth. The brows
+  down 0.8 and together 1 with their outer ends up 0.6 (the slant: down alone lowers a level brow); the upper lids up
+  0.6, the eyes widened 0.3 and the lower lids up 0.3 (or the low brows shut the eyes to a sleepy look, as in e3); the
+  mouth's corners up 0.15, the lips rolled out 0.2 and 0.12 and pressed 0.1. Tried and left: the brows down and
+  together without the outer ends' raise (a level brow over half-shut eyes), the nose wrinkled (little seen), `stern`'s
+  mouth whole (its corners read as the start of a smile under these brows). Short of the photo: its brows' inner ends
+  lie lower still, almost on the lids, and it has two short furrows between the brows that the rig's maps draw
+  faintly. The stock pose `frown` of F6 stays as it is. The sheet with the photo:
+  `Saved\Matrix\face_match\e4_frown\sheet.png`; without it, `Saved\Films\f9_show\e4_scowl.png`.
 
 **F10's measurement, 4 December 2026 (`docs/testing.md`, "The face, F10: the teeth measured").** No look changes.
 
@@ -631,7 +643,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves), 321 (F12: what the face answers the body with, and how it hears it). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves), 321 (F12: what the face answers the body with, and how it hears it), 323 (F9's `scowl` after e4). The owner's: 322 (`stern` taken). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 
