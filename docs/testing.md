@@ -13052,6 +13052,26 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   again first**: `Tools\metahuman-head.ps1 -Steps template,unrig,export,skin` with the wrap and the bake the entries
   above name, then the rig and the build as before. The suite 330 of 331 with every hash of `r4_finish_on`, the
   session's self-test 15 of 15, 69 unit tests, the documents' check.
+- **The freelancer's delivery deleted; the head made again without it first** (4 December 2026; the owner: "Если мы
+  сможем продолжить работу над головой сами, без файлов фрилансера - они нам не нужны и можно удалять"). Held before
+  the deletion, with the delivery (its archive and `stage_02`) and every entry of `Saved\Reference\Head_Stage02\work`
+  but the two the specs name moved aside: the base wrap `wrap_lids2` (`Specs/face/local_edits.json`, `photo_fit.json`)
+  and the base bake `bake_like_cd` (`Specs/face/skin_detail.json`). Then the whole chain: `head_detail.py` gave
+  `bake_detail`'s three textures equal to the bit to those before; `head-local.ps1` gave `wrap_local` with the same
+  report of its six edits (its three FBX files of the same sizes and other bytes); `metahuman-head.ps1 -Steps
+  template,unrig,export,skin` made the import again in 38 s, the rig and the build at HIGH took 104 s, the colours 29 s,
+  the hair 48 s (its strands equal to the bit to decision 301's) and the brows 42 s: about 6 minutes in all. The head
+  filmed before and after from the front and the right: 0.18 and 0.11 of 255 in the mean; from the back and
+  behind-left 0.77 and 0.73, the noise of a hair imported again (the same against decision 301's own pictures). The
+  committed model put back from git, the import removed again. One input had gone with the pictures deleted before:
+  the MetaHuman's own `T_Head_LOD3_BC.png` and `T_Head_LOD3_N.png` that the skin step lays over the bake
+  (`Saved\Tools\metahuman_head\SandboxNPC70_built\textures`); written again by `metahuman-head.ps1 -Name
+  SandboxNPC70 -Steps texout -OutDir Saved\Tools\metahuman_head\SandboxNPC70_built` before the test. Deleted then: the
+  delivery and 53 trial folders and files of the work folder (2.6 GB). **What the head's work needs from the disk now,
+  in one copy and outside git**: `wrap_lids2`, `bake_like_cd`, their results `wrap_local` and `bake_detail` (114 MB),
+  those two textures, and the photos. **What can no longer be done**: anything that goes back to the delivery itself:
+  a new wrap (`head_wrap.py`, `head_lids.py`), a new bake of its textures (`head_bake.py`), the clay comparison with
+  it (`head_likeness.py`), `metahuman-head.ps1`'s steps import, track and conform. The suite 330 of 331 with every hash of `r4_finish_on` (772 s: the first run after the model's assets came back from git), the session's self-test 15 of 15, 69 unit tests, the documents' check.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
