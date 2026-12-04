@@ -14591,3 +14591,8 @@ with the tongue in and the lower row down. The second has the photo's wide, flat
 nearly shut. Taken: the second's mouth with the cheeks 0.75, the squint 0.45 and the upper lids held up 0.25, as
 `laugh`, rendered by its name; the eyes keep a part of the iris. Against the photo the teeth are yellower, with gaps,
 the middle pair longer. The face's eight scenarios pass and the 73 unit tests.
+
+## The face, F10: `laugh` taken by the owner (4 December 2026, 20:39)
+
+Decision 333. The owner was shown the sheet of today's rest beside `laugh` and asked whether it is taken with the
+teeth as they are: "it will do". Nothing in the files changes, and the teeth stay; e5 is made with them.
