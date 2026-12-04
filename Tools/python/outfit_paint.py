@@ -11,6 +11,7 @@ what of the source's shading is kept ("detail", 0 none to 1 all: the seams, the 
 brightness over its own local mean). A garment with "tint" and no pattern is the source turned to that colour (the undershirt).
 With "other", the outfit's second colouring of the garment, what is not cloth (where the two are alike: a zip, a button) is
 kept as the source has it, or with "rest_tint" turned to that colour by its brightness.
+A garment's "gain" makes all of it darker or lighter; its "neck" makes a stand collar a round neck (round_neck below).
 A garment's "patches" are sewn on after the cloth: each a flat piece of one colour ("srgb") of "size_cm" on the cloth, a "box"
 or an "oval", laid as the garment is seen from "view" (front, back, left, right) at "at" (across and up, the mesh's cm).
 
@@ -202,6 +203,141 @@ def detail_of(source_linear, radius):
     return luminance / np.maximum(mean, 1e-4)
 
 
+def islands_of(mesh):
+    """The mesh's pieces in the texture, a number for each triangle: triangles are of one piece where they share a texture
+    coordinate (the editor writes every corner apart, so by its value)."""
+    uvs, faces = mesh[1], mesh[2]
+    parent = list(range(len(faces)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first = {}
+    for number, triangle in enumerate(faces):
+        for corner in triangle:
+            key = (round(float(uvs[corner[1], 0]), 5), round(float(uvs[corner[1], 1]), 5))
+            if key in first:
+                parent[root(number)] = root(first[key])
+            else:
+                first[key] = number
+    return np.array([root(i) for i in range(len(faces))])
+
+
+def texels_of(mesh, size):
+    """Which triangle of the mesh each texel of the texture lies in (-1 outside every one) and where on the garment it is
+    (the mesh's cm)."""
+    vertices, uvs, faces = mesh
+    owner = np.full((size, size), -1, dtype=np.int32)
+    place = np.zeros((size, size, 3), dtype=np.float32)
+    t = uvs[faces[:, :, 1]]
+    tx, ty = t[:, :, 0] * size, (1.0 - t[:, :, 1]) * size
+    points = vertices[faces[:, :, 0]]
+    for k in range(len(faces)):
+        c0, c1 = max(int(np.floor(tx[k].min())), 0), min(int(np.ceil(tx[k].max())) + 1, size)
+        r0, r1 = max(int(np.floor(ty[k].min())), 0), min(int(np.ceil(ty[k].max())) + 1, size)
+        det = (ty[k, 1] - ty[k, 2]) * (tx[k, 0] - tx[k, 2]) + (tx[k, 2] - tx[k, 1]) * (ty[k, 0] - ty[k, 2])
+        if c1 <= c0 or r1 <= r0 or abs(det) < 1e-12:
+            continue
+        gx, gy = np.meshgrid(np.arange(c0, c1) + 0.5, np.arange(r0, r1) + 0.5)
+        w0 = ((ty[k, 1] - ty[k, 2]) * (gx - tx[k, 2]) + (tx[k, 2] - tx[k, 1]) * (gy - ty[k, 2])) / det
+        w1 = ((ty[k, 2] - ty[k, 0]) * (gx - tx[k, 2]) + (tx[k, 0] - tx[k, 2]) * (gy - ty[k, 2])) / det
+        w2 = 1.0 - w0 - w1
+        hit = (w0 >= -1e-3) & (w1 >= -1e-3) & (w2 >= -1e-3)
+        owner[r0:r1, c0:c1][hit] = k
+        for axis in range(3):
+            value = w0 * points[k, 0, axis] + w1 * points[k, 1, axis] + w2 * points[k, 2, axis]
+            place[r0:r1, c0:c1, axis][hit] = value[hit]
+    return owner, place
+
+
+def round_neck(painted, garment, mesh, size, density, flat, work, out_dir):
+    """A zipped stand collar made a T-shirt's round neck (the owner's word of 4 December 2026: the photos have a T-shirt under
+    the jacket). "neck" in the spec: what of the garment lies above a plane through "front_cm" and "back_cm" (each how far
+    forward and how high, the mesh's cm) is not drawn, by a mask the garment's material is given ("mask", white where the
+    cloth is); so are the pieces smaller than "smaller_than_cm2" (the zip's puller). Under the cut a band of "rib_cm" is the
+    neck's rib, a little darker with a seam under it. With "zip_half_cm" the zip under the collar goes too: that far each side
+    of the middle of the front (and 0.3 cm more) the colour, the relief and the surface are the cloth's from beside the zip, as
+    in a mirror at the strip's edge ("normal" and "orm": each the outfit's texture and the name of the one written). Returns
+    what the report says of it."""
+    neck = garment["neck"]
+    vertices, uvs, faces = mesh
+    points = vertices[faces[:, :, 0]]
+    island = islands_of(mesh)
+    area = 0.5 * np.linalg.norm(np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0]), axis=1)
+    small = np.zeros(len(faces), dtype=bool)
+    for number in np.unique(island):
+        if area[island == number].sum() < float(neck.get("smaller_than_cm2", 0.0)):
+            small[island == number] = True
+    owner, place = texels_of(mesh, size)
+    on_mesh = owner >= 0
+    (front_z, front_y), (back_z, back_y) = neck["front_cm"], neck["back_cm"]
+    slope = (front_y - back_y) / (front_z - back_z)
+    # how far under the cut a texel is, cm, along the plane's own normal
+    under = ((front_y + (place[..., 2] - front_z) * slope) - place[..., 1]) / float(np.hypot(1.0, slope))
+    under[on_mesh & small[np.maximum(owner, 0)]] = -1.0
+    # a texel outside every triangle is as its nearest one is, so the texture's smaller copies keep the cut where it is
+    nearest = ndimage.distance_transform_edt(~on_mesh, return_distances=False, return_indices=True)
+    shown = under[nearest[0], nearest[1]] > 0.0
+    Image.fromarray(np.repeat((shown * 255).astype(np.uint8)[..., None], 3, axis=2)).save(
+        os.path.join(out_dir, neck["mask"] + ".png"))
+    kept = on_mesh & (under > 0.0)
+    report = {"shown_share_of_the_mesh": float(kept.sum() / max(on_mesh.sum(), 1)), "pieces_too_small": int(small.sum())}
+    half = float(neck.get("zip_half_cm", 0.0))
+    if half > 0.0:
+        soft = 0.3
+        edge = half + soft
+        x = place[..., 0]
+        strip = kept & (place[..., 2] > 0.0) & (np.abs(x) < edge)
+        ys = place[..., 1][strip]
+        # the piece of the garment the zip is on, seen from the front: where on the texture the cloth beside the zip is
+        pieces = np.unique(island[owner[strip]])
+        centre = (0.0, float(ys.min() + ys.max()) / 2.0)
+        reach = (3.0 * edge, float(ys.max() - ys.min()) / 2.0 + 0.5)
+        step = 0.5 / density
+        seen = project((vertices, uvs, faces[np.isin(island, pieces)]), "front", centre, reach, step)
+        row = np.clip(((ys - centre[1] + reach[1]) / step).astype(int), 0, seen.shape[0] - 1)
+        sources = []
+        for side in (-1.0, 1.0):
+            # as in a mirror that stands at the strip's edge on that side
+            across = side * (2.0 * edge - np.abs(x[strip]))
+            column = np.clip(((across - centre[0] + reach[0]) / step).astype(int), 0, seen.shape[1] - 1)
+            at = seen[row, column]
+            found = ~np.isnan(at[:, 0])
+            texel_row = np.clip(((1.0 - np.nan_to_num(at[:, 1])) * size).astype(int), 0, size - 1)
+            texel_column = np.clip((np.nan_to_num(at[:, 0]) * size).astype(int), 0, size - 1)
+            found &= kept[texel_row, texel_column] & ~strip[texel_row, texel_column]
+            sources.append((texel_row, texel_column, found))
+        # the two sides' cloth meets in the middle over twice "soft"
+        right = np.clip(x[strip] / (2.0 * soft) + 0.5, 0.0, 1.0)
+        right = np.where(sources[1][2], np.where(sources[0][2], right * right * (3.0 - 2.0 * right), 1.0), 0.0)[:, None]
+        either = sources[0][2] | sources[1][2]
+        rows, columns = np.nonzero(strip)
+        rows, columns = rows[either], columns[either]
+
+        def beside(texture):
+            from_left = texture[sources[0][0], sources[0][1]]
+            from_right = texture[sources[1][0], sources[1][1]]
+            return (from_left * (1.0 - right) + from_right * right)[either]
+
+        painted[rows, columns] = beside(painted.copy())
+        for key in ("normal", "orm"):
+            if key not in neck:
+                continue
+            texture = np.asarray(Image.open(os.path.join(work, "textures", neck[key][0] + ".png")).convert("RGB"), dtype=np.float32)
+            texture[rows, columns] = beside(texture.copy())
+            Image.fromarray((texture + 0.5).astype(np.uint8)).save(os.path.join(out_dir, neck[key][1] + ".png"))
+        report["zip_texels"] = int(strip.sum())
+        report["zip_texels_left_as_they_were"] = int((~either).sum())
+    rib = float(neck.get("rib_cm", 0.0))
+    if rib > 0.0:
+        painted[kept & (under < rib)] *= float(neck.get("rib_gain", 0.85))
+        painted[kept & (under >= rib) & (under < rib + 0.1)] *= float(neck.get("seam_gain", 0.65))
+    return report
+
+
 def main():
     spec_path, work = sys.argv[1], sys.argv[2]
     with open(spec_path, "r", encoding="utf-8") as handle:
@@ -226,6 +362,11 @@ def main():
             luminance = source_linear @ np.array([0.2126, 0.7152, 0.0722])
             flat = srgb_to_linear(hex_rgb(garment["tint"]))
             painted = (luminance / max(float(np.median(luminance)), 1e-4))[..., None] ** float(garment.get("detail", 1.0)) * flat
+            if "neck" in garment:
+                obj_path = os.path.join(work, "meshes", garment["mesh"] + ".obj")
+                density = texels_per_cm(obj_path, size)
+                entry["texels_per_cm"] = density
+                entry["neck"] = round_neck(painted, garment, read_obj(obj_path), size, density["median"], flat, work, out_dir)
         else:
             density = texels_per_cm(os.path.join(work, "meshes", garment["mesh"] + ".obj"), size)
             entry["texels_per_cm"] = density
@@ -265,6 +406,8 @@ def main():
             shade = np.clip(detail, 0.0, float(garment.get("detail_max", 1.5))) ** strength
             entry["patches"] = {patch["name"]: paint_patch(painted, shade, mesh, patch, size, density["median"])
                                 for patch in garment["patches"]}
+        # the whole garment darker or lighter, cloth, patches and zip alike ("gain", of the light it gives back)
+        painted = painted * float(garment.get("gain", 1.0))
         image = (linear_to_srgb(painted) * 255 + 0.5).astype(np.uint8)
         Image.fromarray(image).save(os.path.join(out_dir, garment["output"] + ".png"))
         entry["mean_srgb"] = [int(c) for c in image.reshape(-1, 3).mean(axis=0)]

@@ -1,7 +1,8 @@
 {
-  "about": "FR-68: the bought field uniform (Lespol's Military Outfit 2, /Game/Outfits/MilitaryOutfit2) in the four-colour pixel camouflage of the owner's photos of 4 December 2026 (Saved/Reference/photos/uniform), with the photos' patches sewn on blank. Tools/outfit-style.ps1.",
+  "about": "FR-68: the bought field uniform (Lespol's Military Outfit 2, /Game/Outfits/MilitaryOutfit2) in the four-colour pixel camouflage of the owner's photos of 4 December 2026 (Saved/Reference/photos/uniform), with the photos' patches sewn on blank and the photos' T-shirt under the jacket (the outfit's zipped stand collar cut to a round neck). Tools/outfit-style.ps1.",
   "outfit": "/Game/Outfits/MilitaryOutfit2",
   "made": "/Game/Clothes/uniform_emr",
+  "also": ["T_TacticalShirt_N", "T_TacticalShirt_ORM"],
   "pattern": {
     "seed": 7,
     "pixel_cm": 0.2,
@@ -24,6 +25,7 @@
       "mesh": "SM_MilitaryJacket",
       "output": "T_MilitaryJacket_EMR_D",
       "detail": 0.6,
+      "gain": 0.6,
       "rest_tint": "#2E3322",
       "patches": [
         { "name": "chest_round", "view": "front", "at": [-16.6, 141.9], "size_cm": [5.2, 5.2], "shape": "oval", "srgb": "#30361F", "rings_cm": [0.7] },
@@ -41,15 +43,40 @@
       "mesh": "SM_TacticalPants",
       "output": "T_TacticalPants_EMR_D",
       "detail": 0.6,
+      "gain": 0.6,
       "set": { "textures": { "BaseColorTexture": "@output" } }
     },
     {
       "material": "TacticalShirt",
       "source": "T_TacticalShirt_D",
+      "mesh": "SM_TacticalShirt",
       "output": "T_TacticalShirt_Olive_D",
-      "tint": "#2F3521",
+      "tint": "#464A38",
       "detail": 0.8,
-      "set": { "textures": { "BaseColorTexture": "@output" } }
+      "neck": {
+        "front_cm": [8.5, 145.5],
+        "back_cm": [-6.8, 152.1],
+        "smaller_than_cm2": 2.0,
+        "rib_cm": 1.3,
+        "zip_half_cm": 1.5,
+        "mask": "T_TacticalShirt_Neck_M",
+        "normal": ["T_TacticalShirt_N", "T_TacticalShirt_Plain_N"],
+        "orm": ["T_TacticalShirt_ORM", "T_TacticalShirt_Plain_ORM"]
+      },
+      "made_also": [
+        { "output": "T_TacticalShirt_Neck_M" },
+        { "output": "T_TacticalShirt_Plain_N", "like": "T_TacticalShirt_N" },
+        { "output": "T_TacticalShirt_Plain_ORM", "like": "T_TacticalShirt_ORM" }
+      ],
+      "own_material": {
+        "name": "M_Undershirt",
+        "textures": {
+          "BaseColorTexture": "@output",
+          "NormalTexture": "@T_TacticalShirt_Plain_N",
+          "ORMTexture": "@T_TacticalShirt_Plain_ORM",
+          "OpacityTexture": "@T_TacticalShirt_Neck_M"
+        }
+      }
     }
   ]
 }
