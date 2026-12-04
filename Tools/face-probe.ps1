@@ -48,6 +48,10 @@ if ($Folds) {
     if (-not (Test-Path $foldsFile)) { Write-Output "FACE PROBE ERROR: $foldsFile does not exist"; exit 2 }
 }
 
+# The face's own blinks are off in these runs unless the call names face.blink: a moment is measured in the state it keys
+# (decisions 318 and 324).
+if ("$Tune,$TuneB" -notmatch 'face\.blink=') { $Tune = (@('face.blink=0', $Tune) | Where-Object { $_ }) -join ',' }
+
 # The runs: each character, with -Tune, and with -TuneB beside it.
 $own = ''
 if ($sourceText -match '/Game/MetaHumans/(\w+)/Face/SKM_') { $own = $Matches[1] }

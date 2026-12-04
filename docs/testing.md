@@ -14472,3 +14472,19 @@ by its name on the stand (`-Expression scowl`). The finder's weights apart from 
 and the widened eye as away from the photo). Short of the photo: the brows' inner ends lie lower in it, and the
 furrows between the brows are deeper. The face's eight scenarios pass and the 73 unit tests; the spec's change moves
 no body.
+
+## The face, F11: the blink switched on (4 December 2026, 19:26 to 19:41)
+
+Decision 324, the owner's yes on the pair film. `face.blink` is 1 in the files; no code changed.
+
+- **What blinks now.** Every run whose face is posed by its rig. A scenario without a seed blinks every 4 s from its
+  start (4.0 and 8.34 s in `face_lids` and `face_wrinkles`, 4.0 s in `face_named`); with seed 11, `face_alive` at 5.96,
+  10.44, 15.13 and 18.94 s. None of `face_lids`' seven measured moments falls in a blink, but a film's pictures at
+  other times could: `Tools\face-film.ps1` and `Tools\face-probe.ps1` now add `face.blink=0` to their runs unless the
+  call names `face.blink` (the stand against the photos has since its first review). The probe run that way lists no
+  blink and gives the shut eye as before (the eyeball seen 0.00 mm, the lids crossed 0.84, 0.80, 0.80 and 0.81, 0.75,
+  0.79 mm); one lids' film of the face's view made.
+- **The checks.** The suite against `f1_before`: 331 with the same hashes, 0 changed, six face scenarios new; 336 of
+  337 in 121.6 s; 73 unit tests; the session's self-test 15 of 15.
+- **To know:** any other film of the character close up (the clothes', the hair's, the head's) now has a blink of
+  0.34 s every few seconds; one that compares pictures at set moments gives `face.blink=0` by `-Tune`.

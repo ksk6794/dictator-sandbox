@@ -69,6 +69,11 @@ $outDir = Join-Path $RepoRoot "Saved\Films\$Tag"
 if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
 New-Item -ItemType Directory -Force $outDir | Out-Null
 
+# The face's own blinks are off in these films unless the call names face.blink: a picture is of the state its moment keys,
+# and a blink of the face's own at that moment would shut it (decisions 318 and 324).
+$blinkOff = "$Tune,$TuneB" -notmatch 'face\.blink='
+if ($blinkOff) { $Tune = (@('face.blink=0', $Tune) | Where-Object { $_ }) -join ',' }
+
 # The rows: the scenario as it is, and the second row's with other values or another character.
 $rows = @(@{ Suffix = 'a'; Label = $LabelA; Tune = $Tune; File = $sourceFile; Tag = $Tag; Filmed = $true })
 if ($Before) {
@@ -131,7 +136,8 @@ foreach ($view in $viewNames) {
     $y = 0
     foreach ($part in $parts) {
         $text = "$view, $($part.Row.Label)"
-        if ($part.Row.Tune) { $text += "  ($($part.Row.Tune))" }
+        $said = if ($blinkOff) { "$($part.Row.Tune)" -replace '^face\.blink=0,?', '' } else { "$($part.Row.Tune)" }
+        if ($said) { $text += "  ($said)" }
         $graphics.DrawString($text, $font, [System.Drawing.Brushes]::Yellow, 6, $y + 4)
         $graphics.DrawImage($part.Image, 0, $y + $band, $part.Image.Width, $part.Image.Height)
         $y += $part.Image.Height + $band
