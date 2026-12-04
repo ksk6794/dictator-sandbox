@@ -12997,6 +12997,25 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   again from the committed files: the strands the trial's to the bit, six views' pictures within 0.08 to 0.45 levels of the trial's in the mean. The suite 330 of 331 with every hash of `r4_finish_on`, the session's
   self-test 15 of 15, 69 unit tests, the documents' check. Pictures (local only): `Saved\Films\likeness13_hair`,
   sheets 87 and 88.
+- **The light strip over the nape** (4 December 2026, decision 301). From behind, a paler strip over the nape's hairline,
+  more of it right of the middle. `Saved\Tools\likeness\hair_nape_cover.py`, cells of 1 cm by x and z on the back of
+  the head, by the skin's own area, within 4.5 cm of the middle: the cover 338 to 694 cm of strand a cm2 at 154.5 to
+  157.5 cm, 240 to 499 at 153.5, 208 to 349 at 152.5, 197 to 244 at 151.5; the roots 181 to 339 a cm2 from 157.5 down to
+  152.5 and 167 to 206 at 151.5. Not fewer roots: the strands with a root below 155.5 cm are 1.00 cm long in the
+  median (the groom's own length there times the nape's share of 0.75), the back's above them 1.75. `length.floor_cm`
+  (`floored` in `Tools/python/hair_style.py`): the length asked of a strand is no less than the floor at 155.5 cm and
+  below, by a share that falls to none at 157.5; the laying and the cut at the hairline as for every strand. A first
+  pair of trials with the floor whole below 154 cm left the cells at 153.5 cm as they were (the strands that cover them
+  are rooted above). Trials: A 1.4 cm: 317 to 506 at 153.5, 303 to 424 at 152.5, 271 to 318 at 151.5, the nape's zone
+  1.40 cm long in the mean for 0.97; B 1.75 cm: 389 to 559, 387 to 544, 341 to 409, the zone 1.75 cm; 6412 strands cut at
+  the hairline for 4206, of the thickening's 2517 for 1205. In A the strip is faint, in B gone, the lower edge denser and
+  sharper. B against before: 21602 strands of 106046 change, 12422 by more than 0.3 cm; the strands below 155.5 cm 1.72
+  cm long in the median; 2783 strands with a root above 157.5 cm change, those the hairline cuts at the temples, over
+  the ears and in front, laid again with other draws (the cut strands are laid a second time from the same stream, and
+  there are more of them): 39 by more than 0.3 cm, 0.69 at most. The committed spec before the change gives the same
+  strands to the bit with the new code. Built again from the committed files: the strands the trial's to the bit, eight views' pictures within 0.05 to 0.67 levels of the trial's in the mean. The suite 330 of 331 with
+  every hash of `r4_finish_on`, the session's self-test 15 of 15, 69 unit tests, the documents' check. Pictures (local
+  only): `Saved\Films\likeness13_hair`, sheets 89 and 90.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

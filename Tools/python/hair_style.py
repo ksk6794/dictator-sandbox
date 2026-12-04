@@ -4,7 +4,8 @@ filled by copies of the strands around them; with the spec's "front", thin hair 
 its "reshape", brows whose ends are thinned out and whose roots come down along the skin (decision 296); with the flow's
 "far_side", the top's hair turned down where it reaches the far side of the head, with "thicken", more strands on the sides
 and the back, and with "tone", a tone for each strand by where its root is, written as the strand's colour (decision 299);
-with the flow's "back", the top's hair behind the part turned down as the skin turns from facing up (decision 300).
+with the flow's "back", the top's hair behind the part turned down as the skin turns from facing up (decision 300); with
+the length's "floor_cm", a least length for the strands over the nape (decision 301).
 Plain Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
@@ -50,6 +51,17 @@ def length_share(z, spec):
     share = np.where(z >= top, 1.0, np.where(z <= sides, spec["sides_share"],
                      spec["sides_share"] + (z - sides) / (top - sides) * (1.0 - spec["sides_share"])))
     return np.where(z < spec["nape_below_z"], np.minimum(share, spec["nape_share"]), share)
+
+
+def floored(wanted, z, spec):
+    """With the length's "floor_cm": no strand with a root at "floor_whole_below_z" or lower is asked to be shorter than that
+    (the cut at the hairline still shortens it), none of it at "floor_none_above_z" or higher and in proportion between. The
+    groom's own strands grow short toward the nape, and with as many roots the hair there covered the skin half as much as
+    above it: a light strip over the nape (decision 301)."""
+    if "floor_cm" not in spec:
+        return wanted
+    share = np.clip((spec["floor_none_above_z"] - z) / (spec["floor_none_above_z"] - spec["floor_whole_below_z"]), 0.0, 1.0)
+    return np.maximum(wanted, spec["floor_cm"] * share)
 
 
 def comb_of(roots, flow):
@@ -361,7 +373,7 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
     all_roots = np.concatenate([roots, new_roots])
     own = np.concatenate([tips - roots, (tips - roots)[new_donor]])
     counts = source.counts[donor].astype(np.int64)
-    wanted = lengths[local] * length_share(all_roots[:, 2], spec["length"])
+    wanted = floored(lengths[local] * length_share(all_roots[:, 2], spec["length"]), all_roots[:, 2], spec["length"])
 
     path = lay(scalp, all_roots, own, wanted, counts, spec["flow"], spec["lift"], rng)
     if "edge" in spec:
@@ -398,7 +410,7 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         t_roots, t_local = thicken(scalp, roots, thick, bins, lowest, t_rng)
         t_donor = base[t_local].astype(np.int32)
         t_counts = source.counts[t_donor].astype(np.int64)
-        t_wanted = lengths[t_local] * length_share(t_roots[:, 2], spec["length"])
+        t_wanted = floored(lengths[t_local] * length_share(t_roots[:, 2], spec["length"]), t_roots[:, 2], spec["length"])
         t_own = (tips - roots)[t_local]
         t_path = lay(scalp, t_roots, t_own, t_wanted, t_counts, spec["flow"], spec["lift"], t_rng)
         t_first = below_line(t_path, t_counts, bins, lowest, spec["edge"])
