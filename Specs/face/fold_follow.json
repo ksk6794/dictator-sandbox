@@ -1,0 +1,13 @@
+{
+  "comment": "The drawn fold over each upper lid taken out by the rig as the lid comes down or the brow goes up (docs/face.md, part F3): read by Tools/python/face_fold.py, whose textures Tools\\face-fold.ps1 sets on the built face's skin materials. folds_of: the spec whose folds are the drawn lines. face_bc: the skin's colour the face is built from, the fold in it (head_detail.py's result). character: whose face. assets: where the textures are imported. mask: the blink's masks of the material's first set, written out of the engine by Tools\\face-fold.ps1 -Steps export. Under mask_floor nothing is taken out. colour_gain and normal_gain: how much of the fold's own colour and relief a full blink takes out where the mask allows it.",
+  "size": 4096,
+  "character": "SandboxNPC70W",
+  "assets": "/Game/Face/SandboxNPC70W/Fold",
+  "folds_of": "Specs/face/skin_detail.json",
+  "face_bc": "Saved/Reference/Head_Stage02/work/bake_detail/T_Face_BC.png",
+  "mask": "Saved/Tools/face_fold/export/T_head_wm1_msk_01.png",
+  "out": "Saved/Tools/face_fold/textures",
+  "mask_floor": 0.08,
+  "colour_gain": 1.0,
+  "normal_gain": 1.0
+}

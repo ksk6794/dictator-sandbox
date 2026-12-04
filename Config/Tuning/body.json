@@ -367,10 +367,10 @@
     "eye_widen": 0.0,
     "wrinkle_maps": 0.0,
     "wrinkle_lids": 1.0,
-    "wrinkle_brows": 1.0,
-    "wrinkle_cheeks": 1.0,
-    "wrinkle_mouth": 1.0,
-    "wrinkle_neck": 1.0
+    "wrinkle_brows": 0.0,
+    "wrinkle_cheeks": 0.0,
+    "wrinkle_mouth": 0.0,
+    "wrinkle_neck": 0.0
   },
   "thresholds": {
     "flinch_impulse_ns": 5,

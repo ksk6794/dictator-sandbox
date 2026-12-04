@@ -1281,6 +1281,16 @@ into `CLAUDE.md` instead.
 - **A skeletal mesh's section names its material through the level's own table.** Read by the section's `MaterialIndex`, the built
   face's skin came out as "teeth" and every other section one slot off: the finest level has a `LODMaterialMap`
   (`FSkeletalMeshLODInfo`), and that is what the renderer draws by (`USandboxFaceRigComponent::ReadSurface`, 4 December 2026).
+- **`MaterialEditingLibrary`'s setters answer false whatever happened.** (4 December 2026, F3.)
+  `set_material_instance_texture_parameter_value` set the texture and returned `False`; the tool that trusted the answer
+  stopped at the first instance. Read the value back and compare (`Tools/python/face_fold_editor.py`).
+- **Pillow makes an RGBA picture larger through its alpha.** (4 December 2026, F3.) `Image.resize` multiplies the colour by
+  the alpha first, for any filter but the nearest. Epic's mask texture holds four masks, one a channel: where the alpha's mask
+  is 0 the red's came out 0, and the left eye's fold read "no mask" while the right eye's read right. Split the channels and
+  resize each (`Tools/python/face_fold.py`).
+- **A set of wrinkle maps is one texture behind many masks.** The skin's material lays a set's map on by the sum of that
+  set's masks times their weights. A texture made for the blink is also laid on by the brow's raise and the inner squint,
+  whose masks reach the same skin: a region's share stays 0 until its own content is in the map (`docs/face.md`, F3).
 - **The face's rig names each wrinkle map twice and the skin's material once.** RigLogic has 82 animated maps,
   `head_wm1_normal_head_wm1_blink_L` and `head_cm1_color_head_wm1_blink_L` for each of 41; the material has 41 scalars, by the
   relief's name, and each drives the colour too. Half of the rig's maps finding no scalar is right, and none finding one is the

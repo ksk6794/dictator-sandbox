@@ -13666,3 +13666,55 @@ not change). `Content/HeadImport` removed again after the part.
 
 **The owner, on the seven sheets and the open eye close up:** "Принимаю" (13:58). F2 is taken as built, the change on the
 open right eye with it.
+
+## The face, F3: the drawn fold follows the lid (4 December 2026, 14:00 to 14:20)
+
+**What was asked** (`docs/face.md`, F3): the fold drawn over each upper lid (decision 295) stays a dark arc over a shut eye
+and rides 7.5 to 8.3 mm up with a raised brow. The first way: the rig takes it out. Read: the assets' and the measuring
+areas of `docs/pitfalls.md`.
+
+**How the material mixes a map** (`Saved\Tools\face\material`, the graphs written out for F1). `MF_AnimatedMaps` gives the
+skin plus, for each of three sets, (the set's map minus the skin) times the set's masks' sum, each mask times its map's
+weight. With `Use Delta Maps` off the set's map is a whole texture, and with `Use Delta Calculation` on it is that texture
+minus one "original" shared by the three sets, plus the skin. So the result is the skin plus (map minus original) times
+the masks: a difference again, in the linear colour and for the normal's vector, between two textures of our own, with none
+of the difference maps' bounds (0.25 in sRGB for the colour, 1024 and 512 px).
+
+**What was built** (decision 308). `Tools\face-fold.ps1`, `Tools/python/face_fold.py`, `Tools/python/face_fold_editor.py`,
+`Specs/face/fold_follow.json`; four textures under `Content/Face/SandboxNPC70W/Fold`; the two switches and eight texture
+values on `MI_Face_Skin_Baked_LOD1`, `LOD3` and `LOD5to7` (the nearest level's material is `LOD1`; their parent is Epic's
+and is left alone). In the files `face.wrinkle_maps` stays 0 and the other regions' shares go to 0.
+
+- The mask along the drawn line: 0.28 to 0.84 on the left eye (the red of `T_head_wm1_msk_01`), 0.50 to 0.81 on the right
+  (the green).
+- At a full blink the textures cancel the colour whole along both lines and the relief whole on the right eye; on the left
+  0.55 of the relief at least and 0.93 in the mean (half a normal map is full where the mask is weakest).
+- Two mistakes on the way. The left eye's mask read 0 everywhere: Pillow had made the RGBA mask larger through its alpha.
+  The first apply stopped on "takes no texture": the editor's setter answers false whatever it did.
+
+**The pictures** (seven views, seven states; the share of pixels over 8 of 255 after the common shift is taken out, and
+the largest difference):
+
+| | Open | Blink 0.5 | Shut | Brows up | Squint, frown |
+| --- | --- | --- | --- | --- | --- |
+| Before F3 against the new materials, the maps at 0 | 0.00 to 0.03% (the profile 1.2%) | 0.00 to 0.18% | 0.00 to 0.04% | 0.00 to 0.04% | 0.00 to 2.4%, where the brow's hair comes into the picture |
+| The maps at 0 against the lids' maps at 1 | 0.00 to 0.02% (the quarter 1.9%, the hair; the profile 0.2%) | 0.6 to 5.8%, to 60 | 0.8 to 8.3%, to 87 | 0.3 to 4.6%, to 81 | the same as the line above |
+
+- At rest nothing changes beyond two runs of one build. The larger figures at rest and in the squint and the frown are the
+  brows' strands, which differ run to run wherever they are in the picture; they come and go between any two runs.
+- The arc is half gone at blink 0.5 and gone on the shut eye and with the brows up, in every view. The difference picture
+  is the drawn line and nothing else.
+- On the left eye a brown band from the line's outer end down to the outer corner stays, open or shut: the difference
+  ends where the line ends, so it is the bake's shade and not the drawn fold. Not touched; told to the owner.
+- With the brows up no line is left at all (the rig drives the blink's map to 1). The photo of e2 has a soft crease close
+  over the lid and no dark arc.
+
+**The checks.** The suite against `f1_before`, before and after the shares went to 0: 331 scenarios with the same hashes,
+0 changed, `face_lids` new; 331 of 332 in 137 and 125 s. 69 unit tests. The session's self-test 15 of 15. The frame, one
+rendered process alone, twice each: the GPU's median 2.189 and 2.189 ms with the maps at 0, 2.188 and 2.189 at 1; the game
+thread's 1.147 and 1.141 against 1.142 and 1.150. F1's figures on the build's materials were 2.167 and 1.140: the whole
+maps cost 0.02 ms of the GPU or the day does, and the maps being on costs nothing that can be measured.
+
+**Open.** The owner's yes on the pictures sets `face.wrinkle_maps` to 1. The expressions' parts (F6 on) put their wrinkles
+into the same whole maps; Epic's difference textures of this face are no longer read. After a build of the face:
+`Tools\face-fold.ps1 -Steps apply` (added to `Saved\Tools\likeness\rebuild_head.ps1` and `Saved\Tools\face\f2\reskin.ps1`).

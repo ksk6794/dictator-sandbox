@@ -32,6 +32,11 @@ body's `T_Body_BC.png`, `bake.json` how); `Specs/face/skin_detail.json` names it
 the pores, the tone, the zones and the folds over it. Never edited by hand and never written over: a tool's result goes
 under `Saved\Reference\Head_Stage02\work` (`wrap_local`, `bake_detail`). The PNG files go through Git LFS.
 
+`Specs/face/lid_shown.png` is a tool's result kept as a spec (`Tools/python/lid_zone.py`, `docs/face.md`, F2): how much of
+each texel of the lids an open eye shows; `skin_detail.json`'s `lid_clean` names it. `Specs/face/fold_follow.json` is read by
+`Tools\face-fold.ps1` (F3): whose face, where the textures go, the folds' spec and the skin's colour they are made from, and
+how much of the fold a full blink takes out.
+
 ## physics/*.json: physics assets
 
 ```json

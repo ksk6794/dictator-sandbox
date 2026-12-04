@@ -10,7 +10,8 @@ section. Where this work stands among the project's other work is
 [`docs/PRD.md`, Status](PRD.md#status); the head's history is `docs/testing.md`, "Head replacement".
 
 **State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
-lids' skin cleaned, and taken by the owner ("Принимаю"). Next: F3.
+lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is built behind `face.wrinkle_maps` at 0, the drawn fold
+taken out by the rig as the lid comes down or the brow goes up, and waits for the owner's yes on its pictures. Next: F4.
 
 ## 1. The owner's words
 
@@ -233,6 +234,38 @@ that day on the pictures, before over after from the five views, the change on t
     parameters `Basecolor Animated cm1` to `cm3` and `Normal Animated wm1` to `wm3`, placeholders on this face). How it mixes
     them is not read yet. F3's plan begins there: if a whole map is mixed in by the mask, a map brighter than the clean skin
     can make up for a weak mask.
+- **Built on 4 December 2026, the first way (decision 308; the figures in `docs/testing.md`, "The face, F3").** It waits for
+  the owner's yes on the pictures: `face.wrinkle_maps` is 0 in the files, and the yes sets it to 1.
+  - **The material's second way is what makes it hold.** With `Use Delta Maps` off and `Use Delta Calculation` on, the skin's
+    material gives, in the linear colour and for the normal's vector alike, the skin plus (a set's whole map minus one
+    original shared by the three sets) times the sum of that set's masks, each times its map's weight
+    (`MF_skin_animated`, `MF_AnimatedMaps`). The map and the original are textures of our own at any size, so the difference is
+    not held to 0.25 in sRGB: the fold's opposite is divided by the mask and still fits.
+  - **The tool:** `Tools\face-fold.ps1` (spec `Specs/face/fold_follow.json`). `Tools/python/face_fold.py` reads the folds of
+    `Specs/face/skin_detail.json` through `head_detail.py`'s own `fold_maps`, the skin's colour as built and Epic's mask of
+    the blink, and writes four textures at 4096: the colour the fold took away over the mask and black as its original; minus
+    the fold's slopes over the mask, half in the map and minus the other half in the original, so the pair reaches twice
+    what one normal map holds. `Tools/python/face_fold_editor.py` imports them under `/Game/Face/SandboxNPC70W/Fold` and sets
+    them and the two switches on the face's three skin material instances; the second and third sets' maps are the original
+    itself and add nothing. `-Steps restore` puts the switches back.
+  - **What the textures cancel at a full blink:** the colour whole along both lines; the relief whole on the right eye and
+    0.55 at least, 0.93 in the mean, on the left, where the mask falls to 0.28 over the pupil and half a normal map is full.
+  - **The pictures** (`Tools\face-film.ps1 -Tag f3_on -States all -Views all -TuneB "face.wrinkle_maps=1"`): with the maps at
+    0 the new materials give the pictures of before, to the noise; at 1 the open eye at rest is the same to the noise; the
+    dark arc is half gone at blink 0.5 and gone on the shut eye and with the brows up, in every view.
+  - **With the brows up nothing of the drawn line is left**, since the rig drives the blink's map to 1 there. The photo of e2
+    has a soft crease close over the lid there and no dark arc: the picture is nearer to it than a line carried 8 mm up, and
+    the crease itself is the expression's (F9).
+  - **What it does not touch:** on the left eye a brown band runs on from the line's outer end down to the outer corner, shut
+    or open. The difference picture ends where the drawn line ends: the band is the bake's own shade, not decision 295's line.
+    It is told to the owner with the pictures.
+  - **What it costs the expressions' parts:** this face's own difference textures (`T_Face_Normal_Animated_WM1` to `3`,
+    `T_Face_Basecolor_Animated_CM1` to `3`, Epic's, 1024 and 512 px) are no longer read. A wrinkle an expression needs (F6
+    on) goes into the same whole maps, beside the fold's opposite. Until then `face.wrinkle_brows`, `face.wrinkle_cheeks`,
+    `face.wrinkle_mouth` and `face.wrinkle_neck` are 0 in the files: the first set's other masks lie on the fold's line too
+    (the brow's raise 0 to 0.56, the inner squint), and their weight would take the fold out a second time.
+  - **After every build of the face** the materials are the build's again: `Tools\face-fold.ps1 -Steps apply` (with
+    `textures` before it when the folds or the skin's colour changed).
 - **If that does not hold:** a weaker drawing and more of the shape. That changes the taken look at rest (decision 295's C) and
   goes to the owner as its own question.
 - **Done when:** at rest the fold is decision 295's to the eye; shut, no dark arc over the lid; the brows up, the fold rises
@@ -324,7 +357,7 @@ The states: `CTRL_expressions_eyeBlinkL` and `R` at 0, 0.5, 0.75 and 1, each hel
 **To make them again** (F1): `Tools\face-film.ps1 -Tag <name>` films these views and states of scenario `face_lids`, a sheet a
 view under `Saved\Films\<name>`; `-States all` adds the brows up at 6.4 s, the squint at 7.6 and the frown at 8.8. A change that
 takes a build of the face is filmed before the build, and after it with `-Before <the first film's tag>`: the first row is
-then the earlier film's.
+then the earlier film's. A change behind a tuning value needs no `-Before`: `-TuneB` films both rows in one call.
 
 **Two rendered runs of one build do not give the same picture.** Measured on 4 December with `-Diff`, the same values in both
 rows: in the right eye's view, the quarter and from above about 80% of the pixels differ, by 1.1 of 255 in the mean and by 25 to
@@ -334,7 +367,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 
