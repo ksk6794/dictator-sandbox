@@ -14321,3 +14321,31 @@ three pictures open, one going down, four shut or nearly, four going up: about 0
 **The checks.** A build 34.3 s; 71 unit tests; the suite against `f1_before`: 331 scenarios with the same hashes, 0
 changed, `face_alive`, `face_lids`, `face_named` and `face_wrinkles` new; 334 of 335 in 121.7 s; the session's self-test
 15 of 15. The pair film: `Saved\Films\f11_blink\pair.mp4`, 12.03 s, from 4.9 s of the run, three blinks in it.
+
+## The face, F7 switched on (4 December 2026, 18:05 to 18:13)
+
+Decision 319: the owner's "Да" after asking what I would do. `face.wrinkle_brows`, `face.wrinkle_cheeks`,
+`face.wrinkle_mouth` and `face.wrinkle_neck` 1 in `Config/Tuning/body.json`. The suite against `f1_before`: 331
+scenarios with the same hashes, 0 changed, four face scenarios new; 334 of 335 in 119.6 s; the session's self-test with
+a picture 15 of 15; 71 unit tests. The pictures are F7's own: with the shares at 1 the rest and the lids as taken, the
+lines in the expressions.
+
+## The face, stage 2's code read by a second reader (4 December 2026, 18:00 to 18:13)
+
+The diff of everything after stage 1's commit in `Source` and the face's tools (about 1540 lines, 25 files) was given to
+a reader who did not write it, the code and not its account (`CLAUDE.md`, the pitfall of the unwatched night). No defect
+found in the C++ (the layers, the face's own life, the component, the session's reset, the runner's metrics, the probe:
+each read for time going back, a zero length, a rig without the blink's controls, a write to the body, a wall clock).
+Five findings in the tools:
+
+| Finding | What was done |
+| --- | --- |
+| A second `apply` of `Tools\face-fold.ps1` left the masks' array as it was when its list of slices had not changed, and said "made again": Python gives no change notice for an equal list, and only the notice rebuilds the array | The notice is forced; checked in the editor on the array in memory, nothing saved: the call is taken and the engine's log has the array's resource made at that moment; from the notice on the path is the one F7's first apply took. A second apply with a changed mask has not been run: the first apply after a change of the notch is looked at with the brows up |
+| A mask picture of an earlier call stayed on disk when the spec's `wrinkles` were taken out, and the next apply kept Epic's array notched | The old pictures are removed whichever way the spec is |
+| `Tools\face-match.ps1` read an earlier call's pictures as this one's when the film tool stopped before its queue (a photo named twice) | A photo named twice is refused; the photo's old pictures are removed before the film |
+| A file of trials by photo, asked for a photo it does not name, ended in a Python error | Refused with the names the file has |
+| A failure inside the stand's helper was said to end the script without its reason | Not reproduced: the stand as committed prints its reason for an unknown expression, and a script of three lines shows that this PowerShell keeps a line written before an exit inside a function whose output is kept; the helper no longer ends the script itself all the same, its caller does |
+
+And one that is none yet: no face tool gives `face.blink=0`, so a blink could fall on a picture once the blink is on.
+The stand gives it now unless the call's `-Tune` names `face.blink`; the lids' film and probe get it with the blink's
+switch-on.

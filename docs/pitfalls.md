@@ -1391,7 +1391,10 @@ into `CLAUDE.md` instead.
   and carry over (the spec's `colour_hue`).
 - **A texture array is made again by setting its source textures.** `set_editor_property("source_textures", ...)` on a
   `Texture2DArray` runs the engine's own rebuild (`Texture2DArray.cpp`, `PostEditChangeProperty`); a slice of another
-  size or format is brought to the common one. A TGA keeps a mask in the alpha as it is; a PNG's importer may fill the
+  size or format is brought to the common one. **Only the change's notice rebuilds it, and Python gives none for a list
+  equal to the one the array has:** a slice imported again under its old name left the array as it was on a second
+  apply, which still said "made again" (the review of 4 December). The call now forces the notice
+  (`unreal.PropertyAccessChangeNotifyMode.ALWAYS`). A TGA keeps a mask in the alpha as it is; a PNG's importer may fill the
   colour where the alpha is 0.
 
 

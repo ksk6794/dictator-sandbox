@@ -167,9 +167,11 @@ def set_masks(whole):
                 raise RuntimeError(f"no {MASKS + name}")
         wanted.append(texture)
     now = [t.get_path_name() if t else "" for t in array.get_editor_property("source_textures")]
-    # an imported picture of ours is a new source even under the old name: the array is made again whenever it has any
+    # an imported picture of ours is a new source even under the old name: the array is made again whenever it has any.
+    # The change's notice is forced: the array is rebuilt only by that notice, and without it a list equal to the one
+    # the array has, the second apply's, gives none (the review of 4 December).
     if now != [t.get_path_name() for t in wanted] or ours:
-        array.set_editor_property("source_textures", wanted)
+        array.set_editor_property("source_textures", wanted, unreal.PropertyAccessChangeNotifyMode.ALWAYS)
         after = [t.get_path_name() if t else "" for t in array.get_editor_property("source_textures")]
         if after != [t.get_path_name() for t in wanted]:
             raise RuntimeError(f"the masks' array did not take its slices: {after}")

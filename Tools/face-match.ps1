@@ -46,6 +46,7 @@ if (-not (Test-Path $photoDir)) { Stop-Match "no photos under $photoDir" }
 $all = @(Get-ChildItem $photoDir -File | Where-Object { $_.Extension -in '.png', '.jpg', '.jpeg', '.webp' -and $_.BaseName -notlike '*_lm' })
 $names = @($Photos -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($names.Count -eq 0) { $names = @($all | ForEach-Object { $_.BaseName }) }
+if (@($names | Select-Object -Unique).Count -ne $names.Count) { Stop-Match "a photo is named twice in -Photos '$Photos'" }
 foreach ($name in @($names) + @($specData.neutral)) {
     if (@($all | Where-Object { $_.BaseName -eq $name }).Count -ne 1) { Stop-Match "no photo '$name' under $photoDir (there are: $(@($all | ForEach-Object { $_.BaseName }) -join ', '))" }
 }
@@ -70,15 +71,18 @@ function Invoke-Finder([string]$json, [string[]]$pictures) {
     $null = Invoke-Process -FilePath $venvPython -ArgumentString "`"$(Join-Path $PSScriptRoot 'python\head_photo_landmarks.py')`" `"$model`" `"$json`" --plain $quoted" -TimeoutSec $TimeoutSec -CaptureOutput
     if (-not (Test-Path $json)) { Stop-Match "the face finder wrote nothing to $json" }
 }
-function Invoke-Match([string]$mode, [string]$arguments, [string]$okLine) {
+function Invoke-Match([string]$mode, [string]$arguments) {
+    # What face_match.py printed; the caller looks for its verdict (an exit inside a function whose output is being kept
+    # would drop the line that says why).
     $run = Invoke-Process -FilePath 'python' -ArgumentString "`"$(Join-Path $PSScriptRoot 'python\face_match.py')`" $mode `"$specPath`" $arguments" -TimeoutSec $TimeoutSec -CaptureOutput
     $run.Output | Set-Content -Path (Join-Path $outDir "$mode.log") -Encoding UTF8
-    if (@($run.Output | Where-Object { $_ -like "$okLine*" }).Count -eq 0) {
-        $said = @($run.Output | Where-Object { $_ -like 'FACE MATCH ERROR*' }) | Select-Object -Last 1
-        if ($said) { Write-Output $said; exit 1 }
-        Stop-Match "face_match.py $mode failed; see $(Join-Path $outDir "$mode.log")"
-    }
-    return $run.Output
+    return @($run.Output)
+}
+function Stop-Unless([string[]]$lines, [string]$mode, [string]$okLine) {
+    if (@($lines | Where-Object { $_ -like "$okLine*" }).Count -gt 0) { return }
+    $said = @($lines | Where-Object { $_ -like 'FACE MATCH ERROR*' }) | Select-Object -Last 1
+    if ($said) { Write-Output $said; exit 1 }
+    Stop-Match "face_match.py $mode failed; see $(Join-Path $outDir "$mode.log")"
 }
 
 $started = Get-Date
@@ -90,7 +94,13 @@ $more = "--photos `"$($names -join ',')`""
 if ($Controls) { $more += " --controls `"$Controls`"" }
 if ($Expression) { $more += " --expression `"$Expression`"" }
 if ($Tune) { $more += " --tune `"$Tune`"" }
-$null = Invoke-Match 'plan' "`"$findFile`" `"$filmsFile`" $more" 'MATCH PLAN OK'
+Remove-Item $filmsFile -ErrorAction SilentlyContinue
+$planned = Invoke-Match 'plan' "`"$findFile`" `"$filmsFile`" $more"
+Stop-Unless $planned 'plan' 'MATCH PLAN OK'
+# No picture of an earlier call may be read as this one's, whatever the film tool does.
+foreach ($name in $names) {
+    Get-ChildItem (Join-Path $RepoRoot "Saved\Films\match_$name") -Filter 'shot_*.png' -ErrorAction SilentlyContinue | Remove-Item -Force
+}
 
 $printed = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'film.ps1') -Films $filmsFile)
 $printed | Set-Content -Path (Join-Path $outDir 'films.log') -Encoding UTF8
@@ -104,7 +114,8 @@ foreach ($name in $names) {
 $shotsFile = Join-Path $outDir 'shots.json'
 Invoke-Finder $shotsFile $shots
 
-$lines = Invoke-Match 'sheet' "`"$findFile`" `"$shotsFile`" --photos `"$($names -join ',')`"" 'FACE MATCH OK'
+$lines = Invoke-Match 'sheet' "`"$findFile`" `"$shotsFile`" --photos `"$($names -join ',')`""
+Stop-Unless $lines 'sheet' 'FACE MATCH OK'
 $seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 0)
 $lines | Where-Object { $_ -like 'FACE MATCH OK*' } | ForEach-Object { Write-Output "$_ ($seconds s)" }
 $lines | Where-Object { $_ -match '^\s+\S' } | ForEach-Object { Write-Output $_ }

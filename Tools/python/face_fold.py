@@ -136,6 +136,9 @@ def main(spec_path):
     for stale in ("T_Fold_C2.png", "T_Fold_C3.png", "T_Fold_N2.png", "T_Fold_N3.png"):
         if os.path.exists(os.path.join(out, stale)):
             os.remove(os.path.join(out, stale))
+    # the masks of an earlier call too, with wrinkles or without: one left behind would keep Epic's array notched
+    for stale in [f for f in os.listdir(out) if f.startswith("T_Mask_")]:
+        os.remove(os.path.join(out, stale))
     if not wrinkles:
         Image.fromarray((detail.to_srgb(colour) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Fold_C.png"))
         Image.new("RGB", (16, 16), (0, 0, 0)).save(os.path.join(out, "T_Fold_C0.png"))
@@ -176,8 +179,6 @@ def main(spec_path):
             picture.save(os.path.join(out, name))
             report["wrinkles"][index].update({"normal_added_largest": round(float(np.linalg.norm(added, axis=-1).max()), 3),
                                               "normal_made_shorter": round(cut, 5)})
-        for stale in [f for f in os.listdir(out) if f.startswith("T_Mask_")]:
-            os.remove(os.path.join(out, stale))
         notch = wrinkles.get("masks")
         if notch:
             report["masks"] = []
