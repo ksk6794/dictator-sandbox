@@ -13033,6 +13033,25 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   of each run and the view was not the same from run to run, so a difference of a tenth of a millisecond between two
   of them is not a measure of the strands; the whole hair's 0.9 ms and the scene's 11.3 ms without it are far outside
   that. The four runs were made in one sitting. Runs: `Saved\Tools\likeness\vr_hair_cost.ps1` (gitignored).
+- **The head import and the intermediate pictures deleted** (4 December 2026; the owner: "Удали импорт головы от
+  фрилансера и все промежуточные фото. Должна остаться только наша модель"). First held, with the folders moved aside:
+  the head filmed from the front, the back, the right and behind-left without `Content/HeadImport`, then without the
+  wardrobe fitting's untracked files as well. Without the import the pictures are as before (0.04 to 0.8 of 255 in the
+  mean, the hair's noise) and no asset fails to load: only the character's source asset names the import, the built
+  face does not. Without the fitting's files the hair's material fails to load one of them, the highlight mask
+  `HighlightsMask_dense`: the two masks of `Content/MetaHumans/Common/Optional/Grooms/HighlightsTextures` are the
+  model's and are committed now (a clean clone lacked them); with them back, no load error and the pictures within 0.2.
+  Deleted: `Content/HeadImport` (51 files) and its 18 copies under `Saved\Backups` (0.93 GB); the fitting's other
+  leftovers (four brows, the haircut `Hair_S_RecedeMessy`, two peach fuzz materials, a colour picker texture; none named
+  by the built model); the brows binding `Eyebrows_M_Dense_Binding` from the repo (its groom was among them, nothing
+  uses it); 1197 film folders of the head under `Saved\Films` (5.05 GB: every sheet of photo, before and after, and
+  every trial's pictures, so **the pictures the entries above name are no longer on disk**); the pictures under
+  `Saved\Tools` of `likeness`, `head_local`, `hair`, `face_fit` and `metahuman_head` (1.7 GB, the textures `-Steps
+  texout` wrote among them); the photo with landmarks drawn. Kept, not asked: the photos themselves, the delivery with
+  the wraps and the bakes (`Saved\Reference`), the trials' strands. **A new build of the face needs the import made
+  again first**: `Tools\metahuman-head.ps1 -Steps template,unrig,export,skin` with the wrap and the bake the entries
+  above name, then the rig and the build as before. The suite 330 of 331 with every hash of `r4_finish_on`, the
+  session's self-test 15 of 15, 69 unit tests, the documents' check.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
