@@ -84,6 +84,12 @@ namespace
 				}
 				Expression.Controls.Add(Control.Key, Value);
 			}
+			// F14: a flush of the skin with the expression, when it names one.
+			if ((*Entry)->HasField(TEXT("flush")) && (!(*Entry)->TryGetNumberField(TEXT("flush"), Expression.Flush) || Expression.Flush < 0.0 || Expression.Flush > 1.0))
+			{
+				OutError = FString::Printf(TEXT("'%s': expression '%s': \"flush\" needs a number from 0 to 1"), *File, *Named.Key);
+				return false;
+			}
 			OutExpressions.Add(Named.Key, MoveTemp(Expression));
 		}
 		return true;
@@ -141,7 +147,7 @@ namespace
 	}
 
 	bool AddFaceRest(TArray<FSandboxFaceKey>& Keys, FSandboxFaceMapShares& OutShares, double& OutLidClose, double& OutBlendS,
-		FSandboxFaceLifeTuning& OutLife, FSandboxFaceReactTuning& OutReact, FString& OutError)
+		FSandboxFaceLifeTuning& OutLife, FSandboxFaceReactTuning& OutReact, FSandboxFaceSkinTuning& OutSkin, FString& OutError)
 	{
 		FSandboxParamStore& Params = FSandboxParamStore::Get();
 		FSandboxBodyTuning Tuning;
@@ -181,6 +187,10 @@ namespace
 		OutReact.BlowShutS = Tuning.Face.BlowShutS;
 		OutReact.WinceS = Tuning.Face.WinceS;
 		OutReact.Effort = Tuning.Face.Effort;
+		OutSkin.Flush = Tuning.Face.Flush;
+		OutSkin.FlushColour = FLinearColor(static_cast<float>(Tuning.Face.FlushRed), static_cast<float>(Tuning.Face.FlushGreen), static_cast<float>(Tuning.Face.FlushBlue), 1.0f);
+		OutSkin.RiseS = Tuning.Face.FlushRiseS;
+		OutSkin.FallS = Tuning.Face.FlushFallS;
 		const TPair<const TCHAR*, double> Rest[] = {
 			{TEXT("CTRL_expressions_eyeLookUpL"), Tuning.Face.EyeLookUp}, {TEXT("CTRL_expressions_eyeLookUpR"), Tuning.Face.EyeLookUp},
 			{TEXT("CTRL_expressions_eyeWidenL"), Tuning.Face.EyeWiden}, {TEXT("CTRL_expressions_eyeWidenR"), Tuning.Face.EyeWiden}};
@@ -359,10 +369,11 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			double BlendS = 0.0;
 			FSandboxFaceLifeTuning Life;
 			FSandboxFaceReactTuning React;
+			FSandboxFaceSkinTuning Skin;
 			TArray<FSandboxFaceCorrective> Correctives;
 			TArray<FString> ExpressionLayers;
 			TMap<FString, FSandboxFaceExpression> Expressions;
-			if (!AddFaceRest(Keys, MapShares, LidClose, BlendS, Life, React, OutError) ||
+			if (!AddFaceRest(Keys, MapShares, LidClose, BlendS, Life, React, Skin, OutError) ||
 				(LidClose > 0.0 && !LoadFaceCorrectives(*Attached, Correctives, OutError)) ||
 				!LoadFaceExpressions(ExpressionLayers, Expressions, OutError))
 			{
@@ -376,6 +387,7 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			// The face's own blinks by the run's seed; a session gives its characters its own seed after this (SetLifeSeed).
 			Face->SetLife(Life, Spec.Seed);
 			Face->SetReact(React);
+			Face->SetSkin(Skin);
 			if (!Face->Init(Ragdoll->GetBodyMesh(), Attached, Keys, OutError))
 			{
 				return Fail();

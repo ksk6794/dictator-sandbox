@@ -165,7 +165,9 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   (`gaze`: where the neck is turned, `viewer`, or `nothing`); scenario `face_gaze` has a viewer go past the face. With `face.react` over 0 (F12)
   it writes `reactions` there: every answer of the face to the body in order, each with `t`, `name` (an expression, or
   `none` for a layer let go), `layer`, `share`, `why` (`hit`, `blow seen`, `falling`, `get-up`, `calm`, `open`) and
-  `taken`; scenario `face_reacts` has a hit on the head, a knockdown and a get-up.
+  `taken`; scenario `face_reacts` has a hit on the head, a knockdown and a get-up. With `face.flush` over 0 (F14) it
+  writes `flush_max` and `flush_at_end` there: the most the skin was flushed and its flush as the run ended, 0 to 1 before
+  the share; scenario `face_skin` asks for the three taken expressions that flush.
 - R10's behaviours (`behaviour.*`, [`Config/Tuning/README.md`](../Config/Tuning/README.md)) that are on in the files are
   switched off by a scenario that wants one off with a `console` event, `Sandbox.Tune behaviour.commands=0`
   (`command_refused_off`; `getup_hit_strong_protect_off`, R2's ride-out of a strong hit with the cover off; `tune_live_*`,

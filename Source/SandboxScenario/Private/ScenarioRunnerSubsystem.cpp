@@ -4538,6 +4538,12 @@ void UScenarioRunnerSubsystem::Finish()
 			}
 			FaceJson->SetArrayField(TEXT("reactions"), ReactionsJson);
 		}
+		if (PosedFace && PosedFace->HasFlush())
+		{
+			// F14: the most the skin was flushed, and its flush at the end; only with face.flush.
+			FaceJson->SetNumberField(TEXT("flush_max"), PosedFace->GetFlushMax());
+			FaceJson->SetNumberField(TEXT("flush_at_end"), PosedFace->GetFlush());
+		}
 		if (bFaceEyes)
 		{
 			// F11, step 2: what the eyes looked at, and their small moves.

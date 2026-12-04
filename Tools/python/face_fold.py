@@ -36,6 +36,17 @@ The original of the colour is then, texel by texel, the least that keeps every s
 T_Fold_C2.png, T_Fold_C3.png, T_Fold_N2.png and T_Fold_N3.png are the second and third sets' maps (without "wrinkles" they
 are not written and those sets take the original itself).
 
+The face's own lines (part F14). "wrinkles"."own_lines" deepens, in the same whole maps, the lines this skin already
+has, where the build's difference only draws the MetaHuman's stock ones between them: "normal" names the normal map the
+face is built from, and what of its red and green lies between the two widths of "band_tx" (texels at the spec's size:
+finer than the second, so the face's large forms stay out; coarser than the first, so the pores do) is added to each
+set's map times that set's "normal_gain", so that a full mask shows the line (1 + gain) times as steep; the colour's
+part is the same band of the skin's brightness (its logarithm), the darker side only, times "colour_gain": a crease
+gets darker, nothing gets lighter. Both only where the skin has a line: by the band's own size (its two parts'
+length, smoothed over the finer width), nothing under "line_floor" and all of it from "line_full" on, so that the
+pores' grain and a spot of the skin, which is dark and has no relief, stay as they are. In the first set nothing is added where the blink's masks are over "blink_floor":
+the lids shut as they did. With every gain at 0 the maps are, to the bit, those without "own_lines".
+
 The first set's other masks. The material multiplies a set's one difference by the sum of that set's masks, each times
 its map's weight, and the brows' raise is of the first set like the blink: its two masks lie over the drawn fold at up to
 three times the blink's, so a raised brow would take the fold out up to four times over. "wrinkles"."masks" therefore
@@ -152,6 +163,29 @@ def main(spec_path):
         added_c = []
         hue = float(wrinkles.get("colour_hue", 1.0))
         luma = np.asarray([0.2126, 0.7152, 0.0722], np.float32)
+        # the face's own lines (part F14): the band of the skin's own relief and of its own shade
+        own = wrinkles.get("own_lines")
+        own_band = own_dark = own_keep = None
+        if own and any(float(g) != 0.0 for g in list(own["normal_gain"]) + list(own["colour_gain"])):
+            fine, coarse = (float(v) for v in own["band_tx"])
+            xy = detail.load_rgb(path(own["normal"]), size)[..., :2] * 2.0 - 1.0
+            own_band = (detail.blur(xy, fine) - detail.blur(xy, coarse)).astype(np.float32)
+            del xy
+            shade = np.log(np.maximum(face @ luma, 1e-4))[..., None].astype(np.float32)
+            own_dark = np.minimum(detail.blur(shade, fine) - detail.blur(shade, coarse), 0.0).astype(np.float32)
+            del shade
+            # only where the skin has a line: the grain of the pores is a band as well, and a spot is dark without relief
+            size_of = ndimage.gaussian_filter(np.linalg.norm(own_band, axis=-1), fine, mode="nearest")
+            lined = np.clip((size_of - float(own["line_floor"])) / (float(own["line_full"]) - float(own["line_floor"])), 0.0, 1.0)
+            lined = (lined * lined * (3.0 - 2.0 * lined))[..., None].astype(np.float32)
+            own_band *= lined
+            own_dark *= lined
+            del size_of
+            share = np.clip(np.maximum(masks[..., 0], masks[..., 1]) / float(own.get("blink_floor", 0.05)), 0.0, 1.0)
+            own_keep = (1.0 - share * share * (3.0 - 2.0 * share))[..., None].astype(np.float32)
+            report["own_lines"] = {"band_tx": [fine, coarse], "relief_rms": round(float(np.sqrt((own_band ** 2).sum(-1).mean())), 4),
+                                   "relief_largest": round(float(np.linalg.norm(own_band, axis=-1).max()), 3),
+                                   "shade_darkest": round(float(own_dark.min()), 3), "lined_share": round(float(lined.mean()), 4)}
         bright = np.maximum(srgb @ luma, 0.02)[..., None]
         for index in range(3):
             delta = stock_difference(path(wrinkles["colour"][index]), size) * (0.5 * float(wrinkles["colour_gain"][index]))
@@ -162,6 +196,11 @@ def main(spec_path):
         del bright
         del srgb
         added_c[0] += colour
+        if own_dark is not None:
+            for index in range(3):
+                gain = float(own["colour_gain"][index])
+                if gain != 0.0:
+                    added_c[index] += (face * (np.exp(gain * own_dark * (own_keep if index == 0 else 1.0)) - 1.0)).astype(np.float32)
         base = np.zeros_like(colour)
         for added in added_c:
             np.maximum(base, -added, out=base)
@@ -175,6 +214,8 @@ def main(spec_path):
         normal_picture(-slopes)[0].save(os.path.join(out, "T_Fold_N0.png"))
         for index, name in enumerate(("T_Fold_N.png", "T_Fold_N2.png", "T_Fold_N3.png")):
             added = stock_difference(path(wrinkles["normal"][index]), size)[..., :2] * (4.0 * float(wrinkles["normal_gain"][index]))
+            if own_band is not None and float(own["normal_gain"][index]) != 0.0:
+                added = added + float(own["normal_gain"][index]) * own_band * (own_keep if index == 0 else 1.0)
             picture, cut = normal_picture((slopes if index == 0 else -slopes) + added)
             picture.save(os.path.join(out, name))
             report["wrinkles"][index].update({"normal_added_largest": round(float(np.linalg.norm(added, axis=-1).max()), 3),

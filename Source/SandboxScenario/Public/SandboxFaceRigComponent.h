@@ -59,6 +59,20 @@ struct FSandboxFaceExpression
 {
 	FString Layer;
 	TMap<FString, double> Controls;
+	/** F14: how much of a flush of the skin the expression asks for, 0 to 1. */
+	double Flush = 0.0;
+};
+
+/** The flush of the face's skin by the tuning's face.flush* (F14 of docs/face.md). */
+struct FSandboxFaceSkinTuning
+{
+	/** The share of a flush that reaches the skin's material; 0: no material is touched. */
+	double Flush = 0.0;
+	/** What the skin's colour is multiplied by at a full flush. */
+	FLinearColor FlushColour = FLinearColor::White;
+	/** The lag of the flush while it grows and while it goes: the time to 63% of the way, s. */
+	double RiseS = 0.0;
+	double FallS = 0.0;
 };
 
 /** How the drawn face's finest level is bound to its bones, for a probe: what does not change with the pose. */
@@ -187,6 +201,15 @@ public:
 	 * effort; the body is only heard and read.
 	 */
 	void SetReact(const FSandboxFaceReactTuning& InTuning) { React.Reset(InTuning); }
+	/**
+	 * The skin's flush (F14 of docs/face.md); before Init. With a share the face's skin materials are made dynamic and told the
+	 * flush the layers' expressions ask for, lagged. A share that reaches no material fails Init.
+	 */
+	void SetSkin(const FSandboxFaceSkinTuning& InTuning) { Skin = InTuning; }
+	/** The flush the skin shows now and the most it showed, 0 to 1 (before the tuning's share). */
+	bool HasFlush() const { return !SkinMaterials.IsEmpty(); }
+	double GetFlush() const { return FlushNow; }
+	double GetFlushMax() const { return FlushMax; }
 	const FSandboxFaceReact& GetReact() const { return React; }
 	/** An answer of the face to the body, as it was asked of the layers. */
 	struct FReaction
@@ -260,6 +283,8 @@ private:
 	void HearBody(const FSandboxBodyEvent& Event);
 	/** The rig's maps into the skin's materials, for the pose just worked out; only with a share. */
 	void ApplyMaps();
+	/** F14: the flush asked for at a time into the skin's materials, lagged; only with a share. */
+	void ApplySkin(double TimeS, double Asked);
 
 	UPROPERTY()
 	TObjectPtr<USkeletalMeshComponent> Body;
@@ -291,6 +316,15 @@ private:
 	/** The face's materials that have the maps' scalars, each made dynamic once, when a share is first above 0. */
 	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> MapMaterials;
+	/** F14: the face's materials that have the skin's colour multiply, each dynamic. */
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> SkinMaterials;
+	FSandboxFaceSkinTuning Skin;
+	/** The flush now, the most it was, what the materials were last told, and the time it was last moved at (under 0: never). */
+	double FlushNow = 0.0;
+	double FlushMax = 0.0;
+	float FlushSet = 0.0f;
+	double FlushTimeS = -1.0;
 	/** Per bone of the face: where the pose last worked out has it, in the component's space. */
 	TArray<FTransform> PosedSpace;
 

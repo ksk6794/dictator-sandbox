@@ -14617,3 +14617,28 @@ photo (the mouth's width and its lit inside): taken. Nothing in the files change
 `laugh` (e1), `brows_high` (e2), `stern` (e3), `scowl` (e4), `sharp_speech` (e5) and `soft_smile` (e6), every one by
 the owner's yes on a sheet of today's rest beside it; the blink, the eyes' look and the face's answers to the body are
 on. Left of the face's plan: F13 and F14, the owner's to place; of its tools, a film camera that keeps the head.
+
+## The face, F14: the face's own lines and a flush (4 December 2026, 20:50 to 21:19)
+
+Decisions 336 and 337. Read: assets (the materials' entries). The six taken expressions were rendered beside their
+photos in one call of the stand and each pair looked at; an editor's probe listed every parameter of the face's
+materials (`Saved\Tools\face\f14\materials.json`: the skin's `Basecolor Global Multiply Post-Bake`, the teeth's
+`Mouth Occlusion Amount`).
+
+| Trial | What | What the pictures showed |
+| --- | --- | --- |
+| Lines 1 | The skin's own band of 2 to 16 texels added everywhere a mask is, relief 2.0 for each set, colour 1.5 | The forehead's own lines deep in `brows_high`; the scowl's forehead crumpled by a fine hatch; in the laugh and the smile every spot of the cheeks darker |
+| Lines 2 | The band 4 to 20 texels, only where it is a line (0.07 to 0.18; in the brows' zone the band's size is 0.04 in the median, 0.11 at the ninetieth hundredth, 0.26 at the ninety-ninth), relief 2.0, 1.25, 1.75, colour 1.5, 1.0, 1.5 | The lines deep, the cheeks clean. Shown |
+| Flush | `face.flush` 1 with the files' colour, scenario `face_skin` | The sharp speech clearly red, the scowl and the laugh a little; the rest the same; no join seen at the collar. `flush_max` 0.96, 0.44 left as the run ends. Shown |
+| Mouth | The teeth material's occlusion 0.05, 0.5, 4, 6, 10 and 20 and the tongue's value 0.2 to 0.6, given at run time | Hardly any change; the code for it taken out again |
+
+From fixed cameras, the lines' trial against today's maps (`Tools\face-film.ps1 -Before f14_lids_before -Diff`, the
+quarter view): open 0.53% of the pixels differ by more than 2 of 255, the blinks 2.6 and 3.7%, shut 4.4%, the brows up
+2.1%, the squint 17.4%, the frown 15.7%. The stand's rest pictures of two runs differ only along outlines (its camera
+is fitted anew each run).
+
+The suite 337 of 338 in 122.6 s, 331 hashes the same as `f1_before`, 0 changed, 7 new; 73 unit tests; the session's
+self-test 15 of 15; the face's nine scenarios pass with `face.flush=1`; `face_skin` filmed with and without the flush
+has the same hashes of bodies and bones. After the trial the content was put back from git: the repository's maps are
+today's. With every gain of `own_lines` at 0, as the spec has them, the script writes the eight textures and
+the two masks byte for byte as the ones the repository's content was made from.

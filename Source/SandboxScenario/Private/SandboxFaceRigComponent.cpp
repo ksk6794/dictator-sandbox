@@ -156,12 +156,15 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 		BlinkControls[Side] = Index ? *Index : INDEX_NONE;
 	}
 	// The named expressions, each as a value for every raw control.
-	Layers.Reset(ExpressionLayers, Reader.GetRawControlCount());
-	Answers.Reset(ExpressionLayers, Reader.GetRawControlCount());
+	// (F14: one value more than the rig has controls, the last: the flush of the skin an expression asks for. It goes through the
+	// layers as a control does, eased and added, and is taken off again before the rig is given its controls.)
+	Layers.Reset(ExpressionLayers, Reader.GetRawControlCount() + 1);
+	Answers.Reset(ExpressionLayers, Reader.GetRawControlCount() + 1);
 	for (const TPair<FString, FSandboxFaceExpression>& Expression : ExpressionSpecs)
 	{
 		TArray<float> Values;
-		Values.Init(0.0f, Reader.GetRawControlCount());
+		Values.Init(0.0f, Reader.GetRawControlCount() + 1);
+		Values.Last() = FMath::Clamp(static_cast<float>(Expression.Value.Flush), 0.0f, 1.0f);
 		for (const TPair<FString, double>& Control : Expression.Value.Controls)
 		{
 			const int32* Index = ControlIndex.Find(CurveName(Control.Key));
@@ -352,6 +355,40 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 		}
 	}
 
+	// F14: the skin's flush. Without a share nothing is done here or in any frame.
+	SkinMaterials.Reset();
+	FlushNow = 0.0;
+	FlushMax = 0.0;
+	FlushSet = 0.0f;
+	FlushTimeS = -1.0;
+	static const FName FlushParameter(TEXT("Basecolor Global Multiply Post-Bake"));
+	for (int32 Slot = 0; Slot < Face->GetNumMaterials() && Skin.Flush > 0.0; ++Slot)
+	{
+		UMaterialInterface* Material = Face->GetMaterial(Slot);
+		FLinearColor Colour;
+		if (!Material || !Material->GetVectorParameterValue(FHashedMaterialParameterInfo(FlushParameter), Colour))
+		{
+			continue;
+		}
+		// (A slot the wrinkle maps made dynamic already is that same instance.)
+		UMaterialInstanceDynamic* Dynamic = Cast<UMaterialInstanceDynamic>(Material);
+		if (!Dynamic)
+		{
+			Dynamic = Face->CreateAndSetMaterialInstanceDynamic(Slot);
+		}
+		if (Dynamic)
+		{
+			SkinMaterials.Add(Dynamic);
+		}
+	}
+	// A switch that is on and reaches nothing must not pass for a setting that makes no difference.
+	if (Skin.Flush > 0.0 && SkinMaterials.IsEmpty())
+	{
+		OutError = FString::Printf(TEXT("face rig: face.flush is %g and no material of %s has the colour '%s'"), Skin.Flush, *InFace->GetName(),
+			*FlushParameter.ToString());
+		return false;
+	}
+
 	AddTickPrerequisiteComponent(InBody);
 	Pose(0.0);
 	return true;
@@ -399,8 +436,11 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	TArray<float> Values;
 	ControlsAt(TimeS, Values);
 	ReactToBody(TimeS);
+	// (F14: the flush the layers ask for rides them as one value after the rig's controls.)
+	Values.Add(0.0f);
 	Layers.AddTo(TimeS, Values);
 	Answers.AddTo(TimeS, Values);
+	const double FlushAsked = Values.Pop(EAllowShrinking::No);
 	// The face's own blink shuts what is left open of the lids.
 	const float Blink = static_cast<float>(Life.BlinkAt(TimeS));
 	if (Blink > 0.0f)
@@ -522,6 +562,38 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	}
 	Gaze.On = bLooksAt ? LookWhat : NAME_None;
 	ApplyMaps();
+	ApplySkin(TimeS, FlushAsked);
+}
+
+void USandboxFaceRigComponent::ApplySkin(double TimeS, double Asked)
+{
+	if (SkinMaterials.IsEmpty())
+	{
+		return;
+	}
+	// A flush comes in a second or two and goes in many: toward what is asked by a first-order lag, by the time since the last pose
+	// (a pose asked for again at its own time, or at an earlier one, moves nothing).
+	const double Step = FlushTimeS >= 0.0 ? TimeS - FlushTimeS : 0.0;
+	FlushTimeS = TimeS;
+	if (Step > 0.0)
+	{
+		const double Lag = Asked > FlushNow ? Skin.RiseS : Skin.FallS;
+		FlushNow += (Asked - FlushNow) * (Lag > 0.0 ? 1.0 - FMath::Exp(-Step / Lag) : 1.0);
+		FlushMax = FMath::Max(FlushMax, FlushNow);
+	}
+	const float Share = static_cast<float>(FMath::Clamp(FlushNow * Skin.Flush, 0.0, 1.0));
+	// The materials are told only of a flush that changed by something a picture can hold.
+	if (FMath::Abs(Share - FlushSet) < 1.0f / 1024.0f && !(Share == 0.0f && FlushSet != 0.0f))
+	{
+		return;
+	}
+	FlushSet = Share;
+	static const FName FlushParameter(TEXT("Basecolor Global Multiply Post-Bake"));
+	const FLinearColor Colour = FMath::Lerp(FLinearColor::White, Skin.FlushColour, Share);
+	for (UMaterialInstanceDynamic* Material : SkinMaterials)
+	{
+		Material->SetVectorParameterValue(FlushParameter, Colour);
+	}
 }
 
 void USandboxFaceRigComponent::HearBody(const FSandboxBodyEvent& Event)

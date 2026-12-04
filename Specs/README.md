@@ -70,7 +70,11 @@ each texel of the lids an open eye shows; `skin_detail.json`'s `lid_clean` names
 how much of the fold a full blink takes out; its `wrinkles` (F7, decision 314) names the build's six difference textures
 of the wrinkle maps as pictures, a gain for each set's relief and colour, `colour_hue` (how much of the colour
 difference's tint is kept: 0, its light and dark alone) and `masks`: the first set's mask pictures with the channels a map
-reads in each, and over how many texels a mask taken off the fold comes back to Epic's. `Specs/face/match.json` is read by `Tools\face-match.ps1` (F8, decision 316): where the reference photos are and which
+reads in each, and over how many texels a mask taken off the fold comes back to Epic's; and `own_lines` (F14, decision 337): the
+normal map the face is built from, `band_tx` (the two widths, in texels, between which the skin's relief and shade are
+its lines), `line_floor` and `line_full` (the band's size under which nothing is a line and from which all of it is),
+a gain for each set's relief and colour (0: the maps are those without it) and `blink_floor` (nothing in the first set
+where the blink's masks are over it). `Specs/face/match.json` is read by `Tools\face-match.ps1` (F8, decision 316): where the reference photos are and which
 of them is the face at rest, the scenario whose body is filmed, the point of the head the camera looks at with its distance
 and field of view (`head_deg`: how the body's head at rest reads to the face finder from straight in front, taken off a
 photo's direction), and `map`, the face finder's 52 expression weights to the rig's raw controls, with `gain` and `floor`
@@ -84,7 +88,8 @@ scalars of the built face's lash materials the character has no value for (`Opac
 drawn). A name the tool does not know is an error.
 `Specs/face/expressions.json` is read by the engine when a face is made (F6, decision 312): `layers`, their names in
 order, and `expressions`, each a name with its `layer` and its `controls`, raw controls of the face's rig from 0 to 1 by
-the names an animation curve has (`CTRL_expressions_browDownL`). `Sandbox.Face` asks for them by name. A layer that is not
+the names an animation curve has (`CTRL_expressions_browDownL`), and, if it flushes the skin, a `flush` from 0 to 1 (F14,
+decision 337; it shows with `face.flush` over 0). `Sandbox.Face` asks for them by name. A layer that is not
 listed, a name used twice, a layer's name or `none` as a name, and a control the rig does not have are errors.
 
 ## physics/*.json: physics assets

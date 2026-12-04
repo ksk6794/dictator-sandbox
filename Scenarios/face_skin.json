@@ -1,0 +1,72 @@
+{
+  "name": "face_skin",
+  "description": "F14 of docs/face.md: a standing body's face asked for the sharp speech, the scowl and the laugh, each held four seconds with a second of rest between: the expressions that ask for a flush of the skin (their \"flush\" in Specs/face/expressions.json; it shows with face.flush over 0, rising over face.flush_rise_s and going over face.flush_fall_s), and whose lines are the face's own (Tools\face-fold.ps1, the spec's own_lines). Film: Tools\film.ps1 -Name face_skin -Times \"0.5,5.5,11.5,17.5\" -Camera \"0,70,157;0,10,157;24\" -Tune \"face.blink=0,face.gaze=0,face.darts=0\".",
+  "duration_s": 19.0,
+  "map": "/Game/Generated/Maps/TestRoom",
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "face_controls": {}
+  },
+  "events": [
+    {
+      "t": 1.0,
+      "type": "console",
+      "command": "Sandbox.Face sharp_speech"
+    },
+    {
+      "t": 6.0,
+      "type": "console",
+      "command": "Sandbox.Face none"
+    },
+    {
+      "t": 7.0,
+      "type": "console",
+      "command": "Sandbox.Face scowl"
+    },
+    {
+      "t": 12.0,
+      "type": "console",
+      "command": "Sandbox.Face none"
+    },
+    {
+      "t": 13.0,
+      "type": "console",
+      "command": "Sandbox.Face laugh"
+    },
+    {
+      "t": 18.0,
+      "type": "console",
+      "command": "Sandbox.Face none"
+    }
+  ],
+  "expect": {
+    "face_asks_taken": 6,
+    "face_asks_refused": 0
+  }
+}

@@ -396,7 +396,13 @@
     "pain_fade_s": 1.0,
     "blow_shut_s": 0.25,
     "wince_s": 1.0,
-    "effort": 0.7
+    "effort": 0.7,
+    "flush": 0.0,
+    "flush_red": 1.0,
+    "flush_green": 0.86,
+    "flush_blue": 0.86,
+    "flush_rise_s": 1.5,
+    "flush_fall_s": 8.0
   },
   "thresholds": {
     "flinch_impulse_ns": 5,

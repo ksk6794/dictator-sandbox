@@ -191,6 +191,18 @@ struct FSandboxFaceTuning
 	double BlowShutS = 0.0;
 	double WinceS = 0.0;
 	double Effort = 0.0;
+	/**
+	 * F14 (docs/face.md): a flush of the skin. Flush is the share of it that reaches the skin's material; 0: no material is touched.
+	 * What a named expression asks for (its "flush" in Specs/face/expressions.json, through the layers) is gone toward by a first-order
+	 * lag, FlushRiseS while it grows and FlushFallS while it goes (the time to 63% of the way); at a full flush the skin's colour is
+	 * multiplied by FlushRed, FlushGreen and FlushBlue. Share, s, factors.
+	 */
+	double Flush = 0.0;
+	double FlushRed = 0.0;
+	double FlushGreen = 0.0;
+	double FlushBlue = 0.0;
+	double FlushRiseS = 0.0;
+	double FlushFallS = 0.0;
 };
 
 /** What the body is doing. The names double as the state names of the tuning files ("states.falling..."). */

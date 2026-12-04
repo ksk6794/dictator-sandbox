@@ -47,6 +47,7 @@
     },
     "pain": {
       "layer": "emotion",
+      "flush": 0.6,
       "controls": {
         "CTRL_expressions_browDownL": 1.0,
         "CTRL_expressions_browDownR": 1.0,
@@ -80,6 +81,7 @@
     },
     "scowl": {
       "layer": "emotion",
+      "flush": 0.5,
       "controls": {
         "CTRL_expressions_browDownL": 0.8,
         "CTRL_expressions_browDownR": 0.8,
@@ -135,6 +137,7 @@
     },
     "laugh": {
       "layer": "emotion",
+      "flush": 0.35,
       "controls": {
         "CTRL_expressions_mouthCornerPullL": 0.8,
         "CTRL_expressions_mouthCornerPullR": 0.8,
@@ -156,6 +159,7 @@
     },
     "sharp_speech": {
       "layer": "emotion",
+      "flush": 1.0,
       "controls": {
         "CTRL_expressions_jawOpen": 0.5,
         "CTRL_expressions_mouthLowerLipDepressL": 0.45,
@@ -199,6 +203,7 @@
     },
     "effort": {
       "layer": "emotion",
+      "flush": 0.9,
       "controls": {
         "CTRL_expressions_browDownL": 0.7,
         "CTRL_expressions_browDownR": 0.7,

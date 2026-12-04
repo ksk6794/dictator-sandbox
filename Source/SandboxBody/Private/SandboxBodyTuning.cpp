@@ -411,6 +411,12 @@ namespace
 		Visitor(FString(TEXT("face.blow_shut_s")), Tuning.Face.BlowShutS);
 		Visitor(FString(TEXT("face.wince_s")), Tuning.Face.WinceS);
 		Visitor(FString(TEXT("face.effort")), Tuning.Face.Effort);
+		Visitor(FString(TEXT("face.flush")), Tuning.Face.Flush);
+		Visitor(FString(TEXT("face.flush_red")), Tuning.Face.FlushRed);
+		Visitor(FString(TEXT("face.flush_green")), Tuning.Face.FlushGreen);
+		Visitor(FString(TEXT("face.flush_blue")), Tuning.Face.FlushBlue);
+		Visitor(FString(TEXT("face.flush_rise_s")), Tuning.Face.FlushRiseS);
+		Visitor(FString(TEXT("face.flush_fall_s")), Tuning.Face.FlushFallS);
 		Visitor(FString(TEXT("thresholds.flinch_impulse_ns")), Tuning.Thresholds.FlinchImpulseNs);
 		Visitor(FString(TEXT("thresholds.flinch_window_s")), Tuning.Thresholds.FlinchWindowS);
 		Visitor(FString(TEXT("thresholds.fall_pelvis_drop_cm")), Tuning.Thresholds.FallPelvisDropCm);
@@ -1656,7 +1662,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Face.PainFadeS, 30.0, TEXT("face"), TEXT("pain_fade_s"), OutError) ||
 		!CheckRange(Face.BlowShutS, 5.0, TEXT("face"), TEXT("blow_shut_s"), OutError) ||
 		!CheckRange(Face.WinceS, 5.0, TEXT("face"), TEXT("wince_s"), OutError) ||
-		!CheckRange(Face.Effort, 1.0, TEXT("face"), TEXT("effort"), OutError))
+		!CheckRange(Face.Effort, 1.0, TEXT("face"), TEXT("effort"), OutError) ||
+		!CheckRange(Face.Flush, 1.0, TEXT("face"), TEXT("flush"), OutError) ||
+		!CheckRange(Face.FlushRed, 2.0, TEXT("face"), TEXT("flush_red"), OutError) ||
+		!CheckRange(Face.FlushGreen, 2.0, TEXT("face"), TEXT("flush_green"), OutError) ||
+		!CheckRange(Face.FlushBlue, 2.0, TEXT("face"), TEXT("flush_blue"), OutError) ||
+		!CheckRange(Face.FlushRiseS, 60.0, TEXT("face"), TEXT("flush_rise_s"), OutError) ||
+		!CheckRange(Face.FlushFallS, 300.0, TEXT("face"), TEXT("flush_fall_s"), OutError))
 	{
 		return false;
 	}
