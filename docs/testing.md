@@ -14014,3 +14014,19 @@ eight films 60 s.
 
 **Open.** The light lines along the hems (variant 3 takes them out; shown and not taken). The uniform's cost in the
 headset's frame is not measured (decision 302).
+
+## The face: stage 1 taken by the owner, both switches on (4 December 2026, 16:30 to 16:45)
+
+The owner was shown the gate's film (`Saved\Films\f_gate\pair.mp4`), a sheet of its frames at five moments with the
+switches at 0 beside both on (`Saved\Films\f_gate_show\gate.png`) and the lashes before and after
+(`Saved\Films\f_gate_show\lashes.png`), and asked for a yes or a no to each of F3, F4 and F5. The answer: "Да".
+
+- `face.wrinkle_maps` and `face.lid_close` are 1 in `Config/Tuning/body.json` (`face.wrinkle_lids` 1 and the other regions 0,
+  as F3 left them). F5 has no switch: the lashes are in the built character.
+- The suite against `f1_before` with the files as they are now: 331 scenarios with the same hashes, 0 changed; 331 of 332 in
+  119.9 s. 69 unit tests. The session's self-test with a picture, 15 of 15.
+- The lids by the probe with the files' values (`Tools\face-probe.ps1`): shut, the right eye's lids crossed 0.84, 0.80 and
+  0.80 mm, the left's 0.81, 0.75 and 0.79, no eyeball seen: F4's figures at 1.
+- The frame with each switch on was measured in its part (F1 and F4): no cost that can be measured.
+
+Stage 1 of `docs/face.md` is done. Next: stage 2, F6.

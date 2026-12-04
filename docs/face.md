@@ -10,12 +10,11 @@ section. Where this work stands among the project's other work is
 [`docs/PRD.md`, Status](PRD.md#status); the head's history is `docs/testing.md`, "Head replacement".
 
 **State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
-lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is built behind `face.wrinkle_maps` at 0, the drawn fold
-taken out by the rig as the lid comes down or the brow goes up, and waits for the owner's yes on its pictures. F4 is built
-behind `face.lid_close` at 0, a corrective on the lids' joints by the blink's share that makes the shut lids meet as the
-MetaHuman's own head's do, and waits for the owner's yes as well. F5 is built, the lashes drawn: short, sparse and thin
-(decision 310); it changes the open eye a little and waits for the owner's yes on the three pictures at rest and the views'
-sheets. The gate of stage 1 is filmed, the three parts together, and waits with them.
+lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is on (`face.wrinkle_maps` 1), the drawn fold
+taken out by the rig as the lid comes down or the brow goes up. F4 is on (`face.lid_close` 1), a corrective on the lids'
+joints by the blink's share that makes the shut lids meet as the MetaHuman's own head's do. F5 is in the built character,
+the lashes drawn: short, sparse and thin (decision 310). **Stage 1 is done:** the owner said yes to F3, F4 and F5 on the
+gate's film and the sheets on 4 December 2026 ("Да"). Next: stage 2, F6.
 
 ## 1. The owner's words
 
@@ -37,7 +36,8 @@ Held against the code and the assets on 4 December.
   relief and for the colour. The skin's material `M_skin_unified_baked` has one scalar for each of the 41, by the relief's name
   (`head_wm1_normal_head_wm1_blink_L`), and that one drives both. With `face.wrinkle_maps` over 0 the component works the maps out
   and sets the scalars, each by its region's share (`face.wrinkle_lids`, `face.wrinkle_brows`, `face.wrinkle_cheeks`,
-  `face.wrinkle_mouth`, `face.wrinkle_neck`). At 0, the files' value, nothing is worked out and no material is touched.
+  `face.wrinkle_mouth`, `face.wrinkle_neck`). At 0 nothing is worked out and no material is touched (the files' value until
+  the owner's yes to F3; 1 since).
 - **A map is a difference laid over the skin's own texture, not a texture in its place.** Read in the material's graph on 4
   December (the function `MF_skin_animated`; this face's instances have `Use Animated Maps` and `Use Delta Maps` on). The colour
   is the skin's plus (the map less 0.5) times 0.5, in sRGB; the normal is the skin's plus 2 times (twice the map less 1); each
@@ -242,8 +242,7 @@ that day on the pictures, before over after from the five views, the change on t
     parameters `Basecolor Animated cm1` to `cm3` and `Normal Animated wm1` to `wm3`, placeholders on this face). How it mixes
     them is not read yet. F3's plan begins there: if a whole map is mixed in by the mask, a map brighter than the clean skin
     can make up for a weak mask.
-- **Built on 4 December 2026, the first way (decision 308; the figures in `docs/testing.md`, "The face, F3").** It waits for
-  the owner's yes on the pictures: `face.wrinkle_maps` is 0 in the files, and the yes sets it to 1.
+- **Built on 4 December 2026, the first way (decision 308; the figures in `docs/testing.md`, "The face, F3"), and taken by the owner on 4 December 2026 on the gate's film and the sheets ("Да"): `face.wrinkle_maps` is 1 in the files.** (Built at 0; the yes set it to 1.)
   - **The material's second way is what makes it hold.** With `Use Delta Maps` off and `Use Delta Calculation` on, the skin's
     material gives, in the linear colour and for the normal's vector alike, the skin plus (a set's whole map minus one
     original shared by the three sets) times the sum of that set's masks, each times its map's weight
@@ -303,7 +302,7 @@ that day on the pictures, before over after from the five views, the change on t
   mm; the upper edge's wave no more than `SandboxNPC70`'s right eye's, 0.6 mm peak to peak; the wet rim not seen from the front,
   the quarter and the player's height. The wave held at 0.5 and 0.75 too. (The first proposal, "no crossing over 0.3 mm", would
   have failed the head that shuts well.)
-- **Built on 4 December 2026 (decision 309; `face.lid_close` at 0 until the owner's yes; `docs/testing.md`, "The face, F4:
+- **Built on 4 December 2026 (decision 309; `face.lid_close` 1 in the files since the owner's yes of 4 December 2026, "Да"; `docs/testing.md`, "The face, F4:
   the corrective").** `USandboxFaceRigComponent` adds to the rig's pose, for each eye's blink control and by its value, a
   translation of ten of the lids' joints (the upper and the lower lid's three edge joints and the two corners' pairs), read
   from `Specs/face/lid_close.json` for the face mesh by its name. The spec is fitted, never written by hand:
@@ -336,7 +335,7 @@ that day on the pictures, before over after from the five views, the change on t
 - First find how the build chooses the lashes and why the mask is the black placeholder (the character's own choice of lashes,
   or the build's quality). Then lashes as the photos have them: sparse and light.
 - This changes the open eye, so it is shown at rest too: the photo, before and after.
-- **Built on 4 December 2026 (decision 310; waits for the owner's yes; `docs/testing.md`, "The face, F5: the lashes").**
+- **Built on 4 December 2026 (decision 310; taken by the owner on 4 December 2026 on the gate's film and the sheets ("Да"); `docs/testing.md`, "The face, F5: the lashes").**
   - **The cause.** The lashes are the character's own choice (`HeadModelSettings.Eyelashes` of the MetaHuman character), and
     its type is `NONE` on a character made by script: the build then gives the lash cards the mask that is black everywhere.
     Not the build's quality. `SandboxNPC70` reads `NONE` to this day.
@@ -359,7 +358,7 @@ sheets beside it, before and after.
 
 **Filmed on 4 December 2026** (`docs/testing.md`, "The face: the gate of stage 1"): `Saved\Films\f_gate\pair.mp4`, the
 switches at 0 beside F3 and F4 on, the lashes in both, and the views' sheets `Saved\Films\f_gate_views`. The gate is
-passed by the owner's yes to F3, F4 and F5.
+passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да").**
 
 ## 7. Stage 2: expressions
 
