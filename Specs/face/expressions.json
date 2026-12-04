@@ -154,6 +154,31 @@
         "CTRL_expressions_eyeUpperLidUpR": 0.25
       }
     },
+    "sharp_speech": {
+      "layer": "emotion",
+      "controls": {
+        "CTRL_expressions_jawOpen": 0.5,
+        "CTRL_expressions_mouthLowerLipDepressL": 0.45,
+        "CTRL_expressions_mouthLowerLipDepressR": 0.45,
+        "CTRL_expressions_mouthCornerPullL": 0.25,
+        "CTRL_expressions_mouthCornerPullR": 0.25,
+        "CTRL_expressions_mouthDimpleL": 0.3,
+        "CTRL_expressions_mouthDimpleR": 0.3,
+        "CTRL_expressions_mouthUpperLipRaiseL": 0.15,
+        "CTRL_expressions_mouthUpperLipRaiseR": 0.15,
+        "CTRL_expressions_teethDownD": 0.1,
+        "CTRL_expressions_tongueDown": 1.0,
+        "CTRL_expressions_tongueIn": 1.0,
+        "CTRL_expressions_tongueBendDown": 1.0,
+        "CTRL_expressions_tongueThin": 1.0,
+        "CTRL_expressions_browRaiseInL": 0.6,
+        "CTRL_expressions_browRaiseInR": 0.6,
+        "CTRL_expressions_browRaiseOuterL": 0.4,
+        "CTRL_expressions_browRaiseOuterR": 0.4,
+        "CTRL_expressions_eyeSquintInnerL": 0.4,
+        "CTRL_expressions_eyeSquintInnerR": 0.4
+      }
+    },
     "fright": {
       "layer": "emotion",
       "controls": {

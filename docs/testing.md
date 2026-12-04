@@ -14596,3 +14596,16 @@ the middle pair longer. The face's eight scenarios pass and the 73 unit tests.
 
 Decision 333. The owner was shown the sheet of today's rest beside `laugh` and asked whether it is taken with the
 teeth as they are: "it will do". Nothing in the files changes, and the teeth stay; e5 is made with them.
+
+## The face, F9: e5 made, the expression `sharp_speech` (4 December 2026, 20:40 to 20:41)
+
+Decision 334. With the teeth to stay (decision 333), three more sheets on the stand, each a cut of the mouths:
+
+| Sheet | Trials, over sheet 3's first of the earlier four | What the pictures showed |
+| --- | --- | --- |
+| 5 | The lower row down 0.8; down 0.5 and back 0.6; down 0.8 with the tongue down, in, bent down and thin at 1; that with the upper row down 0.3 | The row far down leaves only the canines at the sides; the four tongue controls together take the tongue off the opening (the two tried before did not); an upper row is not the photo's |
+| 6 | The tongue so, the lower row down 0.35; down 0.5 with the lower lip 0.3; with a stretch; with the jaw 0.6 | Still only the canines: the row's middle is lower than its sides |
+| 7 | The lower row down 0.2 with the lower lip 0.35; down 0.1 with the lip 0.45; the first with the row back 0.5; the first with the jaw 0.4 | The second shows a low, even row along the mouth's floor, the photo's |
+
+Taken: sheet 7's second, as `sharp_speech`, rendered by its name. The mouth's inside is lit and pink, the photo's
+dark. The face's eight scenarios pass and the 73 unit tests.
