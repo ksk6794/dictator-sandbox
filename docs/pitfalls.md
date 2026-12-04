@@ -1346,7 +1346,10 @@ into `CLAUDE.md` instead.
   (32 texels a cm along the sleeve, 29 across, square to within 6 degrees), so a rectangle in the texture is one on the
   cloth in every pose (`"lay": "cloth"`). And a pair of pockets is not a mirror pair: the left flap is 0.6 cm further
   out than the right. Measure each piece on the mesh, and film the standing body straight from the side before calling
-  a patch's shape done.
+  a patch's shape done. The same again an hour later (decision 315): the tapes were level in the front view and the
+  flaps they lie on are not, which the owner saw at once. What a patch is to be parallel to is the seam of the piece it
+  is sewn on, as that seam lies in the texture, not the view's level; and a patch's place on the standing body is read
+  off a picture of the standing body (the round patch stood 0.5 cm further out there than on the exported mesh).
 
 
 - **A lid has two edges, and a figure for "the lids meet" has to say which.** (4 December 2026, F4.) The probe's crossing is

@@ -14152,3 +14152,41 @@ frame, one rendered process alone, twice each on `face_wrinkles`: the GPU's medi
 **Open.** The owner's yes on the pair film (`Saved\Films\f7_pair\pair.mp4`, 9.73 s, today beside the maps over the whole
 face) sets the four shares to 1. The gains are 1 for every set; a region that reads too strong goes down by its gain in
 the spec, not by its share.
+
+## FR-68: the tapes along the flaps' seam, the round patch over the pocket's middle (4 December 2026, 17:07 to 17:30; decision 315)
+
+**What was asked.** The owner on the pictures of decision 313: the tapes on the pockets lie evenly but not parallel to the
+seam above them; and the round patch exactly in the middle over the right pocket.
+
+**Why the tapes were not parallel.** A tape was laid level as the exported mesh is seen from the front. The flaps are not
+level: on the mesh the right flap's top runs from (-17.1, 134.7) to (-5, 135.8) cm, the left one's from (6, 136.2) to
+(17.5, 135.1), each rising toward the jacket's middle, and on the standing body by about 10 degrees in the picture. In the
+outfit's texture each flap is a pattern laid nearly square, and its top stitches are a straight line: -0.95 degrees from
+the texture's rows on the right flap, 1.00 on the left (found by shearing the band under the flap's top by every slope
+from -10 to 10 degrees in steps of 0.05 and taking the one where the threads' rows are sharpest; the line drawn over the
+texture lies on the threads).
+
+**What was built.** `Tools/python/outfit_paint.py`: a patch laid on the cloth takes `"length": "up"`, its height along the
+view's up as it lies on the cloth in place of the piece's own length (a flap is wider than long), and the report has the
+line of the patch's width in the texture, `width_in_texture_deg`. Both tapes are `"lay": "cloth"`, `"length": "up"` with
+`turn_deg` -7.0 and 5.0: their lines in the texture -1.15 and 0.83 degrees, within 0.2 of the stitches'; no texel off the
+flap.
+
+**The tapes' middles.** In the frame of the stitches, the middle of the flap's cloth between its two sides and by area in
+height is (-11.62, 133.12) and (12.01, 132.96) on the mesh. With the tape there its ends are seen 0.68 and 1.08 cm from the
+right flap's sides, 0.99 and 0.70 from the left one's: the flap turns from the viewer at its outer end, and the picture of
+the standing body showed the same (13 and 28 pixels). The owner judges on the front picture, so each middle is moved along
+the stitches until the two are equal as seen: 0.24 cm inward on the right, 0.16 cm outward on the left, `at` (-11.39,
+133.14) and (11.86, 132.98).
+
+**The round patch.** Over the flap's middle as the standing body is seen. At the mesh's -11.62 it stood 1.1 cm outward of
+the flap's middle in the picture (0.6 of it the place, 0.5 the pose: the cloth over the chest moves with the arms that
+hang); at -10.5 its middle is within 2 pixels of the flap's (395 and 397 of a flap 340 wide). The collar's tip lies over
+its upper inner edge, about a sixth of it (`under_pieces_smaller_than_cm2` as before).
+
+**On the default character.** `Tools\outfit-style.ps1 -Name SandboxNPC70W -Steps apply` after each painting (two). The suite
+against `uniform_patches_before`: 332 scenarios with the same hashes, 0 changed, 2 new (the face's); 333 of 334 in 120 s.
+Pictures: `Saved\Films\uniform_owner\uniform_v6_pockets.jpg` (before and after), `Saved\Films\uniform_w8_pockets`, `_chest`,
+`_front`, `_quarter`.
+
+**Open.** As after decision 311: the light lines along the hems; the uniform's cost in the headset's frame.

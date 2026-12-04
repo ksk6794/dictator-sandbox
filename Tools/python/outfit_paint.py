@@ -20,7 +20,8 @@ A garment's "patches" are sewn on after the cloth: each a flat piece of one colo
 or an "oval", laid as the garment is seen from "view" (front, back, left, right) at "at" (across and up, the mesh's cm); with
 "under_pieces_smaller_than_cm2" it is sewn on the garment's larger pieces alone, and a collar's tip that lies there lies over it;
 with "lay": "cloth" it is cut square on the cloth itself, a rectangle in the texture along the length of the piece it lies on (a
-sleeve's panel, which laid by the view is skewed on an arm that hangs).
+sleeve's panel, which laid by the view is skewed on an arm that hangs), or with "length": "up" upright as the view has it, and
+turned by "turn_deg" (a tape along the seam of the pocket's flap it lies on).
 
 The cloth is one tile that repeats, drawn at the garment's own scale: the texture's texels a centimetre are measured on the mesh
 (the area of its triangles in the texture over their area on the body), so a pixel of the camouflage is as wide on a sleeve as on
@@ -208,7 +209,10 @@ def paint_patch_on_cloth(painted, shade, mesh, patch, size):
     2026). The garment's pieces lie in the texture as the cloth's patterns do, nearly without stretch, so the patch is a
     rectangle in the texture: its middle where "view" and "at" point, on the one piece that lies there, its "size_cm" by
     the texels a centimetre of that piece's cloth is along and across the piece's own length (a sleeve's length), "turn_deg"
-    from that length. The report says how far the cloth under the patch is from lying square in the texture."""
+    from that length. With "length": "up" the patch's height runs along the view's up as it lies on the cloth instead (a tape
+    on a pocket's flap, which is wider than it is long; "turn_deg" then lays the tape along the flap's seam, read from the
+    report's "width_in_texture_deg" against the seam's line in the texture). The report says how far the cloth under the
+    patch is from lying square in the texture."""
     vertices, uvs, faces = mesh
     width, height = (float(x) for x in patch["size_cm"])
     centre = (float(patch["at"][0]), float(patch["at"][1]))
@@ -248,6 +252,8 @@ def paint_patch_on_cloth(painted, shade, mesh, patch, size):
     spread = centres[piece] - np.average(centres[piece], axis=0, weights=area[piece])
     length = np.linalg.eigh((spread * area[piece][:, None]).T @ spread)[1][:, -1]
     length = length if length[1] > 0 else -length
+    if patch.get("length", "piece") == "up":
+        length = np.array([0.0, 1.0, 0.0])
     # texels a cm of cloth along that length and across it, over the triangles the patch reaches
     reach = 0.5 * float(np.hypot(width, height)) + 0.5
     near = np.nonzero(piece & (np.linalg.norm(centres - point, axis=1) < reach))[0]
@@ -296,9 +302,13 @@ def paint_patch_on_cloth(painted, shade, mesh, patch, size):
     hit = (inside > 0.0) & on_piece
     gain = patch_gain(patch, inside)
     row, column = (gy[hit]).astype(np.int64), (gx[hit]).astype(np.int64)
+    # the direction of the patch's width in the texture, as a line: degrees from the texture's rows, the right end down
+    wide = across_t * np.cos(turn) + along_t * np.sin(turn)
+    wide = wide if wide[0] >= 0 else -wide
     painted[row, column] = srgb_to_linear(hex_rgb(patch["srgb"])) * (gain[hit] * shade[row, column])[:, None]
     return {"lay": "cloth", "middle_texel": [round(column0), round(row0)], "middle_cm": [round(float(x), 1) for x in point],
             "length": [round(float(x), 2) for x in length],
+            "width_in_texture_deg": round(float(np.degrees(np.arctan2(wide[1], wide[0]))), 2),
             "texels_per_cm": {"along": round(float(np.linalg.norm(along_t)), 1), "across": round(float(np.linalg.norm(across_t)), 1)},
             "cloth_under_it": {"triangles": int(len(near)),
                                "length_in_texture_deg": [round(float(angles.min()), 0), round(float(angles.max()), 0)],
