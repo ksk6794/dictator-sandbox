@@ -113,6 +113,13 @@ bool FSandboxFaceLayers::Ask(const FString& Name, const FString& Layer, double N
 	return true;
 }
 
+bool FSandboxFaceLayers::Shows(const FString& Layer) const
+{
+	const FString Key = Layer.ToLower();
+	const FLayer* Found = Layers.FindByPredicate([&Key](const FLayer& Each) { return Each.Name == Key; });
+	return Found && Found->Asked != TEXT("none");
+}
+
 void FSandboxFaceLayers::AddTo(double TimeS, TArray<float>& InOutValues) const
 {
 	TArray<float> Shown;

@@ -58,7 +58,7 @@ public:
 	bool IsOn() const { return Tuning.React > 0.0; }
 	const FSandboxFaceReactTuning& GetTuning() const { return Tuning; }
 
-	/** A hit of this impulse, N*s; one under the tuning's least is nothing to the face. */
+	/** A hit of this impulse, N*s; one under the tuning's least is nothing to the face, but ends a wince: the blow has landed. */
 	void TellHit(double TimeS, double ImpulseNs);
 	void TellState(double TimeS, ESandboxFaceBodyState InState);
 	/** A blow is seen coming. */
@@ -73,6 +73,7 @@ private:
 	double PainUntilS = -1.0;
 	double PainShare = 0.0;
 	double WinceUntilS = -1.0;
+	/** The eyes are shut until this at a hit; a wince shuts them for as long as it lasts. */
 	double ShutUntilS = -1.0;
 	/** What each layer was last asked for. */
 	FString Emotion = TEXT("none");

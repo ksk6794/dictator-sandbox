@@ -334,6 +334,11 @@ private:
 	FName LookWhat;
 	FGazeTally Gaze;
 	FSandboxFaceReact React;
+	/**
+	 * The face's own answers to the body are layers of their own, with the same expressions, added over the asked ones: pain
+	 * over an expression Sandbox.Face asked for leaves that expression where it was when the pain is gone.
+	 */
+	FSandboxFaceLayers Answers;
 	TArray<FReaction> Reactions;
 	/** Whether the face listens to the body's events yet, and how many blows the body had seen coming at the last pose. */
 	bool bHearsBody = false;

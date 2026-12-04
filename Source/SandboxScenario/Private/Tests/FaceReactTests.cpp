@@ -99,6 +99,12 @@ bool FSandboxFaceReactTest::RunTest(const FString& Parameters)
 	Asked(React, 22.0);
 	React.TellHit(22.2, 90.0);
 	TestEqual(TEXT("it lands: pain takes the wince's place, the eyes stay shut"), Asked(React, 22.2), FString(TEXT("emotion:pain:1.00")));
+	TestEqual(TEXT("for a blow's moment from the landing, not for the wince's time"), Asked(React, 22.46), FString(TEXT("blink:none:0.00")));
+	React.TellThreat(30.0);
+	Asked(React, 30.0);
+	React.TellHit(30.2, 5.0);
+	TestEqual(TEXT("a light blow lands: the wince is over at once"), Asked(React, 30.2), FString(TEXT("emotion:none:0.00")));
+	TestEqual(TEXT("and the eyes open a blow's moment later"), Asked(React, 30.46), FString(TEXT("blink:none:0.00")));
 
 	FSandboxFaceReact Half;
 	Half.Reset(ReactTuning(0.5));

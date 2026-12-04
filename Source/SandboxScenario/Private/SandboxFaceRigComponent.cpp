@@ -157,6 +157,7 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 	}
 	// The named expressions, each as a value for every raw control.
 	Layers.Reset(ExpressionLayers, Reader.GetRawControlCount());
+	Answers.Reset(ExpressionLayers, Reader.GetRawControlCount());
 	for (const TPair<FString, FSandboxFaceExpression>& Expression : ExpressionSpecs)
 	{
 		TArray<float> Values;
@@ -172,7 +173,8 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 			}
 			Values[*Index] = FMath::Clamp(static_cast<float>(Control.Value), 0.0f, 1.0f);
 		}
-		if (!Layers.Add(Expression.Key, Expression.Value.Layer, Values, OutError))
+		if (!Layers.Add(Expression.Key, Expression.Value.Layer, Values, OutError) ||
+			!Answers.Add(Expression.Key, Expression.Value.Layer, Values, OutError))
 		{
 			OutError = TEXT("face rig: ") + OutError;
 			return false;
@@ -398,6 +400,7 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	ControlsAt(TimeS, Values);
 	ReactToBody(TimeS);
 	Layers.AddTo(TimeS, Values);
+	Answers.AddTo(TimeS, Values);
 	// The face's own blink shuts what is left open of the lids.
 	const float Blink = static_cast<float>(Life.BlinkAt(TimeS));
 	if (Blink > 0.0f)
@@ -579,7 +582,7 @@ void USandboxFaceRigComponent::ReactToBody(double TimeS)
 		Reaction.Share = Ask.Share;
 		Reaction.Why = Ask.Why;
 		FString Reason;
-		Reaction.bTaken = Layers.Ask(Ask.Name, Ask.Layer, TimeS, Ask.BlendS, Reason, Ask.Share);
+		Reaction.bTaken = Answers.Ask(Ask.Name, Ask.Layer, TimeS, Ask.BlendS, Reason, Ask.Share);
 		if (!Reaction.bTaken)
 		{
 			Reaction.Why += TEXT(" (refused: ") + Reason + TEXT(")");
@@ -612,7 +615,8 @@ void USandboxFaceRigComponent::LookWithEyes(double TimeS, TArray<float>& Values)
 	Base.YawDeg = Value(LookControls[0][2]) * EyeOutDeg - Value(LookControls[0][3]) * EyeInDeg;
 	const FSandboxFaceLifeTuning& Tuning = Life.GetTuning();
 	FSandboxEyeLook Target;
-	if (Tuning.Gaze > 0.0)
+	// A look asked for by name (the gaze's layer, Sandbox.Face) is the eyes' own while it is asked: nothing else is looked at.
+	if (Tuning.Gaze > 0.0 && !Layers.Shows(TEXT("gaze")))
 	{
 		if (!Attention.IsValid() && GetOwner())
 		{

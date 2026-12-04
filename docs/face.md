@@ -476,7 +476,7 @@ F11").**
   who struck, the viewer a lying body watches; a body that perceives, a session with `-Perception`), else the viewer
   told whose head is within `face.gaze_viewer_cm` (300 cm) of the body's head: a viewer is told in every session and
   by a scenario's `viewer` event, whether the body perceives or not. With neither the eyes stay where the pose has
-  them, the rest's look up.
+  them, the rest's look up. A look asked for by name (the gaze's layer of F6) is the eyes' own while it is asked.
 - **How they turn.** At `face.gaze_speed_dps` (400 deg/s: a jump of two or three frames, as a person's), no further
   from straight ahead than `face.gaze_max_yaw_deg` and `face.gaze_max_pitch_deg` (30 and 20: beyond that it is the
   head's to turn), and each eye toward the nose by what a near thing needs (2.3 degrees at 70 cm). The look goes into
@@ -503,19 +503,20 @@ F11").**
   impulse, from the share `face.pain_least` (0.4) to all of it at `face.pain_full_ns` (90), on the face within 0.08 s,
   held `face.pain_hold_s` (1.2 s at all of it, half that at the least) and let go over `face.pain_fade_s` (1 s); the
   eyes shut for `face.blow_shut_s` (0.25 s). A blow seen coming (the body's anticipation, a body that perceives): half
-  of pain with shut eyes, for `face.wince_s` (0.6 s) or until the blow lands and pain takes its place. Falling with no
+  of pain with shut eyes, for `face.wince_s` (1 s) or until the blow lands: pain takes its place, or calm after a light one. Falling with no
   pain on the face: `fright`. Getting up: `effort` by the share `face.effort` (0.7). Else nothing: calm.
 - **How.** `FSandboxFaceReact` (arithmetic, a unit test) is told of hits, changes of state and blows seen and says what
   the emotion's layer and the blink's layer are to show; the component hears the body's events (`OnBodyEvent`, which
   the body tells whoever listens), reads its perception's count of anticipations, and asks its own layers, each ask
-  with a share (`FSandboxFaceLayers::Ask`). The body knows nothing of its face; no hash moves.
+  with a share (`FSandboxFaceLayers::Ask`). The answers are layers of their own over the asked ones: pain over an
+  expression `Sandbox.Face` asked for leaves it where it was. The body knows nothing of its face; no hash moves.
 - **Two new named expressions**, first versions of mine, not after a photo: `fright` (the brows up and together, the
   eyes wide, the mouth a little open) and `effort` (the brows down, the eyes narrowed, the lips pressed, the jaw
   clenched), in `Specs/face/expressions.json`; `pain` is F6's.
 - **Measured** on scenario `face_reacts` (a hit of 30 N*s on the head, then one of 200 into the chest, a fall, a
   get-up): pain 0.55 at the first hit with the eyes shut 0.24 s, calm 0.74 s after it; pain 1.0 at the second through
   the fall, calm 1.2 s after; effort from the get-up's start to standing, 6.4 s. A guarded blow of a body that sees:
-  the wince 0.6 s. The body's hashes are the same with the face answering and without, in each.
+  the wince from the sign to the landing, 0.82 s, the eyes open a quarter of a second later. The body's hashes are the same with the face answering and without, in each.
 - **Open:** the owner's yes on `Saved\Films\f12_hit\pair.mp4` (the hit on the head) and the sheet of the faces
   (`Saved\Films\f12_show\faces.png`) sets `face.react` to 1; the film of the fall and the get-up has the face too
   small to judge, and a camera that keeps the head is not made yet; the looks of `fright` and `effort` are the owner's to take or

@@ -29,6 +29,9 @@ public:
 	 */
 	bool Ask(const FString& Name, const FString& Layer, double NowS, double BlendS, FString& OutError, double Share = 1.0);
 
+	/** Whether a layer was last asked for an expression and not for nothing. */
+	bool Shows(const FString& Layer) const;
+
 	/** Adds what the layers show at a time to the controls, each kept within 0 to 1. */
 	void AddTo(double TimeS, TArray<float>& InOutValues) const;
 

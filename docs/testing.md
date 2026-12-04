@@ -14427,3 +14427,22 @@ cut the standing body) and both pairs were filmed again.
 
 **The checks.** Builds 34.8 s; 73 unit tests; the suite against `f1_before`: 331 with the same hashes, 0 changed, six
 face scenarios new; 336 of 337 in 122.5 s; the session's self-test 15 of 15.
+
+## The face, F11's eyes and F12 read by a second reader (4 December 2026, 18:52 to 19:01)
+
+The C++ of the two commits (about 900 lines) was given to a reader who did not write it. Read and found right: the
+signs and the transforms of the eyes' look, the edge cases (time going back, no speed, a long frame, a rig without the
+look's controls or the eyes' bones, no controller, a thing behind the head), the binding's life, the gaze point's
+freshness, the rules (nothing of the body reads the two new members, no wall clock, no new dependency), the reactions'
+order, and both tests' expected values by hand. Three defects, none of which can move a hash, each showing only with a
+switch that is at 0:
+
+| Finding | What was done |
+| --- | --- |
+| In a headset a body whose head is low would look at the player's capsule, a viewer too, 80 cm under the head: the nearest viewer to a low head | `GetLookPoint` takes the highest of the viewers that stand where the nearest does, the rule `NearestViewer` already had. Not run: a scenario has one viewer, and the made-up headset's body stands; the first headset session with a body that lies will show it |
+| A wince did not end when the blow landed: a light hit was ignored whole, and a hard one left the eyes shut for the wince's time | Any hit told ends the wince; the eyes stay shut a blow's moment from the landing. In the test. Measured on the guarded blow: the body sees the fist 0.82 s before it lands, the wince of 0.6 s was over 0.22 s before the blow; `face.wince_s` is 1 now, and the wince runs from the sign at 3.22 s to the landing at 4.04 s, the eyes open at 4.29 s |
+| The face's answers took the place of what `Sandbox.Face` had asked on the same layer, for good; and a named look of the gaze's layer did nothing with a viewer near | The answers are layers of their own, added over the asked ones (a scratch run: `stern` asked at 1 s, a hit at 3 s, `stern` still the emotion's at the end); a named look that is asked is the eyes' own |
+
+After the fixes: a build 28.9 s, 73 unit tests, the suite against `f1_before` 331 the same, 0 changed, 336 of 337 in
+121.4 s, the session's self-test 15 of 15. The films of F11 and F12 were made before the fixes; none of the three
+shows in them (no headset, no asked expression, no blow seen coming).

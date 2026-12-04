@@ -31,8 +31,19 @@ void FSandboxFaceReact::Reset(const FSandboxFaceReactTuning& InTuning)
 
 void FSandboxFaceReact::TellHit(double TimeS, double ImpulseNs)
 {
-	if (!IsOn() || ImpulseNs < Tuning.PainFromNs)
+	if (!IsOn())
 	{
+		return;
+	}
+	// The blow that was seen coming has landed, hard or not: the wince is over, and the eyes stay shut for a blow's moment.
+	const bool bWinced = TimeS < WinceUntilS;
+	WinceUntilS = -1.0;
+	if (ImpulseNs < Tuning.PainFromNs)
+	{
+		if (bWinced)
+		{
+			ShutUntilS = FMath::Max(ShutUntilS, TimeS + Tuning.BlowShutS);
+		}
 		return;
 	}
 	const double Span = Tuning.PainFullNs - Tuning.PainFromNs;
@@ -42,8 +53,6 @@ void FSandboxFaceReact::TellHit(double TimeS, double ImpulseNs)
 	PainShare = TimeS < PainUntilS ? FMath::Max(PainShare, Share) : Share;
 	PainUntilS = FMath::Max(PainUntilS, TimeS + Tuning.PainHoldS * FMath::Lerp(0.5, 1.0, Hard));
 	ShutUntilS = FMath::Max(ShutUntilS, TimeS + Tuning.BlowShutS);
-	// The blow that was seen coming has landed: the wince is over, pain is what the face shows.
-	WinceUntilS = -1.0;
 }
 
 void FSandboxFaceReact::TellState(double TimeS, ESandboxFaceBodyState InState)
@@ -58,7 +67,6 @@ void FSandboxFaceReact::TellThreat(double TimeS)
 		return;
 	}
 	WinceUntilS = TimeS + Tuning.WinceS;
-	ShutUntilS = FMath::Max(ShutUntilS, WinceUntilS);
 }
 
 void FSandboxFaceReact::Advance(double TimeS, TArray<FAsk>& OutAsks)
@@ -109,7 +117,7 @@ void FSandboxFaceReact::Advance(double TimeS, TArray<FAsk>& OutAsks)
 		EmotionShare = Wanted.Share;
 		OutAsks.Add(Wanted);
 	}
-	const bool bWantShut = TimeS < ShutUntilS;
+	const bool bWantShut = TimeS < ShutUntilS || TimeS < WinceUntilS;
 	if (bWantShut != bShut)
 	{
 		bShut = bWantShut;

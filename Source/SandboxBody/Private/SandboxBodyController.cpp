@@ -13521,7 +13521,21 @@ bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FN
 		}
 	}
 	OutWhat = ViewerName;
-	return BestCm >= 0.0;
+	if (BestCm < 0.0)
+	{
+		return false;
+	}
+	// The player's head, not the capsule under it, which is a viewer too in a headset and nearer to a head that is low: of the
+	// viewers that stand where the nearest one does, the highest, as NearestViewer has it (the review of 4 December 2026).
+	const FVector Nearest = OutCm;
+	for (const FSandboxSeen& Thing : Seen)
+	{
+		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= Tuning.Behaviour.LookViewerTogetherCm && Thing.LocationCm.Z > OutCm.Z)
+		{
+			OutCm = Thing.LocationCm;
+		}
+	}
+	return true;
 }
 
 void USandboxBodyController::GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const
