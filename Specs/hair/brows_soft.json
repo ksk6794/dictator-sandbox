@@ -1,13 +1,14 @@
 {
-  "comment": "The wardrobe's Eyebrows_M_Fine on SandboxNPC70W styled after the owner's photo (3 December 2026, decision 277): a narrower, softer, fuller brow, as an old man's: only the strands whose roots are within the band around each brow's middle line, laid along the brow toward the temple with their own direction and some spread, shorter, and each copied beside itself about once. Read by Tools/python/hair_style.py (Tools/hair-style.ps1 -Spec Specs/hair/brows_soft.json). Lengths in cm, angles in degrees.",
+  "comment": "The wardrobe's Eyebrows_M_Fine on SandboxNPC70W styled after the owner's photo (3 December 2026, decision 277): a narrower, softer, fuller brow, as an old man's: only the strands whose roots are within the band around each brow's middle line, laid along the brow toward the temple with their own direction and some spread, shorter, and each copied beside itself; since decision 296 (4 December 2026) lower, thicker and denser, its ends trimmed, after the photos read at their own pitch: the band wider, each strand copied 3.5 times on average, \"reshape\". Read by Tools/python/hair_style.py (Tools/hair-style.ps1 -Spec Specs/hair/brows_soft.json). Lengths in cm, angles in degrees.",
   "seed": 5,
   "groom": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine",
   "face": "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh",
   "styled": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft",
   "scalp_min_z": 145.0,
-  "band": {"comment": "the roots kept: within half_height_cm of each brow's middle line (the median height of its roots in bins of bin_cm along x)", "half_height_cm": 0.35, "bin_cm": 0.5},
+  "band": {"comment": "the roots kept: within half_height_cm of each brow's middle line (the median height of its roots in bins of bin_cm along x)", "half_height_cm": 0.42, "bin_cm": 0.5},
+  "reshape": {"comment": "after the photos at their own pitch (decision 296): the roots that stay, by how far from the face's middle (none nearer than keep_from_cm[0], all from keep_from_cm[1] to keep_to_cm[0], none beyond keep_to_cm[1]: the wisps toward the nose and the tail's end go), and how far each comes down along the skin, by the line through x_cm and down_cm", "seed": 11, "x_cm": [1.6, 2.4, 3.2, 4.0, 4.8, 5.6], "down_cm": [0.1, 0.25, 0.3, 0.36, 0.5, 0.5], "keep_from_cm": [1.2, 1.7], "keep_to_cm": [4.9, 5.4]},
   "flow": {"comment": "outward: every strand drawn along the brow toward the temple (outward, its x turned away from the face's middle) with keep_own of its own direction; spread_deg each strand's turn, wander_deg each step's, follow how much each step is drawn to outward", "mode": "outward", "outward": [1.0, 0.0, -0.05], "keep_own": 0.6, "follow": 0.1, "spread_deg": 10.0, "wander_deg": 5.0},
   "lift": {"comment": "how high over the skin a strand rises: slope at the root, then a cap drawn for each strand between the two shares of cap_cm (one cap: top_from_z under every brow)", "slope_deg": 16.0, "top_from_z": 140.0, "cap_cm_top": 0.18, "cap_cm_sides": 0.18, "cap_share": [0.5, 1.4]},
   "length": {"comment": "every strand this share of its own length", "share": 0.7},
-  "fill": {"comment": "copies of the strands, clone_share for each on average, each root moved along the skin by about jitter_cm", "clone_share": 1.2, "jitter_cm": 0.08}
+  "fill": {"comment": "copies of the strands, clone_share for each on average, each root moved along the skin by about jitter_cm", "clone_share": 3.5, "jitter_cm": 0.13}
 }

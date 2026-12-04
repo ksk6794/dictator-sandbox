@@ -1227,6 +1227,12 @@ into `CLAUDE.md` instead.
 - **The conforming calls refuse a built mesh.** `get_mesh_for_body_conforming_from_template` returns `INVALID_INPUT_DATA` and garbage
   for the assembled body mesh (an optimised LOD 0 of 6 to 8 thousand vertices against the model's 30455), by index and by UVs alike: a
   part of another body (a foot) cannot be put on a preset that way.
+- **A photo of a head that is bowed moves every feature that stands forward of the eye corners.** (4 December 2026.) The
+  reference photos' head is pitched 6 to 9 degrees by the face finder (`head_photo_landmarks.py`, the transform it
+  writes); a camera 10 degrees above the level one gives the same on the head. That alone brings the brows 3 to 4 mm
+  nearer the eyes, and the lid's fold and edge about 1 mm: "the brows are 2 to 5 mm higher than on the photos" was read
+  from a level picture and was mostly the pitch. Before a height is read against a photo, read the photo's pitch and
+  film the head from the camera that gives the same (decision 296).
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

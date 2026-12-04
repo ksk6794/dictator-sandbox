@@ -12851,6 +12851,29 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   disk is that build (the hair 64686 strands to 83601: one filling strand more than before, the brows 1117 to 1159).
   The suite 330 of 331 with every hash of `r4_finish_on`, the session's self-test 15 of 15, 69 unit tests, the
   documents' check. Pictures (local only): `Saved\Films\likeness9_lid`, sheets 40 to 45.
+- **Step 11, the brows: lower, thicker and denser, a warm brown** (4 December 2026, decision 296). The pitch first:
+  the face finder's transform gives the photos' head 8.6, 6.4 and 14.8 degrees of pitch (the two front photos and a
+  third), the head's level picture -0.5; the head filmed from cameras -10, -5, 0, 5, 10 and 15 degrees above the
+  level one, 160 cm from the eyes, reads -8.0, -4.0, -0.5, 3.0, 7.0 and 11.8 (the finder gives about three quarters
+  of the angle). The finder's brow points over the eye corners' line, in eye widths, the lower edge at the brow's
+  middle: the photos 0.57 and 0.67 (left), 0.55 and 0.61 (right); the head level 0.76 and 0.79, from 10 degrees
+  above 0.62 and 0.68: the pitch alone is 0.11 to 0.14 eye widths, 3 to 4 mm. Then by eye, at that pitch, in the
+  frame of the eyes' outer corners (the unit their distance, 7.95 cm on the head): the photos' brow from 0.2 to 0.63
+  of the unit from the middle, its hair between 0.155 and 0.24 to 0.26 over the corners' line (8 mm), flat to 0.5
+  and down after it; the head's from 0.12 to 0.7, between 0.19 and 0.26 (5 to 6 mm of thin strands), rising toward
+  the temple: its middle line 0.015, 0.022, 0.03 and 0.05 of the unit higher at 0.3, 0.4, 0.5 and 0.6 (1.2 to 4 mm).
+  The groom: 1117 strands, their roots 0.5 to 5.6 cm from the middle and 13 mm tall, of which decision 277 kept the
+  7 mm round each brow's middle line (536 strands, 1159 with their copies). The trials: `reshape` (the roots that
+  stay drawn by its own seed: none nearer than 1.2 cm, all from 1.7 to 4.9, none beyond 5.4; each down by the line
+  through 0.1, 0.25, 0.3, 0.36, 0.5 and 0.5 cm at 1.6, 2.4, 3.2, 4.0, 4.8 and 5.6 cm, laid on the skin again, the
+  strand keeping its own direction), the band's half height 0.42 cm for 0.35, 3.5 copies a strand for 1.2 with
+  their roots 0.13 cm about for 0.08: 2066 strands, 474 of the groom's own. A first lowering of 0 to 0.4 cm with the
+  band at 0.35 left the brow 3 mm thinner than the photos' and was not shown. B: the brows' colour melanin 0.5,
+  redness 0.3, white 0.15, desaturation 0.2 (0.55, 0.08, 0.25 and 0.45 before). Without `reshape` the committed
+  spec of decision 277 gave the same bytes as before. The owner took B. Then the spec and the tool's default with
+  B's values: the styled strands the same bytes as the trial's, the six pictures within 0.13 levels in the mean of
+  the trial's (render noise). The suite 330 of 331 with every hash of `r4_finish_on`, the session's self-test 15 of
+  15, 69 unit tests, the documents' check. Pictures (local only): `Saved\Films\likeness10_brows`, sheets 51 to 54.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

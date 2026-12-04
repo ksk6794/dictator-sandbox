@@ -1,6 +1,7 @@
 """A groom's strands styled by a spec (Specs/hair/hairloss_combed.json; Tools/hair-style.ps1, decision 277): every strand laid
 along the skin in the comb's direction as a thin layer, shorter where the spec says, cut at the hairline, and thin places
-filled by copies of the strands around them; with the spec's "front", thin hair in front of the top's (decision 293). Plain
+filled by copies of the strands around them; with the spec's "front", thin hair in front of the top's (decision 293); with
+its "reshape", brows whose ends are thinned out and whose roots come down along the skin (decision 296). Plain
 Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
@@ -168,6 +169,19 @@ def in_band(roots, band):
     return keep
 
 
+def reshape(roots, shape):
+    """Brows: which of the roots stay and how far each comes down, by how far it is from the face's middle (|x|, cm). A
+    root stays by chance (drawn from the shape's own seed): never nearer the middle than keep_from_cm[0], always from
+    keep_from_cm[1] on, always up to keep_to_cm[0], never beyond keep_to_cm[1] (the brow's two ends thin out). It comes
+    down by the line through x_cm and down_cm (flat beyond its ends)."""
+    x = np.abs(roots[:, 0])
+    ramp = lambda t: np.clip(t, 0.0, 1.0) ** 2 * (3.0 - 2.0 * np.clip(t, 0.0, 1.0))
+    share = (ramp((x - shape["keep_from_cm"][0]) / (shape["keep_from_cm"][1] - shape["keep_from_cm"][0]))
+             * (1.0 - ramp((x - shape["keep_to_cm"][0]) / (shape["keep_to_cm"][1] - shape["keep_to_cm"][0]))))
+    keep = np.random.default_rng(shape["seed"]).uniform(size=len(roots)) < share
+    return keep, np.interp(x, shape["x_cm"], shape["down_cm"])
+
+
 def clone(scalp, roots, fill_spec, rng):
     """Copies of the strands, clone_share of them for each strand on average (drawn), each root moved along the skin by about
     jitter_cm: a thicker brow of its own shape."""
@@ -271,6 +285,16 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
     roots = roots[base]
     tips = source.tips().astype(np.float64)[base]
     lengths = source.lengths().astype(np.float64)[base]
+    reshaped = None
+    if "reshape" in spec:
+        # brows: the ends thinned out and the roots brought down along the skin; a strand keeps its own direction
+        keep, down = reshape(roots, spec["reshape"])
+        base, tips, lengths = base[keep], tips[keep], lengths[keep]
+        lowered = roots[keep] - np.c_[np.zeros(keep.sum()), np.zeros(keep.sum()), down[keep]]
+        lowered, _ = scalp.nearest(lowered)
+        tips = tips + (lowered - roots[keep])
+        reshaped = {"kept": int(keep.sum()), "of": int(len(keep)), "down_max_cm": round(float(down[keep].max()), 3)}
+        roots = lowered
 
     if "clone_share" in spec["fill"]:
         new_roots, new_donor, target, region_tris = clone(scalp, roots, spec["fill"], rng)
@@ -346,6 +370,8 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
     }
     if front_said is not None:
         report["front"] = front_said
+    if reshaped is not None:
+        report["reshape"] = reshaped
     with open(report_out, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     print(json.dumps(report, indent=2))
