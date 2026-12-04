@@ -1239,6 +1239,18 @@ into `CLAUDE.md` instead.
   is not adapted, which is why the ears, the lids and the groove arrived whole. `Tools\metahuman-head.ps1` keeps the head
   apart from the body since (`-IsolateHead` 1). After a change to the wrap, hold the built surface against the wrap where
   the change is (`USandboxGroomStrands`' surface, written by `hair-style.ps1`), not only the pictures (decision 298).
+- **A comb laid on skin that faces along it has no direction, and the strands meet in a fan.** (4 December 2026.) The
+  top's hair was combed "across", toward the far side; on the far side the skin faces that way, what is left of the comb on
+  the skin is small and points at the side's widest place from every side of it, and normalised it drew a fan over the ear
+  that passed the owner's look of the whole head and was seen a day later. A direction given in the head's space is turned
+  into the side's own before the skin faces along it (`flow.far_side` of `Specs/hair/hairloss_combed.json`); draw the strands
+  of each side from the strands file when a comb changes (decision 299).
+- **Hair that looks thin is not always few roots, and the hair material's white strands have no place.** (4 December 2026.)
+  The back of the head showed skin with 150 to 166 roots a cm2, as many as the top: its strands were 1 cm long and lay flat.
+  Measure the density and the length before adding strands. And the MetaHuman's hair material draws a white strand by a seed
+  the engine gives each curve in turn: `WhiteAmount` cannot differ between the temple and the back. A colour by place goes in
+  by the strand's own colour (the strands file's tone, the material's Ombre), by the group or by a mask at the root's UV
+  (decision 299).
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

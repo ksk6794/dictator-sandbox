@@ -12928,6 +12928,44 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   step's `-IsolateHead` 1 by default) against the trial's: the same surface point for point (19283 points, 0.0000 cm), the pictures within 0.31 levels in the mean. The suite 330 of 331 with every hash of
   `r4_finish_on`, the session's self-test 15 of 15, 69 unit tests, the documents' check. Pictures (local only):
   `Saved\Films\likeness12_neck`, sheets 71 to 75.
+- **The hair after the twelve steps: the right side, the back's tone, thicker sides and back** (4 December 2026, decision
+  299). The hair filmed close over each ear and from behind (`Saved\Tools\likeness\hairside_films.py`, twelve views;
+  `hairall_films.py` adds the front's). *The right side.* Over the right ear the strands of the top met in a fan under a
+  dark band with a scalloped edge; the left side, the part's, had none. Drawn from the strands file
+  (`Saved\Tools\likeness\hair_draw.py`): 17772 roots of the top's zone (163.5 cm and above) lie on the far side, where
+  the up share of the skin's normal is 0.35 in the median at 163.5 to 164.5 cm, 0.57 at 165.5 to 166.5 and 0.84 above;
+  their comb, "across", laid on skin that faces sideways points at the side's widest place, (-8.2, 0.4, 160.3):
+  the strands ran together toward it. `flow.far_side`: the comb of a top strand on the far side is its own where the
+  normal's up share is 0.8 or more and the side's down at 0.5 or less, at its root and at every step of its march.
+  Trials A (down, as the side under it) and B (back and down, a break where it meets the side's strands); the fan and
+  the band are gone in both. *The tone.* The hair's lightness (CIE L) as a share of the cheek's, in boxes of the side
+  picture (`Saved\Tools\likeness\hair_tone.py`), the two profile photos and the head: the temple 0.82 and 0.56 for
+  0.86, over the ear 1.01 and 0.64 for 0.85, the back 0.54 and 0.33 for 0.79, over the nape 0.49 and 0.52 for 0.75
+  (the second photo is harshly lit; both are darker behind the ear than before it). The material, read from its text
+  export (`M_hair_v4`, `MF_Hair_SaltAndPeper`, `MF_Hair_ColorBlending`, `MF_Hair_SecondaryColors`): the melanin is the
+  blended colour's, then the white strand's where the strand's seed says so; the seed is the engine's, drawn for each
+  curve in turn from a stream started by the group's number (`GroomBuilder.cpp`), with no place in it. A second colour
+  comes in by the group's number (Region), by a mask at the root's UV (Highlights) or by the hair's base colour
+  attribute (Ombre: with `OmbreShift` 0.44 the share is the colour to the power 1.05). Taken: the last. The strands
+  file's second layout, `SGS2`, carries a tone for each point, which `USandboxGroomStrands::ReplaceStrands` writes as
+  the point's colour; the spec's `tone` gives each strand one by its root's y (0 at -5.5 cm, 0.5 at -2.5, 1 at 0.5,
+  each strand its own spread of 0.12). Probes with a black second colour: a tone that steps at the ear drew a sharp
+  line there, the back as before, so the tone arrives by place. Trials: A `hairMelanin` 0.6, `WhiteAmount` 0.25,
+  `OmbreMelanin` 0.27; B 0.75, 0.18, 0.25.
+  The temple 0.90 and 0.91, over the ear 0.85 and 0.82, the back 0.59 and 0.50, over the nape 0.56 and 0.48. *Thicker.*
+  Roots a cm2 within 0.8 cm of a root, in the median: the top 150, the back at 156 to 161 cm 166, at 152 to 156 cm 147,
+  over the ear 119, the nape 116; the strands' length 2.16 cm on top, 1.35 and 0.90 at the back, 0.47 at the nape: not
+  few roots, short strands. `thicken`: for each strand with a root at 160 cm or lower 0.6 copies in the mean (drawn),
+  none at 164 cm, each copy's root moved about 1 mm along the skin and dropped if it comes out under the hairline; laid
+  and cut as every strand, with its own seed after everything else. Trials: A 0.6 (106046 strands for 83621), B 1.2
+  (128490), C 0.6 with `length.sides_share` 0.9 for 0.68 and `nape_share` 0.75 for 0.6 (the back's strands 1.75 cm for
+  1.32, the nape's 0.97 for 0.78). A and B leave a thin band over the nape; C covers it. The tone with C: the back
+  0.56, the nape 0.51, the temple 0.90. The owner took A, A and C. With the new code the spec before the change and
+  the brows' give the same strands to the bit; the strands styled without the thickening are the same to the bit with
+  it. Built again from the committed files: the strands the trial's to the bit (106046), six views' pictures within 0.03 to 0.47 levels of the trial's in the mean, the tone the trial's (the back 0.56, the nape 0.51, the temple 0.90). The suite 330 of 331 with every hash of `r4_finish_on`, the
+  session's self-test 15 of 15, 69 unit tests, the documents' check. Not measured: what 22425 more strands cost in the
+  headset. Seen and not touched: a dark tuft at the very top of the back of the head. Pictures (local only):
+  `Saved\Films\likeness13_hair`, sheets 81 to 85.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

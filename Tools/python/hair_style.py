@@ -1,8 +1,10 @@
 """A groom's strands styled by a spec (Specs/hair/hairloss_combed.json; Tools/hair-style.ps1, decision 277): every strand laid
 along the skin in the comb's direction as a thin layer, shorter where the spec says, cut at the hairline, and thin places
 filled by copies of the strands around them; with the spec's "front", thin hair in front of the top's (decision 293); with
-its "reshape", brows whose ends are thinned out and whose roots come down along the skin (decision 296). Plain
-Python with numpy and scipy, no editor:
+its "reshape", brows whose ends are thinned out and whose roots come down along the skin (decision 296); with the flow's
+"far_side", the top's hair turned down where it reaches the far side of the head, with "thicken", more strands on the sides
+and the back, and with "tone", a tone for each strand by where its root is, written as the strand's colour (decision 299).
+Plain Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
 
@@ -83,13 +85,26 @@ def comb_of(roots, flow):
     return comb, top
 
 
+def far_side_comb(comb, top, points, normal, flow):
+    """With the flow's "far_side": the top's hair, combed across, turns to that side's "down" where it reaches the far side
+    of the head, by how much the skin under it faces up: across where the normal's up share is "up_whole" or more, down at
+    "up_none" or less. Without it the comb across, laid on a skin that faces sideways, points at that side's widest place
+    from all around it and the strands meet there in a fan (the owner's "strange growth" over the right ear, decision 299)."""
+    far = flow.get("far_side")
+    if far is None:
+        return comb
+    share = np.clip((far["up_whole"] - normal[:, 2]) / (far["up_whole"] - far["up_none"]), 0.0, 1.0)
+    share = share * share * (3.0 - 2.0 * share) * (top & (points[:, 0] * float(flow["part_sign"]) < 0.0))
+    return comb * (1.0 - share)[:, None] + np.asarray(far["down"], dtype=np.float64) * share[:, None]
+
+
 def lay(scalp, roots, own, lengths, counts, flow, lift, rng):
     """Each strand marched along the skin from its root: its first direction its comb's, with some of its own, its height
     over the skin rising at the slope up to its cap; every step laid on the skin again under it and drawn a little toward its
     comb (so a strand that goes over the side of the head turns down with it)."""
     _, normal = scalp.nearest(roots)
-    comb, _ = comb_of(roots, flow)
-    combed = on_plane(comb, normal)
+    comb, of_top = comb_of(roots, flow)
+    combed = on_plane(far_side_comb(comb, of_top, roots, normal, flow), normal)
     own_flat = unit(on_plane(own, normal))
     direction = combed + flow["keep_own"] * own_flat
     weak = np.linalg.norm(direction, axis=1) < 0.2
@@ -110,13 +125,22 @@ def lay(scalp, roots, own, lengths, counts, flow, lift, rng):
         under, normal = scalp.nearest(ahead)
         height = np.minimum(k * step * slope, cap)
         nxt = under + normal * height[:, None]
-        direction = unit(on_plane(direction, normal) + flow["follow"] * on_plane(comb, normal))
+        direction = unit(on_plane(direction, normal) + flow["follow"] * on_plane(far_side_comb(comb, of_top, nxt, normal, flow), normal))
         direction = turn(direction, normal, np.radians(rng.normal(0.0, flow["wander_deg"], len(roots))))
         # the step's own length kept: laid on the skin, a step can come out longer or shorter than asked
         nxt = point + unit(nxt - point) * step[:, None]
         path[:, k] = nxt
         point = nxt
     return path
+
+
+def tone_of(roots, tone, rng):
+    """The spec's "tone": each strand's share of the material's second colour, by where its root is from the front of the
+    head to the back ("y_cm" rising, "share" at each, straight between and flat beyond), with a spread of its own for each
+    strand so that the two colours mix where they meet. Written as the strand's colour, which the MetaHuman's hair material
+    blends its Ombre colour in by (decision 299)."""
+    share = np.interp(roots[:, 1], tone["y_cm"], tone["share"])
+    return np.clip(share + rng.normal(0.0, tone["spread"], len(roots)), 0.0, 1.0)
 
 
 def hairline(roots, edge):
@@ -146,6 +170,20 @@ def below_line(path, counts, bins, lowest, edge):
     under[:, 0] = False
     first = np.where(under.any(axis=1), under.argmax(axis=1), -1)
     return first
+
+
+def thicken(scalp, roots, thick, bins, lowest, rng):
+    """The spec's "thicken": the hair of the sides and the back made thicker by copies of its own strands, "times_more" of
+    them for each strand on average (drawn) with a root at "whole_below_z" or lower, none at "none_above_z" or higher and in
+    proportion between (the top keeps its own thin hair); each copy's root moved along the skin by about "jitter_cm". Thin
+    hair stays thinner than thick hair and the hairline stays where it is: a copy whose root comes out under the lowest
+    roots at its angle is dropped (decision 299)."""
+    share = thick["times_more"] * np.clip((thick["none_above_z"] - roots[:, 2]) / (thick["none_above_z"] - thick["whole_below_z"]), 0.0, 1.0)
+    donor = np.repeat(np.arange(len(roots)), rng.poisson(share))
+    new_roots, _ = scalp.nearest(roots[donor] + rng.normal(0.0, thick["jitter_cm"], (len(donor), 3)))
+    angle, z = hair_scalp.place(new_roots)
+    keep = z >= lowest[np.clip(np.searchsorted(bins, angle) - 1, 0, len(lowest) - 1)]
+    return new_roots[keep], donor[keep]
 
 
 def in_band(roots, band):
@@ -334,6 +372,27 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         pieces += [f_path[i, :f_counts[i]] for i in range(len(f_donor))]
         donor, counts, local = np.concatenate([donor, f_donor]), np.concatenate([counts, f_counts]), np.concatenate([local, f_local])
         all_roots, shortened = np.concatenate([all_roots, f_roots]), np.concatenate([shortened, f_wanted])
+    thick_said = None
+    if "thicken" in spec:
+        # its own seed and its own march, after everything else: the strands styled without it are kept to the bit
+        thick = spec["thicken"]
+        t_rng = np.random.default_rng(thick["seed"])
+        t_roots, t_local = thicken(scalp, roots, thick, bins, lowest, t_rng)
+        t_donor = base[t_local].astype(np.int32)
+        t_counts = source.counts[t_donor].astype(np.int64)
+        t_wanted = lengths[t_local] * length_share(t_roots[:, 2], spec["length"])
+        t_own = (tips - roots)[t_local]
+        t_path = lay(scalp, t_roots, t_own, t_wanted, t_counts, spec["flow"], spec["lift"], t_rng)
+        t_first = below_line(t_path, t_counts, bins, lowest, spec["edge"])
+        t_cut = t_first > 0
+        t_step = t_wanted / np.maximum(t_counts - 1, 1)
+        t_wanted[t_cut] = np.maximum(0.15, (t_first[t_cut] - 1) * t_step[t_cut])
+        if t_cut.any():
+            t_path[t_cut] = lay(scalp, t_roots[t_cut], t_own[t_cut], t_wanted[t_cut], t_counts[t_cut], spec["flow"], spec["lift"], t_rng)
+        pieces += [t_path[i, :t_counts[i]] for i in range(len(t_donor))]
+        donor, counts, local = np.concatenate([donor, t_donor]), np.concatenate([counts, t_counts]), np.concatenate([local, t_local])
+        all_roots, shortened = np.concatenate([all_roots, t_roots]), np.concatenate([shortened, t_wanted])
+        thick_said = {"added": int(len(t_donor)), "cut_at_hairline": int(t_cut.sum())}
     points = np.concatenate(pieces)
     # a point the march left under the skin (where the skin's normal turns fast: the ear, the nape) is put just over it
     offsets = np.concatenate([[0], np.cumsum(counts)[:-1]])
@@ -342,7 +401,12 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
     under[offsets] = False
     points[under] += normal[under] * (SKIN_CLEARANCE_CM - heights[under])[:, None]
     widths = -np.ones(len(points), dtype=np.float32)
-    hair_strands.write(strands_out, hair_strands.Strands(donor, counts, points, widths))
+    tones = None
+    if "tone" in spec:
+        # its own seed, so that the strands are the same to the bit with it and without
+        by_strand = tone_of(all_roots, spec["tone"], np.random.default_rng(spec["tone"]["seed"]))
+        tones = np.repeat(by_strand, counts).astype(np.float32)
+    hair_strands.write(strands_out, hair_strands.Strands(donor, counts, points, widths, tones))
 
     heights, _, _ = scalp.height(points)
     highest = np.maximum.reduceat(heights, offsets)
@@ -372,6 +436,8 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         report["front"] = front_said
     if reshaped is not None:
         report["reshape"] = reshaped
+    if thick_said is not None:
+        report["thicken"] = thick_said
     with open(report_out, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     print(json.dumps(report, indent=2))

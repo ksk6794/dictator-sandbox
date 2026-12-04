@@ -13,6 +13,8 @@ namespace
 {
 // The file's first four bytes: a file of another layout is refused, not misread.
 constexpr uint32 GroomStrandsMagic = 0x31534753; // "SGS1"
+// The same with a tone for every point after the widths (ReplaceStrands reads both, ExportStrands writes the first).
+constexpr uint32 GroomStrandsMagicTone = 0x32534753; // "SGS2"
 
 // Every element of one attribute copied into the same attribute of another set, element Dst from element Map[Dst]. A plain
 // value, a fixed array of values (each channel); an attribute of arrays of any length is left at its default and named.
@@ -185,11 +187,12 @@ FString USandboxGroomStrands::ReplaceStrands(UGroomAsset* Groom, UGroomAsset* So
 	int32 NumStrands = 0;
 	int32 NumPoints = 0;
 	Reader << Magic << NumStrands << NumPoints;
-	if (Magic != GroomStrandsMagic || NumStrands <= 0 || NumPoints <= 0)
+	const bool bHasTones = Magic == GroomStrandsMagicTone;
+	if ((Magic != GroomStrandsMagic && !bHasTones) || NumStrands <= 0 || NumPoints <= 0)
 	{
 		return TEXT("not a strands file, or no strands in it");
 	}
-	const int64 Expected = 12 + int64(NumStrands) * 8 + int64(NumPoints) * 16;
+	const int64 Expected = 12 + int64(NumStrands) * 8 + int64(NumPoints) * (bHasTones ? 20 : 16);
 	if (Bytes.Num() != Expected)
 	{
 		return FString::Printf(TEXT("the file has %d bytes, its header says %lld"), Bytes.Num(), Expected);
@@ -231,6 +234,15 @@ FString USandboxGroomStrands::ReplaceStrands(UGroomAsset* Groom, UGroomAsset* So
 	for (float& Width : Widths)
 	{
 		Reader << Width;
+	}
+	TArray<float> Tones;
+	if (bHasTones)
+	{
+		Tones.SetNum(NumPoints);
+		for (float& Tone : Tones)
+		{
+			Reader << Tone;
+		}
 	}
 
 	// Which old strand and which old point each new one takes its attributes from: a point at the same share of its length.
@@ -278,6 +290,24 @@ FString USandboxGroomStrands::ReplaceStrands(UGroomAsset* Groom, UGroomAsset* So
 			for (int32 Index = 0; Index < Counts[Strand]; ++Index, ++Point)
 			{
 				NewWidths[FVertexID(Point)] = Widths[Point] >= 0.0f ? Widths[Point] : FMath::Max(0.0f, PointWidth(Old, Donors[Strand], PointDonors[Point]));
+			}
+		}
+	}
+
+	// A tone given for a point is its colour, a grey (what a hair material reads as the hair's base colour attribute: the
+	// MetaHuman's blends its second colour in by it, "Ombre"); a point without one keeps what its donor's point had.
+	if (Tones.ContainsByPredicate([](float Tone) { return Tone >= 0.0f; }))
+	{
+		if (!New.VertexAttributes().HasAttribute(HairAttribute::Vertex::Color))
+		{
+			New.VertexAttributes().RegisterAttribute<FVector3f>(HairAttribute::Vertex::Color, 1, FVector3f::ZeroVector);
+		}
+		TVertexAttributesRef<FVector3f> NewColors = New.VertexAttributes().GetAttributesRef<FVector3f>(HairAttribute::Vertex::Color);
+		for (int32 Index = 0; Index < NumPoints; ++Index)
+		{
+			if (Tones[Index] >= 0.0f)
+			{
+				NewColors[FVertexID(Index)] = FVector3f(FMath::Min(Tones[Index], 1.0f));
 			}
 		}
 	}
