@@ -158,6 +158,13 @@ struct FSandboxBehaviourView
 	/** Audit 10 (life.hold_look, life.command_look): the looks at a hand that holds the body begun, and the looks at who told it a command. */
 	int32 HoldLooks = 0;
 	int32 CommandLooks = 0;
+	/** Audit 10 (life.vary): the answers drawn from the run's chance (0 without a seed), and the last one's factors. */
+	int32 Variations = 0;
+	double VaryFlinch = 1.0;
+	double VaryArmLeft = 1.0;
+	double VaryArmRight = 1.0;
+	double VaryDelay = 1.0;
+	double VaryHold = 1.0;
 	/**
 	 * L3 (decision 137): whether palms hold a place of a body that lies now (the face after a knockdown or a fall, the palms over a cover),
 	 * as they are laid or let go: the rest after a fall is then judged by the trunk and the legs.
@@ -878,7 +885,7 @@ public:
 	 * R10, step 2: the seed the body's choices draw from (FSandboxChance), told by the run (a scenario's "seed") or the session (a counter
 	 * of its own) as the body starts; 0, the default, draws nothing. The struggle of step 7 draws from it (behaviour.struggle).
 	 */
-	void SetChanceSeed(int32 Seed) { Chance.Reset(Seed); }
+	void SetChanceSeed(int32 Seed) { Chance.Reset(Seed); bVaryDrawn = false; }
 	const FSandboxChance& GetChance() const { return Chance; }
 	/**
 	 * R10, step 8 in part (behaviour.commands): a command from whoever knows the player (a session, a run). get_up: up at once, the player
@@ -1317,6 +1324,22 @@ private:
 	/** Audit 10 (life.hold_look): since when the body has been held while upright (-1: it is not), and whether it looks at the hand now. */
 	double HoldLookSinceS = -1.0;
 	bool bHoldLookAtHand = false;
+	/**
+	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
+	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'.
+	 */
+	double VaryFlinchNow = 1.0;
+	double VaryArmGoal[2] = { 1.0, 1.0 };
+	double VaryArmNow[2] = { 1.0, 1.0 };
+	double VaryDelayNow = 1.0;
+	double VaryHoldNow = 1.0;
+	bool bVaryDrawn = false;
+	/** Draws the next answer's factors. */
+	void DrawVariation();
+	/** Draws the first factors once the seed is known, and eases the arms' toward what was drawn. */
+	void UpdateVariation(double DeltaTime);
+	/** Turns of the arms' bones made larger or smaller by their side's factor; a factor of 1 leaves a turn as it is, to the bit. */
+	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns) const;
 	bool IsCalm() const;
 	double IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count);
 	void UpdateIdleLife(double DeltaTime);

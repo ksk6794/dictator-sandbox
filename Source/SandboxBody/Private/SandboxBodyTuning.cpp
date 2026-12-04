@@ -217,6 +217,11 @@ namespace
 		Visitor(FString(TEXT("life.hold_look_away_s")), Tuning.Life.HoldLookAwayS);
 		Visitor(FString(TEXT("life.command_look")), Tuning.Life.CommandLook);
 		Visitor(FString(TEXT("life.command_look_s")), Tuning.Life.CommandLookS);
+		Visitor(FString(TEXT("life.vary")), Tuning.Life.Vary);
+		Visitor(FString(TEXT("life.vary_flinch")), Tuning.Life.VaryFlinch);
+		Visitor(FString(TEXT("life.vary_arms")), Tuning.Life.VaryArms);
+		Visitor(FString(TEXT("life.vary_times")), Tuning.Life.VaryTimes);
+		Visitor(FString(TEXT("life.vary_in_s")), Tuning.Life.VaryInS);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
@@ -1366,6 +1371,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Life.HoldLook > 0.5 && Life.HoldLookS + Life.HoldLookAwayS < 0.2)
 	{
 		OutError = TEXT("life.hold_look needs hold_look_s and hold_look_away_s of 0.2 s together or more (the look's turns)");
+		return false;
+	}
+	// A factor is 1 plus or minus its spread: under 1 it stays positive.
+	if (!CheckRange(Life.Vary, 1.0, TEXT("life"), TEXT("vary"), OutError) || !CheckRange(Life.VaryFlinch, 0.9, TEXT("life"), TEXT("vary_flinch"), OutError) ||
+		!CheckRange(Life.VaryArms, 0.9, TEXT("life"), TEXT("vary_arms"), OutError) || !CheckRange(Life.VaryTimes, 0.9, TEXT("life"), TEXT("vary_times"), OutError) ||
+		!CheckRange(Life.VaryInS, 10.0, TEXT("life"), TEXT("vary_in_s"), OutError))
+	{
 		return false;
 	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))

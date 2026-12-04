@@ -2056,6 +2056,20 @@ struct FSandboxLifeTuning
 	double HoldLookAwayS = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
+	/**
+	 * No two answers alike (theme T4 of the audit: the same blow twice was one motion played twice, both arms a mirror pair, the
+	 * hand to the head on a timer). vary 1: at every hit that makes a standing body flinch the run's chance draws how this answer
+	 * differs: the flinch's pose by up to vary_flinch of its size either way; each arm by itself by up to vary_arms of its share of
+	 * the flinch's and the balancing poses (so the two arms are no mirror pair), eased over vary_in_s; the delays before the look
+	 * at the blow and the palm on the struck place, and how long each is held, by up to vary_times either way. What the body does
+	 * is the same; how much and how soon is this time's. A run without a seed draws nothing and every factor is 1: its hashes are
+	 * those of vary 0. A session has a seed.
+	 */
+	double Vary = 0.0;
+	double VaryFlinch = 0.0;
+	double VaryArms = 0.0;
+	double VaryTimes = 0.0;
+	double VaryInS = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

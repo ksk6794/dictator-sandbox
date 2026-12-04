@@ -37,6 +37,12 @@ public:
 		IdleLook,
 		/** Audit 10 (life.idle_shift): a calm standing body's shifts of its weight, the pause before each and how far. As IdleLook. */
 		IdleShift,
+		/**
+		 * Audit 10 (life.vary): how large and how quick a standing body's answer to a hit is, drawn anew at every hit that makes it
+		 * flinch: the flinch's size, each arm's share of the flinch's and the balancing poses, the look's and the palm's delay and
+		 * hold. With seed 0 nothing varies (every factor is 1).
+		 */
+		Vary,
 		Count
 	};
 

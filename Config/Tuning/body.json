@@ -268,7 +268,12 @@
     "hold_look_s": 1.4,
     "hold_look_away_s": 1.6,
     "command_look": 1,
-    "command_look_s": 1.5
+    "command_look_s": 1.5,
+    "vary": 1,
+    "vary_flinch": 0.3,
+    "vary_arms": 0.5,
+    "vary_times": 0.4,
+    "vary_in_s": 0.3
   },
   "fall": {
     "aim": 0,

@@ -3465,6 +3465,12 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("idle_shift_max_cm"), Behaviour.IdleShiftMaxCm);
 			BehaviourJson->SetNumberField(TEXT("hold_looks"), Behaviour.HoldLooks);
 			BehaviourJson->SetNumberField(TEXT("command_looks"), Behaviour.CommandLooks);
+			BehaviourJson->SetNumberField(TEXT("variations"), Behaviour.Variations);
+			BehaviourJson->SetNumberField(TEXT("vary_flinch"), Behaviour.VaryFlinch);
+			BehaviourJson->SetNumberField(TEXT("vary_arm_left"), Behaviour.VaryArmLeft);
+			BehaviourJson->SetNumberField(TEXT("vary_arm_right"), Behaviour.VaryArmRight);
+			BehaviourJson->SetNumberField(TEXT("vary_delay"), Behaviour.VaryDelay);
+			BehaviourJson->SetNumberField(TEXT("vary_hold"), Behaviour.VaryHold);
 			// L3 (behaviour.palm_hold; C41 to C44): palms laid, the face hold's hand, and for each hand its palm's least gap to the struck
 			// surface, how long it was within 1 cm of it and how long it held.
 			BehaviourJson->SetNumberField(TEXT("palm_holds"), Behaviour.PalmHolds);

@@ -14808,3 +14808,20 @@ pulls pass, four fall as before (the most energy gained 15.8 J for 3.0, in a pul
 The films of two halves: `Saved\Films\a10_f4_hold\pair.mp4`, `a10_f4_command\pair.mp4`, and the pull,
 `a10_f4_pull\pair.mp4`. Not done: a lying body that is held looks nowhere new (it watches the viewer already,
 `behaviour.watch_lying`); a body held in a stagger. The grab table again with the look kept to a standing body (label `a10_f4b`): 93 of 93, four fall, the most energy gained 3.0 J as before the fix; the suite 341 of 342.
+
+## Audit 10, fix 5: no two answers alike (`life.vary`) (5 December 2026, 00:25 to 00:33)
+
+Decision 345, themes T4 and T3. Two scenarios with seed 7 and three equal blows 6 s apart: `life_vary_blows` (25 N*s on the
+head from the side) and `life_vary_chest` (40 N*s on the chest). With the switch on the factors drawn were, for the last
+blow, the flinch 1.00, the arms 0.78 and 0.82, the delay 1.32, the hold 1.09; in the films the hand comes to the struck head
+sooner after the first blow and later after the third, and stays for other times; the chest's three staggers differ in
+their steps (8 for 6) and little in the arms. Without the switch the three answers were already not the same motion (the
+second and third blows meet a stirred body, fix 1), so this adds less than the theme asked for.
+
+The suite: 336 hashes those of `a10_f4`, six changed, each a scenario with a seed (`face_reacts` and five get-ups; the
+first tick draws five values), two new; 343 of 344. Under the label `a10_f5`: the stand on three seeds 148 of 150 with 147
+at the first attempt (145 before: its trials have seeds), the scorecard's quick run made.
+
+The films: `Saved\Films\a10_f5_head\pair.mp4`, `Saved\Films\a10_f5_chest\pair.mp4`. Not done: another gesture by choice (the
+other hand, both hands, a step back), a varied lying pose, a varied get-up. Not measured: the session itself (a seed's run
+of a recording).

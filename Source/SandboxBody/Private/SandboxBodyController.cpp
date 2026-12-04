@@ -458,6 +458,9 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	IdleShiftDraws = 0;
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
+	VaryFlinchNow = VaryDelayNow = VaryHoldNow = 1.0;
+	VaryArmGoal[0] = VaryArmGoal[1] = VaryArmNow[0] = VaryArmNow[1] = 1.0;
+	bVaryDrawn = false;
 
 	// A foot the pose places is never turned beyond its ankle's range.
 	if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
@@ -1673,7 +1676,9 @@ void USandboxBodyController::UpdatePoseTurns()
 		const double Left = Reactions.FlinchRecoveryS > 0.0 ? FMath::Clamp(1.0 - (ElapsedS - FlinchStartedS) / Reactions.FlinchRecoveryS, 0.0, 1.0) : 0.0;
 		const double Weight = Strength * Left;
 		FlinchPoseWeightNow = Weight;
-		PoseRig.BuildTurns(Tuning.Poses.Flinch, Weight, Turns);
+		// Audit 10 (life.vary): this answer's size, and each arm's share of it.
+		PoseRig.BuildTurns(Tuning.Poses.Flinch, Weight * VaryFlinchNow, Turns);
+		ScaleSideTurns(Turns);
 		GiveStruck(FlinchBone, FlinchImpulseNs, Weight);
 	}
 	// L4, on the floor (reactions.lying_flinch): the struck part of a body that lies gives way along the hit as a standing body's
@@ -3081,6 +3086,7 @@ void USandboxBodyController::AddArmTurns(TArray<FSandboxPoseTurn>& Turns) const
 			continue;
 		}
 		PoseRig.BuildTurns(*Poses[Way], ArmShare[Way], Added);
+		ScaleSideTurns(Added);
 		for (const FSandboxPoseTurn& Turn : Added)
 		{
 			const int32 Bone = Turn.MeshBoneIndex;
@@ -5255,6 +5261,75 @@ void USandboxBodyController::UpdateStir(double DeltaTime)
 	const FSandboxBehaviourTuning& Breath = Tuning.Behaviour;
 	const double RatePerMin = Breath.BreathRestPerMin + (Breath.BreathEffortPerMin - Breath.BreathRestPerMin) * StirShow;
 	StirBreathPhase = FMath::Fmod(StirBreathPhase + UE_DOUBLE_TWO_PI * RatePerMin / 60.0 * DeltaTime, UE_DOUBLE_TWO_PI);
+}
+
+void USandboxBodyController::DrawVariation()
+{
+	// 1 plus or minus the spread; the fixed answer of a run without a seed is the middle, so every factor is 1 to the bit.
+	const bool bOn = Tuning.Life.Vary > 0.5;
+	const auto Around = [this, bOn](double Spread)
+	{
+		return bOn ? 1.0 + Spread * (2.0 * Chance.Draw(FSandboxChance::EPurpose::Vary, 0.5) - 1.0) : 1.0;
+	};
+	VaryFlinchNow = Around(Tuning.Life.VaryFlinch);
+	VaryArmGoal[0] = Around(Tuning.Life.VaryArms);
+	VaryArmGoal[1] = Around(Tuning.Life.VaryArms);
+	VaryDelayNow = Around(Tuning.Life.VaryTimes);
+	VaryHoldNow = Around(Tuning.Life.VaryTimes);
+	if (bOn && Chance.GetSeed() != 0)
+	{
+		++BehaviourView.Variations;
+	}
+	BehaviourView.VaryFlinch = VaryFlinchNow;
+	BehaviourView.VaryArmLeft = VaryArmGoal[0];
+	BehaviourView.VaryArmRight = VaryArmGoal[1];
+	BehaviourView.VaryDelay = VaryDelayNow;
+	BehaviourView.VaryHold = VaryHoldNow;
+}
+
+void USandboxBodyController::UpdateVariation(double DeltaTime)
+{
+	if (!bVaryDrawn)
+	{
+		bVaryDrawn = true;
+		DrawVariation();
+	}
+	// The arms' factors come in over a moment: drawn at a hit, a new one at once would be a jump of an arm already raised.
+	const double Follow = Tuning.Life.VaryInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Tuning.Life.VaryInS) : 1.0;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (VaryArmNow[Side] != VaryArmGoal[Side])
+		{
+			VaryArmNow[Side] += (VaryArmGoal[Side] - VaryArmNow[Side]) * Follow;
+		}
+	}
+}
+
+void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns) const
+{
+	if (VaryArmNow[0] == 1.0 && VaryArmNow[1] == 1.0)
+	{
+		return;
+	}
+	for (FSandboxPoseTurn& Turn : Turns)
+	{
+		const FString Name = Mesh->GetBoneName(Turn.MeshBoneIndex).ToString();
+		if (!Name.StartsWith(TEXT("clavicle")) && !Name.StartsWith(TEXT("upperarm")) && !Name.StartsWith(TEXT("lowerarm")) && !Name.StartsWith(TEXT("hand")))
+		{
+			continue;
+		}
+		const double Scale = Name.EndsWith(TEXT("_l")) ? VaryArmNow[0] : Name.EndsWith(TEXT("_r")) ? VaryArmNow[1] : 1.0;
+		if (Scale == 1.0)
+		{
+			continue;
+		}
+		FQuat Short = Turn.Turn;
+		Short.EnforceShortestArcWith(FQuat::Identity);
+		FVector Axis;
+		double Angle = 0.0;
+		Short.ToAxisAndAngle(Axis, Angle);
+		Turn.Turn = FQuat(Axis, Angle * Scale);
+	}
 }
 
 bool USandboxBodyController::IsCalm() const
@@ -10223,17 +10298,18 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					LookBlowNextCm = Point;
 					bLookBlowNextAtViewer = bAtViewer;
-					LookBlowNextDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
+					LookBlowNextDueS = ElapsedS + Tuning.Behaviour.LookDelayS * VaryDelayNow;
 				}
 				else
 				{
 					LookBlowPointCm = Point;
 					bLookBlowAtViewer = bAtViewer;
-					LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS;
+					LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS * VaryDelayNow;
 					LookBlowNextDueS = -1.0;
 					bLookBlowMade = false;
 				}
-				LookBlowUntilS = ElapsedS + Tuning.Behaviour.LookDelayS + Tuning.Behaviour.LookHoldS;
+				// Audit 10 (life.vary): sooner or later, shorter or longer, by this answer's factors.
+				LookBlowUntilS = ElapsedS + Tuning.Behaviour.LookDelayS * VaryDelayNow + Tuning.Behaviour.LookHoldS * VaryHoldNow;
 				// Audit 10 (life.stir): where it came from is remembered, for the glances back while the body is stirred.
 				StirLookCm = Point;
 				bStirLookAtViewer = bAtViewer;
@@ -10575,7 +10651,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			if (Tuning.Behaviour.FaceHold > 0.5 && bUpright && !bHeadFelled && FaceHoldDueS < 0.0 && FaceHoldSide < 0 && !bBellyHoldOn && HeadHitNs >= Tuning.Behaviour.FaceHoldFromNs &&
 				(!bFromBehind || (bByPalm && Tuning.Behaviour.PalmHoldBehind > 0.5)))
 			{
-				FaceHoldDueS = ElapsedS + Tuning.Behaviour.FaceHoldDelayS;
+				FaceHoldDueS = ElapsedS + Tuning.Behaviour.FaceHoldDelayS * VaryDelayNow;
 				// The side the blow came from, level, in the world as it landed (the reading's eighth finding had it kept in the head's
 				// frame; taken back with the changes above, measured together with them).
 				FaceHoldFrom = (-HitNs).GetSafeNormal2D();
@@ -10689,6 +10765,9 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			FlinchBone = FrameBone;
 			FlinchImpulseNs = HitImpulseNs;
 			FlinchStartedS = ElapsedS;
+			// Audit 10 (life.vary): this flinch's size and arms; the delays and holds drawn here are the next hit's (this one's
+			// were set above, from the draw before).
+			DrawVariation();
 			if (Reactions.ReflexDelayS > 0.0)
 			{
 				// Mechanics first (N4): the flinch's pose and weakening, new goals of the strategies and a decision to step wait
@@ -13486,7 +13565,7 @@ void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 			if (Chosen >= 0)
 			{
 				FaceHoldSide = Chosen;
-				FaceHoldUntilS = ElapsedS + (bByPalm ? Life.PalmHoldS : Life.FaceHoldS);
+				FaceHoldUntilS = ElapsedS + (bByPalm ? Life.PalmHoldS : Life.FaceHoldS) * VaryHoldNow;
 				bFaceHoldPlaced = false;
 				++BehaviourView.FaceHolds;
 				BehaviourView.FaceHoldHand = Chosen;
@@ -14711,6 +14790,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateStir(DeltaTime);
 	UpdateHeadLevel(DeltaTime);
 	UpdateIdleLife(DeltaTime);
+	UpdateVariation(DeltaTime);
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
 	UpdateStumble();
