@@ -1,8 +1,8 @@
 {
   "comment": "The skin's fine detail of the MetaHuman SandboxNPC70 (a man of about 70) laid over SandboxNPC70W's face, after the owner's photos (3 December 2026): read by Tools/python/head_detail.py. Sigmas in texels of the 4096 map; keep_out ellipses [u, v, ru, rv] in the map's units (0 to 1, v down) where the two faces' features do not lie on each other. normal_smooth: polygons of [u, v] corners in the same units where a piece of the delivery's relief is taken out of the face's normal, what is finer than keep_finer_tx texels kept. zones: polygons in the same units, the edge faded over feather_tx texels, where a part of the face has its own values (a value a zone does not name is the spec's own).",
   "size": 4096,
-  "face_bc": "Saved/Reference/Head_Stage02/work/bake_like_cd/T_Face_BC.png",
-  "face_n": "Saved/Reference/Head_Stage02/work/bake_like_cd/T_Face_N.png",
+  "face_bc": "Specs/face/source/bake_like_cd/T_Face_BC.png",
+  "face_n": "Specs/face/source/bake_like_cd/T_Face_N.png",
   "mh_bc": "Saved/Tools/metahuman_head/SandboxNPC70_built/textures/T_Head_LOD3_BC.png",
   "mh_n": "Saved/Tools/metahuman_head/SandboxNPC70_built/textures/T_Head_LOD3_N.png",
   "out": "Saved/Reference/Head_Stage02/work/bake_detail",

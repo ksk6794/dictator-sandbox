@@ -1,6 +1,6 @@
 {
   "comment": "Local changes to the wrapped face of SandboxNPC70W, one feature at a time, each taken by the owner on pictures of the photo, before and after (Tools/head-local.ps1, Tools/python/head_local.py; the rules after decision 279: no change to the whole head, what is accepted stays). Lengths in cm in Blender's axes of the wrap (x to the head's left, -y forward, z up). An edit with \"on\": false is skipped.",
-  "base_wrap": "Saved/Reference/Head_Stage02/work/wrap_lids2",
+  "base_wrap": "Specs/face/source/wrap_lids2",
   "face_colour": "Saved/Reference/Head_Stage02/work/bake_detail/T_Face_BC.png",
   "edits": [
     {

@@ -21,6 +21,17 @@ of it its tip keeps), `color_jitter`, `lift_deg` (how far a strand rises from th
 `stray_lie_mm` (the strands that stand off), `stiffness`, `segment_mm` (a point every this long) and `min_points` (the fewest
 a strand has). `balding_short.json` is the owner's haircut of 2 December 2026.
 
+## face/source: the face's base wrap and base bake
+
+Not text, and kept here because nothing else holds them (the owner's decision 303, 4 December 2026): what every change to
+the face's shape and skin starts from, since the freelancer's delivery they were made from was deleted. `wrap_lids2`: the
+MetaHuman's face mesh wrapped onto the delivered head, its lids put right (`wrap_head.fbx`, the two eyes, `lids.json` what
+was moved); `Specs/face/local_edits.json` and `photo_fit.json` name it as `base_wrap`, and `Tools\head-local.ps1` lays the
+spec's edits on it. `bake_like_cd`: the delivery's skin baked onto the face's UVs (`T_Face_BC.png`, `T_Face_N.png`, the
+body's `T_Body_BC.png`, `bake.json` how); `Specs/face/skin_detail.json` names it, and `Tools\python\head_detail.py` lays
+the pores, the tone, the zones and the folds over it. Never edited by hand and never written over: a tool's result goes
+under `Saved\Reference\Head_Stage02\work` (`wrap_local`, `bake_detail`). The PNG files go through Git LFS.
+
 ## physics/*.json: physics assets
 
 ```json

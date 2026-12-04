@@ -1,6 +1,6 @@
 {
   "comment": "The wrapped face's shape brought to the owner's photos of the person (Tools/python/head_photo_fit.py, decision 279). Photo points are pixels of the photo as saved under Saved/Reference/photos (not committed); model points are cm in Blender's axes of the wrap (y forward negative, z up) on the base wrap. Side: the photo's profile traced by eye on a grid, with the hair's thickness (cm) at each point taken off along the outline's normal; the anchors give the photo's scale, turn and place. Front: the photo's outline found against its flag background on the person's left side, mirrored.",
-  "base_wrap": "Saved/Reference/Head_Stage02/work/wrap_lids2",
+  "base_wrap": "Specs/face/source/wrap_lids2",
   "face_colour": "Saved/Reference/Head_Stage02/work/bake_detail/T_Face_BC.png",
   "side": {
     "photo": "Saved/Reference/photos/3.png",

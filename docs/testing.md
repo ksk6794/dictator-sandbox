@@ -13071,7 +13071,11 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   in one copy and outside git**: `wrap_lids2`, `bake_like_cd`, their results `wrap_local` and `bake_detail` (114 MB),
   those two textures, and the photos. **What can no longer be done**: anything that goes back to the delivery itself:
   a new wrap (`head_wrap.py`, `head_lids.py`), a new bake of its textures (`head_bake.py`), the clay comparison with
-  it (`head_likeness.py`), `metahuman-head.ps1`'s steps import, track and conform. The suite 330 of 331 with every hash of `r4_finish_on` (772 s: the first run after the model's assets came back from git), the session's self-test 15 of 15, 69 unit tests, the documents' check.
+  it (`head_likeness.py`), `metahuman-head.ps1`'s steps import, track and conform. **Since the same day the two bases are
+  in git** (decision 303, the owner: "Положи"): moved to `Specs/face/source` (`wrap_lids2` whole; `bake_like_cd`'s three
+  textures and `bake.json`, its masks left where they were, no tool reads them), the three specs point there, and
+  `head_detail.py` and `head-local.ps1 -NoPictures` run from the new place give `bake_detail`'s three textures and the
+  moved points (`Saved\Tools\head_local\moved.npz`) equal to the bit to those before the move. The suite 330 of 331 with every hash of `r4_finish_on` (772 s: the first run after the model's assets came back from git), the session's self-test 15 of 15, 69 unit tests, the documents' check.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

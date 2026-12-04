@@ -1,0 +1,68 @@
+{
+ "source": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved\\Reference\\Head_Stage02\\work\\head_source.blend",
+ "face": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\Saved\\Tools\\metahuman_head\\SandboxNPC70W\\SandboxNPC70W_Head.fbx",
+ "size": 4096,
+ "options": {
+  "normal_texels": "0",
+  "tone": "delivery",
+  "brows": "out",
+  "body_bc": "C:/Users/ksk67/Git/dictator_sandbox/Saved/Tools/metahuman_head/SandboxNPC70_built/textures/T_Body_BC.png",
+  "tone_light": "0.5",
+  "colour_detail": "0.4"
+ },
+ "face_vertices": 24416,
+ "cover_vertices_full": 15237,
+ "cover_vertices_none": 5884,
+ "device": "OPTIX",
+ "uv_texels": 16003170,
+ "colour_detail": 0.4,
+ "brow_texels": 88460,
+ "plain_share": 0.029,
+ "gain_rgb": [
+  0.3299,
+  0.3323,
+  0.1507
+ ],
+ "mean_before_srgb": [
+  0.8553,
+  0.6013,
+  0.5768
+ ],
+ "mean_mh_srgb": [
+  0.5185,
+  0.3597,
+  0.2322
+ ],
+ "band_texels": 1596882,
+ "face_scale": 0.5673,
+ "body_gain_rgb": [
+  1.4149,
+  1.4497,
+  2.1904
+ ],
+ "mean_target_srgb": [
+  0.6638,
+  0.4632,
+  0.4439
+ ],
+ "local_ratio_p5_p95": [
+  [
+   0.705,
+   1.167
+  ],
+  [
+   0.595,
+   1.236
+  ],
+  [
+   0.595,
+   1.255
+  ]
+ ],
+ "weight_texels_full": 8035859,
+ "body_clipped_share": 0.0,
+ "body_size": [
+  8192,
+  8192
+ ]
+}

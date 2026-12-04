@@ -9,6 +9,7 @@
 *.psd filter=lfs diff=lfs merge=lfs -text
 Content/**/*.png filter=lfs diff=lfs merge=lfs -text
 Content/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+Specs/**/*.png filter=lfs diff=lfs merge=lfs -text
 
 # Text sources
 *.cpp text
