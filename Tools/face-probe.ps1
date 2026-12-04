@@ -48,9 +48,10 @@ if ($Folds) {
     if (-not (Test-Path $foldsFile)) { Write-Output "FACE PROBE ERROR: $foldsFile does not exist"; exit 2 }
 }
 
-# The face's own blinks are off in these runs unless the call names face.blink: a moment is measured in the state it keys
-# (decisions 318 and 324).
-if ("$Tune,$TuneB" -notmatch 'face\.blink=') { $Tune = (@('face.blink=0', $Tune) | Where-Object { $_ }) -join ',' }
+# The face's own life (its blinks, its eyes' look and their small moves) is off in these runs, each unless the call names
+# its value: a moment is measured in the state it keys (decisions 318, 324 and 325).
+$lifeOff = (@('face.blink', 'face.gaze', 'face.darts') | Where-Object { "$Tune,$TuneB" -notmatch ([regex]::Escape($_) + '=') } | ForEach-Object { "$_=0" }) -join ','
+if ($lifeOff) { $Tune = (@($lifeOff, $Tune) | Where-Object { $_ }) -join ',' }
 
 # The runs: each character, with -Tune, and with -TuneB beside it.
 $own = ''

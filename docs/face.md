@@ -20,8 +20,8 @@ changes no look. F9 is begun: `stern`, the expression after e3, is a named expre
 its sheet, 4 December 2026 (decision 322); `scowl`, the expression after e4, is built and waits for the owner's yes
 on its sheet (decision 323).
 F10's teeth are measured. F11's first step, the blink, is on: `face.blink` 1 in the files since the owner's yes on its pair
-film, 4 December 2026 (decisions 318 and 324); its second, the eyes that look at what the body attends to and make small moves, is built with
-`face.gaze` and `face.darts` at 0 until the owner's yes on its pair film (decision 320).
+film, 4 December 2026 (decisions 318 and 324); its second, the eyes that look at what the body attends to and make small moves, is on:
+`face.gaze` and `face.darts` 1 in the files since the owner's yes on its pair film that evening (decisions 320 and 325).
 F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
 before a blow seen coming, fright while it falls, effort while it gets up), is built with `face.react` at 0 until the
 owner's yes on its pair films (decision 321).
@@ -379,7 +379,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is `stern` (decision 317), taken by the owner (decision 322); e4 is built as `scowl` (decision 323) and waits for the owner's yes | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
-| F11, the eyes alive | Step 1, the blink, on by the owner's yes (decisions 318 and 324); step 2, the gaze and the small moves, built at 0 (decision 320); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
+| F11, the eyes alive | Step 1, the blink, on by the owner's yes (decisions 318 and 324); step 2, the gaze and the small moves, on by the owner's yes (decisions 320 and 325); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
 | F12, the face by the body's state | Built at 0 (decision 321). FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
 | F13, the hands of e2 and e5 | A palm at the mouth (L3's palm on the face is there) and a raised finger (the finger rig). The body's work, not the face's: placed by the owner when it comes | The expression with its gesture |
 | F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger | Decided then |
@@ -482,7 +482,7 @@ F11").**
   2026: `face.blink` is 1 in the files (decision 324). Not in this step: the gaze on the viewer or a threat, the eyes' small moves, the lids following
   the gaze, a blink at a blow (F12).
 
-**F11, step 2: the eyes look, built on 4 December 2026 with `face.gaze` and `face.darts` at 0 (decision 320;
+**F11, step 2: the eyes look, built on 4 December 2026 (decision 320) and on since the owner's yes that evening (decision 325;
 `docs/testing.md`, "The face, F11").**
 
 - **What the eyes look at.** The point the body's attention is on, asked of the body's controller, which is only read
@@ -506,7 +506,11 @@ F11").**
   small moves, eight of those in 17 s; with a neck that follows a hand (the scenario of N5 with the face posed), the
   head is 9.4 degrees off the hand in the mean and the eyes 0.12. The body's hashes are the same with the eyes and
   without, in each.
-- **Open:** the owner's yes on `Saved\Films\f11_gaze\pair.mp4` (17 s: today beside the eyes that look; the camera is
+- **On since the owner's yes of 4 December 2026 (decision 325):** `face.gaze` and `face.darts` are 1 in the files. A
+  scenario without a viewer and without a seed has nothing to look at and makes no small move: its eyes are the
+  pose's. The lids' film, the lids' probe and the stand against the photos switch both off for their own runs unless
+  the call names them. What follows is as it was written before the yes.
+- **Open then:** the owner's yes on `Saved\Films\f11_gaze\pair.mp4` (17 s: today beside the eyes that look; the camera is
   where the viewer first stands) sets `face.gaze` and `face.darts` to 1. Not in this step: a look away from the viewer
   now and then, the eyes of a body that lies or is afraid (F12's), the brows' part in a look up.
 

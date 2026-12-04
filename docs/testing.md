@@ -14488,3 +14488,26 @@ Decision 324, the owner's yes on the pair film. `face.blink` is 1 in the files; 
   337 in 121.6 s; 73 unit tests; the session's self-test 15 of 15.
 - **To know:** any other film of the character close up (the clothes', the hair's, the head's) now has a blink of
   0.34 s every few seconds; one that compares pictures at set moments gives `face.blink=0` by `-Tune`.
+
+## The face, F11: the eyes that look switched on (4 December 2026, 19:42 to 19:48)
+
+Decision 325, the owner's yes on the pair film. `face.gaze` and `face.darts` are 1 in the files; no code changed.
+
+| Scenario, the files as they are | Frames the eyes had a thing to look at (beyond the bounds) | Off it, mean and most, degrees | Small moves | Blinks |
+| --- | --- | --- | --- | --- |
+| `face_lids`, `face_named`, `face_wrinkles` (no viewer, no seed) | 0 | | 0 | 2, 1, 2 |
+| `face_alive` (no viewer, seed 11) | 0 | | 9 | 4 |
+| `face_gaze` (a viewer goes past, seed 11) | 1574 (192) | 0.84, 3.09 | 8 | 3 |
+| `face_reacts` (hits, a fall, a get-up, seed 11) | 171 (171) | | 11 | 4 |
+
+The error in `face_gaze` is the small moves' own (0.07 and 1.80 without them, measured when the step was built). In
+`face_reacts` the body's neck is turned for 1.9 s to a point the eyes cannot reach, and they stay at their bound.
+
+- **The tools.** `Tools\face-film.ps1`, `Tools\face-probe.ps1` and the stand against the photos add `face.gaze=0` and
+  `face.darts=0` beside `face.blink=0`, each unless the call names it. The probe run lists neither blinks nor eyes and
+  gives the shut eye as before; the stand's sheet of `scowl` differs from the one made before the switch by 0.2 of 255
+  in the mean, 8 at most (two runs of one build differ by about 1).
+- **The checks.** The suite against `f1_before`: 331 with the same hashes, 0 changed, six face scenarios new; 336 of
+  337 in 122 s; 73 unit tests; the session's self-test 15 of 15.
+- **Not measured:** what the eyes' arithmetic costs a frame in the headset, and the look at a player in a headset
+  whose body lies (the review's first finding, fixed by reading): the first headset session will show both.

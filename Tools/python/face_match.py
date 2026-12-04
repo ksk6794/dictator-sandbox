@@ -160,9 +160,11 @@ def plan(spec_path, find_path, films_path, args):
                   open(os.path.join(folder, "trial.json"), "w", encoding="utf-8"), indent=1)
         film = {"name": "match_" + photo, "file": file, "tag": "match_" + photo, "camera": line,
                 "times": ",".join("%g" % t for t in [REST_S] + times), "cols": len(times) + 1, "tile_h": 720, "crop_w": 1.0}
-        # the face's own blinks (F11) would shut the eyes of whichever trial they fell on
+        # the face's own life (F11) is off, each value unless the call names it: a blink would shut the eyes of whichever
+        # trial it fell on, and the eyes' own look is no part of an expression
         tune = option(args, "--tune", "")
-        film["tune"] = tune if "face.blink=" in tune else ",".join(t for t in ("face.blink=0", tune) if t)
+        own = ",".join(name + "=0" for name in ("face.blink", "face.gaze", "face.darts") if name + "=" not in tune)
+        film["tune"] = ",".join(t for t in (own, tune) if t)
         films.append(film)
         print("  %s: %s, %d trial(s); the camera %.0f deg to the side, %.0f deg up" % (photo, source, len(trials), side, rise))
     json.dump(films, open(films_path, "w", encoding="utf-8"), indent=1)
