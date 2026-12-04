@@ -14549,3 +14549,8 @@ photo a smile of 0.56 and 0.55, the mouth less pressed and the look aside.
 Taken: sheet 4's second with the jaw at 0.1. Rendered by its name (`-Expression soft_smile`); the face's eight
 scenarios pass and the 73 unit tests. The finder's weights apart from the photo's, in sum: the first guess 1.87,
 `soft_smile` 2.23, which again follows the eyes and not the mouth.
+
+## The face, F9: `soft_smile` taken by the owner (4 December 2026, 20:14)
+
+Decision 329. The owner was shown the sheet of today's rest beside `soft_smile` and told the three places it is short
+of the photo (the closed lips, the cheeks and lines, the head's tilt): "it will do". Nothing in the files changes.
