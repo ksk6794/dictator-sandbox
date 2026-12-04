@@ -9,6 +9,10 @@ sRGB value, a seed) and "garments", each with the texture it is painted from ("s
 the editor exported it, <work>/textures/<asset>.png), the mesh its UVs are read from ("mesh", <work>/meshes/<asset>.obj) and
 what of the source's shading is kept ("detail", 0 none to 1 all: the seams, the folds' shade and the wear are the source's
 brightness over its own local mean). A garment with "tint" and no pattern is the source turned to that colour (the undershirt).
+With "other", the outfit's second colouring of the garment, what is not cloth (where the two are alike: a zip, a button) is
+kept as the source has it, or with "rest_tint" turned to that colour by its brightness.
+A garment's "patches" are sewn on after the cloth: each a flat piece of one colour ("srgb") of "size_cm" on the cloth, a "box"
+or an "oval", laid as the garment is seen from "view" (front, back, left, right) at "at" (across and up, the mesh's cm).
 
 The cloth is one tile that repeats, drawn at the garment's own scale: the texture's texels a centimetre are measured on the mesh
 (the area of its triangles in the texture over their area on the body), so a pixel of the camouflage is as wide on a sleeve as on
@@ -68,9 +72,9 @@ def cloth_tile(pattern):
     return index
 
 
-def texels_per_cm(obj_path, size):
-    """The texture's texels a centimetre of the garment, from the mesh: for each triangle the root of its area in the texture
-    over its area on the body. Returns the median over the surface (by area) and the 10th and 90th percentiles."""
+def read_obj(obj_path):
+    """A mesh as the editor wrote it: its points (x across, y up, z from back to front, cm), its texture coordinates and its
+    triangles, each corner a point's and a texture coordinate's number."""
     vertices, uvs, faces = [], [], []
     with open(obj_path, "r", encoding="utf-8", errors="replace") as handle:
         for line in handle:
@@ -84,7 +88,99 @@ def texels_per_cm(obj_path, size):
                     tri = (corners[0], corners[k], corners[k + 1])
                     if all(len(c) > 1 and c[1] for c in tri):
                         faces.append([[int(c[0]) - 1, int(c[1]) - 1] for c in tri])
-    vertices, uvs, faces = np.array(vertices), np.array(uvs), np.array(faces)
+    return np.array(vertices), np.array(uvs), np.array(faces)
+
+
+# The sides a garment is looked at from: the mesh's axis that runs across the picture, its sign, and the axis toward the viewer
+# with its sign. Up is the mesh's y in every one.
+VIEWS = {"front": (0, 1.0, 2, 1.0), "back": (0, -1.0, 2, -1.0), "left": (2, -1.0, 0, 1.0), "right": (2, 1.0, 0, -1.0)}
+
+
+def project(mesh, view, centre, half, step):
+    """The garment seen from one side without perspective: for every cell of a grid on the picture's plane ("step" cm a cell,
+    "half" cm each way from "centre", across and up) the texture coordinate of the surface nearest the viewer, NaN where there
+    is none. What a patch is laid by: sewn on as seen from that side, over whichever pieces of the garment lie there."""
+    vertices, uvs, faces = mesh
+    across, across_sign, toward, toward_sign = VIEWS[view]
+    points = vertices[faces[:, :, 0]]
+    a = points[:, :, across] * across_sign - centre[0]
+    b = points[:, :, 1] - centre[1]
+    depth = points[:, :, toward] * toward_sign
+    t = uvs[faces[:, :, 1]]
+    columns = int(round(2 * half[0] / step))
+    rows = int(round(2 * half[1] / step))
+    best = np.full((rows, columns), -np.inf)
+    out = np.full((rows, columns, 2), np.nan)
+    inside = (a.max(axis=1) > -half[0]) & (a.min(axis=1) < half[0]) & (b.max(axis=1) > -half[1]) & (b.min(axis=1) < half[1])
+    for k in np.nonzero(inside)[0]:
+        c0 = max(int(np.floor((a[k].min() + half[0]) / step)), 0)
+        c1 = min(int(np.ceil((a[k].max() + half[0]) / step)) + 1, columns)
+        r0 = max(int(np.floor((b[k].min() + half[1]) / step)), 0)
+        r1 = min(int(np.ceil((b[k].max() + half[1]) / step)) + 1, rows)
+        if c1 <= c0 or r1 <= r0:
+            continue
+        ga, gb = np.meshgrid((np.arange(c0, c1) + 0.5) * step - half[0], (np.arange(r0, r1) + 0.5) * step - half[1])
+        det = (b[k, 1] - b[k, 2]) * (a[k, 0] - a[k, 2]) + (a[k, 2] - a[k, 1]) * (b[k, 0] - b[k, 2])
+        if abs(det) < 1e-12:
+            continue
+        w0 = ((b[k, 1] - b[k, 2]) * (ga - a[k, 2]) + (a[k, 2] - a[k, 1]) * (gb - b[k, 2])) / det
+        w1 = ((b[k, 2] - b[k, 0]) * (ga - a[k, 2]) + (a[k, 0] - a[k, 2]) * (gb - b[k, 2])) / det
+        w2 = 1.0 - w0 - w1
+        z = w0 * depth[k, 0] + w1 * depth[k, 1] + w2 * depth[k, 2]
+        hit = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6) & (z > best[r0:r1, c0:c1])
+        best[r0:r1, c0:c1][hit] = z[hit]
+        for axis in (0, 1):
+            value = w0 * t[k, 0, axis] + w1 * t[k, 1, axis] + w2 * t[k, 2, axis]
+            out[r0:r1, c0:c1, axis][hit] = value[hit]
+    return out
+
+
+def paint_patch(painted, shade, mesh, patch, size, density):
+    """A patch sewn on the garment (a name tape, a sleeve's panel): a flat piece of one colour with a dark edge and a line of
+    stitches inside it, laid as seen from one side ("view", "at" across and up in the mesh's cm) over whichever pieces of the
+    garment lie there, of "size_cm" on the cloth itself: where the cloth leans from the view (a sleeve seen from the side) the
+    patch is drawn that much shorter in the view. "shade" is what the cloth around it is shaded by, so a fold runs through it."""
+    width, height = (float(x) for x in patch["size_cm"])
+    reach = 0.5 * float(np.hypot(width, height)) + 0.3
+    centre = (float(patch["at"][0]), float(patch["at"][1]))
+    # how many cm of cloth a cm of the view is, across and up: the texture's texels a cm of the view over those a cm of cloth
+    coarse = project(mesh, patch["view"], centre, (reach, reach), 0.1) * size
+    lean = []
+    for axis in (1, 0):
+        steps = np.linalg.norm(np.diff(coarse, axis=axis), axis=2) / 0.1
+        steps = steps[np.isfinite(steps)]
+        lean.append(float(np.clip(np.median(steps) / density, 1.0, 4.0)) if steps.size else 1.0)
+    step = 0.4 / density / max(lean)
+    uv = project(mesh, patch["view"], centre, (reach, reach), step)
+    rows, columns = uv.shape[:2]
+    a, b = np.meshgrid(((np.arange(columns) + 0.5) * step - reach) * lean[0], ((np.arange(rows) + 0.5) * step - reach) * lean[1])
+    turn = np.radians(float(patch.get("turn_deg", 0.0)))
+    along = a * np.cos(turn) + b * np.sin(turn)
+    up = -a * np.sin(turn) + b * np.cos(turn)
+    if patch.get("shape", "box") == "oval":
+        inside = (1.0 - np.sqrt((along / (width / 2)) ** 2 + (up / (height / 2)) ** 2)) * min(width, height) / 2
+    else:
+        corner = float(patch.get("corner_cm", 0.3))
+        qa, qb = np.abs(along) - (width / 2 - corner), np.abs(up) - (height / 2 - corner)
+        inside = corner - (np.hypot(np.maximum(qa, 0.0), np.maximum(qb, 0.0)) + np.minimum(np.maximum(qa, qb), 0.0))
+    hit = (inside > 0.0) & np.isfinite(uv[..., 0])
+    gain = np.ones_like(inside)
+    gain[inside < float(patch.get("edge_cm", 0.1))] = float(patch.get("edge_gain", 0.55))
+    stitch = float(patch.get("stitch_cm", 0.3))
+    gain[(inside >= stitch) & (inside < stitch + 0.07)] = float(patch.get("stitch_gain", 0.7))
+    for ring in patch.get("rings_cm", []):
+        gain[(inside >= ring) & (inside < ring + 0.12)] = float(patch.get("ring_gain", 1.25))
+    column = np.clip((uv[..., 0][hit] * size).astype(np.int64), 0, size - 1)
+    row = np.clip(((1.0 - uv[..., 1][hit]) * size).astype(np.int64), 0, size - 1)
+    painted[row, column] = srgb_to_linear(hex_rgb(patch["srgb"])) * (gain[hit] * shade[row, column])[:, None]
+    return {"lean": lean, "texels": int(np.unique(row * size + column).size),
+            "cells_off_the_garment": int((inside > 0.0).sum() - hit.sum())}
+
+
+def texels_per_cm(obj_path, size):
+    """The texture's texels a centimetre of the garment, from the mesh: for each triangle the root of its area in the texture
+    over its area on the body. Returns the median over the surface (by area) and the 10th and 90th percentiles."""
+    vertices, uvs, faces = read_obj(obj_path)
     p = vertices[faces[:, :, 0]]
     t = uvs[faces[:, :, 1]] * size
     area_body = 0.5 * np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
@@ -157,7 +253,18 @@ def main():
                 entry["cloth_share"] = float(is_cloth.mean())
                 Image.fromarray((is_cloth * 255).astype(np.uint8)).resize((1024, 1024)).save(
                     os.path.join(out_dir, garment["output"] + "_cloth.png"))
-                painted = source_linear + (painted - source_linear) * is_cloth[..., None]
+                rest = source_linear
+                if "rest_tint" in garment:
+                    # and takes one colour for another by its own brightness: a white zip's tape and teeth in the cloth's olive
+                    luminance = source_linear @ np.array([0.2126, 0.7152, 0.0722])
+                    bright = float(np.quantile(luminance[is_cloth < 0.5], 0.9))
+                    rest = srgb_to_linear(hex_rgb(garment["rest_tint"])) * np.clip(luminance / max(bright, 1e-4), 0.0, 1.5)[..., None]
+                painted = rest + (painted - rest) * is_cloth[..., None]
+        if garment.get("patches"):
+            mesh = read_obj(os.path.join(work, "meshes", garment["mesh"] + ".obj"))
+            shade = np.clip(detail, 0.0, float(garment.get("detail_max", 1.5))) ** strength
+            entry["patches"] = {patch["name"]: paint_patch(painted, shade, mesh, patch, size, density["median"])
+                                for patch in garment["patches"]}
         image = (linear_to_srgb(painted) * 255 + 0.5).astype(np.uint8)
         Image.fromarray(image).save(os.path.join(out_dir, garment["output"] + ".png"))
         entry["mean_srgb"] = [int(c) for c in image.reshape(-1, 3).mean(axis=0)]
