@@ -13663,3 +13663,6 @@ states, 34 s a film; the sheets `Saved\Films\f2_after`, local only).
 **The checks.** The suite against `f1_before`: 331 scenarios with the same hashes, 0 changed, `face_lids` new; 331 of 332 in
 126 s. The session's self-test 15 of 15. The lids' probe on the new build gives F1's figures to the last digit (the shape did
 not change). `Content/HeadImport` removed again after the part.
+
+**The owner, on the seven sheets and the open eye close up:** "Принимаю" (13:58). F2 is taken as built, the change on the
+open right eye with it.

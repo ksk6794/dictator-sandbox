@@ -10,7 +10,7 @@ section. Where this work stands among the project's other work is
 [`docs/PRD.md`, Status](PRD.md#status); the head's history is `docs/testing.md`, "Head replacement".
 
 **State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
-lids' skin cleaned, and waits for the owner's yes on its pictures. Next: F3.
+lids' skin cleaned, and taken by the owner ("Принимаю"). Next: F3.
 
 ## 1. The owner's words
 
@@ -181,8 +181,8 @@ rendered runs of one build do not give the same picture (section 9).
 
 ### F2. The lid's skin cleaned where the open eye hardly shows it
 
-Built on 4 December 2026 (decision 306; the figures in `docs/testing.md`, "The face, F2"). It waits for the owner's yes on
-the pictures, before over after from the five views.
+Built on 4 December 2026 (decision 306; the figures in `docs/testing.md`, "The face, F2"). Taken by the owner
+that day on the pictures, before over after from the five views, the change on the open right eye among them: "Принимаю".
 
 - **The plan's border was wrong.** It was to be "the texels no camera sees on the open eye". Nearly none is hidden: a viewer
   in front sees all but a few hundred texels of each lid. The open eye does not cover the lid's skin, it gathers it into a
@@ -199,7 +199,7 @@ the pictures, before over after from the five views.
   even brown band. No texel outside the zone changes.
 - **What changed in the pictures.** Closing and shut: the dark comb on the right lid and the streaks on both are gone, and the
   lid is skin of one tone. The brows up: the comb is gone from the raised lid.
-- **The open eye changed in one place, and that is the owner's to take.** The right eye's lid showed a part of the comb at
+- **The open eye changed in one place, told to the owner and taken.** The right eye's lid showed a part of the comb at
   rest too, a row of dark dashes on the strip of skin over the lashes. It is gone: 1.5% of that view's pixels differ by more
   than 8 of 255, all on that strip. The left eye and the quarter's view are as before (0.03% and 0.12%).
 - **Left as it is:** the fold's drawn line and the shade under it, which stay over the shut lid (F3); the lids' edges (F4).
