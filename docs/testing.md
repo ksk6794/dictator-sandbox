@@ -13620,3 +13620,46 @@ front edge and how far it has come down since the open eye:
 **Off the plan.** `SandboxNPC70`'s face has no rim strip and another mesh at its finest level (5048 triangles of skin against
 23860), so the probe finds the lids on the skin itself and uses the strip only for the rim. "To the pixel" could not be held
 (decision 305). F4's proposed bound on the crossing was wrong and is put right in `docs/face.md`.
+
+## The face, F2: the upper lids' skin cleaned (4 December 2026, 13:15 to 13:50)
+
+Part F2 of `docs/face.md` (decision 306). Read before the plan: `docs/pitfalls.md`, "Assets, the MetaHuman, maps and lighting"
+and "Measuring, runs and tests". A second session dressed a copy of the character in the same repo meanwhile; the two took
+turns with the editor.
+
+**The zone.** `Tools/python/lid_zone.py` looks at every texel of the skin within 3.2 cm of an eye from 63 directions in front
+of the face (15 degrees apart, 60 to either side, 45 up and down), with the skin drawn one-sided and the eyeball in the way.
+
+- Seen from nowhere on the open eye and seen on a closing one: 585 texels of the left eye's 742924 and 845 of the right's
+  742133 (with a wider fan, 75 by 60 degrees). The plan's border, "what no camera sees on the open eye", is nearly empty.
+- The share a texel gives the viewer on the open eye against the most it gives at blink 0.5, 0.75 and 1 (its triangle's area
+  for a texel times the cosine of its facing): under a half on 16947 texels of the left lid and 18298 of the right.
+- The zone of `lid_clean`: the share, smoothed over 5 texels, under 0.8, the pieces that hold a texel under 0.1, their holes
+  filled: 58305 texels, 25631 of them farther than 20 texels from the edge. 50 s.
+
+**The fill** (`Tools/python/head_detail.py`, 85 s). Against the textures before: 57975 texels of the colour and 57288 of the
+normal changed, none of the colour's outside the zone, the body's colour not at all.
+
+**The builds.** `Saved\Tools\likeness\rebuild_head.ps1` made the import again and built the head in 225 s (the template and
+the skin 37 s, the rig and the build 97 s, the colours 18 s, the hair 40 s, the brows 33 s). The second fill needed no new
+shape: the skin step, the build, the colours, the hair and the brows, 191 s.
+
+- **The first fill, the colour from the zone's own edge:** the comb and the streaks gone, and the shut lid an even brown band
+  with a hard upper border, darker than before on the left eye. The edge is the shadow the bake has under the fold.
+- **The second, the colour from 60 texels farther out, faded in over 20:** the shut lid is skin of one tone, lighter than the
+  fold's shadow over it. This is the one kept.
+
+**The pictures** (`Tools\face-film.ps1 -Tag f2_after -Before f2_before -States all -Views all -Diff`, seven views of seven
+states, 34 s a film; the sheets `Saved\Films\f2_after`, local only).
+
+- The open eye, after the median shift of the whole picture is taken out (1.4 to 1.7 of 255 in the right eye's view, 0.08 in
+  the left's: two runs differ by that much): the right eye's view has 1.47% of its pixels over 8 of 255, 51 at most, all on
+  the strip of lid over the lashes, where the comb's dashes showed with the eye open; the left eye's 0.03% and the quarter's
+  0.12%.
+- The whole face at rest: 0.27% of the pixels differ by more than 2.
+- Shut: the left eye's view 3.5% of the pixels by more than 2, the right's 11.8%; the comb is gone from blink 0.5 on and from
+  the brows up.
+
+**The checks.** The suite against `f1_before`: 331 scenarios with the same hashes, 0 changed, `face_lids` new; 331 of 332 in
+126 s. The session's self-test 15 of 15. The lids' probe on the new build gives F1's figures to the last digit (the shape did
+not change). `Content/HeadImport` removed again after the part.

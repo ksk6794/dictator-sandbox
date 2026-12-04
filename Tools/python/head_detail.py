@@ -25,6 +25,17 @@ nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the t
 A fold the photos have and the maps lack is drawn along its line (spec "folds", each a "line" of [u, v] points and what
 fold_maps reads: the colour darkened across the line, the relief a crease with a roll over it), after everything else and
 inside keep_out as well; without the key the maps are the same to the bit.
+The upper lids' skin that an open eye hardly shows (spec "lid_clean", optional; docs/face.md, part F2) is made clean before
+anything else: the delivered head had its eyes open, and the bake smeared lashes and streaks into the lid's gathered skin,
+which a closing eye spreads out. "shown" is lid_zone.py's picture of how much of each texel the open eye shows against a
+closing one; the zone is where that share, smoothed over smooth_tx texels, is under shown_under, of that only the pieces
+that hold a texel shown under core_under (the lids themselves), their holes filled. Inside it the slopes of the face's
+normal are replaced by a membrane stretched from the zone's edge (the values just outside, smoothed over hold_tx texels,
+held), and its colour (in the log of the linear colour) by a membrane stretched from reach_tx texels farther out: the
+skin right at the zone's edge is the shadow the bake has under the fold, and a lid filled from it is a brown band. Both are
+faded in over feather_tx texels inward from the zone's edge, so that no texel outside the zone changes; mh_share of the
+MetaHuman's fine detail is then laid there as on the rest of the face, keep_out or not. Without the key the maps are the
+same to the bit.
 The skin's tone (spec "tone_gain", optional: a gain for each channel of the linear colour) is laid on the face's colour
 last and on the body's colour the same, so that the two still meet at the neck.
 Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
@@ -107,6 +118,52 @@ def smooth_patch(xy, inside, keep_finer_tx):
     out[ys, xs] = (fill + (xy - base)[ys, xs]).astype(xy.dtype)
     rms = lambda a: round(float(np.sqrt(((a - a.mean(0)) ** 2).sum(-1).mean())), 4)
     return out, rms(base[ys, xs]), rms(fill)
+
+
+def membrane(values, inside, hold_tx):
+    """The values inside a zone replaced by a membrane stretched from its edge (Laplace's equation; the values just outside,
+    smoothed over hold_tx texels, held). Returns the filled copy."""
+    ys, xs = np.nonzero(inside)
+    if ys.min() < 1 or xs.min() < 1 or ys.max() > inside.shape[0] - 2 or xs.max() > inside.shape[1] - 2:
+        raise SystemExit("HEAD DETAIL ERROR: a zone to fill reaches the texture's border")
+    r0, r1, c0, c1 = ys.min() - 1, ys.max() + 2, xs.min() - 1, xs.max() + 2
+    pad = int(3 * hold_tx) + 1
+    p0, p1, q0, q1 = max(r0 - pad, 0), min(r1 + pad, inside.shape[0]), max(c0 - pad, 0), min(c1 + pad, inside.shape[1])
+    # the smoothing must not carry the zone's own values out to its edge: a mean of the outside texels alone
+    outside = (~inside[p0:p1, q0:q1]).astype(np.float64)
+    weight = np.maximum(ndimage.gaussian_filter(outside, hold_tx, mode="nearest"), 1e-6)
+    around = np.stack([ndimage.gaussian_filter(values[p0:p1, q0:q1, i].astype(np.float64) * outside, hold_tx, mode="nearest") / weight
+                       for i in range(values.shape[-1])], -1)
+    count = len(ys)
+    index = np.full(inside.shape, -1, dtype=np.int64)
+    index[ys, xs] = np.arange(count)
+    own = np.arange(count)
+    rows, cols, entries = [own], [own], [np.full(count, 4.0)]
+    held = np.zeros((count, values.shape[-1]), dtype=np.float64)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        other = index[ys + dy, xs + dx]
+        inner = other >= 0
+        rows.append(own[inner])
+        cols.append(other[inner])
+        entries.append(np.full(int(inner.sum()), -1.0))
+        held[~inner] += around[ys[~inner] + dy - p0, xs[~inner] + dx - q0]
+    solve = splu(sparse.csc_matrix((np.concatenate(entries), (np.concatenate(rows), np.concatenate(cols))), shape=(count, count)))
+    out = values.copy()
+    out[ys, xs] = np.stack([solve.solve(held[:, i]) for i in range(values.shape[-1])], -1).astype(values.dtype)
+    return out
+
+
+def lid_zone(size, clean, path):
+    """The zone of spec "lid_clean" and its weight: 0 at the zone's edge and outside, 1 feather_tx texels inside."""
+    shown = np.asarray(Image.open(path(clean["shown"])).convert("L"), dtype=np.float32) / 255.0
+    if shown.shape != (size, size):
+        raise SystemExit("HEAD DETAIL ERROR: lid_clean's shown picture is not of the spec's size")
+    shown = ndimage.gaussian_filter(shown, clean["smooth_tx"], mode="nearest")
+    parts, _ = ndimage.label(shown < clean["shown_under"])
+    cores = np.unique(parts[shown < clean["core_under"]])
+    inside = ndimage.binary_fill_holes(np.isin(parts, cores[cores > 0]))
+    weight = np.clip(ndimage.distance_transform_edt(inside) / max(float(clean["feather_tx"]), 1.0), 0.0, 1.0).astype(np.float32)
+    return inside, weight
 
 
 def crease_depth(green, width_tx):
@@ -207,6 +264,16 @@ def main(spec_path):
 
     # The colour: the MetaHuman's ratio to its surroundings, in the log of linear colour, clipped, into the face's.
     face = to_linear(load_rgb(path(spec["face_bc"]), size))
+    # The lids' skin an open eye hardly shows: clean skin from the zone's edge, before anything is laid on the face.
+    clean = spec.get("lid_clean")
+    if clean:
+        lid_inside, lid_weight = lid_zone(size, clean, path)
+        log_face = np.log(np.maximum(face, 1e-4))
+        reach = ndimage.binary_dilation(lid_inside, iterations=int(clean["reach_tx"])) if clean["reach_tx"] > 0 else lid_inside
+        filled = membrane(log_face, reach, clean["hold_tx"])
+        face = np.where(lid_inside[..., None], np.exp(log_face + lid_weight[..., None] * (filled - log_face)), face).astype(np.float32)
+        mask = np.where(lid_inside, np.maximum(mask, np.float32(clean["mh_share"]) * lid_weight), mask).astype(np.float32)
+        report["lid_clean"] = {"texels": int(lid_inside.sum()), "texels_full": int((lid_weight >= 1.0).sum())}
     # A zone's share of the face's own fine colour (its creases and spots): what is finer than fine_sigma_tx, in the log.
     for zone, weight in zip(zones, weights):
         if "face_colour_fine" in zone:
@@ -236,6 +303,9 @@ def main(spec_path):
     mn_xy = mn[..., :2] - blur(mn[..., :2], spec["normal_sigma_tx"])
     # Relief the delivery has and the photos do not, taken out of the face's own slopes before anything is laid on them.
     face_xy = fn[..., :2]
+    if clean:
+        filled = membrane(face_xy, lid_inside, clean["hold_tx"])
+        face_xy = np.where(lid_inside[..., None], face_xy + lid_weight[..., None] * (filled - face_xy), face_xy).astype(np.float32)
     report["normal_smooth"] = []
     for patch in spec.get("normal_smooth", []):
         inside = polygon_mask(size, patch["polygon"])

@@ -9,7 +9,8 @@ section. Where this work stands among the project's other work is
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts); the project's status is
 [`docs/PRD.md`, Status](PRD.md#status); the head's history is `docs/testing.md`, "Head replacement".
 
-**State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids; no look has changed. Next: F2.
+**State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
+lids' skin cleaned, and waits for the owner's yes on its pictures. Next: F3.
 
 ## 1. The owner's words
 
@@ -178,13 +179,31 @@ Built on 4 December 2026 (decision 305; the figures in `docs/testing.md`, "The f
 switch at 0 the pictures are today's within what two runs of one build differ by; "to the pixel" cannot be held, because two
 rendered runs of one build do not give the same picture (section 9).
 
-### F2. The lid's skin cleaned where the open eye hides it
+### F2. The lid's skin cleaned where the open eye hardly shows it
 
-- The zone of the upper lid that only a closing eye shows gets clean skin in the colour and a quiet relief in the normal map,
-  from the lid's own skin beside it: a new kind of zone in `Specs/face/skin_detail.json`, made by `Tools/python/head_detail.py`.
-  The zone's border is found from the probe: the texels no camera of section 9 sees at blink 0.
-- **Done when:** with the eyes open the picture differs from before by no more than a rendered run differs from itself; at blink
-  0.5 to 1 no comb, no streak, no hard seam; the owner's yes on before and after.
+Built on 4 December 2026 (decision 306; the figures in `docs/testing.md`, "The face, F2"). It waits for the owner's yes on
+the pictures, before over after from the five views.
+
+- **The plan's border was wrong.** It was to be "the texels no camera sees on the open eye". Nearly none is hidden: a viewer
+  in front sees all but a few hundred texels of each lid. The open eye does not cover the lid's skin, it gathers it into a
+  slit under the fold, and the closing eye spreads it out. So the zone is read as a share: how much of a texel the open eye
+  shows against how much a closing one does, from the mesh (`Tools/python/lid_zone.py` on a run of `Tools\face-probe.ps1`,
+  written to `Specs/face/lid_shown.png`). To make it again after a change of the lids' shape: `Tools\face-probe.ps1`, then
+  `python Tools/python/lid_zone.py Saved\Matrix\face_probe\SandboxNPC70W --out Specs\face\lid_shown.png`, 50 s.
+- **The zone:** the share under 0.8, of that the two pieces that hold the lids themselves: 58305 texels, a band on each upper
+  lid from over the lashes to under the drawn fold. Spec `lid_clean` of `Specs/face/skin_detail.json`, made by
+  `Tools/python/head_detail.py` before anything else is laid on the face.
+- **The fill:** the relief is a membrane stretched from the zone's edge. The colour is one stretched from 60 texels farther
+  out, faded in over 20 texels inward from the edge, with the MetaHuman's fine detail laid on it as on the rest of the face.
+  The first fill took the colour from the zone's own edge, which is the shadow the bake has under the fold: the shut lid was an
+  even brown band. No texel outside the zone changes.
+- **What changed in the pictures.** Closing and shut: the dark comb on the right lid and the streaks on both are gone, and the
+  lid is skin of one tone. The brows up: the comb is gone from the raised lid.
+- **The open eye changed in one place, and that is the owner's to take.** The right eye's lid showed a part of the comb at
+  rest too, a row of dark dashes on the strip of skin over the lashes. It is gone: 1.5% of that view's pixels differ by more
+  than 8 of 255, all on that strip. The left eye and the quarter's view are as before (0.03% and 0.12%).
+- **Left as it is:** the fold's drawn line and the shade under it, which stay over the shut lid (F3); the lids' edges (F4).
+
 
 ### F3. The fold over the lid follows the expression
 
@@ -288,16 +307,19 @@ lids' surface about 8 cm in front. The cameras, as `Tools\film.ps1 -Camera` take
 The states: `CTRL_expressions_eyeBlinkL` and `R` at 0, 0.5, 0.75 and 1, each held; pictures at 1.2, 2.2, 3.4 and 4.8 s.
 
 **To make them again** (F1): `Tools\face-film.ps1 -Tag <name>` films these views and states of scenario `face_lids`, a sheet a
-view under `Saved\Films\<name>`; `-States all` adds the brows up at 6.4 s, the squint at 7.6 and the frown at 8.8.
+view under `Saved\Films\<name>`; `-States all` adds the brows up at 6.4 s, the squint at 7.6 and the frown at 8.8. A change that
+takes a build of the face is filmed before the build, and after it with `-Before <the first film's tag>`: the first row is
+then the earlier film's.
 
 **Two rendered runs of one build do not give the same picture.** Measured on 4 December with `-Diff`, the same values in both
 rows: in the right eye's view, the quarter and from above about 80% of the pixels differ, by 1.1 of 255 in the mean and by 25 to
 42 at most; in the left eye's view and the profile fewer, down to 0.2% on the shut eye. It is fine noise with no shape in it. A
-change is read against that, and by the eye.
+change is read against that, and by the eye. Part of the noise is one shift of the whole picture, up to 1.5 of 255 in the
+right eye's view: a local change is looked for after the median difference is taken out.
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

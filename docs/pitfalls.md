@@ -332,7 +332,16 @@ into `CLAUDE.md` instead.
   mean). A rendered run now loads its character's textures whole before its first picture. What is left is fine noise: about 1
   of 255 in the mean on 80% of the pixels in three views of five, 25 to 42 at most. "The same picture" is held to that
   (`Tools\face-film.ps1 -Diff` with the same values in both rows), never to the pixel, and a before and an after are read by
-  the eye.
+  the eye. Part of the noise is one shift of the whole picture (1.4 to 1.7 of 255 in the right eye's view between two films of
+  F2): take the median difference out before looking for where a change is.
+- **A lid's skin is not hidden on the open eye, it is gathered.** F2's plan took "the texels no camera sees on the open eye" for
+  the zone to clean; a fan of directions in front of the face saw all but 585 and 845 texels of the two lids. The skin lies
+  in a slit under the fold, each texel a fraction of the size it has on the shut eye. A zone of that kind is a share (what the
+  open eye shows against what the closing one does, `Tools/python/lid_zone.py`), and what is filled into it shows on the open
+  eye a little: the right lid's comb did.
+- **A patch filled from its own edge takes what the edge has.** The lid's zone ends under the fold, where the bake has the
+  fold's shadow: a membrane from that edge made the shut lid an even brown band. The colour is taken from farther out
+  (`lid_clean`'s `reach_tx`). Look at the edge's texels before a fill is stretched from them.
 
 ## Muscles, poses and the standing body
 

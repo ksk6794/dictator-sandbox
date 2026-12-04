@@ -19,6 +19,17 @@
   "feather_tx": 24,
   "tone_comment": "The skin's tone, warmer: the head's skin was a pale pink (on the pictures the forehead's hue 11 degrees and its saturation 0.17, the photos' 18 to 21 and 0.27 to 0.33). A gain for each channel of the linear colour, the luminance about kept, on the face's colour and the body's alike (decision 290).",
   "tone_gain": [1.07, 0.985, 0.815],
+  "lid_clean": {
+    "comment": "The upper lids' skin that an open eye hardly shows (docs/face.md, part F2; decision 306). The delivered head had its eyes open, so the lid's skin lay gathered under the fold and the bake smeared lashes and streaks into it: a dark comb on the right lid, streaks on both, seen as soon as the lid comes down. shown is Tools/python/lid_zone.py's picture, from a run of Tools\\face-probe.ps1 on the built face: how much of each texel the open eye shows against a closing one. The zone: that share under shown_under, of it the pieces that hold a texel under core_under. Inside, the relief is a membrane from the zone's edge and the colour one from reach_tx texels farther out (filled from its own edge, which is the shadow the bake has under the fold, the shut lid was an even brown band), faded in over feather_tx texels, and mh_share of the MetaHuman's fine detail is laid on it.",
+    "shown": "Specs/face/lid_shown.png",
+    "smooth_tx": 5,
+    "shown_under": 0.8,
+    "core_under": 0.1,
+    "hold_tx": 4,
+    "reach_tx": 60,
+    "feather_tx": 20,
+    "mh_share": 1.0
+  },
   "normal_smooth": [
     {
       "name": "the left temple's ridges",

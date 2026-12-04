@@ -10,6 +10,9 @@
 #   ... -Tune "name=value,..."       tuning values of the first row (none: the files as they are)
 #   ... -TuneB "name=value,..."      a second row with these values added
 #   ... -CharacterB SandboxNPC70     a second row on another MetaHuman of Content\MetaHumans (without grooms and clothes)
+#   ... -Before <tag>                the first row is not filmed: it is an earlier call's (its first row, Saved\Films\<tag>_<view>_a),
+#                                    and this call's film is the second. For a change that takes a build of the face: film
+#                                    before the build, build, film again with -Before
 #   ... -LabelA, -LabelB             the rows' names on the sheets (default "a" and "b")
 #   ... -Diff                        with a second row: how far each picture of it differs from the first row's, pixel by pixel
 #   ... -TileH 400                   the height of one picture on a sheet
@@ -27,6 +30,7 @@ param(
     [string]$Tune,
     [string]$TuneB,
     [string]$CharacterB,
+    [string]$Before,
     [string]$LabelA = 'a',
     [string]$LabelB = 'b',
     [switch]$Diff,
@@ -66,9 +70,17 @@ if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
 New-Item -ItemType Directory -Force $outDir | Out-Null
 
 # The rows: the scenario as it is, and the second row's with other values or another character.
-$rows = @(@{ Suffix = 'a'; Label = $LabelA; Tune = $Tune; File = $sourceFile })
-if ($TuneB -or $CharacterB) {
-    $second = @{ Suffix = 'b'; Label = $LabelB; Tune = (@($Tune, $TuneB) | Where-Object { $_ }) -join ','; File = $sourceFile }
+$rows = @(@{ Suffix = 'a'; Label = $LabelA; Tune = $Tune; File = $sourceFile; Tag = $Tag; Filmed = $true })
+if ($Before) {
+    if ($TuneB -or $CharacterB) { Write-Output 'FACE FILM ERROR: -Before is the first row itself; it does not go with -TuneB or -CharacterB'; exit 1 }
+    foreach ($view in $viewNames) {
+        if (-not (Test-Path (Join-Path $RepoRoot "Saved\Films\${Before}_${view}_a\sheet.png"))) { Write-Output "FACE FILM ERROR: no film Saved\Films\${Before}_${view}_a to be the first row"; exit 1 }
+    }
+    $rows = @(@{ Suffix = 'a'; Label = $LabelA; Tune = ''; File = $sourceFile; Tag = $Before; Filmed = $false },
+        @{ Suffix = 'b'; Label = $LabelB; Tune = $Tune; File = $sourceFile; Tag = $Tag; Filmed = $true })
+}
+elseif ($TuneB -or $CharacterB) {
+    $second = @{ Suffix = 'b'; Label = $LabelB; Tune = (@($Tune, $TuneB) | Where-Object { $_ }) -join ','; File = $sourceFile; Tag = $Tag; Filmed = $true }
     if ($CharacterB) {
         $text = ConvertTo-CharacterScenario -Text ([System.IO.File]::ReadAllText($sourceFile)) -Character $CharacterB
         if (-not $text) { Write-Output "FACE FILM ERROR: Content\MetaHumans\$CharacterB has no face mesh"; exit 1 }
@@ -77,14 +89,14 @@ if ($TuneB -or $CharacterB) {
     }
     $rows += $second
 }
-elseif ($Diff) { Write-Output 'FACE FILM ERROR: -Diff needs a second row (-TuneB or -CharacterB)'; exit 1 }
+elseif ($Diff) { Write-Output 'FACE FILM ERROR: -Diff needs a second row (-TuneB, -CharacterB or -Before)'; exit 1 }
 
 # A film ends a little after its last picture: the scenario's later states are not rendered for nothing.
 $duration = [Math]::Round((($timeList | Measure-Object -Maximum).Maximum + 0.4), 2)
 $filmList = @()
 foreach ($view in $viewNames) {
-    foreach ($row in $rows) {
-        $entry = [ordered]@{ file = $row.File; tag = "${Tag}_${view}_$($row.Suffix)"; camera = $cameras[$view]; times = $Times; labels = $Labels
+    foreach ($row in ($rows | Where-Object { $_.Filmed })) {
+        $entry = [ordered]@{ file = $row.File; tag = "$($row.Tag)_${view}_$($row.Suffix)"; camera = $cameras[$view]; times = $Times; labels = $Labels
             crop_w = 1.0; cols = $timeList.Count; tile_h = $TileH; duration = $duration }
         if ($row.Tune) { $entry.tune = $row.Tune }
         $filmList += $entry
@@ -104,7 +116,7 @@ $missing = @()
 foreach ($view in $viewNames) {
     $parts = @()
     foreach ($row in $rows) {
-        $sheet = Join-Path $RepoRoot "Saved\Films\${Tag}_${view}_$($row.Suffix)\sheet.png"
+        $sheet = Join-Path $RepoRoot "Saved\Films\$($row.Tag)_${view}_$($row.Suffix)\sheet.png"
         if (-not (Test-Path $sheet)) { $missing += "${view}_$($row.Suffix)"; continue }
         $parts += @{ Row = $row; Image = [System.Drawing.Image]::FromFile($sheet) }
     }
@@ -139,7 +151,7 @@ if ($Diff -and $missing.Count -eq 0) {
     foreach ($view in $viewNames) {
         foreach ($time in $timeList) {
             $shot = 'shot_{0}.png' -f $time.ToString('F3', $culture)
-            $pairs += "`"$(Join-Path $RepoRoot "Saved\Films\${Tag}_${view}_a\$shot")`" `"$(Join-Path $RepoRoot "Saved\Films\${Tag}_${view}_b\$shot")`""
+            $pairs += "`"$(Join-Path $RepoRoot "Saved\Films\$($rows[0].Tag)_${view}_a\$shot")`" `"$(Join-Path $RepoRoot "Saved\Films\$($rows[1].Tag)_${view}_b\$shot")`""
         }
     }
     $measured = Invoke-Process -FilePath 'python' -ArgumentString "`"$(Join-Path $PSScriptRoot 'python\picture_diff.py')`" $($pairs -join ' ')" -TimeoutSec 300 -CaptureOutput
@@ -167,7 +179,7 @@ if ($Diff -and $missing.Count -eq 0) {
 Write-JsonFile -Path (Join-Path $outDir 'face-film.json') -Object ([ordered]@{ ok = ($missing.Count -eq 0); tag = $Tag; scenario = $Name; views = $viewNames; times = $timeList; labels = $labelList
         rows = @($rows | ForEach-Object { [ordered]@{ label = $_.Label; tune = "$($_.Tune)"; file = $_.File } }); sheets = $sheets; missing = $missing; differences = $differences; seconds = $seconds })
 if ($missing.Count -gt 0) {
-    Write-Output "FACE FILM ERROR: $($missing.Count) of $($viewNames.Count * $rows.Count) films made no sheet: $($missing -join ', ')"
+    Write-Output "FACE FILM ERROR: $($missing.Count) of $($viewNames.Count * $rows.Count) films have no sheet: $($missing -join ', ')"
     exit 1
 }
 Write-Output "FACE FILM OK: $($sheets.Count) sheets, $($rows.Count) row(s) of $($timeList.Count) states, in $outDir ($seconds s)"
