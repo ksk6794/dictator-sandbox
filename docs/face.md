@@ -218,6 +218,21 @@ the pictures, before over after from the five views.
     parameters.
   - The brows' masks lie on the line too: the outer brow's raise 0.2 to 0.56 on the left eye, the frown's 0.12 to 0.87. That is
     what a raised or a lowered brow can drive.
+- **Read after F2, on 4 December, before F3's plan** (the probe's `maps` of scenario `face_lids` and the material's graph;
+  nothing built):
+  - On the open eye at rest the rig drives no map at all: with the switch on, the rest picture has to stay as it is.
+  - The blink's map is at 1 on the shut eye and at 1 with the brows up as well (the rig drives it by the raised brow too),
+    so one difference serves both of the owner's cases. The frown drives the lowered and the drawn-together brows' maps, the
+    squint the inner squint's and the cheeks'.
+  - The masks cannot be put right for this face: the material reads `T_head_wm_msk_Array` by a plain sample in
+    `MF_HeadMask_TexArraySample`, not by a parameter, and the array is Epic's and shared.
+  - The difference's reach: the relief's is wide, 2 either way, enough at any mask. The colour's is 0.25 in sRGB times the
+    mask, 0.07 where the left eye's mask is 0.29, and the drawn line darkens the skin by about 0.2 there: the difference
+    takes the line's relief out whole and its colour only by a third over the left pupil, by a half to all elsewhere.
+  - The material has a second way to take the maps, whole textures in place of differences (`Use Delta Maps` off: the
+    parameters `Basecolor Animated cm1` to `cm3` and `Normal Animated wm1` to `wm3`, placeholders on this face). How it mixes
+    them is not read yet. F3's plan begins there: if a whole map is mixed in by the mask, a map brighter than the clean skin
+    can make up for a weak mask.
 - **If that does not hold:** a weaker drawing and more of the shape. That changes the taken look at rest (decision 295's C) and
   goes to the owner as its own question.
 - **Done when:** at rest the fold is decision 295's to the eye; shut, no dark arc over the lid; the brows up, the fold rises
