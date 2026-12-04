@@ -14648,3 +14648,18 @@ the two masks byte for byte as the ones the repository's content was made from.
 Decision 338. `laugh` is out of `Specs/face/expressions.json`; nothing else of the file changed (the other twenty
 expressions and the layers compare equal, in their order). No code names an expression of the photos; scenario
 `face_skin` asked for it and asks for `soft_smile` now.
+
+## The face, F14: the lines on (4 December 2026, 21:25 to 21:41)
+
+Decision 339. Trial 3: trial 2 without the second set (relief 2.0, 0, 1.75; colour 1.5, 0, 1.5), after the scowl of
+trial 2 was held against its photo: the photo's forehead is nearly smooth, trial 2's cut by dark lines; with trial 3 it
+is nearly today's. With the gains in the spec `Tools\face-fold.ps1 -Steps textures,apply` wrote the eight textures and
+the two masks byte for byte as trial 3's, which the owner saw.
+
+From fixed cameras against the film made before F14 (`Tools\face-film.ps1 -Tag f14_lids_on -Before f14_lids_before
+-States all -Views "face,quarter" -Diff`), the share of the pixels that differ by more than 2 of 255, from the front
+and from the quarter: open 0.09% and 0.03%, blink 0.5 0.45% and 2.62%, blink 0.75 0.63% and 3.66%, shut 0.77% and
+4.43%, the brows up 0.55% and 2.05%, the squint 2.74% and 17.35% (a darker crease under the eye), the frown 0.01%
+and 0.63% (15.7% with trial 2). The lids shut as they did.
+
+The suite 337 of 338 in 123.2 s, 331 hashes the same as `f1_before`, 0 changed, 7 new.

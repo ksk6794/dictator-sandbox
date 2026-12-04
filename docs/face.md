@@ -26,9 +26,9 @@ F10's teeth are measured, and its laugh, `laugh` after e1 (decision 332), is tak
 with the teeth as they are (decision 333): the teeth's colour and shape stay. That evening the owner took the laugh
 out of the face (decision 338): of the smiles `soft_smile` and `smile` stay, and e1 has no expression. With that, e5 was built as
 `sharp_speech` (decision 334) and taken by the owner's yes on its sheet (decision 335): **F9 and F10 are done: five of the six
-photos have their expression, e1's laugh taken out by the owner (decision 338)**, F13, the hands of e2 and e5, is put off by the owner's word (decision 336), and F14, this face's own mimic, is
-built at 0 and waits for the owner's yes on its two sheets (decision 337): the face's own lines deepened by the
-expression, and a flush of the skin. F11's first step, the blink, is on: `face.blink` 1 in the files since the owner's yes on its pair
+photos have their expression, e1's laugh taken out by the owner (decision 338)**, F13, the hands of e2 and e5, is put off by the owner's word (decision 336), and F14, this face's own mimic (decision 337), has
+its first half on, the face's own lines deepened by the expression, by the owner's yes on its sheet (decision 339),
+and its second, a flush of the skin, built at 0 and waiting for the owner's yes. F11's first step, the blink, is on: `face.blink` 1 in the files since the owner's yes on its pair
 film, 4 December 2026 (decisions 318 and 324); its second, the eyes that look at what the body attends to and make small moves, is on:
 `face.gaze` and `face.darts` 1 in the files since the owner's yes on its pair film that evening (decisions 320 and 325).
 F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
@@ -391,7 +391,7 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 | F11, the eyes alive | Step 1, the blink, on by the owner's yes (decisions 318 and 324); step 2, the gaze and the small moves, on by the owner's yes (decisions 320 and 325); the lids follow the look by the rig itself. A blink at intervals drawn by `FSandboxChance`, the gaze on the viewer or a threat in a session with `-Perception`, small moves of the eyes, the lids following the gaze | A film of a standing body |
 | F12, the face by the body's state | On by the owner's yes (decisions 321 and 326). FR-23: pain by a hit's impulse, fright and shut eyes before a blow that is seen, effort in the get-up, calm at rest. The face listens to the body's events; the body knows nothing of it | Films of hits, falls and get-ups |
 | F13, the hands of e2 and e5 | A palm at the mouth (L3's palm on the face is there) and a raised finger (the finger rig). The body's work, not the face's: placed by the owner when it comes. **Put off by the owner, 4 December 2026 (decision 336)**; read for it that evening and changed nothing: `UpdatePalm` lays a palm on a place of the head given in the head's own frame, as the hand that holds a struck cheek does, and the finger rig has four poses, none that points | The expression with its gesture |
-| F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger. **Built at 0, 4 December 2026 (decision 337)**: the face's own lines deepened by the expression in the skin's whole maps, and a flush of the skin by the expression; no corrective shape; the mouth's inside tried and left | The owner's yes on each of its two sheets |
+| F14, this person's own mimic | Only if the look after F9 and F10 is still a stock one: maps of this face's own lines, corrective shapes, a flush in anger. **Built at 0, 4 December 2026 (decision 337)**: the face's own lines deepened by the expression in the skin's whole maps, and a flush of the skin by the expression; no corrective shape; the mouth's inside tried and left. **The lines are on by the owner's yes (decision 339)**; the flush waits | The owner's yes on each of its two sheets |
 
 F6 to F8 are code and tools and change no taken look. F9, F10 and F14 change what is seen and go by the owner's yes.
 
@@ -646,8 +646,8 @@ switched on that evening by the owner's yes (decision 319).**
   wrinkles are the MetaHuman's stock ones, the squint gains a crease under the eye, Epic's array of masks is changed):
   `face.wrinkle_brows`, `face.wrinkle_cheeks`, `face.wrinkle_mouth` and `face.wrinkle_neck` are 1 in the files.
 
-**F14, this face's own mimic: built at 0 on 4 December 2026 (decision 337; `docs/testing.md`, "The face, F14"), waiting
-for the owner's yes on each of its two sheets.**
+**F14, this face's own mimic: built at 0 on 4 December 2026 (decision 337; `docs/testing.md`, "The face, F14"); the
+lines on by the owner's yes that evening (decision 339), the flush waiting for the owner's yes on its sheet.**
 
 - **What was looked for.** The six taken expressions beside their photos, each seen as its photo's camera saw it
   (`Tools\face-match.ps1` with all six as trials). Where the expressions are short of the photos: the lines. The photo's
@@ -665,8 +665,16 @@ for the owner's yes on each of its two sheets.**
   nothing where the blink's masks are, so the lids shut as they did. The maps deepen a line wherever one of Epic's
   masks is driven by the rig, which is where that expression creases the skin. The trial's gains: the relief 2.0, 1.25
   and 1.75 for the three sets (the brows' raise, the jaw and the lips; the frown, the stretch, the neck and the nose;
-  the cheeks and the smile), the colour 1.5, 1.0 and 1.5. **In the spec they are 0, and the textures in the repository
-  are today's**; the owner's yes puts the gains in and `Tools\face-fold.ps1 -Steps textures,apply` makes the maps.
+  the cheeks and the smile), the colour 1.5, 1.0 and 1.5. Built with the gains at 0 and the
+  repository's textures unchanged, then shown.
+  **On since the owner's yes, 4 December 2026 (decision 339), with the second set's gains at 0**: asked what I
+  recommend, I held the trial against the photos on this disk; the raised brows and the smile came nearer their
+  photos, and the scowl went away from its own, whose forehead is nearly smooth. Without the second set (relief 2.0, 0
+  and 1.75, colour 1.5, 0 and 1.5) the scowl's forehead is nearly today's (its outer brows are raised, so the first set
+  still darkens its lines a little) and the frown of the lids' film is the same to the eye. The owner's yes was on
+  the sheet of `brows_high`, `scowl`, `soft_smile` and `smile`: `Saved\Films\f14_show\own_lines4.png`. The gains are in
+  `Specs/face/fold_follow.json` and the maps in the repository are made from them; after a build of the face
+  `Tools\face-fold.ps1 -Force` makes them again.
   Seen: `brows_high` and `scowl` have the forehead's own three lines deep and dark, the laugh (an expression then, taken out since: decision 338) and `soft_smile` the folds
   by the nose and the mouth and the creases at the eyes. From fixed cameras (`Tools\face-film.ps1 -Before`): open, the
   blinks and shut are the same to the eye; the squint's crease under the eye is darker; the frown's lines deeper.
@@ -747,7 +755,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves), 321 (F12: what the face answers the body with, and how it hears it), 323 (F9's `scowl` after e4), 328 (F9's `soft_smile` after e6), 330 (F9's `brows_high` after e2, e5 after F10), 332 (F10's `laugh` after e1), 334 (F9's `sharp_speech` after e5), 337 (F14: the face's own lines, the flush, the mouth's inside left). The owner's: 322 (`stern` taken), 324 to 326 (the blink, the eyes and the answers on), 327 (`scowl` taken), 329 (`soft_smile` taken), 331 (`brows_high` taken), 333 (`laugh` taken, the teeth as they are), 335 (`sharp_speech` taken), 336 (F13 put off, F14 now), 338 (the laugh taken out; `soft_smile` and `smile` stay). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves), 321 (F12: what the face answers the body with, and how it hears it), 323 (F9's `scowl` after e4), 328 (F9's `soft_smile` after e6), 330 (F9's `brows_high` after e2, e5 after F10), 332 (F10's `laugh` after e1), 334 (F9's `sharp_speech` after e5), 337 (F14: the face's own lines, the flush, the mouth's inside left). The owner's: 322 (`stern` taken), 324 to 326 (the blink, the eyes and the answers on), 327 (`scowl` taken), 329 (`soft_smile` taken), 331 (`brows_high` taken), 333 (`laugh` taken, the teeth as they are), 335 (`sharp_speech` taken), 336 (F13 put off, F14 now), 338 (the laugh taken out; `soft_smile` and `smile` stay), 339 (F14's lines on, without the second set). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 
