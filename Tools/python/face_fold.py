@@ -17,7 +17,32 @@ difference is the fold's own opposite divided by the mask:
     the other half in "original", so that the two reach twice what one normal map can hold.
 Where the mask is under mask_floor nothing is taken out (the line's ends). Written to the spec's "out": T_Fold_C.png (the
 colour's "animated", sRGB), T_Fold_C0.png (black), T_Fold_N.png and T_Fold_N0.png (normal maps, DirectX), fold.json with how
-much of the line's colour and relief the textures cancel at a full blink, and preview.png. Prints FACE FOLD OK."""
+much of the line's colour and relief the textures cancel at a full blink, and preview.png. Prints FACE FOLD OK.
+
+The spec's "wrinkles" (part F7) adds the MetaHuman's own wrinkles for this face to the same whole maps, since the material
+reads either whole maps or the build's difference textures, never both. "normal" and "colour" name the three difference
+textures of each kind as pictures (Tools\face-fold.ps1 -Steps export writes them); a set's whole map is then the original
+plus what its difference texture adds at a full mask, times the set's gain ("normal_gain", "colour_gain", three numbers
+each):
+  - the normal: 4 times (the texture less a half), red and green, as the material's own difference way adds it. Its blue,
+    the normal's third part, cannot be given: a normal map's third part is worked out from the two;
+  - the colour: the skin's colour as built, in sRGB, plus half of (the texture less a half), back in the linear colour,
+    less the skin's: what the difference way adds at a full mask. "colour_hue" (0 to 1, 1 when absent) is how much of
+    the difference's own tint is kept: the difference was made for the MetaHuman's skin, and its tint (a green cast on
+    the lower lid in a squint, where that skin loses its red) is that skin's blood, while its light and dark are the
+    creases'. At 0 the skin is only made lighter or darker by what the difference adds to its brightness, its own hue
+    kept.
+The original of the colour is then, texel by texel, the least that keeps every set's map from going under black, and
+T_Fold_C2.png, T_Fold_C3.png, T_Fold_N2.png and T_Fold_N3.png are the second and third sets' maps (without "wrinkles" they
+are not written and those sets take the original itself).
+
+The first set's other masks. The material multiplies a set's one difference by the sum of that set's masks, each times
+its map's weight, and the brows' raise is of the first set like the blink: its two masks lie over the drawn fold at up to
+three times the blink's, so a raised brow would take the fold out up to four times over. "wrinkles"."masks" therefore
+names the first set's mask pictures ("slices", the blink's first; "channels", for each the channels a map reads) and
+each channel of them that is not the blink's and is over 0 where the fold's opposite is anything is written again as T_Mask_<slice>.tga with that channel brought to 0
+there (to nothing within the fold's texels, back to Epic's over "feather_tx" texels of the mask's own size): the editor
+puts those pictures into the masks' array in the slices' places."""
 
 import json
 import os
@@ -25,11 +50,32 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import head_detail as detail  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
+
+
+def stock_difference(file, size):
+    """One of the build's difference textures as numbers about 0 (the texture less a half), at the size asked."""
+    values = np.asarray(Image.open(file).convert("RGB"), dtype=np.float32) / 255.0 - 0.5
+    if values.shape[0] != size:
+        scale = size / values.shape[0]
+        values = np.stack([ndimage.zoom(values[..., i], scale, order=3, mode="nearest", grid_mode=True) for i in range(3)], -1)
+    return values.astype(np.float32)
+
+
+def normal_picture(xy):
+    """Two slopes as a normal map's picture (DirectX), each texel's pair no longer than a normal can hold; the share of
+    texels that had to be made shorter."""
+    length = np.linalg.norm(xy, axis=-1, keepdims=True)
+    cut = float((length > 0.98).mean())
+    xy = xy * np.minimum(1.0, 0.98 / np.maximum(length, 1e-6))
+    z = np.sqrt(np.clip(1.0 - (xy ** 2).sum(-1), 0.0, 1.0))
+    n = np.concatenate([xy, z[..., None]], -1)
+    return Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).clip(0, 255).astype(np.uint8)), cut
 
 
 def main(spec_path):
@@ -86,13 +132,81 @@ def main(spec_path):
             "relief_cancelled_least": round(float(relief.min()), 2), "relief_cancelled_mean": round(float(relief.mean()), 2),
             "texels": int(there.sum())})
 
-    Image.fromarray((detail.to_srgb(colour) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Fold_C.png"))
-    Image.new("RGB", (16, 16), (0, 0, 0)).save(os.path.join(out, "T_Fold_C0.png"))
-    for name, sign in (("T_Fold_N.png", 1.0), ("T_Fold_N0.png", -1.0)):
-        xy = sign * slopes
-        z = np.sqrt(np.clip(1.0 - (xy ** 2).sum(-1), 0.0, 1.0))
-        n = np.concatenate([xy, z[..., None]], -1)
-        Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).clip(0, 255).astype(np.uint8)).save(os.path.join(out, name))
+    wrinkles = spec.get("wrinkles")
+    for stale in ("T_Fold_C2.png", "T_Fold_C3.png", "T_Fold_N2.png", "T_Fold_N3.png"):
+        if os.path.exists(os.path.join(out, stale)):
+            os.remove(os.path.join(out, stale))
+    if not wrinkles:
+        Image.fromarray((detail.to_srgb(colour) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Fold_C.png"))
+        Image.new("RGB", (16, 16), (0, 0, 0)).save(os.path.join(out, "T_Fold_C0.png"))
+        for name, sign in (("T_Fold_N.png", 1.0), ("T_Fold_N0.png", -1.0)):
+            normal_picture(sign * slopes)[0].save(os.path.join(out, name))
+    else:
+        # each set's whole map: the original plus what the build's difference texture adds at a full mask; the fold's
+        # opposite on top in the first
+        report["wrinkles"] = []
+        srgb = detail.to_srgb(face)
+        added_c = []
+        hue = float(wrinkles.get("colour_hue", 1.0))
+        luma = np.asarray([0.2126, 0.7152, 0.0722], np.float32)
+        bright = np.maximum(srgb @ luma, 0.02)[..., None]
+        for index in range(3):
+            delta = stock_difference(path(wrinkles["colour"][index]), size) * (0.5 * float(wrinkles["colour_gain"][index]))
+            lighter = (delta @ luma)[..., None]
+            # the brightness as a factor on the skin's own colour, the tint as it is
+            posed = srgb * (1.0 + lighter / bright) + hue * (delta - lighter)
+            added_c.append((detail.to_linear(np.clip(posed, 0.0, 1.0)) - face).astype(np.float32))
+        del bright
+        del srgb
+        added_c[0] += colour
+        base = np.zeros_like(colour)
+        for added in added_c:
+            np.maximum(base, -added, out=base)
+        Image.fromarray((detail.to_srgb(base) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, "T_Fold_C0.png"))
+        for index, name in enumerate(("T_Fold_C.png", "T_Fold_C2.png", "T_Fold_C3.png")):
+            whole = base + added_c[index]
+            Image.fromarray((detail.to_srgb(whole) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, name))
+            report["wrinkles"].append({"set": index + 1, "colour_added_largest": round(float(np.abs(added_c[index]).max()), 3),
+                                       "colour_over_white": round(float((whole > 1.0).mean()), 5)})
+        del added_c, base
+        normal_picture(-slopes)[0].save(os.path.join(out, "T_Fold_N0.png"))
+        for index, name in enumerate(("T_Fold_N.png", "T_Fold_N2.png", "T_Fold_N3.png")):
+            added = stock_difference(path(wrinkles["normal"][index]), size)[..., :2] * (4.0 * float(wrinkles["normal_gain"][index]))
+            picture, cut = normal_picture((slopes if index == 0 else -slopes) + added)
+            picture.save(os.path.join(out, name))
+            report["wrinkles"][index].update({"normal_added_largest": round(float(np.linalg.norm(added, axis=-1).max()), 3),
+                                              "normal_made_shorter": round(cut, 5)})
+        for stale in [f for f in os.listdir(out) if f.startswith("T_Mask_")]:
+            os.remove(os.path.join(out, stale))
+        notch = wrinkles.get("masks")
+        if notch:
+            report["masks"] = []
+            first = Image.open(path(notch["slices"][0]))
+            side = first.size[0]
+            # where the fold's opposite is anything, at the masks' own size, a texel wider for what lies between texels
+            there = (colour.max(-1) > 0.0) | (np.abs(slopes).max(-1) > 1e-4)
+            step = size // side
+            there = there.reshape(side, step, side, step).any(axis=(1, 3))
+            away = ndimage.distance_transform_edt(~there)
+            share = np.clip((away - 1.5) / float(notch["feather_tx"]), 0.0, 1.0)
+            keep = (share * share * (3.0 - 2.0 * share)).astype(np.float32)
+            for number, file in enumerate(notch["slices"]):
+                picture = Image.open(path(file)).convert("RGBA")
+                bands = [np.asarray(band, dtype=np.float32) for band in picture.split()]
+                changed = []
+                for channel in range(4):
+                    if (number == 0 and channel < 2) or "RGBA"[channel] not in notch["channels"][number]:
+                        continue  # the blink's own, or a channel no map reads
+                    most = float(bands[channel][there].max()) / 255.0
+                    if most > 0.004:
+                        bands[channel] = bands[channel] * keep
+                        changed.append({"channel": "RGBA"[channel], "was_at_most": round(most, 2)})
+                if changed:
+                    name = "T_Mask_" + os.path.splitext(os.path.basename(file))[0].replace("T_", "", 1) + ".tga"
+                    Image.merge("RGBA", [Image.fromarray((band + 0.5).clip(0, 255).astype(np.uint8)) for band in bands]).save(
+                        os.path.join(out, name))
+                    report["masks"].append({"slice": os.path.basename(file), "file": name, "channels": changed,
+                                            "texels_at_zero": int(there.sum())})
     rows, cols = np.nonzero(colour.max(-1) > 0)
     box = (cols.min() - 30, rows.min() - 30, cols.max() + 30, rows.max() + 30)
     before = detail.to_srgb(face[box[1]:box[3], box[0]:box[2]])
@@ -106,6 +220,13 @@ def main(spec_path):
     said = "; ".join("%s: the colour cancelled %.2f at least and %.2f in the mean along the line, the relief %.2f at least" % (
         f["name"], min(f["colour_cancelled_along_line"][2:-2]), float(np.mean(f["colour_cancelled_along_line"][2:-2])),
         f["relief_cancelled_least"]) for f in report["folds"])
+    if wrinkles:
+        said += "; the wrinkles of three sets in the whole maps, the largest relief added %s, the largest colour %s" % (
+            ", ".join("%.2f" % w["normal_added_largest"] for w in report["wrinkles"]),
+            ", ".join("%.2f" % w["colour_added_largest"] for w in report["wrinkles"]))
+        if report.get("masks"):
+            said += "; taken off the fold: " + ", ".join("%s %s (was %.2f at most)" % (
+                m["slice"], c["channel"], c["was_at_most"]) for m in report["masks"] for c in m["channels"])
     print("FACE FOLD OK: " + said + "; " + out)
 
 

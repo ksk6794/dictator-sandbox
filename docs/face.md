@@ -15,7 +15,9 @@ taken out by the rig as the lid comes down or the brow goes up. F4 is on (`face.
 joints by the blink's share that makes the shut lids meet as the MetaHuman's own head's do. F5 is in the built character,
 the lashes drawn: short, sparse and thin (decision 310). **Stage 1 is done:** the owner said yes to F3, F4 and F5 on the
 gate's film and the sheets on 4 December 2026 ("Да"). Stage 2: F6 is built, expressions by name in layers through
-`Sandbox.Face` (decision 312); it changes no look. Next: F7.
+`Sandbox.Face` (decision 312); it changes no look. F7 is built with its switches at 0: the wrinkle maps of the whole face
+in the skin's whole maps, the brows', the cheeks', the mouth's and the neck's shares 0 in the files until the owner's yes on
+the pair film (decision 314). Next: F8.
 
 ## 1. The owner's words
 
@@ -389,6 +391,43 @@ and the controls then, under `face` of its metrics; the expectations `face_asks_
 a session's recording does not keep an ask (F11 and F12 drive the face from the body, which a replay has), and the headset
 has no key for it.
 
+**F7, built on 4 December 2026 with the regions' shares at 0 (decision 314; `docs/testing.md`, "The face, F7").**
+
+- **What stood in the way.** Since F3 the skin's material reads whole maps of ours, so the build's difference textures of
+  the wrinkle maps are not read at all, and a share put to 1 laid only the fold's opposite on again. And the material
+  gives a set one difference for all its masks: the brows' raise is of the first set like the blink, and its two masks lie
+  over the drawn fold at up to three times the blink's (on the left eye 0.29 of the blink against 0.88 of the brows'
+  two), so a raised brow would have taken the fold out up to four times over.
+- **The maps.** `Tools\face-fold.ps1` with the spec's `wrinkles` (`Specs/face/fold_follow.json`). Each set's whole map is
+  the original plus what the build's difference texture of that set adds at a full mask, the fold's opposite on top in
+  the first set: the relief as the difference way adds it (4 times the texture less a half, red and green), the colour
+  as that way adds it in sRGB, of which only the lighter and darker is kept (`colour_hue` 0). Eight textures at 4096 px
+  under `/Game/Face/SandboxNPC70W/Fold` in place of four.
+- **The tint left out.** The difference's own colour is the MetaHuman's skin's: on this skin it put a green cast on the
+  lower lids in a smile and a squint (F1's "yellowish crease"). With the brightness alone the creases stay and the cast
+  is gone.
+- **The masks.** The four channels of the brows' raise (inner and outer, left and right: two slices of the first set)
+  are written again with nothing where the fold's opposite is anything and Epic's own values 6 texels away, and put into
+  Epic's array of the masks, `T_head_wm_msk_Array`, in those slices' places. This is the one thing of Epic's the face's
+  track writes: every MetaHuman of the project reads that array, and the other heads lose the brows' raise in two bands
+  where this face's folds are. `Tools\face-fold.ps1 -Steps restore` makes the array of Epic's slices again.
+- **The pictures** (scenario `face_wrinkles`: the brows up, a smile, the frown, pain, each held a second; front and
+  quarter). With the four shares at 0 the new materials give the pictures of before (0.00 to 0.05% of the pixels over 8
+  of 255). At 1: the brows up fill the forehead with fine lines between the face's own; the smile draws the crow's feet
+  and the creases under the eyes; the frown deepens the lines between the brows; pain has both. With the brows up
+  nothing changes from the brows down (the picture's rows 0 to 254 of 620 change, the eyes are at 280 to 330): the fold
+  is taken out once, as taken in stage 1. The lids' sheets (`Saved\Films\f7_lids`): open, the blinks and shut are the
+  same to the eye; the squint gains a crease under the eye.
+- **Not given.** The third part of the difference's normal (its blue): a normal map's third part is worked out from the
+  two, so the whole maps cannot hold it. Where the difference way would flatten or steepen the skin's own relief by it,
+  the whole maps do not.
+- **The cost, measured only:** the GPU's median 2.280 and 2.273 ms with the shares at 0, 2.275 and 2.276 at 1
+  (`face_wrinkles`, one process alone); four more textures of 4096 px in memory.
+- **After every build of the face:** `Tools\face-fold.ps1 -Force` (the build makes the difference textures and the
+  materials again: export, textures, apply).
+- **Open:** the owner's yes on `Saved\Films\f7_pair\pair.mp4` and its sheet sets `face.wrinkle_brows`,
+  `face.wrinkle_cheeks`, `face.wrinkle_mouth` and `face.wrinkle_neck` to 1.
+
 ## 8. Risks and what is not known
 
 - **The lids' cause** (F4): named by the trial, and the corrective built. Left: the band under the upper lid's edge on the
@@ -396,7 +435,8 @@ has no key for it.
 - **The fold by the rig's map** (F3): the material adds a difference (F1), so the way is open. The blink's mask is uneven along
   the line and the stock difference textures are too coarse for it.
 - **The MetaHuman's wrinkle maps on a skin that is not its own** (F7): they add to this face's lines and do not replace them
-  (F1). What they add is the MetaHuman's own: in F1's film the squint's map put a yellowish crease under the left eye.
+  (F1). What they add is the MetaHuman's own: in F1's film the squint's map put a yellowish crease under the left eye;
+  since F7 the difference's tint is left out and its light and dark kept (decision 314).
 - **The rig's expressions are a stock set** fitted to this head by the cloud. A trait of a photo may be out of the controls'
   reach; it goes to F14.
 - **The teeth** (F10): nothing is known yet of how to move or recolour them.
@@ -444,7 +484,7 @@ right eye's view: a local change is looked for after the median difference is ta
 
 ## 10. Decisions
 
-The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set). Taken before it and binding here: 292
+The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
 owner's rules for the head of 3 December.
 

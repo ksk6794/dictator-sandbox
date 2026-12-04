@@ -14031,7 +14031,7 @@ switches at 0 beside both on (`Saved\Films\f_gate_show\gate.png`) and the lashes
 
 Stage 1 of `docs/face.md` is done. Next: stage 2, F6.
 
-## The face, F6: expressions by name (4 December 2026, 16:45 to 17:15)
+## The face, F6: expressions by name (4 December 2026, 16:40 to 16:55)
 
 Decision 312. Read before it: `docs/pitfalls.md`, measuring, runs and tests; the session, recordings and the headset;
 PowerShell, scripts and building.
@@ -14090,3 +14090,65 @@ split the panel in two, and the fitted sides were off by 10 degrees and more. Th
 by eye, to about 2 degrees.
 
 **Open.** As after decision 311: the light lines along the hems; the uniform's cost in the headset's frame.
+
+## The face, F7: the wrinkle maps over the whole face (4 December 2026, 16:55 to 17:30)
+
+Decision 314. Read before it: `docs/pitfalls.md`, assets; measuring, runs and tests. The study's scripts and pictures
+are `Saved\Tools\face\f7`, outside git.
+
+**What the material does** (the graphs of F1, `Saved\Tools\face\material`). `MF_AnimatedMaps`: the skin plus, for each
+of three sets, (the set's map less the skin) times the set's masks' sum; no clamp, so two masks over one texel add. The
+masks' sum of a set is the array's slices, each a dot product with four weights (`MF_HeadMask_01A` to `03A`,
+`MF_HeadMask_TexArraySample`): the first set reads slices 0 to 3 and 9 (the blink, the brows' raise inner and outer, the
+chin, the jaw, the purse, the inner squint, the lips), the second 4 to 6 (the brows down and lateral, the mouth's and the
+neck's stretch, the nose), the third 7 to 9 (the cheeks, the smile, the lips). The array is a fixed texture of Epic's
+function, no parameter. The difference way and the whole-map way read different texture parameters, one or the other by
+`Use Delta Maps`.
+
+**The masks along the drawn folds** (eleven points of each line, inner end to outer):
+
+| | The blink | The brows' raise, inner | Outer | The two over the blink |
+| --- | --- | --- | --- | --- |
+| Left eye | 0.78 down to 0.29, up to 0.84 | 0.27 up to 0.58, down to 0 | 0 up to 0.55, 0.28 at the end | 0.34 to 3.07 |
+| Right eye | 0.81 down to 0.51, up to 0.79 | 0.18 up to 0.35, down to 0.01 | 0.01 up to 0.28, 0.20 | 0.23 to 1.02 |
+
+The second set's frown masks lie over the lines too (0.12 to 0.91) and the third's upper cheek at the outer ends; their
+maps hold no fold, so they do no harm. No weight can undo the first set's: the material saturates each weight at 0.
+
+**The rig's weights** (the probe of `face_lids`): a full blink drives the blink's map at 1 and the inner squint's at 0.3;
+the brows up drive the brows' four maps and the blink's at 1; the squint the inner squint and three cheek maps at 0.8;
+the frown the brows down and lateral at 1.
+
+**What was built.** `Tools/python/face_fold.py` (`wrinkles`: `stock_difference`, the three sets' maps, `colour_hue`, the
+masks' notch), `Tools/python/face_fold_editor.py` (the export of the four slices and the six difference textures, eight
+textures imported, `set_masks`), `Tools\face-fold.ps1` (the export runs when any picture the spec names is missing),
+`Specs/face/fold_follow.json`, scenario `face_wrinkles`. The textures: the relief added 0.91, 1.12 and 0.93 at most for
+the three sets, 0.008% of the first's texels made shorter to fit a normal; the colour 0.24 at most beside the fold's.
+The masks: the blue and the alpha of `T_head_wm1_msk_01` (0.93 and 0.89 at most where the fold's opposite is) and the red
+and the green of `T_head_wm1_msk_02` (0.95 and 0.88), 12694 and 10685 texels of the first changed.
+
+**The trials.** (1) The difference textures as they are: the forehead, the crow's feet and the frown as wanted, and a
+pale green patch on each lower lid in the smile; the colour differences drawn times four show a green field on the lower
+lids in the first and the third set. (2) The brightness alone: the patch gone, the creases as before. Taken.
+
+**The pictures** (`face_wrinkles`, front and quarter, five moments; the share of pixels over 8 of 255):
+
+| | The brows up | A smile | The frown | Pain |
+| --- | --- | --- | --- | --- |
+| Before F7 against the new materials, the four shares at 0 | 0.05 and 0.04% | 0.00% | 0.00% | 0.00% |
+| The shares at 0 against 1 (the first trial) | 4.1 and 4.0%, to 58 and 67 | 3.2 and 2.3%, to 71 | 1.1 and 0.6%, to 42 | 0.17%, to 30 |
+
+With the brows up the picture changes in its rows 0 to 254 of 620 and nowhere under them. The lids' sheets, the shares at
+0 beside 1 (`Saved\Films\f7_lids`, the face's view): open 0.07% of the pixels over 2 of 255, shut 0.55%, the brows up
+1.98%, the squint 6.4%, the frown 6.9%. The first picture of each sheet was taken at 0.4 s and differed all over between
+two runs by 1 and by 6 in the mean (the wall with it): the exposure settling, the pitfall of F5; the later sheets take
+the rest at 9.8 s.
+
+**The checks.** The suite against `f1_before`: 331 scenarios with the same hashes, 0 changed, `face_lids`, `face_named`
+and `face_wrinkles` new; 333 of 334 in 123.7 s. 70 unit tests. The session's self-test with a picture 15 of 15. The
+frame, one rendered process alone, twice each on `face_wrinkles`: the GPU's median 2.280 and 2.273 ms with the shares at
+0, 2.275 and 2.276 at 1; the game thread's 2.286 and 2.288 against 2.313 and 2.289.
+
+**Open.** The owner's yes on the pair film (`Saved\Films\f7_pair\pair.mp4`, 9.73 s, today beside the maps over the whole
+face) sets the four shares to 1. The gains are 1 for every set; a region that reads too strong goes down by its gain in
+the spec, not by its share.

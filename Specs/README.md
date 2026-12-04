@@ -64,7 +64,10 @@ under `Saved\Reference\Head_Stage02\work` (`wrap_local`, `bake_detail`). The PNG
 `Specs/face/lid_shown.png` is a tool's result kept as a spec (`Tools/python/lid_zone.py`, `docs/face.md`, F2): how much of
 each texel of the lids an open eye shows; `skin_detail.json`'s `lid_clean` names it. `Specs/face/fold_follow.json` is read by
 `Tools\face-fold.ps1` (F3): whose face, where the textures go, the folds' spec and the skin's colour they are made from, and
-how much of the fold a full blink takes out. `Specs/face/lid_close.json` is a tool's result kept as a spec as well
+how much of the fold a full blink takes out; its `wrinkles` (F7, decision 314) names the build's six difference textures
+of the wrinkle maps as pictures, a gain for each set's relief and colour, `colour_hue` (how much of the colour
+difference's tint is kept: 0, its light and dark alone) and `masks`: the first set's mask pictures with the channels a map
+reads in each, and over how many texels a mask taken off the fold comes back to Epic's. `Specs/face/lid_close.json` is a tool's result kept as a spec as well
 (`Tools\lid-close.ps1`, F4; never edited by hand): for a face mesh by its name, for each blink control, keys by the control's
 value, each a translation (cm, relative to the joint's parent) for joints of the face rig; the engine reads it when
 `face.lid_close` of the body's tuning is over 0, and a name of a control or a joint the rig does not have is an error.

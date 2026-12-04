@@ -1369,6 +1369,24 @@ into `CLAUDE.md` instead.
   before, and the next pictures 0.5, 0.2 and 0: the exposure settling. A difference that is the same on the background as on
   the face is not the face.
 
+- **A set of the wrinkle maps has one difference for all its masks.** The skin's material adds, for each of its three
+  sets, one map's difference times the sum of that set's masks, each times its weight. Whatever is put into a set's map
+  for one mask is laid on by every other mask of the set that is over 0 there: the fold's opposite, made for the
+  blink's mask, was taken out up to four times over by the brows' raise, whose two masks lie over the fold at three
+  times the blink's (F7). Before a map gains anything, read every mask of its set over those texels
+  (`Tools\python\face_fold.py` does, for the fold), and remember that the rig drives the blink's map by the brows as
+  well.
+- **A mask picture's channel that no map reads is not empty.** The alpha of `T_head_wm1_msk_04a` is 255 over most of the
+  picture; taken for a mask it "lay over the fold at 1.00". Which channels a set reads is in the material's functions
+  (`MF_HeadMask_01A` to `03A`: four weights a slice of the array), and the spec names them.
+- **The wrinkle maps' colour differences carry the MetaHuman's skin.** Made for the skin the cloud synthesised, on
+  another skin their tint is a stain: a green cast on the lower lids in a smile. Their light and dark are the creases'
+  and carry over (the spec's `colour_hue`).
+- **A texture array is made again by setting its source textures.** `set_editor_property("source_textures", ...)` on a
+  `Texture2DArray` runs the engine's own rebuild (`Texture2DArray.cpp`, `PostEditChangeProperty`); a slice of another
+  size or format is brought to the common one. A TGA keeps a mask in the alpha as it is; a PNG's importer may fill the
+  colour where the alpha is 0.
+
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

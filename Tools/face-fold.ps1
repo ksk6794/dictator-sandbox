@@ -1,12 +1,16 @@
-# The drawn fold over each upper lid taken out by the rig as the lid comes down (docs/face.md, part F3; no network):
+# The drawn fold over each upper lid taken out by the rig as the lid comes down (docs/face.md, part F3; no network), and
+# with the spec's "wrinkles" the MetaHuman's own wrinkles of the three sets in the same whole maps (part F7):
 #   powershell -ExecutionPolicy Bypass -File Tools\face-fold.ps1                      the spec Specs\face\fold_follow.json
 #   ... -Steps textures,apply                                                          without the export (the mask on disk)
 #   ... -Steps restore                                                                 the skin materials as the build leaves them
-# Steps: export (the editor: Epic's mask of the blink's wrinkle map written to the folder of the spec's "mask"; skipped
-# when the file is there, -Force exports again), textures (Python with numpy, scipy and Pillow,
+# Steps: export (the editor: Epic's masks of the first set's wrinkle maps and the face's six difference textures as the
+# build made them, written to the folder of the spec's "mask"; skipped when every picture the spec names is there, -Force
+# exports again: after a build of the face, which makes the difference textures again), textures (Python with numpy, scipy and Pillow,
 # Tools\python\face_fold.py: the fold's opposite over the mask as the textures the material adds through the blink's map),
 # apply (the editor, Tools\python\face_fold_editor.py: the textures imported under the spec's "assets" and set on the skin
-# materials of the spec's "character", which take whole maps with a difference worked out from then on). The fold shows
+# materials of the spec's "character", which take whole maps with a difference worked out from then on; with "wrinkles"
+# also the first set's masks brought to 0 over the fold, put into Epic's array of the masks, T_head_wm_msk_Array, which
+# every MetaHuman of the project reads; -Steps restore makes it of Epic's slices again). The fold shows
 # through the rig only with face.wrinkle_maps over 0 in the body's tuning. Run it again after every build of the face
 # (the build writes the materials again). Prints FACE FOLD OK or FACE FOLD ERROR.
 param(
@@ -48,10 +52,18 @@ function Invoke-FoldEditor([string]$Step) {
     return $done
 }
 
-if ('export' -in $stepList -and ($Force -or -not (Test-Path $maskPath))) { $null = Invoke-FoldEditor 'export' }
+$pictures = @($maskPath)
+if ($specData.wrinkles) {
+    $pictures += @($specData.wrinkles.normal) + @($specData.wrinkles.colour)
+    if ($specData.wrinkles.masks) { $pictures += @($specData.wrinkles.masks.slices) }
+    $pictures = @($pictures | ForEach-Object { Resolve-SpecPath $_ })
+}
+$missing = @($pictures | Where-Object { -not (Test-Path $_) })
+if ('export' -in $stepList -and ($Force -or $missing.Count -gt 0)) { $null = Invoke-FoldEditor 'export' }
 $said = ''
 if ('textures' -in $stepList) {
-    if (-not (Test-Path $maskPath)) { Write-Output "FACE FOLD ERROR: no mask $maskPath (the export step writes it)"; exit 1 }
+    $missing = @($pictures | Where-Object { -not (Test-Path $_) })
+    if ($missing.Count -gt 0) { Write-Output "FACE FOLD ERROR: no $($missing[0]) (the export step writes it)"; exit 1 }
     $report = Join-Path $texturesDir 'fold.json'
     if (Test-Path $report) { Remove-Item $report -Force }
     $script = Join-Path $PSScriptRoot 'python\face_fold.py'
