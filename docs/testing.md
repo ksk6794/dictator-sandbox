@@ -14609,3 +14609,11 @@ Decision 334. With the teeth to stay (decision 333), three more sheets on the st
 
 Taken: sheet 7's second, as `sharp_speech`, rendered by its name. The mouth's inside is lit and pink, the photo's
 dark. The face's eight scenarios pass and the 73 unit tests.
+
+## The face, F9 done: `sharp_speech` taken by the owner (4 December 2026, 20:44)
+
+Decision 335. The owner was shown the sheet of today's rest beside `sharp_speech` and told where it is short of the
+photo (the mouth's width and its lit inside): taken. Nothing in the files changes. The six photos' expressions are
+`laugh` (e1), `brows_high` (e2), `stern` (e3), `scowl` (e4), `sharp_speech` (e5) and `soft_smile` (e6), every one by
+the owner's yes on a sheet of today's rest beside it; the blink, the eyes' look and the face's answers to the body are
+on. Left of the face's plan: F13 and F14, the owner's to place; of its tools, a film camera that keeps the head.
