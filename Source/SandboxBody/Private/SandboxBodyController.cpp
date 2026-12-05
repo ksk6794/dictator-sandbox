@@ -9882,7 +9882,16 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// foot down until the step will hold; from a wide straddle the body rose over the other foot with this one hanging
 			// clear of the floor, the foreseen capture point (run away from the stance sole for the whole swing, as if nothing
 			// held the body) never came inside, and the body tipped back onto the foot it had lifted.
-			const bool bInAir = Balance.FootForceN[Pending.Plan.Side] <= 0.0 && Balance.FootForceN[1 - Pending.Plan.Side] > 0.0;
+			// The owner on the next film (the lift made "no difference"): what reads as dragging is before the swing. The foot, carrying
+			// 230 N and then 35 N as the body rose over the other, slid 15 cm along the floor in 0.3 s before it had left it. A foot
+			// that carries no more than life.follow_lifted_below_n counts as lifted.
+			// Only a follow from a wide stance, life.follow_lifted_wide_cm or more to go: begun so early, the short follow after a
+			// chosen step (16 cm, after 40 N*s into the back) left the body to a second step of 56 cm.
+			const FBodyInstance* PendingFoot = Mesh->GetBodyInstance(FootBoneName[Pending.Plan.Side]);
+			const bool bWideFollow = Tuning.Life.FollowLiftedWideCm > 0.0 && PendingFoot && PendingFoot->IsValidBodyInstance() &&
+				FVector::Dist2D(PendingFoot->GetUnrealWorldTransform().GetLocation(), Pending.Plan.Target) >= Tuning.Life.FollowLiftedWideCm;
+			const double LiftedBelowN = bWideFollow ? Tuning.Life.FollowLiftedBelowN : 0.0;
+			const bool bInAir = Balance.FootForceN[Pending.Plan.Side] <= LiftedBelowN && Balance.FootForceN[1 - Pending.Plan.Side] > LiftedBelowN;
 			// The owner on that step's film (5 December 2026: "at the end he strangely drags the right foot to the left"): the foot came
 			// in from 53 cm in 0.3 s, lifted as any step's, 8 cm, under a leg that stayed straight while the pelvis rose. Such a
 			// follow lifts its foot life.follow_lifted_lift_cm, which bends the knee.
@@ -9901,7 +9910,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 				if (NowCm >= Limits.RegroupMarginCm)
 				{
 					bOver = true;
-					Pending.bLiftedFollow = true;
+					Pending.bLiftedFollow = bWideFollow;
 					AskedTimeS = FMath::Min(AskedTimeS, Tuning.Life.FollowLiftedTimeS);
 					++BehaviourView.LiftedFollows;
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: the step's foot has carried nothing for %.2f s: it steps, at %.3f s (the capture point %.1f cm inside the support to come, foreseen %.1f cm outside it)"),

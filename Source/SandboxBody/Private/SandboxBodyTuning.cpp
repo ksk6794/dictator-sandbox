@@ -289,6 +289,8 @@ namespace
 		Visitor(FString(TEXT("life.follow_lifted_s")), Tuning.Life.FollowLiftedS);
 		Visitor(FString(TEXT("life.follow_lifted_time_s")), Tuning.Life.FollowLiftedTimeS);
 		Visitor(FString(TEXT("life.follow_lifted_lift_cm")), Tuning.Life.FollowLiftedLiftCm);
+		Visitor(FString(TEXT("life.follow_lifted_below_n")), Tuning.Life.FollowLiftedBelowN);
+		Visitor(FString(TEXT("life.follow_lifted_wide_cm")), Tuning.Life.FollowLiftedWideCm);
 		Visitor(FString(TEXT("life.straddle_side_cm")), Tuning.Life.StraddleSideCm);
 		Visitor(FString(TEXT("life.straddle_fore_cm")), Tuning.Life.StraddleForeCm);
 		Visitor(FString(TEXT("life.straddle_below_ns")), Tuning.Life.StraddleBelowNs);
@@ -1512,6 +1514,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Life.FollowLiftedS, 2.0, TEXT("life"), TEXT("follow_lifted_s"), OutError) ||
 		!CheckRange(Life.FollowLiftedTimeS, 2.0, TEXT("life"), TEXT("follow_lifted_time_s"), OutError) ||
 		!CheckRange(Life.FollowLiftedLiftCm, 50.0, TEXT("life"), TEXT("follow_lifted_lift_cm"), OutError) ||
+		!CheckRange(Life.FollowLiftedBelowN, 1000.0, TEXT("life"), TEXT("follow_lifted_below_n"), OutError) ||
+		!CheckRange(Life.FollowLiftedWideCm, 200.0, TEXT("life"), TEXT("follow_lifted_wide_cm"), OutError) ||
 		!CheckRange(Life.StraddleSideCm, 200.0, TEXT("life"), TEXT("straddle_side_cm"), OutError) ||
 		!CheckRange(Life.StraddleForeCm, 200.0, TEXT("life"), TEXT("straddle_fore_cm"), OutError) ||
 		!CheckRange(Life.StraddleBelowNs, 10000.0, TEXT("life"), TEXT("straddle_below_ns"), OutError))

@@ -2259,6 +2259,10 @@ struct FSandboxLifeTuning
 	double FollowLiftedTimeS = 0.0;
 	/** How high that follow's foot is lifted at the swing's middle, cm, if more than balance.step_lift_cm (0: as any step). */
 	double FollowLiftedLiftCm = 0.0;
+	/** The most that follow's foot may carry and count as lifted, N (0: only a foot that carries nothing). */
+	double FollowLiftedBelowN = 0.0;
+	/** How far that follow's foot has to go, cm, for follow_lifted_lift_cm and follow_lifted_below_n to count: a follow from a wide stance (0: none does). */
+	double FollowLiftedWideCm = 0.0;
 	/**
 	 * How far apart a step for balance may leave the two feet, bone to bone, cm (the same films: a step back of 45 cm and then
 	 * a step of 56 cm with the other foot, to a side and forward, each within the reach of its own foot, left the feet 83 cm

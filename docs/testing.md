@@ -15962,3 +15962,37 @@ the sweep table and the grab's pulls as before, every row of the scorecard the s
 A mistake of mine on the way: the lift was first set only for a swing not "aimed again", and a step for balance begins
 through that very path: the first step had no lift and the body fell at 3.2 s. Seen at once in the films; the lift is set
 as every swing begins.
+
+## After audit 10: the follow from a wide stance begins before its foot slides (`life.follow_lifted_below_n`, `follow_lifted_wide_cm`) (5 December 2026, 13:48 to 14:02)
+
+Decision 378. The owner on `Saved\Films\a10_o8_second` (decision 377, the lift): "nothing changed between before and
+after". Read: muscles, poses and the standing body.
+
+**Why he saw none.** The halves were two runs (the foot down at 4.90 s and at 5.06 s), and I had judged
+the lift on stills cut to the legs and enlarged. At the film's size and speed a knee bent for 0.4 s is not seen. A fix is
+looked at as the owner will see it, whole frame, before it is offered.
+
+**What he had seen** (the run's series, the feet's load every frame). From 4.24 s the rear foot carries 230 N, then 130,
+100, 76, 35 N at 4.50 s, and nothing from 4.55 s; all that time it slides, heel up, 15 cm toward the other foot, and the
+follow begins at 4.60 s, when it has carried nothing for 0.05 s. The drag is those 0.3 s, not the swing.
+
+**Built.** A foot counts as lifted while it carries no more than `life.follow_lifted_below_n`. On the film's scenario
+(`Saved\Recon\a10\o9b`), by that value: 0 N the step at 4.60 s, 60 N at 4.52 s, 120 N at 4.44 s, 180 N at 4.36 s, 250 N at
+4.27 s, 350 N at 4.24 s; the foot lands 2.0 to 2.7 cm from its place with each, and the capture point's rule (inside the
+support to come as it is now) is as it was. For every follow, 250 N failed two scenarios: `legs_back_40_steps` (the short
+follow after a chosen step, 16 cm, began at 3.52 s and a second step of 56 cm came, 2 steps for a limit of 1; from 180 N
+up) and one more fall of 40 at 80 N*s in the push matrix. So it is a wide follow's alone, `life.follow_lifted_wide_cm` 40
+cm or more to go, and the lift of decision 377 with it; a shorter follow is as it was before that decision but for its
+time (0.45 s).
+
+**The film** (`Saved\Films\a10_o9_second\pair.mp4`; the follow as the owner first saw it beside the files): the foot
+leaves the floor at 4.27 s from where it stood, 68 cm to go, the knee bent and the foot in the air at 4.5 s, down at 4.72
+s; the body stands at 5.02 s (5.12 s). The wide stance is held 0.5 s for 0.8 s.
+
+**Checks** (`Saved\Checks\o9_c2`, `o9_c3`). The suite 353 of 354 against `a10_o8`: 3 hashes changed
+(`legs_kick_knee_gives`, `legs_wall_side_stands`, `push_chest_80_steps`), with `legs_kick_knee_gives`' limit on its last
+stance 2.8 to 3.8 cm (3.2 in five runs of five: the follow begun 0.4 s sooner lands 3.3 cm from its place, under the
+regrouping step's tolerance of 8). Five runs a side (`a10_o9_ens`): the three, `legs_back_40_steps` and
+`life_second_blow_gathers` as often passed as before. The push matrix as before (14 falls of 40 at 80 N*s), the knockdowns
+8 of 8, the stand on three seeds 149 of 150 (143 at the first attempt), the sweep table and the grab's 93 pulls pass, every
+row of the scorecard the same, 73 unit tests. Baseline `a10_o9`.

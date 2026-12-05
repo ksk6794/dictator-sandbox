@@ -338,6 +338,8 @@
     "follow_lifted_s": 0.05,
     "follow_lifted_time_s": 0.45,
     "follow_lifted_lift_cm": 18,
+    "follow_lifted_below_n": 250,
+    "follow_lifted_wide_cm": 40,
     "straddle_side_cm": 0,
     "straddle_fore_cm": 0,
     "straddle_below_ns": 120,

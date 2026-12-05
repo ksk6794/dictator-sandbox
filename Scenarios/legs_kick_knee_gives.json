@@ -54,7 +54,7 @@
   "expect": {
     "fell": false,
     "end_state": "standing",
-    "max_stance_error_cm": 2.8,
+    "max_stance_error_cm": 3.8,
     "max_feet_apart_error_cm": 3.5,
     "max_feet_fore_aft_cm": 2.2,
     "max_energy_gain_j": 1.0,
