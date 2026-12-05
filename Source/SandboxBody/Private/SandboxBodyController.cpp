@@ -5783,8 +5783,14 @@ void USandboxBodyController::UpdateHeadLevel(double DeltaTime)
 	const FBodyInstance* Chest = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Chest) : nullptr;
 	// On its feet only: a fall has its own head (fall.head*), and a get-up's neck is the clip's.
 	const bool bOnFeet = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
-	const bool bOn = Life.HeadLevel > 0.0 && bOnFeet && IsUpright() && !IsPosedFromOutside() && Chest && Chest->IsValidBodyInstance() && NeckMeshIndex != INDEX_NONE;
-	const double TimeS = bOn ? Life.HeadLevelInS : Life.HeadLevelOutS;
+	// Made again after the owner's answer (decision 369, fix 2): not while a guard is up (its wrist's place is worked out from the
+	// head's, and the neck's turn threw it 114 degrees in a frame), nor while a wall or a push holds the body (a body pushed
+	// sideways into a wall fell: the head brought upright takes the weight off the wall). Either lets the neck go as slowly as it
+	// came; only leaving the feet lets it go at once.
+	const bool bFeet = bOnFeet && IsUpright();
+	const bool bOn = Life.HeadLevel > 0.0 && bFeet && !IsPosedFromOutside() && Chest && Chest->IsValidBodyInstance() && NeckMeshIndex != INDEX_NONE &&
+		GuardSide < 0 && GuardSecond < 0 && !IsPushedOrHeld();
+	const double TimeS = bOn || bFeet ? Life.HeadLevelInS : Life.HeadLevelOutS;
 	const double Step = TimeS > 0.0 ? DeltaTime / TimeS : 1.0;
 	HeadLevelShare = FMath::Clamp(HeadLevelShare + (bOn ? Step : -Step), 0.0, 1.0);
 	if (HeadLevelShare <= 0.0 || !Chest || !Chest->IsValidBodyInstance())

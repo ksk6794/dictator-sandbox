@@ -15852,3 +15852,47 @@ every scenario with a fall from the feet. Baseline `a10_o5`.
 **The films.** `Saved\Films\a10_o5_back\pair.mp4`, `a10_o5_fwd`, `a10_o5_side` (200 N*s on the chest: before | the step
 on). Backward the legs are no pair: one stays lower and the body lies with one knee up; forward the split is small, one
 foot left up behind. Not done: the palm's reach on a body that lies with its head turned; the palm on a hurt head at a wall.
+
+## After audit 10: the head held level made again in part, and what the get-up's film shows (5 December 2026, 12:12 to 12:30)
+
+Decision 375 (fix 2) and the finding on fix 11; both from the owner's answers (decision 369). Read: muscles, poses and the
+standing body; falls and the get-up.
+
+**Fix 2, `life.head_level`.** Decision 342 left it at 0 for two harms: the guard's wrist target thrown 114 degrees in a
+frame, and a body pushed sideways into a wall that falls. Since then the neck's reflex is on, so first what the level still
+adds over it (`Saved\Recon\a10\o9`, the head's largest tilt from the vertical; 0, a half and 1): 120 N*s on the chest 44.6,
+32.6 and 28.5 degrees; 80 N*s on the back 34.2, 28.6 and 24.2; 50 N*s from a quarter 22.5, 18.8 and 16.3; 25 N*s on the head
+from behind 68.7, 67.2 and 65.7, from the front 87.5, 89.0 and 90.6. In the film (`Saved\Films\a10_o6_level\pair.mp4`) the
+head goes back with the trunk, face to the ceiling, without it, and looks ahead over a trunk that leans back with it.
+
+Made again: nothing of it while a guard is up (`GuardSide`, `GuardSecond`) or while a wall or a push holds the body
+(`IsPushedOrHeld`), and then it leaves the neck over `head_level_in_s`; only leaving the feet lets it go over
+`head_level_out_s`. The ensemble (`a10_o9_h10` before the change, `a10_o9_h10b` after; 0 beside 1, five runs a side):
+`guard_both_hit` 5 and 0 before, 5 and 5 after; `legs_wall_side_stands` 4 and 1, and 4 and 1 after; `fall_wall_side_braces`
+2 and 2, then 2 and 3; `guard_graded_held` 5 and 4 in both; `life_neck_reflex`, `life_second_blow_gathers` and
+`push_chest_80_steps` 5 and 5; `stagger_rest_off_support` 4 and 4.
+
+Left, and why it is not switched on. The body beside the wall: struck with 160 N*s it takes three or four steps and comes
+to the wall with its pelvis tilted 30.2 to 31.2 degrees, where the fall is called at 30 (FR-67), without the level a degree
+less; the wall does not hold it yet when that happens, so the new rule does not reach it. The graded guard: one run of five
+turns a wrist's target 163 degrees in a frame. `measure_reaction`: the neck's target follows the chest all the time, 1.02
+degrees a second while it stands, and is read as the first joint to answer. The whole suite with the value at 1: these, and
+`legs_kick_ankle_back_gathers` (a stance error of 1.18 cm for 1), an edge before. The push matrix passes, with 36 falls of
+40 at 200 N*s for 34; the scorecard's rows are the same but C7 (a muscle at its cap 2.8% of the time for 1.4%) and C18.
+With the value at 0 the suite's 354 hashes are `a10_o5`'s.
+
+**Fix 11, the get-up the owner called unnatural** ("as if he pushed off his left hand and stood on his feet", "the left
+leg turns out"). The film's body lay on its back and rose by `M_ragdoll_getup_stand_B`. Drawn by `Tools\clip-film.ps1`
+from the side, that clip is a gymnast's: it rocks back with the legs in the air, rolls forward onto both feet in a deep
+squat (0.9 s), and rises out of a lunge. Led at a man's pace the body cannot roll onto its feet: it comes over its left
+hand onto its shins with the soles up and one foot turned out under it (5.5 to 7.6 s of `Saved\Films\o6_legs_b`), kneels,
+and then rises on the front leg alone while the other, which the clip steps forward at the end, hangs bent behind for over a
+second (9.4 to 10.0 s). The pace (decision 373) made it slower, not another way up.
+
+The clip from the front, `M_ragdoll_getup_stand_F`, is a person's way up, and the body follows it at the man's pace: it
+pushes up on its hands, comes onto all fours, onto its knees, puts one foot forward and rises from the half-kneel
+(`Saved\Films\a10_o6_front\film.mp4`, `getup_front`). So the way to make the film's get-up a person's is to turn a body
+that lies on its back over onto its front and raise it by that clip. Today every roll goes onto the back (`getup.roll_way`
+2, the owner's decision 195, because the staged roll onto the front left the body on its side), and a body flat on its
+back does not roll at all (`getup.roll_side_deg` cannot be 0: the run does not start). That is a part of its own: a roll
+from the back over a side onto the front, in stages, and decision 195 turned round. Not built; put to the owner.
