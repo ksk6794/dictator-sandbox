@@ -49,9 +49,11 @@ The figures are the stand's, far / at the face / the session's scene; the headse
    the shadows stay: one shadow for the whole character in code (`bLightAttachmentsAsGroup` on the body's mesh, the
    grooms casting none), five projections an eye become one; its saving is not measured.
 4. **The lenses' hidden area.** On 22 November the engine's log said "Failed to create all visibility mask meshes": the
-   corners of each eye are shaded for nothing. To be read from the log of the first run in the headset; if it still
-   fails, the share of the view the mask would take is measured before anything is built. Its saving is not in the
-   table.
+   corners of each eye are shaded for nothing. It still said so on 1 December: SteamVR lists the extension and answers
+   the plugin's one question, on the first frame, with no triangles; the plugin asks again only if the runtime says the
+   mask changed, and logs nothing when that works. A run in the headset now says it: `xr.hidden_area_mesh` in
+   `metrics.json`, and the headset's line of `Tools\scenario.ps1`. If it is false, the share of the view the mask would
+   take is measured before anything is built. Its saving is not in the table.
 5. **Reserve: the target at 80%.**
 
 ## How a step is tried in the headset
@@ -63,8 +65,11 @@ The owner in the headset, SteamVR up (a run in the headset is never started unat
   adding `r.HairStrands.Voxelization=0` for step 2 and `r.Shadow.PerObject=0` for step 3
 - the look: `powershell -ExecutionPolicy Bypass -File Tools\play.ps1 -VR -CVars "<the same list>"`
 
-After the owner's yes the step's values become the project's default, the decision gets its row in
-[`docs/decisions.md`](decisions.md), and the frame is measured again in the headset.
+After the owner's yes the step's values become the default of every run in the headset, a line each in
+`Config\HeadsetCVars.txt` (read by `Invoke-Editor -VR`; a run's own `-CVars` come after them and win; the desktop's runs
+and films keep today's values, why in [`docs/testing.md`](testing.md#the-headsets-frame-what-could-be-made-ready-without-the-headset-5-december-2026-to-1820)),
+the decision gets its row in [`docs/decisions.md`](decisions.md), and the frame is measured again in the headset. Each
+run prints the values it ran with ("the headset plan's values").
 
 ## Tried and not offered
 

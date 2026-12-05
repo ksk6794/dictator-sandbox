@@ -73,7 +73,10 @@ namespace
 		TEXT("r.ForwardShading"), TEXT("vr.InstancedStereo"), TEXT("xr.SecondaryScreenPercentage.HMDRenderTarget"), TEXT("r.ScreenPercentage"),
 		TEXT("r.AntiAliasingMethod"), TEXT("r.DynamicGlobalIlluminationMethod"), TEXT("r.ReflectionMethod"),
 		TEXT("r.Shadow.Virtual.Enable"), TEXT("r.MotionBlurQuality"), TEXT("r.AmbientOcclusionLevels"),
-		TEXT("r.SkeletalMeshLODBias"), TEXT("r.RayTracing") };
+		TEXT("r.SkeletalMeshLODBias"), TEXT("r.RayTracing"),
+		// The values the steps of docs/headset-performance.md change, and the lenses' hidden area's switch.
+		TEXT("r.HairStrands.SkyAO"), TEXT("r.AmbientOcclusionMaxQuality"), TEXT("r.SSS.HalfRes"),
+		TEXT("r.HairStrands.Voxelization"), TEXT("r.Shadow.PerObject"), TEXT("vr.HiddenAreaMask") };
 	// Frames to keep rendering after the request so it is serviced before the process exits.
 	constexpr int32 ScreenshotFrames = 30;
 	// The body has fallen once its pelvis is below this fraction of the height it started at.
@@ -4698,6 +4701,9 @@ void UScenarioRunnerSubsystem::Finish()
 			const FIntPoint Size = Hmd->GetIdealRenderTargetSize();
 			Xr->SetNumberField(TEXT("render_target_width"), Size.X);
 			Xr->SetNumberField(TEXT("render_target_height"), Size.Y);
+			// Whether the runtime gave a mesh of what the lenses hide, at the run's end: the plugin asks again when the
+			// runtime says the mask changed, and logs only a failure.
+			Xr->SetBoolField(TEXT("hidden_area_mesh"), Hmd->HasHiddenAreaMesh());
 		}
 	}
 	Root->SetObjectField(TEXT("xr"), Xr);

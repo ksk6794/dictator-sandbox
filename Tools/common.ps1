@@ -144,6 +144,33 @@ function Get-HeadsetState {
     return $null
 }
 
+function Get-HeadsetCVars {
+    # The console variables every run in the headset starts with: Config\HeadsetCVars.txt, "name=value" a line, as one
+    # list for -dpcvars; empty when the file has none.
+    param([string]$File = (Join-Path $RepoRoot 'Config\HeadsetCVars.txt'))
+    if (-not (Test-Path $File)) { return '' }
+    $values = @()
+    foreach ($line in (Get-Content $File)) {
+        $text = $line.Trim()
+        if (-not $text -or $text.StartsWith(';')) { continue }
+        if ($text -notmatch '^[A-Za-z0-9_.]+=[^,\s"]+$') { throw "Config\HeadsetCVars.txt: '$text' is not name=value." }
+        $values += $text
+    }
+    return ($values -join ',')
+}
+
+function Add-HeadsetCVars {
+    # The arguments of a run in the headset with the headset's own values put before the run's: in one -dpcvars list
+    # the engine sets the values in order, so the run's own win.
+    param([string]$ArgumentString, [string]$Defaults)
+    if (-not $Defaults) { return $ArgumentString }
+    $pattern = '(^|\s)-dpcvars="([^"]*)"'
+    if ($ArgumentString -match $pattern) {
+        return ([regex]$pattern).Replace($ArgumentString, { param($m) ('{0}-dpcvars="{1},{2}"' -f $m.Groups[1].Value, $Defaults, $m.Groups[2].Value) }, 1)
+    }
+    return ($ArgumentString + " -dpcvars=`"$Defaults`"")
+}
+
 function Invoke-Editor {
     # Runs UnrealEditor-Cmd.exe on the project, unattended, logging to $LogFile.
     # Flat by default: the OpenXR plugin is switched off for the run. -nohmd alone is not enough, because the
@@ -177,6 +204,7 @@ function Invoke-Editor {
         # RHI). Its manifest names this variable as the way to leave it out; it is set for this process and its
         # children only, and the installation stays as it is.
         $env:DISABLE_XR_APILAYER_MBUCCHIA_toolkit = '1'
+        $ArgumentString = Add-HeadsetCVars -ArgumentString $ArgumentString -Defaults (Get-HeadsetCVars)
     }
     $all = "`"$ProjectFile`" $ArgumentString $hmd -unattended -nopause -nosplash -nosound -abslog=`"$LogFile`""
     return (Invoke-Process -FilePath (Get-EditorCmd) -ArgumentString $all -TimeoutSec $TimeoutSec -FastStart:$FastStart)

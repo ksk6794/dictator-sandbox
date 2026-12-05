@@ -16345,3 +16345,36 @@ end standing where decision 388's run had 149 and the body without the turn 148;
 bodies stood while pressed for 116. Held by two hands (`d389_hold`): 145 of 150, 11 at the first attempt, as before.
 
 Baseline `d389_side`.
+
+## The headset's frame: what could be made ready without the headset (5 December 2026, to 18:20)
+
+The owner's message left both lines about the headset in, so no run in the headset was made (SteamVR was not running).
+
+**A run now says what it ran with.** `metrics.json`'s `renderer` also has the values the plan's steps change
+(`r.HairStrands.SkyAO`, `r.AmbientOcclusionMaxQuality`, `r.SSS.HalfRes`, `r.HairStrands.Voxelization`, `r.Shadow.PerObject`)
+and `vr.HiddenAreaMask`, and `xr.hidden_area_mesh` says whether the runtime had given a mesh of what the lenses hide by the
+run's end; `Tools\scenario.ps1` prints both lines. Read only: 73 unit tests, the smoke tier 31 of 31, the session's self-test
+15 of 15; the whole suite was not run (no hash can move by a field of the metrics).
+
+**`Tools\play.ps1 -CVars` in a session of its own** (not the self-test): 8 s on the desktop with set 1, the engine's log has
+"Setting CommandLine Device Profile CVar" for each of the three, after the scalability group's own values (100, 0), so the
+set holds. In one list a later value wins: `-CVars "r.SSS.HalfRes=1,...,r.SSS.HalfRes=0"` ran with 0.
+
+**Where a step's values will live: `Config\HeadsetCVars.txt`, for runs in the headset only.** `Invoke-Editor -VR` (the one way
+`scenario.ps1 -VR` and `play.ps1 -VR` start) puts the file's values before the run's own `-CVars` in one list, so a run
+switches a value back by naming it. Why not `Config/DefaultEngine.ini`: the desktop has the frame to spare (a film's frame
+is a tenth of the headset's pixels), every look the owner has taken of the face was taken on the desktop's films with
+today's values, set 1 moves the face's picture by 1.4 of 255 where two runs of one build differ by about 1, and steps 2
+and 3 (the hair against light, the body's shadow) would change the films visibly. The file is empty: nothing is on.
+The helper tried on made-up lists (a run with its own list, without one, a line that is not `name=value` refused).
+
+**The lenses' hidden area (the plan's step 4), from the log of the session of 1 December** (`Saved\Recordings\l8_1dec`):
+still "Failed to create all visibility mask meshes for device/views". Read in the engine's source
+(`OpenXRHMD.cpp`, `BuildOcclusionMeshes`): SteamVR 2.18.4 lists `XR_KHR_visibility_mask` and the plugin enables it; the
+plugin asks for the mask once, on the first frame it renders, with the session already made (its swapchain is asked for
+half a second earlier), and that message without "Visibility Mask Mesh returned from runtime is invalid" means the
+runtime answered with no triangles for both eyes. The plugin asks again only when the runtime sends
+`XR_TYPE_EVENT_DATA_VISIBILITY_MASK_CHANGED_KHR`, and a mask built then is logged nowhere, which is why the log cannot say
+whether one came later: `xr.hidden_area_mesh` of the first run in the headset will. If it is false: either SteamVR has no
+mask for this headset at all, or it has one only once the session is shown; which, and the share of each eye the mask
+takes (SteamVR's own `GetHiddenAreaMesh`), is to be measured before anything is built. The stand cannot see it.

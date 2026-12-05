@@ -1,0 +1,5 @@
+; Console variables every run in the headset starts with (Tools\common.ps1, Invoke-Editor -VR: scenario.ps1 -VR and
+; play.ps1 -VR), one "name=value" a line. A run's own -CVars come after them and win, so a value here is switched
+; back for one run by naming it there. Runs on the desktop, films among them, do not read this file.
+; The plan and what each value saves: docs/headset-performance.md. A value comes here only by the owner's yes on the
+; picture in the headset. Nothing is on yet.

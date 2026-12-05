@@ -148,12 +148,16 @@ if ($metrics.performance) {
         $perf.frames, $perf.gpu_ms.mean, $perf.gpu_ms.p99, $perf.game_thread_ms.mean, $perf.game_thread_ms.p99, $perf.render_thread_ms.mean, $perf.render_thread_ms.p99, $perf.frame_interval_ms.mean, $perf.frame_interval_ms.p99)
 }
 if ($metrics.xr -and $metrics.xr.stereo) {
-    Write-Output ("  headset: {0} {1}, render target {2} x {3}" -f $metrics.xr.system, $metrics.xr.version, $metrics.xr.render_target_width, $metrics.xr.render_target_height)
+    $mask = 'not reported'
+    if ($null -ne $metrics.xr.hidden_area_mesh) { $mask = if ($metrics.xr.hidden_area_mesh) { 'given by the runtime' } else { 'none: the corners of each eye are shaded' } }
+    Write-Output ("  headset: {0} {1}, render target {2} x {3}, the lenses' hidden area: {4}" -f $metrics.xr.system, $metrics.xr.version, $metrics.xr.render_target_width, $metrics.xr.render_target_height, $mask)
 }
 if ($metrics.performance -and $metrics.renderer) {
     $r = $metrics.renderer
     Write-Output ("  renderer: forward={0} instanced_stereo={1} hmd_target_percent={2} aa={3} gi={4} reflections={5} vsm={6}" -f `
         $r.'r.ForwardShading', $r.'vr.InstancedStereo', $r.'xr.SecondaryScreenPercentage.HMDRenderTarget', $r.'r.AntiAliasingMethod', $r.'r.DynamicGlobalIlluminationMethod', $r.'r.ReflectionMethod', $r.'r.Shadow.Virtual.Enable')
+    Write-Output ("  the headset plan's values: hair_sky_ao={0} ao_max_quality={1} sss_half_res={2} hair_voxelization={3} per_object_shadows={4} hidden_area_mask={5}" -f `
+        $r.'r.HairStrands.SkyAO', $r.'r.AmbientOcclusionMaxQuality', $r.'r.SSS.HalfRes', $r.'r.HairStrands.Voxelization', $r.'r.Shadow.PerObject', $r.'vr.HiddenAreaMask')
 }
 if (-not $Quiet) {
     foreach ($check in $metrics.checks) {
