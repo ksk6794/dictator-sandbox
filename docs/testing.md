@@ -13120,6 +13120,21 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   trial's strands to the bit, and the colour step run with its defaults sets the trial's six values on the hair's three
   material instances. `Tools\frame-budget.ps1`: 7.24, 7.81 and 6.88 ms. The suite 357 of 358 with every hash of
   `r4_stumble_led`. Left of the hair by the list: the top's cover, the part, the front line.
+- **The hair after four photos, step 3: the part** (5 December 2026, closed at 21:08; decision 398). Where the photos' part
+  lies was measured by `Saved\Tools\likeness\h5_project.py`: the scalp's line at x 0, 3.5, 4.5, 5.5 and 6.5 cm from the
+  middle (the face mesh's surface, a mark every 2 cm from front to back), put through the film's camera and drawn on the
+  film and, laid by the pupils, at the same place on the photo, for the photo from above and the one in three quarters.
+  On both the part runs between the lines of 5.5 and 6.5 cm, nearer the second, its front corner at y 3 to 4, and the
+  top's dense hair begins at y 4 to 4.5 across the head; ours was at 4.5 cm. A film from straight above (the camera under
+  the ceiling, at 283 cm; a view of `h5_films.py` since) showed why our strands read as a fan: every strand within
+  `part_soft_cm` 1.5 of the line starts along it and turns across, so the strands leave the part's front end in arcs.
+  Three trials: `part_x_cm` 6.0 with `part_soft_cm` 0.5 (the line an arc from above); 6.3 with `part_front_y` 5 and
+  `across` -1, -0.3, 0 (a straight line, the strands sloping back as the photos' do not); the same with `across` -1,
+  -0.05, 0: a straight line, the strands straight across and side by side. The owner was shown the last (from above and
+  from the left before and after; the two photos' cameras as photo, before, after) and took it: "Да". The committed spec
+  gives the trial's strands to the bit. From the photos' cameras the top still reads thin and pale beside the photos'
+  dense ashen band: the cover is the next step. `Tools\frame-budget.ps1`: 7.23, 7.80 and 6.86 ms. The suite 357 of 358
+  with every hash of `r4_stumble_led`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
