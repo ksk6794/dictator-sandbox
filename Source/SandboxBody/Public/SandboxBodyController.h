@@ -159,6 +159,9 @@ struct FSandboxBehaviourView
 	int32 HoldLooks = 0;
 	/** Audit 10 (life.press_look): how many of those looks were at a press, no hand holding. */
 	int32 PressLooks = 0;
+	/** Audit 10 (life.hold_hand): how many times a hand came to what holds or presses the body, and for how long it was there. */
+	int32 HoldHands = 0;
+	double HoldHandS = 0.0;
 	int32 CommandLooks = 0;
 	/** Audit 10 (life.vary): the answers drawn from the run's chance (0 without a seed), and the last one's factors. */
 	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
@@ -1285,6 +1288,8 @@ private:
 	FName FrameBone;
 	/** Where that largest contact of the frame touched the body, cm. */
 	FVector FramePointCm = FVector::ZeroVector;
+	/** The body FramePointCm is on, kept with it after the frame's own FrameBone is cleared (audit 10, life.hold_hand). */
+	FName FramePointBone;
 	/** When FrameBone and FramePointCm were taken (L3: a cover that begins later than its blow has no point of its own). */
 	double FramePointS = -1.0;
 	/**
@@ -2721,6 +2726,19 @@ private:
 	bool bBellyHoldSwap = false;
 	FVector BellyHoldPointCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	void UpdateBellyHold(double DeltaTime);
+	/**
+	 * Audit 10 (life.hold_hand): the palm of a free hand laid on the place a hand holds or something presses. Since when the body
+	 * has been held or pressed without a break (-1: it is not), whether this hold has had its hand, the hand that is there (-1 none)
+	 * and until when.
+	 */
+	double HoldHandSinceS = -1.0;
+	bool bHoldHandDone = false;
+	int32 HoldHandSide = -1;
+	double HoldHandUntilS = -1.0;
+	/** The pressed place as last felt (a frame without a contact report has none of its own): its body and its point in that body. */
+	FName HoldHandPressBone;
+	FVector HoldHandPressLocal = FVector::ZeroVector;
+	void UpdateHoldHand(double DeltaTime);
 	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */
 	bool bBellyCurlPending = false;
 	double BellyCurlS = -1.0;

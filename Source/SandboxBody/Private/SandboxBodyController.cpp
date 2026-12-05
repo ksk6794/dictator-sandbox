@@ -458,6 +458,11 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	IdleShiftDraws = 0;
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
+	HoldHandSinceS = -1.0;
+	bHoldHandDone = false;
+	HoldHandSide = -1;
+	HoldHandUntilS = -1.0;
+	HoldHandPressBone = NAME_None;
 	CoverSinceS = -1.0;
 	CoverTireNow = 0.0;
 	bLieRestPose = false;
@@ -10205,6 +10210,7 @@ void USandboxBodyController::FeelImpulse(FName Bone, const FVector& ImpulseNs, c
 	{
 		FrameBoneImpulseNs = ImpulseNs.Size();
 		FrameBone = Bone;
+		FramePointBone = Bone;
 		FramePointCm = PointCm;
 		FramePointS = ElapsedS;
 	}
@@ -13890,6 +13896,130 @@ void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 	}
 }
 
+void USandboxBodyController::UpdateHoldHand(double DeltaTime)
+{
+	// Audit 10 (life.hold_hand): held by a hand or pressed for a while, a standing body brings a free hand to the place. The palm is
+	// laid on the body's own surface there by the palm's machinery (L3); the hand from outside is in the way, and the palm ends on it.
+	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	// What has hold of the body: the hand that pulls hardest, or the place something presses (the last contact's, if it is this frame's).
+	FName Bone = NAME_None;
+	FVector PointCm = FVector::ZeroVector;
+	if (!Holds.IsEmpty())
+	{
+		const FSandboxBodyHold* Strongest = &Holds[0];
+		for (const FSandboxBodyHold& Hold : Holds)
+		{
+			Strongest = Hold.ForceN > Strongest->ForceN ? &Hold : Strongest;
+		}
+		Bone = Strongest->Bone;
+		PointCm = Strongest->PointCm;
+	}
+	else if (Life.PressLookFromN > 0.0 && SustainedContactN.Size() >= Life.PressLookFromN)
+	{
+		// Fixed: a contact point this old is not this press's.
+		constexpr double FreshS = 0.05;
+		const FBodyInstance* Felt = !FramePointBone.IsNone() && ElapsedS - FramePointS < FreshS ? Mesh->GetBodyInstance(FramePointBone) : nullptr;
+		if (Felt && Felt->IsValidBodyInstance())
+		{
+			HoldHandPressBone = FramePointBone;
+			HoldHandPressLocal = Felt->GetUnrealWorldTransform().InverseTransformPositionNoScale(FramePointCm);
+		}
+		const FBodyInstance* Pressed = HoldHandPressBone.IsNone() ? nullptr : Mesh->GetBodyInstance(HoldHandPressBone);
+		if (Pressed && Pressed->IsValidBodyInstance())
+		{
+			Bone = HoldHandPressBone;
+			PointCm = Pressed->GetUnrealWorldTransform().TransformPositionNoScale(HoldHandPressLocal);
+		}
+	}
+	else
+	{
+		HoldHandPressBone = NAME_None;
+	}
+	// The trunk only: a hand sent across to a held arm stopped 23 to 47 cm short of it, half raised (the films of the first build).
+	if (!Bone.IsNone() && FSandboxBodyTuning::GroupOfBone(Bone) != ESandboxMuscleGroup::Spine)
+	{
+		Bone = NAME_None;
+	}
+	const bool bHeld = !Bone.IsNone();
+	if (!bHeld)
+	{
+		HoldHandSinceS = -1.0;
+		bHoldHandDone = false;
+	}
+	else if (HoldHandSinceS < 0.0)
+	{
+		HoldHandSinceS = ElapsedS;
+	}
+	const bool bCan = Life.HoldHand > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && State == ESandboxBodyState::Standing && IsUpright() && !IsPosedFromOutside() && bHeld;
+	if (HoldHandSide >= 0)
+	{
+		// The hand is out: it stays while the hold does, for hold_hand_s at most, and while the palm can be laid.
+		const int32 Side = HoldHandSide;
+		if (bCan && ElapsedS < HoldHandUntilS && !IsArmHeld(Side) && PalmRun[Side].bOn && UpdatePalm(Side, DeltaTime))
+		{
+			BehaviourView.HoldHandS += DeltaTime;
+			return;
+		}
+		ReleasePalm(Side);
+		HoldHandSide = -1;
+		return;
+	}
+	if (!bCan || bHoldHandDone || ElapsedS - HoldHandSinceS < Life.HoldHandDelayS || FaceHoldSide >= 0 || bBellyHoldOn)
+	{
+		return;
+	}
+	const FBodyInstance* Held = Mesh->GetBodyInstance(Bone);
+	if (!Held || !Held->IsValidBodyInstance())
+	{
+		return;
+	}
+	// The hand whose shoulder is nearer, if it is free; else the other. Never the arm that is held, nor the guard's.
+	int32 Chosen = -1;
+	double Nearest = TNumericLimits<double>::Max();
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
+		if (!Shoulder || !Shoulder->IsValidBodyInstance() || IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
+		{
+			continue;
+		}
+		const double Far = FVector::DistSquared(Shoulder->GetCOMPosition(), PointCm);
+		if (Far < Nearest)
+		{
+			Nearest = Far;
+			Chosen = Side;
+		}
+	}
+	// One try a hold, whether a hand could go or not.
+	bHoldHandDone = true;
+	if (Chosen < 0)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: no free hand for %s, held or pressed since %.2f s, at %.3f s"), *Bone.ToString(), HoldHandSinceS, ElapsedS);
+		return;
+	}
+	// The surface of the held body that faces out of it at the place.
+	const FVector Out = (PointCm - Held->GetCOMPosition()).GetSafeNormal();
+	FVector On = PointCm;
+	FVector Way = Out;
+	if (Out.IsNearlyZero() || !FindSurface(*Held, PointCm, Out, On, Way))
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: no surface of %s for a hand at %.3f s"), *Bone.ToString(), ElapsedS);
+		return;
+	}
+	const FTransform HeldNow = Held->GetUnrealWorldTransform();
+	StartPalm(Chosen, Bone, HeldNow.InverseTransformPositionNoScale(On), HeldNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+	HoldHandSide = Chosen;
+	HoldHandUntilS = ElapsedS + Life.HoldHandS;
+	++BehaviourView.HoldHands;
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: brings its %s hand to %s, held or pressed since %.2f s, at %.3f s"), Chosen == 0 ? TEXT("left") : TEXT("right"), *Bone.ToString(), HoldHandSinceS, ElapsedS);
+	if (!UpdatePalm(Chosen, DeltaTime))
+	{
+		ReleasePalm(Chosen);
+		HoldHandSide = -1;
+	}
+}
+
 void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 {
 	// R5, C38 (behaviour.belly_hold): while doubled over after a blow into the belly or the groin, both hands on the struck place, either
@@ -14863,6 +14993,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (bBellyHoldOn)
 	{
 		UpdateBellyHold(DeltaTime);
+	}
+	// Audit 10 (life.hold_hand): nothing at all while the switch is 0 and no hand of it is out.
+	if (Tuning.Life.HoldHand > 0.5 || HoldHandSide >= 0)
+	{
+		UpdateHoldHand(DeltaTime);
 	}
 	// The holds' hands being let go go with the chest until they are gone (nothing at all while none is).
 	if (bHoldReleasing[0] || bHoldReleasing[1])

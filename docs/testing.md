@@ -15046,3 +15046,26 @@ the scenarios that aim at a lying body (`palm_cover_leg_lying`, `palm_cover_trun
 (at rest after 3.14 s for a limit of 3), and two limits on the energy a fall gains (`breath_lying_flat` 43.8 J for 40,
 `legs_kick_knee_outside_swept` 28.6 J for 20: the thrown leg is work done in the air). None was looked into one by one, no
 table was run. With the switch at 0 every hash is `a10_f12`'s.
+
+## Audit 10, fix 14: a hand that comes to what holds the trunk (`life.hold_hand`) (5 December 2026, 03:02 to 03:14)
+
+Decision 354, theme T6 (the reader of the pushes: "a hand comes to the wrist within about 1 s"; "no hand ever comes up to a
+grip"). Built on the palm that is laid on a struck place (L3): the place is the hold's point or the last contact's, on the
+body's own surface.
+
+**The first build, any held body.** `grab_pull_standing` and `grab_lift_arm` (the left forearm held): the right hand is
+sent across, and stops 47 and 23 cm from the place, the arm half raised and held there for 1.2 to 1.3 s. A second held pose,
+not a hand on a grip. Kept to the trunk.
+
+**The fist in the chest** (`effector_hold_chest`; `Saved\Films\a10_f14_fist\pair.mp4`): the press reaches 40 N at 4.4 s,
+the body staggers back from 4.8 to 5.4 s, and at 5.4 s, standing again with the fist still there, the right hand comes up
+and at 5.9 to 6.5 s lies at the fist (8.6 cm from the chest's surface: the fist is between), the head bowed to it (fix 12);
+as the fist goes at 6.6 s the arm comes down. Without the switch the arms hang through all of it.
+
+**Checks.** With the switch at 0 every hash is `a10_f12`'s. With it on the suite is 347 of 348 and two scenarios have other
+hashes, `effector_hold_chest` and `life_press_look` (the same events; the second now also wants one hand to the hold for
+0.5 s or more). The grab's table under `a10_f14`: 93 of 93 pulls pass, most energy gained 13.3 J as before; a hand came to
+the hold in 9 of them, for 0.01 to 0.58 s (the pulls move the body off its stand at once). No film of those was looked at.
+
+Not done: a hand to a held arm or leg (it needs a reach across the body the palm's placement does not make); the hand in
+the first second of a press (the press takes a second to reach 40 N here, and the body staggers before the delay is over).

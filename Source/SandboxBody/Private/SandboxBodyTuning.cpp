@@ -215,6 +215,9 @@ namespace
 		Visitor(FString(TEXT("life.hold_look_delay_s")), Tuning.Life.HoldLookDelayS);
 		Visitor(FString(TEXT("life.hold_look_s")), Tuning.Life.HoldLookS);
 		Visitor(FString(TEXT("life.hold_look_away_s")), Tuning.Life.HoldLookAwayS);
+		Visitor(FString(TEXT("life.hold_hand")), Tuning.Life.HoldHand);
+		Visitor(FString(TEXT("life.hold_hand_delay_s")), Tuning.Life.HoldHandDelayS);
+		Visitor(FString(TEXT("life.hold_hand_s")), Tuning.Life.HoldHandS);
 		Visitor(FString(TEXT("life.press_look")), Tuning.Life.PressLook);
 		Visitor(FString(TEXT("life.press_look_from_n")), Tuning.Life.PressLookFromN);
 		Visitor(FString(TEXT("life.command_look")), Tuning.Life.CommandLook);
@@ -1473,6 +1476,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	}
 	if (!CheckRange(Life.FallStep, 1.0, TEXT("life"), TEXT("fall_step"), OutError) || !CheckRange(Life.FallStepInS, 10.0, TEXT("life"), TEXT("fall_step_in_s"), OutError) ||
 		!CheckRange(Life.FallStepOutS, 10.0, TEXT("life"), TEXT("fall_step_out_s"), OutError))
+	{
+		return false;
+	}
+	if (!CheckRange(Life.HoldHand, 1.0, TEXT("life"), TEXT("hold_hand"), OutError) || !CheckRange(Life.HoldHandDelayS, 60.0, TEXT("life"), TEXT("hold_hand_delay_s"), OutError) ||
+		!CheckRange(Life.HoldHandS, 60.0, TEXT("life"), TEXT("hold_hand_s"), OutError))
 	{
 		return false;
 	}

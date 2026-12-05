@@ -305,7 +305,10 @@
     "press_look_from_n": 40,
     "fall_step": 0,
     "fall_step_in_s": 0.12,
-    "fall_step_out_s": 0.5
+    "fall_step_out_s": 0.5,
+    "hold_hand": 1,
+    "hold_hand_delay_s": 0.6,
+    "hold_hand_s": 2.5
   },
   "fall": {
     "aim": 0,

@@ -2073,6 +2073,15 @@ struct FSandboxLifeTuning
 	 */
 	double PressLook = 0.0;
 	double PressLookFromN = 0.0;
+	/**
+	 * A hand that comes to what holds the body (theme T6: held by the forearm for 3 s, a fist in the chest for 3 s, and no hand
+	 * ever comes up to the grip). hold_hand 1: a standing body that a hand has held, or something has pressed with
+	 * press_look_from_n or more, for hold_hand_delay_s lays the palm of a free hand on the held or pressed place (the palm's own
+	 * machinery, behaviour.palm_*), for hold_hand_s at most and once a hold; let go when the hold ends or the body leaves its stand.
+	 */
+	double HoldHand = 0.0;
+	double HoldHandDelayS = 0.0;
+	double HoldHandS = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
 	/**
