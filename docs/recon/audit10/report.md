@@ -4,11 +4,18 @@ The owner's page (in Russian, with the pair films) is made by `make_report.py` i
 artifact; this file is its record in the repo. The map is `map.md`, the findings by theme `findings.md`, each fix's account its
 section of `docs/testing.md` ("Audit 10, fix N") and its row of `docs/decisions.md`.
 
-Readers' mean grade of the films that could be graded: 2.56 before, - after (of 5). 17 fixes on, 4 built and at 0, 12 themes open.
+Readers' mean grade of the films that could be graded: 2.56 before, 2.67 after (of 5). 18 fixes on, 4 built and at 0, 14 themes open.
 
 ## Closing checks
 
-- not recorded
+- The suite: 351 of 352 (one fails on purpose, `grab_pull_along_wrist`), 73 unit tests; baseline `a10_f23`.
+- The push matrix: 160 of 160 by the owner's table.
+- The knockdowns: 8 of 8, at rest after 2.03 s at most.
+- The stand on three seeds: 148 of 150 end standing, 146 at the first attempt.
+- The grab's pulls: 93 of 93, 4 fell, 44 grips slipped.
+- The sweep table fails on one kick's limit (`kick_28_back_40`), as before the night with every switch at 0.
+- `stand_npc_10min` passes; the session's self-test 15 of 15; the grab demo; record and replay 12 of 12, the walk with a made-up headset 18 of 18.
+- The scorecard (`-Quick`): C15 by hand 0% of 10 falls struck, C16 0.14 m/s (as before the night, after decision 365); C22 no period (was 7.60 s at 0.99); C1 standing 0.0178 of body weight for 0.0062; C25 511 N*m for 469 (the upper arm's target flip, T16, in `getup_drag_wrists_crouch`, which the struck rise's pause brings to another moment).
 
 ## Fixes on in the files (the question to the owner: keep?)
 
@@ -20,7 +27,7 @@ Readers' mean grade of the films that could be graded: 2.56 before, - after (of 
 | 5 | 345 | `life.vary = 1` | T4 | No two answers alike: the size, each arm and the delays of an answer drawn at every hit | `a10_f5_head`, `a10_f5_chest` |
 | 6 | 346 | `life.cover_tire = 1` | T10 | A cover that tires | `a10_f6_cover` |
 | 7 | 347 | `life.lie_rest = 1` | T1, T4 | A body on its back settles into a rest pose or its mirror image | `a10_f7_back`, `a10_f7_getup` |
-| 8 | 348 | `life.neck_reflex = 1` | T2 | The neck reflex: tone that rises as the head is thrown from its pose | `a10_f8_chest`, `a10_f8_back`, `a10_f8_second` |
+| 8 | 348 | `life.neck_reflex = 1` | T2 | The neck reflex: tone that rises as the head is thrown from its pose | `a10_f8_chest`, `a10_f8_second`, `a10_f23_felled` |
 | 9 | 349 | `life.regroup_soon = 1` | T8 | The stance closed as the end of the recovery | `a10_f9_diag`, `a10_f9_kick`, `a10_f9_second` |
 | 11 | 351 | `life.rise_hit = 1` | T6 | A rising body that is struck or taken stops and looks | `a10_f11_light`, `a10_r_held` |
 | 12 | 352 | `life.press_look = 1` | T6 | A press answered by a look | `a10_f12_fist` |
@@ -31,6 +38,7 @@ Readers' mean grade of the films that could be graded: 2.56 before, - after (of 
 | 19 | 360 | `life.arm_pull = 1` | T6 | A held arm pulls | `a10_f19_arm` |
 | 20 | 361 | `life.stagger_hands = 0.8` | T3 | Open hands in a stagger | `a10_f20_hands` |
 | 21 | 362 | `life.hurt_trunk = 1` | T6 | A hand to the struck chest or shoulder | `a10_f21_chest`, `a10_f21_two` |
+| 22 | 364 | `life.regroup_shift_min_s = 0.1` | T8 | The star step after a hand lets go | `a10_f22_release` |
 
 ## Built and at 0 (the question: switch on?)
 

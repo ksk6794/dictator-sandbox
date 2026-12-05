@@ -11,7 +11,7 @@ film that could not be graded (black, or out of the picture). The readers saw th
 | --- | --- | --- | --- | --- | --- | --- |
 | standing | 18 | 18 | 2.58 | 18 | 2.94 | 1 (the stir), 3 (idle), 4 (command), 5 (variation), 8 (neck), 21 (hand to the chest) |
 | standing, then a stagger | 15 | 15 | 2.40 | 15 | 2.60 | 1, 5, 8, 9 (the stance closed), 16 (hurt leg), 20 (open hands), 21 |
-| standing, pushed or held | 9 | 9 | 2.56 | 9 | 2.44 | 1, 4 (hold), 5, 8, 12 (press look), 14 (hand to the hold), 19 (held arm pulls), 20 |
+| standing, pushed or held | 9 | 9 | 2.56 | 9 | 2.44 | 1, 4 (hold), 5, 8, 12 (press look), 14 (hand to the hold), 19 (held arm pulls), 20, 22 (the release, after the films) |
 | standing, then a fall | 12 | 10 | 2.70 | 12 | 2.67 | 1, 7 (rest pose), 8, 20 |
 | lying | 8 | 8 | 2.75 | 8 | 2.75 | 6 (cover), 7 (rest pose) |
 | getting up | 11 | 11 | 2.55 | 11 | 2.64 | 1 (after the rise), 7, 11 (a struck rise stops) |
