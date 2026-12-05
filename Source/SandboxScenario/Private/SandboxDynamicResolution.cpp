@@ -25,7 +25,7 @@ namespace
 	// Frames a new size is kept before the next change: the time measured is of a frame some frames old.
 	constexpr int32 HoldFrames = 8;
 	// The size moves in steps of this, so that it does not change with every frame's noise.
-	constexpr float StepFraction = 0.05f;
+	constexpr float ResolutionStepFraction = 0.05f;
 	// Coming down, the size aims this far under the budget, so that it does not sit on the edge.
 	constexpr float AimShare = 0.95f;
 
@@ -108,11 +108,11 @@ namespace
 			{
 				// The time goes with the number of pixels, the square of the side, or less: this never asks for too little.
 				Wanted = Fraction * FMath::Sqrt(BudgetMs * AimShare / MeanMs);
-				Wanted = FMath::FloorToFloat(Wanted / StepFraction) * StepFraction;
+				Wanted = FMath::FloorToFloat(Wanted / ResolutionStepFraction) * ResolutionStepFraction;
 			}
 			else if (MeanMs < BudgetMs * CVarRisePercent.GetValueOnGameThread() / 100.0f)
 			{
-				Wanted = Fraction + StepFraction;
+				Wanted = Fraction + ResolutionStepFraction;
 			}
 			Wanted = FMath::Clamp(Wanted, MinFraction, 1.0f);
 			if (!FMath::IsNearlyEqual(Wanted, Fraction))

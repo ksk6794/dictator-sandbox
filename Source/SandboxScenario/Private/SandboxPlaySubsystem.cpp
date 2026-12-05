@@ -39,7 +39,7 @@ namespace
 	// How many frames the frame-rate line of the log covers.
 	constexpr int32 ReportFrames = 900;
 	// Frames rendered after the screenshot request so that it is serviced before the process exits.
-	constexpr int32 ScreenshotFrames = 30;
+	constexpr int32 PlayScreenshotFrames = 30;
 }
 
 bool USandboxPlaySubsystem::ShouldCreateSubsystem(UObject* Outer) const
@@ -1297,7 +1297,7 @@ void USandboxPlaySubsystem::Tick(float DeltaTime)
 
 	if (ExitCountdown >= 0)
 	{
-		if (ExitCountdown == ScreenshotFrames && !ShotPath.IsEmpty() && FApp::CanEverRender())
+		if (ExitCountdown == PlayScreenshotFrames && !ShotPath.IsEmpty() && FApp::CanEverRender())
 		{
 			FScreenshotRequest::RequestScreenshot(ShotPath, /*bInShowUI*/ false, /*bAddFilenameSuffix*/ false);
 		}
@@ -1615,5 +1615,5 @@ void USandboxPlaySubsystem::FinishSmoke()
 		bSmokePass = false;
 	}
 	UE_LOG(LogSandbox, Display, TEXT("Play self-test: %s"), bSmokePass ? TEXT("PASS") : TEXT("FAIL"));
-	ExitCountdown = !ShotPath.IsEmpty() && FApp::CanEverRender() ? ScreenshotFrames : 0;
+	ExitCountdown = !ShotPath.IsEmpty() && FApp::CanEverRender() ? PlayScreenshotFrames : 0;
 }

@@ -55,9 +55,9 @@ namespace
 	/** The steady torque of a joint is its mean over the last second. */
 	constexpr double RecentS = 1.0;
 
-	TSharedPtr<FJsonValue> Number(double Value) { return MakeShared<FJsonValueNumber>(Value); }
-	TSharedPtr<FJsonValue> Null() { return MakeShared<FJsonValueNull>(); }
-	TSharedPtr<FJsonValue> Optional(bool bHave, double Value) { return bHave ? Number(Value) : Null(); }
+	TSharedPtr<FJsonValue> NaturalNumber(double Value) { return MakeShared<FJsonValueNumber>(Value); }
+	TSharedPtr<FJsonValue> NaturalNull() { return MakeShared<FJsonValueNull>(); }
+	TSharedPtr<FJsonValue> Optional(bool bHave, double Value) { return bHave ? NaturalNumber(Value) : NaturalNull(); }
 	FString Text(FName Name) { return Name.IsNone() ? FString() : Name.ToString(); }
 
 	const FSandboxBodySample* Find(const TArray<FSandboxBodySample>& Bodies, FName Bone)
@@ -877,8 +877,8 @@ void FNaturalMeasures::WriteOneFall(const FFall& Fall, FJsonObject& Json) const
 	}
 	else
 	{
-		Json.SetField(TEXT("hands_first"), Null());
-		Json.SetField(TEXT("hands_ahead_first"), Null());
+		Json.SetField(TEXT("hands_first"), NaturalNull());
+		Json.SetField(TEXT("hands_ahead_first"), NaturalNull());
 	}
 }
 
