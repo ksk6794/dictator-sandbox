@@ -334,7 +334,12 @@
     "regroup_shift_min_s": 0.1,
     "neck_reflex_forward_mps": 1.0,
     "hurt_palm_tilt_deg": 35,
-    "lead_fall": 1
+    "lead_fall": 1,
+    "follow_lifted_s": 0.05,
+    "follow_lifted_time_s": 0.3,
+    "straddle_side_cm": 75,
+    "straddle_fore_cm": 58,
+    "straddle_below_ns": 120
   },
   "fall": {
     "aim": 0,

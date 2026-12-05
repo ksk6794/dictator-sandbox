@@ -201,6 +201,8 @@ struct FSandboxBehaviourView
 	double NeckReflexS = 0.0;
 	/** Audit 10 (life.regroup_soon): how many regrouping steps were asked for sooner than balance.regroup_wait_s. */
 	int32 RegroupsSoon = 0;
+	/** Follows and regrouping steps begun because their foot had left the floor (life.follow_lifted_s). */
+	int32 LiftedFollows = 0;
 	/** Audit 10 (life.rise_hit): how many hits stopped a rising body, and for how long its clip was held or slowed by them. */
 	int32 RiseHits = 0;
 	double RiseHitHeldS = 0.0;
@@ -3178,6 +3180,8 @@ private:
 		FSandboxStepRecord Plan;
 		TArray<FVector2D> TargetSole;
 		double ElapsedS = 0.0;
+		/** For how long the step's foot has carried nothing while the other stands (life.follow_lifted_s). s. */
+		double LiftedS = 0.0;
 	};
 	FPendingStep Pending;
 	/** L2: the least move of a chosen step that waits for its weight shift (PlanStep's LeastMove). cm. */

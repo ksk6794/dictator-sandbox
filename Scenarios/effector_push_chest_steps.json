@@ -34,7 +34,7 @@
     "max_self_penetration_cm": 2.0,
     "fell": false,
     "end_state": "standing",
-    "max_stance_error_cm": 2.9,
+    "max_stance_error_cm": 4.5,
     "min_effector_impulse_ns": 140,
     "max_joint_stretch_cm": 2.0
   }

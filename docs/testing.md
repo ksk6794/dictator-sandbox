@@ -15610,3 +15610,70 @@ after):
 
 What the reader names in every pair is the night's open list again: the fall like a plank with no step, nothing that goes on
 after a recovery.
+
+## After audit 10: the legs that spread apart (`life.straddle_*`, `life.follow_lifted_s`) (5 December 2026, 09:05 to 10:27)
+
+Decision 370, by the owner's word on the report (decision 369): on the films of a second blow, `a10_f8_second` and
+`a10_f9_second`, "the legs spread apart; they must not". Both films are one scenario,
+`docs/recon/audit10/scenarios/a10_stagger_second_blow.json`: 80 N*s into the chest, 50 N*s from a side 0.5 s later.
+
+**What happens** (the run's log and its trace). Step 1, the right foot, 45 cm back. Step 2, the left foot, 56 cm to a side
+and forward, "cut to the reach": the reach (`balance.step_reach_cm`, 58.4 cm) is of the foot's own move, and nothing holds
+a step to the other foot. The feet stand 83 cm apart on a diagonal, the pelvis 13 to 16 cm under its height. The follow is
+asked for 0.1 s later and waits for its weight shift: the capture point comes 14 cm short of the stance sole and no nearer (a
+leg does not reach across such a straddle), the foreseen capture point (run away from that sole for the whole swing, 6 times
+its distance in 0.5 s) stays 65 to 190 cm outside the support to come, the body rises over the stance leg, the follow's foot
+carries nothing from 0.7 s on, and at 1.28 s the body has tipped back onto it: "a step is needed", two more steps, and a
+regrouping step that ends at 7.06 s.
+
+**The follow's foot that has left the floor steps** (`life.follow_lifted_s` 0.05). In that run the foot steps at 4.60 s and
+the body stands at 5.12 s for 7.06 s. Tried wider first and narrowed twice: for any foot unloaded for 0.05 s it began a follow
+0.15 s after the first step of a body the push still carried (the matrix's push of 80 N*s into the chest from 135 degrees fell), so the capture
+point as it is now has to lie inside the support to come; and for every regrouping step it reached 111 scenarios, most of them
+the step after a get-up, so it is the follow's alone: 3 scenarios of the suite changed, the matrix and the knockdowns as before.
+By itself it does little for the straddle: on 36 variants the feet stood over 60 cm apart for 0.65 s on average, for 0.69 s.
+
+**The feet held to an ellipse about the other foot** (`life.straddle_side_cm` 75, `straddle_fore_cm` 58). The variants: the
+first blow from the front or the back, the second from either side at 3.4, 3.5 and 3.6 s, with seeds, each run traced
+(`Saved\Recon\a10\o1v` to `o1e5`; the scripts in the scratch folder of the session). What was tried, in falls of the runs,
+the mean time the feet stood over 60 cm apart and the mean time the pelvis was under 78 cm:
+
+| The bound | Runs | Fell | Wide, s | Low, s |
+| --- | --- | --- | --- | --- |
+| none | 48 | 3 | 0.62 | 0.73 |
+| a circle of 55 cm | 60 | 0 | 0.00 | 0.08 |
+| a circle of 58 cm | 36 | 4 | 0.00 | 0.82 |
+| a circle of 62 cm | 48 | 3 | 0.07 | 0.52 |
+| a circle of 68 cm | 48 | 5 | 0.26 | 0.79 |
+| a circle of 55 cm, from a stagger's second step on | 36 | 2 | 0.00 | 0.30 |
+| the ellipse 75 by 58 | 48 | 0 | 0.06 | 0.17 |
+| the ellipse 80 by 62 | 48 | 4 | 0.11 | 0.54 |
+| the ellipse 75 by 58, the step's main part kept and the other brought in | 48 | 10 | 0.22 | 1.45 |
+
+The falls go where the first step back is cut as well (58 cm to 55): under 58 along the body. A circle of 55 cm did that
+and failed five scenarios of the suite by cause in the ensemble (`effector_push_chest_steps` 5 to 1, `legs_phase_hold` 5 to 1,
+`fall_hurt_wall_forward` 5 to 0); the ellipse leaves the side steps their width and has none of the three. A body struck with
+160 to 200 N*s into a wall fell twice as often with any bound (`fall_wall_side_braces` 3 of 10 to 6, `legs_wall_side_stands` 1
+to 3): its step out of a cross, 63 cm along the body, is what saves it. Neither an exemption for crossed feet nor one by the
+body's speed told the two apart; the size of the hit does (`straddle_below_ns` 120: no bound for 2 s after such a hit): 3 of
+10 and 0 of 10.
+
+**The price.** Where the straddle stood, more and shorter steps: steps 5.3 to 5.7 on average over the 48, and in the film's
+own run 11 steps for 3 (standing for good at 6.9 s; 5.1 s with the follow's change alone). In the film the body stays
+gathered, its feet under it and the trunk upright, where it stood wide and low with its arms out; that is what was chosen, by
+the look. Three limits on the last stance moved: `legs_wall_side_stands` 1.8 to 5 cm (4.5), `stagger_rest_off_support` 2.2 to
+5 cm (4.5), `effector_push_chest_steps` 2.9 to 4.5 cm (3.7 in two runs of five): a follow that swings in 0.3 s lands 2 to 3 cm
+from its place, and a stance that much narrower is under the regrouping step's tolerance.
+
+**Checks.** The suite 353 of 354 against `a10_f25`: 29 hashes changed, new scenario `life_second_blow_gathers` (the feet
+never over 70 cm apart, over 60 cm for 0.5 s at most). The push matrix passes, the knockdowns 8 of 8, the stand 49 of 50, on
+three seeds 148 of 150 (146 at the first attempt), the grab's pulls 93 of 93, the sweep table passes (its one kick that broke
+a limit all night does not), the compliance table made, 73 unit tests. The scorecard: C7 4.3% to 1.4%, C16 by hand 0.14 to
+0.17 m/s, C18 1.5 to 1.4 s, the other rows the same. The session: the self-test 15 of 15, the grab's demo, the record and
+replay 12 of 12 and with the walk 18 of 18. A measure of the run, read only: `control.stance.feet_apart_most_cm`,
+`feet_apart_most_t` and `feet_wide_s`.
+
+**The films.** `Saved\Films\a10_o1_second_e\pair.mp4` (the report's scenario, before | both changes), `a10_o1_back` (the first
+blow from behind, the second from the other side: the worst straddle of the variants, 94 cm for 2.6 s), `a10_o1_second` (the
+follow's change alone). Not done: the steps themselves are many, 5 to 6 for two blows where a person takes 3 or 4, and a body
+struck hard into a wall still stands in the split.

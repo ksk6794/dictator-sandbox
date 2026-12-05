@@ -2222,6 +2222,27 @@ struct FSandboxLifeTuning
 	/** 1: a standing body led by a clip whose pelvis is more than thresholds.fall_pelvis_drop_cm under where the clip has it has its lead dropped and judges itself (the closing's third reading). */
 	double LeadFall = 0.0;
 	/**
+	 * The foot of a follow or a regrouping step that has left the floor steps (the owner on audit 10's films of a second blow,
+	 * 5 December 2026: "the legs spread apart; they must not"). The step's foot lifts only when the capture point is foreseen
+	 * inside the support the step gives, and from a straddle of 83 cm that never came: the body rose over the other foot, the
+	 * stepping foot hung clear of the floor for 0.6 s and the body tipped back onto it, 1.3 s in all, and stepped wide again.
+	 * follow_lifted_s: once that foot has carried nothing for this long while the other stands, the step begins, and swings in
+	 * follow_lifted_time_s. 0: as before.
+	 */
+	double FollowLiftedS = 0.0;
+	double FollowLiftedTimeS = 0.0;
+	/**
+	 * How far apart a step for balance may leave the two feet, bone to bone, cm (the same films: a step back of 45 cm and then
+	 * a step of 56 cm with the other foot, to a side and forward, each within the reach of its own foot, left the feet 83 cm
+	 * apart on a diagonal, a split no leg stands in). An ellipse about the other foot: straddle_side_cm across the body,
+	 * straddle_fore_cm along it (a step to the side opens wider than a lunge; held to one circle, the side steps of a body
+	 * struck into a wall came short and it fell twice as often). A step's target outside it is brought in along the line to
+	 * that foot. Either at 0: no such bound, as before.
+	 */
+	double StraddleSideCm = 0.0;
+	double StraddleForeCm = 0.0;
+	double StraddleBelowNs = 0.0;
+	/**
 	 * The arms against the stepping leg (theme T3 of the audit: in a stagger both arms go out as one mirror pair and hold it for
 	 * half a second to a second, through the steps). Above 0, while a foot of a step is in the air the balance pose of the arm on
 	 * that foot's side is 1 - arm_swing of itself and the other arm's 1 + arm_swing, as a walking person's arm goes against the

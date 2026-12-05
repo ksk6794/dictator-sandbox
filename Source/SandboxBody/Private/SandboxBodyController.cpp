@@ -8961,6 +8961,28 @@ bool USandboxBodyController::PlanStep(int32 Side, double TimeS, FSandboxStepReco
 			Move = Move.GetSafeNormal() * Limits.StepReachCm;
 			Flags.bReachLimited = true;
 		}
+		// (Not after a hit of life.straddle_below_ns or more in the last two seconds: a body struck that hard takes whatever step
+		// reaches. Held to the ellipse, a body struck with 160 to 200 N*s into a wall fell in 9 runs of 20 for 4.)
+		constexpr double HardHitS = 2.0;
+		const bool bHardHit = RecentHitS >= 0.0 && ElapsedS - RecentHitS <= HardHitS && RecentHitNs >= Tuning.Life.StraddleBelowNs;
+		// Decision 370 (life.straddle_side_cm, straddle_fore_cm): and no further from the other foot than a person's legs stand
+		// apart, an ellipse across the body and along it. Not for a step that begins or ends with the feet crossed: the step out
+		// of a cross is the one that catches a body struck to a side (held to the ellipse, a body struck with 200 N*s into a
+		// wall fell in 6 runs of 10 for 3).
+		if (Tuning.Life.StraddleSideCm > 0.0 && Tuning.Life.StraddleForeCm > 0.0 && !bHardHit)
+		{
+			const FVector2D Apart2 = FromToStance + Move;
+			const FVector2D AlongBody(-Outward.Y, Outward.X);
+			const double Share = FMath::Sqrt(FMath::Square(FVector2D::DotProduct(Apart2, Outward) / Tuning.Life.StraddleSideCm) +
+				FMath::Square(FVector2D::DotProduct(Apart2, AlongBody) / Tuning.Life.StraddleForeCm));
+			if (Share > 1.0)
+			{
+				// Brought in along the line to the other foot. (Kept whole the way the body goes and brought in across it, a
+				// step to a side out of a lunge came down under a body that was not caught: 10 falls in 48 runs for 0.)
+				Move = Apart2 / Share - FromToStance;
+				Flags.bReachLimited = true;
+			}
+		}
 		return Move;
 	};
 	// How far inside the support a move would put the capture point at landing: the least over the way from where
@@ -9336,6 +9358,7 @@ bool USandboxBodyController::RequestStep(FName Foot, const FVector& WorldTarget,
 	Pending.Plan = Plan;
 	Pending.TargetSole = Sole;
 	Pending.ElapsedS = 0.0;
+	Pending.LiftedS = 0.0;
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
 	for (int32 Each = 0; Each < 2; ++Each)
 	{
@@ -9768,7 +9791,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			Pending.Plan.Target = FVector(NewTarget.X, NewTarget.Y, Pending.Plan.Target.Z);
 		}
 		// A follow's swing takes balance.follow_time_s (a foot that catches up, not a step that is placed).
-		const double AskedTimeS = Pending.Plan.bFollow ? Limits.FollowTimeS : Limits.StepAskedTimeS;
+		double AskedTimeS = Pending.Plan.bFollow ? Limits.FollowTimeS : Limits.StepAskedTimeS;
 		const double MarginCm = LandingMarginCm(Pending.Plan.Side, Pending.TargetSole, AskedTimeS, Landing);
 		TArray<FVector2D> StanceSole;
 		FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[1 - Pending.Plan.Side] }, Limits.SoleToleranceCm, StanceSole);
@@ -9836,6 +9859,31 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// and a pelvis's goal far beyond that foot; out of a deep lunge the body did not get there at all.) A body
 			// that does not get that far keeps its feet where they are.
 			bOver = MarginCm >= Limits.RegroupMarginCm;
+			// Decision 370 (life.follow_lifted_s): a follow's foot that has left the floor already steps. The rule above keeps a loaded
+			// foot down until the step will hold; from a wide straddle the body rose over the other foot with this one hanging
+			// clear of the floor, the foreseen capture point (run away from the stance sole for the whole swing, as if nothing
+			// held the body) never came inside, and the body tipped back onto the foot it had lifted.
+			const bool bInAir = Balance.FootForceN[Pending.Plan.Side] <= 0.0 && Balance.FootForceN[1 - Pending.Plan.Side] > 0.0;
+			Pending.LiftedS = bInAir ? Pending.LiftedS + DeltaTime : 0.0;
+			if (!bOver && Pending.Plan.bFollow && Tuning.Life.FollowLiftedS > 0.0 && Pending.LiftedS >= Tuning.Life.FollowLiftedS - KINDA_SMALL_NUMBER && !bStepNeeded)
+			{
+				// Only a body that is over where it will stand: the capture point as it is now inside the support the step gives.
+				// (A body the push still carries has its rear foot off the floor too: followed at once, 0.15 s after its first
+				// step came down, a body pushed with 80 N*s from a quarter was not caught by the foot set beside the first, and fell.)
+				TArray<FVector2D> ToCome = StanceSole;
+				ToCome.Append(Pending.TargetSole);
+				TArray<FVector2D> Hull;
+				FSandboxBodyProbe::ConvexHull2D(ToCome, Hull);
+				const double NowCm = Hull.Num() > 0 ? FSandboxBodyProbe::MarginInsidePolygon(Hull, Point) : -1.0e6;
+				if (NowCm >= Limits.RegroupMarginCm)
+				{
+					bOver = true;
+					AskedTimeS = FMath::Min(AskedTimeS, Tuning.Life.FollowLiftedTimeS);
+					++BehaviourView.LiftedFollows;
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the step's foot has carried nothing for %.2f s: it steps, at %.3f s (the capture point %.1f cm inside the support to come, foreseen %.1f cm outside it)"),
+						Pending.LiftedS, ElapsedS, NowCm, -MarginCm);
+				}
+			}
 			// Decision 123: a follow after a chosen step shifts the weight for balance.follow_shift_min_s at least. (A body
 			// whose legs yielded to the push came to rest over its front foot with its capture point there for a moment: the
 			// shift was "done" in 0.011 s, the other foot lifted, and the body, its centre of mass still between the feet,
@@ -10073,6 +10121,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			Pending.Plan = Plans[Side];
 			Pending.TargetSole = Soles[Side];
 			Pending.ElapsedS = 0.0;
+	Pending.LiftedS = 0.0;
 			PendingLeastMove = LeastMoves[Side];
 			for (int32 Each = 0; Each < 2; ++Each)
 			{

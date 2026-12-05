@@ -426,6 +426,14 @@ private:
 	double SupportKneeMaxDeg = 0.0;
 	double SupportKneeMaxS = 0.0;
 	FName SupportKneeFoot;
+	/**
+	 * Read only (decision 370): the most the two feet stood apart under an upright body, bone to bone and level, with when, and
+	 * for how long they stood further apart than WideFeetCm (a straddle a person does not stand in).
+	 */
+	double FeetApartMostCm = 0.0;
+	double FeetApartMostS = 0.0;
+	double FeetWideS = 0.0;
+	double FeetTrackedS = -1.0;
 	/** L2 (C46), read only: how far the middle of the feet is now from where it stood at first, over the floor (world x, y, cm). False before the feet were seen. */
 	bool FeetTravelCm(FVector2D& OutTravel) const;
 	/** Frames in which the controller found that a step was needed (while upright), and the first of them. */

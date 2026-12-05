@@ -2135,6 +2135,26 @@ void UScenarioRunnerSubsystem::TrackFeet(const USandboxBodyController& Controlle
 			FeetStartCm[0] = Both[0]->GetUnrealWorldTransform().GetLocation();
 			FeetStartCm[1] = Both[1]->GetUnrealWorldTransform().GetLocation();
 		}
+		// How far apart the feet stand under an upright body.
+		constexpr double WideFeetCm = 60.0;
+		if (Controller.IsUpright() && Both[0] && Both[1] && Both[0]->IsValidBodyInstance() && Both[1]->IsValidBodyInstance())
+		{
+			const double ApartCm = FVector::Dist2D(Both[0]->GetUnrealWorldTransform().GetLocation(), Both[1]->GetUnrealWorldTransform().GetLocation());
+			if (ApartCm > FeetApartMostCm)
+			{
+				FeetApartMostCm = ApartCm;
+				FeetApartMostS = TimeS;
+			}
+			if (ApartCm > WideFeetCm && FeetTrackedS >= 0.0)
+			{
+				FeetWideS += TimeS - FeetTrackedS;
+			}
+			FeetTrackedS = TimeS;
+		}
+		else
+		{
+			FeetTrackedS = -1.0;
+		}
 		const double CarriesN = 0.2 * Controller.GetWeightN();
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
@@ -3334,6 +3354,9 @@ void UScenarioRunnerSubsystem::Finish()
 			}
 			StanceJson->SetField(TEXT("last_step_land_t"), LastLandS >= 0.0 ? Number(LastLandS) : Null());
 			StanceJson->SetNumberField(TEXT("support_knee_max_deg"), SupportKneeMaxDeg);
+			StanceJson->SetNumberField(TEXT("feet_apart_most_cm"), FeetApartMostCm);
+			StanceJson->SetNumberField(TEXT("feet_apart_most_t"), FeetApartMostS);
+			StanceJson->SetNumberField(TEXT("feet_wide_s"), FeetWideS);
 			StanceJson->SetNumberField(TEXT("support_knee_max_t"), SupportKneeMaxS);
 			StanceJson->SetStringField(TEXT("support_knee_foot"), SupportKneeFoot.IsNone() ? FString() : SupportKneeFoot.ToString());
 			ControlJson->SetObjectField(TEXT("stance"), StanceJson);
@@ -3489,6 +3512,7 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("rise_hits"), Behaviour.RiseHits);
 			BehaviourJson->SetNumberField(TEXT("rise_hit_held_s"), Behaviour.RiseHitHeldS);
 			BehaviourJson->SetNumberField(TEXT("regroups_soon"), Behaviour.RegroupsSoon);
+			BehaviourJson->SetNumberField(TEXT("lifted_follows"), Behaviour.LiftedFollows);
 			BehaviourJson->SetNumberField(TEXT("neck_reflex_max"), Behaviour.NeckReflexMax);
 			BehaviourJson->SetNumberField(TEXT("neck_reflex_s"), Behaviour.NeckReflexS);
 			BehaviourJson->SetNumberField(TEXT("fall_steps"), Behaviour.FallSteps);
