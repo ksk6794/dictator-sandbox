@@ -23,7 +23,7 @@
   },
   "events": [
     {
-      "t": 6.45,
+      "t": 5.3,
       "type": "impulse",
       "body": "thigh_l",
       "impulse_ns": 50,

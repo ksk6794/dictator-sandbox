@@ -3659,8 +3659,37 @@ void USandboxBodyController::PlaceTurnPalm(int32 Side)
 		ElapsedS, FVector::Dist(Point, Shoulders[Side]));
 }
 
-void USandboxBodyController::ReleaseTurnPalms()
+bool USandboxBodyController::TurnPalmsInReach() const
 {
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+	static const FName Lowers[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
+	// A hand is laid at about its arm's full length from a shoulder that is still up and comes down to it: a place is lost only
+	// well beyond that. A fifth of the arm's length, fixed: it says "clearly away", not "at full stretch".
+	constexpr double LostBeyond = 1.5;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (!bTurnPalm[Side])
+		{
+			continue;
+		}
+		const FVector Shoulder = Mesh->GetBoneLocation(Uppers[Side]);
+		const FVector Elbow = Mesh->GetBoneLocation(Lowers[Side]);
+		const FVector Wrist = Mesh->GetBoneLocation(Hands[Side]);
+		if ((TurnPalmCm[Side] - Shoulder).Size() > LostBeyond * ((Elbow - Shoulder).Size() + (Wrist - Elbow).Size()))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void USandboxBodyController::ReleaseTurnPalms(bool bAtOnce)
+{
+	// Decision 389: let go because the get-up ended otherwise or the hand's place is one no longer. Over a tenth of a second, fixed: it
+	// says "at once, without a jump of the target in one frame" (over turn_palm_release_s the body moves away under the fading target
+	// and the arm swings after a place it has left: a target that stepped 144 to 165 degrees in a frame).
+	constexpr double AtOnceS = 0.1;
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -3674,7 +3703,7 @@ void USandboxBodyController::ReleaseTurnPalms()
 		if (Animation && End != INDEX_NONE)
 		{
 			// From its last target, the bend kept, as the palms on a tabletop are let go.
-			Animation->SetLimbTarget(End, TurnPalmCm[Side], 0.0, Tuning.GetUp.TurnPalmReleaseS);
+			Animation->SetLimbTarget(End, TurnPalmCm[Side], 0.0, bAtOnce ? AtOnceS : Tuning.GetUp.TurnPalmReleaseS);
 		}
 	}
 }
@@ -3726,10 +3755,21 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		// stretched arm met the floor before the body was over and held it on its side; laid as the front first looked down, it pushed
 		// a body that had come onto its side slowly back onto its back: not before the hips are TurnPalmFromDeg from level or less.)
 		if (Tuning.GetUp.TurnPalm > 0.5 && GetUpRun.TurnStage == 2 && bRead && bFacingDown && SideDeg <= Tuning.GetUp.TurnPalmFromDeg &&
-			!bTurnPalm[GetUpRun.bRollOnLeft ? 1 : 0])
+			!bTurnPalm[GetUpRun.bRollOnLeft ? 1 : 0] && !GetUpRun.bTurnPalmLost)
 		{
 			PlaceTurnPalm(GetUpRun.bRollOnLeft ? 1 : 0);
 			GetUpRun.TurnPalmAtS = bTurnPalm[GetUpRun.bRollOnLeft ? 1 : 0] ? ElapsedS : -1.0;
+		}
+		// Decision 389: a hand whose place has left its arm's reach, or from which the body has rolled back, front up, is let go at once
+		// and the turn goes on without it (beside a wall the laid hand stayed under a body that came back onto its back, and through the
+		// clip from the back that followed).
+		if ((bTurnPalm[0] || bTurnPalm[1]) && ((bRead && !bFacingDown) || !TurnPalmsInReach()))
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn lets its hand go at %.3f s (%s)"), ElapsedS,
+				bRead && !bFacingDown ? TEXT("the body rolled back, its front up") : TEXT("its place is out of the arm's reach"));
+			ReleaseTurnPalms(true);
+			GetUpRun.TurnPalmAtS = -1.0;
+			GetUpRun.bTurnPalmLost = true;
 		}
 		// Propped on that hand, its front down: the going over is done whether or not the body lies flat (it rises from the prop).
 		const bool bPropped = GetUpRun.TurnStage == 2 && GetUpRun.TurnPalmAtS >= 0.0 && bRead && bFacingDown &&
@@ -3781,6 +3821,11 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		}
 	}
 	// Decision 387: the hands laid on the floor stay there while the clip's push off the floor begins (UpdateGetUp lets them go).
+	// (Decision 389: not under a body that did not end front down: it rises by another clip.)
+	if (!GetUpRun.bTurnedOver)
+	{
+		ReleaseTurnPalms(true);
+	}
 	TurnPalmReleaseAtS = ElapsedS + Tuning.GetUp.TurnPalmHoldS;
 	Roll.DurationS = TookS;
 	Roll.bDone = bDone;
@@ -7166,7 +7211,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	{
 		return;
 	}
-	ReleaseTurnPalms();
+	ReleaseTurnPalms(true);
 	// getup.strict_release: a hit the get-up's flinch judged in this tick, which UpdateGetUp would take later in it, takes the pull now when
 	// the attempt is given up in between (a leg's cover come due, an afraid give-up, a drag; the independent reading of the window).
 	// (Not in a roll: a hit while it rolls has no authority to take, UpdateRoll.)
@@ -7229,9 +7274,18 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	{
 		return;
 	}
-	if (!GetUpRun.bRolling && (bTurnPalm[0] || bTurnPalm[1]) && ElapsedS >= TurnPalmReleaseAtS)
+	if (!GetUpRun.bRolling && (bTurnPalm[0] || bTurnPalm[1]))
 	{
-		ReleaseTurnPalms();
+		// (Decision 389: at once when the place has left the arm's reach, a body pressed down or pulled away as its clip begins.)
+		if (ElapsedS >= TurnPalmReleaseAtS)
+		{
+			ReleaseTurnPalms();
+		}
+		else if (!TurnPalmsInReach())
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn lets its hand go at %.3f s (its place is out of the arm's reach)"), ElapsedS);
+			ReleaseTurnPalms(true);
+		}
 	}
 	if (GetUpRun.bRolling)
 	{
@@ -8375,7 +8429,7 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	// Decision 387: the hands a turn laid on the floor are let go with the get-up, however it ends.
 	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp)
 	{
-		ReleaseTurnPalms();
+		ReleaseTurnPalms(true);
 	}
 	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp && TableRun.Any())
 	{

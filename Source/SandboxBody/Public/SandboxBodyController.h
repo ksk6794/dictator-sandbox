@@ -1606,6 +1606,8 @@ private:
 		double TurnStageAtS = 0.0;
 		/** Decision 387: when the hand that comes over was laid on the floor (-1: not yet); the turn ended with the front looking down. */
 		double TurnPalmAtS = -1.0;
+		/** Decision 389: the hand laid in this turn was let go because its place was one no longer; none is laid again. */
+		bool bTurnPalmLost = false;
 		bool bTurnedOver = false;
 		/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */
 		bool bLowering = false;
@@ -2866,10 +2868,13 @@ private:
 	/**
 	 * Decision 387 (getup.turn_palm): a turn onto the front lays the hand of the side that comes over on the floor as a support, the palm
 	 * down and the elbow up, where its shoulder will come down as the body goes over. ReleaseTurnPalms lets it go, getup.turn_palm_hold_s
-	 * into the clip that follows or as the get-up ends.
+	 * into the clip that follows or as the get-up ends. Decision 389: it is let go at once (bAtOnce: over a tenth of a second) when the
+	 * get-up ends otherwise, when its place has left the arm's reach (TurnPalmsInReach: a body pressed, dragged or thrown) and when
+	 * the body rolls back from it, front up; a turn that has lost its hand does not lay one again.
 	 */
 	void PlaceTurnPalm(int32 Side);
-	void ReleaseTurnPalms();
+	void ReleaseTurnPalms(bool bAtOnce = false);
+	bool TurnPalmsInReach() const;
 	void UpdatePerception(double DeltaTime);
 	bool bFallAiming = false;
 	FVector2D FallWayNow = FVector2D::ZeroVector;

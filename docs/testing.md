@@ -16297,3 +16297,51 @@ gain).
 figure, then with `-CVars "r.HairStrands.SkyAO=0,r.AmbientOcclusionMaxQuality=20,r.SSS.HalfRes=1"` for set 1's, adding
 `r.HairStrands.Voxelization=0` and `r.Shadow.PerObject=0` for sets 2 to 4; the session itself with a set:
 `Tools\play.ps1 -VR -CVars "<the set>"`. A set becomes the project's default only by the owner's yes.
+
+## The turn from a side: the hand past the face, and a laid hand let go when its place is lost (5 December 2026, 17:20 to 18:06)
+
+Decision 389. The side-lying body with the turn (`Saved\Films\d384_side`, not yet shown to the owner): going over, its far
+hand comes up beside the head at 3.0 s and stays there until 3.5 s, which reads as his word on the back-lying one, "he grabs
+his head".
+
+**The pose.** A body on its side begins at the turn's third stage, `poses.turn_over`, whose far arm is thrown toward the
+head. Twelve settings of that arm filmed in two calls (`Saved\Films\s388_side*`, `s388_sideb*`): with the arm level with the
+chest or lower the body does not go over at all (the hips come back to 44 degrees, front up, and it rises from its back at
+8.6 s), so the arm's throw is what tips it. Then 14 settings headless on eleven bodies, ten laid from 58 to 72 degrees each
+way and one on its back (`Saved\Sweeps\d389_b`, `d389_c`): today's pose turns nine over (the bodies laid at 65 and at -58
+degrees run out of the turn's time), as do the upper arm at -55 and the forearm alone at 10, and with the forearm straight
+five of eleven; the upper arm at -45 to -52 with the forearm at 10 to 30 turns all eleven, each of ten settings. In the
+files: -50 and 15, the middle. The hand crosses in front of the face between
+3.1 and 3.3 s in one swing and is on the floor at 3.4 s; the turn takes 1.53 s for 1.86, the body stands at 6.56 s for 6.88.
+The back-lying body's film is as it was to the eye (`Saved\Films\d384_back`, filmed again).
+
+**The first edit did not reach the file,** and it was the baseline that said so: the suite after it had 355 hashes of 355
+the same as `d388_on`, and every stand's figures were the earlier run's to the digit. A line number off by one; made again
+with a check of the text it replaces. The eleven minutes of checks were run twice.
+
+**A hand whose place is lost.** With the pose in the files three scenarios failed. `fall_hurt_wall_forward`: beside a wall
+the body laid its hand as its front first looked down, came back onto its back, front up, with the hand still asked for a
+place on the floor under it, rose by the clip from the back with that hand held 0.8 s into it, and its upper arm's target
+stepped 161 degrees in a frame when it was let go: the same kind as the three steps decision 388 left open. Now the hand is
+let go over a tenth of a second (fixed in the code: "at once, without a jump in one frame") when the get-up is given up or
+ends, when the body rolls back from it front up, and when its place is more than one and a half arm's lengths from its
+shoulder; a turn that has lost its hand lays none again, and a body that did not end front down keeps none. (At 1.0 and 1.2
+arm's lengths every turn lost its hand: it is laid at about the arm's full length, 48 to 52 cm, from a shoulder still up,
+and the clip that follows carries the shoulder further off for a moment.) In the suite one scenario lets a hand go, that
+one. `getup_pressed_two_hands` 164.9 to 63.2 degrees, `getup_phase_sit_hit` 144.2 to 76.7; `getup_drag_wrists_crouch` is
+160.3 as before (an upper arm at 7.01 s, 0.9 s after two hands took the wrists and 1 s after the laid hand was let go: the
+held arms, not the hand). The suite's largest step of a target after it: 106.1, as before the turn.
+
+**Two scenarios.** `protect_hit_rising_legs` failed again (2.05 m/s for a limit of 2), as decision 388's journal said it
+would: of nine moments tried in all it passes at 5.3, 5.4 and 5.5 s (1.71, 1.97 and 1.73 m/s) and fails at 5.2, 5.9, 6.2,
+6.45 and 6.7 s. The file has 5.3 s: the push-up, the pelvis as high as when the hit came before the turn, where it passed
+with 1.94. The cover of a struck thigh is on its limit's edge, before the turn and after. `command_give_hand_rising`'s
+lowering begins with the pelvis 50.06 cm up for a limit of 50: the kneel of the clip from the front; the limit is 52.
+
+**Checks, with the files.** 73 unit tests. The suite 354 of 355 against `d388_on`: 246 hashes the same, 109 changed, the
+ones with a turn in them. The stand on three seeds 148 of 150 (144 at the first attempt), the knockdowns 8 of 8, the
+scorecard made, the command's largest jump 395 N*m as before. Pressed with 300 N on three seeds (`d389_press`): 146 of 150
+end standing where decision 388's run had 149 and the body without the turn 148; 127 at the first attempt for 99; 140
+bodies stood while pressed for 116. Held by two hands (`d389_hold`): 145 of 150, 11 at the first attempt, as before.
+
+Baseline `d389_side`.
