@@ -1990,6 +1990,7 @@ void USandboxBodyController::UpdatePoseTurns()
 			IdleMotion.AddTurns(IdleTimeS(), FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleWeight, Turns);
 		}
 		AddArmTurns(Turns);
+		AddArmPullTurns(Turns);
 		AddStrategyTurns(Turns);
 	}
 	else if (Posed < 1.0)
@@ -2000,6 +2001,7 @@ void USandboxBodyController::UpdatePoseTurns()
 			IdleMotion.AddTurns(IdleTimeS(), FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleWeight, Own);
 		}
 		AddArmTurns(Own);
+		AddArmPullTurns(Own);
 		AddStrategyTurns(Own);
 		for (const FSandboxPoseTurn& Each : Own)
 		{
@@ -3182,6 +3184,92 @@ void USandboxBodyController::AddArmTurns(TArray<FSandboxPoseTurn>& Turns) const
 			MergeTurn(Turns, Bone, Turn.Turn);
 		}
 	}
+}
+
+void USandboxBodyController::AddArmPullTurns(TArray<FSandboxPoseTurn>& Turns) const
+{
+	TArray<FSandboxPoseTurn> Added;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (ArmPullShare[Side] <= 0.0)
+		{
+			continue;
+		}
+		PoseRig.BuildTurns(Side == 1 ? FSandboxPoseTuning::Mirrored(Tuning.Poses.ArmPull) : Tuning.Poses.ArmPull, FMath::SmoothStep(0.0, 1.0, ArmPullShare[Side]), Added);
+		for (const FSandboxPoseTurn& Turn : Added)
+		{
+			MergeTurn(Turns, Turn.MeshBoneIndex, Turn.Turn);
+		}
+	}
+}
+
+void USandboxBodyController::UpdateArmPull(double DeltaTime)
+{
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	static const FName Chain[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
+		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
+	// Fixed, the shape of the spread and no sizes: each time is from this share of its value to that.
+	constexpr double Shortest = 0.7;
+	constexpr double Longest = 1.3;
+	const auto About = [this](double Seconds, double From, double To)
+	{
+		return Seconds * FMath::Lerp(From, To, IdleDraw(FSandboxChance::EPurpose::ArmPull, ArmPullDraws));
+	};
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		bool bHeld = false;
+		double HeldN = 0.0;
+		for (const FSandboxBodyHold& Hold : Holds)
+		{
+			if (Hold.Bone == Chain[Side][0] || Hold.Bone == Chain[Side][1] || Hold.Bone == Chain[Side][2])
+			{
+				bHeld = true;
+				HeldN = FMath::Max(HeldN, Hold.ForceN);
+			}
+		}
+		// On its feet, and the arm nobody else's: not a palm's, not the guard's, not a hand offered.
+		const bool bCan = Life.ArmPull > 0.5 && bHeld && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && !PalmRun[Side].bOn &&
+			!PalmRun[Side].bLetting && GuardSide != Side && !(Offer.bActive && Offer.Side == Side);
+		double Goal = 0.0;
+		if (!bCan)
+		{
+			ArmPullSinceS[Side] = -1.0;
+			ArmPullUntilS[Side] = -1.0;
+		}
+		else
+		{
+			if (ArmPullSinceS[Side] < 0.0)
+			{
+				ArmPullSinceS[Side] = ElapsedS;
+				ArmPullNextS[Side] = ElapsedS + About(Life.ArmPullDelayS, Shortest, Longest);
+				ArmPullUntilS[Side] = -1.0;
+			}
+			if (ArmPullUntilS[Side] >= 0.0 && ElapsedS >= ArmPullUntilS[Side])
+			{
+				ArmPullUntilS[Side] = -1.0;
+				ArmPullNextS[Side] = ElapsedS + About(Life.ArmPullRestS, Shortest, Longest);
+			}
+			// A pull begins only on a body that stands (one that catches its balance has its arms for that) and against a hand that
+			// holds, not one that pulls (arm_pull_max_n): begun whenever due, three more of the pull table's 93 pulls ended in a
+			// fall and grab_pull_standing passed 2 runs of 5 for 5. A pull under way ends as the body leaves its stand.
+			if (ArmPullUntilS[Side] >= 0.0 && State != ESandboxBodyState::Standing)
+			{
+				ArmPullUntilS[Side] = -1.0;
+				ArmPullNextS[Side] = ElapsedS + About(Life.ArmPullRestS, Shortest, Longest);
+			}
+			if (ArmPullUntilS[Side] < 0.0 && ElapsedS >= ArmPullNextS[Side] && State == ESandboxBodyState::Standing && HeldN <= Life.ArmPullMaxN)
+			{
+				ArmPullUntilS[Side] = ElapsedS + About(Life.ArmPullS, Shortest, Longest);
+				++BehaviourView.ArmPulls;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: pulls its held %s arm in at %.3f s, for %.2f s (the hand holds with %.0f N)"), Side == 0 ? TEXT("left") : TEXT("right"),
+					ElapsedS, ArmPullUntilS[Side] - ElapsedS, HeldN);
+			}
+			Goal = ArmPullUntilS[Side] >= 0.0 ? 1.0 : 0.0;
+		}
+		const double Step = Life.ArmPullInS > 0.0 ? DeltaTime / Life.ArmPullInS : 1.0;
+		ArmPullShare[Side] = Goal > ArmPullShare[Side] ? FMath::Min(ArmPullShare[Side] + Step, 1.0) : FMath::Max(ArmPullShare[Side] - Step, 0.0);
+	}
+	BehaviourView.ArmPullS += ArmPullShare[0] > 0.0 || ArmPullShare[1] > 0.0 ? DeltaTime : 0.0;
 }
 
 void USandboxBodyController::AddStrategyTurns(TArray<FSandboxPoseTurn>& Turns) const
@@ -15279,6 +15367,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (Tuning.Life.HoldHand > 0.5 || HoldHandSide >= 0)
 	{
 		UpdateHoldHand(DeltaTime);
+	}
+	// Audit 10 (life.arm_pull): nothing at all while the switch is 0 and no arm is being let hang again.
+	if (Tuning.Life.ArmPull > 0.5 || ArmPullShare[0] > 0.0 || ArmPullShare[1] > 0.0)
+	{
+		UpdateArmPull(DeltaTime);
 	}
 	// Audit 10 (life.hurt_leg): nothing at all while the switch is 0 and no hand of it is out.
 	if (Tuning.Life.HurtLeg > 0.5 || HurtLegPalmSide >= 0)

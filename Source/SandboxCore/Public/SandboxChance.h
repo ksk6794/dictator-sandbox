@@ -53,6 +53,11 @@ public:
 		 * the body's controller gives a fixed sequence, as for IdleLook.
 		 */
 		FallStep,
+		/**
+		 * Audit 10 (life.arm_pull): when a standing body pulls at an arm a hand holds, for how long, and the rest between. With seed 0
+		 * the body's controller gives a fixed sequence, as for IdleLook.
+		 */
+		ArmPull,
 		Count
 	};
 

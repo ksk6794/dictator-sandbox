@@ -1251,6 +1251,8 @@ struct FSandboxPoseTuning
 	 * (backward and forward; the mirror image by the leg) and for a fall to the left (mirrored for the right).
 	 */
 	FSandboxPose FallStepBack;
+	/** Audit 10 (life.arm_pull): the left arm drawn in against a hand that holds it; mirrored for the right. Added to the pose. */
+	FSandboxPose ArmPull;
 	FSandboxPose FallStepForward;
 	FSandboxPose FallStepSide;
 	/**
@@ -2104,6 +2106,19 @@ struct FSandboxLifeTuning
 	double HurtLegCm = 0.0;
 	double HurtLegPalmDelayS = 0.0;
 	double HurtLegPalmS = 0.0;
+	/**
+	 * An arm that is held pulls (theme T6 of the audit: a hand holds the standing body's arm for three seconds and the arm hangs in
+	 * it). arm_pull 1: on its feet, an arm a hand holds (its hand, forearm or upper arm) is drawn in toward the body, the turns of
+	 * poses.arm_pull (written for the left arm) added to the pose over arm_pull_in_s: first after arm_pull_delay_s, for arm_pull_s,
+	 * then let hang for arm_pull_rest_s, and again while the hold lasts; each time by the run's chance about its value.
+	 */
+	double ArmPull = 0.0;
+	double ArmPullDelayS = 0.0;
+	double ArmPullS = 0.0;
+	double ArmPullRestS = 0.0;
+	double ArmPullInS = 0.0;
+	/** A pull begins only while the hand holds the arm with this force or less (a hand that pulls is not pulled against). N. */
+	double ArmPullMaxN = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
 	/**

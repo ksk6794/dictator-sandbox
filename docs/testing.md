@@ -15264,3 +15264,33 @@ switch the right foot's toe swings inward between two pictures at 7.83 s and the
 stood.
 
 Not done of T14: a foot's own 1.4 to 1.9 m/s in a frame as it leaves the floor in a led step.
+
+## Audit 10, fix 19: a held arm pulls (`life.arm_pull`) (5 December 2026, 05:04 to 05:20)
+
+Decision 360, theme T6 ("a hand to a held arm": open after fixes 4, 12 and 14, which answer a hand on the trunk). New scenario
+`life_arm_pull`: a hand takes the standing body's left forearm at 4 s and holds it still for 4.5 s. Without the switch the
+elbow stays at 12 to 18 degrees and the hand within 1.7 cm of where it was taken: the body looks at the hand (fix 4) and its
+arm is a rope.
+
+Built: the arm is drawn in by a pose added over the stand's (the elbow 80 degrees, the upper arm in 25), in pulls of about
+half a second with rests of about a second, each time drawn by the run's chance. Measured (`Saved\Recon\a10\f19`): three
+pulls in the 4.5 s, the elbow to 69, 76 and 61 degrees, the hand drawn 10.9, 13.7 and 10.4 cm against the grip, the pelvis
+within 2.5 cm of its place as without; the largest command jump 2 N*m in both.
+
+**Bounded after the first checks.** With a pull begun whenever due, the suite passed (11 changed hashes, each an arm held),
+but the pull table had 7 falls for 4 and `grab_pull_standing` passed 2 runs of 5 for 5 (`a10_f19_ens`): a body that
+staggers after a hand that drags it has its arms for its balance. So a pull begins only in the state Standing and against a
+hand that holds with no more than `arm_pull_max_n`. At 80 N the arm pulled once (the hold reads 143 N at rest once the arm
+has been drawn and let go: it hangs 3 cm from where it was taken) and `legs_phase_hold`'s stance ended 3.3 to 4.2 cm off
+for a limit of 3.2 in five runs of five; at 150 and at 300 N ten scenarios with a held arm pass 5 of 5 (`a10_f19_ens3`),
+and the pull table with 300 N is 93 of 93 with 4 falls and 44 grips slipped, as before the change. 300 N is in the files.
+
+**Checks.** The suite 349 of 350 against `a10_f18`: 340 hashes the same, 9 changed (`grab_lift_arm`, `grab_palm_lift_arm`,
+`grab_pull_along_wrist`, `grab_pull_standing`, `grab_two_hands_one_arm`, `guard_both_held`, `legs_phase_hold`,
+`life_hold_looks`, `palm_held_arm_no_hold`: each a standing body's arm in a hand), new scenario `life_arm_pull`. 73 unit
+tests.
+
+**The film.** `Saved\Films\a10_f19_arm\pair.mp4` (the camera in front, close): at 4.6 to 4.9, 6.0 to 6.3 and 7.5 s the held
+arm bends and its hand comes forward and in; between, it hangs. The change is modest in the picture: the hand that holds
+does not give, and the body does not turn or step away. Not done: a step back from the hand, the trunk turned away, the
+free hand that goes to the holding one, a leg that is held.

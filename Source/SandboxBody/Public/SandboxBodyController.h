@@ -169,6 +169,9 @@ struct FSandboxBehaviourView
 	int32 HurtLegs = 0;
 	double HurtLegShiftS = 0.0;
 	int32 HurtLegPalms = 0;
+	/** Audit 10 (life.arm_pull): how many times a held arm was pulled in, and for how long its pose was on at all. */
+	int32 ArmPulls = 0;
+	double ArmPullS = 0.0;
 	double HurtLegPalmS = 0.0;
 	int32 CommandLooks = 0;
 	/**
@@ -2788,6 +2791,18 @@ private:
 	/** When the trunk was last held or pressed (life.hold_hand): the same hold goes on until it has been gone a moment. */
 	double HoldHandFeltS = -1.0e9;
 	void UpdateHurtLeg(double DeltaTime);
+	/**
+	 * Audit 10 (life.arm_pull): for each arm (left, right), since when a hand has held it (-1: none does), when the next pull begins,
+	 * until when the pull under way lasts (-1: none), the share of the pose now, 0 to 1; and the draws made.
+	 */
+	double ArmPullSinceS[2] = { -1.0, -1.0 };
+	double ArmPullNextS[2] = { 0.0, 0.0 };
+	double ArmPullUntilS[2] = { -1.0, -1.0 };
+	double ArmPullShare[2] = { 0.0, 0.0 };
+	int32 ArmPullDraws = 0;
+	void UpdateArmPull(double DeltaTime);
+	/** The turns of the arms that pull, over the pose's. */
+	void AddArmPullTurns(TArray<FSandboxPoseTurn>& Turns) const;
 	/** Audit 10 (balance.clip_lead_end_bend): whether the feet being placed are those of a lead that ends (ReleaseClipPose). */
 	bool bPlacingAfterLead = false;
 	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */

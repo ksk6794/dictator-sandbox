@@ -318,7 +318,13 @@
     "hurt_leg_s": 6,
     "hurt_leg_cm": 6,
     "hurt_leg_palm_delay_s": 0.4,
-    "hurt_leg_palm_s": 3
+    "hurt_leg_palm_s": 3,
+    "arm_pull": 1,
+    "arm_pull_delay_s": 0.5,
+    "arm_pull_s": 0.45,
+    "arm_pull_rest_s": 0.9,
+    "arm_pull_in_s": 0.18,
+    "arm_pull_max_n": 300
   },
   "fall": {
     "aim": 0,

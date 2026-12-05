@@ -224,6 +224,12 @@ namespace
 		Visitor(FString(TEXT("life.hurt_leg_cm")), Tuning.Life.HurtLegCm);
 		Visitor(FString(TEXT("life.hurt_leg_palm_delay_s")), Tuning.Life.HurtLegPalmDelayS);
 		Visitor(FString(TEXT("life.hurt_leg_palm_s")), Tuning.Life.HurtLegPalmS);
+		Visitor(FString(TEXT("life.arm_pull")), Tuning.Life.ArmPull);
+		Visitor(FString(TEXT("life.arm_pull_delay_s")), Tuning.Life.ArmPullDelayS);
+		Visitor(FString(TEXT("life.arm_pull_s")), Tuning.Life.ArmPullS);
+		Visitor(FString(TEXT("life.arm_pull_rest_s")), Tuning.Life.ArmPullRestS);
+		Visitor(FString(TEXT("life.arm_pull_in_s")), Tuning.Life.ArmPullInS);
+		Visitor(FString(TEXT("life.arm_pull_max_n")), Tuning.Life.ArmPullMaxN);
 		Visitor(FString(TEXT("life.press_look")), Tuning.Life.PressLook);
 		Visitor(FString(TEXT("life.press_look_from_n")), Tuning.Life.PressLookFromN);
 		Visitor(FString(TEXT("life.command_look")), Tuning.Life.CommandLook);
@@ -751,6 +757,7 @@ namespace
 		Pose(TEXT("stoop"), Tuning.Poses.Stoop);
 		Pose(TEXT("lie_back"), Tuning.Poses.LieBack);
 		Pose(TEXT("fall_step_back"), Tuning.Poses.FallStepBack);
+		Pose(TEXT("arm_pull"), Tuning.Poses.ArmPull);
 		Pose(TEXT("fall_step_forward"), Tuning.Poses.FallStepForward);
 		Pose(TEXT("fall_step_side"), Tuning.Poses.FallStepSide);
 		Visitor(FString(TEXT("poses.fingers.weight")), Tuning.Poses.Fingers.Weight);
@@ -1514,6 +1521,17 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
+	if (!CheckRange(Life.ArmPull, 1.0, TEXT("life"), TEXT("arm_pull"), OutError) || !CheckRange(Life.ArmPullDelayS, 10.0, TEXT("life"), TEXT("arm_pull_delay_s"), OutError) ||
+		!CheckRange(Life.ArmPullS, 10.0, TEXT("life"), TEXT("arm_pull_s"), OutError) || !CheckRange(Life.ArmPullRestS, 10.0, TEXT("life"), TEXT("arm_pull_rest_s"), OutError) ||
+		!CheckRange(Life.ArmPullInS, 5.0, TEXT("life"), TEXT("arm_pull_in_s"), OutError) || !CheckRange(Life.ArmPullMaxN, 5000.0, TEXT("life"), TEXT("arm_pull_max_n"), OutError))
+	{
+		return false;
+	}
+	if (Life.ArmPull > 0.5 && (Life.ArmPullS < 0.05 || Life.ArmPullInS < 0.05))
+	{
+		OutError = TEXT("life.arm_pull needs arm_pull_s and arm_pull_in_s of 0.05 s or more");
+		return false;
+	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))
 	{
 		return false;
@@ -2147,7 +2165,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit },
 		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop }, { TEXT("lie_back"), &Poses.LieBack },
-		{ TEXT("fall_step_back"), &Poses.FallStepBack }, { TEXT("fall_step_forward"), &Poses.FallStepForward }, { TEXT("fall_step_side"), &Poses.FallStepSide } };
+		{ TEXT("arm_pull"), &Poses.ArmPull }, { TEXT("fall_step_back"), &Poses.FallStepBack }, { TEXT("fall_step_forward"), &Poses.FallStepForward }, { TEXT("fall_step_side"), &Poses.FallStepSide } };
 	for (const TPair<const TCHAR*, const FSandboxPose*>& Entry : PoseList)
 	{
 		for (int32 Index = 0; Index < SandboxPoseJointCount; ++Index)
