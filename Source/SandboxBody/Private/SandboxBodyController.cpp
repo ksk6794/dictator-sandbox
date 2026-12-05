@@ -14729,7 +14729,13 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// Audit 10 (life.hold_look): held by a hand, a standing body looks at the hand and at whose it is, in turns. Not one that
 	// staggers: pulled off its feet it has its steps to find, and the head's turn there cost the pulled body its balance
 	// (grab_pull_standing fell in four runs of five with it, in one without).
-	if (Tuning.Life.HoldLook > 0.5 && !Holds.IsEmpty() && State == ESandboxBodyState::Standing && !IsPosedFromOutside())
+	// Audit 10 (life.press_look): and at what presses it without holding it, the same way.
+	const bool bPressed = Tuning.Life.PressLook > 0.5 && Holds.IsEmpty() && SustainedContactN.Size() >= Tuning.Life.PressLookFromN;
+	if (bPressed && ElapsedS - FramePointS < 0.05)
+	{
+		PressLookCm = FramePointCm;
+	}
+	if (((Tuning.Life.HoldLook > 0.5 && !Holds.IsEmpty()) || bPressed) && State == ESandboxBodyState::Standing && !IsPosedFromOutside())
 	{
 		if (HoldLookSinceS < 0.0)
 		{
@@ -14743,18 +14749,24 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			if (bAtHand && !bHoldLookAtHand)
 			{
 				++BehaviourView.HoldLooks;
+				BehaviourView.PressLooks += bPressed ? 1 : 0;
 			}
 			bHoldLookAtHand = bAtHand;
-			// The hand that pulls hardest.
-			const FSandboxBodyHold* Strongest = &Holds[0];
-			for (const FSandboxBodyHold& Hold : Holds)
+			// The hand that pulls hardest, or the place that is pressed.
+			FVector AtCm = PressLookCm;
+			if (!Holds.IsEmpty())
 			{
-				Strongest = Hold.ForceN > Strongest->ForceN ? &Hold : Strongest;
+				const FSandboxBodyHold* Strongest = &Holds[0];
+				for (const FSandboxBodyHold& Hold : Holds)
+				{
+					Strongest = Hold.ForceN > Strongest->ForceN ? &Hold : Strongest;
+				}
+				AtCm = Strongest->PointCm;
 			}
 			FVector ViewerCm;
 			if (bAtHand)
 			{
-				StepGazeToward(DeltaTime, Strongest->PointCm);
+				StepGazeToward(DeltaTime, AtCm);
 				bIdleLooking = true;
 			}
 			else if (NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))

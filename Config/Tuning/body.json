@@ -300,7 +300,9 @@
     "rise_hit": 1,
     "rise_hit_from_ns": 15,
     "rise_hit_pause_s": 0.5,
-    "rise_hit_back_s": 0.4
+    "rise_hit_back_s": 0.4,
+    "press_look": 1,
+    "press_look_from_n": 40
   },
   "fall": {
     "aim": 0,

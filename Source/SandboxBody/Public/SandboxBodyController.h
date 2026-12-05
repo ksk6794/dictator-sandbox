@@ -157,6 +157,8 @@ struct FSandboxBehaviourView
 	double IdleShiftMaxCm = 0.0;
 	/** Audit 10 (life.hold_look, life.command_look): the looks at a hand that holds the body begun, and the looks at who told it a command. */
 	int32 HoldLooks = 0;
+	/** Audit 10 (life.press_look): how many of those looks were at a press, no hand holding. */
+	int32 PressLooks = 0;
 	int32 CommandLooks = 0;
 	/** Audit 10 (life.vary): the answers drawn from the run's chance (0 without a seed), and the last one's factors. */
 	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
@@ -1343,6 +1345,8 @@ private:
 	int32 IdleShiftDraws = 0;
 	/** Audit 10 (life.hold_look): since when the body has been held while upright (-1: it is not), and whether it looks at the hand now. */
 	double HoldLookSinceS = -1.0;
+	/** Audit 10 (life.press_look): where the body was last pressed, world space. */
+	FVector PressLookCm = FVector::ZeroVector;
 	bool bHoldLookAtHand = false;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share

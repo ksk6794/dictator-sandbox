@@ -3468,6 +3468,7 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("idle_shifts"), Behaviour.IdleShifts);
 			BehaviourJson->SetNumberField(TEXT("idle_shift_max_cm"), Behaviour.IdleShiftMaxCm);
 			BehaviourJson->SetNumberField(TEXT("hold_looks"), Behaviour.HoldLooks);
+			BehaviourJson->SetNumberField(TEXT("press_looks"), Behaviour.PressLooks);
 			BehaviourJson->SetNumberField(TEXT("command_looks"), Behaviour.CommandLooks);
 			BehaviourJson->SetNumberField(TEXT("cover_tire_max"), Behaviour.CoverTireMax);
 			BehaviourJson->SetNumberField(TEXT("cover_tired_s"), Behaviour.CoverTiredS);

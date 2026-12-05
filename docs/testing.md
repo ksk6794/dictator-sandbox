@@ -14995,3 +14995,24 @@ hit).
 
 Not done: a kick that fells the rising body is the same with it (`a10_getup_kicked_rising`: the rise is given up for the
 fall 0.16 s after the stop began); the hand that goes to the floor to catch, the trunk that gives to the side.
+
+## Audit 10, fix 12: a press answered by a look (`life.press_look`) (5 December 2026, 02:33 to 02:40)
+
+Decision 352, theme T6 (the reader of the pushes: "a fist pressed into the chest for a second and the head faces ahead"). In
+`effector_hold_chest` the fist comes at 3.3 s and stays for 3 s. The look toward a blow is there (0.5 s after the contact,
+for 2 s); when it ends at 5.8 s the head goes back to straight ahead with the fist still in the chest. Built: the hold
+look's turns (the place, then whose it is) for a press with no grip, from the least contact force of the last frames.
+
+The film (`Saved\Films\a10_f12_fist\pair.mp4`): from 6.0 s the head is bowed toward the fist where it faced ahead; the
+change is small and comes late, after the look toward the blow. Nothing else of the body differs (the same states, the
+second stagger 0.03 s later).
+
+**Checks.** The suite with the switch 347 of 348 against `a10_f11`: 341 hashes the same, 6 changed, new scenario
+`life_press_look`. The six: `effector_hold_chest` and `room_movable_fall_gets_up` (a look at a press each; in the second a
+thing that leans on the body) and four grabs whose hand presses before it grips, so the hold look's clock starts earlier
+(`grab_lift_arm`, `grab_pull_standing`, `grab_two_hands_one_arm`, `life_hold_looks`). The ensemble on the six
+(`a10_f12_ens`, five runs a side): 5 of 5 on both sides in each. No table was run again: the look turns the neck's target of
+a standing body under a press, and the tables' pushes are forces without a contact.
+
+Not done: a fist that hovers at the chest without touching (the body sees nothing without `-Perception`); the trunk's own
+answer to the press (the audit's T13, the limbo crouch).

@@ -2059,6 +2059,13 @@ struct FSandboxLifeTuning
 	double HoldLookDelayS = 0.0;
 	double HoldLookS = 0.0;
 	double HoldLookAwayS = 0.0;
+	/**
+	 * A press answered by a look (theme T6: a fist pressed into the chest for a second and the head faces ahead). press_look 1: a
+	 * standing body that something has pressed with press_look_from_n or more without a break looks at where it is pressed and at
+	 * whose press it is, in turns, as it looks at a hand that holds it (the hold look's delay and times).
+	 */
+	double PressLook = 0.0;
+	double PressLookFromN = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
 	/**
