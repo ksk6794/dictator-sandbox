@@ -233,6 +233,8 @@ namespace
 		Visitor(FString(TEXT("life.lie_rest_legs_nm_per_rad")), Tuning.Life.LieRestLegsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_arms_nm_per_rad")), Tuning.Life.LieRestArmsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_damping_s")), Tuning.Life.LieRestDampingS);
+		Visitor(FString(TEXT("life.arm_swing")), Tuning.Life.ArmSwing);
+		Visitor(FString(TEXT("life.arm_swing_in_s")), Tuning.Life.ArmSwingInS);
 		Visitor(FString(TEXT("life.regroup_soon")), Tuning.Life.RegroupSoon);
 		Visitor(FString(TEXT("life.regroup_soon_wait_s")), Tuning.Life.RegroupSoonWaitS);
 		Visitor(FString(TEXT("life.regroup_soon_within_s")), Tuning.Life.RegroupSoonWithinS);
@@ -1436,6 +1438,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (!CheckRange(Life.RegroupSoon, 1.0, TEXT("life"), TEXT("regroup_soon"), OutError) || !CheckRange(Life.RegroupSoonWaitS, 10.0, TEXT("life"), TEXT("regroup_soon_wait_s"), OutError) ||
 		!CheckRange(Life.RegroupSoonWithinS, 60.0, TEXT("life"), TEXT("regroup_soon_within_s"), OutError) ||
 		!CheckRange(Life.RegroupSoonMaxCm, 200.0, TEXT("life"), TEXT("regroup_soon_max_cm"), OutError))
+	{
+		return false;
+	}
+	if (!CheckRange(Life.ArmSwing, 1.0, TEXT("life"), TEXT("arm_swing"), OutError) || !CheckRange(Life.ArmSwingInS, 10.0, TEXT("life"), TEXT("arm_swing_in_s"), OutError))
 	{
 		return false;
 	}

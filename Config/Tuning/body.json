@@ -294,7 +294,9 @@
     "regroup_soon": 1,
     "regroup_soon_wait_s": 0.1,
     "regroup_soon_within_s": 2.0,
-    "regroup_soon_max_cm": 60
+    "regroup_soon_max_cm": 60,
+    "arm_swing": 0,
+    "arm_swing_in_s": 0.12
   },
   "fall": {
     "aim": 0,

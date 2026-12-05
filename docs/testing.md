@@ -14946,3 +14946,29 @@ and at 5.6 s steps with its arms out; with it the feet are together at 5.2 s and
 the late step at 5.6 s is gone), `a10_f9_second` (a second blow in a stagger: the straddle is held 2 s for 3 s). Not done: that
 straddle. After the second blow the feet stand 74 cm off, the follow step waits 1.28 s for a weight shift the lunge cannot
 make and is given up for needed steps; a person pushes off the foot left behind.
+
+## Audit 10, fix 10: the arms against the stepping leg (`life.arm_swing`), built and left at 0 (5 December 2026, 01:59 to 02:15)
+
+Decision 350, theme T3. In a stagger the arms take the balance pose by the way the body goes (`poses.balance_back`, both arms
+forward; `balance_forward`, both back), both alike, and hold it while the legs step. Built: while a foot is in the air the
+arm on its side has less of that pose and the other more, as a walking person's arm goes against the leg.
+
+**The first build** (every balance pose, every arm) at 0.6: six failures in the suite, three by cause in the ensemble
+(`a10_f10_ens`, five runs a side): `fall_catch_side` 5 to 0 (the hands are not ahead first), `palm_belly_holds` 5 to 0 (the
+palm never touches), `grab_pull_standing` 5 to 3. So the swing stands aside while a user holds either arm over the pose, a
+hand holds the body or a fall is under way: those three are 5 of 5 again (`a10_f10_ens4`). `fall_wall_side_braces` then
+failed with 15 settings of 16 (`Saved\Sweeps\a10_f10_pick`), so the arm out to a side, the one that meets a wall, was left
+out of it too.
+
+**As built** (the arms thrown forward or back only), 20 settings from 0.4 to 0.7 with 0.1 to 0.2 s (`a10_f10_pick2`,
+`_pick3`) on ten scenarios: `fall_catch_side`, `grab_pull_standing`, `guard_graded_held` and `legs_kick_ankle_back_gathers`
+pass with all of them; `palm_belly_holds` fails from 0.6 up; `fall_wall_side_braces` passes with 7 of the 20, and no setting
+passes all ten. Its 2 of 5 before the change is too few runs to say the brace is worse, and too few to say it is not.
+
+**The film** (`Saved\Films\a10_f10_chest\pair.mp4`, 120 N*s on the chest, 0 beside 0.5; `a10_f10_back`, `a10_f10_diag`):
+at 3.6 and 3.75 s one arm is at the shoulder's height and the other at the waist where both were level; the arms are still
+straight with closed fists, and to the eye the change is small. The switch is on at some time in 218 of 333 scenarios.
+
+Left at 0: a small gain in the look for a suite that would stand on one more lucky value. With the switch at 0 every hash is
+that of `a10_f9`. Not done of T3: the elbows and the wrists of the balance poses, the fists, the forearms that stand in the
+air on a lying body.

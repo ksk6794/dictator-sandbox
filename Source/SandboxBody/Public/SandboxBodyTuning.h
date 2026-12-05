@@ -2130,6 +2130,14 @@ struct FSandboxLifeTuning
 	double RegroupSoonWaitS = 0.0;
 	double RegroupSoonWithinS = 0.0;
 	double RegroupSoonMaxCm = 0.0;
+	/**
+	 * The arms against the stepping leg (theme T3 of the audit: in a stagger both arms go out as one mirror pair and hold it for
+	 * half a second to a second, through the steps). Above 0, while a foot of a step is in the air the balance pose of the arm on
+	 * that foot's side is 1 - arm_swing of itself and the other arm's 1 + arm_swing, as a walking person's arm goes against the
+	 * leg; each comes in and goes over arm_swing_in_s. 0: both arms alike, as before.
+	 */
+	double ArmSwing = 0.0;
+	double ArmSwingInS = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

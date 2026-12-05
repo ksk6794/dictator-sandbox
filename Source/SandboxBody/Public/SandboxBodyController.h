@@ -168,6 +168,9 @@ struct FSandboxBehaviourView
 	double NeckReflexS = 0.0;
 	/** Audit 10 (life.regroup_soon): how many regrouping steps were asked for sooner than balance.regroup_wait_s. */
 	int32 RegroupsSoon = 0;
+	/** Audit 10 (life.arm_swing): the largest difference between the two arms' factors, and for how long they differed by 0.1 or more. */
+	double ArmSwingMax = 0.0;
+	double ArmSwingS = 0.0;
 	int32 LieRests = 0;
 	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
 	bool bLieSettlingNow = false;
@@ -1371,7 +1374,9 @@ private:
 	/** Draws the first factors once the seed is known, and eases the arms' toward what was drawn. */
 	void UpdateVariation(double DeltaTime);
 	/** Turns of the arms' bones made larger or smaller by their side's factor; a factor of 1 leaves a turn as it is, to the bit. */
-	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns) const;
+	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing = false) const;
+	/** Audit 10 (life.arm_swing): each arm's balance pose against the stepping leg, a factor about 1 (left, right). */
+	double ArmSwingNow[2] = { 1.0, 1.0 };
 	bool IsCalm() const;
 	double IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count);
 	void UpdateIdleLife(double DeltaTime);

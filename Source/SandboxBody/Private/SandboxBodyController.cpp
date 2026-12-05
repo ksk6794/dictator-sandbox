@@ -3107,7 +3107,8 @@ void USandboxBodyController::AddArmTurns(TArray<FSandboxPoseTurn>& Turns) const
 			continue;
 		}
 		PoseRig.BuildTurns(*Poses[Way], ArmShare[Way], Added);
-		ScaleSideTurns(Added);
+		// (The swing against the stepping leg only for the arms thrown forward or back: the arm out to a side is the one that meets a wall.)
+		ScaleSideTurns(Added, /*bWithSwing*/ Way == ArmBack || Way == ArmForward);
 		for (const FSandboxPoseTurn& Turn : Added)
 		{
 			const int32 Bone = Turn.MeshBoneIndex;
@@ -5382,11 +5383,34 @@ void USandboxBodyController::UpdateVariation(double DeltaTime)
 			VaryArmNow[Side] += (VaryArmGoal[Side] - VaryArmNow[Side]) * Follow;
 		}
 	}
+	// Audit 10 (life.arm_swing): while a foot is in the air, the arm on its side has less of the balance pose and the other more.
+	// Not while a user holds either arm over the pose (a palm on a struck place, a guard, a catch), nor while a hand holds the body.
+	static const ESandboxLimb SwingArms[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
+	const bool bArmsFree = LimbClaims.Holder(SwingArms[0]) == ESandboxLimbUser::None && LimbClaims.Holder(SwingArms[1]) == ESandboxLimbUser::None &&
+		Holds.IsEmpty() && !FallRun.bActive;
+	const double Swung = Tuning.Life.ArmSwing > 0.0 && Swing.bActive && State == ESandboxBodyState::Stagger && bArmsFree ? Tuning.Life.ArmSwing : 0.0;
+	const double SwingFollow = Tuning.Life.ArmSwingInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Tuning.Life.ArmSwingInS) : 1.0;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const double Goal = Swung > 0.0 ? (Side == Swing.Side ? 1.0 - Swung : 1.0 + Swung) : 1.0;
+		if (ArmSwingNow[Side] != Goal)
+		{
+			ArmSwingNow[Side] += (Goal - ArmSwingNow[Side]) * SwingFollow;
+			if (FMath::Abs(Goal - ArmSwingNow[Side]) < 1.0e-4)
+			{
+				ArmSwingNow[Side] = Goal;
+			}
+		}
+	}
+	const double Apart = FMath::Abs(ArmSwingNow[0] - ArmSwingNow[1]);
+	BehaviourView.ArmSwingMax = FMath::Max(BehaviourView.ArmSwingMax, Apart);
+	BehaviourView.ArmSwingS += Apart >= 0.1 ? DeltaTime : 0.0;
 }
 
-void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns) const
+void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing) const
 {
-	if (VaryArmNow[0] == 1.0 && VaryArmNow[1] == 1.0)
+	const double Scales[2] = { VaryArmNow[0] * (bWithSwing ? ArmSwingNow[0] : 1.0), VaryArmNow[1] * (bWithSwing ? ArmSwingNow[1] : 1.0) };
+	if (Scales[0] == 1.0 && Scales[1] == 1.0)
 	{
 		return;
 	}
@@ -5397,7 +5421,7 @@ void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns) con
 		{
 			continue;
 		}
-		const double Scale = Name.EndsWith(TEXT("_l")) ? VaryArmNow[0] : Name.EndsWith(TEXT("_r")) ? VaryArmNow[1] : 1.0;
+		const double Scale = Name.EndsWith(TEXT("_l")) ? Scales[0] : Name.EndsWith(TEXT("_r")) ? Scales[1] : 1.0;
 		if (Scale == 1.0)
 		{
 			continue;
