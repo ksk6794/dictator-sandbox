@@ -7088,6 +7088,44 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
 	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
 	ClipHold.Rate = Ease < 1.0 || bHeldDown || bThrough || bPushing ? 0.0 : OwnRate * HoldPace;
+	// Audit 10 (life.rise_pace): no faster than a man of his age comes up: by how fast the clip's pelvis rises and its feet move.
+	if (Tuning.Life.RisePace > 0.5 && ClipHold.Rate > 0.0)
+	{
+		// Fixed: the stretch of the clip its speed is read over.
+		constexpr double AheadS = 0.05;
+		const double FromS = ClipHold.TimeS;
+		const double ToS = FMath::Min(FromS + AheadS, FMath::Min(Limits.EndS, Clip->GetLengthS()));
+		if (ToS > FromS + KINDA_SMALL_NUMBER)
+		{
+			const double RiseCmPerS = FMath::Max((Clip->PelvisAt(ToS).GetLocation().Z - Clip->PelvisAt(FromS).GetLocation().Z) / (ToS - FromS), 0.0);
+			double FootCmPerS = 0.0;
+			for (const FName Foot : { Tuning.Rig.FootLeft, Tuning.Rig.FootRight })
+			{
+				FTransform From;
+				FTransform To;
+				if (Clip->BodyAt(Foot, FromS, From) && Clip->BodyAt(Foot, ToS, To))
+				{
+					FootCmPerS = FMath::Max(FootCmPerS, FVector::Dist(From.GetLocation(), To.GetLocation()) / (ToS - FromS));
+				}
+			}
+			double Scale = 1.0;
+			if (Tuning.Life.RisePaceRiseMps > 0.0 && RiseCmPerS * ClipHold.Rate > Tuning.Life.RisePaceRiseMps * 100.0)
+			{
+				Scale = Tuning.Life.RisePaceRiseMps * 100.0 / (RiseCmPerS * ClipHold.Rate);
+			}
+			if (Tuning.Life.RisePaceFootMps > 0.0 && FootCmPerS * ClipHold.Rate * Scale > Tuning.Life.RisePaceFootMps * 100.0)
+			{
+				Scale = Tuning.Life.RisePaceFootMps * 100.0 / (FootCmPerS * ClipHold.Rate);
+			}
+			Scale = FMath::Max(Scale, Tuning.Life.RisePaceMin);
+			if (Scale < 1.0)
+			{
+				ClipHold.Rate *= Scale;
+				BehaviourView.RisePaceS += DeltaTime;
+				BehaviourView.RisePaceLeast = FMath::Min(BehaviourView.RisePaceLeast, Scale);
+			}
+		}
+	}
 	// Audit 10 (life.rise_hit): struck, the rise stops where it is for a moment and goes on.
 	if (RiseHitS >= 0.0)
 	{

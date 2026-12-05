@@ -174,6 +174,9 @@ struct FSandboxBehaviourView
 	/** Audit 10 (life.regroup_soon): how many regrouping steps were asked for sooner than balance.regroup_wait_s. */
 	int32 RegroupsSoon = 0;
 	/** Audit 10 (life.rise_hit): how many hits stopped a rising body, and for how long its clip was held or slowed by them. */
+	/** Audit 10 (life.rise_pace): for how long a get-up's clip was slowed to a man's pace, and the least share of its pace it ran at. */
+	double RisePaceS = 0.0;
+	double RisePaceLeast = 1.0;
 	int32 RiseHits = 0;
 	double RiseHitHeldS = 0.0;
 	/** Audit 10 (life.arm_swing): the largest difference between the two arms' factors, and for how long they differed by 0.1 or more. */

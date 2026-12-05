@@ -15069,3 +15069,31 @@ the hold in 9 of them, for 0.01 to 0.58 s (the pulls move the body off its stand
 
 Not done: a hand to a held arm or leg (it needs a reach across the body the palm's placement does not make); the hand in
 the first second of a press (the press takes a second to reach 40 N here, and the body staggers before the delay is over).
+
+## Audit 10, fix 15: the rise at a man's pace (`life.rise_pace`), built and left at 0 (5 December 2026, 03:16 to 03:25)
+
+Decision 355, theme T9, the reader of the get-ups' second finding: "at 6.50 it kneels upright on both knees; at 6.75 both
+knees are 15 to 20 cm in the air and both boots stand on their toe tips about 30 cm further forward; at 7.00 a crouch on
+both feet; at 7.50 it is upright", where a man of 70 takes 1.5 to 3 s. The clip already runs at half its pace
+(`getup.rate` 0.5).
+
+Built: a limit on the clip's pace by how fast its pelvis rises and its feet move. `getup_laid_back`, the pelvis's height
+every half second (`Saved\Recon\a10\f15`): without the switch 57 cm at 6.5 s and 82 cm at 7.0 s, standing at 8.4 s; with
+0.3 and 0.5 m/s 53 cm at 7.0 s and 84 cm at 8.0 s, standing at 9.4 s; with the files' 0.2 and 0.35 m/s 52 cm at 8.0 s,
+84 cm at 9.5 s, standing at 10.8 s (the clip slowed for 5.1 s, to 0.31 of its pace at the least).
+
+**The film** (`Saved\Films\a10_f15_rise\pair.mp4`): the rise reads as an effort and no longer as a spring; but the
+crouch on the toes with the knees off the floor, which was one picture, is three (8.5 to 9.0 s), and a body held there
+reads as carried.
+
+**The stand on three seeds** with the switch (`a10_f15_on`) beside `a10_f11`'s: 147 of 150 for 148, 146 at the first
+attempt in both; from the first attempt to standing a median of 9.5, 9.5 and 10.1 s for 6.4, 6.4 and 7.7 s; the world's
+springs' mean share of the body's weight while getting up 0.86, 0.93 and 0.81 for 0.82, 0.90 and 0.78. More authority, for
+longer: marked apart.
+
+**The suite** with the switch: 22 failures besides the known one, 17 of them a run that ends while the body, standing,
+still makes its regrouping step (`getup_back`, `getup_phase_crouch_hit`, `getup_phase_rise_hit`, `life_rise_hit`,
+`protect_hit_rising_head`, `protect_hit_rising_legs`, `protect_hit_rising_trunk` and others: their `duration_s` is today's
+get-up's), and five whose hand or command comes at a moment timed for a stage of the rise (`command_get_up_still`,
+`command_give_hand_risen_refused`, `command_give_hand_rising`, `getup_pull_arm_in_sit`, `getup_pull_arm_yield_sit`). None
+was re-timed. With the switch at 0 every hash is `a10_f14`'s.

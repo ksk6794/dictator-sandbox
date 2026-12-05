@@ -2178,6 +2178,15 @@ struct FSandboxLifeTuning
 	 * the leg is the one in the air if a step was under way, or else chosen by the run's chance. Let go over fall_step_out_s as
 	 * the body lies, or for a cover or a hold.
 	 */
+	/**
+	 * The rise at a man's pace (theme T9 of the audit: from an upright kneel both feet are under the body a quarter second later
+	 * and it stands in a second). rise_pace 1: the get-up's clip runs no faster than lets its pelvis rise at rise_pace_rise_mps and
+	 * its feet move at rise_pace_foot_mps (0: no limit of that kind), and never slower than rise_pace_min of its pace.
+	 */
+	double RisePace = 0.0;
+	double RisePaceRiseMps = 0.0;
+	double RisePaceFootMps = 0.0;
+	double RisePaceMin = 0.0;
 	double FallStep = 0.0;
 	double FallStepInS = 0.0;
 	double FallStepOutS = 0.0;

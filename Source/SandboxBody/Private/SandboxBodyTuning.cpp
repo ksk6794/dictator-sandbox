@@ -241,6 +241,10 @@ namespace
 		Visitor(FString(TEXT("life.fall_step")), Tuning.Life.FallStep);
 		Visitor(FString(TEXT("life.fall_step_in_s")), Tuning.Life.FallStepInS);
 		Visitor(FString(TEXT("life.fall_step_out_s")), Tuning.Life.FallStepOutS);
+		Visitor(FString(TEXT("life.rise_pace")), Tuning.Life.RisePace);
+		Visitor(FString(TEXT("life.rise_pace_rise_mps")), Tuning.Life.RisePaceRiseMps);
+		Visitor(FString(TEXT("life.rise_pace_foot_mps")), Tuning.Life.RisePaceFootMps);
+		Visitor(FString(TEXT("life.rise_pace_min")), Tuning.Life.RisePaceMin);
 		Visitor(FString(TEXT("life.rise_hit")), Tuning.Life.RiseHit);
 		Visitor(FString(TEXT("life.rise_hit_from_ns")), Tuning.Life.RiseHitFromNs);
 		Visitor(FString(TEXT("life.rise_hit_pause_s")), Tuning.Life.RiseHitPauseS);
@@ -1482,6 +1486,17 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (!CheckRange(Life.HoldHand, 1.0, TEXT("life"), TEXT("hold_hand"), OutError) || !CheckRange(Life.HoldHandDelayS, 60.0, TEXT("life"), TEXT("hold_hand_delay_s"), OutError) ||
 		!CheckRange(Life.HoldHandS, 60.0, TEXT("life"), TEXT("hold_hand_s"), OutError))
 	{
+		return false;
+	}
+	if (!CheckRange(Life.RisePace, 1.0, TEXT("life"), TEXT("rise_pace"), OutError) || !CheckRange(Life.RisePaceRiseMps, 10.0, TEXT("life"), TEXT("rise_pace_rise_mps"), OutError) ||
+		!CheckRange(Life.RisePaceFootMps, 10.0, TEXT("life"), TEXT("rise_pace_foot_mps"), OutError) || !CheckRange(Life.RisePaceMin, 1.0, TEXT("life"), TEXT("rise_pace_min"), OutError))
+	{
+		return false;
+	}
+	// (Under a tenth of its pace the get-up counts its clip as paused, and gives up after getup.stall_s.)
+	if (Life.RisePace > 0.5 && Life.RisePaceMin < 0.15)
+	{
+		OutError = TEXT("life.rise_pace needs rise_pace_min of 0.15 or more");
 		return false;
 	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))

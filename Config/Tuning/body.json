@@ -308,7 +308,11 @@
     "fall_step_out_s": 0.5,
     "hold_hand": 1,
     "hold_hand_delay_s": 0.6,
-    "hold_hand_s": 2.5
+    "hold_hand_s": 2.5,
+    "rise_pace": 0,
+    "rise_pace_rise_mps": 0.2,
+    "rise_pace_foot_mps": 0.35,
+    "rise_pace_min": 0.3
   },
   "fall": {
     "aim": 0,
