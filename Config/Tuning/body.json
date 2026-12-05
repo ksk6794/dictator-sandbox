@@ -277,7 +277,14 @@
     "cover_tire": 1,
     "cover_tire_after_s": 2.0,
     "cover_tire_in_s": 1.5,
-    "cover_tire_share": 0.85
+    "cover_tire_share": 0.85,
+    "lie_rest": 1,
+    "lie_rest_after_s": 1.8,
+    "lie_rest_blend_s": 1.0,
+    "lie_rest_hold_s": 0.8,
+    "lie_rest_legs_nm_per_rad": 80,
+    "lie_rest_arms_nm_per_rad": 3,
+    "lie_rest_damping_s": 0.3
   },
   "fall": {
     "aim": 0,

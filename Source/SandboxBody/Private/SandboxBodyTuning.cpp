@@ -226,6 +226,13 @@ namespace
 		Visitor(FString(TEXT("life.cover_tire_after_s")), Tuning.Life.CoverTireAfterS);
 		Visitor(FString(TEXT("life.cover_tire_in_s")), Tuning.Life.CoverTireInS);
 		Visitor(FString(TEXT("life.cover_tire_share")), Tuning.Life.CoverTireShare);
+		Visitor(FString(TEXT("life.lie_rest")), Tuning.Life.LieRest);
+		Visitor(FString(TEXT("life.lie_rest_after_s")), Tuning.Life.LieRestAfterS);
+		Visitor(FString(TEXT("life.lie_rest_blend_s")), Tuning.Life.LieRestBlendS);
+		Visitor(FString(TEXT("life.lie_rest_hold_s")), Tuning.Life.LieRestHoldS);
+		Visitor(FString(TEXT("life.lie_rest_legs_nm_per_rad")), Tuning.Life.LieRestLegsNmPerRad);
+		Visitor(FString(TEXT("life.lie_rest_arms_nm_per_rad")), Tuning.Life.LieRestArmsNmPerRad);
+		Visitor(FString(TEXT("life.lie_rest_damping_s")), Tuning.Life.LieRestDampingS);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
@@ -706,6 +713,7 @@ namespace
 		Pose(TEXT("breath_sit"), Tuning.Poses.BreathSit);
 		Pose(TEXT("breath_stand"), Tuning.Poses.BreathStand);
 		Pose(TEXT("stoop"), Tuning.Poses.Stoop);
+		Pose(TEXT("lie_back"), Tuning.Poses.LieBack);
 		Visitor(FString(TEXT("poses.fingers.weight")), Tuning.Poses.Fingers.Weight);
 		Visitor(FString(TEXT("poses.fingers.blend_s")), Tuning.Poses.Fingers.BlendS);
 		const auto Fingers = [&Visitor](const TCHAR* Name, auto& Values)
@@ -1389,6 +1397,19 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
+	if (!CheckRange(Life.LieRest, 1.0, TEXT("life"), TEXT("lie_rest"), OutError) || !CheckRange(Life.LieRestAfterS, 600.0, TEXT("life"), TEXT("lie_rest_after_s"), OutError) ||
+		!CheckRange(Life.LieRestBlendS, 60.0, TEXT("life"), TEXT("lie_rest_blend_s"), OutError) || !CheckRange(Life.LieRestHoldS, 600.0, TEXT("life"), TEXT("lie_rest_hold_s"), OutError) ||
+		!CheckRange(Life.LieRestLegsNmPerRad, 5000.0, TEXT("life"), TEXT("lie_rest_legs_nm_per_rad"), OutError) ||
+		!CheckRange(Life.LieRestArmsNmPerRad, 5000.0, TEXT("life"), TEXT("lie_rest_arms_nm_per_rad"), OutError) ||
+		!CheckRange(Life.LieRestDampingS, 10.0, TEXT("life"), TEXT("lie_rest_damping_s"), OutError))
+	{
+		return false;
+	}
+	if (Life.LieRest > 0.5 && Life.LieRestBlendS < 0.05)
+	{
+		OutError = TEXT("life.lie_rest needs lie_rest_blend_s of 0.05 s or more (the pose and its muscles come in over it)");
+		return false;
+	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))
 	{
 		return false;
@@ -2018,7 +2039,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit },
-		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop } };
+		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop }, { TEXT("lie_back"), &Poses.LieBack } };
 	for (const TPair<const TCHAR*, const FSandboxPose*>& Entry : PoseList)
 	{
 		for (int32 Index = 0; Index < SandboxPoseJointCount; ++Index)

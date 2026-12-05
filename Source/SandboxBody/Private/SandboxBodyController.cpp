@@ -460,6 +460,12 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	bHoldLookAtHand = false;
 	CoverSinceS = -1.0;
 	CoverTireNow = 0.0;
+	bLieRestPose = false;
+	bLieRestMirror = false;
+	LieRestSinceS = -1.0;
+	LieFreeSinceS = -1.0;
+	LieRestShare = 0.0;
+	LieRestDraws = 0;
 	VaryFlinchNow = VaryDelayNow = VaryHoldNow = 1.0;
 	VaryArmGoal[0] = VaryArmGoal[1] = VaryArmNow[0] = VaryArmNow[1] = 1.0;
 	bVaryDrawn = false;
@@ -570,6 +576,19 @@ void USandboxBodyController::ApplyPose()
 		if (State == ESandboxBodyState::Falling && FallRun.bCurl && FallRun.bActive && Tuning.FallAim.Curl > 0.5)
 		{
 			Pose = &Tuning.Poses.FallCurl;
+		}
+		// Audit 10 (life.lie_rest): a body that has lain a while has settled, by the way it lies; a get-up rises from that pose.
+		if (bLieRestPose && (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
+		{
+			if (bLieRestMirror)
+			{
+				Mirror = FSandboxPoseTuning::Mirrored(Tuning.Poses.LieBack);
+				Pose = &Mirror;
+			}
+			else
+			{
+				Pose = &Tuning.Poses.LieBack;
+			}
 		}
 		// R10 (behaviour.stay_down, behaviour.protect): down and covering, the struck place's protective pose; staying down afraid, the head's.
 		if (bProtectPose)
@@ -5263,6 +5282,64 @@ void USandboxBodyController::UpdateStir(double DeltaTime)
 	const FSandboxBehaviourTuning& Breath = Tuning.Behaviour;
 	const double RatePerMin = Breath.BreathRestPerMin + (Breath.BreathEffortPerMin - Breath.BreathRestPerMin) * StirShow;
 	StirBreathPhase = FMath::Fmod(StirBreathPhase + UE_DOUBLE_TWO_PI * RatePerMin / 60.0 * DeltaTime, UE_DOUBLE_TWO_PI);
+}
+
+void USandboxBodyController::UpdateLieRest(double DeltaTime)
+{
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	const bool bLying = State == ESandboxBodyState::Lying;
+	const bool bFree = !bProtectPose && ProtectShare <= 0.0 && !bHeldUp && Holds.IsEmpty() && !Offer.bActive;
+	// Free of them for lie_rest_after_s: a body whose cover was just let go gets up first, if it may.
+	LieFreeSinceS = !bLying || !bFree ? -1.0 : LieFreeSinceS < 0.0 ? ElapsedS : LieFreeSinceS;
+	if (Life.LieRest > 0.5 && bLying && bFree && !bLieRestPose && ElapsedS - LieFreeSinceS >= Life.LieRestAfterS)
+	{
+		// On its back: by where the trunk's front points, not by the way it fell (a body rolls). Fixed: within about 37 degrees of
+		// straight up.
+		constexpr double FlatZ = 0.6;
+		const FVector Front = TrunkForward();
+		if (Front.Z >= FlatZ)
+		{
+			LieRestWay = EFallWay::Back;
+			bLieRestMirror = IdleDraw(FSandboxChance::EPurpose::LieRest, LieRestDraws) >= 0.5;
+			bLieRestPose = true;
+			LieRestSinceS = ElapsedS;
+			++BehaviourView.LieRests;
+			BehaviourView.LieRestWay = TEXT("back");
+			BehaviourView.bLieRestMirrored = bLieRestMirror;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the lying body settles%s"), ElapsedS, bLieRestMirror ? TEXT(" (mirrored)") : TEXT(""));
+			PoseBlendOverrideS = Life.LieRestBlendS;
+			ApplyPose();
+			PoseBlendOverrideS = -1.0;
+		}
+	}
+	else if (bLieRestPose && bLying && !bFree)
+	{
+		// A cover, a hold, a hand offered: each has its own pose; the fall's is under them again.
+		bLieRestPose = false;
+		if (!bProtectPose)
+		{
+			PoseBlendOverrideS = Life.LieRestBlendS;
+			ApplyPose();
+			PoseBlendOverrideS = -1.0;
+		}
+	}
+	else if (bLieRestPose && !bLying && State != ESandboxBodyState::GetUp)
+	{
+		bLieRestPose = false;
+	}
+	// Its muscles: up while the limbs are brought there and for lie_rest_hold_s, then the lying body's own again. Only while it lies.
+	const double Goal = bLieRestPose && bLying && ElapsedS - LieRestSinceS < Life.LieRestBlendS + Life.LieRestHoldS ? 1.0 : 0.0;
+	if (!bLying)
+	{
+		LieRestShare = 0.0;
+	}
+	else if (LieRestShare != Goal)
+	{
+		const double Step = Life.LieRestBlendS > 0.0 ? DeltaTime / Life.LieRestBlendS : 1.0;
+		LieRestShare = Goal > LieRestShare ? FMath::Min(LieRestShare + Step, 1.0) : FMath::Max(LieRestShare - Step, 0.0);
+		PushTuningToControls();
+	}
+	BehaviourView.bLieSettlingNow = LieRestShare > 0.0;
 }
 
 void USandboxBodyController::DrawVariation()
@@ -14184,6 +14261,13 @@ void USandboxBodyController::PushTuningToControls()
 				Group.DampingS = FMath::Lerp(Group.DampingS, Behaviour.ProtectDampingS, Share);
 			}
 		}
+		// Audit 10 (life.lie_rest): a lying body that settles brings its legs and arms to the rest pose with muscles of its own, in by its share.
+		if (LieRestShare > 0.0 && State == ESandboxBodyState::Lying && (Muscle.Group == ESandboxMuscleGroup::Legs || Muscle.Group == ESandboxMuscleGroup::Arms))
+		{
+			const double Wanted = Muscle.Group == ESandboxMuscleGroup::Legs ? Tuning.Life.LieRestLegsNmPerRad : Tuning.Life.LieRestArmsNmPerRad;
+			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, LieRestShare);
+			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.LieRestDampingS, LieRestShare);
+		}
 		// R10, step 8's rest: the arm of a hand offered (its shoulder, elbow and wrist) is lifted by muscles of its own, in by its share.
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
@@ -14807,6 +14891,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateHeadLevel(DeltaTime);
 	UpdateIdleLife(DeltaTime);
 	UpdateVariation(DeltaTime);
+	UpdateLieRest(DeltaTime);
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
 	UpdateStumble();

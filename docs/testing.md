@@ -14845,3 +14845,26 @@ first at 10 m/s with the head at 5.6 m/s and up to 50 J gained. None of them ben
 is not behind a switch: a step that fails before the fall and a fold at the hips and knees while going down, R3's and R4's work.
 
 The film: `Saved\Films\a10_f6_cover\pair.mp4`.
+
+## Audit 10, fix 7: a body on its back settles (`life.lie_rest`) (5 December 2026, 00:47 to 01:07)
+
+Decision 347, themes T1 (lying) and T4. First built for three ways of lying (back, front, side, told from where the trunk's
+front and the line of the hips point). On the back it reads at once: 1.8 s after it lay down one leg slides out straight, the
+other knee stays up, the arms come down beside the body. On the front the pose raised the hips (thighs bent 40 degrees
+against the floor) or the straight legs (15 degrees), and kept as the fall's with lower shins it changed little; on a side
+little. With all three on, the suite had 110 changed hashes and nine failures: five scenarios whose get-up came a second
+later (the body settled after its cover was let go, and a get-up waits for 1.5 s of stillness) and ended the run in their
+regrouping step; `breath_front_hit`, where the palms' placing on a prone body that had settled turned the left upper arm's
+target 164.7 degrees in one frame (the limit is 110; the audit's finding T16, the arm's placement flipping, in a new place);
+`breath_lying_front` (a still stretch of 1.36 s for at most 1); `fall_hurt_wall_back` (an edge).
+
+Kept: the back alone, and only after the body has been free of a cover, a hold and an offered hand for the whole 1.8 s, so a
+body whose cover was let go gets up first as before. The suite: 310 hashes those of `a10_f6`, 34 changed (each a body that
+lies on its back 1.8 s or more; 17 of them get up afterwards, from the settled pose), 343 of 344. Under the label
+`a10_f7b`: the stand on three seeds 148 of 150 with 147 at the first attempt, the knockdowns 8 of 8 (the slowest to rest
+2.03 s: the settling is not counted as the fall's unrest, as the breath is not).
+
+The films: `Saved\Films\a10_f7_back\pair.mp4` (a blow of 200 N*s, lying to 10 s) and `Saved\Films\a10_f7_getup\pair.mp4`
+(`command_get_up_still`: told to get up at 5 s, it rises from the settled pose, and by another way than before: over the side
+onto a hand and a knee). Not done: the prone and the side-lying body, a hand that goes to the struck chest, a look for the
+striker, a roll onto the side.

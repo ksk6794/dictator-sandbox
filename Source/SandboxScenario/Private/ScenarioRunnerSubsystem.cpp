@@ -1396,7 +1396,11 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			}
 			FSandboxBodyProbe::MassWeightedSpeeds(TrunkAndLegs, RestSpeedMps, RestAngularRadS);
 		}
-		if (FallingStartFrame >= 0 && !bBreathAlone && (RestSpeedMps > RestRmsSpeedMps || RestAngularRadS > RestRmsAngularSpeedRadS))
+		// Audit 10 (life.lie_rest): nor is the settling of a body that has lain a while (it begins life.lie_rest_after_s after the body
+		// lay down, with nothing from outside for a second): the fall's rest is read before it.
+		const bool bSettlingAlone = Controller && Controller->GetBehaviourView().bLieSettlingNow &&
+			(LastOutsideFrame < 0 || (FrameIndex - LastOutsideFrame) * FixedDt >= BreathAloneAfterS);
+		if (FallingStartFrame >= 0 && !bBreathAlone && !bSettlingAlone && (RestSpeedMps > RestRmsSpeedMps || RestAngularRadS > RestRmsAngularSpeedRadS))
 		{
 			LastUnrestFrame = FrameIndex;
 		}
@@ -3467,6 +3471,9 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("command_looks"), Behaviour.CommandLooks);
 			BehaviourJson->SetNumberField(TEXT("cover_tire_max"), Behaviour.CoverTireMax);
 			BehaviourJson->SetNumberField(TEXT("cover_tired_s"), Behaviour.CoverTiredS);
+			BehaviourJson->SetNumberField(TEXT("lie_rests"), Behaviour.LieRests);
+			BehaviourJson->SetStringField(TEXT("lie_rest_way"), Behaviour.LieRestWay);
+			BehaviourJson->SetBoolField(TEXT("lie_rest_mirrored"), Behaviour.bLieRestMirrored);
 			BehaviourJson->SetNumberField(TEXT("variations"), Behaviour.Variations);
 			BehaviourJson->SetNumberField(TEXT("vary_flinch"), Behaviour.VaryFlinch);
 			BehaviourJson->SetNumberField(TEXT("vary_arm_left"), Behaviour.VaryArmLeft);

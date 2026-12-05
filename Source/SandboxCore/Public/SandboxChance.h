@@ -43,6 +43,11 @@ public:
 		 * hold. With seed 0 nothing varies (every factor is 1).
 		 */
 		Vary,
+		/**
+		 * Audit 10 (life.lie_rest): which way round a lying body settles (the pose as written or its mirror image). With seed 0 the
+		 * body's controller gives a fixed sequence, as for IdleLook.
+		 */
+		LieRest,
 		Count
 	};
 

@@ -162,6 +162,12 @@ struct FSandboxBehaviourView
 	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
 	double CoverTireMax = 0.0;
 	double CoverTiredS = 0.0;
+	/** Audit 10 (life.lie_rest): the rest poses taken, and the last one's way of lying (back, front, left, right) and whether mirrored. */
+	int32 LieRests = 0;
+	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
+	bool bLieSettlingNow = false;
+	FString LieRestWay;
+	bool bLieRestMirrored = false;
 	int32 Variations = 0;
 	double VaryFlinch = 1.0;
 	double VaryArmLeft = 1.0;
@@ -1331,6 +1337,21 @@ private:
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
 	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'.
 	 */
+	/**
+	 * Audit 10 (life.lie_rest): whether the body lies in a rest pose, of which way of lying and whether as its mirror image; since
+	 * when; its muscles' share, 0 to 1; the draws made.
+	 */
+	bool bLieRestPose = false;
+	/** The way it lies, in the fall's ways (declared here ahead of its list below; the first, back, until it is told). */
+	enum class EFallWay : uint8;
+	EFallWay LieRestWay{};
+	bool bLieRestMirror = false;
+	double LieRestSinceS = -1.0;
+	double LieRestShare = 0.0;
+	/** Since when nothing has held the body from settling (no cover, no hold, no hand offered); -1 while something does. */
+	double LieFreeSinceS = -1.0;
+	int32 LieRestDraws = 0;
+	void UpdateLieRest(double DeltaTime);
 	/** Audit 10 (life.cover_tire): since when the body has covered itself without a break (-1: it does not), and how tired the cover is, 0 to 1. */
 	double CoverSinceS = -1.0;
 	double CoverTireNow = 0.0;

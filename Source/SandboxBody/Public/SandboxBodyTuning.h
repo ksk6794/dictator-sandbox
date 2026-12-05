@@ -1232,6 +1232,11 @@ struct FSandboxPoseTuning
 	/** Audit 10 (life.stir): how a body that was just struck, fell or got up stands at the full stir: the trunk and the head a little bent. */
 	FSandboxPose Stoop;
 	/**
+	 * Audit 10 (life.lie_rest): how a body that has lain a while on its back settles: one leg nearly straight, the other knee up, the
+	 * arms let down. Also used as its mirror image, by the run's chance.
+	 */
+	FSandboxPose LieBack;
+	/**
 	 * The clip whose motion a standing body carries on top of its stance: breathing, the shoulders, a slow sway
 	 * (FSandboxIdleMotion; "poses.idle.animation", an asset path, empty for none). Read when the body starts; a
 	 * change while it runs is not followed.
@@ -2081,6 +2086,23 @@ struct FSandboxLifeTuning
 	double CoverTireAfterS = 0.0;
 	double CoverTireInS = 0.0;
 	double CoverTireShare = 0.0;
+	/**
+	 * A lying body settles (themes T1 and T4 of the audit: every fall onto the back ended in one pose, both knees up side by side,
+	 * and stayed in it). lie_rest 1: a body that lies on its back (told from where the trunk's front points, not from the way it
+	 * fell) and has had no cover, no hold and no hand offered for lie_rest_after_s takes the rest pose poses.lie_back over
+	 * lie_rest_blend_s; the legs' and the arms' muscles go to lie_rest_legs_nm_per_rad and lie_rest_arms_nm_per_rad (damping
+	 * lie_rest_damping_s) to bring the limbs there and back to the lying body's own after lie_rest_hold_s. It settles as the pose is
+	 * written or as its mirror image, by the run's chance. A get-up begun later rises from that pose. With lie_rest_after_s longer
+	 * than getup.rest_s a body that gets up at its first chance never settles. On its front or a side it lies as it fell (tried:
+	 * the prone pose raised the hips or the legs, and the palms' placing after it turned an arm's target 165 degrees in a frame).
+	 */
+	double LieRest = 0.0;
+	double LieRestAfterS = 0.0;
+	double LieRestBlendS = 0.0;
+	double LieRestHoldS = 0.0;
+	double LieRestLegsNmPerRad = 0.0;
+	double LieRestArmsNmPerRad = 0.0;
+	double LieRestDampingS = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */
