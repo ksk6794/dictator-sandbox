@@ -13178,6 +13178,23 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   strands (4038 added in front, 3960 at the temples, 502 taken out in front of the lines). Open and said with the sheets:
   in three quarters the corner at the part still shows a fan of strands with skin between them. `Tools\frame-budget.ps1`:
   7.30, 7.94 and 6.95 ms. The suite 357 of 358 with every hash of `r4_stumble_led`. The hair's five steps are done.
+- **The list under delegation, item 6: the brows** (5 December 2026, closed at 22:02; decisions 401 and 402). A tool for a
+  region of the face beside the photos, laid by the pupils on one scale: `Saved\Tools\likeness\h6_region.py <out> <region>
+  <tag>...` (brows, eyes, mid, low, face, forehead; the three photos with a fitted camera, `--p5` the second front photo
+  beside the front film), films by `h6_films.py` (the four photos' cameras, the left profile, a level front), trials of a
+  groom's styling and colour by `h6_variants.ps1 -File <list.json>`. Read in the pupils' frame on the two front photos:
+  the brows 0.17 of the pupils' distance thick with the lower edge at 0.13 over the pupils' line, ours 0.11 and 0.21, the
+  upper edges alike at 0.32. The list's "darker than the photos'" was held to a measure before it was acted on
+  (`h6_browtone.py`: the mean of the darkest third of each brow's box over the median of a box of the forehead): the
+  front photo 0.13 and 0.13, the second front photo 0.13 and 0.10, three quarters 0.52, from above 0.25 and 0.37; ours
+  0.25 and 0.24, the same, 0.31, 0.66 and 0.54. Only the photo in three quarters has lighter brows than ours; the others
+  are lit from above and their brows lie in the brow ridge's shadow. The colour is left as decision 296 set it. Trials:
+  the shape (the roots down by 0.2 to 1.0 cm along the brow for 0.1 to 0.5, the band 0.5 for 0.42, the copies 0.2 cm
+  off for 0.13, the length 0.85 for 0.7, the spread 16 degrees for 10) with 3 copies a strand, with 2.2, and the first
+  with a lighter colour (melanin 0.38, white 0.3: 0.35 in three quarters and paler than every other photo). Taken: 2.2
+  copies, 1828 strands for 2066. The film of the committed state equals the trial's (a mean difference of 0.04 to 0.07 of
+  255). `Tools\frame-budget.ps1`: 7.34, 7.93 and 6.98 ms. The suite 357 of 358 with every hash of `r4_stumble_led`.
+  Sheets for the owner: `Saved\Films\likeness_l2\keep\402_brows_*.jpg`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
