@@ -13155,6 +13155,29 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   the front the top is darker and denser than the front photo's; from the left it reads as a dark band over the white
   temple. `Tools\frame-budget.ps1`: 7.27, 7.85 and 6.90 ms. The suite 357 of 358 with every hash of `r4_stumble_led`.
   Left of the hair by the list: the front line.
+- **The hair after four photos, step 5: the front line and the temples** (5 December 2026, closed at 21:50; decision 400).
+  Measured on the photos as the part was: lines of the scalp at x 0, 1.5, 3.5 and 5.5 cm on both sides drawn on the film
+  from above and on the photo (`h5_project.py`), and, for the temple, level lines of the left side of the head at 166,
+  164, 162, 160 and 158 cm with a mark every 2 cm from front to back, on the film and the photo in three quarters
+  (`Saved\Tools\likeness\h5_levels.py`). The photo's band on the top ends in front as an edge: at y 5.3 in the middle
+  with thin hair to 6.3, 4.4 to 5 at 3.5 to 4.5 cm from the middle, 4.2 at 5.5 and 3 at the part; the temple's hair is
+  dense up to its front edge at y 3.2 (165.5 cm), 4.5 (164), 5.6 (162) and 5.8 (160). The groom's roots, counted by
+  height and by centimetre from front to back, thin out over 2 to 3 cm before they end: at 164 cm 36, 103, 200, 255
+  and 290 roots in the five centimetres behind y 7, so that the temple read dense only 1.5 to 2.5 cm behind the photo's
+  edge, and the thin ones in front lay as single pale strands on the corner's bare skin. `Tools\python\hair_style.py`
+  got `temple_fill` (the spec's `temple`: new roots on the sides between a line by the height and the last distance
+  behind it, up to the density of the sides' hair as styled, thickening included; laid and cut at the hairline as the
+  sides' strands; its own seed, after the thickening) and `hairline_clear` (`clear_cm` in `front` or `temple`: no strand
+  whose root is further than that in front of the line); the committed specs of the hair and the brows gave the same
+  `styled.sgs` to the bit with the code. Five trials: the front line at the photo's place and 0.4 cm in front of it with
+  a steeper rise of the density (little to see: the line was not what differed most); with the temples filled and the
+  roots in front cleared, the density rising over 1 cm (the corner tighter, the edge blurred); the temple's line 0.5 cm
+  further back; and the first of the two with the density 0.4 at the front line and 0.6 at the temple's, whole 0.4 to
+  1 cm behind: an edge. The owner was shown the last (from above and the left before and after; the four photos'
+  cameras as photo, before, after) and took it: "Бери". The committed spec gives the trial's strands to the bit: 96405
+  strands (4038 added in front, 3960 at the temples, 502 taken out in front of the lines). Open and said with the sheets:
+  in three quarters the corner at the part still shows a fan of strands with skin between them. `Tools\frame-budget.ps1`:
+  7.30, 7.94 and 6.95 ms. The suite 357 of 358 with every hash of `r4_stumble_led`. The hair's five steps are done.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

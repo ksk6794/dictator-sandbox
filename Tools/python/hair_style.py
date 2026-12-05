@@ -7,7 +7,9 @@ and the back, and with "tone", a tone for each strand by where its root is, writ
 with the flow's "back", the top's hair behind the part turned down as the skin turns from facing up (decision 300); with
 the length's "floor_cm", a least length for the strands over the nape (decision 301); with the flow's "sides", the sides' hair
 swept back, and with the edge's "nape", a raised and thinned line over the neck (decision 396); with the length's "top_share",
-the top's own share of a strand's length, and the tone's "top", a tone of its own for the top's hair (decision 399).
+the top's own share of a strand's length, and the tone's "top", a tone of its own for the top's hair (decision 399); with
+"temple", the temples' hair brought forward to a line, and with "clear_cm" in "front" or "temple", no root in front of the
+line (decision 400).
 Plain Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
@@ -385,6 +387,75 @@ def front_fill(scalp, positions, corners, roots, all_roots, fill_spec, front, rn
     return new_roots, donor, {"added": int(len(new_roots)), "reference_per_cm2": round(reference, 1), "by_distance": by_cm}
 
 
+def temple_fill(scalp, positions, corners, roots, all_roots, temple, rng):
+    """The hair of the temples brought forward to a line (the spec's "temple"): new roots on the sides of the head, from
+    min_abs_x_cm out from the middle, between a front line (its y by the height, level_z and line_y_cm, flat beyond) and
+    the last of behind_cm behind it. The density wanted is that of the sides' hair as it is styled (the median round the
+    roots of the reference: the sides between reference_z and reference_y) times a share by the distance behind the line
+    (behind_cm, share), none of it at from_z or lower and all of it from whole_z up, and roots are added where the roots
+    there (the groom's, the fill's, the thickening's) are thinner than that. A new strand is a copy of the groom's strand
+    nearest to it. Its own random stream, so that the strands styled without it stay as they are to the bit."""
+    from scipy.spatial import cKDTree
+
+    radius = temple["radius_cm"]
+    area = math.pi * radius * radius
+    every = cKDTree(all_roots)
+    side = np.abs(all_roots[:, 0]) >= temple["min_abs_x_cm"]
+    band = (side & (all_roots[:, 2] >= temple["reference_z"][0]) & (all_roots[:, 2] <= temple["reference_z"][1])
+            & (all_roots[:, 1] >= temple["reference_y"][0]) & (all_roots[:, 1] <= temple["reference_y"][1]))
+    reference = float(np.median([len(n) for n in every.query_ball_point(all_roots[band], radius)])) / area
+    level_z, line_y = np.asarray(temple["level_z"], float), np.asarray(temple["line_y_cm"], float)
+    behind_cm, share = np.asarray(temple["behind_cm"], float), np.asarray(temple["share"], float)
+
+    def behind_of(points):
+        return np.interp(points[:, 2], level_z, line_y) - points[:, 1]
+
+    def inside_of(points, margin):
+        behind = behind_of(points)
+        return ((np.abs(points[:, 0]) >= temple["min_abs_x_cm"]) & (points[:, 2] >= temple["from_z"])
+                & (behind >= -margin) & (behind <= behind_cm[-1] + margin))
+
+    a, b, c = (positions[corners[:, i]] for i in range(3))
+    centre = (a + b + c) / 3.0
+    normal = np.cross(c - a, b - a)
+    tri_area = 0.5 * np.linalg.norm(normal, axis=1)
+    outward = np.einsum("ij,ij->i", normal, centre - np.array([0.0, 0.0, 158.0])) > 0
+    region = outward & inside_of(centre, 0.5)
+    total = tri_area[region].sum()
+    most = reference * share.max()
+    wanted = rng.poisson(total * most)
+    pick = rng.choice(np.flatnonzero(region), size=wanted, p=tri_area[region] / total)
+    u, v = rng.random(wanted), rng.random(wanted)
+    flip = u + v > 1.0
+    u[flip], v[flip] = 1.0 - u[flip], 1.0 - v[flip]
+    candidates = a[pick] + (b[pick] - a[pick]) * u[:, None] + (c[pick] - a[pick]) * v[:, None]
+    whole = np.clip((candidates[:, 2] - temple["from_z"]) / (temple["whole_z"] - temple["from_z"]), 0.0, 1.0)
+    target = reference * np.interp(behind_of(candidates), behind_cm, share) * whole
+    have = np.array([len(n) for n in every.query_ball_point(candidates, radius)]) / area
+    keep = inside_of(candidates, 0.0) & (rng.random(wanted) < np.clip((target - have) / most, 0.0, 1.0))
+    new_roots, _ = scalp.nearest(candidates[keep])
+    _, donor = cKDTree(roots).query(new_roots)
+    return new_roots, donor, {"added": int(len(new_roots)), "reference_per_cm2": round(reference, 1)}
+
+
+def hairline_clear(all_roots, spec):
+    """With "clear_cm" in the spec's "front" or "temple": no strand whose root is further than that in front of the part's
+    line (the front's by the distance from the head's middle, the temple's by the height). The groom's own roots thin out
+    over 2 to 3 cm before they end; a hairline that is a line has bare skin in front of it."""
+    stays = np.ones(len(all_roots), dtype=bool)
+    x, y, z = np.abs(all_roots[:, 0]), all_roots[:, 1], all_roots[:, 2]
+    front = spec.get("front", {})
+    if "clear_cm" in front:
+        line_x = np.asarray(front["line_x_cm"], float)
+        before = y - np.interp(x, line_x, front["line_y_cm"])
+        stays &= ~((x <= line_x[-1]) & (z >= front["min_z"]) & (before > front["clear_cm"]))
+    temple = spec.get("temple", {})
+    if "clear_cm" in temple:
+        before = y - np.interp(z, temple["level_z"], temple["line_y_cm"])
+        stays &= ~((x >= temple["min_abs_x_cm"]) & (z >= temple["whole_z"]) & (before > temple["clear_cm"]))
+    return stays
+
+
 def main(spec_path, strands_in, surface_in, strands_out, report_out):
     with open(spec_path, encoding="utf-8") as handle:
         spec = json.load(handle)
@@ -477,6 +548,29 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         donor, counts, local = np.concatenate([donor, t_donor]), np.concatenate([counts, t_counts]), np.concatenate([local, t_local])
         all_roots, shortened = np.concatenate([all_roots, t_roots]), np.concatenate([shortened, t_wanted])
         thick_said = {"added": int(len(t_donor)), "cut_at_hairline": int(t_cut.sum())}
+    temple_said = None
+    if "temple" in spec:
+        # its own seed and its own march, after the thickening, whose roots it counts
+        temple = spec["temple"]
+        m_rng = np.random.default_rng(temple["seed"])
+        m_roots, m_local, temple_said = temple_fill(scalp, positions, corners, roots, all_roots, temple, m_rng)
+        m_donor = base[m_local].astype(np.int32)
+        m_counts = source.counts[m_donor].astype(np.int64)
+        m_wanted = floored(lengths[m_local] * length_share(m_roots[:, 2], spec["length"]), m_roots[:, 2], spec["length"])
+        m_own = (tips - roots)[m_local]
+        m_path = lay(scalp, m_roots, m_own, m_wanted, m_counts, spec["flow"], spec["lift"], m_rng)
+        if "edge" in spec:
+            # cut at the hairline as every strand of the sides is (round the ear)
+            m_feather = np.zeros(len(m_donor)) if nape_rng is not None else None
+            m_first = below_line(m_path, m_counts, bins, cut_line, spec["edge"], m_feather)
+            m_cut = m_first > 0
+            m_step = m_wanted / np.maximum(m_counts - 1, 1)
+            m_wanted[m_cut] = np.maximum(0.15, (m_first[m_cut] - 1) * m_step[m_cut])
+            if m_cut.any():
+                m_path[m_cut] = lay(scalp, m_roots[m_cut], m_own[m_cut], m_wanted[m_cut], m_counts[m_cut], spec["flow"], spec["lift"], m_rng)
+        pieces += [m_path[i, :m_counts[i]] for i in range(len(m_donor))]
+        donor, counts, local = np.concatenate([donor, m_donor]), np.concatenate([counts, m_counts]), np.concatenate([local, m_local])
+        all_roots, shortened = np.concatenate([all_roots, m_roots]), np.concatenate([shortened, m_wanted])
     nape_said = None
     if nape_rng is not None:
         # after everything else: the strands that stay are as they were laid
@@ -484,6 +578,12 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         pieces = [piece for piece, stay in zip(pieces, stays) if stay]
         donor, counts, local, all_roots, shortened = donor[stays], counts[stays], local[stays], all_roots[stays], shortened[stays]
         nape_said = {"taken_out": int((~stays).sum())}
+    clear_said = None
+    if "clear_cm" in spec.get("front", {}) or "clear_cm" in spec.get("temple", {}):
+        stays = hairline_clear(all_roots, spec)
+        pieces = [piece for piece, stay in zip(pieces, stays) if stay]
+        donor, counts, local, all_roots, shortened = donor[stays], counts[stays], local[stays], all_roots[stays], shortened[stays]
+        clear_said = {"taken_out": int((~stays).sum())}
     points = np.concatenate(pieces)
     # a point the march left under the skin (where the skin's normal turns fast: the ear, the nape) is put just over it
     offsets = np.concatenate([[0], np.cumsum(counts)[:-1]])
@@ -531,6 +631,10 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         report["thicken"] = thick_said
     if nape_said is not None:
         report["nape"] = nape_said
+    if temple_said is not None:
+        report["temple"] = temple_said
+    if clear_said is not None:
+        report["clear"] = clear_said
     with open(report_out, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     print(json.dumps(report, indent=2))
