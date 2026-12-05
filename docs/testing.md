@@ -16452,3 +16452,25 @@ The softening is seen on the stand's stills side by side at 77% and plainly at 7
 neither the time nor a pixel: the history stays at the internal size (4896 wide at 77%) and the picture is stretched
 after it, so this is a plain upscale, not a temporal one. TSR at 77%: 9.8 to 10.2 ms, worse than no upscale at all.
 `r.TemporalAA.R11G11B10History=1` leaves the histories float RGBA; no particles on the GPU and no physics field: 10 MB.
+
+## A held arm's bend carried with its reach (5 December 2026, 18:58 to 19:08)
+
+Decision 392. The step left open by decisions 388 and 389: `getup_drag_wrists_crouch`, an upper arm's target 160.3 degrees in
+a frame at 7.01 s, 0.9 s after two hands took the wrists of a body on its knees and began to drag it. Both arms yield to the
+hands (`UpdateHeldArms`): each is placed after its hand along the pull, its elbow's way (the pole) chosen across the reach
+as the hold begins and kept, which the code's note gives as the repair of an earlier turn of 138 degrees (`struggle_phase_hold`). With the body
+on its knees and the hands going forward and up, the reach turns far enough to come onto the kept line.
+
+Now the kept way is carried: every tick the part of it along the reach is taken out and what is left is kept for the next.
+Switched alone, on the 25 scenarios with a held arm or a drag (`Saved\Sweeps\d392_a` against the suite before it): 13 the
+same to the digit; `getup_drag_wrists_crouch` 160.3 to 89.4 degrees, `getup_drag_wrists_rise` 79.6 to 69.0,
+`struggle_phase_hold` 58.1 to 46.6; `drag_lying_wrists_still`, `drag_lying_wrists_struggles`, `struggle_phase_hit` and
+`struggle_phase_push` 42 to 62 before and 72 after, each at 6.43 s on an upper arm as the get-up that follows the hold
+begins (the turn's first pose). All 25 pass.
+
+**Checks.** 73 unit tests. The suite 354 of 355 against `d389_side`: 343 hashes the same, 12 changed, each a body held by
+an arm or dragged by the wrists. The suite's largest step of a target 106.1 degrees (`fall_wall_side_braces`), as before
+the turn; the command's largest jump 395 N*m as before. The stand on three seeds 148 of 150 (144 at the first attempt),
+held by two hands (`d392_hold`) 145 of 150, 11 at the first attempt, as before; the scorecard made.
+
+Left of decision 388: the cover of a struck thigh from the knees, on its limit's edge. Baseline `d392_pole`.

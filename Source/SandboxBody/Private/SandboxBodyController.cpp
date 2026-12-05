@@ -7153,6 +7153,18 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 			}
 			else if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
 			{
+				// Decision 392: the kept pole is carried with the reach, the part of it along the reach taken out every tick. (Kept where it
+				// was chosen, it came onto the line of a reach that had turned far: a body on its knees dragged forward by the wrists, the
+				// upper arm's target turned over by 160 degrees in a frame, getup_drag_wrists_crouch.)
+				const FBodyInstance* Upper = Mesh->GetBodyInstance(HeldChain[Side][2]);
+				const FVector Shoulder = Upper && Upper->IsValidBodyInstance() ? Upper->GetUnrealWorldTransform().GetLocation() : Mesh->GetBoneLocation(HeldChain[Side][2]);
+				const FVector Reach = Mesh->GetComponentTransform().InverseTransformVectorNoScale(HeldArmPlaced[Side] - Shoulder).GetSafeNormal();
+				const FVector Carried = (HeldArmPole[Side] - Reach * (HeldArmPole[Side] | Reach)).GetSafeNormal();
+				if (!Carried.IsNearlyZero() && !Reach.IsNearlyZero())
+				{
+					HeldArmPole[Side] = Carried;
+					Animation->SetLimbBend(Mesh->GetBoneIndex(Hands[Side]), Carried, FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
+				}
 				Animation->MoveLimbTarget(Mesh->GetBoneIndex(Hands[Side]), HeldArmPlaced[Side], nullptr, nullptr, 0.0, 0.0);
 			}
 		}
