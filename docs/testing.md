@@ -15331,3 +15331,51 @@ The session's record and replay holds 12 of 12, the grab's demo passes. 73 unit 
 trunk with its hand on the chest and the head is bowed to it, to 6.5 s; without the switch the arms hang), `a10_f21_two`.
 Not done: a struck forearm or a shoulder struck from a side (out of the other hand's reach as the arm hangs), a hand that
 rubs, the hand of a body that staggers on.
+
+## Audit 10, the second reading and the map after (5 December 2026, 05:46 to 06:03)
+
+Decision 363. **The second reading.** The diff of fixes 17 to 21 (`c77382c..be70ede`) was read by an agent that had not written
+it and was given the code alone; its account is `docs/recon/audit10/diff_read2.md`: eleven findings, two certain. Repaired
+(findings 1, 2, 4 and 7):
+
+- the set of feet whose knee starts from the pose (`balance.clip_lead_end_bend`) was never cleared: after a lead a later fall
+  let its legs go another way than a fall with no lead before it. Cleared in `ReleaseFoot` and in `ClearLimbSettings`;
+- the hand to the struck chest drew its side from the variation's stream, so with a seed every later variation was another
+  value; it has a purpose of its own, `hurt_trunk`;
+- the hands on the struck chest and thigh stayed while a blow in the belly doubled the body over; they give way to it now;
+- the arm raised before a seen blow could take an arm whose palm is out (nothing today: `perception.guard` is 0 in the files).
+
+Left (findings 5, 6 and 8 to 11): the knee from the pose has no guard for a nearly straight leg (no run shows it); the first
+velocity after the carry's targets are forgotten counts toward the step's limit; a pull of the held arm under way does not
+end when the hand starts to drag (the arm's own pull raises the hold's force, so a bound on the force would end every pull);
+the counters `Create` and `Start` do not reset. Finding 3 is decision 359's price, written there.
+
+The suite: 350 of 351 against `a10_f21`, 347 hashes the same, four changed: `life_vary_chest` (its hand's side by the new
+stream) and `run_push_back`, `run_push_back_stumbles`, `run_stumble_struck` (a led run, a release, a fall: the knees are let
+go as before fix 18). 73 unit tests.
+
+**The hand that hovers.** Two readers of the films after wrote that the hand of fix 21 stops in front of the chest. Measured
+(`Saved\Recon\a10\f21`): the palm's smallest gap to the place is 5.0 to 5.5 cm in four runs (the palm's middle is 1.6 cm
+thick, so 3 to 4 cm of air), the same as the hand on the struck thigh (5.4 cm) and more than the palms on the belly (2.4 to
+3.2 cm). Tried: the place moved across the chest away from the hand's own shoulder and down until it is two thirds of the
+arm's length from that shoulder (34 cm for 26): the gap 5.2 cm for 5.1. Not the elbow's fold; taken back, open.
+
+**The map after.** The 80 films were made again with the night's body (`docs/recon/audit10/films_after.json`, tags
+`a10a_*`) and read by seven fresh readers who saw neither the films before nor the list of fixes
+(`docs/recon/audit10/read_after_*.md`; the map `docs/recon/audit10/map.md`). The mean grade of a film, of 5: 2.56 before,
+2.67 after; standing 2.58 to 2.94, the stagger 2.40 to 2.60, pushed or held 2.56 to 2.44, the fall 2.70 to 2.67, lying 2.75
+and 2.75, the get-up 2.55 to 2.64, led by a clip 2.40 to 2.43. Fifteen films are graded higher, seven lower, 54 the same;
+two readers of one film differ by a grade as often as not, so a single film's grade is no finding, and the readers' lists
+are what counts. Of the seven lower ones, looked at side by side: `flinch_then_push`, `strike_punch_torso`,
+the film of a second blow in a fall back and `guard_graded_approach` show no difference a viewer would name; `grab_pull_along_wrist` (the
+suite's known failure) falls prone where it fell on its side; `drag_lying_wrists_struggles` is half out of the picture in
+both; and **`grab_pull_standing` is worse**: after the hand lets go the body stood and closed its stance with one step, and
+now in the film it takes a short step, then a wide one to the side with both arms out, then a third. In five runs with the
+arms' damping moved by 1 to 2 percent (`Saved\Sweeps\a10_star`): with every switch of the night at 0 one step after the
+release in four runs and none in one; with the files a needed step of 40 to 48 cm after the regrouping one in two runs of
+five; with `life.hold_look`, `life.arm_pull` or `life.hold_hand` alone at 0 in one, one and two of five. No one switch makes
+it: the regrouping step of 13 to 16 cm takes 0.49 s on one foot and the body tips off it. Open (the audit's T8).
+
+What the readers of the films after put first, group by group, is in their files' section 4; in short: nothing after the
+recovery (no look at the striker, no spared leg), one pose on the back and one rise, no step before a fall, a second blow in
+a fall that changes nothing, the same reaction to the same blow, a look that comes 2 s late in a grip.

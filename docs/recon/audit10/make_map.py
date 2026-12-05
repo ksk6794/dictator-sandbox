@@ -11,8 +11,11 @@ STATES = {'stand': 'standing', 'step': 'standing, then a stagger', 'push': 'stan
           'getup': 'getting up', 'clip': 'led by a clip'}
 ORDER = ['stand', 'step', 'push', 'fall', 'lying', 'getup', 'clip']
 # What each fix of the night touches, by group: for the column "fixes that reach it".
-FIXES = {'stand': '1 (the stir), 3 (idle), 4 (command), 5 (variation)', 'step': '1, 5', 'push': '1, 4 (hold), 5', 'fall': '1, 7 (rest pose)',
-         'lying': '6 (cover), 7 (rest pose)', 'getup': '1 (after the rise), 7', 'clip': '1'}
+FIXES = {'stand': '1 (the stir), 3 (idle), 4 (command), 5 (variation), 8 (neck), 21 (hand to the chest)',
+         'step': '1, 5, 8, 9 (the stance closed), 16 (hurt leg), 20 (open hands), 21',
+         'push': '1, 4 (hold), 5, 8, 12 (press look), 14 (hand to the hold), 19 (held arm pulls), 20',
+         'fall': '1, 7 (rest pose), 8, 20', 'lying': '6 (cover), 7 (rest pose)',
+         'getup': '1 (after the rise), 7, 11 (a struck rise stops)', 'clip': '1, 17 and 18 (the jerks of a lead)'}
 
 
 def stimulus(name):

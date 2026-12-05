@@ -1,0 +1,802 @@
+[
+ {
+  "tag": "a10a_stand_measure_stand",
+  "times": "2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 32.3,
+  "name": "measure_stand",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_stand_dense",
+  "times": "10,10.25,10.5,10.75,11,11.25,11.5,11.75,12,12.25,12.5,12.75,13,13.25,13.5,13.75",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 14.05,
+  "name": "measure_stand",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_hit_chest_10_stands",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "hit_chest_10_stands",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_hit_head_30_stands",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "hit_head_30_stands",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_hit_head_back_25",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_head_back_25.json",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_hit_head_front_25",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_head_front_25.json",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_strike_slap_head",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "strike_slap_head",
+  "camera": "-150,230,140;0,0,105;60"
+ },
+ {
+  "tag": "a10a_stand_strike_punch_shoulder",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "strike_punch_shoulder",
+  "camera": "-150,230,140;0,0,105;60"
+ },
+ {
+  "tag": "a10a_stand_strike_punch_head",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "strike_punch_head",
+  "camera": "-150,230,140;0,0,105;60"
+ },
+ {
+  "tag": "a10a_stand_palm_belly_holds",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "palm_belly_holds",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_hit_forearm_20",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_forearm_20.json",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_hit_shin_30",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_shin_30.json",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_react_two_hits",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "react_two_hits",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_three_blows",
+  "times": "2.9,3.3,3.7,4.1,4.5,4.9,5.3,5.7,6.1,6.5,6.9,7.3,7.7,8.1,8.5,8.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 9.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_three_blows.json",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_same_blow_twice",
+  "times": "3.1,3.3,3.5,3.8,4.2,4.8,5.5,7,8.1,8.3,8.5,8.8,9.2,9.8,10.5,12",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 12.3,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_same_blow_twice.json",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_command_standing",
+  "times": "2.8,3.3,3.8,4.3,4.8,5.3,5.8,6.3,6.8,7.3,7.8,8.3,8.8,9.3,9.8",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 10.1,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_command_standing.json",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_viewer_with_gaze",
+  "times": "0.5,1.25,2,2.75,3.5,4.25,5,5.75,6.5,7.25,8,8.75,9.5,10.25,11",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 11.3,
+  "name": "viewer_with_gaze",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_stand_guard_graded_approach",
+  "times": "0.5,1.25,2,2.75,3.5,4.25,5,5.75,6.5,7.25,8,8.75,9.5,10.25,11",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 11.3,
+  "name": "guard_graded_approach",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_push_effector_hold_chest",
+  "times": "2.9,3.2,3.5,3.8,4.1,4.4,4.7,5,5.3,5.6,5.9,6.2,6.5,6.8,7.1,7.4",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 7.7,
+  "name": "effector_hold_chest",
+  "camera": "260,220,150;0,20,115;60"
+ },
+ {
+  "tag": "a10a_push_push_hold_chest",
+  "times": "2.9,3.2,3.5,3.8,4.1,4.4,4.7,5,5.3,5.6,5.9,6.2,6.5,6.8,7.1,7.4",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 7.7,
+  "name": "push_hold_chest",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_push_push_side_hold",
+  "times": "2.9,3.2,3.5,3.8,4.1,4.4,4.7,5,5.3,5.6,5.9,6.2,6.5,6.8,7.1,7.4",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 7.7,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_push_side_hold.json",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_push_flinch_then_push",
+  "times": "2.9,3.2,3.5,3.8,4.1,4.4,4.7,5,5.3,5.6,5.9,6.2,6.5,6.8,7.1,7.4",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 7.7,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_flinch_then_push.json",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_push_grab_pull_standing",
+  "times": "3,3.45,3.9,4.35,4.8,5.25,5.7,6.15,6.6,7.05,7.5,7.95,8.4,8.85,9.3,9.75",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 10.05,
+  "name": "grab_pull_standing",
+  "camera": "60,330,140;50,0,95;60"
+ },
+ {
+  "tag": "a10a_push_grab_yank_arm_fast",
+  "times": "3,3.3,3.6,3.9,4.2,4.5,4.8,5.1,5.4,5.7,6,6.3,6.6,6.9,7.2,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 7.8,
+  "name": "grab_yank_arm_fast",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_push_grab_lift_arm",
+  "times": "3,3.35,3.7,4.05,4.4,4.75,5.1,5.45,5.8,6.15,6.5,6.85,7.2,7.55,7.9,8.25",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.55,
+  "name": "grab_lift_arm",
+  "camera": "150,260,140;20,0,100;60"
+ },
+ {
+  "tag": "a10a_push_grab_throw_standing",
+  "times": "3,3.3,3.6,3.9,4.2,4.5,4.8,5.1,5.4,5.7,6,6.3,6.6,6.9,7.2,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 7.8,
+  "name": "grab_throw_standing",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_push_grab_pull_along_wrist",
+  "times": "3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 10.8,
+  "name": "grab_pull_along_wrist",
+  "camera": "300,300,120;60,0,90;75"
+ },
+ {
+  "tag": "a10a_step_legs_chest_30_steps",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "legs_chest_30_steps",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_legs_back_40_steps",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "legs_back_40_steps",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_legs_chest_side_30_steps",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "legs_chest_side_30_steps",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_hit_diag_50",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_diag_50.json",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_push_chest_80_steps",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "push_chest_80_steps",
+  "camera": "300,120,130;0,40,90;60"
+ },
+ {
+  "tag": "a10a_step_hit_back_80",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_back_80.json",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_stagger_rest_off_support",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "stagger_rest_off_support",
+  "camera": "60,320,130;30,0,90;60"
+ },
+ {
+  "tag": "a10a_step_stagger_second_blow",
+  "times": "2.9,3.1,3.2,3.35,3.5,3.55,3.65,3.8,4,4.25,4.5,5,5.5,6,7,8.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_stagger_second_blow.json",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_legs_phase_step_hit",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "legs_phase_step_hit",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_strike_punch_torso",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "strike_punch_torso",
+  "camera": "-150,230,140;0,0,105;60"
+ },
+ {
+  "tag": "a10a_step_strike_punch_belly_steps",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "strike_punch_belly_steps",
+  "camera": "420,0,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_legs_kick_shin_gathers",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "legs_kick_shin_gathers",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_legs_kick_knee_gives",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "legs_kick_knee_gives",
+  "camera": "300,300,120;0,0,90;50"
+ },
+ {
+  "tag": "a10a_step_strike_kick_calf",
+  "times": "3.1,3.23,3.27,3.32,3.4,3.5,3.6,3.75,3.9,4.1,4.4,4.8,5.4,6.2,7.2,8.1",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.4,
+  "name": "strike_kick_calf",
+  "camera": "330,200,110;0,0,70;60"
+ },
+ {
+  "tag": "a10a_step_push_thigh_200_stumbles",
+  "times": "2.9,3.03,3.07,3.12,3.2,3.3,3.4,3.55,3.7,3.9,4.2,4.6,5.2,6,7,7.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.2,
+  "name": "push_thigh_200_stumbles",
+  "camera": "0,420,105;0,0,90;50"
+ },
+ {
+  "tag": "a10a_fall_hit_chest_200_falls",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "name": "hit_chest_200_falls",
+  "camera": "420,0,105;0,-70,60;75"
+ },
+ {
+  "tag": "a10a_fall_hit_chest_200_forward_falls",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "name": "hit_chest_200_forward_falls",
+  "camera": "420,0,105;0,70,60;75"
+ },
+ {
+  "tag": "a10a_fall_hit_chest_200_side_falls",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "name": "hit_chest_200_side_falls",
+  "camera": "0,420,105;70,0,60;75"
+ },
+ {
+  "tag": "a10a_fall_hit_chest_120",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_hit_chest_120.json",
+  "camera": "420,0,105;0,-70,60;75"
+ },
+ {
+  "tag": "a10a_fall_fall_back_300",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_fall_back_300.json",
+  "camera": "420,0,105;0,-70,60;75"
+ },
+ {
+  "tag": "a10a_fall_fall_head_120",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_fall_head_120.json",
+  "camera": "420,0,105;0,-70,60;75"
+ },
+ {
+  "tag": "a10a_fall_fall_pelvis_side_200",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_fall_pelvis_side_200.json",
+  "camera": "0,420,105;70,0,60;75"
+ },
+ {
+  "tag": "a10a_fall_fall_back_second_hit",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_fall_back_second_hit.json",
+  "camera": "300,300,120;0,0,60;80"
+ },
+ {
+  "tag": "a10a_fall_fall_phase_catch_hit",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "name": "fall_phase_catch_hit",
+  "camera": "300,300,120;0,0,60;80"
+ },
+ {
+  "tag": "a10a_fall_fall_hurt_wall_side",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 7.8,
+  "name": "fall_hurt_wall_side",
+  "camera": "-20,-238,125;-225,-120,70;75"
+ },
+ {
+  "tag": "a10a_fall_effector_shove_knockdown_gets_up",
+  "times": "3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 10.8,
+  "name": "effector_shove_knockdown_gets_up",
+  "camera": "420,0,105;0,-70,60;75"
+ },
+ {
+  "tag": "a10a_fall_room_movable_fall_gets_up",
+  "times": "2.9,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.2,4.5,5,6,7.5,8,10,12,14,16,18,20",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.8,
+  "duration": 20.3,
+  "name": "room_movable_fall_gets_up",
+  "camera": "285,-238,165;31,-83,60;75"
+ },
+ {
+  "tag": "a10a_lying_breath_lying",
+  "times": "4,4.65,5.3,5.95,6.6,7.25,7.9,8.55,9.2,9.85,10.5,11.15,11.8,12.45,13.1,13.75",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 14.05,
+  "name": "breath_lying",
+  "camera": "330,-380,150;0,-110,50;55"
+ },
+ {
+  "tag": "a10a_lying_protect_hit_lying_head",
+  "times": "0.9,1.4,1.9,2.4,2.9,3.4,3.9,4.4,4.9,5.4,5.9,6.4,6.9,7.4,7.9,8.4",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.7,
+  "name": "protect_hit_lying_head",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_lying_palm_kick_lying_thigh",
+  "times": "5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 12.8,
+  "name": "palm_kick_lying_thigh",
+  "camera": "330,-380,150;0,-110,50;55"
+ },
+ {
+  "tag": "a10a_lying_lying_prone_kick_ribs",
+  "times": "3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 10.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_lying_prone_kick_ribs.json",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_lying_lying_back_kick_head",
+  "times": "3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 10.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_lying_back_kick_head.json",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_lying_drag_lying_wrists_struggles",
+  "times": "1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 8.8,
+  "name": "drag_lying_wrists_struggles",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_lying_protect_near_lying",
+  "times": "0.9,1.9,2.9,3.9,4.9,5.9,6.9,7.9,8.9,9.9,10.9,11.9,12.9,13.9,14.9,15.9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 16.2,
+  "name": "protect_near_lying",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_lying_command_get_up_still",
+  "times": "4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 12.3,
+  "name": "command_get_up_still",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_back",
+  "times": "4.5,5.25,6,6.75,7.5,8.25,9,9.75,10.5,11.25,12,12.75,13.5,14.25,15,15.75",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 16.05,
+  "name": "getup_back",
+  "camera": "330,-380,150;0,-110,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_laid_front",
+  "times": "1,1.75,2.5,3.25,4,4.75,5.5,6.25,7,7.75,8.5,9.25,10,10.75,11.5,12.25",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 12.55,
+  "name": "getup_laid_front",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_laid_back",
+  "times": "1,1.75,2.5,3.25,4,4.75,5.5,6.25,7,7.75,8.5,9.25,10,10.75,11.5,12.25",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 12.55,
+  "name": "getup_laid_back",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_roll_left_back",
+  "times": "1,1.75,2.5,3.25,4,4.75,5.5,6.25,7,7.75,8.5,9.25,10,10.75,11.5,12.25",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 12.55,
+  "name": "getup_roll_left_back",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_dense",
+  "times": "6,6.25,6.5,6.75,7,7.25,7.5,7.75,8,8.25,8.5,8.75,9,9.25,9.5,9.75",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 10.05,
+  "name": "getup_laid_back",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_phase_crouch_hit",
+  "times": "7.5,8.5,9.5,10.5,11.5,12.5,13.5,14.5,15.5,16.5,17.5,18.5,19.5,20.5,21.5,22.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 22.8,
+  "name": "getup_phase_crouch_hit",
+  "camera": "330,-380,150;0,-110,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_hit_light_rise",
+  "times": "6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13,13.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 13.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_getup_hit_light_rise.json",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_kicked_rising",
+  "times": "5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 13.3,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_getup_kicked_rising.json",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_drag_ankles_rise",
+  "times": "4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 11.8,
+  "name": "getup_drag_ankles_rise",
+  "camera": "300,-250,150;0,90,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_pressed",
+  "times": "5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 20.3,
+  "name": "getup_pressed",
+  "camera": "330,-380,150;0,-110,50;55"
+ },
+ {
+  "tag": "a10a_getup_getup_twice",
+  "times": "5,6.5,8,9.5,11,12.5,16,17.5,19,20.5,22,23.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.6,
+  "duration": 23.8,
+  "file": "C:\\Users\\ksk67\\Git\\dictator_sandbox\\docs\\recon\\audit10\\scenarios\\a10_getup_twice.json",
+  "camera": "330,-380,150;0,-110,50;55"
+ },
+ {
+  "tag": "a10a_clip_step_clip_fwd_left_left",
+  "times": "3,3.4,3.8,4.2,4.6,5,5.4,5.8,6.2,6.6,7,7.4,7.8,8.2,8.6,9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.85,
+  "duration": 9.3,
+  "name": "step_clip_fwd_left_left",
+  "camera": "300,-40,110;0,-10,70"
+ },
+ {
+  "tag": "a10a_clip_step_clip_back_left",
+  "times": "3,3.2,3.4,3.6,3.8,4,4.2,4.4,4.6,4.8,5,5.2,5.4,5.6,5.8,6",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.85,
+  "duration": 6.3,
+  "name": "step_clip_back_left",
+  "camera": "300,-40,110;0,-10,70"
+ },
+ {
+  "tag": "a10a_clip_step_clip_left_hit",
+  "times": "3,3.4,3.8,4.2,4.6,5,5.4,5.8,6.2,6.6,7,7.4,7.8,8.2,8.6,9",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.85,
+  "duration": 9.3,
+  "name": "step_clip_left_hit",
+  "camera": "300,-40,110;0,-10,70"
+ },
+ {
+  "tag": "a10a_clip_walk_hit_chest",
+  "times": "3,3.44,3.88,4.32,4.76,5.2,5.64,6.08,6.52,6.96,7.4,7.84,8.28,8.72,9.16,9.6",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.85,
+  "duration": 9.9,
+  "name": "walk_hit_chest",
+  "camera": "300,-40,110;0,-10,70"
+ },
+ {
+  "tag": "a10a_clip_walk_slow_slap",
+  "times": "3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.85,
+  "duration": 10.8,
+  "name": "walk_slow_slap",
+  "camera": "300,-40,110;0,-10,70"
+ },
+ {
+  "tag": "a10a_clip_run_push_back_stumbles",
+  "times": "3,3.6,4.2,4.8,5.4,6,6.6,7.2,7.8,8.4,9,9.6,10.2,10.8,11.4,12",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.85,
+  "duration": 12.3,
+  "name": "run_push_back_stumbles",
+  "camera": "300,-40,110;0,-10,70"
+ },
+ {
+  "tag": "a10a_clip_run_push_back",
+  "times": "3,3.6,4.2,4.8,5.4,6,6.6,7.2,7.8,8.4,9,9.6,10.2,10.8,11.4,12",
+  "cols": 4,
+  "tile_h": 400,
+  "crop_w": 0.85,
+  "duration": 12.3,
+  "name": "run_push_back",
+  "camera": "300,-40,110;0,-10,70"
+ }
+]

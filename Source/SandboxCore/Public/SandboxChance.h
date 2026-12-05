@@ -58,6 +58,11 @@ public:
 		 * the body's controller gives a fixed sequence, as for IdleLook.
 		 */
 		ArmPull,
+		/**
+		 * Audit 10 (life.hurt_trunk): which hand goes to a struck chest's middle. A stream of its own: drawn from Vary's, a hit on
+		 * the chest moved the variation of every later hit (the second reading of the night's diff).
+		 */
+		HurtTrunk,
 		Count
 	};
 

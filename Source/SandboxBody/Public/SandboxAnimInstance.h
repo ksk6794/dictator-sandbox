@@ -238,6 +238,7 @@ public:
 		EasedTwice.Remove(EndMeshBoneIndex);
 		AnatomicHinge.Remove(EndMeshBoneIndex);
 		Ranges.Remove(EndMeshBoneIndex);
+		BendFromPose.Remove(EndMeshBoneIndex);
 	}
 
 	/** The ranges an arm's two segments are held to (FSandboxLimbTarget::RootLimits, MiddleLimits). */

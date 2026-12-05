@@ -8734,6 +8734,10 @@ void USandboxBodyController::ReleaseFoot(int32 Side, double BlendS)
 			Animation->SetLimbTarget(FootBoneIndex[Side], Point, 0.0, BlendS);
 			Animation->MoveLimbTarget(FootBoneIndex[Side], Point, &Frame);
 		}
+		// balance.clip_lead_end_bend: the knee that starts from the pose is the placement's after a lead, not the leg's from then on
+		// (the second reading of the night's diff: it stayed set for the leg let go in a later fall and for a foot placed by a scenario
+		// or the get-up's step, which do not go through PlaceFoot).
+		Animation->SetLimbBendFromPose(FootBoneIndex[Side], false);
 	}
 	Foot = FFootPlacement();
 }
@@ -12899,6 +12903,7 @@ void USandboxBodyController::UpdateAnticipation(double DeltaTime)
 			// Not an arm that holds the face or the belly (R5's C37, C38): the hand stays where it holds; nor one they are letting go.
 			// Nor an arm that a fall's run begun at the sign (fall.ready) catches with: both would write its target (the ninth reading).
 			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHoldSide && !bBellyHoldOn && !bHoldReleasing[GuardWantedSide] && !PalmRun[GuardWantedSide].bLetting &&
+				GuardWantedSide != HoldHandSide && GuardWantedSide != HurtLegPalmSide && GuardWantedSide != HurtTrunkPalmSide &&
 				!(FallRun.bActive && FallRun.bCatching[GuardWantedSide]))
 			{
 				GuardSide = GuardWantedSide;
@@ -14226,7 +14231,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 	{
 		// The hand is out: it stays for hurt_leg_palm_s, while the body is on its feet and the palm can be laid.
 		const int32 Hand = HurtLegPalmSide;
-		if (bCan && ElapsedS < HurtLegPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn && UpdatePalm(Hand, DeltaTime))
+		if (bCan && ElapsedS >= DoubledUntilS && ElapsedS < HurtLegPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn && UpdatePalm(Hand, DeltaTime))
 		{
 			BehaviourView.HurtLegPalmS += DeltaTime;
 			return;
@@ -14305,7 +14310,9 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	{
 		// The hand is out: it stays for hurt_trunk_s, while the body is on its feet, no balance asks for the arm and the palm can be laid.
 		const int32 Hand = HurtTrunkPalmSide;
-		if (bCan && State != ESandboxBodyState::Stagger && ElapsedS < HurtTrunkPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn && UpdatePalm(Hand, DeltaTime))
+		// (Standing only: a new hit's flinch takes it off, so that the hands are free for a struck face or belly; the second reading.)
+		if (bCan && State == ESandboxBodyState::Standing && ElapsedS >= DoubledUntilS && ElapsedS < HurtTrunkPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn &&
+			UpdatePalm(Hand, DeltaTime))
 		{
 			BehaviourView.HurtTrunkPalmS += DeltaTime;
 			return;
@@ -14349,7 +14356,7 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	constexpr double MiddleCm = 5.0;
 	const double Across = (PointCm - (LeftCm + RightCm) * 0.5) | (LeftCm - RightCm).GetSafeNormal();
 	int32 Side = Name.EndsWith(TEXT("_l")) ? 1 : Name.EndsWith(TEXT("_r")) ? 0 : Across > MiddleCm ? 1 : Across < -MiddleCm ? 0 :
-		IdleDraw(FSandboxChance::EPurpose::Vary, HurtTrunkDraws) < 0.5 ? 0 : 1;
+		IdleDraw(FSandboxChance::EPurpose::HurtTrunk, HurtTrunkDraws) < 0.5 ? 0 : 1;
 	if (IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
 	{
 		return;
@@ -14359,6 +14366,9 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 		ArmLengthCm[Side] = ReferenceArmCm(Mesh->GetSkeletalMeshAsset()->GetRefSkeleton(), Hands[Side]);
 	}
 	// Fixed: the palm's middle beyond the wrist, as for the hurt thigh.
+	// (The palm ends about 5 cm from the chest at its middle, 2 to 3 cm of air, as the thigh's does: two readers of the films saw a
+	// hand that hovers. A place moved across the chest and down, 34 cm from the shoulder for 26, left the gap as it was: it is not
+	// the elbow's fold. Open.)
 	constexpr double PalmMiddleCm = 6.0;
 	const double FarCm = FVector::Dist(Side == 0 ? LeftCm : RightCm, PointCm);
 	FVector On = PointCm;
