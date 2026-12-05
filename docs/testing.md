@@ -13135,6 +13135,26 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   gives the trial's strands to the bit. From the photos' cameras the top still reads thin and pale beside the photos'
   dense ashen band: the cover is the next step. `Tools\frame-budget.ps1`: 7.23, 7.80 and 6.86 ms. The suite 357 of 358
   with every hash of `r4_stumble_led`.
+- **The hair after four photos, step 4: the top's cover** (5 December 2026, closed at 21:30; decision 399). The photos from
+  above and in three quarters have the hair combed across the top as an ashen band, darker than the temples, lying flat,
+  with the skin showing through in front; ours was thin, nearly white strands of the groom's own length (they end a few
+  centimetres from the part) with the skin between them, and in the right profile a stubble along the head's outline.
+  `Tools\python\hair_style.py` got two keys, both without effect when a spec lacks them (the committed specs of the hair
+  and the brows gave the same `styled.sgs` to the bit before and after): the length's `top_share`, the top's own share
+  of a strand's length, and the tone's `top`, a share of the second colour of its own for a root between the part and the
+  far side, whole from `whole_z` up and none under `from_z`. Eight trials through `hair_variants.ps1`, each filmed from
+  the four photos' cameras, from straight above and round the head: `top_share` 2 with the cap at 0.5 cm, and 3 with the
+  cap at 0.4 and `fill.target_share` 1.6 (a band from above, still white, and at 3 a thick cap of hair from the front);
+  the second with the tone's `top` at 0.45 and at 0.25 (the band ashen at 0.25, the cap still thick); `top_share` 2 with the
+  cap at 0.3 and the tone at 0.3, the same at 2.5 with the cap at 0.25, and the first of the two with the fill at 1.0
+  (the three close to each other: a flat band, the skin showing most in the last); and the last with the tone at 0.45
+  and the cap at 0.25 (nearer the front photo, which a flash lights, and pale beside the two others). The owner was
+  shown `top_share` 2, the cap 0.3, the fill 1.0 and the tone 0.3 (from above and from the left and the back before and
+  after; the four photos' cameras as photo, before, after) and took it: "Берем". The committed spec gives the trial's
+  strands to the bit: 91177 strands for 98382 (9453 added by the fill for 16844). Said with the sheets and open: from
+  the front the top is darker and denser than the front photo's; from the left it reads as a dark band over the white
+  temple. `Tools\frame-budget.ps1`: 7.27, 7.85 and 6.90 ms. The suite 357 of 358 with every hash of `r4_stumble_led`.
+  Left of the hair by the list: the front line.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

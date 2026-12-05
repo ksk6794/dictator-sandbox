@@ -5,7 +5,9 @@ its "reshape", brows whose ends are thinned out and whose roots come down along 
 "far_side", the top's hair turned down where it reaches the far side of the head, with "thicken", more strands on the sides
 and the back, and with "tone", a tone for each strand by where its root is, written as the strand's colour (decision 299);
 with the flow's "back", the top's hair behind the part turned down as the skin turns from facing up (decision 300); with
-the length's "floor_cm", a least length for the strands over the nape (decision 301).
+the length's "floor_cm", a least length for the strands over the nape (decision 301); with the flow's "sides", the sides' hair
+swept back, and with the edge's "nape", a raised and thinned line over the neck (decision 396); with the length's "top_share",
+the top's own share of a strand's length, and the tone's "top", a tone of its own for the top's hair (decision 399).
 Plain Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
@@ -48,8 +50,10 @@ def length_share(z, spec):
     if "share" in spec:
         return np.full(len(z), float(spec["share"]))
     top, sides = spec["top_from_z"], spec["sides_below_z"]
-    share = np.where(z >= top, 1.0, np.where(z <= sides, spec["sides_share"],
-                     spec["sides_share"] + (z - sides) / (top - sides) * (1.0 - spec["sides_share"])))
+    # "top_share": the top's own share (1 without it: the strands of the top as long as the groom has them)
+    top_share = float(spec.get("top_share", 1.0))
+    share = np.where(z >= top, top_share, np.where(z <= sides, spec["sides_share"],
+                     spec["sides_share"] + (z - sides) / (top - sides) * (top_share - spec["sides_share"])))
     return np.where(z < spec["nape_below_z"], np.minimum(share, spec["nape_share"]), share)
 
 
@@ -172,12 +176,20 @@ def lay(scalp, roots, own, lengths, counts, flow, lift, rng):
     return path
 
 
-def tone_of(roots, tone, rng):
+def tone_of(roots, tone, rng, flow=None):
     """The spec's "tone": each strand's share of the material's second colour, by where its root is from the front of the
     head to the back ("y_cm" rising, "share" at each, straight between and flat beyond), with a spread of its own for each
     strand so that the two colours mix where they meet. Written as the strand's colour, which the MetaHuman's hair material
     blends its Ombre colour in by (decision 299)."""
     share = np.interp(roots[:, 1], tone["y_cm"], tone["share"])
+    if "top" in tone:
+        # the top's hair, between the part and the far side, has a share of its own: all of it for a root at "whole_z" or
+        # higher, none at "from_z" or lower. On the photos the hair combed across the top is an ashen band, darker than
+        # the temples beside it
+        top = tone["top"]
+        weight = np.clip((roots[:, 2] - top["from_z"]) / (top["whole_z"] - top["from_z"]), 0.0, 1.0)
+        weight = weight * (roots[:, 0] * float(flow["part_sign"]) <= flow["part_x_cm"])
+        share = share * (1.0 - weight) + top["share"] * weight
     return np.clip(share + rng.normal(0.0, tone["spread"], len(roots)), 0.0, 1.0)
 
 
@@ -483,7 +495,7 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
     tones = None
     if "tone" in spec:
         # its own seed, so that the strands are the same to the bit with it and without
-        by_strand = tone_of(all_roots, spec["tone"], np.random.default_rng(spec["tone"]["seed"]))
+        by_strand = tone_of(all_roots, spec["tone"], np.random.default_rng(spec["tone"]["seed"]), spec["flow"])
         tones = np.repeat(by_strand, counts).astype(np.float32)
     hair_strands.write(strands_out, hair_strands.Strands(donor, counts, points, widths, tones))
 
