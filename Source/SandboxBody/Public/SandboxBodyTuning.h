@@ -2209,6 +2209,15 @@ struct FSandboxLifeTuning
 	double RegroupSoonWithinS = 0.0;
 	double RegroupSoonMaxCm = 0.0;
 	/**
+	 * The least time a regrouping step shifts the weight before its foot lifts (the audit's closing: after a hand let go of an arm
+	 * the body's regrouping step of 13 to 16 cm lifted its foot 0.011 s after it was asked, the foot still carrying 55% of the
+	 * weight, and the body went over the other foot and out: a step of 40 to 48 cm to the side, in two runs of five; decision
+	 * 123's finding for a follow, on a regrouping step). 0: as before.
+	 */
+	double RegroupShiftMinS = 0.0;
+	/** No neck reflex while the chest goes the way it faces faster than this, m/s (the closing: a head tied to a trunk shoved down forward meets the floor first). 0: no such bound. */
+	double NeckReflexForwardMps = 0.0;
+	/**
 	 * The arms against the stepping leg (theme T3 of the audit: in a stagger both arms go out as one mirror pair and hold it for
 	 * half a second to a second, through the steps). Above 0, while a foot of a step is in the air the balance pose of the arm on
 	 * that foot's side is 1 - arm_swing of itself and the other arm's 1 + arm_swing, as a walking person's arm goes against the

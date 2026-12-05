@@ -15379,3 +15379,109 @@ it: the regrouping step of 13 to 16 cm takes 0.49 s on one foot and the body tip
 What the readers of the films after put first, group by group, is in their files' section 4; in short: nothing after the
 recovery (no look at the striker, no spared leg), one pose on the back and one rise, no step before a fall, a second blow in
 a fall that changes nothing, the same reaction to the same blow, a look that comes 2 s late in a grip.
+
+## Audit 10, fix 22: a regrouping step shifts the weight first (`life.regroup_shift_min_s`) (5 December 2026, 06:05 to 06:14)
+
+Decision 364, theme T8, found in the closing by the reader of the pushes' films after (`docs/recon/audit10/read_after_push.md`,
+row 2: "a wide side step and both arms at once, half a second after the release, with nothing touching or tilting the
+body"). The baselines of the night say when it came: `grab_pull_standing` has one regrouping step after the release in
+`a10_before` and `a10_f3`, three steps (a regrouping one of 17 cm, a needed one of 39 to 42 cm, a third) from `a10_f4` on but
+in `a10_f18`.
+
+**Measured** (`Saved\Sweeps\a10_star`, five runs a side with the arms' damping moved by 1 to 2 percent): with every switch of
+the night at 0 one step after the release in four runs and none in one; with the files the three steps in two runs of five;
+with `life.hold_look`, `life.arm_pull` or `life.hold_hand` alone at 0 in one, one and two of five: no one switch. In the
+two bad runs the log says "weight shifted for 0.011 s" where the good ones say 0.033 to 0.044 s: the regrouping step of 13 to
+16 cm was judged to hold at once (the capture point inside the support it gives by `balance.regroup_margin_cm`), the foot
+lifted with 433 N of the body's 787 N on it, and the centre of mass crossed the stance foot at 0.28 m/s and went out on its
+far side; as the stepping foot landed the other one stepped 58 cm, cut to the reach. Decision 123 found the same for a follow
+after a chosen step and gave it `balance.follow_shift_min_s`.
+
+**Tried first** (no code): `balance.regroup_tolerance_cm` 14 for 8, feet that near their stance left alone. One step or
+none in fifteen runs of fifteen (14, 18 and 24 cm), but the suite fails two scenarios that hold the stance closed to 3 and 8
+cm (`effector_push_chest_steps`, `legs_side_40_stands`) and has 26 fewer steps in 26 scenarios: a body that stands 9 to 12
+cm off its stance is what those limits were made against. Not taken.
+
+**Built:** the least shift for a regrouping step. `Saved\Sweeps\a10_star3`: one step after the release in five runs of five
+with 0.05, 0.1, 0.15 and 0.25 s; 0.1 s in the files. The suite against `a10_r2`: 350 of 351, 347 hashes the same, four
+changed: `grab_pull_standing` (three steps after the release to one), `getup_held` (two regrouping steps to one),
+`guard_graded_held` and `life_vary_blows` (a regrouping step 0.04 to 0.05 s later). The film
+`Saved\Films\a10_f22_release\pair.mp4`: without it the body stands, steps wide with both arms out at 8.9 s and gathers at
+9.6 s; with it it stands. The checks of the closing were made with it (the next entry).
+
+Not done: a limit in `grab_pull_standing` on the steps after the release; the films after were made before this fix, so the
+group "pushed or held" of the map has the film with the wide step.
+
+## Audit 10, fix 23: the neck's reflex not for a body that goes forward (`life.neck_reflex_forward_mps`) (5 December 2026, 06:21 to 06:36)
+
+Decision 365. **Found by the scorecard at the closing** (`Tools\natural.ps1 -Quick`, in the closing's check set): C15, the
+head that strikes the floor, by hand 0% of 10 falls before the night (20% touch it at all) and 10% of 10 (70%) at the
+closing; C16, how fast the head goes down at the floor, by hand 0.14 m/s before and 3.75 m/s. The scorecard after fix 5 had the
+night's first figures, so it came with fixes 6 to 21, and no scorecard was run between them: the suite, the knockdowns by
+blows and the stand do not have a fall by two fists from behind.
+
+**Which fix.** The scorecard's generated scenario of that fall (`hand_090`: two fists through the chest from behind at 4
+m/s) run with each of the night's eighteen switches off alone (`Saved\Recon\a10\head`): the head strikes at 3.75 m/s with
+every one of them but `life.neck_reflex` at 0, where it is laid down at 0.14 m/s. In the trace the reflex is on for 0.1 s,
+from the stagger at 3.21 s to the fall at 3.30 s; at 3.3 s the head goes down at 3.24 m/s for 2.72 without it, at 3.5 s it is
+below the chest (74.6 and 77.3 cm) where without it it is above (83.7 and 81.0 cm), and it meets the floor at 3.70 s, before
+the chest. The six other touches the closing counted (0.06 to 0.11 m/s) are heads laid down; two of them are the reflex's too.
+
+**Tried and taken out:** the fall takes the reflex's tone down at once instead of by `tone.fall_s` (0.4 s): 3.78 m/s, the same,
+and 69 scenarios moved, three of them failing. And no reflex while the body is pushed or held: the fists are not a hold in
+that tenth of a second.
+
+**Built:** no reflex while the chest goes the way the trunk faces faster than `life.neck_reflex_forward_mps`. With 0.3, 0.6
+and 1 m/s (`Saved\Recon\a10\head4`) the head of `hand_090` is laid down at 0.14 m/s, and the falls by hand at 113 and 135
+degrees do not touch the floor with the head at all, as before the night. The neck's set with 1 m/s: 120 N*s on the chest,
+the blows on the head and the second blow in a stagger the same run; 80 N*s on the back and `push_chest_80_steps` the head's
+largest tilt 39 degrees for 48 (the reflex is on for 0.5 s for 0.7 s; the same steps). 1 m/s in the files.
+
+The suite against `a10_f22`: 350 of 351, 339 hashes the same, twelve changed, each a body that goes forward fast (five
+falls forward, `getup_front`, `push_chest_80_steps`, two runs shoved in the back, `breath_lying_flat`,
+`room_movable_fall_gets_up`, `fall_hurt_wall_forward`). The closing's checks were made after it (the next entry).
+
+The lesson, for `docs/pitfalls.md`'s "a part's own limits are not all its limits" once more: the scorecard is the only tool
+with a fall by hand from every side, and it was run once in the night, after fix 5.
+
+## Audit 10, the closing (5 December 2026, 05:42 to 06:46)
+
+The window of ten hours under the owner's delegation (4 December 22:11 to 5 December 08:11). What it was for, in the owner's
+words: an independent audit of the active ragdoll for quality, naturalness and life, with what is found repaired; not bound
+by earlier decisions; one change at a time, each a named value that is on in the files, each with a film before and after.
+
+**Done.** The map (`docs/recon/audit10/map.md`): 80 films of the body in every state with every kind of touch, read by
+seven fresh readers before the night's changes and by seven others after them; sixteen themes of findings
+(`docs/recon/audit10/findings.md`). Twenty-three fixes, decisions 341 to 365: nineteen are on in the files (fixes 1, 3 to 9,
+11, 12, 14, 16 to 23; 23 is a bound on fix 8), four are built and at 0 with why (2 `life.head_level`, 10 `life.arm_swing`, 13
+`life.fall_step`, 15 `life.rise_pace`). None goes past the authority's budgets; the balance assist carries more of a standing
+body (the scorecard's C1: 0.0178 of body weight for 0.0062), inside its recorded exception. Two independent readings of the
+night's diff (`docs/recon/audit10/diff_read.md`, `docs/recon/audit10/diff_read2.md`), their findings repaired or written down.
+
+**The closing's checks** (`Tools\checks.ps1`, label `a10_close3`, after the last change; the suite once more for the baseline
+`a10_f23` with the new scenario `life_felled_from_behind`): the suite 351 of 352 (`grab_pull_along_wrist` fails on purpose),
+73 unit tests; the push matrix passes; the knockdowns 8 of 8 (at rest after 2.03 s at most); the stand 49 of 50 and on three
+seeds 148 of 150 with 146 at the first attempt (before the night 148 and 145); the grab's pulls 93 of 93 with 4 falls; the
+compliance table made; the sweep table fails on `kick_28_back_40`'s limit as it did before the night; `stand_npc_10min`
+passes; the session's self-test 15 of 15, the grab demo, record and replay 12 of 12 and 18 of 18 with a made-up headset.
+
+**The scorecard, before the night and at the closing** (`Saved\Natural\checks_a10_before` and `checks_quick_a10_close3`):
+C15 and C16 for falls by hand as before (no head that strikes; the fastest laid down at 0.14 m/s; four heads of ten touch the
+floor for two), after decision 365 put right what fix 8 had spoiled; C22, the sway of the stance, has no period where it had
+one of 7.60 s at a correlation of 0.99, and 37 mm RMS from side to side for 4.4 (the weight shift of fix 3); C7 4.2%% of the
+time at a muscle's cap at most for 2.1%%; **C25, the largest jump of a commanded torque, 511 N*m for 469**, which decision 15
+bounds: in `getup_drag_wrists_crouch` the left upper arm's target turns 159 degrees in a frame at 6.5 s, as the dragged body
+struggles (the audit's T16, open: the arm's placement flips; before the night the same flip was 169 degrees in
+`getup_drag_wrists_rise`). With `life.rise_hit` at 0 that run has 153 N*m: the hands that take the wrists of the rising body
+are felt as a hit, the rise stops for half a second, and the drag that follows meets the flip. The flip is the defect and is
+not repaired.
+
+**What a reader of the films after still sees first** (their own lists, `docs/recon/audit10/read_after_*.md`): nothing goes on
+after a recovery (no look at the striker, no spared leg); one pose on the back and one rise; no step before a fall and a body
+that goes over like a post; a second blow in a fall that changes nothing; the same reaction to the same blow; a look that
+comes 2 s late in a grip; the hand of fixes 16 and 21 that stops 5 cm before its place.
+
+**The report** for the owner is a page made by `docs/recon/audit10/make_report.py` from `docs/recon/audit10/report_fixes.py`,
+the map and `docs/recon/audit10/closing.json` (`docs/recon/audit10/report.md` is its record in English): each fix with its
+pair of films and the question "keep it?", then what was found and not fixed, what got worse and what was not measured.
+The films of the report are under `Saved\Films\a10*` and were kept by `Tools\clean-saved.ps1 -Keep`.

@@ -9844,6 +9844,13 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			{
 				bOver = false;
 			}
+			// Audit 10 (life.regroup_shift_min_s): the same for a regrouping step that is no follow. (After a hand let go of an
+			// arm the shift was "done" in 0.011 s with the stepping foot under 55% of the weight; the body went over the other
+			// foot and out, and stepped 40 to 48 cm to the side with both arms out, in two runs of five.)
+			if (bOver && !Pending.Plan.bFollow && Tuning.Life.RegroupShiftMinS > 0.0 && Pending.ElapsedS < Tuning.Life.RegroupShiftMinS - KINDA_SMALL_NUMBER)
+			{
+				bOver = false;
+			}
 			// L2 (balance.regroup_always, and every follow): a step that is needed is not kept waiting by one that is not.
 			// (The body stood two seconds on one foot with the capture point 20 to 35 cm outside its support, waiting
 			// for a weight shift that a wall did not let it make, and fell.)
@@ -12447,7 +12454,17 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 			const bool bOnFeet = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
 			double Share = 0.0;
 			const bool bHeadStruck = LastHeadHitS >= 0.0 && ElapsedS - LastHeadHitS < Tuning.Life.NeckReflexAfterHeadHitS;
-			if (bOnFeet && IsUpright() && !IsPosedFromOutside() && !FallRun.bActive && !bHeadStruck)
+			// Not while the chest goes the way it faces faster than life.neck_reflex_forward_mps: a body shoved from behind may be
+			// on its way down forward, and a head tied to that trunk goes down with it and meets the floor first (two fists
+			// through the back: 3.75 m/s, for a head laid down at 0.14 m/s without the reflex; the closing's C15 and C16).
+			bool bGoingForward = false;
+			if (Tuning.Life.NeckReflexForwardMps > 0.0)
+			{
+				const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+				bGoingForward = Chest && Chest->IsValidBodyInstance() &&
+					(Chest->GetUnrealWorldVelocity() | TrunkForward().GetSafeNormal2D()) > Tuning.Life.NeckReflexForwardMps * 100.0;
+			}
+			if (bOnFeet && IsUpright() && !IsPosedFromOutside() && !FallRun.bActive && !bHeadStruck && !bGoingForward)
 			{
 				Share = FMath::SmoothStep(Tuning.Life.NeckReflexFromDeg, Tuning.Life.NeckReflexFullDeg, HeadOffTargetDeg());
 			}
@@ -12458,6 +12475,9 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 				BehaviourView.NeckReflexMax = FMath::Max(BehaviourView.NeckReflexMax, Share);
 				BehaviourView.NeckReflexS += DeltaTime;
 			}
+			// (Tried with it and taken out: a fall that takes the reflex's tone down at once instead of by tone.fall_s. The head of
+			// the body felled from behind struck the same, 3.78 m/s: it is the 0.1 s of a stiff neck before the fall that sends
+			// the head down, not the tone during it; and it moved 69 scenarios.)
 		}
 		const auto Follow = [&](double& Now, double Goal)
 		{

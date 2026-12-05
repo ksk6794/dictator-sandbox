@@ -330,7 +330,9 @@
     "hurt_trunk_from_ns": 25,
     "hurt_trunk_delay_s": 0.5,
     "hurt_trunk_within_s": 4,
-    "hurt_trunk_s": 2.2
+    "hurt_trunk_s": 2.2,
+    "regroup_shift_min_s": 0.1,
+    "neck_reflex_forward_mps": 1.0
   },
   "fall": {
     "aim": 0,

@@ -1,0 +1,133 @@
+{
+  "name": "life_felled_from_behind",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_left",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            -12,
+            -70,
+            128
+          ]
+        },
+        {
+          "t": 0.8,
+          "location_cm": [
+            -12,
+            250,
+            128
+          ]
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            -12,
+            250,
+            158
+          ]
+        },
+        {
+          "t": 2.8,
+          "location_cm": [
+            -12,
+            -70,
+            198
+          ]
+        }
+      ]
+    },
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            12,
+            -70,
+            128
+          ]
+        },
+        {
+          "t": 0.8,
+          "location_cm": [
+            12,
+            250,
+            128
+          ]
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            12,
+            250,
+            158
+          ]
+        },
+        {
+          "t": 2.8,
+          "location_cm": [
+            12,
+            -70,
+            198
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "fell": true,
+    "max_rest_after_fall_s": 3.0,
+    "max_energy_gain_j": 40.0,
+    "max_body_penetration_cm": 2.0,
+    "max_self_penetration_cm": 2.0,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.fall.hands_ahead_first": {
+        "equals": true
+      },
+      "control.fall.head_struck": {
+        "equals": false
+      },
+      "control.fall.head_impact_speed_mps": {
+        "max": 1.0
+      }
+    }
+  },
+  "comment": "Audit 10, decision 365: two fists through the chest from behind at 4 m/s (the scorecard's fall by hand at 90 degrees). The body goes down forward in 0.4 s; its hands are ahead first and its head is laid down, not struck: with the neck's reflex tying the head to the trunk before the fall it met the floor first at 3.75 m/s."
+}
