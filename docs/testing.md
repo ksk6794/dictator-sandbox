@@ -15790,3 +15790,65 @@ N*m for 511 in the files' run and 535 for 515 with the stand's hands (`getup_dra
 fix 11 again, a punch at the body on its knees). The motion is the recorded clip's still: from the sit over the left hand
 onto both knees, and from both knees onto both feet at once, which no man of 70 does; slowed, it reads as an effort held,
 not as another way up. That is the owner's word on fix 11 and it is open.
+
+## After audit 10: the step that fails switched on (`life.fall_step` 1) (5 December 2026, 11:32 to 12:11)
+
+Decision 374, by the owner's word on the report (decision 369, fix 13: "switch it on"). Read: falls and the get-up; measuring.
+
+**As decision 353 left it, the switch struck the head.** The suite failed in 18 scenarios, as that decision said, and the
+scorecard, which it had not been run with, went out in two rows: C15, the head strikes the floor, by hand 40% of 10 falls
+for 0%, and C16 3.64 m/s for 0.17 m/s. The falls: thrown backward by two fists through the chest (the scorecard's falls by
+hand from 248, 270 and 293 degrees: 3.05, 3.36 and 3.64 m/s, the head not touching the floor without the switch), and one
+forward (0.54 m/s for 0.17). Filmed from the side (`Saved\Films\o5_h270s_off`, `_on`): without the switch the thrown body
+draws both knees to the chest and lands on a rounded back; with it one leg stays long, the trunk comes down flat and the
+head whips onto the floor. The blows of 200 N*s were not made worse (0.45 m/s at most).
+
+**The poses.** By `-Tune` on the scorecard's 24 falls (`Saved\Recon\a10\fs1` to `fs6`). Backward, the thigh's turn: 65
+degrees strikes in three falls, 45 in one (0.93 m/s), 40, 35, 30 and 25 in none; the calf's and the time the step comes in
+over do not decide it. `poses.fall_step_back.thigh_l` is 35 degrees. Forward, the leading leg (the thigh 20 degrees
+forward) is what strikes: alone 3.0 m/s, with the trailing leg 0.54 m/s, the trailing leg alone 0.06 m/s; trailing by 30
+degrees is safe and by 40 strikes in `fall_catch_forward` and `run_stumble_struck` (2.1 and 2.25 m/s).
+`poses.fall_step_forward` is the trailing leg alone, 20 degrees. Both poses written for the other leg as well (the mirror
+the run's chance draws): no fall of the 24 strikes with either. The sideways pose is as it was.
+
+**Measured with the files' values** (`Saved\Checks\o5_c1`, `o5_fs3`). The scorecard: C15 by hand 0% of 10 (50% touch the
+floor at all for 40%), by blows 0% of 8; C16 0.10 m/s by hand, 0.45 by blows; C17 at rest after 2.20 s for 2.03 s, 27.4 J
+for 25.5 J; C18's longest stillness of a lying body 2.2 s for 1.4 s; C21 9.5 s in the median for 8.4 s (after a fall to a
+side the body lies otherwise and begins its clip from the start, where it began 0.73 and 0.77 s into it); the largest jump of a commanded torque 396 N*m in both. The stand on
+three seeds 149 of 150 (148), 143 at the first attempt (145), 8 of 160 attempts given up (20 of 169). Pressed with 300 N
+(`o5_press`): 147 of 150 (145), 97 at the first attempt (104), 36, 32 and 36 of 50 stood while pressed, 104 in all (110).
+The knockdowns 8 of 8, the push matrix, the sweep table and the grab's 93 pulls as before.
+
+**The price: the palms on the face.** A head knocked down by 50 N*s from twelve directions (`Saved\Recon\a10\kf`), the
+switch off and on: the palms hold the face in 7 and 8 of the twelve; in contact 24.8 s in all and 17.8 s; of the palms that
+go to the face 7 of 12 come within 1.5 cm of it and 1 of 15. In the falls backward, where both palms lay on the face, one is
+2 to 5 cm off it and never touches. Filmed from above and from the side (`Saved\Films\o5_kf240_on_top`, `_side` beside
+`_off_`): both hands cover the face in both; the head is turned a little under them with the switch. The body lies
+otherwise (one leg long), and the palm's reach in that lie is the worse by those centimetres. After a fall into a wall,
+forward or to a side, no palm comes within 5 cm of the hurt head (6.9 and 5.4 cm) and the hold is given up after 1.4 s.
+
+**The suite's scenarios.** Of the 18, seven passed once the poses were milder. The eleven left, each read in an ensemble
+of five (`Saved\Sweeps\a10_o5_ens`):
+
+- Four end before the body stands, because it lies otherwise and begins the clip from its start or rolls first: `getup_left` and
+  `getup_right` 20 s for 16, `palm_kick_lying_thigh` 26 s for 22, `getup_carried_stands` 22 s for 16.
+- `fall_hurt_wall_back`: 22 s for 18, and the palm's contact 0.15 s for 0.3 s (0.16 to 0.21 s; without the switch 0.16
+  to 0.33 s and 1 of 5, the edge decision 348 named).
+- `palm_knockdown_face`: the left palm's nearest gap 3 cm for 1.5 (2.3 to 2.7 cm for 1.1). `palm_kick_lying_belly`: the
+  palm's longest contact 0.7 s for 1 s (0.83 s for 1.3 s).
+- `legs_kick_knee_outside_swept`: the energy a fall gains 35 J for 20 (27.4 to 28.7 J for 13: the leg thrown out is
+  thrown by its muscles; the knockdowns' limit of 40 J is as it was).
+- `getup_held`: the left hand came down over the lying body's face and stuck on its own hand there (a gap of 150 cm, put
+  on its target: `effectors_not_snapped`; 4 of 5 without the switch). Both hands begin over the places they press now
+  (the chest and the pelvis, 120 cm up): 5 of 5 with the switch and without.
+- `fall_hurt_wall_forward`, `fall_hurt_wall_side` and `getup_one_foot_stands` keep the fall they were aimed at, with
+  `life.fall_step=0` in the file: the first two are the guard of the palm on a hurt head at a wall, which this body with
+  the switch does not reach; the third is one trial of the stand with a table, whose get-up fails from the other lie (the
+  stand's sixteen falls at furniture pass on each seed).
+
+The eight aimed again pass 5 of 5 on both sides (`a10_o5_ens2`). The suite 353 of 354 against `a10_o4`: 86 hashes changed,
+every scenario with a fall from the feet. Baseline `a10_o5`.
+
+**The films.** `Saved\Films\a10_o5_back\pair.mp4`, `a10_o5_fwd`, `a10_o5_side` (200 N*s on the chest: before | the step
+on). Backward the legs are no pair: one stays lower and the body lies with one knee up; forward the split is small, one
+foot left up behind. Not done: the palm's reach on a body that lies with its head turned; the palm on a hurt head at a wall.

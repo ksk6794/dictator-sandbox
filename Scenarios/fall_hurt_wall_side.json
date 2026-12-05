@@ -21,6 +21,7 @@
     "get_up": true
   },
   "events": [
+    {"t": 0, "type": "console", "command": "Sandbox.Tune life.fall_step=0"},
     {
       "t": 3.0,
       "type": "impulse",

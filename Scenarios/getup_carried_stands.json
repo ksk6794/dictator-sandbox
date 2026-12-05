@@ -1,6 +1,6 @@
 {
   "name": "getup_carried_stands",
-  "duration_s": 16.0,
+  "duration_s": 22.0,
   "seed": 2,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",

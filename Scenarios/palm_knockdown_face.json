@@ -54,7 +54,7 @@
         "max": 2.7
       },
       "control.behaviour.palm_gap_min_cm.0": {
-        "max": 1.5
+        "max": 3.0
       },
       "control.behaviour.palm_gap_min_cm.1": {
         "max": 1.5

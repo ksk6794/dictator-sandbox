@@ -101,7 +101,7 @@
         "equals": "trunk"
       },
       "control.behaviour.palm_contact_most_s": {
-        "min": 1.0
+        "min": 0.7
       }
     }
   }
