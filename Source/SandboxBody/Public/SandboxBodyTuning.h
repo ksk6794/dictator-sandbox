@@ -1241,6 +1241,8 @@ struct FSandboxPoseTuning
 	FSandboxPose BreathStand;
 	/** Audit 10 (life.stir): how a body that was just struck, fell or got up stands at the full stir: the trunk and the head a little bent. */
 	FSandboxPose Stoop;
+	/** Decision 371 (life.hurt_leg_bend): the trunk bent to a hurt thigh, at the bend's whole share. */
+	FSandboxPose HurtThigh;
 	/**
 	 * Audit 10 (life.lie_rest): how a body that has lain a while on its back settles: one leg nearly straight, the other knee up, the
 	 * arms let down. Also used as its mirror image, by the run's chance.
@@ -2219,6 +2221,23 @@ struct FSandboxLifeTuning
 	double NeckReflexForwardMps = 0.0;
 	/** The hands laid on a struck thigh or chest are aimed this far into the surface, fingers first, degrees (the closing: a hand that hovers). 0: flat, as before. */
 	double HurtPalmTiltDeg = 0.0;
+	/**
+	 * After audit 10 (decision 371): the place of the hand on a hurt thigh is taken no further from the shoulder than this share of the
+	 * arm's length to the wrist, with the palm's middle beyond it: up the thigh from the bruise until it is so, and again as the body
+	 * straightens. 0: within a straight arm, as it was (the hand hung beside the thigh, its palm turned back).
+	 */
+	double HurtLegReachShare = 0.0;
+	/**
+	 * Decision 371: while the hand lies on a hurt thigh the trunk is bent to it, poses.hurt_thigh by this share, in over
+	 * hurt_leg_bend_in_s and out over hurt_leg_bend_out_s; the hand then begins on a body that stands. 0: no bend, as it was.
+	 */
+	double HurtLegBend = 0.0;
+	/** Decision 371: how far round the thigh the hand's place is turned, from the side of the bruise (0) toward the side of the body, where the arm hangs (1). */
+	double HurtLegTurn = 0.0;
+	/** Decision 371: the thigh's hand is aimed this far into the surface, fingers first, degrees (the chest's: hurt_palm_tilt_deg). */
+	double HurtLegTiltDeg = 0.0;
+	double HurtLegBendInS = 0.0;
+	double HurtLegBendOutS = 0.0;
 	/** 1: a standing body led by a clip whose pelvis is more than thresholds.fall_pelvis_drop_cm under where the clip has it has its lead dropped and judges itself (the closing's third reading). */
 	double LeadFall = 0.0;
 	/**

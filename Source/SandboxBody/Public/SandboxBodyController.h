@@ -2785,6 +2785,18 @@ private:
 	int32 HurtLegPalmSide = -1;
 	double HurtLegPalmUntilS = -1.0;
 	bool bHurtLegPalmTried = false;
+	/** Fixed: the palm's middle beyond the wrist, cm, and how far up the thigh, toward the hip, the hand's place may be taken (a share of the way from the bruise). */
+	static constexpr double HurtLegPalmMiddleCm = 6.0;
+	static constexpr double HurtLegUpMost = 0.7;
+	/** Fixed: a hand whose place has been out of a straight arm's reach for this long is taken off (it would hover). s. */
+	static constexpr double HurtLegFarMostS = 0.3;
+	/** How far up the thigh from the bruise, toward the hip, the hand's place has been taken (a share of that way), and for how long it has been out of the arm's reach. */
+	double HurtLegUp = 0.0;
+	double HurtLegFarS = 0.0;
+	/** How much of the trunk's bend to a hurt thigh is on, 0 to 1 (life.hurt_leg_bend_in_s, _out_s). */
+	double HurtLegBendShare = 0.0;
+	/** The side the trunk is bent to (the hand's; kept while the bend goes out). */
+	int32 HurtLegBendSide = 0;
 	/** Whether this contact's sum has crossed life.hurt_leg_from_ns already (as bLookContactTold for the look). */
 	bool bHurtLegTold = false;
 	/** The same for life.rise_hit_from_ns. */

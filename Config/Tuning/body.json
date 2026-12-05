@@ -339,7 +339,13 @@
     "follow_lifted_time_s": 0.3,
     "straddle_side_cm": 75,
     "straddle_fore_cm": 58,
-    "straddle_below_ns": 120
+    "straddle_below_ns": 120,
+    "hurt_leg_reach_share": 0.9,
+    "hurt_leg_bend": 1.0,
+    "hurt_leg_bend_in_s": 0.5,
+    "hurt_leg_bend_out_s": 0.8,
+    "hurt_leg_turn": 0.75,
+    "hurt_leg_tilt_deg": 10
   },
   "fall": {
     "aim": 0,

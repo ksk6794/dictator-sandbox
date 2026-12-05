@@ -15677,3 +15677,53 @@ replay 12 of 12 and with the walk 18 of 18. A measure of the run, read only: `co
 blow from behind, the second from the other side: the worst straddle of the variants, 94 cm for 2.6 s), `a10_o1_second` (the
 follow's change alone). Not done: the steps themselves are many, 5 to 6 for two blows where a person takes 3 or 4, and a body
 struck hard into a wall still stands in the split.
+
+## After audit 10: the hand on a hurt thigh (`life.hurt_leg_reach_share`, `hurt_leg_bend`, `poses.hurt_thigh`) (5 December 2026, 10:34 to 10:59)
+
+Decision 371, by the owner's word on the report's film of fix 16 (`a10_f16_thigh`, decision 369): "the left palm is turned out
+as in cerebral palsy". Scenario `strike_kick_thigh`: the foot at 7.5 m/s into the front of the left thigh.
+
+**What happens** (a log of the palm in every quarter second, taken out again). The hand is laid 0.55 s after the kick, on a
+body still gathered from it (the shoulder at 121 cm). The body straightens, the shoulder goes to 134 cm, and the place on the
+thigh's front is then 59 cm from the shoulder of an arm that is 50 cm to the wrist. The arm is asked straight, and the line
+from the shoulder to the place goes through the body's own flank: in the chest's frame the pose has the hand 18 cm toward the
+body's middle and the body's hand is 7 cm the other way, 25 cm apart; the palm's servo adds its whole 15 cm to that. The hand
+hangs beside the thigh, 30 cm from where its wrist is asked, the palm turned back as asked, its middle 7 to 10 cm from the
+thigh for the 3 s of the hold.
+
+**A body that stands upright reaches no thigh.** The hip joint is 48 cm under the shoulder and the arm is 50 cm to the wrist:
+the wrist of a hanging arm is at the hip joint's height (as a person's is), the palm's middle 6 cm under it. Of fifteen
+places on the thigh (five heights, three turns round it) none was within 0.9 of the arm of an upright body, and only the top
+of the thigh's side within a straight arm. A person bends to a thigh that hurts.
+
+**Built**, in the order it was found:
+
+- The place within a bent arm (`life.hurt_leg_reach_share` 0.9), up the thigh from the bruise, found again in every tick
+  (the body straightens and bends). By itself: no place, the hand is not raised.
+- The trunk bent forward while the hand lies (`life.hurt_leg_bend`, a new pose `poses.hurt_thigh` laid over the body's as the
+  stir's stoop is). 15 degrees forward at each of two joints of the spine brought the shoulder 18 cm forward and 3 cm down
+  (the legs straighten meanwhile): the place stayed 57 cm away, and the lower arm lay against `spine_02`, the belly of the
+  bent trunk, 127 contacts in 0.8 s.
+- The place along the thigh's own line and out of it square to that line. Out the way the blow came (a kick from below) it
+  lay 7 cm lower and moved along the thigh as the thigh leaned.
+- The place turned round the thigh toward the body's own side (`life.hurt_leg_turn`), where the forearm has no belly to
+  cross. ("Toward the side under the shoulder" turned it inward: the thigh's line leans in toward the knee.)
+- The lean to the side: `poses.hurt_thigh` with swing2 -15 at both joints lowers the shoulder from 133 to 125 cm, and the
+  place is 50 cm from it at 0.6 of the way up. Six poses tried; the three that lean away from the thigh give no hand.
+- The hand's aim: at 35 degrees into the surface (fix 24's, for a hand that could not reach) the wrist is bent sharply and
+  the fingers dig in at the pocket; at 10 degrees the hand lies along the thigh. Its own value, `life.hurt_leg_tilt_deg`.
+
+**Measured** (`Saved\Recon\a10\o2u`): the palm's middle 0.5 cm from the thigh at the nearest for 7.0 cm, within 1 cm of it for
+0.84 s of the 3 s and the hand in contact with the thigh for 0.26 s (0 and 0 before); the lower arm rests against the pelvis
+throughout, and the servo is at its 15 cm. With `hurt_leg_reach_share` and `hurt_leg_bend` at 0 and the tilt at 35 the
+hashes are the baseline's.
+
+**Checks.** The suite 353 of 354 against `a10_o1`: six hashes changed, each a blow on a thigh (`strike_kick_thigh`,
+`life_hurt_leg`, `legs_thigh_front_60_follows`, `legs_knee_light_stands`, `push_thigh_200_stumbles`, `strike_punch_leg`: the
+palm's middle 0 to 2.3 cm from the thigh at the nearest, the hand held 3 s in each). The push matrix passes, the knockdowns
+8 of 8, the sweep table passes, the scorecard's rows the same but C25's count of scenarios.
+
+**The films.** `Saved\Films\a10_o2_thigh\pair.mp4` (the report's kick, the whole body: before | after),
+`a10_o2_thigh_near` (the hand, near), `a10_o2_thigh_right` (the same kick at the right thigh: the mirrored pose). Not done:
+the hand lies on the top of the thigh's outer front, 10 to 12 cm above a bruise in the middle of the thigh (the fingers reach
+it); a kick at the shin or the knee has no hand; the body does not rub the place or shift on the leg.
