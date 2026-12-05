@@ -16419,3 +16419,36 @@ the value in a dummy until then and it holds (the timings and `renderer` in `met
 Left for the owner's look in the headset: whether the picture is his; then, if frames still drop, the hair's voxels
 (-0.6 ms) and the target at 80%. Looked at and left: the hair's two whole-view passes that do not depend on the hair
 (`TileClassification` 0.41 ms, the hair-only depth's clear 0.33) have no switch of their own in the engine.
+
+## The headset's frame: memory on the card and the internal size (5 December 2026, 18:47 to 19:01)
+
+The owner: "Продумай глубокую оптимизацию и улучшение потребление GPU и VRAM без существенного снижения качества видео."
+Measured for the plan ([`docs/headset-performance.md`, "The deeper plan"](headset-performance.md#the-deeper-plan)); nothing
+switched on. The stand as before, with decision 390's list (`Saved\Tools\gpu_audit\G` and `M`; `gpu3.ps1` there gives a
+view console commands).
+
+**Memory on the card** (an RTX 5080, 16 GB; `nvidia-smi`'s peak during a run less what the desktop held before it, 2.1 GB):
+the process takes **about 4.7 GB at the headset's size**. Of it 1.54 GB stays from frame to frame (`rhi.DumpResourceMemory`):
+textures 750 MB of a streaming pool of 1000, three TAA histories of 161 MB each (float RGBA, each the width of both eyes),
+the stand's own offscreen window 81 MB, a shadow cache 32 MB, the GPU particles' buffers 52 MB with no particle in the
+project, the hair's strands 23 MB. The other 3.2 GB or so are the frame's own targets, which go with the number of
+pixels. The largest textures: the body's normal and specular maps at 8192, 85 MB each, of a body the uniform covers but
+for the hands and the neck; the wrinkle masks' array 53 MB; ten maps of the clothes and the face at 4096, 21 MB each; two
+colour maps of the bought outfit's first camouflage (32 MB) that the painted uniform no longer shows.
+Memory is not what holds the frame: 4.7 of 16 GB.
+
+**A smaller internal size, the output as it is** (`r.ScreenPercentage`, on top of the target's 85%), far / near / the
+session's scene, ms; the picture's edge strength on the face against the full size:
+
+| Internal size | ms | Edges | Memory |
+| --- | --- | --- | --- |
+| 100% (decision 390) | 7.20 / 7.77 / 6.87 | 1.00 | 4.7 GB |
+| 85% | 5.91 / 6.34 / 5.65 | 0.93 | |
+| 77% | 5.28 / 5.65 / 5.06 | 0.89 | 3.45 GB |
+| 70% | 4.76 / 5.11 / 4.68 | 0.84 | |
+| 77% and the hair's voxels off | 5.10 / 5.46 / 4.88 | | |
+
+The softening is seen on the stand's stills side by side at 77% and plainly at 70%. `r.TemporalAA.Upsampling=1` changes
+neither the time nor a pixel: the history stays at the internal size (4896 wide at 77%) and the picture is stretched
+after it, so this is a plain upscale, not a temporal one. TSR at 77%: 9.8 to 10.2 ms, worse than no upscale at all.
+`r.TemporalAA.R11G11B10History=1` leaves the histories float RGBA; no particles on the GPU and no physics field: 10 MB.

@@ -76,6 +76,39 @@ and films keep today's values, why in [`docs/testing.md`](testing.md#the-headset
 the decision gets its row in [`docs/decisions.md`](decisions.md), and the frame is measured again in the headset. Each
 run prints the values it ran with ("the headset plan's values").
 
+## The deeper plan
+
+Asked by the owner on 5 December 2026 ("глубокую оптимизацию... GPU и VRAM без существенного снижения качества видео").
+The figures are [`docs/testing.md`'s](testing.md#the-headsets-frame-memory-on-the-card-and-the-internal-size-5-december-2026-1847-to-1901);
+nothing below is on. After decision 390 the stand's frame at the face is 7.85 ms: the hair 2.3, everything that is paid
+per pixel whatever is in view about 4.5, the character's shadow 0.3. So two things are left worth the work: **fewer
+pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) and goes down with the pixels.
+
+| | What | Saves | Costs the picture | Needs |
+| --- | --- | --- | --- | --- |
+| D1 | **A budget that is checked.** The stand into `Tools\` as a tool with a verdict: the frame at the face and far, and the memory, against limits, run after every change to the character, the room or the renderer | nothing by itself: it keeps what is won. The hair's 4.6 ms came in unseen between M1 and December | none | no headset |
+| D2 | **The lenses' hidden area.** SteamVR gave the plugin no mask; if a run in the headset says it still gives none, take the mesh from SteamVR's own interface (or a circle fitted in the headset) and give it to the engine through a headset module of our own | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
+| D3 | **Dynamic resolution.** The engine lowers the internal size only on frames that would miss 9 ms (the face filling the view) and renders at full size otherwise | holds 90 by itself; at the floor of 77% a frame of 7.85 ms is 5.65 | softer for the moments it is low; none otherwise | the headset: whether the engine's dynamic resolution works under OpenXR on SteamVR is not known yet |
+| D4 | **A fixed smaller internal size**, if D3 cannot be had: 85% | 18% (7.85 to 6.34); memory about 0.6 GB | edges 7% softer on the stand's stills; the target is still 1.35 times the panel's own 2000 x 2040 | the owner's look |
+| D5 | **The hair's voxels off** (the old step 2) | 0.2 to 0.6 ms | the hair against light | the owner's look |
+| D6 | **The hair as cards beyond about 2 m**, strands near. The haircut's far levels are empty today, which is why the strands are forced at every distance | up to 2.3 ms on a body that is far, where the frame is already the lightest | the hair from afar, if the cards are good; a visible switch if not | asset work on the groom; last |
+| D7 | **Memory, by what is wasted**: the body's two 8192 maps under the uniform to 2048 (160 MB), the outfit's first camouflage no longer referenced (32 MB), the GPU particles' buffers (52 MB) | about 250 MB of 4.7 GB | none to the eye: the hands and the neck are a small part of those maps, to be checked on a film | no headset; after every build of the character, like the other steps |
+
+**The order.** First the owner's look and the measurement of decision 390 in the headset. Then D1 (a day's work, no
+headset). In the same headset session: the mask's share for D2, D3 tried, D5 looked at. D2 is built if its share is
+10% or more. D4 only if D3 does not work. D7 when a build of the character comes anyway. D6 only if far bodies still
+drop frames, which the figures do not suggest.
+
+**What it adds up to, on the stand at the face:** 13.3 ms before, 7.85 now, about 6.7 with the mask at 15%, and a floor
+of about 4.8 on the heaviest frames with dynamic resolution; in the headset by the same ratio about 7.5, 6.4 and 4.6 ms
+against the budget of 9.
+
+**Looked at and not in the plan:** a temporal upscale (TAA does not upsample here, TSR costs more than it saves),
+foveation by variable-rate shading (slower in the deferred renderer; the headset's eye tracking does not reach the PC),
+forward shading (the strands and the skin are the deferred renderer's), a lighter TAA history (the engine keeps float
+RGBA), the hair's two whole-view passes, 0.74 ms that do not depend on the hair (no switch in the engine; the engine is
+the launcher's and is not patched).
+
 ## Tried and not offered
 
 - Nothing gained: `r.ShadowQuality` 3 and 2, `r.Shadow.MaxResolution=1024`, the hair's samples a pixel 2 and 1, its
