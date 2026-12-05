@@ -15016,3 +15016,33 @@ a standing body under a press, and the tables' pushes are forces without a conta
 
 Not done: a fist that hovers at the chest without touching (the body sees nothing without `-Perception`); the trunk's own
 answer to the press (the audit's T13, the limbo crouch).
+
+## Audit 10, fix 13: the step that fails (`life.fall_step`), built and left at 0 (5 December 2026, 02:43 to 03:00)
+
+Decision 353, theme T7. The reader of the falls: "tips over its feet as one straight piece", "no step at all", "the legs keep
+the standing pose and stay together". Measured on the three falls from 200 N*s (`Saved\Recon\a10\f13`, the knees' bend,
+the feet apart): the legs do fold (the knees 45 to 100 degrees within 0.3 s; the fall is called 0.09 to 0.14 s after the
+blow), but both alike, with the feet 22 to 29 cm apart all the way down. The fall's three poses have the same angles for
+both legs.
+
+Built: turns for one leg added over the fall's pose (backward one leg left long while the other folds; forward one thigh
+ahead and the other behind; to a side the upper leg swung out), the leg by a step under way or by the run's chance.
+`Saved\Recon\a10\f13on`: the feet 52 cm apart backward (for 23), 80 to 98 cm forward with the first values (the files' are
+smaller), and to a side the upper foot 47 to 61 cm up for a moment. To a side the first pose, the leg of the fall's side
+thrown out, did nothing: that foot is the one the body turns over.
+
+**The films** (`Saved\Films\a10_f13_back\pair.mp4`, `a10_f13_fwd`, `a10_f13_side`, 0 beside 1): backward the legs are no
+pair from 3.3 s and the body lies with one knee up and one leg long where both knees stood up; forward a stride in the air
+and one knee drawn up on the floor; to a side the upper leg swings up at 3.5 to 3.8 s and comes down. The first tenths of
+the fall are the same: the body is at 30 degrees when the fall is called.
+
+**Why it is at 0.** The suite with the switch: 18 failures besides the known one, with the step kept while lying and with
+it let go as the body lies alike (19), and 12 with the backward pose taken out. The body lands elsewhere and later
+(`palm_kick_lying_belly`: lying at 4.18 s for 3.99, on its other side, and the kick aimed at the belly meets the pelvis):
+the scenarios that aim at a lying body (`palm_cover_leg_lying`, `palm_cover_trunk_lying`, `palm_fist_lying_belly`,
+`palm_kick_lying_belly`, `palm_kick_lying_thigh`, `palm_knockdown_face`, `getup_gather_hit`, `getup_gather_hold`,
+`breath_phase_push`, `breath_sit_chair`, `grab_overload_tears`), the hurt palms after a wall (`fall_hurt_wall_forward`,
+`fall_hurt_wall_side`), `getup_one_foot_stands`, `fall_catch_forward` (no head speed measured), `fall_phase_catch_hold`
+(at rest after 3.14 s for a limit of 3), and two limits on the energy a fall gains (`breath_lying_flat` 43.8 J for 40,
+`legs_kick_knee_outside_swept` 28.6 J for 20: the thrown leg is work done in the air). None was looked into one by one, no
+table was run. With the switch at 0 every hash is `a10_f12`'s.

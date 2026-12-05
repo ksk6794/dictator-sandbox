@@ -302,7 +302,10 @@
     "rise_hit_pause_s": 0.5,
     "rise_hit_back_s": 0.4,
     "press_look": 1,
-    "press_look_from_n": 40
+    "press_look_from_n": 40,
+    "fall_step": 0,
+    "fall_step_in_s": 0.12,
+    "fall_step_out_s": 0.5
   },
   "fall": {
     "aim": 0,

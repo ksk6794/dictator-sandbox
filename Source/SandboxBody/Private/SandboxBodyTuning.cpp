@@ -235,6 +235,9 @@ namespace
 		Visitor(FString(TEXT("life.lie_rest_legs_nm_per_rad")), Tuning.Life.LieRestLegsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_arms_nm_per_rad")), Tuning.Life.LieRestArmsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_damping_s")), Tuning.Life.LieRestDampingS);
+		Visitor(FString(TEXT("life.fall_step")), Tuning.Life.FallStep);
+		Visitor(FString(TEXT("life.fall_step_in_s")), Tuning.Life.FallStepInS);
+		Visitor(FString(TEXT("life.fall_step_out_s")), Tuning.Life.FallStepOutS);
 		Visitor(FString(TEXT("life.rise_hit")), Tuning.Life.RiseHit);
 		Visitor(FString(TEXT("life.rise_hit_from_ns")), Tuning.Life.RiseHitFromNs);
 		Visitor(FString(TEXT("life.rise_hit_pause_s")), Tuning.Life.RiseHitPauseS);
@@ -732,6 +735,9 @@ namespace
 		Pose(TEXT("breath_stand"), Tuning.Poses.BreathStand);
 		Pose(TEXT("stoop"), Tuning.Poses.Stoop);
 		Pose(TEXT("lie_back"), Tuning.Poses.LieBack);
+		Pose(TEXT("fall_step_back"), Tuning.Poses.FallStepBack);
+		Pose(TEXT("fall_step_forward"), Tuning.Poses.FallStepForward);
+		Pose(TEXT("fall_step_side"), Tuning.Poses.FallStepSide);
 		Visitor(FString(TEXT("poses.fingers.weight")), Tuning.Poses.Fingers.Weight);
 		Visitor(FString(TEXT("poses.fingers.blend_s")), Tuning.Poses.Fingers.BlendS);
 		const auto Fingers = [&Visitor](const TCHAR* Name, auto& Values)
@@ -1465,6 +1471,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		OutError = TEXT("life.press_look needs press_look_from_n over 0");
 		return false;
 	}
+	if (!CheckRange(Life.FallStep, 1.0, TEXT("life"), TEXT("fall_step"), OutError) || !CheckRange(Life.FallStepInS, 10.0, TEXT("life"), TEXT("fall_step_in_s"), OutError) ||
+		!CheckRange(Life.FallStepOutS, 10.0, TEXT("life"), TEXT("fall_step_out_s"), OutError))
+	{
+		return false;
+	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))
 	{
 		return false;
@@ -2094,7 +2105,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit },
-		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop }, { TEXT("lie_back"), &Poses.LieBack } };
+		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop }, { TEXT("lie_back"), &Poses.LieBack },
+		{ TEXT("fall_step_back"), &Poses.FallStepBack }, { TEXT("fall_step_forward"), &Poses.FallStepForward }, { TEXT("fall_step_side"), &Poses.FallStepSide } };
 	for (const TPair<const TCHAR*, const FSandboxPose*>& Entry : PoseList)
 	{
 		for (int32 Index = 0; Index < SandboxPoseJointCount; ++Index)

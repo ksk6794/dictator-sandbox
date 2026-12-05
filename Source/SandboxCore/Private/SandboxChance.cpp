@@ -58,6 +58,7 @@ const TCHAR* FSandboxChance::PurposeName(EPurpose Purpose)
 	case EPurpose::IdleShift: return TEXT("idle_shift");
 	case EPurpose::Vary: return TEXT("vary");
 	case EPurpose::LieRest: return TEXT("lie_rest");
+	case EPurpose::FallStep: return TEXT("fall_step");
 	default: return TEXT("other");
 	}
 }

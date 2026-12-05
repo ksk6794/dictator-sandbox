@@ -1237,6 +1237,13 @@ struct FSandboxPoseTuning
 	 */
 	FSandboxPose LieBack;
 	/**
+	 * Audit 10 (life.fall_step): turns added to the fall's pose for the step that fails, written for the left leg thrown out
+	 * (backward and forward; the mirror image by the leg) and for a fall to the left (mirrored for the right).
+	 */
+	FSandboxPose FallStepBack;
+	FSandboxPose FallStepForward;
+	FSandboxPose FallStepSide;
+	/**
 	 * The clip whose motion a standing body carries on top of its stance: breathing, the shoulders, a slow sway
 	 * (FSandboxIdleMotion; "poses.idle.animation", an asset path, empty for none). Read when the body starts; a
 	 * change while it runs is not followed.
@@ -2155,6 +2162,16 @@ struct FSandboxLifeTuning
 	double RiseHitFromNs = 0.0;
 	double RiseHitPauseS = 0.0;
 	double RiseHitBackS = 0.0;
+	/**
+	 * The step that fails (theme T7 of the audit: every fall tips over two feet that stay side by side, the legs one mirror pair
+	 * from the blow to the floor). fall_step 1: as a fall begins, one leg is thrown out the way the body goes, the turns of
+	 * poses.fall_step_back, fall_step_forward or fall_step_side added to the fall's pose over fall_step_in_s; backward and forward
+	 * the leg is the one in the air if a step was under way, or else chosen by the run's chance. Let go over fall_step_out_s as
+	 * the body lies, or for a cover or a hold.
+	 */
+	double FallStep = 0.0;
+	double FallStepInS = 0.0;
+	double FallStepOutS = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

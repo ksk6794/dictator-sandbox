@@ -48,6 +48,11 @@ public:
 		 * body's controller gives a fixed sequence, as for IdleLook.
 		 */
 		LieRest,
+		/**
+		 * Audit 10 (life.fall_step): which leg a body that falls backward or forward throws out as the step that fails. With seed 0
+		 * the body's controller gives a fixed sequence, as for IdleLook.
+		 */
+		FallStep,
 		Count
 	};
 

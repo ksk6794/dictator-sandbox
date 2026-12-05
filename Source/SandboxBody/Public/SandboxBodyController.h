@@ -177,6 +177,8 @@ struct FSandboxBehaviourView
 	double ArmSwingMax = 0.0;
 	double ArmSwingS = 0.0;
 	int32 LieRests = 0;
+	/** Audit 10 (life.fall_step): how many falls threw a leg out. */
+	int32 FallSteps = 0;
 	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
 	bool bLieSettlingNow = false;
 	FString LieRestWay;
@@ -1361,6 +1363,15 @@ private:
 	enum class EFallWay : uint8;
 	EFallWay LieRestWay{};
 	bool bLieRestMirror = false;
+	/**
+	 * Audit 10 (life.fall_step): the step that fails. On from the first tick of a fall (once a fall: bFallStepTried) until the body
+	 * lies, or a cover or a hold lets it go; its share of the added pose, and whether the right leg is the one thrown out.
+	 */
+	bool bFallStep = false;
+	bool bFallStepTried = false;
+	bool bFallStepMirror = false;
+	double FallStepShare = 0.0;
+	int32 FallStepDraws = 0;
 	double LieRestSinceS = -1.0;
 	double LieRestShare = 0.0;
 	/** Since when nothing has held the body from settling (no cover, no hold, no hand offered); -1 while something does. */

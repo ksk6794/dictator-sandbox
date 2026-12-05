@@ -462,6 +462,11 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	CoverTireNow = 0.0;
 	bLieRestPose = false;
 	bLieRestMirror = false;
+	bFallStep = false;
+	bFallStepTried = false;
+	bFallStepMirror = false;
+	FallStepShare = 0.0;
+	FallStepDraws = 0;
 	LieRestSinceS = -1.0;
 	LieFreeSinceS = -1.0;
 	LieRestShare = 0.0;
@@ -934,6 +939,35 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// R3 (docs/recon/r3_plan.md): every item behind a switch of its own (fall.arm_curve, catch, head, curl, sit, turn), or begun by
 	// fall.crouch's fall from a crouch; fall.palms acts only in a run already begun. With all of them 0 nothing here reaches the body.
 	const FSandboxFallAimTuning& Fall = Tuning.FallAim;
+	// Audit 10 (life.fall_step): the step that fails, begun at a fall's first tick and let go as the body lies (kept lying, it was
+	// another lying pose under the palms, the covers and the get-up: 18 scenarios of the suite failed). Not a body the run laid down
+	// or spawned in the air (as below), nor one that hangs or is posed from outside.
+	{
+		const bool bDown = State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying;
+		if (!bDown)
+		{
+			bFallStep = false;
+			bFallStepTried = false;
+		}
+		else if (State == ESandboxBodyState::Falling && !bFallStepTried)
+		{
+			bFallStepTried = true;
+			if (Tuning.Life.FallStep > 0.5 && StateEnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && !bProtectPose)
+			{
+				bFallStep = true;
+				// The leg already in the air, if a step was under way (Swing.Side: 0 the left); else by the run's chance.
+				bFallStepMirror = Swing.bActive ? Swing.Side == 1 : IdleDraw(FSandboxChance::EPurpose::FallStep, FallStepDraws) >= 0.5;
+				++BehaviourView.FallSteps;
+			}
+		}
+		if (bFallStep && (State != ESandboxBodyState::Falling || bProtectPose || bHeldUp || IsPosedFromOutside()))
+		{
+			bFallStep = false;
+		}
+		const double InS = Tuning.Life.FallStepInS;
+		const double OutS = Tuning.Life.FallStepOutS;
+		FallStepShare = bFallStep ? FMath::Min(FallStepShare + (InS > 0.0 ? DeltaTime / InS : 1.0), 1.0) : FMath::Max(FallStepShare - (OutS > 0.0 ? DeltaTime / OutS : 1.0), 0.0);
+	}
 	// L5 (fall.ready; the ninth reading's first finding): while a run begun at the sign still stands on its legs, a touch is not the
 	// fall's: a forearm that brushes a wall or a tabletop as the body steps neither counts as a hand on the floor nor holds the aim.
 	// (By the state alone, the run's own flag not asked: in the tick a run begins at the sign it is the ready phase already, and in the
@@ -1551,6 +1585,18 @@ void USandboxBodyController::AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const
 			Merge(Each);
 		}
 	}
+	// Audit 10 (life.fall_step): the leg thrown out, over the fall's pose of the same way.
+	if (FallStepShare > 0.0)
+	{
+		const bool bSide = FallWay == EFallWay::Left || FallWay == EFallWay::Right;
+		const FSandboxPose& Written = FallWay == EFallWay::Back ? Tuning.Poses.FallStepBack : FallWay == EFallWay::Forward ? Tuning.Poses.FallStepForward : Tuning.Poses.FallStepSide;
+		const bool bMirror = bSide ? FallWay == EFallWay::Right : bFallStepMirror;
+		PoseRig.BuildTurns(bMirror ? FSandboxPoseTuning::Mirrored(Written) : Written, FMath::SmoothStep(0.0, 1.0, FallStepShare), Drawn);
+		for (const FSandboxPoseTurn& Each : Drawn)
+		{
+			Merge(Each);
+		}
+	}
 	// fall.crouch: the back rounded, the chin in, the hips and knees folded, on top of the cover's pose.
 	if (FallRun.CrouchShare > 0.0)
 	{
@@ -1757,7 +1803,8 @@ void USandboxBodyController::UpdatePoseTurns()
 		}
 	}
 	// R3 (items c and e): the head kept off the floor, the sit and the turn, as much of each as is on now.
-	if (FallRun.HeadShare > 0.0 || FallRun.SitShare > 0.0 || FallRun.TurnShare > 0.0 || FallRun.CrouchShare > 0.0 || FallRun.PalmIn[0] > 0.0 || FallRun.PalmIn[1] > 0.0)
+	if (FallRun.HeadShare > 0.0 || FallRun.SitShare > 0.0 || FallRun.TurnShare > 0.0 || FallRun.CrouchShare > 0.0 || FallRun.PalmIn[0] > 0.0 || FallRun.PalmIn[1] > 0.0 ||
+		FallStepShare > 0.0)
 	{
 		AddFallTurns(Turns);
 	}
