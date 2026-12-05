@@ -16576,3 +16576,10 @@ the side and the front (no stumble: the lead ends as today).
 
 **The film** (`Saved\Films\r4_stumble_led\pair.mp4`: 70 N*s into the back of the run, today and with the switch), one
 question for the owner. Baseline `r4_stumble_led`.
+
+## R4: the stumble within the lead turned back by the owner (5 December 2026, 19:48)
+
+Decision 395. The owner on the pair of decision 394: "Нет! Падение в «сейчас» выглядит гораздо более естественно!" The switch
+stays 0; nothing in the files changes. With decision 268 this is the second stumble after a shove into a runner's back that
+the eye refused, each a body kept up by the world's pull where its own fall was the natural answer. Not offered again without
+his word. The three scenarios keep the built code under the suite.

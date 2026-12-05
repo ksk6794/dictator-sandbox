@@ -296,7 +296,7 @@ says where each open piece went. The items keep their numbers, which other docum
 **The face, from 4 December 2026 (decision 304).** The owner turned to the face's expressions that day: a track of its own beside
 the list, planned in [`docs/face.md`](face.md) (parts F1 to F14: the lids' two defects first, then the expressions; FR-23, which
 item 11 held as "simple expressions", is widened to it). It touches no body and moves no hash. R4's next step by decision 245, the
-stumbles, was taken up again on 5 December (decision 394: a stumble within the lead, built at 0, waiting for the owner's look); F13 (the hands' gestures of two photos) is the body's work and is placed by the owner when
+stumbles, was taken up again on 5 December (decision 394: a stumble within the lead, built at 0) and turned back by the owner on its film (decision 395: the fall looks more natural); F13 (the hands' gestures of two photos) is the body's work and is placed by the owner when
 it comes.
 
 Done before the list: **the player's movement in VR** (FR-42, decisions 24 to 28; built on 26 November 2026, the player's side
