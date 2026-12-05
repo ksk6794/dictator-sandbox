@@ -16028,3 +16028,45 @@ body weight for 0.79, the other rows the same. Baseline `a10_o14`.
 
 A film is looked at whole before it goes to the owner: `a10_o2_thigh` and the first `a10_o4_front` had cut the head and the
 feet off the body, which had come to stand elsewhere since their cameras were set.
+
+## Decision 384's part: the turn from the back onto the front (`getup.turn_front`), built at 0 (5 December 2026, 15:00 to 15:24)
+
+The owner's yes of decision 384: a body on its back turns over a side onto its front and rises by the clip from the front,
+which he took in decision 382's film. Read before the plan: pitfalls, falls and the get-up; `docs/testing.md`, "R2, step 9",
+the L6 trials and decisions 177 and 193 to 195, by what they did (the roll's poses, what carries weight, the arm that turns
+the body). What was known: a roll onto the front had only ever been made from a side, by the old pose (the far arm across and
+down, the far thigh flexed 90 and across); the staged pose with the palm before the chest left the body on its side; nothing
+had been tried from the back, and `getup.roll_side_deg` cannot be 0. The sample's other clips from the back
+(`M_ragdoll_getup_walk_B`, `crouch_B`, `run_B`; `Saved\Films\clip_M_ragdoll_getup_walk_B\sheet.png`) are the same kip onto
+the feet, and its `roll_L` gets up out of a dive.
+
+**Built** (decision 385): the roll's own phase of the get-up, no clip and no carry, with four stages of written poses in
+place of the roll's one (`UpdateRoll`, `ApplyPose`, `StartRoll`; `FGetUpRun::TurnStage`). The far foot planted and that hip
+straightened is what lifts the far side of the pelvis: the hips' line is 46 degrees from level 0.78 s after the push begins,
+at the first try. Then the old pose's far knee and arm take it over (0.8 s), and it settles flat.
+
+**The arms of the settled body**, four turns of the upper arm filmed from above (`Saved\Films\t384_d0` to `_d3`): turned
+out 90 or 45 degrees with the upper arms raised 40, the body lies flat with its elbows out (the clip from its beginning,
+cost 38 cm, the pelvis 16 cm up, turned 5 degrees); turned in 45 or 90, the arms push it back onto its back and it rises by
+the clip from the back. Before that, with the upper arms down and turned out 80, both arms ended under the chest: the clip
+began from a body 24 cm up and turned 42 degrees, and the carry flung a leg through the air (`t384_c0`). Without the
+settling the clip begins at 0.8 s from a body propped on a knee, 43 degrees over: it stands in 5.4 s (`t384_c2`); in the first try, built so, a leg swung wide
+in the air on the way (`t384_a`).
+
+**Measured with `getup.turn_front=1`** (`checks.ps1 -Label t384`): laid on its back the body turns in 3.8 s and stands 8.2 s
+after its first move (5.6 s today); the stand on three seeds 148 of 150 end standing, 144 at the first attempt, 1.07
+attempts a fall (149, 143 without); the knockdowns 8 of 8; the scorecard's C21 5.6 s in the median of 4 (5.6 to 8.2), the
+world's pull while getting up 0.68 of the body's weight for 0.80. The suite: 31 scenarios fail beside the known one. Read by
+their failed checks: hands, hits and commands timed to a moment of the rise from the back (the drags, the pulls on an arm,
+the pushes by phase, the commands while rising), runs that end before the longer rise is over (six end in the stagger that
+follows standing), and `getup_roll_left_back`, `_right_back` and `_right_front`, which expect the roll's way. One body on
+its right side settled 61 degrees over and rose by the clip from 0.77 s. Not looked into one by one: that is the work after
+the owner's yes. The largest jump of a command with the switch: 511 N*m (`getup_drag_wrists_crouch`, the hands take the
+wrists during the turn; 395 without), a target's step of 173 degrees in `getup_drag_wrists_rise`: to be measured again once
+those scenarios are timed to the new rise.
+
+**At 0** every hash is `a10_o14`'s (354 the same), 73 unit tests. New scenario `getup_turn_back_front` (switches the turn on
+for itself: laid on its back, it turns, the front down within 30 degrees, and stands at the first attempt). The films:
+`Saved\Films\d384_back\pair.mp4` (today's rise from the back beside the turn), `d384_side` (a body on its side: today it
+rolls onto its back and rises by the kip, with the switch it goes over onto its front; its far leg is in the air for a
+moment as it waits on its side).

@@ -771,6 +771,10 @@ namespace
 		Pose(TEXT("roll_to_front"), Tuning.Poses.RollToFront);
 		Pose(TEXT("roll_front_support"), Tuning.Poses.RollFrontSupport);
 		Pose(TEXT("roll_back_support"), Tuning.Poses.RollBackSupport);
+		Pose(TEXT("turn_gather"), Tuning.Poses.TurnGather);
+		Pose(TEXT("turn_push"), Tuning.Poses.TurnPush);
+		Pose(TEXT("turn_over"), Tuning.Poses.TurnOver);
+		Pose(TEXT("turn_settle"), Tuning.Poses.TurnSettle);
 		Pose(TEXT("fall_curl"), Tuning.Poses.FallCurl);
 		Pose(TEXT("fall_sit"), Tuning.Poses.FallSit);
 		Pose(TEXT("fall_turn"), Tuning.Poses.FallTurn);
@@ -871,6 +875,13 @@ namespace
 		Visitor(FString(TEXT("getup.roll_staged")), Tuning.GetUp.RollStaged);
 		Visitor(FString(TEXT("getup.roll_limbs_s")), Tuning.GetUp.RollLimbsS);
 		Visitor(FString(TEXT("getup.roll_trunk_s")), Tuning.GetUp.RollTrunkS);
+		Visitor(FString(TEXT("getup.turn_front")), Tuning.GetUp.TurnFront);
+		Visitor(FString(TEXT("getup.turn_gather_s")), Tuning.GetUp.TurnGatherS);
+		Visitor(FString(TEXT("getup.turn_push_s")), Tuning.GetUp.TurnPushS);
+		Visitor(FString(TEXT("getup.turn_over_s")), Tuning.GetUp.TurnOverS);
+		Visitor(FString(TEXT("getup.turn_settle_s")), Tuning.GetUp.TurnSettleS);
+		Visitor(FString(TEXT("getup.turn_wait_s")), Tuning.GetUp.TurnWaitS);
+		Visitor(FString(TEXT("getup.turn_side_deg")), Tuning.GetUp.TurnSideDeg);
 		Visitor(FString(TEXT("getup.fit_surface")), Tuning.GetUp.FitSurface);
 		Visitor(FString(TEXT("getup.over_surface")), Tuning.GetUp.OverSurface);
 		Visitor(FString(TEXT("getup.over_surface_cm")), Tuning.GetUp.OverSurfaceCm);
@@ -1811,6 +1822,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.RollStaged, 1.0, TEXT("getup"), TEXT("roll_staged"), OutError) ||
 		!CheckRange(GetUp.RollLimbsS, 10.0, TEXT("getup"), TEXT("roll_limbs_s"), OutError) ||
 		!CheckRange(GetUp.RollTrunkS, 10.0, TEXT("getup"), TEXT("roll_trunk_s"), OutError) ||
+		!CheckRange(GetUp.TurnFront, 1.0, TEXT("getup"), TEXT("turn_front"), OutError) ||
+		!CheckRange(GetUp.TurnGatherS, 10.0, TEXT("getup"), TEXT("turn_gather_s"), OutError) ||
+		!CheckRange(GetUp.TurnPushS, 10.0, TEXT("getup"), TEXT("turn_push_s"), OutError) ||
+		!CheckRange(GetUp.TurnOverS, 10.0, TEXT("getup"), TEXT("turn_over_s"), OutError) ||
+		!CheckRange(GetUp.TurnSettleS, 10.0, TEXT("getup"), TEXT("turn_settle_s"), OutError) ||
+		!CheckRange(GetUp.TurnWaitS, 10.0, TEXT("getup"), TEXT("turn_wait_s"), OutError) ||
+		!CheckRange(GetUp.TurnSideDeg, 90.0, TEXT("getup"), TEXT("turn_side_deg"), OutError) ||
 		!CheckRange(GetUp.FitSurface, 1.0, TEXT("getup"), TEXT("fit_surface"), OutError) ||
 		!CheckRange(GetUp.OverSurface, 1.0, TEXT("getup"), TEXT("over_surface"), OutError) ||
 		!CheckRange(GetUp.OverSurfaceCm, 200.0, TEXT("getup"), TEXT("over_surface_cm"), OutError) ||
@@ -1902,6 +1920,11 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (GetUp.Roll > 0.5 && (GetUp.RollS <= 0.0 || GetUp.RollDoneDeg >= GetUp.RollSideDeg))
 	{
 		OutError = TEXT("getup.roll needs roll_s above 0 and roll_done_deg below roll_side_deg");
+		return false;
+	}
+	if (GetUp.TurnFront > 0.5 && (GetUp.Roll <= 0.5 || GetUp.TurnGatherS <= 0.0 || GetUp.TurnPushS <= 0.0 || GetUp.TurnOverS <= 0.0))
+	{
+		OutError = TEXT("getup.turn_front needs getup.roll and turn_gather_s, turn_push_s and turn_over_s above 0");
 		return false;
 	}
 	if (GetUp.HoldChainFullN <= 0.0 || (GetUp.HoldForceN > 0.0 && GetUp.HoldSlowFromN >= GetUp.HoldForceN))
@@ -2231,6 +2254,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("balance_back"), &Poses.BalanceBack }, { TEXT("balance_forward"), &Poses.BalanceForward }, { TEXT("balance_side"), &Poses.BalanceSide },
 		{ TEXT("roll_to_back"), &Poses.RollToBack }, { TEXT("roll_to_front"), &Poses.RollToFront },
 		{ TEXT("roll_front_support"), &Poses.RollFrontSupport }, { TEXT("roll_back_support"), &Poses.RollBackSupport },
+		{ TEXT("turn_gather"), &Poses.TurnGather }, { TEXT("turn_push"), &Poses.TurnPush }, { TEXT("turn_over"), &Poses.TurnOver },
+		{ TEXT("turn_settle"), &Poses.TurnSettle },
 		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit },

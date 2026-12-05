@@ -631,6 +631,12 @@ void USandboxBodyController::ApplyPose()
 		const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
 		FSandboxPose Roll = bStaged ? (GetUpRun.bRollToFront ? Tuning.Poses.RollFrontSupport : Tuning.Poses.RollBackSupport) :
 			GetUpRun.bRollToFront ? Tuning.Poses.RollToFront : Tuning.Poses.RollToBack;
+		// Decision 384 (getup.turn_front): a turn onto the front holds its stage's pose.
+		if (GetUpRun.TurnStage != INDEX_NONE)
+		{
+			Roll = GetUpRun.TurnStage == 0 ? Tuning.Poses.TurnGather : GetUpRun.TurnStage == 1 ? Tuning.Poses.TurnPush :
+				GetUpRun.TurnStage == 2 ? Tuning.Poses.TurnOver : Tuning.Poses.TurnSettle;
+		}
 		// Once it has come in, on toward getup.roll_push times its angles (UpdateRoll).
 		if (GetUpRun.bRollPushed)
 		{
@@ -652,7 +658,7 @@ void USandboxBodyController::ApplyPose()
 		return;
 	}
 	// L6 again (decision 193): first the limbs go to their supports, the trunk and the head held as the body lay (StartRoll).
-	if (bRoll && Tuning.GetUp.RollStaged > 0.5 && !GetUpRun.bRollTrunk)
+	if (bRoll && Tuning.GetUp.RollStaged > 0.5 && !GetUpRun.bRollTrunk && GetUpRun.TurnStage == INDEX_NONE)
 	{
 		for (FSandboxPoseBone& Bone : Bones)
 		{
@@ -669,6 +675,11 @@ void USandboxBodyController::ApplyPose()
 	{
 		const double StagesS = Tuning.GetUp.RollLimbsS + Tuning.GetUp.RollTrunkS;
 		RollBlendS = GetUpRun.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - StagesS, 0.1) : GetUpRun.bRollTrunk ? Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollLimbsS;
+	}
+	if (bRoll && GetUpRun.TurnStage != INDEX_NONE)
+	{
+		RollBlendS = GetUpRun.TurnStage == 0 ? Tuning.GetUp.TurnGatherS : GetUpRun.TurnStage == 1 ? Tuning.GetUp.TurnPushS :
+			GetUpRun.TurnStage == 2 ? Tuning.GetUp.TurnOverS : Tuning.GetUp.TurnSettleS;
 	}
 	// The protective pose comes and goes over its own blend (PoseBlendOverrideS, R10): over the fall's 0.15 s it would be a jump.
 	Animation->SetTargetPose(Bones, PoseBlendOverrideS >= 0.0 ? PoseBlendOverrideS : bRoll ? RollBlendS : bDown ? Tuning.Poses.FallBlendS : Tuning.Poses.BlendS);
@@ -3450,7 +3461,15 @@ bool USandboxBodyController::StartGetUp(FString& OutError)
 		double SideDeg = 0.0;
 		bool bOnLeft = false;
 		bool bFacingDown = false;
-		if (ReadLyingSide(SideDeg, bOnLeft, bFacingDown) && SideDeg >= Tuning.GetUp.RollSideDeg)
+		const bool bRead = ReadLyingSide(SideDeg, bOnLeft, bFacingDown);
+		if (bRead && SideDeg >= Tuning.GetUp.RollSideDeg)
+		{
+			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
+		}
+		// Decision 384 (getup.turn_front): a body on its back turns over a side onto its front first, and rises from there. Not one
+		// that lies over a tabletop or a seat with its feet on the floor: it rises by the part of a clip that fits it.
+		double OverFloorZ = 0.0;
+		if (bRead && Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !bHeldUp && !(Tuning.GetUp.OverSurface > 0.5 && IsOverSurface(OverFloorZ, true)))
 		{
 			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
 		}
@@ -3515,10 +3534,21 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	{
 		bToFront = GivenUpRollWay == 0;
 	}
+	// Decision 384 (getup.turn_front): every roll is a turn onto the front; from a side it begins with the stage that goes over.
+	const bool bTurn = Tuning.GetUp.TurnFront > 0.5;
+	if (bTurn)
+	{
+		bToFront = true;
+	}
 	GetUpRun = FGetUpRun();
 	GetUpRun.bRolling = true;
 	GetUpRun.bRollOnLeft = bOnLeft;
 	GetUpRun.bRollToFront = bToFront;
+	if (bTurn)
+	{
+		GetUpRun.TurnStage = SideDeg >= Tuning.GetUp.RollSideDeg ? 2 : 0;
+		GetUpRun.TurnStageAtS = ElapsedS;
+	}
 	FSandboxGetUpRoll Roll;
 	Roll.AtS = ElapsedS;
 	Roll.bOnLeft = bOnLeft;
@@ -3532,7 +3562,7 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	// L6 again (getup.roll_staged; decision 193): the target is first where the body lies, so that the muscles coming up pull it
 	// nowhere (the pose it lay in is its fall's, which it does not lie in: at full strength that turned it onto its back), and the
 	// trunk is held there while the limbs go to their supports.
-	if (Tuning.GetUp.RollStaged > 0.5)
+	if (Tuning.GetUp.RollStaged > 0.5 || bTurn)
 	{
 		USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
 		FString PoseError;
@@ -3562,6 +3592,12 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 		}
 	}
 	// The pose is the roll's (ApplyPose, through the state's tuning), and the muscles come up from nothing as for any get-up.
+	if (GetUpRun.TurnStage == 0)
+	{
+		EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; turns from its back over its %s side onto its front (%.0f deg)"),
+			GetUpRestS(), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
+		return true;
+	}
 	EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; rolls onto its %s from its %s side (%.0f deg)"), GetUpRestS(),
 		bToFront ? TEXT("front") : TEXT("back"), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
 	return true;
@@ -3602,29 +3638,58 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 	{
 		SideDeg = 90.0;
 	}
-	// L6 again (getup.roll_staged): the limbs are at their supports; now the trunk turns over them.
-	const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
-	if (bStaged && !GetUpRun.bRollTrunk && TookS >= Tuning.GetUp.RollLimbsS)
+	bool bDone = false;
+	if (GetUpRun.TurnStage != INDEX_NONE)
 	{
-		GetUpRun.bRollTrunk = true;
-		ApplyPose();
+		// Decision 384 (getup.turn_front): the turn's stages. Gathered by its time; pushed until the hips' line stands on its side;
+		// over until the front looks down, each at the latest getup.turn_wait_s after its pose has come in; settled by its time.
+		const double StageS = ElapsedS - GetUpRun.TurnStageAtS;
+		const bool bDown = bRead && bFacingDown && SideDeg <= Tuning.GetUp.RollDoneDeg;
+		const bool bNext = GetUpRun.TurnStage == 0 ? StageS >= Tuning.GetUp.TurnGatherS :
+			GetUpRun.TurnStage == 1 ? (bRead && (SideDeg >= Tuning.GetUp.TurnSideDeg || bFacingDown)) || StageS >= Tuning.GetUp.TurnPushS + Tuning.GetUp.TurnWaitS :
+			GetUpRun.TurnStage == 2 ? bDown || StageS >= Tuning.GetUp.TurnOverS + Tuning.GetUp.TurnWaitS : StageS >= Tuning.GetUp.TurnSettleS;
+		if (!bNext)
+		{
+			return;
+		}
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn's stage %d is over at %.2f s after %.2f s: the hips %.0f deg from level, the front %s"),
+			GetUpRun.TurnStage, ElapsedS, StageS, SideDeg, bFacingDown ? TEXT("down") : TEXT("up"));
+		// (A body that did not come over does not settle: its clip is chosen as it lies.)
+		if (GetUpRun.TurnStage < 2 || (GetUpRun.TurnStage == 2 && bDown && Tuning.GetUp.TurnSettleS > 0.0))
+		{
+			++GetUpRun.TurnStage;
+			GetUpRun.TurnStageAtS = ElapsedS;
+			ApplyPose();
+			return;
+		}
+		bDone = bDown;
 	}
-	// The pose has come in: on toward getup.roll_push times it until roll_s, so that the target never stands still (C19).
-	const double PushFromS = bStaged ? Tuning.GetUp.RollLimbsS + Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollBlendS;
-	if (!GetUpRun.bRollPushed && (!bStaged || GetUpRun.bRollTrunk) && TookS >= PushFromS && Tuning.GetUp.RollPush != 1.0)
+	else
 	{
-		GetUpRun.bRollPushed = true;
-		ApplyPose();
-	}
-	// (Staged, the roll is over once the trunk has turned too: the limbs going to their supports tip the hips past roll_done_deg.)
-	const bool bDone = SideDeg <= Tuning.GetUp.RollDoneDeg && (!bStaged || TookS >= PushFromS);
-	if (!bDone && TookS < Tuning.GetUp.RollS)
-	{
-		return;
+		// L6 again (getup.roll_staged): the limbs are at their supports; now the trunk turns over them.
+		const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
+		if (bStaged && !GetUpRun.bRollTrunk && TookS >= Tuning.GetUp.RollLimbsS)
+		{
+			GetUpRun.bRollTrunk = true;
+			ApplyPose();
+		}
+		// The pose has come in: on toward getup.roll_push times it until roll_s, so that the target never stands still (C19).
+		const double PushFromS = bStaged ? Tuning.GetUp.RollLimbsS + Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollBlendS;
+		if (!GetUpRun.bRollPushed && (!bStaged || GetUpRun.bRollTrunk) && TookS >= PushFromS && Tuning.GetUp.RollPush != 1.0)
+		{
+			GetUpRun.bRollPushed = true;
+			ApplyPose();
+		}
+		// (Staged, the roll is over once the trunk has turned too: the limbs going to their supports tip the hips past roll_done_deg.)
+		bDone = SideDeg <= Tuning.GetUp.RollDoneDeg && (!bStaged || TookS >= PushFromS);
+		if (!bDone && TookS < Tuning.GetUp.RollS)
+		{
+			return;
+		}
 	}
 	Roll.DurationS = TookS;
 	Roll.bDone = bDone;
-	Roll.Ended = bDone ? TEXT("rolled") : TEXT("roll_s");
+	Roll.Ended = bDone ? TEXT("rolled") : GetUpRun.TurnStage != INDEX_NONE ? TEXT("turn_wait_s") : TEXT("roll_s");
 	GetUpRun.bRolling = false;
 	GetUpRun.bRolled = true;
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: the roll is over at %.2f s after %.2f s: the hips %.0f deg from level (%s)"), ElapsedS, TookS, SideDeg,

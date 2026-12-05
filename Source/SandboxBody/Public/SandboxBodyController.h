@@ -1598,6 +1598,12 @@ private:
 		TArray<FSandboxPoseBone> RollLay;
 		bool bRollOnLeft = false;
 		bool bRollToFront = false;
+		/**
+		 * Decision 384 (getup.turn_front): the stage of a turn onto the front (0 gathers on the back, 1 pushes onto the side, 2 goes
+		 * over onto the front, 3 settles there), INDEX_NONE for a roll that is no such turn; when the stage began.
+		 */
+		int32 TurnStage = INDEX_NONE;
+		double TurnStageAtS = 0.0;
 		/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */
 		bool bLowering = false;
 		double LowerToS = 0.0;

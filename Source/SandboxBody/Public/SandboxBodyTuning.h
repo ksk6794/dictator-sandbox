@@ -1203,6 +1203,17 @@ struct FSandboxPoseTuning
 	FSandboxPose RollFrontSupport;
 	FSandboxPose RollBackSupport;
 	/**
+	 * Decision 384 (getup.turn_front): the turn of a body on its back over its left side onto its front, in stages, each the pose
+	 * itself (mirrored for a turn over the right side): gathered on the back (the far knee up with its foot on the floor, the far
+	 * arm across the chest), the push of that foot that lifts the far hip (the body comes onto its side), over (the far knee
+	 * and hand to the floor in front, the trunk turned after them), and settled on the front (the legs straight, the hands by the
+	 * shoulders: what the clip from the front begins with).
+	 */
+	FSandboxPose TurnGather;
+	FSandboxPose TurnPush;
+	FSandboxPose TurnOver;
+	FSandboxPose TurnSettle;
+	/**
 	 * R3 (docs/recon/r3_plan.md): the curl of a body that has no time to catch its fall (item d: the pose itself, the knees and the
 	 * arms in, the back rounded, the chin in); and, laid on top of the fall's pose, sitting down going backward and turning toward a
 	 * side (item e; the turn written for the left, mirrored for the right).
@@ -2557,6 +2568,21 @@ struct FSandboxGetUpTuning
 	double RollStaged = 0.0;
 	double RollLimbsS = 0.0;
 	double RollTrunkS = 0.0;
+	/**
+	 * Decision 384 (the owner's yes of 5 December 2026): 1: a body that would get up from its back turns over a side onto its front
+	 * first, by its own muscles and with no pull from the world, as it rolls from a side, and a body on its side rolls onto its
+	 * front: the stages' poses (poses.turn_gather, turn_push, turn_over, turn_settle) come in over TurnGatherS, TurnPushS, TurnOverS
+	 * and TurnSettleS; the push ends once the hips' line is TurnSideDeg from level and the going over once the front looks down
+	 * within getup.roll_done_deg, each at the latest TurnWaitS after its pose has come in; the settling lasts its time (0: none).
+	 * Needs getup.roll. 0: no turn. 0 or 1, s, s, s, s, s, degrees.
+	 */
+	double TurnFront = 0.0;
+	double TurnGatherS = 0.0;
+	double TurnPushS = 0.0;
+	double TurnOverS = 0.0;
+	double TurnSettleS = 0.0;
+	double TurnWaitS = 0.0;
+	double TurnSideDeg = 0.0;
 	/**
 	 * R2, step 10 (docs/recon/r2_rest_plan.md), each with the matcher and each 0 bit for bit as before:
 	 * FitSurface 1: the clip's floor is what the pelvis lies on as the clip begins (a sweep down, read only), not the floor last stood on;
