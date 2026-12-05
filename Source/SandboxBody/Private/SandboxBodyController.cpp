@@ -9276,6 +9276,7 @@ void USandboxBodyController::StartSwing(const FSandboxStepRecord& Plan, const TA
 	Record.Number = ++StaggerSteps;
 	Record.StartS = ElapsedS;
 	Swing.bActive = true;
+	Swing.LiftCm = Tuning.Balance.StepLiftCm;
 	Swing.Side = Side;
 	Swing.ElapsedS = 0.0;
 	// The swing leg's placement goes from the stance's frame to the body's own over the ease, which turns the leg's targets
@@ -9882,6 +9883,10 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// clear of the floor, the foreseen capture point (run away from the stance sole for the whole swing, as if nothing
 			// held the body) never came inside, and the body tipped back onto the foot it had lifted.
 			const bool bInAir = Balance.FootForceN[Pending.Plan.Side] <= 0.0 && Balance.FootForceN[1 - Pending.Plan.Side] > 0.0;
+			// The owner on that step's film (5 December 2026: "at the end he strangely drags the right foot to the left"): the foot came
+			// in from 53 cm in 0.3 s, lifted as any step's, 8 cm, under a leg that stayed straight while the pelvis rose. Such a
+			// follow lifts its foot life.follow_lifted_lift_cm, which bends the knee.
+			Pending.bLiftedFollow = false;
 			Pending.LiftedS = bInAir ? Pending.LiftedS + DeltaTime : 0.0;
 			if (!bOver && Pending.Plan.bFollow && Tuning.Life.FollowLiftedS > 0.0 && Pending.LiftedS >= Tuning.Life.FollowLiftedS - KINDA_SMALL_NUMBER && !bStepNeeded)
 			{
@@ -9896,6 +9901,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 				if (NowCm >= Limits.RegroupMarginCm)
 				{
 					bOver = true;
+					Pending.bLiftedFollow = true;
 					AskedTimeS = FMath::Min(AskedTimeS, Tuning.Life.FollowLiftedTimeS);
 					++BehaviourView.LiftedFollows;
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: the step's foot has carried nothing for %.2f s: it steps, at %.3f s (the capture point %.1f cm inside the support to come, foreseen %.1f cm outside it)"),
@@ -9972,6 +9978,10 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			bShiftHeld = true;
 			ShiftAtLiftCm = ShiftCm;
 			StartSwing(Pending.Plan, Pending.TargetSole, AskedTimeS, false);
+			if (Pending.bLiftedFollow && Tuning.Life.FollowLiftedLiftCm > 0.0)
+			{
+				Swing.LiftCm = FMath::Max(Swing.LiftCm, Tuning.Life.FollowLiftedLiftCm);
+			}
 		}
 		else
 		{
@@ -10220,7 +10230,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 	Swing.Across = Across;
 	Swing.Descent = Descent;
 	Swing.Point = FMath::Lerp(Swing.From, Swing.Target, Across) +
-		FVector(0.0, 0.0, Limits.StepLiftCm * Rise * (1.0 - Descent) - Limits.StepPressCm * Descent);
+		FVector(0.0, 0.0, Swing.LiftCm * Rise * (1.0 - Descent) - Limits.StepPressCm * Descent);
 	if (Swing.Pass != 0)
 	{
 		// Across the other foot: over the floor along a quadratic curve through the pass point (halfway), so that

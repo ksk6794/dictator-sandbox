@@ -15934,3 +15934,31 @@ scorecard: C7 3.9% for 1.4% (a foot's muscle at its cap in the kick at a thigh),
 **What it leaves.** A body struck a second time while it recovers either lunges wide and low, or, with its steps cut,
 corrects in place. A person takes two or three steps that travel the way of the push. That is a stumble, which R4 has as
 its next step by recorded motion (decision 245) and which waits for the owner's word.
+
+## After audit 10: the follow from a wide stance bends its knee (`life.follow_lifted_lift_cm`) (5 December 2026, 13:27 to 13:41)
+
+Decision 377. The owner on `Saved\Films\a10_o7_second`: "better already, but at the end he strangely drags the right leg to
+the left". Read: muscles, poses and the standing body.
+
+**What the film shows** (the trace, `Saved\Recon\a10\o7`, and the frames from 4.3 s). The rear foot, unloaded, slides 15 cm
+along the floor from 4.4 to 4.6 s as the body rises over the front foot; then the follow swings it 53 cm in 0.3 s
+(`life.follow_lifted_time_s`), lifted as any step is, 8 cm (`balance.step_lift_cm`), while the pelvis comes up from 76 to
+85 cm: the leg stays straight from hip to foot the whole way, a stick drawn in over the floor.
+
+**Tried** (a strip of twelve frames each, `Saved\Films\o8l_a` to `o8l_d`): a lift of 14 cm in 0.3 s and in 0.4 s (the knee
+bends a little, the foot still skims), 18 cm in 0.45 s (the knee bends, the foot is carried and set down), 22 cm in 0.5 s
+(the same, slower and higher than the step needs). The step's lift for every step (`balance.step_lift_cm` 14) was tried
+first and is another run from the first step on: left as it is.
+
+**Built.** A swing has its own lift (`Swing.LiftCm`: `balance.step_lift_cm` as it begins), and a follow that begins
+because its foot has left the floor takes `life.follow_lifted_lift_cm`, 18 cm, in 0.45 s. In the film's run the foot lands
+at 5.06 s, 2.0 cm from its place (2.9 cm before), and the body stands at 5.24 s (5.13 s).
+
+**Checks** (`Saved\Checks\o8_c1`). The suite 353 of 354 against `a10_o7`: 3 hashes changed (`legs_kick_knee_gives`,
+`legs_wall_side_stands`, `push_chest_80_steps`: the three with such a follow), each as often passed as before in five runs
+a side (`a10_o8_ens`: 5 and 5, 4 and 4, 5 and 5). The push matrix, the knockdowns, the stand on three seeds (149 of 150),
+the sweep table and the grab's pulls as before, every row of the scorecard the same. Baseline `a10_o8`.
+
+A mistake of mine on the way: the lift was first set only for a swing not "aimed again", and a step for balance begins
+through that very path: the first step had no lift and the body fell at 3.2 s. Seen at once in the films; the lift is set
+as every swing begins.

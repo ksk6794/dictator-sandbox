@@ -2954,6 +2954,8 @@ private:
 		/** How far across (0 to 1) the point has come toward the target, seen from above, and how far down after that. */
 		double Across = 0.0;
 		double Descent = 0.0;
+		/** How high the point is carried at the swing's middle, cm: balance.step_lift_cm, set as the swing begins; more for a follow from a wide stance (life.follow_lifted_lift_cm). */
+		double LiftCm = 0.0;
 		/** How long the swing takes: balance.step_time_s for a recovery step, balance.step_asked_time_s for one asked for. */
 		double DurationS = 0.0;
 		/**
@@ -3196,6 +3198,8 @@ private:
 		double ElapsedS = 0.0;
 		/** For how long the step's foot has carried nothing while the other stands (life.follow_lifted_s). s. */
 		double LiftedS = 0.0;
+		/** This step begins because its foot had left the floor (life.follow_lifted_s): its swing takes life.follow_lifted_lift_cm. */
+		bool bLiftedFollow = false;
 	};
 	FPendingStep Pending;
 	/** L2: the least move of a chosen step that waits for its weight shift (PlanStep's LeastMove). cm. */
