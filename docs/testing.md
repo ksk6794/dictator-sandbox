@@ -16071,7 +16071,7 @@ for itself: laid on its back, it turns, the front down within 30 degrees, and st
 rolls onto its back and rises by the kip, with the switch it goes over onto its front; its far leg is in the air for a
 moment as it waits on its side).
 
-## The turn onto the front: the hand that went to the head (the owner's word on `d384_back`) (5 December 2026, 15:40 to 15:34)
+## The turn onto the front: the hand that went to the head (the owner's word on `d384_back`) (5 December 2026, 15:27 to 15:34)
 
 Decision 386. The owner on the pair: "he grabs his head for some reason". In the frames (5.2 to 5.6 s): the far arm, which
 reaches across to the floor past the head as the body goes over (the stretched arm is what tips the body over), was drawn back
