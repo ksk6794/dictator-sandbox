@@ -13076,6 +13076,31 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   textures and `bake.json`, its masks left where they were, no tool reads them), the three specs point there, and
   `head_detail.py` and `head-local.ps1 -NoPictures` run from the new place give `bake_detail`'s three textures and the
   moved points (`Saved\Tools\head_local\moved.npz`) equal to the bit to those before the move. The suite 330 of 331 with every hash of `r4_finish_on` (772 s: the first run after the model's assets came back from git), the session's self-test 15 of 15, 69 unit tests, the documents' check.
+- **The hair after four photos of the person, step 1: the sides and the back** (5 December 2026, the evening, closed at 20:30; decision
+  396). The owner gave four photos (the front, the right profile, three quarters from his left, from above) and asked for a
+  list of what differs; of its nineteen items he said "Начинай" to the hair (five items), each change to be shown by itself as
+  photo, before, after. Measured before any change, with the films' cameras put where each photo's was (the face finder's pitch
+  is not to be trusted: the front photo is from 7 degrees above at about 95 cm, the profile from about 9 degrees below; a level
+  profile film shows our ear 1.6 cm low, which is the camera): the skull, the profile's line, the ears and the face's
+  proportions agree within 2 to 3 mm and were left alone. The hair: the photo's sides are 3 to 4 cm long and run back and
+  down over the top of the ear, ours a brush of 1.7 cm straight down with a bare strip of about 1.3 cm round the ear; the
+  photo's hair ends 5.6 cm under the nasion over the neck with a soft edge, ours 7.8 to 8 cm under it along a level cut with
+  square corners behind the ears (the groom's lowest roots by angle: 157.5 cm at 60 to 80 degrees from the front, 154 at 110
+  to 120, 151 to 152 from 120 to 180). In `Tools\python\hair_style.py`, three optional keys: `flow.sides` (the comb of the
+  hair that goes down, swept back by the root's angle), `edge.nape` (the line the strands are cut at where it is higher than
+  the lowest roots, an own draw for each strand under it, and at the very end the roots under the line thinned out by
+  chance; its own seed), and a feather for `below_line`. Without them the committed specs give the same `styled.sgs` to the
+  bit (the hair's and the brows', by their hashes). Four trials through one call each of the import and of `film.ps1`
+  (eight views a trial): A, the sides 1.7 times their length and the sweep 0, -0.85, -0.5: slicked back, and with the edge
+  thinned over 1.2 cm a strip of stubble under it, so 0.3 cm; B, 2.2 times; C and D, the same two lengths with the sweep 0,
+  -0.55, -0.85. The owner was shown D (the profile, three quarters, the front and from above as photo, before, after; the
+  back before and after) and took it: "Берем". The spec as committed gives D's strands to the bit: 98382 strands for 106046
+  (7664 taken out under the nape's line), the median length 3.6 cm for 2.04 (above the ear 4.1, the temple 3.7, the back
+  4.2, the nape 1.8). Told with the sheets: the longer sides read darker from the front and from above than the photos'
+  temples, the lightest place there (the colour is the list's item 5), the strands lie smoother than the photos', and under
+  the nape's edge the skin's own greyish drawing shows where the hair covered it. `Tools\frame-budget.ps1`: 7.27, 7.85 and
+  6.91 ms for 7.30, 7.85 and 6.95 before, the card's memory 5.67 GB. The suite 357 of 358 with every hash of
+  `r4_stumble_led`. The sheets hold the photos and stay on this disk.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
