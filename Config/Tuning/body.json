@@ -333,7 +333,7 @@
     "hurt_trunk_s": 2.2,
     "regroup_shift_min_s": 0.1,
     "neck_reflex_forward_mps": 1.0,
-    "hurt_palm_tilt_deg": 35,
+    "hurt_palm_tilt_deg": 10,
     "lead_fall": 1,
     "follow_lifted_s": 0.05,
     "follow_lifted_time_s": 0.3,
@@ -345,7 +345,10 @@
     "hurt_leg_bend_in_s": 0.5,
     "hurt_leg_bend_out_s": 0.8,
     "hurt_leg_turn": 0.75,
-    "hurt_leg_tilt_deg": 10
+    "hurt_leg_tilt_deg": 10,
+    "hurt_trunk_elbow_out": 1.0,
+    "hurt_trunk_elbow_fore": 0.7,
+    "hurt_trunk_elbow_down": 0.6
   },
   "fall": {
     "aim": 0,

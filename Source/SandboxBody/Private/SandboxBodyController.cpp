@@ -13684,7 +13684,8 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		// line, the bend was undefined and the upper arm's target turned over by 160 to 178 degrees in the middle of a hold of the
 		// cheek. So the elbow of a hand at the head goes forward before the chest, that of a hand at the trunk back by the side.
 		const bool bLeft = Side == 0;
-		const FVector Pole = Hold.bHeadCover ? Mesh->GetComponentTransform().InverseTransformVectorNoScale(HeadElbowWay)
+		const FVector Pole = !Hold.PoleOwn.IsNearlyZero() ? FVector(bLeft ? Hold.PoleOwn.X : -Hold.PoleOwn.X, Hold.PoleOwn.Y, Hold.PoleOwn.Z)
+			: Hold.bHeadCover ? Mesh->GetComponentTransform().InverseTransformVectorNoScale(HeadElbowWay)
 			: Hold.bBehind ? FVector(bLeft ? Life.PalmBehindElbowOut : -Life.PalmBehindElbowOut, Life.PalmBehindElbowFore, Life.PalmBehindElbowUp)
 			: Hold.bHigh ? FVector(bLeft ? Life.PalmElbowOut : -Life.PalmElbowOut, Life.PalmElbowFore, -1.0)
 			: FVector(bLeft ? Life.PalmElbowLowOut : -Life.PalmElbowLowOut, -Life.PalmElbowBack, -Life.PalmElbowLowDown);
@@ -14580,6 +14581,10 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	}
 	StartPalm(Side, HurtTrunkBone, StruckNow.InverseTransformPositionNoScale(On), StruckNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
 	PalmRun[Side].TiltDeg = Tuning.Life.HurtPalmTiltDeg;
+	// Decision 372 (life.hurt_trunk_elbow_*): the elbow out before the chest. (Down and back by the side, the palm's own way for
+	// a place under the shoulder, the forearm came round the chest's corner and lay against it, 351 contacts in 2.2 s, and the
+	// hand stood on past the corner, its palm 3 to 5 cm from the chest: the owner's "held near the place, at a distance".)
+	PalmRun[Side].PoleOwn = FVector(Life.HurtTrunkElbowOut, Life.HurtTrunkElbowFore, -Life.HurtTrunkElbowDown);
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s hand on the struck %s at %.3f s (%.0f cm from the shoulder)"), Side == 0 ? TEXT("left") : TEXT("right"),
 		*Name, ElapsedS, FarCm);
 	if (!UpdatePalm(Side, DeltaTime))

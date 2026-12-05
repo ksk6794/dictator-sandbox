@@ -277,6 +277,9 @@ namespace
 		Visitor(FString(TEXT("life.neck_reflex_forward_mps")), Tuning.Life.NeckReflexForwardMps);
 		Visitor(FString(TEXT("life.hurt_palm_tilt_deg")), Tuning.Life.HurtPalmTiltDeg);
 		Visitor(FString(TEXT("life.hurt_leg_reach_share")), Tuning.Life.HurtLegReachShare);
+		Visitor(FString(TEXT("life.hurt_trunk_elbow_out")), Tuning.Life.HurtTrunkElbowOut);
+		Visitor(FString(TEXT("life.hurt_trunk_elbow_fore")), Tuning.Life.HurtTrunkElbowFore);
+		Visitor(FString(TEXT("life.hurt_trunk_elbow_down")), Tuning.Life.HurtTrunkElbowDown);
 		Visitor(FString(TEXT("life.hurt_leg_bend")), Tuning.Life.HurtLegBend);
 		Visitor(FString(TEXT("life.hurt_leg_turn")), Tuning.Life.HurtLegTurn);
 		Visitor(FString(TEXT("life.hurt_leg_tilt_deg")), Tuning.Life.HurtLegTiltDeg);
@@ -1499,6 +1502,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Life.NeckReflexForwardMps, 20.0, TEXT("life"), TEXT("neck_reflex_forward_mps"), OutError) ||
 		!CheckRange(Life.HurtPalmTiltDeg, 80.0, TEXT("life"), TEXT("hurt_palm_tilt_deg"), OutError) ||
 		!CheckRange(Life.HurtLegReachShare, 1.0, TEXT("life"), TEXT("hurt_leg_reach_share"), OutError) ||
+		!CheckRange(Life.HurtTrunkElbowOut, 5.0, TEXT("life"), TEXT("hurt_trunk_elbow_out"), OutError) || !CheckRange(Life.HurtTrunkElbowFore, 5.0, TEXT("life"), TEXT("hurt_trunk_elbow_fore"), OutError) ||
+		!CheckRange(Life.HurtTrunkElbowDown, 5.0, TEXT("life"), TEXT("hurt_trunk_elbow_down"), OutError) ||
 		!CheckRange(Life.HurtLegBend, 2.0, TEXT("life"), TEXT("hurt_leg_bend"), OutError) || !CheckRange(Life.HurtLegTurn, 1.0, TEXT("life"), TEXT("hurt_leg_turn"), OutError) ||
 		!CheckRange(Life.HurtLegTiltDeg, 80.0, TEXT("life"), TEXT("hurt_leg_tilt_deg"), OutError) || !CheckRange(Life.HurtLegBendInS, 5.0, TEXT("life"), TEXT("hurt_leg_bend_in_s"), OutError) ||
 		!CheckRange(Life.HurtLegBendOutS, 5.0, TEXT("life"), TEXT("hurt_leg_bend_out_s"), OutError) ||

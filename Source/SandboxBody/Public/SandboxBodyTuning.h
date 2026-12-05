@@ -2228,6 +2228,13 @@ struct FSandboxLifeTuning
 	 */
 	double HurtLegReachShare = 0.0;
 	/**
+	 * After audit 10 (decision 372): where the elbow of the hand on a struck chest or shoulder goes, as parts of a direction in the
+	 * body's frame: out to its side, forward and down. All 0: the palm's own (behaviour.palm_elbow_low_*: down and back by the side).
+	 */
+	double HurtTrunkElbowOut = 0.0;
+	double HurtTrunkElbowFore = 0.0;
+	double HurtTrunkElbowDown = 0.0;
+	/**
 	 * Decision 371: while the hand lies on a hurt thigh the trunk is bent to it, poses.hurt_thigh by this share, in over
 	 * hurt_leg_bend_in_s and out over hurt_leg_bend_out_s; the hand then begins on a body that stands. 0: no bend, as it was.
 	 */

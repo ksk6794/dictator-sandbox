@@ -2601,6 +2601,8 @@ private:
 		bool bHigh = false;
 		/** Audit 10 (life.hurt_palm_tilt_deg): the hand is aimed this far into the surface, fingers first, degrees. 0: flat on it. */
 		double TiltDeg = 0.0;
+		/** Decision 372: where the elbow goes for this hold, for the left arm in the mesh's frame (out, forward, up); zero: the palm's own way. */
+		FVector PoleOwn = FVector::ZeroVector;
 		FName Bone;
 		FVector PointLocal = FVector::ZeroVector;
 		FVector OutLocal = FVector::ZeroVector;

@@ -15727,3 +15727,33 @@ palm's middle 0 to 2.3 cm from the thigh at the nearest, the hand held 3 s in ea
 `a10_o2_thigh_near` (the hand, near), `a10_o2_thigh_right` (the same kick at the right thigh: the mirrored pose). Not done:
 the hand lies on the top of the thigh's outer front, 10 to 12 cm above a bruise in the middle of the thigh (the fingers reach
 it); a kick at the shin or the knee has no hand; the body does not rub the place or shift on the leg.
+
+## After audit 10: the hand on a struck chest (`life.hurt_trunk_elbow_*`, `hurt_palm_tilt_deg` 10) (5 December 2026, 11:01 to 11:10)
+
+Decision 372, by the owner's word on fix 21 (decision 369): "better to lay the palm or the fist on the struck place than to bring
+the hand near it, at a distance, as now". Scenario `life_hurt_trunk`: 30 N*s on the chest, the left hand laid at 4.31 s for 2.2 s.
+
+**What happens** (a log of the palm against its pose, in the chest's frame, taken out again). The place is 22 cm under the
+shoulder, 13 cm forward and 16 cm toward the body's middle. The pose has the elbow straight down and 10 cm behind the
+shoulder (the palm's way for a place under the shoulder: down and back, as for the belly, which is lower); the body's elbow
+stays 11 cm out to the side, the lower arm in contact with `spine_04` in every frame: the forearm comes round the chest's
+front corner and lies against it. The wrist is 20 cm from where it is asked (the servo at its 15 cm), the hand stands on
+along the forearm's line past the corner, and the palm's middle is 3.1 to 5.6 cm from the chest: never within 1 cm, never in
+contact. Fix 24's tilt of 35 degrees brought the fingers nearer and left the palm there.
+
+**Built**: the hand's own elbow direction (`FPalmHold::PoleOwn`, given by `UpdateHurtTrunk`), out before the chest. Thirteen
+and fifteen settings (`Saved\Recon\a10\q1`, `q2`): with the elbow out and forward the hand's body is on the chest for 1.5 s of
+the 2.2 s; the tilt decides how: at 35 degrees the fingers press with 31 to 58 N and the palm's middle is 1.8 to 3.6 cm off,
+at 10 degrees the palm is 0.4 to 0.9 cm off and presses with 15 to 22 N, at 0 and 5 degrees it lies 1 to 2.5 cm off and
+touches nothing. More down than forward (0.3 and 1) and the forearm lies against the chest again. In the files: out 1, forward
+0.7, down 0.6, and `life.hurt_palm_tilt_deg` 10 (the thigh's hand has its own tilt since decision 371).
+
+**Checks.** The suite 353 of 354 against `a10_o2`: twenty hashes changed, the twenty scenarios in which this hand is laid.
+Over them, before and after: the palm within 1 cm of the chest for 0.0 s and 25.3 s of the 41.9 s held, the hand in contact
+for 1.5 s and 24.0 s, the palm's nearest 3 cm and 0.3 to 0.6 cm (two of the twenty hold the hand for 0.2 s, ended by a
+stagger: 21 and 17 cm in both). The push matrix passes, the knockdowns 8 of 8, the scorecard's rows the same.
+
+**The films.** `Saved\Films\a10_o3_chest\pair.mp4` (the whole body, before | after), `a10_o3_chest_near`, `a10_o3_two`
+(`react_two_hits`). In the film the elbow stands out to the side at the chest's height and the hand lies flat on the chest,
+its fingers toward the other side. Not done: a fist; a place on the shoulder struck from a side; a hand that rubs; the elbow
+is higher than a person would carry it for a place this low on the chest.
