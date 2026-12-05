@@ -10,7 +10,7 @@
       "joints": {
        "FACIAL_L_EyelidUpperA1": [
         -0.0234,
-        -0.1978,
+        -0.1977,
         -0.0617
        ],
        "FACIAL_L_EyelidUpperA2": [
@@ -20,7 +20,7 @@
        ],
        "FACIAL_L_EyelidUpperA3": [
         -0.012,
-        -0.1012,
+        -0.1013,
         -0.0316
        ],
        "FACIAL_L_EyeCornerInner1": [
@@ -35,7 +35,7 @@
        ],
        "FACIAL_L_EyelidLowerA1": [
         0.0051,
-        0.0768,
+        0.0769,
         0.0417
        ],
        "FACIAL_L_EyelidLowerA2": [
@@ -54,8 +54,8 @@
         0.0079
        ],
        "FACIAL_L_EyeCornerOuter2": [
-        -0.0427,
-        0.6098,
+        -0.0426,
+        0.6096,
         -0.0037
        ]
       }
@@ -70,7 +70,7 @@
       "joints": {
        "FACIAL_R_EyelidUpperA1": [
         0.0361,
-        -0.2551,
+        -0.2552,
         -0.0822
        ],
        "FACIAL_R_EyelidUpperA2": [
@@ -85,12 +85,12 @@
        ],
        "FACIAL_R_EyeCornerInner1": [
         -0.0075,
-        0.1386,
+        0.1387,
         0.0072
        ],
        "FACIAL_R_EyeCornerOuter1": [
         0.0118,
-        0.1887,
+        0.1886,
         -0.0024
        ],
        "FACIAL_R_EyelidLowerA1": [
@@ -110,12 +110,12 @@
        ],
        "FACIAL_R_EyeCornerInner2": [
         -0.0063,
-        0.1168,
+        0.1167,
         0.006
        ],
        "FACIAL_R_EyeCornerOuter2": [
         0.0352,
-        0.5622,
+        0.5621,
         -0.0073
        ]
       }

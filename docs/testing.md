@@ -13224,6 +13224,49 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   grey. `Tools\frame-budget.ps1`: 7.35, 7.96 and 7.02 ms. The suite 357 of the baseline's 358 with every hash of
   `r4_stumble_led`. Sheets for the owner, photo, before, after: `Saved\Films\likeness_l2\keep\403_eyes_*.jpg` to
   `408_ears_p3.jpg`, and the whole face before the night and after, `night_face_*.jpg`.
+- **The night's skin and shape read by someone who did not write them, and made again where it found fault** (6 December 2026,
+  closed at 00:18; within decisions 403 to 408, no new decision). The diff of the two tools and the two specs was given to a
+  fresh reader with the code and not the account of it; it replayed the committed edits in memory (the result equal to the
+  wrap's nodes to the bit). One real defect, in the new `smooth` edit: a node moved toward the plain mean of its neighbours
+  also slides along the surface, 117 of the neck's 811 nodes by over 3 mm and 7.2 mm at most, and the texture travels with the
+  nodes (a triangle's area 0.25 to 1.81 of its own); and the ellipsoid, 6 cm high about z 141, held the pit between the
+  collarbones, which it filled by 5.4 mm, a place no photo shows. Made again: a step keeps only its part along the node's
+  normal, and the ellipsoid is 4 cm high about z 143. Measured in memory before the build: no node slides over 1 mm (0.56 mm
+  at most), the pit moves 0.02 mm, a triangle's area 0.74 to 1.02, and above the pit the cords are evened as before (the move
+  along the normal 0.82 mm rms for 0.77, correlation 0.91); in clay through the photos' cameras the neck reads as the first
+  version did, with the pit there. The lesser findings, each put right: the chin's zone shared an edge with the cheeks' zones,
+  and two zones blended one after the other leave on a shared edge 0.51 of the MetaHuman's lines where both say 0.35 (the
+  chin's polygon now lies 0.025 over the cheeks'); the bands under the eyes ran 0.02 past the crease onto the light skin under
+  the inner corners and darkened it by 5 to 20 per cent (shortened); a band's weight does not reach 1 where it is narrower
+  than about four feathers (0.87 for the under-eye bands: said in the tool, the values left as the look was taken with them);
+  a tint that covers no texel and a swell whose two sides meet on the head's middle are refused with a line that says so; the
+  docstrings say what the code does (a band's width against a fold's, the order within a tint, the plane's share). Checked by
+  the reader and found right: the spec without the new keys gives the same maps, the colour is linear where the gains and the
+  saturation are applied, the box arithmetic at the texture's border. Besides the review, the same night: **the forehead's
+  lines made lighter** (decision 405's row): on the sheet from above the lines read as cut into the skin, which the photo from
+  above does not show, so a line's shade is 1.6 times the photo's depth for 2.2 and its relief 18 texels for 28: the three
+  deepest of a column 0.158 for 0.243 (the photos 0.226 and 0.095), 4.9 lines a column for 4.3 (the photos 7.1 and 5.1). **The
+  ears' hollows made again** (decision 408's row): the first tint, a saturation with a gain toward green, drew the hollow grey
+  and left the delivery's white blotches in it; now 0.85 of what is coarser than 6 texels there is made even with the ear
+  round it, and the hollow is the ear's own colour in the room's shadow, as on the three-quarter photo. Measured and left as
+  it is: **the pupil** (a close film aimed at the pupils, 50 px an iris radius: 0.33 to 0.37 of the iris; the photos 0.21 to
+  0.36 at 13 and 21 px an iris radius, so within what the photos themselves spread); **the nose** (`h6_nose.py`, the finder's
+  landmarks in pupil distances, photo against the film of its own view: the width at the wings 0.624 for the photos' 0.611 and
+  0.585, the tip to the nose's base 0.083 for 0.084 and 0.076: the impression of a narrower nose from the three-quarter sheet
+  has nothing under it); **the pale temples** (`h6_tone.py` with new boxes: a saturation of 0.21 for the forehead's 0.29 on
+  the film, the photos' temples 0.29 to 0.45; but the baked colour itself is even there, 0.39 to 0.44 from temple to temple,
+  so the pallor is the room's side light on the film and no tint was laid); **the skin's shine** (`h6_shine.py`: the brightest
+  twentieth of a place over its median, forehead 1.14 for the photos' 1.28 and 1.33, nose 1.17 for 1.30 and 1.28; a build with
+  the character's skin roughness 0.85 for 1.06 gave 1.18 and 1.22, and the whole face read wet, the cheeks and the skin under
+  the eyes as well, which no photo shows: 1.06 stays; the photos' shine is a flash's, the room has none). The chin's landmark
+  lies 0.03 of the pupils' distance, 2 mm, lower than on the front photos since the hollow under the jaw was filled (1.844 for
+  1.814 and 1.810; 1.822 before): seen, within what the owner's look at decision 407's sheets is to judge. A film can come out
+  darker as a whole: the view from above of this build was 4 per cent darker in every corner (mean 151.3 for 157.6) and as the
+  others when filmed again; before a difference of colour between two films is read, their background is compared. Checks on
+  the state as committed: the other session's whole suite on the head's build with the corrected neck, 358 of the baseline's
+  scenarios with the hashes of `r4_stumble_led` and none changed; `Tools\frame-budget.ps1` 7.33, 7.93 and 6.96 ms on the state
+  with the ears made again (limits 7.90, 8.50 and 7.50). The sheets under `Saved\Films\likeness_l2\keep` made again from this
+  state: `403_eyes_*.jpg`, `405_forehead_*.jpg`, `407_jaw_*.jpg`, `408_ears_p3.jpg` and `night_face_*.jpg`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

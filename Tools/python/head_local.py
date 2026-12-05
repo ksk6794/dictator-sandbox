@@ -69,12 +69,17 @@ swell      The soft tissue of a place filled out, on both sides of the face alik
            vector), whole within "full" of the radius from the centre (0 without it) and by a smooth step to nothing at
            the ellipsoid's surface, so the fill begins and ends without a crease. With "only_under": the plane's
            "normal" and "at_cm" (a point of it), a node moves only as far as it lies behind that plane along the
-           direction, by "cm" at most: a hollow is filled up to a plane and what already reaches it stays.
+           direction, times its share in the ellipsoid, by "cm" at most: a hollow is filled toward a plane (up to it
+           only where the share is whole) and what already reaches it stays. The direction is to point out of the
+           plane's front; no edit of the spec uses the key today. A swell on both sides whose ellipsoids meet on the
+           head's middle is refused: such a place is one "middle" swell.
 smooth     The skin's relief of a place made even: within an ellipsoid (as swell's: "centre_cm", "radius_cm", "full",
            "middle") every node is moved "passes" times toward the mean of the nodes it shares an edge with, by "share"
-           of the way times its weight in the ellipsoid. Ridges and grooves a few edges wide go (the cords of the neck),
-           the shape they lie on stays: a pass moves a node of a round surface by its edge's length squared over four
-           times the radius."""
+           of the way times its weight in the ellipsoid, and only along its own normal: the part of the step along
+           the surface would slide the skin and its texture (up to 7 mm on the neck as first written). Ridges and
+           grooves a few edges wide go (the cords of the neck), the shape they lie on stays: a pass moves a node of a
+           round surface by its edge's length squared over four times the radius. A hollow the ellipsoid holds is
+           filled as a groove is: keep the ellipsoid off a hollow that is to stay (the pit between the collarbones)."""
 
 import json
 import sys
@@ -488,6 +493,8 @@ def swell(points, edit):
             short = ((np.asarray(plane["at_cm"], float) - points * mirror) @ normal) / max(float(way @ normal), 1e-6)
             move = np.clip(np.minimum(move, short * share), 0.0, None)
         hit = move > 0
+        if np.any(np.linalg.norm(out[hit] - points[hit], axis=1) > 0):
+            raise SystemExit("HEAD LOCAL FAIL: the swell '%s' reaches the same nodes from both sides; give it \"middle\": true" % edit.get("name", "?"))
         out[hit] += move[hit, None] * (way * mirror)
         said["sides"][side] = {"moved_nodes": int(hit.sum()), "moved_max_cm": round(float(move.max()), 3)}
     return out, said
@@ -511,7 +518,10 @@ def smooth(points, edit):
         total = np.zeros_like(out)
         np.add.at(total, pairs[:, 0], out[pairs[:, 1]])
         mean = total[hit] / np.maximum(count[hit], 1.0)[:, None]
-        out[hit] += (edit["share"] * weight[hit])[:, None] * (mean - out[hit])
+        # only the part of the step along the node's normal: the rest would slide the skin, and its texture, along the surface
+        normal = node_normals(out)[hit]
+        step = normal * np.sum((mean - out[hit]) * normal, axis=1, keepdims=True)
+        out[hit] += (edit["share"] * weight[hit])[:, None] * step
     return out, {"smoothed_nodes": int(len(hit))}
 
 

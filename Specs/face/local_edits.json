@@ -135,9 +135,9 @@
     {
       "kind": "smooth",
       "name": "the cords of the neck's front made even",
-      "comment": "The head's neck had a groove down its middle and cords beside it, the delivery's; on the profile and the three-quarter photos the neck's front over the collar is even. The relief a few edges wide is taken out, the neck's shape and its outline in profile stay (decision 407).",
-      "centre_cm": [0.0, -3.0, 141.0],
-      "radius_cm": [8.0, 5.5, 6.0],
+      "comment": "The head's neck had a groove down its middle and cords beside it, the delivery's; on the profile and the three-quarter photos the neck's front over the collar is even. The relief a few edges wide is taken out, the neck's shape and its outline in profile stay (decision 407). The ellipsoid ends above the pit between the collarbones (as first written, centre 141 and 6 cm high, it filled the pit by 6 mm), and a node moves only along its normal.",
+      "centre_cm": [0.0, -3.0, 143.0],
+      "radius_cm": [8.0, 5.5, 4.0],
       "middle": true,
       "full": 0.4,
       "passes": 30,

@@ -242,7 +242,9 @@ def fold_maps(size, fold):
 
 def tint_weight(size, tint):
     """A tint's weight, 0 to 1 (float32): its polygon, its ellipses or the band along its line, the edge faded over the
-    tint's feather_tx texels."""
+    tint's feather_tx texels. A band's width_tx is its whole width (a fold's and a line's width_tx is a Gaussian's sigma),
+    and the fade is a Gaussian of feather_tx: a band narrower than about four feathers does not reach 1 in its middle
+    (width 30 with feather 10: 0.87), so its tint is that much weaker than its values say."""
     image = Image.new("L", (size, size), 0)
     draw = ImageDraw.Draw(image)
     if "polygon" in tint:
@@ -261,12 +263,15 @@ def tint_weight(size, tint):
 
 
 def apply_tints(colour, tints, size):
-    """The spec's "tints" laid on the linear colour, one after the other, each in the box of texels it reaches. Returns
+    """The spec's "tints" laid on the linear colour, one after the other, each in the box of texels it reaches; within a
+    tint always "even" first, then "gain", then "saturation", whatever the order of its keys. Returns
     what each did: its texels and the mean colour there (sRGB, 0 to 255) before and after."""
     said = []
     for tint in tints:
         weight = tint_weight(size, tint)
         rows, cols = np.nonzero(weight > 1e-3)
+        if not len(rows):
+            raise SystemExit("HEAD DETAIL FAIL: the tint '%s' covers no texel" % tint.get("name", "?"))
         even = float(tint.get("even", 0.0))
         pad = int(tint.get("reach_tx", 0) + 3 * tint.get("hold_tx", 0) + 4 * tint.get("even_finer_tx", 0)) + 8 if even > 0 else 0
         r0, r1, c0, c1 = rows.min() - pad, rows.max() + 1 + pad, cols.min() - pad, cols.max() + 1 + pad
