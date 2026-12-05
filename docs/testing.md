@@ -15533,7 +15533,7 @@ name. The suite's hashes the same again.
 **Left** (each in the reader's file with its place and a repair): the knee's bend taken from the pose is cleared by
 `ReleaseFoot` at once, also for a foot let go inside its blend of 0.5 s (a fall within half a second of a lead's drop: the
 thigh's target would turn in one frame; not measured, C25 is the figure it would move); the neck's bound of fix 23 has no hold
-(a few ticks under 1 m/s at a step's landing bring the stiff neck back); it covers a body going forward only, and falls by
+(a few ticks under 1 m/s at a step's landing bring the stiff neck back; in `life_felled_from_behind` the reflex is on for 0 s of the fall, so not there); it covers a body going forward only, and falls by
 hand to the sides and backward are in the scorecard alone; the least shift reaches every quiet regrouping step, each once judged on
 its own films; the chest's hand is taken off by the body's own regrouping step (older than this diff); the new scenario's bound
 on the head's speed fails if the head never touches the floor.
