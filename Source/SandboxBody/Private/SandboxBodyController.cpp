@@ -13624,10 +13624,21 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	{
 		Animation->MoveLimbTarget(End, Wrist, nullptr, nullptr, 0.0, 0.0);
 	}
-	Animation->SetLimbEndAim(End, Along, -Out, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], Hold.AimShare, Life.PalmAimFadeFromDeg, Life.PalmAimFadeToDeg);
+	// Audit 10 (life.hurt_palm_tilt_deg, asked by the hands on a struck thigh or chest): the hand aimed into the surface, fingers
+	// first. (The forearm lies on the trunk or beside the thigh and a hand held flat in its line is 3 to 4 cm of air from the place:
+	// two readers of the films saw a hand that hovers. A person's wrist bends and the palm lies down.)
+	FVector AimAlong = Along;
+	FVector AimPalm = -Out;
+	if (Hold.TiltDeg > 0.0)
+	{
+		const double Tilt = FMath::DegreesToRadians(Hold.TiltDeg);
+		AimAlong = (Along * FMath::Cos(Tilt) - Out * FMath::Sin(Tilt)).GetSafeNormal();
+		AimPalm = -(Out * FMath::Cos(Tilt) + Along * FMath::Sin(Tilt)).GetSafeNormal();
+	}
+	Animation->SetLimbEndAim(End, AimAlong, AimPalm, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], Hold.AimShare, Life.PalmAimFadeFromDeg, Life.PalmAimFadeToDeg);
 	Hold.WristCm = Wrist;
-	Hold.AlongWorld = Along;
-	Hold.PalmWorld = -Out;
+	Hold.AlongWorld = AimAlong;
+	Hold.PalmWorld = AimPalm;
 	if (Hold.bLetting)
 	{
 		return true;
@@ -14304,6 +14315,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 		return;
 	}
 	StartPalm(Side, HurtLegBone, StruckNow.InverseTransformPositionNoScale(On), StruckNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+	PalmRun[Side].TiltDeg = Tuning.Life.HurtPalmTiltDeg;
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s hand on the hurt %s at %.3f s (%.0f cm from the shoulder)"), Side == 0 ? TEXT("left") : TEXT("right"),
 		*HurtLegBone.ToString(), ElapsedS, FarCm);
 	if (!UpdatePalm(Side, DeltaTime))
@@ -14399,6 +14411,7 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 		return;
 	}
 	StartPalm(Side, HurtTrunkBone, StruckNow.InverseTransformPositionNoScale(On), StruckNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
+	PalmRun[Side].TiltDeg = Tuning.Life.HurtPalmTiltDeg;
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s hand on the struck %s at %.3f s (%.0f cm from the shoulder)"), Side == 0 ? TEXT("left") : TEXT("right"),
 		*Name, ElapsedS, FarCm);
 	if (!UpdatePalm(Side, DeltaTime))

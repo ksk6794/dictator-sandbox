@@ -275,6 +275,7 @@ namespace
 		Visitor(FString(TEXT("life.regroup_soon_max_cm")), Tuning.Life.RegroupSoonMaxCm);
 		Visitor(FString(TEXT("life.regroup_shift_min_s")), Tuning.Life.RegroupShiftMinS);
 		Visitor(FString(TEXT("life.neck_reflex_forward_mps")), Tuning.Life.NeckReflexForwardMps);
+		Visitor(FString(TEXT("life.hurt_palm_tilt_deg")), Tuning.Life.HurtPalmTiltDeg);
 		Visitor(FString(TEXT("life.neck_reflex")), Tuning.Life.NeckReflex);
 		Visitor(FString(TEXT("life.neck_reflex_after_head_hit_s")), Tuning.Life.NeckReflexAfterHeadHitS);
 		Visitor(FString(TEXT("life.neck_reflex_from_deg")), Tuning.Life.NeckReflexFromDeg);
@@ -1482,7 +1483,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Life.RegroupSoonWithinS, 60.0, TEXT("life"), TEXT("regroup_soon_within_s"), OutError) ||
 		!CheckRange(Life.RegroupSoonMaxCm, 200.0, TEXT("life"), TEXT("regroup_soon_max_cm"), OutError) ||
 		!CheckRange(Life.RegroupShiftMinS, 2.0, TEXT("life"), TEXT("regroup_shift_min_s"), OutError) ||
-		!CheckRange(Life.NeckReflexForwardMps, 20.0, TEXT("life"), TEXT("neck_reflex_forward_mps"), OutError))
+		!CheckRange(Life.NeckReflexForwardMps, 20.0, TEXT("life"), TEXT("neck_reflex_forward_mps"), OutError) ||
+		!CheckRange(Life.HurtPalmTiltDeg, 80.0, TEXT("life"), TEXT("hurt_palm_tilt_deg"), OutError))
 	{
 		return false;
 	}

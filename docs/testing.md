@@ -15485,3 +15485,31 @@ comes 2 s late in a grip; the hand of fixes 16 and 21 that stops 5 cm before its
 the map and `docs/recon/audit10/closing.json` (`docs/recon/audit10/report.md` is its record in English): each fix with its
 pair of films and the question "keep it?", then what was found and not fixed, what got worse and what was not measured.
 The films of the report are under `Saved\Films\a10*` and were kept by `Tools\clean-saved.ps1 -Keep`.
+
+## Audit 10, fix 24: the hand on a struck thigh or chest bends at the wrist (`life.hurt_palm_tilt_deg`) (5 December 2026, 06:49 to 06:56)
+
+Decision 366. After the closing's page was published, with an hour of the window left: the one finding of the films after that
+is about the night's own fixes ("near the place instead of on it", "the hand hovering before the chest").
+
+**Measured** (`control.behaviour.palm_gap_min_cm`, the palm's middle to the body's shape): 5.0 to 5.5 cm for the hands of
+fixes 16 and 21, no contact at all, where the palms on a struck belly have 2.4 to 3.2 cm and the palm on the jaw touches. The
+palm's own seek (it moves its target in until the hand presses) was running: the arm cannot follow, the forearm already lies
+on the trunk, and the hand is held flat in the forearm's line, a forearm's radius off the surface. Moving the place across
+the chest had changed nothing (the entry before the closing's).
+
+**Built:** for those two hands the aim of the hand is turned into the surface, fingers first (`FPalmHold::TiltDeg`, asked
+by the two callers; the other palms are as they were, and the wrist's target is the same). Four angles on five scenarios
+(`Saved\Recon\a10\tilt`): on the chest the gap 5.07, 3.90, 3.13 and 3.11 cm at 0, 20, 35 and 50 degrees (the wrist's range ends
+it), still no contact; on the thigh 5.4 to 5.1 cm at the palm's middle, and the fingers touch (a press of 12 to 14 N for
+0.08 s). The largest step of a target and the largest command jump the same at every angle. 35 degrees in the files.
+
+**Looked at:** `Saved\Films\a10_f24_side\pair.mp4` (from the side: without it the hand is held ahead of the chest's outline,
+with it against it), `a10_f24_chest` (from the front, close: the difference is small), `a10_f24_thigh`.
+
+The suite against `a10_f23`: 351 of 352, 327 hashes the same, 25 changed (each has one of the two hands). The closing's
+checks once more with it, label `a10_close4`: as the closing's (the figures in the entry above stand; the scorecard's C15
+and C16 by hand as before the night).
+
+Not done: the palm does not press on the chest (3.1 cm from the shape; under the jacket's cloth it reads as laid on).
+
+The report's page for the owner, published from `Saved\Films\a10_report` after this fix: https://claude.ai/artifact/DsTAaGMooCtRQUo6HshhQb (22 questions, one a fix; fixes 23 and 24 are told inside fixes 8, 16 and 21). Baseline `a10_f24`; the session's self-test, the grab demo and both record-and-replay checks made once more after it.

@@ -2217,6 +2217,8 @@ struct FSandboxLifeTuning
 	double RegroupShiftMinS = 0.0;
 	/** No neck reflex while the chest goes the way it faces faster than this, m/s (the closing: a head tied to a trunk shoved down forward meets the floor first). 0: no such bound. */
 	double NeckReflexForwardMps = 0.0;
+	/** The hands laid on a struck thigh or chest are aimed this far into the surface, fingers first, degrees (the closing: a hand that hovers). 0: flat, as before. */
+	double HurtPalmTiltDeg = 0.0;
 	/**
 	 * The arms against the stepping leg (theme T3 of the audit: in a stagger both arms go out as one mirror pair and hold it for
 	 * half a second to a second, through the steps). Above 0, while a foot of a step is in the air the balance pose of the arm on

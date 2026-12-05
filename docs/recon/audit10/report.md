@@ -8,7 +8,7 @@ Readers' mean grade of the films that could be graded: 2.56 before, 2.67 after (
 
 ## Closing checks
 
-- The suite: 351 of 352 (one fails on purpose, `grab_pull_along_wrist`), 73 unit tests; baseline `a10_f23`.
+- The suite: 351 of 352 (one fails on purpose, `grab_pull_along_wrist`), 73 unit tests; baseline `a10_f24`; the checks made once more after decision 366 (label `a10_close4`), the same figures.
 - The push matrix: 160 of 160 by the owner's table.
 - The knockdowns: 8 of 8, at rest after 2.03 s at most.
 - The stand on three seeds: 148 of 150 end standing, 146 at the first attempt.
@@ -37,7 +37,7 @@ Readers' mean grade of the films that could be graded: 2.56 before, 2.67 after (
 | 18 | 359 | `balance.clip_lead_end_bend = 1` | T14 | The foot that twists as a lead ends | `a10_f18_fwd`, `a10_f18_side` |
 | 19 | 360 | `life.arm_pull = 1` | T6 | A held arm pulls | `a10_f19_arm` |
 | 20 | 361 | `life.stagger_hands = 0.8` | T3 | Open hands in a stagger | `a10_f20_hands` |
-| 21 | 362 | `life.hurt_trunk = 1` | T6 | A hand to the struck chest or shoulder | `a10_f21_chest`, `a10_f21_two` |
+| 21 | 362 | `life.hurt_trunk = 1` | T6 | A hand to the struck chest or shoulder | `a10_f21_chest`, `a10_f21_two`, `a10_f24_side` |
 | 22 | 364 | `life.regroup_shift_min_s = 0.1` | T8 | The star step after a hand lets go | `a10_f22_release` |
 
 ## Built and at 0 (the question: switch on?)

@@ -11,7 +11,7 @@
   "Карта естественности (26 критериев): голова при падении от рук не бьётся (0 из 10, кладётся на 0,14 м/с, как до ночи); покачивание стойки больше не периодическое (было 7,6 с с корреляцией 0,99); помощь равновесию в стоянии 1,8 % веса вместо 0,6 %; наибольший скачок момента 511 Н·м вместо 469 (переворот цели плеча, T16, в другом сценарии)."
  ],
  "checks_en": [
-  "The suite: 351 of 352 (one fails on purpose, `grab_pull_along_wrist`), 73 unit tests; baseline `a10_f23`.",
+  "The suite: 351 of 352 (one fails on purpose, `grab_pull_along_wrist`), 73 unit tests; baseline `a10_f24`; the checks made once more after decision 366 (label `a10_close4`), the same figures.",
   "The push matrix: 160 of 160 by the owner's table.",
   "The knockdowns: 8 of 8, at rest after 2.03 s at most.",
   "The stand on three seeds: 148 of 150 end standing, 146 at the first attempt.",

@@ -2597,6 +2597,8 @@ private:
 		bool bHeadCover = false;
 		/** Whether the place is above the shoulder (taken as the hand is placed): the elbow then hangs before the chest, not by the side. */
 		bool bHigh = false;
+		/** Audit 10 (life.hurt_palm_tilt_deg): the hand is aimed this far into the surface, fingers first, degrees. 0: flat on it. */
+		double TiltDeg = 0.0;
 		FName Bone;
 		FVector PointLocal = FVector::ZeroVector;
 		FVector OutLocal = FVector::ZeroVector;
