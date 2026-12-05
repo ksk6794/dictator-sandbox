@@ -3473,6 +3473,8 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("cover_tired_s"), Behaviour.CoverTiredS);
 			BehaviourJson->SetNumberField(TEXT("arm_swing_max"), Behaviour.ArmSwingMax);
 			BehaviourJson->SetNumberField(TEXT("arm_swing_s"), Behaviour.ArmSwingS);
+			BehaviourJson->SetNumberField(TEXT("rise_hits"), Behaviour.RiseHits);
+			BehaviourJson->SetNumberField(TEXT("rise_hit_held_s"), Behaviour.RiseHitHeldS);
 			BehaviourJson->SetNumberField(TEXT("regroups_soon"), Behaviour.RegroupsSoon);
 			BehaviourJson->SetNumberField(TEXT("neck_reflex_max"), Behaviour.NeckReflexMax);
 			BehaviourJson->SetNumberField(TEXT("neck_reflex_s"), Behaviour.NeckReflexS);

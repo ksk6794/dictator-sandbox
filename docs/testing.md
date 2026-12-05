@@ -14972,3 +14972,26 @@ straight with closed fists, and to the eye the change is small. The switch is on
 Left at 0: a small gain in the look for a suite that would stand on one more lucky value. With the switch at 0 every hash is
 that of `a10_f9`. Not done of T3: the elbows and the wrists of the balance poses, the fists, the forearms that stand in the
 air on a lying body.
+
+## Audit 10, fix 11: a rising body that is struck stops and looks (`life.rise_hit`) (5 December 2026, 02:17 to 02:31)
+
+Decision 351, theme T6, the reader of the get-ups' second finding: `getup_hit_light_rise` (30 N*s on the chest from a side at
+6.5 s, the body on its knees) laid beside the undisturbed get-up is the same picture to a few pixels. The get-up's rule for a
+hit is all there (the carry gives up `impulse / 60 N*s` of its share and has it back in 0.6 s, the struck part is let go): the
+body is moved a few centimetres and brought back, and nothing of it shows.
+
+Built: the hit stops the clip for half a second, and the look toward a blow, which only an upright body made, is made getting
+up too (the gaze's turn of the neck is laid over the clip's pose as over any other). In the film
+(`Saved\Films\a10_f11_light\pair.mp4`) the body without the switch rises straight through the punch and stands at 8.4 s;
+with it, it stays on its knees from 6.6 to 7.2 s, then rises, and stands at 9.2 s. The clip is held or slowed for 1.0 s and
+one look toward the blow is counted; from the film's camera, behind the body, the head's turn is small.
+
+**Checks.** The suite with the switch: 346 of 347 against `a10_f9`, 321 hashes the same, 25 changed (the switch stops a
+rise in 20 scenarios, each a hit or a hand's shove at a rising body; the five others were not looked into), new scenario
+`life_rise_hit`. Under `a10_f11`: the stand on three seeds 148 of 150 (146 at the first attempt), the knockdowns 8 of 8. The
+stand pressed with 300 N on three seeds with the switch and without (`a10_f11_press_on`, `a10_f11_press_off`): 145 of 150,
+116 at the first attempt and 122 bodies that stood while pressed in both, seed by seed the same (a press is a force, not a
+hit).
+
+Not done: a kick that fells the rising body is the same with it (`a10_getup_kicked_rising`: the rise is given up for the
+fall 0.16 s after the stop began); the hand that goes to the floor to catch, the trunk that gives to the side.

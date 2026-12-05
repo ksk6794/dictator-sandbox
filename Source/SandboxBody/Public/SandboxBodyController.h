@@ -168,6 +168,9 @@ struct FSandboxBehaviourView
 	double NeckReflexS = 0.0;
 	/** Audit 10 (life.regroup_soon): how many regrouping steps were asked for sooner than balance.regroup_wait_s. */
 	int32 RegroupsSoon = 0;
+	/** Audit 10 (life.rise_hit): how many hits stopped a rising body, and for how long its clip was held or slowed by them. */
+	int32 RiseHits = 0;
+	double RiseHitHeldS = 0.0;
 	/** Audit 10 (life.arm_swing): the largest difference between the two arms' factors, and for how long they differed by 0.1 or more. */
 	double ArmSwingMax = 0.0;
 	double ArmSwingS = 0.0;
@@ -2476,6 +2479,10 @@ private:
 	double LastHitS = -1.0;
 	/** Audit 10 (life.neck_reflex): when a hit was last felt on the head or the neck itself; -1 before the first. */
 	double LastHeadHitS = -1.0;
+	/** Audit 10 (life.rise_hit): when a rising body last felt a hit that makes it stop and look; -1: none that still holds the clip. */
+	double RiseHitS = -1.0;
+	/** Whether a look toward a blow may be made now: upright, or (life.rise_hit) getting up. */
+	bool CanLookAtBlow() const;
 	bool bAnticipationJudged = true;
 	void UpdateAnticipation(double DeltaTime);
 	/** The guarding arm (N5 step 5): which hand (-1 none), until when, toward what, and where its point was last. */

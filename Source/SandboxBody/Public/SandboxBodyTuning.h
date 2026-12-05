@@ -2138,6 +2138,16 @@ struct FSandboxLifeTuning
 	 */
 	double ArmSwing = 0.0;
 	double ArmSwingInS = 0.0;
+	/**
+	 * A rising body that is struck stops and looks (theme T6 of the audit: a punch of 30 N*s at a body on its knees gave the same
+	 * film as no punch). rise_hit 1: a hit of rise_hit_from_ns or more felt while getting up holds the clip where it is for
+	 * rise_hit_pause_s and lets it run again over rise_hit_back_s, and the head turns toward where the blow came from as a standing
+	 * body's does (behaviour.look_*). The carry's yield to the hit is the get-up's own (getup.carry_yield_ns), as before.
+	 */
+	double RiseHit = 0.0;
+	double RiseHitFromNs = 0.0;
+	double RiseHitPauseS = 0.0;
+	double RiseHitBackS = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

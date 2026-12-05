@@ -7036,6 +7036,26 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
 	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
 	ClipHold.Rate = Ease < 1.0 || bHeldDown || bThrough || bPushing ? 0.0 : OwnRate * HoldPace;
+	// Audit 10 (life.rise_hit): struck, the rise stops where it is for a moment and goes on.
+	if (RiseHitS >= 0.0)
+	{
+		// The clip is not stopped in a tick: a pose that ran at its pace and stands still the next tick is a jump of every target's speed.
+		constexpr double StopInS = 0.1;
+		const double Since = ElapsedS - RiseHitS;
+		const double PauseS = Tuning.Life.RiseHitPauseS;
+		const double BackS = Tuning.Life.RiseHitBackS;
+		const double Pace = Since < StopInS ? 1.0 - Since / StopInS : Since < StopInS + PauseS ? 0.0 :
+			BackS > 0.0 ? FMath::SmoothStep(0.0, 1.0, (Since - StopInS - PauseS) / BackS) : 1.0;
+		if (Since >= StopInS + PauseS + BackS)
+		{
+			RiseHitS = -1.0;
+		}
+		else if (ClipHold.Rate > 0.0)
+		{
+			ClipHold.Rate *= Pace;
+			BehaviourView.RiseHitHeldS += DeltaTime;
+		}
+	}
 	// R10, step 8 in part: a lowering ended by get_up turns up again over lower_turn_s; a clip held still (pressed down, through its end)
 	// stays still, and the way back never goes below where the attempt began (the independent reading of the fixes).
 	if (GetUpRun.RaiseFromS >= 0.0)
@@ -7964,6 +7984,11 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		++FallSignView.Stood;
 		FallSignS = -1.0;
+	}
+	// Audit 10 (life.rise_hit): the stop is the get-up's.
+	if (NewState != ESandboxBodyState::GetUp)
+	{
+		RiseHitS = -1.0;
 	}
 	// Audit 10 (life.regroup_soon): a step for balance counts for the stand it was made in.
 	if (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Lying || NewState == ESandboxBodyState::GetUp)
@@ -10375,6 +10400,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		if (bFirstOfContact || bBlowIntoContact)
 		{
 			LastHitS = ElapsedS;
+			// Audit 10 (life.rise_hit): a rising body stops for a hit it feels.
+			if (Tuning.Life.RiseHit > 0.5 && State == ESandboxBodyState::GetUp && (bBlowIntoContact ? HitNs : EventHitNs).Size() >= Tuning.Life.RiseHitFromNs)
+			{
+				RiseHitS = ElapsedS;
+				++BehaviourView.RiseHits;
+			}
 			if (FSandboxBodyTuning::GroupOfBone(FrameBone) == ESandboxMuscleGroup::Neck)
 			{
 				LastHeadHitS = ElapsedS;
@@ -10422,7 +10453,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const FVector LookNs = bLookBlow ? HitNs : EventHitNs;
 			const FVector BlowWay = LookNs.GetSafeNormal2D();
 			const FBodyInstance* LookHead = Mesh->GetBodyInstance(Tuning.Rig.Head);
-			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && IsUpright() && !BlowWay.IsNearlyZero() && LookHead &&
+			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && CanLookAtBlow() && !BlowWay.IsNearlyZero() && LookHead &&
 				LookHead->IsValidBodyInstance())
 			{
 				FVector Point = FramePointCm - BlowWay * Tuning.Behaviour.LookReachCm;
@@ -11955,6 +11986,11 @@ void USandboxBodyController::InternalAssist(FVector& OutForceN, FVector& OutTorq
 			}
 		}
 	}
+}
+
+bool USandboxBodyController::CanLookAtBlow() const
+{
+	return IsUpright() || (Tuning.Life.RiseHit > 0.5 && State == ESandboxBodyState::GetUp);
 }
 
 double USandboxBodyController::HeadOffTargetDeg() const
@@ -14630,7 +14666,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	if (LookBlowDueS >= 0.0)
 	{
-		if (!IsUpright() || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS || Tuning.Behaviour.LookAtBlow <= 0.5)
+		if (!CanLookAtBlow() || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS || Tuning.Behaviour.LookAtBlow <= 0.5)
 		{
 			LookBlowDueS = -1.0;
 			LookBlowUntilS = -1.0;
