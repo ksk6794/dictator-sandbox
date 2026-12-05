@@ -606,6 +606,20 @@ struct FSandboxBalanceTuning
 	/** How far from the led way a hit may point and still be from behind. Degrees. */
 	double ClipStumbleConeDeg = 0.0;
 	/**
+	 * R4's stumble within the lead (after decision 268; 0 or 1): 1, such a hit (clip_stumble_cone_deg, clip_stumble_min_mps) whose contact has
+	 * brought less than clip_stumble_led_max_ns does not end the lead: the contact's whole sum takes the carry's share over
+	 * clip_stumble_led_yield_ns (N*s for the whole share; beyond it the lead stays off, for clip_stumble_led_free_s at most), and the share
+	 * comes back over clip_stumble_led_back_s (seconds for the whole share). The clip and its chain go on. A contact that reaches
+	 * clip_stumble_led_max_ns ends the lead as any hit does, and so does a trunk that has gone clip_stumble_led_fall_deg from upright
+	 * (the pelvis to the chest) while the share is not whole: the share that comes back is not to lift a body that dives.
+	 */
+	double ClipStumbleLed = 0.0;
+	double ClipStumbleLedYieldNs = 0.0;
+	double ClipStumbleLedBackS = 0.0;
+	double ClipStumbleLedFreeS = 0.0;
+	double ClipStumbleLedMaxNs = 0.0;
+	double ClipStumbleLedFallDeg = 0.0;
+	/**
 	 * The recorded stumble whose foot that lands first is the left (the right), the time in it the lead begins at (its landing), the time it
 	 * is left for its stop, the stop and the time in the stop it goes on from (docs/recon/r4/clip_stumbles.py join). The body's lower foot
 	 * as the lead begins chooses: it is the one the stumble has down.

@@ -1939,10 +1939,17 @@ private:
 	 * pelvis fast enough), and if so a stumble to lead when its time comes.
 	 */
 	void ArmStumble(const FVector& HitNs);
+	/** Whether a hit while led is one to stumble from: within balance.clip_stumble_cone_deg of the led clip's way, the pelvis going along it at clip_stumble_min_mps or faster. */
+	bool IsStumbleHit(const FVector& HitNs, double& OutFromWayDeg, double& OutAlongMps) const;
 	/** The armed stumble's lead begun when its time comes: the clip of the body's lower foot, chained to its stop. */
 	void UpdateStumble();
 	struct FPendingStumble { double AtS = -1.0; FVector Way = FVector::ZeroVector; };
 	FPendingStumble PendingStumble;
+	/**
+	 * R4's stumble within the lead (balance.clip_stumble_led): a hit to stumble from has left the lead on, and its contact takes the carry by
+	 * the stumble's own figures; until the share is whole again or the lead ends.
+	 */
+	bool bLedStumble = false;
 	/** While UpdateStumble lays the stumble (SetClipPose): the led way it is laid along, in place of the body's facing; zero otherwise. */
 	FVector StumbleLayWay = FVector::ZeroVector;
 	/** (Read only) how many stumbles were led. */

@@ -16514,3 +16514,65 @@ is why it loses so little.
 
 The whole suite 354 of 355 with all 355 hashes of baseline `d392_pole`, 73 unit tests, the session's self-test. Not done:
 the memory's 250 MB (D7): asset work for 4% of what the process takes, left for a build of the character.
+
+## R4: a stumble within the lead (`balance.clip_stumble_led`), built at 0 (5 December 2026, 19:11 to 19:41)
+
+Decision 394, the owner's "Продолжаем" to R4's stumbles. Read first: `docs/pitfalls.md`, muscles, poses and the standing body;
+falls and the get-up; PowerShell, scripts and building; in this file the first stumble (3 December, decision 268: "as if he
+breaks off the fall and runs on") and decisions 273 to 275. Baseline `d392_pole`.
+
+**What decision 268's film did**, measured again (`run_push_back_stumbles`): the body is its own for 0.1 s, then led through the
+landing of a recorded jump: the trunk at the height of the pelvis with the head down at 5.35 to 5.5 s, upright and running
+0.15 s later, and the centre of mass from 2.5 m/s up to 4.8 m/s at 6.0 s (the run itself: 3.5).
+
+**Ways tried by scenario events and `-Tune`, each one switched alone** (`Saved\Sweeps\r4s_e1` to `r4s_e14`):
+
+- The step finished at a cut share (decision 275's rule, a blow of one frame, 60 and 90 N*s): the same pictures as no blow.
+  The carry of a led run (8000 N/m a kg) takes the shove up in a few frames.
+- A second lead 0.1 or 0.2 s after the drop through the run's recorded stops, from 0.3, 0.5 and 0.7 s of them, at three paces
+  (18 trials): the body brakes its feet in the time it is its own, the trunk goes to level by 5.35 s and the lead lifts it,
+  or the lead pulls the body after the clip at 7 to 8 m/s. The fault of decision 268 again.
+- The lead kept, yielding to the hit as a get-up's carry does (`balance.clip_lead_yield` 0) with a larger yield and a slower
+  return: one setting leans the body 37 degrees and it recovers, the next fells it, the one before shows nothing. What shows
+  is the time the body is without the lead: under 0.3 s nothing, over 0.45 s a fall.
+- The struck trunk freed of the carry for longer, the spine's muscles weakened for the time: no change (the trunk's lean the
+  same to the degree).
+
+**Built** (`balance.clip_stumble_led` and five values, `Config/Tuning/README.md`): the lead is kept; the contact's whole sum
+sets what is left of the share; the time off the lead is bounded (0.3 s) so that the lean does not grow without limit with the
+shove; a contact past 60 N*s by the hit's count, a hit from outside the cone, or a trunk more than 50 degrees over ends the
+lead for a fall. The last after its film: shoved with 80 N*s as the run's stop braked it, the body lay level in the air with a
+leg behind it at 5.8 s and was stood up by 5.98 s.
+
+**Measured with the files' values and the switch on** (`Saved\Sweeps\r4s_e14`, 30 shoves into the back of the run of
+`run_push_back`; the trunk's lean is the pelvis to the chest from upright, 18 degrees in the run itself):
+
+| shove | over 0.1 s at 5.0 s | over 0.2 s at 5.0 s | at 4.5 to 5.4 s, eight moments, over 0.1 s |
+| --- | --- | --- | --- |
+| 30 N*s | 19, not a stumble (under `clip_lead_drop_ns`) | 19 | |
+| 40 | 23 | 19 | |
+| 50 | 26 | 21 | |
+| 60 | 27 | 33 | 24 to 33; one of eight falls (at 5.2 s, as the stop begins) |
+| 70 | 37 | 34 | |
+| 80 | 40 | 38 | 37 to 42; four of eight fall |
+| 100 | falls (the contact reaches 62) | falls (the trunk 51 degrees over) | |
+
+No body that stood leaned past 42 degrees. Today every one of these from 40 N*s over 0.1 s falls (`r4s_e10`, the second
+set). The largest command jump in the 30 is 184 N*m (decision 15's bound 439). The body's own answer is small below 60 N*s:
+5 to 8 degrees over the run's lean.
+
+**Scenarios**, each with the switch on by its console event: `run_stumble_led` (70 N*s: one stumble, no fall, stands 9.6 m
+from where it set off, led 5.5 s), `run_stumble_led_dives` (80 N*s at 5.4 s: the trunk 52 degrees over at 5.74 s, the lead
+dropped, a fall), `run_stumble_led_struck` (70 N*s, then 60 N*s into the chest from the left 0.3 s later: the lead dropped at
+5.300 s, a fall).
+
+**The build.** The other session's new file (`SandboxDynamicResolution.cpp`, e6f683e) regrouped the scenario module's unity
+build once its changed files were committed: `Number`, `Null` and `ScreenshotFrames` defined twice and `StepFraction` hiding
+a name of a Chaos header. Named after their files (e7389c9); the pitfall of 28 November.
+
+**Checks.** 73 unit tests. The suite 357 of 358 against `d392_pole`: 355 hashes the same, 0 changed, 3 new. The switch is 0 in
+the files, so no other tool's runs are touched. Not measured: a walk (under `clip_stumble_min_mps`, as before), shoves from
+the side and the front (no stumble: the lead ends as today).
+
+**The film** (`Saved\Films\r4_stumble_led\pair.mp4`: 70 N*s into the back of the run, today and with the switch), one
+question for the owner. Baseline `r4_stumble_led`.

@@ -618,6 +618,12 @@ namespace
 		Visitor(FString(TEXT("balance.clip_stumble_after_s")), Tuning.Balance.ClipStumbleAfterS);
 		Visitor(FString(TEXT("balance.clip_stumble_min_mps")), Tuning.Balance.ClipStumbleMinMps);
 		Visitor(FString(TEXT("balance.clip_stumble_cone_deg")), Tuning.Balance.ClipStumbleConeDeg);
+		Visitor(FString(TEXT("balance.clip_stumble_led")), Tuning.Balance.ClipStumbleLed);
+		Visitor(FString(TEXT("balance.clip_stumble_led_yield_ns")), Tuning.Balance.ClipStumbleLedYieldNs);
+		Visitor(FString(TEXT("balance.clip_stumble_led_back_s")), Tuning.Balance.ClipStumbleLedBackS);
+		Visitor(FString(TEXT("balance.clip_stumble_led_free_s")), Tuning.Balance.ClipStumbleLedFreeS);
+		Visitor(FString(TEXT("balance.clip_stumble_led_max_ns")), Tuning.Balance.ClipStumbleLedMaxNs);
+		Visitor(FString(TEXT("balance.clip_stumble_led_fall_deg")), Tuning.Balance.ClipStumbleLedFallDeg);
 		Visitor(FString(TEXT("balance.clip_stumble_left_from_s")), Tuning.Balance.ClipStumbleLeftFromS);
 		Visitor(FString(TEXT("balance.clip_stumble_left_leave_s")), Tuning.Balance.ClipStumbleLeftLeaveS);
 		Visitor(FString(TEXT("balance.clip_stumble_left_stop_from_s")), Tuning.Balance.ClipStumbleLeftStopFromS);
@@ -2136,6 +2142,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipStumbleAfterS, 2.0, TEXT("balance"), TEXT("clip_stumble_after_s"), OutError) ||
 		!CheckRange(Balance.ClipStumbleMinMps, 20.0, TEXT("balance"), TEXT("clip_stumble_min_mps"), OutError) ||
 		!CheckRange(Balance.ClipStumbleConeDeg, 180.0, TEXT("balance"), TEXT("clip_stumble_cone_deg"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLed, 1.0, TEXT("balance"), TEXT("clip_stumble_led"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLedYieldNs, 1000.0, TEXT("balance"), TEXT("clip_stumble_led_yield_ns"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLedBackS, 10.0, TEXT("balance"), TEXT("clip_stumble_led_back_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLedFreeS, 5.0, TEXT("balance"), TEXT("clip_stumble_led_free_s"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLedMaxNs, 10000.0, TEXT("balance"), TEXT("clip_stumble_led_max_ns"), OutError) ||
+		!CheckRange(Balance.ClipStumbleLedFallDeg, 180.0, TEXT("balance"), TEXT("clip_stumble_led_fall_deg"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLeftFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_from_s"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLeftLeaveS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_leave_s"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLeftStopFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_stop_from_s"), OutError) ||

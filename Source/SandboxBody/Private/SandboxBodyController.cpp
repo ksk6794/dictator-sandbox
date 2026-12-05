@@ -2557,6 +2557,24 @@ int32 USandboxBodyController::ClipSwingingFoot() const
 	return Fastest;
 }
 
+bool USandboxBodyController::IsStumbleHit(const FVector& HitNs, double& OutFromWayDeg, double& OutAlongMps) const
+{
+	OutFromWayDeg = 180.0;
+	OutAlongMps = 0.0;
+	// The led clip's way: its own facing, +y of the sample's root, as its frame lays it in the world.
+	FVector Way = ClipLead.Frame.GetRotation().RotateVector(FVector::YAxisVector);
+	Way.Z = 0.0;
+	const FVector Push(HitNs.X, HitNs.Y, 0.0);
+	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	if (!IsClipLed() || !Way.Normalize() || Push.IsNearlyZero() || !Pelvis)
+	{
+		return false;
+	}
+	OutFromWayDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Push.GetSafeNormal() | Way, -1.0, 1.0)));
+	OutAlongMps = (Pelvis->GetUnrealWorldVelocity() | Way) * 0.01;
+	return OutFromWayDeg <= Tuning.Balance.ClipStumbleConeDeg && OutAlongMps >= Tuning.Balance.ClipStumbleMinMps;
+}
+
 void USandboxBodyController::ArmStumble(const FVector& HitNs)
 {
 	PendingStumble = FPendingStumble();
@@ -8246,9 +8264,14 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			: FMath::Min(LiftFree + (Limits.LiftBackS > 0.0 ? DeltaTime / Limits.LiftBackS : 1.0), 1.0);
 	}
 	const double Share = FMath::SmoothStep(0.0, 1.0, CarryShare) * CarryFree * FMath::Clamp(HitFree, 0.0, 1.0) * LiftFree;
+	// R4's stumble within the lead (balance.clip_stumble_led): the share comes back at the stumble's pace, and the stumble is over once the
+	// share is whole or the lead has ended.
+	bLedStumble = bLedStumble && IsClipLed();
+	const double HitBackS = bLedStumble ? Tuning.Balance.ClipStumbleLedBackS : Limits.HitBackS;
 	if (!bFading)
 	{
-		HitFree = Limits.HitBackS > 0.0 ? FMath::Min(HitFree + DeltaTime / Limits.HitBackS, 1.0) : 1.0;
+		HitFree = HitBackS > 0.0 ? FMath::Min(HitFree + DeltaTime / HitBackS, 1.0) : 1.0;
+		bLedStumble = bLedStumble && HitFree < 1.0;
 	}
 	// R2, step 10 (getup.fit_free_z): a body the clip has on its floor that touches the world is carried by the floor, not pulled up or
 	// down by the world.
@@ -8324,7 +8347,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			// (Not while the pull fades after an attempt, as HitFree does not come back then.)
 			if (!bFading)
 			{
-				CarryHitFree[Index] = Limits.HitBackS > 0.0 ? FMath::Min(CarryHitFree[Index] + DeltaTime / Limits.HitBackS, 1.0) : 1.0;
+				CarryHitFree[Index] = HitBackS > 0.0 ? FMath::Min(CarryHitFree[Index] + DeltaTime / HitBackS, 1.0) : 1.0;
 			}
 		}
 		Carry.Apply(CarrySettings(), Share, Shares, Verticals);
@@ -10994,8 +11017,25 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
 			// (once: a lead already finishing is dropped by the next such hit).
-			const int32 Swinging = Tuning.Balance.ClipLeadFinish > 0.5 && ClipLead.FinishSide == INDEX_NONE && !ClipLead.bStumble ? ClipSwingingFoot() : INDEX_NONE;
-			if (Swinging != INDEX_NONE)
+			const int32 Swinging = Tuning.Balance.ClipLeadFinish > 0.5 && ClipLead.FinishSide == INDEX_NONE && !ClipLead.bStumble && !bLedStumble ? ClipSwingingFoot() : INDEX_NONE;
+			// R4's stumble within the lead (balance.clip_stumble_led, after decision 268): a hit from behind on a body that runs neither ends
+			// the lead nor is its step finished at the share it leaves: the lead goes on and yields to what the contact brings from now on
+			// (below, TakeCarryByHit), by the stumble's own figure, and has the share back at the stumble's pace (UpdateCarry). A body the
+			// share no longer holds up is dropped by the lead's own rules (its pelvis below the clip's, a fall).
+			double FromWayDeg = 0.0;
+			double AlongMps = 0.0;
+			if (Tuning.Balance.ClipStumbleLed > 0.5 && ClipLead.FinishSide == INDEX_NONE && EventHitNs.Size() < Tuning.Balance.ClipStumbleLedMaxNs &&
+				IsStumbleHit(EventHitNs, FromWayDeg, AlongMps))
+			{
+				if (!bLedStumble)
+				{
+					bLedStumble = true;
+					++ClipStumbles;
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the body stumbles within its lead at %.3f s: a hit of %.1f N*s on %s, %.0f degrees from the led way, the pelvis going %.2f m/s along it"),
+						ElapsedS, EventHitNs.Size(), *FrameBone.ToString(), FromWayDeg, AlongMps);
+				}
+			}
+			else if (Swinging != INDEX_NONE)
 			{
 				const double FullNs = Tuning.Balance.ClipLeadFinishFullNs;
 				const double Kept = FullNs > 0.0 ? 1.0 - FMath::Clamp(EventHitNs.Size() / FullNs, 0.0, 1.0) : 0.0;
@@ -11466,6 +11506,15 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					const bool bLeadAnswers = Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed();
 					const double HitFreeBefore = HitFree;
 					TakeCarryByHit(FadeHitNs.Size(), bLeadAnswers ? TEXT("while a clip leads") : TEXT("as the world's pull fades"), bLeadAnswers ? FrameBone : NAME_None);
+					// R4's stumble within the lead (balance.clip_stumble_led): the share its contact leaves is by the contact's whole sum over the
+					// stumble's own figure, and what is owed beyond the whole share keeps the lead off for clip_stumble_led_free_s at most.
+					if (bLeadAnswers && bLedStumble && Tuning.Balance.ClipStumbleLedYieldNs > 0.0)
+					{
+						const double BackS = Tuning.Balance.ClipStumbleLedBackS;
+						const double MostOwed = BackS > 0.0 ? Tuning.Balance.ClipStumbleLedFreeS / BackS : 0.0;
+						HitFree = FMath::Min(HitFreeBefore, FMath::Max(1.0 - EventHitNs.Size() / Tuning.Balance.ClipStumbleLedYieldNs, -MostOwed));
+						UE_LOG(LogSandbox, Display, TEXT("Body controller: the stumble's contact of %.1f N*s leaves %.2f of the world's pull (%.2f)"), EventHitNs.Size(), FMath::Max(HitFree, 0.0), HitFree);
+					}
 					// (Decision 274: a lead that finishes its step after a hit has the share the hit left it, ClipLead.Share; the struck part is
 					// let go all the same.)
 					if (bLeadAnswers && ClipLead.FinishSide != INDEX_NONE)
@@ -11943,6 +11992,23 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			if (LedDropCm > Tuning.Thresholds.FallPelvisDropCm)
 			{
 				DropClipLead(FString::Printf(TEXT("the pelvis %.1f cm below where the clip has it"), LedDropCm));
+			}
+		}
+	}
+	// R4's stumble within the lead (balance.clip_stumble_led_fall_deg): a stumbling body whose trunk has gone this far over is falling, and
+	// the lead is dropped for it. (Its pelvis stays up as it dives, so the rule above does not see it: shoved as its run brakes, the body
+	// lay level in the air with a leg behind it, and the share that came back stood it up in a frame; decision 268's "breaks off the fall".)
+	if (bLedStumble && IsClipLed() && Tuning.Balance.ClipStumbleLedFallDeg > 0.0)
+	{
+		const FBodyInstance* StumblePelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+		const FBodyInstance* StumbleChest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		if (StumblePelvis && StumbleChest && StumblePelvis->IsValidBodyInstance() && StumbleChest->IsValidBodyInstance())
+		{
+			const FVector Trunk = (StumbleChest->GetUnrealWorldTransform().GetLocation() - StumblePelvis->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
+			const double OverDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Trunk.Z, -1.0, 1.0)));
+			if (OverDeg > Tuning.Balance.ClipStumbleLedFallDeg)
+			{
+				DropClipLead(FString::Printf(TEXT("the stumbling body's trunk %.0f degrees from upright"), OverDeg));
 			}
 		}
 	}
