@@ -2311,6 +2311,13 @@ struct FSandboxLifeTuning
 	double RisePaceRiseMps = 0.0;
 	double RisePaceFootMps = 0.0;
 	double RisePaceMin = 0.0;
+	/**
+	 * The rise onto the feet at the get-up's end (the owner, 5 December 2026: after a slow rise the body shifts its feet quickly, and
+	 * the contrast shows): over the clip's last rise_end_s, in the clip's time, the clip runs rise_end_rate times its pace (1 or
+	 * less, or rise_end_s 0: as before); the pelvis's rise is still held by rise_pace_rise_mps.
+	 */
+	double RiseEndS = 0.0;
+	double RiseEndRate = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

@@ -7275,6 +7275,17 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
 	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
 	ClipHold.Rate = Ease < 1.0 || bHeldDown || bThrough || bPushing ? 0.0 : OwnRate * HoldPace;
+	// The owner on the rise's film (5 December 2026: "the rise onto the feet at the end faster: after a slow rise he quickly shifts
+	// his feet, the contrast in speed is plain"): over the clip's last life.rise_end_s the clip runs life.rise_end_rate times
+	// faster, the pelvis's rise still held by life.rise_pace_rise_mps below.
+	if (Tuning.Life.RiseEndRate > 1.0 && Tuning.Life.RiseEndS > 0.0 && ClipHold.Rate > 0.0)
+	{
+		// Fixed: the stretch of the clip the quicker pace comes in over, so that no target's speed jumps.
+		constexpr double EndInS = 0.25;
+		const double FromEndS = FMath::Min(Limits.EndS, Clip->GetLengthS()) - Tuning.Life.RiseEndS;
+		const double In = FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ClipHold.TimeS - FromEndS) / EndInS, 0.0, 1.0));
+		ClipHold.Rate *= FMath::Lerp(1.0, Tuning.Life.RiseEndRate, In);
+	}
 	// Audit 10 (life.rise_pace): no faster than a man of his age comes up: by how fast the clip's pelvis rises and its feet move.
 	if (Tuning.Life.RisePace > 0.5 && ClipHold.Rate > 0.0)
 	{

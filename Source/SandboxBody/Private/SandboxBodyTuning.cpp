@@ -263,6 +263,8 @@ namespace
 		Visitor(FString(TEXT("life.rise_pace_rise_mps")), Tuning.Life.RisePaceRiseMps);
 		Visitor(FString(TEXT("life.rise_pace_foot_mps")), Tuning.Life.RisePaceFootMps);
 		Visitor(FString(TEXT("life.rise_pace_min")), Tuning.Life.RisePaceMin);
+		Visitor(FString(TEXT("life.rise_end_s")), Tuning.Life.RiseEndS);
+		Visitor(FString(TEXT("life.rise_end_rate")), Tuning.Life.RiseEndRate);
 		Visitor(FString(TEXT("life.rise_hit")), Tuning.Life.RiseHit);
 		Visitor(FString(TEXT("life.rise_hit_from_ns")), Tuning.Life.RiseHitFromNs);
 		Visitor(FString(TEXT("life.rise_hit_pause_s")), Tuning.Life.RiseHitPauseS);
@@ -1557,7 +1559,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		return false;
 	}
 	if (!CheckRange(Life.RisePace, 1.0, TEXT("life"), TEXT("rise_pace"), OutError) || !CheckRange(Life.RisePaceRiseMps, 10.0, TEXT("life"), TEXT("rise_pace_rise_mps"), OutError) ||
-		!CheckRange(Life.RisePaceFootMps, 10.0, TEXT("life"), TEXT("rise_pace_foot_mps"), OutError) || !CheckRange(Life.RisePaceMin, 1.0, TEXT("life"), TEXT("rise_pace_min"), OutError))
+		!CheckRange(Life.RisePaceFootMps, 10.0, TEXT("life"), TEXT("rise_pace_foot_mps"), OutError) || !CheckRange(Life.RisePaceMin, 1.0, TEXT("life"), TEXT("rise_pace_min"), OutError) ||
+		!CheckRange(Life.RiseEndS, 10.0, TEXT("life"), TEXT("rise_end_s"), OutError) || !CheckRange(Life.RiseEndRate, 4.0, TEXT("life"), TEXT("rise_end_rate"), OutError))
 	{
 		return false;
 	}

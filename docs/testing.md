@@ -15996,3 +15996,35 @@ regrouping step's tolerance of 8). Five runs a side (`a10_o9_ens`): the three, `
 `life_second_blow_gathers` as often passed as before. The push matrix as before (14 falls of 40 at 80 N*s), the knockdowns
 8 of 8, the stand on three seeds 149 of 150 (143 at the first attempt), the sweep table and the grab's 93 pulls pass, every
 row of the scorecard the same, 73 unit tests. Baseline `a10_o9`.
+
+## After audit 10: the rise's end made quicker by the owner's word (`life.rise_end_s`, `rise_end_rate`) (5 December 2026, 14:25 to 14:45)
+
+Decision 382: the owner's words on three films of the rise from the front, and what each changed. Read: falls and the get-up.
+
+**"Very slow and unnatural, as if in slow mode"** (`Saved\Films\a10_o4_front`: the pace off beside on). The pace of
+decision 373 held the clip by two speeds: the pelvis's rise, 0.2 m/s, and either foot's, 0.35 m/s. The feet's limit is what
+slowed everything: a hand set down, a foot drawn under; the clip was slowed for 5.7 s of the rise, to 0.31 of its pace at the least
+(9.2 s from the first move to standing for 6.2 s). A person is slow where it costs effort, not everywhere alike. The feet's
+limit taken out and the pelvis's raised to 0.3 m/s (`Saved\Sweeps\a10_o13_pace`): 6.4 s from the front, 7.0 s from the
+back (8.6 s).
+
+**"The rise onto the feet at the end faster: after the slow rise he quickly shifts his feet"** (`a10_o13_front`). The
+clip runs at half its recorded pace (`getup.rate` 0.5, decision 196), the regrouping step after it is a step like any other,
+0.5 s: the two stand side by side at the end. Built: over the clip's last `life.rise_end_s`, in the clip's time, the clip
+runs `life.rise_end_rate` times its pace, coming in over 0.25 s of the clip; the pelvis's limit stays over it. Tried on four
+get-ups (`Saved\Sweeps\a10_o14_end`; the time of the rise from the front): the limit 0.45 m/s with 1.5 and 2 times, 5.94
+and 5.77 s; 0.6 m/s, 5.83 and 5.61 s; 0.8 m/s with 2 times, 5.52 s; 6.69 s without. Taken: 1.0 s, 2 times, 0.6 m/s.
+
+**"We keep it"** (`a10_o14_front`): from the half-kneel to upright 0.9 s for 1.8 s, the whole rise 5.6 s; to the
+half-kneel as before.
+
+**Checks** (`Saved\Checks\o14_c1`). The suite 353 of 354 against `a10_o9`: 128 hashes changed (every scenario with a
+get-up), with `command_give_hand_risen_refused` told at 7.1 s for 8.4 s (the body stood at 7.6 s and refused as a standing
+one) and 14 s long. Five runs each of the seven scenarios timed to the rise: all pass, `protect_hit_rising_legs` four of
+five as before. The stand on three seeds 149 of 150, 143 at the first attempt (as before); pressed with 300 N (`o14_press`)
+148 of 150, 99 at the first attempt (147 and 97). The push matrix, the knockdowns 8 of 8, the sweep table and the grab's
+93 pulls as before. The scorecard: C21, from the first move to standing, 5.6 s for 9.5 s (5.7 s before the pace), C2 0.80 of
+body weight for 0.79, the other rows the same. Baseline `a10_o14`.
+
+A film is looked at whole before it goes to the owner: `a10_o2_thigh` and the first `a10_o4_front` had cut the head and the
+feet off the body, which had come to stand elsewhere since their cameras were set.
