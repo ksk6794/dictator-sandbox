@@ -16070,3 +16070,21 @@ for itself: laid on its back, it turns, the front down within 30 degrees, and st
 `Saved\Films\d384_back\pair.mp4` (today's rise from the back beside the turn), `d384_side` (a body on its side: today it
 rolls onto its back and rises by the kip, with the switch it goes over onto its front; its far leg is in the air for a
 moment as it waits on its side).
+
+## The turn onto the front: the hand that went to the head (the owner's word on `d384_back`) (5 December 2026, 15:40 to 15:34)
+
+Decision 386. The owner on the pair: "he grabs his head for some reason". In the frames (5.2 to 5.6 s): the far arm, which
+reaches across to the floor past the head as the body goes over (the stretched arm is what tips the body over), was drawn back
+to the settled pose with the upper arm raised 40 and turned out 90 and the elbow at 90, and the hand lay on the head on its way.
+
+Tried, each filmed from above and from the film's camera (`Saved\Films\t384_f0` to `_f3`, `t384_g0` to `_g3`, `t384_h0` to
+`_h3`): the far hand laid by the chest as the body goes over (the elbow at 90 to 110 in `poses.turn_over`): the body stays on
+its side in all four, the hips 52 to 69 degrees from level with the front up, as the roll's staged pose did on 1 December; the
+stretched arm stays. The settled arms: the elbow at 60, the hand still on the head; the upper arm raised 10, both arms end
+under the chest (the clip from a body 22 cm up); raised 20, turned out 60, the elbow at 70: the hand is drawn back along the
+floor beside the head to the shoulder and nothing lies on the head (the clip from its beginning, cost 43 cm). That is in the
+files.
+
+With it and `getup.turn_front=1`: the stand on three seeds 148 of 150 end standing, 143 at the first attempt (`t384_s2`);
+laid on its back the body stands 8.2 s after its first move as before. `getup_turn_back_front` passes. The switch is 0:
+nothing else moved.
