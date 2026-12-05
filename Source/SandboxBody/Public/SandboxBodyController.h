@@ -171,38 +171,41 @@ struct FSandboxBehaviourView
 	int32 HurtLegPalms = 0;
 	double HurtLegPalmS = 0.0;
 	int32 CommandLooks = 0;
-	/** Audit 10 (life.vary): the answers drawn from the run's chance (0 without a seed), and the last one's factors. */
-	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
-	double CoverTireMax = 0.0;
-	double CoverTiredS = 0.0;
-	/** Audit 10 (life.lie_rest): the rest poses taken, and the last one's way of lying (back, front, left, right) and whether mirrored. */
-	/** Audit 10 (life.neck_reflex): the largest share of the neck's reflex, 0 to 1, and for how long it was on at all. */
-	double NeckReflexMax = 0.0;
-	double NeckReflexS = 0.0;
-	/** Audit 10 (life.regroup_soon): how many regrouping steps were asked for sooner than balance.regroup_wait_s. */
-	int32 RegroupsSoon = 0;
-	/** Audit 10 (life.rise_hit): how many hits stopped a rising body, and for how long its clip was held or slowed by them. */
-	/** Audit 10 (life.rise_pace): for how long a get-up's clip was slowed to a man's pace, and the least share of its pace it ran at. */
-	double RisePaceS = 0.0;
-	double RisePaceLeast = 1.0;
-	int32 RiseHits = 0;
-	double RiseHitHeldS = 0.0;
-	/** Audit 10 (life.arm_swing): the largest difference between the two arms' factors, and for how long they differed by 0.1 or more. */
-	double ArmSwingMax = 0.0;
-	double ArmSwingS = 0.0;
-	int32 LieRests = 0;
-	/** Audit 10 (life.fall_step): how many falls threw a leg out. */
-	int32 FallSteps = 0;
-	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
-	bool bLieSettlingNow = false;
-	FString LieRestWay;
-	bool bLieRestMirrored = false;
+	/**
+	 * Audit 10 (life.vary): the draws made from the run's chance (0 without a seed: one as the seed is told, for the first hit's
+	 * times, and one a flinch), and the last one's factors.
+	 */
 	int32 Variations = 0;
 	double VaryFlinch = 1.0;
 	double VaryArmLeft = 1.0;
 	double VaryArmRight = 1.0;
 	double VaryDelay = 1.0;
 	double VaryHold = 1.0;
+	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
+	double CoverTireMax = 0.0;
+	double CoverTiredS = 0.0;
+	/** Audit 10 (life.lie_rest): the rest poses taken, and the last one's way of lying ("back": the only one built) and whether mirrored. */
+	int32 LieRests = 0;
+	FString LieRestWay;
+	bool bLieRestMirrored = false;
+	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
+	bool bLieSettlingNow = false;
+	/** Audit 10 (life.neck_reflex): the largest share of the neck's reflex, 0 to 1, and for how long it was on at all. */
+	double NeckReflexMax = 0.0;
+	double NeckReflexS = 0.0;
+	/** Audit 10 (life.regroup_soon): how many regrouping steps were asked for sooner than balance.regroup_wait_s. */
+	int32 RegroupsSoon = 0;
+	/** Audit 10 (life.rise_hit): how many hits stopped a rising body, and for how long its clip was held or slowed by them. */
+	int32 RiseHits = 0;
+	double RiseHitHeldS = 0.0;
+	/** Audit 10 (life.rise_pace): for how long a get-up's clip was slowed to a man's pace, and the least share of its pace it ran at. */
+	double RisePaceS = 0.0;
+	double RisePaceLeast = 1.0;
+	/** Audit 10 (life.arm_swing): the largest difference between the two arms' factors, and for how long they differed by 0.1 or more. */
+	double ArmSwingMax = 0.0;
+	double ArmSwingS = 0.0;
+	/** Audit 10 (life.fall_step): how many falls threw a leg out. */
+	int32 FallSteps = 0;
 	/**
 	 * L3 (decision 137): whether palms hold a place of a body that lies now (the face after a knockdown or a fall, the palms over a cover),
 	 * as they are laid or let go: the rest after a fall is then judged by the trunk and the legs.
@@ -1367,36 +1370,38 @@ private:
 	FVector PressLookCm = FVector::ZeroVector;
 	bool bHoldLookAtHand = false;
 	/**
-	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
-	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'.
-	 */
-	/**
-	 * Audit 10 (life.lie_rest): whether the body lies in a rest pose, of which way of lying and whether as its mirror image; since
-	 * when; its muscles' share, 0 to 1; the draws made.
+	 * Audit 10 (life.lie_rest): whether the body lies in the rest pose and whether as its mirror image; since when; its muscles'
+	 * share, 0 to 1; the draws made.
 	 */
 	bool bLieRestPose = false;
-	/** The way it lies, in the fall's ways (declared here ahead of its list below; the first, back, until it is told). */
-	enum class EFallWay : uint8;
-	EFallWay LieRestWay{};
 	bool bLieRestMirror = false;
+	double LieRestSinceS = -1.0;
+	double LieRestShare = 0.0;
+	int32 LieRestDraws = 0;
+	/** Since when nothing has held the body from settling (no cover, no hold, no hand offered, no palm); -1 while something does. */
+	double LieFreeSinceS = -1.0;
+	void UpdateLieRest(double DeltaTime);
 	/**
 	 * Audit 10 (life.fall_step): the step that fails. On from the first tick of a fall (once a fall: bFallStepTried) until the body
-	 * lies, or a cover or a hold lets it go; its share of the added pose, and whether the right leg is the one thrown out.
+	 * lies, or a cover or a body that hangs lets it go; its share of the added pose, whether the right leg is the one thrown out,
+	 * and the draws made. What the fall began from (EnterState): the foot that was in the air (-1 none), and whether the body
+	 * was on its feet.
 	 */
 	bool bFallStep = false;
 	bool bFallStepTried = false;
 	bool bFallStepMirror = false;
 	double FallStepShare = 0.0;
 	int32 FallStepDraws = 0;
-	double LieRestSinceS = -1.0;
-	double LieRestShare = 0.0;
-	/** Since when nothing has held the body from settling (no cover, no hold, no hand offered); -1 while something does. */
-	double LieFreeSinceS = -1.0;
-	int32 LieRestDraws = 0;
-	void UpdateLieRest(double DeltaTime);
+	int32 FallSwingSide = -1;
+	bool bFallFromFeet = false;
 	/** Audit 10 (life.cover_tire): since when the body has covered itself without a break (-1: it does not), and how tired the cover is, 0 to 1. */
 	double CoverSinceS = -1.0;
 	double CoverTireNow = 0.0;
+	/**
+	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
+	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'; whether the first
+	 * draw has been made.
+	 */
 	double VaryFlinchNow = 1.0;
 	double VaryArmGoal[2] = { 1.0, 1.0 };
 	double VaryArmNow[2] = { 1.0, 1.0 };
@@ -2764,6 +2769,16 @@ private:
 	bool bHurtLegPalmTried = false;
 	/** Whether this contact's sum has crossed life.hurt_leg_from_ns already (as bLookContactTold for the look). */
 	bool bHurtLegTold = false;
+	/** The same for life.rise_hit_from_ns. */
+	bool bRiseHitTold = false;
+	/** Fixed: over how long a hit stops a rising body's clip (not in a tick: every target's speed would jump). */
+	static constexpr double RiseHitStopInS = 0.1;
+	/** The share of its pace the stop leaves the clip now (1: no stop under way); a later hit goes on down from it. */
+	double RiseHitPace = 1.0;
+	/** Fixed: a contact point this old is not this frame's press (the look at a press, the hand that comes to it). */
+	static constexpr double PressFreshS = 0.05;
+	/** When the trunk was last held or pressed (life.hold_hand): the same hold goes on until it has been gone a moment. */
+	double HoldHandFeltS = -1.0e9;
 	void UpdateHurtLeg(double DeltaTime);
 	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */
 	bool bBellyCurlPending = false;

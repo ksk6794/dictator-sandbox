@@ -15123,3 +15123,53 @@ to 0.025 up to 0.034 to 0.054. With the switch at 0 every hash is `a10_f14`'s. U
 the sweep table fails on the one limit it failed on before the night (`kick_28_back_40`). The hit is counted by a crossing of
 its own of the contact's sum, as the look's is (the independent reading of the night's diff, `docs/recon/audit10/diff_read.md`,
 found the rise's stop judged only in the frame a hit is told).
+
+## Audit 10: the diff's reading and its repairs (5 December 2026, 04:08 to 04:19)
+
+Decision 357. The night's diff (`git diff 7406d2b..0d7a7a8 -- Source`, fixes 1 to 15) was given to a reader who had not written
+it, with the code and without the journal; its report is `docs/recon/audit10/diff_read.md`, 18 findings in a table, with what
+it found sound. By number:
+
+| # | Finding | Done |
+| --- | --- | --- |
+| 1 | `life.rise_hit` judged a hit in the frame it is told (5 N*s): a blow over several frames never reached 15 | A crossing of its own (`bRiseHitTold`), as the look's; the same for fix 16's hurt leg |
+| 2 | A second hit in the pause restarted the clip at full pace for a tick | The stop goes on down from the pace the clip has (`RiseHitPace`) |
+| 3 | The settle's muscles under the palms on the face and under a cover begun while it goes | No settle with a palm on or being let go, a face hold, a command to get up or a pose from outside; the settle's muscles less by the cover's share |
+| 4 | The hold hand's "once a hold" cleared by one tick on an arm | The place chosen among the trunk's holds and contacts; the hold is over after 0.5 s without it |
+| 5, 6 | `life.fall_step` (at 0): the swinging leg never read; a get-up given up threw a leg | What the fall began from is kept in EnterState; only a fall from the feet |
+| 7 | `life.press_look` with `hold_look` off and both times 0: Fmod by zero | The validation asks for the times with either switch |
+| 8 | The anticipation beyond a varied flinch did not add up | The varied weight is taken off, the anticipation's arms scaled alike |
+| 9 | The neck's reflex may come on in the head's own turns | Measured (below): it does, and changes nothing to see; left |
+| 10 | The hold hand's arm asked for by nobody in the arbiter | Asked for as a palm's, and fix 16's the same |
+| 11 | A scaled arm turn can pass half a turn at values the ranges allow | Bounded at 170 degrees |
+| 12 | A settled body rolled onto its front keeps the back's pose | Let go when the trunk's front is under 17 degrees above level |
+| 13 | The fall's rest not counted while settling; the hit's stop in `paused_s` | Left; said in the README's row and in decision 357 |
+| 14 | A run without a seed takes a fixed sequence in place of a draw | Left; said in each README row since fix 3, and in decision 357 |
+| 15 | Fixed numbers with no name | Named (`PressFreshS`, `RiseHitStopInS`, the look's and the shift's spreads, the eye's height, the swing's measure) |
+| 16 | Comments on the wrong fields, an unused member | Both blocks of the controller's header and the tuning's put in order; `LieRestWay` of the controller removed |
+| 17 | `hold_hands` counted a hand that never came; `variations` counts the first draw | The hand counted once laid (fix 16's too); the first draw stays counted and the comment says so (it is the first hit's times) |
+| 18 | The look about and the look at a press could both step the gaze | The look about waits while pressed |
+
+**Finding 9, measured** (`Saved\Recon\a10\r9`, the head against the chest with the reflex and without): the hold's look
+147 for 133 degrees a second at the fastest, the idle look 78 for 77, the command's look 109 for 108; the largest change of
+speed in a frame the same to a degree a second in all three, the largest turn the same. The reflex is counted on in 52
+scenarios without a hit; nothing of it is seen.
+
+**Checks.** The suite 348 of 349 against `a10_f16`: 316 hashes the same, 33 changed, each by one of three repairs:
+`rise_hits` 0 to 1 in ten (`getup_drag_ankles_crouch`, `getup_drag_ankles_rise`, `getup_drag_wrists_crouch`,
+`getup_drag_wrists_sit`, `getup_gather_hold`, `getup_held`, `getup_phase_crouch_hold`, `getup_phase_rise_hold`,
+`getup_pressed_one_hand`, `getup_pressed_two_hands`, and `grab_throw_rising`, `struggle_phase_hold`: a hand's contact
+crosses 15 N*s on a rising body and stops it for up to a second, once); `lie_rests` 1 to 0 in fifteen (palms on the face or a
+command: `drag_lying_wrists_still`, `drag_lying_wrists_struggles`, `face_reacts`, the four `fall_hurt_*`, `offer_phase_hit`,
+`palm_knockdown_face`, `struggle_phase_hit`, `struggle_phase_push`, `tune_live_file`, `tune_live_override`,
+`room_movable_fall_gets_up`, and without a count `command_get_up_still`, `grab_throw_lying`, `strike_kick_head_knockdown`,
+`strike_punch_head`); the hold hand 0.5 s longer in `effector_hold_chest` and `life_press_look` (0.89 to 1.12 s). 73 unit
+tests. The stand pressed with 300 N on three seeds, which the first repair reaches (`a10_r_press` beside `a10_f11_press_on`):
+146 of 150 for 145, 112 at the first attempt for 116, 120 bodies stood while pressed for 122. Under `a10_r`: the stand on
+three seeds 148 of 150 (145 at the first attempt for 146), the knockdowns 8 of 8, the grab's pulls 93 of 93. The film
+(`Saved\Films\a10_r_held\pair.mp4`, `getup_held`, the stop switched off beside it): two hands take hold of the chest at 7 s, the body
+on its elbow; without the stop it sits up through them and is on a knee at 9 s, with it it stays on the elbow until 8.5 s,
+then rises the same way and stands a second later. From the film's distance the stop is a pause and no more.
+
+Also found by the reader, in the journal and not in the code: fix 11 left five changed hashes "not looked into"; its likely
+cause, a look made by a rising body for a hit under the stop's threshold, was not verified either.

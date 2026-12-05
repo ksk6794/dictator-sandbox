@@ -1417,9 +1417,9 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
-	if (Life.HoldLook > 0.5 && Life.HoldLookS + Life.HoldLookAwayS < 0.2)
+	if ((Life.HoldLook > 0.5 || Life.PressLook > 0.5) && Life.HoldLookS + Life.HoldLookAwayS < 0.2)
 	{
-		OutError = TEXT("life.hold_look needs hold_look_s and hold_look_away_s of 0.2 s together or more (the look's turns)");
+		OutError = TEXT("life.hold_look and life.press_look need hold_look_s and hold_look_away_s of 0.2 s together or more (the look's turns)");
 		return false;
 	}
 	// A factor is 1 plus or minus its spread: under 1 it stays positive.
@@ -1499,7 +1499,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
-	// (Under a tenth of its pace the get-up counts its clip as paused, and gives up after getup.stall_s.)
+	// (Under a tenth of its pace the get-up counts its clip as paused, in `paused_s` and its shares.)
 	if (Life.RisePace > 0.5 && Life.RisePaceMin < 0.15)
 	{
 		OutError = TEXT("life.rise_pace needs rise_pace_min of 0.15 or more");
