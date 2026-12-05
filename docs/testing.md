@@ -15757,3 +15757,36 @@ stagger: 21 and 17 cm in both). The push matrix passes, the knockdowns 8 of 8, t
 (`react_two_hits`). In the film the elbow stands out to the side at the chest's height and the hand lies flat on the chest,
 its fingers toward the other side. Not done: a fist; a place on the shoulder struck from a side; a hand that rubs; the elbow
 is higher than a person would carry it for a place this low on the chest.
+
+## After audit 10: the rise at a man's pace switched on (`life.rise_pace` 1) (5 December 2026, 11:12 to 11:30)
+
+Decision 373, by the owner's word on the report (decision 369, fix 15: "switch it on"). The values are decision 355's.
+
+**The suite with the switch**: 23 failures besides the known one, the 22 of decision 355 and `legs_knee_hard_falls`.
+
+- Nineteen ended while the body, risen, still made its regrouping step (`end_state` stagger): each runs 4 s longer
+  (`drag_lying_ankles_still`, `_struggles`, `getup_back`, `getup_first_second_measured`, `getup_gathers_over_a_second`,
+  `getup_phase_crouch_hit`, `getup_phase_rise_hit`, `getup_push_weak`, `getup_start_part_by_part`, `legs_knee_hard_falls`,
+  `life_rise_hit`, `offer_phase_hit`, `palm_knockdown_face`, `protect_hit_rising_head`, `_legs`, `_trunk`,
+  `protect_phase_lowering_hold`, `command_get_up_still`, and `fear_blow_fades`).
+- `fear_blow_fades` reads what is left of the fear at its end, and the fear is gone 15 s after the blow: it runs 17 s for
+  16 and holds the fear to 0.05 to 0.09 (0.067) for 0.12 to 0.15.
+- The hand that takes the left arm in the sit: the clip is 0.25 s behind from 3.5 s on (the left hand where it was at 4.0 s
+  is there at 4.25 s; a trace of every frame, `Saved\Recon\a10\rp1`). `getup_pull_arm_in_sit` at 4.18 s for 3.98 s (it holds
+  at 4.14 to 4.30 s), `getup_pull_arm_yield_sit` at 4.08 s for 3.836 s (4.00 to 4.16 s).
+- `command_give_hand_risen_refused`: a rising body refuses from a pelvis 50 cm up (`behaviour.offer_turn_back_cm`), which the
+  slower rise reaches at 7.6 to 7.8 s for 6.3 s; told at 8.4 s for 6.889 s (refused at 8.2 to 8.6 s), 17 s long for 13.
+- `command_give_hand_rising`: told at 3.4 s the pelvis is 14.98 cm up for a limit of 15; the limit is 14.5.
+
+**Measured at the switch** (`Saved\Checks\o4_c1`). The suite 353 of 354 against `a10_o3`: 128 hashes changed, every
+scenario with a get-up. The push matrix and the knockdowns as before. The stand on three seeds 148 of 150 (148), 145 at the
+first attempt (146), 1.13 attempts a fall, the springs' share 0.88, 0.92 and 0.85 by seed (0.86 in all before), from the
+first attempt to standing 9.48 s in the median on each seed. Pressed with 300 N (`o4_press`): 145 of 150 (145), 104 at the
+first attempt (116), 35, 37 and 38 of 50 stood while pressed, 110 in all (122). The scorecard: C21, from the first move to
+standing on the bare floor, 8.4 s in the median of 4 (7.9 to 9.5) for 5.7 s; C25's largest jump of a commanded torque 396
+N*m for 511 in the files' run and 535 for 515 with the stand's hands (`getup_drag_wrists_rise`); the other rows the same.
+
+**The films.** `Saved\Films\a10_o4_rise\pair.mp4` (`getup_laid_back`: before | the pace on), `a10_o4_light` (the film of
+fix 11 again, a punch at the body on its knees). The motion is the recorded clip's still: from the sit over the left hand
+onto both knees, and from both knees onto both feet at once, which no man of 70 does; slowed, it reads as an effort held,
+not as another way up. That is the owner's word on fix 11 and it is open.

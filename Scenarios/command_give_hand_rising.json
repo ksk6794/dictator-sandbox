@@ -140,7 +140,7 @@
                                                                                 "equals":  "lowered"
                                                                             },
                                     "control.behaviour.lowerings.0.from_pelvis_cm":  {
-                                                                                         "min":  15,
+                                                                                         "min":  14.5,
                                                                                          "max":  50
                                                                                      },
                                     "control.behaviour.offers.0.waited":  {

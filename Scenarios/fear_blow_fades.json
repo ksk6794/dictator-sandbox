@@ -1,6 +1,6 @@
 {
     "name":  "fear_blow_fades",
-    "duration_s":  16.0,
+    "duration_s": 17.0,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
                  "physics_asset":  "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
@@ -47,8 +47,8 @@
                                                                         "max":  1
                                                                     },
                                     "control.behaviour.fear":  {
-                                                                   "min":  0.12,
-                                                                   "max":  0.15
+                                                                   "min":  0.05,
+                                                                   "max":  0.09
                                                                },
                                     "control.behaviour.fear_threats":  {
                                                                            "max":  0

@@ -1,6 +1,6 @@
 {
     "name":  "drag_lying_ankles_still",
-    "duration_s":  15,
+    "duration_s":  19,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
                  "physics_asset":  "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
