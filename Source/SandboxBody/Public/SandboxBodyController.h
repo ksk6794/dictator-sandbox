@@ -11,6 +11,7 @@
 #include "SandboxIdleMotion.h"
 #include "SandboxLimbClaims.h"
 #include "SandboxMotionLibrary.h"
+#include "SandboxWalkSpec.h"
 #include "SandboxPoseRig.h"
 #include "SandboxWeightTorques.h"
 #include "SandboxAnimInstance.h"
@@ -1063,6 +1064,8 @@ public:
 	double GetClipLeadDroppedS() const { return ClipLeadDroppedS; }
 	/** R4's stumbles (balance.clip_stumble): how many stumbles the body led itself through after a hit dropped its lead. */
 	int32 GetClipStumbles() const { return ClipStumbles; }
+	/** R4, the legs that follow a pull (balance.pull_walk): how many walks a pull began. */
+	int32 GetPullWalks() const { return PullWalks; }
 	/** R4, decision 274 (balance.clip_lead_finish): how many hits a lead finished its step after, and when the first was (below 0: none). */
 	int32 GetClipLeadFinishes() const { return ClipLeadFinishes; }
 	double GetClipLeadFinishedS() const { return ClipLeadFinishedS; }
@@ -3074,6 +3077,69 @@ private:
 	bool bLedByPull = false;
 	int32 LedAsks = 0;
 	void UpdateLed();
+	/**
+	 * R4, the legs that follow a pull (balance.pull_walk): a standing body that a hold pulls along the floor is led through the recorded
+	 * walk of the pull's way, its pace by the held point's speed, through a recorded stop once the hand lets go or turns, and given to
+	 * its own legs at once when the hand stops and holds on. Since when the pull has been enough and by which hold (tracked whatever
+	 * the body does, a walk's stop included), the held point's smoothed velocity (before the walk: the way the hand goes), the hold's
+	 * smoothed pull along the floor, and for a walk under way its way, the way's direction on the floor, whether it has been left for
+	 * its stop, and for how long each of the three things that end it has lasted. The lead itself is a clip's lead as a scenario's
+	 * (SetClipPose), with the own lead's values (balance.own_lead_*).
+	 */
+	struct FPullWalk
+	{
+		bool bActive = false;
+		bool bStopping = false;
+		int32 Way = INDEX_NONE;
+		FVector2D Dir = FVector2D::ZeroVector;
+		double SinceS = -1.0;
+		FName Holder;
+		FName Bone;
+		FVector2D HoldLast = FVector2D::ZeroVector;
+		FVector2D HoldVel = FVector2D::ZeroVector;
+		FVector2D FeltN = FVector2D::ZeroVector;
+		/** The start's key as the lead has it; the time in the stop the walk was left for from which it only stands: the lead is let go then. */
+		FString StartPath;
+		double StopStandsS = 0.0;
+		/** The clip's rate of late, smoothed over half a second (0: not yet known): the pace its stop is walked at. */
+		double Pace = 0.0;
+		double BackS = 0.0;
+		double SlowS = 0.0;
+		double AsideS = 0.0;
+	};
+	FPullWalk PullWalk;
+	void UpdatePullWalk(double DeltaTime);
+	/** Leaves a pull's walk for its recorded stop at the next join. */
+	void StopPullWalk(const TCHAR* Why);
+	FSandboxWalkSpec WalkSpec;
+	bool bWalkSpecTried = false;
+	bool bWalkSpecRead = false;
+	bool ReadWalkSpec();
+	/** (Read only) how many walks a pull began. */
+	int32 PullWalks = 0;
+	/**
+	 * A lead the body began by itself (a pull's walk) and the carry it leaves behind: the own lead's values (balance.own_lead_*) stand in
+	 * for getup.carry_* and balance.clip_lead_* until the lead has ended and its carry has gone.
+	 */
+	bool bOwnLead = false;
+	/** While the controller itself asks for a clip's pose (a pull's walk, a chain's next clip): SetClipPose called otherwise is an ask from outside, which ends a pull's walk. */
+	bool bLaysOwnClip = false;
+	/** While UpdatePullWalk lays its clip (SetClipPose): the facing the clip is laid by, in place of the body's; zero otherwise. */
+	FVector OwnLayFacing = FVector::ZeroVector;
+	/** A lead's ways as the files have them (balance.clip_lead_*), or the own lead's (balance.own_lead_*). */
+	struct FLeadValues
+	{
+		double Scale = 0.0;
+		double LayByStance = 0.0;
+		double FeetOwn = 0.0;
+		double StartBlendS = 0.0;
+		double UnloadShare = 0.0;
+		double UnloadFirst = 0.0;
+		double LayPelvis = 0.0;
+		double LegsOwn = 0.0;
+		double TrunkUpright = 0.0;
+	};
+	FLeadValues LeadValues() const;
 	FVector ChosenHitNs = FVector::ZeroVector;
 	double ChosenFeltS = -1.0e9;
 	double ChosenStartS = -1.0e9;

@@ -16774,3 +16774,72 @@ Decision 395. The owner on the pair of decision 394: "Нет! Падение в 
 stays 0; nothing in the files changes. With decision 268 this is the second stumble after a shove into a runner's back that
 the eye refused, each a body kept up by the world's pull where its own fall was the natural answer. Not offered again without
 his word. The three scenarios keep the built code under the suite.
+
+## R4: the legs that follow a pull (`balance.pull_walk`), built at 0 (6 December 2026, 22:06 to 00:23)
+
+Decision 409. After decision 395 the owner was asked "do we take the legs that follow the hand when the body is pulled by the
+wrist next?" and answered "Берем". C29, FR-45, decisions 221 and 233; `grab_pull_along_wrist`, the suite's failure on purpose.
+Read before the plan: muscles, poses and the standing body; hands, the grab and blows; falls and the get-up; PowerShell, scripts
+and building.
+
+**Today's body.** Sixteen pulls by the left wrist (the scenario's grip at 4.0 s; left at 0.5, 1, 1.5 and 2 m/s, right, forward,
+back and two diagonals at 1 m/s, a pull of 5 m, a hand that stops and holds on, a short pull, a tug, a stop and a second pull,
+a turn of 90 degrees, a hit in the pull): 11 fall, each "pelvis tilted by 30 degrees" 0.8 to 2.4 s after the grip, after two to
+five of its own steps; the five that stand are the pulls forward, back and on the diagonals, where the grip slips, and the tug.
+
+**Built** (`UpdatePullWalk`; `FSandboxWalkSpec`, the list `Specs/pull_walks.json` written by `docs/recon/r4/pull_walks.py` from
+a probe of the sample's `M_Relaxed_Walk_Start_*` and `_Stop_*` clips). A hold that pulls along the floor with 40 N or more for
+0.1 s, its held point going 0.3 m/s or faster the way it is pulled, on a body that stands, flinches or staggers between two of
+its own steps: the body is led through the start clip of the list's way nearest to the hand's (forward, left, back; right is
+left's mirror image), the clip laid so that its own way lies along the hand's. The lead is a scenario's led walk's, begun by the
+body: `SetClipPose` with a whole share, the carry and the lay by values of its own (`balance.own_lead_*`, sixteen, which stand
+until the lead's carry has gone), the arm it is held by out to the hand as a held arm's of a get-up. The clip's rate is the held
+point's speed along the way over the walk's own (1.53 to 1.57 m/s), a little more as the arm is pulled taut (80 to 220 N),
+within 0.45 to 1.2. What ends it: the hold gone, the stop clip chained from the stride's next join (the list has one to three
+in each stride, each with the time from which the stop only stands, where the lead is let go), walked at the pace the walk had;
+the held point slower than 0.22 m/s along the way and pulled with less than 60 N, for 0.15 s (the hand has stopped and holds
+on), or a pull of 40 N against the way (the body has passed the hand): the lead dropped, the body its own; the held point going
+more than 50 degrees off the way for 0.3 s: a new walk the new way, from the walk itself.
+
+**Tried and taken out.** A pace by the pull's force alone, and gates by the distance to the hand and by the support's margin:
+each began the walk late or let it run from the hand. A recorded stop after a hand that stops and holds on: the stop walks half
+a metre and more past the hand; the drop, and the body's own steps, end 22 cm short of it. The pull's direction as a sign of a
+turn: a body beside a stopped hand is pulled across its way (`docs/pitfalls.md`, hands). The lead dropped as the hand lets go
+in place of the recorded stop: 2 of 16 bodies fell and 3 staggered to the run's end. `pull_walk_rate_min` 0.6 (a hand at 0.5
+m/s is passed: a drop, own steps, a second walk) and 0.35 (slow motion). `pull_walk_stop_mps` 0.15 (a wrist that creeps at 0.17
+m/s under a stopped hand is no walk). `pull_walk_wait_s` 0.15: the first foot at 0.46 s in the pull table's median with 5 of 16
+in C29's window; 0.1 gives 0.41 s and 11. `own_lead_start_blend_s` 0.3 for 0.4 changes no first foot by more than 0.06 s. The
+list's joins at one limit of fit for every way: the walk back had a stride with no join, and a body let go there walked 1.7 m on
+(the list now loosens the fit, for a way whose joins are more than 0.5 s apart, until they are not: the walk back alone, to 25).
+
+**Measured** (`Saved\Sweeps\pl_w19`, the value at 1; `pl_w15`'s second set, at 0). All 16 end standing; one grip slips of 16
+(2 m/s; 8 at 0). No own step in 11 of them. Left at 1 m/s: the walk begins 0.16 s after the grip, the first foot moves at 0.36
+s, the pelvis is 1.8 m on as the hand lets go 2.08 s after the grip and ends 2.76 m from where it stood, standing 1.9 s after
+the release. At 0.5 m/s: the first foot at 0.50 s, 1.24 m walked on after the release in 3.4 s. At 1.5 m/s it keeps up (ends
+14 cm past the hand's end). Forward: ends beside the hand's end; back: the first foot at 0.66 s, ends 72 cm past it; right,
+across the body: 1.1 m walked on. A pull of 5 m: 4.99 m. The hand that stops and holds on: dropped at 6.31 s, two
+own steps, 22 cm short of the hand. The tug: dropped at 5.09 s, three own steps, 19 cm from where it stood. The stop and second
+pull: a drop, a second walk, one own step. The turn: two walks, no own step, no slip. A hit of 60 N*s in the walk: the walk goes
+on at a smaller share (`clip_lead_finish`), three own steps after it; 150 N*s: the lead is taken and the body falls. First
+foot of eight pulls: 0.36 to 0.66 s (C29's people 0.31 to 0.32 s, its window 0.20 to 0.45).
+
+**The pull table** (`Tools\grab-pulls.ps1`, 93 pulls; off and on): 4 fell and 0; C29's row, along the floor at 1 m/s or less,
+1 of 17 fell and 0; a foot lifted at 0.37 s in the median (9 of 16 in the window) and 0.41 s (11); C28's 4 m/s row 2 fell and
+0; grips slipped 44 and 44; most energy gained 23.7 J and 0.0.
+
+**The review.** The diff read by a reader who did not write it: nothing with the value at 0. With it on, repaired: the legs
+kept the own lead's velocity share after the walk (the controls are pushed as the own lead ends); a `clip_pose` from outside
+during a walk was taken for the walk's own clip (an ask from outside now ends the walk); the value switched off in a walk left
+its lead led by nobody (dropped); a clip that cannot lead was taken as led; two hands that pull alike began the tracking anew
+by turns (the tracked hold is kept); a lead a hard hit left no share of kept its pose (let go).
+
+**Checks.** 74 unit tests (`DictatorSandbox.Body.WalkSpec.WaysAndJoins` new). The suite 367 of 368 against `r4_stumble_led`:
+358 scenarios with the same hashes, 0 changed, 10 new (`pull_walk_left`, `_right`, `_forward`, `_back`, `_long`, `_hold`,
+`_tug`, `_turn`, `_hit`, `_slow`, written by `docs/recon/r4/pull_walk_scenarios.py`, each switching the value on by a console
+event). `grab_pull_along_wrist` keeps its mark until the value is on. Baseline `r4_pull_walk`. The film:
+`Saved\Films\r4_pull_walk\pair.mp4` (today's body falls sideways 1.4 s after the grip; the new one walks beside the hand
+and stands).
+
+**Not done.** A hand at 2 m/s (the pace ends at 1.2 of the clip's); ways between the four (a diagonal is the nearest way's
+walk laid along the hand's); the 0.45 to 1.25 m walked on after the hand lets go; the first foot of a pull back; a hit that
+ends the walk under 120 N*s; a pull on a body that lies or rises; two hands that pull apart.

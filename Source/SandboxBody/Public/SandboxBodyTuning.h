@@ -620,6 +620,59 @@ struct FSandboxBalanceTuning
 	double ClipStumbleLedMaxNs = 0.0;
 	double ClipStumbleLedFallDeg = 0.0;
 	/**
+	 * R4, the legs that follow a pull (C29, FR-45; decision 233's body led by a pull, by recorded motion as decision 243 has steps): with
+	 * pull_walk 1 a standing body that a hold pulls level with pull_walk_from_n or more, the hold's point going away at pull_walk_min_mps or
+	 * faster, for pull_walk_wait_s, is led through the recorded walk of the pull's way (pull_walk_ways, a list as Specs/README.md says: the
+	 * way nearest to the pull, its start laid along the pull). The clip's pace follows the hand: the held point's speed along the way
+	 * over the way's own speed, plus pull_walk_catch_up as the pull along the way goes from pull_walk_taut_n to pull_walk_full_n (an arm
+	 * pulled taut: the body lags; under pull_walk_taut_n the body walks a little behind the hand, its arm out toward it), kept within
+	 * pull_walk_rate_min..pull_walk_rate_max. What ends the walk, each for pull_walk_stop_s. The held point slower than
+	 * pull_walk_stop_mps along the way and pulled along it with less than pull_walk_stop_n (the hand has stopped and holds on), or a
+	 * pull of pull_walk_from_n or more against the way (the body has passed the hand): the lead is dropped at once and the body is its
+	 * own, on its own legs (a recorded stop walked on from there went half a metre and more past the hand). The held point going at
+	 * pull_walk_min_mps or more, more than pull_walk_cone_deg off the way (the hand has turned; for 0.15 s more, until the smoothed
+	 * velocity has come round): a new walk begins the hand's new way, from the walk itself, once the pull is that way too.
+	 * A hold that is gone: the stop at the next join, at once, walked at the pace the walk had of late, its lead let go once the stop
+	 * only stands (stands_s of the list). The arm the body is held by goes out to the hand as a held arm's of a get-up does
+	 * (getup.arm_yield_scale, arm_reach_cm).
+	 * The lead is any lead's to a hit (clip_lead_yield, clip_lead_finish) and to the hold itself (getup.hold_chain_*, hold_rest_full_n).
+	 */
+	double PullWalk = 0.0;
+	double PullWalkFromN = 0.0;
+	double PullWalkWaitS = 0.0;
+	double PullWalkMinMps = 0.0;
+	double PullWalkStopMps = 0.0;
+	double PullWalkStopN = 0.0;
+	double PullWalkStopS = 0.0;
+	double PullWalkRateMin = 0.0;
+	double PullWalkRateMax = 0.0;
+	double PullWalkTautN = 0.0;
+	double PullWalkFullN = 0.0;
+	double PullWalkCatchUp = 0.0;
+	double PullWalkConeDeg = 0.0;
+	FString PullWalkWays;
+	/**
+	 * The lead a body begins by itself (a pull's walk): the carry's springs and caps and the lead's ways in place of getup.carry_* and
+	 * balance.clip_lead_*, which stay a get-up's and a scenario's lead's: the values the owner took for the led walk and the steps
+	 * (decisions 248 and 267), and the legs' muscles following the clip's velocity by own_lead_legs_velocity_share.
+	 */
+	double OwnLeadCarryNPerMPerKg = 0.0;
+	double OwnLeadCarryNmPerRadPerKg = 0.0;
+	double OwnLeadCarryDampingS = 0.0;
+	double OwnLeadCarryMaxWeights = 0.0;
+	double OwnLeadCarryMaxUpWeights = 0.0;
+	double OwnLeadCarryMaxNmPerKg = 0.0;
+	double OwnLeadScale = 0.0;
+	double OwnLeadLayByStance = 0.0;
+	double OwnLeadFeetOwn = 0.0;
+	double OwnLeadStartBlendS = 0.0;
+	double OwnLeadUnloadShare = 0.0;
+	double OwnLeadUnloadFirst = 0.0;
+	double OwnLeadLayPelvis = 0.0;
+	double OwnLeadLegsOwn = 0.0;
+	double OwnLeadTrunkUpright = 0.0;
+	double OwnLeadLegsVelocityShare = 0.0;
+	/**
 	 * The recorded stumble whose foot that lands first is the left (the right), the time in it the lead begins at (its landing), the time it
 	 * is left for its stop, the stop and the time in the stop it goes on from (docs/recon/r4/clip_stumbles.py join). The body's lower foot
 	 * as the lead begins chooses: it is the one the stumble has down.

@@ -372,3 +372,19 @@ An unknown field, an unknown group, a field of the wrong kind, a kind other than
 32 bones, no pelvis group, an empty `clips`, or a roll to be chosen is refused when the list is read; a mirrored clip whose skeleton's reference pose is not its own mirror image within 0.5 cm is refused when it is read. A
 clip's key in the controller and in result files is `<folder>/<name>.<name>`, and `|mirror` after it for its mirror image (such
 a key also works in a scenario's `clip_pose` event and in `Tools\clip-film.ps1 -Clip`).
+
+## pull_walks.json: the recorded walks a pulled body is led through
+
+Not an asset. The list `FSandboxWalkSpec` reads when a pull first leads a body (R4, the legs that follow a pull:
+`balance.pull_walk`; the tuning value `balance.pull_walk_ways` names the file). Written by `docs/recon/r4/pull_walks.py`
+from a probe of the sample's clips; nothing of it is written to disk by a run.
+
+| Field | Holds |
+| --- | --- |
+| `comment` | Free text |
+| `folder` | Where the clips are, an asset path (`/Game/...`) |
+| `ways` | A list of `{ "name", "angle_deg", "start", "speed_mps", "joins" }`, all required: the way's name for the log; its angle from the body's facing in degrees, positive toward the body's left, within -180..180 (a pull is led by the way nearest to it, the clip laid along the pull itself); the recorded start that leads the body, a clip's asset name in `folder`, with `|mirror` after it for its mirror image; how fast that start carries the pelvis once it walks, at its own pace, m/s (the clip's pace follows the hand by it); and where the start may be left for a recorded stop |
+| `joins` (of a way) | A list of `{ "leave_s", "stop", "from_s", "stands_s" }`, all required, in the order of `leave_s`: the start's own time at which it is left, the stop's clip, the time in the stop it goes on from, and the time in the stop from which it only stands (not before `from_s`): the lead is let go then. A walk whose pull is over is left at the first join at or after the start's time then; the last join is the start's end, whatever the pull does |
+
+An unknown field, a field of the wrong kind, an empty `ways` or `joins`, an angle or a speed out of range, a time below 0,
+a `stands_s` before its `from_s` or joins out of order are refused when the list is read.

@@ -624,6 +624,35 @@ namespace
 		Visitor(FString(TEXT("balance.clip_stumble_led_free_s")), Tuning.Balance.ClipStumbleLedFreeS);
 		Visitor(FString(TEXT("balance.clip_stumble_led_max_ns")), Tuning.Balance.ClipStumbleLedMaxNs);
 		Visitor(FString(TEXT("balance.clip_stumble_led_fall_deg")), Tuning.Balance.ClipStumbleLedFallDeg);
+		Visitor(FString(TEXT("balance.pull_walk")), Tuning.Balance.PullWalk);
+		Visitor(FString(TEXT("balance.pull_walk_from_n")), Tuning.Balance.PullWalkFromN);
+		Visitor(FString(TEXT("balance.pull_walk_wait_s")), Tuning.Balance.PullWalkWaitS);
+		Visitor(FString(TEXT("balance.pull_walk_min_mps")), Tuning.Balance.PullWalkMinMps);
+		Visitor(FString(TEXT("balance.pull_walk_stop_mps")), Tuning.Balance.PullWalkStopMps);
+		Visitor(FString(TEXT("balance.pull_walk_stop_n")), Tuning.Balance.PullWalkStopN);
+		Visitor(FString(TEXT("balance.pull_walk_stop_s")), Tuning.Balance.PullWalkStopS);
+		Visitor(FString(TEXT("balance.pull_walk_rate_min")), Tuning.Balance.PullWalkRateMin);
+		Visitor(FString(TEXT("balance.pull_walk_rate_max")), Tuning.Balance.PullWalkRateMax);
+		Visitor(FString(TEXT("balance.pull_walk_taut_n")), Tuning.Balance.PullWalkTautN);
+		Visitor(FString(TEXT("balance.pull_walk_full_n")), Tuning.Balance.PullWalkFullN);
+		Visitor(FString(TEXT("balance.pull_walk_catch_up")), Tuning.Balance.PullWalkCatchUp);
+		Visitor(FString(TEXT("balance.pull_walk_cone_deg")), Tuning.Balance.PullWalkConeDeg);
+		Visitor(FString(TEXT("balance.own_lead_carry_n_per_m_per_kg")), Tuning.Balance.OwnLeadCarryNPerMPerKg);
+		Visitor(FString(TEXT("balance.own_lead_carry_nm_per_rad_per_kg")), Tuning.Balance.OwnLeadCarryNmPerRadPerKg);
+		Visitor(FString(TEXT("balance.own_lead_carry_damping_s")), Tuning.Balance.OwnLeadCarryDampingS);
+		Visitor(FString(TEXT("balance.own_lead_carry_max_weights")), Tuning.Balance.OwnLeadCarryMaxWeights);
+		Visitor(FString(TEXT("balance.own_lead_carry_max_up_weights")), Tuning.Balance.OwnLeadCarryMaxUpWeights);
+		Visitor(FString(TEXT("balance.own_lead_carry_max_nm_per_kg")), Tuning.Balance.OwnLeadCarryMaxNmPerKg);
+		Visitor(FString(TEXT("balance.own_lead_scale")), Tuning.Balance.OwnLeadScale);
+		Visitor(FString(TEXT("balance.own_lead_lay_by_stance")), Tuning.Balance.OwnLeadLayByStance);
+		Visitor(FString(TEXT("balance.own_lead_feet_own")), Tuning.Balance.OwnLeadFeetOwn);
+		Visitor(FString(TEXT("balance.own_lead_start_blend_s")), Tuning.Balance.OwnLeadStartBlendS);
+		Visitor(FString(TEXT("balance.own_lead_unload_share")), Tuning.Balance.OwnLeadUnloadShare);
+		Visitor(FString(TEXT("balance.own_lead_unload_first")), Tuning.Balance.OwnLeadUnloadFirst);
+		Visitor(FString(TEXT("balance.own_lead_lay_pelvis")), Tuning.Balance.OwnLeadLayPelvis);
+		Visitor(FString(TEXT("balance.own_lead_legs_own")), Tuning.Balance.OwnLeadLegsOwn);
+		Visitor(FString(TEXT("balance.own_lead_trunk_upright")), Tuning.Balance.OwnLeadTrunkUpright);
+		Visitor(FString(TEXT("balance.own_lead_legs_velocity_share")), Tuning.Balance.OwnLeadLegsVelocityShare);
 		Visitor(FString(TEXT("balance.clip_stumble_left_from_s")), Tuning.Balance.ClipStumbleLeftFromS);
 		Visitor(FString(TEXT("balance.clip_stumble_left_leave_s")), Tuning.Balance.ClipStumbleLeftLeaveS);
 		Visitor(FString(TEXT("balance.clip_stumble_left_stop_from_s")), Tuning.Balance.ClipStumbleLeftStopFromS);
@@ -988,6 +1017,7 @@ namespace
 		Visitor(TEXT("balance.clip_stumble_left_stop"), Tuning.Balance.ClipStumbleLeftStop);
 		Visitor(TEXT("balance.clip_stumble_right"), Tuning.Balance.ClipStumbleRight);
 		Visitor(TEXT("balance.clip_stumble_right_stop"), Tuning.Balance.ClipStumbleRightStop);
+		Visitor(TEXT("balance.pull_walk_ways"), Tuning.Balance.PullWalkWays);
 	}
 }
 
@@ -2148,6 +2178,35 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipStumbleLedFreeS, 5.0, TEXT("balance"), TEXT("clip_stumble_led_free_s"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLedMaxNs, 10000.0, TEXT("balance"), TEXT("clip_stumble_led_max_ns"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLedFallDeg, 180.0, TEXT("balance"), TEXT("clip_stumble_led_fall_deg"), OutError) ||
+		!CheckRange(Balance.PullWalk, 1.0, TEXT("balance"), TEXT("pull_walk"), OutError) ||
+		!CheckRange(Balance.PullWalkFromN, 2000.0, TEXT("balance"), TEXT("pull_walk_from_n"), OutError) ||
+		!CheckRange(Balance.PullWalkWaitS, 5.0, TEXT("balance"), TEXT("pull_walk_wait_s"), OutError) ||
+		!CheckRange(Balance.PullWalkMinMps, 10.0, TEXT("balance"), TEXT("pull_walk_min_mps"), OutError) ||
+		!CheckRange(Balance.PullWalkStopMps, 10.0, TEXT("balance"), TEXT("pull_walk_stop_mps"), OutError) ||
+		!CheckRange(Balance.PullWalkStopN, 2000.0, TEXT("balance"), TEXT("pull_walk_stop_n"), OutError) ||
+		!CheckRange(Balance.PullWalkStopS, 5.0, TEXT("balance"), TEXT("pull_walk_stop_s"), OutError) ||
+		!CheckRange(Balance.PullWalkRateMin, 4.0, TEXT("balance"), TEXT("pull_walk_rate_min"), OutError) ||
+		!CheckRange(Balance.PullWalkRateMax, 4.0, TEXT("balance"), TEXT("pull_walk_rate_max"), OutError) ||
+		!CheckRange(Balance.PullWalkTautN, 2000.0, TEXT("balance"), TEXT("pull_walk_taut_n"), OutError) ||
+		!CheckRange(Balance.PullWalkFullN, 2000.0, TEXT("balance"), TEXT("pull_walk_full_n"), OutError) ||
+		!CheckRange(Balance.PullWalkCatchUp, 2.0, TEXT("balance"), TEXT("pull_walk_catch_up"), OutError) ||
+		!CheckRange(Balance.PullWalkConeDeg, 180.0, TEXT("balance"), TEXT("pull_walk_cone_deg"), OutError) ||
+		!CheckRange(Balance.OwnLeadCarryNPerMPerKg, 100000.0, TEXT("balance"), TEXT("own_lead_carry_n_per_m_per_kg"), OutError) ||
+		!CheckRange(Balance.OwnLeadCarryNmPerRadPerKg, 10000.0, TEXT("balance"), TEXT("own_lead_carry_nm_per_rad_per_kg"), OutError) ||
+		!CheckRange(Balance.OwnLeadCarryDampingS, 2.0, TEXT("balance"), TEXT("own_lead_carry_damping_s"), OutError) ||
+		!CheckRange(Balance.OwnLeadCarryMaxWeights, 100.0, TEXT("balance"), TEXT("own_lead_carry_max_weights"), OutError) ||
+		!CheckRange(Balance.OwnLeadCarryMaxUpWeights, 100.0, TEXT("balance"), TEXT("own_lead_carry_max_up_weights"), OutError) ||
+		!CheckRange(Balance.OwnLeadCarryMaxNmPerKg, 10000.0, TEXT("balance"), TEXT("own_lead_carry_max_nm_per_kg"), OutError) ||
+		!CheckRange(Balance.OwnLeadScale, 1.0, TEXT("balance"), TEXT("own_lead_scale"), OutError) ||
+		!CheckRange(Balance.OwnLeadLayByStance, 1.0, TEXT("balance"), TEXT("own_lead_lay_by_stance"), OutError) ||
+		!CheckRange(Balance.OwnLeadFeetOwn, 1.0, TEXT("balance"), TEXT("own_lead_feet_own"), OutError) ||
+		!CheckRange(Balance.OwnLeadStartBlendS, 5.0, TEXT("balance"), TEXT("own_lead_start_blend_s"), OutError) ||
+		!CheckRange(Balance.OwnLeadUnloadShare, 1.0, TEXT("balance"), TEXT("own_lead_unload_share"), OutError) ||
+		!CheckRange(Balance.OwnLeadUnloadFirst, 1.0, TEXT("balance"), TEXT("own_lead_unload_first"), OutError) ||
+		!CheckRange(Balance.OwnLeadLayPelvis, 1.0, TEXT("balance"), TEXT("own_lead_lay_pelvis"), OutError) ||
+		!CheckRange(Balance.OwnLeadLegsOwn, 1.0, TEXT("balance"), TEXT("own_lead_legs_own"), OutError) ||
+		!CheckRange(Balance.OwnLeadTrunkUpright, 1.0, TEXT("balance"), TEXT("own_lead_trunk_upright"), OutError) ||
+		!CheckRange(Balance.OwnLeadLegsVelocityShare, 1.0, TEXT("balance"), TEXT("own_lead_legs_velocity_share"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLeftFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_from_s"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLeftLeaveS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_leave_s"), OutError) ||
 		!CheckRange(Balance.ClipStumbleLeftStopFromS, 30.0, TEXT("balance"), TEXT("clip_stumble_left_stop_from_s"), OutError) ||

@@ -102,6 +102,10 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   With a lead, `"then": {"clip": ..., "leave_s": ..., "from_s": ...}` has that clip lead on from `from_s` once this one's own time
   reaches `leave_s` (a clip that waits for a foot to unload, `balance.clip_lead_unload_share`, moves the join with it), and
   `"release_at_end": true` lets the chain's last clip go at its end (decision 244's trial, `docs/recon/r4/clip_walk.py`).
+  A lead the body begins itself needs no event: with `balance.pull_walk` a hand that pulls a standing body along the floor leads it
+  through the recorded walk of the pull's way (`control.pull_walks`: how many such walks began; the scenarios `pull_walk_*`, written
+  by `docs/recon/r4/pull_walk_scenarios.py`, each switching the value on by a console event); a walk ended because the hand stopped
+  and holds on is counted in `control.clip_lead_drops`.
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`
   from where the foot is when the event fires, with `weight` from 0 to 1. The thigh and the calf turn
   (two-bone placement) and the foot keeps the orientation the pose gives it; the weight eases in over

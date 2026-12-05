@@ -925,6 +925,11 @@ into `CLAUDE.md` instead.
   closing to take it crossed 0.5 a tick before the grab did (0.4 to 0.6 for the effector), and the arm was let go just before the take.
   Once a hand is chosen, it is followed whatever its grip.
 
+- **The pull a hold feels says where the hand is, not where it goes.** A body that has walked up beside a hand that stopped
+  is pulled across its way, along the arm, and R4's walk after a pull read that as a hand that had turned: it left for a recorded
+  stop past the hand and the grip was torn. Where the hand goes is the held point's velocity (smoothed over 0.1 s), and a new way
+  read from it less than 0.15 s after the turn is 30 degrees short (6 December 2026, `balance.pull_walk`).
+
 ## The session, recordings and the headset
 
 - **`-nohmd` does not stop the OpenXR plugin from creating an OpenXR instance at start-up.** With SteamVR

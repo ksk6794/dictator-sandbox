@@ -1,0 +1,138 @@
+{
+  "name": "pull_walk_tug",
+  "comment": "A tug of 30 cm in 0.3 s by the left wrist, then the hand holds on for 2 s: the walk the tug begins ends in its first step, and the body stands by the hand.",
+  "duration_s": 11.8,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 0.1,
+      "type": "console",
+      "command": "Sandbox.Tune balance.pull_walk=1"
+    },
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            77.47,
+            4.13,
+            77.27
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            30.97,
+            4.13,
+            77.27
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            30.97,
+            4.13,
+            77.27
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            30.97,
+            4.13,
+            77.27
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.3,
+          "location_cm": [
+            60.97,
+            4.13,
+            77.27
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.3,
+          "location_cm": [
+            60.97,
+            4.13,
+            77.27
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.4,
+          "location_cm": [
+            60.97,
+            4.13,
+            77.27
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "effector_grabs": 1,
+    "max_grab_stretch_cm": 3,
+    "max_joint_stretch_cm": 3,
+    "max_grab_force_n": 600,
+    "effector_grab_slips": 0,
+    "measures": {
+      "control.pull_walks": {
+        "min": 1,
+        "max": 1
+      },
+      "control.clip_lead_drops": {
+        "min": 1,
+        "max": 1
+      },
+      "metrics.max_pelvis_drift_cm": {
+        "max": 70.0
+      }
+    }
+  }
+}
