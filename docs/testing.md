@@ -14975,7 +14975,7 @@ air on a lying body.
 
 ## Audit 10, fix 11: a rising body that is struck stops and looks (`life.rise_hit`) (5 December 2026, 02:17 to 02:31)
 
-Decision 351, theme T6, the reader of the get-ups' second finding: `getup_hit_light_rise` (30 N*s on the chest from a side at
+Decision 351, theme T6, the reader of the get-ups' second finding: `a10_getup_hit_light_rise` (30 N*s on the chest from a side at
 6.5 s, the body on its knees) laid beside the undisturbed get-up is the same picture to a few pixels. The get-up's rule for a
 hit is all there (the carry gives up `impulse / 60 N*s` of its share and has it back in 0.6 s, the struck part is let go): the
 body is moved a few centimetres and brought back, and nothing of it shows.
