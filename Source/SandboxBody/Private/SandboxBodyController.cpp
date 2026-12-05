@@ -11583,6 +11583,26 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 	// A body whose pose is asked for from outside (SetClipPose) does not judge its balance, by the capture point or
 	// by its posture: it cannot step for it, the pose may be one of lying down, and whoever asks for it holds the body.
 	// (Carried through a get-up by its pelvis, it took itself for fallen as the pelvis was laid down, and hung limp.)
+	// Audit 10 (life.lead_fall): but a standing body that a clip leads and whose pelvis has sunk under where the clip has it, by the
+	// standing body's own limit, is going down, and the lead is dropped for it: the body then judges itself in this tick and falls by
+	// its own rule. (A walker struck with 200 N*s lay on the floor for 2 s in the state Standing, its lead finishing the clip's stop
+	// with none of its share, and fell by name only when the clip ended: no catch, no fall's pose, and the feet planted under a body
+	// that lay. Held to the clip's pelvis, not the standing one: a stumble's clip takes the pelvis down itself.)
+	if (Tuning.Life.LeadFall > 0.5 && IsUpright() && IsClipLed())
+	{
+		const FSandboxClipPose* LedClip = Clips.Find(ClipLead.Path);
+		const FAssist* LedPelvis = FindPelvisAssist();
+		const FBodyInstance* LedBody = LedPelvis ? Mesh->GetBodyInstance(LedPelvis->Bone) : nullptr;
+		FTransform ClipPelvis;
+		if (LedClip && LedBody && LedBody->IsValidBodyInstance() && LedClip->ReachedBodyAt(LedPelvis->Bone, ClipHold.TimeS, ClipPelvis))
+		{
+			const double LedDropCm = ClipLead.Frame.TransformPositionNoScale(ClipPelvis.GetLocation() * ClipLead.Scale).Z - LedBody->GetUnrealWorldTransform().GetLocation().Z;
+			if (LedDropCm > Tuning.Thresholds.FallPelvisDropCm)
+			{
+				DropClipLead(FString::Printf(TEXT("the pelvis %.1f cm below where the clip has it"), LedDropCm));
+			}
+		}
+	}
 	const bool bJudged = IsUpright() && !IsPosedFromOutside();
 	if (bJudged)
 	{

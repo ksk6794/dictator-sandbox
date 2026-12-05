@@ -4,7 +4,7 @@ The owner's page (in Russian, with the pair films) is made by `make_report.py` i
 artifact; this file is its record in the repo. The map is `map.md`, the findings by theme `findings.md`, each fix's account its
 section of `docs/testing.md` ("Audit 10, fix N") and its row of `docs/decisions.md`.
 
-Readers' mean grade of the films that could be graded: 2.56 before, 2.67 after (of 5). 18 fixes on, 4 built and at 0, 14 themes open.
+Readers' mean grade of the films that could be graded: 2.56 before, 2.67 after (of 5). 19 fixes on, 4 built and at 0, 14 themes open.
 
 ## Closing checks
 
@@ -39,6 +39,7 @@ Readers' mean grade of the films that could be graded: 2.56 before, 2.67 after (
 | 20 | 361 | `life.stagger_hands = 0.8` | T3 | Open hands in a stagger | `a10_f20_hands` |
 | 21 | 362 | `life.hurt_trunk = 1` | T6 | A hand to the struck chest or shoulder | `a10_f21_chest`, `a10_f21_two`, `a10_f24_side` |
 | 22 | 364 | `life.regroup_shift_min_s = 0.1` | T8 | The star step after a hand lets go | `a10_f22_release` |
+| 25 | 368 | `life.lead_fall = 1` | T7 | A led body that goes down falls | `a10_f25_walker` |
 
 ## Built and at 0 (the question: switch on?)
 

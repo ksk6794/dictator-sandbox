@@ -333,7 +333,8 @@
     "hurt_trunk_s": 2.2,
     "regroup_shift_min_s": 0.1,
     "neck_reflex_forward_mps": 1.0,
-    "hurt_palm_tilt_deg": 35
+    "hurt_palm_tilt_deg": 35,
+    "lead_fall": 1
   },
   "fall": {
     "aim": 0,

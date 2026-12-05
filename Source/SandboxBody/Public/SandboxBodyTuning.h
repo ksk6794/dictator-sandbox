@@ -2219,6 +2219,8 @@ struct FSandboxLifeTuning
 	double NeckReflexForwardMps = 0.0;
 	/** The hands laid on a struck thigh or chest are aimed this far into the surface, fingers first, degrees (the closing: a hand that hovers). 0: flat, as before. */
 	double HurtPalmTiltDeg = 0.0;
+	/** 1: a standing body led by a clip whose pelvis sinks past balance.fall_pelvis_drop_cm has its lead dropped and judges itself (the closing's third reading). */
+	double LeadFall = 0.0;
 	/**
 	 * The arms against the stepping leg (theme T3 of the audit: in a stagger both arms go out as one mirror pair and hold it for
 	 * half a second to a second, through the steps). Above 0, while a foot of a step is in the air the balance pose of the arm on

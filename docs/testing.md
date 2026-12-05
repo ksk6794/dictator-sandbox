@@ -15537,3 +15537,43 @@ thigh's target would turn in one frame; not measured, C25 is the figure it would
 hand to the sides and backward are in the scorecard alone; the least shift reaches every quiet regrouping step, each once judged on
 its own films; the chest's hand is taken off by the body's own regrouping step (older than this diff); the new scenario's bound
 on the head's speed fails if the head never touches the floor.
+
+## Audit 10, fix 25: a led body that goes down falls (`life.lead_fall`) (5 December 2026, 07:21 to 07:33)
+
+Decision 368. Found while measuring the second finding of the third reading (the knee's bend from the pose cleared at once by a
+foot let go): a led walker felled right after its lead's drop. Six runs made from `walk_hit_chest` (200 and 300 N*s on the
+chest from the front, the back and a side, 0.3 s into the walk's stop; `Saved\Recon\a10\r3`), each with
+`balance.clip_lead_end_bend` at 1 and 0.
+
+**What was there.** The hit finds a foot in the air, so decision 275's lead "finishes the step with 0.00 of its share", through
+the clip's stop: the lead stays on, with nothing of the world's pull, for the 2.2 s the stop lasts. A body posed from outside
+does not judge its balance. The body is down by 4.7 to 5.05 s (its centre of mass under 30 cm) and stays in the state Standing
+until 6.51 s, when the lead ends and its feet are planted where they are; it is named Falling at 6.92 s (the pelvis 50.7 cm
+below its standing height). No fall's reach, no fall's pose, and the fall's measures begin after the body lay. In 2 of the 6
+(the files' `clip_lead_end_bend` 1; with 0 none) the left thigh's target turns 158.2 and 152.1 degrees in one frame at 6.64 s,
+a command jump of 518 N*m: the knee's bend from the pose under a body that lies. Older than the night but for that turn: the
+lead that finishes is of 3 December.
+
+**Built.** A standing body a clip leads whose pelvis is more than `thresholds.fall_pelvis_drop_cm` (19.6 cm) under where the
+clip has it at that moment has its lead dropped, and judges itself in the same tick. First held to the standing height: two
+scenarios of the suite with a stumble's clip, which takes the pelvis down itself, had their lead dropped and one failed
+(`run_push_back_stumbles`); held to the clip's pelvis the suite's hashes are all those of `a10_f24`.
+
+**Measured** (`Saved\Recon\a10\r3c`, the six with the switch at 0 and 1): Falling begins at 4.51 to 4.78 s for 6.92 s,
+0.1 to 0.5 s before the body is down; the largest step of a target 14.8 to 78.7 degrees (the fall's reach of an arm) for 158.2;
+the largest command jump 73 to 158 N*m for 518. In one of the six the hands are ahead first and the head is laid down at
+0.03 m/s; in five the head strikes the floor at 2.0 to 5.5 m/s. Without the switch that figure reads 0.01 to 0.2 m/s and
+means nothing: it is measured from the fall's start, 2 s after the body lay.
+
+**Looked at:** `Saved\Films\a10_f25_walker\pair.mp4` (200 N*s from the front, from the side): without the switch the
+body goes down stiff in the walk's pose and lies face down with its shins up; with it the hands go to the floor first and
+it lies propped on its forearms, the head off the floor (that film's fall is the one of the six with the hands first).
+
+**Checks.** The suite against `a10_f24`: 351 of 352, all 352 hashes the same; 73 unit tests; new scenario
+`life_led_walker_felled` (fails with the switch at 0: the fall begins at 6.92 s for at most 5.2, the target's step 158 degrees
+for at most 110). Baseline `a10_f25`. The tables (push matrix, knockdowns, stand, grabs, kicks, scorecard) lead no body by a
+clip and were not run again: the rule is behind `IsClipLed`.
+
+Not done: the head that strikes the floor in a felled walker's fall (5 of 6; a body that falls out of a walk has its arms in
+the walk's swing, and the fall's catch has 0.1 to 0.5 s); the third reading's second finding itself (a foot let go inside its
+blend) was not reproduced apart from this.
