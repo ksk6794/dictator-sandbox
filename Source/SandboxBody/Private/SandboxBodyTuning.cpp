@@ -233,6 +233,12 @@ namespace
 		Visitor(FString(TEXT("life.lie_rest_legs_nm_per_rad")), Tuning.Life.LieRestLegsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_arms_nm_per_rad")), Tuning.Life.LieRestArmsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_damping_s")), Tuning.Life.LieRestDampingS);
+		Visitor(FString(TEXT("life.neck_reflex")), Tuning.Life.NeckReflex);
+		Visitor(FString(TEXT("life.neck_reflex_after_head_hit_s")), Tuning.Life.NeckReflexAfterHeadHitS);
+		Visitor(FString(TEXT("life.neck_reflex_from_deg")), Tuning.Life.NeckReflexFromDeg);
+		Visitor(FString(TEXT("life.neck_reflex_full_deg")), Tuning.Life.NeckReflexFullDeg);
+		Visitor(FString(TEXT("life.neck_reflex_stiffness")), Tuning.Life.NeckReflexStiffness);
+		Visitor(FString(TEXT("life.neck_reflex_damping")), Tuning.Life.NeckReflexDamping);
 		Visitor(FString(TEXT("behaviour.breath")), Tuning.Behaviour.Breath);
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
@@ -1408,6 +1414,19 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Life.LieRest > 0.5 && Life.LieRestBlendS < 0.05)
 	{
 		OutError = TEXT("life.lie_rest needs lie_rest_blend_s of 0.05 s or more (the pose and its muscles come in over it)");
+		return false;
+	}
+	if (!CheckRange(Life.NeckReflex, 1.0, TEXT("life"), TEXT("neck_reflex"), OutError) || !CheckRange(Life.NeckReflexFromDeg, 180.0, TEXT("life"), TEXT("neck_reflex_from_deg"), OutError) ||
+		!CheckRange(Life.NeckReflexFullDeg, 180.0, TEXT("life"), TEXT("neck_reflex_full_deg"), OutError) ||
+		!CheckRange(Life.NeckReflexStiffness, 50.0, TEXT("life"), TEXT("neck_reflex_stiffness"), OutError) ||
+		!CheckRange(Life.NeckReflexDamping, 50.0, TEXT("life"), TEXT("neck_reflex_damping"), OutError) ||
+		!CheckRange(Life.NeckReflexAfterHeadHitS, 60.0, TEXT("life"), TEXT("neck_reflex_after_head_hit_s"), OutError))
+	{
+		return false;
+	}
+	if (Life.NeckReflex > 0.5 && (Life.NeckReflexFullDeg <= Life.NeckReflexFromDeg || Life.NeckReflexStiffness < 1.0 || Life.NeckReflexDamping < 1.0))
+	{
+		OutError = TEXT("life.neck_reflex needs neck_reflex_full_deg over neck_reflex_from_deg, and neck_reflex_stiffness and neck_reflex_damping of 1 or more");
 		return false;
 	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))

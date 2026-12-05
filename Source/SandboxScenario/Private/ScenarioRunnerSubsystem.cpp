@@ -3471,6 +3471,8 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("command_looks"), Behaviour.CommandLooks);
 			BehaviourJson->SetNumberField(TEXT("cover_tire_max"), Behaviour.CoverTireMax);
 			BehaviourJson->SetNumberField(TEXT("cover_tired_s"), Behaviour.CoverTiredS);
+			BehaviourJson->SetNumberField(TEXT("neck_reflex_max"), Behaviour.NeckReflexMax);
+			BehaviourJson->SetNumberField(TEXT("neck_reflex_s"), Behaviour.NeckReflexS);
 			BehaviourJson->SetNumberField(TEXT("lie_rests"), Behaviour.LieRests);
 			BehaviourJson->SetStringField(TEXT("lie_rest_way"), Behaviour.LieRestWay);
 			BehaviourJson->SetBoolField(TEXT("lie_rest_mirrored"), Behaviour.bLieRestMirrored);

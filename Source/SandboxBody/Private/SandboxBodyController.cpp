@@ -10331,6 +10331,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		if (bFirstOfContact || bBlowIntoContact)
 		{
 			LastHitS = ElapsedS;
+			if (FSandboxBodyTuning::GroupOfBone(FrameBone) == ESandboxMuscleGroup::Neck)
+			{
+				LastHeadHitS = ElapsedS;
+			}
 			{
 				// N7: what felled the body, for how long it lies (getup.rest_per_ns_s) and the fall's curl (fall.curl_from_ns).
 				const double HitSizeNs = (bBlowIntoContact ? HitNs : EventHitNs).Size();
@@ -11909,6 +11913,21 @@ void USandboxBodyController::InternalAssist(FVector& OutForceN, FVector& OutTorq
 	}
 }
 
+double USandboxBodyController::HeadOffTargetDeg() const
+{
+	// The head's turn seen from the chest, as the simulation has it, against the same in the target pose Physics Control has cached
+	// (cached only once it has been updated). A head hung or turned by the pose, the gaze or a flinch is on its target: 0.
+	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
+	const FBodyInstance* Chest = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Chest) : nullptr;
+	if (!bStarted || !Control || ElapsedS <= 0.0 || !Head || !Chest || !Head->IsValidBodyInstance() || !Chest->IsValidBodyInstance())
+	{
+		return 0.0;
+	}
+	const FQuat Asked = Control->GetCachedBoneTransform(Mesh, Tuning.Rig.Chest).GetRotation().Inverse() * Control->GetCachedBoneTransform(Mesh, Tuning.Rig.Head).GetRotation();
+	const FQuat Now = Chest->GetUnrealWorldTransform().GetRotation().Inverse() * Head->GetUnrealWorldTransform().GetRotation();
+	return FMath::RadiansToDegrees(Asked.AngularDistance(Now));
+}
+
 void USandboxBodyController::RequestTone(ESandboxTone Level, double Seconds)
 {
 	AskedTone = Seconds > 0.0 ? static_cast<int32>(Level) : -1;
@@ -11969,6 +11988,24 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		{
 			GoalStiffness = Tuning.FallAim.HeadStiffness;
 			GoalDampingNow = Tuning.FallAim.HeadDamping;
+		}
+		// Audit 10 (life.neck_reflex): on its feet, a head thrown far from where the pose has it raises the neck's tone.
+		if (Group == static_cast<int32>(ESandboxMuscleGroup::Neck) && Tuning.Life.NeckReflex > 0.5)
+		{
+			const bool bOnFeet = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+			double Share = 0.0;
+			const bool bHeadStruck = LastHeadHitS >= 0.0 && ElapsedS - LastHeadHitS < Tuning.Life.NeckReflexAfterHeadHitS;
+			if (bOnFeet && IsUpright() && !IsPosedFromOutside() && !FallRun.bActive && !bHeadStruck)
+			{
+				Share = FMath::SmoothStep(Tuning.Life.NeckReflexFromDeg, Tuning.Life.NeckReflexFullDeg, HeadOffTargetDeg());
+			}
+			if (Share > 0.0)
+			{
+				GoalStiffness *= 1.0 + (Tuning.Life.NeckReflexStiffness - 1.0) * Share;
+				GoalDampingNow *= 1.0 + (Tuning.Life.NeckReflexDamping - 1.0) * Share;
+				BehaviourView.NeckReflexMax = FMath::Max(BehaviourView.NeckReflexMax, Share);
+				BehaviourView.NeckReflexS += DeltaTime;
+			}
 		}
 		const auto Follow = [&](double& Now, double Goal)
 		{

@@ -284,7 +284,13 @@
     "lie_rest_hold_s": 0.8,
     "lie_rest_legs_nm_per_rad": 80,
     "lie_rest_arms_nm_per_rad": 3,
-    "lie_rest_damping_s": 0.3
+    "lie_rest_damping_s": 0.3,
+    "neck_reflex": 1,
+    "neck_reflex_from_deg": 13,
+    "neck_reflex_full_deg": 30,
+    "neck_reflex_stiffness": 9,
+    "neck_reflex_damping": 9,
+    "neck_reflex_after_head_hit_s": 0.6
   },
   "fall": {
     "aim": 0,

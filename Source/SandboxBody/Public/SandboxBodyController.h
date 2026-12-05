@@ -163,6 +163,9 @@ struct FSandboxBehaviourView
 	double CoverTireMax = 0.0;
 	double CoverTiredS = 0.0;
 	/** Audit 10 (life.lie_rest): the rest poses taken, and the last one's way of lying (back, front, left, right) and whether mirrored. */
+	/** Audit 10 (life.neck_reflex): the largest share of the neck's reflex, 0 to 1, and for how long it was on at all. */
+	double NeckReflexMax = 0.0;
+	double NeckReflexS = 0.0;
 	int32 LieRests = 0;
 	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
 	bool bLieSettlingNow = false;
@@ -2440,6 +2443,8 @@ private:
 	/** Gaze (N5): the neck's and the chest's reference rotations in the component, the neck's bone, what it looks at and since when, and the turn now. */
 	FQuat NeckRefRotation = FQuat::Identity;
 	FQuat ChestRefRotation = FQuat::Identity;
+	/** Audit 10 (life.neck_reflex): how far the head is turned from where the target pose has it, both seen from the chest, degrees. */
+	double HeadOffTargetDeg() const;
 	int32 NeckMeshIndex = INDEX_NONE;
 	FName GazeOn;
 	double GazeOnSinceS = 0.0;
@@ -2462,6 +2467,8 @@ private:
 	double FlinchPoseWeightNow = 0.0;
 	double AnticipateWeight = 0.0;
 	double LastHitS = -1.0;
+	/** Audit 10 (life.neck_reflex): when a hit was last felt on the head or the neck itself; -1 before the first. */
+	double LastHeadHitS = -1.0;
 	bool bAnticipationJudged = true;
 	void UpdateAnticipation(double DeltaTime);
 	/** The guarding arm (N5 step 5): which hand (-1 none), until when, toward what, and where its point was last. */

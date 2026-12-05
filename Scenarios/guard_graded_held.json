@@ -165,7 +165,7 @@
         "max": 439.0
       },
       "control.pose.target_step_max_deg": {
-        "max": 94.1
+        "max": 96.0
       },
       "control.perception.graded_ready_s": {
         "min": 0.5

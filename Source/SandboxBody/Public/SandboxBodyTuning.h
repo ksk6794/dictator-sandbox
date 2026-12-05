@@ -2103,6 +2103,22 @@ struct FSandboxLifeTuning
 	double LieRestLegsNmPerRad = 0.0;
 	double LieRestArmsNmPerRad = 0.0;
 	double LieRestDampingS = 0.0;
+	/**
+	 * The neck's reflex (theme T2 of the audit: the head lolls to the neck's end stop while the trunk is thrown about). neck_reflex
+	 * 1: on its feet, as the head is turned from where the pose asks it to be, seen from the chest, by more than neck_reflex_from_deg
+	 * (a head hung or turned on purpose is where it is asked, and no reflex), the neck's tone goes up:
+	 * its stiffness to neck_reflex_stiffness times and its damping to neck_reflex_damping times at neck_reflex_full_deg and beyond
+	 * (with the tone's own rise and fall, tone.rise_s and tone.fall_s). Under the first angle the neck is as it was: a blow throws
+	 * the head as before, and the reflex catches it on the way. Not falling (fall.head has the neck), lying or getting up. Nor for
+	 * neck_reflex_after_head_hit_s after a hit on the head or the neck itself: a neck that stiffened under a blow on the head passed
+	 * the blow to the trunk, and a slap that had cost three steps cost seven.
+	 */
+	double NeckReflex = 0.0;
+	double NeckReflexAfterHeadHitS = 0.0;
+	double NeckReflexFromDeg = 0.0;
+	double NeckReflexFullDeg = 0.0;
+	double NeckReflexStiffness = 0.0;
+	double NeckReflexDamping = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */
