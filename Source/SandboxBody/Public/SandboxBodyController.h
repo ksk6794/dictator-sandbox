@@ -169,6 +169,9 @@ struct FSandboxBehaviourView
 	int32 HurtLegs = 0;
 	double HurtLegShiftS = 0.0;
 	int32 HurtLegPalms = 0;
+	/** Audit 10 (life.hurt_trunk): how many times a hand was laid on a struck chest or shoulder, and for how long. */
+	int32 HurtTrunkPalms = 0;
+	double HurtTrunkPalmS = 0.0;
 	/** Audit 10 (life.arm_pull): how many times a held arm was pulled in, and for how long its pose was on at all. */
 	int32 ArmPulls = 0;
 	double ArmPullS = 0.0;
@@ -2791,6 +2794,21 @@ private:
 	/** When the trunk was last held or pressed (life.hold_hand): the same hold goes on until it has been gone a moment. */
 	double HoldHandFeltS = -1.0e9;
 	void UpdateHurtLeg(double DeltaTime);
+	/**
+	 * Audit 10 (life.hurt_trunk): the struck place of the chest or a shoulder a hand is to go to (none while the bone is None) and
+	 * when it was struck; the place in the struck body's frame and the way out of it; the hand out to it (-1 none), until when,
+	 * whether this hit has had its try, whether this contact's sum has crossed the threshold, and the draws made.
+	 */
+	FName HurtTrunkBone;
+	double HurtTrunkAtS = -1.0e9;
+	FVector HurtTrunkLocal = FVector::ZeroVector;
+	FVector HurtTrunkOutLocal = FVector::ZeroVector;
+	int32 HurtTrunkPalmSide = -1;
+	double HurtTrunkPalmUntilS = -1.0;
+	bool bHurtTrunkTried = true;
+	bool bHurtTrunkTold = false;
+	int32 HurtTrunkDraws = 0;
+	void UpdateHurtTrunk(double DeltaTime);
 	/**
 	 * Audit 10 (life.arm_pull): for each arm (left, right), since when a hand has held it (-1: none does), when the next pull begins,
 	 * until when the pull under way lasts (-1: none), the share of the pose now, 0 to 1; and the draws made.

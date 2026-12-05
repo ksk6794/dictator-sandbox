@@ -325,7 +325,12 @@
     "arm_pull_rest_s": 0.9,
     "arm_pull_in_s": 0.18,
     "arm_pull_max_n": 300,
-    "stagger_hands": 0.8
+    "stagger_hands": 0.8,
+    "hurt_trunk": 1,
+    "hurt_trunk_from_ns": 25,
+    "hurt_trunk_delay_s": 0.5,
+    "hurt_trunk_within_s": 4,
+    "hurt_trunk_s": 2.2
   },
   "fall": {
     "aim": 0,

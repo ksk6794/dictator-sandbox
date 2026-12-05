@@ -231,6 +231,11 @@ namespace
 		Visitor(FString(TEXT("life.arm_pull_in_s")), Tuning.Life.ArmPullInS);
 		Visitor(FString(TEXT("life.arm_pull_max_n")), Tuning.Life.ArmPullMaxN);
 		Visitor(FString(TEXT("life.stagger_hands")), Tuning.Life.StaggerHands);
+		Visitor(FString(TEXT("life.hurt_trunk")), Tuning.Life.HurtTrunk);
+		Visitor(FString(TEXT("life.hurt_trunk_from_ns")), Tuning.Life.HurtTrunkFromNs);
+		Visitor(FString(TEXT("life.hurt_trunk_delay_s")), Tuning.Life.HurtTrunkDelayS);
+		Visitor(FString(TEXT("life.hurt_trunk_within_s")), Tuning.Life.HurtTrunkWithinS);
+		Visitor(FString(TEXT("life.hurt_trunk_s")), Tuning.Life.HurtTrunkS);
 		Visitor(FString(TEXT("life.press_look")), Tuning.Life.PressLook);
 		Visitor(FString(TEXT("life.press_look_from_n")), Tuning.Life.PressLookFromN);
 		Visitor(FString(TEXT("life.command_look")), Tuning.Life.CommandLook);
@@ -1526,6 +1531,17 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Life.ArmPullS, 10.0, TEXT("life"), TEXT("arm_pull_s"), OutError) || !CheckRange(Life.ArmPullRestS, 10.0, TEXT("life"), TEXT("arm_pull_rest_s"), OutError) ||
 		!CheckRange(Life.ArmPullInS, 5.0, TEXT("life"), TEXT("arm_pull_in_s"), OutError) || !CheckRange(Life.ArmPullMaxN, 5000.0, TEXT("life"), TEXT("arm_pull_max_n"), OutError))
 	{
+		return false;
+	}
+	if (!CheckRange(Life.HurtTrunk, 1.0, TEXT("life"), TEXT("hurt_trunk"), OutError) || !CheckRange(Life.HurtTrunkFromNs, 1000.0, TEXT("life"), TEXT("hurt_trunk_from_ns"), OutError) ||
+		!CheckRange(Life.HurtTrunkDelayS, 10.0, TEXT("life"), TEXT("hurt_trunk_delay_s"), OutError) ||
+		!CheckRange(Life.HurtTrunkWithinS, 30.0, TEXT("life"), TEXT("hurt_trunk_within_s"), OutError) || !CheckRange(Life.HurtTrunkS, 30.0, TEXT("life"), TEXT("hurt_trunk_s"), OutError))
+	{
+		return false;
+	}
+	if (Life.HurtTrunk > 0.5 && Life.HurtTrunkFromNs <= 0.0)
+	{
+		OutError = TEXT("life.hurt_trunk needs hurt_trunk_from_ns above 0");
 		return false;
 	}
 	if (!CheckRange(Life.StaggerHands, 1.0, TEXT("life"), TEXT("stagger_hands"), OutError))

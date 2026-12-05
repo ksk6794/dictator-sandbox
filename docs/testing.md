@@ -15307,3 +15307,27 @@ is a fist on the left and an open hand with its fingers apart on the right.
 
 **Checks.** The suite 349 of 350 against `a10_f19`: 229 scenarios with another hash of the bones, none with another hash of
 the bodies (the fingers have no bodies, and nothing reads them). 73 unit tests. No table was run again: no body moved.
+
+## Audit 10, fix 21: a hand to the struck chest or shoulder (`life.hurt_trunk`) (5 December 2026, 05:28 to 05:36)
+
+Decision 362, theme T6. The readers of `react_two_hits` and of the audit's films of a second blow in a stagger and of 50 N*s from a quarter each wrote "no hand to the
+chest"; the body had a hand for a struck face (L3), a struck belly (R5) and, since fix 16, a kicked thigh. Built the same way
+for the chest and the shoulders: the hit keeps its place in the struck body's frame, and once the body stands again a hand is
+laid there by the palm's machinery.
+
+Measured (`Saved\Recon\a10\f21`, nine scenarios, the switch off and on): the hand is laid after 30 N*s on the chest (at
+4.31 s for 2.19 s), 120 N*s (4.84 s, 2.19 s), 50 N*s from a quarter (4.23 s, ended after 0.21 s by the stagger of the
+regrouping step), two hits and three blows (once each); not after 10 N*s (under the threshold), not after a blow from a side
+(the place is the upper arm's outside, beyond the other hand's reach), not after `strike_punch_shoulder`'s fist (under 25
+N*s), not after a push (a force, no hit). The largest step of a target and of a commanded torque are the same in all nine
+with the switch as without. With no seed the chest's middle gets the left hand every time (the fixed sequence's first draw).
+
+**Checks.** The suite 349 of 350 against `a10_f20`: 332 hashes the same, 18 changed (each a blow of 25 N*s or more on the
+chest from the front); new scenario `life_hurt_trunk`. The ensemble of sixteen of them (`a10_f21_ens`, five runs a side):
+5 of 5 on both sides but `legs_phase_follow_push`, 4 to 5. Under `a10_f21`: the push matrix passes, the knockdowns 8 of 8.
+The session's record and replay holds 12 of 12, the grab's demo passes. 73 unit tests.
+
+**The films.** `Saved\Films\a10_f21_chest\pair.mp4` (30 N*s on the chest: from 4.8 s the left forearm is across the
+trunk with its hand on the chest and the head is bowed to it, to 6.5 s; without the switch the arms hang), `a10_f21_two`.
+Not done: a struck forearm or a shoulder struck from a side (out of the other hand's reach as the arm hangs), a hand that
+rubs, the hand of a body that staggers on.

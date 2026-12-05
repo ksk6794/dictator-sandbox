@@ -2125,6 +2125,18 @@ struct FSandboxLifeTuning
 	 * fingers have no bodies: for the eye only.
 	 */
 	double StaggerHands = 0.0;
+	/**
+	 * A hand to the struck chest or shoulder (theme T6 of the audit: "no hand to the chest", "the fist beside the shoulder is
+	 * ignored"). hurt_trunk 1: after a hit of hurt_trunk_from_ns or more from the front on the chest or a shoulder of a body on its
+	 * feet, once it stands (not while it staggers), hurt_trunk_delay_s after the hit and no later than hurt_trunk_within_s, a hand
+	 * is laid on the struck place for hurt_trunk_s, by the palm's machinery: across from a struck shoulder or side of the chest,
+	 * either hand for the chest's middle, by the run's chance.
+	 */
+	double HurtTrunk = 0.0;
+	double HurtTrunkFromNs = 0.0;
+	double HurtTrunkDelayS = 0.0;
+	double HurtTrunkWithinS = 0.0;
+	double HurtTrunkS = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
 	/**
