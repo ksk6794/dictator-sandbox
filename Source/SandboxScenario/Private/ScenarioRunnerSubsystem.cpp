@@ -1,5 +1,7 @@
 #include "ScenarioRunnerSubsystem.h"
 
+#include "SandboxDynamicResolution.h"
+
 #include "ScenarioBatchSubsystem.h"
 
 #include "Camera/CameraActor.h"
@@ -77,7 +79,7 @@ namespace
 		// The values the steps of docs/headset-performance.md change, and the lenses' hidden area's switch.
 		TEXT("r.HairStrands.SkyAO"), TEXT("r.AmbientOcclusionMaxQuality"), TEXT("r.SSS.HalfRes"),
 		TEXT("r.HairStrands.Voxelization"), TEXT("r.Shadow.PerObject"), TEXT("vr.HiddenAreaMask"),
-		TEXT("sandbox.CharacterShadow") };
+		TEXT("sandbox.CharacterShadow"), TEXT("sandbox.DynamicResolution") };
 	// Frames to keep rendering after the request so it is serviced before the process exits.
 	constexpr int32 ScreenshotFrames = 30;
 	// The body has fallen once its pelvis is below this fraction of the height it started at.
@@ -175,6 +177,7 @@ namespace
 		Summary->SetNumberField(TEXT("mean"), Sum / Samples.Num());
 		Summary->SetNumberField(TEXT("p50"), Percentile(0.50));
 		Summary->SetNumberField(TEXT("p99"), Percentile(0.99));
+		Summary->SetNumberField(TEXT("min"), Samples[0]);
 		Summary->SetNumberField(TEXT("max"), Samples.Last());
 		return Summary;
 	}
@@ -703,6 +706,7 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 			FrameGpuMs.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
 			FrameGameMs.Add(FPlatformTime::ToMilliseconds(GGameThreadTime));
 			FrameRenderMs.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
+			FrameSizeFraction.Add(FSandboxDynamicResolution::GetFraction());
 		}
 		LastFrameWallS = NowS;
 	}
@@ -4575,6 +4579,7 @@ void UScenarioRunnerSubsystem::Finish()
 		Performance->SetObjectField(TEXT("gpu_ms"), Summarise(FrameGpuMs));
 		Performance->SetObjectField(TEXT("game_thread_ms"), Summarise(FrameGameMs));
 		Performance->SetObjectField(TEXT("render_thread_ms"), Summarise(FrameRenderMs));
+		Performance->SetObjectField(TEXT("size_fraction"), Summarise(FrameSizeFraction));
 		Root->SetObjectField(TEXT("performance"), Performance);
 	}
 

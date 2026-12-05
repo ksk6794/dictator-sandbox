@@ -577,4 +577,6 @@ private:
 	TArray<float> FrameGpuMs;
 	TArray<float> FrameGameMs;
 	TArray<float> FrameRenderMs;
+	// The share of the full size each timed frame was rendered at (FSandboxDynamicResolution); 1 without it.
+	TArray<float> FrameSizeFraction;
 };

@@ -16448,9 +16448,9 @@ session's scene, ms; the picture's edge strength on the face against the full si
 | 70% | 4.76 / 5.11 / 4.68 | 0.84 | |
 | 77% and the hair's voxels off | 5.10 / 5.46 / 4.88 | | |
 
-The softening is seen on the stand's stills side by side at 77% and plainly at 70%. `r.TemporalAA.Upsampling=1` changes
-neither the time nor a pixel: the history stays at the internal size (4896 wide at 77%) and the picture is stretched
-after it, so this is a plain upscale, not a temporal one. TSR at 77%: 9.8 to 10.2 ms, worse than no upscale at all.
+The softening is seen on the stand's stills side by side at 77% and plainly at 70%. The smaller picture is brought up to the
+full size by the temporal anti-aliasing (`r.TemporalAA.Upsampling`, 1 by the engine's default; first written here as "a
+plain upscale", which was wrong: the correction is in the next section). TSR at 77%: 9.8 to 10.2 ms, worse than no upscale at all.
 `r.TemporalAA.R11G11B10History=1` leaves the histories float RGBA; no particles on the GPU and no physics field: 10 MB.
 
 ## A held arm's bend carried with its reach (5 December 2026, 18:58 to 19:08)
@@ -16474,3 +16474,43 @@ the turn; the command's largest jump 395 N*m as before. The stand on three seeds
 held by two hands (`d392_hold`) 145 of 150, 11 at the first attempt, as before; the scorecard made.
 
 Left of decision 388: the cover of a struck thigh from the knees, on its limit's edge. Baseline `d392_pole`.
+
+## The headset's frame: the budget's tool, the lenses' mask asked of SteamVR, dynamic resolution of our own (5 December 2026, 19:05 to 19:25)
+
+Decision 393. The owner: "Делай что можно сейчас". Built without the headset; no value of a run in the headset changed
+(`Config\HeadsetCVars.txt` is as decision 390 left it).
+
+**`Tools\frame-budget.ps1` (the plan's D1).** The stand as a tool: the three views (`far`, `near`, `session`) in one
+engine process with the headset's list, the GPU's time of each and the card's memory against `Tools\frame_budget.json`.
+Twice in a row alone: 7.32 / 7.88 / 6.98 and 7.30 / 7.85 / 6.95 ms, 5.70 GB (three views in one process; the 4.7 GB of
+the section before was one view's). Limits about 8% over: 7.9, 8.5, 7.5 ms and 6.2 GB. With the desktop's values
+(`-NoHeadsetList`) it fails as it should, 11.62 / 13.23 / 11.00. **A neighbour spoils it and the tool says so:** twice a
+run read 8.55 and 10.70 ms far with a 99th percentile of 13 to 14 while the other session rendered; the tool counts the
+other engine processes at its start and its end, names them in the verdict and does not judge the memory then (the
+card's memory is every process's: one run read 1.46 GB, another 6.85). Met on the way: a parameter `$Views` and a local
+`$views` are one variable in PowerShell, and the typed parameter made the list of views a string.
+
+**`Tools\lens-mask.ps1` (for D2).** Asks SteamVR's own interface (OpenVR's `GetHiddenAreaMesh`, as a background
+application, which starts and draws nothing; the package `openvr` in a venv of its own) for each eye's hidden triangles
+and prints their share of the eye's picture. Tried only as far as it goes without SteamVR: it refuses with no `vrserver`,
+and the script's own call ends with OpenVR's error. Its first real run is the owner's, with the headset on.
+
+**Dynamic resolution (D3), built, off.** The engine's own refuses in stereo by a line of its source
+(`DynamicResolution.cpp`, `IsSupported`: "No VR platforms are officially supporting dynamic resolution with Engine
+default's dynamic resolution state"), and its heuristic's entry is not exported, so a state of our own
+(`FSandboxDynamicResolution`, `sandbox.DynamicResolution` 1, given to the engine when the first body is made): the mean of
+six frames of the GPU's time against `sandbox.DynamicResolution.BudgetMs` (9); over it the size comes down at once by the
+square root of the ratio, in steps of 5%, no lower than `MinPercent` (75); under `RiseUnderPercent` (85) of the budget it
+goes back up a step; a new size is kept eight frames. On the stand, with decision 390's list: budget 6.5 ms, far 5.87 ms
+at 80%, near 5.93 at 75%, the session's scene 5.69 at 80% (7.2 / 7.8 / 6.9 without); with the desktop's values and the
+budget of 9, 7.98 / 8.83 / 8.22 ms at 75 to 80% (11.6 / 13.2 / 11.0 without). The picture at 75%: 1.06 of 255 on the
+face from the full size, as the fixed 77% is. A run's `performance.size_fraction` has the size of every timed frame, and
+`Tools\scenario.ps1` prints it when it was under 1. A desktop session of 6 s with it: no fault.
+
+**A correction to the section before.** "A plain upscale, not a temporal one" was wrong: `r.TemporalAA.Upsampling` is 1
+by the engine's default, so both runs it compared had it. With it at 0 the face at 77% has edges of 5.68 against 8.19 with
+it and 9.24 at full size, and costs 5.26 ms for 5.68: the smaller size is brought up by the temporal anti-aliasing, which
+is why it loses so little.
+
+The whole suite 354 of 355 with all 355 hashes of baseline `d392_pole`, 73 unit tests, the session's self-test. Not done:
+the memory's 250 MB (D7): asset work for 4% of what the process takes, left for a build of the character.

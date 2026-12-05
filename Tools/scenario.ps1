@@ -150,6 +150,10 @@ if ($metrics.performance) {
     Write-Output ("  frame times over {0} frames, ms (mean / p99): gpu {1:N2} / {2:N2}, game thread {3:N2} / {4:N2}, render thread {5:N2} / {6:N2}, interval {7:N2} / {8:N2}" -f `
         $perf.frames, $perf.gpu_ms.mean, $perf.gpu_ms.p99, $perf.game_thread_ms.mean, $perf.game_thread_ms.p99, $perf.render_thread_ms.mean, $perf.render_thread_ms.p99, $perf.frame_interval_ms.mean, $perf.frame_interval_ms.p99)
 }
+if ($metrics.performance -and $metrics.performance.size_fraction -and [double]$metrics.performance.size_fraction.min -lt 1.0) {
+    $size = $metrics.performance.size_fraction
+    Write-Output ("  rendered size, share of the full size by its side (mean / smallest): {0:N2} / {1:N2}" -f $size.mean, $size.min)
+}
 if ($metrics.xr -and $metrics.xr.stereo) {
     $mask = 'not reported'
     if ($null -ne $metrics.xr.hidden_area_mesh) { $mask = if ($metrics.xr.hidden_area_mesh) { 'given by the runtime' } else { 'none: the corners of each eye are shaded' } }

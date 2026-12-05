@@ -86,9 +86,9 @@ pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) a
 
 | | What | Saves | Costs the picture | Needs |
 | --- | --- | --- | --- | --- |
-| D1 | **A budget that is checked.** The stand into `Tools\` as a tool with a verdict: the frame at the face and far, and the memory, against limits, run after every change to the character, the room or the renderer | nothing by itself: it keeps what is won. The hair's 4.6 ms came in unseen between M1 and December | none | no headset |
-| D2 | **The lenses' hidden area.** SteamVR gave the plugin no mask; if a run in the headset says it still gives none, take the mesh from SteamVR's own interface (or a circle fitted in the headset) and give it to the engine through a headset module of our own | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
-| D3 | **Dynamic resolution.** The engine lowers the internal size only on frames that would miss 9 ms (the face filling the view) and renders at full size otherwise | holds 90 by itself; at the floor of 77% a frame of 7.85 ms is 5.65 | softer for the moments it is low; none otherwise | the headset: whether the engine's dynamic resolution works under OpenXR on SteamVR is not known yet |
+| D1, **built** (`Tools\frame-budget.ps1`, decision 393) | **A budget that is checked.** The stand into `Tools\` as a tool with a verdict: the frame at the face and far, and the memory, against limits, run after every change to the character, the room or the renderer | nothing by itself: it keeps what is won. The hair's 4.6 ms came in unseen between M1 and December | none | no headset |
+| D2, its measurement ready (`Tools\lens-mask.ps1`) | **The lenses' hidden area.** SteamVR gave the plugin no mask; if a run in the headset says it still gives none, take the mesh from SteamVR's own interface (or a circle fitted in the headset) and give it to the engine through a headset module of our own | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
+| D3, **built, off** (`sandbox.DynamicResolution`, decision 393) | **Dynamic resolution.** The engine lowers the internal size only on frames that would miss 9 ms (the face filling the view) and renders at full size otherwise | holds 90 by itself; at the floor of 77% a frame of 7.85 ms is 5.65 | softer for the moments it is low; none otherwise | the headset. The engine's own refuses in stereo, so it is a state of our own; on the stand it holds a budget of 6.5 ms at 75 to 80% of the size |
 | D4 | **A fixed smaller internal size**, if D3 cannot be had: 85% | 18% (7.85 to 6.34); memory about 0.6 GB | edges 7% softer on the stand's stills; the target is still 1.35 times the panel's own 2000 x 2040 | the owner's look |
 | D5 | **The hair's voxels off** (the old step 2) | 0.2 to 0.6 ms | the hair against light | the owner's look |
 | D6 | **The hair as cards beyond about 2 m**, strands near. The haircut's far levels are empty today, which is why the strands are forced at every distance | up to 2.3 ms on a body that is far, where the frame is already the lightest | the hair from afar, if the cards are good; a visible switch if not | asset work on the groom; last |
@@ -103,11 +103,25 @@ drop frames, which the figures do not suggest.
 of about 4.8 on the heaviest frames with dynamic resolution; in the headset by the same ratio about 7.5, 6.4 and 4.6 ms
 against the budget of 9.
 
-**Looked at and not in the plan:** a temporal upscale (TAA does not upsample here, TSR costs more than it saves),
+**Looked at and not in the plan:** TSR as the upscaler (it costs more than it saves; the smaller sizes above are brought up by TAA's own upsampling),
 foveation by variable-rate shading (slower in the deferred renderer; the headset's eye tracking does not reach the PC),
 forward shading (the strands and the skin are the deferred renderer's), a lighter TAA history (the engine keeps float
 RGBA), the hair's two whole-view passes, 0.74 ms that do not depend on the hair (no switch in the engine; the engine is
 the launcher's and is not patched).
+
+**For the session in the headset** (the owner there, SteamVR up), in this order:
+
+1. `powershell -ExecutionPolicy Bypass -File Tools\lens-mask.ps1`: the share of each eye the lenses hide, no engine.
+2. `Tools\scenario.ps1 -Name vr_room_perf -VR`: the frame with decision 390's values; then with the values before it (the
+   list is in "How a step is tried in the headset").
+3. `Tools\play.ps1 -VR`: the owner's look at decision 390's picture.
+4. Dynamic resolution, to see it act while the frame is under its budget, with a budget set low:
+   `Tools\play.ps1 -VR -CVars "sandbox.DynamicResolution=1,sandbox.DynamicResolution.BudgetMs=6"`; the figure by
+   `Tools\scenario.ps1 -Name vr_room_perf -VR` with the same `-CVars` (it prints the rendered size).
+5. The hair's voxels: `Tools\play.ps1 -VR -CVars "r.HairStrands.Voxelization=0"`.
+
+On the desktop, after a change to the character, the room or the renderer:
+`powershell -ExecutionPolicy Bypass -File Tools\frame-budget.ps1` (alone: another engine process at work spoils its times).
 
 ## Tried and not offered
 
