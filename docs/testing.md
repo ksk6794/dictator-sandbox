@@ -13101,6 +13101,25 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   the nape's edge the skin's own greyish drawing shows where the hair covered it. `Tools\frame-budget.ps1`: 7.27, 7.85 and
   6.91 ms for 7.30, 7.85 and 6.95 before, the card's memory 5.67 GB. The suite 357 of 358 with every hash of
   `r4_stumble_led`. The sheets hold the photos and stay on this disk.
+- **The hair after four photos, step 2: the colour** (5 December 2026, closed at 20:52; decision 397). Measured first, on the
+  photos and on films from each photo's camera, as the hair's lightness against the skin's on the same picture
+  (`Saved\Tools\likeness\h5_colour.py`: boxes laid by the pupils, or by the profile's four points; the mean linear
+  luminance of the hair's box over the forehead's or the cheek's): the photos' temple in profile 1.11, over the ear 0.63,
+  the upper back 0.56, over the neck 0.37, the temple from the front 0.78, the side in three quarters 0.58; ours after
+  decision 396 0.55, 0.44, 0.29, 0.17, 0.49 and 0.58. So the hair was about half as light as the photos' from the side and
+  the front and as light in three quarters: the room's light is not the photos', and one colour cannot meet all four. The
+  photos' hue is warmer (a 4 to 5 for our 0 to 3 in Lab). Eleven trials, each the material's values by one call of
+  `Tools\metahuman-outfit.ps1 -ColorOnly` and eight views by one call of `film.ps1`: more white strands and a paler
+  second colour (the profile met, but more grey at the back, which decision 299 had taken away); the same redder (the
+  back a straw yellow, b 12.9 for the photo's 5.6); the back paler by less pigment with few white strands (an old man's
+  white, 0.75 to 0.9 at the upper back); `hairMelanin` 0.45, `WhiteAmount` 0.35 and `OmbreMelanin` 0.06 (the front met,
+  the temples chalk in three quarters, where the photo has darker strands among the light); then the same values with
+  the spec's `tone` giving each strand its own mix of the two colours (the front's share 0.8 and 0.9, the spread 0.3).
+  The owner was shown the last (the share 0.9) and took it: "Бери". After it: 0.84, 0.77, 0.58, 0.34, 0.64 and 0.79. The
+  values are `Tools\metahuman-outfit.ps1`'s default `-GroomScalars` and the spec's `tone`; the committed spec gives the
+  trial's strands to the bit, and the colour step run with its defaults sets the trial's six values on the hair's three
+  material instances. `Tools\frame-budget.ps1`: 7.24, 7.81 and 6.88 ms. The suite 357 of 358 with every hash of
+  `r4_stumble_led`. Left of the hair by the list: the top's cover, the part, the front line.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

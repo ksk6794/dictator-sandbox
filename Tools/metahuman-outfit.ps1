@@ -7,7 +7,8 @@
 #   (and the colour of its grooms, the brows and the hair: -GroomScalars, set on the material instances under
 #   /Game/MetaHumans/<Name>/Grooms, by a part of their name: the brows a warm brown since decision 296, the hair silver grey after the owner's photo,
 #   its back darker and with fewer white strands than its temples since decision 299: the hair's second colour, Ombre, blended in by
-#   each strand's tone, which Tools\hair-style.ps1 writes)
+#   each strand's tone, which Tools\hair-style.ps1 writes; warmer and lighter since decision 397, after four photos: an ashen sand at
+#   the back, nearly white strands mixed with darker ones at the temples)
 #   ... -Name SandboxNPC70W -From SandboxNPC70 -Steps dress -DressDefault -Slot Eyebrows -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_M_Fine.WI_Eyebrows_M_Fine'
 #                                                                           hair brows (then Tools\metahuman.ps1 -Steps build -Quality HIGH and -ColorOnly)
 #   ... -DressDefault -Slot Hair -Item '/MetaHumanCharacter/Optional/Grooms/Bindings/Hair/WI_Hair_S_HairLoss.WI_Hair_S_HairLoss'   the hair, the same way
@@ -35,7 +36,7 @@ param(
     [string]$Item = '/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment',
     [string]$Slot = 'Outfits',
     [string]$Colors = '',
-    [string]$GroomScalars = '{"Eyebrows":{"hairMelanin":0.5,"hairRedness":0.3,"WhiteAmount":0.15,"Desat":0.2},"Hair_":{"hairMelanin":0.6,"hairRedness":0.05,"WhiteAmount":0.25,"Desat":0.6,"MelaninVariationFine":0.3,"MelaninVariationRough":0.2,"WhiteMelaninVariation":0.15,"Scraggle":0.05,"Ombre":1.0,"OmbreShift":0.44,"OmbreContrast":0.0,"OmbreIntensity":1.0,"OmbreMelanin":0.27,"OmbreRedness":0.05,"OmbreMelaninVariationFine":0.3,"OmbreMelaninVariationRough":0.2}}',
+    [string]$GroomScalars = '{"Eyebrows":{"hairMelanin":0.5,"hairRedness":0.3,"WhiteAmount":0.15,"Desat":0.2},"Hair_":{"hairMelanin":0.45,"hairRedness":0.3,"WhiteAmount":0.35,"Desat":0.25,"MelaninVariationFine":0.3,"MelaninVariationRough":0.2,"WhiteMelaninVariation":0.15,"Scraggle":0.05,"Ombre":1.0,"OmbreShift":0.44,"OmbreContrast":0.0,"OmbreIntensity":1.0,"OmbreMelanin":0.06,"OmbreRedness":0.3,"OmbreMelaninVariationFine":0.3,"OmbreMelaninVariationRough":0.2}}',
     [switch]$DressDefault,
     [switch]$ColorOnly,
     [string]$Quality = 'MEDIUM',
