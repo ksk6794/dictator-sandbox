@@ -13,7 +13,7 @@ as "`docs/active-ragdoll.md`, decision N"; a new decision is a new row there); c
 [`docs/natural-body.md`](docs/natural-body.md) (C41 to C51 are the owner's of 29 November, beside the audit's 71 rows with what the
 owner's eye made of each); measurements in [`docs/testing.md`](docs/testing.md); the faster checks and their decisions 1 to 13 in
 [`docs/fast-checks.md`](docs/fast-checks.md); the face's plan, parts F1 to F14 (the lids' defects first, then expressions after the
-owner's photos; decision 304 of 4 December 2026; F1, the tools, and F2, the lids' skin cleaned, built that day), in [`docs/face.md`](docs/face.md). What each milestone and part built, by date, is in its section of `docs/PRD.md`, and
+owner's photos; decision 304 of 4 December 2026; F1, the tools, and F2, the lids' skin cleaned, built that day), in [`docs/face.md`](docs/face.md); the plan to bring the headset's frame back to 90 frames a second (the audit of 5 December 2026; no step on before the owner's look in the headset) in [`docs/headset-performance.md`](docs/headset-performance.md). What each milestone and part built, by date, is in its section of `docs/PRD.md`, and
 for M2, M3 and R2, R3 and R10 in [`docs/history/milestones.md`](docs/history/milestones.md) (history is text moved whole and no
 longer kept up to date; the natural-body track's parts N1 to N9 are in `docs/history/natural-body-parts.md`). What has
 already bitten is in [`docs/pitfalls.md`](docs/pitfalls.md), by area: read the areas a part touches before its plan (the entries every
