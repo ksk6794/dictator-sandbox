@@ -73,6 +73,12 @@ struct FSandboxLimbTarget
 	 */
 	bool bJointBlend = false;
 	/**
+	 * Audit 10 (balance.clip_lead_end_bend): a leg whose knee starts where the pose has it and goes over to the pole's side with
+	 * the weight, as an arm's elbow does. For a placement that begins under a pose that is not the body's own (a clip's, whose
+	 * knee is turned out): taken to the pole's side at once, the thigh's target turned 23 degrees about the leg in one frame.
+	 */
+	bool bBendFromPose = false;
+	/**
 	 * An arm whose elbow's hinge is taken as its anatomical axis: before the placement the axis the reference pose bends it about,
 	 * carried by the upper arm; after it the axis across the plane the pole puts the elbow in (R3's catch). Without it the hinge is the
 	 * bend's own axis signed against a fallback carried by the least rotation of the upper arm, which turns over near half a turn.
@@ -213,6 +219,12 @@ public:
 		if (bAnatomicHinge) { AnatomicHinge.Add(EndMeshBoneIndex); } else { AnatomicHinge.Remove(EndMeshBoneIndex); }
 	}
 
+	/** Whether a leg's knee starts where the pose has it (FSandboxLimbTarget::bBendFromPose), for every target of that end from now on. */
+	void SetLimbBendFromPose(int32 EndMeshBoneIndex, bool bOn)
+	{
+		if (bOn) { BendFromPose.Add(EndMeshBoneIndex); } else { BendFromPose.Remove(EndMeshBoneIndex); }
+	}
+
 	/** The weight a limb target is going to (0 once let go), whatever its blend has reached. */
 	double GetLimbGoalWeight(int32 EndMeshBoneIndex) const;
 
@@ -285,6 +297,8 @@ private:
 	TMap<int32, TPair<FVector, FVector>> Bends;
 	/** Arms whose weight is eased a second time (a guard raised quickly); the others keep the limb's own ease. */
 	TSet<int32> EasedTwice;
+	/** Legs whose knee starts where the pose has it (FSandboxLimbTarget::bBendFromPose). */
+	TSet<int32> BendFromPose;
 	/** Arms whose elbow's hinge is its anatomical axis (FSandboxLimbTarget::bAnatomicHinge; R3's catch). */
 	TSet<int32> AnatomicHinge;
 	/** Legs placed about the knee's anatomical axis (SetLegAnatomicHinge). */

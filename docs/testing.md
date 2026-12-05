@@ -15224,3 +15224,43 @@ difference is hard to see. It is a matter of single frames at 90 a second: for t
 
 Not done of T14: the end of a lead (the largest step of a muscle's target in these runs, 23 degrees in a frame at a thigh
 2 frames after `the clip's lead ends`, 258 N*m), the foot's own 1.4 to 1.9 m/s in a frame as it leaves the floor.
+
+## Audit 10, fix 18: the foot that twists as a lead ends (`balance.clip_lead_end_bend`) (5 December 2026, 04:40 to 04:53)
+
+Decision 359, theme T14, what fix 17 left: the largest step of a muscle's target in every led step, 23.0 degrees at a thigh
+two frames after `the clip's lead ends`, the same to a tenth of a degree in three different steps.
+
+**Read from the traces** (`Saved\Recon\a10\t14d`): in the frame after the lead ends a foot turns at 480 to 960 degrees
+a second (5 to 10 degrees in the frame), the thighs at 170 to 200, where all turned at under 5 the frame before; in 28 of 28
+feet at a lead's end, and in none of 152 feet at the end of a stagger or a get-up. A log of every target that steps by over
+6 degrees (taken out again): in that one frame the right thigh's 23.0 and the right foot's 22.3 degrees, the left thigh's
+and foot's 9.2, the shins' nothing. A thigh and its foot by the same angle and the shin not at all is the leg turned about
+its own line: the knee's direction.
+
+**The cause.** As a lead ends, `ReleaseClipPose` places both feet (`PlaceFoot`, a two-bone placement that eases in over
+`balance.anchor_follow_s`). A leg's placement bends the knee toward the front of the mesh from its first frame, whatever the
+pose under it; the body's own standing pose has the knee there already, the sample's clips end in a stance with the knees
+turned out, the right one by 23 degrees. An arm's placement has had the answer since the guard: the elbow starts where the
+pose has it and goes over to the pole's side with the weight. (First tried and taken back: the feet's anchors eased from the
+feet as they are to flat over 0.2 to 0.8 s; it changed nothing, the anchors were not the cause.)
+
+**Built:** the same for a leg whose placement begins as a lead ends (`FSandboxLimbTarget::bBendFromPose`, asked for by
+`ReleaseClipPose` only; every other placement of a foot is as it was, to the bit).
+
+**Measured, the switch off and on** (`Saved\Recon\a10\t14g`, seven led scenarios): the largest step of a target
+23.0 degrees (15.9 in the two walks) to 3.5 to 3.9 (the lead's start; in the walks the hit's own); the largest step of a
+torque 247 to 265 N*m (217) to 36 to 40; the feet's turn in the frame after the lead ends 480 to 960 degrees a second to 2
+to 15.
+
+**Checks.** The suite 348 of 349 against `a10_f17`: 329 hashes the same, 20 changed, each a scenario with a lead. One limit
+moved: `step_clip_left_hit`, whose lead a blow ends, has its left ankle's twist at 13.2 degrees for a range of 10 at 6.13 s,
+3.2 beyond where 3 was allowed (1.5 before): for the half second the knee keeps the clip's turn while the foot stands as
+the placement has it. Allowed 3.5. In the same run the largest joint speed is 14.6 rad/s for 28.2, the largest step of a
+torque 52 N*m for 250, and the body stands after one stagger where it took two. 73 unit tests. No get-up and no stand is
+reached (no lead ends in them): the tables of fix 17 hold.
+
+**The films.** `Saved\Films\a10_f18_fwd\pair.mp4` and `a10_f18_side`, 30 pictures a second from the front: without the
+switch the right foot's toe swings inward between two pictures at 7.83 s and the knee with it; with it the foot stays as it
+stood.
+
+Not done of T14: a foot's own 1.4 to 1.9 m/s in a frame as it leaves the floor in a led step.

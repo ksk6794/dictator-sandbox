@@ -2429,10 +2429,12 @@ void USandboxBodyController::ReleaseClipPose()
 		// Decision 243's trial: the body stands where the clip led it: its feet placed where they are, and the assist's anchors planted
 		// there anew at the next tick (as after a step, FollowSupport), not left where the body stood before the clip.
 		ClipLead.bActive = false;
+		bPlacingAfterLead = true;
 		for (int32 Each = 0; Each < 2; ++Each)
 		{
 			PlaceFoot(Each, EPlacement::Planted, FlatFootPoint(Each), EFrame::Anchor, Tuning.Balance.AnchorFollowS);
 		}
+		bPlacingAfterLead = false;
 		// The anchors where the body stands now, as a body that stands after a stagger has them (EnterState).
 		if (IsUpright())
 		{
@@ -8527,6 +8529,8 @@ void USandboxBodyController::PlaceFoot(int32 Side, EPlacement Mode, const FVecto
 	FFootPlacement& Foot = Placement[Side];
 	if (Foot.Mode == EPlacement::None)
 	{
+		// Audit 10 (balance.clip_lead_end_bend): under a clip's pose, as a lead ends, the knee starts where that pose has it.
+		Animation->SetLimbBendFromPose(FootBoneIndex[Side], bPlacingAfterLead && Tuning.Balance.ClipLeadEndBend > 0.5);
 		// From the pose: the placement's weight eases in, in its frame from the start.
 		Animation->SetLimbTarget(FootBoneIndex[Side], Point, 1.0, BlendS);
 		Foot.FromFrame = Frame;

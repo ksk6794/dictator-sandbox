@@ -489,6 +489,11 @@ struct FSandboxBalanceTuning
 	 */
 	double ClipLeadCrossS = 0.0;
 	/**
+	 * Audit 10 (0 or 1): 1: as a lead ends and the legs go over to the feet's own placement, each knee starts where the clip's pose
+	 * has it and goes over to the placement's side with the placement's weight (FSandboxLimbTarget::bBendFromPose). 0: at once.
+	 */
+	double ClipLeadEndBend = 0.0;
+	/**
 	 * Decision 245: with clip_lead_feet_own, a foot the floor pushes with a fifth of the body's weight or more while the clip's foot moves
 	 * slower than this is held where it is too, before the clip sets its own down (by clip_lead_plant_mps): a foot that touched first was
 	 * pulled on along the floor under load toward the clip's, 10 to 25 cm. 0 off. m/s.

@@ -561,6 +561,7 @@ namespace
 		Visitor(FString(TEXT("balance.clip_lead_feet_own")), Tuning.Balance.ClipLeadFeetOwn);
 		Visitor(FString(TEXT("balance.clip_lead_start_blend_s")), Tuning.Balance.ClipLeadStartBlendS);
 		Visitor(FString(TEXT("balance.clip_lead_cross_s")), Tuning.Balance.ClipLeadCrossS);
+		Visitor(FString(TEXT("balance.clip_lead_end_bend")), Tuning.Balance.ClipLeadEndBend);
 		Visitor(FString(TEXT("balance.clip_lead_touch_mps")), Tuning.Balance.ClipLeadTouchMps);
 		Visitor(FString(TEXT("balance.clip_lead_trunk_upright")), Tuning.Balance.ClipLeadTrunkUpright);
 		Visitor(FString(TEXT("balance.clip_lead_assist_off")), Tuning.Balance.ClipLeadAssistOff);
@@ -1986,6 +1987,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipLeadFeetOwn, 1.0, TEXT("balance"), TEXT("clip_lead_feet_own"), OutError) ||
 		!CheckRange(Balance.ClipLeadStartBlendS, 2.0, TEXT("balance"), TEXT("clip_lead_start_blend_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadCrossS, 2.0, TEXT("balance"), TEXT("clip_lead_cross_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadEndBend, 1.0, TEXT("balance"), TEXT("clip_lead_end_bend"), OutError) ||
 		!CheckRange(Balance.ClipLeadTouchMps, 5.0, TEXT("balance"), TEXT("clip_lead_touch_mps"), OutError) ||
 		!CheckRange(Balance.ClipLeadTrunkUpright, 1.0, TEXT("balance"), TEXT("clip_lead_trunk_upright"), OutError) ||
 		!CheckRange(Balance.ClipLeadAssistOff, 1.0, TEXT("balance"), TEXT("clip_lead_assist_off"), OutError) ||

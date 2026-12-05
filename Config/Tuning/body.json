@@ -670,7 +670,8 @@
     "arm_dead_cm": 4,
     "arm_full_cm": 30,
     "arm_response_s": 0.12,
-    "clip_lead_cross_s": 0.25
+    "clip_lead_cross_s": 0.25,
+    "clip_lead_end_bend": 1
   },
   "reactions": {
     "flinch_weakening": 0.3,

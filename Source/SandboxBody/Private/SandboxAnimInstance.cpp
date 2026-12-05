@@ -136,7 +136,11 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 					}
 					Added.bAnatomicHinge = Instance->AnatomicHinge.Contains(Limb.Target.EndMeshBoneIndex);
 				}
-				else if (Instance->bLegAnatomicHinge)
+				else
+				{
+					Added.bBendFromPose = Instance->BendFromPose.Contains(Limb.Target.EndMeshBoneIndex);
+				}
+				if (!Instance->Bends.Contains(Limb.Target.EndMeshBoneIndex) && Instance->bLegAnatomicHinge)
 				{
 					// R4, the legs (balance.leg_anatomic_hinge): a leg's knee about its anatomical axis (PlaceLimbs).
 					Added.bAnatomicHinge = true;
@@ -252,7 +256,7 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 		{
 			Bend = (PoleWay - Along * (Along | PoleWay)).GetSafeNormal();
 		}
-		if (Limb.bArm && !Limb.bJointBlend)
+		if ((Limb.bArm && !Limb.bJointBlend) || (Limb.bBendFromPose && Limb.Weight < 1.0))
 		{
 			// The elbow starts where the pose has it and goes over to the pole's side with the weight: taken at once, the
 			// stance's elbow (back) was turned 22 degrees out about the arm in the first frame of a target. (A joint-blended arm's

@@ -2788,6 +2788,8 @@ private:
 	/** When the trunk was last held or pressed (life.hold_hand): the same hold goes on until it has been gone a moment. */
 	double HoldHandFeltS = -1.0e9;
 	void UpdateHurtLeg(double DeltaTime);
+	/** Audit 10 (balance.clip_lead_end_bend): whether the feet being placed are those of a lead that ends (ReleaseClipPose). */
+	bool bPlacingAfterLead = false;
 	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */
 	bool bBellyCurlPending = false;
 	double BellyCurlS = -1.0;

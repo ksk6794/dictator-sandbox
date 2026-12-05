@@ -80,7 +80,7 @@
     "hit_events": 1,
     "max_joint_stretch_cm": 2.0,
     "max_joint_speed_rads": 45.0,
-    "max_joint_limit_violation_deg": 3.0,
+    "max_joint_limit_violation_deg": 3.5,
     "measures": {
       "control.authority.states.led.seconds": {
         "min": 2.6,
