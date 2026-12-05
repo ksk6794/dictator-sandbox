@@ -32,6 +32,11 @@
   },
   "events": [
     {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune life.straddle_side_cm=75,life.straddle_fore_cm=58"
+    },
+    {
       "t": 3.0,
       "type": "impulse",
       "body": "spine_04",

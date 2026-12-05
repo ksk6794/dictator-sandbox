@@ -15896,3 +15896,41 @@ that lies on its back over onto its front and raise it by that clip. Today every
 2, the owner's decision 195, because the staged roll onto the front left the body on its side), and a body flat on its
 back does not roll at all (`getup.roll_side_deg` cannot be 0: the run does not start). That is a part of its own: a roll
 from the back over a side onto the front, in stages, and decision 195 turned round. Not built; put to the owner.
+
+## After audit 10: the bound on the feet taken out by the owner's word (5 December 2026, 12:52 to 13:19)
+
+Decision 376. The owner on the film of decision 370 (`Saved\Films\a10_o1_second_e`, the feet held to an ellipse): "a dance,
+very unnatural, will not do at all". Read: muscles, poses and the standing body.
+
+**What the film's run does, by its trace** (`Saved\Recon\a10\o7`, the pelvis and the feet every 0.1 s). Without the bound:
+the second blow comes at 3.5 s with the right foot 42 cm behind the left; the left foot steps 50 cm to the side and 20 cm
+forward, the feet stand 82 to 87 cm apart (65 across the body, 58 along it) and the pelvis sinks from 88 cm to 70. The
+body needs 0.7 s to come over the front foot before the rear one can leave the floor: a stance that wide cannot be closed
+sooner, whatever the follow does. With the bound: that step is cut to 20 cm and does not stop the body; the right foot
+steps at once, is kept to its side and lands 13 cm from its place, past the body's weight (the pelvis at 24 cm, the feet at
+30 and 50); the left foot crosses in front of it to hold the body, and seven more steps of 13 to 58 cm, toward every side
+in turn, undo the cross while the pelvis stays within 10 cm. That is the dance: steps in place that put right the landing
+of the step before. Over the 48 variants the bound cost 0.4 steps a run on average; the film's run is its worst, and the
+owner judges the film.
+
+**Done.** `life.straddle_side_cm` and `straddle_fore_cm` 0 in the files; the code stays, and `life_second_blow_gathers`
+sets 75 and 58 itself, so the built bound is still run. The follow's foot that has left the floor (`life.follow_lifted_s`
+0.05), the other half of decision 370, stays on: in the film's run the wide stance is closed by one step that lands at
+4.9 s and the body stands for good at 5.1 s, where it took three more steps and stood at 7.2 s (`Saved\Films\a10_o7_second\pair.mp4`: the follow off beside on). The wide stance itself is as before
+the audit. `legs_kick_knee_gives`: its feet end 2.9 cm from their stance's width in five runs of five with the follow alone
+(1.2 without it, 1.0 under the bound), the limit 2.2 to 3.5 cm.
+
+**Tried for a quicker close and left.** The follow's and the regrouping step's weight shift made stronger
+(`balance.follow_shift_gain_per_s` 3 and 4, `regroup_lead_gain` 2 and 3, `regroup_lead_max_cm` 40; `Saved\Sweeps\
+a10_o7_shift`): the feet stand wide for 0.98 to 1.06 s for 1.08 s. `balance.follow_wait_s` 0.02 for 0.1: another run
+altogether (the left foot follows before the second blow, and the blow then gets crossed steps 29 and 34 cm from their
+places; it fell with the stronger shift).
+
+**Checks** (`Saved\Checks\o7_c1`). The suite 353 of 354 against `a10_o5`: 28 hashes changed, the scenarios the bound
+reached. The push matrix passes (at 80 N*s 2 stood, 24 stepped, 14 fell, as before; 22 shuffles for 18), the knockdowns 8 of
+8, the stand on three seeds 149 of 150 (143 at the first attempt), the sweep table and the grab's 93 pulls pass. The
+scorecard: C7 3.9% for 1.4% (a foot's muscle at its cap in the kick at a thigh), the other rows the same.
+
+**What it leaves.** A body struck a second time while it recovers either lunges wide and low, or, with its steps cut,
+corrects in place. A person takes two or three steps that travel the way of the push. That is a stumble, which R4 has as
+its next step by recorded motion (decision 245) and which waits for the owner's word.
