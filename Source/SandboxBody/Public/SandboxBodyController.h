@@ -162,6 +162,14 @@ struct FSandboxBehaviourView
 	/** Audit 10 (life.hold_hand): how many times a hand came to what holds or presses the body, and for how long it was there. */
 	int32 HoldHands = 0;
 	double HoldHandS = 0.0;
+	/**
+	 * Audit 10 (life.hurt_leg): hits that hurt a leg, for how long the standing body kept its weight off it, how many times a
+	 * hand went to the struck thigh and for how long it was there.
+	 */
+	int32 HurtLegs = 0;
+	double HurtLegShiftS = 0.0;
+	int32 HurtLegPalms = 0;
+	double HurtLegPalmS = 0.0;
 	int32 CommandLooks = 0;
 	/** Audit 10 (life.vary): the answers drawn from the run's chance (0 without a seed), and the last one's factors. */
 	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
@@ -2742,6 +2750,21 @@ private:
 	FName HoldHandPressBone;
 	FVector HoldHandPressLocal = FVector::ZeroVector;
 	void UpdateHoldHand(double DeltaTime);
+	/**
+	 * Audit 10 (life.hurt_leg): the leg a hit hurt (-1 none) and when; the struck body, the place in its frame and the way out of
+	 * it (against the blow); the hand out to it (-1 none), until when, and whether this hit has had its try.
+	 */
+	int32 HurtLegSide = -1;
+	double HurtLegAtS = -1.0e9;
+	FName HurtLegBone;
+	FVector HurtLegLocal = FVector::ZeroVector;
+	FVector HurtLegOutLocal = FVector::ZeroVector;
+	int32 HurtLegPalmSide = -1;
+	double HurtLegPalmUntilS = -1.0;
+	bool bHurtLegPalmTried = false;
+	/** Whether this contact's sum has crossed life.hurt_leg_from_ns already (as bLookContactTold for the look). */
+	bool bHurtLegTold = false;
+	void UpdateHurtLeg(double DeltaTime);
 	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */
 	bool bBellyCurlPending = false;
 	double BellyCurlS = -1.0;

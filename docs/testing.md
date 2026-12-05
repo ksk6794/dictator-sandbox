@@ -15097,3 +15097,29 @@ still makes its regrouping step (`getup_back`, `getup_phase_crouch_hit`, `getup_
 get-up's), and five whose hand or command comes at a moment timed for a stage of the rise (`command_get_up_still`,
 `command_give_hand_risen_refused`, `command_give_hand_rising`, `getup_pull_arm_in_sit`, `getup_pull_arm_yield_sit`). None
 was re-timed. With the switch at 0 every hash is `a10_f14`'s.
+
+## Audit 10, fix 16: a kicked leg is a hurt one (`life.hurt_leg`) (5 December 2026, 03:45 to 04:04)
+
+Decision 356, theme T12, the reader of the steps: "the kicked leg is thrown a stride away and stood on at once: no hop, no
+hand, no limp; the shin and the calf kick are one picture".
+
+Built in three pieces, of which two stay. **The weight off the leg**: for 6 s after the hit the standing body leans 6 cm
+toward the other foot, by the lean of fix 3's idle shift. **A hand on a struck thigh**, by the palm's machinery, on the
+surface that faces the blow; the kick of `strike_kick_thigh` lands 71 cm from the shoulder and the arm is 50 cm to the wrist,
+so the place goes up the thigh until the hand reaches it (54 cm). **The spared knee bent by a pose** (thigh 10, knee 20
+degrees): taken out. Measured apart on `strike_kick_calf` (`Saved\Recon\a10\f16`, the assist's share of the body's
+weight after 6 s): 0.016 without the switch, 0.055 with a shift of 7 cm alone, 0.023 with 3 cm, 0.197 with the knee alone and
+0.208 with both: the pose lifts the foot and the feet's assist holds it down.
+
+**The film** (`Saved\Films\a10_f16_thigh\pair.mp4`, 76 N*s on the left thigh): the left hand is at the thigh from 3.7 s,
+through the last two steps, and stays at the hip's side with open fingers to 6.7 s, never in contact by the run's measure
+(`palm_contact_most_s` 0); from 5 s the trunk stands visibly toward the right foot. `a10_f16_calf` (57 N*s on the calf): the
+lean alone, small.
+
+**Checks.** The suite 348 of 349 against `a10_f14`: 337 hashes the same, 11 changed (each a blow on a leg: the six
+`legs_k*`, `legs_thigh_front_60_follows`, `push_thigh_200_stumbles`, `strike_kick_calf`, `strike_kick_thigh`,
+`strike_punch_leg`), new scenario `life_hurt_leg`; in those eleven the assist's mean share of the weight goes from 0.010
+to 0.025 up to 0.034 to 0.054. With the switch at 0 every hash is `a10_f14`'s. Under `a10_f16`: the push matrix passes;
+the sweep table fails on the one limit it failed on before the night (`kick_28_back_40`). The hit is counted by a crossing of
+its own of the contact's sum, as the look's is (the independent reading of the night's diff, `docs/recon/audit10/diff_read.md`,
+found the rise's stop judged only in the frame a hit is told).

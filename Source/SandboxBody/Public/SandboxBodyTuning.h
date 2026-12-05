@@ -2082,6 +2082,18 @@ struct FSandboxLifeTuning
 	double HoldHand = 0.0;
 	double HoldHandDelayS = 0.0;
 	double HoldHandS = 0.0;
+	/**
+	 * A kicked leg is a hurt one (theme "a kicked leg is a pushed limb": thrown a stride away and stood on at once, no hand, no
+	 * favouring). hurt_leg 1: after a hit of hurt_leg_from_ns or more on a leg of a body on its feet, for hurt_leg_s: standing, the
+	 * weight goes hurt_leg_cm toward the other foot (the idle shift's lean, life.idle_shift_in_s), and after hurt_leg_palm_delay_s
+	 * the hand of that side is laid on a struck thigh within its reach for hurt_leg_palm_s (0: no hand), by the palm's machinery.
+	 */
+	double HurtLeg = 0.0;
+	double HurtLegFromNs = 0.0;
+	double HurtLegS = 0.0;
+	double HurtLegCm = 0.0;
+	double HurtLegPalmDelayS = 0.0;
+	double HurtLegPalmS = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
 	/**

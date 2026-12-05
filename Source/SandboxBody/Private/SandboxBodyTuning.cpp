@@ -218,6 +218,12 @@ namespace
 		Visitor(FString(TEXT("life.hold_hand")), Tuning.Life.HoldHand);
 		Visitor(FString(TEXT("life.hold_hand_delay_s")), Tuning.Life.HoldHandDelayS);
 		Visitor(FString(TEXT("life.hold_hand_s")), Tuning.Life.HoldHandS);
+		Visitor(FString(TEXT("life.hurt_leg")), Tuning.Life.HurtLeg);
+		Visitor(FString(TEXT("life.hurt_leg_from_ns")), Tuning.Life.HurtLegFromNs);
+		Visitor(FString(TEXT("life.hurt_leg_s")), Tuning.Life.HurtLegS);
+		Visitor(FString(TEXT("life.hurt_leg_cm")), Tuning.Life.HurtLegCm);
+		Visitor(FString(TEXT("life.hurt_leg_palm_delay_s")), Tuning.Life.HurtLegPalmDelayS);
+		Visitor(FString(TEXT("life.hurt_leg_palm_s")), Tuning.Life.HurtLegPalmS);
 		Visitor(FString(TEXT("life.press_look")), Tuning.Life.PressLook);
 		Visitor(FString(TEXT("life.press_look_from_n")), Tuning.Life.PressLookFromN);
 		Visitor(FString(TEXT("life.command_look")), Tuning.Life.CommandLook);
@@ -1497,6 +1503,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Life.RisePace > 0.5 && Life.RisePaceMin < 0.15)
 	{
 		OutError = TEXT("life.rise_pace needs rise_pace_min of 0.15 or more");
+		return false;
+	}
+	if (!CheckRange(Life.HurtLeg, 1.0, TEXT("life"), TEXT("hurt_leg"), OutError) || !CheckRange(Life.HurtLegFromNs, 1000.0, TEXT("life"), TEXT("hurt_leg_from_ns"), OutError) ||
+		!CheckRange(Life.HurtLegS, 60.0, TEXT("life"), TEXT("hurt_leg_s"), OutError) || !CheckRange(Life.HurtLegCm, 10.0, TEXT("life"), TEXT("hurt_leg_cm"), OutError) ||
+		!CheckRange(Life.HurtLegPalmDelayS, 10.0, TEXT("life"), TEXT("hurt_leg_palm_delay_s"), OutError) || !CheckRange(Life.HurtLegPalmS, 30.0, TEXT("life"), TEXT("hurt_leg_palm_s"), OutError))
+	{
 		return false;
 	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))

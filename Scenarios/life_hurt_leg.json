@@ -1,0 +1,85 @@
+{
+  "name": "life_hurt_leg",
+  "tier": "smoke",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {"binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding", "materials": ["/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair", "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"]},
+      {"binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding", "materials": ["/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"]}
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh", "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "camera": {
+    "location_cm": [
+      330,
+      200,
+      110
+    ],
+    "look_at_cm": [
+      0,
+      0,
+      70
+    ]
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "foot_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            10,
+            100,
+            30
+          ]
+        },
+        {
+          "t": 0.1325,
+          "location_cm": [
+            10.0,
+            1.73,
+            69.75
+          ]
+        },
+        {
+          "t": 0.5325,
+          "location_cm": [
+            10,
+            100,
+            30
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "min_effector_impact_speed_mps": 7.5,
+    "min_effector_impulse_ns": 40,
+    "max_joint_stretch_cm": 2.0,
+    "max_joint_speed_rads": 30,
+    "max_effector_penetration_cm": 1,
+    "min_struck_displacement_cm": 28,
+    "hit_events": 1,
+    "double_overs": 0,
+    "measures": {
+      "control.behaviour.hurt_legs": {"min": 1, "max": 1},
+      "control.behaviour.hurt_leg_palms": {"min": 1, "max": 1},
+      "control.behaviour.hurt_leg_palm_s": {"min": 2.0},
+      "control.behaviour.hurt_leg_shift_s": {"min": 2.0}
+    }
+  }
+}

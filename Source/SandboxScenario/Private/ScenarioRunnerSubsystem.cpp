@@ -3470,6 +3470,10 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("hold_looks"), Behaviour.HoldLooks);
 			BehaviourJson->SetNumberField(TEXT("press_looks"), Behaviour.PressLooks);
 			BehaviourJson->SetNumberField(TEXT("hold_hands"), Behaviour.HoldHands);
+			BehaviourJson->SetNumberField(TEXT("hurt_legs"), Behaviour.HurtLegs);
+			BehaviourJson->SetNumberField(TEXT("hurt_leg_shift_s"), Behaviour.HurtLegShiftS);
+			BehaviourJson->SetNumberField(TEXT("hurt_leg_palms"), Behaviour.HurtLegPalms);
+			BehaviourJson->SetNumberField(TEXT("hurt_leg_palm_s"), Behaviour.HurtLegPalmS);
 			BehaviourJson->SetNumberField(TEXT("hold_hand_s"), Behaviour.HoldHandS);
 			BehaviourJson->SetNumberField(TEXT("command_looks"), Behaviour.CommandLooks);
 			BehaviourJson->SetNumberField(TEXT("cover_tire_max"), Behaviour.CoverTireMax);

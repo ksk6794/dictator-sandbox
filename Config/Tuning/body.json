@@ -312,7 +312,13 @@
     "rise_pace": 0,
     "rise_pace_rise_mps": 0.2,
     "rise_pace_foot_mps": 0.35,
-    "rise_pace_min": 0.3
+    "rise_pace_min": 0.3,
+    "hurt_leg": 1,
+    "hurt_leg_from_ns": 25,
+    "hurt_leg_s": 6,
+    "hurt_leg_cm": 6,
+    "hurt_leg_palm_delay_s": 0.4,
+    "hurt_leg_palm_s": 3
   },
   "fall": {
     "aim": 0,
