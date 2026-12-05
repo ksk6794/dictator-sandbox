@@ -97,14 +97,26 @@ void FSandboxCarry::SetTarget(int32 Index, const FTransform& World, double Delta
 	Next.SetScale3D(FVector::OneVector);
 	if (Body.bHasTarget && Body.bHasVelocity && DeltaTime > 0.0)
 	{
-		Body.VelocityCmS = (Next.GetLocation() - Body.Target.GetLocation()) / DeltaTime;
+		const FVector Velocity = (Next.GetLocation() - Body.Target.GetLocation()) / DeltaTime;
 		const FQuat Turn = (Next.GetRotation() * Body.Target.GetRotation().Inverse()).GetShortestArcWith(FQuat::Identity);
-		Body.AngularVelocityRadS = Turn.ToRotationVector() / DeltaTime;
+		const FVector Spin = Turn.ToRotationVector() / DeltaTime;
+		const bool bStep = !Body.bStepped && StepCmS > 0.0 && (Velocity - Body.VelocityCmS).Size() > StepCmS;
+		Body.bStepped = bStep;
+		if (bStep)
+		{
+			++Steps;
+		}
+		else
+		{
+			Body.VelocityCmS = Velocity;
+			Body.AngularVelocityRadS = Spin;
+		}
 	}
 	else
 	{
 		Body.VelocityCmS = FVector::ZeroVector;
 		Body.AngularVelocityRadS = FVector::ZeroVector;
+		Body.bStepped = false;
 	}
 	Body.Target = Next;
 	Body.bHasTarget = true;
@@ -116,6 +128,7 @@ void FSandboxCarry::ForgetTargets()
 	for (FBody& Body : Bodies)
 	{
 		Body.bHasVelocity = false;
+		Body.bStepped = false;
 		Body.VelocityCmS = FVector::ZeroVector;
 		Body.AngularVelocityRadS = FVector::ZeroVector;
 	}

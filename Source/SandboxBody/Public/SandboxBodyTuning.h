@@ -484,6 +484,11 @@ struct FSandboxBalanceTuning
 	 */
 	double ClipLeadStartBlendS = 0.0;
 	/**
+	 * Audit 10: over this time from the first tick of a lead that goes on from another clip the carry's targets cross from where
+	 * the clip before had each body, moved on as it went, to where the new clip has it. 0 at once. Seconds.
+	 */
+	double ClipLeadCrossS = 0.0;
+	/**
 	 * Decision 245: with clip_lead_feet_own, a foot the floor pushes with a fifth of the body's weight or more while the clip's foot moves
 	 * slower than this is held where it is too, before the clip sets its own down (by clip_lead_plant_mps): a foot that touched first was
 	 * pulled on along the floor under load toward the clip's, 10 to 25 cm. 0 off. m/s.
@@ -2293,6 +2298,11 @@ struct FSandboxGetUpTuning
 	double CarryNPerMPerKg = 0.0;
 	double CarryNmPerRadPerKg = 0.0;
 	double CarryDampingS = 0.0;
+	/**
+	 * Audit 10: a carry's target whose velocity changes by more than this in one tick has stepped, and for that tick its velocity
+	 * before is kept (the damping toward a velocity made across a step is a blow). m/s; 0: none.
+	 */
+	double CarryStepMps = 0.0;
 	double CarryMaxWeights = 0.0;
 	double CarryMaxUpWeights = 0.0;
 	double CarryMaxNmPerKg = 0.0;

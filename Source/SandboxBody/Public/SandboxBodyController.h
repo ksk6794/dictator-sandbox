@@ -206,6 +206,8 @@ struct FSandboxBehaviourView
 	double ArmSwingS = 0.0;
 	/** Audit 10 (life.fall_step): how many falls threw a leg out. */
 	int32 FallSteps = 0;
+	/** Audit 10 (getup.carry_step_mps): how many times a carry's target stepped and its velocity was kept for a tick. */
+	int32 CarrySteps = 0;
 	/**
 	 * L3 (decision 137): whether palms hold a place of a body that lies now (the face after a knockdown or a fall, the palms over a cover),
 	 * as they are laid or let go: the rest after a fall is then judged by the trunk and the legs.
@@ -1834,6 +1836,12 @@ private:
 		bool bPlanted[2] = { false, false };
 		bool bPlantsSeen = false;
 		bool bContinued = false;
+		/**
+		 * Audit 10 (balance.clip_lead_cross_s): for a lead that goes on from another, how far the clip before had each of the carry's
+		 * bodies from where this one has it at the handover (place and turn, by the carry's index), and when that was (-1: not read).
+		 */
+		TMap<int32, FTransform> CrossOff;
+		double CrossFromS = -1.0;
 		/** Decision 274 (balance.clip_lead_finish): the foot whose step the lead finishes after a hit, and until when at most; INDEX_NONE: none. */
 		int32 FinishSide = INDEX_NONE;
 		double FinishUntilS = -1.0;

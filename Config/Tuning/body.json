@@ -669,7 +669,8 @@
     "regroup_shift_max_s": 2,
     "arm_dead_cm": 4,
     "arm_full_cm": 30,
-    "arm_response_s": 0.12
+    "arm_response_s": 0.12,
+    "clip_lead_cross_s": 0.25
   },
   "reactions": {
     "flinch_weakening": 0.3,
@@ -843,7 +844,8 @@
     "arm_reach_cm": 14.1,
     "arm_pull_scale": 1.5,
     "arm_pull_in_cm": 32.9,
-    "arm_follow_s": 0.15
+    "arm_follow_s": 0.15,
+    "carry_step_mps": 1.5
   },
   "motion": {
     "library": "Specs/motion_library.json",

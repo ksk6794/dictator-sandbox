@@ -15173,3 +15173,54 @@ then rises the same way and stands a second later. From the film's distance the 
 
 Also found by the reader, in the journal and not in the code: fix 11 left five changed hashes "not looked into"; its likely
 cause, a look made by a rising body for a hit under the stop's threshold, was not verified either.
+
+## Audit 10, fix 17: the jerk at the changes of a led clip (`balance.clip_lead_cross_s`, `getup.carry_step_mps`) (5 December 2026, 04:23 to 04:39)
+
+Decision 358, theme T14. No reader saw a snap at ten pictures a second; the scan of the suite's series had found a joint's
+speed stepping at the end of every led step. Read frame by frame from a trace of `step_clip_fwd_right_left`
+(`Saved\Recon\a10\t14`): at 3.644 s, one frame after the walk's start hands over to its stop, the right hand goes from
+2.28 to 6.30 m/s and is at 4.64 the frame after, the right foot from 0.23 to 3.65 and back to 0.62 m/s (4 cm along the floor
+in a frame), the forearms and the calves alike. Nothing touches the body.
+
+**The cause.** The pose crosses from one clip to the next (`poses.blend_s`); the carry's targets do not: each body's target
+is where the new clip has it from the handover's tick, centimetres from where the clip before had it. The carry damps toward
+its target's velocity, the target's difference over a frame (`FSandboxCarry::SetTarget`; its own comment says a velocity made
+across a jump of the target would be a blow, and it is forgotten where the get-up knows of a jump). A step of 5 cm is 4.5 m/s
+for one frame.
+
+**Built, two things.** `balance.clip_lead_cross_s`: at a handover the difference between where the clip before would have
+had each body this tick and where the new one has it is kept and let go over that time, eased. `getup.carry_step_mps`: in the
+carry itself, a target whose velocity changes by more than the value in one tick keeps its velocity before for that tick; the
+other steps are of that kind (a foot's hold begun or let go, a clip that goes on at its pace after it waited for a foot to
+unload). Each alone, on six led steps (`Saved\Recon\a10\t14`, `t14c`): the cross takes the handover's frames away (25
+to 4 frames over 1.5 m/s in `step_clip_fwd_right_left`, at 0.15, 0.25 and 0.4 s alike), the guard the rest (4 to 0). A limit
+on the turn's speed was built beside it and never came on at 15 rad/s: taken out.
+
+**Measured, both off and both on** (`t14d`; the frames in which some body's speed changes by more than 1.5 m/s, and the
+largest change):
+
+| Scenario | Frames, off | Frames, on | Largest, off | Largest, on |
+| --- | --- | --- | --- | --- |
+| `step_clip_fwd_right_left` | 25 | 0 | 5.01 | 1.41 |
+| `step_clip_left_right` | 18 | 1 | 4.89 | 1.70 |
+| `step_clip_right_left` | 17 | 1 | 4.89 | 1.70 |
+| `step_clip_fwd_left_left` | 9 | 1 | 2.18 | 1.94 |
+| `step_clip_back_left_right` | 7 | 1 | 2.07 | 1.61 |
+| `step_clip_back_right` | 5 | 0 | 2.16 | 1.47 |
+| `walk_hit_chest` (with its hit) | 10 | 8 | 2.89 | 2.84 |
+| `walk_slow_slap` (with its slap) | 7 | 2 | 2.92 | 1.76 |
+
+The head's largest acceleration in the six steps: 56, 56, 53, 53, 42 and 25 m/s2 to 12, 22, 55, 55, 29 and 23 (the side
+steps' is the landing's).
+
+**Checks.** The suite 348 of 349 against `a10_r`: 328 hashes the same, 21 changed: the twenty scenarios with a chained clip
+or a lead, and `getup_table_palms_stands` (20 targets stepped in a get-up at the table; it passes as before). 73 unit
+tests. Under `a10_f17`: the stand on three seeds 148 of 150 with 145 at the first attempt, as before; the knockdowns 8 of 8.
+In a get-up on the bare floor no target steps (`command_get_up_still`, `getup_held`, `hit_chest_200_falls`: 0).
+
+**The films.** `Saved\Films\a10_f17_fwd\pair.mp4` and `a10_f17_side` at 30 pictures a second, both off beside both on: in
+the side step the elbows flick out for two pictures at 4.30 s without them and do not with them; in the forward step the
+difference is hard to see. It is a matter of single frames at 90 a second: for the headset, which the night did not run.
+
+Not done of T14: the end of a lead (the largest step of a muscle's target in these runs, 23 degrees in a frame at a thigh
+2 frames after `the clip's lead ends`, 258 N*m), the foot's own 1.4 to 1.9 m/s in a frame as it leaves the floor.

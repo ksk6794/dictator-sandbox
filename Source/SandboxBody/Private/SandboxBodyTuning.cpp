@@ -560,6 +560,7 @@ namespace
 		Visitor(FString(TEXT("balance.clip_lead_foot_ik_blend_s")), Tuning.Balance.ClipLeadFootIkBlendS);
 		Visitor(FString(TEXT("balance.clip_lead_feet_own")), Tuning.Balance.ClipLeadFeetOwn);
 		Visitor(FString(TEXT("balance.clip_lead_start_blend_s")), Tuning.Balance.ClipLeadStartBlendS);
+		Visitor(FString(TEXT("balance.clip_lead_cross_s")), Tuning.Balance.ClipLeadCrossS);
 		Visitor(FString(TEXT("balance.clip_lead_touch_mps")), Tuning.Balance.ClipLeadTouchMps);
 		Visitor(FString(TEXT("balance.clip_lead_trunk_upright")), Tuning.Balance.ClipLeadTrunkUpright);
 		Visitor(FString(TEXT("balance.clip_lead_assist_off")), Tuning.Balance.ClipLeadAssistOff);
@@ -785,6 +786,7 @@ namespace
 		Visitor(FString(TEXT("getup.carry_n_per_m_per_kg")), Tuning.GetUp.CarryNPerMPerKg);
 		Visitor(FString(TEXT("getup.carry_nm_per_rad_per_kg")), Tuning.GetUp.CarryNmPerRadPerKg);
 		Visitor(FString(TEXT("getup.carry_damping_s")), Tuning.GetUp.CarryDampingS);
+		Visitor(FString(TEXT("getup.carry_step_mps")), Tuning.GetUp.CarryStepMps);
 		Visitor(FString(TEXT("getup.carry_max_weights")), Tuning.GetUp.CarryMaxWeights);
 		Visitor(FString(TEXT("getup.carry_max_up_weights")), Tuning.GetUp.CarryMaxUpWeights);
 		Visitor(FString(TEXT("getup.carry_max_nm_per_kg")), Tuning.GetUp.CarryMaxNmPerKg);
@@ -1673,6 +1675,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.CarryNPerMPerKg, 10000.0, TEXT("getup"), TEXT("carry_n_per_m_per_kg"), OutError) ||
 		!CheckRange(GetUp.CarryNmPerRadPerKg, 1000.0, TEXT("getup"), TEXT("carry_nm_per_rad_per_kg"), OutError) ||
 		!CheckRange(GetUp.CarryDampingS, 5.0, TEXT("getup"), TEXT("carry_damping_s"), OutError) ||
+		!CheckRange(GetUp.CarryStepMps, 100.0, TEXT("getup"), TEXT("carry_step_mps"), OutError) ||
 		!CheckRange(GetUp.CarryMaxWeights, 100.0, TEXT("getup"), TEXT("carry_max_weights"), OutError) ||
 		!CheckRange(GetUp.CarryMaxUpWeights, 100.0, TEXT("getup"), TEXT("carry_max_up_weights"), OutError) ||
 		!CheckRange(GetUp.CarryMaxNmPerKg, 1000.0, TEXT("getup"), TEXT("carry_max_nm_per_kg"), OutError) ||
@@ -1982,6 +1985,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipLeadFootIkBlendS, 1.0, TEXT("balance"), TEXT("clip_lead_foot_ik_blend_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadFeetOwn, 1.0, TEXT("balance"), TEXT("clip_lead_feet_own"), OutError) ||
 		!CheckRange(Balance.ClipLeadStartBlendS, 2.0, TEXT("balance"), TEXT("clip_lead_start_blend_s"), OutError) ||
+		!CheckRange(Balance.ClipLeadCrossS, 2.0, TEXT("balance"), TEXT("clip_lead_cross_s"), OutError) ||
 		!CheckRange(Balance.ClipLeadTouchMps, 5.0, TEXT("balance"), TEXT("clip_lead_touch_mps"), OutError) ||
 		!CheckRange(Balance.ClipLeadTrunkUpright, 1.0, TEXT("balance"), TEXT("clip_lead_trunk_upright"), OutError) ||
 		!CheckRange(Balance.ClipLeadAssistOff, 1.0, TEXT("balance"), TEXT("clip_lead_assist_off"), OutError) ||

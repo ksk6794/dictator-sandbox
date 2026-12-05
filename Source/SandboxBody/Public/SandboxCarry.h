@@ -53,6 +53,20 @@ public:
 
 	int32 Num() const { return Bodies.Num(); }
 	FName BoneAt(int32 Index) const { return Bodies[Index].Bone; }
+	/**
+	 * Where a body's target is to be this tick if it goes on as it went (its last target moved on by its velocity over DeltaTime;
+	 * its turn as it is). False if it has had no target since ForgetTargets.
+	 */
+	bool TargetOnward(int32 Index, double DeltaTime, FTransform& OutWorld) const
+	{
+		const FBody& Body = Bodies[Index];
+		if (!Body.bHasTarget || !Body.bHasVelocity)
+		{
+			return false;
+		}
+		OutWorld = FTransform(Body.Target.GetRotation(), Body.Target.GetLocation() + Body.VelocityCmS * DeltaTime);
+		return true;
+	}
 	/** The index of a bone's body, INDEX_NONE if it has none. */
 	int32 IndexOf(FName Bone) const { return Bodies.IndexOfByPredicate([Bone](const FBody& Body) { return Body.Bone == Bone; }); }
 	/** For each body the index of the body it hangs from (the nearest ancestor bone with a body), INDEX_NONE for the root (the pelvis). */
@@ -73,6 +87,14 @@ public:
 	 * across a jump of the target would be a blow).
 	 */
 	void SetTarget(int32 Index, const FTransform& World, double DeltaTime);
+	/**
+	 * Audit 10 (getup.carry_step_mps): a target whose velocity changes by more than this from one tick to the
+	 * next has stepped (a foot's hold begun or let go, a clip that goes on after a wait): for that one tick the velocity before
+	 * is kept, and the next tick's is taken whatever it is. 0: every difference is a velocity, as before.
+	 */
+	void SetStepLimit(double InCmS) { StepCmS = InCmS; }
+	/** How many targets have stepped so since Create. */
+	int32 GetSteps() const { return Steps; }
 	/** The next targets are first ones: no velocity is made from the ones before. Bodies keep their targets. */
 	void ForgetTargets();
 
@@ -97,6 +119,8 @@ public:
 	FString Describe(const FSandboxCarrySettings& Settings, double Share, int32 Count) const;
 
 private:
+	double StepCmS = 0.0;
+	int32 Steps = 0;
 	struct FBody
 	{
 		FName Bone;
@@ -107,6 +131,8 @@ private:
 		FVector AngularVelocityRadS = FVector::ZeroVector;
 		bool bHasTarget = false;
 		bool bHasVelocity = false;
+		/** Whether the tick before kept its velocity for a step of the target. */
+		bool bStepped = false;
 		/** What a hold left of this body's springs in the last Apply. */
 		double BodyShare = 1.0;
 		/**

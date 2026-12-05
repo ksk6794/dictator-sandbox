@@ -7472,6 +7472,9 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			bLed = false;
 		}
 	}
+	// Audit 10 (getup.carry_step_mps): what counts as a step of a target, and how many there were.
+	Carry.SetStepLimit(Tuning.GetUp.CarryStepMps * 100.0);
+	BehaviourView.CarrySteps = Carry.GetSteps();
 	if (State == ESandboxBodyState::GetUp)
 	{
 		CountLed(bLed);
@@ -7673,8 +7676,33 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 						Goal.AddToTranslation(ClipLead.ShiftCm);
 					}
 				}
+				// Audit 10 (balance.clip_lead_cross_s): a lead that goes on from another clip crosses from where the clip before had
+				// each body, moved on as it went, to where this clip has it. (At once, the targets of the hands and the feet stepped
+				// by centimetres in the handover's frame, and the carry's damping toward its target's velocity, which is that step
+				// over a frame, struck every body: a hand from 2.3 to 6.3 m/s in one frame and back, a foot 4 cm along the floor.)
+				if (Tuning.Balance.ClipLeadCrossS > 0.0 && ClipLead.bContinued)
+				{
+					if (ClipLead.CrossFromS < 0.0)
+					{
+						FTransform Onward;
+						if (Carry.TargetOnward(Index, DeltaTime, Onward))
+						{
+							ClipLead.CrossOff.Add(Index, FTransform((Onward.GetRotation() * Goal.GetRotation().Inverse()).GetShortestArcWith(FQuat::Identity),
+								Onward.GetLocation() - Goal.GetLocation()));
+						}
+					}
+					const double Left = ClipLead.CrossFromS < 0.0 ? 1.0 : 1.0 - FMath::SmoothStep(0.0, 1.0, (ElapsedS - ClipLead.CrossFromS) / Tuning.Balance.ClipLeadCrossS);
+					if (const FTransform* Off = Left > 0.0 ? ClipLead.CrossOff.Find(Index) : nullptr)
+					{
+						Goal = FTransform((FQuat::Slerp(FQuat::Identity, Off->GetRotation(), Left) * Goal.GetRotation()).GetNormalized(), Goal.GetLocation() + Off->GetLocation() * Left);
+					}
+				}
 				Carry.SetTarget(Index, Goal, DeltaTime);
 			}
+		}
+		if (ClipLead.bContinued && ClipLead.CrossFromS < 0.0)
+		{
+			ClipLead.CrossFromS = ElapsedS;
 		}
 		// Up over poses.blend_s to the lead's share.
 		const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
