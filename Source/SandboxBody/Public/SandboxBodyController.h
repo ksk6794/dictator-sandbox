@@ -1604,6 +1604,9 @@ private:
 		 */
 		int32 TurnStage = INDEX_NONE;
 		double TurnStageAtS = 0.0;
+		/** Decision 387: when the hand that comes over was laid on the floor (-1: not yet); the turn ended with the front looking down. */
+		double TurnPalmAtS = -1.0;
+		bool bTurnedOver = false;
 		/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */
 		bool bLowering = false;
 		double LowerToS = 0.0;
@@ -2652,6 +2655,11 @@ private:
 	/** The wrist's range, read once a hand; and a released palm's two ways in the chest's frame, turned with it while its weight goes. */
 	FSandboxJointLimits PalmWristLimits[2];
 	bool bPalmAimCarried[2] = { false, false };
+	/** Decision 387 (getup.turn_palm): the hands a turn onto the front has laid on the floor as supports, and where their wrists are held. */
+	bool bTurnPalm[2] = { false, false };
+	FVector TurnPalmCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	/** When the clip that follows the turn lets those hands go (getup.turn_palm_hold_s after it began). */
+	double TurnPalmReleaseAtS = 0.0;
 	FVector PalmAimAlongChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	FVector PalmAimPalmChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	/** What a face hold by the palm took at the hit: which hand (-1 none), the place on the head and the way out of it, in the head's frame, and whether from behind. */
@@ -2855,6 +2863,13 @@ private:
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
+	/**
+	 * Decision 387 (getup.turn_palm): a turn onto the front lays the hand of the side that comes over on the floor as a support, the palm
+	 * down and the elbow up, where its shoulder will come down as the body goes over. ReleaseTurnPalms lets it go, getup.turn_palm_hold_s
+	 * into the clip that follows or as the get-up ends.
+	 */
+	void PlaceTurnPalm(int32 Side);
+	void ReleaseTurnPalms();
 	void UpdatePerception(double DeltaTime);
 	bool bFallAiming = false;
 	FVector2D FallWayNow = FVector2D::ZeroVector;

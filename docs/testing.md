@@ -16088,3 +16088,47 @@ files.
 With it and `getup.turn_front=1`: the stand on three seeds 148 of 150 end standing, 143 at the first attempt (`t384_s2`);
 laid on its back the body stands 8.2 s after its first move as before. `getup_turn_back_front` passes. The switch is 0:
 nothing else moved.
+
+## The turn onto the front: the hand as a support (`getup.turn_palm`, the owner's second word on `d384_back`) (5 December 2026, 15:35 to 16:23)
+
+Decision 387. The owner on the film as decision 386 made it: the far arm (the left in the film) "must be used as a support at
+once"; it was hidden under the body with the elbow twisted and touched the floor for a quarter of a second at the end. Read:
+falls and the get-up; muscles, poses and the standing body.
+
+**What the film showed.** The settled pose drew both hands to the shoulders by the joints' angles alone, on a body that had
+not yet come down: the far hand went under the chest. An angle cannot keep a hand on a place of the floor while the trunk
+turns over it; a placement can.
+
+**Built.** `PlaceTurnPalm`: the far hand placed on a point of the floor (the animation instance's two-bone placement with
+the hand's aim, as the get-up's palms on a tabletop, decision 202), found once from the shoulder that lies, the way the
+front looks and the shoulders' width; the point does not move afterwards. Tried in order, each on film:
+
+- Laid as the going over begins (the body on its side, the point 71 cm from the shoulder, out of reach across the body):
+  the stretched arm meets the floor before the body is over and holds it on its side; after 2 s the body is 51 degrees
+  from level with its front up and gets up by the clip from the back.
+- Laid once the front looks down: the body comes over onto the hand and stays propped on it, the hips 64 to 75 degrees from
+  level. The matcher, free to choose, took the clip from the back for it (0.47 s in, cost 112 cm). So a body the turn left
+  with its front down may be given only a clip from the front, and the turn is over 0.2 s after the hand has come in: the
+  clip from the front begins 0.8 s into itself, at the propped body, and the body stands 5.5 s after its first move.
+- The hand let go as the clip began left the floor at once; held for the first 0.8 s of the clip it stays through the push
+  off the floor (4.6 to 5.7 s of the film), and the near hand comes down beside it by the clip.
+- A settled stage after the prop (0.5 s: a leg flung up, then the clip from its beginning, 7.6 s; 1.0 s: the body lies flat
+  with both palms by the shoulders, then rises, 6.6 s): slower, with a pause, and no better to look at. Not used: a body a
+  hand was laid for does not settle.
+- A body that begins on its side (`getup_roll_left_back`) comes to "front down" slowly, and the hand laid at that moment
+  pushed it back onto its back. With the hips 80 degrees from level or less it goes over (stands 4.7 s after its first
+  move for 6.9 s today); at 70 and 55 the body was flat before the prop's time and the settled pose under the laid hand
+  turned it back (two of four runs). So 80, and the settled stage is left to a body for which no hand could be laid.
+
+**The film** (`Saved\Films\d384_back\pair.mp4`, today's body beside the turn): the far arm swings over at 4.4 s, lands
+stretched at 4.6 s, the trunk turns over it, both hands push at 5.3 to 5.5 s and it leaves the floor at 5.7 s. Still there:
+the leg that swings wide in the air at 5.7 to 6.0 s is the clip's own step (the film `a10_o14_front` has it, seen from the
+side). On the side-lying body's film (`d384_side`, not yet shown) the far hand passes by the face on its way over (3.2 to
+3.5 s), which may read as the hand at the head again: open.
+
+**Checks.** With `getup.turn_front=1` (`checks_d387_on`): the stand on three seeds 148 of 150, 144 at the first attempt,
+1.09 attempts a fall, the assist's share 0.78; the knockdowns 8 of 8; the scorecard's C21 5.6 s in the median of 4 (5.6 to
+5.6; 5.6 to 8.2 before the hand), C2 0.70 of body weight (0.68); the suite 335 of 355: besides the one that fails on purpose,
+19 timed to the rise from the back (31 before the hand; `getup_turn_back_front` among them until its limit on the hips' line
+at the turn's end went from 30 to 80 degrees: the body rises from the prop). With the files (the switch 0): 354 of 355, 73
+unit tests, 354 hashes those of `d385_turn`, the turn's scenario changed. Baseline `d387_palm`.

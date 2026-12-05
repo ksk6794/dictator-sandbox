@@ -2577,6 +2577,24 @@ struct FSandboxGetUpTuning
 	 * Needs getup.roll. 0: no turn. 0 or 1, s, s, s, s, s, degrees.
 	 */
 	double TurnFront = 0.0;
+	/**
+	 * Decision 387 (the owner's word on the turn's film: the far hand is to be a support at once): 1: as the body goes over, the hand
+	 * of the side that comes over is laid on the floor where its shoulder will come down, TurnPalmOutCm out from it and TurnPalmBackCm
+	 * toward the feet, the palm down and the elbow up, over TurnPalmBlendS, and stays there; propped on it, the body does not settle:
+	 * its clip, one from the front, begins TurnPalmPropS later, and the hand is let go over TurnPalmReleaseS, TurnPalmHoldS into the
+	 * clip. 0: the arms as the poses have them. 0 or 1, cm, cm, s, s.
+	 */
+	double TurnPalm = 0.0;
+	/** The hand is laid once the front looks down and the hips are this far from level or less. deg. */
+	double TurnPalmFromDeg = 0.0;
+	double TurnPalmOutCm = 0.0;
+	double TurnPalmBackCm = 0.0;
+	double TurnPalmBlendS = 0.0;
+	double TurnPalmReleaseS = 0.0;
+	/** How long the body stays propped on the hand that came over, its front down, before its clip begins (after TurnPalmBlendS). s. */
+	double TurnPalmPropS = 0.0;
+	/** How long into the clip that follows the hands stay where the turn laid them: the push off the floor is made from them. s. */
+	double TurnPalmHoldS = 0.0;
 	double TurnGatherS = 0.0;
 	double TurnPushS = 0.0;
 	double TurnOverS = 0.0;

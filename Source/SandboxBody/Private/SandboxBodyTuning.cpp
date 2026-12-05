@@ -876,6 +876,14 @@ namespace
 		Visitor(FString(TEXT("getup.roll_limbs_s")), Tuning.GetUp.RollLimbsS);
 		Visitor(FString(TEXT("getup.roll_trunk_s")), Tuning.GetUp.RollTrunkS);
 		Visitor(FString(TEXT("getup.turn_front")), Tuning.GetUp.TurnFront);
+		Visitor(FString(TEXT("getup.turn_palm")), Tuning.GetUp.TurnPalm);
+		Visitor(FString(TEXT("getup.turn_palm_from_deg")), Tuning.GetUp.TurnPalmFromDeg);
+		Visitor(FString(TEXT("getup.turn_palm_out_cm")), Tuning.GetUp.TurnPalmOutCm);
+		Visitor(FString(TEXT("getup.turn_palm_back_cm")), Tuning.GetUp.TurnPalmBackCm);
+		Visitor(FString(TEXT("getup.turn_palm_blend_s")), Tuning.GetUp.TurnPalmBlendS);
+		Visitor(FString(TEXT("getup.turn_palm_release_s")), Tuning.GetUp.TurnPalmReleaseS);
+		Visitor(FString(TEXT("getup.turn_palm_prop_s")), Tuning.GetUp.TurnPalmPropS);
+		Visitor(FString(TEXT("getup.turn_palm_hold_s")), Tuning.GetUp.TurnPalmHoldS);
 		Visitor(FString(TEXT("getup.turn_gather_s")), Tuning.GetUp.TurnGatherS);
 		Visitor(FString(TEXT("getup.turn_push_s")), Tuning.GetUp.TurnPushS);
 		Visitor(FString(TEXT("getup.turn_over_s")), Tuning.GetUp.TurnOverS);
@@ -1823,6 +1831,14 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.RollLimbsS, 10.0, TEXT("getup"), TEXT("roll_limbs_s"), OutError) ||
 		!CheckRange(GetUp.RollTrunkS, 10.0, TEXT("getup"), TEXT("roll_trunk_s"), OutError) ||
 		!CheckRange(GetUp.TurnFront, 1.0, TEXT("getup"), TEXT("turn_front"), OutError) ||
+		!CheckRange(GetUp.TurnPalm, 1.0, TEXT("getup"), TEXT("turn_palm"), OutError) ||
+		!CheckRange(GetUp.TurnPalmFromDeg, 90.0, TEXT("getup"), TEXT("turn_palm_from_deg"), OutError) ||
+		!CheckRange(GetUp.TurnPalmOutCm, 50.0, TEXT("getup"), TEXT("turn_palm_out_cm"), OutError) ||
+		!CheckRange(GetUp.TurnPalmBackCm, 50.0, TEXT("getup"), TEXT("turn_palm_back_cm"), OutError) ||
+		!CheckRange(GetUp.TurnPalmBlendS, 10.0, TEXT("getup"), TEXT("turn_palm_blend_s"), OutError) ||
+		!CheckRange(GetUp.TurnPalmReleaseS, 10.0, TEXT("getup"), TEXT("turn_palm_release_s"), OutError) ||
+		!CheckRange(GetUp.TurnPalmPropS, 10.0, TEXT("getup"), TEXT("turn_palm_prop_s"), OutError) ||
+		!CheckRange(GetUp.TurnPalmHoldS, 10.0, TEXT("getup"), TEXT("turn_palm_hold_s"), OutError) ||
 		!CheckRange(GetUp.TurnGatherS, 10.0, TEXT("getup"), TEXT("turn_gather_s"), OutError) ||
 		!CheckRange(GetUp.TurnPushS, 10.0, TEXT("getup"), TEXT("turn_push_s"), OutError) ||
 		!CheckRange(GetUp.TurnOverS, 10.0, TEXT("getup"), TEXT("turn_over_s"), OutError) ||

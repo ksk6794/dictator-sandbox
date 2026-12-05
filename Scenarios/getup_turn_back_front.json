@@ -58,7 +58,7 @@
         "equals": true
       },
       "control.get_up.rolls.0.to_deg": {
-        "max": 30
+        "max": 80
       },
       "control.get_up.rise_trunk_deg": {
         "max": 45

@@ -3603,6 +3603,79 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	return true;
 }
 
+void USandboxBodyController::PlaceTurnPalm(int32 Side)
+{
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+	static const FName Lowers[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
+	// How high the wrist of a hand that lies flat on the floor is over it: half the hand's thickness and the skin. Fixed: a measure of the hand.
+	constexpr double WristOverFloorCm = 3.0;
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const int32 End = Mesh->GetBoneIndex(Hands[Side]);
+	double FloorZ = 0.0;
+	if (!Animation || End == INDEX_NONE || !Pelvis || !Pelvis->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !SurfaceUnderPelvis(FloorZ))
+	{
+		return;
+	}
+	const FVector Shoulders[2] = { Mesh->GetBoneLocation(Uppers[0]), Mesh->GetBoneLocation(Uppers[1]) };
+	const FVector Up = (Chest->GetUnrealWorldTransform().GetLocation() - Pelvis->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
+	const FVector Along = FVector(Up.X, Up.Y, 0.0).GetSafeNormal();
+	const FVector Left = Shoulders[0] - Shoulders[1];
+	// The way the body goes over: level, across its length, where its front looks (FSandboxBodyProbe::LyingSide's front). The shoulder
+	// that comes over lands the shoulders' width from the one that lies.
+	const FVector Front = FVector::CrossProduct(Up, Left.GetSafeNormal());
+	FVector Out = Front - Along * (Front | Along);
+	Out.Z = 0.0;
+	Out = Out.GetSafeNormal();
+	FVector Point = Shoulders[1 - Side] + Out * (Left.Size() + Tuning.GetUp.TurnPalmOutCm) - Along * Tuning.GetUp.TurnPalmBackCm;
+	if (Along.IsNearlyZero() || Out.IsNearlyZero())
+	{
+		return;
+	}
+	Point.Z = FloorZ + WristOverFloorCm;
+	// The elbow up and a little out and back, as an arm that props the chest has it (the mesh's space).
+	const FVector Pole = Mesh->GetComponentTransform().InverseTransformVectorNoScale(FVector::UpVector + Out * 0.4 - Along * 0.4).GetSafeNormal();
+	Animation->SetLimbBend(End, Pole, FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
+	FSandboxJointLimits ShoulderRange;
+	FSandboxJointLimits ElbowRange;
+	if (FSandboxPoseRig::ReadJointLimits(Mesh, Uppers[Side], ShoulderRange) && FSandboxPoseRig::ReadJointLimits(Mesh, Lowers[Side], ElbowRange))
+	{
+		Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
+	}
+	Animation->SetLimbTarget(End, Point, 1.0, Tuning.GetUp.TurnPalmBlendS);
+	SetPalmAxes();
+	FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
+	// The fingers toward the head and a little in, the palm down.
+	Animation->SetLimbEndAim(End, (Along - Out * 0.3).GetSafeNormal(), FVector(0.0, 0.0, -1.0), HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 1.0,
+		Tuning.GetUp.TablePalmAimFadeFromDeg, Tuning.GetUp.TablePalmAimFadeToDeg);
+	bTurnPalm[Side] = true;
+	TurnPalmCm[Side] = Point;
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn lays its %s palm on the floor at %.3f s, %.0f cm from its shoulder"), Side == 0 ? TEXT("left") : TEXT("right"),
+		ElapsedS, FVector::Dist(Point, Shoulders[Side]));
+}
+
+void USandboxBodyController::ReleaseTurnPalms()
+{
+	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (!bTurnPalm[Side])
+		{
+			continue;
+		}
+		bTurnPalm[Side] = false;
+		const int32 End = Mesh->GetBoneIndex(Hands[Side]);
+		if (Animation && End != INDEX_NONE)
+		{
+			// From its last target, the bend kept, as the palms on a tabletop are let go.
+			Animation->SetLimbTarget(End, TurnPalmCm[Side], 0.0, Tuning.GetUp.TurnPalmReleaseS);
+		}
+	}
+}
+
 void USandboxBodyController::UpdateRoll(double DeltaTime)
 {
 	if (bHeldUp)
@@ -3645,9 +3718,23 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		// over until the front looks down, each at the latest getup.turn_wait_s after its pose has come in; settled by its time.
 		const double StageS = ElapsedS - GetUpRun.TurnStageAtS;
 		const bool bDown = bRead && bFacingDown && SideDeg <= Tuning.GetUp.RollDoneDeg;
+		// Decision 387 (getup.turn_palm): going over, once the front looks down the hand that comes over is laid on the floor where its
+		// shoulder will come down, as a support, and stays. (Laid as the going over began, out of its reach across the body, the
+		// stretched arm met the floor before the body was over and held it on its side; laid as the front first looked down, it pushed
+		// a body that had come onto its side slowly back onto its back: not before the hips are TurnPalmFromDeg from level or less.)
+		if (Tuning.GetUp.TurnPalm > 0.5 && GetUpRun.TurnStage == 2 && bRead && bFacingDown && SideDeg <= Tuning.GetUp.TurnPalmFromDeg &&
+			!bTurnPalm[GetUpRun.bRollOnLeft ? 1 : 0])
+		{
+			PlaceTurnPalm(GetUpRun.bRollOnLeft ? 1 : 0);
+			GetUpRun.TurnPalmAtS = bTurnPalm[GetUpRun.bRollOnLeft ? 1 : 0] ? ElapsedS : -1.0;
+		}
+		// Propped on that hand, its front down: the going over is done whether or not the body lies flat (it rises from the prop).
+		const bool bPropped = GetUpRun.TurnStage == 2 && GetUpRun.TurnPalmAtS >= 0.0 && bRead && bFacingDown &&
+			ElapsedS - GetUpRun.TurnPalmAtS >= Tuning.GetUp.TurnPalmBlendS + Tuning.GetUp.TurnPalmPropS;
 		const bool bNext = GetUpRun.TurnStage == 0 ? StageS >= Tuning.GetUp.TurnGatherS :
 			GetUpRun.TurnStage == 1 ? (bRead && (SideDeg >= Tuning.GetUp.TurnSideDeg || bFacingDown)) || StageS >= Tuning.GetUp.TurnPushS + Tuning.GetUp.TurnWaitS :
-			GetUpRun.TurnStage == 2 ? bDown || StageS >= Tuning.GetUp.TurnOverS + Tuning.GetUp.TurnWaitS : StageS >= Tuning.GetUp.TurnSettleS;
+			GetUpRun.TurnStage == 2 ? (bDown && GetUpRun.TurnPalmAtS < 0.0) || bPropped || StageS >= Tuning.GetUp.TurnOverS + Tuning.GetUp.TurnWaitS :
+			StageS >= Tuning.GetUp.TurnSettleS;
 		if (!bNext)
 		{
 			return;
@@ -3655,14 +3742,17 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn's stage %d is over at %.2f s after %.2f s: the hips %.0f deg from level, the front %s"),
 			GetUpRun.TurnStage, ElapsedS, StageS, SideDeg, bFacingDown ? TEXT("down") : TEXT("up"));
 		// (A body that did not come over does not settle: its clip is chosen as it lies.)
-		if (GetUpRun.TurnStage < 2 || (GetUpRun.TurnStage == 2 && bDown && Tuning.GetUp.TurnSettleS > 0.0))
+		// (A body propped on its hand does not settle either: it rises from the prop. Laid flat first, it lay 1 s and rose 1.1 s later,
+		// and the settled pose under a laid hand turned two bodies of four back onto their backs.)
+		if (GetUpRun.TurnStage < 2 || (GetUpRun.TurnStage == 2 && bDown && !bPropped && GetUpRun.TurnPalmAtS < 0.0 && Tuning.GetUp.TurnSettleS > 0.0))
 		{
 			++GetUpRun.TurnStage;
 			GetUpRun.TurnStageAtS = ElapsedS;
 			ApplyPose();
 			return;
 		}
-		bDone = bDown;
+		bDone = bDown || bPropped || (GetUpRun.TurnStage == 3 && bRead && bFacingDown);
+		GetUpRun.bTurnedOver = bRead && bFacingDown;
 	}
 	else
 	{
@@ -3687,6 +3777,8 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 			return;
 		}
 	}
+	// Decision 387: the hands laid on the floor stay there while the clip's push off the floor begins (UpdateGetUp lets them go).
+	TurnPalmReleaseAtS = ElapsedS + Tuning.GetUp.TurnPalmHoldS;
 	Roll.DurationS = TookS;
 	Roll.bDone = bDone;
 	Roll.Ended = bDone ? TEXT("rolled") : GetUpRun.TurnStage != INDEX_NONE ? TEXT("turn_wait_s") : TEXT("roll_s");
@@ -4800,7 +4892,9 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 	const bool bNoSides = Tuning.GetUp.Roll > 0.5;
 	for (const FSandboxMotionVariant& Variant : Variants)
 	{
-		Allowed.Add(Variant.bMatch && !(bNoSides && (Variant.Lies == TEXT("left") || Variant.Lies == TEXT("right"))));
+		// (Decision 387: a body that a turn has brought over, its front down, rises by a clip from the front, flat or propped on a hand.)
+		Allowed.Add(Variant.bMatch && !(bNoSides && (Variant.Lies == TEXT("left") || Variant.Lies == TEXT("right"))) &&
+			(!GetUpRun.bTurnedOver || Variant.Lies == TEXT("front")));
 		GetUps.Add(Variant.Kind == TEXT("getup"));
 		Rolls.Add(Variant.Kind == TEXT("roll"));
 	}
@@ -7069,6 +7163,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	{
 		return;
 	}
+	ReleaseTurnPalms();
 	// getup.strict_release: a hit the get-up's flinch judged in this tick, which UpdateGetUp would take later in it, takes the pull now when
 	// the attempt is given up in between (a leg's cover come due, an afraid give-up, a drag; the independent reading of the window).
 	// (Not in a roll: a hit while it rolls has no authority to take, UpdateRoll.)
@@ -7130,6 +7225,10 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	if (State != ESandboxBodyState::GetUp)
 	{
 		return;
+	}
+	if (!GetUpRun.bRolling && (bTurnPalm[0] || bTurnPalm[1]) && ElapsedS >= TurnPalmReleaseAtS)
+	{
+		ReleaseTurnPalms();
 	}
 	if (GetUpRun.bRolling)
 	{
@@ -8262,6 +8361,11 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	UpdateStaggerHold(true);
 	const ESandboxBodyState OldState = State;
 	// Decision 202: a get-up that ends (stood or given up) lets go of the tabletop (nothing at all while no palm was laid on it).
+	// Decision 387: the hands a turn laid on the floor are let go with the get-up, however it ends.
+	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp)
+	{
+		ReleaseTurnPalms();
+	}
 	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp && TableRun.Any())
 	{
 		EndTablePalms();
