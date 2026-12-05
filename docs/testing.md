@@ -15513,3 +15513,24 @@ and C16 by hand as before the night).
 Not done: the palm does not press on the chest (3.1 cm from the shape; under the jacket's cloth it reads as laid on).
 
 The report's page for the owner, published from `Saved\Films\a10_report` after this fix: https://claude.ai/artifact/DsTAaGMooCtRQUo6HshhQb (22 questions, one a fix; fixes 23 and 24 are told inside fixes 8, 16 and 21). Baseline `a10_f24`; the session's self-test, the grab demo and both record-and-replay checks made once more after it.
+
+## Audit 10, the third reading of the diff (5 December 2026, 07:05 to 07:16)
+
+Decision 367. The last four commits (the repairs after the second reading, fixes 22 to 24) were read by an agent that had not
+written them: the diff and the code around it, no account of it. `docs/recon/audit10/diff_read3.md`: nine findings, one
+certain, one likely, seven possible; nothing was run by the reader.
+
+**Repaired, the certain one.** `UpdateHurtLeg`'s two halves disagreed: since decision 363 a hand that is out gives way to a
+doubling, and the begin had no such condition. Only the belly's hold kept it off a doubled body, and a doubling has none while
+the guard is up: the hand began, was let go a tick later and its one try was spent (`control.behaviour` counted a palm never
+laid). The begin now waits for the doubling's end, as the chest's hand does. The suite against `a10_f24`: 351 of 352, all 352
+hashes the same (no scenario of the suite has a guard, a doubling and a kicked thigh together); 73 unit tests.
+
+**Left** (each in the reader's file with its place and a repair): the knee's bend taken from the pose is cleared by
+`ReleaseFoot` at once, also for a foot let go inside its blend of 0.5 s (a fall within half a second of a lead's drop: the
+thigh's target would turn in one frame; not measured, C25 is the figure it would move); the neck's bound of fix 23 has no hold
+(a few ticks under 1 m/s at a step's landing bring the stiff neck back); it covers a body going forward only, and falls by
+hand to the sides and backward are in the scorecard alone; `life.regroup_shift_min_s` is not held under
+`balance.regroup_shift_max_s` by the tuning's checks; the least shift reaches every quiet regrouping step, each once judged on
+its own films; the chest's hand is taken off by the body's own regrouping step (older than this diff); the new scenario's bound
+on the head's speed fails if the head never touches the floor.

@@ -14272,8 +14272,10 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 		return;
 	}
 	const int32 Side = HurtLegSide;
+	// (Nor on a body that is doubled over, as the chest's hand: the hand that is out gives way to the doubling above, and one begun
+	// in it was taken off a tick later with its one try spent; the third reading of the night's diff.)
 	if (!bCan || bHurtLegPalmTried || HurtLegBone != ThighBoneName[Side] || ElapsedS - HurtLegAtS < Life.HurtLegPalmDelayS || FaceHoldSide >= 0 || bBellyHoldOn ||
-		HoldHandSide >= 0 || HurtTrunkPalmSide >= 0 || Swing.bActive)
+		HoldHandSide >= 0 || HurtTrunkPalmSide >= 0 || Swing.bActive || ElapsedS < DoubledUntilS)
 	{
 		return;
 	}
