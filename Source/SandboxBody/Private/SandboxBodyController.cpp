@@ -2075,6 +2075,13 @@ void USandboxBodyController::UpdateFingers(double DeltaTime)
 			Goal[0] = 0.0;
 			Goal[3] = 1.0;
 		}
+		else if (State == ESandboxBodyState::Stagger && Tuning.Life.StaggerHands > 0.0)
+		{
+			// Audit 10 (life.stagger_hands): a body that catches its balance has its hands open and its fingers apart, as one that
+			// goes down has; the half fist is the flinch's.
+			Goal[0] = 1.0 - Tuning.Life.StaggerHands;
+			Goal[2] = Tuning.Life.StaggerHands;
+		}
 		else if (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger)
 		{
 			Goal[0] = 0.5;

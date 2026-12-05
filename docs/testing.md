@@ -15294,3 +15294,16 @@ tests.
 arm bends and its hand comes forward and in; between, it hangs. The change is modest in the picture: the hand that holds
 does not give, and the body does not turn or step away. Not done: a step back from the hand, the trunk turned away, the
 free hand that goes to the holding one, a leg that is held.
+
+## Audit 10, fix 20: open hands in a stagger (`life.stagger_hands`) (5 December 2026, 05:23 to 05:27)
+
+Decision 361, theme T3 (what fix 10's journal left: "the arms are still straight with closed fists"). The fingers' pose by
+state had half of the fist for a flinch and a stagger alike. A person who is thrown off balance throws the arms out with the
+hands open; the fist belongs to the blow taken. Built: in a stagger the fingers go to the splayed pose by 0.8, with the
+fingers' own blend (0.25 s).
+
+The film `Saved\Films\a10_f20_hands\pair.mp4` (120 N*s on the chest, the camera at the arms): from 3.3 to 4.2 s the hand
+is a fist on the left and an open hand with its fingers apart on the right.
+
+**Checks.** The suite 349 of 350 against `a10_f19`: 229 scenarios with another hash of the bones, none with another hash of
+the bodies (the fingers have no bodies, and nothing reads them). 73 unit tests. No table was run again: no body moved.

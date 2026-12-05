@@ -2119,6 +2119,12 @@ struct FSandboxLifeTuning
 	double ArmPullInS = 0.0;
 	/** A pull begins only while the hand holds the arm with this force or less (a hand that pulls is not pulled against). N. */
 	double ArmPullMaxN = 0.0;
+	/**
+	 * The hands of a body that catches its balance (theme T3 of the audit: the arms out with half fists). Above 0: in a stagger
+	 * the fingers take this share of poses.fingers.splayed and the rest of poses.fingers.rest, in place of half the fist. The
+	 * fingers have no bodies: for the eye only.
+	 */
+	double StaggerHands = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
 	/**
