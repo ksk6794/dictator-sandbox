@@ -6,6 +6,8 @@
 #   ... -File <path>                a scenario file from anywhere
 #   ... -Tune "effectors.hand.max_force_n=600"   tuning values for this session only
 #   ... -TuningDir <dir>            read the tuning files from this directory instead of Config\Tuning
+#   ... -CVars "a=1,b=2"            console variables for a person's session only (the renderer's, to try in the headset;
+#                                   docs/testing.md, "The headset's frame taken apart")
 #   ... -Overlay all                start with the debug overlays on (all, or layers by name: "com,support,
 #                                   capture,joints,assist,contacts,state,hands"). In the session the V key switches
 #                                   them, and the console command Sandbox.Overlay chooses layers
@@ -63,6 +65,7 @@ param(
     [string]$Tune,
     [string]$TuningDir,
     [string]$Overlay,
+    [string]$CVars,
     [int]$ResX = 1600,
     [int]$ResY = 900,
     [switch]$Smoke,
@@ -274,6 +277,7 @@ if ($Smoke) {
 # the window is closed.
 $arguments += " -windowed -ResX=$ResX -ResY=$ResY"
 if ($VR) { $arguments += ' -vr' }
+if ($CVars) { $arguments += " -dpcvars=`"$CVars`"" }
 if ($Seconds -gt 0) { $arguments += (' -PlaySeconds={0}' -f $Seconds.ToString([System.Globalization.CultureInfo]::InvariantCulture)) }
 if ($TimeoutSec -le 0) { $TimeoutSec = 6 * 3600 }
 # Without the Zen server and the platform check (SP-2), but in the headset.

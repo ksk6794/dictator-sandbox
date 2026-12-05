@@ -16189,3 +16189,111 @@ in both, 116 and 119 bodies stood while pressed. Held by two hands (`d388_hold_o
   shown to the owner.
 
 Baseline `d388_on`.
+
+## The headset's frame taken apart (5 December 2026, 16:35 to 18:05)
+
+The owner: "Мы получили снижение производительности, вместо 90fps имеем 45fps в шлеме. Нагрузка на видеокарту слишком
+большая для такой игры (у нас просто комната и один ragdoll). Выполни тщательный аудит производительности и найди причины
+высокого потребления GPU." No run in the headset (nobody at it): the frame is measured on the desktop and the plan waits
+for the owner's look in the headset. Nothing of the project's defaults is changed; `Tools\play.ps1` takes `-CVars` for a
+person's session, so that a set of values can be tried in the headset.
+
+**The stand.** The engine's made-up stereo device (`-emulatestereo`) draws two views side by side into one offscreen
+window of 6338 x 3230, the headset's target at 85% (3169 x 3230 an eye), with `-ForceRes`: without it a `-ResX` wider than
+the desktop is dropped without a word and the run draws 888 x 500. `vr_room_perf`'s scene (the character held), 450 timed
+frames a run, the GPU's time a frame as the runner reports it; two views: `far`, the scenario's camera 1.4 m off, and
+`near`, 60 cm in front of the face. Each set of console variables in a process of its own, from its start
+(`Saved\Tools\gpu_audit\scripts\gpu2.ps1`, not committed; the passes by `ProfileGPU` as a scenario's `console` event,
+read by `prof2.py`; the first batch's folder was removed by mistake with the trial runs and the batch run again:
+its figures here are the second run's, within 0.2 ms of the first). The stand gives 11.6 ms far and 13.2 near where the headset gave 12.25 on 4 December (the owner
+looking at the face most of the run); the same build six times: 11.56 to 11.65 and 13.17 to 13.32, the pictures the
+same to the bit in processes of the same jobs (0.5 of 255 apart where a process ran a third view as well: a set's
+pictures are held against its own batch's). A run made while another session rendered read 15.8: not counted. Two traps met on the way: a variable switched by a console event between the jobs of one process leaves
+the renderer in another state (the hair's and the shadows': the same scene 8.3 and 11.5 ms in one process), and
+`r.ShadowQuality 0` set that way ends the process on an assertion (`ShadowRendering.cpp`, line 771). What the stand
+cannot see: SteamVR's own compositor, the lenses' hidden area, reprojection.
+
+**Where the frame goes** (`near`, 13.3 ms, by pass, both eyes; `far` in the same order):
+
+| What | ms | Note |
+| --- | --- | --- |
+| Hair strands, all of it | 4.6 | the hair's occlusion of the skin (`HairStrands::AO`, a pass over the whole view for each eye) 2.0; visibility and voxels 1.65, of it 0.7 in two whole-view passes that do not depend on the hair; shadow masks and the hair's light 0.9 |
+| Screen-space ambient occlusion | 2.15 | two passes an eye, half and full size, whatever is in view |
+| The one stationary lamp's shadows | 1.2 | five per-object projections an eye (body, face, clothes, two grooms), the depths 0.06 |
+| Subsurface scattering | 0.86 | |
+| Base pass | 0.75 | the whole character and the room |
+| Post-processing without anti-aliasing | 0.65 | |
+| The lamp's light | 0.61 | |
+| TAA | 0.60 | |
+| Reflection environment and SSR | 0.53 | |
+| Translucency | 0.53 | |
+| Depth pre-pass, velocities, HZB | 0.37 | |
+| The rest | 0.5 | |
+
+By taking things out, far / near, today 11.58 / 13.18: no grooms 7.95 / 8.71 (the hair's 3.6 / 4.5 ms); the brows alone
+10.80 / 11.95, the hair alone 11.59 / 12.93: either groom brings almost the whole cost, which is why taking the hair out
+on 4 December gave 0.9 ms; the occlusion pass off (`r.AmbientOcclusionLevels=0`, which takes the hair's with it) 7.62 /
+8.73; every shadow off 9.89 / 11.00; no subsurface scattering 11.08 / 12.52; no face mesh and grooms 7.47 / 7.63; no
+clothes 11.04 / 12.17; the room empty 6.99 / 6.95; FXAA 11.36 / 12.96; no SSR 11.41 / 13.01; the target at 100% 15.88 / 17.92, at 80% 10.26 /
+11.64, at 75% 9.14 / 10.33. So the 4 ms that came since M1's 7.1 ms are the hair strands (M1's character had none), and
+the room with nothing in it already costs 7.0 ms at 20 megapixels, 2.3 of it the occlusion.
+
+**What a change saves and what it does to the picture** (the picture's mean difference from today's, of 255, on the face
+at 60 cm; two runs of one build differ by 0):
+
+| Change | far / near, ms | Picture |
+| --- | --- | --- |
+| `r.HairStrands.SkyAO=0` | -1.51 / -1.99 | 0.44; nothing the eye finds |
+| `r.HairStrands.SkyAO.SampleCount=1` | -0.91 / -1.25 | 0.37 |
+| `r.AmbientOcclusionMaxQuality=20` | -1.54 / -1.53 | 0.98; one full-size pass instead of two |
+| `r.AmbientOcclusionLevels=1` | -1.16 / -1.16 | 0.75 |
+| `r.AmbientOcclusion.Compute=1` | -1.43 / -1.45 | 1.06 |
+| GTAO at half size | -1.41 / -1.38 | 2.80, a visibly other shading |
+| `r.SSS.HalfRes=1` | -0.30 / -0.46 | 0.29 |
+| `r.HairStrands.Voxelization=0` (takes the hair's occlusion with it) | -1.66 / -2.22 | 0.56 |
+| `r.Shadow.PerObject=0` | -1.01 / -1.27 | 0.26: the lamp's shadow of the body is hardly seen today |
+| the target at 80% | -1.30 / -1.54 | softer |
+
+Nothing gained: `r.ShadowQuality` 3 and 2, `r.Shadow.MaxResolution=1024`, the hair's samples a pixel 2 and 1, its deep
+shadow at 1024, `r.SkeletalMeshLODBias=1`, no translucency volume, no contact shadows, `r.SSS.Burley.Quality=0`. Worse:
+the hair's compute rasteriser +0.95, GTAO at full size +0.6, fixed foveation by variable-rate shading +0.4 to +0.6 (in
+the deferred renderer it reaches the base pass, the occlusion and the reflections only; with the occlusion under it
+-1.26 for a picture 1.5 to 3.5 off).
+
+**Sets**, far / near / `room_stand_npc` (the session's scene, the body simulated), today 11.64 / 13.26 / 11.06:
+
+| Set | ms | Picture, face |
+| --- | --- | --- |
+| 1: the hair's occlusion off, the occlusion's quality 20, subsurface at half size | 8.11 / 9.09 / 7.51 | 1.41 |
+| 2: set 1 and the hair's voxels off | 7.55 / 8.42 / 6.97 | 1.52 |
+| 3: set 1 and no per-object shadows | 7.12 / 7.81 / 6.95 | 1.57 |
+| 4: sets 2 and 3 (no dynamic shadow is left) | 6.58 / 7.17 / 6.45 | 1.81 |
+| set 1 at 80% | 7.30 / 8.18 / 6.76 | |
+| set 1 at 100% | 10.76 / 11.99 / 9.87 | |
+
+By the stand's ratio set 1 would bring the headset's 12.25 ms to about 8.5, under the 11.1 ms of 90 frames a second and
+at the 9 ms of the budget; set 2 to about 8, set 3 to about 7.5. Sheets of the pictures:
+`Saved\Tools\gpu_audit\sheets` (local).
+
+**The plan, in the order of what it saves for what it costs the picture; each step by the owner's look in the headset:**
+
+1. Set 1 (three values, nothing seen on the pictures): -3.5 / -4.2 ms.
+2. The hair's voxels off: -0.6 ms more. To be looked at on the hair against light.
+3. The stationary lamp's per-object shadows off: -1.0 / -1.3 ms more. The owner's choice: the shadow is faint, and
+   a body that has no shadow at all on the floor is a look of its own. If the shadows stay, one shadow for the whole
+   character (`bLightAttachmentsAsGroup` on the body's mesh, the grooms casting none) is to be tried in code: five
+   projections an eye become one.
+4. The lenses' hidden area. On 22 November the engine's log said "Failed to create all visibility mask meshes";
+   the runtime gave the engine no mesh of the mask, and the corners of each eye are shaded for
+   nothing. To be read from the first log of a run in the headset; if it still fails, what share of the view the mask
+   would take is to be measured before anything is built.
+5. In reserve: the target at 80% for 85 (-0.8 ms after set 1).
+
+Not offered: forward shading with MSAA (the hair strands and the skin are made for the deferred renderer), hair cards
+in place of strands (the look of the hair and the brows up close), foveated shading (above), instanced stereo (M1: no
+gain).
+
+**For the look in the headset** (the owner there, SteamVR up): `Tools\scenario.ps1 -Name vr_room_perf -VR` for today's
+figure, then with `-CVars "r.HairStrands.SkyAO=0,r.AmbientOcclusionMaxQuality=20,r.SSS.HalfRes=1"` for set 1's, adding
+`r.HairStrands.Voxelization=0` and `r.Shadow.PerObject=0` for sets 2 to 4; the session itself with a set:
+`Tools\play.ps1 -VR -CVars "<the set>"`. A set becomes the project's default only by the owner's yes.
