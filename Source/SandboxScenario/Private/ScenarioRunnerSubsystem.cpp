@@ -76,7 +76,8 @@ namespace
 		TEXT("r.SkeletalMeshLODBias"), TEXT("r.RayTracing"),
 		// The values the steps of docs/headset-performance.md change, and the lenses' hidden area's switch.
 		TEXT("r.HairStrands.SkyAO"), TEXT("r.AmbientOcclusionMaxQuality"), TEXT("r.SSS.HalfRes"),
-		TEXT("r.HairStrands.Voxelization"), TEXT("r.Shadow.PerObject"), TEXT("vr.HiddenAreaMask") };
+		TEXT("r.HairStrands.Voxelization"), TEXT("r.Shadow.PerObject"), TEXT("vr.HiddenAreaMask"),
+		TEXT("sandbox.CharacterShadow") };
 	// Frames to keep rendering after the request so it is serviced before the process exits.
 	constexpr int32 ScreenshotFrames = 30;
 	// The body has fallen once its pelvis is below this fraction of the height it started at.

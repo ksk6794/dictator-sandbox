@@ -16378,3 +16378,44 @@ runtime answered with no triangles for both eyes. The plugin asks again only whe
 whether one came later: `xr.hidden_area_mesh` of the first run in the headset will. If it is false: either SteamVR has no
 mask for this headset at all, or it has one only once the session is shown; which, and the share of each eye the mask
 takes (SteamVR's own `GetHiddenAreaMesh`), is to be measured before anything is built. The stand cannot see it.
+
+## The headset's frame: the obvious values on for the headset's runs (5 December 2026, 18:20 to 18:45)
+
+Decision 390. The owner: "Шлем завтра! Сегодня все оптимизации которые очевидны". Taken as: what saves time for a picture
+the eye cannot tell from today's goes on now, for the headset's runs (`Config\HeadsetCVars.txt`), and his look in the
+headset follows; what changes the picture (the hair's voxels, no shadow of the body at all, a smaller target) stays for
+that look.
+
+**One shadow for the whole character** (the plan's step 3, its second half, "not measured" until now). After set 1 the
+lamp's per-object shadows are 1.15 ms of the 9.1 at the face: five projections an eye, each over the part's bounds on the
+screen. A console variable of the project's own, `sandbox.CharacterShadow`, read when a body is made
+(`FScenarioStage::SpawnBody`): 0, as before; 1, the body's mesh lights its attachments as a group
+(`bLightAttachmentsAsGroup`), one projection; 2, as 1 and the grooms cast no shadow (the hair's own shadow on the head, by
+its voxels, stays). On the stand, far / near / the session's scene, ms, each set a process (`Saved\Tools\gpu_audit\E`):
+
+| Set | ms | Picture against set 1, face / hair / body far, of 255 |
+| --- | --- | --- |
+| set 1 | 8.02 / 8.97 / 7.40 | |
+| set 1 and `sandbox.CharacterShadow=1` | 7.55 / 8.21 / 7.17 | 0.07 / 0.03 / 0.01 |
+| set 1 and `sandbox.CharacterShadow=2` | 7.31 / 7.87 / 6.95 | 0.27 / 0.19 / 0.01 |
+| set 1 and `r.Shadow.PerObject=0` (no shadow of the body) | 7.14 / 7.82 / 6.96 | 0.25 / 0.10 / 0.29 |
+
+So the grouped shadow without the grooms' costs what no shadow at all does, within 0.05 to 0.17 ms, and the body keeps its
+shadow; on the sheets the four cannot be told apart (the lamp's shadow is faint). The plan's step 3 has nothing left to
+give but 0.05 to 0.17 ms.
+
+**On for the headset's runs:** `r.HairStrands.SkyAO=0`, `r.AmbientOcclusionMaxQuality=20`, `r.SSS.HalfRes=1`,
+`sandbox.CharacterShadow=2`. The list as the file gives it, against today's (`Saved\Tools\gpu_audit\F`): 11.63 / 13.26 /
+11.01 ms today, **7.29 / 7.85 / 6.96 with the list**, 37 to 41% less; the picture 1.62 of 255 on the face in the mean, 0.89
+on the hair, 0.86 on the body from afar. By the stand's ratio the headset's 12.25 ms would be about 7.5, under the 9 ms
+of the budget. Not measured in the headset: the first run there says (it prints the values it ran with).
+
+The desktop's runs are as they were: the variable is 0 unless a run names it, the whole suite 354 of 355 with all 355
+hashes of baseline `d389_side`, 73 unit tests, a rendered `vr_room_perf` and a session of 6 s with the list by `-CVars`.
+A variable of the project's own is made when its module loads, after the command line's values are set; the engine keeps
+the value in a dummy until then and it holds (the timings and `renderer` in `metrics.json` say so), so
+`Tools\scenario.ps1` no longer warns of a name whose value the run's metrics give back.
+
+Left for the owner's look in the headset: whether the picture is his; then, if frames still drop, the hair's voxels
+(-0.6 ms) and the target at 80%. Looked at and left: the hair's two whole-view passes that do not depend on the hair
+(`TileClassification` 0.41 ms, the hair-only depth's clear 0.33) have no switch of their own in the engine.

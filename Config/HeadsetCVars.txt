@@ -2,4 +2,12 @@
 ; play.ps1 -VR), one "name=value" a line. A run's own -CVars come after them and win, so a value here is switched
 ; back for one run by naming it there. Runs on the desktop, films among them, do not read this file.
 ; The plan and what each value saves: docs/headset-performance.md. A value comes here only by the owner's yes on the
-; picture in the headset. Nothing is on yet.
+; picture in the headset.
+;
+; Decision 390 (5 December 2026, the owner: "Сегодня все оптимизации которые очевидны"; his look in the headset follows):
+; the hair's occlusion of the skin off, the screen-space occlusion in one full-size pass, subsurface scattering at half size
+r.HairStrands.SkyAO=0
+r.AmbientOcclusionMaxQuality=20
+r.SSS.HalfRes=1
+; the character's parts cast the lamp's shadow as one group and the grooms cast none: one projection an eye for five
+sandbox.CharacterShadow=2

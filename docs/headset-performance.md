@@ -3,8 +3,9 @@
 Planned on 5 December 2026 after the audit of the GPU's frame (the owner: "вместо 90fps имеем 45fps в шлеме... Выполни
 тщательный аудит производительности... Проработай план оптимизации"). The measurements, the stand and every figure's
 source are in [`docs/testing.md`, "The headset's frame taken apart"](testing.md#the-headsets-frame-taken-apart-5-december-2026-1635-to-1805);
-this page is the plan alone. **Nothing of it is on: no default of the project is changed until the owner has looked in
-the headset and said yes to a step.**
+this page is the plan alone. **On since decision 390 (5 December, the owner: "Сегодня все оптимизации которые очевидны"),
+for the headset's runs only and before his look in the headset: step 1 and one shadow for the whole character
+(`Config\HeadsetCVars.txt`). Not yet measured in the headset.**
 
 ## Where things stand
 
@@ -36,6 +37,7 @@ The figures are the stand's, far / at the face / the session's scene; the headse
 | --- | --- | --- | --- | --- | --- |
 | Today | | 11.6 / 13.3 / 11.1 | | 12.25 (measured) | |
 | 1 | `r.HairStrands.SkyAO=0`, `r.AmbientOcclusionMaxQuality=20`, `r.SSS.HalfRes=1` | 8.1 / 9.1 / 7.5 | about 31% | about 8.5 | 1.4 of 255 on the face in the mean; nothing the eye finds on the pictures |
+| 1 and one shadow (**on**, decision 390) | step 1 and `sandbox.CharacterShadow=2`: the character's parts cast the lamp's shadow as one group, the grooms none | 7.3 / 7.85 / 6.95 | about 40% | about 7.5 | 0.27 of 255 on the face against step 1; the body keeps its shadow |
 | 2 | step 1 and `r.HairStrands.Voxelization=0` | 7.55 / 8.4 / 7.0 | about 36% | about 8.0 | to be looked at on the hair against light |
 | 3 | step 1 and `r.Shadow.PerObject=0` | 7.1 / 7.8 / 6.95 | about 40% | about 7.5 | the body's shadow from the lamp goes; it is faint today |
 | 2 and 3 | both | 6.6 / 7.2 / 6.45 | about 44% | about 6.8 | no dynamic shadow is left |
@@ -45,9 +47,10 @@ The figures are the stand's, far / at the face / the session's scene; the headse
    about 2.5 ms to spare, at the edge of the 9 ms budget (in November 7.5 ms held 90 steadily and 10.6 ms was at the
    limit). If frames still drop, step 2 or 3 follows.
 2. **Step 2: the hair's voxels off.** 0.6 ms more.
-3. **Step 3: the stationary lamp's per-object shadows off.** 1.0 to 1.3 ms more. The owner's choice by the picture. If
-   the shadows stay: one shadow for the whole character in code (`bLightAttachmentsAsGroup` on the body's mesh, the
-   grooms casting none), five projections an eye become one; its saving is not measured.
+3. **Step 3: the stationary lamp's per-object shadows off.** 1.0 to 1.3 ms more than step 1, but only 0.05 to 0.17 ms
+   more than one shadow for the whole character, which is on (`sandbox.CharacterShadow=2`: `bLightAttachmentsAsGroup`
+   on the body's mesh, the grooms casting none; five projections an eye become one, 0.7 to 1.1 ms): nothing is left
+   in this step worth the body's shadow.
 4. **The lenses' hidden area.** On 22 November the engine's log said "Failed to create all visibility mask meshes": the
    corners of each eye are shaded for nothing. It still said so on 1 December: SteamVR lists the extension and answers
    the plugin's one question, on the first frame, with no triangles; the plugin asks again only if the runtime says the
@@ -60,10 +63,12 @@ The figures are the stand's, far / at the face / the session's scene; the headse
 
 The owner in the headset, SteamVR up (a run in the headset is never started unattended):
 
-- today's figure: `powershell -ExecutionPolicy Bypass -File Tools\scenario.ps1 -Name vr_room_perf -VR`
-- a step's figure: the same with `-CVars "r.HairStrands.SkyAO=0,r.AmbientOcclusionMaxQuality=20,r.SSS.HalfRes=1"`,
-  adding `r.HairStrands.Voxelization=0` for step 2 and `r.Shadow.PerObject=0` for step 3
-- the look: `powershell -ExecutionPolicy Bypass -File Tools\play.ps1 -VR -CVars "<the same list>"`
+- the figure with what is on (decision 390): `powershell -ExecutionPolicy Bypass -File Tools\scenario.ps1 -Name vr_room_perf -VR`
+- the frame as it was before, for the comparison: the same with
+  `-CVars "r.HairStrands.SkyAO=1,r.AmbientOcclusionMaxQuality=100,r.SSS.HalfRes=0,sandbox.CharacterShadow=0"`
+- a further step's figure: the first with `-CVars "r.HairStrands.Voxelization=0"` for step 2
+- the look: `powershell -ExecutionPolicy Bypass -File Tools\play.ps1 -VR`, with the same `-CVars` for the picture as it was
+  or for a further step
 
 After the owner's yes the step's values become the default of every run in the headset, a line each in
 `Config\HeadsetCVars.txt` (read by `Invoke-Editor -VR`; a run's own `-CVars` come after them and win; the desktop's runs

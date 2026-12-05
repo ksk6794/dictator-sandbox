@@ -39,6 +39,12 @@
 
 namespace
 {
+	// How the character's parts cast the lamp's shadow, a choice of drawing alone. 0: each part of its own (the body, the face,
+	// the clothes and each groom: five projections an eye). 1: the parts as one group, one projection. 2: as 1, and the grooms
+	// cast none. Read once, when a body is made. docs/headset-performance.md.
+	TAutoConsoleVariable<int32> CVarCharacterShadow(TEXT("sandbox.CharacterShadow"), 0,
+		TEXT("0: every part of the character casts its own shadow; 1: the parts as one group; 2: as 1, the grooms cast none."));
+
 	/**
 	 * The face at rest (the tuning's face.*, decision 278) added to every key of a face's controls, each control within the rig's
 	 * 0 to 1: the eyes turned up and the upper lids raised, on both sides. And the tuning's shares of the rig's wrinkle maps
@@ -427,7 +433,18 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 			}
 			Groom->SetMaterial(Slot, Material);
 		}
+		Groom->SetCastShadow(CVarCharacterShadow.GetValueOnGameThread() < 2);
 		Groom->RegisterComponent();
+	}
+	if (CVarCharacterShadow.GetValueOnGameThread() >= 1)
+	{
+		Ragdoll->GetBodyMesh()->bLightAttachmentsAsGroup = true;
+		Ragdoll->GetBodyMesh()->MarkRenderStateDirty();
+		TInlineComponentArray<UPrimitiveComponent*> Parts(Ragdoll);
+		for (UPrimitiveComponent* Part : Parts)
+		{
+			Part->MarkRenderStateDirty();
+		}
 	}
 	if (!Spec.FaceKeys.IsEmpty() && !bFaceRigged)
 	{

@@ -129,6 +129,9 @@ if (-not $metrics.ok) {
 if ($CVars) {
     foreach ($assignment in $CVars.Split(',')) {
         $variable = $assignment.Split('=')[0].Trim()
+        # One of the project's own, made when its module loads, after the command line's values are set: the engine holds the
+        # value in a dummy until then, and the run's metrics say what the variable was.
+        if ($variable -and $metrics.renderer -and $null -ne $metrics.renderer.$variable) { continue }
         if ($variable -and (Select-String -Path $processLog -SimpleMatch "CVar [[${variable}:" | Where-Object { $_.Line -match 'dummy variable created' })) {
             Write-Output "SCENARIO WARNING: the engine knows no console variable '$variable'; -CVars set nothing by that name"
         }
@@ -156,8 +159,8 @@ if ($metrics.performance -and $metrics.renderer) {
     $r = $metrics.renderer
     Write-Output ("  renderer: forward={0} instanced_stereo={1} hmd_target_percent={2} aa={3} gi={4} reflections={5} vsm={6}" -f `
         $r.'r.ForwardShading', $r.'vr.InstancedStereo', $r.'xr.SecondaryScreenPercentage.HMDRenderTarget', $r.'r.AntiAliasingMethod', $r.'r.DynamicGlobalIlluminationMethod', $r.'r.ReflectionMethod', $r.'r.Shadow.Virtual.Enable')
-    Write-Output ("  the headset plan's values: hair_sky_ao={0} ao_max_quality={1} sss_half_res={2} hair_voxelization={3} per_object_shadows={4} hidden_area_mask={5}" -f `
-        $r.'r.HairStrands.SkyAO', $r.'r.AmbientOcclusionMaxQuality', $r.'r.SSS.HalfRes', $r.'r.HairStrands.Voxelization', $r.'r.Shadow.PerObject', $r.'vr.HiddenAreaMask')
+    Write-Output ("  the headset plan's values: hair_sky_ao={0} ao_max_quality={1} sss_half_res={2} hair_voxelization={3} per_object_shadows={4} character_shadow={6} hidden_area_mask={5}" -f `
+        $r.'r.HairStrands.SkyAO', $r.'r.AmbientOcclusionMaxQuality', $r.'r.SSS.HalfRes', $r.'r.HairStrands.Voxelization', $r.'r.Shadow.PerObject', $r.'vr.HiddenAreaMask', $r.'sandbox.CharacterShadow')
 }
 if (-not $Quiet) {
     foreach ($check in $metrics.checks) {
