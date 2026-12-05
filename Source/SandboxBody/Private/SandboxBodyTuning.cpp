@@ -1488,6 +1488,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
+	if (Life.RegroupShiftMinS > 0.0 && Life.RegroupShiftMinS >= Balance.RegroupShiftMaxS)
+	{
+		// (A weight shift is given up at the largest: with the least at or over it no quiet regrouping step would ever be made.)
+		OutError = TEXT("life.regroup_shift_min_s must be under balance.regroup_shift_max_s");
+		return false;
+	}
 	if (!CheckRange(Life.ArmSwing, 1.0, TEXT("life"), TEXT("arm_swing"), OutError) || !CheckRange(Life.ArmSwingInS, 10.0, TEXT("life"), TEXT("arm_swing_in_s"), OutError))
 	{
 		return false;

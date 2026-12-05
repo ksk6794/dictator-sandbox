@@ -15526,11 +15526,14 @@ the guard is up: the hand began, was let go a tick later and its one try was spe
 laid). The begin now waits for the doubling's end, as the chest's hand does. The suite against `a10_f24`: 351 of 352, all 352
 hashes the same (no scenario of the suite has a guard, a doubling and a kicked thigh together); 73 unit tests.
 
+**And a check.** The tuning's validation now refuses `life.regroup_shift_min_s` at or over `balance.regroup_shift_max_s` (a
+weight shift is given up at the largest: no quiet regrouping step would be made); a run with 2 s and 1.5 s is refused by
+name. The suite's hashes the same again.
+
 **Left** (each in the reader's file with its place and a repair): the knee's bend taken from the pose is cleared by
 `ReleaseFoot` at once, also for a foot let go inside its blend of 0.5 s (a fall within half a second of a lead's drop: the
 thigh's target would turn in one frame; not measured, C25 is the figure it would move); the neck's bound of fix 23 has no hold
 (a few ticks under 1 m/s at a step's landing bring the stiff neck back); it covers a body going forward only, and falls by
-hand to the sides and backward are in the scorecard alone; `life.regroup_shift_min_s` is not held under
-`balance.regroup_shift_max_s` by the tuning's checks; the least shift reaches every quiet regrouping step, each once judged on
+hand to the sides and backward are in the scorecard alone; the least shift reaches every quiet regrouping step, each once judged on
 its own films; the chest's hand is taken off by the body's own regrouping step (older than this diff); the new scenario's bound
 on the head's speed fails if the head never touches the floor.
