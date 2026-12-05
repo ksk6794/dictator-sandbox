@@ -15578,7 +15578,9 @@ for at most 110). Baseline `a10_f25`. The tables (push matrix, knockdowns, stand
 clip and were not run again: the rule is behind `IsClipLed`. The ensemble (`a10_f25_ens`, five runs a side with the arms'
 damping moved by 1 to 2 percent, the switch at 0 and at 1): `life_led_walker_felled` 0 of 5 and 5 of 5; `walk_hit_chest`,
 `walk_slow_slap`, `step_clip_left_hit`, `run_push_back_stumbles`, `run_stumble_struck` and `life_felled_from_behind` 5 of 5 on
-both sides.
+both sides. And, by the night's own lesson, the tables once more after the last changes (label `a10_close5`): the
+push matrix passes, the knockdowns 8 of 8, the stand 49 of 50, the grab's pulls 93 of 93, and the scorecard's rows the same as
+the closing's, row for row (C15 and C16 by hand among them); the whole suite last, 352 of 353 with the hashes of `a10_f25`.
 
 Not done: the head that strikes the floor in a felled walker's fall (5 of 6; a body that falls out of a walk has its arms in
 the walk's swing, and the fall's catch has 0.1 to 0.5 s); the third reading's second finding itself (a foot let go inside its
