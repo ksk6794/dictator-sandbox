@@ -2119,6 +2119,17 @@ struct FSandboxLifeTuning
 	double NeckReflexFullDeg = 0.0;
 	double NeckReflexStiffness = 0.0;
 	double NeckReflexDamping = 0.0;
+	/**
+	 * The stance closed as the end of the recovery (theme T8 of the audit: the body stood in a wide stance for 1.2 to 2 s after
+	 * its last step, rocked over it, and then stepped again, which read as a new loss of balance). regroup_soon 1: within
+	 * regroup_soon_within_s of the landing of a step for balance of this stand, a stance no more than regroup_soon_max_cm from
+	 * its own is closed after regroup_soon_wait_s of standing quietly instead of balance.regroup_wait_s. Not a body that rose
+	 * from a get-up (its feet are the get-up's), nor one led by a clip, nor after a step asked from outside.
+	 */
+	double RegroupSoon = 0.0;
+	double RegroupSoonWaitS = 0.0;
+	double RegroupSoonWithinS = 0.0;
+	double RegroupSoonMaxCm = 0.0;
 };
 
 /** How the weight torques are worked out ("muscles.weight_*"). */

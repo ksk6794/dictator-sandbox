@@ -166,6 +166,8 @@ struct FSandboxBehaviourView
 	/** Audit 10 (life.neck_reflex): the largest share of the neck's reflex, 0 to 1, and for how long it was on at all. */
 	double NeckReflexMax = 0.0;
 	double NeckReflexS = 0.0;
+	/** Audit 10 (life.regroup_soon): how many regrouping steps were asked for sooner than balance.regroup_wait_s. */
+	int32 RegroupsSoon = 0;
 	int32 LieRests = 0;
 	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
 	bool bLieSettlingNow = false;
@@ -2922,6 +2924,8 @@ private:
 	 */
 	int32 LastBalanceStepSide = -1;
 	double LastBalanceStepS = -1.0e9;
+	/** Audit 10 (life.regroup_soon): when a step for balance of this stand last came down (not a regrouping step, not one asked from outside); -1: none since the body was last off its feet or led. */
+	double LastStaggerLandS = -1.0;
 	void UpdateFollow(double DeltaTime);
 	/** Whether the body leans into a push, is held by the world besides the floor under its feet, or is pushed or pulled by something that keeps at it (balance.regroup_held_n): no follow is asked for or gone on with. */
 	bool IsPushedOrHeld() const;

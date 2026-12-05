@@ -233,6 +233,10 @@ namespace
 		Visitor(FString(TEXT("life.lie_rest_legs_nm_per_rad")), Tuning.Life.LieRestLegsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_arms_nm_per_rad")), Tuning.Life.LieRestArmsNmPerRad);
 		Visitor(FString(TEXT("life.lie_rest_damping_s")), Tuning.Life.LieRestDampingS);
+		Visitor(FString(TEXT("life.regroup_soon")), Tuning.Life.RegroupSoon);
+		Visitor(FString(TEXT("life.regroup_soon_wait_s")), Tuning.Life.RegroupSoonWaitS);
+		Visitor(FString(TEXT("life.regroup_soon_within_s")), Tuning.Life.RegroupSoonWithinS);
+		Visitor(FString(TEXT("life.regroup_soon_max_cm")), Tuning.Life.RegroupSoonMaxCm);
 		Visitor(FString(TEXT("life.neck_reflex")), Tuning.Life.NeckReflex);
 		Visitor(FString(TEXT("life.neck_reflex_after_head_hit_s")), Tuning.Life.NeckReflexAfterHeadHitS);
 		Visitor(FString(TEXT("life.neck_reflex_from_deg")), Tuning.Life.NeckReflexFromDeg);
@@ -1427,6 +1431,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Life.NeckReflex > 0.5 && (Life.NeckReflexFullDeg <= Life.NeckReflexFromDeg || Life.NeckReflexStiffness < 1.0 || Life.NeckReflexDamping < 1.0))
 	{
 		OutError = TEXT("life.neck_reflex needs neck_reflex_full_deg over neck_reflex_from_deg, and neck_reflex_stiffness and neck_reflex_damping of 1 or more");
+		return false;
+	}
+	if (!CheckRange(Life.RegroupSoon, 1.0, TEXT("life"), TEXT("regroup_soon"), OutError) || !CheckRange(Life.RegroupSoonWaitS, 10.0, TEXT("life"), TEXT("regroup_soon_wait_s"), OutError) ||
+		!CheckRange(Life.RegroupSoonWithinS, 60.0, TEXT("life"), TEXT("regroup_soon_within_s"), OutError) ||
+		!CheckRange(Life.RegroupSoonMaxCm, 200.0, TEXT("life"), TEXT("regroup_soon_max_cm"), OutError))
+	{
 		return false;
 	}
 	if (!CheckRange(Life.HeadLevelOutS, 10.0, TEXT("life"), TEXT("head_level_out_s"), OutError))

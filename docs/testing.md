@@ -14910,3 +14910,39 @@ most energy gained 13.3 J for a limit of 40), the compliance table made.
 face to the ceiling, without the reflex, and stays near the trunk's line with it), `a10_f8_back` (80 N*s on the back: the
 difference is small to the eye), `a10_f8_second`. `a10_f8_wall` is black (the wall scenes' light, the audit's T15). New
 scenario `life_neck_reflex`. Not done: the head thrown by a blow on the head itself (87 degrees after 25 N*s from the front).
+
+## Audit 10, fix 9: the stance closed as the end of the recovery (`life.regroup_soon`) (5 December 2026, 01:41 to 01:57)
+
+Decision 349, theme T8. What the readers saw as "1.2 to 1.3 s after it stood still the body staggers again", read in the log of
+50 N*s from a quarter (`Saved\Recon\a10\f9`): the last step lands at 3.86 s, the body is Standing at 4.22 s with its feet 31
+cm from their stance, the pelvis's anchor glides 22 cm back over the support (a rock from one foot to the other at 0.5 m/s,
+4.5 to 5.0 s), the body comes to rest, waits `balance.regroup_wait_s` (0.6 s) and at 5.54 s steps: 1.8 s after the step before.
+
+**The wait itself shortened, tried and taken back.** `balance.regroup_wait_s` at 0.4, 0.25, 0.15, 0.1, 0.05 and 0.02 s on the
+nine scenarios: nothing down to 0.15 s (the body is quiet for 0.12 s between coming to stand and the anchor's glide), and from
+0.1 s the step comes at 4.4 s, before the glide, and the body stands still at 5.4 s for 6.3 s. The whole suite with 0.1 s:
+nine failures. Three bodies fall from a regrouping step asked a tenth of a second after a get-up (`getup_roll_hit`,
+`palm_cover_trunk_lying`, `protect_phase_lowering_hold`), two more end the run in it, three led walks have their lead broken
+off by it (`walk_hit_chest`, `walk_slow_slap`, `step_clip_left_hit`), and `legs_side_40_stands`, struck from a side without a
+step, moves a foot 10 cm. R4 found the same on 3 December ("two of the ten fall, a regroup begun before the body has come to
+rest").
+
+**Kept: the short wait only after a step for balance of this stand** (`life.regroup_soon`): within 2 s of that step's
+landing, for a stance no more than 60 cm off; not after a get-up, not led. With 1 s and 40 cm it reached 5 scenarios of the
+suite, with 2 s and 60 cm 11, and the suite passes with either. The late steps of the suite (a step 0.9 to 4 s after the one
+before): `effector_push_chest_steps` 1.83 to 1.02 s, `stagger_rest_off_support` 2.07 to 1.13 s, `legs_phase_step_push` 2.5
+to 2.04 s, `legs_phase_follow_push` 2.04 to 1.66 s, `strike_kick_calf` 1.52 s to none and `guard_graded_held`
+to none; what is left waits for the body to come to rest, not for the wait.
+
+**Checks.** The suite 345 of 346 against `a10_f8`: 334 hashes the same, 11 changed (the eleven the switch reaches), new
+scenario `life_regroup_soon`. The ensemble (`a10_f9_ens`, sixteen scenarios, five runs a side): `guard_graded_held` 3 to 5,
+`legs_phase_follow_push` 5 to 4, `stagger_rest_off_support` 4 to 3, the thirteen others the same on both sides. The tables
+under `a10_f9`: the push matrix passes, the stand on three seeds 148 of 150 (146 at the first attempt, as with fix 8), the
+knockdowns 8 of 8, the grab's pulls 93 of 93. The sweep table fails on one kick's limit (`kick_28_back_40`, the energy
+gained by a body that falls), and fails the same with every switch of the night at 0: not the night's.
+
+**The films.** `Saved\Films\a10_f9_diag\pair.mp4` (50 N*s from a quarter: without the switch the body stands wide, rocks
+and at 5.6 s steps with its arms out; with it the feet are together at 5.2 s and it stands), `a10_f9_kick` (`strike_kick_calf`:
+the late step at 5.6 s is gone), `a10_f9_second` (a second blow in a stagger: the straddle is held 2 s for 3 s). Not done: that
+straddle. After the second blow the feet stand 74 cm off, the follow step waits 1.28 s for a weight shift the lunge cannot
+make and is given up for needed steps; a person pushes off the foot left behind.

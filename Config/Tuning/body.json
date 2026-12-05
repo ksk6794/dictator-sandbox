@@ -290,7 +290,11 @@
     "neck_reflex_full_deg": 30,
     "neck_reflex_stiffness": 9,
     "neck_reflex_damping": 9,
-    "neck_reflex_after_head_hit_s": 0.6
+    "neck_reflex_after_head_hit_s": 0.6,
+    "regroup_soon": 1,
+    "regroup_soon_wait_s": 0.1,
+    "regroup_soon_within_s": 2.0,
+    "regroup_soon_max_cm": 60
   },
   "fall": {
     "aim": 0,

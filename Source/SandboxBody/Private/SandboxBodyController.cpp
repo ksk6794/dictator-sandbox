@@ -7941,6 +7941,11 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		++FallSignView.Stood;
 		FallSignS = -1.0;
 	}
+	// Audit 10 (life.regroup_soon): a step for balance counts for the stand it was made in.
+	if (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Lying || NewState == ESandboxBodyState::GetUp)
+	{
+		LastStaggerLandS = -1.0;
+	}
 	// Decision 201 (getup.keep_risen_stance_cm): a body stands in the stance it rose in until anything else makes it leave Standing.
 	if (NewState != ESandboxBodyState::Standing)
 	{
@@ -9057,10 +9062,20 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	// (R4, balance.clip_lead_drop_regroup_wait_s: soon after a lead's drop, a stance not too wide is closed sooner, as the end of the step the
 	// hit broke off rather than a step of its own after it.)
 	const bool bSoon = Limits.ClipLeadDropRegroupWaitS > 0.0 && IsNeededStepsOnly() && Off.Size2D() <= Limits.ClipLeadDropRegroupMaxCm;
-	if (RegroupQuietS < (bSoon ? FMath::Min(Limits.ClipLeadDropRegroupWaitS, Limits.RegroupWaitS) : Limits.RegroupWaitS) - KINDA_SMALL_NUMBER)
+	// Audit 10 (life.regroup_soon): soon after a step for balance of this stand the stance is closed as the end of the recovery.
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	const bool bSoonAfterStep = Life.RegroupSoon > 0.5 && !bRisenStance && !ClipLead.bActive && LastStaggerLandS >= 0.0 &&
+		ElapsedS - LastStaggerLandS <= Life.RegroupSoonWithinS && Off.Size2D() <= Life.RegroupSoonMaxCm;
+	double WaitS = bSoon ? FMath::Min(Limits.ClipLeadDropRegroupWaitS, Limits.RegroupWaitS) : Limits.RegroupWaitS;
+	if (bSoonAfterStep && Life.RegroupSoonWaitS < WaitS)
+	{
+		WaitS = Life.RegroupSoonWaitS;
+	}
+	if (RegroupQuietS < WaitS - KINDA_SMALL_NUMBER)
 	{
 		return;
 	}
+	const bool bAskedSoon = bSoonAfterStep && RegroupQuietS < Limits.RegroupWaitS - KINDA_SMALL_NUMBER;
 	RegroupQuietS = 0.0;
 	// (Decision 201, getup.keep_risen_stance_cm: after a get-up the stance it rose in is a stance too, within its own tolerance.)
 	const bool bKeepRisen = bRisenStance && Tuning.GetUp.KeepRisenStanceCm > 0.0 && Off.Size2D() <= Tuning.GetUp.KeepRisenStanceCm;
@@ -9088,6 +9103,7 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	--RegroupLeft;
 	if (RequestRegroupStep(Side, Targets[Side], false))
 	{
+		BehaviourView.RegroupsSoon += bAskedSoon ? 1 : 0;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the feet stand %.1f cm from their stance; %s steps back to its place"),
 			Off.Size2D(), *FootBoneName[Side].ToString());
 	}
@@ -9827,6 +9843,10 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		}
 		const FBodyInstance* Landed = Mesh->GetBodyInstance(FootBoneName[Swing.Side]);
 		Record.LandS = ElapsedS;
+		if (!Record.bRegroup && !Record.bAsked && State == ESandboxBodyState::Stagger)
+		{
+			LastStaggerLandS = ElapsedS;
+		}
 		Record.bTouched = bTouched;
 		Record.Landed = Landed ? Landed->GetUnrealWorldTransform().GetLocation() : Swing.Target;
 		Record.CaptureAtTouch = CaptureWithHeldPush(Balance);
