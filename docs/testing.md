@@ -15564,6 +15564,9 @@ scenarios of the suite with a stumble's clip, which takes the pelvis down itself
 the largest command jump 73 to 158 N*m for 518. In one of the six the hands are ahead first and the head is laid down at
 0.03 m/s; in five the head strikes the floor at 2.0 to 5.5 m/s. Without the switch that figure reads 0.01 to 0.2 m/s and
 means nothing: it is measured from the fall's start, 2 s after the body lay.
+For scale, the knockdowns of a standing body by the same blows (`Tools\knockdowns.ps1`, the chest, eight ways): with 200 N*s
+the head is laid down at 0.4 m/s at most or does not touch; with 300 N*s it strikes at 3.7 to 4.6 m/s in four of the eight. So the walker's
+head at 300 N*s fares as a standing body's, and at 200 N*s worse (2.0 and 3.1 m/s in two of three).
 
 **Looked at:** `Saved\Films\a10_f25_walker\pair.mp4` (200 N*s from the front, from the side): without the switch the
 body goes down stiff in the walk's pose and lies face down with its shins up; with it the hands go to the floor first and
@@ -15577,3 +15580,9 @@ clip and were not run again: the rule is behind `IsClipLed`.
 Not done: the head that strikes the floor in a felled walker's fall (5 of 6; a body that falls out of a walk has its arms in
 the walk's swing, and the fall's catch has 0.1 to 0.5 s); the third reading's second finding itself (a foot let go inside its
 blend) was not reproduced apart from this.
+
+**Read by another** (`docs/recon/audit10/diff_read4.md`, the three commits after fix 24, the code only): no defect of behaviour
+found; the clip's pelvis of the rule is the height the carry leads the pelvis to (same frame and scale) but for the 0.25 s of a
+handover's cross-over, which the rule does not add; a wrong name in a comment put right. Its possible ones, left: a lead laid
+on a body already low with `balance.clip_lead_scale` at 0 (as 21 scenarios tune it) would be dropped in its first tick (none of
+the suite's is: its hashes are the same); after the drop the body may be judged by the capture point and not fall in that tick.
