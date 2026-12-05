@@ -15591,3 +15591,22 @@ found; the clip's pelvis of the rule is the height the carry leads the pelvis to
 handover's cross-over, which the rule does not add; a wrong name in a comment put right. Its possible ones, left: a lead laid
 on a body already low with `balance.clip_lead_scale` at 0 (as 21 scenarios tune it) would be dropped in its first tick (none of
 the suite's is: its hashes are the same); after the drop the body may be judged by the capture point and not fall in that tick.
+
+## Audit 10, a fresh reader on the films of fixes 22 to 25 (5 December 2026, 07:51 to 07:53)
+
+The four pairs made after the readers of the map had finished were shown, as stills of six moments, A above B, to a reader
+who was told neither what differs nor which row is the new one (`docs/recon/audit10/read_last.md`; grades of 5, before and
+after):
+
+- fix 22, the arm let go after a pull: 2 and 3, better ("the late wide sideways lunge from nothing is gone, only a small
+  step is left"; still "stands like a sentry, no look at the hand or the pulled arm");
+- fix 23, felled from behind by two fists: 2 and 2, the same to the eye (both hands reach for one; "the body hinges at the
+  hips like a plank with no saving step"; the head is out of the stills where it would strike, so the figure of the fix, the
+  head laid down at 0.14 m/s for 3.75, is not seen in them);
+- fix 24, the hand to the struck chest from the side: 3 and 3, slightly better within the grade ("sits against the body and
+  reads as laid on it, where A's hovers"; in both the hand is at the upper belly, and the trunk and the head do not give to it);
+- fix 25, the walker struck hard: 2 and 3, better ("comes down onto a hand and the knees with the head held off the floor,
+  where A lands flat on the face"; its first moments are "the same backward plank with no catching step").
+
+What the reader names in every pair is the night's open list again: the fall like a plank with no step, nothing that goes on
+after a recovery.
