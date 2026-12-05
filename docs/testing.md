@@ -13195,6 +13195,35 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   copies, 1828 strands for 2066. The film of the committed state equals the trial's (a mean difference of 0.04 to 0.07 of
   255). `Tools\frame-budget.ps1`: 7.34, 7.93 and 6.98 ms. The suite 357 of 358 with every hash of `r4_stumble_led`.
   Sheets for the owner: `Saved\Films\likeness_l2\keep\402_brows_*.jpg`.
+- **The list under delegation, items 7 and 10 to 18: the skin and the jaw** (5 December 2026, closed at 23:30; decisions 403
+  to 408). Each item was held to a measure against the photos before it was acted on, and several did not hold: the eye's
+  opening (the finder reads 0.132 of the pupils' distance on the photos and the head), the skin under the eyes (as red on the
+  photos), the eye white (no whiter than the photos'), the face's outline from the front and the profile's (both match:
+  `h6_profile.py`), the lips' shape. Tools of the night, under `Saved\Tools\likeness`: `h6_tone.py` (the skin's colour in
+  boxes of the pupils' frame), `photo_uv.py <tag> <view> <photo> <out.png>` (a photo laid into the skin's texture through a
+  film from its camera, with the film itself laid the same way beside it: the two front photos' forehead lines lie on each
+  other there, which is what says the laying is true), `h6_trace.py` and `h6_lines.py` (the forehead's lines traced and
+  measured on such a picture), `clay.py` (the wrap drawn in clay through the films' cameras, 3 s a panel, for a shape's trials
+  without a build) with `clay_profile.py` (the wrap's outline over the profile photo), `h6_skin.ps1` (a skin's trial built and
+  filmed, a bake's folder and a tag a trial, with a wrap and the clothes on demand: the skin step, the build, the lashes, the
+  colours, both grooms, the fold maps on that trial's bake, six films; 5 to 6 minutes, with a wrap 8) and `h6_keep.py` (a
+  sheet kept with its panels named). The skin tool has two new keys, `tints` (a polygon, ellipses or a band along a line: what
+  is coarser than a few texels made even with the skin round the place, a gain a channel, a saturation) and `lines` (folds
+  that the wrinkle maps' tool does not take out under a shut lid); the committed spec without them gave the same maps to the
+  bit. The local edits have two new kinds, `swell` and `smooth`. Trials built: the eyes' colour; with it the tone by place;
+  three of the forehead (the photos' lines alone, 3.1 lines a column and short strokes; longer and darker, 0.285 for the
+  photos' 0.226 and 0.095; the one taken, 0.243 and 4.3 lines a column for 0.115 and 4.0 before); the lower face with the lips
+  (the lower lip read 0.093 thick for 0.074, the photos 0.093 and 0.103); the shape, five in clay and one built (1 cm under
+  the jaw's edge, 0.4 beside the chin, 0.3 under the cheekbone, the neck's cords smoothed: 10861 of 24049 nodes moved by all
+  ten edits, no triangle turned over, the profile's outline as before); the delivery's crease along the jaw's edge, which the
+  filled hollow laid open as a dark line from the front, taken out of the relief (its coarse slope 0.146 to 0.061) and the
+  colour. A film of a trial fails with 'is not a tuning value' while another session's tuning names are ahead of its build:
+  `h6_film.ps1` then films with the last commit's tuning files. Left open, each measured or seen and not done: the pupil's
+  size (the photos about 0.28 of the iris; the head's not yet measured on a close film), two faint upright lines between the
+  brows and the fold across the nose's root, the lower lids' relief, the shine of the forehead and the nose, the stubble's
+  grey. `Tools\frame-budget.ps1`: 7.35, 7.96 and 7.02 ms. The suite 357 of the baseline's 358 with every hash of
+  `r4_stumble_led`. Sheets for the owner, photo, before, after: `Saved\Films\likeness_l2\keep\403_eyes_*.jpg` to
+  `408_ears_p3.jpg`, and the whole face before the night and after, `night_face_*.jpg`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

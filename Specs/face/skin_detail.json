@@ -37,6 +37,14 @@
       "polygon": [[0.630, 0.170], [0.640, 0.145], [0.670, 0.135], [0.715, 0.135], [0.725, 0.160], [0.705, 0.200],
                   [0.700, 0.290], [0.665, 0.300], [0.640, 0.290], [0.630, 0.250]],
       "keep_finer_tx": 6
+    },
+    {
+      "name": "the crease under the jaw's edge",
+      "comment": "The delivery's relief has a sharp crease along the jaw's edge, from one jaw's corner under the chin to the other, which lay in the hollow under the jaw. With the hollow filled (decision 407) it lies on open skin and drew a dark line from the front, where the photos have a soft shadow. The band along it; the pores stay.",
+      "polygon": [[0.25, 0.665], [0.30, 0.685], [0.36, 0.695], [0.42, 0.70], [0.50, 0.705], [0.58, 0.70], [0.64, 0.695],
+                  [0.70, 0.685], [0.75, 0.665], [0.75, 0.705], [0.70, 0.73], [0.64, 0.745], [0.58, 0.745], [0.50, 0.74],
+                  [0.42, 0.745], [0.36, 0.745], [0.30, 0.73], [0.25, 0.705]],
+      "keep_finer_tx": 3
     }
   ],
   "zones": [
@@ -111,22 +119,35 @@
       "polygon": [[0.355, 0.185], [0.42, 0.170], [0.50, 0.168], [0.58, 0.170], [0.645, 0.185], [0.65, 0.255], [0.60, 0.275],
                   [0.50, 0.272], [0.40, 0.275], [0.35, 0.255]],
       "feather_tx": 30,
-      "crease_shade": 0.45,
+      "comment_lines": "Since decision 405 the photos' own lines are drawn (the spec's lines) and these, which lie between them, are the fainter lines of the photos' forehead: their shade 0.25 for 0.45 and the face's relief here 0.8 for 1.4.",
+      "crease_shade": 0.25,
       "crease_tx": 6,
-      "crease_floor": -0.55
+      "crease_floor": -0.55,
+      "face_normal_gain": 0.8
+    },
+    {
+      "name": "the chin and round the mouth",
+      "comment": "Round the mouth and on the chin the head had the MetaHuman's fine upright wrinkles, a man of 70's, where the photos' skin is even with pores. As on the cheeks: the MetaHuman's lines weakened to 0.35 with its pores kept, its colour's fine detail to 0.4 (decision 406). Between the cheeks' zones, from under the nose to the neck's.",
+      "polygon": [[0.415, 0.525], [0.40, 0.56], [0.395, 0.60], [0.41, 0.66], [0.40, 0.71], [0.50, 0.735], [0.60, 0.71],
+                  [0.59, 0.66], [0.605, 0.60], [0.60, 0.56], [0.585, 0.525], [0.50, 0.53]],
+      "feather_tx": 40,
+      "normal_share": 0.35,
+      "normal_pores_share": 1.0,
+      "pores_tx": 3,
+      "fine_share": 0.4
     }
   ],
   "folds": [
     {
       "name": "the left upper lid's fold",
-      "comment": "The photos have a sharp dark fold over each upper lid, an arch that comes down over the outer corner and runs on past it; the head had a faint crease lower down and smooth skin up to the brow (decision 295). The line was read on the two front photos in the eye's own frame (from the inner corner to the outer, heights over their line in eye widths: 0.37 at 0.05 of the width, 0.495 over the pupil, 0.165 at 1.1) and laid on the wrap by rays from the front (the face finder's corners on the wrap drawn straight from the front, made alike on both sides), then into the texture. About 103 texels a cm here: the line 1.5 mm wide, the shade under it 2.5 mm.",
+      "comment": "The photos have a sharp dark fold over each upper lid, an arch that comes down over the outer corner and runs on past it; the head had a faint crease lower down and smooth skin up to the brow (decision 295). Its colour is the photos' brown, not the red it was drawn in: over the pupil the photos' line against the skin above it is 0.62 to 0.73 in red, 0.33 to 0.60 in green and 0.22 to 0.55 in blue, the head's was 0.68 to 0.76, 0.53 to 0.55 and 0.52 to 0.57 (shade_rgb's blue 1.3 for 1.0; decision 403). The line was read on the two front photos in the eye's own frame (from the inner corner to the outer, heights over their line in eye widths: 0.37 at 0.05 of the width, 0.495 over the pupil, 0.165 at 1.1) and laid on the wrap by rays from the front (the face finder's corners on the wrap drawn straight from the front, made alike on both sides), then into the texture. About 103 texels a cm here: the line 1.5 mm wide, the shade under it 2.5 mm.",
       "line": [[0.56833, 0.34423], [0.56995, 0.33966], [0.57196, 0.33599], [0.57416, 0.33261], [0.57636, 0.32934],
                [0.57867, 0.32648], [0.58146, 0.32434], [0.58471, 0.32286], [0.58847, 0.32201], [0.59221, 0.32125],
                [0.59626, 0.32108], [0.60009, 0.32113], [0.6039, 0.32132], [0.60751, 0.32151], [0.61118, 0.32227],
                [0.61488, 0.32323], [0.61871, 0.32449], [0.62316, 0.32693], [0.62778, 0.32889], [0.63299, 0.3314],
                [0.63945, 0.33528]],
       "shade": 1.0,
-      "shade_rgb": [0.7, 1.0, 1.0],
+      "shade_rgb": [0.7, 1.0, 1.3],
       "width_tx": 7.5,
       "under_shade": 0.25,
       "under_tx": 25,
@@ -144,7 +165,7 @@
                [0.38746, 0.32816], [0.38451, 0.32876], [0.38161, 0.32919], [0.37807, 0.33056], [0.37438, 0.33158],
                [0.37013, 0.33262]],
       "shade": 1.0,
-      "shade_rgb": [0.7, 1.0, 1.0],
+      "shade_rgb": [0.7, 1.0, 1.3],
       "width_tx": 7.5,
       "under_shade": 0.25,
       "under_tx": 25,
@@ -152,6 +173,275 @@
       "bulge_tx": 5.0,
       "bulge_width_tx": 16,
       "ends_fade": 0.15
+    }
+  ],
+  "tints": [
+    {
+      "name": "the shadow beside the right eye's inner corner",
+      "comment": "The bake has a brown bar beside each eye's inner corner, from the brow's head down to the cheek, where the photos' skin runs on evenly from the nose's side: half of what is coarser than 6 texels there is made even with the skin round it (decision 403).",
+      "polygon": [[0.438, 0.33], [0.462, 0.325], [0.468, 0.365], [0.462, 0.41], [0.444, 0.412],
+                  [0.444, 0.36]],
+      "feather_tx": 12,
+      "even": 0.5,
+      "even_finer_tx": 6,
+      "reach_tx": 30,
+      "hold_tx": 6
+    },
+    {
+      "name": "the shadow beside the left eye's inner corner",
+      "comment": "The same on the left.",
+      "polygon": [[0.562, 0.33], [0.538, 0.325], [0.532, 0.365], [0.538, 0.41], [0.556, 0.412],
+                  [0.556, 0.36]],
+      "feather_tx": 12,
+      "even": 0.5,
+      "even_finer_tx": 6,
+      "reach_tx": 30,
+      "hold_tx": 6
+    },
+    {
+      "name": "the red crease under the right eye",
+      "comment": "The bake has a red line along the crease under each lower lid; the photos' crease is a shade of the skin's own colour. 0.4 of it made even (decision 403).",
+      "line": [[0.335, 0.385], [0.37, 0.393], [0.4, 0.395], [0.425, 0.392], [0.44, 0.4]],
+      "width_tx": 30,
+      "feather_tx": 10,
+      "even": 0.4,
+      "even_finer_tx": 5,
+      "reach_tx": 20,
+      "hold_tx": 5
+    },
+    {
+      "name": "the red crease under the left eye",
+      "comment": "The same on the left.",
+      "line": [[0.665, 0.385], [0.63, 0.393], [0.6, 0.395], [0.575, 0.392], [0.56, 0.4]],
+      "width_tx": 30,
+      "feather_tx": 10,
+      "even": 0.4,
+      "even_finer_tx": 5,
+      "reach_tx": 20,
+      "hold_tx": 5
+    },
+    {
+      "name": "the cheeks' colour",
+      "comment": "The skin's colour by place, on the two front photos against the head (hue, saturation; the forehead matched: 18 to 22, 0.28 to 0.32 for 20, 0.29): the cheeks' saturation 0.41 to 0.46 for 0.27 to 0.33. About half of the way: with it 0.34 to 0.40 (decision 404).",
+      "ellipses": [[0.31, 0.485, 0.085, 0.07], [0.69, 0.485, 0.085, 0.07]],
+      "feather_tx": 90,
+      "gain": [1.0, 0.86, 0.77]
+    },
+    {
+      "name": "the jowls' colour",
+      "comment": "The jowls' saturation 0.46 to 0.53 for 0.39 to 0.41; with it 0.43 to 0.45 (decision 404).",
+      "ellipses": [[0.32, 0.635, 0.075, 0.06], [0.68, 0.635, 0.075, 0.06]],
+      "feather_tx": 80,
+      "gain": [1.0, 0.9, 0.83]
+    },
+    {
+      "name": "the nose's colour",
+      "comment": "The nose's saturation 0.32 to 0.37 for 0.24 to 0.25; with it 0.28 to 0.29 (decision 404).",
+      "ellipses": [[0.5, 0.44, 0.04, 0.085]],
+      "feather_tx": 50,
+      "gain": [1.0, 0.91, 0.85]
+    },
+    {
+      "name": "the right nostril fold's red",
+      "comment": "The bake has a red line in the fold beside each nostril; the photos have a shadow there and no red. 0.7 of it made even (decision 404).",
+      "line": [[0.433, 0.445], [0.436, 0.462], [0.424, 0.47], [0.416, 0.49], [0.421, 0.505]],
+      "width_tx": 28,
+      "feather_tx": 8,
+      "even": 0.7,
+      "even_finer_tx": 4,
+      "reach_tx": 16,
+      "hold_tx": 5
+    },
+    {
+      "name": "the left nostril fold's red",
+      "comment": "The same on the left.",
+      "line": [[0.573, 0.452], [0.578, 0.463], [0.582, 0.472], [0.586, 0.49], [0.581, 0.505]],
+      "width_tx": 28,
+      "feather_tx": 8,
+      "even": 0.7,
+      "even_finer_tx": 4,
+      "reach_tx": 16,
+      "hold_tx": 5
+    },
+    {
+      "name": "the upper lip's colour",
+      "comment": "The photos' lips are pink against the skin beside them, the head's were as pale as the skin: the lower lip over the skin under it, in the texture's own space, 0.79 to 0.96 in red, 0.68 to 0.75 in green and 0.73 to 0.98 in blue, the head's 1.13, 1.02 and 1.38. The visible band of the upper lip (decision 406).",
+      "line": [[0.435, 0.566], [0.46, 0.558], [0.5, 0.555], [0.54, 0.558], [0.565, 0.566]],
+      "width_tx": 80,
+      "feather_tx": 10,
+      "gain": [0.88, 0.76, 0.78]
+    },
+    {
+      "name": "the lower lip's colour",
+      "comment": "The visible band of the lower lip: with it the face finder reads the lower lip 0.093 of the pupils' distance thick from the front for 0.074, the photos 0.093 and 0.103 (decision 406).",
+      "line": [[0.44, 0.606], [0.47, 0.613], [0.5, 0.615], [0.53, 0.613], [0.56, 0.606]],
+      "width_tx": 70,
+      "feather_tx": 10,
+      "gain": [0.84, 0.7, 0.72]
+    },
+    {
+      "name": "the lower face's colour",
+      "comment": "The chin over the forehead on the front photos 0.48, 0.25, 0.24 in red, green and blue, the head's 0.67, 0.40, 0.38: a darker, redder lower face, a part of it the photos' light from above. A part of the way (decision 406).",
+      "ellipses": [[0.5, 0.62, 0.11, 0.1]],
+      "feather_tx": 80,
+      "gain": [0.92, 0.82, 0.8]
+    },
+    {
+      "name": "the ears' colour",
+      "comment": "The delivery's ears are pink with a red hollow; on the three-quarter photo the ear has the face's own colour and its hollow is only darker. The whole ear's colour a little nearer grey, the hollow's more, with less red (decision 408).",
+      "ellipses": [[0.845, 0.465, 0.05, 0.105], [0.155, 0.465, 0.05, 0.105]],
+      "feather_tx": 30,
+      "saturation": 0.85
+    },
+    {
+      "name": "the ears' hollows",
+      "comment": "The hollow of each ear (decision 408).",
+      "ellipses": [[0.842, 0.468, 0.022, 0.038], [0.158, 0.468, 0.022, 0.038]],
+      "feather_tx": 24,
+      "saturation": 0.65,
+      "gain": [0.96, 1.12, 1.04]
+    },
+    {
+      "name": "the line under the jaw's edge",
+      "comment": "The same crease in the colour: 0.6 of it made even (decision 407).",
+      "line": [[0.28, 0.695], [0.34, 0.708], [0.40, 0.714], [0.46, 0.72], [0.50, 0.722],
+               [0.54, 0.72], [0.60, 0.714], [0.66, 0.708], [0.72, 0.695]],
+      "width_tx": 70,
+      "feather_tx": 12,
+      "even": 0.6,
+      "even_finer_tx": 5,
+      "reach_tx": 30,
+      "hold_tx": 6
+    }
+  ],
+  "lines": [
+    {
+      "name": "the forehead's line 0",
+      "comment": "The forehead's lines as the photos have them (decision 405). The two front photos were laid into the texture through a film of the head from the photo's camera (each of the film's pixels knows its place in the texture; the photo laid on the film by the pupils), and both show the same lines at the same places: rows at v 0.210 (faint), 0.227, 0.247 and 0.260 to 0.265, wavy, lower in the middle. The head's own three lay between them, at 0.216, 0.236 and 0.259. The ten lines are the first front photo's dark ridges, each carried on by 0.3 of its length at either end where it fades; a line's shade is 2.2 times and its depth 28 texels times the depth the photo shows it with (0.07 to 0.26 of the skin's lightness). Measured on a film laid the same way, the three deepest lines of a column in the mean: the photos 0.226 and 0.095, the head before 0.115, with them 0.243; lines a column 7.1 and 5.1, 4.0 before, 4.3 with them.",
+      "line": [[0.5137, 0.2096], [0.5208, 0.2095], [0.5278, 0.2095], [0.5396, 0.2094], [0.5513, 0.209],
+               [0.563, 0.2099], [0.5747, 0.2126], [0.5817, 0.2138], [0.5888, 0.2142]],
+      "shade": 0.147,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 1.88,
+      "bulge_tx": 0.67,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 1",
+      "line": [[0.3458, 0.2159], [0.3616, 0.2155], [0.3774, 0.2142], [0.3892, 0.213], [0.4009, 0.2117],
+               [0.4126, 0.2112], [0.4243, 0.2105], [0.436, 0.2102], [0.4478, 0.2091], [0.4595, 0.2092],
+               [0.4712, 0.2107], [0.4829, 0.2114], [0.4987, 0.2125], [0.5145, 0.2129]],
+      "shade": 0.233,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 2.97,
+      "bulge_tx": 1.06,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 2",
+      "line": [[0.5552, 0.2089], [0.564, 0.2092], [0.5728, 0.2099], [0.5845, 0.2112], [0.5962, 0.2134],
+               [0.6079, 0.2145], [0.6196, 0.215], [0.6313, 0.2168], [0.6401, 0.2178], [0.6488, 0.2182]],
+      "shade": 0.178,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 2.27,
+      "bulge_tx": 0.81,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 3",
+      "line": [[0.3622, 0.2345], [0.3728, 0.2339], [0.3833, 0.232], [0.395, 0.2292], [0.4067, 0.2277],
+               [0.4185, 0.227], [0.4302, 0.2265], [0.4419, 0.2252], [0.4536, 0.2243], [0.4641, 0.2237],
+               [0.4747, 0.2235]],
+      "shade": 0.392,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 4.98,
+      "bulge_tx": 1.78,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 4",
+      "line": [[0.4982, 0.2257], [0.514, 0.2257], [0.5298, 0.2254], [0.5415, 0.2251], [0.5532, 0.2249],
+               [0.5649, 0.2267], [0.5767, 0.2276], [0.5884, 0.229], [0.6001, 0.2309], [0.6118, 0.2314],
+               [0.6235, 0.2321], [0.6353, 0.2341], [0.6511, 0.2355], [0.6669, 0.2359]],
+      "shade": 0.422,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 5.38,
+      "bulge_tx": 1.92,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 5",
+      "line": [[0.431, 0.2261], [0.4433, 0.2262], [0.4556, 0.2268], [0.4673, 0.2275], [0.479, 0.2297],
+               [0.4907, 0.2313], [0.5024, 0.2321], [0.5142, 0.2312], [0.5259, 0.2294], [0.5376, 0.2282],
+               [0.5499, 0.2273], [0.5622, 0.2269]],
+      "shade": 0.576,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 7.34,
+      "bulge_tx": 2.62,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 6",
+      "line": [[0.3638, 0.2458], [0.3901, 0.2457], [0.4165, 0.2456], [0.4282, 0.2452], [0.4399, 0.2441],
+               [0.4517, 0.2445], [0.4634, 0.2453], [0.4751, 0.2475], [0.4868, 0.2492], [0.4985, 0.2505],
+               [0.5103, 0.2528], [0.522, 0.253], [0.5337, 0.2499], [0.5454, 0.2474], [0.5571, 0.2468],
+               [0.5688, 0.2466], [0.5806, 0.2469], [0.5923, 0.2482], [0.6187, 0.2485], [0.645, 0.2486]],
+      "shade": 0.557,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 7.08,
+      "bulge_tx": 2.53,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 7",
+      "line": [[0.3837, 0.26], [0.3943, 0.26], [0.4048, 0.2601], [0.4165, 0.2602], [0.4282, 0.2595],
+               [0.4399, 0.2596], [0.4517, 0.2598], [0.4634, 0.2607], [0.4751, 0.2617], [0.4856, 0.2624],
+               [0.4962, 0.2626]],
+      "shade": 0.559,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 7.11,
+      "bulge_tx": 2.54,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 8",
+      "line": [[0.5395, 0.2655], [0.5483, 0.2654], [0.5571, 0.2649], [0.5688, 0.2641], [0.5806, 0.2634],
+               [0.5923, 0.2632], [0.604, 0.2636], [0.6157, 0.2642], [0.6245, 0.2645], [0.6333, 0.2647]],
+      "shade": 0.464,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 5.91,
+      "bulge_tx": 2.11,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
+    },
+    {
+      "name": "the forehead's line 9",
+      "line": [[0.4497, 0.2623], [0.4585, 0.2628], [0.4673, 0.264], [0.479, 0.2662], [0.4907, 0.2675],
+               [0.5024, 0.2662], [0.5142, 0.2655], [0.5259, 0.2637], [0.5347, 0.2627], [0.5435, 0.2623]],
+      "shade": 0.323,
+      "shade_rgb": [0.75, 1.0, 1.1],
+      "width_tx": 4.5,
+      "depth_tx": 4.12,
+      "bulge_tx": 1.47,
+      "bulge_width_tx": 12,
+      "ends_fade": 0.19
     }
   ],
   "keep_out": [

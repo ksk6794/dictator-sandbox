@@ -62,7 +62,19 @@ nape_fill  The back of the neck brought back, where it is hollow under the back 
            curve is flat beyond them, so the fill begins under the back of the head and ends above the shoulders
            without a crease). Whole within "full_x_cm" of the head's middle, fading to nothing at "to_x_cm" to either
            side (the ears lie beyond it), and only skin behind "behind_y_cm": nothing at its first value, whole from its
-           second. The neck gets deeper and no wider."""
+           second. The neck gets deeper and no wider.
+swell      The soft tissue of a place filled out, on both sides of the face alike (or, with "middle": true, once on the
+           head's middle): within an ellipsoid ("centre_cm": x from the head's middle outward, y, z; "radius_cm" along
+           each axis) a node moves by "cm" along "direction" (x outward from the head's middle, y, z; made a unit
+           vector), whole within "full" of the radius from the centre (0 without it) and by a smooth step to nothing at
+           the ellipsoid's surface, so the fill begins and ends without a crease. With "only_under": the plane's
+           "normal" and "at_cm" (a point of it), a node moves only as far as it lies behind that plane along the
+           direction, by "cm" at most: a hollow is filled up to a plane and what already reaches it stays.
+smooth     The skin's relief of a place made even: within an ellipsoid (as swell's: "centre_cm", "radius_cm", "full",
+           "middle") every node is moved "passes" times toward the mean of the nodes it shares an edge with, by "share"
+           of the way times its weight in the ellipsoid. Ridges and grooves a few edges wide go (the cords of the neck),
+           the shape they lie on stays: a pass moves a node of a round surface by its edge's length squared over four
+           times the radius."""
 
 import json
 import sys
@@ -455,6 +467,54 @@ def nape_fill(points, edit):
                  "back_of_the_middle_by_height_cm_before_after": by_height}
 
 
+def swell(points, edit):
+    out = points.copy()
+    centre, radius = np.asarray(edit["centre_cm"], float), np.asarray(edit["radius_cm"], float)
+    way = np.asarray(edit["direction"], float)
+    way = way / np.linalg.norm(way)
+    full = float(edit.get("full", 0.0))
+    said = {"sides": {}}
+    sides = (("middle", 1.0),) if edit.get("middle") else (("left", 1.0), ("right", -1.0))
+    for side, sgn in sides:
+        mirror = np.array([sgn, 1.0, 1.0])
+        far = np.linalg.norm((points * mirror - centre) / radius, axis=1)
+        share = 1.0 - smoothstep01((far - full) / (1.0 - full))
+        move = edit["cm"] * share
+        if "only_under" in edit:
+            plane = edit["only_under"]
+            normal = np.asarray(plane["normal"], float)
+            normal = normal / np.linalg.norm(normal)
+            # how far along the direction a node is from the plane (positive: it lies behind the plane)
+            short = ((np.asarray(plane["at_cm"], float) - points * mirror) @ normal) / max(float(way @ normal), 1e-6)
+            move = np.clip(np.minimum(move, short * share), 0.0, None)
+        hit = move > 0
+        out[hit] += move[hit, None] * (way * mirror)
+        said["sides"][side] = {"moved_nodes": int(hit.sum()), "moved_max_cm": round(float(move.max()), 3)}
+    return out, said
+
+
+def smooth(points, edit):
+    out = points.copy()
+    centre, radius = np.asarray(edit["centre_cm"], float), np.asarray(edit["radius_cm"], float)
+    full = float(edit.get("full", 0.0))
+    weight = np.zeros(len(points))
+    for sgn in ((1.0,) if edit.get("middle") else (1.0, -1.0)):
+        far = np.linalg.norm((points * np.array([sgn, 1.0, 1.0]) - centre) / radius, axis=1)
+        weight = np.maximum(weight, 1.0 - smoothstep01((far - full) / (1.0 - full)))
+    hit = np.nonzero(weight > 0)[0]
+    pairs = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+    pairs = np.unique(np.sort(pairs, axis=1), axis=0)
+    pairs = np.concatenate([pairs, pairs[:, ::-1]])
+    pairs = pairs[np.isin(pairs[:, 0], hit)]
+    count = np.bincount(pairs[:, 0], minlength=len(points)).astype(float)
+    for _ in range(int(edit["passes"])):
+        total = np.zeros_like(out)
+        np.add.at(total, pairs[:, 0], out[pairs[:, 1]])
+        mean = total[hit] / np.maximum(count[hit], 1.0)[:, None]
+        out[hit] += (edit["share"] * weight[hit])[:, None] * (mean - out[hit])
+    return out, {"smoothed_nodes": int(len(hit))}
+
+
 def lid_fold(points, edit):
     out = points.copy()
     said = {"sides": {}}
@@ -476,7 +536,7 @@ def lid_fold(points, edit):
     return out, said
 
 
-KINDS = {"ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
+KINDS = {"swell": swell, "smooth": smooth, "ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
          "lid_fold": lid_fold, "nape_fill": nape_fill}
 start = nodes.copy()
 for edit in spec["edits"]:

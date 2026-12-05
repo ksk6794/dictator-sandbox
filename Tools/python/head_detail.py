@@ -24,7 +24,9 @@ name is the spec's own, and outside every zone the result is what it is without 
 nostrils, the eyes' openings, the lips' edge: spec "keep_out", ellipses in the texture's units, 0 to 1) the face keeps its own.
 A fold the photos have and the maps lack is drawn along its line (spec "folds", each a "line" of [u, v] points and what
 fold_maps reads: the colour darkened across the line, the relief a crease with a roll over it), after everything else and
-inside keep_out as well; without the key the maps are the same to the bit.
+inside keep_out as well; without the key the maps are the same to the bit. A line of the skin that stays whatever the face
+does (the forehead's lines) is drawn the same way from the spec's "lines": face_fold.py, which takes every fold of "folds"
+out under a shut lid, does not read that key.
 The upper lids' skin that an open eye hardly shows (spec "lid_clean", optional; docs/face.md, part F2) is made clean before
 anything else: the delivered head had its eyes open, and the bake smeared lashes and streaks into the lid's gathered skin,
 which a closing eye spreads out. "shown" is lid_zone.py's picture of how much of each texel the open eye shows against a
@@ -36,6 +38,14 @@ skin right at the zone's edge is the shadow the bake has under the fold, and a l
 faded in over feather_tx texels inward from the zone's edge, so that no texel outside the zone changes; mh_share of the
 MetaHuman's fine detail is then laid there as on the rest of the face, keep_out or not. Without the key the maps are the
 same to the bit.
+A place whose colour differs from the photos' is put right where it is (spec "tints", optional; decision 403), before
+the folds are drawn: each a "polygon" of [u, v] corners, "ellipses" ([u, v, ru, rv] each) or a "line" of [u, v] points
+"width_tx" texels wide, the edge faded over the tint's feather_tx texels, and what is done inside by that weight: "even",
+the share by which the colour coarser than even_finer_tx (in the log of the linear colour) is brought to a membrane
+stretched from reach_tx texels outside the place (the values there, smoothed over hold_tx texels, held): a streak, a
+shadow the bake put there or a redness goes, the pores and fine lines over it stay; "gain", a gain for each channel of the
+linear colour; "saturation", by which each channel's log is moved from the mean of the three. Without the key the maps
+are the same to the bit.
 The skin's tone (spec "tone_gain", optional: a gain for each channel of the linear colour) is laid on the face's colour
 last and on the body's colour the same, so that the two still meet at the neck.
 Written to the spec's out folder: T_Face_BC.png, T_Face_N.png (for metahuman-head.ps1 -Steps skin), T_Body_BC.png copied from
@@ -230,6 +240,60 @@ def fold_maps(size, fold):
     return (r0, r1, c0, c1), (-shade * ends).astype(np.float32), np.stack([-right, -down], -1).astype(np.float32)
 
 
+def tint_weight(size, tint):
+    """A tint's weight, 0 to 1 (float32): its polygon, its ellipses or the band along its line, the edge faded over the
+    tint's feather_tx texels."""
+    image = Image.new("L", (size, size), 0)
+    draw = ImageDraw.Draw(image)
+    if "polygon" in tint:
+        draw.polygon([(u * size, v * size) for u, v in tint["polygon"]], fill=255)
+    elif "ellipses" in tint:
+        for cu, cv, ru, rv in tint["ellipses"]:
+            draw.ellipse([(cu - ru) * size, (cv - rv) * size, (cu + ru) * size, (cv + rv) * size], fill=255)
+    else:
+        points = [(u * size, v * size) for u, v in tint["line"]]
+        width = max(int(round(tint["width_tx"])), 1)
+        draw.line(points, fill=255, width=width, joint="curve")
+        for x, y in (points[0], points[-1]):
+            draw.ellipse([x - width / 2, y - width / 2, x + width / 2, y + width / 2], fill=255)
+    inside = (np.asarray(image) > 0).astype(np.float32)
+    return np.clip(ndimage.gaussian_filter(inside, tint["feather_tx"], mode="nearest"), 0.0, 1.0)
+
+
+def apply_tints(colour, tints, size):
+    """The spec's "tints" laid on the linear colour, one after the other, each in the box of texels it reaches. Returns
+    what each did: its texels and the mean colour there (sRGB, 0 to 255) before and after."""
+    said = []
+    for tint in tints:
+        weight = tint_weight(size, tint)
+        rows, cols = np.nonzero(weight > 1e-3)
+        even = float(tint.get("even", 0.0))
+        pad = int(tint.get("reach_tx", 0) + 3 * tint.get("hold_tx", 0) + 4 * tint.get("even_finer_tx", 0)) + 8 if even > 0 else 0
+        r0, r1, c0, c1 = rows.min() - pad, rows.max() + 1 + pad, cols.min() - pad, cols.max() + 1 + pad
+        if r0 < 0 or c0 < 0 or r1 > size or c1 > size:
+            raise SystemExit("HEAD DETAIL ERROR: the tint '%s' reaches the texture's border" % tint["name"])
+        w = weight[r0:r1, c0:c1, None]
+        log = np.log(np.maximum(colour[r0:r1, c0:c1], 1e-4)).astype(np.float32)
+        core = w[..., 0] > 0.5
+        before = to_srgb(np.exp(log[core]).mean(0)) * 255.0
+        if even > 0:
+            coarse = blur(log, tint["even_finer_tx"])
+            reach = w[..., 0] > 1e-3
+            if tint.get("reach_tx", 0) > 0:
+                reach = ndimage.binary_dilation(reach, iterations=int(tint["reach_tx"]))
+            log = log + (w * np.float32(even)) * (membrane(coarse, reach, tint["hold_tx"]) - coarse)
+        if "gain" in tint:
+            log = log + w * np.log(np.asarray(tint["gain"], np.float32))
+        if "saturation" in tint:
+            mean = log.mean(-1, keepdims=True)
+            log = mean + (1.0 + w * np.float32(tint["saturation"] - 1.0)) * (log - mean)
+        colour[r0:r1, c0:c1] = np.where(w > 1e-3, np.exp(log), colour[r0:r1, c0:c1])
+        after = to_srgb(np.exp(log[core]).mean(0)) * 255.0
+        said.append({"name": tint["name"], "texels": int(core.sum()), "srgb_before": [round(float(x), 1) for x in before],
+                     "srgb_after": [round(float(x), 1) for x in after]})
+    return said
+
+
 def zone_weights(size, zones):
     """Each zone's weight, 0 to 1 (float32): its polygon, the edge faded over the zone's feather_tx texels."""
     weights = []
@@ -325,8 +389,11 @@ def main(spec_path):
                                             colour[r0:r1, c0:c1])
             report["crease_shade"].append({"name": zone["name"], "texels_shaded": int((shade < -0.02).sum()),
                                            "deepest_tx": round(float(depth.min()), 3), "darkest": round(float(shade.min()), 3)})
+    # A place whose colour differs from the photos', put right where it is, before the folds are drawn over it.
+    if "tints" in spec:
+        report["tints"] = apply_tints(colour, spec["tints"], size)
     # A fold the photos have and the face's maps lack, drawn along its line: in the colour here, in the relief below.
-    folds = [(fold, fold_maps(size, fold)) for fold in spec.get("folds", [])]
+    folds = [(fold, fold_maps(size, fold)) for fold in spec.get("folds", []) + spec.get("lines", [])]
     report["folds"] = []
     for fold, ((r0, r1, c0, c1), shade, _) in folds:
         colour[r0:r1, c0:c1] = colour[r0:r1, c0:c1] * np.exp(shade[..., None] * np.asarray(fold.get("shade_rgb", [1, 1, 1]), np.float32))
