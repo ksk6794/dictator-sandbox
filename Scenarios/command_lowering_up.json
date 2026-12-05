@@ -33,7 +33,7 @@
                                      ]
                    },
                    {
-                       "t":  3.35,
+                       "t":  5.2,
                        "type":  "viewer",
                        "at_bone":  "pelvis",
                        "path":  [
@@ -80,7 +80,7 @@
                                 ]
                    },
                    {
-                       "t":  4.4,
+                       "t":  6.25,
                        "type":  "console",
                        "command":  "Sandbox.Command get_up"
                    }

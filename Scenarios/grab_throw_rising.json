@@ -28,11 +28,29 @@
       "effector": "hand_left",
       "path": [
         {
-          "t": 0,
+          "t": 0.0,
           "location_cm": [
-            -18,
-            115,
-            95
+            -76,
+            5,
+            150.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.7,
+          "location_cm": [
+            -76,
+            5,
+            150.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 6.05,
+          "location_cm": [
+            -76,
+            5,
+            115
           ],
           "grip": 0
         }
@@ -44,18 +62,36 @@
       "effector": "hand_right",
       "path": [
         {
-          "t": 0,
+          "t": 0.0,
           "location_cm": [
-            18,
-            115,
-            95
+            -40,
+            5,
+            150.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.7,
+          "location_cm": [
+            -40,
+            5,
+            150.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 6.05,
+          "location_cm": [
+            -40,
+            5,
+            115
           ],
           "grip": 0
         }
       ]
     },
     {
-      "t": 4.4,
+      "t": 6.7,
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "spine_04",
@@ -64,9 +100,9 @@
         {
           "t": 0,
           "location_cm": [
-            -18,
-            115,
-            95
+            -76,
+            5,
+            115
           ],
           "grip": 0
         },
@@ -154,7 +190,7 @@
       ]
     },
     {
-      "t": 4.4,
+      "t": 6.7,
       "type": "effector",
       "effector": "hand_right",
       "at_bone": "spine_04",
@@ -163,9 +199,9 @@
         {
           "t": 0,
           "location_cm": [
-            18,
-            115,
-            95
+            -40,
+            5,
+            115
           ],
           "grip": 0
         },

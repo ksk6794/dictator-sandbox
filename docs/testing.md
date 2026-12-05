@@ -16132,3 +16132,60 @@ side). On the side-lying body's film (`d384_side`, not yet shown) the far hand p
 19 timed to the rise from the back (31 before the hand; `getup_turn_back_front` among them until its limit on the hips' line
 at the turn's end went from 30 to 80 degrees: the body rises from the prop). With the files (the switch 0): 354 of 355, 73
 unit tests, 354 hashes those of `d385_turn`, the turn's scenario changed. Baseline `d387_palm`.
+
+## The turn onto the front switched on (`getup.turn_front` 1, the owner's yes on `d384_back`) (5 December 2026, 16:27 to 17:18)
+
+Decision 388. The owner's word on the pair of decision 387: "Включай". `getup.turn_front` is 1 in the files; what follows was
+found and done while it was switched on.
+
+**A held body does not turn.** With the switch `command_give_hand_lying` lost the grip of the hand the body had been given
+(the body turned over under it) and `struggle_phase_hold` showed no struggle. A body that any hand holds as its get-up begins
+rises as it lies, by the clip from the back, as before the turn (`StartGetUp`, `StartRoll`: no hold).
+
+**The hand's place, from a close look.** Decision 387's journal says the hand is on the floor from 4.6 to 5.7 s. The close
+frames show otherwise: the point was the shoulders' width and 8 cm from the lying shoulder, 63 to 69 cm from the shoulder
+that props, with an arm that reaches about 55; the wrist hung 11 to 29 cm over the floor and the hand lay on the other hand.
+The point is now 24 cm in front of the lying shoulder (`getup.turn_palm_out_cm` 24, measured from that shoulder): 48 to 52 cm
+from the propping one in the runs' logs, both hands side by side on the floor from 5.0 to 5.7 s
+(`Saved\Films\d384_back\pair.mp4`, filmed again; the hand is lifted for a moment near 4.9 s as the clip begins).
+
+**An upright body let fall after its wait.** `struggle_phase_hit` failed with the turn: its second get-up, by the clip from
+the front, reached the clip's end at 13.26 s and stood there upright (pelvis 86 cm, feet 3 and 8 cm from the clip's) with
+the floor under one foot only, 450 N of 784, and the world's pull carrying the rest: not both feet, and not one foot with
+`getup.stood_one_foot_share` (0.8). After `getup.stall_s` it was given up and fell from standing. Now a body that is upright
+when that wait runs out with one foot under more than half its weight (fixed in the code: it says "on its feet, not
+hanging") has stood: it steps once and stands at 16.5 s. In the suite this reaches that scenario alone.
+
+**The scenarios.** With the switch 19 failed (decision 387) and more passed without meeting the moment they name. 39 are
+timed again: against the same runs with the switch off, each event now meets the push-up (the clip from the front at 0.9 to
+1.1 s, the pelvis 19 to 34 cm up), the kneel (1.3 to 1.45 s, about 50 cm) or the rise's beginning (1.6 to 1.9 s, 50 to 64
+cm). A hand that takes a foot, a wrist or the chest waits 110 to 150 cm up over the place and comes down beside it half a
+second before; `getup_held`'s hands come 1.1 s later; `command_get_up_near`, `command_give_hand_rising` and the three
+`protect_phase_lowering_*` have their limits on a moment moved with it, `command_give_hand_rising`'s gap 10 to 12 cm (10.4:
+the body reaches from its front). `getup_roll_left_back`, `getup_roll_right_back` and `getup_gathers_over_a_second` keep
+what they were written for, the roll onto the back and the order of a start from it, by `getup.turn_front=0` at their start.
+The scenarios struck, pushed or held in the first second of a get-up (`getup_gather_*`, `getup_roll_*`,
+`command_hit_interrupted`) now meet the turn itself and pass as they are.
+
+**Checks, with the files.** The suite 354 of 355 against `d387_palm`: 246 hashes the same, 109 changed, each with a turn in
+it. 73 unit tests. The stand on three seeds 148 of 150 (144 at the first attempt, 1.08 attempts a fall), the knockdowns 8
+of 8, the push matrix and the grab's 93 pulls pass, the scorecard's time to stand 5.6 s as before. The stand pressed with
+300 N on three seeds, the turn on and off (`d388_press_on`, `d388_press_off`): 149 and 148 of 150, 99 at the first attempt
+in both, 116 and 119 bodies stood while pressed. Held by two hands (`d388_hold_on`, `d388_hold_off`): 145 and 147 of 150,
+11 at the first attempt in both.
+
+**Open, found here.**
+- C25. The command's largest jump is 395 N*m as before (decision 15's bound is 439). The largest step of a target is 165
+  degrees where it was 106: `getup_pressed_two_hands` (an upper arm, 164.9 at 13.6 s, the hand laid on the floor of a body
+  pressed down), `getup_drag_wrists_crouch` (160.6 at 7.06 s, a body dragged by the wrists) and `getup_phase_sit_hit` (a
+  wrist, 144.2 at 8.67 s, 0.11 s after the blow that ends the get-up). With `getup.turn_palm=0` all three are 54 to 63
+  (`Saved\Sweeps\d388_g`); a release over 0.05 s takes the third away, a hold of 0.2 s the first and the third, neither the
+  second. An undisturbed turn's largest step is 37 degrees. Not repaired.
+- `protect_hit_rising_legs` (50 N*s on the thigh of a rising body, covered within 1.2 s, the head no faster down than 2
+  m/s): at 5.9 and 6.2 s of the new rise no palm is on the thigh in time, at 6.7 s the head comes down at 2.66 m/s, at 6.45
+  s it passes with 1.99 (`Saved\Sweeps\d388_f`); before the turn it passed with 1.94. The file has 6.45 s: a moment that
+  passes, not a cover that works from the knees.
+- The side-lying body with the turn (`Saved\Films\d384_side`): its far hand passes by the face on its way over. Not yet
+  shown to the owner.
+
+Baseline `d388_on`.

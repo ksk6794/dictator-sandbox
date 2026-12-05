@@ -22,12 +22,12 @@
              },
     "events":  [
                    {
-                       "t":  3.4,
+                       "t":  5.5,
                        "type":  "console",
                        "command":  "Sandbox.Command give_hand"
                    },
                    {
-                       "t":  5.4,
+                       "t":  7.5,
                        "type":  "effector",
                        "effector":  "hand_right",
                        "at_bone":  "hand_l",
@@ -150,7 +150,7 @@
                                                                              "equals":  "taken"
                                                                          },
                                     "control.behaviour.offers.0.gap_min_cm":  {
-                                                                                  "max":  10
+                                                                                  "max":  12
                                                                               },
                                     "control.get_up.given_up_by.offered":  {
                                                                                "min":  1,

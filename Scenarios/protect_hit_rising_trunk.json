@@ -22,7 +22,7 @@
              },
     "events":  [
                    {
-                       "t":  3.9,
+                       "t":  5.9,
                        "type":  "impulse",
                        "body":  "spine_04",
                        "impulse_ns":  50,

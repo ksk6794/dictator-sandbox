@@ -24,6 +24,11 @@
     {
       "t": 0,
       "type": "console",
+      "command": "Sandbox.Tune getup.turn_front=0"
+    },
+    {
+      "t": 0,
+      "type": "console",
       "command": "Sandbox.Tune getup.start_order=1"
     },
     {

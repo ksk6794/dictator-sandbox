@@ -32,7 +32,7 @@
       ]
     },
     {
-      "t": 8.5,
+      "t": 9.8,
       "type": "impulse",
       "body": "spine_04",
       "impulse_ns": 30,
@@ -50,7 +50,10 @@
     "max_get_up_attempts": 1,
     "max_joint_stretch_cm": 2.0,
     "measures": {
-      "control.get_up.hit_free_min": { "min": 0.45, "max": 0.55 }
+      "control.get_up.hit_free_min": {
+        "min": 0.45,
+        "max": 0.55
+      }
     }
   }
 }

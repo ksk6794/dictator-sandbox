@@ -32,7 +32,7 @@
       ]
     },
     {
-      "t": 7.0,
+      "t": 8.1,
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "spine_04",
@@ -80,7 +80,7 @@
       ]
     },
     {
-      "t": 7.0,
+      "t": 8.1,
       "type": "effector",
       "effector": "hand_right",
       "at_bone": "pelvis",

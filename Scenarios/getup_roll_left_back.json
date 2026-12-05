@@ -20,7 +20,13 @@
     ],
     "laid_deg": -65
   },
-  "events": [],
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune getup.turn_front=0"
+    }
+  ],
   "expect": {
     "end_state": "standing",
     "min_get_ups": 1,

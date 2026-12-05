@@ -3469,7 +3469,8 @@ bool USandboxBodyController::StartGetUp(FString& OutError)
 		// Decision 384 (getup.turn_front): a body on its back turns over a side onto its front first, and rises from there. Not one
 		// that lies over a tabletop or a seat with its feet on the floor: it rises by the part of a clip that fits it.
 		double OverFloorZ = 0.0;
-		if (bRead && Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !bHeldUp && !(Tuning.GetUp.OverSurface > 0.5 && IsOverSurface(OverFloorZ, true)))
+		// (Not a body a hand holds by any part: it gets up as it lies, on the hand it was offered or against the hold, as before the turn.)
+		if (bRead && Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !bHeldUp && Holds.Num() == 0 && !(Tuning.GetUp.OverSurface > 0.5 && IsOverSurface(OverFloorZ, true)))
 		{
 			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
 		}
@@ -3535,7 +3536,7 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 		bToFront = GivenUpRollWay == 0;
 	}
 	// Decision 384 (getup.turn_front): every roll is a turn onto the front; from a side it begins with the stage that goes over.
-	const bool bTurn = Tuning.GetUp.TurnFront > 0.5;
+	const bool bTurn = Tuning.GetUp.TurnFront > 0.5 && Holds.Num() == 0;
 	if (bTurn)
 	{
 		bToFront = true;
@@ -3623,13 +3624,15 @@ void USandboxBodyController::PlaceTurnPalm(int32 Side)
 	const FVector Up = (Chest->GetUnrealWorldTransform().GetLocation() - Pelvis->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
 	const FVector Along = FVector(Up.X, Up.Y, 0.0).GetSafeNormal();
 	const FVector Left = Shoulders[0] - Shoulders[1];
-	// The way the body goes over: level, across its length, where its front looks (FSandboxBodyProbe::LyingSide's front). The shoulder
-	// that comes over lands the shoulders' width from the one that lies.
+	// The way the body goes over: level, across its length, where its front looks (FSandboxBodyProbe::LyingSide's front). The point is
+	// measured from the shoulder that lies: the body does not come down flat, it stays propped with the other shoulder some 50 cm up,
+	// and a point the shoulders' width out (where that shoulder would land) was 63 to 69 cm from it, past the arm's reach: the wrist
+	// hung 11 to 29 cm over the floor.
 	const FVector Front = FVector::CrossProduct(Up, Left.GetSafeNormal());
 	FVector Out = Front - Along * (Front | Along);
 	Out.Z = 0.0;
 	Out = Out.GetSafeNormal();
-	FVector Point = Shoulders[1 - Side] + Out * (Left.Size() + Tuning.GetUp.TurnPalmOutCm) - Along * Tuning.GetUp.TurnPalmBackCm;
+	FVector Point = Shoulders[1 - Side] + Out * Tuning.GetUp.TurnPalmOutCm - Along * Tuning.GetUp.TurnPalmBackCm;
 	if (Along.IsNearlyZero() || Out.IsNearlyZero())
 	{
 		return;
@@ -7573,7 +7576,14 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 			FMath::Max(Balance.FootForceN[0], Balance.FootForceN[1]) >= Tuning.GetUp.StoodOneFootShare * WeightN;
 		GetUpRun.OneFootS = bOneFootNow ? GetUpRun.OneFootS + DeltaTime : 0.0;
 		const bool bOnOneFoot = bOneFootNow && GetUpRun.OneFootS >= Tuning.GetUp.StoodOneFootS - KINDA_SMALL_NUMBER;
-		if (!bHeldDown && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot))
+		// Decision 388: an upright body that has waited out getup.stall_s at its clip's end with one foot under more than half its
+		// weight has stood. (The world's pull, which never comes down while the clip waits, carried 0.4 of the weight and the other
+		// foot touched the floor without load: neither both feet nor one foot with stood_one_foot_share, so after 3 s the attempt was
+		// given up and a body that stood upright fell, struggle_phase_hit.) Half the weight, fixed: it says "on its feet, not hanging".
+		constexpr double WaitedOutShare = 0.5;
+		const bool bWaitedOut = GetUpRun.StallS > Limits.StallS && Balance.bValid && !bCrawling &&
+			FMath::Max(Balance.FootForceN[0], Balance.FootForceN[1]) >= WaitedOutShare * WeightN;
+		if (!bHeldDown && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot || bWaitedOut))
 		{
 			++GetUpView.Successes;
 			GetUpView.DurationS = ElapsedS - GetUpView.StartedS;
@@ -7585,7 +7595,8 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 			GivenUpClip.Reset();
 			GivenUpRollWay = INDEX_NONE;
 			ReleaseClipPose();
-			EnterState(ESandboxBodyState::Standing, FString::Printf(TEXT("got up in %.2f s"), GetUpView.DurationS));
+			EnterState(ESandboxBodyState::Standing, FString::Printf(TEXT("got up in %.2f s%s"), GetUpView.DurationS,
+				bOnFeet || bOnOneFoot ? TEXT("") : TEXT("; upright on one foot when the wait at the clip's end ran out")));
 			return;
 		}
 	}

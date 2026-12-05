@@ -32,7 +32,7 @@
                                      ]
                    },
                    {
-                       "t":  7.0,
+                       "t":  8.55,
                        "type":  "impulse",
                        "body":  "pelvis",
                        "impulse_ns":  5400,

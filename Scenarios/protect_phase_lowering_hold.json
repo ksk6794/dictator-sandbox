@@ -33,7 +33,7 @@
                                      ]
                    },
                    {
-                       "t":  4.05,
+                       "t":  5.2,
                        "type":  "viewer",
                        "at_bone":  "pelvis",
                        "path":  [
@@ -80,7 +80,7 @@
                                 ]
                    },
                    {
-                       "t":  5,
+                       "t":  6.15,
                        "type":  "effector",
                        "effector":  "hand_right",
                        "at_bone":  "lowerarm_l",
@@ -89,9 +89,9 @@
                                     {
                                         "t":  0,
                                         "location_cm":  [
-                                                            40,
-                                                            90,
-                                                            120
+                                                            -100,
+                                                            -100,
+                                                            70
                                                         ],
                                         "grip":  0
                                     },
@@ -154,8 +154,8 @@
                                                                              "max":  110
                                                                          },
                                     "control.behaviour.lowerings.0.decided_s":  {
-                                                                                    "min":  4.5,
-                                                                                    "max":  4.7
+                                                                                    "min":  5.65,
+                                                                                    "max":  5.85
                                                                                 }
                                 },
                    "effector_grabs":  1,
