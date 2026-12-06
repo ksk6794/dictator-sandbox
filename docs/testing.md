@@ -13307,6 +13307,49 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   start, other programs' share in it, limit 6.2); the whole suite 367 of 368, 368 scenarios with the hashes of `r4_pull_walk`
   and none changed. Sheets for the owner: `Saved\Films\likeness_l2\keep\410_mouth_*.jpg`; `night_face_*.jpg` made again from
   this state.
+- **A fresh reader of the night's sheets, and the lower face's red taken back** (6 December 2026, closed at 02:44; decision
+  411). The three sheets `night_face_*.jpg` (photo, before the night, now) were given to a reader who had seen none of the
+  night's work, for a ranked list of what still differs; each of its twelve items was then held to a measure before anything
+  was done. What became of them. (1) The lower face leaner than the photos': soft tissue, the place of decision 407's swells,
+  which wait for the owner's look. (2) The lips thinner and the mouth narrower: by the finder's landmarks the mouth is 0.836
+  of the pupils' distance wide for the photos' 0.847 and 0.864 and the lower lip 0.088 thick for 0.103 and 0.093; the reader's
+  1.1 for 0.92 to 0.98 came from the photos' mouth line, which runs on into the fold at each corner. Left. (3) The upper lids
+  hooded too little, a strip of lid showing: the lids' own shape, which the rig, the fold of decision 295 and the fitted
+  corrective of decision 309 rest on; not touched in unattended work. (4, 5) The hair's look and colour: taken by the owner,
+  decisions 396 to 400. (6) The brows: decision 402 waits. (7) The ears flatter and the head narrower at them, 2.9 for 3.07:
+  on a ruler in the pupils' frame the ears' outer edges are 2.98 and 2.87 apart on the two front photos and 2.89 on the head,
+  the lobes end 0.58 and 0.63 under the pupils' line for 0.62 (`h6_width.py`, new, finds an outline's edge by the strongest
+  step of colour and is misled by the hair over the head's ears: the ruler was read by eye). Left. (8) The skin too smooth:
+  the photos' sharpness, flash and stubble are in the reader's figure, and the zones that took the MetaHuman's lines off the
+  cheeks, the forehead and the chin (decisions 287, 288 and 406) are the owner's or wait for him. Left. (9) The nose: measured
+  the same night, in the bullet above. (10) The skin under the eyes pink where the photos' is pale with a violet shade at the
+  inner corner: in the pupils' frame the bag's red over green stands 0.36 over the forehead's on his right and 0.18 on his
+  left for the photos' 0.20 to 0.24; the left is the photos', the right lies in the room's shade (the right cheek reads 0.79
+  of the forehead's lightness, the left 1.00), and shade reddens skin. Left. (11) The forehead's lines read as drawn: decision
+  405 waits. (12) No beard's shade over the upper lip: by `h6_tone.py` the skin over the upper lip has 0.60 of the cheeks'
+  lightness on the head for the photos' 0.61 and 0.72. Left. Also named, a darker band under the jaw on either side of the
+  chin: the baked colour is even there (a lightness of 0.19 to 0.22 across it), the band is the shade under the filled jaw.
+  Left. **The chin's red** came of the reader's 'pinker chin'. `h6_place.py` (new, `Saved\Tools\likeness`) reads the colour by
+  place in the texture's own space, from a photo and a film laid there by `photo_uv.py`, with boxes that lie where the front
+  photos are lit: the chin's ball, the skin beside the chin, the jowls, the bags, against the cheek and the forehead. The
+  jowls and the forehead over the cheek agreed with the photos; the chin and the skin beside it were redder against both
+  references, as the register's row has it. Why decision 406 read the opposite: `h6_tone.py`'s chin box, 1.55 to 1.8 under the
+  pupils, lies on the photos in the shade under the lower lip (0.32 of the forehead's lightness there). In the three-quarter
+  photo and the one from above the mouth is open and the lips are laid over the chin's boxes: only the front photos count for
+  the chin. One trial built (the gain 0.81, 0.855, 0.875 for 0.92, 0.82, 0.8) and taken: its figures are the register's; in
+  three quarters the film reads 0.16 over the cheek for 0.30. `h6_tone.py` on the built state: the chin's saturation over the
+  forehead's 1.54 for 1.72 (the photos 1.80 and 1.50), the lower lip's 1.70 for 1.87 (1.60 and 1.69). The finder reads the
+  lower lip 0.082 thick for 0.088 and the mouth 0.820 wide for 0.836 on this state, the lips' colour being nearer the skin's:
+  within what it moves between two films of one head, and said here. A lesson: a place's colour is compared where both
+  pictures are lit, and against two places the change does not touch. Measured after decision 410 and left, not yet written:
+  the line between the lips (`h6_seam.py`, new: its ends against its middle in the pupils' frame): the ends lie above the
+  middle by 0.047 and 0.031, 0.051 and 0.032 on the two front photos and by 0.040 and 0.049 on the head, so the corners do not
+  hang lower than the photos' and the drooping look is the pouches' shade; the skin's lightness and saturation by place on
+  four photos laid into the texture: the differences follow each photo's light and view, no change of the whole tone (decision
+  290 stays); a ridge of the relief on the right temple lies under the hair. Checks on the state as committed:
+  `Tools\frame-budget.ps1` 7.33, 7.92 and 6.95 ms (the card's memory 5.80 GB, the drifting figure of the bullet above; limit
+  6.2); the whole suite 367 of 368, 368 scenarios with the hashes of `r4_pull_walk` and none changed. Sheets for the owner:
+  `Saved\Films\likeness_l2\keep\411_chin_*.jpg`; `night_face_*.jpg` made again from this state.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

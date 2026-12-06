@@ -292,10 +292,10 @@
     },
     {
       "name": "the lower face's colour",
-      "comment": "The chin over the forehead on the front photos 0.48, 0.25, 0.24 in red, green and blue, the head's 0.67, 0.40, 0.38: a darker, redder lower face, a part of it the photos' light from above. A part of the way (decision 406).",
+      "comment": "The chin over the forehead on the front photos 0.48, 0.25, 0.24 in red, green and blue, the head's 0.67, 0.40, 0.38: a darker, redder lower face, a part of it the photos' light from above. A part of the way (decision 406). The gain was 0.92, 0.82, 0.8, which also made the place redder: the photos' chin read redder there only in the shade under the lip. In the texture's own space, where the front photos' chin is lit (`h6_place.py`), the chin's red over green stood 0.31 over the cheek's in the log for the photos' 0.14 and 0.02 and 0.67 over the forehead's for 0.46 and 0.51; the gain now darkens as before and adds no red: 0.15 and 0.51 (decision 411).",
       "ellipses": [[0.5, 0.62, 0.11, 0.1]],
       "feather_tx": 80,
-      "gain": [0.92, 0.82, 0.8]
+      "gain": [0.81, 0.855, 0.875]
     },
     {
       "name": "the ears' colour",
