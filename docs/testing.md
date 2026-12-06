@@ -13830,6 +13830,35 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   memory 5.46 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the session's self-test 15
   of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\fold_states.jpg` (now, variant 1, variant 2) and
   `fold_photos.jpg` (each eye beside the two front photos).
+- **The top's hair thinner and lighter, a tuft above the forehead** (6 December 2026, closed at 19:22; decision 425; read:
+  assets, the MetaHuman, maps and lighting). The owner, on a picture of the whole head: too much hair on top, it should be
+  sparser and lighter, and the photos have a barely seen triangle of light sparse hair above the forehead's lines. **Measured
+  first** (`Saved\Tools\likeness\h5_colour.py`, the top's lightness as a share of the skin's, on a film from each photo's
+  camera): from the front the photo 0.99 and ours 0.51, an opaque ashen band with a sharp front edge where the photo's scalp
+  shows through; the scalp's lines at known distances drawn on the photos put the denser band's front at y 5.3 of the face
+  mesh's space (the brow's front is at y 11.7) and sparse hair up to y 7 to 7.5 in the middle. From above the photo's band is
+  darker than the skin, 0.44, ours 0.76: another light and another day, and a change toward the front photo goes away from
+  this one. **Two steps in the styler** (`Tools\python\hair_style.py`; without their keys a spec styles the same strands to
+  the bit, checked on the committed spec): `thin`, which takes out a share of the top's strands by the root's place from back
+  to front, after every other step and with its own seed; `tuft`, the front's fill a second time with a line, shares and seed
+  of its own, after the hairline's clearing and the thinning, with `length_cm`, the longest a strand may be by its root's
+  distance behind the tuft's line. **Trials** (each styled without the engine in 7 s, then imported and filmed): 1 and 2, the
+  top thinner by 40 and 50 per cent and its tone's share 0.65 and 0.8, the front line 0.8 cm back, a tuft of 107 and 806
+  strands: the owner took 2 and asked for a larger triangle that merges with the hair above by a gradient. The tuft of trial 2
+  did not show on any film: its strands, 2.8 cm long in the median and combed aside, lay across the bare skin beside the
+  triangle. Then tufts with the point 1.3 cm further forward, at y 8.8, 2.9 cm behind the brow's front, a base of 7.6 cm,
+  strands 1 to 1.5 cm at the point and longer behind, the density rising from the point to the thinned top's 43 a cm2: A with
+  27 a cm2 in the first centimetre, B with 33 and strands of 1.5 cm at the point. The owner took B. **In the tree:**
+  `Specs/hair/hairloss_combed.json` with `thin`, `tuft`, the tone's `top` share 0.8 and the front's `line_y_cm`; the strands
+  imported equal the trial's to the bit: 96405 strands to 85161 (11240 thinned out, 777 in the tuft, the front's fill 3270 for
+  4038). **Measured after:** the top's lightness from the front 0.90 (the photo 0.99), in three quarters 1.10 (1.14; 1.10
+  before), from above 0.94 (0.44, further than before); the temples 0.91 and 0.77 from the front (the photo 0.78 and 0.62;
+  0.90 and 0.78 before). **What is not done:** from a usual distance the tuft is barely seen, light hair on light skin, and on
+  the photo from above it is darker than ours; a strand's width is the groom's own, not set by the styler. Checks:
+  `Tools\frame-budget.ps1` far 7.29, near 7.85, the session 6.95 ms; the whole suite 367 of 368 with the 368 hashes of
+  `r4_pull_walk`; 75 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
+  `Saved\Films\likeness_l2\keep\hair_states.jpg` and `hair_photos.jpg` (the first two trials), `tuft_states.jpg` and
+  `tuft_photos.jpg` (the tufts, close), `hair425_states.jpg` and `hair425_photos.jpg` (before and after).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
