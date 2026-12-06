@@ -13753,6 +13753,39 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   session's self-test 15 of 15; `Tools\frame-budget.ps1` not run, nothing of the character's assets, the room or the renderer
   changed.
   The owner kept the new line on its sheet ("Да", decision 421).
+- **The roll of skin past the eye's outer corner** (6 December 2026, closed at 17:36; decision 422; read: assets, the
+  MetaHuman, maps and lighting; measuring, runs and tests). The owner circled the skin past the outer corner of the left eye
+  on a picture of the head: it catches the eye, the photos have nothing like it, it looks a defect. **Dated:** the front films
+  of 02:39, 03:42 and 11:24 of the day have a thin crease there, those from 14:40 a roll with a dark hollow: it came with the
+  hood of decision 415. **Colour or shape:** the built face drawn without the engine from a lids' probe (its points, triangles
+  and UVs) with the colour texture alone has no dark stroke past the corner, the drawn fold ends before it; drawn as clay it
+  has a ridge and a groove from the corner outward. **Cause:** `lid_hood` went on past the corner along a line drawn down from
+  it (0.152 cm at 1.3 cm outward of the eyeball's centre, nothing at 1.9; the corner is at 1.07), and there is no lid there to
+  hang over: the dropped skin stands as a roll over the skin under it. The corner's drop of decision 417 is not the cause: the
+  wrap with it and without the hood is nearly as smooth there as with neither. **Measured on the wrap** (no engine; five wraps
+  made by `Tools/python/head_local.py` from specs that leave edits out): how far the nodes 1.1 to 2.3 cm outward lie off their
+  neighbours' mean, at most, left and right: neither edit 0.30 and 0.28 mm, the corner's drop alone 0.33 and 0.34, the hood
+  alone 0.62 and 0.72, both 0.67 and 0.79. **Tried:** the hood ended 0.4 cm past the corner (0.10 cm at 1.2, nothing at 1.45):
+  0.50 and 0.63 mm, built and filmed, the groove still there; a smoothing of the skin past the corner on top of it: ten
+  triangles turned over, and a wider one moved the lid's edge, which the owner has taken; the hood ended at the corner (0.19
+  cm to 0.8, 0.10 at 0.95, nothing at 1.07): 0.33 and 0.53 mm, no triangle turned, 38 and 39 nodes for 99 and 90. That one is
+  built. **Held to what the owner has taken:** the lids' edges against the iris traced on the close film are the same at every
+  place but one (0.02 of the radius, the right upper edge 1.5 radii outward). The lids' probe with the corrective kept as
+  fitted at decision 420, all seven states, left and right: open 7.84 and 7.88 mm both before and after; blink 0.5 4.13 to
+  4.14 and 4.31; blink 0.75 1.76 to 1.77 and 1.94; shut the upper edge's wave 0.19 and 0.15 mm rms both, the lids crossed 0.34
+  to 1.50 and 0.62 to 1.51 mm; the brows up 8.84 to 8.83 and 9.09 to 9.10; the squint 1.24 to 1.25 both, the upper wave 0.17
+  to 0.18 and 0.15 to 0.17; the frown 4.25 to 4.27 and 4.39 to 4.40, the hood over the eye toward the outer corner 1.52 to
+  0.75 and 1.38 to 0.58 mm (what decision 415 had told as its cost is half), the upper edge's wave 0.12 to 0.16 and 0.11 to
+  0.15: worse. **The corrective is not fitted again**, against the tool's rule for a change of shape: fitted on this shape it
+  gave the right eye a shut upper edge of 0.23 mm rms and a half-way blink 0.17 mm less open, and the one the owner said yes
+  to (decision 421) gives the figures above. **What stays:** a crease from the corner outward, which the head before the hood
+  had and the two front photos have as a thinner, lighter line; the owner's answer on the sheets asks for less of it, the next
+  trial. **My error:** at decision 420 the fold's profile had shown a dark dip 2 iris radii outward of the left pupil where
+  the photos have none, and I measured the fold at 1.0 and 1.5 radii and wrote that it was left as it is. A place a measure
+  shows and the photos lack is followed up before anything is written of it. Checks: `Tools\frame-budget.ps1` far 7.27, near
+  7.88, the session 6.92 ms, the card's memory 4.95 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75
+  unit tests; the session's self-test 15 of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\corner_states.jpg` (before
+  and after from six views) and `corner_photos.jpg` (each eye beside the two front photos).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
