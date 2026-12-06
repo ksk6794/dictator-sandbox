@@ -167,6 +167,28 @@
       "edge_smooth_cm": 0.04,
       "front_cm": 0.2,
       "seen_cm": 0.05
+    },
+    {
+      "kind": "lid_arch",
+      "name": "the lids' edges lower against the iris",
+      "comment": "The owner: on the photos a little of the white shows between the iris and the lower lid, and the upper lid covers the iris down to the pupil. Measured by one rule on the two photos from the front and on a close film of the head from the first photo's camera (Saved/Tools/likeness/iris: the iris's circle, then where the lids' edges cross its column, in the iris's radii over its centre, the iris's bottom -1): the photos' lower edge -1.01 to -1.07 and the dark line under the upper lid down to +0.28; the head's lower edge -0.74 (right eye) and -0.83 (left), its upper +0.47 and +0.41. The eyes' own turn does not give it (face.eye_look_up 0, 0.35 and 0.5 filmed: the rig's lids go with the eye). Here both edges come down over and under the iris, the corners kept: the upper 0.08 cm, the lower 0.15 cm, the right eye's 1.3 times that (side_share: the head's two eyes were not alike, and with one table the right eye came out +0.33 and -0.98). Built: +0.29 and -1.05 (right), +0.27 and -1.07 (left). The eyeballs do not move. One sliver inside the right lower lid turns over (counted apart by the tool). By the lids' probe the open eye is 0.66 and 0.86 mm taller (left, right), the shut lids cross as before, the squint leaves 0.5 and 0.75 mm more, the frown 0.7 and 0.8 mm more. Decision 416.",
+      "open_share": 0.7,
+      "corner_slope": 1.0,
+      "edge_smooth_cm": 0.04,
+      "above_full_cm": 0.1,
+      "above_to_cm": 1.4,
+      "above_slope": 0.5,
+      "slide_full_cm": 0.3,
+      "slide_to_cm": 0.8,
+      "front_cm": 0.2,
+      "front_fade_cm": 0.4,
+      "below_full_cm": 0.1,
+      "below_to_cm": 1.0,
+      "at_cm": [-1.1, -0.6, -0.2, 0.1, 0.4, 0.8, 1.2],
+      "drop_cm": [0.0, 0.044, 0.08, 0.08, 0.072, 0.036, 0.0],
+      "lower_at_cm": [-0.95, -0.55, -0.2, 0.1, 0.4, 0.7, 0.95, 1.1],
+      "lower_drop_cm": [0.0, 0.06, 0.1275, 0.15, 0.1425, 0.09, 0.0225, 0.0],
+      "side_share": {"left": 1.0, "right": 1.3}
     }
   ]
 }

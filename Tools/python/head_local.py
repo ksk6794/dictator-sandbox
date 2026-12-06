@@ -44,7 +44,8 @@ lid_arch   The upper lid's edge brought down, by a different amount along the ey
            from the eyeball's centre as it comes down (the lid slides on the eyeball), one beyond "slide_to_cm" moves
            straight down. Only skin in front of the eyeball's centre by "front_cm" and more. With "lower_at_cm" and
            "lower_drop_cm" the lower lid's edge comes down as well, by that curve, the skin under it whole down to
-           "below_full_cm" under the edge and not at all from "below_to_cm".
+           "below_full_cm" under the edge and not at all from "below_to_cm". "side_share" ("left", "right") gives a side
+           its own share of both tables, for a face whose eyes are not alike.
 vault_raise  The skin above the forehead raised, where the forehead turns into the top of the head: seen from the side,
            about a centre in the head ("centre_forward_cm" in front of the head's middle, "centre_z_cm"), a node at an
            angle from straight ahead (0) toward the top (90) moves away from the centre, in the side's plane, by the
@@ -392,12 +393,14 @@ def lid_arch(points, edit):
         sigma = edit["edge_smooth_cm"] / LID_STEP_CM
         top, bottom = gaussian_filter1d(top, sigma), gaussian_filter1d(bottom, sigma)
         opening = np.maximum(top - bottom, 0.0)
+        # a face's two eyes are not alike: a side may take its own share of both tables (1 without it, the same to the bit)
+        share = float(edit.get("side_share", {}).get(side, 1.0))
 
         def wide(o):
-            return np.where((o > at[0]) & (o < at[-1]), curve(np.clip(o, at[0], at[-1])), 0.0)
+            return np.where((o > at[0]) & (o < at[-1]), curve(np.clip(o, at[0], at[-1])), 0.0) * share
 
         def wide_low(o):
-            return np.where((o > low_at[0]) & (o < low_at[-1]), low_curve(np.clip(o, low_at[0], low_at[-1])), 0.0)
+            return np.where((o > low_at[0]) & (o < low_at[-1]), low_curve(np.clip(o, low_at[0], low_at[-1])), 0.0) * share
 
         # the corners stay: an edge comes down by "corner_slope" cm a cm from either end of the opening at most
         from_end = edit["corner_slope"] * np.minimum(o_cols - o_cols[0], o_cols[-1] - o_cols)
@@ -633,7 +636,19 @@ report["moved_max_cm"] = round(float(far.max()), 3)
 n0 = np.cross(start[tri[:, 1]] - start[tri[:, 0]], start[tri[:, 2]] - start[tri[:, 0]])
 n1 = np.cross(nodes[tri[:, 1]] - nodes[tri[:, 0]], nodes[tri[:, 2]] - nodes[tri[:, 0]])
 cosine = (n0 * n1).sum(1) / np.maximum(np.linalg.norm(n0, axis=1) * np.linalg.norm(n1, axis=1), 1e-12)
-report["triangles_turned_over"] = int((cosine < 0).sum())
+# ... unless it is a sliver: three points nearly on one line (0.1 mm high at most, before and after) have no face to turn,
+# the sign of such a normal is rounding. The wrap has them inside the lids. Counted apart, and not refused.
+SLIVER_CM = 0.01
+
+
+def height(points, normal):
+    sides = [np.linalg.norm(points[tri[:, i]] - points[tri[:, (i + 1) % 3]], axis=1) for i in range(3)]
+    return np.linalg.norm(normal, axis=1) / np.maximum(np.max(sides, axis=0), 1e-12)
+
+
+sliver = np.maximum(height(start, n0), height(nodes, n1)) < SLIVER_CM
+report["triangles_turned_over"] = int(((cosine < 0) & ~sliver).sum())
+report["slivers_turned_over"] = int(((cosine < 0) & sliver).sum())
 touched = (far[tri] > 0).any(1)
 area = np.linalg.norm(n1[touched], axis=1) / np.maximum(np.linalg.norm(n0[touched], axis=1), 1e-12)
 report["touched_triangles_area_ratio"] = {"min": round(float(area.min()), 3), "median": round(float(np.median(area)), 3),

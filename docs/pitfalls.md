@@ -1434,6 +1434,12 @@ into `CLAUDE.md` instead.
   to the owner said the opening and the blink had not changed. The probe has seven states: in the frown the hood covers
   0.15 mm more of the eye's middle and 0.7 mm toward the outer corner. Compare every state a tool measures before the
   word "unchanged" is written, and name the states the figure is from.
+- **A circle fitted to the iris's edge moves when the lids move.** (6 December 2026, the lids against the iris.) The
+  iris's circle was fitted to its edge against the white on the rows near its centre; lower lids' edges changed which
+  rows show the white, and the fitted centre went down 5 pixels of 69 of radius between two films of eyeballs that, by
+  the probe, had not moved: a third of the change being measured. On the head the circle is held at the pupil's centre
+  from one film for every film (`Saved\Tools\likeness\iris\lids_at_iris.py`); on a photo it is fitted only from rows no
+  lid reaches. Before a figure read off pictures is believed, check a thing the change cannot have moved.
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->

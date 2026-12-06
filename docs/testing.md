@@ -13610,6 +13610,42 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   self-test 15 of 15. Sheets for the owner under `Saved\Films\likeness_l2\keep`: `lids_hood_face_p1.jpg`,
   `lids_hood_face_p3.jpg`, `lids_hood_p1.jpg`, `lids_hood_p5.jpg`, `lids_hood_blink.jpg`, `lids_hood_states.jpg`. The stronger
   trial's built files are kept under `Saved\Tools\likeness\lids\t1\content`, to be put back without a build.
+- **The lids' edges against the iris** (6 December 2026, closed at 14:28; decision 416, the owner's word; read: assets, the
+  MetaHuman, maps and lighting). The measure first, one rule for a photo and for a film of the head
+  (`Saved\Tools\likeness\iris`: `limbus.py` fits the iris's circle to its edge against the white, `lids_at_iris.py` goes up
+  and down the iris's column to the first rows that are skin by their colour, `eye_ruler.py` draws an eye with a ruler in the
+  iris's radii to read by eye). The head filmed close from the first photo's camera (the same place, aimed at the eyes, 6.5
+  degrees wide: an iris 69 pixels in radius; the photos' 13 and 20). In the iris's radii over its centre, the iris's bottom
+  -1: the sharper photo's lower edge -1.04 and -1.01 by the rule and -1.07 by eye, the other photo's -0.98 to -1.0; the
+  photos' upper lid has a dark line of lashes and shadow under its skin, the skin's edge +0.46 by the rule and the line's
+  lower edge +0.28 by eye, which is the pupil's top (the pupil 0.3 of the radius). The head: lower -0.74 (right eye) and -0.83
+  (left), upper +0.47 and +0.41 with nothing dark under it. So the head's lower lid covered the iris's bottom fifth and its
+  upper lid stopped 0.15 of a radius short of the pupil. Decision 292 had held the same edges to the line between the eye's
+  corners, where they agree within 0.5 mm: against the iris they do not. Tried first without a build: the eyes' rest turn,
+  `face.eye_look_up` 0, 0.35 and 0.5 for today's 0.2: the iris goes up 0.26 to 0.36 of a radius from 0 to 0.5 and the rig's
+  lids go with it, the lower edge 0.09 to 0.19 lower against it and the upper no lower on one eye; and it turns the eyes away
+  from the viewer. Then the edges themselves, a second `lid_arch` at the end of `Specs\face\local_edits.json`: the upper edge
+  0.08 cm down and the lower 0.15 cm over and under the iris, less toward both corners, which stay; in the wrap the upper edge
+  over the eyeball's centre 0.273 to 0.20 cm and the lower -0.443 to -0.59. The first trial, one table for both eyes: +0.33
+  and -0.98 on the right eye, +0.27 and -1.07 on the left; the head's eyes were 0.06 to 0.09 of a radius apart before it as
+  well. The second: the right eye's share 1.3, a new value `side_share` of `lid_arch` (`Tools\python\head_local.py`; without
+  it the same to the bit): +0.29 and -1.05, +0.27 and -1.07. With the larger share one triangle inside the right lower lid
+  turned over: three points 2.3 mm long and 0.05 mm from one line, 0.93 cm from the eyeball's centre, under the lid; the tool
+  now counts such slivers apart (`slivers_turned_over`: 0.1 mm or less from a line before and after, a fixed constant) and
+  refuses a turned triangle as before; the committed spec before this edit has none of either. A mistake of the measure caught
+  on the way: the fitted circle's centre went 5 pixels down between the film before and the trial's, and the probe showed the
+  eyeballs the same to 0.05 mm and the pupils' centres the same to 2 pixels; the lower lid had changed which rows the fit
+  read. The head's circles are held at the pupils since, and the photos' fitted from rows no lid reaches (`docs/pitfalls.md`,
+  assets). The lids' probe, the head before and the second trial, all seven states (left, right): open 7.06 to 7.72 and 6.86
+  to 7.72 mm in the middle, blink 0.5 3.63 to 3.93 and 3.56 to 3.95, blink 0.75 1.39 to 1.52 and 1.42 to 1.54, shut -0.75 and
+  -0.80 to -0.75 and -0.79 (the lids cross as before), the brows up 7.90 to 8.64 and 7.96 to 8.82, the squint 0.38 to 0.89 and
+  0.13 to 0.88, the frown 3.44 to 4.16 and 3.40 to 4.23. The lids filmed in the seven states before and after: the shut lids
+  meet; by the probe the lower edge waves a little more with the eye open, 0.22 to 0.28 mm rms (left) and 0.21 to 0.27
+  (right), the upper no more. The owner took the trial on the sheets (`iris_lids_eyes.jpg`, `iris_lids_face_p1.jpg`,
+  `iris_lids_states.jpg`); the trial was built with the clothes' step and is the committed head (the hair 96405 strands; the
+  built face's first level of detail 19283 points for 19285). Checks: `Tools\frame-budget.ps1` alone far 7.32 ms, near 7.91
+  ms, the session 6.95 ms, the card's memory 5.26 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 74
+  unit tests; the session's self-test 15 of 15.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
