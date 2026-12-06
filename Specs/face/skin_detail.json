@@ -325,6 +325,17 @@
       "even_finer_tx": 5,
       "reach_tx": 30,
       "hold_tx": 6
+    },
+    {
+      "name": "the dark line down from the left corner of the mouth",
+      "comment": "The delivery's colour has a dark line from the left corner of the mouth down and outward, 10 to 20 per cent darker than the skin beside it over 5 mm of the texture's height and fading below; the right side has none. The photos have a short dark fold at that corner. The line's lower two thirds are made even with the skin beside them, its start at the corner left (decision 410).",
+      "line": [[0.608, 0.611], [0.611, 0.623], [0.6143, 0.632], [0.619, 0.644], [0.6235, 0.653]],
+      "width_tx": 24,
+      "feather_tx": 8,
+      "even": 0.8,
+      "even_finer_tx": 2,
+      "reach_tx": 16,
+      "hold_tx": 5
     }
   ],
   "lines": [
