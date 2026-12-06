@@ -13752,6 +13752,7 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   **Not done:** the headset. Checks: the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the
   session's self-test 15 of 15; `Tools\frame-budget.ps1` not run, nothing of the character's assets, the room or the renderer
   changed.
+  The owner kept the new line on its sheet ("Да", decision 421).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
