@@ -13942,6 +13942,27 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; the session's self-test 15 of 15. Sheets, on this disk:
   `Saved\Films\likeness_l2\keep\look_trials.jpg` (the photos, the head at rest and on the camera, two trials),
   `look_follow.jpg` (the same with the build) and `look_follow_states.jpg` (eleven states before and after, no photo).
+- **The look, step 2: the brows** (6 December 2026, closed at 21:14; decision 429; read: assets, the MetaHuman, maps and
+  lighting). **Measured** (`brow_measure.py` of the likeness tools' `look`: the two front photos and the film from the first
+  one's camera, eyes on the camera, laid by the pupils at the photo's own scale, 215 pixels a pupil distance): the lightness
+  against the forehead's up each brow at three places along it, both sides together, and the colour of the darkest fifth of
+  the brows' band against the forehead's. The dark's upper edge is at 0.30 pupil distances over the pupils on the photos and
+  the head. The darkest fifth, red, green, blue: photos 0.47 and 0.50, 0.38 and 0.39, 0.33; the head 0.55, 0.52, 0.47: lighter
+  and grey olive where the photos are brown. Under the brow, 0.14 to 0.22 over the pupils, middle of the eye: photos 0.25 to
+  0.47, the head 0.49 to 0.56; inner third 0.27 to 0.58 against 0.64 to 0.72. **Trials:** the colour alone, melanin 0.72,
+  redness 0.45, white 0.05, desat 0.1: 0.45, 0.39, 0.37, darker and less red than the photos; melanin 0.65, redness 0.55:
+  0.49, 0.42, 0.38, trial A. The shape over it (styled, imported and filmed by the likeness tools' `brow_variants.ps1`): the
+  band 0.6 cm, the roots of the inner two thirds 1 mm down, 2.6 copies, trial B: 0.46, 0.40, 0.36, the middle 0.35 to 0.44;
+  the band 0.7 cm, 2 mm down, 3 copies and the inner end kept from 1.0 cm: a painted brow, not offered. **Done, the owner's
+  choice of A and B: B.** The spec's strands equal the trial's to the byte; the colour set by the tool's default (the
+  materials' files differ from the trial's by their bytes, the films by 0.09 to 0.76 of 255 in the mean, a run's noise). **Not
+  reached:** the inner third, 0.58 to 0.67 for the photos' 0.27 to 0.58: the photos' brow lies there in the socket's shade.
+  **Other states** filmed before and after, the eyes on the camera: `scowl`, `brows_high`, `soft_smile` and shut eyes; the
+  brow follows the skin in each, no strand through the lid. Checks: `Tools\frame-budget.ps1` far 7.29, near 7.87, the session
+  6.94 ms (7.27, 7.83, 6.91 before), the card's memory 5.24 GB; the whole suite 367 of 368 with the 368 hashes of
+  `r4_pull_walk`; 76 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
+  `Saved\Films\likeness_l2\keep\brow_trials.jpg` (the photos, before, the two trials, four views) and `brow_expressions.jpg`
+  (four states before and after, no photo).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
