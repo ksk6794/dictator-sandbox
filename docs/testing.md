@@ -13881,6 +13881,36 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   7.84, the session 6.93 ms; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the session's
   self-test 15 of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\foldL_photos.jpg` (each eye on the two front photos,
   before, after) and `foldL_states.jpg`.
+- **The hair above the forehead begins lower** (6 December 2026, closed at 20:30; decision 427; read: assets, the MetaHuman,
+  maps and lighting). The owner asked whether the distance from the brows to the hair is not larger than on the photos.
+  **Measured:** the front photo and the film from its camera are laid by the pupils on one scale; heights are in pupil
+  distances over the pupils' line (5.9 cm on the character). The brows' upper edge is at 0.36 on both and the forehead's lines
+  agree. A script in the scratch folder reads the skin's redness (Lab a) up the forehead's middle, 0.7 of a pupil distance
+  wide, as a share of the bare forehead's: hair over the skin takes it away. Under 0.85: the photo at 1.55, the film at 1.68
+  (1.72 with the hair before decision 425, so that decision did not make it); the head's top, by the picture, 1.97 and 2.06.
+  The measure fails on the photo from above (brown hair) and on the three-quarter film (the background). **The cause:** the
+  scalp's middle line drawn into the film (`h5_project.py` of the likeness tools) puts the photo's edge at y 7.3 of the face
+  mesh's space and the film's at y 5 to 6, though the tuft of decision 425 has roots from y 8.8: counted over the skin, 60 to
+  90 cm of strand lie over a cm2 at y 7 to 8 against 120 to 150 on the top, on skin that faces the front camera at 25 to 45
+  degrees where the top is seen at 15, in strands of 1.5 to 3 cm that stand at the lift's slope. They do not show from 95 cm.
+  **Trials** (each styled, imported and filmed by the likeness tools' `hair_variants.ps1`): the tuft twice and 3.5 times as
+  dense, a dark patch of stubble on the far side and nothing in the middle; the dense front line 1 cm forward, no change, the
+  thinning of decision 425 keeps a quarter there; longer caps alone, nothing, the strands' own length is under the cap; long
+  strands (`length_share` 2.5) with more of them and the middle moved toward the part, a veil that reads; the same with its
+  line 0.6 cm forward, strands down the forehead on the part's side. **Done, by the owner's choice of two:** `tuft` with
+  `length_share` 2.5, `length_cm` 3.5, 3.5, 3.5, 4, 4, `share` 0.9, 0.9, 0.85, 0.8, 0.6 and `centre_x_cm` 1.5: 2755 strands
+  for 777, 93 to 105 a cm2 over the first 3 cm behind the line (33 to 43), the hair 87139 strands (85161); the strands from
+  the tree's spec equal the trial's to the byte. **After:** under 0.85 at 1.63 over the middle; by column, from 0.5 of a pupil
+  distance on his right to 0.5 on his left, 1.58, 1.59, 1.64, 1.67, 1.51 (before 1.71, 1.62, 1.65, 1.75, 1.68; the photo 1.71,
+  1.55, 1.51, 1.59, the last column unreadable). **Not reached, and worse:** over the middle the edge is still 0.05 to 0.1
+  over the photo's, and at 1.6 the redness is 1.02 for the photo's 0.77; behind the edge the veil is denser than the photo's
+  (0.31 at 1.7 for 0.72); the hair in front is denser than the owner's choice of decision 425, and seen from above its far
+  side is a darker band. The top's lightness against the skin: front 0.88 (the photo 0.99; 0.90 before), three quarters 1.10
+  (1.14), from above 0.93 (0.44; 0.94 before). Checks: `Tools\frame-budget.ps1` far 7.27, near 7.83, the session 6.91 ms
+  (7.28, 7.84, 6.93 before), the card's memory 5.81 GB (5.66); the whole suite 367 of 368 with the 368 hashes of
+  `r4_pull_walk`; 75 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
+  `Saved\Films\likeness_l2\keep\forehead_photos.jpg` (the levels on the photo and the film), `forehead_trials.jpg` (the two
+  photos, before, the two trials, close views) and `forehead_states.jpg` (six views before and after, no photo).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
