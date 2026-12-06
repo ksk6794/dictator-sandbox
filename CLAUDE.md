@@ -17,7 +17,8 @@ owner's photos; decision 304 of 4 December 2026; F1, the tools, and F2, the lids
 for M2, M3 and R2, R3 and R10 in [`docs/history/milestones.md`](docs/history/milestones.md) (history is text moved whole and no
 longer kept up to date; the natural-body track's parts N1 to N9 are in `docs/history/natural-body-parts.md`). What has
 already bitten is in [`docs/pitfalls.md`](docs/pitfalls.md), by area: read the areas a part touches before its plan (the entries every
-part needs are at the end of this file).
+part needs are at the end of this file). The rules of those decisions that hold today, by theme, with what is open, what is not
+to be offered again and the questions where two disagree: [`docs/decisions-today.md`](docs/decisions-today.md) (decision 433).
 
 **In short (3 December 2026; the status itself is [`docs/PRD.md`, Status](docs/PRD.md#status), the one place it is written, and every decision is a row of `docs/decisions.md`):** M0 to M3 done (the owner's hand checks deferred); M4 in progress; the
 second architecture's R1, R2 and R10 on, R3's fall on since L5, R5 and R6 in part; the living body, L1 to L8, done (the breath,
