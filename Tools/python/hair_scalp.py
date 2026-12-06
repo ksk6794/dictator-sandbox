@@ -41,6 +41,15 @@ class Scalp:
         self.normals = self.normals[outward]
         self.tree = cKDTree(self.points)
 
+    def without(self, drop):
+        """The same skin less the points of the mask: a surface the strands are laid on that leaves a part of the skin out
+        (the ears, hair_style.py's edge "ear")."""
+        other = object.__new__(Scalp)
+        other.points = self.points[~drop]
+        other.normals = self.normals[~drop]
+        other.tree = cKDTree(other.points)
+        return other
+
     def nearest(self, query, k=6):
         """The skin's point and normal under each query point: the normal and the plane of the k nearest skin points, weighted
         by nearness, and the query point dropped onto that plane (not their mean: that would draw every point toward the

@@ -13523,6 +13523,32 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   its own, for the owner's word. The committed character was put back from git (the built assets and the lids' corrective's
   spec, 93 files; the import removed again): films of it lie 0.03 to 0.05 of 255 from the committed state's in the mean where
   the trial's lie 0.4 to 1.4, and the whole suite gives 367 of 368 with the 368 hashes of `r4_pull_walk`.
+- **The sides' hair straight down, and the fold of hair over the ears taken out** (6 December 2026, closed at 10:45; decision
+  413, the owner's word on the photos; revises decision 396's sweep of the sides). Measured first on the strands as styled (a
+  drawing of each side with the skin's points under the strands, and each strand's lean from root to tip seen from the side;
+  `Saved\Tools\likeness\sides\draw_side.py`): the temples' strands 31 degrees back of straight down, over the ear 32 (22 to 48
+  between the tenth and the ninetieth of a hundred), behind the ear 0. On the drawing the fold over an ear is two things: the
+  swept hair over the ear meets the hair behind it, which goes down, and turns into it in an arc round the ear's back; and
+  with the sweep taken out (a first trial) the strands that come down to the ear's top are still pushed back by the ear's own
+  surface, which the strands were laid on, and go round it (over the ear 7 degrees in the middle but up to 21). So two
+  changes. The spec's `flow.sides` is out and `flow.far_side.down` is the flow's `down`. And `Tools\python\hair_style.py`
+  reads a new key of the edge, `ear`: the skin within the ear's angles (45 to 140 degrees) and heights (148 to 163.5 cm)
+  further than `bare_cm` 0.4 from every root of the groom, the ear and the bare skin round it (1809 points of the surface), is
+  left out of the surface the strands are laid on (`Scalp.without` of `Tools\python\hair_scalp.py`), and a point whose place
+  on that surface is further than `clear_cm` from every root is under the hairline, so a strand ends that far outside the skin
+  hair grows from, all round the ear. `clear_cm` 0.5 on a film: the ends showed as pale strokes inside the ear's upper hollow;
+  0.3: none. As built: the temples 6 degrees back (1 to 10), over the ear 8 (3 to 14), behind the ear 0 and the back as
+  before; the same 96379 strands, 18494 of the groom's cut at the hairline for 13842; the brows' strands styled by the changed
+  script are the same to the byte. On the films (the sides, each ear close from two sides, the back, the usual six views) the
+  sides' hair runs down as on the profile photo and the photo in three quarters, and the hair ends at each ear along the ear's
+  line with nothing over it. Left and put to the owner: on the part's side the hair that starts along the part (decision 398,
+  his) leaves it backward, 36 degrees in the middle for the roots from 165 cm up, and turns down over its first 2 cm; from the
+  side that band still reads as hair at an angle. An import of the groom failed once while another session's eight scenario
+  processes ran (`Error moving file`, the asset open in them) and the film that followed was of the old hair: the import's
+  verdict is read before its film is believed. Checks: `Tools\frame-budget.ps1` alone far 7.34 ms, near 7.93 ms, the session
+  6.97 ms, the card's memory 5.65 GB; the whole suite 367 of 368, 368 scenarios with the hashes of `r4_pull_walk` and none
+  changed. Sheets for the owner: `413_sides_profile.jpg`, `413_sides_quarter.jpg`, `413_sides_ear_right.jpg`,
+  `413_sides_ear_left.jpg` and `413_sides_left_rear.jpg` under `Saved\Films\likeness_l2\keep`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

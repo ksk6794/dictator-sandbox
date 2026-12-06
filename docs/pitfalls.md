@@ -1423,6 +1423,12 @@ into `CLAUDE.md` instead.
   with a photo only where both are lit, against two places the change does not touch: a box in the shade under the lower
   lip read the photos' chin redder than it is, and a decision followed it (`Saved\Tools\likeness\h6_place.py` reads
   boxes in the texture's own space).
+- **The editor cannot save an asset that another session's engine processes have open, and a film made after that shows
+  the old asset.** (6 December 2026.) `Tools\hair-style.ps1 -Steps import` ended `HAIR STYLE ERROR: ... cannot save`
+  (the log: `Error moving file`) while a third session's eight scenario processes ran; its verdict went through `| tail
+  -1` and was not seen, and the films that followed were of the hair before the change. Read an import's verdict line
+  before its films are believed (`git status` shows the asset modified), and start an import only when `tasklist` shows
+  no `UnrealEditor` process.
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->

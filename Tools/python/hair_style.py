@@ -9,7 +9,7 @@ the length's "floor_cm", a least length for the strands over the nape (decision 
 swept back, and with the edge's "nape", a raised and thinned line over the neck (decision 396); with the length's "top_share",
 the top's own share of a strand's length, and the tone's "top", a tone of its own for the top's hair (decision 399); with
 "temple", the temples' hair brought forward to a line, and with "clear_cm" in "front" or "temple", no root in front of the
-line (decision 400).
+line (decision 400); with the edge's "ear", the strands laid on the skull without the ear and cut round it (decision 413).
 Plain Python with numpy and scipy, no editor:
 
   python hair_style.py <spec.json> <strands in .sgs> <face surface .sms> <strands out .sgs> <report .json>
@@ -23,6 +23,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hair_scalp  # noqa: E402
@@ -232,9 +233,22 @@ def nape_fade(roots, bins, line, edge, rng):
     return (angle < nape["angle_deg"][0]) | (rng.uniform(size=len(roots)) < np.clip(1.0 - depth / nape["fade_cm"], 0.0, 1.0))
 
 
-def below_line(path, counts, bins, lowest, edge, feather=None):
+def ear_skin(scalp, roots, ear):
+    """The edge's "ear": which points of the skin are an ear and the bare skin round it: within the ear's angles about the
+    vertical ("deg") and its heights ("z_cm"), further than "bare_cm" from every root of the groom. The strands are laid on
+    the skin without them. Laid on the ear as well, a strand that came down to it was pushed back by the ear's own surface
+    and went round the ear in an arc, across the hair behind it: a fold of hair over each ear (decision 413)."""
+    angle, z = hair_scalp.place(scalp.points)
+    distance, _ = cKDTree(roots).query(scalp.points)
+    return (angle >= ear["deg"][0]) & (angle <= ear["deg"][1]) & (z >= ear["z_cm"][0]) & (z <= ear["z_cm"][1]) & (distance > ear["bare_cm"])
+
+
+def below_line(path, counts, bins, lowest, edge, feather=None, grown=None):
     """For each strand, the length it may have before a point goes under the hairline (its full length if none does).
-    feather: for each strand, how much further under the line it may go (the nape's uneven edge)."""
+    feather: for each strand, how much further under the line it may go (the nape's uneven edge). grown, with the edge's
+    "ear": the skin the strands are laid on and a tree of the groom's roots: a point within the ear's angles and heights
+    whose place on that skin is further than "clear_cm" from every root is under the line as well, so that the hair ends
+    that far outside the skin it grows from, all round the ear (decision 413)."""
     angle, z = hair_scalp.place(path.reshape(-1, 3))
     angle = angle.reshape(path.shape[:2])
     z = z.reshape(path.shape[:2])
@@ -243,6 +257,12 @@ def below_line(path, counts, bins, lowest, edge, feather=None):
     if feather is not None:
         margin = margin + feather[:, None]
     under = z < lowest[index] - margin
+    if grown is not None:
+        ear = edge["ear"]
+        laid_on, rooted = grown
+        skin, _ = laid_on.nearest(path.reshape(-1, 3))
+        far = (rooted.query(skin)[0] > ear["clear_cm"]).reshape(path.shape[:2])
+        under |= far & (angle >= ear["deg"][0]) & (angle <= ear["deg"][1]) & (z >= ear["z_cm"][0]) & (z <= ear["z_cm"][1])
     under &= np.arange(path.shape[1])[None, :] < counts[:, None]
     under[:, 0] = False
     first = np.where(under.any(axis=1), under.argmax(axis=1), -1)
@@ -491,7 +511,14 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
     counts = source.counts[donor].astype(np.int64)
     wanted = floored(lengths[local] * length_share(all_roots[:, 2], spec["length"]), all_roots[:, 2], spec["length"])
 
-    path = lay(scalp, all_roots, own, wanted, counts, spec["flow"], spec["lift"], rng)
+    # with the edge's "ear": the strands are laid on the skin without the ears and cut round them
+    laid_on, grown, ear_said = scalp, None, None
+    if "ear" in spec.get("edge", {}):
+        of_ear = ear_skin(scalp, roots, spec["edge"]["ear"])
+        laid_on = scalp.without(of_ear)
+        grown = (laid_on, cKDTree(roots))
+        ear_said = {"skin_points_left_out": int(of_ear.sum())}
+    path = lay(laid_on, all_roots, own, wanted, counts, spec["flow"], spec["lift"], rng)
     nape_rng = None
     if "edge" in spec:
         bins, lowest = hairline(roots, spec["edge"])
@@ -502,7 +529,7 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         if "nape" in spec["edge"]:
             nape_rng = np.random.default_rng(spec["edge"]["nape"]["seed"])
             feather = nape_rng.uniform(0.0, spec["edge"]["nape"]["feather_cm"], len(donor))
-        first = below_line(path, counts, bins, cut_line, spec["edge"], feather)
+        first = below_line(path, counts, bins, cut_line, spec["edge"], feather, grown)
     else:
         first = np.zeros(len(donor), dtype=np.int64)
     cut = first > 0
@@ -510,7 +537,7 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
     shortened = wanted.copy()
     shortened[cut] = np.maximum(0.15, (first[cut] - 1) * step[cut])
     if cut.any():
-        again = lay(scalp, all_roots[cut], own[cut], shortened[cut], counts[cut], spec["flow"], spec["lift"], rng)
+        again = lay(laid_on, all_roots[cut], own[cut], shortened[cut], counts[cut], spec["flow"], spec["lift"], rng)
         path[cut] = again
 
     pieces = [path[i, :counts[i]] for i in range(len(donor))]
@@ -522,7 +549,7 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         f_donor = base[f_local].astype(np.int32)
         f_counts = source.counts[f_donor].astype(np.int64)
         f_wanted = lengths[f_local] * length_share(f_roots[:, 2], spec["length"]) * front["length_share"]
-        f_path = lay(scalp, f_roots, (tips - roots)[f_local], f_wanted, f_counts, spec["flow"], spec["lift"], front_rng)
+        f_path = lay(laid_on, f_roots, (tips - roots)[f_local], f_wanted, f_counts, spec["flow"], spec["lift"], front_rng)
         pieces += [f_path[i, :f_counts[i]] for i in range(len(f_donor))]
         donor, counts, local = np.concatenate([donor, f_donor]), np.concatenate([counts, f_counts]), np.concatenate([local, f_local])
         all_roots, shortened = np.concatenate([all_roots, f_roots]), np.concatenate([shortened, f_wanted])
@@ -536,14 +563,14 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         t_counts = source.counts[t_donor].astype(np.int64)
         t_wanted = floored(lengths[t_local] * length_share(t_roots[:, 2], spec["length"]), t_roots[:, 2], spec["length"])
         t_own = (tips - roots)[t_local]
-        t_path = lay(scalp, t_roots, t_own, t_wanted, t_counts, spec["flow"], spec["lift"], t_rng)
+        t_path = lay(laid_on, t_roots, t_own, t_wanted, t_counts, spec["flow"], spec["lift"], t_rng)
         t_feather = nape_rng.uniform(0.0, spec["edge"]["nape"]["feather_cm"], len(t_donor)) if nape_rng is not None else None
-        t_first = below_line(t_path, t_counts, bins, cut_line, spec["edge"], t_feather)
+        t_first = below_line(t_path, t_counts, bins, cut_line, spec["edge"], t_feather, grown)
         t_cut = t_first > 0
         t_step = t_wanted / np.maximum(t_counts - 1, 1)
         t_wanted[t_cut] = np.maximum(0.15, (t_first[t_cut] - 1) * t_step[t_cut])
         if t_cut.any():
-            t_path[t_cut] = lay(scalp, t_roots[t_cut], t_own[t_cut], t_wanted[t_cut], t_counts[t_cut], spec["flow"], spec["lift"], t_rng)
+            t_path[t_cut] = lay(laid_on, t_roots[t_cut], t_own[t_cut], t_wanted[t_cut], t_counts[t_cut], spec["flow"], spec["lift"], t_rng)
         pieces += [t_path[i, :t_counts[i]] for i in range(len(t_donor))]
         donor, counts, local = np.concatenate([donor, t_donor]), np.concatenate([counts, t_counts]), np.concatenate([local, t_local])
         all_roots, shortened = np.concatenate([all_roots, t_roots]), np.concatenate([shortened, t_wanted])
@@ -558,16 +585,16 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         m_counts = source.counts[m_donor].astype(np.int64)
         m_wanted = floored(lengths[m_local] * length_share(m_roots[:, 2], spec["length"]), m_roots[:, 2], spec["length"])
         m_own = (tips - roots)[m_local]
-        m_path = lay(scalp, m_roots, m_own, m_wanted, m_counts, spec["flow"], spec["lift"], m_rng)
+        m_path = lay(laid_on, m_roots, m_own, m_wanted, m_counts, spec["flow"], spec["lift"], m_rng)
         if "edge" in spec:
             # cut at the hairline as every strand of the sides is (round the ear)
             m_feather = np.zeros(len(m_donor)) if nape_rng is not None else None
-            m_first = below_line(m_path, m_counts, bins, cut_line, spec["edge"], m_feather)
+            m_first = below_line(m_path, m_counts, bins, cut_line, spec["edge"], m_feather, grown)
             m_cut = m_first > 0
             m_step = m_wanted / np.maximum(m_counts - 1, 1)
             m_wanted[m_cut] = np.maximum(0.15, (m_first[m_cut] - 1) * m_step[m_cut])
             if m_cut.any():
-                m_path[m_cut] = lay(scalp, m_roots[m_cut], m_own[m_cut], m_wanted[m_cut], m_counts[m_cut], spec["flow"], spec["lift"], m_rng)
+                m_path[m_cut] = lay(laid_on, m_roots[m_cut], m_own[m_cut], m_wanted[m_cut], m_counts[m_cut], spec["flow"], spec["lift"], m_rng)
         pieces += [m_path[i, :m_counts[i]] for i in range(len(m_donor))]
         donor, counts, local = np.concatenate([donor, m_donor]), np.concatenate([counts, m_counts]), np.concatenate([local, m_local])
         all_roots, shortened = np.concatenate([all_roots, m_roots]), np.concatenate([shortened, m_wanted])
@@ -635,6 +662,8 @@ def main(spec_path, strands_in, surface_in, strands_out, report_out):
         report["temple"] = temple_said
     if clear_said is not None:
         report["clear"] = clear_said
+    if ear_said is not None:
+        report["ear"] = ear_said
     with open(report_out, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     print(json.dumps(report, indent=2))
