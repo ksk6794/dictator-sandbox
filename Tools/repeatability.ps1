@@ -22,13 +22,13 @@ $compareScript = Join-Path $PSScriptRoot 'compare-runs.ps1'
 $dirs = @()
 for ($i = 1; $i -le $Runs; $i++) {
     $dir = Join-Path $base "run$i"
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $scenarioScript -Name $Name -Out $dir -Quiet | ForEach-Object { Write-Output "  run$i $_" }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $scenarioScript -Name $Name -Out $dir -Trace -Quiet | ForEach-Object { Write-Output "  run$i $_" }
     if ($LASTEXITCODE -eq 2) { Write-Output "REPEATABILITY ERROR: run $i did not produce results"; exit 2 }
     $dirs += $dir
 }
 if ($IncludeRendered) {
     $dir = Join-Path $base 'rendered'
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $scenarioScript -Name $Name -Out $dir -Rendered -Quiet | ForEach-Object { Write-Output "  rendered $_" }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $scenarioScript -Name $Name -Out $dir -Rendered -Trace -Quiet | ForEach-Object { Write-Output "  rendered $_" }
     if ($LASTEXITCODE -eq 2) { Write-Output "REPEATABILITY ERROR: the rendered run did not produce results"; exit 2 }
     $dirs += $dir
 }

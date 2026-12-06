@@ -1,4 +1,4 @@
-# Compares two scenario output directories (each holding metrics.json and trace.json).
+# Compares two scenario output directories (each holding metrics.json and trace.json: runs made with scenario.ps1 -Trace).
 #   powershell -ExecutionPolicy Bypass -File Tools\compare-runs.ps1 -A <dir> -B <dir>
 #   ... -PositionToleranceCm 0.01 -RotationToleranceDeg 0.01     accept small deviations
 # Reports whether the per-frame hashes match and the largest deviation of any body or bone at any
@@ -31,7 +31,7 @@ $metricsB = Read-JsonFile (Join-Path $B 'metrics.json')
 $traceA = Read-JsonFile (Join-Path $A 'trace.json')
 $traceB = Read-JsonFile (Join-Path $B 'trace.json')
 if (-not $metricsA -or -not $metricsB -or -not $traceA -or -not $traceB) {
-    Write-Output "COMPARE ERROR: metrics.json or trace.json missing in '$A' or '$B'"
+    Write-Output "COMPARE ERROR: metrics.json or trace.json missing in '$A' or '$B' (a run writes trace.json only with scenario.ps1 -Trace)"
     exit 2
 }
 $checkpointsA = @($traceA.checkpoints)

@@ -14,7 +14,9 @@
 #                        the values used are written to metrics.json under control.tuning
 #   ... -TuningDir <dir> read the tuning files from this directory instead of Config\Tuning
 #   ... -Out <dir>       output directory (default Saved\Scenarios\<name>)
-# Prints a one-line verdict plus the checks and writes <Out>\metrics.json, <Out>\trace.json and, for a
+#   ... -Trace           also write <Out>\trace.json, the body's and the bones' transforms at the checkpoints (up to
+#                        46 MB a run; only Tools\compare-runs.ps1, getup-stand.ps1 and surface-friction.ps1 read it)
+# Prints a one-line verdict plus the checks and writes <Out>\metrics.json, with -Trace <Out>\trace.json, and, for a
 # simulated body, <Out>\series.csv (energy, balance and penetration of every frame); the run's log lines go to
 # <Out>\run.log, the engine process's whole log to <Out>\process.log (not when a pool's process took the run).
 # Exit code: 0 pass, 1 a check failed, 2 the scenario could not run.
@@ -30,6 +32,7 @@ param(
     [string]$ShotAt,
     [string]$Overlay,
     [string]$Out,
+    [switch]$Trace,
     [int]$TimeoutSec = 900,
     [switch]$Quiet
 )
@@ -66,6 +69,7 @@ if ($Shot) { $Rendered = $true }
 $job = @{ File = $scenarioFile; Out = $Out; Tune = $Tune; TuningDir = $TuningDir }
 if ($Shot) { $job.Shot = Join-Path $Out 'final.png' }
 if ($Shot -and $ShotAt) { $job.ShotAt = $ShotAt }
+if ($Trace) { $job.Trace = $true }
 $queue = New-ScenarioQueue -Jobs @($job)
 $processLog = Join-Path $Out 'process.log'
 $arguments = Get-QueueArguments -Queue $queue -Fps $fps -Headset:$VR

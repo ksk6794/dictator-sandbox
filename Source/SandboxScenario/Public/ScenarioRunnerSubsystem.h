@@ -34,11 +34,13 @@ class FSandboxScriptedTargetSource;
  *   -Overlay=<layers>          debug overlays for the run (read by USandboxOverlaySubsystem; rendered runs only)
  *   -Tune="name=value,..."     tuning overrides for this run (read by FSandboxParamStore, active control only)
  *   -TuningDir=<dir>           tuning files to use instead of Config/Tuning (also read by the store)
+ *   -ScenarioTrace             also write <Out>/trace.json (a job's "trace": true in a batch)
  *   -vr                        engine flag: run in the headset. The camera becomes the tracking origin on
  *                              the floor, and metrics.json gains the headset's render size
  *
- * Writes <Out>/metrics.json (summary, checks, pass), <Out>/trace.json (body and bone transforms at
- * checkpoints) and, for a simulated body, <Out>/series.csv (energy, balance and penetration of every frame).
+ * Writes <Out>/metrics.json (summary, checks, pass), when asked <Out>/trace.json (body and bone transforms at
+ * checkpoints: up to 46 MB a run, so only for the tools that read it) and, for a simulated body, <Out>/series.csv
+ * (energy, balance and penetration of every frame).
  * Exit code: 0 pass, 1 a check failed, 2 the scenario could not run.
  *
  * The run forces a fixed engine timestep, so it is independent of wall-clock time and runs as fast as
@@ -180,6 +182,8 @@ private:
 	FString ShotPath;
 	/** In a batch, the job's shot_at (-ShotAt= otherwise). */
 	FString JobShotAt;
+	/** Whether this run keeps checkpoints and writes trace.json (the job's trace, -ScenarioTrace otherwise). */
+	bool bWriteTrace = false;
 
 	EPhase Phase = EPhase::Idle;
 	int32 FrameIndex = 0;

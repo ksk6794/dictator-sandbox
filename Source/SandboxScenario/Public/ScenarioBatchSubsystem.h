@@ -13,8 +13,9 @@ class FScenarioJobLog;
  *
  * The queue is a directory of job files, <dir>/<anything>.json, each
  *   { "scenario": "<file>", "out": "<dir>", "tune": "name=value,...", "tuning_dir": "<dir>", "shot": "<file.png>",
- *     "shot_at": "3.05,3.2" }
- * (all but scenario and out optional; shot and shot_at as -Shot= and -ShotAt= of a single run, rendered processes only).
+ *     "shot_at": "3.05,3.2", "trace": true }
+ * (all but scenario and out optional; shot and shot_at as -Shot= and -ShotAt= of a single run, rendered processes only;
+ * trace as -ScenarioTrace of a single run: the run also writes trace.json).
  * Several processes may share one queue: a process takes a job by writing its marker, <dir>/taken/<file>.taken with its
  * process id, while it holds a lock file open for writing, which only one of them can do (TakeJob), and takes the next when
  * the job is done. When every file of a job is written and its run.log closed, <dir>/taken/<file>.done says so (with the
@@ -57,6 +58,8 @@ public:
 		/** Pictures of a rendered run: the final frame's file, and simulated times for more ("3.05,3.2"). */
 		FString Shot;
 		FString ShotAt;
+		/** Whether the run writes trace.json, the transforms at its checkpoints (a tool that reads them asks for it). */
+		bool bTrace = false;
 		/** The world to run it in: the scenario's map, or the map the process started in. */
 		FString Map;
 		/** The job's file name in the queue; empty for the warm-up. */

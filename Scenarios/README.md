@@ -1,8 +1,9 @@
 # Scenarios
 
 Each `*.json` file here is one reproducible physics run. `Tools\scenario.ps1 -Name <file name without .json>`
-runs it at a fixed timestep with no renderer and writes `Saved\Scenarios\<name>\metrics.json`, `trace.json`
-and, for a simulated body, `series.csv`.
+runs it at a fixed timestep with no renderer and writes `Saved\Scenarios\<name>\metrics.json`, with `-Trace` `trace.json`
+(the transforms at the checkpoints, up to 46 MB a run, written only for the tools that read it), and, for a simulated
+body, `series.csv`.
 
 The file name must equal the `name` field (a unit test checks this).
 

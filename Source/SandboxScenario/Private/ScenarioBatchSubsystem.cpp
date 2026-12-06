@@ -393,6 +393,7 @@ bool UScenarioBatchSubsystem::TakeJob(FJob& OutJob)
 		Json->TryGetStringField(TEXT("tuning_dir"), OutJob.TuningDir);
 		Json->TryGetStringField(TEXT("shot"), OutJob.Shot);
 		Json->TryGetStringField(TEXT("shot_at"), OutJob.ShotAt);
+		Json->TryGetBoolField(TEXT("trace"), OutJob.bTrace);
 		OutJob.Map = StartMap;
 		FScenarioSpec Spec;
 		if (FScenarioSpec::LoadFile(OutJob.Scenario, Spec, Error) && !Spec.MapPath.IsEmpty())

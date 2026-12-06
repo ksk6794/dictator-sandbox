@@ -331,7 +331,7 @@ for ($round = 0; $round -lt 6 -and $pending.Count -gt 0; $round++) {
     $jobs = @()
     foreach ($trial in $pending) {
         if (Test-Path $trial.dir) { Remove-Item $trial.dir -Recurse -Force }
-        $job = @{ File = $trial.file; Out = $trial.dir }
+        $job = @{ File = $trial.file; Out = $trial.dir; Trace = $true }
         if ($Tune) { $job.Tune = $Tune }
         if ($TuningDir) { $job.TuningDir = $TuningDir }
         $jobs += $job

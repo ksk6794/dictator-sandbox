@@ -300,9 +300,11 @@ void UScenarioRunnerSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		OutDir = Job->Out;
 		ShotPath = Job->Shot.IsEmpty() ? FString() : FPaths::ConvertRelativePathToFull(Job->Shot);
 		JobShotAt = Job->ShotAt;
+		bWriteTrace = Job->bTrace;
 	}
 	else
 	{
+		bWriteTrace = FParse::Param(FCommandLine::Get(), TEXT("ScenarioTrace"));
 		FParse::Value(FCommandLine::Get(), TEXT("Scenario="), ScenarioArg);
 	}
 
@@ -661,7 +663,10 @@ bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 	}
 
 	// The trace opens with the pose the body was spawned in, before any physics step (frame -1).
-	Checkpoints.Add(MakeCheckpoint(0.0, -1, Bodies, BodyMesh->GetComponentSpaceTransforms()));
+	if (bWriteTrace)
+	{
+		Checkpoints.Add(MakeCheckpoint(0.0, -1, Bodies, BodyMesh->GetComponentSpaceTransforms()));
+	}
 	return true;
 }
 
@@ -1574,7 +1579,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 
 	const double SimTimeS = (FrameIndex + 1) * FixedDt;
 	const bool bLastFrame = FrameIndex + 1 >= TotalFrames;
-	if (bLastFrame || SimTimeS + DtToleranceS >= NextCheckpointTimeS)
+	if (bWriteTrace && (bLastFrame || SimTimeS + DtToleranceS >= NextCheckpointTimeS))
 	{
 		while (NextCheckpointTimeS <= SimTimeS + DtToleranceS)
 		{
@@ -4723,7 +4728,7 @@ void UScenarioRunnerSubsystem::Finish()
 
 	FString Error;
 	bool bSaved =
-		SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("trace.json")), Trace, Error, /*bPretty*/ false) &&
+		(!bWriteTrace || SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("trace.json")), Trace, Error, /*bPretty*/ false)) &&
 		SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("metrics.json")), Root, Error) &&
 		(!FaceProbe.IsValid() || FaceProbe->Write(OutDir, Error));
 	const FString SeriesFile = FPaths::Combine(OutDir, TEXT("series.csv"));

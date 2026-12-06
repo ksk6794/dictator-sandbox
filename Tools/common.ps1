@@ -284,6 +284,7 @@ function Invoke-ScenarioBatch {
             # A rendered job's pictures: scenario.ps1 -Shot saves <Out>\final.png, which is where a job's Shot is.
             if ($job.Shot) { $arguments += ' -Shot'; if ($job.ShotAt) { $arguments += " -ShotAt `"$($job.ShotAt)`"" } } elseif ($job.Rendered) { $arguments += ' -Rendered' }
             if ($job.Overlay) { $arguments += " -Overlay `"$($job.Overlay)`"" }
+            if ($job.Trace) { $arguments += ' -Trace' }
             $running += Start-Process powershell -ArgumentList $arguments -PassThru -WindowStyle Hidden
         }
         Start-Sleep -Milliseconds 200
@@ -405,6 +406,8 @@ function New-ScenarioJobEntry {
     if ($Job.TuningDir) { $entry.tuning_dir = [System.IO.Path]::GetFullPath($Job.TuningDir) }
     if ($Job.Shot) { $entry.shot = [System.IO.Path]::GetFullPath($Job.Shot) }
     if ($Job.ShotAt) { $entry.shot_at = [string]$Job.ShotAt }
+    # trace.json only for a tool that reads it (up to 46 MB a run; it made 181 GB of Saved\ by 6 December 2026).
+    if ($Job.Trace) { $entry.trace = $true }
     return $entry
 }
 
