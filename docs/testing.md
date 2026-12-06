@@ -13390,6 +13390,34 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   `Tools\lid-close.ps1` fitted again by the build, as after every change of the shape. Sheets for the owner:
   `Saved\Films\likeness_l2\keep\412_cheeks_*.jpg` (`412_cheeks_outline.jpg`: the outlines, the photo's green);
   `night_face_*.jpg` made again from this state.
+- **The sheets of decisions 411 and 412 looked at by fresh eyes, and the cheeks' swell made again** (6 December 2026, closed
+  at 03:45; within decision 412). The sheets of the two changes and of the whole night went to a reader who knew nothing of
+  them, for the look and not the figures. The chin's colour (411): nearer the photo on all three sheets (the chin's red over
+  the cheek's, its own measure: 7 for 12 with the photo 4 from the front, 5.6 for 9.6 with 5.3 in three quarters, 5.0 for 9.6
+  with 5.0 from above), no edge of the changed place, nothing grey; the lips lost red with it, which suits the front photo and
+  is paler than the photo from above, whose mouth is open (12 for 17, the photo 20). Left: against the skin beside them the
+  lips are as decision 406 set them, and by `h6_tone.py` their saturation over the forehead's is 1.70 for the front photos'
+  1.60 and 1.69. The cheeks (412): slightly nearer from the front, nearer from above, about the same in three quarters; no
+  bump, no puffed look; more of it would not be nearer; and one thing worse, the fold from the nose's wing to the mouth's
+  corner longer and sharper than the photos' soft one. The swell's inner edge lay on that fold (the fold's bottom moved 0.05
+  cm, the skin within 0.8 cm of the mouth's corner 0.04, the crest 0.3). Four gentler ones in clay, each held to the outline's
+  bend (`h6_claycontour.py`) and to the fold's depth under a chord of 3 cm from the cheek's crest toward the nose: the one
+  taken has its centre 0.5 cm farther out (4.9, -7.9, 152.5; an ellipsoid of 2.4, 2.3 and 2.6 cm; 0.3 cm): the fold's bottom
+  moves 0.02 cm at most, the mouth's corner 0.001, the fold's depth at the mouth's height is the old head's (0.219 and 0.235
+  cm for 0.217 and 0.228; the first swell 0.261 and 0.276), the bend 0.072 in clay and 0.074 on its film for the photo's
+  0.075; 586 nodes, a triangle's area 0.955 to 1.096 of its own, the outline from the front and the profile's unchanged, with
+  decision 407's swells 0.43 cm at most on a node, 0.16 of it earlier. The jaw's width at the mouth by the finder 1.913 (the
+  photos 1.940). Of the whole night the reader named the face nearer the photos (the forehead's lines, the ears' colour, the
+  eyes' rims, the lines at the mouth's corners, the lips and chin) and three things worse than before it, each a decision that
+  waits for the owner's look and none acted on: that fold; the mouth and chin darker and duller, which suits the front photo
+  and not the two where the mouth is open and lit (decision 406); the cheeks' red stronger than the photo's from above, 5 over
+  the forehead for the photo's 2, and the front photo's own (decision 404). Seen and left for the owner's word, each needing
+  more than a value: the ears seem to stand out less than the photos' (their seen width from the front 0.16 of the pupils'
+  distance for 0.23 on the photo of the same camera and 0.17 on the other front photo, read by eye on a ruler; the span over
+  both ears and the ear's size in profile match), the upper lids hooded too little. Checks on the state as committed:
+  `Tools\frame-budget.ps1` 7.34, 7.93 and 6.95 ms (the card's memory 5.81 GB); the whole suite 367 of 368, 368 scenarios with
+  the hashes of `r4_pull_walk` and none changed. Sheets for the owner made again from this state: `412_cheeks_*.jpg` and
+  `night_face_*.jpg` under `Saved\Films\likeness_l2\keep`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
