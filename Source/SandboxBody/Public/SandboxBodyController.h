@@ -3097,6 +3097,9 @@ private:
 		FName Bone;
 		FVector2D HoldLast = FVector2D::ZeroVector;
 		FVector2D HoldVel = FVector2D::ZeroVector;
+		/** The held point's height last and its speed up, smoothed as HoldVel. */
+		double HoldUpLast = 0.0;
+		double HoldVelUp = 0.0;
 		FVector2D FeltN = FVector2D::ZeroVector;
 		/** The start's key as the lead has it; the time in the stop the walk was left for from which it only stands: the lead is let go then. */
 		FString StartPath;

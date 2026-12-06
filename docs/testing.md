@@ -17572,3 +17572,46 @@ and stands).
 **Not done.** A hand at 2 m/s (the pace ends at 1.2 of the clip's); ways between the four (a diagonal is the nearest way's
 walk laid along the hand's); the 0.45 to 1.25 m walked on after the hand lets go; the first foot of a pull back; a hit that
 ends the walk under 120 N*s; a pull on a body that lies or rises; two hands that pull apart.
+
+## R4: the legs that follow a pull switched on (`balance.pull_walk` 1) (6 December 2026, 23:00 to 23:26)
+
+Decision 432. The owner's answer to the film `Saved\Films\r4_pull_walk\pair.mp4` (decision 409's pair, the left half today's body
+and the right half the new one) was «Включаем». `balance.pull_walk` is 1 in `Config/Tuning/body.json`; `grab_pull_along_wrist`
+lost its `known_failure` and `known_failure_checks`; the ten `pull_walk_*` scenarios were written again by
+`docs/recon/r4/pull_walk_scenarios.py` without their console event that switched the value on.
+
+**The switch alone** (`Saved\Recon\r4_on\suite.txt`): the suite 367 of 368 against `r4_pull_walk`, 362 hashes the same and six
+changed. `guard_graded_held` failed (the largest command jump 490 N*m for a limit of 439, a target's step 148 degrees for 96):
+the guarding arm, drawn back by the body as the left hand held its forearm, moved the held point 0.33 m/s for a tenth of a second,
+with a pull of 65 N; that began a walk back, which was dropped 0.7 s later (the hand "holds back the body that has passed it"),
+and the feet planted at once from the walk's stride (`thigh_r`'s target turned 148 degrees in a frame). `grab_lift_arm` passed but
+for the same kind of start: a hand that lifts the forearm 32 cm and 28 cm aside began a walk forward (44 N, 0.30 m/s), dropped when
+the hand stopped, and the body stood with its feet one before the other (`thigh_l`'s target 171 degrees in a frame, a command's
+jump of 524 N*m). The films (`Saved\Films\r4on_<scenario>_off` and `_on`, five pairs) showed both, and three others that are a pull
+along: `grab_pull_standing` (a sideways walk beside the hand for 1.4 s, then a step of its own), `grab_throw_standing` (thrown by
+both hands at the chest, 30 cm aside: a sideways walk of 1.3 m with crossing steps for a stagger of 44 cm with its arms out) and
+`grab_yank_arm_fast` (yanked 60 cm by the wrist at 4 m/s: the same walk of 1.3 m for a lean and a stagger of 40 cm).
+
+**What a walk is begun by.** The held point's way and its height read at each walk's start, on the sixteen scenarios with a pull
+(`Saved\Sweeps\r4on_m1`) and the 93 pulls of the table (`Saved\Matrix\r4on_pulls1`): the two that are no pull along went 56 and
+46 degrees from level, every pull along 1 to 35 degrees (the yank 35, the pull table 1 to 30), and the distance gone at the start
+told nothing (5.0 cm for the guard, 5.1 for `pull_walk_slow`). So a walk begins only on a held point no steeper than
+`balance.pull_walk_level_deg`, 30 degrees, its speed up smoothed as its speed along the floor; a walk under way is not held to it.
+With it the yank's walk begins 0.08 s later, at 4.20 s, on a point at 28 degrees, and the two runs that are no pull along have their
+hashes of `r4_pull_walk`. Tried and taken back: a walk only after the held point has gone a least distance (above), and the lead
+dropped at once when the hand lets go within 0.3, 0.5 or 0.8 s of the walk's start, for the throw and the yank: the thrown body's
+feet then planted mid-stride (a thigh's target 175 degrees in a frame, a command's jump of 600 N*m), and the yank's at 0.8 s as well.
+
+**Checks** (`Saved\Checks\r4_pull_walk_on`): 76 unit tests; the suite 368 of 368 against `r4_pull_walk`, 364 hashes the same,
+four changed (`grab_pull_along_wrist`, passing now; `grab_pull_standing`, `grab_throw_standing`, `grab_yank_arm_fast`), new
+baseline `r4_pull_walk_on`; the push matrix 160 of 160; the knockdowns 8 of 8; the stand on three seeds 148 of 150 (144 at the
+first attempt); the grab's 93 pulls pass, none fell (4 with the value at 0), 44 grips slipped as before, and the pull table's C29
+row 0 of 17 fell; the sweep table passes; the compliance table made; the scorecard `-Quick` (C25 395 N*m in
+`life_second_blow_gathers`, no pull's scenario); the session's grab demo, both record-replays (the hands, the walk with a made-up
+headset) and the walk in the room with the table pass; `LINKS OK`.
+
+Open, as told to the owner with decision 409's film: the body walks sideways with crossing steps and does not turn to the way; it
+walks 0.5 to 1.3 m on after the hand lets go (the yank's 60 cm took it 1.3 m, under the open hand that stays where the scenario's
+path left it: the hand then presses the standing body with up to 239 N and it steps on for 5 s, to the run's end, in a run of 14 s,
+`Saved\Films\r4on_yank_on`); a hand at 2 m/s loses its grip; four ways only; a hit under 120 N*s does not end the walk; no walk
+for a body that lies or gets up.

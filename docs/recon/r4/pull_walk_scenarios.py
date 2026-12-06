@@ -1,5 +1,5 @@
 """R4, the legs that follow a pull (balance.pull_walk): writes the suite's scenarios of it, Scenarios/pull_walk_*.json, from
-grab_pull_along_wrist (the hand takes the left wrist at 4.0 s). Each switches the walk on by its own console event.
+grab_pull_along_wrist (the hand takes the left wrist at 4.0 s). The walk is on in the files since decision 432.
    python -I docs/recon/r4/pull_walk_scenarios.py"""
 import copy
 import json
@@ -37,7 +37,6 @@ def pull(name, comment, legs, expect, measures, hold_s=0.0, mirror=False, extra=
     events = [e for e in d['events'] if e['type'] != 'effector']
     hand = copy.deepcopy([e for e in d['events'] if e['type'] == 'effector'][0])
     hand['path'] = path
-    events.append({'t': 0.1, 'type': 'console', 'command': 'Sandbox.Tune balance.pull_walk=1'})
     events.append(hand)
     events += list(extra)
     events.sort(key=lambda e: e['t'])
@@ -53,7 +52,7 @@ def pull(name, comment, legs, expect, measures, hold_s=0.0, mirror=False, extra=
 
 
 WALKS = lambda least, most: {'min': least, 'max': most}
-pull('pull_walk_left', "R4, the legs that follow a pull (balance.pull_walk, switched on here): the left wrist pulled 2 m to the body's left at 1 m/s and let go. The body walks beside the hand through the recorded walk to the left and stands by its recorded stop.",
+pull('pull_walk_left', "R4, the legs that follow a pull (balance.pull_walk): the left wrist pulled 2 m to the body's left at 1 m/s and let go. The body walks beside the hand through the recorded walk to the left and stands by its recorded stop.",
      [(90, 1.0, 200)], {'effector_grab_slips': 0},
      {'control.pull_walks': WALKS(1, 1), 'control.clip_lead_drops': {'max': 0}, 'metrics.max_pelvis_drift_cm': {'min': 230.0, 'max': 320.0}})
 pull('pull_walk_right', "As pull_walk_left, the right wrist pulled to the body's right: the walk to the left read as its mirror image.",

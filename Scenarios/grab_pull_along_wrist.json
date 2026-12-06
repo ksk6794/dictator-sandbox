@@ -1,7 +1,5 @@
 {
     "name":  "grab_pull_along_wrist",
-    "known_failure_checks":  [ "fell" ],
-    "known_failure":  "C29 (FR-45): pulled along 2 m at walking pace by the wrist, today's body leans, takes two steps and falls sideways; its legs that follow a pull are R4's (docs/active-ragdoll.md, section 8, item 7; decision 40). Until R4 is switched on.",
     "duration_s":  11,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",

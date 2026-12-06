@@ -643,7 +643,8 @@ struct FSandboxBalanceTuning
 	/**
 	 * R4, the legs that follow a pull (C29, FR-45; decision 233's body led by a pull, by recorded motion as decision 243 has steps): with
 	 * pull_walk 1 a standing body that a hold pulls level with pull_walk_from_n or more, the hold's point going away at pull_walk_min_mps or
-	 * faster, for pull_walk_wait_s, is led through the recorded walk of the pull's way (pull_walk_ways, a list as Specs/README.md says: the
+	 * faster, for pull_walk_wait_s, and no steeper than pull_walk_level_deg from level (an arm lifted, or the body's own arm moving in a
+	 * hand that stays, is no pull along), is led through the recorded walk of the pull's way (pull_walk_ways, a list as Specs/README.md says: the
 	 * way nearest to the pull, its start laid along the pull). The clip's pace follows the hand: the held point's speed along the way
 	 * over the way's own speed, plus pull_walk_catch_up as the pull along the way goes from pull_walk_taut_n to pull_walk_full_n (an arm
 	 * pulled taut: the body lags; under pull_walk_taut_n the body walks a little behind the hand, its arm out toward it), kept within
@@ -662,6 +663,7 @@ struct FSandboxBalanceTuning
 	double PullWalkFromN = 0.0;
 	double PullWalkWaitS = 0.0;
 	double PullWalkMinMps = 0.0;
+	double PullWalkLevelDeg = 0.0;
 	double PullWalkStopMps = 0.0;
 	double PullWalkStopN = 0.0;
 	double PullWalkStopS = 0.0;

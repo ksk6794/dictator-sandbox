@@ -35,7 +35,7 @@ The file name must equal the `name` field (a unit test checks this).
 | --- | --- | --- |
 | `name` | yes | Scenario name; equals the file name |
 | `duration_s` | yes | Simulated time |
-| `known_failure` | no | The reason a scenario fails on purpose, and until when (`grab_getup_held` had it until R2's hold was switched on, 27 November 2026; `grab_pull_along_wrist` has it until R4). Read by `Tools\suite.ps1` only, not by the run: such a scenario is run and printed as `SCENARIO KNOWN FAILURE`, does not fail the suite (so the bootstrap goes on), and is named in `suite.json`'s `known_failures`; one that passes is printed as `KNOWN FAILURE PASSES`, for the mark to be taken away. The owner's decision of 26 November 2026 (`docs/active-ragdoll.md`, decision 23) |
+| `known_failure` | no | The reason a scenario fails on purpose, and until when (`grab_getup_held` had it until R2's hold was switched on, 27 November 2026; `grab_pull_along_wrist` had it until R4's legs that follow a pull were switched on, 6 December 2026, decision 432). Read by `Tools\suite.ps1` only, not by the run: such a scenario is run and printed as `SCENARIO KNOWN FAILURE`, does not fail the suite (so the bootstrap goes on), and is named in `suite.json`'s `known_failures`; one that passes is printed as `KNOWN FAILURE PASSES`, for the mark to be taken away. The owner's decision of 26 November 2026 (`docs/active-ragdoll.md`, decision 23) |
 | `known_failure_checks` | with `known_failure` | The names of the checks the scenario fails on purpose (`["fell"]`): a known failure that fails any other check fails the suite, and one without this list is excused for nothing (decision 250) |
 | `tier` | no | `"smoke"`: the scenario is one of the inner loop's, `Tools\suite.ps1 -Tier smoke` (SP-11, decision 262). The tier is every state of the body with a hit, a push and a grab in it and every kind of interaction once; a scenario joins it for a state or a kind it is alone in covering. The run reads nothing of it |
 | `map` | no | Map package to run in, e.g. `/Game/Generated/Maps/TestRoom`. Without it the runner builds a bare floor and two lights |
@@ -105,7 +105,7 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   `"release_at_end": true` lets the chain's last clip go at its end (decision 244's trial, `docs/recon/r4/clip_walk.py`).
   A lead the body begins itself needs no event: with `balance.pull_walk` a hand that pulls a standing body along the floor leads it
   through the recorded walk of the pull's way (`control.pull_walks`: how many such walks began; the scenarios `pull_walk_*`, written
-  by `docs/recon/r4/pull_walk_scenarios.py`, each switching the value on by a console event); a walk ended because the hand stopped
+  by `docs/recon/r4/pull_walk_scenarios.py`; the value is on in the files since decision 432); a walk ended because the hand stopped
   and holds on is counted in `control.clip_lead_drops`.
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`
   from where the foot is when the event fires, with `weight` from 0 to 1. The thigh and the calf turn

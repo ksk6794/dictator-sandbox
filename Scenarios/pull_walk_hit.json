@@ -38,11 +38,6 @@
       "command": "Sandbox.Tune effectors.hand.grab=1"
     },
     {
-      "t": 0.1,
-      "type": "console",
-      "command": "Sandbox.Tune balance.pull_walk=1"
-    },
-    {
       "t": 3,
       "type": "effector",
       "effector": "hand_right",

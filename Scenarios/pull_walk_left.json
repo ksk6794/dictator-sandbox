@@ -1,6 +1,6 @@
 {
   "name": "pull_walk_left",
-  "comment": "R4, the legs that follow a pull (balance.pull_walk, switched on here): the left wrist pulled 2 m to the body's left at 1 m/s and let go. The body walks beside the hand through the recorded walk to the left and stands by its recorded stop.",
+  "comment": "R4, the legs that follow a pull (balance.pull_walk): the left wrist pulled 2 m to the body's left at 1 m/s and let go. The body walks beside the hand through the recorded walk to the left and stands by its recorded stop.",
   "duration_s": 11.5,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -36,11 +36,6 @@
       "t": 0,
       "type": "console",
       "command": "Sandbox.Tune effectors.hand.grab=1"
-    },
-    {
-      "t": 0.1,
-      "type": "console",
-      "command": "Sandbox.Tune balance.pull_walk=1"
     },
     {
       "t": 3,

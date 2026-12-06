@@ -9990,6 +9990,8 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 		const FVector2D At(Hold.PointCm.X, Hold.PointCm.Y);
 		PullWalk.HoldVel = FMath::Lerp(PullWalk.HoldVel, (At - PullWalk.HoldLast) / DeltaTime, FMath::Min(DeltaTime / VelocitySmoothS, 1.0));
 		PullWalk.HoldLast = At;
+		PullWalk.HoldVelUp = FMath::Lerp(PullWalk.HoldVelUp, (Hold.PointCm.Z - PullWalk.HoldUpLast) / DeltaTime, FMath::Min(DeltaTime / VelocitySmoothS, 1.0));
+		PullWalk.HoldUpLast = Hold.PointCm.Z;
 		PullWalk.FeltN = FMath::Lerp(PullWalk.FeltN, FVector2D(Hold.PullN.X, Hold.PullN.Y), FMath::Min(DeltaTime / ForceSmoothS, 1.0));
 	};
 	// The hold of a walk under way whose hand has turned: a new walk begins from the walk itself.
@@ -10130,6 +10132,8 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 		PullWalk.Holder = Pulling->Holder;
 		PullWalk.Bone = Pulling->Bone;
 		PullWalk.HoldLast = FVector2D(Pulling->PointCm.X, Pulling->PointCm.Y);
+		PullWalk.HoldUpLast = Pulling->PointCm.Z;
+		PullWalk.HoldVelUp = 0.0;
 		PullWalk.FeltN = FVector2D(Pulling->PullN.X, Pulling->PullN.Y);
 		return;
 	}
@@ -10147,6 +10151,15 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	// The way is the one the hand goes, if the pull is that way too (a hand that pushes the held part back is no pull along).
 	const FVector2D Dir = PullWalk.HoldVel.GetSafeNormal();
 	if ((PullWalk.FeltN.GetSafeNormal() | Dir) < AlongCos || !ReadWalkSpec())
+	{
+		return;
+	}
+	// A pull along the floor: a held point that goes up or down as much as along is an arm lifted, or the body's own arm moving in a
+	// hand that stays, and neither leads the legs (an arm lifted by its forearm went 56 degrees from level and began a walk forward
+	// that ended with the feet one before the other; a guarding arm drawn back in a hand that held it, 46 degrees, a walk back; the
+	// sixteen pulls of the suite and the pull table's go 1 to 35 degrees from level as their walks begin). (A walk under way has shown it.)
+	const double SteepDeg = FMath::RadiansToDegrees(FMath::Atan2(FMath::Abs(PullWalk.HoldVelUp), PullWalk.HoldVel.Size()));
+	if (!PullWalk.bActive && SteepDeg > Limits.PullWalkLevelDeg)
 	{
 		return;
 	}
@@ -10178,6 +10191,8 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 		PullWalk.Holder = Tracked.Holder;
 		PullWalk.Bone = Tracked.Bone;
 		PullWalk.HoldLast = Tracked.HoldLast;
+		PullWalk.HoldUpLast = Tracked.HoldUpLast;
+		PullWalk.HoldVelUp = Tracked.HoldVelUp;
 		PullWalk.HoldVel = Tracked.HoldVel;
 		PullWalk.FeltN = Tracked.FeltN;
 	}
@@ -10213,8 +10228,8 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	PullWalk.Way = WayIndex;
 	PullWalk.Dir = Dir;
 	++PullWalks;
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: a pull of %.0f N on %s leads the body from %.3f s: the hand goes %.2f m/s, %.0f degrees to the left of the facing, the way '%s' (%.0f degrees off it), through %s"),
-		PullN, *Pulling->Bone.ToString(), ElapsedS, PullWalk.HoldVel.Size() * 0.01, AngleDeg, *Way.Name, OffDeg, *Way.Start);
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: a pull of %.0f N on %s leads the body from %.3f s: the hand goes %.2f m/s, %.0f degrees to the left of the facing, the way '%s' (%.0f degrees off it), through %s; the held point goes %.0f degrees from level"),
+		PullN, *Pulling->Bone.ToString(), ElapsedS, PullWalk.HoldVel.Size() * 0.01, AngleDeg, *Way.Name, OffDeg, *Way.Start, SteepDeg);
 }
 
 void USandboxBodyController::UpdateFollow(double DeltaTime)
