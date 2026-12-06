@@ -13712,7 +13712,7 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   and 4.37 to 4.39; the right eye's lids at blink 0.75 cross 0.38 mm at most for 0.07; the lids' corrective is not fitted
   again. A standing body's head is pitched -4.0 to +0.8 degrees from the reference pose over the run. `face.pupil_aim` 1 in
   the files by the owner's choice on the sheets `gaze_eyes.jpg` and `gaze_face_p1.jpg`; the pair `Saved\Films\d418_gaze` (a
-  viewer where the camera stands, 78 cm before the eyes and 6 cm over them) is put to him after. Not done: the eyes' turn away
+  viewer where the camera stands, 78 cm before the eyes and 6 cm over them) was put to him after, and he kept it ("Оставить", decision 419). Not done: the eyes' turn away
   from the nose stays (a person's eyes have it); the likeness films still take the rest's look, which with the measure has the
   pupils on the front photo's camera by height. Checks: the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75
   unit tests; the session's self-test 15 of 15; `Tools\frame-budget.ps1` not run, nothing of the character, the room or the

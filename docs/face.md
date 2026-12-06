@@ -33,7 +33,7 @@ done**, and of the face's plan only F13 is left, put off by the owner. F11's fir
 film, 4 December 2026 (decisions 318 and 324); its second, the eyes that look at what the body attends to and make small moves, is on:
 `face.gaze` and `face.darts` 1 in the files since the owner's yes on its pair film that evening (decisions 320 and 325).
 Since 6 December each eye is turned up by what its pupil points under its joint's look (3.0 and 4.1 degrees, measured on
-the face mesh): `face.pupil_aim` 1, decision 418, at rest too.
+the face mesh): `face.pupil_aim` 1, decision 418, at rest too, kept by the owner's yes on its pair film (decision 419).
 F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
 before a blow seen coming, fright while it falls, effort while it gets up), is on: `face.react` 1 in the files since
 the owner's yes on its film and the sheet of its faces that evening (decisions 321 and 326).
