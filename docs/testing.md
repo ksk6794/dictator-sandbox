@@ -13990,6 +13990,12 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   the session's self-test 15 of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\look_steps34.jpg` (the photos and the
   trials of steps 3 and 4), `eye_tint_trials.jpg` (the photos, before, the two trials, four views) and `eye_tint_states.jpg`
   (eleven states before and after, no photo).
+- **The look, step 1 kept** (6 December 2026, 22:10; decision 431). To "Оставляем его?" on the sheets of decision 428 the
+  owner said yes: `face.lid_follow` stays 1. No file but the documents changed, no run made. His third option, a raise of the
+  left upper lid's edge in the shape (that lid lies 0.07 of the iris's radius under the right at the photo's camera), was not
+  chosen. The iris measured the same evening and left (`iris_measure.py` of the likeness tools' `look`: across each iris at
+  0.45 and 0.75 of its radius the photos read 29 to 54 of 255 and the head 43 to 63, the head's a little greener; the photos'
+  irises are 13 and 20 pixels in radius, too few to hold a difference to): not offered.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
