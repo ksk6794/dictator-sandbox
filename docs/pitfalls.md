@@ -1440,6 +1440,15 @@ into `CLAUDE.md` instead.
   the probe, had not moved: a third of the change being measured. On the head the circle is held at the pupil's centre
   from one film for every film (`Saved\Tools\likeness\iris\lids_at_iris.py`); on a photo it is fitted only from rows no
   lid reaches. Before a figure read off pictures is believed, check a thing the change cannot have moved.
+- **A check that reads what the code aims does not say where the eye looks.** (6 December 2026, decision 418.) The
+  gaze's tally held the eyes' joints against the way to the viewer and said 0.06 degrees; the pupils, measured on the
+  posed eyeballs, pointed 3 to 4 degrees under the viewer, because a MetaHuman's eyeball sits on its joint with the
+  pupil under the joint's look. The owner saw it ("как будто куда-то вниз") two days after the gaze was taken. And the
+  sheets beside the photos never had the eyes on the camera at all: a person in a photo looks into the lens, a face at
+  rest looks where its rest has it. Measure a look on what is seen, the pupil on the posed mesh
+  (`Saved\Tools\likeness\iris\gaze_error.py`), and film a face for a likeness with its eyes on the camera. The first
+  trial of the fix also turned the eyes sideways to the camera, and the owner saw that at once: a trial changes one
+  thing.
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->

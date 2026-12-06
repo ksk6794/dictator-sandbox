@@ -87,6 +87,68 @@ double FSandboxFaceLife::NextStart(double EndS)
 	return EndS + FMath::Lerp(Tuning.BlinkMinS, FMath::Max(Tuning.BlinkMinS, Tuning.BlinkMaxS), Share);
 }
 
+bool FSandboxFaceLife::PupilDownDeg(TConstArrayView<FVector> Eyeball, TConstArrayView<FVector> RoundPupil, double& OutDownDeg)
+{
+	// Fixed: a sphere has four unknowns and a ring needs points all round it; fewer is no eyeball.
+	constexpr int32 LeastEyeball = 16;
+	constexpr int32 LeastRing = 8;
+	OutDownDeg = 0.0;
+	if (Eyeball.Num() < LeastEyeball || RoundPupil.Num() < LeastRing)
+	{
+		return false;
+	}
+	// The sphere through the points by least squares: |p|^2 = 2 c.p + k, linear in the centre c and k.
+	double M[4][4] = {};
+	double V[4] = {};
+	for (const FVector& P : Eyeball)
+	{
+		const double Row[4] = {2.0 * P.X, 2.0 * P.Y, 2.0 * P.Z, 1.0};
+		const double Right = P.SizeSquared();
+		for (int32 I = 0; I < 4; ++I)
+		{
+			V[I] += Row[I] * Right;
+			for (int32 J = 0; J < 4; ++J)
+			{
+				M[I][J] += Row[I] * Row[J];
+			}
+		}
+	}
+	FMatrix Normal;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		for (int32 J = 0; J < 4; ++J)
+		{
+			Normal.M[I][J] = M[I][J];
+		}
+	}
+	// Fixed: points on a line or a plane leave the sphere open; their determinant is nothing beside its own diagonal.
+	constexpr double LeastDeterminantShare = 1.0e-9;
+	if (FMath::Abs(Normal.Determinant()) <= LeastDeterminantShare * FMath::Abs(M[0][0] * M[1][1] * M[2][2] * M[3][3]))
+	{
+		return false;
+	}
+	const FMatrix Inverse = Normal.Inverse();
+	FVector Centre = FVector::ZeroVector;
+	for (int32 J = 0; J < 4; ++J)
+	{
+		Centre.X += Inverse.M[0][J] * V[J];
+		Centre.Y += Inverse.M[1][J] * V[J];
+		Centre.Z += Inverse.M[2][J] * V[J];
+	}
+	FVector Middle = FVector::ZeroVector;
+	for (const FVector& P : RoundPupil)
+	{
+		Middle += P;
+	}
+	const FVector Way = (Middle / RoundPupil.Num() - Centre).GetSafeNormal();
+	if (Way.IsNearlyZero() || Way.Z <= 0.0)
+	{
+		return false;
+	}
+	OutDownDeg = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, FVector2D(Way.X, Way.Z).Size()));
+	return true;
+}
+
 double FSandboxFaceLife::BlinkAt(double TimeS)
 {
 	if (Tuning.Blink <= 0.0)

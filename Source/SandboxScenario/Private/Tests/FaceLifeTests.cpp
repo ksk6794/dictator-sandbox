@@ -94,6 +94,46 @@ bool FFaceLifeBlinkTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFacePupilTest, "DictatorSandbox.Scenario.Face.PupilBelowTheJointsLook", FaceLifeTestFlags)
+
+bool FSandboxFacePupilTest::RunTest(const FString& Parameters)
+{
+	// An eyeball of 1.2 cm whose centre is off its joint, the pupil 4 degrees under the joint's look (z) and 3 to a side.
+	const FVector Centre(0.05, -0.03, 0.02);
+	const double DownRad = FMath::DegreesToRadians(4.0);
+	const double SideRad = FMath::DegreesToRadians(3.0);
+	const FVector Axis = FVector(FMath::Sin(SideRad) * FMath::Cos(DownRad), FMath::Sin(DownRad), FMath::Cos(SideRad) * FMath::Cos(DownRad)).GetSafeNormal();
+	const FVector Across = (Axis ^ FVector(0.0, 1.0, 0.0)).GetSafeNormal();
+	const FVector Along = Axis ^ Across;
+	TArray<FVector> Eyeball;
+	TArray<FVector> RoundPupil;
+	for (int32 Ring = 1; Ring < 12; ++Ring)
+	{
+		const double FromAxis = PI * Ring / 12.0;
+		for (int32 Step = 0; Step < 16; ++Step)
+		{
+			const double Round = 2.0 * PI * Step / 16.0;
+			const FVector Place = Centre + 1.2 * (Axis * FMath::Cos(FromAxis) + (Across * FMath::Cos(Round) + Along * FMath::Sin(Round)) * FMath::Sin(FromAxis));
+			Eyeball.Add(Place);
+			if (Ring == 2)
+			{
+				RoundPupil.Add(Place);
+			}
+		}
+	}
+	double DownDeg = 0.0;
+	TestTrue(TEXT("an eyeball with a ring round its pupil is measured"), FSandboxFaceLife::PupilDownDeg(Eyeball, RoundPupil, DownDeg));
+	TestTrue(TEXT("the pupil is found 4 degrees under the joint's look"), FMath::IsNearlyEqual(DownDeg, 4.0, 0.01));
+	TestFalse(TEXT("too few points round the pupil are no measure"), FSandboxFaceLife::PupilDownDeg(Eyeball, TConstArrayView<FVector>(RoundPupil.GetData(), 4), DownDeg));
+	TArray<FVector> Flat;
+	for (int32 Step = 0; Step < 32; ++Step)
+	{
+		Flat.Add(FVector(Step, 2.0 * Step, 0.0));
+	}
+	TestFalse(TEXT("points on a line lie on no sphere"), FSandboxFaceLife::PupilDownDeg(Flat, RoundPupil, DownDeg));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFaceLifeLooksTest, "DictatorSandbox.Scenario.Face.LifeLooks", FaceLifeTestFlags)
 
 bool FSandboxFaceLifeLooksTest::RunTest(const FString& Parameters)

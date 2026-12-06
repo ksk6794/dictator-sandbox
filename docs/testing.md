@@ -13680,6 +13680,43 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   head's 1.25 to 1.5 radii outward. The trial was built with the clothes' step and is the committed head (the hair 96405
   strands). Checks: `Tools\frame-budget.ps1` alone far 7.34 ms, near 7.94 ms, the session 6.98 ms, the card's memory 4.98 GB;
   the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 74 unit tests; the session's self-test 15 of 15.
+- **The eyes' look against the photos** (6 December 2026, closed at 15:31; decision 418, the owner's word; read: assets, the
+  MetaHuman, maps and lighting; measuring, runs and tests). The owner: the photos' look is direct, the body's goes somewhere
+  down. Where an eye points was measured on the posed face (`body.face_probe`): a MetaHuman's eyeball has its pupil at the
+  middle of its texture, so its points in a ring of the texture round that middle lie on a circle round the eye's axis; the
+  plane through them and the way from the eyeball's centre to their mean give the same axis, and rings of three sizes agree
+  within 0.05 degrees (`Saved\Tools\likeness\iris\eye_axis.py`; two cruder ways, the points farthest from the centre and the
+  bulge's foot, gave figures 3 to 15 degrees off and were dropped). With the look controls at 0, the mesh's reference pose:
+  the left pupil 3.0 degrees under level and 2.6 away from the nose, the right 4.2 under and 3.6 to 4.1 away. `SandboxNPC70`,
+  the MetaHuman before the head was replaced, has -3.04 and -4.18: it is Epic's eyeball on its joint and none of the day's
+  edits of the lids. `face.eye_look_up` 0.5 turns both 14.9 degrees up: the rig's 30 degrees a unit holds. With the gaze on
+  and a viewer at three known places before a standing body (`Saved\Tools\likeness\iris\gaze_error.py`): level at 93 cm the
+  pupils 3.1 (left) and 4.1 (right) degrees under the viewer, 5.1 and 6.6 cm; at the films' camera 3.2 and 4.0; a viewer 14 cm
+  over the eyes at 84 cm 3.1 and 4.3; to a side each 2.5 to 3.8 degrees outward of it; the run's own `eyes.error_mean_deg`
+  0.06, because it holds the joints against the way. On the sheets beside the photos the gaze is off: the rest's look, 0.2,
+  has the joints 6 degrees up and the photos' camera stands 5.9 degrees up, so the pupils were 3.0 and 4.1 degrees under the
+  lens there too. Trials by a scenario's `body.face_controls`, no build: the first two also turned the eyes to the camera
+  sideways (4.8 and 1.3 degrees: it stands 3 degrees to the head's right), and the owner saw the left eye's iris go toward the
+  nose; made again with the look up alone (`eyeLookUpL` +3.1 degrees, `R` +4.1), the irises where they were within 0.3 pixels
+  of 69 of radius, he chose it. Built: `FSandboxFaceLife::PupilDownDeg` (the sphere through the eyeball's points by least
+  squares, the way from its centre to the middle of the points round the pupil, in the joint's frame; a unit test) and in
+  `USandboxFaceRigComponent` the measure on the face mesh when first needed (`MeasurePupils`: 3.01 and 4.11 degrees; a measure
+  over 10 degrees is not used) and `RaisePupils`, after everything else has set the look controls: each eye's look up by
+  `face.pupil_aim` times its measure. The tally's error holds, by height, the pupil against the way. With it at 1 the pupils
+  are 0.16 and 0.00, 0.23 and 0.08, 0.07 and 0.20 degrees from the viewer's height at the three places (4 mm at most); with it
+  at 0 the lids' probe is the committed head's. The lids follow the eye by the rig: on the trial's film the upper edge +0.29
+  and +0.30 of the iris's radius over its centre and the lower -1.09 and -1.06, for +0.31, +0.33 and -1.03, -1.01. The lids'
+  probe, 0 to 1, all seven states (left, right), the opening in the middle: open 7.76 to 7.84 and 7.75 to 7.88 mm, blink 0.5
+  3.89 to 4.01 and 3.97 to 4.14, blink 0.75 1.50 to 1.57 and 1.55 to 1.66, shut -0.72 to -0.70 and -0.78 to -0.74 with no
+  eyeball seen, the brows up 8.57 to 8.84 and 8.84 to 9.09, the squint 1.16 to 1.24 and 1.15 to 1.24, the frown 4.23 to 4.25
+  and 4.37 to 4.39; the right eye's lids at blink 0.75 cross 0.38 mm at most for 0.07; the lids' corrective is not fitted
+  again. A standing body's head is pitched -4.0 to +0.8 degrees from the reference pose over the run. `face.pupil_aim` 1 in
+  the files by the owner's choice on the sheets `gaze_eyes.jpg` and `gaze_face_p1.jpg`; the pair `Saved\Films\d418_gaze` (a
+  viewer where the camera stands, 78 cm before the eyes and 6 cm over them) is put to him after. Not done: the eyes' turn away
+  from the nose stays (a person's eyes have it); the likeness films still take the rest's look, which with the measure has the
+  pupils on the front photo's camera by height. Checks: the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75
+  unit tests; the session's self-test 15 of 15; `Tools\frame-budget.ps1` not run, nothing of the character, the room or the
+  renderer changed.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

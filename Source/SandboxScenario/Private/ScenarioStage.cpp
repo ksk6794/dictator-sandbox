@@ -181,6 +181,7 @@ namespace
 		OutLife.GazeMaxYawDeg = Tuning.Face.GazeMaxYawDeg;
 		OutLife.GazeMaxPitchDeg = Tuning.Face.GazeMaxPitchDeg;
 		OutLife.GazeViewerCm = Tuning.Face.GazeViewerCm;
+		OutLife.PupilAim = Tuning.Face.PupilAim;
 		OutLife.Darts = Tuning.Face.Darts;
 		OutLife.DartMinS = Tuning.Face.DartMinS;
 		OutLife.DartMaxS = Tuning.Face.DartMaxS;

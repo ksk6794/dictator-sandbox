@@ -506,6 +506,7 @@
     "gaze_max_yaw_deg": 30.0,
     "gaze_max_pitch_deg": 20.0,
     "gaze_viewer_cm": 300.0,
+    "pupil_aim": 1.0,
     "darts": 1.0,
     "dart_min_s": 0.8,
     "dart_max_s": 3.0,

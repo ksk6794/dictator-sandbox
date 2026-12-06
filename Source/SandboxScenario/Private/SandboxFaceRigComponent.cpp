@@ -27,6 +27,14 @@ namespace
 	constexpr double EyeDownDeg = 40.0;
 	constexpr double EyeOutDeg = 42.6;
 	constexpr double EyeInDeg = 37.5;
+	// Fixed, a MetaHuman eyeball's own: its material slot by eye, and its pupil at the middle of its texture, so the points
+	// whose texture coordinates lie in this ring round the middle lie round the pupil (three rings inside it gave the same
+	// way within 0.05 degrees on 6 December 2026, docs/testing.md, "The eyes' look against the photos").
+	const TCHAR* const EyeballSlots[2] = {TEXT("eyeLeft"), TEXT("eyeRight")};
+	constexpr double PupilRingFrom = 0.02;
+	constexpr double PupilRingTo = 0.16;
+	// Fixed: a pupil measured further than this from its joint's look is a mesh this was not written for, and is not used.
+	constexpr double PupilDownMostDeg = 10.0;
 
 	FString CurveName(const FString& Control)
 	{
@@ -259,6 +267,8 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 		bEyesFound = bEyesFound && EyeBone[Eye] != INDEX_NONE && Bone != INDEX_NONE;
 	}
 	Gaze = FGazeTally();
+	bPupilsMeasured = false;
+	PupilDownDeg[0] = PupilDownDeg[1] = 0.0;
 
 	// The correctives by the rig's own indices. Nothing is kept with no share: the pose is then the rig's to the bit.
 	ResolvedCorrectives.Reset();
@@ -454,6 +464,7 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 		}
 	}
 	LookWithEyes(TimeS, Values);
+	RaisePupils(Values);
 	PosedTimeS = TimeS;
 	TArrayView<float> Raw = Instance->GetRawControlValues();
 	for (int32 Index = 0; Index < Raw.Num() && Index < Values.Num(); ++Index)
@@ -547,7 +558,15 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 		{
 			const FTransform& Posed = Space[EyeBone[Eye]];
 			const FVector Way = (LookThingSpace - Posed.GetLocation()).GetSafeNormal();
-			ErrorDeg += 0.5 * FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Posed.GetUnitAxis(EAxis::Z) | Way, -1.0, 1.0)));
+			FVector Points = Posed.GetUnitAxis(EAxis::Z);
+			const double PupilDeg = Life.GetTuning().PupilAim * PupilDownDeg[Eye];
+			if (PupilDeg != 0.0)
+			{
+				// By height the eye points where its pupil does: that far under its joint's look (y is down).
+				const double Rad = FMath::DegreesToRadians(PupilDeg);
+				Points = Posed.TransformVectorNoScale(FVector(0.0, FMath::Sin(Rad), FMath::Cos(Rad)));
+			}
+			ErrorDeg += 0.5 * FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Points | Way, -1.0, 1.0)));
 		}
 		++Gaze.Frames;
 		if (bLookAtBound)
@@ -732,6 +751,90 @@ void USandboxFaceRigComponent::LookWithEyes(double TimeS, TArray<float>& Values)
 		Set(LookControls[Eye][2], YawDeg > 0.0 ? YawDeg / LeftDeg : 0.0);
 		Set(LookControls[Eye][3], YawDeg < 0.0 ? -YawDeg / RightDeg : 0.0);
 	}
+}
+
+void USandboxFaceRigComponent::RaisePupils(TArray<float>& Values)
+{
+	const double Share = Life.GetTuning().PupilAim;
+	if (Share <= 0.0 || !bEyesFound)
+	{
+		return;
+	}
+	if (!bPupilsMeasured)
+	{
+		MeasurePupils();
+	}
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		const int32 Up = LookControls[Eye][0];
+		const int32 Down = LookControls[Eye][1];
+		if (!Values.IsValidIndex(Up) || !Values.IsValidIndex(Down) || PupilDownDeg[Eye] == 0.0)
+		{
+			continue;
+		}
+		const double PitchDeg = Values[Up] * EyeUpDeg - Values[Down] * EyeDownDeg + Share * PupilDownDeg[Eye];
+		Values[Up] = static_cast<float>(FMath::Clamp(PitchDeg > 0.0 ? PitchDeg / EyeUpDeg : 0.0, 0.0, 1.0));
+		Values[Down] = static_cast<float>(FMath::Clamp(PitchDeg < 0.0 ? -PitchDeg / EyeDownDeg : 0.0, 0.0, 1.0));
+	}
+}
+
+void USandboxFaceRigComponent::MeasurePupils()
+{
+	bPupilsMeasured = true;
+	PupilDownDeg[0] = PupilDownDeg[1] = 0.0;
+	const USkeletalMesh* Mesh = Face ? Face->GetSkeletalMeshAsset() : nullptr;
+	FSandboxFaceSurface Surface;
+	FString Error;
+	if (!Mesh || !ReadSurface(Surface, Error))
+	{
+		UE_LOG(LogSandbox, Warning, TEXT("face rig: the pupils are not measured, face.pupil_aim does nothing (%s)"), *Error);
+		return;
+	}
+	const TArray<FMatrix44f>& ToBone = Mesh->GetRefBasesInvMatrix();
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		if (!ToBone.IsValidIndex(EyeBone[Eye]))
+		{
+			continue;
+		}
+		// The eyeball's points in its joint's frame, each once, and of them those round the pupil.
+		TSet<int32> Taken;
+		TArray<FVector> Eyeball;
+		TArray<FVector> RoundPupil;
+		for (const FSandboxFaceSurface::FSection& Section : Surface.Sections)
+		{
+			if (!Section.Slot.StartsWith(EyeballSlots[Eye]))
+			{
+				continue;
+			}
+			for (int32 Index = Section.FirstTriangle * 3; Index < (Section.FirstTriangle + Section.NumTriangles) * 3 && Index < Surface.Indices.Num(); ++Index)
+			{
+				const int32 Vertex = Surface.Indices[Index];
+				if (!Surface.RefPositions.IsValidIndex(Vertex) || Taken.Contains(Vertex))
+				{
+					continue;
+				}
+				Taken.Add(Vertex);
+				const FVector Place(ToBone[EyeBone[Eye]].TransformPosition(Surface.RefPositions[Vertex]));
+				Eyeball.Add(Place);
+				const double FromMiddle = FVector2D::Distance(FVector2D(Surface.UVs[Vertex]), FVector2D(0.5, 0.5));
+				if (FromMiddle >= PupilRingFrom && FromMiddle < PupilRingTo)
+				{
+					RoundPupil.Add(Place);
+				}
+			}
+		}
+		double DownDeg = 0.0;
+		if (!FSandboxFaceLife::PupilDownDeg(Eyeball, RoundPupil, DownDeg) || FMath::Abs(DownDeg) > PupilDownMostDeg)
+		{
+			UE_LOG(LogSandbox, Warning, TEXT("face rig: the %s pupil of %s is not measured (%d points of the eyeball, %d round the pupil, %.2f deg): that eye is aimed by its joint"),
+				Eye == 0 ? TEXT("left") : TEXT("right"), *Mesh->GetName(), Eyeball.Num(), RoundPupil.Num(), DownDeg);
+			continue;
+		}
+		PupilDownDeg[Eye] = DownDeg;
+	}
+	UE_LOG(LogSandbox, Log, TEXT("face rig: the pupils of %s point %.2f (left) and %.2f (right) degrees below their joints' look"), *Mesh->GetName(),
+		PupilDownDeg[0], PupilDownDeg[1]);
 }
 
 void USandboxFaceRigComponent::ApplyMaps()

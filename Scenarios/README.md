@@ -167,7 +167,7 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   (`face_alive`). With `face.gaze` or `face.darts` over 0 it writes `eyes` there: `frames` (poses with a thing to look
   at), `at_bound_frames` (of them, the thing beyond the eyes' bounds), `error_mean_deg` and `error_max_deg` (how far the
   posed eyes point from the thing while it is within the bounds), `darts` (the small moves made) and `on_at_end`
-  (`gaze`: where the neck is turned, `viewer`, or `nothing`); scenario `face_gaze` has a viewer go past the face. With `face.react` over 0 (F12)
+  (`gaze`: where the neck is turned, `viewer`, or `nothing`); scenario `face_gaze` has a viewer go past the face. With `face.pupil_aim` over 0 (decision 418) it writes `pupil_down_deg`, how far each pupil points under its joint's look as measured on the face mesh, left and right, and the eyes' error is by height the pupil's. With `face.react` over 0 (F12)
   it writes `reactions` there: every answer of the face to the body in order, each with `t`, `name` (an expression, or
   `none` for a layer let go), `layer`, `share`, `why` (`hit`, `blow seen`, `falling`, `get-up`, `calm`, `open`) and
   `taken`; scenario `face_reacts` has a hit on the head, a knockdown and a get-up. With `face.flush` over 0 (F14) it

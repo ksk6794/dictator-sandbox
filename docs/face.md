@@ -32,6 +32,8 @@ and its second, a flush of the skin, on by the owner's yes on its sheet (`face.f
 done**, and of the face's plan only F13 is left, put off by the owner. F11's first step, the blink, is on: `face.blink` 1 in the files since the owner's yes on its pair
 film, 4 December 2026 (decisions 318 and 324); its second, the eyes that look at what the body attends to and make small moves, is on:
 `face.gaze` and `face.darts` 1 in the files since the owner's yes on its pair film that evening (decisions 320 and 325).
+Since 6 December each eye is turned up by what its pupil points under its joint's look (3.0 and 4.1 degrees, measured on
+the face mesh): `face.pupil_aim` 1, decision 418, at rest too.
 F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
 before a blow seen coming, fright while it falls, effort while it gets up), is on: `face.react` 1 in the files since
 the owner's yes on its film and the sheet of its faces that evening (decisions 321 and 326).
@@ -550,6 +552,14 @@ F11").**
   told whose head is within `face.gaze_viewer_cm` (300 cm) of the body's head: a viewer is told in every session and
   by a scenario's `viewer` event, whether the body perceives or not. With neither the eyes stay where the pose has
   them, the rest's look up. A look asked for by name (the gaze's layer of F6) is the eyes' own while it is asked.
+- **The pupils, not the joints (decision 418, 6 December 2026).** A MetaHuman's eyeball sits on its joint with the pupil
+  under the way the joint looks and turned away from the nose: on this face 3.0 degrees under and 2.6 out (left), 4.1
+  under and 3.6 to 4.1 out (right), the same on the MetaHuman before the head was replaced. The look above aims the
+  joints, so the pupils passed 5 to 7 cm under a viewer's eyes at 90 cm. With `face.pupil_aim` the component measures
+  each pupil on the face mesh (`FSandboxFaceLife::PupilDownDeg`: the eyeball's points round the middle of its texture
+  against the sphere through all of them, in the joint's frame) and turns each eye up by its own measure after
+  everything else has set the look: the rest, a key, a named look, the gaze. To a side the eyes stay as they are.
+  A run's `pupil_down_deg` under `face` has the two measures; `eyes.error_mean_deg` is then the pupil's by height.
 - **How they turn.** At `face.gaze_speed_dps` (400 deg/s: a jump of two or three frames, as a person's), no further
   from straight ahead than `face.gaze_max_yaw_deg` and `face.gaze_max_pitch_deg` (30 and 20: beyond that it is the
   head's to turn), and each eye toward the nose by what a near thing needs (2.3 degrees at 70 cm). The look goes into

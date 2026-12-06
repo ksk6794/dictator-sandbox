@@ -24,6 +24,8 @@ struct FSandboxFaceLifeTuning
 	double GazeMaxYawDeg = 0.0;
 	double GazeMaxPitchDeg = 0.0;
 	double GazeViewerCm = 0.0;
+	/** The share by which each eye is turned up by what its pupil points below its joint's look (the component measures it). */
+	double PupilAim = 0.0;
 	/** The eyes' small moves: their share, the pause between two (drawn between these, s) and how far to a side one goes (deg). */
 	double Darts = 0.0;
 	double DartMinS = 0.0;
@@ -59,6 +61,14 @@ public:
 	 * again over the open. Times are asked in order; a time before the last one asked gives what that one gave.
 	 */
 	double BlinkAt(double TimeS);
+
+	/**
+	 * How far an eyeball's pupil points below the way its joint looks, deg: the eyeball's points and those round its pupil, all in
+	 * the joint's frame (z the look, x the person's left, y down). The eyeball is a sphere with the cornea on it: the sphere's
+	 * centre is fitted to all the points, and the pupil's way is from it to the middle of the points round the pupil. False
+	 * when there are too few points or they lie on no sphere.
+	 */
+	static bool PupilDownDeg(TConstArrayView<FVector> Eyeball, TConstArrayView<FVector> RoundPupil, double& OutDownDeg);
 
 	/** Whether the eyes do anything by themselves: without, LookAt is not to be asked and no look control is touched. */
 	bool HasEyes() const { return Tuning.Gaze > 0.0 || Tuning.Darts > 0.0; }

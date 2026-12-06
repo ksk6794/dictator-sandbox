@@ -171,6 +171,12 @@ struct FSandboxFaceTuning
 	double GazeMaxYawDeg = 0.0;
 	double GazeMaxPitchDeg = 0.0;
 	double GazeViewerCm = 0.0;
+	/**
+	 * The share by which each eye is turned up by what its pupil points below its joint's look (decision 418): a MetaHuman's
+	 * eyeball is set on its joint with the pupil a few degrees under the way the joint looks, each eye by its own, so eyes
+	 * aimed by their joints look under the thing. Measured on the face mesh; it holds at rest too. 0: the joints are aimed.
+	 */
+	double PupilAim = 0.0;
 	double Darts = 0.0;
 	double DartMinS = 0.0;
 	double DartMaxS = 0.0;

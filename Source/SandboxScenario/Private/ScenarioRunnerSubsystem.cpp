@@ -4604,8 +4604,9 @@ void UScenarioRunnerSubsystem::Finish()
 	const USandboxFaceRigComponent* PosedFace = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
 	const bool bFaceBlinks = PosedFace && PosedFace->GetLife().GetTuning().Blink > 0.0;
 	const bool bFaceEyes = PosedFace && PosedFace->GetLife().HasEyes();
+	const bool bFacePupils = PosedFace && PosedFace->HasPupils();
 	const bool bFaceReacts = PosedFace && PosedFace->GetReact().IsOn();
-	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks || bFaceEyes || bFaceReacts)
+	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks || bFaceEyes || bFacePupils || bFaceReacts)
 	{
 		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
 		if (bFaceReacts)
@@ -4630,6 +4631,14 @@ void UScenarioRunnerSubsystem::Finish()
 			// F14: the most the skin was flushed, and its flush at the end; only with face.flush.
 			FaceJson->SetNumberField(TEXT("flush_max"), PosedFace->GetFlushMax());
 			FaceJson->SetNumberField(TEXT("flush_at_end"), PosedFace->GetFlush());
+		}
+		if (bFacePupils)
+		{
+			// Decision 418: how far each pupil points below its joint's look, as measured on the face mesh: left, right.
+			TArray<TSharedPtr<FJsonValue>> Pupils;
+			Pupils.Add(MakeShared<FJsonValueNumber>(PosedFace->GetPupilDownDeg(0)));
+			Pupils.Add(MakeShared<FJsonValueNumber>(PosedFace->GetPupilDownDeg(1)));
+			FaceJson->SetArrayField(TEXT("pupil_down_deg"), Pupils);
 		}
 		if (bFaceEyes)
 		{

@@ -231,6 +231,7 @@ public:
 		/**
 		 * Over the poses with the thing within the bounds, the angle between where a posed eye points and the way from it to the
 		 * thing, both eyes' mean, deg: its sum and its largest. It holds the eyes' small moves and the time they take to turn.
+		 * With face.pupil_aim an eye points, by height, where its pupil does (by that share), and to a side where its joint does.
 		 */
 		double ErrorSumDeg = 0.0;
 		double ErrorMaxDeg = 0.0;
@@ -238,6 +239,9 @@ public:
 		FName On;
 	};
 	const FGazeTally& GetGaze() const { return Gaze; }
+	/** Decision 418: whether the pupils were measured (only with face.pupil_aim over 0), and how far each points below its joint's look, deg: left, right. */
+	bool HasPupils() const { return bPupilsMeasured; }
+	double GetPupilDownDeg(int32 Eye) const { return Eye >= 0 && Eye < 2 ? PupilDownDeg[Eye] : 0.0; }
 	/** An ask as it was taken or refused, at the time of the pose it was made after. */
 	struct FAsk
 	{
@@ -278,6 +282,10 @@ private:
 	 * is on (USandboxBodyController::GetLookPoint), with the eyes' small moves. Nothing with face.gaze and face.darts at 0.
 	 */
 	void LookWithEyes(double TimeS, TArray<float>& Values);
+	/** Decision 418: each eye turned up by the share of what its pupil points below its joint's look, whatever aimed the eye. */
+	void RaisePupils(TArray<float>& Values);
+	/** Each eyeball's pupil against its joint's look, read from the face mesh in its reference pose; once. */
+	void MeasurePupils();
 	/** F12: what the body told since the last pose, as asks of the layers. */
 	void ReactToBody(double TimeS);
 	void HearBody(const FSandboxBodyEvent& Event);
@@ -359,6 +367,8 @@ private:
 	int32 EyeAnchor[2] = {INDEX_NONE, INDEX_NONE};
 	FTransform EyeZero[2];
 	bool bEyesFound = false;
+	double PupilDownDeg[2] = {0.0, 0.0};
+	bool bPupilsMeasured = false;
 	/** The body's controller, asked where its attention is; found when first needed. */
 	TWeakObjectPtr<const USandboxBodyController> Attention;
 	/** The thing looked at in the pose being worked out, in the component's space, and whether it lies beyond the eyes' bounds. */
