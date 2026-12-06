@@ -45,6 +45,18 @@
                   [0.70, 0.685], [0.75, 0.665], [0.75, 0.705], [0.70, 0.73], [0.64, 0.745], [0.58, 0.745], [0.50, 0.74],
                   [0.42, 0.745], [0.36, 0.745], [0.30, 0.73], [0.25, 0.705]],
       "keep_finer_tx": 3
+    },
+    {
+      "name": "the line down from the right corner of the mouth",
+      "comment": "The delivery's relief draws a crisp line from each corner of the mouth down and outward to the jaw; on the photos laid into the texture the fold that comes down from the nose ends at the corner and the skin below it is even but for the stubble. The relief of that place is taken out, what is finer than 3 texels left (decision 410). The mesh's own fold beside the mouth stays: a smoothing of it softened the pouch on the film, but it took back a fifth of the swell beside the chin of decision 407 and left a step on its border under the chin, and was dropped.",
+      "polygon": [[0.409, 0.593], [0.386, 0.587], [0.358, 0.611], [0.35, 0.65], [0.357, 0.688], [0.385, 0.703], [0.41, 0.695], [0.415, 0.67], [0.405, 0.645], [0.41, 0.62]],
+      "keep_finer_tx": 3
+    },
+    {
+      "name": "the line down from the left corner of the mouth",
+      "comment": "The same on the other side.",
+      "polygon": [[0.591, 0.593], [0.614, 0.587], [0.642, 0.611], [0.65, 0.65], [0.643, 0.688], [0.615, 0.703], [0.59, 0.695], [0.585, 0.67], [0.595, 0.645], [0.59, 0.62]],
+      "keep_finer_tx": 3
     }
   ],
   "zones": [

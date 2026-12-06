@@ -13267,6 +13267,39 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   scenarios with the hashes of `r4_stumble_led` and none changed; `Tools\frame-budget.ps1` 7.33, 7.93 and 6.96 ms on the state
   with the ears made again (limits 7.90, 8.50 and 7.50). The sheets under `Saved\Films\likeness_l2\keep` made again from this
   state: `403_eyes_*.jpg`, `405_forehead_*.jpg`, `407_jaw_*.jpg`, `408_ears_p3.jpg` and `night_face_*.jpg`.
+- **The lines down from the mouth's corners** (6 December 2026, closed at 01:42; decision 410). Found with `photo_uv.py`: the
+  front photos and the film laid into the skin's texture side by side show, under each corner of the head's mouth, two long
+  crisp arcs that run down and outward to the jaw; the photos have the fold from the nose ending at the corner and even skin
+  with stubble below. `h6_ridge.py` (new, `Saved\Tools\likeness`) draws a laid picture's dark lines as valleys of its
+  lightness and gives their strength by place; it does not tell a line from stubble (the photos read 56 to 89 beside the mouth
+  for the head's 34 and 46), so it served to compare the head with itself and the look was read on the laid pictures. Where
+  the line comes from, one cause switched at a time: not the baked colour (even there to the eye; a reader measured it 6 and
+  11 per cent darker on the crease's line, left); not the wrinkle maps (films with `face.wrinkle_maps` 0 and with the four
+  regions 0 differ from the built one by 0.60 of 255 in the mean, and so does a film with the flush off instead); the relief,
+  and under it the mesh's own fold. Trials built: the relief in a first polygon at 0.7 of the way with what is finer than 4
+  texels kept (the strongest twentieth beside the mouth, his right, 33.6 to 29.4; nothing to see), all of it with 1 texel kept
+  (29.2; nothing to see: the line leaves the corner along that polygon's upper edge, outside it); the mesh's fold smoothed
+  alone (543 nodes, 2.2 mm at most; the pouch softer on the film, the crisp line as before, 33.6); both with the polygon
+  widened over the line's start (26.2: the line gone on his right, on his left the thin lines gone and the fold's own dark
+  line from the corner left, which the photo has shorter, 46.0 to 51.1). The mesh half was then read by someone who did not
+  write it, with the code and the files: a `smooth`'s weight is a rate a pass, so after 60 passes a node of weight 0.05 has
+  gone 78 per cent of the way and the ellipsoid's border is a step (1.2 mm on an edge of 3.1 mm under the chin, 18 border
+  edges folded by over 10 degrees more); 361 of its nodes are those of decision 407's swell beside the chin, of which it took
+  back 19 per cent; the lips, the mouth's inside and the eyes do not move, no triangle turns over. The mesh edit was dropped,
+  the wrap is the committed one again (equal to the bit), and the head was built once more with the relief alone: 27.2 and
+  53.7, the laid pictures as with both. The reader on the relief: the polygons are exact mirrors, reach no lip, leave no step
+  on their border; with 3 texels kept a hairline of the crease stays (a fifth to a quarter of its sharpest curvature), not
+  seen on the film and left. A lesson for the next `smooth`: many passes need a region that ends on even skin, and its nodes
+  are checked against the earlier edits that moved them (the neck's of decision 407 moves 0.15 of an edge's length at most on
+  its border). A `share` for `normal_smooth` was written for the first trial and taken back unused. The mouth's line lies at z
+  151.1 and its corners at x 2.5, y -8.6, z 150.8 of the wrap (the reader's, through the face probe's mesh), not at 149.9 as
+  my notes had it. Also measured on this state and left: the skin's lightness by place over the forehead's (`h6_tone.py`): the
+  head's lower face is lighter than the photos' (cheeks 0.79 and 1.00 of the forehead for 0.39 to 0.64, the jowls 0.71 and
+  0.84 for 0.25 to 0.46) with the saturation's shares alike (cheeks 1.41 and 1.19 for 1.28 to 1.62): the photos' flash from
+  the front and above against the room's even light, no matter of the skin's maps. Checks on the state as committed:
+  `Tools\frame-budget.ps1` 7.31, 7.92 and 6.93 ms (limits 7.90, 8.50 and 7.50); the whole suite 367 of 368, 368 scenarios with
+  the hashes of `r4_pull_walk` and none changed. Sheets for the owner: `Saved\Films\likeness_l2\keep\410_mouth_*.jpg`;
+  `night_face_*.jpg` made again from this state.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
