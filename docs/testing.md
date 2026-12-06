@@ -17615,3 +17615,51 @@ walks 0.5 to 1.3 m on after the hand lets go (the yank's 60 cm took it 1.3 m, un
 path left it: the hand then presses the standing body with up to 239 N and it steps on for 5 s, to the run's end, in a run of 14 s,
 `Saved\Films\r4on_yank_on`); a hand at 2 m/s loses its grip; four ways only; a hit under 120 N*s does not end the walk; no walk
 for a body that lies or gets up.
+
+## R4: the walk after a pull to the side turned to the hand (`balance.pull_walk_turn`), built at 0 (6 December 2026, 23:45, to 7 December, 00:45)
+
+Under the owner's delegation of 6 December, 23:40; decision 434. Decision 432's walk to a side is the recorded side-step: the body
+walks sideways beside the hand with crossing steps (told to the owner as open with decision 409's film). A person pulled by the wrist
+turns to the one who pulls and walks after him.
+
+**What is built.** The list of walks, `Specs/pull_walks.json` (written by `python -I docs/recon/r4/pull_walks.py turns`), has two
+ways more, `turn_left` (90 degrees, the recorded walk forward begun on its left foot, `M_Relaxed_Walk_Start_F_Lfoot`, with the
+forward way's joins) and `turn_right` (-90, its mirror image), each `"turn": true`: the nearest way never picks one, and
+`FSandboxWalkSpec::TurnedWay` finds a side way's turned one (unit test `DictatorSandbox.Body.WalkSpec`). With `balance.pull_walk_turn`
+1 a walk to a side is led by it, laid `pull_walk_turn_first_share` (0.4) of the way round from the facing; the rest of the turn is
+added to the lead's frame about the clip's pelvis over `pull_walk_turn_s` (0.8 s) of the clip, at the clip's rate, so a slow walk
+turns slowly. A hand in front of a turned walk is behind it only once the pelvis is within `pull_walk_turn_passed_cm` (15) of the
+held point along the way: the arm drawn back behind a walking body is no pull back.
+
+**The family of side pulls.** 60 scenarios made from `grab_pull_along_wrist` (left and right; 0.6, 0.8, 1.0, 1.25 and 1.5 m/s; 1, 2 and
+3 m; let go, or held still for 1.5 s), with the suite's 15 pulls, through one sweep each time (`Saved\Sweeps\fam7` to `fam13`):
+
+| Setting | Pass of 75 | Fell | Not standing at the end | Past a hand that stopped and holds on, median and most |
+| --- | --- | --- | --- | --- |
+| The files (the side walk) | 69 | 0 | 6 (right 1 m pulls staggering) | -0.18 m and 0.20 m |
+| Turned, dropped at once by a hand that stops | 70 | 3 | 3 | |
+| Turned, its stop walked to its end | 71 to 74 | 0 | 1 to 2 | 0.68 m and 1.18 m |
+| Turned, the stop let go 10 cm past the hand (as built) | 74 | 0 | 0 | 0.59 m and 0.90 m |
+
+(The figure past the hand is the pelvis's largest drift less the hand's way and the 31 cm the held wrist starts from the pelvis, over
+the 30 held pulls; it counts the steps after the hand lets go.) The three falls: the turned body walks on toward the hand that has
+stopped, its pelvis 9 to 17 cm from the held point as the lead is dropped, and its own steps fail. The step under way finished by the
+lead first (decision 274's finish) changed nothing there, both feet being down. The turned walk's stop behind a hand that stopped
+(`pull_walk_turn_stop` 1) is reached at the next join, once the start is past its first join; in the first step the foot in the air
+is set down, led, and the lead dropped (a tug of 30 cm walked the body 1.3 m on by its stop, `Saved\Films\t434_tug`: dropped with a
+foot in the air, half turned, it stood in a lunge and stepped about for five seconds). No pull leads a stop behind a held hand anew:
+braking, the body drags the hand, and that began a walk back to the hand and a second stop away from it (`fam_r_100_100_h`). The stop
+is a brisk walk's, the clip's 1.57 m/s, and its length is the clip's whatever its pace: walked to its end it went 0.7 m past the hand
+in the median, the held arm drawn back in a lunge (`Saved\Films\pull_walk_turn_hold`, the first sheet), so it is let go, its
+swinging foot set down, once the pelvis is `pull_walk_turn_stop_past_cm` past the held point: 10 gave 0.6 and 0.9 m, 25 and 40 left
+more and 40 a stagger. Tried and taken out: a turned walk's pace slowed toward `pull_walk_rate_min` as it nears the held point, from
+30, 45, 60 and 80 cm: the stop past the hand the same within 10 cm, the forward walk's least pace (0.45 of 1.57 m/s) being faster than
+a hand at 0.6 m/s. The one run of 75 that does not pass with it on is `pull_walk_tug`, by its drift of 93 cm against a limit of 70
+written for the side-step. Not done: a hand at 1.25 m/s or faster over 2 m outruns the walk, as it outruns the side walk.
+
+**Checks.** 76 unit tests; the suite 372 of 372, the 368 of `r4_pull_walk_on` with the same hashes and four new scenarios that switch
+the value on by a console event at 0 s (`pull_walk_turn_left`, `pull_walk_turn_right`, `pull_walk_turn_hold`, `pull_walk_turn_tug`;
+`control.pull_walk_turns` and `control.pull_walk_held_stops`, read only, count what they are for); the grab's 93 pulls with the value
+on pass, none fell, and the pull table's C29 row 0 of 17 fell. The films for the owner, today's side-step and the turned walk side
+by side: `Saved\Films\d434_left` (`pull_walk_left`, 2 m at 1 m/s and let go) and `Saved\Films\d434_hold` (3 m to the right at 0.8
+m/s, then held 1.5 s; the scenario is the family's `fam_r_080_300_h`).

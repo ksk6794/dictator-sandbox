@@ -310,6 +310,7 @@ before it.
 **Built and waiting at 0**
 
 - A person's relaxed arms and neck are built and at 0, their look taken on film; they go on as one step with the twelve scenarios they flip put right. By: `tone.upright_only` 0, `tone.brace_from_ns` 0, `tone.relaxed.neck.stiffness` 1, `tone.relaxed.arms.stiffness` 1. Decisions: 243, 237, 232, 220.
+- The walk after a pull to the side turned to the hand is built and at 0, waiting for the owner's look at Saved/Films/d434_left and d434_hold: the body walks after the hand facing forward and brakes behind a hand that stops by its recorded stop. By: `balance.pull_walk_turn` 0, `balance.pull_walk_turn_stop` 1, `balance.pull_walk_turn_stop_past_cm` 10. Decisions: 434, 432.
 
 ### 6. Behaviour and perception
 
@@ -1415,6 +1416,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 431 | 12-06 | look | in force | The lids' follow of the look kept |
 | 432 | 12-06 | R4 | in force | R4's legs that follow a pull switched on by the owner's yes |
 | 433 | 12-06 | tools, process | in force | The register aggregated: this digest |
+| 434 | 12-07 | R4 | built at 0 | The walk after a pull to the side turned to the hand |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

@@ -573,6 +573,252 @@
           "stands_s": 1.7
         }
       ]
+    },
+    {
+      "name": "turn_left",
+      "angle_deg": 90.0,
+      "start": "M_Relaxed_Walk_Start_F_Lfoot",
+      "speed_mps": 1.57,
+      "joins": [
+        {
+          "leave_s": 0.75,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.15,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 0.8,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.2,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 0.85,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.25,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.25,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.15,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 1.3,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.2,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 1.35,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.25,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 1.75,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.1,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.8,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.15,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.85,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.2,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.9,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.25,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.25,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.15,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 2.3,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.2,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 2.35,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.25,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 2.75,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.1,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.8,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.15,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.85,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.2,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.9,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot",
+          "from_s": 1.25,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 3.3,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.2,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 3.35,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot",
+          "from_s": 1.25,
+          "stands_s": 2.6
+        }
+      ],
+      "turn": true
+    },
+    {
+      "name": "turn_right",
+      "angle_deg": -90.0,
+      "start": "M_Relaxed_Walk_Start_F_Lfoot|mirror",
+      "speed_mps": 1.57,
+      "joins": [
+        {
+          "leave_s": 0.75,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.15,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 0.8,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.2,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 0.85,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.25,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.25,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.15,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 1.3,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.2,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 1.35,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.25,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 1.75,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.1,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.8,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.15,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.85,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.2,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 1.9,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.25,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.25,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.15,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 2.3,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.2,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 2.35,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.25,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 2.75,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.1,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.8,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.15,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.85,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.2,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 2.9,
+          "stop": "M_Relaxed_Walk_Stop_F_Rfoot|mirror",
+          "from_s": 1.25,
+          "stands_s": 2.35
+        },
+        {
+          "leave_s": 3.3,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.2,
+          "stands_s": 2.6
+        },
+        {
+          "leave_s": 3.35,
+          "stop": "M_Relaxed_Walk_Stop_F_Lfoot|mirror",
+          "from_s": 1.25,
+          "stands_s": 2.6
+        }
+      ],
+      "turn": true
     }
   ]
 }

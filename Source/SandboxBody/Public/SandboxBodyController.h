@@ -1066,6 +1066,9 @@ public:
 	int32 GetClipStumbles() const { return ClipStumbles; }
 	/** R4, the legs that follow a pull (balance.pull_walk): how many walks a pull began. */
 	int32 GetPullWalks() const { return PullWalks; }
+	/** Decision 434 (read only): how many of them were turned walks (balance.pull_walk_turn), and how many stops behind a hand that stopped and holds on a turned walk walked or set its step down for. */
+	int32 GetPullWalkTurns() const { return PullWalkTurns; }
+	int32 GetPullWalkHeldStops() const { return PullWalkHeldStops; }
 	/** R4, decision 274 (balance.clip_lead_finish): how many hits a lead finished its step after, and when the first was (below 0: none). */
 	int32 GetClipLeadFinishes() const { return ClipLeadFinishes; }
 	double GetClipLeadFinishedS() const { return ClipLeadFinishedS; }
@@ -3109,8 +3112,17 @@ private:
 		double BackS = 0.0;
 		double SlowS = 0.0;
 		double AsideS = 0.0;
+		/** Decision 434 (balance.pull_walk_turn): what is left of the turned walk's turn, degrees (positive to the left), and its rate per second of the clip's own time. */
+		double TurnLeftDeg = 0.0;
+		double TurnDegPerS = 0.0;
+		/** Decision 434: the walk is a turned walk (the body faces the hand it walks after). */
+		bool bTurned = false;
+		/** Decision 434: the stop is a turned walk's behind a hand that stopped and holds on: no pull leads it anew. */
+		bool bHeldStop = false;
 	};
 	FPullWalk PullWalk;
+	/** Decision 434: the lead's frame turned about the clip's pelvis by what is due of a turned walk's turn this tick. */
+	void TurnPullWalk(double DeltaTime);
 	void UpdatePullWalk(double DeltaTime);
 	/** Leaves a pull's walk for its recorded stop at the next join. */
 	void StopPullWalk(const TCHAR* Why);
@@ -3120,6 +3132,8 @@ private:
 	bool ReadWalkSpec();
 	/** (Read only) how many walks a pull began. */
 	int32 PullWalks = 0;
+	int32 PullWalkTurns = 0;
+	int32 PullWalkHeldStops = 0;
 	/**
 	 * A lead the body began by itself (a pull's walk) and the carry it leaves behind: the own lead's values (balance.own_lead_*) stand in
 	 * for getup.carry_* and balance.clip_lead_* until the lead has ended and its carry has gone.

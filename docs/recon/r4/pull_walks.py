@@ -7,6 +7,10 @@
         (clip_steps.py's join: the same foot down, the free foot as far from it and as high, the pelvis as high and as far over the
         standing foot, the pelvis's speed alike; a cost under --max-cost) the one with the least way left to walk, kept if that is
         --max-rest cm or less; and the start's speed once it walks; writes Specs/pull_walks.json
+   python -I docs/recon/r4/pull_walks.py turns
+        decision 434 (balance.pull_walk_turn): the turned walks added to Specs/pull_walks.json as it is (no probe): for each side way, the
+        forward walk with "turn" true and the side's angle, the walk to the right its mirror image (its first step on the right foot, the
+        pull's side); spec writes them as well
 A way to the right is the way to the left with every clip read as its mirror image."""
 import argparse
 import json
@@ -96,12 +100,36 @@ def spec(args):
             name, mirror_angle = MIRRORED[way]
             ways.append({'name': name, 'angle_deg': mirror_angle, 'start': start_name + clip_steps.MIRROR, 'speed_mps': entry['speed_mps'],
                          'joins': [{'leave_s': j['leave_s'], 'stop': j['stop'] + clip_steps.MIRROR, 'from_s': j['from_s'], 'stands_s': max(j['stands_s'], j['from_s'])} for j in joins]})
+    write_spec(with_turns(ways))
+
+
+# Decision 434: a pull to a side walked facing the hand, by the forward walk turned. The side's foot steps first (C29: the leg the pull
+# loads): to the left the forward start as it is (its left foot first), to the right its mirror image.
+TURNS = [('turn_left', 90.0, False), ('turn_right', -90.0, True)]
+
+
+def with_turns(ways):
+    ways = [w for w in ways if not w.get('turn')]
+    forward = next(w for w in ways if w['name'] == 'forward')
+    for name, angle, mirrored in TURNS:
+        mark = clip_steps.MIRROR if mirrored else ''
+        ways.append({'name': name, 'angle_deg': angle, 'start': forward['start'] + mark, 'speed_mps': forward['speed_mps'],
+                     'joins': [dict(j, stop=j['stop'] + mark) for j in forward['joins']], 'turn': True})
+    return ways
+
+
+def write_spec(ways):
     out = {'comment': 'The recorded walks a pulled body is led through (balance.pull_walk), written by docs/recon/r4/pull_walks.py; the format in Specs/README.md.',
            'folder': FOLDER, 'ways': ways}
     with open(SPEC, 'w', encoding='utf-8', newline=chr(10)) as f:
         json.dump(out, f, indent=2)
         f.write(chr(10))
     print('written', SPEC)
+
+
+def turns(_args):
+    with open(SPEC, encoding='utf-8') as f:
+        write_spec(with_turns(json.load(f)['ways']))
 
 
 def way_joins(args, start, direction, style, max_cost):
@@ -136,8 +164,9 @@ def main():
     p.add_argument('--min-along', dest='min_along', type=float, default=20.0)
     p.add_argument('--min-rest', dest='min_rest', type=float, default=12.0)
     p.add_argument('--max-rest', dest='max_rest', type=float, default=60.0)
+    sub.add_parser('turns')
     args = parser.parse_args()
-    {'probe': probe, 'spec': spec}[args.what](args)
+    {'probe': probe, 'spec': spec, 'turns': turns}[args.what](args)
 
 
 main()

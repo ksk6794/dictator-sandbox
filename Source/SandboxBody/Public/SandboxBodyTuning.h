@@ -675,6 +675,26 @@ struct FSandboxBalanceTuning
 	double PullWalkConeDeg = 0.0;
 	FString PullWalkWays;
 	/**
+	 * R4, the walk after a pull turned to the hand (decision 434): with pull_walk_turn 1 a pull to a side, whose way in the list has a
+	 * turned walk (a way with "turn" true and the same angle_deg), is walked as a person pulled by the wrist walks, facing where the hand
+	 * goes: the turned walk's clip (a walk straight ahead) is laid with pull_walk_turn_first_share of the angle from the body's facing to
+	 * the pull's way, and its lay turns the rest of the angle about the clip's pelvis over pull_walk_turn_s of the clip's own time. At 0
+	 * the side's own walk, sideways with crossing steps.
+	 */
+	double PullWalkTurn = 0.0;
+	double PullWalkTurnFirstShare = 0.0;
+	double PullWalkTurnS = 0.0;
+	/** A turned walk's body has passed the hand (a pull back drops its lead) only with its pelvis within this of the held point along the way, cm. */
+	double PullWalkTurnPassedCm = 0.0;
+	/** A turned walk's stop behind a hand that stopped and holds on is ended once its pelvis is this far past the held point along the way, cm: its foot in the air set down, led, and its lead dropped (0: walked to its end). */
+	double PullWalkTurnStopPastCm = 0.0;
+	/**
+	 * 1: a turned walk whose hand has stopped and holds on walks its recorded stop from the next join once its start is past its first
+	 * join, and in its first step sets the foot it has in the air down, led, before its lead is dropped; no pull leads either anew.
+	 * 0: its lead is dropped there, as a walk that is not turned.
+	 */
+	double PullWalkTurnStop = 0.0;
+	/**
 	 * The lead a body begins by itself (a pull's walk): the carry's springs and caps and the lead's ways in place of getup.carry_* and
 	 * balance.clip_lead_*, which stay a get-up's and a scenario's lead's: the values the owner took for the led walk and the steps
 	 * (decisions 248 and 267), and the legs' muscles following the clip's velocity by own_lead_legs_velocity_share.

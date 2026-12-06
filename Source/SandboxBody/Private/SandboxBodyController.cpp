@@ -9952,6 +9952,28 @@ void USandboxBodyController::StopPullWalk(const TCHAR* Why)
 	PullWalk.bStopping = true;
 }
 
+void USandboxBodyController::TurnPullWalk(double DeltaTime)
+{
+	if (FMath::IsNearlyZero(PullWalk.TurnLeftDeg) || !PullWalk.bActive || !IsClipLed() || DeltaTime <= 0.0)
+	{
+		return;
+	}
+	const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
+	FTransform Pelvis;
+	if (!Clip || !Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, Pelvis))
+	{
+		return;
+	}
+	// By the clip's own time: a walk led slowly turns as slowly, step for step.
+	const double Step = FMath::Sign(PullWalk.TurnLeftDeg) * FMath::Min(FMath::Abs(PullWalk.TurnLeftDeg), PullWalk.TurnDegPerS * DeltaTime * FMath::Max(ClipHold.Rate, 0.0));
+	// About the clip's pelvis, level: the feet the clip has down stay where the body's stand (feet_own), the next ones land turned.
+	const FVector About = ClipLead.Frame.TransformPosition(Pelvis.GetLocation() * ClipLead.Scale);
+	// (Positive to the body's left, which is a turn from +y toward +x.)
+	const FQuat Turn(FVector::UpVector, -FMath::DegreesToRadians(Step));
+	ClipLead.Frame = ClipLead.Frame * FTransform(Turn, About - Turn.RotateVector(About));
+	PullWalk.TurnLeftDeg -= Step;
+}
+
 void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 {
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
@@ -10010,12 +10032,38 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			PullWalk = FPullWalk();
 			return;
 		}
+		TurnPullWalk(DeltaTime);
 		if (PullWalk.bStopping)
 		{
 			// The stop is walked at the pace the walk had of late (at the clip's own, a body led slowly hurried off as it was let go):
 			// over to it from the pace the pull's end left.
 			constexpr double StopPaceS = 0.3;
 			ClipHold.Rate = FMath::FInterpConstantTo(ClipHold.Rate, PullWalk.Pace > 0.0 ? PullWalk.Pace : 1.0, DeltaTime, 1.0 / StopPaceS);
+			// Decision 434: a turned walk's stop behind a hand that stopped and holds on is a recorded stop of a brisk walk, 0.7 m past
+			// the hand in the median and 1.2 m at most, the held arm drawn back in a lunge. Once its pelvis is past the held point by
+			// pull_walk_turn_stop_past_cm the hand holds it back: the foot in the air is set down, led, and the lead is dropped.
+			if (PullWalk.bHeldStop && Limits.PullWalkTurnStopPastCm > 0.0 && ClipLead.FinishSide == INDEX_NONE)
+			{
+				const FSandboxBodyHold* Held = Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
+				const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+				const double PastCm = Held && PelvisBody ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
+				if (PastCm > Limits.PullWalkTurnStopPastCm)
+				{
+					const int32 Swinging = ClipSwingingFoot();
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the turned walk's stop is %.0f cm past the hand that holds on at %.3f s: %s"), PastCm, ElapsedS,
+						Swinging == INDEX_NONE ? TEXT("its lead is dropped") : Swinging == 0 ? TEXT("its left foot is set down before its lead is dropped") : TEXT("its right foot is set down before its lead is dropped"));
+					if (Swinging == INDEX_NONE)
+					{
+						DropClipLead(TEXT("the hand holds back the body that has passed it"));
+						return;
+					}
+					ClipLead.FinishSide = Swinging;
+					ClipLead.FinishUntilS = ElapsedS + Tuning.Balance.ClipLeadFinishMaxS;
+					ClipLead.bFinishToStop = false;
+					PullWalk.StopStandsS = TNumericLimits<double>::Max();
+					return;
+				}
+			}
 			// A stop that only stands leads nothing any more: the body is its own again, and a new pull can lead it.
 			if (ClipChain.Path.IsEmpty() && ClipHold.Path != PullWalk.StartPath && ClipHold.TimeS >= PullWalk.StopStandsS)
 			{
@@ -10057,7 +10105,14 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			const double AlongN = PullWalk.FeltN | PullWalk.Dir;
 			const double AlongCmPerS = PullWalk.HoldVel | PullWalk.Dir;
 			const bool bSlack = AlongCmPerS < Limits.PullWalkStopMps * 100.0 && AlongN < Limits.PullWalkStopN;
-			const bool bBack = AlongN <= -Limits.PullWalkFromN;
+			// Decision 434: a turned walk's body walks toward the hand that leads it, its held arm out in front, and a stride that comes
+			// down on the arm pulls it back for a moment: it has passed the hand only once its pelvis is within pull_walk_turn_passed_cm
+			// of the held point along the way, or ahead of it (on the force alone a body a stride behind the hand was taken for one that
+			// had passed it, and its lead dropped mid-walk).
+			const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+			const double AheadCm = PelvisBody ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
+			const bool bPassed = !PullWalk.bTurned || AheadCm > -Limits.PullWalkTurnPassedCm;
+			const bool bBack = AlongN <= -Limits.PullWalkFromN && bPassed;
 			// A hand that has turned: the held point goes another way at a walk's pace. (The pull's own direction says nothing of a turn: a
 			// body that has caught the hand up is pulled a little to a side by a hand that still goes its way, and one beside a hand that has
 			// stopped is pulled across the way it came; read as a turn, that sent the body on through a recorded stop past the hand.)
@@ -10073,6 +10128,34 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 				// on its own legs (a recorded stop walked on from here went half a metre and more past the hand, which then pulled the
 				// standing body back off its feet, or lost its grip).
 				const bool bBackNow = PullWalk.BackS >= Limits.PullWalkStopS;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: the walk's pelvis is %.0f cm along its way from the held point (pulled with %.0f N along it)"), AheadCm, AlongN);
+				// Decision 434 (balance.pull_walk_turn_stop): a turned walk walks on toward a hand that stops; dropped there, its body went
+				// on on its own legs and fell in 3 of 75 pulls (the step under way finished by the lead first made no difference). Once it
+				// walks (its start past its first join) it brakes as a person does behind one who leads, by its recorded stop.
+				if (PullWalk.bTurned && !bBackNow && Limits.PullWalkTurnStop > 0.5 && ClipHold.TimeS >= Way.Joins[0].LeaveS - KINDA_SMALL_NUMBER)
+				{
+					StopPullWalk(TEXT("the hand has stopped and holds on"));
+					PullWalk.bHeldStop = true;
+					++PullWalkHeldStops;
+					return;
+				}
+				// In its first step it sets the foot it has in the air down, led, and its lead is dropped then (decision 274's finish, its
+				// whole share, not through the stop): the stop after a tug of 30 cm walked the body 1.3 m on, and dropped with a foot in the
+				// air, half turned, it stood in a lunge and stepped about for five seconds.
+				const int32 Swinging = PullWalk.bTurned && !bBackNow && Limits.PullWalkTurnStop > 0.5 ? ClipSwingingFoot() : INDEX_NONE;
+				if (Swinging != INDEX_NONE)
+				{
+					ClipLead.FinishSide = Swinging;
+					ClipLead.FinishUntilS = ElapsedS + Tuning.Balance.ClipLeadFinishMaxS;
+					ClipLead.bFinishToStop = false;
+					PullWalk.bHeldStop = true;
+					PullWalk.bStopping = true;
+					++PullWalkHeldStops;
+					PullWalk.StopStandsS = TNumericLimits<double>::Max();
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the turned walk sets its %s foot down at %.3f s before its lead is dropped (the hand has stopped and holds on in its first step)"),
+						Swinging == 0 ? TEXT("left") : TEXT("right"), ElapsedS);
+					return;
+				}
 				PullWalk = FPullWalk();
 				DropClipLead(bBackNow ? TEXT("the hand holds back the body that has passed it") : TEXT("the hand has stopped and holds on"));
 				return;
@@ -10163,8 +10246,10 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	{
 		return;
 	}
-	// (A walk that goes to its stop is not turned back on itself: what pulls it back is the hand it has passed.)
-	if (PullWalk.bActive && (Dir | PullWalk.Dir) < -AlongCos)
+	// (A walk that goes to its stop is not turned back on itself: what pulls it back is the hand it has passed. Nor is a turned walk's
+	// stop behind a hand that stopped and holds on led anew at all, decision 434: braking, its body drags the hand that holds it, and that
+	// began a walk back to the hand and a second stop away from it.)
+	if (PullWalk.bActive && ((Dir | PullWalk.Dir) < -AlongCos || PullWalk.bHeldStop))
 	{
 		return;
 	}
@@ -10178,7 +10263,11 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	{
 		return;
 	}
-	const FSandboxWalkWay& Way = WalkSpec.Ways[WayIndex];
+	// Decision 434 (balance.pull_walk_turn): a pull to a side is walked facing the hand, as a person pulled by the wrist walks: the way's
+	// turned walk, a walk straight ahead laid part of the way round from the facing, its lay turning the rest over its first steps.
+	const int32 TurnIndex = Limits.PullWalkTurn > 0.5 ? WalkSpec.TurnedWay(WayIndex) : INDEX_NONE;
+	const int32 LedIndex = TurnIndex != INDEX_NONE ? TurnIndex : WayIndex;
+	const FSandboxWalkWay& Way = WalkSpec.Ways[LedIndex];
 	if (PullWalk.bActive)
 	{
 		// The lead ends where it is, its feet planted there, and the new walk is laid from that stance.
@@ -10199,7 +10288,10 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	// The clip is laid so that its own way lies along the pull: by the pull's way turned back by the way's angle.
 	FString Error;
 	bOwnLead = true;
-	OwnLayFacing = FQuat(FVector::UpVector, FMath::DegreesToRadians(Way.AngleDeg)).RotateVector(FVector(Dir.X, Dir.Y, 0.0));
+	// (A turned walk's own way is straight ahead: laid with the first share of the angle from the facing to the pull, the rest to come.)
+	const double TurnRestDeg = TurnIndex != INDEX_NONE ? (1.0 - Limits.PullWalkTurnFirstShare) * AngleDeg : 0.0;
+	OwnLayFacing = TurnIndex != INDEX_NONE ? FQuat(FVector::UpVector, FMath::DegreesToRadians(TurnRestDeg)).RotateVector(FVector(Dir.X, Dir.Y, 0.0)) :
+		FQuat(FVector::UpVector, FMath::DegreesToRadians(Way.AngleDeg)).RotateVector(FVector(Dir.X, Dir.Y, 0.0));
 	bLaysOwnClip = true;
 	bool bLed = SetClipPose(WalkSpec.ClipPath(Way.Start), 0.0, 1.0, Error, WholeShare);
 	bLaysOwnClip = false;
@@ -10225,9 +10317,23 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	PushTuningToControls();
 	PullWalk.bActive = true;
 	PullWalk.StartPath = ClipHold.Path;
-	PullWalk.Way = WayIndex;
+	PullWalk.Way = LedIndex;
 	PullWalk.Dir = Dir;
+	PullWalk.bTurned = TurnIndex != INDEX_NONE;
+	PullWalk.TurnLeftDeg = TurnRestDeg;
+	PullWalk.TurnDegPerS = Limits.PullWalkTurnS > 0.0 ? FMath::Abs(TurnRestDeg) / Limits.PullWalkTurnS : 0.0;
+	if (TurnIndex != INDEX_NONE && Limits.PullWalkTurnS <= 0.0)
+	{
+		// (No time to turn over: the whole turn at once.)
+		PullWalk.TurnDegPerS = FMath::Abs(TurnRestDeg) / FMath::Max(DeltaTime, KINDA_SMALL_NUMBER);
+	}
 	++PullWalks;
+	if (TurnIndex != INDEX_NONE)
+	{
+		++PullWalkTurns;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the walk is turned to the hand: '%s' laid %.0f degrees round from the facing, %.0f degrees more over %.2f s of the clip"),
+			*Way.Name, AngleDeg - TurnRestDeg, TurnRestDeg, Limits.PullWalkTurnS);
+	}
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: a pull of %.0f N on %s leads the body from %.3f s: the hand goes %.2f m/s, %.0f degrees to the left of the facing, the way '%s' (%.0f degrees off it), through %s; the held point goes %.0f degrees from level"),
 		PullN, *Pulling->Bone.ToString(), ElapsedS, PullWalk.HoldVel.Size() * 0.01, AngleDeg, *Way.Name, OffDeg, *Way.Start, SteepDeg);
 }

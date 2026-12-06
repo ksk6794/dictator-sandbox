@@ -23,6 +23,11 @@ struct FSandboxWalkWay
 	double SpeedMps = 0.0;
 	/** By the time the start is left, earliest first. */
 	TArray<FSandboxWalkJoin> Joins;
+	/**
+	 * Decision 434 (balance.pull_walk_turn): a turned walk, whose start walks straight ahead and is laid turning from the body's facing to
+	 * the way at AngleDeg; it stands for the way of the same angle that is not turned, and is never the nearest way itself.
+	 */
+	bool bTurn = false;
 };
 
 /**
@@ -42,10 +47,12 @@ struct SANDBOXBODY_API FSandboxWalkSpec
 	/** A clip of the list as a path the controller reads. */
 	FString ClipPath(const FString& Name) const;
 	/**
-	 * The way nearest to an angle from the body's facing (degrees, positive to the left), and how far the angle is from that way's own,
+	 * The way that is not turned nearest to an angle from the body's facing (degrees, positive to the left), and how far the angle is from that way's own,
 	 * signed the same and within half a turn; INDEX_NONE without ways.
 	 */
 	int32 NearestWay(double AngleDeg, double& OutOffDeg) const;
+	/** The turned walk (bTurn) that stands for a way that is not turned: the one with its angle, within a degree; INDEX_NONE without. */
+	int32 TurnedWay(int32 WayIndex) const;
 	/** The first join of a way whose start is left at TimeS or later, the last one when none is; INDEX_NONE without joins. */
 	static int32 NextJoin(const FSandboxWalkWay& Way, double TimeS);
 };

@@ -83,3 +83,19 @@ pull('pull_walk_slow', "The left wrist pulled 1.5 m to the left at 0.5 m/s: the 
      [(90, 0.5, 150)], {'effector_grab_slips': 0},
      {'control.pull_walks': WALKS(1, 1), 'control.clip_lead_drops': {'max': 0}, 'metrics.max_pelvis_drift_cm': {'min': 130.0, 'max': 300.0}}, after_s=7.5)
 print('written')
+# Decision 434: the walk turned to the hand (balance.pull_walk_turn, at 0 in the files until the owner's yes), switched on by each
+# scenario's own console event at 0 s.
+TURN = [{'t': 0, 'type': 'console', 'command': 'Sandbox.Tune balance.pull_walk_turn=1'}]
+pull('pull_walk_turn_left', "Decision 434 (balance.pull_walk_turn, switched on here): as pull_walk_left, the body turns to the hand as it starts and walks after it facing forward, through the recorded walk forward begun turned and turned the rest of the way over its first steps, and stands by its recorded stop.",
+     [(90, 1.0, 200)], {'effector_grab_slips': 0},
+     {'control.pull_walks': WALKS(1, 1), 'control.pull_walk_turns': WALKS(1, 1), 'control.clip_lead_drops': {'max': 0}, 'metrics.max_pelvis_drift_cm': {'min': 200.0, 'max': 330.0}}, extra=TURN)
+pull('pull_walk_turn_right', "As pull_walk_turn_left, the right wrist pulled to the body's right: the turned walk to the right, the forward walk read as its mirror image.",
+     [(90, 1.0, 200)], {'effector_grab_slips': 0},
+     {'control.pull_walks': WALKS(1, 1), 'control.pull_walk_turns': WALKS(1, 1), 'control.clip_lead_drops': {'max': 0}, 'metrics.max_pelvis_drift_cm': {'min': 200.0, 'max': 330.0}}, mirror=True, extra=TURN)
+pull('pull_walk_turn_hold', "Decision 434: the right wrist pulled 3 m to the body's right at 0.8 m/s, then held still for 1.5 s: the turned walk that walks on toward the stopped hand brakes by its recorded stop (balance.pull_walk_turn_stop) and stands; dropped there, the body fell in 3 of 75 such pulls.",
+     [(90, 0.8, 300)], {'effector_grab_slips': 0},
+     {'control.pull_walks': WALKS(1, 1), 'control.pull_walk_turns': WALKS(1, 1), 'control.pull_walk_held_stops': WALKS(1, 1), 'metrics.max_pelvis_drift_cm': {'min': 250.0, 'max': 400.0}}, hold_s=1.5, mirror=True, extra=TURN)
+pull('pull_walk_turn_tug', "Decision 434: the left wrist tugged 30 cm to the body's left and held for 2 s: the turned walk is in its first step as the hand stops, sets the foot it has in the air down, led, and its lead is dropped; the body stands near where it was.",
+     [(90, 0.6, 30)], {'effector_grab_slips': 0},
+     {'control.pull_walks': WALKS(1, 1), 'control.pull_walk_turns': WALKS(1, 1), 'control.pull_walk_held_stops': WALKS(1, 1), 'metrics.max_pelvis_drift_cm': {'max': 110.0}}, hold_s=2.0, extra=TURN)
+print('turned written')

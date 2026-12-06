@@ -53,7 +53,7 @@ bool FSandboxWalkSpec::Parse(const FString& Text, FSandboxWalkSpec& Out, FString
 			OutError = FString::Printf(TEXT("%s is not an object"), *Where);
 			return false;
 		}
-		if (!WalkSpecKnownFields(*Entry, { TEXT("name"), TEXT("angle_deg"), TEXT("start"), TEXT("speed_mps"), TEXT("joins") }, Where, OutError))
+		if (!WalkSpecKnownFields(*Entry, { TEXT("name"), TEXT("angle_deg"), TEXT("start"), TEXT("speed_mps"), TEXT("joins"), TEXT("turn") }, Where, OutError))
 		{
 			return false;
 		}
@@ -64,6 +64,13 @@ bool FSandboxWalkSpec::Parse(const FString& Text, FSandboxWalkSpec& Out, FString
 			!(*Entry)->TryGetArrayField(TEXT("joins"), Joins) || Joins->Num() == 0)
 		{
 			OutError = FString::Printf(TEXT("%s needs \"name\", \"angle_deg\", \"start\", \"speed_mps\" and a non-empty \"joins\""), *Where);
+			return false;
+		}
+		// (Of the kind boolean itself: the reader would take a number for true.)
+		const TSharedPtr<FJsonValue> Turn = (*Entry)->TryGetField(TEXT("turn"));
+		if (Turn.IsValid() && (Turn->Type != EJson::Boolean || !Turn->TryGetBool(Way.bTurn)))
+		{
+			OutError = FString::Printf(TEXT("%s: \"turn\" is true or false"), *Where);
 			return false;
 		}
 		if (Way.AngleDeg < -180.0 || Way.AngleDeg > 180.0 || Way.SpeedMps <= 0.0 || Way.SpeedMps > 10.0)
@@ -128,7 +135,7 @@ int32 FSandboxWalkSpec::NearestWay(double AngleDeg, double& OutOffDeg) const
 	for (int32 Index = 0; Index < Ways.Num(); ++Index)
 	{
 		const double Off = FMath::UnwindDegrees(AngleDeg - Ways[Index].AngleDeg);
-		if (Best == INDEX_NONE || FMath::Abs(Off) < FMath::Abs(OutOffDeg))
+		if (!Ways[Index].bTurn && (Best == INDEX_NONE || FMath::Abs(Off) < FMath::Abs(OutOffDeg)))
 		{
 			Best = Index;
 			OutOffDeg = Off;
@@ -147,4 +154,22 @@ int32 FSandboxWalkSpec::NextJoin(const FSandboxWalkWay& Way, double TimeS)
 		}
 	}
 	return Way.Joins.Num() - 1;
+}
+
+int32 FSandboxWalkSpec::TurnedWay(int32 WayIndex) const
+{
+	if (!Ways.IsValidIndex(WayIndex) || Ways[WayIndex].bTurn)
+	{
+		return INDEX_NONE;
+	}
+	// (A degree: the list writes its angles whole, a fixed tolerance.)
+	constexpr double SameDeg = 1.0;
+	for (int32 Index = 0; Index < Ways.Num(); ++Index)
+	{
+		if (Ways[Index].bTurn && FMath::Abs(FMath::UnwindDegrees(Ways[Index].AngleDeg - Ways[WayIndex].AngleDeg)) <= SameDeg)
+		{
+			return Index;
+		}
+	}
+	return INDEX_NONE;
 }

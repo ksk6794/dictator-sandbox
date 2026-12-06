@@ -4020,6 +4020,8 @@ void UScenarioRunnerSubsystem::Finish()
 			ControlJson->SetNumberField(TEXT("clip_stumbles"), Controller->GetClipStumbles());
 			// R4, the legs that follow a pull (balance.pull_walk): the walks a pull began.
 			ControlJson->SetNumberField(TEXT("pull_walks"), Controller->GetPullWalks());
+			ControlJson->SetNumberField(TEXT("pull_walk_turns"), Controller->GetPullWalkTurns());
+			ControlJson->SetNumberField(TEXT("pull_walk_held_stops"), Controller->GetPullWalkHeldStops());
 			// R4, decision 274 (balance.clip_lead_finish): the hits a lead finished its step after, and when the first was (-1 none).
 			ControlJson->SetNumberField(TEXT("clip_lead_finishes"), Controller->GetClipLeadFinishes());
 			ControlJson->SetNumberField(TEXT("clip_lead_finished_s"), Controller->GetClipLeadFinishedS());
