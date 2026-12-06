@@ -1,6 +1,6 @@
-# Removes the runs under Saved\ older than a day: the folders the tools write a run, a label or a film into, which grew to 505 GB
+# Removes the runs under Saved\ older than 12 hours: the folders the tools write a run, a label or a film into, which grew to 505 GB
 # by 1 December 2026 (Saved\Matrix\getup_seeds alone 210 GB: 709 labels of 0.3 to 0.4 GB).
-#   powershell -ExecutionPolicy Bypass -File Tools\clean-saved.ps1 [-Hours 24] [-DryRun] [-Keep "Films\l7_*,Sweeps\w8_lift"]
+#   powershell -ExecutionPolicy Bypass -File Tools\clean-saved.ps1 [-Hours 12] [-DryRun] [-Keep "Films\l7_*,Sweeps\w8_lift"]
 # Prints CLEAN OK or CLEAN FAIL first, then how much went and how much is free; writes Saved\Tools\clean.json.
 # Exit code: 0 done (or the dry run listed), 1 something could not be removed, 2 refused (the pool did not stop or an engine process runs).
 #
@@ -13,7 +13,7 @@
 # The pool is stopped first (Stop-Pool, as a build does); with any other engine process running it refuses, since a run may be
 # writing into the folders it clears.
 param(
-    [double]$Hours = 24,
+    [double]$Hours = 12,
     [switch]$DryRun,
     [string]$Keep = ''
 )
