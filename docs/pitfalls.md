@@ -1429,6 +1429,11 @@ into `CLAUDE.md` instead.
   -1` and was not seen, and the films that followed were of the hair before the change. Read an import's verdict line
   before its films are believed (`git status` shows the asset modified), and start an import only when `tasklist` shows
   no `UnrealEditor` process.
+- **"The same" read from some of a probe's states is not the same in the others.** (6 December 2026, the lids' hood.)
+  The trial's eye opening was held against the head's at open, the two blinks and shut, 0.1 mm at most, and the question
+  to the owner said the opening and the blink had not changed. The probe has seven states: in the frown the hood covers
+  0.15 mm more of the eye's middle and 0.7 mm toward the outer corner. Compare every state a tool measures before the
+  word "unchanged" is written, and name the states the figure is from.
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->

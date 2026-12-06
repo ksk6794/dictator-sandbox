@@ -13576,6 +13576,40 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   `Saved\Tools\likeness\sides\owner_answers_6dec.txt`; the page `Saved\Films\likeness_l2\keep\index.html` says each answer
   under its question. Next: the plan of the lids' part (read: assets, the MetaHuman, maps and lighting), its trial on a sheet
   before anything he has taken of the lids is touched.
+- **The upper lids' hood** (6 December 2026, closed at 13:19; decision 415, the part decision 414 asked for; read: assets, the
+  MetaHuman, maps and lighting). The photos first, every one's eyes drawn large on one scale
+  (`Saved\Tools\likeness\lids\eyes_all.py`): on the two photos from the front the skin under the brow lies on the lid's outer
+  half down to the lashes and a band of lid of about 2 mm shows toward the nose; on the photo in three quarters the eyes look
+  up and on the one from above they look down, and both show a tall band of lid: those two are not the head's gaze and say
+  nothing of the hood at rest. The head: a band of lid as tall along the whole eye under a dark crease. The wrap's mesh round
+  an eye (`Saved\Tools\likeness\lids\mesh_eye.py`): from the lid's front edge the skin stands upright for 0.55 cm (rows at
+  0.09, 0.22, 0.39, 0.54 and 0.69 cm over the edge at the pupil, 0.24 cm forward over the first four) and then goes forward to
+  the brow; there is no hood in the shape, and the crease a viewer sees is the one in the skin's maps. That is why more of
+  `lid_fold` did nothing: it moves the skin over the drawn fold. The edit, a new kind `lid_hood` of
+  `Tools\python\head_local.py`: a node's height over the upper edge of the eye's opening as the front sees it (`lid_arch`'s
+  raster, now `front_depth`, with `front_opening` built on it: the committed edits give the same 24049 points to the bit); the
+  drop along the eye a monotone curve; over the height nothing up to `keep_cm`, the whole drop at `lip_cm`, nothing at
+  `to_cm`; forward in the same share; only skin the front sees (`seen_cm`), since the first run also moved the lid's wet rim
+  and its inside: 296 nodes with two triangles turned over, 99 and 90 with none as it is. The trial wrap was drawn in Blender
+  before any build. Two trials built whole (template, the cloud's rig, the build at HIGH, lashes, colours, hair, brows, the
+  lids' corrective, the fold's maps; 7 minutes each) and filmed: 0.28 cm down with 0.15 forward, and 0.19 with 0.12. Both read
+  as the photos' heavier lid; in both the dark line over the outer half is thicker than the photos' (the drawn fold of
+  decision 295 comes down with the skin: by the probe 4.9 mm over the lid's edge in the mean on the left eye and 2.5 on the
+  right before, 4.8 and 1.8 with the gentler trial, at its lowest on the right eye at the edge itself). The owner took the
+  gentler. The committed spec gives the trial's points to the bit, and against the spec before it 189 points differ; the head
+  built from it lies 0.01 to 0.04 of 255 from the trial's films in the mean. Against the head before, the films differ at the
+  lids and in the hair: the hair and the brows are styled again on every built face, 96389 strands for 96379 and 18531 cut at
+  the hairline for 18494, the strands other one by one and the cut the same on the pictures; the skin elsewhere is as two runs
+  of one build (0.6 of 255). The lids' probe on the head before and after, by state: the opening the same within 0.06 mm open,
+  at blink 0.5 and 0.75, shut and with the brows up, 0.18 mm in the squint, and in the frown 3.59 to 3.44 mm in the middle
+  (left; 3.56 to 3.40 right), 0.7 mm at most toward the outer corner, where the hood now comes down over the eye. The question
+  to the owner said 0.1 mm for the opening and the blink: it was read from four of the seven states, and he is told of the
+  frown with its sheet (`lids_hood_states.jpg`; `docs/pitfalls.md`, assets). The pale ridge over the shut lid on the close
+  films is the head's before as well. Checks: `Tools\frame-budget.ps1` alone far 7.27 ms, near 7.87 ms, the session 6.93 ms,
+  the card's memory 5.41 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 74 unit tests; the session's
+  self-test 15 of 15. Sheets for the owner under `Saved\Films\likeness_l2\keep`: `lids_hood_face_p1.jpg`,
+  `lids_hood_face_p3.jpg`, `lids_hood_p1.jpg`, `lids_hood_p5.jpg`, `lids_hood_blink.jpg`, `lids_hood_states.jpg`. The stronger
+  trial's built files are kept under `Saved\Tools\likeness\lids\t1\content`, to be put back without a build.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

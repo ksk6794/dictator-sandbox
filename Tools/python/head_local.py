@@ -57,6 +57,18 @@ lid_fold   The skin over the upper lid's fold brought forward, so that it hangs 
            and down by "down_cm" at most: nothing at the line, whole "rise_cm" above it, nothing again at "to_cm", and
            nothing at the line's ends, whole "ends_cm" in from either. What lies under the line (the lid, its edge, the
            eye's corners) is not moved.
+lid_hood   The skin over the upper lid brought down onto it, by a different amount along the eye, on both sides alike:
+           on the photos the skin under the brow hangs over the lid's outer half down to the lashes, where the head
+           shows a band of lid as tall along the whole eye. The upper edge of the eye's opening as the front sees it
+           (lid_arch's) gives each node its height over the edge; beyond the outer corner the edge is carried on at the
+           corner's height less "past_slope" cm a cm. "at_cm" (from the eyeball's centre, outward) and "drop_cm" say how
+           far the skin comes down there (a monotone curve through them, nothing outside them). Over the height: nothing
+           up to "keep_cm" over the edge (the lid's edge and its lashes stay), growing evenly to the whole drop at
+           "lip_cm" (the skin that becomes the hood's lower lip), and fading to nothing at "to_cm" (under the brow). The
+           drop is "squeeze" of lip_cm less keep_cm at most, so no node comes down past the one under it. With the drop a
+           node moves forward by "forward_cm" for the whole drop, in the same share, so the lip stands in front of the lid
+           it covers. Only skin in front of the eyeball's centre by "front_cm" and more, and only skin the front sees (within
+           "seen_cm" of the first skin on its ray): the lid's wet rim and its inside stay.
 nape_fill  The back of the neck brought back, where it is hollow under the back of the head: a node moves straight back
            by the curve through "at_z_cm" and "back_cm" (monotone between its points; its first and last are 0 and the
            curve is flat beyond them, so the fill begins under the back of the head and ends above the shoulders
@@ -312,9 +324,9 @@ def eye_sphere(points):
     return sol[:3], float(np.sqrt(sol[3] + sol[:3] @ sol[:3]))
 
 
-def front_opening(points, centre, radius, sgn):
-    """Where the front sees the eyeball: for each column of the raster that does, its place outward of the eyeball's
-    centre and the opening's top and bottom over the centre (cm), from the nose outward."""
+def front_depth(points, centre):
+    """The skin the front sees round an eye: the raster's columns and rows (cm) and, in each cell, the y of the first skin
+    a ray straight back into the face meets (infinite where there is none in front of the eyeball's centre)."""
     x0, x1 = centre[0] - LID_BOX_CM[0], centre[0] + LID_BOX_CM[0]
     z0, z1 = centre[2] - LID_BOX_CM[1], centre[2] + LID_BOX_CM[1]
     xs = np.arange(x0, x1, LID_STEP_CM)
@@ -337,6 +349,13 @@ def front_opening(points, centre, radius, sgn):
         y = w0 * a[1] + w1 * b[1] + w2 * c[1]
         view = depth[j0:j1, i0:i1]
         view[inside] = np.minimum(view[inside], y[inside])
+    return xs, zs, depth
+
+
+def front_opening(points, centre, radius, sgn):
+    """Where the front sees the eyeball: for each column of the raster that does, its place outward of the eyeball's
+    centre and the opening's top and bottom over the centre (cm), from the nose outward."""
+    xs, zs, depth = front_depth(points, centre)
     gx, gz = np.meshgrid(xs, zs)
     r2 = radius ** 2 - (gx - centre[0]) ** 2 - (gz - centre[2]) ** 2
     seen = (r2 > 0) & (centre[1] - np.sqrt(np.maximum(r2, 0)) < depth)
@@ -546,7 +565,51 @@ def lid_fold(points, edit):
     return out, said
 
 
-KINDS = {"swell": swell, "smooth": smooth, "ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
+def lid_hood(points, edit):
+    out = points.copy()
+    said = {"sides": {}}
+    at, drop = np.array(edit["at_cm"], float), np.array(edit["drop_cm"], float)
+    curve = PchipInterpolator(at, drop)
+    keep, lip, to = edit["keep_cm"], edit["lip_cm"], edit["to_cm"]
+    most = edit["squeeze"] * (lip - keep)
+    marks = np.linspace(at[0], at[-1], 9)[1:-1]
+    for side, sgn, eye in (("left", 1.0, mesh["eye_l"]), ("right", -1.0, mesh["eye_r"])):
+        centre, radius = eye_sphere(eye.astype(float))
+        o_cols, top, _ = front_opening(points, centre, radius, sgn)
+        top = gaussian_filter1d(top, edit["edge_smooth_cm"] / LID_STEP_CM)
+        xs, zs, depth = front_depth(points, centre)
+        o = (points[:, 0] - centre[0]) * sgn
+        rel = points - centre
+        near = np.where((o > at[0]) & (o < at[-1]) & (o > o_cols[0]) & (rel[:, 1] < -edit["front_cm"])
+                        & (rel[:, 2] > top.min() - 1.0) & (rel[:, 2] < top.max() + to + 0.2)
+                        & (points[:, 0] > xs[1]) & (points[:, 0] < xs[-2]) & (points[:, 2] > zs[1]) & (points[:, 2] < zs[-2]))[0]
+        # the first skin on a node's ray: the nearest of the raster's cells round the node (a node is a corner of its triangles)
+        i, j = np.searchsorted(xs, points[near, 0]), np.searchsorted(zs, points[near, 2])
+        first = np.min([depth[j + dj, i + di] for dj in (-1, 0) for di in (-1, 0)], axis=0)
+        near = near[points[near, 1] < first + edit["seen_cm"]]
+        on = o[near]
+        # past the outer corner the edge goes on down from the corner: the hood runs on past the corner
+        edge = np.where(on <= o_cols[-1], np.interp(on, o_cols, top), top[-1] - edit["past_slope"] * (on - o_cols[-1]))
+        above = rel[near, 2] - edge
+        asked = np.minimum(curve(np.clip(on, at[0], at[-1])), most)
+        share = np.clip((above - keep) / (lip - keep), 0.0, 1.0) * (1.0 - smoothstep01((above - lip) / (to - lip)))
+        down = asked * share
+        moved = down > 0
+        out[near[moved], 2] -= down[moved]
+        out[near[moved], 1] -= edit["forward_cm"] * share[moved] * (asked[moved] / max(float(drop.max()), 1e-9))
+        lips = moved & (np.abs(above - lip) < 0.08)
+        said["sides"][side] = {
+            "opening_from_cm": round(float(o_cols[0]), 2), "opening_to_cm": round(float(o_cols[-1]), 2),
+            "moved_nodes": int(moved.sum()), "down_max_cm": round(float(down.max()), 3) if moved.any() else 0.0,
+            "nodes_near_the_lip": int(lips.sum()), "drop_capped_at_cm": round(float(most), 3),
+            "at_cm": marks.round(2).tolist(), "asked_cm": np.minimum(curve(marks), most).round(3).tolist(),
+            "upper_edge_cm": edge_at(marks, o_cols, top)}
+        o_after, top_after, _ = front_opening(out, centre, radius, sgn)
+        said["sides"][side]["upper_edge_after_cm"] = edge_at(marks, o_after, top_after)
+    return out, said
+
+
+KINDS = {"lid_hood": lid_hood, "swell": swell, "smooth": smooth, "ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
          "lid_fold": lid_fold, "nape_fill": nape_fill}
 start = nodes.copy()
 for edit in spec["edits"]:

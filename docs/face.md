@@ -84,7 +84,9 @@ sheet of 4 December is the look before this work (section 9).
 
 Decision 295 drew the fold the photos have: a line in the colour and the relief of the skin's texture (`folds` of
 `Specs/face/skin_detail.json`) and 2 mm of the wrap brought forward (`lid_fold` of `Specs/face/local_edits.json`). The owner took
-its look on an open eye at rest. The line is fixed to the skin's texels, not to where the skin tucks under:
+its look on an open eye at rest. Since decision 415 (6 December) the skin over the lid's outer half also comes down onto
+the lid by 0.19 cm (`lid_hood` of the same spec), the line with it. The line is fixed to the skin's texels, not to where
+the skin tucks under:
 
 - **The brows up:** the skin under the brow goes up and takes the line with it, a tall dark arch far over the eye. A person's
   fold rises a little and opens.
