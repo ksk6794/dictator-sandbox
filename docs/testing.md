@@ -13510,6 +13510,19 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   under the ear's lobe where it joins the cheek (the same) are the delivery's and were left; the pale streak it saw under the
   mouth's corner is the chin's side catching the lamp, there in every state since the corner's line was taken out (decision
   410), and no edge of a tint.
+- **A stronger hood of the upper lid tried and not kept: more of `lid_fold` does not make it** (6 December 2026, read at
+  04:46; nothing committed of it). Three readers of the night named the upper lid first: on the photos its skin hangs over the
+  lid's outer half, on the head the lid's own band shows. To give the owner a picture to answer from, one trial was built and
+  taken back: the edit of decision 295 with the skin over the fold 0.35 cm forward and 0.2 cm down for 0.2 and 0.05 (75 nodes,
+  0.21 cm at most), the whole cycle but the clothes, the committed bake. On its films the eyes look as they did (sheets
+  `open_lids_trial_p1.jpg` and `open_lids_trial_p3.jpg` of the kept folder: the photo, now, the trial; by the finder the
+  opening 0.131 and 0.122 of the pupils' distance for 0.134 and 0.123): the mesh's edges there are 2.7 mm and the fold itself
+  is drawn in the skin's maps, so a roll of the skin 1.5 mm farther forward moves neither the fold's line nor the band of lid
+  under it. A hood as the photos' would be the fold's line itself brought down over the lid's outer half, in the maps and in
+  the shape together, with the lids' fold maps and the lids' corrective fitted again (decisions 295, 308 and 309): a part of
+  its own, for the owner's word. The committed character was put back from git (the built assets and the lids' corrective's
+  spec, 93 files; the import removed again): films of it lie 0.03 to 0.05 of 255 from the committed state's in the mean where
+  the trial's lie 0.4 to 1.4, and the whole suite gives 367 of 368 with the 368 hashes of `r4_pull_walk`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
