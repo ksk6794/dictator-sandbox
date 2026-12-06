@@ -13399,25 +13399,48 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   lips are as decision 406 set them, and by `h6_tone.py` their saturation over the forehead's is 1.70 for the front photos'
   1.60 and 1.69. The cheeks (412): slightly nearer from the front, nearer from above, about the same in three quarters; no
   bump, no puffed look; more of it would not be nearer; and one thing worse, the fold from the nose's wing to the mouth's
-  corner longer and sharper than the photos' soft one. The swell's inner edge lay on that fold (the fold's bottom moved 0.05
-  cm, the skin within 0.8 cm of the mouth's corner 0.04, the crest 0.3). Four gentler ones in clay, each held to the outline's
-  bend (`h6_claycontour.py`) and to the fold's depth under a chord of 3 cm from the cheek's crest toward the nose: the one
-  taken has its centre 0.5 cm farther out (4.9, -7.9, 152.5; an ellipsoid of 2.4, 2.3 and 2.6 cm; 0.3 cm): the fold's bottom
-  moves 0.02 cm at most, the mouth's corner 0.001, the fold's depth at the mouth's height is the old head's (0.219 and 0.235
-  cm for 0.217 and 0.228; the first swell 0.261 and 0.276), the bend 0.072 in clay and 0.074 on its film for the photo's
-  0.075; 586 nodes, a triangle's area 0.955 to 1.096 of its own, the outline from the front and the profile's unchanged, with
-  decision 407's swells 0.43 cm at most on a node, 0.16 of it earlier. The jaw's width at the mouth by the finder 1.913 (the
-  photos 1.940). Of the whole night the reader named the face nearer the photos (the forehead's lines, the ears' colour, the
-  eyes' rims, the lines at the mouth's corners, the lips and chin) and three things worse than before it, each a decision that
-  waits for the owner's look and none acted on: that fold; the mouth and chin darker and duller, which suits the front photo
-  and not the two where the mouth is open and lit (decision 406); the cheeks' red stronger than the photo's from above, 5 over
-  the forehead for the photo's 2, and the front photo's own (decision 404). Seen and left for the owner's word, each needing
-  more than a value: the ears seem to stand out less than the photos' (their seen width from the front 0.16 of the pupils'
-  distance for 0.23 on the photo of the same camera and 0.17 on the other front photo, read by eye on a ruler; the span over
-  both ears and the ear's size in profile match), the upper lids hooded too little. Checks on the state as committed:
-  `Tools\frame-budget.ps1` 7.34, 7.93 and 6.95 ms (the card's memory 5.81 GB); the whole suite 367 of 368, 368 scenarios with
-  the hashes of `r4_pull_walk` and none changed. Sheets for the owner made again from this state: `412_cheeks_*.jpg` and
-  `night_face_*.jpg` under `Saved\Films\likeness_l2\keep`.
+  corner longer and sharper than the photos' soft one. The swell's inner edge lay on that fold. Four gentler ones in clay,
+  each held to the outline's bend (`h6_claycontour.py`); the one taken has its centre 0.5 cm farther out (4.9, -7.9, 152.5; an
+  ellipsoid of 2.4, 2.3 and 2.6 cm; 0.3 cm): the bend 0.072 in clay and 0.074 on its film for the photo's 0.075; 587 nodes, a
+  triangle's area 0.955 to 1.096 of its own, the outline from the front and the profile's unchanged, with decision 407's
+  swells 0.43 cm at most on a node, 0.16 of it earlier (they reach 0.26 cm on its nodes at most, over 0.1 cm on 18 per cent of
+  them). The jaw's width at the mouth by the finder 1.913 (the photos 1.940). Of the whole night the reader named the face
+  nearer the photos (the forehead's lines, the ears' colour, the eyes' rims, the lines at the mouth's corners, the lips and
+  chin) and three things worse than before it, each a decision that waits for the owner's look and none acted on: that fold;
+  the mouth and chin darker and duller, which suits the front photo and not the two where the mouth is open and lit (decision
+  406); the cheeks' red stronger than the photo's from above, 5 over the forehead for the photo's 2, and the front photo's own
+  (decision 404). Seen and left for the owner's word, each needing more than a value: the ears seem to stand out less than the
+  photos' (their seen width from the front 0.16 of the pupils' distance for 0.23 on the photo of the same camera and 0.17 on
+  the other front photo, read by eye on a ruler; the span over both ears and the ear's size in profile match), the upper lids
+  hooded too little. Checks on the state as committed: `Tools\frame-budget.ps1` 7.34, 7.93 and 6.95 ms (the card's memory 5.81
+  GB); the whole suite 367 of 368, 368 scenarios with the hashes of `r4_pull_walk` and none changed. Sheets for the owner made
+  again from this state: `412_cheeks_*.jpg` and `night_face_*.jpg` under `Saved\Films\likeness_l2\keep`. **What the second
+  swell does to the fold was first written wrong here, and an audit of the night's entries found it** (a reader who wrote none
+  of them, given the files and the runs; put right at 04:00). My first measure of the fold (a chord along x at five heights)
+  found no crest, lay at the mouth's height on the hollow of the mouth's corner, which neither swell reaches, and I quoted the
+  height that suited: "the fold's bottom moves 0.02 cm, its depth is the old head's" held at one height only. Measured again
+  along the fold's own line (the front skin of each wrap as a height field; the line from 2.6 cm from the middle at z 153.2 to
+  3.6 cm at z 151.4; the deepest point under a chord across it): under a chord of 1.5 cm the fold is 0.112 and 0.098 cm deep
+  in the mean on the head before the swell (left, right), 0.134 and 0.122 with the first swell, 0.147 and 0.130 with the
+  second, and at its deepest 0.160, 0.194 and 0.183; under 2.5 cm 0.049 and 0.070, 0.162 and 0.172, 0.149 and 0.157; the
+  fold's bottom moves 0.18 cm at most with the first and 0.08 with the second (the auditor's own trace: 0.16 and 0.07), the
+  skin within 0.8 cm of a point 0.5 cm outside the mouth's corner 0.13 and 0.05. So either swell deepens the fold and the
+  second no less than the first: less at its deepest and under the wide chord, more in the mean under the narrow one; on the
+  films of the two the fold does not differ to my eye. None of the trials spares it: the widest (2.6 cm about the first
+  centre) carries the fold forward with the cheek, 0.111 and 0.103 under the narrow chord and 0.124 and 0.140 under the wide
+  one, and moves 1383 nodes, the nose's wing 0.02 cm and the mouth's corner 0.08 among them. A cheek 0.3 cm fuller in front,
+  beside lips and a nose that stay, stands that much more over the fold between them. The second swell stays, built and
+  checked, for what it leaves alone beside the mouth; the deeper fold is part of decision 412 and is put to the owner with it,
+  and a third build the same night on a difference the eye does not find was not made. Put right by the same audit: the
+  swell's 587 nodes lie from 3.9 cm above the mouth's line to 1.0 cm under it (the 2.5 cm of the entry above is the outline's
+  nodes); the outline's bend is read at fixed heights of the pupils' frame, and at other heights the photo's and the head's
+  lie up to 0.02 apart (0.072 and 0.053 at 0.5, 1.0 and 1.7; 0.067 and 0.076 at 0.6, 1.2 and 1.8), so the bend matches to
+  about 0.02 and "what no shift, turn or scale of the frame changes" in the entry above says too much;
+  `Specs/face/lid_close.json` was fitted again by this build (0.0023 at most in a number); the spec's comment the entry above
+  cites for the first swell's fold was rewritten with this one; two comments of `Specs/face/skin_detail.json` say their
+  figures as measured (the nostrils by 0.38 of the tint's weight, the line's grain 1.17 and 1.05). The named expressions on
+  this head (`stern`, `scowl`, `soft_smile`, `brows_high`, `sharp_speech`, `smile`, `shout`, from the front and in three
+  quarters): on the films' sheets no bump and no step shows on the cheeks in any of them.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
