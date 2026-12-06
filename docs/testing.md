@@ -13567,6 +13567,15 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   quarters take in the neck. The lids' trial was never committed and its two sheets keep the old hair at their edges, which
   the page says. A film tag that differs from an older one only by a letter's case writes into the older tag's folder on this
   disk (hD into hd): the lids' trial films are gone, their sheets stay.
+- **The owner's answers on the head** (6 December 2026, closed at 12:34; decision 414). After the sheets were made again he
+  asked to go through the open questions one at a time with the recommended answer marked. Fifteen questions, each with its
+  sheets sent first: decision 413, the band along the part, decisions 402 to 408 and 410 to 412 one by one, then the three
+  left untouched (the upper lids' hood, the fold beside the nose, the ears from the front). He took the recommended answer in
+  every one: all twelve changes kept; the part's band, the nose's fold and the ears stay; the lids' hood is to be built as a
+  part of its own. Nothing of the character changes by this. The answers with their clock:
+  `Saved\Tools\likeness\sides\owner_answers_6dec.txt`; the page `Saved\Films\likeness_l2\keep\index.html` says each answer
+  under its question. Next: the plan of the lids' part (read: assets, the MetaHuman, maps and lighting), its trial on a sheet
+  before anything he has taken of the lids is touched.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
