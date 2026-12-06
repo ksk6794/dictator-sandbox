@@ -57,6 +57,24 @@
       "comment": "The same on the other side.",
       "polygon": [[0.591, 0.593], [0.614, 0.587], [0.642, 0.611], [0.65, 0.65], [0.643, 0.688], [0.615, 0.703], [0.59, 0.695], [0.585, 0.67], [0.595, 0.645], [0.59, 0.62]],
       "keep_finer_tx": 3
+    },
+    {
+      "name": "the crease out from the outer corner of the left eye",
+      "comment": "Decision 423 (6 December 2026; the owner's word on the sheets of decision 422: less of the crease that is left at the corner; kept by his yes). The delivery's relief has a crease from each eye's outer corner outward, 1.3 cm long; the built face drawn with the relief map has it as a dark line where the shape alone has a mild shade. The slopes coarser than 3 texels are taken out of a wedge from the corner outward; the colour is not changed.",
+      "polygon": [[0.681, 0.368], [0.69, 0.354], [0.712, 0.35], [0.722, 0.372], [0.714, 0.396], [0.69, 0.39], [0.681, 0.378]],
+      "keep_finer_tx": 3
+    },
+    {
+      "name": "the crease out from the outer corner of the right eye",
+      "comment": "The same on the other side.",
+      "polygon": [[0.319, 0.368], [0.31, 0.354], [0.288, 0.35], [0.278, 0.372], [0.286, 0.396], [0.31, 0.39], [0.319, 0.378]],
+      "keep_finer_tx": 3
+    },
+    {
+      "name": "the fold's baked slope at the outer corner of the left eye",
+      "comment": "Decision 423, with the two above. The delivery's relief has the underside of the upper lid's fold as a band of steep slope, 33 texels wide, that runs into the outer corner, on the left eye stronger than on the right, with a sliver of the bake beside it; since the hood of decision 415 the shape itself has that fold, and the two together shaded a dark band from the lid's outer end to the corner. The band's last 1.3 cm before the corner are taken out; the shape's fold stays.",
+      "polygon": [[0.652, 0.343], [0.662, 0.347], [0.673, 0.353], [0.683, 0.361], [0.686, 0.369], [0.681, 0.375], [0.672, 0.372], [0.662, 0.365], [0.652, 0.357], [0.647, 0.35]],
+      "keep_finer_tx": 3
     }
   ],
   "zones": [

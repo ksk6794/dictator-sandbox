@@ -13786,6 +13786,29 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   7.88, the session 6.92 ms, the card's memory 4.95 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75
   unit tests; the session's self-test 15 of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\corner_states.jpg` (before
   and after from six views) and `corner_photos.jpg` (each eye beside the two front photos).
+- **The crease left at the eye's outer corner** (6 December 2026, closed at 18:10; decision 423; read: assets, the MetaHuman,
+  maps and lighting). After decision 422 a dark line stayed from the left eye's outer corner outward, and the owner asked for
+  less of it. **What it was made of**, by the built face drawn without the engine (a lids' probe's points, triangles and UVs,
+  a rasteriser of my own in the scratch folder: the colour texture alone, the shape alone under one light, the shape with the
+  relief map turned in each triangle's tangent frame): the colour has nothing dark at the place; the shape has a mild shade;
+  the relief map has a dark band from the lid's outer end through the corner and 1.3 cm on. In the map the delivery's fold
+  over the upper lid is a band of steep slope 33 texels wide (its underside) that runs into the corner at (0.682, 0.366) on
+  the left and is fainter on the right, with a sliver of the bake beside it on the left, 0.652 to 0.679 of u, most of it
+  hidden in the fold; past the corner a crease goes on. Before the hood of decision 415 that slope only drew a fold on a flat
+  lid; with the hood the shape has the fold itself and the two shade twice. **Tried:** the crease past each corner smoothed
+  (`normal_smooth`, a wedge from the corner 1.3 cm outward, slopes coarser than 3 texels out, 49523 texels changed, none of
+  the colour), built and filmed: little change, the band before the corner is what the eye sees. Then a third patch on the
+  left eye, the fold's slope in its last 1.3 cm before the corner with the sliver (10370 texels): the band is a thin soft line
+  on the films from the front, from 20 degrees above and from 40 degrees to the side. The right eye has only its wedge: its
+  fold's slope is fainter and its corner showed no band. **Held to what is taken:** the shape is decision 422's to the bit
+  (the same wrap), so the lids' probe gives its figures to the last digit in all seven states with the corrective of decision
+  420, and the edges against the iris are the same on the close film. Each build fits the corrective again; the fit is put
+  back from git as at decision 422. **What stays:** a thin line from the corner outward, as on the two front photos; the
+  colour's own red at the corner; the shape's shallow hollow there. Checks: `Tools\frame-budget.ps1` far 7.30, near 7.89, the
+  session 6.94 ms, the card's memory 5.36 GB (4.95 an hour before; the textures are of the same size); the whole suite 367 of
+  368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
+  `Saved\Films\likeness_l2\keep\crease_states.jpg` (before the repairs, decision 422, now, from eight views) and
+  `crease_photos.jpg` (each eye beside the two front photos).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
