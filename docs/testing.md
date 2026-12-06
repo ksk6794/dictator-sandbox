@@ -13452,6 +13452,22 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   from the room's lamps overhead, and from the front, in the other photo, the folds beside the nose are as marked as the
   head's to the eye: two photos that disagree, so nothing was done; for the owner's word with decision 412 (the relief there
   is the delivery's; a softer crease would be a `normal_smooth` or a fill of the fold's bottom).
+- **The night under the owner's delegation closed** (6 December 2026, read at 04:07; decision 401). The built character is
+  commit d58f4a3's (film tag k3); the commits after it change comments and this journal only. Waiting for the owner's look,
+  each with its sheets under `Saved\Films\likeness_l2\keep`: decisions 402 to 408 and 410 to 412, and the whole night on
+  `night_face_*.jpg` (the photo, the head at 22:00, the head now). Seen, measured and not touched, each put to him with a
+  sheet: the upper lids (`open_lids_p1.jpg`): by the finder the eyes are open as the photos' (the opening 0.134 and 0.123 of
+  the pupils' distance for the front photos' 0.132 and 0.126, and 0.143 and 0.140; over the eye's width 0.30 and 0.29 for 0.31
+  and 0.31, 0.33 and 0.32), and what reads as wider is the skin over the lid, which on the photos hangs over the lid's outer
+  half: the lids' own shape, on which the fold of decision 295 and the lids' corrective of decision 309 rest; the fold beside
+  the nose (`open_fold_p1.jpg`, `open_fold_p3.jpg`; the entry above); the ears from the front (the entry above). The finder's
+  brow point lies 0.34 and 0.36 over the lid's edge on the head for the photos' 0.29 and 0.33, 0.27 and 0.29; its fit is
+  regularised, and decision 402 measured the brows' lower edge on the pictures themselves: it stands and waits.
+  `Content\HeadImport` is removed again (decision 303): a picture of `face_named` without it shows the character whole (skin,
+  hair, brows, the uniform and its patches). The import is to be made again before the next build of the face
+  (`metahuman-head.ps1 -Steps template,unrig,export,skin` from `work\wrap_local` and `work\bake_detail`, which
+  `Tools\head-local.ps1 -NoPictures` and `python Tools\python\head_detail.py Specs\face\skin_detail.json` make from the
+  committed specs).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
