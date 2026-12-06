@@ -292,7 +292,7 @@
     },
     {
       "name": "the lower face's colour",
-      "comment": "The chin over the forehead on the front photos 0.48, 0.25, 0.24 in red, green and blue, the head's 0.67, 0.40, 0.38: a darker, redder lower face, a part of it the photos' light from above. A part of the way (decision 406). The gain was 0.92, 0.82, 0.8, which also made the place redder: the photos' chin read redder there only in the shade under the lip. In the texture's own space, where the front photos' chin is lit (`h6_place.py`), the chin's red over green stood 0.31 over the cheek's in the log for the photos' 0.14 and 0.02 and 0.67 over the forehead's for 0.46 and 0.51; the gain now darkens as before and adds no red: 0.15 and 0.51 (decision 411).",
+      "comment": "The chin over the forehead on the front photos 0.48, 0.25, 0.24 in red, green and blue, the head's 0.67, 0.40, 0.38: a darker, redder lower face, a part of it the photos' light from above. A part of the way (decision 406). The gain was 0.92, 0.82, 0.8, which also made the place redder: the photos' chin read redder there only in the shade under the lip. In the texture's own space, where the front photos' chin is lit (`h6_place.py`), the chin's red over green stood 0.31 over the cheek's in the log for the photos' 0.14 and 0.02 and 0.67 over the forehead's for 0.46 and 0.51; the gain now darkens about as before (the chin 3 per cent darker in the bake) and takes the red 0.05 under the bake's own in the log: 0.15 and 0.51 on the film (decision 411). The ellipse reaches the lips' inner side and, by a third of its weight at most, the nostrils, as it did before.",
       "ellipses": [[0.5, 0.62, 0.11, 0.1]],
       "feather_tx": 80,
       "gain": [0.81, 0.855, 0.875]
@@ -328,12 +328,12 @@
     },
     {
       "name": "the dark line down from the left corner of the mouth",
-      "comment": "The delivery's colour has a dark line from the left corner of the mouth down and outward, 10 to 20 per cent darker than the skin beside it over 5 mm of the texture's height and fading below; the right side has none. The photos have a short dark fold at that corner. The line's lower two thirds are made even with the skin beside them, its start at the corner left (decision 410).",
+      "comment": "The delivery's colour has a dark line from the left corner of the mouth down and outward, 10 to 20 per cent darker than the skin beside it over 5 mm of the texture's height and fading below; the right side has none. The photos have a short dark fold at that corner. The line's lower two thirds are made even with the skin beside them, its start at the corner left (decision 410). What is finer than 4 texels stays (first 2, which left the strip smoother than the skin beside it: its grain of 2 to 6 texels 0.86 of the skin's round it; with 4 the line reads 0.96 to 0.98 of its flanks for 0.85 to 0.91 before the tint, and the grain is the skin's own).",
       "line": [[0.608, 0.611], [0.611, 0.623], [0.6143, 0.632], [0.619, 0.644], [0.6235, 0.653]],
       "width_tx": 24,
       "feather_tx": 8,
       "even": 0.8,
-      "even_finer_tx": 2,
+      "even_finer_tx": 4,
       "reach_tx": 16,
       "hold_tx": 5
     }

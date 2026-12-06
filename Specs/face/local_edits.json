@@ -142,6 +142,15 @@
       "full": 0.4,
       "passes": 30,
       "share": 0.5
+    },
+    {
+      "kind": "swell",
+      "name": "the front of the cheek filled",
+      "comment": "In three quarters the photo's far cheek runs from the cheekbone to the mouth's corner in a full, rounded line; the head's ran straight in. Measured on the outline itself, free of how the two pictures are laid on each other: between the cheekbone and the mouth's corner the photo's outline stands 0.075 of the pupils' distance out of the straight line between them, the head's 0.015 (`h6_contour.py`, `h6_claycontour.py`; the film's pupils are 4.7 cm apart at that depth). The nodes of that outline lie 4.0 to 4.75 cm from the middle, from 2.5 cm above the mouth's line to 0.6 cm under it, where the swells of decision 407 hardly reach (0.07 cm of the 0.35 cm the three sum to at most). 0.3 cm at most, outward and forward: with it the outline stands 0.075 out. The outline from the front and the profile's do not change. The swell ends on the fold from the nose's wing to the mouth's corner, whose bottom moves 0.05 cm: the fold is up to 0.1 cm deeper against the fuller cheek, as the photos have it; no node of the lips, the nose or the lower lids moves (decision 412).",
+      "centre_cm": [4.4, -8.2, 152.3],
+      "radius_cm": [2.0, 2.2, 2.8],
+      "direction": [0.7, -0.7, 0.0],
+      "cm": 0.3
     }
   ]
 }

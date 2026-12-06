@@ -13350,6 +13350,46 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   `Tools\frame-budget.ps1` 7.33, 7.92 and 6.95 ms (the card's memory 5.80 GB, the drifting figure of the bullet above; limit
   6.2); the whole suite 367 of 368, 368 scenarios with the hashes of `r4_pull_walk` and none changed. Sheets for the owner:
   `Saved\Films\likeness_l2\keep\411_chin_*.jpg`; `night_face_*.jpg` made again from this state.
+- **The front of the cheeks filled, and the night's last changes read by someone who did not write them** (6 December 2026,
+  closed at 03:25; decision 412, and within decisions 410 and 411). The fresh reader's first item, the lower face leaner than
+  the photos' in three quarters and from above, has no measure in the finder's landmarks (the jaw's width at the mouth, the
+  outline from the front and the profile's all match). `h6_contour.py` (new, `Saved\Tools\likeness`) traces the far cheek's
+  outline of the three-quarter photo and of films in the pupils' frame (the skin told from the background by its colour), and
+  `h6_claycontour.py` (new) the same outline of a wrap not yet built, through `clay.py`'s camera: the built wrap's outline
+  lies on its film's within 0.01 of the pupils' distance. From the nose's base down the photo's outline lies 0.09 to 0.14
+  farther out than the head's, and that figure cannot be trusted: between two films of one camera the finder's frame of this
+  view differs by 4.7 per cent (the chin 2.340 and 2.234 under the pupils), the photo's eyes look at the camera and the head's
+  ahead, which alone moves the frame by up to 0.12, and a pitch between the two heads turns it. What no shift, turn or scale
+  of the frame changes is the outline's own bend: how far it stands, at 1.1 under the pupils, out of the straight line between
+  its points at 0.5 (the cheekbone) and 1.7 (the mouth's corner): the photo 0.075, the head 0.015 on the wrap and 0.017 on the
+  film. The nodes of that outline lie 4.0 to 4.75 cm from the middle, y -8.7 to -7.7, where decision 407's swells moved 0 to
+  0.04 cm. Three swells tried in clay, centre 4.4, -8.2, 152.3: 0.3 cm in an ellipsoid of 2.0, 2.2 and 2.8 cm (0.075), 0.45 cm
+  (0.105), 0.45 cm in a wider one (0.105); the first built: 0.075 on its film. What is left between the two outlines after it
+  grows evenly downward, 0.08 to 0.14, as a turned frame would give, and was not acted on. On the photo from above the cheeks
+  read fuller than the head's as well; its background is of the skin's colours and no outline was traced. The finder on the
+  built state: the jaw's width at the mouth 1.920 for 1.911 (the photos 1.940). **The independent reading** (the code, the
+  specs and the nodes; not the account): of the swell, no crease on its border (the edges' angles change by 0.06 degrees in
+  the mean beyond it, none by over 2), no triangle turned over, a triangle's area 0.956 to 1.107 of its own, a slide along the
+  skin of 0.10 cm at most; none of the 754 nodes is of the lips, the nostrils, the mouth's inside, the lids or the ears; left
+  and right are mirrors (the mesh itself is not: peaks of 0.298 and 0.296 cm); with decision 407's swells the largest sum is
+  0.346 cm, 0.07 of it earlier, and no dip between the peaks; the outline from the front and the profile's change by nothing.
+  Its findings: the swell ends on the fold from the nose's wing to the mouth's corner, whose bottom moves 0.05 cm where the
+  crest 1.3 cm away moves 0.29, so the fold is up to 0.1 cm deeper (the photos' cheeks stand over that fold the same way:
+  left, and said in the spec); the swell's top is narrow, the cheek's bend there 0.59 a cm for 0.37 (a wider top would reach
+  the lips and the nose: left, no bump shows on the films); four loose figures in the spec's comment (put right). Of the skin:
+  the tint of decision 410 on the line down from the left corner of the mouth, which kept only what is finer than 2 texels,
+  left a strip smoother than the skin beside it (my measure: its grain of 2 to 6 texels 0.86 of the skin's round it, of 3 to
+  10 texels 0.73); with 4 texels kept the line reads 0.96 to 0.98 of its flanks as with 2 (0.85 to 0.91 before the tint) and
+  the grain 1.17 and 1.05: `even_finer_tx` is 4. The lower face's tint reaches the lips' inner side (a third of its texels by
+  over half the weight) and the nostrils (by 0.38 at most), as it did since decision 406: the inner lips' red is now 0.04
+  under the bake's in the log where it was 0.05 over, seen only with the mouth open; left. Decision 411's gain makes the chin
+  3 per cent darker than before and takes its red 0.05 under the bake's: the register's row and the spec's comment now say so.
+  Found right: the baked maps are the committed spec's to the bit, no edge or ring where the lower face's ellipse ends, the
+  lips keep their difference to the chin. Checks on the state as committed: `Tools\frame-budget.ps1` 7.33, 7.93 and 6.95 ms
+  (the card's memory 5.42 GB); the whole suite 367 of 368, 368 scenarios with the hashes of `r4_pull_walk` and none changed;
+  `Tools\lid-close.ps1` fitted again by the build, as after every change of the shape. Sheets for the owner:
+  `Saved\Films\likeness_l2\keep\412_cheeks_*.jpg` (`412_cheeks_outline.jpg`: the outlines, the photo's green);
+  `night_face_*.jpg` made again from this state.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
