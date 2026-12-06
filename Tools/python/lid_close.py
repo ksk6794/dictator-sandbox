@@ -20,6 +20,11 @@ out here, with no engine, and solved for by least squares:
   - the unknowns are the joints named by --upper and --lower for each eye (three numbers each); the edges are found again on
     the moved points and the fit repeated, since the lowest point of a lid can pass to another triangle.
 
+The weights of the smoothness and of the skin, 10 and 3, are the ones of 6 December 2026 (decision 420): with 1 and 1, the first
+fit's, the lids of the face whose eye corners had been brought down (decision 417) met along a line that waved 0.53 mm rms on the
+left eye and 0.28 on the right, with a kink seen on the close film; with 10 and 3 it is 0.19 and 0.15, the joints move 4.9 and
+4.5 mm at most for 8.0 and 4.7, and the lids cross 0.34 to 1.49 and 0.61 to 1.50 mm for 0.44 to 1.07 and 0.57 to 0.85.
+
 Not the aim, tried on 4 December 2026 and worse on the pictures: the rims' front edges brought together so that the lower lid's
 wet rim is hidden. The upper lid then comes 1 to 2.5 mm further down, the lids cross 3 to 5 mm inside, the eye is shut at a
 blink of 0.75 and the line sags; and the band under the upper lid's edge that it was to hide is there on the MetaHuman's own
@@ -129,9 +134,9 @@ def main():
     parser.add_argument('--columns', type=int, default=37)
     parser.add_argument('--upper', default=UPPER)
     parser.add_argument('--lower', default=LOWER)
-    parser.add_argument('--smooth', type=float, default=1.0, help='the weight of an edge\'s smoothness beside the crossing\'s')
+    parser.add_argument('--smooth', type=float, default=10.0, help='the weight of an edge\'s smoothness beside the crossing\'s')
     parser.add_argument('--stay', type=float, default=0.3, help='the weight of an edge point staying where it is across and in depth')
-    parser.add_argument('--skin', type=float, default=1.0, help='the weight of the skin round the eye moving little (its rms)')
+    parser.add_argument('--skin', type=float, default=3.0, help='the weight of the skin round the eye moving little (its rms)')
     parser.add_argument('--small', type=float, default=0.02, help='the weight of a translation being small (per cm)')
     parser.add_argument('--lower-small', type=float, default=0.02, help='the same for the lower lid\'s joints')
     parser.add_argument('--rounds', type=int, default=4)

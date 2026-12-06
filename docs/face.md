@@ -354,6 +354,11 @@ that day on the pictures, before over after from the five views, the change on t
     MetaHuman's own head shows the same band on its shut eye (F1's film of both heads); it is where the lashes lie. So the
     aim is that head's own shut, and the band is F5's.
   - **Tools:** `Tools\lid-close.ps1` (`-Steps probe,fit,check`), again after any change of the face's shape or its rig.
+  - **Fitted again on 6 December 2026 (decision 420).** After the eye's corners were brought down (decision 417) the first
+    fit's weights left the shut lids meeting along a line that waved 0.53 mm rms (left) and 0.28 (right), with a kink on
+    the close film. With the smoothness weighed 10 and the skin 3, the tool's values since, it is 0.19 and 0.15; the
+    half-way blink is 0.1 to 0.3 mm more open and the lids cross 0.34 to 1.5 mm. On under the owner's delegation, waiting
+    for his look.
     The suite's hashes do not move (331 the same); the frame costs nothing that can be measured.
 - **Done when:** the bounds hold and the owner says yes to before and after from the five views, and to a blink in real time.
 

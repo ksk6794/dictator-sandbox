@@ -13717,6 +13717,41 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   pupils on the front photo's camera by height. Checks: the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75
   unit tests; the session's self-test 15 of 15; `Tools\frame-budget.ps1` not run, nothing of the character, the room or the
   renderer changed.
+- **What was left round the eyes** (6 December 2026, closed at 15:55; decision 420, under the owner's delegation "Доделай что
+  осталось в автономном режиме"; read: assets, the MetaHuman, maps and lighting; measuring, runs and tests). Four things I had
+  named as left after decisions 415 to 419, each measured first, one changed. **The line the shut lids meet along.** After
+  decision 417 it waved (the upper edge 0.53 mm rms on the left eye, 0.28 on the right, a kink on the close film).
+  `Tools/python/lid_close.py` fits the corrective by least squares with weights; twelve fits of one probe (the smoothness 1,
+  3, 5, 10, 15, 20, 30, the skin 1 and 3, the crossing 0.8 and 1.2 mm, the key at blink 0.75 as well), no engine, then three
+  in the engine, which gave what each fit expected to 0.01 mm: the smoothness at 10 with the skin at 3 has the least move of
+  the skin (2.7 and 2.4 mm at most for 2.9 and 1.9) and of the joints (4.9 and 4.5 mm for 8.0 and 4.7); at 30 the lids cross
+  2.5 mm at the inner corner. They are the tool's values now, and the spec is the tool's own run. The lids' probe, before to
+  after, all seven states (left, right): open, the brows up, the squint and the frown the same to the last figure (the
+  corrective acts by the blink's controls alone); blink 0.5 the opening in the middle 4.01 to 4.13 and 4.14 to 4.31 mm, the
+  upper edge's wave 0.32 to 0.20 and 0.19 to 0.16; blink 0.75 the opening 1.57 to 1.76 and 1.66 to 1.94, the waves 0.41 to
+  0.20 and 0.23 to 0.16 (upper), 0.46 to 0.25 and 0.25 to 0.21 (lower); shut no eyeball seen, the waves 0.53 to 0.19 and 0.28
+  to 0.15 (upper), 0.55 to 0.22 and 0.28 to 0.23 (lower), the lids crossed 0.44 to 1.07 and 0.57 to 0.85 mm before, 0.34 to
+  1.49 and 0.61 to 1.50 after. Worse: the half-way blink is more open and the crossing less even. Of the named expressions
+  `pain`, `shut` and `half_shut` use the blink's controls. **The lower lid toward the outer corner.** The head's lower edge
+  traced on a close film (`Saved\Tools\likeness\iris\edge_trace.py`, with the pupils where decision 418 has them, 0.10 of the
+  iris's radius higher): -0.47 of the radius at 1.5 radii outward of the pupil, -0.74 at 1.0, -1.12 under it on the right eye,
+  -0.40, -0.77 and -1.13 on the left. Drawn over the two front photos it lies on their lower lid's edge within 0.1 radius,
+  which is 2 pixels of the larger photo and all they give. The difference I had noted at decision 417 was measured against the
+  pupils before they were raised. Not changed. **The fold's dark line over the upper lid.** The skin's lightness up from the
+  lid, column by column (`Saved\Tools\likeness\iris\fold_profile.py`, a share of each column's lightest): at 1.5 radii outward
+  on the right eye the larger photo is under 0.62 from -0.1 to +0.5 radius over the pupil's height and the head under 0.62
+  from 0 to +0.6, so the dark is as high; at 1.0 the photo is 0.39 to 0.53 from +0.05 to +0.35 and has the fold as a dip to
+  0.59 at +0.65, the head has a lit strip of lid, 0.82, at +0.15 to +0.20 and the fold at 0.47 to 0.55 from +0.35 to +0.60. On
+  the left eye the head's fold is a dip to 0.66. In the texture the drawn line is 1.5 mm wide along its whole length. What
+  differs from the photos is the lit strip between the lid's edge and the fold, which a stronger hood would cover and the
+  owner chose the gentler (decision 415); a thinner or lighter line would leave less dark there than the photos have. Not
+  changed. **The sheets from three quarters.** On that photo the eyes are not on the camera: the irises sit toward the far
+  corners, as the head's at rest do from that camera; with the eyes turned 15, 25 and 35 degrees to the camera (a scenario's
+  `body.face_controls`) the head is less like it. On the photo from above the eyes look down; the local list of films has a
+  view of its own for that, the eyes 25 degrees down, beside the one every earlier sheet has. Nothing of the head changed.
+  **Not done:** the headset. Checks: the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the
+  session's self-test 15 of 15; `Tools\frame-budget.ps1` not run, nothing of the character's assets, the room or the renderer
+  changed.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
