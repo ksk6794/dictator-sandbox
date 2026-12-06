@@ -13548,7 +13548,12 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   verdict is read before its film is believed. Checks: `Tools\frame-budget.ps1` alone far 7.34 ms, near 7.93 ms, the session
   6.97 ms, the card's memory 5.65 GB; the whole suite 367 of 368, 368 scenarios with the hashes of `r4_pull_walk` and none
   changed. Sheets for the owner: `413_sides_profile.jpg`, `413_sides_quarter.jpg`, `413_sides_ear_right.jpg`,
-  `413_sides_ear_left.jpg` and `413_sides_left_rear.jpg` under `Saved\Films\likeness_l2\keep`.
+  `413_sides_ear_left.jpg` and `413_sides_left_rear.jpg` under `Saved\Films\likeness_l2\keep`. **The band along the part
+  tried, not kept** (the same day): with `part_soft_cm` 0.2 for 0.5 and `seam_soft_cm` 1.0 for 2.5 fewer strands start along
+  the part, and from the side the hair falls from the part straight down; from behind and above the skin then shows along the
+  part's line further back, where the closed seam hid it (decisions 300 and 398). A gain on one view for a loss on another, in
+  a place the owner has taken: the committed groom was put back from git (the asset the same to the byte) and the pair is put
+  to him on the sheet `413_part_trial.jpg` of the kept folder.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
