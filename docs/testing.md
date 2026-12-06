@@ -13440,7 +13440,18 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   cites for the first swell's fold was rewritten with this one; two comments of `Specs/face/skin_detail.json` say their
   figures as measured (the nostrils by 0.38 of the tint's weight, the line's grain 1.17 and 1.05). The named expressions on
   this head (`stern`, `scowl`, `soft_smile`, `brows_high`, `sharp_speech`, `smile`, `shout`, from the front and in three
-  quarters): on the films' sheets no bump and no step shows on the cheeks in any of them.
+  quarters): on the films' sheets no bump and no step shows on the cheeks in any of them. **The fold on the pictures
+  themselves** (read at 04:04): the three-quarter photo and the films laid in the pupils' frame, and along the crease the near
+  cheek throws from the nose's wing down and outward (nine heights from 0.95 to 1.35 under the pupils) the lightness smoothed
+  over 0.01 of the pupils' distance over that smoothed over 0.12, the darkest point within 0.1 of the line: the head before
+  the night 0.857 in the mean (0.76 to 0.93 down the line), after decision 411 0.883, with the first swell 0.889, with the
+  second 0.889 (0.80 to 0.97). So on its film the crease is no darker with either swell than before it, and lighter than
+  before the night; what the fresh reader saw as sharper is not in the lightness. The photo reads 0.84 to 1.00 below the
+  nostril's shade (0.965 in the mean of eight heights for the head's 0.90): in three quarters the head's crease is a drawn
+  line where the photo has a short soft fold, and was before the night. That photo is lit flat from the front and the film
+  from the room's lamps overhead, and from the front, in the other photo, the folds beside the nose are as marked as the
+  head's to the eye: two photos that disagree, so nothing was done; for the owner's word with decision 412 (the relief there
+  is the delivery's; a softer crease would be a `normal_smooth` or a fill of the fold's bottom).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
