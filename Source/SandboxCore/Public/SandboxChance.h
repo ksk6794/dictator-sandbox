@@ -63,6 +63,11 @@ public:
 		 * the chest moved the variation of every later hit (the second reading of the night's diff).
 		 */
 		HurtTrunk,
+		/**
+		 * Decision 435 (life.cover_peek): when a covered body that stays down afraid peeks at the player. With seed 0 the body's
+		 * controller gives a fixed sequence, as for IdleLook.
+		 */
+		CoverPeek,
 		Count
 	};
 

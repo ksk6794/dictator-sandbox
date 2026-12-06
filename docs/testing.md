@@ -17663,3 +17663,28 @@ the value on by a console event at 0 s (`pull_walk_turn_left`, `pull_walk_turn_r
 on pass, none fell, and the pull table's C29 row 0 of 17 fell. The films for the owner, today's side-step and the turned walk side
 by side: `Saved\Films\d434_left` (`pull_walk_left`, 2 m at 1 m/s and let go) and `Saved\Films\d434_hold` (3 m to the right at 0.8
 m/s, then held 1.5 s; the scenario is the family's `fam_r_080_300_h`).
+
+## A cover that peeks at the player (`life.cover_peek`), built at 0 (7 December 2026, 00:40 to 01:05)
+
+Under the owner's delegation of 6 December, 23:40; decision 435; audit 10's theme T10, the part decision 346 left open ("the covered
+body still does not peek at the one it fears"). Filmed from the player's eyes (`protect_near_lying`, the viewer 70 cm over the fallen
+pelvis from 1.9 to 11 s; the camera at the viewer's place on the head, which a trace put at (3, -57, 23) cm), the covered face shows
+between the arms and looks past the player for eight seconds: `behaviour.watch_lying` asks for a turn of 30 to 36 degrees
+(`control.behaviour.watch_turn_max_deg` in the twenty covered scenarios with a viewer), and the eyes, held to 30 degrees, do not reach him.
+
+**What is built.** With the player near and no hit's cover on (only the cover of staying down afraid, the head's), the body turns its
+head to him now and then: `poses.cover_peek` laid over the cover by the peek's share, written for the player on the body's left and
+mirrored for the right, the side told by the thighs. Its times and its chance's stream are in `Config/Tuning/README.md`; while it peeks,
+`life.cover_tire` does not tire the neck and the trunk.
+
+**The pose, by its pictures from the player's eyes** (`Saved\Films\pkc.jpg`, `pkc2.jpg`, each at 3.0, 3.9 and 4.4 s): the arm on his
+side opened, upper arm and elbow, brought the hand over the face (the cover's arm lies behind the head, the face open already); the head
+lifted toward the chest made it look down its own body; `neck_01` twist +40 turned the face away, twist -40 turned it to the player
+with the eyes on him; the neck's swing2 by 30 either way hardly showed. Taken: twist -40 alone.
+
+**Checks.** `life_cover_peek` (the same scene with the value switched on by a console event): two peeks, each at its whole share. The
+stand with a viewer 70 cm from every fallen pelvis on three seeds (`Tools\getup-seeds.ps1 -Near 70`, labels `peek_off` and `peek_on`):
+148 of 150 end standing with it, 149 without (118 and 119 at the first attempt; seed 1's median from the first attempt to standing 5.55 s
+for 4.08, seeds 2 and 3 within 0.07 s), no attempt begun afraid with the viewer near (C33 0), every body covered, the same attempts
+turned back. The suite 373 of 373 against `r4_pull_turn`: 372 with the same hashes, one new; 76 unit tests. The films for the owner:
+`Saved\Films\d435_peek_eye` (from the player's eyes) and `Saved\Films\d435_peek_side`, today's cover beside the peeking one.

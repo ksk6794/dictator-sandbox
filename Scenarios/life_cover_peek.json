@@ -1,0 +1,135 @@
+{
+  "name": "life_cover_peek",
+  "comment": "Decision 435 (life.cover_peek, switched on here): as protect_near_lying, a body felled and afraid stays down covered while the player stands 70 cm over it, and now and then turns its head to him for 1.2 s; it gets up once he has gone. The cover's checks are protect_near_lying's.",
+  "duration_s": 22,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "control": "active",
+    "get_up": true,
+    "location_cm": [
+      0,
+      90,
+      0
+    ],
+    "laid_deg": 0
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune life.cover_peek=1"
+    },
+    {
+      "t": 0.6,
+      "type": "impulse",
+      "body": "pelvis",
+      "impulse_ns": 35,
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "t": 0.9,
+      "type": "viewer",
+      "at_bone": "pelvis",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            300,
+            90,
+            165
+          ]
+        },
+        {
+          "t": 0.05,
+          "location_cm": [
+            300,
+            0,
+            160
+          ]
+        },
+        {
+          "t": 1.05,
+          "location_cm": [
+            70,
+            0,
+            160
+          ]
+        },
+        {
+          "t": 10.05,
+          "location_cm": [
+            70,
+            0,
+            160
+          ]
+        },
+        {
+          "t": 11.05,
+          "location_cm": [
+            400,
+            0,
+            160
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "tuning_changes": 1,
+    "max_joint_stretch_cm": 2,
+    "measures": {
+      "control.behaviour.watch_lying_starts": {
+        "min": 1
+      },
+      "control.behaviour.watch_turn_max_deg": {
+        "min": 20
+      },
+      "control.behaviour.begun_near_afraid": {
+        "max": 0
+      },
+      "control.behaviour.protect_s": {
+        "min": 7
+      },
+      "control.get_up.starts.0.at_s": {
+        "min": 11
+      },
+      "control.pose.target_step_max_deg": {
+        "max": 110
+      },
+      "control.behaviour.cover_peeks": {
+        "min": 2,
+        "max": 4
+      },
+      "control.behaviour.cover_peek_max": {
+        "min": 0.99
+      }
+    },
+    "end_state": "standing",
+    "min_get_ups": 1,
+    "max_get_up_attempts": 1
+  }
+}

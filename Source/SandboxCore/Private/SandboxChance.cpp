@@ -61,6 +61,7 @@ const TCHAR* FSandboxChance::PurposeName(EPurpose Purpose)
 	case EPurpose::FallStep: return TEXT("fall_step");
 	case EPurpose::ArmPull: return TEXT("arm_pull");
 	case EPurpose::HurtTrunk: return TEXT("hurt_trunk");
+	case EPurpose::CoverPeek: return TEXT("cover_peek");
 	default: return TEXT("other");
 	}
 }

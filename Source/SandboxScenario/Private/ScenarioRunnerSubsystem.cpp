@@ -3518,6 +3518,8 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("command_looks"), Behaviour.CommandLooks);
 			BehaviourJson->SetNumberField(TEXT("cover_tire_max"), Behaviour.CoverTireMax);
 			BehaviourJson->SetNumberField(TEXT("cover_tired_s"), Behaviour.CoverTiredS);
+			BehaviourJson->SetNumberField(TEXT("cover_peeks"), Behaviour.CoverPeeks);
+			BehaviourJson->SetNumberField(TEXT("cover_peek_max"), Behaviour.CoverPeekMax);
 			BehaviourJson->SetNumberField(TEXT("arm_swing_max"), Behaviour.ArmSwingMax);
 			BehaviourJson->SetNumberField(TEXT("arm_swing_s"), Behaviour.ArmSwingS);
 			BehaviourJson->SetNumberField(TEXT("rise_pace_s"), Behaviour.RisePaceS);

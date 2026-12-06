@@ -481,6 +481,11 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	HoldHandPressBone = NAME_None;
 	CoverSinceS = -1.0;
 	CoverTireNow = 0.0;
+	CoverPeekDueS = -1.0;
+	CoverPeekUntilS = -1.0;
+	CoverPeekShare = 0.0;
+	CoverPeekSide = 0;
+	CoverPeekDraws = 0;
 	bLieRestPose = false;
 	bLieRestMirror = false;
 	bFallStep = false;
@@ -2002,6 +2007,18 @@ void USandboxBodyController::UpdatePoseTurns()
 		// (Written for the left thigh.)
 		PoseRig.BuildTurns(HurtLegBendSide == 1 ? FSandboxPoseTuning::Mirrored(Tuning.Poses.HurtThigh) : Tuning.Poses.HurtThigh,
 			Tuning.Life.HurtLegBend * FMath::SmoothStep(0.0, 1.0, HurtLegBendShare), In);
+		for (const FSandboxPoseTurn& Each : In)
+		{
+			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
+		}
+	}
+	// Decision 435 (life.cover_peek): a covered body's peek at the player, over the head's cover.
+	if (CoverPeekShare > 0.0 && bProtectPose)
+	{
+		TArray<FSandboxPoseTurn> In;
+		// (Written for the player on the body's left.)
+		PoseRig.BuildTurns(CoverPeekSide == 1 ? FSandboxPoseTuning::Mirrored(Tuning.Poses.CoverPeek) : Tuning.Poses.CoverPeek,
+			FMath::SmoothStep(0.0, 1.0, CoverPeekShare), In);
 		for (const FSandboxPoseTurn& Each : In)
 		{
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
@@ -6209,6 +6226,54 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 	}
 	BehaviourView.CoverTireMax = FMath::Max(BehaviourView.CoverTireMax, CoverTireNow);
 	BehaviourView.CoverTiredS += CoverTireNow >= 0.5 ? DeltaTime : 0.0;
+	// Decision 435 (life.cover_peek): a body that stays down afraid under the head's cover peeks now and then at the one it fears.
+	const FSandboxLifeTuning& Life = Tuning.Life;
+	FVector PeekViewerCm;
+	const bool bPeekCan = Life.CoverPeek > 0.5 && bPose && ProtectPosePlace == ECoverPlace::Head && !bCovering && bAfraidNear && CoverSinceS >= 0.0 &&
+		ElapsedS - CoverSinceS >= Life.CoverPeekAfterS && NearestViewer(Limits.NearCm + Limits.NearMarginCm, PeekViewerCm);
+	if (!bPeekCan)
+	{
+		CoverPeekDueS = -1.0;
+		CoverPeekUntilS = -1.0;
+	}
+	else if (CoverPeekUntilS >= 0.0)
+	{
+		if (ElapsedS >= CoverPeekUntilS)
+		{
+			CoverPeekUntilS = -1.0;
+			CoverPeekDueS = ElapsedS + FMath::Lerp(Life.CoverPeekEveryMinS, FMath::Max(Life.CoverPeekEveryMaxS, Life.CoverPeekEveryMinS),
+				IdleDraw(FSandboxChance::EPurpose::CoverPeek, CoverPeekDraws));
+		}
+	}
+	else if (CoverPeekDueS < 0.0)
+	{
+		CoverPeekDueS = ElapsedS + Life.CoverPeekEveryMinS * IdleDraw(FSandboxChance::EPurpose::CoverPeek, CoverPeekDraws);
+	}
+	else if (ElapsedS >= CoverPeekDueS)
+	{
+		// The arm on the player's side: told by the thighs, which a lying body keeps apart whichever way it lies.
+		const FBodyInstance* ThighL = Mesh->GetBodyInstance(FName(TEXT("thigh_l")));
+		const FBodyInstance* ThighR = Mesh->GetBodyInstance(FName(TEXT("thigh_r")));
+		const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+		if (ThighL && ThighR && PelvisBody)
+		{
+			const FVector LeftDir = ThighL->GetUnrealWorldTransform().GetLocation() - ThighR->GetUnrealWorldTransform().GetLocation();
+			CoverPeekSide = ((PeekViewerCm - PelvisBody->GetUnrealWorldTransform().GetLocation()) | LeftDir) >= 0.0 ? 0 : 1;
+		}
+		CoverPeekDueS = -1.0;
+		CoverPeekUntilS = ElapsedS + Life.CoverPeekS;
+		++BehaviourView.CoverPeeks;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the covered body peeks at the player on its %s at %.3f s, for %.2f s"),
+			CoverPeekSide == 0 ? TEXT("left") : TEXT("right"), ElapsedS, Life.CoverPeekS);
+	}
+	const double PeekGoal = CoverPeekUntilS >= 0.0 ? 1.0 : 0.0;
+	if (CoverPeekShare != PeekGoal)
+	{
+		const double Step = Life.CoverPeekInS > 0.0 ? DeltaTime / Life.CoverPeekInS : 1.0;
+		CoverPeekShare = PeekGoal > CoverPeekShare ? FMath::Min(CoverPeekShare + Step, 1.0) : FMath::Max(CoverPeekShare - Step, 0.0);
+		PushTuningToControls();
+	}
+	BehaviourView.CoverPeekMax = FMath::Max(BehaviourView.CoverPeekMax, CoverPeekShare);
 }
 
 FVector USandboxBodyController::HoldsPullN() const
@@ -16077,7 +16142,9 @@ void USandboxBodyController::PushTuningToControls()
 			if (Wanted >= 0.0)
 			{
 				// Audit 10 (life.cover_tire): a tired cover's legs, trunk and neck have less of it (all of it at 0: exact).
-				const double Tired = Muscle.Group == ESandboxMuscleGroup::Arms ? 0.0 : CoverTireNow * Tuning.Life.CoverTireShare;
+				// Decision 435 (life.cover_peek): a peek's neck and trunk are not tired while it peeks.
+				const double Peeking = Muscle.Group == ESandboxMuscleGroup::Neck || Muscle.Group == ESandboxMuscleGroup::Spine ? CoverPeekShare : 0.0;
+				const double Tired = Muscle.Group == ESandboxMuscleGroup::Arms ? 0.0 : CoverTireNow * Tuning.Life.CoverTireShare * (1.0 - Peeking);
 				const double Share = Tired > 0.0 ? ProtectShare * (1.0 - Tired) : ProtectShare;
 				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, Share);
 				Group.DampingS = FMath::Lerp(Group.DampingS, Behaviour.ProtectDampingS, Share);

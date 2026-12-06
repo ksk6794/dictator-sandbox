@@ -333,6 +333,7 @@ before it.
 - The palms let go before the cover does, so that the arms are back in the cover's pose as it fades. By: `behaviour.palm_turn_out_s` 0.15, `behaviour.palm_release_s` 0.6. Decisions: 165.
 - A cover held 2 s without a hit tires: the muscles of its legs, trunk and neck go down to 0.15 of their strength over 1.5 s, the arms keep the cover, and a hit that starts a cover brings the strength back. By: `life.cover_tire` 1, `life.cover_tire_after_s` 2.0, `life.cover_tire_in_s` 1.5, `life.cover_tire_share` 0.85. Decisions: 369, 346.
 - The give of a lying body's struck part is built and stays at 0. By: `reactions.lying_flinch` 0. Decisions: 142.
+- A cover that peeks at the player is built and at 0, waiting for the owner's look at Saved/Films/d435_peek_eye and d435_peek_side: a body that stays down afraid under the head's cover turns its head to the player near it for 1.2 s every 2.5 to 5 s. By: `life.cover_peek` 0, `poses.cover_peek`. Decisions: 435, 346.
 
 **Palms on a struck place and pain shown**
 
@@ -1417,6 +1418,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 432 | 12-06 | R4 | in force | R4's legs that follow a pull switched on by the owner's yes |
 | 433 | 12-06 | tools, process | in force | The register aggregated: this digest |
 | 434 | 12-07 | R4 | built at 0 | The walk after a pull to the side turned to the hand |
+| 435 | 12-07 | behaviour | built at 0 | A cover that peeks at the player (life.cover_peek) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

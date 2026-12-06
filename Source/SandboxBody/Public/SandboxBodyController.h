@@ -191,6 +191,9 @@ struct FSandboxBehaviourView
 	/** Audit 10 (life.cover_tire): the most a cover has tired, 0 to 1, and for how long it was tired by half or more. */
 	double CoverTireMax = 0.0;
 	double CoverTiredS = 0.0;
+	/** Decision 435 (life.cover_peek): the peeks begun, and their largest share. */
+	int32 CoverPeeks = 0;
+	double CoverPeekMax = 0.0;
 	/** Audit 10 (life.lie_rest): the rest poses taken, and the last one's way of lying ("back": the only one built) and whether mirrored. */
 	int32 LieRests = 0;
 	FString LieRestWay;
@@ -1413,6 +1416,12 @@ private:
 	/** Audit 10 (life.cover_tire): since when the body has covered itself without a break (-1: it does not), and how tired the cover is, 0 to 1. */
 	double CoverSinceS = -1.0;
 	double CoverTireNow = 0.0;
+	/** Decision 435 (life.cover_peek): when the next peek is due and when the one under way ends (-1: none), its share now, its side (0 the body's left, 1 its right), the draws made. */
+	double CoverPeekDueS = -1.0;
+	double CoverPeekUntilS = -1.0;
+	double CoverPeekShare = 0.0;
+	int32 CoverPeekSide = 0;
+	int32 CoverPeekDraws = 0;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
 	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'; whether the first
