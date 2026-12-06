@@ -13492,6 +13492,22 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   of decision 406 as first measured (their direction holds, their figures did not reproduce with its boxes; decision 411
   measured the chin again in the texture's space), and the mesh smoothing dropped within decision 410, whose spec was not
   kept.
+- **The profile read by fresh eyes** (6 December 2026, read at 04:30; nothing changed). The night's readers had seen the
+  front, the three quarters and the view from above; one more, who knew nothing of the work, was given the profile's sheets
+  (`h6_profile.py`: the photo and the head with their outlines over a centimetre grid) of the head at 22:00 and now, hair and
+  brows aside. Its verdict on the night: slightly nearer the photo (the knots under the jaw gone, the ear less red, the
+  outline the same), the chin and the lower face darker than the photo's. Its list, most visible first, none acted on: the
+  upper lid (hooded and the eye nearly shut on the photo; the lids' shape, put to the owner); the skin's colour (the photo
+  pale and pink, the head tanned and more saturated: the profile photo is small and lit hard, the front photos decision 404
+  was measured on are not pale; the three photos that are not from the front read paler than the two that are, which is for
+  the owner to weigh with decisions 404 and 406); under the chin (a soft full curve up to 6 mm lower on the photo, whose chin
+  is tucked onto the collar); the lips and the chin's front (1.5 to 2.5 mm, within what the outlines' match was called); the
+  ear's lobe (rounded with a free lower edge on the photo, pointed and grown onto the cheek on the head: the ears' shape,
+  decisions 281 and 282); the neck's fine hatching where the photo, blurred, shows broad folds. What it named as the picture's
+  own faults, looked at on enlarged films of five states of the night: pale streaks from the eye's outer corner down the
+  cheekbone (the crow's feet's relief catching the lamp; there at 22:00 as now) and a dark pit under the ear's lobe where it
+  joins the cheek (the same) are the delivery's and were left; the pale streak it saw under the mouth's corner is the chin's
+  side catching the lamp, there in every state since the corner's line was taken out (decision 410), and no edge of a tint.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
