@@ -13859,6 +13859,28 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   `r4_pull_walk`; 75 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
   `Saved\Films\likeness_l2\keep\hair_states.jpg` and `hair_photos.jpg` (the first two trials), `tuft_states.jpg` and
   `tuft_photos.jpg` (the tufts, close), `hair425_states.jpg` and `hair425_photos.jpg` (before and after).
+- **The left upper lid's fold lower** (6 December 2026, closed at 19:44; decision 426; read: assets, the MetaHuman, maps and
+  lighting). The owner asked whether the fold over the left lid is not too high. **Measured:** a script in the scratch folder
+  reads, for seven columns from 1.5 iris radii inward of the pupil to 1.5 outward, every dark dip of the skin's lightness
+  above the lid, in iris radii over the iris's centre, on the close film and on the two front photos. The left eye: ours 1.22,
+  1.38, 1.44, 1.46, 1.40, 1.24, 1.06 from the inner side to the outer; the front photo p1 0.84, 0.84, 0.94, 1.12, 1.08, 0.98,
+  0.82, with the shade under the brow as a second line at 1.6 to 1.7; the front photo p5 has no line of its own over the left
+  lid, only that shade at 1.52 to 1.58. The right eye: ours 0.86 to 1.02, the photos 0.84 to 1.0. Decision 295 had read the
+  left line's heights (0.495 of the eye's width over the pupil for the right's 0.385) from the photo where only the shade
+  under the brow shows; with the wide band of that decision the gap was filled, and the thin line of decision 424 showed it.
+  **Done:** each point of the left `line` in `Specs/face/skin_detail.json` moved down the skin, its place across kept, by a
+  drop by how far outward of the pupil it is (0.30 at 2 radii inward, 0.40, 0.45, 0.45, 0.36 over the pupil, 0.32, 0.26, 0.22,
+  0.12 at 2 radii outward, none at the outer end); the lids' probe's open face gives, in the triangle under the point, how a
+  step in the texture moves the point in space. On the film after the build: 0.86, 0.98, 1.02, 1.08, 1.04, 0.94, 0.80. The
+  owner said yes on the sheets. **Held to what is taken:** the textures from the tree's spec equal the trial's to the last
+  value (10712 texels of the colour, 42575 of the relief map against decision 424's); the shape is the same wrap, the lids'
+  probe gives decision 423's figures in all seven states with the corrective of decision 420, the edges against the iris
+  within 0.02 of an iris radius; F3's maps cancel the new line as the lid comes down (colour and relief 1.00), and the left
+  eye's film in seven states (`Tools\face-film.ps1` with every state) shows none on a lid that comes down; with the brows up
+  the line goes up with the skin as before. The right eye's line is as it was. Checks: `Tools\frame-budget.ps1` far 7.28, near
+  7.84, the session 6.93 ms; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the session's
+  self-test 15 of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\foldL_photos.jpg` (each eye on the two front photos,
+  before, after) and `foldL_states.jpg`.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
