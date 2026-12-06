@@ -13911,6 +13911,37 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   `r4_pull_walk`; 75 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
   `Saved\Films\likeness_l2\keep\forehead_photos.jpg` (the levels on the photo and the film), `forehead_trials.jpg` (the two
   photos, before, the two trials, close views) and `forehead_states.jpg` (six views before and after, no photo).
+- **The look, step 1: the lids follow the eye** (6 December 2026, closed at 21:00; decision 428; read: assets, the MetaHuman,
+  maps and lighting; the session, recordings and the headset). The owner: the photos' look is more direct and stern; what
+  differs and what is to be done. **Measured** (tools under the likeness tools' `look`; `lids_at_iris.py` of decision 416, one
+  rule for a photo and a film: where the lids' edges cross the iris, in its radii over its centre, the iris's bottom -1): the
+  two front photos' upper edge +0.38 to +0.46, lower -0.98 to -1.04. The standing body from the first photo's camera, a viewer
+  event where the camera stands so that the gaze is on it: eyes at rest (`face.gaze=0`) +0.19 to +0.22 and -1.09 to -1.10;
+  eyes on the camera +0.11 and -1.12 to -1.21. By the face's probe the pupils' axes are 1.1 and 1.3 degrees up at rest and 6.3
+  and 6.4 on the camera (the way to it is 6.46): the eye goes 5.2 degrees and the upper lid 45% of the way with it. The
+  photos' camera stands 7 degrees over the face and the person looks into it, so his eyes are turned up as far; every earlier
+  sheet of the head was filmed with the eyes at rest, and decision 416 fitted the lids against the photos there (its figure
+  for the photos' upper edge, +0.28, was the dark line under the lid read by eye, not this rule). Other differences, not yet
+  touched: the brows (the darkest place against the forehead 0.20 to 0.43 on the photos, 0.44 to 0.56 on the head; the height
+  agrees), no dark line of lashes along the upper edge, a thick wet rim of the lower lid, a lighter iris without a dark ring.
+  **Trials with the rig's raw controls** (a scenario's `face_controls`, the eyes on the camera, each control alone and then
+  together): the upper lid up at 1 alone gives +0.35 and +0.23; widened 1 alone +0.38 and +0.25; the lower lid up 0.3 raises
+  it 0.09; the brows down 0.25 with them takes 0.13 to 0.17 off the upper lid again, so the stern look cannot come from the
+  brows' skin. Upper 1, widened 0.5 (right eye) and 1 (left), lower 0.4 and 0.5: +0.46 and +0.39, -1.05 and -0.99. **Built:**
+  `FSandboxFaceLife::LidFollow` and the component's `FollowWithLids`, after the gaze and before the pupils' aim: the turn up
+  of each eye over where the pose's own keys have it, over `face.lid_follow_deg`, times the values at that turn, added to the
+  three controls; times what a blink has left open, so shut lids meet as before; times one less the eye's raised brow, because
+  with `brows_high` on a viewer the first build stared and a sliver of the left lid turned over. **After**, at the photo's
+  camera: +0.45 and +0.38, -1.04 and -0.98. States filmed with the value at 0 and at 1 (the sheet `look_follow_states.jpg`): a
+  viewer under the eyes, shut lids and `brows_high` unchanged; a viewer level with the eyes, a half blink (half the follow),
+  `stern`, `scowl`, `sharp_speech` (0.4 of it) and `soft_smile` opened a little; a viewer 12.6 degrees up: the right eye's
+  pupil whole, the left eye's still cut at its top, its widening is used up at 5 degrees. **Not reached:** that left lid (0.07
+  of a radius under the right at the photo's camera; a raise of its edge in the shape would touch decision 416), and the flat
+  upper edge. With `face.gaze` and `face.darts` at 0 nothing follows: the lids' and the photos' tools are as they were (the
+  rest film equals the one before to 0.06 of 255 in the mean). Checks: 76 unit tests (the follow's arithmetic the 76th); the
+  whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; the session's self-test 15 of 15. Sheets, on this disk:
+  `Saved\Films\likeness_l2\keep\look_trials.jpg` (the photos, the head at rest and on the camera, two trials),
+  `look_follow.jpg` (the same with the build) and `look_follow_states.jpg` (eleven states before and after, no photo).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

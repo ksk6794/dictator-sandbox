@@ -284,6 +284,15 @@ private:
 	void LookWithEyes(double TimeS, TArray<float>& Values);
 	/** Decision 418: each eye turned up by the share of what its pupil points below its joint's look, whatever aimed the eye. */
 	void RaisePupils(TArray<float>& Values);
+	/** How far the look's controls in Values have an eye turned up (down: negative), deg. */
+	double EyePitchDeg(const TArray<float>& Values, int32 Eye) const;
+	/**
+	 * Decision 428: the lids of each eye follow it as far as it is turned up over RestPitchDeg, where the pose's own keys have
+	 * it: added to the upper lid's raise, the widening and the lower lid's raise in Values. Nothing with face.lid_follow at 0,
+	 * nothing of it on a lid a blink brings down, and less by as much as the eye's brow is raised (a raised brow has lifted
+	 * the skin over the lid already: with both the eye stares).
+	 */
+	void FollowWithLids(TArray<float>& Values, const double RestPitchDeg[2]);
 	/** Each eyeball's pupil against its joint's look, read from the face mesh in its reference pose; once. */
 	void MeasurePupils();
 	/** F12: what the body told since the last pose, as asks of the layers. */
@@ -358,6 +367,10 @@ private:
 	int32 BlinkControls[2] = {INDEX_NONE, INDEX_NONE};
 	/** The look's raw controls per eye (the left, the right): up, down, to the person's left, to the right. */
 	int32 LookControls[2][4] = {{INDEX_NONE, INDEX_NONE, INDEX_NONE, INDEX_NONE}, {INDEX_NONE, INDEX_NONE, INDEX_NONE, INDEX_NONE}};
+	/** The lids' raw controls per eye (the left, the right) that follow the eye: the upper lid up, the eye widened, the lower lid up. */
+	int32 LidControls[2][3] = {{INDEX_NONE, INDEX_NONE, INDEX_NONE}, {INDEX_NONE, INDEX_NONE, INDEX_NONE}};
+	/** The raw controls per eye (the left, the right) that raise its brow, the inner end and the outer: the follow gives way to them. */
+	int32 BrowRaiseControls[2][2] = {{INDEX_NONE, INDEX_NONE}, {INDEX_NONE, INDEX_NONE}};
 	/**
 	 * Per eye: its bone; the nearest bone above it that the body has (both by the face's index); and the eye's frame at a look
 	 * straight ahead relative to that bone, the rig's neutral pose down the chain: its z the look, its x the person's left, its

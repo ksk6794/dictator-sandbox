@@ -26,6 +26,15 @@ struct FSandboxFaceLifeTuning
 	double GazeViewerCm = 0.0;
 	/** The share by which each eye is turned up by what its pupil points below its joint's look (the component measures it). */
 	double PupilAim = 0.0;
+	/**
+	 * Decision 428, the lids follow an eye turned up over its rest: the share, the turn (deg) at which the values after it are
+	 * reached, and at that turn the upper lid's raise (both eyes), the widening and the lower lid's raise (the left eye, the right).
+	 */
+	double LidFollow = 0.0;
+	double LidFollowDeg = 0.0;
+	double LidFollowUpper = 0.0;
+	double LidFollowWiden[2] = {0.0, 0.0};
+	double LidFollowLower[2] = {0.0, 0.0};
 	/** The eyes' small moves: their share, the pause between two (drawn between these, s) and how far to a side one goes (deg). */
 	double Darts = 0.0;
 	double DartMinS = 0.0;
@@ -42,6 +51,14 @@ struct FSandboxEyeLook
 	double YawDeg = 0.0;
 	double PitchDeg = 0.0;
 	double VergeDeg = 0.0;
+};
+
+/** What an eye's lids add to the rig's raw controls as they follow the eye (decision 428), each 0 to 1. */
+struct FSandboxLidFollow
+{
+	double Upper = 0.0;
+	double Widen = 0.0;
+	double Lower = 0.0;
 };
 
 /**
@@ -69,6 +86,15 @@ public:
 	 * when there are too few points or they lie on no sphere.
 	 */
 	static bool PupilDownDeg(TConstArrayView<FVector> Eyeball, TConstArrayView<FVector> RoundPupil, double& OutDownDeg);
+
+	/**
+	 * Decision 428: what the lids of an eye (0 the left, 1 the right) add as the eye is turned up over its rest by UpDeg: in
+	 * proportion to the turn, the tuning's values at its LidFollowDeg and more of them past it, each within 0 to 1; nothing at
+	 * the rest or under it; and only the share Open of it (1 an open eye under a brow at rest, 0 one a blink has shut or
+	 * whose brow is raised all the way), so that a lid that comes down is not held up and one a brow has lifted is not
+	 * lifted twice.
+	 */
+	static FSandboxLidFollow LidFollow(const FSandboxFaceLifeTuning& Tuning, int32 Eye, double UpDeg, double Open);
 
 	/** Whether the eyes do anything by themselves: without, LookAt is not to be asked and no look control is touched. */
 	bool HasEyes() const { return Tuning.Gaze > 0.0 || Tuning.Darts > 0.0; }

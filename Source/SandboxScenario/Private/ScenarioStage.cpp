@@ -182,6 +182,13 @@ namespace
 		OutLife.GazeMaxPitchDeg = Tuning.Face.GazeMaxPitchDeg;
 		OutLife.GazeViewerCm = Tuning.Face.GazeViewerCm;
 		OutLife.PupilAim = Tuning.Face.PupilAim;
+		OutLife.LidFollow = Tuning.Face.LidFollow;
+		OutLife.LidFollowDeg = Tuning.Face.LidFollowDeg;
+		OutLife.LidFollowUpper = Tuning.Face.LidFollowUpper;
+		OutLife.LidFollowWiden[0] = Tuning.Face.LidFollowWidenL;
+		OutLife.LidFollowWiden[1] = Tuning.Face.LidFollowWidenR;
+		OutLife.LidFollowLower[0] = Tuning.Face.LidFollowLowerL;
+		OutLife.LidFollowLower[1] = Tuning.Face.LidFollowLowerR;
 		OutLife.Darts = Tuning.Face.Darts;
 		OutLife.DartMinS = Tuning.Face.DartMinS;
 		OutLife.DartMaxS = Tuning.Face.DartMaxS;

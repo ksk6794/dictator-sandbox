@@ -87,6 +87,20 @@ double FSandboxFaceLife::NextStart(double EndS)
 	return EndS + FMath::Lerp(Tuning.BlinkMinS, FMath::Max(Tuning.BlinkMinS, Tuning.BlinkMaxS), Share);
 }
 
+FSandboxLidFollow FSandboxFaceLife::LidFollow(const FSandboxFaceLifeTuning& Tuning, int32 Eye, double UpDeg, double Open)
+{
+	FSandboxLidFollow Follow;
+	if (Tuning.LidFollow <= 0.0 || Tuning.LidFollowDeg <= 0.0 || UpDeg <= 0.0 || Eye < 0 || Eye > 1)
+	{
+		return Follow;
+	}
+	const double Share = Tuning.LidFollow * FMath::Clamp(Open, 0.0, 1.0) * UpDeg / Tuning.LidFollowDeg;
+	Follow.Upper = FMath::Clamp(Share * Tuning.LidFollowUpper, 0.0, 1.0);
+	Follow.Widen = FMath::Clamp(Share * Tuning.LidFollowWiden[Eye], 0.0, 1.0);
+	Follow.Lower = FMath::Clamp(Share * Tuning.LidFollowLower[Eye], 0.0, 1.0);
+	return Follow;
+}
+
 bool FSandboxFaceLife::PupilDownDeg(TConstArrayView<FVector> Eyeball, TConstArrayView<FVector> RoundPupil, double& OutDownDeg)
 {
 	// Fixed: a sphere has four unknowns and a ring needs points all round it; fewer is no eyeball.

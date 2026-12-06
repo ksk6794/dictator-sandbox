@@ -177,6 +177,21 @@ struct FSandboxFaceTuning
 	 * aimed by their joints look under the thing. Measured on the face mesh; it holds at rest too. 0: the joints are aimed.
 	 */
 	double PupilAim = 0.0;
+	/**
+	 * The lids follow an eye that is turned up over its rest (decision 428): the share; the turn, deg, at which the values
+	 * after it are reached (more turn, more of them, each within the control's 0 to 1); and at that turn the rig's raw
+	 * controls: the upper lid up (both eyes), the eye widened and the lower lid up, each for the left eye and the right.
+	 * As built the rig's lids went about 45% of the way with the eye, and an eye on a viewer's face had half its pupil covered.
+	 * Nothing while the eye is at its rest or under it, nothing of it on a lid a blink has shut, and less by as much as the
+	 * eye's brow is raised.
+	 */
+	double LidFollow = 0.0;
+	double LidFollowDeg = 0.0;
+	double LidFollowUpper = 0.0;
+	double LidFollowWidenL = 0.0;
+	double LidFollowWidenR = 0.0;
+	double LidFollowLowerL = 0.0;
+	double LidFollowLowerR = 0.0;
 	double Darts = 0.0;
 	double DartMinS = 0.0;
 	double DartMaxS = 0.0;

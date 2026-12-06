@@ -238,6 +238,28 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 			TEXT("CTRL_expressions_eyeLookRightL")},
 		{TEXT("CTRL_expressions_eyeLookUpR"), TEXT("CTRL_expressions_eyeLookDownR"), TEXT("CTRL_expressions_eyeLookLeftR"),
 			TEXT("CTRL_expressions_eyeLookRightR")}};
+	const TCHAR* const LidNames[2][3] = {
+		{TEXT("CTRL_expressions_eyeUpperLidUpL"), TEXT("CTRL_expressions_eyeWidenL"), TEXT("CTRL_expressions_eyeLowerLidUpL")},
+		{TEXT("CTRL_expressions_eyeUpperLidUpR"), TEXT("CTRL_expressions_eyeWidenR"), TEXT("CTRL_expressions_eyeLowerLidUpR")}};
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		for (int32 Way = 0; Way < 3; ++Way)
+		{
+			const int32* Index = ControlIndex.Find(LidNames[Eye][Way]);
+			LidControls[Eye][Way] = Index ? *Index : INDEX_NONE;
+		}
+	}
+	const TCHAR* const BrowRaiseNames[2][2] = {
+		{TEXT("CTRL_expressions_browRaiseInL"), TEXT("CTRL_expressions_browRaiseOuterL")},
+		{TEXT("CTRL_expressions_browRaiseInR"), TEXT("CTRL_expressions_browRaiseOuterR")}};
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		for (int32 Way = 0; Way < 2; ++Way)
+		{
+			const int32* Index = ControlIndex.Find(BrowRaiseNames[Eye][Way]);
+			BrowRaiseControls[Eye][Way] = Index ? *Index : INDEX_NONE;
+		}
+	}
 	const TCHAR* const EyeNames[2] = {TEXT("FACIAL_L_Eye"), TEXT("FACIAL_R_Eye")};
 	const TArrayView<const float> NeutralJoints = Rig->RigLogic->GetNeutralJointValues();
 	bEyesFound = true;
@@ -445,6 +467,8 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	}
 	TArray<float> Values;
 	ControlsAt(TimeS, Values);
+	// Where the pose's own keys have each eye, before a layer or the gaze turns it: what the lids' follow counts from.
+	const double RestPitchDeg[2] = {EyePitchDeg(Values, 0), EyePitchDeg(Values, 1)};
 	ReactToBody(TimeS);
 	// (F14: the flush the layers ask for rides them as one value after the rig's controls.)
 	Values.Add(0.0f);
@@ -464,6 +488,7 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 		}
 	}
 	LookWithEyes(TimeS, Values);
+	FollowWithLids(Values, RestPitchDeg);
 	RaisePupils(Values);
 	PosedTimeS = TimeS;
 	TArrayView<float> Raw = Instance->GetRawControlValues();
@@ -750,6 +775,44 @@ void USandboxFaceRigComponent::LookWithEyes(double TimeS, TArray<float>& Values)
 		Set(LookControls[Eye][1], Look.PitchDeg < 0.0 ? -Look.PitchDeg / EyeDownDeg : 0.0);
 		Set(LookControls[Eye][2], YawDeg > 0.0 ? YawDeg / LeftDeg : 0.0);
 		Set(LookControls[Eye][3], YawDeg < 0.0 ? -YawDeg / RightDeg : 0.0);
+	}
+}
+
+double USandboxFaceRigComponent::EyePitchDeg(const TArray<float>& Values, int32 Eye) const
+{
+	const int32 Up = LookControls[Eye][0];
+	const int32 Down = LookControls[Eye][1];
+	return (Values.IsValidIndex(Up) ? Values[Up] * EyeUpDeg : 0.0) - (Values.IsValidIndex(Down) ? Values[Down] * EyeDownDeg : 0.0);
+}
+
+void USandboxFaceRigComponent::FollowWithLids(TArray<float>& Values, const double RestPitchDeg[2])
+{
+	if (Life.GetTuning().LidFollow <= 0.0 || !bEyesFound)
+	{
+		return;
+	}
+	for (int32 Eye = 0; Eye < 2; ++Eye)
+	{
+		// A lid a blink (the face's own, pain's, a key's) brings down is not held up: the follow goes by what is left open.
+		double Open = Values.IsValidIndex(BlinkControls[Eye]) ? 1.0 - Values[BlinkControls[Eye]] : 1.0;
+		// A raised brow has lifted the skin that lies on the lid: the lid is as far up as the follow would bring it, and with
+		// both the eye stares (the expression after the photo with the brows up, filmed with the eyes on a viewer).
+		double BrowRaise = 0.0;
+		for (const int32 Control : BrowRaiseControls[Eye])
+		{
+			BrowRaise = FMath::Max(BrowRaise, Values.IsValidIndex(Control) ? static_cast<double>(Values[Control]) : 0.0);
+		}
+		Open *= 1.0 - FMath::Clamp(BrowRaise, 0.0, 1.0);
+		const FSandboxLidFollow Follow = FSandboxFaceLife::LidFollow(Life.GetTuning(), Eye, EyePitchDeg(Values, Eye) - RestPitchDeg[Eye], Open);
+		const double Add[3] = {Follow.Upper, Follow.Widen, Follow.Lower};
+		for (int32 Way = 0; Way < 3; ++Way)
+		{
+			const int32 Control = LidControls[Eye][Way];
+			if (Values.IsValidIndex(Control))
+			{
+				Values[Control] = static_cast<float>(FMath::Clamp(Values[Control] + Add[Way], 0.0, 1.0));
+			}
+		}
 	}
 }
 

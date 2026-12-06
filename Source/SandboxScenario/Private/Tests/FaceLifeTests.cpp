@@ -134,6 +134,40 @@ bool FSandboxFacePupilTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFaceLifeLidFollowTest, "DictatorSandbox.Scenario.Face.LifeLidFollow", FaceLifeTestFlags)
+
+bool FSandboxFaceLifeLidFollowTest::RunTest(const FString& Parameters)
+{
+	FSandboxFaceLifeTuning Tuning;
+	Tuning.LidFollow = 1.0;
+	Tuning.LidFollowDeg = 5.0;
+	Tuning.LidFollowUpper = 0.8;
+	Tuning.LidFollowWiden[0] = 1.0;
+	Tuning.LidFollowWiden[1] = 0.5;
+	Tuning.LidFollowLower[0] = 0.5;
+	Tuning.LidFollowLower[1] = 0.4;
+	const FSandboxLidFollow Rest = FSandboxFaceLife::LidFollow(Tuning, 0, 0.0, 1.0);
+	TestTrue(TEXT("an eye at its rest moves no lid"), Rest.Upper == 0.0 && Rest.Widen == 0.0 && Rest.Lower == 0.0);
+	const FSandboxLidFollow Under = FSandboxFaceLife::LidFollow(Tuning, 1, -8.0, 1.0);
+	TestTrue(TEXT("an eye turned down moves no lid"), Under.Upper == 0.0 && Under.Widen == 0.0 && Under.Lower == 0.0);
+	const FSandboxLidFollow Left = FSandboxFaceLife::LidFollow(Tuning, 0, 5.0, 1.0);
+	const FSandboxLidFollow Right = FSandboxFaceLife::LidFollow(Tuning, 1, 5.0, 1.0);
+	TestTrue(TEXT("at the tuning's turn the left eye's lids have its values"), FMath::IsNearlyEqual(Left.Upper, 0.8) && FMath::IsNearlyEqual(Left.Widen, 1.0) && FMath::IsNearlyEqual(Left.Lower, 0.5));
+	TestTrue(TEXT("and the right eye's its own"), FMath::IsNearlyEqual(Right.Upper, 0.8) && FMath::IsNearlyEqual(Right.Widen, 0.5) && FMath::IsNearlyEqual(Right.Lower, 0.4));
+	const FSandboxLidFollow Half = FSandboxFaceLife::LidFollow(Tuning, 1, 2.5, 1.0);
+	TestTrue(TEXT("half the turn is half of them"), FMath::IsNearlyEqual(Half.Upper, 0.4) && FMath::IsNearlyEqual(Half.Widen, 0.25) && FMath::IsNearlyEqual(Half.Lower, 0.2));
+	const FSandboxLidFollow Far = FSandboxFaceLife::LidFollow(Tuning, 1, 15.0, 1.0);
+	TestTrue(TEXT("past the turn there is more, each within the control's range"), Far.Upper == 1.0 && Far.Widen == 1.0 && Far.Lower == 1.0);
+	const FSandboxLidFollow Shut = FSandboxFaceLife::LidFollow(Tuning, 0, 5.0, 0.0);
+	TestTrue(TEXT("a lid a blink has shut is not held up"), Shut.Upper == 0.0 && Shut.Widen == 0.0 && Shut.Lower == 0.0);
+	const FSandboxLidFollow Closing = FSandboxFaceLife::LidFollow(Tuning, 0, 5.0, 0.25);
+	TestTrue(TEXT("and one a quarter open follows by a quarter"), FMath::IsNearlyEqual(Closing.Widen, 0.25));
+	Tuning.LidFollow = 0.0;
+	const FSandboxLidFollow Off = FSandboxFaceLife::LidFollow(Tuning, 0, 5.0, 1.0);
+	TestTrue(TEXT("at 0 nothing follows"), Off.Upper == 0.0 && Off.Widen == 0.0 && Off.Lower == 0.0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFaceLifeLooksTest, "DictatorSandbox.Scenario.Face.LifeLooks", FaceLifeTestFlags)
 
 bool FSandboxFaceLifeLooksTest::RunTest(const FString& Parameters)

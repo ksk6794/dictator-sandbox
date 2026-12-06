@@ -519,6 +519,13 @@ namespace
 		Visitor(FString(TEXT("face.gaze_max_pitch_deg")), Tuning.Face.GazeMaxPitchDeg);
 		Visitor(FString(TEXT("face.gaze_viewer_cm")), Tuning.Face.GazeViewerCm);
 		Visitor(FString(TEXT("face.pupil_aim")), Tuning.Face.PupilAim);
+		Visitor(FString(TEXT("face.lid_follow")), Tuning.Face.LidFollow);
+		Visitor(FString(TEXT("face.lid_follow_deg")), Tuning.Face.LidFollowDeg);
+		Visitor(FString(TEXT("face.lid_follow_upper")), Tuning.Face.LidFollowUpper);
+		Visitor(FString(TEXT("face.lid_follow_widen_l")), Tuning.Face.LidFollowWidenL);
+		Visitor(FString(TEXT("face.lid_follow_widen_r")), Tuning.Face.LidFollowWidenR);
+		Visitor(FString(TEXT("face.lid_follow_lower_l")), Tuning.Face.LidFollowLowerL);
+		Visitor(FString(TEXT("face.lid_follow_lower_r")), Tuning.Face.LidFollowLowerR);
 		Visitor(FString(TEXT("face.darts")), Tuning.Face.Darts);
 		Visitor(FString(TEXT("face.dart_min_s")), Tuning.Face.DartMinS);
 		Visitor(FString(TEXT("face.dart_max_s")), Tuning.Face.DartMaxS);
@@ -2053,6 +2060,13 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Face.GazeMaxPitchDeg, 28.0, TEXT("face"), TEXT("gaze_max_pitch_deg"), OutError) ||
 		!CheckRange(Face.GazeViewerCm, 2000.0, TEXT("face"), TEXT("gaze_viewer_cm"), OutError) ||
 		!CheckRange(Face.PupilAim, 1.0, TEXT("face"), TEXT("pupil_aim"), OutError) ||
+		!CheckRange(Face.LidFollow, 1.0, TEXT("face"), TEXT("lid_follow"), OutError) ||
+		!CheckRange(Face.LidFollowDeg, 30.0, TEXT("face"), TEXT("lid_follow_deg"), OutError) ||
+		!CheckRange(Face.LidFollowUpper, 1.0, TEXT("face"), TEXT("lid_follow_upper"), OutError) ||
+		!CheckRange(Face.LidFollowWidenL, 1.0, TEXT("face"), TEXT("lid_follow_widen_l"), OutError) ||
+		!CheckRange(Face.LidFollowWidenR, 1.0, TEXT("face"), TEXT("lid_follow_widen_r"), OutError) ||
+		!CheckRange(Face.LidFollowLowerL, 1.0, TEXT("face"), TEXT("lid_follow_lower_l"), OutError) ||
+		!CheckRange(Face.LidFollowLowerR, 1.0, TEXT("face"), TEXT("lid_follow_lower_r"), OutError) ||
 		!CheckRange(Face.Darts, 1.0, TEXT("face"), TEXT("darts"), OutError) ||
 		!CheckRange(Face.DartMinS, 60.0, TEXT("face"), TEXT("dart_min_s"), OutError) ||
 		!CheckRange(Face.DartMaxS, 60.0, TEXT("face"), TEXT("dart_max_s"), OutError) ||
