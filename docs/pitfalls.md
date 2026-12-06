@@ -1401,6 +1401,28 @@ into `CLAUDE.md` instead.
   apply, which still said "made again" (the review of 4 December). The call now forces the notice
   (`unreal.PropertyAccessChangeNotifyMode.ALWAYS`). A TGA keeps a mask in the alpha as it is; a PNG's importer may fill the
   colour where the alpha is 0.
+- **A measure made to justify a change has to be shown to lie on the thing it measures, before the change is built.** (6
+  December 2026.) A fresh reader named the fold beside the nose sharper after the cheeks were filled; a measure of the
+  fold's depth was written in minutes (a chord along x at five heights), a gentler swell chosen by it, built, checked
+  and committed with "the fold's depth is the old head's". An audit that re-derived the figures found the chord lay on
+  the hollow of the mouth's corner, not on the fold, and that the figure quoted was the one height that suited: along
+  the fold's own line the second swell deepens it no less than the first. Draw where a new measure samples (marks on a
+  picture, the line on the mesh) and look at it; print every height, not the best one. On the films the fold's line read
+  no darker after either swell: what a reader calls sharper is not always in the picture's lightness either.
+- **A place of the face filled beside features that stay deepens the fold between them.** (6 December 2026.) A `swell`
+  of `Tools\python\head_local.py` that makes the front of the cheek 0.3 cm fuller, with the lips and the nose untouched,
+  made the fold from the nose's wing to the mouth's corner 0.02 to 0.1 cm deeper wherever the swell's edge was put
+  (seven trials): moved inward it carries the fold forward and reaches the nose's wing and the mouth's corner, moved
+  outward it leaves the fold's bottom and raises its wall. Measure the nearest fold along its own line (the front skin
+  as a height field, the deepest point under a chord across the fold) with the outline the swell was made for, and say
+  the cost in the decision.
+- **A colour made even over a strip also takes the skin's grain out of it.** (6 December 2026.) A `tints` band of
+  `Tools\python\head_detail.py` that made a dark line even and kept only what is finer than 2 texels (`even_finer_tx`)
+  left a strip smoother than the skin beside it, its grain of 2 to 6 texels 0.86 of the skin's: a reviewer saw it, the
+  film's sheet did not. With 4 texels kept the line is as even and the grain stays. And a place's colour is compared
+  with a photo only where both are lit, against two places the change does not touch: a box in the shade under the lower
+  lip read the photos' chin redder than it is, and a decision followed it (`Saved\Tools\likeness\h6_place.py` reads
+  boxes in the texture's own space).
 
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
