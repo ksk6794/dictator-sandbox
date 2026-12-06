@@ -13963,6 +13963,33 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   `r4_pull_walk`; 76 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
   `Saved\Films\likeness_l2\keep\brow_trials.jpg` (the photos, before, the two trials, four views) and `brow_expressions.jpg`
   (four states before and after, no photo).
+- **The look, steps 3 and 4 tried, and the skin round the eyes** (6 December 2026, closed at 21:59; decision 430; read:
+  assets, the MetaHuman, maps and lighting). **Step 3, the brows drawn together at rest,** tried with the rig's raw controls
+  through a scenario's `face_controls`, the eyes on the photo's camera: `browLateral` 0.3 and 0.5 move the brows' heads under
+  a millimetre, no furrow comes between the brows, and the upper lid comes down 0.02 to 0.04 of the iris's radius; with
+  `browDown` 0.1 and 0.15 as well, 0.06 to 0.13. Not offered. **Step 4, the upper lashes,** tried on the built lash materials
+  by the head tool's lashes step, no build: opacity 0.85, and 1 with melanin 0.5 and redness 0.05. The lower lashes darken,
+  which the photos do not show; the upper lashes lie under the lid's hood from the front and its edge hardly changes: decision
+  310's note holds. Not offered; the materials put back. **Measured in their place** (`lid_zone.py` of the likeness tools'
+  `look`: a zone's colour over the forehead's, the pictures laid by the pupils, both sides together; lightness): the upper
+  lid's skin over the iris, photos 0.51 and 0.48, the head 0.54; the socket beside the nose's root 0.41 and 0.41 for 0.50;
+  under the brow's outer half 0.59 and 0.57 for 0.68. Also seen, not measured: two upright furrows between the brows on both
+  photos, none on the head. The owner chose the skin. **Tints:** the zones' corners given in the pupils' frame of the film and
+  carried into the texture through the film's map of texture places (`uv_film.py` with a face probe of the film's own
+  scenario; the probe of `face_lids` stands elsewhere and maps nonsense), by `eye_tint.py`: a band under each brow down to the
+  lid's crease and the socket beside the nose's root. A gain is on the linear colour, so a ratio of the pictures' values is
+  taken to the power 2.2 (the first bake, without it, moved the skin 4% where 13% was asked). Two trials, each a bake and a
+  build of the face with everything put back (`skin_look_variants.ps1`, 330 s each): half the way, 0.51, 0.46 and 0.65 in the
+  three zones; the whole, 0.48, 0.42 and 0.62. **Done, the owner's choice: the whole.** The tree's bake equals the trial's to
+  the byte; the films of the face from the tree's build differ from the trial's by 0.02 to 0.07 of 255 in the mean. The lids
+  at the photo's camera as before: +0.45 and +0.38, -1.04 and -0.98. **Not reached:** under the brow's outer half, 0.62 for
+  the photos' 0.57 to 0.59. **Other states,** before and after: a viewer at the photo's camera, level, high and low, half shut
+  and shut eyes, `stern`, `scowl`, `brows_high`, `sharp_speech`, `soft_smile`: no edge of the band in any; on shut lids the
+  band lies over the crease as a shade. Checks: `Tools\frame-budget.ps1` far 7.28, near 7.85, the session 6.93 ms (7.29, 7.87,
+  6.94 before), the card's memory 4.99 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 76 unit tests;
+  the session's self-test 15 of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\look_steps34.jpg` (the photos and the
+  trials of steps 3 and 4), `eye_tint_trials.jpg` (the photos, before, the two trials, four views) and `eye_tint_states.jpg`
+  (eleven states before and after, no photo).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
