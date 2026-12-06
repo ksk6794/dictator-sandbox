@@ -13809,6 +13809,27 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the session's self-test 15 of 15. Sheets, on this disk:
   `Saved\Films\likeness_l2\keep\crease_states.jpg` (before the repairs, decision 422, now, from eight views) and
   `crease_photos.jpg` (each eye beside the two front photos).
+- **The fold over the upper lids as a thin line** (6 December 2026, closed at 19:04; decision 424; read: assets, the
+  MetaHuman, maps and lighting). The owner, on a picture of the whole head: the folds over the lids look drawn with a make-up
+  pencil and are too wide, the photos' are thinner. **What it was:** the line of decision 295 in the colour texture, a brown
+  Gaussian of 7.5 texels (0.085 mm a texel at the lid: 1.5 mm wide at half its depth) with a shade of 0.25 over 25 texels
+  under it and a groove of 7 texels with a roll of 5 in the relief. On the two front photos the fold's line is 0.5 to 0.9 mm
+  wide and has no band under it. Decision 295 drew it on a flat lid; since decision 415 the shape has a hood that shades the
+  lid itself, and the drawn band lay over that shade. **Two trials**, each a bake into a scratch folder, a build and films:
+  variant 1, the line 3 texels (0.6 mm), no shade under it, `shade` 0.9, `shade_rgb` 0.85, 1.0, 1.15, the relief 3 deep with a
+  roll of 3, the ends faded over 0.3 of the length; variant 2, the same with two fine lines 11 and 21 texels above it, as the
+  photos' skin has. The owner took variant 1. **In the tree:** the two entries of `folds` in `Specs/face/skin_detail.json`;
+  the textures made from it equal the trial's to the last value; 50418 texels of the face's colour and 69568 of its relief map
+  differ from decision 423's, none of the body's. **Held to what is taken:** the shape is decision 423's (the same wrap), the
+  lids' probe gives its figures in all seven states with the corrective of decision 420; the edges against the iris on the
+  close film within 0.02 of an iris radius (the edge finder reads the skin's colour at the inner corner); F3's maps are made
+  from the new line (`Tools\face-fold.ps1`: the colour cancelled 1.00 along both lines, the relief 0.73 at least on the left,
+  1.00 on the right), and the lids' film (`Tools\face-film.ps1`, the left eye, the right eye and the face at open, blink 0.5,
+  0.75 and shut) shows no drawn line on a shut lid. **What stays:** the fold's line is still drawn, thin, and with the brows
+  up it goes up with the skin as before. Checks: `Tools\frame-budget.ps1` far 7.34, near 7.92, the session 6.97 ms, the card's
+  memory 5.46 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 75 unit tests; the session's self-test 15
+  of 15. Sheets, on this disk: `Saved\Films\likeness_l2\keep\fold_states.jpg` (now, variant 1, variant 2) and
+  `fold_photos.jpg` (each eye beside the two front photos).
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

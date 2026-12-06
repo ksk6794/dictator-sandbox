@@ -169,21 +169,21 @@
   "folds": [
     {
       "name": "the left upper lid's fold",
-      "comment": "The photos have a sharp dark fold over each upper lid, an arch that comes down over the outer corner and runs on past it; the head had a faint crease lower down and smooth skin up to the brow (decision 295). Its colour is the photos' brown, not the red it was drawn in: over the pupil the photos' line against the skin above it is 0.62 to 0.73 in red, 0.33 to 0.60 in green and 0.22 to 0.55 in blue, the head's was 0.68 to 0.76, 0.53 to 0.55 and 0.52 to 0.57 (shade_rgb's blue 1.3 for 1.0; decision 403). The line was read on the two front photos in the eye's own frame (from the inner corner to the outer, heights over their line in eye widths: 0.37 at 0.05 of the width, 0.495 over the pupil, 0.165 at 1.1) and laid on the wrap by rays from the front (the face finder's corners on the wrap drawn straight from the front, made alike on both sides), then into the texture. About 103 texels a cm here: the line 1.5 mm wide, the shade under it 2.5 mm.",
+      "comment": "The photos have a sharp dark fold over each upper lid, an arch that comes down over the outer corner and runs on past it; the head had a faint crease lower down and smooth skin up to the brow (decision 295). Its colour is the photos' brown, not the red it was drawn in: over the pupil the photos' line against the skin above it is 0.62 to 0.73 in red, 0.33 to 0.60 in green and 0.22 to 0.55 in blue, the head's was 0.68 to 0.76, 0.53 to 0.55 and 0.52 to 0.57 (shade_rgb's blue 1.3 for 1.0; decision 403). The line was read on the two front photos in the eye's own frame (from the inner corner to the outer, heights over their line in eye widths: 0.37 at 0.05 of the width, 0.495 over the pupil, 0.165 at 1.1) and laid on the wrap by rays from the front (the face finder's corners on the wrap drawn straight from the front, made alike on both sides), then into the texture. About 103 texels a cm here: the line 1.5 mm wide, the shade under it 2.5 mm. Decision 424 (6 December 2026, the owner's word on a picture of the whole head: the folds over the lids look drawn with a make-up pencil and are too wide, the photos' are thinner): the line is a Gaussian of 3 texels for 7.5 (0.6 mm wide at half its depth for 1.5 mm), with no shade under it (under_shade 0 for 0.25 over 25 texels, a band of 2.5 mm more: since the hood of decision 415 the shape hangs over the lid and shades it itself), less brown (shade_rgb 0.85, 1, 1.15 for 0.7, 1, 1.3, shade 0.9 for 1) and 3 texels deep with a roll of 3 over it (7 and 5); it fades over the outer 0.3 of its length at either end for 0.15. On the two front photos the line is 0.5 to 0.9 mm wide.",
       "line": [[0.56833, 0.34423], [0.56995, 0.33966], [0.57196, 0.33599], [0.57416, 0.33261], [0.57636, 0.32934],
                [0.57867, 0.32648], [0.58146, 0.32434], [0.58471, 0.32286], [0.58847, 0.32201], [0.59221, 0.32125],
                [0.59626, 0.32108], [0.60009, 0.32113], [0.6039, 0.32132], [0.60751, 0.32151], [0.61118, 0.32227],
                [0.61488, 0.32323], [0.61871, 0.32449], [0.62316, 0.32693], [0.62778, 0.32889], [0.63299, 0.3314],
                [0.63945, 0.33528]],
-      "shade": 1.0,
-      "shade_rgb": [0.7, 1.0, 1.3],
-      "width_tx": 7.5,
-      "under_shade": 0.25,
+      "shade": 0.9,
+      "shade_rgb": [0.85, 1.0, 1.15],
+      "width_tx": 3.0,
+      "under_shade": 0.0,
       "under_tx": 25,
-      "depth_tx": 7.0,
-      "bulge_tx": 5.0,
+      "depth_tx": 3.0,
+      "bulge_tx": 3.0,
       "bulge_width_tx": 16,
-      "ends_fade": 0.15
+      "ends_fade": 0.3
     },
     {
       "name": "the right upper lid's fold",
@@ -193,15 +193,15 @@
                [0.40217, 0.32766], [0.39888, 0.32775], [0.3959, 0.32763], [0.39301, 0.32752], [0.39025, 0.32772],
                [0.38746, 0.32816], [0.38451, 0.32876], [0.38161, 0.32919], [0.37807, 0.33056], [0.37438, 0.33158],
                [0.37013, 0.33262]],
-      "shade": 1.0,
-      "shade_rgb": [0.7, 1.0, 1.3],
-      "width_tx": 7.5,
-      "under_shade": 0.25,
+      "shade": 0.9,
+      "shade_rgb": [0.85, 1.0, 1.15],
+      "width_tx": 3.0,
+      "under_shade": 0.0,
       "under_tx": 25,
-      "depth_tx": 7.0,
-      "bulge_tx": 5.0,
+      "depth_tx": 3.0,
+      "bulge_tx": 3.0,
       "bulge_width_tx": 16,
-      "ends_fade": 0.15
+      "ends_fade": 0.3
     }
   ],
   "tints": [
