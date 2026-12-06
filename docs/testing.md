@@ -13646,6 +13646,40 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   built face's first level of detail 19283 points for 19285). Checks: `Tools\frame-budget.ps1` alone far 7.32 ms, near 7.91
   ms, the session 6.95 ms, the card's memory 5.26 GB; the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 74
   unit tests; the session's self-test 15 of 15.
+- **The upper lids' edges rounded** (6 December 2026, closed at 15:02; decision 417, the owner's word; read: assets, the
+  MetaHuman, maps and lighting). The photos' edge first: each eye of the two photos from the front drawn wide with a grid in
+  the iris's radii (`Saved\Tools\likeness\iris\eye_grid.py`), the upper lid's edge, the lower side of its dark line, read by
+  eye at every half radius and drawn back over the photos as a line, where it lies on the edge: outward from the iris's centre
+  -0.27 at -2.0, -0.02 at -1.5, 0.16 at -1.0, 0.26 at -0.5, 0.30 at 0, 0.27 at 0.5, 0.15 at 1.0, -0.05 at 1.5, -0.30 at 2.0,
+  an even arch, the two eyes alike within 0.05. The same line drawn over the close film of the head with decision 416: the
+  head's edge on it from -1.0 to 1.0, then nearly straight to an outer corner that stands about 0.25 to 0.3 of a radius over
+  the line's end, and a little over it toward the inner corner. Decision 292 had made the edge an arch between corners it
+  kept, and decision 416 lowered its middle, which made it flatter; the corners themselves are what stood too high against the
+  iris. A tracer for the head's films by the colour rule, a column every quarter radius
+  (`Saved\Tools\likeness\iris\edge_trace.py`), reads the edge beside the corners about 0.07 lower than the eye does (shadow
+  and the pink of the inner corner count as no eye) and is used for differences only. The edit, a new kind `canthus_drop` of
+  `Tools\python\head_local.py`: a corner is the end of the eye's opening as the front sees it; round a point a little past it
+  the skin comes down by an amount that falls to nothing over an ellipse (its own radius along the eye, above and below), a
+  point near the eyeball keeping its distance from the eyeball's centre, as `lid_arch` slides the lid; the committed edits
+  give the same points to the bit. One trial: the outer corner 0.18 cm at 0.18 cm past the opening's end, the ellipse 0.75 cm
+  along, 0.8 above and 0.4 below; the inner 0.12 cm at 0.24 cm past, 0.7, 0.8 and 0.4. In the wrap (left eye, over the
+  eyeball's centre): the upper edge 1.0 cm outward -0.04 to -0.18 cm, 0.7 cm outward 0.05 to 0.02, 0.8 cm toward the nose
+  -0.15 to -0.21, over the iris the same; the opening's ends -0.13 to -0.22 (inner) and -0.065 to -0.215 (outer); 968 and 959
+  nodes, no triangle turned over, the one sliver of decision 416. Built whole and filmed: the edge lies on the photos' line at
+  both ends; by the tracer 1.25 and 1.5 radii outward 0.09 and 0.03 to -0.01 and -0.12 (right eye), 0.06 and 0.02 to -0.01 and
+  -0.17 (left), the columns from -1.0 to 1.0 within 0.03, the lower edge within 0.02 from -1.25 to 1.25 and 0.10 to 0.12 lower
+  1.5 outward. The lids against the iris by decision 416's measure: +0.29 and -1.05, +0.27 and -1.07, the same. The lids'
+  probe, the head of decision 416 and the trial, all seven states (left, right), the opening in the middle: open 7.72 to 7.76
+  and 7.72 to 7.75 mm, blink 0.5 3.93 to 3.89 and 3.95 to 3.97, blink 0.75 1.52 to 1.50 and 1.54 to 1.55, shut -0.75 to -0.72
+  and -0.79 to -0.78, the brows up 8.64 to 8.57 and 8.82 to 8.84, the squint 0.89 to 1.16 and 0.88 to 1.15, the frown 4.16 to
+  4.23 and 4.23 to 4.37 with the lids crossed 1.07 to 1.46 and 1.06 to 1.66 mm at most. Worse: the shut lids' line waves more,
+  the upper edge 0.17 to 0.52 mm rms (left) and 0.15 to 0.28 (right), the lower 0.15 to 0.54 and 0.16 to 0.28, and at blink
+  0.75 0.17 to 0.41 and 0.14 to 0.23: with both corners lower the line rises from each corner to the middle, seen on the close
+  films; said in the question to the owner, who took the trial on the sheets (`lid_round_eyes.jpg`, `lid_round_face_p1.jpg`,
+  `lid_round_states.jpg`). Not done, not asked: by eye the photos' lower lid lies 0.2 to 0.35 of a radius lower than the
+  head's 1.25 to 1.5 radii outward. The trial was built with the clothes' step and is the committed head (the hair 96405
+  strands). Checks: `Tools\frame-budget.ps1` alone far 7.34 ms, near 7.94 ms, the session 6.98 ms, the card's memory 4.98 GB;
+  the whole suite 367 of 368 with the 368 hashes of `r4_pull_walk`; 74 unit tests; the session's self-test 15 of 15.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

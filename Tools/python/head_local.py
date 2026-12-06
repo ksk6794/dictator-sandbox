@@ -58,6 +58,14 @@ lid_fold   The skin over the upper lid's fold brought forward, so that it hangs 
            and down by "down_cm" at most: nothing at the line, whole "rise_cm" above it, nothing again at "to_cm", and
            nothing at the line's ends, whole "ends_cm" in from either. What lies under the line (the lid, its edge, the
            eye's corners) is not moved.
+canthus_drop  The eye's corners brought down with the lids round them, on both sides alike: the photos' upper edge is an
+           arch that comes down to both corners, and a corner that stays where it is keeps the edge beside it straight.
+           "corners" ("inner", "outer"): a corner is the end of the eye's opening as the front sees it; round a point
+           "beyond_cm" past that end the skin comes down by "cm" at the point and by less away from it, to nothing at
+           "radius_cm" (along the eye, above the point, below it: an ellipse of its own above and below). A point within
+           "slide_full_cm" of the eyeball's surface keeps its distance from the eyeball's centre as it comes down (the lid
+           slides on the eyeball), one beyond "slide_to_cm" moves straight down. Whole for skin up to "behind_full_cm"
+           behind the eyeball's centre, not at all from "behind_to_cm". "side_share" as for lid_arch.
 lid_hood   The skin over the upper lid brought down onto it, by a different amount along the eye, on both sides alike:
            on the photos the skin under the brow hangs over the lid's outer half down to the lashes, where the head
            shows a band of lid as tall along the whole eye. The upper edge of the eye's opening as the front sees it
@@ -568,6 +576,50 @@ def lid_fold(points, edit):
     return out, said
 
 
+def canthus_drop(points, edit):
+    out = points.copy()
+    said = {"sides": {}}
+    marks = np.round(np.linspace(-0.8, 1.0, 7), 2)
+    for side, sgn, eye in (("left", 1.0, mesh["eye_l"]), ("right", -1.0, mesh["eye_r"])):
+        centre, radius = eye_sphere(eye.astype(float))
+        o_cols, top, bottom = front_opening(points, centre, radius, sgn)
+        own = float(edit.get("side_share", {}).get(side, 1.0))
+        rel = points - centre
+        o = rel[:, 0] * sgn
+        down = np.zeros(len(points))
+        told = {}
+        for name, corner in edit["corners"].items():
+            end = 0 if name == "inner" else -1
+            at_o = float(o_cols[end]) + (corner["beyond_cm"] if name == "outer" else -corner["beyond_cm"])
+            at_z = 0.5 * float(top[end] + bottom[end])
+            along, above, below = corner["radius_cm"]
+            dz = rel[:, 2] - at_z
+            far = np.hypot((o - at_o) / along, np.where(dz > 0, dz / above, dz / below))
+            down = np.maximum(down, corner["cm"] * own * (1.0 - smoothstep01(far)))
+            told[name] = {"opening_end_cm": round(float(o_cols[end]), 3), "at_cm": [round(at_o, 3), round(at_z, 3)]}
+        # not the back of the head behind the eye: the ellipse is read from the front
+        down *= 1.0 - smoothstep01((rel[:, 1] - edit["behind_full_cm"]) / (edit["behind_to_cm"] - edit["behind_full_cm"]))
+        near = np.where(down > 0)[0]
+        new = rel[near].copy()
+        new[:, 2] -= down[near]
+        dist = np.linalg.norm(rel[near], axis=1)
+        slide = 1.0 - smoothstep01((dist - radius - edit["slide_full_cm"]) / (edit["slide_to_cm"] - edit["slide_full_cm"]))
+        kept = new * (dist / np.maximum(np.linalg.norm(new, axis=1), 1e-9))[:, None]
+        out[near] = centre + new + (kept - new) * slide[:, None]
+        o_after, top_after, bottom_after = front_opening(out, centre, radius, sgn)
+        said["sides"][side] = {"moved_nodes": int(len(near)), "down_max_cm": round(float(down.max()), 3), "corners": told,
+                               "at_cm": marks.tolist(),
+                               "upper_edge_before_cm": edge_at(marks, o_cols, top),
+                               "upper_edge_after_cm": edge_at(marks, o_after, top_after),
+                               "lower_edge_before_cm": edge_at(marks, o_cols, bottom),
+                               "lower_edge_after_cm": edge_at(marks, o_after, bottom_after),
+                               "opening_after_cm": [round(float(o_after[0]), 3), round(float(o_after[-1]), 3)],
+                               "ends_z_before_cm": [round(float(0.5 * (top[0] + bottom[0])), 3), round(float(0.5 * (top[-1] + bottom[-1])), 3)],
+                               "ends_z_after_cm": [round(float(0.5 * (top_after[0] + bottom_after[0])), 3),
+                                                   round(float(0.5 * (top_after[-1] + bottom_after[-1])), 3)]}
+    return out, said
+
+
 def lid_hood(points, edit):
     out = points.copy()
     said = {"sides": {}}
@@ -612,7 +664,7 @@ def lid_hood(points, edit):
     return out, said
 
 
-KINDS = {"lid_hood": lid_hood, "swell": swell, "smooth": smooth, "ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
+KINDS = {"canthus_drop": canthus_drop, "lid_hood": lid_hood, "swell": swell, "smooth": smooth, "ear_lift": ear_lift, "ear_back": ear_back, "groove_fill": groove_fill, "lid_arch": lid_arch, "vault_raise": vault_raise,
          "lid_fold": lid_fold, "nape_fill": nape_fill}
 start = nodes.copy()
 for edit in spec["edits"]:

@@ -189,6 +189,16 @@
       "lower_at_cm": [-0.95, -0.55, -0.2, 0.1, 0.4, 0.7, 0.95, 1.1],
       "lower_drop_cm": [0.0, 0.06, 0.1275, 0.15, 0.1425, 0.09, 0.0225, 0.0],
       "side_share": {"left": 1.0, "right": 1.3}
+    },
+    {
+      "kind": "canthus_drop",
+      "name": "the eye's corners down: the upper lid's edge an arch against the iris",
+      "comment": "The owner: the photos' upper lids are rounded, ours straight; round them and keep the iris where it is against the lids. The photos' upper edge traced by eye on a grid in the iris's radii and drawn back over both photos (Saved/Tools/likeness/iris/eye_grid.py), outward from the iris's centre: -0.27 at -2.0, -0.02 at -1.5, 0.16 at -1.0, 0.26 at -0.5, 0.30 at 0, 0.27 at 0.5, 0.15 at 1.0, -0.05 at 1.5, -0.30 at 2.0, both eyes alike within 0.05. The head's edge lay on that line from -1.0 to 1.0 and ran on nearly straight to an outer corner about 0.25 to 0.3 of a radius, 1.5 mm, higher than the photos', and to an inner one about 0.15 higher. A corner that lid_arch keeps cannot give the arch, so here the corners themselves come down with the lids round them, the lids sliding on the eyeball: the outer 0.18 cm, the inner 0.12 cm, to nothing 0.7 to 0.75 cm along the eye, so the edges over and under the iris stay (the film: +0.29 and -1.05, +0.27 and -1.07, as with decision 416). Built, the edge lies on the photos' line. By the lids' probe the opening is the same in every state but the squint (0.27 mm more); the shut lids' line waves more, 0.52 mm rms for 0.17 on the left eye and 0.28 for 0.15 on the right. Decision 417.",
+      "corners": {"outer": {"beyond_cm": 0.18, "cm": 0.18, "radius_cm": [0.75, 0.8, 0.4]}, "inner": {"beyond_cm": 0.24, "cm": 0.12, "radius_cm": [0.7, 0.8, 0.4]}},
+      "slide_full_cm": 0.3,
+      "slide_to_cm": 0.8,
+      "behind_full_cm": 1.0,
+      "behind_to_cm": 2.5
     }
   ]
 }

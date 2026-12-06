@@ -86,7 +86,9 @@ Decision 295 drew the fold the photos have: a line in the colour and the relief 
 `Specs/face/skin_detail.json`) and 2 mm of the wrap brought forward (`lid_fold` of `Specs/face/local_edits.json`). The owner took
 its look on an open eye at rest. Since decision 415 (6 December) the skin over the lid's outer half also comes down onto
 the lid by 0.19 cm (`lid_hood` of the same spec), the line with it. Since decision 416 the lids' edges lie lower against the iris, the
-lower by 0.15 cm and the upper by 0.08 cm (a second `lid_arch`): the open eye is 0.7 to 0.9 mm taller. The line is fixed to the skin's texels, not to where
+lower by 0.15 cm and the upper by 0.08 cm (a second `lid_arch`): the open eye is 0.7 to 0.9 mm taller. Since decision 417
+the eye's corners lie lower, the outer by 0.18 cm and the inner by 0.12 cm (`canthus_drop`): the upper edge is an arch, and
+the line the lids shut along waves 0.3 to 0.5 mm rms where it waved 0.15. The line is fixed to the skin's texels, not to where
 the skin tucks under:
 
 - **The brows up:** the skin under the brow goes up and takes the line with it, a tall dark arch far over the eye. A person's
