@@ -13554,6 +13554,19 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   part's line further back, where the closed seam hid it (decisions 300 and 398). A gain on one view for a loss on another, in
   a place the owner has taken: the committed groom was put back from git (the asset the same to the byte) and the pair is put
   to him on the sheet `413_part_trial.jpg` of the kept folder.
+- **The night's sheets made again with today's hair** (6 December 2026, read at 11:27; the owner's word: the review page still
+  showed the hair at an angle; nothing of the character changes). The sheets of decisions 402 to 412 were films of each step
+  with the hair as it was then. Each state of the built head that git holds was taken into the working tree alone (`git
+  restore --source=<commit> --worktree` of `Content` and the lids' corrective's spec, the index left at HEAD so that no other
+  session's commit can take it), today's hair styled and imported onto that face, and the step's six views filmed: the head at
+  22:00 (a6e1800), after decision 402 (89d85a0), after 403 to 408 (f127424), after 410 (b999b06), after 411 (f0d13cd), and
+  today's. Then the tree was put back to HEAD (`git status` clean). Every sheet of the kept folder but the two of the lids'
+  trial was made again from those films, so a sheet's two heads differ by its change and not by the hair. Decisions 403 to 408
+  went into one build and git holds no state between them: their sheets show the head before all six and after all six, each
+  decision read on its own place of the face, and say so in their labels; decision 407's sheets from the front and in three
+  quarters take in the neck. The lids' trial was never committed and its two sheets keep the old hair at their edges, which
+  the page says. A film tag that differs from an older one only by a letter's case writes into the older tag's folder on this
+  disk (hD into hd): the lids' trial films are gone, their sheets stay.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;
