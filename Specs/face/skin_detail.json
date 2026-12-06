@@ -240,7 +240,7 @@
     },
     {
       "name": "the jowls' colour",
-      "comment": "The jowls' saturation 0.46 to 0.53 for 0.39 to 0.41; with it 0.43 to 0.45 (decision 404).",
+      "comment": "The jowls' saturation 0.46 to 0.53 for 0.39 to 0.41; with it 0.42 to 0.45 on the trial; since the jaw's swell of decision 407, which lightens that box, it reads 0.40 and 0.41, as before the tint (decision 404).",
       "ellipses": [[0.32, 0.635, 0.075, 0.06], [0.68, 0.635, 0.075, 0.06]],
       "feather_tx": 80,
       "gain": [1.0, 0.9, 0.83]
@@ -284,7 +284,7 @@
     },
     {
       "name": "the lower lip's colour",
-      "comment": "The visible band of the lower lip: with it the face finder reads the lower lip 0.093 of the pupils' distance thick from the front for 0.074, the photos 0.093 and 0.103 (decision 406).",
+      "comment": "The visible band of the lower lip: with it the face finder reads the lower lip 0.093 of the pupils' distance thick from the front for 0.074 on the trial, and 0.085 on the head as built with the jaw's shape of decision 407; the photos 0.093 and 0.103 (decision 406).",
       "line": [[0.44, 0.606], [0.47, 0.613], [0.5, 0.615], [0.53, 0.613], [0.56, 0.606]],
       "width_tx": 70,
       "feather_tx": 10,
@@ -299,7 +299,7 @@
     },
     {
       "name": "the ears' colour",
-      "comment": "The delivery's ears are pink with a red hollow; on the three-quarter photo the ear has the face's own colour and its hollow is only darker. The whole ear's colour a little nearer grey, the hollow's more, with less red (decision 408).",
+      "comment": "The delivery's ears are pink with a red hollow; on the three-quarter photo the ear has the face's own colour and its hollow is only darker. The whole ear's colour a little nearer grey; the hollow is made even with the ear by the tint `the ears' hollows` and stays 8 to 10 per cent redder than the ear (decision 408).",
       "ellipses": [[0.845, 0.465, 0.05, 0.105], [0.155, 0.465, 0.05, 0.105]],
       "feather_tx": 30,
       "saturation": 0.85

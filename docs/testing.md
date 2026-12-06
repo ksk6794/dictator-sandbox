@@ -13468,6 +13468,30 @@ copy, `SandboxNPC70W`, the switch only after the owner's yes on films of the two
   (`metahuman-head.ps1 -Steps template,unrig,export,skin` from `work\wrap_local` and `work\bake_detail`, which
   `Tools\head-local.ps1 -NoPictures` and `python Tools\python\head_detail.py Specs\face\skin_detail.json` make from the
   committed specs).
+- **The night's earlier entries audited against the runs as well** (6 December 2026, put right at 04:25; decisions 402 to 408
+  and 410). A second reader who wrote none of them re-derived what the rows, the specs' comments and this journal say from the
+  specs, the wraps, the baked maps and the films. Found right: the brows' spec, counts and tones; the forehead's lines and
+  their four trials; the eyes' white and the colour under the eyes; the tints' values and bands; the relief and colour figures
+  of decisions 407 and 410; the node counts; the frame budgets and the suites. Found wrong or said too broadly, each put right
+  in the register's row and the spec's comment (no value of a spec changes; the entries above stay as written and are
+  corrected here): **the lower lip's thickness** (decision 406): 0.093 of the pupils' distance from the front and 0.141 from
+  above were read on the trial before the jaw's shape; on the head as built, then and now, the finder reads 0.085 from the
+  front (0.074 before; the photos 0.093 and 0.103) and 0.09 to 0.10 from above (0.106 before; the photo 0.137 with its mouth
+  open): nearer the photos' from the front, not from above, and still thinner than theirs by the finder; not acted on (a
+  difference of 0.008 to 0.018 on a fit that is regularised, on a colour band the owner has not yet seen). **The jowls'
+  colour** (decision 404): 0.42 to 0.45 was the tone trial's; since the jaw's swell, which lightens the box, the jowls read
+  0.40 and 0.41 as before the tint (the photos 0.46 to 0.53), so the gain no longer shows in that box; the cheeks', the nose's
+  and the forehead's figures hold. **The eye's opening** (decision 403): not "0.132 both" but 0.132 and 0.126 on one front
+  photo, 0.143 and 0.140 on the other, 0.132 and 0.123 on the head: the same within the photos' own spread. **The jaw's
+  swells** (decision 407): 1, 0.4 and 0.3 cm are the values at the ellipsoids' centres, where no node lies; the nodes move
+  0.76, 0.40 and 0.26 cm at most. **The profile's outline** (decision 407): the same before and after above the neck; on the
+  neck (z 142 to 146) the `smooth` takes the front line back by 2 mm at most. The ears' tint's comment described its first
+  version (the hollow stays 8 to 10 per cent redder than the ear); the brows' 0.17 of the pupils' distance is 0.95 cm on this
+  head, not 1.1; the first neck smooth filled the pit by 5.5 mm; `CLAUDE.md`'s list of the tints now names decisions 407 and
+  410. Not checked by that reader, for want of the files: the chin over the forehead and the lower lip over the skin under it
+  of decision 406 as first measured (their direction holds, their figures did not reproduce with its boxes; decision 411
+  measured the chin again in the texture's space), and the mesh smoothing dropped within decision 410, whose spec was not
+  kept.
 
 **The commands above as they are run today** (3 December 2026, audit 9, held against the scripts): `Tools\metahuman.ps1` needs
 `-Name SandboxNPC70W` (without it the script builds `SandboxNPC`), as `-Name SandboxNPC70W -Steps rig,build -Quality HIGH`;

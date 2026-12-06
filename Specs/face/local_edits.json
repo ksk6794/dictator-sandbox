@@ -108,7 +108,7 @@
     {
       "kind": "swell",
       "name": "the hollow under the jaw's edge filled",
-      "comment": "On the three-quarter photo the jowl runs over into the neck in one soft slope; the head had a sharp jaw's edge with a hollow under it (4 cm from the middle the skin's front went back 3.5 cm within 1 cm of height). The outline from the front and the profile's, which match the photos, stay: the swell is nothing on the middle line (decision 407). 1 cm at most, down and forward.",
+      "comment": "On the three-quarter photo the jowl runs over into the neck in one soft slope; the head had a sharp jaw's edge with a hollow under it (4 cm from the middle the skin's front went back 3.5 cm within 1 cm of height). The outline from the front and the profile's, which match the photos, stay: the swell is nothing on the middle line (decision 407). 1 cm at most at the ellipsoid's centre, down and forward; the mesh's nodes move 0.76 cm at most.",
       "centre_cm": [3.8, -4.5, 146.2],
       "radius_cm": [3.2, 3.8, 2.6],
       "direction": [0.3, -0.75, -0.5],
@@ -135,7 +135,7 @@
     {
       "kind": "smooth",
       "name": "the cords of the neck's front made even",
-      "comment": "The head's neck had a groove down its middle and cords beside it, the delivery's; on the profile and the three-quarter photos the neck's front over the collar is even. The relief a few edges wide is taken out, the neck's shape and its outline in profile stay (decision 407). The ellipsoid ends above the pit between the collarbones (as first written, centre 141 and 6 cm high, it filled the pit by 6 mm), and a node moves only along its normal.",
+      "comment": "The head's neck had a groove down its middle and cords beside it, the delivery's; on the profile and the three-quarter photos the neck's front over the collar is even. The relief a few edges wide is taken out, the neck's shape stays, and its outline in profile goes back by 2 mm at most between z 142 and 146 (decision 407). The ellipsoid ends above the pit between the collarbones (as first written, centre 141 and 6 cm high, it filled the pit by 5.5 mm), and a node moves only along its normal.",
       "centre_cm": [0.0, -3.0, 143.0],
       "radius_cm": [8.0, 5.5, 4.0],
       "middle": true,
