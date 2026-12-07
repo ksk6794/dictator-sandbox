@@ -161,6 +161,8 @@ private:
 		double HandMps30 = 0.0;
 		double HandMps30AtS = 0.0;
 		FName HandMps30Hand;
+		/** Begun as a roll ended, by the clip that follows it (decision 459). */
+		bool bAfterRoll = false;
 		double FootMps30 = 0.0;
 		FVector HandVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		FVector FootVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
@@ -168,6 +170,8 @@ private:
 	};
 	TArray<FGetUpStart> GetUpStarts;
 	bool bWasGettingUp = false;
+	/** C49 (decision 459): the rolls seen ended within a get-up; a clip begun after a roll is a start of its own. */
+	int32 GetUpRollsEnded = 0;
 
 	bool SpawnBody(UWorld& World, FString& OutError);
 	bool SpawnEffectors(UWorld& World, FString& OutError);

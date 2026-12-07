@@ -862,6 +862,28 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 				Start.HandFromCm[Side] = Hand && Hand->IsValidBodyInstance() ? Hand->GetCOMPosition() : FVector::ZeroVector;
 			}
 		}
+		// Decision 459: a clip begun after a roll is a start of its own (the roll's first second was the roll).
+		if (Rising)
+		{
+			int32 Ended = 0;
+			for (const FSandboxGetUpRoll& Roll : Rising->GetGetUpView().Rolls)
+			{
+				Ended += Roll.bDone && Roll.DurationS >= 0.0 ? 1 : 0;
+			}
+			if (Ended > GetUpRollsEnded && bGettingUp && bWasGettingUp)
+			{
+				FGetUpStart& Start = GetUpStarts.AddDefaulted_GetRef();
+				Start.TimeS = (FrameIndex + 1) * FixedDt;
+				Start.Frame = FrameIndex;
+				Start.bAfterRoll = true;
+				for (int32 Side = 0; Side < 2; ++Side)
+				{
+					const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+					Start.HandFromCm[Side] = Hand && Hand->IsValidBodyInstance() ? Hand->GetCOMPosition() : FVector::ZeroVector;
+				}
+			}
+			GetUpRollsEnded = Ended;
+		}
 		bWasGettingUp = bGettingUp;
 		if (GetUpStarts.Num() > 0 && bGettingUp)
 		{
@@ -3857,6 +3879,7 @@ void UScenarioRunnerSubsystem::Finish()
 					Entry->SetNumberField(TEXT("hand_mps_30"), Start.HandMps30);
 					Entry->SetNumberField(TEXT("hand_mps_30_at_s"), Start.HandMps30AtS);
 					Entry->SetStringField(TEXT("hand_30"), Start.HandMps30Hand.ToString());
+					Entry->SetBoolField(TEXT("after_roll"), Start.bAfterRoll);
 					Entry->SetNumberField(TEXT("foot_mps_30"), Start.FootMps30);
 					Entry->SetNumberField(TEXT("lasted_s"), Start.Frames * FixedDt);
 					Entry->SetNumberField(TEXT("foot_mps"), Start.FootMps);

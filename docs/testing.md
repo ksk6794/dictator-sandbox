@@ -18276,3 +18276,8 @@ first second 1.38 m/s in the median for 2.19 and 5 over 2.6 for 17, all but one 
 0.72; but over 3 s 2.95 for 3.54 and the 90th 5.78: the jerk mostly moves past the window); a cross of its own after a roll, 0.6 and
 1.0 s (no change to the peak after the roll; taken out); `getup.roll_done_deg` 25 and 15 (none); `getup.turn_palm_release_s` 0.8 and
 1.2 (none); `getup.turn_palm` 0 (the peaks move into the roll). Nothing is changed in the files.
+
+**The owner's choice (decision 459, 14:31):** the measure and the body. The limit is the row's human figure, 2.6 m/s for the hand and
+the foot at the 90th percentile of the starts, and the runner counts a clip begun after a roll as a start of its own (`after_roll`;
+the suite 374 of 374 against `c41_458`, every hash). The whole scorecard so (`c49_459`): C49 out, 247 starts, the hand 1.77 m/s in the
+median, 4.73 at the 90th, 8.13 at most; the 85 clips begun after a roll 3.63 and 6.89. The body's part comes next.

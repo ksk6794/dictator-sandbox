@@ -762,7 +762,11 @@ Row 'C48' 'Falling forward or to a side, the body lands on both hands, turned to
 $firstSeconds = @($getupFrom | ForEach-Object { @(Known $_.control.get_up.first_seconds) })
 $firstHand = @(Values $firstSeconds 'hand_mps')
 $firstFoot = @(Values $firstSeconds 'foot_mps')
-Row 'C49' 'A get-up begins without a jerk' "in its first second the fastest hand $(Num (Middle $firstHand)) m/s in the median, $(Num (ShareAt $firstHand 0.9)) at the 90th percentile, $(Num (Most $firstHand)) at most; the fastest foot $(Num (Middle $firstFoot)), $(Num (ShareAt $firstFoot 0.9)), $(Num (Most $firstFoot)) ($($firstSeconds.Count) get-ups begun; $from)" 'the owner''s eye' 'no hand or foot faster than 1.0 m/s' @(@((Most $firstHand), $null, 1.0), @((Most $firstFoot), $null, 1.0)) @{ hand_median_mps = (Middle $firstHand); hand_most_mps = (Most $firstHand); foot_most_mps = (Most $firstFoot) }
+# Decision 459: a clip begun after a roll is a start of its own (after_roll); the limit is the row's human figure, 2.6 m/s, at the 90th percentile.
+$afterRoll = @($firstSeconds | Where-Object { $_.PSObject.Properties['after_roll'] -and $_.after_roll })
+$afterHand = @(Values $afterRoll 'hand_mps')
+$afterText = if ($afterRoll.Count -gt 0) { "; of them $($afterRoll.Count) clips begun after a roll, the hand $(Num (Middle $afterHand)) in the median, $(Num (ShareAt $afterHand 0.9)) at the 90th" } else { '' }
+Row 'C49' 'A get-up begins without a jerk' "in its first second the fastest hand $(Num (Middle $firstHand)) m/s in the median, $(Num (ShareAt $firstHand 0.9)) at the 90th percentile, $(Num (Most $firstHand)) at most; the fastest foot $(Num (Middle $firstFoot)), $(Num (ShareAt $firstFoot 0.9)), $(Num (Most $firstFoot)) ($($firstSeconds.Count) starts$afterText; $from)" 'a hand at 1.4 to 2.6 m/s' 'no hand or foot faster than 2.6 m/s at the 90th percentile of the starts (decision 459)' @(@((ShareAt $firstHand 0.9), $null, 2.6), @((ShareAt $firstFoot 0.9), $null, 2.6)) @{ hand_median_mps = (Middle $firstHand); hand_p90_mps = (ShareAt $firstHand 0.9); hand_most_mps = (Most $firstHand); foot_most_mps = (Most $firstFoot); after_roll_hand_p90_mps = (ShareAt $afterHand 0.9) }
 
 if ($suiteFacts.Count -gt 0) {
     $graded = @(Of-Suite 'guard_graded_*')
