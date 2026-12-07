@@ -17838,3 +17838,17 @@ same stance 2.28 cm fore and aft); the hip at 0.6 with 50 degrees (`legs_knee_ha
 
 **Off** (1 and 0 in the files): the suite 374 of 374 with the hashes of `r4_peek_aimed`; 76 unit tests. **Films** (today beside 0.3 and 40,
 close on the legs): `Saved\Films\d441_knee` and `d441_knee47` (the table's 4 m/s kick at the knee from behind).
+
+## The lean after a step back, read again on today's body (decisions 152 and 153; 7 December 2026, 03:00 to 03:10)
+
+Question 6 of `docs/decisions-today.md` lists the lean from the ankles after a step back (decision 152: "better that such a lean did not
+arise without support") among the work left to soft legs. Read again on the body of today, from the side (`Tools\film.ps1 -Camera side`):
+
+- `legs_chest_30_steps`: the centre of mass 87.5 cm before the push, 86.5 in the stagger, 87.9 cm at 5.3 s, upright and level.
+- `push_chest_80_steps`: 74.7 cm in its lunge at 4.0 s, 87.3 cm at 6.0 s; upright from 5.5 s, no lean on the sheet.
+- `legs_thigh_front_60_follows` (the film of 152): 87.5 cm before, 86.6 at 5 s and 86.0 at 6.5 s, the pelvis tilted 1 to 2 degrees. The
+  lean is now the trunk bent to the hurt thigh with the hand laid on it from 4.04 s (`life.hurt_leg_bend`, decision 371, kept by the
+  owner's yes on `a10_o2_thigh`, decision 380), not the ankles' lean toward the capture point.
+
+So nothing is left of 152's lean to build: what shows after the step back where the thigh was struck is the reaction he took. Not
+offered again without his word.
