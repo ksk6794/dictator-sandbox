@@ -17773,7 +17773,7 @@ of 14 where it went on in 9, at 6.0 s 0.55 s after the cover began where it neve
 the palm laid near the hip is more than 10 cm from the thigh's middle, and the head's speed is the fall's. What would answer it is the
 fall from the knees itself (the side it props on, the head held up), not the palm. Taken back; nothing in the files changed.
 
-## The relaxed arms and neck held while the body reacts (`tone.relaxed_calm_only`, decision 440; 7 December 2026, 02:10 to 02:45)
+## The relaxed arms and neck held while the body reacts (`tone.relaxed_calm_only`, decision 440; 7 December 2026, 02:10 to 02:30)
 
 Under the owner's delegation of 6 December, 23:40. Decision 232 took a person's relaxed arms and neck on films "as one step with the
 twelve scenarios it flips put right". With its set on today's body (decision 220's `-Tune`; `Saved\Suites\relaxed_d437`) the suite is
@@ -17804,7 +17804,7 @@ arms' stiffness (C4, 38 and 40 to 19 and 24 N*m/rad, the set's purpose), C18's l
 C17 27.4 to 28.4 J gained by a blow and 1.18 to 0.59 cm into the floor; C15 and C16 (the head on the floor) as they are. C25 over the suite
 with the set and the rule (`Saved\Suites\relaxed_calm`): 386 N*m at most (`life_regroup_soon`), under decision 15's 439.
 
-**The brace at the wall, one try at its edge** (02:50): in the blow of 200 N*s the right arm catches the wall and lets it go 0.38 s later,
+**The brace at the wall, one try at its edge** (02:32): in the blow of 200 N*s the right arm catches the wall and lets it go 0.38 s later,
 "the fall's way turned more than 60 degrees" (`fall.catch_turn_deg`), and a step later the body sinks. A catch aimed at a surface on its way
 kept through such a turn (a switch, not kept): 10 falls of 18 over the same sweep for 8 today, the same with the set and the rule
 (`Saved\Sweeps\wall2`). Taken back; the brace's edge is the steps', not the catch's release.
@@ -17816,7 +17816,7 @@ over 35 for 2.0 s, which the film shows as the chin to the chest for 0.3 s and t
 the head (`behaviour.palm_hold`'s face hold) until 5.2 s (`Saved\Films\a10_hit_head_back_25`). The neck's reflex and the head held steady,
 on since decisions 348 and 369, have taken the fold away; nothing changed for it tonight.
 
-## A knee that folds under a kick from behind (`reactions.knee_give_hip`, `knee_give_bend_deg`, decision 441; 7 December 2026, 02:50 to 03:20)
+## A knee that folds under a kick from behind (`reactions.knee_give_hip`, `knee_give_bend_deg`, decision 441; 7 December 2026, 02:35 to 02:55)
 
 Under the owner's delegation of 6 December, 23:40; his word on decision 116 ("a kick under the knee bends the knee; on the film the leg is
 thrown forward"). Today's `legs_kick_knee_gives` (a foot at 4 m/s into the top of the left calf from behind, 34.6 N*s): the knee gives at
