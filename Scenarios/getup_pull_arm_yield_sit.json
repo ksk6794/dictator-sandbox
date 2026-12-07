@@ -41,7 +41,7 @@
           "grip": 0
         },
         {
-          "t": 4.15,
+          "t": 4.35,
           "location_cm": [
             -65,
             -82,
@@ -50,7 +50,7 @@
           "grip": 0
         },
         {
-          "t": 4.5,
+          "t": 4.7,
           "location_cm": [
             -65,
             -82,
@@ -61,7 +61,7 @@
       ]
     },
     {
-      "t": 5.15,
+      "t": 5.35,
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "hand_l",

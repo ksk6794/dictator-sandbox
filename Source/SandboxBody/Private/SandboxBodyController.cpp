@@ -3934,8 +3934,12 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		{
 			return;
 		}
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn's stage %d is over at %.2f s after %.2f s: the hips %.0f deg from level, the front %s"),
-			GetUpRun.TurnStage, ElapsedS, StageS, SideDeg, bFacingDown ? TEXT("down") : TEXT("up"));
+		// (Once: a turn that waits for its trunk to be still, getup.roll_still_s, comes here every tick of the wait.)
+		if (ElapsedS - GetUpRun.RollStillSeenS > 0.02)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn's stage %d is over at %.2f s after %.2f s: the hips %.0f deg from level, the front %s"),
+				GetUpRun.TurnStage, ElapsedS, StageS, SideDeg, bFacingDown ? TEXT("down") : TEXT("up"));
+		}
 		// (A body that did not come over does not settle: its clip is chosen as it lies.)
 		// (A body propped on its hand does not settle either: it rises from the prop. Laid flat first, it lay 1 s and rose 1.1 s later,
 		// and the settled pose under a laid hand turned two bodies of four back onto their backs.)
@@ -3979,6 +3983,35 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		{
 			return;
 		}
+	}
+	// C49 (decision 459; getup.roll_still_s, roll_still_dps): a roll that is over waits, up to roll_still_s, for the trunk to turn
+	// slower than roll_still_dps before its clip is chosen and laid where the body is.
+	const bool bEndsPropped = GetUpRun.TurnStage == 2 && GetUpRun.TurnPalmAtS >= 0.0;
+	if (Tuning.GetUp.RollStillS > 0.0 && (!bEndsPropped || Tuning.GetUp.RollStillPropped > 0.5))
+	{
+		// (Counted from the tick the wait was first reached in a row: a turn whose prop was lost goes back to its stage, and the
+		// wait begins again when it is over.)
+		constexpr double WaitTickGapS = 0.02;
+		if (GetUpRun.RollStillFromS < 0.0 || ElapsedS - GetUpRun.RollStillSeenS > WaitTickGapS)
+		{
+			GetUpRun.RollStillFromS = ElapsedS;
+		}
+		GetUpRun.RollStillSeenS = ElapsedS;
+		double SpinDps = 0.0;
+		for (const FName& Trunk : { Tuning.Rig.Pelvis, Tuning.Rig.Chest })
+		{
+			const FBodyInstance* Body = Mesh->GetBodyInstance(Trunk);
+			if (Body && Body->IsValidBodyInstance())
+			{
+				SpinDps = FMath::Max(SpinDps, FMath::RadiansToDegrees(Body->GetUnrealWorldAngularVelocityInRadians().Size()));
+			}
+		}
+		const double WaitedS = ElapsedS - GetUpRun.RollStillFromS;
+		if (SpinDps > Tuning.GetUp.RollStillDps && WaitedS < Tuning.GetUp.RollStillS)
+		{
+			return;
+		}
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the roll waited %.2f s for the trunk to be still: it turns %.0f deg/s"), WaitedS, SpinDps);
 	}
 	// Decision 387: the hands laid on the floor stay there while the clip's push off the floor begins (UpdateGetUp lets them go).
 	// (Decision 389: not under a body that did not end front down: it rises by another clip.)

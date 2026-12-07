@@ -2800,6 +2800,15 @@ struct FSandboxGetUpTuning
 	 * such stage, as before. s.
 	 */
 	double TurnFreeS = 0.0;
+	/**
+	 * C49 (decision 459): a roll that is over waits, up to roll_still_s, for the trunk (the pelvis and the chest) to turn slower than
+	 * roll_still_dps before its clip is chosen and laid. Begun while the body still turned, the clip was laid where the body was and the
+	 * body went on turning, up to 50 degrees past it, and was brought back, the hands at 3 to 7 m/s. 0: no wait, as before. s, deg/s.
+	 */
+	double RollStillS = 0.0;
+	double RollStillDps = 0.0;
+	/** 1: a turn that ends propped on its hand waits too; 0: it rises from the prop at once (it rolled back onto its back as it waited). */
+	double RollStillPropped = 0.0;
 	double TurnSideDeg = 0.0;
 	/**
 	 * R2, step 10 (docs/recon/r2_rest_plan.md), each with the matcher and each 0 bit for bit as before:

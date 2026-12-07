@@ -1634,6 +1634,10 @@ private:
 		/** Decision 389: the hand laid in this turn was let go because its place was one no longer; none is laid again. */
 		bool bTurnPalmLost = false;
 		bool bTurnedOver = false;
+		/** C49 (getup.roll_still_s): when the roll was over and began to wait for the trunk to be still (-1: not yet). */
+		double RollStillFromS = -1.0;
+		/** The last tick the wait was reached. */
+		double RollStillSeenS = -1.0;
 		/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */
 		bool bLowering = false;
 		double LowerToS = 0.0;
