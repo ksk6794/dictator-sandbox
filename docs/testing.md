@@ -17928,3 +17928,13 @@ did not write it, with the diff alone. At the files' values it found nothing tha
   way, the held arm left relaxed: `grab_pull_standing` took a command jump of 461 N*m, past C25's 439 (the suite's new limit caught it,
   `Saved\Suites\relaxed_calm_fix2`); a pull walk taken out of the reactions as well, three `pull_walk_*` scenarios ended otherwise. The
   rule is kept as built and its comment says why.
+
+## The crooked pose against a wall, read again (decisions 122 and 153; 7 December 2026, 04:00 to 04:08)
+
+Decision 122 (30 November, `legs_wall_side_stands`, 200 N*s sideways into a wall): "it stood, which is better already, but crooked": the
+feet spread, then the left foot on its toe with the right leg stretched forward and the left arm pulled out; the stagger 3.01 to 6.12 s.
+153 left the legs to soft legs. Read again on today's body, filmed along the wall (`Tools\film.ps1 -Camera "190,-120,110;-260,-120,90;30"`):
+the stagger 3.01 to 4.97 s, four steps along the wall (45, 50, 58 and 52 cm, the last landing at 4.77 s), a knee raised as a foot comes over
+at 3.9 to 4.2 s, and from 4.8 s on it stands upright against the wall, the feet under it and both arms hanging. No toe stance, no leg held
+out and no arm thrown out at the end. What the owner called crooked is gone from the stand; the steps along the wall are the steps at
+200 N*s (question 6's bound is at 80).
