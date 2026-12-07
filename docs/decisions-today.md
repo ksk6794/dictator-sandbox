@@ -1442,8 +1442,8 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 443 | 12-07 | process | in force | Eight of the questions with nothing to see taken as recommended: C25 a limit of the suite, the pull table a gate |
 | 444 | 12-07 | process | in force | Question 25: the documents' text brought to the decisions, no value changed |
 | 445 | 12-07 | process | in force | Questions 2, 3, 4, 11, 12 and 13 taken as recommended: readings of his own later yeses, no value changed |
-| 446 | 12-07 | body | built at 0 | A placed arm's twist beyond its range held without a turn over (balance.arm_twist_hold) |
-| 447 | 12-07 | lying | built at 0 | A deeper breath after the fall (behaviour.breath_effort_depth) |
+| 446 | 12-07 | body | built at 0 | A placed arm's twist beyond its range held without a turn over (balance.arm_twist_hold; 3 for a body that lies or rises, offered with 447) |
+| 447 | 12-07 | lying | built at 0 | A deeper breath after the fall (behaviour.breath_effort_depth; offered at 2 with 446's way 3) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

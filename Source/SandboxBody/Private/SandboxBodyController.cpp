@@ -587,7 +587,10 @@ void USandboxBodyController::ApplyPose()
 		return;
 	}
 	// Audit 10's T16 (balance.arm_twist_hold): a placed arm's twist beyond its range held at one end (0: as before, bit for bit).
-	Animation->SetArmTwistHold(FMath::RoundToInt32(Tuning.Balance.ArmTwistHold));
+	// 3: the second way only for a body that lies or gets up, where the palms' placements turned over; a falling body's catch keeps the
+	// nearer end, which the brace at a wall stands on (fall_wall_side_braces fell with the second way).
+	const int32 TwistHoldWay = FMath::RoundToInt32(Tuning.Balance.ArmTwistHold);
+	Animation->SetArmTwistHold(TwistHoldWay < 3 ? TwistHoldWay : (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp ? 2 : 0));
 	// Upright the body holds its stance. Going down, and lying, it holds the pose of its fall, unless the fall does
 	// not happen because something holds the body up (UpdateHeld): then it hangs, in its stance's pose again and
 	// with the falling body's soft muscles.

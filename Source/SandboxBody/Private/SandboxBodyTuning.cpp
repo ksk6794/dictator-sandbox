@@ -2328,7 +2328,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.LedStepCm, 100.0, TEXT("balance"), TEXT("led_step_cm"), OutError) ||
 		!CheckRange(Balance.LedLeanShare, 1.0, TEXT("balance"), TEXT("led_lean_share"), OutError) ||
 		!CheckRange(Balance.LegAnatomicHinge, 1.0, TEXT("balance"), TEXT("leg_anatomic_hinge"), OutError) ||
-		!CheckRange(Balance.ArmTwistHold, 2.0, TEXT("balance"), TEXT("arm_twist_hold"), OutError) ||
+		!CheckRange(Balance.ArmTwistHold, 3.0, TEXT("balance"), TEXT("arm_twist_hold"), OutError) ||
 		!CheckRange(Balance.SettleFollowS, 5.0, TEXT("balance"), TEXT("settle_follow_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepHoldBackS, 3.0, TEXT("balance"), TEXT("chosen_step_hold_back_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepPush, 1.0, TEXT("balance"), TEXT("chosen_step_push"), OutError) ||

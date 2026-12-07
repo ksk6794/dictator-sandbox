@@ -18016,3 +18016,13 @@ are the code as before, bit for bit (the breath's factor is exactly 1, `Settled`
 the blends' ways are, in evaluation only), the second way continuous at both ends and across the half turn. Two weaker points, both put
 right: an arm placed under the second way and switched live to the first kept the second until it was let go (now reset), and the unit
 test checked neither the second way nor that the first keeps its side (now both).
+
+**The third way (05:00 to 05:20).** The second way tipped `fall_wall_side_braces` into a fall: its catch's arm, asked a twist far beyond
+the range, is held by the second way near the range's middle where the brace stood on the end. `balance.arm_twist_hold` 3 lays the arc over
+the range only for a body that lies or gets up, where every turn over was found, and leaves the falling and standing body as today. Through
+the suite: 3 alone moves 41 scenarios, 373 of 374; with the breath at 1 or 2, 118, 373 of 374; the largest step of a target 106.1, 106.6 and
+106.1 degrees; C25 395 N*m in each. The one that fails is `getup_laid_beside_table_front`: its get-up begins a second sooner (2.24 s for
+3.24) and its first start is 15.3 cm off the clip for 15 (13.9 today); `getup_laid_front`'s is 3.1 cm off for 8.1. The scorecard
+(`natural.ps1 -Quick`, `d447_files` and `d447_on`) differs in two rows: C16 by hand 0.11 m/s for 0.10, C18 1.2 s at most for 1.4. Filmed:
+`d447_breath` (close on the chest, today beside 3 with the breath at 2) and `d446_cover` (the palms on the head lying, today beside 2:
+the pictures hardly differ). Put to the owner as question 9 of the night's page.
