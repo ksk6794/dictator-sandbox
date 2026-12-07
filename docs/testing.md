@@ -17798,3 +17798,9 @@ ask for its own tone; and `fall_wall_side_braces`, 200 N*s into the chest beside
 **Checks at 0:** the suite 374 of 374 with the hashes of `r4_peek_aimed`; 76 unit tests. **Films** (today beside the set with the rule):
 `Saved\Films\d440_chest30` (`legs_chest_30_steps`, decision 232's film 4) and `d440_yank` (`grab_yank_arm_fast`, its film 3). As decision
 220 found, the halves are hard to tell apart; the relaxed arms hang a little lower, the yank and the push end the same.
+
+**The scorecard, quick** (`Tools
+atural.ps1 -Quick`, labels `n440_off` and `n440_on`, the set and the rule by `-Tune`): what moves is the
+arms' stiffness (C4, 38 and 40 to 19 and 24 N*m/rad, the set's purpose), C18's longest pause in a fall 1.4 to 2.2 s (its median 0 in both),
+C17 27.4 to 28.4 J gained by a blow and 1.18 to 0.59 cm into the floor; C15 and C16 (the head on the floor) as they are. C25 over the suite
+with the set and the rule (`Saved\Suiteselaxed_calm`): 386 N*m at most (`life_regroup_soon`), under decision 15's 439.
