@@ -17808,3 +17808,10 @@ with the set and the rule (`Saved\Suites\relaxed_calm`): 386 N*m at most (`life_
 "the fall's way turned more than 60 degrees" (`fall.catch_turn_deg`), and a step later the body sinks. A catch aimed at a surface on its way
 kept through such a turn (a switch, not kept): 10 falls of 18 over the same sweep for 8 today, the same with the set and the rule
 (`Saved\Sweeps\wall2`). Taken back; the brace's edge is the steps', not the catch's release.
+
+**Audit 10's T2, the head thrown by a blow on the head itself, measured again** (7 December, 02:40). The audit's three blows of 25 N*s on
+the head (`docs/recon/audit10/scenarios`, `a10_hit_head_front_25`, `_back_25`, `_side_25`), read by the audit's own `measure.py` (the head's
+turn from the chest): from the front 8.2 degrees at most where the audit read 87; from a side 41.4, over 35 for 0.5 s; from behind 37.0,
+over 35 for 2.0 s, which the film shows as the chin to the chest for 0.3 s and then the head bowed under the left palm laid on the back of
+the head (`life.palm_hold`'s face hold) until 5.2 s (`Saved\Films\a10_hit_head_back_25`). The neck's reflex and the head held steady,
+on since decisions 348 and 369, have taken the fold away; nothing changed for it tonight.
