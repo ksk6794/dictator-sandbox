@@ -234,6 +234,7 @@
     "struggle_arms_nm_per_rad": 600,
     "struggle_legs_nm_per_rad": 600,
     "struggle_blend_s": 0.5,
+    "struggle_target_mps": 0,
     "struggle_from_n": 150,
     "struggle_max_torque_nm": 250
   },

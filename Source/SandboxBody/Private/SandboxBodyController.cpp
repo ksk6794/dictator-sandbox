@@ -6956,6 +6956,12 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 			}
 			else
 			{
+				// behaviour.struggle_target_mps: the target goes on toward where the attempt asks no faster than this (the way a free leg
+				// digs in against turns at once when a grip of two goes).
+				if (Limits.StruggleTargetMps > 0.0)
+				{
+					Point = StruggleTarget[Limb] + (Point - StruggleTarget[Limb]).GetClampedToMaxSize(Limits.StruggleTargetMps * 100.0 * DeltaTime);
+				}
 				Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
 				StruggleTarget[Limb] = Point;
 			}

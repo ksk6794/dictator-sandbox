@@ -424,6 +424,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.struggle_arms_nm_per_rad")), Tuning.Behaviour.StruggleArmsNmPerRad);
 		Visitor(FString(TEXT("behaviour.struggle_legs_nm_per_rad")), Tuning.Behaviour.StruggleLegsNmPerRad);
 		Visitor(FString(TEXT("behaviour.struggle_blend_s")), Tuning.Behaviour.StruggleBlendS);
+		Visitor(FString(TEXT("behaviour.struggle_target_mps")), Tuning.Behaviour.StruggleTargetMps);
 		Visitor(FString(TEXT("behaviour.struggle_from_n")), Tuning.Behaviour.StruggleFromN);
 		Visitor(FString(TEXT("behaviour.struggle_max_torque_nm")), Tuning.Behaviour.StruggleMaxTorqueNm);
 		Visitor(FString(TEXT("fall.aim")), Tuning.FallAim.Aim);
@@ -1530,6 +1531,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.StruggleArmsNmPerRad, 5000.0, TEXT("behaviour"), TEXT("struggle_arms_nm_per_rad"), OutError) ||
 		!CheckRange(Behaviour.StruggleLegsNmPerRad, 5000.0, TEXT("behaviour"), TEXT("struggle_legs_nm_per_rad"), OutError) ||
 		!CheckRange(Behaviour.StruggleBlendS, 2.0, TEXT("behaviour"), TEXT("struggle_blend_s"), OutError) ||
+		!CheckRange(Behaviour.StruggleTargetMps, 20.0, TEXT("behaviour"), TEXT("struggle_target_mps"), OutError) ||
 		!CheckRange(Behaviour.StruggleFromN, 5000.0, TEXT("behaviour"), TEXT("struggle_from_n"), OutError) ||
 		!CheckRange(Behaviour.StruggleMaxTorqueNm, 5000.0, TEXT("behaviour"), TEXT("struggle_max_torque_nm"), OutError))
 	{

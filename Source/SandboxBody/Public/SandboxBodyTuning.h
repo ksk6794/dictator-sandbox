@@ -2179,6 +2179,10 @@ struct FSandboxBehaviourTuning
 	double StruggleArmsNmPerRad = 0.0;
 	double StruggleLegsNmPerRad = 0.0;
 	double StruggleBlendS = 0.0;
+	/** Above 0: no target of a struggling limb moves faster than this (m/s) while an attempt goes on. 0: it goes where the attempt asks
+	 *  at once (7 December 2026: a free leg digs in against the way the hands pull; one grip of two let go, that way turned to the
+	 *  other hand's and the heel's target went 39 cm in a tick, the thigh's command 457 N*m, over C25's 439). */
+	double StruggleTargetMps = 0.0;
 	/** A drag, for the struggle: hands that pull the lying body with this much in all (N) for perception.react_s. */
 	double StruggleFromN = 0.0;
 	/** The pulled-in limbs' muscles' cap on torque during an attempt, N*m, times the vigour (a yank: what can bring a grip to its 450 N). */
