@@ -17900,3 +17900,12 @@ body steps from the drop on, and a walk does not begin over a step).
 
 Taken from the data under the delegation (decision 442): a pull walk a hand drives goes on after a hit as built. Film:
 `Saved\Films\d442_pull_walk_hit` (25 N*s into the side of the walk; today beside the walk ended).
+
+## The wide stance after a second blow, read again (decision 379; 7 December 2026, 03:38 to 03:42)
+
+The Open section of `docs/decisions-today.md` keeps "the wide stance after a second blow, left to R4's stumbles (379), which 395 refused".
+`life_second_blow_gathers` (80 N*s into the chest from the side at 3.0 s, 50 N*s from the front at 3.5 s) filmed from the front
+(`Tools\film.ps1 -Camera front`): nine steps for balance from 3.03 to 5.91 s, the feet wide at 5.5 s (23.7 cm from the stance), the follow
+at 5.69 s and a regrouping step at 6.40 s; from 7.0 s on it stands in its own stance, upright, to the run's end at 10 s. What is left of the
+wide stance is the nine steps' last second, not a stance it keeps; nothing to build for it apart from the steps themselves (the steps at 80
+N*s, question 6).

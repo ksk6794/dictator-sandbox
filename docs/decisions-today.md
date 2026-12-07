@@ -845,7 +845,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   after a step back (115, 152), the legs of the crooked pose against a wall (122, 153), the bound of one or two steps at 80 N*s into the
   chest and the pelvis and one step at 30 N*s on the head (127, 128, 150): each left "to the soft legs", which decisions 237 and 243 did
   not make (see the first question below).
-- The wide stance after a second blow, "left to R4's stumbles" (379), which decision 395 refused the same day.
+- The wide stance after a second blow, "left to R4's stumbles" (379), which decision 395 refused the same day. Read again on 7 December: the
+  feet are wide for the last second of nine steps and the stance is closed by 7 s (`docs/testing.md`, "The wide stance after a second blow, read again").
 - The shove's elbows, straighter than his 80 to 120 degrees, "left for the owner's eye" (179): the film made on 7 December,
   `Saved\Films\d439_shove_elbows` (`fall.catch_reach_forward` 0.75 as today beside 0.65), waiting for his look (439).
 - The step that fails in a fall forward and to a side: decision 374 put three pairs, 383 answers the first (Saved\Films\a10_o5_fwd,
