@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 455; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 456; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -815,6 +815,7 @@ What the owner refused. "in words": the register says it stays, is not made agai
 | 453 | not chosen | For the drag scenarios by the ankles: a longer pull that meets 1.5 m (a grip slipped in two of three), or no bound by the ankles. |  |
 | 455 | by sense | A hit of 20 N*s that ends the pull walk as every lead (balance.pull_walk_hit_ends, decision 450, on its film Saved\Films\d450_pull_hit): turned back, stays 0; the walk goes on under a hit while the hand pulls (442). |  |
 | 455 | not chosen | The knockdown without the step that fails (the other half of decision 438's films): the step stays, as in the falls forward and sideways (374, 383). |  |
+| 456 | not chosen | The 22 November line of `docs/PRD.md`, "a fictional character", written as revised by the likeness to his photos: the line and the likeness work stand side by side. | Оставим как есть |
 
 ## Open
 
@@ -989,7 +990,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 456 rows (455 numbers; two rows carry the number 390): 266 in force, 145 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 457 rows (456 numbers; two rows carry the number 390): 267 in force, 145 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1449,6 +1450,7 @@ Of the register's 456 rows (455 numbers; two rows carry the number 390): 266 in 
 | 453 | 12-07 | tools, process | in force | The drag scenarios' bound: 1.5 m by the wrists, 1.1 m by the ankles (question 16) |
 | 454 | 12-07 | face skin | in force | The upper lids' clean zone read again from today's lids (question 18) |
 | 455 | 12-07 | body, behaviour, lying, R4 | in force | The owner's answers to the night's page: 434 to 437, 439 to 441 and 446 to 449 on; 438 and 442 as they are; 450 turned back |
+| 456 | 12-07 | character, process | in force | The "fictional character" line of 22 November stays as it is beside the likeness to his photos |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
