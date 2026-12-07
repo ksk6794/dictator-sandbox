@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 457; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 458; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -126,7 +126,7 @@ before it.
 
 - After a blow the hand of the side the blow came from lays its palm on the struck place, on the body and not near it, for 2.5 s; the back of the head too, held in contact. By: `behaviour.palm_hold` 1, `behaviour.palm_hold_behind` 1, `behaviour.palm_hold_s` 2.5. Decisions: 170, 164, 133, 132, 131, 98.
 - A blow of 10 N*s or more on the head, below the knockdown, on a body that stays up brings the palm to the struck side 0.15 s after it. By: `behaviour.face_hold` 1, `behaviour.face_hold_from_ns` 10, `behaviour.face_hold_delay_s` 0.15. Decisions: 170, 98, 89.
-- The elbows: forward when the hand is at the head, by the sides when the hands are at the belly or the groin (a hand on a struck chest has its elbow out before the chest, 372), out to the side and a little back for a palm on the back of the head. By: `behaviour.palm_elbow_out` 0.7, `behaviour.palm_elbow_fore` 2.0 (a place above the shoulder), `behaviour.palm_elbow_low_out` 1.0, `behaviour.palm_elbow_back` 0.7 (a place on the trunk), `behaviour.palm_behind_elbow_out` 1, `behaviour.palm_behind_elbow_up` 0.2, `behaviour.palm_behind_elbow_fore` -0.3. Decisions: 451, 445, 372, 170, 164, 134, 131, 98. (Question 4 below; answered by 451.)
+- The elbows: forward when the hand is at the head, by the sides when the hands are at the belly or the groin (a hand on a struck chest has its elbow out before the chest, 372), out to the side and a little back for a palm on the back of the head, and so for a struck place of the head at the ear's height or over it (458). By: `behaviour.palm_elbow_out` 0.7, `behaviour.palm_elbow_fore` 2.0 (a place above the shoulder), `behaviour.palm_elbow_low_out` 1.0, `behaviour.palm_elbow_back` 0.7 (a place on the trunk), `behaviour.palm_behind_elbow_out` 1, `behaviour.palm_behind_elbow_up` 0.2, `behaviour.palm_behind_elbow_fore` -0.3, `behaviour.palm_head_high_cm` 0 (cm over the head's middle). Decisions: 458, 451, 445, 372, 170, 164, 134, 131, 98. (Question 4 below; answered by 451.)
 - A body doubled over by a blow into the belly or the groin that stays up holds the place with both palms, one above the other, the forearms across the trunk, until the doubling ends. By: `behaviour.belly_hold` 1, `behaviour.belly_hold_spread_cm` 6.8, `behaviour.belly_hold_blend_s` 0.5. Decisions: 170, 160, 134, 98, 90.
 - A second blow into the belly takes the hand from the face and both go to the belly; the legs are left as they are, held by the sum of steps and the falls, not by each case. By: `palm_face_then_belly`, `palm_hit_head_stands`. Decisions: 170, 166, 135.
 - A blow of 100 N*s or more into the belly or the groin of an upright body that then lies within 4 s begins the cover of the trunk or the groin as it lies; the curl is asked for after the landing. By: `behaviour.belly_curl` 1, `behaviour.belly_curl_from_ns` 100, `behaviour.belly_curl_wait_s` 4; `fall.curl` 0 is not used for it. Decisions: 91.
@@ -873,11 +873,10 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - The look's last step, "then the iris and the lower lid's rim", of the order he took with "Приступай по порядку" (428): the iris was
   measured and left in the journal; no row says either was done or dropped.
 - F13, the hands of e2 and e5: put off, the owner's to place (336); the only part of the face's plan left.
-- The six rows of the scorecard outside their proposed limits, each a part of its own with a film of two halves (457): C41, the palm
-  that hangs over a struck head; C49, the get-up's first second (a roll onto the front in 0.3 s, a hand at 7 m/s); C43, the hands on
+- The six rows of the scorecard outside their proposed limits, each a part of its own with a film of two halves (457): C49, the get-up's first second (a roll onto the front in 0.3 s, a hand at 7 m/s); C43, the hands on
   the struck place on the floor and the head's cover's elbows; C48, both hands before the trunk; C47, the lying head under a blow;
   C29, the feet's lift when pulled along. Where the measure is wrong and not the body, the change of the measure is put to him.
-  C41 built at 20 (off), `behaviour.palm_head_high_cm` 0 the trial, waiting for his yes on `Saved\Films\c41_pair_fist` and `c41_pair_slap`.
+  C41 done and on (458); the five others to come.
 
 ## Questions: decisions that disagree, and decisions against the files
 
@@ -995,7 +994,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 458 rows (457 numbers; two rows carry the number 390): 269 in force, 144 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 459 rows (458 numbers; two rows carry the number 390): 270 in force, 144 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1457,6 +1456,7 @@ Of the register's 458 rows (457 numbers; two rows carry the number 390): 269 in 
 | 455 | 12-07 | body, behaviour, lying, R4 | in force | The owner's answers to the night's page: 434 to 437, 439 to 441 and 446 to 449 on; 438 and 442 as they are; 450 turned back |
 | 456 | 12-07 | character, process | in force | The "fictional character" line of 22 November stays as it is beside the likeness to his photos |
 | 457 | 12-07 | criteria | in force | The six rows of the scorecard outside their limits taken into work, a part each |
+| 458 | 12-07 | body, behaviour | in force | C41: a struck place of the head at the ear's height held with the elbow up and out; on |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

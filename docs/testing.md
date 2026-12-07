@@ -56,7 +56,7 @@ work only in [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-
 [`docs/decisions.md`](decisions.md#the-register) (that file's section 10 until 29 November 2026, by which name the sections below cite them); the criteria and their limits in
 [`docs/natural-body.md`](natural-body.md#requirements-and-criteria) (C27 with them since 29 November 2026). Sections whose
 heading says a switch is at 0 and that were switched on later, or whose code was taken out, carry a note of 28 November
-2026 under the heading. The baseline at the end of the journal is `answers_455` (374 scenarios, 7 December 2026); on 2 December it was `head_switch` (311 scenarios), on 28 November `n2end`
+2026 under the heading. The baseline at the end of the journal is `c41_458` (374 scenarios, 7 December 2026); on 2 December it was `head_switch` (311 scenarios), on 28 November `n2end`
 (220 scenarios, 14:21) and `audit_before` (the same hashes; that name was saved anew on 2 December 23:30 by audit 9, and the
 28 November audit's own close, `Saved\Bench\audit_after`, keeps its hashes); the clip-following get-up and its switches (`getup.carry`, `getup.match`,
 `getup.clip_*`) were taken out on 27 November ("R2's rest finished"), so every get-up measured before R1 was switched
@@ -18247,3 +18247,8 @@ off at best (0.65 before), the fingers and the heel on the head, 36 N (54 before
 (`palm_jaw_left_holds`, `palm_jaw_right_holds`, `palm_nape_holds`, `palm_face_then_belly`, `palm_slap_head`, `palm_slap_head_edge`)
 keep their hashes at every value. At 20 the suite is `answers_455`'s, 374 of 374, every hash; 77 tests. The film pairs, today and the
 trial, from the front at the head: `Saved\Films\c41_pair_fist\pair.mp4`, `Saved\Films\c41_pair_slap\pair.mp4`.
+
+**Switched on by the owner's yes (decision 458, 13:41):** `behaviour.palm_head_high_cm` 0 in the files. The suite 374 of 374 against
+`answers_455`, the three scenarios above moved and no other; C25's largest jump 386 N*m (`life_regroup_soon`, as before); the new
+baseline `c41_458`. The scorecard `-Quick`, `c41_458`: C41 in (the palm's least gap 0.00 to 0.48 cm, within 1 cm for 1.14 s at
+least, 37 N at most), 18 in, 14 out, 19 not judged; no other row moved.
