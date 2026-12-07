@@ -119,7 +119,7 @@ before it.
 - A kick from a side at a loaded lower leg that arrives at 5 m/s or faster sweeps the leg and the body falls; a slower one is a stumble. By: `reactions.sweep_fell_from_mps` 5; `legs_kick_knee_outside_swept`, `legs_kick_knee_outside_slow_stands`. Decisions: 231, 228.
 - For kicks at a leg from the front, from inside and from behind there is no threshold: the mechanics decide, and the sweep table judges no outcome. By: `Tools/kick-table.ps1`. Decisions: 231, 43.
 - The sweep of a loaded lower leg by the hit's sum is built and stays at 0. By: `reactions.sweep_fell_from_ns` 0. Decisions: 231, 228, 224.
-- The knee gives to a blow from behind: a light blow behind the thigh bends the knee and there is no step. By: `reactions.knee_give` 1, `reactions.knee_give_from_ns` 15, `reactions.knee_give_full_ns` 80, `reactions.knee_give_s` 1.2, `reactions.knee_give_weakening` 0.03. Decisions: 120, 116, 114, 112.
+- The knee gives to a blow from behind: a light blow behind the thigh bends the knee and there is no step. A knee that folds with the hip kept is built and off, waiting for the owner (441). By: `reactions.knee_give` 1, `reactions.knee_give_from_ns` 15, `reactions.knee_give_full_ns` 80, `reactions.knee_give_s` 1.2, `reactions.knee_give_weakening` 0.03, `reactions.knee_give_hip` 1, `reactions.knee_give_bend_deg` 0. Decisions: 441, 120, 116, 114, 112.
 - A blow of 70 N*s or more from behind at the knee fells the body, and the rule reaches 24.7 cm above and below the knee; it is not narrowed to the knee itself. By: `reactions.knee_fell_from_ns` 70, `reactions.knee_give_reach_cm` 24.7. Decisions: 157, 156, 121, 114, 112.
 
 **Hands to the struck place**
@@ -904,7 +904,8 @@ says one thing and the files another; item 25 is the documents' text behind the 
 6. **Work left "to the soft legs"** (115, 116, 119, 122, 127, 150, 151, 153 and 12 against 237 and 243). The bound of one or two steps
    at 80 N*s, the lean from the ankles after a step back, the knee that folds under a kick, the legs against a wall, tone: each was left
    to soft legs that 237 and 243 then did not make (R4 keeps the hold and steps from recorded motion). No row gives them a place.
-   Recommended: each becomes an item of R4's steps from recorded motion, put to him on its own film. Other: dropped.
+   Recommended: each becomes an item of R4's steps from recorded motion, put to him on its own film. Other: dropped. The knee that folds
+   under a kick, built and off on 7 December with its films (441).
 7. **The knockdown's fall** (99 against 374 and 383). 99: the knockdown's fall stays as it is. `life.fall_step` 1 (374, kept by 383)
    also changes how a body knocked down by the head lies; his film in 383 was the fall onto the back, not a knockdown. Recommended: a
    film of two halves of the knockdown with the step and without, for his yes. Other: the step stays as it is. The films, made on
@@ -1428,6 +1429,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 438 | 12-07 | fall | one-off | The knockdown filmed with the step that fails and without, for question 7 |
 | 439 | 12-07 | fall | one-off | The shove's elbows filmed at two reaches of the catch, for decision 179's remark |
 | 440 | 12-07 | body | built at 0 | The relaxed arms and neck held while the body reacts (tone.relaxed_calm_only) |
+| 441 | 12-07 | legs | built, off | A knee that folds under a kick from behind (reactions.knee_give_hip, knee_give_bend_deg) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

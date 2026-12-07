@@ -2011,6 +2011,42 @@ void USandboxBodyController::UpdatePoseTurns()
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 		}
 	}
+	// Decision 441 (reactions.knee_give_bend_deg): a knee that gives to a blow from behind is asked to fold, the hip half as far,
+	// fading as its strength comes back (KneeGiveScale's time).
+	if (Tuning.Reactions.KneeGiveBendDeg > 0.0 && IsUpright())
+	{
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const double LastsS = Tuning.Reactions.KneeGiveS * KneeGiveAmount[Side];
+			const double Left = KneeGiveAmount[Side] > 0.0 && LastsS > 0.0 ? FMath::Clamp(1.0 - (ElapsedS - KneeGiveS[Side]) / LastsS, 0.0, 1.0) : 0.0;
+			if (Left <= 0.0)
+			{
+				continue;
+			}
+			FSandboxPose Fold;
+			for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
+			{
+				if (FCString::Strcmp(SandboxPoseJoints[Joint], *CalfBoneName[Side].ToString()) == 0)
+				{
+					Fold.Joints[Joint].Swing1Deg = Tuning.Reactions.KneeGiveBendDeg;
+				}
+				else if (FCString::Strcmp(SandboxPoseJoints[Joint], *ThighBoneName[Side].ToString()) == 0)
+				{
+					Fold.Joints[Joint].Swing1Deg = 0.5 * Tuning.Reactions.KneeGiveBendDeg;
+				}
+			}
+			// Brought in over a reflex's time, not in a frame (pose turns reach the muscles unblended). Fixed: the knee's own give is
+			// at once, and the fold follows it as a person's knee does under the weight.
+			constexpr double FoldInS = 0.12;
+			const double FoldIn = FMath::Clamp((ElapsedS - KneeGiveS[Side]) / FoldInS, 0.0, 1.0);
+			TArray<FSandboxPoseTurn> In;
+			PoseRig.BuildTurns(Fold, FMath::SmoothStep(0.0, 1.0, Left) * FMath::SmoothStep(0.0, 1.0, FoldIn), In);
+			for (const FSandboxPoseTurn& Each : In)
+			{
+				MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
+			}
+		}
+	}
 	// Decision 435 (life.cover_peek): over a peek the head's cover gives up its bow of the neck, so that the look toward the player
 	// (let past the gaze's bounds, StepGazeToward) starts from a head that is not bowed: added on top, its own angle back. By the
 	// peek's share alone: a peek begins only under the head's cover, and the share fades over cover_peek_in_s whatever ends it (gated
@@ -11434,7 +11470,9 @@ double USandboxBodyController::KneeGiveScale(FName ChildBone) const
 			const double Left = LastsS > 0.0 ? FMath::Clamp(1.0 - (ElapsedS - KneeGiveS[Side]) / LastsS, 0.0, 1.0) : 0.0;
 			if (Left > 0.0)
 			{
-				return 1.0 - Left * (1.0 - Tuning.Reactions.KneeGiveWeakening);
+				// (Decision 441, reactions.knee_give_hip: the hip takes that share of it.)
+				const double Share = ChildBone == ThighBoneName[Side] ? Tuning.Reactions.KneeGiveHip : 1.0;
+				return 1.0 - Left * (1.0 - Tuning.Reactions.KneeGiveWeakening) * Share;
 			}
 		}
 	}

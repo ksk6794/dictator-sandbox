@@ -17815,3 +17815,26 @@ turn from the chest): from the front 8.2 degrees at most where the audit read 87
 over 35 for 2.0 s, which the film shows as the chin to the chest for 0.3 s and then the head bowed under the left palm laid on the back of
 the head (`behaviour.palm_hold`'s face hold) until 5.2 s (`Saved\Films\a10_hit_head_back_25`). The neck's reflex and the head held steady,
 on since decisions 348 and 369, have taken the fold away; nothing changed for it tonight.
+
+## A knee that folds under a kick from behind (`reactions.knee_give_hip`, `knee_give_bend_deg`, decision 441; 7 December 2026, 02:50 to 03:20)
+
+Under the owner's delegation of 6 December, 23:40; his word on decision 116 ("a kick under the knee bends the knee; on the film the leg is
+thrown forward"). Today's `legs_kick_knee_gives` (a foot at 4 m/s into the top of the left calf from behind, 34.6 N*s): the knee gives at
+3.12 s, the body staggers at 3.36 s and walks, a step of 47.7 cm with the struck foot and a follow of 57.0 cm, both knees deep in a lunge.
+
+**The hip kept** (`reactions.knee_give_hip` 0.5, 0.2, 0; `Saved\Sweeps\knee1`): no step for the balance; the kick pushes the struck foot
+30 cm forward along the floor with the knee nearly straight, and it steps back to its place 1 to 1.5 s later. At 0 the sweep table's 4 m/s
+kick at the knee from behind falls where it stepped, and its 10 m/s one gains energy past its limit; at 0.5 `legs_knee_hard_falls` gains 53.7 J
+for 40. At 0.3 the table is OK and the knee kick at 4 m/s stands.
+
+**The knee asked to fold** (`reactions.knee_give_bend_deg`, `knee2`): the knee's target bent that far and the hip's half as far while it
+gives, in over 0.12 s (a fixed constant: pose turns reach the muscles unblended) and out with the give. With the hip at 0.3 and 40 degrees
+the knee bends forward and the body dips 0.3 to 0.5 s after the kick and rises: `legs_kick_knee_gives` takes a step of 46.2 cm and a follow of
+22.7 cm, the table's knee kick at 4 m/s stands with no step (`Saved\Matrix\kick_table_d441_fold`; today two steps), its kick at the calf
+from behind three steps for two, every other kick as today, the largest command jump 352 N*m. The suite with the trial (`Saved\Suites\knee_fold`)
+373 of 374: `legs_kick_knee_gives` ends 2.9 cm fore and aft for its 2.2, a limit written for the walk; the suite's largest command jump 395
+N*m as today. Tried and not taken: the fold with the hip as weak as the knee (three steps); the fold of 60 degrees (a step of 58 cm, the
+same stance 2.28 cm fore and aft); the hip at 0.6 with 50 degrees (`legs_knee_hard_falls` gains 50.5 J for 40).
+
+**Off** (1 and 0 in the files): the suite 374 of 374 with the hashes of `r4_peek_aimed`; 76 unit tests. **Films** (today beside 0.3 and 40,
+close on the legs): `Saved\Films\d441_knee` and `d441_knee47` (the table's 4 m/s kick at the knee from behind).

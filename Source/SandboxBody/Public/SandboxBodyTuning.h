@@ -1133,6 +1133,17 @@ struct FSandboxReactionTuning
 	double KneeGiveS = 0.0;
 	double KneeGiveWeakening = 0.0;
 	/**
+	 * Decision 441 (the owner's word on decision 116: "a kick under the knee bends the knee"): the share of knee_give's weakening that
+	 * the hip of the struck leg takes as well. 1: the hip as weak as the knee, as before (a thigh that holds nothing lets the struck
+	 * foot swing forward); below it the hip keeps that much of its strength and the knee folds with the foot on the floor.
+	 */
+	double KneeGiveHip = 0.0;
+	/**
+	 * Decision 441: the struck leg's knee asked to bend this far while it gives, the hip half as far, both fading as its strength
+	 * comes back (knee_give_s): the knee folds with the foot on the floor. Degrees; 0: no bend asked for, as before.
+	 */
+	double KneeGiveBendDeg = 0.0;
+	/**
 	 * L2, with balance.chosen_step (the owner, 29 November 2026): a second blow that would ask for a chosen step (the upper
 	 * trunk, or the face from the front), landing while the body staggers and within this long of the first, fells it
 	 * (0: never by this rule). s.

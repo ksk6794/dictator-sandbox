@@ -790,6 +790,8 @@ namespace
 		Visitor(FString(TEXT("reactions.knee_give_reach_cm")), Tuning.Reactions.KneeGiveReachCm);
 		Visitor(FString(TEXT("reactions.knee_give_s")), Tuning.Reactions.KneeGiveS);
 		Visitor(FString(TEXT("reactions.knee_give_weakening")), Tuning.Reactions.KneeGiveWeakening);
+		Visitor(FString(TEXT("reactions.knee_give_hip")), Tuning.Reactions.KneeGiveHip);
+		Visitor(FString(TEXT("reactions.knee_give_bend_deg")), Tuning.Reactions.KneeGiveBendDeg);
 		Visitor(FString(TEXT("reactions.knee_fell_from_ns")), Tuning.Reactions.KneeFellFromNs);
 		Visitor(FString(TEXT("reactions.sweep_fell_from_ns")), Tuning.Reactions.SweepFellFromNs);
 		Visitor(FString(TEXT("reactions.sweep_load_share")), Tuning.Reactions.SweepLoadShare);
@@ -2422,6 +2424,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Reactions.KneeGiveReachCm, 100.0, TEXT("reactions"), TEXT("knee_give_reach_cm"), OutError) ||
 		!CheckRange(Reactions.KneeGiveS, 10.0, TEXT("reactions"), TEXT("knee_give_s"), OutError) ||
 		!CheckRange(Reactions.KneeGiveWeakening, 1.0, TEXT("reactions"), TEXT("knee_give_weakening"), OutError) ||
+		!CheckRange(Reactions.KneeGiveHip, 1.0, TEXT("reactions"), TEXT("knee_give_hip"), OutError) ||
+		!CheckRange(Reactions.KneeGiveBendDeg, 90.0, TEXT("reactions"), TEXT("knee_give_bend_deg"), OutError) ||
 		!CheckRange(Reactions.KneeFellFromNs, 1000.0, TEXT("reactions"), TEXT("knee_fell_from_ns"), OutError) ||
 		!CheckRange(Reactions.SweepFellFromNs, 1000.0, TEXT("reactions"), TEXT("sweep_fell_from_ns"), OutError) ||
 		!CheckRange(Reactions.SweepLoadShare, 1.0, TEXT("reactions"), TEXT("sweep_load_share"), OutError) ||
