@@ -926,6 +926,11 @@ namespace
 		Visitor(FString(TEXT("getup.start_blend_s")), Tuning.GetUp.StartBlendS);
 		Visitor(FString(TEXT("getup.start_order")), Tuning.GetUp.StartOrder);
 		Visitor(FString(TEXT("getup.start_order_roll")), Tuning.GetUp.StartOrderRoll);
+		Visitor(FString(TEXT("getup.lag_pace")), Tuning.GetUp.LagPace);
+		Visitor(FString(TEXT("getup.lag_pace_from_deg")), Tuning.GetUp.LagPaceFromDeg);
+		Visitor(FString(TEXT("getup.lag_pace_to_deg")), Tuning.GetUp.LagPaceToDeg);
+		Visitor(FString(TEXT("getup.lag_pace_min")), Tuning.GetUp.LagPaceMin);
+		Visitor(FString(TEXT("getup.lag_pace_s")), Tuning.GetUp.LagPaceS);
 		Visitor(FString(TEXT("getup.start_order_s")), Tuning.GetUp.StartOrderS);
 		Visitor(FString(TEXT("getup.start_arms_at")), Tuning.GetUp.StartArmsAt);
 		Visitor(FString(TEXT("getup.start_legs_at")), Tuning.GetUp.StartLegsAt);
@@ -1903,7 +1908,12 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.StrictRelease, 2.0, TEXT("getup"), TEXT("strict_release"), OutError) ||
 		!CheckRange(GetUp.StartBlendS, 10.0, TEXT("getup"), TEXT("start_blend_s"), OutError) ||
 		!CheckRange(GetUp.StartOrder, 1.0, TEXT("getup"), TEXT("start_order"), OutError) ||
-		!CheckRange(GetUp.StartOrderRoll, 1.0, TEXT("getup"), TEXT("start_order_roll"), OutError) ||
+		!CheckRange(GetUp.StartOrderRoll, 2.0, TEXT("getup"), TEXT("start_order_roll"), OutError) ||
+		!CheckRange(GetUp.LagPace, 1.0, TEXT("getup"), TEXT("lag_pace"), OutError) ||
+		!CheckRange(GetUp.LagPaceFromDeg, 180.0, TEXT("getup"), TEXT("lag_pace_from_deg"), OutError) ||
+		!CheckRange(GetUp.LagPaceToDeg, 180.0, TEXT("getup"), TEXT("lag_pace_to_deg"), OutError) ||
+		!CheckRange(GetUp.LagPaceMin, 1.0, TEXT("getup"), TEXT("lag_pace_min"), OutError) ||
+		!CheckRange(GetUp.LagPaceS, 10.0, TEXT("getup"), TEXT("lag_pace_s"), OutError) ||
 		!CheckRange(GetUp.StartOrderS, 10.0, TEXT("getup"), TEXT("start_order_s"), OutError) ||
 		!CheckRange(GetUp.StartArmsAt, 1.0, TEXT("getup"), TEXT("start_arms_at"), OutError) ||
 		!CheckRange(GetUp.StartLegsAt, 1.0, TEXT("getup"), TEXT("start_legs_at"), OutError) ||

@@ -1,5 +1,6 @@
 {
   "name": "getup_drag_ankles_crouch",
+  "comment": "Decision 471 (7 December 2026, getup.lag_pace): its events 0.45 s later than before, so that they meet the rising body in the phase they met it in before (after its roll the clip now waits for a body that lags it, and the rise comes later).",
   "duration_s": 22.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -36,7 +37,7 @@
           "grip": 0
         },
         {
-          "t": 4.9,
+          "t": 5.35,
           "location_cm": [
             -113,
             5,
@@ -45,7 +46,7 @@
           "grip": 0
         },
         {
-          "t": 5.25,
+          "t": 5.7,
           "location_cm": [
             -113,
             5,
@@ -70,7 +71,7 @@
           "grip": 0
         },
         {
-          "t": 4.9,
+          "t": 5.35,
           "location_cm": [
             -72,
             88,
@@ -79,7 +80,7 @@
           "grip": 0
         },
         {
-          "t": 5.25,
+          "t": 5.7,
           "location_cm": [
             -72,
             88,
@@ -90,7 +91,7 @@
       ]
     },
     {
-      "t": 5.9,
+      "t": 6.35,
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "foot_l",
@@ -162,7 +163,7 @@
       ]
     },
     {
-      "t": 5.9,
+      "t": 6.35,
       "type": "effector",
       "effector": "hand_right",
       "at_bone": "foot_r",

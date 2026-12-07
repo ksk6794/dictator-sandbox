@@ -1,5 +1,6 @@
 {
     "name":  "protect_hit_rising_head",
+    "comment":  "Decision 471 (7 December 2026, getup.lag_pace): its events 0.15 s later than before, so that they meet the rising body in the phase they met it in before (after its roll the clip now waits for a body that lags it, and the rise comes later).",
     "duration_s":  24,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -22,7 +23,7 @@
              },
     "events":  [
                    {
-                       "t":  5.9,
+                       "t":  6.05,
                        "type":  "impulse",
                        "body":  "head",
                        "impulse_ns":  15,

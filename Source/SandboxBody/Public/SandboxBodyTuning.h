@@ -2703,9 +2703,20 @@ struct FSandboxGetUpTuning
 	 * what is left of StartOrderS since the attempt began (the roll's time taken off; never less than StartBlendS): the clip's clock
 	 * waits for the muscles, which come up from the roll's start, so nothing lags a clip that plays. 0: after a roll the whole pose
 	 * crosses to the clip's by one share over StartBlendS (most rolls are over in a third of a second, and the clip's pose came in whole
-	 * inside the gathering, from 0.77 s of the clip).
+	 * inside the gathering, from 0.77 s of the clip). 2 (C49, 7 December 2026): after a roll the gathering's whole StartOrderS, part by
+	 * part, not cut by the roll's time (a roll of the staged turn takes about 3 s, which left the cut gathering nothing but StartBlendS).
 	 */
 	double StartOrderRoll = 0.0;
+	/** C49 (7 December 2026): 1: a led clip slows while the pelvis lags its tilt, from lag_pace_from_deg off the clip's pelvis (no
+	 *  slower) to lag_pace_to_deg (lag_pace_min of its pace), smoothly between. After a roll the muscles are up and the clip ran at its
+	 *  pace from its first tick, its pelvis rising 70 to 100 degrees ahead of the body's, which the carry then pulled after it. 0: off. */
+	double LagPace = 0.0;
+	double LagPaceFromDeg = 0.0;
+	double LagPaceToDeg = 0.0;
+	double LagPaceMin = 0.0;
+	/** Over this long from when the attempt's clip was laid (its last LagPaceFadeS fading out); after it the clip keeps its pace
+	 *  whatever the lag, so that a body that cannot follow still reaches the waits that give an attempt up. */
+	double LagPaceS = 0.0;
 	double StartArmsAt = 0.0;
 	double StartLegsAt = 0.0;
 	double StartPartShare = 0.0;

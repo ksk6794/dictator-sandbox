@@ -4265,7 +4265,7 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 			if (bPush || (Tuning.GetUp.StartOrder > 0.5 && (!bAfterRoll || Tuning.GetUp.StartOrderRoll > 0.5)))
 			{
 				ClipHold.CrossS = bPush ? FMath::Max(Tuning.GetUp.TablePushS, Tuning.GetUp.StartBlendS)
-					: FMath::Max(Tuning.GetUp.StartOrderS - (bAfterRoll ? ElapsedS - StateEnteredS : 0.0), Tuning.GetUp.StartBlendS);
+					: FMath::Max(Tuning.GetUp.StartOrderS - (bAfterRoll && Tuning.GetUp.StartOrderRoll < 1.5 ? ElapsedS - StateEnteredS : 0.0), Tuning.GetUp.StartBlendS);
 				// What was handed over last belongs to the clip before: a layer let go before this cross hands a pose over must
 				// not go on from it (ReleaseClipPose).
 				ClipHold.Last.Reset();
@@ -7807,6 +7807,21 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
 	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
 	ClipHold.Rate = Ease < 1.0 || bHeldDown || bThrough || bPushing ? 0.0 : OwnRate * HoldPace;
+	// getup.lag_pace (C49): the clip goes no faster than a body that lags its pelvis's tilt can follow (the tilt as the log's line
+	// above reads it).
+	// Only in the attempt's first getup.lag_pace_s (a body that cannot follow is not kept from the waits that give it up).
+	if (Tuning.GetUp.LagPace > 0.5 && ClipHold.Rate > 0.0 && Tuning.GetUp.LagPaceToDeg > Tuning.GetUp.LagPaceFromDeg &&
+		ElapsedS - GetUpRun.ClipStartedS < Tuning.GetUp.LagPaceS)
+	{
+		// Fixed: the window's end the slowing fades over (a pace that came back in a tick would jump every target's speed).
+		constexpr double LagPaceFadeS = 0.5;
+		const double Since = ElapsedS - GetUpRun.ClipStartedS;
+		const double Fade = 1.0 - FMath::SmoothStep(0.0, 1.0, (Since - (Tuning.GetUp.LagPaceS - LagPaceFadeS)) / LagPaceFadeS);
+		const FVector Leans = (Now.GetRotation() * Goal.GetRotation().Inverse()).RotateVector(FVector::UpVector);
+		const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Leans.Z, -1.0, 1.0)));
+		const double Behind = FMath::SmoothStep(0.0, 1.0, (TiltDeg - Tuning.GetUp.LagPaceFromDeg) / (Tuning.GetUp.LagPaceToDeg - Tuning.GetUp.LagPaceFromDeg));
+		ClipHold.Rate *= FMath::Lerp(1.0, Tuning.GetUp.LagPaceMin, Behind * Fade);
+	}
 	// The owner on the rise's film (5 December 2026: "the rise onto the feet at the end faster: after a slow rise he quickly shifts
 	// his feet, the contrast in speed is plain"): over the clip's last life.rise_end_s the clip runs life.rise_end_rate times
 	// faster, the pelvis's rise still held by life.rise_pace_rise_mps below.
