@@ -17839,7 +17839,7 @@ same stance 2.28 cm fore and aft); the hip at 0.6 with 50 degrees (`legs_knee_ha
 **Off** (1 and 0 in the files): the suite 374 of 374 with the hashes of `r4_peek_aimed`; 76 unit tests. **Films** (today beside 0.3 and 40,
 close on the legs): `Saved\Films\d441_knee` and `d441_knee47` (the table's 4 m/s kick at the knee from behind).
 
-## The lean after a step back, read again on today's body (decisions 152 and 153; 7 December 2026, 03:00 to 03:10)
+## The lean after a step back, read again on today's body (decisions 152 and 153; 7 December 2026, 02:55 to 02:58)
 
 Question 6 of `docs/decisions-today.md` lists the lean from the ankles after a step back (decision 152: "better that such a lean did not
 arise without support") among the work left to soft legs. Read again on the body of today, from the side (`Tools\film.ps1 -Camera side`):
@@ -17853,7 +17853,7 @@ arise without support") among the work left to soft legs. Read again on the body
 So nothing is left of 152's lean to build: what shows after the step back where the thigh was struck is the reaction he took. Not
 offered again without his word.
 
-## The steps at 80 N*s read again, and a regrouping step held short, tried and taken back (decision 150; 7 December 2026, 03:10 to 03:30)
+## The steps at 80 N*s read again, and a regrouping step held short, tried and taken back (decision 150; 7 December 2026, 02:58 to 03:02)
 
 Question 6 of `docs/decisions-today.md` lists decision 150's bound (one or two steps at 80 N*s into the chest and the pelvis) among the work
 left to soft legs. The push matrix's row of 80 N*s (`Tools\push-matrix.ps1 -Impulses "80"`) on today's body: the chest from eight sides
