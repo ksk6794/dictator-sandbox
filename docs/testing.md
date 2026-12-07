@@ -18169,3 +18169,22 @@ and after (`q18b_lids`): the left eye's close sheet changes by 0.44, 0.43, 0.47 
 quarters and shut, the change at the lid's fold and at its outer corner, where a dark red streak of the bake is gone; the open eye
 as before. The suite 374 of 374 with `r4_peek_aimed`'s hashes; `Tools\frame-budget.ps1` OK, far 7.32, near 7.89, session 6.95 ms, the
 card's memory 5.14 GB. The owner: «Берём пробу». `Content/HeadImport` removed after the build.
+
+## The owner's answers to the night's page, switched on together (decision 455; 7 December 2026, 10:40 to 11:30)
+
+Every answer as recommended. The values together on the suite (`-Tune`, before the files): 363 of 374. The expected: the four that
+measure the muscles, the side brace at a wall, `legs_kick_knee_gives`' feet fore and aft (3.27 cm for 2.2), `breath_lying_front`'s
+stillness (1.08 s for 1.0). Not foreseen: `life_cover_peek` and `life_cover_peek_sit` asked for one change of tuning that is now none;
+`fall_catch_forward`'s head speed is null, the head no longer touching the floor with the shorter reach; `pull_walk_tug` 72 cm for 70
+(the turned walk alone 93, decision 434). `getup_laid_beside_table_front` and `hit_chest_200_forward_falls`, over their limits with one
+value alone, pass with all of them, and their limits stay.
+
+The side brace at a wall, struck from 170 to 205 N*s on the files (`Saved\Sweeps\wall455d`, `wall455b`): no catch to 180,
+one hand 182 to 186, none 188 and 190, both 192, a fall from 194. Before the answers it held to 200. Each of the two moves it about
+5 N*s: with the old tone and the reach 0.65 it falls at 200, with the new tone and the reach 0.75 at 200 and not at 195. The scenario is
+struck with 184 N*s, in the band where a hand braces.
+
+With the files: the suite 374 of 374, baseline `answers_455`; `checks.ps1` seven tools (`Saved\Checks\ans455`): the push matrix
+160 runs, the knockdowns 8 of 8 (slowest to rest 2.27 s), the stand on three seeds 149 of 150 (142 at the first attempt), the grab's
+93 pulls, the sweep table (4 m/s 8 stepped; 7 and 10 m/s 4 stepped, 4 fell), compliance, the scorecard with every verdict as before
+(C4's arms 19 and 24 N*m/rad for 38 and 40; C16 by hand 0.18 m/s for 0.10; C18 1.6 s for 1.4).
