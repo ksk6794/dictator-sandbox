@@ -18485,3 +18485,24 @@ and `supine_hit200` (`compare.jpg` in each) show little: the forearm comes down 
 muscles (6 N*m/rad, `damping_s` 0.8, so gravity's 2 N*m turns it at about 0.4 rad/s), and by then the get-up's clip has the arms. Left at
 0: the look does not pay for 127 moved scenarios and ten to rewrite. What would: the lying arms' damping, or the rest begun sooner for
 the arms alone; both move the same scenarios, and both are for the owner's word.
+
+### M4 part 4: the chair lifted by one hand and by two (7 December 2026, under decision 476)
+
+Two scenarios with the movable room's chair (5 kg, six boxes) 1.5 m from the body: `prop_chair_lift_one_hand` takes it by the top of its
+backrest with the right hand, `prop_chair_lift_two_hands` with both 30 cm apart; each lifts it 40 cm over 1.5 s, holds it 1.5 s, lowers
+it and lets go. Held by one point the chair hangs tilted, its seat swung under the backrest (the hand's turn is held by 20 N*m/rad), and
+the first put-downs tipped it onto its back after the release: set down on its back legs, or pushed over by the hand's ball when the
+hand let go of a press of 370 N (its target 12 cm under the grab, which the floor held up). A sweep of twelve put-downs
+(`Saved\Sweeps\chairvar`) found the one that lands it on its four legs: the hand at the grab's height, drawn 8 cm back before it
+opens (tilt 0 to 1.3 degrees at the end, against 86 to 93 for the hand not drawn back).
+
+| | One hand | Two hands, each |
+| --- | --- | --- |
+| Behind its target, lifting and holding, median (largest) | 1.7 cm (2.1) | 0.8 cm (1.1 and 1.2) |
+| Force it holds with, median | 49 N | 24 and 25 N |
+| Grab slips, overloads | 0 | 0 |
+| The chair's fastest | 0.41 m/s | 0.38 m/s |
+
+The box of 5 kg of 2 December: one hand 1.8 cm in the median. With the crate of 40 kg that one hand cannot lift (`prop_lift_heavy_*`)
+the criterion is met. The suite 383 of 383, the 381 of `belly_477` with their hashes; baseline `m4_chairlift`. Films
+`Saved\Films\chair_prop_chair_lift_one_hand` and `chair_prop_chair_lift_two_hands`.
