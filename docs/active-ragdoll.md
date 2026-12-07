@@ -1549,8 +1549,9 @@ do is not written anywhere yet.
 The owner's session in the headset, with a page of what to try and what should happen, as for the sessions of 29 November. Every
 table on the last baseline: the push matrix by decision 96, the knockdowns and the grab's pulls (they have no seed and are run
 once) and the stand on three seeds. The
-scorecard with C41 to C51 beside C1 to C40 (not done: `Tools\natural.ps1` has rows for C1 to C26; C27 to C51 are read by the
-tools their rows name, or on films). The documents: `docs/PRD.md`'s Status, `CLAUDE.md`, the "Today" of the criteria. Then
+scorecard with C41 to C51 beside C1 to C40 (done on 7 December 2026: `Tools\natural.ps1` has a row for each of C1 to C51, those
+past C26 read from its own set, the latest whole suite and the latest tables; a row whose limit is the owner's eye or a film says
+`-` with what can be measured). The documents: `docs/PRD.md`'s Status, `CLAUDE.md`, the "Today" of the criteria. Then
 the owner's word on what was put off (decision 103): the order written by decision 106 (the soft body, then the rest of M4, M4b
 and M5) is confirmed or changed; the authority down, variation, the reactions from recorded clips and the rows of the audit marked
 "no work" are asked apart.

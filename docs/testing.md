@@ -18200,3 +18200,26 @@ for a calm upright body whose group stands relaxed or limp. It now does (`Relaxe
 C4 in, the wrist 5 and the neck 24 N*m/rad, where decision 455's check set read 19 and 24, out. Every other row as before. The build
 and the suite against `answers_455`: 374 of 374, the same hashes (the changes in code are comments, three scenarios' descriptions and
 the tools' printed text).
+
+## The scorecard's rows C27 to C51 (the owner's "Добавляй", 7 December 2026, 11:40 to 12:35)
+
+L8's plan had the scorecard hold C41 to C51 beside C1 to C40; `Tools\natural.ps1` stopped at C26. It now has a row for each of C1 to
+C51. Those past C26 read the scorecard's own set (two blows from a side added, 15 N*s on the head and 50 into the chest, for C47's
+standing reference; the 42 runs before them keep their hashes), the latest whole suite's metrics (as C25 does), and the latest pull
+table, sweep table and push matrix run with the files' values. A suite scenario that sets values of its own (`Sandbox.Tune` or its
+file's overrides) is left out of these rows, but for the three perception switches a session with `-Perception` sets; 13 such would
+have been read. A fresh reader of the first version found five ways it measured the wrong thing (a get-up that never rose counted as
+within; tuned scenarios read as today's body; C39's first motion of a body already rising and offers that wait by decision 94;
+C43's palm gaps mixed with the knockdown's face hold; C47 without a check of the blow's length); all five put right. C1 to C26 are the
+same in every field as before (`sc51_before_full` against `sc51_full2`); `-Quick` 32 s and the whole 103 s, as before.
+
+`sc51_full2` (the suite of 11:07, the tables of `Saved\Checks\ans455`): 17 in, 16 out, 18 not judged. Of the new rows in: C27 (148
+of 149 risen within both), C28, C33, C34, C38, C39 (first motion 0.30 s; the 10 cm within 1.5 s not read by any metric), C42, C45,
+C46 (feet and steps; the support knee 50 to 78 degrees after 80 N*s printed, not judged, decision 118), C51. Out: C29 (no fall in 17,
+but the first lift 0.39 to 1.48 s, 9 of 16 within 0.20 to 0.45), C41 (`palm_hit_head_stands`: the palm's middle never within 1 cm,
+least 1.39; the three holds after a hit by impulse touch), C43 (the head cover's elbows 30 to 45 cm apart for the proposal's 15;
+decision 165 took 45 over 39, which turned an arm over), C47 (a body on its chest struck on the head moves 0.43 of a standing one's
+for 0.7), C48 (both hands before the trunk in 3 of 7 falls: the diagonals by hand land one hand, and a fall to a side by a blow
+lands the pelvis in the frame of the first forearm), C49 (the hand's fastest in a get-up's first second 1.63 m/s in the median for
+1.0; the most, 7.03, a hand that met the chair). Not judged: the owner's eye or a film (C30, C35, C36, C44, C50), not measured
+(C31), not built (C32, C40), C37 read as C41. These are readings against the plan's proposals, not decisions.

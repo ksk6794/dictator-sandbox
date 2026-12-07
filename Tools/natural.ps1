@@ -4,14 +4,20 @@
 #   ... -Label before_n2          names the output: Saved\Natural\<Label> (default 'latest')
 #   ... -Baseline before_track    prints that report's figures beside this one's
 #   ... -Tune "name=value,..."    tuning overrides for every run
-#   ... -Quick                    leaves out the stand of 150 falls on three seeds (C19 and C21 from the four get-ups alone; C20 not run)
+#   ... -Quick                    leaves out the stand of 150 falls on three seeds (C19, C21, C27 and C49 from the four get-ups alone; C20 not run)
 #   ... -NoPrior                  without the pose database (Tools\pose-prior.ps1 -Build)
 #
 # The set: a stand of 62 s; blows of 30 and 80 N*s on the chest from four sides; knockdowns by a blow of 200 N*s from eight
-# sides and by two fists from sixteen; the get-ups from four sides; five strikes; 48 steady pushes (Tools\compliance.ps1); the stand
-# of falls on three seeds (Tools\getup-seeds.ps1). Its own runs, the pushes and the seeds run at the same time through one queue
-# of -Parallel engine processes (docs/fast-checks.md, SP-3; the set's queue inside Tools\checks.ps1). Figures that need all of
-# today's scenarios (C25) are read from the latest run of the suite.
+# sides and by two fists from sixteen; the get-ups from four sides; five strikes; two blows from a side on a standing body, 15 N*s
+# on the head and 50 on the chest (C47's reference); 48 steady pushes (Tools\compliance.ps1); the stand of falls on three seeds
+# (Tools\getup-seeds.ps1). Its own runs, the pushes and the seeds run at the same time through one queue of -Parallel engine
+# processes (docs/fast-checks.md, SP-3; the set's queue inside Tools\checks.ps1); about 32 s with -Quick, 102 s without.
+# A row for every criterion, C1 to C51. Figures that need today's scenarios are read from the latest whole run of the suite (C25, and
+# C33 to C51's protections, holds, commands, guards and breath), the tables' from their latest run with the files' values in
+# Saved\Matrix or a check set's folder (the pull table for C28 and C29, the sweep table for C30, the push matrix for C45, a stand with
+# -Near for C33 and C39 when there is one): each such row says whose figures they are and when they were written, and a table that
+# was never run leaves its row "-" with the tool to run. A suite scenario that runs with a value of its own (its "tune" or a
+# Sandbox.Tune event; a session's -Perception switches excepted) is not today's body: the rows leave it out and say how many.
 #
 # It reports and judges nothing: the limits are proposals until the owner has set them, and a row says "in" or "out"
 # of the proposal. "-" is what cannot be measured before the part that builds it. Writes Saved\Natural\<Label>\report.json.
@@ -81,6 +87,9 @@ foreach ($existing in @('getup_back', 'getup_front', 'getup_left', 'getup_right'
     if ($existing -like 'getup_*') { $set = 'getup' }
     Add-Trial $set "set_$existing" $copy
 }
+# C47: the standing body's travel under the blows the suite gives a lying and a rising body (15 N*s on the head, 50 into the chest, from a side).
+Add-Trial 'side' 'side_head_015' (New-Blow 'head' 15 0 4.0)
+Add-Trial 'side' 'side_trunk_050' (New-Blow 'spine_04' 50 0 4.0)
 
 $started = Get-Date
 # The pushes and the seeds are tools of their own, started first and run beside this set's own runs in one queue: this
@@ -365,10 +374,52 @@ if ($suite -and $suite.tier) { $suiteTier = [string]$suite.tier; $suite = $null 
 $suiteWritten = ''
 if ($suite) { $suiteWritten = (Get-Item (Join-Path $ToolsOut 'suite.json')).LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
 $jumps = @()
+# What rows C33 to C51 read of each of those scenarios, taken as C25 reads it (a run's whole metrics are not kept: 340 of them are large).
+$suiteFacts = @()
+# The files' values (Config\Tuning), which a scenario's own are held to: a scenario that runs with a value of its own (its file's
+# "tune", or a Sandbox.Tune console event: control.tuning_source.overrides and control.tuning_changes) is not today's body, and rows
+# C33 to C51 leave it out and say how many they left. The switches a session with -Perception sets (Tools\play.ps1: gaze,
+# anticipation and the guard at 1) are what a person sees in the headset and stay.
+$filesTuning = @(@('body.json', 'effectors.json', 'poses.json', 'tools.json') | ForEach-Object { Read-JsonFile (Join-Path $RepoRoot "Config\Tuning\$_") })
+$seeingSwitches = @('perception.gaze', 'perception.anticipate', 'perception.guard')
+function Get-FilesValue([string]$Name) {
+    foreach ($tuningFile in $filesTuning) { $value = Get-JsonPath $tuningFile $Name; if ($null -ne $value) { return $value } }
+    return $null
+}
+function Get-OwnTuning($Run) {
+    $names = @()
+    $overrides = $Run.control.tuning_source.overrides
+    if ($overrides) {
+        foreach ($override in @($overrides.PSObject.Properties)) {
+            if ($seeingSwitches -contains $override.Name -and [string]$override.Value -eq '1') { continue }
+            $filesValue = Get-FilesValue $override.Name
+            $number = 0.0
+            if ($null -eq $filesValue) { $names += $override.Name }
+            elseif ([double]::TryParse([string]$filesValue, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$number) -and
+                [double]::TryParse([string]$override.Value, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$number)) {
+                if ([Math]::Abs([double]$filesValue - [double]$override.Value) -gt 1e-9) { $names += $override.Name }
+            } elseif ([string]$filesValue -ne [string]$override.Value) { $names += $override.Name }
+        }
+    }
+    foreach ($change in @(Known $Run.control.tuning_changes)) {
+        foreach ($changed in @($change.values.PSObject.Properties)) {
+            if ($seeingSwitches -contains $changed.Name -and [string]$changed.Value.to -eq '1') { continue }
+            $names += $changed.Name
+        }
+    }
+    return @($names | Sort-Object -Unique)
+}
+function Get-SuiteFacts([string]$Name, $Run) {
+    return [pscustomobject]@{ name = $Name; fell = ($Run.metrics.fell -eq $true); behaviour = $Run.control.behaviour; perception = $Run.control.perception
+        commands = @(Known $Run.control.commands); blows = @(Known $Run.control.blows); double_overs = $Run.control.double_overs; belly_ns = $Run.control.max_belly_hit_ns
+        recovery_steps = $Run.control.recovery_step_count; regroup_steps = $Run.control.regroup_step_count; lying_still = (Get-JsonPath $Run 'metrics.stillness.longest_still_by_state_s.lying')
+        states = @(Known $Run.control.states); own_tuning = @(Get-OwnTuning $Run); hash = "$($Run.hashes.bodies)/$($Run.hashes.bones)" }
+}
 if ($suite) {
     foreach ($result in @($suite.results | Where-Object { $_.scenario -notlike 'measure_*' -and $_.scenario -notlike 'tune_*' })) {
         $run = Read-JsonFile (Join-Path $RepoRoot "Saved\Scenarios\$($result.scenario)\metrics.json")
         if ($run -and $run.control.mode -eq 'active') {
+            $suiteFacts += Get-SuiteFacts $result.scenario $run
             $jumps += [pscustomobject]@{ scenario = $result.scenario; torque = [double]$run.control.pose.command_step_max_nm; torque_joint = $run.control.pose.command_step_joint; torque_t = $run.control.pose.command_step_t; turn = [double]$run.control.pose.target_step_max_deg; turn_joint = $run.control.pose.target_step_joint; turn_t = $run.control.pose.target_step_t
                 strength = [double]$run.control.pose.strength_step_max; strength_joint = $run.control.pose.strength_step_joint; strength_t = $run.control.pose.strength_step_t
                 jump = [double]$run.control.pose.command_jump_max_nm; jump_joint = $run.control.pose.command_jump_joint; jump_t = $run.control.pose.command_jump_t }
@@ -387,6 +438,348 @@ if ($turns.Count -gt 0) {
     Row 'C25' 'Largest jump of the torque a command asks for' $why '-' 'no larger than the baseline' @()
 }
 Row 'C26' 'Hit, pushed and held in every new phase' 'the get-up has its three scenarios' '-' 'each new phase its three' @()
+
+# --- C27 to C51: from this set, from the latest whole suite (as C25) and from the latest run of the tables that hold them ---------
+
+# The latest result of a table, in its own folder or in a check set's (Tools\checks.ps1 -Label), the newest that was run with the
+# files' values (no -Tune) and that $Fits; $null when there is none. Its time is said in the row: it is not of this set, nor of -Tune.
+function Find-Table([string]$Folder, [string]$CheckName, [string]$File, [scriptblock]$Fits) {
+    $files = @(Join-Path $RepoRoot "Saved\Matrix\$Folder\$File")
+    $checks = Join-Path $RepoRoot 'Saved\Checks'
+    if (Test-Path $checks) { $files += @(Get-ChildItem $checks -Directory | ForEach-Object { Join-Path $_.FullName "$CheckName\$File" }) }
+    foreach ($item in @($files | Where-Object { Test-Path $_ } | ForEach-Object { Get-Item $_ } | Sort-Object LastWriteTime -Descending)) {
+        $data = Read-JsonFile $item.FullName
+        if ($data -and -not $data.tune -and -not $data.cvars -and (& $Fits $data)) { return [pscustomobject]@{ data = $data; written = $item.LastWriteTime.ToString('yyyy-MM-dd HH:mm') } }
+    }
+    return $null
+}
+# The latest stand of falls with a viewer near (Tools\getup-stand.ps1 or getup-seeds.ps1 with -Near), with the files' values: all its
+# seeds' results; $null when there is none.
+function Find-NearStand {
+    $groups = @()
+    $single = Join-Path $RepoRoot 'Saved\Matrix\getup_stand\getup-stand.json'
+    if (Test-Path $single) { $groups += [pscustomobject]@{ files = @($single); written = (Get-Item $single).LastWriteTime } }
+    $seedRoot = Join-Path $RepoRoot 'Saved\Matrix\getup_seeds'
+    if (Test-Path $seedRoot) {
+        foreach ($labelDir in @(Get-ChildItem $seedRoot -Directory)) {
+            $files = @(Get-ChildItem $labelDir.FullName -Directory -Filter 'seed_*' | ForEach-Object { Join-Path $_.FullName 'getup-stand.json' } | Where-Object { Test-Path $_ })
+            if ($files.Count -gt 0) { $groups += [pscustomobject]@{ files = $files; written = @($files | ForEach-Object { (Get-Item $_).LastWriteTime } | Sort-Object -Descending)[0] } }
+        }
+    }
+    foreach ($group in @($groups | Sort-Object written -Descending)) {
+        $standFiles = @($group.files)
+        $firstStand = Read-JsonFile $standFiles[0]
+        if (-not $firstStand -or $firstStand.tune -or $firstStand.tuning_dir) { continue }
+        # A stand says nothing of -Near itself: its trials' scenarios have the viewer.
+        $trialDir = Join-Path (Split-Path $standFiles[0]) 'scenarios'
+        if (-not (Test-Path $trialDir)) { continue }
+        $scenarioFile = @(Get-ChildItem $trialDir -Filter '*.json')[0]
+        if (-not $scenarioFile) { continue }
+        $trialScenario = Read-JsonFile $scenarioFile.FullName
+        if (@($trialScenario.events | Where-Object { $_.type -eq 'viewer' }).Count -eq 0) { continue }
+        $results = @()
+        foreach ($standFile in $standFiles) { $results += @((Read-JsonFile $standFile).results) }
+        return [pscustomobject]@{ results = $results; stands = $standFiles.Count; written = $group.written.ToString('yyyy-MM-dd HH:mm') }
+    }
+    return $null
+}
+# The suite's scenarios with values of their own, apart: a row reads $suiteFacts and says how many of $suiteOwn it left out.
+$suiteOwn = @($suiteFacts | Where-Object { @($_.own_tuning).Count -gt 0 })
+$suiteFacts = @($suiteFacts | Where-Object { @($_.own_tuning).Count -eq 0 })
+function Of-Suite([string]$Like) { return @($suiteFacts | Where-Object { $_.name -like $Like }) }
+function Left([int]$Count) { return "$Count with values of their own left out" }
+function Left-Suite([string]$Like) { return Left @($suiteOwn | Where-Object { $_.name -like $Like }).Count }
+function Left-Where([scriptblock]$Fits) { return Left @($suiteOwn | Where-Object $Fits).Count }
+$suiteSays = "the suite written $suiteWritten"
+$noSuite = if ($suiteTier) { "the latest suite run is the tier '$suiteTier', not the whole suite (run Tools\suite.ps1)" } else { 'no finished run of the suite to read (run Tools\suite.ps1 first)' }
+
+# Below 0: the body never passed 70 cm (the controller's -1), left out as Tools\getup-seeds.ps1 leaves it.
+$riseTrunk = @(Values $getupFrom 'control.get_up.rise_trunk_deg' | Where-Object { $_ -ge 0 })
+$riseFeet = @(Values $getupFrom 'control.get_up.rise_feet_cm' | Where-Object { $_ -ge 0 })
+$riseWithin = @($getupFrom | Where-Object { $null -ne $_.control.get_up.rise_trunk_deg -and $null -ne $_.control.get_up.rise_feet_cm -and [double]$_.control.get_up.rise_trunk_deg -ge 0 -and [double]$_.control.get_up.rise_feet_cm -ge 0 -and [double]$_.control.get_up.rise_trunk_deg -le 45 -and [double]$_.control.get_up.rise_feet_cm -le 30 }).Count
+Row 'C27' 'The get-up''s shape: as the pelvis passes 70 cm, the trunk''s lean and the farther foot from the pelvis' "$(Num (Middle $riseTrunk) 'F1') degrees and $(Num (Middle $riseFeet) 'F1') cm in the median of $($riseTrunk.Count) bodies that rose ($from); both within in $riseWithin" 'no figure found' '45 degrees; 30 cm (decisions 16, 21)' @(@((Middle $riseTrunk), $null, 45), @((Middle $riseFeet), $null, 30)) @{ trunk_deg = (Middle $riseTrunk); feet_cm = (Middle $riseFeet); within = $riseWithin; bodies = $riseTrunk.Count }
+
+$pulls = Find-Table 'grab_pulls' 'grabs' 'grab_pulls.json' { param($d) @($d.results).Count -gt 0 }
+if ($pulls) {
+    $pullRuns = @($pulls.data.results)
+    $fastMps = Most (Values $pullRuns 'speed_mps')
+    $fastRow = @($pullRuns | Where-Object { [double]$_.speed_mps -eq $fastMps })
+    # As the pull table reads it: every held body but the chest, in the fastest row.
+    $leads = @(Values @($fastRow | Where-Object { $_.body -ne 'spine_04' }) 'arm_lead_s')
+    $fastFell = @($fastRow | Where-Object { $_.outcome -eq 'fell' }).Count
+    Row 'C28' 'A yanked arm gives way before the body' "the held limb ahead of the chest by $(Num (Middle $leads) 'F3') s in the median of $($leads.Count) pulls at $(Num $fastMps 'F0') m/s ($(Num (Least $leads) 'F3') to $(Num (Most $leads) 'F3'), ahead in $(@($leads | Where-Object { $_ -gt 0 }).Count)); $fastFell of $($fastRow.Count) fell in that row; judged on the median, as the pull table's own PULL TABLE line reads it; the elbow's opening not read (the pull table of $($pulls.written))" 'not found' 'the hand first by 0.05 s (the median); the elbow opens 10 degrees; the fast row fells as a table the owner sets' @(, @((Middle $leads), 0.05, $null)) @{ lead_median_s = (Middle $leads); fast_fell = $fastFell; written = $pulls.written }
+    # Along the floor at 1 m/s or less, as the pull table's C29 line.
+    $along = @($pullRuns | Where-Object { @('left', 'right', 'front', 'back') -contains $_.way -and [double]$_.speed_mps -le 1.0 + 1e-9 })
+    $alongFell = @($along | Where-Object { $_.outcome -eq 'fell' }).Count
+    $alongLifts = @(Values $along 'step_lift_s')
+    $liftsWithin = @($alongLifts | Where-Object { $_ -ge 0.20 -and $_ -le 0.45 }).Count
+    Row 'C29' 'Pulled along, the feet keep up' "$alongFell of $($along.Count) pulls along the floor at 1 m/s or less fell; a foot lifted in $($alongLifts.Count) at $(Num (Middle $alongLifts)) s in the median ($(Num (Least $alongLifts)) to $(Num (Most $alongLifts)), $liftsWithin within 0.20 to 0.45); 0.5 m/s not run, the centre of mass over the support not read (the pull table of $($pulls.written))" 'a lift at 0.31 to 0.32 s' 'a lift at 0.20 to 0.45 s; no fall at 1 m/s or less' @(@($alongFell, $null, 0), @((Least $alongLifts), 0.20, 0.45), @((Most $alongLifts), 0.20, 0.45)) @{ fell = $alongFell; lift_median_s = (Middle $alongLifts); lifts_within = $liftsWithin; written = $pulls.written }
+} else {
+    Row 'C28' 'A yanked arm gives way before the body' 'no pull table to read (run Tools\grab-pulls.ps1)' 'not found' 'the hand first by 0.05 s' @()
+    Row 'C29' 'Pulled along, the feet keep up' 'no pull table to read (run Tools\grab-pulls.ps1)' 'a lift at 0.31 to 0.32 s' 'a lift at 0.20 to 0.45 s; no fall at 1 m/s or less' @()
+}
+$kicks = Find-Table 'kick_table' 'kicks' 'kick_table.json' { param($d) @($d.results).Count -gt 0 }
+if ($kicks) {
+    $kickImpulses = @(Values @($kicks.data.results) 'foot_impulse_ns')
+    Row 'C30' 'A kick at a leg: a weak one is stood, a strong one fells' "$(@($kicks.data.by_speed) -join '; '); the leg felt $(Num (Least $kickImpulses) 'F0') to $(Num (Most $kickImpulses) 'F0') N*s ($(@($kicks.data.results).Count) kicks, the sweep table of $($kicks.written))" 'not found' 'the owner''s table of outcomes (decision 43), not set' @() @{ by_speed = @($kicks.data.by_speed); written = $kicks.written }
+} else {
+    Row 'C30' 'A kick at a leg: a weak one is stood, a strong one fells' 'no sweep table to read (run Tools\kick-table.ps1)' 'not found' 'the owner''s table of outcomes (decision 43), not set' @()
+}
+Row 'C31' 'Lifting the body is an effort that shows' 'not measured: no scenario lifts a standing body by the chest with two hands (M4''s rest, decision 46)' 'not found' 'the hands 10 cm behind their targets while they carry half the weight' @()
+Row 'C32' 'A throw goes where the hands throw' 'not built (M4''s rest, R3): the grab_throw_* scenarios read no way of the throw' 'none' 'within 30 degrees; the outcome grows with the swing' @()
+
+$nearStand = Find-NearStand
+if ($nearStand) {
+    $nearList = @($nearStand.results | ForEach-Object { [pscustomobject]@{ begun = $_.begun_near_afraid; lowerings = $_.lowerings; within = $_.turned_back_within_s; head = $_.lowered_head_down_mps; pelvis = $_.lowered_pelvis_down_mps } })
+    $nearFrom = "$($nearList.Count) falls on $($nearStand.stands) stand(s) with a viewer near, of $($nearStand.written)"
+} else {
+    $nearList = @(Of-Suite 'protect_near_*' | ForEach-Object { [pscustomobject]@{ begun = $_.behaviour.begun_near_afraid; lowerings = @(Known $_.behaviour.lowerings).Count
+        within = $_.behaviour.turned_back_within_s; head = $_.behaviour.lowered_head_down_mps; pelvis = $_.behaviour.lowered_pelvis_down_mps } })
+    $nearFrom = "the $($nearList.Count) protect_near_* of $suiteSays, $(Left-Suite 'protect_near_*'); no stand with a viewer near (Tools\getup-seeds.ps1 -Near 70 -CommandAtS 3)"
+}
+if ($nearList.Count -gt 0) {
+    $begunNear = @($nearList | Where-Object { $null -ne $_.begun -and [int]$_.begun -gt 0 }).Count
+    $turnedBack = [double](@($nearList | ForEach-Object { [double]$_.lowerings }) | Measure-Object -Sum).Sum
+    $turnedWithin = Most (Values $nearList 'within')
+    $loweredHead = Most (Values $nearList 'head')
+    $loweredPelvis = Most (Values $nearList 'pelvis')
+    Row 'C33' 'A body the player stands over stays down, and one that was rising lowers itself' "$begunNear began an attempt afraid with the player near; $(Num $turnedBack 'F0') attempts turned back within $(Num $turnedWithin) s at most, the head down at $(Num $loweredHead) m/s at most and the pelvis at $(Num $loweredPelvis) ($nearFrom)" 'a reaction to a sight in 213 to 231 ms' '0 begun; given up within 0.5 s; the head under 2.0 m/s, the pelvis under 1.0' @(@($begunNear, $null, 0), @($turnedWithin, $null, 0.5), @($loweredHead, $null, 2.0), @($loweredPelvis, $null, 1.0)) @{ begun = $begunNear; turned_back = $turnedBack; within_s = $turnedWithin; head_mps = $loweredHead; pelvis_mps = $loweredPelvis }
+} else {
+    Row 'C33' 'A body the player stands over stays down, and one that was rising lowers itself' $noSuite 'a reaction to a sight in 213 to 231 ms' '0 begun; given up within 0.5 s; the head under 2.0 m/s, the pelvis under 1.0' @()
+}
+
+if ($suiteFacts.Count -gt 0) {
+    $covers = @(Of-Suite 'protect_hit_*' | ForEach-Object { $coveredIn = $_.name; @(Known $_.behaviour.covers) | ForEach-Object { [pscustomobject]@{ name = $coveredIn; place = $_.place; one = [double]$_.one_within_s } } })
+    $coverTimes = @($covers | Where-Object { $_.one -ge 0 } | ForEach-Object { $_.one })
+    $coverNever = @($covers | Where-Object { $_.one -lt 0 }).Count
+    $coverPlaces = @($covers | ForEach-Object { $_.place } | Sort-Object -Unique) -join ', '
+    Row 'C34' 'The protective pose covers the place' "one forearm within 10 cm of the place $(Num (Least $coverTimes)) to $(Num (Most $coverTimes)) s after the hit in $($coverTimes.Count) of $($covers.Count) covers ($coverPlaces), $coverNever never (the protect_hit_* of $suiteSays, $(Left-Suite 'protect_hit_*'))" 'not found' 'within 0.6 s (the palms of C43 for the 10 and 15 cm since decision 98)' @(@($coverNever, $null, 0), @((Most $coverTimes), $null, 0.6)) @{ least_s = (Least $coverTimes); most_s = (Most $coverTimes); never = $coverNever }
+
+    $drags = @(Of-Suite 'drag_lying_*')
+    $dragStruggles = @($drags | ForEach-Object { @(Known $_.behaviour.struggles) })
+    $struggled = @($drags | Where-Object { @(Known $_.behaviour.struggles | Where-Object { $_.struggles -eq $true }).Count -gt 0 }).Count
+    $freedAfter = @(Values $dragStruggles 'freed_after_s')
+    Row 'C35' 'Dragged, it struggles by chance and breaks free by mechanics' "a struggle drawn in $struggled of $($drags.Count) drags (the drag_lying_* of $suiteSays, one seed each; $(Left-Suite 'drag_lying_*')); free after $(Num (Least $freedAfter)) to $(Num (Most $freedAfter)) s in $($freedAfter.Count); the stand of drags on seeds is not built" 'not found' 'struggles in 40 to 60% of drags; 35 to 65% of attempts free it' @() @{ struggled = $struggled; drags = $drags.Count }
+
+    $guardBoth = @(Of-Suite 'guard_both_*')
+    $guardsBoth = @($guardBoth | Where-Object { [double]$_.perception.guards_both -gt 0 }).Count
+    $guardAll = @(Of-Suite 'guard_*')
+    $falseAlarms = [double](@($guardAll | ForEach-Object { [double]$_.perception.false_alarms }) | Measure-Object -Sum).Sum
+    Row 'C36' 'Hands near the face are guarded with both arms' "both forearms raised in $guardsBoth of $($guardBoth.Count) guard_both_* ($(Left-Suite 'guard_both_*')), $(Num $falseAlarms 'F0') false alarms in the $($guardAll.Count) guard_* ($suiteSays, $(Left-Suite 'guard_*')); the forearms' distance from the line of the hand to the face not read" 'the defensive space ends 20 to 40 cm from the face' 'both forearms within 10 cm of the line within 0.5 s; nothing beyond 40 cm' @() @{ both = $guardsBoth; false_alarms = $falseAlarms }
+} else {
+    Row 'C34' 'The protective pose covers the place' $noSuite 'not found' 'within 0.6 s' @()
+    Row 'C35' 'Dragged, it struggles by chance and breaks free by mechanics' $noSuite 'not found' 'struggles in 40 to 60% of drags; 35 to 65% of attempts free it' @()
+    Row 'C36' 'Hands near the face are guarded with both arms' $noSuite 'the defensive space ends 20 to 40 cm from the face' 'both forearms within 10 cm of the line within 0.5 s; nothing beyond 40 cm' @()
+}
+Row 'C37' 'A moderate hit to the face is held' 'read as C41 since decision 98 (the palm on the struck place)' 'not found' 'C41''s' @()
+
+if ($suiteFacts.Count -gt 0) {
+    # By the body's own sum of the hit (decision 43): moderate 40 to 100 N*s, strong from 100.
+    $doubled = @($suiteFacts | Where-Object { [double]$_.double_overs -gt 0 -and $null -ne $_.belly_ns -and [double]$_.belly_ns -lt 100 })
+    $doubledFell = @($doubled | Where-Object { $_.fell }).Count
+    $strong = @($suiteFacts | Where-Object { $null -ne $_.belly_ns -and [double]$_.belly_ns -ge 100 })
+    $curled = @($strong | Where-Object { [double]$_.behaviour.belly_curls -gt 0 }).Count
+    Row 'C38' 'The groin and the solar plexus: a moderate hit bends the body, a strong one curls it on the floor' "$doubledFell of $($doubled.Count) bodies doubled over by 40 to 100 N*s fell; of $($strong.Count) hit with 100 N*s or more $curled curled ($suiteSays, $(Left-Where { $null -ne $_.belly_ns -and ([double]$_.belly_ns -ge 100 -or [double]$_.double_overs -gt 0) })); how long the curl is held not read; the hands are C42's and C43's" 'not found' 'moderate: no fall; strong: curled 2 s or more' @(, @($doubledFell, $null, 0)) @{ doubled = $doubled.Count; doubled_fell = $doubledFell; strong = $strong.Count; curled = $curled }
+} else {
+    Row 'C38' 'The groin and the solar plexus: a moderate hit bends the body, a strong one curls it on the floor' $noSuite 'not found' 'moderate: no fall; strong: curled 2 s or more' @()
+}
+
+if ($suiteFacts.Count -gt 0) {
+    # A get_up told while the body is already getting up has that for its motion (its first motion is the tell, by definition), and
+    # an offer that waited for a cover or for the body to lie (decision 94) reaches when the wait is over: both said apart, not judged.
+    $commandList = @($suiteFacts | ForEach-Object { $toldIn = $_.name; $states = @(Known $_.states); $itsOffers = @(Known $_.behaviour.offers); @($_.commands) | ForEach-Object {
+        $tellS = [double]$_.tell_s
+        $stateThen = @($states | Where-Object { [double]$_.t -le $tellS + 1e-6 })
+        $rising = [string]$_.command -eq 'get_up' -and $stateThen.Count -gt 0 -and $stateThen[-1].state -eq 'get_up'
+        # A give_hand whose offer waited: its first motion is the reach after the wait.
+        $waited = @($itsOffers | Where-Object { [Math]::Abs([double]$_.tell_s - $tellS) -lt 0.001 -and [string]$_.waited -ne '' }).Count -gt 0
+        [pscustomobject]@{ name = $toldIn; command = [string]$_.command; answer = [string]$_.answer; motion = $_.first_motion_after_s; rising = $rising; waited = $waited } } })
+    $risingTold = @($commandList | Where-Object { $_.rising })
+    $waitedTold = @($commandList | Where-Object { $_.waited -and -not $_.rising })
+    $commandList = @($commandList | Where-Object { -not $_.rising -and -not $_.waited })
+    $moved = @($commandList | Where-Object { $null -ne $_.motion } | Sort-Object { [double]$_.motion })
+    $answers = @($commandList | ForEach-Object { ($_.answer -split ':')[0] } | Group-Object | Sort-Object Count -Descending | ForEach-Object { '{0} {1}' -f $_.Count, $_.Name }) -join ', '
+    $allOffers = @($suiteFacts | ForEach-Object { @(Known $_.behaviour.offers) })
+    $waitedOffers = @($allOffers | Where-Object { [string]$_.waited -ne '' })
+    $offered = @($allOffers | Where-Object { [string]$_.waited -eq '' -and $_.ended -eq 'taken' })
+    $offerGap = Most (Values $offered 'gap_min_cm')
+    $offerReach = Most (Values $offered 'reach_after_s')
+    $waitedReach = @(Values $waitedOffers 'reach_after_s')
+    $movedText = 'no first motion'
+    if ($moved.Count -gt 0) { $movedText = "the first motion $(Num ([double]$moved[0].motion)) s ($($moved[0].name)) to $(Num ([double]$moved[-1].motion)) s ($($moved[-1].name))" }
+    $commandText = "$movedText after $($moved.Count) of $($commandList.Count) commands ($answers); a hand taken in $($offered.Count) offers that did not wait, the least gap to the player's $(Num $offerGap 'F1') cm at most over the whole offer, the reach begun $(Num $offerReach) s after the command at most (when the gap first came within 10 cm is not recorded: that bound not read); apart, not judged: $($risingTold.Count) get_up told while the body was already getting up (its motion is the tell), $($waitedOffers.Count) offers that waited and their $($waitedTold.Count) commands (decision 94; for $(@($waitedOffers | ForEach-Object { "$($_.waited)" }) -join ', '), the reach begun $(Num (Least $waitedReach)) to $(Num (Most $waitedReach)) s after) ($suiteSays; $(Left-Where { @($_.commands).Count -gt 0 }))"
+    $motionTimes = @($moved | ForEach-Object { [double]$_.motion })
+    if ($nearStand) {
+        $standMotions = @(Values @($nearStand.results) 'command_motion_s')
+        if ($standMotions.Count -gt 0) {
+            $commandText += "; on the stand with a viewer near $(Num (Least $standMotions)) to $(Num (Most $standMotions)) s after $($standMotions.Count) commands"
+            $motionTimes += $standMotions
+        }
+    }
+    $commandText += '; jump not built (M4b)'
+    Row 'C39' 'A command is taken up in a person''s time, then done or refused with a reason' $commandText 'a reaction to a light 213 to 231 ms' 'the first motion within 0.2 to 1.0 s; a hand within 10 cm within 1.5 s' @(@((Least $motionTimes), 0.2, 1.0), @((Most $motionTimes), 0.2, 1.0)) @{ motion_least_s = (Least $motionTimes); motion_most_s = (Most $motionTimes); offer_gap_cm = $offerGap; offer_reach_s = $offerReach; told_rising = $risingTold.Count; offers_waited = $waitedOffers.Count }
+} else {
+    Row 'C39' 'A command is taken up in a person''s time, then done or refused with a reason' $noSuite 'a reaction to a light 213 to 231 ms' 'the first motion within 0.2 to 1.0 s; a hand within 10 cm within 1.5 s' @()
+}
+Row 'C40' 'Seated, the seat carries the body and the seated verbs end as the owner said' 'not built (M4b)' 'a fall sitting down is 18% slower at the floor' 'the seat carries 60%; the outcomes in 45 of 50' @()
+
+if ($suiteFacts.Count -gt 0) {
+    # L3's own holds of the face (the palm_* of the suite) on a body that stands, with no hold of the belly in the same run.
+    $faceHolds = @(Of-Suite 'palm_*' | Where-Object { $null -ne $_.behaviour.face_hold_hand -and -not $_.fell -and [double]$_.behaviour.belly_holds -eq 0 } | ForEach-Object {
+        $held = $_
+        $hand = 1
+        if ($held.behaviour.face_hold_hand -eq 'left') { $hand = 0 }
+        # The blow's side: a blow from a side on the head (the scenario's impulse), moving the body to its right came from its left.
+        $side = $null
+        $blowOnHead = @((Read-JsonFile (Join-Path $RepoRoot "Scenarios\$($held.name).json")).events | Where-Object { $_.type -eq 'impulse' -and $_.body -eq 'head' })
+        if ($blowOnHead.Count -gt 0 -and [Math]::Abs([double]$blowOnHead[0].direction[0]) -gt [Math]::Abs([double]$blowOnHead[0].direction[1])) {
+            $side = if ([double]$blowOnHead[0].direction[0] -lt 0) { 'left' } else { 'right' }
+        }
+        [pscustomobject]@{ name = $held.name; hand = $held.behaviour.face_hold_hand; side = $side; gap = @($held.behaviour.palm_gap_min_cm)[$hand]; touch = @($held.behaviour.palm_touch_s)[$hand]
+            press = @($held.behaviour.palm_press_max_n)[$hand]; held = @($held.behaviour.palm_held_s)[$hand] } })
+    $faceGap = Most (Values $faceHolds 'gap')
+    $faceTouch = Least (Values $faceHolds 'touch')
+    $facePress = Most (Values $faceHolds 'press')
+    $faceHeld = @(Values $faceHolds 'held')
+    $fromSide = @($faceHolds | Where-Object { $_.side })
+    $sideHand = @($fromSide | Where-Object { $_.side -eq $_.hand }).Count
+    $worstFace = @($faceHolds | Sort-Object { -[double]$_.press })[0]
+    Row 'C41' 'The struck place is held by a palm that touches it, by the hand of the side the blow came from' "the palm's least gap $(Num (Least (Values $faceHolds 'gap'))) to $(Num $faceGap) cm, within 1 cm for $(Num $faceTouch) s at least, held $(Num (Least $faceHeld) 'F1') to $(Num (Most $faceHeld) 'F1') s; the hardest press over the whole hold $(Num $facePress 'F0') N ($($worstFace.name); not judged: the limit is the press as the palm arrives, which is not recorded); the hand of the blow's side in $sideHand of $($fromSide.Count) blows from a side ($($faceHolds.Count) holds of the face in the palm_* of $suiteSays, $(Left-Where { $_.name -like 'palm_*' -and $null -ne $_.behaviour.face_hold_hand }))" 'the owner''s eye' 'within 1 cm for 0.6 s; 60 N or less as it arrives; held 2 to 3 s (decision 136)' @(@($faceGap, $null, 1.0), @($faceTouch, 0.6, $null), @((Least $faceHeld), 2, 3), @((Most $faceHeld), 2, 3)) @{ gap_cm = $faceGap; touch_s = $faceTouch; press_n = $facePress; side_hand = $sideHand; from_side = $fromSide.Count }
+
+    # Doubled over standing, no hold of the face in the same run: the nearer palm is the lower one, on the trunk.
+    $bellyRuns = @($suiteFacts | Where-Object { [double]$_.behaviour.belly_holds -gt 0 -and $null -eq $_.behaviour.face_hold_hand -and [double]$_.double_overs -gt 0 -and -not $_.fell })
+    $lowerPalm = @($bellyRuns | ForEach-Object { Least @(@($_.behaviour.palm_gap_min_cm) | Where-Object { $null -ne $_ } | ForEach-Object { [double]$_ }) } | Where-Object { $null -ne $_ })
+    Row 'C42' 'Hands at a struck belly or groin lie on it, the elbows by the body' "the lower palm $(Num (Least $lowerPalm) 'F1') to $(Num (Most $lowerPalm) 'F1') cm from the trunk, taken as the nearer of the two (which palm is the lower is not recorded; $($bellyRuns.Count) bodies doubled over in $suiteSays, $(Left-Where { [double]$_.behaviour.belly_holds -gt 0 -and $null -eq $_.behaviour.face_hold_hand -and [double]$_.double_overs -gt 0 -and -not $_.fell })); the elbows not read" 'the owner''s eye' 'the lower palm within 6 cm (decision 136); the elbows by the trunk' @(, @((Most $lowerPalm), $null, 6)) @{ lower_palm_cm = (Most $lowerPalm) }
+
+    # The covers of C34 with their palms (protect_hit_* and the palm_cover_*): the nearer palm's least gap by place; the head's elbows.
+    # Two scenarios that make the same run (both hashes alike) are counted once. A palm's least gap is the run's over every palm hold,
+    # so a run whose body also held its face (knocked down by a blow on the head, or standing) gives the face's palm under the
+    # cover's place: its gaps are left out (its elbows stay).
+    $coverMatch = { ($_.name -like 'protect_hit_*' -or $_.name -like 'palm_cover_*') -and @(Known $_.behaviour.covers).Count -gt 0 }
+    $coverAll = @($suiteFacts | Where-Object $coverMatch)
+    $coverRuns = @($coverAll | Group-Object hash | ForEach-Object { $_.Group[0] })
+    $coverTwins = $coverAll.Count - $coverRuns.Count
+    $coverFaced = @($coverRuns | Where-Object { [double]$_.behaviour.knockdown_face_holds -gt 0 -or [double]$_.behaviour.knockdown_face_given_up -gt 0 -or $null -ne $_.behaviour.face_hold_hand })
+    $facedNames = @($coverFaced | ForEach-Object { $_.name })
+    $palmsByPlace = @($coverRuns | Where-Object { $facedNames -notcontains $_.name } | ForEach-Object { $place = @(Known $_.behaviour.covers)[0].place; $gap = Least @(@($_.behaviour.palm_gap_min_cm) | Where-Object { $null -ne $_ } | ForEach-Object { [double]$_ }); if ($null -ne $gap) { [pscustomobject]@{ place = $place; gap = $gap } } })
+    $nearerPalm = @($palmsByPlace | Group-Object place | ForEach-Object { $gaps = @($_.Group | ForEach-Object { $_.gap }); '{0} {1} to {2}' -f $_.Name, (Num (Least $gaps) 'F1'), (Num (Most $gaps) 'F1') }) -join ', '
+    $elbows = @(Values $coverRuns 'behaviour.cover_head_elbow_gap_mean_cm')
+    Row 'C43' 'On the floor the hands hold the struck place, and the head''s cover has its elbows together' "the nearer palm's least gap by place, cm: $nearerPalm ($($facedNames.Count) runs that also held the face left out: $($facedNames -join ', ')); the head's cover with its elbows $(Num (Least $elbows) 'F0') to $(Num (Most $elbows) 'F0') cm apart on average ($($elbows.Count) covers of the head; the $($coverRuns.Count) protect_hit_* and palm_cover_* of $suiteSays, $coverTwins alike in both hashes to another counted once, $(Left-Where $coverMatch))" 'the owner''s eye' 'the palms on the place; the elbows 15 cm apart or less' @(, @((Most $elbows), $null, 15)) @{ elbows_cm = (Most $elbows) }
+
+    $knockedRuns = @($suiteFacts | Where-Object { [double]$_.behaviour.knockdown_face_holds -gt 0 -or [double]$_.behaviour.knockdown_face_given_up -gt 0 })
+    $facesHeld = [double](@($knockedRuns | ForEach-Object { [double]$_.behaviour.knockdown_face_holds }) | Measure-Object -Sum).Sum
+    $facesGivenUp = [double](@($knockedRuns | ForEach-Object { [double]$_.behaviour.knockdown_face_given_up }) | Measure-Object -Sum).Sum
+    $knockdownFace = @(Of-Suite 'palm_knockdown_face')[0]
+    $knockdownText = ''
+    if ($knockdownFace) { $knockdownText = "; in palm_knockdown_face the palms' least gaps $((@($knockdownFace.behaviour.palm_gap_min_cm) | ForEach-Object { Num $_ 'F1' }) -join ' and ') cm, the face held $(Num $knockdownFace.behaviour.knockdown_face_s 'F1') s" }
+    Row 'C44' 'Knocked down by a blow to the head, the body on the floor holds its face' "the face held after $(Num $facesHeld 'F0') knockdowns, given up after $(Num $facesGivenUp 'F0') ($($knockedRuns.Count) scenarios of $suiteSays, $(Left-Where { [double]$_.behaviour.knockdown_face_holds -gt 0 -or [double]$_.behaviour.knockdown_face_given_up -gt 0 }))$knockdownText; from when not read" 'the owner''s eye' 'both palms on the face within 1 s of lying, until it gets up' @() @{ held = $facesHeld; given_up = $facesGivenUp }
+} else {
+    Row 'C41' 'The struck place is held by a palm that touches it, by the hand of the side the blow came from' $noSuite 'the owner''s eye' 'within 1 cm for 0.6 s; 60 N or less; held 2 to 3 s (decision 136)' @()
+    Row 'C42' 'Hands at a struck belly or groin lie on it, the elbows by the body' $noSuite 'the owner''s eye' 'the lower palm within 6 cm (decision 136); the elbows by the trunk' @()
+    Row 'C43' 'On the floor the hands hold the struck place, and the head''s cover has its elbows together' $noSuite 'the owner''s eye' 'the palms on the place; the elbows 15 cm apart or less' @()
+    Row 'C44' 'Knocked down by a blow to the head, the body on the floor holds its face' $noSuite 'the owner''s eye' 'both palms on the face within 1 s of lying, until it gets up' @()
+}
+
+$matrix = Find-Table 'push' 'matrix' 'matrix.json' { param($d) $d.rules -eq 'l2' -and [double]$d.push_seconds -eq 0 -and @($d.results | Where-Object { [double]$_.impulse_ns -eq 30 }).Count -gt 0 }
+if ($matrix) {
+    $matrixRuns = @($matrix.data.results)
+    $chest30 = @($matrixRuns | Where-Object { $_.body -eq 'spine_04' -and [double]$_.impulse_ns -eq 30 })
+    $light = @($matrixRuns | Where-Object { [double]$_.impulse_ns -eq 10 })
+    $matrixFailed = @($matrixRuns | Where-Object { $_.verdict -eq 'fail' }).Count
+    Row 'C45' 'A push into the upper trunk is stepped off' "the chest at 30 N*s stepped off in $(@($chest30 | Where-Object { $_.outcome -eq 'stepped' }).Count) of $($chest30.Count); at 10 N*s $(@($light | Where-Object { $_.outcome -eq 'stepped' }).Count) of $($light.Count) stepped; $matrixFailed of $($matrixRuns.Count) pushes break the matrix's table (rules l2, the push matrix of $($matrix.written))" 'a step from a platform pulse of 0.45 to 0.65 m/s' 'a step from 30 N*s into the upper trunk (the owner''s; the matrix''s table)' @(, @($matrixFailed, $null, 0)) @{ failed = $matrixFailed; written = $matrix.written }
+} else {
+    Row 'C45' 'A push into the upper trunk is stepped off' 'no push matrix to read (run Tools\push-matrix.ps1)' 'a step from a platform pulse of 0.45 to 0.65 m/s' 'a step from 30 N*s into the upper trunk (the owner''s; the matrix''s table)' @()
+}
+
+# After the blows of 30 and 80 N*s on the chest that the body stood (this set), and the kicks at a leg the suite has it stand.
+$steppedOff = @(Of 'push' | Where-Object { $_.control.end_state -eq 'standing' })
+$feetApart = @(Values $steppedOff 'control.stance.feet_apart_error_cm' | ForEach-Object { [Math]::Abs($_) })
+$feetForeAft = @(Values $steppedOff 'control.stance.feet_fore_aft_cm' | ForEach-Object { [Math]::Abs($_) })
+$supportKnee = @(Values $steppedOff 'control.stance.support_knee_max_deg')
+# The support knee by the blow's impulse, not judged: 35 degrees is a proposal to be set on films, and the owner passed 55 (decision 118).
+$kneeText = @(foreach ($ns in @(30, 80)) {
+    $these = @(Values @($steppedOff | Where-Object { $_.scenario -like ('push_{0:000}_*' -f $ns) }) 'control.stance.support_knee_max_deg')
+    if ($these.Count -gt 0) { '{0} to {1} after {2} N*s' -f (Num (Least $these) 'F0'), (Num (Most $these) 'F0'), $ns }
+}) -join ', '
+$followed = @($steppedOff | Where-Object { [double]$_.control.follow_step_count -gt 0 }).Count
+$kickText = ''
+$kickSteps = @()
+if ($suiteFacts.Count -gt 0) {
+    $kicked = @(Of-Suite 'legs_kick_*' | Where-Object { -not $_.fell })
+    # Steps for balance, a regrouping step not counted (as the scenarios' max_recovery_steps).
+    $kickSteps = @($kicked | ForEach-Object { [double]$_.recovery_steps - [double]$_.regroup_steps })
+    $kickText = "; steps for balance after a kick at a leg it stood: $(Num (Most $kickSteps) 'F0') at most ($($kicked.Count) legs_kick_* of $suiteSays, $(Left-Where { $_.name -like 'legs_kick_*' -and -not $_.fell }))"
+}
+Row 'C46' 'After a step the body stays where it went, and its feet come back to a stance' "the other foot followed in $followed of $($steppedOff.Count) blows on the chest; at the end the feet $(Num (Most $feetApart) 'F1') cm from the stance's width and $(Num (Most $feetForeAft) 'F1') cm fore and aft at most; the support knee's largest bend, degrees: $kneeText (not judged: the 35 degrees is to be set on films, and the owner passed 55, decision 118)$kickText" 'the owner''s eye' 'within 4 cm apart and 8 cm fore and aft; a knee to 35 degrees; 3 steps after a kick' @(@((Most $feetApart), $null, 4), @((Most $feetForeAft), $null, 8), @((Most $kickSteps), $null, 3)) @{ feet_apart_cm = (Most $feetApart); fore_aft_cm = (Most $feetForeAft); knee_deg = (Most $supportKnee); kick_steps = (Most $kickSteps) }
+
+# The suite's blows of the same impulse on the same body, from a side, in another state, over this set's on a standing body.
+$standingTravel = @{ head = (Get-JsonPath (@($runs['side_head_015'].control.blows)[0]) 'travel_cm'); spine_04 = (Get-JsonPath (@($runs['side_trunk_050'].control.blows)[0]) 'travel_cm') }
+$sameImpulse = @{ head = 15.0; spine_04 = 50.0 }
+$shares = @()
+foreach ($fact in $suiteFacts) {
+    foreach ($blow in @($fact.blows)) {
+        if (-not $sameImpulse.ContainsKey([string]$blow.body) -or [Math]::Abs([double]$blow.impulse_ns - $sameImpulse[[string]$blow.body]) -gt 0.01) { continue }
+        if (@('lying', 'get_up') -notcontains $blow.state -or $null -eq $blow.travel_cm -or $null -eq $standingTravel[[string]$blow.body]) { continue }
+        # From a side: the scenario's impulse at that time on that body is level (a blow down into a lying body is another blow).
+        $impulseEvent = @((Read-JsonFile (Join-Path $RepoRoot "Scenarios\$($fact.name).json")).events | Where-Object { $_.type -eq 'impulse' -and $_.body -eq $blow.body -and [Math]::Abs([double]$_.t - [double]$blow.t) -lt 0.001 })[0]
+        if (-not $impulseEvent -or [Math]::Abs([double]$impulseEvent.direction[2]) -gt 0.5) { continue }
+        # A blow, as this set's: no duration, or one under a frame and a half (Scenarios\README.md); a push of the same impulse is another thing.
+        if ($null -ne $impulseEvent.duration_s -and [double]$impulseEvent.duration_s -ge 1.5 / 90.0) { continue }
+        $shares += [pscustomobject]@{ name = $fact.name; body = [string]$blow.body; state = $blow.state; share = [double]$blow.travel_cm / [double]$standingTravel[[string]$blow.body] }
+    }
+}
+$shareText = @(foreach ($body in @('head', 'spine_04')) {
+    foreach ($state in @('lying', 'get_up')) {
+        $these = @($shares | Where-Object { $_.body -eq $body -and $_.state -eq $state } | ForEach-Object { $_.share })
+        if ($these.Count -gt 0) { '{0} {1} {2} to {3} ({4})' -f $(if ($body -eq 'head') { 'the head' } else { 'the chest' }), $(if ($state -eq 'lying') { 'lying' } else { 'getting up' }), (Num (Least $these)), (Num (Most $these)), $these.Count }
+    }
+}) -join ', '
+$shareLeast = Least @($shares | ForEach-Object { $_.share })
+$sharesFrom = if ($suiteFacts.Count -gt 0) { "$suiteSays, $(Left-Where { @($_.blows | Where-Object { $sameImpulse.ContainsKey([string]$_.body) -and [Math]::Abs([double]$_.impulse_ns - $sameImpulse[[string]$_.body]) -le 0.01 -and @('lying', 'get_up') -contains $_.state }).Count -gt 0 })" } else { $noSuite }
+# Under -Tune the standing travel is this set's, with those values, and the lying and rising travel the suite's, with the files'.
+if ($Tune) { $sharesFrom += '; under -Tune the lying and rising figures are still the suite''s, with the files'' values' }
+Row 'C47' 'A struck part moves with the blow in every state' "over the standing body's travel in 0.2 s (the head $(Num $standingTravel.head 'F1') cm after 15 N*s, the chest $(Num $standingTravel.spine_04 'F1') cm after 50 N*s, from a side): $shareText (the blows from a side of $sharesFrom; a covered body is not told apart from a lying one)" 'the owner''s eye: as when it stands' '0.7 or more of the standing body''s travel' @(, @($shareLeast, 0.7, $null)) @{ least_share = $shareLeast; head_standing_cm = $standingTravel.head; chest_standing_cm = $standingTravel.spine_04 }
+
+# Both hands on the floor before the trunk (a hand or its forearm on each side, in an earlier frame than any body of the trunk), by
+# hand forward and sideways and by blows to a side; a fall forward from a blow stays as it is (reported).
+function Test-BothHandsFirst($Run) {
+    $touches = @(Known $Run.control.fall.touches)
+    $trunkT = Least @($touches | Where-Object { $_.bone -notmatch '^(neck|head|upperarm|lowerarm|hand|ball|thigh|calf|foot)' } | ForEach-Object { [double]$_.t })
+    $leftT = Least @($touches | Where-Object { $_.bone -match '^(hand|lowerarm)_l$' } | ForEach-Object { [double]$_.t })
+    $rightT = Least @($touches | Where-Object { $_.bone -match '^(hand|lowerarm)_r$' } | ForEach-Object { [double]$_.t })
+    if ($null -eq $leftT -or $null -eq $rightT) { return $false }
+    if ($null -eq $trunkT) { return $true }
+    return ($leftT -lt $trunkT - 1e-6 -and $rightT -lt $trunkT - 1e-6)
+}
+$catchFalls = @($handNotBack) + @($byBlow | Where-Object { (Get-FallWay $_) -eq 'side' })
+$blowForward = @($byBlow | Where-Object { (Get-FallWay $_) -eq 'forward' })
+$bothFirst = @($catchFalls | Where-Object { Test-BothHandsFirst $_ }).Count
+$bothShare = $null
+if ($catchFalls.Count -gt 0) { $bothShare = $bothFirst / $catchFalls.Count }
+$elbowBends = @(Values $catchFalls 'control.fall.r3.elbow_left_at_touch_deg') + @(Values $catchFalls 'control.fall.r3.elbow_right_at_touch_deg')
+Row 'C48' 'Falling forward or to a side, the body lands on both hands, turned to the floor' "both hands down before the trunk in $bothFirst of $($catchFalls.Count) falls by hand forward and sideways and by blows to a side ($(@($blowForward | Where-Object { Test-BothHandsFirst $_ }).Count) of $($blowForward.Count) by blows forward, which stay as they are); the elbows bent $(Num (Least $elbowBends) 'F0') to $(Num (Most $elbowBends) 'F0') degrees at the touch ($($elbowBends.Count) hands); the chest's turn not read" '98% land a hand first (C14)' 'both hands before the trunk; the elbows bent 60 to 100 degrees' @(@($bothShare, 1.0, $null), @((Least $elbowBends), 60, 100), @((Most $elbowBends), 60, 100)) @{ both_share = $bothShare; elbow_least_deg = (Least $elbowBends); elbow_most_deg = (Most $elbowBends) }
+
+$firstSeconds = @($getupFrom | ForEach-Object { @(Known $_.control.get_up.first_seconds) })
+$firstHand = @(Values $firstSeconds 'hand_mps')
+$firstFoot = @(Values $firstSeconds 'foot_mps')
+Row 'C49' 'A get-up begins without a jerk' "in its first second the fastest hand $(Num (Middle $firstHand)) m/s in the median, $(Num (ShareAt $firstHand 0.9)) at the 90th percentile, $(Num (Most $firstHand)) at most; the fastest foot $(Num (Middle $firstFoot)), $(Num (ShareAt $firstFoot 0.9)), $(Num (Most $firstFoot)) ($($firstSeconds.Count) get-ups begun; $from)" 'the owner''s eye' 'no hand or foot faster than 1.0 m/s' @(@((Most $firstHand), $null, 1.0), @((Most $firstFoot), $null, 1.0)) @{ hand_median_mps = (Middle $firstHand); hand_most_mps = (Most $firstHand); foot_most_mps = (Most $firstFoot) }
+
+if ($suiteFacts.Count -gt 0) {
+    $graded = @(Of-Suite 'guard_graded_*')
+    $gradedFace = @(Values $graded 'perception.graded_face_s')
+    Row 'C50' 'A hand near the face is guarded against, and it reads as a guard' "the graded guard at the face in $(@($gradedFace | Where-Object { $_ -gt 0 }).Count) of $($graded.Count) guard_graded_* ($(Num (Least $gradedFace) 'F1') to $(Num (Most $gradedFace) 'F1') s; $suiteSays, $(Left-Suite 'guard_graded_*')); the film is the owner's" 'the defensive space, 20 to 40 cm (C36)' 'the owner''s yes on the film' @() @{ at_face = @($gradedFace | Where-Object { $_ -gt 0 }).Count }
+
+    # On its back (no breath on the chest in the run) and on its chest or half on a side (decision 158: 1.9 s there).
+    $breathing = @(Of-Suite 'breath_lying*')
+    $onBack = @($breathing | Where-Object { [double]$_.behaviour.breath_front_max -eq 0 })
+    $onFront = @($breathing | Where-Object { [double]$_.behaviour.breath_front_max -gt 0 })
+    $backStill = Most (Values $onBack 'lying_still')
+    $frontStill = Most (Values $onFront 'lying_still')
+    Row 'C51' 'A lying body breathes' "still for $(Num $backStill) s at most on its back, $(Num $frontStill) s on its chest or half on a side (the $($breathing.Count) breath_lying* of $suiteSays, $(Left-Suite 'breath_lying*'), $($onBack.Count) on its back; C18 has this set's falls)" '12 to 20 breaths a minute' '1.0 s; 1.9 s on its chest (decision 158)' @(@($backStill, $null, 1.0), @($frontStill, $null, 1.9)) @{ back_s = $backStill; front_s = $frontStill }
+} else {
+    Row 'C50' 'A hand near the face is guarded against, and it reads as a guard' $noSuite 'the defensive space, 20 to 40 cm (C36)' 'the owner''s yes on the film' @()
+    Row 'C51' 'A lying body breathes' $noSuite '12 to 20 breaths a minute' '1.0 s; 1.9 s on its chest (decision 158)' @()
+}
 
 # --- Beside the criteria: the pose's likeness, the time beyond the joints' ranges, the head -------------------------------------
 
