@@ -982,6 +982,25 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		{
 			FinalPelvisDriftCm = FVector::Dist(Location, PelvisStartCm);
 			MaxPelvisDriftCm = FMath::Max(MaxPelvisDriftCm, FinalPelvisDriftCm);
+			// Decision 18's drag (the owner's answer to question 16, decision 451): how far a hand's hold takes the pelvis, level, from where
+			// it was as the body was first held (read only).
+			bool bHeld = false;
+			if (EffectorRig)
+			{
+				for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
+				{
+					bHeld = bHeld || (Effector && Effector->IsGrabbing() && Effector->GetGrabbedComponent() == Mesh);
+				}
+			}
+			if (bHeld && !bHeldPelvisStarted)
+			{
+				bHeldPelvisStarted = true;
+				HeldPelvisStartCm = Location;
+			}
+			if (bHeld)
+			{
+				MaxHeldPelvisTravelCm = FMath::Max(MaxHeldPelvisTravelCm, FVector::Dist2D(Location, HeldPelvisStartCm));
+			}
 			FinalPelvisHeightCm = Location.Z - Spec.SpawnLocationCm.Z;
 			if (FallFrame < 0 && FinalPelvisHeightCm < FallenPelvisHeightFraction * PelvisStartHeightCm)
 			{
@@ -2462,6 +2481,11 @@ void UScenarioRunnerSubsystem::Finish()
 		const double Limit = Spec.Expect.MinPelvisDriftCm.GetValue();
 		AddCheck(TEXT("min_pelvis_drift_cm"), MaxPelvisDriftCm >= Limit, Number(MaxPelvisDriftCm), Number(Limit));
 	}
+	if (Spec.Expect.MinHeldPelvisTravelCm.IsSet())
+	{
+		const double Limit = Spec.Expect.MinHeldPelvisTravelCm.GetValue();
+		AddCheck(TEXT("min_held_pelvis_travel_cm"), bHeldPelvisStarted && MaxHeldPelvisTravelCm >= Limit, bHeldPelvisStarted ? Number(MaxHeldPelvisTravelCm) : Null(), Number(Limit));
+	}
 	if (Spec.Expect.MinHeadHeightCm.IsSet())
 	{
 		const double Limit = Spec.Expect.MinHeadHeightCm.GetValue();
@@ -3208,6 +3232,7 @@ void UScenarioRunnerSubsystem::Finish()
 	Metrics->SetNumberField(TEXT("settle_s"), Spec.SettleS);
 	Metrics->SetNumberField(TEXT("max_pelvis_drift_cm"), MaxPelvisDriftCm);
 	Metrics->SetNumberField(TEXT("final_pelvis_drift_cm"), FinalPelvisDriftCm);
+	Metrics->SetField(TEXT("max_held_pelvis_travel_cm"), bHeldPelvisStarted ? Number(MaxHeldPelvisTravelCm) : Null());
 	Metrics->SetNumberField(TEXT("max_com_drift_cm"), MaxComDriftCm);
 	Metrics->SetField(TEXT("min_head_height_cm"), bHaveHead ? Number(MinHeadHeightCm) : Null());
 	Metrics->SetNumberField(TEXT("final_pelvis_height_cm"), FinalPelvisHeightCm);

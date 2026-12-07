@@ -794,6 +794,7 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			{ TEXT("max_joint_stretch_cm"), &OutSpec.Expect.MaxJointStretchCm },
 			{ TEXT("max_pelvis_drift_cm"), &OutSpec.Expect.MaxPelvisDriftCm },
 			{ TEXT("min_pelvis_drift_cm"), &OutSpec.Expect.MinPelvisDriftCm },
+			{ TEXT("min_held_pelvis_travel_cm"), &OutSpec.Expect.MinHeldPelvisTravelCm },
 			{ TEXT("min_head_height_cm"), &OutSpec.Expect.MinHeadHeightCm },
 			{ TEXT("max_settled_speed_mps"), &OutSpec.Expect.MaxSettledSpeedMps },
 			{ TEXT("max_settled_angular_speed_rads"), &OutSpec.Expect.MaxSettledAngularSpeedRadS },

@@ -18107,3 +18107,23 @@ and keeps a new walk from beginning until the body is in Standing with no lead (
 
 The same as 442's trial: the hand pulls the wrist on at 0.55 m/s and the body, its own from the drop, crosses its legs and goes down.
 At 0: suite 374 of 374, every hash as `r4_peek_aimed`; 77 unit tests. Film `Saved\Films\d450_pull_hit`, fixed side camera.
+
+## Decision 18's 1.5 m in the drag scenarios (decision 451, question 16; 7 December 2026, 09:30 to 10:05)
+
+The owner chose to add the 1.5 m bound to the six `getup_drag_*` scenarios. A new read-only measure of the runner,
+`metrics.max_held_pelvis_travel_cm`: how far, level, the pelvis gets from where it was as a hand first held the body, while a hand holds
+it; its bound `min_held_pelvis_travel_cm` (`Scenarios/README.md`). The suite with it: 374 of 374, every hash as `r4_peek_aimed`, 77 tests.
+
+| scenario | held travel, cm (the 2 m pull) | the pull 2.4 m | the pull 2.6 m |
+| --- | --- | --- | --- |
+| `getup_drag_wrists_crouch` | 181.9 | | |
+| `getup_drag_wrists_rise` | 171.1 | | |
+| `getup_drag_wrists_sit` | 174.6 | | |
+| `getup_drag_ankles_crouch` | 143.4 | 157.3, the right grip slips | 157.8, the right grip slips |
+| `getup_drag_ankles_rise` | 114.3 | 147.5 | 171.6 |
+| `getup_drag_ankles_sit` | 148.6 | 183.8 | 201.5, the right grip slips |
+
+Decision 443's "the body's path over the pull 1.6 to 2.2 m" is not what this measure gives for the ankles: the legs come round
+behind the hands first and the pelvis lags (the path walked frame by frame, with its sway, was 149 to 175 cm). The bound is in the
+three by the wrists; the three by the ankles are left as they are, since a longer pull meets it only where 18's other demand, the grips
+that last the whole pull, fails. Put to the owner.

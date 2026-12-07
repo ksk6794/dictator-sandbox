@@ -122,6 +122,8 @@ struct FScenarioExpect
 	/** Furthest the pelvis may get from where it was spawned, over the whole run. */
 	TOptional<double> MaxPelvisDriftCm;
 	TOptional<double> MinPelvisDriftCm;
+	/** Least the pelvis must be taken, level, from where it was as a hand first held the body, while a hand held it (decision 18's drag). */
+	TOptional<double> MinHeldPelvisTravelCm;
 	/** Lowest the head body's centre of mass may get above the spawn height: the character stayed upright. */
 	TOptional<double> MinHeadHeightCm;
 	/** Fastest any body may move or turn once the settle time has passed: no jitter at rest. */

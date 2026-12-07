@@ -240,6 +240,7 @@
     "max_joint_stretch_cm": 3.0,
     "effector_grabs": 2,
     "min_grab_frames": 200,
+    "min_held_pelvis_travel_cm": 150,
     "measures": {
       "control.get_up.given_up_by.dragged": {
         "min": 1

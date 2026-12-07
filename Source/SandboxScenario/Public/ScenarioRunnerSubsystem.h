@@ -342,6 +342,11 @@ private:
 	FVector ComStartCm = FVector::ZeroVector;
 	double MaxPelvisDriftCm = 0.0;
 	double FinalPelvisDriftCm = 0.0;
+	/** Decision 18's drag (the owner's answer to question 16, decision 451): the pelvis's level place as a hand first held the body, and how far
+	 * from it the pelvis got, level, while a hand held it. */
+	bool bHeldPelvisStarted = false;
+	FVector HeldPelvisStartCm = FVector::ZeroVector;
+	double MaxHeldPelvisTravelCm = 0.0;
 	double MaxComDriftCm = 0.0;
 	double MinHeadHeightCm = TNumericLimits<double>::Max();
 	double MaxSettledSpeedCmS = 0.0;
