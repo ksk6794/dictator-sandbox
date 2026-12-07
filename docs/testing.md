@@ -17884,3 +17884,19 @@ forward). Inside the bound: 12 of 16. Over it, read from their logs:
 the balance's, `regroup_step_max_cm`, built in the tree and not committed): the pelvis at 180 degrees 5 steps for 6, every other push of the row as
 it was. What makes the count is the needed steps after a crossing, not the regrouping. The bound waits for the owner's answer to question 6
 (R4's steps from recorded motion, or dropped).
+
+## A hit during the pull walk: ended as every lead, tried and taken back (decision 442; 7 December 2026, 03:13 to 03:18)
+
+Question 5 of `docs/decisions-today.md` (266 against 409 and 432). Today `pull_walk_hit` (a hand pulls the wrist to the left at 0.55 m/s, a
+blow of 60 N*s on the chest at 5.2 s): the lead finishes the struck step at half its share (275, `balance.clip_lead_finish`) and, the walk's
+start chained to its stop, walks on to the stop at the start's end: the walk goes on 1.4 s after the blow, until the hand lets go.
+
+**Tried** (a value pull_walk_hit_ends of the balance's, built in the tree and not committed): with a pull walk under way the struck step is
+finished and the lead dropped as it is down (`bFinishToStop` false), and no walk begins again until the body stands; a second try let a walk
+begin from the stagger too. The blow at 25, 40 and 60 N*s from four sides, 12 runs a side of the switch (`Saved\Sweeps\pwh`): today
+12 stand; ended, 11 fall (all but 60 N*s from the front), the 25 N*s ones among them. Dropped, the body is its own while the hand still pulls
+its wrist at 0.55 m/s: a crossing step, the pelvis over 30 degrees, a fall, and the hand loses its grip; the second try changed nothing (the
+body steps from the drop on, and a walk does not begin over a step).
+
+Taken from the data under the delegation (decision 442): a pull walk a hand drives goes on after a hit as built. Film:
+`Saved\Films\d442_pull_walk_hit` (25 N*s into the side of the walk; today beside the walk ended).

@@ -284,7 +284,7 @@ before it.
 
 **What a hit does to a lead**
 
-- A contact whose hit reaches 20 N*s ends a lead in that tick and the body answers by its own states; a fall or a stagger while led ends it too; a lighter hit is answered within the walk; a press or a hold takes the lead in proportion to its force. By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20. Decisions: 266, 245.
+- A contact whose hit reaches 20 N*s ends a lead in that tick and the body answers by its own states; a fall or a stagger while led ends it too; a lighter hit is answered within the walk; a press or a hold takes the lead in proportion to its force. A pull walk a hand still drives goes on to its stop after the struck step (442). By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20. Decisions: 442, 266, 245.
 - The one exception: after a hit of 20 N*s or more in the middle of a led step the lead, cut by the hit (all of it from 120 N*s), finishes the step and the recorded stop chained after it; a second such hit, a stagger or a fall ends it at once. By: `balance.clip_lead_finish` 1, `balance.clip_lead_finish_to_stop` 1, `balance.clip_lead_finish_full_ns` 120, `balance.clip_lead_finish_max_s` 0.6. Decisions: 275, 274, 273.
 - After a lead's drop: no fall's sign for 0.3 s, a calm of 1.0 s, only the steps balance needs for 2.0 s, the stance closed after 0.25 s within 32 cm. By: `balance.clip_lead_drop_ready_s` 0.3, `balance.clip_lead_drop_calm_s` 1.0, `balance.clip_lead_drop_needed_s` 2.0, `balance.clip_lead_drop_regroup_wait_s` 0.25, `balance.clip_lead_drop_regroup_max_cm` 32. Decisions: 275, 272, 271, 270, 269.
 - A standing body led by a clip whose pelvis is more than 19.6 cm under where the clip has it has its lead dropped, judges itself in that tick and falls by its own rule. By: `life.lead_fall` 1, `thresholds.fall_pelvis_drop_cm` 19.6; scenario `life_led_walker_felled`. Decisions: 369, 368.
@@ -901,7 +901,8 @@ says one thing and the files another; item 25 is the documents' text behind the 
    Recommended: the chest is the rule's exception, as he kept it on film; "by the sides" holds for the belly and the groin.
 5. **A hit during the pull walk** (266 against 409 and 432). 266: a hit of 20 N*s or more ends any lead in that tick. 409, now on by
    432: a hit under 120 N*s leaves the pull walk a smaller share and does not end it (listed there as not done). Recommended: the walk
-   ends as every lead does (266); the body session works on this tonight. Other: the walk keeps its 120 N*s.
+   ends as every lead does (266); the body session works on this tonight. Other: the walk keeps its 120 N*s. **Taken on 7 December
+   from the data (442): the walk goes on while the hand pulls**; ended, 11 of 12 hits of 25 to 60 N*s felled the body the hand still pulled.
 6. **Work left "to the soft legs"** (115, 116, 119, 122, 127, 150, 151, 153 and 12 against 237 and 243). The bound of one or two steps
    at 80 N*s, the lean from the ankles after a step back, the knee that folds under a kick, the legs against a wall, tone: each was left
    to soft legs that 237 and 243 then did not make (R4 keeps the hold and steps from recorded motion). No row gives them a place.
@@ -1433,6 +1434,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 439 | 12-07 | fall | one-off | The shove's elbows filmed at two reaches of the catch, for decision 179's remark |
 | 440 | 12-07 | body | built at 0 | The relaxed arms and neck held while the body reacts (tone.relaxed_calm_only) |
 | 441 | 12-07 | legs | built, off | A knee that folds under a kick from behind (reactions.knee_give_hip, knee_give_bend_deg) |
+| 442 | 12-07 | R4 | in force | A hit during the pull walk: the walk goes on while the hand pulls |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
