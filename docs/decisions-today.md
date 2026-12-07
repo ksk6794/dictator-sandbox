@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 468; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 469; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -996,7 +996,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 469 rows (468 numbers; two rows carry the number 390): 278 in force, 146 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 470 rows (469 numbers; two rows carry the number 390): 279 in force, 146 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1469,6 +1469,7 @@ Of the register's 469 rows (468 numbers; two rows carry the number 390): 278 in 
 | 466 | 12-07 | fall | revised by 467 | The arm's reach in a fall: the catch aimed anew with the arm solved from the chest, at 0 until his yes |
 | 467 | 12-07 | fall | in force | The new catch on: from the chest, ahead 1, lean 55, forward reach 0.75; four scenarios' bounds moved; two consequences to take apart |
 | 468 | 12-07 | fall, get-up | in force | A falling body dragged along the floor lies down (fall.dragged_lies), on |
+| 469 | 12-07 | criteria, behaviour | in force | C34's rising leg cover at 0.63 s for 0.6, after a fall that props on the chest-solved arm, taken as it is |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
