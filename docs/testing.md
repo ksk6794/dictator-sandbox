@@ -18466,3 +18466,22 @@ lower palm 1.6 to 3.7 cm from the trunk for 1.4 to 2.2. The push matrix: the sam
 cells at 80 and 200 N*s with other figures (one shuffle fewer). Films: `Saved\Films\belly_up_pair\pair.mp4` ("было" and "ладони на
 животе", `strike_punch_belly_steps` from the front), `belly_up_pair\compare.jpg` (three scenes at 3.6 to 5.0 s). In `strike_punch_torso`
 the upper palm comes onto the belly and the lower still lies low. Baseline `belly_477`.
+
+### The forearms raised while lying on the back (7 December 2026, under decision 476): `life.supine_arms`, built at 0
+
+The fresh reader's second defect (the films `Saved\Films\rev_getup`, `rev_drag`, `rev_hit_chest_200`): lying on its back the body holds
+a forearm up. A trace of `getup_laid_back_left` puts both hands 22 to 29 cm over the floor from 1.0 to 2.5 s, the forearms rising from
+elbows on the floor. A lying body holds the pose it fell in (`poses.fall_side` for that fall: the upper arms 20 and 40 degrees out, the
+elbows 30 and 50 degrees bent), which on its back raises the hands; the rest pose `poses.lie_back` lets them down only after
+`life.lie_rest_after_s` 1.8 s, and a body that gets up at its first chance, 1.5 s, never takes it (decision 347). In `rev_hit_chest_200`
+the hands before the face are the knockdown's face hold (decision 170), not this.
+
+`life.supine_arms` 1 gives a body on its back `poses.lie_back`'s arms at once, over `life.lie_rest_blend_s`, its legs the fall's until the
+rest; kept through a get-up begun from it. At 0 the smoke tier holds every hash of `belly_477`. At 1 (`Saved\Suites\supine1`) 127
+scenarios move, every one that lies on its back, and 10 fail: eight whose scripted hand reaches for a wrist where it lay
+(`getup_drag_wrists_*`, `getup_pull_arm_*`, `command_give_hand_risen_refused`, `command_give_hand_rising`), `palm_cover_head_lying`
+(a target's step over 70 degrees as the cover's arm takes over) and `struggle_one_grip_goes`. The film pairs `Saved\Films\supine_getup`
+and `supine_hit200` (`compare.jpg` in each) show little: the forearm comes down over about a second, held back by the lying arms'
+muscles (6 N*m/rad, `damping_s` 0.8, so gravity's 2 N*m turns it at about 0.4 rad/s), and by then the get-up's clip has the arms. Left at
+0: the look does not pay for 127 moved scenarios and ten to rewrite. What would: the lying arms' damping, or the rest begun sooner for
+the arms alone; both move the same scenarios, and both are for the owner's word.

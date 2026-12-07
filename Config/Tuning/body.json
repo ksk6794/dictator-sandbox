@@ -299,6 +299,7 @@
     "lie_rest_legs_nm_per_rad": 80,
     "lie_rest_arms_nm_per_rad": 3,
     "lie_rest_damping_s": 0.3,
+    "supine_arms": 0,
     "neck_reflex": 1,
     "neck_reflex_from_deg": 13,
     "neck_reflex_full_deg": 30,

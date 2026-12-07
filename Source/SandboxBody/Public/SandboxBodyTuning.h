@@ -2433,6 +2433,15 @@ struct FSandboxLifeTuning
 	double LieRestArmsNmPerRad = 0.0;
 	double LieRestDampingS = 0.0;
 	/**
+	 * Decision 476's night (7 December 2026; a fresh reader of the films: "forearms raised toward the sky while lying on his back"):
+	 * 1: a body that lies on its back (as life.lie_rest reads it) holds poses.lie_back's arms at once, over lie_rest_blend_s, and
+	 * not the arms of the pose it fell in (bent at the elbow and raised for a fall to the side or forward: lying on the back they held
+	 * the hands 20 to 30 cm over the floor until the rest pose came, 1.8 s later, or never for a body that got up at its first chance).
+	 * Its legs keep the fall's pose until the rest. Kept through a get-up begun from it; let go as the body turns off its back. 0: as
+	 * before, bit for bit.
+	 */
+	double SupineArms = 0.0;
+	/**
 	 * The neck's reflex (theme T2 of the audit: the head lolls to the neck's end stop while the trunk is thrown about). neck_reflex
 	 * 1: on its feet, as the head is turned from where the pose asks it to be, seen from the chest, by more than neck_reflex_from_deg
 	 * (a head hung or turned on purpose is where it is asked, and no reflex), the neck's tone goes up:

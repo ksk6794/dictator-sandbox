@@ -488,6 +488,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	ProneTurnSide = 0;
 	ProneTurnDraws = 0;
 	bProneLegsDown = false;
+	bSupineArms = false;
 	bPullWalkHitEnded = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
@@ -633,6 +634,23 @@ void USandboxBodyController::ApplyPose()
 				}
 				Pose = &Lowered;
 			}
+		}
+		// life.supine_arms: on its back, the rest pose's arms at once (the fall's raised them off the floor); the legs the fall's.
+		if (bSupineArms)
+		{
+			if (Pose != &Lowered)
+			{
+				Lowered = *Pose;
+			}
+			for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
+			{
+				const FString Name(SandboxPoseJoints[Joint]);
+				if (Name.StartsWith(TEXT("clavicle_")) || Name.StartsWith(TEXT("upperarm_")) || Name.StartsWith(TEXT("lowerarm_")) || Name.StartsWith(TEXT("hand_")))
+				{
+					Lowered.Joints[Joint] = Tuning.Poses.LieBack.Joints[Joint];
+				}
+			}
+			Pose = &Lowered;
 		}
 		// Audit 10 (life.lie_rest): a body that has lain a while has settled, by the way it lies; a get-up rises from that pose.
 		if (bLieRestPose && (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
@@ -17207,6 +17225,32 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateIdleLife(DeltaTime);
 	UpdateVariation(DeltaTime);
 	UpdateLieRest(DeltaTime);
+	// life.supine_arms: a body that lies on its back lets its arms down at once; kept through a get-up begun from it.
+	if (Tuning.Life.SupineArms > 0.5 || bSupineArms)
+	{
+		// Fixed, as life.lie_rest reads it: on its back within about 37 degrees of straight up; off it under about 17 degrees.
+		constexpr double FlatZ = 0.6;
+		constexpr double TurnedZ = 0.3;
+		const double FrontZ = TrunkForward().Z;
+		const bool bOn = Tuning.Life.SupineArms > 0.5 &&
+			((State == ESandboxBodyState::Lying && FrontZ >= (bSupineArms ? TurnedZ : FlatZ)) || (State == ESandboxBodyState::GetUp && bSupineArms));
+		if (bOn != bSupineArms)
+		{
+			bSupineArms = bOn;
+			// Eased in, and out for a body that turned off its back; a body that fell again takes its fall's pose as a fall does; one
+			// that stands has its stance already (the arms are only for a body that is down).
+			if (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp)
+			{
+				PoseBlendOverrideS = Tuning.Life.LieRestBlendS;
+				ApplyPose();
+				PoseBlendOverrideS = -1.0;
+			}
+			else if (State == ESandboxBodyState::Falling)
+			{
+				ApplyPose();
+			}
+		}
+	}
 	// Decision 449 (life.prone_legs): a body come down on its front, falling or lying, lets its fall's hips and knees down at once.
 	if (Tuning.Life.ProneLegs > 0.5 || bProneLegsDown)
 	{

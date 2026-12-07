@@ -1452,6 +1452,8 @@ private:
 	int32 ProneTurnSide = 0;
 	/** Decision 449 (life.prone_legs): the body is down on its front and holds its fall's legs let down. */
 	bool bProneLegsDown = false;
+	/** life.supine_arms: the body lies on its back and holds the rest pose's arms. */
+	bool bSupineArms = false;
 	int32 ProneTurnDraws = 0;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
