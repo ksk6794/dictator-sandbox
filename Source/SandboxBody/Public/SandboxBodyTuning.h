@@ -1184,6 +1184,18 @@ struct FSandboxReactionTuning
 	 */
 	double KnockdownHeadFromMps = 0.0;
 	/**
+	 * A sharp blow on the trunk (decision 474's sheet, 7 December 2026: a stick of 0.8 kg at 10 to 12 m/s brings 5 to 9 N*s into the
+	 * belly or the shoulder, a hit told and hardly answered; a person bends from the pain of it, not from its push): a contact on the
+	 * pelvis, spine_02 or spine_04 that came this fast or faster (along the push it gives, as reactions.hit_by_speed judges a hit, which it
+	 * needs) is felt by every reaction as a hit of at least sharp_ns graded to sharp_full_mps. Nothing of the physics changes: only the
+	 * sum the reactions read. 0: off. m/s.
+	 */
+	double SharpFromMps = 0.0;
+	/** The speed from which a sharp blow is felt as a whole sharp_ns, m/s (above sharp_from_mps). */
+	double SharpFullMps = 0.0;
+	/** The least sum a sharp blow on the trunk is felt as at sharp_full_mps and faster, N*s. */
+	double SharpNs = 0.0;
+	/**
 	 * The head held steady while upright (the owner on decision 229's film 7, 2 December 2026: "the head wobbles a lot" in a calm step
 	 * to the side): the head swung on its two joints as on a loose spring, the chest itself turning little (decision 234). While the body
 	 * is upright, not getting up, not braced and not struck within head_steady_after_hit_s, the neck's damping is this many times its

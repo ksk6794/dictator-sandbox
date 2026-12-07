@@ -11576,6 +11576,19 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					HeadComesMaxMps = FMath::Max(HeadComesMaxMps, Mps);
 				}
 			}
+			// A sharp blow on the trunk (reactions.sharp_from_mps): how fast the thing came at the trunk, as at the head above (read only
+			// while the switch is on).
+			if (Tuning.Reactions.SharpFromMps > 0.0 && IsTrunkBone(Hit.MyBoneName))
+			{
+				const double Mps = ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
+				if (ElapsedS - TrunkComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - TrunkComesStartS > Tuning.Thresholds.FlinchWindowS)
+				{
+					TrunkComesMps = 0.0;
+					TrunkComesStartS = ElapsedS;
+				}
+				TrunkComesMps = FMath::Max(TrunkComesMps, Mps);
+				TrunkComesS = ElapsedS;
+			}
 		}
 	}
 	ContactImpulseNs += ImpulseNs.Size();
@@ -11748,6 +11761,22 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 	if (Tuning.Reactions.HitBySpeed > 0.5 && FrameSizeNs > 0.0 && FrameSlowNs > 0.0)
 	{
 		HitNs *= FMath::Clamp(1.0 - FrameSlowNs / FrameSizeNs, 0.0, 1.0);
+	}
+	// A sharp blow on the trunk (reactions.sharp_from_mps): a thing that came at the trunk fast is felt by the reactions as a hit of at
+	// least sharp_ns, graded by its speed; what the body is pushed by stays what the contact gave (only this sum, which the reactions read).
+	if (Reactions.SharpFromMps > 0.0 && Reactions.SharpFullMps > Reactions.SharpFromMps && !Felt.IsZero() && (HitNs | Felt) > 0.0 &&
+		IsTrunkBone(FrameBone) && ElapsedS - TrunkComesS <= Tuning.Thresholds.FlinchWindowS && TrunkComesMps > Reactions.SharpFromMps)
+	{
+		const double Grade = FMath::SmoothStep(0.0, 1.0, (TrunkComesMps - Reactions.SharpFromMps) / (Reactions.SharpFullMps - Reactions.SharpFromMps));
+		const double Least = Reactions.SharpNs * Grade;
+		const FVector Before = ElapsedS - EventFeltS > Tuning.Thresholds.FlinchWindowS ? FVector::ZeroVector : EventHitNs;
+		const double Short = Least - (Before + HitNs).Size();
+		if (Short > 0.0)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+				*FrameBone.ToString(), TrunkComesMps, Least, ElapsedS);
+			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
+		}
 	}
 	// A blow: a frame that by itself brings what makes a standing body flinch.
 	const bool bBlowFrame = !Felt.IsZero() && HitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitNs | Felt) > 0.0;

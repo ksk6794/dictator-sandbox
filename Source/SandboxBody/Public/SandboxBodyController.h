@@ -3299,6 +3299,10 @@ private:
 	double HeadComesS = -1.0e9;
 	double HeadComesStartS = -1.0e9;
 	double HeadComesMaxMps = 0.0;
+	/** A sharp blow on the trunk (reactions.sharp_from_mps): the fastest a thing came at the trunk within one blow, m/s, and when. */
+	double TrunkComesMps = 0.0;
+	double TrunkComesS = -1.0e9;
+	double TrunkComesStartS = -1.0e9;
 	int32 KnockdownsBySpeed = 0;
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;

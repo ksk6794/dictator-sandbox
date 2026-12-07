@@ -823,6 +823,9 @@
     "sweep_load_share": 0.3,
     "sweep_fell_from_mps": 5,
     "knockdown_head_from_mps": 8,
+    "sharp_from_mps": 0,
+    "sharp_full_mps": 11,
+    "sharp_ns": 45,
     "head_steady_damping": 4,
     "head_steady_after_hit_s": 1.0,
     "second_blow_within_s": 0
