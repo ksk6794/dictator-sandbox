@@ -18128,6 +18128,9 @@ behind the hands first and the pelvis lags (the path walked frame by frame, with
 three by the wrists; the three by the ankles are left as they are, since a longer pull meets it only where 18's other demand, the grips
 that last the whole pull, fails. Put to the owner.
 
+**The owner's answer (decision 453):** 1.1 m by the ankles, the pull left at 2 m. The three `getup_drag_ankles_*` ask
+`min_held_pelvis_travel_cm` 110 (143.4, 114.3 and 148.6 cm); the six pass (`Saved\Suites\drag453`).
+
 ## The skin over the left lid's fold along the moved line (decision 452, question 17; 7 December 2026, 09:10 to 09:35)
 
 Decision 426 moved the left eye's drawn fold down the skin (0.36 of an iris radius over the pupil); `lid_fold` (295), the skin brought

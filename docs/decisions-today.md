@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 452; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 453; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -244,7 +244,7 @@ before it.
 - A hold acts body by body: the held body, its chain to the pelvis with the pelvis, and what hangs from the held body are hardly led, and every body loses the pull in proportion to the holds' pull, all of it at 450 N. By: `getup.hold_chain` 3, `getup.hold_chain_share` 0, `getup.hold_rest_full_n` 450. Decisions: 32, 31, 14.
 - The clip's pace goes down in proportion to the hold's force from 0 N, to a stop at 450 N; holds and a press add as vectors, the press at 0.15 of its force; a helping pull under the command give_hand does not slow it. By: `getup.hold_slow_from_n` 0, `getup.hold_force_n` 450, `getup.hold_press_pace` 0.15, `behaviour.offer_along_deg` 60. Decisions: 71, 47, 32, 31, 14.
 - A body pressed down with 450 N or more does not push on: its clip waits, and the attempt is given up after 3 s. By: `getup.hold_force_n` 450, `getup.stall_s` 3.0. Decisions: 31, 14.
-- Holds that pull over the floor with 450 N or more, or move the pelvis at 0.3 m/s or faster, for 0.1 s give the attempt up and take all authority at once: the body is dragged, may struggle, and gets up again once let go. By: `getup.drag` 1, `getup.drag_force_n` 450, `getup.drag_mps` 0.3, `getup.drag_s` 0.1, `behaviour.struggle` 1; the three `getup_drag_wrists_*` ask that a hand's hold take the pelvis 1.5 m or more, as 18 says (the owner's answer to question 16, `min_held_pelvis_travel_cm`); the three `getup_drag_ankles_*` reach 1.14 to 1.49 m over their 2 m pull and wait for his word on how their bound is met. Decisions: 451, 72, 52, 18.
+- Holds that pull over the floor with 450 N or more, or move the pelvis at 0.3 m/s or faster, for 0.1 s give the attempt up and take all authority at once: the body is dragged, may struggle, and gets up again once let go. By: `getup.drag` 1, `getup.drag_force_n` 450, `getup.drag_mps` 0.3, `getup.drag_s` 0.1, `behaviour.struggle` 1; the six `getup_drag_*` ask how far a hand's hold takes the pelvis (`min_held_pelvis_travel_cm`): 1.5 m by the wrists, as 18 says, and 1.1 m by the ankles, whose legs come round behind the hands first, over a pull of 2 m whose grips last. Decisions: 453, 451, 72, 52, 18.
 
 **At the clip's end and after standing**
 
@@ -943,7 +943,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
 16. **The drag scenarios' 1.5 m** (18). None of the six `getup_drag_*` scenarios asks that the pelvis travel 1.5 m or more, as 18 says
     each does. Recommended: the bound added to the six. Other: 18's figure dropped. **Taken on 7 December (443): the figure is met and no
     bound is added**: the hands pull 2 m and hold 200 frames or more, the body's path over the pull 1.6 to 2.2 m; the runner's pelvis drift
-    is from the spawn, the fall included, and would not hold the pull's travel. **His answer, 7 December (451): the bound added to the six, as recommended; 443's item 16 is revised, and the scenarios are the body's session's to change.**
+    is from the spawn, the fall included, and would not hold the pull's travel. **His answer, 7 December (451): the bound added to the six, as recommended; 443's item 16 is revised, and the scenarios are the body's session's to change.** The body's path measured as the bound holds it: by the wrists 1.71 to 1.82 m, by the ankles 1.14 to 1.49 m (443's figure was wrong for them; a longer pull meets 1.5 m only with a grip that slips); **his answer, 7 December (453): 1.5 m by the wrists, 1.1 m by the ankles, the pull 2 m.**
 17. **The skin over the left lid's fold** (295 against 426). 426 moved the left drawn fold down the skin; the skin brought forward over
     it (`lid_fold` of `Specs/face/local_edits.json`) still follows 295's line. Recommended: a trial of `lid_fold` on the moved line, on a
     sheet for his choice. **His answer, 7 December (451): the trial, as recommended; made and taken by his yes (452).**
@@ -991,7 +991,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 453 rows (452 numbers; two rows carry the number 390): 267 in force, 141 revised, 13 turned back, 30 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 454 rows (453 numbers; two rows carry the number 390): 268 in force, 141 revised, 13 turned back, 30 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1448,6 +1448,7 @@ Of the register's 453 rows (452 numbers; two rows carry the number 390): 267 in 
 | 450 | 12-07 | R4 | in force | A hit of 20 N*s ends the pull walk as every lead (balance.pull_walk_hit_ends), after the owner's answer to question 5 |
 | 451 | 12-07 | tools, process | in force | The owner's answers to the 26 questions of this page; the shortened "In short" |
 | 452 | 12-07 | face shape | in force | The skin over the left lid's fold brought forward along 426's moved line (question 17's trial) |
+| 453 | 12-07 | tools, process | in force | The drag scenarios' bound: 1.5 m by the wrists, 1.1 m by the ankles (question 16) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
