@@ -81,7 +81,7 @@
     "hit_events": 1,
     "max_joint_stretch_cm": 2.0,
     "max_joint_speed_rads": 45.0,
-    "max_joint_limit_violation_deg": 8.0,
+    "max_joint_limit_violation_deg": 13.0,
     "measures": {
       "control.clip_stumbles": {
         "min": 1,
@@ -100,5 +100,5 @@
       }
     }
   },
-  "comment": "R4's stumble within the lead (balance.clip_stumble_led by the console event): the same run shoved with 80 N*s as its stop brakes it. The trunk goes over balance.clip_stumble_led_fall_deg, the lead is dropped for it and the body falls: the share that comes back does not lift a body that dives."
+  "comment": "R4's stumble within the lead (balance.clip_stumble_led by the console event): the same run shoved with 80 N*s as its stop brakes it. The trunk goes over balance.clip_stumble_led_fall_deg, the lead is dropped for it and the body falls: the share that comes back does not lift a body that dives. Decision 466 (7 December 2026), the catch aimed anew from the chest: the left forearm twists 11.8 degrees past its hinge (4.6 before) as the hand takes the dive; the bound 13."
 }
