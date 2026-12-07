@@ -870,7 +870,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   (T15).
 - Which tables judge R4 now that it keeps the hold and steps by recorded motion (4, 237).
 - Whether the get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5" after decision 455's changes to the
-  body: counted on 7 December before them, 33 and 0 of 150 (437); not counted since.
+  body: counted on 7 December before them, 33 and 0 of 150 (437); counted again that evening after decisions 467 to 472, 30 and 0 of
+  150 (`Saved\Matrix\getup_seeds\hold1_472`, `hold2_472`; `docs/testing.md`): both hold.
 - The look's last step, "then the iris and the lower lid's rim", of the order he took with "Приступай по порядку" (428): the iris was
   measured and left in the journal; no row says either was done or dropped.
 - F13, the hands of e2 and e5: put off, the owner's to place (336); the only part of the face's plan left.
