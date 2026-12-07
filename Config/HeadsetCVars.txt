@@ -2,7 +2,7 @@
 ; play.ps1 -VR), one "name=value" a line. A run's own -CVars come after them and win, so a value here is switched
 ; back for one run by naming it there. Runs on the desktop, films among them, do not read this file.
 ; The plan and what each value saves: docs/headset-performance.md. A value comes here only by the owner's yes on the
-; picture in the headset.
+; picture in the headset; the four below came by his word before his look in the headset, which is still to come (decision 443).
 ;
 ; Decision 390 (5 December 2026, the owner: "Сегодня все оптимизации которые очевидны"; his look in the headset follows):
 ; the hair's occlusion of the skin off, the screen-space occlusion in one full-size pass, subsurface scattering at half size

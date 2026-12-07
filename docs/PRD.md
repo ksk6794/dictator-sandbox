@@ -77,7 +77,7 @@ time (its body's level of detail forced, decision 249; `bench.ps1 -Hashes -Again
 `known_failure` excused only for the checks its file names (`known_failure_checks`), a whole-set limit that measured nothing a
 failure, a baseline's or a bench's name in use refused without `-Force` (250, 251); 70 bounds of 41 scenarios brought to twice
 what is measured (252); the scorecard's C3 with its joint's scale, 2.51 (253); the friction tool on `stand_npc.json`'s body (260);
-**the suite's smoke tier, `suite.ps1 -Tier smoke`**, 27 scenarios in 7 s on a warm pool, the inner loop's check (SP-11, 262); a
+**the suite's smoke tier, `suite.ps1 -Tier smoke`**, 27 scenarios in 7 s on a warm pool (31 since audit 10, decision 443), the inner loop's check (SP-11, 262); a
 session opened on a scenario lays the body down and perceives as its run does (259); the MetaHuman pipeline asks before it clears
 and fails when a step made nothing (264). **In the code, every hash kept:** A42's table push set outside the blend (254), B14's
 kick settle kept at a take (255), A41's landed sole shifted with its support (258), the bare constants named (261). **Kept as

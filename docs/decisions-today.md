@@ -698,7 +698,7 @@ before it.
 ### 18. Criteria and measures
 
 - A criterion's figure bounds a part and does not pass it: a part is passed by the owner's yes on a film of two halves; a figure is a proposal until the owner sets it. Decisions: 104, T2, 7.
-- C25 binds every part: no part may raise the suite's largest jump of a command above 439 N*m; the limit proper, with 60 N*m the aim, is not set. By: `docs/natural-body.md`, C25; no tool holds the figure, `Tools\natural.ps1` prints it and judges nothing; the latest suite's largest is 395 N*m. Decisions: 252, 160, T15. (Question 20 below.)
+- C25 binds every part: no part may raise the suite's largest jump of a command above 439 N*m; the limit proper, with 60 N*m the aim, is not set. By: `docs/natural-body.md`, C25; the suite holds it as a limit of the whole set since decision 443 (`-MaxCommandJumpNm`); the latest suite's largest is 395 N*m (`life_second_blow_gathers`). Decisions: 252, 160, T15. (Question 20 below.)
 - C17 binds: a fall gains at most 40 J from the body's own muscles, and the limit is not raised. By: the default of 40 J in `Tools\knockdowns.ps1`, `Tools\kick-table.ps1` and `Tools\grab-pulls.ps1`; the falling scenarios' own 40 J. Decisions: 257, T7.
 - R2's gate: C19, no pose asked for longer than 1.0 s while getting up and 10% or less of attempts given up; C20, 95% end standing and 135 of 150 at the first attempt over three seeds. By: `docs/natural-body.md`; `Tools\getup-seeds.ps1`. Decisions: 16.
 - C27: the trunk at most 45 degrees from upright and the pelvis within 30 cm as the rise begins, read as the median of the stand of 150 and for each clip apart; the gate is not fitted to what exists. By: `docs/natural-body.md`; `Tools\getup-seeds.ps1`. Decisions: 21, 16.
@@ -920,7 +920,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
    new fit only on his yes on a sheet. Other: fitted again each time.
 9. **The pull table: a measure or a gate** (85 against 257). 85: a measure, its C29 rule judged only with -Enforce, which no check uses.
    257: C29 under -Enforce is a gate that fails, kept as a known failure. Since 432 C29's row is 0 of 17 falls. Recommended: the check
-   set runs the pull table with -Enforce from now on. Other: it stays a measure.
+   set runs the pull table with -Enforce from now on. Other: it stays a measure. **Taken on 7 December as recommended (443).**
 10. **Walking on the desktop** (27 against 225). 27: walking on the desktop stays in M4's part 5. 225, under a delegation: it is not
     built, the free camera is the player's. Recommended: dropped for good; the headset is where the player walks.
 11. **The struggle's "about half"** (44 against 72). 44: each attempt to break free has a chance of about half, by the grip's own
@@ -936,26 +936,28 @@ says one thing and the files another; item 25 is the documents' text behind the 
 **A decision against the files**
 
 14. **The delays** (126). "The delays stay at 0", but `balance.decision_s` is 0.03 (the body's own since M3; `reactions.reflex_delay_s`
-    is 0). Recommended: read 126 as the person's delays; 0.03 stays.
+    is 0). Recommended: read 126 as the person's delays; 0.03 stays. **Taken on 7 December as recommended (443).**
 15. **Both hands on the tabletop** (109, FR-63, against 191). Pushed sideways into the table the near hand lies on the tabletop and the
     far arm does not catch; he took that film (191). Recommended: FR-63 is met by the near hand. Other: the far hand still wanted.
 16. **The drag scenarios' 1.5 m** (18). None of the six `getup_drag_*` scenarios asks that the pelvis travel 1.5 m or more, as 18 says
-    each does. Recommended: the bound added to the six. Other: 18's figure dropped.
+    each does. Recommended: the bound added to the six. Other: 18's figure dropped. **Taken on 7 December (443): the figure is met and no
+    bound is added**: the hands pull 2 m and hold 200 frames or more, the body's path over the pull 1.6 to 2.2 m; the runner's pelvis drift
+    is from the spawn, the fall included, and would not hold the pull's travel.
 17. **The skin over the left lid's fold** (295 against 426). 426 moved the left drawn fold down the skin; the skin brought forward over
     it (`lid_fold` of `Specs/face/local_edits.json`) still follows 295's line. Recommended: a trial of `lid_fold` on the moved line, on a
     sheet for his choice.
 18. **The lids' clean zone** (306). `Specs/face/lid_shown.png` is of 4 December, before the lids' shape changed (415 to 422).
     Recommended: read again at the next build of the face and shown on a sheet.
 19. **C51's 1.9 s** (158). His eye passed pauses of the breath up to 1.9 s for a body lying more on its side; `breath_lying_flat`
-    holds it, `docs/natural-body.md`'s C51 still has 1.0 s alone. Recommended: written into C51.
+    holds it, `docs/natural-body.md`'s C51 still has 1.0 s alone. Recommended: written into C51. **Taken on 7 December as recommended (443).**
 20. **C25's 439 N*m** (T15). It binds every part, yet no tool holds it: the scorecard prints it, the suite has no such limit, two
-    scenarios carry it as their own. Recommended: a whole-set limit of the suite, as joint stretch and the step time are.
+    scenarios carry it as their own. Recommended: a whole-set limit of the suite, as joint stretch and the step time are. **Taken on 7 December as recommended (443).**
 21. **The smoke tier** (262). 27 scenarios by the row; 31 files carry the tier today (four of audit 10). Recommended: the tier grows
-    with a part's own scenarios, and 27 is put right where it is written.
+    with a part's own scenarios, and 27 is put right where it is written. **Taken on 7 December as recommended (443).**
 22. **The double buzz** (69). A refused command buzzes twice (`tools.headset.refused_buzz_gap_s` 0.12); no row has it. Recommended:
-    taken as part of 69, written here.
+    taken as part of 69, written here. **Taken on 7 December as recommended (443).**
 23. **The headset's file and its comment** (390a, 393). `Config/HeadsetCVars.txt` says a value comes there only by his yes in the
-    headset, above four values put there by his word before his look. Recommended: the comment says so.
+    headset, above four values put there by his word before his look. Recommended: the comment says so. **Taken on 7 December as recommended (443).**
 24. **Names that were to go** (87). `fall.catch_back` and `fall.aim` were to go when the catch went on (174); both are still in the
     files at 0. Recommended: taken out at the next change of the fall's code.
 
@@ -1435,6 +1437,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 440 | 12-07 | body | built at 0 | The relaxed arms and neck held while the body reacts (tone.relaxed_calm_only) |
 | 441 | 12-07 | legs | built, off | A knee that folds under a kick from behind (reactions.knee_give_hip, knee_give_bend_deg) |
 | 442 | 12-07 | R4 | in force | A hit during the pull walk: the walk goes on while the hand pulls |
+| 443 | 12-07 | process | in force | Eight of the questions with nothing to see taken as recommended: C25 a limit of the suite, the pull table a gate |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

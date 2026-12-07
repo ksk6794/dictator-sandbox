@@ -17,7 +17,8 @@
 #   ... -Label <name>          without -Tune: the files as they are, into Saved\Suites\<name> in the same way (the
 #                              benchmark's suite, Tools\bench.ps1); -SaveBaseline and -Baseline are refused with it
 # Besides each scenario's own expectations it holds the whole set to the limits that are stated for "any
-# scenario": no simulated body's joints stretch by more than -MaxJointStretchCm, and no scenario's physics
+# scenario": no simulated body's joints stretch by more than -MaxJointStretchCm, no commanded body's muscle command jumps by more
+# than -MaxCommandJumpNm in a frame (C25, decision 443), and no scenario's physics
 # step takes more than -MaxPhysicsStepMeanMs on average. The worst scenario of each is printed.
 #
 # The physics step is timed by the clock, and runs that share the processor read longer than they are. So a
@@ -35,6 +36,8 @@ param(
     [int]$Parallel = 8,
     [double]$MaxJointStretchCm = 2.0,
     [double]$MaxPhysicsStepMeanMs = 1.5,
+    # C25 (T15, decision 443): no command of the muscles jumps by more than this in a frame, in any scenario whose body is commanded.
+    [double]$MaxCommandJumpNm = 439,
     [string]$SaveBaseline,
     # With -SaveBaseline: write over a baseline of that name (refused before the runs without it; decision 251).
     [switch]$Force,
@@ -114,6 +117,10 @@ function Read-SuiteResult($job) {
     $stepMs = $null
     if ($metrics -and $metrics.metrics -and $null -ne $metrics.metrics.max_joint_stretch_cm) { $stretch = [double]$metrics.metrics.max_joint_stretch_cm }
     if ($metrics -and $metrics.physics_step_ms) { $stepMs = [double]$metrics.physics_step_ms.mean }
+    # (A body under active control has control.pose; a passive drop and a picture scene have none and owe no jump.)
+    $jumpNm = $null
+    $commanded = [bool]($metrics -and $metrics.ok -and $metrics.control -and $metrics.control.pose)
+    if ($commanded -and $null -ne $metrics.control.pose.command_jump_max_nm) { $jumpNm = [double]$metrics.control.pose.command_jump_max_nm }
     $bodies = $null
     $bones = $null
     if ($metrics -and $metrics.hashes) { $bodies = $metrics.hashes.bodies; $bones = $metrics.hashes.bones }
@@ -122,10 +129,10 @@ function Read-SuiteResult($job) {
         # (A known failure is one that ran and failed only the checks its file names, known_failure_checks: a run that gave no
         # result, or failed any other check, is a failure whatever its mark; decision 250.)
         known_failure = $(if ($metrics -and $metrics.ok -and @($failedChecks | Where-Object { $job.KnownChecks -notcontains $_ }).Count -eq 0) { $job.KnownFailure } else { $null })
-        max_joint_stretch_cm = $stretch; physics_step_mean_ms = $stepMs; timed_alone = ($Parallel -le 1)
+        max_joint_stretch_cm = $stretch; physics_step_mean_ms = $stepMs; command_jump_max_nm = $jumpNm; timed_alone = ($Parallel -le 1)
         # What each limit of the whole set is owed by: a run that gave a result owes its step time, one whose body simulates
         # (the runner writes "energy" for it alone) its joint stretch as well; a picture scene owes no stretch.
-        ran = [bool]($metrics -and $metrics.ok); simulated = [bool]($metrics -and $metrics.ok -and $metrics.energy)
+        ran = [bool]($metrics -and $metrics.ok); simulated = [bool]($metrics -and $metrics.ok -and $metrics.energy); commanded = $commanded
         hash_bodies = $bodies; hash_bones = $bones
         verdict = (Format-ScenarioVerdict $job.Name $metrics $job.Out)
     }
@@ -158,7 +165,8 @@ $seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 $limits = @()
 foreach ($limit in @(
         @{ name = 'max_joint_stretch_cm'; field = 'max_joint_stretch_cm'; owed = 'simulated'; limit = $MaxJointStretchCm; unit = 'cm'; what = 'largest joint stretch of a simulated body' },
-        @{ name = 'max_physics_step_mean_ms'; field = 'physics_step_mean_ms'; owed = 'ran'; limit = $MaxPhysicsStepMeanMs; unit = 'ms'; what = 'longest mean physics step' })) {
+        @{ name = 'max_physics_step_mean_ms'; field = 'physics_step_mean_ms'; owed = 'ran'; limit = $MaxPhysicsStepMeanMs; unit = 'ms'; what = 'longest mean physics step' },
+        @{ name = 'max_command_jump_nm'; field = 'command_jump_max_nm'; owed = 'commanded'; limit = $MaxCommandJumpNm; unit = 'N*m'; what = 'largest jump of a command (C25)' })) {
     $measured = @($results | Where-Object { $null -ne $_[$limit.field] } | Sort-Object { $_[$limit.field] } -Descending)
     # A run that owes the figure and has none (a field the runner no longer writes) breaks the limit: not measured is not within
     # it (decision 250). A set with no run that owes it (the picture scenes alone) has no such limit.

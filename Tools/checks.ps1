@@ -70,7 +70,8 @@ function Get-CheckTool([string]$Name) {
             if ($Label) { $naturalLabel = "checks_quick_$Label" }
             return @{ script = 'natural.ps1'; arguments = @('-Quick', '-Label', $naturalLabel); result = (Join-Path $RepoRoot "Saved\Natural\$naturalLabel\report.json"); passed = $isThere }
         }
-        'grabs' { $out = & $folder 'Saved\Matrix\grab_pulls'; return @{ script = 'grab-pulls.ps1'; arguments = @('-Out', $out); result = (Join-Path $out 'grab_pulls.json'); passed = $okField } }
+        # (With -Enforce: the pull table's C29 and C28 rows are part of the verdict, a gate since decision 443.)
+        'grabs' { $out = & $folder 'Saved\Matrix\grab_pulls'; return @{ script = 'grab-pulls.ps1'; arguments = @('-Out', $out, '-Enforce'); result = (Join-Path $out 'grab_pulls.json'); passed = $okField } }
         'kicks' { $out = & $folder 'Saved\Matrix\kick_table'; return @{ script = 'kick-table.ps1'; arguments = @('-Out', $out); result = (Join-Path $out 'kick_table.json'); passed = $okField } }
         # The documents' links and names: no engine and no tuning, so neither the label nor -Tune reaches it.
         'links' { return @{ script = 'check-links.ps1'; arguments = @(); untuned = $true; result = (Join-Path $ToolsOut 'links.json'); passed = $okField } }
