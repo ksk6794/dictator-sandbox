@@ -2509,6 +2509,11 @@ void USandboxBodyController::ReleaseClipPose()
 	{
 		ClipHold.bReleased = true;
 		ClipHold.Rate = 0.0;
+		// Decision 436 (balance.pull_walk_turn_fade_s): a turned walk's clip, let go, fades over a time of its own. Over poses.blend_s's
+		// 0.4 s, from a step set down or dropped behind a hand that holds on, the leg's placement bent a knee the other way for three
+		// frames as the layer came down through a third of its weight (calf_r 28, then -30, then 36 degrees): a thigh's or a foot's
+		// command jumped 520 to 616 N*m in 10 of 26 pulls to a side that stopped.
+		ClipHold.FadeS = (PullWalk.bTurned || bTurnedRelease) && Tuning.Balance.PullWalkTurnFadeS > 0.0 ? FMath::Max(Tuning.Poses.BlendS, Tuning.Balance.PullWalkTurnFadeS) : 0.0;
 		// L6 (getup.start_order): a layer let go in the middle of a start that crosses part by part goes on from the pose it
 		// handed over last, by one share and at the start's own pace. (Switched from each part's share to one share of the
 		// same cross, the trunk's target stepped back and the legs' forward by up to 0.43 of the way in one frame; and at the
@@ -2727,7 +2732,8 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 		return;
 	}
 	const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
-	ClipHold.Share = FMath::Clamp(ClipHold.Share + (ClipHold.bReleased ? -Step : Step), 0.0, 1.0);
+	const double OutStep = ClipHold.bReleased && ClipHold.FadeS > 0.0 ? DeltaTime / ClipHold.FadeS : Step;
+	ClipHold.Share = FMath::Clamp(ClipHold.Share + (ClipHold.bReleased ? -OutStep : Step), 0.0, 1.0);
 	ClipHold.CrossShare = FMath::Min(ClipHold.CrossShare + (ClipHold.CrossS > 0.0 ? DeltaTime / ClipHold.CrossS : Step), 1.0);
 	if (ClipHold.bReleased && ClipHold.Share <= 0.0)
 	{
@@ -10221,8 +10227,10 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 						Swinging == 0 ? TEXT("left") : TEXT("right"), ElapsedS);
 					return;
 				}
+				bTurnedRelease = PullWalk.bTurned;
 				PullWalk = FPullWalk();
 				DropClipLead(bBackNow ? TEXT("the hand holds back the body that has passed it") : TEXT("the hand has stopped and holds on"));
+				bTurnedRelease = false;
 				return;
 			}
 			const double Span = Limits.PullWalkFullN - Limits.PullWalkTautN;

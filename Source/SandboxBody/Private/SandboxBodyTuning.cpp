@@ -658,6 +658,7 @@ namespace
 		Visitor(FString(TEXT("balance.pull_walk_turn_passed_cm")), Tuning.Balance.PullWalkTurnPassedCm);
 		Visitor(FString(TEXT("balance.pull_walk_turn_stop_past_cm")), Tuning.Balance.PullWalkTurnStopPastCm);
 		Visitor(FString(TEXT("balance.pull_walk_turn_stop")), Tuning.Balance.PullWalkTurnStop);
+		Visitor(FString(TEXT("balance.pull_walk_turn_fade_s")), Tuning.Balance.PullWalkTurnFadeS);
 		Visitor(FString(TEXT("balance.own_lead_carry_n_per_m_per_kg")), Tuning.Balance.OwnLeadCarryNPerMPerKg);
 		Visitor(FString(TEXT("balance.own_lead_carry_nm_per_rad_per_kg")), Tuning.Balance.OwnLeadCarryNmPerRadPerKg);
 		Visitor(FString(TEXT("balance.own_lead_carry_damping_s")), Tuning.Balance.OwnLeadCarryDampingS);
@@ -2232,6 +2233,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.PullWalkTurnPassedCm, 200.0, TEXT("balance"), TEXT("pull_walk_turn_passed_cm"), OutError) ||
 		!CheckRange(Balance.PullWalkTurnStopPastCm, 200.0, TEXT("balance"), TEXT("pull_walk_turn_stop_past_cm"), OutError) ||
 		!CheckRange(Balance.PullWalkTurnStop, 1.0, TEXT("balance"), TEXT("pull_walk_turn_stop"), OutError) ||
+		!CheckRange(Balance.PullWalkTurnFadeS, 5.0, TEXT("balance"), TEXT("pull_walk_turn_fade_s"), OutError) ||
 		!CheckRange(Balance.OwnLeadCarryNPerMPerKg, 100000.0, TEXT("balance"), TEXT("own_lead_carry_n_per_m_per_kg"), OutError) ||
 		!CheckRange(Balance.OwnLeadCarryNmPerRadPerKg, 10000.0, TEXT("balance"), TEXT("own_lead_carry_nm_per_rad_per_kg"), OutError) ||
 		!CheckRange(Balance.OwnLeadCarryDampingS, 2.0, TEXT("balance"), TEXT("own_lead_carry_damping_s"), OutError) ||

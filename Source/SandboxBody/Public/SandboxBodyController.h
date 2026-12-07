@@ -1536,6 +1536,8 @@ private:
 		double Rate = 0.0;
 		double Share = 0.0;
 		bool bReleased = false;
+		/** Decision 436: how long the layer, let go, takes to fade, s; 0: poses.blend_s. */
+		double FadeS = 0.0;
 		/** Asked for from outside (SetClipPose), not by the body's own get-up: the body then leaves its balance alone. */
 		bool bOutside = false;
 		TArray<FSandboxPoseBone> From;
@@ -3130,6 +3132,8 @@ private:
 		bool bHeldStop = false;
 	};
 	FPullWalk PullWalk;
+	/** Decision 436: the lead dropped now is a turned walk's whose state is already cleared (ReleaseClipPose's fade). */
+	bool bTurnedRelease = false;
 	/** Decision 434: the lead's frame turned about the clip's pelvis by what is due of a turned walk's turn this tick. */
 	void TurnPullWalk(double DeltaTime);
 	void UpdatePullWalk(double DeltaTime);

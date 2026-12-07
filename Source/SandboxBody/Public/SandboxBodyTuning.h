@@ -695,6 +695,11 @@ struct FSandboxBalanceTuning
 	 */
 	double PullWalkTurnStop = 0.0;
 	/**
+	 * Decision 436: over how long a turned walk's clip fades once let go, s (never shorter than poses.blend_s); 0: poses.blend_s, as before.
+	 * Over 0.4 s the leg's placement bent a knee the other way for three frames and a leg's command jumped up to 616 N*m.
+	 */
+	double PullWalkTurnFadeS = 0.0;
+	/**
 	 * The lead a body begins by itself (a pull's walk): the carry's springs and caps and the lead's ways in place of getup.carry_* and
 	 * balance.clip_lead_*, which stay a get-up's and a scenario's lead's: the values the owner took for the led walk and the steps
 	 * (decisions 248 and 267), and the legs' muscles following the clip's velocity by own_lead_legs_velocity_share.

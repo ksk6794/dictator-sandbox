@@ -17688,3 +17688,30 @@ stand with a viewer 70 cm from every fallen pelvis on three seeds (`Tools\getup-
 for 4.08, seeds 2 and 3 within 0.07 s), no attempt begun afraid with the viewer near (C33 0), every body covered, the same attempts
 turned back. The suite 373 of 373 against `r4_pull_turn`: 372 with the same hashes, one new; 76 unit tests. The films for the owner:
 `Saved\Films\d435_peek_eye` (from the player's eyes) and `Saved\Films\d435_peek_side`, today's cover beside the peeking one.
+
+## The turned walk's clip fades over its own time (`balance.pull_walk_turn_fade_s`, decision 436; 7 December 2026, 01:00 to 01:20)
+
+A defect of decision 434 found by C25's figure. The suite's largest command jump outside the turned walk is 395 N*m
+(`life_second_blow_gathers`); `pull_walk_turn_tug` had 519, a thigh's, 0.25 s after its lead was dropped. Over the tug family (26 pulls
+to a side that stop and hold) with `balance.pull_walk_turn` 1, 10 jumped over 439 N*m (the median 247, at most 616), with it at 0 one
+(the median 141); over the 62 side pulls 9 (at most 671). Every one came 0.25 to 0.27 s after a turned walk's lead was dropped or its
+step set down behind a hand that holds on. A log of the targets frame by frame (taken out again) showed the knee: `calf_r`'s target
+28 degrees, then -30, -32, -34 and 36 for three frames at 6.60 to 6.62 s of `tug_l_060_35`, while the clip's layer, let go, came down
+through a third of its weight (`ClipWeight` 0.34 to 0.22 over `poses.blend_s`'s 0.4 s): the leg's placement bent the knee the other
+way. `poses.blend_s` at 0.6: no jump over 439 (at most 346); at 0.25: 21 of 26 over it. That value is every pose's time, so the turned
+walk's clip has one of its own:
+
+| `balance.pull_walk_turn_fade_s` | tug family: pass, jump median and largest, over 439 | side family (62) |
+| --- | --- | --- |
+| 0 (0.4, as before) | 26 of 26, 247, 616, 10 | 62 of 62, 671, 9 |
+| 0.5 | 26 of 26, 124, 391, 0 | 62 of 62, 559, 2 |
+| 0.6 | 25 of 26 (one not standing), 154, 367, 0 | |
+| 0.8 | 24 of 26, 119, 239, 0 | |
+| 1.0 | 24 of 26, 120, 349, 0 | |
+
+Taken: 0.5. The two left are side pulls at 1.25 m/s (`fam_l_125_100_h` 452, `fam_l_125_300_h` 559, the second at a stagger's step
+that landed 23 cm from its target). Tried first and taken back: the set-down's time divided by the walk's pace (a step at 0.45 of the
+clip's pace took longer than `balance.clip_lead_finish_max_s` and was dropped with the foot in the air): the jumps stayed (548) and
+`pull_walk_turn_tug` and `pull_walk_turn_hold` failed by their drift. The suite 373 of 373 against `r4_cover_peek`: 369 with the same
+hashes, the four `pull_walk_turn_*` moved (each switches the turned walk on). The films of decision 434 made again with the same
+settings: `Saved\Films\d434_left` and `Saved\Films\d434_hold`.

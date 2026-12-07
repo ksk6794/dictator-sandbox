@@ -649,6 +649,7 @@
     "pull_walk_turn_passed_cm": 15,
     "pull_walk_turn_stop_past_cm": 10,
     "pull_walk_turn_stop": 1,
+    "pull_walk_turn_fade_s": 0.5,
     "own_lead_carry_n_per_m_per_kg": 8000,
     "own_lead_carry_nm_per_rad_per_kg": 80,
     "own_lead_carry_damping_s": 0.1,
