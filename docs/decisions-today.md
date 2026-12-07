@@ -904,7 +904,8 @@ says one thing and the files another; item 25 is the documents' text behind the 
    Recommended: each becomes an item of R4's steps from recorded motion, put to him on its own film. Other: dropped.
 7. **The knockdown's fall** (99 against 374 and 383). 99: the knockdown's fall stays as it is. `life.fall_step` 1 (374, kept by 383)
    also changes how a body knocked down by the head lies; his film in 383 was the fall onto the back, not a knockdown. Recommended: a
-   film of two halves of the knockdown with the step and without, for his yes. Other: the step stays as it is.
+   film of two halves of the knockdown with the step and without, for his yes. Other: the step stays as it is. The films, made on
+   7 December (438): `Saved\Films\d438_knockdown_face` (50 N*s on the face) and `d438_kick_head_knockdown` (the kick at the head).
 8. **The lids' corrective after a build of the face** (309 against 422). 309 and `Tools\lid-close.ps1`: the corrective is fitted again
    after any change of the face's shape. 422 kept 420's fit, which he said yes to (421), because the new fit was worse on the right
    eye; only the journal says to put it back from git after a build. Recommended: after a build 420's fit is put back from git, and a
@@ -1421,6 +1422,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 435 | 12-07 | behaviour | built at 0 | A cover that peeks at the player (life.cover_peek) |
 | 436 | 12-07 | R4 | built at 0 | The turned walk's clip fades over 0.5 s once let go (C25) |
 | 437 | 12-07 | behaviour | built at 0 | The cover's peek aimed at the player; the body at the chair looks at who pushed it |
+| 438 | 12-07 | fall | one-off | The knockdown filmed with the step that fails and without, for question 7 |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
