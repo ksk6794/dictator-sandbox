@@ -18554,3 +18554,13 @@ The eight moved: `strike_punch_head`, `strike_kick_head_knockdown` (the face's h
 `protect_phase_cover_hit`, `strike_kick_torso`, `strike_kick_torso_through_falls`, `getup_gather_hit` (a cover's palms on the chest).
 Films of two halves `Saved\Films\lower_punch_head`, `lower_strike_kick_head_knockdown` (the hands no longer thrown up), and
 `lower_protect_hit_lying_trunk`, `lower_strike_kick_torso` (alike, the hands a little lower). Baseline `lower_478`.
+
+**The review of 8 December (a fresh reader given the code).** Three defects of the first build, put right the same night: (1) the way
+down ran on an arm that another user had just taken, where the knockdown's face hold lets go for it: a hand from outside on the arm, the
+cover's pose asked for by fear (`bProtectPose`), an offered hand, a command, a struggle, a pose from outside; the palm's claim and its
+strength of 2 would have pulled the arm to the belly against a grab. Now none of them may be under way, and one that comes during the way
+down lets go at once. (2) The way's start was a point of the world; it is kept in the chest's frame. (3) The target was set at its whole
+weight in a tick; it is moved now with the weight's blend left as it was. The suite 383 of 383, the same eight moved against
+`m4_chairlift` but for `protect_phase_cover_hit`, back to its old hashes (an arm taken there); the stand 149 of 150; with a viewer near and
+`get_up` 3 s after (`getup-seeds.ps1 -Near 70 -CommandAtS 3`) 148 of 150 with it and 148 without (117 and 115 at the first attempt);
+matrix and knockdowns pass. The film `lower_punch_head` made again ("было" and "кисти сначала на грудь"): as before. Baseline `lower_478b`.

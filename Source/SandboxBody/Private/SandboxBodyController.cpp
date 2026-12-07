@@ -15387,7 +15387,7 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
 		static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 		const int32 End = Animation ? Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]) : INDEX_NONE;
-		if (End != INDEX_NONE && Hold.LowerS < 0.0)
+		if (End != INDEX_NONE)
 		{
 			Animation->SetLimbEndAim(End, Hold.AlongWorld, Hold.PalmWorld, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 0.0);
 		}
@@ -15396,20 +15396,26 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		const FBodyInstance* LowPelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
 		const FBodyInstance* LowChest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
 		// Only on its back (as life.supine_arms reads it: the trunk's front 17 degrees or more over level; on its front the trunk's front
-		// is the floor) and with no cover under way (the cover's pose takes the arms: the two together turned the arm 99.6 degrees in a tick).
+		// is the floor) and with the arm the body's own: no cover under way or asked for (the cover's pose takes the arms: the two together
+		// turned the arm 99.6 degrees in a tick), no hand from outside on it, no offered hand, command, struggle or pose from outside (each
+		// of which lets the hold go for an arm it wants now: the review of 8 December). Any of them during the way down lets go at once.
 		constexpr double LowerFrontZ = 0.3;
-		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && State == ESandboxBodyState::Lying && End != INDEX_NONE && LowPelvis &&
-			LowChest && LowPelvis->IsValidBodyInstance() && LowChest->IsValidBodyInstance() && TrunkForward().Z >= LowerFrontZ &&
-			ElapsedS >= ProtectUntilS;
-		if (bLowerable && Tuning.Behaviour.PalmLowerS > 0.0)
+		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && Tuning.Behaviour.PalmLowerS > 0.0 && State == ESandboxBodyState::Lying &&
+			End != INDEX_NONE && LowPelvis && LowChest && LowPelvis->IsValidBodyInstance() && LowChest->IsValidBodyInstance() &&
+			TrunkForward().Z >= LowerFrontZ && ElapsedS >= ProtectUntilS && !bProtectPose && !IsArmHeld(Side) && !Offer.bActive &&
+			!bGetUpCommanded && !StruggleRun.bAttempting && !IsPosedFromOutside();
+		if (bLowerable)
 		{
 			const FVector PelvisCm = LowPelvis->GetCOMPosition();
 			const FVector ChestCm = LowChest->GetCOMPosition();
+			const FTransform ChestFrame = LowChest->GetUnrealWorldTransform();
 			const FVector Along = (ChestCm - PelvisCm).GetSafeNormal();
 			if (Hold.LowerS < 0.0 && FVector::DotProduct(Hold.WristCm - ChestCm, Along) > 0.0)
 			{
+				// Where the way down begins is kept in the chest's frame: left at a point of the world, a body that slid under it dragged the
+				// start of the way behind it (the review of 8 December).
 				Hold.LowerS = 0.0;
-				Hold.LowerFromCm = Hold.WristCm;
+				Hold.LowerFromCm = ChestFrame.InverseTransformPositionNoScale(Hold.WristCm);
 			}
 			if (Hold.LowerS >= 0.0)
 			{
@@ -15427,18 +15433,15 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 				}
 				const FVector Onto = (PelvisCm + ChestCm) * 0.5 + Front * Tuning.Behaviour.PalmLowerOutCm + Out * Tuning.Behaviour.PalmLowerSideCm;
 				const double Share = FMath::Clamp(Hold.LowerS / Tuning.Behaviour.PalmLowerS, 0.0, 1.0);
-				Hold.WristCm = FMath::Lerp(Hold.LowerFromCm, Onto, FMath::SmoothStep(0.0, 1.0, Share));
-				Animation->SetLimbTarget(End, Hold.WristCm, 1.0, 0.0);
+				Hold.WristCm = FMath::Lerp(ChestFrame.TransformPositionNoScale(Hold.LowerFromCm), Onto, FMath::SmoothStep(0.0, 1.0, Share));
+				// The point moved, the weight's blend left as the palm had it (a palm let go before its blend was whole is not raised to its
+				// whole weight in a tick).
+				Animation->MoveLimbTarget(End, Hold.WristCm, nullptr, nullptr, 0.0, 0.0);
 				if (Share < 1.0)
 				{
 					continue;
 				}
 			}
-		}
-		else if (Hold.LowerS >= 0.0 && End != INDEX_NONE)
-		{
-			// No longer lying (a get-up, a fall): let go from where the hand has got to.
-			Animation->SetLimbTarget(End, Hold.WristCm, 1.0, 0.0);
 		}
 		// Let go slowly from the last target, carried with the chest (ReleaseHoldHand); the arm's strength goes with its weight
 		// (bPalmAimCarried: a palm's arm being let go, until CarryHoldReleases sees its weight gone).

@@ -2698,7 +2698,7 @@ private:
 		 */
 		bool bLetting = false;
 		double AimShare = 1.0;
-		/** behaviour.palm_lower_lying: the hand on its way down onto the trunk before it is let go (-1: not), s into it, and where it began. */
+		/** behaviour.palm_lower_lying: the hand on its way down onto the trunk before it is let go (-1: not), s into it, and where it began, in the chest's frame. */
 		double LowerS = -1.0;
 		FVector LowerFromCm = FVector::ZeroVector;
 		/** How much of behaviour.palm_approach_cm is still out of the surface (1 while the hand comes to the point out there, 0 once it is in); and when the approach began to go in (-1: not yet). */
