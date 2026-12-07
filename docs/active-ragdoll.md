@@ -197,9 +197,9 @@ flowchart TD
   muscles only). Lying: 0. The get-up: whatever it takes now (R1: 1.16 of body weight on average; 1.12 at R2's gate), then down part by part (R7);
   the measure is the mean and the peak of the world's force over the body's weight, as today's `assist_force_share`. Any contact
   from outside takes authority away. (As built, 3 December 2026: after a get-up the share comes down over `getup.carry_release_s`
-  in the state that follows, standing or falling; a standing body led through a clip, decision 245, is the second exception, and
-  a hit is to take its lead at once, R4's next step: today its share yields to hits as a fading carry's does and no state ends the
-  lead, only its release.)
+  in the state that follows, standing or falling; a standing body led through a clip, decision 245, is the second exception. A hit
+  of 20 N*s or more ends the lead in that tick, decision 266, the step under way finished first by what the hit leaves, 275, and a
+  led body that goes down falls, 368; a fall or a stagger ends it too; a pull walk a hand drives goes on to its stop, 442.)
 - The world's old assist on an upright body (0.006 of body weight standing, an upright torque of up to 150 N·m in a stagger)
   stays until R4 replaces it with torques of the standing legs. It is the one recorded exception to the budget of 0, measured in
   every run (`assist_force_share` by state), and R4 was to remove it. **Since decision 237 (2 December 2026) it stays:** without it the body
@@ -378,7 +378,9 @@ the owner wants it (decision 54 put R3 before it).
    (FR-52; decision 40). (Since 29 November 2026, decision 106: after the soft body and the rest of M4; R7 comes before it, decision
    192.)
 10. **R9**, variation by physics and the gate (its seeds came forward to R10, decision 40). **Since 29 November 2026:** the gate's
-    tables are L8's (of them only the stand has a seed while variation is put off); variation is put off (decision 103).
+    tables are L8's (of them only the stand has a seed while variation is put off); variation is put off (decision 103). **Since
+    30 November** it is work, no longer a question (decision 147, the owner: "yes, variation is needed"), after L8; its first piece is
+    audit 10's answer to a hit that differs by the run's chance, `life.vary`, kept by the owner (decisions 345 and 369).
 11. **M5**, polish and the soak.
 
 ### The owner's new requirements of 27 November 2026 in this order (decision 40, decided the same day)

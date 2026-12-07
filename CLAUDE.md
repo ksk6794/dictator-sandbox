@@ -29,9 +29,10 @@ uniform in pixel camouflage since 4 December, FR-68 and decisions 307, 311, 313 
 `SANDBOX_NPC=SandboxNPC70 SANDBOX_PHYSICS_ASSET=PA_SandboxNPC` shows the face before). **Now R4** (decision 237): the stagger's
 hold on the pelvis stays a lasting part of the body, and steps come from recorded motion (decision 243): a standing body led
 through the sample's walking clips by the get-up's carry, its look taken by the owner (248), each scenario setting the lead itself;
-a hit or a shove during a walk gives the body to physics at once, on by the owner's yes (266, `balance.clip_lead_yield`); next by 245:
-steps every way from either foot, then stumbles. Behind switches at 0 and waiting for the scenarios they
-flip: a person's relaxed arms and neck (232) and a body led by a pull (233). Steps every way from either foot led through the
+a hit or a shove during a walk gives the body to physics at once, on by the owner's yes (266, `balance.clip_lead_yield`); by 245
+steps every way from either foot followed (below), and the stumbles after them were turned back by the owner (268, 395). Behind a switch at 0
+and waiting for the scenarios it flips: a person's relaxed arms and neck (232; held while the body reacts, built at 0, 440); a body led by a
+pull (233) came as the pull walk, on (432). Steps every way from either foot led through the
 sample's starts and stops built (`step_clip_*`, three lay values at 0), their look taken but the struck one (267), made again
 (`balance.clip_lead_drop_ready_s` at 0) and turned back (269), then steps for a moving body built at 0 (270: three values `balance.clip_lead_drop_*`), the walk's and the run's taken by the owner (271), the struck step's stance closed sooner after a drop built at 0 (`balance.clip_lead_drop_regroup_wait_s`) and turned back (272), the step finished on the muscles alone tried and taken back (273), and the step finished by the lead weakened by the hit through its recorded stop on by the owner's yes (275: `balance.clip_lead_finish` with 269 to 271's values, baseline `r4_finish_on`); the run's stumble after a shove turned back (268). The suite 353 of 354
 (`grab_pull_along_wrist` failed on purpose until R4's legs that follow a pull were switched on, decision 432), 73 unit tests.
@@ -201,8 +202,9 @@ section 12), `active-ragdoll.md` (the second architecture of the active ragdoll,
   through a recorded clip (a scenario's `clip_pose` event with a lead, `SetClipPose`'s `LeadShare`; decision 245) is the second: the
   carry's share it is given, nothing of it in the files. Any contact from
   outside takes authority away: a press or a hold in proportion, a hit in the get-up in proportion to its impulse (all of it at
-  `getup.carry_yield_ns`, decision 20). A hit is to take a lead at once (decision 245): that is R4's next step; today a lead's
-  share yields to hits as a fading carry's does, and no state ends the lead, only its release.
+  `getup.carry_yield_ns`, decision 20). A hit of 20 N*s or more ends a lead in that tick (`balance.clip_lead_yield`, decision 266),
+  the step under way finished first by what the hit leaves of it (`balance.clip_lead_finish`, 275), and a lead whose body goes down
+  falls (`life.lead_fall`, 368); a fall or a stagger ends it too; a pull walk a hand drives goes on to its stop (442).
 - **A body under control never sleeps** (`USandboxBodyController::Start` sets its bodies to never sleep). It
   has to sense its balance and answer a touch at once; see the pitfall about the solver's sleep below.
 - **Time control never changes the physics step.** Pause, single step and slow motion decide on which

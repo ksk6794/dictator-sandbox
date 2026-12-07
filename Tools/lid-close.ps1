@@ -1,14 +1,16 @@
 # The corrective that makes the shut lids meet (docs/face.md, part F4): fitted from the lids' probe and written as a spec.
 #   powershell -ExecutionPolicy Bypass -File Tools\lid-close.ps1                 probe, fit, check; the spec Specs\face\lid_close.json
 #   ... -Steps check                                                             only measure what the spec on disk gives
-#   ... -CrossingMm 0.8  -Keys "shut"  -Fit "--skin 1.0 --smooth 1.0"            what the fit aims at, and more for the fit
+#   ... -CrossingMm 0.8  -Keys "shut"  -Fit "--skin 1.0"                         what the fit aims at, and more for the fit
 # Steps: probe (Tools\face-probe.ps1 on scenario face_lids with face.lid_close at 0: every vertex of the face, its bones and
 # weights, every bone's place, at each moment), fit (Tools\python\lid_close.py: translations for the lids' joints of each eye
 # so that the upper edge lies -CrossingMm under the lower along a smooth line, as the MetaHuman's own head shuts, the skin round
 # the eye moved little; the spec's
 # entry for this face mesh is written again, other faces' entries are kept), check (the probe again with face.lid_close at 0
-# and at 1 side by side: what the engine really gives). The corrective is laid on by face.lid_close of the body's tuning, 0 in
-# the files until the owner's yes; after a change of the face's shape or its rig the fit is made again.
+# and at 1 side by side: what the engine really gives). The corrective is laid on by face.lid_close of the body's tuning, 1 in
+# the files since the owner's yes (decision 309). The fit's weights are lid_close.py's defaults since decision 420 (the smoothness
+# 10, the skin 3), kept by his yes (421). After a change of the face's shape or its rig the fit is made again only for a sheet he
+# chooses on: a build of the face puts Specs\face\lid_close.json back from git (decision 422; a new fit was worse on the right eye).
 # Prints LID CLOSE OK or LID CLOSE ERROR; results in Saved\Tools\lid_close.
 param(
     [string]$Spec = 'Specs\face\lid_close.json',

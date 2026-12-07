@@ -969,7 +969,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
     comments of `Specs/face/expressions.json` (322 to 335), `Specs/hair/hairloss_combed.json` (425, 427) and `Tools\lid-close.ps1` (309,
     420); the default -Name of `Tools\outfit-style.ps1`, a copy deleted at 307; the note of `Tools/frame_budget.json` against 393's
     figures; C10 in `docs/natural-body.md` and the scorecard (126); the row of `getup.roll_way` in `Config/Tuning/README.md` (388).
-    Recommended: one commit of text alone brings them to the decisions; no value changes.
+    Recommended: one commit of text alone brings them to the decisions; no value changes. **Done on 7 December (444).**
 
 **The register's numbering**
 
@@ -1438,6 +1438,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 441 | 12-07 | legs | built, off | A knee that folds under a kick from behind (reactions.knee_give_hip, knee_give_bend_deg) |
 | 442 | 12-07 | R4 | in force | A hit during the pull walk: the walk goes on while the hand pulls |
 | 443 | 12-07 | process | in force | Eight of the questions with nothing to see taken as recommended: C25 a limit of the suite, the pull table a gate |
+| 444 | 12-07 | process | in force | Question 25: the documents' text brought to the decisions, no value changed |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

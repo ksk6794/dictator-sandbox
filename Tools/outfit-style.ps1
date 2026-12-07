@@ -1,6 +1,6 @@
 # A bought outfit's look set by a spec (FR-68): its garments' colour textures painted with a pixel camouflage and put on the
 # dressed character's clothes.
-#   powershell -ExecutionPolicy Bypass -File Tools\outfit-style.ps1 -Name SandboxNPC70V
+#   powershell -ExecutionPolicy Bypass -File Tools\outfit-style.ps1 -Name SandboxNPC70W
 #   ... -Spec Specs\clothes\uniform_emr.json     the cloth (pixel, blots, colours, seed) and each garment: the texture it is painted
 #                                                from, the mesh its UVs are measured on, what is set on its material
 #   ... -Steps export,paint,apply                export: the editor writes the garments' own textures and meshes to the work
@@ -11,7 +11,7 @@
 # engine's own garment is set again (Tools\metahuman-outfit.ps1 -ColorOnly). The outfit is dressed and built first
 # (Tools\metahuman-outfit.ps1 -Package). Prints OUTFIT STYLE OK or ERROR; the work directory is Saved\Tools\outfit_style\<spec>.
 param(
-    [string]$Name = 'SandboxNPC70V',
+    [string]$Name = 'SandboxNPC70W',
     [string]$Spec = 'Specs\clothes\uniform_emr.json',
     [string]$Steps = 'export,paint,apply',
     [int]$TimeoutSec = 1800

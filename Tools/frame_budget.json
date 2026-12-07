@@ -1,5 +1,5 @@
 {
-  "note": "The headset's frame on the desktop stand (Tools\\frame-budget.ps1; docs/headset-performance.md, D1). width x height: both eyes side by side at the headset's target at 85% (3169 x 3230 an eye). A limit is the figure measured on 5 December 2026 with decision 390's values (far 7.2, near 7.8, session 6.9 ms; 5.7 GB with the three views in one process) and about 8% over it; the headset's own budget is 9 ms.",
+  "note": "The headset's frame on the desktop stand (Tools\\frame-budget.ps1; docs/headset-performance.md, D1). width x height: both eyes side by side at the headset's target at 85% (3169 x 3230 an eye). A limit is the figure measured on 5 December 2026 with decision 390's values (far 7.3, near 7.85, session 6.95 ms, as decision 393 has them; 5.7 GB with the three views in one process) and about 8% over it; the headset's own budget is 9 ms.",
   "width": 6338,
   "height": 3230,
   "seconds": 6.0,
