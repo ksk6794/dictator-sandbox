@@ -17759,3 +17759,16 @@ replaces: they are now the gaze's own while a peek is on, so the head that the b
 of the pelvis in the turned walk check that its body is valid, as their neighbours do. The suite 374 of 374 with the hashes of
 `r4_peek_aimed`, every one; 76 unit tests. A run where the player walks away 0.6 s into the first peek (`life_cover_peek` with the viewer's
 path cut, the cover let go at 4.07 s): the largest step of a target is the neck's 31.9 degrees at the get-up's start, 6.18 s.
+
+**The cover of a struck thigh from the knees, tried and left** (7 December, 02:20 to 02:50; decision 388's open item, under the owner's
+delegation of 6 December). `protect_hit_rising_legs` with its 50 N*s on the left thigh moved over the rise, 14 moments from 5.2 to 7.5 s
+(`Saved\Sweeps	high0`): the scenario's three limits (a hand within 10 cm of the thigh or the calf within 1.2 s, the head no faster down
+than 2 m/s) hold at 5 of them, 5.3, 5.4, 5.5, 6.0 and 7.0 s. Two ways it fails: from 5.6 to 6.2 s, on the knees, the hit gives the get-up up
+and the body falls from its crouch with the right arm propping and the left keeping the cover, but it falls to the left: the left hand
+meets the floor 0.01 s into the fall and carries the body, and the cover's palm goes onto the thigh only once the body lies at rest, 1.3 to
+2.3 s later or never (the thigh's middle 2 to 8 cm past the reach of either arm for seconds); at 5.2, 6.45, 6.7 and 7.5 s the head comes
+down at 2.05 to 2.6 m/s in the fall itself. Tried (`Saved\Sweeps	high2`, a switch not kept): the arm that does not prop lays its palm
+during the fall from a crouch, and a thigh out of reach is held nearer the hip, up to 0.7 of the way. The palm then goes on in 11 moments
+of 14 where it went on in 9, at 6.0 s 0.55 s after the cover began where it never did, but the scenario's limits hold at the same 5:
+the palm laid near the hip is more than 10 cm from the thigh's middle, and the head's speed is the fall's. What would answer it is the
+fall from the knees itself (the side it props on, the head held up), not the palm. Taken back; nothing in the files changed.
