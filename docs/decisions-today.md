@@ -861,7 +861,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 **Decided, and the work not done**
 
 - The relaxed arms and neck: taken on films (220, 232), at 0 until the twelve scenarios they flip are put right; put behind the steps
-  from recorded motion (243); taken up on 7 December: held while the body reacts they flip 5 of 10, the brace at the wall on its edge (440).
+  from recorded motion (243); taken up on 7 December: held while the body reacts they flip 5 of 10, four of them bands that measure the tone, the brace at the wall on
+  its edge with today's arms too (falls at 195 N*s and holds at 200), and the six tables pass with it, none worse (440).
 - The cover of a struck thigh from the knees, on its limit's edge (388, 390b): measured over the rise on 7 December, the limits hold at
   5 moments of 14; what fails is the fall from the knees itself (the covering hand lands and carries, the head comes down at 2 to 2.6
   m/s), and a palm laid during that fall was tried and taken back (`docs/testing.md`, "The cover of a struck thigh from the knees, tried and left").

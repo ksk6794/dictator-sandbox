@@ -17816,6 +17816,19 @@ over 35 for 2.0 s, which the film shows as the chin to the chest for 0.3 s and t
 the head (`behaviour.palm_hold`'s face hold) until 5.2 s (`Saved\Films\a10_hit_head_back_25`). The neck's reflex and the head held steady,
 on since decisions 348 and 369, have taken the fold away; nothing changed for it tonight.
 
+**The tables with it, and the brace at the wall read again** (03:03 to 03:12). The suite with decision 232's set and
+`tone.relaxed_calm_only` 1 (`Saved\Suites\relaxed_calm2`): 369 of 374. Four of the five measure the tone itself and are bands pinned on today's arms
+(`measure_arm_held_out`'s upper arm's torque 8.87 N*m for 8.9 to 10.9; `measure_fast_target` and `measure_jumps`, the command's steps and jumps
+half of their bands, the softer arms' own figure; `pose_lean`, the pose's mean error 2.6 degrees for 2.0, the relaxed arms following their
+pose more loosely). The fifth, `fall_wall_side_braces` (200 N*s into the chest beside a wall), is on its edge with today's arms as well: the
+same blow from 170 to 230 N*s by 5 (`Saved\Sweeps\wallimp`) falls today at 195 and from 205 on and holds at 200; with the set it holds to
+195 and falls from 200 on. Six tables through one queue, today beside the set (`Tools\checks.ps1 -What matrix,knockdowns,seeds,grabs,kicks,compliance`,
+labels `files_tables` and `relaxed_calm_tables`): every table OK both ways; the stand on three seeds 150 of 150 for 148 (144 at the first
+attempt both); the knockdowns' most energy gained 28.4 J for 27.4, deepest in the floor 0.59 cm for 1.18; the grab's pulls 93 of 93 both; the
+kick table the same outcomes, 354 N*m both; the push matrix's 80 N*s row the same counts (2 stood, 24 stepped, 14 fell), its steps into the
+chest, the pelvis and the head 27 for 34 and the longest chain 4 for 8 (the chest at 315 degrees 4 for 8, the pelvis at 180 degrees 3 for 6;
+the chest at 270 and the pelvis at 270 one step more), at 200 N*s 5 stepped for 6; mirror-image pairs that end differently 1 for 2.
+
 ## A knee that folds under a kick from behind (`reactions.knee_give_hip`, `knee_give_bend_deg`, decision 441; 7 December 2026, 02:35 to 02:55)
 
 Under the owner's delegation of 6 December, 23:40; his word on decision 116 ("a kick under the knee bends the knee; on the film the leg is
