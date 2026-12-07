@@ -73,13 +73,13 @@
     {
       "kind": "lid_fold",
       "name": "the skin over the upper lid's fold forward",
-      "comment": "With the fold drawn in the skin's maps (Specs/face/skin_detail.json, \"folds\") the skin over it is brought forward a little, so that it hangs over the fold as on the photos (decision 295). The line is the same one, in the front view. The face's mesh has edges of about 2.7 mm here: what comes of it is a soft roll, not a step; 75 points move.",
+      "comment": "With the fold drawn in the skin's maps (Specs/face/skin_detail.json, \"folds\") the skin over it is brought forward a little, so that it hangs over the fold as on the photos (decision 295). The line is the same one, in the front view. The face's mesh has edges of about 2.7 mm here: what comes of it is a soft roll, not a step. The left side's line moved with the drawn fold of decision 426, each point by how far its old and new places in the texture lie apart on the wrap (2.7 mm down over the pupil, 0.2 mm at the outer end; the owner's answer to question 17 of docs/decisions-today.md and his yes on the trial, decision 452); 83 points move.",
       "sides": {
         "left": {
-          "x_cm": [1.47, 1.596, 1.722, 1.85, 1.979, 2.109, 2.24, 2.373, 2.507, 2.64, 2.776, 2.912, 3.05, 3.188,
-                   3.328, 3.468, 3.609, 3.752, 3.897, 4.042, 4.189],
-          "z_cm": [158.613, 158.705, 158.791, 158.862, 158.919, 158.964, 159.001, 159.021, 159.034, 159.044, 159.035,
-                   159.018, 158.989, 158.952, 158.902, 158.844, 158.773, 158.689, 158.59, 158.478, 158.351]
+          "x_cm": [1.465, 1.591, 1.722, 1.846, 1.98, 2.103, 2.233, 2.365, 2.499, 2.634, 2.771, 2.909, 3.046, 3.185,
+                   3.324, 3.465, 3.609, 3.754, 3.896, 4.042, 4.19],
+          "z_cm": [158.435, 158.528, 158.589, 158.615, 158.666, 158.696, 158.719, 158.754, 158.767, 158.813, 158.848,
+                   158.847, 158.828, 158.822, 158.795, 158.748, 158.684, 158.595, 158.498, 158.441, 158.334]
         },
         "right": {
           "x_cm": [1.614, 1.723, 1.833, 1.944, 2.055, 2.168, 2.28, 2.394, 2.508, 2.623, 2.739, 2.857, 2.975, 3.092,

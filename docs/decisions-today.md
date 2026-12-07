@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 451; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 452; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -509,7 +509,7 @@ before it.
 - The upper lid's edge is an arch and the lower edge lies a little lower. By: edit 4, lid_arch: the upper edge down 0.105 cm over the iris, 0.23 toward the outer corner, 0.15 toward the inner; the lower 0.085 cm at most; the skin follows to 1.4 cm above and 1.0 cm below. Decisions: 292.
 - Both edges lie lower against the iris: a little white shows under it and the upper lid comes down to the pupil; a raise of the left lid's edge in the shape is by the owner's word only. By: edit 13, a second lid_arch: upper 0.08 cm, lower 0.15 cm, side_share right 1.3. Decisions: 431, 428, 416.
 - The eye's corners are down with the lids round them, so that the upper edge is an arch on the photos' line; the lids against the iris stay as edit 13 has them. By: edit 14, canthus_drop: outer 0.18 cm, inner 0.12 cm. Decisions: 417.
-- The skin over the drawn fold's line is brought forward by 2 mm at most. By: edit 5, lid_fold, forward_cm 0.2. On the left eye it still follows 295's line; a trial on the line 426 moved the fold to is to be put to him on a sheet. Decisions: 451, 295. (Question 17 below; answered by 451.)
+- The skin over the drawn fold's line is brought forward by 2 mm at most. By: edit 5, lid_fold, forward_cm 0.2; on the left eye along the line 426 moved the drawn fold to (2.7 mm lower over the pupil). Decisions: 452, 451, 295. (Question 17 below; answered by 451, the trial taken by 452.)
 - The skin between the upper lid's edge and the brow hangs over the eye's outer half, the gentler of two trials, and ends at the eye's outer corner. By: edit 12, lid_hood: drop 0.19 cm at most (0.10 at 0.95 cm outward, nothing at 1.07), lip_cm 0.39, to_cm 0.85, forward_cm 0.12. Decisions: 422, 415, 414.
 - The fold drawn over each upper lid is a thin line on each eye's own line of the photos, the left one lower since its move. By: the spec's folds in `Specs/face/skin_detail.json`: width_tx 3.0, under_shade 0, shade 0.9, shade_rgb 0.85, 1.0, 1.15, depth_tx 3.0, bulge_tx 3.0, ends_fade 0.3. Decisions: 426, 424, 403, 295.
 - The drawn fold stays in the skin's textures and the rig takes it out as the lid comes down or the brow goes up; its maps are made again after each change of the fold's line. By: `face.wrinkle_maps` 1, `face.wrinkle_lids` 1; `Tools/face-fold.ps1` from `Specs/face/fold_follow.json`. Decisions: 426, 424, 308.
@@ -946,7 +946,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
     is from the spawn, the fall included, and would not hold the pull's travel. **His answer, 7 December (451): the bound added to the six, as recommended; 443's item 16 is revised, and the scenarios are the body's session's to change.**
 17. **The skin over the left lid's fold** (295 against 426). 426 moved the left drawn fold down the skin; the skin brought forward over
     it (`lid_fold` of `Specs/face/local_edits.json`) still follows 295's line. Recommended: a trial of `lid_fold` on the moved line, on a
-    sheet for his choice. **His answer, 7 December (451): the trial, as recommended; not yet made.**
+    sheet for his choice. **His answer, 7 December (451): the trial, as recommended; made and taken by his yes (452).**
 18. **The lids' clean zone** (306). `Specs/face/lid_shown.png` is of 4 December, before the lids' shape changed (415 to 422).
     Recommended: read again at the next build of the face and shown on a sheet. **His answer, 7 December (451): as recommended, at the next build of the face.**
 19. **C51's 1.9 s** (158). His eye passed pauses of the breath up to 1.9 s for a body lying more on its side; `breath_lying_flat`
@@ -991,7 +991,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 452 rows (451 numbers; two rows carry the number 390): 266 in force, 141 revised, 13 turned back, 30 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 453 rows (452 numbers; two rows carry the number 390): 267 in force, 141 revised, 13 turned back, 30 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1289,7 +1289,7 @@ Of the register's 452 rows (451 numbers; two rows carry the number 390): 266 in 
 | 292 | 12-03 | lids | revised by 417 | The lids' edges after the photos: upper an arch, lower lower |
 | 293 | 12-03 | hair, brows | revised by 427 | Thin hair in front on top (the spec's front) |
 | 294 | 12-04 | face shape | in force | The top of the head above the forehead left as it is |
-| 295 | 12-04 | lids | revised by 426 | The upper lid's fold drawn and the skin over it forward |
+| 295 | 12-04 | lids | revised by 452 | The upper lid's fold drawn and the skin over it forward |
 | 296 | 12-04 | hair, brows | revised by 429 | The brows lower, thicker and denser, a warm brown |
 | 297 | 12-04 | look | in force | The irises lighter, a grey with a little green |
 | 298 | 12-04 | face shape | in force | The neck measured; the hollow of the nape filled 0.8 cm |
@@ -1447,6 +1447,7 @@ Of the register's 452 rows (451 numbers; two rows carry the number 390): 266 in 
 | 449 | 12-07 | lying | in force | A body down on its front lets its shins down (life.prone_legs) |
 | 450 | 12-07 | R4 | in force | A hit of 20 N*s ends the pull walk as every lead (balance.pull_walk_hit_ends), after the owner's answer to question 5 |
 | 451 | 12-07 | tools, process | in force | The owner's answers to the 26 questions of this page; the shortened "In short" |
+| 452 | 12-07 | face shape | in force | The skin over the left lid's fold brought forward along 426's moved line (question 17's trial) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

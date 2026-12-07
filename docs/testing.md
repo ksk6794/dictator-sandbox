@@ -18127,3 +18127,27 @@ Decision 443's "the body's path over the pull 1.6 to 2.2 m" is not what this mea
 behind the hands first and the pelvis lags (the path walked frame by frame, with its sway, was 149 to 175 cm). The bound is in the
 three by the wrists; the three by the ankles are left as they are, since a longer pull meets it only where 18's other demand, the grips
 that last the whole pull, fails. Put to the owner.
+
+## The skin over the left lid's fold along the moved line (decision 452, question 17; 7 December 2026, 09:10 to 09:35)
+
+Decision 426 moved the left eye's drawn fold down the skin (0.36 of an iris radius over the pupil); `lid_fold` (295), the skin brought
+forward over the fold, still followed the old line. Its 21 points were taken one for one from the same line as the drawing's (both
+every second point of 295's traced line), so each was moved by what its texture place's move is on the wrap: the old and the new
+place in the texture laid on the wrap's surface (the texture's v counted from its top, the wrap's from its bottom), the difference in
+the front view added to the line (`Saved\Tools\likeness\lids\fold451.py`; the old places land on the old line to 0.001 cm).
+
+| along the line (inner to outer) | 0 | 4 | 8 (over the pupil) | 12 | 16 | 20 |
+| --- | --- | --- | --- | --- | --- | --- |
+| z before, cm | 158.613 | 158.919 | 159.034 | 158.989 | 158.773 | 158.351 |
+| z after, cm | 158.435 | 158.666 | 158.767 | 158.828 | 158.684 | 158.334 |
+
+`Tools\head-local.ps1` with the trial spec: `lid_fold` moves 83 points (the left 45 for 37, the right 38 as before); the edits after it
+move one point more or less. The head built from that wrap by `Saved\Tools\likeness\h6_skin_q17.ps1` (h6_skin.ps1 without the lids'
+refit: decision 420's `Specs/face/lid_close.json` kept, as 451 has it), about 7 minutes. Films from the photos' cameras before and
+after (`q17a_*`, `q17b_*`) and the lids close (`face-film.ps1`, `q17a_lids`, `q17b_lids`): close, the roll of skin lies just over the dark
+line where it lay 2 to 3 mm above it; from the photo's camera hardly a difference. The close picture's mean change is 5.2 of 255 on the
+left eye's sheet and about 1.2 on the whole face, the same on the eye not changed: the brows' strands, laid anew on every build
+(2435 strands for 2440). The suite 374 of 374 with `r4_peek_aimed`'s hashes; `Tools\frame-budget.ps1` OK, far 7.34, near 8.11,
+session 6.98 ms, the card's memory 5.71 GB; `Tools\face-probe.ps1`: shut, no eyeball seen on either eye, the left eye's lids crossed
+1.02, 0.52 and 1.21 mm (no earlier probe of the head was left on the disk to set beside it). The owner's yes on the sheets:
+«Берём пробу». `Content/HeadImport` removed after the build.
