@@ -290,7 +290,7 @@ confirm or change after L8's session in the headset (decision 106): what is left
 the neck, with the yanked arm's answer, C28; then the legs, with the pull along, C29, the kick at a leg that fells and the sweep
 table, C30, and the new tables); then item 5 (the rest of M4 and its one gate in the headset, where the grab's verbs are judged on
 the soft body); then item 9 (M4b) and item 11 (M5). R7 (the authority down) comes after the soft body and the rest of M4 and before item 9 (decision 192, 1 December); R9's
-variation is a question of its own for the owner after L8. Of items 8 and 10 only what the living body neither took nor dropped is left; [the table below](#the-owners-review-of-29-november-2026-and-where-the-open-parts-went)
+variation is work since the owner's decision 147, after L8 (its first piece, audit 10's `life.vary`, is kept). Of items 8 and 10 only what the living body neither took nor dropped is left; [the table below](#the-owners-review-of-29-november-2026-and-where-the-open-parts-went)
 says where each open piece went. The items keep their numbers, which other documents cite.
 
 **The face, from 4 December 2026 (decision 304).** The owner turned to the face's expressions that day: a track of its own beside
