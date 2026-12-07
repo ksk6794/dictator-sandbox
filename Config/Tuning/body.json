@@ -178,6 +178,7 @@
     "palm_elbow_low_down": 1.0,
     "palm_stack_cm": 4.6,
     "palm_stack_side_cm": 3.1,
+    "belly_hold_up_cm": 12,
     "palm_reach_min_share": 0.37,
     "palm_in_chest": 0,
     "palm_arm_strength": 2,

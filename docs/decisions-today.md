@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 476; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 477; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -127,7 +127,7 @@ before it.
 - After a blow the hand of the side the blow came from lays its palm on the struck place, on the body and not near it, for 2.5 s; the back of the head too, held in contact. By: `behaviour.palm_hold` 1, `behaviour.palm_hold_behind` 1, `behaviour.palm_hold_s` 2.5. Decisions: 170, 164, 133, 132, 131, 98.
 - A blow of 10 N*s or more on the head, below the knockdown, on a body that stays up brings the palm to the struck side 0.15 s after it. By: `behaviour.face_hold` 1, `behaviour.face_hold_from_ns` 10, `behaviour.face_hold_delay_s` 0.15. Decisions: 170, 98, 89.
 - The elbows: forward when the hand is at the head, by the sides when the hands are at the belly or the groin (a hand on a struck chest has its elbow out before the chest, 372), out to the side and a little back for a palm on the back of the head, and so for a struck place of the head at the ear's height or over it (458). By: `behaviour.palm_elbow_out` 0.7, `behaviour.palm_elbow_fore` 2.0 (a place above the shoulder), `behaviour.palm_elbow_low_out` 1.0, `behaviour.palm_elbow_back` 0.7 (a place on the trunk), `behaviour.palm_behind_elbow_out` 1, `behaviour.palm_behind_elbow_up` 0.2, `behaviour.palm_behind_elbow_fore` -0.3, `behaviour.palm_head_high_cm` 0 (cm over the head's middle). Decisions: 458, 451, 445, 372, 170, 164, 134, 131, 98. (Question 4 below; answered by 451.)
-- A body doubled over by a blow into the belly or the groin that stays up holds the place with both palms, one above the other, the forearms across the trunk, until the doubling ends. By: `behaviour.belly_hold` 1, `behaviour.belly_hold_spread_cm` 6.8, `behaviour.belly_hold_blend_s` 0.5. Decisions: 170, 160, 134, 98, 90.
+- A body doubled over by a blow into the belly or the groin that stays up holds the place with both palms, one above the other, the forearms across the trunk, until the doubling ends; the palms on the belly, 12 cm up the trunk from the struck point's height, not on the pelvis at the groin. By: `behaviour.belly_hold` 1, `behaviour.belly_hold_spread_cm` 6.8, `behaviour.belly_hold_blend_s` 0.5, `behaviour.belly_hold_up_cm` 12. Decisions: 477, 170, 160, 134, 98, 90.
 - A second blow into the belly takes the hand from the face and both go to the belly; the legs are left as they are, held by the sum of steps and the falls, not by each case. By: `palm_face_then_belly`, `palm_hit_head_stands`. Decisions: 170, 166, 135.
 - A blow of 100 N*s or more into the belly or the groin of an upright body that then lies within 4 s begins the cover of the trunk or the groin as it lies; the curl is asked for after the landing. By: `behaviour.belly_curl` 1, `behaviour.belly_curl_from_ns` 100, `behaviour.belly_curl_wait_s` 4; `fall.curl` 0 is not used for it. Decisions: 91.
 - After a hit of 25 N*s or more on a leg of a body on its feet the leg is a hurt one for 6 s: standing, the weight goes 6 cm toward the other foot and the hand of that side is laid on a struck thigh for 3 s. By: `life.hurt_leg` 1, `life.hurt_leg_from_ns` 25, `life.hurt_leg_s` 6, `life.hurt_leg_cm` 6, `life.hurt_leg_palm_s` 3. Decisions: 380, 369, 367, 363, 356.
@@ -997,7 +997,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 477 rows (476 numbers; two rows carry the number 390): 284 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 478 rows (477 numbers; two rows carry the number 390): 285 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1478,6 +1478,7 @@ Of the register's 477 rows (476 numbers; two rows carry the number 390): 284 in 
 | 474 | 12-07 | criteria | in force | M4's held thing's blow judged by what the body does (no tunnelling, a hit from 5 m/s, the struck part moved more the faster the stick), not by the sum of the contacts; props[].met_* measured |
 | 475 | 12-07 | reactions | in force | A sharp blow on the trunk felt by its speed: from 5 m/s the reactions read at least 45 N*s graded to 9 m/s (reactions.sharp_*), on; physics unchanged |
 | 476 | 12-07 | process | one-off | The owner's delegation of nine hours from 22:17: decisions from data and the project's goals, a report in the morning |
+| 477 | 12-07 | behaviour | in force | The belly hold's palms 12 cm up the trunk, on the belly and not the groin (behaviour.belly_hold_up_cm), on under the delegation; for his look |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

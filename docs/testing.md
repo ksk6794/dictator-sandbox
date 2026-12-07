@@ -18431,3 +18431,38 @@ grab of two), `protect_hit_rising_head` (the head down at 2.06 m/s for 2.0), `pr
 On film (`Saved\Films\ft_gather\pair.mp4`, `crop.jpg`, `getup_gather_hold` at the roll's end) the two halves can hardly be told
 apart: the trunk keeps its turn a few hundredths of a second longer. The switch makes no change the eye can see, so it stays at 0
 under the night's rule and goes to the owner. Switching it on would mean retiming those five scenarios.
+
+### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
+
+A fresh reader was given twelve sheets of the night's interactions (`Saved\Films\rev_*`: a blow of 200 N*s, pushes of 80 N*s into the
+chest and the pelvis, a punch, a slap, a pull along, a yank, a get-up, a drag, a cover on the floor, a kick at the knee, a stand) and
+asked what a viewer would find unnatural. Its five, by how much they break the illusion: (1) after the punch both hands at the crotch,
+hunched, for two seconds; (2) the forearms raised toward the sky while lying on the back (the get-up's start, the drag by the ankles,
+after the blow of 200 N*s); (3) the fall of 200 N*s stiff from the ankles, a plank; (4) the standing body still between events at this
+distance; (5) the slap moves the head alone. (2) to (5) touch what the owner has decided or looks at himself (the relaxed arms,
+decisions 232 and 440; the folding knee, 455) and go to him in the morning's report; they are not changed tonight.
+
+(1) is the belly hold's place. The punch at 102 cm strikes spine_04; the hold's place is that point's height on the trunk's outer
+surface nearer to the way the blow came, and a doubled-over body's nearer surface there is the pelvis: both palms lay on it at the
+crotch's height and stayed as the body straightened (the log: `lays its left palm on pelvis`, both sides, in four of the five scenarios
+that double over standing). `behaviour.belly_hold_up_cm` seeks the palms higher along the line from the pelvis to the chest.
+
+| Up, cm | `palm_belly_holds` | `palm_face_then_belly` | `strike_kick_torso` | `strike_punch_belly_steps` | `strike_punch_torso` |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 1.30 / 0.00 | 0.18 / 0.00 | 0.21 / 0.34 | 0.00 / 0.00 | 0.00 / 0.00 |
+| 6 | 1.26 / 0.00 | 0.18 / 0.00 | 0.21 / 0.33 | 1.37 / 0.00, fails | 0.00 / 0.00 |
+| 8 | 0.37 / 0.78 | 0.18 / 0.00 | 0.18 / 0.33 | 0.00 / 0.00 | 0.00 / 0.00 |
+| 10 | 0.89 / 0.30 | 0.18 / 0.00 | 0.17 / 0.33 | 0.00 / 0.00 | 0.41 / 0.00 |
+| **12** | 0.51 / 0.81 | 0.18 / 0.00 | 0.31 / 0.34 | 1.13 / 0.00 | 0.33 / 0.00 |
+| 14 | 0.16 / 0.47, fails | 0.18 / 0.00 | 0.32 / 0.00 | 0.98 / 0.00 | 0.17 / 0.00 |
+| 16 | 0.00 / 0.00, fails | 0.18 / 0.00 | 0.32 / 0.00 | 0.04 / 0.00 | 0.06 / 0.00 |
+
+Seconds each palm touched the body (`control.behaviour.palm_contact_s`, left / right; sweep `Saved\Sweeps\bellyup2`). The figures move
+unevenly with the value: the palms hover 1 to 4 cm off the surface and touch it in moments. 12 is the one value where every scenario
+passes and each palm touches at least as long as at 0. The suite with 12: 381 of 381, six moved against `m4_c3132`, the six that double
+over (`palm_belly_holds`, `palm_face_then_belly`, `strike_kick_torso`, `strike_kick_torso_through_falls`, `strike_punch_belly_steps`,
+`strike_punch_torso`), C25's largest 387.6 N*m as before. The scorecard `-Quick`: the same 23 within, 11 outside, 17 not judged; C42's
+lower palm 1.6 to 3.7 cm from the trunk for 1.4 to 2.2. The push matrix: the same outcome and steps in every cell, four of the pelvis's
+cells at 80 and 200 N*s with other figures (one shuffle fewer). Films: `Saved\Films\belly_up_pair\pair.mp4` ("было" and "ладони на
+животе", `strike_punch_belly_steps` from the front), `belly_up_pair\compare.jpg` (three scenes at 3.6 to 5.0 s). In `strike_punch_torso`
+the upper palm comes onto the belly and the lower still lies low. Baseline `belly_477`.

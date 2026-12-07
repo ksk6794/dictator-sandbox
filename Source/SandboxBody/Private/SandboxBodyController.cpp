@@ -16017,7 +16017,17 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 				// One palm above the other (the left the upper), each a little to its own side: side by side with the fingers toward
 				// the middle the two hands lay across each other and neither reached the belly.
 				const FVector OwnSide = (Points[(Side == 0) == !bBellyHoldSwap ? 0 : 1] - Place).GetSafeNormal();
-				const FVector Near = Place - Away * Life.BellyHoldOutCm + OwnSide * Life.PalmStackSideCm + FVector::UpVector * (Side == 0 ? Life.PalmStackCm : -Life.PalmStackCm);
+				FVector Near = Place - Away * Life.BellyHoldOutCm + OwnSide * Life.PalmStackSideCm + FVector::UpVector * (Side == 0 ? Life.PalmStackCm : -Life.PalmStackCm);
+				// (behaviour.belly_hold_up_cm: up the trunk, from the pelvis toward the chest as the body is now.)
+				if (Life.BellyHoldUpCm > 0.0)
+				{
+					const FBodyInstance* TrunkLow = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+					const FBodyInstance* TrunkHigh = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+					if (TrunkLow && TrunkHigh && TrunkLow->IsValidBodyInstance() && TrunkHigh->IsValidBodyInstance())
+					{
+						Near += (TrunkHigh->GetCOMPosition() - TrunkLow->GetCOMPosition()).GetSafeNormal() * Life.BellyHoldUpCm;
+					}
+				}
 				FVector On = Near;
 				FVector Way = Away;
 				FName OnBone = BellyHoldBone;

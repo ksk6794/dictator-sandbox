@@ -2054,6 +2054,13 @@ struct FSandboxBehaviourTuning
 	/** Two palms on one place of the trunk lie one above the other: each palm_stack_cm above and below the place, and palm_stack_side_cm to its own side. */
 	double PalmStackCm = 0.0;
 	double PalmStackSideCm = 0.0;
+	/**
+	 * Decision 477 (7 December 2026, under 476; a fresh reader of the films: "both hands at his crotch rather than his stomach"): the
+	 * belly hold's palms are sought this much higher up the trunk (along the line from the pelvis to the chest as the body is when they
+	 * are laid), so that the surface they take is the belly's and not the pelvis's, which a doubled-over body pushes forward and on
+	 * which the palms stayed as the body straightened. 0: as before, bit for bit. cm.
+	 */
+	double BellyHoldUpCm = 0.0;
 	double PalmReachMinShare = 0.0;
 	/** 1: a laid palm's arm is solved in the frame of the chest the pose has (its wrist given in the chest's own space,
 	 *  USandboxAnimInstance::SetLimbBoneFrame), as fall.catch_in_chest does for the catch, and let go so; 0: through the component,

@@ -34,7 +34,7 @@ recorded stop, the legs that follow a pull (432); turned back and not offered ag
 the turned pull walk, the cover's peek, the bent elbows of the catch, the relaxed arms and neck (232, 440), the folding knee, the
 deeper breath and the twist hold, the prone face turn and shins; a hit that ends the pull walk turned back (450). **The owner's own work since 4 December
 is the face** (decision 304, [`docs/face.md`](docs/face.md)): F1 to F12 and F14 done, F13 put off by him; the head's likeness to his
-photos goes on one change at a time, each by his choice on sheets. The suite 375 of 375, 77 unit tests, baseline `sharp_475`; the catch solved from the chest on (467), a dragged falling body lies (468), a struck leg's palm on the thigh's front (470), a get-up's clip that waits for a body lagging it (471), a struggling limb's target no faster than 4 m/s (473), a sharp blow on the trunk felt by its speed (475). A
+photos goes on one change at a time, each by his choice on sheets. The suite 381 of 381, 77 unit tests, baseline `belly_477`; the belly hold's palms on the belly, not the groin (477, under the delegation of 476); the catch solved from the chest on (467), a dragged falling body lies (468), a struck leg's palm on the thigh's front (470), a get-up's clip that waits for a body lagging it (471), a struggling limb's target no faster than 4 m/s (473), a sharp blow on the trunk felt by its speed (475). A
 part is passed by the owner's yes on a film of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 
