@@ -17731,7 +17731,8 @@ bow of the neck (`poses.protect_head`'s `neck_01` swing1 -40) is given up, each 
 old bounds (`watch_turn_max_deg` 36 on the back, 28 sitting: the head's share of a look, `perception.gaze_head_share`, is what asks less);
 what shows is the bow given up and the neck kept strong while `life.cover_tire` tires the rest. `Saved\Films\peek4.jpg`: on the back the
 face turns to the player and its eyes meet his at 3.9 to 6.5 s, as with 435's pose; sitting, the head lifts toward him at 6.5 s and the
-eyes come up, not yet to his. The stand with a viewer 70 cm from every fallen pelvis, three seeds, with it on (`peek_on2`): 150 of 150
+eyes look up at his from under the brows (`Saved\Films\sitc.jpg`, closer: 6.4 and 6.7 s; with `perception.gaze_head_share` 1 for the
+whole look the head lifts a little more). The stand with a viewer 70 cm from every fallen pelvis, three seeds, with it on (`peek_on2`): 150 of 150
 end standing, 117 at the first attempt, C33 0. The suite 374 of 374 against `r4_turn_fade`: 372 with the same hashes, `life_cover_peek`
 moved, `life_cover_peek_sit` new. The films: `Saved\Films\d435_peek_eye`, `d435_peek_side` (made again) and `d437_sit_eye` (from the
 pusher's eyes, today's covered body beside the peeking one).
