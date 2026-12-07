@@ -18003,7 +18003,7 @@ no step), each through the whole suite:
 | breath 1, hold 1 | 373 | 159.9 `breath_front_hit` (83.9 without the hold) | |
 | breath 2 | 372 | 144.4 `breath_front_hit` | |
 | breath 2, hold 1 | 372 | 159.1 `breath_front_hit` | |
-| hold 2 | 372 | 109.2 `fall_wall_side_braces` | |
+| hold 2 | 372 | 109.2 `fall_wall_side_braces` | 65 (every scenario whose placed arms are asked a twist beyond the range: the palms, the guards, the covers, the catches; their arms held inside the range where the clamp held them at its end, a look of its own for the owner's eye) |
 | breath 1, hold 2 | 372 | 109.2 | |
 | breath 2, hold 2 | 372 | 109.2 | |
 
