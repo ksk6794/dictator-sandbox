@@ -1106,6 +1106,11 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.ReleaseWeight[Side] = WeightNow;
 			FallRun.CatchPoint[Side] = Carrier->GetUnrealWorldTransform().TransformPositionNoScale(FallRun.CatchLocal[Side]);
 			Released->MoveLimbTarget(End, FallRun.CatchPoint[Side], nullptr, nullptr, 0.0, 0.0);
+			// (fall.catch_in_chest: let go in the frame it was solved in, or its turns would step to the component's.)
+			if (FallRun.bCatchInChest[Side])
+			{
+				Released->SetLimbBoneFrame(End, Mesh->GetBoneIndex(Tuning.Rig.Chest), FallRun.CatchLocal[Side]);
+			}
 		}
 	}
 	// fall.crouch: a fall that follows an attempt given up to cover a struck place (the last give-up's own kind, bGaveUpToCover: the mark
@@ -1155,6 +1160,11 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.bCatchSurface[Side] = false;
 			FallRun.PalmToFloorDeg[Side] = -1.0;
 			FallRun.ElbowAtTouchDeg[Side] = -1.0;
+			FallRun.ReachGapStartCm[Side] = -1.0;
+			FallRun.ReachGapMinCm[Side] = -1.0;
+			FallRun.ReachGapEndCm[Side] = -1.0;
+			FallRun.ReachStartS[Side] = -1.0;
+			FallRun.ReachEndS[Side] = -1.0;
 		}
 		FallRun.bThing = false;
 		// The palms' axes before the first catch turns a hand (item f) or a touch is measured.
@@ -1497,6 +1507,11 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 					Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 				}
 				Animation->SetLimbTarget(End, Point, 1.0, Fall.CatchBlendS);
+				FallRun.bCatchInChest[Side] = Fall.CatchInChest > 0.5;
+				if (FallRun.bCatchInChest[Side])
+				{
+					Animation->SetLimbBoneFrame(End, Mesh->GetBoneIndex(Tuning.Rig.Chest), FallRun.CatchLocal[Side]);
+				}
 				FallRun.bCatching[Side] = true;
 				FallRun.CatchWay[Side] = FallRun.Way;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s arm catches at %.3f s (the floor at %.2f, %.2f, %.2f in the chest's frame)%s"),
@@ -1505,6 +1520,10 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			else
 			{
 				Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+				if (FallRun.bCatchInChest[Side])
+				{
+					Animation->SetLimbBoneFrame(End, Mesh->GetBoneIndex(Tuning.Rig.Chest), FallRun.CatchLocal[Side]);
+				}
 			}
 			bAnyCatching = true;
 		}
@@ -1520,6 +1539,35 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		FallRun.bHeldWhileCatching = FallRun.bHeldWhileCatching || Holds.Num() > 0;
 	}
 	FallRun.LastHitSeenS = LastHitS;
+	// The arm's reach, measured (read only; 7 December 2026, C48's misses): how far each catching wrist is from its target, from the
+	// catch's start until its own hand or the trunk meets the world or the catch is let go.
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (FallRun.ReachEndS[Side] >= 0.0)
+		{
+			continue;
+		}
+		if (FallRun.bCatching[Side])
+		{
+			const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+			if (Hand && Hand->IsValidBodyInstance())
+			{
+				const double GapCm = FVector::Dist(Hand->GetUnrealWorldTransform().GetLocation(), FallRun.CatchPoint[Side]);
+				if (FallRun.ReachStartS[Side] < 0.0)
+				{
+					FallRun.ReachStartS[Side] = ElapsedS;
+					FallRun.ReachGapStartCm[Side] = GapCm;
+					FallRun.ReachGapMinCm[Side] = GapCm;
+				}
+				FallRun.ReachGapMinCm[Side] = FMath::Min(FallRun.ReachGapMinCm[Side], GapCm);
+				FallRun.ReachGapEndCm[Side] = GapCm;
+			}
+		}
+		if (FallRun.ReachStartS[Side] >= 0.0 && (!FallRun.bCatching[Side] || FallRun.TouchS[Side] >= 0.0 || TrunkTouchedS >= 0.0))
+		{
+			FallRun.ReachEndS[Side] = ElapsedS;
+		}
+	}
 	// Item f: the palm's turn comes in with each catching arm, and goes once it does not catch.
 	for (int32 Side = 0; Side < 2; ++Side)
 	{

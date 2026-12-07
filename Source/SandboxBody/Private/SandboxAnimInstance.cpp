@@ -227,7 +227,10 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 		FTransform RootTransform = ComponentPose.GetComponentSpaceTransform(Root);
 		FTransform MiddleTransform = ComponentPose.GetComponentSpaceTransform(Middle);
 		FTransform EndTransform = ComponentPose.GetComponentSpaceTransform(End);
-		const FVector Target = (Limb.bInFrame ? Limb.Frame : Component).InverseTransformPosition(Limb.WorldLocation);
+		const FCompactPoseBoneIndex FrameBone = Limb.FrameMeshBoneIndex != INDEX_NONE ?
+			Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(Limb.FrameMeshBoneIndex)) : FCompactPoseBoneIndex(INDEX_NONE);
+		const FVector Target = FrameBone != INDEX_NONE ? ComponentPose.GetComponentSpaceTransform(FrameBone).TransformPosition(Limb.FrameLocal) :
+			(Limb.bInFrame ? Limb.Frame : Component).InverseTransformPosition(Limb.WorldLocation);
 		// An arm is solved for the whole of its target, and the weight blends its joints' turns afterwards (below): blended by the end's place,
 		// a hand on its way from the hip to before the face went past the shoulder, and the arm folded there in a frame (9 to 13 degrees).
 		FVector Effector = Limb.bJointBlend ? Target : FMath::Lerp(EndTransform.GetLocation(), Target, FMath::Clamp(Limb.Weight, 0.0, 1.0));
@@ -564,7 +567,19 @@ void USandboxAnimInstance::SetLimbTarget(int32 EndMeshBoneIndex, const FVector& 
 	{
 		// A new placement is not the one that aimed the end (SetLimbEndAim); a limb being let go keeps its aim while its weight goes.
 		State->Target.bEndAim = false;
+		State->Target.FrameMeshBoneIndex = INDEX_NONE;
 	}
+}
+
+void USandboxAnimInstance::SetLimbBoneFrame(int32 EndMeshBoneIndex, int32 FrameMeshBoneIndex, const FVector& Local)
+{
+	FLimbState* State = LimbStates.FindByPredicate([EndMeshBoneIndex](const FLimbState& Limb) { return Limb.Target.EndMeshBoneIndex == EndMeshBoneIndex; });
+	if (!State)
+	{
+		return;
+	}
+	State->Target.FrameMeshBoneIndex = FrameMeshBoneIndex;
+	State->Target.FrameLocal = Local;
 }
 
 void USandboxAnimInstance::SetLimbEndAim(int32 EndMeshBoneIndex, const FVector& AlongWorld, const FVector& PalmWorld, const FVector& AlongLocal, const FVector& PalmLocal,
@@ -595,6 +610,7 @@ void USandboxAnimInstance::MoveLimbTarget(int32 EndMeshBoneIndex, const FVector&
 		return;
 	}
 	State->Target.WorldLocation = WorldLocation;
+	State->Target.FrameMeshBoneIndex = INDEX_NONE;
 	State->Target.bInFrame = Frame != nullptr;
 	State->Target.Frame = Frame ? *Frame : FTransform::Identity;
 	State->Target.bEndInFrame = EndFrame != nullptr;

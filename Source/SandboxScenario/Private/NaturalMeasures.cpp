@@ -474,10 +474,31 @@ void FNaturalMeasures::SampleMuscles(const FNaturalFrame& Frame, ESandboxBodySta
 		Effort.UprightCapFrames += bUpright && bAtCap ? 1 : 0;
 		Effort.PowerMaxW = FMath::Max(Effort.PowerMaxW, MusclePowerW);
 		Effort.WorkJ += FMath::Max(MusclePowerW, 0.0) * Dt;
+		// The arm's reach in a fall: the shoulder's and the elbow's muscle while that arm reaches for the floor.
+		if (Frame.Controller)
+		{
+			static const FName ReachBones[2][2] = { { FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l")) }, { FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r")) } };
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				for (int32 Joint = 0; Joint < 2; ++Joint)
+				{
+					if (Muscle.ChildBone == ReachBones[Side][Joint] && Frame.Controller->IsFallArmReaching(Side))
+					{
+						ReachCapFrames[Side][Joint] += bAtCap ? 1 : 0;
+						ReachTorqueShareSum[Side][Joint] += Muscle.MaxTorqueNm > 0.0 ? TorqueNm.Size() / Muscle.MaxTorqueNm : 0.0;
+					}
+				}
+			}
+		}
 		PowerW += FMath::Max(MusclePowerW, 0.0);
 		bAnyAtCap |= bAtCap;
 	}
 	AnyCapUprightFrames += bUpright && bAnyAtCap ? 1 : 0;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		ReachFrames[Side] += Frame.Controller && Frame.Controller->IsFallArmReaching(Side) ? 1 : 0;
+	}
+	SampleReach(Frame);
 	PositiveWorkJ += PowerW * Dt;
 	if (PowerW > PowerPeakW)
 	{
@@ -496,6 +517,48 @@ void FNaturalMeasures::SampleMuscles(const FNaturalFrame& Frame, ESandboxBodySta
 	LastTargets = MoveTemp(Targets);
 	LastStiffness = MoveTemp(Stiffness);
 	LastMuscles = Muscles;
+}
+
+void FNaturalMeasures::SampleReach(const FNaturalFrame& Frame)
+{
+	// The arm's reach in a fall (7 December 2026, C48's misses): the wrist the pose asks for, by the shoulder's and the elbow's targets
+	// laid on the clavicle and the shoulder where they are, against the catch's target and against the wrist that is.
+	if (!Frame.Controller || !Frame.Mesh || !Frame.Mesh->GetSkeletalMeshAsset())
+	{
+		return;
+	}
+	static const FName Bones[2][4] = {
+		{ FName(TEXT("clavicle_l")), FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l")), FName(TEXT("hand_l")) },
+		{ FName(TEXT("clavicle_r")), FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r")), FName(TEXT("hand_r")) } };
+	const FReferenceSkeleton& Skeleton = Frame.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+	const TArray<FSandboxMuscleView>& Muscles = Frame.View->Muscles;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (!Frame.Controller->IsFallArmReaching(Side))
+		{
+			continue;
+		}
+		const FSandboxBodySample* Clavicle = Find(*Frame.Bodies, Bones[Side][0]);
+		const FSandboxBodySample* Upper = Find(*Frame.Bodies, Bones[Side][1]);
+		const FSandboxBodySample* Hand = Find(*Frame.Bodies, Bones[Side][3]);
+		const FSandboxMuscleView* UpperMuscle = Muscles.FindByPredicate([&](const FSandboxMuscleView& M) { return M.ChildBone == Bones[Side][1]; });
+		const FSandboxMuscleView* LowerMuscle = Muscles.FindByPredicate([&](const FSandboxMuscleView& M) { return M.ChildBone == Bones[Side][2]; });
+		const int32 LowerIndex = Skeleton.FindBoneIndex(Bones[Side][2]);
+		const int32 HandIndex = Skeleton.FindBoneIndex(Bones[Side][3]);
+		if (!Clavicle || !Upper || !Hand || !UpperMuscle || !LowerMuscle || LowerIndex == INDEX_NONE || HandIndex == INDEX_NONE ||
+			Skeleton.GetParentIndex(LowerIndex) != Skeleton.FindBoneIndex(Bones[Side][1]) || Skeleton.GetParentIndex(HandIndex) != LowerIndex)
+		{
+			continue;
+		}
+		const FQuat UpperTarget = Clavicle->WorldTransform.GetRotation() * UpperMuscle->TargetRelative;
+		const FQuat LowerTarget = UpperTarget * LowerMuscle->TargetRelative;
+		const FVector Elbow = Upper->WorldTransform.GetLocation() + UpperTarget.RotateVector(Skeleton.GetRefBonePose()[LowerIndex].GetTranslation());
+		const FVector Wrist = Elbow + LowerTarget.RotateVector(Skeleton.GetRefBonePose()[HandIndex].GetTranslation());
+		ReachPoseGapLast[Side] = FVector::Dist(Wrist, Frame.Controller->GetFallCatchPoint(Side));
+		ReachLagLast[Side] = FVector::Dist(Wrist, Hand->WorldTransform.GetLocation());
+		ReachPoseGapSum[Side] += ReachPoseGapLast[Side];
+		ReachLagSum[Side] += ReachLagLast[Side];
+	}
 }
 
 void FNaturalMeasures::SampleHead(const FNaturalFrame& Frame)
@@ -898,6 +961,30 @@ void FNaturalMeasures::WriteFall(FJsonObject& Fall) const
 		List.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	Fall.SetArrayField(TEXT("falls"), List);
+	// The arm's reach in a fall, over the whole run: the muscles of each arm while it reached for the floor.
+	const TSharedRef<FJsonObject> Reach = MakeShared<FJsonObject>();
+	const TCHAR* const Sides[2] = { TEXT("left"), TEXT("right") };
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const TSharedRef<FJsonObject> Arm = MakeShared<FJsonObject>();
+		const int32 Frames = ReachFrames[Side];
+		Arm->SetNumberField(TEXT("frames"), Frames);
+		const TCHAR* const Joints[2] = { TEXT("shoulder"), TEXT("elbow") };
+		for (int32 Joint = 0; Joint < 2; ++Joint)
+		{
+			Arm->SetField(FString::Printf(TEXT("%s_at_cap_share"), Joints[Joint]),
+				Frames > 0 ? MakeShared<FJsonValueNumber>(static_cast<double>(ReachCapFrames[Side][Joint]) / Frames) : TSharedPtr<FJsonValue>(MakeShared<FJsonValueNull>()));
+			Arm->SetField(FString::Printf(TEXT("%s_torque_share_mean"), Joints[Joint]),
+				Frames > 0 ? MakeShared<FJsonValueNumber>(ReachTorqueShareSum[Side][Joint] / Frames) : TSharedPtr<FJsonValue>(MakeShared<FJsonValueNull>()));
+		}
+		const auto Value = [](bool bHave, double Number) { return bHave ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Number)) : TSharedPtr<FJsonValue>(MakeShared<FJsonValueNull>()); };
+		Arm->SetField(TEXT("pose_gap_mean_cm"), Value(Frames > 0, ReachPoseGapSum[Side] / FMath::Max(Frames, 1)));
+		Arm->SetField(TEXT("lag_mean_cm"), Value(Frames > 0, ReachLagSum[Side] / FMath::Max(Frames, 1)));
+		Arm->SetField(TEXT("pose_gap_end_cm"), Value(ReachPoseGapLast[Side] >= 0.0, ReachPoseGapLast[Side]));
+		Arm->SetField(TEXT("lag_end_cm"), Value(ReachLagLast[Side] >= 0.0, ReachLagLast[Side]));
+		Reach->SetObjectField(Sides[Side], Arm);
+	}
+	Fall.SetObjectField(TEXT("reach_muscles"), Reach);
 }
 
 void FNaturalMeasures::WriteControl(FJsonObject& Control)

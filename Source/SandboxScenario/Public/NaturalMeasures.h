@@ -141,6 +141,20 @@ private:
 	TArray<FEffort> Efforts;
 	int32 UprightFrames = 0;
 	int32 AnyCapUprightFrames = 0;
+	/** The arm's reach in a fall (7 December 2026, C48's misses): frames each arm reached for the floor (the controller's
+	 *  IsFallArmReaching), and of them those with its shoulder's and its elbow's muscle at the cap, and the sum of each one's torque over
+	 *  its cap. [side][0 the shoulder, 1 the elbow]. */
+	int32 ReachFrames[2] = { 0, 0 };
+	int32 ReachCapFrames[2][2] = { { 0, 0 }, { 0, 0 } };
+	double ReachTorqueShareSum[2][2] = { { 0.0, 0.0 }, { 0.0, 0.0 } };
+	/** Where the wrist would be with the shoulder and the elbow on their targets, from the shoulder where it is: its gap to the catch's
+	 *  target (what the pose asks cannot reach) and the wrist's gap to it (what the muscles leave behind), cm; summed, and the last
+	 *  reaching frame's. */
+	double ReachPoseGapSum[2] = { 0.0, 0.0 };
+	double ReachLagSum[2] = { 0.0, 0.0 };
+	double ReachPoseGapLast[2] = { -1.0, -1.0 };
+	double ReachLagLast[2] = { -1.0, -1.0 };
+	void SampleReach(const FNaturalFrame& Frame);
 	double PositiveWorkJ = 0.0;
 	double PowerPeakW = 0.0;
 	int32 PowerPeakFrame = 0;

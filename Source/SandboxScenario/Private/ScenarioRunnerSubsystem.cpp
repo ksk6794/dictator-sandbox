@@ -4334,6 +4334,14 @@ void UScenarioRunnerSubsystem::Finish()
 				RunJson->SetField(FString::Printf(TEXT("palm_%s_to_floor_deg"), Sides[Side]), PalmDeg >= 0.0 ? Number(PalmDeg) : Null());
 				const double ElbowDeg = Controller->GetFallRunElbowAtTouchDeg(Side);
 				RunJson->SetField(FString::Printf(TEXT("elbow_%s_at_touch_deg"), Sides[Side]), ElbowDeg >= 0.0 ? Number(ElbowDeg) : Null());
+				// The arm's reach (7 December 2026): the wrist's gap to its catch target as the catch began, its least and as the reach
+				// ended, cm, and how long it reached, s.
+				double GapStartCm = -1.0, GapMinCm = -1.0, GapEndCm = -1.0, ReachStartS = -1.0, ReachEndS = -1.0;
+				Controller->GetFallRunReach(Side, GapStartCm, GapMinCm, GapEndCm, ReachStartS, ReachEndS);
+				RunJson->SetField(FString::Printf(TEXT("reach_%s_gap_start_cm"), Sides[Side]), GapStartCm >= 0.0 ? Number(GapStartCm) : Null());
+				RunJson->SetField(FString::Printf(TEXT("reach_%s_gap_min_cm"), Sides[Side]), GapMinCm >= 0.0 ? Number(GapMinCm) : Null());
+				RunJson->SetField(FString::Printf(TEXT("reach_%s_gap_end_cm"), Sides[Side]), GapEndCm >= 0.0 ? Number(GapEndCm) : Null());
+				RunJson->SetField(FString::Printf(TEXT("reach_%s_s"), Sides[Side]), ReachStartS >= 0.0 && ReachEndS >= ReachStartS ? Number(ReachEndS - ReachStartS) : Null());
 			}
 			FallJson->SetObjectField(TEXT("r3"), RunJson);
 		}

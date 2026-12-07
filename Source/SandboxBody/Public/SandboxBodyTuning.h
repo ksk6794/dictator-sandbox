@@ -1584,6 +1584,9 @@ struct FSandboxFallAimTuning
 	/** The chest's lean foreseen at impact for a fall straight forward (deg), blended from catch_tilt_deg by the fall's forward share,
 	 *  as catch_reach_forward is; at catch_tilt_deg nothing changes (decision 466's trial). */
 	double CatchTiltForwardDeg = 0.0;
+	/** 1: each catching arm is solved in the frame of the chest the pose has (its target in the chest's own space), so that its turns put
+	 *  the hand on the target from the chest the body has; 0: through the component, as every placement (the arm's reach, 7 December 2026). */
+	double CatchInChest = 0.0;
 	/**
 	 * R3, item c: 1 keeps the head off the floor (the neck's tone braced while falling, and the head's own joint turned away from the
 	 * floor by the sensed way: the chin in going backward, the head back going forward, the ear to the upper shoulder going sideways);

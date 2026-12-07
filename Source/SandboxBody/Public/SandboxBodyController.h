@@ -1103,6 +1103,23 @@ public:
 	double GetFallRunElbowAtTouchDeg(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.ElbowAtTouchDeg[Side] : -1.0; }
 	double GetFallRunTouchS(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.TouchS[Side] : -1.0; }
 	double GetFallRunStartS() const { return FallRun.StartS; }
+	/** The arm's reach in the last fall run, read only: the wrist's gap to its catch target at the start, its least and at the end, cm, and
+	 *  the start's and the end's times, s (-1 none). Whether the arm reaches now: catching, and neither its hand nor the trunk has touched. */
+	void GetFallRunReach(int32 Side, double& OutStartCm, double& OutMinCm, double& OutEndCm, double& OutStartS, double& OutEndS) const
+	{
+		const bool bSide = Side == 0 || Side == 1;
+		OutStartCm = bSide ? FallRun.ReachGapStartCm[Side] : -1.0;
+		OutMinCm = bSide ? FallRun.ReachGapMinCm[Side] : -1.0;
+		OutEndCm = bSide ? FallRun.ReachGapEndCm[Side] : -1.0;
+		OutStartS = bSide ? FallRun.ReachStartS[Side] : -1.0;
+		OutEndS = bSide ? FallRun.ReachEndS[Side] : -1.0;
+	}
+	/** Where the catching hand's target was last put, world, cm (read only). */
+	FVector GetFallCatchPoint(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.CatchPoint[Side] : FVector::ZeroVector; }
+	bool IsFallArmReaching(int32 Side) const
+	{
+		return (Side == 0 || Side == 1) && FallRun.bActive && FallRun.bCatching[Side] && FallRun.ReachStartS[Side] >= 0.0 && FallRun.ReachEndS[Side] < 0.0;
+	}
 	/** C26 in R3's catch: hits felt while an arm caught, and whether a hand held the body then (the last run). */
 	int32 GetFallRunHitsWhileCatching() const { return FallRun.HitsWhileCatching; }
 	int32 GetFallRunArmsCaught() const { return FallRun.ArmsCaught; }
@@ -3408,6 +3425,8 @@ private:
 		/** Where each catching hand's target was last put (world), and whether its catch began blended by the joints. */
 		FVector CatchPoint[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		bool bCatchJoint[2] = { false, false };
+		/** fall.catch_in_chest as each arm's catch began: its target is solved in the frame of the pose's chest until it is let go. */
+		bool bCatchInChest[2] = { false, false };
 		/** An arm being let go: its target still carried in the chest's frame until its weight is gone (a point left in the world while the
 		 *  body went on moving turned the elbow's target over as it was let go). */
 		bool bReleasing[2] = { false, false };
@@ -3453,6 +3472,16 @@ private:
 		/** At each hand's first touch of the world in the fall: the angle between its palm and the floor's (0: flat on it); -1 none. */
 		double PalmToFloorDeg[2] = { -1.0, -1.0 };
 		double ElbowAtTouchDeg[2] = { -1.0, -1.0 };
+		/**
+		 * The arm's reach, measured (read only; 7 December 2026, C48's misses): each catching arm's wrist from its target, cm, as its
+		 * catch began, the least while it reached, and as its reach ended (its own hand or the trunk met the world, or the catch was let
+		 * go); and when it began and ended. -1 none. A catch begun again in the same fall keeps its first start.
+		 */
+		double ReachGapStartCm[2] = { -1.0, -1.0 };
+		double ReachGapMinCm[2] = { -1.0, -1.0 };
+		double ReachGapEndCm[2] = { -1.0, -1.0 };
+		double ReachStartS[2] = { -1.0, -1.0 };
+		double ReachEndS[2] = { -1.0, -1.0 };
 		int32 Count = 0;
 	};
 	FFallRun FallRun;

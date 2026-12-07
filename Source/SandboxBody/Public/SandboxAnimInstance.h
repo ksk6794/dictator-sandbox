@@ -32,6 +32,15 @@ struct FSandboxLimbTarget
 	bool bInFrame = false;
 	FTransform Frame = FTransform::Identity;
 	/**
+	 * The target given in a bone's own frame (R3's catch, fall.catch_in_chest; 7 December 2026): the point FrameLocal of that bone's
+	 * space, carried into the pose's space through where the pose has that bone, not through the component (nor Frame). An arm placed
+	 * this way in the frame of the chest gets the turns that put the hand on its point from the chest the body has, whatever the
+	 * spine does: through the component the pose's chest was taken for the body's, and a falling body whose trunk lagged its pose
+	 * left the hand 10 to 15 cm from its target. INDEX_NONE: by WorldLocation. A new placement or a move of the limb forgets it.
+	 */
+	int32 FrameMeshBoneIndex = INDEX_NONE;
+	FVector FrameLocal = FVector::ZeroVector;
+	/**
 	 * The end bone keeps the pose's orientation relative to this world rotation instead of relative to the
 	 * component; used when bEndInFrame is set. A foot in the air is held level this way, whatever the pelvis does.
 	 */
@@ -258,6 +267,12 @@ public:
 
 	/** The ranges an arm's two segments are held to (FSandboxLimbTarget::RootLimits, MiddleLimits). */
 	void SetLimbRanges(int32 EndMeshBoneIndex, const FSandboxJointLimits& Root, const FSandboxJointLimits& Middle) { Ranges.Add(EndMeshBoneIndex, TPair<FSandboxJointLimits, FSandboxJointLimits>(Root, Middle)); }
+
+	/**
+	 * Gives a limb target that exists its point in a bone's own frame (FSandboxLimbTarget::FrameMeshBoneIndex): Local in that bone's
+	 * space, carried into the pose through where the pose has the bone. Until the next SetLimbTarget with a weight or MoveLimbTarget.
+	 */
+	void SetLimbBoneFrame(int32 EndMeshBoneIndex, int32 FrameMeshBoneIndex, const FVector& Local);
 
 	/**
 	 * Moves the point of a limb target that exists, and sets the frame it is solved in (nullptr: the component
