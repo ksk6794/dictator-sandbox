@@ -18067,13 +18067,19 @@ from 4.4 s and lie by 4.7, today they are up past 4.7 s (`Saved\Films\d449_shins
 
 | Set | Passed | Moved | What fails |
 | --- | --- | --- | --- |
-| 1 | 370 | 46 | energy gained 40.3 J for 40 (one fall, two scenarios); `breath_lying_front` still 1.14 s for 1; `room_movable_fall_gets_up` |
-| 2 | 371 | 41 | rest after the fall 3.32 s for 3 (the same fall); still 1.28 s for 1 |
+| 1 | 370 | 47 | energy gained 40.3 J for 40 (one fall, two scenarios); `breath_lying_front` still 1.14 s for 1; `room_movable_fall_gets_up` |
+| 2 | 371 | 42 | rest after the fall 3.32 s for 3 (the same fall); still 1.28 s for 1 on the front, 2.63 s for 1.9 on the back (`breath_lying_flat`) |
 | 1, with 446 at 3, 447 at 2 and 448 | 370 | | the same four, still 1.04 s |
-| 2, with 446 at 3, 447 at 2 and 448 | 371 | | the same three, still 1.08 s |
+| 2, with 446 at 3, 447 at 2 and 448 | 371 | | rest after the fall 3.32 s (two scenarios); still 1.08 s on the front |
 
 `room_movable_fall_gets_up` with 1: the body comes to lie on the movable furniture otherwise, and every get-up from 5.94 s on is given up
 at once, the pelvis 60 cm from the clip's start, again every 2 s to the run's end: a get-up that cannot be fitted is tried without end, a
 weakness today's lie does not show. The still stretch: the prone body today never lies still because its shins sink for seconds; with them
 down the breath of the front alone is near the limit. With 2: the knockdowns 8 of 8, the stand on three seeds 150 of 150 with 147 at the
 first attempt (`Saved\Checks\d449_on`), the scorecard as today's but C18 1.8 s at most for 1.4.
+
+**Read by a fresh reader (06:12 to 06:16).** One defect: the lowered pose was declared inside the branch that pointed the pose at it and
+read after that branch had ended, a read of stack the build may give to what is declared later (only with the switch on). Moved beside
+the mirrored pose; with it a margin on the threshold (a body that has let its legs down keeps them to a front 27 degrees further from
+down) and the fall's legs given back when the switch is set to 0 live. At 0 the hashes of `r4_peek_aimed`; the two suites run again, the
+table above (one more scenario moved by each, the same failures).

@@ -600,6 +600,8 @@ void USandboxBodyController::ApplyPose()
 	// Getting up, the clip's pose lies over this one (SetLayer): under it the body keeps the pose it lay in.
 	const bool bDown = (State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp) && !bHeldUp;
 	FSandboxPose Mirror;
+	// Decision 449 (life.prone_legs): the fall's pose with its legs let down; here, so that it outlives the branch that points Pose at it.
+	FSandboxPose Lowered;
 	const FSandboxPose* Pose = &Tuning.Poses.Stance;
 	if (bDown)
 	{
@@ -616,7 +618,6 @@ void USandboxBodyController::ApplyPose()
 			Pose = &Tuning.Poses.FallCurl;
 		}
 		// Decision 449 (life.prone_legs): come to lie on its front, the fall's hips and knees let down, so that the shins lie.
-		FSandboxPose Lowered;
 		if (bProneLegsDown)
 		{
 			{
@@ -16961,12 +16962,16 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateVariation(DeltaTime);
 	UpdateLieRest(DeltaTime);
 	// Decision 449 (life.prone_legs): a body come down on its front, falling or lying, lets its fall's hips and knees down at once.
-	if (Tuning.Life.ProneLegs > 0.5)
+	if (Tuning.Life.ProneLegs > 0.5 || bProneLegsDown)
 	{
-		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.prone_turn): in a fall, landed.
+		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.prone_turn): in a fall, landed;
+		// once let down, kept to about 27 degrees further, so that a body on the edge does not change its legs by turns (the review).
 		constexpr double ProneZ = -0.6;
-		// 2: only once the body lies, not in its fall's last moments.
-		const bool bDown = ((State == ESandboxBodyState::Falling && Tuning.Life.ProneLegs < 1.5) || State == ESandboxBodyState::Lying) && TrunkForward().Z <= ProneZ;
+		constexpr double ProneKeepZ = -0.45;
+		// 2: only once the body lies, not in its fall's last moments. Switched off live: the fall's legs again.
+		const bool bDown = Tuning.Life.ProneLegs > 0.5 &&
+			((State == ESandboxBodyState::Falling && Tuning.Life.ProneLegs < 1.5) || State == ESandboxBodyState::Lying) &&
+			TrunkForward().Z <= (bProneLegsDown ? ProneKeepZ : ProneZ);
 		if (bDown != bProneLegsDown)
 		{
 			bProneLegsDown = bDown;
