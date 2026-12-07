@@ -17962,3 +17962,15 @@ out of the fist's reach and upright, and the jab ends with the head thrown back 
 lean itself is not to be seen at a viewer's distance (the fist's push takes it back). Not offered. What a press asks is the rear leg
 straight as a brace and the whole body inclined from it, with the lean's cap (`balance.lean_max_cm` 10, where 150 N at the chest asks
 for about 28 cm): a part of R4's soft upright body, not a pose laid on top.
+
+## The suite's largest step of a target read frame by frame (audit 10's T16; 7 December 2026, 04:10 to 04:14)
+
+The suite's largest one-frame step of a muscle's target is 106 degrees, `upperarm_r` at 3.144 s of `fall_wall_side_braces` (decision 392
+said "106 degrees again"). Logged frame by frame (a log line in the runner's measure for steps over 20 degrees, built for the reading and
+taken out): from 3.089 s the right arm's catch toward the wall turns the upper arm's target 28, 47, 59, 40 and 32 degrees in five frames,
+through a pose over the head turned half round about the arm, and in the sixth 106 degrees back to a reach out and down, the forearm 140
+to 91 degrees with it; then 47 and 32 degrees at 3.32 s as the catch is let go. It is the two-bone placement of a catch whose point the
+falling, spinning body sweeps past the shoulder. Filmed along the wall at 0.011 s a picture: that arm is between the body and the wall and
+is not seen, and the arm that is seen swings out as an arm does; the command jump it makes is 272 N*m, within C25's 439. Left: a target's
+step a viewer does not see and that no limit bounds; a slew limit on a placed arm's target would touch every placement (the palm, the guard,
+the catch, the held and offered arms), each to be measured as decision 389's were.
