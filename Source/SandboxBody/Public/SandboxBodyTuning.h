@@ -1369,8 +1369,6 @@ struct FSandboxPoseTuning
 	FSandboxPose Stoop;
 	/** Decision 371 (life.hurt_leg_bend): the trunk bent to a hurt thigh, at the bend's whole share. */
 	FSandboxPose HurtThigh;
-	/** Decision 435 (life.cover_peek): what a peek adds to the head's cover, for the player on the body's left: the head turned to him. */
-	FSandboxPose CoverPeek;
 	/**
 	 * Audit 10 (life.lie_rest): how a body that has lain a while on its back settles: one leg nearly straight, the other knee up, the
 	 * arms let down. Also used as its mirror image, by the run's chance.
@@ -2297,8 +2295,8 @@ struct FSandboxLifeTuning
 	/**
 	 * Decision 435: a cover that peeks (theme T10 of the audit: the covered body never glanced at the one it fears). cover_peek 1:
 	 * a body that stays down afraid under the head's cover, with the player near and no hit's cover on, now and then turns its head
-	 * toward the player (poses.cover_peek, written for the player on its left, mirrored for the
-	 * right, added to behaviour.watch_lying's look), for cover_peek_s, in and out over cover_peek_in_s; the first peek
+	 * toward the player (behaviour.watch_lying's look let up to cover_peek_yaw_deg and cover_peek_pitch_deg past the gaze's own
+	 * bounds), for cover_peek_s, in and out over cover_peek_in_s; the first peek
 	 * cover_peek_after_s after the cover began and up to cover_peek_every_min_s later by the run's chance, the next ones
 	 * cover_peek_every_min_s to cover_peek_every_max_s after the last by it. While it peeks its neck and trunk are not tired
 	 * (life.cover_tire). 0: none, as before.
@@ -2309,6 +2307,8 @@ struct FSandboxLifeTuning
 	double CoverPeekEveryMaxS = 0.0;
 	double CoverPeekS = 0.0;
 	double CoverPeekInS = 0.0;
+	double CoverPeekYawDeg = 0.0;
+	double CoverPeekPitchDeg = 0.0;
 	/**
 	 * A lying body settles (themes T1 and T4 of the audit: every fall onto the back ended in one pose, both knees up side by side,
 	 * and stayed in it). lie_rest 1: a body that lies on its back (told from where the trunk's front points, not from the way it

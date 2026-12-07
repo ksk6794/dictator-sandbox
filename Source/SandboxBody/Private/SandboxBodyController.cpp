@@ -484,7 +484,6 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	CoverPeekDueS = -1.0;
 	CoverPeekUntilS = -1.0;
 	CoverPeekShare = 0.0;
-	CoverPeekSide = 0;
 	CoverPeekDraws = 0;
 	bLieRestPose = false;
 	bLieRestMirror = false;
@@ -2012,13 +2011,21 @@ void USandboxBodyController::UpdatePoseTurns()
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 		}
 	}
-	// Decision 435 (life.cover_peek): a covered body's peek at the player, over the head's cover.
-	if (CoverPeekShare > 0.0 && bProtectPose)
+	// Decision 435 (life.cover_peek): over a peek the head's cover gives up its bow of the neck, so that the look toward the player
+	// (behaviour.watch_lying, let past the gaze's bounds) starts from a head that is not bowed: added on top, its own angle back.
+	if (CoverPeekShare > 0.0 && bProtectPose && ProtectPosePlace == ECoverPlace::Head)
 	{
+		FSandboxPose Unbow;
+		for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
+		{
+			if (FCString::Strcmp(SandboxPoseJoints[Joint], TEXT("neck_01")) == 0)
+			{
+				const FSandboxPoseAngles& Bow = Tuning.Poses.ProtectHead.Joints[Joint];
+				Unbow.Joints[Joint] = FSandboxPoseAngles{ -Bow.Swing1Deg, -Bow.Swing2Deg, -Bow.TwistDeg };
+			}
+		}
 		TArray<FSandboxPoseTurn> In;
-		// (Written for the player on the body's left.)
-		PoseRig.BuildTurns(CoverPeekSide == 1 ? FSandboxPoseTuning::Mirrored(Tuning.Poses.CoverPeek) : Tuning.Poses.CoverPeek,
-			FMath::SmoothStep(0.0, 1.0, CoverPeekShare), In);
+		PoseRig.BuildTurns(Unbow, FMath::SmoothStep(0.0, 1.0, CoverPeekShare), In);
 		for (const FSandboxPoseTurn& Each : In)
 		{
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
@@ -6257,20 +6264,10 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 	}
 	else if (ElapsedS >= CoverPeekDueS)
 	{
-		// The arm on the player's side: told by the thighs, which a lying body keeps apart whichever way it lies.
-		const FBodyInstance* ThighL = Mesh->GetBodyInstance(FName(TEXT("thigh_l")));
-		const FBodyInstance* ThighR = Mesh->GetBodyInstance(FName(TEXT("thigh_r")));
-		const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-		if (ThighL && ThighR && PelvisBody)
-		{
-			const FVector LeftDir = ThighL->GetUnrealWorldTransform().GetLocation() - ThighR->GetUnrealWorldTransform().GetLocation();
-			CoverPeekSide = ((PeekViewerCm - PelvisBody->GetUnrealWorldTransform().GetLocation()) | LeftDir) >= 0.0 ? 0 : 1;
-		}
 		CoverPeekDueS = -1.0;
 		CoverPeekUntilS = ElapsedS + Life.CoverPeekS;
 		++BehaviourView.CoverPeeks;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the covered body peeks at the player on its %s at %.3f s, for %.2f s"),
-			CoverPeekSide == 0 ? TEXT("left") : TEXT("right"), ElapsedS, Life.CoverPeekS);
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the covered body peeks at the player at %.3f s, for %.2f s"), ElapsedS, Life.CoverPeekS);
 	}
 	const double PeekGoal = CoverPeekUntilS >= 0.0 ? 1.0 : 0.0;
 	if (CoverPeekShare != PeekGoal)
@@ -15858,13 +15855,17 @@ void USandboxBodyController::CarryHoldReleases()
 
 void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& PointCm)
 {
+	StepGazeToward(DeltaTime, PointCm, Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxPitchDeg);
+}
+
+void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& PointCm, double MaxYawDeg, double MaxPitchDeg)
+{
 	double GoalYawDeg = 0.0;
 	double GoalPitchDeg = 0.0;
 	GazeGoalToward(PointCm, GoalYawDeg, GoalPitchDeg);
 	GazePointCm = PointCm;
 	GazePointAtS = ElapsedS;
-	StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxYawDeg),
-		FMath::Clamp(GoalPitchDeg, -Tuning.Perception.GazeMaxPitchDeg, Tuning.Perception.GazeMaxPitchDeg));
+	StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -MaxYawDeg, MaxYawDeg), FMath::Clamp(GoalPitchDeg, -MaxPitchDeg, MaxPitchDeg));
 }
 
 bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FName& OutWhat) const
@@ -16492,7 +16493,12 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		FVector ViewerCm;
 		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
 		{
-			StepGazeToward(DeltaTime, ViewerCm);
+			// Decision 435 (life.cover_peek): a covered body's peek is this look let past the gaze's bounds, toward where the player is:
+			// a turn of the neck when he stands beside a body on its back, a lift of the head when he stands before one sitting bowed.
+			// (A written pose for the player at the side, the neck turned 40 degrees, turned a sitting body's bowed head sideways.)
+			const double Peek = FMath::SmoothStep(0.0, 1.0, CoverPeekShare);
+			StepGazeToward(DeltaTime, ViewerCm, FMath::Lerp(Tuning.Perception.GazeMaxYawDeg, FMath::Max(Tuning.Life.CoverPeekYawDeg, Tuning.Perception.GazeMaxYawDeg), Peek),
+				FMath::Lerp(Tuning.Perception.GazeMaxPitchDeg, FMath::Max(Tuning.Life.CoverPeekPitchDeg, Tuning.Perception.GazeMaxPitchDeg), Peek));
 			bWatching = true;
 			BehaviourView.WatchTurnMaxDeg = FMath::Max(BehaviourView.WatchTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
 		}

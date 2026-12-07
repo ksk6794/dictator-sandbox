@@ -1420,7 +1420,6 @@ private:
 	double CoverPeekDueS = -1.0;
 	double CoverPeekUntilS = -1.0;
 	double CoverPeekShare = 0.0;
-	int32 CoverPeekSide = 0;
 	int32 CoverPeekDraws = 0;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
@@ -2786,6 +2785,8 @@ private:
 	void GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const;
 	/** StepGaze toward a point, its goal clamped to the gaze's bounds (the look at a blow, the watch of the lying body). */
 	void StepGazeToward(double DeltaTime, const FVector& PointCm);
+	/** The same within other bounds than perception.gaze_max_*, degrees (decision 435's peek). */
+	void StepGazeToward(double DeltaTime, const FVector& PointCm, double MaxYawDeg, double MaxPitchDeg);
 	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
 	bool NearestViewer(double MaxCm, FVector& OutCm) const;
 	/**

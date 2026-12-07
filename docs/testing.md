@@ -17673,7 +17673,7 @@ between the arms and looks past the player for eight seconds: `behaviour.watch_l
 (`control.behaviour.watch_turn_max_deg` in the twenty covered scenarios with a viewer), and the eyes, held to 30 degrees, do not reach him.
 
 **What is built.** With the player near and no hit's cover on (only the cover of staying down afraid, the head's), the body turns its
-head to him now and then: `poses.cover_peek` laid over the cover by the peek's share, written for the player on the body's left and
+head to him now and then: poses.cover_peek laid over the cover by the peek's share, written for the player on the body's left and
 mirrored for the right, the side told by the thighs. Its times and its chance's stream are in `Config/Tuning/README.md`; while it peeks,
 `life.cover_tire` does not tire the neck and the trunk.
 
@@ -17715,3 +17715,34 @@ clip's pace took longer than `balance.clip_lead_finish_max_s` and was dropped wi
 `pull_walk_turn_tug` and `pull_walk_turn_hold` failed by their drift. The suite 373 of 373 against `r4_cover_peek`: 369 with the same
 hashes, the four `pull_walk_turn_*` moved (each switches the turned walk on). The films of decision 434 made again with the same
 settings: `Saved\Films\d434_left` and `Saved\Films\d434_hold`.
+
+## The cover's peek aimed at the player, the body at the chair, and two old questions measured (decision 437; 7 December 2026, 01:20 to 01:45)
+
+**The body against the chair.** The owner's remark on L1's film 7 (decision 109) was that the body left sitting against the chair looks
+down where it should look at who pushed it; that scene had no viewer. With the one who pushed standing where he stood
+(`life_cover_peek_sit`: `breath_sit_chair`'s 200 N*s back onto the chair, a viewer 90 cm in front of the pelvis and 75 cm over it as the blow
+lands, 1.5 m from the body once it sits), the body sits, is afraid with him within `behaviour.near_cm`, covers its head and keeps it bowed
+(`Saved\Films\sitv.jpg`, the lower row; the upper is the scene without him). Decision 435's written peek turned that bowed head sideways
+(`Saved\Films\sitv2.jpg`).
+
+**The peek, made again.** poses.cover_peek is taken out. Over a peek the lying body's look toward the player (`behaviour.watch_lying`) may
+go past the gaze's own bounds (30 and 20 degrees) up to `life.cover_peek_yaw_deg` 70 and `cover_peek_pitch_deg` 50, and the head cover's
+bow of the neck (`poses.protect_head`'s `neck_01` swing1 -40) is given up, each by the peek's share. As measured the look stays within the
+old bounds (`watch_turn_max_deg` 36 on the back, 28 sitting: the head's share of a look, `perception.gaze_head_share`, is what asks less);
+what shows is the bow given up and the neck kept strong while `life.cover_tire` tires the rest. `Saved\Films\peek4.jpg`: on the back the
+face turns to the player and its eyes meet his at 3.9 to 6.5 s, as with 435's pose; sitting, the head lifts toward him at 6.5 s and the
+eyes come up, not yet to his. The stand with a viewer 70 cm from every fallen pelvis, three seeds, with it on (`peek_on2`): 150 of 150
+end standing, 117 at the first attempt, C33 0. The suite 374 of 374 against `r4_turn_fade`: 372 with the same hashes, `life_cover_peek`
+moved, `life_cover_peek_sit` new. The films: `Saved\Films\d435_peek_eye`, `d435_peek_side` (made again) and `d437_sit_eye` (from the
+pusher's eyes, today's covered body beside the peeking one).
+
+**Decision 13's held get-up, counted again** (`Tools\getup-seeds.ps1 -HoldHands 1` and `-HoldHands 2`, labels `hold1_d436`, `hold2_d436`):
+held by one hand at the chest, 148 of 150 end standing, the grip came off by itself on 35 and 33 bodies pulled free and stood before the
+hands let go (12, 13 and 8 a seed; 20 to 60 asked); by two hands 145 of 150 end standing and none pulled free (5 at most asked).
+
+**The relaxed arms and neck of decisions 220 and 232 on today's body** (`suite.ps1 -Tune <decision 220's values> -Label relaxed_d437`): 363
+of 373 pass. Four `measure_*` read the arms' own values (`measure_arm_held_out`, `measure_fast_target`, `measure_jumps`) and the pose
+(`pose_lean`, 2.6 degrees for 2). On their edges: `fall_wall_side_braces` falls (the pelvis 30.4 degrees for 30; the third step goes round
+the other foot), `strike_punch_belly_steps` 11 steps for 6 (today 5; from the third step on the feet go round each other),
+`legs_kick_ankle_back_gathers` and `stagger_rest_off_support` 0.23 and 0.08 cm over their stance limits, `pull_walk_slow` drops its lead
+once and `pull_walk_turn_tug` has no held stop. Not switched on.

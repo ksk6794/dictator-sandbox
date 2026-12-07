@@ -255,6 +255,8 @@ namespace
 		Visitor(FString(TEXT("life.cover_peek_every_max_s")), Tuning.Life.CoverPeekEveryMaxS);
 		Visitor(FString(TEXT("life.cover_peek_s")), Tuning.Life.CoverPeekS);
 		Visitor(FString(TEXT("life.cover_peek_in_s")), Tuning.Life.CoverPeekInS);
+		Visitor(FString(TEXT("life.cover_peek_yaw_deg")), Tuning.Life.CoverPeekYawDeg);
+		Visitor(FString(TEXT("life.cover_peek_pitch_deg")), Tuning.Life.CoverPeekPitchDeg);
 		Visitor(FString(TEXT("life.lie_rest")), Tuning.Life.LieRest);
 		Visitor(FString(TEXT("life.lie_rest_after_s")), Tuning.Life.LieRestAfterS);
 		Visitor(FString(TEXT("life.lie_rest_blend_s")), Tuning.Life.LieRestBlendS);
@@ -846,7 +848,6 @@ namespace
 		Pose(TEXT("breath_stand"), Tuning.Poses.BreathStand);
 		Pose(TEXT("stoop"), Tuning.Poses.Stoop);
 		Pose(TEXT("hurt_thigh"), Tuning.Poses.HurtThigh);
-		Pose(TEXT("cover_peek"), Tuning.Poses.CoverPeek);
 		Pose(TEXT("lie_back"), Tuning.Poses.LieBack);
 		Pose(TEXT("fall_step_back"), Tuning.Poses.FallStepBack);
 		Pose(TEXT("arm_pull"), Tuning.Poses.ArmPull);
@@ -1551,6 +1552,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Life.CoverTireInS, 60.0, TEXT("life"), TEXT("cover_tire_in_s"), OutError) || !CheckRange(Life.CoverTireShare, 1.0, TEXT("life"), TEXT("cover_tire_share"), OutError) ||
 		!CheckRange(Life.CoverPeek, 1.0, TEXT("life"), TEXT("cover_peek"), OutError) || !CheckRange(Life.CoverPeekAfterS, 60.0, TEXT("life"), TEXT("cover_peek_after_s"), OutError) ||
 		!CheckRange(Life.CoverPeekEveryMinS, 60.0, TEXT("life"), TEXT("cover_peek_every_min_s"), OutError) ||
+		!CheckRange(Life.CoverPeekYawDeg, 120.0, TEXT("life"), TEXT("cover_peek_yaw_deg"), OutError) ||
+		!CheckRange(Life.CoverPeekPitchDeg, 90.0, TEXT("life"), TEXT("cover_peek_pitch_deg"), OutError) ||
 		!CheckRange(Life.CoverPeekEveryMaxS, 60.0, TEXT("life"), TEXT("cover_peek_every_max_s"), OutError) ||
 		!CheckRange(Life.CoverPeekS, 10.0, TEXT("life"), TEXT("cover_peek_s"), OutError) || !CheckRange(Life.CoverPeekInS, 5.0, TEXT("life"), TEXT("cover_peek_in_s"), OutError))
 	{
@@ -2389,7 +2392,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit },
-		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop }, { TEXT("hurt_thigh"), &Poses.HurtThigh }, { TEXT("cover_peek"), &Poses.CoverPeek }, { TEXT("lie_back"), &Poses.LieBack },
+		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop }, { TEXT("hurt_thigh"), &Poses.HurtThigh }, { TEXT("lie_back"), &Poses.LieBack },
 		{ TEXT("arm_pull"), &Poses.ArmPull }, { TEXT("fall_step_back"), &Poses.FallStepBack }, { TEXT("fall_step_forward"), &Poses.FallStepForward }, { TEXT("fall_step_side"), &Poses.FallStepSide } };
 	for (const TPair<const TCHAR*, const FSandboxPose*>& Entry : PoseList)
 	{

@@ -333,7 +333,7 @@ before it.
 - The palms let go before the cover does, so that the arms are back in the cover's pose as it fades. By: `behaviour.palm_turn_out_s` 0.15, `behaviour.palm_release_s` 0.6. Decisions: 165.
 - A cover held 2 s without a hit tires: the muscles of its legs, trunk and neck go down to 0.15 of their strength over 1.5 s, the arms keep the cover, and a hit that starts a cover brings the strength back. By: `life.cover_tire` 1, `life.cover_tire_after_s` 2.0, `life.cover_tire_in_s` 1.5, `life.cover_tire_share` 0.85. Decisions: 369, 346.
 - The give of a lying body's struck part is built and stays at 0. By: `reactions.lying_flinch` 0. Decisions: 142.
-- A cover that peeks at the player is built and at 0, waiting for the owner's look at Saved/Films/d435_peek_eye and d435_peek_side: a body that stays down afraid under the head's cover turns its head to the player near it for 1.2 s every 2.5 to 5 s. By: `life.cover_peek` 0, `poses.cover_peek`. Decisions: 435, 346.
+- A cover that peeks at the player is built and at 0, waiting for the owner's look at Saved/Films/d435_peek_eye, d435_peek_side and d437_sit_eye: a body that stays down afraid under the head's cover turns its head to the player near it for 1.2 s every 2.5 to 5 s, its look let past the gaze's bounds and the cover's bow of the neck given up (on its back the face turns to him; sitting against the chair the head lifts toward him). By: `life.cover_peek` 0, `life.cover_peek_yaw_deg` 70, `life.cover_peek_pitch_deg` 50. Decisions: 435, 437, 346.
 
 **Palms on a struck place and pain shown**
 
@@ -849,7 +849,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - The shove's elbows, straighter than his 80 to 120 degrees, "left for the owner's eye" (179).
 - The step that fails in a fall forward and to a side: decision 374 put three pairs, 383 answers the first (Saved\Films\a10_o5_fwd,
   a10_o5_side).
-- The body that sits against the chair should look at who pushed it (109, with the lying body's watch of 93).
+- The body that sits against the chair should look at who pushed it (109, with the lying body's watch of 93): answered by a film with the pusher in the scene, `Saved\Films\d437_sit_eye`, waiting for his look (437).
 - What two hands may lift: 300 N a hand was taken under the delegation, and "the figure is then put to the owner" (46).
 - C28's directions of the pull table's fast row, set under the delegation (85); the 40 J of C17 and the kick that gains 47.4 J,
   kept under a delegation, never answered by his own word (T7, 257).
@@ -865,8 +865,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - C25's limit itself (the aim 60 N*m), to be set once the jumps are sorted; given to R4 on 26 November and nobody's task since 237
   (T15).
 - Which tables judge R4 now that it keeps the hold and steps by recorded motion (4, 237).
-- Whether today's slower, turning get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5": last counted on
-  28 November (13).
+- Whether today's slower, turning get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5": counted again on
+  7 December, 33 and 0 of 150 (437).
 - The look's last step, "then the iris and the lower lid's rim", of the order he took with "Приступай по порядку" (428): the iris was
   measured and left in the journal; no row says either was done or dropped.
 - F13, the hands of e2 and e5: put off, the owner's to place (336); the only part of the face's plan left.
@@ -1420,6 +1420,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 434 | 12-07 | R4 | built at 0 | The walk after a pull to the side turned to the hand |
 | 435 | 12-07 | behaviour | built at 0 | A cover that peeks at the player (life.cover_peek) |
 | 436 | 12-07 | R4 | built at 0 | The turned walk's clip fades over 0.5 s once let go (C25) |
+| 437 | 12-07 | behaviour | built at 0 | The cover's peek aimed at the player; the body at the chair looks at who pushed it |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
