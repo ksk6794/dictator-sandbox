@@ -18564,3 +18564,22 @@ weight in a tick; it is moved now with the weight's blend left as it was. The su
 `m4_chairlift` but for `protect_phase_cover_hit`, back to its old hashes (an arm taken there); the stand 149 of 150; with a viewer near and
 `get_up` 3 s after (`getup-seeds.ps1 -Near 70 -CommandAtS 3`) 148 of 150 with it and 148 without (117 and 115 at the first attempt);
 matrix and knockdowns pass. The film `lower_punch_head` made again ("было" and "кисти сначала на грудь"): as before. Baseline `lower_478b`.
+
+### No fall's sign from a step about to land (8 December 2026, decision 479)
+
+A third fresh reader of twelve films of the standing body put first the backbend of `push_chest_80_steps` (4.29 to 5.22 s: the trunk
+arched back, the face to the ceiling, an arm out behind). The log: the third step was in the air, 22 ms from landing, when the capture
+point was 61.7 cm outside the stance foot (the sign's bound is 60): a forward fall's sign, the fall's run raised the head and threw the
+right arm to its catch; the step landed, a fourth followed, the body stood at 5.03 s with the run let go only then. Of the suite's
+runs five see a sign and never fall: `push_chest_80_steps`, `legs_wall_side_stands`, `fall_wall_side_braces` (the wall's brace, wanted),
+`body_walks_into_npc` and `push_thigh_200_stumbles`. `fall.sign_step_support_s`: within that many seconds of a step's landing the sign
+and decision 200's catch are read against the hull of the stance sole and the landing sole.
+
+| Window | Suite | Moved against `lower_478b` | Stand, three seeds | Other |
+| --- | --- | --- | --- | --- |
+| The whole swing | 380 of 383: `fall_wall_side_braces` (no arm caught), `breath_lying_flat` and `life_felled_from_behind` (46.8 J gained for 42) | 61 | 150 of 150 | knockdowns 38.5 J for 24.6, C49 out |
+| 0.1 s | 383 of 383 | 2 | - | - |
+| **0.05 s (kept)** | 383 of 383 | 2: `push_chest_80_steps`, `legs_wall_side_stands` | 149 of 150 | matrix counts, knockdowns, 93 grab pulls, sweep table, scorecard verdicts as they were |
+
+Films of two halves `Saved\Films\sign_push80` (the head stays level, an arm out to the side for balance) and `sign_legs_wall` (the
+head thrown back and both arms flung: gone). Baseline `sign_479`.

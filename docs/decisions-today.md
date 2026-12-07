@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 478; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 479; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -158,6 +158,7 @@ before it.
 - A falling body that holds drag along the floor, once a hand or the trunk is on it, lies and answers the drag as a lying body does. By: `fall.dragged_lies` 1. Decisions: 468, 18.
 - A catching arm is blended in and out by its joints' turns, not by where the hand is. By: `fall.catch_joint_blend` 1. Decisions: 56.
 - While the body still stands on its legs an arm's catch begins only with the capture point 60 cm or more outside the support; a catch under way, the brace on a wall, goes on. By: `fall.ready_catch_sign` 1, `fall.sign_outside_cm` 60. Decisions: 207, 200, 184, 174.
+- Within 0.05 s of a step's landing the fall's sign and the catch's sign are read against the stance foot and the landing together, so that a body its step is about to catch does not raise its head and throw an arm for a fall. By: `fall.sign_step_support_s` 0.05. Decisions: 479.
 
 **The head and the palms**
 
@@ -998,7 +999,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 479 rows (478 numbers; two rows carry the number 390): 286 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 480 rows (479 numbers; two rows carry the number 390): 287 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1481,6 +1482,7 @@ Of the register's 479 rows (478 numbers; two rows carry the number 390): 286 in 
 | 476 | 12-07 | process | one-off | The owner's delegation of nine hours from 22:17: decisions from data and the project's goals, a report in the morning |
 | 477 | 12-07 | behaviour | in force | The belly hold's palms 12 cm up the trunk, on the belly and not the groin (behaviour.belly_hold_up_cm), on under the delegation; for his look |
 | 478 | 12-08 | behaviour | in force | A body on its back lets a palm go from above its chest down onto its trunk first (behaviour.palm_lower_lying), on under the delegation; for his look |
+| 479 | 12-08 | fall | in force | No fall's sign from a step about to land (fall.sign_step_support_s 0.05), on under the delegation; for his look |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

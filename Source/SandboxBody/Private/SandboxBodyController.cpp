@@ -1362,7 +1362,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// Decision 200 (fall.ready_catch_sign): while the body still stands on its legs, a catch begins only while the sign still holds: a
 	// body its step had caught after a blow toward a wall threw its other arm up to a catch it never needed as the run's way turned.
 	const bool bSignHolds = !bReadyPhase || Fall.ReadyCatchSign <= 0.5 ||
-		(Balance.bValid && Balance.IsSupported() && Balance.CaptureMarginCm <= -Fall.SignOutsideCm);
+		(Balance.bValid && Balance.IsSupported() && FallSignMarginCm() <= -Fall.SignOutsideCm);
 	const bool bMayBegin = (Fall.CatchBack > 0.5 || FallRun.Weights[1] < 0.5 || FallRun.bCrouch) && bSignHolds;
 	bool bAnyCatching = false;
 	if (!bCatch)
@@ -12753,6 +12753,20 @@ bool USandboxBodyController::IsFallReady() const
 	return Tuning.FallAim.Ready > 0.5 && FallSignS >= 0.0 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger);
 }
 
+double USandboxBodyController::FallSignMarginCm() const
+{
+	if (Tuning.FallAim.SignStepSupportS <= 0.0 || !Swing.bActive || Swing.TargetSole.Num() == 0 || !Balance.IsSupported() ||
+		Swing.DurationS - Swing.ElapsedS > Tuning.FallAim.SignStepSupportS)
+	{
+		return Balance.CaptureMarginCm;
+	}
+	TArray<FVector2D> ToCome = Balance.SupportPolygon;
+	ToCome.Append(Swing.TargetSole);
+	TArray<FVector2D> Hull;
+	FSandboxBodyProbe::ConvexHull2D(ToCome, Hull);
+	return Hull.Num() > 2 ? FMath::Max(Balance.CaptureMarginCm, FSandboxBodyProbe::MarginInsidePolygon(Hull, Balance.CapturePoint)) : Balance.CaptureMarginCm;
+}
+
 void USandboxBodyController::MeasureFallSign(float DeltaTime)
 {
 	// L5, step 1: read only. The sign is looked for while the body flinches or staggers; what it was a sign of is told by the state
@@ -12769,7 +12783,7 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 		// point outside the one foot it stands on.)
 		const bool bJustLetGo = Tuning.Balance.ClipLeadDropReadyS > 0.0 && ClipLeadLastDropS >= 0.0 &&
 			ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropReadyS;
-		const bool bOut = !bJustLetGo && Balance.bValid && Balance.IsSupported() && Balance.CaptureMarginCm <= -Limits.SignOutsideCm;
+		const bool bOut = !bJustLetGo && Balance.bValid && Balance.IsSupported() && FallSignMarginCm() <= -Limits.SignOutsideCm;
 		FallSignHeldS = bOut ? FallSignHeldS + DeltaTime : 0.0;
 		if (FallSignS < 0.0 && bOut && FallSignHeldS >= Limits.SignHoldS - KINDA_SMALL_NUMBER)
 		{

@@ -1283,6 +1283,8 @@ private:
 	void MeasureFallSign(float DeltaTime);
 	/** L5, item 1 (fall.ready): the sign of a fall has come and the body still flinches or staggers: the fall's run goes already. */
 	bool IsFallReady() const;
+	/** The capture point's margin the fall's sign is read by: the support's (Balance.CaptureMarginCm), or within fall.sign_step_support_s of a step's landing the greater of it and the margin within the stance and the step's landing. cm. */
+	double FallSignMarginCm() const;
 	/** Stagger: how long the centre of mass has been over the support with the capture point within reach of the ankles. */
 	double RecoveredS = 0.0;
 	/** Stagger: how long the body has been at rest on both feet with its centre of mass and capture point off the support that touches. */

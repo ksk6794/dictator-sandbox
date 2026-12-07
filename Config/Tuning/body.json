@@ -457,6 +457,7 @@
     "crouch_blend_s": 0.15,
     "sign_outside_cm": 60,
     "sign_hold_s": 0.03,
+    "sign_step_support_s": 0.05,
     "ready": 1,
     "ready_catch_sign": 1,
     "plain_falls": 1,

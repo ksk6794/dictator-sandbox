@@ -1707,6 +1707,13 @@ struct FSandboxFallAimTuning
 	double SignOutsideCm = 0.0;
 	double SignHoldS = 0.0;
 	/**
+	 * 8 December 2026: within this many seconds of a step's landing the sign is read against the support the step gives as well, the
+	 * stance foot's sole and the stepping foot's sole where it will land (and so is decision 200's catch); 0: against the stance foot
+	 * alone, which every step in flight leaves the capture point far outside of (a body caught by its third step 22 ms later threw its
+	 * head back and an arm out for a forward fall it never had). For the whole swing it was too much: 61 runs moved, the wall's brace lost. s.
+	 */
+	double SignStepSupportS = 0.0;
+	/**
 	 * L5, item 1 ("from the loss of balance, not from the tilt"): 1: the fall's run (the arms' catch, the head, the turn: R3's items
 	 * that are switched on) begins at the sign, while the body still flinches or staggers and its legs still try, and goes on into
 	 * the fall or is let go when the body stands; it needs SignOutsideCm above 0. 0: the run begins when the fall is called.
