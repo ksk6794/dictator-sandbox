@@ -17929,7 +17929,7 @@ did not write it, with the diff alone. At the files' values it found nothing tha
   `Saved\Suites\relaxed_calm_fix2`); a pull walk taken out of the reactions as well, three `pull_walk_*` scenarios ended otherwise. The
   rule is kept as built and its comment says why.
 
-## The crooked pose against a wall, read again (decisions 122 and 153; 7 December 2026, 04:00 to 04:08)
+## The crooked pose against a wall, read again (decisions 122 and 153; 7 December 2026, 03:50 to 03:57)
 
 Decision 122 (30 November, `legs_wall_side_stands`, 200 N*s sideways into a wall): "it stood, which is better already, but crooked": the
 feet spread, then the left foot on its toe with the right leg stretched forward and the left arm pulled out; the stagger 3.01 to 6.12 s.
