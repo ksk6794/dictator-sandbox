@@ -462,6 +462,7 @@ namespace
 		Visitor(FString(TEXT("fall.catch_hold_fixed")), Tuning.FallAim.CatchHoldFixed);
 		Visitor(FString(TEXT("fall.catch_tilt_forward_deg")), Tuning.FallAim.CatchTiltForwardDeg);
 		Visitor(FString(TEXT("fall.catch_in_chest")), Tuning.FallAim.CatchInChest);
+		Visitor(FString(TEXT("fall.dragged_lies")), Tuning.FallAim.DraggedLies);
 		Visitor(FString(TEXT("fall.head")), Tuning.FallAim.Head);
 		Visitor(FString(TEXT("fall.head_stiffness")), Tuning.FallAim.HeadStiffness);
 		Visitor(FString(TEXT("fall.head_damping")), Tuning.FallAim.HeadDamping);
@@ -1774,6 +1775,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.CatchLetGoAtTrunk, 1.0, TEXT("fall"), TEXT("catch_let_go_at_trunk"), OutError) ||
 		!CheckRange(FallAim.CatchHoldFixed, 1.0, TEXT("fall"), TEXT("catch_hold_fixed"), OutError) ||
 		!CheckRange(FallAim.CatchInChest, 1.0, TEXT("fall"), TEXT("catch_in_chest"), OutError) ||
+		!CheckRange(FallAim.DraggedLies, 1.0, TEXT("fall"), TEXT("dragged_lies"), OutError) ||
 		!CheckRange(FallAim.CatchTiltForwardDeg, 90.0, TEXT("fall"), TEXT("catch_tilt_forward_deg"), OutError) ||
 		!CheckRange(FallAim.Head, 1.0, TEXT("fall"), TEXT("head"), OutError) || !CheckRange(FallAim.HeadStiffness, 20.0, TEXT("fall"), TEXT("head_stiffness"), OutError) ||
 		!CheckRange(FallAim.HeadDamping, 20.0, TEXT("fall"), TEXT("head_damping"), OutError) || !CheckRange(FallAim.HeadFollowS, 2.0, TEXT("fall"), TEXT("head_follow_s"), OutError) ||

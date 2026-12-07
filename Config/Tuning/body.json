@@ -414,6 +414,7 @@
     "catch_hold_fixed": 0,
     "catch_tilt_forward_deg": 55,
     "catch_in_chest": 1,
+    "dragged_lies": 1,
     "head": 1,
     "head_stiffness": 3.0,
     "head_damping": 2.0,

@@ -12997,6 +12997,13 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		{
 			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("the trunk met the floor %.2f s ago"), ElapsedS - TrunkTouchedS));
 		}
+		// fall.dragged_lies: a body on the floor that the holds drag (UpdateDrag's DragS, a tick old) is no longer falling, whatever its
+		// arms prop: it lies and is dragged (decision 18), and the lying body answers the drag.
+		else if (Tuning.FallAim.DraggedLies > 0.5 && DragS >= Tuning.GetUp.DragS && Holds.Num() > 0 &&
+			(FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0))
+		{
+			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("dragged along the floor for %.2f s, a hand or the trunk on it"), DragS));
+		}
 	}
 	else
 	{

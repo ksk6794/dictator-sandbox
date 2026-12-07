@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 465; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 468; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -154,7 +154,8 @@ before it.
 - Falling forward or to a side the body turns to the floor and lands on both hands, the palms to the place of the fall (C48); the landing is one step of six switches, kept by his yes on its films. By: `fall.catch`, `fall.arm_curve`, `fall.head`, `fall.palms`, `fall.turn`, `fall.ready` 1, `fall.turn_side_fall` 1. Decisions: 183, 174, 173, 143, 100.
 - The turn begins at the fall's sign, with the head raised and the hands further ahead along the fall; there is no turn with under 0.2 s to the floor. By: `fall.turn_head` 1, `fall.catch_ahead` 2, `fall.turn_min_s` 0.2. Decisions: 174, 173.
 - The falling arms are 3 times as stiff while they travel, 4 braced and 3 at the touch with 2.5 times the damping, their torque capped at 0.35. By: `fall.arm_far_stiffness` 3, `fall.arm_brace_stiffness` 4, `fall.arm_touch_stiffness` 3, `fall.arm_touch_damping` 2.5, `fall.catch_max_torque_scale` 0.35. Decisions: 174, 173, 55.
-- The catch is aimed at a trunk foreseen 70 degrees over, at 0.75 of the arm, with no catch backward; it is let go once the fall's way turns 60 degrees and kept until the body lies. By: `fall.catch_tilt_deg` 70, `fall.catch_reach` 0.75, `fall.catch_back` 0, `fall.catch_turn_deg` 60, `fall.catch_let_go_at_trunk` 0. Decisions: 174, 55.
+- The catch is aimed at a trunk foreseen 55 degrees over, the floor's direction taken 1 along the way for each unit down, at 0.75 of the arm, with no catch backward; each catching arm is solved from the chest the body has (its target in the chest's own space); it is let go once the fall's way turns 60 degrees and kept until the body lies. By: `fall.catch_in_chest` 1, `fall.catch_tilt_deg` and `fall.catch_tilt_forward_deg` 55, `fall.catch_ahead` 1, `fall.catch_reach` 0.75, `fall.catch_back` 0, `fall.catch_turn_deg` 60, `fall.catch_let_go_at_trunk` 0. Decisions: 467, 466, 174, 55.
+- A falling body that holds drag along the floor, once a hand or the trunk is on it, lies and answers the drag as a lying body does. By: `fall.dragged_lies` 1. Decisions: 468, 18.
 - A catching arm is blended in and out by its joints' turns, not by where the hand is. By: `fall.catch_joint_blend` 1. Decisions: 56.
 - While the body still stands on its legs an arm's catch begins only with the capture point 60 cm or more outside the support; a catch under way, the brace on a wall, goes on. By: `fall.ready_catch_sign` 1, `fall.sign_outside_cm` 60. Decisions: 207, 200, 184, 174.
 
@@ -167,7 +168,7 @@ before it.
 
 - A fall mostly backward, and the fall of a knockdown by a hit on the head, are left as they were before L5: no catch, no curve of the arms' tone, no head's turn or braced neck, no turn. By: `fall.plain_falls` 1, `fall.plain_back_share` 0.5. Decisions: 183, 173, 100.
 - A fall 0.7 or more forward, felled by 100 N*s or more within the second before, is left as it was before L5 in the same way; a shove by two hands is no such fall. By: `fall.plain_blow_ns` 100, `fall.plain_forward_share` 0.7. Decisions: 183, 179, 100.
-- The elbows of the shove forward are bent at the catch: the forward reach brings them to 107 to 114 degrees at the touch, within the owner's 80 to 120, at the price of one fall by two fists of five whose hand is not the first to touch. By: `fall.catch_reach_forward` 0.65. Decisions: 455, 439, 179.
+- The elbows are bent at the catch: with the arm solved from the chest the forward reach of 0.75 brings them to 74 to 97 degrees at the touch, within C48's 60 to 100 (at 0.65 they had been 107 to 114 by the old solution, decision 439). By: `fall.catch_reach_forward` 0.75. Decisions: 467, 455, 439, 179.
 
 **The step that fails**
 
@@ -995,7 +996,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 466 rows (465 numbers; two rows carry the number 390): 277 in force, 144 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 469 rows (468 numbers; two rows carry the number 390): 278 in force, 146 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1172,7 +1173,7 @@ Of the register's 466 rows (465 numbers; two rows carry the number 390): 277 in 
 | 171 | 11-30 | behaviour | in force | FR-62: how the palm comes to the reachable side of the head |
 | 172 | 11-30 | behaviour | in force | The owner's yes to FR-62; its switches on |
 | 173 | 11-30 | fall, get-up | revised by 207 | L5 on the new body: the turn, with the plain falls left alone |
-| 174 | 11-30 | fall, get-up | revised by 207 | L5 switched on under the delegation of 30 November |
+| 174 | 11-30 | fall, get-up | revised by 467 | L5 switched on under the delegation of 30 November |
 | 175 | 11-30 | fall, get-up | revised by 197 | L6: the gathering over 1.2 s switched on |
 | 176 | 11-30 | behaviour | turned back by 187 | L7: the guard with both forearms before the face |
 | 177 | 12-01 | fall, get-up | revised by 388 | L6: no roll for a body nearly on its back or front |
@@ -1454,7 +1455,7 @@ Of the register's 466 rows (465 numbers; two rows carry the number 390): 277 in 
 | 452 | 12-07 | face shape | in force | The skin over the left lid's fold brought forward along 426's moved line (question 17's trial) |
 | 453 | 12-07 | tools, process | in force | The drag scenarios' bound: 1.5 m by the wrists, 1.1 m by the ankles (question 16) |
 | 454 | 12-07 | face skin | in force | The upper lids' clean zone read again from today's lids (question 18) |
-| 455 | 12-07 | body, behaviour, lying, R4 | in force | The owner's answers to the night's page: 434 to 437, 439 to 441 and 446 to 449 on; 438 and 442 as they are; 450 turned back |
+| 455 | 12-07 | body, behaviour, lying, R4 | revised by 467 | The owner's answers to the night's page: 434 to 437, 439 to 441 and 446 to 449 on; 438 and 442 as they are; 450 turned back |
 | 456 | 12-07 | character, process | in force | The "fictional character" line of 22 November stays as it is beside the likeness to his photos |
 | 457 | 12-07 | criteria | in force | The six rows of the scorecard outside their limits taken into work, a part each |
 | 458 | 12-07 | body, behaviour | in force | C41: a struck place of the head at the ear's height held with the elbow up and out; on |
@@ -1465,6 +1466,9 @@ Of the register's 466 rows (465 numbers; two rows carry the number 390): 277 in 
 | 463 | 12-07 | criteria | in force | C47 judged at 0.4 of the standing body's travel (the eye found 0.69 and 0.97 alike, 142) |
 | 464 | 12-07 | criteria, grab | in force | C29 by the first foot off the floor (four frames), the calf left out, the median within 0.20 to 0.45 s, none after 0.8 |
 | 465 | 12-07 | get-up | in force | C49: a roll waits up to 0.5 s for the trunk under 60 deg/s before its clip (getup.roll_still_*), on |
+| 466 | 12-07 | fall | revised by 467 | The arm's reach in a fall: the catch aimed anew with the arm solved from the chest, at 0 until his yes |
+| 467 | 12-07 | fall | in force | The new catch on: from the chest, ahead 1, lean 55, forward reach 0.75; four scenarios' bounds moved; two consequences to take apart |
+| 468 | 12-07 | fall, get-up | in force | A falling body dragged along the floor lies down (fall.dragged_lies), on |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
