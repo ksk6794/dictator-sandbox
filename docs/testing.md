@@ -18076,7 +18076,7 @@ from 4.4 s and lie by 4.7, today they are up past 4.7 s (`Saved\Films\d449_shins
 at once, the pelvis 60 cm from the clip's start, again every 2 s to the run's end: a get-up that cannot be fitted is tried without end, a
 weakness today's lie does not show. The still stretch: the prone body today never lies still because its shins sink for seconds; with them
 down the breath of the front alone is near the limit. With 2: the knockdowns 8 of 8, the stand on three seeds 150 of 150 with 147 at the
-first attempt (`Saved\Checks\d449_on`), the scorecard as today's but C18 1.8 s at most for 1.4.
+first attempt (`Saved\Checks\d449_on`; after the reader's fix 149 of 150 with 145, `d449_on2`, today 148 and 144), the scorecard as today's but C18 1.8 s at most for 1.4.
 
 **Read by a fresh reader (06:12 to 06:16).** One defect: the lowered pose was declared inside the branch that pointed the pose at it and
 read after that branch had ended, a read of stack the build may give to what is declared later (only with the switch on). Moved beside
