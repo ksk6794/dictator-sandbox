@@ -513,10 +513,16 @@ if ($pulls) {
     $alongFell = @($along | Where-Object { $_.outcome -eq 'fell' }).Count
     $alongLifts = @(Values $along 'step_lift_s')
     $liftsWithin = @($alongLifts | Where-Object { $_ -ge 0.20 -and $_ -le 0.45 }).Count
-    Row 'C29' 'Pulled along, the feet keep up' "$alongFell of $($along.Count) pulls along the floor at 1 m/s or less fell; a foot lifted in $($alongLifts.Count) at $(Num (Middle $alongLifts)) s in the median ($(Num (Least $alongLifts)) to $(Num (Most $alongLifts)), $liftsWithin within 0.20 to 0.45); 0.5 m/s not run, the centre of mass over the support not read (the pull table of $($pulls.written))" 'a lift at 0.31 to 0.32 s' 'a lift at 0.20 to 0.45 s; no fall at 1 m/s or less' @(@($alongFell, $null, 0), @((Least $alongLifts), 0.20, 0.45), @((Most $alongLifts), 0.20, 0.45)) @{ fell = $alongFell; lift_median_s = (Middle $alongLifts); lifts_within = $liftsWithin; written = $pulls.written }
+    # Decision 464: the lift is the first foot off the floor for four frames (foot_off_s; a short step the steps from outside miss is
+    # one), a pull at the calf left out (it moves the held foot itself), judged on the median within 0.20 to 0.45 s, none after 0.8 s.
+    $offRuns = @($along | Where-Object { $_.body -notmatch '^calf' })
+    $offLifts = @(Values $offRuns 'foot_off_s')
+    $offWithin = @($offLifts | Where-Object { $_ -ge 0.20 -and $_ -le 0.45 }).Count
+    $offRead = $offLifts.Count -gt 0
+    Row 'C29' 'Pulled along, the feet keep up' "$alongFell of $($along.Count) pulls along the floor at 1 m/s or less fell; $(if ($offRead) { "the first foot off the floor in $($offLifts.Count) of $($offRuns.Count) pulls but at the calf at $(Num (Middle $offLifts)) s in the median ($(Num (Least $offLifts)) to $(Num (Most $offLifts)), $offWithin within 0.20 to 0.45); " } else { 'the first foot off not in this pull table (run Tools\grab-pulls.ps1 again); ' })a step lifted in $($alongLifts.Count) at $(Num (Middle $alongLifts)) s in the median ($(Num (Least $alongLifts)) to $(Num (Most $alongLifts)), $liftsWithin within 0.20 to 0.45); 0.5 m/s not run, the centre of mass over the support not read (the pull table of $($pulls.written))" 'a lift at 0.31 to 0.32 s' 'the first foot off by the median within 0.20 to 0.45 s and none after 0.8 s, the calf left out; no fall at 1 m/s or less (decision 464)' @(@($alongFell, $null, 0), @($(if ($offRead) { Middle $offLifts } else { $null }), 0.20, 0.45), @($(if ($offRead) { Most $offLifts } else { $null }), $null, 0.8)) @{ fell = $alongFell; foot_off_median_s = $(if ($offRead) { Middle $offLifts } else { $null }); lift_median_s = (Middle $alongLifts); lifts_within = $liftsWithin; written = $pulls.written }
 } else {
     Row 'C28' 'A yanked arm gives way before the body' 'no pull table to read (run Tools\grab-pulls.ps1)' 'not found' 'the hand first by 0.05 s' @()
-    Row 'C29' 'Pulled along, the feet keep up' 'no pull table to read (run Tools\grab-pulls.ps1)' 'a lift at 0.31 to 0.32 s' 'a lift at 0.20 to 0.45 s; no fall at 1 m/s or less' @()
+    Row 'C29' 'Pulled along, the feet keep up' 'no pull table to read (run Tools\grab-pulls.ps1)' 'a lift at 0.31 to 0.32 s' 'the first foot off by the median within 0.20 to 0.45 s and none after 0.8 s, the calf left out; no fall at 1 m/s or less (decision 464)' @()
 }
 $kicks = Find-Table 'kick_table' 'kicks' 'kick_table.json' { param($d) @($d.results).Count -gt 0 }
 if ($kicks) {

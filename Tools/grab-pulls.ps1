@@ -86,6 +86,9 @@ $base = Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')
 $startTime = 3.0
 # The grip closes 1 s into the hand's path (its keys below) and the pull begins.
 $pullStartS = $startTime + 1.0
+# C29's lift (decision 464): a foot off the floor this many frames running, 0.044 s, not a single frame's unloading (a fixed share of
+# the measure, not a tuning value).
+$FootOffFrames = 4
 $started = Get-Date
 
 function Add-Vector($a, $b, $scale) { return @(($a[0] + $b[0] * $scale), ($a[1] + $b[1] * $scale), ($a[2] + $b[2] * $scale)) }
@@ -232,6 +235,20 @@ foreach ($trial in $trials) {
     # C29: the first foot that leaves the floor after the grip closed and the pull began.
     $lifts = @($flights | Where-Object { [double]$_.lift_t -ge $pullStartS } | ForEach-Object { [double]$_.lift_t - $pullStartS } | Sort-Object)
     $liftS = if ($lifts.Count -gt 0) { [Math]::Round($lifts[0], 3) } else { $null }
+    # C29 (decision 464): the first foot off the floor for FootOffFrames frames or more after the pull began, read from the run's
+    # series.csv (a foot that carries nothing): a short step the steps from outside do not count (under 0.1 s in the air) is a lift.
+    $footOffS = $null
+    $seriesPath = Join-Path $trial.dir 'series.csv'
+    if (Test-Path $seriesPath) {
+        $offRun = @(0, 0)
+        foreach ($row in (Import-Csv $seriesPath)) {
+            $rowT = [double]$row.t
+            if ($rowT -lt $pullStartS - 1e-6) { continue }
+            $offRun[0] = if ([double]$row.foot_left_n -le 0) { $offRun[0] + 1 } else { 0 }
+            $offRun[1] = if ([double]$row.foot_right_n -le 0) { $offRun[1] + 1 } else { 0 }
+            if ($offRun[0] -ge $FootOffFrames -or $offRun[1] -ge $FootOffFrames) { $footOffS = [Math]::Round($rowT - $pullStartS - ($FootOffFrames - 1) / 90.0, 3); break }
+        }
+    }
     $gripDid = 'held'
     if ([double]$hand.grabs -lt 1) { $gripDid = 'no grab' }
     elseif ([double]$hand.grab_overloads -gt 0) { $gripDid = 'torn' }
@@ -248,6 +265,7 @@ foreach ($trial in $trials) {
         steps               = $stepCount
         shuffles            = $shuffleCount
         step_lift_s         = $liftS
+        foot_off_s          = $footOffS
         # C28: the held body went 10 cm the hand's way this long before the chest went 5 cm (null where either never went that far).
         arm_lead_s          = $(if ($hand.grab_lead -and $null -ne $hand.grab_lead.arm_lead_s) { [Math]::Round([double]$hand.grab_lead.arm_lead_s, 3) } else { $null })
         com_margin_min_cm   = $run.control.balance.com_margin_min_cm
