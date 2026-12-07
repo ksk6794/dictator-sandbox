@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 456; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 457; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -873,6 +873,10 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - The look's last step, "then the iris and the lower lid's rim", of the order he took with "Приступай по порядку" (428): the iris was
   measured and left in the journal; no row says either was done or dropped.
 - F13, the hands of e2 and e5: put off, the owner's to place (336); the only part of the face's plan left.
+- The six rows of the scorecard outside their proposed limits, each a part of its own with a film of two halves (457): C41, the palm
+  that hangs over a struck head; C49, the get-up's first second (a roll onto the front in 0.3 s, a hand at 7 m/s); C43, the hands on
+  the struck place on the floor and the head's cover's elbows; C48, both hands before the trunk; C47, the lying head under a blow;
+  C29, the feet's lift when pulled along. Where the measure is wrong and not the body, the change of the measure is put to him.
 
 ## Questions: decisions that disagree, and decisions against the files
 
@@ -990,7 +994,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 457 rows (456 numbers; two rows carry the number 390): 268 in force, 144 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 458 rows (457 numbers; two rows carry the number 390): 269 in force, 144 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1451,6 +1455,7 @@ Of the register's 457 rows (456 numbers; two rows carry the number 390): 268 in 
 | 454 | 12-07 | face skin | in force | The upper lids' clean zone read again from today's lids (question 18) |
 | 455 | 12-07 | body, behaviour, lying, R4 | in force | The owner's answers to the night's page: 434 to 437, 439 to 441 and 446 to 449 on; 438 and 442 as they are; 450 turned back |
 | 456 | 12-07 | character, process | in force | The "fictional character" line of 22 November stays as it is beside the likeness to his photos |
+| 457 | 12-07 | criteria | in force | The six rows of the scorecard outside their limits taken into work, a part each |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
