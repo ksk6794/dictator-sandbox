@@ -84,6 +84,10 @@ struct FSandboxLimbTarget
 	 * bend's own axis signed against a fallback carried by the least rotation of the upper arm, which turns over near half a turn.
 	 */
 	bool bAnatomicHinge = false;
+	/** An arm whose twist beyond its range is held at the end it was held at in the frame before (balance.arm_twist_hold; ClampToLimits). */
+	bool bTwistHold = false;
+	/** 1: held at the end it was held at; 2: the arc beyond the range laid over the range (balance.arm_twist_hold). */
+	int32 TwistHoldWay = 0;
 	/** An arm's shoulder and elbow are held to these ranges after the placement (not used for a leg). */
 	FSandboxJointLimits RootLimits;
 	FSandboxJointLimits MiddleLimits;
@@ -145,6 +149,14 @@ private:
 		FQuat To[3] = { FQuat::Identity, FQuat::Identity, FQuat::Identity };
 	};
 	mutable TMap<int32, FBlendWay> BlendWays;
+	/** The end of its twist's range each placed arm's shoulder and elbow were held at in the frame before, by the arm's end bone (bTwistHold). */
+	struct FTwistSides
+	{
+		int64 Frame = -1;
+		double Root = 0.0;
+		double Middle = 0.0;
+	};
+	mutable TMap<int32, FTwistSides> TwistSides;
 	/** Counts the frames (PreUpdate), for whether what BlendWays holds is of the frame before. */
 	int64 FrameCount = 0;
 };
@@ -201,6 +213,9 @@ public:
 	 * hinge carried by the thigh, instead of the bend's own axis signed against the mesh's fallback (FSandboxLimbTarget::bAnatomicHinge).
 	 */
 	void SetLegAnatomicHinge(bool bOn) { bLegAnatomicHinge = bOn; }
+
+	/** Audit 10's T16 (balance.arm_twist_hold): every placed arm's twist beyond its range held at one end from frame to frame. */
+	void SetArmTwistHold(int32 Way) { ArmTwistHold = Way; }
 
 	/**
 	 * Places the end of a limb at a point (two-bone placement, for a leg), after the pose and its turns. The
@@ -304,6 +319,8 @@ private:
 	TSet<int32> AnatomicHinge;
 	/** Legs placed about the knee's anatomical axis (SetLegAnatomicHinge). */
 	bool bLegAnatomicHinge = false;
+	/** Arms whose twist beyond the range is held at one end (SetArmTwistHold). */
+	int32 ArmTwistHold = 0;
 	TMap<int32, TPair<FSandboxJointLimits, FSandboxJointLimits>> Ranges;
 
 	double BlendS = 0.0;

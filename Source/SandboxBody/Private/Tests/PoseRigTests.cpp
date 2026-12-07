@@ -88,6 +88,47 @@ bool FPoseRigClampTest::RunTest(const FString& Parameters)
 }
 
 /**
+ * Audit 10's T16 (balance.arm_twist_hold): a twist beyond its range is held at the end it was held at before, given TwistSide: an
+ * asked twist that passes the turn opposite the range's middle stays at that end, where without it the clamp goes over to the other.
+ * Inside the range the side is let go.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPoseRigClampTwistSideTest, "DictatorSandbox.Body.Pose.ClampTwistHoldsItsEnd",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPoseRigClampTwistSideTest::RunTest(const FString& Parameters)
+{
+	FSandboxJointLimits Limits;
+	Limits.bValid = true;
+	Limits.ParentFrame = FQuat(FVector(0.3, -1.0, 0.4).GetSafeNormal(), 0.5);
+	Limits.ChildFrame = FQuat(FVector(1.0, 0.2, -0.7).GetSafeNormal(), 1.1);
+	Limits.Swing1Deg = 60.0;
+	Limits.Swing2Deg = 60.0;
+	Limits.TwistDeg = 80.0;
+	const FQuat Parent = FQuat(FVector(-0.2, 0.5, 1.0).GetSafeNormal(), 0.9);
+	const auto ChildAt = [&](const FQuat& Relative) { return (Parent * Limits.ParentFrame * Relative * Limits.ChildFrame.Inverse()).GetNormalized(); };
+	const auto TwistOf = [&](const FQuat& Child)
+	{
+		FQuat Swing, Twist;
+		((Parent * Limits.ParentFrame).Inverse() * (Child * Limits.ChildFrame)).GetNormalized().ToSwingTwist(FVector::XAxisVector, Swing, Twist);
+		return FMath::RadiansToDegrees(Twist.GetTwistAngle(FVector::XAxisVector));
+	};
+	const double Deg = UE_DOUBLE_PI / 180.0;
+	const FQuat Before = ChildAt(FQuat(FVector::XAxisVector, 170.0 * Deg));
+	const FQuat After = ChildAt(FQuat(FVector::XAxisVector, -170.0 * Deg));
+	TestEqual(TEXT("without a side, 170 ends at 80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, Before, Limits)), 80.0, 1.0e-6);
+	TestEqual(TEXT("and -170 at -80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, After, Limits)), -80.0, 1.0e-6);
+	double Side = 0.0;
+	TestEqual(TEXT("with a side: 170 ends at 80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, Before, Limits, &Side)), 80.0, 1.0e-6);
+	TestEqual(TEXT("which it keeps"), Side, 1.0);
+	TestEqual(TEXT("then -170 stays at 80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, After, Limits, &Side)), 80.0, 1.0e-6);
+	const FQuat Inside = ChildAt(FQuat(FVector::XAxisVector, -30.0 * Deg));
+	const FQuat Same = FSandboxPoseRig::ClampToLimits(Parent, Inside, Limits, &Side);
+	TestTrue(TEXT("inside the range the rotation is given back exactly"), Same.X == Inside.X && Same.Y == Inside.Y && Same.Z == Inside.Z && Same.W == Inside.W);
+	TestEqual(TEXT("and the side let go"), Side, 0.0);
+	TestEqual(TEXT("after which -170 ends at -80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, After, Limits, &Side)), -80.0, 1.0e-6);
+	return true;
+}
+
+/**
  * A child bone is brought into its joint's range as the solver limits it: inside it the rotation comes back as given,
  * bit for bit; outside, each of the three angles ends at its own limit, a locked one at 0, and the others stay.
  */

@@ -135,6 +135,8 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 						Added.bJointBlend = true;
 					}
 					Added.bAnatomicHinge = Instance->AnatomicHinge.Contains(Limb.Target.EndMeshBoneIndex);
+					Added.bTwistHold = Instance->ArmTwistHold > 0;
+					Added.TwistHoldWay = Instance->ArmTwistHold;
 				}
 				else
 				{
@@ -407,13 +409,32 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 				// target's first frame and back as it is let go. (A joint-blended arm: the whole of the ranges on the whole solution,
 				// the weight's blend below keeping the pose's own where the weight is small.)
 				const double Hold = Limb.bJointBlend ? 1.0 : FMath::Clamp(Limb.Weight, 0.0, 1.0);
-				const FQuat RootClamped = FSandboxPoseRig::ClampToLimits(ComponentPose.GetComponentSpaceTransform(Above).GetRotation(), RootTransform.GetRotation(), Limb.RootLimits);
+				// Audit 10's T16 (balance.arm_twist_hold): the end each twist was held at in the frame before, if this arm was placed then.
+				FTwistSides* Sides = nullptr;
+				if (Limb.bTwistHold)
+				{
+					Sides = &TwistSides.FindOrAdd(Limb.EndMeshBoneIndex);
+					if (Limb.TwistHoldWay >= 2)
+					{
+						// The arc laid over the range: no memory needed (balance.arm_twist_hold 2).
+						Sides->Root = 2.0;
+						Sides->Middle = 2.0;
+					}
+					else if (Sides->Frame < FrameCount - 1)
+					{
+						Sides->Root = 0.0;
+						Sides->Middle = 0.0;
+					}
+					Sides->Frame = FrameCount;
+				}
+				const FQuat RootClamped = FSandboxPoseRig::ClampToLimits(ComponentPose.GetComponentSpaceTransform(Above).GetRotation(), RootTransform.GetRotation(), Limb.RootLimits,
+					Sides ? &Sides->Root : nullptr);
 				const FQuat RootHeld = FQuat::Slerp(RootTransform.GetRotation(), RootClamped, Hold).GetNormalized();
 				const FQuat RootFix = (RootHeld * RootTransform.GetRotation().Inverse()).GetNormalized();
 				Carry(RootFix, RootTransform.GetLocation(), MiddleTransform);
 				Carry(RootFix, RootTransform.GetLocation(), EndTransform);
 				RootTransform.SetRotation(RootHeld);
-				const FQuat MiddleClamped = FSandboxPoseRig::ClampToLimits(RootHeld, MiddleTransform.GetRotation(), Limb.MiddleLimits);
+				const FQuat MiddleClamped = FSandboxPoseRig::ClampToLimits(RootHeld, MiddleTransform.GetRotation(), Limb.MiddleLimits, Sides ? &Sides->Middle : nullptr);
 				const FQuat MiddleHeld = FQuat::Slerp(MiddleTransform.GetRotation(), MiddleClamped, Hold).GetNormalized();
 				const FQuat MiddleFix = (MiddleHeld * MiddleTransform.GetRotation().Inverse()).GetNormalized();
 				Carry(MiddleFix, MiddleTransform.GetLocation(), EndTransform);

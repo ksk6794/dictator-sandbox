@@ -251,7 +251,7 @@ FQuat FSandboxPoseRig::ClampToRange(const FQuat& ParentBone, const FQuat& ChildB
 	return ((Parent * NewRelative) * Limits.ChildFrame.Inverse()).GetNormalized();
 }
 
-FQuat FSandboxPoseRig::ClampToLimits(const FQuat& ParentBone, const FQuat& ChildBone, const FSandboxJointLimits& Limits)
+FQuat FSandboxPoseRig::ClampToLimits(const FQuat& ParentBone, const FQuat& ChildBone, const FSandboxJointLimits& Limits, double* TwistSide)
 {
 	if (!Limits.bValid)
 	{
@@ -267,10 +267,28 @@ FQuat FSandboxPoseRig::ClampToLimits(const FQuat& ParentBone, const FQuat& Child
 	bool bClamped = false;
 	double TwistRad = Twist.GetTwistAngle(FVector::XAxisVector);
 	const double TwistMax = FMath::DegreesToRadians(Limits.TwistDeg);
-	if (!Limits.bTwistFree && FMath::Abs(TwistRad) > TwistMax)
+	if (!Limits.bTwistFree && FMath::Abs(TwistRad) > TwistMax && TwistSide && *TwistSide >= 2.0)
 	{
-		TwistRad = FMath::Sign(TwistRad) * TwistMax;
+		// The arc beyond the range laid over the range, end to end and backward, so that the held twist goes on as the asked one does:
+		// just past an end it is held near that end, and at the turn opposite the range's middle it is the middle (TwistSide 2).
+		const double Beyond = TwistRad > 0.0 ? TwistRad - TwistMax : TwistRad + UE_DOUBLE_TWO_PI - TwistMax;
+		const double Arc = UE_DOUBLE_TWO_PI - 2.0 * TwistMax;
+		TwistRad = Arc > UE_SMALL_NUMBER ? TwistMax - Beyond * (2.0 * TwistMax) / Arc : 0.0;
 		bClamped = true;
+	}
+	else if (!Limits.bTwistFree && FMath::Abs(TwistRad) > TwistMax)
+	{
+		const double Side = TwistSide && *TwistSide != 0.0 ? FMath::Sign(*TwistSide) : FMath::Sign(TwistRad);
+		TwistRad = Side * TwistMax;
+		bClamped = true;
+		if (TwistSide)
+		{
+			*TwistSide = Side;
+		}
+	}
+	else if (TwistSide && *TwistSide < 2.0)
+	{
+		*TwistSide = 0.0;
 	}
 
 	// The swing as a rotation vector: its Z part is swing1, its Y part swing2.

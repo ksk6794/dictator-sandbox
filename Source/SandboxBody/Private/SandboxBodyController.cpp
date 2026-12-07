@@ -586,6 +586,8 @@ void USandboxBodyController::ApplyPose()
 		// A mesh without the sandbox animation instance holds its reference pose; that is all it can do.
 		return;
 	}
+	// Audit 10's T16 (balance.arm_twist_hold): a placed arm's twist beyond its range held at one end (0: as before, bit for bit).
+	Animation->SetArmTwistHold(FMath::RoundToInt32(Tuning.Balance.ArmTwistHold));
 	// Upright the body holds its stance. Going down, and lying, it holds the pose of its fall, unless the fall does
 	// not happen because something holds the body up (UpdateHeld): then it hangs, in its stance's pose again and
 	// with the falling body's soft muscles.
@@ -1867,7 +1869,13 @@ void USandboxBodyController::UpdatePoseTurns()
 		{
 			BreathDepth = Life.Breath;
 		}
-		const double Depth = BreathDepth * FMath::SmoothStep(0.0, 1.0, BreathWeight) * 0.5 * (1.0 - FMath::Cos(BreathPhase));
+		// Audit 10 (behaviour.breath_effort_depth): deeper after the fall as well as faster, settling as the rate does; kept as it was while
+		// the breath goes, so that its depth does not step.
+		if (bBreathes)
+		{
+			BreathEffortDepthNow = Life.BreathEffortDepth * Settled;
+		}
+		const double Depth = BreathDepth * (1.0 + BreathEffortDepthNow) * FMath::SmoothStep(0.0, 1.0, BreathWeight) * 0.5 * (1.0 - FMath::Cos(BreathPhase));
 		// L1, the breath of a body on its chest (behaviour.breath_front): how much of the breath is the front's pose follows how far the
 		// trunk's front looks at the floor, and follows it slowly: a body rolled over while it breathes changes its breath over
 		// breath_front_turn_s. A breath that is only coming in takes the share the body lies by at once (nothing of it shows yet), and a

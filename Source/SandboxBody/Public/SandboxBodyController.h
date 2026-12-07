@@ -1340,6 +1340,8 @@ private:
 	double BreathPhase = 0.0;
 	double BreathLastS = -1.0;
 	double BreathDepth = 0.0;
+	/** What behaviour.breath_effort_depth adds to the breath's depth now: its share of the fall's effort, kept as the breath goes. */
+	double BreathEffortDepthNow = 0.0;
 	/**
 	 * Audit 10 (life.stir): the stir at its last rise and when that was; what of the contact felt now it has counted; how much of the
 	 * stir an upright body shows now (0 to 1, eased), where in its breath that body is (radians); when the next glance back at the

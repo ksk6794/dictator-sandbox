@@ -981,6 +981,12 @@ struct FSandboxBalanceTuning
 	 * that a stance leg whose pose bends the knee to the side does not turn its thigh's target over from frame to frame. 0: as before.
 	 */
 	double LegAnatomicHinge = 0.0;
+	/**
+	 * Audit 10's T16: 1 holds a placed arm's shoulder or elbow whose twist is asked beyond its range at the end of the range it was held
+	 * at in the frame before, where the nearer end changes over as the asked twist passes the turn opposite the range's middle (an upper
+	 * arm's target turned 160 degrees in one frame under a palm on the head). 0: the nearer end, as before.
+	 */
+	double ArmTwistHold = 0.0;
 	/** After a stagger the anchors of pelvis, chest and head glide over the new support in this long, whatever room it leaves (0: as every glide). s. */
 	double SettleFollowS = 0.0;
 	/**
@@ -1913,6 +1919,11 @@ struct FSandboxBehaviourTuning
 	double BreathRestPerMin = 0.0;
 	double BreathEffortPerMin = 0.0;
 	double BreathSettleS = 0.0;
+	/**
+	 * Audit 10 (the reader of a knocked-down body: "the breath is the quiet one of a standing body, not the heavy one after a blow"): the
+	 * share the breath is deeper by just after the fall, settling with the rate (breath_settle_s). 0: as deep as ever.
+	 */
+	double BreathEffortDepth = 0.0;
 	double BreathInS = 0.0;
 	/** How long the body has lain before its breath comes in, s (0: at once). */
 	double BreathAfterS = 0.0;

@@ -17974,3 +17974,39 @@ falling, spinning body sweeps past the shoulder. Filmed along the wall at 0.011 
 is not seen, and the arm that is seen swings out as an arm does; the command jump it makes is 272 N*m, within C25's 439. Left: a target's
 step a viewer does not see and that no limit bounds; a slew limit on a placed arm's target would touch every placement (the palm, the guard,
 the catch, the held and offered arms), each to be measured as decision 389's were.
+
+## A deeper breath after the fall and an arm's twist held without a turn over, built at 0 (decisions 447 and 446; 7 December 2026, 04:15 to 04:50)
+
+**The breath (447).** Audit 10's reader of `breath_lying`: the chest's edge moves half a centimetre, "the quiet breath of a standing body".
+`behaviour.breath_effort_depth` makes the lying body's breath deeper by its share just after it lies, settling as the rate does. The bodies'
+mean turning speed at rest (`series.csv`'s `rms_angular_speed_rads`, the files, 1 and 2): on the back 0.088, 0.094, 0.104 rad/s at 7 to 10 s
+and 0.044, 0.053, 0.059 at 10 to 14 s; on the front 0.048, 0.113, 0.110 and 0.050, 0.102, 0.111. The centre of mass hardly moves either way
+(0.35 cm from peak to peak on the back). Filmed close on the chest, today beside 2 (`Tools\film-pair.ps1 -Name breath_lying -Camera
+"130,-180,35;-2,-185,15;40" -TuneB "behaviour.breath_effort_depth=2" -Tag d446_breath`): the chest's pictures change from one to the next
+by 10.7, 5.7 and 3.8 of 255 in the mean at 6 to 8, 8 to 10 and 10 to 12 s where today's do by 8.6, 4.4 and 2.3. The suite with it: at 2,
+`breath_front_hit` and `palm_cover_head_lying` fail their largest step of a target (144 and 102 degrees, an upper arm); at 1,
+`command_hit_interrupted` (160).
+
+**The turn over (446).** Logged frame by frame (a log line in the runner's measure and one in the placement, built for the reading and
+taken out): at 7.94 s of `command_hit_interrupted` with the breath at 1 the right upper arm's target keeps its pitch and yaw and turns its
+roll from -43 to 117 degrees, the arm's palm on the head over the cover; the pole's direction lies well off the line to the hand (0.54 to
+0.60 of its length across it), so the elbow's plane is not the cause. The upper arm's twist range is 80 degrees either way
+(`Specs/physics/npc_body.json`): the placement asks a twist beyond it, and the clamp holds it at the nearer end, which changes over where the
+asked twist passes 180. `balance.arm_twist_hold` 1 (the end held from the frame before) and 2 (the arc beyond the range laid over the range,
+no step), each through the whole suite:
+
+| Set | Passed | Largest step of a target, degrees | Scenarios moved |
+| --- | --- | --- | --- |
+| the files | 374 | 106.1 `fall_wall_side_braces` (a catch) | 0 |
+| hold 1 | 374 | 106.1 | 3 (`getup_drag_wrists_crouch`, `getup_hit_strong`, `getup_pressed_two_hands`; no step larger) |
+| breath 1 | 373 | 160.2 `command_hit_interrupted` | |
+| breath 1, hold 1 | 373 | 159.9 `breath_front_hit` (83.9 without the hold) | |
+| breath 2 | 372 | 144.4 `breath_front_hit` | |
+| breath 2, hold 1 | 372 | 159.1 `breath_front_hit` | |
+| hold 2 | 372 | 109.2 `fall_wall_side_braces` | |
+| breath 1, hold 2 | 372 | 109.2 | |
+| breath 2, hold 2 | 372 | 109.2 | |
+
+The two that fail with the second way at every breath: `fall_wall_side_braces` falls (the brace on its edge, as with decision 440's
+relaxed arms) and `getup_laid_beside_table_front`'s first start is 15.3 cm off for its 15 (13.9 today). C25's largest command jump stays
+395 N*m in every set. Both left at 0; 2 is the way to switch on before the deeper breath, once those two edges are looked at.

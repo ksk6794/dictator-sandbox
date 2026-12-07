@@ -315,6 +315,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.breath_rest_per_min")), Tuning.Behaviour.BreathRestPerMin);
 		Visitor(FString(TEXT("behaviour.breath_effort_per_min")), Tuning.Behaviour.BreathEffortPerMin);
 		Visitor(FString(TEXT("behaviour.breath_settle_s")), Tuning.Behaviour.BreathSettleS);
+		Visitor(FString(TEXT("behaviour.breath_effort_depth")), Tuning.Behaviour.BreathEffortDepth);
 		Visitor(FString(TEXT("behaviour.breath_in_s")), Tuning.Behaviour.BreathInS);
 		Visitor(FString(TEXT("behaviour.breath_after_s")), Tuning.Behaviour.BreathAfterS);
 		Visitor(FString(TEXT("behaviour.breath_front")), Tuning.Behaviour.BreathFront);
@@ -746,6 +747,7 @@ namespace
 		Visitor(FString(TEXT("balance.led_step_cm")), Tuning.Balance.LedStepCm);
 		Visitor(FString(TEXT("balance.led_lean_share")), Tuning.Balance.LedLeanShare);
 		Visitor(FString(TEXT("balance.leg_anatomic_hinge")), Tuning.Balance.LegAnatomicHinge);
+		Visitor(FString(TEXT("balance.arm_twist_hold")), Tuning.Balance.ArmTwistHold);
 		Visitor(FString(TEXT("balance.settle_follow_s")), Tuning.Balance.SettleFollowS);
 		Visitor(FString(TEXT("balance.chosen_step_hold_back_s")), Tuning.Balance.ChosenStepHoldBackS);
 		Visitor(FString(TEXT("balance.chosen_step_push")), Tuning.Balance.ChosenStepPush);
@@ -1408,6 +1410,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.BreathRestPerMin, 60.0, TEXT("behaviour"), TEXT("breath_rest_per_min"), OutError) ||
 		!CheckRange(Behaviour.BreathEffortPerMin, 90.0, TEXT("behaviour"), TEXT("breath_effort_per_min"), OutError) ||
 		!CheckRange(Behaviour.BreathSettleS, 600.0, TEXT("behaviour"), TEXT("breath_settle_s"), OutError) ||
+		!CheckRange(Behaviour.BreathEffortDepth, 5.0, TEXT("behaviour"), TEXT("breath_effort_depth"), OutError) ||
 		!CheckRange(Behaviour.BreathInS, 10.0, TEXT("behaviour"), TEXT("breath_in_s"), OutError) ||
 		!CheckRange(Behaviour.BreathAfterS, 60.0, TEXT("behaviour"), TEXT("breath_after_s"), OutError) ||
 		!CheckRange(Behaviour.BreathFront, 1.0, TEXT("behaviour"), TEXT("breath_front"), OutError) ||
@@ -2325,6 +2328,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.LedStepCm, 100.0, TEXT("balance"), TEXT("led_step_cm"), OutError) ||
 		!CheckRange(Balance.LedLeanShare, 1.0, TEXT("balance"), TEXT("led_lean_share"), OutError) ||
 		!CheckRange(Balance.LegAnatomicHinge, 1.0, TEXT("balance"), TEXT("leg_anatomic_hinge"), OutError) ||
+		!CheckRange(Balance.ArmTwistHold, 2.0, TEXT("balance"), TEXT("arm_twist_hold"), OutError) ||
 		!CheckRange(Balance.SettleFollowS, 5.0, TEXT("balance"), TEXT("settle_follow_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepHoldBackS, 3.0, TEXT("balance"), TEXT("chosen_step_hold_back_s"), OutError) ||
 		!CheckRange(Balance.ChosenStepPush, 1.0, TEXT("balance"), TEXT("chosen_step_push"), OutError) ||

@@ -95,7 +95,13 @@ public:
 	 * joint's range, and is kept out of the corners of it. (It was written when the solver was believed to limit by
 	 * the ellipse, and left as it is: the feet it is used for step and stand as they were tuned with it.)
 	 */
-	static FQuat ClampToLimits(const FQuat& ParentBone, const FQuat& ChildBone, const FSandboxJointLimits& Limits);
+	/*
+	 * TwistSide, when given, holds which end of the twist's range a twist beyond it was held at (-1 or 1; 0 inside the range): a twist
+	 * beyond the range is held at that end again rather than at the nearer one, which changes over as the twist passes the turn opposite
+	 * the range's middle (an upper arm's target turned by twice its half-range, 160 degrees, in one frame: audit 10's T16). Without it,
+	 * or with 0, the nearer end, as before.
+	 */
+	static FQuat ClampToLimits(const FQuat& ParentBone, const FQuat& ChildBone, const FSandboxJointLimits& Limits, double* TwistSide = nullptr);
 
 	/**
 	 * A child bone's rotation (component space) brought into its joint's range as the solver limits it
