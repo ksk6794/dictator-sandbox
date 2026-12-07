@@ -17938,3 +17938,16 @@ the stagger 3.01 to 4.97 s, four steps along the wall (45, 50, 58 and 52 cm, the
 at 3.9 to 4.2 s, and from 4.8 s on it stands upright against the wall, the feet under it and both arms hanging. No toe stance, no leg held
 out and no arm thrown out at the end. What the owner called crooked is gone from the stand; the steps along the wall are the steps at
 200 N*s (question 6's bound is at 80).
+
+## The limbo crouch under a press on the chest, read again (audit 10's T13; 7 December 2026, 03:57 to 04:03)
+
+Audit 10's reader of `effector_hold_chest` before the night's fixes: pressed by a fist on the chest, "the trunk bent backward over the heels
+while the feet stay, then both knees bent at once, the head 8 cm lower, chin up: a limbo crouch"; the report left it open after three tries.
+Read again on today's body, filmed from the side (`Tools\film.ps1 -Camera "340,0,100;0,0,90;55"`) with the hand's own record
+(`hands.csv`): the fist arrives at 3.3 s as a jab of 7.6 N*s (a flinch) and the chest gives 8 cm, after which the fist sits at its target
+with no contact at all from 3.5 to 3.8 s: the "statue with a fist in the chest" is a body the fist does not touch. The body's stance brings
+it back into the fist, the force grows from 20 N at 3.9 s to 140 N at 4.7 s, and at 4.84 s it steps back with the left foot (29.5 cm),
+stands at 5.41 s with the trunk upright and the knees a little bent, lays its right palm on the place 1.0 s after the force passed 40 N
+(`life.hold_hand_delay_s` 0.6 and the palm's way), bows its head to the fist and follows it as it leaves at 6.3 s. No trunk bent back over
+the heels, no crouch on both knees. Left: the scenario's fist is a jab followed by a press the body walks into, not a press that grows,
+which is the test the audit's human figure ("leans into it at once") is about; no scenario has that.
