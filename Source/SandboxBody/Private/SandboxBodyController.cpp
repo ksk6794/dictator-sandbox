@@ -2012,8 +2012,11 @@ void USandboxBodyController::UpdatePoseTurns()
 		}
 	}
 	// Decision 435 (life.cover_peek): over a peek the head's cover gives up its bow of the neck, so that the look toward the player
-	// (behaviour.watch_lying, let past the gaze's bounds) starts from a head that is not bowed: added on top, its own angle back.
-	if (CoverPeekShare > 0.0 && bProtectPose && ProtectPosePlace == ECoverPlace::Head)
+	// (let past the gaze's bounds, StepGazeToward) starts from a head that is not bowed: added on top, its own angle back. By the
+	// peek's share alone: a peek begins only under the head's cover, and the share fades over cover_peek_in_s whatever ends it (gated
+	// on the cover's pose as well, the turn was gone in a frame when a step back of the player or a command took the pose away while
+	// its base pose blended out over protect_blend_s: the neck's target 40 degrees down at once; the review of 7 December).
+	if (CoverPeekShare > 0.0)
 	{
 		FSandboxPose Unbow;
 		for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
@@ -10114,7 +10117,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			{
 				const FSandboxBodyHold* Held = Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
 				const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-				const double PastCm = Held && PelvisBody ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
+				const double PastCm = Held && PelvisBody && PelvisBody->IsValidBodyInstance() ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
 				if (PastCm > Limits.PullWalkTurnStopPastCm)
 				{
 					const int32 Swinging = ClipSwingingFoot();
@@ -10178,7 +10181,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			// of the held point along the way, or ahead of it (on the force alone a body a stride behind the hand was taken for one that
 			// had passed it, and its lead dropped mid-walk).
 			const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-			const double AheadCm = PelvisBody ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
+			const double AheadCm = PelvisBody && PelvisBody->IsValidBodyInstance() ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
 			const bool bPassed = !PullWalk.bTurned || AheadCm > -Limits.PullWalkTurnPassedCm;
 			const bool bBack = AlongN <= -Limits.PullWalkFromN && bPassed;
 			// A hand that has turned: the held point goes another way at a walk's pace. (The pull's own direction says nothing of a turn: a
@@ -15855,7 +15858,14 @@ void USandboxBodyController::CarryHoldReleases()
 
 void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& PointCm)
 {
-	StepGazeToward(DeltaTime, PointCm, Tuning.Perception.GazeMaxYawDeg, Tuning.Perception.GazeMaxPitchDeg);
+	// Decision 435 (life.cover_peek): a covered body's peek is its look let past the gaze's bounds, toward where the player is: a turn
+	// of the neck when he stands beside a body on its back, a lift of the head when he stands before one sitting bowed. Here and not in
+	// behaviour.watch_lying's look alone, so that a perceiving gaze (a session with -Perception) is let past them as well. (A written
+	// pose for the player at the side, the neck turned 40 degrees, turned a sitting body's bowed head sideways.)
+	const double Peek = FMath::SmoothStep(0.0, 1.0, CoverPeekShare);
+	const FSandboxPerceptionTuning& Look = Tuning.Perception;
+	StepGazeToward(DeltaTime, PointCm, FMath::Lerp(Look.GazeMaxYawDeg, FMath::Max(Tuning.Life.CoverPeekYawDeg, Look.GazeMaxYawDeg), Peek),
+		FMath::Lerp(Look.GazeMaxPitchDeg, FMath::Max(Tuning.Life.CoverPeekPitchDeg, Look.GazeMaxPitchDeg), Peek));
 }
 
 void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& PointCm, double MaxYawDeg, double MaxPitchDeg)
@@ -16493,12 +16503,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		FVector ViewerCm;
 		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
 		{
-			// Decision 435 (life.cover_peek): a covered body's peek is this look let past the gaze's bounds, toward where the player is:
-			// a turn of the neck when he stands beside a body on its back, a lift of the head when he stands before one sitting bowed.
-			// (A written pose for the player at the side, the neck turned 40 degrees, turned a sitting body's bowed head sideways.)
-			const double Peek = FMath::SmoothStep(0.0, 1.0, CoverPeekShare);
-			StepGazeToward(DeltaTime, ViewerCm, FMath::Lerp(Tuning.Perception.GazeMaxYawDeg, FMath::Max(Tuning.Life.CoverPeekYawDeg, Tuning.Perception.GazeMaxYawDeg), Peek),
-				FMath::Lerp(Tuning.Perception.GazeMaxPitchDeg, FMath::Max(Tuning.Life.CoverPeekPitchDeg, Tuning.Perception.GazeMaxPitchDeg), Peek));
+			StepGazeToward(DeltaTime, ViewerCm);
 			bWatching = true;
 			BehaviourView.WatchTurnMaxDeg = FMath::Max(BehaviourView.WatchTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
 		}

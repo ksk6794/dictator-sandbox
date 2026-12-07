@@ -17746,3 +17746,15 @@ of 373 pass. Four `measure_*` read the arms' own values (`measure_arm_held_out`,
 the other foot), `strike_punch_belly_steps` 11 steps for 6 (today 5; from the third step on the feet go round each other),
 `legs_kick_ankle_back_gathers` and `stagger_rest_off_support` 0.23 and 0.08 cm over their stance limits, `pull_walk_slow` drops its lead
 once and `pull_walk_turn_tug` has no held stop. Not switched on.
+
+**The night's code read by someone who did not write it** (7 December, 02:00; the diff of decisions 434 to 437, `git diff ad42d76^ 53cf91e
+-- Source Config/Tuning`). No path by which `balance.pull_walk_turn` or `life.cover_peek` at 0 changes a run; the new chance's stream is
+appended; the turned walk's fade cannot carry to a later clip. Put right: (1) the peek's turn that gives up the cover's bow of the neck was
+gated on the head cover's pose as well as on the peek's share, so a step back of the player, a command or a hit's cover that took the pose
+away in the middle of a peek took the turn away in one frame while the base pose blended out over `behaviour.protect_blend_s`: the neck's
+target 40 degrees down at once; it now goes by the peek's share alone, which fades over `life.cover_peek_in_s` whatever ends the peek;
+(2) the peek's wider bounds were given to `behaviour.watch_lying`'s look only, which a perceiving gaze (a session with `-Perception`)
+replaces: they are now the gaze's own while a peek is on, so the head that the bow has let up also turns to the player there; (3) two reads
+of the pelvis in the turned walk check that its body is valid, as their neighbours do. The suite 374 of 374 with the hashes of
+`r4_peek_aimed`, every one; 76 unit tests. A run where the player walks away 0.6 s into the first peek (`life_cover_peek` with the viewer's
+path cut, the cover let go at 4.07 s): the largest step of a target is the neck's 31.9 degrees at the get-up's start, 6.18 s.
