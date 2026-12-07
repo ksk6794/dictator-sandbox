@@ -17772,3 +17772,29 @@ during the fall from a crouch, and a thigh out of reach is held nearer the hip, 
 of 14 where it went on in 9, at 6.0 s 0.55 s after the cover began where it never did, but the scenario's limits hold at the same 5:
 the palm laid near the hip is more than 10 cm from the thigh's middle, and the head's speed is the fall's. What would answer it is the
 fall from the knees itself (the side it props on, the head held up), not the palm. Taken back; nothing in the files changed.
+
+## The relaxed arms and neck held while the body reacts (`tone.relaxed_calm_only`, decision 440; 7 December 2026, 02:10 to 02:45)
+
+Under the owner's delegation of 6 December, 23:40. Decision 232 took a person's relaxed arms and neck on films "as one step with the
+twelve scenarios it flips put right". With its set on today's body (decision 220's `-Tune`; `Saved\Suites\relaxed_d437`) the suite is
+364 of 374. One piece at a time (`Saved\Sweeps\relax2`, `relax4`): the neck alone moves `legs_kick_ankle_back_gathers`' last stance
+(2.72 cm for 1) and stops `pull_walk_turn_tug`'s held stop; the arms move the wall and the slow pull; `strike_punch_belly_steps` takes 9
+steps for 6 only with all three (neck, arms and the brace on a hit, `tone.brace_from_ns` 10): without the brace 6, with the neck or the
+arms at ready 5 (the set braces for a second after the punch and relaxes again in the middle of the recovery's steps).
+
+**Built:** `tone.relaxed_calm_only` (0 in the files; `Config/Tuning/README.md`). Tried on the way (`relax1`, `relax3`, `relax5`): the arms
+ready while a hand of the body's own is placed or an arm is held from outside put right the wall and the slow pull; the neck ready while the
+body steps, staggers or is led put right the turned walk and the stagger's stance; the arms too, and both in a flinch, put right the belly's
+steps and the kick's stance. Taken: both groups ready while it flinches, staggers, steps or is led; the arms also while a hand of its own is
+placed; an arm held from outside left relaxed (the yanked arm decision 232 took; with it held ready the wall stood, without it it falls).
+
+**The suite with the set and the rule** (`Saved\Suites\relaxed_calm`): 369 of 374. Left: `measure_arm_held_out` (8.87 N*m for 8.9 to
+10.9), `measure_fast_target` and `measure_jumps` (the command's steps halved, the arms' stiffness halved: 1.63 and 9.85 N*m for 3.2 and
+19.5), `pose_lean` (the mean pose error over 2 degrees with arms that hang): each measures the muscles' arithmetic or a held pose and would
+ask for its own tone; and `fall_wall_side_braces`, 200 N*s into the chest beside a wall, which falls. Its edge: the blow moved over 160 to
+240 N*s, at 3.0 and 3.3 s (`Saved\Sweeps\wall1`): today it holds to 200 N*s at both moments (8 falls of 18), with the set and the rule to
+190 and to 200 at the later moment (9 of 18). The scenario is the edge itself (its pelvis tilts 29.6 degrees today for the fall's 30).
+
+**Checks at 0:** the suite 374 of 374 with the hashes of `r4_peek_aimed`; 76 unit tests. **Films** (today beside the set with the rule):
+`Saved\Films\d440_chest30` (`legs_chest_30_steps`, decision 232's film 4) and `d440_yank` (`grab_yank_arm_fast`, its film 3). As decision
+220 found, the halves are hard to tell apart; the relaxed arms hang a little lower, the yank and the push end the same.

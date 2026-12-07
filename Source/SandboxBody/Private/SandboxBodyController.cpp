@@ -13375,6 +13375,10 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		bRelaxedJoints = bRelaxedJoints || Tone.RelaxedJointStiffness[Kind] != 1.0 || Tone.RelaxedJointDamping[Kind] != 1.0 ||
 			Tone.RelaxedJointMaxTorque[Kind] != 1.0;
 	}
+	// Decision 440 (tone.relaxed_calm_only): a body that reacts holds its head and arms; an arm that does something is not relaxed.
+	const bool bReacting = Tone.RelaxedCalmOnly > 0.5 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger || IsStepping() || IsClipLed());
+	// (Not an arm held from outside: the yanked arm that leads the chest is the relaxed arm the owner took, decision 232.)
+	const bool bArmsUsed = Tone.RelaxedCalmOnly > 0.5 && (!IsHandFree(0) || !IsHandFree(1));
 	for (int32 Group = 0; Group < 5; ++Group)
 	{
 		// A level asked for from outside, or the standing level of the group. (The states' own strengths are the states'.)
@@ -13382,8 +13386,10 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		const bool bBraced = bUprightState && ((BraceFromS >= 0.0 && ElapsedS >= BraceFromS && ElapsedS < BraceUntilS) ||
 			(AnticipateFromS >= 0.0 && ElapsedS < AnticipateUntilS));
 		// R4, step 2 (tone.upright_only): the standing level is the upright body's; falling, lying and getting up every group is ready.
+		const int32 OwnLevel = FMath::Clamp(FMath::RoundToInt32(Tone.Standing[Group]), 0, SandboxToneCount - 1);
 		const int32 StandingLevel = Tone.UprightOnly > 0.5 && !IsUpright() ? static_cast<int32>(ESandboxTone::Ready) :
-			FMath::Clamp(FMath::RoundToInt32(Tone.Standing[Group]), 0, SandboxToneCount - 1);
+			((bReacting || bArmsUsed) && Group == static_cast<int32>(ESandboxMuscleGroup::Arms)) || (bReacting && Group == static_cast<int32>(ESandboxMuscleGroup::Neck)) ?
+			FMath::Max(static_cast<int32>(ESandboxTone::Ready), OwnLevel) : OwnLevel;
 		const int32 Level = AskedTone >= 0 ? AskedTone : bBraced ? static_cast<int32>(ESandboxTone::Braced) : StandingLevel;
 		double GoalStiffness = Tone.Stiffness[Level][Group];
 		double GoalDampingNow = Tone.Damping[Level][Group];

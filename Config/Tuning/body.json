@@ -455,6 +455,7 @@
     "brace_delay_s": 0.08,
     "brace_hold_s": 1.0,
     "upright_only": 0,
+    "relaxed_calm_only": 0,
     "relaxed_joints": {
       "spine_02": { "stiffness": 1, "damping": 1, "max_torque": 1 },
       "spine_04": { "stiffness": 1, "damping": 1, "max_torque": 1 },

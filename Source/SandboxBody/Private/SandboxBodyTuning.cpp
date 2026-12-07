@@ -79,6 +79,7 @@ namespace
 			Visitor(FString(TEXT("tone.brace_delay_s")), Tuning.Tone.BraceDelayS);
 			Visitor(FString(TEXT("tone.brace_hold_s")), Tuning.Tone.BraceHoldS);
 			Visitor(FString(TEXT("tone.upright_only")), Tuning.Tone.UprightOnly);
+			Visitor(FString(TEXT("tone.relaxed_calm_only")), Tuning.Tone.RelaxedCalmOnly);
 			Visitor(FString(TEXT("tone.fall_s")), Tuning.Tone.FallS);
 			for (int32 Kind = 0; Kind < SandboxJointKindCount; ++Kind)
 			{
@@ -1291,7 +1292,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	}
 	if (!CheckRange(Tone.RiseS, 10.0, TEXT("tone"), TEXT("rise_s"), OutError) || !CheckRange(Tone.FallS, 10.0, TEXT("tone"), TEXT("fall_s"), OutError) ||
 		!CheckRange(Tone.BraceFromNs, 1000.0, TEXT("tone"), TEXT("brace_from_ns"), OutError) || !CheckRange(Tone.BraceDelayS, 2.0, TEXT("tone"), TEXT("brace_delay_s"), OutError) ||
-		!CheckRange(Tone.BraceHoldS, 30.0, TEXT("tone"), TEXT("brace_hold_s"), OutError) || !CheckRange(Tone.UprightOnly, 1.0, TEXT("tone"), TEXT("upright_only"), OutError))
+		!CheckRange(Tone.BraceHoldS, 30.0, TEXT("tone"), TEXT("brace_hold_s"), OutError) || !CheckRange(Tone.UprightOnly, 1.0, TEXT("tone"), TEXT("upright_only"), OutError) ||
+		!CheckRange(Tone.RelaxedCalmOnly, 1.0, TEXT("tone"), TEXT("relaxed_calm_only"), OutError))
 	{
 		return false;
 	}

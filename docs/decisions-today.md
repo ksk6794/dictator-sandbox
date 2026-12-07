@@ -309,7 +309,7 @@ before it.
 
 **Built and waiting at 0**
 
-- A person's relaxed arms and neck are built and at 0, their look taken on film; they go on as one step with the twelve scenarios they flip put right. By: `tone.upright_only` 0, `tone.brace_from_ns` 0, `tone.relaxed.neck.stiffness` 1, `tone.relaxed.arms.stiffness` 1. Decisions: 243, 237, 232, 220.
+- A person's relaxed arms and neck are built and at 0, their look taken on film; they go on as one step with the twelve scenarios they flip put right. Held while the body reacts or a hand of its own is placed, they flip 5 where they flipped 10, built at 0 and waiting for the owner (440). By: `tone.upright_only` 0, `tone.brace_from_ns` 0, `tone.relaxed.neck.stiffness` 1, `tone.relaxed.arms.stiffness` 1, `tone.relaxed_calm_only` 0. Decisions: 440, 243, 237, 232, 220.
 - The walk after a pull to the side turned to the hand is built and at 0, waiting for the owner's look at Saved/Films/d434_left and d434_hold: the body walks after the hand facing forward and brakes behind a hand that stops by its recorded stop. By: `balance.pull_walk_turn` 0, `balance.pull_walk_turn_stop` 1, `balance.pull_walk_turn_stop_past_cm` 10, `balance.pull_walk_turn_fade_s` 0.5 (its clip, let go, fades over 0.5 s, so that no knee bends the other way). Decisions: 434, 436, 432.
 
 ### 6. Behaviour and perception
@@ -861,7 +861,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 **Decided, and the work not done**
 
 - The relaxed arms and neck: taken on films (220, 232), at 0 until the twelve scenarios they flip are put right; put behind the steps
-  from recorded motion (243) and not taken up since.
+  from recorded motion (243); taken up on 7 December: held while the body reacts they flip 5 of 10, the brace at the wall on its edge (440).
 - The cover of a struck thigh from the knees, on its limit's edge (388, 390b): measured over the rise on 7 December, the limits hold at
   5 moments of 14; what fails is the fall from the knees itself (the covering hand lands and carries, the head comes down at 2 to 2.6
   m/s), and a palm laid during that fall was tried and taken back (`docs/testing.md`, "The cover of a struck thigh from the knees, tried and left").
@@ -1427,6 +1427,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 437 | 12-07 | behaviour | built at 0 | The cover's peek aimed at the player; the body at the chair looks at who pushed it |
 | 438 | 12-07 | fall | one-off | The knockdown filmed with the step that fails and without, for question 7 |
 | 439 | 12-07 | fall | one-off | The shove's elbows filmed at two reaches of the catch, for decision 179's remark |
+| 440 | 12-07 | body | built at 0 | The relaxed arms and neck held while the body reacts (tone.relaxed_calm_only) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

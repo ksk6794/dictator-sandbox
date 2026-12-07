@@ -1456,6 +1456,13 @@ struct FSandboxToneTuning
 	 */
 	double UprightOnly = 0.0;
 	/**
+	 * Decision 440: the relaxed neck and arms (decision 232) are a calm body's only. 1: while the body flinches, staggers, steps or
+	 * is led through a recorded walk, the neck's and the arms' groups stand at ready, their relaxed joints too, and while a hand is
+	 * placed by the body (a palm on a wall, on itself or on the floor, a hand offered or holding) the arms' group does. (Relaxed through a blow's recovery, the head swung over the steps, decision 234, a punch into the belly took
+	 * 9 steps for 6, and a palm braced on a wall gave way.) 0: the groups at their standing levels whatever the body does, as before.
+	 */
+	double RelaxedCalmOnly = 0.0;
+	/**
 	 * R4, the arms and the neck (window 8): a person's relaxed joint. While the body is upright and the joint's group stands at
 	 * the relaxed or the limp level, factors on the joint's stiffness, damping and cap, by joint kind (SandboxJointKinds), eased
 	 * in and out with the tone's own times; braced, asked for another level, falling, lying or getting up the joint is as its
