@@ -15384,14 +15384,61 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 			continue;
 		}
 		// Nothing of the turn is left on the limb as it is let go (a limb let go keeps its aim: USandboxAnimInstance::SetLimbTarget).
-		if (USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance()))
+		USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+		static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
+		const int32 End = Animation ? Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]) : INDEX_NONE;
+		if (End != INDEX_NONE && Hold.LowerS < 0.0)
 		{
-			static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]);
-			if (End != INDEX_NONE)
+			Animation->SetLimbEndAim(End, Hold.AlongWorld, Hold.PalmWorld, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 0.0);
+		}
+		// behaviour.palm_lower_lying: a body that lies takes a hand from above its chest down onto its trunk first, and lets it go from
+		// there (let go from the face, the arm went to its pose by its joints' angles: the hand rose into the air on the way).
+		const FBodyInstance* LowPelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+		const FBodyInstance* LowChest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		// Only on its back (as life.supine_arms reads it: the trunk's front 17 degrees or more over level; on its front the trunk's front
+		// is the floor) and with no cover under way (the cover's pose takes the arms: the two together turned the arm 99.6 degrees in a tick).
+		constexpr double LowerFrontZ = 0.3;
+		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && State == ESandboxBodyState::Lying && End != INDEX_NONE && LowPelvis &&
+			LowChest && LowPelvis->IsValidBodyInstance() && LowChest->IsValidBodyInstance() && TrunkForward().Z >= LowerFrontZ &&
+			ElapsedS >= ProtectUntilS;
+		if (bLowerable && Tuning.Behaviour.PalmLowerS > 0.0)
+		{
+			const FVector PelvisCm = LowPelvis->GetCOMPosition();
+			const FVector ChestCm = LowChest->GetCOMPosition();
+			const FVector Along = (ChestCm - PelvisCm).GetSafeNormal();
+			if (Hold.LowerS < 0.0 && FVector::DotProduct(Hold.WristCm - ChestCm, Along) > 0.0)
 			{
-				Animation->SetLimbEndAim(End, Hold.AlongWorld, Hold.PalmWorld, HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 0.0);
+				Hold.LowerS = 0.0;
+				Hold.LowerFromCm = Hold.WristCm;
 			}
+			if (Hold.LowerS >= 0.0)
+			{
+				Hold.LowerS += DeltaTime;
+				const FVector Front = TrunkForward();
+				FVector Out = FVector::CrossProduct(Along, Front).GetSafeNormal();
+				// To the hand's own side of the trunk (the cross product's sign is the body's, not the side's: taken from the hand's shoulder).
+				static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
+				if (const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]))
+				{
+					if (FVector::DotProduct(Shoulder->GetCOMPosition() - ChestCm, Out) < 0.0)
+					{
+						Out = -Out;
+					}
+				}
+				const FVector Onto = (PelvisCm + ChestCm) * 0.5 + Front * Tuning.Behaviour.PalmLowerOutCm + Out * Tuning.Behaviour.PalmLowerSideCm;
+				const double Share = FMath::Clamp(Hold.LowerS / Tuning.Behaviour.PalmLowerS, 0.0, 1.0);
+				Hold.WristCm = FMath::Lerp(Hold.LowerFromCm, Onto, FMath::SmoothStep(0.0, 1.0, Share));
+				Animation->SetLimbTarget(End, Hold.WristCm, 1.0, 0.0);
+				if (Share < 1.0)
+				{
+					continue;
+				}
+			}
+		}
+		else if (Hold.LowerS >= 0.0 && End != INDEX_NONE)
+		{
+			// No longer lying (a get-up, a fall): let go from where the hand has got to.
+			Animation->SetLimbTarget(End, Hold.WristCm, 1.0, 0.0);
 		}
 		// Let go slowly from the last target, carried with the chest (ReleaseHoldHand); the arm's strength goes with its weight
 		// (bPalmAimCarried: a palm's arm being let go, until CarryHoldReleases sees its weight gone).

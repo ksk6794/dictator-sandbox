@@ -397,6 +397,10 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_head_elbow_up")), Tuning.Behaviour.PalmHeadElbowUp);
 		Visitor(FString(TEXT("behaviour.palm_head_elbow_fore")), Tuning.Behaviour.PalmHeadElbowFore);
 		Visitor(FString(TEXT("behaviour.palm_turn_out_s")), Tuning.Behaviour.PalmTurnOutS);
+		Visitor(FString(TEXT("behaviour.palm_lower_lying")), Tuning.Behaviour.PalmLowerLying);
+		Visitor(FString(TEXT("behaviour.palm_lower_s")), Tuning.Behaviour.PalmLowerS);
+		Visitor(FString(TEXT("behaviour.palm_lower_out_cm")), Tuning.Behaviour.PalmLowerOutCm);
+		Visitor(FString(TEXT("behaviour.palm_lower_side_cm")), Tuning.Behaviour.PalmLowerSideCm);
 		Visitor(FString(TEXT("behaviour.palm_aim_fade_from_deg")), Tuning.Behaviour.PalmAimFadeFromDeg);
 		Visitor(FString(TEXT("behaviour.palm_aim_fade_to_deg")), Tuning.Behaviour.PalmAimFadeToDeg);
 		Visitor(FString(TEXT("behaviour.palm_under_arm_cm")), Tuning.Behaviour.PalmUnderArmCm);
@@ -1509,6 +1513,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.CoverHeadFloorShare, 1.0, TEXT("behaviour"), TEXT("cover_head_floor_share"), OutError) ||
 		!CheckRange(Behaviour.CoverLegAcross, 1.0, TEXT("behaviour"), TEXT("cover_leg_across"), OutError) ||
 		!CheckRange(Behaviour.PalmTurnOutS, 2.0, TEXT("behaviour"), TEXT("palm_turn_out_s"), OutError) ||
+		!CheckRange(Behaviour.PalmLowerLying, 1.0, TEXT("behaviour"), TEXT("palm_lower_lying"), OutError) ||
+		!CheckRange(Behaviour.PalmLowerS, 3.0, TEXT("behaviour"), TEXT("palm_lower_s"), OutError) ||
+		!CheckRange(Behaviour.PalmLowerOutCm, 40.0, TEXT("behaviour"), TEXT("palm_lower_out_cm"), OutError) ||
+		!CheckRange(Behaviour.PalmLowerSideCm, 40.0, TEXT("behaviour"), TEXT("palm_lower_side_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmAimFadeFromDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_from_deg"), OutError) ||
 		!CheckRange(Behaviour.PalmAimFadeToDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_to_deg"), OutError) ||
 		!CheckRange(Behaviour.PalmUnderArmCm, 100.0, TEXT("behaviour"), TEXT("palm_under_arm_cm"), OutError) ||

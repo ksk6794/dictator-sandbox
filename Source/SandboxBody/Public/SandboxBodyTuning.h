@@ -2130,6 +2130,15 @@ struct FSandboxBehaviourTuning
 	 * or more is the one the body lies on, and is not taken.
 	 */
 	double PalmTurnOutS = 0.0;
+	/**
+	 * A palm let go from above the chest by a body that lies (palm_lower_lying, 0 or 1): the hand first goes down onto the trunk's front,
+	 * palm_lower_out_cm out of the middle between pelvis and chest and palm_lower_side_cm to its own side, over palm_lower_s, and is let
+	 * go from there. Let go from the face at once, the arm went to its pose by its joints' angles and lifted the hand into the air.
+	 */
+	double PalmLowerLying = 0.0;
+	double PalmLowerS = 0.0;
+	double PalmLowerOutCm = 0.0;
+	double PalmLowerSideCm = 0.0;
 	double PalmAimFadeFromDeg = 0.0;
 	double PalmAimFadeToDeg = 0.0;
 	double PalmUnderArmCm = 0.0;

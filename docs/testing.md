@@ -18534,3 +18534,23 @@ from 7 m/s at the chest and the shoulder. The whole suite with 20 (`-Label hold2
 N*m at full strength and "not a man's wrist"), to be tuned by him after his ten minutes with a stick in a session. Put to him with the
 films: 20 meets the criterion's growth up to 7 to 10 m/s; what holds a stick that firmly is the arm behind the wrist, which the hand
 of 300 N does not have.
+
+### A body on its back lets go of its face down onto its chest (8 December 2026, decision 478)
+
+A second fresh reader of twelve films saw in `strike_punch_head` both forearms stand up from the floor, fingers spread, from 7.99 to
+9.90 s. Close films (`Saved\Films\strike_punch_head\sheet.png`, camera at the head) showed what it is: the knockdown's face hold lets
+go at about 7.5 s and the arm goes from the hand at the face to its lying pose by its joints' angles: half way the upper arm stands
+up with the elbow half open, the hands go 30 cm into the air (the trace: `hand_l` 44 cm high at 8.0 s, 13 at 7.0) and sink over
+2 s on the lying arms' 6 N*m/rad. `life.supine_arms` does not touch it (the pose is already the back's). `behaviour.palm_lower_lying`:
+a palm let go from above the chest goes down first, over `palm_lower_s` 0.5, onto the trunk's front (12 cm out of the middle between
+pelvis and chest, 10 cm to its side), then is let go from there; only on the back and with no cover under way.
+
+| Run, with it | Suite | Moved | Stand, three seeds | Matrix, knockdowns |
+| --- | --- | --- | --- | --- |
+| Every lying body | 380 of 383: `palm_kick_lying_thigh` (an arm's target 99.6 degrees in a tick, on the front, for 94.1), `palm_cover_leg_lying` (two palms for one), `command_give_hand_covering` (the reach 4.5000001 s for 4.5) | - | 149 of 150 | - |
+| On the back, no cover (kept) | 383 of 383 | 8 | 149 of 150 (as before) | 160 of 160, 8 of 8 |
+
+The eight moved: `strike_punch_head`, `strike_kick_head_knockdown` (the face's hold), `protect_hit_lying_trunk`, `tune_live_protect`,
+`protect_phase_cover_hit`, `strike_kick_torso`, `strike_kick_torso_through_falls`, `getup_gather_hit` (a cover's palms on the chest).
+Films of two halves `Saved\Films\lower_punch_head`, `lower_strike_kick_head_knockdown` (the hands no longer thrown up), and
+`lower_protect_hit_lying_trunk`, `lower_strike_kick_torso` (alike, the hands a little lower). Baseline `lower_478`.
