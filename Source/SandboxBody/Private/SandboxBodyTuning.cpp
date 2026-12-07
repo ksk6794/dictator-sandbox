@@ -369,6 +369,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_stack_cm")), Tuning.Behaviour.PalmStackCm);
 		Visitor(FString(TEXT("behaviour.palm_stack_side_cm")), Tuning.Behaviour.PalmStackSideCm);
 		Visitor(FString(TEXT("behaviour.palm_reach_min_share")), Tuning.Behaviour.PalmReachMinShare);
+		Visitor(FString(TEXT("behaviour.palm_in_chest")), Tuning.Behaviour.PalmInChest);
 		Visitor(FString(TEXT("behaviour.palm_arm_strength")), Tuning.Behaviour.PalmArmStrength);
 		Visitor(FString(TEXT("behaviour.palm_servo_after_s")), Tuning.Behaviour.PalmServoAfterS);
 		Visitor(FString(TEXT("behaviour.palm_press_max_n")), Tuning.Behaviour.PalmPressMaxN);
@@ -1474,6 +1475,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmStackCm, 20.0, TEXT("behaviour"), TEXT("palm_stack_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmStackSideCm, 20.0, TEXT("behaviour"), TEXT("palm_stack_side_cm"), OutError) ||
 		!CheckRange(Behaviour.PalmReachMinShare, 0.9, TEXT("behaviour"), TEXT("palm_reach_min_share"), OutError) ||
+		!CheckRange(Behaviour.PalmInChest, 1.0, TEXT("behaviour"), TEXT("palm_in_chest"), OutError) ||
 		!CheckRange(Behaviour.PalmArmStrength, 20.0, TEXT("behaviour"), TEXT("palm_arm_strength"), OutError) ||
 		!CheckRange(Behaviour.PalmServoAfterS, 5.0, TEXT("behaviour"), TEXT("palm_servo_after_s"), OutError) ||
 		!CheckRange(Behaviour.PalmPressMaxN, 500.0, TEXT("behaviour"), TEXT("palm_press_max_n"), OutError) ||

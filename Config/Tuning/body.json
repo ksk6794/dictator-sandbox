@@ -179,6 +179,7 @@
     "palm_stack_cm": 4.6,
     "palm_stack_side_cm": 3.1,
     "palm_reach_min_share": 0.37,
+    "palm_in_chest": 0,
     "palm_arm_strength": 2,
     "palm_servo_after_s": 0.3,
     "palm_press_max_n": 20,

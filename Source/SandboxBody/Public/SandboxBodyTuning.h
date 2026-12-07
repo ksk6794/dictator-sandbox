@@ -2043,6 +2043,10 @@ struct FSandboxBehaviourTuning
 	double PalmStackCm = 0.0;
 	double PalmStackSideCm = 0.0;
 	double PalmReachMinShare = 0.0;
+	/** 1: a laid palm's arm is solved in the frame of the chest the pose has (its wrist given in the chest's own space,
+	 *  USandboxAnimInstance::SetLimbBoneFrame), as fall.catch_in_chest does for the catch, and let go so; 0: through the component,
+	 *  which takes the pose's chest for the body's (C43's leg, 7 December 2026). */
+	double PalmInChest = 0.0;
 	/**
 	 * The arm that lays its palm is palm_arm_strength times as strong while it does, by the hold's weight (the body's own arm, 40
 	 * N*m/rad, leaves a hand raised to the head 9 cm short of its place); the servo begins palm_servo_after_s after the placement

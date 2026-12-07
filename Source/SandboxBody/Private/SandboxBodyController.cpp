@@ -14807,6 +14807,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		}
 		Animation->SetLimbTarget(End, Wrist, 1.0, Life.PalmBlendS);
 		Hold.bPlaced = true;
+		FramePalm(Side, End, Wrist);
 		++BehaviourView.PalmHolds;
 		const FBodyInstance* PlaceBody = Mesh->GetBodyInstance(Hold.Bone);
 		const FVector FromMiddle = PlaceBody ? Goal - PlaceBody->GetCOMPosition() : FVector::ZeroVector;
@@ -14817,6 +14818,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	else
 	{
 		Animation->MoveLimbTarget(End, Wrist, nullptr, nullptr, 0.0, 0.0);
+		FramePalm(Side, End, Wrist);
 	}
 	// Audit 10 (life.hurt_palm_tilt_deg, asked by the hands on a struck thigh or chest): the hand aimed into the surface, fingers
 	// first. (The forearm lies on the trunk or beside the thigh and a hand held flat in its line is 3 to 4 cm of air from the place:
@@ -15308,6 +15310,7 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		// (bPalmAimCarried: a palm's arm being let go, until CarryHoldReleases sees its weight gone).
 		ReleaseHoldHand(Side, Hold.WristCm, Tuning.Behaviour.PalmReleaseS);
 		bPalmAimCarried[Side] = bHoldReleasing[Side];
+		bPalmFramed[Side] = false;
 		Hold = FPalmHold();
 	}
 }
@@ -16047,11 +16050,32 @@ void USandboxBodyController::ReleaseHoldHand(int32 Side, const FVector& PointCm,
 	}
 	Animation->SetLimbTarget(End, PointCm, 0.0, BlendS);
 	const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	bHoldReleaseFramed[Side] = false;
 	if (Carrier && Carrier->IsValidBodyInstance())
 	{
 		bHoldReleasing[Side] = true;
 		HoldReleaseLocal[Side] = Carrier->GetUnrealWorldTransform().InverseTransformPositionNoScale(PointCm);
 		HoldReleaseWeight[Side] = Animation->GetLimbWeight(End);
+		// A palm solved in the chest's frame is let go in it (from another frame its target would jump as the weight began to go).
+		if (bPalmFramed[Side])
+		{
+			bHoldReleaseFramed[Side] = true;
+			Animation->SetLimbBoneFrame(End, Mesh->GetBoneIndex(Tuning.Rig.Chest), HoldReleaseLocal[Side]);
+		}
+	}
+	bPalmFramed[Side] = false;
+}
+
+void USandboxBodyController::FramePalm(int32 Side, int32 End, const FVector& WristCm)
+{
+	// behaviour.palm_in_chest: the wrist in the chest's own space, solved from the chest the pose has (after the call that set the target,
+	// which takes the frame away).
+	USandboxAnimInstance* Animation = Cast<USandboxAnimInstance>(Mesh->GetAnimInstance());
+	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	bPalmFramed[Side] = Tuning.Behaviour.PalmInChest > 0.5 && Animation && Chest && Chest->IsValidBodyInstance();
+	if (bPalmFramed[Side])
+	{
+		Animation->SetLimbBoneFrame(End, Mesh->GetBoneIndex(Tuning.Rig.Chest), Chest->GetUnrealWorldTransform().InverseTransformPositionNoScale(WristCm));
 	}
 }
 
@@ -16074,11 +16098,16 @@ void USandboxBodyController::CarryHoldReleases()
 			!Carrier || !Carrier->IsValidBodyInstance())
 		{
 			bHoldReleasing[Side] = false;
+			bHoldReleaseFramed[Side] = false;
 			bPalmAimCarried[Side] = false;
 			continue;
 		}
 		HoldReleaseWeight[Side] = WeightNow;
 		Animation->MoveLimbTarget(End, Carrier->GetUnrealWorldTransform().TransformPositionNoScale(HoldReleaseLocal[Side]), nullptr, nullptr, 0.0, 0.0);
+		if (bHoldReleaseFramed[Side])
+		{
+			Animation->SetLimbBoneFrame(End, Mesh->GetBoneIndex(Tuning.Rig.Chest), HoldReleaseLocal[Side]);
+		}
 	}
 }
 

@@ -2795,8 +2795,12 @@ private:
 	 */
 	bool bHoldReleasing[2] = { false, false };
 	FVector HoldReleaseLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	/** behaviour.palm_in_chest: whether the palm's arm was last solved in the chest's frame, and so whether its release is too. */
+	bool bPalmFramed[2] = { false, false };
+	bool bHoldReleaseFramed[2] = { false, false };
 	double HoldReleaseWeight[2] = { 0.0, 0.0 };
 	void ReleaseHoldHand(int32 Side, const FVector& PointCm, double BlendS);
+	void FramePalm(int32 Side, int32 End, const FVector& WristCm);
 	void CarryHoldReleases();
 	/** Whether a hand is free for a new placement: no weight now and none asked for, and not a hold's hand being let go. */
 	bool IsHandFree(int32 Side) const;
