@@ -18252,3 +18252,27 @@ trial, from the front at the head: `Saved\Films\c41_pair_fist\pair.mp4`, `Saved\
 `answers_455`, the three scenarios above moved and no other; C25's largest jump 386 N*m (`life_regroup_soon`, as before); the new
 baseline `c41_458`. The scorecard `-Quick`, `c41_458`: C41 in (the palm's least gap 0.00 to 0.48 cm, within 1 cm for 1.14 s at
 least, 37 N at most), 18 in, 14 out, 19 not judged; no other row moved.
+
+## C49: where the jerk at a get-up's start is (decision 457, 7 December 2026, 13:50 to 14:24)
+
+The second of decision 457's six rows, read on the 150 trials of the stand of `sc51_full2` (three seeds) gathered into one sweep. The
+row's own human figure is a hand at 1.4 to 2.6 m/s in a get-up's first second; its proposed limit, no hand over 1.0, is below it. The
+body's median is 1.64 m/s, within the human figure; 25 of 162 get-ups go over 2.6. By how the get-up begins: by its clip at once, 65,
+median 1.03, 3 over 2.6 (one is trial 22 of seed 2: the arm that lay behind the back swings over it to the head as the body
+gathers into the clip's first pose, 4.9 m/s); with a turn from the back (decision 385), 47, median 1.73, 5 over; with a roll from a
+side, 50, median 2.19, 17 over.
+
+The row's window begins with `get_up`, and for a roll that is the roll: the clip's start after it is mostly outside the window. A
+measure added to `control.get_up.first_seconds` (read only; the suite 374 of 374 against `c41_458`, every hash), `hand_mps_30`,
+`hand_mps_30_at_s` and `hand_30`: the fastest hand over the first 3 s, when and which. In the rolled get-ups that fastest hand is 3.54
+m/s in the median (5.87 at the 90th, 7.67 at most), and in 43 of 50 it comes after the roll is over, most often 0.06 to 0.12 s after it
+(trial 25 of seed 2: 7.67 m/s 0.11 s after; the hand that lay under the body is flung out ahead, `Saved\Films\s2_getup_stand_25`).
+The clip itself puts the hands down slowly there (`clip-film.ps1`, `M_ragdoll_getup_stand_F` at 0.6 to 1.2 s); the turn's palm is let
+go later (a log line now says when); the body is still 45 to 66 degrees from level when the roll is called over.
+
+Tried on the 93 trials that roll or turn (`Saved\Sweeps\c49_*`), each against the files: `getup.roll_limbs_s` 1.6 and 2.2 (no change:
+a roll from a side goes by the turn's stages since decision 384); `getup.turn_over_s` 1.6, 2.2, 2.8, 3.4 (2.2: the rolled get-ups'
+first second 1.38 m/s in the median for 2.19 and 5 over 2.6 for 17, all but one still standing, the authority's mean share 0.58 for
+0.72; but over 3 s 2.95 for 3.54 and the 90th 5.78: the jerk mostly moves past the window); a cross of its own after a roll, 0.6 and
+1.0 s (no change to the peak after the roll; taken out); `getup.roll_done_deg` 25 and 15 (none); `getup.turn_palm_release_s` 0.8 and
+1.2 (none); `getup.turn_palm` 0 (the peaks move into the roll). Nothing is changed in the files.

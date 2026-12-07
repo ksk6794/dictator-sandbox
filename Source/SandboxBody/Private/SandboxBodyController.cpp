@@ -3838,6 +3838,7 @@ void USandboxBodyController::ReleaseTurnPalms(bool bAtOnce)
 			continue;
 		}
 		bTurnPalm[Side] = false;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn's %s hand is let go at %.3f s over %.2f s"), Side == 0 ? TEXT("left") : TEXT("right"), ElapsedS, bAtOnce ? 0.1 : Tuning.GetUp.TurnPalmReleaseS);
 		const int32 End = Mesh->GetBoneIndex(Hands[Side]);
 		if (Animation && End != INDEX_NONE)
 		{

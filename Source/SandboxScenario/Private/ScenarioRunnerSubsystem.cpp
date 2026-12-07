@@ -872,6 +872,26 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			const bool bInStart = Since <= FMath::RoundToInt32(0.3 / FixedDt);
 			const bool bInGather = Since <= FMath::RoundToInt32(0.6 / FixedDt);
 			const bool bInLong = Since <= FMath::RoundToInt32(1.2 / FixedDt);
+			const bool bInThree = Since <= FMath::RoundToInt32(3.0 / FixedDt);
+			for (int32 Side = 0; Side < 2 && bInThree; ++Side)
+			{
+				const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+				const FBodyInstance* Foot = Mesh->GetBodyInstance(Feet[Side]);
+				if (Hand && Hand->IsValidBodyInstance())
+				{
+					const double Mps = Hand->GetUnrealWorldVelocity().Size() * 0.01;
+					if (Mps > Start.HandMps30)
+					{
+						Start.HandMps30 = Mps;
+						Start.HandMps30AtS = Since * FixedDt;
+						Start.HandMps30Hand = Hands[Side];
+					}
+				}
+				if (Foot && Foot->IsValidBodyInstance())
+				{
+					Start.FootMps30 = FMath::Max(Start.FootMps30, Foot->GetUnrealWorldVelocity().Size() * 0.01);
+				}
+			}
 			Start.Frames = bInSecond ? Since : Start.Frames;
 			Start.Frames12 = bInLong ? Since : Start.Frames12;
 			for (int32 Side = 0; Side < 2 && bInLong; ++Side)
@@ -3834,6 +3854,10 @@ void UScenarioRunnerSubsystem::Finish()
 					Entry->SetNumberField(TEXT("hand_accel_12_mps2"), Start.HandAccel12Mps2);
 					Entry->SetNumberField(TEXT("foot_accel_12_mps2"), Start.FootAccel12Mps2);
 					Entry->SetNumberField(TEXT("lasted_12_s"), Start.Frames12 * FixedDt);
+					Entry->SetNumberField(TEXT("hand_mps_30"), Start.HandMps30);
+					Entry->SetNumberField(TEXT("hand_mps_30_at_s"), Start.HandMps30AtS);
+					Entry->SetStringField(TEXT("hand_30"), Start.HandMps30Hand.ToString());
+					Entry->SetNumberField(TEXT("foot_mps_30"), Start.FootMps30);
 					Entry->SetNumberField(TEXT("lasted_s"), Start.Frames * FixedDt);
 					Entry->SetNumberField(TEXT("foot_mps"), Start.FootMps);
 					Entry->SetStringField(TEXT("foot"), Start.Foot.ToString());

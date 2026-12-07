@@ -154,6 +154,14 @@ private:
 		double HandAccel12Mps2 = 0.0;
 		double FootAccel12Mps2 = 0.0;
 		int32 Frames12 = 0;
+		/**
+		 * The fastest hand and foot over the first 3 s: a roll made slower can move its jerk past 1.2 s, and this tells whether it
+		 * went or only moved (C49, decision 457).
+		 */
+		double HandMps30 = 0.0;
+		double HandMps30AtS = 0.0;
+		FName HandMps30Hand;
+		double FootMps30 = 0.0;
 		FVector HandVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		FVector FootVelocityCmS[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		bool bVelocitySeen = false;
