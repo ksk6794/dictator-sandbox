@@ -754,10 +754,27 @@ function Test-BothHandsFirst($Run) {
 $catchFalls = @($handNotBack) + @($byBlow | Where-Object { (Get-FallWay $_) -eq 'side' })
 $blowForward = @($byBlow | Where-Object { (Get-FallWay $_) -eq 'forward' })
 $bothFirst = @($catchFalls | Where-Object { Test-BothHandsFirst $_ }).Count
+# Decision 462: both hands in a fall straight ahead (within 30 degrees of the way the body faces, 60 to 120), a hand first in one to a
+# side or aslant (C14's figure), as the owner took L5's falls (decision 183).
+function Test-StraightAhead($Run) { $angle = [double]$Run.control.fall.direction_deg; return ($angle -ge 60 -and $angle -le 120) }
+function Test-HandFirst($Run) {
+    $touches = @(Known $Run.control.fall.touches)
+    $trunkT = Least @($touches | Where-Object { $_.bone -notmatch '^(neck|head|upperarm|lowerarm|hand|ball|thigh|calf|foot)' } | ForEach-Object { [double]$_.t })
+    $handT = Least @($touches | Where-Object { $_.bone -match '^(hand|lowerarm)_(l|r)$' } | ForEach-Object { [double]$_.t })
+    if ($null -eq $handT) { return $false }
+    if ($null -eq $trunkT) { return $true }
+    return ($handT -lt $trunkT - 1e-6)
+}
+$aheadFalls = @($catchFalls | Where-Object { Test-StraightAhead $_ })
+$asideFalls = @($catchFalls | Where-Object { -not (Test-StraightAhead $_) })
+$aheadBoth = @($aheadFalls | Where-Object { Test-BothHandsFirst $_ })
+$asideHand = @($asideFalls | Where-Object { Test-HandFirst $_ })
+$caughtFalls = @($aheadBoth) + @($asideHand)
+$missedNames = @($catchFalls | Where-Object { $caughtFalls -notcontains $_ } | ForEach-Object { $_.scenario })
 $bothShare = $null
-if ($catchFalls.Count -gt 0) { $bothShare = $bothFirst / $catchFalls.Count }
+if ($catchFalls.Count -gt 0) { $bothShare = $caughtFalls.Count / $catchFalls.Count }
 $elbowBends = @(Values $catchFalls 'control.fall.r3.elbow_left_at_touch_deg') + @(Values $catchFalls 'control.fall.r3.elbow_right_at_touch_deg')
-Row 'C48' 'Falling forward or to a side, the body lands on both hands, turned to the floor' "both hands down before the trunk in $bothFirst of $($catchFalls.Count) falls by hand forward and sideways and by blows to a side ($(@($blowForward | Where-Object { Test-BothHandsFirst $_ }).Count) of $($blowForward.Count) by blows forward, which stay as they are); the elbows bent $(Num (Least $elbowBends) 'F0') to $(Num (Most $elbowBends) 'F0') degrees at the touch ($($elbowBends.Count) hands); the chest's turn not read" '98% land a hand first (C14)' 'both hands before the trunk; the elbows bent 60 to 100 degrees' @(@($bothShare, 1.0, $null), @((Least $elbowBends), 60, 100), @((Most $elbowBends), 60, 100)) @{ both_share = $bothShare; elbow_least_deg = (Least $elbowBends); elbow_most_deg = (Most $elbowBends) }
+Row 'C48' 'Falling forward or to a side, the body lands on both hands, turned to the floor' "both hands down before the trunk in $($aheadBoth.Count) of $($aheadFalls.Count) falls straight ahead, a hand first in $($asideHand.Count) of $($asideFalls.Count) to a side or aslant (not: $(if ($missedNames.Count -gt 0) { $missedNames -join ', ' } else { 'none' })); both hands in $bothFirst of all $($catchFalls.Count) by hand forward and sideways and by blows to a side ($(@($blowForward | Where-Object { Test-BothHandsFirst $_ }).Count) of $($blowForward.Count) by blows forward, which stay as they are); the elbows bent $(Num (Least $elbowBends) 'F0') to $(Num (Most $elbowBends) 'F0') degrees at the touch ($($elbowBends.Count) hands); the chest's turn not read" '98% land a hand first (C14)' 'both hands before the trunk straight ahead, a hand first to a side or aslant (decision 462); the elbows bent 60 to 100 degrees' @(@($bothShare, 1.0, $null), @((Least $elbowBends), 60, 100), @((Most $elbowBends), 60, 100)) @{ both_share = $bothShare; elbow_least_deg = (Least $elbowBends); elbow_most_deg = (Most $elbowBends) }
 
 $firstSeconds = @($getupFrom | ForEach-Object { @(Known $_.control.get_up.first_seconds) })
 $firstHand = @(Values $firstSeconds 'hand_mps')
