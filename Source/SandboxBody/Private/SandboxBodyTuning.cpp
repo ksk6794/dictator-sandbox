@@ -238,6 +238,10 @@ namespace
 		Visitor(FString(TEXT("life.hurt_trunk_within_s")), Tuning.Life.HurtTrunkWithinS);
 		Visitor(FString(TEXT("life.hurt_trunk_s")), Tuning.Life.HurtTrunkS);
 		Visitor(FString(TEXT("life.press_look")), Tuning.Life.PressLook);
+		Visitor(FString(TEXT("life.prone_turn")), Tuning.Life.ProneTurn);
+		Visitor(FString(TEXT("life.prone_turn_after_s")), Tuning.Life.ProneTurnAfterS);
+		Visitor(FString(TEXT("life.prone_turn_yaw_deg")), Tuning.Life.ProneTurnYawDeg);
+		Visitor(FString(TEXT("life.prone_turn_dps")), Tuning.Life.ProneTurnDps);
 		Visitor(FString(TEXT("life.press_look_from_n")), Tuning.Life.PressLookFromN);
 		Visitor(FString(TEXT("life.command_look")), Tuning.Life.CommandLook);
 		Visitor(FString(TEXT("life.command_look_s")), Tuning.Life.CommandLookS);
@@ -1631,7 +1635,9 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	{
 		return false;
 	}
-	if (!CheckRange(Life.PressLook, 1.0, TEXT("life"), TEXT("press_look"), OutError) || !CheckRange(Life.PressLookFromN, 10000.0, TEXT("life"), TEXT("press_look_from_n"), OutError))
+	if (!CheckRange(Life.ProneTurn, 1.0, TEXT("life"), TEXT("prone_turn"), OutError) || !CheckRange(Life.ProneTurnAfterS, 600.0, TEXT("life"), TEXT("prone_turn_after_s"), OutError) ||
+		!CheckRange(Life.ProneTurnYawDeg, 90.0, TEXT("life"), TEXT("prone_turn_yaw_deg"), OutError) || !CheckRange(Life.ProneTurnDps, 1000.0, TEXT("life"), TEXT("prone_turn_dps"), OutError) ||
+		!CheckRange(Life.PressLook, 1.0, TEXT("life"), TEXT("press_look"), OutError) || !CheckRange(Life.PressLookFromN, 10000.0, TEXT("life"), TEXT("press_look_from_n"), OutError))
 	{
 		return false;
 	}

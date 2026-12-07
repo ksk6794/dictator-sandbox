@@ -2243,6 +2243,17 @@ struct FSandboxLifeTuning
 	double PressLook = 0.0;
 	double PressLookFromN = 0.0;
 	/**
+	 * Decision 448 (audit 10's reader of the falls: "prone after a fall he turns the head to one side"; the body lay with its face
+	 * straight down into the floor). prone_turn 1: a body that has lain on its front (the trunk's front within about 37 degrees of
+	 * straight down) for prone_turn_after_s, with nothing else asking for its gaze, turns its face to a side by prone_turn_yaw_deg
+	 * of the gaze's yaw (about the chest's long axis), at prone_turn_dps: to the side the head is already turned to, or by the run's
+	 * chance.
+	 */
+	double ProneTurn = 0.0;
+	double ProneTurnAfterS = 0.0;
+	double ProneTurnYawDeg = 0.0;
+	double ProneTurnDps = 0.0;
+	/**
 	 * A hand that comes to what holds the body (theme T6: held by the forearm for 3 s, a fist in the chest for 3 s, and no hand
 	 * ever comes up to the grip). hold_hand 1: a standing body that a hand has held, or something has pressed with
 	 * press_look_from_n or more, for hold_hand_delay_s lays the palm of a free hand on the held or pressed place (the palm's own

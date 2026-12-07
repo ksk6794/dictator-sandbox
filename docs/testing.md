@@ -18040,3 +18040,16 @@ other straight. On `breath_lying_front` (pair `Saved\Films\d448_front`, from abo
 legs came together straight, a log, where the fall left them apart with a knee bent, which reads as more alive; the arms, at the settle's
 3 N*m/rad, did not move along the floor, and the head stayed face down. Taken out: the fall's own prone pose is the better rest, and a
 prone rest that differs would need its limbs moved by the floor's contact, not by a pose. Not offered.
+
+## A body on its front turns its face to a side, built at 0 (decision 448; 7 December 2026, 05:22 to 05:45)
+
+Audit 10's reader of the falls, finding 5: after a forward or a side fall the body lay with its face straight down into the floor for
+the rest of the run. `life.prone_turn` turns the gaze's yaw (about the chest's long axis, which on the front lays a cheek on the floor)
+by `prone_turn_yaw_deg` at `prone_turn_dps` once the body has lain on its front `prone_turn_after_s`, with no look at a blow, no
+watching, no cover and no hold; the side is the one the head is turned to, or the run's chance. Through the suite with the turn after
+1.5 s: 373 of 374, `getup_table_palms_stands` failing its get-up (the turn came as the body began to rise, after the get-up's own wait
+of 1.5 s), 37 moved. After 3 s: 374 of 374, 26 moved, and each of the 26 is a run whose body turned its face (`prone_turns` 1); C25
+395 N*m. The knockdowns 8 of 8 and the stand on three seeds 148 of 150, 144 at the first attempt, as today's (`Saved\Checks\d448_on`); the
+scorecard as today's (`Saved\Natural\d448_on`). Filmed close on the head of `breath_lying_front` from the side the face turns to
+(`d448_turn`, today beside it): from 3.5 s the head rolls onto its cheek over a second, the nose and the chin seen beside the floor where
+today's stays face down.

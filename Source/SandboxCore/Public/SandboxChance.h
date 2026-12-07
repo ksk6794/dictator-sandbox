@@ -68,6 +68,8 @@ public:
 		 * controller gives a fixed sequence, as for IdleLook.
 		 */
 		CoverPeek,
+		/** Decision 448 (life.prone_turn): the side a body on its front turns its face to, when its head is turned to neither. */
+		ProneTurn,
 		Count
 	};
 

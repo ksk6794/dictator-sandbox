@@ -3533,6 +3533,7 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("fall_steps"), Behaviour.FallSteps);
 			BehaviourJson->SetNumberField(TEXT("carry_steps"), Behaviour.CarrySteps);
 			BehaviourJson->SetNumberField(TEXT("lie_rests"), Behaviour.LieRests);
+			BehaviourJson->SetNumberField(TEXT("prone_turns"), Behaviour.ProneTurns);
 			BehaviourJson->SetStringField(TEXT("lie_rest_way"), Behaviour.LieRestWay);
 			BehaviourJson->SetBoolField(TEXT("lie_rest_mirrored"), Behaviour.bLieRestMirrored);
 			BehaviourJson->SetNumberField(TEXT("variations"), Behaviour.Variations);

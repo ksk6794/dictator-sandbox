@@ -485,6 +485,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	CoverPeekUntilS = -1.0;
 	CoverPeekShare = 0.0;
 	CoverPeekDraws = 0;
+	ProneTurnSide = 0;
+	ProneTurnDraws = 0;
 	bLieRestPose = false;
 	bLieRestMirror = false;
 	bFallStep = false;
@@ -16645,8 +16647,36 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		HoldLookSinceS = -1.0;
 		bHoldLookAtHand = false;
 	}
+	// Decision 448 (life.prone_turn): a body that has lain on its front a while turns its face to a side, at a pace of its own.
+	bool bProneTurning = false;
+	if (Tuning.Life.ProneTurn > 0.5 && !bIdleLooking && !bLookingAtBlow && !bWatching && !bGazeSteered && State == ESandboxBodyState::Lying &&
+		ElapsedS - StateEnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !bProtectPose && Holds.IsEmpty())
+	{
+		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down).
+		constexpr double ProneZ = -0.6;
+		if (TrunkForward().Z <= ProneZ)
+		{
+			if (ProneTurnSide == 0)
+			{
+				// Fixed: a head already turned this far keeps its side.
+				constexpr double TurnedDeg = 2.0;
+				ProneTurnSide = GazeYawDeg > TurnedDeg ? 1 : GazeYawDeg < -TurnedDeg ? -1 : IdleDraw(FSandboxChance::EPurpose::ProneTurn, ProneTurnDraws) >= 0.5 ? 1 : -1;
+				++BehaviourView.ProneTurns;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the body on its front turns its face to the %s"), ElapsedS, ProneTurnSide > 0 ? TEXT("left") : TEXT("right"));
+			}
+			const double Goal = ProneTurnSide * Tuning.Life.ProneTurnYawDeg;
+			const double Step = Tuning.Life.ProneTurnDps * DeltaTime;
+			const double Next = GazeYawDeg + FMath::Clamp(Goal - GazeYawDeg, -Step, Step);
+			StepGaze(DeltaTime, Next, 0.0);
+			bProneTurning = true;
+		}
+	}
+	if (State != ESandboxBodyState::Lying)
+	{
+		ProneTurnSide = 0;
+	}
 	// A gaze switched off while the head is turned brings it back at the gaze's own pace, not at once and not never.
-	if (!bIdleLooking && !bLookingAtBlow && !bWatching && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
+	if (!bProneTurning && !bIdleLooking && !bLookingAtBlow && !bWatching && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
 	{
 		StepGaze(DeltaTime, 0.0, 0.0);
 	}

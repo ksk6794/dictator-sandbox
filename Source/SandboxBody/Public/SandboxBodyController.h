@@ -196,6 +196,8 @@ struct FSandboxBehaviourView
 	double CoverPeekMax = 0.0;
 	/** Audit 10 (life.lie_rest): the rest poses taken, and the last one's way of lying ("back": the only one built) and whether mirrored. */
 	int32 LieRests = 0;
+	/** Decision 448 (life.prone_turn): how many times a body on its front turned its face to a side. */
+	int32 ProneTurns = 0;
 	FString LieRestWay;
 	bool bLieRestMirrored = false;
 	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
@@ -1423,6 +1425,9 @@ private:
 	double CoverPeekUntilS = -1.0;
 	double CoverPeekShare = 0.0;
 	int32 CoverPeekDraws = 0;
+	/** Decision 448 (life.prone_turn): the side a body on its front turns its face to (-1 or 1; 0 none chosen), and its draws. */
+	int32 ProneTurnSide = 0;
+	int32 ProneTurnDraws = 0;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
 	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'; whether the first
