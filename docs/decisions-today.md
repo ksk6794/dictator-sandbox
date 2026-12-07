@@ -877,6 +877,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   that hangs over a struck head; C49, the get-up's first second (a roll onto the front in 0.3 s, a hand at 7 m/s); C43, the hands on
   the struck place on the floor and the head's cover's elbows; C48, both hands before the trunk; C47, the lying head under a blow;
   C29, the feet's lift when pulled along. Where the measure is wrong and not the body, the change of the measure is put to him.
+  C41 built at 20 (off), `behaviour.palm_head_high_cm` 0 the trial, waiting for his yes on `Saved\Films\c41_pair_fist` and `c41_pair_slap`.
 
 ## Questions: decisions that disagree, and decisions against the files
 

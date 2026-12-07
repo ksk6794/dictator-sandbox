@@ -18223,3 +18223,27 @@ for 0.7), C48 (both hands before the trunk in 3 of 7 falls: the diagonals by han
 lands the pelvis in the frame of the first forearm), C49 (the hand's fastest in a get-up's first second 1.63 m/s in the median for
 1.0; the most, 7.03, a hand that met the chair). Not judged: the owner's eye or a film (C30, C35, C36, C44, C50), not measured
 (C31), not built (C32, C40), C37 read as C41. These are readings against the plan's proposals, not decisions.
+
+## C41: the palm on a struck head at the ear's height, held with the elbow up (decision 457, 7 December 2026, 13:00 to 13:35)
+
+The first of the six rows of decision 457. In `palm_hit_head_stands` (a fist at 160 cm from the left) the palm reached the head and
+from 4.2 s stood over it with the fingers spread, its middle 1.39 cm off at best and pressing 84 N. The place was read from a new line
+of the log (the struck place's height over the head's middle, and the palm's place from the body's middle at the start): 2.1 cm over
+the middle, the ear's height, the side the blow came from; by the time the palm is laid the blow has tilted the head and the place
+looks like the crown. It is `docs/pitfalls.md`'s "the same side's hand does not reach the side of its own head at the ear's height":
+an impulse at the head's middle is held at the jaw's height for it, a fist's place was not.
+
+Tried and left: the place moved down to the jaw's height along the blow's way (`palm_head_over_jaw_cm` 7 to 0: the gap 1.2 to 1.4
+cm, the press 102 to 109 N, the hand still over the head on the film); the place moved where an impulse's is (the gap 4.7 cm); the
+palm's servo capped at 6 and 3 cm or off (the gap 1.7 to 2.9 cm, the press 84 to 96 N: the servo is not what lifts it).
+
+Kept, at 20 in the files until the owner's yes: `behaviour.palm_head_high_cm`, a struck place higher than this over the head's middle
+is held as the back of the head is, with `behaviour.palm_behind_elbow_out`, `_up` and `_fore` (the elbow up and out). At 0 the fist's hold lies on the side of the
+head over the ear: the least gap 0.48 cm, 1.14 s within 1 cm, 37 N at most (C41's 0.6 s and 60 N). The sweep at 2, 1 and 0 gave the
+same (the place is 2.1 cm over: 2 stands on its edge, so 0). Of the suite, three scenarios move at 0: `palm_hit_head_stands`,
+`effector_hit_head` (the same blow) and `head_slap_cheek_turns`, a slap whose place is 2.2 cm over the middle: before, its hand too
+ended over the head with the fingers spread (5.4 s); at 0 it holds the temple with the elbow raised, but its palm's middle is 3.0 cm
+off at best (0.65 before), the fingers and the heel on the head, 36 N (54 before). The six other palm holds of the head
+(`palm_jaw_left_holds`, `palm_jaw_right_holds`, `palm_nape_holds`, `palm_face_then_belly`, `palm_slap_head`, `palm_slap_head_edge`)
+keep their hashes at every value. At 20 the suite is `answers_455`'s, 374 of 374, every hash; 77 tests. The film pairs, today and the
+trial, from the front at the head: `Saved\Films\c41_pair_fist\pair.mp4`, `Saved\Films\c41_pair_slap\pair.mp4`.

@@ -2093,6 +2093,13 @@ struct FSandboxBehaviourTuning
 	double PalmAimFadeToDeg = 0.0;
 	double PalmUnderArmCm = 0.0;
 	/**
+	 * C41 (decision 457): a struck place of the head higher than this over the head's middle (the ear's height) is held as the back of
+	 * the head is, with palm_behind_elbow_*: the elbow up and out. With the cheek's elbow, forward and down, the arm of that side does
+	 * not reach the side of its own head at the ear's height, and a fist there had the hand stand over the head with its fingers
+	 * spread. 20 is over the head's top: every place of the face's side is held with the cheek's elbow, as before.
+	 */
+	double PalmHeadHighCm = 0.0;
+	/**
 	 * L3, C44 (decision 99: "on the floor the body takes its face in both palms and keeps them there"): 1: a body knocked down by a
 	 * blow to its head lays both palms on its face once it has lain knockdown_face_after_s, each knockdown_face_spread_cm to its own
 	 * side of the face's middle, and keeps them there for knockdown_face_s, during which it does not begin to get up; a body that

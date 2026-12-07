@@ -12251,7 +12251,13 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 						const FTransform HeadNow = HeadBody->GetUnrealWorldTransform();
 						FaceHoldPointLocal = HeadNow.InverseTransformPositionNoScale(On);
 						FaceHoldOutLocal = HeadNow.InverseTransformVectorNoScale(Way);
-						bFaceHoldBehind = bFromBehind;
+						// C41 (decision 457; behaviour.palm_head_high_cm): a place as high as the ear or over it is held as the back of
+						// the head is, the elbow up and out. With the cheek's elbow, forward and down, the arm of that side does not reach
+						// the side of its own head at the ear's height (docs/pitfalls.md): a fist there 2.1 cm over the head's middle had the
+						// hand stand over the head with its fingers spread, the palm 1.4 cm off at best.
+						const bool bAtEar = On.Z > HeadBody->GetCOMPosition().Z + Tuning.Behaviour.PalmHeadHighCm;
+						bFaceHoldBehind = bFromBehind || bAtEar;
+						UE_LOG(LogSandbox, Display, TEXT("Body controller: the struck place of the head %.1f cm over its middle%s"), On.Z - HeadBody->GetCOMPosition().Z, bAtEar ? TEXT(", held with the elbow up") : TEXT(""));
 						const FVector Right = FVector::CrossProduct(FVector::UpVector, TrunkAhead).GetSafeNormal();
 						const double Across = FVector::DotProduct(FaceHoldFrom, Right);
 						if (FMath::Abs(Across) >= Tuning.Behaviour.PalmSideShare)
@@ -14687,8 +14693,11 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		Animation->SetLimbTarget(End, Wrist, 1.0, Life.PalmBlendS);
 		Hold.bPlaced = true;
 		++BehaviourView.PalmHolds;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s palm on %s at %.3f s (the wrist %.1f cm from its shoulder, the hand %.1f cm thick, the palm %.1f cm from the place)"),
-			bLeft ? TEXT("left") : TEXT("right"), *Hold.Bone.ToString(), ElapsedS, FVector::Dist(Wrist, Shoulder), ThickCm, FVector::Dist(PalmNow, Goal));
+		const FBodyInstance* PlaceBody = Mesh->GetBodyInstance(Hold.Bone);
+		const FVector FromMiddle = PlaceBody ? Goal - PlaceBody->GetCOMPosition() : FVector::ZeroVector;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s palm on %s at %.3f s (the wrist %.1f cm from its shoulder, the hand %.1f cm thick, the palm %.1f cm from the place, the place %s cm from the body's middle%s)"),
+			bLeft ? TEXT("left") : TEXT("right"), *Hold.Bone.ToString(), ElapsedS, FVector::Dist(Wrist, Shoulder), ThickCm, FVector::Dist(PalmNow, Goal),
+			*FromMiddle.ToCompactString(), Hold.bHigh ? TEXT(", high") : TEXT(""));
 	}
 	else
 	{

@@ -205,6 +205,7 @@
     "palm_aim_fade_from_deg": 90,
     "palm_aim_fade_to_deg": 130,
     "palm_under_arm_cm": 11.4,
+    "palm_head_high_cm": 20,
     "cover_palms": 1,
     "fall_hurt": 1,
     "fall_hurt_side": 1,

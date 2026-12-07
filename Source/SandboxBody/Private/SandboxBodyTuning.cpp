@@ -396,6 +396,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.palm_aim_fade_from_deg")), Tuning.Behaviour.PalmAimFadeFromDeg);
 		Visitor(FString(TEXT("behaviour.palm_aim_fade_to_deg")), Tuning.Behaviour.PalmAimFadeToDeg);
 		Visitor(FString(TEXT("behaviour.palm_under_arm_cm")), Tuning.Behaviour.PalmUnderArmCm);
+		Visitor(FString(TEXT("behaviour.palm_head_high_cm")), Tuning.Behaviour.PalmHeadHighCm);
 		Visitor(FString(TEXT("behaviour.cover_palms")), Tuning.Behaviour.CoverPalms);
 		Visitor(FString(TEXT("behaviour.fall_hurt")), Tuning.Behaviour.FallHurt);
 		Visitor(FString(TEXT("behaviour.fall_hurt_from_mps")), Tuning.Behaviour.FallHurtFromMps);
@@ -1486,6 +1487,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.PalmAimFadeFromDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_from_deg"), OutError) ||
 		!CheckRange(Behaviour.PalmAimFadeToDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_to_deg"), OutError) ||
 		!CheckRange(Behaviour.PalmUnderArmCm, 100.0, TEXT("behaviour"), TEXT("palm_under_arm_cm"), OutError) ||
+		!CheckRange(Behaviour.PalmHeadHighCm, 30.0, TEXT("behaviour"), TEXT("palm_head_high_cm"), OutError) ||
 		!CheckRange(Behaviour.CoverPalms, 1.0, TEXT("behaviour"), TEXT("cover_palms"), OutError) ||
 		!CheckRange(Behaviour.FallHurt, 1.0, TEXT("behaviour"), TEXT("fall_hurt"), OutError) ||
 		!CheckRange(Behaviour.FallHurtFromMps, 20.0, TEXT("behaviour"), TEXT("fall_hurt_from_mps"), OutError) ||

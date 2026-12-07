@@ -545,6 +545,10 @@ into `CLAUDE.md` instead.
   the shoulder and its hand over the head. An impulse given at the head's middle has no place of its own on the surface, and the
   middle's height is the ear's: such a blow is held at the jaw's height (7 cm lower, 4 forward), the wrist kept 0.37 of the arm's
   length from the shoulder, and the hand bent at the wrist to lie from there toward the place.
+  A fist's place has a place of its own and was not moved: a fist at 160 cm met the side of the head 2.1 cm over its middle, and the
+  hand stood over the head with its fingers spread (C41, decision 457). Lowering that place did not help; the elbow up and out, the
+  back of the head's elbow, did (`behaviour.palm_head_high_cm`). And a place read at the hit is not where it looks when the palm
+  arrives: the blow tilts the head, and a place at the ear's height then looks like the crown.
 - **The template's hand is a box 6.5 cm thick with 4.7 of them out of the palm.** A palm that touches a head with that box is seen 3
   cm off it, and the box cannot lie on a round head at all: its far edge met the skull and held the palm's middle 4 to 6 cm away,
   whatever the arm's strength (four, six and eight times: the same 4.3 cm). `Specs/physics/npc_body_palm.json` has a flat hand of
