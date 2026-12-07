@@ -17803,3 +17803,8 @@ ask for its own tone; and `fall_wall_side_braces`, 200 N*s into the chest beside
 arms' stiffness (C4, 38 and 40 to 19 and 24 N*m/rad, the set's purpose), C18's longest pause in a fall 1.4 to 2.2 s (its median 0 in both),
 C17 27.4 to 28.4 J gained by a blow and 1.18 to 0.59 cm into the floor; C15 and C16 (the head on the floor) as they are. C25 over the suite
 with the set and the rule (`Saved\Suites\relaxed_calm`): 386 N*m at most (`life_regroup_soon`), under decision 15's 439.
+
+**The brace at the wall, one try at its edge** (02:50): in the blow of 200 N*s the right arm catches the wall and lets it go 0.38 s later,
+"the fall's way turned more than 60 degrees" (`fall.catch_turn_deg`), and a step later the body sinks. A catch aimed at a surface on its way
+kept through such a turn (a switch, not kept): 10 falls of 18 over the same sweep for 8 today, the same with the set and the rule
+(`Saved\Sweeps\wall2`). Taken back; the brace's edge is the steps', not the catch's release.
