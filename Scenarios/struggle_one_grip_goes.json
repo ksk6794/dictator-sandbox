@@ -1,0 +1,254 @@
+{
+  "name": "struggle_one_grip_goes",
+  "comment": "Decision 473 (7 December 2026): getup_drag_ankles_crouch with its events 0.15 s earlier. The body, dragged by both ankles, struggles; at 8.96 s one grip of two goes and the free leg's dig-in way turns to the hand left. Without behaviour.struggle_target_mps the right heel's target went 39 cm in that tick and the thigh's command jumped 457 N*m, over C25's 439; the suite's limit on C25 guards it.",
+  "duration_s": 22.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {"binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding", "materials": ["/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair", "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"]},
+      {"binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding", "materials": ["/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"]}
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh", "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "control": "active",
+    "get_up": true,
+    "location_cm": [
+      0,
+      90,
+      0
+    ],
+    "laid_deg": 0
+  },
+  "events": [
+    {
+      "t": 0.5,
+      "type": "effector",
+      "effector": "hand_left",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            -113,
+            5,
+            110.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.2,
+          "location_cm": [
+            -113,
+            5,
+            110.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.55,
+          "location_cm": [
+            -113,
+            5,
+            45
+          ],
+          "grip": 0
+        }
+      ]
+    },
+    {
+      "t": 0.5,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            -72,
+            88,
+            110.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.2,
+          "location_cm": [
+            -72,
+            88,
+            110.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.55,
+          "location_cm": [
+            -72,
+            88,
+            48
+          ],
+          "grip": 0
+        }
+      ]
+    },
+    {
+      "t": 6.2,
+      "type": "effector",
+      "effector": "hand_left",
+      "at_bone": "foot_l",
+      "follow_bone_s": 0.2,
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            -113,
+            5,
+            45
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.12,
+          "location_cm": [
+            0,
+            0,
+            3
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.16999999999999998,
+          "location_cm": [
+            0,
+            0,
+            -1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.2,
+          "location_cm": [
+            0,
+            0,
+            -1
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.6999999999999997,
+          "location_cm": [
+            0,
+            200,
+            -1
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.8,
+          "location_cm": [
+            0,
+            200,
+            -1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.25,
+          "location_cm": [
+            0,
+            200,
+            100
+          ],
+          "grip": 0
+        }
+      ]
+    },
+    {
+      "t": 6.2,
+      "type": "effector",
+      "effector": "hand_right",
+      "at_bone": "foot_r",
+      "follow_bone_s": 0.2,
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            -72,
+            88,
+            48
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.12,
+          "location_cm": [
+            0,
+            0,
+            3
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.16999999999999998,
+          "location_cm": [
+            0,
+            0,
+            -1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.2,
+          "location_cm": [
+            0,
+            0,
+            -1
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.6999999999999997,
+          "location_cm": [
+            0,
+            200,
+            -1
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.8,
+          "location_cm": [
+            0,
+            200,
+            -1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.25,
+          "location_cm": [
+            0,
+            200,
+            100
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "end_state": "standing",
+    "min_get_ups": 1,
+    "max_joint_stretch_cm": 3.0,
+    "effector_grabs": 2,
+    "min_grab_frames": 200,
+    "min_held_pelvis_travel_cm": 110,
+    "measures": {
+      "control.get_up.given_up_by.dragged": {
+        "min": 1
+      },
+      "control.get_up.carry_against_holds_ns": {
+        "max": 30
+      }
+    }
+  }
+}

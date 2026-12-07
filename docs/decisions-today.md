@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 472; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 473; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -359,7 +359,7 @@ before it.
 **The struggle**
 
 - A lying body that two hands drag struggles, drawn once a drag with a chance of 0.5 and a vigour from 0.4; whether it gets free is the grip's own rules (45 cm behind for 0.25 s, 450 N for 0.1 s), which are not eased for a limb that struggles. By: `behaviour.struggle` 1, `behaviour.struggle_chance` 0.5, `behaviour.struggle_vigour_min` 0.4; `effectors.hand.grab_slip_cm` 45, `effectors.hand.grab_slip_s` 0.25, `effectors.hand.grab_max_force_n` 450, `effectors.hand.grab_overload_s` 0.1. Kept as built until he sees a struggle in the headset. Decisions: 451, 445, 72, 44. (Question 11 below; answered by 451.)
-- Struggling, the arms are drawn in to 42.3 cm and the legs to 68.2 cm. By: `behaviour.struggle_pull_in_cm` 42.3, `behaviour.struggle_leg_in_cm` 68.2. Decisions: 160, 157, 156, 72.
+- Struggling, the arms are drawn in to 42.3 cm and the legs to 68.2 cm, and no limb's target moves faster than 4 m/s (a grip of two that goes turns a free leg's dig-in way at once). By: `behaviour.struggle_pull_in_cm` 42.3, `behaviour.struggle_leg_in_cm` 68.2, `behaviour.struggle_target_mps` 4. Decisions: 473, 160, 157, 156, 72.
 
 **The breath**
 
@@ -997,7 +997,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 473 rows (472 numbers; two rows carry the number 390): 281 in force, 146 revised, 14 turned back, 31 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 474 rows (473 numbers; two rows carry the number 390): 282 in force, 146 revised, 14 turned back, 31 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1474,6 +1474,7 @@ Of the register's 473 rows (472 numbers; two rows carry the number 390): 281 in 
 | 470 | 12-07 | behaviour | in force | C43's leg: a struck leg's place on its front at the middle (behaviour.cover_leg_across), on; C43 within |
 | 471 | 12-07 | get-up | in force | C49: a get-up's clip slows in an attempt's first 2 s while the pelvis lags its tilt (getup.lag_pace), on; five rising scenarios retimed |
 | 472 | 12-07 | criteria | one-off | C49 left out at 2.94 m/s for now; the rest of its fast starts read and written |
+| 473 | 12-07 | behaviour | in force | A struggling limb's target no faster than 4 m/s (behaviour.struggle_target_mps), on: the thigh's 457 N*m jump when a grip of two goes; scenario struggle_one_grip_goes |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
