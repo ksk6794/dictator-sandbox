@@ -17951,3 +17951,14 @@ stands at 5.41 s with the trunk upright and the knees a little bent, lays its ri
 (`life.hold_hand_delay_s` 0.6 and the palm's way), bows its head to the fist and follows it as it leaves at 6.3 s. No trunk bent back over
 the heels, no crouch on both knees. Left: the scenario's fist is a jab followed by a press the body walks into, not a press that grows,
 which is the test the audit's human figure ("leans into it at once") is about; no scenario has that.
+
+**A trunk bent into the press, tried and not offered (04:05 to 04:10).** A press that grows (a fist from 70 cm to 4 cm into the chest
+over 2.5 s, held 1.5 s; a scenario file of the night, not kept) answered today: upright and still under 45 to 147 N until 4.7 s, two steps
+back, then from 5.8 s a stance under the fist with both knees bent and the trunk upright, 150 to 180 N still on it: the milder form of the
+audit's picture. Tried: `poses.stoop` laid by the press from in front over 40 N, up to a gain of 1, 2 or 3 at 150 N (built in the
+controller, taken out again). On this press and on `effector_hold_chest` the steps went from 5 and 3 to 9 and 4, 3 and 7, 8 and 6: the
+fist's target lies inside the chest, so a chest that leans in is pushed harder; at a gain of 2 the grown press ends with the body walked
+out of the fist's reach and upright, and the jab ends with the head thrown back in the step at 5.4 s and a crooked stance at 7.5 s; the
+lean itself is not to be seen at a viewer's distance (the fist's push takes it back). Not offered. What a press asks is the rear leg
+straight as a brace and the whole body inclined from it, with the lean's cap (`balance.lean_max_cm` 10, where 150 N at the chest asks
+for about 28 cm): a part of R4's soft upright body, not a pose laid on top.
