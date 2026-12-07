@@ -1578,6 +1578,12 @@ struct FSandboxFallAimTuning
 	double CatchJointBlend = 0.0;
 	/** 1: the catch is let go once the trunk has met the world (the arms' work is done); 0: when the body lies (impact_let_go_s later). */
 	double CatchLetGoAtTrunk = 0.0;
+	/** 1: the catch's target is held by a sensed impact (catch_hold_s) only with the floor or a thing that does not move: the fist that
+	 *  felled the body, still on the chest's way, read as an impact at once and held the target 0.35 s early; 0: with anything (decision 466's trial). */
+	double CatchHoldFixed = 0.0;
+	/** The chest's lean foreseen at impact for a fall straight forward (deg), blended from catch_tilt_deg by the fall's forward share,
+	 *  as catch_reach_forward is; at catch_tilt_deg nothing changes (decision 466's trial). */
+	double CatchTiltForwardDeg = 0.0;
 	/**
 	 * R3, item c: 1 keeps the head off the floor (the neck's tone braced while falling, and the head's own joint turned away from the
 	 * floor by the sensed way: the chin in going backward, the head back going forward, the ear to the upper shoulder going sideways);

@@ -411,6 +411,8 @@
     "catch_turn_deg": 60,
     "catch_joint_blend": 1,
     "catch_let_go_at_trunk": 0,
+    "catch_hold_fixed": 0,
+    "catch_tilt_forward_deg": 70,
     "head": 1,
     "head_stiffness": 3.0,
     "head_damping": 2.0,

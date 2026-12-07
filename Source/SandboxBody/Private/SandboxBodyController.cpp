@@ -1288,7 +1288,10 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		}
 	}
 	const bool bTouched = FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0;
-	FallRun.bAimHeld = FallRun.bAimHeld || (!bReadyPhase && (bTouched || (FallSense.bValid && FallSense.TimeToImpactS < Fall.CatchHoldS)));
+	// (fall.catch_hold_fixed: by a sensed impact with the floor or a thing that stays; a thing that moves, the fist that felled the body
+	// and goes on along the chest's way, read as an impact at once.)
+	const bool bSensedHolds = FallSense.bValid && FallSense.TimeToImpactS < Fall.CatchHoldS && (Fall.CatchHoldFixed <= 0.5 || !FallSense.bOther || FallSense.bOtherFixed);
+	FallRun.bAimHeld = FallRun.bAimHeld || (!bReadyPhase && (bTouched || bSensedHolds));
 	// A catch begins only while its placement can still come in before the impact (catch_blend_s; begun later, in a fall whose way
 	// turned from backward to a side 0.26 s in, the arm reached under a body already landing and its target turned over).
 	const bool bTimeToCatch = !FallRun.bAimHeld && FallSense.bValid && FallSense.TimeToImpactS >= Fall.CatchBlendS;
@@ -1353,7 +1356,8 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 		const FTransform ChestNow = Chest->GetUnrealWorldTransform();
 		const FVector UpLocal = ChestRefRotation.UnrotateVector(FVector::UpVector);
-		const FVector FloorLocal = FSandboxBodyProbe::CatchDirectionLocal(ChestNow.GetRotation(), UpLocal, FallRun.Way, Fall.CatchTiltDeg, Fall.CatchAhead);
+		const FVector FloorLocal = FSandboxBodyProbe::CatchDirectionLocal(ChestNow.GetRotation(), UpLocal, FallRun.Way,
+			Fall.CatchTiltDeg + (Fall.CatchTiltForwardDeg - Fall.CatchTiltDeg) * FMath::Clamp(FallRun.Weights[0], 0.0, 1.0), Fall.CatchAhead);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			const int32 End = Skeleton.FindBoneIndex(Hands[Side]);

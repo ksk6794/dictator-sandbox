@@ -111,6 +111,8 @@ are four: `body.json` (the character), `poses.json` (the poses the character's m
 | `fall.catch_max_torque_scale` | factor | The arms' torque caps while they catch |
 | `fall.catch_joint_blend` | 0 or 1 | 1: a catching arm comes in and goes by its joints' turns (as the guard's arm); 0: by where its hand is (the hand target's way), which turned the elbow's target over by up to 175 degrees in a frame in 3 of the suite's scenarios with R3 on (decision 56) |
 | `fall.catch_let_go_at_trunk` | 0 or 1 | 1: the catch is let go (over the fall pose's blend) once the trunk has met the world; 0: when the body lies, `thresholds.impact_let_go_s` later |
+| `fall.catch_hold_fixed` | 0 or 1 | 1: the catch's target is held by the fall's sensed impact (`fall.catch_hold_s`) only when that impact is with the floor or a thing that does not move (the fist that felled the body, still on the chest's way, read as an impact at once and held the target 0.35 s early); 0: with anything |
+| `fall.catch_tilt_forward_deg` | deg | The chest's lean foreseen at impact for a fall straight forward, blended from `catch_tilt_deg` by the fall's forward share as `catch_reach_forward` is (less: the catching hand aims lower, sooner); at `catch_tilt_deg` it changes nothing |
 | `fall.catch_turn_deg` | deg | A catching arm is let go to the fall's pose, for the rest of that fall, once the catch's way has turned more than this from the way it was aimed by (a body that sinks forward and then tips back) |
 | `fall.head` | 0 or 1 | R3, item c: 1 braces the neck while falling and turns the head's own joint away from the floor by the sensed way; 0: not |
 | `fall.head_stiffness`, `head_damping` | factors | The neck's tone while falling |
