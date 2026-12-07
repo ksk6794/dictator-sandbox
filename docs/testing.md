@@ -18029,3 +18029,14 @@ the pictures hardly differ). The check set with 3 and the breath at 2 (`checks.p
 `Saved\Checks\d447_on`, beside `files_tables`): the push matrix, the knockdowns, the 93 pulls, the sweep table and the compliance table
 as today's line for line; the stand on three seeds 150 of 150, 146 at the first attempt, for 148 and 144 (two falls: no finding). Put to
 the owner as question 9 of the night's page.
+
+## A body on its front that settles, tried again over decision 446's third way and not kept (7 December 2026, 05:15 to 05:21)
+
+Audit 10's T1 left the prone body lying as it fell; fix 7's prone pose had been taken out for raised hips and for the palms' turn over
+(T16), which 446's third way now removes. Built again behind a switch (`life.lie_rest_front`, the trunk's front within about 37
+degrees of straight down, `lie_rest`'s times and muscles) with a new pose: the head turned 30 degrees at the neck, the arm on that side
+up by the face (swing 80, the elbow 90), the other down, the leg on that side drawn up and out (the hip 30 and 25, the knee 80), the
+other straight. On `breath_lying_front` (pair `Saved\Films\d448_front`, from above, today beside it) the body settled at 3.6 s, but the
+legs came together straight, a log, where the fall left them apart with a knee bent, which reads as more alive; the arms, at the settle's
+3 N*m/rad, did not move along the floor, and the head stayed face down. Taken out: the fall's own prone pose is the better rest, and a
+prone rest that differs would need its limbs moved by the floor's contact, not by a pose. Not offered.
