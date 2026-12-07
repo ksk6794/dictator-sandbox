@@ -2021,6 +2021,7 @@ void USandboxBodyController::UpdatePoseTurns()
 			const double Left = KneeGiveAmount[Side] > 0.0 && LastsS > 0.0 ? FMath::Clamp(1.0 - (ElapsedS - KneeGiveS[Side]) / LastsS, 0.0, 1.0) : 0.0;
 			if (Left <= 0.0)
 			{
+				KneeFoldShown[Side] = 0.0;
 				continue;
 			}
 			FSandboxPose Fold;
@@ -2035,18 +2036,26 @@ void USandboxBodyController::UpdatePoseTurns()
 					Fold.Joints[Joint].Swing1Deg = 0.5 * Tuning.Reactions.KneeGiveBendDeg;
 				}
 			}
-			// Brought in over a reflex's time, not in a frame (pose turns reach the muscles unblended). Fixed: the knee's own give is
-			// at once, and the fold follows it as a person's knee does under the weight.
+			// Brought in over a reflex's time, not in a frame (pose turns reach the muscles unblended): the fold shown rises at most
+			// 1/FoldInS a second, so a give renewed by a second blow goes on from the fold it has (timed from the give's start, the
+			// fold went to nothing in a frame and came back; the review of 7 December). Fixed: the knee's own give is at once, and the
+			// fold follows it as a person's knee does under the weight.
 			constexpr double FoldInS = 0.12;
-			const double FoldIn = FMath::Clamp((ElapsedS - KneeGiveS[Side]) / FoldInS, 0.0, 1.0);
+			const double FrameS = KneeFoldAtS >= 0.0 ? FMath::Max(ElapsedS - KneeFoldAtS, 0.0) : 0.0;
+			KneeFoldShown[Side] = FMath::Min(Left, KneeFoldShown[Side] + FrameS / FoldInS);
 			TArray<FSandboxPoseTurn> In;
-			PoseRig.BuildTurns(Fold, FMath::SmoothStep(0.0, 1.0, Left) * FMath::SmoothStep(0.0, 1.0, FoldIn), In);
+			PoseRig.BuildTurns(Fold, FMath::SmoothStep(0.0, 1.0, KneeFoldShown[Side]), In);
 			for (const FSandboxPoseTurn& Each : In)
 			{
 				MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 			}
 		}
 	}
+	else
+	{
+		KneeFoldShown[0] = KneeFoldShown[1] = 0.0;
+	}
+	KneeFoldAtS = ElapsedS;
 	// Decision 435 (life.cover_peek): over a peek the head's cover gives up its bow of the neck, so that the look toward the player
 	// (let past the gaze's bounds, StepGazeToward) starts from a head that is not bowed: added on top, its own angle back. By the
 	// peek's share alone: a peek begins only under the head's cover, and the share fades over cover_peek_in_s whatever ends it (gated
@@ -13414,8 +13423,11 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 			Tone.RelaxedJointMaxTorque[Kind] != 1.0;
 	}
 	// Decision 440 (tone.relaxed_calm_only): a body that reacts holds its head and arms; an arm that does something is not relaxed.
+	// (A pull walk is a lead as well: with its arms relaxed three of its scenarios ended otherwise, a lead dropped, a stop not held.)
 	const bool bReacting = Tone.RelaxedCalmOnly > 0.5 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger || IsStepping() || IsClipLed());
-	// (Not an arm held from outside: the yanked arm that leads the chest is the relaxed arm the owner took, decision 232.)
+	// (An arm a hand holds is placed toward it, UpdateHeldArms, and so counts as used: kept relaxed, the held arm of
+	// grab_pull_standing took a command jump of 461 N*m, past C25's 439; the review of 7 December. The yanked arm that leads the
+	// chest, decision 232's, is relaxed only until its placement begins.)
 	const bool bArmsUsed = Tone.RelaxedCalmOnly > 0.5 && (!IsHandFree(0) || !IsHandFree(1));
 	for (int32 Group = 0; Group < 5; ++Group)
 	{

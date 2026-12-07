@@ -3239,6 +3239,9 @@ private:
 	double KneeStartS[2] = { -1.0e9, -1.0e9 };
 	double KneeGiveAmount[2] = { 0.0, 0.0 };
 	double KneeGiveS[2] = { -1.0e9, -1.0e9 };
+	/** Decision 441 (reactions.knee_give_bend_deg): the knee's fold as shown, its rise held to the fold's pace, and when it was last shown. */
+	double KneeFoldShown[2] = { 0.0, 0.0 };
+	double KneeFoldAtS = -1.0;
 	int32 KneeGives = 0;
 	int32 KneeFells = 0;
 	int32 SweepFells = 0;

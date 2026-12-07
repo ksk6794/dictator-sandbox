@@ -17844,7 +17844,12 @@ for 40. At 0.3 the table is OK and the knee kick at 4 m/s stands.
 gives, in over 0.12 s (a fixed constant: pose turns reach the muscles unblended) and out with the give. With the hip at 0.3 and 40 degrees
 the knee bends forward and the body dips 0.3 to 0.5 s after the kick and rises: `legs_kick_knee_gives` takes a step of 46.2 cm and a follow of
 22.7 cm, the table's knee kick at 4 m/s stands with no step (`Saved\Matrix\kick_table_d441_fold`; today two steps), its kick at the calf
-from behind three steps for two, every other kick as today, the largest command jump 352 N*m. The suite with the trial (`Saved\Suites\knee_fold`)
+from behind three steps for two, every other kick as today, the largest command jump 352 N*m. **After the review's fix** (03:40 to 03:55: the
+fold's rise held to 1/0.12 s from the fold it has, `KneeFoldShown`, where it was timed from the give's start, which a kick's later contact frames
+reset: the fold went to nothing in a frame and came back): `legs_kick_knee_gives` a step of 45.6 cm and a follow of 21.9 (today 47.7 and 57.0),
+the table's knee kick at 4 m/s two steps, 47.7 cm and a follow of 23.4 (today three: 45.7 and 37.0 cm with the struck foot, a follow of 48.3;
+`Saved\Matrix\kick_table_d441_fold3`), the kicks from behind with lower command jumps (199 for 248, 198 for 287, 293 for 354 N*m), every
+outcome as today; the suite with the trial 373 of 374, `legs_kick_knee_gives` 3.2 cm fore and aft for 2.2; the films made again. The suite with the trial (`Saved\Suites\knee_fold`)
 373 of 374: `legs_kick_knee_gives` ends 2.9 cm fore and aft for its 2.2, a limit written for the walk; the suite's largest command jump 395
 N*m as today. Tried and not taken: the fold with the hip as weak as the knee (three steps); the fold of 60 degrees (a step of 58 cm, the
 same stance 2.28 cm fore and aft); the hip at 0.6 with 50 degrees (`legs_knee_hard_falls` gains 50.5 J for 40).
@@ -17909,3 +17914,17 @@ The Open section of `docs/decisions-today.md` keeps "the wide stance after a sec
 at 5.69 s and a regrouping step at 6.40 s; from 7.0 s on it stands in its own stance, upright, to the run's end at 10 s. What is left of the
 wide stance is the nine steps' last second, not a stance it keeps; nothing to build for it apart from the steps themselves (the steps at 80
 N*s, question 6).
+
+## The second fresh reading of the night's code (7 December 2026, 03:35 to 03:55)
+
+The code committed after the first reading (decisions 440 and 441, and `Tools\suite.ps1`'s limit of decision 443) given to a reader who
+did not write it, with the diff alone. At the files' values it found nothing that changes a run (the suite 374 of 374 with the hashes of
+`r4_peek_aimed` again after the fixes; 76 unit tests). Two findings with a switch on:
+
+- **The knee's fold went to nothing in a frame when its give was renewed** (`reactions.knee_give_bend_deg`): its rise was timed from the
+  give's start, which a later blow or a kick's later contact frames reset. Fixed: the fold shown rises at most 1/0.12 s from where it is
+  (`KneeFoldShown`). Decision 441's trial measured again with the fix (its section above).
+- **An arm a hand holds counts as used and keeps the Ready tone, against the rule's comment** (`tone.relaxed_calm_only`). Tried the other
+  way, the held arm left relaxed: `grab_pull_standing` took a command jump of 461 N*m, past C25's 439 (the suite's new limit caught it,
+  `Saved\Suites\relaxed_calm_fix2`); a pull walk taken out of the reactions as well, three `pull_walk_*` scenarios ended otherwise. The
+  rule is kept as built and its comment says why.
