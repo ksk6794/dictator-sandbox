@@ -420,8 +420,9 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 						Sides->Root = 2.0;
 						Sides->Middle = 2.0;
 					}
-					else if (Sides->Frame < FrameCount - 1)
+					else if (Sides->Frame < FrameCount - 1 || Sides->Root >= 2.0 || Sides->Middle >= 2.0)
 					{
+						// (Also after the second way, switched to the first while the arm is placed: the review of 7 December.)
 						Sides->Root = 0.0;
 						Sides->Middle = 0.0;
 					}

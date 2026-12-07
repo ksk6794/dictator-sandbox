@@ -120,11 +120,22 @@ bool FPoseRigClampTwistSideTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("with a side: 170 ends at 80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, Before, Limits, &Side)), 80.0, 1.0e-6);
 	TestEqual(TEXT("which it keeps"), Side, 1.0);
 	TestEqual(TEXT("then -170 stays at 80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, After, Limits, &Side)), 80.0, 1.0e-6);
+	TestEqual(TEXT("and the side is kept"), Side, 1.0);
 	const FQuat Inside = ChildAt(FQuat(FVector::XAxisVector, -30.0 * Deg));
 	const FQuat Same = FSandboxPoseRig::ClampToLimits(Parent, Inside, Limits, &Side);
 	TestTrue(TEXT("inside the range the rotation is given back exactly"), Same.X == Inside.X && Same.Y == Inside.Y && Same.Z == Inside.Z && Same.W == Inside.W);
 	TestEqual(TEXT("and the side let go"), Side, 0.0);
 	TestEqual(TEXT("after which -170 ends at -80"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, After, Limits, &Side)), -80.0, 1.0e-6);
+
+	// The second way (TwistSide 2): the 200 degrees beyond the range laid over its 160, backward, and the 2 never written over.
+	double Arc = 2.0;
+	TestEqual(TEXT("laid over: 90 is held at 72"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, ChildAt(FQuat(FVector::XAxisVector, 90.0 * Deg)), Limits, &Arc)), 72.0, 1.0e-6);
+	TestEqual(TEXT("170 at 8"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, Before, Limits, &Arc)), 8.0, 1.0e-6);
+	TestEqual(TEXT("-170 at -8"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, After, Limits, &Arc)), -8.0, 1.0e-6);
+	TestEqual(TEXT("-90 at -72"), TwistOf(FSandboxPoseRig::ClampToLimits(Parent, ChildAt(FQuat(FVector::XAxisVector, -90.0 * Deg)), Limits, &Arc)), -72.0, 1.0e-6);
+	const FQuat Kept = FSandboxPoseRig::ClampToLimits(Parent, Inside, Limits, &Arc);
+	TestTrue(TEXT("inside the range given back exactly"), Kept.X == Inside.X && Kept.Y == Inside.Y && Kept.Z == Inside.Z && Kept.W == Inside.W);
+	TestEqual(TEXT("and the way kept"), Arc, 2.0);
 	return true;
 }
 

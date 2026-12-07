@@ -18010,3 +18010,9 @@ no step), each through the whole suite:
 The two that fail with the second way at every breath: `fall_wall_side_braces` falls (the brace on its edge, as with decision 440's
 relaxed arms) and `getup_laid_beside_table_front`'s first start is 15.3 cm off for its 15 (13.9 today). C25's largest command jump stays
 395 N*m in every set. Both left at 0; 2 is the way to switch on before the deeper breath, once those two edges are looked at.
+
+**Read by a fresh reader (04:55 to 05:00).** The diff of decisions 446 and 447 alone, given to a reader who did not write it: at 0 both
+are the code as before, bit for bit (the breath's factor is exactly 1, `Settled` finite), no thread-safety problem (the sides are kept as
+the blends' ways are, in evaluation only), the second way continuous at both ends and across the half turn. Two weaker points, both put
+right: an arm placed under the second way and switched live to the first kept the second until it was let go (now reset), and the unit
+test checked neither the second way nor that the first keeps its side (now both).
