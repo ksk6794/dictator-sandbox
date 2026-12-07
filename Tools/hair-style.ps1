@@ -51,7 +51,11 @@ if ('style' -in $stepList) {
     $run.Output | Set-Content -Path (Join-Path $outDir 'style.log') -Encoding UTF8
     if (-not (Test-Path $report)) { Write-Output "HAIR STYLE ERROR: styling failed (numpy and scipy installed?); see $(Join-Path $outDir 'style.log')"; exit 1 }
 }
-if ('import' -in $stepList) { $imported = Invoke-StyleEditor 'import' }
+if ('import' -in $stepList) {
+    # the import writes the styled groom and its binding; export only reads
+    Stop-PoolForContent 'HAIR STYLE'
+    $imported = Invoke-StyleEditor 'import'
+}
 
 $summary = Read-JsonFile (Join-Path $outDir 'report.json')
 $line = if ($summary) { "$($summary.strands_before) strands to $($summary.strands_after) ($($summary.added) added, $($summary.cut_at_hairline) cut at the hairline)." } else { '' }

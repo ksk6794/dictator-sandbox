@@ -1,7 +1,8 @@
 # A pool of engine processes that wait for jobs (docs/fast-checks.md, SP-4; docs/recon/sp4_plan.md): started once, they take the
 # headless jobs of every tool that runs scenarios (Invoke-ScenarioBatch) until they have waited -IdleS seconds with nothing to do,
 # so that a tool's call does not pay the engine's start. A pool started on one build or settings is not used on another (its
-# fingerprint), and build.ps1, gen-assets.ps1, bake-lighting.ps1, bench.ps1, clean-saved.ps1 and every run in the headset stop it first.
+# fingerprint), and build.ps1, gen-assets.ps1, bake-lighting.ps1, bench.ps1, clean-saved.ps1, the tools that write the character's
+# assets and the fetch scripts before a copy (Stop-PoolForContent) and every run in the headset stop it first.
 #   powershell -ExecutionPolicy Bypass -File Tools\pool.ps1 -Start [-Processes 8] [-IdleS 600]
 #   powershell -ExecutionPolicy Bypass -File Tools\pool.ps1 -Stop
 #   powershell -ExecutionPolicy Bypass -File Tools\pool.ps1 -Status

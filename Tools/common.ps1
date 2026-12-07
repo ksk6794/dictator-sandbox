@@ -842,8 +842,8 @@ function Get-PoolFile { return (Join-Path $RepoRoot 'Saved\Pool\pool.json') }
 function Get-PoolPrint {
     # What a pool's process reads once at its start and a job then depends on: the project's DLLs, the engine's settings, the
     # warm-up, the assets kept and the motion library, the pose database. One hash of their names, sizes and times. Not in it: the
-    # content's assets (gen-assets.ps1 and bake-lighting.ps1 stop the pool; metahuman.ps1 and the fetch scripts do not: stop it
-    # by hand before them, Tools\pool.ps1 -Stop), the engine's own build and the .uproject.
+    # content's assets (gen-assets.ps1 and bake-lighting.ps1 stop the pool, and so, by Stop-PoolForContent, do the tools that write
+    # the character, its face, hair and clothes and the fetch scripts when they copy), the engine's own build and the .uproject.
     $parts = New-Object System.Collections.ArrayList
     $files = @()
     $files += @(Get-ChildItem (Join-Path $RepoRoot 'Binaries\Win64') -Filter '*.dll' -File -ErrorAction SilentlyContinue)
@@ -1055,6 +1055,16 @@ function Stop-Pool {
     $file = Get-PoolFile
     if (-not (Test-Path $file)) { return $null }
     try { return (Stop-PoolNow -WaitS $WaitS) } catch { return "the stop failed: $($_.Exception.Message)" }
+}
+
+function Stop-PoolForContent {
+    # A tool about to write the content's assets (the character, its face, hair and clothes, a fetched clip) stops the pool first,
+    # as gen-assets.ps1 and bake-lighting.ps1 do: a pool's process keeps the assets of Tools\batch_keep.json loaded for its life, and
+    # a later run from it would take the character as it was (the documents' audit of 7 December 2026). Ends the script with
+    # "<Verdict> ERROR" when the pool does not stop; a second call finds no pool and returns at once.
+    param([string]$Verdict)
+    $why = Stop-Pool
+    if ($why) { Write-Output "$Verdict ERROR: the pool did not stop: $why (Tools\pool.ps1 -Status)"; exit 1 }
 }
 
 function Stop-PoolNow {

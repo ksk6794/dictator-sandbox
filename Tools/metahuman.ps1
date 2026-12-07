@@ -22,6 +22,7 @@ param(
     [int]$TimeoutSec = 3600
 )
 . "$PSScriptRoot\common.ps1"
+Stop-PoolForContent 'METAHUMAN'
 
 if ($Recreate) {
     # Start from nothing: remove the character asset and its assembled output (both made by this script).

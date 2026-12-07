@@ -20,6 +20,12 @@ function Stop-Fetch([int]$Code, [string]$Line) {
     Write-Output $Line
     exit $Code
 }
+# Before a copy into Content: a pool's process may hold these assets loaded, so it is stopped first, as Stop-PoolForContent
+# does for the editor's tools; a later call finds no pool and returns at once.
+function Stop-PoolBeforeCopy {
+    $why = Stop-Pool
+    if ($why) { Stop-Fetch 2 "FETCH ERROR: the pool did not stop: $why (Tools\pool.ps1 -Status)" }
+}
 
 $engine = Get-EngineRoot
 $source = Join-Path $engine 'Templates\TemplateResources\High\Characters\Content\Mannequins'
@@ -58,6 +64,7 @@ try {
         $said += 'stock mannequin already present'
     }
     else {
+        Stop-PoolBeforeCopy
         New-Item -ItemType Directory -Force $destination | Out-Null
         Copy-Item -Path (Join-Path $source '*') -Destination $destination -Recurse -Force
         if (-not (Test-Path $marker)) {
@@ -77,6 +84,7 @@ try {
         $said += 'XR hands already present'
     }
     else {
+        Stop-PoolBeforeCopy
         foreach ($file in $xrWanted) {
             $from = Join-Path $xrSource $file
             if (-not (Test-Path $from)) {

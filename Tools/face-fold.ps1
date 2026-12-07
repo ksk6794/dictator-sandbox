@@ -73,6 +73,8 @@ if ('textures' -in $stepList) {
     $said = (@($run.Output | Where-Object { $_ -like 'FACE FOLD OK:*' }) | Select-Object -Last 1) -replace '^FACE FOLD OK: ', '' -replace '; [^;]*$', ''
 }
 $applied = $null
+# apply and restore write the face's materials and Epic's mask array; export only reads
+if ('apply' -in $stepList -or 'restore' -in $stepList) { Stop-PoolForContent 'FACE FOLD' }
 if ('apply' -in $stepList) { $applied = Invoke-FoldEditor 'apply' }
 if ('restore' -in $stepList) { $applied = Invoke-FoldEditor 'restore' }
 $materials = if ($applied) { " $(@($applied.instances).Count) skin material(s) of $($specData.character) set." } else { '' }

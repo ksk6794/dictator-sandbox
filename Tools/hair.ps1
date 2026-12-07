@@ -54,6 +54,7 @@ if ('grow' -in $stepList) {
 
 if ('import' -in $stepList) {
     if (-not (Test-Path $abc)) { Write-Output "HAIR ERROR: no ${abc}: the grow step first"; exit 1 }
+    Stop-PoolForContent 'HAIR'
     $editor = Join-Path (Get-EngineRoot) 'Engine\Binaries\Win64\UnrealEditor.exe'
     $result = Join-Path $outDir 'import.json'
     $log = Join-Path $outDir 'import.log'

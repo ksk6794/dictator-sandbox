@@ -24,6 +24,12 @@ function Stop-Fetch([int]$Code, [string]$Line, [switch]$Printed) {
     if (-not $Printed) { Write-Output $Line }
     exit $Code
 }
+# Before a copy into Content: a pool's process holds clips loaded (Tools\batch_keep.json, the motion library), so it is stopped
+# first, as Stop-PoolForContent does for the editor's tools; a later call finds no pool and returns at once.
+function Stop-PoolBeforeCopy {
+    $why = Stop-Pool
+    if ($why) { Stop-Fetch 2 "FETCH ERROR: the pool did not stop: $why (Tools\pool.ps1 -Status)" }
+}
 
 if (-not $Source) { $Source = $env:GAME_ANIMATION_SAMPLE }
 if (-not $Source) { $Source = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Unreal Projects\GameAnimationSample' }
@@ -54,6 +60,7 @@ function Copy-PriorClips {
         foreach ($file in $files) {
             $target = Join-Path $to $file.FullName.Substring($from.Length + 1)
             New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
+            Stop-PoolBeforeCopy
             Copy-Item -Path $file.FullName -Destination $target -Force
             $copied++
         }
@@ -86,6 +93,7 @@ function Copy-LocomotionClips {
         foreach ($file in $files) {
             $target = Join-Path $to $file.Name
             if ((Test-Path $target) -and -not $Force) { continue }
+            Stop-PoolBeforeCopy
             Copy-Item -Path $file.FullName -Destination $target -Force
             $copied++
         }
@@ -105,6 +113,7 @@ if (-not (Test-Path (Join-Path $sampleContent $skeleton))) {
     Stop-Fetch 2 "FETCH ERROR: Epic's Game Animation Sample was not found at $Source (download it from Fab or the Epic Games Launcher, create a project from it, and pass its folder with -Source or in GAME_ANIMATION_SAMPLE)"
 }
 
+Stop-PoolBeforeCopy
 New-Item -ItemType Directory -Force (Join-Path $destination 'Meshes') | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $destination $clipDir) | Out-Null
 Copy-Item -Path (Join-Path $sampleContent $skeleton) -Destination (Join-Path $destination $skeleton) -Force

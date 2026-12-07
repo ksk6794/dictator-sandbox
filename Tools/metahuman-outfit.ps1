@@ -46,6 +46,7 @@ param(
     [int]$TimeoutSec = 1800
 )
 . "$PSScriptRoot\common.ps1"
+Stop-PoolForContent 'METAHUMAN OUTFIT'
 $editor = Join-Path (Get-EngineRoot) 'Engine\Binaries\Win64\UnrealEditor.exe'
 New-Item -ItemType Directory -Force $ToolsOut | Out-Null
 

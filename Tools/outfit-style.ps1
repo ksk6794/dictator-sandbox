@@ -58,6 +58,8 @@ foreach ($step in $wanted) {
             exit 1
         }
     } else {
+        # apply writes the character's materials and meshes; export only reads them
+        if ($step -eq 'apply') { Stop-PoolForContent 'OUTFIT STYLE' }
         $null = Invoke-EditorStep $step
     }
 }

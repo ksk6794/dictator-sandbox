@@ -38,6 +38,7 @@ param(
     [int]$TimeoutSec = 3600
 )
 . "$PSScriptRoot\common.ps1"
+Stop-PoolForContent 'METAHUMAN HEAD'
 $editor = Join-Path (Get-EngineRoot) 'Engine\Binaries\Win64\UnrealEditor.exe'
 New-Item -ItemType Directory -Force $ToolsOut | Out-Null
 if (-not $OutDir) { $OutDir = Join-Path $ToolsOut "metahuman_head\$Name" }
