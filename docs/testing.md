@@ -17852,3 +17852,22 @@ arise without support") among the work left to soft legs. Read again on the body
 
 So nothing is left of 152's lean to build: what shows after the step back where the thigh was struck is the reaction he took. Not
 offered again without his word.
+
+## The steps at 80 N*s read again, and a regrouping step held short, tried and taken back (decision 150; 7 December 2026, 03:10 to 03:30)
+
+Question 6 of `docs/decisions-today.md` lists decision 150's bound (one or two steps at 80 N*s into the chest and the pelvis) among the work
+left to soft legs. The push matrix's row of 80 N*s (`Tools\push-matrix.ps1 -Impulses "80"`) on today's body: the chest from eight sides
+1, 1, 3, 1, 1, 2, 1 and 8 steps; the pelvis 3, 0, 1, 0, 6, 2, 2 and 2 (decision 150 read up to four and five, eight with the pelvis pushed
+forward). Inside the bound: 12 of 16. Over it, read from their logs:
+
+- the chest at 315 degrees (the matrix's run `push_spine_04_315_080.json`): the first step goes round the other foot behind, the second and third with the
+  other foot in front, and the feet end one before the other on a line (3.0 to 4.2 s, "left cannot"); four more steps undo the crossing.
+- the pelvis at 0 and 180 degrees: the foot toward the push carries the weight ("cannot", margin 0), so the first step is the other
+  foot's, across behind it; at 180 the body stands at 4.3 s with the feet 76 cm apart, and the regrouping step that closes them (65 cm,
+  5.6 s) takes two needed steps after it.
+- the chest at 90 degrees: four steps, the last two long ones forward.
+
+**Tried and taken back:** a regrouping step carried at most 30 or 40 cm toward its place, the rest closed by the next (a value of
+the balance's, `regroup_step_max_cm`, built in the tree and not committed): the pelvis at 180 degrees 5 steps for 6, every other push of the row as
+it was. What makes the count is the needed steps after a crossing, not the regrouping. The bound waits for the owner's answer to question 6
+(R4's steps from recorded motion, or dropped).

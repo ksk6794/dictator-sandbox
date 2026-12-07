@@ -907,6 +907,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
    Recommended: each becomes an item of R4's steps from recorded motion, put to him on its own film. Other: dropped. The knee that folds
    under a kick, built and off on 7 December with its films (441). The lean after a step back read again the same night: gone in the
    chest's pushes; the thigh's is the bend to the hurt thigh he kept (380; `docs/testing.md`, "The lean after a step back, read again").
+   The steps at 80 N*s read again: 12 pushes of 16 within the bound, the four over it after a crossing step (`docs/testing.md`, "The steps at 80 N*s read again").
 7. **The knockdown's fall** (99 against 374 and 383). 99: the knockdown's fall stays as it is. `life.fall_step` 1 (374, kept by 383)
    also changes how a body knocked down by the head lies; his film in 383 was the fall onto the back, not a knockdown. Recommended: a
    film of two halves of the knockdown with the step and without, for his yes. Other: the step stays as it is. The films, made on
