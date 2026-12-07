@@ -18506,3 +18506,31 @@ opens (tilt 0 to 1.3 degrees at the end, against 86 to 93 for the hand not drawn
 The box of 5 kg of 2 December: one hand 1.8 cm in the median. With the crate of 40 kg that one hand cannot lift (`prop_lift_heavy_*`)
 the criterion is met. The suite 383 of 383, the 381 of `belly_477` with their hashes; baseline `m4_chairlift`. Films
 `Saved\Films\chair_prop_chair_lift_one_hand` and `chair_prop_chair_lift_two_hands`.
+
+### The stick's blow and its hold in the hand (7 December 2026, under decision 476; for the owner, nothing changed)
+
+Why a faster stick does not move the struck part more (decision 474's table): the stick is held at one end by a grab joint free to turn,
+kept in its direction by a spring (`effectors.hand.grab_hold_nm_per_rad`, times `strike_hold_scale` 5 for a blow). At the instant of a
+blow a rod that pivots at its end brings a third of its mass to its tip, some 0.27 kg of the stick's 0.8, and turns away in the hand;
+a slow stick is pressed on by the hand for the blow's 0.15 s and moves the part more than a fast one. A sweep of the hold's multiple
+on the twenty near swings (`Saved\Sweeps\stickscale`; met speed / the struck part's change of speed, m/s):
+
+| Multiple | Belly, 3 / 5 / 7 / 10 / 12 asked | Chest | Shoulder | Head |
+| --- | --- | --- | --- | --- |
+| 5 (the files) | 0.07, 0.61, 0.18, 0.30, 0.32 | 0.08, 0.22, 0.28, 0.32, 0.60 | 0.07, 0.38, 0.50, 0.29, 0.21 | 0.17, 0.35, 0.90, 0.54 F, 0.39 F |
+| 10 | 0.07, 0.63, 0.38, 0.45, 0.37 | 0.09, 0.39, 0.55, 0.69, 1.27 | 0.09, 0.36, 0.94, 0.75, 0.43 | 0.25, 0.20, 1.65, 0.86 F, 0.69 F |
+| 20 | 0.07, 0.45, 1.11, 1.29, 0.94 | 0.15, 0.75, 1.09, 1.30, 2.21 | 0.14, 0.86, 1.25, 1.06, 0.84 | 0.07, 0.56, 2.98, 1.75 F, 1.29 F |
+| 40 | 0.16, 1.25, 1.64, 1.71, 1.16 | 0.26, 1.24, 1.88, 2.37 F, 1.41 | 0.31, 1.10, 1.94 F, 1.79 F, 1.39 | 0.24, 1.07, 4.23 F, 6.99 F, 2.87 F |
+
+(F: the body falls.) At 20 the struck part moves the more the faster the stick, from 3 to 7 or 10 m/s in every row; the last row dips at
+the belly and the shoulder, where the swing's fastest meeting is no faster (9.5 against 7.9 to 9.6). Nothing tunnels at any multiple,
+no grip is lost, the stick is never faster than the swing asks (11.2 m/s at 20), the deepest 1.84 cm (1.02 at 5). At 40 the body falls
+from 7 m/s at the chest and the shoulder. The whole suite with 20 (`-Label hold20`): 383 of 383, two moved, `prop_stick_blow_torso` and
+`prop_stick_strike_arm`. Films of two halves, "сейчас (5)" and "палка крепче в руке (20)": `Saved\Films\stick_hold_chest\pair.mp4`
+(7 m/s into the chest: at 5 the stick comes to the chest and lies on it, at 20 the body is driven back a step and turns) and
+`stick_hold_belly\pair.mp4` (12 m/s into the belly), with `compare.jpg` in each.
+
+**Not changed:** the multiple 5 is the owner's of 25 November ("on, with a hold of 5 times", half a wrist's torque of 10, which is 400
+N*m at full strength and "not a man's wrist"), to be tuned by him after his ten minutes with a stick in a session. Put to him with the
+films: 20 meets the criterion's growth up to 7 to 10 m/s; what holds a stick that firmly is the arm behind the wrist, which the hand
+of 300 N does not have.
