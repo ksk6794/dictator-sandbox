@@ -34,7 +34,7 @@ recorded stop, the legs that follow a pull (432); turned back and not offered ag
 the turned pull walk, the cover's peek, the bent elbows of the catch, the relaxed arms and neck (232, 440), the folding knee, the
 deeper breath and the twist hold, the prone face turn and shins; a hit that ends the pull walk turned back (450). **The owner's own work since 4 December
 is the face** (decision 304, [`docs/face.md`](docs/face.md)): F1 to F12 and F14 done, F13 put off by him; the head's likeness to his
-photos goes on one change at a time, each by his choice on sheets. The suite 374 of 374, 77 unit tests, baseline `catch_468`; the catch solved from the chest on (467), a dragged falling body lies (468). A
+photos goes on one change at a time, each by his choice on sheets. The suite 374 of 374, 77 unit tests, baseline `leg_470`; the catch solved from the chest on (467), a dragged falling body lies (468), a struck leg's palm on the thigh's front (470). A
 part is passed by the owner's yes on a film of two halves, today's body and the new one; its figures only bound it (decision 104). What is on, what is at 0 and what waits for the owner: [`docs/PRD.md`,
 Status](docs/PRD.md#status).
 

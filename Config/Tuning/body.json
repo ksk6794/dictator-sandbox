@@ -199,6 +199,7 @@
     "cover_head_palms": 1,
     "cover_head_spread_cm": 3.5,
     "cover_head_floor_share": 1,
+    "cover_leg_across": 1,
     "palm_head_elbow_out": -0.6,
     "palm_head_elbow_up": 0.3,
     "palm_head_elbow_fore": 1,

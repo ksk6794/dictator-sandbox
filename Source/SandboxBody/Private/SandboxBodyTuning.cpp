@@ -390,6 +390,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.fall_hurt_side")), Tuning.Behaviour.FallHurtSide);
 		Visitor(FString(TEXT("behaviour.cover_head_spread_cm")), Tuning.Behaviour.CoverHeadSpreadCm);
 		Visitor(FString(TEXT("behaviour.cover_head_floor_share")), Tuning.Behaviour.CoverHeadFloorShare);
+		Visitor(FString(TEXT("behaviour.cover_leg_across")), Tuning.Behaviour.CoverLegAcross);
 		Visitor(FString(TEXT("behaviour.palm_head_elbow_out")), Tuning.Behaviour.PalmHeadElbowOut);
 		Visitor(FString(TEXT("behaviour.palm_head_elbow_up")), Tuning.Behaviour.PalmHeadElbowUp);
 		Visitor(FString(TEXT("behaviour.palm_head_elbow_fore")), Tuning.Behaviour.PalmHeadElbowFore);
@@ -1493,6 +1494,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.FallHurtSide, 1.0, TEXT("behaviour"), TEXT("fall_hurt_side"), OutError) ||
 		!CheckRange(Behaviour.CoverHeadSpreadCm, 20.0, TEXT("behaviour"), TEXT("cover_head_spread_cm"), OutError) ||
 		!CheckRange(Behaviour.CoverHeadFloorShare, 1.0, TEXT("behaviour"), TEXT("cover_head_floor_share"), OutError) ||
+		!CheckRange(Behaviour.CoverLegAcross, 1.0, TEXT("behaviour"), TEXT("cover_leg_across"), OutError) ||
 		!CheckRange(Behaviour.PalmTurnOutS, 2.0, TEXT("behaviour"), TEXT("palm_turn_out_s"), OutError) ||
 		!CheckRange(Behaviour.PalmAimFadeFromDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_from_deg"), OutError) ||
 		!CheckRange(Behaviour.PalmAimFadeToDeg, 180.0, TEXT("behaviour"), TEXT("palm_aim_fade_to_deg"), OutError) ||

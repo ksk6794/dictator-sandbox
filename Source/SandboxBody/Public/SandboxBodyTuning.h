@@ -2097,6 +2097,10 @@ struct FSandboxBehaviourTuning
 	double FallHurtSide = 0.0;
 	double CoverHeadSpreadCm = 0.0;
 	double CoverHeadFloorShare = 0.0;
+	/** C43's leg (7 December 2026): 1 takes a struck limb's place, when the blow left no point on it, on its surface toward the trunk's
+	 *  front across the limb's length, at its middle; 0: along the trunk's front from its middle, which for a thigh drawn up before the
+	 *  trunk is its knee end, where the palm was sent. */
+	double CoverLegAcross = 0.0;
 	double PalmHeadElbowOut = 0.0;
 	double PalmHeadElbowUp = 0.0;
 	double PalmHeadElbowFore = 0.0;

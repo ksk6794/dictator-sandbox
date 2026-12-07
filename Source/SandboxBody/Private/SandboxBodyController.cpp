@@ -5470,7 +5470,16 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 			// the body has come to lie.)
 			// (0.02 s: the hits of a physics step are felt in the next tick, 1/90 s later.)
 			const FVector Near = FrameBone == Bone && ElapsedS - FramePointS < 0.02 ? FramePointCm : Middle;
-			const FVector Way = FVector::DistSquared(Near, Middle) >= 4.0 ? Near - Middle : Front;
+			FVector Way = FVector::DistSquared(Near, Middle) >= 4.0 ? Near - Middle : Front;
+			// behaviour.cover_leg_across: a limb's place without the blow's point is on its side toward the trunk's front across its
+			// length (its length the way from its joint to its middle), not at its end (a thigh drawn up points along that front).
+			if (Tuning.Behaviour.CoverLegAcross > 0.5 && !IsTrunkBone(Bone) && FVector::DistSquared(Near, Middle) < 4.0)
+			{
+				const FVector Length = (Middle - Struck->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
+				const FVector Across = (Front - Length * (Front | Length)).GetSafeNormal();
+				const FVector UpAcross = (Up - Length * (Up | Length)).GetSafeNormal();
+				Way = !Across.IsNearlyZero() ? Across : !UpAcross.IsNearlyZero() ? UpAcross : Way;
+			}
 			FName OnBone = Bone;
 			FVector On;
 			FVector Out;

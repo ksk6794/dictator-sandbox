@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 469; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 470; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -331,7 +331,7 @@ before it.
 - The head's protective pose is written as joint angles, not taken from a clip, and held lying by muscles of its own, in over 0.5 s. By: `poses.protect_head`; `behaviour.protect_spine_nm_per_rad` 200, `behaviour.protect_neck_nm_per_rad` 40, `behaviour.protect_arms_nm_per_rad` 120, `behaviour.protect_legs_nm_per_rad` 200, `behaviour.protect_damping_s` 0.15, `behaviour.protect_blend_s` 0.5. Decisions: 61.
 - A leg's cover begins 0.15 s after its hit, and not at all if a hand takes hold of a leg meanwhile; a hand that takes a leg lets a leg's cover go. By: `behaviour.protect_held_leg` 1, `behaviour.protect_leg_wait_s` 0.15. Decisions: 73.
 - The head's cover on the floor is both palms together on the back of the head, 3.5 cm either side of its middle, held by contact, the elbows forward and in before the face; on a body on its back too. By: `behaviour.cover_head_palms` 1, `behaviour.cover_head_spread_cm` 3.5, `behaviour.palm_head_elbow_out` -0.6, `behaviour.palm_head_elbow_up` 0.3, `behaviour.palm_head_elbow_fore` 1, `behaviour.cover_head_floor_share` 1. Decisions: 170, 165, 139, 99.
-- A lying body that is struck takes hold of the struck place with its palms over the cover's pose: both palms on a struck belly or groin, a hand that touches a struck thigh, held by contact and not near it at a distance. By: `behaviour.cover_palms` 1. Decisions: 170, 142, 138, 98.
+- A lying body that is struck takes hold of the struck place with its palms over the cover's pose: both palms on a struck belly or groin, a hand that touches a struck thigh, held by contact and not near it at a distance; a struck leg's place, which has no point of the blow, is on its front at the middle of its length, not at its knee end. By: `behaviour.cover_palms` 1, `behaviour.cover_leg_across` 1. Decisions: 470, 170, 142, 138, 98.
 - The palms let go before the cover does, so that the arms are back in the cover's pose as it fades. By: `behaviour.palm_turn_out_s` 0.15, `behaviour.palm_release_s` 0.6. Decisions: 165.
 - A cover held 2 s without a hit tires: the muscles of its legs, trunk and neck go down to 0.15 of their strength over 1.5 s, the arms keep the cover, and a hit that starts a cover brings the strength back. By: `life.cover_tire` 1, `life.cover_tire_after_s` 2.0, `life.cover_tire_in_s` 1.5, `life.cover_tire_share` 0.85. Decisions: 369, 346.
 - The give of a lying body's struck part is built and stays at 0. By: `reactions.lying_flinch` 0. Decisions: 142.
@@ -878,7 +878,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   the struck place on the floor and the head's cover's elbows; C48, both hands before the trunk; C47, the lying head under a blow;
   C29, the feet's lift when pulled along. Where the measure is wrong and not the body, the change of the measure is put to him.
   C41 done and on (458). C49: the measure changed (459: 2.6 m/s at the 90th, a clip after a roll a start of its own); the arm under
-  a rolling body brought out ahead built at 0 (`getup.turn_free_s`) and left there; C49 taken up again after the four others (460). C43: the measure by its human figures; the leg's palm, the place chosen as the hand goes, put off with C49 (461). C48: both hands straight ahead, a hand first to a side or aslant; `hand_135`, `blow_000` and one elbow at 108 degrees put off with them (462). C47: judged at 0.4 of the standing travel, within (463). C29: the first foot off the floor on the median, the calf left out, within (464). Of decision 457's six rows the measures are done; the body's misses of C49, C43's leg and C48 wait. C49: a roll waits up to 0.5 s for the trunk to be still before its clip, on (465); C43's leg tried twice more and not built (the arm's reach in the curled pose holds it).
+  a rolling body brought out ahead built at 0 (`getup.turn_free_s`) and left there; C49 taken up again after the four others (460). C43: the measure by its human figures; the leg's palm, the place chosen as the hand goes, put off with C49 (461); the leg's place taken on the thigh's front, on, C43 within (470). C48: both hands straight ahead, a hand first to a side or aslant; `hand_135`, `blow_000` and one elbow at 108 degrees put off with them (462). C47: judged at 0.4 of the standing travel, within (463). C29: the first foot off the floor on the median, the calf left out, within (464). Of decision 457's six rows the measures are done; the body's misses of C49, C43's leg and C48 wait. C49: a roll waits up to 0.5 s for the trunk to be still before its clip, on (465); C43's leg tried twice more and not built (the arm's reach in the curled pose holds it).
 
 ## Questions: decisions that disagree, and decisions against the files
 
@@ -996,7 +996,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 470 rows (469 numbers; two rows carry the number 390): 279 in force, 146 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 471 rows (470 numbers; two rows carry the number 390): 280 in force, 146 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1470,6 +1470,7 @@ Of the register's 470 rows (469 numbers; two rows carry the number 390): 279 in 
 | 467 | 12-07 | fall | in force | The new catch on: from the chest, ahead 1, lean 55, forward reach 0.75; four scenarios' bounds moved; two consequences to take apart |
 | 468 | 12-07 | fall, get-up | in force | A falling body dragged along the floor lies down (fall.dragged_lies), on |
 | 469 | 12-07 | criteria, behaviour | in force | C34's rising leg cover at 0.63 s for 0.6, after a fall that props on the chest-solved arm, taken as it is |
+| 470 | 12-07 | behaviour | in force | C43's leg: a struck leg's place on its front at the middle (behaviour.cover_leg_across), on; C43 within |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
