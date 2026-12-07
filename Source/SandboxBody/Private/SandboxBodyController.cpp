@@ -14385,7 +14385,7 @@ bool USandboxBodyController::FindSurface(const FBodyInstance& Body, const FVecto
 
 double USandboxBodyController::PalmArmScale(FName ChildBone) const
 {
-	// (A body that lies holds its arms with a fifth of a standing body's spring: at twice that, an arm of a body slumped against a wall
+	// (A body that lies holds its arms with about a seventh of a standing body's spring, 6 N*m/rad for 40: at twice that, an arm of a body slumped against a wall
 	// could not lift its hand to its head, 21 cm short; FR-62, decision 171.)
 	const double Strength = State == ESandboxBodyState::Lying && Tuning.Behaviour.PalmArmStrengthLying > 0.0 ? Tuning.Behaviour.PalmArmStrengthLying
 		: Tuning.Behaviour.PalmArmStrength;

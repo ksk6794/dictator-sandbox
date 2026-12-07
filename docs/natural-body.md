@@ -38,7 +38,7 @@ and the status in [`docs/PRD.md`, "Status"](PRD.md#status).
 
 ## Requirements and criteria
 
-The track adds nine requirements and 26 criteria (and, on 27 November 2026, thirteen more, C28 to C40, for the owner's FR-44 to FR-55 of `docs/PRD.md`; they are at the end of the criteria). Every limit below is a proposal: the owner sets each figure when its part begins, as for every milestone. "Today" is what the body does on 25 November 2026, as N1's first scorecard measured it (`Saved\Natural\before_track`; `docs/testing.md`, "N1"). No limit has been changed by what was measured.
+The track adds nine requirements and 26 criteria (and, on 27 November 2026, thirteen more, C28 to C40, for the owner's FR-44 to FR-55 of `docs/PRD.md`; they are at the end of the criteria). Every limit below is a proposal: the owner sets each figure when its part begins, as for every milestone. "Today" is what the body does on 25 November 2026, as N1's first scorecard measured it (`Saved\Natural\before_track`; `docs/testing.md`, "N1"). No limit has been changed by what was measured but one: C46's feet fore and aft, 5 cm proposed and 8 cm by the owner's word on L2's films, where 6.5 cm had been measured (decision 125).
 
 ### Requirements
 

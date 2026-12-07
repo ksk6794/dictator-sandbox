@@ -18170,7 +18170,7 @@ quarters and shut, the change at the lid's fold and at its outer corner, where a
 as before. The suite 374 of 374 with `r4_peek_aimed`'s hashes; `Tools\frame-budget.ps1` OK, far 7.32, near 7.89, session 6.95 ms, the
 card's memory 5.14 GB. The owner: «Берём пробу». `Content/HeadImport` removed after the build.
 
-## The owner's answers to the night's page, switched on together (decision 455; 7 December 2026, 10:40 to 11:30)
+## The owner's answers to the night's page, switched on together (decision 455; 7 December 2026, after 09:56 to 10:27: the files' commit eb86c93 at 10:24, the documents' daf9730 at 10:27; first written as 10:40 to 11:30, ahead of the clock, and put right by the commits' times in the documents' audit)
 
 Every answer as recommended. The values together on the suite (`-Tune`, before the files): 363 of 374. The expected: the four that
 measure the muscles, the side brace at a wall, `legs_kick_knee_gives`' feet fore and aft (3.27 cm for 2.2), `breath_lying_front`'s

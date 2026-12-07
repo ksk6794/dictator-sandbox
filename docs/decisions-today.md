@@ -990,7 +990,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 457 rows (456 numbers; two rows carry the number 390): 267 in force, 145 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 457 rows (456 numbers; two rows carry the number 390): 268 in force, 144 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1121,7 +1121,7 @@ Of the register's 457 rows (456 numbers; two rows carry the number 390): 267 in 
 | 125 | 11-30 | criteria | in force | C46's bounds for the stance gathered after a step |
 | 126 | 11-30 | body | in force | When the step begins: at once; a person's delays stay off |
 | 127 | 11-30 | criteria | revised by 150 | A bound: one or two steps at 80 N*s, chest and pelvis |
-| 128 | 11-30 | tools, process | revised by 151 | Rows with no film decided by Claude; the head at 30 |
+| 128 | 11-30 | tools, process | in force | Rows with no film decided by Claude; the head at 30 (151's revision taken back by 451) |
 | 129 | 11-30 | body | in force | The flat hands go on; a living, mobile hand is wanted (FR-65) |
 | 130 | 11-30 | body | in force | A tilted body's step eases in over its tilt's time |
 | 131 | 11-30 | body | in force | The jaw struck: that side palm on the head; elbows rule |
@@ -1213,7 +1213,7 @@ Of the register's 457 rows (456 numbers; two rows carry the number 390): 267 in 
 | 217 | 12-01 | body | in force | The sitting breath on |
 | 218 | 12-01 | body | in force | The sitting breath kept at the price of one pressed fall |
 | 219 | 12-01 | tools, process | one-off | The eighth window's delegation: ten hours, R4's soft body first |
-| 220 | 12-01 | body | revised by 243 | R4's relaxed arms and neck: built, left at 0 |
+| 220 | 12-01 | body | revised by 455 | R4's relaxed arms and neck: built, left at 0 (on by 455) |
 | 221 | 12-01 | R4 | revised by 409 | C29: a body led by a pull of the wrist, built and left at 0 |
 | 222 | 12-01 | body | in force | The knee placed about its anatomical axis at a kick from outside |
 | 223 | 12-01 | behaviour | in force | C12: a hand only near the face is anticipated as a blow, left as it is |

@@ -273,9 +273,9 @@ $lands = @($hits | Where-Object { $null -ne $_.r.step_lift_s } | ForEach-Object 
 Row 'C8' 'Mechanics come first' "the strength changes $(Num (Least $strengths) 'F3') s and a target $(Num (Least $targets) 'F3') s after the hit is felt" 'trunk 106 ms, head 142 ms' 'react_passive_first' @() @{ first_change_s = (Least $strengths) }
 Row 'C9' 'The reflex after a hit that was not seen' "$(Num (Middle $targets) 'F3') s ($(Num (Least $targets) 'F3') to $(Num (Most $targets) 'F3'), $($targets.Count) hits)" '0.07 to 0.11 s' '0.07 to 0.11 s' @(@((Least $targets), 0.07, 0.11), @((Most $targets), 0.07, 0.11)) @{ median_s = (Middle $targets) }
 Row 'C10' 'The recovery step' "lifts at $(Num (Least $lifts) 'F3') to $(Num (Most $lifts) 'F3') s, down by $(Num (Most $lands) 'F3') s ($($lifts.Count) of $($hits.Count) pushes stepped)" 'lift 0.24 to 0.33, down 0.44 to 0.58' 'lift 0.20 or later, down by 0.58 (a measure since decision 126)' @(@((Least $lifts), 0.20, $null), @((Most $lands), $null, 0.58)) @{ first_lift_s = (Least $lifts); last_land_s = (Most $lands) }
-Row 'C11' 'A blow that is seen is met' 'no perception yet' 'moves 0.6 as far; 65 to 145 ms before' '0.7 or less; 50 ms' @()
-Row 'C12' 'A gesture is not taken for a blow' 'no perception yet' '-' '0' @()
-Row 'C13' 'The body looks' 'no gaze yet' '-' '15 degrees; more than half' @()
+Row 'C11' 'A blow that is seen is met' 'not measured: the anticipation and the guard are built (N5) and at 0 in the files (play.ps1 -Perception)' 'moves 0.6 as far; 65 to 145 ms before' '0.7 or less; 50 ms' @()
+Row 'C12' 'A gesture is not taken for a blow' 'not measured: the anticipation is built (N5) and at 0 in the files' '-' '0' @()
+Row 'C13' 'The body looks' 'not measured: the gaze is built (N5) and at 0 in the files' '-' '15 degrees; more than half' @()
 
 # Falls: "forward" and "sideways" by the way the fall went (the centre of mass, 90 is the way the body faces).
 function Get-FallWay($run) {
@@ -362,8 +362,8 @@ if ($null -ne $sway.period_s) { $periodText = "period $(Num $sway.period_s) s (c
 $periodCount = 0
 if ($null -ne $sway.period_s) { $periodCount = 1 }
 Row 'C22' 'Sway of the stance' "centre of pressure $(Num $copMmS 'F1') mm/s, side to side $(Num $copMl 'F1') mm RMS (fore and aft $(Num (10 * [double]$sway.cop_rms_ap_cm) 'F1')); $periodText" '9.2 +- 1.6 mm/s; 4.0 +- 1.3 mm' '6 to 12 mm/s; 2 to 6 mm; no period' @(@($copMmS, 6, 12), @($copMl, 2, 6), @($periodCount, $null, 0)) @{ cop_mmps = $copMmS; cop_ml_mm = $copMl; period_s = $sway.period_s }
-Row 'C23' 'No two answers are the same' 'identical by design (no variation yet)' 'a quarter get up alike' '2 cm apart after 2 s' @()
-Row 'C24' 'The outcome tables hold on three seeds' 'no variation yet' '-' 'all pass' @()
+Row 'C23' 'No two answers are the same' 'not measured: a run of seed 0 draws nothing (R10); with a seed the answers vary by life.vary, on in the files' 'a quarter get up alike' '2 cm apart after 2 s' @()
+Row 'C24' 'The outcome tables hold on three seeds' 'not measured here: the stand on three seeds is Tools\getup-seeds.ps1' '-' 'all pass' @()
 
 # From the latest run of the suite, which has to be of the build that is there: its figures are not of this set, nor of -Tune.
 $suite = Read-JsonFile (Join-Path $ToolsOut 'suite.json')
@@ -431,11 +431,11 @@ $drops = @($jumps | Sort-Object { -$_.strength })
 $torques = @($jumps | Sort-Object { -$_.torque })
 $leaps = @($jumps | Sort-Object { -$_.jump })
 if ($turns.Count -gt 0) {
-    Row 'C25' 'Largest jump of the torque a command asks for; its largest change in a frame, a motion''s included; a target''s; a strength''s' "$(Num $leaps[0].jump 'F0') N*m ($($leaps[0].jump_joint), $($leaps[0].scenario) at $(Num $leaps[0].jump_t) s; over 100 N*m in $(@($jumps | Where-Object { $_.jump -gt 100 }).Count) scenarios); $(Num $torques[0].torque 'F0') N*m ($($torques[0].torque_joint), $($torques[0].scenario) at $(Num $torques[0].torque_t) s); $(Num $turns[0].turn 'F1') degrees ($($turns[0].turn_joint), $($turns[0].scenario) at $(Num $turns[0].turn_t) s); strength by $(Num (100 * $drops[0].strength) 'F0')% ($($drops[0].strength_joint), $($drops[0].scenario)); $($turns.Count) scenarios of the suite written $suiteWritten, with the files' values" '-' 'set in N2; until then the baseline''s' @() @{ jump_nm = $leaps[0].jump; torque_nm = $torques[0].torque; target_deg = $turns[0].turn; strength = $drops[0].strength }
+    Row 'C25' 'Largest jump of the torque a command asks for; its largest change in a frame, a motion''s included; a target''s; a strength''s' "$(Num $leaps[0].jump 'F0') N*m ($($leaps[0].jump_joint), $($leaps[0].scenario) at $(Num $leaps[0].jump_t) s; over 100 N*m in $(@($jumps | Where-Object { $_.jump -gt 100 }).Count) scenarios); $(Num $torques[0].torque 'F0') N*m ($($torques[0].torque_joint), $($torques[0].scenario) at $(Num $torques[0].torque_t) s); $(Num $turns[0].turn 'F1') degrees ($($turns[0].turn_joint), $($turns[0].scenario) at $(Num $turns[0].turn_t) s); strength by $(Num (100 * $drops[0].strength) 'F0')% ($($drops[0].strength_joint), $($drops[0].scenario)); $($turns.Count) scenarios of the suite written $suiteWritten, with the files' values" '-' '439 N*m over the whole suite (decision 443; suite.ps1 holds it)' @() @{ jump_nm = $leaps[0].jump; torque_nm = $torques[0].torque; target_deg = $turns[0].turn; strength = $drops[0].strength }
 } else {
     # (In a check set with the suite the scorecard may read suite.json while the suite is still running: said, not left out.)
     $why = if ($suiteTier) { "the latest suite run is the tier '$suiteTier', not the whole suite (run Tools\suite.ps1)" } else { 'no finished run of the suite to read (run Tools\suite.ps1 first, or apart from a check set that runs it)' }
-    Row 'C25' 'Largest jump of the torque a command asks for' $why '-' 'no larger than the baseline' @()
+    Row 'C25' 'Largest jump of the torque a command asks for' $why '-' '439 N*m over the whole suite (decision 443; suite.ps1 holds it)' @()
 }
 Row 'C26' 'Hit, pushed and held in every new phase' 'the get-up has its three scenarios' '-' 'each new phase its three' @()
 
