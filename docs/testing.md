@@ -18281,3 +18281,13 @@ first second 1.38 m/s in the median for 2.19 and 5 over 2.6 for 17, all but one 
 the foot at the 90th percentile of the starts, and the runner counts a clip begun after a roll as a start of its own (`after_roll`;
 the suite 374 of 374 against `c41_458`, every hash). The whole scorecard so (`c49_459`): C49 out, 247 starts, the hand 1.77 m/s in the
 median, 4.73 at the 90th, 8.13 at most; the 85 clips begun after a roll 3.63 and 6.89. The body's part comes next.
+
+**The body's trial (decision 459, 14:35 to 14:49):** `getup.turn_free_s`, a stage of the turn after the prop in which the arm the body
+lay on goes alone to the settled pose's. On the 93 trials that roll or turn: at 0.3, 0.4, 0.5, 0.7 and 1.0 s the clips begun after a
+roll 4.09, 4.2, 5.27, 6.15 and 5.73 m/s at the 90th percentile for 6.89 (the medians 3.29 to 3.91 for 3.63); 0.4 with
+`turn_over_s` 2.2, 5.01. At 0.4 trial 25 of seed 2 goes 2.74 m/s for 7.67 (`Saved\Films\c49_free_25\pair.mp4`), and the get-ups
+are 0.18 s longer in the median, 0.9 at the 90th, with less of the world (0.63 of the weight for 0.72). The whole scorecard so
+(`c49_free04`): C49 4.06 at the 90th for 4.73, out; the foot's most 7.20 for 4.58. The suite with it (`c49_free04`) loses five
+scenarios timed to a rising body: `command_give_hand_rising`, `getup_drag_ankles_sit`, `getup_phase_sit_push`, and by the
+head's lowering at 2.2 m/s for 2.0 `protect_hit_rising_head` and `protect_hit_rising_trunk`. The arm freed is one cause of the jerk
+after a roll, not the whole: most clips after a roll still begin over 2.6 m/s. Built at 0 (every hash of `c41_458`).

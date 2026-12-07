@@ -2793,6 +2793,13 @@ struct FSandboxGetUpTuning
 	double TurnOverS = 0.0;
 	double TurnSettleS = 0.0;
 	double TurnWaitS = 0.0;
+	/**
+	 * C49 (decision 459): a body propped on the hand that came over, which does not settle, first frees the arm it lay on for this
+	 * long: that arm alone goes to the settled pose's (raised, turned out, the elbow bent) while the other stays on its prop, and the
+	 * clip begins after it. Without it the arm stayed under the chest and was flung out ahead at 5 to 8 m/s as the clip began. 0: no
+	 * such stage, as before. s.
+	 */
+	double TurnFreeS = 0.0;
 	double TurnSideDeg = 0.0;
 	/**
 	 * R2, step 10 (docs/recon/r2_rest_plan.md), each with the matcher and each 0 bit for bit as before:

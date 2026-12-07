@@ -894,6 +894,7 @@
     "turn_push_s": 0.8,
     "turn_over_s": 1.0,
     "turn_settle_s": 1.2,
+    "turn_free_s": 0,
     "turn_wait_s": 1.0,
     "turn_side_deg": 45,
     "fit_surface": 1,

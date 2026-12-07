@@ -960,6 +960,7 @@ namespace
 		Visitor(FString(TEXT("getup.turn_push_s")), Tuning.GetUp.TurnPushS);
 		Visitor(FString(TEXT("getup.turn_over_s")), Tuning.GetUp.TurnOverS);
 		Visitor(FString(TEXT("getup.turn_settle_s")), Tuning.GetUp.TurnSettleS);
+		Visitor(FString(TEXT("getup.turn_free_s")), Tuning.GetUp.TurnFreeS);
 		Visitor(FString(TEXT("getup.turn_wait_s")), Tuning.GetUp.TurnWaitS);
 		Visitor(FString(TEXT("getup.turn_side_deg")), Tuning.GetUp.TurnSideDeg);
 		Visitor(FString(TEXT("getup.fit_surface")), Tuning.GetUp.FitSurface);
@@ -1928,6 +1929,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.TurnPushS, 10.0, TEXT("getup"), TEXT("turn_push_s"), OutError) ||
 		!CheckRange(GetUp.TurnOverS, 10.0, TEXT("getup"), TEXT("turn_over_s"), OutError) ||
 		!CheckRange(GetUp.TurnSettleS, 10.0, TEXT("getup"), TEXT("turn_settle_s"), OutError) ||
+		!CheckRange(GetUp.TurnFreeS, 5.0, TEXT("getup"), TEXT("turn_free_s"), OutError) ||
 		!CheckRange(GetUp.TurnWaitS, 10.0, TEXT("getup"), TEXT("turn_wait_s"), OutError) ||
 		!CheckRange(GetUp.TurnSideDeg, 90.0, TEXT("getup"), TEXT("turn_side_deg"), OutError) ||
 		!CheckRange(GetUp.FitSurface, 1.0, TEXT("getup"), TEXT("fit_surface"), OutError) ||

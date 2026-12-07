@@ -666,7 +666,18 @@ void USandboxBodyController::ApplyPose()
 		if (GetUpRun.TurnStage != INDEX_NONE)
 		{
 			Roll = GetUpRun.TurnStage == 0 ? Tuning.Poses.TurnGather : GetUpRun.TurnStage == 1 ? Tuning.Poses.TurnPush :
-				GetUpRun.TurnStage == 2 ? Tuning.Poses.TurnOver : Tuning.Poses.TurnSettle;
+				GetUpRun.TurnStage == 2 || GetUpRun.TurnStage == 4 ? Tuning.Poses.TurnOver : Tuning.Poses.TurnSettle;
+			// C49 (decision 459; getup.turn_free_s): freeing the arm it lay on, the left in the pose as written (its first four joints
+			// after the trunk's three: clavicle_l, upperarm_l, lowerarm_l, hand_l) takes the settled pose's.
+			if (GetUpRun.TurnStage == 4)
+			{
+				constexpr int32 NearArmFirst = 3;
+				constexpr int32 NearArmCount = 4;
+				for (int32 Joint = NearArmFirst; Joint < NearArmFirst + NearArmCount; ++Joint)
+				{
+					Roll.Joints[Joint] = Tuning.Poses.TurnSettle.Joints[Joint];
+				}
+			}
 		}
 		// Once it has come in, on toward getup.roll_push times its angles (UpdateRoll).
 		if (GetUpRun.bRollPushed)
@@ -710,7 +721,7 @@ void USandboxBodyController::ApplyPose()
 	if (bRoll && GetUpRun.TurnStage != INDEX_NONE)
 	{
 		RollBlendS = GetUpRun.TurnStage == 0 ? Tuning.GetUp.TurnGatherS : GetUpRun.TurnStage == 1 ? Tuning.GetUp.TurnPushS :
-			GetUpRun.TurnStage == 2 ? Tuning.GetUp.TurnOverS : Tuning.GetUp.TurnSettleS;
+			GetUpRun.TurnStage == 2 ? Tuning.GetUp.TurnOverS : GetUpRun.TurnStage == 4 ? Tuning.GetUp.TurnFreeS : Tuning.GetUp.TurnSettleS;
 	}
 	// The protective pose comes and goes over its own blend (PoseBlendOverrideS, R10): over the fall's 0.15 s it would be a jump.
 	Animation->SetTargetPose(Bones, PoseBlendOverrideS >= 0.0 ? PoseBlendOverrideS : bRoll ? RollBlendS : bDown ? Tuning.Poses.FallBlendS : Tuning.Poses.BlendS);
@@ -3917,6 +3928,7 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		const bool bNext = GetUpRun.TurnStage == 0 ? StageS >= Tuning.GetUp.TurnGatherS :
 			GetUpRun.TurnStage == 1 ? (bRead && (SideDeg >= Tuning.GetUp.TurnSideDeg || bFacingDown)) || StageS >= Tuning.GetUp.TurnPushS + Tuning.GetUp.TurnWaitS :
 			GetUpRun.TurnStage == 2 ? (bDown && GetUpRun.TurnPalmAtS < 0.0) || bPropped || StageS >= Tuning.GetUp.TurnOverS + Tuning.GetUp.TurnWaitS :
+			GetUpRun.TurnStage == 4 ? StageS >= Tuning.GetUp.TurnFreeS :
 			StageS >= Tuning.GetUp.TurnSettleS;
 		if (!bNext)
 		{
@@ -3934,7 +3946,15 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 			ApplyPose();
 			return;
 		}
-		bDone = bDown || bPropped || (GetUpRun.TurnStage == 3 && bRead && bFacingDown);
+		// C49 (decision 459): propped, it frees the arm it lay on before its clip.
+		if (GetUpRun.TurnStage == 2 && bPropped && Tuning.GetUp.TurnFreeS > 0.0)
+		{
+			GetUpRun.TurnStage = 4;
+			GetUpRun.TurnStageAtS = ElapsedS;
+			ApplyPose();
+			return;
+		}
+		bDone = bDown || bPropped || (GetUpRun.TurnStage == 3 && bRead && bFacingDown) || (GetUpRun.TurnStage == 4 && bRead && bFacingDown);
 		GetUpRun.bTurnedOver = bRead && bFacingDown;
 	}
 	else
