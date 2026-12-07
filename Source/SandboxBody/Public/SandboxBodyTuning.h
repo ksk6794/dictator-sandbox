@@ -2254,6 +2254,15 @@ struct FSandboxLifeTuning
 	double ProneTurnYawDeg = 0.0;
 	double ProneTurnDps = 0.0;
 	/**
+	 * Decision 449 (audit 10's reader of the falls, finding 16: "lying prone with both shins lifted 30 degrees off the floor, feet in
+	 * the air, for 0.5 to 0.6 s"; the knees held bent against gravity after the landing). prone_legs 1: a body that lies on its front
+	 * (the trunk's front within about 37 degrees of straight down) as it comes to lie holds its fall's pose with the hips' and the
+	 * knees' bend times prone_legs_share, so that the shins come down onto the floor.
+	 * 1 from the landing (in the fall's last moments as well), 2 only once the body lies.
+	 */
+	double ProneLegs = 0.0;
+	double ProneLegsShare = 0.0;
+	/**
 	 * A hand that comes to what holds the body (theme T6: held by the forearm for 3 s, a fist in the chest for 3 s, and no hand
 	 * ever comes up to the grip). hold_hand 1: a standing body that a hand has held, or something has pressed with
 	 * press_look_from_n or more, for hold_hand_delay_s lays the palm of a free hand on the held or pressed place (the palm's own

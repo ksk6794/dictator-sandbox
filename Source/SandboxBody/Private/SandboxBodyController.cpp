@@ -487,6 +487,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	CoverPeekDraws = 0;
 	ProneTurnSide = 0;
 	ProneTurnDraws = 0;
+	bProneLegsDown = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
 	bFallStep = false;
@@ -613,6 +614,23 @@ void USandboxBodyController::ApplyPose()
 		if (State == ESandboxBodyState::Falling && FallRun.bCurl && FallRun.bActive && Tuning.FallAim.Curl > 0.5)
 		{
 			Pose = &Tuning.Poses.FallCurl;
+		}
+		// Decision 449 (life.prone_legs): come to lie on its front, the fall's hips and knees let down, so that the shins lie.
+		FSandboxPose Lowered;
+		if (bProneLegsDown)
+		{
+			{
+				Lowered = *Pose;
+				for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
+				{
+					const FString Name(SandboxPoseJoints[Joint]);
+					if (Name.StartsWith(TEXT("thigh_")) || Name.StartsWith(TEXT("calf_")))
+					{
+						Lowered.Joints[Joint].Swing1Deg *= Tuning.Life.ProneLegsShare;
+					}
+				}
+				Pose = &Lowered;
+			}
 		}
 		// Audit 10 (life.lie_rest): a body that has lain a while has settled, by the way it lies; a get-up rises from that pose.
 		if (bLieRestPose && (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
@@ -16942,6 +16960,19 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateIdleLife(DeltaTime);
 	UpdateVariation(DeltaTime);
 	UpdateLieRest(DeltaTime);
+	// Decision 449 (life.prone_legs): a body come down on its front, falling or lying, lets its fall's hips and knees down at once.
+	if (Tuning.Life.ProneLegs > 0.5)
+	{
+		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.prone_turn): in a fall, landed.
+		constexpr double ProneZ = -0.6;
+		// 2: only once the body lies, not in its fall's last moments.
+		const bool bDown = ((State == ESandboxBodyState::Falling && Tuning.Life.ProneLegs < 1.5) || State == ESandboxBodyState::Lying) && TrunkForward().Z <= ProneZ;
+		if (bDown != bProneLegsDown)
+		{
+			bProneLegsDown = bDown;
+			ApplyPose();
+		}
+	}
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
 	UpdateStumble();

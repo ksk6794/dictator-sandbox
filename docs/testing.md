@@ -18055,3 +18055,25 @@ scorecard as today's (`Saved\Natural\d448_on`). Filmed close on the head of `bre
 today's stays face down. Read by a fresh reader: no defect; at 0 nothing runs or draws, the new chance's purpose leaves every other
 stream as it was; the turn's pace is about 52 degrees a second for the 60 asked (the gaze's easing toward a goal a step away), and a
 body on the threshold's edge could turn and return by turns, so a body that has turned keeps on to a front 27 degrees further from down (the suite with it: the same hashes as without).
+
+## A body down on its front lets its shins down, built at 0 (decision 449; 7 December 2026, 05:46 to 06:12)
+
+Audit 10's reader of the falls, finding 16, which the audit's later reading still saw: landed on its front, the body holds its shins 30
+degrees off the floor, the fall's knees bent against gravity. `life.prone_legs` takes the fall's pose with the hips' and the knees' bend
+(`swing1_deg` of `thigh_*` and `calf_*`) times `prone_legs_share` once the trunk's front is within about 37 degrees of straight down: 1 from
+the landing (in the state Falling as well; the pose is applied again as the condition changes), 2 only in the state Lying. In
+`hit_chest_200_forward_falls` (lying at 4.02 s, landed at about 3.6): with 1 the legs lie 0.2 s after the landing, with 2 they come down
+from 4.4 s and lie by 4.7, today they are up past 4.7 s (`Saved\Films\d449_shins`, `d449_shins2`, close from the side).
+
+| Set | Passed | Moved | What fails |
+| --- | --- | --- | --- |
+| 1 | 370 | 46 | energy gained 40.3 J for 40 (one fall, two scenarios); `breath_lying_front` still 1.14 s for 1; `room_movable_fall_gets_up` |
+| 2 | 371 | 41 | rest after the fall 3.32 s for 3 (the same fall); still 1.28 s for 1 |
+| 1, with 446 at 3, 447 at 2 and 448 | 370 | | the same four, still 1.04 s |
+| 2, with 446 at 3, 447 at 2 and 448 | 371 | | the same three, still 1.08 s |
+
+`room_movable_fall_gets_up` with 1: the body comes to lie on the movable furniture otherwise, and every get-up from 5.94 s on is given up
+at once, the pelvis 60 cm from the clip's start, again every 2 s to the run's end: a get-up that cannot be fitted is tried without end, a
+weakness today's lie does not show. The still stretch: the prone body today never lies still because its shins sink for seconds; with them
+down the breath of the front alone is near the limit. With 2: the knockdowns 8 of 8, the stand on three seeds 150 of 150 with 147 at the
+first attempt (`Saved\Checks\d449_on`), the scorecard as today's but C18 1.8 s at most for 1.4.

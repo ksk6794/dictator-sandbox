@@ -1427,6 +1427,8 @@ private:
 	int32 CoverPeekDraws = 0;
 	/** Decision 448 (life.prone_turn): the side a body on its front turns its face to (-1 or 1; 0 none chosen), and its draws. */
 	int32 ProneTurnSide = 0;
+	/** Decision 449 (life.prone_legs): the body is down on its front and holds its fall's legs let down. */
+	bool bProneLegsDown = false;
 	int32 ProneTurnDraws = 0;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share

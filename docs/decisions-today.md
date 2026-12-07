@@ -1445,6 +1445,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 446 | 12-07 | body | built at 0 | A placed arm's twist beyond its range held without a turn over (balance.arm_twist_hold; 3 for a body that lies or rises, offered with 447) |
 | 447 | 12-07 | lying | built at 0 | A deeper breath after the fall (behaviour.breath_effort_depth; offered at 2 with 446's way 3) |
 | 448 | 12-07 | lying | built at 0 | A body on its front turns its face to a side (life.prone_turn) |
+| 449 | 12-07 | lying | built at 0 | A body down on its front lets its shins down (life.prone_legs) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
