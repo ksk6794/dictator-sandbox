@@ -1561,6 +1561,8 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				}
 				FallRun.ReachGapMinCm[Side] = FMath::Min(FallRun.ReachGapMinCm[Side], GapCm);
 				FallRun.ReachGapEndCm[Side] = GapCm;
+				FallRun.ReachTargetEndZ[Side] = FallRun.CatchPoint[Side].Z;
+				FallRun.ReachWristEndZ[Side] = Hand->GetUnrealWorldTransform().GetLocation().Z;
 			}
 		}
 		if (FallRun.ReachStartS[Side] >= 0.0 && (!FallRun.bCatching[Side] || FallRun.TouchS[Side] >= 0.0 || TrunkTouchedS >= 0.0))

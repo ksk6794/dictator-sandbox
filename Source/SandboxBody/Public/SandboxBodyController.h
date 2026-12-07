@@ -1114,6 +1114,12 @@ public:
 		OutStartS = bSide ? FallRun.ReachStartS[Side] : -1.0;
 		OutEndS = bSide ? FallRun.ReachEndS[Side] : -1.0;
 	}
+	void GetFallRunReachHeights(int32 Side, double& OutTargetZ, double& OutWristZ) const
+	{
+		const bool bSide = Side == 0 || Side == 1;
+		OutTargetZ = bSide ? FallRun.ReachTargetEndZ[Side] : 0.0;
+		OutWristZ = bSide ? FallRun.ReachWristEndZ[Side] : 0.0;
+	}
 	/** Where the catching hand's target was last put, world, cm (read only). */
 	FVector GetFallCatchPoint(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.CatchPoint[Side] : FVector::ZeroVector; }
 	bool IsFallArmReaching(int32 Side) const
@@ -3482,6 +3488,9 @@ private:
 		double ReachGapEndCm[2] = { -1.0, -1.0 };
 		double ReachStartS[2] = { -1.0, -1.0 };
 		double ReachEndS[2] = { -1.0, -1.0 };
+		/** The catch's target's and the wrist's height (world z, cm) as the reach ended (read only). */
+		double ReachTargetEndZ[2] = { 0.0, 0.0 };
+		double ReachWristEndZ[2] = { 0.0, 0.0 };
 		int32 Count = 0;
 	};
 	FFallRun FallRun;

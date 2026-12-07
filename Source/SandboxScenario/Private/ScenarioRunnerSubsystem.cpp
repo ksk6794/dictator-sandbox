@@ -4342,6 +4342,10 @@ void UScenarioRunnerSubsystem::Finish()
 				RunJson->SetField(FString::Printf(TEXT("reach_%s_gap_min_cm"), Sides[Side]), GapMinCm >= 0.0 ? Number(GapMinCm) : Null());
 				RunJson->SetField(FString::Printf(TEXT("reach_%s_gap_end_cm"), Sides[Side]), GapEndCm >= 0.0 ? Number(GapEndCm) : Null());
 				RunJson->SetField(FString::Printf(TEXT("reach_%s_s"), Sides[Side]), ReachStartS >= 0.0 && ReachEndS >= ReachStartS ? Number(ReachEndS - ReachStartS) : Null());
+				double TargetZ = 0.0, WristZ = 0.0;
+				Controller->GetFallRunReachHeights(Side, TargetZ, WristZ);
+				RunJson->SetField(FString::Printf(TEXT("reach_%s_target_end_z_cm"), Sides[Side]), GapEndCm >= 0.0 ? Number(TargetZ) : Null());
+				RunJson->SetField(FString::Printf(TEXT("reach_%s_wrist_end_z_cm"), Sides[Side]), GapEndCm >= 0.0 ? Number(WristZ) : Null());
 			}
 			FallJson->SetObjectField(TEXT("r3"), RunJson);
 		}
