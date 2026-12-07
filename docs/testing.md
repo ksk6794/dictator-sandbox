@@ -18025,4 +18025,7 @@ the suite: 3 alone moves 41 scenarios, 373 of 374; with the breath at 1 or 2, 11
 3.24) and its first start is 15.3 cm off the clip for 15 (13.9 today); `getup_laid_front`'s is 3.1 cm off for 8.1. The scorecard
 (`natural.ps1 -Quick`, `d447_files` and `d447_on`) differs in two rows: C16 by hand 0.11 m/s for 0.10, C18 1.2 s at most for 1.4. Filmed:
 `d447_breath` (close on the chest, today beside 3 with the breath at 2) and `d446_cover` (the palms on the head lying, today beside 2:
-the pictures hardly differ). Put to the owner as question 9 of the night's page.
+the pictures hardly differ). The check set with 3 and the breath at 2 (`checks.ps1 -What matrix,knockdowns,seeds,grabs,compliance,kicks`,
+`Saved\Checks\d447_on`, beside `files_tables`): the push matrix, the knockdowns, the 93 pulls, the sweep table and the compliance table
+as today's line for line; the stand on three seeds 150 of 150, 146 at the first attempt, for 148 and 144 (two falls: no finding). Put to
+the owner as question 9 of the night's page.
