@@ -18365,3 +18365,17 @@ Filmed at 5 and 12 m/s (`Saved\Films\stickm_*`, one sheet `Saved\Films\stick_474
 By the owner's «Ответ на быстрый удар (Рекомендую)» on decision 474's sheet: at 12 m/s the stick into the belly and the shoulder is a hit told (a flinch of 0.36 s) and nothing more, since every reaction of the trunk (the flinch's pose, the palm on the place, the doubling over, the hurt, the fear, the look) reads the hit's sum, and a stick of 0.8 kg brings 5 to 9 N*s. The head has had a rule by speed since decision 240 (`reactions.knockdown_head_from_mps`). Built at 0: `reactions.sharp_from_mps`, `sharp_full_mps`, `sharp_ns`, a contact on the pelvis, spine_02 or spine_04 that came at the trunk at `sharp_from_mps` or faster (along its push, as `hit_by_speed` reads it) is felt by the reactions as at least `sharp_ns` graded by a smooth step; the physics is the contact's.
 
 On the near stick table (sweeps `Saved\Sweeps\sharp1`, `sharp2`; the body sees the stick come at 5.0 to 8.7 m/s along its push when its end is asked 5 to 12): with 7 to 11 m/s only the 12 m/s rows reach a third (10 to 17 N*s felt, no new reaction); with 4 to 8 a stick of 5 m/s already gets 7 to 14; with **5 to 9 and 45 N*s** nothing is added at 5 m/s, 11 to 18 at 7 (no new reaction), 27 to 34 at 10 (a palm on the place), 40 to 44 at 12 (doubled over with a palm at the belly and the chest, a palm at the shoulder); the head as before (knocked down at 10 and 12 by its own rule). The whole suite with 5 to 9 (`-Label sharp59`): 375 of 375, three moved against `strug_473`: `prop_stick_blow_torso` (felt 27.6 for 3.1 at 7.3 m/s: a palm on the chest), `strike_punch_torso` (a fist at 8.6 m/s, 14.4 N*s felt as 44: it doubled over 44 ms sooner, as it did at 0 from its sum), `strike_slap_torso` (4.0 felt as 4.3). The scorecard `-Quick` unchanged. Films: `Saved\Films\sharp_belly\pair.mp4` and `sharp_shoulder\pair.mp4` ("сейчас" | "с болью"; the belly bends over with a hand on it, the shoulder's hand comes to the chest about 1 s after the blow).
+
+### M4 part 4: the chair leant on, pushed into the back and struck with (7 December 2026, under decision 476)
+
+Three scenarios with the movable room's chair (5 kg, its six boxes) 38 cm behind a standing body, its backrest toward the back.
+`prop_chair_slides_into_back`: the chair driven at 0.15 m/s into the back for 1.5 s. The body feels 301 N*s from it and tells of
+no hit. It staggers, steps three times, stands again, and the chair goes 20.6 cm and stays upright.
+`prop_chair_leant_on`: a hand comes to the chest at under 0.3 m/s and presses it back 22 cm for 3 s. The body leans onto the
+chair (775 N*s felt from the hand and the chair together) and tells of no hit. It steps back four times, lays a palm where the
+hand presses, and stands; the chair slides 46.8 cm and stays upright (tilt 1.2 degrees). A first try with the hand arriving at
+about 1 m/s was a flinch of 6 N*s, from the hand and not the chair.
+`prop_chair_strikes_back`: the same chair driven at 2.5 m/s into the back of the legs is a hit of 24 N*s on calf_r. The body
+flinches and steps, then falls forward; the chair is knocked over. Support or hit is read from the contact here as on the
+plate, the box and the stick. The body does not hold on to the chair: a 5 kg chair slides under a lean, and a person would
+step as this body does. Films: `Saved\Films\chair_leant_on`, `chair_strikes_back` and `chair_slides_into_back` (`sheet.png`).
