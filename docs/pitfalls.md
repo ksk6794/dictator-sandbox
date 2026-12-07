@@ -1274,7 +1274,8 @@ into `CLAUDE.md` instead.
   writes); a camera 10 degrees above the level one gives the same on the head. That alone brings the brows 3 to 4 mm
   nearer the eyes, and the lid's fold and edge about 1 mm: "the brows are 2 to 5 mm higher than on the photos" was read
   from a level picture and was mostly the pitch. Before a height is read against a photo, read the photo's pitch and
-  film the head from the camera that gives the same (decision 296).
+  film the head from the camera that gives the same (decision 296). The front photo's own camera was measured later at 5.9 to 6.4 degrees up
+  (decisions 418 and 428), and each photo is read from its own measured camera, not from 10 degrees (decision 445).
 - **The template step adapts the head's neck to the body's, and a change to the wrap's neck arrives by a quarter.** (4
   December 2026.) A fill of 1.4 cm at the back of the wrap's neck came to 0.2 to 0.4 cm on the built face, with every
   step saying OK: `ImportFromTemplate` fits with `bAdaptNeck` unless `bIsolateHeadFromBody` is set. The face above the jaw

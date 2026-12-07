@@ -702,7 +702,7 @@ before it.
 - C17 binds: a fall gains at most 40 J from the body's own muscles, and the limit is not raised. By: the default of 40 J in `Tools\knockdowns.ps1`, `Tools\kick-table.ps1` and `Tools\grab-pulls.ps1`; the falling scenarios' own 40 J. Decisions: 257, T7.
 - R2's gate: C19, no pose asked for longer than 1.0 s while getting up and 10% or less of attempts given up; C20, 95% end standing and 135 of 150 at the first attempt over three seeds. By: `docs/natural-body.md`; `Tools\getup-seeds.ps1`. Decisions: 16.
 - C27: the trunk at most 45 degrees from upright and the pelvis within 30 cm as the rise begins, read as the median of the stand of 150 and for each clip apart; the gate is not fitted to what exists. By: `docs/natural-body.md`; `Tools\getup-seeds.ps1`. Decisions: 21, 16.
-- C21's limit is written as 2.6 to 4.2 s from the first move to standing; the get-up the owner chose takes longer, and no row sets another limit. By: `docs/natural-body.md`, C21; `getup.rate` 0.5, `life.rise_pace` 1, `getup.turn_front` 1. Decisions: 388, 382, 196, 16. (Question 2 below.)
+- C21's limit is written as 2.6 to 4.2 s from the first move to standing; the get-up the owner chose takes longer, and since decision 445 C21 is a measure for the body of 70, today's 5.6 s from the back its reference. By: `docs/natural-body.md`, C21; `getup.rate` 0.5, `life.rise_pace` 1, `getup.turn_front` 1. Decisions: 445, 388, 382, 196, 16. (Question 2 below.)
 - The get-up's authority has no numeric limit: it may not go above a mean of 1.16 of the body's weight without a reason written down, is reported body by body and by direction, and bringing it down is R7's. Decisions: 192, 15.
 - One hand slows a get-up, two hold it: on the stand of 150, held by one hand 20 to 60 bodies pull free and stand within the hold's 15 s, held by two at most 5. By: `Tools\getup-seeds.ps1 -HoldHands 1`. Decisions: 13.
 - For a lowered attempt C33's "given up within 0.5 s" is read as turned back within 0.5 s (0.16 s as built); the attempt is given up formally when its lowering ends. By: `perception.react_s` 0.15 and a frame. Decisions: 60.
@@ -891,14 +891,14 @@ says one thing and the files another; item 25 is the documents' text behind the 
 2. **C21's bound and the slower get-up** (16 against 196, 382, 388). C21, from the first move to standing, is bound at 2.6 to 4.2 s
    (`docs/natural-body.md`); by his own choices (the pace 0.5, a man's pace, the turn onto the front) the body on its back stands 5.6 s
    after its first move. 175 and 196 wrote the excess "for the owner"; no row answers. Recommended: C21 is a measure for this body of
-   70 (FR-67), today's 5.6 s its reference, no longer a gate. Other: a new bound for the body of 70.
+   70 (FR-67), today's 5.6 s its reference, no longer a gate. Other: a new bound for the body of 70. **Taken on 7 December as recommended (445).**
 3. **A standing body's held arm** (48 against 360). 48: it gives by the mechanics and pulls the arm in only when braced (afraid, or the
    hand seen coming). 360, kept by his yes (369): on its feet it draws a held arm in at intervals whatever its state (`life.arm_pull` 1).
    Neither names the other. Recommended: 360 holds for a standing body (his later yes on film); 48's answer by state stays for a body
-   getting up (`getup.arm_answer`).
+   getting up (`getup.arm_answer`). **Taken on 7 December as recommended (445).**
 4. **The elbows at the trunk** (131 against 372 and 381). 131: by the sides when the hands are at the trunk ("to take hold of the belly
    and hold the elbows out from oneself is wrong"). 372, kept by 381: the hand on a struck chest has its elbow out before the chest.
-   Recommended: the chest is the rule's exception, as he kept it on film; "by the sides" holds for the belly and the groin.
+   Recommended: the chest is the rule's exception, as he kept it on film; "by the sides" holds for the belly and the groin. **Taken on 7 December as recommended (445).**
 5. **A hit during the pull walk** (266 against 409 and 432). 266: a hit of 20 N*s or more ends any lead in that tick. 409, now on by
    432: a hit under 120 N*s leaves the pull walk a smaller share and does not end it (listed there as not done). Recommended: the walk
    ends as every lead does (266); the body session works on this tonight. Other: the walk keeps its 120 N*s. **Taken on 7 December
@@ -925,13 +925,13 @@ says one thing and the files another; item 25 is the documents' text behind the 
     built, the free camera is the player's. Recommended: dropped for good; the headset is where the player walks.
 11. **The struggle's "about half"** (44 against 72). 44: each attempt to break free has a chance of about half, by the grip's own
     rules. 72, under a delegation: all attempts by the ankles free the body and none by the wrists, 9 of 18. Recommended: kept as built
-    until he sees a struggle in the headset. Other: a dragged body frees its arms about half the time too.
+    until he sees a struggle in the headset. Other: a dragged body frees its arms about half the time too. **Taken on 7 December as recommended (445).**
 12. **Where the photos' upper lid crosses the iris** (416 against 428). 416 read +0.28 of the iris's radius, 428 +0.38 to +0.46, each by
     "one rule"; both edits are in and kept. Recommended: nothing now; if the lids' edges are touched again, 428's reading (the eyes on
-    the camera) is the aim.
+    the camera) is the aim. **Taken on 7 December as recommended (445).**
 13. **The camera a likeness is read from** (296 against 418 and 428; 316). 296 and `docs/pitfalls.md`: a camera 10 degrees above
     level; 418 and 428 measured the front photo's own camera at 5.9 to 7 degrees; the expressions' stand keeps 150 cm for every photo
-    (316, `Specs/face/match.json`). Recommended: each photo's own measured camera, written into `docs/pitfalls.md`.
+    (316, `Specs/face/match.json`). Recommended: each photo's own measured camera, written into `docs/pitfalls.md`. **Taken on 7 December as recommended (445).**
 
 **A decision against the files**
 
@@ -1439,6 +1439,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 442 | 12-07 | R4 | in force | A hit during the pull walk: the walk goes on while the hand pulls |
 | 443 | 12-07 | process | in force | Eight of the questions with nothing to see taken as recommended: C25 a limit of the suite, the pull table a gate |
 | 444 | 12-07 | process | in force | Question 25: the documents' text brought to the decisions, no value changed |
+| 445 | 12-07 | process | in force | Questions 2, 3, 4, 11, 12 and 13 taken as recommended: readings of his own later yeses, no value changed |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
