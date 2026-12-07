@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 453; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 454; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -479,7 +479,7 @@ before it.
 - On each cheek and jowl, on the chin and round the mouth the MetaHuman's lines in the relief are kept by 0.35 with its pores whole, and its fine detail in the colour by 0.4. By: three zones, normal_share 0.35, normal_pores_share 1.0, fine_share 0.4. Decisions: 414, 406, 287.
 - On the forehead the MetaHuman's colour is weakened; the relief is not touched. By: zone the forehead, fine_share 0.4, mid_share 0.15. Decisions: 288.
 - The photos' ten lines of the forehead are drawn in the colour and the relief, and the head's own creases are the fainter lines between them. By: the spec's lines, 10 entries (shade 0.107 to 0.419, depth_tx 1.21 to 4.72); zone the forehead's lines, crease_shade 0.25, face_normal_gain 0.8. Decisions: 414, 405, 289.
-- The upper lids' skin that an open eye hardly shows is clean of the bake's lashes and streaks. By: lid_clean, shown_under 0.8, reach_tx 60, feather_tx 20, mh_share 1.0; the zone `Specs/face/lid_shown.png`, read from the mesh by `Tools/python/lid_zone.py`; read again from the lids as they are at the next build of the face, on a sheet before and after. Decisions: 451, 306. (Question 18 below; answered by 451.)
+- The upper lids' skin that an open eye hardly shows is clean of the bake's lashes and streaks. By: lid_clean, shown_under 0.8, reach_tx 60, feather_tx 20, mh_share 1.0; the zone `Specs/face/lid_shown.png`, read from the mesh by `Tools/python/lid_zone.py`, read again from the lids as they were on 7 December (454); read again after a change of the lids' shape, on a sheet before and after. Decisions: 454, 451, 306. (Question 18 below; answered by 451, done by 454.)
 
 **Relief taken out of the normal map** (the spec's normal_smooth, 7 patches)
 
@@ -948,7 +948,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
     it (`lid_fold` of `Specs/face/local_edits.json`) still follows 295's line. Recommended: a trial of `lid_fold` on the moved line, on a
     sheet for his choice. **His answer, 7 December (451): the trial, as recommended; made and taken by his yes (452).**
 18. **The lids' clean zone** (306). `Specs/face/lid_shown.png` is of 4 December, before the lids' shape changed (415 to 422).
-    Recommended: read again at the next build of the face and shown on a sheet. **His answer, 7 December (451): as recommended, at the next build of the face.**
+    Recommended: read again at the next build of the face and shown on a sheet. **His answer, 7 December (451): as recommended, at the next build of the face; done the same day at his word and taken (454).**
 19. **C51's 1.9 s** (158). His eye passed pauses of the breath up to 1.9 s for a body lying more on its side; `breath_lying_flat`
     holds it, `docs/natural-body.md`'s C51 still has 1.0 s alone. Recommended: written into C51. **Taken on 7 December as recommended (443).** **His answer, 7 December (451): as recommended.**
 20. **C25's 439 N*m** (T15). It binds every part, yet no tool holds it: the scorecard prints it, the suite has no such limit, two
@@ -991,7 +991,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 454 rows (453 numbers; two rows carry the number 390): 268 in force, 141 revised, 13 turned back, 30 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 455 rows (454 numbers; two rows carry the number 390): 269 in force, 141 revised, 13 turned back, 30 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1300,7 +1300,7 @@ Of the register's 454 rows (453 numbers; two rows carry the number 390): 268 in 
 | 303 | 12-04 | character | in force | The freelancer's head import deleted; base wrap and bake kept |
 | 304 | 12-04 | expressions | revised by 338 | The face's expressions a track of its own; lids first |
 | 305 | 12-04 | lids | in force | F1 of the face: the tools' choices as built |
-| 306 | 12-04 | face skin | in force | F2 of the face: the upper lids' skin cleaned |
+| 306 | 12-04 | face skin | revised by 454 | F2 of the face: the upper lids' skin cleaned |
 | 307 | 12-04 | clothes | revised by 315 | FR-68: the field uniform on a bought outfit |
 | 308 | 12-04 | lids | revised by 319 | F3: the drawn lid fold follows the expression (wrinkle maps) |
 | 309 | 12-04 | lids | revised by 422 | F4: the shut lids made to meet by a corrective |
@@ -1449,6 +1449,7 @@ Of the register's 454 rows (453 numbers; two rows carry the number 390): 268 in 
 | 451 | 12-07 | tools, process | in force | The owner's answers to the 26 questions of this page; the shortened "In short" |
 | 452 | 12-07 | face shape | in force | The skin over the left lid's fold brought forward along 426's moved line (question 17's trial) |
 | 453 | 12-07 | tools, process | in force | The drag scenarios' bound: 1.5 m by the wrists, 1.1 m by the ankles (question 16) |
+| 454 | 12-07 | face skin | in force | The upper lids' clean zone read again from today's lids (question 18) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

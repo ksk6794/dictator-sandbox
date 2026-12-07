@@ -18154,3 +18154,18 @@ left eye's sheet and about 1.2 on the whole face, the same on the eye not change
 session 6.98 ms, the card's memory 5.71 GB; `Tools\face-probe.ps1`: shut, no eyeball seen on either eye, the left eye's lids crossed
 1.02, 0.52 and 1.21 mm (no earlier probe of the head was left on the disk to set beside it). The owner's yes on the sheets:
 «Берём пробу». `Content/HeadImport` removed after the build.
+
+## The upper lids' clean zone read again (decision 454, question 18; 7 December 2026, 09:36 to 09:55)
+
+`python Tools/python/lid_zone.py Saved\Matrix\face_probe\SandboxNPC70W` on the probe run of decision 452's head (the lids' corrective
+on, as the files have it): left eye 16302 texels shown under a half, right eye 18861. Against `Specs/face/lid_shown.png` of 4 December,
+under `lid_clean`'s share 0.8: 86934 texels for 72278, 67105 in both, 5173 only in the old, 19829 only in the new (the left half of the
+texture 45535 for 39170, the right 41399 for 33108); the share's mean change where either has the zone 0.12. The skin baked again with
+it (`Tools/python/head_detail.py`, 2 minutes): the face's colour differs from `bake_detail`'s in 19359 texels, its relief in 53604, all
+within texels 1252 to 2866 across and 1363 to 1583 down (the eyes), the body's not at all; baked once more from
+`Specs/face/skin_detail.json` with the new picture in place, the same bytes. The head built from it by
+`Saved\Tools\likeness\h6_skin_q17.ps1 -Variants bake_q18=q18b -Final`, 6 minutes. `face-film.ps1` of the lids, before (`q17b_lids`)
+and after (`q18b_lids`): the left eye's close sheet changes by 0.44, 0.43, 0.47 and 0.51 of 255 in the mean open, at half, at three
+quarters and shut, the change at the lid's fold and at its outer corner, where a dark red streak of the bake is gone; the open eye
+as before. The suite 374 of 374 with `r4_peek_aimed`'s hashes; `Tools\frame-budget.ps1` OK, far 7.32, near 7.89, session 6.95 ms, the
+card's memory 5.14 GB. The owner: «Берём пробу». `Content/HeadImport` removed after the build.
