@@ -846,7 +846,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   chest and the pelvis and one step at 30 N*s on the head (127, 128, 150): each left "to the soft legs", which decisions 237 and 243 did
   not make (see the first question below).
 - The wide stance after a second blow, "left to R4's stumbles" (379), which decision 395 refused the same day.
-- The shove's elbows, straighter than his 80 to 120 degrees, "left for the owner's eye" (179).
+- The shove's elbows, straighter than his 80 to 120 degrees, "left for the owner's eye" (179): the film made on 7 December,
+  `Saved\Films\d439_shove_elbows` (`fall.catch_reach_forward` 0.75 as today beside 0.65), waiting for his look (439).
 - The step that fails in a fall forward and to a side: decision 374 put three pairs, 383 answers the first (Saved\Films\a10_o5_fwd,
   a10_o5_side).
 - The body that sits against the chair should look at who pushed it (109, with the lying body's watch of 93): answered by a film with the pusher in the scene, `Saved\Films\d437_sit_eye`, waiting for his look (437).
@@ -1423,6 +1424,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 436 | 12-07 | R4 | built at 0 | The turned walk's clip fades over 0.5 s once let go (C25) |
 | 437 | 12-07 | behaviour | built at 0 | The cover's peek aimed at the player; the body at the chair looks at who pushed it |
 | 438 | 12-07 | fall | one-off | The knockdown filmed with the step that fails and without, for question 7 |
+| 439 | 12-07 | fall | one-off | The shove's elbows filmed at two reaches of the catch, for decision 179's remark |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
