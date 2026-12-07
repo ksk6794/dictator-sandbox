@@ -643,6 +643,7 @@
     "pull_walk_wait_s": 0.1,
     "pull_walk_min_mps": 0.3,
     "pull_walk_level_deg": 30,
+    "pull_walk_hit_ends": 0,
     "pull_walk_stop_mps": 0.22,
     "pull_walk_stop_n": 60,
     "pull_walk_stop_s": 0.15,

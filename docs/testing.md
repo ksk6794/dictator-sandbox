@@ -18092,3 +18092,18 @@ furniture's height above it. The next attempt comes 2 s later (1.5 s still, then
 Two things the get-up lacks, neither built: a match too poor to begin from (here three times today's worst start) is no attempt, and an
 attempt lost at its first tick is not tried again from the same lie; what the body should do instead on a table (slide off, roll, stay)
 is the owner's to say. Until then way 1 of decision 449 is not offered.
+
+## A hit ends the pull walk, built at 0 after the owner's answer (decision 450; 7 December 2026, 08:50 to 09:15)
+
+The owner answered question 5 of `docs/decisions-today.md` "as any lead: from 20 N*s" (through the register's session). Built anew
+as 442's trial had it: `balance.pull_walk_hit_ends` 1 finishes the struck step without walking on to the stop (`bFinishToStop` false)
+and keeps a new walk from beginning until the body is in Standing with no lead (`bPullWalkHitEnded`). The 12 hits of 442's table again,
+`Saved\Sweeps\pwh450` (scenario files generated from `pull_walk_hit` into `Saved\Scenarios\pwh450`):
+
+| | stand | fall |
+| --- | --- | --- |
+| today (0) | 12 (3 of 60 N*s still in a stagger at the end) | 0 |
+| ended (1) | 1 (60 N*s from the left, walked again: 2 walks) | 11 |
+
+The same as 442's trial: the hand pulls the wrist on at 0.55 m/s and the body, its own from the drop, crosses its legs and goes down.
+At 0: suite 374 of 374, every hash as `r4_peek_aimed`; 77 unit tests. Film `Saved\Films\d450_pull_hit`, fixed side camera.

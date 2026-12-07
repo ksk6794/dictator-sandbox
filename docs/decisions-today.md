@@ -1446,6 +1446,7 @@ Of the register's 434 rows (431 numbers, two rows numbered 390, and 432 and 433 
 | 447 | 12-07 | lying | built at 0 | A deeper breath after the fall (behaviour.breath_effort_depth; offered at 2 with 446's way 3) |
 | 448 | 12-07 | lying | built at 0 | A body on its front turns its face to a side (life.prone_turn) |
 | 449 | 12-07 | lying | built at 0 | A body down on its front lets its shins down (life.prone_legs) |
+| 450 | 12-07 | R4 | built at 0 | A hit of 20 N*s ends the pull walk as every lead (balance.pull_walk_hit_ends), after the owner's answer to question 5 |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

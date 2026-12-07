@@ -3157,6 +3157,8 @@ private:
 	int32 PullWalks = 0;
 	int32 PullWalkTurns = 0;
 	int32 PullWalkHeldStops = 0;
+	/** Decision 450 (balance.pull_walk_hit_ends): a hit ended a pull's walk; no walk begins until the body stands again. */
+	bool bPullWalkHitEnded = false;
 	/**
 	 * A lead the body began by itself (a pull's walk) and the carry it leaves behind: the own lead's values (balance.own_lead_*) stand in
 	 * for getup.carry_* and balance.clip_lead_* until the lead has ended and its carry has gone.

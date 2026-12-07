@@ -664,6 +664,9 @@ struct FSandboxBalanceTuning
 	double PullWalkWaitS = 0.0;
 	double PullWalkMinMps = 0.0;
 	double PullWalkLevelDeg = 0.0;
+	/** Decision 450 (the owner's answer to question 5): a hit of clip_lead_drop_ns or more ends a pull's walk as every lead (266, 275): the step
+	 * under way finished, the lead dropped as it is down, and no new walk until the body stands again. */
+	double PullWalkHitEnds = 0.0;
 	double PullWalkStopMps = 0.0;
 	double PullWalkStopN = 0.0;
 	double PullWalkStopS = 0.0;

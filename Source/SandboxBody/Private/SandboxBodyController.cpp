@@ -488,6 +488,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	ProneTurnSide = 0;
 	ProneTurnDraws = 0;
 	bProneLegsDown = false;
+	bPullWalkHitEnded = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
 	bFallStep = false;
@@ -10350,7 +10351,13 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	}
 	// (A body that staggers under the pull, between two of its own steps, as well: a pull that goes on leads it from there.)
 	const bool bOnFeet = (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger) && IsUpright();
-	const bool bFree = PullWalk.bActive ? bOnFeet : bOnFeet && !IsClipLed() && ClipHold.Path.IsEmpty() && !Swing.bActive &&
+	// Decision 450 (balance.pull_walk_hit_ends): after a hit that ended a walk the body answers by its own states; a pull leads it again
+	// once it stands, no lead left (switched off, at once).
+	if (bPullWalkHitEnded && (Limits.PullWalkHitEnds <= 0.5 || (State == ESandboxBodyState::Standing && !IsClipLed() && !PullWalk.bActive)))
+	{
+		bPullWalkHitEnded = false;
+	}
+	const bool bFree = PullWalk.bActive ? bOnFeet : bOnFeet && !bPullWalkHitEnded && !IsClipLed() && ClipHold.Path.IsEmpty() && !Swing.bActive &&
 		(State == ESandboxBodyState::Stagger || (PlacedFeet.Num() == 0 && !Pending.bActive));
 	if (!Pulling || PullN < Limits.PullWalkFromN)
 	{
@@ -11635,13 +11642,20 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
 			// (once: a lead already finishing is dropped by the next such hit).
 			const int32 Swinging = Tuning.Balance.ClipLeadFinish > 0.5 && ClipLead.FinishSide == INDEX_NONE && !ClipLead.bStumble && !bLedStumble ? ClipSwingingFoot() : INDEX_NONE;
+			// Decision 450 (balance.pull_walk_hit_ends): a pull's walk ends as every lead does, its step finished and not walked on to its stop.
+			const bool bPullWalkHit = Tuning.Balance.PullWalkHitEnds > 0.5 && PullWalk.bActive;
+			if (bPullWalkHit && !bPullWalkHitEnded)
+			{
+				bPullWalkHitEnded = true;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s at %.3f s ends the walk after the pull"), EventHitNs.Size(), *FrameBone.ToString(), ElapsedS);
+			}
 			// R4's stumble within the lead (balance.clip_stumble_led, after decision 268): a hit from behind on a body that runs neither ends
 			// the lead nor is its step finished at the share it leaves: the lead goes on and yields to what the contact brings from now on
 			// (below, TakeCarryByHit), by the stumble's own figure, and has the share back at the stumble's pace (UpdateCarry). A body the
 			// share no longer holds up is dropped by the lead's own rules (its pelvis below the clip's, a fall).
 			double FromWayDeg = 0.0;
 			double AlongMps = 0.0;
-			if (Tuning.Balance.ClipStumbleLed > 0.5 && ClipLead.FinishSide == INDEX_NONE && EventHitNs.Size() < Tuning.Balance.ClipStumbleLedMaxNs &&
+			if (Tuning.Balance.ClipStumbleLed > 0.5 && !bPullWalkHit && ClipLead.FinishSide == INDEX_NONE && EventHitNs.Size() < Tuning.Balance.ClipStumbleLedMaxNs &&
 				IsStumbleHit(EventHitNs, FromWayDeg, AlongMps))
 			{
 				if (!bLedStumble)
@@ -11666,7 +11680,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				}
 				// Through the stop only where the clip is chained to one, or is the stop a chain went on to (a walk that loops is let go as its
 				// step is down).
-				ClipLead.bFinishToStop = Tuning.Balance.ClipLeadFinishToStop > 0.5 && (!ClipChain.Path.IsEmpty() || ClipLead.bContinued);
+				ClipLead.bFinishToStop = Tuning.Balance.ClipLeadFinishToStop > 0.5 && !bPullWalkHit && (!ClipChain.Path.IsEmpty() || ClipLead.bContinued);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s at %.3f s: the lead finishes the step of its %s foot with %.2f of its share"),
 					EventHitNs.Size(), *FrameBone.ToString(), ElapsedS, Swinging == 0 ? TEXT("left") : TEXT("right"), ClipLead.Share);
 			}
