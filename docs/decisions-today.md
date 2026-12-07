@@ -862,7 +862,9 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 
 - The relaxed arms and neck: taken on films (220, 232), at 0 until the twelve scenarios they flip are put right; put behind the steps
   from recorded motion (243) and not taken up since.
-- The cover of a struck thigh from the knees, on its limit's edge (388, 390b).
+- The cover of a struck thigh from the knees, on its limit's edge (388, 390b): measured over the rise on 7 December, the limits hold at
+  5 moments of 14; what fails is the fall from the knees itself (the covering hand lands and carries, the head comes down at 2 to 2.6
+  m/s), and a palm laid during that fall was tried and taken back (`docs/testing.md`, "The cover of a struck thigh from the knees, tried and left").
 - C25's limit itself (the aim 60 N*m), to be set once the jumps are sorted; given to R4 on 26 November and nobody's task since 237
   (T15).
 - Which tables judge R4 now that it keeps the hold and steps by recorded motion (4, 237).
