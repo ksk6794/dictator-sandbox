@@ -18052,4 +18052,6 @@ of 1.5 s), 37 moved. After 3 s: 374 of 374, 26 moved, and each of the 26 is a ru
 395 N*m. The knockdowns 8 of 8 and the stand on three seeds 148 of 150, 144 at the first attempt, as today's (`Saved\Checks\d448_on`); the
 scorecard as today's (`Saved\Natural\d448_on`). Filmed close on the head of `breath_lying_front` from the side the face turns to
 (`d448_turn`, today beside it): from 3.5 s the head rolls onto its cheek over a second, the nose and the chin seen beside the floor where
-today's stays face down.
+today's stays face down. Read by a fresh reader: no defect; at 0 nothing runs or draws, the new chance's purpose leaves every other
+stream as it was; the turn's pace is about 52 degrees a second for the 60 asked (the gaze's easing toward a goal a step away), and a
+body on the threshold's edge could turn and return by turns, so a body that has turned keeps on to a front 27 degrees further from down (the suite with it: the same hashes as without).

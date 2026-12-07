@@ -16652,9 +16652,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (Tuning.Life.ProneTurn > 0.5 && !bIdleLooking && !bLookingAtBlow && !bWatching && !bGazeSteered && State == ESandboxBodyState::Lying &&
 		ElapsedS - StateEnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !bProtectPose && Holds.IsEmpty())
 	{
-		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down).
+		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down), and,
+		// once turned, kept to about 27 degrees further so that a body on the edge does not turn and return by turns (the review).
 		constexpr double ProneZ = -0.6;
-		if (TrunkForward().Z <= ProneZ)
+		constexpr double ProneKeepZ = -0.45;
+		if (TrunkForward().Z <= (ProneTurnSide != 0 ? ProneKeepZ : ProneZ))
 		{
 			if (ProneTurnSide == 0)
 			{
