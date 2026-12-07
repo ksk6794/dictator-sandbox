@@ -18033,7 +18033,7 @@ the owner as question 9 of the night's page.
 ## A body on its front that settles, tried again over decision 446's third way and not kept (7 December 2026, 05:15 to 05:21)
 
 Audit 10's T1 left the prone body lying as it fell; fix 7's prone pose had been taken out for raised hips and for the palms' turn over
-(T16), which 446's third way now removes. Built again behind a switch (`life.lie_rest_front`, the trunk's front within about 37
+(T16), which 446's third way now removes. Built again behind a switch of its own, taken out with it (the trunk's front within about 37
 degrees of straight down, `lie_rest`'s times and muscles) with a new pose: the head turned 30 degrees at the neck, the arm on that side
 up by the face (swing 80, the elbow 90), the other down, the leg on that side drawn up and out (the hip 30 and 25, the knee 80), the
 other straight. On `breath_lying_front` (pair `Saved\Films\d448_front`, from above, today beside it) the body settled at 3.6 s, but the
