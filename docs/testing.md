@@ -18083,3 +18083,12 @@ read after that branch had ended, a read of stack the build may give to what is 
 the mirrored pose; with it a margin on the threshold (a body that has let its legs down keeps them to a front 27 degrees further from
 down) and the fall's legs given back when the switch is set to 0 live. At 0 the hashes of `r4_peek_aimed`; the two suites run again, the
 table above (one more scenario moved by each, the same failures).
+
+**Why `room_movable_fall_gets_up` fails with way 1 (06:25 to 06:35, read from its log, nothing changed).** With the legs let down at the
+landing the body comes to lie on the movable furniture where today it slides off before its first attempt. Every attempt from 5.94 s
+begins by `M_ragdoll_getup_stand_F` with a match cost of 107.7 cm (the places 66.1 cm off, the lean 41.6 degrees; the mirrored clip 108.3)
+and is given up in the same tick, the pelvis 60 cm from where the clip has it: the clip's start is fitted to the floor, the body lies the
+furniture's height above it. The next attempt comes 2 s later (1.5 s still, then the short fall) with the same match, to the run's end.
+Two things the get-up lacks, neither built: a match too poor to begin from (here three times today's worst start) is no attempt, and an
+attempt lost at its first tick is not tried again from the same lie; what the body should do instead on a table (slide off, roll, stay)
+is the owner's to say. Until then way 1 of decision 449 is not offered.
