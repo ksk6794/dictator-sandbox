@@ -49,6 +49,7 @@
 #include "SandboxParamStore.h"
 #include "SandboxRagdollActor.h"
 #include "SandboxShapes.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "SandboxScriptedTargetSource.h"
 #include "SandboxTargetRecording.h"
 #include "ScenarioStage.h"
@@ -1152,6 +1153,89 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			Track.HeldBy = HeldBy;
 			Track.HandVelocityCmS = HeldBy > 0 ? HandVelocity / HeldBy : FVector::ZeroVector;
 		}
+		// A held thing's blow (decision 474; read only): of the frames a held thing comes within reach of a body of the character (from
+		// points along the longest axis of each of its boxes against that body's shapes that collide), the one it came fastest, and what
+		// that body's speed does in the next PropStruckWindowS (a touch before the blow, the stick laid on the shoulder as it is wound up,
+		// is a slower meeting).
+		{
+			// Within reach: the box's surface within this of the body's (a probe's tolerance, not tuning); the points along each box's
+			// longest axis; how long after the meeting the struck body's change of speed is read (a blow's own time, as the hand's 0.15 s).
+			constexpr double PropReachCm = 0.5;
+			constexpr int32 PropAxisPoints = 13;
+			constexpr double PropStruckWindowS = 0.15;
+			const double NowS = (FrameIndex + 1) * FixedDt;
+			const UBodySetup* Setup = PropBody->GetBodySetup();
+			TSet<FName> WithinNow;
+			if (Track.HeldBy > 0 && Setup)
+			{
+				// Each body's nearest point of the thing this frame.
+				TMap<FName, TPair<double, FVector>> Nearest;
+				for (const FKBoxElem& Elem : Setup->AggGeom.BoxElems)
+				{
+					const FTransform ElemWorld = Elem.GetTransform() * Transform;
+					const double Half[3] = { Elem.X * 0.5, Elem.Y * 0.5, Elem.Z * 0.5 };
+					const int32 Long = Half[0] >= Half[1] && Half[0] >= Half[2] ? 0 : Half[1] >= Half[2] ? 1 : 2;
+					const double Thick = FMath::Min(Half[(Long + 1) % 3], Half[(Long + 2) % 3]);
+					for (int32 Point = 0; Point < PropAxisPoints; ++Point)
+					{
+						FVector Local = FVector::ZeroVector;
+						Local[Long] = FMath::Lerp(-Half[Long], Half[Long], double(Point) / (PropAxisPoints - 1));
+						const FVector World = ElemWorld.TransformPosition(Local);
+						for (const FSandboxBodySample& Sample : Bodies)
+						{
+							const FBodyInstance* Part = Mesh->GetBodyInstance(Sample.Bone);
+							FVector OnBody;
+							const float Distance = Part ? SandboxShapes::DistanceToBody(*Part, World, OnBody) : -1.0f;
+							TPair<double, FVector>* Best = Nearest.Find(Sample.Bone);
+							if (Distance >= 0.0f && (!Best || Distance - Thick < Best->Key))
+							{
+								Nearest.Add(Sample.Bone, TPair<double, FVector>(Distance - Thick, World));
+							}
+						}
+					}
+				}
+				for (const TPair<FName, TPair<double, FVector>>& Each : Nearest)
+				{
+					if (Each.Value.Key > PropReachCm)
+					{
+						continue;
+					}
+					WithinNow.Add(Each.Key);
+					if (Track.Within.Contains(Each.Key))
+					{
+						continue;
+					}
+					const FName NearestBone = Each.Key;
+					const FVector PointVelocity = Track.LastVelocity + FVector::CrossProduct(Track.LastAngular, Each.Value.Value - Track.LastCom);
+					const FVector* BoneBefore = PropLastBoneVelocity.Find(NearestBone);
+					const FVector Before = BoneBefore ? *BoneBefore : FVector::ZeroVector;
+					const double Speed = (PointVelocity - Before).Size();
+					if (Speed > Track.MetSpeedCmS)
+					{
+						Track.MetS = NowS;
+						Track.MetBone = NearestBone;
+						Track.StruckBefore = Before;
+						Track.MetSpeedCmS = Speed;
+						Track.StruckChangeCmS = 0.0;
+					}
+				}
+			}
+			Track.Within = MoveTemp(WithinNow);
+			if (Track.MetS >= 0.0 && NowS - Track.MetS <= PropStruckWindowS + KINDA_SMALL_NUMBER)
+			{
+				if (const FSandboxBodySample* Struck = Bodies.FindByPredicate([&Track](const FSandboxBodySample& Body) { return Body.Bone == Track.MetBone; }))
+				{
+					Track.StruckChangeCmS = FMath::Max(Track.StruckChangeCmS, (Struck->LinearVelocity - Track.StruckBefore).Size());
+				}
+			}
+			Track.LastVelocity = PropBody->GetUnrealWorldVelocity();
+			Track.LastAngular = PropBody->GetUnrealWorldAngularVelocityInRadians();
+			Track.LastCom = PropBody->GetCOMPosition();
+		}
+	}
+	for (const FSandboxBodySample& Sample : Bodies)
+	{
+		PropLastBoneVelocity.Add(Sample.Bone, Sample.LinearVelocity);
 	}
 
 	if (!bSawNaN)
@@ -4573,6 +4657,12 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetNumberField(TEXT("release_s"), PropTracks[Index].ReleaseS);
 			Entry->SetNumberField(TEXT("speed_at_release_mps"), PropTracks[Index].ReleaseSpeedCmS < 0.0 ? -1.0 : PropTracks[Index].ReleaseSpeedCmS * 0.01);
 			Entry->SetNumberField(TEXT("hand_speed_at_release_mps"), PropTracks[Index].ReleaseHandSpeedCmS < 0.0 ? -1.0 : PropTracks[Index].ReleaseHandSpeedCmS * 0.01);
+			// A held thing's blow (decision 474): when it first met the body, which body, its speed there against that body's, and the
+			// largest change of that body's speed in the 0.15 s after; -1 and "" if a held thing never met the body.
+			Entry->SetNumberField(TEXT("met_s"), PropTracks[Index].MetS);
+			Entry->SetStringField(TEXT("met_bone"), PropTracks[Index].MetBone.IsNone() ? FString() : PropTracks[Index].MetBone.ToString());
+			Entry->SetNumberField(TEXT("met_speed_mps"), PropTracks[Index].MetSpeedCmS < 0.0 ? -1.0 : PropTracks[Index].MetSpeedCmS * 0.01);
+			Entry->SetNumberField(TEXT("struck_speed_change_mps"), PropTracks[Index].StruckChangeCmS < 0.0 ? -1.0 : PropTracks[Index].StruckChangeCmS * 0.01);
 			PropsJson.Add(MakeShared<FJsonValueObject>(Entry));
 		}
 		Root->SetArrayField(TEXT("props"), PropsJson);

@@ -18347,3 +18347,15 @@ The switch `behaviour.struggle_target_mps` (0 in the files): above 0, a struggli
 By the owner's choice of that evening ("Предметы", the rest of M4 that needs no headset). Window 8's swing (`docs/recon/w8/stick_swing.py`: the hand round an arc of 50 cm about the player's shoulder at (110, 60), the stick's end 135 cm from it, the end at 3 to 12 m/s, at 95, 120, 140 and 152 cm; sweep `Saved\Sweeps\stick_dec7`) on today's body gives what it gave on 2 December: nothing tunnels, nothing falls, the sum of the contacts 9 to 21 N*s at 3 to 7 m/s and 3 to 8 at 10 and 12, no hit told at 12 m/s at the chest, the shoulder and the head. Filmed (`Saved\Films\stick_152_12`; the path's times count from its event at 3 s, so the swing is at 6.6 s): the shoulder is 125 cm from the body's middle and the end 135, so only the stick's last 10 cm reaches the body, and a fast end touches the round head for an instant and glances off.
 
 The same swing with the shoulder at (93, 51), the stick's last third meeting the body (sweep `Saved\Sweeps\stick_near`): a hit told at 5 m/s and over at all four places; the sum at the belly 44, 38, 41, 91, 43 N*s at 3, 5, 7, 10, 12 m/s, at the chest 38, 41, 46, 49, 73 (grows), at the shoulder 37, 36, 40, 14, 11, at the head 33, 37, 19, 9, 7; nothing tunnels (the deepest 1.0 cm). At the head at 10 and 12 m/s the body is knocked down ("a hit of 5.4 N*s on the head at 8.8 m/s", the head's hit by speed) and lies (`Saved\Films\stick_near_152_12`). The sums of the slow swings are mostly the hand pressing the stick on after the touch (the blow's 0.15 s); a fast stick's contact is short. M4's "the impulse grows with the speed" is met at the belly and the chest and not at the shoulder and the head, where the faster stick glances off or knocks the body down: what a held thing's blow is judged by is put to the owner.
+
+**Decision 474: by what the body does.** The runner now measures, read only, a held thing's fastest meeting with each body of the character (points along each of its boxes' longest axis against the body's colliding shapes, within 0.5 cm; a meeting per body, the fastest kept): `props[].met_s`, `met_bone`, `met_speed_mps` (the thing's point against the body's speed the frame before) and `struck_speed_change_mps` (the largest change of that body's speed in the 0.15 s after). Every hash of `strug_473` kept. The near swing (sweep `Saved\Sweeps\stick_near4`), met speed and the struck part's change, m/s:
+
+| End asked | Belly (pelvis) | Chest (spine_04) | Shoulder (spine_04) | Head |
+| --- | --- | --- | --- | --- |
+| 3 | 3.3, 0.07 | 3.0, 0.08 | 3.2, 0.07 | 1.5, 0.17 |
+| 5 | 5.2, 0.61 | 5.2, 0.22 | 5.7, 0.38 | 1.8, 0.35 |
+| 7 | 7.1, 0.17 | 6.5, 0.28 | 7.3, 0.52 | 6.8, 0.90 |
+| 10 | 7.9, 0.35 | 8.5, 0.32 | 9.6, 0.32 | 9.4 (neck), 0.54, knocked down |
+| 12 | 9.5, 0.15 | 9.7 (upperarm_l), 0.78 | 9.7, 0.26 | 9.5 (neck), 0.39, knocked down |
+
+Filmed at 5 and 12 m/s (`Saved\Films\stickm_*`, one sheet `Saved\Films\stick_474\grid.jpg`): at 12 m/s the chest steps back and the head is knocked down; the belly and the shoulder hardly answer, a hit told; at 5 m/s the stick stops at the body and lies against it.

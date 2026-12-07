@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 473; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 474; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -997,7 +997,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 474 rows (473 numbers; two rows carry the number 390): 282 in force, 146 revised, 14 turned back, 31 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 475 rows (474 numbers; two rows carry the number 390): 283 in force, 146 revised, 14 turned back, 31 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1475,6 +1475,7 @@ Of the register's 474 rows (473 numbers; two rows carry the number 390): 282 in 
 | 471 | 12-07 | get-up | in force | C49: a get-up's clip slows in an attempt's first 2 s while the pelvis lags its tilt (getup.lag_pace), on; five rising scenarios retimed |
 | 472 | 12-07 | criteria | one-off | C49 left out at 2.94 m/s for now; the rest of its fast starts read and written |
 | 473 | 12-07 | behaviour | in force | A struggling limb's target no faster than 4 m/s (behaviour.struggle_target_mps), on: the thigh's 457 N*m jump when a grip of two goes; scenario struggle_one_grip_goes |
+| 474 | 12-07 | criteria | in force | M4's held thing's blow judged by what the body does (no tunnelling, a hit from 5 m/s, the struck part moved more the faster the stick), not by the sum of the contacts; props[].met_* measured |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

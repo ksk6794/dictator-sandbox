@@ -249,8 +249,26 @@ private:
 		double ReleaseSpeedCmS = -1.0;
 		double ReleaseHandSpeedCmS = -1.0;
 		double ReleaseS = -1.0;
+		/**
+		 * Read only (decision 474, a held thing's blow judged by what the body does): of the times a held thing comes within reach of a
+		 * body of the character, the one it came fastest: when, the body, the speed of the thing's nearest point against that body's the
+		 * frame before (cm/s), and the largest change of that body's speed over PropStruckWindowS after it (cm/s); -1 never.
+		 */
+		double MetS = -1.0;
+		FName MetBone;
+		double MetSpeedCmS = -1.0;
+		double StruckChangeCmS = -1.0;
+		FVector StruckBefore = FVector::ZeroVector;
+		/** The bodies within reach last frame (a meeting with a body begins when it was not one of them). */
+		TSet<FName> Within;
+		/** The thing's state the frame before: its velocity, turn and centre of mass. */
+		FVector LastVelocity = FVector::ZeroVector;
+		FVector LastAngular = FVector::ZeroVector;
+		FVector LastCom = FVector::ZeroVector;
 	};
 	TArray<FPropTrack> PropTracks;
+	/** Each body's velocity the frame before, for the held thing's blow (read only). */
+	TMap<FName, FVector> PropLastBoneVelocity;
 	TSharedPtr<FSandboxScriptedTargetSource> EffectorSource;
 	/** Effector trajectories that follow a body of the character for a while ("follow_bone_s"): where the body was when they were last put there. */
 	struct FBoneFollow
