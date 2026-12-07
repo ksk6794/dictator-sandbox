@@ -1188,7 +1188,7 @@ struct FSandboxReactionTuning
 	 * belly or the shoulder, a hit told and hardly answered; a person bends from the pain of it, not from its push): a contact on the
 	 * pelvis, spine_02 or spine_04 that came this fast or faster (along the push it gives, as reactions.hit_by_speed judges a hit, which it
 	 * needs) is felt by every reaction as a hit of at least sharp_ns graded to sharp_full_mps. Nothing of the physics changes: only the
-	 * sum the reactions read. 0: off. m/s.
+	 * sum the reactions read. 0: off (5 since decision 475). m/s.
 	 */
 	double SharpFromMps = 0.0;
 	/** The speed from which a sharp blow is felt as a whole sharp_ns, m/s (above sharp_from_mps). */

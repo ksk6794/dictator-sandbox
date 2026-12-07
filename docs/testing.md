@@ -18360,7 +18360,7 @@ The same swing with the shoulder at (93, 51), the stick's last third meeting the
 
 Filmed at 5 and 12 m/s (`Saved\Films\stickm_*`, one sheet `Saved\Films\stick_474\grid.jpg`): at 12 m/s the chest steps back and the head is knocked down; the belly and the shoulder hardly answer, a hit told; at 5 m/s the stick stops at the body and lies against it.
 
-### A sharp blow on the trunk: felt by its speed (7 December 2026, built at 0)
+### A sharp blow on the trunk: felt by its speed (7 December 2026, on by decision 475)
 
 By the owner's «Ответ на быстрый удар (Рекомендую)» on decision 474's sheet: at 12 m/s the stick into the belly and the shoulder is a hit told (a flinch of 0.36 s) and nothing more, since every reaction of the trunk (the flinch's pose, the palm on the place, the doubling over, the hurt, the fear, the look) reads the hit's sum, and a stick of 0.8 kg brings 5 to 9 N*s. The head has had a rule by speed since decision 240 (`reactions.knockdown_head_from_mps`). Built at 0: `reactions.sharp_from_mps`, `sharp_full_mps`, `sharp_ns`, a contact on the pelvis, spine_02 or spine_04 that came at the trunk at `sharp_from_mps` or faster (along its push, as `hit_by_speed` reads it) is felt by the reactions as at least `sharp_ns` graded by a smooth step; the physics is the contact's.
 
