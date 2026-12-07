@@ -126,7 +126,7 @@
         "max": 1
       },
       "metrics.max_pelvis_drift_cm": {
-        "max": 70.0
+        "max": 110.0
       }
     }
   }

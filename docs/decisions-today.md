@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 454; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 455; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -64,7 +64,7 @@ before it.
 **Tone and the steady head**
 
 - Every tone level is 1: anticipation's brace in a session with perception changes no stiffness; tone is left to R4. By: `tone.relaxed`, `tone.braced` (all forty factors of the four levels 1), `tone.brace_from_ns` 0. Decisions: 103, 12.
-- A real braced level beside the relaxed one is built as one kit of values and is at 0 in the files; it goes on by the owner's yes by hand in the headset. By: `docs/recon/w8/kit.ps1`; `tone.brace_from_ns` 0, `tone.upright_only` 0. Decisions: 227.
+- A real braced level beside the relaxed one is built as one kit of values; its two switches are on with the relaxed arms and neck (455): a hit of 10 N*s or more braces the body for a second, and the relaxed tone holds only for an upright body. The rest of the kit waits for his yes by hand in the headset. By: `docs/recon/w8/kit.ps1`; `tone.brace_from_ns` 10, `tone.upright_only` 1. Decisions: 455, 227.
 - While the body is upright, calm and not struck within a second its neck is damped four times more, so that the head does not wobble in a step; on a hit the level's own damping is back at once. By: `reactions.head_steady_damping` 4, `reactions.head_steady_after_hit_s` 1.0. Decisions: 257, 238, 234.
 - A step's foot lifted only once the centre of mass is over the stance foot is built and stays at 0. By: `balance.lift_by_com` 0. Decisions: 234.
 
@@ -119,7 +119,7 @@ before it.
 - A kick from a side at a loaded lower leg that arrives at 5 m/s or faster sweeps the leg and the body falls; a slower one is a stumble. By: `reactions.sweep_fell_from_mps` 5; `legs_kick_knee_outside_swept`, `legs_kick_knee_outside_slow_stands`. Decisions: 231, 228.
 - For kicks at a leg from the front, from inside and from behind there is no threshold: the mechanics decide, and the sweep table judges no outcome. By: `Tools/kick-table.ps1`. Decisions: 231, 43.
 - The sweep of a loaded lower leg by the hit's sum is built and stays at 0. By: `reactions.sweep_fell_from_ns` 0. Decisions: 231, 228, 224.
-- The knee gives to a blow from behind: a light blow behind the thigh bends the knee and there is no step. A knee that folds with the hip kept is built and off, waiting for the owner (441). By: `reactions.knee_give` 1, `reactions.knee_give_from_ns` 15, `reactions.knee_give_full_ns` 80, `reactions.knee_give_s` 1.2, `reactions.knee_give_weakening` 0.03, `reactions.knee_give_hip` 1, `reactions.knee_give_bend_deg` 0. Decisions: 441, 120, 116, 114, 112.
+- The knee gives to a blow from behind: a light blow behind the thigh bends the knee and there is no step; a kick under the knee folds it, the hip keeping 70% of its strength and the knee asked to bend 40 degrees while it is weak, so that the body dips and rises again with a step and a short follow (441, on by his yes, 455). By: `reactions.knee_give` 1, `reactions.knee_give_from_ns` 15, `reactions.knee_give_full_ns` 80, `reactions.knee_give_s` 1.2, `reactions.knee_give_weakening` 0.03, `reactions.knee_give_hip` 0.3, `reactions.knee_give_bend_deg` 40. Decisions: 455, 441, 120, 116, 114, 112.
 - A blow of 70 N*s or more from behind at the knee fells the body, and the rule reaches 24.7 cm above and below the knee; it is not narrowed to the knee itself. By: `reactions.knee_fell_from_ns` 70, `reactions.knee_give_reach_cm` 24.7. Decisions: 157, 156, 121, 114, 112.
 
 **Hands to the struck place**
@@ -167,7 +167,7 @@ before it.
 
 - A fall mostly backward, and the fall of a knockdown by a hit on the head, are left as they were before L5: no catch, no curve of the arms' tone, no head's turn or braced neck, no turn. By: `fall.plain_falls` 1, `fall.plain_back_share` 0.5. Decisions: 183, 173, 100.
 - A fall 0.7 or more forward, felled by 100 N*s or more within the second before, is left as it was before L5 in the same way; a shove by two hands is no such fall. By: `fall.plain_blow_ns` 100, `fall.plain_forward_share` 0.7. Decisions: 183, 179, 100.
-- The elbows of the shove forward are straighter than the owner's 80 to 120 degrees and are left for his eye; the forward reach stays at the value that changes nothing. By: `fall.catch_reach_forward` 0.75. Decisions: 179.
+- The elbows of the shove forward are bent at the catch: the forward reach brings them to 107 to 114 degrees at the touch, within the owner's 80 to 120, at the price of one fall by two fists of five whose hand is not the first to touch. By: `fall.catch_reach_forward` 0.65. Decisions: 455, 439, 179.
 
 **The step that fails**
 
@@ -262,6 +262,7 @@ before it.
 **The lying body before it rises**
 
 - A body on its back with no cover, hold or offered hand for 1.8 s settles into the rest pose over 1 s, but not under its own palms, a command or a pose from outside; one that gets up at its first chance, after 1.5 s, never settles. By: `life.lie_rest` 1, `life.lie_rest_after_s` 1.8, `life.lie_rest_blend_s` 1.0, `getup.rest_s` 1.5, `poses.lie_back`. Decisions: 369, 357, 347.
+- A body on its front that nothing looks at, holds or covers turns its face to a side after 3 s, onto a cheek over a second; once it lies its shins are let down, the hips' and knees' bend of the fall's pose times 0.2. By: `life.prone_turn` 1, `life.prone_turn_after_s` 3, `life.prone_turn_yaw_deg` 60, `life.prone_legs` 2, `life.prone_legs_share` 0.2; `breath_lying_front`'s longest stillness 1.1 s. Decisions: 455, 449, 448.
 
 - The neck's hold of the head while the trunk turns in the staged roll is not built: closed with no code; the upturned table that rests on the head and neck is judged as a thing that comes at the body. By: `reactions.hit_by_speed` 1; `room_movable_fall_gets_up`. Decisions: 205.
 
@@ -284,7 +285,7 @@ before it.
 
 **What a hit does to a lead**
 
-- A contact whose hit reaches 20 N*s ends a lead in that tick and the body answers by its own states; a fall or a stagger while led ends it too; a lighter hit is answered within the walk; a press or a hold takes the lead in proportion to its force. A pull walk a hand still drives goes on to its stop after the struck step (442) until the owner's yes on the film of decision 450, which ends it as every lead by his answer (451; `balance.pull_walk_hit_ends` 0 until then). By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20. Decisions: 451, 450, 442, 266, 245.
+- A contact whose hit reaches 20 N*s ends a lead in that tick and the body answers by its own states; a fall or a stagger while led ends it too; a lighter hit is answered within the walk; a press or a hold takes the lead in proportion to its force. A pull walk a hand still drives goes on to its stop after the struck step (442): the walk ended as every lead (450) felled 11 of 12 bodies the hand still pulled, and the owner turned it back on its film (455; `balance.pull_walk_hit_ends` 0). By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20. Decisions: 455, 451, 450, 442, 266, 245.
 - The one exception: after a hit of 20 N*s or more in the middle of a led step the lead, cut by the hit (all of it from 120 N*s), finishes the step and the recorded stop chained after it; a second such hit, a stagger or a fall ends it at once. By: `balance.clip_lead_finish` 1, `balance.clip_lead_finish_to_stop` 1, `balance.clip_lead_finish_full_ns` 120, `balance.clip_lead_finish_max_s` 0.6. Decisions: 275, 274, 273.
 - After a lead's drop: no fall's sign for 0.3 s, a calm of 1.0 s, only the steps balance needs for 2.0 s, the stance closed after 0.25 s within 32 cm. By: `balance.clip_lead_drop_ready_s` 0.3, `balance.clip_lead_drop_calm_s` 1.0, `balance.clip_lead_drop_needed_s` 2.0, `balance.clip_lead_drop_regroup_wait_s` 0.25, `balance.clip_lead_drop_regroup_max_cm` 32. Decisions: 275, 272, 271, 270, 269.
 - A standing body led by a clip whose pelvis is more than 19.6 cm under where the clip has it has its lead dropped, judges itself in that tick and falls by its own rule. By: `life.lead_fall` 1, `thresholds.fall_pelvis_drop_cm` 19.6; scenario `life_led_walker_felled`. Decisions: 369, 368.
@@ -307,10 +308,10 @@ before it.
 - `grab_pull_along_wrist` passes and is no known failure any more; the pull_walk scenarios have no switch of their own. By: baseline r4_pull_walk_on, the suite 368 of 368. Decisions: 432, 409, 221.
 - The first way of a body led by a pull, its steps chosen the pull's way, is built and left at 0: it fells `grab_pull_standing`, which stands today. By: `balance.led_from_n` 0. Decisions: 409, 233, 221.
 
-**Built and waiting at 0**
+**On by the owner's answers of 7 December**
 
-- A person's relaxed arms and neck are built and at 0, their look taken on film; they go on as one step with the twelve scenarios they flip put right. Held while the body reacts or a hand of its own is placed, they flip 5 where they flipped 10, built at 0 and waiting for the owner (440). By: `tone.upright_only` 0, `tone.brace_from_ns` 0, `tone.relaxed.neck.stiffness` 1, `tone.relaxed.arms.stiffness` 1, `tone.relaxed_calm_only` 0. Decisions: 440, 243, 237, 232, 220.
-- The walk after a pull to the side turned to the hand is built and at 0, waiting for the owner's look at Saved/Films/d434_left and d434_hold: the body walks after the hand facing forward and brakes behind a hand that stops by its recorded stop. By: `balance.pull_walk_turn` 0, `balance.pull_walk_turn_stop` 1, `balance.pull_walk_turn_stop_past_cm` 10, `balance.pull_walk_turn_fade_s` 0.5 (its clip, let go, fades over 0.5 s, so that no knee bends the other way). Decisions: 434, 436, 432.
+- A person's relaxed arms and neck are on, held while the body reacts or a hand of its own is placed (440) and relaxed for a calm body, an arm held from outside relaxed as on the yank he took (232; on by his yes, 455). The four scenarios that measure the muscles keep the tone they were written for, and the side brace at a wall is struck with 184 N*s (it holds to 192 and falls from 194). By: `tone.relaxed_calm_only` 1, `tone.upright_only` 1, `tone.brace_from_ns` 10, `tone.standing.neck` 1, `tone.standing.arms` 1, `tone.relaxed.neck.stiffness` 0.6, `tone.relaxed.arms.stiffness` 0.5, `tone.relaxed_joints.hand` 0.27, 0.27 and 0.33, `tone.relaxed_joints.lowerarm.max_torque` 0.68. Decisions: 455, 440, 243, 237, 232, 220.
+- The walk after a pull to the side is turned to the hand (on by his yes, 455): the body walks after the hand facing forward and brakes behind a hand that stops by its recorded stop. By: `balance.pull_walk_turn` 1, `balance.pull_walk_turn_stop` 1, `balance.pull_walk_turn_stop_past_cm` 10, `balance.pull_walk_turn_fade_s` 0.5 (its clip, let go, fades over 0.5 s, so that no knee bends the other way); `pull_walk_tug` holds its drift to 110 cm as `pull_walk_turn_tug`. Decisions: 455, 434, 436, 432.
 
 ### 6. Behaviour and perception
 
@@ -333,7 +334,7 @@ before it.
 - The palms let go before the cover does, so that the arms are back in the cover's pose as it fades. By: `behaviour.palm_turn_out_s` 0.15, `behaviour.palm_release_s` 0.6. Decisions: 165.
 - A cover held 2 s without a hit tires: the muscles of its legs, trunk and neck go down to 0.15 of their strength over 1.5 s, the arms keep the cover, and a hit that starts a cover brings the strength back. By: `life.cover_tire` 1, `life.cover_tire_after_s` 2.0, `life.cover_tire_in_s` 1.5, `life.cover_tire_share` 0.85. Decisions: 369, 346.
 - The give of a lying body's struck part is built and stays at 0. By: `reactions.lying_flinch` 0. Decisions: 142.
-- A cover that peeks at the player is built and at 0, waiting for the owner's look at Saved/Films/d435_peek_eye, d435_peek_side and d437_sit_eye: a body that stays down afraid under the head's cover turns its head to the player near it for 1.2 s every 2.5 to 5 s, its look let past the gaze's bounds and the cover's bow of the neck given up (on its back the face turns to him; sitting against the chair the head lifts toward him). By: `life.cover_peek` 0, `life.cover_peek_yaw_deg` 70, `life.cover_peek_pitch_deg` 50. Decisions: 435, 437, 346.
+- A cover that peeks at the player (on by his yes, 455): a body that stays down afraid under the head's cover turns its head to the player near it for 1.2 s every 2.5 to 5 s, its look let past the gaze's bounds and the cover's bow of the neck given up (on its back the face turns to him; sitting against the chair the head lifts toward him). By: `life.cover_peek` 1, `life.cover_peek_yaw_deg` 70, `life.cover_peek_pitch_deg` 50. Decisions: 455, 435, 437, 346.
 
 **Palms on a struck place and pain shown**
 
@@ -362,6 +363,7 @@ before it.
 **The breath**
 
 - A lying body breathes, from 2.5 s after it lies. By: `behaviour.breath` 1, `behaviour.breath_after_s` 2.5. Decisions: 110, 102.
+- Just after a fall the lying body's breath is twice as deep and quiets as its rate does; a placed arm's twist beyond its range is held without a turn over for a body that lies or gets up, so that a palm on the head or the chest does not flip its shoulder's target. By: `behaviour.breath_effort_depth` 2, `balance.arm_twist_hold` 3; `getup_laid_beside_table_front`'s start within 15 cm. Decisions: 455, 447, 446.
 - A body whose front looks at the floor breathes by a pose of its own, the chest bent forward 30 degrees so that the middle of the back rises: none of it under 20 degrees below level, all of it from 45, following over 1 s. By: `behaviour.breath_front` 1, `behaviour.breath_front_from_deg` 20, `behaviour.breath_front_full_deg` 45, `behaviour.breath_front_turn_s` 1.0, `poses.breath_front`. Decisions: 158, 111, 110.
 
 **Looks**
@@ -843,14 +845,14 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - A kick under the knee that throws the leg forward instead of bending the knee (116, "not quite"), the lean forward from the ankles
   after a step back (115, 152), the legs of the crooked pose against a wall (122, 153), the bound of one or two steps at 80 N*s into the
   chest and the pelvis and one step at 30 N*s on the head (127, 128, 150): each left "to the soft legs", which decisions 237 and 243 did
-  not make (see the first question below).
+  not make (see the first question below). **The kick under the knee answered by 441, on by his yes (455).**
 - The wide stance after a second blow, "left to R4's stumbles" (379), which decision 395 refused the same day. Read again on 7 December: the
   feet are wide for the last second of nine steps and the stance is closed by 7 s (`docs/testing.md`, "The wide stance after a second blow, read again").
 - The shove's elbows, straighter than his 80 to 120 degrees, "left for the owner's eye" (179): the film made on 7 December,
-  `Saved\Films\d439_shove_elbows` (`fall.catch_reach_forward` 0.75 as today beside 0.65), waiting for his look (439).
+  `Saved\Films\d439_shove_elbows` (`fall.catch_reach_forward` 0.75 as today beside 0.65), waiting for his look (439). **His answer (455): 0.65, on.**
 - The step that fails in a fall forward and to a side: decision 374 put three pairs, 383 answers the first (Saved\Films\a10_o5_fwd,
-  a10_o5_side).
-- The body that sits against the chair should look at who pushed it (109, with the lying body's watch of 93): answered by a film with the pusher in the scene, `Saved\Films\d437_sit_eye`, waiting for his look (437).
+  a10_o5_side). **His answer (455): as they are.**
+- The body that sits against the chair should look at who pushed it (109, with the lying body's watch of 93): answered by a film with the pusher in the scene, `Saved\Films\d437_sit_eye`, waiting for his look (437). **His answer (455): on.**
 - What two hands may lift: 300 N a hand was taken under the delegation, and "the figure is then put to the owner" (46).
 - C28's directions of the pull table's fast row, set under the delegation (85); the 40 J of C17 and the kick that gains 47.4 J,
   kept under a delegation, never answered by his own word (T7, 257).
@@ -991,7 +993,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 455 rows (454 numbers; two rows carry the number 390): 269 in force, 141 revised, 13 turned back, 30 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 456 rows (455 numbers; two rows carry the number 390): 269 in force, 142 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1110,7 +1112,7 @@ Of the register's 455 rows (454 numbers; two rows carry the number 390): 269 in 
 | 113 | 11-29 | body | revised by 149 | The owner's words on L2's first five films |
 | 114 | 11-29 | body | revised by 148 | All of L2 switched on while the owner is away |
 | 115 | 11-30 | body | in force | The struck thigh: the other foot steps back, the struck leg follows |
-| 116 | 11-30 | body | open | The kick under the knee: the leg is thrown forward, not quite |
+| 116 | 11-30 | body | revised by 455 | The kick under the knee: the leg is thrown forward, not quite |
 | 117 | 11-30 | body | in force | The kick at the shin: the struck leg steps first, yes |
 | 118 | 11-30 | body | one-off | The sweep at the ankle from behind: all good |
 | 119 | 11-30 | body | revised by 231 | The ankle sweep from outside is left to the soft legs |
@@ -1445,11 +1447,12 @@ Of the register's 455 rows (454 numbers; two rows carry the number 390): 269 in 
 | 447 | 12-07 | lying | in force | A deeper breath after the fall (behaviour.breath_effort_depth; offered at 2 with 446's way 3) |
 | 448 | 12-07 | lying | in force | A body on its front turns its face to a side (life.prone_turn) |
 | 449 | 12-07 | lying | in force | A body down on its front lets its shins down (life.prone_legs) |
-| 450 | 12-07 | R4 | in force | A hit of 20 N*s ends the pull walk as every lead (balance.pull_walk_hit_ends), after the owner's answer to question 5 |
+| 450 | 12-07 | R4 | turned back | A hit of 20 N*s ends the pull walk as every lead (balance.pull_walk_hit_ends), after the owner's answer to question 5 |
 | 451 | 12-07 | tools, process | in force | The owner's answers to the 26 questions of this page; the shortened "In short" |
 | 452 | 12-07 | face shape | in force | The skin over the left lid's fold brought forward along 426's moved line (question 17's trial) |
 | 453 | 12-07 | tools, process | in force | The drag scenarios' bound: 1.5 m by the wrists, 1.1 m by the ankles (question 16) |
 | 454 | 12-07 | face skin | in force | The upper lids' clean zone read again from today's lids (question 18) |
+| 455 | 12-07 | body, behaviour, lying, R4 | in force | The owner's answers to the night's page: 434 to 437, 439 to 441 and 446 to 449 on; 438 and 442 as they are; 450 turned back |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

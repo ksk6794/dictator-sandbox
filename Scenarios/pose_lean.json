@@ -16,10 +16,11 @@
   },
   "camera": {"location_cm": [-260, 160, 120], "look_at_cm": [0, 0, 100]},
   "events": [
+    { "t": 0.0, "type": "console", "command": "Sandbox.Tune tone.upright_only=0,tone.brace_from_ns=0,tone.standing.neck=2,tone.relaxed.neck.stiffness=1,tone.standing.arms=2,tone.relaxed.arms.stiffness=1,tone.relaxed_joints.hand.stiffness=1,tone.relaxed_joints.hand.damping=1,tone.relaxed_joints.hand.max_torque=1,tone.relaxed_joints.lowerarm.max_torque=1,tone.relaxed_calm_only=0" },
     { "t": 3.0, "type": "console", "command": "Sandbox.Tune poses.stance.spine_02.swing1_deg=-10,poses.stance.spine_04.swing1_deg=-8,poses.stance.neck_01.swing1_deg=12,poses.stance.clavicle_l.swing1_deg=10,poses.stance.clavicle_r.swing1_deg=10,poses.stance.lowerarm_l.swing1_deg=30,poses.stance.lowerarm_r.swing1_deg=30" }
   ],
   "expect": {
-    "tuning_changes": 1,
+    "tuning_changes": 2,
     "fell": false,
     "state_sequence": "standing",
     "min_pose_offset_deg": 27.0,

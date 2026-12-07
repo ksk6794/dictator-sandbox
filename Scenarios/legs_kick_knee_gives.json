@@ -56,7 +56,7 @@
     "end_state": "standing",
     "max_stance_error_cm": 3.8,
     "max_feet_apart_error_cm": 3.5,
-    "max_feet_fore_aft_cm": 2.2,
+    "max_feet_fore_aft_cm": 4.0,
     "max_energy_gain_j": 1.0,
     "max_joint_stretch_cm": 2.0,
     "measures": {

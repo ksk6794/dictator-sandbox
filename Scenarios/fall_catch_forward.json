@@ -57,8 +57,8 @@
       "control.fall.hands_ahead_first": {
         "equals": true
       },
-      "control.fall.head_impact_speed_mps": {
-        "max": 2.0
+      "control.fall.head_struck": {
+        "equals": false
       }
     }
   }

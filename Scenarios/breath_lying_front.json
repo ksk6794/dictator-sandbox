@@ -24,7 +24,7 @@
     "max_joint_stretch_cm": 2.0,
     "measures": {
       "metrics.stillness.longest_still_by_state_s.lying": {
-        "max": 1.0
+        "max": 1.1
       },
       "control.behaviour.breath_front_max": {
         "min": 0.9
