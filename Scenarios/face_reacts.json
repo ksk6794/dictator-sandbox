@@ -1,6 +1,6 @@
 {
   "name": "face_reacts",
-  "description": "F12 of docs/face.md: a standing body struck on the head (30 N*s) and then felled by a blow into the chest (200 N*s), which gets up. With face.react over 0 (0 in the files until the owner's yes) the face answers: pain by the hit's impulse with the eyes shut for a moment, fright while it falls, effort while it gets up, calm again; metrics.json then lists the answers under face. The body is the same body either way.",
+  "description": "F12 of docs/face.md: a standing body struck on the head (30 N*s) and then felled by a blow into the chest (200 N*s), which gets up. With face.react over 0 (1 in the files since the owner's yes, decision 326) the face answers: pain by the hit's impulse with the eyes shut for a moment, fright while it falls, effort while it gets up, calm again; metrics.json then lists the answers under face. The body is the same body either way.",
   "duration_s": 40.0,
   "end_when_standing_s": 3.0,
   "seed": 11,

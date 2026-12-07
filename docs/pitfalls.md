@@ -323,8 +323,8 @@ into `CLAUDE.md` instead.
 - **A baseline's name is a folder, and saving under a name already taken writes over it without a word.** Audit 9 (2 December
   2026, 23:30) was told to save `audit_before`, the name the audit of 28 November had used for its own baseline and bench; both
   were replaced (that audit's close, `Saved\Bench\audit_after`, and `n2end` keep the same hashes, so nothing was lost this time).
-  `baseline.ps1 -Save`, `suite.ps1 -SaveBaseline` and `bench.ps1 -Label` do not refuse a name in use. Look in `Saved\Baselines`
-  and `Saved\Bench` before choosing one, and give an audit's baseline its number (`audit9_before`).
+  Since decision 251 (3 December 2026) `baseline.ps1 -Save` and `-SaveRuns`, `suite.ps1 -SaveBaseline` and `bench.ps1 -Label`
+  refuse a name in use unless `-Force` is given. Give an audit's baseline its number (`audit9_before`).
 
 - **Two rendered runs of one build do not give the same picture, and a picture early in a run could be of blurred skin.** F1 of
   the face (4 December 2026) filmed the lids twice with the same values: no picture of 20 was the same to the pixel. Part of it was

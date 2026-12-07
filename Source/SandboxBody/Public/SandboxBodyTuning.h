@@ -987,7 +987,9 @@ struct FSandboxBalanceTuning
 	/**
 	 * Audit 10's T16: 1 holds a placed arm's shoulder or elbow whose twist is asked beyond its range at the end of the range it was held
 	 * at in the frame before, where the nearer end changes over as the asked twist passes the turn opposite the range's middle (an upper
-	 * arm's target turned 160 degrees in one frame under a palm on the head). 0: the nearer end, as before.
+	 * arm's target turned 160 degrees in one frame under a palm on the head). 2: the arc beyond the range laid over the range, end to
+	 * end and backward, so that the held twist follows the asked one with no step (decision 446). 3: 2 for a body that lies or gets up,
+	 * 0 otherwise (a falling body's catch keeps the nearer end). 0: the nearer end, as before.
 	 */
 	double ArmTwistHold = 0.0;
 	/** After a stagger the anchors of pelvis, chest and head glide over the new support in this long, whatever room it leaves (0: as every glide). s. */

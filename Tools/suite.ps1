@@ -53,7 +53,7 @@ if ($SaveBaseline -and -not $Force -and (Test-Path (Join-Path $RepoRoot "Saved\B
     exit 1
 }
 if ($Tier -and $SaveBaseline) {
-    # a baseline is the whole suite's: one of a tier's 27 would hold no other scenario's hashes (decision 262)
+    # a baseline is the whole suite's: one of a tier's scenarios would hold no other scenario's hashes (decision 262)
     Write-Output 'SUITE ERROR: a baseline is made of the whole suite, not of a tier; -Baseline compares a tier with one'
     exit 1
 }

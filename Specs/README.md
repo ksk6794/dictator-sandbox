@@ -5,9 +5,9 @@ committed). Edit the spec, regenerate, run the tests: `DictatorSandbox.Generated
 generated physics asset matches its spec (the rooms have no such test). A key the physics spec's reader does not know is ignored, but for a key under `collision` other than `disable` and a
 `limit` object's key other than `stiffness` and `damping`, which are refused.
 
-## hair/*.json: haircuts
+## hair/*.json: haircuts grown, and wardrobe grooms styled
 
-Read by `Tools\hair.ps1` (not by `gen-assets.ps1`): a haircut grown as strands on a face mesh by
+Two formats. `balding_short.json` is read by `Tools\hair.ps1` (not by `gen-assets.ps1`): a haircut grown as strands on a face mesh by
 `Tools\python\hair_groom.py`. Its zones are placed in the head's own frame, measured on the mesh: heights above the
 top of the ears, angles about the head's vertical axis from the front (0) to the back (180). `density` is the share
 of `strands_per_cm2_at_full` in each zone (the horseshoe of the temples, above the ears and the occiput; the top, the
@@ -19,7 +19,26 @@ tint multiplies each strand's own colour; `Tools\hair.ps1` hands it to `Tools\py
 replaces it). `density` also has `noise` and `noise_scale_cm`, a patchiness over the zones. The script also reads `seed`, `width_mm` and `tip_width_share` (a strand's width and how much
 of it its tip keeps), `color_jitter`, `lift_deg` (how far a strand rises from the skin at its root), `stray_share` and
 `stray_lie_mm` (the strands that stand off), `stiffness`, `segment_mm` (a point every this long) and `min_points` (the fewest
-a strand has). `balding_short.json` is the owner's haircut of 2 December 2026.
+a strand has). `balding_short.json` is the owner's haircut of 2 December 2026, not worn since decision 277.
+
+`hairloss_combed.json` (the hair) and `brows_soft.json` (the brows), the grooms every scenario wears (decision 277), are read
+by `Tools\hair-style.ps1` and `Tools/python/hair_style.py`, which style a wardrobe groom's own strands; each section's
+`comment` in the file says what its values do. `groom`: the wardrobe's groom; `face`: the face mesh it lies on; `styled`: the
+copy written; `scalp_min_z`, `seed`. Then:
+
+| Section | What it does |
+| --- | --- |
+| `flow` | The comb's directions, laid onto the skin under each strand: the part (`part_*`), the crown, `across`, `along`, `behind`, `down`, how much of a strand's own direction stays (`keep_own`), `follow`, `spread_deg`, `wander_deg`; `far_side` the top turned down on the far side (decision 299), `back` the top behind the part (300); the brows' `mode` `outward` toward the temple |
+| `lift` | How high over the skin a strand rises: `slope_deg` at the root, a cap between the shares `cap_share` of `cap_cm_top` or `cap_cm_sides` (399) |
+| `length` | A strand's length as a share of its own by the root's height (`top_share` 399, `sides_*`, `nape_*`), no shorter than `floor_cm` over the nape (301); the brows' one `share` |
+| `edge` | The hairline: no point under it less a margin (`hairline_share`, `bin_deg`, `ear_margin_cm`, `other_margin_cm`); `ear` the strands laid on the skull without the ear and cut round it (413); `nape` the raised, thinned line over the neck (396) |
+| `fill` | Thin places filled by copies of the strands around them up to `target_share` of a reference band; the brows' `clone_share` and `jitter_cm` |
+| `front`, `temple` | The front line and the temples' front edges: new roots dense up to a line, none in front of it by `clear_cm` (293, 400) |
+| `thicken` | The sides and the back thicker by copies, `times_more` a strand below `whole_below_z` (299) |
+| `tone` | Each strand's share of the material's second colour by where its root is, front to back (`y_cm`, `share`, `spread`), with the top's own (`top`; 397, 399, 425) |
+| `thin` | A share of the top's strands taken out, `keep` by the root's place (425) |
+| `tuft` | A triangle of sparse hair in front of the front line, longer and denser behind it (`length_cm`, `length_share`, `share`, `centre_x_cm`; 425, 427) |
+| `band`, `reshape` | The brows only: the roots kept within `half_height_cm` of each brow's middle line, and which stay and how far each comes down (`x_cm`, `down_cm`, `keep_from_cm`, `keep_to_cm`; 296, 402) |
 
 ## clothes/*.json: a bought outfit's look
 
@@ -51,6 +70,11 @@ textures a garment's painting writes. `set` names the built instance's parameter
 texture>`); `own_material` gives the garment a material of our own, which a mask can cut, on its slot of the clothes' mesh; its
 `specular` (the engine's is 0.5) is how much of a lamp the cloth mirrors, which the outfit's materials do not let be set
 (tried on the jacket and the trousers at 0.15 and not taken by the owner, decision 311).
+Also read: `also`, more of the outfit's textures the export writes beside the garments' (`Tools/python/outfit_style.py`);
+`pattern.tile_cells`, the repeating tile's side in camouflage pixels, required (`Tools/python/outfit_paint.py`); a `made_also`
+entry's `like`, the kind of the outfit's texture it is imported as (a relief, a surface); `own_material`'s `name` and
+`textures`, the material's texture parameters (`BaseColorTexture`, `NormalTexture`, `ORMTexture`, `OpacityTexture`) and the
+made texture each gets (`outfit_style.py`). `about` is free text.
 `uniform_emr.json` is the field uniform of the owner's photos of 4 December 2026 (decisions 307, 311, 313 and 315).
 
 ## face/source: the face's base wrap and base bake
@@ -63,6 +87,43 @@ spec's edits on it. `bake_like_cd`: the delivery's skin baked onto the face's UV
 body's `T_Body_BC.png`, `bake.json` how); `Specs/face/skin_detail.json` names it, and `Tools\python\head_detail.py` lays
 the pores, the tone, the zones and the folds over it. Never edited by hand and never written over: a tool's result goes
 under `Saved\Reference\Head_Stage02\work` (`wrap_local`, `bake_detail`). The PNG files go through Git LFS.
+
+<!-- not-names: face_colour face_bc clip_log face_normal_gain -->
+`Specs/face/local_edits.json` is read by `Tools\head-local.ps1` (`Tools/python/head_local.py`, whose head describes each
+kind's keys): `base_wrap`, `face_colour`, and `edits`, applied in order, each with its `kind`, a `name`, and `on` (false: the
+edit is skipped). A node no edit reaches keeps its place to the bit. The kinds:
+
+| Kind | What it does |
+| --- | --- |
+| `ear_lift`, `ear_back` | The ear moved whole, up or toward the back, the skin round it sliding after it (decisions 281, 282) |
+| `groove_fill` | A shallow groove raised to a quadric of the skin round it, within an ellipse of the front view (286) |
+| `lid_arch` | The lids' edges brought down along the eye, the corners kept; `side_share` a share for each eye (292, 416) |
+| `lid_fold` | The skin over the upper lid's drawn fold brought forward along its line, for each side (295, 452) |
+| `nape_fill` | The hollow of the nape filled (298) |
+| `swell`, `smooth` | An ellipsoid's skin moved out along a direction, or its relief a few edges wide taken out (407, 412) |
+| `lid_hood` | The skin over the upper lid's outer half brought down onto the lid, ending at the outer corner (415, 422) |
+| `canthus_drop` | The eye's corners brought down, the lids sliding on the eyeball (417) |
+| `vault_raise` | The skin above the forehead raised; turned back by the owner, in no spec (294) |
+
+`Specs/face/skin_detail.json` is read by `Tools/python/head_detail.py`, whose head describes every key: the base bake
+(`face_bc`, `face_n`) and the MetaHuman's skin (`mh_bc`, `mh_n`) at `size`, written to `out`; the MetaHuman's fine and mid
+detail laid on (`fine_*`, `mid_*`, `normal_sigma_tx`, `normal_share`, `clip_log`), the face's own slopes made steeper
+(`face_normal_gain`), `feather_tx`; `keep_out`, ellipses where the face keeps its own; `normal_smooth`, polygons where a piece
+of the delivery's relief is taken out (decisions 283, 410, 423); `zones`, polygons with values of their own (284, 405);
+`lid_clean`, the lids' clean zone (306, 454); `tints`, places whose colour is put right, by polygon, ellipses or line, with
+`even`, `gain` or `saturation` (403 to 411, 430); `folds`, the lids' drawn folds (295, 424, 426); `lines`, the forehead's lines,
+drawn as folds but not taken out by the rig (405); `tone_gain`, the skin's tone, the face's and the body's (290); `previews`,
+the crops written beside.
+
+`Specs/face/photo_fit.json` is read by `Tools\head-photo-fit.ps1` (`Tools/python/head_photo_fit.py`; decision 279, its result
+turned back by the owner, kept for measuring): `base_wrap`, `face_colour`; `side`, the profile photo with its traced outline,
+anchors and ear points; `front`, the front photo with the face finder's landmarks and the outline's rows; `solve`, where the
+neck is held and how far the eyes move whole with the skin about them.
+
+`Specs/face/eyes.json` is read by `Tools\metahuman-head.ps1 -Steps eyes -EyesSpec` (`Tools/python/metahuman_head.py`;
+decisions 297 and 403): under `both`, values for both eyes by part (`iris`, `pupil`, `cornea`, `sclera`), by the engine's names
+of the eye's settings in snake case; a part or a value the tool does not know is an error, and a value not named stays as
+the character has it. The build bakes the eyes' textures from them.
 
 `Specs/face/lid_shown.png` is a tool's result kept as a spec (`Tools/python/lid_zone.py`, `docs/face.md`, F2): how much of
 each texel of the lids an open eye shows; `skin_detail.json`'s `lid_clean` names it. `Specs/face/fold_follow.json` is read by

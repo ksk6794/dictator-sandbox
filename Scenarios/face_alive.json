@@ -1,6 +1,6 @@
 {
   "name": "face_alive",
-  "description": "F11 of docs/face.md: a standing body whose face lives by itself. With face.blink over 0 (0 in the files until the owner's yes) the face blinks at pauses drawn by the scenario's seed, and metrics.json lists the blinks under face; with it at 0 the run is a standing body with a still face. The face is posed by its rig in a headless run because of the empty body.face_controls. Film: Tools/film-pair.ps1 -Name face_alive -Around 0.5 -Span 19 -TuneB \"face.blink=1\" -Camera \"0,70,157;0,10,157;24\".",
+  "description": "F11 of docs/face.md: a standing body whose face lives by itself. With face.blink over 0 (1 in the files since the owner's yes, decision 324) the face blinks at pauses drawn by the scenario's seed, and metrics.json lists the blinks under face; with it at 0 the run is a standing body with a still face. The face is posed by its rig in a headless run because of the empty body.face_controls. Film: Tools/film-pair.ps1 -Name face_alive -Around 0.5 -Span 19 -TuneB \"face.blink=1\" -Camera \"0,70,157;0,10,157;24\".",
   "duration_s": 20.0,
   "seed": 11,
   "map": "/Game/Generated/Maps/TestRoom",

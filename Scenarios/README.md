@@ -47,7 +47,7 @@ The file name must equal the `name` field (a unit test checks this).
 | `body.physics_asset` | no | Overrides the mesh's own physics asset |
 | `body.location_cm` | no, default `[0, 0, 150]` | Spawn location of the mesh origin (the feet). The floor's top is at z = 0 |
 | `body.rotation_deg` | no | `[pitch, yaw, roll]` |
-| `body.laid_deg` | no | Lays the body down before the first step: spawned standing as above (with `location_cm` z = 0) and its control started, every body is then turned about the spawn point, a quarter turn backward (on its back, the head where its back faced) and this far about its own length (0 on the back, 90 on the right side, 180 on the front, -90 on the left side), and raised so that the lowest corner of its bodies' bounds is `body.laid_height_cm` (default 2) over the floor (the shapes themselves a few cm higher at most). It needs `location_cm` with z = 0 (the controller takes the height it starts at for its floor) and a simulated body. A session opened on the scenario (`Tools\play.ps1 -Name`) lays the body down too, at its start and at every put-back (decision 259). The controller then finds its body falling at 0 s; laid on the back or the front it has no way to fall over the floor and takes the backward fall's pose for the moment before it lies. A rig, as a pin is: a body spawned turned instead (`rotation_deg`) takes that turn for its standing pose. It does not look for what is in the way: a body laid into furniture is thrown out of it. A session (`play.ps1 -Name`) does not lay the body. The eight `getup_laid_<way>` and the two `getup_laid_beside_table_*` (27 November 2026; `rotation_deg` [0, 90, 0] lays it along +x) |
+| `body.laid_deg` | no | Lays the body down before the first step: spawned standing as above (with `location_cm` z = 0) and its control started, every body is then turned about the spawn point, a quarter turn backward (on its back, the head where its back faced) and this far about its own length (0 on the back, 90 on the right side, 180 on the front, -90 on the left side), and raised so that the lowest corner of its bodies' bounds is `body.laid_height_cm` (default 2) over the floor (the shapes themselves a few cm higher at most). It needs `location_cm` with z = 0 (the controller takes the height it starts at for its floor) and a simulated body. A session opened on the scenario (`Tools\play.ps1 -Name`) lays the body down too, at its start and at every put-back (decision 259). The controller then finds its body falling at 0 s; laid on the back or the front it has no way to fall over the floor and takes the backward fall's pose for the moment before it lies. A rig, as a pin is: a body spawned turned instead (`rotation_deg`) takes that turn for its standing pose. It does not look for what is in the way: a body laid into furniture is thrown out of it. The eight `getup_laid_<way>` and the two `getup_laid_beside_table_*` (27 November 2026; `rotation_deg` [0, 90, 0] lays it along +x) |
 | `body.attached_meshes` | no | Extra skeletal meshes that follow the body's pose and have no collision (a MetaHuman face) |
 | `body.attached_grooms` | no | Grooms (hair: a MetaHuman's brows and haircut) drawn on an attached mesh: each its binding asset's path, or `{"binding": path, "materials": [paths]}` with the groom's material slots in order, as the MetaHuman's build makes them (without them the groom is drawn in its asset's own materials, not the character's colour). The binding names the mesh it was made for, which has to be in `attached_meshes` (or the face); the groom follows it, the posed face's expressions too. No collision, no simulation; it touches nothing a run measures. `Tools\common.ps1` adds the grooms of `SANDBOX_NPC`'s last build to a scenario with its face (2 December 2026); the scenario files list them themselves since 2 December 2026 (evening) |
 | `body.face_controls` | no | The face (the attached mesh whose path has `FaceMesh` in it) posed by its own rig, RigLogic from its DNA, instead of following the body: an object of raw controls held throughout (`{"CTRL_expressions_jawOpen": 1}`, 0 to 1) or keys `[{"time_s": 1.5, "controls": {...}}, ...]`, linear between them (before the first key its controls, after the last its). Bones the body has stay the body's. A control the rig does not have is an error that names the rig's controls like it. For looking at a face only (`USandboxFaceRigComponent`): it touches no body and nothing a run measures. `face_expressions` (2 December 2026) |
@@ -106,7 +106,12 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   A lead the body begins itself needs no event: with `balance.pull_walk` a hand that pulls a standing body along the floor leads it
   through the recorded walk of the pull's way (`control.pull_walks`: how many such walks began; the scenarios `pull_walk_*`, written
   by `docs/recon/r4/pull_walk_scenarios.py`; the value is on in the files since decision 432); a walk ended because the hand stopped
-  and holds on is counted in `control.clip_lead_drops`.
+  and holds on is counted in `control.clip_lead_drops`. `control.pull_walk_turns` counts the walks that were turned to the hand
+  (`balance.pull_walk_turn`, decisions 434 and 455) and `control.pull_walk_held_stops` the stops a turned walk walked or set its step
+  down for behind a hand that stopped and holds on. A hit of `balance.clip_lead_drop_ns` or more on such a walk does not end it: the
+  step under way is finished and the walk goes on, led while the hand still pulls (decision 442; `balance.pull_walk_hit_ends`,
+  decision 450's other way, is 0 since decision 455). `control.clip_stumbles` counts the stumbles a body was led through after a hit
+  (`balance.clip_stumble`, `balance.clip_stumble_led`).
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`
   from where the foot is when the event fires, with `weight` from 0 to 1. The thigh and the calf turn
   (two-bone placement) and the foot keeps the orientation the pose gives it; the weight eases in over
@@ -123,11 +128,14 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   does. What it does about what it sees is behind `perception.gaze`, `anticipate` and `guard` (the head turns toward
   it; a threat braces the body and draws the head in; the near arm comes up into its way), all 0 in the files: a
   scenario switches one on with a `console` event (`gaze_follows_hand` does the gaze), and a session has all three
-  with `Tools\play.ps1 -Perception`. Every `tone.*` level is 1, so the brace of the anticipation changes no
-  stiffness.
+  with `Tools\play.ps1 -Perception`. The `braced` level is 1 throughout, so the brace of the anticipation only brings a
+  calm body's relaxed neck and arms back to their full stiffness (decision 455) and changes no other.
 - `tone` asks the body for a tone (`level`: `limp`, `relaxed`, `ready` or `braced`) for `duration_s`; the
-  muscles go over to it at `tone.rise_s` or `tone.fall_s` and back to their standing levels after it. With
-  every level at 1 (the file's values) it changes nothing. Active control only.
+  muscles go over to it at `tone.rise_s` or `tone.fall_s` and back to their standing levels after it.
+  `limp`, `ready` and `braced` are 1 in the files, so each holds every group at its full stiffness: for a calm upright body
+  that lifts the relaxed neck and arms back from their shares, and changes nothing else; `relaxed` holds the neck at 0.6 and the
+  arms at 0.5 of their stiffness, with the hands' and the forearms' own shares under `tone.relaxed_joints` (decision 455, after 440). Active
+  control only.
 - `console` runs `command` as if it were typed into the console of the running session, for example
   `"Sandbox.Tune muscles.legs.stiffness_nm_per_rad=0"`. It counts as applied when the engine knows the
   command; whether a tuning command changed anything shows in `control.tuning_changes`.
@@ -439,8 +447,9 @@ belly, the head, a thigh and a calf (`strike_kick_torso`, `strike_kick_torso_thr
 time); the hand arrives a little faster than its target, because it has to catch up with it (6.25 and 8.87 m/s).
 Each one expects no tunnelling, penetration under 1 cm and no joint faster than 30 rad/s (32 for
 `strike_punch_shoulder`, 40 for `strike_punch_torso`); most also expect the arrival speed and that the struck body
-moved: 5 cm for the head, 3 cm for the chest, 1 cm for a thigh or a forearm, 10 and 15 cm for a kicked thigh and
-calf. The slaps, the punches on a thigh, a shoulder and a forearm, and the kicks on a thigh and a calf end
+moved: the slaps 5 cm for the head, 3 for the chest and 2.6 for a thigh; the punches 99 cm for the head, 36 for the
+chest, 29 for a thigh and 50 for a forearm; the kicks 28 cm for a thigh and 15 for a calf (raised toward what they
+measure by decision 252, 3 December 2026). The slaps, the punches on a thigh, a shoulder and a forearm, and the kicks on a thigh and a calf end
 standing (the slaps and the shoulder after one flinch). `strike_punch_torso` and `strike_punch_belly_steps` double
 over (`reactions.double_over_*`), step and stand: since R4's first step (29 November 2026, `thresholds.fall_tilt_by_pose`,
 decision 11) the pelvis's tilt is judged against the pose asked of the muscles, and a body asked to double over may tilt
@@ -478,7 +487,7 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 | `max_joint_stretch_cm` | No rigid joint's anchors separate by more, measured from the sixth frame on. A body with `"simulate": false` has no stretch (`metrics.max_joint_stretch_cm` is null) and fails this expectation |
 | `max_pelvis_drift_cm` | The pelvis (the root body) never gets further from where it was spawned, over the whole run |
 | `min_pelvis_drift_cm` | ...and does get at least this far from it at some time: for a scenario that must show the body was moved (`tune_live_surface`: a body slides away once its friction is taken) |
-| `min_held_pelvis_travel_cm` | ...and a hand's hold takes the pelvis at least this far, level, from where it was as a hand first held the body (`metrics.max_held_pelvis_travel_cm`, null while nothing held it): decision 18's drag of 1.5 m, by the owner's answer to question 16 (decision 451), in the six `getup_drag_*` |
+| `min_held_pelvis_travel_cm` | ...and a hand's hold takes the pelvis at least this far, level, from where it was as a hand first held the body (`metrics.max_held_pelvis_travel_cm`, null while nothing held it): decision 18's drag, by the owner's answers to question 16 (decisions 451 and 453): 150 cm in the three `getup_drag_wrists_*`, 110 cm in the three `getup_drag_ankles_*`, whose legs come round behind the hands first |
 | `min_head_height_cm` | The head body's centre of mass never drops below this height above the spawn point. Active control only |
 | `max_settled_speed_mps`, `max_settled_angular_speed_rads` | No body moves or turns faster after `settle_s`: the measure of jitter at rest. A standing body's idle moves its hands at up to 0.08 m/s, so the speed limit of a standing scenario is 0.15 |
 | `min_settled_head_travel_cm` | The head travels at least this far after `settle_s` (the diagonal of the box its centre of mass stays in, `metrics.settled_head_travel_cm`): a body that stands is not a statue. 4 cm with the idle, 0.5 without. Every body's own figure is `body.bodies[].settled_travel_cm` |
@@ -532,8 +541,8 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 | `min_grab_frames` | The hands held something for at least this many frames in all (`effectors.list.<hand>.grab_frames`, summed) |
 | `max_grab_stretch_cm` | The two points a grab holds together came at most this far apart, in the hand that stretched furthest (`effectors.list.<hand>.max_grab_stretch_cm`) |
 | `max_grab_force_n` | The joint of a grab carried at most this force at the end of any frame it held (the last substep's), in the hand that carried most (`effectors.list.<hand>.max_grab_force_n`) |
-| `double_overs` | The body doubled over exactly this many times (`control.double_overs`; `reactions.double_over_*`). Active control only |
-| `knockdowns` | A hit on the head knocked the body down exactly this many times (`control.knockdowns`; `reactions.knockdown_head_ns`). Active control only |
+| `double_overs` | The body doubled over exactly this many times (`control.double_overs`; `reactions.double_over_*`; `control.max_belly_hit_ns` is the largest hit a contact brought into the belly). Active control only |
+| `knockdowns` | A hit on the head knocked the body down exactly this many times (`control.knockdowns`; `reactions.knockdown_head_ns`). `control.max_head_hit_ns` is the largest hit a contact brought onto the head, `control.head_comes_upright_mps` the fastest a thing came at the head of the upright body (read only), and `control.knockdowns_by_speed` the knockdowns by that speed rather than by the hit (`reactions.knockdown_head_from_mps`). Beside them, for the legs: `control.knee_gives` and `control.knee_fells` (how many times a knee gave to a blow from behind, and how many such blows felled the body; `reactions.knee_give`), `control.sweep_fells` (kicks from a side that swept a loaded lower leg from under the body; by the foot's speed, `reactions.sweep_fell_from_mps`, 5 in the files since decision 231, or by the impulse, `reactions.sweep_fell_from_ns`, 0: off), and `control.leg_comes_left_mps`, `control.leg_comes_right_mps` (the fastest a thing came at each lower leg; read only). Active control only |
 | `hit_events` | The body told of exactly this many hits (`control.hit_events`, the `hit` entries of `control.events`). Active control only |
 | `grab_events` | The body was told of exactly this many grabs (`control.grab_events`), and what it was last told is held is what the hands hold of it at the run's end. Active control only |
 | `max_flinches` | The body went into Flinch at most this many times (a held push: once, as the hand lands). Active control only |
@@ -564,9 +573,11 @@ anything (`effectors_not_tunnelled`).
 
 `Tools\suite.ps1` runs every scenario of this directory, eight at a time (`-Parallel`); `stand_npc_10min`, over 60 s,
 only with `-Long` (times: [`CLAUDE.md`, "Commands"](../CLAUDE.md#commands)). The runs do not depend on each other and each has its own fixed timestep, so their results are the same as
-when run one after another; only the wall-clock figures differ. It holds the whole set to two limits on top
+when run one after another; only the wall-clock figures differ. It holds the whole set to three limits on top
 of each scenario's own expectations, and prints the worst scenario of each: no simulated body's joints
-stretch by more than 2 cm, and no scenario's physics step takes more than 1.5 ms on average.
+stretch by more than 2 cm (`-MaxJointStretchCm`), no commanded body's muscle command jumps by more than 439 N*m in a
+frame (C25, `-MaxCommandJumpNm`, decision 443), and no scenario's physics step takes more than 1.5 ms on average
+(`-MaxPhysicsStepMeanMs`).
 
 The physics step is timed by the clock, and a run that shares the processor with seven others reads about
 twice as long as it is. A scenario that is over a step limit after the parallel pass is therefore run again
@@ -670,7 +681,9 @@ a snap of one substep, not a body that is flying apart.
   (a held push; a blow leaves nothing here) and the largest lean into it.
 - `control.steps`, `step_count`, `foot_lifts`: measured by the runner from the feet the floor touches. A
   step is a foot that leaves the floor for at least 0.1 s and lands at least 5 cm from where it left; a
-  foot knocked aside along the floor, or lifted and put back, is not one.
+  foot knocked aside along the floor, or lifted and put back, is not one. `control.steps_crossed` counts the steps
+  that landed across the other foot and `control.step_cross_max_cm` is the furthest across (the least apart when none
+  crossed; 0 with no steps; decision 135).
 - `control.assist_load.by_body`: the assist's force share by the body it holds (pelvis, chest, head, feet),
   horizontal and vertical parts. In quiet standing before part 3 the pelvis's horizontal pull was 0.0135
   of the 0.0171.
@@ -716,7 +729,8 @@ side), how long it took (`s`; -1 while it goes on), whether it came within `getu
 `facing_down_to`); `rolls_done` counts the done ones. An attempt that begins with a roll counts once, with the roll's time.
 Each start also has the clip's floor over the floor last stood on (`floor_over_cm`, 0 unless `getup.fit_surface` laid it on what the
 pelvis lay on) and the fit to the floor it followed, least and most (`fit_min_cm`, `fit_max_cm`, `getup.fit_floor`). Attempts given up,
-by kind (`given_up_by`: `posed_from_outside`, `held_up`, `no_clip`, `hit`, `lost`, `held_down`, `waited`, `dragged`, `not_led`, `other`); with
+by kind (`given_up_by`: `posed_from_outside`, `held_up`, `no_clip`, `hit`, `lost`, `held_down`, `waited`, `dragged`, `not_led`, `afraid` (lowered, afraid with the player near: `behaviour.stay_down`), `protect` (a hit
+while rising on a part it covers, the head, the trunk, the groin or a leg: `behaviour.protect`), `offered` (lowered for `give_hand`), `other`); with
 `getup.drag` 1, how long the body was dragged (`dragged_s`) and what the carry gave against holds that pulled with `getup.drag_force_n`
 or more (`carry_against_holds_max_n`, the most in a frame, and `carry_against_holds_ns` over time); with `getup.arm_answer`, how long a
 held arm yielded or was pulled in while the body got up (`arm_yield_s`, `arm_pull_s`).
@@ -902,7 +916,9 @@ it is down and nearly still it lies and lets its muscles go.
 - `control.recovery_steps` lists every step the controller made, asked for or its own: when it started and
   landed, how long it was planned and came out, the capture point it was planned on, `planned_margin_cm`,
   whether it was cut to the reach or kept to its side, whether it crossed or passed the other foot, and
-  `regroup` for a step that only brought the feet back to their stance (`control.regroup_step_count`).
+  `regroup` for a step that only brought the feet back to their stance (`control.regroup_step_count`);
+  `control.recovery_step_count` is the length of that list, every kind of step included, and `led` marks a chosen
+  step that a pull leading the body asked for (`control.led_step_count`; R4, `balance.led_*`).
   `control.steps` is the same seen from outside: every foot that left the floor and stood again elsewhere.
 - After recovery steps the feet stand wherever those put them, a lunge or crossed legs. A body that has stood
   still for `balance.regroup_wait_s` (0.6 s) brings a foot back beside the other: the weight goes onto the
@@ -990,7 +1006,11 @@ head and the thighs stepped or fell, and at 80 N*s anywhere stood if no step was
 in part 4: standing is a failure only when the assist held a body that needed a step); 200 N*s on the chest
 and the head fell, on the pelvis and the thighs fell or stepped (a push near the centre of mass does not turn
 the body over, and it may run the push off: decided in the audit of November 2026, since the body always tries
-to step). `held` is a failure everywhere. Mirror-image pushes that end differently are listed and counted,
+to step). By default (`-Rules l2`, decision 96, 29 November 2026) the row of 30 N*s is judged otherwise: the
+chest and the upper back, struck from the front, from behind or on a diagonal, are stepped off with one step for
+balance (the foot that follows is a regrouping step and is not counted); struck from a side, and on the head, the
+body stands or steps with two at most (reported, not judged). `-Rules m3` judges by M3's own table as above, for the
+body before L2's switches. `held` is a failure everywhere. Mirror-image pushes that end differently are listed and counted,
 not judged. The table prints `s`, `h`, `S<n>`, `F`, with
 `!` for a failure. `-Enforce` names the impulses whose rows are judged (all four by default), and
 `-Rules m2` checks only the M2 gate (the smallest impulse never fells, the largest always does). By default

@@ -219,8 +219,17 @@ function JointScale($joint) {
 $legs = [double]$tuning.'muscles.legs.stiffness_nm_per_rad' * (JointScale 'foot') * (StandingTone 'legs')
 $ankleRatio = 2.0 * $legs / $loadStiffness
 Row 'C3' 'Ankle stiffness of both legs over m g h' "$(Num $ankleRatio) ($(Num $legs 'F0') N*m/rad a leg, m g h $(Num $loadStiffness 'F0'))" '0.64 to 0.91' '0.6 to 1.0' @(, @($ankleRatio, 0.6, 1.0)) @{ ratio = $ankleRatio }
-$wrist = [double]$tuning.'muscles.arms.stiffness_nm_per_rad' * (JointScale 'hand') * (StandingTone 'arms')
-$neck = [double]$tuning.'muscles.neck.stiffness_nm_per_rad' * (JointScale 'neck_01') * (StandingTone 'neck')
+# A joint's own relaxed factor (tone.relaxed_joints.*), as the controller has it for a calm upright body whose group stands
+# relaxed or limp (decisions 232, 440, 455; USandboxBodyController's RelaxShare): 1 for a group that stands ready or braced.
+function RelaxedJoint($group, $joint) {
+    $at = $tuning."tone.standing.$group"
+    if ($null -eq $at -or [int][Math]::Round([double]$at) -gt 1) { return 1.0 }
+    $factor = $tuning."tone.relaxed_joints.$joint.stiffness"
+    if ($null -eq $factor) { return 1.0 }
+    return [double]$factor
+}
+$wrist = [double]$tuning.'muscles.arms.stiffness_nm_per_rad' * (JointScale 'hand') * (StandingTone 'arms') * (RelaxedJoint 'arms' 'hand')
+$neck = [double]$tuning.'muscles.neck.stiffness_nm_per_rad' * (JointScale 'neck_01') * (StandingTone 'neck') * (RelaxedJoint 'neck' 'neck_01')
 Row 'C4' 'Stiffness of the relaxed wrist and neck' "$(Num $wrist 'F0') and $(Num $neck 'F0') N*m/rad" '3 to 4 and 24' '10 or less; 20 to 30' @(@($wrist, $null, 10), @($neck, 20, 30)) @{ wrist = $wrist; neck = $neck }
 
 # Published peak torques of the stronger direction, men (docs\natural-body.md).
@@ -334,7 +343,7 @@ if ($stands.Count -gt 0) {
 } else {
     Row 'C20' 'Falls that end standing, and at the first attempt' 'not run (-Quick)' '-' '95%; 45 or more' @()
 }
-Row 'C21' 'From the first move to standing, bare floor' "$(Num (Middle $floorTimes) 'F1') s in the median of $($floorTimes.Count) ($(Num (Least $floorTimes) 'F1') to $(Num (Most $floorTimes) 'F1'))" '2.6 to 2.9 young; 4.2 at 20 to 50' '2.6 to 4.2 s' @(, @((Middle $floorTimes), 2.6, 4.2)) @{ median_s = (Middle $floorTimes) }
+Row 'C21' 'From the first move to standing, bare floor' "$(Num (Middle $floorTimes) 'F1') s in the median of $($floorTimes.Count) ($(Num (Least $floorTimes) 'F1') to $(Num (Most $floorTimes) 'F1'))" '2.6 to 2.9 young; 4.2 at 20 to 50' '2.6 to 4.2 s (a measure since decision 445)' @(, @((Middle $floorTimes), 2.6, 4.2)) @{ median_s = (Middle $floorTimes) }
 
 $sway = $stand.metrics.sway
 $copMmS = 10 * [double]$sway.cop_speed_mean_cmps

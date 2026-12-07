@@ -56,13 +56,22 @@ work only in [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-
 [`docs/decisions.md`](decisions.md#the-register) (that file's section 10 until 29 November 2026, by which name the sections below cite them); the criteria and their limits in
 [`docs/natural-body.md`](natural-body.md#requirements-and-criteria) (C27 with them since 29 November 2026). Sections whose
 heading says a switch is at 0 and that were switched on later, or whose code was taken out, carry a note of 28 November
-2026 under the heading. The baseline at the end of the journal is `head_switch` (311 scenarios, 2 December); on 28 November it was `n2end`
+2026 under the heading. The baseline at the end of the journal is `answers_455` (374 scenarios, 7 December 2026); on 2 December it was `head_switch` (311 scenarios), on 28 November `n2end`
 (220 scenarios, 14:21) and `audit_before` (the same hashes; that name was saved anew on 2 December 23:30 by audit 9, and the
 28 November audit's own close, `Saved\Bench\audit_after`, keeps its hashes); the clip-following get-up and its switches (`getup.carry`, `getup.match`,
 `getup.clip_*`) were taken out on 27 November ("R2's rest finished"), so every get-up measured before R1 was switched
 on (26 November) is that path's, and every later one is led.
 
 **Where the files it names are** (the owner's decision of 26 November 2026). `Saved\` is not in git. The plans, patches and the one script that this journal and the plans cite as `Saved\Recon\<name>.md`, `.patch` or `.py` are kept in `docs/recon/<name>` since 26 November 2026; the paths below are left as they were written. Everything else under `Saved\` that the journal names (runs, batches such as `Saved\Recon\bat_*`, films, suites, baselines, backups) is on the reference machine only and is not on a clean clone.
+
+## Known behaviour of the stock mannequin
+
+- **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
+  on the floor and the body never satisfies the rest criterion (5 cm/s, 0.2 rad/s). The scenario therefore
+  has no `rest_within_s` expectation. This is a property of the stock physics asset; the NPC has the project's own
+  asset (`Specs/physics/npc_body.json`), and `impulse_passive` keeps the stock mannequin as the passive reference.
+- **A free constraint.** `UserConstraint_0` in the stock physics asset is not a rigid joint; the stretch
+  metric skips it.
 
 ## Measurements
 
@@ -10256,15 +10265,6 @@ capture point); from 3.6 to 4.8 s the legs stand about 70 cm apart. A rule built
 floor holds the body with 30 N or more (`Saved\Films\wall_arms\sheet.png`): the arm is still thrown at 3.2 s and at 4.4 to 4.8 s, the
 moments the wall does not hold it. Decision 153: with FR-63's hands on surfaces in L5.
 
-## Known behaviour of the stock mannequin
-
-- **Residual hand motion.** After the 80 N*s impulse in `impulse_passive`, the right hand keeps rotating slowly
-  on the floor and the body never satisfies the rest criterion (5 cm/s, 0.2 rad/s). The scenario therefore
-  has no `rest_within_s` expectation. This is a property of the stock physics asset, to be addressed by the
-  project's own physics asset in M1 and M2.
-- **A free constraint.** `UserConstraint_0` in the stock physics asset is not a rigid joint; the stretch
-  metric skips it.
-
 <!-- removed: getup.hold_by_body getup.hit_by_impulse hit_by_impulse balance.ankle_side_gain behaviour.lower_end_cm -->
 <!-- removed: getup.carry getup.carry_never_down getup.match getup.clip_* clip_right getup.rise getup.fast_rise getup.end_one_foot
 getup.pelvis_follow_s getup.slow_from getup.reached_feet getup.rate_follow_s getup.progress_cm getup.gather_s getup.foot_wait_s
@@ -18188,3 +18188,15 @@ With the files: the suite 374 of 374, baseline `answers_455`; `checks.ps1` seven
 160 runs, the knockdowns 8 of 8 (slowest to rest 2.27 s), the stand on three seeds 149 of 150 (142 at the first attempt), the grab's
 93 pulls, the sweep table (4 m/s 8 stepped; 7 and 10 m/s 4 stepped, 4 fell), compliance, the scorecard with every verdict as before
 (C4's arms 19 and 24 N*m/rad for 38 and 40; C16 by hand 0.18 m/s for 0.10; C18 1.6 s for 1.4).
+
+## The documents' audit: C4's wrist read as the controller asks it (7 December 2026, 10:45 to 11:15)
+
+The owner's order of 7 December: every document and decision held against the code, the files and the register, and brought to today.
+Seven readers, one group of documents each, then a reader of the whole diff who wrote none of it; about 130 places corrected, most of
+them decision 455's switches not yet carried into `docs/PRD.md`'s Status, section 8 of `docs/active-ragdoll.md`,
+`docs/decisions-today.md` and the two READMEs. One tool read the body wrong: `Tools\natural.ps1`'s C4 took the wrist as the arms'
+spring by the hand's scale and the standing tone, without `tone.relaxed_joints.hand.stiffness`, which the controller multiplies in
+for a calm upright body whose group stands relaxed or limp. It now does (`RelaxedJoint`); `natural.ps1 -Quick -Label audit11_c4`:
+C4 in, the wrist 5 and the neck 24 N*m/rad, where decision 455's check set read 19 and 24, out. Every other row as before. The build
+and the suite against `answers_455`: 374 of 374, the same hashes (the changes in code are comments, three scenarios' descriptions and
+the tools' printed text).

@@ -1,6 +1,6 @@
 {
   "name": "life_cover_peek",
-  "description": "Decision 435 (life.cover_peek, switched on here): as protect_near_lying, a body felled and afraid stays down covered while the player stands 70 cm over it, and now and then turns its head to him for 1.2 s; it gets up once he has gone. The cover's checks are protect_near_lying's.",
+  "description": "Decision 435 (life.cover_peek, 1 in the files since decision 455; the scenario no longer switches it on): as protect_near_lying, a body felled and afraid stays down covered while the player stands 70 cm over it, and now and then turns its head to him for 1.2 s; it gets up once he has gone. The cover's checks are protect_near_lying's.",
   "duration_s": 22,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",

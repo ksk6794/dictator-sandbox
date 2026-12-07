@@ -9,14 +9,15 @@ table, and the stages in section 9), kept in step by hand.
 
 **State of this work:** decided and audited on 27 November 2026 (the owner's decisions are at the end of section 9). Stage 1
 (SP-0 to SP-3) as built and accepted (decision 10): section 11. Stage 2's SP-6 and SP-4 (started by hand) as built (decisions 12
-and 13, confirmed on 28 November): section 12. The rest of stage 2 and stage 3 are not begun; when they come is
+and 13, confirmed on 28 November): section 12. Of the rest, SP-5 is built in part and SP-11 since decision 262; SP-7, SP-8, SP-10
+and SP-12 are not done (decision 263) and SP-9 is postponed (decision 7), as the next paragraph says; when the rest comes is
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the project's status is
 [`docs/PRD.md`, Status](PRD.md#status).
 
 **As built, 3 December 2026 (audit 9, held against the code).** Built: SP-0 to SP-4 and SP-6; SP-5 in part (`build.ps1`,
 `gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1`, `clean-saved.ps1` and a run in the headset stop the pool; nothing waits for other engine
 processes or starts the pool again after a build, and that rest is postponed with decision 263); SP-11 since decision 262 (3 December: 27 scenarios, 7 s on a warm pool and 16 s without, 13 of the 15 failed suite runs kept
-under `Saved\` caught); SP-7, SP-8 and SP-12 postponed until after R4 and SP-10 not done by decision 8's own measure (decision 263); SP-9
+under `Saved\` caught; 31 since audit 10, growing with the parts that add to it, decisions 443 and 451); SP-7, SP-8 and SP-12 postponed until after R4 and SP-10 not done by decision 8's own measure (decision 263); SP-9
 postponed (decision 7). Where the text below says "today", it means 27
 November: since then `bench.ps1` stops the pool and measures the tools on processes of their own, the bootstrap decides by result
 files, `test.ps1` sends `Automation Now;RunTests`, `scenario.ps1` goes through the pool when one runs and is a queue of one
@@ -739,7 +740,9 @@ needs nothing of the owner and nothing of SP-4 (a process of a queue lives for i
   without a pool.
 - **Not done:** the start after a build (SP-5, decision 13); a check set beside a pool makes the pool's idle processes give way
   rather than using the pool's queue; the fingerprint has no content assets (gen-assets.ps1 and bake-lighting.ps1 stop the pool;
-  `metahuman.ps1` and the fetch scripts do not: stop it by hand before them), nor the engine's build or the `.uproject`; the fingerprint
+  `metahuman.ps1`, the face track's editor tools, `metahuman-head.ps1`, `metahuman-outfit.ps1`, `outfit-style.ps1`,
+  `hair-style.ps1`, `hair.ps1` and `face-fold.ps1`, which rewrite the character's assets (`hair-style.ps1` the hair's binding that
+  `Tools\batch_keep.json` keeps in every pool process), and the fetch scripts do not: stop it by hand before them), nor the engine's build or the `.uproject`; the fingerprint
   is not written into `metrics.json` nor a tool's runs on two fingerprints warned of; small batches do not go before a long one (one
   scenario waits behind another session's suite); a stop does not name whose batches it waits for; the memory's and the 500 jobs'
   exits are not run to their end. (Put right in the audit of 28 November, after its reader: `scenario.ps1` through the pool keeps its

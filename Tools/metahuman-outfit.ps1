@@ -1,5 +1,7 @@
 # Dresses a MetaHuman in a wardrobe item and colours it (FR-68; no network, the build is local):
-#   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70W -DressDefault -Quality HIGH
+#   powershell -ExecutionPolicy Bypass -File Tools\metahuman-outfit.ps1 -Name SandboxNPC70W -DressDefault -Item /Game/Outfits/MilitaryOutfit2/WI_MilitaryOutfit2.WI_MilitaryOutfit2 -Quality HIGH
+#                 (today's character in the bought uniform, decision 307; without -Item the engine's own garment, SandboxNPC70's,
+#                 takes its place; then Tools\outfit-style.ps1 -Steps apply and -ColorOnly)
 #                 (-DressDefault: dress a character the scenarios use, SandboxNPC, SandboxNPC70 or SandboxNPC70W; refused without it)
 #   ... -Name SandboxNPC70U -From SandboxNPC70 -Steps copy,dress,build     a trial on a copy, the default left alone
 #   ... -Name SandboxNPC70W -ColorOnly                                      set the clothes' colour again (after any build)

@@ -7,7 +7,7 @@ section. Where this work stands among the project's other work is
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts); the project's status is
 [`docs/PRD.md`, Status](PRD.md#status); the head's history is `docs/testing.md`, "Head replacement".
 
-**State of this work (4 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
+**State of this work (7 December 2026):** F1 is built, the tools to film and to measure the lids. F2 is built, the upper
 lids' skin cleaned, and taken by the owner ("Принимаю"). F3 is on (`face.wrinkle_maps` 1), the drawn fold
 taken out by the rig as the lid comes down or the brow goes up. F4 is on (`face.lid_close` 1), a corrective on the lids'
 joints by the blink's share that makes the shut lids meet as the MetaHuman's own head's do. F5 is in the built character,
@@ -39,6 +39,8 @@ on its sheets (decision 431).
 F12, the face that answers what happens to the body (pain at a hit by its impulse, the eyes shut at a blow, a wince
 before a blow seen coming, fright while it falls, effort while it gets up), is on: `face.react` 1 in the files since
 the owner's yes on its film and the sheet of its faces that evening (decisions 321 and 326).
+On 7 December 2026 the skin brought forward over the left lid's fold was moved onto the fold's line (decision 452, section
+3) and the lids' clean zone of F2 was read again from the lids as they are (decision 454).
 
 ## 1. The owner's words
 
@@ -49,9 +51,14 @@ the owner's yes on its film and the sheet of its faces that evening (decisions 3
 - "Запланируй работу над мимикой. Сначала исправляем текущие недочеты (складки над веками и закрытые/сомкнутые веки), затем
   работаем над мимикой."
 
-## 2. What the face can do today
+## 2. What the face could do on 4 December 2026, before F1
 
-Held against the code and the assets on 4 December.
+Held against the code and the assets on 4 December, and kept as that day's record. What the parts changed since is in their
+own sections: the material's switches (`Use Delta Maps` off, `Use Delta Calculation` on) in F3; the lashes in F5; named
+expressions asked in a session through `Sandbox.Face` in F6; the blink, the gaze, the pupils' aim and the lids that follow the
+look in F11 (`face.pupil_aim` and `face.lid_follow` are part of the rest since decisions 418 and 428); the face that answers the
+body in F12. A headless run poses the face by its rig when its scenario gives `body.face_controls` (F1's probe, `face_alive`,
+`face_reacts`).
 
 - **The rig poses the face.** `USandboxFaceRigComponent` (`Source/SandboxScenario/Private/SandboxFaceRigComponent.cpp`) runs the
   MetaHuman's rig (RigLogic, from the face mesh's DNA) for raw controls by name and gives the bones to a native animation
@@ -89,7 +96,7 @@ sheet of 4 December is the look before this work (section 9).
 Decision 295 drew the fold the photos have: a line in the colour and the relief of the skin's texture (`folds` of
 `Specs/face/skin_detail.json`) and 2 mm of the wrap brought forward (`lid_fold` of `Specs/face/local_edits.json`). The owner took
 its look on an open eye at rest. Since decision 415 (6 December) the skin over the lid's outer half also comes down onto
-the lid by 0.19 cm (`lid_hood` of the same spec), the line with it. Since decision 422 the hood ends at the eye's outer corner: run on past it, it made a roll of skin with a groove under it that the photos lack. Since decision 423 the relief map has no slope of the delivery's fold in the last 1.3 cm before the left eye's outer corner, and no crease past either corner: with the shape's own fold there, the two shaded a dark band. Since decision 424 the drawn line is thin, 0.6 mm at half its depth for 1.5 mm, with no shade under it and less brown (`width_tx` 3, `under_shade` 0): over the hood's own shade the band of decision 295 read as a stroke of a make-up pencil (the owner's word). Since decision 426 the left eye's line lies 0.36 of an iris radius lower over the pupil (0.45 at the inner side), on the photo's line: it had been read from the shade under the brow. Since decision 416 the lids' edges lie lower against the iris, the
+the lid by 0.19 cm (`lid_hood` of the same spec), the line with it. Since decision 422 the hood ends at the eye's outer corner: run on past it, it made a roll of skin with a groove under it that the photos lack. Since decision 423 the relief map has no slope of the delivery's fold in the last 1.3 cm before the left eye's outer corner, and no crease past either corner: with the shape's own fold there, the two shaded a dark band. Since decision 424 the drawn line is thin, 0.6 mm at half its depth for 1.5 mm, with no shade under it and less brown (`width_tx` 3, `under_shade` 0): over the hood's own shade the band of decision 295 read as a stroke of a make-up pencil (the owner's word). Since decision 426 the left eye's line lies 0.36 of an iris radius lower over the pupil (0.45 at the inner side), on the photo's line: it had been read from the shade under the brow. Since decision 452 (7 December 2026) the skin brought forward over the left fold (`lid_fold`) follows that moved line too, 2.7 mm lower over the pupil: the roll lies just over the dark line. Since decision 416 the lids' edges lie lower against the iris, the
 lower by 0.15 cm and the upper by 0.08 cm (a second `lid_arch`): the open eye is 0.7 to 0.9 mm taller. Since decision 417
 the eye's corners lie lower, the outer by 0.18 cm and the inner by 0.12 cm (`canthus_drop`): the upper edge is an arch, and
 the line the lids shut along waves 0.3 to 0.5 mm rms where it waved 0.15. The line is fixed to the skin's texels, not to where
@@ -159,20 +166,22 @@ only bound a part. The figures in the parts below are proposals until the owner 
 
 - The owner's rules for the head (3 December): the look is judged on pictures, never by figures alone; no change of the whole
   head; one feature at a time; what the owner has taken stays as it is. **The look at rest, eyes open, is taken** (decisions 276
-  to 301): every part of stage 1 shows that picture unchanged, or says what changed and asks.
+  to 301, and since then 396 to 431 but 409, 452 and 454): every part of stage 1 shows that picture unchanged, or says what changed and asks.
 - Nothing of the face reaches the body: every suite hash stays, with a face and without (`CLAUDE.md`, "Measuring changes
   nothing").
 - Text is the source: an expression, a corrective and a cleaned zone are specs and tuning values, the assets are made from them
   by script.
 - A new value is built at 0 where it changes a taken look, and switched on by the owner's yes.
-- The cost in the frame is measured for each part that adds work every frame. Nothing is optimised for the headset now
-  (decision 302).
+- The cost in the frame is measured for each part that adds work every frame. Nothing was optimised for the headset then
+  (decision 302); since decision 390 the headset's runs start with the values of `Config\HeadsetCVars.txt`, while the face's
+  look is judged on the desktop's values, and `Tools\frame-budget.ps1` (decision 393) holds the frame after a build of the face.
 - A build of the face needs the head import made again (`Content/HeadImport` is absent by decision 303; the chain is about 6
   minutes) and, after it, the uniform's cloth (`Tools\outfit-style.ps1 -Steps apply`, decision 307), the grooms' colours
   (`Tools\metahuman-outfit.ps1 -ColorOnly`), both `Tools\hair-style.ps1` specs and the fold's textures on the skin's
-  materials (`Tools\face-fold.ps1 -Steps apply`, F3) and the lashes' materials (`Tools\metahuman-head.ps1 -Steps lashes
-  -LashesSpec Specs\face\lashes.json`, F5); when the build changed the face's shape or its rig, also the lids'
-  corrective fitted again (`Tools\lid-close.ps1`, F4). The import is removed again after the part unless the owner says
+  materials (`Tools\face-fold.ps1 -Force`, F3 and F7: export, textures, apply) and the lashes' materials
+  (`Tools\metahuman-head.ps1 -Steps lashes -LashesSpec Specs\face\lashes.json`, F5); the lids' corrective,
+  `Specs/face/lid_close.json`, is put back from git (decision 420's fit), and fitted again (`Tools\lid-close.ps1`, F4) only by
+  the owner's yes on a sheet (decisions 422 and 451). The import is removed again after the part unless the owner says
   otherwise.
 - Read before a part's plan: `docs/pitfalls.md`, "Assets, the MetaHuman, maps and lighting" and "Measuring, runs and tests";
   for F6, F11 and F12 also "The session, recordings and the headset".
@@ -192,8 +201,8 @@ Built on 4 December 2026 (decision 305; the figures in `docs/testing.md`, "The f
   them (`Tools/python/face_probe.py`). Across each eye's width: how much of the eyeball a viewer in front sees, how far the lids
   have run over each other, the edges' wave; then the wet rim's facing and how much of it is seen, and where the drawn fold lies
   over the upper lid's edge. `-Characters` runs other heads beside. It reads, and writes nothing to the face.
-- **The rig's maps to the material:** section 2. `face.wrinkle_maps` is 0 in the files; at 1 the pictures change where a map
-  acts and the frame costs no more that can be measured.
+- **The rig's maps to the material:** section 2. `face.wrinkle_maps` was built at 0; it is 1 in the files since the owner's
+  yes to F3 (decision 308). At 1 the pictures change where a map acts and the frame costs no more that can be measured.
 
 **What the probe says of the shut eye** (blink 1; `SandboxNPC70`, the MetaHuman's own head, beside today's):
 
@@ -231,6 +240,9 @@ that day on the pictures, before over after from the five views, the change on t
 - **The zone:** the share under 0.8, of that the two pieces that hold the lids themselves: 58305 texels, a band on each upper
   lid from over the lashes to under the drawn fold. Spec `lid_clean` of `Specs/face/skin_detail.json`, made by
   `Tools/python/head_detail.py` before anything else is laid on the face.
+- **Read again on 7 December 2026 (decision 454)** from the lids as they are after decisions 415 to 422 and 452, by the same
+  two steps: 86,934 texels under 0.8 for 72,278; the skin baked again with it. A dark red streak of the bake at the outer
+  corner of the closing and shut lid is gone; the open eye and the face are as before.
 - **The fill:** the relief is a membrane stretched from the zone's edge. The colour is one stretched from 60 texels farther
   out, faded in over 20 texels inward from the edge, with the MetaHuman's fine detail laid on it as on the rest of the face.
   The first fill took the colour from the zone's own edge, which is the shadow the bake has under the fold: the shut lid was an
@@ -298,10 +310,11 @@ that day on the pictures, before over after from the five views, the change on t
   - **What it costs the expressions' parts:** this face's own difference textures (`T_Face_Normal_Animated_WM1` to `3`,
     `T_Face_Basecolor_Animated_CM1` to `3`, Epic's, 1024 and 512 px) are no longer read. A wrinkle an expression needs (F6
     on) goes into the same whole maps, beside the fold's opposite. Until then `face.wrinkle_brows`, `face.wrinkle_cheeks`,
-    `face.wrinkle_mouth` and `face.wrinkle_neck` are 0 in the files: the first set's other masks lie on the fold's line too
+    `face.wrinkle_mouth` and `face.wrinkle_neck` were 0 in the files (1 since F7, decision 319): the first set's other masks lie on the fold's line too
     (the brow's raise 0 to 0.56, the inner squint), and their weight would take the fold out a second time.
   - **After every build of the face** the materials are the build's again: `Tools\face-fold.ps1 -Steps apply` (with
-    `textures` before it when the folds or the skin's colour changed).
+    `textures` before it when the folds or the skin's colour changed). Since F7 the maps are made from the build's own
+    difference textures, so it is `Tools\face-fold.ps1 -Force` (export, textures, apply; F7 below).
 - **If that does not hold:** a weaker drawing and more of the shape. That changes the taken look at rest (decision 295's C) and
   goes to the owner as its own question.
 - **Done when:** at rest the fold is decision 295's to the eye; shut, no dark arc over the lid; the brows up, the fold rises
@@ -355,7 +368,8 @@ that day on the pictures, before over after from the five views, the change on t
     lids cross 3 to 5 mm inside, the eye is shut at 0.75, the upper rim turns out toward the viewer or the line sags. The
     MetaHuman's own head shows the same band on its shut eye (F1's film of both heads); it is where the lashes lie. So the
     aim is that head's own shut, and the band is F5's.
-  - **Tools:** `Tools\lid-close.ps1` (`-Steps probe,fit,check`), again after any change of the face's shape or its rig.
+  - **Tools:** `Tools\lid-close.ps1` (`-Steps probe,fit,check`). After a build of the face the committed fit is put back from
+    git, and a new one is made only for a sheet the owner chooses on (decisions 422 and 451).
   - **Fitted again on 6 December 2026 (decision 420).** After the eye's corners were brought down (decision 417) the first
     fit's weights left the shut lids meeting along a line that waved 0.53 mm rms (left) and 0.28 (right), with a kink on
     the close film. With the smoothness weighed 10 and the skin 3, the tool's values since, it is 0.19 and 0.15; the
@@ -398,8 +412,8 @@ passed by the owner's yes to F3, F4 and F5. **Passed on 4 December 2026 ("Да")
 
 | Part | What is built | What the owner sees |
 | --- | --- | --- |
-| F6, expressions by name | Named expressions in a spec (planned: Specs/face/expressions.json), eased from one to the next over the rest, in layers (the emotion, the blink, the gaze, the mouth); a scenario's event and a console command (planned: Sandbox.Face), so a session and the headset show them | The face going from one expression to another in a film; the rest unchanged |
-| F7, the wrinkle maps on | F1's switch at 1 over the whole face. If the MetaHuman's own maps put its wrinkles in place of this skin's, the maps are made again as this skin plus what the MetaHuman's maps add | A film pair, the maps off and on: the brows up, a smile, the frown, pain |
+| F6, expressions by name | Named expressions in a spec (`Specs/face/expressions.json`), eased from one to the next over the rest, in layers (the emotion, the blink, the gaze, the mouth); a scenario's event and a console command (`Sandbox.Face`), so a session and the headset show them. **Built (decision 312)** | The face going from one expression to another in a film; the rest unchanged |
+| F7, the wrinkle maps on | F1's switch at 1 over the whole face. If the MetaHuman's own maps put its wrinkles in place of this skin's, the maps are made again as this skin plus what the MetaHuman's maps add. **On by the owner's yes (decision 319)** | A film pair, the maps off and on: the brows up, a smile, the frown, pain |
 | F8, the stand against the photos | Built (decision 316): `Tools\face-match.ps1`. For a reference: the photo, today's face at rest and the trial, the camera where the photo's stood, each picture turned and scaled by its own eyes. A first guess of the controls from the photo by the face finder already used for the head, whose model does give expression weights | A sheet an expression |
 | F9, five expressions | e3, e4, e6, e5, e2, in that order, one at a time. e3 is `stern` (decision 317), taken by the owner (decision 322); e4 is `scowl` (decision 323), taken by the owner (decision 327); e6 is `soft_smile` (decision 328), taken by the owner (decision 329); e2 is `brows_high` (decision 330), taken by the owner (decision 331); e5 is `sharp_speech` (decision 334), taken by the owner (decision 335). **Done, 4 December 2026** | The photo, before and after, each by a yes |
 | F10, the teeth, then the laugh | The laugh is `laugh` (decision 332), taken by the owner with the teeth as they are (decision 333): their colour and shape stay. **Taken out of the face by the owner that evening (decision 338): the smiles that stay are `soft_smile` and `smile`.** Measured on 4 December (below): the rig shows the upper row and can place both rows; their colour is a texture of the built face; their shape is the character's and needs a build. Then e1, after F9 | The laugh with its row of upper teeth |
@@ -539,7 +553,7 @@ F11").**
   with the purpose `Blink` and the run's seed: a scenario's `"seed"`, a session's seed told to the face as to the body.
   The body's chance draws nothing for it and its list of draws is as before. Seed 0: every pause is the middle, 4 s.
 - **Where it shows.** Wherever the face is posed by its rig: every rendered run and session, the headset's too. With
-  `face.blink` at 0, the files' value, nothing is drawn and no control is touched. A film that needs open eyes at a set
+  `face.blink` at 0 (the files' value until decision 324; 1 since) nothing is drawn and no control is touched. A film that needs open eyes at a set
   moment gives `face.blink=0` by `-Tune`; the lids' film, the lids' probe (and the corrective's fit through it) and the
   stand against the photos give it themselves unless the call names `face.blink`. With seed 0, a scenario's without a
   `"seed"`, the face blinks every 4 s from the run's start: at 4.0 and 8.34 s.
@@ -576,7 +590,8 @@ F11").**
   seed from the face's own chance (the purpose `Dart`), the eyes shift by up to `face.dart_deg` (2 degrees) to a side
   and half of it up or down, on a thing or on nothing. Seed 0: none.
 - **The lids follow the look by the rig itself**, measured: with the eyes 40 degrees down the opening is 4.1 mm
-  instead of 7.1 and its middle 5.8 mm lower; 30 degrees up, 7.7 mm and 2.5 mm higher. Nothing of ours is added.
+  instead of 7.1 and its middle 5.8 mm lower; 30 degrees up, 7.7 mm and 2.5 mm higher. Nothing of ours was added in this step; since decision 428 (kept by 431)
+  `face.lid_follow` adds the rest of the way for an eye turned up over its rest (`FSandboxFaceLife::LidFollow`).
 - **Measured** on scenario `face_gaze` (a viewer 70 cm before the face, to a side and past it, up, down, far to the
   left): the posed eyes point 0.07 degrees from the viewer in the mean while it is within the bounds, 0.79 with the
   small moves, eight of those in 17 s; with a neck that follows a hand (the scenario of N5 with the face posed), the
@@ -734,10 +749,13 @@ lines on by the owner's yes that evening (decision 339), the flush on by the own
   since F7 the difference's tint is left out and its light and dark kept (decision 314).
 - **The rig's expressions are a stock set** fitted to this head by the cloud. A trait of a photo may be out of the controls'
   reach; it goes to F14.
-- **The teeth** (F10): nothing is known yet of how to move or recolour them.
+- **The teeth** (F10): measured on 4 December 2026, their places are the rig's controls and their colour a baked texture of
+  the character; taken by the owner as they are (decision 333).
 - **Lashes** (F5): the build left them out because the character's lash type was `NONE`; built. The cards are the
   MetaHuman's, laid on its own lid: where this face's fold hangs lower, a few come through it.
-- **The headset.** The scene is already over its frame (decision 302). Each part's cost is measured; none is optimised now.
+- **The headset.** The scene was over its frame on 4 December 2026 (decision 302). Since decision 390 the headset's runs start
+  with the values of `Config\HeadsetCVars.txt`, and on the stand the frame at the face is under its budget (7.85 ms); it is not
+  yet measured in the headset (`docs/headset-performance.md`). Each part's cost is measured.
 - **A corrective on joints is not a shape.** The lids' edge has edges of about 2.7 mm (decision 295); a wave finer than the
   mesh cannot be taken out by joints.
 
@@ -781,7 +799,10 @@ right eye's view: a local change is looked for after the median difference is ta
 
 The owner's, in `docs/decisions.md`: 304 (this work, and its order: the defects first). Mine within it: 305 (F1's choices), 306 (F2's zone and fill), 308 (F3's way through the material's whole maps), 309 (F4's corrective and what it aims at), 310 (F5's lashes: the type, the cards, the colour and the opacity), 312 (F6's layers, the console command and the first set), 314 (F7's whole maps of three sets, the tint left out, the brows' masks taken off the fold in Epic's array), 316 (F8's stand: the camera from the finder's reading of the photo, the pictures laid by the eyes, the first guess as a difference from the neutral photo), 317 (F9's first expression, `stern` after e3, and the gaze kept out of an expression), 318 (F11's blink: its times, the face's own chance, where it shows), 320 (F11's gaze: what the eyes look at, their speed and bounds, the small moves), 321 (F12: what the face answers the body with, and how it hears it), 323 (F9's `scowl` after e4), 328 (F9's `soft_smile` after e6), 330 (F9's `brows_high` after e2, e5 after F10), 332 (F10's `laugh` after e1), 334 (F9's `sharp_speech` after e5), 337 (F14: the face's own lines, the flush, the mouth's inside left). The owner's: 322 (`stern` taken), 324 to 326 (the blink, the eyes and the answers on), 327 (`scowl` taken), 329 (`soft_smile` taken), 331 (`brows_high` taken), 333 (`laugh` taken, the teeth as they are), 335 (`sharp_speech` taken), 336 (F13 put off, F14 now), 338 (the laugh taken out; `soft_smile` and `smile` stay), 339 (F14's lines on, without the second set), 340 (F14's flush on). The owner's: 319 (F7's wrinkle maps on). Taken before it and binding here: 292
 and 295 (the lids' edges and the fold), 276 to 301 (the look at rest), 302 (the headset's frame), 303 (the import), and the
-owner's rules for the head of 3 December.
+owner's rules for the head of 3 December. Since then, binding here: 415 to 417, 422 to 424 and 426 (the lids' shape and the
+fold), 418 and 419 (the pupils' aim), 420 and 421 (the corrective fitted again and kept), 428 and 431 (the lids follow the
+look), 390 (the headset's values), 451 (its answer 8: the corrective put back from git after a build), 452 (the left fold's
+roll on its line) and 454 (the lids' clean zone read again).
 
-Open, each put to the owner when its part comes: F3's second way if the first does not hold; F4's repair if it has to change the
-lid's shape; where F13 stands beside R4.
+Open: where F13, put off by the owner (decision 336), stands beside R4. F3's first way held (decision 308) and F4's corrective
+was taken (decision 309), so neither's other way is open.

@@ -7,7 +7,7 @@ line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
 the latest first. The figures were read in `Config/Tuning`, `Specs`, `Config/HeadsetCVars.txt`, the tools and the scenarios at that
-commit. Where a line and the register or the files disagree, the register and the files hold, and the line is a fault of this page.
+commit, and brought up to each later decision's since, to decision 455. Where a line and the register or the files disagree, the register and the files hold, and the line is a fault of this page.
 The two rows that carry the number 390 are called 390a (the headset's values) and 390b (the side-lying turn kept on `d384_side`); T1
 to T15 are the natural-body track's own decisions, the register's second table. The faster checks keep their own decisions 1 to 13 in
 [`docs/fast-checks.md`](fast-checks.md#owners-decisions); they are not repeated here.
@@ -29,7 +29,7 @@ before it.
 
 **What the body may be pulled by**
 
-- A standing body led through a recorded clip has the carry's share its scenario gives it; a hit or a shove that reaches the drop's sum ends the lead in that tick, but for a hit in the middle of a led step, which the lead, weakened, finishes through its recorded stop (section 5). By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20, `balance.clip_lead_finish` 1, `balance.clip_lead_assist_off` 1. Decisions: 275, 266, 245.
+- A standing body led through a recorded clip has the carry's share its scenario gives it; a hit or a shove that reaches the drop's sum ends the lead in that tick, but for a hit in the middle of a led step, which the lead, weakened, finishes through its recorded stop (section 5); a pull walk that a hand still drives goes on to its stop (442, kept by 455). By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20, `balance.clip_lead_finish` 1, `balance.clip_lead_assist_off` 1, `balance.pull_walk_hit_ends` 0. Decisions: 455, 442, 275, 266, 245.
 - What a fix adds to the standing body's assist is marked apart and stays within that recorded exception: the idle shift lays its lean on the assist's anchors, the hurt leg's shift of weight uses the same lean. By: `life.idle_shift` 1, `life.hurt_leg` 1; `stand_npc_10min` holds the assist's mean share to 0.025. Decisions: 369, 356, 343.
 
 **Where the order is written and how a part is passed**
@@ -39,10 +39,10 @@ before it.
 
 **What the order leaves for later**
 
-- R4 keeps the stagger's hold and takes its steps from recorded motion first; the relaxed arms and neck come behind them (232); the body led by a pull came as the pull walk, on by decision 432. By: `docs/active-ragdoll.md`, section 8. Decisions: 432, 409, 243, 237.
+- R4 keeps the stagger's hold and takes its steps from recorded motion first; the relaxed arms and neck came behind them (232) and are on by decision 455 (section 5); the body led by a pull came as the pull walk, on by decision 432. By: `docs/active-ragdoll.md`, section 8. Decisions: 455, 432, 409, 243, 237.
 - R9's variation is work and no longer a question: it comes after L8 with the soft body, whose springs and tone are what physics varies by; the owner can bring it forward; C23 and C24 are its criteria; R9 as a part is not begun. By: `docs/active-ragdoll.md`, section 8. Decisions: 147.
 - The bound of one or two steps at 80 N*s into the chest and the pelvis, and of one step and the follow at 30 N*s on the head, is not built: it was left to the soft legs as their requirement, and by the owner's answer it is an item of R4, put to him on its own film. By: `docs/decisions.md`; the push matrix does not judge the count of steps at 80 N*s. Decisions: 451, 150, 128, 127. (Question 6 below; answered by 451.)
-- The lean from the ankles after a step back, the knee that folds under a kick with its foot on the floor, and the legs of the pose against a wall were left to the soft legs; by the owner's answer each is an item of R4, put to him on its own film (the knee's, 441, built and off); the ankle strategy stays as it is. By: `balance.ankle_max_deg` 8. Decisions: 451, 441, 153, 152, 151, 122, 116, 115. (Question 6 below; answered by 451.)
+- The lean from the ankles after a step back, the knee that folds under a kick with its foot on the floor, and the legs of the pose against a wall were left to the soft legs; by the owner's answer each is an item of R4, put to him on its own film (the knee's, 441, on by his yes, 455; section 2); the ankle strategy stays as it is. By: `balance.ankle_max_deg` 8. Decisions: 455, 451, 441, 153, 152, 151, 122, 116, 115. (Question 6 below; answered by 451.)
 
 - The order of work is section 8 of `docs/active-ragdoll.md`: after the living body, L1 to L8 (done), the soft body (R4), then the rest of M4 with its one gate in the headset, then R7, then M4b, then M5; the face is a track of its own beside the list and the owner's work since 4 December. Decisions: 304, 192, 106, 105, 103, 10, 5, 3, T1.
 - Until R7, which comes after the soft body and the rest of M4 and before M4b, the get-up takes the authority it needs, with the carry eased while it holds the whole body in the air. By: `getup.lift_cap_share` 0.9. Decisions: 192.
@@ -63,7 +63,7 @@ before it.
 
 **Tone and the steady head**
 
-- Every tone level is 1: anticipation's brace in a session with perception changes no stiffness; tone is left to R4. By: `tone.relaxed`, `tone.braced` (all forty factors of the four levels 1), `tone.brace_from_ns` 0. Decisions: 103, 12.
+- The four levels' factors are 1 but the relaxed level's neck and arms, on with the relaxed arms and neck (455); the braced level is the ready one, so a brace, by a hit or by anticipation in a session with perception, brings a relaxed neck and arms up to ready and changes no other stiffness. By: `tone.relaxed.neck.stiffness` 0.6, `tone.relaxed.arms.stiffness` 0.5, `tone.braced` (all its factors 1), `tone.brace_from_ns` 10. Decisions: 455, 232, 103, 12.
 - A real braced level beside the relaxed one is built as one kit of values; its two switches are on with the relaxed arms and neck (455): a hit of 10 N*s or more braces the body for a second, and the relaxed tone holds only for an upright body. The rest of the kit waits for his yes by hand in the headset. By: `docs/recon/w8/kit.ps1`; `tone.brace_from_ns` 10, `tone.upright_only` 1. Decisions: 455, 227.
 - While the body is upright, calm and not struck within a second its neck is damped four times more, so that the head does not wobble in a step; on a hit the level's own damping is back at once. By: `reactions.head_steady_damping` 4, `reactions.head_steady_after_hit_s` 1.0. Decisions: 257, 238, 234.
 - A step's foot lifted only once the centre of mass is over the stance foot is built and stays at 0. By: `balance.lift_by_com` 0. Decisions: 234.
@@ -171,7 +171,7 @@ before it.
 
 **The step that fails**
 
-- As a fall from the feet begins one leg is thrown out the way the body goes, the leg that was in the air or else one by the run's chance, with the milder poses, and is let go as the body lies; kept as it is by his choice. By: `life.fall_step` 1, `poses.fall_step_back`, `poses.fall_step_forward`, `poses.fall_step_side`. For the knockdown a film with the step and without waits for his look (438). Decisions: 451, 438, 383, 374, 369, 357, 353. (Question 7 below; answered by 451.)
+- As a fall from the feet begins one leg is thrown out the way the body goes, the leg that was in the air or else one by the run's chance, with the milder poses, and is let go as the body lies; kept as it is by his choice. By: `life.fall_step` 1, `poses.fall_step_back`, `poses.fall_step_forward`, `poses.fall_step_side`. For the knockdown too it stays, by his answer on the film of 438 with the step and without (455). Decisions: 455, 451, 438, 383, 374, 369, 357, 353. (Question 7 below; answered by 451.)
 - Three scenarios keep the fall they were aimed at, with the step at 0 in their own files. By: `fall_hurt_wall_forward`, `fall_hurt_wall_side`, `getup_one_foot_stands`. Decisions: 374.
 
 **After a get-up given up**
@@ -301,9 +301,9 @@ before it.
 
 **The legs that follow a pull**
 
-- The legs that follow a pull are on, by the owner's yes on the film Saved/Films/r4_pull_walk: a body on its feet that a hold pulls along the floor is led through the recorded walk of the pull's way, forward, back, left or right. A hit during the walk: see the lead's rule above (442, and 450 by his answer). By: `balance.pull_walk` 1, `Specs/pull_walks.json`. Decisions: 451, 450, 442, 432, 409, 233, 221, 48. (Question 5 below; answered by 451.)
+- The legs that follow a pull are on, by the owner's yes on the film Saved/Films/r4_pull_walk: a body on its feet that a hold pulls along the floor is led through the recorded walk of the pull's way, forward or back, and to a side by the walk turned to the hand (434, on by 455, below). A hit during the walk: see the lead's rule above (442, and 450 by his answer, turned back on its film by 455). By: `balance.pull_walk` 1, `balance.pull_walk_turn` 1, `Specs/pull_walks.json`. Decisions: 455, 451, 450, 442, 432, 409, 233, 221, 48. (Question 5 below; answered by 451.)
 - The walk begins at a pull of 40 N or more for 0.1 s with the held point at 0.3 m/s or faster and going no steeper than 30 degrees from level, and goes at the hand's pace, the clip's rate 0.45 to 1.2. By: `balance.pull_walk_from_n` 40, `balance.pull_walk_wait_s` 0.1, `balance.pull_walk_min_mps` 0.3, `balance.pull_walk_level_deg` 30, `balance.pull_walk_rate_min` 0.45, `balance.pull_walk_rate_max` 1.2. Decisions: 432, 409.
-- Let go, the pulled body walks its recorded stop and stands; a hand that stops and holds on, or that the body has passed, drops the lead at once; a hand that turns more than 50 degrees begins a new walk its new way. By: `balance.pull_walk_stop_mps` 0.22, `balance.pull_walk_stop_n` 60, `balance.pull_walk_stop_s` 0.15, `balance.pull_walk_cone_deg` 50. Decisions: 432, 409.
+- Let go, the pulled body walks its recorded stop and stands; a hand that stops and holds on, or that the body has passed, drops the lead at once, but for the walk turned to the hand, which brakes behind a hand that stops by its recorded stop (below); a hand that turns more than 50 degrees begins a new walk its new way. By: `balance.pull_walk_stop_mps` 0.22, `balance.pull_walk_stop_n` 60, `balance.pull_walk_stop_s` 0.15, `balance.pull_walk_cone_deg` 50, `balance.pull_walk_turn_stop` 1. Decisions: 455, 434, 432, 409.
 - The pull walk's lead is the standing body's second exception of authority and no new one; it is the one lead with values of its own in the files. By: `balance.own_lead_carry_n_per_m_per_kg` 8000, `balance.own_lead_carry_nm_per_rad_per_kg` 80, `balance.own_lead_scale` 0, `balance.own_lead_start_blend_s` 0.4, `balance.own_lead_trunk_upright` 0.6. Decisions: 432, 409, 245.
 - `grab_pull_along_wrist` passes and is no known failure any more; the pull_walk scenarios have no switch of their own. By: baseline r4_pull_walk_on, the suite 368 of 368. Decisions: 432, 409, 221.
 - The first way of a body led by a pull, its steps chosen the pull's way, is built and left at 0: it fells `grab_pull_standing`, which stands today. By: `balance.led_from_n` 0. Decisions: 409, 233, 221.
@@ -363,7 +363,7 @@ before it.
 **The breath**
 
 - A lying body breathes, from 2.5 s after it lies. By: `behaviour.breath` 1, `behaviour.breath_after_s` 2.5. Decisions: 110, 102.
-- Just after a fall the lying body's breath is twice as deep and quiets as its rate does; a placed arm's twist beyond its range is held without a turn over for a body that lies or gets up, so that a palm on the head or the chest does not flip its shoulder's target. By: `behaviour.breath_effort_depth` 2, `balance.arm_twist_hold` 3; `getup_laid_beside_table_front`'s start within 15 cm. Decisions: 455, 447, 446.
+- Just after a fall the lying body's breath is three times as deep (deeper by twice its depth) and quiets as its rate does; a placed arm's twist beyond its range is held without a turn over for a body that lies or gets up, so that a palm on the head or the chest does not flip its shoulder's target. By: `behaviour.breath_effort_depth` 2, `balance.arm_twist_hold` 3; `getup_laid_beside_table_front`'s start within 15 cm. Decisions: 455, 447, 446.
 - A body whose front looks at the floor breathes by a pose of its own, the chest bent forward 30 degrees so that the middle of the back rises: none of it under 20 degrees below level, all of it from 45, following over 1 s. By: `behaviour.breath_front` 1, `behaviour.breath_front_from_deg` 20, `behaviour.breath_front_full_deg` 45, `behaviour.breath_front_turn_s` 1.0, `poses.breath_front`. Decisions: 158, 111, 110.
 
 **Looks**
@@ -424,7 +424,7 @@ before it.
 - A scenario that a change of the body tips over its edge is put right by what the scenario is meant to show: none is marked a known failure to make the suite green, and no set of values is chosen by the number of scenarios it passes. By: `docs/recon/body70/edge_fixes.py`. Decisions: 160, 156.
 - A recovery step aimed anew in the air moves its foot's target no faster than 10 m/s, which holds C25. By: `balance.reaim_max_cm_per_s` 1000. Decisions: 160.
 - The rest after a fall does not count the breath of a lying body that nothing has acted on for a second. By: the runner's measure, `Source/SandboxScenario/Private/ScenarioRunnerSubsystem.cpp`. Decisions: 160.
-- Passed by the owner's eye though outside a figure: the breath of a body that has fallen forward and lies more on its side has pauses up to 1.9 s (a body laid on its chest is held to 1.0 s), and the scenario of the centre of pressure allows 0.2 cm fore and aft. By: `Scenarios/breath_lying_flat.json`, `Scenarios/breath_lying_front.json`, `Scenarios/measure_cop.json`; C51 in `docs/natural-body.md` names the 1.9 s. Decisions: 451, 443, 163, 160, 158. (Question 19 below; answered by 451.)
+- Passed by the owner's eye though outside a figure: the breath of a body that has fallen forward and lies more on its side has pauses up to 1.9 s (a body laid on its chest is held to 1.1 s since decision 455), and the scenario of the centre of pressure allows 0.2 cm fore and aft. By: `Scenarios/breath_lying_flat.json`, `Scenarios/breath_lying_front.json`, `Scenarios/measure_cop.json`; C51 in `docs/natural-body.md` names the 1.9 s. Decisions: 455, 451, 443, 163, 160, 158. (Question 19 below; answered by 451.)
 
 - The test room is lit softer: a static direct lamp of 1800 and the stationary one of 1300, and four static lamps of 600 with a source radius of 30 cm at (+-150, +-100, 200), a metre off the walls; one lamp still casts the shadows, and the other rooms are as they were. By: `Specs/rooms/test_room.json`. Decisions: 280.
 
@@ -587,7 +587,7 @@ before it.
 
 **The grooms and their colour**
 
-- Every scenario with the character wears the styled copies of the wardrobe's grooms, the combed hair and the soft brows; the wardrobe's grooms are kept. By: `Tools/hair-style.ps1` from `Specs/hair/hairloss_combed.json` and `Specs/hair/brows_soft.json`; 367 scenario files name both bindings. Decisions: 277.
+- Every scenario with the character wears the styled copies of the wardrobe's grooms, the combed hair and the soft brows; the wardrobe's grooms are kept. By: `Tools/hair-style.ps1` from `Specs/hair/hairloss_combed.json` and `Specs/hair/brows_soft.json`; 373 scenario files name both bindings. Decisions: 277.
 - The hair has two colours: the first, the back's, an ashen sand; the second, the temples' and the front's, nearly white. By: the default groom scalars of `Tools/metahuman-outfit.ps1` for the hair: hairMelanin 0.45, hairRedness 0.3, WhiteAmount 0.35, Desat 0.25, OmbreMelanin 0.06, OmbreRedness 0.3. Decisions: 397, 299, 276.
 - Each strand has a tone, its share of the second colour, by where its root is from back to front: the back is darker, and darker strands lie among the light ones at the temples. By: `Specs/hair/hairloss_combed.json`, tone: share 0, 0.5, 0.9 at y -5.5, -2.5, 0.5 cm, spread 0.3. Decisions: 397, 299.
 - The top's hair is as light as the temples. By: `Specs/hair/hairloss_combed.json`, the tone's top: share 0.8, whole from 166 cm up, none under 164. Decisions: 425, 399.
@@ -613,7 +613,7 @@ before it.
 - The brows' colour is a dark warm brown. By: the default groom scalars of `Tools/metahuman-outfit.ps1` for the brows: hairMelanin 0.65, hairRedness 0.55, WhiteAmount 0.05, Desat 0.1. Decisions: 429, 402, 296, 277.
 - The brows are low, thick downward and full: a band of roots 0.6 cm to either side of the brow's line, the roots brought down 0.3 cm at the inner end to 1.0 at the tail, none nearer the face's middle than 1.2 cm or beyond 5.4. By: `Specs/hair/brows_soft.json`: band half_height_cm 0.6, reshape down_cm 0.3 to 1.0. Decisions: 429, 414, 402, 296.
 - A brow's strand is 0.85 of its length, turns 16 degrees and is copied 2.6 times, a copy about 0.2 cm from its strand. By: `Specs/hair/brows_soft.json`: length share 0.85, flow spread_deg 16, fill clone_share 2.6, jitter_cm 0.2. Decisions: 429, 402.
-- The brows, as any likeness, are read at the photos' own pitch, not from a level camera. By: `docs/pitfalls.md`, assets (a camera 10 degrees above the level one). Decisions: 296.
+- The brows, as any likeness, are read from each photo's own measured camera (the front photo's 5.9 to 6.4 degrees up), not from a level camera nor from 296's 10 degrees above it. By: `docs/pitfalls.md`, assets. Decisions: 451, 445, 428, 418, 296. (Question 13 below; answered by 451.)
 - The lashes are the face mesh's own cards, no groom of strands: the type SHORT_SPARSE, a muted brown, drawn thin. By: `Specs/face/lashes.json`: melanin 0.4, redness 0, Opacity and OpacityRT 0.6, set by the lashes step of `Tools/metahuman-head.ps1`. Decisions: 430, 310.
 
 ### 16. The headset and performance
@@ -699,7 +699,7 @@ before it.
 ### 18. Criteria and measures
 
 - A criterion's figure bounds a part and does not pass it: a part is passed by the owner's yes on a film of two halves; a figure is a proposal until the owner sets it. Decisions: 104, T2, 7.
-- C25 binds every part: no part may raise the suite's largest jump of a command above 439 N*m; the limit proper, with 60 N*m the aim, is not set. By: `docs/natural-body.md`, C25; the suite holds it as a limit of the whole set since decision 443 (`-MaxCommandJumpNm`); the latest suite's largest is 395 N*m (`life_second_blow_gathers`). Decisions: 451, 443, 252, 160, T15. (Question 20 below; answered by 451.)
+- C25 binds every part: no part may raise the suite's largest jump of a command above 439 N*m; the limit proper, with 60 N*m the aim, is not set. By: `docs/natural-body.md`, C25; the suite holds it as a limit of the whole set since decision 443 (`-MaxCommandJumpNm`); the latest suite's largest is 386 N*m (`life_regroup_soon`, baseline `answers_455`). Decisions: 451, 443, 252, 160, T15. (Question 20 below; answered by 451.)
 - C17 binds: a fall gains at most 40 J from the body's own muscles, and the limit is not raised. By: the default of 40 J in `Tools\knockdowns.ps1`, `Tools\kick-table.ps1` and `Tools\grab-pulls.ps1`; the falling scenarios' own 40 J. Decisions: 257, T7.
 - R2's gate: C19, no pose asked for longer than 1.0 s while getting up and 10% or less of attempts given up; C20, 95% end standing and 135 of 150 at the first attempt over three seeds. By: `docs/natural-body.md`; `Tools\getup-seeds.ps1`. Decisions: 16.
 - C27: the trunk at most 45 degrees from upright and the pelvis within 30 cm as the rise begins, read as the median of the stand of 150 and for each clip apart; the gate is not fitted to what exists. By: `docs/natural-body.md`; `Tools\getup-seeds.ps1`. Decisions: 21, 16.
@@ -811,6 +811,10 @@ What the owner refused. "in words": the register says it stays, is not made agai
 | 430 | in words | The two furrows between the brows: his other option, not chosen; open by his word only. | Затемнить кожу у глаз |
 | 430 | not chosen | The tint round the eyes at half the way (trial A). | Проба Б |
 | 431 | in words | A raise of the left upper lid's edge in the shape (about 0.4 mm; it would touch decision 416): his third option, not chosen; by his word only. | Да, оставляем |
+| 451 | in words | Walking on the desktop (question 10): dropped for good; the free camera is the player's there, and the headset is where the player walks (225; 27 revised). | (Рекомендую) |
+| 453 | not chosen | For the drag scenarios by the ankles: a longer pull that meets 1.5 m (a grip slipped in two of three), or no bound by the ankles. |  |
+| 455 | by sense | A hit of 20 N*s that ends the pull walk as every lead (balance.pull_walk_hit_ends, decision 450, on its film Saved\Films\d450_pull_hit): turned back, stays 0; the walk goes on under a hit while the hand pulls (442). |  |
+| 455 | not chosen | The knockdown without the step that fails (the other half of decision 438's films): the step stays, as in the falls forward and sideways (374, 383). |  |
 
 ## Open
 
@@ -848,11 +852,6 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   not make (see the first question below). **The kick under the knee answered by 441, on by his yes (455).**
 - The wide stance after a second blow, "left to R4's stumbles" (379), which decision 395 refused the same day. Read again on 7 December: the
   feet are wide for the last second of nine steps and the stance is closed by 7 s (`docs/testing.md`, "The wide stance after a second blow, read again").
-- The shove's elbows, straighter than his 80 to 120 degrees, "left for the owner's eye" (179): the film made on 7 December,
-  `Saved\Films\d439_shove_elbows` (`fall.catch_reach_forward` 0.75 as today beside 0.65), waiting for his look (439). **His answer (455): 0.65, on.**
-- The step that fails in a fall forward and to a side: decision 374 put three pairs, 383 answers the first (Saved\Films\a10_o5_fwd,
-  a10_o5_side). **His answer (455): as they are.**
-- The body that sits against the chair should look at who pushed it (109, with the lying body's watch of 93): answered by a film with the pusher in the scene, `Saved\Films\d437_sit_eye`, waiting for his look (437). **His answer (455): on.**
 - What two hands may lift: 300 N a hand was taken under the delegation, and "the figure is then put to the owner" (46).
 - C28's directions of the pull table's fast row, set under the delegation (85); the 40 J of C17 and the kick that gains 47.4 J,
   kept under a delegation, never answered by his own word (T7, 257).
@@ -862,17 +861,14 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 
 **Decided, and the work not done**
 
-- The relaxed arms and neck: taken on films (220, 232), at 0 until the twelve scenarios they flip are put right; put behind the steps
-  from recorded motion (243); taken up on 7 December: held while the body reacts they flip 5 of 10, four of them bands that measure the tone, the brace at the wall on
-  its edge with today's arms too (falls at 195 N*s and holds at 200), and the six tables pass with it, none worse (440).
 - The cover of a struck thigh from the knees, on its limit's edge (388, 390b): measured over the rise on 7 December, the limits hold at
   5 moments of 14; what fails is the fall from the knees itself (the covering hand lands and carries, the head comes down at 2 to 2.6
   m/s), and a palm laid during that fall was tried and taken back (`docs/testing.md`, "The cover of a struck thigh from the knees, tried and left").
 - C25's limit itself (the aim 60 N*m), to be set once the jumps are sorted; given to R4 on 26 November and nobody's task since 237
   (T15).
 - Which tables judge R4 now that it keeps the hold and steps by recorded motion (4, 237).
-- Whether today's slower, turning get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5": counted again on
-  7 December, 33 and 0 of 150 (437).
+- Whether the get-up still meets "held by one hand 20 to 60 of 150 pull free, by two at most 5" after decision 455's changes to the
+  body: counted on 7 December before them, 33 and 0 of 150 (437); not counted since.
 - The look's last step, "then the iris and the lower lid's rim", of the order he took with "Приступай по порядку" (428): the iris was
   measured and left in the journal; no row says either was done or dropped.
 - F13, the hands of e2 and e5: put off, the owner's to place (336); the only part of the face's plan left.
@@ -904,7 +900,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
 5. **A hit during the pull walk** (266 against 409 and 432). 266: a hit of 20 N*s or more ends any lead in that tick. 409, now on by
    432: a hit under 120 N*s leaves the pull walk a smaller share and does not end it (listed there as not done). Recommended: the walk
    ends as every lead does (266); the body session works on this tonight. Other: the walk keeps its 120 N*s. **Taken on 7 December
-   from the data (442): the walk goes on while the hand pulls**; ended, 11 of 12 hits of 25 to 60 N*s felled the body the hand still pulled. **His answer, 7 December (451): the walk ends as every lead, from 20 N*s, as recommended; built at 0 as decision 450 (`Saved\Films\d450_pull_hit`), and 442 holds until his yes on that film.**
+   from the data (442): the walk goes on while the hand pulls**; ended, 11 of 12 hits of 25 to 60 N*s felled the body the hand still pulled. **His answer, 7 December (451): the walk ends as every lead, from 20 N*s, as recommended; built at 0 as decision 450 (`Saved\Films\d450_pull_hit`), and 442 holds until his yes on that film.** **On that film, 7 December (455): 450 turned back; the walk goes on under a hit while the hand pulls (442 stands).**
 6. **Work left "to the soft legs"** (115, 116, 119, 122, 127, 150, 151, 153 and 12 against 237 and 243). The bound of one or two steps
    at 80 N*s, the lean from the ankles after a step back, the knee that folds under a kick, the legs against a wall, tone: each was left
    to soft legs that 237 and 243 then did not make (R4 keeps the hold and steps from recorded motion). No row gives them a place.
@@ -912,11 +908,11 @@ says one thing and the files another; item 25 is the documents' text behind the 
    under a kick, built and off on 7 December with its films (441). The lean after a step back read again the same night: gone in the
    chest's pushes; the thigh's is the bend to the hurt thigh he kept (380; `docs/testing.md`, "The lean after a step back, read again").
    The steps at 80 N*s read again: 12 pushes of 16 within the bound, the four over it after a crossing step (`docs/testing.md`, "The steps at 80 N*s read again").
-   The crooked pose against a wall read again: it stands upright against the wall 1.8 s after the push, no toe, no leg held out (`docs/testing.md`, "The crooked pose against a wall, read again"). **His answer, 7 December (451): each item into R4, each on its own film, as recommended.**
+   The crooked pose against a wall read again: it stands upright against the wall 1.8 s after the push, no toe, no leg held out (`docs/testing.md`, "The crooked pose against a wall, read again"). **His answer, 7 December (451): each item into R4, each on its own film, as recommended.** **The knee that folds, on by his yes on its film (455).**
 7. **The knockdown's fall** (99 against 374 and 383). 99: the knockdown's fall stays as it is. `life.fall_step` 1 (374, kept by 383)
    also changes how a body knocked down by the head lies; his film in 383 was the fall onto the back, not a knockdown. Recommended: a
    film of two halves of the knockdown with the step and without, for his yes. Other: the step stays as it is. The films, made on
-   7 December (438): `Saved\Films\d438_knockdown_face` (50 N*s on the face) and `d438_kick_head_knockdown` (the kick at the head). **His answer, 7 December (451): the film, as recommended; the step stays as it is until his word on it.**
+   7 December (438): `Saved\Films\d438_knockdown_face` (50 N*s on the face) and `d438_kick_head_knockdown` (the kick at the head). **His answer, 7 December (451): the film, as recommended; the step stays as it is until his word on it.** **On the film, 7 December (455): the step stays.**
 8. **The lids' corrective after a build of the face** (309 against 422). 309 and `Tools\lid-close.ps1`: the corrective is fitted again
    after any change of the face's shape. 422 kept 420's fit, which he said yes to (421), because the new fit was worse on the right
    eye; only the journal says to put it back from git after a build. Recommended: after a build 420's fit is put back from git, and a
@@ -977,7 +973,7 @@ says one thing and the files another; item 25 is the documents' text behind the 
 **The register's numbering**
 
 26. Two rows carry the number 390 (this page calls them 390a, the headset's values, and 390b, the side-lying turn kept on
-    `d384_side`); row 68 stands before 67; "decision 15" in rows 90, 129, 130, 156, 219 and 252 means the track's T15, not row 15; rows 54
+    `d384_side`); row 68 stands before 67; "decision 15" in rows 90, 129, 130, 156, 219, 252 and 436 means the track's T15, not row 15; rows 54
     and 263 cite `docs/fast-checks.md`'s own decisions 11 and 8 by bare number. No row is changed for it. Recommended: new text writes
     390a and 390b, T15, and "fast-checks decision N". **His answer, 7 December (451): as recommended.**
 
@@ -993,7 +989,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 456 rows (455 numbers; two rows carry the number 390): 269 in force, 142 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 456 rows (455 numbers; two rows carry the number 390): 266 in force, 145 revised, 14 turned back, 30 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1014,7 +1010,7 @@ Of the register's 456 rows (455 numbers; two rows carry the number 390): 269 in 
 | 15 | 11-26 | criteria | in force | Authority's budget in R2: no new limit, 1.16 the ceiling |
 | 16 | 11-26 | criteria | revised by 388 | The limits of R2's gate: C19, C20, C21, C27 |
 | 17 | 11-26 | tools, process | in force | A get-up that is not led fails the run |
-| 18 | 11-26 | fall, get-up | revised by 72 | A hold stronger than the body while it gets up fells it and drags it |
+| 18 | 11-26 | fall, get-up | revised by 453 | A hold stronger than the body while it gets up fells it and drags it |
 | 19 | 11-26 | hands | revised by 48 | FR-43: a held arm yields or pulls in, by the body's state, with a switch |
 | 20 | 11-26 | fall, get-up | revised by 206 | A hit on a body getting up takes authority by its impulse |
 | 21 | 11-26 | criteria | in force | C27: 45 degrees and 30 cm, by the stand's median and by clip |
@@ -1023,7 +1019,7 @@ Of the register's 456 rows (455 numbers; two rows carry the number 390): 269 in 
 | 24 | 11-26 | headset | revised by 28 | FR-42: the headset's stick movement, snap turn and the player's capsule |
 | 25 | 11-26 | headset | in force | The player's head may go into the NPC or furniture and the view darkens |
 | 26 | 11-26 | headset | in force | The snap turn turns about the head |
-| 27 | 11-26 | hands | revised by 225 | The desktop keeps its free camera; no capsule there |
+| 27 | 11-26 | hands | revised by 451 | The desktop keeps its free camera; no capsule there |
 | 28 | 11-26 | headset | in force | The player's body weighs 10 kg |
 | 29 | 11-26 | tools, process | in force | The spec field limits_in removed with the wrist's asset |
 | 30 | 11-26 | fall, get-up | in force | The downward part of the carry's damping stays |
@@ -1228,7 +1224,7 @@ Of the register's 456 rows (455 numbers; two rows carry the number 390): 269 in 
 | 229 | 12-02 | R4 | turned back by 237 | R4's core: what the stagger's hold is for; nothing switched |
 | 230 | 12-02 | body | in force | Morning page, films 1 and 2: the knee's anatomical hinge stays on |
 | 231 | 12-02 | body | in force | The sweep of a loaded lower leg by the kick's speed, on at 5 m/s |
-| 232 | 12-02 | body | revised by 243 | Films 3 and 4: the relaxed arms and neck approved, not on yet |
+| 232 | 12-02 | body | revised by 455 | Films 3 and 4: the relaxed arms and neck approved; on by decision 455 |
 | 233 | 12-02 | R4 | revised by 409 | Film 5: a body led by a pull of the wrist approved, not on yet |
 | 234 | 12-02 | body | revised by 238 | Films 7 and 8: lift by the centre of mass stays 0; the head's wobble |
 | 235 | 12-02 | R4 | one-off | Film 11: it is clear what the stagger's hold does |
@@ -1432,7 +1428,7 @@ Of the register's 456 rows (455 numbers; two rows carry the number 390): 269 in 
 | 432 | 12-06 | R4 | in force | R4's legs that follow a pull switched on by the owner's yes |
 | 433 | 12-06 | tools, process | in force | The register aggregated: this digest |
 | 434 | 12-07 | R4 | in force | The walk after a pull to the side turned to the hand |
-| 435 | 12-07 | behaviour | in force | A cover that peeks at the player (life.cover_peek) |
+| 435 | 12-07 | behaviour | revised by 437 | A cover that peeks at the player (life.cover_peek) |
 | 436 | 12-07 | R4 | in force | The turned walk's clip fades over 0.5 s once let go (C25) |
 | 437 | 12-07 | behaviour | in force | The cover's peek aimed at the player; the body at the chair looks at who pushed it |
 | 438 | 12-07 | fall | one-off | The knockdown filmed with the step that fails and without, for question 7 |
@@ -1440,14 +1436,14 @@ Of the register's 456 rows (455 numbers; two rows carry the number 390): 269 in 
 | 440 | 12-07 | body | in force | The relaxed arms and neck held while the body reacts (tone.relaxed_calm_only) |
 | 441 | 12-07 | legs | in force | A knee that folds under a kick from behind (reactions.knee_give_hip, knee_give_bend_deg) |
 | 442 | 12-07 | R4 | in force | A hit during the pull walk: the walk goes on while the hand pulls |
-| 443 | 12-07 | process | in force | Eight of the questions with nothing to see taken as recommended: C25 a limit of the suite, the pull table a gate; its item 16 revised by 451 |
+| 443 | 12-07 | process | revised by 451 | Eight of the questions with nothing to see taken as recommended: C25 a limit of the suite, the pull table a gate; its item 16 revised by 451 |
 | 444 | 12-07 | process | in force | Question 25: the documents' text brought to the decisions, no value changed |
 | 445 | 12-07 | process | in force | Questions 2, 3, 4, 11, 12 and 13 taken as recommended: readings of his own later yeses, no value changed |
 | 446 | 12-07 | body | in force | A placed arm's twist beyond its range held without a turn over (balance.arm_twist_hold; 3 for a body that lies or rises, offered with 447) |
 | 447 | 12-07 | lying | in force | A deeper breath after the fall (behaviour.breath_effort_depth; offered at 2 with 446's way 3) |
 | 448 | 12-07 | lying | in force | A body on its front turns its face to a side (life.prone_turn) |
 | 449 | 12-07 | lying | in force | A body down on its front lets its shins down (life.prone_legs) |
-| 450 | 12-07 | R4 | turned back | A hit of 20 N*s ends the pull walk as every lead (balance.pull_walk_hit_ends), after the owner's answer to question 5 |
+| 450 | 12-07 | R4 | turned back by 455 | A hit of 20 N*s ends the pull walk as every lead (balance.pull_walk_hit_ends), after the owner's answer to question 5 |
 | 451 | 12-07 | tools, process | in force | The owner's answers to the 26 questions of this page; the shortened "In short" |
 | 452 | 12-07 | face shape | in force | The skin over the left lid's fold brought forward along 426's moved line (question 17's trial) |
 | 453 | 12-07 | tools, process | in force | The drag scenarios' bound: 1.5 m by the wrists, 1.1 m by the ankles (question 16) |
