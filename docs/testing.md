@@ -18379,3 +18379,32 @@ about 1 m/s was a flinch of 6 N*s, from the hand and not the chair.
 flinches and steps, then falls forward; the chair is knocked over. Support or hit is read from the contact here as on the
 plate, the box and the stick. The body does not hold on to the chair: a 5 kg chair slides under a lean, and a person would
 step as this body does. Films: `Saved\Films\chair_leant_on`, `chair_strikes_back` and `chair_slides_into_back` (`sheet.png`).
+
+### C31 and C32 measured: the lift with two hands and the throw (7 December 2026, under decision 476)
+
+The runner's `series.csv` has two more columns, `com_x_cm` and `com_y_cm`, where the centre of mass is over the floor (measured only: the
+suite's 375 hashes as they were). The scorecard's rows C31 and C32, until then "not measured" and "not built", read the latest whole
+suite's runs of three new scenarios and the three throws of 3 December.
+
+**C31, `grab_lift_two_hands`.** Two hands of 300 N (decision 46) take hold of the chest and rise 30 cm at 0.3 m/s, hold 1.5 s, come down and
+let go. Before they come the feet carry 783 N. Rising, the feet carry 0.42 of it at 4.5 s and 0.29 at 5.0 s; the hands are 20 to 27 cm behind
+their targets. Under half the weight is on the feet for 3.0 s, with the hands 26.2 cm behind in the median (1.9 to 33.3). The centre of mass
+rises 1.8 cm: the body comes onto its toes and is not lifted. From 5.6 s, held, it staggers and steps five times, both feet off the floor for
+moments (hung from the hands). It does not fall; its fastest part is 3.3 m/s. Film `Saved\Films\c31_lift\sheet.png`.
+
+**C32, the throws.** The swing is the held target's path from its last still point to the grips' opening, both hands' mean, level. The
+body's way is its centre of mass's travel from the swing's start to 0.5 s after the release.
+
+| Throw | Swing | Angle to the swing | Travel | Outcome | Body's speed at the release |
+| --- | --- | --- | --- | --- | --- |
+| `grab_throw_standing_slow` | 0.9 m/s | 8 deg | 64 cm | steps | 0.6 to 0.9 m/s |
+| `grab_throw_standing` | 1.7 m/s | 7 deg | 63 cm | steps | 1.3 m/s |
+| `grab_throw_standing_fast` | 3.5 m/s | 13 deg | 31 cm | steps | 0.7 m/s |
+| `grab_throw_rising` | 1.4 m/s | 2 deg | 41 cm | steps | - |
+| `grab_throw_lying` | 1.4 m/s | 4 deg | 40 cm | lies (felled before the throw) | - |
+
+The way holds: within 13 degrees. The outcome does not grow with the swing. Over 1.5 s after the release the standing body goes 102, 113 and
+128 cm, but every throw is steps and none a fall. The fastest swing gives the body the least speed at the release. Its hands, capped at
+300 N, are 24 cm behind the target at the release and push for a shorter time. A throw that fells is a stronger hand, which is decision 46's
+question (300 N kept on 28 November); it is not changed under the delegation and goes to the owner. Films `Saved\Films\c32_throw_slow` and
+`c32_throw_fast`. The scorecard judges both halves: the angle (in) and the travel from the slowest standing throw to the fastest (out).

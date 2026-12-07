@@ -1646,7 +1646,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 
 		if (Series.IsEmpty())
 		{
-			Series = TEXT("t,state,feet,foot_left_n,foot_right_n,kinetic_j,potential_j,rms_speed_mps,rms_angular_speed_rads,com_margin_cm,capture_margin_cm,penetration_world_cm,penetration_self_cm,assist_force_share,fastest_joint_rads,fastest_joint,decision_margin_cm,pelvis_tilt_deg,pelvis_drop_cm,com_height_cm,com_speed_mps,com_down_mps\n");
+			Series = TEXT("t,state,feet,foot_left_n,foot_right_n,kinetic_j,potential_j,rms_speed_mps,rms_angular_speed_rads,com_margin_cm,capture_margin_cm,penetration_world_cm,penetration_self_cm,assist_force_share,fastest_joint_rads,fastest_joint,decision_margin_cm,pelvis_tilt_deg,pelvis_drop_cm,com_height_cm,com_speed_mps,com_down_mps,com_x_cm,com_y_cm\n");
 		}
 		const auto Optional = [](bool bHave, double Value, int32 Digits) { return bHave ? FString::Printf(TEXT("%.*f"), Digits, Value) : FString(); };
 		// decision_margin_cm is the margin the controller decides on (the whole sole of every foot the floor touches),
@@ -1654,7 +1654,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		// other, and what it then does is read off these three.
 		// (The last five, L5's step 1: what the fall is decided on, the pelvis's tilt and its drop while the body is upright, and the
 		// centre of mass over its support: its height, its speed over the floor and its speed downward.)
-		Series += FString::Printf(TEXT("%.4f,%s,%s,%s,%s,%.3f,%.3f,%.4f,%.4f,%s,%s,%.3f,%.3f,%s,%.2f,%s,%s,%s,%s,%s,%s,%s\n"),
+		Series += FString::Printf(TEXT("%.4f,%s,%s,%s,%s,%.3f,%.3f,%.4f,%.4f,%s,%s,%.3f,%.3f,%s,%.2f,%s,%s,%s,%s,%s,%s,%s,%s,%s\n"),
 			(FrameIndex + 1) * FixedDt,
 			Controller ? FSandboxBodyTuning::StateName(State) : TEXT("passive"),
 			*Optional(Balance.bValid, Balance.StandingFeet.Num(), 0),
@@ -1671,7 +1671,10 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			*Optional(Controller != nullptr && Controller->GetPelvisTiltDeg() >= 0.0, Controller ? Controller->GetPelvisDropCm() : 0.0, 2),
 			*Optional(Balance.bValid, Balance.CenterOfMass.Z - Balance.SupportHeightCm, 2),
 			*Optional(Balance.bValid, FVector2D(Balance.Velocity.X, Balance.Velocity.Y).Size() * 0.01, 3),
-			*Optional(Balance.bValid, -Balance.Velocity.Z * 0.01, 3));
+			*Optional(Balance.bValid, -Balance.Velocity.Z * 0.01, 3),
+			// Where the centre of mass is over the floor (C32: which way a throw carries the body).
+			*Optional(Balance.bValid, Balance.CenterOfMass.X, 2),
+			*Optional(Balance.bValid, Balance.CenterOfMass.Y, 2));
 	}
 
 	if (Spec.bSimulate && !bSawNaN)

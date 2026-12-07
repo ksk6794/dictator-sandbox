@@ -188,7 +188,7 @@ choice's fixed answer, as N9 has 0 mean no variation; the tables with a draw in 
 `escape_then_waits` not made; built for M4 on 28 November: `grab_yank_arm_fast`, `grab_pull_along_wrist`, the three
 `grab_throw_*`; C36's are the `guard_both_*` and `guard_graded_*`; the kicks at the leg are the `legs_kick_*`):** `grab_yank_arm_*`, `grab_pull_along_*`
 and the pull table (C28, C29); `kick_leg_*` and the sweep table (C30); `grab_lift_two_hands`, `grab_throw_standing`, `grab_throw_lying`,
-`grab_throw_rising` (C31, C32);
+`grab_throw_rising` (C31, C32; made 3 December, and on 7 December `grab_lift_two_hands`, `grab_throw_standing_slow` and `_fast`, read by the scorecard);
 `protect_near_lying`, `protect_near_rising_sit`, `_knees`, `_rise` (C33); `protect_hit_lying_head`, `_trunk`, `_groin`, `_legs` and the
 same while rising (C34); `guard_hands_near_face`, `guard_hand_far_no_alarm` (C36); `strike_slap_face_holds`, `strike_punch_face_holds`
 (C37); `strike_punch_groin_bends`, `strike_kick_groin_curls`, `strike_punch_plexus_bends`, `strike_kick_plexus_curls` (C38); the stand of

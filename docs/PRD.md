@@ -916,8 +916,8 @@ with an outcome for every pull and C28's and C29's figures) and the sweep table 
 - [ ] A yanked arm gives before the body, and a fast or hard yank can fell it (C28; the pull table)
 - [ ] Pulled along at walking pace, the body steps after the pull and does not fall (C29)
 - [ ] A weak kick at a leg is stood and a medium or strong one fells, by a table the owner sets (C30, decision 43)
-- [ ] Two hands lift as decision 46 says, with the hands' lag and the vibration showing the load, and nothing launches (C31)
-- [ ] A throw goes the way of the swing, standing, lying and getting up (C32)
+- [ ] Two hands lift as decision 46 says, with the hands' lag and the vibration showing the load, and nothing launches (C31; 7 December 2026, `grab_lift_two_hands`, two hands of 300 N on the chest rising 30 cm at 0.3 m/s: the feet carry under half the weight for 3.0 s with the hands 26 cm behind their targets in the median, the body comes onto its toes, hangs from the hands for moments and steps five times, nothing launches; the vibration is the headset's, unseen)
+- [ ] A throw goes the way of the swing, standing, lying and getting up (C32; 7 December 2026: within 13 degrees in all five `grab_throw_*`, standing at 0.9, 1.7 and 3.5 m/s, lying and rising; but the outcome does not grow with the swing: every standing throw is steps, and the fastest gives the body the least speed at the release, 0.7 m/s for 1.3 at 1.7 m/s, its hands of 300 N 24 cm behind the swing; a stronger throw needs stronger hands, decision 46's question, open for the owner; `docs/testing.md`)
 
 ### M4b: The NPC's own actions (duration set after its first step)
 

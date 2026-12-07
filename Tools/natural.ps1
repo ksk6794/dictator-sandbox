@@ -531,8 +531,98 @@ if ($kicks) {
 } else {
     Row 'C30' 'A kick at a leg: a weak one is stood, a strong one fells' 'no sweep table to read (run Tools\kick-table.ps1)' 'not found' 'the owner''s table of outcomes (decision 43), not set' @()
 }
-Row 'C31' 'Lifting the body is an effort that shows' 'not measured: no scenario lifts a standing body by the chest with two hands (M4''s rest, decision 46)' 'not found' 'the hands 10 cm behind their targets while they carry half the weight' @()
-Row 'C32' 'A throw goes where the hands throw' 'not built (M4''s rest, R3): the grab_throw_* scenarios read no way of the throw' 'none' 'within 30 degrees; the outcome grows with the swing' @()
+# C31 and C32 read the suite's own runs of their scenarios (series.csv, hands.csv and the scenario's file), when the latest whole
+# suite ran them. A column that is empty in a frame (the balance not sensed) is $null.
+function Read-Columns([string]$File, [string[]]$Names) {
+    if (-not (Test-Path $File)) { return $null }
+    $lines = [System.IO.File]::ReadAllLines($File)
+    $header = $lines[0].Split(',')
+    $at = @{}
+    foreach ($name in $Names) { $at[$name] = [array]::IndexOf($header, $name) }
+    $out = New-Object System.Collections.ArrayList
+    for ($i = 1; $i -lt $lines.Length; $i++) {
+        if (-not $lines[$i]) { continue }
+        $cells = $lines[$i].Split(',')
+        $row = @{}
+        foreach ($name in $Names) {
+            $index = $at[$name]
+            $row[$name] = if ($index -ge 0 -and $index -lt $cells.Length -and $cells[$index] -ne '') { [double]::Parse($cells[$index], $culture) } else { $null }
+        }
+        [void]$out.Add($row)
+    }
+    return $out
+}
+$suiteRan = @{}
+if ($suite) { foreach ($result in @($suite.results)) { $suiteRan[[string]$result.scenario] = $true } }
+function Suite-RunDir([string]$Name) { if ($suiteRan[$Name]) { return Join-Path $RepoRoot "Saved\Scenarios\$Name" }; return $null }
+
+$liftDir = Suite-RunDir 'grab_lift_two_hands'
+$liftSeries = if ($liftDir) { Read-Columns (Join-Path $liftDir 'series.csv') @('t', 'foot_left_n', 'foot_right_n') } else { $null }
+$liftHands = if ($liftDir) { Read-Columns (Join-Path $liftDir 'hands.csv') @('t', 'hand_left_gap_cm', 'hand_right_gap_cm') } else { $null }
+if ($liftSeries -and $liftHands) {
+    $liftRun = Read-JsonFile (Join-Path $liftDir 'metrics.json')
+    # The weight on the feet before the hands come (0.7 to 2.0 s), and every frame the hands are holding (they close at 4.0 s and open
+    # at 7.8 s, the scenario's path) in which the feet carry less than half of it.
+    $feetBefore = @($liftSeries | Where-Object { $_.t -ge 0.7 -and $_.t -le 2.0 } | ForEach-Object { [double]$_.foot_left_n + [double]$_.foot_right_n })
+    $liftWeight = Average $feetBefore
+    $carried = @()
+    for ($i = 0; $i -lt [Math]::Min($liftSeries.Count, $liftHands.Count); $i++) {
+        $frame = $liftSeries[$i]
+        if ($frame.t -lt 4.0 -or $frame.t -gt 7.8) { continue }
+        $feet = [double]$frame.foot_left_n + [double]$frame.foot_right_n
+        if ($feet -lt 0.5 * $liftWeight) { $carried += ([double]$liftHands[$i].hand_left_gap_cm + [double]$liftHands[$i].hand_right_gap_cm) / 2 }
+    }
+    $liftFastest = [double]$liftRun.metrics.max_body_speed_mps
+    $carriedS = $carried.Count / 90.0
+    Row 'C31' 'Lifting the body is an effort that shows' "two hands of 300 N a hand on the chest rising 30 cm at 0.3 m/s: the feet carry under half the weight for $(Num $carriedS) s, the hands $(Num (Middle $carried) 'F1') cm behind their targets in the median there ($(Num (Least $carried) 'F1') to $(Num (Most $carried) 'F1')); the body $(if ($liftRun.metrics.fell -eq $true) { 'fell' } else { 'did not fall' }), $($liftRun.control.step_count) steps, its fastest part $(Num $liftFastest) m/s (grab_lift_two_hands of $suiteSays)" 'not found' 'the hands 10 cm or more behind their targets in the median while they carry more than half the weight; nothing launches (no part over 4 m/s); 300 N a hand (decision 46)' @(@((Middle $carried), 10, $null), @($liftFastest, $null, 4.0)) @{ carried_s = $carriedS; gap_median_cm = (Middle $carried); fastest_mps = $liftFastest }
+} else {
+    Row 'C31' 'Lifting the body is an effort that shows' 'the latest whole suite did not run grab_lift_two_hands (run Tools\suite.ps1)' 'not found' 'the hands 10 cm or more behind their targets in the median while they carry more than half the weight; nothing launches (no part over 4 m/s); 300 N a hand (decision 46)' @()
+}
+
+# C32: each throw's swing is its scenario's held path from its last still point to the grips' opening, both hands' mean, level; the
+# body's way is the centre of mass's travel over the floor from the swing's start to 0.5 s after the release.
+$throws = @()
+foreach ($throwName in @($suiteRan.Keys | Where-Object { $_ -like 'grab_throw_*' } | Sort-Object)) {
+    $throwDir = Suite-RunDir $throwName
+    $throwSpec = Read-JsonFile (Join-Path $RepoRoot "Scenarios\$throwName.json")
+    $throwSeries = Read-Columns (Join-Path $throwDir 'series.csv') @('t', 'com_x_cm', 'com_y_cm')
+    $throwRun = Read-JsonFile (Join-Path $throwDir 'metrics.json')
+    if (-not $throwSpec -or -not $throwSeries -or -not $throwRun) { continue }
+    $swings = @()
+    foreach ($throwEvent in @($throwSpec.events | Where-Object { $_.type -eq 'effector' })) {
+        $path = @($throwEvent.path)
+        for ($i = 1; $i -lt $path.Count; $i++) {
+            if ([double]$path[$i - 1].grip -ge 0.5 -and [double]$path[$i].grip -lt 0.5) {
+                $j = $i - 1
+                while ($j -gt 0 -and [double]$path[$j - 1].grip -ge 0.5 -and (($path[$j - 1].location_cm -join ',') -ne ($path[$j].location_cm -join ','))) { $j-- }
+                $swings += [pscustomobject]@{ x = [double]$path[$i].location_cm[0] - [double]$path[$j].location_cm[0]; y = [double]$path[$i].location_cm[1] - [double]$path[$j].location_cm[1]
+                    s = [double]$path[$i].t - [double]$path[$j].t; release = [double]$throwEvent.t + [double]$path[$i].t }
+                break
+            }
+        }
+    }
+    if ($swings.Count -eq 0) { continue }
+    $swingX = Average @($swings | ForEach-Object { $_.x }); $swingY = Average @($swings | ForEach-Object { $_.y })
+    $swingSeconds = Most @($swings | ForEach-Object { $_.s }); $release = Most @($swings | ForEach-Object { $_.release })
+    $from = @($throwSeries | Sort-Object { [Math]::Abs($_.t - ($release - $swingSeconds)) })[0]
+    $to = @($throwSeries | Sort-Object { [Math]::Abs($_.t - ($release + 0.5)) })[0]
+    if ($null -eq $from.com_x_cm -or $null -eq $to.com_x_cm) { continue }
+    $wayX = $to.com_x_cm - $from.com_x_cm; $wayY = $to.com_y_cm - $from.com_y_cm
+    $angle = [Math]::Abs([Math]::Atan2($swingX * $wayY - $swingY * $wayX, $swingX * $wayX + $swingY * $wayY) * 180 / [Math]::PI)
+    $outcome = if ($throwRun.metrics.fell -eq $true) { 'fell' } elseif ([int]$throwRun.control.step_count -gt 0) { 'stepped' } else { 'stood' }
+    $throws += [pscustomobject]@{ name = $throwName; speed = [Math]::Sqrt($swingX * $swingX + $swingY * $swingY) / $swingSeconds / 100; angle = $angle
+        travel = [Math]::Sqrt($wayX * $wayX + $wayY * $wayY); outcome = $outcome }
+}
+if ($throws.Count -gt 0) {
+    $throwText = @($throws | Sort-Object speed | ForEach-Object { "$($_.name -replace '^grab_throw_', '') $(Num $_.speed 'F1') m/s: $(Num $_.angle 'F0') deg, $(Num $_.travel 'F0') cm, $($_.outcome)" }) -join '; '
+    $standingThrows = @($throws | Where-Object { $_.name -like 'grab_throw_standing*' } | Sort-Object speed)
+    # How much further the fastest standing throw carried the body than the slowest: under 0 the outcome does not grow with the swing.
+    $throwGrowth = if ($standingThrows.Count -ge 2) { $standingThrows[-1].travel - $standingThrows[0].travel } else { $null }
+    $grows = if ($standingThrows.Count -ge 2) { if ($standingThrows[-1].travel -gt $standingThrows[0].travel) { 'the standing throw goes further with the swing''s speed' } else { 'the standing throw does not go further with the swing''s speed: hands of 300 N lag a faster swing and push for less time' } } else { 'one standing throw' }
+    Row 'C32' 'A throw goes where the hands throw' "$throwText; $grows (the grab_throw_* of $suiteSays; the swing is the held target's, the body's way its centre of mass's from the swing's start to 0.5 s after the release)" 'none' 'within 30 degrees; the outcome grows with the swing' @(@((Most @($throws | ForEach-Object { $_.angle })), $null, 30), @($throwGrowth, 0, $null)) @{ throws = $throws; standing_growth_cm = $throwGrowth }
+} else {
+    Row 'C32' 'A throw goes where the hands throw' 'the latest whole suite ran no grab_throw_* (run Tools\suite.ps1)' 'none' 'within 30 degrees; the outcome grows with the swing' @()
+}
 
 $nearStand = Find-NearStand
 if ($nearStand) {

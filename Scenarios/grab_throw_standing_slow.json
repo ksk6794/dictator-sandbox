@@ -1,0 +1,219 @@
+{
+  "name": "grab_throw_standing_slow",
+  "comment": "C32 (7 December 2026, decision 476's night): grab_throw_standing with the held swing's target at about 0.9 m/s (52 cm in 0.55 s) instead of 1.7 m/s, the rest of the path as it is: which way the body goes and how far, by the swing's speed.",
+  "duration_s": 10,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_left",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            9.68,
+            66.63,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.1,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.34,
+          "location_cm": [
+            29.68,
+            25.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.6,
+          "location_cm": [
+            59.68,
+            35.129999999999995,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.65,
+          "location_cm": [
+            59.68,
+            35.129999999999995,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 2.15,
+          "location_cm": [
+            59.68,
+            75.13,
+            121.38
+          ],
+          "grip": 0
+        }
+      ]
+    },
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            -10.32,
+            66.63,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.1,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.34,
+          "location_cm": [
+            9.68,
+            25.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.6,
+          "location_cm": [
+            39.68,
+            35.129999999999995,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.65,
+          "location_cm": [
+            39.68,
+            35.129999999999995,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 2.15,
+          "location_cm": [
+            39.68,
+            75.13,
+            121.38
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grabs": 2,
+    "max_grab_stretch_cm": 3,
+    "max_joint_stretch_cm": 3,
+    "max_grab_force_n": 600,
+    "max_energy_gain_j": 40
+  }
+}

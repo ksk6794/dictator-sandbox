@@ -1,0 +1,237 @@
+{
+  "name": "grab_lift_two_hands",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_left",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            9.68,
+            66.63,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.2,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.2,
+          "location_cm": [
+            9.68,
+            20.13,
+            151.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.7,
+          "location_cm": [
+            9.68,
+            20.13,
+            151.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 4.7,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 4.8,
+          "location_cm": [
+            9.68,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.3,
+          "location_cm": [
+            9.68,
+            66.63,
+            121.38
+          ],
+          "grip": 0
+        }
+      ]
+    },
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            -10.32,
+            66.63,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.2,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.2,
+          "location_cm": [
+            -10.32,
+            20.13,
+            151.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.7,
+          "location_cm": [
+            -10.32,
+            20.13,
+            151.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 4.7,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 1
+        },
+        {
+          "t": 4.8,
+          "location_cm": [
+            -10.32,
+            20.13,
+            121.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 5.3,
+          "location_cm": [
+            -10.32,
+            66.63,
+            121.38
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grabs": 2,
+    "max_grab_stretch_cm": 3,
+    "max_joint_stretch_cm": 3,
+    "max_grab_force_n": 600,
+    "max_energy_gain_j": 40
+  },
+  "comment": "C31 (FR-47; decision 46: 300 N a hand stays): two hands take hold of a standing body's chest and rise 30 cm at 0.3 m/s, hold for 1.5 s, come down and let go. The lift is an effort that shows: the hands lag behind their targets while they carry the weight, the body comes onto its toes and is not lifted off, nothing launches. Made 7 December 2026 (decision 476's night)."
+}
