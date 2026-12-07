@@ -4231,6 +4231,9 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 		const TArray<FTransform>& Space = Mesh->GetComponentSpaceTransforms();
 		const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 		bool bAll = FromBones.Num() > 0;
+		// C25 (getup.start_from_target): after a roll, from the pose its muscles were asked for (what Physics Control cached), which
+		// the trunk lags by up to 30 degrees at the roll's end: crossed from the body's own pose the targets stepped back by that.
+		const bool bFromTarget = Tuning.GetUp.StartFromTarget > 0.5 && !bNewAttempt && !bAfterTable && Control != nullptr;
 		for (FSandboxPoseBone& Bone : FromBones)
 		{
 			if (!Space.IsValidIndex(Bone.MeshBoneIndex))
@@ -4239,6 +4242,13 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 				break;
 			}
 			const int32 Parent = Skeleton.GetParentIndex(Bone.MeshBoneIndex);
+			if (bFromTarget)
+			{
+				const FQuat ChildTarget = Control->GetCachedBoneTransform(Mesh, Skeleton.GetBoneName(Bone.MeshBoneIndex)).GetRotation();
+				const FQuat ParentTarget = Parent != INDEX_NONE ? Control->GetCachedBoneTransform(Mesh, Skeleton.GetBoneName(Parent)).GetRotation() : FQuat::Identity;
+				Bone.Rotation = (ParentTarget.Inverse() * ChildTarget).GetNormalized();
+				continue;
+			}
 			const FQuat ParentRotation = Space.IsValidIndex(Parent) ? Space[Parent].GetRotation() : FQuat::Identity;
 			Bone.Rotation = (ParentRotation.Inverse() * Space[Bone.MeshBoneIndex].GetRotation()).GetNormalized();
 		}

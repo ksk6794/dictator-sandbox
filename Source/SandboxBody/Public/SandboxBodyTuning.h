@@ -2723,6 +2723,14 @@ struct FSandboxGetUpTuning
 	 * part, not cut by the roll's time (a roll of the staged turn takes about 3 s, which left the cut gathering nothing but StartBlendS).
 	 */
 	double StartOrderRoll = 0.0;
+	/**
+	 * C25 (7 December 2026, decision 476's night): 1: a clip begun after a roll crosses from the pose the muscles were asked for at the
+	 * roll's end (Physics Control's cached target), not from the body's own pose. The roll's pose leads the body by up to 30 degrees
+	 * in the trunk, its muscles at their cap; crossed from the body's pose, their targets stepped back by that in one tick and the
+	 * trunk's torque fell from 300 N*m to nothing (the suite's largest jump in 117 scenarios, at every roll's end). 0: from the body's
+	 * own pose, as before, bit for bit.
+	 */
+	double StartFromTarget = 0.0;
 	/** C49 (7 December 2026): 1: a led clip slows while the pelvis lags its tilt, from lag_pace_from_deg off the clip's pelvis (no
 	 *  slower) to lag_pace_to_deg (lag_pace_min of its pace), smoothly between. After a roll the muscles are up and the clip ran at its
 	 *  pace from its first tick, its pelvis rising 70 to 100 degrees ahead of the body's, which the carry then pulled after it. 0: off. */

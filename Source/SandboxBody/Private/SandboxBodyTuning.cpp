@@ -930,6 +930,7 @@ namespace
 		Visitor(FString(TEXT("getup.start_blend_s")), Tuning.GetUp.StartBlendS);
 		Visitor(FString(TEXT("getup.start_order")), Tuning.GetUp.StartOrder);
 		Visitor(FString(TEXT("getup.start_order_roll")), Tuning.GetUp.StartOrderRoll);
+		Visitor(FString(TEXT("getup.start_from_target")), Tuning.GetUp.StartFromTarget);
 		Visitor(FString(TEXT("getup.lag_pace")), Tuning.GetUp.LagPace);
 		Visitor(FString(TEXT("getup.lag_pace_from_deg")), Tuning.GetUp.LagPaceFromDeg);
 		Visitor(FString(TEXT("getup.lag_pace_to_deg")), Tuning.GetUp.LagPaceToDeg);

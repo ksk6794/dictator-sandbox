@@ -18408,3 +18408,26 @@ The way holds: within 13 degrees. The outcome does not grow with the swing. Over
 300 N, are 24 cm behind the target at the release and push for a shorter time. A throw that fells is a stronger hand, which is decision 46's
 question (300 N kept on 28 November); it is not changed under the delegation and goes to the owner. Films `Saved\Films\c32_throw_slow` and
 `c32_throw_fast`. The scorecard judges both halves: the angle (in) and the travel from the slowest standing throw to the fastest (out).
+
+### C25: the trunk's jump at every roll's end (7 December 2026, under decision 476; `getup.start_from_target` built at 0)
+
+Every command jump of the suite over 200 N*m was logged with what changed in its four commands (a temporary log, taken out). 121
+scenarios jump by more than 250 N*m. In 108 of them the jump is in spine_02 or spine_04, and all 234 of those jumps fall in the
+tick a roll ends. In that tick the target turns 25 to 39 degrees, against 0 to 0.3 in the ticks before and after; stiffness, damping
+and cap stay as they were. Cause: the clip begun after a roll crosses from the body's own pose (decision 22). The roll's trunk
+target leads the body by up to 30 degrees, with its muscles at the 294 N*m cap. Crossed from where the body is, the targets step back
+by that much and the torque falls to nothing in a tick.
+
+`getup.start_from_target` 1 starts the cross from the pose the muscles were asked for (Physics Control's cached target), after a roll
+only. Suite with it (`Saved\Suites\fromtarget`): scenarios over 250 N*m drop from 121 to 12, over 200 from 141 to 36, over 300 from 15
+to 2. The largest jump is unchanged (386 N*m, `life_regroup_soon`'s calf, which is not a roll). The stand on three seeds is the same:
+149 of 150 standing and 143 at the first attempt, with the switch and without (`Saved\Matrix\getup_seeds\ft_on`, `ft_off`). Five
+scenarios fail with it. The clip after a roll runs about 0.1 s later (the trunk starts 58 degrees from the clip's for 44, and
+`getup.lag_pace` slows it), so an event their scripts time against the get-up falls on the other side of its threshold:
+`command_give_hand_risen_refused` (the pelvis 60 cm up at the command, not over it: accepted), `getup_drag_wrists_crouch` (one
+grab of two), `protect_hit_rising_head` (the head down at 2.06 m/s for 2.0), `protect_phase_cover_hit` (staggering at the end),
+`struggle_one_grip_goes` (65 cm dragged for 110).
+
+On film (`Saved\Films\ft_gather\pair.mp4`, `crop.jpg`, `getup_gather_hold` at the roll's end) the two halves can hardly be told
+apart: the trunk keeps its turn a few hundredths of a second longer. The switch makes no change the eye can see, so it stays at 0
+under the night's rule and goes to the owner. Switching it on would mean retiming those five scenarios.
