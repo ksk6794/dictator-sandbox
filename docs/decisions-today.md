@@ -1535,7 +1535,7 @@ Of the register's 515 rows (514 numbers; two rows carry the number 390): 310 in 
 | 511 | 12-08 | behaviour | one-off | The owner keeps the face hold's bend as it is, the palm's middle 1.8 cm off the brow (C41 out there) |
 | 512 | 12-08 | headset | in force | The headset's session in a room with a table and a chair and a bat standing in its corner to take (Tools/play_props.json, the session room); by his word; for his look in the headset |
 | 513 | 12-08 | behaviour | one-off | The night's re-check on film pairs of 477, 478, 479, 481, 482, 504, 506 and 507: all kept |
-| 514 | 12-09 | body | in force | R4's tone kit: the braced level stays at 0 (a fall beside a wall, a step to a palm on the jaw, C25 over its limit); the rest on since 455 |
+| 514 | 12-08 | body | in force | R4's tone kit: the braced level stays at 0 (a fall beside a wall, a step to a palm on the jaw, C25 over its limit); the rest on since 455 |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
