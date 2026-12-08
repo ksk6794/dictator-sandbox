@@ -2232,6 +2232,11 @@ struct FSandboxBehaviourTuning
 	 *  at once (7 December 2026: a free leg digs in against the way the hands pull; one grip of two let go, that way turned to the
 	 *  other hand's and the heel's target went 39 cm in a tick, the thigh's command 457 N*m, over C25's 439; 4 since decision 473). */
 	double StruggleTargetMps = 0.0;
+	/** 1: that target goes round the limb's root (the shoulder or the hip) at struggle_target_mps, its distance from the root changed
+	 *  no faster, over the top when it turns by more than StruggleArcOverDeg; 0: along the straight line (decision 492, 8 December
+	 *  2026: a leg let go by one grip of two drew its heel's target across past the hip, 6 cm from it, and the thigh's target turned
+	 *  70.8 degrees in a tick, its command 448 N*m, over C25's 439). */
+	double StruggleTargetArc = 0.0;
 	/** A drag, for the struggle: hands that pull the lying body with this much in all (N) for perception.react_s. */
 	double StruggleFromN = 0.0;
 	/** The pulled-in limbs' muscles' cap on torque during an attempt, N*m, times the vigour (a yank: what can bring a grip to its 450 N). */

@@ -19128,3 +19128,28 @@ the head's cover alone, its elbows 45.26 cm apart for 45, as at 0 (`protect_hit_
 Films for the owner: `Saved\Films\b491_laidback` (`getup_laid_back`: flat on the front 5.9 to 7.4 s and standing at 9.9 before, rising from
 the prop at 5.9 s and standing at 7.9 after) and `Saved\Films\b491_stop` (`command_stop`, the get-up at 17 s), `pair.mp4` and `compare.jpg` in
 each. Baseline `turnprop_491`.
+
+## The struggle's target round the hip: decision 492 (8 December 2026, 12:55 to 13:05)
+
+The second of the two things decision 486's work found and left: `struggle_one_grip_goes` mirrored across the body's length
+(`Saved\Recon\w8\sup486\strug`) jumped 448 N*m on `thigh_l` at 9.02 s, over C25's 439. With decision 491 on it still did
+(`Saved\Sweeps\strug491`).
+
+**The tick.** A log of every command jump over 200 N*m (`SANDBOX_JUMP_LOG=1`, taken out again) put the thigh's target turning 9.6, 70.8 and
+11.7 degrees in three ticks, its stiffness 434 to 472 N*m/rad and its cap 245 N*m unchanged: the target, not the muscle. A log of the left
+leg's struggle target (taken out again): held, its heel's target 68.2 cm from the hip toward the hand; the grip gone at 8.856 s, the free
+leg's dig-in point 68.2 cm on the other side of the hip, and the target, no faster than 4 m/s (decision 473), went along the straight line
+between them: 63.1, 58.0 and on down to 6.0 cm from the hip at 9.000 s, then out again. Past the hip the thigh's direction turned over in two
+ticks.
+
+**Round the root.** `behaviour.struggle_target_arc` 1: the target turns round the limb's root by the arc the speed allows (4.4 cm a tick),
+its distance from the root changed by no more, and a turn of more than 120 degrees goes over the top (the plane of the target and the
+vertical), so that a heel turned to the hip's other side rises over it rather than sweeping into the floor or the other leg (`ArcOverDeg` and
+`MinArcRadiusCm`, fixed constants of the arithmetic). The run: no jump over 200 N*m, its largest 185 N*m on `foot_l` at 6.41 s (a struck
+foot). The close films `Saved\Films\b492_strugc_a` (straight) and `b492_strugc_b` (round the hip), 8.7 to 9.5 s, and both sheets on
+`Saved\Films\b492_strug\compare_close.jpg`: the left shin flung up at 9.03 to 9.17 s before, the knee bent more slowly after.
+
+**The rest.** At 0 every hash of `turnprop_491`; at 1, 385 of 385 and 15 moved, each with a struggle (`command_refused_held`,
+`drag_lying_wrists_struggles`, the six `getup_drag_*`, `grab_drag_fallen_two`, `grab_overload_tears`, `grab_throw_rising`,
+`struggle_one_grip_goes` and the three `struggle_phase_*`), none with another path of states; C25's largest 385.9 N*m in `life_regroup_soon`
+as before; the quick scorecard 23 within and 11 outside, as with decision 491; 77 unit tests. Baseline `strugarc_492`.

@@ -6884,6 +6884,17 @@ void USandboxBodyController::PlaceStruggleLimb(int32 Limb, const FVector& Point,
 	StruggleTarget[Limb] = Point;
 }
 
+namespace
+{
+	// Decision 492: a struggling limb's target nearer its root than this is moved along the straight line (no direction to turn); a
+	// fixed tolerance of the arithmetic, under any limb's reach.
+	constexpr double MinArcRadiusCm = 2.0;
+	// A turn of the target by more than this goes over the top (the vertical's side), so that a heel or a hand turned to the other side
+	// of its root rises over it rather than sweeping into the floor or the other limb; the nearer way below it. Fixed: only says "the
+	// far side".
+	constexpr double ArcOverDeg = 120.0;
+}
+
 void USandboxBodyController::UpdateStruggle(double DeltaTime)
 {
 	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
@@ -7024,7 +7035,35 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 				// digs in against turns at once when a grip of two goes).
 				if (Limits.StruggleTargetMps > 0.0)
 				{
-					Point = StruggleTarget[Limb] + (Point - StruggleTarget[Limb]).GetClampedToMaxSize(Limits.StruggleTargetMps * 100.0 * DeltaTime);
+					const double StepCm = Limits.StruggleTargetMps * 100.0 * DeltaTime;
+					const FVector From = StruggleTarget[Limb] - Root;
+					const FVector To = Point - Root;
+					// Decision 492 (behaviour.struggle_target_arc): round the root, not across it. Along the straight line a heel's target
+					// turned from where the hand held it to where the free leg digs in passed 6 cm from the hip, and the thigh turned 70.8
+					// degrees in a tick.
+					if (Limits.StruggleTargetArc > 0.5 && From.Size() > MinArcRadiusCm && To.Size() > MinArcRadiusCm)
+					{
+						const FVector FromDir = From.GetSafeNormal();
+						const FVector ToDir = To.GetSafeNormal();
+						const double AngleRad = FMath::Acos(FMath::Clamp(FVector::DotProduct(FromDir, ToDir), -1.0, 1.0));
+						// Over the top past ArcOverDeg (the plane of the target and the vertical, turned upward first), or the nearer way.
+						FVector Axis = FVector::CrossProduct(FromDir, ToDir);
+						if (AngleRad > FMath::DegreesToRadians(ArcOverDeg) || Axis.SizeSquared() < KINDA_SMALL_NUMBER)
+						{
+							Axis = FVector::CrossProduct(FromDir, FVector::UpVector);
+						}
+						const double ArcRad = StepCm / From.Size();
+						FVector Dir = ToDir;
+						if (Axis.Normalize() && AngleRad > ArcRad)
+						{
+							Dir = FQuat(Axis, ArcRad).RotateVector(FromDir);
+						}
+						Point = Root + Dir * (From.Size() + FMath::Clamp(To.Size() - From.Size(), -StepCm, StepCm));
+					}
+					else
+					{
+						Point = StruggleTarget[Limb] + (Point - StruggleTarget[Limb]).GetClampedToMaxSize(StepCm);
+					}
 				}
 				Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
 				StruggleTarget[Limb] = Point;
