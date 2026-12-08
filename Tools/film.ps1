@@ -13,6 +13,8 @@
 #                                            1/90 s), for questions of timing that twelve pictures over six seconds cannot answer
 #   ... -Video                               also Saved\Films\<tag>\film.mp4 (ffmpeg): the pictures as frames, at -VideoFps (default as fast as the pictures were taken, real time; 15 for one picture)
 #   ... -Camera side|front|back|quarter      where the camera stands (4.2 m from the room's origin, at chest height, looking at (0, 0, 95))
+#   ... -Camera close                        a quarter from the front left, 4 m off and narrower (55 degrees), looking at (0, 0, 70):
+#                                            the body fills the picture's height; with -Follow it stays there
 #   ... -Camera "400,-120,90;0,-120,60"      or its location and the point it looks at, cm
 #   ... -Camera "0,45,160;0,0,158;20"        and a field of view in degrees (a face close up; the camera's own 90 without)
 #   ... -Follow                              the camera keeps its offset from the point it looks at, and that point follows the
@@ -101,6 +103,7 @@ $views = @{
     front   = '0,420,105;0,0,95'
     back    = '0,-420,105;0,0,95'
     quarter = '300,300,120;0,0,95'
+    close   = '280,-280,150;0,0,70;55'
 }
 $list = @()
 foreach ($one in $asked) {

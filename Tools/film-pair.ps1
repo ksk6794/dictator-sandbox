@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\film-pair.ps1 -Name hit_chest_200_falls -Around 3 -Span 3 -TuneB "fall.curl=1" -LabelA "switch 0" -LabelB "switch 1"
 #   ... -File <path.json>            a scenario file from anywhere instead of Scenarios\<Name>.json
 #   ... -Around 8.3 -Span 3 -Every 0.033   the times, as Tools\film.ps1 takes them (a picture every 0.033 s is real time at 30 per second)
-#   ... -Camera side|front|back|quarter|"x,y,z;x,y,z"   as Tools\film.ps1
+#   ... -Camera side|front|back|quarter|close|"x,y,z;x,y,z"   as Tools\film.ps1
 #   ... -Follow                      the camera follows the pelvis over the floor, as Tools\film.ps1
 #   ... -TuneA, -TuneB "name=value,..."      tuning values of each side (none: the files as they are)
 #   ... -TuningDirA, -TuningDirB <dir>       a directory of tuning files for a side (for what -Tune cannot give)
