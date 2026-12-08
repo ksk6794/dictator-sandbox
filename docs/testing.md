@@ -18620,7 +18620,7 @@ With the lying arms' damping lowered as well (`life.supine_arms` 1, `states.lyin
 - the phase-timed scenarios: `fall_phase_catch_hit` and `_push`, `protect_phase_cover_hit` and `_push`, `getup_gathers_over_a_second`;
 - `command_get_up_near` and `palm_knockdown_face`.
 To the owner with the recommendation to take both and rewrite the fifteen; not done without his word.
-Read check by check against `sign_479b` (8 December, 03:00): in seven the scripted hands find no wrist (no grab, no drag, no pull of
+Read check by check against `sign_479b` (8 December, 02:40): in seven the scripted hands find no wrist (no grab, no drag, no pull of
 the arm), and those are rewrites of their paths; the rest are the body's own figures, each of which moves the wrong way: the first
 get-up of `command_get_up_near` begins at 8.54 s for 7.70, the body after `fall_phase_catch_*`'s fall is not at rest within 3 s,
 `protect_phase_cover_*` does not end standing, the hand's acceleration in `getup_gathers_over_a_second`'s first second is 24.5 m/s2
@@ -18687,7 +18687,7 @@ goes rigid face down with the arms straight ahead (`struggle_one_grip_goes`, `ge
 while dragged on the back (`drag_lying_wrists_struggles`); the slow wide lunge of a swept leg before it sits (`legs_kick_knee_outside_swept`);
 the lifted body that does not take hold of the lifter's forearms (`grab_lift_two_hands`); a body that lies still after a drag ends.
 
-The first of them measured (8 December, 03:05 to 03:45): `grab_pull_standing`'s reel back is decision 434's held stop. The
+The first of them measured (8 December, 02:50 to 03:00): `grab_pull_standing`'s reel back is decision 434's held stop. The
 turned walk is 11 cm past the hand at 6.08 s, the left foot in the air is to be set down first (decision 274's finish), and the
 chain goes on into the recorded stop meanwhile, so the lead is dropped only at 6.62 s, at `balance.clip_lead_finish_max_s`' 0.6 s.
 In those 0.54 s the lead's carry pushes the body on along the walk's way with 1000 to 2300 N while the hand, standing still, is
