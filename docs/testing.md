@@ -18433,6 +18433,16 @@ On film (`Saved\Films\ft_gather\pair.mp4`, `crop.jpg`, `getup_gather_hold` at th
 apart: the trunk keeps its turn a few hundredths of a second longer. The switch makes no change the eye can see, so it stays at 0
 under the night's rule and goes to the owner. Switching it on would mean retiming those five scenarios.
 
+*The five retimed (8 December 2026, 04:20 to 04:35, under decision 476).* Each scenario's events after the roll were moved so
+that they fall on the same side of their threshold with the switch at 0 and at 1: `command_give_hand_risen_refused`'s command 7.1
+to 7.6 s (at 7.1 s the body with the switch was 51 cm up, under the refusal's height, and the command was taken), the hands of
+`getup_drag_wrists_crouch` 5.9 to 6.0 s and of `struggle_one_grip_goes` 6.2 to 6.3 s, the second blow of `protect_phase_cover_hit`
+6.0 to 6.1 s and the blow of `protect_hit_rising_head` 6.05 to 6.25 s (at 6.05 s the head came down at 2.06 m/s with the switch,
+at 6.15 s it came down at 1.78, at 6.25 s at 1.38 and 1.42). All five pass in both states (`Saved/Sweeps/ft5c`); each still asks
+what it asked: the command refused while rising, the attempt given up for the drag, the cover's times and the head's speed. Their
+hashes move with the files' values, and no other scenario's. The whole suite with the switch at 1 (`Saved/Suites/ft_retimed`):
+383 of 383 pass, the largest jump 385.9 N*m in `life_regroup_soon`, a step's landing and not a roll's end. The switch stays at 0.
+
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
 A fresh reader was given twelve sheets of the night's interactions (`Saved\Films\rev_*`: a blow of 200 N*s, pushes of 80 N*s into the

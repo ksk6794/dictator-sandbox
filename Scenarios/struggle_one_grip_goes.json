@@ -91,7 +91,7 @@
       ]
     },
     {
-      "t": 6.2,
+      "t": 6.3,
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "foot_l",
@@ -163,7 +163,7 @@
       ]
     },
     {
-      "t": 6.2,
+      "t": 6.3,
       "type": "effector",
       "effector": "hand_right",
       "at_bone": "foot_r",

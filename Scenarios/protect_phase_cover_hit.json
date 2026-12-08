@@ -80,7 +80,7 @@
                                 ]
                    },
                    {
-                       "t":  6,
+                       "t":  6.1,
                        "type":  "impulse",
                        "body":  "spine_04",
                        "impulse_ns":  40,

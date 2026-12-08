@@ -23,7 +23,7 @@
   },
   "events": [
     {
-      "t": 7.1,
+      "t": 7.6,
       "type": "console",
       "command": "Sandbox.Command give_hand"
     }
