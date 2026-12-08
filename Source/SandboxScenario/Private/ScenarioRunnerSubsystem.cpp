@@ -799,15 +799,48 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 			for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
 			{
 				const FString Id = Effector->GetId().ToString();
-				HandSeries += FString::Printf(TEXT(",%s_gap_cm,%s_speed_mps,%s_target_speed_mps,%s_demand_n,%s_contact_n"), *Id, *Id, *Id, *Id, *Id);
+				HandSeries += FString::Printf(TEXT(",%s_gap_cm,%s_speed_mps,%s_target_speed_mps,%s_demand_n,%s_contact_n,%s_turn_gap_deg,%s_held_turn_deg,%s_held_gap_deg"),
+					*Id, *Id, *Id, *Id, *Id, *Id, *Id, *Id);
 			}
 			HandSeries += TEXT("\n");
 		}
 		HandSeries += FString::Printf(TEXT("%.4f"), SimTimeS);
 		for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
 		{
-			HandSeries += FString::Printf(TEXT(",%.3f,%.3f,%.3f,%.1f,%.1f"), Effector->GetGapCm(), Effector->GetHandVelocity().Size() * 0.01,
-				Effector->GetTarget().Velocity.Size() * 0.01, Effector->GetDemandN(), Effector->GetContactForceN());
+			// How far the hand is turned from its target's turn, and how far what it holds has turned in it since it took hold
+			// (item 7 of the owner's list of 8 December 2026: a thing turned with the wrist), and how far it is from where the target
+			// would have it; -1 for a hand that holds nothing.
+			const FQuat HandTurn = Effector->GetHandTransform().GetRotation();
+			const double TurnGapDeg = FMath::RadiansToDegrees(HandTurn.AngularDistance(Effector->GetTarget().Rotation));
+			double HeldTurnDeg = -1.0;
+			double HeldGapDeg = -1.0;
+			const UPrimitiveComponent* Held = Effector->GetGrabbedComponent();
+			const FBodyInstance* HeldBody = Held ? Held->GetBodyInstance(Effector->GetGrabbedBone()) : nullptr;
+			if (HeldBody && HeldBody->IsValidBodyInstance())
+			{
+				const FQuat HeldNow = HeldBody->GetUnrealWorldTransform().GetRotation();
+				const FQuat InHand = HandTurn.Inverse() * HeldNow;
+				FHeldTurn& First = HeldTurns.FindOrAdd(Effector->GetId());
+				if (First.Component != Held)
+				{
+					First.Component = Held;
+					First.Frames = 0;
+				}
+				// From how it lies once drawn into the fist (effectors.hand.grab_draw_s 0.3 in the files), 0.4 s after the hold began.
+				if (First.Frames++ < HeldTurnFromFrames)
+				{
+					First.InHand = InHand;
+				}
+				HeldTurnDeg = FMath::RadiansToDegrees(InHand.AngularDistance(First.InHand));
+				// How far the thing is from where the hand's target turn would have it, lying in the hand as it does: what is seen to lag.
+				HeldGapDeg = FMath::RadiansToDegrees(HeldNow.AngularDistance(Effector->GetTarget().Rotation * First.InHand));
+			}
+			else
+			{
+				HeldTurns.Remove(Effector->GetId());
+			}
+			HandSeries += FString::Printf(TEXT(",%.3f,%.3f,%.3f,%.1f,%.1f,%.2f,%.2f,%.2f"), Effector->GetGapCm(), Effector->GetHandVelocity().Size() * 0.01,
+				Effector->GetTarget().Velocity.Size() * 0.01, Effector->GetDemandN(), Effector->GetContactForceN(), TurnGapDeg, HeldTurnDeg, HeldGapDeg);
 		}
 		HandSeries += TEXT("\n");
 	}

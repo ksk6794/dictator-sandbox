@@ -314,7 +314,10 @@ that moment.
 
 A run with hands also writes `hands.csv`, one line a frame: for each hand its distance to its target at the
 start of the coming step (`<hand>_gap_cm`), its speed, the speed its target was reported to have, the force the
-spring law asked for before its cap, and the contact force of the step before. `Tools\swing-lag.ps1` reads it.
+spring law asked for before its cap, and the contact force of the step before, then how far the hand is turned from its
+target's turn (`<hand>_turn_gap_deg`), and for a hand that holds a thing how far it has turned in the hand since 0.4 s after
+the hold began (`<hand>_held_turn_deg`) and how far it is from where the target's turn would have it, lying in the hand as it
+did then (`<hand>_held_gap_deg`), -1 for a hand that holds nothing (decision 499). `Tools\swing-lag.ps1` reads it.
 A hand that follows a moving target perfectly still shows one frame of the target's travel as a gap: it is given
 the place for the start of a step and is there at its end.
 

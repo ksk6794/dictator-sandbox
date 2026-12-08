@@ -19387,3 +19387,29 @@ arrives, and gives way 12 cm along its fall over 0.2 s; the box lands on the pal
 done, told the owner: the bat caught in flight (it turns; its handle must be within 15 cm of the fist in the frame it closes, and the
 barrel, 6.6 cm thick, is not what the grip's search is for), and a scenario's catching hand waits where the toss is worked out to come
 down. 405 of 405, the 401 of `surf497` with their hashes, 4 new; 78 unit tests. He said «Принимаю». Baseline `retake498`.
+
+## A thing turned with the wrist: decision 499 (8 December 2026, 18:15 to 18:30)
+
+The owner's seventh item: «Вращение предмета в руке и передача из руки в руку.» Asked what the turn is, he chose «Кистью
+(Рекомендую)»: the fist holds the thing tight and the wrist turns it (not the fingers' regrip, not a juggler's twirl).
+
+**Two scenarios** (`Tools/python/wrist_scenarios.py`; `Saved\Films\t7_wrist\wrist.mp4`): the bat taken up as the throws take it,
+held at [70, 60, 115] before the body's right side and turned there by the hand alone, each pose a turn about the world's axes laid
+over the turn it is held with: up, level, forward, level, down, level, over the shoulder, level, a quarter about its own length,
+level, and two flicks of 40 degrees in 0.15 s; `prop_wrist_bat_slow` 0.8 s a turn, `prop_wrist_bat_fast` 0.3 s.
+
+**Measured** (`hands.csv`'s new columns, read only: 405 hashes as `retake498`), from 4.6 s on:
+
+| | hand from its target's turn, median / most | bat in the fist, median / most | bat from where the target would have it, median / most |
+| --- | --- | --- | --- |
+| slow, as the files are | 13 / 42 | 3 / 7 | 14 / 44 |
+| fast, as the files are | 20 / 65 | 4 / 8 | 21 / 70 |
+| slow, `angular_stiffness_nm_per_rad` 60, `max_torque_nm` 40 | 5 / 28 | 7 / 12 | 6 / 36 |
+| fast, the same | 7 / 34 | 7 / 13 | 10 / 41 |
+| slow, 120 and 60 | 4 / 24 | 5 / 12 | 5 / 34 |
+| fast, the same | 4 / 28 | 5 / 12 | 7 / 36 |
+
+The fist holds: no slip, no overload, the bat turned in it by a few degrees. What is seen to lag is the hand itself, its angular
+spring of 20 N*m/rad, as an empty hand does; the most of each slow row is the flicks, which the hand follows half way. Told the owner,
+with the firmer wrist's figures and that the throws' wrist of decision 496 would change with it; he said «Принимаю как есть». 407 of
+407, the 405 of `retake498` with their hashes, 2 new; 78 unit tests. Baseline `wrist499`.

@@ -651,6 +651,16 @@ private:
 	FString Series;
 	/** hands.csv: one line per frame of a run with hands: each hand's gap to its target, speeds and forces. */
 	FString HandSeries;
+	/** What each hand holds and how it lay in the hand the first frame it was held, for hands.csv's <hand>_held_turn_deg. Read only. */
+	struct FHeldTurn
+	{
+		const UPrimitiveComponent* Component = nullptr;
+		FQuat InHand = FQuat::Identity;
+		int32 Frames = 0;
+	};
+	/** A fixed design constant of the measure: 0.4 s at 90 frames a second, past a handle's draw into the fist. */
+	static constexpr int32 HeldTurnFromFrames = 36;
+	TMap<FName, FHeldTurn> HeldTurns;
 
 	// Wall-clock time the solver spent on each frame, summed over its substeps. The two callbacks run on
 	// the physics task while the game thread waits for it, hence the atomics.

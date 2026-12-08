@@ -1,0 +1,480 @@
+{
+  "name": "prop_wrist_bat_slow",
+  "comment": "The bat held in the right hand before the body's right side and turned with the wrist alone, slowly (0.8 s a turn): up, level, forward, level, down, level, over the shoulder, level, a quarter about its own length, level, and two flicks. Made by Tools/python/wrist_scenarios.py; the hand scripted, its turns over the turn it holds the bat with.",
+  "duration_s": 24.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "props": [
+    {
+      "name": "bat",
+      "shape": "bat",
+      "location_cm": [
+        157.0,
+        60,
+        3.4
+      ]
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      420,
+      120,
+      150
+    ],
+    "look_at_cm": [
+      0,
+      60,
+      90
+    ]
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            180.0,
+            60.0,
+            80.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.6,
+          "location_cm": [
+            180.0,
+            60.0,
+            6.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            180.0,
+            60.0,
+            6.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            180.0,
+            60.0,
+            6.0
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            185.0,
+            60.0,
+            120.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 2.8,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.4,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 4.2,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            27.6,
+            -179.95,
+            0.01
+          ]
+        },
+        {
+          "t": 4.9,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            27.6,
+            -179.95,
+            0.01
+          ]
+        },
+        {
+          "t": 5.7,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 6.4,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 7.2,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            90.1,
+            -0.1
+          ]
+        },
+        {
+          "t": 7.9,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            90.1,
+            -0.1
+          ]
+        },
+        {
+          "t": 8.7,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 9.4,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 10.2,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -37.6,
+            -0.06,
+            -179.98
+          ]
+        },
+        {
+          "t": 10.9,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -37.6,
+            -0.06,
+            -179.98
+          ]
+        },
+        {
+          "t": 11.7,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 12.4,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 13.2,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            17.29,
+            -158.15,
+            53.36
+          ]
+        },
+        {
+          "t": 13.9,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            17.29,
+            -158.15,
+            53.36
+          ]
+        },
+        {
+          "t": 14.7,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 15.4,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 16.2,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -0.05,
+            117.6,
+            89.99
+          ]
+        },
+        {
+          "t": 16.9,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -0.05,
+            117.6,
+            89.99
+          ]
+        },
+        {
+          "t": 17.7,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 18.4,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 18.55,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -22.4,
+            -179.95,
+            -0.03
+          ]
+        },
+        {
+          "t": 18.7,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 18.85,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -22.4,
+            -179.95,
+            -0.03
+          ]
+        },
+        {
+          "t": 19.0,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 20.0,
+          "location_cm": [
+            70.0,
+            60.0,
+            115.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grabs": 1,
+    "effector_handle_grabs": 1,
+    "effector_grab_slips": 0,
+    "effector_grab_overloads": 0,
+    "fell": false,
+    "end_state": "standing",
+    "hit_events": 0
+  }
+}
