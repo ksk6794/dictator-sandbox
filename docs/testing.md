@@ -18713,6 +18713,11 @@ steps for 10, 126 N*m for 225, drift 140 cm for 208, and `pull_walk_turn_hold` 8
 102); the scorecard `-Quick` 23 within, 11 outside, no row's verdict moved; 77 unit tests. A fresh reader of the code found no defect
 (a dead clause taken out, the toes added). Films `Saved/Films/heldyield_pair` and `heldyield_hold`, today over the change.
 
+The swept leg's slow wide lunge (`legs_kick_knee_outside_swept`, `Saved/Films/swept_lunge`): swept at 3.14 s, the body sits
+into a wide stance on its right leg for about 0.6 s, its hand meets the floor 1.04 s into the fall and its trunk 1.13 s. Neither
+`fall.crouch` 0 nor the falling legs at 100 or 60 N*m/rad for 200 moves that by more than 0.08 s (`Saved/Sweeps/sweptfall`); not
+worked on further.
+
 ## A seventh fresh reader of films: commands, fear and covers (8 December 2026, 02:35 to 03:00, under decision 476)
 
 Twelve films of the body's own behaviours (`Saved/Films/rev7_*`, pictures 0.15 s apart, a camera that follows the body): the commands
