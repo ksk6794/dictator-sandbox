@@ -11810,6 +11810,18 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				LegThingComesMps = FMath::Max(LegThingComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
 				LegThingComesS = ElapsedS;
 			}
+			// Decision 519 (reactions.sharp_arm_thing_ns): how fast a free thing with weight came at an arm (read only while the switch is on).
+			if (Tuning.Reactions.SharpArmThingNs > 0.0 && bHasWeight && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld")) &&
+				FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Arms)
+			{
+				if (ElapsedS - ArmThingComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - ArmThingComesStartS > Tuning.Thresholds.FlinchWindowS)
+				{
+					ArmThingComesMps = 0.0;
+					ArmThingComesStartS = ElapsedS;
+				}
+				ArmThingComesMps = FMath::Max(ArmThingComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
+				ArmThingComesS = ElapsedS;
+			}
 			// A knockdown by speed (reactions.knockdown_head_from_mps): how fast the thing came at the head, as at a lower leg above (read in
 			// every run, control.head_comes_upright_mps).
 			if (FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Neck)
@@ -12096,6 +12108,22 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*FrameBone.ToString(), LegThingComesMps, Least, ElapsedS);
+			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
+		}
+	}
+	// Decision 519 (reactions.sharp_arm_thing_ns): the same for a free thing with weight that came at an arm fast.
+	if (Reactions.SharpArmThingNs > 0.0 && Reactions.SharpArmFullMps > Reactions.SharpArmFromMps && !Felt.IsZero() && (HitNs | Felt) > 0.0 &&
+		FSandboxBodyTuning::GroupOfBone(FrameBone) == ESandboxMuscleGroup::Arms && ElapsedS - ArmThingComesS <= Tuning.Thresholds.FlinchWindowS &&
+		ArmThingComesMps > Reactions.SharpArmFromMps)
+	{
+		const double Grade = FMath::SmoothStep(0.0, 1.0, (ArmThingComesMps - Reactions.SharpArmFromMps) / (Reactions.SharpArmFullMps - Reactions.SharpArmFromMps));
+		const double Least = Reactions.SharpArmThingNs * Grade;
+		const FVector Before = ElapsedS - EventFeltS > Tuning.Thresholds.FlinchWindowS ? FVector::ZeroVector : EventHitNs;
+		const double Short = Least - (Before + HitNs).Size();
+		if (Short > 0.0)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+				*FrameBone.ToString(), ArmThingComesMps, Least, ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
 	}

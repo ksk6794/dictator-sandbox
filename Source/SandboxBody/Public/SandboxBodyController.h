@@ -3364,6 +3364,10 @@ private:
 	double TrunkThingComesMps = 0.0;
 	double TrunkThingComesS = -1.0e9;
 	double TrunkThingComesStartS = -1.0e9;
+	/** Decision 519 (reactions.sharp_arm_thing_ns): how fast a free thing came at an arm, when, and when that blow began. */
+	double ArmThingComesMps = 0.0;
+	double ArmThingComesS = -1.0e9;
+	double ArmThingComesStartS = -1.0e9;
 	double HeadHandComesMps = 0.0;
 	double HeadHandComesS = -1.0e9;
 	double HeadHandComesStartS = -1.0e9;

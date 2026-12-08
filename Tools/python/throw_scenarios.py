@@ -358,6 +358,14 @@ THROWS += [
      "target_cm": (12.0, 6.0, 30.0),
      "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=5, fell=False, measures={"control.leg_comes_left_mps": {"min": 9}}),
      "comment": "The light box (0.5 kg) thrown hard from the body's side at its shins at 14 m/s: 7 N*s on the left calf, a flinch; it does not sweep the leg by its speed, as a foot at 5 m/s does (decision 504)."},
+    {"name": "prop_throw_box_upperarm", "thing": "box_light", "speed_mps": 9.0, "accel_s": 0.2, "release_cm": [200, 40, 130],
+     "target_cm": (29.0, -3.0, 121.0),
+     "expect": dict(STANDING, effector_grabs=1, fell=False, hit_events=1, end_state="standing"),
+     "comment": "The light box (0.5 kg) thrown from the body's left at its upper arm at 9 m/s: 4.8 N*s, under a flinch's 5; felt as a sharp blow of 10 N*s, a flinch and a look toward the thrower (decision 519, reactions.sharp_arm_thing_ns)."},
+    {"name": "prop_throw_bat_forearm", "thing": "bat", "speed_mps": 10.0, "accel_s": 0.15, "release_cm": [-260, 50, 120],
+     "target_cm": (-28.0, -2.0, 100.0),
+     "expect": dict(STANDING, effector_grabs=1, fell=False, hit_events=1, end_state="standing"),
+     "comment": "The bat thrown from the body's right at its forearm at 10 m/s, meeting it at 8 m/s with 6.5 N*s: felt as 10 N*s, a flinch and a look toward the thrower (decision 519)."},
 ]
 for _thing in ("bat", "box_light"):
     for _v in (2, 4, 6, 8, 10):

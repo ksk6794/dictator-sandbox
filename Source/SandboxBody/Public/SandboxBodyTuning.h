@@ -1232,6 +1232,15 @@ struct FSandboxReactionTuning
 	 */
 	double SharpTrunkThingNs = 0.0;
 	/**
+	 * Decision 519: a thing with weight that no hand holds (no SandboxHeld tag) and comes at an arm fast is felt by the reactions as a
+	 * hit of at least this (N*s), graded by its speed from SharpArmFromMps to SharpArmFullMps, as a leg's of decision 507; what the body
+	 * is pushed by stays what the contact gave (a bat thrown at the chest met a raised hand at 6.5 m/s with 2.0 N*s and was not
+	 * noticed). 0: off.
+	 */
+	double SharpArmThingNs = 0.0;
+	double SharpArmFromMps = 0.0;
+	double SharpArmFullMps = 0.0;
+	/**
 	 * Decision 504: a thing with weight lighter than this (kg) fells neither the head (knockdown_head_from_mps) nor a loaded lower leg
 	 * (sweep_fell_from_mps) by how fast it came, only by its sum: those rules were made for a fist and a foot, with an arm or a leg
 	 * behind them, whose sum does not grow with their speed; a light free thing brings only its own momentum (a cardboard box of 0.5 kg

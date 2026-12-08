@@ -19854,6 +19854,23 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A free thing thrown at an arm (decision 519)
+
+Four throws at a standing body's arms from its side, made by the throw tool of `Tools/python/throw_scenarios.py` (`Saved\Sweeps\n9_arm`):
+the light box (0.5 kg) at the upper arm at 9 m/s, 4.8 N*s and nothing noticed; the bat at the forearm, met at 8 m/s with 5.7 N*s, a
+flinch already; the box at the forearm at 11.8 m/s, 5.9 N*s, a flinch; the bat at the hand at 6 m/s, which missed (it met the calf at
+1.4 m/s). A bat thrown at the chest of a body that sees (decision 518's `seen_bat_slow_chest`) met the raised hand at 6.5 m/s with 2.0
+N*s, unnoticed.
+
+`reactions.sharp_arm_thing_ns` 10, from 4 to 8 m/s, as a leg's (decision 507): the box at the upper arm is felt as 10 N*s, a flinch
+and a look toward the thrower; the two forearm throws as 10 instead of 5.7 and 5.9, the look added. The body's figures over the 1.8 s
+after the contact (`series.csv` of the films): the centre of mass moves 0.80 cm instead of 0.45 at the upper arm, the largest speeds
+the same. Filmed from the side and the front (`Saved\Films\t519_upperarm`, `t519_forearm`; `t519_upperarm\close.jpg` cut close): the
+head turns toward the thrower and the shoulders draw in a little; at 0 the body does not notice the box. A thing a hand holds
+(`SandboxHeld`) is left out: a bat swung in the fist is felt by its sum, as a fist. Two scenarios, `prop_throw_box_upperarm` (it
+fails at 0) and `prop_throw_bat_forearm`. The suite with it at 10 against `rev517`: 433 of 433 hashes the same, 2 new, C25 386 N*m;
+the scorecard `-Quick` as before. On; baseline `rev519`.
+
 ### A thing seen thrown at the head, and the arm (decision 518)
 
 Seven throws of the suite (`prop_throw_bat_face_fast`, `_slow`, `prop_throw_box_face`, `_hard`, `prop_throw_bat_slow_chest`,
