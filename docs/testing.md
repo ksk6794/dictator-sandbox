@@ -18433,7 +18433,7 @@ On film (`Saved\Films\ft_gather\pair.mp4`, `crop.jpg`, `getup_gather_hold` at th
 apart: the trunk keeps its turn a few hundredths of a second longer. The switch makes no change the eye can see, so it stays at 0
 under the night's rule and goes to the owner. Switching it on would mean retiming those five scenarios.
 
-*The five retimed (8 December 2026, 04:20 to 04:35, under decision 476).* Each scenario's events after the roll were moved so
+*The five retimed (8 December 2026, 04:05 to 04:19, under decision 476).* Each scenario's events after the roll were moved so
 that they fall on the same side of their threshold with the switch at 0 and at 1: `command_give_hand_risen_refused`'s command 7.1
 to 7.6 s (at 7.1 s the body with the switch was 51 cm up, under the refusal's height, and the command was taken), the hands of
 `getup_drag_wrists_crouch` 5.9 to 6.0 s and of `struggle_one_grip_goes` 6.2 to 6.3 s, the second blow of `protect_phase_cover_hit`
