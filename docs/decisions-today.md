@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 503; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 505; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -89,7 +89,7 @@ before it.
 
 - A contact is a hit by the share of it brought by a thing coming at the body, a thing as a hand: none at 0.5 m/s, all of it at 1.0 m/s; a body that runs into a nearly still hand feels a push or a press. By: `reactions.hit_by_speed` 1, `reactions.hit_none_mps` 0.5, `reactions.hit_full_mps` 1.0, `reactions.hit_seen_margin_cm` 30. Decisions: 206, 205, 199.
 - A blow is judged by the body's own sum of the hit. Into the groin and the solar plexus it is moderate from 40 N*s and strong from 100. By: `reactions.double_over_ns` 40, `behaviour.belly_curl_from_ns` 100. Decisions: 91, 43.
-- On the face a blow is moderate from 10 N*s and knocks the body down from 35 N*s by its sum, or when it reaches the head at 8 m/s or faster with at least a flinch's sum; by a hand's speed only is built and stays at 0 (a held bat would lose it). By: `behaviour.face_hold_from_ns` 10, `reactions.knockdown_head_ns` 35, `reactions.knockdown_head_from_mps` 8, `reactions.knockdown_head_speed_hands_only` 0. Decisions: 501, 240, 239, 89, 43.
+- On the face a blow is moderate from 10 N*s and knocks the body down from 35 N*s by its sum, or when it reaches the head at 8 m/s or faster with at least a flinch's sum; by a hand's speed only is built and stays at 0 (a held bat would lose it). By: `behaviour.face_hold_from_ns` 10, `reactions.knockdown_head_ns` 35, `reactions.knockdown_head_from_mps` 8, `reactions.knockdown_head_speed_hands_only` 0; a thing lighter than 0.8 kg (a cardboard box) fells neither the head nor a leg by its speed, only by its sum, `reactions.fell_by_speed_min_kg` 0.8. Decisions: 504, 501, 240, 239, 89, 43.
 - A thrown thing hurts: a thing with weight that comes at the head fast is felt as at least 20 N*s, graded from 3 m/s to 7 (a light box or a bat gives the head 3 or 4 N*s of impulse); a thing at the trunk from 5 m/s as at least 45 N*s, graded to 9 m/s, as any thing. Only the sum the reactions read; the physics as it is; a thing that meets a collarbone or an upper arm glancing stays a light blow. By: `reactions.sharp_head_thing_ns` 20, `reactions.sharp_head_from_mps` 3, `reactions.sharp_head_full_mps` 7, `reactions.sharp_from_mps` 5, `reactions.sharp_full_mps` 9, `reactions.sharp_ns` 45; `prop_throw_box_face`, `prop_throw_bat_face_fast`. Decisions: 503, 502, 501, 475.
 - A fall is not called by a doubled-over pose alone: the pelvis's tilt allowed before a fall is the stance's threshold plus a fifth of the forward bend the pose asks for. By: `thresholds.fall_tilt_deg` 30, `thresholds.fall_tilt_by_pose` 0.2; `strike_punch_belly_steps`. Decisions: 163, 11.
 - No fall by rule after a second blow: two blows of 30 N*s into the chest 0.4 s apart are stood. The rule that fells is built and stays at 0. By: `reactions.second_blow_within_s` 0. Decisions: 124, 113.
@@ -126,7 +126,7 @@ before it.
 **Hands to the struck place**
 
 - After a blow the hand of the side the blow came from lays its palm on the struck place, on the body and not near it, for 2.5 s; the back of the head too, held in contact. By: `behaviour.palm_hold` 1, `behaviour.palm_hold_behind` 1, `behaviour.palm_hold_s` 2.5. Decisions: 170, 164, 133, 132, 131, 98.
-- A blow of 10 N*s or more on the head, below the knockdown, on a body that stays up brings the palm to the struck side 0.15 s after it; while it holds, a body that stands or flinches and holds no belly bends a little (twice the stoop pose). By: `behaviour.face_hold` 1, `behaviour.face_hold_from_ns` 10, `behaviour.face_hold_delay_s` 0.15, `behaviour.face_hold_stoop` 2, `face_hold_stoop_in_s` 0.35, `face_hold_stoop_out_s` 0.8. Decisions: 502, 501, 170, 98, 89.
+- A blow of 10 N*s or more on the head, below the knockdown, on a body that stays up brings the palm to the struck side 0.15 s after it; while it holds, a body that stands or flinches and holds no belly bends a little (twice the stoop pose). By: `behaviour.face_hold` 1, `behaviour.face_hold_from_ns` 10, `behaviour.face_hold_delay_s` 0.15, `behaviour.face_hold_stoop` 2, `face_hold_stoop_in_s` 0.35, `face_hold_stoop_out_s` 0.8, `face_hold_stoop_neck` 1 (the bend takes a palm held on the brow with the elbow up 1.8 cm off it, C41's 1 cm: open, decision 505). Decisions: 505, 502, 501, 170, 98, 89.
 - The elbows: forward when the hand is at the head, by the sides when the hands are at the belly or the groin (a hand on a struck chest has its elbow out before the chest, 372), out to the side and a little back for a palm on the back of the head, and so for a struck place of the head at the ear's height or over it (458). By: `behaviour.palm_elbow_out` 0.7, `behaviour.palm_elbow_fore` 2.0 (a place above the shoulder), `behaviour.palm_elbow_low_out` 1.0, `behaviour.palm_elbow_back` 0.7 (a place on the trunk), `behaviour.palm_behind_elbow_out` 1, `behaviour.palm_behind_elbow_up` 0.2, `behaviour.palm_behind_elbow_fore` -0.3, `behaviour.palm_head_high_cm` 0 (cm over the head's middle). Decisions: 458, 451, 445, 372, 170, 164, 134, 131, 98. (Question 4 below; answered by 451.)
 - A body doubled over by a blow into the belly or the groin that stays up holds the place with both palms, one above the other, the forearms across the trunk, until the doubling ends; the palms on the belly, 12 cm up the trunk from the struck point's height, not on the pelvis at the groin. By: `behaviour.belly_hold` 1, `behaviour.belly_hold_spread_cm` 6.8, `behaviour.belly_hold_blend_s` 0.5, `behaviour.belly_hold_up_cm` 12. Decisions: 477, 170, 160, 134, 98, 90.
 - A second blow into the belly takes the hand from the face and both go to the belly; the legs are left as they are, held by the sum of steps and the falls, not by each case. By: `palm_face_then_belly`, `palm_hit_head_stands`. Decisions: 170, 166, 135.
@@ -865,6 +865,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 
 **His remarks on films with no answering film**
 
+- The face hold's bend of decision 501 takes a palm held on the brow with the elbow up 1.8 cm off it, against C41's 1 cm (505): the bend as it is, without the neck's share, half of it, or none for that hold; and the evening's questions 3 to 5 of `Saved\Films\props_audit\index.html` (a box of 5 kg on the crown a flinch; the walls' bounce; the bat's roll).
+
 - A kick under the knee that throws the leg forward instead of bending the knee (116, "not quite"), the lean forward from the ankles
   after a step back (115, 152), the legs of the crooked pose against a wall (122, 153), the bound of one or two steps at 80 N*s into the
   chest and the pelvis and one step at 30 N*s on the head (127, 128, 150): each left "to the soft legs", which decisions 237 and 243 did
@@ -1015,7 +1017,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 504 rows (503 numbers; two rows carry the number 390): 304 in force, 148 revised, 14 turned back, 37 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 506 rows (505 numbers; two rows carry the number 390): 305 in force, 148 revised, 14 turned back, 37 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1523,6 +1525,8 @@ Of the register's 504 rows (503 numbers; two rows carry the number 390): 304 in 
 | 501 | 12-08 | reactions | in force | A thrown thing hurts: a thing at the head felt as a sharp blow by its speed (reactions.sharp_head_thing_ns), the face hold bends the trunk (behaviour.face_hold_stoop); on under the delegation of 8 December; the knockdown by a hand's speed only built at 0; kept by his yes (502) |
 | 502 | 12-08 | reactions | one-off | The owner keeps decision 501 as it is: the palm on the face and the trunk bent a little |
 | 503 | 12-08 | reactions | in force | A thing that meets the shoulder glancing stays a light blow (no sharp blow there); the audit of thrown things goes on two hours |
+| 504 | 12-08 | reactions | in force | A light thing (under 0.8 kg) fells neither the head nor a leg by its speed, only by its sum (reactions.fell_by_speed_min_kg); on under the delegation |
+| 505 | 12-08 | behaviour | open | The face hold's bend pulls a palm on the brow 1.8 cm off it (C41); behaviour.face_hold_stoop_neck built at 1; his choice |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

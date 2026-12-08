@@ -19543,3 +19543,35 @@ before); the knockdown's text gave the speed of anything at the head, now the on
 took the knockdown by speed from a bat held in the fist too (a held thing's gravity is on as a thrown one's; a held bat swung at the
 head no scenario has), so it is 0 in the files: the face throws meet the head under 8 m/s along their push and are the same at 0 and 1.
 The suite against `pain501`: 424 of 424, every hash the same; 78 unit tests.
+
+## The audit of thrown things, the second part: decisions 504 and 505 (8 December 2026, 20:20 to 20:45)
+
+Under the owner's «Еще часа 2!» (decision 503). **A light thing felled by the rules of speed.** Trial throws (`Saved\Sweeps\aud_a8`):
+the light box (0.5 kg) at the face at 9, 11 and 13 m/s met the head at its speed with 4.5, 5.3 and 6.2 N*s and the body was knocked down
+each time ("knocked down by a hit of 20.0 N*s on the head at 8.7 m/s": decision 501's sharp blow gives the flinch's sum the speed's rule
+of decision 240 asks for); at the shins from the side at 14 m/s it met the left calf with 7 N*s and swept the leg (decision 231's 5 m/s);
+at 8 and 11 m/s 3.5 and 4.9 N*s, a touch. The bat thrown at the shins missed them at every speed tried (met the right foot at 6.8 m/s with
+1.4 N*s); thrown at the face at 14 asked it left at 9.6 and met the head at 8.8 m/s against the bone, under 8 along its push, and stood.
+`reactions.fell_by_speed_min_kg` 0.8 (`Saved\Sweeps\aud_a9`): the box at the face stands and holds its face at 9, 11 and 13 m/s, the
+gap 2.8 cm as at 7; at the shins a flinch; decision 501's throws as they were. The suite at 0: 424 hashes of `pain501` and the two new
+scenarios fail as they should; at 0.8: 426 of 426, the 424 with their hashes. Baseline `light504`. Films:
+`Saved\Films\props_audit_504_face\pair.mp4`, `props_audit_504_shin\pair.mp4`.
+
+**The face hold's bend and C41 (decision 505).** The quick scorecard after 504 (`Saved\Natural\q504`) read C41 out: in
+`palm_hit_head_stands` the palm's least gap 1.84 cm, within 1 cm for 0 s (0.48 and 1.14 s before 501). The scenario's hash is the one of
+`pain501`: decision 501 did it, and the two scorecards of its report had both read the suite made before 501 was on in the files. A sweep
+of the bend on the eight face holds (`Saved\Sweeps\aud_a10` to `aud_a12`):
+
+| Bend (share of `poses.stoop`), neck | `palm_hit_head_stands` | `hit_head_30_stands` | jaw left, right, nape | box, bat at the face |
+| --- | --- | --- | --- | --- |
+| 0 | 0.48 | 0.00 | 0.00, 0.00, 0.00 | 2.81, 3.00 |
+| 1, with the neck | 1.20 | 5.46 | 0.04, 0.00, 0.00 | 2.76, 2.97 |
+| 2, with the neck (the files) | 1.84 | 1.11 | 0.00, 0.00, 0.07 | 2.75, 2.84 |
+| 2, without the neck | 1.50 | 0.17 | 0.00, 0.00, 0.00 | 2.87, 3.02 |
+| 1, without the neck | 1.04 | 0.22 | 0.00, 0.00, 0.00 | 2.84, 3.01 |
+| 0.5, without the neck | 0.75 | 0.01 | 0.00, 0.00, 0.00 | 2.83, 3.00 |
+
+(The palm's least gap, cm.) The jaw and the nape keep their palms; the brow's hold with the elbow up does not, the more the bend. The
+palm's servo at 6 a second for 3 and its press 1.5 cm for 1 change nothing (1.50 and 1.43 without the neck). A palm on the face after a
+thrown thing is 2.8 to 3.0 cm off at its least with or without the bend. `behaviour.face_hold_stoop_neck` is built (the share of the
+pose's neck the bend takes), 1 in the files; which way is put to the owner.

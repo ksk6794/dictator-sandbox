@@ -2155,7 +2155,18 @@ void USandboxBodyController::UpdatePoseTurns()
 	if (FaceHoldStoopShare > 0.0 && Tuning.Behaviour.FaceHoldStoop > 0.0)
 	{
 		TArray<FSandboxPoseTurn> In;
-		PoseRig.BuildTurns(Tuning.Poses.Stoop, Tuning.Behaviour.FaceHoldStoop * FMath::SmoothStep(0.0, 1.0, FaceHoldStoopShare), In);
+		// (Decision 505, behaviour.face_hold_stoop_neck: the neck by a share of its own.)
+		FSandboxPose Stoop = Tuning.Poses.Stoop;
+		for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
+		{
+			if (FCString::Strcmp(SandboxPoseJoints[Joint], TEXT("neck_01")) == 0)
+			{
+				Stoop.Joints[Joint].Swing1Deg *= Tuning.Behaviour.FaceHoldStoopNeck;
+				Stoop.Joints[Joint].Swing2Deg *= Tuning.Behaviour.FaceHoldStoopNeck;
+				Stoop.Joints[Joint].TwistDeg *= Tuning.Behaviour.FaceHoldStoopNeck;
+			}
+		}
+		PoseRig.BuildTurns(Stoop, Tuning.Behaviour.FaceHoldStoop * FMath::SmoothStep(0.0, 1.0, FaceHoldStoopShare), In);
 		for (const FSandboxPoseTurn& Each : In)
 		{
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
@@ -11661,6 +11672,8 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 	// does, a hand has no weight (its gravity is off) and a thing thrown from below comes up at more than this. How hard
 	// it pushes does not tell them apart: a fall onto a table is a hard push, and so is an uppercut.
 	const bool bHasWeight = bSimulated && OtherComponent->IsGravityEnabled();
+	// Decision 504 (reactions.fell_by_speed_min_kg): a light thing's speed fells nothing by itself.
+	const bool bLightThing = Tuning.Reactions.FellBySpeedMinKg > 0.0 && bHasWeight && OtherComponent->GetMass() < Tuning.Reactions.FellBySpeedMinKg;
 	const bool bThingSupports = bSimulated && Tuning.Reactions.ThingSupport > 0.5 && SizeNs > 0.0 && bHasWeight && ImpulseNs.Z >= 0.7 * SizeNs &&
 		OtherComponent->GetPhysicsLinearVelocityAtPoint(Hit.ImpactPoint, Hit.BoneName).Z <= Tuning.Reactions.ThingSupportMaxUpMps * 100.0;
 	if (!bSimulated || bThingSupports)
@@ -11741,7 +11754,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 						LegComesMps[Side] = 0.0;
 						LegComesStartS[Side] = ElapsedS;
 					}
-					LegComesMps[Side] = FMath::Max(LegComesMps[Side], Mps);
+					LegComesMps[Side] = FMath::Max(LegComesMps[Side], bLightThing ? 0.0 : Mps);
 					LegComesS[Side] = ElapsedS;
 					LegComesMaxMps[Side] = FMath::Max(LegComesMaxMps[Side], Mps);
 				}
@@ -11756,7 +11769,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					HeadComesMps = 0.0;
 					HeadComesStartS = ElapsedS;
 				}
-				HeadComesMps = FMath::Max(HeadComesMps, Mps);
+				HeadComesMps = FMath::Max(HeadComesMps, bLightThing ? 0.0 : Mps);
 				HeadComesS = ElapsedS;
 				// Decision 501 (reactions.sharp_head_thing_ns, knockdown_head_speed_hands_only): the same, kept apart for a thing with
 				// weight and for a hand (read only while either switch is on).

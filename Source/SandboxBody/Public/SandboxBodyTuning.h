@@ -1215,6 +1215,13 @@ struct FSandboxReactionTuning
 	double SharpHeadFromMps = 0.0;
 	double SharpHeadFullMps = 0.0;
 	/**
+	 * Decision 504: a thing with weight lighter than this (kg) fells neither the head (knockdown_head_from_mps) nor a loaded lower leg
+	 * (sweep_fell_from_mps) by how fast it came, only by its sum: those rules were made for a fist and a foot, with an arm or a leg
+	 * behind them, whose sum does not grow with their speed; a light free thing brings only its own momentum (a cardboard box of 0.5 kg
+	 * thrown at 9 m/s felled the body by the head's 8 m/s with 4.5 N*s, and at 14 m/s swept a leg with 5). 0: any thing, as before.
+	 */
+	double FellBySpeedMinKg = 0.0;
+	/**
 	 * Decision 501: 1: the knockdown by speed (knockdown_head_from_mps) is by a hand's speed only, and a thing with weight fells the
 	 * body by what it is felt as (knockdown_head_ns): the rule by speed was made because a fist's sum does not grow with its speed, and
 	 * a free thing's impulse does. 0: by any thing's speed, as before.
@@ -2031,6 +2038,12 @@ struct FSandboxBehaviourTuning
 	double FaceHoldStoop = 0.0;
 	double FaceHoldStoopInS = 0.0;
 	double FaceHoldStoopOutS = 0.0;
+	/**
+	 * Decision 505: how much of the stoop pose's neck the face hold's stoop takes, 0 to 1. With the whole neck (1, decision 501's) the
+	 * head bowed away from a palm laid on the brow with the elbow up and the palm stood 1.8 cm off it (C41's 1 cm); the trunk's bend
+	 * carries the head and the arm together.
+	 */
+	double FaceHoldStoopNeck = 0.0;
 	/**
 	 * R5 ("a look at who struck"): 1: a hit of look_from_ns or more in one contact on an upright body turns its head, after
 	 * look_delay_s, toward who struck: the player's head if one is told within look_viewer_cm, else the point look_reach_cm back along

@@ -345,6 +345,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.face_hold_stoop")), Tuning.Behaviour.FaceHoldStoop);
 		Visitor(FString(TEXT("behaviour.face_hold_stoop_in_s")), Tuning.Behaviour.FaceHoldStoopInS);
 		Visitor(FString(TEXT("behaviour.face_hold_stoop_out_s")), Tuning.Behaviour.FaceHoldStoopOutS);
+		Visitor(FString(TEXT("behaviour.face_hold_stoop_neck")), Tuning.Behaviour.FaceHoldStoopNeck);
 		Visitor(FString(TEXT("behaviour.look_at_blow")), Tuning.Behaviour.LookAtBlow);
 		Visitor(FString(TEXT("behaviour.look_from_ns")), Tuning.Behaviour.LookFromNs);
 		Visitor(FString(TEXT("behaviour.look_delay_s")), Tuning.Behaviour.LookDelayS);
@@ -838,6 +839,7 @@ namespace
 		Visitor(FString(TEXT("reactions.sharp_head_thing_ns")), Tuning.Reactions.SharpHeadThingNs);
 		Visitor(FString(TEXT("reactions.sharp_head_from_mps")), Tuning.Reactions.SharpHeadFromMps);
 		Visitor(FString(TEXT("reactions.sharp_head_full_mps")), Tuning.Reactions.SharpHeadFullMps);
+		Visitor(FString(TEXT("reactions.fell_by_speed_min_kg")), Tuning.Reactions.FellBySpeedMinKg);
 		Visitor(FString(TEXT("reactions.knockdown_head_speed_hands_only")), Tuning.Reactions.KnockdownHeadSpeedHandsOnly);
 		Visitor(FString(TEXT("reactions.head_steady_damping")), Tuning.Reactions.HeadSteadyDamping);
 		Visitor(FString(TEXT("reactions.head_steady_after_hit_s")), Tuning.Reactions.HeadSteadyAfterHitS);
@@ -1481,6 +1483,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.FaceHoldStoop, 4.0, TEXT("behaviour"), TEXT("face_hold_stoop"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldStoopInS, 5.0, TEXT("behaviour"), TEXT("face_hold_stoop_in_s"), OutError) ||
 		!CheckRange(Behaviour.FaceHoldStoopOutS, 5.0, TEXT("behaviour"), TEXT("face_hold_stoop_out_s"), OutError) ||
+		!CheckRange(Behaviour.FaceHoldStoopNeck, 1.0, TEXT("behaviour"), TEXT("face_hold_stoop_neck"), OutError) ||
 		!CheckRange(Behaviour.LookAtBlow, 1.0, TEXT("behaviour"), TEXT("look_at_blow"), OutError) ||
 		!CheckRange(Behaviour.LookFromNs, 1000.0, TEXT("behaviour"), TEXT("look_from_ns"), OutError) ||
 		!CheckRange(Behaviour.LookDelayS, 2.0, TEXT("behaviour"), TEXT("look_delay_s"), OutError) ||
@@ -2534,6 +2537,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Reactions.SharpHeadThingNs, 200.0, TEXT("reactions"), TEXT("sharp_head_thing_ns"), OutError) ||
 		!CheckRange(Reactions.SharpHeadFromMps, 50.0, TEXT("reactions"), TEXT("sharp_head_from_mps"), OutError) ||
 		!CheckRange(Reactions.SharpHeadFullMps, 50.0, TEXT("reactions"), TEXT("sharp_head_full_mps"), OutError) ||
+		!CheckRange(Reactions.FellBySpeedMinKg, 100.0, TEXT("reactions"), TEXT("fell_by_speed_min_kg"), OutError) ||
 		!CheckRange(Reactions.KnockdownHeadSpeedHandsOnly, 1.0, TEXT("reactions"), TEXT("knockdown_head_speed_hands_only"), OutError) ||
 		!CheckRange(Reactions.HeadSteadyDamping, 20.0, TEXT("reactions"), TEXT("head_steady_damping"), OutError) ||
 		!CheckRange(Reactions.HeadSteadyAfterHitS, 10.0, TEXT("reactions"), TEXT("head_steady_after_hit_s"), OutError) ||
