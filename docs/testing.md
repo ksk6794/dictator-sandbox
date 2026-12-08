@@ -18687,6 +18687,21 @@ goes rigid face down with the arms straight ahead (`struggle_one_grip_goes`, `ge
 while dragged on the back (`drag_lying_wrists_struggles`); the slow wide lunge of a swept leg before it sits (`legs_kick_knee_outside_swept`);
 the lifted body that does not take hold of the lifter's forearms (`grab_lift_two_hands`); a body that lies still after a drag ends.
 
+The first of them measured (8 December, 03:05 to 03:45): `grab_pull_standing`'s reel back is decision 434's held stop. The
+turned walk is 11 cm past the hand at 6.08 s, the left foot in the air is to be set down first (decision 274's finish), and the
+chain goes on into the recorded stop meanwhile, so the lead is dropped only at 6.62 s, at `balance.clip_lead_finish_max_s`' 0.6 s.
+In those 0.54 s the lead's carry pushes the body on along the walk's way with 1000 to 2300 N while the hand, standing still, is
+dragged 35 cm off its target and pulls back with up to 1070 N (`hands.csv`). As the lead is dropped the capture point is 0.8 cm
+inside the support, but the hold's sustained moment moves the point balance decides on 8 cm outside it, toward the hand: two steps
+back of 50 and 58 cm that land 57 and 60 cm from their targets (the body still going forward), then the hand opens at 7.1 s and the
+body, leaning back on it, reels back with the head tipped back. Tried, by `-Tune` (`Saved/Sweeps/heldstop`, `heldfinish`, the pair
+`Saved/Films/heldstop_pair`): the held stop off (`balance.pull_walk_turn_stop_past_cm` 0) stands the body upright at the release,
+but `pull_walk_turn_hold` walks 449 cm for its limit of 400, the overrun 434 was made for; 25 changes nothing, 40 a stagger; a
+shorter finish (0.3 or 0.2 s) misses its steps less but `pull_walk_turn_hold` drifts 423 to 458 cm. Nothing changed in the files.
+What it asks for is a rule, not a value: during a held stop's finish the lead's carry yields along the way to a hold that pulls
+back (the authority's rule for a hold, which a pull walk's own lead does not apply to the hand that drives it), so that the body
+is stopped by the arm and not pushed past it. Left for the owner as R4's next piece.
+
 ## A seventh fresh reader of films: commands, fear and covers (8 December 2026, 02:35 to 03:00, under decision 476)
 
 Twelve films of the body's own behaviours (`Saved/Films/rev7_*`, pictures 0.15 s apart, a camera that follows the body): the commands
