@@ -604,10 +604,10 @@ foreach ($throwName in @($suiteRan.Keys | Where-Object { $_ -like 'grab_throw_*'
     if ($swings.Count -eq 0) { continue }
     $swingX = Average @($swings | ForEach-Object { $_.x }); $swingY = Average @($swings | ForEach-Object { $_.y })
     $swingSeconds = Most @($swings | ForEach-Object { $_.s }); $release = Most @($swings | ForEach-Object { $_.release })
-    $from = @($throwSeries | Sort-Object { [Math]::Abs($_.t - ($release - $swingSeconds)) })[0]
-    $to = @($throwSeries | Sort-Object { [Math]::Abs($_.t - ($release + 0.5)) })[0]
-    if ($null -eq $from.com_x_cm -or $null -eq $to.com_x_cm) { continue }
-    $wayX = $to.com_x_cm - $from.com_x_cm; $wayY = $to.com_y_cm - $from.com_y_cm
+    $throwFrom = @($throwSeries | Sort-Object { [Math]::Abs($_.t - ($release - $swingSeconds)) })[0]
+    $throwTo = @($throwSeries | Sort-Object { [Math]::Abs($_.t - ($release + 0.5)) })[0]
+    if ($null -eq $throwFrom.com_x_cm -or $null -eq $throwTo.com_x_cm) { continue }
+    $wayX = $throwTo.com_x_cm - $throwFrom.com_x_cm; $wayY = $throwTo.com_y_cm - $throwFrom.com_y_cm
     $angle = [Math]::Abs([Math]::Atan2($swingX * $wayY - $swingY * $wayX, $swingX * $wayX + $swingY * $wayY) * 180 / [Math]::PI)
     $outcome = if ($throwRun.metrics.fell -eq $true) { 'fell' } elseif ([int]$throwRun.control.step_count -gt 0) { 'stepped' } else { 'stood' }
     $throws += [pscustomobject]@{ name = $throwName; speed = [Math]::Sqrt($swingX * $swingX + $swingY * $swingY) / $swingSeconds / 100; angle = $angle
