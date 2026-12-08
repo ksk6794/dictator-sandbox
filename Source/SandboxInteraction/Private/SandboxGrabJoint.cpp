@@ -20,7 +20,7 @@ namespace
 }
 
 bool FSandboxGrabJoint::Attach(FBodyInstance* InHand, const FVector& WorldPoint, UPrimitiveComponent* InComponent, FName InBone, UObject* DebugOwner,
-	double HoldNmPerRad, double HoldDampingS, double HoldMaxTorqueNm, const FVector* ThingPoint)
+	double HoldNmPerRad, double HoldDampingS, double HoldMaxTorqueNm, const FVector* ThingPoint, const FQuat* ThingInHand)
 {
 	Detach();
 	FBodyInstance* Other = InComponent ? InComponent->GetBodyInstance(InBone) : nullptr;
@@ -46,8 +46,10 @@ bool FSandboxGrabJoint::Attach(FBodyInstance* InHand, const FVector& WorldPoint,
 	if (bHeldInDirection)
 	{
 		// Held in its direction: the frame on the thing is turned so that the two frames agree as things are
-		// now, and a spring with a torque cap drives the turn between them to nothing.
-		const FQuat AsTaken = Other->GetUnrealWorldTransform().GetRotation().Inverse() * Hand->GetUnrealWorldTransform().GetRotation();
+		// now, and a spring with a torque cap drives the turn between them to nothing. With ThingInHand they
+		// agree once the thing is turned so in the hand (the hand's turn in the thing's frame is its inverse).
+		const FQuat AsTaken = ThingInHand ? ThingInHand->Inverse()
+			: Other->GetUnrealWorldTransform().GetRotation().Inverse() * Hand->GetUnrealWorldTransform().GetRotation();
 		Constraint->SetRefFrame(EConstraintFrame::Frame2, FTransform(AsTaken, OtherPoint));
 		Constraint->SetAngularDriveMode(EAngularDriveMode::SLERP);
 		Constraint->SetOrientationDriveSLERP(true);

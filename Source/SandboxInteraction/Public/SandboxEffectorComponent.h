@@ -285,6 +285,11 @@ private:
 	bool LoadHandRig(USkeletalMesh*& OutMesh, FString& OutError);
 	/** Lays the mesh on the hand's frame with its wrist at WristOnHand (HandMeshOnHand). */
 	void PlaceHandMesh(const FVector& WristOnHand);
+	/** True once LoadHandRig has built HandRig. */
+	bool bHandRigBuilt = false;
+	/** Where a handle lies in the fist, in the hand's frame (effectors.hand.grab_handle_grip): the point and the line, toward the thumb's
+	 * side; false without the hand's bones. */
+	bool GripOnHand(FVector& OutPoint, FVector& OutAxis) const;
 	/** The box of the hand posed at Share from open to a fist (the thumb in it or not), in its own frame with the wrist at the origin, grown
 	 * by mesh_fit_skin_cm. */
 	void HandBox(double Share, bool bWithThumb, FBox& OutBox) const;

@@ -18969,3 +18969,28 @@ the stand on three seeds 149 of 150 (143 at the first attempt), the grab's 93 pu
 N*m), the compliance table and the documents' check pass; the full scorecard 22 within and 13 outside, every row's verdict as in the
 full scorecard of 02:15 (`night_end3`). The quick scorecard's C19, C20 and C49 read otherwise only because it leaves out the stand of
 150 falls they are measured on.
+## A stick held in the fist: decision 483 (8 December 2026, 09:50 to 10:20, the owner's word)
+
+The owner, on the night's question В2: «Палка держится криво! Должен быть хват ладонью за палку!». A close film of the scenario's stick
+taken by its handle and lifted (`grip483_off`) showed why: the hold kept the turn the stick lay in when the hand closed
+(`FSandboxGrabJoint::Attach`, the frame "as taken"), and the stick, lying along the hand's fingers, came out of the front of the fist.
+The hand's own frame (`FSandboxHandRig`: x along the fingers, z toward the thumb, the palm toward -y on a right hand) gives the line a
+handle lies on in a fist: across the palm, from the little finger's knuckle toward the index's.
+
+Built behind `effectors.hand.grab_handle_grip`: the grip's point and line come from the visible hand's knuckles
+(`USandboxEffectorComponent::GripOnHand`), the joint's hand point is that point, and the thing's turn in the hand is the least turn
+that lays the handle's x on the line, its longer part out of the thumb's side (`ThingInHand` of `Attach`). At 0 every hash of
+`cover_482` (383 of 383). Four placements filmed from the back of the hand and from the palm (`Saved\Films\grip483_grid.jpg`):
+1.5 cm back and 3 out of the palm left the stick under the fingers' first joints; 3 back with 3, 2 or 2.5 out of the palm, and 4.5
+back with 2.5, closed the fingers round it alike, and 3 and 3, the farthest of them from the palm's skin, is what the files take. The run's log line gives the grip: the point (1.39, -3.41, -0.99) cm on the hand, the
+line (0.46, 0, 0.89), 27 degrees off square to the fingers.
+
+Switched on, only `prop_stick_blow_torso` and `prop_stick_strike_arm` move: their stick, held another way, missed (felt impulse and
+hit failed). Each is given, from the grab on, the hand's turn that keeps its stick's line, worked out from the logged turns and
+chosen among the turns about the stick that keep it as the one nearest a forearm reaching down toward the body: rotation_deg
+[-62.4, -179.9, -0.1]. With it both pass: the trunk at 7 m/s 70.6 N*s felt (28.8 before) and the body staggers back, its pelvis 44
+cm (2.3 before); the arm 37.2 N*s (18.0). The suite 383 of 383 against `cover_482`: 381 to the bit, those two changed. Baseline
+`grip_483`. Films: `Saved\Films\grip483_close\pair.mp4` (taken, lifted and turned close up), `grip483_blow_torso\pair.mp4` and
+`grip483_strike_arm\pair.mp4`, the old hold on the left. Not measured again yet: decision 474's swings and the night's question В2
+(the hold 20 times), both made with the old hold; the thumb stays along the handle (the fingers' wrap leaves a finger on the thing
+open).

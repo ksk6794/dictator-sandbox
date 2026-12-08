@@ -19,7 +19,9 @@ struct FConstraintInstance;
  * struck with. A limb of the character is held at a point only.
  *
  * With ThingPoint the thing is held at that point of the world (its handle) and not where the hand is: the
- * joint then draws the two points together, and the thing comes to the hand.
+ * joint then draws the two points together, and the thing comes to the hand. With ThingInHand (and a hold
+ * above 0) the spring turns it toward that turn in the hand's frame, not toward the way it lay when taken:
+ * a handle laid across the palm.
  */
 class SANDBOXINTERACTION_API FSandboxGrabJoint
 {
@@ -34,7 +36,8 @@ public:
 	 * False if there is no simulated body there.
 	 */
 	bool Attach(FBodyInstance* InHand, const FVector& WorldPoint, UPrimitiveComponent* InComponent, FName InBone, UObject* DebugOwner,
-		double HoldNmPerRad = 0.0, double HoldDampingS = 0.0, double HoldMaxTorqueNm = 0.0, const FVector* ThingPoint = nullptr);
+		double HoldNmPerRad = 0.0, double HoldDampingS = 0.0, double HoldMaxTorqueNm = 0.0, const FVector* ThingPoint = nullptr,
+		const FQuat* ThingInHand = nullptr);
 	void Detach();
 	/** New strength for a thing that is held in its direction (HoldNmPerRad above 0 at Attach); nothing for any other grab. */
 	void SetHold(double HoldNmPerRad, double HoldDampingS, double HoldMaxTorqueNm);

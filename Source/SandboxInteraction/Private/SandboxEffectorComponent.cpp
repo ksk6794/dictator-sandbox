@@ -302,7 +302,42 @@ bool USandboxEffectorComponent::LoadHandRig(USkeletalMesh*& OutMesh, FString& Ou
 	// along the fingers (4.5: the fingertips where the plate's front edge is) and moved mesh_palm_cm toward where the palm faces.
 	const FVector Wrist(-Tuning.MeshWristBackCm, bLeft ? Tuning.MeshPalmCm : -Tuning.MeshPalmCm, 0.0);
 	PlaceHandMesh(Wrist);
+	bHandRigBuilt = true;
 	return true;
+}
+
+bool USandboxEffectorComponent::GripOnHand(FVector& OutPoint, FVector& OutAxis) const
+{
+	if (!bHandRigBuilt)
+	{
+		return false;
+	}
+	// The knuckles of the four fingers in the mesh's space (a finger's curl turns its bones, not where its knuckle is). A handle in a
+	// fist lies along their row on the palm's side, a little toward the wrist, the curled fingers round it.
+	const double Shares[5] = { 0.0, 0.0, 0.0, 0.0, 0.0 };
+	TArray<FTransform> Local;
+	TArray<FTransform> Space;
+	HandRig.Pose(CurlsAt(Shares), Local);
+	HandRig.ToMeshSpace(Local, Space);
+	const FVector Index = Space[HandRig.JointBone(1, 0)].GetLocation();
+	const FVector Little = Space[HandRig.JointBone(4, 0)].GetLocation();
+	FVector Middle = FVector::ZeroVector;
+	for (int32 Finger = 1; Finger < 5; ++Finger)
+	{
+		Middle += Space[HandRig.JointBone(Finger, 0)].GetLocation() * 0.25;
+	}
+	const FVector Along = HandRig.GetHandFrame().GetRotation().GetAxisX();
+	const FVector Palm = HandRig.GetPalmNormal().GetSafeNormal();
+	const FVector InMesh = Middle - Along * Tuning.GrabGripBackCm + Palm * Tuning.GrabGripPalmCm;
+	// From the little finger's knuckle to the index's, kept in the palm's plane, turned toward the fingertips.
+	FVector Row = Index - Little;
+	Row = (Row - Palm * FVector::DotProduct(Row, Palm)).GetSafeNormal();
+	const FVector Forward = (Along - Palm * FVector::DotProduct(Along, Palm) - Row * FVector::DotProduct(Along, Row)).GetSafeNormal();
+	const double Tilt = FMath::DegreesToRadians(Tuning.GrabGripTiltDeg);
+	const FVector AxisInMesh = (Row * FMath::Cos(Tilt) + Forward * FMath::Sin(Tilt)).GetSafeNormal();
+	OutPoint = HandMeshOnHand.TransformPosition(InMesh);
+	OutAxis = HandMeshOnHand.TransformVectorNoScale(AxisInMesh).GetSafeNormal();
+	return !OutAxis.IsNearlyZero();
 }
 
 void USandboxEffectorComponent::PlaceHandMesh(const FVector& WristOnHand)
@@ -1084,8 +1119,9 @@ void USandboxEffectorComponent::UpdateGrab(float DeltaTime, bool bGripClosed)
 	// A thing may name a handle (a component of its actor with the tag "SandboxHandle"): taken within reach of
 	// it, the thing is held by the handle, and the joint draws the handle into the hand. The hand does not know
 	// what the thing is; it knows that it has a place to be held by.
-	const FVector HandPoint = GetHandTransform().GetLocation();
+	FVector HandPoint = GetHandTransform().GetLocation();
 	FVector HandlePoint = FVector::ZeroVector;
+	FVector HandleAxis = FVector::ZeroVector;
 	bool bByHandle = false;
 	if (bThing && Tuning.GrabHandleCm > 0.0 && Near->GetOwner())
 	{
@@ -1101,13 +1137,37 @@ void USandboxEffectorComponent::UpdateGrab(float DeltaTime, bool bGripClosed)
 				{
 					BestCm = AwayCm;
 					HandlePoint = Handle->GetComponentLocation();
+					HandleAxis = Handle->GetComponentQuat().GetAxisX();
 					bByHandle = true;
 				}
 			}
 		}
 	}
+	// effectors.hand.grab_handle_grip (decision 483): a handle is taken in the fist, across the palm, and not as the thing lay; the
+	// thing's longer part (the way from the handle to its centre of mass) out of the thumb's side. Turned the least way from as it lies.
+	FQuat ThingInHand = FQuat::Identity;
+	bool bInFist = false;
+	FVector GripPoint;
+	FVector GripAxis;
+	const FBodyInstance* NearBody = Near->GetBodyInstance(NearBone);
+	if (bByHandle && Tuning.GrabHandleGrip > 0.5 && NearBody && GripOnHand(GripPoint, GripAxis))
+	{
+		const FTransform Hand = GetHandTransform();
+		const FVector AxisWorld = Hand.TransformVectorNoScale(GripAxis);
+		const double ToMiddle = FVector::DotProduct(NearBody->GetCOMPosition() - HandlePoint, HandleAxis);
+		const double Sign = FMath::Abs(ToMiddle) > 1.0 ? FMath::Sign(ToMiddle) : (FVector::DotProduct(HandleAxis, AxisWorld) >= 0.0 ? 1.0 : -1.0);
+		const FQuat Turn = FQuat::FindBetweenNormals(HandleAxis * Sign, AxisWorld);
+		ThingInHand = Hand.GetRotation().Inverse() * (Turn * NearBody->GetUnrealWorldTransform().GetRotation());
+		HandPoint = Hand.TransformPositionNoScale(GripPoint);
+		bInFist = true;
+		const FQuat AsLay = Hand.GetRotation().Inverse() * NearBody->GetUnrealWorldTransform().GetRotation();
+		UE_LOG(LogSandbox, Display, TEXT("Effector %s: a handle taken in the fist at %s on the hand, along %s; the thing turned in the hand from %s to %s (x, y, z, w)"),
+			*Id.ToString(), *GripPoint.ToCompactString(), *GripAxis.ToCompactString(), *FVector4(AsLay.X, AsLay.Y, AsLay.Z, AsLay.W).ToString(),
+			*FVector4(ThingInHand.X, ThingInHand.Y, ThingInHand.Z, ThingInHand.W).ToString());
+	}
 	if (Grab.Attach(ActiveBody(), HandPoint, Near, NearBone, this,
-		bThing ? Tuning.GrabHoldNmPerRad : 0.0, Tuning.GrabHoldDampingS, Tuning.GrabHoldMaxTorqueNm, bByHandle ? &HandlePoint : nullptr))
+		bThing ? Tuning.GrabHoldNmPerRad : 0.0, Tuning.GrabHoldDampingS, Tuning.GrabHoldMaxTorqueNm, bByHandle ? &HandlePoint : nullptr,
+		bInFist ? &ThingInHand : nullptr))
 	{
 		Stats.HandleGrabs += bByHandle ? 1 : 0;
 		// While the handle is drawn in, the two held points are apart by design: that is not the joint giving way.

@@ -332,7 +332,7 @@ A scenario on a map whose room spec gives a piece of furniture `mass_kg` (`Specs
 name, unless it lists a prop of that name itself; such props count in every prop expectation and in the hashes.
 A scenario may put things with mass into its world: `"props": [ { "name": "box", "size_cm": [40, 40, 45],
 "mass_kg": 5, "location_cm": [150, 60, 22.5], "rotation_deg": [0, 0, 0] } ]`. A prop may add `"handle_cm": [40, 0, 0]`,
-a point of it from its middle that a hand takes it by when it closes near it (`effectors.hand.grab_handle_cm`;
+a point of it from its middle that a hand takes it by when it closes near it, the thing's x laid across the palm (`effectors.hand.grab_handle_cm`, `effectors.hand.grab_handle_grip`;
 a hand's `handle_grabs`, the expectation `effector_handle_grabs`). In place of `size_cm` it may list `"boxes": [ { "center_cm": [0, 0, 73],
 "size_cm": [120, 70, 4] }, ... ]`: the thing is these boxes as one body (a table: its top and four legs), and `location_cm` is then its own origin, from which the boxes' middles are measured. Each is a box that is
 simulated from the first step (`location_cm` is its middle; put it on the floor, not in it), collides with the

@@ -91,6 +91,16 @@ struct FSandboxEffectorTuning
 	/** For how long after that the two held points may be apart without it counting as the joint's stretch, s: the handle is being drawn in. */
 	double GrabDrawS = 0.0;
 	/**
+	 * Above 0.5 a handle is taken in the fist (decision 483): its line, the handle's x, laid across the palm from the little finger's side
+	 * to the index's, through the middle of the four knuckles moved GrabGripBackCm toward the wrist and GrabGripPalmCm out of the palm,
+	 * turned GrabGripTiltDeg toward the fingertips, the thing's longer part out of the thumb's side. 0: held as it lay when taken.
+	 * Needs the visible hand's bones (effectors.hand.mesh).
+	 */
+	double GrabHandleGrip = 0.0;
+	double GrabGripBackCm = 0.0;
+	double GrabGripPalmCm = 0.0;
+	double GrabGripTiltDeg = 0.0;
+	/**
 	 * A blow. A hand that meets something while it moves faster than StrikeSpeedMps has, for StrikeS, a higher
 	 * force cap and a stiffer spring: the arm's push behind the fist. How much higher grows with the speed, up
 	 * to StrikeForceN and StrikeStiffnessNPerM at StrikeFullSpeedMps. Pushing, holding and dragging keep the cap

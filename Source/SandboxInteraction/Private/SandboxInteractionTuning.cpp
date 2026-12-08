@@ -55,6 +55,10 @@ namespace
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_hold_max_torque_nm"), Kind), Values.GrabHoldMaxTorqueNm);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_handle_cm"), Kind), Values.GrabHandleCm);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_draw_s"), Kind), Values.GrabDrawS);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_handle_grip"), Kind), Values.GrabHandleGrip);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_back_cm"), Kind), Values.GrabGripBackCm);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_palm_cm"), Kind), Values.GrabGripPalmCm);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_tilt_deg"), Kind), Values.GrabGripTiltDeg);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_force_n"), Kind), Values.StrikeForceN);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_stiffness_n_per_m"), Kind), Values.StrikeStiffnessNPerM);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_through_cm"), Kind), Values.StrikeThroughCm);
@@ -252,6 +256,10 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("effectors.hand.grab_hold_max_torque_nm"), Hand.GrabHoldMaxTorqueNm, 0.0, 5000.0, true, OutError) ||
 		!CheckRange(TEXT("effectors.hand.grab_handle_cm"), Hand.GrabHandleCm, 0.0, 100.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.grab_draw_s"), Hand.GrabDrawS, 0.0, 5.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_handle_grip"), Hand.GrabHandleGrip, 0.0, 1.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_back_cm"), Hand.GrabGripBackCm, -10.0, 10.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_palm_cm"), Hand.GrabGripPalmCm, -10.0, 10.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_tilt_deg"), Hand.GrabGripTiltDeg, -60.0, 60.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_force_n"), Hand.StrikeForceN, 0.0, 10000.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_stiffness_n_per_m"), Hand.StrikeStiffnessNPerM, 0.0, 100000.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_through_cm"), Hand.StrikeThroughCm, 0.0, 100.0, false, OutError) ||
