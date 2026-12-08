@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 481; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 482; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -336,6 +336,7 @@ before it.
 - A lying body that is struck takes hold of the struck place with its palms over the cover's pose: both palms on a struck belly or groin, a hand that touches a struck thigh, held by contact and not near it at a distance; a struck leg's place, which has no point of the blow, is on its front at the middle of its length, not at its knee end. By: `behaviour.cover_palms` 1, `behaviour.cover_leg_across` 1. Decisions: 470, 170, 142, 138, 98.
 - The palms let go before the cover does, so that the arms are back in the cover's pose as it fades. By: `behaviour.palm_turn_out_s` 0.15, `behaviour.palm_release_s` 0.6. Decisions: 165.
 - A body on its back with no cover under way takes a palm let go from above its chest down onto its trunk first, over 0.5 s, and lets it go from there; let go where it was, the arm went to its pose by its joints and the hands rose into the air. By: `behaviour.palm_lower_lying` 1, `behaviour.palm_lower_s` 0.5, `behaviour.palm_lower_out_cm` 12, `behaviour.palm_lower_side_cm` 10. Decisions: 478.
+- A body face down that covers itself, lying or giving up a get-up afraid, keeps half of the cover's leg bend: it stays on its front and draws its knees part way; the whole curl put it onto its knees and flung it onto its side. By: `behaviour.cover_prone_legs` 0.5. Decisions: 482.
 - A cover held 2 s without a hit tires: the muscles of its legs, trunk and neck go down to 0.15 of their strength over 1.5 s, the arms keep the cover, and a hit that starts a cover brings the strength back. By: `life.cover_tire` 1, `life.cover_tire_after_s` 2.0, `life.cover_tire_in_s` 1.5, `life.cover_tire_share` 0.85. Decisions: 369, 346.
 - The give of a lying body's struck part is built and stays at 0. By: `reactions.lying_flinch` 0. Decisions: 142.
 - A cover that peeks at the player (on by his yes, 455): a body that stays down afraid under the head's cover turns its head to the player near it for 1.2 s every 2.5 to 5 s, its look let past the gaze's bounds and the cover's bow of the neck given up (on its back the face turns to him; sitting against the chair the head lifts toward him). By: `life.cover_peek` 1, `life.cover_peek_yaw_deg` 70, `life.cover_peek_pitch_deg` 50. Decisions: 455, 435, 437, 346.
@@ -1001,7 +1002,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 482 rows (481 numbers; two rows carry the number 390): 289 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 483 rows (482 numbers; two rows carry the number 390): 290 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1487,6 +1488,7 @@ Of the register's 482 rows (481 numbers; two rows carry the number 390): 289 in 
 | 479 | 12-08 | fall | in force | No fall's sign from a step about to land (fall.sign_step_support_s 0.05), on under the delegation; for his look |
 | 480 | 12-08 | R4 | in force | A throw's early release of the pull walk: its drop and step built at 0, not offered (a slow throw fells the body) |
 | 481 | 12-08 | R4 | in force | The lead yields to the hand the body has walked past (balance.pull_walk_held_yield 1), on under the delegation; for his look |
+| 482 | 12-08 | behaviour | in force | A body face down that covers itself keeps its legs half down (behaviour.cover_prone_legs 0.5), on under the delegation; for his look |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

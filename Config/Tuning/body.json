@@ -206,6 +206,7 @@
     "palm_head_elbow_fore": 1,
     "palm_turn_out_s": 0.15,
     "palm_lower_lying": 1,
+    "cover_prone_legs": 0.5,
     "palm_lower_s": 0.5,
     "palm_lower_out_cm": 12,
     "palm_lower_side_cm": 10,

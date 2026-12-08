@@ -604,6 +604,8 @@ void USandboxBodyController::ApplyPose()
 	FSandboxPose Mirror;
 	// Decision 449 (life.prone_legs): the fall's pose with its legs let down; here, so that it outlives the branch that points Pose at it.
 	FSandboxPose Lowered;
+	// behaviour.cover_prone_legs: the cover with its legs let go, for a body face down; here for the same reason.
+	FSandboxPose ProneCover;
 	const FSandboxPose* Pose = &Tuning.Poses.Stance;
 	if (bDown)
 	{
@@ -670,6 +672,23 @@ void USandboxBodyController::ApplyPose()
 		{
 			Pose = ProtectPosePlace == ECoverPlace::Trunk ? &Tuning.Poses.ProtectTrunk : ProtectPosePlace == ECoverPlace::Groin ? &Tuning.Poses.ProtectGroin :
 				ProtectPosePlace == ECoverPlace::Leg ? &Tuning.Poses.ProtectLeg : &Tuning.Poses.ProtectHead;
+			// behaviour.cover_prone_legs: on its front, the curl's legs would kneel the body up and tip it over; they give up that share.
+			// Fixed: on its front as life.prone_turn reads it, the trunk's front within about 37 degrees of straight down. The legs are
+			// the last six joints of a pose (SandboxPoseJoints: thigh, calf, foot, left then right).
+			constexpr double ProneZ = -0.6;
+			constexpr int32 FirstLegJoint = SandboxPoseJointCount - 6;
+			if (Tuning.Behaviour.CoverProneLegs > 0.0 && TrunkForward().Z <= ProneZ)
+			{
+				ProneCover = *Pose;
+				const double Kept = 1.0 - FMath::Clamp(Tuning.Behaviour.CoverProneLegs, 0.0, 1.0);
+				for (int32 Joint = FirstLegJoint; Joint < SandboxPoseJointCount; ++Joint)
+				{
+					ProneCover.Joints[Joint].Swing1Deg *= Kept;
+					ProneCover.Joints[Joint].Swing2Deg *= Kept;
+					ProneCover.Joints[Joint].TwistDeg *= Kept;
+				}
+				Pose = &ProneCover;
+			}
 		}
 	}
 	// R2, step 9 (getup.roll): a body that rolls before its clip holds the roll's pose, written for its left side down, mirrored for

@@ -18828,3 +18828,23 @@ the cover of a body face down folds it so, the switch does not. The suite at 25 
 presses, lowerings, struggles) and fails `command_give_hand_rising`: lying earlier, the body offers its hand where the scenario's hand
 does not come (57 cm off). A part of the cause only, with a reach that wide: left at 0 and not offered. What is left to look at is
 the cover's pose for a body face down, which raises the hips.
+
+### The cover's legs for a body face down: decision 482 (8 December 2026, 04:50 to 05:05, under decision 476)
+
+`behaviour.cover_prone_legs` (built at 0, then 0.5 in the files): a body whose trunk faces the floor (its front within about 37
+degrees of straight down, as `life.prone_turn` reads it) gives up that share of the cover's leg angles. At 1, on three seeds with a
+viewer near (`Saved/Matrix/getup_seeds/near_prone1`): the pelvis down at 0.88, 0.48 and 0.70 m/s at most, 149 of 150 standing; the
+suite 381 of 383 (`grab_throw_rising` and `protect_hit_rising_head` fail); on film (`Saved/Films/prone_03`) the body lies flat with its
+legs straight, and a reader not told which half was which chose today's: the curl on the side reads as fear, the flat body as
+frozen, though the reader also named today's half turn in 0.25 s unnatural. At 0.5 (`near_prone05`): 0.79, 0.53 and 0.70 m/s, the
+head 0.67, 0.80 and 1.19, 149 of 150; on film (`Saved/Films/prone05_03`) the body stays on its front, tucks its head, brings its
+hands to its face and draws its knees part way, slowly; a second reader, not told, chose it ("slow and small, he never shows his
+back to the threat"; today's "a body flung by a force, not a man turning himself"; of the new half, mild: the head held up off the
+floor 6.9 to 7.5 s, the hips high and still 7.9 to 8.5 s). The suite at 0.5 (`Saved/Suites/prone05`) 383 of 383, the 13 that move
+(`breath_front_hit`, `getup_hit_strong`, `getup_phase_crouch_hit`, `getup_phase_rise_hit`, `grab_throw_rising`,
+`protect_hit_rising_head`, `protect_hit_rising_trunk`, `protect_near_rising_knees`, `protect_near_rising_rise`,
+`protect_near_rising_sit`, `protect_phase_lowering_hit`, `protect_phase_lowering_hold`, `protect_phase_lowering_push`) each a
+cover of a body on its front or rising from it; the check set at 0.5 (`Saved/Checks/prone05_checks`): the push matrix, the
+knockdowns 8 of 8, the stand 50 of 50, the stand on three seeds 149 of 150 (143 at the first attempt), the grab's 93 pulls, the sweep
+table and the compliance table pass, and the scorecard `-Quick` as before but for C33, which read the files' stand. On by decision
+482; baseline `prone_482`.
