@@ -18446,6 +18446,12 @@ hashes move with the files' values, and no other scenario's. The whole suite wit
 two the same but for one frame of lag. As on `ft_gather`, the change the measure sees is one the eye does not, so the switch stays at
 0 and is put to the owner as one value (the page's question 7).
 
+What C25 would have left with the switch at 1 (`Saved/Suites/ft_retimed` beside `prone_482`, counted at 05:36): over 200 N*m 34
+scenarios for 139, over 250 12 for 120, over 300 2 for 12. Of the 34, 31 are in the legs (calf 24, thigh 6, foot 2; one forearm, one
+spine_04), mostly 3 to 5 s into standing scenarios, a step's landing after a blow or a push: the largest `life_regroup_soon`'s calf
+(386 N*m, the quick swing's descent, left on 8 December), `fall_wall_side_braces` 312, `struggle_one_grip_goes`' thigh 298 at 9.06
+s, `run_push_back` 295. The next piece of C25 after the roll's end would be the landing of a step.
+
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
 A fresh reader was given twelve sheets of the night's interactions (`Saved\Films\rev_*`: a blow of 200 N*s, pushes of 80 N*s into the
