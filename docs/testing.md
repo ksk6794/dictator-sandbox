@@ -18848,3 +18848,10 @@ cover of a body on its front or rising from it; the check set at 0.5 (`Saved/Che
 knockdowns 8 of 8, the stand 50 of 50, the stand on three seeds 149 of 150 (143 at the first attempt), the grab's 93 pulls, the sweep
 table and the compliance table pass, and the scorecard `-Quick` as before but for C33, which read the files' stand. On by decision
 482; baseline `prone_482`.
+
+A fresh reader of the two switches' code (05:15) found no defect at 0 and one gap at 0.5: the prone test had no hysteresis,
+while what runs the pose again for a body that lies is `life.prone_legs`'s change, which keeps the body on its front to -0.45; a body
+lying at -0.5 when its cover began kept the whole curl and nothing chose again. The test now reads -0.45 while the prone legs are let
+down, -0.6 otherwise. The suite keeps `prone_482`'s hashes, all 383, and the stand with a viewer near on three seeds all 150 of
+`near_482`'s: no run meets that edge. Of `getup.give_up_lie_cm`, at 0, the reader adds what it would skip if ever set: the fall's way
+is not chosen again (a body given up after a roll lies in the old fall's pose) and the muscles' ease into the fall is left out.

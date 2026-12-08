@@ -673,9 +673,11 @@ void USandboxBodyController::ApplyPose()
 			Pose = ProtectPosePlace == ECoverPlace::Trunk ? &Tuning.Poses.ProtectTrunk : ProtectPosePlace == ECoverPlace::Groin ? &Tuning.Poses.ProtectGroin :
 				ProtectPosePlace == ECoverPlace::Leg ? &Tuning.Poses.ProtectLeg : &Tuning.Poses.ProtectHead;
 			// behaviour.cover_prone_legs: on its front, the curl's legs would kneel the body up and tip it over; they give up that share.
-			// Fixed: on its front as life.prone_turn reads it, the trunk's front within about 37 degrees of straight down. The legs are
-			// the last six joints of a pose (SandboxPoseJoints: thigh, calf, foot, left then right).
-			constexpr double ProneZ = -0.6;
+			// Fixed: on its front as life.prone_legs reads it, the trunk's front within about 37 degrees of straight down, and kept to about
+			// 27 degrees further while the prone legs are let down: their change is what runs this again, so the two must agree (the review:
+			// a body at -0.5 kept the whole curl and nothing chose again). The legs are the last six joints of a pose (SandboxPoseJoints:
+			// thigh, calf, foot, left then right).
+			const double ProneZ = bProneLegsDown ? -0.45 : -0.6;
 			constexpr int32 FirstLegJoint = SandboxPoseJointCount - 6;
 			if (Tuning.Behaviour.CoverProneLegs > 0.0 && TrunkForward().Z <= ProneZ)
 			{
