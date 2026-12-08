@@ -3092,6 +3092,10 @@ private:
 	TArray<FVector2D> LandedSole;
 	int32 LandedSoleSide = -1;
 	double LandedSoleUntilS = -1.0;
+	/** When the last step set its foot down, and whether it touched the floor (a swing that ran out of time did not): the fall's sign
+	 * reads the landed sole for fall.sign_step_support_s after a touch (decision 479). */
+	double LandedSoleAtS = -1.0;
+	bool bLandedSoleTouched = false;
 	TArray<FSandboxStepRecord> StepLog;
 	/** Steps made in the current stagger. */
 	int32 StaggerSteps = 0;

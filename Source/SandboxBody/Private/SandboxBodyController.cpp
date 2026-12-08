@@ -11427,6 +11427,8 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		}
 		LandedSoleSide = Swing.Side;
 		LandedSoleUntilS = ElapsedS + Limits.StepSettleS;
+		LandedSoleAtS = ElapsedS;
+		bLandedSoleTouched = bTouched;
 		PlaceFoot(Other, EPlacement::Planted, FVector(OtherAt.X, OtherAt.Y, FlatFootPoint(Other).Z), Planted, Limits.AnchorFollowS, nullptr, true);
 		for (int32 Each = 0; Each < 2; ++Each)
 		{
@@ -12755,13 +12757,32 @@ bool USandboxBodyController::IsFallReady() const
 
 double USandboxBodyController::FallSignMarginCm() const
 {
-	if (Tuning.FallAim.SignStepSupportS <= 0.0 || !Swing.bActive || Swing.TargetSole.Num() == 0 || !Balance.IsSupported() ||
-		Swing.DurationS - Swing.ElapsedS > Tuning.FallAim.SignStepSupportS)
+	// Within fall.sign_step_support_s before a step's planned landing (not after it: a swing past its time has not landed, and may never),
+	// or after a landing that touched the floor while that foot's sole does not yet bear the support's share (decision 479, after a fresh
+	// reader of the code: the sign needs only 0.03 s, and a foot just down counts in the support from 20 N).
+	const double WindowS = Tuning.FallAim.SignStepSupportS;
+	if (WindowS <= 0.0 || !Balance.IsSupported())
+	{
+		return Balance.CaptureMarginCm;
+	}
+	const TArray<FVector2D>* Sole = nullptr;
+	if (Swing.bActive)
+	{
+		if (Swing.TargetSole.Num() > 0 && Swing.ElapsedS <= Swing.DurationS && Swing.DurationS - Swing.ElapsedS <= WindowS)
+		{
+			Sole = &Swing.TargetSole;
+		}
+	}
+	else if (bLandedSoleTouched && LandedSoleAtS >= 0.0 && ElapsedS - LandedSoleAtS <= WindowS && LandedSole.Num() > 0)
+	{
+		Sole = &LandedSole;
+	}
+	if (Sole == nullptr)
 	{
 		return Balance.CaptureMarginCm;
 	}
 	TArray<FVector2D> ToCome = Balance.SupportPolygon;
-	ToCome.Append(Swing.TargetSole);
+	ToCome.Append(*Sole);
 	TArray<FVector2D> Hull;
 	FSandboxBodyProbe::ConvexHull2D(ToCome, Hull);
 	return Hull.Num() > 2 ? FMath::Max(Balance.CaptureMarginCm, FSandboxBodyProbe::MarginInsidePolygon(Hull, Balance.CapturePoint)) : Balance.CaptureMarginCm;
@@ -12790,7 +12811,7 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 			FallSignS = ElapsedS;
 			++FallSignView.Signs;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: a sign of a fall at %.3f s: the capture point %.1f cm outside the support for %.2f s"),
-				ElapsedS, -Balance.CaptureMarginCm, FallSignHeldS);
+				ElapsedS, -FallSignMarginCm(), FallSignHeldS);
 		}
 	}
 	else

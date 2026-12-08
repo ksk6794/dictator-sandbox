@@ -18583,3 +18583,9 @@ and decision 200's catch are read against the hull of the stance sole and the la
 
 Films of two halves `Saved\Films\sign_push80` (the head stays level, an arm out to the side for balance) and `sign_legs_wall` (the
 head thrown back and both arms flung: gone). Baseline `sign_479`.
+
+A fresh reader of the code (8 December): the window ran on past the planned landing until the swing gave up at twice its time, and
+just after a touch the foot was not yet in the support (20 N) while the sign needs 0.03 s. Both put right: the window closes at the
+planned landing, and the landed sole counts for 0.05 s after a landing that touched. The suite 383 of 383 with the hashes of `sign_479`
+(saved again as `sign_479b`); the push matrix's counts, the knockdowns, the stand on three seeds (149 of 150), the grab pulls, the sweep
+table and the scorecard's verdicts as before (`Saved\Checks\sign479b`).
