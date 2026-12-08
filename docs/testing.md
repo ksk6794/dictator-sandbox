@@ -18441,7 +18441,10 @@ to 7.6 s (at 7.1 s the body with the switch was 51 cm up, under the refusal's he
 at 6.15 s it came down at 1.78, at 6.25 s at 1.38 and 1.42). All five pass in both states (`Saved/Sweeps/ft5c`); each still asks
 what it asked: the command refused while rising, the attempt given up for the drag, the cover's times and the head's speed. Their
 hashes move with the files' values, and no other scenario's. The whole suite with the switch at 1 (`Saved/Suites/ft_retimed`):
-383 of 383 pass, the largest jump 385.9 N*m in `life_regroup_soon`, a step's landing and not a roll's end. The switch stays at 0.
+383 of 383 pass, the largest jump 385.9 N*m in `life_regroup_soon`, a step's landing and not a roll's end. A fresh reader, not told which half had the switch, read `getup_wait_bounded`'s roll end
+(`Saved/Films/ftr_getup_wait_bounded`, 9.9 to 11.1 s, every 0.033 s): no jolt of the trunk, shoulders or hips in either half, the
+two the same but for one frame of lag. As on `ft_gather`, the change the measure sees is one the eye does not, so the switch stays at
+0 and is put to the owner as one value (the page's question 7).
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
