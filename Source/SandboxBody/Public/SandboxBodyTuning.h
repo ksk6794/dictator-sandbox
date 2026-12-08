@@ -1215,6 +1215,15 @@ struct FSandboxReactionTuning
 	double SharpHeadFromMps = 0.0;
 	double SharpHeadFullMps = 0.0;
 	/**
+	 * Decision 507: a thing with weight that comes at a leg (a thigh, a lower leg, a foot) fast is felt by the reactions as a hit of at
+	 * least this (N*s), graded by its speed from SharpLegFromMps to SharpLegFullMps, as the head's of decision 501; what the body is
+	 * pushed by stays what the contact gave (a bat thrown at the shins met them at 6 to 8 m/s with 0.6 to 2.9 N*s: under a flinch's 5,
+	 * so the body did not notice it). 0: off.
+	 */
+	double SharpLegThingNs = 0.0;
+	double SharpLegFromMps = 0.0;
+	double SharpLegFullMps = 0.0;
+	/**
 	 * Decision 504: a thing with weight lighter than this (kg) fells neither the head (knockdown_head_from_mps) nor a loaded lower leg
 	 * (sweep_fell_from_mps) by how fast it came, only by its sum: those rules were made for a fist and a foot, with an arm or a leg
 	 * behind them, whose sum does not grow with their speed; a light free thing brings only its own momentum (a cardboard box of 0.5 kg

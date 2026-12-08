@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 506; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 507; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -89,7 +89,7 @@ before it.
 
 - A contact is a hit by the share of it brought by a thing coming at the body, a thing as a hand: none at 0.5 m/s, all of it at 1.0 m/s; a body that runs into a nearly still hand feels a push or a press. By: `reactions.hit_by_speed` 1, `reactions.hit_none_mps` 0.5, `reactions.hit_full_mps` 1.0, `reactions.hit_seen_margin_cm` 30. Decisions: 206, 205, 199.
 - A blow is judged by the body's own sum of the hit. Into the groin and the solar plexus it is moderate from 40 N*s and strong from 100. By: `reactions.double_over_ns` 40, `behaviour.belly_curl_from_ns` 100. Decisions: 91, 43.
-- On the face a blow is moderate from 10 N*s and knocks the body down from 35 N*s by its sum, or when it reaches the head at 8 m/s or faster with at least a flinch's sum; by a hand's speed only is built and stays at 0 (a held bat would lose it). By: `behaviour.face_hold_from_ns` 10, `reactions.knockdown_head_ns` 35, `reactions.knockdown_head_from_mps` 8, `reactions.knockdown_head_speed_hands_only` 0; a thing lighter than 0.8 kg (a cardboard box) fells neither the head nor a leg by its speed, only by its sum, `reactions.fell_by_speed_min_kg` 0.8, unless it brings more than 1.5 times its own momentum (a hand behind it: a box held in the fist and driven into the face fells as a fist), `reactions.fell_by_speed_driven_share` 1.5. Decisions: 506, 504, 501, 240, 239, 89, 43.
+- On the face a blow is moderate from 10 N*s and knocks the body down from 35 N*s by its sum, or when it reaches the head at 8 m/s or faster with at least a flinch's sum; by a hand's speed only is built and stays at 0 (a held bat would lose it). By: `behaviour.face_hold_from_ns` 10, `reactions.knockdown_head_ns` 35, `reactions.knockdown_head_from_mps` 8, `reactions.knockdown_head_speed_hands_only` 0; a thing lighter than 0.8 kg (a cardboard box) fells neither the head nor a leg by its speed, only by its sum, `reactions.fell_by_speed_min_kg` 0.8, unless it brings more than 1.5 times its own momentum (a hand behind it: a box held in the fist and driven into the face fells as a fist), `reactions.fell_by_speed_driven_share` 1.5. A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s by 8 m/s (a flinch and a look toward the thrower, not a hurt leg), `reactions.sharp_leg_thing_ns` 10, `sharp_leg_from_mps` 4, `sharp_leg_full_mps` 8. Decisions: 507, 506, 504, 501, 240, 239, 89, 43.
 - A thrown thing hurts: a thing with weight that comes at the head fast is felt as at least 20 N*s, graded from 3 m/s to 7 (a light box or a bat gives the head 3 or 4 N*s of impulse); a thing at the trunk from 5 m/s as at least 45 N*s, graded to 9 m/s, as any thing. Only the sum the reactions read; the physics as it is; a thing that meets a collarbone or an upper arm glancing stays a light blow. By: `reactions.sharp_head_thing_ns` 20, `reactions.sharp_head_from_mps` 3, `reactions.sharp_head_full_mps` 7, `reactions.sharp_from_mps` 5, `reactions.sharp_full_mps` 9, `reactions.sharp_ns` 45; `prop_throw_box_face`, `prop_throw_bat_face_fast`. Decisions: 503, 502, 501, 475.
 - A fall is not called by a doubled-over pose alone: the pelvis's tilt allowed before a fall is the stance's threshold plus a fifth of the forward bend the pose asks for. By: `thresholds.fall_tilt_deg` 30, `thresholds.fall_tilt_by_pose` 0.2; `strike_punch_belly_steps`. Decisions: 163, 11.
 - No fall by rule after a second blow: two blows of 30 N*s into the chest 0.4 s apart are stood. The rule that fells is built and stays at 0. By: `reactions.second_blow_within_s` 0. Decisions: 124, 113.
@@ -1017,7 +1017,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 507 rows (506 numbers; two rows carry the number 390): 306 in force, 148 revised, 14 turned back, 37 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 508 rows (507 numbers; two rows carry the number 390): 307 in force, 148 revised, 14 turned back, 37 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1526,6 +1526,7 @@ Of the register's 507 rows (506 numbers; two rows carry the number 390): 306 in 
 | 502 | 12-08 | reactions | one-off | The owner keeps decision 501 as it is: the palm on the face and the trunk bent a little |
 | 503 | 12-08 | reactions | in force | A thing that meets the shoulder glancing stays a light blow (no sharp blow there); the audit of thrown things goes on two hours |
 | 504 | 12-08 | reactions | in force | A light thing (under 0.8 kg) fells neither the head nor a leg by its speed, only by its sum (reactions.fell_by_speed_min_kg); on under the delegation |
+| 507 | 12-08 | reactions | in force | A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s (reactions.sharp_leg_thing_ns); on under the delegation |
 | 506 | 12-08 | reactions | in force | A light thing that brings more than 1.5 times its own momentum has a hand behind it and keeps the rules of speed (reactions.fell_by_speed_driven_share); on under the delegation |
 | 505 | 12-08 | behaviour | open | The face hold's bend pulls a palm on the brow 1.8 cm off it (C41); behaviour.face_hold_stoop_neck built at 1; his choice |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |

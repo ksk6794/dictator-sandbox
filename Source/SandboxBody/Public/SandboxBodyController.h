@@ -3346,6 +3346,10 @@ private:
 	double HeadThingComesMps = 0.0;
 	double HeadThingComesS = -1.0e9;
 	double HeadThingComesStartS = -1.0e9;
+	/** Decision 507: how fast a thing with weight came at a leg, m/s, within the flinch's window, and when. */
+	double LegThingComesMps = 0.0;
+	double LegThingComesS = -1.0e9;
+	double LegThingComesStartS = -1.0e9;
 	double HeadHandComesMps = 0.0;
 	double HeadHandComesS = -1.0e9;
 	double HeadHandComesStartS = -1.0e9;

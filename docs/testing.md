@@ -19619,3 +19619,11 @@ keeps the rules of speed. At 1.5 and at 2 (`aud_a20`, the eight held and the 13 
 head's own motion under it, the held box's 2.4 well over). Kept as `prop_held_box_face` (falls, the head's speed at least 9 m/s). The suite
 428 of 428: the 427 of `bathead505` with their hashes, so no row of the scorecard can move. Film pair `Saved\Films\props_audit_506_held`
 (above 504 alone: the body staggers and holds its face; below: it goes down backward as from a fist).
+
+**Decision 507: a thing that comes at a leg fast (21:10 to 21:35).** The light box and the bat thrown at the thigh and the shin at 8, 12
+and 16 m/s (`Saved\Sweeps\aud_a21`; the bat again from the side with nine aims, `aud_a22`). The box meets the calf at 8 to 16 m/s with
+2.4 to 5.7 N*s and the thigh (when the arm is not in the way) at 16 with 5.6: under a flinch's 5 at 8 and 12 m/s, not noticed. The bat
+tumbles (7 to 8 rad/s) and meets the legs glancing: 0.2 to 1.0 N*s a contact at 0.7 to 1.7 m/s along its push (a log of the contacts,
+taken out again), a touch. `reactions.sharp_leg_thing_ns` at 10 and at 25 (`aud_a23`): at 10 every box on the calf is felt as 10, a
+flinch and a look toward the thrower; at 25 the left leg is hurt (`life.hurt_leg`, a limp). 10 kept: a cardboard box stings, it does not
+lame. The suite 428 of 428, of `held506`'s only `prop_throw_box_shin_hard` moved; baseline `shin507`.
