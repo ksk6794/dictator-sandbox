@@ -18465,7 +18465,13 @@ landing: `legs_kick_knee_gives` (the knee that gives drops its stiffness from 78
 steps would move. Tried by value only: `balance.settle_smooth` 1 (decision 13's switch, the landed foot settled from where its leg was
 solved for, `Saved/Sweeps/ss`) lowers `fall_wall_side_braces` to 256, `strike_punch_forearm` to 158, `legs_two_chest_stands` to
 212, leaves `run_push_back`, `stand_foot_moved`, `palm_belly_holds` and `life_regroup_soon` as they were, and fails
-`legs_kick_ankle_back_gathers`, `legs_two_chest_stands` and `legs_wall_side_stands`: not the cause of them all.
+`legs_kick_ankle_back_gathers`, `legs_two_chest_stands` and `legs_wall_side_stands`: not the cause of them all. A temporary log of the feet's placement
+around each landing (`Saved/Sweeps/pl`, taken out again): the point, its frame (blended from the last one, weight 0 at the landing)
+and the end limit (0.98, 0.94, 0.87 down the settling) all go on smoothly but the point's height, which jumps in the landing tick:
+down 2.5 cm in `palm_belly_holds` (14.7 to 12.2 cm), 3.7 cm in `fall_wall_side_braces` (16.0 to 12.3), up 2.4 cm at another landing
+(6.2 to 8.6): the settling begins from the height the bone touched at, not from where the leg was solved for, which is what
+`settle_smooth` changes. That is part of the knee's step; the rest is still to be found (next: the leg's solve itself in the landing
+tick, `FSandboxLimbTarget`, with the anatomical hinge of `balance.leg_anatomic_hinge`).
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
