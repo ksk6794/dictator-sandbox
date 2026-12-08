@@ -18620,7 +18620,7 @@ With the lying arms' damping lowered as well (`life.supine_arms` 1, `states.lyin
 - the phase-timed scenarios: `fall_phase_catch_hit` and `_push`, `protect_phase_cover_hit` and `_push`, `getup_gathers_over_a_second`;
 - `command_get_up_near` and `palm_knockdown_face`.
 To the owner with the recommendation to take both and rewrite the fifteen; not done without his word.
-Read check by check against `sign_479b` (8 December, 02:40): in seven the scripted hands find no wrist (no grab, no drag, no pull of
+Read check by check against `sign_479b` (8 December, 02:40): in eight the scripted hands find no wrist (no grab, no drag, no pull of
 the arm), and those are rewrites of their paths; the rest are the body's own figures, each of which moves the wrong way: the first
 get-up of `command_get_up_near` begins at 8.54 s for 7.70, the body after `fall_phase_catch_*`'s fall is not at rest within 3 s,
 `protect_phase_cover_*` does not end standing, the hand's acceleration in `getup_gathers_over_a_second`'s first second is 24.5 m/s2
@@ -18645,7 +18645,8 @@ camera following gave the hashes of the same file run headless (bodies `ac636dc7
 
 ## C25's largest jump today: a quick step's foot coming down (8 December 2026, 01:55 to 02:05, under decision 476)
 
-The suite's largest command jump with the files' values is 386 N*m on `calf_r` in `life_regroup_soon` at 3.267 s (C25's bound 439).
+The suite's largest command jump with the files' values is 387.6 N*m on `thigh_r` in `getup_one_foot_stands` at 6.29 s, a get-up's;
+a standing body's largest is 386 N*m on `calf_r` in `life_regroup_soon` at 3.267 s (C25's bound 439), the one read here.
 Logged tick by tick (a temporary log, taken out): the knee's target turns 14.9 degrees in that tick, and the right foot's target falls
 1.2, 2.9 and 3.2 cm in three ticks (15.9 to 8.6 cm over the floor, about 2.8 m/s at the last), the swing's descent in the last fifth of
 a 0.25 s swing (`balance.step_descent_share`, the smooth step of `UpdateSwing`'s path); the foot landed in the next tick, 7.4 cm from its
@@ -18658,10 +18659,10 @@ person's clip.
 ## A thrown body that walks away: the pull walk's early release, built at 0 (decision 480; 8 December 2026, 02:00 to 02:25, under decision 476)
 
 A sixth fresh reader of films, given twelve of grabs, pulls, drags and kicks (`Saved/Films/rev6_*`, a camera that follows the body),
-put first: thrown or yanked, the body stands about 0.4 s with its arms hanging and then walks calmly away, its centre of mass at 1.3
-m/s from 4.8 to 5.4 s in `grab_throw_standing_fast`, faster than the 0.5 m/s the throw gave it. The log says why: the throw's pull of
+put first: thrown or yanked, the body stands about 0.4 s with its arms hanging and then walks calmly away, its centre of mass at 1.0
+to 1.3 m/s from 4.8 to 5.4 s in `grab_throw_standing_fast`, faster than the 0.5 m/s the throw gave it. The log says why: the throw's pull of
 294 N begins the pull walk at 4.222 s (the hand at 0.66 m/s), the hand opens at 4.244 s, and the walk's start is walked to its first
-join (0.75 s) and on through its recorded stop, 2.36 s in all, under the lead's whole share.
+join (0.75 s) and on through its recorded stop, 2.36 s of it, the lead 2.58 s in all (4.222 to 6.800 s), under the lead's whole share.
 
 `balance.pull_walk_early_release_s` (0 in the files): a hand that lets go within that many seconds of the walk's start drops the lead
 (`DropClipLead`) and asks a chosen step the pull's way, as `UpdateLed` does. Dropped alone, the knees went over from the clip's pose
@@ -18670,7 +18671,7 @@ tick, 592 N*m; the early drop now skips the end bend (`bLeadDroppedEarly`). Drop
 without a step. With both (`Saved/Sweeps/early_rel4`; the suite `-Label early04`: 383 of 383, four moved, `grab_throw_standing`,
 `grab_throw_standing_fast`, `grab_throw_standing_slow`, `grab_yank_arm_fast`), on film (`Saved/Films/early_grab_*`, the files' values
 above, 0.4 below): the fast throw takes one small step and stands, the yank walks on by chosen steps much as before, and the standing
-and the slow throws (let go 0.18 and 0.31 s into the walk, the body already leaning into its start) fall onto the face, their needed
+and the slow throws (let go 0.18 and 0.42 s into the walk, the body already leaning into its start) fall onto the face, their needed
 step crossing in front of the other foot. A slow throw that fells is worse than a walk; not offered.
 A fresh reader of the code found three defects on the path at a value over 0, all put right: the window was the start clip's time,
 which runs at the walk's rate and begins at 0 also for a walk led on from another (now from the walk's begin on a body that stood,
@@ -18693,7 +18694,7 @@ chain goes on into the recorded stop meanwhile, so the lead is dropped only at 6
 In those 0.54 s the lead's carry pushes the body on along the walk's way with 1000 to 2300 N while the hand, standing still, is
 dragged 35 cm off its target and pulls back with up to 1070 N (`hands.csv`). As the lead is dropped the capture point is 0.8 cm
 inside the support, but the hold's sustained moment moves the point balance decides on 8 cm outside it, toward the hand: two steps
-back of 50 and 58 cm that land 57 and 60 cm from their targets (the body still going forward), then the hand opens at 7.1 s and the
+back of 51 and 58 cm that land 57 and 60 cm from their targets (the body still going forward), then the hand opens at 7.1 s and the
 body, leaning back on it, reels back with the head tipped back. Tried, by `-Tune` (`Saved/Sweeps/heldstop`, `heldfinish`, the pair
 `Saved/Films/heldstop_pair`): the held stop off (`balance.pull_walk_turn_stop_past_cm` 0) stands the body upright at the release,
 but `pull_walk_turn_hold` walks 449 cm for its limit of 400, the overrun 434 was made for; 25 changes nothing, 40 a stagger; a
@@ -18705,7 +18706,7 @@ is stopped by the arm and not pushed past it. Left for the owner as R4's next pi
 Built the same night as decision 481 (02:58 to 03:20), `balance.pull_walk_held_yield`: in that finish no carried body but the
 foot in the air, its calf and its toes is led further along the walk's way than it is (`UpdateCarry`, before `SetTarget`; only after
 the pelvis has passed the hand, `FPullWalk::bPastHeld`). Held back above the legs alone (`Saved/Sweeps/heldyield`) the standing leg
-was led on and `grab_pull_standing` stepped 15 times; every body but the swinging foot's (`heldyield2`) put every step within 3 cm
+was led on and `grab_pull_standing` stepped 15 times; every body but the swinging foot's (`heldyield2`) put every step within 3.2 cm
 of its target, but on the first step's held stop, behind the hand, it felled `pull_walk_turn_tug` (581 N*m); limited to the finish
 past the hand (`heldyield3`) nothing else moves. On: the suite 383 of 383, 381 with `sign_479b`'s hashes, `grab_pull_standing` 7
 steps for 10, 126 N*m for 225, drift 140 cm for 208, and `pull_walk_turn_hold` 8 for 10, 112 N*m for 275, drift 388 cm; baseline
@@ -18715,7 +18716,7 @@ steps for 10, 126 N*m for 225, drift 140 cm for 208, and `pull_walk_turn_hold` 8
 
 The swept leg's slow wide lunge (`legs_kick_knee_outside_swept`, `Saved/Films/swept_lunge`): swept at 3.14 s, the body sits
 into a wide stance on its right leg for about 0.6 s, its hand meets the floor 1.04 s into the fall and its trunk 1.13 s. Neither
-`fall.crouch` 0 nor the falling legs at 100 or 60 N*m/rad for 200 moves that by more than 0.08 s (`Saved/Sweeps/sweptfall`); not
+`fall.crouch` 0 nor the falling legs at 100 or 60 N*m/rad for 200 moves that by more than 0.10 s (`Saved/Sweeps/sweptfall`); not
 worked on further.
 
 ## A seventh fresh reader of films: commands, fear and covers (8 December 2026, 02:35 to 03:00, under decision 476)
