@@ -1496,7 +1496,7 @@ Of the register's 487 rows (486 numbers; two rows carry the number 390): 294 in 
 | 482 | 12-08 | behaviour | in force | A body face down that covers itself keeps its legs half down (behaviour.cover_prone_legs 0.5), on under the delegation; for his look |
 | 483 | 12-08 | hands | in force | A stick held in the fist, its handle across the palm (effectors.hand.grab_handle_grip 1), by the owner's word, kept by his yes on the films |
 | 484 | 12-08 | hands | in force | A stick taken in two hands: the second fist on its line where it closes; two arms' blows behind it; the hold's multiple stays 5; kept by his yes on the films |
-| 486 | 12-08 | lying | in force | The arms of a body on its back let down at once by muscles of their own (life.supine_arms 1); 14 phase-timed scenarios rewritten |
+| 486 | 12-08 | lying | in force | The arms of a body on its back let down at once by muscles of their own (life.supine_arms 1); 14 phase-timed scenarios rewritten; kept by his yes on the films |
 | 485 | 12-08 | get-up | in force | A get-up's clip after a roll begins from the muscles' target, not the body's pose (getup.start_from_target 1); C25's jump at every roll's end gone |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
