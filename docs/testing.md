@@ -18420,7 +18420,8 @@ by that much and the torque falls to nothing in a tick.
 
 `getup.start_from_target` 1 starts the cross from the pose the muscles were asked for (Physics Control's cached target), after a roll
 only. Suite with it (`Saved\Suites\fromtarget`): scenarios over 250 N*m drop from 121 to 12, over 200 from 141 to 36, over 300 from 15
-to 2. The largest jump is unchanged (386 N*m, `life_regroup_soon`'s calf, which is not a roll). The stand on three seeds is the same:
+to 2. The largest jump was 387.6 N*m in `getup_one_foot_stands` and drops to 216 with the switch, so the largest becomes the next,
+386 N*m, `life_regroup_soon`'s calf at a step's landing, which is not a roll. The stand on three seeds is the same:
 149 of 150 standing and 143 at the first attempt, with the switch and without (`Saved\Matrix\getup_seeds\ft_on`, `ft_off`). Five
 scenarios fail with it. The clip after a roll runs about 0.1 s later (the trunk starts 58 degrees from the clip's for 44, and
 `getup.lag_pace` slows it), so an event their scripts time against the get-up falls on the other side of its threshold:
@@ -18458,8 +18459,8 @@ that double over standing). `behaviour.belly_hold_up_cm` seeks the palms higher 
 | 16 | 0.00 / 0.00, fails | 0.18 / 0.00 | 0.32 / 0.00 | 0.04 / 0.00 | 0.06 / 0.00 |
 
 Seconds each palm touched the body (`control.behaviour.palm_contact_s`, left / right; sweep `Saved\Sweeps\bellyup2`). The figures move
-unevenly with the value: the palms hover 1 to 4 cm off the surface and touch it in moments. 12 is the one value where every scenario
-passes and each palm touches at least as long as at 0. The suite with 12: 381 of 381, six moved against `m4_c3132`, the six that double
+unevenly with the value: the palms hover 1 to 4 cm off the surface and touch it in moments. Of the values where every scenario passes
+(0, 8, 10, 12), 12 is the one where both palms together touch at least as long as at 0 in every scenario. The suite with 12: 381 of 381, six moved against `m4_c3132`, the six that double
 over (`palm_belly_holds`, `palm_face_then_belly`, `strike_kick_torso`, `strike_kick_torso_through_falls`, `strike_punch_belly_steps`,
 `strike_punch_torso`), C25's largest 387.6 N*m as before. The scorecard `-Quick`: the same 23 within, 11 outside, 17 not judged; C42's
 lower palm 1.6 to 3.7 cm from the trunk for 1.4 to 2.2. The push matrix: the same outcome and steps in every cell, four of the pelvis's
@@ -18523,9 +18524,9 @@ on the twenty near swings (`Saved\Sweeps\stickscale`; met speed / the struck par
 | 40 | 0.16, 1.25, 1.64, 1.71, 1.16 | 0.26, 1.24, 1.88, 2.37 F, 1.41 | 0.31, 1.10, 1.94 F, 1.79 F, 1.39 | 0.24, 1.07, 4.23 F, 6.99 F, 2.87 F |
 
 (F: the body falls.) At 20 the struck part moves the more the faster the stick, from 3 to 7 or 10 m/s in every row; the last row dips at
-the belly and the shoulder, where the swing's fastest meeting is no faster (9.5 against 7.9 to 9.6). Nothing tunnels at any multiple,
+the belly and the shoulder, though at the belly the stick met faster (9.5 m/s against 7.9): the dip has another cause, not yet found; the chest's 12 m/s column is a hit on `upperarm_l`. Nothing tunnels at any multiple,
 no grip is lost, the stick is never faster than the swing asks (11.2 m/s at 20), the deepest 1.84 cm (1.02 at 5). At 40 the body falls
-from 7 m/s at the chest and the shoulder. The whole suite with 20 (`-Label hold20`): 383 of 383, two moved, `prop_stick_blow_torso` and
+from 7 m/s at the shoulder and the head, at 10 at the chest. The whole suite with 20 (`-Label hold20`): 383 of 383, two moved, `prop_stick_blow_torso` and
 `prop_stick_strike_arm`. Films of two halves, "сейчас (5)" and "палка крепче в руке (20)": `Saved\Films\stick_hold_chest\pair.mp4`
 (7 m/s into the chest: at 5 the stick comes to the chest and lies on it, at 20 the body is driven back a step and turns) and
 `stick_hold_belly\pair.mp4` (12 m/s into the belly), with `compare.jpg` in each.
@@ -18553,7 +18554,7 @@ pelvis and chest, 10 cm to its side), then is let go from there; only on the bac
 The eight moved: `strike_punch_head`, `strike_kick_head_knockdown` (the face's hold), `protect_hit_lying_trunk`, `tune_live_protect`,
 `protect_phase_cover_hit`, `strike_kick_torso`, `strike_kick_torso_through_falls`, `getup_gather_hit` (a cover's palms on the chest).
 Films of two halves `Saved\Films\lower_punch_head`, `lower_strike_kick_head_knockdown` (the hands no longer thrown up), and
-`lower_protect_hit_lying_trunk`, `lower_strike_kick_torso` (alike, the hands a little lower). Baseline `lower_478`.
+`lower_protect_hit_lying_trunk`, `lower_strike_kick_torso` (alike, the hands a little lower). Baseline `lower_478`. The three films but `lower_punch_head` were made again at 01:40 on 8 December with the kept build (`sign_479b`'s hashes); the first ones showed the build before the code review.
 
 **The review of 8 December (a fresh reader given the code).** Three defects of the first build, put right the same night: (1) the way
 down ran on an arm that another user had just taken, where the knockdown's face hold lets go for it: a hand from outside on the arm, the
@@ -18571,8 +18572,9 @@ A third fresh reader of twelve films of the standing body put first the backbend
 arched back, the face to the ceiling, an arm out behind). The log: the third step was in the air, 22 ms from landing, when the capture
 point was 61.7 cm outside the stance foot (the sign's bound is 60): a forward fall's sign, the fall's run raised the head and threw the
 right arm to its catch; the step landed, a fourth followed, the body stood at 5.03 s with the run let go only then. Of the suite's
-runs five see a sign and never fall: `push_chest_80_steps`, `legs_wall_side_stands`, `fall_wall_side_braces` (the wall's brace, wanted),
-`body_walks_into_npc` and `push_thigh_200_stumbles`. `fall.sign_step_support_s`: within that many seconds of a step's landing the sign
+runs eight log a sign and never fall, five of them starting the fall's run: `push_chest_80_steps`, `legs_wall_side_stands`, `fall_wall_side_braces` (the wall's brace, wanted),
+`body_walks_into_npc` (the player's body walking into him) and `push_thigh_200_stumbles`; the other three, `pull_walk_hit`,
+`run_push_back_stumbles` and `run_stumble_led`, never start it. `fall.sign_step_support_s`: within that many seconds of a step's landing the sign
 and decision 200's catch are read against the hull of the stance sole and the landing sole.
 
 | Window | Suite | Moved against `lower_478b` | Stand, three seeds | Other |
@@ -18582,7 +18584,7 @@ and decision 200's catch are read against the hull of the stance sole and the la
 | **0.05 s (kept)** | 383 of 383 | 2: `push_chest_80_steps`, `legs_wall_side_stands` | 149 of 150 | matrix counts, knockdowns, 93 grab pulls, sweep table, scorecard verdicts as they were |
 
 Films of two halves `Saved\Films\sign_push80` (the head stays level, an arm out to the side for balance) and `sign_legs_wall` (the
-head thrown back and both arms flung: gone). Baseline `sign_479`.
+head thrown back: gone; one arm still goes out to the side). Baseline `sign_479`.
 
 A fresh reader of the code (8 December): the window ran on past the planned landing until the swing gave up at twice its time, and
 just after a touch the foot was not yet in the support (20 N) while the sign needs 0.03 s. Both put right: the window closes at the
