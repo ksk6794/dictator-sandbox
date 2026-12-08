@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 486; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 490; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1007,7 +1007,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 487 rows (486 numbers; two rows carry the number 390): 294 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 491 rows (490 numbers; two rows carry the number 390): 294 in force, 146 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1496,6 +1496,10 @@ Of the register's 487 rows (486 numbers; two rows carry the number 390): 294 in 
 | 482 | 12-08 | behaviour | in force | A body face down that covers itself keeps its legs half down (behaviour.cover_prone_legs 0.5), on under the delegation; for his look |
 | 483 | 12-08 | hands | in force | A stick held in the fist, its handle across the palm (effectors.hand.grab_handle_grip 1), by the owner's word, kept by his yes on the films |
 | 484 | 12-08 | hands | in force | A stick taken in two hands: the second fist on its line where it closes; two arms' blows behind it; the hold's multiple stays 5; kept by his yes on the films |
+| 487 | 12-08 | hands | one-off | The player's hands stay at 300 N (decision 46): C31 within, C32's throw gives steps and no fall |
+| 488 | 12-08 | lying | one-off | The face on the floor for 3 s after a fall on the front kept (life.prone_turn_after_s, decision 455) |
+| 489 | 12-08 | behaviour | one-off | A slap's threshold for the face's hold stays 10 N*s |
+| 490 | 12-08 | R4 | one-off | Steps across each other after a hard shove left to R4 |
 | 486 | 12-08 | lying | in force | The arms of a body on its back let down at once by muscles of their own (life.supine_arms 1); 14 phase-timed scenarios rewritten; kept by his yes on the films |
 | 485 | 12-08 | get-up | in force | A get-up's clip after a roll begins from the muscles' target, not the body's pose (getup.start_from_target 1); C25's jump at every roll's end gone |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
