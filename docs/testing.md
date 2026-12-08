@@ -18714,7 +18714,7 @@ steps for 10, 126 N*m for 225, drift 140 cm for 208, and `pull_walk_turn_hold` 8
 102); the scorecard `-Quick` 23 within, 11 outside, no row's verdict moved; 77 unit tests. A fresh reader of the code found no defect
 (a dead clause taken out, the toes added). Films `Saved/Films/heldyield_pair` and `heldyield_hold`, today over the change. The eight
 recordings of the owner's hands in the headset (`vr_29nov*`, `Tools/recording-report.ps1`) replay alike with the value at 1 and at 0:
-none reaches a held stop past the hand. A fresh reader of the two pairs, not told which half is which (04:00), chose the
+none reaches a held stop past the hand. A fresh reader of the two pairs, not told which half is which (03:52), chose the
 new half of both: in `grab_pull_standing` the body slows within two steps, its head level and the held wrist at its hip, and takes one
 small step back when let go, where today's walks past the hand with its arms out like wings, arches back about 20 degrees with the
 face to the sky as the hand checks it, and walks off with long steps; in `pull_walk_turn_hold` it settles on both feet by 9.2 s where
@@ -18758,7 +18758,7 @@ Seen as right: the backward fall caught by both hands; two steps and a guard low
 struck on the floor; the crossed forearms of the cover; `command_stop` staying down while the viewer is near and rising 1.5 s after he
 leaves; the first motion 0.3 s after `get_up`; the hand on the knee at the end of a get-up; the offered hand going out to the helper's.
 
-## An eighth fresh reader: the night's whole code diff (8 December 2026, 03:40 to 04:00, under decision 476)
+## An eighth fresh reader: the night's whole code diff (8 December 2026, 03:35 to 03:50, under decision 476)
 
 Given `git diff ca88c67~1..71da73c` (every piece of the night, each already read on its own), asked for what passes between pieces
 and what no test reaches. No defect in what is on. Two put right:
