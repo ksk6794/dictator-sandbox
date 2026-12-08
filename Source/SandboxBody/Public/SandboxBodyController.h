@@ -1978,17 +1978,22 @@ private:
 	double ClipLeadFinishedS = -1.0;
 	/** When a lead was last dropped (below 0: never): balance.clip_lead_drop_ready_s. */
 	double ClipLeadLastDropS = -1.0;
+	/** Decision 480: the time of a drop that a hand letting go as its pull walk began made (below 0: none); the calm and the needed
+	 * steps after a drop do not follow it, the drop's ready time without a fall's sign does. */
+	double ClipLeadEarlyDropS = -1.0;
 	/** Decision 274: the foot the led clip has in the air now (moving along the floor at balance.clip_lead_plant_mps or more), or INDEX_NONE. */
 	int32 ClipSwingingFoot() const;
 	/** Within balance.clip_lead_drop_calm_s of a lead's drop: no balancing arms, the neck steady. */
 	bool IsCalmAfterLeadDrop() const
 	{
-		return Tuning.Balance.ClipLeadDropCalmS > 0.0 && ClipLeadLastDropS >= 0.0 && ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropCalmS;
+		return Tuning.Balance.ClipLeadDropCalmS > 0.0 && ClipLeadLastDropS >= 0.0 && ClipLeadLastDropS != ClipLeadEarlyDropS &&
+			ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropCalmS;
 	}
 	/** Within balance.clip_lead_drop_needed_s of a lead's drop: only the steps balance needs, no chosen step and no follow. */
 	bool IsNeededStepsOnly() const
 	{
-		return Tuning.Balance.ClipLeadDropNeededS > 0.0 && ClipLeadLastDropS >= 0.0 && ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropNeededS;
+		return Tuning.Balance.ClipLeadDropNeededS > 0.0 && ClipLeadLastDropS >= 0.0 && ClipLeadLastDropS != ClipLeadEarlyDropS &&
+			ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropNeededS;
 	}
 	/**
 	 * R4's stumbles (balance.clip_stumble): before a hit drops a lead, whether it is one to stumble from (from behind along the led way, the

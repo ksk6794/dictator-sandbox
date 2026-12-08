@@ -18664,7 +18664,8 @@ which runs at the walk's rate and begins at 0 also for a walk led on from anothe
 `BegunFromStandS`); a turned walk dropped so lost decision 436's fade; and the drop started the rules of `balance.clip_lead_drop_calm_s` and `balance.clip_lead_drop_needed_s`, which held the
 chosen step's follow back for 2 s. With them, at 0.5 (`Saved/Sweeps/early_rel5`, the films `early_grab_*` made again): the fast throw
 staggers six steps with an arm out, the standing throw (let go 0.18 s into the walk) still falls as its needed step crosses in front,
-the slow throw takes no step, the yank is as before. Still 0. At 0 the suite 383 of 383 with `sign_479b`'s hashes. The throw's natural answer, a
+the slow throw falls too, the yank is as before (`Saved/Sweeps/early_rel6`, after a second reader of the code: the early drop keeps
+the drop's 0.3 s without a fall's sign and is left out only of the calm and the needed steps, `ClipLeadEarlyDropS`). Still 0. At 0 the suite 383 of 383 with `sign_479b`'s hashes. The throw's natural answer, a
 stagger of short steps the throw's way, belongs to R4's steps from recorded motion.
 
 The reader's other findings, for the record (not worked on tonight): the backward lean with the head tipped back after
