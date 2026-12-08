@@ -18461,7 +18461,8 @@ lands: `fall_wall_side_braces` step 2 landed at 3.667 s, the calf's jump judged 
 4.59 (282, 11.2). The landing (`UpdateStep`, where it logs "step N landed") glides the foot's point over `balance.anchor_follow_s`, but
 the leg's own solve changes from the swing's to the planted foot's in that tick and the knee's target steps. Two others are not a
 landing: `legs_kick_knee_gives` (the knee that gives drops its stiffness from 784 to 7 N*m/rad, decision 441's, by design) and
-`strike_punch_forearm`'s calf at the stagger's step asked for. Not worked on tonight: a part of its own, every standing scenario that
+`strike_punch_forearm`'s calf at the stagger's step asked for. And `stand_foot_moved`'s calf (292 N*m at 4.00 s) is its own `foot_target`
+event at 4.0 s, which moves the left foot's target 21 cm down at once: a test of the placement, not a jump of the body's. Not worked on tonight: a part of its own, every standing scenario that
 steps would move. Tried by value only: `balance.settle_smooth` 1 (decision 13's switch, the landed foot settled from where its leg was
 solved for, `Saved/Sweeps/ss`) lowers `fall_wall_side_braces` to 256, `strike_punch_forearm` to 158, `legs_two_chest_stands` to
 212, leaves `run_push_back`, `stand_foot_moved`, `palm_belly_holds` and `life_regroup_soon` as they were, and fails
