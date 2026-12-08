@@ -18629,3 +18629,15 @@ In a room the preset cameras stand outside the walls. `"camera": {..., "follow":
 and the point keeps the file's height. A camera moves nothing in the world. `kd000` (the knockdown at 0 degrees) rendered with the
 camera following gave the hashes of the same file run headless (bodies `ac636dc7`, bones `a3352b2b`). Film
 `Saved\Films\follow_test\sheet.png`.
+
+## C25's largest jump today: a quick step's foot coming down (8 December 2026, 01:55 to 02:05, under decision 476)
+
+The suite's largest command jump with the files' values is 386 N*m on `calf_r` in `life_regroup_soon` at 3.267 s (C25's bound 439).
+Logged tick by tick (a temporary log, taken out): the knee's target turns 14.9 degrees in that tick, and the right foot's target falls
+1.2, 2.9 and 3.2 cm in three ticks (15.9 to 8.6 cm over the floor, about 2.8 m/s at the last), the swing's descent in the last fifth of
+a 0.25 s swing (`balance.step_descent_share`, the smooth step of `UpdateSwing`'s path); the foot landed in the next tick, 7.4 cm from its
+target. Neither the landing's frame (the leg goes over from the component's frame of the tick before, weight 0) nor the settle
+(`balance.settle_smooth` 1 and `balance.step_settle_s` 0.3 give the same 385.9 N*m, `Saved\Sweeps\regroupjump`) is the cause. A
+softer descent changes every step and was measured worse before (the comment in `UpdateSwing`: a foot down only after the target met
+the floor at 1.7 m/s with 1400 N). Left as it is, under the bound; noted for R4's steps from recorded motion, whose swings come from a
+person's clip.
