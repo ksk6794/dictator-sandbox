@@ -18776,5 +18776,7 @@ With decisions 477 to 481 on: `stand_npc_10min` passes (`suite.ps1 -Long`); the 
 (`Saved/Matrix/getup_seeds/night8_press`) 147 of 150 end standing, 130 at the first attempt (`o14_press`: 148 and 99), on seed 1
 45 of 50 stood while pressed; held by two hands on seed 1, 50 of 50 taken hold of, no grip came off, none pulled free, 49 stand in the
 end; a viewer 70 cm off on seed 1, no attempt begun afraid with it near (C33: 0), 9 turned back, and `get_up` told 3 s after it came
-answered in 48 with the first motion 0.30 s after it in all 50 (C39: 0.2 to 1.0 s). The session's self-tests without a headset
+answered in 48 with the first motion 0.30 s after it in all 50 (C39: 0.2 to 1.0 s). Decision 437's held get-up counted again on three
+seeds: held by one hand (`Saved/Matrix/getup_seeds/hold1_481`) 145 of 150 stand and 30 pulled free (9, 13 and 8 by seed), by two
+(`hold2_481`) 145 stand and none pulled free: as after decision 472, both within the rule. The session's self-tests without a headset
 (`play.ps1 -Smoke`, `-Demo -Grab`, `-Demo -Walk -Room`, `record-replay.ps1` and `-Walk`) all pass.
