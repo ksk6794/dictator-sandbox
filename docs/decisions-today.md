@@ -1506,7 +1506,7 @@ Of the register's 495 rows (494 numbers; two rows carry the number 390): 297 in 
 | 491 | 12-08 | get-up | in force | A turn onto the front that ends propped on its hand rises from the prop (getup.turn_prop_from_s 0.5); 5 phase-timed scenarios 1.8 s sooner; kept by his yes on the films |
 | 492 | 12-08 | behaviour | in force | A struggling limb's target goes round its root, not across it (behaviour.struggle_target_arc 1): the thigh's 448 N*m jump of a mirrored drag gone; kept by his yes on the films |
 | 493 | 12-08 | lying | in force | A cover that takes the arms of a body on its back comes in on the lying body's muscles (life.supine_arms_yield 1): C43 within; the step after a get-up is the regroup, left; kept by his yes |
-| 494 | 12-08 | hands | in force | The player's hands a person's bare hands cut from the first MetaHuman (effectors.hand.mesh 2, mesh_wrist_back_cm 3.35); the two-hand chest scenario at 5 m/s; for his look |
+| 494 | 12-08 | hands | in force | The player's hands a person's bare hands cut from the first MetaHuman (effectors.hand.mesh 2, mesh_wrist_back_cm 3.35); the two-hand chest scenario at 5 m/s; kept by his yes |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

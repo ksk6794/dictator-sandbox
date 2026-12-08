@@ -19224,4 +19224,4 @@ So `prop_stick_two_hands_chest`, "the body stands a two-hand swing into the ches
 expectations as before). The suite 385 of 385, C25's largest 385.9 N*m as before; against `supyield_493` 381 scenarios to the bit and
 the four with a stick changed. Pictures: `Saved\Films\hands494\compare.jpg` (the hands before a camera at about a player's distance,
 open, half closed and a fist, and a stick held in the fist; the glove above, the bare hand below; `hands494_1`, `_2`, `stick494_1`,
-`_2`). Not seen in the headset. Baseline `hands_494`.
+`_2`). Not seen in the headset. Baseline `hands_494`. Kept by the owner's «Оставляем (Рекомендую)» on the sheet.
