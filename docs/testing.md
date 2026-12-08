@@ -18589,3 +18589,24 @@ just after a touch the foot was not yet in the support (20 N) while the sign nee
 planned landing, and the landed sole counts for 0.05 s after a landing that touched. The suite 383 of 383 with the hashes of `sign_479`
 (saved again as `sign_479b`); the push matrix's counts, the knockdowns, the stand on three seeds (149 of 150), the grab pulls, the sweep
 table and the scorecard's verdicts as before (`Saved\Checks\sign479b`).
+
+### Two more fresh readers of films: the get-ups and furniture, and the eight knockdowns (8 December 2026, under decision 476)
+
+A fourth reader was given twelve sheets of get-ups and falls at things (`Saved\Films\rev4_*`). What it put first, and what each is:
+the backward somersault over the box (`prop_fall_on_box`: a blow of 200 N*s backward over a box 45 cm high, the head met at 3.4 m/s;
+a fall at a thing, natural as it is by decision 109); the body dragged by the wrists like a dead weight (`getup_drag_wrists_rise`: the
+struggle is drawn with a chance of 0.5, decision 44, and this run drew none); the plank falls across the table (decision 109); the legs
+"in the splits" in the roll onto the front (`getup_roll_hit`: filmed close, `Saved\Films\getup_roll_hit`, a long stride as the top
+leg crosses over, no splits: the far camera's foreshortening); the long still holds (`breath_sit_chair`, `prop_fall_on_box`: scenarios
+with the get-up off). A knee set on the tabletop's edge in the table's get-up (`getup_table_palms_stands`, 8.36 s) is the clip's kneel
+over a floor 75 cm lower, in the get-up the owner took with "Годится, стало лучше" (decision 213). Nothing changed.
+
+A fifth reader was given the eight knockdowns of 200 N*s (`Tools\knockdowns.ps1 -Film`, `Saved\Films\knockdown_spine_04_*_200`). It
+found the falls mostly believable: the head protected in all eight (0.07 to 0.47 m/s), the catching arm on time, the step at once, the
+knees bent in the falls back. Its five: (1) a forearm held straight up, palm open, from 4.2 to 6.0 s after the falls back (225 and 315
+degrees): the same as the second reader's (2) above, `life.supine_arms`; (2) the face on the floor for about 3 s after a fall on the
+front before it turns (`life.prone_turn_after_s` 3, on by the owner's yes, 455); (3) the dives with the legs over the hips forward
+(200 N*s); (4) the falls to a side turned onto the front in the air; (5) the shins held up after a fall on the front for 0.5 to 0.9 s
+(`life.prone_legs`, 455). A pair of the fall at 315 degrees with `life.supine_arms` 1 (`Saved\Films\supine_kd315`, "сейчас" and
+"руки на спине сразу вниз", `compare.jpg` at 3.6 to 7.6 s): the forearm comes down at about 5.6 s instead of 6.6, still up from 4.1
+to 5.1 s, held there by the lying arms' weak muscles. Put to the owner with the earlier pairs; nothing changed.
