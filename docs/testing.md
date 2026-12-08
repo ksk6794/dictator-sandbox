@@ -18471,7 +18471,13 @@ and the end limit (0.98, 0.94, 0.87 down the settling) all go on smoothly but th
 down 2.5 cm in `palm_belly_holds` (14.7 to 12.2 cm), 3.7 cm in `fall_wall_side_braces` (16.0 to 12.3), up 2.4 cm at another landing
 (6.2 to 8.6): the settling begins from the height the bone touched at, not from where the leg was solved for, which is what
 `settle_smooth` changes. That is part of the knee's step; the rest is still to be found (next: the leg's solve itself in the landing
-tick, `FSandboxLimbTarget`, with the anatomical hinge of `balance.leg_anatomic_hinge`).
+tick, `FSandboxLimbTarget`, with the anatomical hinge of `balance.leg_anatomic_hinge`). One value at a time on four of them (`Saved/Sweeps/landvar`;
+`palm_belly_holds`, `fall_wall_side_braces`, `legs_two_chest_stands`, `legs_kick_ankle_back_gathers`; 278, 312, 276 and 282 N*m
+with the files): `balance.leg_anatomic_hinge` 0 lowers only the last (227); `balance.lift_smooth` 0 lowers all four (162, 260, 218,
+253) and moves the largest jump to the foot in two; `balance.step_settle_s` 0.3, `settle_smooth` 1 with it, or
+`balance.anchor_follow_s` 1.0 lower some and fail one to three. So the knee's step at a landing is tied to the foot's end aim and
+frame that `lift_smooth` eases (`UpdatePlacements`: the level end frame and its limit weight go over from the swing's ease to the
+settling's, `SettleLeft`), more than to the point's height. The next piece of C25 starts there.
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
