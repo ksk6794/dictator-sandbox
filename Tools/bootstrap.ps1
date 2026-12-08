@@ -6,7 +6,7 @@
 # Needs: Epic's Game Animation Sample as a project of its own (a manual download; Tools\fetch-sample-anims.ps1 says
 # where it is looked for), Unreal Engine 5.8 (Epic Games Launcher), Visual Studio 2026 with the MSVC 14.50 toolset and
 # Windows SDK 10.0.22621.
-# The first six steps run one after another and the bootstrap stops at the first that fails. Then the suite, the push matrix,
+# The first seven steps (the session room's lighting among them, decision 512) run one after another and the bootstrap stops at the first that fails. Then the suite, the push matrix,
 # the knockdowns and the stand run as one check set (Tools\checks.ps1: one queue of eight engine processes, the longest jobs
 # first), and beside it, as a ninth process, the sessions one at a time: the self-test, the three records and replays and the
 # grab's session (docs/fast-checks.md, SP-3), then the check of the documents. Every step is decided by its result file, not by its exit code: each is removed
