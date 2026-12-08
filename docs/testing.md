@@ -18713,7 +18713,7 @@ steps for 10, 126 N*m for 225, drift 140 cm for 208, and `pull_walk_turn_hold` 8
 `held_481`; the grab's 93 pulls the same table with the value at 1 (`Saved/Matrix/grab_pulls_hy1`, one run of 101 moved, 100 N*m for
 102); the scorecard `-Quick` 23 within, 11 outside, no row's verdict moved; 77 unit tests. A fresh reader of the code found no defect
 (a dead clause taken out, the toes added). Films `Saved/Films/heldyield_pair` and `heldyield_hold`, today over the change. The eight
-recordings of the owner's hands in the headset (`vr_29nov*`, `Tools/recording-report.ps1`) replay alike with the value at 1 and at 0:
+recordings of the owner's hands in the headset (those named vr_29nov under `Saved/Recordings`, replayed by `Tools/recording-report.ps1`) replay alike with the value at 1 and at 0:
 none reaches a held stop past the hand. A fresh reader of the two pairs, not told which half is which (03:52), chose the
 new half of both: in `grab_pull_standing` the body slows within two steps, its head level and the held wrist at its hip, and takes one
 small step back when let go, where today's walks past the hand with its arms out like wings, arches back about 20 degrees with the
