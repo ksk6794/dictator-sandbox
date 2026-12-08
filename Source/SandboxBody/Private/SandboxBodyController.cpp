@@ -11735,8 +11735,6 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 		{
 			Contact->StartS = ElapsedS;
 			Contact->StartShare = ShareNow;
-			Contact->BlowNs = 0.0;
-			Contact->ComesMps = 0.0;
 		}
 		Contact->LastS = ElapsedS;
 		// Decision 506 (reactions.fell_by_speed_driven_share): a light thing that has brought more than that share of its own momentum
@@ -11744,8 +11742,31 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 		bool bLightFree = bLightThing;
 		if (bLightThing && Tuning.Reactions.FellBySpeedDrivenShare > 0.0)
 		{
+			// One blow: begun anew with the contact, and also the flinch's window after it began (a thing that rests on the body and
+			// presses would otherwise add up to a driven one).
+			if (Contact->BlowStartS < Contact->StartS || ElapsedS - Contact->BlowStartS > Tuning.Thresholds.FlinchWindowS)
+			{
+				Contact->BlowStartS = ElapsedS;
+				Contact->BlowNs = 0.0;
+				Contact->ComesMps = 0.0;
+				Contact->HeadMps = 0.0;
+				Contact->LegMps[0] = 0.0;
+				Contact->LegMps[1] = 0.0;
+			}
+			const double ThingMps = ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
 			Contact->BlowNs += SizeNs;
-			Contact->ComesMps = FMath::Max(Contact->ComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
+			Contact->ComesMps = FMath::Max(Contact->ComesMps, ThingMps);
+			if (FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Neck)
+			{
+				Contact->HeadMps = FMath::Max(Contact->HeadMps, ThingMps);
+			}
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				if (Hit.MyBoneName == CalfBoneName[Side] || Hit.MyBoneName == FootBoneName[Side] || (IsFootBone(Hit.MyBoneName) && Hit.MyBoneName.ToString().EndsWith(Side == 0 ? TEXT("_l") : TEXT("_r"))))
+				{
+					Contact->LegMps[Side] = FMath::Max(Contact->LegMps[Side], ThingMps);
+				}
+			}
 			bLightFree = Contact->BlowNs <= Tuning.Reactions.FellBySpeedDrivenShare * OtherComponent->GetMass() * Contact->ComesMps;
 		}
 		const double Share = ElapsedS - Contact->StartS <= Tuning.Thresholds.FlinchWindowS ? FMath::Max(Contact->StartShare, ShareNow) : ShareNow;
@@ -11765,7 +11786,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 						LegComesMps[Side] = 0.0;
 						LegComesStartS[Side] = ElapsedS;
 					}
-					LegComesMps[Side] = FMath::Max(LegComesMps[Side], bLightFree ? 0.0 : Mps);
+					LegComesMps[Side] = FMath::Max(LegComesMps[Side], bLightFree ? 0.0 : bLightThing ? FMath::Max(Mps, Contact->LegMps[Side]) : Mps);
 					LegComesS[Side] = ElapsedS;
 					LegComesMaxMps[Side] = FMath::Max(LegComesMaxMps[Side], Mps);
 				}
@@ -11791,7 +11812,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					HeadComesMps = 0.0;
 					HeadComesStartS = ElapsedS;
 				}
-				HeadComesMps = FMath::Max(HeadComesMps, bLightFree ? 0.0 : Mps);
+				HeadComesMps = FMath::Max(HeadComesMps, bLightFree ? 0.0 : bLightThing ? FMath::Max(Mps, Contact->HeadMps) : Mps);
 				HeadComesS = ElapsedS;
 				// Decision 501 (reactions.sharp_head_thing_ns, knockdown_head_speed_hands_only): the same, kept apart for a thing with
 				// weight and for a hand (read only while either switch is on).

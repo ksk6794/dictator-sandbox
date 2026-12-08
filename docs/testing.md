@@ -19627,3 +19627,12 @@ tumbles (7 to 8 rad/s) and meets the legs glancing: 0.2 to 1.0 N*s a contact at 
 taken out again), a touch. `reactions.sharp_leg_thing_ns` at 10 and at 25 (`aud_a23`): at 10 every box on the calf is felt as 10, a
 flinch and a look toward the thrower; at 25 the left leg is hurt (`life.hurt_leg`, a limp). 10 kept: a cardboard box stings, it does not
 lame. The suite 428 of 428, of `held506`'s only `prop_throw_box_shin_hard` moved; baseline `shin507`.
+
+**The review of 506 and 507 (21:15 to 21:24).** A fresh reader of `a0232d0..911befc`. Made: (1) a light thing's blow is summed for the
+flinch's window from its start, not for as long as it touches (a box resting on a foot would add up to a driven one); (2) the most the
+thing was seen coming at the head and at each lower leg is kept with the blow and carried to its later reports once it is found driven
+(`ComesMpsOf` reads the speeds at the frame's start, so from the second frame of a contact on it is the speed after the impact; a blow
+found driven only then lost the speed that mattered); (3) `prop_held_box_face` asks one knockdown by speed and fails with the share at
+0 (`Saved\Sweeps\aud_a24`; every other run as before). Told and left: 507's felt sum also opens the leg's sweep by speed for a thing
+of 0.8 kg or more square on a loaded lower leg at 6 m/s or more; the floor of 501 and 507 goes to the frame's largest report's bone, so
+one frame gives one of the trunk's, the head's and the legs' rules. The suite 428 of 428 with the hashes of `shin507`; baseline `rev507`.

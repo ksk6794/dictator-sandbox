@@ -1334,9 +1334,16 @@ private:
 		double StartS = 0.0;
 		double LastS = 0.0;
 		double StartShare = 1.0;
-		/** Decision 506: a light thing's blow since StartS (N*s) and the most it was seen coming at (m/s). */
+		/**
+		 * Decision 506: a light thing's blow since BlowStartS, for no longer than the flinch's window (N*s), the most it was seen coming
+		 * at (m/s), and the most it was seen coming at the head and at each lower leg (carried to a later report of the same blow once
+		 * the thing is found driven: from the second frame of a contact on, the speed seen is the one after the impact).
+		 */
 		double BlowNs = 0.0;
+		double BlowStartS = -1.0e9;
 		double ComesMps = 0.0;
+		double HeadMps = 0.0;
+		double LegMps[2] = { 0.0, 0.0 };
 	};
 	TArray<FComingContact> ComingContacts;
 	double FrameSizeNs = 0.0;
