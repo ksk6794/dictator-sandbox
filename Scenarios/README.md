@@ -61,7 +61,7 @@ The file name must equal the `name` field (a unit test checks this).
 | `props` | no | Things with mass (below, "Hands") |
 | `recording`, `recording_start_s` | no | A recording of a session's hands to replay, and when its first frame is used (below, "Recorded hands") |
 | `settle_s` | no, default 2 | Start-up time left out of the "settled" metrics and expectations |
-| `camera` | no | `{ "location_cm": [x, y, z], "look_at_cm": [x, y, z] }` for rendered runs, with `"fov_deg"` the horizontal field of view (the camera's own 90 without; 20 to 30 for a face close up). Without it the runner frames the body |
+| `camera` | no | `{ "location_cm": [x, y, z], "look_at_cm": [x, y, z] }` for rendered runs, with `"fov_deg"` the horizontal field of view (the camera's own 90 without; 20 to 30 for a face close up), and `"follow": true` for a camera that keeps its offset from the point it looks at while that point follows the pelvis over the floor, eased over 0.3 s (its height stays the file's; `Tools\film.ps1 -Follow`). Without it the runner frames the body |
 | `events` | no | Scripted stimuli, applied at simulated time `t` |
 | `expect` | no | Pass criteria; omitted ones are not checked |
 

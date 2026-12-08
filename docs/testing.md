@@ -18618,3 +18618,12 @@ With the lying arms' damping lowered as well (`life.supine_arms` 1, `states.lyin
 - the phase-timed scenarios: `fall_phase_catch_hit` and `_push`, `protect_phase_cover_hit` and `_push`, `getup_gathers_over_a_second`;
 - `command_get_up_near` and `palm_knockdown_face`.
 To the owner with the recommendation to take both and rewrite the fifteen; not done without his word.
+
+### A camera that follows the body (8 December 2026, under decision 476)
+
+Four of the night's films had to be made two or three times. A body knocked down travels up to 2 m from where the camera looks.
+In a room the preset cameras stand outside the walls. `"camera": {..., "follow": true}` (`Tools\film.ps1 -Follow`, `Tools\film-pair.ps1
+-Follow`) moves the point the camera looks at with the pelvis over the floor, eased over 0.3 s; the camera keeps its offset from it,
+and the point keeps the file's height. A camera moves nothing in the world. `kd000` (the knockdown at 0 degrees) rendered with the
+camera following gave the hashes of the same file run headless (bodies `ac636dc7`, bones `a3352b2b`). Film
+`Saved\Films\follow_test\sheet.png`.

@@ -387,6 +387,9 @@ struct SANDBOXSCENARIO_API FScenarioSpec
 	FVector CameraLookAtCm = FVector::ZeroVector;
 	/** "camera.fov_deg": the camera's horizontal field of view (a close look at a face); the camera actor's own 90 if not given. */
 	double CameraFovDeg = 0.0;
+	/** "camera.follow": the camera keeps its offset from the point it looks at, and that point follows the pelvis over the floor
+	 * (its height stays the file's): a body that travels or falls far stays in the picture. Rendered runs only. */
+	bool bCameraFollow = false;
 
 	TArray<FScenarioEvent> Events;
 	FScenarioExpect Expect;

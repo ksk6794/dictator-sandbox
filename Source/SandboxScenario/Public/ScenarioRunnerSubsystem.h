@@ -399,6 +399,9 @@ private:
 	// Falling, judged by the pelvis alone: fallen once it is below half the height above the spawn point
 	// that it started at. A body that sits down with a straight back has fallen; its head has not dropped far.
 	double PelvisStartHeightCm = 0.0;
+	/** "camera.follow": the eased point over the floor the camera looks at, once the first frame has set it. */
+	FVector2D CameraFollowXY = FVector2D::ZeroVector;
+	bool bCameraFollowing = false;
 	double FinalPelvisHeightCm = 0.0;
 	int32 FallFrame = -1;
 

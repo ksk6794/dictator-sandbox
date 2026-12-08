@@ -5,7 +5,7 @@
 #   ... -Name "a,b,c"                        several scenarios, each a film of its own with the same settings, rendered
 #                                            through one queue (Saved\Films\<name> each; -Tag is not taken then)
 #   ... -Films <file.json>                   several films with settings of their own, through one queue: a JSON array of
-#                                            objects with any of name, file, tag, times, around, span, every, camera, events
+#                                            objects with any of name, file, tag, times, around, span, every, camera, follow, events
 #                                            (a file), duration, tune, tuning_dir, labels, video, video_fps, crop_w, cols,
 #                                            tile_h; what a film leaves out is this call's value (Tools\film-pair.ps1, the
 #                                            stand's and the knockdowns' -Film). -Overlay is the call's, for every film
@@ -15,6 +15,9 @@
 #   ... -Camera side|front|back|quarter      where the camera stands (4.2 m from the room's origin, at chest height, looking at (0, 0, 95))
 #   ... -Camera "400,-120,90;0,-120,60"      or its location and the point it looks at, cm
 #   ... -Camera "0,45,160;0,0,158;20"        and a field of view in degrees (a face close up; the camera's own 90 without)
+#   ... -Follow                              the camera keeps its offset from the point it looks at, and that point follows the
+#                                            pelvis over the floor, eased over 0.3 s (its height stays): a body that travels or
+#                                            falls far stays in the picture; in a room give a camera that stays inside its walls
 #   ... -Events <file.json>                  a JSON array of events that replaces the scenario's own
 #   ... -Duration 6                          another duration, seconds
 #   ... -Tune "name=value,..."               tuning values for this run
@@ -42,6 +45,7 @@ param(
     [switch]$Video,
     [double]$VideoFps = 0,
     [string]$Camera = 'side',
+    [switch]$Follow,
     [string]$Events,
     [double]$Duration = 0,
     [string]$Tune,
@@ -123,6 +127,7 @@ foreach ($one in $asked) {
         look_at_cm  = @($viewParts[1].Split(',') | ForEach-Object { [double]::Parse($_, $culture) })
     }
     if ($viewParts.Count -ge 3) { $cameraSpec | Add-Member -NotePropertyName fov_deg -NotePropertyValue ([double]::Parse($viewParts[2], $culture)) }
+    if ([bool](Get-Field $one 'follow' ([bool]$Follow))) { $cameraSpec | Add-Member -NotePropertyName follow -NotePropertyValue $true }
     $film | Add-Member -NotePropertyName camera -NotePropertyValue $cameraSpec -Force
     $eventsFile = [string](Get-Field $one 'events' $Events)
     if ($eventsFile) {

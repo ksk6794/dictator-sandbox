@@ -703,6 +703,26 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 		}
 	}
 
+	// "camera.follow": the camera keeps its offset from the point it looks at, and that point follows the pelvis over the floor, eased.
+	// A camera moves nothing in the world: a rendered run's hashes stay a headless one's.
+	if (Camera && Spec.bHasCamera && Spec.bCameraFollow && Ragdoll && !FScenarioStage::IsStereo())
+	{
+		// Fixed: how long the point lags the pelvis, s; a camera that follows a blow's jolt exactly shakes and blurs the picture.
+		constexpr double CameraFollowS = 0.3;
+		if (const FBodyInstance* Root = Ragdoll->GetBodyMesh()->GetBodyInstance())
+		{
+			const FVector Pelvis = Root->GetUnrealWorldTransform().GetLocation();
+			const FVector2D Now(Pelvis.X, Pelvis.Y);
+			CameraFollowXY = bCameraFollowing
+				? CameraFollowXY + (Now - CameraFollowXY) * (1.0 - FMath::Exp(-static_cast<double>(DeltaTime) / CameraFollowS))
+				: Now;
+			bCameraFollowing = true;
+			const FVector LookAt(CameraFollowXY.X, CameraFollowXY.Y, Spec.CameraLookAtCm.Z);
+			const FVector Offset = Spec.CameraLocationCm - Spec.CameraLookAtCm;
+			Camera->SetActorLocationAndRotation(LookAt + Offset, (-Offset).Rotation());
+		}
+	}
+
 	if (FApp::CanEverRender())
 	{
 		const double NowS = FPlatformTime::Seconds();

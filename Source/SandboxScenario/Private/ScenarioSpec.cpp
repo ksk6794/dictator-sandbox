@@ -766,6 +766,11 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			OutError = TEXT("'camera.fov_deg' must be between 5 and 170 degrees");
 			return false;
 		}
+		if ((*Camera)->HasField(TEXT("follow")) && !(*Camera)->TryGetBoolField(TEXT("follow"), OutSpec.bCameraFollow))
+		{
+			OutError = TEXT("'camera.follow' must be true or false");
+			return false;
+		}
 		OutSpec.bHasCamera = true;
 	}
 

@@ -4,6 +4,7 @@
 #   ... -File <path.json>            a scenario file from anywhere instead of Scenarios\<Name>.json
 #   ... -Around 8.3 -Span 3 -Every 0.033   the times, as Tools\film.ps1 takes them (a picture every 0.033 s is real time at 30 per second)
 #   ... -Camera side|front|back|quarter|"x,y,z;x,y,z"   as Tools\film.ps1
+#   ... -Follow                      the camera follows the pelvis over the floor, as Tools\film.ps1
 #   ... -TuneA, -TuneB "name=value,..."      tuning values of each side (none: the files as they are)
 #   ... -TuningDirA, -TuningDirB <dir>       a directory of tuning files for a side (for what -Tune cannot give)
 #   ... -LabelA, -LabelB             written on each side's frames
@@ -20,6 +21,7 @@ param(
     [double]$Span = 3.0,
     [double]$Every = 0.033,
     [string]$Camera = 'side',
+    [switch]$Follow,
     [string]$TuneA,
     [string]$TuneB,
     [string]$TuningDirA,
@@ -59,6 +61,7 @@ foreach ($side in $sides) {
     $side.Video = Join-Path $RepoRoot "Saved\Films\$($side.Tag)\film.mp4"
     if (Test-Path $side.Video) { Remove-Item $side.Video -Force }
     $entry = [ordered]@{ file = $source; tag = $side.Tag; around = $Around; span = $Span; every = $Every; camera = $Camera; video = $true }
+    if ($Follow) { $entry.follow = $true }
     if ($side.Tune) { $entry.tune = $side.Tune }
     if ($side.Dir) { $entry.tuning_dir = [System.IO.Path]::GetFullPath($side.Dir) }
     if ($Duration -gt 0) { $entry.duration = $Duration }
