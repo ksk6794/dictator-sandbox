@@ -19641,3 +19641,10 @@ one frame gives one of the trunk's, the head's and the legs' rules. The suite 42
 atural.ps1 -Quick -Label q507`, on the suite of 21:24 with the files' values,
 beside `q504`: every row's verdict as it was; C25 386 N*m (`life_regroup_soon`) in both, over 100 N*m in 249 scenarios for 248 (the new
 `prop_held_box_face`); C44 the face held after 23 knockdowns for 22 (the same scenario); C41 out as in `q504` (decision 505).
+
+**Things thrown at an arm, tried and taken back (21:28 to 21:43).** The light box thrown at 8, 12 and 16 m/s across the body's side at
+the shoulder, the forearm and the hand (`Saved\Sweeps\aud_a25`, `aud_a26`, twelve aims): the arms hang close to the trunk and the box
+meets the trunk (decision 475's sharp blow: covered) or misses; on the left upper arm at 12 m/s it met it with 3.5 N*s and the forearm
+with 1.5, unnoticed. 507's rule for the arms (a `sharp_arm_thing_ns` of its own, built, `aud_a27`) changed no run: the box meets the round
+arm glancing, 5.25 m/s along its push of its 12 (a log of the contact, taken out), which grades to 2.5 N*s, under what it gave. Taken
+out of the code: a switch that changes nothing is not kept. As the shoulder's of decision 503.
