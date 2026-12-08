@@ -84,8 +84,84 @@ bool FSandboxHandRig::Build(const TArray<FName>& InNames, const TArray<int32>& I
 			Hinges[Finger][Joint] = RefMesh[Bone].GetRotation().Inverse().RotateVector(Hinge);
 		}
 	}
+	// Each finger's turn in the palm's plane that lays its first segment parallel to the middle finger's (the fingers brought together).
+	const FVector MiddleWay = RefMesh[Joints[2][1]].GetLocation() - RefMesh[Joints[2][0]].GetLocation();
+	const FVector MiddleFlat = (MiddleWay - PalmNormal * FVector::DotProduct(MiddleWay, PalmNormal)).GetSafeNormal();
+	for (int32 Finger = 0; Finger < 5; ++Finger)
+	{
+		const int32 Bone = Joints[Finger][0];
+		SpreadAxes[Finger] = RefMesh[Bone].GetRotation().Inverse().RotateVector(PalmNormal);
+		Together[Finger] = 0.0;
+		if (Finger == 0 || Finger == 2)
+		{
+			continue;
+		}
+		const FVector Way = RefMesh[Joints[Finger][1]].GetLocation() - RefMesh[Bone].GetLocation();
+		const FVector Flat = (Way - PalmNormal * FVector::DotProduct(Way, PalmNormal)).GetSafeNormal();
+		Together[Finger] = FMath::RadiansToDegrees(FMath::Atan2(FVector::DotProduct(PalmNormal, FVector::CrossProduct(Flat, MiddleFlat)), FVector::DotProduct(Flat, MiddleFlat)));
+	}
 	bBuilt = true;
+	for (int32 Finger = 0; Finger < 5; ++Finger)
+	{
+		FingerBones[Finger].Reset();
+	}
+	for (int32 Bone = 0; Bone < Names.Num(); ++Bone)
+	{
+		const int32 Joint = FingerJointOf(Bone);
+		if (Joint != INDEX_NONE)
+		{
+			FingerBones[Joint / 3].Add(Bone);
+		}
+	}
 	return true;
+}
+
+void FSandboxHandRig::PoseFingerInMesh(const FSandboxHandCurls& Curls, int32 Finger, TArray<FTransform>& InOutSpace) const
+{
+	if (!bBuilt || Finger < 0 || Finger >= 5 || InOutSpace.Num() != RefLocal.Num())
+	{
+		return;
+	}
+	for (const int32 Bone : FingerBones[Finger])
+	{
+		FTransform Local = RefLocal[Bone];
+		for (int32 Joint = 0; Joint < 3; ++Joint)
+		{
+			if (Joints[Finger][Joint] != Bone)
+			{
+				continue;
+			}
+			// As Pose turns it: in the palm's plane first, then about its hinge.
+			if (Joint == 0 && Curls.SpreadDeg[Finger] != 0.0)
+			{
+				Local.SetRotation((Local.GetRotation() * FQuat(SpreadAxes[Finger], FMath::DegreesToRadians(Curls.SpreadDeg[Finger]))).GetNormalized());
+			}
+			if (Curls.Deg[Finger][Joint] != 0.0)
+			{
+				Local.SetRotation((Local.GetRotation() * FQuat(Hinges[Finger][Joint], FMath::DegreesToRadians(Curls.Deg[Finger][Joint]))).GetNormalized());
+			}
+		}
+		const int32 Parent = Parents[Bone];
+		InOutSpace[Bone] = Parent == INDEX_NONE ? Local : Local * InOutSpace[Parent];
+	}
+}
+
+int32 FSandboxHandRig::FingerJointOf(int32 Bone) const
+{
+	for (int32 At = Bone; bBuilt && At != INDEX_NONE && Parents.IsValidIndex(At); At = Parents[At])
+	{
+		for (int32 Finger = 0; Finger < 5; ++Finger)
+		{
+			for (int32 Joint = 0; Joint < 3; ++Joint)
+			{
+				if (Joints[Finger][Joint] == At)
+				{
+					return Finger * 3 + Joint;
+				}
+			}
+		}
+	}
+	return INDEX_NONE;
 }
 
 int32 FSandboxHandRig::JointBone(int32 Finger, int32 Joint) const
@@ -102,6 +178,12 @@ void FSandboxHandRig::Pose(const FSandboxHandCurls& Curls, TArray<FTransform>& O
 	}
 	for (int32 Finger = 0; Finger < 5; ++Finger)
 	{
+		if (Curls.SpreadDeg[Finger] != 0.0)
+		{
+			// Turned in the palm's plane first: the bend that follows is about the hinge as the turn left it.
+			FTransform& Local = OutLocal[Joints[Finger][0]];
+			Local.SetRotation((Local.GetRotation() * FQuat(SpreadAxes[Finger], FMath::DegreesToRadians(Curls.SpreadDeg[Finger]))).GetNormalized());
+		}
 		for (int32 Joint = 0; Joint < 3; ++Joint)
 		{
 			const double Deg = Curls.Deg[Finger][Joint];

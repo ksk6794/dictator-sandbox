@@ -59,6 +59,14 @@ namespace
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_back_cm"), Kind), Values.GrabGripBackCm);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_palm_cm"), Kind), Values.GrabGripPalmCm);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_tilt_deg"), Kind), Values.GrabGripTiltDeg);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_fit"), Kind), Values.GrabGripFit);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_skin_cm"), Kind), Values.GrabGripSkinCm);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_base_deg"), Kind), Values.GrabGripBaseDeg);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_palm_clear_cm"), Kind), Values.GrabGripPalmClearCm);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_press_cm"), Kind), Values.GrabGripPressCm);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_thumb_out_deg"), Kind), Values.GrabGripThumbOutDeg);
+			Visitor(FString::Printf(TEXT("effectors.%s.mesh_wrap_skin_cm"), Kind), Values.MeshWrapSkinCm);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_middle_deg"), Kind), Values.GrabGripMiddleDeg);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_force_n"), Kind), Values.StrikeForceN);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_stiffness_n_per_m"), Kind), Values.StrikeStiffnessNPerM);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_through_cm"), Kind), Values.StrikeThroughCm);
@@ -84,6 +92,8 @@ namespace
 			Visitor(FString::Printf(TEXT("effectors.%s.mesh_close_s"), Kind), Values.MeshCloseS);
 			Visitor(FString::Printf(TEXT("effectors.%s.mesh_wrap"), Kind), Values.MeshWrap);
 			Visitor(FString::Printf(TEXT("effectors.%s.mesh_wrap_finger_cm"), Kind), Values.MeshWrapFingerCm);
+			Visitor(FString::Printf(TEXT("effectors.%s.mesh_wrap_joints"), Kind), Values.MeshWrapJoints);
+			Visitor(FString::Printf(TEXT("effectors.%s.mesh_together"), Kind), Values.MeshTogether);
 			Visitor(FString::Printf(TEXT("effectors.%s.mesh_fit"), Kind), Values.MeshFit);
 			Visitor(FString::Printf(TEXT("effectors.%s.mesh_fit_skin_cm"), Kind), Values.MeshFitSkinCm);
 		};
@@ -260,6 +270,8 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("effectors.hand.grab_grip_back_cm"), Hand.GrabGripBackCm, -10.0, 10.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.grab_grip_palm_cm"), Hand.GrabGripPalmCm, -10.0, 10.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.grab_grip_tilt_deg"), Hand.GrabGripTiltDeg, -60.0, 60.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_fit"), Hand.GrabGripFit, 0.0, 3.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_skin_cm"), Hand.GrabGripSkinCm, 0.0, 6.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_force_n"), Hand.StrikeForceN, 0.0, 10000.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_stiffness_n_per_m"), Hand.StrikeStiffnessNPerM, 0.0, 100000.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_through_cm"), Hand.StrikeThroughCm, 0.0, 100.0, false, OutError) ||
@@ -290,6 +302,14 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("effectors.hand.mesh_close_s"), Hand.MeshCloseS, 0.0, 2.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.mesh_wrap"), Hand.MeshWrap, 0.0, 1.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.mesh_wrap_finger_cm"), Hand.MeshWrapFingerCm, 0.1, 3.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.mesh_wrap_joints"), Hand.MeshWrapJoints, 0.0, 1.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.mesh_together"), Hand.MeshTogether, 0.0, 1.5, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_base_deg"), Hand.GrabGripBaseDeg, 0.0, 100.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_palm_clear_cm"), Hand.GrabGripPalmClearCm, -0.5, 2.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_press_cm"), Hand.GrabGripPressCm, 0.0, 0.8, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_thumb_out_deg"), Hand.GrabGripThumbOutDeg, -90.0, 90.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.mesh_wrap_skin_cm"), Hand.MeshWrapSkinCm, 0.0, 2.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_grip_middle_deg"), Hand.GrabGripMiddleDeg, 0.0, 120.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.mesh_fit"), Hand.MeshFit, 0.0, 1.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.mesh_fit_skin_cm"), Hand.MeshFitSkinCm, 0.0, 3.0, false, OutError))
 	{

@@ -122,21 +122,17 @@ def one_side(side):
     cap = [t for t in range(dm.get_num_triangle_i_ds()) if dm.is_valid_triangle_id(t) and t not in before]
     report["cap_triangles"] = len(cap)
     report["cap_uv"] = [skin_uv.x, skin_uv.y] if skin_uv is not None else None
-    back = unreal.Vector(-axis.x, -axis.y, -axis.z)
-    normal_errors = 0
     for tid in cap:
         if skin_uv is not None:
             uvs = unreal.GeometryScriptUVTriangle()
             uvs.uv0, uvs.uv1, uvs.uv2 = skin_uv, skin_uv, skin_uv
             dm.set_mesh_triangle_u_vs(0, tid, uvs)
-        try:
-            normals = unreal.GeometryScriptTriangle()
-            normals.vector0, normals.vector1, normals.vector2 = back, back, back
-            unreal.GeometryScript_Normals.set_mesh_triangle_normals(dm, tid, normals)
-        except Exception as error:  # noqa: BLE001 (the cap keeps the fill's normals, and the report says why)
-            normal_errors += 1
-            report["cap_normal_error"] = str(error)[:200]
-    report["cap_normal_errors"] = normal_errors
+    # The normals worked out again, split where the faces meet at more than 60 degrees: the cap is flat with a hard edge, and the
+    # skin beside it keeps a smooth shading (the cap's own normals set on its triangles lit a band of the forearm beside the cut).
+    split = unreal.GeometryScriptSplitNormalsOptions()
+    split.split_by_opening_angle = True
+    split.opening_angle_deg = 60.0
+    unreal.GeometryScript_Normals.compute_split_normals(dm, split, unreal.GeometryScriptCalculateNormalsOptions())
     write = unreal.GeometryScriptCopyMeshToAssetOptions()
     target = unreal.GeometryScriptMeshWriteLOD()
     target.lod_index = 0

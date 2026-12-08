@@ -112,6 +112,16 @@ struct FScenarioProp
 	FRotator Rotation = FRotator::ZeroRotator;
 	/** "handle_cm": a point of the thing, in its own frame from its middle, that a hand takes it by when it closes near it. */
 	TOptional<FVector> HandleCm;
+	/**
+	 * "shape": the thing is turned, round its x, by Specs/props/<shape>.json (decision 495, the bat): each point a distance along its x from
+	 * its middle and the radius there, cm. Its collision is a chain of capsules, one between each two points; its look the surface of
+	 * revolution of the same points. Empty: a box or boxes.
+	 */
+	FString Shape;
+	TArray<FVector2D> ProfileCm;
+	/** The look's colour and roughness (the engine's basic shape material); unset: that material as it is. */
+	TOptional<FLinearColor> Color;
+	double Roughness = 0.5;
 };
 
 /** Optional pass criteria. Unset values are not checked. Field names are listed in Scenarios/README.md. */

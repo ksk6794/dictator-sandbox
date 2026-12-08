@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 494; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 495; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -404,7 +404,8 @@ before it.
 - A hand's force cap is 300 N, also when two hands hold one body: the body is drawn onto its toes, and the effort shows as the hands' lag and the vibration. By: `effectors.hand.max_force_n` 300. Decisions: 46.
 - A held arm of a body getting up yields or pulls in by the body's state, its bend carried with its reach; a tuning value forces either answer. By: `getup.arm_answer` 1 (0 nothing, 2 yields, 3 pulls in), `getup.arm_yield_scale` 0.3, `getup.arm_pull_scale` 1.5. Decisions: 392, 52, 48, 19.
 - A standing body's held arm gives by the mechanics first; then the body yields, and a body pulled along the floor walks the pull's way (the legs that follow a pull, section 5). The reflex has no delay in the files. By: `reactions.reflex_delay_s` 0, `balance.pull_walk` 1, `balance.pull_walk_level_deg` 30. Decisions: 432, 103, 48, 19.
-- A thing taken by its handle is held in the fist: the handle across the palm from the little finger's side toward the index's, the thing's longer part out of the thumb's side, the fingers round it; not as it lay when the hand closed. By: `effectors.hand.grab_handle_grip` 1, `effectors.hand.grab_grip_back_cm` 3, `effectors.hand.grab_grip_palm_cm` 3, `effectors.hand.grab_grip_tilt_deg` 15. Decisions: 483.
+- A thing taken by its handle is held in the fist, the thing's longer part out of the thumb's side; not as it lay when the hand closed. The handle lies on the line in the hand that the four fingers close on tightest, base joint first, with no skin of the palm, the ball of the thumb or an open finger in it (the pads let 0.2 cm in), the thumb turned out before it wraps the handle; the fingers together, each joint closed until its own skin meets the thing. By: `effectors.hand.grab_handle_grip` 1, `effectors.hand.grab_grip_fit` 3, `effectors.hand.grab_grip_press_cm` 0.2, `effectors.hand.grab_grip_palm_clear_cm` -0.2, `effectors.hand.grab_grip_thumb_out_deg` 50, `effectors.hand.mesh_wrap_joints` 1, `effectors.hand.mesh_together` 1, `effectors.hand.mesh_wrap_skin_cm` 0.02, `effectors.hand.mesh_fist_base_deg` 90 (110, 75). Decisions: 495, 483.
+- A scenario's thing may be a turned thing of `Specs/props` (a baseball bat): capsules along its profile, a lathe for its look. Decisions: 495.
 - A second hand that closes on a thing the other hand holds takes it in its fist where it closes, on the thing's line, turned the least way; the blow is harder only by the second arm's own blow and the two fists' hold on the stick's turn, nothing added. The hold's multiple for a blow with a thing stays 5 (20 fells the body from 7 m/s with the fist's grip). By: `effectors.hand.grab_handle_grip` 1, `effectors.hand.strike_held` 1, `effectors.hand.strike_hold_scale` 5. Decisions: 484.
 
 **The visible hands**
@@ -1008,7 +1009,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 495 rows (494 numbers; two rows carry the number 390): 297 in force, 147 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 496 rows (495 numbers; two rows carry the number 390): 297 in force, 148 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1495,7 +1496,7 @@ Of the register's 495 rows (494 numbers; two rows carry the number 390): 297 in 
 | 480 | 12-08 | R4 | in force | A throw's early release of the pull walk: its drop and step built at 0, not offered (a slow throw fells the body) |
 | 481 | 12-08 | R4 | in force | The lead yields to the hand the body has walked past (balance.pull_walk_held_yield 1), on under the delegation; for his look |
 | 482 | 12-08 | behaviour | in force | A body face down that covers itself keeps its legs half down (behaviour.cover_prone_legs 0.5), on under the delegation; for his look |
-| 483 | 12-08 | hands | in force | A stick held in the fist, its handle across the palm (effectors.hand.grab_handle_grip 1), by the owner's word, kept by his yes on the films |
+| 483 | 12-08 | hands | revised by 495 | A stick held in the fist, its handle across the palm (effectors.hand.grab_handle_grip 1), by the owner's word, kept by his yes on the films |
 | 484 | 12-08 | hands | in force | A stick taken in two hands: the second fist on its line where it closes; two arms' blows behind it; the hold's multiple stays 5; kept by his yes on the films |
 | 485 | 12-08 | get-up | in force | A get-up's clip after a roll begins from the muscles' target, not the body's pose (getup.start_from_target 1); C25's jump at every roll's end gone |
 | 486 | 12-08 | lying | in force | The arms of a body on its back let down at once by muscles of their own (life.supine_arms 1); 14 phase-timed scenarios rewritten; kept by his yes on the films |
@@ -1507,6 +1508,7 @@ Of the register's 495 rows (494 numbers; two rows carry the number 390): 297 in 
 | 492 | 12-08 | behaviour | in force | A struggling limb's target goes round its root, not across it (behaviour.struggle_target_arc 1): the thigh's 448 N*m jump of a mirrored drag gone; kept by his yes on the films |
 | 493 | 12-08 | lying | in force | A cover that takes the arms of a body on its back comes in on the lying body's muscles (life.supine_arms_yield 1): C43 within; the step after a get-up is the regroup, left; kept by his yes |
 | 494 | 12-08 | hands | in force | The player's hands a person's bare hands cut from the first MetaHuman (effectors.hand.mesh 2, mesh_wrist_back_cm 3.35); the two-hand chest scenario at 5 m/s; kept by his yes |
+| 495 | 12-08 | hands | in force | A baseball bat (Specs/props); a fist that holds a handle tight with no skin in it, the thumb turned out before it wraps (grab_grip_fit 3); kept by his yes on the sheets |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

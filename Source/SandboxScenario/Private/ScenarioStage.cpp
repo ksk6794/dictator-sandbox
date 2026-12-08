@@ -5,6 +5,12 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/DynamicMeshComponent.h"
+#include "DynamicMesh/DynamicMesh3.h"
+#include "DynamicMesh/DynamicMeshAttributeSet.h"
+#include "DynamicMesh/MeshNormals.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "UDynamicMesh.h"
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -564,6 +570,76 @@ void FScenarioStage::TellBodyWhatMoves(const ASandboxEffectorRig* Rig, TConstArr
 	Controller->TellSeen(Seen);
 }
 
+namespace
+{
+	// The look of a turned thing (decision 495): a surface of revolution round its x, LatheSides round, with a flat cap at each end.
+	constexpr int32 LatheSides = 32;
+
+	void MakeLatheVisual(AActor& Actor, UPrimitiveComponent& Body, const FScenarioProp& Prop)
+	{
+		UDynamicMeshComponent* Visual = NewObject<UDynamicMeshComponent>(&Actor, TEXT("Visual"));
+		Visual->SetupAttachment(&Body);
+		Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Visual->SetGenerateOverlapEvents(false);
+		Visual->GetDynamicMesh()->EditMesh([&Prop](UE::Geometry::FDynamicMesh3& Mesh)
+		{
+			Mesh.Clear();
+			const int32 Rings = Prop.ProfileCm.Num();
+			TArray<int32> Ids;
+			for (const FVector2D& Point : Prop.ProfileCm)
+			{
+				for (int32 Side = 0; Side < LatheSides; ++Side)
+				{
+					const double Angle = 2.0 * UE_DOUBLE_PI * Side / LatheSides;
+					Ids.Add(Mesh.AppendVertex(FVector3d(Point.X, Point.Y * FMath::Cos(Angle), Point.Y * FMath::Sin(Angle))));
+				}
+			}
+			for (int32 Ring = 0; Ring + 1 < Rings; ++Ring)
+			{
+				for (int32 Side = 0; Side < LatheSides; ++Side)
+				{
+					const int32 Next = (Side + 1) % LatheSides;
+					const int32 A = Ids[Ring * LatheSides + Side], B = Ids[Ring * LatheSides + Next];
+					const int32 C = Ids[(Ring + 1) * LatheSides + Side], D = Ids[(Ring + 1) * LatheSides + Next];
+					// Faces outward: the profile's x falls from the knob toward the far end.
+					Mesh.AppendTriangle(A, B, C);
+					Mesh.AppendTriangle(B, D, C);
+				}
+			}
+			for (int32 End = 0; End < 2; ++End)
+			{
+				const int32 Ring = End == 0 ? 0 : Rings - 1;
+				const int32 Centre = Mesh.AppendVertex(FVector3d(Prop.ProfileCm[Ring].X, 0.0, 0.0));
+				for (int32 Side = 0; Side < LatheSides; ++Side)
+				{
+					const int32 A = Ids[Ring * LatheSides + Side], B = Ids[Ring * LatheSides + (Side + 1) % LatheSides];
+					if (End == 0)
+					{
+						Mesh.AppendTriangle(Centre, B, A);
+					}
+					else
+					{
+						Mesh.AppendTriangle(Centre, A, B);
+					}
+				}
+			}
+			Mesh.EnableAttributes();
+			UE::Geometry::FMeshNormals::InitializeOverlayToPerVertexNormals(Mesh.Attributes()->PrimaryNormals(), false);
+		});
+		if (UMaterialInterface* Basic = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
+		{
+			UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(Basic, Visual);
+			if (Prop.Color.IsSet())
+			{
+				Material->SetVectorParameterValue(TEXT("Color"), Prop.Color.GetValue());
+			}
+			Material->SetScalarParameterValue(TEXT("Roughness"), static_cast<float>(Prop.Roughness));
+			Visual->SetMaterial(0, Material);
+		}
+		Visual->RegisterComponent();
+	}
+}
+
 TArray<AActor*> FScenarioStage::SpawnProps(UWorld& World, const FScenarioSpec& Spec)
 {
 	TArray<AActor*> Props;
@@ -578,7 +654,8 @@ TArray<AActor*> FScenarioStage::SpawnProps(UWorld& World, const FScenarioSpec& S
 		Params.Name = FindObjectFast<UObject>(World.GetCurrentLevel(), Wanted) ? MakeUniqueObjectName(World.GetCurrentLevel(), AActor::StaticClass(), Wanted) : Wanted;
 		AActor* Actor = World.SpawnActor<AActor>(AActor::StaticClass(), FTransform(Prop.Rotation, Prop.LocationCm), Params);
 		// A thing made of boxes is one body with several shapes (USandboxPropComponent); a thing of one box is a box component.
-		const bool bMany = Prop.Boxes.Num() > 0;
+		const bool bTurned = Prop.ProfileCm.Num() > 1;
+		const bool bMany = Prop.Boxes.Num() > 0 || bTurned;
 		UPrimitiveComponent* Box = nullptr;
 		UBoxComponent* Single = nullptr;
 		USandboxPropComponent* Several = nullptr;
@@ -613,7 +690,14 @@ TArray<AActor*> FScenarioStage::SpawnProps(UWorld& World, const FScenarioSpec& S
 			{
 				Boxes.Emplace(Each.CenterCm, Each.SizeCm);
 			}
-			Several->SetBoxes(Boxes);
+			if (bTurned)
+			{
+				Several->SetProfile(Prop.ProfileCm);
+			}
+			else
+			{
+				Several->SetBoxes(Boxes);
+			}
 		}
 		Box->SetCollisionProfileName(TEXT("PhysicsActor"));
 		Box->SetGenerateOverlapEvents(false);
@@ -640,7 +724,11 @@ TArray<AActor*> FScenarioStage::SpawnProps(UWorld& World, const FScenarioSpec& S
 			Visual->SetRelativeScale3D(Size / 100.0);
 			Visual->RegisterComponent();
 		};
-		if (bMany)
+		if (bTurned)
+		{
+			MakeLatheVisual(*Actor, *Box, Prop);
+		}
+		else if (bMany)
 		{
 			for (int32 Part = 0; Part < Prop.Boxes.Num(); ++Part)
 			{

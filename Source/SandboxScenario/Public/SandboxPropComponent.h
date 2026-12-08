@@ -8,7 +8,7 @@ class UBodySetup;
 
 /**
  * The body of a scenario's thing that is made of several boxes (a table: its top and four legs): one rigid body with
- * the boxes as its collision shapes, whose origin is the thing's own. It has no look of its own (the stage hangs a
+ * the boxes (or a turned thing's capsules) as its collision shapes, whose origin is the thing's own. It has no look of its own (the stage hangs a
  * cube mesh on it for each box). A thing of a single box is a UBoxComponent as before.
  */
 UCLASS()
@@ -19,6 +19,9 @@ class SANDBOXSCENARIO_API USandboxPropComponent : public UPrimitiveComponent
 public:
 	/** Before the component is registered: the boxes' middles and edges, cm, from the component's origin. */
 	void SetBoxes(const TArray<TPair<FVector, FVector>>& InBoxes);
+	/** Before the component is registered: a thing turned round its x (decision 495), each point a distance along x and the radius
+	 * there, cm; a capsule between each two points, of their mean radius. */
+	void SetProfile(const TArray<FVector2D>& InProfile);
 
 	virtual UBodySetup* GetBodySetup() override { return Setup; }
 	virtual FBoxSphereBounds CalcBounds(const FTransform& LocalToWorld) const override;

@@ -1,6 +1,77 @@
 #include "ScenarioSpec.h"
 
 #include "SandboxJson.h"
+#include "Misc/Paths.h"
+
+/** A turned thing's spec, Specs/props/<Shape>.json: its profile from the knob's end, mass, handle and look (decision 495). */
+static bool ReadPropShape(FScenarioProp& Out, bool bMassGiven, FString& OutError)
+{
+	const FString Path = FPaths::Combine(FPaths::ProjectDir(), TEXT("Specs"), TEXT("props"), Out.Shape + TEXT(".json"));
+	TSharedPtr<FJsonObject> Json;
+	FString Error;
+	if (!SandboxJson::LoadObject(Path, Json, Error))
+	{
+		OutError = FString::Printf(TEXT("the prop '%s': its shape '%s' cannot be read (%s)"), *Out.Name.ToString(), *Out.Shape, *Error);
+		return false;
+	}
+	const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+	if (!Json->TryGetArrayField(TEXT("profile_cm"), Points) || Points->Num() < 2)
+	{
+		OutError = FString::Printf(TEXT("the shape '%s' needs 'profile_cm', two or more [distance from the knob, diameter] pairs"), *Path);
+		return false;
+	}
+	TArray<FVector2D> FromKnob;
+	for (const TSharedPtr<FJsonValue>& Value : *Points)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Pair = nullptr;
+		if (!Value.IsValid() || !Value->TryGetArray(Pair) || Pair->Num() != 2)
+		{
+			OutError = FString::Printf(TEXT("the shape '%s': every point of 'profile_cm' is [distance, diameter]"), *Path);
+			return false;
+		}
+		const FVector2D Point((*Pair)[0]->AsNumber(), (*Pair)[1]->AsNumber() * 0.5);
+		if (Point.Y < 0.1 || Point.Y > 50.0 || (FromKnob.Num() > 0 && Point.X <= FromKnob.Last().X))
+		{
+			OutError = FString::Printf(TEXT("the shape '%s': the distances grow and the diameters lie from 0.2 to 100 cm"), *Path);
+			return false;
+		}
+		FromKnob.Add(Point);
+	}
+	// Its middle is the origin and the knob's end toward +x.
+	const double Middle = 0.5 * (FromKnob[0].X + FromKnob.Last().X);
+	for (const FVector2D& Point : FromKnob)
+	{
+		Out.ProfileCm.Add(FVector2D(Middle - Point.X, Point.Y));
+	}
+	double Number = 0.0;
+	if (!bMassGiven)
+	{
+		if (!Json->TryGetNumberField(TEXT("mass_kg"), Out.MassKg))
+		{
+			OutError = FString::Printf(TEXT("the prop '%s' gives no 'mass_kg' and its shape '%s' none either"), *Out.Name.ToString(), *Path);
+			return false;
+		}
+	}
+	if (!Out.HandleCm.IsSet() && Json->TryGetNumberField(TEXT("handle_from_knob_cm"), Number))
+	{
+		Out.HandleCm = FVector(Middle - Number, 0.0, 0.0);
+	}
+	FVector Color;
+	if (Json->HasField(TEXT("color")))
+	{
+		if (!SandboxJson::TryGetVector(Json, TEXT("color"), Color))
+		{
+			OutError = FString::Printf(TEXT("the shape '%s': 'color' is [r, g, b] from 0 to 1"), *Path);
+			return false;
+		}
+		Out.Color = FLinearColor(Color.X, Color.Y, Color.Z);
+	}
+	if (Json->TryGetNumberField(TEXT("roughness"), Number))
+	{
+		Out.Roughness = Number;
+	}
+	return true;
+}
 
 namespace
 {
@@ -430,12 +501,16 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			const TSharedPtr<FJsonObject>* Prop = nullptr;
 			FScenarioProp& Out = OutSpec.Props.AddDefaulted_GetRef();
 			FString Name;
-			if (!(*Props)[Index].IsValid() || !(*Props)[Index]->TryGetObject(Prop) || !(*Prop)->TryGetStringField(TEXT("name"), Name) || Name.IsEmpty() ||
-				!(*Prop)->TryGetNumberField(TEXT("mass_kg"), Out.MassKg) || !SandboxJson::TryGetVector(*Prop, TEXT("location_cm"), Out.LocationCm) ||
-				(*Prop)->HasField(TEXT("boxes")) == (*Prop)->HasField(TEXT("size_cm")) ||
+			const bool bObject = (*Props)[Index].IsValid() && (*Props)[Index]->TryGetObject(Prop) && Prop && (*Prop).IsValid();
+			const bool bShaped = bObject && (*Prop)->TryGetStringField(TEXT("shape"), Out.Shape);
+			const int32 Kinds = bObject ? ((*Prop)->HasField(TEXT("boxes")) ? 1 : 0) + ((*Prop)->HasField(TEXT("size_cm")) ? 1 : 0) + (bShaped ? 1 : 0) : 0;
+			const bool bMassGiven = bObject && (*Prop)->HasField(TEXT("mass_kg"));
+			if (!bObject || !(*Prop)->TryGetStringField(TEXT("name"), Name) || Name.IsEmpty() ||
+				(!bShaped && !bMassGiven) || (bMassGiven && !(*Prop)->TryGetNumberField(TEXT("mass_kg"), Out.MassKg)) ||
+				!SandboxJson::TryGetVector(*Prop, TEXT("location_cm"), Out.LocationCm) || Kinds != 1 ||
 				((*Prop)->HasField(TEXT("size_cm")) && !SandboxJson::TryGetVector(*Prop, TEXT("size_cm"), Out.SizeCm)))
 			{
-				OutError = FString::Printf(TEXT("props[%d] needs 'name', 'mass_kg', 'location_cm' [x, y, z] and either 'size_cm' [x, y, z] (a box, location_cm is its middle) or 'boxes'"), Index);
+				OutError = FString::Printf(TEXT("props[%d] needs 'name', 'mass_kg', 'location_cm' [x, y, z] and one of 'size_cm' [x, y, z] (a box, location_cm is its middle), 'boxes' or 'shape' (Specs/props/<shape>.json, which may give the mass)"), Index);
 				return false;
 			}
 			Out.Name = FName(*Name);
@@ -459,7 +534,19 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 					}
 				}
 			}
-			if ((Out.Boxes.Num() == 0 && (Out.SizeCm.GetMin() < 1.0 || Out.SizeCm.GetMax() > 1000.0)) || Out.MassKg <= 0.0 || Out.MassKg > 1000.0)
+			if ((*Prop)->HasField(TEXT("handle_cm")))
+			{
+				FVector Handle;
+				if (SandboxJson::TryGetVector(*Prop, TEXT("handle_cm"), Handle))
+				{
+					Out.HandleCm = Handle;
+				}
+			}
+			if (bShaped && !ReadPropShape(Out, bMassGiven, OutError))
+			{
+				return false;
+			}
+			if ((Out.Boxes.Num() == 0 && !bShaped && (Out.SizeCm.GetMin() < 1.0 || Out.SizeCm.GetMax() > 1000.0)) || Out.MassKg <= 0.0 || Out.MassKg > 1000.0)
 			{
 				OutError = FString::Printf(TEXT("props[%d] '%s': edges from 1 to 1000 cm and a mass above 0 and up to 1000 kg"), Index, *Name);
 				return false;

@@ -5,11 +5,23 @@
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
     "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
     "attached_grooms": [
-      {"binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding", "materials": ["/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair", "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"]},
-      {"binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding", "materials": ["/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"]}
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
     ],
     "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh", "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
     ],
     "location_cm": [
       0,
@@ -100,121 +112,173 @@
         },
         {
           "t": 1.8,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            185,
-            60,
-            140
+            187.71,
+            58.95,
+            141.16
           ]
         },
         {
           "t": 3.0,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            150,
-            140
+            90.71,
+            148.95,
+            141.16
           ]
         },
         {
           "t": 3.6,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            150,
-            140
+            90.71,
+            148.95,
+            141.16
           ]
         },
         {
           "t": 3.7,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            145,
-            140
+            90.71,
+            143.95,
+            141.16
           ]
         },
         {
           "t": 3.8,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            130,
-            140
+            90.71,
+            128.95,
+            141.16
           ]
         },
         {
           "t": 3.9,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            105,
-            140
+            90.71,
+            103.95,
+            141.16
           ]
         },
         {
           "t": 4.0,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            70,
-            140
+            90.71,
+            68.95,
+            141.16
           ]
         },
         {
           "t": 4.08,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            30,
-            140
+            90.71,
+            28.95,
+            141.16
           ]
         },
         {
           "t": 4.155,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            -10,
-            140
+            90.71,
+            -11.05,
+            141.16
           ]
         },
         {
           "t": 4.23,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            -50,
-            140
+            90.71,
+            -51.05,
+            141.16
           ]
         },
         {
           "t": 4.83,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            -50,
-            140
+            90.71,
+            -51.05,
+            141.16
           ],
           "grip": 1
         },
         {
           "t": 4.93,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            88,
-            -50,
-            140
+            90.71,
+            -51.05,
+            141.16
           ],
           "grip": 0
         },
         {
           "t": 5.43,
-          "rotation_deg": [-62.4, -179.9, -0.1],
+          "rotation_deg": [
+            -49.63,
+            179.02,
+            -0.21
+          ],
           "location_cm": [
-            150,
-            -50,
-            160
+            152.71,
+            -51.05,
+            161.16
           ],
           "grip": 0
         }

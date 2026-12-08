@@ -101,6 +101,13 @@ struct FSandboxEffectorTuning
 	double GrabGripPalmCm = 0.0;
 	double GrabGripTiltDeg = 0.0;
 	/**
+	 * Above 0.5 (decision 495) the handle's line lies out of the knuckles' row by GrabGripSkinCm, where the palm's skin is, and by the
+	 * handle's own half thickness toward the palm, measured on the held body's shapes as the hand closes, so that its surface lies on the
+	 * skin and not in it, whatever the thing; GrabGripPalmCm is then not read. 0: GrabGripPalmCm out of the row for every handle.
+	 */
+	double GrabGripFit = 0.0;
+	double GrabGripSkinCm = 0.0;
+	/**
 	 * A blow. A hand that meets something while it moves faster than StrikeSpeedMps has, for StrikeS, a higher
 	 * force cap and a stiffer spring: the arm's push behind the fist. How much higher grows with the speed, up
 	 * to StrikeForceN and StrikeStiffnessNPerM at StrikeFullSpeedMps. Pushing, holding and dragging keep the cap
@@ -159,6 +166,33 @@ struct FSandboxEffectorTuning
 	 */
 	double MeshWrap = 0.0;
 	double MeshWrapFingerCm = 0.0;
+	/**
+	 * Above 0.5 (with MeshWrap; decision 495) a finger closes on what it holds joint by joint, as a hand's does: all its joints together
+	 * until its first segment lies on the thing, then the two outer ones until the middle segment does, then the last until its tip does;
+	 * a segment that would start in the thing is opened until it is not. The finger then wraps round a handle and does not stop at the
+	 * first touch of its tip. 0: the whole finger at one share, the furthest at which none of it touches.
+	 */
+	double MeshWrapJoints = 0.0;
+	/** How far the fingers come together as they close (decision 495): at a finger's full curl its knuckle turned in the palm's plane by
+	 * this share of the turn that lays it parallel to the middle finger; in proportion on the way. 0 the mesh's own spread. */
+	double MeshTogether = 0.0;
+	/** grab_grip_fit 2: the angles, degrees, of the four fingers' base and middle joints in a tight grip (decision 495); the handle is laid
+	 * where those two segments of each finger touch it, the line through the four places. */
+	double GrabGripBaseDeg = 0.0;
+	/** grab_grip_fit 2: the gap, cm, the handle keeps from the palm's skin (the mesh's points that no finger joint of the four moves, the
+	 * thumb's base), below 0 the flesh pressed in by as much; the fingers' bend is scaled down from grab_grip_base_deg and
+	 * grab_grip_middle_deg until the handle they hold keeps it. */
+	double GrabGripPalmClearCm = 0.0;
+	/** grab_grip_fit 3: how far, cm, a finger's skin may press into the held handle as it closes on it (the pads of a hand that grips
+	 * flatten on it); 0 the fingers stop where their skin meets it. */
+	double GrabGripPressCm = 0.0;
+	/** grab_grip_fit 3: the thumb's base turned this many degrees out from the palm before it closes round a handle (the thumb's
+	 * open angle of its base, 0 as an empty hand opens it): the handle can lie against the palm and the thumb wrap it from outside. */
+	double GrabGripThumbOutDeg = 0.0;
+	/** Above 0 (with mesh_wrap_joints): a finger's segment touches the held body when a point of its own skin (the mesh's points whose
+	 * largest weight is that segment's bone) comes within this many cm of it, instead of the balls of mesh_wrap_finger_cm. */
+	double MeshWrapSkinCm = 0.0;
+	double GrabGripMiddleDeg = 0.0;
 	/**
 	 * The hand's bodies fitted to the visible hand (with Mesh; stage 2c of docs/recon/window3_plan.md). Above 0.5 the sizes are taken
 	 * from the mesh's bones as the hand is made: the fist's box (its wrist, every finger joint and tip at grip 1, grown by MeshFitSkinCm

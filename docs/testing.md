@@ -19225,3 +19225,51 @@ expectations as before). The suite 385 of 385, C25's largest 385.9 N*m as before
 the four with a stick changed. Pictures: `Saved\Films\hands494\compare.jpg` (the hands before a camera at about a player's distance,
 open, half closed and a fist, and a stick held in the fist; the glove above, the bare hand below; `hands494_1`, `_2`, `stick494_1`,
 `_2`). Not seen in the headset. Baseline `hands_494`. Kept by the owner's «Оставляем (Рекомендую)» on the sheet.
+
+## The bat and the tight fist: decision 495 (8 December 2026, 14:40 to 16:30)
+
+The owner's words, in order: a finger melts into the stick, and a baseball bat in its place; the grip sure and firm, and a second hand
+that can take it; throwing, a bounce and a roll, taking it again, turning it in the hand and passing it from hand to hand (still to do);
+the fingers do not hold the bat tight, all of them round the handle and together; «Ещё плотнее»; then the palm melts into the bat; then,
+of the searched grip, the thumb.
+
+**The bat.** `Specs/props/bat.json`: a profile of 13 points, 84 cm, 0.9 kg, the handle 2.5 cm thick from 2.2 to 12 cm from the knob, the
+barrel 6.6 cm. `FScenarioSpec` reads `"shape"`; `USandboxPropComponent::SetProfile` makes a capsule between each two points; the stage's
+look a `UDynamicMeshComponent` lathe of 32 sides with flat ends (normals per vertex), the engine's basic material with the spec's colour
+and roughness.
+
+**The fist's look.** The fist was 65, 85, 55 degrees: a hand that holds loosely. 90, 110, 75 (`mesh_fist_*`). The four fingers spread as
+the mesh has them; `FSandboxHandRig::TogetherDeg` is each finger's turn in the palm's plane that lays it parallel to the middle finger,
+applied before the curl in the share of the knuckle's close (`mesh_together` 1). A joint closes on its own (`mesh_wrap_joints` 1): the
+three of a finger a step at a time (32 steps), a segment that touches stops its joint and the ones before it; the touch read from the hand
+mesh's own skin (`USkeletalMesh`'s imported model, every second vertex, about 760 points a hand, each in its largest bone's frame;
+`FingerJointOf` walks a MetaHuman's helper bones such as `index_03_half_r` to their finger joint), a point within `mesh_wrap_skin_cm`
+0.02 of the held body.
+
+**Where the handle lies.** Laid by the old line (decision 483) or by the fingers bent to set angles (mode 2), the handle went into the
+palm (the owner's sheet), and with the palm kept clear the fingers bent only 0.55 of the way: the palm is cupped, and a straight line
+through it at a tight bend lay about 1 cm deep in its two edges (the little finger's metacarpal at 3.3 cm along the line, the web by the
+index at 4.6), its middle clear. Mode 3 searches the line instead: from the middle knuckle, 17 by 10 by 7 lines (back 3 to forward 5 cm
+along the fingers, 0 to 4.5 cm out of the palm, -30 to 30 degrees), then 27 at half steps round the best; a line refused that has palm
+skin or the ball of the thumb nearer than the handle and `grab_grip_palm_clear_cm`, an open finger's or the thumb's skin in it, or skin
+in front of it across the fingers' width (the line inside the hand: the first search found one 0.5 cm out of the knuckle); each finger
+closed on the line base first, then the middle, then the tip (closing all three together the tip touched first and held the whole
+finger open, 0.62/0.62/0.62); the score the mean of the shares, a finger that touches nowhere counted -0.5 (the first score took lines
+the thumb and the little finger closed past untouched). Fingers' skin let 0.2 cm into the handle and the palm's 0.2 cm: a rigid mesh
+cannot bend the knuckle round a handle that lies on the finger's base without it (the pads of a hand flatten). The thumb's skin was first
+left out: the owner saw it in the bat. With it in, the handle lay 1 cm further out (fingers 0.56 of a fist); `grab_grip_thumb_out_deg` 50
+turns the thumb's base out before it closes, and the handle lies against the palm again (0.63, the four fingers 0.78/0.44/0.84,
+0.81/0.28/1.00, 0.78/0.25/1.00, 0.72/0.16/0.81). The fingers' shares are the search's, so the look is the one judged. The search took
+about 0.1 s in the process's log, once for each handle thickness to the millimetre and each hand (not measured in the headset).
+
+**Scenarios.** At `grab_grip_fit` 0 and the old values the suite was 385 of 385 with every hash as `hands_494` (baseline
+`grip495_off`). On: four stick scenarios moved; `prop_stick_two_hands_fells` stood (doubled over by 45 N*s into the belly: the stick lay
+on another line). `Saved\Recon\w8`'s hand turns were made for the old line; each keyframe's turn R became R*Q (Q the new line onto the
+old in the hand's frame, the grip point kept: the right's line 0.67, 0.02, 0.74 for 0.49, 0, 0.87), and the four pass; the felling one is
+now the swing at the shoulder's height at 12 m/s (`swing2_140_12`; at the chest 10 and 12 m/s and the shoulder 10 stood). The bat's four
+from the stick's swings (`prop_bat_*`, the bat's handle where the stick's was, the second hand 8.5 cm on): its two-hand swings of that set
+at 95 to 152 cm and 10 or 12 m/s felt 19.5 to 33.4 N*s and none fell, and its strike at the arm felt 3.3; `prop_bat_blow_torso` and
+`prop_bat_two_hands_chest` pass and are kept, the other two not made. Re-aimed for the bat's own line they missed (the line of a round
+handle 1.25 cm thick is another than the square stick's 2 cm), so the bat's are not re-aimed. 387 of 387, C25's largest 385.9 N*m as
+before, the grab demo and the record and replay as before. Sheets: the scratch sheets sent to the owner (`sheet495_palm`, `_thumb2`,
+`_out`), the film tags `bg_out50_*`. Baseline `grip495`. Kept by his «Да, оставить (Рекомендую)».
