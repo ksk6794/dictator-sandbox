@@ -18630,7 +18630,9 @@ rewritten. The rest of its figures hold (8 December, 02:50, both values by `-Tun
 first attempt (`Saved/Matrix/getup_seeds/supdamp_seeds`), the knockdowns 8 of 8, the scorecard `-Quick` 23 within and 11 outside as
 the files' own run beside it (`supdamp_nat` against `files_nat_0250`; no row changes its verdict). The later start is the cover's:
 `command_get_up_near`'s body lets its cover go at 4.30 s either way and begins at 5.22 s for 4.79; the jerk is the gathering
-get-up's left hand (`Saved/Sweeps/supstart`), at 0.2 s of damping and not at the arms' pose alone.
+get-up's left hand (`Saved/Sweeps/supstart`), at 0.2 s of damping and not at the arms' pose alone. The get-up's start values do not
+reach it: `getup.start_from_target` 1, `getup.start_arms_at` 0.3 and `getup.start_blend_s` 0.6 each leave the three figures to the
+digit (`Saved/Sweeps/supstart2`), so the jerk is the lying arm's own motion as the get-up's arms take over, not the start's blend.
 
 ### A camera that follows the body (8 December 2026, under decision 476)
 
