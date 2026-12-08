@@ -14359,7 +14359,9 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 			{
 				AddFear(Tuning.Behaviour.FearPerThreat, false);
 			}
-			if (Look.Guard > 0.5 && Look.GuardGraded <= 0.5 && Worst.Part == Tuning.Rig.Head && (Worst.bNear || Worst.TimeToContactS >= Look.GuardTimeS) && GuardSide < 0 &&
+			// Decision 518 (perception.guard_things): a thing thrown at the head raises the event guard though the graded guard answers fists.
+			const bool bEventGuard = Look.GuardGraded <= 0.5 || (Look.GuardThings > 0.5 && Thing.Kind == ESandboxSeenKind::Thing);
+			if (Look.Guard > 0.5 && bEventGuard && Worst.Part == Tuning.Rig.Head && (Worst.bNear || Worst.TimeToContactS >= Look.GuardTimeS) && GuardSide < 0 &&
 				(!Worst.bNear || Look.AnticipateNear > 0.5) &&
 				Look.Anticipate > 0.5 && AnticipateDueS < 0.0 && ElapsedS >= AnticipateUntilS)
 			{
@@ -16124,7 +16126,7 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	const bool bLying = bHurtTrunkLying;
 	const ESandboxBodyState HoldState = bLying ? ESandboxBodyState::Lying : ESandboxBodyState::Standing;
 	const bool bLyingFree = !bLying || ((Tuning.Behaviour.Protect <= 0.5 || ElapsedS >= ProtectUntilS) && ProtectShare <= 0.0 && !bCoverPalmsOn &&
-		!bKnockFaceOn && !StruggleRun.bAttempting && !Offer.bActive);
+		!bKnockFaceOn && !StruggleRun.bAttempting && !Offer.bActive && !bGetUpCommanded);
 	const bool bCan = (bLying ? Life.HurtTrunkLying > 0.5 && State == ESandboxBodyState::Lying : Life.HurtTrunk > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp) &&
 		Tuning.Behaviour.PalmHold > 0.5 && !IsPosedFromOutside() && bLyingFree && Struck && Struck->IsValidBodyInstance();
 	if (HurtTrunkPalmSide >= 0)
@@ -16180,6 +16182,16 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	const double Across = (PointCm - (LeftCm + RightCm) * 0.5) | (LeftCm - RightCm).GetSafeNormal();
 	int32 Side = Name.EndsWith(TEXT("_l")) ? 1 : Name.EndsWith(TEXT("_r")) ? 0 : Across > MiddleCm ? 1 : Across < -MiddleCm ? 0 :
 		IdleDraw(FSandboxChance::EPurpose::HurtTrunk, HurtTrunkDraws) < 0.5 ? 0 : 1;
+	// Decision 517: a lying body does not send the arm it lies on (as the cover's palms and the held face do not); the other, if free of it.
+	if (bLying && ArmCarries(Side))
+	{
+		if (ArmCarries(1 - Side))
+		{
+			bHurtTrunkTried = true;
+			return;
+		}
+		Side = 1 - Side;
+	}
 	if (IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
 	{
 		return;

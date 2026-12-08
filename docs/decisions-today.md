@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 517; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 518; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -135,7 +135,8 @@ before it.
 - The hand on a hurt thigh lies on it: its place is taken up the thigh to within 0.9 of the arm's reach, turned round the thigh by 0.75, the hand aimed 10 degrees into the surface, and the trunk leans to it. By: `life.hurt_leg_reach_share` 0.9, `life.hurt_leg_turn` 0.75, `life.hurt_leg_tilt_deg` 10, `life.hurt_leg_bend` 1.0, `life.hurt_leg_bend_in_s` 0.5, `poses.hurt_thigh`. Decisions: 380, 371, 366.
 - After a hit of 25 N*s or more from the front on the chest or a shoulder, once the body stands again, a hand is laid on the struck place for 2.2 s, from 0.5 s after the hit and within 4 s of it. By: `life.hurt_trunk` 1, `life.hurt_trunk_from_ns` 25, `life.hurt_trunk_delay_s` 0.5, `life.hurt_trunk_within_s` 4, `life.hurt_trunk_s` 2.2. Decisions: 381, 369, 363, 362.
 - The hand on a struck chest lies on it: its elbow goes out before the chest and the hand is aimed 10 degrees into the surface; a fist is not built. By: `life.hurt_trunk_elbow_out` 1.0, `life.hurt_trunk_elbow_fore` 0.7, `life.hurt_trunk_elbow_down` 0.6, `life.hurt_palm_tilt_deg` 10. Decisions: 381, 372, 366.
-- A body that lies, struck on the chest or the belly from above with 15 N*s or more and under the cover's line, lays a hand on the place for 2.2 s from 0.5 s after the hit, on the trunk's surface; not when a hand has hold of it or a cover begins; its get-up waits for the hand. On under the owner's delegation, for his yes on its films. By: `life.hurt_trunk_lying` 1, `life.hurt_trunk_lying_from_ns` 15. Decisions: 517.
+- A body that lies, struck on the chest or the belly from above with 15 N*s or more and under the cover's line, lays a hand on the place for 2.2 s from 0.5 s after the hit, on the trunk's surface; not when a hand has hold of it or a cover begins; its get-up waits for the hand. Not the arm it lies on; a `get_up` command lets the hand go. On under the owner's delegation, for his yes on its films. By: `life.hurt_trunk_lying` 1, `life.hurt_trunk_lying_from_ns` 15. Decisions: 518, 517.
+- A thing seen thrown at the head raising the event guard though the graded guard answers fists is built and stays at 0: the arm rises after the thing has landed. By: `perception.guard_things` 0. Decisions: 518.
 
 **The head and the neck**
 
@@ -1019,7 +1020,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 518 rows (517 numbers; two rows carry the number 390): 312 in force, 149 revised, 14 turned back, 43 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 519 rows (518 numbers; two rows carry the number 390): 313 in force, 149 revised, 14 turned back, 43 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1541,6 +1542,7 @@ Of the register's 518 rows (517 numbers; two rows carry the number 390): 312 in 
 | 515 | 12-08 | reactions | in force | A thrown thing on the trunk felt apart from a fist (reactions.sharp_trunk_thing_ns, the tag SandboxHeld): built, at 0 |
 | 516 | 12-08 | get-up | one-off | R7's first try: the carry's spring lowered measured and not taken (a pressed or held body no longer rises) |
 | 517 | 12-09 | reactions | in force | A lying body struck on the chest or belly under the cover's line lays a hand on the place (life.hurt_trunk_lying): on, for his yes |
+| 518 | 12-09 | perception | in force | An arm raised against a thing seen thrown at the head (perception.guard_things): built, at 0; the lying hand of 517 spares the arm it lies on and yields to get_up |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

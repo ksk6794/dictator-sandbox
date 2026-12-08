@@ -121,6 +121,7 @@ namespace
 		Visitor(FString(TEXT("perception.guard_up_cm")), Tuning.Perception.GuardUpCm);
 		Visitor(FString(TEXT("perception.guard_palm_share")), Tuning.Perception.GuardPalmShare);
 		Visitor(FString(TEXT("perception.guard_graded")), Tuning.Perception.GuardGraded);
+		Visitor(FString(TEXT("perception.guard_things")), Tuning.Perception.GuardThings);
 		Visitor(FString(TEXT("perception.guard_ready_far_cm")), Tuning.Perception.GuardReadyFarCm);
 		Visitor(FString(TEXT("perception.guard_ready_near_cm")), Tuning.Perception.GuardReadyNearCm);
 		Visitor(FString(TEXT("perception.guard_face_far_cm")), Tuning.Perception.GuardFaceFarCm);
@@ -1396,6 +1397,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Perception.GuardUpCm, 40.0, TEXT("perception"), TEXT("guard_up_cm"), OutError) ||
 		!CheckRange(Perception.GuardPalmShare, 1.0, TEXT("perception"), TEXT("guard_palm_share"), OutError) ||
 		!CheckRange(Perception.GuardGraded, 1.0, TEXT("perception"), TEXT("guard_graded"), OutError) ||
+		!CheckRange(Perception.GuardThings, 1.0, TEXT("perception"), TEXT("guard_things"), OutError) ||
 		!CheckRange(Perception.GuardReadyFarCm, 200.0, TEXT("perception"), TEXT("guard_ready_far_cm"), OutError) ||
 		!CheckRange(Perception.GuardReadyNearCm, 200.0, TEXT("perception"), TEXT("guard_ready_near_cm"), OutError) ||
 		!CheckRange(Perception.GuardFaceFarCm, 200.0, TEXT("perception"), TEXT("guard_face_far_cm"), OutError) ||

@@ -1870,6 +1870,13 @@ struct FSandboxPerceptionTuning
 	 * rise meanwhile. 0: none. cm, s.
 	 */
 	double GuardGraded = 0.0;
+	/**
+	 * The night of 8 to 9 December 2026 (decision 518): GuardThings 1: a thing (not a hand) the body sees coming at its head with
+	 * GuardTimeS or more to the contact raises the event guard (Guard, GuardBoth) with the anticipation, as it did before GuardGraded,
+	 * which answers fists only; a hand still raises none while GuardGraded is 1. 0: a thing seen coming is only braced for. Only with
+	 * Guard and Anticipate (a session with -Perception has both).
+	 */
+	double GuardThings = 0.0;
 	double GuardReadyFarCm = 0.0;
 	double GuardReadyNearCm = 0.0;
 	double GuardFaceFarCm = 0.0;

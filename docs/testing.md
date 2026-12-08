@@ -19853,3 +19853,20 @@ and 0.87 s at 2.4 and 0.9 cm. With the switch on, the suite (`Saved\Suites\n9_51
 hand that has hold of the body now ends the try, and then none moved. The four scenarios `hurt_lying_*` are new; the scorecard `-Quick`
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
+
+### A thing seen thrown at the head, and the arm (decision 518)
+
+Seven throws of the suite (`prop_throw_bat_face_fast`, `_slow`, `prop_throw_box_face`, `_hard`, `prop_throw_bat_slow_chest`,
+`prop_throw_heavy_slow_chest`, `prop_throw_box_light_chest`) with `"perception": true` in the body (`Saved\Sweeps\n9_seen`,
+`n9_seen2`). Seen, every thing is a threat to the head 0.20 to 0.40 s before it lands (the fast ones at 0.34 to 0.40 s, within
+`perception.threat_time_s` 0.4); with `perception.gaze`, `anticipate` and `guard` 1, as a session's `-Perception`, the body braces
+0.15 s after (`perception.react_s`), 0.055 s before the box at 10.8 m/s lands, and the head turns to the thing (mean gaze error 25 to 37
+degrees, at the bound most of the time). No arm rises: the graded guard (`perception.guard_graded` 1) answers fists only.
+
+`perception.guard_things` 1: an arm rises against the box at the face (6.8 and 10.8 m/s), the bat at the face (8.2 m/s), the bat at
+the chest and the box at the chest (taken for one at the head early on), 0.05 to 0.14 s before the contact; the slow bat (0.23 s
+warning) and the crate raise none (under `guard_time_s` 0.3). The bat thrown at the chest at 4.1 m/s meets the raised right hand
+at 6.5 m/s instead of the pelvis. Filmed from the quarter (`Saved\Films\t518q_box`, `t518q_bat`, `t518q_batchest`, `t518q_boxhard`,
+`Saved\Films\t518_close.jpg`): the arm comes in over `guard_blend_s` 0.5 s and is still by the side as the thing lands; it rises
+after. Left at 0. The suite with it at 0 (and decision 517's two fixes after its independent reading) against `rev517`: 433 of 433
+hashes the same.
