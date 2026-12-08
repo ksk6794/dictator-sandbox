@@ -18862,3 +18862,12 @@ new half of the first two (today's: hips high with the shins off the floor "like
 with the crown of the head on the floor and the face under the chest for 1.5 s), the third the same but 0.2 s sooner. Seen in both
 halves and not of this change: after the blow on the floor the upper hand held open in the air over the hip (10.7 to 11.7 s), a
 stiff push-up on straight arms for a second while lowered afraid and the hands whipped to the head as it drops.
+
+## The night's closing check set after decision 482 (8 December 2026, 05:22 to 05:29, under decision 476)
+
+`Tools\checks.ps1 -What suite,matrix,knockdowns,stand,seeds,grabs,kicks,compliance,natural,links` with the files as they are
+(`Saved/Checks/latest`): the suite 383 of 383 (the hashes of `prone_482`), the push matrix, the knockdowns 8 of 8, the stand 50 of 50,
+the stand on three seeds 149 of 150 (143 at the first attempt), the grab's 93 pulls, the sweep table (the largest command jump 293
+N*m), the compliance table and the documents' check pass; the full scorecard 22 within and 13 outside, every row's verdict as in the
+full scorecard of 02:15 (`night_end3`). The quick scorecard's C19, C20 and C49 read otherwise only because it leaves out the stand of
+150 falls they are measured on.
