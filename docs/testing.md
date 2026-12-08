@@ -18452,6 +18452,18 @@ spine_04), mostly 3 to 5 s into standing scenarios, a step's landing after a blo
 (386 N*m, the quick swing's descent, left on 8 December), `fall_wall_side_braces` 312, `struggle_one_grip_goes`' thigh 298 at 9.06
 s, `run_push_back` 295. The next piece of C25 after the roll's end would be the landing of a step.
 
+What those jumps are, read by a temporary log of `FNaturalMeasures::SampleJumps` for every jump over 200 N*m in ten of them
+(05:30, `Saved/Sweeps/jl`; the log taken out and the build made again; the measure holds the body's state fixed and compares the
+four commands, so a jump is a change of the command). In every one of the legs the target steps 11 to 37 degrees in one tick, with 0
+to 1 degree in the ticks before and after, and the stiffness, damping and cap stay as they were; and each falls in the tick a step
+lands: `fall_wall_side_braces` step 2 landed at 3.667 s, the calf's jump judged at 3.68 (312 N*m, 11.7 degrees); `palm_belly_holds`
+3.244 and 3.26 (278, 13.8); `legs_two_chest_stands` 3.733 and 3.72 (the foot, 276, 10.5); `legs_kick_ankle_back_gathers` 4.578 and
+4.59 (282, 11.2). The landing (`UpdateStep`, where it logs "step N landed") glides the foot's point over `balance.anchor_follow_s`, but
+the leg's own solve changes from the swing's to the planted foot's in that tick and the knee's target steps. Two others are not a
+landing: `legs_kick_knee_gives` (the knee that gives drops its stiffness from 784 to 7 N*m/rad, decision 441's, by design) and
+`strike_punch_forearm`'s calf at the stagger's step asked for. Not worked on tonight: a part of its own, every standing scenario that
+steps would move.
+
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
 A fresh reader was given twelve sheets of the night's interactions (`Saved\Films\rev_*`: a blow of 200 N*s, pushes of 80 N*s into the
