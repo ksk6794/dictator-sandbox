@@ -291,6 +291,9 @@
     "measures": {
       "control.behaviour.face_holds": {
         "min": 1
+      },
+      "control.head_comes_upright_mps": {
+        "min": 9
       }
     }
   }

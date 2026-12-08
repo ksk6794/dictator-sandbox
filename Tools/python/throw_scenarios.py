@@ -352,11 +352,11 @@ THROWS += [
      "comment": "The light box (0.5 kg) thrown at the face from 1.4 m at 7 m/s: 3 N*s on the head, felt as a sharp blow; the body takes its face in its palm and bends a little (decision 501)."},
     {"name": "prop_throw_box_face_hard", "thing": "box_light", "speed_mps": 11.0, "accel_s": 0.2, "release_cm": [15, 150, 165],
      "target_cm": HEAD, "aim_fix_cm": [0.2, -1.2, 2.0],
-     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5, fell=False, knockdowns=0, measures={"control.behaviour.face_holds": {"min": 1}}),
+     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5, fell=False, knockdowns=0, measures={"control.behaviour.face_holds": {"min": 1}, "control.head_comes_upright_mps": {"min": 9}}),
      "comment": "The light box (0.5 kg) thrown hard at the face from 1.4 m at 11 m/s: 5.5 N*s on the head, a sharp blow felt, the palm on the face; it does not fell by its speed, as a fist at 8 m/s does (decision 504, reactions.fell_by_speed_min_kg)."},
     {"name": "prop_throw_box_shin_hard", "thing": "box_light", "speed_mps": 14.0, "accel_s": 0.15, "release_cm": [200, 10, 60],
      "target_cm": (12.0, 6.0, 30.0),
-     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5, fell=False),
+     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=5, fell=False, measures={"control.leg_comes_left_mps": {"min": 9}}),
      "comment": "The light box (0.5 kg) thrown hard from the body's side at its shins at 14 m/s: 7 N*s on the left calf, a flinch; it does not sweep the leg by its speed, as a foot at 5 m/s does (decision 504)."},
 ]
 for _thing in ("bat", "box_light"):

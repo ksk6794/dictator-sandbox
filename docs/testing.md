@@ -19584,3 +19584,20 @@ and 0.5 of its time) misses the head: the hand lags its target and the bat passe
 held, no knockdown, the gap at most 2 cm). Film `Saved\Films\props_audit_bat_head`, sheet `props_audit\bat_head.jpg`: the bat
 passes the face, the hand comes to it and the head bows. The suite 427 of 427, the 426 of `light504` with their hashes; baseline
 `bathead505`.
+
+**Things thrown at a lying body (20:55 to 21:05).** The body laid on its back (`getup_laid_back`'s, `get_up` off) and the light box at 7
+and 11 m/s and the bat asked for 12 thrown from 1.5 m up at its belly, chest and head (`Saved\Sweeps\aud_a16`, `aud_a17`; the body lies
+with its feet toward its place, the head 1.7 m the other way). On the trunk the box meets it at 8.2 to 11.8 m/s with 4.0 to 6.4 N*s and
+the bat at 9.5 to 10.1 with 2.8 to 10.6, felt by decision 475's sharp blow as 36.6 to 45 N*s: the body covers the struck place for 3 s
+and lays its palms on it (but the box at 7 m/s on the chest, felt as 36.6: no cover, the fear only); on the head 3.1 to 4.4 N*s felt as 20 (decision 501):
+both forearms over the head for 2 s, the elbows 30 to 42 cm apart. A box at the legs (thigh, calf, foot) at 8 to 12 m/s with 3.3 to 7.2
+N*s is a touch or a hit told and nothing more. Nothing changed: a lying body answers a thrown thing as a blow, by its place.
+
+**The review of the second part (21:05).** A fresh reader of the diff `b9d2712..af23939`: at 0 and at 1 every hash as before, and no
+other rule reads the speeds 504 gates (the metrics read the untouched largest speeds). Found: (1) a light thing held in the fist is
+gated too, the body having no way to tell a held thing from a free one (its gravity is on either way): a cardboard box held and driven
+into the face at 9 m/s would fell by its sum (about 20 N*s with 501, under 35) and not by the fist's speed; no scenario has it; left and
+told. (2) and (3) the two new scenarios could pass without reaching the gate: `prop_throw_box_shin_hard` now asks the left lower leg's
+speed of at least 9 m/s and 5 N*s felt, `prop_throw_box_face_hard` the head's of at least 9 m/s; both pass with 504 and fail without it
+(`Saved\Sweeps\aud_a18`). Noted: the stick of 0.8 kg sits on the threshold (its mass stored as the float 0.80000001, counted heavy);
+`prop_bat_blow_head` meets the head under 8 m/s and so does not guard that the bat keeps the rule of speed.

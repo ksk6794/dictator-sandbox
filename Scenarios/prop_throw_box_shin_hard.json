@@ -269,7 +269,12 @@
     "effector_grab_slips": 0,
     "effector_grab_overloads": 0,
     "effector_grabs": 1,
-    "min_felt_impulse_ns": 0.5,
-    "fell": false
+    "min_felt_impulse_ns": 5,
+    "fell": false,
+    "measures": {
+      "control.leg_comes_left_mps": {
+        "min": 9
+      }
+    }
   }
 }
