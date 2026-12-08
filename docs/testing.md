@@ -19794,3 +19794,35 @@ change: the bat at a body getting up felt as 18.1, the get-up goes on and stands
 10.2; the bat at a lying chest felt as 20, under the cover's 40 (`behaviour.protect_from_ns`): the body lies still with a bat
 struck on its chest (film `Saved\Films\t515l`). Left at 0. The suite at 0 with the tag against `pre515`: 429 of 429, no hash moved,
 C25 385.9 N*m.
+
+### R7's first try: the carry lowered on the stand (decision 516)
+
+What the world gives a body getting up, by body (`pr_rising`, one get-up from the back): of 0.555 of body weight on average the
+thighs 0.084 and 0.074, the chest 0.067, the belly 0.066, the pelvis 0.041, the calves 0.037 and 0.026, the head 0.030; the feet and
+the hands 0.037 together. The stand on three seeds with the files' values (`checks_night9_start`): 150 of 150, 143 at the first
+attempt, C19 5.0% of attempts given up, the world's pull 0.76 of body weight.
+
+| `-Tune` | Stand | First attempt | C19 | Pull |
+| --- | --- | --- | --- | --- |
+| the files (spring 400, caps 2 and 2) | 150 of 150 | 143 | 5.0% | 0.76 |
+| `carry_max_weights` 1, `carry_max_up_weights` 1 | 149 | 143 | 6.8% | 0.68 |
+| `carry_max_weights` 0.5, `carry_max_up_weights` 1 | 146 | 134 | 10.9% | 0.56 |
+| `carry_max_weights` 1, `carry_max_up_weights` 0.75 | 149 | 141 | 8.5% | 0.66 |
+| spring 250 | 149 | 144 | 5.1% | 0.64 |
+| spring 200 | 149 | 143 | 7.4% | 0.59 |
+| spring 150 | 149 | 141 | 6.2% | 0.52 |
+| spring 250, caps 1 and 1 | 148 | 136 | 10.5% | 0.59 |
+
+The fall that does not stand is trial 37 of seed 3 at the table in every one (the pelvis 40 cm from where the clip has it). The
+time from the first attempt to standing does not move (5.61 s in the median). Films close, the files against spring 150:
+`Saved\Films\r7_back`, `r7_front`, `r7_laid_front_left`: the same get-up to the eye. The suite at spring 150: 13 fail, ten of them a
+body that ends in a stagger after its get-up (`end_state`); at 200 and 250 the ten pass, and at 200 the whole suite passes, 131
+scenarios moved against `pre515`, every one with a get-up in it; the scorecard `-Quick` reads C2 0.54 for 0.76. One figure of C25's
+row moves: a target's largest step in a frame, 167.5 degrees on the left upper arm in `getup_phase_rise_hit` at 10.3 s for 63.3
+(the strong blow meets the get-up a little further on, the fall from a crouch catches on the left arm and lets the catch go 0.2 s
+later as the fall's way turns over 60 degrees; the command's torque jump there stays 142.9 N*m).
+
+The stands that hold the player's press and hold (`getup-seeds.ps1`): pressed with 300 N from 5 to 25 s (`-PressN 300`), seed 1, 46 of
+50 bodies stood under the press at 400 and none at 200; on three seeds 149 and 143 stand in the end, 1.19 and 2.45 attempts a fall,
+C19 13.5% and 59.8%. Held by one hand on the chest (`-HoldHands 1`): 9 pulled free and stood at 400, none at 200. The carry stays as
+it is; `Saved\Matrix\getup_seeds\r7_*`, `r7p_*`, `r7h_*`.

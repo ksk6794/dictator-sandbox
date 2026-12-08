@@ -803,6 +803,9 @@ struck part at once.
   the feet can give (the centre of pressure inside the sole, friction): N2's step 5, for the get-up.
 - **Contact-aware leading.** A limb that carries weight is support and is not pulled; only free limbs are led.
 - **Gate:** the budget the owner sets (proposed: a mean of 0.5 of body weight or less, then 0.25), with the look unchanged.
+- **First try, 8 December 2026 night (decision 516):** the carry's spring and caps lowered on the stand bring the pull from 0.76 of
+  body weight to 0.52 with the look unchanged, but a body pressed with 300 N or held by one hand no longer rises (decisions 14 and 31
+  want it to rise slowly): the pull comes down only with the body's own strength in its place, the forces through the legs above.
 
 ### R8. A learned controller (research)
 
