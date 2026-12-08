@@ -18750,3 +18750,15 @@ owner's to weigh:
 Seen as right: the backward fall caught by both hands; two steps and a guard lowered over 1.5 s after the fist; the palm on the head
 struck on the floor; the crossed forearms of the cover; `command_stop` staying down while the viewer is near and rising 1.5 s after he
 leaves; the first motion 0.3 s after `get_up`; the hand on the knee at the end of a get-up; the offered hand going out to the helper's.
+
+## An eighth fresh reader: the night's whole code diff (8 December 2026, 03:40 to 04:00, under decision 476)
+
+Given `git diff ca88c67~1..71da73c` (every piece of the night, each already read on its own), asked for what passes between pieces
+and what no test reaches. No defect in what is on. Two put right:
+- `Tools/natural.ps1` read C31 and C32 from `Saved\Scenarios\<name>` whenever the latest suite had run that scenario, and a single
+  `scenario.ps1` run (with `-Tune`, say) writes there too: its figures were then reported as the suite's. A folder is now the suite's
+  only while its hashes are the suite's (`Suite-RunDir`); a throw whose run is not is left out (tried: `grab_throw_standing_fast` run
+  alone at another value drops out of C32's row).
+- Decision 480 (at 0): its early drop hid the calm and the needed steps of a drop before it that still had time to run (the two rules
+  read one time). They now follow the drop before an early one, `ClipLeadDropForStepsS`. At 0 the suite 383 of 383 with `held_481`'s
+  hashes; at 0.5 the four throws as before (`Saved/Sweeps/early_rel7`).

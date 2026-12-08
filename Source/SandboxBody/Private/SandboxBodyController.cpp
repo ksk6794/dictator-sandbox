@@ -10444,8 +10444,10 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 					bLeadDroppedEarly = true;
 					// Not a drop in the middle of a led step (balance.clip_lead_drop_*'s rules): the body answers the throw with its chosen
 					// step and the other foot's follow.
+					const double BeforeS = ClipLeadDropForStepsS();
 					DropClipLead(TEXT("the hand let go as the walk began"));
 					ClipLeadEarlyDropS = ClipLeadLastDropS;
+					ClipLeadBeforeEarlyS = BeforeS;
 					bLeadDroppedEarly = false;
 					bTurnedRelease = false;
 					// The throw is answered by a step its way, as a pull that leads asks for one (UpdateLed): dropped and left to the balance's

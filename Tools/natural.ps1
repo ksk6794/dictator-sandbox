@@ -553,8 +553,17 @@ function Read-Columns([string]$File, [string[]]$Names) {
     return $out
 }
 $suiteRan = @{}
-if ($suite) { foreach ($result in @($suite.results)) { $suiteRan[[string]$result.scenario] = $true } }
-function Suite-RunDir([string]$Name) { if ($suiteRan[$Name]) { return Join-Path $RepoRoot "Saved\Scenarios\$Name" }; return $null }
+if ($suite) { foreach ($result in @($suite.results)) { $suiteRan[[string]$result.scenario] = $result } }
+# A scenario's folder under Saved\Scenarios is the suite's run only while its hashes are the suite's: a single scenario.ps1 run (with
+# -Tune, say) writes there too, and is not the suite's.
+function Suite-RunDir([string]$Name) {
+    $result = $suiteRan[$Name]
+    if (-not $result) { return $null }
+    $dir = Join-Path $RepoRoot "Saved\Scenarios\$Name"
+    $run = Read-JsonFile (Join-Path $dir 'metrics.json')
+    if (-not $run -or -not $run.hashes -or $run.hashes.bodies -ne $result.hash_bodies -or $run.hashes.bones -ne $result.hash_bones) { return $null }
+    return $dir
+}
 
 $liftDir = Suite-RunDir 'grab_lift_two_hands'
 $liftSeries = if ($liftDir) { Read-Columns (Join-Path $liftDir 'series.csv') @('t', 'foot_left_n', 'foot_right_n') } else { $null }
@@ -584,6 +593,7 @@ if ($liftSeries -and $liftHands) {
 $throws = @()
 foreach ($throwName in @($suiteRan.Keys | Where-Object { $_ -like 'grab_throw_*' } | Sort-Object)) {
     $throwDir = Suite-RunDir $throwName
+    if (-not $throwDir) { continue }
     $throwSpec = Read-JsonFile (Join-Path $RepoRoot "Scenarios\$throwName.json")
     $throwSeries = Read-Columns (Join-Path $throwDir 'series.csv') @('t', 'com_x_cm', 'com_y_cm')
     $throwRun = Read-JsonFile (Join-Path $throwDir 'metrics.json')
