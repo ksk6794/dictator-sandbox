@@ -1492,7 +1492,7 @@ Of the register's 485 rows (484 numbers; two rows carry the number 390): 292 in 
 | 481 | 12-08 | R4 | in force | The lead yields to the hand the body has walked past (balance.pull_walk_held_yield 1), on under the delegation; for his look |
 | 482 | 12-08 | behaviour | in force | A body face down that covers itself keeps its legs half down (behaviour.cover_prone_legs 0.5), on under the delegation; for his look |
 | 483 | 12-08 | hands | in force | A stick held in the fist, its handle across the palm (effectors.hand.grab_handle_grip 1), by the owner's word, kept by his yes on the films |
-| 484 | 12-08 | hands | in force | A stick taken in two hands: the second fist on its line where it closes; two arms' blows behind it; the hold's multiple stays 5 |
+| 484 | 12-08 | hands | in force | A stick taken in two hands: the second fist on its line where it closes; two arms' blows behind it; the hold's multiple stays 5; kept by his yes on the films |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
