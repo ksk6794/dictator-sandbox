@@ -7610,6 +7610,17 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 		GivenUpClip = GetUpRun.Path;
 	}
 	ReleaseClipPose();
+	// getup.give_up_lie_cm: a body still on the floor has nothing to fall from; the fall's pose would only fold it (its crouch drew
+	// the knees of a body face down under it, and the cover tipped it over).
+	if (Tuning.GetUp.GiveUpLieCm > 0.0)
+	{
+		const double PelvisCm = PelvisOverFloorCm();
+		if (PelvisCm < Tuning.GetUp.GiveUpLieCm)
+		{
+			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("the get-up is given up: %s; the pelvis %.0f cm over the floor"), *Reason, PelvisCm));
+			return;
+		}
+	}
 	EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the get-up is given up: %s"), *Reason));
 }
 

@@ -940,6 +940,7 @@ namespace
 		Visitor(FString(TEXT("getup.start_order")), Tuning.GetUp.StartOrder);
 		Visitor(FString(TEXT("getup.start_order_roll")), Tuning.GetUp.StartOrderRoll);
 		Visitor(FString(TEXT("getup.start_from_target")), Tuning.GetUp.StartFromTarget);
+		Visitor(FString(TEXT("getup.give_up_lie_cm")), Tuning.GetUp.GiveUpLieCm);
 		Visitor(FString(TEXT("getup.lag_pace")), Tuning.GetUp.LagPace);
 		Visitor(FString(TEXT("getup.lag_pace_from_deg")), Tuning.GetUp.LagPaceFromDeg);
 		Visitor(FString(TEXT("getup.lag_pace_to_deg")), Tuning.GetUp.LagPaceToDeg);
@@ -1932,6 +1933,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.StartOrder, 1.0, TEXT("getup"), TEXT("start_order"), OutError) ||
 		!CheckRange(GetUp.StartOrderRoll, 2.0, TEXT("getup"), TEXT("start_order_roll"), OutError) ||
 		!CheckRange(GetUp.LagPace, 1.0, TEXT("getup"), TEXT("lag_pace"), OutError) ||
+		!CheckRange(GetUp.GiveUpLieCm, 100.0, TEXT("getup"), TEXT("give_up_lie_cm"), OutError) ||
 		!CheckRange(GetUp.LagPaceFromDeg, 180.0, TEXT("getup"), TEXT("lag_pace_from_deg"), OutError) ||
 		!CheckRange(GetUp.LagPaceToDeg, 180.0, TEXT("getup"), TEXT("lag_pace_to_deg"), OutError) ||
 		!CheckRange(GetUp.LagPaceMin, 1.0, TEXT("getup"), TEXT("lag_pace_min"), OutError) ||

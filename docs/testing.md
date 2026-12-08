@@ -18811,3 +18811,20 @@ one of the 9 attempts turned back lowers the pelvis at 1.30 m/s (limit 1.0). The
 (`behaviour.belly_hold_up_cm`, `behaviour.palm_lower_lying`, `fall.sign_step_support_s`, `balance.pull_walk_held_yield`) at 0 gives
 the same 1.30 m/s: it was there before the night. The last such stand written here (November, `r10near_max`) had 0.94 on three
 seeds; what took it over 1.0 since is not looked for tonight and goes to the owner's list.
+
+## C33: a body face down that turns back afraid tips onto its side (8 December 2026, 04:35 to 04:50, under decision 476; `getup.give_up_lie_cm` built at 0)
+
+The scorecard's C33 over its limit (above) is one trial: the stand with a viewer near, seed 1, trial 3 (`Saved/Films/getup_stand_03`). The body
+lies face down; its attempt is given up afraid at the clip's first tick, the pelvis 16 cm over the floor; every attempt given up
+enters the falling state (`GiveUpGetUp`), and in the 0.5 s before it lies the fall's pose draws the knees under it, the hips rise and
+the cover then tips it onto its side, the pelvis down at 1.30 m/s at 6.77 s, a blur on the film.
+
+`getup.give_up_lie_cm` (0 in the files): an attempt given up with the pelvis less than this over the floor goes straight to lying.
+At 0 the suite keeps every hash (`retimed_482`, the baseline after the five retimed scenarios). At 25, on three seeds with a viewer
+near (`Saved/Matrix/getup_seeds/near_lie0`, `near_lie25`): the pelvis's fastest lowering 1.30, 0.96 and 0.70 m/s by seed against
+0.43, 1.00 and 0.70, the head's 0.65, 1.02, 1.31 against 0.51, 0.85, 0.93; 148 and 149 of 150 stand. On film (`Saved/Films/lie_03`,
+`pair.mp4`) the fast flip is gone, but the body still draws its knees under it with its hips up and then rolls onto its side, slower:
+the cover of a body face down folds it so, the switch does not. The suite at 25 (`Saved/Suites/lie25`) moves 25 scenarios (drags,
+presses, lowerings, struggles) and fails `command_give_hand_rising`: lying earlier, the body offers its hand where the scenario's hand
+does not come (57 cm off). A part of the cause only, with a reach that wide: left at 0 and not offered. What is left to look at is
+the cover's pose for a body face down, which raises the hips.

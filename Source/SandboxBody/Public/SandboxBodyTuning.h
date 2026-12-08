@@ -2771,6 +2771,13 @@ struct FSandboxGetUpTuning
 	 * own pose, as before, bit for bit.
 	 */
 	double StartFromTarget = 0.0;
+	/**
+	 * C33 (8 December 2026, decision 476's night): an attempt given up while the pelvis is less than this over the floor (cm) goes
+	 * straight to lying, not through a fall. Given up afraid at its clip's first tick, a body face down was put into the fall's pose,
+	 * whose crouch drew its knees under it; the hips rose and the cover tipped it onto its side, the pelvis down at 1.3 m/s (the stand
+	 * with a viewer near, seed 1, trial 3). 0: every attempt given up falls, as before, bit for bit.
+	 */
+	double GiveUpLieCm = 0.0;
 	/** C49 (7 December 2026): 1: a led clip slows while the pelvis lags its tilt, from lag_pace_from_deg off the clip's pelvis (no
 	 *  slower) to lag_pace_to_deg (lag_pace_min of its pace), smoothly between. After a roll the muscles are up and the clip ran at its
 	 *  pace from its first tick, its pelvis rising 70 to 100 degrees ahead of the body's, which the carry then pulled after it. 0: off. */
