@@ -28,7 +28,9 @@
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "PBDRigidsSolver.h"
+#include "Physics/Experimental/PhysInterface_Chaos.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyTuning.h"
@@ -37,6 +39,7 @@
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
 #include "SandboxFaceRigComponent.h"
+#include "SandboxInteractionTuning.h"
 #include "SandboxJson.h"
 #include "SandboxParamStore.h"
 #include "SandboxShapes.h"
@@ -644,6 +647,22 @@ TArray<AActor*> FScenarioStage::SpawnProps(UWorld& World, const FScenarioSpec& S
 {
 	TArray<AActor*> Props;
 	UStaticMesh* Cube = Spec.Props.Num() > 0 ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")) : nullptr;
+	// A thing's own surface (tools.props.surface; item 5 of the owner's list of 8 December 2026, the bounce and the roll).
+	bool bOwnSurface = false;
+	if (Spec.Props.Num() > 0)
+	{
+		FSandboxParamStore& Params = FSandboxParamStore::Get();
+		FSandboxInteractionTuning Tuning;
+		FString TuningError;
+		if (Params.EnsureLoaded(TuningError) && FSandboxInteractionTuning::FromParams(Params, Tuning, TuningError))
+		{
+			bOwnSurface = Tuning.Tools.PropsSurface > 0.5;
+		}
+		else
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: the props' tuning cannot be read (%s)"), *TuningError);
+		}
+	}
 	for (const FScenarioProp& Prop : Spec.Props)
 	{
 		// A box component is the body, as a sphere component is a hand's: a static mesh component with one
@@ -709,6 +728,26 @@ TArray<AActor*> FScenarioStage::SpawnProps(UWorld& World, const FScenarioSpec& S
 		Box->RegisterComponent();
 		Box->SetSimulatePhysics(true);
 		Box->SetMassOverrideInKg(NAME_None, static_cast<float>(Prop.MassKg), /*bOverrideMass*/ true);
+		if (bOwnSurface && (Prop.Friction.IsSet() || Prop.Restitution.IsSet()))
+		{
+			// A material of its own, combined with what it touches by the average (the engine's way; the body's restitution asks
+			// for the smaller). What it does not give stays the engine's.
+			UPhysicalMaterial* Material = NewObject<UPhysicalMaterial>(Actor, MakeUniqueObjectName(Actor, UPhysicalMaterial::StaticClass(), TEXT("PropSurface")), RF_Transient);
+			Material->Friction = static_cast<float>(Prop.Friction.Get(Material->Friction));
+			Material->Restitution = static_cast<float>(Prop.Restitution.Get(Material->Restitution));
+			FChaosEngineInterface::UpdateMaterial(Material->GetPhysicsMaterial(), Material);
+			Box->SetPhysMaterialOverride(Material);
+		}
+		if (bOwnSurface && Prop.RollResistance.IsSet() && Several && bTurned)
+		{
+			// On the thing's widest radius: what it rolls on (a bat on its barrel).
+			double RadiusCm = 0.0;
+			for (const FVector2D& Point : Prop.ProfileCm)
+			{
+				RadiusCm = FMath::Max(RadiusCm, Point.Y);
+			}
+			Several->SetRollResistance(Prop.RollResistance.GetValue(), RadiusCm);
+		}
 		const auto MakeVisual = [&](const FName& VisualName, const FVector& Offset, const FVector& Size)
 		{
 			if (!Cube)

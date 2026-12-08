@@ -369,6 +369,13 @@ struct FSandboxToolTuning
 	double HeadsetBodyFloorGapCm = 0.0;
 	double HeadsetBodyBlockedN = 0.0;
 	double HeadsetBodyStoppedN = 0.0;
+	/**
+	 * A thing's own surface (item 5 of the owner's list of 8 December 2026, the bounce and the roll): 1 gives every prop that names
+	 * a "surface" (in its scenario or its Specs/props shape) a material of its own, its friction and restitution, and a turned
+	 * thing its resistance to rolling; 0: every prop has the engine's material (friction 0.7, restitution 0.3) and none, as before. Read as a prop is
+	 * made (FScenarioStage::SpawnProps).
+	 */
+	double PropsSurface = 0.0;
 };
 
 /**

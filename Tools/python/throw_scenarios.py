@@ -29,6 +29,10 @@ HEAD_IN = (3.0, 7.0, 157.0)
 
 BAT_ROT = [-62.4, -179.9, -0.1]
 
+# What the boxes are made of (item 5, the bounce and the roll; used with tools.props.surface 1): bounce_scenarios.py's.
+CARDBOARD = {"restitution": 0.1}
+CRATE_WOOD = {"restitution": 0.0}
+
 
 def body_block(location=None):
     """The body every prop scenario has (prop_throw_box's), at the origin unless given."""
@@ -232,7 +236,7 @@ def right_of(direction):
 # The things and how a hand takes each up (keys from the scenario's own start, the hand's path).
 THINGS = {
     "box_light": {
-        "prop": {"name": "box", "size_cm": [20, 20, 20], "mass_kg": 0.5, "location_cm": [150, 60, 10]},
+        "prop": {"name": "box", "size_cm": [20, 20, 20], "mass_kg": 0.5, "location_cm": [150, 60, 10], "surface": CARDBOARD},
         "hands": {"hand_right": [(0.0, [150, 60, 100], 0), (0.6, [150, 60, 22], 0), (0.9, [150, 60, 22], 0), (1.0, [150, 60, 22], 1),
                                  (1.8, [150, 60, 120], None)]},
         "offsets": {"hand_right": (0.0, 0.0, 0.0)},
@@ -255,7 +259,7 @@ THINGS = {
         "picked_s": 1.8,
     },
     "box_heavy": {
-        "prop": {"name": "crate", "size_cm": [40, 40, 40], "mass_kg": 10, "location_cm": [150, 60, 20]},
+        "prop": {"name": "crate", "size_cm": [40, 40, 40], "mass_kg": 10, "location_cm": [150, 60, 20], "surface": CRATE_WOOD},
         "hands": {
             "hand_left": [(0.0, [140, 60, 110], 0), (0.6, [140, 60, 42], 0), (0.9, [140, 60, 42], 0), (1.0, [140, 60, 42], 1),
                           (2.2, [140, 60, 120], None)],

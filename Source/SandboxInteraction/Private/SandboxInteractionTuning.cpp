@@ -148,6 +148,7 @@ namespace
 		Visitor(FString(TEXT("tools.headset.command_buzz_s")), Tuning.Tools.HeadsetCommandBuzzS);
 		Visitor(FString(TEXT("tools.headset.command_buzz_strength")), Tuning.Tools.HeadsetCommandBuzzStrength);
 		Visitor(FString(TEXT("tools.headset.refused_buzz_gap_s")), Tuning.Tools.HeadsetRefusedBuzzGapS);
+		Visitor(FString(TEXT("tools.props.surface")), Tuning.Tools.PropsSurface);
 		Visitor(FString(TEXT("tools.headset.kick")), Tuning.Tools.HeadsetKick);
 		Visitor(FString(TEXT("tools.headset.kick_rest_forward_cm")), Tuning.Tools.HeadsetKickRestForwardCm);
 		Visitor(FString(TEXT("tools.headset.move_speed_mps")), Tuning.Tools.HeadsetMoveSpeedMps);
@@ -341,6 +342,11 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("effectors.foot.max_torque_nm"), Foot.MaxTorqueNm, 0.0, 5000.0, true, OutError) ||
 		!CheckRange(TEXT("effectors.foot.snap_distance_cm"), Foot.SnapDistanceCm, 0.0, 5000.0, true, OutError))
 	{
+		return false;
+	}
+	if (Tools.PropsSurface != 0.0 && Tools.PropsSurface != 1.0)
+	{
+		OutError = FString::Printf(TEXT("tools.props.surface = %g must be 0 or 1"), Tools.PropsSurface);
 		return false;
 	}
 	if (Hand.Grab != 0.0 && Hand.Grab != 1.0)

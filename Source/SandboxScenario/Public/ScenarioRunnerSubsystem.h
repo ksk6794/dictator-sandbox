@@ -299,6 +299,15 @@ private:
 		FString WorldFirstWhat;
 		double WorldFirstSpeedCmS = -1.0;
 		int32 WorldTouches = 0;
+		// After its first touch of the world (item 5, the bounce and the roll): the COM's height at the latest touch, the most it rose
+		// over a touch (-1 before any), the way its COM went over the floor, how far it turned, when it last moved and when it was last
+		// seen (the run's last frame, for whether it moved to the end).
+		double TouchComZ = 0.0;
+		double BounceCm = -1.0;
+		double FloorPathCm = 0.0;
+		double TurnedAfterTouchRad = 0.0;
+		double LastMovingS = -1.0;
+		double LastSeenS = 0.0;
 		double WorldLastContactS = -1.0;
 		/** The contacts of the step just ended, from the thing's own contact events (OnPropHit), taken in by SampleFrame. */
 		struct FPendingHit

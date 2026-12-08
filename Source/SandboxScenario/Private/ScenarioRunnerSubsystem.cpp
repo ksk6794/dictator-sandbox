@@ -1205,6 +1205,16 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 				Track.ThrownMetSpeedCmS = -1.0;
 				Track.ThrownImpulseNs = -1.0;
 				Track.ThrownStruckChangeCmS = -1.0;
+				// What it lay on or was pushed against before it was taken up is not what it came down on.
+				Track.WorldFirstS = -1.0;
+				Track.WorldFirstWhat.Reset();
+				Track.WorldFirstSpeedCmS = -1.0;
+				Track.WorldTouches = 0;
+				Track.WorldLastContactS = -1.0;
+				Track.BounceCm = -1.0;
+				Track.FloorPathCm = 0.0;
+				Track.TurnedAfterTouchRad = 0.0;
+				Track.LastMovingS = -1.0;
 				// The state seen here is after FrameIndex + 1 steps (as series.csv counts them).
 				Track.ReleaseS = (FrameIndex + 1) * FixedDt;
 			}
@@ -1308,19 +1318,25 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			// or slides on the floor keeps touching (a probe's gap, not tuning: two frames).
 			constexpr double PropTouchGapS = 2.0 / 90.0;
 			const bool bThrown = Track.HeldBy == 0 && Track.ReleaseS >= 0.0;
+			// The world's touches are counted of a thing no hand holds: from its last release, or from the run's start for one never
+			// taken up (one dropped: item 5, the bounce and the roll). What a thing struck of the body is a throw's only.
+			const bool bFree = Track.HeldBy == 0;
+			const FVector ComNow = PropBody->GetCOMPosition();
 			bool bWorldNow = false;
 			for (const FPropTrack::FPendingHit& Hit : Track.PendingHits)
 			{
-				if (!bThrown)
-				{
-					// Before the throw what it rests on or is pushed against is not what a throw struck.
-					continue;
-				}
 				if (!Hit.bCharacter)
 				{
+					if (!bFree)
+					{
+						continue;
+					}
 					if (!bWorldNow && (Track.WorldLastContactS < 0.0 || NowS - Track.WorldLastContactS > PropTouchGapS + KINDA_SMALL_NUMBER))
 					{
 						++Track.WorldTouches;
+						// A bounce is measured from where its touch was.
+						Track.TouchComZ = ComNow.Z;
+						Track.BounceCm = FMath::Max(Track.BounceCm, 0.0);
 						if (Track.WorldFirstS < 0.0)
 						{
 							Track.WorldFirstS = NowS;
@@ -1329,6 +1345,11 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 						}
 					}
 					bWorldNow = true;
+					continue;
+				}
+				if (!bThrown)
+				{
+					// Before the throw what it rests on or is pushed against is not what a throw struck.
 					continue;
 				}
 				if (Track.ThrownMetS < 0.0)
@@ -1352,6 +1373,26 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 				Track.WorldLastContactS = NowS;
 			}
 			Track.PendingHits.Reset();
+			// After its first touch of the world (read only): how high it rose over each touch, the way its middle went over the floor,
+			// how far it turned, and when it last moved. Still is under 2 cm/s and 0.2 rad/s: a probe's threshold, not tuning (a thing
+			// at rest on the floor reads under a tenth of that).
+			if (bFree && Track.WorldFirstS >= 0.0)
+			{
+				constexpr double StillCmS = 2.0;
+				constexpr double StillRadS = 0.2;
+				const FVector Velocity = PropBody->GetUnrealWorldVelocity();
+				const FVector Angular = PropBody->GetUnrealWorldAngularVelocityInRadians();
+				Track.BounceCm = FMath::Max(Track.BounceCm, ComNow.Z - Track.TouchComZ);
+				if (NowS > Track.WorldFirstS + KINDA_SMALL_NUMBER)
+				{
+					Track.FloorPathCm += FVector::Dist2D(ComNow, Track.LastCom);
+					Track.TurnedAfterTouchRad += Angular.Size() * FixedDt;
+				}
+				if (Velocity.Size() > StillCmS || Angular.Size() > StillRadS)
+				{
+					Track.LastMovingS = NowS;
+				}
+			}
 			if (Track.ThrownMetS >= 0.0 && NowS - Track.ThrownMetS <= PropStruckWindowS + KINDA_SMALL_NUMBER)
 			{
 				if (const FSandboxBodySample* Struck = Bodies.FindByPredicate([&Track](const FSandboxBodySample& Body) { return Body.Bone == Track.ThrownMetBone; }))
@@ -1362,6 +1403,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			Track.LastVelocity = PropBody->GetUnrealWorldVelocity();
 			Track.LastAngular = PropBody->GetUnrealWorldAngularVelocityInRadians();
 			Track.LastCom = PropBody->GetCOMPosition();
+			Track.LastSeenS = NowS;
 		}
 	}
 	for (const FSandboxBodySample& Sample : Bodies)
@@ -4821,6 +4863,11 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetStringField(TEXT("world_first_what"), Track.WorldFirstWhat);
 			Entry->SetNumberField(TEXT("world_first_speed_mps"), Track.WorldFirstSpeedCmS < 0.0 ? -1.0 : Track.WorldFirstSpeedCmS * 0.01);
 			Entry->SetNumberField(TEXT("world_touches"), Track.WorldTouches);
+			Entry->SetNumberField(TEXT("bounce_cm"), Track.BounceCm);
+			Entry->SetNumberField(TEXT("floor_path_cm"), Track.WorldFirstS < 0.0 ? -1.0 : Track.FloorPathCm);
+			Entry->SetNumberField(TEXT("turned_after_touch_deg"), Track.WorldFirstS < 0.0 ? -1.0 : FMath::RadiansToDegrees(Track.TurnedAfterTouchRad));
+			Entry->SetNumberField(TEXT("settle_s"), Track.WorldFirstS < 0.0 ? -1.0 : FMath::Max(0.0, Track.LastMovingS - Track.WorldFirstS));
+			Entry->SetBoolField(TEXT("moving_at_end"), Track.WorldFirstS >= 0.0 && Track.LastMovingS >= Track.LastSeenS - KINDA_SMALL_NUMBER);
 			PropsJson.Add(MakeShared<FJsonValueObject>(Entry));
 		}
 		Root->SetArrayField(TEXT("props"), PropsJson);

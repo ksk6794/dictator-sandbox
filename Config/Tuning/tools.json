@@ -76,6 +76,9 @@
       "body_floor_gap_cm": 2,
       "body_blocked_n": 100,
       "body_stopped_n": 250
+    },
+    "props": {
+      "surface": 1
     }
   }
 }

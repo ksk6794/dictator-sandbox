@@ -19320,3 +19320,46 @@ None fells the body: two hands cannot throw 20 kg faster than about 4 m/s under 
 with three steps. Shown to the owner with that and the wrist's limit, and two other options (a stronger wrist while a thing is held;
 a heavy fast throw that fells); he took the first, «Да, как есть (Рекомендую)». 397 of 397, the 387 of `throw_before` with their hashes, 10 new.
 Baseline `throw496`.
+
+## A thing's own surface: decision 497 (8 December 2026, 17:15 to 17:50)
+
+The owner's fifth item: «Брошенный предмет естественно отскакивает и катится, а не падает мёртвым грузом. Бита круглая и должна
+катиться. Нужны restitution и friction пропа.»
+
+**What was.** Every prop had the engine's material, friction 0.7 and restitution 0.3, the floor's and the furniture's as well (a
+contact takes the average; the body's restitution 0.1 asks for the smaller): the bat and a crate of 10 kg bounced alike. And the solver
+has no rolling friction: the bat let fall barrel first rolled 196 cm and was still rolling at the run's end, thrown onto the floor 4.5
+m and rolling. An angular damping (tried at 0.3 to 4 per second) slows a rolling thing by only a part of its rate (the damping acts on
+the spin about its length, I against I + m r^2, about a third for the bat): at 4 a thrown bat still crept at 2 to 6 cm/s for seconds
+(`PROPDEBUG`, a log taken out again), and it damps a thrown thing's spin in the air at the whole rate.
+
+**What is.** `tools.props.surface` 1: a prop that names a `"surface"` gets a material of its own (its `restitution`, its `friction`)
+and a turned thing a `roll_resistance`, in g: while it touches something (its own contact events), a torque of the coefficient times m g
+r (r its widest radius) against its spin, fading with the spin under 0.5 rad/s and never more than stops it in a frame about its
+easiest axis (`USandboxPropComponent::SetRollResistance`, ticked before the physics step only when given). Its friction stays the
+engine's: the bat's own 0.3 made it 0.3 on the body's 0.3 for 0.5, and the held bat's blow into the trunk felt 9.6 N*s for 25 or more,
+two fast throws missed the body. The bat (`Specs/props/bat.json`) restitution 0.7, 0.5 on the floor, roll resistance 0.05 (0.02: barrel first 91 cm and 3.8 s; 0.1: 38 cm and
+1.3 s); a light box, cardboard, 0.1, 0.2 on the floor; a crate, wood, 0, 0.15 (`throw_scenarios.py`, `bounce_scenarios.py`).
+
+**What the runner measures.** After a thing's first touch of the world, from its last release or the run's start for one never held:
+`bounce_cm`, the most its middle of mass rose over a touch; `floor_path_cm`, the way it went, level; `turned_after_touch_deg`;
+`settle_s`, to the last frame it moved over 2 cm/s or 0.2 rad/s; `moving_at_end`. A release resets the world's touches: what it lay on
+before is not what it came down on.
+
+**Seven cases** (`Saved\Films\t5_bounce\bounce.mp4`, the engine's material on the left, the thing's own on the right; four new
+scenarios `prop_bounce_*` and three throws):
+
+| Case | Engine's material | Own surface |
+| --- | --- | --- |
+| `prop_bounce_bat_flat`, level from 1 m | bounce 5.5 cm, rests in 0.7 s | 11.2 cm, 15 cm along, rests in 1.4 s |
+| `prop_bounce_bat_tilted`, barrel first from 1 m | 196 cm, rolling at the end | 41 cm, rests in 1.6 s |
+| `prop_bounce_box_light`, 0.5 kg on a corner from 1 m | 2.0 cm | 3.0 cm (a corner first: chance) |
+| `prop_bounce_crate`, 10 kg on a corner from 60 cm | 0 | 0 |
+| `prop_throw_bat_floor` | 4.5 m, rolling at the end | 2.2 m, rests in 3.1 s |
+| `prop_throw_bat_table` | 1.9 m, rolling at the end | off the table, 2.1 m, rests in 3.6 s |
+| `prop_throw_heavy_floor` | 1.3 cm, rests in 0.5 s | 1.7 cm, rests in 0.5 s |
+
+At 0 the suite was 401 of 401, the 397 of `throw496` with their hashes, the unit tests 78 of 78. On, 401 of 401, 12 moved, every one a
+bat or a thrown box (`prop_bat_blow_torso` 45.1 N*s for 46.5, `prop_bat_two_hands_chest` 43.0 for 40.2; the throws meet what they met
+but `prop_throw_bat_slow_chest`, now the pelvis, 2.3 N*s); the other 385 as before. Shown to the owner with the two other options (the
+bat's bounce as the engine's, a longer roll at 0.02); he said «Включай». Baseline `surf497`.

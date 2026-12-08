@@ -122,6 +122,16 @@ struct FScenarioProp
 	/** The look's colour and roughness (the engine's basic shape material); unset: that material as it is. */
 	TOptional<FLinearColor> Color;
 	double Roughness = 0.5;
+	/**
+	 * "surface": { "friction", "restitution", "roll_resistance" } of the thing (item 5 of the owner's list of 8 December 2026), each
+	 * from the scenario's prop or else its Specs/props shape; used only with tools.props.surface 1. A contact combines the two
+	 * surfaces (the floor's and the furniture's the engine's 0.7 and 0.3) by their average, but the body's restitution asks for
+	 * the smaller (surface.restitution_combine). Roll resistance, of a turned thing only, is what slows it as it rolls, in g
+	 * (USandboxPropComponent::SetRollResistance): the solver has no rolling friction. Unset: the engine's, and no resistance.
+	 */
+	TOptional<double> Friction;
+	TOptional<double> Restitution;
+	TOptional<double> RollResistance;
 };
 
 /** Optional pass criteria. Unset values are not checked. Field names are listed in Scenarios/README.md. */

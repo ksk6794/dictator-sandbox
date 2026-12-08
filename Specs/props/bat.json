@@ -18,5 +18,6 @@
   "mass_kg": 0.9,
   "handle_from_knob_cm": 9.0,
   "color": [0.42, 0.26, 0.12],
-  "roughness": 0.45
+  "roughness": 0.45,
+  "surface": {"restitution": 0.7, "roll_resistance": 0.05}
 }

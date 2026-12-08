@@ -3,6 +3,40 @@
 #include "SandboxJson.h"
 #include "Misc/Paths.h"
 
+/** A thing's "surface" (item 5 of the owner's list of 8 December 2026): what it gives is kept unless already set (the scenario's wins). */
+static bool ReadPropSurface(const TSharedPtr<FJsonObject>& Json, const FString& Where, FScenarioProp& Out, FString& OutError)
+{
+	if (!Json.IsValid() || !Json->HasField(TEXT("surface")))
+	{
+		return true;
+	}
+	const TSharedPtr<FJsonObject>* Surface = nullptr;
+	if (!Json->TryGetObjectField(TEXT("surface"), Surface) || !Surface || !(*Surface).IsValid())
+	{
+		OutError = FString::Printf(TEXT("%s: 'surface' is { \"friction\", \"restitution\", \"roll_resistance\" }"), *Where);
+		return false;
+	}
+	const auto One = [&](const TCHAR* Name, TOptional<double>& Value, double Most)
+	{
+		double Number = 0.0;
+		if (!(*Surface)->HasField(Name))
+		{
+			return true;
+		}
+		if (!(*Surface)->TryGetNumberField(Name, Number) || Number < 0.0 || Number > Most)
+		{
+			OutError = FString::Printf(TEXT("%s: surface.%s lies from 0 to %g"), *Where, Name, Most);
+			return false;
+		}
+		if (!Value.IsSet())
+		{
+			Value = Number;
+		}
+		return true;
+	};
+	return One(TEXT("friction"), Out.Friction, 4.0) && One(TEXT("restitution"), Out.Restitution, 1.0) && One(TEXT("roll_resistance"), Out.RollResistance, 1.0);
+}
+
 /** A turned thing's spec, Specs/props/<Shape>.json: its profile from the knob's end, mass, handle and look (decision 495). */
 static bool ReadPropShape(FScenarioProp& Out, bool bMassGiven, FString& OutError)
 {
@@ -70,7 +104,7 @@ static bool ReadPropShape(FScenarioProp& Out, bool bMassGiven, FString& OutError
 	{
 		Out.Roughness = Number;
 	}
-	return true;
+	return ReadPropSurface(Json, FString::Printf(TEXT("the shape '%s'"), *Path), Out, OutError);
 }
 
 namespace
@@ -542,8 +576,17 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 					Out.HandleCm = Handle;
 				}
 			}
+			if (!ReadPropSurface(*Prop, FString::Printf(TEXT("props[%d] '%s'"), Index, *Name), Out, OutError))
+			{
+				return false;
+			}
 			if (bShaped && !ReadPropShape(Out, bMassGiven, OutError))
 			{
+				return false;
+			}
+			if (Out.RollResistance.IsSet() && !bShaped)
+			{
+				OutError = FString::Printf(TEXT("props[%d] '%s': surface.roll_resistance is for a turned thing (a 'shape') only"), Index, *Name);
 				return false;
 			}
 			if ((Out.Boxes.Num() == 0 && !bShaped && (Out.SizeCm.GetMin() < 1.0 || Out.SizeCm.GetMax() > 1000.0)) || Out.MassKg <= 0.0 || Out.MassKg > 1000.0)

@@ -1,6 +1,59 @@
 #include "SandboxPropComponent.h"
 
+#include "Engine/World.h"
 #include "PhysicsEngine/BodySetup.h"
+
+USandboxPropComponent::USandboxPropComponent()
+{
+	// Ticks only with a rolling resistance, before the physics step that the resistance's torque is for.
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bStartWithTickEnabled = false;
+	PrimaryComponentTick.TickGroup = TG_PrePhysics;
+}
+
+void USandboxPropComponent::SetRollResistance(double Coefficient, double RadiusCm)
+{
+	RollResistance = FMath::Max(0.0, Coefficient);
+	RollRadiusCm = FMath::Max(0.0, RadiusCm);
+	if (RollResistance > 0.0 && RollRadiusCm > 0.0)
+	{
+		// Its contact events, which a prop asks for already (FScenarioStage::SpawnProps).
+		OnComponentHit.AddUniqueDynamic(this, &USandboxPropComponent::OnTouch);
+		SetComponentTickEnabled(true);
+	}
+}
+
+void USandboxPropComponent::OnTouch(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+{
+	bTouched = true;
+}
+
+void USandboxPropComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	const bool bWasTouched = bTouched;
+	bTouched = false;
+	FBodyInstance* Body = GetBodyInstance();
+	const UWorld* World = GetWorld();
+	if (!bWasTouched || !World || !Body || !Body->IsValidBodyInstance() || !Body->IsInstanceSimulatingPhysics() || DeltaTime <= 0.0f)
+	{
+		return;
+	}
+	const FVector Spin = Body->GetUnrealWorldAngularVelocityInRadians();
+	const double Rate = Spin.Size();
+	// Under this the torque fades with the spin, so that it slows a thing to rest and does not turn it back (a probe's threshold,
+	// not tuning: a thing that turns this slowly on a radius of 3 cm moves 1.5 cm/s).
+	constexpr double FadeBelowRadS = 0.5;
+	if (Rate < UE_KINDA_SMALL_NUMBER)
+	{
+		return;
+	}
+	double Torque = RollResistance * Body->GetBodyMass() * FMath::Abs(World->GetGravityZ()) * RollRadiusCm * FMath::Min(1.0, Rate / FadeBelowRadS);
+	// Never more than stops the spin in this frame about the thing's easiest axis.
+	const FVector Inertia = Body->GetBodyInertiaTensor();
+	Torque = FMath::Min(Torque, Inertia.GetMin() * Rate / DeltaTime);
+	Body->AddTorqueInRadians(-Spin / Rate * Torque, /*bAllowSubstepping*/ true, /*bAccelChange*/ false);
+}
 
 void USandboxPropComponent::SetBoxes(const TArray<TPair<FVector, FVector>>& InBoxes)
 {
