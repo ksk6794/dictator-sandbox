@@ -18510,7 +18510,7 @@ moves 3 to 3.5 cm in a tick there. The cause is that one frame is the component 
 before; a frame blended from the controller's live component (the trial above) is still the controller's, which is why it did not
 help. The repair tried: the landed leg's frame blended in the animation instance from the component as it evaluates.
 
-Built and measured (05:45 to 05:55), then taken out again: a switch `balance.land_live_frame` gave the limb target a share of the
+Built and measured (05:45 to 05:55), then taken out again: a switch (named balance.land_live_frame in the patch, not in the files) gave the limb target a share of the
 component at evaluation (`FSandboxLimbTarget`, blended with its frame in the two-bone solve), 1 at a landing from a swing and eased
 out. At 0 the whole suite kept `prone_482`'s hashes, 383 of 383. At 1, eased over the landing's whole `balance.anchor_follow_s`, the
 landing's jump went (`palm_belly_holds` 278 to 143 N*m, `strike_punch_forearm` 250 to 158, `legs_kick_ankle_back_gathers` 282 to
