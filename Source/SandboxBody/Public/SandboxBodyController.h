@@ -2941,6 +2941,9 @@ private:
 	double HurtTrunkPalmUntilS = -1.0;
 	bool bHurtTrunkTried = true;
 	bool bHurtTrunkTold = false;
+	/** Decision 517 (life.hurt_trunk_lying): whether the struck place above is a lying body's, and whether this contact's sum has crossed its line. */
+	bool bHurtTrunkLying = false;
+	bool bHurtTrunkLyingTold = false;
 	int32 HurtTrunkDraws = 0;
 	void UpdateHurtTrunk(double DeltaTime);
 	/**

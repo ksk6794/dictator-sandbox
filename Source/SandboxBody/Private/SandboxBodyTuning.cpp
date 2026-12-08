@@ -237,6 +237,8 @@ namespace
 		Visitor(FString(TEXT("life.hurt_trunk_delay_s")), Tuning.Life.HurtTrunkDelayS);
 		Visitor(FString(TEXT("life.hurt_trunk_within_s")), Tuning.Life.HurtTrunkWithinS);
 		Visitor(FString(TEXT("life.hurt_trunk_s")), Tuning.Life.HurtTrunkS);
+		Visitor(FString(TEXT("life.hurt_trunk_lying")), Tuning.Life.HurtTrunkLying);
+		Visitor(FString(TEXT("life.hurt_trunk_lying_from_ns")), Tuning.Life.HurtTrunkLyingFromNs);
 		Visitor(FString(TEXT("life.press_look")), Tuning.Life.PressLook);
 		Visitor(FString(TEXT("life.prone_turn")), Tuning.Life.ProneTurn);
 		Visitor(FString(TEXT("life.prone_turn_after_s")), Tuning.Life.ProneTurnAfterS);
@@ -1765,6 +1767,16 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 	if (Life.HurtTrunk > 0.5 && Life.HurtTrunkFromNs <= 0.0)
 	{
 		OutError = TEXT("life.hurt_trunk needs hurt_trunk_from_ns above 0");
+		return false;
+	}
+	if (!CheckRange(Life.HurtTrunkLying, 1.0, TEXT("life"), TEXT("hurt_trunk_lying"), OutError) ||
+		!CheckRange(Life.HurtTrunkLyingFromNs, 1000.0, TEXT("life"), TEXT("hurt_trunk_lying_from_ns"), OutError))
+	{
+		return false;
+	}
+	if (Life.HurtTrunkLying > 0.5 && Life.HurtTrunkLyingFromNs <= 0.0)
+	{
+		OutError = TEXT("life.hurt_trunk_lying needs hurt_trunk_lying_from_ns above 0");
 		return false;
 	}
 	if (!CheckRange(Life.StaggerHands, 1.0, TEXT("life"), TEXT("stagger_hands"), OutError))

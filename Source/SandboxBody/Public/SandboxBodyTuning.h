@@ -2468,6 +2468,15 @@ struct FSandboxLifeTuning
 	double HurtTrunkDelayS = 0.0;
 	double HurtTrunkWithinS = 0.0;
 	double HurtTrunkS = 0.0;
+	/**
+	 * The night of 8 to 9 December 2026 (life.hurt_trunk_lying; decision 517): a body that lies, struck on the belly or the chest
+	 * from the side away from the floor with hurt_trunk_lying_from_ns or more (a thing dropped on it, a fist under the cover's line),
+	 * lays a hand on the place as hurt_trunk has a standing body do, with hurt_trunk's delay, window and time, and begins no get-up
+	 * while the hand is there. A cover that the hit begins (behaviour.protect) takes the place instead. 0: a lying body struck under
+	 * the cover's line shows nothing but its fear.
+	 */
+	double HurtTrunkLying = 0.0;
+	double HurtTrunkLyingFromNs = 0.0;
 	double CommandLook = 0.0;
 	double CommandLookS = 0.0;
 	/**

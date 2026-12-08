@@ -19826,3 +19826,30 @@ The stands that hold the player's press and hold (`getup-seeds.ps1`): pressed wi
 50 bodies stood under the press at 400 and none at 200; on three seeds 149 and 143 stand in the end, 1.19 and 2.45 attempts a fall,
 C19 13.5% and 59.8%. Held by one hand on the chest (`-HoldHands 1`): 9 pulled free and stood at 400, none at 200. The carry stays as
 it is; `Saved\Matrix\getup_seeds\r7_*`, `r7p_*`, `r7h_*`.
+
+### A lying body's hand on a struck chest or belly (decision 517)
+
+Found by the audit of thrown things (the night of 8 to 9 December): a crate of 10 kg let fall from 1.1 m onto the chest of a body on
+its back meets it at 2.9 m/s; its momentum changes by 40.9 N*s, the body feels 18.1 N*s on `spine_04` (`control.events`), and the body
+shows nothing but its fear (0.48 at most). A fist from above at 16 N*s on the chest or the belly the same. The cover begins at 40 N*s on
+the trunk (`behaviour.protect_from_ns`).
+
+`life.hurt_trunk_lying` 1, `hurt_trunk_lying_from_ns` 15 (the probes, `Saved\Sweeps\n9_517c`; the fist's way down over 0.2 s, "mid", and
+0.35 s, "slow"):
+
+| Probe | Felt | Hand | Palm on the place | Least gap | Press | Get-up begins |
+| --- | --- | --- | --- | --- | --- | --- |
+| fist on the chest, mid | 15.8 N*s | left, 0.5 s after | 1.54 s of 2.2 | 0.6 cm | 10.9 N | 7.26 s for 5.0 |
+| fist on the chest, slow | 15.9 N*s | left | 1.54 s | 0.6 cm | 10.5 N | 7.5 s for 5.0 |
+| fist on the belly, mid | 16.5 N*s | left | 1.5 s | 2.4 cm | 8.9 N | 7.0 s for 5.0 |
+| fist on the belly, slow | 15.7 N*s | left | 0 | 3.8 cm | 0 | 7.5 s for 5.0 |
+| crate on the chest | 18.1 N*s | left | 1.52 s | 2.0 cm | 8.3 N | (no get-up) |
+| fist on the chest, fast | 20 then 41.3 N*s | the cover's two palms | | | | |
+
+On the struck body's own shape the hand on the belly stayed 3.8 to 4.3 cm over it; on the trunk's surface (`FindTrunkSurface`, as
+the cover's palms) it lies on it at 0.2 s of the fist. The cover's palms on a struck belly (`palm_fist_lying_belly`) lie on it 0.56
+and 0.87 s at 2.4 and 0.9 cm. With the switch on, the suite (`Saved\Suites\n9_517on`) moved two scenarios at first,
+`grab_drag_fallen_one` and `grab_getup_held`: the player's hand that comes to take the chest of a lying body brings 15 to 16 N*s; a
+hand that has hold of the body now ends the try, and then none moved. The four scenarios `hurt_lying_*` are new; the scorecard `-Quick`
+reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
+`t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
