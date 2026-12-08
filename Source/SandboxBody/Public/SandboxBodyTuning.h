@@ -2486,6 +2486,11 @@ struct FSandboxLifeTuning
 	double SupineArmsNmPerRad = 0.0;
 	double SupineArmsDampingS = 0.0;
 	double SupineArmsHoldS = 0.0;
+	/** Decision 493 (8 December 2026), 1: a cover, a palm on the body or an offered hand that takes the arms of a body letting them down
+	 *  on its back ends those arms' own muscles at once, and its pose comes in on the lying body's muscles, as before decision 486; 0:
+	 *  they go over life.lie_rest_blend_s (their damping, 0.2 s, slowed a head's cover begun 0.5 s after lying, and its elbows stood
+	 *  45.26 cm apart for 44.85, over C43's 45). */
+	double SupineArmsYield = 0.0;
 	/**
 	 * The neck's reflex (theme T2 of the audit: the head lolls to the neck's end stop while the trunk is thrown about). neck_reflex
 	 * 1: on its feet, as the head is turned from where the pose asks it to be, seen from the chest, by more than neck_reflex_from_deg

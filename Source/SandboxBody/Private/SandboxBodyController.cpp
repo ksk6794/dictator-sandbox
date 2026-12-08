@@ -491,6 +491,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	bSupineArms = false;
 	SupineArmsSinceS = -1.0;
 	SupineArmsShare = 0.0;
+	bSupineArmsTaken = false;
 	bPullWalkHitEnded = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
@@ -17474,6 +17475,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		// knockdown's on the face among them and one still to come, a hand offered): each has its own pose, and the fall's is under it as before.
 		const bool bArmsFree = !bProtectPose && ProtectShare <= 0.0 && !Offer.bActive && !PalmRun[0].bOn && !PalmRun[1].bOn &&
 			!PalmRun[0].bLetting && !PalmRun[1].bLetting && FaceHoldSide < 0 && !bKnockFacePending;
+		bSupineArmsTaken = !bArmsFree;
 		const bool bOn = Tuning.Life.SupineArms > 0.5 &&
 			((State == ESandboxBodyState::Lying && bArmsFree && FrontZ >= (bSupineArms ? TurnedZ : FlatZ)) ||
 				(State == ESandboxBodyState::GetUp && bSupineArms));
@@ -17501,7 +17503,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		const double Goal = bSupineArms && State == ESandboxBodyState::Lying && SupineArmsSinceS >= 0.0 &&
 			ElapsedS - SupineArmsSinceS < Tuning.Life.LieRestBlendS + Tuning.Life.SupineArmsHoldS ? 1.0 : 0.0;
 		const double Step = Tuning.Life.LieRestBlendS > 0.0 ? DeltaTime / Tuning.Life.LieRestBlendS : 1.0;
-		const double Share = State != ESandboxBodyState::Lying ? 0.0
+		// (Decision 493, life.supine_arms_yield: taken by a cover, a palm or an offered hand, at once.)
+		const bool bYield = Tuning.Life.SupineArmsYield > 0.5 && bSupineArmsTaken;
+		const double Share = State != ESandboxBodyState::Lying || bYield ? 0.0
 			: Goal > SupineArmsShare ? FMath::Min(SupineArmsShare + Step, 1.0) : FMath::Max(SupineArmsShare - Step, 0.0);
 		if (Share != SupineArmsShare)
 		{

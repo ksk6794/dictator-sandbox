@@ -19153,3 +19153,31 @@ foot). The close films `Saved\Films\b492_strugc_a` (straight) and `b492_strugc_b
 `drag_lying_wrists_struggles`, the six `getup_drag_*`, `grab_drag_fallen_two`, `grab_overload_tears`, `grab_throw_rising`,
 `struggle_one_grip_goes` and the three `struggle_phase_*`), none with another path of states; C25's largest 385.9 N*m in `life_regroup_soon`
 as before; the quick scorecard 23 within and 11 outside, as with decision 491; 77 unit tests. Baseline `strugarc_492`.
+
+## What was left: decision 493 (8 December 2026, 13:10 to 13:40)
+
+The owner's «Разберись с оставшимся» on the two things left after decisions 491 and 492.
+
+**The step after a get-up.** Six scenarios of decision 491's suite end their get-up with a stagger about 1 s after standing (`command_stop`,
+`life_cover_peek`, `protect_near_lying`, `tune_live_stay_down`, `protect_phase_cover_hold`, `protect_phase_cover_push`). In each the log says
+"the feet stand 11.9 cm from their stance; foot_r steps back to its place": the regrouping step (`UpdateRegroup`, `balance.regroup_tolerance_cm`
+8), the body at rest before it (the centre of mass 9.4 cm inside the support, 0.01 m/s at 20.8 s in `command_stop`). Before decision 491 the
+same body stood at 21.54 s and regrouped at 22.14 s (12.0 cm, foot_l), after the scenarios' 22 s; standing 1.8 s sooner, the step falls
+inside them. No new step; left as it is.
+
+**C43's elbows.** The head's cover held its elbows 45.26 cm apart for C43's 45 from decision 486 on (44.85 in every scorecard from 3 to 8
+December before it). `life.supine_arms` 0 gave 44.85 again (`Saved\Sweeps\c43a`). Traces at 0.5 s of `protect_hit_lying_head`: the elbows
+42.9 for 42.4 cm at 2.5 s, 39.5 for 38.3 at 3.5 s, wider while the palms hold. The hit comes at 1.0 s, 0.48 s after the body lies, while its
+arms are let down by muscles of their own (decision 486), which go over `life.lie_rest_blend_s` 1.0 s, less by the cover's share, which comes
+in over 0.5 s; their stiffness at 40 and 80 N*m/rad gave 44.97 and 44.48, their damping at 0.05 s 44.77, their hold changed nothing
+(`Saved\Sweeps\c43b`): the cover began on those arms' damping. `life.supine_arms_yield` 1: a cover, a palm on the body or an offered hand
+that takes the arms ends that share at once, the pose coming in on the lying body's muscles as before decision 486: 44.66 cm, the largest
+command jump of the two covers 152.6 N*m (`Saved\Sweeps\c43c`).
+
+**The rest.** At 0 every hash of `strugarc_492`; at 1, 385 of 385 and 27 moved, each with a cover, a palm or an offered hand on a lying
+body (the `command_*` of a lying body, `life_cover_peek`, the two `lying_flinch_*`, the four `offer_*`, `palm_cover_head_lying`, the four
+`protect_hit_lying_*`, `protect_near_lying`, the three `protect_phase_cover_*`, `tune_live_protect`, `tune_live_stay_down`), none with
+another path of states; C25's largest 385.9 N*m in `life_regroup_soon` as before; the stand on three seeds 150 of 150, 143 at the first
+attempt, the median 5.61 s, the 90th percentile 6.59, 7.36 and 6.46 s; the knockdowns 8 of 8; the quick scorecard 24 within and 10 outside,
+C43 within (the head 0.6 to 0.8 cm, the elbows 44.66); 77 unit tests. Film for the owner: `Saved\Films\b493_cover` (`pair.mp4`,
+`compare.jpg`), the cover from 0.8 to 4.4 s; at a usual distance the two are one picture. Baseline `supyield_493`.

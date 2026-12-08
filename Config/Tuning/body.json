@@ -309,6 +309,7 @@
     "supine_arms_nm_per_rad": 15,
     "supine_arms_damping_s": 0.2,
     "supine_arms_hold_s": 0.8,
+    "supine_arms_yield": 1,
     "neck_reflex": 1,
     "neck_reflex_from_deg": 13,
     "neck_reflex_full_deg": 30,

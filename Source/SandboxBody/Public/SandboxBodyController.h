@@ -1461,6 +1461,8 @@ private:
 	/** Decision 486: since when the arms are let down, and the share of their own muscles. */
 	double SupineArmsSinceS = -1.0;
 	double SupineArmsShare = 0.0;
+	/** Decision 493: another use (a cover, a palm, an offered hand) has the arms of a body that lies. */
+	bool bSupineArmsTaken = false;
 	int32 ProneTurnDraws = 0;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share

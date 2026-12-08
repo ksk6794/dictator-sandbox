@@ -275,6 +275,7 @@ namespace
 		Visitor(FString(TEXT("life.supine_arms_nm_per_rad")), Tuning.Life.SupineArmsNmPerRad);
 		Visitor(FString(TEXT("life.supine_arms_damping_s")), Tuning.Life.SupineArmsDampingS);
 		Visitor(FString(TEXT("life.supine_arms_hold_s")), Tuning.Life.SupineArmsHoldS);
+		Visitor(FString(TEXT("life.supine_arms_yield")), Tuning.Life.SupineArmsYield);
 		Visitor(FString(TEXT("life.fall_step")), Tuning.Life.FallStep);
 		Visitor(FString(TEXT("life.fall_step_in_s")), Tuning.Life.FallStepInS);
 		Visitor(FString(TEXT("life.fall_step_out_s")), Tuning.Life.FallStepOutS);
@@ -1629,7 +1630,8 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Life.SupineArms, 1.0, TEXT("life"), TEXT("supine_arms"), OutError) ||
 		!CheckRange(Life.SupineArmsNmPerRad, 5000.0, TEXT("life"), TEXT("supine_arms_nm_per_rad"), OutError) ||
 		!CheckRange(Life.SupineArmsDampingS, 10.0, TEXT("life"), TEXT("supine_arms_damping_s"), OutError) ||
-		!CheckRange(Life.SupineArmsHoldS, 600.0, TEXT("life"), TEXT("supine_arms_hold_s"), OutError))
+		!CheckRange(Life.SupineArmsHoldS, 600.0, TEXT("life"), TEXT("supine_arms_hold_s"), OutError) ||
+		!CheckRange(Life.SupineArmsYield, 1.0, TEXT("life"), TEXT("supine_arms_yield"), OutError))
 	{
 		return false;
 	}

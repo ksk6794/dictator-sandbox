@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 492; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 493; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -264,7 +264,7 @@ before it.
 **The lying body before it rises**
 
 - A body on its back with no cover, hold or offered hand for 1.8 s settles into the rest pose over 1 s, but not under its own palms, a command or a pose from outside; one that gets up at its first chance, after 1.5 s, never settles. By: `life.lie_rest` 1, `life.lie_rest_after_s` 1.8, `life.lie_rest_blend_s` 1.0, `getup.rest_s` 1.5, `poses.lie_back`. Decisions: 369, 357, 347.
-- A body on its back lets its arms down at once, by muscles of their own over about a second, then the lying body's own; not while a cover, a palm on the body or an offered hand has them; kept through a get-up begun from it. By: `life.supine_arms` 1, `life.supine_arms_nm_per_rad` 15, `life.supine_arms_damping_s` 0.2, `life.supine_arms_hold_s` 0.8. Decisions: 486.
+- A body on its back lets its arms down at once, by muscles of their own over about a second, then the lying body's own; not while a cover, a palm on the body or an offered hand has them; kept through a get-up begun from it. By: `life.supine_arms` 1, `life.supine_arms_nm_per_rad` 15, `life.supine_arms_damping_s` 0.2, `life.supine_arms_hold_s` 0.8; a cover, a palm or an offered hand that takes those arms ends their muscles at once (`life.supine_arms_yield` 1). Decisions: 493, 486.
 - A body on its front that nothing looks at, holds or covers turns its face to a side after 3 s, onto a cheek over a second; once it lies its shins are let down, the hips' and knees' bend of the fall's pose times 0.2. By: `life.prone_turn` 1, `life.prone_turn_after_s` 3, `life.prone_turn_yaw_deg` 60, `life.prone_legs` 2, `life.prone_legs_share` 0.2; `breath_lying_front`'s longest stillness 1.1 s. Decisions: 455, 449, 448.
 
 - The neck's hold of the head while the trunk turns in the staged roll is not built: closed with no code; the upturned table that rests on the head and neck is judged as a thing that comes at the body. By: `reactions.hit_by_speed` 1; `room_movable_fall_gets_up`. Decisions: 205.
@@ -1008,7 +1008,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 493 rows (492 numbers; two rows carry the number 390): 296 in force, 146 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 494 rows (493 numbers; two rows carry the number 390): 297 in force, 146 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1505,6 +1505,7 @@ Of the register's 493 rows (492 numbers; two rows carry the number 390): 296 in 
 | 490 | 12-08 | R4 | one-off | Steps across each other after a hard shove left to R4 |
 | 491 | 12-08 | get-up | in force | A turn onto the front that ends propped on its hand rises from the prop (getup.turn_prop_from_s 0.5); 5 phase-timed scenarios 1.8 s sooner; kept by his yes on the films |
 | 492 | 12-08 | behaviour | in force | A struggling limb's target goes round its root, not across it (behaviour.struggle_target_arc 1): the thigh's 448 N*m jump of a mirrored drag gone; kept by his yes on the films |
+| 493 | 12-08 | lying | in force | A cover that takes the arms of a body on its back comes in on the lying body's muscles (life.supine_arms_yield 1): C43 within; the step after a get-up is the regroup, left |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
