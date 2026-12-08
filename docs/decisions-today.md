@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 508; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 509; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1017,7 +1017,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 509 rows (508 numbers; two rows carry the number 390): 307 in force, 148 revised, 14 turned back, 38 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 510 rows (509 numbers; two rows carry the number 390): 307 in force, 148 revised, 14 turned back, 39 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1526,6 +1526,7 @@ Of the register's 509 rows (508 numbers; two rows carry the number 390): 307 in 
 | 502 | 12-08 | reactions | one-off | The owner keeps decision 501 as it is: the palm on the face and the trunk bent a little |
 | 503 | 12-08 | reactions | in force | A thing that meets the shoulder glancing stays a light blow (no sharp blow there); the audit of thrown things goes on two hours |
 | 504 | 12-08 | reactions | in force | A light thing (under 0.8 kg) fells neither the head nor a leg by its speed, only by its sum (reactions.fell_by_speed_min_kg); on under the delegation |
+| 509 | 12-08 | tools | one-off | The owner keeps the walls' bounce as it is (the engine's default material) |
 | 508 | 12-08 | behaviour | one-off | The owner keeps 10 N*s for the face hold: a 5 kg box on the crown (8.2 N*s) is a flinch |
 | 507 | 12-08 | reactions | in force | A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s (reactions.sharp_leg_thing_ns); on under the delegation |
 | 506 | 12-08 | reactions | in force | A light thing that brings more than 1.5 times its own momentum has a hand behind it and keeps the rules of speed (reactions.fell_by_speed_driven_share); on under the delegation |
