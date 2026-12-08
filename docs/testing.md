@@ -18477,7 +18477,14 @@ with the files): `balance.leg_anatomic_hinge` 0 lowers only the last (227); `bal
 253) and moves the largest jump to the foot in two; `balance.step_settle_s` 0.3, `settle_smooth` 1 with it, or
 `balance.anchor_follow_s` 1.0 lower some and fail one to three. So the knee's step at a landing is tied to the foot's end aim and
 frame that `lift_smooth` eases (`UpdatePlacements`: the level end frame and its limit weight go over from the swing's ease to the
-settling's, `SettleLeft`), more than to the point's height. The next piece of C25 starts there.
+settling's, `SettleLeft`), more than to the point's height. The next piece of C25 starts there. A last temporary log (`Saved/Sweeps/fl2`, taken out) of the
+swinging foot's frames over the two landings: in the swing the leg is solved in the live component (`EFrame::Actual`, no frame given)
+with its level end frame 12 to 13 degrees off the component; at the landing it goes to the planted frame, blended from the frame
+stored the tick before (weight 0.00, then 0.01 a tick over `balance.anchor_follow_s`), 0.4 to 0.5 degrees and 0.6 to 2.0 cm from the
+live component, with its end frame going on from 12.3 to 11.7 degrees (`palm_belly_holds`) and 9.7 to 9.5 (`fall_wall_side_braces`).
+So the frames and the end aim go on smoothly; what changes in that tick is the point's height (above) and the leg's being solved in a
+frame a tick old instead of the live component. Where the 11 to 14 degrees of the knee come from is still open: the next step is
+`USandboxAnimInstance::MoveLimbTarget` with a frame against without one.
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
