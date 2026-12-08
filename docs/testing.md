@@ -18714,7 +18714,12 @@ steps for 10, 126 N*m for 225, drift 140 cm for 208, and `pull_walk_turn_hold` 8
 102); the scorecard `-Quick` 23 within, 11 outside, no row's verdict moved; 77 unit tests. A fresh reader of the code found no defect
 (a dead clause taken out, the toes added). Films `Saved/Films/heldyield_pair` and `heldyield_hold`, today over the change. The eight
 recordings of the owner's hands in the headset (`vr_29nov*`, `Tools/recording-report.ps1`) replay alike with the value at 1 and at 0:
-none reaches a held stop past the hand.
+none reaches a held stop past the hand. A fresh reader of the two pairs, not told which half is which (04:00), chose the
+new half of both: in `grab_pull_standing` the body slows within two steps, its head level and the held wrist at its hip, and takes one
+small step back when let go, where today's walks past the hand with its arms out like wings, arches back about 20 degrees with the
+face to the sky as the hand checks it, and walks off with long steps; in `pull_walk_turn_hold` it settles on both feet by 9.2 s where
+today's travels on and ends with both arms out. Seen in both halves and not of this change: the open hand passing through the trunk
+after it lets go (the scenario's path), and in `pull_walk_turn_hold` a lively stride at 8.6 s with the back foot kicked up.
 
 The swept leg's slow wide lunge (`legs_kick_knee_outside_swept`, `Saved/Films/swept_lunge`): swept at 3.14 s, the body sits
 into a wide stance on its right leg for about 0.6 s, its hand meets the floor 1.04 s into the fall and its trunk 1.13 s. Neither
