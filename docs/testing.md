@@ -19601,3 +19601,9 @@ told. (2) and (3) the two new scenarios could pass without reaching the gate: `p
 speed of at least 9 m/s and 5 N*s felt, `prop_throw_box_face_hard` the head's of at least 9 m/s; both pass with 504 and fail without it
 (`Saved\Sweeps\aud_a18`). Noted: the stick of 0.8 kg sits on the threshold (its mass stored as the float 0.80000001, counted heavy);
 `prop_bat_blow_head` meets the head under 8 m/s and so does not guard that the bat keeps the rule of speed.
+
+**Why the palm's middle stands off the brow (21:10).** `UpdatePalm` measures the gap from the palm's middle; a hand that touches by its
+heel or its fingers is held where it touches and only moved in while it presses under 3 N (decision 140). With the bend of 2 the hand in
+`palm_hit_head_stands` is in contact with the head 1.97 s of its 2.5 (1.84 without the bend) and presses 44 N at most (37); in
+`hit_head_30_stands` 1.61 s (1.33) and 72 N (48). The hand is on the face all the while; the palm is tilted on the round brow, its middle
+1.8 cm off it. C41's figure is the middle's.
