@@ -18672,3 +18672,35 @@ The reader's other findings, for the record (not worked on tonight): the backwar
 goes rigid face down with the arms straight ahead (`struggle_one_grip_goes`, `getup_drag_ankles_rise`) and the legs held knees up
 while dragged on the back (`drag_lying_wrists_struggles`); the slow wide lunge of a swept leg before it sits (`legs_kick_knee_outside_swept`);
 the lifted body that does not take hold of the lifter's forearms (`grab_lift_two_hands`); a body that lies still after a drag ends.
+
+## A seventh fresh reader of films: commands, fear and covers (8 December 2026, 02:35 to 03:00, under decision 476)
+
+Twelve films of the body's own behaviours (`Saved/Films/rev7_*`, pictures 0.15 s apart, a camera that follows the body): the commands
+`get_up`, `stop` and `give_hand` and a refused one, fear of a viewer and of a raised fist, the cover and its peek, the breath on the
+front, the look at who commands. Its findings, worst first, each read against the run's log; none is worked on tonight, each is the
+owner's to weigh:
+
+1. `command_give_hand_rising`: `give_hand` while the body is on hands and knees turns the get-up back and lowers it (its clip run back
+   from 1.30 to 0.83 s, then the get-up given up and the fall's run with both arms' catch at 7.98 s), which reads as a drop onto the
+   face; lying, it lets the helper raise one arm straight up while the trunk stays flat, and rises only after the hand let go. The
+   lowering is the rule of the offer (a body that lies offers a hand); the reader would have it stay on all fours and reach up.
+2. The roll from the back onto the front at the start of every own get-up (`command_get_up_near` 5.3 to 7.3 s, `command_get_up_still`,
+   `fear_blow_fades`, `command_refused_held`): the top arm thrown straight up as the cover is let go, both legs swung through the air
+   in about 0.3 s, a face-down landing with the legs wide. (The fourth reader saw the roll's legs close up and found them fine; C49's
+   fast starts after a roll are open by decision 472.)
+3. The cover on the back with both boots off the floor for about 3 s (`command_give_hand_lying`, `command_get_up_near`,
+   `life_cover_peek`): knees to the chest, soles in the air.
+4. The get-up through a long lunge, one leg straight far behind, then a spring: athletic for a man of 70.
+5. Helped up by the hand: about 2 s still after the grip, the free arm held by the head instead of pushing on the floor, then a
+   sit-to-kneel lurch in 0.3 s.
+6. `fear_threat_rises`: the fist meets the face, the head goes back about 65 degrees and comes level in 0.15 s; no turn of the face.
+7. After the help up (`command_give_hand_away_back` 11.8 to 13.9 s) about 1.5 s still in mid-stride, leaning back.
+8. A covered body almost still for 6 s; the peek cannot be judged from behind the head.
+9. `command_refused_held`: the struggle of a body held by both forearms hardly shows; the refusal has no visible answer.
+10. `fear_blow_fades`: no fear seen after the get-up.
+11. `breath_lying_front`: toes dug in and heels up for 10 s; the breath reads as a rocking of the back.
+12. `life_command_looks`: only the head turns to the speaker.
+
+Seen as right: the backward fall caught by both hands; two steps and a guard lowered over 1.5 s after the fist; the palm on the head
+struck on the floor; the crossed forearms of the cover; `command_stop` staying down while the viewer is near and rising 1.5 s after he
+leaves; the first motion 0.3 s after `get_up`; the hand on the knee at the end of a get-up; the offered hand going out to the helper's.
