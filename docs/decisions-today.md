@@ -1503,7 +1503,7 @@ Of the register's 492 rows (491 numbers; two rows carry the number 390): 295 in 
 | 488 | 12-08 | lying | one-off | The face on the floor for 3 s after a fall on the front kept (life.prone_turn_after_s, decision 455) |
 | 489 | 12-08 | behaviour | one-off | A slap's threshold for the face's hold stays 10 N*s |
 | 490 | 12-08 | R4 | one-off | Steps across each other after a hard shove left to R4 |
-| 491 | 12-08 | get-up | in force | A turn onto the front that ends propped on its hand rises from the prop (getup.turn_prop_from_s 0.5); 5 phase-timed scenarios 1.8 s sooner |
+| 491 | 12-08 | get-up | in force | A turn onto the front that ends propped on its hand rises from the prop (getup.turn_prop_from_s 0.5); 5 phase-timed scenarios 1.8 s sooner; kept by his yes on the films |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
