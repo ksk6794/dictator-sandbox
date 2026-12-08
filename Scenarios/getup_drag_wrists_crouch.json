@@ -1,5 +1,6 @@
 {
   "name": "getup_drag_wrists_crouch",
+  "comment": "Decision 486 (8 December 2026, life.supine_arms): its phase-timed events 1.6 s later, so that its hands meet the get-up in the phase they met it in before (with the arms let down on the back the get-up begins over the other side, a symmetric body's side being a matter of chance, and its turn onto the front can end later).",
   "duration_s": 22.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -36,7 +37,7 @@
           "grip": 0
         },
         {
-          "t": 4.9,
+          "t": 6.5,
           "location_cm": [
             -72,
             -92,
@@ -45,7 +46,7 @@
           "grip": 0
         },
         {
-          "t": 5.25,
+          "t": 6.85,
           "location_cm": [
             -72,
             -92,
@@ -70,7 +71,7 @@
           "grip": 0
         },
         {
-          "t": 4.9,
+          "t": 6.5,
           "location_cm": [
             25,
             -48,
@@ -79,7 +80,7 @@
           "grip": 0
         },
         {
-          "t": 5.25,
+          "t": 6.85,
           "location_cm": [
             25,
             -48,
@@ -90,7 +91,7 @@
       ]
     },
     {
-      "t": 6,
+      "t": 7.6,
       "type": "effector",
       "effector": "hand_left",
       "at_bone": "hand_l",
@@ -162,7 +163,7 @@
       ]
     },
     {
-      "t": 6,
+      "t": 7.6,
       "type": "effector",
       "effector": "hand_right",
       "at_bone": "hand_r",

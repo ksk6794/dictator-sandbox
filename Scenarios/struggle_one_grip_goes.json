@@ -1,6 +1,6 @@
 {
   "name": "struggle_one_grip_goes",
-  "comment": "Decision 473 (7 December 2026): getup_drag_ankles_crouch with its events 0.15 s earlier. The body, dragged by both ankles, struggles; at 8.96 s one grip of two goes and the free leg's dig-in way turns to the hand left. Without behaviour.struggle_target_mps the right heel's target went 39 cm in that tick and the thigh's command jumped 457 N*m, over C25's 439; the suite's limit on C25 guards it.",
+  "comment": "Decision 473 (7 December 2026): getup_drag_ankles_crouch with its events 0.15 s earlier. The body, dragged by both ankles, struggles; at 8.96 s one grip of two goes and the free leg's dig-in way turns to the hand left. Without behaviour.struggle_target_mps the right heel's target went 39 cm in that tick and the thigh's command jumped 457 N*m, over C25's 439; the suite's limit on C25 guards it. Decision 486 (8 December 2026, life.supine_arms): mirrored across the body's length, its phase-timed events 0.4 s later, so that its hands meet the get-up in the phase they met it in before (with the arms let down on the back the get-up begins over the other side, a symmetric body's side being a matter of chance, and its turn onto the front can end later).",
   "duration_s": 22.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -25,30 +25,30 @@
     {
       "t": 0.5,
       "type": "effector",
-      "effector": "hand_left",
+      "effector": "hand_right",
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -113,
+            113,
             5,
             110.0
           ],
           "grip": 0
         },
         {
-          "t": 5.2,
+          "t": 5.6,
           "location_cm": [
-            -113,
+            113,
             5,
             110.0
           ],
           "grip": 0
         },
         {
-          "t": 5.55,
+          "t": 5.95,
           "location_cm": [
-            -113,
+            113,
             5,
             45
           ],
@@ -59,30 +59,30 @@
     {
       "t": 0.5,
       "type": "effector",
-      "effector": "hand_right",
+      "effector": "hand_left",
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -72,
+            72,
             88,
             110.0
           ],
           "grip": 0
         },
         {
-          "t": 5.2,
+          "t": 5.6,
           "location_cm": [
-            -72,
+            72,
             88,
             110.0
           ],
           "grip": 0
         },
         {
-          "t": 5.55,
+          "t": 5.95,
           "location_cm": [
-            -72,
+            72,
             88,
             48
           ],
@@ -91,16 +91,16 @@
       ]
     },
     {
-      "t": 6.3,
+      "t": 6.7,
       "type": "effector",
-      "effector": "hand_left",
-      "at_bone": "foot_l",
+      "effector": "hand_right",
+      "at_bone": "foot_r",
       "follow_bone_s": 0.2,
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -113,
+            113,
             5,
             45
           ],
@@ -163,16 +163,16 @@
       ]
     },
     {
-      "t": 6.3,
+      "t": 6.7,
       "type": "effector",
-      "effector": "hand_right",
-      "at_bone": "foot_r",
+      "effector": "hand_left",
+      "at_bone": "foot_l",
       "follow_bone_s": 0.2,
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -72,
+            72,
             88,
             48
           ],

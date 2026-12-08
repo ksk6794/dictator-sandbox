@@ -957,6 +957,12 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 					{
 						Start.HandMps06 = FMath::Max(Start.HandMps06, HandNow.Size() * 0.01);
 						Start.FootMps06 = FMath::Max(Start.FootMps06, FootNow.Size() * 0.01);
+						if (HandAccel > Start.HandAccelMps2)
+						{
+							Start.HandAccelAtS = Since * FixedDt;
+							Start.HandAccelHand = Hands[Side];
+							Start.HandAccelHeightCm = Hand->GetUnrealWorldTransform().GetLocation().Z;
+						}
 						Start.HandAccelMps2 = FMath::Max(Start.HandAccelMps2, HandAccel);
 						Start.FootAccelMps2 = FMath::Max(Start.FootAccelMps2, FootAccel);
 					}
@@ -1560,7 +1566,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		// is judged by the trunk and the legs: the arms, the neck and the head are the hold's.
 		double RestSpeedMps = RmsSpeedMps;
 		double RestAngularRadS = RmsAngularSpeedRadS;
-		if (Controller && Controller->GetBehaviourView().bPalmsHoldLyingNow)
+		if (Controller && (Controller->GetBehaviourView().bPalmsHoldLyingNow || Controller->GetBehaviourView().bArmsSettlingNow))
 		{
 			TArray<FSandboxBodySample> TrunkAndLegs;
 			for (const FSandboxBodySample& Sample : Bodies)
@@ -3977,6 +3983,9 @@ void UScenarioRunnerSubsystem::Finish()
 					Entry->SetNumberField(TEXT("hand_mps_06"), Start.HandMps06);
 					Entry->SetNumberField(TEXT("foot_mps_06"), Start.FootMps06);
 					Entry->SetNumberField(TEXT("hand_accel_06_mps2"), Start.HandAccelMps2);
+					Entry->SetNumberField(TEXT("hand_accel_06_at_s"), Start.HandAccelAtS);
+					Entry->SetStringField(TEXT("hand_accel_06_hand"), Start.HandAccelHand.ToString());
+					Entry->SetNumberField(TEXT("hand_accel_06_height_cm"), Start.HandAccelHeightCm);
 					Entry->SetNumberField(TEXT("foot_accel_06_mps2"), Start.FootAccelMps2);
 					Entry->SetNumberField(TEXT("hand_mps_12"), Start.HandMps12);
 					Entry->SetNumberField(TEXT("foot_mps_12"), Start.FootMps12);

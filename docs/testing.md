@@ -19043,3 +19043,53 @@ of 150, 142 at the first attempt, 1.08 attempts a fall; the knockdowns 8 of 8 (m
 and 10 outside. The quick scorecard again with the switch at 0 (`Saved\Natural\sft485_off`): every verdict the same; C49's figures the
 only ones that differ, the hand in a get-up's first second 1.82 m/s at the 90th percentile with the switch for 2.49 without (both
 within). Baseline `sft_485`.
+
+## The arms let down on the back: decision 486 (8 December 2026, 11:30 to 12:05)
+
+The owner's «Делать (Рекомендую)» on the night's question В1: the get-up's start with the arms let down put right first (its later start
+and its jerk), then `life.supine_arms` and the lying arms' damping on, and the scripted hands that find no wrist rewritten.
+
+**The jerk.** A new reading of `control.get_up.first_seconds` (`hand_accel_06_at_s`, `_hand`, `_height_cm`; it measures, it changes no
+hash) put `getup_gathers_over_a_second`'s 24.5 m/s2 at 0.033 s after the start, the left hand 7.1 cm over the floor. A frame-by-frame log of
+that hand: it was still coming down at 0.11 to 0.33 m/s when the get-up began and stopped on the floor in one frame. With the damping at 0.8
+the hand was 15 cm up and in the air; 0.3, 0.4 and 0.5 gave 34 to 47 m/s2; the floor's friction at 0.1 for 0.3 gave 15, at 0.01 9.2; the
+get-up's arms' damping, its ease and its start values changed nothing (`Saved\Sweeps\supj1` to `supj6`). So the lying arm let down by its weight
+lands as the get-up begins: no slip and no start's blend. Raising the lying arms' stiffness (15 or 30 N*m/rad) took the landing away (9 m/s2)
+but changed every lying body's arms (`supj8`).
+
+**Their own muscles.** As `life.lie_rest` brings its limbs with muscles of its own, the arms let down on the back now are: in over
+`lie_rest_blend_s`, held `life.supine_arms_hold_s` 0.8 more, then the lying body's own (`supine_arms_nm_per_rad` 15, `supine_arms_damping_s`
+0.2); the lying arms' damping stays 0.8 for every other lying body. They wait while a cover, a palm on the body (the knockdown's on the face,
+and one still to come, `bKnockFacePending`) or an offered hand has the arms, as the rest pose waits; the runner judges the trunk and the legs
+while they come down (`bArmsSettlingNow`), as under a lying palms' hold. Of the night's seven failures that were the body's own, all pass
+(`supj11`): the gathering hand 9.3 m/s2, `command_get_up_near` begins in time, `fall_phase_catch_*` at rest within 3 s,
+`protect_phase_cover_*` stand, `palm_knockdown_face` reaches the face, `palm_cover_head_lying`'s target step within its bound. At 0 the suite
+held every hash of `sft_485`.
+
+**The scripted hands.** With the arms on, 14 failed (`Saved\Suites\sup486a`): every one has a body laid flat on its back whose get-up a hand,
+a blow or a command meets in a phase. Laid flat, the body is symmetric to the digit (the trace: both hands 39.7 cm from the middle), and the
+side its turn onto the front goes over is read from a tilt of a few thousandths of a degree: with the arms down it went over the other
+side, and the matcher took the mirrored clip. The hands waiting for the wrists then struck the body as it rose on their side (the attempt
+ended "hit on the leg with 46.4 N*s"). Each was made again 12 ways (`Saved\Recon\w8\sup486\var`, the generator mirrors x and left and right,
+and moves the events after 1 s later by 0 to 2 s), run, and the one that passes whose centre of mass at each event is nearest in height and
+rise to the run before was taken: 8 mirrored as they were, `getup_drag_wrists_rise`, `protect_hit_rising_trunk` mirrored and 1.6 s later,
+`protect_hit_rising_legs` mirrored and 2.0 s later, `command_give_hand_risen_refused` and `getup_drag_wrists_crouch` 1.6 s later without the
+mirror, `struggle_one_grip_goes` mirrored and 0.4 s later (mirrored as it was, it passed but its thigh's command jumped 448 N*m at 9.02 s in
+the struggle, over C25's 439; the other eleven of its variants 82 to 241; kept in `Saved\Recon\w8\sup486\strug`). Each file's comment says
+what was done.
+
+**The turn that rolls back.** In the laid scenarios without hands the turn onto the front over the left side ended at 65 degrees turning
+112 deg/s, and while it waited for the trunk to be still (`getup.roll_still_s`) the body rolled back to 40 degrees; the clip then began from
+its first frame, lying on the front, and the body stood 1.6 s later (9.8 s for 8.2; `Saved\Sweeps\sup486side`, the film
+`Saved\Films\sup486_turn_ab.jpg`). The same lay tilted 3 degrees the other way turned to 70 degrees and stood at 8.3 s. Not the arms'
+own: a turn that ends on its edge. Left for the owner's word.
+
+**Checks.** The suite 385 of 385 against `sft_485`: 118 moved, each with the body lying or getting up; the largest command jump 385.9 N*m
+(`life_regroup_soon`). The stand on three seeds (`Saved\Matrix\getup_seeds\sup486_seeds`) 149 of 150, 143 at the first attempt (142 before),
+the median to standing 5.61 s on every seed as before, the 90th percentile 8.28, 7.78 and 7.79 s for 7.94, 7.73 and 7.23. The knockdowns 8 of
+8 (slowest to rest 2.41 s for 2.09). The quick scorecard (`Saved\Natural\checks_quick_checks_486`) 22 within and 12 outside for 24 and 10:
+C34 (one forearm within 10 cm 0.83 s after the hit at most, for 0.53; within 0.6) and C43's leg (5.55 cm for 4.9; within 5.3) out, both from
+`protect_hit_rising_legs` alone, whose blow now meets a body that lies on its front at the clip's start: every moment from 1.9 to 2.4 s later
+gives 0.77 to 0.99 s (`Saved\Sweeps\sup486var2`). Films for the owner: `Saved\Films\b486_kd315` (the knockdown at 315 degrees, the near
+forearm on the floor at 5.1 s for 6.1) and `Saved\Films\b486_laidback` (`getup_laid_back_left`, at 1.2 s for later than 2.4), `pair.mp4` and
+`compare.jpg` in each. Baseline `sup_486`.

@@ -144,6 +144,10 @@ private:
 		double HandMps06 = 0.0;
 		double FootMps06 = 0.0;
 		double HandAccelMps2 = 0.0;
+		/** When the largest of those came, s since the start, which hand, and that hand's height over the floor then, cm (read only). */
+		double HandAccelAtS = 0.0;
+		FName HandAccelHand;
+		double HandAccelHeightCm = 0.0;
 		double FootAccelMps2 = 0.0;
 		/**
 		 * The same over the first 1.2 s: a start made longer than 0.6 s (getup.ease_s) moved its jerk out of the shorter window

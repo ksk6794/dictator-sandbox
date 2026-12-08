@@ -1,5 +1,6 @@
 {
   "name": "getup_pull_arm_in_crouch",
+  "comment": "Decision 486 (8 December 2026, life.supine_arms): mirrored across the body's length, its times as they were, so that its hands meet the get-up in the phase they met it in before (with the arms let down on the back the get-up begins over the other side, a symmetric body's side being a matter of chance, and its turn onto the front can end later).",
   "duration_s": 18.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -29,12 +30,12 @@
     {
       "t": 0.5,
       "type": "effector",
-      "effector": "hand_left",
+      "effector": "hand_right",
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -75,
+            75,
             -88,
             110.0
           ],
@@ -43,7 +44,7 @@
         {
           "t": 4.9,
           "location_cm": [
-            -75,
+            75,
             -88,
             110.0
           ],
@@ -52,7 +53,7 @@
         {
           "t": 5.25,
           "location_cm": [
-            -75,
+            75,
             -88,
             45
           ],
@@ -63,13 +64,13 @@
     {
       "t": 5.9,
       "type": "effector",
-      "effector": "hand_left",
-      "at_bone": "hand_l",
+      "effector": "hand_right",
+      "at_bone": "hand_r",
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -75,
+            75,
             -88,
             45
           ],
@@ -105,7 +106,7 @@
         {
           "t": 0.77,
           "location_cm": [
-            -60,
+            60,
             0,
             9
           ],
@@ -114,7 +115,7 @@
         {
           "t": 2.27,
           "location_cm": [
-            -60,
+            60,
             0,
             9
           ],
@@ -123,7 +124,7 @@
         {
           "t": 2.37,
           "location_cm": [
-            -60,
+            60,
             0,
             9
           ],
@@ -132,7 +133,7 @@
         {
           "t": 2.82,
           "location_cm": [
-            -60,
+            60,
             0,
             100
           ],

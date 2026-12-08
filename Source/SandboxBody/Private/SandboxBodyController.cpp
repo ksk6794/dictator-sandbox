@@ -489,6 +489,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	ProneTurnDraws = 0;
 	bProneLegsDown = false;
 	bSupineArms = false;
+	SupineArmsSinceS = -1.0;
+	SupineArmsShare = 0.0;
 	bPullWalkHitEnded = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
@@ -16707,6 +16709,13 @@ void USandboxBodyController::PushTuningToControls()
 			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, Settle);
 			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.LieRestDampingS, Settle);
 		}
+		// Decision 486 (life.supine_arms_*): the arms of a body on its back let down by muscles of their own, in by their share.
+		if (SupineArmsShare > 0.0 && State == ESandboxBodyState::Lying && Muscle.Group == ESandboxMuscleGroup::Arms)
+		{
+			const double Settle = SupineArmsShare * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
+			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Tuning.Life.SupineArmsNmPerRad, Settle);
+			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.SupineArmsDampingS, Settle);
+		}
 		// R10, step 8's rest: the arm of a hand offered (its shoulder, elbow and wrist) is lifted by muscles of its own, in by its share.
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
@@ -17409,14 +17418,20 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		constexpr double FlatZ = 0.6;
 		constexpr double TurnedZ = 0.3;
 		const double FrontZ = TrunkForward().Z;
+		// Decision 486: and while no other use has the arms, as life.lie_rest waits (a cover, a palm on the body or being let go, the
+		// knockdown's on the face among them and one still to come, a hand offered): each has its own pose, and the fall's is under it as before.
+		const bool bArmsFree = !bProtectPose && ProtectShare <= 0.0 && !Offer.bActive && !PalmRun[0].bOn && !PalmRun[1].bOn &&
+			!PalmRun[0].bLetting && !PalmRun[1].bLetting && FaceHoldSide < 0 && !bKnockFacePending;
 		const bool bOn = Tuning.Life.SupineArms > 0.5 &&
-			((State == ESandboxBodyState::Lying && FrontZ >= (bSupineArms ? TurnedZ : FlatZ)) || (State == ESandboxBodyState::GetUp && bSupineArms));
+			((State == ESandboxBodyState::Lying && bArmsFree && FrontZ >= (bSupineArms ? TurnedZ : FlatZ)) ||
+				(State == ESandboxBodyState::GetUp && bSupineArms));
 		if (bOn != bSupineArms)
 		{
 			bSupineArms = bOn;
+			SupineArmsSinceS = bOn && State == ESandboxBodyState::Lying ? ElapsedS : SupineArmsSinceS;
 			// Eased in, and out for a body that turned off its back; a body that fell again takes its fall's pose as a fall does; one
 			// that stands has its stance already (the arms are only for a body that is down).
-			if (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp)
+			if ((State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp) && !bProtectPose)
 			{
 				PoseBlendOverrideS = Tuning.Life.LieRestBlendS;
 				ApplyPose();
@@ -17428,6 +17443,21 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			}
 		}
 	}
+	// Decision 486: the arms let down by muscles of their own while the body lies, in by their share, then the lying body's own again.
+	if (bSupineArms || SupineArmsShare > 0.0)
+	{
+		const double Goal = bSupineArms && State == ESandboxBodyState::Lying && SupineArmsSinceS >= 0.0 &&
+			ElapsedS - SupineArmsSinceS < Tuning.Life.LieRestBlendS + Tuning.Life.SupineArmsHoldS ? 1.0 : 0.0;
+		const double Step = Tuning.Life.LieRestBlendS > 0.0 ? DeltaTime / Tuning.Life.LieRestBlendS : 1.0;
+		const double Share = State != ESandboxBodyState::Lying ? 0.0
+			: Goal > SupineArmsShare ? FMath::Min(SupineArmsShare + Step, 1.0) : FMath::Max(SupineArmsShare - Step, 0.0);
+		if (Share != SupineArmsShare)
+		{
+			SupineArmsShare = Share;
+			PushTuningToControls();
+		}
+	}
+	BehaviourView.bArmsSettlingNow = SupineArmsShare > 0.0;
 	// Decision 449 (life.prone_legs): a body come down on its front, falling or lying, lets its fall's hips and knees down at once.
 	if (Tuning.Life.ProneLegs > 0.5 || bProneLegsDown)
 	{

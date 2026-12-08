@@ -513,7 +513,7 @@ Expectations. A name that is not in this table is a parse error, so a misspelt o
 | `max_prop_speed_mps` | No prop was ever faster than this (`props[].max_speed_mps`): nothing was launched. Fails in a run without props |
 | `min_com_margin_cm`, `min_capture_margin_cm` | The centre of mass, or the capture point, never got closer to the edge of the support polygon while the body was upright (after `settle_s`), and some foot stood in every such frame. Negative values allow it to be outside by that much. Active control only |
 | `max_energy_gain_j` | The body's energy (kinetic plus gravitational) never rose by more above its lowest value since the last input. See "Balance, energy and penetration" |
-| `max_rest_after_fall_s` | The body went into `falling` and was at rest, for good, within this time of it. Fails if it never fell. Active control only. The breath of a lying body that nothing from outside has acted on for a second is not counted as unrest (since 30 November 2026, decision 160: it begins only after `behaviour.breath_after_s`, once the fall's rest has been read) |
+| `max_rest_after_fall_s` | The body went into `falling` and was at rest, for good, within this time of it. Fails if it never fell. Active control only. The breath of a lying body that nothing from outside has acted on for a second is not counted as unrest (since 30 November 2026, decision 160: it begins only after `behaviour.breath_after_s`, once the fall's rest has been read), nor are the arms of a body on its back being let down by their own muscles (decision 486: the trunk and the legs are judged then, as under a lying palms' hold) |
 | `max_body_penetration_cm` | No shape of the body was found deeper inside the world (floor, walls, props), from the sixth frame on |
 | `max_self_penetration_cm` | No two bodies of the character that may collide were found deeper inside each other, from the sixth frame on |
 | `max_pose_error_mean_deg` | While the body stood (not flinching), after the settle time: the angle between each driven muscle's target and its body, averaged over the muscles and then over the frames, stayed at most this (`control.pose.error_mean_deg`) |
@@ -658,7 +658,10 @@ on and the centre of mass: `pelvis_tilt_deg` and `pelvis_drop_cm` (empty while t
 `com_height_cm` over the support, `com_speed_mps` over the floor and `com_down_mps`. `control.fall.sign` is the sign of a fall before it
 is called one, as measured (`fall.sign_outside_cm`): `signs`, `lead_s` (for each fall from upright that it came before, by how long),
 `falls_without` and `stood` (the body stood after it). `control.get_up.first_seconds` lists every get-up the run saw begin (C49): `hand_mps` and
-`foot_mps`, the fastest a hand and a foot went in its first second, with which, and `hand_travel_03_cm`, how far a hand went in the first 0.3 s
+`foot_mps`, the fastest a hand and a foot went in its first second, with which, and `hand_travel_03_cm`, how far a hand went in the first 0.3 s;
+`hand_accel_06_mps2`, a hand's largest change of velocity from one frame to the next in the first 0.6 s, with when it came (`hand_accel_06_at_s`,
+since the start), which hand (`hand_accel_06_hand`) and its height then (`hand_accel_06_height_cm`; decision 486: a hand that lands on the floor
+shows there)
 (`control.get_up.starts` is the matcher's list of where each attempt began). The joint speed is the relative
 angular velocity of the two bodies at the end of the frame: a peak in one frame that is gone in the next is
 a snap of one substep, not a body that is flying apart.

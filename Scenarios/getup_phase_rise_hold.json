@@ -1,5 +1,6 @@
 {
   "name": "getup_phase_rise_hold",
+  "comment": "Decision 486 (8 December 2026, life.supine_arms): mirrored across the body's length, its times as they were, so that its hands meet the get-up in the phase they met it in before (with the arms let down on the back the get-up begins over the other side, a symmetric body's side being a matter of chance, and its turn onto the front can end later).",
   "duration_s": 22.0,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -24,12 +25,12 @@
     {
       "t": 0.5,
       "type": "effector",
-      "effector": "hand_left",
+      "effector": "hand_right",
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -58,
+            58,
             5,
             150.0
           ],
@@ -38,7 +39,7 @@
         {
           "t": 5.7,
           "location_cm": [
-            -58,
+            58,
             5,
             150.0
           ],
@@ -47,7 +48,7 @@
         {
           "t": 6.05,
           "location_cm": [
-            -58,
+            58,
             5,
             118
           ],
@@ -58,14 +59,14 @@
     {
       "t": 6.7,
       "type": "effector",
-      "effector": "hand_left",
+      "effector": "hand_right",
       "at_bone": "spine_04",
       "follow_bone_s": 0.25,
       "path": [
         {
           "t": 0.0,
           "location_cm": [
-            -58,
+            58,
             5,
             118
           ],

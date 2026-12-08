@@ -2472,6 +2472,16 @@ struct FSandboxLifeTuning
 	 */
 	double SupineArms = 0.0;
 	/**
+	 * Decision 486 (8 December 2026, the night's question 1): the arms let down at once on the back are brought there by muscles of
+	 * their own, as life.lie_rest's limbs are, in over lie_rest_blend_s and held supine_arms_hold_s more, then the lying body's own
+	 * again. The lying arms alone (6 N*m/rad, damping 0.8 s) let the forearm down by its weight over about 2 s; with their damping lower
+	 * for every lying body (0.2 s) the hand came down by its weight and struck the floor at 0.3 m/s as a get-up began. Only while the
+	 * body lies; a cover's muscles take over by its share.
+	 */
+	double SupineArmsNmPerRad = 0.0;
+	double SupineArmsDampingS = 0.0;
+	double SupineArmsHoldS = 0.0;
+	/**
 	 * The neck's reflex (theme T2 of the audit: the head lolls to the neck's end stop while the trunk is thrown about). neck_reflex
 	 * 1: on its feet, as the head is turned from where the pose asks it to be, seen from the chest, by more than neck_reflex_from_deg
 	 * (a head hung or turned on purpose is where it is asked, and no reflex), the neck's tone goes up:

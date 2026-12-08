@@ -202,6 +202,8 @@ struct FSandboxBehaviourView
 	bool bLieRestMirrored = false;
 	/** Whether the lying body is settling now (its rest pose's muscles are up): its own motion, not its fall's. */
 	bool bLieSettlingNow = false;
+	/** Decision 486: whether the arms of a body on its back are being let down by their own muscles now (life.supine_arms_*). */
+	bool bArmsSettlingNow = false;
 	/** Audit 10 (life.neck_reflex): the largest share of the neck's reflex, 0 to 1, and for how long it was on at all. */
 	double NeckReflexMax = 0.0;
 	double NeckReflexS = 0.0;
@@ -1456,6 +1458,9 @@ private:
 	bool bProneLegsDown = false;
 	/** life.supine_arms: the body lies on its back and holds the rest pose's arms. */
 	bool bSupineArms = false;
+	/** Decision 486: since when the arms are let down, and the share of their own muscles. */
+	double SupineArmsSinceS = -1.0;
+	double SupineArmsShare = 0.0;
 	int32 ProneTurnDraws = 0;
 	/**
 	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share

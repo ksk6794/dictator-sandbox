@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 485; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 486; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -264,6 +264,7 @@ before it.
 **The lying body before it rises**
 
 - A body on its back with no cover, hold or offered hand for 1.8 s settles into the rest pose over 1 s, but not under its own palms, a command or a pose from outside; one that gets up at its first chance, after 1.5 s, never settles. By: `life.lie_rest` 1, `life.lie_rest_after_s` 1.8, `life.lie_rest_blend_s` 1.0, `getup.rest_s` 1.5, `poses.lie_back`. Decisions: 369, 357, 347.
+- A body on its back lets its arms down at once, by muscles of their own over about a second, then the lying body's own; not while a cover, a palm on the body or an offered hand has them; kept through a get-up begun from it. By: `life.supine_arms` 1, `life.supine_arms_nm_per_rad` 15, `life.supine_arms_damping_s` 0.2, `life.supine_arms_hold_s` 0.8. Decisions: 486.
 - A body on its front that nothing looks at, holds or covers turns its face to a side after 3 s, onto a cheek over a second; once it lies its shins are let down, the hips' and knees' bend of the fall's pose times 0.2. By: `life.prone_turn` 1, `life.prone_turn_after_s` 3, `life.prone_turn_yaw_deg` 60, `life.prone_legs` 2, `life.prone_legs_share` 0.2; `breath_lying_front`'s longest stillness 1.1 s. Decisions: 455, 449, 448.
 
 - The neck's hold of the head while the trunk turns in the staged roll is not built: closed with no code; the upturned table that rests on the head and neck is judged as a thing that comes at the body. By: `reactions.hit_by_speed` 1; `room_movable_fall_gets_up`. Decisions: 205.
@@ -1006,7 +1007,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 486 rows (485 numbers; two rows carry the number 390): 293 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 487 rows (486 numbers; two rows carry the number 390): 294 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1495,6 +1496,7 @@ Of the register's 486 rows (485 numbers; two rows carry the number 390): 293 in 
 | 482 | 12-08 | behaviour | in force | A body face down that covers itself keeps its legs half down (behaviour.cover_prone_legs 0.5), on under the delegation; for his look |
 | 483 | 12-08 | hands | in force | A stick held in the fist, its handle across the palm (effectors.hand.grab_handle_grip 1), by the owner's word, kept by his yes on the films |
 | 484 | 12-08 | hands | in force | A stick taken in two hands: the second fist on its line where it closes; two arms' blows behind it; the hold's multiple stays 5; kept by his yes on the films |
+| 486 | 12-08 | lying | in force | The arms of a body on its back let down at once by muscles of their own (life.supine_arms 1); 14 phase-timed scenarios rewritten |
 | 485 | 12-08 | get-up | in force | A get-up's clip after a roll begins from the muscles' target, not the body's pose (getup.start_from_target 1); C25's jump at every roll's end gone |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
