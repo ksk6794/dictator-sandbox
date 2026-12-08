@@ -19575,3 +19575,12 @@ of the bend on the eight face holds (`Saved\Sweeps\aud_a10` to `aud_a12`):
 palm's servo at 6 a second for 3 and its press 1.5 cm for 1 change nothing (1.50 and 1.43 without the neck). A palm on the face after a
 thrown thing is 2.8 to 3.0 cm off at its least with or without the bend. `behaviour.face_hold_stoop_neck` is built (the share of the
 pose's neck the bend takes), 1 in the files; which way is put to the owner.
+
+**A bat held in the fist swung into the face (20:40 to 20:55).** No scenario had it; the review of 501 had asked what 501 does to it.
+`prop_bat_blow_torso`'s swing 28 cm higher and 15 cm nearer (`Saved\Sweeps\aud_a14`, six heights and two offsets; three met the head):
+the bat meets the head at 6.5 m/s along its push with 4.6 to 5.1 N*s, felt as 18.7 to 19.2 (decision 501), the palm on the face (gap
+0.1 cm in the one kept), no knockdown; without 501 the same swing is a flinch of 5.1 N*s (`aud_a15`). The same swing faster (0.75, 0.6
+and 0.5 of its time) misses the head: the hand lags its target and the bat passes in front. Kept as `prop_bat_blow_head` (the face
+held, no knockdown, the gap at most 2 cm). Film `Saved\Films\props_audit_bat_head`, sheet `props_audit\bat_head.jpg`: the bat
+passes the face, the hand comes to it and the head bows. The suite 427 of 427, the 426 of `light504` with their hashes; baseline
+`bathead505`.
