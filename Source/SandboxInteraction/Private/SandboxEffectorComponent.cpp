@@ -1121,8 +1121,25 @@ void USandboxEffectorComponent::UpdateGrab(float DeltaTime, bool bGripClosed)
 	// what the thing is; it knows that it has a place to be held by.
 	FVector HandPoint = GetHandTransform().GetLocation();
 	FVector HandlePoint = FVector::ZeroVector;
-	FVector HandleAxis = FVector::ZeroVector;
 	bool bByHandle = false;
+	// A handle also gives the thing a line to be held along: its x through it (a stick's length).
+	FVector LinePoint = FVector::ZeroVector;
+	FVector LineAxis = FVector::ZeroVector;
+	bool bLine = false;
+	// Another hand of this rig that already holds the same body: the thing is taken in two hands, and this hand takes it where it closes,
+	// not by the handle, which is in the other's fist (decision 484).
+	bool bHeldByOther = false;
+	if (bThing && GetOwner())
+	{
+		for (const UActorComponent* Component : GetOwner()->GetComponents())
+		{
+			const USandboxEffectorComponent* Other = Cast<USandboxEffectorComponent>(Component);
+			if (Other && Other != this && Other->Grab.IsAttached() && Other->Grab.GetComponent() == Near && Other->Grab.GetBone() == NearBone)
+			{
+				bHeldByOther = true;
+			}
+		}
+	}
 	if (bThing && Tuning.GrabHandleCm > 0.0 && Near->GetOwner())
 	{
 		double BestCm = Tuning.GrabHandleCm;
@@ -1133,45 +1150,57 @@ void USandboxEffectorComponent::UpdateGrab(float DeltaTime, bool bGripClosed)
 			if (Handle && Handle->GetAttachParent() == Near && Handle->ComponentHasTag(TEXT("SandboxHandle")))
 			{
 				const double AwayCm = FVector::Dist(Handle->GetComponentLocation(), HandPoint);
-				if (AwayCm <= BestCm)
+				if (!bLine || AwayCm <= BestCm)
+				{
+					LinePoint = Handle->GetComponentLocation();
+					LineAxis = Handle->GetComponentQuat().GetAxisX();
+					bLine = true;
+				}
+				if (!bHeldByOther && AwayCm <= BestCm)
 				{
 					BestCm = AwayCm;
 					HandlePoint = Handle->GetComponentLocation();
-					HandleAxis = Handle->GetComponentQuat().GetAxisX();
 					bByHandle = true;
 				}
 			}
 		}
 	}
-	// effectors.hand.grab_handle_grip (decision 483): a handle is taken in the fist, across the palm, and not as the thing lay; the
-	// thing's longer part (the way from the handle to its centre of mass) out of the thumb's side. Turned the least way from as it lies.
+	// effectors.hand.grab_handle_grip (decisions 483 and 484): a thing with a handle is taken in the fist, its line across the palm, and
+	// not as it lay: by the handle, the thing's longer part (the way from the handle to its centre of mass) out of the thumb's side; anywhere
+	// else on its line (a second hand on a stick the first holds), at the point of the line nearest the fist, turned the least way, so
+	// that the hand's own turn says which way its thumb points along the stick. The joint draws that point into the fist.
 	FQuat ThingInHand = FQuat::Identity;
+	FVector ThingPoint = HandlePoint;
 	bool bInFist = false;
 	FVector GripPoint;
 	FVector GripAxis;
 	const FBodyInstance* NearBody = Near->GetBodyInstance(NearBone);
-	if (bByHandle && Tuning.GrabHandleGrip > 0.5 && NearBody && GripOnHand(GripPoint, GripAxis))
+	if (bLine && Tuning.GrabHandleGrip > 0.5 && NearBody && GripOnHand(GripPoint, GripAxis))
 	{
 		const FTransform Hand = GetHandTransform();
 		const FVector AxisWorld = Hand.TransformVectorNoScale(GripAxis);
-		const double ToMiddle = FVector::DotProduct(NearBody->GetCOMPosition() - HandlePoint, HandleAxis);
-		const double Sign = FMath::Abs(ToMiddle) > 1.0 ? FMath::Sign(ToMiddle) : (FVector::DotProduct(HandleAxis, AxisWorld) >= 0.0 ? 1.0 : -1.0);
-		const FQuat Turn = FQuat::FindBetweenNormals(HandleAxis * Sign, AxisWorld);
+		const FVector GripWorld = Hand.TransformPositionNoScale(GripPoint);
+		ThingPoint = bByHandle ? HandlePoint : LinePoint + LineAxis * FVector::DotProduct(GripWorld - LinePoint, LineAxis);
+		const double Least = FVector::DotProduct(LineAxis, AxisWorld) >= 0.0 ? 1.0 : -1.0;
+		const double ToMiddle = FVector::DotProduct(NearBody->GetCOMPosition() - ThingPoint, LineAxis);
+		const double Sign = bHeldByOther || FMath::Abs(ToMiddle) <= 1.0 ? Least : FMath::Sign(ToMiddle);
+		const FQuat Turn = FQuat::FindBetweenNormals(LineAxis * Sign, AxisWorld);
 		ThingInHand = Hand.GetRotation().Inverse() * (Turn * NearBody->GetUnrealWorldTransform().GetRotation());
-		HandPoint = Hand.TransformPositionNoScale(GripPoint);
+		HandPoint = GripWorld;
 		bInFist = true;
 		const FQuat AsLay = Hand.GetRotation().Inverse() * NearBody->GetUnrealWorldTransform().GetRotation();
-		UE_LOG(LogSandbox, Display, TEXT("Effector %s: a handle taken in the fist at %s on the hand, along %s; the thing turned in the hand from %s to %s (x, y, z, w)"),
-			*Id.ToString(), *GripPoint.ToCompactString(), *GripAxis.ToCompactString(), *FVector4(AsLay.X, AsLay.Y, AsLay.Z, AsLay.W).ToString(),
+		UE_LOG(LogSandbox, Display, TEXT("Effector %s: a thing taken in the fist %s at %s on the hand, along %s, %.1f cm from where the fist closed; the thing turned in the hand from %s to %s (x, y, z, w)"),
+			*Id.ToString(), bByHandle ? TEXT("by its handle") : bHeldByOther ? TEXT("beside the other hand") : TEXT("on its line"), *GripPoint.ToCompactString(),
+			*GripAxis.ToCompactString(), FVector::Dist(GripWorld, ThingPoint), *FVector4(AsLay.X, AsLay.Y, AsLay.Z, AsLay.W).ToString(),
 			*FVector4(ThingInHand.X, ThingInHand.Y, ThingInHand.Z, ThingInHand.W).ToString());
 	}
 	if (Grab.Attach(ActiveBody(), HandPoint, Near, NearBone, this,
-		bThing ? Tuning.GrabHoldNmPerRad : 0.0, Tuning.GrabHoldDampingS, Tuning.GrabHoldMaxTorqueNm, bByHandle ? &HandlePoint : nullptr,
+		bThing ? Tuning.GrabHoldNmPerRad : 0.0, Tuning.GrabHoldDampingS, Tuning.GrabHoldMaxTorqueNm, bByHandle || bInFist ? &ThingPoint : nullptr,
 		bInFist ? &ThingInHand : nullptr))
 	{
 		Stats.HandleGrabs += bByHandle ? 1 : 0;
 		// While the handle is drawn in, the two held points are apart by design: that is not the joint giving way.
-		GrabDrawLeftS = bByHandle ? Tuning.GrabDrawS : 0.0;
+		GrabDrawLeftS = bByHandle || bInFist ? Tuning.GrabDrawS : 0.0;
 		SetPassesBodies(true);
 		++Stats.Grabs;
 		Stats.LastGrabbed = !NearBone.IsNone() ? NearBone : Near->GetOwner() ? Near->GetOwner()->GetFName() : NAME_None;

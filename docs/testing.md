@@ -18994,3 +18994,41 @@ cm (2.3 before); the arm 37.2 N*s (18.0). The suite 383 of 383 against `cover_48
 `grip483_strike_arm\pair.mp4`, the old hold on the left. Not measured again yet: decision 474's swings and the night's question В2
 (the hold 20 times), both made with the old hold; the thumb stays along the handle (the fingers' wrap leaves a finger on the thing
 open).
+
+## The stick in the fist measured again, and in two hands: decision 484 (8 December 2026, 10:30 to 11:00)
+
+**Decision 474's near swings with decision 483's grip.** The twenty swings of `Saved\Recon\w8\stick_swing_near` with every hand key
+after the grab turned by the same turn that keeps the stick's line in `prop_stick_*` (rotation_deg [-62.4, -179.9, -0.1] multiplied on
+the right; `Saved\Recon\w8\stick_swing_grip`), the hold's multiple at 5, 10, 20 and 40 (sweep `Saved\Sweeps\stickgrip`; met speed /
+the struck part's change of speed, m/s; F the body falls):
+
+| Multiple | Belly, 3 / 5 / 7 / 10 / 12 asked | Chest | Shoulder | Head |
+| --- | --- | --- | --- | --- |
+| 5 (the files) | 2.4/0.05, 5.0/0.29, 1.8/0.37, 4.9/1.12, 10.5/0.81 | 2.2/0.10, 5.0/0.57, 7.1/0.83, 9.3/0.98, 10.5/0.79 | 2.3/0.18, 5.3/0.44, 7.8/0.68, 5.4/1.08, 9.6/1.19 | 2.4/0.18, 2.7/0.32, 7.1/0.92, 9.5/1.59 F, 11.6/2.13 F |
+| 10 | 0.05, 0.46, 1.59, 1.59, 1.12 | 0.11, 0.90, 1.54, 1.96 F, 1.74 F | 0.18, 0.66, 1.21, 1.59 F, 2.24 F | 0.22, 0.81, 3.52, 3.31 F, 2.98 F |
+| 20 | 0.08, 1.01, 2.03, 1.85, 1.68 | 0.14, 1.43, 1.73 F, 2.40 F, 2.44 F | 0.18, 0.99, 1.85 F, 2.86 F, 3.30 F | 0.37, 0.93, 5.23 F, 6.44 F, 6.94 F |
+| 40 | 0.13, 1.22, 1.90, 2.06, 2.24 | 0.20, 1.44, 1.80 F, 2.42 F, 2.33 F | 0.29, 1.36, 2.41 F, 2.63 F, 2.90 F | 0.52, 1.62, 5.23 F, 6.80 F, 8.48 F |
+
+At 5 the struck part's change grows from 3 to 10 m/s at the chest, the shoulder and the head, as 10 to 20 did with the old hold (the
+night's table above); the belly's 7 and 10 and the shoulder's 10 met the body at 1.8 to 5.4 m/s only (the shoulder's on the
+collarbone). At 20 the body falls from 7 m/s at the chest and the shoulder. The night's question В2 is answered by it: the files' 5 stays.
+
+**A stick in two hands.** Built in `USandboxEffectorComponent`'s grab (`grab_handle_grip`, no new value): a hand that closes on a thing
+another hand of the rig holds, or on a thing with a handle away from its handle, takes it in its fist at the point of the thing's line
+nearest the fist, turned the least way; the joint draws that point into the fist as it does a handle. The suite at that: the 383 of
+`grip_483` to the bit. The run's log says how each hand took it: in `swing2_120_7` the right by its handle, the left "beside the other
+hand" 3.2 cm from where its fist closed, the stick turned in it as in the right. The swings, one hand and two, each with the wait at the
+arc's start 0.8 s longer (the left hand comes to the stick in it and closes 15 cm further along the stick, then goes round the arc on its
+own radius; after the release it leaves the way the back of the hand faces, or it went out through the stick and was counted as
+tunnelling): `Saved\Recon\w8\stick_swing_two`, sweep `Saved\Sweeps\stick2hands_b`:
+
+| Hands | Belly, 3 / 5 / 7 / 10 / 12 asked | Chest | Shoulder | Head |
+| --- | --- | --- | --- | --- |
+| One | 2.4/0.04, 5.4/0.28, 1.8/1.22 (its left hand), 4.8/1.10, 5.8/0.55 | 2.2/0.09, 5.0/0.44, 7.1/0.82, 9.3/0.94, 10.5/0.71 | 2.3/0.11, 5.3/0.47, 7.8/0.72, 5.4/1.00, 10.2/1.12 | 2.4/0.18, 1.7/0.28, 7.1/1.60, 9.5/1.57 F, 11.6/2.24 F |
+| Two | 1.3/1.43 (forearm), 3.9/0.64, 5.8/1.37, 8.9/1.82, 10.8/2.00 F | 2.3/0.43, 3.9/0.97, 5.8/1.75, 8.2/2.57 F, 9.9/2.49 F | 1.5/0.89, 2.2/1.37, 6.6/2.36 F, 9.5/4.02 F, 11.7/3.56 F | 2.3/1.13, 3.9/3.08, 5.8/4.13 F, 8.9/7.06 F, 10.8/7.33 F |
+
+Two hands meet the body slower (the second hand on the longer radius lags its target) and move the struck part two to three times as
+much; at the chest at 7 m/s the body stands, at 10 m/s it is knocked onto its back (pelvis 148 cm). Nothing
+tunnels, no grip slips or tears. Scenarios `prop_stick_two_hands_chest` and `prop_stick_two_hands_fells` from `swing2_120_7` and
+`swing2_120_10`; the suite 385 of 385, baseline `stick2h_484`. Films `Saved\Films\stick2h_7\pair.mp4`, `stick2h_10\pair.mp4` (one
+hand on the left).
