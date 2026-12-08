@@ -11836,16 +11836,22 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			}
 			// A sharp blow on the trunk (reactions.sharp_from_mps): how fast the thing came at the trunk, as at the head above (read only
 			// while the switch is on).
+			// Decision 515: a thing with weight that no hand holds is kept apart while reactions.sharp_trunk_thing_ns is over 0. A hand that
+			// holds a thing tags it "SandboxHeld", once a hand (FSandboxGrabJoint); the body reads the tag as it reads the thing's gravity.
 			if (Tuning.Reactions.SharpFromMps > 0.0 && IsTrunkBone(Hit.MyBoneName))
 			{
 				const double Mps = ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
-				if (ElapsedS - TrunkComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - TrunkComesStartS > Tuning.Thresholds.FlinchWindowS)
+				const bool bFreeThing = Tuning.Reactions.SharpTrunkThingNs > 0.0 && bHasWeight && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld"));
+				double& ComesMps = bFreeThing ? TrunkThingComesMps : TrunkComesMps;
+				double& ComesS = bFreeThing ? TrunkThingComesS : TrunkComesS;
+				double& ComesStartS = bFreeThing ? TrunkThingComesStartS : TrunkComesStartS;
+				if (ElapsedS - ComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - ComesStartS > Tuning.Thresholds.FlinchWindowS)
 				{
-					TrunkComesMps = 0.0;
-					TrunkComesStartS = ElapsedS;
+					ComesMps = 0.0;
+					ComesStartS = ElapsedS;
 				}
-				TrunkComesMps = FMath::Max(TrunkComesMps, Mps);
-				TrunkComesS = ElapsedS;
+				ComesMps = FMath::Max(ComesMps, Mps);
+				ComesS = ElapsedS;
 			}
 		}
 	}
@@ -12033,6 +12039,22 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: a sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*FrameBone.ToString(), TrunkComesMps, Least, ElapsedS);
+			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
+		}
+	}
+	// Decision 515 (reactions.sharp_trunk_thing_ns): a thing with weight that no hand drives and that came at the trunk fast is felt as a
+	// hit of at least sharp_trunk_thing_ns, graded by its speed as the fist's above; what the body is pushed by stays what the contact gave.
+	if (Reactions.SharpTrunkThingNs > 0.0 && Reactions.SharpFullMps > Reactions.SharpFromMps && !Felt.IsZero() && (HitNs | Felt) > 0.0 &&
+		IsTrunkBone(FrameBone) && ElapsedS - TrunkThingComesS <= Tuning.Thresholds.FlinchWindowS && TrunkThingComesMps > Reactions.SharpFromMps)
+	{
+		const double Grade = FMath::SmoothStep(0.0, 1.0, (TrunkThingComesMps - Reactions.SharpFromMps) / (Reactions.SharpFullMps - Reactions.SharpFromMps));
+		const double Least = Reactions.SharpTrunkThingNs * Grade;
+		const FVector Before = ElapsedS - EventFeltS > Tuning.Thresholds.FlinchWindowS ? FVector::ZeroVector : EventHitNs;
+		const double Short = Least - (Before + HitNs).Size();
+		if (Short > 0.0)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+				*FrameBone.ToString(), TrunkThingComesMps, Least, ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
 	}

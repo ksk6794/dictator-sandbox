@@ -66,6 +66,12 @@ private:
 	TWeakObjectPtr<UPrimitiveComponent> Component;
 	FName Bone;
 	bool bHeldInDirection = false;
+	/**
+	 * Decision 515: whether this joint has put the tag "SandboxHeld" on the held component. A held thing carries it once for every
+	 * hand that holds it, so that the body, which knows nothing of hands, tells a thing in a hand from a thrown one (the tag changes
+	 * nothing in the physics); the scenario's "SandboxHandle" is read the same way.
+	 */
+	bool bTagged = false;
 	/** The held point in each body's own frame. */
 	FVector HandPoint = FVector::ZeroVector;
 	FVector OtherPoint = FVector::ZeroVector;

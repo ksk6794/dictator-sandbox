@@ -73,6 +73,9 @@ bool FSandboxGrabJoint::Attach(FBodyInstance* InHand, const FVector& WorldPoint,
 	// Both bodies may be at rest and asleep; a new joint does not wake them.
 	Hand->WakeInstance();
 	Other->WakeInstance();
+	// Decision 515: the held thing carries "SandboxHeld" once for this hand while it is held.
+	InComponent->ComponentTags.Add(TEXT("SandboxHeld"));
+	bTagged = true;
 	return true;
 }
 
@@ -92,6 +95,11 @@ void FSandboxGrabJoint::Detach()
 		Constraint->TermConstraint();
 		Constraint.Reset();
 	}
+	if (bTagged && Component.IsValid())
+	{
+		Component->ComponentTags.RemoveSingle(TEXT("SandboxHeld"));
+	}
+	bTagged = false;
 	Hand = nullptr;
 	Component.Reset();
 	Bone = NAME_None;

@@ -851,6 +851,7 @@
     "sharp_leg_thing_ns": 10,
     "sharp_leg_from_mps": 4,
     "sharp_leg_full_mps": 8,
+    "sharp_trunk_thing_ns": 0,
     "fell_by_speed_min_kg": 0.8,
     "fell_by_speed_driven_share": 1.5,
     "knockdown_head_speed_hands_only": 0,

@@ -19761,3 +19761,36 @@ then `recording-report.ps1 -Name n9_props_demo`: 300 frames, two pushes on the c
 (`play.ps1 -Demo -Grab -File Tools\play_props.json`): `PLAY GRAB OK`. The grab demo records nothing whatever its `-Record`: a session
 records from its first frame only without `-Demo` (`bRecordFromStart` in `SandboxPlaySubsystem.cpp`), and a demo only in its hands'
 and walk's paths; the first try took that for a fault.
+
+### Thrown things at a body in other states, and the trunk's thing apart from a fist (decision 515)
+
+Probes made with `Tools/python/throw_scenarios.py`'s `make` and changed after (the body laid on its back with `laid_deg` 0, with and
+without its get-up; the targets where a traced run, `scenario.ps1 -Trace`, put the body at the contact: lying, the pelvis (0, -88, 13),
+the chest (0, -114, 17), the head (0, -152, 11); getting up, at 6.75 s the trunk about (56, -125, 70)), twelve of them through one
+sweep (`Saved\Sweeps\n9_probes`):
+
+| Probe | Met | The body |
+| --- | --- | --- |
+| a box of 0.5 kg at a lying head, 9 m/s | the collarbone, then the head at 4.4 m/s | felt as 5.6 N*s; nothing |
+| the bat at a lying chest, 12 m/s | the chest at 10 m/s, 4.0 N*s | felt as 45 (the trunk's sharp blow); covers its chest for 3 s |
+| the crate of 10 kg at a lying chest, 3 m/s | the chest at 4.7 m/s, 43.5 N*s | covers its chest |
+| the box at a body getting up | the trunk at 9.7 m/s, 3.6 N*s | felt as 22.9; the get-up goes on, a stagger after it |
+| the bat at a body getting up | the trunk at 8.2 m/s, 1.9 N*s | felt as 40.7; the attempt given up to cover, the kneeling body falls flat on its back |
+| the crate at a body getting up, 4 m/s | the upper arm at 4.8 m/s, 14 N*s | the get-up goes on |
+| the bat at a standing back, 12 m/s | the collarbone at 8 m/s | a flinch of 5.1 N*s |
+| the box at a standing head from behind, 10 m/s | the head at 9.8 m/s | felt as 20; a hand to the head, a flinch |
+| the crate at a standing head, 4 m/s | the head at 2.1 m/s | 15.5 N*s, a stagger |
+| the crate at the legs, 4 m/s | the thigh at 5.1 m/s, 28 N*s on the calf | a flinch, the leg hurt |
+| the bat and the box at the standing trunk from the side | the arm hanging before it | unchanged by the switch below |
+
+`reactions.sharp_trunk_thing_ns` (built, at 0): a thing with weight that no hand holds is felt at the trunk as at least that,
+instead of the fist's `sharp_ns` 45. The first form told a held thing from a thrown one by decision 506's share of momentum (a
+thing that brought more than 1.5 times its own momentum has a hand behind it): a bat held and swung into the trunk at 6.6 m/s
+brought 4.5 N*s, under 1.5 x 0.9 kg x 6.6 m/s, and was taken for a thrown one (`prop_bat_blow_torso` failed, `prop_stick_blow_torso`
+no longer doubled over). The second form: `FSandboxGrabJoint` tags the component it holds `SandboxHeld`, once for every hand,
+and takes its tag off as it lets go; the body reads the tag. With it at 20 (`Saved\Sweeps\n9_trunk2`), every held thing's scenario
+(the bat, the stick, the box held, in one hand and two) and every throw of the suite at the trunk keeps its hashes; three probes
+change: the bat at a body getting up felt as 18.1, the get-up goes on and stands (film `Saved\Films\t515r`); the box at it felt as
+10.2; the bat at a lying chest felt as 20, under the cover's 40 (`behaviour.protect_from_ns`): the body lies still with a bat
+struck on its chest (film `Saved\Films\t515l`). Left at 0. The suite at 0 with the tag against `pre515`: 429 of 429, no hash moved,
+C25 385.9 N*m.

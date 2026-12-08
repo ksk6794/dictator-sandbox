@@ -3357,6 +3357,10 @@ private:
 	double LegThingComesMps = 0.0;
 	double LegThingComesS = -1.0e9;
 	double LegThingComesStartS = -1.0e9;
+	/** Decision 515: how fast a thing with weight that no hand holds came at the trunk, m/s, within the flinch's window, and when. */
+	double TrunkThingComesMps = 0.0;
+	double TrunkThingComesS = -1.0e9;
+	double TrunkThingComesStartS = -1.0e9;
 	double HeadHandComesMps = 0.0;
 	double HeadHandComesS = -1.0e9;
 	double HeadHandComesStartS = -1.0e9;

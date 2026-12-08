@@ -842,6 +842,7 @@ namespace
 		Visitor(FString(TEXT("reactions.sharp_leg_thing_ns")), Tuning.Reactions.SharpLegThingNs);
 		Visitor(FString(TEXT("reactions.sharp_leg_from_mps")), Tuning.Reactions.SharpLegFromMps);
 		Visitor(FString(TEXT("reactions.sharp_leg_full_mps")), Tuning.Reactions.SharpLegFullMps);
+		Visitor(FString(TEXT("reactions.sharp_trunk_thing_ns")), Tuning.Reactions.SharpTrunkThingNs);
 		Visitor(FString(TEXT("reactions.fell_by_speed_min_kg")), Tuning.Reactions.FellBySpeedMinKg);
 		Visitor(FString(TEXT("reactions.fell_by_speed_driven_share")), Tuning.Reactions.FellBySpeedDrivenShare);
 		Visitor(FString(TEXT("reactions.knockdown_head_speed_hands_only")), Tuning.Reactions.KnockdownHeadSpeedHandsOnly);
@@ -2544,6 +2545,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Reactions.SharpLegThingNs, 200.0, TEXT("reactions"), TEXT("sharp_leg_thing_ns"), OutError) ||
 		!CheckRange(Reactions.SharpLegFromMps, 50.0, TEXT("reactions"), TEXT("sharp_leg_from_mps"), OutError) ||
 		!CheckRange(Reactions.SharpLegFullMps, 50.0, TEXT("reactions"), TEXT("sharp_leg_full_mps"), OutError) ||
+		!CheckRange(Reactions.SharpTrunkThingNs, 200.0, TEXT("reactions"), TEXT("sharp_trunk_thing_ns"), OutError) ||
 		!CheckRange(Reactions.FellBySpeedMinKg, 100.0, TEXT("reactions"), TEXT("fell_by_speed_min_kg"), OutError) ||
 		!CheckRange(Reactions.FellBySpeedDrivenShare, 10.0, TEXT("reactions"), TEXT("fell_by_speed_driven_share"), OutError) ||
 		!CheckRange(Reactions.KnockdownHeadSpeedHandsOnly, 1.0, TEXT("reactions"), TEXT("knockdown_head_speed_hands_only"), OutError) ||

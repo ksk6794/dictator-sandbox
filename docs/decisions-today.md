@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 514; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 515; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -186,6 +186,7 @@ before it.
 - The sample's reaching poses blended over the arms by the fall's way are built and stay at 0. By: `fall.blend` 0. Decisions: 100, 58, 37.
 - Curling up in a fall and sitting down going backward are built, stay at 0 and are dropped as behaviours; the sit's code serves the fall from a crouch. By: `fall.curl` 0, `fall.sit` 0. Decisions: 100, 57.
 - The far arm sent forward before the chest is built and stays at 0. By: `fall.far_arm_forward` 0. Decisions: 173.
+- A thing with weight that no hand holds felt at the trunk apart from a fist is built and stays at 0: at 20 a body getting up is no longer laid flat by a thrown bat, but a body lying on its back no longer covers its chest from one. A held thing carries the tag `SandboxHeld` once a hand whatever the switch. By: `reactions.sharp_trunk_thing_ns` 0. Decisions: 515, 503.
 
 **Falls at furniture and walls**
 
@@ -1017,7 +1018,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 515 rows (514 numbers; two rows carry the number 390): 310 in force, 149 revised, 14 turned back, 42 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 516 rows (515 numbers; two rows carry the number 390): 311 in force, 149 revised, 14 turned back, 42 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1536,6 +1537,7 @@ Of the register's 515 rows (514 numbers; two rows carry the number 390): 310 in 
 | 512 | 12-08 | headset | in force | The headset's session in a room with a table and a chair and a bat standing in its corner to take (Tools/play_props.json, the session room); by his word; for his look in the headset |
 | 513 | 12-08 | behaviour | one-off | The night's re-check on film pairs of 477, 478, 479, 481, 482, 504, 506 and 507: all kept |
 | 514 | 12-08 | body | in force | R4's tone kit: the braced level stays at 0 (a fall beside a wall, a step to a palm on the jaw, C25 over its limit); the rest on since 455 |
+| 515 | 12-08 | reactions | in force | A thrown thing on the trunk felt apart from a fist (reactions.sharp_trunk_thing_ns, the tag SandboxHeld): built, at 0 |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
