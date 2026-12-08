@@ -18483,8 +18483,15 @@ with its level end frame 12 to 13 degrees off the component; at the landing it g
 stored the tick before (weight 0.00, then 0.01 a tick over `balance.anchor_follow_s`), 0.4 to 0.5 degrees and 0.6 to 2.0 cm from the
 live component, with its end frame going on from 12.3 to 11.7 degrees (`palm_belly_holds`) and 9.7 to 9.5 (`fall_wall_side_braces`).
 So the frames and the end aim go on smoothly; what changes in that tick is the point's height (above) and the leg's being solved in a
-frame a tick old instead of the live component. Where the 11 to 14 degrees of the knee come from is still open: the next step is
-`USandboxAnimInstance::MoveLimbTarget` with a frame against without one.
+frame a tick old instead of the live component. How the knee's 11 to 14 degrees can come of so little (read in the code, not
+measured): the animation instance puts the target into the component's space by the frame it was given, or by the component as it is
+when the pose is evaluated when none was given (`SandboxAnimInstance.cpp`, the two-bone solve: `(Limb.bInFrame ? Limb.Frame :
+Component).InverseTransformPosition`). The swing gives none; the landing gives the transform the controller stored a tick before, a
+few centimetres from the component as it is evaluated. And a leg near straight turns a small change of the hip-to-ankle distance into a
+large one of the knee: with two segments of about 43 cm the distance is 2L cos(knee/2), so at a knee of 20 degrees 1 cm of distance is
+about 7.6 degrees of knee, and the 2 cm of the frame with the 2.5 to 3.7 cm of the height make the 11 to 14 degrees. The next part of
+C25: the landing's leg solved in the same frame as the swing's last tick, and its height settled from where the leg was solved for;
+to be measured with a temporary log of the hip-to-ankle distance before it is built.
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
