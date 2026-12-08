@@ -18462,7 +18462,23 @@ lands: `fall_wall_side_braces` step 2 landed at 3.667 s, the calf's jump judged 
 the leg's own solve changes from the swing's to the planted foot's in that tick and the knee's target steps. Two others are not a
 landing: `legs_kick_knee_gives` (the knee that gives drops its stiffness from 784 to 7 N*m/rad, decision 441's, by design) and
 `strike_punch_forearm`'s calf at the stagger's step asked for. And `stand_foot_moved`'s calf (292 N*m at 4.00 s) is its own `foot_target`
-event at 4.0 s, which moves the left foot's target 21 cm down at once: a test of the placement, not a jump of the body's. Not worked on tonight: a part of its own, every standing scenario that
+event at 4.0 s, which moves the left foot's target 21 cm down at once: a test of the placement, not a jump of the body's.
+
+## Decision 482's legs come over the cover's blend (8 December 2026, 06:00, under decision 476)
+
+A fresh reader of the night's last three code commits (f76dfb7, 49b4435, c2c9239), given the diff: two findings, neither of them at the
+files' values. (1) The cover's legs of decision 482 are chosen again whenever `ApplyPose` runs, and the prone legs' change
+(`life.prone_legs`) runs it with no blend of its own, so a covering body that turned past the prone test changed its thighs' targets by
+about 40 degrees and its knees' by 55 over the fall's `poses.fall_blend_s` 0.15 s instead of the cover's `behaviour.protect_blend_s`
+0.5 s. Put right: that call is made with the cover's blend while the body covers itself. The whole suite against `prone_482`: 383 of
+383, one scenario moved, `breath_front_hit` (covers itself face down from 9 to 12 s; its pelvis's drift 49.6 to 48.9 cm, its largest
+command jump the same, 60 N*m at 0.5 s). The stand with a viewer near on three seeds (`near_482b`): 148 of 150 standing for 149, 118
+at the first attempt as before; the one trial of 150 that moved, seed 1's 42 at the table, ends still getting up after its three
+attempts as before; C33 as it was (none begun afraid, the head down at 1.19 m/s at most, the pelvis at 0.79). The scorecard `-Quick`:
+23 within, 11 outside, as with decision 482. (2) `getup.give_up_lie_cm` (0 in the files, not offered) skips the fall's ease of the
+muscles, `fall_ease_s`: given up mid-rise under its height, the get-up's strength would drop to the lying body's in a tick; to be put
+right before anyone sets it over 0. And the files' words for `behaviour.cover_prone_legs` at 1 were wrong: the legs go to the
+reference pose's angles, not to where they lie. Not worked on tonight: a part of its own, every standing scenario that
 steps would move. Tried by value only: `balance.settle_smooth` 1 (decision 13's switch, the landed foot settled from where its leg was
 solved for, `Saved/Sweeps/ss`) lowers `fall_wall_side_braces` to 256, `strike_punch_forearm` to 158, `legs_two_chest_stands` to
 212, leaves `run_push_back`, `stand_foot_moved`, `palm_belly_holds` and `life_regroup_soon` as they were, and fails

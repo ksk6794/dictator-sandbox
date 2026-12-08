@@ -2154,7 +2154,7 @@ struct FSandboxBehaviourTuning
 	/**
 	 * C33 (8 December 2026, decision 476's night): how much of the cover's leg bend a body face down gives up, 0 to 1. The cover's
 	 * curl (thighs 80 and knees 110 degrees) put a body on its front onto its knees, its hips up, and tipped it onto its side, the
-	 * pelvis down at 1.3 m/s (the stand with a viewer near, seed 1, trial 3). 1: its legs stay as they lie. 0: as before, bit for bit.
+	 * pelvis down at 1.3 m/s (the stand with a viewer near, seed 1, trial 3). 1: its legs go to the reference pose's, straight (0 degrees), not to where they lie. 0: as before, bit for bit.
 	 */
 	double CoverProneLegs = 0.0;
 	double PalmLowerS = 0.0;

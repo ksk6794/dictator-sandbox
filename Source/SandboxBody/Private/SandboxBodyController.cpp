@@ -17442,7 +17442,19 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		if (bDown != bProneLegsDown)
 		{
 			bProneLegsDown = bDown;
+			// Decision 482 (behaviour.cover_prone_legs): a body that covers itself changes its cover's legs with this too, and they come
+			// over the cover's own blend, as the cover does (a fresh reader of 8 December: over the fall's 0.15 s the thighs' targets went
+			// 40 degrees and the knees' 55 in that time).
+			const bool bCoverLegs = bProtectPose && Tuning.Behaviour.CoverProneLegs > 0.0;
+			if (bCoverLegs)
+			{
+				PoseBlendOverrideS = Tuning.Behaviour.ProtectBlendS;
+			}
 			ApplyPose();
+			if (bCoverLegs)
+			{
+				PoseBlendOverrideS = -1.0;
+			}
 		}
 	}
 	UpdateStrategies(DeltaTime);
