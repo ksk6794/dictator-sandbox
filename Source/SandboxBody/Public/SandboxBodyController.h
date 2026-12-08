@@ -2929,6 +2929,9 @@ private:
 	void AddArmPullTurns(TArray<FSandboxPoseTurn>& Turns) const;
 	/** Audit 10 (balance.clip_lead_end_bend): whether the feet being placed are those of a lead that ends (ReleaseClipPose). */
 	bool bPlacingAfterLead = false;
+	/** Decision 480: a lead dropped as it began; its knees do not start where the clip's pose has them (that pose, laid turned to the
+	 * hand, had hardly come in, and the knee went over from it by 148 degrees). */
+	bool bLeadDroppedEarly = false;
 	/** C38's strong half (behaviour.belly_curl): a strong blow into the belly waiting for the body to lie: when, how hard and where. */
 	bool bBellyCurlPending = false;
 	double BellyCurlS = -1.0;

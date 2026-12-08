@@ -18641,3 +18641,28 @@ target. Neither the landing's frame (the leg goes over from the component's fram
 softer descent changes every step and was measured worse before (the comment in `UpdateSwing`: a foot down only after the target met
 the floor at 1.7 m/s with 1400 N). Left as it is, under the bound; noted for R4's steps from recorded motion, whose swings come from a
 person's clip.
+
+## A thrown body that walks away: the pull walk's early release, built at 0 (decision 480; 8 December 2026, 02:00 to 02:25, under decision 476)
+
+A sixth fresh reader of films, given twelve of grabs, pulls, drags and kicks (`Saved/Films/rev6_*`, a camera that follows the body),
+put first: thrown or yanked, the body stands about 0.4 s with its arms hanging and then walks calmly away, its centre of mass at 1.3
+m/s from 4.8 to 5.4 s in `grab_throw_standing_fast`, faster than the 0.5 m/s the throw gave it. The log says why: the throw's pull of
+294 N begins the pull walk at 4.222 s (the hand at 0.66 m/s), the hand opens at 4.244 s, and the walk's start is walked to its first
+join (0.75 s) and on through its recorded stop, 2.36 s in all, under the lead's whole share.
+
+`balance.pull_walk_early_release_s` (0 in the files): a hand that lets go within that many seconds of the walk's start drops the lead
+(`DropClipLead`) and asks a chosen step the pull's way, as `UpdateLed` does. Dropped alone, the knees went over from the clip's pose
+(decision 369's end bend; that pose, laid turned 38 degrees to the hand, had hardly come in): the thigh's target turned 148 degrees in a
+tick, 592 N*m; the early drop now skips the end bend (`bLeadDroppedEarly`). Dropped without the step, the fast throw stood where it was
+without a step. With both (`Saved/Sweeps/early_rel4`; the suite `-Label early04`: 383 of 383, four moved, `grab_throw_standing`,
+`grab_throw_standing_fast`, `grab_throw_standing_slow`, `grab_yank_arm_fast`), on film (`Saved/Films/early_grab_*`, the files' values
+above, 0.4 below): the fast throw takes one small step and stands, the yank walks on by chosen steps much as before, and the standing
+and the slow throws (let go 0.18 and 0.31 s into the walk, the body already leaning into its start) fall onto the face, their needed
+step crossing in front of the other foot. A slow throw that fells is worse than a walk; not offered. The throw's natural answer, a
+stagger of short steps the throw's way, belongs to R4's steps from recorded motion.
+
+The reader's other findings, for the record (not worked on tonight): the backward lean with the head tipped back after
+`grab_pull_standing`'s walk ends and the hand opens (6.6 to 7.9 s, two steps 57 and 60 cm off their targets); the dragged body that
+goes rigid face down with the arms straight ahead (`struggle_one_grip_goes`, `getup_drag_ankles_rise`) and the legs held knees up
+while dragged on the back (`drag_lying_wrists_struggles`); the slow wide lunge of a swept leg before it sits (`legs_kick_knee_outside_swept`);
+the lifted body that does not take hold of the lifter's forearms (`grab_lift_two_hands`); a body that lies still after a drag ends.

@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 479; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 480; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -309,6 +309,7 @@ before it.
 - The pull walk's lead is the standing body's second exception of authority and no new one; it is the one lead with values of its own in the files. By: `balance.own_lead_carry_n_per_m_per_kg` 8000, `balance.own_lead_carry_nm_per_rad_per_kg` 80, `balance.own_lead_scale` 0, `balance.own_lead_start_blend_s` 0.4, `balance.own_lead_trunk_upright` 0.6. Decisions: 432, 409, 245.
 - `grab_pull_along_wrist` passes and is no known failure any more; the pull_walk scenarios have no switch of their own. By: baseline r4_pull_walk_on, the suite 368 of 368. Decisions: 432, 409, 221.
 - The first way of a body led by a pull, its steps chosen the pull's way, is built and left at 0: it fells `grab_pull_standing`, which stands today. By: `balance.led_from_n` 0. Decisions: 409, 233, 221.
+- A hand that lets go of a pull's walk as it begins (a throw, a yank): the walk's start and its stop are walked out, as before. Its drop, with a step asked the pull's way, is built and left at 0: a slow throw then fells the body. By: `balance.pull_walk_early_release_s` 0. Decisions: 480.
 
 **On by the owner's answers of 7 December**
 
@@ -999,7 +1000,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 480 rows (479 numbers; two rows carry the number 390): 287 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 481 rows (480 numbers; two rows carry the number 390): 288 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1483,6 +1484,7 @@ Of the register's 480 rows (479 numbers; two rows carry the number 390): 287 in 
 | 477 | 12-07 | behaviour | in force | The belly hold's palms 12 cm up the trunk, on the belly and not the groin (behaviour.belly_hold_up_cm), on under the delegation; for his look |
 | 478 | 12-08 | behaviour | in force | A body on its back lets a palm go from above its chest down onto its trunk first (behaviour.palm_lower_lying), on under the delegation; for his look |
 | 479 | 12-08 | fall | in force | No fall's sign from a step about to land (fall.sign_step_support_s 0.05), on under the delegation; for his look |
+| 480 | 12-08 | R4 | in force | A throw's early release of the pull walk: its drop and step built at 0, not offered (a slow throw fells the body) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

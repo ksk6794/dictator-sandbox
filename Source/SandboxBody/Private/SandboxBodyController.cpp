@@ -2662,7 +2662,7 @@ void USandboxBodyController::ReleaseClipPose()
 		// Decision 243's trial: the body stands where the clip led it: its feet placed where they are, and the assist's anchors planted
 		// there anew at the next tick (as after a step, FollowSupport), not left where the body stood before the clip.
 		ClipLead.bActive = false;
-		bPlacingAfterLead = true;
+		bPlacingAfterLead = !bLeadDroppedEarly;
 		for (int32 Each = 0; Each < 2; ++Each)
 		{
 			PlaceFoot(Each, EPlacement::Planted, FlatFootPoint(Each), EFrame::Anchor, Tuning.Balance.AnchorFollowS);
@@ -10407,6 +10407,33 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			const FSandboxBodyHold* Held = Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
 			if (!Held)
 			{
+				// Decision 480 (balance.pull_walk_early_release_s): a hand that lets go as the walk begins threw or yanked the body; the
+				// body answers by its own legs and states. (Walked out, a throw let go 0.02 s into the start was a calm walk of 2.4 s
+				// that the lead took to 1.3 m/s, faster than the throw had sent the body.)
+				if (Limits.PullWalkEarlyReleaseS > 0.0 && ClipHold.TimeS < Limits.PullWalkEarlyReleaseS)
+				{
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the hand let go %.2f s into the walk's start at %.3f s: the lead is dropped"), ClipHold.TimeS, ElapsedS);
+					const FVector2D ThrownWay = PullWalk.Dir;
+					const double ThrownN = FMath::Max(PullWalk.FeltN | PullWalk.Dir, 0.0);
+					PullWalk = FPullWalk();
+					bLeadDroppedEarly = true;
+					DropClipLead(TEXT("the hand let go as the walk began"));
+					bLeadDroppedEarly = false;
+					// The throw is answered by a step its way, as a pull that leads asks for one (UpdateLed): dropped and left to the balance's
+					// own needs, a body thrown at 0.5 m/s stood where it was without a step.
+					if (!ThrownWay.IsNearlyZero() && !Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && !InMechanics())
+					{
+						StepChosen.bPending = true;
+						StepChosen.bBegun = false;
+						StepChosen.bAgain = false;
+						StepChosen.bLed = true;
+						StepChosen.Way = ThrownWay.GetSafeNormal();
+						StepChosen.Ns = ThrownN;
+						StepChosen.LeastCm = Limits.LedStepCm;
+						StepChosen.AskedS = ElapsedS;
+					}
+					return;
+				}
 				// (The recorded stop, not the body's own legs: let go in a stride with the lead dropped, of sixteen pulls two bodies fell
 				// and three staggered on to the run's end.)
 				StopPullWalk(TEXT("the hand has let go"));

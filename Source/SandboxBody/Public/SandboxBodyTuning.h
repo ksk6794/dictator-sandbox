@@ -667,6 +667,10 @@ struct FSandboxBalanceTuning
 	/** Decision 450 (the owner's answer to question 5): a hit of clip_lead_drop_ns or more ends a pull's walk as every lead (266, 275): the step
 	 * under way finished, the lead dropped as it is down, and no new walk until the body stands again. */
 	double PullWalkHitEnds = 0.0;
+	/** Decision 480 (a fresh reader of the throws' films): a hand that lets go of a pull's walk within this many seconds of its start
+	 * (a throw, a yank) drops the lead at once and the body answers on its own legs, instead of walking the start and its stop out;
+	 * 0: walked out, as before. */
+	double PullWalkEarlyReleaseS = 0.0;
 	double PullWalkStopMps = 0.0;
 	double PullWalkStopN = 0.0;
 	double PullWalkStopS = 0.0;
