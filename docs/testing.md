@@ -18794,7 +18794,7 @@ seeds: held by one hand (`Saved/Matrix/getup_seeds/hold1_481`) 145 of 150 stand 
 (`hold2_481`) 145 stand and none pulled free: as after decision 472, both within the rule. The session's self-tests without a headset
 (`play.ps1 -Smoke`, `-Demo -Grab`, `-Demo -Walk -Room`, `record-replay.ps1` and `-Walk`) all pass.
 
-## The night's code read again, and the scorecard at the end (8 December 2026, 04:35 to 05:00, under decision 476)
+## The night's code read again, and the scorecard at the end (8 December 2026, 04:20 to 04:35, under decision 476)
 
 A fresh reader was given the night's whole diff of `Source`, `Tools` and `Config` (`git diff ca88c67`) and found no defect: every
 switch at 0 is gated, the pull walk's new fields are cleared with the walk, the new measures only read, every new name is in
