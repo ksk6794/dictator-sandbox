@@ -19576,7 +19576,7 @@ palm's servo at 6 a second for 3 and its press 1.5 cm for 1 change nothing (1.50
 thrown thing is 2.8 to 3.0 cm off at its least with or without the bend. `behaviour.face_hold_stoop_neck` is built (the share of the
 pose's neck the bend takes), 1 in the files; which way is put to the owner.
 
-**A bat held in the fist swung into the face (20:40 to 20:55).** No scenario had it; the review of 501 had asked what 501 does to it.
+**A bat held in the fist swung into the face (20:35 to 20:42).** No scenario had it; the review of 501 had asked what 501 does to it.
 `prop_bat_blow_torso`'s swing 28 cm higher and 15 cm nearer (`Saved\Sweeps\aud_a14`, six heights and two offsets; three met the head):
 the bat meets the head at 6.5 m/s along its push with 4.6 to 5.1 N*s, felt as 18.7 to 19.2 (decision 501), the palm on the face (gap
 0.1 cm in the one kept), no knockdown; without 501 the same swing is a flinch of 5.1 N*s (`aud_a15`). The same swing faster (0.75, 0.6
@@ -19585,7 +19585,7 @@ held, no knockdown, the gap at most 2 cm). Film `Saved\Films\props_audit_bat_hea
 passes the face, the hand comes to it and the head bows. The suite 427 of 427, the 426 of `light504` with their hashes; baseline
 `bathead505`.
 
-**Things thrown at a lying body (20:55 to 21:05).** The body laid on its back (`getup_laid_back`'s, `get_up` off) and the light box at 7
+**Things thrown at a lying body (20:43 to 20:47).** The body laid on its back (`getup_laid_back`'s, `get_up` off) and the light box at 7
 and 11 m/s and the bat asked for 12 thrown from 1.5 m up at its belly, chest and head (`Saved\Sweeps\aud_a16`, `aud_a17`; the body lies
 with its feet toward its place, the head 1.7 m the other way). On the trunk the box meets it at 8.2 to 11.8 m/s with 4.0 to 6.4 N*s and
 the bat at 9.5 to 10.1 with 2.8 to 10.6, felt by decision 475's sharp blow as 36.6 to 45 N*s: the body covers the struck place for 3 s
@@ -19593,7 +19593,7 @@ and lays its palms on it (but the box at 7 m/s on the chest, felt as 36.6: no co
 both forearms over the head for 2 s, the elbows 30 to 42 cm apart. A box at the legs (thigh, calf, foot) at 8 to 12 m/s with 3.3 to 7.2
 N*s is a touch or a hit told and nothing more. Nothing changed: a lying body answers a thrown thing as a blow, by its place.
 
-**The review of the second part (21:05).** A fresh reader of the diff `b9d2712..af23939`: at 0 and at 1 every hash as before, and no
+**The review of the second part (20:50).** A fresh reader of the diff `b9d2712..af23939`: at 0 and at 1 every hash as before, and no
 other rule reads the speeds 504 gates (the metrics read the untouched largest speeds). Found: (1) a light thing held in the fist is
 gated too, the body having no way to tell a held thing from a free one (its gravity is on either way): a cardboard box held and driven
 into the face at 9 m/s would fell by its sum (about 20 N*s with 501, under 35) and not by the fist's speed; no scenario has it; left and
@@ -19602,13 +19602,13 @@ speed of at least 9 m/s and 5 N*s felt, `prop_throw_box_face_hard` the head's of
 (`Saved\Sweeps\aud_a18`). Noted: the stick of 0.8 kg sits on the threshold (its mass stored as the float 0.80000001, counted heavy);
 `prop_bat_blow_head` meets the head under 8 m/s and so does not guard that the bat keeps the rule of speed.
 
-**Why the palm's middle stands off the brow (21:10).** `UpdatePalm` measures the gap from the palm's middle; a hand that touches by its
+**Why the palm's middle stands off the brow (20:54).** `UpdatePalm` measures the gap from the palm's middle; a hand that touches by its
 heel or its fingers is held where it touches and only moved in while it presses under 3 N (decision 140). With the bend of 2 the hand in
 `palm_hit_head_stands` is in contact with the head 1.97 s of its 2.5 (1.84 without the bend) and presses 44 N at most (37); in
 `hit_head_30_stands` 1.61 s (1.33) and 72 N (48). The hand is on the face all the while; the palm is tilted on the round brow, its middle
 1.8 cm off it. C41's figure is the middle's.
 
-**Decision 506: a light thing with a hand behind it (21:00 to 21:20).** The review's first finding measured: the box of 0.5 kg grabbed
+**Decision 506: a light thing with a hand behind it (20:55 to 21:02).** The review's first finding measured: the box of 0.5 kg grabbed
 from the floor by the right fist and driven at the face (the hand from 135 to -5 cm at 6, 8, 10 and 12 m/s, at two heights; `Saved\aud501\scen19`,
 `Saved\Sweeps\aud_a19`). With 504 the two at 10 and 12 m/s that met the head with the box alone (12.7 and 16.1 m/s, 15.4 N*s and more)
 stood with a face hold; without it they fell, as a fist does from 8 m/s; the others fell by their sum (37 N*s and more: the box and then
@@ -19620,7 +19620,7 @@ head's own motion under it, the held box's 2.4 well over). Kept as `prop_held_bo
 428 of 428: the 427 of `bathead505` with their hashes, so no row of the scorecard can move. Film pair `Saved\Films\props_audit_506_held`
 (above 504 alone: the body staggers and holds its face; below: it goes down backward as from a fist).
 
-**Decision 507: a thing that comes at a leg fast (21:10 to 21:35).** The light box and the bat thrown at the thigh and the shin at 8, 12
+**Decision 507: a thing that comes at a leg fast (21:03 to 21:12).** The light box and the bat thrown at the thigh and the shin at 8, 12
 and 16 m/s (`Saved\Sweeps\aud_a21`; the bat again from the side with nine aims, `aud_a22`). The box meets the calf at 8 to 16 m/s with
 2.4 to 5.7 N*s and the thigh (when the arm is not in the way) at 16 with 5.6: under a flinch's 5 at 8 and 12 m/s, not noticed. The bat
 tumbles (7 to 8 rad/s) and meets the legs glancing: 0.2 to 1.0 N*s a contact at 0.7 to 1.7 m/s along its push (a log of the contacts,
