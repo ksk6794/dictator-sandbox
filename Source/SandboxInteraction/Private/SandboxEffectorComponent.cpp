@@ -1974,7 +1974,14 @@ void USandboxEffectorComponent::UpdateGrab(float DeltaTime, bool bGripClosed)
 			{
 				// Laid where a tight grip's fingers hold it (decision 495), and turned onto that line.
 				GripPoint = InFingers;
-				const FVector NewAxis = Hand.TransformVectorNoScale(AlongFingers);
+				FVector NewAxis = Hand.TransformVectorNoScale(AlongFingers);
+				// effectors.hand.grab_line_sense: the line the way of the grip axis Sign was chosen against (the left hand's search points
+				// it the other way, and the thing would be turned end for end onto it).
+				if (Tuning.GrabLineSense > 0.5 && FVector::DotProduct(NewAxis, AxisWorld) < 0.0)
+				{
+					NewAxis = -NewAxis;
+					AlongFingers = -AlongFingers;
+				}
 				const FQuat NewTurn = FQuat::FindBetweenNormals(LineAxis * Sign, NewAxis);
 				ThingInHand = Hand.GetRotation().Inverse() * (NewTurn * NearBody->GetUnrealWorldTransform().GetRotation());
 				GripAxis = AlongFingers;

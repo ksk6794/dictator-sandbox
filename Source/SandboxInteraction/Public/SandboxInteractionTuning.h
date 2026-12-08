@@ -106,6 +106,13 @@ struct FSandboxEffectorTuning
 	 * skin and not in it, whatever the thing; GrabGripPalmCm is then not read. 0: GrabGripPalmCm out of the row for every handle.
 	 */
 	double GrabGripFit = 0.0;
+	/**
+	 * Above 0.5 (item 7 of the owner's list of 8 December 2026, a thing passed from hand to hand): the line grab_grip_fit 2 or 3 lays a
+	 * handle on is taken the way of the hand's own grip axis, which the thing's way along it was chosen against, before the thing is
+	 * turned onto it. The left hand's searched line points the other way: a second hand on a stick the first holds turned it end for
+	 * end, about 165 degrees, against the other fist. 0: the line as the search gives it.
+	 */
+	double GrabLineSense = 0.0;
 	double GrabGripSkinCm = 0.0;
 	/**
 	 * A blow. A hand that meets something while it moves faster than StrikeSpeedMps has, for StrikeS, a higher

@@ -60,6 +60,7 @@ namespace
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_palm_cm"), Kind), Values.GrabGripPalmCm);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_tilt_deg"), Kind), Values.GrabGripTiltDeg);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_fit"), Kind), Values.GrabGripFit);
+			Visitor(FString::Printf(TEXT("effectors.%s.grab_line_sense"), Kind), Values.GrabLineSense);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_skin_cm"), Kind), Values.GrabGripSkinCm);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_base_deg"), Kind), Values.GrabGripBaseDeg);
 			Visitor(FString::Printf(TEXT("effectors.%s.grab_grip_palm_clear_cm"), Kind), Values.GrabGripPalmClearCm);
@@ -272,6 +273,7 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("effectors.hand.grab_grip_palm_cm"), Hand.GrabGripPalmCm, -10.0, 10.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.grab_grip_tilt_deg"), Hand.GrabGripTiltDeg, -60.0, 60.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.grab_grip_fit"), Hand.GrabGripFit, 0.0, 3.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.grab_line_sense"), Hand.GrabLineSense, 0.0, 1.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.grab_grip_skin_cm"), Hand.GrabGripSkinCm, 0.0, 6.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_force_n"), Hand.StrikeForceN, 0.0, 10000.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_stiffness_n_per_m"), Hand.StrikeStiffnessNPerM, 0.0, 100000.0, false, OutError) ||

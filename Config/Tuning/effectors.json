@@ -41,6 +41,7 @@
       "grab_grip_palm_cm": 3.0,
       "grab_grip_tilt_deg": 15,
       "grab_grip_fit": 3,
+      "grab_line_sense": 1,
       "grab_grip_skin_cm": 2.3,
       "grab_grip_base_deg": 55,
       "grab_grip_palm_clear_cm": -0.2,

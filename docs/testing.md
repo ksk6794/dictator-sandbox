@@ -19413,3 +19413,32 @@ The fist holds: no slip, no overload, the bat turned in it by a few degrees. Wha
 spring of 20 N*m/rad, as an empty hand does; the most of each slow row is the flicks, which the hand follows half way. Told the owner,
 with the firmer wrist's figures and that the throws' wrist of decision 496 would change with it; he said «Принимаю как есть». 407 of
 407, the 405 of `retake498` with their hashes, 2 new; 78 unit tests. Baseline `wrist499`.
+
+## A thing passed from hand to hand: decision 500 (8 December 2026, 18:30 to 18:55)
+
+The second half of the owner's seventh item. **The scenario** `prop_pass_bat` (`Tools/python/wrist_scenarios.py`): the right hand takes
+the bat and holds it level before the body's right side; the left closes on its handle where `prop_bat_two_hands_chest` closes it, 16.5
+cm on from the right fist, turned to this hold's heading; both hold it 0.5 s; the right opens and goes; the left carries it 25 cm aside,
+turns it up and back and brings it back; the right closes beside it, both hold, the left opens and goes.
+
+**What it showed.** The left hand took the bat turned in the hand by 170 degrees: its x, end for end. The grab lays a handle on the
+line its search finds in the fist (`grab_grip_fit` 3), and chooses the thing's way along it, for a second hand the least turn, against
+the hand's own grip axis; the left hand's searched line points against that axis, so the least turn became the most. The three
+two-hand scenarios of decision 484 showed the same, 164 to 165 degrees. The right fist kept the bat from turning, the two hands pulled
+on it (the grab's largest force 700 to 850 N in the pass, 500 to 1170 N in those three), and once the right let go the bat swung round
+in the left, down behind the body.
+
+**The switch** `effectors.hand.grab_line_sense` 1: the searched line taken the way of the grip axis before the thing is turned onto
+it. In the pass the left turns the bat 10.4 degrees as it takes hold. While both hold, the larger of the two hands' demand and gap:
+
+| | 0 | 1 |
+| --- | --- | --- |
+| the first pass, kept where it closed | 146 N, 3.3 cm (100 N, 3.3 cm after its middle) | 69 N, 1.4 cm (38 N, 1.3 cm) |
+| the pass back | 220 N, 5.9 cm (56 N, 1.9 cm) | 139 N, 3.7 cm (53 N, 1.7 cm) |
+| the first pass, the left moved after up to the right fist as 484's scenario moves it | 172 N, 5.8 cm | 119 N, 4.0 cm |
+
+484's scenario moves its left fist 8.5 cm toward the right once closed; the pass keeps it where it closed (`slide` False), which with
+the switch is where both fists agree. The three two-hand scenarios: the same outcomes (two stand, `prop_stick_two_hands_fells` falls),
+the blow on the chest 5.7 N*s for 5.1, the felling blow 44.8 for 45.0. Film pair `Saved\Films\t7_pass_pair\pair.mp4`. Not done, told
+the owner: a box passed from hand to hand. With the switch at 0 the suite's 407 kept their hashes; at 1, 408 of 408 with those three
+changed and `prop_pass_bat` new. He said «Включай». Baseline `pass500`.
