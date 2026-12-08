@@ -18478,7 +18478,12 @@ attempts as before; C33 as it was (none begun afraid, the head down at 1.19 m/s 
 23 within, 11 outside, as with decision 482. (2) `getup.give_up_lie_cm` (0 in the files, not offered) skips the fall's ease of the
 muscles, `fall_ease_s`: given up mid-rise under its height, the get-up's strength would drop to the lying body's in a tick; to be put
 right before anyone sets it over 0. And the files' words for `behaviour.cover_prone_legs` at 1 were wrong: the legs go to the
-reference pose's angles, not to where they lie. Not worked on tonight: a part of its own, every standing scenario that
+reference pose's angles, not to where they lie.
+
+The check set again after it (06:09 to 06:15, `Saved/Checks/latest`; all ten tools OK): the whole suite 383 of 383, the full
+scorecard 22 within and 13 outside with every verdict as at 05:22, the stand on three seeds 149 of 150 standing, 143 at the first
+attempt, as at 05:22; the push matrix, knockdowns, the stand of seed 1 (50 of 50), compliance, grabs, kicks and the documents' check
+pass. Not worked on tonight: a part of its own, every standing scenario that
 steps would move. Tried by value only: `balance.settle_smooth` 1 (decision 13's switch, the landed foot settled from where its leg was
 solved for, `Saved/Sweeps/ss`) lowers `fall_wall_side_braces` to 256, `strike_punch_forearm` to 158, `legs_two_chest_stands` to
 212, leaves `run_push_back`, `stand_foot_moved`, `palm_belly_holds` and `life_regroup_soon` as they were, and fails
