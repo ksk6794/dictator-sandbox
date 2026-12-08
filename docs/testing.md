@@ -18855,3 +18855,10 @@ lying at -0.5 when its cover began kept the whole curl and nothing chose again. 
 down, -0.6 otherwise. The suite keeps `prone_482`'s hashes, all 383, and the stand with a viewer near on three seeds all 150 of
 `near_482`'s: no run meets that edge. Of `getup.give_up_lie_cm`, at 0, the reader adds what it would skip if ever set: the fall's way
 is not chosen again (a body given up after a roll lies in the old fall's pose) and the muscles' ease into the fall is left out.
+
+Three of the 13 scenarios 482 moved, filmed with the value at 0 and at 0.5 (`Saved/Films/p482_breath_front_hit`,
+`p482_protect_hit_rising_trunk`, `p482_protect_phase_lowering_push`) and read by a fresh reader not told which half was which: the
+new half of the first two (today's: hips high with the shins off the floor "like a frog" and a blurred flip onto the side; kneeling
+with the crown of the head on the floor and the face under the chest for 1.5 s), the third the same but 0.2 s sooner. Seen in both
+halves and not of this change: after the blow on the floor the upper hand held open in the air over the hip (10.7 to 11.7 s), a
+stiff push-up on straight arms for a second while lowered afraid and the hands whipped to the head as it drops.
