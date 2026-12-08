@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 484; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 485; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -267,6 +267,8 @@ before it.
 - A body on its front that nothing looks at, holds or covers turns its face to a side after 3 s, onto a cheek over a second; once it lies its shins are let down, the hips' and knees' bend of the fall's pose times 0.2. By: `life.prone_turn` 1, `life.prone_turn_after_s` 3, `life.prone_turn_yaw_deg` 60, `life.prone_legs` 2, `life.prone_legs_share` 0.2; `breath_lying_front`'s longest stillness 1.1 s. Decisions: 455, 449, 448.
 
 - The neck's hold of the head while the trunk turns in the staged roll is not built: closed with no code; the upturned table that rests on the head and neck is judged as a thing that comes at the body. By: `reactions.hit_by_speed` 1; `room_movable_fall_gets_up`. Decisions: 205.
+
+- A clip begun after a roll crosses from the pose the muscles were asked for at the roll's end, not from the body's own pose (the trunk's command no longer jumps at every roll's end). By: `getup.start_from_target` 1. Decisions: 485.
 
 ### 5. R4: steps and walks led by recorded motion
 
@@ -1004,7 +1006,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 485 rows (484 numbers; two rows carry the number 390): 292 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 486 rows (485 numbers; two rows carry the number 390): 293 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1493,6 +1495,7 @@ Of the register's 485 rows (484 numbers; two rows carry the number 390): 292 in 
 | 482 | 12-08 | behaviour | in force | A body face down that covers itself keeps its legs half down (behaviour.cover_prone_legs 0.5), on under the delegation; for his look |
 | 483 | 12-08 | hands | in force | A stick held in the fist, its handle across the palm (effectors.hand.grab_handle_grip 1), by the owner's word, kept by his yes on the films |
 | 484 | 12-08 | hands | in force | A stick taken in two hands: the second fist on its line where it closes; two arms' blows behind it; the hold's multiple stays 5; kept by his yes on the films |
+| 485 | 12-08 | get-up | in force | A get-up's clip after a roll begins from the muscles' target, not the body's pose (getup.start_from_target 1); C25's jump at every roll's end gone |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

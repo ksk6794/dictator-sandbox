@@ -19032,3 +19032,14 @@ much; at the chest at 7 m/s the body stands, at 10 m/s it is knocked onto its ba
 tunnels, no grip slips or tears. Scenarios `prop_stick_two_hands_chest` and `prop_stick_two_hands_fells` from `swing2_120_7` and
 `swing2_120_10`; the suite 385 of 385, baseline `stick2h_484`. Films `Saved\Films\stick2h_7\pair.mp4`, `stick2h_10\pair.mp4` (one
 hand on the left).
+
+## The get-up's clip from the muscles' target, switched on: decision 485 (8 December 2026, 11:10 to 11:25)
+
+The owner's «Включить (Рекомендую)» on the night's question В7. `getup.start_from_target` 1 in the files. The suite 385 of 385; against
+`stick2h_484` 271 scenarios to the bit and 114 changed, every one with a get-up after a roll (the commands, the drags, the get-ups, the
+fears and the covers that rise). Commands' jumps over the suite: over 200 N*m 35 scenarios (139 before), over 250 12 (120), over 300 2 (12),
+the largest 385.9 N*m in `life_regroup_soon` (387.6 in `getup_one_foot_stands`). The check set `-Label sft485`: the stand on three seeds 149
+of 150, 142 at the first attempt, 1.08 attempts a fall; the knockdowns 8 of 8 (most energy gained 24.6 J); the quick scorecard 24 within
+and 10 outside. The quick scorecard again with the switch at 0 (`Saved\Natural\sft485_off`): every verdict the same; C49's figures the
+only ones that differ, the hand in a get-up's first second 1.82 m/s at the 90th percentile with the switch for 2.49 without (both
+within). Baseline `sft_485`.
