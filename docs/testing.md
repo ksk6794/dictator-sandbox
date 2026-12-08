@@ -18500,6 +18500,16 @@ height goes on smoothly and `palm_belly_holds`' calf still jumps 279 N*m at 3.25
 comes from something the landing changes besides the foot's placement (the strategies' leg targets as the foot becomes support are the
 next to read). Left for a part of its own.
 
+Found at 05:50 with a temporary log inside the animation instance's two-bone solve (`Saved/Sweeps/iklog`, taken out), in the
+component's space, `palm_belly_holds`' right leg: the target 71.7 cm from the hip with the knee at 49.3 degrees in the swing's last
+tick (3.233 s), 75.2 cm and 35.4 degrees in the landing's (3.244), then 75.3, 75.6, 75.9 as before; with `settle_smooth` 1, 75.5 cm
+and 33.6 degrees: the same step. The target moves 2.3 cm across and 2.6 to 3.0 cm down in the component's space in that tick while its
+world point hardly moves. In the swing the leg is solved in the component as the animation evaluates it (no frame given); from the
+landing on in the frame the controller stored a tick before (`Foot.LastFrame`, the component as the controller read it), and the body
+moves 3 to 3.5 cm in a tick there. The cause is that one frame is the component at evaluation and the other the controller's a tick
+before; a frame blended from the controller's live component (the trial above) is still the controller's, which is why it did not
+help. The repair: the landed leg's frame blended in the animation instance from the component as it evaluates.
+
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
 A fresh reader was given twelve sheets of the night's interactions (`Saved\Films\rev_*`: a blow of 200 N*s, pushes of 80 N*s into the
