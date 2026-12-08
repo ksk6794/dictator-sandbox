@@ -11,6 +11,9 @@
 #                                            stand's and the knockdowns' -Film). -Overlay is the call's, for every film
 #   ... -Around 3.0 -Span 0.6 -Every 0.033   instead of -Times: a dense strip from 0.1 s before that time on, -Span long: -Around is where it starts, not its middle (a frame is
 #                                            1/90 s), for questions of timing that twelve pictures over six seconds cannot answer
+#   ... -FromFirstEvent                      with -Span and -Every: each film's strip starts 0.3 s before its scenario's first event at 1 s
+#                                            or later (earlier ones set the scene up), no longer than the run; for several scenarios in one
+#                                            call whose actions come at other times (a list's entry: from_first_event)
 #   ... -Video                               also Saved\Films\<tag>\film.mp4 (ffmpeg): the pictures as frames, at -VideoFps (default as fast as the pictures were taken, real time; 15 for one picture)
 #   ... -Camera side|front|back|quarter      where the camera stands (4.2 m from the room's origin, at chest height, looking at (0, 0, 95))
 #   ... -Camera close                        a quarter from the front left, 4 m off and narrower (55 degrees), looking at (0, 0, 70):
@@ -44,6 +47,7 @@ param(
     [double]$Around = -1,
     [double]$Span = 0.6,
     [double]$Every = 0.033,
+    [switch]$FromFirstEvent,
     [switch]$Video,
     [double]$VideoFps = 0,
     [string]$Camera = 'side',
@@ -142,7 +146,16 @@ foreach ($one in $asked) {
     $film | Add-Member -NotePropertyName expect -NotePropertyValue ([pscustomobject]@{}) -Force
     $scenarioCopy = Join-Path $outDir "$filmTag.json"
     [System.IO.File]::WriteAllText($scenarioCopy, ($film | ConvertTo-Json -Depth 12))
-    $filmTimes = Get-FilmTimes ([string](Get-Field $one 'times' $Times)) ([double](Get-Field $one 'around' $Around)) ([double](Get-Field $one 'span' $Span)) ([double](Get-Field $one 'every' $Every))
+    $filmAround = [double](Get-Field $one 'around' $Around)
+    $filmSpan = [double](Get-Field $one 'span' $Span)
+    if ([bool](Get-Field $one 'from_first_event' ([bool]$FromFirstEvent))) {
+        # (Events before 1 s set the scene up: a tuning, the hands put in place.)
+        $eventTimes = @($film.events | Where-Object { $null -ne $_.t -and [double]$_.t -ge 1.0 } | ForEach-Object { [double]$_.t })
+        $firstAt = if ($eventTimes.Count -gt 0) { ($eventTimes | Measure-Object -Minimum).Minimum } else { 1.0 }
+        $filmAround = [math]::Max(0.5, $firstAt - 0.3)
+        if ($film.duration_s) { $filmSpan = [math]::Max([math]::Min($filmSpan, [double]$film.duration_s - $filmAround - 0.05), 0.0) }
+    }
+    $filmTimes = Get-FilmTimes ([string](Get-Field $one 'times' $Times)) $filmAround $filmSpan ([double](Get-Field $one 'every' $Every))
     $fps = 90
     if ($film.fixed_fps) { $fps = [int]$film.fixed_fps }
     $list += [pscustomobject]@{
