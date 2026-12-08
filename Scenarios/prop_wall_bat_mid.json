@@ -1,0 +1,410 @@
+{
+  "name": "prop_wall_bat_mid",
+  "comment": "The bat thrown at 7 m/s into a wall of the room (GetUpRoom) from 3 m (decision 501). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
+  "map": "/Game/Generated/Maps/GetUpRoom",
+  "duration_s": 12.5,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      -200,
+      -150,
+      0
+    ],
+    "control": "active"
+  },
+  "props": [
+    {
+      "name": "bat",
+      "shape": "bat",
+      "location_cm": [
+        157.0,
+        60,
+        3.4
+      ]
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      420,
+      120,
+      150
+    ],
+    "look_at_cm": [
+      0,
+      60,
+      90
+    ]
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            180.0,
+            60.0,
+            80.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.6,
+          "location_cm": [
+            180.0,
+            60.0,
+            6.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            180.0,
+            60.0,
+            6.0
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            180.0,
+            60.0,
+            6.0
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            185.0,
+            60.0,
+            120.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.0,
+          "location_cm": [
+            150.94,
+            95.88,
+            101.69
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.4,
+          "location_cm": [
+            150.94,
+            95.88,
+            101.69
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.4214,
+          "location_cm": [
+            150.92,
+            95.15,
+            102.47
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.4429,
+          "location_cm": [
+            150.86,
+            92.95,
+            104.82
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.4643,
+          "location_cm": [
+            150.76,
+            89.29,
+            108.72
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.4857,
+          "location_cm": [
+            150.63,
+            84.17,
+            114.2
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.5071,
+          "location_cm": [
+            150.46,
+            77.57,
+            121.23
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.5286,
+          "location_cm": [
+            150.25,
+            69.52,
+            129.84
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.55,
+          "location_cm": [
+            150.0,
+            60.0,
+            140.0
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.56,
+          "location_cm": [
+            149.88,
+            55.45,
+            144.85
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.57,
+          "location_cm": [
+            149.78,
+            51.39,
+            149.2
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.58,
+          "location_cm": [
+            149.68,
+            47.8,
+            153.03
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ]
+        },
+        {
+          "t": 3.59,
+          "location_cm": [
+            149.6,
+            44.69,
+            156.35
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.6011,
+          "location_cm": [
+            149.52,
+            41.5,
+            159.76
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.617,
+          "location_cm": [
+            154.29,
+            41.44,
+            163.58
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6329,
+          "location_cm": [
+            158.2,
+            41.39,
+            166.7
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6487,
+          "location_cm": [
+            161.23,
+            41.36,
+            169.13
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6646,
+          "location_cm": [
+            163.4,
+            41.33,
+            170.87
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6805,
+          "location_cm": [
+            164.7,
+            41.31,
+            171.91
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6963,
+          "location_cm": [
+            165.14,
+            41.31,
+            172.25
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        },
+        {
+          "t": 4.4963,
+          "location_cm": [
+            141.72,
+            41.6,
+            202.25
+          ],
+          "rotation_deg": [
+            -62.4,
+            -179.9,
+            -0.1
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grab_slips": 0,
+    "effector_grab_overloads": 0,
+    "effector_grabs": 1,
+    "fell": false,
+    "hit_events": 0
+  }
+}

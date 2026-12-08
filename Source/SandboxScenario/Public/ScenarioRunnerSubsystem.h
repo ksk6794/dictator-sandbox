@@ -309,6 +309,18 @@ private:
 		double LastMovingS = -1.0;
 		double LastSeenS = 0.0;
 		double WorldLastContactS = -1.0;
+		/**
+		 * Read only (the audit of 8 December 2026, decision 501): the thing's middle at its first touch of the world after the last
+		 * letting go, and its level way coming in (unit; zero when it came straight down); how fast it came back against that way in
+		 * the first PropReboundWindowS after the touch (cm/s, -1 before a touch), and the most its middle went back against it from
+		 * the touch's place over the rest of the run (cm); how many frames its middle went through the static world from one frame
+		 * to the next (a passage: a line between the two places that meets a static shape without starting inside it).
+		 */
+		FVector WorldFirstComCm = FVector::ZeroVector;
+		FVector WorldFirstInLevel = FVector::ZeroVector;
+		double ReboundCmS = -1.0;
+		double ReboundCm = -1.0;
+		int32 WorldTunnelFrames = 0;
 		/** The contacts of the step just ended, from the thing's own contact events (OnPropHit), taken in by SampleFrame. */
 		struct FPendingHit
 		{

@@ -3339,6 +3339,15 @@ private:
 	double TrunkComesMps = 0.0;
 	double TrunkComesS = -1.0e9;
 	double TrunkComesStartS = -1.0e9;
+	/** Decision 501: the fastest a thing with weight, and a hand (no weight), came at the head within one blow, m/s, and when. */
+	double HeadThingComesMps = 0.0;
+	double HeadThingComesS = -1.0e9;
+	double HeadThingComesStartS = -1.0e9;
+	double HeadHandComesMps = 0.0;
+	double HeadHandComesS = -1.0e9;
+	double HeadHandComesStartS = -1.0e9;
+	/** Decision 501 (behaviour.face_hold_stoop): how far in the face hold's stoop is, 0 to 1. */
+	double FaceHoldStoopShare = 0.0;
 	int32 KnockdownsBySpeed = 0;
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;

@@ -1204,6 +1204,23 @@ struct FSandboxReactionTuning
 	/** The least sum a sharp blow on the trunk is felt as at sharp_full_mps and faster, N*s. */
 	double SharpNs = 0.0;
 	/**
+	 * Decision 501 (the owner's words of 8 December 2026: things thrown with force hurt): a thing with weight (a thrown or
+	 * swung prop; not a hand, whose gravity is off) that comes at the head faster than sharp_from_mps is felt by every reaction as a
+	 * hit of at least this many N*s, graded from sharp_head_from_mps to sharp_head_full_mps as the trunk's sharp_ns: a light thing at
+	 * speed gives the head little impulse (a box of 0.5 kg at 6.8 m/s gave it 3 N*s, under a flinch). The speed is the thing's along the
+	 * push it gives (a bat thrown at 8 m/s, turning, meets the head at 4 to 6.5). Only the sum the reactions read. 0: off, as before.
+	 */
+	double SharpHeadThingNs = 0.0;
+	/** The speed (m/s) from which, and to which, a thing's blow on the head is graded (decision 501). */
+	double SharpHeadFromMps = 0.0;
+	double SharpHeadFullMps = 0.0;
+	/**
+	 * Decision 501: 1: the knockdown by speed (knockdown_head_from_mps) is by a hand's speed only, and a thing with weight fells the
+	 * body by what it is felt as (knockdown_head_ns): the rule by speed was made because a fist's sum does not grow with its speed, and
+	 * a free thing's impulse does. 0: by any thing's speed, as before.
+	 */
+	double KnockdownHeadSpeedHandsOnly = 0.0;
+	/**
 	 * The head held steady while upright (the owner on decision 229's film 7, 2 December 2026: "the head wobbles a lot" in a calm step
 	 * to the side): the head swung on its two joints as on a loose spring, the chest itself turning little (decision 234). While the body
 	 * is upright, not getting up, not braced and not struck within head_steady_after_hit_s, the neck's damping is this many times its
@@ -2006,6 +2023,14 @@ struct FSandboxBehaviourTuning
 	double FaceHoldS = 0.0;
 	double FaceHoldReachCm = 0.0;
 	double FaceHoldBlendS = 0.0;
+	/**
+	 * Decision 501 (the owner's words: he takes his face and bends a little): while the face hold's hand is on the face the
+	 * trunk is bent forward by this share of the stoop pose (poses.stoop), coming in over face_hold_stoop_in_s and going over
+	 * face_hold_stoop_out_s. 0: none, as before.
+	 */
+	double FaceHoldStoop = 0.0;
+	double FaceHoldStoopInS = 0.0;
+	double FaceHoldStoopOutS = 0.0;
 	/**
 	 * R5 ("a look at who struck"): 1: a hit of look_from_ns or more in one contact on an upright body turns its head, after
 	 * look_delay_s, toward who struck: the player's head if one is told within look_viewer_cm, else the point look_reach_cm back along

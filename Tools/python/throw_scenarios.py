@@ -333,21 +333,77 @@ THROWS = [
      "comment": "The heavy crate thrown onto the floor beside the body, as prop_throw_heavy_floor, and taken up again in both hands where it came to rest."},
 ]
 
+# Decision 501 (the audit of 8 December 2026, the owner's words «брошенные силой предметы делают больно ... в зависимости от силы
+# броска предмет летит на разное расстояние ... если сильно бросить предмет - он должен удариться и отскочить от стены»): throws at
+# the face, the reach of a throw by the hand's speed, and throws into a wall of the room.
+STANDING = {"effector_grab_slips": 0, "effector_grab_overloads": 0}
+THROWS += [
+    {"name": "prop_throw_bat_face_slow", "thing": "bat", "speed_mps": 6.0, "accel_s": 0.2, "release_cm": [15, 140, 165],
+     "target_cm": HEAD_IN, "aim_fix_cm": [1.5, -27.2, 55.2],
+     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5, fell=False, knockdowns=0),
+     "comment": "The bat tossed at the face from 1.3 m, asked for 6 m/s: it meets the head at about 3 m/s, a touch that no reaction answers (decision 501)."},
+    {"name": "prop_throw_bat_face_fast", "thing": "bat", "speed_mps": 12.0, "accel_s": 0.15, "release_cm": [15, 200, 170],
+     "target_cm": HEAD_IN, "aim_fix_cm": [-54.0, -12.3, 43.9],
+     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5, fell=False, knockdowns=0, measures={"control.behaviour.face_holds": {"min": 1}, "control.behaviour.face_hold_gap_min_cm": {"max": 6}}),
+     "comment": "The bat thrown hard at the face from 1.9 m, asked for 12 m/s; it leaves at about 8 and meets the brow turning: the body takes its face in its palm and bends a little (decision 501, reactions.sharp_head_thing_ns, behaviour.face_hold_stoop)."},
+    {"name": "prop_throw_box_face", "thing": "box_light", "speed_mps": 7.0, "accel_s": 0.2, "release_cm": [15, 150, 165],
+     "target_cm": HEAD, "aim_fix_cm": [0.2, -1.2, 4.2],
+     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5, fell=False, knockdowns=0, measures={"control.behaviour.face_holds": {"min": 1}, "control.behaviour.face_hold_gap_min_cm": {"max": 6}}),
+     "comment": "The light box (0.5 kg) thrown at the face from 1.4 m at 7 m/s: 3 N*s on the head, felt as a sharp blow; the body takes its face in its palm and bends a little (decision 501)."},
+]
+for _thing in ("bat", "box_light"):
+    for _v in (2, 4, 6, 8, 10):
+        THROWS.append({"name": "prop_reach_%s_%d" % ("bat" if _thing == "bat" else "box", _v), "thing": _thing, "speed_mps": float(_v),
+                       "accel_s": 0.15, "release_cm": [150, 150, 130], "pitch_deg": 20.0, "heading_deg": 90.0, "tail_s": 5.0, "shift_cm": [0, -900, 0],
+                       "expect": dict(STANDING, effector_grabs=1, fell=False, end_state="standing", hit_events=0),
+                       "comment": "The %s thrown away from the body along the floor, the hand asked for %d m/s, 20 degrees up from 1.3 m: how far a throw goes by its force (decision 501)." % ("bat" if _thing == "bat" else "light box", _v)})
+THROWS += [
+    {"name": "prop_throw_bat_belly", "thing": "bat", "speed_mps": 12.0, "accel_s": 0.15, "release_cm": [15, 200, 120],
+     "target_cm": (0.0, 5.0, 100.0), "aim_fix_cm": [-36.0, -12.0, 30.0],
+     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5),
+     "comment": "The bat thrown hard at the belly from 1.9 m, asked for 12 m/s (decision 501, the audit of thrown things)."},
+]
+_ROOM = {"map": "/Game/Generated/Maps/GetUpRoom", "body_location_cm": [-200, -150, 0], "tail_s": 5.0}
+THROWS += [
+    dict(_ROOM, name="prop_wall_bat_fast", thing="bat", speed_mps=12.0, accel_s=0.15, release_cm=[150, 60, 140], thing_at_cm=[157.0, 60, 3.4],
+         target_cm=(150.0, -240.0, 110.0), aim_fix_cm=[-54.1, -32.9, 49.5], expect=dict(STANDING, effector_grabs=1, fell=False, hit_events=0),
+         comment="The bat thrown hard, asked for 12 m/s, into a wall of the room (GetUpRoom) from 3 m: it strikes the wall and comes back (decision 501)."),
+    dict(_ROOM, name="prop_wall_bat_mid", thing="bat", speed_mps=7.0, accel_s=0.15, release_cm=[150, 60, 140], thing_at_cm=[157.0, 60, 3.4],
+         target_cm=(150.0, -240.0, 110.0), aim_fix_cm=[-10.7, -110.1, 107.6], expect=dict(STANDING, effector_grabs=1, fell=False, hit_events=0),
+         comment="The bat thrown at 7 m/s into a wall of the room (GetUpRoom) from 3 m (decision 501)."),
+    dict(_ROOM, name="prop_wall_box_fast", thing="box_light", speed_mps=9.0, accel_s=0.15, release_cm=[150, 60, 140], thing_at_cm=[150, 60, 10],
+         target_cm=(150.0, -240.0, 110.0), aim_fix_cm=[0.2, -1.4, 3.3], expect=dict(STANDING, effector_grabs=1, fell=False, hit_events=0),
+         comment="The light box thrown hard, asked for 9 m/s, into a wall of the room (GetUpRoom) from 3 m (decision 501)."),
+]
+
 
 def make(throw):
     thing = THINGS[throw["thing"]]
+    if "shift_cm" in throw:
+        # The whole throw moved over the floor (decision 501's reach table: room for a long throw on the bare floor, 20 m across):
+        # where the hands take the thing up, where it lies and where it is let go.
+        sh = throw["shift_cm"]
+        thing = json.loads(json.dumps(thing))
+        thing["hands"] = {h: [(t, [p[i] + sh[i] for i in range(3)], g) for t, p, g in picks] for h, picks in thing["hands"].items()}
+        thing["prop"]["location_cm"] = [thing["prop"]["location_cm"][i] + sh[i] for i in range(3)]
+        throw = dict(throw, release_cm=[throw["release_cm"][i] + sh[i] for i in range(3)])
     speed = throw["speed_mps"] * 100.0
     # The thing's middle leaves below the hands by below_hand_cm: aim that, not the hands.
     below = thing["below_hand_cm"]
     release_thing = [throw["release_cm"][0], throw["release_cm"][1], throw["release_cm"][2] - below]
     fix = throw.get("aim_fix_cm", (0.0, 0.0, 0.0))
-    target = [throw["target_cm"][i] + fix[i] for i in range(3)]
+    target = [throw["target_cm"][i] + fix[i] for i in range(3)] if "target_cm" in throw else None
     arc = thing.get("arc")
     if arc:
         # Thrown round the shoulder, the thing's middle leaves out beyond the hand on the thrower's right.
         u0 = right_of([target[0] - release_thing[0], target[1] - release_thing[1], 0.0])
         release_thing = [release_thing[i] + arc["out_cm"] * u0[i] for i in range(3)]
-    direction = aim(release_thing, target, speed)
+    if "pitch_deg" in throw:
+        # A throw along a set way (decision 501's reach table): level heading heading_deg from +x, pitch_deg up; no target.
+        pitch, heading = math.radians(throw["pitch_deg"]), math.radians(throw["heading_deg"])
+        direction = (math.cos(pitch) * math.cos(heading), math.cos(pitch) * math.sin(heading), math.sin(pitch))
+    else:
+        direction = aim(release_thing, target, speed)
     start_s = 3.0
     carry_s = 1.2
     events = [{"t": 0.0, "type": "console", "command": "Sandbox.Tune effectors.hand.grab=1"}]
@@ -395,7 +451,7 @@ def make(throw):
     scenario = {"name": throw["name"], "comment": throw["comment"] + " Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go."}
     if "map" in throw:
         scenario["map"] = throw["map"]
-    scenario["duration_s"] = round(end_s + 3.5, 2)
+    scenario["duration_s"] = round(end_s + throw.get("tail_s", 3.5), 2)
     scenario["body"] = body_block(throw.get("body_location_cm"))
     scenario["props"] = [prop]
     scenario["camera"] = {"location_cm": [420, 120, 150], "look_at_cm": [0, 60, 90]}

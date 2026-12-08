@@ -1,0 +1,300 @@
+{
+  "name": "prop_throw_box_face",
+  "comment": "The light box (0.5 kg) thrown at the face from 1.4 m at 7 m/s: 3 N*s on the head, felt as a sharp blow; the body takes its face in its palm and bends a little (decision 501). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
+  "duration_s": 10.97,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "props": [
+    {
+      "name": "box",
+      "size_cm": [
+        20,
+        20,
+        20
+      ],
+      "mass_kg": 0.5,
+      "location_cm": [
+        150,
+        60,
+        10
+      ],
+      "surface": {
+        "restitution": 0.1
+      }
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      420,
+      120,
+      150
+    ],
+    "look_at_cm": [
+      0,
+      60,
+      90
+    ]
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            150,
+            60,
+            100
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.6,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            150,
+            60,
+            120
+          ]
+        },
+        {
+          "t": 3.0,
+          "location_cm": [
+            20.89,
+            218.45,
+            151.58
+          ]
+        },
+        {
+          "t": 3.4,
+          "location_cm": [
+            20.89,
+            218.45,
+            151.58
+          ]
+        },
+        {
+          "t": 3.4222,
+          "location_cm": [
+            20.81,
+            217.6,
+            151.75
+          ]
+        },
+        {
+          "t": 3.4444,
+          "location_cm": [
+            20.6,
+            215.07,
+            152.24
+          ]
+        },
+        {
+          "t": 3.4667,
+          "location_cm": [
+            20.23,
+            210.84,
+            153.07
+          ]
+        },
+        {
+          "t": 3.4889,
+          "location_cm": [
+            19.72,
+            204.93,
+            154.23
+          ]
+        },
+        {
+          "t": 3.5111,
+          "location_cm": [
+            19.07,
+            197.32,
+            155.72
+          ]
+        },
+        {
+          "t": 3.5333,
+          "location_cm": [
+            18.27,
+            188.03,
+            157.54
+          ]
+        },
+        {
+          "t": 3.5556,
+          "location_cm": [
+            17.33,
+            177.04,
+            159.7
+          ]
+        },
+        {
+          "t": 3.5778,
+          "location_cm": [
+            16.24,
+            164.37,
+            162.18
+          ]
+        },
+        {
+          "t": 3.6,
+          "location_cm": [
+            15.0,
+            150.0,
+            165.0
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.6111,
+          "location_cm": [
+            14.35,
+            142.39,
+            166.49
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6206,
+          "location_cm": [
+            14.12,
+            139.67,
+            171.96
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6302,
+          "location_cm": [
+            13.92,
+            137.44,
+            176.43
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6397,
+          "location_cm": [
+            13.78,
+            135.71,
+            179.91
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6492,
+          "location_cm": [
+            13.67,
+            134.47,
+            182.39
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6587,
+          "location_cm": [
+            13.6,
+            133.73,
+            183.88
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6683,
+          "location_cm": [
+            13.58,
+            133.48,
+            184.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 4.4683,
+          "location_cm": [
+            14.73,
+            146.85,
+            214.38
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grab_slips": 0,
+    "effector_grab_overloads": 0,
+    "effector_grabs": 1,
+    "min_felt_impulse_ns": 0.5,
+    "fell": false,
+    "knockdowns": 0,
+    "measures": {
+      "control.behaviour.face_holds": {
+        "min": 1
+      },
+      "control.behaviour.face_hold_gap_min_cm": {
+        "max": 6
+      }
+    }
+  }
+}

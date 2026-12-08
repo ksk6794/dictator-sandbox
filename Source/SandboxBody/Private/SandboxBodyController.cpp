@@ -2151,6 +2151,16 @@ void USandboxBodyController::UpdatePoseTurns()
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
 		}
 	}
+	// Decision 501 (behaviour.face_hold_stoop): the trunk bent forward while a hand holds the face (the stoop pose, by the share).
+	if (FaceHoldStoopShare > 0.0 && Tuning.Behaviour.FaceHoldStoop > 0.0)
+	{
+		TArray<FSandboxPoseTurn> In;
+		PoseRig.BuildTurns(Tuning.Poses.Stoop, Tuning.Behaviour.FaceHoldStoop * FMath::SmoothStep(0.0, 1.0, FaceHoldStoopShare), In);
+		for (const FSandboxPoseTurn& Each : In)
+		{
+			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
+		}
+	}
 	// Decision 441 (reactions.knee_give_bend_deg): a knee that gives to a blow from behind is asked to fold, the hip half as far,
 	// fading as its strength comes back (KneeGiveScale's time).
 	if (Tuning.Reactions.KneeGiveBendDeg > 0.0 && IsUpright())
@@ -11748,6 +11758,21 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				}
 				HeadComesMps = FMath::Max(HeadComesMps, Mps);
 				HeadComesS = ElapsedS;
+				// Decision 501 (reactions.sharp_head_thing_ns, knockdown_head_speed_hands_only): the same, kept apart for a thing with
+				// weight and for a hand (read only while either switch is on).
+				if (Tuning.Reactions.SharpHeadThingNs > 0.0 || Tuning.Reactions.KnockdownHeadSpeedHandsOnly > 0.5)
+				{
+					double& ComesMps = bHasWeight ? HeadThingComesMps : HeadHandComesMps;
+					double& ComesS = bHasWeight ? HeadThingComesS : HeadHandComesS;
+					double& ComesStartS = bHasWeight ? HeadThingComesStartS : HeadHandComesStartS;
+					if (ElapsedS - ComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - ComesStartS > Tuning.Thresholds.FlinchWindowS)
+					{
+						ComesMps = 0.0;
+						ComesStartS = ElapsedS;
+					}
+					ComesMps = FMath::Max(ComesMps, Mps);
+					ComesS = ElapsedS;
+				}
 				if (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger)
 				{
 					HeadComesMaxMps = FMath::Max(HeadComesMaxMps, Mps);
@@ -11952,6 +11977,23 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: a sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*FrameBone.ToString(), TrunkComesMps, Least, ElapsedS);
+			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
+		}
+	}
+	// Decision 501 (reactions.sharp_head_thing_ns): a thing with weight that came at the head fast is felt by the reactions as a hit of
+	// at least sharp_head_thing_ns, graded by its speed as the trunk's above; what the body is pushed by stays what the contact gave.
+	if (Reactions.SharpHeadThingNs > 0.0 && Reactions.SharpHeadFullMps > Reactions.SharpHeadFromMps && !Felt.IsZero() && (HitNs | Felt) > 0.0 &&
+		FSandboxBodyTuning::GroupOfBone(FrameBone) == ESandboxMuscleGroup::Neck && ElapsedS - HeadThingComesS <= Tuning.Thresholds.FlinchWindowS &&
+		HeadThingComesMps > Reactions.SharpHeadFromMps)
+	{
+		const double Grade = FMath::SmoothStep(0.0, 1.0, (HeadThingComesMps - Reactions.SharpHeadFromMps) / (Reactions.SharpHeadFullMps - Reactions.SharpHeadFromMps));
+		const double Least = Reactions.SharpHeadThingNs * Grade;
+		const FVector Before = ElapsedS - EventFeltS > Tuning.Thresholds.FlinchWindowS ? FVector::ZeroVector : EventHitNs;
+		const double Short = Least - (Before + HitNs).Size();
+		if (Short > 0.0)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+				*FrameBone.ToString(), HeadThingComesMps, Least, ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
 	}
@@ -12530,8 +12572,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// (Or by how fast the thing came at the head, reactions.knockdown_head_from_mps: a fist's sum on the head does not grow with its
 			// speed. A blow, not a touch: at least a flinch's sum.)
 			const bool bFelledBySum = Reactions.KnockdownHeadNs > 0.0 && HeadHitNs >= Reactions.KnockdownHeadNs;
-			const bool bFelledBySpeed = Reactions.KnockdownHeadFromMps > 0.0 && ElapsedS - HeadComesS <= Tuning.Thresholds.FlinchWindowS &&
-				HeadComesMps >= Reactions.KnockdownHeadFromMps && HeadHitNs >= Tuning.Thresholds.FlinchImpulseNs;
+			// (Decision 501, reactions.knockdown_head_speed_hands_only: by a hand's speed only; a thing with weight fells by its sum.)
+			const bool bHandsOnly = Reactions.KnockdownHeadSpeedHandsOnly > 0.5;
+			const double ComesS = bHandsOnly ? HeadHandComesS : HeadComesS;
+			const double ComesMps = bHandsOnly ? HeadHandComesMps : HeadComesMps;
+			const bool bFelledBySpeed = Reactions.KnockdownHeadFromMps > 0.0 && ElapsedS - ComesS <= Tuning.Thresholds.FlinchWindowS &&
+				ComesMps >= Reactions.KnockdownHeadFromMps && HeadHitNs >= Tuning.Thresholds.FlinchImpulseNs;
 			if ((bFelledBySum || bFelledBySpeed) && !bHeadFelled && bUpright)
 			{
 				bHeadFelled = true;
@@ -17229,6 +17275,17 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (FaceHoldDueS >= 0.0 || FaceHoldSide >= 0)
 	{
 		UpdateFaceHold(DeltaTime);
+	}
+	// Decision 501 (behaviour.face_hold_stoop): the trunk bent while the face hold's hand is on the face; nothing while none was.
+	if (Tuning.Behaviour.FaceHoldStoop > 0.0 && (FaceHoldSide >= 0 || FaceHoldStoopShare > 0.0) && DeltaTime > 0.0)
+	{
+		const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
+		// (Only a body that stands or flinches and holds no belly: bent on a stagger's steps or on a doubling over it walked twice as
+		// many steps, palm_face_then_belly 8 for 4.)
+		const bool bStoop = FaceHoldSide >= 0 && bFaceHoldPlaced && !bBellyHoldOn &&
+			(State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch);
+		FaceHoldStoopShare = bStoop ? (Life.FaceHoldStoopInS > 0.0 ? FMath::Min(FaceHoldStoopShare + DeltaTime / Life.FaceHoldStoopInS, 1.0) : 1.0)
+			: (Life.FaceHoldStoopOutS > 0.0 ? FMath::Max(FaceHoldStoopShare - DeltaTime / Life.FaceHoldStoopOutS, 0.0) : 0.0);
 	}
 	// R5, C38 (behaviour.belly_hold): nothing at all while no doubling over has the hands at the belly.
 	if (bBellyHoldOn)

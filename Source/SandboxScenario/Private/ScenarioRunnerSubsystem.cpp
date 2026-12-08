@@ -1248,6 +1248,11 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 				Track.FloorPathCm = 0.0;
 				Track.TurnedAfterTouchRad = 0.0;
 				Track.LastMovingS = -1.0;
+				Track.WorldFirstComCm = FVector::ZeroVector;
+				Track.WorldFirstInLevel = FVector::ZeroVector;
+				Track.ReboundCmS = -1.0;
+				Track.ReboundCm = -1.0;
+				Track.WorldTunnelFrames = 0;
 				// The state seen here is after FrameIndex + 1 steps (as series.csv counts them).
 				Track.ReleaseS = (FrameIndex + 1) * FixedDt;
 			}
@@ -1375,6 +1380,12 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 							Track.WorldFirstS = NowS;
 							Track.WorldFirstWhat = Hit.What;
 							Track.WorldFirstSpeedCmS = Track.LastVelocity.Size();
+							// (Decision 501, read only: where it touched and the level way it came in, for the reach of a throw and
+							// a bounce off a wall.)
+							Track.WorldFirstComCm = ComNow;
+							Track.WorldFirstInLevel = FVector(Track.LastVelocity.X, Track.LastVelocity.Y, 0.0).GetSafeNormal();
+							Track.ReboundCmS = 0.0;
+							Track.ReboundCm = 0.0;
 						}
 					}
 					bWorldNow = true;
@@ -1409,12 +1420,36 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			// After its first touch of the world (read only): how high it rose over each touch, the way its middle went over the floor,
 			// how far it turned, and when it last moved. Still is under 2 cm/s and 0.2 rad/s: a probe's threshold, not tuning (a thing
 			// at rest on the floor reads under a tenth of that).
+			// A passage through the static world (decision 501, read only): the middle's line from the frame before to now meets a
+			// static shape, and does not begin inside one. Of a thing no hand holds, from its first letting go on.
+			if (bThrown && Track.ReleaseS < NowS - KINDA_SMALL_NUMBER && FVector::DistSquared(Track.LastCom, ComNow) > 1.0)
+			{
+				FHitResult Passage;
+				FCollisionQueryParams PassageQuery(SCENE_QUERY_STAT(SandboxPropPassage), false);
+				PassageQuery.AddIgnoredActor(Prop);
+				if (GetWorld()->LineTraceSingleByObjectType(Passage, Track.LastCom, ComNow, FCollisionObjectQueryParams(ECC_WorldStatic), PassageQuery) &&
+					!Passage.bStartPenetrating)
+				{
+					++Track.WorldTunnelFrames;
+				}
+			}
 			if (bFree && Track.WorldFirstS >= 0.0)
 			{
 				constexpr double StillCmS = 2.0;
 				constexpr double StillRadS = 0.2;
 				const FVector Velocity = PropBody->GetUnrealWorldVelocity();
 				const FVector Angular = PropBody->GetUnrealWorldAngularVelocityInRadians();
+				// (Decision 501, read only: a bounce back against the way it came, its speed over the first PropReboundWindowS and how
+				// far back its middle went; the window a probe's, not tuning: a bounce off a wall is over in a few frames.)
+				constexpr double PropReboundWindowS = 0.1;
+				if (!Track.WorldFirstInLevel.IsZero())
+				{
+					if (NowS - Track.WorldFirstS <= PropReboundWindowS + KINDA_SMALL_NUMBER)
+					{
+						Track.ReboundCmS = FMath::Max(Track.ReboundCmS, -FVector::DotProduct(Velocity, Track.WorldFirstInLevel));
+					}
+					Track.ReboundCm = FMath::Max(Track.ReboundCm, -FVector::DotProduct(ComNow - Track.WorldFirstComCm, Track.WorldFirstInLevel));
+				}
 				Track.BounceCm = FMath::Max(Track.BounceCm, ComNow.Z - Track.TouchComZ);
 				if (NowS > Track.WorldFirstS + KINDA_SMALL_NUMBER)
 				{
@@ -4924,6 +4959,16 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetNumberField(TEXT("turned_after_touch_deg"), Track.WorldFirstS < 0.0 ? -1.0 : FMath::RadiansToDegrees(Track.TurnedAfterTouchRad));
 			Entry->SetNumberField(TEXT("settle_s"), Track.WorldFirstS < 0.0 ? -1.0 : FMath::Max(0.0, Track.LastMovingS - Track.WorldFirstS));
 			Entry->SetBoolField(TEXT("moving_at_end"), Track.WorldFirstS >= 0.0 && Track.LastMovingS >= Track.LastSeenS - KINDA_SMALL_NUMBER);
+			// Decision 501 (read only): how far a throw went, level, from its middle at the letting go to its first touch of the world
+			// and to where it lies at the end; the bounce back against the way it came in, and the passages through the static world.
+			const bool bLet = Track.ReleaseS >= 0.0;
+			const FVector EndCom = bBody ? PropBody->GetCOMPosition() : FVector::ZeroVector;
+			Entry->SetNumberField(TEXT("first_touch_reach_cm"), bLet && Track.WorldFirstS >= 0.0 ? FVector::Dist2D(Track.ReleaseComCm, Track.WorldFirstComCm) : -1.0);
+			Entry->SetNumberField(TEXT("end_reach_cm"), bLet && bBody ? FVector::Dist2D(Track.ReleaseComCm, EndCom) : -1.0);
+			Entry->SetArrayField(TEXT("world_first_com_cm"), SandboxJson::VectorToArray(Track.WorldFirstComCm));
+			Entry->SetNumberField(TEXT("rebound_mps"), Track.ReboundCmS < 0.0 ? -1.0 : Track.ReboundCmS * 0.01);
+			Entry->SetNumberField(TEXT("rebound_cm"), Track.ReboundCm);
+			Entry->SetNumberField(TEXT("world_tunnel_frames"), Track.WorldTunnelFrames);
 			PropsJson.Add(MakeShared<FJsonValueObject>(Entry));
 		}
 		Root->SetArrayField(TEXT("props"), PropsJson);

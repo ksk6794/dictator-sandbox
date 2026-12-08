@@ -19442,3 +19442,84 @@ the switch is where both fists agree. The three two-hand scenarios: the same out
 the blow on the chest 5.7 N*s for 5.1, the felling blow 44.8 for 45.0. Film pair `Saved\Films\t7_pass_pair\pair.mp4`. Not done, told
 the owner: a box passed from hand to hand. With the switch at 0 the suite's 407 kept their hashes; at 1, 408 of 408 with those three
 changed and `prop_pass_bat` new. He said «Включай». Baseline `pass500`.
+
+## The audit of thrown things: decision 501 (8 December 2026, 19:10 to 19:45, under the owner's delegation of that evening)
+
+The owner's words: «Взаимодействие должно выглядеть натурально. Брошенные силой предметы делают больно и например если брошеная бита ударила по лицу - он должен взяться за лицо и немного согнуться. Также в зависимости от силы броска предмет летит на разное расстояние. Также если сильно бросить предмет - он должен удариться и отскочить от стены. Проанализируй физику и выполни исправления и улучшения.» Three hours, a page in the morning (`Saved\Films\props_audit\index.html`). Baseline before
+anything, `aud501` (408 of 408).
+
+**What the runner measures besides.** Read only, the 408 with their hashes: from a thing's last letting go, its middle at its first
+touch of the world and the level way it came in; `first_touch_reach_cm` and `end_reach_cm`; `rebound_mps`, the most it came back
+against that way in the first 0.1 s after the touch, and `rebound_cm`, the most its middle went back; `world_tunnel_frames`, a frame
+whose line from the middle's last place to its new one meets a static shape without starting in one.
+
+**Thrown at the face** (`Tools/python/throw_scenarios.py`; the aims set from each run's release by the ballistic line, the bat's
+middle aimed to the body's right of the head and 16 cm over it, as a bat thrown from the right fist turns crosswise and its far end
+otherwise meets the left shoulder or arm first):
+
+| Scenario | Leaves at | Meets | at (runner, against the bone) | The head's sum | Before | With 501 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `prop_throw_box_face`, box 0.5 kg | 6.9 m/s | the head | 6.8 m/s | 3.0 N*s | nothing at all | felt as 19.8: the right palm on the brow for 2.5 s, the trunk bent |
+| `prop_throw_bat_face_fast`, bat | 7.8 m/s | the head | 8.2 m/s (6.4 along its push) | 4.1 N*s | nothing at all | felt as 18.8: the left palm on the brow, elbow up, the trunk bent |
+| `prop_throw_bat_face_slow`, bat | 3.9 m/s | the head | 3.1 m/s | 1.7 N*s | nothing | nothing (a touch) |
+
+Other aims of the fast bat (`Saved\Sweeps\aud_a3`, `aud_a4`): its end met the left collarbone at 7 to 8.5 m/s with 1.7 to 5 N*s, or
+the left upper arm with 0.2 to 2; nothing answered either (the collarbones and the arms have no sharp blow: not built, put on the page).
+The bat into the chest meets the forearm that hangs before it (`prop_throw_bat_fast_chest`, decision 496); aimed at the belly it met the
+thigh: the trunk's sharp blow (decision 475, from 5 m/s along the push) is read only where a thing meets the trunk.
+
+**Why nothing answered.** A light thing at speed brings little impulse: the box's 0.5 kg at 6.8 m/s gives the head and neck at most
+about its momentum, 3.4 N*s, and the flinch is 5, the face's hold 10. The body felt every contact; its reactions are graded by the sum,
+which a fist's blow, a hand driven by a spring, delivers and a light free thing does not. Decision 475 had made a fast thing at the trunk
+felt by its speed; the head had only the knockdown by speed (8 m/s, decision 240), made for a fist whose sum does not grow with its speed.
+
+**The switches.** `reactions.sharp_head_thing_ns` 20 from `sharp_head_from_mps` 3 to `sharp_head_full_mps` 7: a thing with weight (its
+gravity on: a prop; a hand has none) that comes at the head along its push faster than 3 m/s is felt as at least 20 N*s by a smooth step
+to 7 m/s. The speeds are lower than the trunk's 5 and 9 because a turning bat meets the head obliquely: the runner's 8.2 m/s against the
+bone was 6.4 along the push (with the trunk's 5 to 9 m/s and 25 N*s the fast bat was felt as 8.3, a flinch and no hold). 20 is between
+the hold's 10 and the knockdown's 35. `reactions.knockdown_head_speed_hands_only` 1: a thing with weight no longer fells by its speed
+alone; its sum grows with it (a heavy thing at the head fells by the 35 N*s it brings; not run). `behaviour.face_hold_stoop` 2: while the face hold's palm
+is on, the stoop pose twice over (the spine 4 and 10 degrees forward, the neck 16), in over 0.35 s and out over 0.8 s. The first trial
+bent every face-holding body: `palm_face_then_belly` (a fist to the face, then one into the belly) walked 8 steps for 4 and failed its
+limit of 5; the stoop is now only for a body that stands or flinches and holds no belly, and it walks its 4.
+
+**Against `aud501`** (all three on, `Saved\Suites\checks_on501b`): 424 of 424; of the 408, 11 moved, each a fist's face hold, now
+bent (`effector_hit_head`, `face_reacts`, `head_slap_cheek_turns`, `hit_head_30_stands`, `legs_face_20_half_step`, `life_vary_blows`,
+`palm_hit_head_stands`, `palm_jaw_left_holds`, `palm_jaw_right_holds`, `palm_nape_holds`, `perceive_hand_behind`): the same steps, the
+same outcomes, the pelvis's drift within 1.5 cm. The quick scorecard with the switches against one without (`q501off`): every row's
+figure the same; C25's largest 385.9 N*m (`life_regroup_soon`), as before. Films: `Saved\Films\props_audit\face_box_ab.jpg`,
+`face_bat_b_close.jpg`. Baseline `pain501`.
+
+**The reach of a throw** (`prop_reach_bat_*`, `prop_reach_box_*`: the hand asked for 2 to 10 m/s, 20 degrees up from 1.3 m, on the bare
+floor, the scene moved 9 m along it so that a long throw stays on its 20 m; one sweep, `Saved\Sweeps\aud_reach`, with the hand's force
+cap at 600 N and the wrist at 40 N*m and 60 N*m/rad beside; `reach_table.json` there):
+
+| Asked | Box: hand / box at release, m/s | to its first touch / at rest, cm | Bat: hand / bat | first touch / at the end, cm |
+| --- | --- | --- | --- | --- |
+| 2 | 1.97 / 1.96 | 98 / 102 | 1.44 / 1.28 | 67 / 224 |
+| 4 | 3.95 / 3.95 | 228 / 252 | 2.91 / 2.57 | 141 / 447 |
+| 6 | 5.92 / 5.94 | 392 / 650 | 4.40 / 3.94 | 228 / 551, rolling |
+| 8 | 7.89 / 7.94 | 597 / 1026 | 5.92 / 5.40 | 342 / 676, rolling |
+| 10 | 9.87 / 9.93 | 840 / 1438 | 7.49 / 6.97 | 494 / 952, rolling |
+
+The first touch is where the ballistic line from the measured release puts the middle (box within 1%; the bat's end, 84 cm long and
+turning, touches first, and its middle is nearer). The reach grows with the throw's force as a thrown thing's does (from 1.3 m up, not
+as the square alone: at 2 m/s the height gives most of it). The bat's hand reaches 0.73 of what is asked because the scenario brakes it
+to 0.6 of its speed over 0.04 s before it opens (decision 496: the open hand overtook the bat); without the brake the hand reaches its
+speed and the bat leaves at 0.77 of it, a little further (553 cm for 494 at 10 m/s). The force cap: 600 N gives the same figures to the centimetre. The wrist: at 40 N*m
+and 60 N*m/rad the bat leaves 1.18 times as fast and goes 1.25 times as far; the owner kept the 20 N*m twice (496, 499) and the reach
+grows with the force as it is: not offered. The box at rest 2 to 6 m past its first touch slides on the engine's friction of 0.7: a
+box of 0.5 kg that lands at 9.3 m/s level slides about v^2 / (2 * 0.7 * g) = 6.3 m, as measured; the first runs, along +y from the body,
+went off the bare floor's edge at 10 m (43 m "at rest"). The bat rolls on after 6 m/s and more (0.05 g of roll resistance, decision 497).
+
+**Into a wall** (`GetUpRoom`, the walls 20 cm thick; the throws from 3 m at the wall the body does not stand by):
+
+| Scenario | Leaves at | Meets the wall at | Comes back at | Back from the wall | Passages |
+| --- | --- | --- | --- | --- | --- |
+| `prop_wall_box_fast`, asked 9 m/s | 9.0 m/s | 9.1 m/s | 1.5 m/s | 113 cm | 0 |
+| `prop_wall_bat_fast`, asked 12 m/s | 8.2 m/s | 7.3 m/s, its end first | 0.2 m/s (2.2 with the first aim, its side first) | 52 cm (169) | 0 |
+| `prop_wall_bat_mid`, asked 7 m/s | 4.6 m/s | the floor first, then the wall | | | 0 |
+
+The box comes back at 0.17 of the speed it met the wall with: its 0.1 and the wall's 0.3 averaged, 0.2. The bat met end first turns
+over the wall and gives its speed to its spin. No passage through a wall or the floor in any run of the night (a bat at 8 m/s moves 4.5
+cm a substep, under the walls' 20 cm; CCD sweeps from 0.4 of a body's smallest size a substep).
