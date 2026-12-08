@@ -19648,3 +19648,10 @@ meets the trunk (decision 475's sharp blow: covered) or misses; on the left uppe
 with 1.5, unnoticed. 507's rule for the arms (a `sharp_arm_thing_ns` of its own, built, `aud_a27`) changed no run: the box meets the round
 arm glancing, 5.25 m/s along its push of its 12 (a log of the contact, taken out), which grades to 2.5 N*s, under what it gave. Taken
 out of the code: a switch that changes nothing is not kept. As the shoulder's of decision 503.
+
+**A thing thrown at the back of the head (21:33 to 21:38).** The light box at 7 and 11 m/s from 2 m behind the body at three heights
+(`Saved\Sweeps\aud_a28`). On the head 3.7 to 5.2 N*s, felt by decision 501 as 19 to 20: the palm on the back of the head (film
+`Saved\Films\props_audit_back_head`, sheet `props_audit\back_head.jpg`); without 501 nothing (3 to 5 N*s, no hit told). Lower, the box
+meets the right collarbone square from behind, 6.8 and 10.8 m/s along its push with 4.0 and 6.2 N*s, and the body does not answer: the
+collarbone is no place of decision 475's sharp blow, and the shoulder's was left as it is by the owner's answer of decision 503; told,
+not changed.
