@@ -260,13 +260,14 @@ if ($Film) {
     # one queue (docs/fast-checks.md, SP-1).
     $filmList = @()
     foreach ($trial in $trials) {
-        $camera = 'side'
-        if (($trial.angle -lt 45.0) -or ($trial.angle -gt 135.0 -and $trial.angle -lt 225.0) -or ($trial.angle -gt 315.0)) { $camera = 'front' }
+        # 3 m from the body and following its pelvis over the floor (camera.follow): a fall of 200 N*s carries it up to 2 m.
+        $camera = '300,0,150;0,0,60;60'
+        if (($trial.angle -lt 45.0) -or ($trial.angle -gt 135.0 -and $trial.angle -lt 225.0) -or ($trial.angle -gt 315.0)) { $camera = '0,300,150;0,0,60;60' }
         # The film tool takes a scenario of the suite and other events for it: the standing scenario with this fall's blow.
         $eventsFile = Join-Path $scenarioDir "$($trial.name).events.json"
         $blow = (Read-JsonFile $trial.file).events
         [System.IO.File]::WriteAllText($eventsFile, (ConvertTo-Json @($blow) -Depth 6))
-        $filmList += [ordered]@{ name = 'stand_npc'; tag = $trial.name; events = $eventsFile; camera = $camera }
+        $filmList += [ordered]@{ name = 'stand_npc'; tag = $trial.name; events = $eventsFile; camera = $camera; follow = $true }
     }
     $listFile = Join-Path $Out 'films.json'
     [System.IO.File]::WriteAllText($listFile, (ConvertTo-Json @($filmList) -Depth 4))
