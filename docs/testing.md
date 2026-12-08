@@ -18610,3 +18610,11 @@ front before it turns (`life.prone_turn_after_s` 3, on by the owner's yes, 455);
 (`life.prone_legs`, 455). A pair of the fall at 315 degrees with `life.supine_arms` 1 (`Saved\Films\supine_kd315`, "сейчас" and
 "руки на спине сразу вниз", `compare.jpg` at 3.6 to 7.6 s): the forearm comes down at about 5.6 s instead of 6.6, still up from 4.1
 to 5.1 s, held there by the lying arms' weak muscles. Put to the owner with the earlier pairs; nothing changed.
+
+With the lying arms' damping lowered as well (`life.supine_arms` 1, `states.lying.muscles.arms.damping_s` 0.2 for 0.8;
+`Saved\Films\supine_kd315d`, "сейчас" and "руки вниз сразу, слабее демпфер"): the raised forearm is on the floor by 5.1 s, about
+1 s after the body lies, and the near hand comes down too. The suite with both (`-Label supdamp`): 368 of 383. The fifteen that fail are:
+- the scripted hands that reach for a wrist where it lay: `getup_drag_wrists_*`, `getup_pull_arm_*` and `struggle_one_grip_goes`;
+- the phase-timed scenarios: `fall_phase_catch_hit` and `_push`, `protect_phase_cover_hit` and `_push`, `getup_gathers_over_a_second`;
+- `command_get_up_near` and `palm_knockdown_face`.
+To the owner with the recommendation to take both and rewrite the fifteen; not done without his word.
