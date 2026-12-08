@@ -671,6 +671,10 @@ struct FSandboxBalanceTuning
 	 * (a throw, a yank) drops the lead at once and the body answers on its own legs, instead of walking the start and its stop out;
 	 * 0: walked out, as before. */
 	double PullWalkEarlyReleaseS = 0.0;
+	/** Decision 481 (the held stop's reel back): while a turned walk's stop past a hand that holds on sets its foot in the air down
+	 * (decision 434), the lead leads no body but that foot, its calf and its toes further along the walk's way than it is: the hand stops
+	 * the body, and the lead no longer pushes it past the hand; 0: led on along the clip, as before. */
+	double PullWalkHeldYield = 0.0;
 	double PullWalkStopMps = 0.0;
 	double PullWalkStopN = 0.0;
 	double PullWalkStopS = 0.0;

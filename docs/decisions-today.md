@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 480; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 481; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -314,7 +314,7 @@ before it.
 **On by the owner's answers of 7 December**
 
 - A person's relaxed arms and neck are on, held while the body reacts or a hand of its own is placed (440) and relaxed for a calm body, an arm held from outside relaxed as on the yank he took (232; on by his yes, 455). The four scenarios that measure the muscles keep the tone they were written for, and the side brace at a wall is struck with 184 N*s (it holds to 192 and falls from 194). By: `tone.relaxed_calm_only` 1, `tone.upright_only` 1, `tone.brace_from_ns` 10, `tone.standing.neck` 1, `tone.standing.arms` 1, `tone.relaxed.neck.stiffness` 0.6, `tone.relaxed.arms.stiffness` 0.5, `tone.relaxed_joints.hand` 0.27, 0.27 and 0.33, `tone.relaxed_joints.lowerarm.max_torque` 0.68. Decisions: 455, 440, 243, 237, 232, 220.
-- The walk after a pull to the side is turned to the hand (on by his yes, 455): the body walks after the hand facing forward and brakes behind a hand that stops by its recorded stop. By: `balance.pull_walk_turn` 1, `balance.pull_walk_turn_stop` 1, `balance.pull_walk_turn_stop_past_cm` 10, `balance.pull_walk_turn_fade_s` 0.5 (its clip, let go, fades over 0.5 s, so that no knee bends the other way); `pull_walk_tug` holds its drift to 110 cm as `pull_walk_turn_tug`. Decisions: 455, 434, 436, 432.
+- The walk after a pull to the side is turned to the hand (on by his yes, 455): the body walks after the hand facing forward and brakes behind a hand that stops by its recorded stop. By: `balance.pull_walk_turn` 1, `balance.pull_walk_turn_stop` 1, `balance.pull_walk_turn_stop_past_cm` 10, `balance.pull_walk_turn_fade_s` 0.5 (its clip, let go, fades over 0.5 s, so that no knee bends the other way), `balance.pull_walk_held_yield` 1 (past the hand, the foot in the air set down while the lead pushes nothing further along the way: the hand stops the body); `pull_walk_tug` holds its drift to 110 cm as `pull_walk_turn_tug`. Decisions: 481, 455, 434, 436, 432.
 
 ### 6. Behaviour and perception
 
@@ -1000,7 +1000,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 481 rows (480 numbers; two rows carry the number 390): 288 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 482 rows (481 numbers; two rows carry the number 390): 289 in force, 146 revised, 14 turned back, 32 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1485,6 +1485,7 @@ Of the register's 481 rows (480 numbers; two rows carry the number 390): 288 in 
 | 478 | 12-08 | behaviour | in force | A body on its back lets a palm go from above its chest down onto its trunk first (behaviour.palm_lower_lying), on under the delegation; for his look |
 | 479 | 12-08 | fall | in force | No fall's sign from a step about to land (fall.sign_step_support_s 0.05), on under the delegation; for his look |
 | 480 | 12-08 | R4 | in force | A throw's early release of the pull walk: its drop and step built at 0, not offered (a slow throw fells the body) |
+| 481 | 12-08 | R4 | in force | The lead yields to the hand the body has walked past (balance.pull_walk_held_yield 1), on under the delegation; for his look |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

@@ -3192,6 +3192,8 @@ private:
 		bool bHeldStop = false;
 		/** Decision 480: when this walk began from a body that stood (not led on from another walk or its stop), s; -1: it did not. */
 		double BegunFromStandS = -1.0;
+		/** Decision 481: the turned walk's stop is past the hand that holds on and sets its foot in the air down. */
+		bool bPastHeld = false;
 	};
 	FPullWalk PullWalk;
 	/** Decision 436: the lead dropped now is a turned walk's whose state is already cleared (ReleaseClipPose's fade). */

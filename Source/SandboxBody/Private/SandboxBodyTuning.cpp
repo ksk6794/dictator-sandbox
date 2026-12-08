@@ -670,6 +670,7 @@ namespace
 		Visitor(FString(TEXT("balance.pull_walk_level_deg")), Tuning.Balance.PullWalkLevelDeg);
 		Visitor(FString(TEXT("balance.pull_walk_hit_ends")), Tuning.Balance.PullWalkHitEnds);
 		Visitor(FString(TEXT("balance.pull_walk_early_release_s")), Tuning.Balance.PullWalkEarlyReleaseS);
+		Visitor(FString(TEXT("balance.pull_walk_held_yield")), Tuning.Balance.PullWalkHeldYield);
 		Visitor(FString(TEXT("balance.pull_walk_stop_mps")), Tuning.Balance.PullWalkStopMps);
 		Visitor(FString(TEXT("balance.pull_walk_stop_n")), Tuning.Balance.PullWalkStopN);
 		Visitor(FString(TEXT("balance.pull_walk_stop_s")), Tuning.Balance.PullWalkStopS);
@@ -2293,6 +2294,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.PullWalkLevelDeg, 90.0, TEXT("balance"), TEXT("pull_walk_level_deg"), OutError) ||
 		!CheckRange(Balance.PullWalkHitEnds, 1.0, TEXT("balance"), TEXT("pull_walk_hit_ends"), OutError) ||
 		!CheckRange(Balance.PullWalkEarlyReleaseS, 5.0, TEXT("balance"), TEXT("pull_walk_early_release_s"), OutError) ||
+		!CheckRange(Balance.PullWalkHeldYield, 1.0, TEXT("balance"), TEXT("pull_walk_held_yield"), OutError) ||
 		!CheckRange(Balance.PullWalkStopMps, 10.0, TEXT("balance"), TEXT("pull_walk_stop_mps"), OutError) ||
 		!CheckRange(Balance.PullWalkStopN, 2000.0, TEXT("balance"), TEXT("pull_walk_stop_n"), OutError) ||
 		!CheckRange(Balance.PullWalkStopS, 5.0, TEXT("balance"), TEXT("pull_walk_stop_s"), OutError) ||

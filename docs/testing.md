@@ -18702,6 +18702,17 @@ What it asks for is a rule, not a value: during a held stop's finish the lead's 
 back (the authority's rule for a hold, which a pull walk's own lead does not apply to the hand that drives it), so that the body
 is stopped by the arm and not pushed past it. Left for the owner as R4's next piece.
 
+Built the same night as decision 481 (02:58 to 03:20), `balance.pull_walk_held_yield`: in that finish no carried body but the
+foot in the air, its calf and its toes is led further along the walk's way than it is (`UpdateCarry`, before `SetTarget`; only after
+the pelvis has passed the hand, `FPullWalk::bPastHeld`). Held back above the legs alone (`Saved/Sweeps/heldyield`) the standing leg
+was led on and `grab_pull_standing` stepped 15 times; every body but the swinging foot's (`heldyield2`) put every step within 3 cm
+of its target, but on the first step's held stop, behind the hand, it felled `pull_walk_turn_tug` (581 N*m); limited to the finish
+past the hand (`heldyield3`) nothing else moves. On: the suite 383 of 383, 381 with `sign_479b`'s hashes, `grab_pull_standing` 7
+steps for 10, 126 N*m for 225, drift 140 cm for 208, and `pull_walk_turn_hold` 8 for 10, 112 N*m for 275, drift 388 cm; baseline
+`held_481`; the grab's 93 pulls the same table with the value at 1 (`Saved/Matrix/grab_pulls_hy1`, one run of 101 moved, 100 N*m for
+102); the scorecard `-Quick` 23 within, 11 outside, no row's verdict moved; 77 unit tests. A fresh reader of the code found no defect
+(a dead clause taken out, the toes added). Films `Saved/Films/heldyield_pair` and `heldyield_hold`, today over the change.
+
 ## A seventh fresh reader of films: commands, fear and covers (8 December 2026, 02:35 to 03:00, under decision 476)
 
 Twelve films of the body's own behaviours (`Saved/Films/rev7_*`, pictures 0.15 s apart, a camera that follows the body): the commands

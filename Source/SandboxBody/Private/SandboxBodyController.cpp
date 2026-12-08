@@ -8432,6 +8432,26 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 						Goal = FTransform((FQuat::Slerp(FQuat::Identity, Off->GetRotation(), Left) * Goal.GetRotation()).GetNormalized(), Goal.GetLocation() + Off->GetLocation() * Left);
 					}
 				}
+				// Decision 481 (balance.pull_walk_held_yield): while a turned walk's stop past a hand that holds on sets its foot down, no body
+				// but that foot, its calf and its toes is led further along the walk's way than it is. (Led on, the stop's carry pushed the body
+				// past the hand with 1000 to 2300 N for 0.54 s while the hand pulled back with up to 1070 N, and the body, let go, reeled back
+				// off it. Held back above the legs alone, the standing leg was led on and the body stepped more.)
+				if (Tuning.Balance.PullWalkHeldYield > 0.5 && PullWalk.bActive && PullWalk.bPastHeld &&
+					ClipLead.FinishSide != INDEX_NONE && !PullWalk.Dir.IsNearlyZero())
+				{
+					const FName At = Carry.BoneAt(Index);
+					const FBodyInstance* Now = Mesh->GetBodyInstance(At);
+					if (Now && Now->IsValidBodyInstance() && At != FootBoneName[ClipLead.FinishSide] && At != CalfBoneName[ClipLead.FinishSide] &&
+						(ToeBoneName[ClipLead.FinishSide].IsNone() || At != ToeBoneName[ClipLead.FinishSide]))
+					{
+						const FVector Way(PullWalk.Dir.GetSafeNormal(), 0.0);
+						const double AheadCm = FVector::DotProduct(Goal.GetLocation() - Now->GetUnrealWorldTransform().GetLocation(), Way);
+						if (AheadCm > 0.0)
+						{
+							Goal.AddToTranslation(-Way * AheadCm);
+						}
+					}
+				}
 				Carry.SetTarget(Index, Goal, DeltaTime);
 			}
 		}
@@ -10376,6 +10396,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 					ClipLead.FinishUntilS = ElapsedS + Tuning.Balance.ClipLeadFinishMaxS;
 					ClipLead.bFinishToStop = false;
 					PullWalk.StopStandsS = TNumericLimits<double>::Max();
+					PullWalk.bPastHeld = true;
 					return;
 				}
 			}
