@@ -340,7 +340,7 @@ floor, the character and the hands, and can be taken hold of by a hand with the 
 `last_grabbed` then reads `Prop_<name>`). `props` in `metrics.json` has, for each: `mass_kg`,
 `start_location_cm`, `final_location_cm`, `final_tilt_deg` (0 upright, 90 on its side), `travel_cm` (the
 furthest it was from where it started), `max_speed_mps`, and at the last letting go by a hand `release_s`,
-`speed_at_release_mps` and `hand_speed_at_release_mps` (the hands' mean the frame before; -1 if no hand let it go). Expectations: `min_prop_travel_cm` (of the prop
+`speed_at_release_mps` and `hand_speed_at_release_mps` (the hands' mean the frame before; -1 if no hand let it go), `spin_at_release_rad_s`, `velocity_at_release_mps` and `com_at_release_cm` (its middle of mass then); a held thing's blow by its boxes or its capsules (a bat's), `met_s`, `met_bone` and `met_speed_mps`; once let go, what it met first (decision 496): of the body `thrown_met_s`, `thrown_met_bone`, `thrown_met_speed_mps` (its point's speed against the bone's), `thrown_impulse_ns` (summed over 0.15 s) and `thrown_struck_speed_change_mps` (the struck bone's largest change of speed), and of anything else (the floor, the furniture, -1 and empty when nothing) `world_first_s`, `world_first_what`, `world_first_speed_mps` and `world_touches` (touches 2 frames or more apart). The throws are `prop_throw_*`, made by `Tools/python/throw_scenarios.py`. Expectations: `min_prop_travel_cm` (of the prop
 that went least far), `max_prop_travel_cm` and `max_prop_speed_mps` (of the one that went furthest and
 fastest: nothing was launched), and `min_felt_impulse_ns`: the body felt at least that much from the
 simulated bodies that touched it, hands and things alike (`control.contact_impulse_ns`), which is how a

@@ -1,0 +1,290 @@
+{
+  "name": "prop_throw_box_light_chest",
+  "comment": "A light box (0.5 kg, 20 cm) thrown at 5 m/s into the chest: it barely moves the body (item 4 of the owner's list of 8 December 2026). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
+  "duration_s": 10.99,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "props": [
+    {
+      "name": "box",
+      "size_cm": [
+        20,
+        20,
+        20
+      ],
+      "mass_kg": 0.5,
+      "location_cm": [
+        150,
+        60,
+        10
+      ]
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      420,
+      120,
+      150
+    ],
+    "look_at_cm": [
+      0,
+      60,
+      90
+    ]
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            150,
+            60,
+            100
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.6,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            150,
+            60,
+            120
+          ]
+        },
+        {
+          "t": 3.0,
+          "location_cm": [
+            20.07,
+            196.95,
+            113.58
+          ]
+        },
+        {
+          "t": 3.4,
+          "location_cm": [
+            20.07,
+            196.95,
+            113.58
+          ]
+        },
+        {
+          "t": 3.4222,
+          "location_cm": [
+            20.01,
+            196.37,
+            113.78
+          ]
+        },
+        {
+          "t": 3.4444,
+          "location_cm": [
+            19.82,
+            194.63,
+            114.39
+          ]
+        },
+        {
+          "t": 3.4667,
+          "location_cm": [
+            19.51,
+            191.74,
+            115.4
+          ]
+        },
+        {
+          "t": 3.4889,
+          "location_cm": [
+            19.07,
+            187.68,
+            116.82
+          ]
+        },
+        {
+          "t": 3.5111,
+          "location_cm": [
+            18.51,
+            182.46,
+            118.65
+          ]
+        },
+        {
+          "t": 3.5333,
+          "location_cm": [
+            17.82,
+            176.08,
+            120.88
+          ]
+        },
+        {
+          "t": 3.5556,
+          "location_cm": [
+            17.0,
+            168.55,
+            123.51
+          ]
+        },
+        {
+          "t": 3.5778,
+          "location_cm": [
+            16.06,
+            159.85,
+            126.55
+          ]
+        },
+        {
+          "t": 3.6,
+          "location_cm": [
+            15.0,
+            150.0,
+            130.0
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.6111,
+          "location_cm": [
+            14.44,
+            144.78,
+            131.82
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6244,
+          "location_cm": [
+            14.15,
+            142.06,
+            137.29
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6378,
+          "location_cm": [
+            13.91,
+            139.84,
+            141.76
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6511,
+          "location_cm": [
+            13.72,
+            138.11,
+            145.24
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6644,
+          "location_cm": [
+            13.59,
+            136.88,
+            147.72
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6778,
+          "location_cm": [
+            13.51,
+            136.13,
+            149.21
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6911,
+          "location_cm": [
+            13.48,
+            135.89,
+            149.71
+          ],
+          "grip": 0
+        },
+        {
+          "t": 4.4911,
+          "location_cm": [
+            14.92,
+            149.23,
+            179.71
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grabs": 1,
+    "effector_grab_slips": 0,
+    "effector_grab_overloads": 0,
+    "fell": false,
+    "end_state": "standing",
+    "min_felt_impulse_ns": 1.5,
+    "max_prop_speed_mps": 7
+  }
+}

@@ -19273,3 +19273,50 @@ at 95 to 152 cm and 10 or 12 m/s felt 19.5 to 33.4 N*s and none fell, and its st
 handle 1.25 cm thick is another than the square stick's 2 cm), so the bat's are not re-aimed. 387 of 387, C25's largest 385.9 N*m as
 before, the grab demo and the record and replay as before. Sheets: the scratch sheets sent to the owner (`sheet495_palm`, `_thumb2`,
 `_out`), the film tags `bg_out50_*`. Baseline `grip495`. Kept by his «Да, оставить (Рекомендую)».
+
+## Throws: decision 496 (8 December 2026, 16:30 to 17:30)
+
+The owner's fourth item of his list of the day: the world and the body answer by the thing's mass and the throw's force, a light
+throw barely pushes the body, a heavy and fast one knocks it down, a thrown bat strikes the body, the furniture and the floor. Of the
+plan he took physics alone («Начинай»): nothing added to a throw; the thing keeps what the hand gave it when the grip opens and the
+grab's joint lets go, and its mass shows through the hand's caps (the spring's 300 N, the grab's 450 N, the hand's 1.5 kg).
+
+**What the runner measures.** A held thing's blow (decision 474, `met_*`) was probed only along a box's longest axis, so the bat's
+blows were never measured: its capsules are probed too, a point every 4 cm along each (`prop_bat_blow_torso` now meets `spine_04`
+at 7.88 m/s). A thrown thing was not measured at all: every prop's hits are heard (`OnComponentHit`, the hands left out) and, from
+its release on, the first of the body (`thrown_met_*`, its impulse summed over 0.15 s, the struck bone's largest change of speed) and
+of the rest (`world_*`), with its velocity, spin and middle of mass at release. Against `throw_before` 23 of 23 `prop_*` kept their
+hashes: measuring changes nothing.
+
+**The tunnel check.** The open hand that let go of the bat's handle, held round it, came out of it, and the line from the hand's last
+middle to its new one, which begins inside the handle, read as a passage through it. A line that begins inside a shape
+(`bStartPenetrating`) is no passage: whether a hand is inside something is the depth's to say, which the check also reads.
+
+**The hand's path.** `Tools/python/throw_scenarios.py` makes each throw: the thing taken from the floor and carried for 1.2 s, the hand
+brought evenly to the throw's speed along the lower ballistic line from the release to the target, the grip opened over one frame,
+then a follow-through that rises and leaves the thing's line (two hands part; the bat's hand brakes to 0.6 of its speed over 0.04 s
+first and leaves away from the bat's side: going on along the line, the open plate overtook the trailing bat and went through its
+knob). The aim corrected from each run's measured release (`aim_fix_cm`), within 5 cm of the target but the bat at the head's height.
+Tried and left: a throw round the shoulder with the hand turned with the arm gave the bat 6.4 m/s for a hand of 6.7 and a spin of 1.8
+rad/s: the hand's wrist turns a held thing with at most 20 N*m (`effectors.hand` angular cap), so the bat trails the fist and leaves at
+0.7 of the hand's speed in every throw.
+
+**Ten throws** (`Saved\Films\t4_throws\throws.mp4`, each in real time and at a quarter, and `sheet.jpg`):
+
+| Scenario | Thing | Leaves at | Met | Felt | The body |
+| --- | --- | --- | --- | --- | --- |
+| `prop_throw_box_light_chest` | box 0.5 kg | 4.9 m/s | `spine_04` | 2.6 N*s | nothing |
+| `prop_throw_bat_slow_chest` | bat 0.9 kg | 3.9 m/s | `spine_04` | 1.7 N*s | nothing |
+| `prop_throw_bat_fast_chest` | bat | 8.1 m/s | `lowerarm_l` | 2.9 N*s | nothing |
+| `prop_throw_bat_fast_high` | bat | 8.1 m/s | `clavicle_l` | 1.1 N*s | nothing (lower it met the upper arm, higher it passed over the head) |
+| `prop_throw_bat_floor` | bat | 5.4 m/s | the floor | | 4 touches |
+| `prop_throw_bat_table` | bat, `GetUpRoom` | 4.7 m/s | the table | | 4 touches |
+| `prop_throw_heavy_slow_chest` | box 10 kg, two hands | 2.8 m/s | `spine_02` | 10.1 N*s | a flinch |
+| `prop_throw_heavy_fast_chest` | box 10 kg | 4.3 m/s | `pelvis` | 24.6 N*s | two flinches |
+| `prop_throw_heavier_fast_chest` | box 20 kg | 4.2 m/s | `spine_04` | 55.2 N*s | a stagger, 3 steps, stands |
+| `prop_throw_heavy_floor` | box 10 kg | 2.1 m/s | the floor | | 1 touch, hardly a bounce |
+
+None fells the body: two hands cannot throw 20 kg faster than about 4 m/s under their caps, and the body takes 55 N*s in the chest
+with three steps. Shown to the owner with that and the wrist's limit, and two other options (a stronger wrist while a thing is held;
+a heavy fast throw that fells); he took the first, «Да, как есть (Рекомендую)». 397 of 397, the 387 of `throw_before` with their hashes, 10 new.
+Baseline `throw496`.

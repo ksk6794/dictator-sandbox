@@ -66,6 +66,10 @@ protected:
 private:
 	enum class EPhase : uint8 { Idle, Running, Finishing };
 
+	/** A scenario's thing's own contact events (read only: what a thrown thing strikes, FPropTrack). */
+	UFUNCTION()
+	void OnPropHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
 	/** A foot the body's target pose is asked to put at a point ("foot_target"), and where. */
 	struct FFootTarget
 	{
@@ -269,6 +273,43 @@ private:
 		FVector LastVelocity = FVector::ZeroVector;
 		FVector LastAngular = FVector::ZeroVector;
 		FVector LastCom = FVector::ZeroVector;
+		/** Read only (item 4 of the owner's list of 8 December: throws): its turning speed at the last letting go, rad/s (-1 never). */
+		double ReleaseSpinRadS = -1.0;
+		/** Its velocity (cm/s) and centre of mass at the last letting go: where a throw went from, and how. */
+		FVector ReleaseVelocityCmS = FVector::ZeroVector;
+		FVector ReleaseComCm = FVector::ZeroVector;
+		/**
+		 * Read only: a thrown thing (no hand holds it, one has let it go) that meets the body. Its first contact with the character after
+		 * the last letting go: when, the body, the speed of the thing's point of contact against that body's as the step began (cm/s),
+		 * the impulse the body took from the thing over PropStruckWindowS from then (N*s), and the largest change of that body's speed
+		 * over the same time (cm/s); -1 and none never.
+		 */
+		double ThrownMetS = -1.0;
+		FName ThrownMetBone;
+		double ThrownMetSpeedCmS = -1.0;
+		double ThrownImpulseNs = -1.0;
+		double ThrownStruckChangeCmS = -1.0;
+		FVector ThrownStruckBefore = FVector::ZeroVector;
+		/**
+		 * Read only: what else a thrown thing strikes, the floor, the room's furniture, another thing (not a hand, not the character),
+		 * from the first letting go on: when it first did, what it was, its speed the frame before (cm/s); and how many touches there were, a touch being contact after at least
+		 * PropTouchGapS without any (a bounce is a touch).
+		 */
+		double WorldFirstS = -1.0;
+		FString WorldFirstWhat;
+		double WorldFirstSpeedCmS = -1.0;
+		int32 WorldTouches = 0;
+		double WorldLastContactS = -1.0;
+		/** The contacts of the step just ended, from the thing's own contact events (OnPropHit), taken in by SampleFrame. */
+		struct FPendingHit
+		{
+			bool bCharacter = false;
+			FName Bone;
+			FVector PointCm = FVector::ZeroVector;
+			double ImpulseNs = 0.0;
+			FString What;
+		};
+		TArray<FPendingHit> PendingHits;
 	};
 	TArray<FPropTrack> PropTracks;
 	/** Each body's velocity the frame before, for the held thing's blow (read only). */
