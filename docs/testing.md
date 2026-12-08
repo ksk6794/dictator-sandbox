@@ -18508,7 +18508,19 @@ world point hardly moves. In the swing the leg is solved in the component as the
 landing on in the frame the controller stored a tick before (`Foot.LastFrame`, the component as the controller read it), and the body
 moves 3 to 3.5 cm in a tick there. The cause is that one frame is the component at evaluation and the other the controller's a tick
 before; a frame blended from the controller's live component (the trial above) is still the controller's, which is why it did not
-help. The repair: the landed leg's frame blended in the animation instance from the component as it evaluates.
+help. The repair tried: the landed leg's frame blended in the animation instance from the component as it evaluates.
+
+Built and measured (05:45 to 05:55), then taken out again: a switch `balance.land_live_frame` gave the limb target a share of the
+component at evaluation (`FSandboxLimbTarget`, blended with its frame in the two-bone solve), 1 at a landing from a swing and eased
+out. At 0 the whole suite kept `prone_482`'s hashes, 383 of 383. At 1, eased over the landing's whole `balance.anchor_follow_s`, the
+landing's jump went (`palm_belly_holds` 278 to 143 N*m, `strike_punch_forearm` 250 to 158, `legs_kick_ankle_back_gathers` 282 to
+185) but the planted leg followed the body for half a second and three scenarios stepped otherwise (`life_regroup_soon` no regroup,
+`legs_phase_step_hit` the feet 3.9 cm from their places, `legs_two_chest_stands` four steps); eased over 0.1 s, the whole suite with
+`getup.start_from_target` (`Saved/Suites/landlive_ft`) failed four (`legs_kick_ankle_back_gathers`, `legs_kick_shin_gathers`,
+`legs_phase_step_hit`, `legs_wall_side_stands`) and its jumps were no better than with `start_from_target` alone: 34 scenarios over
+200 N*m both, over 300 6 for 2, the largest 409 for 386. The landing's jump goes, but the standing scenarios are on edges a few
+centimetres of the legs' targets tip, and other jumps take its place. Not kept: a part of its own, with the steps' outcomes looked at
+in films, not a switch to add tonight.
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
