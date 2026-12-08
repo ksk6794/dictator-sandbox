@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 490; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 491; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -270,6 +270,7 @@ before it.
 - The neck's hold of the head while the trunk turns in the staged roll is not built: closed with no code; the upturned table that rests on the head and neck is judged as a thing that comes at the body. By: `reactions.hit_by_speed` 1; `room_movable_fall_gets_up`. Decisions: 205.
 
 - A clip begun after a roll crosses from the pose the muscles were asked for at the roll's end, not from the body's own pose (the trunk's command no longer jumps at every roll's end). By: `getup.start_from_target` 1. Decisions: 485.
+- A turn onto the front that ends propped on the hand that came over rises from the prop: its clip is chosen from a later part, not from the clip's first frame, flat on the front. By: `getup.turn_prop_from_s` 0.5. Decisions: 491.
 
 ### 5. R4: steps and walks led by recorded motion
 
@@ -1007,7 +1008,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 491 rows (490 numbers; two rows carry the number 390): 294 in force, 146 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 492 rows (491 numbers; two rows carry the number 390): 295 in force, 146 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1502,6 +1503,7 @@ Of the register's 491 rows (490 numbers; two rows carry the number 390): 294 in 
 | 488 | 12-08 | lying | one-off | The face on the floor for 3 s after a fall on the front kept (life.prone_turn_after_s, decision 455) |
 | 489 | 12-08 | behaviour | one-off | A slap's threshold for the face's hold stays 10 N*s |
 | 490 | 12-08 | R4 | one-off | Steps across each other after a hard shove left to R4 |
+| 491 | 12-08 | get-up | in force | A turn onto the front that ends propped on its hand rises from the prop (getup.turn_prop_from_s 0.5); 5 phase-timed scenarios 1.8 s sooner |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

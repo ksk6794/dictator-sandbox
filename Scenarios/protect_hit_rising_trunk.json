@@ -1,6 +1,6 @@
 {
     "name":  "protect_hit_rising_trunk",
-    "comment":  "Decision 471 (7 December 2026, getup.lag_pace): its events 0.15 s later than before, so that they meet the rising body in the phase they met it in before (after its roll the clip now waits for a body that lags it, and the rise comes later). Decision 486 (8 December 2026, life.supine_arms): mirrored across the body's length, its phase-timed events 1.6 s later, so that its hands meet the get-up in the phase they met it in before (with the arms let down on the back the get-up begins over the other side, a symmetric body's side being a matter of chance, and its turn onto the front can end later).",
+    "comment":  "Decision 471 (7 December 2026, getup.lag_pace): its events 0.15 s later than before, so that they meet the rising body in the phase they met it in before (after its roll the clip now waits for a body that lags it, and the rise comes later). Decision 486 (8 December 2026, life.supine_arms): mirrored across the body's length, its phase-timed events 1.6 s later, so that its hands meet the get-up in the phase they met it in before (with the arms let down on the back the get-up begins over the other side, a symmetric body's side being a matter of chance, and its turn onto the front can end later). Decision 491 (8 December 2026, getup.turn_prop_from_s): its phase-timed events 1.8 s sooner, so that its hands meet the get-up in the phase they met it in before (a turn onto the front that ends propped on its hand now rises from the prop, about 1.8 s sooner, instead of being laid flat by its clip's first frame).",
     "duration_s":  24,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -23,7 +23,7 @@
              },
     "events":  [
         {
-            "t":  7.65,
+            "t":  5.85,
             "type":  "impulse",
             "body":  "spine_04",
             "impulse_ns":  50,

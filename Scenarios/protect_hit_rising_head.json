@@ -1,6 +1,6 @@
 {
     "name":  "protect_hit_rising_head",
-    "comment":  "Decision 471 (7 December 2026, getup.lag_pace): its events 0.15 s later than before, so that they meet the rising body in the phase they met it in before (after its roll the clip now waits for a body that lags it, and the rise comes later).",
+    "comment":  "Decision 471 (7 December 2026, getup.lag_pace): its events 0.15 s later than before, so that they meet the rising body in the phase they met it in before (after its roll the clip now waits for a body that lags it, and the rise comes later). Decision 491 (8 December 2026, getup.turn_prop_from_s): its phase-timed events 1.8 s sooner, so that its hands meet the get-up in the phase they met it in before (a turn onto the front that ends propped on its hand now rises from the prop, about 1.8 s sooner, instead of being laid flat by its clip's first frame).",
     "duration_s":  24,
     "body":  {
                  "mesh":  "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -22,18 +22,18 @@
                  "laid_deg":  0
              },
     "events":  [
-                   {
-                       "t":  6.25,
-                       "type":  "impulse",
-                       "body":  "head",
-                       "impulse_ns":  15,
-                       "direction":  [
-                                         1,
-                                         0,
-                                         0
-                                     ]
-                   }
-               ],
+        {
+            "t":  4.45,
+            "type":  "impulse",
+            "body":  "head",
+            "impulse_ns":  15,
+            "direction":  [
+                1,
+                0,
+                0
+            ]
+        }
+    ],
     "expect":  {
                    "tuning_changes":  0,
                    "max_joint_stretch_cm":  2,

@@ -19093,3 +19093,38 @@ C34 (one forearm within 10 cm 0.83 s after the hit at most, for 0.53; within 0.6
 gives 0.77 to 0.99 s (`Saved\Sweeps\sup486var2`). Films for the owner: `Saved\Films\b486_kd315` (the knockdown at 315 degrees, the near
 forearm on the floor at 5.1 s for 6.1) and `Saved\Films\b486_laidback` (`getup_laid_back_left`, at 1.2 s for later than 2.4), `pair.mp4` and
 `compare.jpg` in each. Baseline `sup_486`.
+
+## The rise from the prop: decision 491 (8 December 2026, 12:10 to 12:50)
+
+The first of the two things decision 486's work found and left: a turn onto the front from flat on the back rolled back from 65 to 40
+degrees and its clip began from the first frame, 1.6 s later.
+
+**Not the wait.** `getup.roll_still_s` 0.5, 1.0, 1.5 and 2.0 on the body laid on its back (`Saved\Recon\w8\sup486\side`, the scenario, its
+mirror and a copy; `Saved\Sweeps\turn1`) gave the same runs: the roll-back is not a body that waits too long. The log: stage 1 over at 3.77 s
+(46 degrees), the right palm laid at 4.31 s, stage 2 over at 4.81 s propped on it, 65 degrees and the front down; the clip at 5.31 s from its
+time 0, `M_ragdoll_getup_stand_F|mirror`. A film of 5.0 to 8.5 s: the body up on its arm at 5.3 s is drawn down flat by 5.9 s, lies there to
+7.1 s and rises. The clip's own pictures (`Tools\clip-film.ps1 -Clip M_ragdoll_getup_stand_F`) start flat on the front; the 40 degrees is the
+clip's first frame laid over a body that stood on its arm. The mirror, which turned to 70 degrees, was matched at 0.8 s and stood at 8.28 s.
+
+**From a later part of the clip.** `getup.turn_prop_from_s`: the matcher's samples of a body that a turn left propped (`bPropped` of the
+turn's stage 2) begin at this time of each clip, as a body over a surface's do (decision 202); none that late in the window, every key as
+before. On the three laid bodies (`Saved\Sweeps\turn2`): 0.3, 0.5 and 0.8 all gave the clip at 0.87 s and standing at 8.0 s for 9.8; 1.0 gave
+1.0 s and 7.73. 0.5 is taken: the matcher still chooses. At 0 the suite had every hash of `sup_486`.
+
+**The suite.** 385 of 385 once five phase-timed scenarios were rewritten; 46 moved, each one whose clip now begins at 0.80 to 0.87 s. The
+first run at 0.5 failed four: `command_give_hand_risen_refused` (the command came after the body stood), `getup_drag_wrists_crouch` and
+`getup_drag_wrists_rise` (the hands came after the crouch; the rise's run also jumped 521 N*m on `thigh_l`) and `protect_hit_rising_trunk`
+(the head down at 2.07 m/s for 2); the scorecard's C47 read `protect_hit_rising_head`'s head at 0.29 of the standing body's travel. Each was
+run with its events 0.4 to 2.0 s sooner, mirrored or not, against itself at 0 (`Saved\Sweeps\r491ref`, `r491var` to `r491var4`), and chosen by
+the centre of mass's height and slope at its events: 1.8 s sooner for all five (heights 74 for 74, 45 for 44, 30 for 32, 28 for 30 cm),
+`getup_drag_wrists_crouch` mirrored as well (unmirrored its hands found no wrist). Six scenarios end their get-up with one step about 1 s after
+standing (`command_stop`, `life_cover_peek`, `protect_near_lying`, `tune_live_stay_down`, alike, and `protect_phase_cover_hold` and `_push`):
+in `command_stop` a step of the right foot at 20.81 s, standing again at 21.6 s.
+
+**The rest.** The stand on three seeds 149 of 150, 143 at the first attempt, the median from the first attempt to standing 5.61 s as before,
+the 90th percentile 6.59, 7.36 and 6.42 s for 8.28, 7.78 and 7.79; the knockdowns 8 of 8, the slowest to rest 2.41 s; 77 unit tests; the quick
+scorecard 23 within and 11 outside for 22 and 12: C34 within again (0.19 to 0.58 s), C47 within (the head getting up 1.33 to 1.54), C43 out by
+the head's cover alone, its elbows 45.26 cm apart for 45, as at 0 (`protect_hit_lying_head`); C25's largest 385.9 N*m in `life_regroup_soon`.
+Films for the owner: `Saved\Films\b491_laidback` (`getup_laid_back`: flat on the front 5.9 to 7.4 s and standing at 9.9 before, rising from
+the prop at 5.9 s and standing at 7.9 after) and `Saved\Films\b491_stop` (`command_stop`, the get-up at 17 s), `pair.mp4` and `compare.jpg` in
+each. Baseline `turnprop_491`.

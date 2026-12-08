@@ -4055,6 +4055,7 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		}
 		bDone = bDown || bPropped || (GetUpRun.TurnStage == 3 && bRead && bFacingDown) || (GetUpRun.TurnStage == 4 && bRead && bFacingDown);
 		GetUpRun.bTurnedOver = bRead && bFacingDown;
+		GetUpRun.bTurnPropped = bPropped && GetUpRun.bTurnedOver;
 	}
 	else
 	{
@@ -5227,6 +5228,18 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 			Settings.PenaltyCm = Tuning.GetUp.MatchGivenUpCm;
 			Settings.LateCmPerS = Tuning.GetUp.MatchLateCmPerS;
 			MotionLibrary.Samples(StartSpace.GetRotation(), Tuning.GetUp.MatchWindowS, Samples);
+		}
+	}
+	// Decision 491 (getup.turn_prop_from_s): a body a turn has left propped on its hand rises from the prop, not from a clip's first frame.
+	if (!bChoosingOverSurface && GetUpRun.bTurnPropped && Tuning.GetUp.TurnPropFromS > 0.0)
+	{
+		const double FromS = Tuning.GetUp.TurnPropFromS;
+		TArray<FSandboxMatchSample> Later = Samples;
+		Later.RemoveAll([FromS](const FSandboxMatchSample& Sample) { return Sample.TimeS < FromS - KINDA_SMALL_NUMBER; });
+		// (No clip that long within the window: every key, rather than no get-up at all.)
+		if (Later.Num() > 0)
+		{
+			Samples = MoveTemp(Later);
 		}
 	}
 	TArray<FSandboxMatch> Best;

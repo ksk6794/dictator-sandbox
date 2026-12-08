@@ -925,6 +925,7 @@
     "turn_over_s": 1.0,
     "turn_settle_s": 1.2,
     "turn_free_s": 0,
+    "turn_prop_from_s": 0.5,
     "roll_still_s": 0.5,
     "roll_still_dps": 60,
     "roll_still_propped": 1,

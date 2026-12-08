@@ -2921,6 +2921,12 @@ struct FSandboxGetUpTuning
 	 */
 	double TurnFreeS = 0.0;
 	/**
+	 * Decision 491 (8 December 2026): a turn onto the front that ends propped on the hand that came over is matched against its clips
+	 * from this time of each on, as a body over a surface is (decision 202): from a clip's first frame, flat on the front, the body up
+	 * on its arm was drawn down flat, lay there about a second and rose again. 0: every key of the window, as before. s.
+	 */
+	double TurnPropFromS = 0.0;
+	/**
 	 * C49 (decision 459): a roll that is over waits, up to roll_still_s, for the trunk (the pelvis and the chest) to turn slower than
 	 * roll_still_dps before its clip is chosen and laid. Begun while the body still turned, the clip was laid where the body was and the
 	 * body went on turning, up to 50 degrees past it, and was brought back, the hands at 3 to 7 m/s. 0: no wait, as before. s, deg/s.

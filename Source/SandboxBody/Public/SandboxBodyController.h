@@ -1666,6 +1666,8 @@ private:
 		/** Decision 389: the hand laid in this turn was let go because its place was one no longer; none is laid again. */
 		bool bTurnPalmLost = false;
 		bool bTurnedOver = false;
+		/** Decision 491: the turn ended propped on the hand that came over (getup.turn_prop_from_s). */
+		bool bTurnPropped = false;
 		/** C49 (getup.roll_still_s): when the roll was over and began to wait for the trunk to be still (-1: not yet). */
 		double RollStillFromS = -1.0;
 		/** The last tick the wait was reached. */

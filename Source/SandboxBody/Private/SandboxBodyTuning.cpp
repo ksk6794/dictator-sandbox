@@ -991,6 +991,7 @@ namespace
 		Visitor(FString(TEXT("getup.turn_over_s")), Tuning.GetUp.TurnOverS);
 		Visitor(FString(TEXT("getup.turn_settle_s")), Tuning.GetUp.TurnSettleS);
 		Visitor(FString(TEXT("getup.turn_free_s")), Tuning.GetUp.TurnFreeS);
+		Visitor(FString(TEXT("getup.turn_prop_from_s")), Tuning.GetUp.TurnPropFromS);
 		Visitor(FString(TEXT("getup.roll_still_s")), Tuning.GetUp.RollStillS);
 		Visitor(FString(TEXT("getup.roll_still_dps")), Tuning.GetUp.RollStillDps);
 		Visitor(FString(TEXT("getup.roll_still_propped")), Tuning.GetUp.RollStillPropped);
@@ -1987,6 +1988,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.TurnOverS, 10.0, TEXT("getup"), TEXT("turn_over_s"), OutError) ||
 		!CheckRange(GetUp.TurnSettleS, 10.0, TEXT("getup"), TEXT("turn_settle_s"), OutError) ||
 		!CheckRange(GetUp.TurnFreeS, 5.0, TEXT("getup"), TEXT("turn_free_s"), OutError) ||
+		!CheckRange(GetUp.TurnPropFromS, 5.0, TEXT("getup"), TEXT("turn_prop_from_s"), OutError) ||
 		!CheckRange(GetUp.RollStillS, 5.0, TEXT("getup"), TEXT("roll_still_s"), OutError) ||
 		!CheckRange(GetUp.RollStillDps, 720.0, TEXT("getup"), TEXT("roll_still_dps"), OutError) ||
 		!CheckRange(GetUp.RollStillPropped, 1.0, TEXT("getup"), TEXT("roll_still_propped"), OutError) ||
