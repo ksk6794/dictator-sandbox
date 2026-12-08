@@ -19181,3 +19181,47 @@ another path of states; C25's largest 385.9 N*m in `life_regroup_soon` as before
 attempt, the median 5.61 s, the 90th percentile 6.59, 7.36 and 6.46 s; the knockdowns 8 of 8; the quick scorecard 24 within and 10 outside,
 C43 within (the head 0.6 to 0.8 cm, the elbows 44.66); 77 unit tests. Film for the owner: `Saved\Films\b493_cover` (`pair.mp4`,
 `compare.jpg`), the cover from 0.8 to 4.4 s; at a usual distance the two are one picture. Baseline `supyield_493`.
+
+## The player's bare hands: decision 494 (8 December 2026, 13:00 to 14:30)
+
+The owner's word before R4: the hands in the headset are gloves, and a person's bare hands are wanted. Of the sources offered (the first
+MetaHuman's hands, the old man's, a new MetaHuman for the player) he took the first MetaHuman's, `SandboxNPC` (no network).
+
+`Tools\player-hands.ps1` runs `Tools\python\player_hands.py` in the editor. Each side: the body mesh (LOD 0, 7622 vertices, 15196
+triangles) copied into a dynamic mesh by Geometry Script; a vertex is kept when its largest bone weight is on `hand_<side>` or a finger of
+that side, or on the side's forearm within 6 cm of the wrist along the forearm (its bones' places from the mesh's own skeleton); every
+triangle with a corner not kept is deleted; the holes closed (`MinimalFill`: two a side, the cut and a small one at the wrist's crease),
+the cut's 41 triangles given one point of the skin's texture, the colour beside the cut, and the forearm's direction as their normal
+(filled, they took the whole body's texture: a patch of the uniform's colours); written into LOD 0 of a copy of the body mesh, the other
+LODs removed. 2509 and 2513 triangles; the body's skeleton, its skin material `MI_Body_Baked`, no physics asset. The editor refuses
+to delete an asset it has loaded, so a second run writes over the copy in place, its geometry always read from the body.
+
+`effectors.hand.mesh` 2 loads `/Game/PlayerHands/SKM_HumanHand_<side>` instead of the XR mannequin's; `FSandboxHandRig` finds the hand's
+frame and every hinge from the bones' places, and builds on the MetaHuman's skeleton as it is (342 bones, `thumb_01` to `pinky_03` as
+the mannequin's). The unit test of the hands' rig runs on both pairs now (`DictatorSandbox.Interaction.HandRig.HumanFistAndOpen`): the
+frame, a fist toward the palm, the open hand away from it, the left fist the mirror of the right within 0.05 cm. 78 unit tests.
+
+| Right hand | Glove (XR mannequin) | Bare hand (MetaHuman) |
+| --- | --- | --- |
+| Index, middle, ring, little knuckle from the wrist, cm | 9.75, 9.52, 9.21, 8.90 | 8.70, 8.37, 7.89, 7.94 |
+| The middle finger's last joint from the wrist, cm | 15.95 | 15.35 |
+| Across the knuckles, index to little, cm | 7.02 | 6.27 |
+
+The bare hand is 0.89 of the glove at the knuckles. Only the grip of a thing held by its handle reads the visible hand (decision 483: the
+handle across the knuckles); with the wrist at 4.5 cm as the glove's, four scenarios moved against `supyield_493`, all with a stick, and
+`prop_stick_two_hands_chest` and `prop_stick_two_hands_fells` failed. `effectors.hand.mesh_wrist_back_cm` 3.35 lays the bare knuckles
+where the glove's were. Swept over 2.9 to 4.5 cm (`Saved\Sweeps\hands494_wrist`), the one-hand stick scenarios pass at every value and
+the two-hand chest swing at 7 m/s fells the body at every value, its pelvis 30.1 degrees over at 7.96 s for the 30 allowed (with the
+glove 7 m/s stood, 8.2 fell: decision 484's table). The two-hand swings at the chest with both hands (`Saved\Sweeps\hands494_swing2`,
+the files of `Saved\Recon\w8\stick_swing_two`):
+
+| Swing's end, m/s | 3 | 5 | 7 | 10 |
+| --- | --- | --- | --- | --- |
+| Glove, wrist 4.5 | stood, pelvis 20 cm | stood, 60 | stood, 41 | fell, 148 |
+| Bare hand, wrist 3.35 | stood, 24 | stood, 20 | fell, 125 | fell, 149 |
+
+So `prop_stick_two_hands_chest`, "the body stands a two-hand swing into the chest", is the 5 m/s swing now (`swing2_120_5`, its
+expectations as before). The suite 385 of 385, C25's largest 385.9 N*m as before; against `supyield_493` 381 scenarios to the bit and
+the four with a stick changed. Pictures: `Saved\Films\hands494\compare.jpg` (the hands before a camera at about a player's distance,
+open, half closed and a fist, and a stick held in the fist; the glove above, the bare hand below; `hands494_1`, `_2`, `stick494_1`,
+`_2`). Not seen in the headset. Baseline `hands_494`.

@@ -28,6 +28,11 @@ namespace
 	// The visible hands (effectors.hand.mesh): the engine's XR mannequin's, copied by Tools\fetch-stock-content.ps1.
 	const TCHAR* const EffectorHandMeshLeftPath = TEXT("/Game/XRMannequins/Meshes/SKM_MannyXR_left.SKM_MannyXR_left");
 	const TCHAR* const EffectorHandMeshRightPath = TEXT("/Game/XRMannequins/Meshes/SKM_MannyXR_right.SKM_MannyXR_right");
+	// effectors.hand.mesh 2: a person's bare hands, cut from the first MetaHuman's body by Tools\player-hands.ps1 (decision 494).
+	const TCHAR* const EffectorHumanHandLeftPath = TEXT("/Game/PlayerHands/SKM_HumanHand_l.SKM_HumanHand_l");
+	const TCHAR* const EffectorHumanHandRightPath = TEXT("/Game/PlayerHands/SKM_HumanHand_r.SKM_HumanHand_r");
+	// Above it the switch asks for the human hands.
+	constexpr double HumanHandMeshFrom = 1.5;
 
 	// How much of a blow a hand that came at this speed lands: none at FromMps, all of it at FullMps, linear between (all of it
 	// at FromMps and above when FullMps is not above it).
@@ -276,11 +281,14 @@ bool USandboxEffectorComponent::Start(FName InId, const FSandboxEffectorTuning& 
 bool USandboxEffectorComponent::LoadHandRig(USkeletalMesh*& OutMesh, FString& OutError)
 {
 	const bool bLeft = Id == SandboxEffectors::HandLeft;
-	const TCHAR* const Path = bLeft ? EffectorHandMeshLeftPath : EffectorHandMeshRightPath;
+	const bool bHuman = Tuning.Mesh > HumanHandMeshFrom;
+	const TCHAR* const Path = bHuman ? (bLeft ? EffectorHumanHandLeftPath : EffectorHumanHandRightPath)
+		: (bLeft ? EffectorHandMeshLeftPath : EffectorHandMeshRightPath);
 	OutMesh = LoadObject<USkeletalMesh>(nullptr, Path);
 	if (!OutMesh)
 	{
-		OutError = FString::Printf(TEXT("Cannot load the hand mesh '%s' (Tools\\fetch-stock-content.ps1 copies it)"), Path);
+		OutError = FString::Printf(TEXT("Cannot load the hand mesh '%s' (%s makes it)"), Path,
+			bHuman ? TEXT("Tools\\player-hands.ps1") : TEXT("Tools\\fetch-stock-content.ps1"));
 		return false;
 	}
 	const FReferenceSkeleton& Skeleton = OutMesh->GetRefSkeleton();

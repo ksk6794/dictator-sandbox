@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 493; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 494; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -409,7 +409,7 @@ before it.
 
 **The visible hands**
 
-- The player's visible hands are the engine's XR mannequin hands, copied by script, without collision, their fingers posed by our own C++ from the grip; nothing is bought or downloaded without the owner's word. By: `effectors.hand.mesh` 1, `effectors.hand.mesh_wrist_back_cm` 4.5, `effectors.hand.mesh_close_s` 0.12, `Tools/fetch-stock-content.ps1`. Decisions: 80, 76.
+- The player's visible hands are a person's bare hands, cut by script from the first MetaHuman's body (the hand and 6 cm of the forearm, the cut the skin's colour), without collision, their fingers posed by our own C++ from the grip, laid so that their knuckles are where the XR mannequin's gloved hands had theirs (1 still shows the gloves); nothing is bought or downloaded without the owner's word. By: `effectors.hand.mesh` 2, `effectors.hand.mesh_wrist_back_cm` 3.35, `effectors.hand.mesh_close_s` 0.12, `Tools/player-hands.ps1`. Decisions: 494, 80, 76.
 - While a hand holds a body each finger closes around it only as far as it can without lying in it; the fingers have no bodies of their own. By: `effectors.hand.mesh_wrap` 1, `effectors.hand.mesh_wrap_finger_cm` 0.9. Decisions: 81.
 - The hand's bodies fitted to the visible hand are built and stay at 0 until the owner has felt the visible hand in the headset; the files' ball and plate stay. By: `effectors.hand.mesh_fit` 0, `effectors.hand.radius_cm` 4.5, `effectors.hand.palm_length_cm` 18, `effectors.hand.palm_width_cm` 9, `effectors.hand.palm_thickness_cm` 3. Decisions: 82.
 
@@ -1008,7 +1008,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 494 rows (493 numbers; two rows carry the number 390): 297 in force, 146 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 495 rows (494 numbers; two rows carry the number 390): 297 in force, 147 revised, 14 turned back, 36 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1091,7 +1091,7 @@ Of the register's 494 rows (493 numbers; two rows carry the number 390): 297 in 
 | 77 | 11-28 | tools, process | revised by 107 | Where the dated history of PRD's Status goes |
 | 78 | 11-28 | tools, process | revised by 87 | The audit: switches taken out and switches folded |
 | 79 | 11-28 | fall, get-up | in force | Authority after an attempt given up: strict release, level 1 |
-| 80 | 11-28 | hands | in force | The visible hands: how the mesh is laid and posed |
+| 80 | 11-28 | hands | revised by 494 | The visible hands: how the mesh is laid and posed |
 | 81 | 11-28 | hands | in force | The fingers close around what a grab holds |
 | 82 | 11-28 | hands | in force | The hand's bodies fitted to the visible hand: kept at 0 |
 | 83 | 11-28 | fall, get-up | in force | The fall from a crouch after an attempt given up |
@@ -1506,6 +1506,7 @@ Of the register's 494 rows (493 numbers; two rows carry the number 390): 297 in 
 | 491 | 12-08 | get-up | in force | A turn onto the front that ends propped on its hand rises from the prop (getup.turn_prop_from_s 0.5); 5 phase-timed scenarios 1.8 s sooner; kept by his yes on the films |
 | 492 | 12-08 | behaviour | in force | A struggling limb's target goes round its root, not across it (behaviour.struggle_target_arc 1): the thigh's 448 N*m jump of a mirrored drag gone; kept by his yes on the films |
 | 493 | 12-08 | lying | in force | A cover that takes the arms of a body on its back comes in on the lying body's muscles (life.supine_arms_yield 1): C43 within; the step after a get-up is the regroup, left; kept by his yes |
+| 494 | 12-08 | hands | in force | The player's hands a person's bare hands cut from the first MetaHuman (effectors.hand.mesh 2, mesh_wrist_back_cm 3.35); the two-hand chest scenario at 5 m/s; for his look |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

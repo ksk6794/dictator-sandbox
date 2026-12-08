@@ -933,6 +933,10 @@ into `CLAUDE.md` instead.
   is pulled across its way, along the arm, and R4's walk after a pull read that as a hand that had turned: it left for a recorded
   stop past the hand and the grip was torn. Where the hand goes is the held point's velocity (smoothed over 0.1 s), and a new way
   read from it less than 0.15 s after the turn is 30 degrees short (6 December 2026, `balance.pull_walk`).
+- **The visible hand is not only looked at: a thing held by its handle is laid on its knuckles.** "Nothing of the physics changes"
+  was true of the hand's mesh until decision 483 laid a stick across the mesh's knuckles; the bare hands of decision 494, 0.89 of the
+  gloves, moved every scenario with a stick and felled the body in one at its edge. A new visible hand is laid so that its knuckles
+  are where the old ones were (`effectors.hand.mesh_wrist_back_cm`), and the stick scenarios are run against the baseline.
 
 ## The session, recordings and the headset
 
@@ -1455,6 +1459,12 @@ into `CLAUDE.md` instead.
   trial of the fix also turned the eyes sideways to the camera, and the owner saw that at once: a trial changes one
   thing.
 
+
+- **Geometry Script's Python calls give the mesh back first, and the editor will not delete an asset it has loaded.** (8 December
+  2026, `Tools\python\player_hands.py`.) A call that takes a dynamic mesh by reference returns a tuple with that mesh in front of
+  what was asked (`get_all_bones_info` gives `(mesh, bones)`; iterated, its first item is the mesh, "no attribute 'name'"); the
+  enums' names are the C++ ones in capitals (`MINIMAL_FILL`, not `MINIMAL`). `EditorAssetLibrary.delete_asset` on a mesh made
+  earlier in the same process fails in silence and the duplicate under its name then fails: write over the asset in place instead.
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->

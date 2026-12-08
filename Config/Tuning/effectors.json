@@ -1,4 +1,4 @@
-{
+﻿{
   "effectors": {
     "hand": {
       "mass_kg": 1.5,
@@ -50,8 +50,8 @@
       "strike_s": 0.15,
       "strike_speed_mps": 2,
       "strike_full_speed_mps": 4.5,
-      "mesh": 1,
-      "mesh_wrist_back_cm": 4.5,
+      "mesh": 2,
+      "mesh_wrist_back_cm": 3.35,
       "mesh_palm_cm": 0,
       "mesh_open_base_deg": -22,
       "mesh_open_middle_deg": -14,

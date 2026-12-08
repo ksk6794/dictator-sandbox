@@ -275,7 +275,7 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 	}
 	// The visible hand: a mesh laid on the hand, the fingers bent within what a finger joint does (and a little straighter than its
 	// reference pose for the open hand).
-	if (!CheckRange(TEXT("effectors.hand.mesh"), Hand.Mesh, 0.0, 1.0, false, OutError) ||
+	if (!CheckRange(TEXT("effectors.hand.mesh"), Hand.Mesh, 0.0, 2.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.mesh_wrist_back_cm"), Hand.MeshWristBackCm, -20.0, 20.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.mesh_palm_cm"), Hand.MeshPalmCm, -10.0, 10.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.mesh_open_base_deg"), Hand.MeshOpenBaseDeg, -45.0, 110.0, false, OutError) ||
