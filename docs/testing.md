@@ -18626,7 +18626,11 @@ get-up of `command_get_up_near` begins at 8.54 s for 7.70, the body after `fall_
 `protect_phase_cover_*` does not end standing, the hand's acceleration in `getup_gathers_over_a_second`'s first second is 24.5 m/s2
 for 9.5 (the jerk C49 counts), and the palm over the face in `palm_knockdown_face` stays 3.3 cm off for 2.4. So the recommendation
 is now: the get-up's start with the arms let down (its later start and its jerk) put right first, then both on and the hands' paths
-rewritten.
+rewritten. The rest of its figures hold (8 December, 02:50, both values by `-Tune`): the stand on three seeds 150 of 150, 143 at the
+first attempt (`Saved/Matrix/getup_seeds/supdamp_seeds`), the knockdowns 8 of 8, the scorecard `-Quick` 23 within and 11 outside as
+the files' own run beside it (`supdamp_nat` against `files_nat_0250`; no row changes its verdict). The later start is the cover's:
+`command_get_up_near`'s body lets its cover go at 4.30 s either way and begins at 5.22 s for 4.79; the jerk is the gathering
+get-up's left hand (`Saved/Sweeps/supstart`), at 0.2 s of damping and not at the arms' pose alone.
 
 ### A camera that follows the body (8 December 2026, under decision 476)
 
