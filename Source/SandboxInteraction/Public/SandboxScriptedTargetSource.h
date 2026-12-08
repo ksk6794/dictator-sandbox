@@ -51,6 +51,13 @@ public:
 	 */
 	bool ShiftPath(FName Effector, double StartS, const FVector& OffsetCm);
 
+	/**
+	 * Turns every key but the first of the trajectory that starts at StartS about the world's origin, its place and its hand's
+	 * turn: for a trajectory written from a thing whose heading is known only when it begins (a thing that fell somewhere), turned
+	 * before it is shifted there. False as ShiftPath.
+	 */
+	bool TurnPath(FName Effector, double StartS, const FQuat& Turn);
+
 private:
 	struct FPath
 	{

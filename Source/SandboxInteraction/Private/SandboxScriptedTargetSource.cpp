@@ -100,6 +100,31 @@ bool FSandboxScriptedTargetSource::Evaluate(FName Effector, double AtTimeS, FSan
 	return true;
 }
 
+bool FSandboxScriptedTargetSource::TurnPath(FName Effector, double StartS, const FQuat& Turn)
+{
+	for (TPair<FName, TArray<FPath>>& Pair : Paths)
+	{
+		if (Pair.Key != Effector)
+		{
+			continue;
+		}
+		for (int32 PathIndex = Pair.Value.Num() - 1; PathIndex >= 0; --PathIndex)
+		{
+			FPath& Path = Pair.Value[PathIndex];
+			if (FMath::IsNearlyEqual(Path.StartS, StartS, TimeToleranceS))
+			{
+				for (int32 Index = 1; Index < Path.Keys.Num(); ++Index)
+				{
+					Path.Keys[Index].Location = Turn.RotateVector(Path.Keys[Index].Location);
+					Path.Keys[Index].Rotation = Turn * Path.Keys[Index].Rotation;
+				}
+				return Path.Keys.Num() > 1;
+			}
+		}
+	}
+	return false;
+}
+
 bool FSandboxScriptedTargetSource::ShiftPath(FName Effector, double StartS, const FVector& OffsetCm)
 {
 	for (TPair<FName, TArray<FPath>>& Pair : Paths)

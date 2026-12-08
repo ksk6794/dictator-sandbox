@@ -19363,3 +19363,27 @@ At 0 the suite was 401 of 401, the 397 of `throw496` with their hashes, the unit
 bat or a thrown box (`prop_bat_blow_torso` 45.1 N*s for 46.5, `prop_bat_two_hands_chest` 43.0 for 40.2; the throws meet what they met
 but `prop_throw_bat_slow_chest`, now the pelvis, 2.3 N*s); the other 385 as before. Shown to the owner with the two other options (the
 bat's bounce as the engine's, a longer roll at 0.02); he said «Включай». Baseline `surf497`.
+
+## A thing taken again: decision 498 (8 December 2026, 17:50 to 18:10)
+
+The owner's sixth item: «После броска предмет можно взять снова — с пола или в полёте.»
+
+**What was there.** The grab takes a thing wherever it lies: a grip that closes within `effectors.hand.grab_reach_cm` 3 of a simulated
+body holds it, a thing with a handle within `grab_handle_cm` 15 by the handle, drawn into the fist on the searched line (decision 495).
+What a scenario lacked was a way to send a hand to a thing whose place is known only once it has come to rest.
+
+**What was added.** An effector event's `"at_prop"`: its keys after the first measured from the prop's origin as the event begins, and
+with `"turn_with_prop": true` turned first about the vertical by the change in the heading of the thing's x since it was put
+(`FSandboxScriptedTargetSource::TurnPath`, then `ShiftPath`, as `at_bone` shifts). The pick-up written for the thing as it was put then
+takes it up wherever it lies. The first re-take of the bat closed 13.7 cm from where the fist was put, past the handle's reach (the hand
+of the first pick-up was 10.9 cm off it): the re-take's hand is put 8 cm further along the bat (`shift_cm`) and takes it by the handle.
+
+**The catch.** The right hand tosses the light box at 2.4 m/s from 150 to 100 cm over; the left waits open, palm up (`rotation_deg`
+[0, 0, 180]), 11 cm under the point where the toss's line, at 0.98 of the hand's speed, comes down to 100 cm, closes 0.03 s after it
+arrives, and gives way 12 cm along its fall over 0.2 s; the box lands on the palm and is held, the grip's largest force 8.8 N.
+
+**Four scenarios** (`Saved\Films\t6_retake\retake.mp4`): `prop_retake_bat_floor` (two grabs by the handle), `prop_retake_box_floor`,
+`prop_retake_crate_floor` (two hands, four grabs) and `prop_catch_box`; no slip, no overload, the things lifted to 94 to 122 cm. Not
+done, told the owner: the bat caught in flight (it turns; its handle must be within 15 cm of the fist in the frame it closes, and the
+barrel, 6.6 cm thick, is not what the grip's search is for), and a scenario's catching hand waits where the toss is worked out to come
+down. 405 of 405, the 401 of `surf497` with their hashes, 4 new; 78 unit tests. He said «Принимаю». Baseline `retake498`.

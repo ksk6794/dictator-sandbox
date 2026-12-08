@@ -63,6 +63,14 @@ struct FScenarioEvent
 	 * 0: measured once, as the event begins.
 	 */
 	double FollowBoneS = 0.0;
+	/**
+	 * "effector" with "at_prop" (item 6 of the owner's list of 8 December 2026, a thing taken again): the keys after the first are
+	 * measured from where that prop's own origin is as the event begins (the point its location_cm puts), along the world's axes; with "turn_with_prop" they
+	 * and the hand's turns are first turned about the vertical by as far as the thing's x has turned, level, since it was put
+	 * (a path written for the thing as the scenario puts it takes it up wherever it came to lie).
+	 */
+	FName AtProp;
+	bool bTurnWithProp = false;
 	/** "pin": also hold the body's orientation, not only its position (a weld instead of a ball joint). */
 	bool bLockRotation = false;
 	/**

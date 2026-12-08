@@ -2251,6 +2251,29 @@ void UScenarioRunnerSubsystem::ApplyDueEvents(double SimTimeS)
 					BoneFollows.Add(FBoneFollow{ Event.Effector, Event.TimeS, Event.AtBone, Event.TimeS + Event.FollowBoneS, Part->GetCOMPosition() });
 				}
 			}
+			if (!Event.AtProp.IsNone())
+			{
+				// A thing taken again where it came to lie (item 6 of the owner's list of 8 December 2026).
+				const int32 PropIndex = Spec.Props.IndexOfByPredicate([&Event](const FScenarioProp& Each) { return Each.Name == Event.AtProp; });
+				const AActor* PropActor = Props.IsValidIndex(PropIndex) ? Props[PropIndex].Get() : nullptr;
+				const UPrimitiveComponent* PropRoot = PropActor ? Cast<UPrimitiveComponent>(PropActor->GetRootComponent()) : nullptr;
+				const FBodyInstance* PropBody = PropRoot ? PropRoot->GetBodyInstance() : nullptr;
+				bPlaced = PropBody && PropBody->IsValidBodyInstance() && EffectorSource.IsValid();
+				if (bPlaced && Event.bTurnWithProp)
+				{
+					// The heading of its x, level, now and as it was put; a thing whose x stands near upright has none and is not turned.
+					const FVector Now = PropBody->GetUnrealWorldTransform().GetRotation().GetAxisX();
+					const FVector Put = Spec.Props[PropIndex].Rotation.Quaternion().GetAxisX();
+					const double Yaw = FVector2D(Now.X, Now.Y).Size() > 0.3 && FVector2D(Put.X, Put.Y).Size() > 0.3 ? FMath::Atan2(Now.Y, Now.X) - FMath::Atan2(Put.Y, Put.X) : 0.0;
+					bPlaced = EffectorSource->TurnPath(Event.Effector, Event.TimeS, FQuat(FVector::UpVector, Yaw));
+				}
+				// From its own origin, the point a scenario puts it by (location_cm), which a turn about the vertical leaves where it is.
+				bPlaced = bPlaced && EffectorSource->ShiftPath(Event.Effector, Event.TimeS, PropRoot->GetComponentLocation());
+				if (!bPlaced)
+				{
+					UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: the hand's trajectory could not be put at the prop '%s'"), Event.TimeS, *Event.AtProp.ToString());
+				}
+			}
 			if (!bPlaced)
 			{
 				continue;

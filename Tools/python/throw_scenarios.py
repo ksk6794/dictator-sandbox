@@ -1,5 +1,6 @@
 """The scenarios of thrown things (item 4 of the owner's list of 8 December 2026): a light box, the bat and a heavy box, thrown
-slowly and fast at the standing body's chest and head, onto the floor and onto the table of the room.
+slowly and fast at the standing body's chest and head, onto the floor and onto the table of the room; and (item 6) things thrown onto
+the floor and taken up again where they came to lie (`prop_retake_*`).
 
 Each throw is a hand's path, scripted: the thing taken up as the scenarios that lift it take it up, carried to where the throw
 begins, held there a moment, then driven along a straight line with an even acceleration to the point of release at the speed of
@@ -317,6 +318,19 @@ THROWS = [
      "target_cm": (80.0, 90.0, 20.0), "aim_fix_cm": [2.9, -30.6, 12.8],
      "expect": {"effector_grabs": 2, "effector_grab_slips": 0, "effector_grab_overloads": 0, "fell": False, "end_state": "standing", "hit_events": 0, "min_prop_travel_cm": 100, "max_prop_speed_mps": 6},
      "comment": "The heavy box thrown at 3 m/s onto the floor beside the body: a heavy fall that hardly bounces."},
+    # Item 6 of the owner's list: a thing thrown onto the floor taken up again where it came to lie.
+    {"name": "prop_retake_bat_floor", "thing": "bat", "speed_mps": 8.0, "accel_s": 0.15, "release_cm": [90, 230, 130],
+     "target_cm": (90.0, 90.0, 0.0), "aim_fix_cm": [-1.1, -19.8, 15.8], "retake": {"after_s": 4.5, "reach_s": 0.8, "shift_cm": (8.0, 0.0, 0.0)},
+     "expect": {"effector_grabs": 2, "effector_handle_grabs": 2, "effector_grab_slips": 0, "effector_grab_overloads": 0, "fell": False, "end_state": "standing", "hit_events": 0},
+     "comment": "The bat thrown onto the floor beside the body, as prop_throw_bat_floor, and taken up again by its handle where it came to rest."},
+    {"name": "prop_retake_box_floor", "thing": "box_light", "speed_mps": 4.0, "accel_s": 0.2, "release_cm": [100, 170, 120],
+     "target_cm": (100.0, 80.0, 10.0), "retake": {"after_s": 3.0, "reach_s": 0.8},
+     "expect": {"effector_grabs": 2, "effector_grab_slips": 0, "effector_grab_overloads": 0, "fell": False, "end_state": "standing", "hit_events": 0},
+     "comment": "The light box thrown onto the floor beside the body and taken up again where it came to rest."},
+    {"name": "prop_retake_crate_floor", "thing": "box_heavy", "speed_mps": 3.0, "accel_s": 0.25, "release_cm": [80, 170, 130],
+     "target_cm": (80.0, 90.0, 20.0), "aim_fix_cm": [2.9, -30.6, 12.8], "retake": {"after_s": 3.0, "reach_s": 0.8},
+     "expect": {"effector_grabs": 4, "effector_grab_slips": 0, "effector_grab_overloads": 0, "fell": False, "end_state": "standing", "hit_events": 0},
+     "comment": "The heavy crate thrown onto the floor beside the body, as prop_throw_heavy_floor, and taken up again in both hands where it came to rest."},
 ]
 
 
@@ -352,11 +366,29 @@ def make(throw):
             more, t_release = arc_keys(throw_start, throw["release_cm"], direction, speed, arc, thing["rotation"])
         else:
             more, t_release = throw_keys(throw_start, throw["release_cm"], direction, speed, throw["accel_s"], thing["offsets"][hand],
-                                         thing["rotation"], aside=thing.get("aside"),
+                                         thing["rotation"], aside=throw.get("aside", thing.get("aside")),
                                          brake_s=thing.get("brake_s", 0.0))
         keys.extend(more)
         events.append({"t": start_s, "type": "effector", "effector": hand, "path": keys})
         end_s = max(end_s, start_s + keys[-1]["t"])
+        retake = throw.get("retake")
+        if retake:
+            # Taken up again where it came to lie (item 6 of the owner's list): the hand from where the throw left it to the same
+            # pick-up as the first, written from the thing as the scenario put it and turned with it (at_prop, turn_with_prop).
+            origin = thing["prop"]["location_cm"] if "thing_at_cm" not in throw else throw["thing_at_cm"]
+            again = [dict(keys[-1], t=0.0)]
+            for t, p, grip in picks:
+                shift = retake.get("shift_cm", (0.0, 0.0, 0.0))
+                k = {"t": round(retake["reach_s"] + t, 4), "location_cm": r2([p[i] - origin[i] + shift[i] for i in range(3)])}
+                if grip is not None:
+                    k["grip"] = grip
+                if thing["rotation"] is not None and t >= thing.get("rotation_from_s", 1e9) - 1e-9:
+                    k["rotation_deg"] = thing["rotation"]
+                again.append(k)
+            at = start_s + t_release + retake["after_s"]
+            events.append({"t": round(at, 4), "type": "effector", "effector": hand, "at_prop": thing["prop"]["name"],
+                           "turn_with_prop": True, "path": again})
+            end_s = max(end_s, at + again[-1]["t"])
     prop = json.loads(json.dumps(thing["prop"]))
     if "thing_at_cm" in throw:
         prop["location_cm"] = throw["thing_at_cm"]
@@ -372,6 +404,62 @@ def make(throw):
     return scenario
 
 
+# Item 6 of the owner's list, a thing taken again in flight: the right hand tosses it, the left waits open, palm up, under the point
+# where it comes down, takes it on the palm and closes on it there, giving way along its fall.
+CATCHES = [
+    {"name": "prop_catch_box", "thing": "box_light", "speed_mps": 2.4, "accel_s": 0.2, "release_cm": [150, 60, 115],
+     "target_cm": (100.0, 60.0, 100.0), "leave_share": 0.98, "aside": (0.0, -1.0, 0.0), "catch_fix_cm": [0.0, 0.0, 0.0],
+     "palm_below_cm": 11.0, "close_after_s": 0.03, "give_cm": 12.0, "give_s": 0.2, "catch_rotation": [0, 0, 180],
+     "expect": {"effector_grabs": 2, "effector_grab_slips": 0, "effector_grab_overloads": 0, "fell": False, "end_state": "standing", "hit_events": 0},
+     "comment": "A light box (0.5 kg) tossed from the right hand to the left beside the body, 50 cm over: the left hand waits open, palm up, under where it comes down, takes it on the palm and closes on it, giving way along its fall."},
+]
+
+
+def make_catch(catch):
+    """The toss as a throw (the right hand), and the left hand that catches: where and when the thing comes down is worked out from
+    the toss's line and speed (the thing leaves at leave_share of the hand's speed), moved by catch_fix_cm from what a run showed."""
+    thing = THINGS[catch["thing"]]
+    scenario = make(dict(catch, aim_fix_cm=(0.0, 0.0, 0.0)))
+    # Where its middle leaves and how fast, and where it is when it reaches the target's height, coming down.
+    below = thing["below_hand_cm"]
+    rel = [catch["release_cm"][0], catch["release_cm"][1], catch["release_cm"][2] - below]
+    speed = catch["speed_mps"] * 100.0
+    direction = aim(rel, catch["target_cm"], speed)
+    v = [direction[i] * speed * catch["leave_share"] for i in range(3)]
+    # t from the release: z(t) = rel z + vz t - g t^2 / 2 = target z, the later root.
+    dz = catch["target_cm"][2] - rel[2]
+    t_down = (v[2] + math.sqrt(v[2] * v[2] - 2.0 * G_CMS2 * dz)) / G_CMS2
+    at = [rel[0] + v[0] * t_down + catch["catch_fix_cm"][0], rel[1] + v[1] * t_down + catch["catch_fix_cm"][1],
+          catch["target_cm"][2] + catch["catch_fix_cm"][2]]
+    fall = [v[0], v[1], v[2] - G_CMS2 * t_down]
+    # The throw's own release time in the scenario (the right hand's event begins at 3 s).
+    throw_start = thing["picked_s"] + 1.2
+    t_release = 3.0 + throw_start + 0.4 + catch["accel_s"]
+    t_catch = t_release + t_down
+    palm = [at[0], at[1], at[2] - catch["palm_below_cm"]]
+    rot = catch["catch_rotation"]
+    keys = [{"t": 0.0, "location_cm": r2([palm[0] - 30.0, palm[1], palm[2] - 20.0]), "grip": 0, "rotation_deg": rot},
+            {"t": round(t_catch - 0.8, 4), "location_cm": r2([palm[0] - 30.0, palm[1], palm[2] - 20.0]), "grip": 0, "rotation_deg": rot},
+            {"t": round(t_catch - 0.3, 4), "location_cm": r2(palm), "grip": 0, "rotation_deg": rot},
+            {"t": round(t_catch + catch["close_after_s"], 4), "location_cm": r2(palm), "grip": 0, "rotation_deg": rot}]
+    # Closed over one frame, then giving way along the fall for give_cm, slowing to rest, and holding it there.
+    norm = math.sqrt(sum(x * x for x in fall))
+    way = [x / norm for x in fall]
+    start = keys[-1]["location_cm"]
+    steps = 6
+    for n in range(1, steps + 1):
+        u = n / steps
+        s_cm = catch["give_cm"] * (2.0 * u - u * u)
+        keys.append({"t": round(t_catch + catch["close_after_s"] + FRAME_S + catch["give_s"] * u, 4),
+                     "location_cm": r2([start[i] + way[i] * s_cm for i in range(3)]), "grip": 1, "rotation_deg": rot})
+    keys.append(dict(keys[-1], t=round(keys[-1]["t"] + 1.5, 4)))
+    scenario["events"].append({"t": 0.0, "type": "effector", "effector": "hand_left", "path": keys})
+    scenario["duration_s"] = round(max(scenario["duration_s"], keys[-1]["t"] + 1.5), 2)
+    scenario["expect"] = catch["expect"]
+    scenario["comment"] = catch["comment"] + " Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go."
+    return scenario
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=os.path.join(REPO, "Scenarios"))
@@ -383,12 +471,12 @@ def main():
     if args.fixes:
         with open(args.fixes, encoding="utf-8") as f:
             fixes = json.load(f)
-    for throw in THROWS:
+    for throw in THROWS + CATCHES:
         if only and throw["name"] not in only:
             continue
         if throw["name"] in fixes:
             throw = dict(throw, aim_fix_cm=fixes[throw["name"]])
-        scenario = make(throw)
+        scenario = make_catch(throw) if "palm_below_cm" in throw else make(throw)
         path = os.path.join(args.out, throw["name"] + ".json")
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(scenario, f, indent=2)

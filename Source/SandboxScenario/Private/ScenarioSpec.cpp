@@ -401,6 +401,24 @@ namespace
 				}
 				OutEvent.FollowBoneS = Follow->AsNumber();
 			}
+			if (Json->HasField(TEXT("at_prop")))
+			{
+				FString AtProp;
+				if (!Json->TryGetStringField(TEXT("at_prop"), AtProp) || AtProp.IsEmpty() || !OutEvent.AtBone.IsNone())
+				{
+					OutError = FString::Printf(TEXT("events[%d].at_prop must be the name of a prop, and not with at_bone"), Index);
+					return false;
+				}
+				OutEvent.AtProp = FName(*AtProp);
+			}
+			if (Json->HasField(TEXT("turn_with_prop")))
+			{
+				if (OutEvent.AtProp.IsNone() || !Json->TryGetBoolField(TEXT("turn_with_prop"), OutEvent.bTurnWithProp))
+				{
+					OutError = FString::Printf(TEXT("events[%d].turn_with_prop must be true or false, with at_prop"), Index);
+					return false;
+				}
+			}
 
 			const TArray<TSharedPtr<FJsonValue>>* Path = nullptr;
 			if (!Json->TryGetArrayField(TEXT("path"), Path) || Path->Num() == 0)

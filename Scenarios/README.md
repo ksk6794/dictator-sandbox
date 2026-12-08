@@ -385,6 +385,14 @@ moves, and the hand lags a moving limb by what its spring leaves (`hands.csv`'s 
 trajectory's speed alone). Two `effector` events of one hand at the same `t` are not refused, but only the later one's
 trajectory is played, and both events' `at_bone` and `follow_bone_s` move it: give a hand one event at a time.
 
+With `"at_prop": "bat"` instead of `at_bone` (decision 498, a thing taken again), the keys after the first are measured from
+where that prop's own origin is (the point its `location_cm` put) as the event begins, along the world's axes; with
+`"turn_with_prop": true` as well they, and the hand's turns, are first turned about the vertical by as far as the thing's x has
+turned, level, since it was put (none if its x stands within about 17 degrees of upright, now or then). A path written for the
+thing as the scenario put it then takes it up wherever it came to lie (`prop_retake_*`, made by
+`Tools/python/throw_scenarios.py`, with `prop_catch_box`, a box caught in flight). A name that is no prop is an error in the log
+and fails the run (`all_events_applied`).
+
 A grab and its end are entries of the run's `control.events` (`"type": "grab"` and `"release"`, with `bone` and `holder`, the
 hand's name; not event types a scenario file gives): the body does not feel a hold, it is told of it by the run, which knows both the hands and the
 body. `control.grab_events` counts the grabs, and the expectation `"grab_events": 1` holds the count and that
