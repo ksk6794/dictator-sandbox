@@ -18491,7 +18491,14 @@ few centimetres from the component as it is evaluated. And a leg near straight t
 large one of the knee: with two segments of about 43 cm the distance is 2L cos(knee/2), so at a knee of 20 degrees 1 cm of distance is
 about 7.6 degrees of knee, and the 2 cm of the frame with the 2.5 to 3.7 cm of the height make the 11 to 14 degrees. The next part of
 C25: the landing's leg solved in the same frame as the swing's last tick, and its height settled from where the leg was solved for;
-to be measured with a temporary log of the hip-to-ankle distance before it is built.
+to be measured with a temporary log of the hip-to-ankle distance before it is built. Measured at once, and it does not hold: with `settle_smooth` 1 the
+height goes on smoothly and `palm_belly_holds`' calf still jumps 279 N*m at 3.256 s, the tick after the landing, as with the files
+(`Saved/Sweeps/ss`). A temporary build that blends the landed leg's frame from the live component instead of the stored one
+(`Saved/Sweeps/landexp`, taken out) moved the largest jumps to other joints and times (`palm_belly_holds` 334 at the foot at 3.87,
+`legs_two_chest_stands` 173) and failed `legs_kick_ankle_back_gathers`; with `settle_smooth` 1 as well, 263 at the calf at 3.256 and
+`fall_wall_side_braces` failed. So neither the height nor the frame is the cause by itself; the knee's step in the tick after a landing
+comes from something the landing changes besides the foot's placement (the strategies' leg targets as the foot becomes support are the
+next to read). Left for a part of its own.
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
