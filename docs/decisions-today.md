@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 510; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 511; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -126,7 +126,7 @@ before it.
 **Hands to the struck place**
 
 - After a blow the hand of the side the blow came from lays its palm on the struck place, on the body and not near it, for 2.5 s; the back of the head too, held in contact. By: `behaviour.palm_hold` 1, `behaviour.palm_hold_behind` 1, `behaviour.palm_hold_s` 2.5. Decisions: 170, 164, 133, 132, 131, 98.
-- A blow of 10 N*s or more on the head, below the knockdown, on a body that stays up brings the palm to the struck side 0.15 s after it; while it holds, a body that stands or flinches and holds no belly bends a little (twice the stoop pose). By: `behaviour.face_hold` 1, `behaviour.face_hold_from_ns` 10, `behaviour.face_hold_delay_s` 0.15, `behaviour.face_hold_stoop` 2, `face_hold_stoop_in_s` 0.35, `face_hold_stoop_out_s` 0.8, `face_hold_stoop_neck` 1 (the bend takes a palm held on the brow with the elbow up 1.8 cm off it, C41's 1 cm: open, decision 505). Decisions: 505, 502, 501, 170, 98, 89.
+- A blow of 10 N*s or more on the head, below the knockdown, on a body that stays up brings the palm to the struck side 0.15 s after it; while it holds, a body that stands or flinches and holds no belly bends a little (twice the stoop pose). By: `behaviour.face_hold` 1, `behaviour.face_hold_from_ns` 10, `behaviour.face_hold_delay_s` 0.15, `behaviour.face_hold_stoop` 2, `face_hold_stoop_in_s` 0.35, `face_hold_stoop_out_s` 0.8, `face_hold_stoop_neck` 1 (the bend takes a palm held on the brow with the elbow up 1.8 cm off it, C41's 1 cm: kept so by his word, decision 511). Decisions: 511, 505, 502, 501, 170, 98, 89.
 - The elbows: forward when the hand is at the head, by the sides when the hands are at the belly or the groin (a hand on a struck chest has its elbow out before the chest, 372), out to the side and a little back for a palm on the back of the head, and so for a struck place of the head at the ear's height or over it (458). By: `behaviour.palm_elbow_out` 0.7, `behaviour.palm_elbow_fore` 2.0 (a place above the shoulder), `behaviour.palm_elbow_low_out` 1.0, `behaviour.palm_elbow_back` 0.7 (a place on the trunk), `behaviour.palm_behind_elbow_out` 1, `behaviour.palm_behind_elbow_up` 0.2, `behaviour.palm_behind_elbow_fore` -0.3, `behaviour.palm_head_high_cm` 0 (cm over the head's middle). Decisions: 458, 451, 445, 372, 170, 164, 134, 131, 98. (Question 4 below; answered by 451.)
 - A body doubled over by a blow into the belly or the groin that stays up holds the place with both palms, one above the other, the forearms across the trunk, until the doubling ends; the palms on the belly, 12 cm up the trunk from the struck point's height, not on the pelvis at the groin. By: `behaviour.belly_hold` 1, `behaviour.belly_hold_spread_cm` 6.8, `behaviour.belly_hold_blend_s` 0.5, `behaviour.belly_hold_up_cm` 12. Decisions: 477, 170, 160, 134, 98, 90.
 - A second blow into the belly takes the hand from the face and both go to the belly; the legs are left as they are, held by the sum of steps and the falls, not by each case. By: `palm_face_then_belly`, `palm_hit_head_stands`. Decisions: 170, 166, 135.
@@ -865,8 +865,6 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 
 **His remarks on films with no answering film**
 
-- The face hold's bend of decision 501 takes a palm held on the brow with the elbow up 1.8 cm off it, against C41's 1 cm (505): the bend as it is, without the neck's share, half of it, or none for that hold; and the evening's questions 3 to 5 of `Saved\Films\props_audit\index.html` (a box of 5 kg on the crown a flinch; the walls' bounce; the bat's roll).
-
 - A kick under the knee that throws the leg forward instead of bending the knee (116, "not quite"), the lean forward from the ankles
   after a step back (115, 152), the legs of the crooked pose against a wall (122, 153), the bound of one or two steps at 80 N*s into the
   chest and the pelvis and one step at 30 N*s on the head (127, 128, 150): each left "to the soft legs", which decisions 237 and 243 did
@@ -1017,7 +1015,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 511 rows (510 numbers; two rows carry the number 390): 307 in force, 148 revised, 14 turned back, 40 one-off, 2 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 512 rows (511 numbers; two rows carry the number 390): 308 in force, 148 revised, 14 turned back, 41 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1526,12 +1524,13 @@ Of the register's 511 rows (510 numbers; two rows carry the number 390): 307 in 
 | 502 | 12-08 | reactions | one-off | The owner keeps decision 501 as it is: the palm on the face and the trunk bent a little |
 | 503 | 12-08 | reactions | in force | A thing that meets the shoulder glancing stays a light blow (no sharp blow there); the audit of thrown things goes on two hours |
 | 504 | 12-08 | reactions | in force | A light thing (under 0.8 kg) fells neither the head nor a leg by its speed, only by its sum (reactions.fell_by_speed_min_kg); on under the delegation |
-| 510 | 12-08 | tools | one-off | The owner keeps the bat's roll as it is (roll resistance 0.05 g) |
-| 509 | 12-08 | tools | one-off | The owner keeps the walls' bounce as it is (the engine's default material) |
-| 508 | 12-08 | behaviour | one-off | The owner keeps 10 N*s for the face hold: a 5 kg box on the crown (8.2 N*s) is a flinch |
-| 507 | 12-08 | reactions | in force | A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s (reactions.sharp_leg_thing_ns); on under the delegation |
+| 505 | 12-08 | behaviour | in force | The face hold's bend pulls a palm on the brow 1.8 cm off it (C41); behaviour.face_hold_stoop_neck built at 1; kept by his word (511) |
 | 506 | 12-08 | reactions | in force | A light thing that brings more than 1.5 times its own momentum has a hand behind it and keeps the rules of speed (reactions.fell_by_speed_driven_share); on under the delegation |
-| 505 | 12-08 | behaviour | open | The face hold's bend pulls a palm on the brow 1.8 cm off it (C41); behaviour.face_hold_stoop_neck built at 1; his choice |
+| 507 | 12-08 | reactions | in force | A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s (reactions.sharp_leg_thing_ns); on under the delegation |
+| 508 | 12-08 | behaviour | one-off | The owner keeps 10 N*s for the face hold: a 5 kg box on the crown (8.2 N*s) is a flinch |
+| 509 | 12-08 | tools | one-off | The owner keeps the walls' bounce as it is (the engine's default material) |
+| 510 | 12-08 | tools | one-off | The owner keeps the bat's roll as it is (roll resistance 0.05 g) |
+| 511 | 12-08 | behaviour | one-off | The owner keeps the face hold's bend as it is, the palm's middle 1.8 cm off the brow (C41 out there) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
