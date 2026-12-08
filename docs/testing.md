@@ -18462,7 +18462,10 @@ lands: `fall_wall_side_braces` step 2 landed at 3.667 s, the calf's jump judged 
 the leg's own solve changes from the swing's to the planted foot's in that tick and the knee's target steps. Two others are not a
 landing: `legs_kick_knee_gives` (the knee that gives drops its stiffness from 784 to 7 N*m/rad, decision 441's, by design) and
 `strike_punch_forearm`'s calf at the stagger's step asked for. Not worked on tonight: a part of its own, every standing scenario that
-steps would move.
+steps would move. Tried by value only: `balance.settle_smooth` 1 (decision 13's switch, the landed foot settled from where its leg was
+solved for, `Saved/Sweeps/ss`) lowers `fall_wall_side_braces` to 256, `strike_punch_forearm` to 158, `legs_two_chest_stands` to
+212, leaves `run_push_back`, `stand_foot_moved`, `palm_belly_holds` and `life_regroup_soon` as they were, and fails
+`legs_kick_ankle_back_gathers`, `legs_two_chest_stands` and `legs_wall_side_stands`: not the cause of them all.
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
