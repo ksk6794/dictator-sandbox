@@ -18658,7 +18658,13 @@ without a step. With both (`Saved/Sweeps/early_rel4`; the suite `-Label early04`
 `grab_throw_standing_fast`, `grab_throw_standing_slow`, `grab_yank_arm_fast`), on film (`Saved/Films/early_grab_*`, the files' values
 above, 0.4 below): the fast throw takes one small step and stands, the yank walks on by chosen steps much as before, and the standing
 and the slow throws (let go 0.18 and 0.31 s into the walk, the body already leaning into its start) fall onto the face, their needed
-step crossing in front of the other foot. A slow throw that fells is worse than a walk; not offered. The throw's natural answer, a
+step crossing in front of the other foot. A slow throw that fells is worse than a walk; not offered.
+A fresh reader of the code found three defects on the path at a value over 0, all put right: the window was the start clip's time,
+which runs at the walk's rate and begins at 0 also for a walk led on from another (now from the walk's begin on a body that stood,
+`BegunFromStandS`); a turned walk dropped so lost decision 436's fade; and the drop started `clip_lead_drop_*`'s rules, which held the
+chosen step's follow back for 2 s. With them, at 0.5 (`Saved/Sweeps/early_rel5`, the films `early_grab_*` made again): the fast throw
+staggers six steps with an arm out, the standing throw (let go 0.18 s into the walk) still falls as its needed step crosses in front,
+the slow throw takes no step, the yank is as before. Still 0. At 0 the suite 383 of 383 with `sign_479b`'s hashes. The throw's natural answer, a
 stagger of short steps the throw's way, belongs to R4's steps from recorded motion.
 
 The reader's other findings, for the record (not worked on tonight): the backward lean with the head tipped back after

@@ -10410,15 +10410,24 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 				// Decision 480 (balance.pull_walk_early_release_s): a hand that lets go as the walk begins threw or yanked the body; the
 				// body answers by its own legs and states. (Walked out, a throw let go 0.02 s into the start was a calm walk of 2.4 s
 				// that the lead took to 1.3 m/s, faster than the throw had sent the body.)
-				if (Limits.PullWalkEarlyReleaseS > 0.0 && ClipHold.TimeS < Limits.PullWalkEarlyReleaseS)
+				// (Timed from the walk's begin on a body that stood: the clip's own time runs at the walk's rate, and a walk led on from another
+				// begins its clip at 0 too, mid-stride.)
+				if (Limits.PullWalkEarlyReleaseS > 0.0 && PullWalk.BegunFromStandS >= 0.0 && ElapsedS - PullWalk.BegunFromStandS < Limits.PullWalkEarlyReleaseS)
 				{
-					UE_LOG(LogSandbox, Display, TEXT("Body controller: the hand let go %.2f s into the walk's start at %.3f s: the lead is dropped"), ClipHold.TimeS, ElapsedS);
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the hand let go %.2f s into the walk at %.3f s: the lead is dropped"), ElapsedS - PullWalk.BegunFromStandS, ElapsedS);
 					const FVector2D ThrownWay = PullWalk.Dir;
 					const double ThrownN = FMath::Max(PullWalk.FeltN | PullWalk.Dir, 0.0);
+					// A turned walk's pose fades over the turn's time as at every drop of one (decision 436).
+					bTurnedRelease = PullWalk.bTurned;
 					PullWalk = FPullWalk();
 					bLeadDroppedEarly = true;
+					// Not a drop in the middle of a led step (balance.clip_lead_drop_*'s rules): the body answers the throw with its chosen
+					// step and the other foot's follow.
+					const double LastDropS = ClipLeadLastDropS;
 					DropClipLead(TEXT("the hand let go as the walk began"));
+					ClipLeadLastDropS = LastDropS;
 					bLeadDroppedEarly = false;
+					bTurnedRelease = false;
 					// The throw is answered by a step its way, as a pull that leads asks for one (UpdateLed): dropped and left to the balance's
 					// own needs, a body thrown at 0.5 m/s stood where it was without a step.
 					if (!ThrownWay.IsNearlyZero() && !Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && !InMechanics())
@@ -10618,6 +10627,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	const int32 TurnIndex = Limits.PullWalkTurn > 0.5 ? WalkSpec.TurnedWay(WayIndex) : INDEX_NONE;
 	const int32 LedIndex = TurnIndex != INDEX_NONE ? TurnIndex : WayIndex;
 	const FSandboxWalkWay& Way = WalkSpec.Ways[LedIndex];
+	const bool bWalkFromStanding = !PullWalk.bActive;
 	if (PullWalk.bActive)
 	{
 		// The lead ends where it is, its feet planted there, and the new walk is laid from that stance.
@@ -10666,6 +10676,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	// (The legs' muscles take the own lead's velocity share now, whatever else the lead's start pushes.)
 	PushTuningToControls();
 	PullWalk.bActive = true;
+	PullWalk.BegunFromStandS = bWalkFromStanding ? ElapsedS : -1.0;
 	PullWalk.StartPath = ClipHold.Path;
 	PullWalk.Way = LedIndex;
 	PullWalk.Dir = Dir;
