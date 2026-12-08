@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 511; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 512; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -646,7 +646,8 @@ before it.
 - The headset's values live in `Config/HeadsetCVars.txt`, read by every run with -VR, not in `Config/DefaultEngine.ini`: the desktop and its films keep their picture; a run's own -CVars come after the file's and win. By: `Tools/common.ps1` (Get-HeadsetCVars, Add-HeadsetCVars). Decisions: 390a.
 - A further value goes into `Config/HeadsetCVars.txt` only by the owner's yes on the picture in the headset; its four values came by his word before his look, as its comment says. By: the file's head comment; `docs/headset-performance.md`. Decisions: 451, 443, 393, 390a. (Question 23 below; answered by 451.)
 - The body keeps its one shadow in the headset: no shadow of the body at all (0.05 to 0.17 ms more) is not offered. By: sandbox.CharacterShadow=2 in `Config/HeadsetCVars.txt`. Decisions: 390a.
-- The headset's frame is held to limits on the desktop stand, after every change to the character, the room or the renderer. By: `Tools/frame-budget.ps1` with `Tools/frame_budget.json`: far 7.9 ms, at the face 8.5 ms, the session's scene 7.5 ms, 6.2 GB on the card; scenarios `vr_room_perf` and `room_stand_npc`. Decisions: 393.
+- The headset's frame is held to limits on the desktop stand, after every change to the character, the room or the renderer. By: `Tools/frame-budget.ps1` with `Tools/frame_budget.json`: far 7.9 ms, at the face 8.5 ms, the session's scene 7.5 ms, the session with things to take 8.5 ms, 6.2 GB on the card; scenarios `vr_room_perf`, `room_stand_npc` and `prop_take_bat_corner`. Decisions: 512, 393.
+- A scene for the headset is made in a room lit as the test room is, one stationary lamp and the rest baked: the stand's room with the table (`GetUpRoom`, two stationary lamps, never baked) takes 9.6 ms where the test room's takes 7.0. By: `Specs/rooms/session_room.json`, baked by `Tools/bootstrap.ps1`'s step `bake-session-room`. Decisions: 512.
 - What the lenses hide of each eye's picture is asked of SteamVR itself, with no engine; its first run is with the headset on and has not been made. By: `Tools/lens-mask.ps1`. Decisions: 393, 390a.
 - Dynamic resolution of the project's own is built and stays off until the owner's yes in the headset. By: sandbox.DynamicResolution 0 in `Source/SandboxScenario/Private/SandboxDynamicResolution.cpp` (its budget 9 ms, its smallest size 75%, its rise under 85% of the budget); not in `Config/HeadsetCVars.txt`. Decisions: 393.
 - Waiting for the owner in the headset: his look at the picture with the four values and the frame measured there (12.25 ms before, about 7.5 expected); then the lens mask's share, dynamic resolution tried, the hair's voxels and the target at 80% if frames still drop. By: `docs/headset-performance.md`, "For the session in the headset". Decisions: 393, 390a.
@@ -658,6 +659,7 @@ before it.
 - The player's body is a capsule with a capped force that the stick drives and the camera follows; it does not pass through the NPC or the furniture and presses no harder than a hand. By: `effectors.body.mass_kg` 10, `effectors.body.radius_cm` 22, `effectors.body.half_height_cm` 80, `effectors.body.stiffness_n_per_m` 6000, `effectors.body.max_force_n` 300. Decisions: 28, 24.
 - The head may go where the capsule cannot: the view darkens as the eyes come within 10 cm of the surface of the NPC or the furniture and is black at the surface and inside. By: `tools.headset.head_fade_cm` 10. Decisions: 25.
 - The snap turn turns the world about the player's head; the head and the player's body stay where they are, and the hands catch up with their new places without being flung. By: `tools.headset.snap_turn_deg` 30, `tools.headset.catch_up_speed_mps` 1.5. Decisions: 26.
+- The session with things to take is the scene `Tools/play_props.json`: the session room with its table and chair, the bat standing in the corner behind the player's right, a light box on the table and a crate of 10 kg on the floor; a new take puts them back. By: `Tools/play.ps1 -VR -File Tools/play_props.json`; `prop_take_bat_corner` guards that the bat can be taken. Decisions: 512.
 - A new take puts the player back where the session first put them: the head at arm's length before the character and facing it, the hands made anew with no catch-up, the view black at once and clearing evenly. By: `tools.headset.take_fade_s` 0.3, `tools.headset.stand_distance_cm` 80. Decisions: 86.
 
 ### 17. Tools, checks and process
@@ -1015,7 +1017,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 512 rows (511 numbers; two rows carry the number 390): 308 in force, 148 revised, 14 turned back, 41 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 513 rows (512 numbers; two rows carry the number 390): 309 in force, 148 revised, 14 turned back, 41 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1531,6 +1533,7 @@ Of the register's 512 rows (511 numbers; two rows carry the number 390): 308 in 
 | 509 | 12-08 | tools | one-off | The owner keeps the walls' bounce as it is (the engine's default material) |
 | 510 | 12-08 | tools | one-off | The owner keeps the bat's roll as it is (roll resistance 0.05 g) |
 | 511 | 12-08 | behaviour | one-off | The owner keeps the face hold's bend as it is, the palm's middle 1.8 cm off the brow (C41 out there) |
+| 512 | 12-08 | headset | in force | The headset's session in a room with a table and a chair and a bat standing in its corner to take (Tools/play_props.json, the session room); by his word; for his look in the headset |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

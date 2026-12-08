@@ -1,0 +1,98 @@
+{
+  "name": "play_props",
+  "comment": "The headset's session with things to take, by the owner's word of 8 December 2026, 22:10 («В комнате должен быть стол и стул! В углу комнаты должна стоять бита, которую можно взять в руки в VR!»): play.ps1 -VR -File Tools/play_props.json. The session room (Specs/rooms/session_room.json: the test room's lamps, a table and a chair); the character 80 cm before the player; in the corner at the player's right and behind, about 1.3 m off, the bat stands knob up, leaning into the corner; on the table a light box of 0.5 kg; on the floor at the player's left a crate of 10 kg. A new take puts them back where they were.",
+  "map": "/Game/Generated/Maps/SessionRoom",
+  "duration_s": 10.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      150,
+      40,
+      0
+    ],
+    "control": "active"
+  },
+  "props": [
+    {
+      "name": "bat",
+      "shape": "bat",
+      "location_cm": [
+        243.0,
+        193.0,
+        44.9
+      ],
+      "rotation_deg": [
+        80.0,
+        45.0,
+        0
+      ]
+    },
+    {
+      "name": "box",
+      "size_cm": [
+        20,
+        20,
+        20
+      ],
+      "mass_kg": 0.5,
+      "location_cm": [
+        -60,
+        -60,
+        85.5
+      ],
+      "surface": {
+        "restitution": 0.1
+      }
+    },
+    {
+      "name": "crate",
+      "size_cm": [
+        40,
+        40,
+        40
+      ],
+      "mass_kg": 10,
+      "location_cm": [
+        60,
+        130,
+        20.5
+      ],
+      "surface": {
+        "restitution": 0.0
+      }
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      150,
+      190.0,
+      160
+    ],
+    "look_at_cm": [
+      150,
+      40,
+      110
+    ]
+  },
+  "expect": {}
+}

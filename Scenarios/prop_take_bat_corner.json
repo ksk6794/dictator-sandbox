@@ -1,0 +1,178 @@
+{
+  "name": "prop_take_bat_corner",
+  "comment": "The bat that stands in the corner of the headset session's scene (Tools/play_props.json, the owner's word of 8 December 2026, 22:10) taken by its handle: the right hand comes open to 15 cm under the knob, closes, lifts it out of the corner and brings it before the player. Guards that the scene's bat can be taken (a fist by the handle, no slip). In the session room (Specs/rooms/session_room.json); the hand unturned.",
+  "map": "/Game/Generated/Maps/SessionRoom",
+  "duration_s": 7.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      150,
+      40,
+      0
+    ],
+    "control": "active"
+  },
+  "props": [
+    {
+      "name": "bat",
+      "shape": "bat",
+      "location_cm": [
+        243.0,
+        193.0,
+        44.9
+      ],
+      "rotation_deg": [
+        80.0,
+        45.0,
+        0
+      ]
+    },
+    {
+      "name": "box",
+      "size_cm": [
+        20,
+        20,
+        20
+      ],
+      "mass_kg": 0.5,
+      "location_cm": [
+        -60,
+        -60,
+        85.5
+      ],
+      "surface": {
+        "restitution": 0.1
+      }
+    },
+    {
+      "name": "crate",
+      "size_cm": [
+        40,
+        40,
+        40
+      ],
+      "mass_kg": 10,
+      "location_cm": [
+        60,
+        130,
+        20.5
+      ],
+      "surface": {
+        "restitution": 0.0
+      }
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      100,
+      80,
+      170
+    ],
+    "look_at_cm": [
+      220,
+      170,
+      70
+    ]
+  },
+  "expect": {
+    "effector_handle_grabs": 1,
+    "effector_grab_slips": 0,
+    "fell": false
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 1.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "at_prop": "bat",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            160,
+            110,
+            110
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            -10.68,
+            -10.68,
+            26.59
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.5,
+          "location_cm": [
+            3.32,
+            3.32,
+            26.59
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.7,
+          "location_cm": [
+            3.32,
+            3.32,
+            26.59
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            3.32,
+            3.32,
+            26.59
+          ],
+          "grip": 1
+        },
+        {
+          "t": 2.6,
+          "location_cm": [
+            -21.68,
+            -21.68,
+            46.59
+          ]
+        },
+        {
+          "t": 3.8,
+          "location_cm": [
+            -93.04,
+            -83.04,
+            75.64
+          ]
+        }
+      ]
+    }
+  ]
+}

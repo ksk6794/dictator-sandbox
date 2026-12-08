@@ -24,6 +24,9 @@ $steps = @(
     @{ name = 'build';               script = 'build.ps1'; result = 'Saved\Tools\build.json'; passed = $okField },
     @{ name = 'gen-assets';          script = 'gen-assets.ps1'; result = 'Saved\Tools\gen-assets.json'; passed = $okField },
     @{ name = 'bake-lighting';       script = 'bake-lighting.ps1'; result = 'Saved\Tools\bake-lighting.json'; passed = $okField },
+    # The headset session's room with the table, the chair and the bat in its corner (Tools\play_props.json, decision 512): baked as
+    # the test room is, or its frame in the headset is that of a room lit by its stationary lamps alone.
+    @{ name = 'bake-session-room';   script = 'bake-lighting.ps1'; arguments = @('-Map', '/Game/Generated/Maps/SessionRoom'); result = 'Saved\Tools\bake-lighting.json'; passed = $okField },
     @{ name = 'test';                script = 'test.ps1'; result = 'Saved\Tools\test.json'; passed = $okField },
     @{ name = 'suite';               check = 'suite'; result = 'Saved\Tools\suite.json'; passed = $okField },
     @{ name = 'push-matrix';         check = 'matrix'; result = 'Saved\Matrix\push\matrix.json'; passed = $okField },
@@ -90,7 +93,7 @@ function Invoke-Step($Step) {
 
 # --- One after another, up to the tests --------------------------------------------------------------------------------------
 $ok = $true
-foreach ($step in @($steps | Where-Object { $_.script -and @('fetch-stock-content', 'fetch-sample-anims', 'build', 'gen-assets', 'bake-lighting', 'test') -contains $_.name })) {
+foreach ($step in @($steps | Where-Object { $_.script -and @('fetch-stock-content', 'fetch-sample-anims', 'build', 'gen-assets', 'bake-lighting', 'bake-session-room', 'test') -contains $_.name })) {
     Invoke-Step $step
     if (-not $results[$step.name].ok) { $ok = $false; break }
 }

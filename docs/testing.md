@@ -19655,3 +19655,57 @@ out of the code: a switch that changes nothing is not kept. As the shoulder's of
 meets the right collarbone square from behind, 6.8 and 10.8 m/s along its push with 4.0 and 6.2 N*s, and the body does not answer: the
 collarbone is no place of decision 475's sharp blow, and the shoulder's was left as it is by the owner's answer of decision 503; told,
 not changed.
+
+## The night of 8 to 9 December 2026: everything checked before the headset's session, and the session room (decision 512)
+
+Under the owner's delegation of 8 December 2026, night (22:01 to about 08:00): the first four hours prepare his session in the
+headset of 9 December. Commit `2eaea6c` at the start, baseline `rev507`.
+
+**The whole check without the headset, 22:02 to 22:15.** `build.ps1` OK, `test.ps1` 78 of 78, `suite.ps1 -Baseline rev507` 428 of
+428 with every hash the same (joint stretch 0.86 cm for 2, the longest mean step 0.97 ms for 1.5, C25 385.9 N*m in
+`life_regroup_soon` for 439). One check set, `checks.ps1 -What suite,matrix,knockdowns,stand,seeds,compliance,natural,grabs,kicks,links
+-Label night9_start` (`Saved\Checks\night9_start`), 409 s: every tool OK. The push matrix 160 runs by decision 96's table; the
+knockdowns 8 of 8 (most energy gained 24.6 J, slowest to rest 2.41 s); the stand 50 of 50 (48 at the first attempt); three seeds
+150 of 150 (143); compliance 48 pushes; the grab's 93 pulls (0 fell, 45 grips slipped, 0 torn); the sweep table 24 kicks (4 m/s: 8
+stepped; 7 and 10 m/s: 4 stepped, 4 fell each; the largest command jump 293 N*m); the scorecard 22 within, 13 outside, 16 not
+judged, as at the close of the night of 8 December; the documents' links OK. The sessions without a person: `play.ps1 -Smoke` 15 of
+15, `-Demo -Grab` (3 grabs, the slap 17.9 N*s, the kick 155 N*s), `-Demo -Walk -Room` 10 of 10; `record-replay.ps1` 12 of 12,
+`-Takes` 3 takes, `-Walk` 18 of 18 (the commands, the kick by Y, the player's body), `-Perception` 12 of 12. No `SCENARIO WARNING`
+and no `PLAY ERROR` in any of them. `frame-budget.ps1` alone (the pool stopped, no other engine process): far 7.37 ms, at the face
+7.91, the session's scene 6.98, the card 5.36 GB, all within (`Saved\Tools\frame_budget\night9`).
+
+**The session room (decision 512, the owner's word at 22:10: a table and a chair in the room, a bat standing in a corner to take in
+the headset).** The scene was first made in `GetUpRoom`, the stand's room with the table (the character at (200, 80), the bat in
+the corner (300, 250)). Its frame at the player's head, the props view of `frame-budget.ps1` with its spec in the scratchpad:
+
+| Room, as lit | GPU ms at the character | p99 | Toward the table |
+| --- | --- | --- | --- |
+| `GetUpRoom`, two stationary lamps, never baked | 9.57 | 10.91 | 9.55 |
+| `GetUpRoom` baked (Preview), on this machine only | 9.67 | 10.82 | 9.30 |
+| `GetUpRoom` with `r.Shadow.PerObject=0` | 8.49 | 9.80 | - |
+| `SessionRoom`: the test room's lamps, baked, the same table and chair | 7.92 | 9.07 | 7.42 (the corner 6.40) |
+| the test room's session (`room_stand_npc`), for comparison | 6.98 | 7.40 | - |
+
+The bake took nothing off: it is the two stationary lamps, each with the shadows of the character and of every thing, and their
+light. `GetUpRoom`'s bake was taken back (its map made again unlit by `gen-assets.ps1`, as every other run has it; `Content\Generated`
+is not committed). `Specs/rooms/session_room.json` is the test room's size and lamps with `getup_room.json`'s table and chair moved
+to (-100, -60) and (-100, -10); `Tools\bootstrap.ps1` bakes it (`bake-session-room`). `Tools\frame_budget.json` has the view `props`
+(the head 80 cm before the character at (150, 40)), limit 8.5 ms: 7.94 ms with four views in one process, the card 5.60 GB
+(`Saved\Tools\frame_budget\night9_four`).
+
+The bat stands knob up in the corner (250, 200), leaning 10 degrees into it, its knob 1.8 cm off both walls: 1.1 cm of settling in
+10 s and still. Whether a hand can take it there: the right hand comes open to 15 cm under the knob (the handle's middle is 9), closes,
+lifts and carries it before the player. Fifteen variants, the lean 10, 20 and 25 degrees and five turns of the hand (none; turned
+-45 and 135 degrees about the vertical; fingers down and up), all took it by the handle in the fist with no slip
+(`Saved\Sweeps\corner_bat`): the fist closes 10 to 12 cm from the handle's middle, which the grab draws into it (`grab_handle_cm`
+15). A first try with the hand at 31 cm up the bat from its middle took nothing: the open hand's plate met the walls 4 to 5 cm short
+of the handle. Kept as `prop_take_bat_corner` (the 10 degrees' lean, the hand unturned), in the session room; pictures
+`Saved\Scenarios\prop_take_bat_corner\sheet4.png`.
+
+The session on the scene without a person: `play.ps1 -Smoke -File Tools\play_props.json` 15 of 15. The made-up headset's walk
+(`play.ps1 -Demo -Walk -File Tools\play_props.json`) puts the head 80 cm before the character facing it and passes 9 of 10: its
+slide along the character went 17.4 cm the wrong way for 30 (the character it presses with 200 N fell under it otherwise; the same
+places in the test room slide 31.1 cm and miss `hands_keep_up_with_a_walk` by 12.5 cm for its limit instead; without the things,
+the same -17.4). The walk's checks are written for `room_stand_npc`'s approach at an angle; not a defect of the scene, and the
+stick, the turns, the buttons and the kick by Y pass on it. The suite 429 of 429 with the new scenario, `rev507`'s 428 hashes
+unchanged.

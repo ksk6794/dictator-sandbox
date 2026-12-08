@@ -67,6 +67,9 @@ The owner in the headset, SteamVR up (a run in the headset is never started unat
 - the frame as it was before, for the comparison: the same with
   `-CVars "r.HairStrands.SkyAO=1,r.AmbientOcclusionMaxQuality=100,r.SSS.HalfRes=0,sandbox.CharacterShadow=0"`
 - a further step's figure: the first with `-CVars "r.HairStrands.Voxelization=0"` for step 2
+- the session with things to take (decision 512): `powershell -ExecutionPolicy Bypass -File Tools\play.ps1 -VR -File Tools\play_props.json`,
+  in the session room, lit as the test room is (the stand: 7.92 ms at the character, the view `props` of `Tools\frame_budget.json`;
+  the stand's room with the table, `GetUpRoom`, two stationary lamps, took 9.6 ms and is not for the headset)
 - the look: `powershell -ExecutionPolicy Bypass -File Tools\play.ps1 -VR`, with the same `-CVars` for the picture as it was
   or for a further step
 

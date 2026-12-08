@@ -405,6 +405,10 @@ takes the table's -y side and -x end and the chair's +x side and back to be open
 A piece may have `mass_kg`: it is then a thing with mass and no part of the map. A scenario (or a session) that loads the map puts it into the world as a prop of the piece's name (`FScenarioSpec::AddRoomProps`), unless the scenario lists a prop of that name itself; the
 pieces' places are read from the spec in the project's folder, so a change needs no new map, only one for a piece that becomes static or movable.
 `movable_room.json` is `getup_room.json` with a table of 30 kg and a chair of 5 kg (`Tools\getup-stand.ps1 -FurnitureRoom movable_room`).
+`session_room.json` (decision 512) is the room of the headset's session with things to take, `Tools/play_props.json`: the test room's
+size and lamps, so that its frame is the test room's (one stationary lamp, the rest baked; `GetUpRoom`, lit by two stationary lamps
+and never baked, took 2.6 ms more of the headset's frame), with `getup_room.json`'s table and chair, static, 100 cm toward -x and 60
+cm toward -y. `Tools\bootstrap.ps1` bakes it after the test room (its step `bake-session-room`).
 
 Limitations: box shape only, engine grid material, no windows or doors; furniture without `mass_kg` is static boxes.
 

@@ -392,7 +392,8 @@ With `"at_prop": "bat"` instead of `at_bone` (decision 498, a thing taken again)
 where that prop's own origin is (the point its `location_cm` put) as the event begins, along the world's axes; with
 `"turn_with_prop": true` as well they, and the hand's turns, are first turned about the vertical by as far as the thing's x has
 turned, level, since it was put (none if its x stands within about 17 degrees of upright, now or then). A path written for the
-thing as the scenario put it then takes it up wherever it came to lie (`prop_retake_*`, made by
+thing as the scenario put it then takes it up wherever it came to lie (`prop_take_bat_corner`, the bat that stands in the corner
+of the headset's session, `Tools/play_props.json`, decision 512; `prop_retake_*`, made by
 `Tools/python/throw_scenarios.py`, with `prop_catch_box`, a box caught in flight). A name that is no prop is an error in the log
 and fails the run (`all_events_applied`).
 
