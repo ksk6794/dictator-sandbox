@@ -18520,7 +18520,7 @@ landing's jump went (`palm_belly_holds` 278 to 143 N*m, `strike_punch_forearm` 2
 `legs_phase_step_hit`, `legs_wall_side_stands`) and its jumps were no better than with `start_from_target` alone: 34 scenarios over
 200 N*m both, over 300 6 for 2, the largest 409 for 386. The landing's jump goes, but the standing scenarios are on edges a few
 centimetres of the legs' targets tip, and other jumps take its place. Not kept: a part of its own, with the steps' outcomes looked at
-in films, not a switch to add tonight.
+in films, not a switch to add tonight (the patch is kept as `Saved/Tools/c25_landing/land_live_frame.patch`, which `Tools\clean-saved.ps1` leaves).
 
 ### The belly hold's palms on the belly (7 December 2026, decision 477, under decision 476)
 
