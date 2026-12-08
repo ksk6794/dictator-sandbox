@@ -19637,12 +19637,12 @@ found driven only then lost the speed that mattered); (3) `prop_held_box_face` a
 of 0.8 kg or more square on a loaded lower leg at 6 m/s or more; the floor of 501 and 507 goes to the frame's largest report's bone, so
 one frame gives one of the trunk's, the head's and the legs' rules. The suite 428 of 428 with the hashes of `shin507`; baseline `rev507`.
 
-**The scorecard after 506 and 507 (21:28).** `Tools
+**The scorecard after 506 and 507 (21:25).** `Tools
 atural.ps1 -Quick -Label q507`, on the suite of 21:24 with the files' values,
 beside `q504`: every row's verdict as it was; C25 386 N*m (`life_regroup_soon`) in both, over 100 N*m in 249 scenarios for 248 (the new
 `prop_held_box_face`); C44 the face held after 23 knockdowns for 22 (the same scenario); C41 out as in `q504` (decision 505).
 
-**Things thrown at an arm, tried and taken back (21:28 to 21:43).** The light box thrown at 8, 12 and 16 m/s across the body's side at
+**Things thrown at an arm, tried and taken back (21:27 to 21:32).** The light box thrown at 8, 12 and 16 m/s across the body's side at
 the shoulder, the forearm and the hand (`Saved\Sweeps\aud_a25`, `aud_a26`, twelve aims): the arms hang close to the trunk and the box
 meets the trunk (decision 475's sharp blow: covered) or misses; on the left upper arm at 12 m/s it met it with 3.5 N*s and the forearm
 with 1.5, unnoticed. 507's rule for the arms (a `sharp_arm_thing_ns` of its own, built, `aud_a27`) changed no run: the box meets the round
