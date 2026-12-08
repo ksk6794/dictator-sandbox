@@ -18620,6 +18620,13 @@ With the lying arms' damping lowered as well (`life.supine_arms` 1, `states.lyin
 - the phase-timed scenarios: `fall_phase_catch_hit` and `_push`, `protect_phase_cover_hit` and `_push`, `getup_gathers_over_a_second`;
 - `command_get_up_near` and `palm_knockdown_face`.
 To the owner with the recommendation to take both and rewrite the fifteen; not done without his word.
+Read check by check against `sign_479b` (8 December, 03:00): in seven the scripted hands find no wrist (no grab, no drag, no pull of
+the arm), and those are rewrites of their paths; the rest are the body's own figures, each of which moves the wrong way: the first
+get-up of `command_get_up_near` begins at 8.54 s for 7.70, the body after `fall_phase_catch_*`'s fall is not at rest within 3 s,
+`protect_phase_cover_*` does not end standing, the hand's acceleration in `getup_gathers_over_a_second`'s first second is 24.5 m/s2
+for 9.5 (the jerk C49 counts), and the palm over the face in `palm_knockdown_face` stays 3.3 cm off for 2.4. So the recommendation
+is now: the get-up's start with the arms let down (its later start and its jerk) put right first, then both on and the hands' paths
+rewritten.
 
 ### A camera that follows the body (8 December 2026, under decision 476)
 
