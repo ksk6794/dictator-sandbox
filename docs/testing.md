@@ -19709,3 +19709,55 @@ places in the test room slide 31.1 cm and miss `hands_keep_up_with_a_walk` by 12
 the same -17.4). The walk's checks are written for `room_stand_npc`'s approach at an angle; not a defect of the scene, and the
 stick, the turns, the buttons and the kick by Y pass on it. The suite 429 of 429 with the new scenario, `rev507`'s 428 hashes
 unchanged.
+
+### The night's re-check of the switches on under a delegation (decision 513)
+
+Each switch that a delegation had put on and that still waited for the owner's look, filmed with it off (`_a`) and as in the files
+(`_b`), the same scenario, `-Camera close -Follow`, a picture every 0.0333 s with a video, all sixteen through one `film.ps1 -Films`;
+the two sides side by side in `Saved\Films\<tag>\pair.mp4` and six moments of each in `compare.jpg`. A first pass with the quarter
+and side cameras showed the body too small to judge and the thrown things' strips began before the throw; filmed again close and,
+for the throws, from 0.2 s before the thing met the body.
+
+| Tag | Decision, switch off | Scenario | Off | As in the files |
+| --- | --- | --- | --- | --- |
+| `rc477` | 477, `behaviour.belly_hold_up_cm=0` | `strike_punch_torso` | the palms low, at the groin | the palms on the belly |
+| `rc478` | 478, `behaviour.palm_lower_lying=0` | `strike_punch_head` | the arms fly up over the head as the face is let go | the palms come down onto the chest |
+| `rc479` | 479, `fall.sign_step_support_s=0` | `push_chest_80_steps` | an arm thrown back and the head tipped as a step lands | the step lands with the arms low |
+| `rc481` | 481, `balance.pull_walk_held_yield=0` | `grab_pull_standing` | the body walks past the hand that holds it | it stops at the hand |
+| `rc482` | 482, `behaviour.cover_prone_legs=0` | `protect_hit_rising_trunk` | the legs drawn up | the legs half down; a small difference, no jerk |
+| `rc504` | 504, `reactions.fell_by_speed_min_kg=0` | `prop_throw_box_face_hard` | 0.5 kg at 10.9 m/s on the head lays the body flat | a hand to the face, it stands (flinch, standing at 7.09 s) |
+| `rc506` | 506, `reactions.fell_by_speed_driven_share=0` | `prop_held_box_face` | the fist with the box at 12.7 m/s: a stagger with a hand to the face | it falls as from the fist (20 N*s on the head) |
+| `rc507` | 507, `reactions.sharp_leg_thing_ns=0` | `prop_throw_box_shin_hard` | a flinch of 5.1 N*s | felt as 10 N*s, a flinch and a look toward the thrower |
+
+All eight kept as they are; 504, 506 and 507 are among the questions of the headset's session page, `Saved\Films\vr_session_9dec`.
+
+### R4's braced level of the tone kit, measured (decision 514)
+
+What was left of decision 227's kit after decision 455: `tone.braced.arms.stiffness` 2.5, `tone.braced.neck.stiffness` 1.5,
+`tone.braced.spine.stiffness` 1.3 (a hit of 10 N*s or more braces the body for 1 s, `tone.brace_from_ns`, `brace_hold_s`). The suite
+with them (`suite.ps1 -Tune ... -Label n9_braced`): 422 of 429, and C25 467.7 N*m in `prop_chair_strikes_back` for its 439. The seven
+and that scenario over six sets (`sweep.ps1 -Name n9_braced -Sets`):
+
+| Set | Fails, and what |
+| --- | --- |
+| the whole (2.5, 1.5, 1.3) | 7: `legs_wall_side_stands` falls (an energy gain of 12.4 J for 5); both `palm_jaw_*_holds` take a step (`max_recovery_steps` 1 for 0); `protect_hit_rising_legs`' cover drops the head at 2.23 m/s for 2; three stances miss by 0.3 cm (feet apart 1.29 for 1, the stance 1.27 for 1, fore and aft 2.45 for 2.4) |
+| arms 1.5 | 1: `legs_kick_ankle_back_gathers`' stance 1.19 cm for 1 |
+| arms 2 | 1: `legs_wall_side_stands` falls (11.9 J) |
+| neck 1.5 | none of the eight |
+| spine 1.3 | 3: the stance after the kick, `palm_jaw_left_holds`' step, the cover's head 2.21 m/s |
+| arms 1.5, neck 1.2, spine 1.1 | 3: the same three |
+
+The arms braced add a fall beside a wall, the spine braced a step to a palm on the jaw; the neck alone changes nothing that a film
+shows. The braced level stays at 0 (its factors 1); felt by hand only if the owner asks, with the `-Tune` of the whole set on
+`Tools\play.ps1 -VR`.
+
+### Before the headset's session: a recording and its report on the session room
+
+`Tools\recording-report.ps1 -Name vr_check` on the recording of his session of 24 November: 72.3 s, five hits on the head, the
+replay not as the session saw it (the states differ, the pelvis 152.8 cm off at the end), as on every earlier reading of that
+recording: it was made before L1 to L8 changed the body. `Tools\play.ps1 -Demo -File Tools\play_props.json -Record n9_props_demo`
+then `recording-report.ps1 -Name n9_props_demo`: 300 frames, two pushes on the chest, the replay as the session saw it, the pelvis
+0.00 cm off; the replay's scenario carries the session room's map and its bat, box and crate. A grab demo on the same scene
+(`play.ps1 -Demo -Grab -File Tools\play_props.json`): `PLAY GRAB OK`. The grab demo records nothing whatever its `-Record`: a session
+records from its first frame only without `-Demo` (`bRecordFromStart` in `SandboxPlaySubsystem.cpp`), and a demo only in its hands'
+and walk's paths; the first try took that for a fault.

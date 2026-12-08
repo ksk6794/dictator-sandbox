@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 512; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 514; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -64,7 +64,7 @@ before it.
 **Tone and the steady head**
 
 - The four levels' factors are 1 but the relaxed level's neck and arms, on with the relaxed arms and neck (455); the braced level is the ready one, so a brace, by a hit or by anticipation in a session with perception, brings a relaxed neck and arms up to ready and changes no other stiffness. By: `tone.relaxed.neck.stiffness` 0.6, `tone.relaxed.arms.stiffness` 0.5, `tone.braced` (all its factors 1), `tone.brace_from_ns` 10. Decisions: 455, 232, 103, 12.
-- A real braced level beside the relaxed one is built as one kit of values; its two switches are on with the relaxed arms and neck (455): a hit of 10 N*s or more braces the body for a second, and the relaxed tone holds only for an upright body. The rest of the kit waits for his yes by hand in the headset. By: `docs/recon/w8/kit.ps1`; `tone.brace_from_ns` 10, `tone.upright_only` 1. Decisions: 455, 227.
+- A real braced level beside the relaxed one is built as one kit of values; its two switches are on with the relaxed arms and neck (455): a hit of 10 N*s or more braces the body for a second, and the relaxed tone holds only for an upright body. The kit's braced level stays at 0, the braced factors 1: measured on the night of 8 to 9 December it fells a body beside a wall, adds a step to a palm on the jaw and takes C25 over its limit. By: `docs/recon/w8/kit.ps1`; `tone.brace_from_ns` 10, `tone.upright_only` 1, `tone.braced` all 1. Decisions: 514, 455, 227.
 - While the body is upright, calm and not struck within a second its neck is damped four times more, so that the head does not wobble in a step; on a hit the level's own damping is back at once. By: `reactions.head_steady_damping` 4, `reactions.head_steady_after_hit_s` 1.0. Decisions: 257, 238, 234.
 - A step's foot lifted only once the centre of mass is over the stance foot is built and stays at 0. By: `balance.lift_by_com` 0. Decisions: 234.
 
@@ -863,7 +863,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - R10's four switches (`behaviour.fear`, `behaviour.stay_down`, `behaviour.protect`, `behaviour.commands`), kept as switches, "folded once
   the owner has seen them in the headset" (78, 87); no row says whether they are now folded into the behaviour.
 - The softness judged by his hand (103): the relaxed arms and neck have his "годится" on films (232) but no session by hand; the braced
-  level of R4's tone kit has no word of his (227); a session with the table in the scene (L8's was without furniture, 193).
+  level of R4's tone kit, left at 0 by 514 for a fall and a step it adds, felt only if he asks (227, 514); a session with the table in the scene (L8's was without furniture, 193).
 
 **His remarks on films with no answering film**
 
@@ -1017,7 +1017,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 513 rows (512 numbers; two rows carry the number 390): 309 in force, 148 revised, 14 turned back, 41 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 515 rows (514 numbers; two rows carry the number 390): 310 in force, 149 revised, 14 turned back, 42 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1247,7 +1247,7 @@ Of the register's 513 rows (512 numbers; two rows carry the number 390): 309 in 
 | 224 | 12-01 | body | in force | FR-46: a sweep of a loaded lower leg by the hit's sum, left at 0 |
 | 225 | 12-01 | hands | in force | The desktop's slap on Z and push on X; no wind-up, no walking |
 | 226 | 12-02 | R4 | revised by 237 | R4's core: the upright assist given by the legs, none now |
-| 227 | 12-02 | body | open | R4's tone: a relaxed and a real braced level as one kit, at 0 |
+| 227 | 12-02 | body | revised by 514 | R4's tone: a relaxed and a real braced level as one kit, at 0 |
 | 228 | 12-02 | body | revised by 231 | FR-46 by the kick's speed: a sweep of a loaded lower leg, built at 0 |
 | 229 | 12-02 | R4 | turned back by 237 | R4's core: what the stagger's hold is for; nothing switched |
 | 230 | 12-02 | body | in force | Morning page, films 1 and 2: the knee's anatomical hinge stays on |
@@ -1534,6 +1534,8 @@ Of the register's 513 rows (512 numbers; two rows carry the number 390): 309 in 
 | 510 | 12-08 | tools | one-off | The owner keeps the bat's roll as it is (roll resistance 0.05 g) |
 | 511 | 12-08 | behaviour | one-off | The owner keeps the face hold's bend as it is, the palm's middle 1.8 cm off the brow (C41 out there) |
 | 512 | 12-08 | headset | in force | The headset's session in a room with a table and a chair and a bat standing in its corner to take (Tools/play_props.json, the session room); by his word; for his look in the headset |
+| 513 | 12-08 | behaviour | one-off | The night's re-check on film pairs of 477, 478, 479, 481, 482, 504, 506 and 507: all kept |
+| 514 | 12-09 | body | in force | R4's tone kit: the braced level stays at 0 (a fall beside a wall, a step to a palm on the jaw, C25 over its limit); the rest on since 455 |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
