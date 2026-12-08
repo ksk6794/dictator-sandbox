@@ -605,8 +605,11 @@ foreach ($throwName in @($suiteRan.Keys | Where-Object { $_ -like 'grab_throw_*'
             if ([double]$path[$i - 1].grip -ge 0.5 -and [double]$path[$i].grip -lt 0.5) {
                 $j = $i - 1
                 while ($j -gt 0 -and [double]$path[$j - 1].grip -ge 0.5 -and (($path[$j - 1].location_cm -join ',') -ne ($path[$j].location_cm -join ','))) { $j-- }
-                $swings += [pscustomobject]@{ x = [double]$path[$i].location_cm[0] - [double]$path[$j].location_cm[0]; y = [double]$path[$i].location_cm[1] - [double]$path[$j].location_cm[1]
-                    s = [double]$path[$i].t - [double]$path[$j].t; release = [double]$throwEvent.t + [double]$path[$i].t }
+                # The swing ends where the hands stop, which may be a pause before the grips open.
+                $k = $i
+                while ($k -gt $j + 1 -and (($path[$k - 1].location_cm -join ',') -eq ($path[$k].location_cm -join ','))) { $k-- }
+                $swings += [pscustomobject]@{ x = [double]$path[$k].location_cm[0] - [double]$path[$j].location_cm[0]; y = [double]$path[$k].location_cm[1] - [double]$path[$j].location_cm[1]
+                    s = [double]$path[$k].t - [double]$path[$j].t; release = [double]$throwEvent.t + [double]$path[$i].t }
                 break
             }
         }

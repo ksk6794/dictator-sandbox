@@ -18793,3 +18793,21 @@ answered in 48 with the first motion 0.30 s after it in all 50 (C39: 0.2 to 1.0 
 seeds: held by one hand (`Saved/Matrix/getup_seeds/hold1_481`) 145 of 150 stand and 30 pulled free (9, 13 and 8 by seed), by two
 (`hold2_481`) 145 stand and none pulled free: as after decision 472, both within the rule. The session's self-tests without a headset
 (`play.ps1 -Smoke`, `-Demo -Grab`, `-Demo -Walk -Room`, `record-replay.ps1` and `-Walk`) all pass.
+
+## The night's code read again, and the scorecard at the end (8 December 2026, 04:35 to 05:00, under decision 476)
+
+A fresh reader was given the night's whole diff of `Source`, `Tools` and `Config` (`git diff ca88c67`) and found no defect: every
+switch at 0 is gated, the pull walk's new fields are cleared with the walk, the new measures only read, every new name is in
+`VisitValues`, its check and `body.json`. Two small inaccuracies, put right: `film.ps1 -FromFirstEvent` began its strip 0.4 s before
+the event and not 0.3 (`-Around` takes 0.1 s of its own), and it takes the place of `-Times`, now said; `natural.ps1`'s C32 counted
+the pause between the hands' stop and the grips' opening in the swing, which made the swing's speed in the text about 17% low (the
+angle and the growth it judges unchanged).
+
+The whole suite against `held_481`: 383 of 383, four changed, the four retimed scenarios that move (`command_give_hand_risen_refused`
+keeps its hashes: a refused command leaves the body alone). The scorecard `-Quick` (`Saved/Natural/night8_final`): 22 within, 12
+outside, against 23 and 11 at 03:45; the one row that moved is C33, and it moved by its source: with a stand with a viewer near on
+disk (run tonight for the closing checks, seed 1) the row reads it in place of the suite's four `protect_near_*`, and in that stand
+one of the 9 attempts turned back lowers the pelvis at 1.30 m/s (limit 1.0). The same stand with the night's four switches on
+(`behaviour.belly_hold_up_cm`, `behaviour.palm_lower_lying`, `fall.sign_step_support_s`, `balance.pull_walk_held_yield`) at 0 gives
+the same 1.30 m/s: it was there before the night. The last such stand written here (November, `r10near_max`) had 0.94 on three
+seeds; what took it over 1.0 since is not looked for tonight and goes to the owner's list.
