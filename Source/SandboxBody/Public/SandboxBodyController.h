@@ -1334,6 +1334,9 @@ private:
 		double StartS = 0.0;
 		double LastS = 0.0;
 		double StartShare = 1.0;
+		/** Decision 506: a light thing's blow since StartS (N*s) and the most it was seen coming at (m/s). */
+		double BlowNs = 0.0;
+		double ComesMps = 0.0;
 	};
 	TArray<FComingContact> ComingContacts;
 	double FrameSizeNs = 0.0;

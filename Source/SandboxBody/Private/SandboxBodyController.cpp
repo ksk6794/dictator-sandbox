@@ -11735,8 +11735,19 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 		{
 			Contact->StartS = ElapsedS;
 			Contact->StartShare = ShareNow;
+			Contact->BlowNs = 0.0;
+			Contact->ComesMps = 0.0;
 		}
 		Contact->LastS = ElapsedS;
+		// Decision 506 (reactions.fell_by_speed_driven_share): a light thing that has brought more than that share of its own momentum
+		// has a hand behind it and keeps the rules of speed; only a free one loses them (decision 504).
+		bool bLightFree = bLightThing;
+		if (bLightThing && Tuning.Reactions.FellBySpeedDrivenShare > 0.0)
+		{
+			Contact->BlowNs += SizeNs;
+			Contact->ComesMps = FMath::Max(Contact->ComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
+			bLightFree = Contact->BlowNs <= Tuning.Reactions.FellBySpeedDrivenShare * OtherComponent->GetMass() * Contact->ComesMps;
+		}
 		const double Share = ElapsedS - Contact->StartS <= Tuning.Thresholds.FlinchWindowS ? FMath::Max(Contact->StartShare, ShareNow) : ShareNow;
 		FrameSlowNs += SizeNs * (1.0 - Share);
 		// FR-46 by speed (reactions.sweep_fell_from_mps): how fast the thing came at a lower leg (read here, judged with the leg's blow; read
@@ -11754,7 +11765,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 						LegComesMps[Side] = 0.0;
 						LegComesStartS[Side] = ElapsedS;
 					}
-					LegComesMps[Side] = FMath::Max(LegComesMps[Side], bLightThing ? 0.0 : Mps);
+					LegComesMps[Side] = FMath::Max(LegComesMps[Side], bLightFree ? 0.0 : Mps);
 					LegComesS[Side] = ElapsedS;
 					LegComesMaxMps[Side] = FMath::Max(LegComesMaxMps[Side], Mps);
 				}
@@ -11769,7 +11780,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					HeadComesMps = 0.0;
 					HeadComesStartS = ElapsedS;
 				}
-				HeadComesMps = FMath::Max(HeadComesMps, bLightThing ? 0.0 : Mps);
+				HeadComesMps = FMath::Max(HeadComesMps, bLightFree ? 0.0 : Mps);
 				HeadComesS = ElapsedS;
 				// Decision 501 (reactions.sharp_head_thing_ns, knockdown_head_speed_hands_only): the same, kept apart for a thing with
 				// weight and for a hand (read only while either switch is on).

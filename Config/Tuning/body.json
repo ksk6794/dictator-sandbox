@@ -849,6 +849,7 @@
     "sharp_head_from_mps": 3,
     "sharp_head_full_mps": 7,
     "fell_by_speed_min_kg": 0.8,
+    "fell_by_speed_driven_share": 1.5,
     "knockdown_head_speed_hands_only": 0,
     "head_steady_damping": 4,
     "head_steady_after_hit_s": 1.0,

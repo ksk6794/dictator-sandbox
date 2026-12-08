@@ -1222,6 +1222,13 @@ struct FSandboxReactionTuning
 	 */
 	double FellBySpeedMinKg = 0.0;
 	/**
+	 * Decision 506: a light thing (FellBySpeedMinKg) whose blow, summed over the flinch's window, is more than this share of its own
+	 * momentum (its mass by the speed it came at) has something behind it, a hand that holds it, and keeps the rules of speed: a free
+	 * thing can give at most its momentum and its bounce (a box of 0.5 kg thrown at the face at 10.4 m/s gave 3.3 N*s; the same box
+	 * held and driven at 12.7 m/s gave 15.4). 0: every light thing, held or free, as decision 504 had it.
+	 */
+	double FellBySpeedDrivenShare = 0.0;
+	/**
 	 * Decision 501: 1: the knockdown by speed (knockdown_head_from_mps) is by a hand's speed only, and a thing with weight fells the
 	 * body by what it is felt as (knockdown_head_ns): the rule by speed was made because a fist's sum does not grow with its speed, and
 	 * a free thing's impulse does. 0: by any thing's speed, as before.

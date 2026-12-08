@@ -19607,3 +19607,15 @@ heel or its fingers is held where it touches and only moved in while it presses 
 `palm_hit_head_stands` is in contact with the head 1.97 s of its 2.5 (1.84 without the bend) and presses 44 N at most (37); in
 `hit_head_30_stands` 1.61 s (1.33) and 72 N (48). The hand is on the face all the while; the palm is tilted on the round brow, its middle
 1.8 cm off it. C41's figure is the middle's.
+
+**Decision 506: a light thing with a hand behind it (21:00 to 21:20).** The review's first finding measured: the box of 0.5 kg grabbed
+from the floor by the right fist and driven at the face (the hand from 135 to -5 cm at 6, 8, 10 and 12 m/s, at two heights; `Saved\aud501\scen19`,
+`Saved\Sweeps\aud_a19`). With 504 the two at 10 and 12 m/s that met the head with the box alone (12.7 and 16.1 m/s, 15.4 N*s and more)
+stood with a face hold; without it they fell, as a fist does from 8 m/s; the others fell by their sum (37 N*s and more: the box and then
+the fist) either way, and at 6 m/s none fell. A thrown box gives at most its momentum and its bounce: 3.3 N*s at 10.4 m/s for 0.5 kg.
+`reactions.fell_by_speed_driven_share`: a light thing whose blow over the flinch's window passes that share of its mass by its seen speed
+keeps the rules of speed. At 1.5 and at 2 (`aud_a20`, the eight held and the 13 suite scenarios with the light box): the held ones fall at
+8 m/s and over, every thrown, bounced, caught and re-taken box has the hashes of 504 alone. 1.5 chosen (the free thing's 1.1 with the
+head's own motion under it, the held box's 2.4 well over). Kept as `prop_held_box_face` (falls, the head's speed at least 9 m/s). The suite
+428 of 428: the 427 of `bathead505` with their hashes, so no row of the scorecard can move. Film pair `Saved\Films\props_audit_506_held`
+(above 504 alone: the body staggers and holds its face; below: it goes down backward as from a fist).

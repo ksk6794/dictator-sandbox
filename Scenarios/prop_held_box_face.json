@@ -1,0 +1,164 @@
+{
+  "name": "prop_held_box_face",
+  "comment": "Decision 506: the light box (0.5 kg) held in the right fist and driven into the face at about 10 m/s (the hand from 135 to -5 cm in 0.14 s); the box meets the head at 12.7 m/s with 15.4 N*s, more than its own momentum can give (0.5 kg by 12.7 m/s, by reactions.fell_by_speed_driven_share 1.5): a hand is behind it, and the head's rule of speed fells the body as a fist's would. With the share at 0 (decision 504 alone) it stood with a face hold.",
+  "duration_s": 10,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "props": [
+    {
+      "name": "box",
+      "size_cm": [
+        20,
+        20,
+        20
+      ],
+      "mass_kg": 0.5,
+      "location_cm": [
+        150,
+        60,
+        10
+      ],
+      "surface": {
+        "restitution": 0.1
+      }
+    }
+  ],
+  "events": [
+    {
+      "t": 0.0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            195,
+            60,
+            30
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            172,
+            60,
+            10
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.8,
+          "location_cm": [
+            163,
+            60,
+            10
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            163,
+            60,
+            10
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.7,
+          "location_cm": [
+            135,
+            0,
+            166
+          ]
+        },
+        {
+          "t": 2.7,
+          "location_cm": [
+            135,
+            0,
+            166
+          ]
+        },
+        {
+          "t": 2.8400000000000003,
+          "location_cm": [
+            -5,
+            0,
+            166
+          ]
+        },
+        {
+          "t": 3.54,
+          "location_cm": [
+            -5,
+            0,
+            166
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.64,
+          "location_cm": [
+            -5,
+            0,
+            166
+          ],
+          "grip": 0
+        },
+        {
+          "t": 4.14,
+          "location_cm": [
+            120,
+            -60,
+            190
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grabs": 1,
+    "fell": true,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.head_comes_upright_mps": {
+        "min": 9
+      }
+    }
+  }
+}
