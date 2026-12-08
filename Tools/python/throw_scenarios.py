@@ -356,13 +356,7 @@ for _thing in ("bat", "box_light"):
         THROWS.append({"name": "prop_reach_%s_%d" % ("bat" if _thing == "bat" else "box", _v), "thing": _thing, "speed_mps": float(_v),
                        "accel_s": 0.15, "release_cm": [150, 150, 130], "pitch_deg": 20.0, "heading_deg": 90.0, "tail_s": 5.0, "shift_cm": [0, -900, 0],
                        "expect": dict(STANDING, effector_grabs=1, fell=False, end_state="standing", hit_events=0),
-                       "comment": "The %s thrown away from the body along the floor, the hand asked for %d m/s, 20 degrees up from 1.3 m: how far a throw goes by its force (decision 501)." % ("bat" if _thing == "bat" else "light box", _v)})
-THROWS += [
-    {"name": "prop_throw_bat_belly", "thing": "bat", "speed_mps": 12.0, "accel_s": 0.15, "release_cm": [15, 200, 120],
-     "target_cm": (0.0, 5.0, 100.0), "aim_fix_cm": [-36.0, -12.0, 30.0],
-     "expect": dict(STANDING, effector_grabs=1, min_felt_impulse_ns=0.5),
-     "comment": "The bat thrown hard at the belly from 1.9 m, asked for 12 m/s (decision 501, the audit of thrown things)."},
-]
+                       "comment": "The %s thrown along the floor past the body's side, from 9 m behind it, the hand asked for %d m/s, 20 degrees up from 1.3 m: how far a throw goes by its force (decision 501)." % ("bat" if _thing == "bat" else "light box", _v)})
 _ROOM = {"map": "/Game/Generated/Maps/GetUpRoom", "body_location_cm": [-200, -150, 0], "tail_s": 5.0}
 THROWS += [
     dict(_ROOM, name="prop_wall_bat_fast", thing="bat", speed_mps=12.0, accel_s=0.15, release_cm=[150, 60, 140], thing_at_cm=[157.0, 60, 3.4],

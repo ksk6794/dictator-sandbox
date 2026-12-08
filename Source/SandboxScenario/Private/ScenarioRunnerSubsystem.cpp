@@ -1421,14 +1421,18 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			// how far it turned, and when it last moved. Still is under 2 cm/s and 0.2 rad/s: a probe's threshold, not tuning (a thing
 			// at rest on the floor reads under a tenth of that).
 			// A passage through the static world (decision 501, read only): the middle's line from the frame before to now meets a
-			// static shape, and does not begin inside one. Of a thing no hand holds, from its first letting go on.
+			// static shape from outside, and its line back from now meets one from outside too: the middle is through, not sunk into a
+			// surface for a frame (the review of the evening). Of a thing no hand holds, from its first letting go on.
 			if (bThrown && Track.ReleaseS < NowS - KINDA_SMALL_NUMBER && FVector::DistSquared(Track.LastCom, ComNow) > 1.0)
 			{
 				FHitResult Passage;
 				FCollisionQueryParams PassageQuery(SCENE_QUERY_STAT(SandboxPropPassage), false);
 				PassageQuery.AddIgnoredActor(Prop);
+				FHitResult Back;
 				if (GetWorld()->LineTraceSingleByObjectType(Passage, Track.LastCom, ComNow, FCollisionObjectQueryParams(ECC_WorldStatic), PassageQuery) &&
-					!Passage.bStartPenetrating)
+					!Passage.bStartPenetrating &&
+					GetWorld()->LineTraceSingleByObjectType(Back, ComNow, Track.LastCom, FCollisionObjectQueryParams(ECC_WorldStatic), PassageQuery) &&
+					!Back.bStartPenetrating)
 				{
 					++Track.WorldTunnelFrames;
 				}

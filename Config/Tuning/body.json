@@ -847,7 +847,7 @@
     "sharp_head_thing_ns": 20,
     "sharp_head_from_mps": 3,
     "sharp_head_full_mps": 7,
-    "knockdown_head_speed_hands_only": 1,
+    "knockdown_head_speed_hands_only": 0,
     "head_steady_damping": 4,
     "head_steady_after_hit_s": 1.0,
     "second_blow_within_s": 0

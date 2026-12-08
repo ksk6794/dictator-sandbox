@@ -19477,8 +19477,8 @@ felt by its speed; the head had only the knockdown by speed (8 m/s, decision 240
 gravity on: a prop; a hand has none) that comes at the head along its push faster than 3 m/s is felt as at least 20 N*s by a smooth step
 to 7 m/s. The speeds are lower than the trunk's 5 and 9 because a turning bat meets the head obliquely: the runner's 8.2 m/s against the
 bone was 6.4 along the push (with the trunk's 5 to 9 m/s and 25 N*s the fast bat was felt as 8.3, a flinch and no hold). 20 is between
-the hold's 10 and the knockdown's 35. `reactions.knockdown_head_speed_hands_only` 1: a thing with weight no longer fells by its speed
-alone; its sum grows with it (a heavy thing at the head fells by the 35 N*s it brings; not run). `behaviour.face_hold_stoop` 2: while the face hold's palm
+the hold's 10 and the knockdown's 35. `reactions.knockdown_head_speed_hands_only` 1 would take the knockdown by speed (decision 240) by a
+hand's speed only, a thing with weight falling by its sum; built and left at 0 (below: the review). `behaviour.face_hold_stoop` 2: while the face hold's palm
 is on, the stoop pose twice over (the spine 4 and 10 degrees forward, the neck 16), in over 0.35 s and out over 0.8 s. The first trial
 bent every face-holding body: `palm_face_then_belly` (a fist to the face, then one into the belly) walked 8 steps for 4 and failed its
 limit of 5; the stoop is now only for a body that stands or flinches and holds no belly, and it walks its 4.
@@ -19523,3 +19523,23 @@ went off the bare floor's edge at 10 m (43 m "at rest"). The bat rolls on after 
 The box comes back at 0.17 of the speed it met the wall with: its 0.1 and the wall's 0.3 averaged, 0.2. The bat met end first turns
 over the wall and gives its speed to its spin. No passage through a wall or the floor in any run of the night (a bat at 8 m/s moves 4.5
 cm a substep, under the walls' 20 cm; CCD sweeps from 0.4 of a body's smallest size a substep).
+
+**Tried after 501 and taken back (20:00 to 20:15).** Two trials, each a value at 0 in the files and a sweep beside it, neither kept,
+nothing of them in the code: (1) a thing with weight at the trunk graded from 3 m/s instead of decision 475's 5, by the share of its
+mass in 0.8 kg (`Saved\Sweeps\aud_a6`, twelve throws at the chest and the belly): the box at 7 m/s and the fast bat were felt already
+by 475 (16.7 to 43.7 N*s, the hand to the struck chest), the trial raised them to 27.5 to 45 and the box at 5 m/s from nothing to a
+flinch (10.9); no belly doubled over (40 N*s). 475 already gives the trunk its reactions; not worth a switch. (2) A thing with weight at
+a collarbone or an upper arm felt as at least 30 N*s, graded 3 to 7 m/s as the head's (`Saved\Sweeps\aud_a7`, the six aims of the
+fast bat that meet the left shoulder): the bat's end meets the shoulder glancing, 3 to 4 m/s along its push for the runner's 7 to 8.5
+against the bone; one of six reached the grade, a flinch of 5 N*s. Put on the page as a question. Also looked at, changed nothing: a box
+of 5 kg dropped on the head (`prop_drop_box_on_head`) meets it at about 2.5 m/s and is felt as 8.2 N*s, a flinch, under the face hold's
+10 (decision 489, the owner's); a crate of 10 kg thrown low (`prop_throw_heavy_fast_chest`) meets the pelvis and leans on the shins, a
+flinch; a fall backward over a box (`prop_fall_on_box`) goes over it head first.
+
+**The review of the evening's diff (20:20).** A fresh reader of the code found: `Tools/python/throw_scenarios.py` held a throw at
+the belly never written to `Scenarios` (its aim met the thigh), taken out; `world_tunnel_frames` counted a thing that sank
+into a surface for a frame as a passage, now the middle's line must meet a static shape from outside both ways (0 in every run, as
+before); the knockdown's text gave the speed of anything at the head, now the one that decided; and `knockdown_head_speed_hands_only` 1
+took the knockdown by speed from a bat held in the fist too (a held thing's gravity is on as a thrown one's; a held bat swung at the
+head no scenario has), so it is 0 in the files: the face throws meet the head under 8 m/s along their push and are the same at 0 and 1.
+The suite against `pain501`: 424 of 424, every hash the same; 78 unit tests.

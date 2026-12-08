@@ -1205,7 +1205,7 @@ struct FSandboxReactionTuning
 	double SharpNs = 0.0;
 	/**
 	 * Decision 501 (the owner's words of 8 December 2026: things thrown with force hurt): a thing with weight (a thrown or
-	 * swung prop; not a hand, whose gravity is off) that comes at the head faster than sharp_from_mps is felt by every reaction as a
+	 * swung prop; not a hand, whose gravity is off) that comes at the head faster than sharp_head_from_mps is felt by every reaction as a
 	 * hit of at least this many N*s, graded from sharp_head_from_mps to sharp_head_full_mps as the trunk's sharp_ns: a light thing at
 	 * speed gives the head little impulse (a box of 0.5 kg at 6.8 m/s gave it 3 N*s, under a flinch). The speed is the thing's along the
 	 * push it gives (a bat thrown at 8 m/s, turning, meets the head at 4 to 6.5). Only the sum the reactions read. 0: off, as before.

@@ -12591,7 +12591,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					FallRun.bPlainFall = true;
 				}
 				EnterState(ESandboxBodyState::Falling, bFelledBySum ? FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head"), HeadHitNs)
-					: FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head at %.1f m/s"), HeadHitNs, HeadComesMps));
+					: FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head at %.1f m/s"), HeadHitNs, ComesMps));
 				// L3, C44 (behaviour.knockdown_face): once it lies it takes its face in both palms.
 				if (Tuning.Behaviour.KnockdownFace > 0.5 && Tuning.Behaviour.PalmHold > 0.5)
 				{
