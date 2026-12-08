@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 502; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 503; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -90,7 +90,7 @@ before it.
 - A contact is a hit by the share of it brought by a thing coming at the body, a thing as a hand: none at 0.5 m/s, all of it at 1.0 m/s; a body that runs into a nearly still hand feels a push or a press. By: `reactions.hit_by_speed` 1, `reactions.hit_none_mps` 0.5, `reactions.hit_full_mps` 1.0, `reactions.hit_seen_margin_cm` 30. Decisions: 206, 205, 199.
 - A blow is judged by the body's own sum of the hit. Into the groin and the solar plexus it is moderate from 40 N*s and strong from 100. By: `reactions.double_over_ns` 40, `behaviour.belly_curl_from_ns` 100. Decisions: 91, 43.
 - On the face a blow is moderate from 10 N*s and knocks the body down from 35 N*s by its sum, or when it reaches the head at 8 m/s or faster with at least a flinch's sum; by a hand's speed only is built and stays at 0 (a held bat would lose it). By: `behaviour.face_hold_from_ns` 10, `reactions.knockdown_head_ns` 35, `reactions.knockdown_head_from_mps` 8, `reactions.knockdown_head_speed_hands_only` 0. Decisions: 501, 240, 239, 89, 43.
-- A thrown thing hurts: a thing with weight that comes at the head fast is felt as at least 20 N*s, graded from 3 m/s to 7 (a light box or a bat gives the head 3 or 4 N*s of impulse); a thing at the trunk from 5 m/s as at least 45 N*s, graded to 9 m/s, as any thing. Only the sum the reactions read; the physics as it is. By: `reactions.sharp_head_thing_ns` 20, `reactions.sharp_head_from_mps` 3, `reactions.sharp_head_full_mps` 7, `reactions.sharp_from_mps` 5, `reactions.sharp_full_mps` 9, `reactions.sharp_ns` 45; `prop_throw_box_face`, `prop_throw_bat_face_fast`. Decisions: 502, 501, 475.
+- A thrown thing hurts: a thing with weight that comes at the head fast is felt as at least 20 N*s, graded from 3 m/s to 7 (a light box or a bat gives the head 3 or 4 N*s of impulse); a thing at the trunk from 5 m/s as at least 45 N*s, graded to 9 m/s, as any thing. Only the sum the reactions read; the physics as it is; a thing that meets a collarbone or an upper arm glancing stays a light blow. By: `reactions.sharp_head_thing_ns` 20, `reactions.sharp_head_from_mps` 3, `reactions.sharp_head_full_mps` 7, `reactions.sharp_from_mps` 5, `reactions.sharp_full_mps` 9, `reactions.sharp_ns` 45; `prop_throw_box_face`, `prop_throw_bat_face_fast`. Decisions: 503, 502, 501, 475.
 - A fall is not called by a doubled-over pose alone: the pelvis's tilt allowed before a fall is the stance's threshold plus a fifth of the forward bend the pose asks for. By: `thresholds.fall_tilt_deg` 30, `thresholds.fall_tilt_by_pose` 0.2; `strike_punch_belly_steps`. Decisions: 163, 11.
 - No fall by rule after a second blow: two blows of 30 N*s into the chest 0.4 s apart are stood. The rule that fells is built and stays at 0. By: `reactions.second_blow_within_s` 0. Decisions: 124, 113.
 - The step begins at once: a person's delays stay off, and C10's human figure is not a bound on this body's step. By: `reactions.reflex_delay_s` 0, `balance.decision_s` 0.03 (the body's own, not a person's delay). Decisions: 451, 443, 126, 113, 103, T3. (Question 14 below; answered by 451.)
@@ -1015,7 +1015,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 503 rows (502 numbers; two rows carry the number 390): 303 in force, 148 revised, 14 turned back, 37 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 504 rows (503 numbers; two rows carry the number 390): 304 in force, 148 revised, 14 turned back, 37 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1522,6 +1522,7 @@ Of the register's 503 rows (502 numbers; two rows carry the number 390): 303 in 
 | 500 | 12-08 | hands | in force | A thing passed from hand to hand; the second hand's line the way of its grip axis (effectors.hand.grab_line_sense 1), no end-for-end turn; switched on by his word on the pair |
 | 501 | 12-08 | reactions | in force | A thrown thing hurts: a thing at the head felt as a sharp blow by its speed (reactions.sharp_head_thing_ns), the face hold bends the trunk (behaviour.face_hold_stoop); on under the delegation of 8 December; the knockdown by a hand's speed only built at 0; kept by his yes (502) |
 | 502 | 12-08 | reactions | one-off | The owner keeps decision 501 as it is: the palm on the face and the trunk bent a little |
+| 503 | 12-08 | reactions | in force | A thing that meets the shoulder glancing stays a light blow (no sharp blow there); the audit of thrown things goes on two hours |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
