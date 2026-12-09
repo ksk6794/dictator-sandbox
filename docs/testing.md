@@ -20285,3 +20285,14 @@ at 6.5 m/s instead of the pelvis. Filmed from the quarter (`Saved\Films\t518q_bo
 `Saved\Films\t518_close.jpg`): the arm comes in over `guard_blend_s` 0.5 s and is still by the side as the thing lands; it rises
 after. Left at 0. The suite with it at 0 (and decision 517's two fixes after its independent reading) against `rev517`: 433 of 433
 hashes the same.
+
+## The owner's answers of 9 December morning, and a thing at a leg at 20 N*s (decisions 534 and 535)
+
+The sixteen questions of `Saved\Films\night_9dec\index.html` and `Saved\Films\vr_session_9dec\index.html`, one at a time, each answered by
+the recommended option (decision 534): 517 to 533 kept on, 521 and the slow lean with the palms to be judged in the headset, the movable chair
+and a hand to a pressed head made after the session. The bat at the leg raised to 20 (decision 535): `reactions.sharp_leg_thing_ns` 20 for
+507's 10. The suite against `rev533b`, 444 of 444, one scenario moved: `prop_throw_box_shin_hard`, the box thrown hard at the left calf, now
+felt as 20 N*s for 10; a flinch and a look at 10 and at 20, the settled turn 3.613 rad/s for 3.625 and the assist's share 0.0069 for 0.0070
+(`Saved\Sweeps\leg20_cmp`). The night's probe of the held bat at the thigh with it at 20 (`Saved\Sweeps\n9_batleg20`, "The held bat swung
+at the legs") is what he chose on: 10.3 N*s and a look, no hurt leg (25). The scorecard `-Quick` (`Saved\Natural\leg20`): every verdict of
+`final9d`. Baseline `rev535`.

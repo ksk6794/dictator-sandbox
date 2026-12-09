@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 533; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 535; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -89,7 +89,7 @@ before it.
 
 - A contact is a hit by the share of it brought by a thing coming at the body, a thing as a hand: none at 0.5 m/s, all of it at 1.0 m/s; a body that runs into a nearly still hand feels a push or a press. By: `reactions.hit_by_speed` 1, `reactions.hit_none_mps` 0.5, `reactions.hit_full_mps` 1.0, `reactions.hit_seen_margin_cm` 30. Decisions: 206, 205, 199.
 - A blow is judged by the body's own sum of the hit. Into the groin and the solar plexus it is moderate from 40 N*s and strong from 100. By: `reactions.double_over_ns` 40, `behaviour.belly_curl_from_ns` 100. Decisions: 91, 43.
-- On the face a blow is moderate from 10 N*s and knocks the body down from 35 N*s by its sum, or when it reaches the head at 8 m/s or faster with at least a flinch's sum; by a hand's speed only is built and stays at 0 (a held bat would lose it). By: `behaviour.face_hold_from_ns` 10, `reactions.knockdown_head_ns` 35, `reactions.knockdown_head_from_mps` 8, `reactions.knockdown_head_speed_hands_only` 0; a thing lighter than 0.8 kg (a cardboard box) fells neither the head nor a leg by its speed, only by its sum, `reactions.fell_by_speed_min_kg` 0.8, unless it brings more than 1.5 times its own momentum (a hand behind it: a box held in the fist and driven into the face fells as a fist), `reactions.fell_by_speed_driven_share` 1.5. A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s by 8 m/s (a flinch and a look toward the thrower, not a hurt leg), `reactions.sharp_leg_thing_ns` 10, `sharp_leg_from_mps` 4, `sharp_leg_full_mps` 8; so is a thing no hand holds that comes at an arm (a flinch and a look, the push as the contact gave), `reactions.sharp_arm_thing_ns` 10, `sharp_arm_from_mps` 4, `sharp_arm_full_mps` 8, on under the owner's delegation for his yes; and a light thing no hand drives that comes at the trunk fast is felt as up to 15 N*s, not the fist's 45 (a flinch standing, a hand on the place lying), `reactions.sharp_trunk_light_ns` 15, on under the delegation for his yes. Decisions: 520, 519, 507, 506, 504, 501, 240, 239, 89, 43.
+- On the face a blow is moderate from 10 N*s and knocks the body down from 35 N*s by its sum, or when it reaches the head at 8 m/s or faster with at least a flinch's sum; by a hand's speed only is built and stays at 0 (a held bat would lose it). By: `behaviour.face_hold_from_ns` 10, `reactions.knockdown_head_ns` 35, `reactions.knockdown_head_from_mps` 8, `reactions.knockdown_head_speed_hands_only` 0; a thing lighter than 0.8 kg (a cardboard box) fells neither the head nor a leg by its speed, only by its sum, `reactions.fell_by_speed_min_kg` 0.8, unless it brings more than 1.5 times its own momentum (a hand behind it: a box held in the fist and driven into the face fells as a fist), `reactions.fell_by_speed_driven_share` 1.5. A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 20 N*s by 8 m/s (a flinch and a look toward the thrower, not a hurt leg), `reactions.sharp_leg_thing_ns` 20, `sharp_leg_from_mps` 4, `sharp_leg_full_mps` 8; so is a thing no hand holds that comes at an arm (a flinch and a look, the push as the contact gave), `reactions.sharp_arm_thing_ns` 10, `sharp_arm_from_mps` 4, `sharp_arm_full_mps` 8, on under the owner's delegation for his yes; and a light thing no hand drives that comes at the trunk fast is felt as up to 15 N*s, not the fist's 45 (a flinch standing, a hand on the place lying), `reactions.sharp_trunk_light_ns` 15, on under the delegation for his yes. Decisions: 535, 520, 519, 507, 506, 504, 501, 240, 239, 89, 43.
 - A thrown thing hurts: a thing with weight that comes at the head fast is felt as at least 20 N*s, graded from 3 m/s to 7 (a light box or a bat gives the head 3 or 4 N*s of impulse); a thing at the trunk from 5 m/s as at least 45 N*s, graded to 9 m/s, as any thing. Only the sum the reactions read; the physics as it is; a thing that meets a collarbone or an upper arm glancing stays a light blow. By: `reactions.sharp_head_thing_ns` 20, `reactions.sharp_head_from_mps` 3, `reactions.sharp_head_full_mps` 7, `reactions.sharp_from_mps` 5, `reactions.sharp_full_mps` 9, `reactions.sharp_ns` 45; `prop_throw_box_face`, `prop_throw_bat_face_fast`. Decisions: 503, 502, 501, 475.
 - A fall is not called by a doubled-over pose alone: the pelvis's tilt allowed before a fall is the stance's threshold plus a fifth of the forward bend the pose asks for. By: `thresholds.fall_tilt_deg` 30, `thresholds.fall_tilt_by_pose` 0.2; `strike_punch_belly_steps`. Decisions: 163, 11.
 - No fall by rule after a second blow: two blows of 30 N*s into the chest 0.4 s apart are stood. The rule that fells is built and stays at 0. By: `reactions.second_blow_within_s` 0. Decisions: 124, 113.
@@ -868,6 +868,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - The softness judged by his hand (103): the relaxed arms and neck have his "годится" on films (232) but no session by hand; the braced
   level of R4's tone kit, left at 0 by 514 for a fall and a step it adds, felt only if he asks (227, 514); a session with the table in the scene (L8's was without furniture, 193).
 
+- The held bat swung fast (521: `effectors.hand.spin_target` at 0 until he has swung it) and a slow lean into the player or a wall with the palms (after 529's not taken): both «Сначала в очках» (534).
+
 **His remarks on films with no answering film**
 
 - A kick under the knee that throws the leg forward instead of bending the knee (116, "not quite"), the lean forward from the ankles
@@ -885,6 +887,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 
 **Decided, and the work not done**
 
+- The session room's chair made movable, to be taken, pushed and let fall; and a hand brought to a head pressed down: both "after the session" (534).
 - The cover of a struck thigh from the knees, on its limit's edge (388, 390b): measured over the rise on 7 December, the limits hold at
   5 moments of 14; what fails is the fall from the knees itself (the covering hand lands and carries, the head comes down at 2 to 2.6
   m/s), and a palm laid during that fall was tried and taken back (`docs/testing.md`, "The cover of a struck thigh from the knees, tried and left").
@@ -1020,7 +1023,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 534 rows (533 numbers; two rows carry the number 390): 323 in force, 150 revised, 17 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 536 rows (535 numbers; two rows carry the number 390): 323 in force, 151 revised, 17 turned back, 45 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1531,7 +1534,7 @@ Of the register's 534 rows (533 numbers; two rows carry the number 390): 323 in 
 | 504 | 12-08 | reactions | in force | A light thing (under 0.8 kg) fells neither the head nor a leg by its speed, only by its sum (reactions.fell_by_speed_min_kg); on under the delegation |
 | 505 | 12-08 | behaviour | in force | The face hold's bend pulls a palm on the brow 1.8 cm off it (C41); behaviour.face_hold_stoop_neck built at 1; kept by his word (511) |
 | 506 | 12-08 | reactions | in force | A light thing that brings more than 1.5 times its own momentum has a hand behind it and keeps the rules of speed (reactions.fell_by_speed_driven_share); on under the delegation |
-| 507 | 12-08 | reactions | in force | A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s (reactions.sharp_leg_thing_ns); on under the delegation |
+| 507 | 12-08 | reactions | revised | A thing with weight that comes at a leg faster than 4 m/s is felt as a hit of up to 10 N*s (reactions.sharp_leg_thing_ns); on under the delegation; 20 by 535 |
 | 508 | 12-08 | behaviour | one-off | The owner keeps 10 N*s for the face hold: a 5 kg box on the crown (8.2 N*s) is a flinch |
 | 509 | 12-08 | tools | one-off | The owner keeps the walls' bounce as it is (the engine's default material) |
 | 510 | 12-08 | tools | one-off | The owner keeps the bat's roll as it is (roll resistance 0.05 g) |
@@ -1553,6 +1556,8 @@ Of the register's 534 rows (533 numbers; two rows carry the number 390): 323 in 
 | 526 | 12-09 | reactions | in force | A thrown thing on the trunk felt apart from a fist, on at 20: a body getting up is not laid flat by a thrown bat, a lying one lays a hand on its chest (with 517) |
 | 527 | 12-09 | get-up | in force | The clear side a body on its back turns over is clear of the player's own body as well (getup.turn_away also looks at the player's own body, PlayerBody) |
 | 533 | 12-09 | reactions | in force | A body that lies on its back looks at a leg or a foot a thing with weight struck from above, as an upright one does (behaviour.look_lying_struck 1) |
+| 534 | 12-09 | process | one-off | The owner's sixteen answers to the night of 8 to 9 December: 517 to 533 kept; 521 and the slow lean after the headset; the movable chair and the hand to a pressed head after the session |
+| 535 | 12-09 | reactions | in force | A thing at a leg felt as up to 20 N*s, as the head and the trunk (reactions.sharp_leg_thing_ns 20), by his word |
 | 532 | 12-09 | reactions | in force | A foot struck from above by a thing with weight is pulled out from under it, 20 cm away, the other foot closing the stance (life.pull_foot_out_cm 20) |
 | 531 | 12-09 | reactions | turned back | A hand brought to the head a hand presses down: a wide swing before the face and a fall in one press of four; not taken |
 | 530 | 12-09 | reactions | in force | A blow more down than across on a leg or a foot from a thing with weight that no hand holds (a thing let fall on it) is looked at where it struck (behaviour.look_down_struck 1) |
