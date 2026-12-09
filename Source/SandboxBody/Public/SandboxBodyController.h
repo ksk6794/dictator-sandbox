@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxBellyHold;
 class FSandboxFaceHold;
 class FSandboxProneLegs;
 class FSandboxSupineArms;
@@ -621,9 +622,12 @@ private:
 	FSandboxProneLegs* ProneLegs = nullptr;
 	/** R5, C37 (behaviour.face_hold): made always. */
 	FSandboxFaceHold* FaceHold = nullptr;
+	/** R5, C38 (behaviour.belly_hold): made always. */
+	FSandboxBellyHold* BellyHold = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxBellyHold;
 	friend class FSandboxFaceHold;
 	friend class FSandboxProneLegs;
 	friend class FSandboxSupineArms;
@@ -2098,20 +2102,6 @@ private:
 	void StepGazeToward(double DeltaTime, const FVector& PointCm, double MaxYawDeg, double MaxPitchDeg);
 	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
 	bool NearestViewer(double MaxCm, FVector& OutCm) const;
-	/**
-	 * R5, C38 (behaviour.belly_hold): both hands on the struck belly or groin while doubled over: whether on, placed, the struck body and
-	 * the place on it and the way the blow came from (both in its frame, so that they turn with it), when the hands go, whether the left hand
-	 * takes the second point (chosen once, as the hands are placed), and where each was last.
-	 */
-	bool bBellyHoldOn = false;
-	bool bBellyHoldPlaced = false;
-	FName BellyHoldBone;
-	FVector BellyHoldLocal = FVector::ZeroVector;
-	FVector BellyHoldAwayLocal = FVector::ZeroVector;
-	double BellyHoldFromS = -1.0;
-	bool bBellyHoldSwap = false;
-	FVector BellyHoldPointCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	void UpdateBellyHold(double DeltaTime);
 	/**
 	 * Audit 10 (life.hold_hand): the palm of a free hand laid on the place a hand holds or something presses. Since when the body
 	 * has been held or pressed without a break (-1: it is not), whether this hold has had its hand, the hand that is there (-1 none)

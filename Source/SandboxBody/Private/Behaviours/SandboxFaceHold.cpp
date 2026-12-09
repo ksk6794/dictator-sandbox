@@ -1,6 +1,7 @@
 #include "SandboxFaceHold.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxBellyHold.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 
@@ -25,7 +26,7 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	if (DueS >= 0.0 && Body.ElapsedS >= DueS - KINDA_SMALL_NUMBER)
 	{
 		DueS = -1.0;
-		if (bCan && HandSide < 0 && !Body.bBellyHoldOn && !FromWay.IsNearlyZero())
+		if (bCan && HandSide < 0 && !Body.BellyHold->IsOn() && !FromWay.IsNearlyZero())
 		{
 			// The struck side of the face, and the hand whose shoulder is nearer to it; not an arm whose placement (a guard let go, a
 			// catch) is still fading, which a new point would make jump.
@@ -138,7 +139,7 @@ void FSandboxFaceHold::TickStoop(double DeltaTime)
 	const FSandboxBehaviourTuning& Life = Body.Tuning.Behaviour;
 	// (Only a body that stands or flinches and holds no belly: bent on a stagger's steps or on a doubling over it walked twice as
 	// many steps, palm_face_then_belly 8 for 4.)
-	const bool bStoop = HandSide >= 0 && bPlaced && !Body.bBellyHoldOn &&
+	const bool bStoop = HandSide >= 0 && bPlaced && !Body.BellyHold->IsOn() &&
 		(Body.States.Now == ESandboxBodyState::Standing || Body.States.Now == ESandboxBodyState::Flinch);
 	StoopShare = bStoop ? (Life.FaceHoldStoopInS > 0.0 ? FMath::Min(StoopShare + DeltaTime / Life.FaceHoldStoopInS, 1.0) : 1.0)
 		: (Life.FaceHoldStoopOutS > 0.0 ? FMath::Max(StoopShare - DeltaTime / Life.FaceHoldStoopOutS, 0.0) : 0.0);
