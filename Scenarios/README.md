@@ -778,6 +778,10 @@ mean over the state's frames, largest first (`mean`, `peak`, `up_mean`, `horizon
 run's log has a line four times a second while the body gets up: the clip's time, how far the pelvis and the feet
 are from where the clip has them, and what the floor carries of each foot.
 
+**What the muscles' controls were handed** (`control.push`, AQ-4): `passes`, how many times the body's tuning was handed to the
+controls of its muscles and its assist; `empty_passes`, those that handed nothing new; `controls`, how many controls were handed new
+values (a control is handed its values only when they differ from what it holds). `stand_npc` holds it under 4000.
+
 **Clips** (`control.clips`, one entry for each clip a `clip_pose` event read): its length and keys, where it
 has the pelvis at its start and end (`pelvis_start_cm`, `pelvis_end_cm`: in the space of the clip's root,
 scaled to this body), and for every joint how the clip fits the body. `reference_turn_deg` is the angle between

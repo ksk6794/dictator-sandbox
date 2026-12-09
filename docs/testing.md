@@ -20622,3 +20622,25 @@ same hashes (`tune_live_solver` and every scenario that tunes in its run among t
 and replay 12 of 12. `profile.ps1` alone and rendered, `hit_chest_200_falls`: `EnterState` 0.052 ms at its longest for 2.561 (AQ-2's
 label `aq2`), `ReadStateTuning` 0.008 for 2.533; the body's tick 0.117 ms a frame, its longest 0.371 ms for 2.716. The suite's
 longest frame of the body's tick 14.9 ms in `step_clip_left_right` (eight processes side by side).
+
+## AQ-4: the muscles' controls handed only what changed (9 December 2026)
+
+`PushTuningToControls` (31 callers, every tick while an ease runs) handed every muscle's and assist's control its values each pass,
+28 controls, and set the solver's iteration counts on every body. Physics Control's `SetControlData` and `SetControlMultiplier` only
+store what they are given (`UPhysicsControlComponent`, the engine's source), and nothing else writes these controls or the counts, so
+a value handed again did nothing. The pass still works every value out as before; a control is now handed its values only when they
+differ from what it was last handed (`FPhysicsControlData`'s and `FPhysicsControlMultiplier`'s own `==`), the counts only when they
+change, and none is asked to look for a set of its name (no set carries one: `bApplyToSetsWithName` false). What was handed is kept in
+the source alone (`FSandboxPushedControls`; Physics Control stays a private dependency of the body's module).
+
+The run writes what was handed (`control.push`: `passes`, `empty_passes`, `controls`), and `stand_npc` holds it under 4000 controls
+in its 440 passes (2780; 12 320 before) with at least one pass that handed nothing: a revert to handing everything fails it, in the
+smoke tier. Over the whole suite 2.74 million controls were handed in 442 897 passes, for about 12.4 million before (78% fewer), and
+46 065 passes handed nothing.
+
+The suite against `aq1`: 444 of 444, no outcome changed, 444 with the same hashes; 90 unit tests; the session's self-test 15 of 15;
+the record and replay of the headset's walk 18 of 18 (a first call ended `RECORD REPLAY ERROR`: the session's walk takes the next
+seed of `Saved\Play\session_seed.txt` and fails some of its checks on some seeds, as found under AQ-28; the bench gives it seed 1).
+`profile.ps1` alone and rendered: `PushTuningToControls` 0.0014 ms a frame in `stand_npc` for 0.0017 (AQ-3's label `aq3`), 0.0026 in
+`hit_chest_200_falls` for 0.0033: the engine's calls were never the larger part of it, and the gain is that much.
+`bench.ps1 -Hashes -Label aq4 -Against aq28`: SAME, 2219 of 2219, 25 of 25 verdicts.

@@ -32,6 +32,10 @@
     "min_settled_head_travel_cm": 2.0,
     "max_settled_angular_speed_rads": 2.0,
     "max_joint_speed_rads": 30.0,
-    "max_physics_step_mean_ms": 1.5
+    "max_physics_step_mean_ms": 1.5,
+    "measures": {
+      "control.push.empty_passes": { "min": 1 },
+      "control.push.controls": { "max": 4000 }
+    }
   }
 }

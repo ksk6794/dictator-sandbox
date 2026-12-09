@@ -989,6 +989,10 @@ public:
 	void GetMuscleJoints(TArray<TPair<FName, FName>>& OutJoints) const;
 	/** Every clip read so far, by path: for result files (how each joint of a clip fits the body). */
 	const TMap<FString, TSharedRef<const FSandboxClipPose>>& GetClips() const { return Clips; }
+	/** AQ-4: PushTuningToControls's passes, those that handed the controls nothing new, and the controls it handed new values. */
+	int32 GetPushPasses() const { return PushPasses; }
+	int32 GetPushPassesEmpty() const { return PushPassesEmpty; }
+	int64 GetPushedControls() const { return PushedControls; }
 	/** The motion library (R2, step 8), built at the first get-up; empty before. For result files. */
 	const FSandboxMotionLibrary& GetMotionLibrary() const { return MotionLibrary; }
 
@@ -2242,6 +2246,16 @@ private:
 	double RestS = 0.0;
 
 	TArray<FMuscle> Muscles;
+	/** AQ-4: the solver's iteration counts PushTuningToControls last set on every body (position, velocity, projection); -1 none. */
+	int32 PushedIterations[3] = { -1, -1, -1 };
+	/** AQ-4: how many controls PushTuningToControls handed new values in its last pass, and over the run: its passes, those that
+	 *  handed nothing and the controls handed. */
+	int32 LastPushedControls = 0;
+	/** What PushTuningToControls last handed each muscle's and assist's control (Physics Control's types are the source's alone). */
+	TSharedPtr<struct FSandboxPushedControls> PushedData;
+	int32 PushPasses = 0;
+	int32 PushPassesEmpty = 0;
+	int64 PushedControls = 0;
 	/** What the tick asks of a bone's name, worked out once at Start from the mesh's skeleton (AQ-2). */
 	FSandboxBoneTable BoneTable;
 	ESandboxMuscleGroup GroupOf(FName Bone) const { return BoneTable.GroupOf(Bone); }

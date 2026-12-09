@@ -17439,26 +17439,52 @@ void USandboxBodyController::UpdateStaggerHold(bool bAtOnce)
 	}
 }
 
+/** AQ-4: what PushTuningToControls last handed each control, by the muscle's and the assist's index. */
+struct FSandboxPushedControls
+{
+	TArray<TOptional<FPhysicsControlData>> Muscles;
+	TArray<TOptional<FPhysicsControlData>> Assists;
+	TArray<TOptional<FPhysicsControlMultiplier>> AssistMultipliers;
+};
+
 void USandboxBodyController::PushTuningToControls()
 {
 	SANDBOX_TIMED_SCOPE(PushTuningToControls, BodyPushTuning);
 	ApplySurface();
-	for (FBodyInstance* Body : Mesh->Bodies)
+	// AQ-4: only what changed is handed over. Physics Control's SetControlData and SetControlMultiplier only store what they are given
+	// (nothing else writes these controls), so handing the same again did nothing; no set carries a control's own name, so they are
+	// not asked to look for one. The iteration counts are set on the bodies by nothing else.
+	LastPushedControls = 0;
+	if (!PushedData)
 	{
-		if (Body && Body->IsValidBodyInstance())
+		PushedData = MakeShared<FSandboxPushedControls>();
+	}
+	PushedData->Muscles.SetNum(Muscles.Num());
+	PushedData->Assists.SetNum(Assists.Num());
+	PushedData->AssistMultipliers.SetNum(Assists.Num());
+	const int32 Iterations[3] = { static_cast<int32>(Tuning.Solver.PositionIterations), static_cast<int32>(Tuning.Solver.VelocityIterations),
+		static_cast<int32>(Tuning.Solver.ProjectionIterations) };
+	if (Iterations[0] != PushedIterations[0] || Iterations[1] != PushedIterations[1] || Iterations[2] != PushedIterations[2])
+	{
+		for (FBodyInstance* Body : Mesh->Bodies)
 		{
-			Body->SetPositionSolverIterationCount(static_cast<uint8>(Tuning.Solver.PositionIterations));
-			Body->SetVelocitySolverIterationCount(static_cast<uint8>(Tuning.Solver.VelocityIterations));
-			Body->SetProjectionSolverIterationCount(static_cast<uint8>(Tuning.Solver.ProjectionIterations));
-			Body->SetOverrideIterationCounts(true);
+			if (Body && Body->IsValidBodyInstance())
+			{
+				Body->SetPositionSolverIterationCount(static_cast<uint8>(Tuning.Solver.PositionIterations));
+				Body->SetVelocitySolverIterationCount(static_cast<uint8>(Tuning.Solver.VelocityIterations));
+				Body->SetProjectionSolverIterationCount(static_cast<uint8>(Tuning.Solver.ProjectionIterations));
+				Body->SetOverrideIterationCounts(true);
+			}
 		}
+		FMemory::Memcpy(PushedIterations, Iterations, sizeof(Iterations));
 	}
 
 	const double FallShare = FallEaseShare();
 	static const FName HeldArmBones[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
 		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
-	for (FMuscle& Muscle : Muscles)
+	for (int32 MuscleIndex = 0; MuscleIndex < Muscles.Num(); ++MuscleIndex)
 	{
+		FMuscle& Muscle = Muscles[MuscleIndex];
 		FSandboxMuscleTuning Group = Tuning.Muscle(Muscle.Group);
 		// R10, step 5: a body that covers itself lying holds the pose with the protect_* muscles, in by its share (none at 0: exact).
 		if (ProtectShare > 0.0)
@@ -17624,7 +17650,13 @@ void USandboxBodyController::PushTuningToControls()
 		Data.bUseSkeletalAnimation = true;
 		// The two bodies are jointed and must never collide, whatever this extra constraint says.
 		Data.bDisableCollision = true;
-		Control->SetControlData(Muscle.Control, Data);
+		TOptional<FPhysicsControlData>& MusclePushed = PushedData->Muscles[MuscleIndex];
+		if (!MusclePushed.IsSet() || !(MusclePushed.GetValue() == Data))
+		{
+			Control->SetControlData(Muscle.Control, Data, /*bApplyToControlsWithName*/ true, /*bApplyToSetsWithName*/ false);
+			MusclePushed = Data;
+			++LastPushedControls;
+		}
 		// The same in physical units, for whoever looks at the controls (GetControlView), for EnterState and for GiveWeightTorque.
 		Muscle.StiffnessNmPerRad = Spring * ChaosAngularDriveScale / TorqueToUnreal;
 		const bool bAsBefore = JointStiffness == 1.0 && JointDamping == 1.0 && !(FallShare < 1.0 && bFallEaseFromSet);
@@ -17633,8 +17665,9 @@ void USandboxBodyController::PushTuningToControls()
 		Muscle.PoseVelocityShare = Data.AngularTargetVelocityMultiplier;
 	}
 
-	for (const FAssist& Assist : Assists)
+	for (int32 AssistIndex = 0; AssistIndex < Assists.Num(); ++AssistIndex)
 	{
+		const FAssist& Assist = Assists[AssistIndex];
 		FSandboxAssistTuning Slot = AssistTuning(Assist.Slot);
 		if (IsSwingFoot(Assist))
 		{
@@ -17686,15 +17719,30 @@ void USandboxBodyController::PushTuningToControls()
 		// 1 N = 100 kg*cm/s^2.
 		Data.MaxForce = static_cast<float>(Slot.MaxForceN * 100.0);
 		Data.bUseSkeletalAnimation = false; // the target is fixed in the world, not taken from the mesh
-		Control->SetControlData(Assist.Control, Data);
+		TOptional<FPhysicsControlData>& AssistPushed = PushedData->Assists[AssistIndex];
+		if (!AssistPushed.IsSet() || !(AssistPushed.GetValue() == Data))
+		{
+			Control->SetControlData(Assist.Control, Data, /*bApplyToControlsWithName*/ true, /*bApplyToSetsWithName*/ false);
+			AssistPushed = Data;
+			++LastPushedControls;
+		}
 
 		FPhysicsControlMultiplier Multiplier;
 		Multiplier.LinearStrengthMultiplier = FVector(
 			StrengthForSpring(Slot.HorizontalNPerM), StrengthForSpring(Slot.HorizontalNPerM), StrengthForSpring(Slot.VerticalNPerM));
 		Multiplier.LinearExtraDampingMultiplier = FVector(
 			Slot.HorizontalNPerM * Slot.DampingS, Slot.HorizontalNPerM * Slot.DampingS, Slot.VerticalNPerM * Slot.DampingS);
-		Control->SetControlMultiplier(Assist.Control, Multiplier);
+		TOptional<FPhysicsControlMultiplier>& MultiplierPushed = PushedData->AssistMultipliers[AssistIndex];
+		if (!MultiplierPushed.IsSet() || !(MultiplierPushed.GetValue() == Multiplier))
+		{
+			Control->SetControlMultiplier(Assist.Control, Multiplier, /*bEnableControl*/ true, /*bApplyToControlsWithName*/ true, /*bApplyToSetsWithName*/ false);
+			MultiplierPushed = Multiplier;
+			++LastPushedControls;
+		}
 	}
+	++PushPasses;
+	PushPassesEmpty += LastPushedControls == 0 ? 1 : 0;
+	PushedControls += LastPushedControls;
 }
 
 void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

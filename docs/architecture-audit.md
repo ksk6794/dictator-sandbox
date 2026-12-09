@@ -30,7 +30,8 @@ their tolerances first (`Tools\outcome_tolerances.json`), then the hashes, with 
 physics step is the bench's; on the last ten changes that moved hashes, 448 moved scenarios came to 15 outcomes, two of them not in
 their reports ([`docs/testing.md`, "AQ-29"](testing.md#aq-29-outcomes-before-hashes-9-december-2026)). **AQ-2 is built** (9 December): the bones' facts made once at `Start` and the get-up's clips read once a process; no hash
 moved, the first get-up's frame 175 to 227 ms down to 9 to 12 ([`docs/testing.md`, "AQ-2"](testing.md#aq-2-what-the-tick-asks-of-a-bones-name-and-the-get-ups-clips-made-once-9-december-2026)). **AQ-3 is built** (9 December): each state's tuning kept until the store's revision moves, made from the values without a
-state with its own laid over by place; no hash moved, `EnterState` 0.05 ms for 2.56 ([`docs/testing.md`, "AQ-3"](testing.md#aq-3-the-tuning-of-each-state-kept-not-read-again-9-december-2026)). Next: AQ-4. The order of work stays
+state with its own laid over by place; no hash moved, `EnterState` 0.05 ms for 2.56 ([`docs/testing.md`, "AQ-3"](testing.md#aq-3-the-tuning-of-each-state-kept-not-read-again-9-december-2026)). **AQ-4 is built** (9 December): a muscle's or the assist's control is handed its values only when they changed, 78% fewer
+calls over the suite, no hash moved ([`docs/testing.md`, "AQ-4"](testing.md#aq-4-the-muscles-controls-handed-only-what-changed-9-december-2026)). Next: AQ-5. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 

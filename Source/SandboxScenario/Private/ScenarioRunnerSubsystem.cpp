@@ -4535,6 +4535,14 @@ void UScenarioRunnerSubsystem::Finish()
 			// R4, decision 274 (balance.clip_lead_finish): the hits a lead finished its step after, and when the first was (-1 none).
 			ControlJson->SetNumberField(TEXT("clip_lead_finishes"), Controller->GetClipLeadFinishes());
 			ControlJson->SetNumberField(TEXT("clip_lead_finished_s"), Controller->GetClipLeadFinishedS());
+			// AQ-4: what PushTuningToControls handed the muscles' and the assist's controls.
+			{
+				const TSharedRef<FJsonObject> Push = MakeShared<FJsonObject>();
+				Push->SetNumberField(TEXT("passes"), Controller->GetPushPasses());
+				Push->SetNumberField(TEXT("empty_passes"), Controller->GetPushPassesEmpty());
+				Push->SetNumberField(TEXT("controls"), static_cast<double>(Controller->GetPushedControls()));
+				ControlJson->SetObjectField(TEXT("push"), Push);
+			}
 			TArray<FString> Paths;
 			Controller->GetClips().GetKeys(Paths);
 			Paths.Sort();
