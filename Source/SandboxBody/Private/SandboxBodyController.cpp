@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxArmPull.h"
 #include "SandboxBodyShared.h"
 #include "Behaviours/SandboxHurtTrunk.h"
@@ -470,6 +471,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	HurtLeg = nullptr;
 	HurtTrunk = nullptr;
 	ArmPull = nullptr;
+	KnockdownFace = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
@@ -618,6 +620,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!ArmPull)
 	{
 		ArmPull = static_cast<FSandboxArmPull*>(Behaviours.Add_GetRef(MakeUnique<FSandboxArmPull>(*this)).Get());
+	}
+	if (!KnockdownFace)
+	{
+		KnockdownFace = static_cast<FSandboxKnockdownFace*>(Behaviours.Add_GetRef(MakeUnique<FSandboxKnockdownFace>(*this)).Get());
 	}
 }
 
@@ -5626,9 +5632,9 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 		return false;
 	}
 	// L3, C44 (behaviour.knockdown_face): not while it holds its face after a knockdown. Never with the switch at 0.
-	if (bKnockFaceOn)
+	if (KnockdownFace->bOn)
 	{
-		OutWhy = FString::Printf(TEXT("it holds its face (%.2f s more)"), KnockFaceUntilS - ElapsedS);
+		OutWhy = FString::Printf(TEXT("it holds its face (%.2f s more)"), KnockdownFace->UntilS - ElapsedS);
 		return false;
 	}
 	// Decision 517 (life.hurt_trunk_lying): not while a hand lies on a struck belly or chest, nor while one is about to go to it.
@@ -6534,9 +6540,9 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		LimbClaims.Ask(ArmLimbs[HurtTrunk->HandSide], ESandboxLimbUser::Palm);
 	}
 	// L3: the palms on the face after a knockdown and over a cover on the floor (nothing while neither is on).
-	for (int32 Side = 0; Side < 2 && (bKnockFaceOn || bCoverPalmsOn); ++Side)
+	for (int32 Side = 0; Side < 2 && (KnockdownFace->bOn || bCoverPalmsOn); ++Side)
 	{
-		if ((bKnockFaceOn && bKnockPalm[Side]) || (bCoverPalmsOn && bCoverPalm[Side]))
+		if ((KnockdownFace->bOn && KnockdownFace->bPalm[Side]) || (bCoverPalmsOn && bCoverPalm[Side]))
 		{
 			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
 		}
@@ -6616,7 +6622,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	LimbClaims.EndTick(ElapsedS, DeltaTime);
 	// Measuring only (decision 137): palms that hold a place of a body that lies, or are being let go from one.
 	BehaviourView.bPalmsHoldLyingNow = States.Now == ESandboxBodyState::Lying &&
-		(bKnockFaceOn || bCoverPalmsOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
+		(KnockdownFace->bOn || bCoverPalmsOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
 }
 
 void USandboxBodyController::PlaceOfferArm(int32 Side, const FVector& Point, double Weight)
@@ -12854,9 +12860,9 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				// L3, C44 (behaviour.knockdown_face): once it lies it takes its face in both palms.
 				if (Tuning.Behaviour.KnockdownFace > 0.5 && Tuning.Behaviour.PalmHold > 0.5)
 				{
-					bKnockFacePending = true;
-					KnockFaceS = ElapsedS;
-					bKnockByFall = false;
+					KnockdownFace->bPending = true;
+					KnockdownFace->PendingS = ElapsedS;
+					KnockdownFace->bByFall = false;
 				}
 			}
 			// R5, C37 (behaviour.face_hold; FR-55): a moderate hit to the face of a body that stays up is held by a hand for a moment, the
@@ -15551,7 +15557,7 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && ElapsedS < ProtectUntilS && bProtectPose && (CoverPlace != ECoverPlace::Head || bHeadPalms) &&
 		States.Now == ESandboxBodyState::Lying;
 	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
-	const bool bFree = !StruggleRun.bAttempting && !IsPosedFromOutside() && !bKnockFaceOn;
+	const bool bFree = !StruggleRun.bAttempting && !IsPosedFromOutside() && !KnockdownFace->bOn;
 	const FSandboxSensedBody* Struck = SenseBody(CoverPalmBone);
 	if (bCoverPalmsWanted && !bCoverPalmsOn)
 	{
@@ -15691,206 +15697,6 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 		}
 	}
 	bCoverPalmsOn = false;
-}
-
-void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateKnockdownFace);
-	// L3, item 7 (C44): a body felled by a blow to its head lays both palms on its face once it lies, each on its own half of the
-	// face, and keeps them there for knockdown_face_s; the get-up waits for it (CanBeginGetUp). Let go when the time is up, when the
-	// body is no longer lying, when a cover or an offered hand takes the arms, or when a hand from outside takes one.
-	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
-	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
-	const bool bLies = States.Now == ESandboxBodyState::Lying;
-	// (A command heard, get_up or give_hand, ends the hold at once: the get-up would else wait for the hold with nothing told to
-	// whoever commanded; the second reading of 29 November.)
-	const bool bFree = !bProtectPose && ElapsedS >= ProtectUntilS && !Offer.bActive && !bGetUpCommanded && !StruggleRun.bAttempting && !IsPosedFromOutside() &&
-		Head && Head->IsValidBodyInstance();
-	if (!bHeadWaysSet && Head)
-	{
-		// The head's own ways from the reference pose, where the mesh faces +y, its left is +x and its top +z.
-		bHeadWaysSet = true;
-		const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-		const int32 Bone = Skeleton.FindBoneIndex(Tuning.Rig.Head);
-		if (Bone != INDEX_NONE)
-		{
-			const FQuat Ref = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Bone).GetRotation();
-			HeadFaceLocal = Ref.UnrotateVector(FVector::YAxisVector);
-			HeadLeftLocal = Ref.UnrotateVector(FVector::XAxisVector);
-			HeadTopLocal = Ref.UnrotateVector(FVector::ZAxisVector);
-		}
-	}
-	if (bKnockFacePending)
-	{
-		if (Life.KnockdownFace <= 0.5 || ElapsedS - KnockFaceS > Life.KnockdownFaceWaitS || States.Now == ESandboxBodyState::GetUp || IsUpright())
-		{
-			bKnockFacePending = false;
-		}
-		// (After the later of the two, the body lying and the blow: a head that strikes while the body already lies waits too.)
-		else if (bLies && bFree && ElapsedS - FMath::Max(States.EnteredS, KnockFaceS) >= Life.KnockdownFaceAfterS && !HeadFaceLocal.IsNearlyZero() &&
-			(IsHandFree(0) || IsArmHeld(0) || ArmCarries(0)) && (IsHandFree(1) || IsArmHeld(1) || ArmCarries(1)))
-		{
-			const FTransform HeadNow = Head->GetUnrealWorldTransform();
-			const FVector Face = HeadNow.GetRotation().RotateVector(HeadFaceLocal);
-			const FVector Left = HeadNow.GetRotation().RotateVector(HeadLeftLocal);
-			const FVector Top = HeadNow.GetRotation().RotateVector(HeadTopLocal);
-			// FR-62 (decision 141, behaviour.fall_hurt_side): after a fall the place is the side of the head that can be reached: not one
-			// that faces the floor, nor the one the world struck it from (a face against a wall). The face, if it is free, with both palms
-			// as after a knockdown; else the free side or the back of the head with the one hand whose shoulder is nearer, held as the
-			// other palms are. (The face alone, against a wall or face down the hands could not come to it: 33 to 47 cm away.)
-			int32 FallSide = -1;
-			if (bKnockByFall && Life.FallHurtSide > 0.5)
-			{
-				bFallHurtSpent = true;
-				const FVector Struck = HeadNow.GetRotation().RotateVector(KnockPushLocal);
-				const FVector Ways[4] = { Face, -Face, Left, -Left };
-				const auto Free = [&Struck](const FVector& Way) { return Way.Z > -0.5 && (Struck.IsNearlyZero() || FVector::DotProduct(Way, -Struck) < 0.5); };
-				if (!Free(Face))
-				{
-					double Best = TNumericLimits<double>::Max();
-					FVector BestOn = FVector::ZeroVector;
-					FVector BestOut = FVector::ZeroVector;
-					int32 BestWay = -1;
-					for (int32 Way = 1; Way < 4; ++Way)
-					{
-						FVector On;
-						FVector Out;
-						if (!Free(Ways[Way]) || !FindSurface(*Head->Engine, Head->GetCOMPosition(), Ways[Way], On, Out))
-						{
-							continue;
-						}
-						for (int32 Side = 0; Side < 2; ++Side)
-						{
-							const FSandboxSensedBody* Shoulder = SenseBody(Side == 0 ? FName(TEXT("upperarm_l")) : FName(TEXT("upperarm_r")));
-							if (!Shoulder || !Shoulder->IsValidBodyInstance() || !IsHandFree(Side) || IsArmHeld(Side) || ArmCarries(Side))
-							{
-								continue;
-							}
-							const double Far = FVector::Dist(Shoulder->GetUnrealWorldTransform().GetLocation(), On);
-							if (Far < Best)
-							{
-								Best = Far;
-								FallSide = Side;
-								BestOn = On;
-								BestOut = Out;
-								BestWay = Way;
-							}
-						}
-					}
-					if (FallSide < 0)
-					{
-						UE_LOG(LogSandbox, Display, TEXT("Body controller: no side of its head can be reached by a free hand at %.3f s: it holds nothing"), ElapsedS);
-					}
-					if (FallSide >= 0)
-					{
-						bKnockPalm[0] = FallSide == 0;
-						bKnockPalm[1] = FallSide == 1;
-						StartPalm(FallSide, Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(BestOn), HeadNow.InverseTransformVectorNoScale(BestOut), /*bBehind*/ BestWay == 1);
-					}
-					else
-					{
-						// No side can be reached: nothing is held, and the get-up waits no longer.
-						bKnockFacePending = false;
-					}
-				}
-			}
-			if (FallSide >= 0)
-			{
-				bKnockFacePending = false;
-				bKnockFaceOn = true;
-				KnockFaceUntilS = ElapsedS + Life.KnockdownFaceS;
-				++BehaviourView.KnockdownFaceHolds;
-				++BehaviourView.FallHurtSideHolds;
-				KnockFaceBeganS = ElapsedS;
-				KnockNearestCm = TNumericLimits<double>::Max();
-				KnockNearerS = ElapsedS;
-				BehaviourView.KnockdownFaceFromS = ElapsedS;
-				BehaviourView.KnockdownFaceToS = ElapsedS;
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: holds the side of its head it can reach with its %s palm at %.3f s (its head met the world at %.3f s)"),
-					FallSide == 0 ? TEXT("left") : TEXT("right"), ElapsedS, KnockFaceS);
-			}
-			// Not a face that lies to the floor: the hands cannot come between.
-			else if (bKnockFacePending && Face.Z > -0.5)
-			{
-				// A hand of an arm the body lies on, or that a hand from outside holds, is not taken (the second reading: lying
-				// on its side the body was asked for the arm under it, 11 cm short for 2.5 s at twice its strength); one palm
-				// is a hold too.
-				int32 Laid = 0;
-				for (int32 Side = 0; Side < 2; ++Side)
-				{
-					const FVector OwnSide = Side == 0 ? Left : -Left;
-					FVector On;
-					FVector Way;
-					bKnockPalm[Side] = IsHandFree(Side) && !IsArmHeld(Side) && !ArmCarries(Side) &&
-						FindSurface(*Head->Engine, Head->GetCOMPosition() + Face * 4.0 - Top * 3.0 + OwnSide * Life.KnockdownFaceSpreadCm, Face + OwnSide * 0.4, On, Way);
-					if (bKnockPalm[Side])
-					{
-						StartPalm(Side, Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(On), HeadNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
-						++Laid;
-					}
-				}
-				if (Laid > 0)
-				{
-					bKnockFacePending = false;
-					bKnockFaceOn = true;
-					KnockFaceUntilS = ElapsedS + Life.KnockdownFaceS;
-					++BehaviourView.KnockdownFaceHolds;
-					KnockFaceBeganS = ElapsedS;
-					KnockNearestCm = TNumericLimits<double>::Max();
-					KnockNearerS = ElapsedS;
-					BehaviourView.KnockdownFaceFromS = ElapsedS;
-					BehaviourView.KnockdownFaceToS = ElapsedS;
-					UE_LOG(LogSandbox, Display, TEXT("Body controller: holds its face with both palms on the floor at %.3f s (knocked down at %.3f s)"), ElapsedS, KnockFaceS);
-				}
-			}
-		}
-	}
-	if (!bKnockFaceOn)
-	{
-		return;
-	}
-	bool bKeep = bLies && bFree && ElapsedS < KnockFaceUntilS && Life.KnockdownFace > 0.5;
-	double NearestCm = TNumericLimits<double>::Max();
-	for (int32 Side = 0; Side < 2 && bKeep; ++Side)
-	{
-		if (bKnockPalm[Side])
-		{
-			bKeep = !IsArmHeld(Side) && UpdatePalm(Side, DeltaTime);
-			NearestCm = PalmRun[Side].GapCm >= 0.0 ? FMath::Min(NearestCm, PalmRun[Side].GapCm) : NearestCm;
-		}
-	}
-	// A hold whose palms cannot come to the face is given up (the body lies against a wall or over furniture), and the get-up
-	// waits no longer: no palm has ever been near in this hold, and none has come nearer for a while or the time to arrive is
-	// over. (By the nearest any palm has come, not by this tick's gap: a palm that arrived and was nudged off for a tick is no
-	// reason; the fourth reading.)
-	if (NearestCm < KnockNearestCm)
-	{
-		KnockNearestCm = NearestCm;
-		KnockNearerS = ElapsedS;
-	}
-	if (bKeep && KnockNearestCm > Life.KnockdownFaceGiveUpCm &&
-		((Life.KnockdownFaceGiveUpS > 0.0 && ElapsedS - KnockNearerS >= Life.KnockdownFaceGiveUpS) ||
-		 (Life.KnockdownFaceReachS > 0.0 && ElapsedS - KnockFaceBeganS >= Life.KnockdownFaceReachS)))
-	{
-		bKeep = false;
-		++BehaviourView.KnockdownFaceGivenUp;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: gives up holding its face at %.3f s: no palm came within %.0f cm of it (the nearest %.1f cm)"),
-			ElapsedS, Life.KnockdownFaceGiveUpCm, KnockNearestCm < TNumericLimits<double>::Max() ? KnockNearestCm : -1.0);
-	}
-	if (bKeep)
-	{
-		BehaviourView.KnockdownFaceToS = ElapsedS;
-		return;
-	}
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (bKnockPalm[Side])
-		{
-			ReleasePalm(Side);
-			bKnockPalm[Side] = false;
-		}
-	}
-	bKnockFaceOn = false;
 }
 
 void USandboxBodyController::ReleasePalm(int32 Side)
@@ -17003,30 +16809,30 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			const bool bOnWorld = Sense.SupportImpulseNs.IsValidIndex(HeadBody->InstanceBodyIndex) && !Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].IsZero();
 			// How fast the head came at what it met: its velocity of the tick before, against the way the world pushes on it (the
 			// whole speed counted a body that slid along a wall at 6 m/s as a head struck at 6).
-			const double IntoMps = bOnWorld ? -FVector::DotProduct(HeadVelocityWasCmS, Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal()) * 0.01 : 0.0;
+			const double IntoMps = bOnWorld ? -FVector::DotProduct(KnockdownFace->HeadWasCmS, Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal()) * 0.01 : 0.0;
 			// (Not while a hold already waits: each bounce would be counted as a fall and would move the time its wait is told from.)
 			if (IsUpright())
 			{
-				bFallHurtSpent = false;
+				KnockdownFace->bHurtSpent = false;
 			}
-			if (bOnWorld && !bHeadOnWorld && IntoMps >= Tuning.Behaviour.FallHurtFromMps && !bKnockFaceOn && !bKnockFacePending &&
-				(States.Now == ESandboxBodyState::Falling || States.Now == ESandboxBodyState::Lying) && (Tuning.Behaviour.FallHurtSide <= 0.5 || !bFallHurtSpent))
+			if (bOnWorld && !KnockdownFace->bHeadOnWorld && IntoMps >= Tuning.Behaviour.FallHurtFromMps && !KnockdownFace->bOn && !KnockdownFace->bPending &&
+				(States.Now == ESandboxBodyState::Falling || States.Now == ESandboxBodyState::Lying) && (Tuning.Behaviour.FallHurtSide <= 0.5 || !KnockdownFace->bHurtSpent))
 			{
-				bKnockFacePending = true;
-				KnockFaceS = ElapsedS;
-				bKnockByFall = true;
-				KnockPushLocal = HeadBody->GetUnrealWorldTransform().InverseTransformVectorNoScale(Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal());
+				KnockdownFace->bPending = true;
+				KnockdownFace->PendingS = ElapsedS;
+				KnockdownFace->bByFall = true;
+				KnockdownFace->PushLocal = HeadBody->GetUnrealWorldTransform().InverseTransformVectorNoScale(Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal());
 				++BehaviourView.FallHurts;
 				BehaviourView.FallHurtMaxMps = FMath::Max(BehaviourView.FallHurtMaxMps, IntoMps);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: its head met the world at %.2f m/s at %.3f s: it will hold it once it lies"), IntoMps, ElapsedS);
 			}
-			bHeadOnWorld = bOnWorld;
-			HeadVelocityWasCmS = HeadBody->GetUnrealWorldVelocity();
+			KnockdownFace->bHeadOnWorld = bOnWorld;
+			KnockdownFace->HeadWasCmS = HeadBody->GetUnrealWorldVelocity();
 		}
 	}
-	if (bKnockFacePending || bKnockFaceOn)
+	if (KnockdownFace->bPending || KnockdownFace->bOn)
 	{
-		UpdateKnockdownFace(DeltaTime);
+		KnockdownFace->Tick(DeltaTime);
 	}
 	// L3: a palm being let go has its turn taken out before its arm is let go (nothing at all while none is).
 	if (PalmRun[0].bLetting || PalmRun[1].bLetting)

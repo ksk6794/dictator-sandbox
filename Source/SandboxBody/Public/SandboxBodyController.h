@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxKnockdownFace;
 class FSandboxArmPull;
 class FSandboxHurtTrunk;
 class FSandboxHurtLeg;
@@ -636,9 +637,12 @@ private:
 	FSandboxHurtTrunk* HurtTrunk = nullptr;
 	/** Audit 10 (life.arm_pull): made always. */
 	FSandboxArmPull* ArmPull = nullptr;
+	/** L3, C44 (behaviour.knockdown_face) and FR-62 (behaviour.fall_hurt): made always. */
+	FSandboxKnockdownFace* KnockdownFace = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxKnockdownFace;
 	friend class FSandboxArmPull;
 	friend class FSandboxHurtTrunk;
 	friend class FSandboxHurtLeg;
@@ -2025,38 +2029,8 @@ private:
 	void ReleasePalm(int32 Side);
 	/** Whether a hand from outside holds this arm (its hand, forearm or upper arm). */
 	bool IsArmHeld(int32 Side) const;
-	/**
-	 * L3, C44 (behaviour.knockdown_face): the face held by both palms on the floor after a knockdown by the head: waiting for the body
-	 * to lie (since when), holding (until when), and the head's own ways (its face's, its left's and its top's, in the head's bone
-	 * space, worked out once from the reference pose).
-	 */
-	bool bKnockFacePending = false;
-	double KnockFaceS = -1.0;
-	/**
-	 * FR-62 (decision 141): the hold was armed by the head meeting the world in a fall, not by a blow; the way the world pushed on the
-	 * head then, in the head's own frame; and a fall's hold spent (laid or given up) until the body stands again, so that a bounce of the
-	 * head does not arm it anew.
-	 */
-	bool bKnockByFall = false;
-	FVector KnockPushLocal = FVector::ZeroVector;
-	bool bFallHurtSpent = false;
-	/** L3, FR-62 (behaviour.fall_hurt): whether the world pushed on the head in the last tick, and the head's velocity then (cm/s). */
-	bool bHeadOnWorld = false;
-	FVector HeadVelocityWasCmS = FVector::ZeroVector;
-	/** The face's hold on the floor that runs: when it began, the nearest a palm has come to the face in it (cm) and when it last came nearer. */
-	double KnockFaceBeganS = -1.0;
-	double KnockNearestCm = -1.0;
-	double KnockNearerS = -1.0;
 	/** When the world last pushed on each arm's hand or forearm with behaviour.palm_carry_n or more (ArmCarries); kept only while a hold on the floor may ask. */
 	double ArmCarriedS[2] = { -1.0e9, -1.0e9 };
-	bool bKnockFaceOn = false;
-	bool bKnockPalm[2] = { false, false };
-	double KnockFaceUntilS = -1.0;
-	bool bHeadWaysSet = false;
-	FVector HeadFaceLocal = FVector::ZeroVector;
-	FVector HeadLeftLocal = FVector::ZeroVector;
-	FVector HeadTopLocal = FVector::ZeroVector;
-	void UpdateKnockdownFace(double DeltaTime);
 	/**
 	 * L3, C43 (behaviour.cover_palms): the palms on the struck place over a cover's pose on the floor: wanted since a cover began
 	 * (the place on the struck body and the way out of it, in its frame), on, and which hands it laid.
