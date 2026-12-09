@@ -20644,3 +20644,36 @@ seed of `Saved\Play\session_seed.txt` and fails some of its checks on some seeds
 `profile.ps1` alone and rendered: `PushTuningToControls` 0.0014 ms a frame in `stand_npc` for 0.0017 (AQ-3's label `aq3`), 0.0026 in
 `hit_chest_200_falls` for 0.0033: the engine's calls were never the larger part of it, and the gain is that much.
 `bench.ps1 -Hashes -Label aq4 -Against aq28`: SAME, 2219 of 2219, 25 of 25 verdicts.
+
+## AQ-5: the runner as trackers (9 December 2026)
+
+The runner's measures were the runner: `SampleFrame` about 1 075 lines, `Finish` about 2 370, each measure's state among the runner's
+members and its writing in the middle of `Finish`. In ten steps, each one checked by the suite against `aq4` (444 of 444, no outcome
+changed, the same hashes) and by `Tools\python\metrics_diff.py`, every `metrics.json` of the suite held key for key against the
+baseline's with the machine's times left out (`METRICS DIFF SAME`, 444 of 444, the checks by name, value, bound and verdict):
+
+- `ScenarioTrackers.h` and `.cpp` (the scenarios' module, private): `FScenarioFrame`, what a sampled frame shows a tracker (the
+  frame, the mesh, the controller, the bodies as sampled, the world for queries), and nine trackers that hold a measure's state, read
+  it each frame and write it: C49's first second of each get-up, C47's blows, the things (the throw, a held thing's blow, what a
+  thrown thing struck, the world's touches, a passage, the bounce and the rest), the hands (penetration, tunnelling, the struck body,
+  C28's grab lead), the feet (the steps, the stance), the assist's load (after the settle time, in a stagger, in the get-up) and R3's
+  fall sense. The runner holds them in `FScenarioTrackers`, made fresh with each run's world, and calls each where it measured before.
+- `Finish` is 211 lines: what the checks and the result share is worked out once (`FFinishState`), then `AddChecks`, `WriteRunJson`,
+  `WriteMetricsJson`, `WriteControlJson`, `WriteEffectorsJson`, `WritePropsJson`, `WriteFaceJson` and `WriteXrJson`, each a part of
+  the old `Finish` moved as it was.
+- A scenario's events by kind (`EScenarioEventKind`, read once by the parser), one handler a kind; no type is compared as a text in
+  the runner.
+- One `FScenarioStage::FeedBody` for the run and the session: what the hands hold of the body, then what moves near it, at the same
+  point of their tick (the session's self-test 15 of 15; record and replay 12 of 12, 12 of 12 seeing, three takes, the walk 18 of 18).
+- 33 of `expect`'s old keys, those that bound one figure the result holds as such, are read as `expect.measures` of its path, the
+  check keeping the key's name and writing its bound as the number alone (`Scenarios/README.md`); no scenario file changed.
+
+What is not done of AQ-5's text, and why: 46 expectations are still checked by hand in `AddChecks` (500 lines), those whose figure
+the result does not hold as such or that ask more than a bound (`min_fall_time_s` passes a body that did not fall, the margins want
+no unsupported frame, `grab_events` also holds the body's account of its holds to the hands', the rest after a fall has a tolerance,
+the get-ups' figures are written only with a get-up, the props' and the grabs' sums are not in the result); each would need a figure
+of its own in the result first, which moves the metrics. The series (`series.csv`, `hands.csv`) and the frame's energy, rest,
+balance and penetration are still in `SampleFrame` (602 lines), and `WriteControlJson` is 1 055 lines; the natural measures were
+already an object of their own (`FNaturalMeasures`). The runner is 4 459 lines and the trackers 1 508, for 5 391 before.
+`bench.ps1 -Hashes -Label aq5 -Against aq28`: SAME, 2219 of 2219, 25 of 25 verdicts.
+
