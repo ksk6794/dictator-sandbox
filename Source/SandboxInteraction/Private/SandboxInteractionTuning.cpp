@@ -75,6 +75,7 @@ namespace
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_held"), Kind), Values.StrikeHeld);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_hold_scale"), Kind), Values.StrikeHoldScale);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_held_full_speed_mps"), Kind), Values.StrikeHeldFullSpeedMps);
+			Visitor(FString::Printf(TEXT("effectors.%s.spin_target"), Kind), Values.SpinTarget);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_s"), Kind), Values.StrikeS);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_speed_mps"), Kind), Values.StrikeSpeedMps);
 			Visitor(FString::Printf(TEXT("effectors.%s.strike_full_speed_mps"), Kind), Values.StrikeFullSpeedMps);
@@ -282,6 +283,7 @@ bool FSandboxInteractionTuning::Validate(FString& OutError) const
 		!CheckRange(TEXT("effectors.hand.strike_held"), Hand.StrikeHeld, 0.0, 1.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_hold_scale"), Hand.StrikeHoldScale, 1.0, 50.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_held_full_speed_mps"), Hand.StrikeHeldFullSpeedMps, 0.0, 100.0, false, OutError) ||
+		!CheckRange(TEXT("effectors.hand.spin_target"), Hand.SpinTarget, 0.0, 1.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_s"), Hand.StrikeS, 0.0, 2.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_speed_mps"), Hand.StrikeSpeedMps, 0.0, 30.0, false, OutError) ||
 		!CheckRange(TEXT("effectors.hand.strike_full_speed_mps"), Hand.StrikeFullSpeedMps, 0.0, 30.0, false, OutError))

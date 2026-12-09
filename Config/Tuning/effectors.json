@@ -55,6 +55,7 @@
       "strike_held": 1,
       "strike_hold_scale": 5,
       "strike_held_full_speed_mps": 9,
+      "spin_target": 0,
       "strike_s": 0.15,
       "strike_speed_mps": 2,
       "strike_full_speed_mps": 4.5,

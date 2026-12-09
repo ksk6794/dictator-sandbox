@@ -19854,6 +19854,29 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A held bat swung fast, and the hand's spin (decision 521)
+
+Swings of the bat held in the right fist at a standing body, made from `prop_bat_blow_torso`'s path (`Saved\Sweeps\n9_bath`,
+`n9_batspeed`, `n9_batarc`). Swept straight across the chest at 120 cm, the hand reaching 7 m/s: 16.5 N*s on the chest, as the
+scenario; faster (the hand at 9, 12 and 17 m/s), no hit at all. Swung as a person swings, the hand on an arc 40 cm round a pivot 1.1 m
+to the body's side with the bat turning with it (the tip fastest): in 0.6 and 0.4 s the chest is struck with 41 to 45 N*s, the head
+with 20, the belly with 45; in 0.28 s the chest only glanced (7 N*s on the left collarbone) and the head was missed; in 0.2 s a
+glance. `hands.csv` says why: the hand's own turn lags its target by 35 degrees at 7 m/s, 45 at 9, 60 at 12 and 84 at 17 in the
+straight swings, 61 to 103 degrees in the arcs; the bat turns in the fist by only about 10 (`held_turn_deg`). The hand's angular
+spring (`effectors.hand.angular_stiffness_nm_per_rad` 20, `max_torque_nm` 20, decision 499's wrist, a firmer one not chosen) cannot
+turn the bat's inertia that fast, and the bat trails the hand and passes beside the body.
+
+One part of it was a defect: `FSandboxWorldSpring` damps the angular drive toward no spin (the velocity target set once to zero),
+while the linear drive is damped toward the target's velocity; a fast turn was braked by `angular_damping_s` (1 N*m for every rad/s).
+`effectors.hand.spin_target` 1 gives the angular drive the target's spin, its turn from the frame before over the frame's time, in
+world space (the constraint's parent is the world; the engine's revolutions a second), none for a turn of more than 25 degrees in
+one frame (a snap turn or a new take). With it the largest lag comes down by 5 to 15 degrees (the arcs 88 to 79, the fast wrist turns
+of `prop_wrist_bat_fast` 65 to 53, their median 20 to 16); the arc of 0.28 s strikes the chest with 44.7 and the head with 20 instead
+of a glance and a miss, the arc of 0.2 s still glances; the straight swings, whose target does not turn, are unchanged; but the arc
+of 0.4 s at the head no longer has the palm on the face, and the slow arc at the chest strikes with 26.6 instead of 41.3. Not a clear
+gain: **left at 0**. The suite with it at 0 against `rev520`: 437 of 437 hashes the same. The limit stands as it is: a bat swung in
+under about 0.3 s may trail and glance or miss; told the owner for the headset's session.
+
 ### A light thing thrown at the trunk (decision 520)
 
 A grid of throws at a standing body from its front (`Saved\Sweeps\n9_grid`, 42 throws: the light box, the bat and the crate of 10 kg

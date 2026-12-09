@@ -43,6 +43,8 @@ public:
 
 	/** Once per frame, before the physics step. Location in cm, velocity of the target in cm/s. */
 	void SetTarget(const FVector& Location, const FQuat& Rotation, const FVector& VelocityCmS);
+	/** The same with the spin the angular drive is damped toward, rad/s in world space (decision 521); without it, toward no spin. */
+	void SetTarget(const FVector& Location, const FQuat& Rotation, const FVector& VelocityCmS, const FVector& SpinRadS);
 
 	/**
 	 * The cap of each world axis for a spring that asks for the force Demand (N) and may apply MaxForceN in

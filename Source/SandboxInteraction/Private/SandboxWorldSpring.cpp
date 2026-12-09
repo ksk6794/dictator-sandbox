@@ -117,6 +117,16 @@ FVector FSandboxWorldSpring::AxisCapsN(const FVector& DemandN, double MaxForceN)
 	return Share * MaxForceN;
 }
 
+void FSandboxWorldSpring::SetTarget(const FVector& Location, const FQuat& Rotation, const FVector& VelocityCmS, const FVector& SpinRadS)
+{
+	SetTarget(Location, Rotation, VelocityCmS);
+	if (Constraint && Body && bAngularDrive)
+	{
+		// The world is the constraint's parent (Attach): the target is a world spin, in the engine's revolutions a second.
+		Constraint->SetAngularVelocityTarget(SpinRadS / UE_TWO_PI);
+	}
+}
+
 void FSandboxWorldSpring::SetTarget(const FVector& Location, const FQuat& Rotation, const FVector& VelocityCmS)
 {
 	if (!Constraint || !Body)

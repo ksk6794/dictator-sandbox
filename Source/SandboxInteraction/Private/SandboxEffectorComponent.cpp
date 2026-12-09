@@ -1782,12 +1782,49 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 	// moved up to it along the blow's way and loses its speed backward (which would brake the fist through
 	// the spring's damping). The body is in the way: what is seen is a fist that presses on for a moment and
 	// then goes back to the hand.
+	// Decision 521 (effectors.hand.spin_target): the spin the angular drive is damped toward, the target's turn from the frame before over
+	// the frame's time. A turn of more than MaxSpinStepRad in one frame is a jump of the target (a snap turn, a new take), not a hand's.
+	FVector SpinRadS = FVector::ZeroVector;
+	const bool bSpin = Tuning.SpinTarget > 0.5;
+	if (bSpin)
+	{
+		// A person's hand turns at most about 30 rad/s, 19 degrees a frame at 90 Hz; a snap turn is 30 degrees in one.
+		constexpr double MaxSpinStepRad = 0.436;
+		if (bSpinPrev && FrameDt > 0.0)
+		{
+			FQuat Delta = (Target.Rotation * SpinPrevRotation.Inverse()).GetNormalized();
+			if (Delta.W < 0.0)
+			{
+				Delta = FQuat(-Delta.X, -Delta.Y, -Delta.Z, -Delta.W);
+			}
+			FVector Axis;
+			double Angle = 0.0;
+			Delta.ToAxisAndAngle(Axis, Angle);
+			if (Angle > 0.0 && Angle <= MaxSpinStepRad)
+			{
+				SpinRadS = Axis * (Angle / FrameDt);
+			}
+		}
+		SpinPrevRotation = Target.Rotation;
+		bSpinPrev = true;
+	}
 	if (bStrikeOn)
 	{
 		const double AlongCm = FVector::DotProduct(Target.Location - StrikePoint, StrikeDirection);
 		const double ShortCm = FMath::Max(Tuning.StrikeThroughCm * StrikeShare - AlongCm, 0.0);
 		const double BackCmS = ShortCm > 0.0 ? FMath::Min(FVector::DotProduct(Target.Velocity, StrikeDirection), 0.0) : 0.0;
-		ActiveSpring().SetTarget(Target.Location + StrikeDirection * ShortCm, Target.Rotation, Target.Velocity - StrikeDirection * BackCmS);
+		if (bSpin)
+		{
+			ActiveSpring().SetTarget(Target.Location + StrikeDirection * ShortCm, Target.Rotation, Target.Velocity - StrikeDirection * BackCmS, SpinRadS);
+		}
+		else
+		{
+			ActiveSpring().SetTarget(Target.Location + StrikeDirection * ShortCm, Target.Rotation, Target.Velocity - StrikeDirection * BackCmS);
+		}
+	}
+	else if (bSpin)
+	{
+		ActiveSpring().SetTarget(Target.Location, Target.Rotation, Target.Velocity, SpinRadS);
 	}
 	else
 	{

@@ -399,6 +399,9 @@ private:
 	/** The net contact impulse of the last completed step, N*s, world (Stats.LastFrameImpulseNs is its size). */
 	FVector LastFrameImpulseNs = FVector::ZeroVector;
 	double FrameDt = 0.0;
+	/** Decision 521 (effectors.hand.spin_target): the target's rotation of the frame before, for its spin. */
+	FQuat SpinPrevRotation = FQuat::Identity;
+	bool bSpinPrev = false;
 	/** Speed of the body at the last Update: at the start of the step whose contacts are reported next. */
 	double StepStartSpeedCmS = 0.0;
 	FVector StepStartVelocityCmS = FVector::ZeroVector;

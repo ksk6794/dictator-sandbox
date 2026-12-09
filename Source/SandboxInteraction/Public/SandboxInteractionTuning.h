@@ -137,6 +137,12 @@ struct FSandboxEffectorTuning
 	double StrikeHoldScale = 0.0;
 	/** The speed of the point that met something at which a blow of a thing has all of its strength, m/s (a fist's is StrikeFullSpeedMps). */
 	double StrikeHeldFullSpeedMps = 0.0;
+	/**
+	 * Decision 521: above 0.5 the hand's angular drive is damped toward the spin of its target (its turn from the frame before over the
+	 * frame's time), as the linear drive is toward the target's velocity, and not toward no spin: a bat swung in 0.28 s trailed its
+	 * target by 90 degrees and missed the body. The stiffness and the cap (the wrist's) are unchanged. 0: damped toward no spin.
+	 */
+	double SpinTarget = 0.0;
 	double StrikeS = 0.0;
 	double StrikeSpeedMps = 0.0;
 	double StrikeFullSpeedMps = 0.0;
