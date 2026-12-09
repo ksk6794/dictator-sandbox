@@ -19854,6 +19854,27 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A light thing thrown at the trunk (decision 520)
+
+A grid of throws at a standing body from its front (`Saved\Sweeps\n9_grid`, 42 throws: the light box, the bat and the crate of 10 kg
+at the head, the chest, the belly, an arm, a thigh and a shin, at 5, 9 and 13 m/s, the crate at 4.5): every light thing at the head and
+the legs answers by decisions 501, 504 and 507 (a flinch and a look; at the head a palm on the face from 9 m/s); but the light box (0.5
+kg) at the chest or the belly at 9 to 13 m/s, 4.5 to 6.6 N*s, was felt as the fist's sharp blow of decision 475, 44 to 45 N*s, and the
+body doubled over with a palm on the belly; at a body lying on its back (`pt6_lying_box_chest_9`, 4.7 N*s) it was the cover of a
+fist's blow, the knees drawn up and both palms on the trunk; at a body getting up (`pt6_rising_box_trunk`) the attempt was given up to
+cover and the body ended still getting up.
+
+`reactions.sharp_trunk_light_ns`: a thing lighter than `reactions.fell_by_speed_min_kg` (0.8 kg) that no hand drives (decision 506's
+share) and no hand holds is felt at the trunk as at least this, graded over `sharp_from_mps` to `sharp_full_mps`, before the fist's
+`sharp_ns` (`Saved\Sweeps\n9_light6`, `n9_light6b`). At 10: standing a flinch and a look, getting up the body stands, lying nothing
+but fear (decision 517's hand needs 15). At 15: standing a flinch and a look (no palm, the standing one needs 25), getting up the
+body stands, lying a hand on the struck place for 2.2 s (decision 517). At 20 the lying belly kept nothing. Taken: 15. The bat (0.9
+kg) and the crate are unchanged (decision 503). Filmed from the side (`Saved\Films\t520_belly`, `t520_lying`, each with `close.jpg`):
+standing, the deep bow at 0 becomes a small flinch; lying, the curled cover at 0 becomes a palm on the chest. Two scenarios,
+`prop_throw_box_belly_fast` and `prop_throw_box_lying_chest` (`Tools/python/throw_scenarios.py` gains a throw's `body`, for a body
+lying when the thing comes); both fail at 0. The suite against `rev519`: 435 of 435 hashes the same, 2 new, C25 386 N*m; the scorecard
+`-Quick` as before. On; baseline `rev520`.
+
 ### A free thing thrown at an arm (decision 519)
 
 Four throws at a standing body's arms from its side, made by the throw tool of `Tools/python/throw_scenarios.py` (`Saved\Sweeps\n9_arm`):

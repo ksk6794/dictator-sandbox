@@ -1,0 +1,300 @@
+{
+  "name": "prop_throw_box_lying_chest",
+  "comment": "The light box (0.5 kg) thrown at the chest of a body lying on its back at 9 m/s, 4.7 N*s: felt as 15 N*s, a hand laid on the place (decision 517), not the cover of a fist's blow (decision 520). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
+  "duration_s": 11.46,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "laid_deg": 0,
+    "get_up": false
+  },
+  "props": [
+    {
+      "name": "box",
+      "size_cm": [
+        20,
+        20,
+        20
+      ],
+      "mass_kg": 0.5,
+      "location_cm": [
+        150,
+        60,
+        10
+      ],
+      "surface": {
+        "restitution": 0.1
+      }
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      420,
+      120,
+      150
+    ],
+    "look_at_cm": [
+      0,
+      60,
+      90
+    ]
+  },
+  "events": [
+    {
+      "t": 0.0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            150,
+            60,
+            100
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.6,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            150,
+            60,
+            120
+          ]
+        },
+        {
+          "t": 3.0,
+          "location_cm": [
+            188.08,
+            -114.0,
+            208.87
+          ]
+        },
+        {
+          "t": 3.4,
+          "location_cm": [
+            188.08,
+            -114.0,
+            208.87
+          ]
+        },
+        {
+          "t": 3.4222,
+          "location_cm": [
+            187.24,
+            -114.0,
+            208.14
+          ]
+        },
+        {
+          "t": 3.4444,
+          "location_cm": [
+            184.72,
+            -114.0,
+            205.96
+          ]
+        },
+        {
+          "t": 3.4667,
+          "location_cm": [
+            180.51,
+            -114.0,
+            202.33
+          ]
+        },
+        {
+          "t": 3.4889,
+          "location_cm": [
+            174.63,
+            -114.0,
+            197.24
+          ]
+        },
+        {
+          "t": 3.5111,
+          "location_cm": [
+            167.07,
+            -114.0,
+            190.7
+          ]
+        },
+        {
+          "t": 3.5333,
+          "location_cm": [
+            157.82,
+            -114.0,
+            182.7
+          ]
+        },
+        {
+          "t": 3.5556,
+          "location_cm": [
+            146.89,
+            -114.0,
+            173.26
+          ]
+        },
+        {
+          "t": 3.5778,
+          "location_cm": [
+            134.29,
+            -114.0,
+            162.35
+          ]
+        },
+        {
+          "t": 3.6,
+          "location_cm": [
+            120.0,
+            -114.0,
+            150.0
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.6111,
+          "location_cm": [
+            112.44,
+            -114.0,
+            143.46
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6185,
+          "location_cm": [
+            109.71,
+            -114.0,
+            148.93
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6259,
+          "location_cm": [
+            107.47,
+            -114.0,
+            153.4
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6333,
+          "location_cm": [
+            105.73,
+            -114.0,
+            156.88
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6407,
+          "location_cm": [
+            104.49,
+            -114.0,
+            159.36
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6481,
+          "location_cm": [
+            103.74,
+            -114.0,
+            160.85
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6556,
+          "location_cm": [
+            103.5,
+            -114.0,
+            161.35
+          ],
+          "grip": 0
+        },
+        {
+          "t": 4.4556,
+          "location_cm": [
+            116.92,
+            -114.0,
+            191.35
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "effector_grab_slips": 0,
+    "effector_grab_overloads": 0,
+    "effector_grabs": 1,
+    "end_state": "lying",
+    "measures": {
+      "control.behaviour.hurt_trunk_palms": {
+        "min": 1
+      },
+      "control.behaviour.cover_palm_holds": {
+        "max": 0
+      }
+    }
+  }
+}

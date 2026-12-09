@@ -1238,6 +1238,12 @@ struct FSandboxReactionTuning
 	 * noticed). 0: off.
 	 */
 	double SharpArmThingNs = 0.0;
+	/**
+	 * Decision 520: a light thing (under FellBySpeedMinKg) that no hand drives (decision 506's share) and comes at the trunk fast is felt
+	 * by the reactions as a hit of at least this (N*s), graded over SharpFromMps to SharpFullMps, instead of the fist's SharpNs (the light
+	 * box at the belly at 9 m/s gave 5 N*s and was felt as 44: the body doubled over). Before SharpTrunkThingNs. 0: off.
+	 */
+	double SharpTrunkLightNs = 0.0;
 	double SharpArmFromMps = 0.0;
 	double SharpArmFullMps = 0.0;
 	/**

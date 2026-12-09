@@ -3368,6 +3368,10 @@ private:
 	double ArmThingComesMps = 0.0;
 	double ArmThingComesS = -1.0e9;
 	double ArmThingComesStartS = -1.0e9;
+	/** Decision 520 (reactions.sharp_trunk_light_ns): how fast a light free thing came at the trunk, when, and when that blow began. */
+	double TrunkLightComesMps = 0.0;
+	double TrunkLightComesS = -1.0e9;
+	double TrunkLightComesStartS = -1.0e9;
 	double HeadHandComesMps = 0.0;
 	double HeadHandComesS = -1.0e9;
 	double HeadHandComesStartS = -1.0e9;

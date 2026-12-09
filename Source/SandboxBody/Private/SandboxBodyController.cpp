@@ -11861,10 +11861,12 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			if (Tuning.Reactions.SharpFromMps > 0.0 && IsTrunkBone(Hit.MyBoneName))
 			{
 				const double Mps = ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs);
-				const bool bFreeThing = Tuning.Reactions.SharpTrunkThingNs > 0.0 && bHasWeight && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld"));
-				double& ComesMps = bFreeThing ? TrunkThingComesMps : TrunkComesMps;
-				double& ComesS = bFreeThing ? TrunkThingComesS : TrunkComesS;
-				double& ComesStartS = bFreeThing ? TrunkThingComesStartS : TrunkComesStartS;
+				// Decision 520 (reactions.sharp_trunk_light_ns): a light thing no hand drives is kept apart from both, first.
+				const bool bLight = Tuning.Reactions.SharpTrunkLightNs > 0.0 && bLightFree && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld"));
+				const bool bFreeThing = !bLight && Tuning.Reactions.SharpTrunkThingNs > 0.0 && bHasWeight && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld"));
+				double& ComesMps = bLight ? TrunkLightComesMps : bFreeThing ? TrunkThingComesMps : TrunkComesMps;
+				double& ComesS = bLight ? TrunkLightComesS : bFreeThing ? TrunkThingComesS : TrunkComesS;
+				double& ComesStartS = bLight ? TrunkLightComesStartS : bFreeThing ? TrunkThingComesStartS : TrunkComesStartS;
 				if (ElapsedS - ComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - ComesStartS > Tuning.Thresholds.FlinchWindowS)
 				{
 					ComesMps = 0.0;
@@ -12075,6 +12077,21 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: a thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
 				*FrameBone.ToString(), TrunkThingComesMps, Least, ElapsedS);
+			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
+		}
+	}
+	// Decision 520 (reactions.sharp_trunk_light_ns): the same for a light thing that no hand drives, with its own least.
+	if (Reactions.SharpTrunkLightNs > 0.0 && Reactions.SharpFullMps > Reactions.SharpFromMps && !Felt.IsZero() && (HitNs | Felt) > 0.0 &&
+		IsTrunkBone(FrameBone) && ElapsedS - TrunkLightComesS <= Tuning.Thresholds.FlinchWindowS && TrunkLightComesMps > Reactions.SharpFromMps)
+	{
+		const double Grade = FMath::SmoothStep(0.0, 1.0, (TrunkLightComesMps - Reactions.SharpFromMps) / (Reactions.SharpFullMps - Reactions.SharpFromMps));
+		const double Least = Reactions.SharpTrunkLightNs * Grade;
+		const FVector Before = ElapsedS - EventFeltS > Tuning.Thresholds.FlinchWindowS ? FVector::ZeroVector : EventHitNs;
+		const double Short = Least - (Before + HitNs).Size();
+		if (Short > 0.0)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: a light thing's sharp blow of %.1f N*s on %s at %.1f m/s, felt as %.1f N*s at %.3f s"), (Before + HitNs).Size(),
+				*FrameBone.ToString(), TrunkLightComesMps, Least, ElapsedS);
 			HitNs = HitNs.GetSafeNormal() * (HitNs.Size() + Short);
 		}
 	}

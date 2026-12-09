@@ -366,6 +366,14 @@ THROWS += [
      "target_cm": (-28.0, -2.0, 100.0),
      "expect": dict(STANDING, effector_grabs=1, fell=False, hit_events=1, end_state="standing"),
      "comment": "The bat thrown from the body's right at its forearm at 10 m/s, meeting it at 8 m/s with 6.5 N*s: felt as 10 N*s, a flinch and a look toward the thrower (decision 519)."},
+    {"name": "prop_throw_box_belly_fast", "thing": "box_light", "speed_mps": 9.0, "accel_s": 0.2, "release_cm": [10, 164, 110],
+     "target_cm": (0.0, 14.0, 100.0),
+     "expect": dict(STANDING, effector_grabs=1, fell=False, hit_events=1, end_state="standing", measures={"control.behaviour.belly_holds": {"max": 0}}),
+     "comment": "The light box (0.5 kg) thrown at the belly at 9 m/s, 5 N*s: felt as 15 N*s, a flinch and a look toward the thrower; it does not double the body over as a fist at that speed does (decision 520, reactions.sharp_trunk_light_ns)."},
+    {"name": "prop_throw_box_lying_chest", "thing": "box_light", "speed_mps": 9.0, "accel_s": 0.2, "release_cm": [120, -114, 150],
+     "target_cm": (0.0, -114.0, 20.0), "body": {"laid_deg": 0, "get_up": False}, "tail_s": 4.0,
+     "expect": dict(STANDING, effector_grabs=1, end_state="lying", measures={"control.behaviour.hurt_trunk_palms": {"min": 1}, "control.behaviour.cover_palm_holds": {"max": 0}}),
+     "comment": "The light box (0.5 kg) thrown at the chest of a body lying on its back at 9 m/s, 4.7 N*s: felt as 15 N*s, a hand laid on the place (decision 517), not the cover of a fist's blow (decision 520)."},
 ]
 for _thing in ("bat", "box_light"):
     for _v in (2, 4, 6, 8, 10):
@@ -463,6 +471,8 @@ def make(throw):
         scenario["map"] = throw["map"]
     scenario["duration_s"] = round(end_s + throw.get("tail_s", 3.5), 2)
     scenario["body"] = body_block(throw.get("body_location_cm"))
+    # A body in another state when the thing comes (decision 520: one lying on its back, "laid_deg" and "get_up").
+    scenario["body"].update(throw.get("body", {}))
     scenario["props"] = [prop]
     scenario["camera"] = {"location_cm": [420, 120, 150], "look_at_cm": [0, 60, 90]}
     scenario["events"] = events
