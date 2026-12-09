@@ -4,6 +4,7 @@
 #include "Components/ActorComponent.h"
 #include "PhysicsEngine/ConstraintInstance.h"
 #include "SandboxBodyTuning.h"
+#include "SandboxBodySense.h"
 #include "SandboxBoneFacts.h"
 #include "SandboxCarry.h"
 #include "SandboxChance.h"
@@ -1450,6 +1451,14 @@ private:
 	int64 PushedControls = 0;
 	/** What the tick asks of a bone's name, worked out once at Start from the mesh's skeleton (AQ-2). */
 	FSandboxBoneTable BoneTable;
+	/**
+	 * The body's own bodies as the tick began (AQ-9): read once at its start, and what SenseBody answers while it runs. Outside the
+	 * tick (a contact's callback in the step, a reader between frames) SenseBody reads the body as it is then, into its slot.
+	 */
+	mutable FSandboxBodySenseFrame Sense;
+	bool bSensing = false;
+	/** The body a bone's name has (the welded body's, as Mesh->GetBodyInstance gives it), as the tick began; null for none. */
+	const FSandboxSensedBody* SenseBody(FName Bone) const;
 	ESandboxMuscleGroup GroupOf(FName Bone) const { return BoneTable.GroupOf(Bone); }
 	/** The mesh's animation instance as the sandbox's, cast again only when the mesh has another (AQ-2). */
 	USandboxAnimInstance* AnimInstance() const;

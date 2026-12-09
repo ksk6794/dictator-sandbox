@@ -10,6 +10,7 @@
 #include "GameFramework/Actor.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "PhysicsControlComponent.h"
+#include "Misc/ScopeExit.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/ConstraintInstance.h"
 #include "PhysicsEngine/PhysicsAsset.h"
@@ -188,6 +189,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 
 	Mesh = InMesh;
 	BoneTable.Build(Mesh->GetSkeletalMeshAsset()->GetRefSkeleton());
+	// A slot for every body, read now and again at every tick (AQ-9).
+	Sense.Sample(*Mesh);
 	Tuning = InTuning;
 
 	// The Physics Control component is ticked by hand from TickComponent, never by the engine.
@@ -343,7 +346,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 			// How high the bone stands over the floor when the foot is flat on it, as spawned.
 			TArray<FVector2D> Sole;
 			const double SoleZ = FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ Feet[Side] }, InTuning.Balance.SoleToleranceCm, Sole);
-			const FBodyInstance* FootBody = Mesh->GetBodyInstance(Feet[Side]);
+			const FSandboxSensedBody* FootBody = SenseBody(Feet[Side]);
 			FootStandHeightCm[Side] = FootBody && Sole.Num() > 0 ? FootBody->GetUnrealWorldTransform().GetLocation().Z - SoleZ : 0.0;
 		}
 	}
@@ -827,7 +830,7 @@ void USandboxBodyController::ChooseFallWay()
 	// Where the body goes: the way its pelvis leans, and the way it moves. Either alone can mislead (a body that
 	// sinks straight down leans nowhere; one knocked back while it leant forward still leans forward for a moment).
 	const FAssist* Pelvis = FindPelvisAssist();
-	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+	const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
 	{
 		return;
@@ -865,8 +868,8 @@ void USandboxBodyController::SenseFall()
 		return;
 	}
 	const FAssist* Pelvis = FindPelvisAssist();
-	const FBodyInstance* PelvisBody = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* PelvisBody = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	if (!PelvisBody || !PelvisBody->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !Balance.bValid)
 	{
 		FallSense = FSandboxFallSense();
@@ -896,7 +899,7 @@ void USandboxBodyController::SenseFall()
 	FallSense.OtherPointCm = FVector::ZeroVector;
 	FallSense.OtherNormal = FVector::ZeroVector;
 	FallSense.bOtherFixed = false;
-	for (const FBodyInstance* Part : { PelvisBody, Chest, static_cast<const FBodyInstance*>(Mesh->GetBodyInstance(Tuning.Rig.Head)) })
+	for (const FSandboxSensedBody* Part : { PelvisBody, Chest, SenseBody(Tuning.Rig.Head) })
 	{
 		if (!Part || !Part->IsValidBodyInstance())
 		{
@@ -951,7 +954,7 @@ bool USandboxBodyController::FallWayWeights(const FVector2D& WayOverFloor, doubl
 {
 	// The body's own forward and left over the floor, as ChooseFallWay takes them.
 	const FAssist* Pelvis = FindPelvisAssist();
-	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+	const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
 	{
 		return false;
@@ -1152,7 +1155,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			FallRun.TouchS[Side] = ElapsedS;
 			// Item f, measured (read only): how the palm meets the floor, 0 flat on it.
 			SetPalmAxes();
-			const FBodyInstance* Hand = HandMeshIndex[Side] != INDEX_NONE ? Mesh->GetBodyInstance(Mesh->GetBoneName(HandMeshIndex[Side])) : nullptr;
+			const FSandboxSensedBody* Hand = HandMeshIndex[Side] != INDEX_NONE ? SenseBody(Mesh->GetBoneName(HandMeshIndex[Side])) : nullptr;
 			if (Hand && Hand->IsValidBodyInstance() && !PalmLocal[Side].IsNearlyZero())
 			{
 				const FVector Palm = Hand->GetUnrealWorldTransform().GetRotation().RotateVector(PalmLocal[Side]);
@@ -1162,8 +1165,8 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			{
 				static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 				static const FName Lowers[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
-				const FBodyInstance* UpperBody = Mesh->GetBodyInstance(Uppers[Side]);
-				const FBodyInstance* LowerBody = Mesh->GetBodyInstance(Lowers[Side]);
+				const FSandboxSensedBody* UpperBody = SenseBody(Uppers[Side]);
+				const FSandboxSensedBody* LowerBody = SenseBody(Lowers[Side]);
 				if (UpperBody && UpperBody->IsValidBodyInstance() && LowerBody && LowerBody->IsValidBodyInstance() && Hand && Hand->IsValidBodyInstance())
 				{
 					const FVector Shoulder = UpperBody->GetUnrealWorldTransform().GetLocation();
@@ -1185,7 +1188,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	{
 		static const FName ReleasedHands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 		USandboxAnimInstance* Released = AnimInstance();
-		const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		const FSandboxSensedBody* Carrier = SenseBody(Tuning.Rig.Chest);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(ReleasedHands[Side]);
@@ -1428,7 +1431,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// share the hands: with fall.aim on there is no catch.
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	// In a fall from a crouch only its propping arm catches (none when both cover the head), whatever fall.catch says; a head's cover begun
 	// during the fall (a blow on the head as it goes down) takes the propping arm back to the head (the independent reading).
 	const bool bHeadCoverNow = Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS && CoverPlace == ECoverPlace::Head;
@@ -1471,7 +1474,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
 			const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
 			const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-			const FBodyInstance* Upper = Root != INDEX_NONE ? Mesh->GetBodyInstance(Skeleton.GetBoneName(Root)) : nullptr;
+			const FSandboxSensedBody* Upper = Root != INDEX_NONE ? SenseBody(Skeleton.GetBoneName(Root)) : nullptr;
 			if (Root == INDEX_NONE || !Upper || !Upper->IsValidBodyInstance() || Side == FallRun.SkipSide)
 			{
 				continue;
@@ -1647,7 +1650,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		}
 		if (FallRun.bCatching[Side])
 		{
-			const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+			const FSandboxSensedBody* Hand = SenseBody(Hands[Side]);
 			if (Hand && Hand->IsValidBodyInstance())
 			{
 				const double GapCm = FVector::Dist(Hand->GetUnrealWorldTransform().GetLocation(), FallRun.CatchPoint[Side]);
@@ -1738,7 +1741,7 @@ void USandboxBodyController::EndFallRun()
 {
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -1871,9 +1874,9 @@ int32 USandboxBodyController::ChooseCrouchPropSide() const
 	}
 	// Straight back or ahead: the hand farther from the chest props (the trunk's and the groin's covers keep the nearer).
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	const FBodyInstance* Place = Mesh->GetBodyInstance(Tuning.Rig.Chest);
-	const FBodyInstance* Left = Mesh->GetBodyInstance(Hands[0]);
-	const FBodyInstance* Right = Mesh->GetBodyInstance(Hands[1]);
+	const FSandboxSensedBody* Place = SenseBody(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Left = SenseBody(Hands[0]);
+	const FSandboxSensedBody* Right = SenseBody(Hands[1]);
 	if (!Place || !Place->IsValidBodyInstance() || !Left || !Left->IsValidBodyInstance() || !Right || !Right->IsValidBodyInstance())
 	{
 		return 1;
@@ -1948,7 +1951,7 @@ void USandboxBodyController::UpdatePoseTurns()
 	const auto GiveStruck = [this, &Turns](const FName& BoneName, const FVector& ImpulseNs, double Weight)
 	{
 		const int32 StruckIndex = PoseRig.MeshBoneIndexOf(BoneName);
-		const FBodyInstance* Struck = Mesh->GetBodyInstance(BoneName);
+		const FSandboxSensedBody* Struck = SenseBody(BoneName);
 		if (Weight > 0.0 && StruckIndex != INDEX_NONE && Struck && Struck->IsValidBodyInstance())
 		{
 			const FTransform Bone = Struck->GetUnrealWorldTransform();
@@ -2109,8 +2112,8 @@ void USandboxBodyController::UpdatePoseTurns()
 			if (bBreathes)
 			{
 				double Wanted = 0.0;
-				const FBodyInstance* PelvisNow = Mesh->GetBodyInstance(FName(TEXT("pelvis")));
-				const FBodyInstance* NeckNow = Mesh->GetBodyInstance(FName(TEXT("neck_01")));
+				const FSandboxSensedBody* PelvisNow = SenseBody(FName(TEXT("pelvis")));
+				const FSandboxSensedBody* NeckNow = SenseBody(FName(TEXT("neck_01")));
 				if (Life.BreathSit > 0.0 && PelvisNow && PelvisNow->IsValidBodyInstance() && NeckNow && NeckNow->IsValidBodyInstance())
 				{
 					const FVector Line = (NeckNow->GetUnrealWorldTransform().GetLocation() - PelvisNow->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
@@ -2378,7 +2381,7 @@ void USandboxBodyController::UpdateFingers(double DeltaTime)
 		// What the body does: at rest the hand is relaxed; a body that braces has it half closed; one that goes down has
 		// the fingers spread; a hand that the world pushes on lies flat.
 		double Goal[4] = { 1.0, 0.0, 0.0, 0.0 };
-		const FBodyInstance* Hand = Mesh->GetBodyInstance(HandBones[Side]);
+		const FSandboxSensedBody* Hand = SenseBody(HandBones[Side]);
 		const bool bCarries = Hand && SupportImpulseNs.IsValidIndex(Hand->InstanceBodyIndex) && !SupportImpulseNs[Hand->InstanceBodyIndex].IsZero();
 		if (PalmRun[Side].bOn)
 		{
@@ -2506,7 +2509,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 		{
 			const FVector BodyAt[2] = { BodyFeet[0]->GetUnrealWorldTransform().GetLocation(), BodyFeet[1]->GetUnrealWorldTransform().GetLocation() };
 			// The sample's actor is taller than this body: the clip's places are scaled by the pelvis's height over the feet.
-			const FBodyInstance* BodyPelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+			const FSandboxSensedBody* BodyPelvis = SenseBody(Tuning.Rig.Pelvis);
 			FTransform ClipPelvis;
 			double Scale = 1.0;
 			const bool bPelvisReached = BodyPelvis && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, ClipPelvis);
@@ -2949,7 +2952,7 @@ bool USandboxBodyController::IsStumbleHit(const FVector& HitNs, double& OutFromW
 	FVector Way = ClipLead.Frame.GetRotation().RotateVector(FVector::YAxisVector);
 	Way.Z = 0.0;
 	const FVector Push(HitNs.X, HitNs.Y, 0.0);
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
 	if (!IsClipLed() || !Way.Normalize() || Push.IsNearlyZero() || !Pelvis)
 	{
 		return false;
@@ -2970,7 +2973,7 @@ void USandboxBodyController::ArmStumble(const FVector& HitNs)
 	FVector Way = ClipLead.Frame.GetRotation().RotateVector(FVector::YAxisVector);
 	Way.Z = 0.0;
 	const FVector Push(HitNs.X, HitNs.Y, 0.0);
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
 	if (!Way.Normalize() || Push.IsNearlyZero() || !Pelvis)
 	{
 		return;
@@ -3148,7 +3151,7 @@ FVector USandboxBodyController::BodyFacing() const
 	int32 Feet = 0;
 	for (const FAssist& Assist : Assists)
 	{
-		const FBodyInstance* Foot = Assist.Slot == EAssistSlot::Feet ? Mesh->GetBodyInstance(FootBoneName[Assist.Side]) : nullptr;
+		const FSandboxSensedBody* Foot = Assist.Slot == EAssistSlot::Feet ? SenseBody(FootBoneName[Assist.Side]) : nullptr;
 		if (!Foot || !Foot->IsValidBodyInstance())
 		{
 			continue;
@@ -3215,8 +3218,8 @@ double USandboxBodyController::ClipLeadPace(double DeltaTime)
 		}
 		ClipLead.WaitSide = Lifting;
 		ClipLead.WaitS += DeltaTime;
-		const FBodyInstance* From = Mesh->GetBodyInstance(FootBones[Lifting]);
-		const FBodyInstance* To = Mesh->GetBodyInstance(FootBones[1 - Lifting]);
+		const FSandboxSensedBody* From = SenseBody(FootBones[Lifting]);
+		const FSandboxSensedBody* To = SenseBody(FootBones[1 - Lifting]);
 		if (From && To)
 		{
 			FVector Toward = To->GetUnrealWorldTransform().GetLocation() - From->GetUnrealWorldTransform().GetLocation();
@@ -3429,7 +3432,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 				FVector2D PelvisErrorCm = FVector2D::ZeroVector;
 				if (const FAssist* Pelvis = FindPelvisAssist())
 				{
-					const FBodyInstance* Body = Mesh->GetBodyInstance(Pelvis->Bone);
+					const FSandboxSensedBody* Body = SenseBody(Pelvis->Bone);
 					if (Body && Body->IsValidBodyInstance())
 					{
 						const FVector Offset = Body->GetCOMPosition() - AssistGoal(*Pelvis).TransformPositionNoScale(Body->GetMassSpaceLocal().GetLocation());
@@ -3497,7 +3500,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		// R4 (balance.swing_counter_deg_per_cm): the trunk as a counterweight while a foot swings far, bent away from that foot.
 		if (Limits.SwingCounterDegPerCm > 0.0 && Swing.bActive)
 		{
-			const FBodyInstance* StanceFoot = Mesh->GetBodyInstance(FootBoneName[1 - Swing.Side]);
+			const FSandboxSensedBody* StanceFoot = SenseBody(FootBoneName[1 - Swing.Side]);
 			if (StanceFoot && StanceFoot->IsValidBodyInstance())
 			{
 				const FVector StanceAt = StanceFoot->GetUnrealWorldTransform().GetLocation();
@@ -3530,7 +3533,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		&& (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger))
 	{
 		const FAssist* Pelvis = FindPelvisAssist();
-		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+		const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 		if (Body && Body->IsValidBodyInstance())
 		{
 			const FVector Up = Body->GetUnrealWorldTransform().GetRotation().RotateVector(Pelvis->Target.GetRotation().UnrotateVector(FVector::UpVector));
@@ -3743,8 +3746,8 @@ void USandboxBodyController::AddStrategyTurns(TArray<FSandboxPoseTurn>& Turns) c
 	// turned less, the body rolled onto the other, and under a held push it rocked from foot to foot.)
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[Side]);
-		const FBodyInstance* Thigh = Mesh->GetBodyInstance(ThighBoneName[Side]);
+		const FSandboxSensedBody* Foot = SenseBody(FootBoneName[Side]);
+		const FSandboxSensedBody* Thigh = SenseBody(ThighBoneName[Side]);
 		if (!Foot || !Thigh || !Foot->IsValidBodyInstance() || !Thigh->IsValidBodyInstance())
 		{
 			continue;
@@ -3925,8 +3928,8 @@ bool USandboxBodyController::StartGetUp(FString& OutError)
 bool USandboxBodyController::ReadLyingSide(double& OutSideDeg, bool& bOutOnLeft, bool& bOutFacingDown) const
 {
 	static const FName Hips[2] = { TEXT("thigh_l"), TEXT("thigh_r") };
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	if (Mesh->GetBoneIndex(Hips[0]) == INDEX_NONE || Mesh->GetBoneIndex(Hips[1]) == INDEX_NONE || !Pelvis || !Pelvis->IsValidBodyInstance() ||
 		!Chest || !Chest->IsValidBodyInstance())
 	{
@@ -3965,8 +3968,8 @@ void USandboxBodyController::BeginAttemptView()
 bool USandboxBodyController::IsSideBlocked(bool bLeft) const
 {
 	static const FName Hips[2] = { TEXT("thigh_l"), TEXT("thigh_r") };
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	UWorld* World = GetWorld();
 	if (!World || !Pelvis || !Chest || Mesh->GetBoneIndex(Hips[0]) == INDEX_NONE || Mesh->GetBoneIndex(Hips[1]) == INDEX_NONE)
 	{
@@ -4111,8 +4114,8 @@ void USandboxBodyController::PlaceTurnPalm(int32 Side)
 	// How high the wrist of a hand that lies flat on the floor is over it: half the hand's thickness and the skin. Fixed: a measure of the hand.
 	constexpr double WristOverFloorCm = 3.0;
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	const int32 End = Mesh->GetBoneIndex(Hands[Side]);
 	double FloorZ = 0.0;
 	if (!Animation || End == INDEX_NONE || !Pelvis || !Pelvis->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !SurfaceUnderPelvis(FloorZ))
@@ -4351,7 +4354,7 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 		double SpinDps = 0.0;
 		for (const FName& Trunk : { Tuning.Rig.Pelvis, Tuning.Rig.Chest })
 		{
-			const FBodyInstance* Body = Mesh->GetBodyInstance(Trunk);
+			const FSandboxSensedBody* Body = SenseBody(Trunk);
 			if (Body && Body->IsValidBodyInstance())
 			{
 				SpinDps = FMath::Max(SpinDps, FMath::RadiansToDegrees(Body->GetUnrealWorldAngularVelocityInRadians().Size()));
@@ -4416,7 +4419,7 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 {
 	SANDBOX_SCOPE(StartClip);
 	FAssist* Pelvis = FindPelvisAssist();
-	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+	const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
 	{
 		OutError = TEXT("the pelvis has no body");
@@ -4617,14 +4620,14 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 
 bool USandboxBodyController::IsOverSurface(double& OutFloorZ, bool bLog) const
 {
-	const FBodyInstance* Body = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Body = SenseBody(Tuning.Rig.Pelvis);
 	if (!Body || !Body->IsValidBodyInstance())
 	{
 		return false;
 	}
 	static const FName Feet[2] = { FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
-	const FBodyInstance* FootL = Mesh->GetBodyInstance(Feet[0]);
-	const FBodyInstance* FootR = Mesh->GetBodyInstance(Feet[1]);
+	const FSandboxSensedBody* FootL = SenseBody(Feet[0]);
+	const FSandboxSensedBody* FootR = SenseBody(Feet[1]);
 	// Over the floor the pelvis hangs above (fit_surface's sweep: past a table's edge it is the floor), else the floor last stood on
 	// (which a body thrown onto a table may have taken from the tabletop).
 	double UnderZ = 0.0;
@@ -4642,8 +4645,8 @@ bool USandboxBodyController::IsOverSurface(double& OutFloorZ, bool bLog) const
 	}
 	// (Kneeling or on all fours the pelvis is as high, with the shins on the floor: not over a surface; the third reading.)
 	static const FName Calves[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
-	const FBodyInstance* CalfL = Mesh->GetBodyInstance(Calves[0]);
-	const FBodyInstance* CalfR = Mesh->GetBodyInstance(Calves[1]);
+	const FSandboxSensedBody* CalfL = SenseBody(Calves[0]);
+	const FSandboxSensedBody* CalfR = SenseBody(Calves[1]);
 	const bool bShinsUp = CalfL && CalfL->IsValidBodyInstance() && CalfR && CalfR->IsValidBodyInstance() &&
 		CalfL->GetCOMPosition().Z - FloorZ >= Tuning.GetUp.OverShinsCm && CalfR->GetCOMPosition().Z - FloorZ >= Tuning.GetUp.OverShinsCm;
 	OutFloorZ = FloorZ;
@@ -4672,7 +4675,7 @@ bool USandboxBodyController::FindTablePalms(double FloorZ, FVector OutPalm[2], F
 {
 	static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	const FBodyInstance* Hips = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Hips = SenseBody(Tuning.Rig.Pelvis);
 	UWorld* World = GetWorld();
 	if (!World || !Hips || !Hips->IsValidBodyInstance() || Mesh->GetBoneIndex(Uppers[0]) == INDEX_NONE || Mesh->GetBoneIndex(Uppers[1]) == INDEX_NONE)
 	{
@@ -4857,7 +4860,7 @@ bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVect
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-		const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+		const FSandboxSensedBody* Hand = SenseBody(Hands[Side]);
 		if (!bSides[Side] || End == INDEX_NONE || !Hand || !Hand->IsValidBodyInstance() || PalmLocal[Side].IsNearlyZero())
 		{
 			continue;
@@ -4869,7 +4872,7 @@ bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVect
 			const FVector PalmWay = HandNow.GetRotation().RotateVector(PalmLocal[Side]);
 			const FVector PalmLine = HandNow.TransformPositionNoScale(HandAlongLocal[Side] * Tuning.Behaviour.PalmAlongCm);
 			FVector OnHand;
-			const float Far = SandboxShapes::DistanceToBody(*Hand, PalmLine + PalmWay * 20.0, OnHand);
+			const float Far = SandboxShapes::DistanceToBody(*Hand->Engine, PalmLine + PalmWay * 20.0, OnHand);
 			HandThickCm[Side] = Far > 0.0f ? FMath::Clamp(20.0 - static_cast<double>(Far), 0.0, 5.0) : 1.5;
 			FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
 		}
@@ -4966,7 +4969,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 			continue;
 		}
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-		const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
+		const FSandboxSensedBody* Hand = SenseBody(Hands[Side]);
 		if (End == INDEX_NONE || !Hand || !Hand->IsValidBodyInstance())
 		{
 			TableRun.bPlaced[Side] = false;
@@ -5193,7 +5196,7 @@ void USandboxBodyController::UpdateTableStep(double DeltaTime)
 	if (TableRun.StepSide == INDEX_NONE && Limits.TableStep > 0.5 && State == ESandboxBodyState::GetUp && GetUpRun.bTablePush &&
 		!ClipHold.Path.IsEmpty() && ClipHold.CrossShare >= Limits.TableStepAt && FootBoneIndex[0] != INDEX_NONE && FootBoneIndex[1] != INDEX_NONE)
 	{
-		const FBodyInstance* Hips = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+		const FSandboxSensedBody* Hips = SenseBody(Tuning.Rig.Pelvis);
 		if (Hips && Hips->IsValidBodyInstance())
 		{
 			// The trunk's way over the floor: from the feet's middle toward the pelvis (the body leans over the table that way).
@@ -5351,11 +5354,11 @@ void USandboxBodyController::MatchBody(FSandboxMatchBody& OutBody) const
 	OutBody = FSandboxMatchBody();
 	for (const FName Bone : MotionSpec.FeatureBones)
 	{
-		const FBodyInstance* Instance = Mesh->GetBodyInstance(Bone);
+		const FSandboxSensedBody* Instance = SenseBody(Bone);
 		OutBody.Places.Add(Instance && Instance->IsValidBodyInstance() ? Instance->GetUnrealWorldTransform().GetLocation() : FVector::ZeroVector);
 	}
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	if (Pelvis && Pelvis->IsValidBodyInstance())
 	{
 		OutBody.PelvisUp = Pelvis->GetUnrealWorldTransform().GetRotation().UnrotateVector(FVector::UpVector);
@@ -5369,7 +5372,7 @@ void USandboxBodyController::MatchBody(FSandboxMatchBody& OutBody) const
 
 bool USandboxBodyController::SurfaceUnderPelvis(double& OutZ) const
 {
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
 	if (!Pelvis || !Pelvis->IsValidBodyInstance() || !GetWorld())
 	{
 		return false;
@@ -5433,7 +5436,7 @@ void USandboxBodyController::FreeVerticals(TArray<double>& OutShares) const
 			continue;
 		}
 		const int32 Index = Carry.IndexOf(MotionSpec.FeatureBones[Feature]);
-		const FBodyInstance* Body = Mesh->GetBodyInstance(MotionSpec.FeatureBones[Feature]);
+		const FSandboxSensedBody* Body = SenseBody(MotionSpec.FeatureBones[Feature]);
 		if (Index != INDEX_NONE && Body && TouchedWorld.IsValidIndex(Body->InstanceBodyIndex) && TouchedWorld[Body->InstanceBodyIndex])
 		{
 			OutShares[Index] = 0.0;
@@ -5559,7 +5562,7 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 void USandboxBodyController::MeasureStart(const FSandboxClipPose& Clip, double TimeS, const FTransform& Frame, FSandboxGetUpStart& InOutStart)
 {
 	// Read only: the bodies' transforms, the mesh's pose, the clip.
-	const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* PelvisBody = SenseBody(Tuning.Rig.Pelvis);
 	FTransform InClip;
 	if (PelvisBody && PelvisBody->IsValidBodyInstance() && Clip.ReachedBodyAt(Tuning.Rig.Pelvis, TimeS, InClip))
 	{
@@ -5620,7 +5623,7 @@ void USandboxBodyController::MeasureGetUpShape(const FTransform& PelvisNow, doub
 	}
 	if (GetUpView.RiseFeetCm < 0.0 && PelvisNow.GetLocation().Z - GetUpFloorZ() >= 70.0)
 	{
-		const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 		const FBodyInstance* Feet[2] = { Mesh->GetBodyInstance(Tuning.Rig.FootLeft), Mesh->GetBodyInstance(Tuning.Rig.FootRight) };
 		if (Chest && Chest->IsValidBodyInstance() && Feet[0] && Feet[0]->IsValidBodyInstance() && Feet[1] && Feet[1]->IsValidBodyInstance())
 		{
@@ -5773,12 +5776,12 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 	{
 		// Decision 139: both palms together on the back of the head, the elbows before the face. The back of the head is the head's
 		// surface seen from behind the trunk's own front; not when it faces the floor (the hands would go under the head).
-		const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
+		const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
 		FVector Up;
 		FVector Front;
 		FVector On;
 		FVector Out;
-		if (Head && Head->IsValidBodyInstance() && TrunkOwnWays(Up, Front) && FindSurface(*Head, Head->GetCOMPosition(), -Front, On, Out) &&
+		if (Head && Head->IsValidBodyInstance() && TrunkOwnWays(Up, Front) && FindSurface(*Head->Engine, Head->GetCOMPosition(), -Front, On, Out) &&
 			Out.Z > -Tuning.Behaviour.CoverHeadFloorShare)
 		{
 			const FTransform HeadNow = Head->GetUnrealWorldTransform();
@@ -5790,7 +5793,7 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 	}
 	else if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place != ECoverPlace::Head)
 	{
-		const FBodyInstance* Struck = Mesh->GetBodyInstance(Bone);
+		const FSandboxSensedBody* Struck = SenseBody(Bone);
 		FVector Up;
 		FVector Front;
 		if (Struck && Struck->IsValidBodyInstance() && TrunkOwnWays(Up, Front))
@@ -5813,8 +5816,8 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 			FName OnBone = Bone;
 			FVector On;
 			FVector Out;
-			const bool bFound = IsTrunkBone(Bone) ? FindTrunkSurface(Near, Way, OnBone, On, Out) : FindSurface(*Struck, Near, Way, On, Out);
-			const FBodyInstance* OnBody = bFound ? Mesh->GetBodyInstance(OnBone) : nullptr;
+			const bool bFound = IsTrunkBone(Bone) ? FindTrunkSurface(Near, Way, OnBone, On, Out) : FindSurface(*Struck->Engine, Near, Way, On, Out);
+			const FSandboxSensedBody* OnBody = bFound ? SenseBody(OnBone) : nullptr;
 			// Not a place on the trunk's back: the palms would be aimed at it through the trunk (the reach is a distance only).
 			if (OnBody && OnBody->IsValidBodyInstance() && (!IsTrunkBone(OnBone) || FVector::DotProduct(Out, Front) > -0.2))
 			{
@@ -5931,10 +5934,10 @@ FVector USandboxBodyController::TrunkForward() const
 	static const FName NeckName(TEXT("neck_01"));
 	static const FName ThighLeftName(TEXT("thigh_l"));
 	static const FName ThighRightName(TEXT("thigh_r"));
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(PelvisName);
-	const FBodyInstance* Neck = Mesh->GetBodyInstance(NeckName);
-	const FBodyInstance* ThighLeft = Mesh->GetBodyInstance(ThighLeftName);
-	const FBodyInstance* ThighRight = Mesh->GetBodyInstance(ThighRightName);
+	const FSandboxSensedBody* Pelvis = SenseBody(PelvisName);
+	const FSandboxSensedBody* Neck = SenseBody(NeckName);
+	const FSandboxSensedBody* ThighLeft = SenseBody(ThighLeftName);
+	const FSandboxSensedBody* ThighRight = SenseBody(ThighRightName);
 	if (!Pelvis || !Neck || !ThighLeft || !ThighRight || !Pelvis->IsValidBodyInstance() || !Neck->IsValidBodyInstance() ||
 		!ThighLeft->IsValidBodyInstance() || !ThighRight->IsValidBodyInstance())
 	{
@@ -5962,8 +5965,8 @@ void USandboxBodyController::MeasureCover()
 	static const FName Limbs[2][2] = { { FName(TEXT("lowerarm_l")), FName(TEXT("hand_l")) }, { FName(TEXT("lowerarm_r")), FName(TEXT("hand_r")) } };
 	static const FName Thighs[2] = { FName(TEXT("thigh_l")), FName(TEXT("thigh_r")) };
 	static const FName Calves[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
-	const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
-	const FBodyInstance* ChestBody = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* HeadBody = SenseBody(Tuning.Rig.Head);
+	const FSandboxSensedBody* ChestBody = SenseBody(Tuning.Rig.Chest);
 	if (!HeadBody || !HeadBody->IsValidBodyInstance() || !ChestBody || !ChestBody->IsValidBodyInstance())
 	{
 		return;
@@ -5994,7 +5997,7 @@ void USandboxBodyController::MeasureCover()
 		const int32 Side = BoneTable.SideOf(CoverBone) == 1 ? 1 : 0;
 		for (const FName& Segment : { Thighs[Side], Calves[Side] })
 		{
-			const FBodyInstance* SegmentBody = Mesh->GetBodyInstance(Segment);
+			const FSandboxSensedBody* SegmentBody = SenseBody(Segment);
 			if (SegmentBody && SegmentBody->IsValidBodyInstance())
 			{
 				Points.Add(SegmentBody->GetCOMPosition());
@@ -6008,7 +6011,7 @@ void USandboxBodyController::MeasureCover()
 	{
 		for (const FName& Limb : Limbs[Side])
 		{
-			const FBodyInstance* LimbBody = Mesh->GetBodyInstance(Limb);
+			const FSandboxSensedBody* LimbBody = SenseBody(Limb);
 			if (LimbBody && LimbBody->IsValidBodyInstance())
 			{
 				for (const FVector& Point : Points)
@@ -6442,7 +6445,7 @@ FVector USandboxBodyController::IdleLookPointCm() const
 	FVector SupportLocation;
 	FQuat SupportRotation;
 	SupportFrame(SupportLocation, SupportRotation);
-	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
+	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
 	// Fixed: where the eyes are taken to be over the support when the head's body cannot be read.
 	constexpr double EyeCm = 150.0;
 	const FVector Eye = Head && Head->IsValidBodyInstance() ? Head->GetCOMPosition() : SupportLocation + FVector(0.0, 0.0, EyeCm);
@@ -6509,8 +6512,8 @@ void USandboxBodyController::UpdateIdleLife(double DeltaTime)
 
 	// The shift of the weight: a settled body leans toward one foot and, a pause later, toward the other; anything that happens
 	// brings it back to the middle.
-	const FBodyInstance* HurtFoot = bHurt ? Mesh->GetBodyInstance(FootBoneName[HurtLegSide]) : nullptr;
-	const FBodyInstance* GoodFoot = bHurt ? Mesh->GetBodyInstance(FootBoneName[1 - HurtLegSide]) : nullptr;
+	const FSandboxSensedBody* HurtFoot = bHurt ? SenseBody(FootBoneName[HurtLegSide]) : nullptr;
+	const FSandboxSensedBody* GoodFoot = bHurt ? SenseBody(FootBoneName[1 - HurtLegSide]) : nullptr;
 	const bool bSpared = bHurt && State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Holds.IsEmpty() && HurtFoot && GoodFoot &&
 		HurtFoot->IsValidBodyInstance() && GoodFoot->IsValidBodyInstance();
 	if (bSpared)
@@ -6580,7 +6583,7 @@ void USandboxBodyController::UpdateHeadLevel(double DeltaTime)
 	{
 		return;
 	}
-	const FBodyInstance* Chest = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Chest) : nullptr;
+	const FSandboxSensedBody* Chest = Mesh ? SenseBody(Tuning.Rig.Chest) : nullptr;
 	// On its feet only: a fall has its own head (fall.head*), and a get-up's neck is the clip's.
 	const bool bOnFeet = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
 	// Made again after the owner's answer (decision 369, fix 2): not while a guard is up (its wrist's place is worked out from the
@@ -6715,8 +6718,8 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 	if (BehaviourView.Lowerings.Num() > 0 && ((State == ESandboxBodyState::GetUp && GetUpRun.bLowering) || ElapsedS <= LoweringWatchUntilS))
 	{
 		FSandboxBehaviourView::FLowering& Lowering = BehaviourView.Lowerings.Last();
-		const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-		const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
+		const FSandboxSensedBody* PelvisBody = SenseBody(Tuning.Rig.Pelvis);
+		const FSandboxSensedBody* HeadBody = SenseBody(Tuning.Rig.Head);
 		if (PelvisBody && PelvisBody->IsValidBodyInstance() && -PelvisBody->GetUnrealWorldVelocity().Z * 0.01 > Lowering.PelvisDownMps)
 		{
 			Lowering.PelvisDownMps = -PelvisBody->GetUnrealWorldVelocity().Z * 0.01;
@@ -6836,7 +6839,7 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 	// Over the floor only (decision 18 is a drag along the floor; an independent reader's find): hands that pull a rising body up by its
 	// wrists see its pelvis rise along their pull, and a lift is a hold of another kind (held up, FR-47).
 	const FVector PullN = HoldsPullN() * FVector(1.0, 1.0, 0.0);
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
 	const double AlongMps = Pelvis && Pelvis->IsValidBodyInstance() && !PullN.IsNearlyZero() ?
 		FVector::DotProduct(Pelvis->GetUnrealWorldVelocity() * FVector(1.0, 1.0, 0.0), PullN.GetSafeNormal()) * 0.01 : 0.0;
 	// The pelvis's speed counts only for two holds or more (decision 18 is two hands): one hand whose pull a yielding arm lets the body
@@ -7053,7 +7056,7 @@ void USandboxBodyController::PlaceOfferArm(int32 Side, const FVector& Point, dou
 	const int32 End = Skeleton.FindBoneIndex(HeldChain[Side][0]);
 	const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
 	const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-	const FBodyInstance* Upper = Root != INDEX_NONE ? Mesh->GetBodyInstance(Skeleton.GetBoneName(Root)) : nullptr;
+	const FSandboxSensedBody* Upper = Root != INDEX_NONE ? SenseBody(Skeleton.GetBoneName(Root)) : nullptr;
 	if (!Animation || !Upper || !Upper->IsValidBodyInstance())
 	{
 		return;
@@ -7082,7 +7085,7 @@ void USandboxBodyController::PlaceOfferArm(int32 Side, const FVector& Point, dou
 
 FVector USandboxBodyController::ArmPoleAcross(int32 Side, const FVector& Point) const
 {
-	const FBodyInstance* Upper = Mesh->GetBodyInstance(HeldChain[Side][2]);
+	const FSandboxSensedBody* Upper = SenseBody(HeldChain[Side][2]);
 	const FVector Shoulder = Upper && Upper->IsValidBodyInstance() ? Upper->GetUnrealWorldTransform().GetLocation() : Mesh->GetBoneLocation(HeldChain[Side][2]);
 	const bool bLeft = Side == 0;
 	const FVector Reach = Mesh->GetComponentTransform().InverseTransformVectorNoScale(Point - Shoulder).GetSafeNormal();
@@ -7131,7 +7134,7 @@ void USandboxBodyController::PlaceStruggleLimb(int32 Limb, const FVector& Point,
 	const int32 End = Skeleton.FindBoneIndex(Ends[Limb]);
 	const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
 	const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-	const FBodyInstance* Upper = Root != INDEX_NONE ? Mesh->GetBodyInstance(Skeleton.GetBoneName(Root)) : nullptr;
+	const FSandboxSensedBody* Upper = Root != INDEX_NONE ? SenseBody(Skeleton.GetBoneName(Root)) : nullptr;
 	if (!Animation || !Upper || !Upper->IsValidBodyInstance())
 	{
 		return;
@@ -7266,8 +7269,8 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 	// leg's foot toward its hip, along the line to where it is held; let go over struggle_blend_s after, carried with the chest or the
 	// pelvis until its weight has gone (unless another user has placed the limb since).
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
 	bool bChanged = false;
 	for (int32 Limb = 0; Limb < 4 && Animation; ++Limb)
 	{
@@ -7280,7 +7283,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 				break;
 			}
 		}
-		const FBodyInstance* Frame = Limb < 2 ? Chest : Pelvis;
+		const FSandboxSensedBody* Frame = Limb < 2 ? Chest : Pelvis;
 		const bool bFrame = Frame && Frame->IsValidBodyInstance();
 		// A free leg digs in: its heel set on the floor, struggle_leg_in_cm from its hip, away from where the hands pull (the struggle's
 		// own pull against them, by the floor's friction under the heel).
@@ -7424,7 +7427,7 @@ void USandboxBodyController::ReleaseOfferArm(int32 Side)
 		bOfferReleasing[Side] = false;
 		return;
 	}
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	if (!Chest || !Chest->IsValidBodyInstance())
 	{
 		return;
@@ -7606,7 +7609,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 				}
 				// C39 for give_hand (read only): the body's hand's least gap to the hand it reaches for (while it reaches: not while it waits for
 				// a release to let go, the fourth reading).
-				const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[BestSide]);
+				const FSandboxSensedBody* HandBody = SenseBody(Hands[BestSide]);
 				if (Offer.bPlaced && HandBody && HandBody->IsValidBodyInstance())
 				{
 					const double GapCm = FVector::Dist(HandBody->GetCOMPosition(), BestPoint);
@@ -7679,7 +7682,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 	// (the held arm's answer once a hand took it, a scenario's target, the fall's, the guard's).
 	if (USandboxAnimInstance* Animation = AnimInstance())
 	{
-		const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			if (!bOfferReleasing[Side])
@@ -7763,7 +7766,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 		const bool bTakenByPlacer = PlacesLimbItself(Holder);
 		if (Answer == 0)
 		{
-			const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+			const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 			const bool bChest = Chest && Chest->IsValidBodyInstance();
 			if (HeldArmAnswer[Side] != 0 && !bTakenByPlacer)
 			{
@@ -7811,11 +7814,11 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 				// Pull in: the hand toward its shoulder, the elbow bent; where, is worked out once as the pull-in begins and then held in
 				// the chest's space (worked out anew each tick, the way from the shoulder to the holding point turned round as that point
 				// passed the shoulder, and the arm's target jumped 160 degrees in a frame).
-				const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+				const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 				const FTransform ChestNow = Chest && Chest->IsValidBodyInstance() ? Chest->GetUnrealWorldTransform() : FTransform::Identity;
 				if (Answer != HeldArmAnswer[Side])
 				{
-					const FBodyInstance* Shoulder = Mesh->GetBodyInstance(HeldChain[Side][2]);
+					const FSandboxSensedBody* Shoulder = SenseBody(HeldChain[Side][2]);
 					const FVector From = Shoulder && Shoulder->IsValidBodyInstance() ? Mesh->GetBoneLocation(HeldChain[Side][2]) : Hold->PointCm;
 					HeldArmInChest[Side] = ChestNow.InverseTransformPositionNoScale(From + (Hold->PointCm - From).GetSafeNormal() * Limits.ArmPullInCm);
 				}
@@ -7826,7 +7829,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 			// the answer's start nor a change of answer (by state, as the body braces or not) moves the target in a step.
 			if (HeldArmAnswer[Side] == 0)
 			{
-				const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[Side]);
+				const FSandboxSensedBody* HandBody = SenseBody(Hands[Side]);
 				HeldArmPlaced[Side] = HandBody && HandBody->IsValidBodyInstance() ? HandBody->GetCOMPosition() : Target;
 			}
 			const double Follow = Limits.ArmFollowS > 0.0 ? FMath::Min(DeltaTime / Limits.ArmFollowS, 1.0) : 1.0;
@@ -7845,7 +7848,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 				// Decision 392: the kept pole is carried with the reach, the part of it along the reach taken out every tick. (Kept where it
 				// was chosen, it came onto the line of a reach that had turned far: a body on its knees dragged forward by the wrists, the
 				// upper arm's target turned over by 160 degrees in a frame, getup_drag_wrists_crouch.)
-				const FBodyInstance* Upper = Mesh->GetBodyInstance(HeldChain[Side][2]);
+				const FSandboxSensedBody* Upper = SenseBody(HeldChain[Side][2]);
 				const FVector Shoulder = Upper && Upper->IsValidBodyInstance() ? Upper->GetUnrealWorldTransform().GetLocation() : Mesh->GetBoneLocation(HeldChain[Side][2]);
 				const FVector Reach = Mesh->GetComponentTransform().InverseTransformVectorNoScale(HeldArmPlaced[Side] - Shoulder).GetSafeNormal();
 				const FVector Carried = (HeldArmPole[Side] - Reach * (HeldArmPole[Side] | Reach)).GetSafeNormal();
@@ -7868,7 +7871,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 
 double USandboxBodyController::PelvisOverFloorCm() const
 {
-	const FBodyInstance* PelvisNow = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Pelvis) : nullptr;
+	const FSandboxSensedBody* PelvisNow = Mesh ? SenseBody(Tuning.Rig.Pelvis) : nullptr;
 	return PelvisNow && PelvisNow->IsValidBodyInstance() ? PelvisNow->GetCOMPosition().Z - GetUpFloorZ() : 0.0;
 }
 
@@ -8011,7 +8014,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		return;
 	}
 	FAssist* Pelvis = FindPelvisAssist();
-	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+	const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 	const FSandboxClipPose* Clip = FindClip(GetUpRun.Path);
 	if (!Body || !Body->IsValidBodyInstance() || !Clip || ClipHold.Path != GetUpRun.Path)
 	{
@@ -8142,7 +8145,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		// Down to the clip's start: from there the muscles take it down. (Ended once the chest was 25 or 35 cm over the floor instead,
 		// the head of a body let go kneeling came down at 1.4 to 1.8 m/s; by the pelvis's height, at 2.0 to 2.9: decision 59; the value
 		// behaviour.lower_end_cm went in the audit of 28 November 2026.) The chest's height is read for the log only.
-		const FBodyInstance* ChestNow = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		const FSandboxSensedBody* ChestNow = SenseBody(Tuning.Rig.Chest);
 		const double ChestUpCm = ChestNow && ChestNow->IsValidBodyInstance() ? ChestNow->GetCOMPosition().Z - GetUpFloorZ() : TNumericLimits<double>::Max();
 		if (ClipHold.TimeS <= GetUpRun.LowerToS + KINDA_SMALL_NUMBER)
 		{
@@ -8158,7 +8161,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	double FootLagCm[2] = { 0.0, 0.0 };
 	for (const FAssist& Assist : Assists)
 	{
-		const FBodyInstance* Foot = Assist.Slot == EAssistSlot::Feet && Assist.Side >= 0 ? Mesh->GetBodyInstance(Assist.Bone) : nullptr;
+		const FSandboxSensedBody* Foot = Assist.Slot == EAssistSlot::Feet && Assist.Side >= 0 ? SenseBody(Assist.Bone) : nullptr;
 		if (Foot && Foot->IsValidBodyInstance())
 		{
 			FootLagCm[Assist.Side] = (Foot->GetUnrealWorldTransform().GetLocation() - Assist.Target.GetLocation()).Size();
@@ -8624,7 +8627,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			{
 				FTransform Now;
 				FTransform Before;
-				const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBones[Side]);
+				const FSandboxSensedBody* Foot = SenseBody(FootBones[Side]);
 				if (!Foot || !Clip->ReachedBodyAt(FootBones[Side], ClipHold.TimeS, Now) ||
 					!Clip->ReachedBodyAt(FootBones[Side], FMath::Max(ClipHold.TimeS - BackS, 0.0), Before))
 				{
@@ -8756,7 +8759,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 					{
 						ClipLead.StartS = ElapsedS;
 					}
-					const FBodyInstance* Now = Mesh->GetBodyInstance(Carry.BoneAt(Index));
+					const FSandboxSensedBody* Now = SenseBody(Carry.BoneAt(Index));
 					if (!ClipLead.StartBodies.Contains(Carry.BoneAt(Index)) && Now && Now->IsValidBodyInstance())
 					{
 						FTransform Was = Now->GetUnrealWorldTransform();
@@ -8806,7 +8809,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 					ClipLead.FinishSide != INDEX_NONE && !PullWalk.Dir.IsNearlyZero())
 				{
 					const FName At = Carry.BoneAt(Index);
-					const FBodyInstance* Now = Mesh->GetBodyInstance(At);
+					const FSandboxSensedBody* Now = SenseBody(At);
 					if (Now && Now->IsValidBodyInstance() && At != FootBoneName[ClipLead.FinishSide] && At != CalfBoneName[ClipLead.FinishSide] &&
 						(ToeBoneName[ClipLead.FinishSide].IsNone() || At != ToeBoneName[ClipLead.FinishSide]))
 					{
@@ -9343,7 +9346,7 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		SupportFrame(SupportLocation, SupportRotation);
 		for (FAssist& Assist : Assists)
 		{
-			const FBodyInstance* Body = Assist.Slot != EAssistSlot::Feet ? Mesh->GetBodyInstance(Assist.Bone) : nullptr;
+			const FSandboxSensedBody* Body = Assist.Slot != EAssistSlot::Feet ? SenseBody(Assist.Bone) : nullptr;
 			if (!Body || !Body->IsValidBodyInstance())
 			{
 				continue;
@@ -9491,7 +9494,7 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 {
 	const FTransform Component = Mesh->GetComponentTransform();
 	const FAssist* PelvisAssist = FindPelvisAssist();
-	const FBodyInstance* Body = PelvisAssist ? Mesh->GetBodyInstance(PelvisAssist->Bone) : nullptr;
+	const FSandboxSensedBody* Body = PelvisAssist ? SenseBody(PelvisAssist->Bone) : nullptr;
 	if (Frame == EFrame::Actual || !Body || !Body->IsValidBodyInstance())
 	{
 		return Component;
@@ -9698,7 +9701,7 @@ void USandboxBodyController::PlaceFoot(int32 Side, EPlacement Mode, const FVecto
 
 FVector USandboxBodyController::FlatFootPoint(int32 Side) const
 {
-	const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[Side]);
+	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[Side]);
 	const FVector At = Foot && Foot->IsValidBodyInstance() ? Foot->GetUnrealWorldTransform().GetLocation() : Placement[Side].Point;
 	return FVector(At.X, At.Y, Balance.SupportHeightCm + FootStandHeightCm[Side]);
 }
@@ -9722,7 +9725,7 @@ void USandboxBodyController::AnchorFeet(int32 Side)
 
 FTransform USandboxBodyController::FlatFootTransform(const FAssist& Assist) const
 {
-	const FBodyInstance* Foot = Mesh->GetBodyInstance(Assist.Bone);
+	const FSandboxSensedBody* Foot = SenseBody(Assist.Bone);
 	if (!Foot || !Foot->IsValidBodyInstance() || Assist.Side < 0)
 	{
 		return Assist.Target;
@@ -9749,7 +9752,7 @@ void USandboxBodyController::ReleaseFoot(int32 Side, double BlendS)
 	{
 		// Let go from the leg as it is now, held in the frame of the body as it is now: a point fixed in the
 		// world would have the leg reach for it while the body goes down, and feed the fall.
-		const FBodyInstance* Body = Mesh->GetBodyInstance(FootBoneName[Side]);
+		const FSandboxSensedBody* Body = SenseBody(FootBoneName[Side]);
 		FVector Point = Body && Body->IsValidBodyInstance() ? Body->GetUnrealWorldTransform().GetLocation() : Foot.Point;
 		const FTransform Frame = Mesh->GetComponentTransform();
 		if (Tuning.Balance.ReleaseSmooth > 0.5 && Foot.bHasLastFrame)
@@ -9854,8 +9857,8 @@ bool USandboxBodyController::PlanStep(int32 Side, double TimeS, FSandboxStepReco
 	const TArray<FVector2D>* LiftSole, const FVector* LiftFrom, int32 KeepCross, const FVector2D* KeepAim, const FVector2D* LeastMove) const
 {
 	const int32 Other = 1 - Side;
-	const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[Side]);
-	const FBodyInstance* Stance = Mesh->GetBodyInstance(FootBoneName[Other]);
+	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[Side]);
+	const FSandboxSensedBody* Stance = SenseBody(FootBoneName[Other]);
 	if (!Foot || !Stance || !Foot->IsValidBodyInstance() || !Stance->IsValidBodyInstance() || !Balance.bValid)
 	{
 		return false;
@@ -10110,7 +10113,7 @@ FVector2D USandboxBodyController::CrossForward(int32 StanceSide) const
 	// The foot's own turn, not the support's: after steps across, the two feet can point apart, and the calves to be
 	// passed stand along the stance foot.
 	const FAssist* FootAssist = Assists.FindByPredicate([StanceSide](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Feet && Assist.Side == StanceSide; });
-	const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[StanceSide]);
+	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[StanceSide]);
 	FQuat Yaw = FQuat::Identity;
 	if (FootAssist && Foot && Foot->IsValidBodyInstance())
 	{
@@ -10430,8 +10433,8 @@ double USandboxBodyController::GetStanceErrorCm() const
 
 bool USandboxBodyController::GetFeetOffsetsCm(FVector2D& OutNow, FVector2D& OutStance) const
 {
-	const FBodyInstance* Left = bStarted ? Mesh->GetBodyInstance(FootBoneName[0]) : nullptr;
-	const FBodyInstance* Right = bStarted ? Mesh->GetBodyInstance(FootBoneName[1]) : nullptr;
+	const FSandboxSensedBody* Left = bStarted ? SenseBody(FootBoneName[0]) : nullptr;
+	const FSandboxSensedBody* Right = bStarted ? SenseBody(FootBoneName[1]) : nullptr;
 	if (!Left || !Right || !Left->IsValidBodyInstance() || !Right->IsValidBodyInstance())
 	{
 		return false;
@@ -10544,8 +10547,8 @@ void USandboxBodyController::UpdatePullFoot()
 	const bool bCan = (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) && IsUpright() && !IsStepUnderWay() &&
 		!Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && PlacedFeet.Num() == 0 && !ClipLead.bActive && !InMechanics() &&
 		Holds.IsEmpty() && !IsPushedOrHeld() && !IsPosedFromOutside();
-	const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[PullFootSide]);
-	const FBodyInstance* OtherFoot = Mesh->GetBodyInstance(FootBoneName[1 - PullFootSide]);
+	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[PullFootSide]);
+	const FSandboxSensedBody* OtherFoot = SenseBody(FootBoneName[1 - PullFootSide]);
 	if (bCan && Foot && Foot->IsValidBodyInstance() && OtherFoot && OtherFoot->IsValidBodyInstance())
 	{
 		const FVector At = Foot->GetUnrealWorldTransform().GetLocation();
@@ -10602,7 +10605,7 @@ bool USandboxBodyController::RequestRegroupStep(int32 Side, const FVector& Targe
 	// sole that touches the floor is not what it will stand on.
 	TArray<FVector2D> WholeSole;
 	FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[Side] }, WholeSoleToleranceCm, WholeSole);
-	const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[Side]);
+	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[Side]);
 	if (WholeSole.Num() > 0 && Foot && Foot->IsValidBodyInstance())
 	{
 		const FVector At = Foot->GetUnrealWorldTransform().GetLocation();
@@ -10827,7 +10830,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			if (PullWalk.bHeldStop && Limits.PullWalkTurnStopPastCm > 0.0 && ClipLead.FinishSide == INDEX_NONE)
 			{
 				const FSandboxBodyHold* Held = Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
-				const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+				const FSandboxSensedBody* PelvisBody = SenseBody(Tuning.Rig.Pelvis);
 				const double PastCm = Held && PelvisBody && PelvisBody->IsValidBodyInstance() ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
 				if (PastCm > Limits.PullWalkTurnStopPastCm)
 				{
@@ -10929,7 +10932,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			// down on the arm pulls it back for a moment: it has passed the hand only once its pelvis is within pull_walk_turn_passed_cm
 			// of the held point along the way, or ahead of it (on the force alone a body a stride behind the hand was taken for one that
 			// had passed it, and its lead dropped mid-walk).
-			const FBodyInstance* PelvisBody = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+			const FSandboxSensedBody* PelvisBody = SenseBody(Tuning.Rig.Pelvis);
 			const double AheadCm = PelvisBody && PelvisBody->IsValidBodyInstance() ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
 			const bool bPassed = !PullWalk.bTurned || AheadCm > -Limits.PullWalkTurnPassedCm;
 			const bool bBack = AlongN <= -Limits.PullWalkFromN && bPassed;
@@ -11208,7 +11211,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 	if (Limits.FollowWaitTiltDegPerS > 0.0)
 	{
 		const FAssist* Pelvis = FindPelvisAssist();
-		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+		const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 		if (Body && Body->IsValidBodyInstance())
 		{
 			const FVector Spin = Body->GetUnrealWorldAngularVelocityInRadians();
@@ -11234,7 +11237,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 		StanceError(QuickFootAt, QuickStance);
 		const FVector SteppedAt = FlatFootPoint(1 - FollowSide);
 		const FVector QuickTarget = FollowSide == 0 ? SteppedAt - QuickStance : SteppedAt + QuickStance;
-		const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[FollowSide]);
+		const FSandboxSensedBody* Foot = SenseBody(FootBoneName[FollowSide]);
 		const double AwayCm = Foot && Foot->IsValidBodyInstance() ? FVector::Dist2D(Foot->GetUnrealWorldTransform().GetLocation(), QuickTarget) : 0.0;
 		if (AwayCm <= (StepChosen.bAgain ? Limits.FollowQuickWidthCm : Limits.RegroupToleranceCm))
 		{
@@ -11470,7 +11473,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// that carries no more than life.follow_lifted_below_n counts as lifted.
 			// Only a follow from a wide stance, life.follow_lifted_wide_cm or more to go: begun so early, the short follow after a
 			// chosen step (16 cm, after 40 N*s into the back) left the body to a second step of 56 cm.
-			const FBodyInstance* PendingFoot = Mesh->GetBodyInstance(FootBoneName[Pending.Plan.Side]);
+			const FSandboxSensedBody* PendingFoot = SenseBody(FootBoneName[Pending.Plan.Side]);
 			const bool bWideFollow = Tuning.Life.FollowLiftedWideCm > 0.0 && PendingFoot && PendingFoot->IsValidBodyInstance() &&
 				FVector::Dist2D(PendingFoot->GetUnrealWorldTransform().GetLocation(), Pending.Plan.Target) >= Tuning.Life.FollowLiftedWideCm;
 			const double LiftedBelowN = bWideFollow ? Tuning.Life.FollowLiftedBelowN : 0.0;
@@ -11867,7 +11870,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			// took it: what is left of the shift would be counted twice.
 			ShiftCm = FVector2D::ZeroVector;
 		}
-		const FBodyInstance* Landed = Mesh->GetBodyInstance(FootBoneName[Swing.Side]);
+		const FSandboxSensedBody* Landed = SenseBody(FootBoneName[Swing.Side]);
 		Record.LandS = ElapsedS;
 		if (!Record.bRegroup && !Record.bAsked && State == ESandboxBodyState::Stagger)
 		{
@@ -11920,7 +11923,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		const int32 Other = 1 - Swing.Side;
 		const EFrame Planted = State == ESandboxBodyState::Stagger ? EFrame::Stance : EFrame::Anchor;
 		// Where the other foot stands now: it may have turned or slid under the body while this one swung.
-		const FBodyInstance* OtherFoot = Mesh->GetBodyInstance(FootBoneName[Other]);
+		const FSandboxSensedBody* OtherFoot = SenseBody(FootBoneName[Other]);
 		const FVector OtherAt = OtherFoot ? OtherFoot->GetUnrealWorldTransform().GetLocation() : Placement[Other].Point;
 		// Both points go over from where the legs were solved for to where the feet are, over AnchorFollowS as the frames
 		// do. (Moved at once, a stance foot that had been carried 20 cm off its point while the body was off the floor
@@ -12060,7 +12063,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				FallRun.bTouchFrame[Bone.Side == 1 ? 1 : 0] = true;
 			}
 		}
-		const FBodyInstance* Body = Mesh->GetBodyInstance(Hit.MyBoneName);
+		const FSandboxSensedBody* Body = SenseBody(Hit.MyBoneName);
 		if (Body && SupportImpulseNs.IsValidIndex(Body->InstanceBodyIndex))
 		{
 			SupportImpulseNs[Body->InstanceBodyIndex] += ImpulseNs;
@@ -12298,8 +12301,8 @@ bool USandboxBodyController::IsIntoBelly(FName Bone, const FVector& PointCm, con
 	{
 		return false;
 	}
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(PelvisName);
-	const FBodyInstance* Neck = Mesh->GetBodyInstance(NeckName);
+	const FSandboxSensedBody* Pelvis = SenseBody(PelvisName);
+	const FSandboxSensedBody* Neck = SenseBody(NeckName);
 	if (!Pelvis || !Neck || !Pelvis->IsValidBodyInstance() || !Neck->IsValidBodyInstance())
 	{
 		return false;
@@ -12319,8 +12322,8 @@ bool USandboxBodyController::IsIntoBelly(FName Bone, const FVector& PointCm, con
 	// line of the trunk. A hit that pushes the trunk backward comes from the front.
 	static const FName ThighLeftName(TEXT("thigh_l"));
 	static const FName ThighRightName(TEXT("thigh_r"));
-	const FBodyInstance* ThighLeft = Mesh->GetBodyInstance(ThighLeftName);
-	const FBodyInstance* ThighRight = Mesh->GetBodyInstance(ThighRightName);
+	const FSandboxSensedBody* ThighLeft = SenseBody(ThighLeftName);
+	const FSandboxSensedBody* ThighRight = SenseBody(ThighRightName);
 	if (!ThighLeft || !ThighRight || !ThighLeft->IsValidBodyInstance() || !ThighRight->IsValidBodyInstance())
 	{
 		return false;
@@ -12408,8 +12411,8 @@ int32 USandboxBodyController::ChosenStepPlace(FName Bone, const FVector& PointCm
 	{
 		return 0;
 	}
-	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(PelvisName);
-	const FBodyInstance* Neck = Mesh->GetBodyInstance(NeckName);
+	const FSandboxSensedBody* Pelvis = SenseBody(PelvisName);
+	const FSandboxSensedBody* Neck = SenseBody(NeckName);
 	if (!Pelvis || !Neck || !Pelvis->IsValidBodyInstance() || !Neck->IsValidBodyInstance())
 	{
 		return 0;
@@ -12671,7 +12674,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			GroupOf(FrameBone) == ESandboxMuscleGroup::Legs)
 		{
 			const int32 Side = BoneTable.SideOf(FrameBone);
-			const FBodyInstance* Leg = Side >= 0 ? Mesh->GetBodyInstance(FrameBone) : nullptr;
+			const FSandboxSensedBody* Leg = Side >= 0 ? SenseBody(FrameBone) : nullptr;
 			if (Leg && Leg->IsValidBodyInstance())
 			{
 				const FTransform LegNow = Leg->GetUnrealWorldTransform();
@@ -12703,7 +12706,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			static const FName Places[] = { FName(TEXT("spine_03")), FName(TEXT("spine_04")), FName(TEXT("spine_05")), FName(TEXT("clavicle_l")),
 				FName(TEXT("clavicle_r")), FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-			const FBodyInstance* Place = MakeArrayView(Places).Contains(FrameBone) ? Mesh->GetBodyInstance(FrameBone) : nullptr;
+			const FSandboxSensedBody* Place = MakeArrayView(Places).Contains(FrameBone) ? SenseBody(FrameBone) : nullptr;
 			const FVector Out = -(bTrunkBlow ? HitNs : EventHitNs).GetSafeNormal2D();
 			// Fixed: "from the front" is a blow that came from within about 70 degrees of where the trunk faces.
 			constexpr double FrontMost = 0.35;
@@ -12730,7 +12733,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		if (Tuning.Life.HurtTrunkLying > 0.5 && (bLyingTrunkContact || bLyingTrunkBlow) && State == ESandboxBodyState::Lying && HurtTrunkPalmSide < 0)
 		{
 			static const FName Places[] = { FName(TEXT("spine_02")), FName(TEXT("spine_03")), FName(TEXT("spine_04")), FName(TEXT("spine_05")) };
-			const FBodyInstance* Place = MakeArrayView(Places).Contains(FrameBone) ? Mesh->GetBodyInstance(FrameBone) : nullptr;
+			const FSandboxSensedBody* Place = MakeArrayView(Places).Contains(FrameBone) ? SenseBody(FrameBone) : nullptr;
 			const FVector Out = -(bLyingTrunkBlow ? HitNs : EventHitNs).GetSafeNormal();
 			// Fixed: "from above the front" is a blow that came from within about 70 degrees of where the trunk faces (the standing
 			// one's figure); a hand does not reach its own back on the floor either.
@@ -12813,7 +12816,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const bool bLookBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Behaviour.LookFromNs;
 			const FVector LookNs = bLookBlow ? HitNs : EventHitNs;
 			const FVector BlowWay = LookNs.GetSafeNormal2D();
-			const FBodyInstance* LookHead = Mesh->GetBodyInstance(Tuning.Rig.Head);
+			const FSandboxSensedBody* LookHead = SenseBody(Tuning.Rig.Head);
 			// Decision 530 (behaviour.look_down_struck): a blow more down than across on a leg or a foot, from a thing that touched it within the
 			// flinch's window, is looked at where it struck.
 			const ESandboxMuscleGroup StruckGroup = GroupOf(FrameBone);
@@ -12920,7 +12923,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				DoubledUntilS = DoubledFromS + Reactions.DoubleOverS;
 				++DoubleOvers;
 				// R5, C38 (behaviour.belly_hold; FR-54): both hands to the struck place while doubled over, held on the struck body.
-				const FBodyInstance* Struck = Mesh->GetBodyInstance(FrameBone);
+				const FSandboxSensedBody* Struck = SenseBody(FrameBone);
 				// L3 (behaviour.palm_hold): a blow that doubles the body over takes the hand from a face it holds, and both hands go
 				// to the belly once that one is free (the owner, of a blow to the face and then one into the belly: the hand to the
 				// face, then both to the belly). Without it the hand stayed on the face of a body that folded under it.
@@ -13073,7 +13076,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s at %.1f m/s from the side on %s"),
 					Side == 0 ? TEXT("left") : TEXT("right"), Level.Size(), LegComesMps[Side], *FrameBone.ToString()));
 			}
-			const FBodyInstance* Knee = Mesh->GetBodyInstance(CalfBoneName[Side]);
+			const FSandboxSensedBody* Knee = SenseBody(CalfBoneName[Side]);
 			if (Tuning.Reactions.KneeGive > 0.5 && bUpright && Along > 0.5 && !IsFootBone(FrameBone) && Knee && Knee->IsValidBodyInstance() &&
 				FMath::Abs(FramePointCm.Z - Knee->GetUnrealWorldTransform().GetLocation().Z) <= Tuning.Reactions.KneeGiveReachCm)
 			{
@@ -13252,7 +13255,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					// away from the blow and the far shoulder is the nearer): the hand of the side the blow came from, by the level share
 					// of its way across the trunk; either hand for a blow from straight ahead or behind, the one whose shoulder is nearer.
 					static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-					const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
+					const FSandboxSensedBody* HeadBody = SenseBody(Tuning.Rig.Head);
 					FVector On;
 					FVector Way;
 					FaceHoldPalmSide = -1;
@@ -13264,7 +13267,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					{
 						Near += TrunkAhead * 4.0 - FVector::UpVector * 7.0;
 					}
-					const bool bFound = HeadBody && HeadBody->IsValidBodyInstance() && FindSurface(*HeadBody, Near, -HitNs, On, Way);
+					const bool bFound = HeadBody && HeadBody->IsValidBodyInstance() && FindSurface(*HeadBody->Engine, Near, -HitNs, On, Way);
 					if (bFound)
 					{
 						const FTransform HeadNow = HeadBody->GetUnrealWorldTransform();
@@ -13285,8 +13288,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 						}
 						else
 						{
-							const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
-							const FBodyInstance* RightArm = Mesh->GetBodyInstance(Shoulders[1]);
+							const FSandboxSensedBody* Left = SenseBody(Shoulders[0]);
+							const FSandboxSensedBody* RightArm = SenseBody(Shoulders[1]);
 							FaceHoldPalmSide = Left && RightArm && FVector::DistSquared(Left->GetUnrealWorldTransform().GetLocation(), On) + 1.0 <
 								FVector::DistSquared(RightArm->GetUnrealWorldTransform().GetLocation(), On) ? 0 : 1;
 						}
@@ -13680,7 +13683,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 	{
 		const FSandboxClipPose* LedClip = FindClip(ClipLead.Path);
 		const FAssist* LedPelvis = FindPelvisAssist();
-		const FBodyInstance* LedBody = LedPelvis ? Mesh->GetBodyInstance(LedPelvis->Bone) : nullptr;
+		const FSandboxSensedBody* LedBody = LedPelvis ? SenseBody(LedPelvis->Bone) : nullptr;
 		FTransform ClipPelvis;
 		if (LedClip && LedBody && LedBody->IsValidBodyInstance() && LedClip->ReachedBodyAt(LedPelvis->Bone, ClipHold.TimeS, ClipPelvis))
 		{
@@ -13696,8 +13699,8 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 	// lay level in the air with a leg behind it, and the share that came back stood it up in a frame; decision 268's "breaks off the fall".)
 	if (bLedStumble && IsClipLed() && Tuning.Balance.ClipStumbleLedFallDeg > 0.0)
 	{
-		const FBodyInstance* StumblePelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-		const FBodyInstance* StumbleChest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		const FSandboxSensedBody* StumblePelvis = SenseBody(Tuning.Rig.Pelvis);
+		const FSandboxSensedBody* StumbleChest = SenseBody(Tuning.Rig.Chest);
 		if (StumblePelvis && StumbleChest && StumblePelvis->IsValidBodyInstance() && StumbleChest->IsValidBodyInstance())
 		{
 			const FVector Trunk = (StumbleChest->GetUnrealWorldTransform().GetLocation() - StumblePelvis->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
@@ -13834,7 +13837,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// Whatever the capture point says, the posture itself can give way: the legs fold (the pelvis sinks) or
 		// the body bends over too far to stand.
 		const FAssist* Pelvis = FindPelvisAssist();
-		const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+		const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 		if (Body && Body->IsValidBodyInstance())
 		{
 			const FTransform Now = Body->GetUnrealWorldTransform();
@@ -14237,7 +14240,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 	for (int32 Index = 0; Index < WeightBodies.Num(); ++Index)
 	{
 		FWeightBody& Each = WeightBodies[Index];
-		const FBodyInstance* Body = Mesh->GetBodyInstance(Each.Bone);
+		const FSandboxSensedBody* Body = SenseBody(Each.Bone);
 		if (!Body || !Body->IsValidBodyInstance())
 		{
 			// What was collected this frame is not carried into the next one.
@@ -14365,7 +14368,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 			// A push at a place d from the one that only carries the weight turns the body by d x F, so a torque T is a shift of
 			// (-Ty, Tx) / F; and a horizontal force at the floor turns it by its height over the floor, which is shifted away.
 			const FAssist* Pelvis = FindPelvisAssist();
-			const FBodyInstance* PelvisBody = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+			const FSandboxSensedBody* PelvisBody = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 			const double HeightM = PelvisBody ? FMath::Max(PelvisBody->GetCOMPosition().Z - Balance.SupportHeightCm, 0.0) * 0.01 : 0.0;
 			FVector2D ShiftCm2 = StrategyShiftCm;
 			ShiftCm2 += FVector2D(-TorqueNm.Y, TorqueNm.X) * (100.0 / LoadN);
@@ -14459,7 +14462,7 @@ void USandboxBodyController::InternalAssist(FVector& OutForceN, FVector& OutTorq
 {
 	for (const FAssist& Assist : Assists)
 	{
-		const FBodyInstance* Body = Assist.Slot != EAssistSlot::Feet ? Mesh->GetBodyInstance(Assist.Bone) : nullptr;
+		const FSandboxSensedBody* Body = Assist.Slot != EAssistSlot::Feet ? SenseBody(Assist.Bone) : nullptr;
 		if (!Body || !Body->IsValidBodyInstance())
 		{
 			continue;
@@ -14510,8 +14513,8 @@ double USandboxBodyController::HeadOffTargetDeg() const
 {
 	// The head's turn seen from the chest, as the simulation has it, against the same in the target pose Physics Control has cached
 	// (cached only once it has been updated). A head hung or turned by the pose, the gaze or a flinch is on its target: 0.
-	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
-	const FBodyInstance* Chest = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Chest) : nullptr;
+	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
+	const FSandboxSensedBody* Chest = Mesh ? SenseBody(Tuning.Rig.Chest) : nullptr;
 	if (!bStarted || !Control || ElapsedS <= 0.0 || !Head || !Chest || !Head->IsValidBodyInstance() || !Chest->IsValidBodyInstance())
 	{
 		return 0.0;
@@ -14604,7 +14607,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 			bool bGoingForward = false;
 			if (Tuning.Life.NeckReflexForwardMps > 0.0)
 			{
-				const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+				const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 				bGoingForward = Chest && Chest->IsValidBodyInstance() &&
 					(Chest->GetUnrealWorldVelocity() | TrunkForward().GetSafeNormal2D()) > Tuning.Life.NeckReflexForwardMps * 100.0;
 			}
@@ -14719,7 +14722,7 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 	}
 	// The way the body goes down, as ChooseFallWay takes it, but every tick and smoothed: a fall turns as it goes.
 	const FAssist* Pelvis = FindPelvisAssist();
-	const FBodyInstance* PelvisBody = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
+	const FSandboxSensedBody* PelvisBody = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 	if (!PelvisBody || !PelvisBody->IsValidBodyInstance())
 	{
 		return;
@@ -14755,7 +14758,7 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
+		const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
 		// Nor a hand a hold of the face or the belly has, or is letting go: it reaches once it is free (placed then, as a hand not placed
 		// yet is). Placed at once, the hold's let-go in the next tick set this arm's target to its own point at no weight and the reach
@@ -14788,8 +14791,8 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
 	PerceptionView.bOn = true;
 	++PerceptionView.TellFrames;
-	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
-	const FBodyInstance* Trunk = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
+	const FSandboxSensedBody* Trunk = SenseBody(Tuning.Rig.Chest);
 	if (!Head || !Head->IsValidBodyInstance() || !Trunk || !Trunk->IsValidBodyInstance())
 	{
 		return;
@@ -14797,7 +14800,7 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 	const FTransform HeadNow = Head->GetUnrealWorldTransform();
 	const FVector Facing = HeadNow.GetRotation().RotateVector(HeadForwardLocal);
 	const double CosHalf = FMath::Cos(FMath::DegreesToRadians(Look.ViewHalfAngleDeg));
-	const struct { const FBodyInstance* Body; FName Name; double RadiusCm; bool bHead; } Parts[] = {
+	const struct { const FSandboxSensedBody* Body; FName Name; double RadiusCm; bool bHead; } Parts[] = {
 		{ Head, Tuning.Rig.Head, Look.HeadRadiusCm, true }, { Trunk, Tuning.Rig.Chest, Look.TrunkRadiusCm, false } };
 	TArray<FSeenTrack> Next;
 	Next.Reserve(Seen.Num());
@@ -14979,7 +14982,7 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 {
 	SANDBOX_SCOPE(UpdateGaze);
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
-	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
+	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
 	if (!Head || NeckMeshIndex == INDEX_NONE)
 	{
 		return;
@@ -15159,7 +15162,7 @@ void USandboxBodyController::UpdateGuard()
 	SANDBOX_SCOPE(UpdateGuard);
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
-	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
+	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
 	const FSandboxSeen* Thing = Seen.FindByPredicate([this](const FSandboxSeen& Each) { return Each.Name == GuardOn; });
 	if (ElapsedS >= GuardUntilS || !IsUpright() || State == ESandboxBodyState::GetUp || IsPosedFromOutside() || !Head || (!Thing && !bGuardPlaced))
 	{
@@ -15319,8 +15322,8 @@ void USandboxBodyController::UpdateGradedGuard(double DeltaTime)
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	if (!Animation || !Head || !Head->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance())
 	{
 		return;
@@ -15336,7 +15339,7 @@ void USandboxBodyController::UpdateGradedGuard(double DeltaTime)
 	const double FaceWanted = bOn && GapCm >= 0.0 ? 1.0 - FMath::SmoothStep(Look.GuardFaceNearCm, Look.GuardFaceFarCm, GapCm) : 0.0;
 	// The trunk's own ways: its front over the floor (across the line of the shoulders and the trunk's line: the hips' line, TrunkForward's,
 	// swung round in a step and turned the hands' targets over by 173 degrees), the world's up, and its left.
-	const FBodyInstance* Hips = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FSandboxSensedBody* Hips = SenseBody(Tuning.Rig.Pelvis);
 	FVector Front = Hips && Hips->IsValidBodyInstance() ? FVector::CrossProduct(Mesh->GetBoneLocation(FName(TEXT("upperarm_r"))) - Mesh->GetBoneLocation(FName(TEXT("upperarm_l"))),
 		Chest->GetUnrealWorldTransform().GetLocation() - Hips->GetUnrealWorldTransform().GetLocation()) : TrunkForward();
 	Front.Z = 0.0;
@@ -15404,9 +15407,9 @@ void USandboxBodyController::UpdateGradedGuard(double DeltaTime)
 		// out first, "reaching" again.
 		if (!bGradedPlaced[Side] && Weight > Look.GuardGradedStart)
 		{
-			const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[Side]);
+			const FSandboxSensedBody* HandBody = SenseBody(Hands[Side]);
 			const FVector HandAt = HandBody && HandBody->IsValidBodyInstance() ? HandBody->GetUnrealWorldTransform().GetLocation() : ReadyPoint;
-			const FBodyInstance* HipsAt = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+			const FSandboxSensedBody* HipsAt = SenseBody(Tuning.Rig.Pelvis);
 			GradedRestLocal[Side] = (HipsAt && HipsAt->IsValidBodyInstance() ? HipsAt->GetUnrealWorldTransform() : Chest->GetUnrealWorldTransform()).InverseTransformPositionNoScale(HandAt);
 			PlaceArm(Hands[Side], HandAt, 1.0, Look.GuardRiseS, /*bElbowDown*/ true);
 			// The elbow back, down and a little out, across the line to the hand wherever it is: the guard's "down" lies along that line for a
@@ -15553,10 +15556,10 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	USandboxAnimInstance* Animation = AnimInstance();
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-	const FBodyInstance* Struck = Mesh->GetBodyInstance(Hold.Bone);
-	const FBodyInstance* Hand = Mesh->GetBodyInstance(Hands[Side]);
-	const FBodyInstance* Upper = Mesh->GetBodyInstance(Uppers[Side]);
-	const FBodyInstance* Lower = Mesh->GetBodyInstance(Lowers[Side]);
+	const FSandboxSensedBody* Struck = SenseBody(Hold.Bone);
+	const FSandboxSensedBody* Hand = SenseBody(Hands[Side]);
+	const FSandboxSensedBody* Upper = SenseBody(Uppers[Side]);
+	const FSandboxSensedBody* Lower = SenseBody(Lowers[Side]);
 	SetPalmAxes();
 	if ((!Hold.bOn && !Hold.bLetting) || !Animation || End == INDEX_NONE || !Struck || !Struck->IsValidBodyInstance() || !Hand || !Hand->IsValidBodyInstance() ||
 		!Upper || !Upper->IsValidBodyInstance() || !Lower || !Lower->IsValidBodyInstance() || PalmLocal[Side].IsNearlyZero())
@@ -15576,8 +15579,8 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	FVector Ahead = TrunkForward();
 	if (!IsUpright())
 	{
-		const FBodyInstance* Other = Mesh->GetBodyInstance(Uppers[1 - Side]);
-		const FBodyInstance* Hips = Mesh->GetBodyInstance(FName(TEXT("pelvis")));
+		const FSandboxSensedBody* Other = SenseBody(Uppers[1 - Side]);
+		const FSandboxSensedBody* Hips = SenseBody(FName(TEXT("pelvis")));
 		if (Other && Other->IsValidBodyInstance() && Hips && Hips->IsValidBodyInstance())
 		{
 			const FVector OtherShoulder = Other->GetUnrealWorldTransform().GetLocation();
@@ -15626,13 +15629,13 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	{
 		// The hand's own thickness at the palm's middle, from its shape, once: 20 cm out of the palm and back to the nearest point of it.
 		FVector OnHand;
-		const float Far = SandboxShapes::DistanceToBody(*Hand, PalmLine + PalmWay * 20.0, OnHand);
+		const float Far = SandboxShapes::DistanceToBody(*Hand->Engine, PalmLine + PalmWay * 20.0, OnHand);
 		HandThickCm[Side] = Far > 0.0f ? FMath::Clamp(20.0 - static_cast<double>(Far), 0.0, 5.0) : 1.5;
 		{
 			FVector Unused;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s hand's shape at the palm's middle: %.1f cm out of the palm, %.1f cm out of its back; %.1f cm beyond the palm's middle along the hand"),
-				Side == 0 ? TEXT("left") : TEXT("right"), 20.0 - Far, 20.0 - SandboxShapes::DistanceToBody(*Hand, PalmLine - PalmWay * 20.0, Unused),
-				30.0 - SandboxShapes::DistanceToBody(*Hand, PalmLine + HandNow.GetRotation().RotateVector(HandAlongLocal[Side]) * 30.0, Unused));
+				Side == 0 ? TEXT("left") : TEXT("right"), 20.0 - Far, 20.0 - SandboxShapes::DistanceToBody(*Hand->Engine, PalmLine - PalmWay * 20.0, Unused),
+				30.0 - SandboxShapes::DistanceToBody(*Hand->Engine, PalmLine + HandNow.GetRotation().RotateVector(HandAlongLocal[Side]) * 30.0, Unused));
 		}
 		FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
 	}
@@ -15640,14 +15643,14 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	// Where the palm's middle is now, on the hand's surface, and how far from the struck body's (0 inside it or on it).
 	const FVector PalmNow = PalmLine + PalmWay * ThickCm;
 	FVector OnStruck;
-	float GapCm = SandboxShapes::DistanceToBody(*Struck, PalmNow, OnStruck);
+	float GapCm = SandboxShapes::DistanceToBody(*Struck->Engine, PalmNow, OnStruck);
 	if (IsTrunkBone(Hold.Bone))
 	{
 		static const FName Trunk[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
 		for (const FName& Each : Trunk)
 		{
-			const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
-			const float EachGap = Body && Body->IsValidBodyInstance() && Each != Hold.Bone ? SandboxShapes::DistanceToBody(*Body, PalmNow, OnStruck) : -1.0f;
+			const FSandboxSensedBody* Body = SenseBody(Each);
+			const float EachGap = Body && Body->IsValidBodyInstance() && Each != Hold.Bone ? SandboxShapes::DistanceToBody(*Body->Engine, PalmNow, OnStruck) : -1.0f;
 			GapCm = EachGap >= 0.0f && (GapCm < 0.0f || EachGap < GapCm) ? EachGap : GapCm;
 		}
 	}
@@ -15688,7 +15691,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 	// Whether the hand is still on the struck body's own frame (it has come as far as its target takes it): the servo adds up only then.
 	// (Added up while the arm still travelled, it took the way the arm had yet to go, 7 to 10 cm, and pressed 36 N when the hand came.)
 	const bool bHandStill = Life.PalmSeekStillCmPerS <= 0.0 ||
-		(Hand->GetUnrealWorldVelocity() - Struck->GetUnrealWorldVelocityAtPoint(PalmNow)).Size() <= Life.PalmSeekStillCmPerS;
+		(Hand->GetUnrealWorldVelocity() - Struck->Engine->GetUnrealWorldVelocityAtPoint(PalmNow)).Size() <= Life.PalmSeekStillCmPerS;
 	if (Hold.bPlaced && Life.PalmServoPerS > 0.0 && Hold.FullS >= 0.0 && ElapsedS - Hold.FullS >= Life.PalmServoAfterS && bApproach && Hold.ApproachShare > 0.0 && bHandStill)
 	{
 		// While it comes to the point out there, the servo takes what the palm misses of that point, all of it: what the pose leaves
@@ -15782,7 +15785,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		Hold.bPlaced = true;
 		FramePalm(Side, End, Wrist);
 		++BehaviourView.PalmHolds;
-		const FBodyInstance* PlaceBody = Mesh->GetBodyInstance(Hold.Bone);
+		const FSandboxSensedBody* PlaceBody = SenseBody(Hold.Bone);
 		const FVector FromMiddle = PlaceBody ? Goal - PlaceBody->GetCOMPosition() : FVector::ZeroVector;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s palm on %s at %.3f s (the wrist %.1f cm from its shoulder, the hand %.1f cm thick, the palm %.1f cm from the place, the place %s cm from the body's middle%s)"),
 			bLeft ? TEXT("left") : TEXT("right"), *Hold.Bone.ToString(), ElapsedS, FVector::Dist(Wrist, Shoulder), ThickCm, FVector::Dist(PalmNow, Goal),
@@ -15828,9 +15831,9 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 bool USandboxBodyController::TrunkOwnWays(FVector& OutUp, FVector& OutFront) const
 {
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
-	const FBodyInstance* Right = Mesh->GetBodyInstance(Shoulders[1]);
-	const FBodyInstance* Hips = Mesh->GetBodyInstance(FName(TEXT("pelvis")));
+	const FSandboxSensedBody* Left = SenseBody(Shoulders[0]);
+	const FSandboxSensedBody* Right = SenseBody(Shoulders[1]);
+	const FSandboxSensedBody* Hips = SenseBody(FName(TEXT("pelvis")));
 	if (!Left || !Left->IsValidBodyInstance() || !Right || !Right->IsValidBodyInstance() || !Hips || !Hips->IsValidBodyInstance())
 	{
 		return false;
@@ -15850,10 +15853,10 @@ bool USandboxBodyController::FindTrunkSurface(const FVector& NearCm, const FVect
 	double Least = TNumericLimits<double>::Max();
 	for (const FName& Each : TrunkBones)
 	{
-		const FBodyInstance* Body = Mesh->GetBodyInstance(Each);
+		const FSandboxSensedBody* Body = SenseBody(Each);
 		FVector EachOn;
 		FVector EachWay;
-		if (Body && Body->IsValidBodyInstance() && FindSurface(*Body, NearCm, FromWay, EachOn, EachWay))
+		if (Body && Body->IsValidBodyInstance() && FindSurface(*Body->Engine, NearCm, FromWay, EachOn, EachWay))
 		{
 			const double Far = FVector::DistSquared(NearCm + FromWay.GetSafeNormal() * 30.0, EachOn);
 			if (Far < Least)
@@ -15873,8 +15876,8 @@ bool USandboxBodyController::ArmCarries(int32 Side) const
 	// The arm under a body that lies on its side: its shoulder is the lower by behaviour.palm_under_arm_cm or more. (The world does not push on such a
 	// hand, the trunk lies on the arm: asked for anyway, its palm stayed 11 cm from the face for the whole hold.)
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	const FBodyInstance* Own = Mesh->GetBodyInstance(Shoulders[Side]);
-	const FBodyInstance* Other = Mesh->GetBodyInstance(Shoulders[1 - Side]);
+	const FSandboxSensedBody* Own = SenseBody(Shoulders[Side]);
+	const FSandboxSensedBody* Other = SenseBody(Shoulders[1 - Side]);
 	if (Own && Other && Own->IsValidBodyInstance() && Other->IsValidBodyInstance() && !IsUpright() &&
 		Own->GetUnrealWorldTransform().GetLocation().Z < Other->GetUnrealWorldTransform().GetLocation().Z - Tuning.Behaviour.PalmUnderArmCm)
 	{
@@ -15900,7 +15903,7 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 		State == ESandboxBodyState::Lying;
 	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
 	const bool bFree = !StruggleRun.bAttempting && !IsPosedFromOutside() && !bKnockFaceOn;
-	const FBodyInstance* Struck = Mesh->GetBodyInstance(CoverPalmBone);
+	const FSandboxSensedBody* Struck = SenseBody(CoverPalmBone);
 	if (bCoverPalmsWanted && !bCoverPalmsOn)
 	{
 		if (ElapsedS >= ProtectUntilS || State == ESandboxBodyState::GetUp || IsUpright() || (CoverPlace == ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
@@ -15934,9 +15937,9 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 			bool bWait = false;
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
-				const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
-				const FBodyInstance* Forearm = Mesh->GetBodyInstance(Forearms[Side]);
-				const FBodyInstance* Hand = Mesh->GetBodyInstance(Side == 0 ? FName(TEXT("hand_l")) : FName(TEXT("hand_r")));
+				const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
+				const FSandboxSensedBody* Forearm = SenseBody(Forearms[Side]);
+				const FSandboxSensedBody* Hand = SenseBody(Side == 0 ? FName(TEXT("hand_l")) : FName(TEXT("hand_r")));
 				if (!Shoulder || !Forearm || !Hand || !Shoulder->IsValidBodyInstance() || !Forearm->IsValidBodyInstance() || !Hand->IsValidBodyInstance())
 				{
 					continue;
@@ -15973,8 +15976,8 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 				FName OnBone = CoverPalmBone;
 				FVector On;
 				FVector Way;
-				const bool bFound = IsTrunkBone(CoverPalmBone) ? FindTrunkSurface(Near, Out, OnBone, On, Way) : FindSurface(*Struck, Near, Out, On, Way);
-				const FBodyInstance* OnBody = bFound ? Mesh->GetBodyInstance(OnBone) : nullptr;
+				const bool bFound = IsTrunkBone(CoverPalmBone) ? FindTrunkSurface(Near, Out, OnBone, On, Way) : FindSurface(*Struck->Engine, Near, Out, On, Way);
+				const FSandboxSensedBody* OnBody = bFound ? SenseBody(OnBone) : nullptr;
 				if (OnBody && OnBody->IsValidBodyInstance())
 				{
 					const FTransform OnNow = OnBody->GetUnrealWorldTransform();
@@ -16008,8 +16011,8 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 	if (bKeep && bHeadPalms && bCoverPalm[0] && bCoverPalm[1])
 	{
 		// Measuring only: the elbows' distance while both palms hold the back of the head (decision 139: as close as they go).
-		const FBodyInstance* LeftFore = Mesh->GetBodyInstance(Forearms[0]);
-		const FBodyInstance* RightFore = Mesh->GetBodyInstance(Forearms[1]);
+		const FSandboxSensedBody* LeftFore = SenseBody(Forearms[0]);
+		const FSandboxSensedBody* RightFore = SenseBody(Forearms[1]);
 		if (LeftFore && RightFore && LeftFore->IsValidBodyInstance() && RightFore->IsValidBodyInstance())
 		{
 			const double GapCm = FVector::Dist(LeftFore->GetUnrealWorldTransform().GetLocation(), RightFore->GetUnrealWorldTransform().GetLocation());
@@ -16048,7 +16051,7 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 	// face, and keeps them there for knockdown_face_s; the get-up waits for it (CanBeginGetUp). Let go when the time is up, when the
 	// body is no longer lying, when a cover or an offered hand takes the arms, or when a hand from outside takes one.
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
-	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
+	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
 	const bool bLies = State == ESandboxBodyState::Lying;
 	// (A command heard, get_up or give_hand, ends the hold at once: the get-up would else wait for the hold with nothing told to
 	// whoever commanded; the second reading of 29 November.)
@@ -16103,13 +16106,13 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 					{
 						FVector On;
 						FVector Out;
-						if (!Free(Ways[Way]) || !FindSurface(*Head, Head->GetCOMPosition(), Ways[Way], On, Out))
+						if (!Free(Ways[Way]) || !FindSurface(*Head->Engine, Head->GetCOMPosition(), Ways[Way], On, Out))
 						{
 							continue;
 						}
 						for (int32 Side = 0; Side < 2; ++Side)
 						{
-							const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Side == 0 ? FName(TEXT("upperarm_l")) : FName(TEXT("upperarm_r")));
+							const FSandboxSensedBody* Shoulder = SenseBody(Side == 0 ? FName(TEXT("upperarm_l")) : FName(TEXT("upperarm_r")));
 							if (!Shoulder || !Shoulder->IsValidBodyInstance() || !IsHandFree(Side) || IsArmHeld(Side) || ArmCarries(Side))
 							{
 								continue;
@@ -16170,7 +16173,7 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 					FVector On;
 					FVector Way;
 					bKnockPalm[Side] = IsHandFree(Side) && !IsArmHeld(Side) && !ArmCarries(Side) &&
-						FindSurface(*Head, Head->GetCOMPosition() + Face * 4.0 - Top * 3.0 + OwnSide * Life.KnockdownFaceSpreadCm, Face + OwnSide * 0.4, On, Way);
+						FindSurface(*Head->Engine, Head->GetCOMPosition() + Face * 4.0 - Top * 3.0 + OwnSide * Life.KnockdownFaceSpreadCm, Face + OwnSide * 0.4, On, Way);
 					if (bKnockPalm[Side])
 					{
 						StartPalm(Side, Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(On), HeadNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
@@ -16282,8 +16285,8 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		}
 		// behaviour.palm_lower_lying: a body that lies takes a hand from above its chest down onto its trunk first, and lets it go from
 		// there (let go from the face, the arm went to its pose by its joints' angles: the hand rose into the air on the way).
-		const FBodyInstance* LowPelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-		const FBodyInstance* LowChest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+		const FSandboxSensedBody* LowPelvis = SenseBody(Tuning.Rig.Pelvis);
+		const FSandboxSensedBody* LowChest = SenseBody(Tuning.Rig.Chest);
 		// Only on its back (as life.supine_arms reads it: the trunk's front 17 degrees or more over level; on its front the trunk's front
 		// is the floor) and with the arm the body's own: no cover under way or asked for (the cover's pose takes the arms: the two together
 		// turned the arm 99.6 degrees in a tick), no hand from outside on it, no offered hand, command, struggle or pose from outside (each
@@ -16313,7 +16316,7 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 				FVector Out = FVector::CrossProduct(Along, Front).GetSafeNormal();
 				// To the hand's own side of the trunk (the cross product's sign is the body's, not the side's: taken from the hand's shoulder).
 				static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-				if (const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]))
+				if (const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]))
 				{
 					if (FVector::DotProduct(Shoulder->GetCOMPosition() - ChestCm, Out) < 0.0)
 					{
@@ -16351,7 +16354,7 @@ void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
-	const FBodyInstance* Head = Mesh->GetBodyInstance(Tuning.Rig.Head);
+	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
 	// A guard on the other arm leaves this one be; a guard never takes this one (UpdateAnticipation), and the start takes no arm that
 	// is still placed by anything.
 	// (L3: nor while a hand from outside holds the arm that holds, the palm's hold only.)
@@ -16373,7 +16376,7 @@ void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 			int32 Chosen = -1;
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
-				const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
+				const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
 				const double Far = Shoulder ? FVector::DistSquared(Shoulder->GetCOMPosition(), Point) : TNumericLimits<double>::Max();
 				if (Far < Nearest)
 				{
@@ -16464,7 +16467,7 @@ void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 	}
 	FaceHoldPointCm = Point;
 	// Measuring only: how close the hand has come to its point.
-	if (const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[FaceHoldSide]))
+	if (const FSandboxSensedBody* HandBody = SenseBody(Hands[FaceHoldSide]))
 	{
 		const double GapCm = FVector::Dist(HandBody->GetCOMPosition(), Point);
 		BehaviourView.FaceHoldGapMinCm = BehaviourView.FaceHoldGapMinCm < 0.0 ? GapCm : FMath::Min(BehaviourView.FaceHoldGapMinCm, GapCm);
@@ -16480,7 +16483,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	const FSandboxLifeTuning& Life = Tuning.Life;
 	const bool bHurt = Life.HurtLeg > 0.5 && HurtLegSide >= 0 && ElapsedS - HurtLegAtS < Life.HurtLegS;
-	const FBodyInstance* Struck = bHurt && !HurtLegBone.IsNone() ? Mesh->GetBodyInstance(HurtLegBone) : nullptr;
+	const FSandboxSensedBody* Struck = bHurt && !HurtLegBone.IsNone() ? SenseBody(HurtLegBone) : nullptr;
 	const bool bCan = bHurt && Life.HurtLegPalmS > 0.0 && Tuning.Behaviour.PalmHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() &&
 		Struck && Struck->IsValidBodyInstance();
 	// Decision 371 (life.hurt_leg_bend): the trunk bends to the thigh while the hand lies on it. (The wrist of an arm that hangs
@@ -16496,7 +16499,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 	// (hurt_leg_reach_share of its length to the wrist, the palm's middle beyond it; the whole arm with the share at 0): a person
 	// holds a thigh above the bruise sooner than bend down to it. How far up (a share of the way, HurtLegUpMost at most), the
 	// place, its way out of the surface and how far it is from the shoulder; with AtUp from 0 on, the place at that share.
-	const auto FindPlace = [this, &Life](const FBodyInstance& Thigh, const FVector& ShoulderCm, int32 Side, double AtUp, double& OutUp, FVector& OutOn, FVector& OutWay, double& OutFarCm)
+	const auto FindPlace = [this, &Life](const FSandboxSensedBody& Thigh, const FVector& ShoulderCm, int32 Side, double AtUp, double& OutUp, FVector& OutOn, FVector& OutWay, double& OutFarCm)
 	{
 		constexpr int32 Tries = 7;
 		const FTransform ThighNow = Thigh.GetUnrealWorldTransform();
@@ -16505,7 +16508,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 		// Along the thigh's own line, from the hip to the knee, and out of it square to that line. (Out the way the blow came,
 		// a kick from below, the place lay 7 cm lower and moved along the thigh as the thigh leaned.)
 		static const FName Shins[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
-		const FBodyInstance* Shin = Mesh->GetBodyInstance(Shins[HurtLegSide == 1 ? 1 : 0]);
+		const FSandboxSensedBody* Shin = SenseBody(Shins[HurtLegSide == 1 ? 1 : 0]);
 		const FVector Line = Shin && Shin->IsValidBodyInstance() ? (Shin->GetUnrealWorldTransform().GetLocation() - ThighNow.GetLocation()).GetSafeNormal() : FVector::ZeroVector;
 		const double BruiseAlongCm = (BruiseCm - ThighNow.GetLocation()) | Line;
 		// (With the share at 0, as it was before decision 371: toward the hip joint, out the way the blow came, and the place
@@ -16530,7 +16533,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 			FVector On = BruiseCm;
 			FVector Way = Out;
 			const FVector Inside = bAsBefore ? FMath::Lerp(BruiseCm, ThighNow.GetLocation(), Up) : ThighNow.GetLocation() + Line * (BruiseAlongCm * (1.0 - Up));
-			if (Out.IsNearlyZero() || !FindSurface(Thigh, Inside, Out, On, Way))
+			if (Out.IsNearlyZero() || !FindSurface(*Thigh.Engine, Inside, Out, On, Way))
 			{
 				if (bAsBefore)
 				{
@@ -16554,7 +16557,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 	{
 		// The hand is out: it stays for hurt_leg_palm_s, while the body is on its feet and the palm can be laid.
 		const int32 Hand = HurtLegPalmSide;
-		const FBodyInstance* HandShoulder = Mesh->GetBodyInstance(Shoulders[Hand]);
+		const FSandboxSensedBody* HandShoulder = SenseBody(Shoulders[Hand]);
 		if (bCan && Life.HurtLegReachShare > 0.0 && PalmRun[Hand].bOn && HandShoulder && HandShoulder->IsValidBodyInstance())
 		{
 			// The place follows the body: down the thigh as the trunk bends to it, up as the body straightens.
@@ -16602,7 +16605,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 		return;
 	}
 	// The hand of that side, once it is free (a guard's or a catch's arm is let go first); one try a hit.
-	const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
+	const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
 	if (!Shoulder || !Shoulder->IsValidBodyInstance() || IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
 	{
 		return;
@@ -16648,7 +16651,7 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	const FSandboxLifeTuning& Life = Tuning.Life;
-	const FBodyInstance* Struck = HurtTrunkBone.IsNone() ? nullptr : Mesh->GetBodyInstance(HurtTrunkBone);
+	const FSandboxSensedBody* Struck = HurtTrunkBone.IsNone() ? nullptr : SenseBody(HurtTrunkBone);
 	// Decision 517 (life.hurt_trunk_lying): a lying body's struck place is held while it lies, no cover, struggle or held face has the
 	// arms, and no cover has begun since (the cover takes the place: its own palms lie on it).
 	const bool bLying = bHurtTrunkLying;
@@ -16697,8 +16700,8 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	const FTransform StruckNow = Struck->GetUnrealWorldTransform();
 	FVector PointCm = StruckNow.TransformPositionNoScale(HurtTrunkLocal);
 	const FVector Out = StruckNow.TransformVectorNoScale(HurtTrunkOutLocal).GetSafeNormal();
-	const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
-	const FBodyInstance* Right = Mesh->GetBodyInstance(Shoulders[1]);
+	const FSandboxSensedBody* Left = SenseBody(Shoulders[0]);
+	const FSandboxSensedBody* Right = SenseBody(Shoulders[1]);
 	if (!Left || !Right || !Left->IsValidBodyInstance() || !Right->IsValidBodyInstance())
 	{
 		return;
@@ -16739,8 +16742,8 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	// Decision 517: a lying body's belly or chest is one surface with the trunk's other bodies, as for the cover's palms (on the struck
 	// body's own shape alone the hand on a lying belly stayed 4 cm over it).
 	FName OnBone = HurtTrunkBone;
-	const bool bFound = FarCm <= ArmLengthCm[Side] + PalmMiddleCm && !Out.IsNearlyZero() && (bLying && IsTrunkBone(HurtTrunkBone) ? FindTrunkSurface(PointCm, Out, OnBone, On, Way) : FindSurface(*Struck, PointCm, Out, On, Way));
-	const FBodyInstance* OnBody = bFound ? Mesh->GetBodyInstance(OnBone) : nullptr;
+	const bool bFound = FarCm <= ArmLengthCm[Side] + PalmMiddleCm && !Out.IsNearlyZero() && (bLying && IsTrunkBone(HurtTrunkBone) ? FindTrunkSurface(PointCm, Out, OnBone, On, Way) : FindSurface(*Struck->Engine, PointCm, Out, On, Way));
+	const FSandboxSensedBody* OnBody = bFound ? SenseBody(OnBone) : nullptr;
 	if (!OnBody || !OnBody->IsValidBodyInstance())
 	{
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: no hand to the struck %s at %.3f s (%.0f cm from the shoulder)"), *HurtTrunkBone.ToString(), ElapsedS, FarCm);
@@ -16797,14 +16800,14 @@ void USandboxBodyController::UpdateHoldHand(double DeltaTime)
 	}
 	else if (Life.PressLookFromN > 0.0 && SustainedContactN.Size() >= Life.PressLookFromN)
 	{
-		const FBodyInstance* Felt = !FramePointBone.IsNone() && ElapsedS - FramePointS < PressFreshS &&
-			GroupOf(FramePointBone) == ESandboxMuscleGroup::Spine ? Mesh->GetBodyInstance(FramePointBone) : nullptr;
+		const FSandboxSensedBody* Felt = !FramePointBone.IsNone() && ElapsedS - FramePointS < PressFreshS &&
+			GroupOf(FramePointBone) == ESandboxMuscleGroup::Spine ? SenseBody(FramePointBone) : nullptr;
 		if (Felt && Felt->IsValidBodyInstance())
 		{
 			HoldHandPressBone = FramePointBone;
 			HoldHandPressLocal = Felt->GetUnrealWorldTransform().InverseTransformPositionNoScale(FramePointCm);
 		}
-		const FBodyInstance* Pressed = HoldHandPressBone.IsNone() ? nullptr : Mesh->GetBodyInstance(HoldHandPressBone);
+		const FSandboxSensedBody* Pressed = HoldHandPressBone.IsNone() ? nullptr : SenseBody(HoldHandPressBone);
 		if (Pressed && Pressed->IsValidBodyInstance())
 		{
 			Bone = HoldHandPressBone;
@@ -16852,7 +16855,7 @@ void USandboxBodyController::UpdateHoldHand(double DeltaTime)
 	{
 		return;
 	}
-	const FBodyInstance* Held = Mesh->GetBodyInstance(Bone);
+	const FSandboxSensedBody* Held = SenseBody(Bone);
 	if (!Held || !Held->IsValidBodyInstance())
 	{
 		return;
@@ -16862,7 +16865,7 @@ void USandboxBodyController::UpdateHoldHand(double DeltaTime)
 	double Nearest = TNumericLimits<double>::Max();
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const FBodyInstance* Shoulder = Mesh->GetBodyInstance(Shoulders[Side]);
+		const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
 		if (!Shoulder || !Shoulder->IsValidBodyInstance() || IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
 		{
 			continue;
@@ -16885,7 +16888,7 @@ void USandboxBodyController::UpdateHoldHand(double DeltaTime)
 	const FVector Out = (PointCm - Held->GetCOMPosition()).GetSafeNormal();
 	FVector On = PointCm;
 	FVector Way = Out;
-	if (Out.IsNearlyZero() || !FindSurface(*Held, PointCm, Out, On, Way))
+	if (Out.IsNearlyZero() || !FindSurface(*Held->Engine, PointCm, Out, On, Way))
 	{
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: no surface of %s for a hand at %.3f s"), *Bone.ToString(), ElapsedS);
 		return;
@@ -16915,7 +16918,7 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
 	USandboxAnimInstance* Animation = AnimInstance();
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	const FBodyInstance* Struck = Mesh->GetBodyInstance(BellyHoldBone);
+	const FSandboxSensedBody* Struck = SenseBody(BellyHoldBone);
 	const bool bCan = Life.BellyHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && GuardSide < 0 &&
 		FaceHoldSide < 0 && ElapsedS < DoubledUntilS && Struck && Struck->IsValidBodyInstance() && Animation;
 	if (!bCan)
@@ -16964,7 +16967,7 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 	// turned while it held swapped the hands' points (a jump of twice the spread).
 	if (!bBellyHoldPlaced)
 	{
-		const FBodyInstance* Left = Mesh->GetBodyInstance(Shoulders[0]);
+		const FSandboxSensedBody* Left = SenseBody(Shoulders[0]);
 		bBellyHoldSwap = Left && FVector::DistSquared(Left->GetCOMPosition(), Points[1]) < FVector::DistSquared(Left->GetCOMPosition(), Points[0]);
 	}
 	if (Life.PalmHold > 0.5 && (IsArmHeld(0) || IsArmHeld(1) || (bBellyHoldPlaced && !(PalmRun[0].bOn && PalmRun[1].bOn))))
@@ -17007,8 +17010,8 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 				// (behaviour.belly_hold_up_cm: up the trunk, from the pelvis toward the chest as the body is now.)
 				if (Life.BellyHoldUpCm > 0.0)
 				{
-					const FBodyInstance* TrunkLow = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
-					const FBodyInstance* TrunkHigh = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+					const FSandboxSensedBody* TrunkLow = SenseBody(Tuning.Rig.Pelvis);
+					const FSandboxSensedBody* TrunkHigh = SenseBody(Tuning.Rig.Chest);
 					if (TrunkLow && TrunkHigh && TrunkLow->IsValidBodyInstance() && TrunkHigh->IsValidBodyInstance())
 					{
 						Near += (TrunkHigh->GetCOMPosition() - TrunkLow->GetCOMPosition()).GetSafeNormal() * Life.BellyHoldUpCm;
@@ -17017,10 +17020,10 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 				FVector On = Near;
 				FVector Way = Away;
 				FName OnBone = BellyHoldBone;
-				const FBodyInstance* OnBody = Struck;
+				const FSandboxSensedBody* OnBody = Struck;
 				if (FindTrunkSurface(Near, Away, OnBone, On, Way))
 				{
-					OnBody = Mesh->GetBodyInstance(OnBone);
+					OnBody = SenseBody(OnBone);
 				}
 				const FTransform OnNow = OnBody->GetUnrealWorldTransform();
 				StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
@@ -17087,7 +17090,7 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 		double FartherCm = 0.0;
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			const FBodyInstance* HandBody = Mesh->GetBodyInstance(Hands[Side]);
+			const FSandboxSensedBody* HandBody = SenseBody(Hands[Side]);
 			FartherCm = HandBody ? FMath::Max(FartherCm, FVector::Dist(HandBody->GetCOMPosition(), BellyHoldPointCm[Side])) : FartherCm;
 		}
 		BehaviourView.BellyHoldGapMinCm = BehaviourView.BellyHoldGapMinCm < 0.0 ? FartherCm : FMath::Min(BehaviourView.BellyHoldGapMinCm, FartherCm);
@@ -17114,7 +17117,7 @@ void USandboxBodyController::ReleaseHoldHand(int32 Side, const FVector& PointCm,
 		return;
 	}
 	Animation->SetLimbTarget(End, PointCm, 0.0, BlendS);
-	const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Carrier = SenseBody(Tuning.Rig.Chest);
 	bHoldReleaseFramed[Side] = false;
 	if (Carrier && Carrier->IsValidBodyInstance())
 	{
@@ -17136,7 +17139,7 @@ void USandboxBodyController::FramePalm(int32 Side, int32 End, const FVector& Wri
 	// behaviour.palm_in_chest: the wrist in the chest's own space, solved from the chest the pose has (after the call that set the target,
 	// which takes the frame away).
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	bPalmFramed[Side] = Tuning.Behaviour.PalmInChest > 0.5 && Animation && Chest && Chest->IsValidBodyInstance();
 	if (bPalmFramed[Side])
 	{
@@ -17150,7 +17153,7 @@ void USandboxBodyController::CarryHoldReleases()
 	// weight again, or its weight rose).
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FBodyInstance* Carrier = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	const FSandboxSensedBody* Carrier = SenseBody(Tuning.Rig.Chest);
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		if (!bHoldReleasing[Side])
@@ -17211,7 +17214,7 @@ bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FN
 		OutWhat = GazeName;
 		return true;
 	}
-	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
+	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
 	if (!Head)
 	{
 		return false;
@@ -17251,8 +17254,8 @@ void USandboxBodyController::GazeGoalToward(const FVector& PointCm, double& OutY
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
 	OutYawDeg = GazeYawDeg;
 	OutPitchDeg = GazePitchDeg;
-	const FBodyInstance* Head = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Head) : nullptr;
-	const FBodyInstance* Chest = Mesh ? Mesh->GetBodyInstance(Tuning.Rig.Chest) : nullptr;
+	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
+	const FSandboxSensedBody* Chest = Mesh ? SenseBody(Tuning.Rig.Chest) : nullptr;
 	if (!Head || !Chest)
 	{
 		return;
@@ -17364,7 +17367,7 @@ void USandboxBodyController::GiveWeightTorque(const FMuscle& Muscle)
 	// out to the side, the same as a turning speed asked of the drive; the cause was not found. Put on the two bodies as a
 	// torque pair instead it counted 1.6 to 1.7 times, which is the solver's inertia conditioning (shown by switching it
 	// off: 0.5 N*m left of 8.3); switched off for the body's own bodies while it runs, the solver did not take the change.
-	const FBodyInstance* Parent = Mesh->GetBodyInstance(Muscle.ParentBone);
+	const FSandboxSensedBody* Parent = SenseBody(Muscle.ParentBone);
 	FPhysicsControlTarget Target;
 	if (Parent && Parent->IsValidBodyInstance() && Muscle.StiffnessNmPerRad > 0.0 && !Muscle.WeightNm.IsZero())
 	{
@@ -17788,6 +17791,13 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// What the body senses of its balance at the start of this step: the bodies as the last step left them,
 	// and the floor's push on the feet during it. The impulses collected since are then cleared, and the
 	// events of the coming step fill them again.
+	// AQ-9: every body of the character read once, here; what the tick asks of a body from now on is this.
+	Sense.Sample(*Mesh);
+	bSensing = true;
+	ON_SCOPE_EXIT
+	{
+		bSensing = false;
+	};
 	MeasureBalance(Balance);
 	if (Balance.IsSupported())
 	{
@@ -18096,7 +18106,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		{
 			for (const FName& Each : ArmParts[Side])
 			{
-				const FBodyInstance* Part = Mesh->GetBodyInstance(Each);
+				const FSandboxSensedBody* Part = SenseBody(Each);
 				if (Part && SupportImpulseNs.IsValidIndex(Part->InstanceBodyIndex) &&
 					SupportImpulseNs[Part->InstanceBodyIndex].Size() / SupportStepS >= Tuning.Behaviour.PalmCarryN)
 				{
@@ -18107,7 +18117,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	if (Tuning.Behaviour.FallHurt > 0.5 && Tuning.Behaviour.KnockdownFace > 0.5 && Tuning.Behaviour.PalmHold > 0.5)
 	{
-		const FBodyInstance* HeadBody = Mesh->GetBodyInstance(Tuning.Rig.Head);
+		const FSandboxSensedBody* HeadBody = SenseBody(Tuning.Rig.Head);
 		if (HeadBody && HeadBody->IsValidBodyInstance())
 		{
 			const bool bOnWorld = SupportImpulseNs.IsValidIndex(HeadBody->InstanceBodyIndex) && !SupportImpulseNs[HeadBody->InstanceBodyIndex].IsZero();
@@ -18589,7 +18599,7 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 			// Landed after a real lift, not a frame without load: the foot is planted where it is now.
 			if (!Assist.bStanding && Assist.AirS >= Tuning.Balance.ReplantAirS - KINDA_SMALL_NUMBER && bUpright)
 			{
-				const FBodyInstance* Foot = Mesh->GetBodyInstance(Assist.Bone);
+				const FSandboxSensedBody* Foot = SenseBody(Assist.Bone);
 				if (Foot && Foot->IsValidBodyInstance())
 				{
 					// Flat on the floor: a foot that came down on its toe was planted 4 cm up and tilted, and the
@@ -18622,7 +18632,7 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 			// over the body, not at the old support. (From the old support, the planted legs pulled the body back
 			// toward it, 40% of the way, and a 30 N*s push caught by a step with 10 cm to spare rebounded out of the
 			// other side of the new support and took a second step.) The legs' frames go over smoothly (UpdateStep).
-			const FBodyInstance* Body = State == ESandboxBodyState::Stagger ? Mesh->GetBodyInstance(Assist.Bone) : nullptr;
+			const FSandboxSensedBody* Body = State == ESandboxBodyState::Stagger ? SenseBody(Assist.Bone) : nullptr;
 			if (Body && Body->IsValidBodyInstance())
 			{
 				const FVector At = Body->GetUnrealWorldTransform().GetLocation() - FVector(Assist.AppliedLeanCm * Assist.LeanFactor, 0.0);
@@ -18658,6 +18668,27 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 	}
 }
 
+const FSandboxSensedBody* USandboxBodyController::SenseBody(FName Bone) const
+{
+	const FBodyInstance* Body = Mesh ? Mesh->GetBodyInstance(Bone) : nullptr;
+	if (!Body)
+	{
+		return nullptr;
+	}
+	const int32 Index = Body->InstanceBodyIndex;
+	if (bSensing && Sense.Bodies.IsValidIndex(Index))
+	{
+		return &Sense.Bodies[Index];
+	}
+	// Outside the tick: the body as it is now (an array made at Start, so that a slot handed out stays where it is).
+	if (!Sense.Bodies.IsValidIndex(Index))
+	{
+		Sense.Bodies.SetNum(FMath::Max(Index + 1, Mesh->Bodies.Num()));
+	}
+	Sense.Bodies[Index].Sample(*Body);
+	return &Sense.Bodies[Index];
+}
+
 void USandboxBodyController::MeasureBalance(FSandboxBalanceView& OutView) const
 {
 	SANDBOX_SCOPE(MeasureBalance);
@@ -18677,13 +18708,13 @@ void USandboxBodyController::MeasureBalance(FSandboxBalanceView& OutView) const
 	const FName Feet[2] = { Tuning.Rig.FootLeft, Tuning.Rig.FootRight };
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const FBodyInstance* Foot = Mesh->GetBodyInstance(Feet[Side]);
+		const FSandboxSensedBody* Foot = SenseBody(Feet[Side]);
 		if (Foot && SupportImpulseNs.IsValidIndex(Foot->InstanceBodyIndex))
 		{
 			double PushNs = SupportImpulseNs[Foot->InstanceBodyIndex].Z;
 			if (!ToeBoneName[Side].IsNone())
 			{
-				const FBodyInstance* Toes = Mesh->GetBodyInstance(ToeBoneName[Side]);
+				const FSandboxSensedBody* Toes = SenseBody(ToeBoneName[Side]);
 				PushNs += Toes && SupportImpulseNs.IsValidIndex(Toes->InstanceBodyIndex) ? SupportImpulseNs[Toes->InstanceBodyIndex].Z : 0.0;
 			}
 			OutView.FootForceN[Side] = PushNs / SupportStepS;
@@ -18734,8 +18765,8 @@ void USandboxBodyController::GetControlView(FSandboxBodyControlView& OutView) co
 
 	for (const FMuscle& Muscle : Muscles)
 	{
-		const FBodyInstance* Parent = Mesh->GetBodyInstance(Muscle.ParentBone);
-		const FBodyInstance* Child = Mesh->GetBodyInstance(Muscle.ChildBone);
+		const FSandboxSensedBody* Parent = SenseBody(Muscle.ParentBone);
+		const FSandboxSensedBody* Child = SenseBody(Muscle.ChildBone);
 		if (!Parent || !Child || !Parent->IsValidBodyInstance() || !Child->IsValidBodyInstance())
 		{
 			continue;
@@ -18816,7 +18847,7 @@ void USandboxBodyController::UpdateAssistLoad()
 	Authority.Entries.Reset();
 	for (const FAssist& Assist : Assists)
 	{
-		const FBodyInstance* Body = Mesh->GetBodyInstance(Assist.Bone);
+		const FSandboxSensedBody* Body = SenseBody(Assist.Bone);
 		if (!Body || !Body->IsValidBodyInstance())
 		{
 			continue;
