@@ -1,6 +1,7 @@
 #include "SandboxIdleLife.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxHurtLeg.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 
@@ -90,7 +91,7 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 
 	// The shift of the weight: a settled body leans toward one foot and, a pause later, toward the other; anything that happens
 	// brings it back to the middle.
-	const int32 HurtSide = Body.HurtLegSide;
+	const int32 HurtSide = Body.HurtLeg->Leg();
 	const FSandboxSensedBody* HurtFoot = bHurt ? Body.SenseBody(Body.FootBoneName[HurtSide]) : nullptr;
 	const FSandboxSensedBody* GoodFoot = bHurt ? Body.SenseBody(Body.FootBoneName[1 - HurtSide]) : nullptr;
 	const bool bSpared = bHurt && Body.States.Now == ESandboxBodyState::Standing && !Body.IsPosedFromOutside() && !Body.IsPushedOrHeld() &&
@@ -156,5 +157,5 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 bool FSandboxIdleLife::IsLegHurt(const USandboxBodyController& Body)
 {
 	const FSandboxLifeTuning& Life = Body.Tuning.Life;
-	return Life.HurtLeg > 0.5 && Life.HurtLegCm > 0.0 && Body.HurtLegSide >= 0 && Body.ElapsedS - Body.HurtLegAtS < Life.HurtLegS;
+	return Life.HurtLeg > 0.5 && Life.HurtLegCm > 0.0 && Body.HurtLeg->Leg() >= 0 && Body.ElapsedS - Body.HurtLeg->StruckAtS() < Life.HurtLegS;
 }

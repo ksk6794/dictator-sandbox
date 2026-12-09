@@ -3,6 +3,10 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "SandboxBodyShared.h"
+#include "Behaviours/SandboxHurtTrunk.h"
+#include "Behaviours/SandboxHurtLeg.h"
+#include "Behaviours/SandboxHoldHand.h"
 #include "Behaviours/SandboxBellyHold.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxDownLimbs.h"
@@ -33,6 +37,9 @@
 #include "SandboxShapes.h"
 #include "SandboxTiming.h"
 #include "SandboxUnits.h"
+
+using SandboxBodyShared::IsTrunkBone;
+using SandboxBodyShared::ReferenceArmCm;
 
 namespace
 {
@@ -83,22 +90,6 @@ namespace
 	{
 		return Balance.bValid && Balance.IsSupported() && WeightN > 0.0 &&
 			Balance.FootForceN[0] + Balance.FootForceN[1] >= 0.8 * WeightN && Balance.CenterOfMassMarginCm < -5.0;
-	}
-
-	/** The arm's length from the reference pose (shoulder to elbow to wrist), cm; 0 without the bones. */
-	double ReferenceArmCm(const FReferenceSkeleton& Skeleton, FName Hand)
-	{
-		const int32 End = Skeleton.FindBoneIndex(Hand);
-		const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
-		const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-		if (Root == INDEX_NONE)
-		{
-			return 0.0;
-		}
-		const FVector Shoulder = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Root).GetLocation();
-		const FVector Elbow = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Middle).GetLocation();
-		const FVector Wrist = FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, End).GetLocation();
-		return FVector::Dist(Shoulder, Elbow) + FVector::Dist(Elbow, Wrist);
 	}
 }
 
@@ -486,32 +477,16 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	ProneLegs = nullptr;
 	FaceHold = nullptr;
 	BellyHold = nullptr;
+	HoldHand = nullptr;
+	HurtLeg = nullptr;
+	HurtTrunk = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
-	HoldHandFeltS = -1.0e9;
 	RiseHitPace = 1.0;
 	bRiseHitTold = false;
-	bHurtLegTold = false;
-	bHurtTrunkTold = false;
-	bHurtTrunkLying = false;
-	bHurtTrunkLyingTold = false;
-	HurtTrunkBone = NAME_None;
-	HurtTrunkAtS = -1.0e9;
-	HurtTrunkPalmSide = -1;
-	bHurtTrunkTried = true;
 	FallSwingSide = -1;
 	bFallFromFeet = false;
-	HurtLegSide = -1;
-	HurtLegAtS = -1.0e9;
-	HurtLegBone = NAME_None;
-	HurtLegPalmSide = -1;
-	bHurtLegPalmTried = false;
-	HoldHandSinceS = -1.0;
-	bHoldHandDone = false;
-	HoldHandSide = -1;
-	HoldHandUntilS = -1.0;
-	HoldHandPressBone = NAME_None;
 	CoverSinceS = -1.0;
 	CoverTireNow = 0.0;
 	CoverPeekDueS = -1.0;
@@ -637,6 +612,18 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!BellyHold)
 	{
 		BellyHold = static_cast<FSandboxBellyHold*>(Behaviours.Add_GetRef(MakeUnique<FSandboxBellyHold>(*this)).Get());
+	}
+	if (!HoldHand)
+	{
+		HoldHand = static_cast<FSandboxHoldHand*>(Behaviours.Add_GetRef(MakeUnique<FSandboxHoldHand>(*this)).Get());
+	}
+	if (!HurtLeg)
+	{
+		HurtLeg = static_cast<FSandboxHurtLeg*>(Behaviours.Add_GetRef(MakeUnique<FSandboxHurtLeg>(*this)).Get());
+	}
+	if (!HurtTrunk)
+	{
+		HurtTrunk = static_cast<FSandboxHurtTrunk*>(Behaviours.Add_GetRef(MakeUnique<FSandboxHurtTrunk>(*this)).Get());
 	}
 }
 
@@ -2256,12 +2243,12 @@ void USandboxBodyController::UpdatePoseTurns()
 		}
 	}
 	// Decision 371 (life.hurt_leg_bend): the trunk bent to a hurt thigh while the hand lies on it (UpdateHurtLeg).
-	if (HurtLegBendShare > 0.0 && Tuning.Life.HurtLegBend > 0.0)
+	if (HurtLeg->BendShare > 0.0 && Tuning.Life.HurtLegBend > 0.0)
 	{
 		TArray<FSandboxPoseTurn> In;
 		// (Written for the left thigh.)
-		PoseRig.BuildTurns(HurtLegBendSide == 1 ? FSandboxPoseTuning::Mirrored(Tuning.Poses.HurtThigh) : Tuning.Poses.HurtThigh,
-			Tuning.Life.HurtLegBend * FMath::SmoothStep(0.0, 1.0, HurtLegBendShare), In);
+		PoseRig.BuildTurns(HurtLeg->BendSide == 1 ? FSandboxPoseTuning::Mirrored(Tuning.Poses.HurtThigh) : Tuning.Poses.HurtThigh,
+			Tuning.Life.HurtLegBend * FMath::SmoothStep(0.0, 1.0, HurtLeg->BendShare), In);
 		for (const FSandboxPoseTurn& Each : In)
 		{
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
@@ -5738,7 +5725,7 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 		return false;
 	}
 	// Decision 517 (life.hurt_trunk_lying): not while a hand lies on a struck belly or chest, nor while one is about to go to it.
-	if (bHurtTrunkLying && (HurtTrunkPalmSide >= 0 || (!bHurtTrunkTried && ElapsedS - HurtTrunkAtS <= Tuning.Life.HurtTrunkWithinS)))
+	if (HurtTrunk->bStruckLying && (HurtTrunk->HandSide >= 0 || (!HurtTrunk->bTried && ElapsedS - HurtTrunk->AtS <= Tuning.Life.HurtTrunkWithinS)))
 	{
 		OutWhy = TEXT("it holds where it was hit");
 		return false;
@@ -5784,16 +5771,6 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 		}
 	}
 	return true;
-}
-
-namespace
-{
-	/** The trunk's three bodies are one surface to a palm laid on it: a hand on the belly lies on the pelvis's and the chest's shapes as well. */
-	bool IsTrunkBone(FName Bone)
-	{
-		static const FName Trunk[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
-		return Bone == Trunk[0] || Bone == Trunk[1] || Bone == Trunk[2];
-	}
 }
 
 void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs)
@@ -6637,17 +6614,17 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		LimbClaims.Ask(ArmLimbs[1], PalmRun[1].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard);
 	}
 	// Audit 10 (life.hold_hand, life.hurt_leg): the hand at what holds the trunk and the hand on a hurt thigh are palms too.
-	if (HoldHandSide >= 0 && PalmRun[HoldHandSide].bOn)
+	if (HoldHand->HandSide >= 0 && PalmRun[HoldHand->HandSide].bOn)
 	{
-		LimbClaims.Ask(ArmLimbs[HoldHandSide], ESandboxLimbUser::Palm);
+		LimbClaims.Ask(ArmLimbs[HoldHand->HandSide], ESandboxLimbUser::Palm);
 	}
-	if (HurtLegPalmSide >= 0 && PalmRun[HurtLegPalmSide].bOn)
+	if (HurtLeg->HandSide >= 0 && PalmRun[HurtLeg->HandSide].bOn)
 	{
-		LimbClaims.Ask(ArmLimbs[HurtLegPalmSide], ESandboxLimbUser::Palm);
+		LimbClaims.Ask(ArmLimbs[HurtLeg->HandSide], ESandboxLimbUser::Palm);
 	}
-	if (HurtTrunkPalmSide >= 0 && PalmRun[HurtTrunkPalmSide].bOn)
+	if (HurtTrunk->HandSide >= 0 && PalmRun[HurtTrunk->HandSide].bOn)
 	{
-		LimbClaims.Ask(ArmLimbs[HurtTrunkPalmSide], ESandboxLimbUser::Palm);
+		LimbClaims.Ask(ArmLimbs[HurtTrunk->HandSide], ESandboxLimbUser::Palm);
 	}
 	// L3: the palms on the face after a knockdown and over a cover on the floor (nothing while neither is on).
 	for (int32 Side = 0; Side < 2 && (bKnockFaceOn || bCoverPalmsOn); ++Side)
@@ -12305,9 +12282,9 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			EventHitNs = FVector::ZeroVector;
 			bEventHitTold = false;
 			bLookContactTold = false;
-			bHurtLegTold = false;
-			bHurtTrunkTold = false;
-			bHurtTrunkLyingTold = false;
+			HurtLeg->bTold = false;
+			HurtTrunk->bTold = false;
+			HurtTrunk->bStruckLyingTold = false;
 			bRiseHitTold = false;
 			FearContactNs = 0.0;
 			if (Stir)
@@ -12407,10 +12384,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		// Audit 10 (life.hurt_leg): a hit on a leg of a body on its feet hurts that leg for a while. By a crossing of its own, as the
 		// look's below: a hit is told when its contact's sum reaches thresholds.flinch_impulse_ns, and a kick that arrives over several
 		// frames is told under hurt_leg_from_ns and not again.
-		const bool bHurtContact = !bHurtLegTold && EventHitNs.Size() >= Tuning.Life.HurtLegFromNs && (EventHitNs | Felt) > 0.0;
+		const bool bHurtContact = !HurtLeg->bTold && EventHitNs.Size() >= Tuning.Life.HurtLegFromNs && (EventHitNs | Felt) > 0.0;
 		if (bHurtContact)
 		{
-			bHurtLegTold = true;
+			HurtLeg->bTold = true;
 		}
 		const bool bHurtBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Life.HurtLegFromNs;
 		if (Tuning.Life.HurtLeg > 0.5 && (bHurtContact || bHurtBlow) && IsUpright() && States.Now != ESandboxBodyState::GetUp &&
@@ -12426,12 +12403,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					Out = (FramePointCm - Leg->GetCOMPosition()).GetSafeNormal2D();
 				}
-				HurtLegSide = Side;
-				HurtLegAtS = ElapsedS;
-				HurtLegBone = FrameBone;
-				HurtLegLocal = LegNow.InverseTransformPositionNoScale(FramePointCm);
-				HurtLegOutLocal = LegNow.InverseTransformVectorNoScale(Out);
-				bHurtLegPalmTried = false;
+				HurtLeg->LegSide = Side;
+				HurtLeg->AtS = ElapsedS;
+				HurtLeg->StruckBone = FrameBone;
+				HurtLeg->PlaceLocal = LegNow.InverseTransformPositionNoScale(FramePointCm);
+				HurtLeg->OutLocal = LegNow.InverseTransformVectorNoScale(Out);
+				HurtLeg->bTried = false;
 				++BehaviourView.HurtLegs;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s hurts the %s leg at %.3f s"), (bHurtBlow ? HitNs : EventHitNs).Size(),
 					*FrameBone.ToString(), Side == 0 ? TEXT("left") : TEXT("right"), ElapsedS);
@@ -12439,10 +12416,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		}
 		// Audit 10 (life.hurt_trunk): a hit on the chest or a shoulder of a body on its feet is a place a hand goes to afterwards.
 		// By a crossing of its own, as the hurt leg's above. From the front only: a hand does not reach its own back.
-		const bool bTrunkContact = !bHurtTrunkTold && EventHitNs.Size() >= Tuning.Life.HurtTrunkFromNs && (EventHitNs | Felt) > 0.0;
+		const bool bTrunkContact = !HurtTrunk->bTold && EventHitNs.Size() >= Tuning.Life.HurtTrunkFromNs && (EventHitNs | Felt) > 0.0;
 		if (bTrunkContact)
 		{
-			bHurtTrunkTold = true;
+			HurtTrunk->bTold = true;
 		}
 		const bool bTrunkBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Life.HurtTrunkFromNs;
 		if (Tuning.Life.HurtTrunk > 0.5 && (bTrunkContact || bTrunkBlow) && IsUpright() && States.Now != ESandboxBodyState::GetUp)
@@ -12456,24 +12433,24 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			if (Place && Place->IsValidBodyInstance() && (Out | TrunkForward().GetSafeNormal2D()) > FrontMost)
 			{
 				const FTransform PlaceNow = Place->GetUnrealWorldTransform();
-				HurtTrunkBone = FrameBone;
-				HurtTrunkAtS = ElapsedS;
-				HurtTrunkLocal = PlaceNow.InverseTransformPositionNoScale(FramePointCm);
-				HurtTrunkOutLocal = PlaceNow.InverseTransformVectorNoScale(Out);
-				bHurtTrunkTried = false;
-				bHurtTrunkLying = false;
+				HurtTrunk->StruckBone = FrameBone;
+				HurtTrunk->AtS = ElapsedS;
+				HurtTrunk->PlaceLocal = PlaceNow.InverseTransformPositionNoScale(FramePointCm);
+				HurtTrunk->OutLocal = PlaceNow.InverseTransformVectorNoScale(Out);
+				HurtTrunk->bTried = false;
+				HurtTrunk->bStruckLying = false;
 			}
 		}
 		// Decision 517 (life.hurt_trunk_lying): a lying body struck on the belly or the chest from above, by a crossing of its own at a
 		// line of its own (under the cover's, so that the hits the cover does not answer are answered). The way out of the place is the
 		// blow's back along it, not flattened: a body on its back is struck from above. Nothing but the crossing's flag with the switch at 0.
-		const bool bLyingTrunkContact = !bHurtTrunkLyingTold && EventHitNs.Size() >= Tuning.Life.HurtTrunkLyingFromNs && (EventHitNs | Felt) > 0.0;
+		const bool bLyingTrunkContact = !HurtTrunk->bStruckLyingTold && EventHitNs.Size() >= Tuning.Life.HurtTrunkLyingFromNs && (EventHitNs | Felt) > 0.0;
 		if (bLyingTrunkContact)
 		{
-			bHurtTrunkLyingTold = true;
+			HurtTrunk->bStruckLyingTold = true;
 		}
 		const bool bLyingTrunkBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Life.HurtTrunkLyingFromNs;
-		if (Tuning.Life.HurtTrunkLying > 0.5 && (bLyingTrunkContact || bLyingTrunkBlow) && States.Now == ESandboxBodyState::Lying && HurtTrunkPalmSide < 0)
+		if (Tuning.Life.HurtTrunkLying > 0.5 && (bLyingTrunkContact || bLyingTrunkBlow) && States.Now == ESandboxBodyState::Lying && HurtTrunk->HandSide < 0)
 		{
 			static const FName Places[] = { FName(TEXT("spine_02")), FName(TEXT("spine_03")), FName(TEXT("spine_04")), FName(TEXT("spine_05")) };
 			const FSandboxSensedBody* Place = MakeArrayView(Places).Contains(FrameBone) ? SenseBody(FrameBone) : nullptr;
@@ -12484,12 +12461,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			if (Place && Place->IsValidBodyInstance() && (Out | TrunkForward().GetSafeNormal()) > LyingFrontMost)
 			{
 				const FTransform PlaceNow = Place->GetUnrealWorldTransform();
-				HurtTrunkBone = FrameBone;
-				HurtTrunkAtS = ElapsedS;
-				HurtTrunkLocal = PlaceNow.InverseTransformPositionNoScale(FramePointCm);
-				HurtTrunkOutLocal = PlaceNow.InverseTransformVectorNoScale(Out);
-				bHurtTrunkTried = false;
-				bHurtTrunkLying = true;
+				HurtTrunk->StruckBone = FrameBone;
+				HurtTrunk->AtS = ElapsedS;
+				HurtTrunk->PlaceLocal = PlaceNow.InverseTransformPositionNoScale(FramePointCm);
+				HurtTrunk->OutLocal = PlaceNow.InverseTransformVectorNoScale(Out);
+				HurtTrunk->bTried = false;
+				HurtTrunk->bStruckLying = true;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on the lying body's %s at %.3f s: a hand is to go to it"),
 					(bLyingTrunkBlow ? HitNs : EventHitNs).Size(), *FrameBone.ToString(), ElapsedS);
 			}
@@ -14851,7 +14828,7 @@ void USandboxBodyController::UpdateAnticipation(double DeltaTime)
 			// Not an arm that holds the face or the belly (R5's C37, C38): the hand stays where it holds; nor one they are letting go.
 			// Nor an arm that a fall's run begun at the sign (fall.ready) catches with: both would write its target (the ninth reading).
 			if (GuardWantedSide >= 0 && GuardSide < 0 && GuardWantedSide != FaceHold->HandSide && !BellyHold->bOn && !bHoldReleasing[GuardWantedSide] && !PalmRun[GuardWantedSide].bLetting &&
-				GuardWantedSide != HoldHandSide && GuardWantedSide != HurtLegPalmSide && GuardWantedSide != HurtTrunkPalmSide &&
+				GuardWantedSide != HoldHand->HandSide && GuardWantedSide != HurtLeg->HandSide && GuardWantedSide != HurtTrunk->HandSide &&
 				!(FallRun.bActive && FallRun.bCatching[GuardWantedSide]))
 			{
 				GuardSide = GuardWantedSide;
@@ -16110,439 +16087,6 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 }
 
 
-void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateHurtLeg);
-	// Audit 10 (life.hurt_leg): the hand of a kicked thigh's side is laid on the struck place, as a person holds what hurts. The
-	// thigh only, and only within the arm's reach: the shin and the knee are a bend of the whole trunk away.
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	const FSandboxLifeTuning& Life = Tuning.Life;
-	const bool bHurt = Life.HurtLeg > 0.5 && HurtLegSide >= 0 && ElapsedS - HurtLegAtS < Life.HurtLegS;
-	const FSandboxSensedBody* Struck = bHurt && !HurtLegBone.IsNone() ? SenseBody(HurtLegBone) : nullptr;
-	const bool bCan = bHurt && Life.HurtLegPalmS > 0.0 && Tuning.Behaviour.PalmHold > 0.5 && IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside() &&
-		Struck && Struck->IsValidBodyInstance();
-	// Decision 371 (life.hurt_leg_bend): the trunk bends to the thigh while the hand lies on it. (The wrist of an arm that hangs
-	// is at the hip joint's height: an upright body reaches no thigh, and the hand hung beside it with its palm turned back.)
-	if (DeltaTime > 0.0)
-	{
-		const bool bBend = bCan && Life.HurtLegBend > 0.0 && HurtLegPalmSide >= 0;
-		HurtLegBendSide = bBend ? HurtLegPalmSide : HurtLegBendSide;
-		HurtLegBendShare = bBend ? (Life.HurtLegBendInS > 0.0 ? FMath::Min(HurtLegBendShare + DeltaTime / Life.HurtLegBendInS, 1.0) : 1.0)
-			: (Life.HurtLegBendOutS > 0.0 ? FMath::Max(HurtLegBendShare - DeltaTime / Life.HurtLegBendOutS, 0.0) : 0.0);
-	}
-	// The place of the hand: on the thigh's surface, from the bruise up toward the hip until it is within the arm
-	// (hurt_leg_reach_share of its length to the wrist, the palm's middle beyond it; the whole arm with the share at 0): a person
-	// holds a thigh above the bruise sooner than bend down to it. How far up (a share of the way, HurtLegUpMost at most), the
-	// place, its way out of the surface and how far it is from the shoulder; with AtUp from 0 on, the place at that share.
-	const auto FindPlace = [this, &Life](const FSandboxSensedBody& Thigh, const FVector& ShoulderCm, int32 Side, double AtUp, double& OutUp, FVector& OutOn, FVector& OutWay, double& OutFarCm)
-	{
-		constexpr int32 Tries = 7;
-		const FTransform ThighNow = Thigh.GetUnrealWorldTransform();
-		const FVector BruiseCm = ThighNow.TransformPositionNoScale(HurtLegLocal);
-		FVector Out = ThighNow.TransformVectorNoScale(HurtLegOutLocal).GetSafeNormal();
-		// Along the thigh's own line, from the hip to the knee, and out of it square to that line. (Out the way the blow came,
-		// a kick from below, the place lay 7 cm lower and moved along the thigh as the thigh leaned.)
-		static const FName Shins[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
-		const FSandboxSensedBody* Shin = SenseBody(Shins[HurtLegSide == 1 ? 1 : 0]);
-		const FVector Line = Shin && Shin->IsValidBodyInstance() ? (Shin->GetUnrealWorldTransform().GetLocation() - ThighNow.GetLocation()).GetSafeNormal() : FVector::ZeroVector;
-		const double BruiseAlongCm = (BruiseCm - ThighNow.GetLocation()) | Line;
-		// (With the share at 0, as it was before decision 371: toward the hip joint, out the way the blow came, and the place
-		// inside the thigh held to the reach.)
-		const bool bAsBefore = Life.HurtLegReachShare <= 0.0 || Line.IsNearlyZero();
-		Out = bAsBefore ? Out : (Out - Line * (Out | Line)).GetSafeNormal();
-		if (Life.HurtLegTurn > 0.0 && !Out.IsNearlyZero() && !bAsBefore)
-		{
-			// Round the thigh from the bruise's side toward the body's own side, where the arm hangs (hurt_leg_turn): the forearm
-			// of a hand on the thigh's front has to cross before the belly, and the belly of a trunk that bends is in its way (the
-			// lower arm lay against spine_02 and the hand stayed 11 cm to the side of its place).
-			FVector Under = FVector::CrossProduct(FVector::UpVector, TrunkForward()).GetSafeNormal() * (Side == 0 ? -1.0 : 1.0);
-			Under = Under - Line * (Under | Line);
-			Under = (Under - Out * (Under | Out)).GetSafeNormal();
-			Out = (Out * (1.0 - Life.HurtLegTurn) + Under * Life.HurtLegTurn).GetSafeNormal();
-		}
-		const double ReachCm = ArmLengthCm[Side] * (Life.HurtLegReachShare > 0.0 ? Life.HurtLegReachShare : 1.0) + HurtLegPalmMiddleCm;
-		bool bFound = false;
-		for (int32 Try = 0; Try <= (AtUp >= 0.0 ? 0 : Tries); ++Try)
-		{
-			const double Up = AtUp >= 0.0 ? AtUp : HurtLegUpMost * static_cast<double>(Try) / static_cast<double>(Tries);
-			FVector On = BruiseCm;
-			FVector Way = Out;
-			const FVector Inside = bAsBefore ? FMath::Lerp(BruiseCm, ThighNow.GetLocation(), Up) : ThighNow.GetLocation() + Line * (BruiseAlongCm * (1.0 - Up));
-			if (Out.IsNearlyZero() || !FindSurface(*Thigh.Engine, Inside, Out, On, Way))
-			{
-				if (bAsBefore)
-				{
-					break;
-				}
-				continue;
-			}
-			bFound = true;
-			OutUp = Up;
-			OutOn = On;
-			OutWay = Way;
-			OutFarCm = FVector::Dist(ShoulderCm, bAsBefore ? Inside : On);
-			if (OutFarCm <= ReachCm)
-			{
-				break;
-			}
-		}
-		return bFound;
-	};
-	if (HurtLegPalmSide >= 0)
-	{
-		// The hand is out: it stays for hurt_leg_palm_s, while the body is on its feet and the palm can be laid.
-		const int32 Hand = HurtLegPalmSide;
-		const FSandboxSensedBody* HandShoulder = SenseBody(Shoulders[Hand]);
-		if (bCan && Life.HurtLegReachShare > 0.0 && PalmRun[Hand].bOn && HandShoulder && HandShoulder->IsValidBodyInstance())
-		{
-			// The place follows the body: down the thigh as the trunk bends to it, up as the body straightens.
-			// Fixed: the place goes the whole of its way along the thigh in half a second.
-			constexpr double AlongPerS = HurtLegUpMost / 0.5;
-			const FTransform StruckNow = Struck->GetUnrealWorldTransform();
-			double Up = HurtLegUp;
-			double FarCm = 0.0;
-			FVector On;
-			FVector Way;
-			if (FindPlace(*Struck, HandShoulder->GetUnrealWorldTransform().GetLocation(), Hand, -1.0, Up, On, Way, FarCm))
-			{
-				HurtLegUp = FMath::FInterpConstantTo(HurtLegUp, Up, DeltaTime, AlongPerS);
-				double Unused = 0.0;
-				if (FindPlace(*Struck, HandShoulder->GetUnrealWorldTransform().GetLocation(), Hand, HurtLegUp, Unused, On, Way, FarCm))
-				{
-					PalmRun[Hand].PointLocal = StruckNow.InverseTransformPositionNoScale(On);
-					PalmRun[Hand].OutLocal = StruckNow.InverseTransformVectorNoScale(Way);
-				}
-				// (Out of a straight arm's reach with the trunk as far down as it goes: counted, and the hand is taken off.)
-				const bool bFar = FarCm > ArmLengthCm[Hand] + HurtLegPalmMiddleCm && (Life.HurtLegBend <= 0.0 || HurtLegBendShare >= 1.0);
-				HurtLegFarS = bFar ? HurtLegFarS + DeltaTime : 0.0;
-			}
-		}
-		if (bCan && ElapsedS >= DoubledUntilS && ElapsedS < HurtLegPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn && HurtLegFarS < HurtLegFarMostS && UpdatePalm(Hand, DeltaTime))
-		{
-			BehaviourView.HurtLegPalmS += DeltaTime;
-			return;
-		}
-		ReleasePalm(Hand);
-		HurtLegPalmSide = -1;
-		return;
-	}
-	const int32 Side = HurtLegSide;
-	// (Nor on a body that is doubled over, as the chest's hand: the hand that is out gives way to the doubling above, and one begun
-	// in it was taken off a tick later with its one try spent; the third reading of the night's diff.)
-	if (!bCan || bHurtLegPalmTried || HurtLegBone != ThighBoneName[Side] || ElapsedS - HurtLegAtS < Life.HurtLegPalmDelayS || FaceHold->HandSide >= 0 || BellyHold->bOn ||
-		HoldHandSide >= 0 || HurtTrunkPalmSide >= 0 || Swing.bActive || ElapsedS < DoubledUntilS)
-	{
-		return;
-	}
-	// (With the bend: a body that stands. One that still catches its balance has its trunk for that.)
-	if (Life.HurtLegBend > 0.0 && States.Now != ESandboxBodyState::Standing)
-	{
-		return;
-	}
-	// The hand of that side, once it is free (a guard's or a catch's arm is let go first); one try a hit.
-	const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
-	if (!Shoulder || !Shoulder->IsValidBodyInstance() || IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
-	{
-		return;
-	}
-	bHurtLegPalmTried = true;
-	const FTransform StruckNow = Struck->GetUnrealWorldTransform();
-	if (ArmLengthCm[Side] <= 0.0)
-	{
-		ArmLengthCm[Side] = ReferenceArmCm(Mesh->GetSkeletalMeshAsset()->GetRefSkeleton(), Hands[Side]);
-	}
-	HurtLegUp = 0.0;
-	HurtLegFarS = 0.0;
-	double FarCm = 0.0;
-	FVector On;
-	FVector Way;
-	// (Without the bend the place has to be within a straight arm now; with it the trunk comes down to the place.)
-	if (!FindPlace(*Struck, Shoulder->GetUnrealWorldTransform().GetLocation(), Side, -1.0, HurtLegUp, On, Way, FarCm) ||
-		(Life.HurtLegBend <= 0.0 && FarCm > ArmLengthCm[Side] + HurtLegPalmMiddleCm))
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: no hand to the hurt %s at %.3f s (%.0f cm from the shoulder, an arm of %.0f cm)"), *HurtLegBone.ToString(),
-			ElapsedS, FarCm, ArmLengthCm[Side]);
-		return;
-	}
-	StartPalm(Side, HurtLegBone, StruckNow.InverseTransformPositionNoScale(On), StruckNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
-	PalmRun[Side].TiltDeg = Life.HurtLegTiltDeg;
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s hand on the hurt %s at %.3f s (%.0f cm from the shoulder)"), Side == 0 ? TEXT("left") : TEXT("right"),
-		*HurtLegBone.ToString(), ElapsedS, FarCm);
-	if (!UpdatePalm(Side, DeltaTime))
-	{
-		ReleasePalm(Side);
-		return;
-	}
-	HurtLegPalmSide = Side;
-	HurtLegPalmUntilS = ElapsedS + Life.HurtLegPalmS;
-	++BehaviourView.HurtLegPalms;
-}
-
-void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateHurtTrunk);
-	// Audit 10 (life.hurt_trunk): once it stands again, a body struck on the chest or a shoulder from the front lays a hand on the
-	// place, as a person holds what hurts; by the palm's machinery (L3), as the hurt thigh's hand.
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	const FSandboxLifeTuning& Life = Tuning.Life;
-	const FSandboxSensedBody* Struck = HurtTrunkBone.IsNone() ? nullptr : SenseBody(HurtTrunkBone);
-	// Decision 517 (life.hurt_trunk_lying): a lying body's struck place is held while it lies, no cover, struggle or held face has the
-	// arms, and no cover has begun since (the cover takes the place: its own palms lie on it).
-	const bool bLying = bHurtTrunkLying;
-	const ESandboxBodyState HoldState = bLying ? ESandboxBodyState::Lying : ESandboxBodyState::Standing;
-	const bool bLyingFree = !bLying || ((Tuning.Behaviour.Protect <= 0.5 || ElapsedS >= ProtectUntilS) && ProtectShare <= 0.0 && !bCoverPalmsOn &&
-		!bKnockFaceOn && !StruggleRun.bAttempting && !Offer.bActive && !bGetUpCommanded);
-	const bool bCan = (bLying ? Life.HurtTrunkLying > 0.5 && States.Now == ESandboxBodyState::Lying : Life.HurtTrunk > 0.5 && IsUpright() && States.Now != ESandboxBodyState::GetUp) &&
-		Tuning.Behaviour.PalmHold > 0.5 && !IsPosedFromOutside() && bLyingFree && Struck && Struck->IsValidBodyInstance();
-	if (HurtTrunkPalmSide >= 0)
-	{
-		// The hand is out: it stays for hurt_trunk_s, while the body is on its feet, no balance asks for the arm and the palm can be laid.
-		const int32 Hand = HurtTrunkPalmSide;
-		// (Standing only: a new hit's flinch takes it off, so that the hands are free for a struck face or belly; the second reading.)
-		if (bCan && States.Now == HoldState && ElapsedS >= DoubledUntilS && ElapsedS < HurtTrunkPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn &&
-			UpdatePalm(Hand, DeltaTime))
-		{
-			BehaviourView.HurtTrunkPalmS += DeltaTime;
-			return;
-		}
-		ReleasePalm(Hand);
-		HurtTrunkPalmSide = -1;
-		return;
-	}
-	// One try a hit, within hurt_trunk_within_s of it (a hand that comes to a blow long past is no answer to it), on a body that
-	// stands: one that catches its balance has its arms for that.
-	if (bHurtTrunkTried)
-	{
-		return;
-	}
-	// (Decision 517: a lying body that a hand has hold of gives the try up: the hand that came to take hold is no blow to nurse, and
-	// a hold has the body's answer of its own.)
-	if (!bCan || ElapsedS - HurtTrunkAtS > Life.HurtTrunkWithinS || (bLying && !Sense.Holds.IsEmpty()))
-	{
-		bHurtTrunkTried = true;
-		return;
-	}
-	if (States.Now != HoldState || ElapsedS - HurtTrunkAtS < Life.HurtTrunkDelayS || FaceHold->HandSide >= 0 || BellyHold->bOn || HoldHandSide >= 0 ||
-		HurtLegPalmSide >= 0 || Swing.bActive || !Sense.Holds.IsEmpty() || ElapsedS < DoubledUntilS)
-	{
-		return;
-	}
-	bHurtTrunkTried = true;
-	// Which hand: across from a struck shoulder; for the chest the hand across from the side struck, and for its middle either,
-	// by the run's chance.
-	const int32 StruckSide = BoneTable.SideOf(HurtTrunkBone);
-	const FTransform StruckNow = Struck->GetUnrealWorldTransform();
-	FVector PointCm = StruckNow.TransformPositionNoScale(HurtTrunkLocal);
-	const FVector Out = StruckNow.TransformVectorNoScale(HurtTrunkOutLocal).GetSafeNormal();
-	const FSandboxSensedBody* Left = SenseBody(Shoulders[0]);
-	const FSandboxSensedBody* Right = SenseBody(Shoulders[1]);
-	if (!Left || !Right || !Left->IsValidBodyInstance() || !Right->IsValidBodyInstance())
-	{
-		return;
-	}
-	const FVector LeftCm = Left->GetUnrealWorldTransform().GetLocation();
-	const FVector RightCm = Right->GetUnrealWorldTransform().GetLocation();
-	// Fixed: within this of the line between the shoulders' middle the chest's "middle" is struck.
-	constexpr double MiddleCm = 5.0;
-	const double Across = (PointCm - (LeftCm + RightCm) * 0.5) | (LeftCm - RightCm).GetSafeNormal();
-	int32 Side = StruckSide == 0 ? 1 : StruckSide == 1 ? 0 : Across > MiddleCm ? 1 : Across < -MiddleCm ? 0 :
-		IdleDraw(FSandboxChance::EPurpose::HurtTrunk, HurtTrunkDraws) < 0.5 ? 0 : 1;
-	// Decision 517: a lying body does not send the arm it lies on (as the cover's palms and the held face do not); the other, if free of it.
-	if (bLying && ArmCarries(Side))
-	{
-		if (ArmCarries(1 - Side))
-		{
-			bHurtTrunkTried = true;
-			return;
-		}
-		Side = 1 - Side;
-	}
-	if (IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
-	{
-		return;
-	}
-	if (ArmLengthCm[Side] <= 0.0)
-	{
-		ArmLengthCm[Side] = ReferenceArmCm(Mesh->GetSkeletalMeshAsset()->GetRefSkeleton(), Hands[Side]);
-	}
-	// Fixed: the palm's middle beyond the wrist, as for the hurt thigh.
-	// (The palm ends about 5 cm from the chest at its middle, 2 to 3 cm of air, as the thigh's does: two readers of the films saw a
-	// hand that hovers. A place moved across the chest and down, 34 cm from the shoulder for 26, left the gap as it was: it is not
-	// the elbow's fold. Open.)
-	constexpr double PalmMiddleCm = 6.0;
-	const double FarCm = FVector::Dist(Side == 0 ? LeftCm : RightCm, PointCm);
-	FVector On = PointCm;
-	FVector Way = Out;
-	// Decision 517: a lying body's belly or chest is one surface with the trunk's other bodies, as for the cover's palms (on the struck
-	// body's own shape alone the hand on a lying belly stayed 4 cm over it).
-	FName OnBone = HurtTrunkBone;
-	const bool bFound = FarCm <= ArmLengthCm[Side] + PalmMiddleCm && !Out.IsNearlyZero() && (bLying && IsTrunkBone(HurtTrunkBone) ? FindTrunkSurface(PointCm, Out, OnBone, On, Way) : FindSurface(*Struck->Engine, PointCm, Out, On, Way));
-	const FSandboxSensedBody* OnBody = bFound ? SenseBody(OnBone) : nullptr;
-	if (!OnBody || !OnBody->IsValidBodyInstance())
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: no hand to the struck %s at %.3f s (%.0f cm from the shoulder)"), *HurtTrunkBone.ToString(), ElapsedS, FarCm);
-		return;
-	}
-	const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-	StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
-	PalmRun[Side].TiltDeg = Tuning.Life.HurtPalmTiltDeg;
-	// Decision 372 (life.hurt_trunk_elbow_*): the elbow out before the chest. (Down and back by the side, the palm's own way for
-	// a place under the shoulder, the forearm came round the chest's corner and lay against it, 351 contacts in 2.2 s, and the
-	// hand stood on past the corner, its palm 3 to 5 cm from the chest: the owner's "held near the place, at a distance".)
-	PalmRun[Side].PoleOwn = FVector(Life.HurtTrunkElbowOut, Life.HurtTrunkElbowFore, -Life.HurtTrunkElbowDown);
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: lays its %s hand on the struck %s at %.3f s (%.0f cm from the shoulder%s)"), Side == 0 ? TEXT("left") : TEXT("right"),
-		*HurtTrunkBone.ToString(), ElapsedS, FarCm, bLying ? TEXT(", lying") : TEXT(""));
-	if (!UpdatePalm(Side, DeltaTime))
-	{
-		ReleasePalm(Side);
-		return;
-	}
-	HurtTrunkPalmSide = Side;
-	HurtTrunkPalmUntilS = ElapsedS + Life.HurtTrunkS;
-	++BehaviourView.HurtTrunkPalms;
-}
-
-void USandboxBodyController::UpdateHoldHand(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateHoldHand);
-	// Audit 10 (life.hold_hand): held by a hand or pressed for a while, a standing body brings a free hand to the place. The palm is
-	// laid on the body's own surface there by the palm's machinery (L3); the hand from outside is in the way, and the palm ends on it.
-	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	const FSandboxLifeTuning& Life = Tuning.Life;
-	// What has hold of the trunk: of the hands on it the one that pulls hardest, or the place something presses (the last contact's on
-	// the trunk, if it is this frame's). The trunk only: a hand sent across to a held arm stopped 23 to 47 cm short of it, half
-	// raised (the films of the first build); and chosen among the trunk's own (the independent reading: with the strongest hold of
-	// all, two hands on the chest and a forearm took the place in turns).
-	FName Bone = NAME_None;
-	FVector PointCm = FVector::ZeroVector;
-	const FSandboxBodyHold* Strongest = nullptr;
-	for (const FSandboxBodyHold& Hold : Sense.Holds)
-	{
-		if (GroupOf(Hold.Bone) == ESandboxMuscleGroup::Spine && (!Strongest || Hold.ForceN > Strongest->ForceN))
-		{
-			Strongest = &Hold;
-		}
-	}
-	if (Strongest)
-	{
-		Bone = Strongest->Bone;
-		PointCm = Strongest->PointCm;
-	}
-	else if (!Sense.Holds.IsEmpty())
-	{
-		// Held, and not at the trunk: no place.
-	}
-	else if (Life.PressLookFromN > 0.0 && SustainedContactN.Size() >= Life.PressLookFromN)
-	{
-		const FSandboxSensedBody* Felt = !FramePointBone.IsNone() && ElapsedS - FramePointS < PressFreshS &&
-			GroupOf(FramePointBone) == ESandboxMuscleGroup::Spine ? SenseBody(FramePointBone) : nullptr;
-		if (Felt && Felt->IsValidBodyInstance())
-		{
-			HoldHandPressBone = FramePointBone;
-			HoldHandPressLocal = Felt->GetUnrealWorldTransform().InverseTransformPositionNoScale(FramePointCm);
-		}
-		const FSandboxSensedBody* Pressed = HoldHandPressBone.IsNone() ? nullptr : SenseBody(HoldHandPressBone);
-		if (Pressed && Pressed->IsValidBodyInstance())
-		{
-			Bone = HoldHandPressBone;
-			PointCm = Pressed->GetUnrealWorldTransform().TransformPositionNoScale(HoldHandPressLocal);
-		}
-	}
-	else
-	{
-		HoldHandPressBone = NAME_None;
-	}
-	const bool bHeld = !Bone.IsNone();
-	// Fixed: a hold or a press that has been gone this long is over. Until then the same one goes on: its hand stays, and it has had
-	// its try (cleared at once, a tick with the place on the body's own palm or on an arm let the hand go and sent it again).
-	constexpr double OverS = 0.5;
-	if (bHeld)
-	{
-		HoldHandFeltS = ElapsedS;
-		if (HoldHandSinceS < 0.0)
-		{
-			HoldHandSinceS = ElapsedS;
-		}
-	}
-	else if (ElapsedS - HoldHandFeltS >= OverS)
-	{
-		HoldHandSinceS = -1.0;
-		bHoldHandDone = false;
-	}
-	const bool bStands = Life.HoldHand > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && States.Now == ESandboxBodyState::Standing && IsUpright() && !IsPosedFromOutside();
-	const bool bCan = bStands && bHeld;
-	if (HoldHandSide >= 0)
-	{
-		// The hand is out: it stays while the hold does, for hold_hand_s at most, and while the palm can be laid.
-		const int32 Side = HoldHandSide;
-		if (bStands && ElapsedS - HoldHandFeltS < OverS && ElapsedS < HoldHandUntilS && !IsArmHeld(Side) && PalmRun[Side].bOn && UpdatePalm(Side, DeltaTime))
-		{
-			BehaviourView.HoldHandS += DeltaTime;
-			return;
-		}
-		ReleasePalm(Side);
-		HoldHandSide = -1;
-		return;
-	}
-	if (!bCan || bHoldHandDone || HoldHandSinceS < 0.0 || ElapsedS - HoldHandSinceS < Life.HoldHandDelayS || FaceHold->HandSide >= 0 || BellyHold->bOn || HurtLegPalmSide >= 0 ||
-		HurtTrunkPalmSide >= 0)
-	{
-		return;
-	}
-	const FSandboxSensedBody* Held = SenseBody(Bone);
-	if (!Held || !Held->IsValidBodyInstance())
-	{
-		return;
-	}
-	// The hand whose shoulder is nearer, if it is free; else the other. Never the arm that is held, nor the guard's.
-	int32 Chosen = -1;
-	double Nearest = TNumericLimits<double>::Max();
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
-		if (!Shoulder || !Shoulder->IsValidBodyInstance() || IsArmHeld(Side) || !IsHandFree(Side) || GuardSide == Side || PalmRun[Side].bOn || PalmRun[Side].bLetting)
-		{
-			continue;
-		}
-		const double Far = FVector::DistSquared(Shoulder->GetCOMPosition(), PointCm);
-		if (Far < Nearest)
-		{
-			Nearest = Far;
-			Chosen = Side;
-		}
-	}
-	// One try a hold, whether a hand could go or not.
-	bHoldHandDone = true;
-	if (Chosen < 0)
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: no free hand for %s, held or pressed since %.2f s, at %.3f s"), *Bone.ToString(), HoldHandSinceS, ElapsedS);
-		return;
-	}
-	// The surface of the held body that faces out of it at the place.
-	const FVector Out = (PointCm - Held->GetCOMPosition()).GetSafeNormal();
-	FVector On = PointCm;
-	FVector Way = Out;
-	if (Out.IsNearlyZero() || !FindSurface(*Held->Engine, PointCm, Out, On, Way))
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: no surface of %s for a hand at %.3f s"), *Bone.ToString(), ElapsedS);
-		return;
-	}
-	const FTransform HeldNow = Held->GetUnrealWorldTransform();
-	StartPalm(Chosen, Bone, HeldNow.InverseTransformPositionNoScale(On), HeldNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false);
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: brings its %s hand to %s, held or pressed since %.2f s, at %.3f s"), Chosen == 0 ? TEXT("left") : TEXT("right"), *Bone.ToString(), HoldHandSinceS, ElapsedS);
-	// Counted once it could be laid (the independent reading: counted before, a hand that never came was one that had).
-	if (!UpdatePalm(Chosen, DeltaTime))
-	{
-		ReleasePalm(Chosen);
-		return;
-	}
-	HoldHandSide = Chosen;
-	HoldHandUntilS = ElapsedS + Life.HoldHandS;
-	++BehaviourView.HoldHands;
-}
-
 bool USandboxBodyController::IsHandFree(int32 Side) const
 {
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
@@ -17483,9 +17027,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		BellyHold->Tick(DeltaTime);
 	}
 	// Audit 10 (life.hold_hand): nothing at all while the switch is 0 and no hand of it is out.
-	if (Tuning.Life.HoldHand > 0.5 || HoldHandSide >= 0)
+	if (Tuning.Life.HoldHand > 0.5 || HoldHand->HandSide >= 0)
 	{
-		UpdateHoldHand(DeltaTime);
+		HoldHand->Tick(DeltaTime);
 	}
 	// Audit 10 (life.arm_pull): nothing at all while the switch is 0 and no arm is being let hang again.
 	if (Tuning.Life.ArmPull > 0.5 || ArmPullShare[0] > 0.0 || ArmPullShare[1] > 0.0)
@@ -17493,14 +17037,14 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		UpdateArmPull(DeltaTime);
 	}
 	// Audit 10 (life.hurt_leg): nothing at all while the switch is 0 and no hand of it is out.
-	if (Tuning.Life.HurtLeg > 0.5 || HurtLegPalmSide >= 0)
+	if (Tuning.Life.HurtLeg > 0.5 || HurtLeg->HandSide >= 0)
 	{
-		UpdateHurtLeg(DeltaTime);
+		HurtLeg->Tick(DeltaTime);
 	}
 	// Audit 10 (life.hurt_trunk): the same (and decision 517's lying hand).
-	if (Tuning.Life.HurtTrunk > 0.5 || Tuning.Life.HurtTrunkLying > 0.5 || HurtTrunkPalmSide >= 0)
+	if (Tuning.Life.HurtTrunk > 0.5 || Tuning.Life.HurtTrunkLying > 0.5 || HurtTrunk->HandSide >= 0)
 	{
-		UpdateHurtTrunk(DeltaTime);
+		HurtTrunk->Tick(DeltaTime);
 	}
 	// The holds' hands being let go go with the chest until they are gone (nothing at all while none is).
 	if (bHoldReleasing[0] || bHoldReleasing[1])

@@ -25,6 +25,9 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxHurtTrunk;
+class FSandboxHurtLeg;
+class FSandboxHoldHand;
 class FSandboxBellyHold;
 class FSandboxFaceHold;
 class FSandboxProneLegs;
@@ -624,9 +627,18 @@ private:
 	FSandboxFaceHold* FaceHold = nullptr;
 	/** R5, C38 (behaviour.belly_hold): made always. */
 	FSandboxBellyHold* BellyHold = nullptr;
+	/** Audit 10 (life.hold_hand): made always. */
+	FSandboxHoldHand* HoldHand = nullptr;
+	/** Audit 10 (life.hurt_leg): made always. */
+	FSandboxHurtLeg* HurtLeg = nullptr;
+	/** Audit 10 (life.hurt_trunk) and decision 517: made always. */
+	FSandboxHurtTrunk* HurtTrunk = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxHurtTrunk;
+	friend class FSandboxHurtLeg;
+	friend class FSandboxHoldHand;
 	friend class FSandboxBellyHold;
 	friend class FSandboxFaceHold;
 	friend class FSandboxProneLegs;
@@ -2102,45 +2114,6 @@ private:
 	void StepGazeToward(double DeltaTime, const FVector& PointCm, double MaxYawDeg, double MaxPitchDeg);
 	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
 	bool NearestViewer(double MaxCm, FVector& OutCm) const;
-	/**
-	 * Audit 10 (life.hold_hand): the palm of a free hand laid on the place a hand holds or something presses. Since when the body
-	 * has been held or pressed without a break (-1: it is not), whether this hold has had its hand, the hand that is there (-1 none)
-	 * and until when.
-	 */
-	double HoldHandSinceS = -1.0;
-	bool bHoldHandDone = false;
-	int32 HoldHandSide = -1;
-	double HoldHandUntilS = -1.0;
-	/** The pressed place as last felt (a frame without a contact report has none of its own): its body and its point in that body. */
-	FName HoldHandPressBone;
-	FVector HoldHandPressLocal = FVector::ZeroVector;
-	void UpdateHoldHand(double DeltaTime);
-	/**
-	 * Audit 10 (life.hurt_leg): the leg a hit hurt (-1 none) and when; the struck body, the place in its frame and the way out of
-	 * it (against the blow); the hand out to it (-1 none), until when, and whether this hit has had its try.
-	 */
-	int32 HurtLegSide = -1;
-	double HurtLegAtS = -1.0e9;
-	FName HurtLegBone;
-	FVector HurtLegLocal = FVector::ZeroVector;
-	FVector HurtLegOutLocal = FVector::ZeroVector;
-	int32 HurtLegPalmSide = -1;
-	double HurtLegPalmUntilS = -1.0;
-	bool bHurtLegPalmTried = false;
-	/** Fixed: the palm's middle beyond the wrist, cm, and how far up the thigh, toward the hip, the hand's place may be taken (a share of the way from the bruise). */
-	static constexpr double HurtLegPalmMiddleCm = 6.0;
-	static constexpr double HurtLegUpMost = 0.7;
-	/** Fixed: a hand whose place has been out of a straight arm's reach for this long is taken off (it would hover). s. */
-	static constexpr double HurtLegFarMostS = 0.3;
-	/** How far up the thigh from the bruise, toward the hip, the hand's place has been taken (a share of that way), and for how long it has been out of the arm's reach. */
-	double HurtLegUp = 0.0;
-	double HurtLegFarS = 0.0;
-	/** How much of the trunk's bend to a hurt thigh is on, 0 to 1 (life.hurt_leg_bend_in_s, _out_s). */
-	double HurtLegBendShare = 0.0;
-	/** The side the trunk is bent to (the hand's; kept while the bend goes out). */
-	int32 HurtLegBendSide = 0;
-	/** Whether this contact's sum has crossed life.hurt_leg_from_ns already (as bLookContactTold for the look). */
-	bool bHurtLegTold = false;
 	/** The same for life.rise_hit_from_ns. */
 	bool bRiseHitTold = false;
 	/** Fixed: over how long a hit stops a rising body's clip (not in a tick: every target's speed would jump). */
@@ -2149,27 +2122,6 @@ private:
 	double RiseHitPace = 1.0;
 	/** Fixed: a contact point this old is not this frame's press (the look at a press, the hand that comes to it). */
 	static constexpr double PressFreshS = 0.05;
-	/** When the trunk was last held or pressed (life.hold_hand): the same hold goes on until it has been gone a moment. */
-	double HoldHandFeltS = -1.0e9;
-	void UpdateHurtLeg(double DeltaTime);
-	/**
-	 * Audit 10 (life.hurt_trunk): the struck place of the chest or a shoulder a hand is to go to (none while the bone is None) and
-	 * when it was struck; the place in the struck body's frame and the way out of it; the hand out to it (-1 none), until when,
-	 * whether this hit has had its try, whether this contact's sum has crossed the threshold, and the draws made.
-	 */
-	FName HurtTrunkBone;
-	double HurtTrunkAtS = -1.0e9;
-	FVector HurtTrunkLocal = FVector::ZeroVector;
-	FVector HurtTrunkOutLocal = FVector::ZeroVector;
-	int32 HurtTrunkPalmSide = -1;
-	double HurtTrunkPalmUntilS = -1.0;
-	bool bHurtTrunkTried = true;
-	bool bHurtTrunkTold = false;
-	/** Decision 517 (life.hurt_trunk_lying): whether the struck place above is a lying body's, and whether this contact's sum has crossed its line. */
-	bool bHurtTrunkLying = false;
-	bool bHurtTrunkLyingTold = false;
-	int32 HurtTrunkDraws = 0;
-	void UpdateHurtTrunk(double DeltaTime);
 	/**
 	 * Audit 10 (life.arm_pull): for each arm (left, right), since when a hand has held it (-1: none does), when the next pull begins,
 	 * until when the pull under way lasts (-1: none), the share of the pose now, 0 to 1; and the draws made.
