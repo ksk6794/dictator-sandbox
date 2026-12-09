@@ -96,8 +96,36 @@ private:
 	int32 GetUpRollsEnded = 0;
 };
 
+/** C47: every blow and push of the scenario and how far the struck body went in the 0.2 s after it began, `control.blows`. */
+class FBlowTracker : public IScenarioTracker
+{
+public:
+	/** A blow or a push begins: where the struck body is before it, and the body's state. */
+	void Begin(double TimeS, FName Body, double ImpulseNs, int32 FrameIndex, const FVector& FromCm, const USandboxBodyController* Controller);
+	virtual void OnFrame(const FScenarioFrame& Frame) override;
+	void Write(FJsonObject& ControlJson) const;
+
+private:
+	/**
+	 * A blow or a push of a scenario and how far the struck body went in the 0.2 s after it began (C47: a struck part moves with
+	 * the blow in every state). Read only.
+	 */
+	struct FBlowTrack
+	{
+		double TimeS = 0.0;
+		FName Body;
+		double ImpulseNs = 0.0;
+		int32 Frame = 0;
+		FVector FromCm = FVector::ZeroVector;
+		double TravelCm = -1.0;
+		FString State;
+	};
+	TArray<FBlowTrack> Blows;
+};
+
 /** Every tracker of a run, held by the runner. */
 struct FScenarioTrackers
 {
 	FGetUpStartTracker GetUpStarts;
+	FBlowTracker Blows;
 };

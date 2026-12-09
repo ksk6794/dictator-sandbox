@@ -969,14 +969,14 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		Trackers->GetUpStarts.OnFrame(Frame);
 	}
 
-	// C47: how far each struck body has gone 0.2 s after its blow began (read only).
-	for (FBlowTrack& Blow : Blows)
+	// C47: how far each struck body has gone 0.2 s after its blow began (read only; AQ-5's tracker).
 	{
-		if (Blow.TravelCm < 0.0 && FrameIndex - Blow.Frame >= FMath::RoundToInt32(0.2 / FixedDt))
-		{
-			const FBodyInstance* Struck = Mesh->GetBodyInstance(Blow.Body);
-			Blow.TravelCm = Struck && Struck->IsValidBodyInstance() ? FVector::Dist(Struck->GetCOMPosition(), Blow.FromCm) : 0.0;
-		}
+		FScenarioFrame Frame;
+		Frame.FrameIndex = FrameIndex;
+		Frame.FixedDt = FixedDt;
+		Frame.Mesh = Mesh;
+		Frame.Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
+		Trackers->Blows.OnFrame(Frame);
 	}
 
 	// The state sampled here is the one after FrameIndex + 1 steps.
@@ -2398,16 +2398,7 @@ void UScenarioRunnerSubsystem::ApplyDueEvents(double SimTimeS)
 			const int32 Frames = FMath::Max(FMath::RoundToInt32(Event.DurationS / FixedDt), 1);
 			const FVector ShareNs = Event.Direction * (Event.ImpulseNs / Frames);
 			// C47: where the struck body is as the blow begins (read only, before the blow).
-			{
-				FBlowTrack& Blow = Blows.AddDefaulted_GetRef();
-				Blow.TimeS = Event.TimeS;
-				Blow.Body = Event.Body;
-				Blow.ImpulseNs = Event.ImpulseNs;
-				Blow.Frame = FrameIndex;
-				Blow.FromCm = Body->GetCOMPosition();
-				const USandboxBodyController* Struck = Ragdoll ? Ragdoll->GetController() : nullptr;
-				Blow.State = Struck ? FSandboxBodyTuning::StateName(Struck->GetState()) : FString();
-			}
+			Trackers->Blows.Begin(Event.TimeS, Event.Body, Event.ImpulseNs, FrameIndex, Body->GetCOMPosition(), Ragdoll ? Ragdoll->GetController() : nullptr);
 			ApplyImpulse(Event.Body, ShareNs);
 			if (Frames > 1)
 			{
@@ -4673,20 +4664,7 @@ void UScenarioRunnerSubsystem::Finish()
 		ControlJson->SetNumberField(TEXT("knockdowns_by_speed"), Controller->GetKnockdownBySpeedCount());
 		ControlJson->SetNumberField(TEXT("lying_flinches"), Controller->GetLyingFlinchCount());
 		// C47: every blow and push of the scenario, with how far the struck body went in the 0.2 s after it began.
-		{
-			TArray<TSharedPtr<FJsonValue>> BlowsJson;
-			for (const FBlowTrack& Blow : Blows)
-			{
-				const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
-				Entry->SetNumberField(TEXT("t"), Blow.TimeS);
-				Entry->SetStringField(TEXT("body"), Blow.Body.ToString());
-				Entry->SetNumberField(TEXT("impulse_ns"), Blow.ImpulseNs);
-				Entry->SetStringField(TEXT("state"), Blow.State);
-				Entry->SetField(TEXT("travel_cm"), Blow.TravelCm >= 0.0 ? Number(Blow.TravelCm) : Null());
-				BlowsJson.Add(MakeShared<FJsonValueObject>(Entry));
-			}
-			ControlJson->SetArrayField(TEXT("blows"), BlowsJson);
-		}
+		Trackers->Blows.Write(*ControlJson);
 		ControlJson->SetNumberField(TEXT("max_head_hit_ns"), Controller->GetMaxHeadHitNs());
 
 		// What the body told its listeners of: every hit and every change of state, in order.

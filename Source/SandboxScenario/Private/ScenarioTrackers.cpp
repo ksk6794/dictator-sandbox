@@ -183,3 +183,42 @@ void FGetUpStartTracker::Write(FJsonObject& GetUpJson, double FixedDt) const
 	// ("starts" is the matcher's list of where each attempt began, below.)
 	GetUpJson.SetArrayField(TEXT("first_seconds"), StartsJson);
 }
+
+void FBlowTracker::Begin(double TimeS, FName Body, double ImpulseNs, int32 FrameIndex, const FVector& FromCm, const USandboxBodyController* Controller)
+{
+	FBlowTrack& Blow = Blows.AddDefaulted_GetRef();
+	Blow.TimeS = TimeS;
+	Blow.Body = Body;
+	Blow.ImpulseNs = ImpulseNs;
+	Blow.Frame = FrameIndex;
+	Blow.FromCm = FromCm;
+	Blow.State = Controller ? FSandboxBodyTuning::StateName(Controller->GetState()) : FString();
+}
+
+void FBlowTracker::OnFrame(const FScenarioFrame& Frame)
+{
+	for (FBlowTrack& Blow : Blows)
+	{
+		if (Blow.TravelCm < 0.0 && Frame.FrameIndex - Blow.Frame >= FMath::RoundToInt32(0.2 / Frame.FixedDt))
+		{
+			const FBodyInstance* Struck = Frame.Mesh->GetBodyInstance(Blow.Body);
+			Blow.TravelCm = Struck && Struck->IsValidBodyInstance() ? FVector::Dist(Struck->GetCOMPosition(), Blow.FromCm) : 0.0;
+		}
+	}
+}
+
+void FBlowTracker::Write(FJsonObject& ControlJson) const
+{
+	TArray<TSharedPtr<FJsonValue>> BlowsJson;
+	for (const FBlowTrack& Blow : Blows)
+	{
+		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+		Entry->SetNumberField(TEXT("t"), Blow.TimeS);
+		Entry->SetStringField(TEXT("body"), Blow.Body.ToString());
+		Entry->SetNumberField(TEXT("impulse_ns"), Blow.ImpulseNs);
+		Entry->SetStringField(TEXT("state"), Blow.State);
+		Entry->SetField(TEXT("travel_cm"), Blow.TravelCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Blow.TravelCm)) : TSharedPtr<FJsonValue>(MakeShared<FJsonValueNull>()));
+		BlowsJson.Add(MakeShared<FJsonValueObject>(Entry));
+	}
+	ControlJson.SetArrayField(TEXT("blows"), BlowsJson);
+}
