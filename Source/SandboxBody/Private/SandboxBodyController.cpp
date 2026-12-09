@@ -9087,6 +9087,9 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		LastBalanceStepSide = -1;
 		FollowDueS = -1.0;
 		StepChosen.bPending = false;
+		// (Decision 532: and a foot's pull from under a thing, with the side it gave the next regrouping.)
+		PullFootSide = -1;
+		PullFootPulledSide = -1;
 		// The pose of the fall is chosen once, as the fall starts (ApplyTuning below asks for it).
 		ChooseFallWay();
 		static const TCHAR* const WayNames[] = { TEXT("backward"), TEXT("forward"), TEXT("to the left"), TEXT("to the right") };
@@ -10301,6 +10304,7 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	if (Off.Size2D() <= Limits.RegroupToleranceCm || bKeepRisen)
 	{
 		RegroupLeft = 0;
+		PullFootPulledSide = -1;
 		return;
 	}
 	// Either foot can close the stance. The one to move is the one whose move leaves the feet under the body: the
@@ -10322,7 +10326,8 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	// Decision 532 (life.pull_foot_out_cm): after a foot was pulled out from under a thing, the other foot comes to it (the rule above
 	// brought the pulled foot back forward, onto the thing again).
 	constexpr double PulledWithinS = 5.0;
-	if (PullFootPulledSide >= 0 && ElapsedS - PullFootPulledS <= PulledWithinS)
+	// (Not after a step for balance taken since the pull: the follow's rule above has the foot that did not step come to it.)
+	if (PullFootPulledSide >= 0 && ElapsedS - PullFootPulledS <= PulledWithinS && LastBalanceStepS <= PullFootPulledS)
 	{
 		Side = 1 - PullFootPulledSide;
 	}
@@ -10346,14 +10351,28 @@ void USandboxBodyController::UpdatePullFoot()
 	{
 		return;
 	}
+	// Not while a hand holds the body, the world or a push holds it, or its pose is set from outside: on one leg against what holds it
+	// (the regrouping step's own gate, which a body pushed into a wall fell through).
 	const bool bCan = (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) && IsUpright() && !IsStepUnderWay() &&
-		!Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && PlacedFeet.Num() == 0 && !ClipLead.bActive && !InMechanics();
+		!Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && PlacedFeet.Num() == 0 && !ClipLead.bActive && !InMechanics() &&
+		Holds.IsEmpty() && !IsPushedOrHeld() && !IsPosedFromOutside();
 	const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[PullFootSide]);
-	if (bCan && Foot && Foot->IsValidBodyInstance())
+	const FBodyInstance* OtherFoot = Mesh->GetBodyInstance(FootBoneName[1 - PullFootSide]);
+	if (bCan && Foot && Foot->IsValidBodyInstance() && OtherFoot && OtherFoot->IsValidBodyInstance())
 	{
 		const FVector At = Foot->GetUnrealWorldTransform().GetLocation();
 		FVector Way = At - PullFootFromCm;
 		Way.Z = 0.0;
+		// Never toward the other foot (a thing on the foot's outer edge would send it onto or across the other one): what of the way
+		// goes inward is taken out, and with nothing left the foot steps away from the body's middle.
+		FVector Inward = OtherFoot->GetUnrealWorldTransform().GetLocation() - At;
+		Inward.Z = 0.0;
+		Inward = Inward.GetSafeNormal();
+		const double InwardCm = Way | Inward;
+		if (InwardCm > 0.0)
+		{
+			Way -= Inward * InwardCm;
+		}
 		if (Way.SizeSquared() < 1.0)
 		{
 			Way = At - Balance.CenterOfMass;
@@ -12619,7 +12638,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					Point = FramePointCm;
 					bAtViewer = false;
 					// Decision 532 (life.pull_foot_out_cm): a foot or its toes struck from above is pulled out from under the thing.
-					if (Tuning.Life.PullFootOutCm > 0.0 && (StruckGroup == ESandboxMuscleGroup::Toes || FrameBone.ToString().StartsWith(TEXT("foot"))))
+					// Only on a body that stands or flinches (a look down while getting up is no pull), and the first contact's: a thing that
+					// rocks on the foot does not put the pull off.
+					if (Tuning.Life.PullFootOutCm > 0.0 && PullFootSide < 0 && (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) &&
+						(StruckGroup == ESandboxMuscleGroup::Toes || FrameBone.ToString().StartsWith(TEXT("foot"))))
 					{
 						const FBodyInstance* Feet[2] = { Mesh->GetBodyInstance(FootBoneName[0]), Mesh->GetBodyInstance(FootBoneName[1]) };
 						if (Feet[0] && Feet[1] && Feet[0]->IsValidBodyInstance() && Feet[1]->IsValidBodyInstance())

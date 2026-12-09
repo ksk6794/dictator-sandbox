@@ -19875,6 +19875,17 @@ asks for one pull and fails at 0. The stand on three seeds 150 of 150, every run
 the grab's 93 pulls and the sweep table green (`Saved\Checks\n9_532`); the scorecard (`-Quick`, `Saved\Natural\n9_532`) with every verdict of
 `final9c`. On at 20; baseline `rev532`.
 
+A fresh reader of the code (`8511498..3a8cc62`, 05:15), given the diff and asked for defects only, found six paths that did the wrong thing, none
+that the probes reach; all put right: (1) the pull did not wait for a hand that holds the body, a push or the world that holds it, or a pose set
+from outside (the regrouping step's own gate, which a body pushed into a wall fell through): now it does; (2) its way, from the contact to the
+foot, could point at the other foot for a thing on the foot's outer edge: what goes inward is taken out; (3) the side it gave the next
+regrouping beat a step for balance taken since the pull (the defect `balance.follow_step` was made for): it yields to one now; (4) that side
+outlived a fall and a get-up within 5 s and the stance's early return: a fall and that return clear it; (5) a look down while getting up could
+schedule a pull for the risen stance, and (6) each new contact of a thing rocking on the foot put the pull off: it is asked only of a body that
+stands or flinches, once. After them the drops pull as before (the filmed ones with the same hashes; two steps of the probes lost what went
+inward), the suite against `rev532` moved only `prop_throw_heavy_fast_chest`, whose foot comes out 0.13 s later, once the box no longer presses
+the shins (the pair `t532_heavy` filmed again), the stand on three seeds the same run by run; baseline `rev532b`.
+
 ### The night's last checks (9 December 2026, 04:30 to 04:45)
 
 On the build of `1785eb0` (decisions 527 and 530 as narrowed), every tool through one queue (`Saved\Checks\final9c`): the suite 443 of 443,
