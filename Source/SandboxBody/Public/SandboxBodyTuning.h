@@ -545,6 +545,13 @@ struct FSandboxBalanceTuning
 	/** The hit of one contact that ends a lead with clip_lead_yield: a slap is answered within the walk, a blow or a shove is not. N*s. */
 	double ClipLeadDropNs = 0.0;
 	/**
+	 * Decision 522: a led body (a clip's lead, the pull's walk) whose leg runs into a thing with weight, not a light one, summing this
+	 * much contact over the flinch's window (N*s), is tripped: the lead is dropped at once, its step not finished, and no pull leads it
+	 * again until it stands (a crate of 10 kg on the floor was shoved 1.6 m by the walking legs, the walk as if nothing were there).
+	 * 0: off.
+	 */
+	double LeadTripNs = 0.0;
+	/**
 	 * R4's steps every way (decision 245): 1, a clip that begins a lead from standing is turned about the vertical so that its own facing (+y
 	 * of the sample's root) is the body's (the start's facing, +y of the mesh, turned by the feet's mean turn since Start); 0 so that its
 	 * pelvis faces as the body's (the sample's stances turn the pelvis from the facing: the relaxed walk's 7.7 degrees, the neutral set's

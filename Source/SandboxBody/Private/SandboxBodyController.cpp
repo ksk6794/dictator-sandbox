@@ -495,6 +495,9 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	SupineArmsShare = 0.0;
 	bSupineArmsTaken = false;
 	bPullWalkHitEnded = false;
+	LeadTripSumNs = 0.0;
+	LeadTripLastS = -1.0e9;
+	bLeadTripped = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
 	bFallStep = false;
@@ -10697,7 +10700,13 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	{
 		bPullWalkHitEnded = false;
 	}
-	const bool bFree = PullWalk.bActive ? bOnFeet : bOnFeet && !bPullWalkHitEnded && !IsClipLed() && ClipHold.Path.IsEmpty() && !Swing.bActive &&
+	// Decision 522 (balance.lead_trip_ns): a tripped body is led again once it stands with no step of its own under way (or has gone down and is its own).
+	if (bLeadTripped && ((State == ESandboxBodyState::Standing && !IsClipLed() && !Pending.bActive) || State == ESandboxBodyState::Lying ||
+		State == ESandboxBodyState::GetUp))
+	{
+		bLeadTripped = false;
+	}
+	const bool bFree = PullWalk.bActive ? bOnFeet : bOnFeet && !bPullWalkHitEnded && !bLeadTripped && !IsClipLed() && ClipHold.Path.IsEmpty() && !Swing.bActive &&
 		(State == ESandboxBodyState::Stagger || (PlacedFeet.Num() == 0 && !Pending.bActive));
 	if (!Pulling || PullN < Limits.PullWalkFromN)
 	{
@@ -11809,6 +11818,31 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				}
 				LegThingComesMps = FMath::Max(LegThingComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
 				LegThingComesS = ElapsedS;
+			}
+			// Decision 522 (balance.lead_trip_ns): a led leg that runs into a thing with weight, not a light one, trips the body: the lead is
+			// dropped at once, the step under way not finished (the thing is in its way), and the body is its own.
+			// (A thing in the way, not one thrown at the leg: one that comes at it faster than a person's foot meets a thing that lies still is a
+			// hit, answered by the hit's rules. Fixed: it only tells "lying in the way" from "thrown".)
+			constexpr double TripThingMaxMps = 1.0;
+			if (Tuning.Balance.LeadTripNs > 0.0 && bHasWeight && !bLightThing && IsClipLed() &&
+				FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Legs &&
+				ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs) < TripThingMaxMps)
+			{
+				if (ElapsedS - LeadTripLastS > Tuning.Thresholds.FlinchWindowS)
+				{
+					LeadTripSumNs = 0.0;
+				}
+				LeadTripSumNs += SizeNs;
+				LeadTripLastS = ElapsedS;
+				if (LeadTripSumNs >= Tuning.Balance.LeadTripNs)
+				{
+					++LeadTrips;
+					bLeadTripped = true;
+					UE_LOG(LogSandbox, Display, TEXT("Body controller: the led %s runs into %s with %.1f N*s at %.3f s: the body is tripped"),
+						*Hit.MyBoneName.ToString(), *GetNameSafe(OtherComponent), LeadTripSumNs, ElapsedS);
+					LeadTripSumNs = 0.0;
+					DropClipLead(FString::Printf(TEXT("its %s ran into a thing on its way"), *Hit.MyBoneName.ToString()));
+				}
 			}
 			// Decision 519 (reactions.sharp_arm_thing_ns): how fast a free thing with weight came at an arm (read only while the switch is on).
 			if (Tuning.Reactions.SharpArmThingNs > 0.0 && bHasWeight && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld")) &&

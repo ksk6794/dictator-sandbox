@@ -69,6 +69,8 @@ private:
 	FBodyInstance* Body = nullptr;
 	FTransform Grip = FTransform::Identity;
 	bool bAngularDrive = false;
+	/** Decision 521: a spin target is on the angular drive (SetTarget with a spin), to be taken off by a call without one. */
+	bool bSpinSet = false;
 
 	double StiffnessNPerM = 0.0;
 	double DampingS = 0.0;

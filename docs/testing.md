@@ -19854,6 +19854,42 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A led body that walks into a heavy thing (decision 522)
+
+The session room has a crate of 10 kg on the floor (decision 512), so a pull walk across the room may meet it. The scenario
+`pull_walk_forward` was run with a thing on the floor in the walk's way (`Saved\Sweeps\n9_walkprops`). The things were a crate of 10 kg
+and 40 cm, a crate of 10 kg and 20 cm, a box of 0.5 kg, and the bat. In every run the walk went on to its stop as if nothing were there.
+The legs shoved the crates 1.6 m, the box 1.6 m and the bat 5.9 m (film `Saved\Films\wp_crate`). The lead's carry pushes the legs on, and
+only a hit of 20 N*s ends a lead (decision 266); a leg that runs into a thing lying still brings no such hit.
+
+`balance.lead_trip_ns` trips the body instead. A led leg must run into a thing of 0.8 kg or more (decision 504's line between light
+and heavy, `reactions.fell_by_speed_min_kg`). The thing must come at the leg slower than 1 m/s: one lying in the way, not one thrown, which the hit's
+rules answer. When such contacts sum to the value over the flinch's window, the lead is dropped at once, its step not finished. No pull
+leads the body again until it stands with no step of its own under way. The four things at four values (`Saved\Sweeps\n9_trip`, `n9_trip2`):
+
+| `lead_trip_ns` | crate 40 cm | crate 20 cm | box 0.5 kg | bat |
+| --- | --- | --- | --- | --- |
+| 0 | walked on | walked on | walked on | walked on |
+| 5 | falls | falls | walked on | trips, stands |
+| 8 | falls | falls | walked on | trips, stands |
+| 10 | falls | trips, stands | walked on | trips, stands |
+| 12 | falls | trips, stands | walked on | walked on |
+| 16 | trips twice, stands | trips, stands | walked on | walked on |
+| 20 | trips twice, stands | trips, stands | walked on | walked on |
+
+At 12, the 40 cm crate is met at 5.22 s. The body pitches forward over it, past it, and comes to lie on its front (film
+`Saved\Films\t522_crate\compare.jpg`, 0 above and 12 below). The 20 cm crate makes the body stumble, step past it and stand. The box is
+kicked aside, and so is the bat, whose contact with the foot sums under 12 N*s. At 12 the suite keeps every hash of `rev520` (no
+scenario has a led leg meet a thing). Two scenarios are new. `pull_walk_into_crate` wants a trip, `control.lead_trips` 1 or more, and
+fails at 0. `pull_walk_over_box` wants none and the walk's end standing. `natural.ps1 -Quick` is unchanged; only the dates of its
+sources moved. On at 12. Baseline `rev522`.
+
+The fresh reviewer of decisions 519 to 521 found nothing serious. It found two small defects in decision 521's spin, which is at 0, and
+both are mended. A spin target was left on the drive when the switch went back to 0 in a session; the call without a spin now takes it
+off. The target's turn was measured across a snap of the hand to its target; it now begins anew after a snap and while the switch is off.
+The suite keeps every hash with both fixes.
+
+
 ### A held bat swung fast, and the hand's spin (decision 521)
 
 Swings of the bat held in the right fist at a standing body, made from `prop_bat_blow_torso`'s path (`Saved\Sweeps\n9_bath`,

@@ -1,0 +1,128 @@
+{
+  "name": "pull_walk_into_crate",
+  "comment": "Decision 522 (balance.lead_trip_ns): as pull_walk_forward, with a crate of 10 kg and 40 cm on the floor in the walk's way. The led leg runs into it and the body is tripped: the lead dropped, the body its own (here it goes down over the crate). Before 522 the walking legs shoved the crate 1.6 m and walked on as if nothing were there.",
+  "duration_s": 12.0,
+  "body": {
+    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
+    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+    "attached_grooms": [
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
+        ]
+      },
+      {
+        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
+        "materials": [
+          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
+        ]
+      }
+    ],
+    "attached_meshes": [
+      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
+      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active"
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune effectors.hand.grab=1"
+    },
+    {
+      "t": 3,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0,
+          "location_cm": [
+            77.47,
+            4.13,
+            77.27
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.5,
+          "location_cm": [
+            30.97,
+            4.13,
+            77.27
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            30.97,
+            4.13,
+            77.27
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            30.97,
+            4.13,
+            77.27
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.0,
+          "location_cm": [
+            30.97,
+            204.13,
+            77.27
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.1,
+          "location_cm": [
+            30.97,
+            204.13,
+            77.27
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "measures": {
+      "control.lead_trips": {
+        "min": 1
+      }
+    }
+  },
+  "props": [
+    {
+      "name": "crate",
+      "size_cm": [
+        40,
+        40,
+        40
+      ],
+      "mass_kg": 10,
+      "location_cm": [
+        -10,
+        95,
+        20
+      ],
+      "surface": {
+        "restitution": 0.0
+      }
+    }
+  ]
+}

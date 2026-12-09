@@ -63,6 +63,7 @@ void FSandboxWorldSpring::Attach(FBodyInstance* InBody, const FTransform& GripFr
 		Constraint->SetAngularOrientationTarget((Body->GetUnrealWorldTransform().GetRotation() * Grip.GetRotation()));
 		Constraint->SetAngularVelocityTarget(FVector::ZeroVector);
 	}
+	bSpinSet = false;
 	Constraint->InitConstraint(Body, nullptr, 1.0f, DebugOwner);
 }
 
@@ -124,6 +125,7 @@ void FSandboxWorldSpring::SetTarget(const FVector& Location, const FQuat& Rotati
 	{
 		// The world is the constraint's parent (Attach): the target is a world spin, in the engine's revolutions a second.
 		Constraint->SetAngularVelocityTarget(SpinRadS / UE_TWO_PI);
+		bSpinSet = true;
 	}
 }
 
@@ -150,6 +152,12 @@ void FSandboxWorldSpring::SetTarget(const FVector& Location, const FQuat& Rotati
 	if (bAngularDrive)
 	{
 		Constraint->SetAngularOrientationTarget(Rotation);
+		if (bSpinSet)
+		{
+			// (A spin a call with one set before, decision 521, is not left on the drive by a call without one.)
+			Constraint->SetAngularVelocityTarget(FVector::ZeroVector);
+			bSpinSet = false;
+		}
 	}
 	// A body at rest falls asleep, and a new target for the spring does not wake it: the solver would
 	// leave it where it is. A body that is being pulled is awake.

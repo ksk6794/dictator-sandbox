@@ -1069,6 +1069,8 @@ public:
 	/** R4 after decision 248 (balance.clip_lead_yield): how many leads a hit or a fall ended, and when the first was (below 0: none). */
 	int32 GetClipLeadDrops() const { return ClipLeadDrops; }
 	double GetClipLeadDroppedS() const { return ClipLeadDroppedS; }
+	/** Decision 522 (balance.lead_trip_ns): how many leads a thing on the way tripped. */
+	int32 GetLeadTrips() const { return LeadTrips; }
 	/** R4's stumbles (balance.clip_stumble): how many stumbles the body led itself through after a hit dropped its lead. */
 	int32 GetClipStumbles() const { return ClipStumbles; }
 	/** R4, the legs that follow a pull (balance.pull_walk): how many walks a pull began. */
@@ -1992,6 +1994,11 @@ private:
 	/** (Read only) how many leads a hit or a fall ended, and when the first was (-1 none). */
 	int32 ClipLeadDrops = 0;
 	double ClipLeadDroppedS = -1.0;
+	/** Decision 522 (balance.lead_trip_ns): what a led leg has run into over the window, when last, the trips, and a trip not yet stood up from. */
+	double LeadTripSumNs = 0.0;
+	double LeadTripLastS = -1.0e9;
+	int32 LeadTrips = 0;
+	bool bLeadTripped = false;
 	/** (Read only) how many hits a lead finished its step after, and when the first was (-1 none). */
 	int32 ClipLeadFinishes = 0;
 	double ClipLeadFinishedS = -1.0;

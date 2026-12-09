@@ -1694,6 +1694,8 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 		Body->SetLinearVelocity(FVector::ZeroVector, /*bAddToCurrent*/ false);
 		Body->SetAngularVelocityInRadians(FVector::ZeroVector, /*bAddToCurrent*/ false);
 		++Stats.Snaps;
+		// (Decision 521: the target's turn is not measured across the snap.)
+		bSpinPrev = false;
 	}
 
 	// Fist or open hand, by the grip.
@@ -1807,6 +1809,11 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 		}
 		SpinPrevRotation = Target.Rotation;
 		bSpinPrev = true;
+	}
+	else
+	{
+		// (Switched on again later, the turn is measured from then on, not from the frame it was last on.)
+		bSpinPrev = false;
 	}
 	if (bStrikeOn)
 	{

@@ -654,6 +654,7 @@ namespace
 		Visitor(FString(TEXT("balance.clip_lead_assist_off")), Tuning.Balance.ClipLeadAssistOff);
 		Visitor(FString(TEXT("balance.clip_lead_yield")), Tuning.Balance.ClipLeadYield);
 		Visitor(FString(TEXT("balance.clip_lead_drop_ns")), Tuning.Balance.ClipLeadDropNs);
+		Visitor(FString(TEXT("balance.lead_trip_ns")), Tuning.Balance.LeadTripNs);
 		Visitor(FString(TEXT("balance.clip_lead_lay_facing")), Tuning.Balance.ClipLeadLayFacing);
 		Visitor(FString(TEXT("balance.clip_lead_lay_pelvis")), Tuning.Balance.ClipLeadLayPelvis);
 		Visitor(FString(TEXT("balance.clip_lead_legs_own")), Tuning.Balance.ClipLeadLegsOwn);
@@ -2317,6 +2318,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Balance.ClipLeadAssistOff, 1.0, TEXT("balance"), TEXT("clip_lead_assist_off"), OutError) ||
 		!CheckRange(Balance.ClipLeadYield, 1.0, TEXT("balance"), TEXT("clip_lead_yield"), OutError) ||
 		!CheckRange(Balance.ClipLeadDropNs, 500.0, TEXT("balance"), TEXT("clip_lead_drop_ns"), OutError) ||
+		!CheckRange(Balance.LeadTripNs, 500.0, TEXT("balance"), TEXT("lead_trip_ns"), OutError) ||
 		!CheckRange(Balance.ClipLeadLayFacing, 1.0, TEXT("balance"), TEXT("clip_lead_lay_facing"), OutError) ||
 		!CheckRange(Balance.ClipLeadLayPelvis, 1.0, TEXT("balance"), TEXT("clip_lead_lay_pelvis"), OutError) ||
 		!CheckRange(Balance.ClipLeadLegsOwn, 1.0, TEXT("balance"), TEXT("clip_lead_legs_own"), OutError) ||
