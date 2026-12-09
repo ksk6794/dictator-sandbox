@@ -2112,6 +2112,12 @@ struct FSandboxBehaviourTuning
 	 */
 	double LookThingNs = 0.0;
 	double LookThingFromMps = 0.0;
+	/**
+	 * Decision 530: 1: a blow that comes down on a leg or a foot from above (more down than across: a thing let fall on it) is looked at
+	 * where it struck, down at the place, not back along the blow at the head's height (a way across that such a blow hardly has) nor at
+	 * the player; 0: as any other blow.
+	 */
+	double LookDownStruck = 0.0;
 	double LookDelayS = 0.0;
 	double LookHoldS = 0.0;
 	double LookReachCm = 0.0;

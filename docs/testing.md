@@ -19854,6 +19854,28 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A thing let fall on a foot is looked at (decision 530)
+
+A box of 5 or 10 kg, 20 cm a side, carried by the player's hand over the left or the right foot and let fall from 30 or 70 cm (the box of
+`prop_drop_box_on_head` made smaller and lowered at the toes, `Saved\Sweeps\n9_footdrop2`): 7 to 25 N*s on the foot, a flinch in all eight,
+and from 25 N*s in one contact `life.hurt_leg`'s weight on the other foot (the palm is only a thigh's); nothing fell and no foot was lifted. The
+look after it went back along the blow at the head's height (`behaviour.look_at_blow`), a way across that a blow from above hardly has: at 8.9 s
+the head was turned to a side (`Saved\Films\t530_foot`, the front camera, row a). A switch, `behaviour.look_down_struck`: a blow whose impulse
+goes more down than across on a leg or a foot is looked at where it struck and not at the player's head: in all eight runs the log says "down
+at the struck place" and the head comes down to the box at the foot (row b; the turn 25 degrees, the gaze's limit). The whole suite against
+`rev527` with it on (`n9_530`): two scenarios moved, `prop_throw_heavy_fast_chest` (the heavy box falls on the right foot after the chest and is
+looked at) and `getup_held` (a hand pressing the thigh of a body getting up, looked at; its get-up as before); the stand on three seeds 150 of
+150, 143 at the first attempt, as at 03:47; the scorecard (`-Quick`, label `t530`) with the same verdicts. A counter, `look_downs` among the
+behaviours, and scenario `prop_drop_crate_on_foot` (the 10 kg box from 70 cm on the left foot), which passes at 1 and fails at 0. On; the suite
+443 of 443, baseline `rev530`.
+
+Before it, at 03:47, the checks of the whole set on `rev527`'s build after decisions 528 and 529 were taken out: every tool green (the suite 442
+of 442 with the same hashes, the push matrix, the knockdowns, the stand 50 of 50, the seeds 150 of 150, the grab's 93 pulls, the sweep table,
+compliance, the documents), the session's self-tests with things to take, the walk in the room, the grab demo and the walk's record and replay,
+and the scorecard's verdicts as at 03:05 (`Saved\Checks\final9`, `Saved\Natural\final9b`). And a probe without a change: the bat held in one
+hand pressed slowly into the chest at 0.3 to 2 m/s (`Saved\Sweeps\n9_batpress`) turns in the fist by up to 34 degrees and presses with 20 to
+30 N; the body stands, its pelvis 2 cm off (`Saved\Films\bp_060_20`): a lever of 60 cm on one wrist, as a person's.
+
 ### Both palms on what a staggering body goes into (decision 529)
 
 A trial switch (behaviour.brace, now taken out): a staggering or flinching body whose chest goes at 0.3 m/s or more toward a thing that stays

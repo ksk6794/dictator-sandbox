@@ -136,6 +136,8 @@ struct FSandboxBehaviourView
 	int32 BellyHolds = 0;
 	int32 BellyCurls = 0;
 	int32 LookBlows = 0;
+	/** Decision 530 (behaviour.look_down_struck): looks down at a leg or a foot struck from above. */
+	int32 LookDowns = 0;
 	int32 WatchLyingStarts = 0;
 	/** The most the gaze's turn (yaw and pitch together) reached while the body looked at who struck, and while it watched lying. Degrees. */
 	double LookTurnMaxDeg = 0.0;

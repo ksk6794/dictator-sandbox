@@ -12529,13 +12529,23 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const FVector LookNs = bLookBlow ? HitNs : EventHitNs;
 			const FVector BlowWay = LookNs.GetSafeNormal2D();
 			const FBodyInstance* LookHead = Mesh->GetBodyInstance(Tuning.Rig.Head);
-			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && CanLookAtBlow() && !BlowWay.IsNearlyZero() && LookHead &&
+			// Decision 530 (behaviour.look_down_struck): a blow more down than across on a leg or a foot is looked at where it struck.
+			const ESandboxMuscleGroup StruckGroup = FSandboxBodyTuning::GroupOfBone(FrameBone);
+			const bool bLookDown = Tuning.Behaviour.LookDownStruck > 0.5 && (StruckGroup == ESandboxMuscleGroup::Legs || StruckGroup == ESandboxMuscleGroup::Toes) &&
+				-LookNs.Z > LookNs.Size2D();
+			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && CanLookAtBlow() && (!BlowWay.IsNearlyZero() || bLookDown) && LookHead &&
 				LookHead->IsValidBodyInstance())
 			{
 				FVector Point = FramePointCm - BlowWay * Tuning.Behaviour.LookReachCm;
 				Point.Z = LookHead->GetCOMPosition().Z;
 				FVector ViewerCm;
-				const bool bAtViewer = NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm);
+				bool bAtViewer = NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm);
+				if (bLookDown)
+				{
+					Point = FramePointCm;
+					bAtViewer = false;
+					++BehaviourView.LookDowns;
+				}
 				// Looking already: the head stays on the last one until the new look is due (with the start put off, it swung back toward
 				// the front for the delay and then turned again; the fifth window's last reading).
 				const bool bLookingNow = LookBlowDueS >= 0.0 && ElapsedS >= LookBlowDueS && ElapsedS < LookBlowUntilS;
@@ -12561,7 +12571,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				bStirLook = Tuning.Life.Stir > 0.5;
 				StirGlanceDueS = -1.0;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: looks toward who struck (%s) after a hit of %.1f N*s at %.3f s"),
-					bAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), LookNs.Size(), ElapsedS);
+					bLookDown ? TEXT("down at the struck place") : bAtViewer ? TEXT("the player's head") : TEXT("back along the blow"), LookNs.Size(), ElapsedS);
 			}
 		}
 

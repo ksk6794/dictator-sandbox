@@ -156,6 +156,7 @@
     "look_from_ns": 8,
     "look_thing_ns": 1.5,
     "look_thing_from_mps": 2,
+    "look_down_struck": 1,
     "look_delay_s": 0.5,
     "look_hold_s": 2.0,
     "look_reach_cm": 120,

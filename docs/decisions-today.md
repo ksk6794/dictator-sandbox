@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 529; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 530; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -381,7 +381,7 @@ before it.
 
 **Looks**
 
-- An upright body struck with 8 N*s or more turns its head 0.5 s later toward the player's head when one is told within 3 m, else to a point 120 cm back along the blow, for 2 s, at the gaze's pace and within its 35 degrees. By: `behaviour.look_at_blow` 1, `behaviour.look_from_ns` 8, `behaviour.look_delay_s` 0.5, `behaviour.look_hold_s` 2.0, `behaviour.look_reach_cm` 120, `behaviour.look_viewer_cm` 300, `perception.gaze_max_yaw_deg` 35. Decisions: 92. A thing with weight that no hand holds, coming at 2 m/s or faster, is looked at from 1.5 N*s instead of 8 (`behaviour.look_thing_ns` 1.5, `behaviour.look_thing_from_mps` 2; decision 525).
+- An upright body struck with 8 N*s or more turns its head 0.5 s later toward the player's head when one is told within 3 m, else to a point 120 cm back along the blow, for 2 s, at the gaze's pace and within its 35 degrees. By: `behaviour.look_at_blow` 1, `behaviour.look_from_ns` 8, `behaviour.look_delay_s` 0.5, `behaviour.look_hold_s` 2.0, `behaviour.look_reach_cm` 120, `behaviour.look_viewer_cm` 300, `perception.gaze_max_yaw_deg` 35. Decisions: 92. A thing with weight that no hand holds, coming at 2 m/s or faster, is looked at from 1.5 N*s instead of 8 (`behaviour.look_thing_ns` 1.5, `behaviour.look_thing_from_mps` 2; decision 525). A blow more down than across on a leg or a foot, a thing let fall on it, is looked at where it struck, not back along the blow nor at the player (`behaviour.look_down_struck` 1; decision 530).
 - Once it has lain 1 s, a lying body watches the player's head while one is told within 2.5 m, inside a cover as well; the head goes back as the body leaves the floor. By: `behaviour.watch_lying` 1, `behaviour.watch_lying_after_s` 1.0, `behaviour.watch_lying_cm` 250. Decisions: 93.
 
 **What the body sees, and the guard**
@@ -1020,7 +1020,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 530 rows (529 numbers; two rows carry the number 390): 320 in force, 150 revised, 16 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 531 rows (530 numbers; two rows carry the number 390): 321 in force, 150 revised, 16 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1552,6 +1552,7 @@ Of the register's 530 rows (529 numbers; two rows carry the number 390): 320 in 
 | 525 | 12-09 | reactions | in force | A thing thrown that strikes an upright body lightly (1.5 N*s, coming at 2 m/s or more) is looked at as a blow is (behaviour.look_thing_ns 1.5) |
 | 526 | 12-09 | reactions | in force | A thrown thing on the trunk felt apart from a fist, on at 20: a body getting up is not laid flat by a thrown bat, a lying one lays a hand on its chest (with 517) |
 | 527 | 12-09 | get-up | in force | The clear side a body on its back turns over is clear of the player's own body as well (getup.turn_away looks at every object type) |
+| 530 | 12-09 | reactions | in force | A blow more down than across on a leg or a foot (a thing let fall on it) is looked at where it struck (behaviour.look_down_struck 1) |
 | 529 | 12-09 | falls | turned back | Both palms on a wall or the player a staggering body goes into: too late at 3 to 8 m/s, a harder head at the wall; not taken |
 | 528 | 12-09 | falls | turned back | The fall's sweep seeing the player's body as a wall: no run moved (the fall is sensed too late); the arms of a staggering body against a wall or a person put to the owner |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
