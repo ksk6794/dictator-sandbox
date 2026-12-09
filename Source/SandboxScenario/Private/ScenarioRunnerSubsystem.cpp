@@ -96,12 +96,6 @@ namespace
 	constexpr double SpawnSelfPenetrationLimitCm = 0.1;
 	// The floor's top face, which gravitational energy is counted from.
 	constexpr double FloorZCm = 0.0;
-	// A foot that lands at least this far, horizontally, from where it left the floor has made a step. A foot
-	// lifted by a blow and pulled back to its place lands within a centimetre or two of it.
-	constexpr double StepMinLengthCm = 5.0;
-	// ...after at least this long off the floor. A foot knocked sideways by a blow to the leg slides 5 cm in
-	// two frames; that is not a step.
-	constexpr double StepMinAirS = 0.1;
 
 	/**
 	 * How far a joint of a body is outside its limits, in degrees, measured as the solver limits it: the twist
@@ -1448,7 +1442,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		if (Balance.bValid && bUpright)
 		{
 			// From the first frame on: a push can land on the first frame after the settle time.
-			TrackFeet(*Controller, Balance, *Mesh, (FrameIndex + 1) * FixedDt);
+			Trackers->Feet.OnFeet(*Controller, Balance, *Mesh, (FrameIndex + 1) * FixedDt);
 			if (Controller->IsStepNeeded())
 			{
 				if (StepNeededFrames == 0)
@@ -1972,138 +1966,6 @@ double UScenarioRunnerSubsystem::PelvisAnchorShiftCm() const
 	return 0.0;
 }
 
-bool UScenarioRunnerSubsystem::FeetTravelCm(FVector2D& OutTravel) const
-{
-	const USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
-	if (!Controller || !bStanceStartSeen)
-	{
-		return false;
-	}
-	const FBodyInstance* Left = Ragdoll->GetBodyMesh()->GetBodyInstance(Controller->GetTuning().Rig.FootLeft);
-	const FBodyInstance* Right = Ragdoll->GetBodyMesh()->GetBodyInstance(Controller->GetTuning().Rig.FootRight);
-	if (!Left || !Right || !Left->IsValidBodyInstance() || !Right->IsValidBodyInstance())
-	{
-		return false;
-	}
-	const FVector Travel = 0.5 * (Left->GetUnrealWorldTransform().GetLocation() + Right->GetUnrealWorldTransform().GetLocation()) - 0.5 * (FeetStartCm[0] + FeetStartCm[1]);
-	OutTravel = FVector2D(Travel.X, Travel.Y);
-	return true;
-}
-
-void UScenarioRunnerSubsystem::TrackFeet(const USandboxBodyController& Controller, const FSandboxBalanceView& Balance, const USkeletalMeshComponent& Mesh, double TimeS)
-{
-	const FName Feet[2] = { Controller.GetTuning().Rig.FootLeft, Controller.GetTuning().Rig.FootRight };
-	{
-		// L2 (C46), read only: where the feet and the pelvis stood at first, and how far a knee that carries the body bends.
-		static const FName Thighs[2] = { FName(TEXT("thigh_l")), FName(TEXT("thigh_r")) };
-		static const FName Calves[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
-		const FBodyInstance* Both[2] = { Mesh.GetBodyInstance(Feet[0]), Mesh.GetBodyInstance(Feet[1]) };
-		if (!bStanceStartSeen && Both[0] && Both[1] && Both[0]->IsValidBodyInstance() && Both[1]->IsValidBodyInstance())
-		{
-			bStanceStartSeen = true;
-			FeetStartCm[0] = Both[0]->GetUnrealWorldTransform().GetLocation();
-			FeetStartCm[1] = Both[1]->GetUnrealWorldTransform().GetLocation();
-		}
-		// How far apart the feet stand under an upright body.
-		constexpr double WideFeetCm = 60.0;
-		if (Controller.IsUpright() && Both[0] && Both[1] && Both[0]->IsValidBodyInstance() && Both[1]->IsValidBodyInstance())
-		{
-			const double ApartCm = FVector::Dist2D(Both[0]->GetUnrealWorldTransform().GetLocation(), Both[1]->GetUnrealWorldTransform().GetLocation());
-			if (ApartCm > FeetApartMostCm)
-			{
-				FeetApartMostCm = ApartCm;
-				FeetApartMostS = TimeS;
-			}
-			if (ApartCm > WideFeetCm && FeetTrackedS >= 0.0)
-			{
-				FeetWideS += TimeS - FeetTrackedS;
-			}
-			FeetTrackedS = TimeS;
-		}
-		else
-		{
-			FeetTrackedS = -1.0;
-		}
-		const double CarriesN = 0.2 * Controller.GetWeightN();
-		for (int32 Side = 0; Side < 2; ++Side)
-		{
-			const FBodyInstance* Thigh = Mesh.GetBodyInstance(Thighs[Side]);
-			const FBodyInstance* Calf = Mesh.GetBodyInstance(Calves[Side]);
-			if (Balance.FootForceN[Side] < CarriesN || !Thigh || !Calf || !Both[Side] || !Thigh->IsValidBodyInstance() || !Calf->IsValidBodyInstance() ||
-				!Both[Side]->IsValidBodyInstance())
-			{
-				continue;
-			}
-			const FVector Knee = Calf->GetUnrealWorldTransform().GetLocation();
-			const FVector Upper = (Knee - Thigh->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
-			const FVector Lower = (Both[Side]->GetUnrealWorldTransform().GetLocation() - Knee).GetSafeNormal();
-			const double BendDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Upper, Lower), -1.0, 1.0)));
-			if (BendDeg > SupportKneeMaxDeg)
-			{
-				SupportKneeMaxDeg = BendDeg;
-				SupportKneeMaxS = TimeS;
-				SupportKneeFoot = Feet[Side];
-			}
-		}
-	}
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		const FBodyInstance* Foot = Mesh.GetBodyInstance(Feet[Side]);
-		if (!Foot || !Foot->IsValidBodyInstance())
-		{
-			continue;
-		}
-		FFootTrack& Track = FootTracks[Side];
-		// On the floor is touched by it at all: a foot that only carries less than the standing threshold has
-		// not left the floor.
-		const bool bStanding = Balance.FootForceN[Side] > 0.0;
-		const FVector Location = Foot->GetUnrealWorldTransform().GetLocation();
-		if (!Track.bSeen)
-		{
-			// The first look: where the foot is, nothing to compare with yet.
-			Track.bSeen = true;
-			Track.bStanding = bStanding;
-			Track.LiftLocation = Location;
-			Track.LiftTimeS = TimeS;
-			continue;
-		}
-		if (Track.bStanding && !bStanding)
-		{
-			++FootLifts;
-		}
-		else if (!Track.bStanding && bStanding)
-		{
-			const FVector Way = Location - Track.LiftLocation;
-			if (Way.Size2D() >= StepMinLengthCm && TimeS - Track.LiftTimeS >= StepMinAirS)
-			{
-				FStep& Step = Steps.AddDefaulted_GetRef();
-				Step.Foot = Feet[Side];
-				Step.LiftTimeS = Track.LiftTimeS;
-				Step.LandTimeS = TimeS;
-				Step.LengthCm = Way.Size2D();
-				Step.DirectionDeg = FMath::Fmod(FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)) + 360.0, 360.0);
-				// Across the hips' line: the left foot to the right of the right foot, or the right to the left of the left.
-				const FBodyInstance* Other = Mesh.GetBodyInstance(Feet[1 - Side]);
-				const FBodyInstance* HipLeft = Mesh.GetBodyInstance(FName(TEXT("thigh_l")));
-				const FBodyInstance* HipRight = Mesh.GetBodyInstance(FName(TEXT("thigh_r")));
-				if (Other && HipLeft && HipRight && Other->IsValidBodyInstance() && HipLeft->IsValidBodyInstance() && HipRight->IsValidBodyInstance())
-				{
-					const FVector LeftWay = (HipLeft->GetUnrealWorldTransform().GetLocation() - HipRight->GetUnrealWorldTransform().GetLocation()).GetSafeNormal2D();
-					const double Beyond = FVector::DotProduct(Location - Other->GetUnrealWorldTransform().GetLocation(), LeftWay);
-					Step.CrossCm = Feet[Side].ToString().EndsWith(TEXT("_l")) ? -Beyond : Beyond;
-				}
-			}
-		}
-		if (bStanding)
-		{
-			// Where the foot stood last: the place it leaves from if it lifts in the next frame.
-			Track.LiftLocation = Location;
-			Track.LiftTimeS = TimeS;
-		}
-		Track.bStanding = bStanding;
-	}
-}
-
 void UScenarioRunnerSubsystem::ApplyImpulse(FName Bone, const FVector& ImpulseNs)
 {
 	bInputPending = true;
@@ -2622,12 +2484,12 @@ void UScenarioRunnerSubsystem::Finish()
 	if (Spec.Expect.MaxSteps.IsSet())
 	{
 		const double Limit = Spec.Expect.MaxSteps.GetValue();
-		AddCheck(TEXT("max_steps"), Controller && Steps.Num() <= Limit, Controller ? Number(Steps.Num()) : Null(), Number(Limit));
+		AddCheck(TEXT("max_steps"), Controller && Trackers->Feet.StepCount() <= Limit, Controller ? Number(Trackers->Feet.StepCount()) : Null(), Number(Limit));
 	}
 	if (Spec.Expect.MinSteps.IsSet())
 	{
 		const double Limit = Spec.Expect.MinSteps.GetValue();
-		AddCheck(TEXT("min_steps"), Controller && Steps.Num() >= Limit, Controller ? Number(Steps.Num()) : Null(), Number(Limit));
+		AddCheck(TEXT("min_steps"), Controller && Trackers->Feet.StepCount() >= Limit, Controller ? Number(Trackers->Feet.StepCount()) : Null(), Number(Limit));
 	}
 	if (Spec.Expect.MaxLandingErrorCm.IsSet())
 	{
@@ -2689,7 +2551,7 @@ void UScenarioRunnerSubsystem::Finish()
 		FVector2D FeetTravel = FVector2D::ZeroVector;
 		FVector2D FeetNow = FVector2D::ZeroVector;
 		FVector2D FeetStance = FVector2D::ZeroVector;
-		const bool bFeet = FeetTravelCm(FeetTravel) && Controller && Controller->GetFeetOffsetsCm(FeetNow, FeetStance);
+		const bool bFeet = Trackers->Feet.TravelCm(Controller, Mesh, FeetTravel) && Controller && Controller->GetFeetOffsetsCm(FeetNow, FeetStance);
 		if (Spec.Expect.MinFeetTravelCm.IsSet())
 		{
 			const double Limit = Spec.Expect.MinFeetTravelCm.GetValue();
@@ -2715,7 +2577,7 @@ void UScenarioRunnerSubsystem::Finish()
 		if (Spec.Expect.MaxSupportKneeDeg.IsSet())
 		{
 			const double Limit = Spec.Expect.MaxSupportKneeDeg.GetValue();
-			AddCheck(TEXT("max_support_knee_deg"), Controller && bStanceStartSeen && SupportKneeMaxDeg <= Limit, Controller && bStanceStartSeen ? Number(SupportKneeMaxDeg) : Null(), Number(Limit));
+			AddCheck(TEXT("max_support_knee_deg"), Controller && Trackers->Feet.StanceSeen() && Trackers->Feet.SupportKneeMaxDeg() <= Limit, Controller && Trackers->Feet.StanceSeen() ? Number(Trackers->Feet.SupportKneeMaxDeg()) : Null(), Number(Limit));
 		}
 	}
 
@@ -3149,33 +3011,7 @@ void UScenarioRunnerSubsystem::Finish()
 		ControlJson->SetObjectField(TEXT("assist_load"), Assist);
 
 		// Steps: a foot that left the floor and stood again elsewhere, while the body was upright.
-		TArray<TSharedPtr<FJsonValue>> StepsJson;
-		for (const FStep& Step : Steps)
-		{
-			const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
-			Entry->SetStringField(TEXT("foot"), Step.Foot.ToString());
-			Entry->SetNumberField(TEXT("lift_t"), Step.LiftTimeS);
-			Entry->SetNumberField(TEXT("land_t"), Step.LandTimeS);
-			Entry->SetNumberField(TEXT("length_cm"), Step.LengthCm);
-			Entry->SetNumberField(TEXT("direction_deg"), Step.DirectionDeg);
-			Entry->SetNumberField(TEXT("cross_cm"), Step.CrossCm);
-			StepsJson.Add(MakeShared<FJsonValueObject>(Entry));
-		}
-		ControlJson->SetArrayField(TEXT("steps"), StepsJson);
-		{
-			// Decision 135: steps that landed across the other foot, and the furthest across (cm; the least apart when none crossed; 0 with no steps).
-			int32 Crossed = 0;
-			double CrossMax = Steps.Num() > 0 ? -TNumericLimits<double>::Max() : 0.0;
-			for (const FStep& Step : Steps)
-			{
-				Crossed += Step.CrossCm > 0.0 ? 1 : 0;
-				CrossMax = FMath::Max(CrossMax, Step.CrossCm);
-			}
-			ControlJson->SetNumberField(TEXT("steps_crossed"), Crossed);
-			ControlJson->SetNumberField(TEXT("step_cross_max_cm"), CrossMax);
-		}
-		ControlJson->SetNumberField(TEXT("step_count"), Steps.Num());
-		ControlJson->SetNumberField(TEXT("foot_lifts"), FootLifts);
+		Trackers->Feet.WriteSteps(*ControlJson);
 
 		// The controller's own recovery steps: what it planned and where the foot came down. (The steps above
 		// are measured from outside, by the feet the floor touches.)
@@ -3236,7 +3072,7 @@ void UScenarioRunnerSubsystem::Finish()
 			ControlJson->SetNumberField(TEXT("led_step_count"), LedSteps);
 			const TSharedRef<FJsonObject> StanceJson = MakeShared<FJsonObject>();
 			FVector2D FeetTravel, FeetNow, FeetStance;
-			if (FeetTravelCm(FeetTravel) && Controller->GetFeetOffsetsCm(FeetNow, FeetStance))
+			if (Trackers->Feet.TravelCm(Controller, Mesh, FeetTravel) && Controller->GetFeetOffsetsCm(FeetNow, FeetStance))
 			{
 				StanceJson->SetArrayField(TEXT("feet_travel_xy_cm"), Vector2(FeetTravel.X, FeetTravel.Y));
 				StanceJson->SetNumberField(TEXT("feet_travel_cm"), FeetTravel.Size());
@@ -3258,12 +3094,7 @@ void UScenarioRunnerSubsystem::Finish()
 				LastLandS = FMath::Max(LastLandS, Record.LandS);
 			}
 			StanceJson->SetField(TEXT("last_step_land_t"), LastLandS >= 0.0 ? Number(LastLandS) : Null());
-			StanceJson->SetNumberField(TEXT("support_knee_max_deg"), SupportKneeMaxDeg);
-			StanceJson->SetNumberField(TEXT("feet_apart_most_cm"), FeetApartMostCm);
-			StanceJson->SetNumberField(TEXT("feet_apart_most_t"), FeetApartMostS);
-			StanceJson->SetNumberField(TEXT("feet_wide_s"), FeetWideS);
-			StanceJson->SetNumberField(TEXT("support_knee_max_t"), SupportKneeMaxS);
-			StanceJson->SetStringField(TEXT("support_knee_foot"), SupportKneeFoot.IsNone() ? FString() : SupportKneeFoot.ToString());
+			Trackers->Feet.WriteStance(*StanceJson);
 			ControlJson->SetObjectField(TEXT("stance"), StanceJson);
 		}
 

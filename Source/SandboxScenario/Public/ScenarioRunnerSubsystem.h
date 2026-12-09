@@ -291,54 +291,6 @@ private:
 	double AssistHorizontalShareSum[FSandboxAssistLoad::SlotCount] = { 0.0, 0.0, 0.0, 0.0 };
 	double AssistVerticalShareSum[FSandboxAssistLoad::SlotCount] = { 0.0, 0.0, 0.0, 0.0 };
 
-	/**
-	 * Steps, as the body's own sense of its feet shows them: a foot that stops standing and stands again at
-	 * least StepMinLengthCm from where it left the floor, after StepMinAirS or more in the air. Counted while the body is upright, from the first
-	 * frame. A foot that is lifted and put back where it was is a lift, not a step.
-	 */
-	struct FFootTrack
-	{
-		bool bSeen = false;
-		bool bStanding = false;
-		FVector LiftLocation = FVector::ZeroVector;
-		double LiftTimeS = 0.0;
-	};
-	FFootTrack FootTracks[2];
-	struct FStep
-	{
-		FName Foot;
-		double LiftTimeS = 0.0;
-		double LandTimeS = 0.0;
-		double LengthCm = 0.0;
-		double DirectionDeg = 0.0;
-		/**
-		 * The rest of L3 (decision 135, read only): how far the landed foot stands beyond the other foot, across the line of the hips
-		 * (from the right hip to the left): positive is a step across the other foot, the feet crossed; a stance of feet apart is negative.
-		 */
-		double CrossCm = 0.0;
-	};
-	TArray<FStep> Steps;
-	int32 FootLifts = 0;
-	/**
-	 * L2 (C46), read only: where each foot was when the feet were first seen under an upright body (the pelvis: PelvisStartCm), and the
-	 * largest bend of a knee whose foot carried a fifth of the body's weight or more while it was upright (the angle between
-	 * the thigh's line and the calf's), with when and which.
-	 */
-	bool bStanceStartSeen = false;
-	FVector FeetStartCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	double SupportKneeMaxDeg = 0.0;
-	double SupportKneeMaxS = 0.0;
-	FName SupportKneeFoot;
-	/**
-	 * Read only (decision 370): the most the two feet stood apart under an upright body, bone to bone and level, with when, and
-	 * for how long they stood further apart than WideFeetCm (a straddle a person does not stand in).
-	 */
-	double FeetApartMostCm = 0.0;
-	double FeetApartMostS = 0.0;
-	double FeetWideS = 0.0;
-	double FeetTrackedS = -1.0;
-	/** L2 (C46), read only: how far the middle of the feet is now from where it stood at first, over the floor (world x, y, cm). False before the feet were seen. */
-	bool FeetTravelCm(FVector2D& OutTravel) const;
 	/** Frames in which the controller found that a step was needed (while upright), and the first of them. */
 	int32 StepNeededFrames = 0;
 	int32 FirstStepNeededFrame = -1;
@@ -368,7 +320,6 @@ private:
 	double PelvisAnchorShiftCm() const;
 	/** Lowest capture margin the controller's own decisions were made on, cm. */
 	double MinDecisionMarginCm = TNumericLimits<double>::Max();
-	void TrackFeet(const USandboxBodyController& Controller, const FSandboxBalanceView& Balance, const USkeletalMeshComponent& Mesh, double TimeS);
 	/**
 	 * How well the muscles hold the target pose while the body stands, after the settle time: the mean over
 	 * the driven muscles of the angle between where each child body points and where its muscle turns it,
