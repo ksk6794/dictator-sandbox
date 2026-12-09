@@ -16,8 +16,9 @@
 namespace
 {
 	// As the runner's (ScenarioRunnerSubsystem.cpp): a number, and the null a measure that was never taken writes.
-	TSharedPtr<FJsonValue> Number(double Value) { return MakeShared<FJsonValueNumber>(Value); }
-	TSharedPtr<FJsonValue> Null() { return MakeShared<FJsonValueNull>(); }
+	// Named apart from the runner's Number and Null: both files are compiled in one unity file.
+	TSharedPtr<FJsonValue> TrackerNumber(double Value) { return MakeShared<FJsonValueNumber>(Value); }
+	TSharedPtr<FJsonValue> TrackerNull() { return MakeShared<FJsonValueNull>(); }
 }
 
 void FGetUpStartTracker::OnFrame(const FScenarioFrame& Frame)
@@ -231,7 +232,7 @@ void FBlowTracker::Write(FJsonObject& ControlJson) const
 		Entry->SetStringField(TEXT("body"), Blow.Body.ToString());
 		Entry->SetNumberField(TEXT("impulse_ns"), Blow.ImpulseNs);
 		Entry->SetStringField(TEXT("state"), Blow.State);
-		Entry->SetField(TEXT("travel_cm"), Blow.TravelCm >= 0.0 ? Number(Blow.TravelCm) : Null());
+		Entry->SetField(TEXT("travel_cm"), Blow.TravelCm >= 0.0 ? TrackerNumber(Blow.TravelCm) : TrackerNull());
 		BlowsJson.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	ControlJson.SetArrayField(TEXT("blows"), BlowsJson);
@@ -1022,21 +1023,21 @@ void FFallSenseTracker::Write(FJsonObject& FallJson) const
 		SenseJson->SetNumberField(TEXT("frames"), FallSenseForeseenS.Num());
 		SenseJson->SetNumberField(TEXT("foreseen_s"), FallSenseForeseenS[0] - FallSenseStartS);
 		SenseJson->SetBoolField(TEXT("other_than_floor"), bFallSenseOther);
-		SenseJson->SetField(TEXT("impact_s"), bMet ? Number(FallSenseImpactS - FallSenseStartS) : Null());
-		SenseJson->SetField(TEXT("first_error_s"), bMet ? Number(FallSenseForeseenS[0] - FallSenseImpactS) : Null());
+		SenseJson->SetField(TEXT("impact_s"), bMet ? TrackerNumber(FallSenseImpactS - FallSenseStartS) : TrackerNull());
+		SenseJson->SetField(TEXT("first_error_s"), bMet ? TrackerNumber(FallSenseForeseenS[0] - FallSenseImpactS) : TrackerNull());
 		double ErrorSumS = 0.0;
 		for (const double ForeseenS : FallSenseForeseenS)
 		{
 			ErrorSumS += FMath::Abs(ForeseenS - FallSenseImpactS);
 		}
-		SenseJson->SetField(TEXT("mean_abs_error_s"), bMet ? Number(ErrorSumS / FallSenseForeseenS.Num()) : Null());
+		SenseJson->SetField(TEXT("mean_abs_error_s"), bMet ? TrackerNumber(ErrorSumS / FallSenseForeseenS.Num()) : TrackerNull());
 		// The way foreseen at the fall's start against the way the centre of mass went until the trunk touched, degrees; none for a
 		// body that went less than 5 cm over the floor (it sank).
 		const FVector2D WentCm(FallSenseImpactComCm.X - FallSenseStartComCm.X, FallSenseImpactComCm.Y - FallSenseStartComCm.Y);
 		const FVector2D Went = WentCm.GetSafeNormal();
 		const bool bWays = bMet && WentCm.Size() >= 5.0 && !FallSenseWay.IsNearlyZero();
-		SenseJson->SetField(TEXT("went_cm"), bMet ? Number(WentCm.Size()) : Null());
-		SenseJson->SetField(TEXT("way_error_deg"), bWays ? Number(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector2D::DotProduct(FallSenseWay, Went), -1.0, 1.0)))) : Null());
+		SenseJson->SetField(TEXT("went_cm"), bMet ? TrackerNumber(WentCm.Size()) : TrackerNull());
+		SenseJson->SetField(TEXT("way_error_deg"), bWays ? TrackerNumber(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector2D::DotProduct(FallSenseWay, Went), -1.0, 1.0)))) : TrackerNull());
 		FallJson.SetObjectField(TEXT("sense"), SenseJson);
 	}
 }
