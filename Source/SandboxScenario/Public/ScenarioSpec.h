@@ -165,27 +165,6 @@ struct FScenarioProp
 /** Optional pass criteria. Unset values are not checked. Field names are listed in Scenarios/README.md. */
 struct FScenarioExpect
 {
-	TOptional<double> RestWithinS;
-	TOptional<double> MaxJointStretchCm;
-	/** Furthest the pelvis may get from where it was spawned, over the whole run. */
-	TOptional<double> MaxPelvisDriftCm;
-	TOptional<double> MinPelvisDriftCm;
-	/** Least the pelvis must be taken, level, from where it was as a hand first held the body, while a hand held it (decision 18's drag). */
-	TOptional<double> MinHeldPelvisTravelCm;
-	/** Lowest the head body's centre of mass may get above the spawn height: the character stayed upright. */
-	TOptional<double> MinHeadHeightCm;
-	/** Fastest any body may move or turn once the settle time has passed: no jitter at rest. */
-	TOptional<double> MaxSettledSpeedMps;
-	TOptional<double> MaxSettledAngularSpeedRadS;
-	/** The box the head's centre of mass stayed in once the settle time has passed must have at least this diagonal: a body that stands is not a statue. */
-	TOptional<double> MinSettledHeadTravelCm;
-	/**
-	 * Some body must turn at least this fast once the settle time has passed. For scenarios that make the
-	 * body less steady on purpose and have to show that the change took effect.
-	 */
-	TOptional<double> MinSettledAngularSpeedRadS;
-	/** Fastest relative rotation allowed in any joint, over the whole run. */
-	TOptional<double> MaxJointSpeedRadS;
 	/** Largest allowed mean time of one frame's physics (all substeps), in milliseconds of wall-clock time. */
 	TOptional<double> MaxPhysicsStepMeanMs;
 	/**
@@ -201,37 +180,30 @@ struct FScenarioExpect
 		TOptional<FString> EqualsText;
 		/** The figure has to be null: nothing of the kind happened. */
 		bool bNull = false;
+		/**
+		 * AQ-5: an old key of "expect" read as this measure (ScenarioSpec.cpp, its aliases): the check keeps the key's name, and its bound
+		 * is written as the number alone, as the key's own check wrote it.
+		 */
+		FString CheckName;
+		bool bScalarLimit = false;
 	};
+	/** The measure an old key of "expect" was read as, or null (AQ-5). */
+	const FMeasure* FindCheck(const FString& Name) const
+	{
+		return Measures.FindByPredicate([&Name](const FMeasure& Measure) { return Measure.CheckName == Name; });
+	}
 	TArray<FMeasure> Measures;
-	/** Whether the body must have fallen (the pelvis below half its starting height) during the run. */
-	TOptional<bool> Fell;
 	/** The body must not have fallen before this time. */
 	TOptional<double> MinFallTimeS;
 	/** Exact number of times the running body took new tuning values. */
 	TOptional<double> TuningChanges;
-	/** Furthest any joint may be found outside its limits, in degrees. */
-	TOptional<double> MaxJointLimitViolationDeg;
-	/** State the body must be in at the end: "standing", "flinch", "stagger", "falling", "lying" or "get_up". Active control only. */
-	TOptional<FString> EndState;
-	/** Every state the body must go through, in order: "standing>flinch>standing". Active control only. */
-	TOptional<FString> StateSequence;
-	/** The effectors together must have delivered at least this much contact impulse, N*s: they touched. */
-	TOptional<double> MinEffectorImpulseNs;
-	/** ...and at most this much: for a hand that must miss. */
-	TOptional<double> MaxEffectorImpulseNs;
-	/** Largest contact force any effector may have applied over one frame, N. Impacts count, not only pushing. */
-	TOptional<double> MaxEffectorForceN;
 	/** Bounds on the contact force of the hardest-pressing effector in the run's last frame, N: the force cap. */
 	TOptional<double> MinEffectorFinalForceN;
 	TOptional<double> MaxEffectorFinalForceN;
-	/** Deepest any effector's sphere may be found inside a body of the character or the static world, cm. */
-	TOptional<double> MaxEffectorPenetrationCm;
 	/** Every effector that touched something must have arrived at least this fast, m/s: a strike was a strike. */
 	TOptional<double> MinEffectorImpactSpeedMps;
 	/** The body of the character each effector touched first must have moved at least this far from where it was, cm. */
 	TOptional<double> MinStruckDisplacementCm;
-	/** The body felt at least this much from the simulated bodies that touched it, hands and things alike (control.contact_impulse_ns). N*s. Active control only. */
-	TOptional<double> MinFeltImpulseNs;
 	/** The prop that went least far went at least this far from where it was put, at some moment; cm (props[].travel_cm). */
 	TOptional<double> MinPropTravelCm;
 	/** The prop that went furthest went at most this far; cm. */
@@ -241,13 +213,8 @@ struct FScenarioExpect
 	/** Lowest the centre of mass and the capture point may get inside the support polygon while upright, cm. Active control only. */
 	TOptional<double> MinComMarginCm;
 	TOptional<double> MinCaptureMarginCm;
-	/** Largest rise of the body's energy (kinetic plus gravitational) that no input explains, joules. */
-	TOptional<double> MaxEnergyGainJ;
 	/** The body must have gone into Falling and be at rest again within this time of it, seconds. Active control only. */
 	TOptional<double> MaxRestAfterFallS;
-	/** Deepest any shape of the body may be found inside the world, and two of its bodies inside each other, cm. */
-	TOptional<double> MaxBodyPenetrationCm;
-	TOptional<double> MaxSelfPenetrationCm;
 	/** Mean angle between the driven muscles' targets and the bodies while the body stands, settled. Degrees. */
 	TOptional<double> MaxPoseErrorMeanDeg;
 	/** At the end of the run, a muscle's target is turned at least this far from the reference pose. Degrees. */
@@ -256,34 +223,20 @@ struct FScenarioExpect
 	TOptional<double> MaxFootTargetErrorCm;
 	/** The balance assist's commanded force over body weight, averaged over the settled frames, at most this. Active control only. */
 	TOptional<double> MaxAssistForceShareMean;
-	/** At most this many steps while upright (control.steps). Active control only. */
-	TOptional<double> MaxSteps;
-	/** At least this many steps while upright (control.steps): the body was made to step. Active control only. */
-	TOptional<double> MinSteps;
 	/** Every step the controller made (control.recovery_steps) landed at most this far from its target; there was at least one. cm. */
 	TOptional<double> MaxLandingErrorCm;
 	/** The controller made at most this many steps for its balance or asked for (control.recovery_steps without the regrouping ones). */
 	TOptional<double> MaxRecoverySteps;
-	/** At the end the feet stand at most this far from their stance (control.stance_error_cm). cm. Active control only. */
-	TOptional<double> MaxStanceErrorCm;
 	/** L2 (C45): the controller made at least this many steps for its balance, chosen or asked for (control.recovery_steps without the regrouping ones). */
 	TOptional<double> MinRecoverySteps;
 	/** L2 (C46): at least this many steps by which the other foot followed a step (control.follow_step_count). */
 	TOptional<double> MinFollowSteps;
-	/** L2 (C46): at the end the middle of the feet is at least, at most this far over the floor from where it stood at first (control.stance.feet_travel_cm). cm. */
-	TOptional<double> MinFeetTravelCm;
-	TOptional<double> MaxFeetTravelCm;
-	/** L2 (C46): at the end the feet's distance apart is at most this far from the stance's, and one foot at most this far ahead of the other (control.stance). cm. */
-	TOptional<double> MaxFeetApartErrorCm;
+	/** L2 (C46): at the end one foot at most this far ahead of the other, from the stance's (control.stance.feet_fore_aft_cm, as its size). cm. */
 	TOptional<double> MaxFeetForeAftCm;
 	/** L2 (C46): no knee of a leg that carried the body bent further than this while upright (control.stance.support_knee_max_deg). */
 	TOptional<double> MaxSupportKneeDeg;
 	/** The body went into Flinch at most this many times. Active control only. */
 	TOptional<double> MaxFlinches;
-	/** The body doubled over exactly this many times (control.double_overs; reactions.double_over_*). Active control only. */
-	TOptional<double> DoubleOvers;
-	/** A hit on the head knocked the body down exactly this many times (control.knockdowns; reactions.knockdown_head_ns). Active control only. */
-	TOptional<double> Knockdowns;
 	/** The body got up at least this many times (control.get_up.successes). Active control only. */
 	TOptional<double> MinGetUps;
 	/** The body got up at most this many times: 0 for a body that is to be kept down. Active control only. */
@@ -292,8 +245,6 @@ struct FScenarioExpect
 	TOptional<double> MaxGetUpAttempts;
 	/** The body began to get up at least this many times: 2 for an attempt that has to be given up and tried again. Active control only. */
 	TOptional<double> MinGetUpAttempts;
-	/** The body told of exactly this many hits (control.hit_events; USandboxBodyController::OnBodyEvent). Active control only. */
-	TOptional<double> HitEvents;
 	/** The body told of exactly this many grabs (control.grab_events), and what it was last told is held is what the hands hold of it at the end. Active control only. */
 	TOptional<double> GrabEvents;
 	/** The hands changed between the ball and the open hand's plate exactly this many times in all (effectors.list.<hand>.shape_changes). */
@@ -321,8 +272,6 @@ struct FScenarioExpect
 	TOptional<double> MaxGrabForceN;
 	/** The pelvis's assist anchor ended at least this far, horizontally, from where it started: it followed the support. cm. */
 	TOptional<double> MinPelvisAnchorShiftCm;
-	/** The body leaned into a held push at least this far at some point (control.balance.lean_max_cm). cm. */
-	TOptional<double> MinLeanCm;
 };
 
 /** How the body is driven. */

@@ -2255,9 +2255,10 @@ void UScenarioRunnerSubsystem::Finish()
 				bMeasured = bMeasured && Value->AsNumber() <= Measure.Max.GetValue();
 				Bounds->SetNumberField(TEXT("max"), Measure.Max.GetValue());
 			}
-			Limit = MakeShared<FJsonValueObject>(Bounds);
+			// An old key's bound is written as its own check wrote it: the number alone (AQ-5).
+			Limit = Measure.bScalarLimit ? Number(Measure.Min.IsSet() ? Measure.Min.GetValue() : Measure.Max.GetValue()) : MakeShared<FJsonValueObject>(Bounds);
 		}
-		AddCheck(Measure.Path, bMeasured, Value.IsValid() ? Value : Null(), Limit);
+		AddCheck(Measure.CheckName.IsEmpty() ? Measure.Path : Measure.CheckName, bMeasured, Value.IsValid() ? Value : Null(), Limit);
 	}
 	Root->SetBoolField(TEXT("pass"), bPass);
 	Root->SetArrayField(TEXT("checks"), Checks);
@@ -2502,16 +2503,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 	const int32 SolverDeterministicValue = SolverDeterministic ? SolverDeterministic->GetInt() : -1;
 	AddCheck(TEXT("deterministic_solver"), SolverDeterministicValue == 1, Number(SolverDeterministicValue), Number(1));
 	AddCheck(TEXT("all_events_applied"), EventsApplied == Spec.Events.Num(), Number(EventsApplied), Number(Spec.Events.Num()));
-	if (Spec.Expect.RestWithinS.IsSet())
-	{
-		const double Limit = Spec.Expect.RestWithinS.GetValue();
-		AddCheck(TEXT("rest_within_s"), bAtRestAtEnd && TimeToRestS <= Limit, bAtRestAtEnd ? Number(TimeToRestS) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxJointStretchCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxJointStretchCm.GetValue();
-		AddCheck(TEXT("max_joint_stretch_cm"), Spec.bSimulate && MaxJointStretchCm <= Limit, Spec.bSimulate ? Number(MaxJointStretchCm) : Null(), Number(Limit));
-	}
 
 	const USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
 	const bool bHaveHead = MinHeadHeightCm != TNumericLimits<double>::Max();
@@ -2538,54 +2529,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 		// each other apart from the first step on, and the pose could not be held.
 		AddCheck(TEXT("spawn_pose_clear_of_itself"), SpawnSelfPenetrationCm <= SpawnSelfPenetrationLimitCm, Number(SpawnSelfPenetrationCm), Number(SpawnSelfPenetrationLimitCm));
 	}
-	if (Spec.Expect.MaxPelvisDriftCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxPelvisDriftCm.GetValue();
-		AddCheck(TEXT("max_pelvis_drift_cm"), MaxPelvisDriftCm <= Limit, Number(MaxPelvisDriftCm), Number(Limit));
-	}
-	if (Spec.Expect.MinPelvisDriftCm.IsSet())
-	{
-		// For a scenario that must show a body was moved: slid over the floor, carried off.
-		const double Limit = Spec.Expect.MinPelvisDriftCm.GetValue();
-		AddCheck(TEXT("min_pelvis_drift_cm"), MaxPelvisDriftCm >= Limit, Number(MaxPelvisDriftCm), Number(Limit));
-	}
-	if (Spec.Expect.MinHeldPelvisTravelCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MinHeldPelvisTravelCm.GetValue();
-		AddCheck(TEXT("min_held_pelvis_travel_cm"), bHeldPelvisStarted && MaxHeldPelvisTravelCm >= Limit, bHeldPelvisStarted ? Number(MaxHeldPelvisTravelCm) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MinHeadHeightCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MinHeadHeightCm.GetValue();
-		AddCheck(TEXT("min_head_height_cm"), bHaveHead && MinHeadHeightCm >= Limit, bHaveHead ? Number(MinHeadHeightCm) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxSettledSpeedMps.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxSettledSpeedMps.GetValue();
-		AddCheck(TEXT("max_settled_speed_mps"), MaxSettledSpeedCmS * 0.01 <= Limit, Number(MaxSettledSpeedCmS * 0.01), Number(Limit));
-	}
-	if (Spec.Expect.MaxSettledAngularSpeedRadS.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxSettledAngularSpeedRadS.GetValue();
-		AddCheck(TEXT("max_settled_angular_speed_rads"), MaxSettledAngularSpeedRadS <= Limit, Number(MaxSettledAngularSpeedRadS), Number(Limit));
-	}
-	if (Spec.Expect.MinSettledAngularSpeedRadS.IsSet())
-	{
-		const double Limit = Spec.Expect.MinSettledAngularSpeedRadS.GetValue();
-		AddCheck(TEXT("min_settled_angular_speed_rads"), MaxSettledAngularSpeedRadS >= Limit, Number(MaxSettledAngularSpeedRadS), Number(Limit));
-	}
-	if (Spec.Expect.MinSettledHeadTravelCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MinSettledHeadTravelCm.GetValue();
-		const FBox* Box = SettledBodyBoxes.Find(HeadBone);
-		const double TravelCm = Box ? Box->GetSize().Size() : 0.0;
-		AddCheck(TEXT("min_settled_head_travel_cm"), Box && TravelCm >= Limit, Box ? Number(TravelCm) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxJointSpeedRadS.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxJointSpeedRadS.GetValue();
-		AddCheck(TEXT("max_joint_speed_rads"), MaxJointSpeedRadS <= Limit, Number(MaxJointSpeedRadS), Number(Limit));
-	}
 	if (Spec.Expect.MaxPhysicsStepMeanMs.IsSet())
 	{
 		const double Limit = Spec.Expect.MaxPhysicsStepMeanMs.GetValue();
@@ -2595,11 +2538,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 
 	const bool bFell = FallFrame >= 0;
 	const double FallTimeS = (FallFrame + 1) * FixedDt;
-	if (Spec.Expect.Fell.IsSet())
-	{
-		const bool bExpected = Spec.Expect.Fell.GetValue();
-		AddCheck(TEXT("fell"), bFell == bExpected, Boolean(bFell), Boolean(bExpected));
-	}
 	if (Spec.Expect.MinFallTimeS.IsSet())
 	{
 		const double Limit = Spec.Expect.MinFallTimeS.GetValue();
@@ -2609,11 +2547,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 	{
 		const double Limit = Spec.Expect.TuningChanges.GetValue();
 		AddCheck(TEXT("tuning_changes"), TuningChanges.Num() == Limit, Number(TuningChanges.Num()), Number(Limit));
-	}
-	if (Spec.Expect.MaxJointLimitViolationDeg.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxJointLimitViolationDeg.GetValue();
-		AddCheck(TEXT("max_joint_limit_violation_deg"), MaxJointLimitViolationDeg <= Limit, Number(MaxJointLimitViolationDeg), Number(Limit));
 	}
 
 	// The hands. A hand that was put back on its target did not get there by physics.
@@ -2660,20 +2593,10 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 	}
 	const bool bAnyImpact = SlowestImpactMps != TNumericLimits<double>::Max();
 	const bool bAnyStruck = SmallestStruckCm != TNumericLimits<double>::Max();
-	if (Spec.Expect.MaxEffectorPenetrationCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxEffectorPenetrationCm.GetValue();
-		AddCheck(TEXT("max_effector_penetration_cm"), EffectorRig && EffectorPenetrationCm <= Limit, EffectorRig ? Number(EffectorPenetrationCm) : Null(), Number(Limit));
-	}
 	if (Spec.Expect.MinEffectorImpactSpeedMps.IsSet())
 	{
 		const double Limit = Spec.Expect.MinEffectorImpactSpeedMps.GetValue();
 		AddCheck(TEXT("min_effector_impact_speed_mps"), bAnyImpact && SlowestImpactMps >= Limit, bAnyImpact ? Number(SlowestImpactMps) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MinFeltImpulseNs.IsSet())
-	{
-		const double Limit = Spec.Expect.MinFeltImpulseNs.GetValue();
-		AddCheck(TEXT("min_felt_impulse_ns"), Controller && Controller->GetContactImpulseNs() >= Limit, Controller ? Number(Controller->GetContactImpulseNs()) : Null(), Number(Limit));
 	}
 	if (Spec.Props.Num() > 0)
 	{
@@ -2721,21 +2644,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 		const double Limit = Spec.Expect.MinStruckDisplacementCm.GetValue();
 		AddCheck(TEXT("min_struck_displacement_cm"), bAnyStruck && SmallestStruckCm >= Limit, bAnyStruck ? Number(SmallestStruckCm) : Null(), Number(Limit));
 	}
-	if (Spec.Expect.MinEffectorImpulseNs.IsSet())
-	{
-		const double Limit = Spec.Expect.MinEffectorImpulseNs.GetValue();
-		AddCheck(TEXT("min_effector_impulse_ns"), EffectorRig && EffectorImpulseNs >= Limit, EffectorRig ? Number(EffectorImpulseNs) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxEffectorImpulseNs.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxEffectorImpulseNs.GetValue();
-		AddCheck(TEXT("max_effector_impulse_ns"), EffectorRig && EffectorImpulseNs <= Limit, EffectorRig ? Number(EffectorImpulseNs) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxEffectorForceN.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxEffectorForceN.GetValue();
-		AddCheck(TEXT("max_effector_force_n"), EffectorRig && EffectorForceN <= Limit, EffectorRig ? Number(EffectorForceN) : Null(), Number(Limit));
-	}
 	if (Spec.Expect.MinEffectorFinalForceN.IsSet())
 	{
 		const double Limit = Spec.Expect.MinEffectorFinalForceN.GetValue();
@@ -2759,11 +2667,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 		const double Limit = Spec.Expect.MinCaptureMarginCm.GetValue();
 		AddCheck(TEXT("min_capture_margin_cm"), bHaveMargins && UnsupportedFrames == 0 && MinCaptureMarginCm >= Limit, bHaveMargins ? Number(MinCaptureMarginCm) : Null(), Number(Limit));
 	}
-	if (Spec.Expect.MaxEnergyGainJ.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxEnergyGainJ.GetValue();
-		AddCheck(TEXT("max_energy_gain_j"), Spec.bSimulate && MaxEnergyGainJ <= Limit, Spec.bSimulate ? Number(MaxEnergyGainJ) : Null(), Number(Limit));
-	}
 	const bool bWentDown = FallingStartFrame >= 0;
 	const bool bRestAfterFall = bWentDown && LastUnrestFrame < TotalFrames - 1;
 	const double RestAfterFallS = (LastUnrestFrame + 1 - FallingStartFrame) * FixedDt;
@@ -2771,16 +2674,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 	{
 		const double Limit = Spec.Expect.MaxRestAfterFallS.GetValue();
 		AddCheck(TEXT("max_rest_after_fall_s"), bRestAfterFall && RestAfterFallS <= Limit + DtToleranceS, bRestAfterFall ? Number(RestAfterFallS) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxBodyPenetrationCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxBodyPenetrationCm.GetValue();
-		AddCheck(TEXT("max_body_penetration_cm"), Spec.bSimulate && MaxWorldPenetrationCm <= Limit, Spec.bSimulate ? Number(MaxWorldPenetrationCm) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxSelfPenetrationCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxSelfPenetrationCm.GetValue();
-		AddCheck(TEXT("max_self_penetration_cm"), Spec.bSimulate && MaxSelfPenetrationCm <= Limit, Spec.bSimulate ? Number(MaxSelfPenetrationCm) : Null(), Number(Limit));
 	}
 	if (Spec.Expect.MaxPoseErrorMeanDeg.IsSet())
 	{
@@ -2816,21 +2709,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 		const double Shift = PelvisAnchorShiftCm();
 		AddCheck(TEXT("min_pelvis_anchor_shift_cm"), Controller && Shift >= Limit, Controller ? Number(Shift) : Null(), Number(Limit));
 	}
-	if (Spec.Expect.MinLeanCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MinLeanCm.GetValue();
-		AddCheck(TEXT("min_lean_cm"), Controller && LeanMaxCm >= Limit, Controller ? Number(LeanMaxCm) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MaxSteps.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxSteps.GetValue();
-		AddCheck(TEXT("max_steps"), Controller && Trackers->Feet.StepCount() <= Limit, Controller ? Number(Trackers->Feet.StepCount()) : Null(), Number(Limit));
-	}
-	if (Spec.Expect.MinSteps.IsSet())
-	{
-		const double Limit = Spec.Expect.MinSteps.GetValue();
-		AddCheck(TEXT("min_steps"), Controller && Trackers->Feet.StepCount() >= Limit, Controller ? Number(Trackers->Feet.StepCount()) : Null(), Number(Limit));
-	}
 	if (Spec.Expect.MaxLandingErrorCm.IsSet())
 	{
 		const double Limit = Spec.Expect.MaxLandingErrorCm.GetValue();
@@ -2860,12 +2738,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 		}
 		AddCheck(TEXT("max_recovery_steps"), Controller && Count <= Limit, Controller ? Number(Count) : Null(), Number(Limit));
 	}
-	if (Spec.Expect.MaxStanceErrorCm.IsSet())
-	{
-		const double Limit = Spec.Expect.MaxStanceErrorCm.GetValue();
-		const double Error = Controller ? Controller->GetStanceErrorCm() : 0.0;
-		AddCheck(TEXT("max_stance_error_cm"), Controller && Error <= Limit, Controller ? Number(Error) : Null(), Number(Limit));
-	}
 	{
 		// L2 (C45, C46), read only: the steps made for balance and those that followed one; where the feet ended; the knee that carried.
 		int32 RecoveryCount = 0;
@@ -2892,22 +2764,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 		FVector2D FeetNow = FVector2D::ZeroVector;
 		FVector2D FeetStance = FVector2D::ZeroVector;
 		const bool bFeet = Trackers->Feet.TravelCm(Controller, Mesh, FeetTravel) && Controller && Controller->GetFeetOffsetsCm(FeetNow, FeetStance);
-		if (Spec.Expect.MinFeetTravelCm.IsSet())
-		{
-			const double Limit = Spec.Expect.MinFeetTravelCm.GetValue();
-			AddCheck(TEXT("min_feet_travel_cm"), bFeet && FeetTravel.Size() >= Limit, bFeet ? Number(FeetTravel.Size()) : Null(), Number(Limit));
-		}
-		if (Spec.Expect.MaxFeetTravelCm.IsSet())
-		{
-			const double Limit = Spec.Expect.MaxFeetTravelCm.GetValue();
-			AddCheck(TEXT("max_feet_travel_cm"), bFeet && FeetTravel.Size() <= Limit, bFeet ? Number(FeetTravel.Size()) : Null(), Number(Limit));
-		}
-		if (Spec.Expect.MaxFeetApartErrorCm.IsSet())
-		{
-			const double Limit = Spec.Expect.MaxFeetApartErrorCm.GetValue();
-			const double Error = FMath::Abs(FMath::Abs(FeetNow.X) - FMath::Abs(FeetStance.X));
-			AddCheck(TEXT("max_feet_apart_error_cm"), bFeet && Error <= Limit, bFeet ? Number(Error) : Null(), Number(Limit));
-		}
 		if (Spec.Expect.MaxFeetForeAftCm.IsSet())
 		{
 			const double Limit = Spec.Expect.MaxFeetForeAftCm.GetValue();
@@ -2933,24 +2789,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 		}
 	}
 	const auto Text = [](const FString& Value) -> TSharedPtr<FJsonValue> { return MakeShared<FJsonValueString>(Value); };
-	if (Spec.Expect.EndState.IsSet())
-	{
-		AddCheck(TEXT("end_state"), Controller && EndState == Spec.Expect.EndState.GetValue(), Controller ? Text(EndState) : Null(), Text(Spec.Expect.EndState.GetValue()));
-	}
-	if (Spec.Expect.StateSequence.IsSet())
-	{
-		AddCheck(TEXT("state_sequence"), Controller && StateSequence == Spec.Expect.StateSequence.GetValue(), Controller ? Text(StateSequence) : Null(), Text(Spec.Expect.StateSequence.GetValue()));
-	}
-	if (Spec.Expect.DoubleOvers.IsSet())
-	{
-		const double Wanted = Spec.Expect.DoubleOvers.GetValue();
-		AddCheck(TEXT("double_overs"), Controller && Controller->GetDoubleOverCount() == Wanted, Controller ? Number(Controller->GetDoubleOverCount()) : Null(), Number(Wanted));
-	}
-	if (Spec.Expect.Knockdowns.IsSet())
-	{
-		const double Wanted = Spec.Expect.Knockdowns.GetValue();
-		AddCheck(TEXT("knockdowns"), Controller && Controller->GetKnockdownCount() == Wanted, Controller ? Number(Controller->GetKnockdownCount()) : Null(), Number(Wanted));
-	}
 	if (Spec.Expect.MaxFlinches.IsSet())
 	{
 		const double Limit = Spec.Expect.MaxFlinches.GetValue();
@@ -3105,16 +2943,6 @@ void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
 			Changes += Effector->GetStats().ShapeChanges;
 		}
 		AddCheck(TEXT("effector_shape_changes"), EffectorRig && Changes == Wanted, EffectorRig ? Number(Changes) : Null(), Number(Wanted));
-	}
-	if (Spec.Expect.HitEvents.IsSet())
-	{
-		const double Wanted = Spec.Expect.HitEvents.GetValue();
-		int32 Hits = 0;
-		for (const FSandboxBodyEvent& Event : Controller ? Controller->GetEvents() : TArray<FSandboxBodyEvent>())
-		{
-			Hits += Event.Type == ESandboxBodyEventType::Hit ? 1 : 0;
-		}
-		AddCheck(TEXT("hit_events"), Controller && Hits == Wanted, Controller ? Number(Hits) : Null(), Number(Wanted));
 	}
 	if (Spec.Expect.GrabEvents.IsSet())
 	{

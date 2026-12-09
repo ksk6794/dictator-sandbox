@@ -11,6 +11,18 @@ namespace
 {
 	const EAutomationTestFlags SandboxTestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
 
+	// AQ-5: an old key of "expect" is read as a measure under its name; its bound (min, max or the value itself), or its text.
+	double BoundOf(const FScenarioSpec& Spec, const TCHAR* Key)
+	{
+		const FScenarioExpect::FMeasure* Measure = Spec.Expect.FindCheck(Key);
+		return !Measure ? 0.0 : Measure->Min.IsSet() ? Measure->Min.GetValue() : Measure->Max.Get(0.0);
+	}
+	FString TextOf(const FScenarioSpec& Spec, const TCHAR* Key)
+	{
+		const FScenarioExpect::FMeasure* Measure = Spec.Expect.FindCheck(Key);
+		return Measure ? Measure->EqualsText.Get(FString()) : FString();
+	}
+
 	const TCHAR* ValidSpec = TEXT(R"({
 		"name": "unit_test",
 		"duration_s": 2.0,
@@ -50,9 +62,9 @@ bool FScenarioSpecValidTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("direction is normalised"), Spec.Events[1].Direction, FVector(0.0, 1.0, 0.0));
 	}
 
-	TestTrue(TEXT("rest expectation set"), Spec.Expect.RestWithinS.IsSet());
-	TestEqual(TEXT("stretch expectation"), Spec.Expect.MaxJointStretchCm.Get(0.0), 2.5);
-	TestFalse(TEXT("expectations that are not listed stay unset"), Spec.Expect.MaxPelvisDriftCm.IsSet());
+	TestTrue(TEXT("rest expectation set"), Spec.Expect.FindCheck(TEXT("rest_within_s")) != nullptr);
+	TestEqual(TEXT("stretch expectation"), BoundOf(Spec, TEXT("max_joint_stretch_cm")), 2.5);
+	TestFalse(TEXT("expectations that are not listed stay unset"), Spec.Expect.FindCheck(TEXT("max_pelvis_drift_cm")) != nullptr);
 	TestTrue(TEXT("control defaults to passive"), Spec.Control == EScenarioBodyControl::Passive);
 	TestEqual(TEXT("settle time default"), Spec.SettleS, 2.0);
 	return true;
@@ -79,11 +91,11 @@ bool FScenarioSpecActiveTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("control is active"), Spec.Control == EScenarioBodyControl::Active);
 	TestEqual(TEXT("settle time"), Spec.SettleS, 1.5);
-	TestEqual(TEXT("pelvis drift"), Spec.Expect.MaxPelvisDriftCm.Get(0.0), 5.0);
-	TestEqual(TEXT("head height"), Spec.Expect.MinHeadHeightCm.Get(0.0), 150.0);
-	TestEqual(TEXT("settled speed"), Spec.Expect.MaxSettledSpeedMps.Get(0.0), 0.05);
-	TestEqual(TEXT("settled angular speed"), Spec.Expect.MaxSettledAngularSpeedRadS.Get(0.0), 0.3);
-	TestEqual(TEXT("joint speed"), Spec.Expect.MaxJointSpeedRadS.Get(0.0), 30.0);
+	TestEqual(TEXT("pelvis drift"), BoundOf(Spec, TEXT("max_pelvis_drift_cm")), 5.0);
+	TestEqual(TEXT("head height"), BoundOf(Spec, TEXT("min_head_height_cm")), 150.0);
+	TestEqual(TEXT("settled speed"), BoundOf(Spec, TEXT("max_settled_speed_mps")), 0.05);
+	TestEqual(TEXT("settled angular speed"), BoundOf(Spec, TEXT("max_settled_angular_speed_rads")), 0.3);
+	TestEqual(TEXT("joint speed"), BoundOf(Spec, TEXT("max_joint_speed_rads")), 30.0);
 	TestEqual(TEXT("physics step"), Spec.Expect.MaxPhysicsStepMeanMs.Get(0.0), 1.5);
 	return true;
 }
@@ -118,10 +130,10 @@ bool FScenarioSpecTuningTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("the spec knows it edits tuning files"), Spec.HasEvent(TEXT("edit_tuning_file")));
 	TestFalse(TEXT("and that it pins nothing"), Spec.HasEvent(TEXT("pin")));
-	TestTrue(TEXT("fell expectation"), Spec.Expect.Fell.IsSet() && Spec.Expect.Fell.GetValue());
+	TestTrue(TEXT("fell expectation"), Spec.Expect.FindCheck(TEXT("fell")) && Spec.Expect.FindCheck(TEXT("fell"))->Equals.Get(false));
 	TestEqual(TEXT("fall time expectation"), Spec.Expect.MinFallTimeS.Get(0.0), 4.0);
 	TestEqual(TEXT("tuning changes expectation"), Spec.Expect.TuningChanges.Get(0.0), 2.0);
-	TestEqual(TEXT("lower bound on settled angular speed"), Spec.Expect.MinSettledAngularSpeedRadS.Get(0.0), 0.3);
+	TestEqual(TEXT("lower bound on settled angular speed"), BoundOf(Spec, TEXT("min_settled_angular_speed_rads")), 0.3);
 	return true;
 }
 
@@ -153,15 +165,15 @@ bool FScenarioSpecStatesTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("a blow has no duration"), Spec.Events[0].DurationS, 0.0);
 		TestEqual(TEXT("a push has one"), Spec.Events[1].DurationS, 0.1);
 	}
-	TestEqual(TEXT("end state"), Spec.Expect.EndState.Get(FString()), FString(TEXT("lying")));
-	TestEqual(TEXT("state sequence"), Spec.Expect.StateSequence.Get(FString()), FString(TEXT("standing>flinch>falling>lying")));
-	TestEqual(TEXT("limit violation"), Spec.Expect.MaxJointLimitViolationDeg.Get(0.0), 5.0);
+	TestEqual(TEXT("end state"), TextOf(Spec, TEXT("end_state")), FString(TEXT("lying")));
+	TestEqual(TEXT("state sequence"), TextOf(Spec, TEXT("state_sequence")), FString(TEXT("standing>flinch>falling>lying")));
+	TestEqual(TEXT("limit violation"), BoundOf(Spec, TEXT("max_joint_limit_violation_deg")), 5.0);
 	TestEqual(TEXT("margin of the centre of mass"), Spec.Expect.MinComMarginCm.Get(0.0), 2.0);
 	TestEqual(TEXT("margin of the capture point"), Spec.Expect.MinCaptureMarginCm.Get(0.0), 1.0);
-	TestEqual(TEXT("energy gain"), Spec.Expect.MaxEnergyGainJ.Get(0.0), 20.0);
+	TestEqual(TEXT("energy gain"), BoundOf(Spec, TEXT("max_energy_gain_j")), 20.0);
 	TestEqual(TEXT("rest after the fall"), Spec.Expect.MaxRestAfterFallS.Get(0.0), 3.0);
-	TestEqual(TEXT("penetration into the world"), Spec.Expect.MaxBodyPenetrationCm.Get(0.0), 2.0);
-	TestEqual(TEXT("penetration into itself"), Spec.Expect.MaxSelfPenetrationCm.Get(0.0), 1.5);
+	TestEqual(TEXT("penetration into the world"), BoundOf(Spec, TEXT("max_body_penetration_cm")), 2.0);
+	TestEqual(TEXT("penetration into itself"), BoundOf(Spec, TEXT("max_self_penetration_cm")), 1.5);
 	return true;
 }
 
@@ -259,12 +271,12 @@ bool FScenarioSpecEffectorTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("a path of one key is a place to stay"), Spec.Events[0].Path.Num(), 1);
 	}
 	TestTrue(TEXT("the spec knows it has effectors"), Spec.HasEvent(TEXT("effector")));
-	TestEqual(TEXT("least impulse"), Spec.Expect.MinEffectorImpulseNs.Get(0.0), 5.0);
-	TestEqual(TEXT("most impulse"), Spec.Expect.MaxEffectorImpulseNs.Get(0.0), 60.0);
-	TestEqual(TEXT("peak force"), Spec.Expect.MaxEffectorForceN.Get(0.0), 900.0);
+	TestEqual(TEXT("least impulse"), BoundOf(Spec, TEXT("min_effector_impulse_ns")), 5.0);
+	TestEqual(TEXT("most impulse"), BoundOf(Spec, TEXT("max_effector_impulse_ns")), 60.0);
+	TestEqual(TEXT("peak force"), BoundOf(Spec, TEXT("max_effector_force_n")), 900.0);
 	TestEqual(TEXT("least final force"), Spec.Expect.MinEffectorFinalForceN.Get(0.0), 290.0);
 	TestEqual(TEXT("most final force"), Spec.Expect.MaxEffectorFinalForceN.Get(0.0), 310.0);
-	TestEqual(TEXT("deepest penetration"), Spec.Expect.MaxEffectorPenetrationCm.Get(0.0), 1.0);
+	TestEqual(TEXT("deepest penetration"), BoundOf(Spec, TEXT("max_effector_penetration_cm")), 1.0);
 	TestEqual(TEXT("slowest impact"), Spec.Expect.MinEffectorImpactSpeedMps.Get(0.0), 8.0);
 	TestEqual(TEXT("least displacement of what was struck"), Spec.Expect.MinStruckDisplacementCm.Get(0.0), 3.0);
 	TestEqual(TEXT("a path measured once from no body"), Spec.Events[1].FollowBoneS, 0.0);

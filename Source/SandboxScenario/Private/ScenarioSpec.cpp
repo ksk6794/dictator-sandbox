@@ -959,63 +959,34 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 	if (Json->TryGetObjectField(TEXT("expect"), Expect))
 	{
 		const TPair<const TCHAR*, TOptional<double>*> Fields[] = {
-			{ TEXT("rest_within_s"), &OutSpec.Expect.RestWithinS },
-			{ TEXT("max_joint_stretch_cm"), &OutSpec.Expect.MaxJointStretchCm },
-			{ TEXT("max_pelvis_drift_cm"), &OutSpec.Expect.MaxPelvisDriftCm },
-			{ TEXT("min_pelvis_drift_cm"), &OutSpec.Expect.MinPelvisDriftCm },
-			{ TEXT("min_held_pelvis_travel_cm"), &OutSpec.Expect.MinHeldPelvisTravelCm },
-			{ TEXT("min_head_height_cm"), &OutSpec.Expect.MinHeadHeightCm },
-			{ TEXT("max_settled_speed_mps"), &OutSpec.Expect.MaxSettledSpeedMps },
-			{ TEXT("max_settled_angular_speed_rads"), &OutSpec.Expect.MaxSettledAngularSpeedRadS },
-			{ TEXT("min_settled_angular_speed_rads"), &OutSpec.Expect.MinSettledAngularSpeedRadS },
-			{ TEXT("min_settled_head_travel_cm"), &OutSpec.Expect.MinSettledHeadTravelCm },
-			{ TEXT("max_joint_speed_rads"), &OutSpec.Expect.MaxJointSpeedRadS },
 			{ TEXT("max_physics_step_mean_ms"), &OutSpec.Expect.MaxPhysicsStepMeanMs },
 			{ TEXT("min_fall_time_s"), &OutSpec.Expect.MinFallTimeS },
-			{ TEXT("max_joint_limit_violation_deg"), &OutSpec.Expect.MaxJointLimitViolationDeg },
 			{ TEXT("tuning_changes"), &OutSpec.Expect.TuningChanges },
-			{ TEXT("min_effector_impulse_ns"), &OutSpec.Expect.MinEffectorImpulseNs },
-			{ TEXT("max_effector_impulse_ns"), &OutSpec.Expect.MaxEffectorImpulseNs },
-			{ TEXT("max_effector_force_n"), &OutSpec.Expect.MaxEffectorForceN },
 			{ TEXT("min_effector_final_force_n"), &OutSpec.Expect.MinEffectorFinalForceN },
 			{ TEXT("max_effector_final_force_n"), &OutSpec.Expect.MaxEffectorFinalForceN },
-			{ TEXT("max_effector_penetration_cm"), &OutSpec.Expect.MaxEffectorPenetrationCm },
 			{ TEXT("min_effector_impact_speed_mps"), &OutSpec.Expect.MinEffectorImpactSpeedMps },
 			{ TEXT("min_struck_displacement_cm"), &OutSpec.Expect.MinStruckDisplacementCm },
-			{ TEXT("min_felt_impulse_ns"), &OutSpec.Expect.MinFeltImpulseNs },
 			{ TEXT("min_prop_travel_cm"), &OutSpec.Expect.MinPropTravelCm },
 			{ TEXT("max_prop_travel_cm"), &OutSpec.Expect.MaxPropTravelCm },
 			{ TEXT("max_prop_speed_mps"), &OutSpec.Expect.MaxPropSpeedMps },
 			{ TEXT("min_com_margin_cm"), &OutSpec.Expect.MinComMarginCm },
 			{ TEXT("min_capture_margin_cm"), &OutSpec.Expect.MinCaptureMarginCm },
-			{ TEXT("max_energy_gain_j"), &OutSpec.Expect.MaxEnergyGainJ },
 			{ TEXT("max_rest_after_fall_s"), &OutSpec.Expect.MaxRestAfterFallS },
-			{ TEXT("max_body_penetration_cm"), &OutSpec.Expect.MaxBodyPenetrationCm },
-			{ TEXT("max_self_penetration_cm"), &OutSpec.Expect.MaxSelfPenetrationCm },
 			{ TEXT("max_pose_error_mean_deg"), &OutSpec.Expect.MaxPoseErrorMeanDeg },
 			{ TEXT("min_pose_offset_deg"), &OutSpec.Expect.MinPoseOffsetDeg },
 			{ TEXT("max_foot_target_error_cm"), &OutSpec.Expect.MaxFootTargetErrorCm },
 			{ TEXT("max_assist_force_share_mean"), &OutSpec.Expect.MaxAssistForceShareMean },
-			{ TEXT("max_steps"), &OutSpec.Expect.MaxSteps },
-			{ TEXT("min_steps"), &OutSpec.Expect.MinSteps },
 			{ TEXT("max_landing_error_cm"), &OutSpec.Expect.MaxLandingErrorCm },
 			{ TEXT("max_recovery_steps"), &OutSpec.Expect.MaxRecoverySteps },
-			{ TEXT("max_stance_error_cm"), &OutSpec.Expect.MaxStanceErrorCm },
 			{ TEXT("min_recovery_steps"), &OutSpec.Expect.MinRecoverySteps },
 			{ TEXT("min_follow_steps"), &OutSpec.Expect.MinFollowSteps },
-			{ TEXT("min_feet_travel_cm"), &OutSpec.Expect.MinFeetTravelCm },
-			{ TEXT("max_feet_travel_cm"), &OutSpec.Expect.MaxFeetTravelCm },
-			{ TEXT("max_feet_apart_error_cm"), &OutSpec.Expect.MaxFeetApartErrorCm },
 			{ TEXT("max_feet_fore_aft_cm"), &OutSpec.Expect.MaxFeetForeAftCm },
 			{ TEXT("max_support_knee_deg"), &OutSpec.Expect.MaxSupportKneeDeg },
 			{ TEXT("max_flinches"), &OutSpec.Expect.MaxFlinches },
-			{ TEXT("double_overs"), &OutSpec.Expect.DoubleOvers },
-			{ TEXT("knockdowns"), &OutSpec.Expect.Knockdowns },
 			{ TEXT("min_get_ups"), &OutSpec.Expect.MinGetUps },
 			{ TEXT("max_get_ups"), &OutSpec.Expect.MaxGetUps },
 			{ TEXT("max_get_up_attempts"), &OutSpec.Expect.MaxGetUpAttempts },
 			{ TEXT("min_get_up_attempts"), &OutSpec.Expect.MinGetUpAttempts },
-			{ TEXT("hit_events"), &OutSpec.Expect.HitEvents },
 			{ TEXT("grab_events"), &OutSpec.Expect.GrabEvents },
 			{ TEXT("effector_shape_changes"), &OutSpec.Expect.EffectorShapeChanges },
 			{ TEXT("effector_grips_on_body"), &OutSpec.Expect.EffectorGripsOnBody },
@@ -1029,9 +1000,56 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 			{ TEXT("face_asks_taken"), &OutSpec.Expect.FaceAsksTaken },
 			{ TEXT("face_asks_refused"), &OutSpec.Expect.FaceAsksRefused },
 			{ TEXT("max_grab_force_n"), &OutSpec.Expect.MaxGrabForceN },
-			{ TEXT("min_pelvis_anchor_shift_cm"), &OutSpec.Expect.MinPelvisAnchorShiftCm },
-			{ TEXT("min_lean_cm"), &OutSpec.Expect.MinLeanCm } };
+			{ TEXT("min_pelvis_anchor_shift_cm"), &OutSpec.Expect.MinPelvisAnchorShiftCm } };
 
+		// AQ-5: the old keys that are bounds on one figure of the result, read as measures of its path (the check keeps the key's name).
+		struct FAlias
+		{
+			const TCHAR* Key;
+			const TCHAR* Path;
+			/** 0 a least value, 1 a most, 2 the value itself. */
+			int32 Bound;
+		};
+		static const FAlias Aliases[] = {
+			{ TEXT("rest_within_s"), TEXT("metrics.time_to_rest_s"), 1 },
+			{ TEXT("max_joint_stretch_cm"), TEXT("metrics.max_joint_stretch_cm"), 1 },
+			{ TEXT("max_pelvis_drift_cm"), TEXT("metrics.max_pelvis_drift_cm"), 1 },
+			{ TEXT("min_pelvis_drift_cm"), TEXT("metrics.max_pelvis_drift_cm"), 0 },
+			{ TEXT("min_held_pelvis_travel_cm"), TEXT("metrics.max_held_pelvis_travel_cm"), 0 },
+			{ TEXT("min_head_height_cm"), TEXT("metrics.min_head_height_cm"), 0 },
+			{ TEXT("max_settled_speed_mps"), TEXT("metrics.max_settled_speed_mps"), 1 },
+			{ TEXT("max_settled_angular_speed_rads"), TEXT("metrics.max_settled_angular_speed_rads"), 1 },
+			{ TEXT("min_settled_angular_speed_rads"), TEXT("metrics.max_settled_angular_speed_rads"), 0 },
+			{ TEXT("min_settled_head_travel_cm"), TEXT("metrics.settled_head_travel_cm"), 0 },
+			{ TEXT("max_joint_speed_rads"), TEXT("metrics.max_joint_speed_rads"), 1 },
+			{ TEXT("max_joint_limit_violation_deg"), TEXT("metrics.max_joint_limit_violation_deg"), 1 },
+			{ TEXT("max_effector_penetration_cm"), TEXT("effectors.max_penetration_cm"), 1 },
+			{ TEXT("min_effector_impulse_ns"), TEXT("effectors.contact_impulse_ns"), 0 },
+			{ TEXT("max_effector_impulse_ns"), TEXT("effectors.contact_impulse_ns"), 1 },
+			{ TEXT("max_effector_force_n"), TEXT("effectors.max_contact_force_n"), 1 },
+			{ TEXT("min_felt_impulse_ns"), TEXT("control.contact_impulse_ns"), 0 },
+			{ TEXT("max_energy_gain_j"), TEXT("energy.max_gain_j"), 1 },
+			{ TEXT("max_body_penetration_cm"), TEXT("penetration.max_world_cm"), 1 },
+			{ TEXT("max_self_penetration_cm"), TEXT("penetration.max_self_cm"), 1 },
+			{ TEXT("max_stance_error_cm"), TEXT("control.stance_error_cm"), 1 },
+			{ TEXT("max_steps"), TEXT("control.step_count"), 1 },
+			{ TEXT("min_steps"), TEXT("control.step_count"), 0 },
+			{ TEXT("min_lean_cm"), TEXT("control.balance.lean_max_cm"), 0 },
+			{ TEXT("min_feet_travel_cm"), TEXT("control.stance.feet_travel_cm"), 0 },
+			{ TEXT("max_feet_travel_cm"), TEXT("control.stance.feet_travel_cm"), 1 },
+			{ TEXT("max_feet_apart_error_cm"), TEXT("control.stance.feet_apart_error_cm"), 1 },
+			{ TEXT("double_overs"), TEXT("control.double_overs"), 2 },
+			{ TEXT("knockdowns"), TEXT("control.knockdowns"), 2 },
+			{ TEXT("hit_events"), TEXT("control.hit_events"), 2 },
+		};
+		const auto AddAlias = [&OutSpec](const FString& Key, const TCHAR* Path) -> FScenarioExpect::FMeasure&
+		{
+			FScenarioExpect::FMeasure& Measure = OutSpec.Expect.Measures.AddDefaulted_GetRef();
+			Measure.Path = Path;
+			Measure.CheckName = Key;
+			Measure.bScalarLimit = true;
+			return Measure;
+		};
 		// Every key must be a known expectation with a numeric value: a misspelt one would otherwise
 		// never be checked and the scenario would pass for the wrong reason.
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Expect)->Values)
@@ -1044,7 +1062,7 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 					OutError = TEXT("'expect.fell' must be true or false");
 					return false;
 				}
-				OutSpec.Expect.Fell = Entry.Value->AsBool();
+				AddAlias(Entry.Key, TEXT("metrics.fell")).Equals = Entry.Value->AsBool();
 				continue;
 			}
 
@@ -1129,12 +1147,30 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 						Entry.Key == TEXT("end_state") ? TEXT("one") : TEXT("a '>'-separated list"));
 					return false;
 				}
-				(Entry.Key == TEXT("end_state") ? OutSpec.Expect.EndState : OutSpec.Expect.StateSequence) = Text;
+				AddAlias(Entry.Key, Entry.Key == TEXT("end_state") ? TEXT("control.end_state") : TEXT("control.state_sequence")).EqualsText = Text;
 				continue;
 			}
 
 			double Value = 0.0;
 			bool bKnown = false;
+			for (const FAlias& Alias : Aliases)
+			{
+				if (Entry.Key == Alias.Key)
+				{
+					bKnown = true;
+					if (!Entry.Value.IsValid() || Entry.Value->Type != EJson::Number || !Entry.Value->TryGetNumber(Value))
+					{
+						OutError = FString::Printf(TEXT("'expect.%s' must be a number"), *Entry.Key);
+						return false;
+					}
+					FScenarioExpect::FMeasure& Measure = AddAlias(Alias.Key, Alias.Path);
+					(Alias.Bound == 1 ? Measure.Max : Measure.Min) = Value;
+					if (Alias.Bound == 2)
+					{
+						Measure.Max = Value;
+					}
+				}
+			}
 			for (const TPair<const TCHAR*, TOptional<double>*>& Field : Fields)
 			{
 				if (Entry.Key == Field.Key)
