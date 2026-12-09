@@ -41,8 +41,11 @@ private; no hash moved; its 30% not reached (26.6 s to 26.9 s: four compiles at 
 built** (9 December): seven steps, no hash moved in any tool; left, the face's two items, in a file the other session has open
 ([`docs/testing.md`, "AQ-7"](testing.md#aq-7-the-small-things-9-december-2026)). **AQ-8 is built** (9 December): the floor's
 pressure added by the physics thread into a buffer of its own, every metric the same to the bit
-([`docs/testing.md`, "AQ-8"](testing.md#aq-8-the-physics-threads-measurements-apart-9-december-2026)). **Stage A is done;** next,
-stage B from AQ-9. The order of work stays
+([`docs/testing.md`, "AQ-8"](testing.md#aq-8-the-physics-threads-measurements-apart-9-december-2026)). **Stage A is done.** Stage B
+(decision 545): **AQ-9 is built** (9 December): what the tick reads of the bodies and its senses sampled once into a frame, no hash
+moved ([`docs/testing.md`, "AQ-9"](testing.md#aq-9-what-the-body-senses-once-a-tick-9-december-2026)); **AQ-10 is built** (9
+December): the states as a table with its conditions as pure functions and `EnterState` as steps that hear the transition, no
+hash moved, three unit tests ([`docs/testing.md`, "AQ-10"](testing.md#aq-10-the-states-as-a-table-9-december-2026)); next, AQ-11. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 

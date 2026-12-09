@@ -20747,3 +20747,35 @@ the mesh, its bodies or the runner is read on the physics thread any more; the s
 
 Checks: the suite against `aq4` 444 of 444 with the same hashes; `metrics_diff.py` SAME, exact, every key of every scenario, the
 pressure's (`metrics.sway`, 2 127 keys of sway and of the floor's share in the runs) among them; 91 unit tests.
+
+## AQ-9: what the body senses, once a tick (9 December 2026)
+
+Built: `FSandboxBodySenseFrame` (`SandboxBodySense.h`), what the controller's tick reads of the world, sampled once as the tick
+begins: every body's transform, centre of mass, velocities, mass and mass frame (`FSandboxSensedBody`, read by the engine's own
+names, so a read changed only its type), and the tick's balance, holds, things seen and fall's sense, which were members of the
+controller before. `SenseBody(Bone)` gives the frame's body while the tick runs and outside it (a contact's callback, a reader
+between frames) samples that body as it is then; `SensedBodies()` the same for every body. Three steps: the bodies' reads (169
+plain, 41 in a choice, the rest by hand), the senses into the frame, the last reads (the feet's pairs and five loops over the
+mesh's bodies). Left on `FBodyInstance`, as no read: the bodies' setup at `Start`, the impulse from outside, the particle handles
+contacts are told apart by, the shape queries (through the frame's pointer to the engine's body) and the first character's mesh.
+Nothing in the tick writes a body's state.
+
+Checks, each step: the suite against `aq4` 444 of 444 with the same hashes; `metrics_diff.py` SAME; the sessions at seed 1
+(two replays, the pull walk, the push and the grab) every line the same, three takes 3 of 3; 92 unit tests (one new: a frame
+filled by hand, as a behaviour's test will).
+
+## AQ-10: the states as a table (9 December 2026)
+
+Built: `FSandboxBodyStateMachine` (`SandboxBodyStates.h`): the state, when it was entered, the log of every change, and the table
+of the transitions, read off the controller's 24 changes of state and the 444 runs of the suite (Standing to Standing, when a
+clip's lead ends, Flinch, Stagger and Falling; Flinch to Standing, Stagger and Falling; Stagger to Standing and Falling; Falling
+to Lying; Lying to GetUp; GetUp to Standing, Lying and Falling). A change the table lacks is made all the same and logged as a
+warning; no run logs one. The conditions `UpdateState` decided in place are the machine's pure functions on what the tick
+measured: the capture point's decision, the posture, a flinch's end, a stagger's recovery, a fall's end. `EnterState`'s 235
+lines are the machine's change between `LeaveState` and nine steps that hear the transition, `FSandboxStateTransition`, in the
+order they ran in (the stir, the command done, the counts, the log and the event, the fall begun, the state's tuning, the fall's
+feet, the marks a state ends, the assist taken up again); AQ-11's behaviours take these steps as their own.
+
+Checks: the suite against `aq4` 444 of 444 with the same hashes; `metrics_diff.py` SAME; the sessions at seed 1 every line the
+same, three takes 3 of 3; 95 unit tests (three new: every pair of the six states against the table, the machine's change and its
+log, every condition on made-up values); a full build after the commit.
