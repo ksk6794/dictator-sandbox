@@ -200,56 +200,8 @@ private:
 	TSharedPtr<FSandboxScriptedTargetSource> ViewerSource;
 	bool TellViewer(double SimTimeS, FSandboxSeen& OutViewer);
 	FString ViewerFrom;
-	/** Per effector, in the rig's order: the frame of its first contact, -1 while it has touched nothing. */
-	TArray<int32> EffectorFirstContactFrame;
-	/**
-	 * C28 (R4; docs/natural-body.md): per effector, its first grab of the character, and when the held body first went 10 cm and the
-	 * chest 5 cm along the way the hand's target has gone since the grab began. The arm that gives leads the trunk. Measuring only.
-	 */
-	struct FGrabLead
-	{
-		bool bActive = false;
-		bool bDone = false;
-		FName Bone;
-		FVector BoneStart = FVector::ZeroVector;
-		FVector ChestStart = FVector::ZeroVector;
-		FVector TargetStart = FVector::ZeroVector;
-		double StartS = 0.0;
-		double BoneMovedS = -1.0;
-		double ChestMovedS = -1.0;
-	};
-	TArray<FGrabLead> EffectorGrabLeads;
-	void TrackGrabLead(int32 Index, const USandboxEffectorComponent& Effector);
 	FDelegateHandle GameModeInitializedHandle;
 
-	/**
-	 * What the runner measures about one effector from outside, by asking the scene where things are after
-	 * every frame. None of it comes from the solver's contacts, so it also sees what the solver missed.
-	 */
-	struct FEffectorTrack
-	{
-		/** Where the effector's centre was after the frame before, and how often it had been snapped by then. */
-		FVector LastCenter = FVector::ZeroVector;
-		bool bHaveLast = false;
-		int32 LastSnaps = 0;
-		int32 LastShapeChanges = 0;
-		/** Deepest the sphere was found inside a body of the character or the static world, cm, and what that was. */
-		double MaxPenetrationCm = 0.0;
-		FName DeepestInto;
-		/** Frames in which the centre itself crossed a surface or lay inside a shape. */
-		int32 TunnelFrames = 0;
-		/** The body of the character it touched first, where that body was just before, and how far it has moved since. */
-		bool bFirstContactSeen = false;
-		FName StruckBone;
-		FVector StruckStart = FVector::ZeroVector;
-		double StruckDisplacementCm = 0.0;
-	};
-	TArray<FEffectorTrack> EffectorTracks;
-	void TrackEffector(int32 Index, const USandboxEffectorComponent& Effector, const FVector& Center, const TArray<FSandboxBodySample>& Bodies);
-	int32 FirstTunnelFrame = -1;
-	FName FirstTunnelled;
-	/** The body samples of the frame before: where a struck body was before it was struck. */
-	TArray<FSandboxBodySample> PreviousBodies;
 
 	/** Extra screenshots at moments of the run (-ShotAt=): the frame after which each is taken, and its file. */
 	TArray<TPair<int32, FString>> MomentShots;

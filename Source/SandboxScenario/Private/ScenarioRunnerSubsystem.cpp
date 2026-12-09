@@ -574,9 +574,7 @@ bool UScenarioRunnerSubsystem::SpawnEffectors(UWorld& World, FString& OutError)
 		{
 			return false;
 		}
-		EffectorFirstContactFrame.Add(-1);
-		EffectorGrabLeads.AddDefaulted();
-		EffectorTracks.AddDefaulted();
+		Trackers->Hands.Add();
 	}
 	if (Recorded)
 	{
@@ -1068,14 +1066,10 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 				bLeftBounds = true;
 			}
 			BodyHash = HashTransform(Transform, BodyHash);
-			if (EffectorFirstContactFrame[Index] < 0 && Effectors[Index]->GetStats().ContactFrames > 0)
-			{
-				EffectorFirstContactFrame[Index] = FrameIndex;
-			}
-			TrackEffector(Index, *Effectors[Index], Transform.GetLocation(), Bodies);
-			TrackGrabLead(Index, *Effectors[Index]);
+			// What the runner measures of the hand from outside (read only; AQ-5's tracker).
+			Trackers->Hands.OnHand(Index, *Effectors[Index], Frame, EffectorRig.Get(), Ragdoll.Get());
 		}
-		PreviousBodies = Bodies;
+		Trackers->Hands.EndFrame(Bodies);
 	}
 	FScenarioStage::TellBodyOfHolds(EffectorRig, Ragdoll);
 	// R10, step 1: the viewer is told whether or not the body perceives (only what a behaviour's switch asks reads it); the hands too
@@ -1616,191 +1610,6 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		}
 
 		Checkpoints.Add(MakeCheckpoint(SimTimeS, FrameIndex, Bodies, Bones));
-	}
-}
-
-void UScenarioRunnerSubsystem::TrackGrabLead(int32 Index, const USandboxEffectorComponent& Effector)
-{
-	// C28 (docs/natural-body.md, its arm_lead_s): along the way the hand's target went since the grab began, when the held body first went
-	// 10 cm and the chest 5 cm. Read only: positions of bodies, no query of the world.
-	constexpr double HeldLeadCm = 10.0;
-	constexpr double ChestLeadCm = 5.0;
-	constexpr double WayFromCm = 2.0;
-	if (!EffectorGrabLeads.IsValidIndex(Index) || !Ragdoll)
-	{
-		return;
-	}
-	FGrabLead& Lead = EffectorGrabLeads[Index];
-	USkeletalMeshComponent* Mesh = Ragdoll->GetBodyMesh();
-	const bool bHolds = Mesh && Effector.IsGrabbing() && Effector.GetGrabbedComponent() == Mesh;
-	if (Lead.bDone || (!bHolds && !Lead.bActive))
-	{
-		return;
-	}
-	if (!bHolds)
-	{
-		Lead.bActive = false;
-		Lead.bDone = true;
-		return;
-	}
-	const FBodyInstance* Held = Mesh->GetBodyInstance(Effector.GetGrabbedBone());
-	const FBodyInstance* Chest = Mesh->GetBodyInstance(TEXT("spine_04"));
-	if (!Held || !Chest || !Held->IsValidBodyInstance() || !Chest->IsValidBodyInstance())
-	{
-		return;
-	}
-	const double NowS = FrameIndex * FixedDt;
-	if (!Lead.bActive)
-	{
-		Lead.bActive = true;
-		Lead.Bone = Effector.GetGrabbedBone();
-		Lead.BoneStart = Held->GetCOMPosition();
-		Lead.ChestStart = Chest->GetCOMPosition();
-		Lead.TargetStart = Effector.GetTarget().Location;
-		Lead.StartS = NowS;
-		return;
-	}
-	const FVector Way = Effector.GetTarget().Location - Lead.TargetStart;
-	if (Way.Size() < WayFromCm)
-	{
-		return;
-	}
-	const FVector Along = Way.GetSafeNormal();
-	if (Lead.BoneMovedS < 0.0 && FVector::DotProduct(Held->GetCOMPosition() - Lead.BoneStart, Along) >= HeldLeadCm)
-	{
-		Lead.BoneMovedS = NowS - Lead.StartS;
-	}
-	if (Lead.ChestMovedS < 0.0 && FVector::DotProduct(Chest->GetCOMPosition() - Lead.ChestStart, Along) >= ChestLeadCm)
-	{
-		Lead.ChestMovedS = NowS - Lead.StartS;
-	}
-}
-
-void UScenarioRunnerSubsystem::TrackEffector(int32 Index, const USandboxEffectorComponent& Effector, const FVector& Center, const TArray<FSandboxBodySample>& Bodies)
-{
-	// Measured from outside, with scene queries on the state after this frame's step. Queries change
-	// nothing, and they do not depend on the solver's contacts: a hand the solver let through is seen here.
-	FEffectorTrack& Track = EffectorTracks[Index];
-	const FSandboxEffectorStats& Stats = Effector.GetStats();
-	// A hand that holds something collides with no body, by design: what it lies in then it has not gone through.
-	const USkeletalMeshComponent* Mesh = Ragdoll && !Effector.IsPassingBodies() ? Ragdoll->GetBodyMesh() : nullptr;
-	const UWorld& World = GetWorldRef();
-	// The hand's own shape: the ball, or the open hand's plate where it is and as it is turned.
-	FCollisionShape Sphere;
-	FVector ShapeCenter;
-	FQuat ShapeRotation;
-	double RadiusCm = 0.0;
-	Effector.GetProbe(Sphere, ShapeCenter, ShapeRotation, RadiusCm);
-
-	// Penetration: how far the sphere would have to move to be clear of each thing it overlaps.
-	double DepthCm = 0.0;
-	// The way out of the deepest of them: the shape's middle is as far from its own surface that way as the
-	// shape reaches that way from its middle.
-	FVector DeepestWay = FVector::ZeroVector;
-	FName Into;
-	if (Mesh)
-	{
-		for (const FBodyInstance* Body : Mesh->Bodies)
-		{
-			FMTDResult Separation;
-			if (Body && Body->IsValidBodyInstance() && SandboxShapes::OverlapTest(*Body, ShapeCenter, ShapeRotation, Sphere, &Separation) && Separation.Distance > DepthCm)
-			{
-				DepthCm = Separation.Distance;
-				DeepestWay = Separation.Direction;
-				Into = Mesh->GetBoneName(Body->InstanceBoneIndex);
-			}
-		}
-	}
-	FCollisionObjectQueryParams Objects;
-	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
-	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
-	if (!Effector.IsPassingBodies())
-	{
-		Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
-	}
-	FCollisionQueryParams NotTheHands(SCENE_QUERY_STAT(SandboxEffectorProbe), /*bTraceComplex*/ false);
-	NotTheHands.AddIgnoredActor(EffectorRig);
-	FCollisionQueryParams TheWorld = NotTheHands;
-	if (Ragdoll)
-	{
-		// The character's bodies were asked one by one above.
-		TheWorld.AddIgnoredActor(Ragdoll);
-	}
-	TArray<FOverlapResult> Overlaps;
-	World.OverlapMultiByObjectType(Overlaps, ShapeCenter, ShapeRotation, Objects, Sphere, TheWorld);
-	for (const FOverlapResult& Overlap : Overlaps)
-	{
-		UPrimitiveComponent* Component = Overlap.GetComponent();
-		FMTDResult Separation;
-		if (Component && Component->ComputePenetration(Separation, Sphere, ShapeCenter, ShapeRotation) && Separation.Distance > DepthCm)
-		{
-			DepthCm = Separation.Distance;
-			DeepestWay = Separation.Direction;
-			Into = Component->GetOwner() ? Component->GetOwner()->GetFName() : Component->GetFName();
-		}
-	}
-	if (DepthCm > Track.MaxPenetrationCm)
-	{
-		Track.MaxPenetrationCm = DepthCm;
-		Track.DeepestInto = Into;
-	}
-
-	// How far the shape reaches from its middle the way the deepest overlap would be left: a ball its radius
-	// every way, the open hand's plate half its thickness flat on and half its length or width edge on. (Held
-	// to half its thickness whatever way it lay, a plate that was 2 cm deep in a foot, not by its flat side,
-	// was taken for a hand that had gone through.)
-	double ReachCm = RadiusCm;
-	if (Sphere.IsBox() && !DeepestWay.IsNearlyZero())
-	{
-		const FVector Local = ShapeRotation.UnrotateVector(DeepestWay.GetSafeNormal());
-		const FVector Half = Sphere.GetBox();
-		ReachCm = FMath::Abs(Local.X) * Half.X + FMath::Abs(Local.Y) * Half.Y + FMath::Abs(Local.Z) * Half.Z;
-	}
-
-	// Tunnelling: the centre of a sphere cannot get closer to a surface than its radius (nor the middle of the
-	// open hand's plate than the plate reaches that way). If the straight line from where the centre was a frame ago
-	// to where it is now crosses a surface, or the centre lies inside a shape, the hand went through
-	// something. A snap is not motion and is left out; it fails the run on its own. Nor is the frame in
-	// which the hand changes from the ball to the plate or back: the two have their middles in other places.
-	const bool bMoved = Track.bHaveLast && Stats.Snaps == Track.LastSnaps && Stats.ShapeChanges == Track.LastShapeChanges;
-	// A line that begins inside a shape leaves it and has not gone through it: the open hand that has just let go of a thing it
-	// held round (the bat's handle through the middle of its plate) comes out of it; whether a hand is inside something is the
-	// depth's to say, above (the throws of the owner's list of 8 December 2026).
-	FHitResult Crossed;
-	const bool bCrossed = bMoved && World.LineTraceSingleByObjectType(Crossed, Track.LastCenter, ShapeCenter, Objects, NotTheHands) &&
-		!Crossed.bStartPenetrating;
-	if (bCrossed || DepthCm >= ReachCm)
-	{
-		++Track.TunnelFrames;
-		if (FirstTunnelFrame < 0)
-		{
-			FirstTunnelFrame = FrameIndex;
-			FirstTunnelled = !bCrossed ? Into : !Crossed.BoneName.IsNone() ? Crossed.BoneName : Crossed.GetActor() ? Crossed.GetActor()->GetFName() : NAME_None;
-		}
-	}
-	Track.LastCenter = ShapeCenter;
-	Track.LastSnaps = Stats.Snaps;
-	Track.LastShapeChanges = Stats.ShapeChanges;
-	Track.bHaveLast = true;
-
-	// The struck body: the body of the character the effector touched first, and how far it moves from
-	// where it was just before (the sample of the frame before the one that brought the contact).
-	if (!Track.bFirstContactSeen && Stats.ContactFrames > 0)
-	{
-		Track.bFirstContactSeen = true;
-		const FSandboxBodySample* Before = PreviousBodies.FindByPredicate([&Stats](const FSandboxBodySample& Body) { return Body.Bone == Stats.FirstTouched; });
-		if (Before)
-		{
-			Track.StruckBone = Stats.FirstTouched;
-			Track.StruckStart = Before->CenterOfMass;
-		}
-	}
-	if (!Track.StruckBone.IsNone())
-	{
-		if (const FSandboxBodySample* Now = Bodies.FindByPredicate([&Track](const FSandboxBodySample& Body) { return Body.Bone == Track.StruckBone; }))
-		{
-			Track.StruckDisplacementCm = FMath::Max(Track.StruckDisplacementCm, FVector::Dist(Now->CenterOfMass, Track.StruckStart));
-		}
 	}
 }
 
@@ -2634,7 +2443,7 @@ void UScenarioRunnerSubsystem::Finish()
 		const TArray<TObjectPtr<USandboxEffectorComponent>>& Effectors = EffectorRig->GetEffectors();
 		for (int32 Index = 0; Index < Effectors.Num(); ++Index)
 		{
-			const FEffectorTrack& Track = EffectorTracks[Index];
+			const FEffectorTrack& Track = Trackers->Hands.Track(Index);
 			EffectorPenetrationCm = FMath::Max(EffectorPenetrationCm, Track.MaxPenetrationCm);
 			EffectorTunnelFrames += Track.TunnelFrames;
 			if (Effectors[Index]->GetStats().ContactFrames > 0)
@@ -4453,6 +4262,8 @@ void UScenarioRunnerSubsystem::Finish()
 		// Measured by the runner with scene queries after every frame, not taken from the solver's contacts.
 		EffectorsJson->SetNumberField(TEXT("max_penetration_cm"), EffectorPenetrationCm);
 		EffectorsJson->SetNumberField(TEXT("tunnel_frames"), EffectorTunnelFrames);
+		const int32 FirstTunnelFrame = Trackers->Hands.FirstTunnelFrame();
+		const FName FirstTunnelled = Trackers->Hands.FirstTunnelled();
 		EffectorsJson->SetField(TEXT("first_tunnel_frame"), FirstTunnelFrame >= 0 ? Number(FirstTunnelFrame) : Null());
 		EffectorsJson->SetField(TEXT("first_tunnel_t"), FirstTunnelFrame >= 0 ? Number(FirstTunnelFrame * FixedDt) : Null());
 		EffectorsJson->SetStringField(TEXT("first_tunnelled"), FirstTunnelled.IsNone() ? FString() : FirstTunnelled.ToString());
@@ -4494,9 +4305,9 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetField(TEXT("mean_grab_force_n"), Stats.GrabFrames > 0 ? Number(Stats.GrabForceSumN / Stats.GrabFrames) : Null());
 			Entry->SetBoolField(TEXT("grabbing_at_end"), Effector->IsGrabbing());
 			// C28: the first grab of the character, and when the held body went 10 cm and the chest 5 cm the hand's way.
-			if (EffectorGrabLeads.IsValidIndex(Index) && (EffectorGrabLeads[Index].bActive || EffectorGrabLeads[Index].bDone))
+			if (const FGrabLead* Seen = Trackers->Hands.Lead(Index); Seen && (Seen->bActive || Seen->bDone))
 			{
-				const FGrabLead& Lead = EffectorGrabLeads[Index];
+				const FGrabLead& Lead = *Seen;
 				const TSharedRef<FJsonObject> LeadJson = MakeShared<FJsonObject>();
 				LeadJson->SetStringField(TEXT("bone"), Lead.Bone.ToString());
 				LeadJson->SetNumberField(TEXT("start_s"), Lead.StartS);
@@ -4509,7 +4320,7 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetNumberField(TEXT("max_contact_force_n"), Effector->GetMaxContactForceN());
 			Entry->SetNumberField(TEXT("final_contact_force_n"), Effector->GetContactForceN());
 			Entry->SetNumberField(TEXT("contact_frames"), Stats.ContactFrames);
-			const int32 FirstFrame = EffectorFirstContactFrame[Index];
+			const int32 FirstFrame = Trackers->Hands.FirstContactFrame(Index);
 			Entry->SetField(TEXT("first_contact_frame"), FirstFrame >= 0 ? Number(FirstFrame) : Null());
 			Entry->SetField(TEXT("first_contact_t"), FirstFrame >= 0 ? Number(FirstFrame * FixedDt) : Null());
 			const TSharedRef<FJsonObject> Touched = MakeShared<FJsonObject>();
@@ -4524,7 +4335,7 @@ void UScenarioRunnerSubsystem::Finish()
 			Entry->SetNumberField(TEXT("max_demand_n"), Stats.MaxDemandN);
 			Entry->SetNumberField(TEXT("snaps"), Stats.Snaps);
 			// The strike: what was touched first and how fast the hand arrived, then what the runner measured.
-			const FEffectorTrack& Track = EffectorTracks[Index];
+			const FEffectorTrack& Track = Trackers->Hands.Track(Index);
 			Entry->SetStringField(TEXT("first_touched"), Stats.FirstTouched.IsNone() ? FString() : Stats.FirstTouched.ToString());
 			Entry->SetField(TEXT("first_contact_speed_mps"), Stats.ContactFrames > 0 ? Number(Stats.FirstContactSpeedCmS * 0.01) : Null());
 			Entry->SetStringField(TEXT("struck_bone"), Track.StruckBone.IsNone() ? FString() : Track.StruckBone.ToString());

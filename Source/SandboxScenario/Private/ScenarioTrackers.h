@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "SandboxBodyProbe.h"
 
 class AActor;
 class ASandboxEffectorRig;
@@ -8,8 +9,8 @@ class FJsonObject;
 class UPrimitiveComponent;
 class UWorld;
 struct FBodyInstance;
-struct FSandboxBodySample;
 class USandboxBodyController;
+class USandboxEffectorComponent;
 class USkeletalMeshComponent;
 
 /**
@@ -241,10 +242,85 @@ private:
 	TMap<FName, FVector> PropLastBoneVelocity;
 };
 
+/**
+ * C28 (R4; docs/natural-body.md): per effector, its first grab of the character, and when the held body first went 10 cm and the
+ * chest 5 cm along the way the hand's target has gone since the grab began. The arm that gives leads the trunk. Measuring only.
+ */
+struct FGrabLead
+{
+	bool bActive = false;
+	bool bDone = false;
+	FName Bone;
+	FVector BoneStart = FVector::ZeroVector;
+	FVector ChestStart = FVector::ZeroVector;
+	FVector TargetStart = FVector::ZeroVector;
+	double StartS = 0.0;
+	double BoneMovedS = -1.0;
+	double ChestMovedS = -1.0;
+};
+
+/**
+ * What the runner measures about one effector from outside, by asking the scene where things are after
+ * every frame. None of it comes from the solver's contacts, so it also sees what the solver missed.
+ */
+struct FEffectorTrack
+{
+	/** Where the effector's centre was after the frame before, and how often it had been snapped by then. */
+	FVector LastCenter = FVector::ZeroVector;
+	bool bHaveLast = false;
+	int32 LastSnaps = 0;
+	int32 LastShapeChanges = 0;
+	/** Deepest the sphere was found inside a body of the character or the static world, cm, and what that was. */
+	double MaxPenetrationCm = 0.0;
+	FName DeepestInto;
+	/** Frames in which the centre itself crossed a surface or lay inside a shape. */
+	int32 TunnelFrames = 0;
+	/** The body of the character it touched first, where that body was just before, and how far it has moved since. */
+	bool bFirstContactSeen = false;
+	FName StruckBone;
+	FVector StruckStart = FVector::ZeroVector;
+	double StruckDisplacementCm = 0.0;
+};
+
+/** The hands, in the rig's order: what the runner measures of each from outside (`effectors` of the metrics). */
+class FHandTracker
+{
+public:
+	void Add()
+	{
+		FirstContactFrames.Add(-1);
+		GrabLeads.AddDefaulted();
+		Tracks.AddDefaulted();
+	}
+	/** One hand, after the runner hashed it this frame: its first contact, penetration, tunnelling, the struck body and C28's lead. */
+	void OnHand(int32 Index, const USandboxEffectorComponent& Effector, const FScenarioFrame& Frame, const AActor* Rig, const AActor* Character);
+	/** After every hand: the bodies of this frame are the next frame's "before". */
+	void EndFrame(const TArray<FSandboxBodySample>& Bodies);
+	const FEffectorTrack& Track(int32 Index) const { return Tracks[Index]; }
+	const FGrabLead* Lead(int32 Index) const { return GrabLeads.IsValidIndex(Index) ? &GrabLeads[Index] : nullptr; }
+	/** The frame of a hand's first contact, -1 while it has touched nothing. */
+	int32 FirstContactFrame(int32 Index) const { return FirstContactFrames[Index]; }
+	int32 FirstTunnelFrame() const { return FirstTunnelFrameSeen; }
+	FName FirstTunnelled() const { return FirstTunnelledSeen; }
+
+private:
+	void TrackEffector(int32 Index, const USandboxEffectorComponent& Effector, const FScenarioFrame& Frame, const AActor* Rig, const AActor* Character);
+	void TrackGrabLead(int32 Index, const USandboxEffectorComponent& Effector, const FScenarioFrame& Frame);
+
+	TArray<int32> FirstContactFrames;
+	TArray<FGrabLead> GrabLeads;
+	TArray<FEffectorTrack> Tracks;
+	int32 FirstTunnelFrameSeen = -1;
+	FName FirstTunnelledSeen;
+	/** The body samples of the frame before: where a struck body was before it was struck. */
+	TArray<FSandboxBodySample> PreviousBodies;
+};
+
 /** Every tracker of a run, held by the runner. */
 struct FScenarioTrackers
 {
 	FGetUpStartTracker GetUpStarts;
 	FBlowTracker Blows;
 	FPropTracker Props;
+	FHandTracker Hands;
 };
