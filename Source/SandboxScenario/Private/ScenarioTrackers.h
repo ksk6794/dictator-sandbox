@@ -1,8 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "SandboxBodyController.h"
 #include "SandboxBodyProbe.h"
+#include "SandboxBodyViews.h"
 
 class AActor;
 class ASandboxEffectorRig;

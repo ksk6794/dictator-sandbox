@@ -2,10 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "Dom/JsonObject.h"
-#include "SandboxBodyController.h"
 #include "SandboxBodyProbe.h"
+#include "SandboxBodyViews.h"
 
 class FSandboxPosePrior;
+class USandboxBodyController;
 class USkeletalMeshComponent;
 
 /** One frame of a run as the measures of naturalness see it: the state after the frame's physics step. */

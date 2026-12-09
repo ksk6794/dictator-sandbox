@@ -10,6 +10,7 @@
 #include "PhysicsProxy/SingleParticlePhysicsProxy.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/ConstraintInstance.h"
+#include "SandboxBodyController.h"
 #include "SandboxBodyTuning.h"
 #include "SandboxCore.h"
 #include "SandboxMotionStats.h"

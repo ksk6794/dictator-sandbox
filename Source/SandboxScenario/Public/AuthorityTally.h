@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Dom/JsonObject.h"
-#include "SandboxBodyController.h"
+#include "SandboxBodyViews.h"
 
 /**
  * What the world gave the body over a run (control.authority; docs/active-ragdoll.md, section 5 and decision 15): the forces of
