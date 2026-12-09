@@ -42,6 +42,9 @@ namespace
 	constexpr int32 ReportFrames = 900;
 	// Frames rendered after the screenshot request so that it is serviced before the process exits.
 	constexpr int32 PlayScreenshotFrames = 30;
+	// How many of their latest entries the body's growing logs keep in a session (AQ-7): an hour's events and steps are far fewer
+	// than a few times this, and what the session reads of them is the last few frames'. Fixed: nothing is judged by it.
+	constexpr int32 SessionLogEntries = 4096;
 }
 
 bool USandboxPlaySubsystem::ShouldCreateSubsystem(UObject* Outer) const
@@ -147,6 +150,7 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (USandboxBodyController* Seeded = Character->GetController())
 	{
 		Seeded->SetChanceSeed(SessionSeed);
+		Seeded->SetLogLimit(SessionLogEntries);
 	}
 	if (USandboxFaceRigComponent* Face = Character->FindComponentByClass<USandboxFaceRigComponent>())
 	{
@@ -291,6 +295,7 @@ void USandboxPlaySubsystem::ResetCharacter()
 	if (USandboxBodyController* Seeded = Character ? Character->GetController() : nullptr)
 	{
 		Seeded->SetChanceSeed(SessionSeed);
+		Seeded->SetLogLimit(SessionLogEntries);
 	}
 	if (USandboxFaceRigComponent* Face = Character ? Character->FindComponentByClass<USandboxFaceRigComponent>() : nullptr)
 	{

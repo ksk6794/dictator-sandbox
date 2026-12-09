@@ -27,6 +27,16 @@
 
 namespace
 {
+	/** A log at twice its limit cut to its latest Limit entries, before an entry is added (SetLogLimit; 0 keeps all). */
+	template <typename T>
+	void KeepLatest(TArray<T>& Log, int32 Limit)
+	{
+		if (Limit > 0 && Log.Num() >= 2 * Limit)
+		{
+			Log.RemoveAt(0, Log.Num() - Limit, EAllowShrinking::No);
+		}
+	}
+
 	const FName MuscleSet(TEXT("Muscles"));
 	const FName AssistSet(TEXT("Assist"));
 
@@ -6638,6 +6648,7 @@ void USandboxBodyController::UpdateFear()
 	BehaviourView.Fear = Limits.Fear > 0.5 ? FearAtLast * Left : 0.0;
 	if (BehaviourView.Fear > 0.0 && ElapsedS >= FearSeriesNextS - KINDA_SMALL_NUMBER)
 	{
+		KeepLatest(BehaviourView.FearSeries, LogLimit);
 		BehaviourView.FearSeries.Add(FVector2D(ElapsedS, BehaviourView.Fear));
 		FearSeriesNextS = ElapsedS + 0.25;
 	}
@@ -9125,6 +9136,7 @@ double USandboxBodyController::MuscleScale(ESandboxMuscleGroup Group) const
 
 void USandboxBodyController::TellEvent(const FSandboxBodyEvent& Event)
 {
+	KeepLatest(Events, LogLimit);
 	Events.Add(Event);
 	OnBodyEvent.Broadcast(Event);
 }
@@ -10275,6 +10287,7 @@ void USandboxBodyController::StartSwing(const FSandboxStepRecord& Plan, const TA
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
 	const int32 Side = Plan.Side;
 	const int32 Other = 1 - Side;
+	KeepLatest(StepLog, LogLimit);
 	FSandboxStepRecord& Record = StepLog.Add_GetRef(Plan);
 	Record.Number = ++StaggerSteps;
 	Record.StartS = ElapsedS;
@@ -14956,6 +14969,7 @@ void USandboxBodyController::MeasureViewer()
 	BehaviourView.ViewerMinCm = BehaviourView.ViewerMinCm < 0.0 ? ViewerCm : FMath::Min(BehaviourView.ViewerMinCm, ViewerCm);
 	if (ElapsedS >= ViewerSeriesNextS - KINDA_SMALL_NUMBER)
 	{
+		KeepLatest(BehaviourView.ViewerSeries, LogLimit);
 		BehaviourView.ViewerSeries.Add(FVector2D(ElapsedS, ViewerCm));
 		ViewerSeriesNextS = ElapsedS + 0.25;
 	}

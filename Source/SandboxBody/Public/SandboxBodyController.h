@@ -137,6 +137,12 @@ public:
 	 * of its own) as the body starts; 0, the default, draws nothing. The struggle of step 7 draws from it (behaviour.struggle).
 	 */
 	void SetChanceSeed(int32 Seed) { Chance.Reset(Seed); bVaryDrawn = false; }
+	/**
+	 * How many of their latest entries the logs that grow with time keep (the events, the steps, the series of the viewer's
+	 * distance and of fear; AQ-7): 0, every entry, as a scenario run reads them; a session sets a limit, and a log twice as long is
+	 * cut to its latest MaxEntries before its next entry. What the body decides on reads only the latest steps.
+	 */
+	void SetLogLimit(int32 MaxEntries) { LogLimit = FMath::Max(MaxEntries, 0); }
 	const FSandboxChance& GetChance() const { return Chance; }
 	/**
 	 * R10, step 8 in part (behaviour.commands): a command from whoever knows the player (a session, a run). get_up: up at once, the player
@@ -242,7 +248,7 @@ public:
 	 * something is pressing already.
 	 */
 	FOnSandboxBodyEvent OnBodyEvent;
-	/** Every event so far, in order. */
+	/** Every event so far, in order (in a session, the latest of them: SetLogLimit). */
 	const TArray<FSandboxBodyEvent>& GetEvents() const { return Events; }
 	/**
 	 * Which parts of the body are held from outside now. Called once a frame by whoever knows both the body
@@ -380,7 +386,7 @@ public:
 	/** How many times a foot was planted anew, its assist anchor moved to where it landed. */
 	int32 GetReplantCount() const { return ReplantCount; }
 
-	/** Every recovery step so far, the one under way last (LandS below 0 while its foot is in the air). */
+	/** Every recovery step so far, the one under way last (LandS below 0 while its foot is in the air; in a session the latest: SetLogLimit). */
 	const TArray<FSandboxStepRecord>& GetStepLog() const { return StepLog; }
 	/**
 	 * How far the feet stand from their stance: the right foot from where it would be beside the left one, as the
@@ -1411,6 +1417,8 @@ private:
 	bool bEventHitTold = false;
 	bool bEventRiseOver = false;
 	TArray<FSandboxBodyEvent> Events;
+	/** SetLogLimit's; 0 keeps every entry. */
+	int32 LogLimit = 0;
 	TArray<FSandboxBodyHold> Holds;
 	void TellEvent(const FSandboxBodyEvent& Event);
 	double ContactImpulseNs = 0.0;

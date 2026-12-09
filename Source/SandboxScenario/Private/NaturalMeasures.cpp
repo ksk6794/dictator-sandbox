@@ -265,9 +265,9 @@ void FNaturalMeasures::SampleReactions(const FNaturalFrame& Frame, ESandboxBodyS
 		Reaction.ImpulseNs = Event.ImpulseNs.Size();
 		Reaction.Targets = LastTargets;
 		Reaction.Stiffness = LastStiffness;
-		for (const double Dps : RecentTargetDps)
+		for (int32 Each = 0; Each < RecentTargetDps.Num(); ++Each)
 		{
-			Reaction.TargetSpeedBeforeDps = FMath::Max(Reaction.TargetSpeedBeforeDps, Dps);
+			Reaction.TargetSpeedBeforeDps = FMath::Max(Reaction.TargetSpeedBeforeDps, RecentTargetDps[Each]);
 		}
 		// Steps of the controller's log before the hit. One that began in the hit's own frame is an answer to it.
 		for (const FSandboxStepRecord& Step : Frame.Controller->GetStepLog())
@@ -465,11 +465,8 @@ void FNaturalMeasures::SampleMuscles(const FNaturalFrame& Frame, ESandboxBodySta
 		const double MusclePowerW = TorqueNm | (Child->AngularVelocityRad - Parent->AngularVelocityRad);
 		FEffort& Effort = Efforts[Index];
 		Effort.TorqueNm.Add(static_cast<float>(TorqueNm.Size()));
+		Effort.Recent.SetCapacity(FMath::RoundToInt32(RecentS / Dt));
 		Effort.Recent.Add(static_cast<float>(TorqueNm.Size()));
-		if (Effort.Recent.Num() > FMath::RoundToInt32(RecentS / Dt))
-		{
-			Effort.Recent.RemoveAt(0);
-		}
 		Effort.CapNm = FMath::Max(Effort.CapNm, Muscle.MaxTorqueNm);
 		Effort.CapFrames += bAtCap ? 1 : 0;
 		Effort.UprightFrames += bUpright ? 1 : 0;
@@ -510,11 +507,8 @@ void FNaturalMeasures::SampleMuscles(const FNaturalFrame& Frame, ESandboxBodySta
 	if (bHaveTargets)
 	{
 		OutTargetStepDeg = MostStepDeg;
+		RecentTargetDps.SetCapacity(FMath::RoundToInt32(BeforeS / Dt));
 		RecentTargetDps.Add(MostStepDeg / Dt);
-		if (RecentTargetDps.Num() > FMath::RoundToInt32(BeforeS / Dt))
-		{
-			RecentTargetDps.RemoveAt(0);
-		}
 	}
 	LastTargets = MoveTemp(Targets);
 	LastStiffness = MoveTemp(Stiffness);
@@ -593,14 +587,11 @@ void FNaturalMeasures::SampleHead(const FNaturalFrame& Frame)
 		}
 	}
 	// The velocity of the head's centre of mass, a mean of three frames; its differences are the acceleration and the jerk.
+	HeadVelocities.SetCapacity(4);
 	HeadVelocities.Add(Head->LinearVelocity * 0.01);
-	if (HeadVelocities.Num() < 4)
+	if (!HeadVelocities.IsFull())
 	{
 		return;
-	}
-	if (HeadVelocities.Num() > 4)
-	{
-		HeadVelocities.RemoveAt(0);
 	}
 	const FVector Now = (HeadVelocities[1] + HeadVelocities[2] + HeadVelocities[3]) / 3.0;
 	const FVector Before = (HeadVelocities[0] + HeadVelocities[1] + HeadVelocities[2]) / 3.0;
@@ -627,22 +618,22 @@ void FNaturalMeasures::SampleStillness(const FNaturalFrame& Frame, ESandboxBodyS
 	// Still: no part of the body has gone further than StillCm over the last StillWindowS. Judged by how far, not by
 	// how fast: what breathes is slow, and at the end of each breath not moving at all.
 	const int32 WindowFrames = FMath::RoundToInt32(StillWindowS / Dt);
-	if (Places.Num() > WindowFrames)
-	{
-		Places.RemoveAt(0);
-	}
-	TArray<FVector>& Now = Places.AddDefaulted_GetRef();
+	// The window and the frame that ends it: the oldest frame's slot is taken over, its array kept (AQ-7).
+	Places.SetCapacity(WindowFrames + 1);
+	TArray<FVector>& Now = Places.Add();
+	Now.Reset();
 	for (const FSandboxBodySample& Body : *Frame.Bodies)
 	{
 		Now.Add(Body.CenterOfMass);
 	}
-	const bool bWhole = Places.Num() == WindowFrames + 1;
+	const bool bWhole = Places.IsFull();
 	double TravelCm = 0.0;
 	for (int32 Body = 0; bWhole && Body < Now.Num(); ++Body)
 	{
 		FBox Box(ForceInit);
-		for (const TArray<FVector>& Each : Places)
+		for (int32 Back = 0; Back < Places.Num(); ++Back)
 		{
+			const TArray<FVector>& Each = Places[Back];
 			if (Each.IsValidIndex(Body))
 			{
 				Box += Each[Body];
@@ -1035,7 +1026,10 @@ void FNaturalMeasures::WriteControl(FJsonObject& Control)
 		TArray<double> Torques;
 		Torques.Append(Effort.TorqueNm);
 		TArray<double> Recent;
-		Recent.Append(Effort.Recent);
+		for (int32 Each = 0; Each < Effort.Recent.Num(); ++Each)
+		{
+			Recent.Add(Effort.Recent[Each]);
+		}
 		const double UprightShare = Effort.UprightFrames > 0 ? static_cast<double>(Effort.UprightCapFrames) / Effort.UprightFrames : 0.0;
 		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
 		Entry->SetNumberField(TEXT("torque_max_nm"), FSandboxMotionStats::Percentile(Torques, 1.0));

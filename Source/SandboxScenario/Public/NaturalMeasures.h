@@ -4,6 +4,7 @@
 #include "Dom/JsonObject.h"
 #include "SandboxBodyProbe.h"
 #include "SandboxBodyViews.h"
+#include "SandboxRing.h"
 
 class FSandboxPosePrior;
 class USandboxBodyController;
@@ -123,7 +124,7 @@ private:
 	/** The muscles' targets and stiffnesses of the frame before, and the fastest target over the last frames, degrees a second. */
 	TArray<FQuat> LastTargets;
 	TArray<double> LastStiffness;
-	TArray<double> RecentTargetDps;
+	TSandboxRing<double> RecentTargetDps;
 
 	/** What each joint's muscle works, from the spring law. */
 	struct FEffort
@@ -136,7 +137,7 @@ private:
 		double PowerMaxW = 0.0;
 		double WorkJ = 0.0;
 		/** The size of the joint's torque frame by frame over the last second, a rolling window, averaged when written. */
-		TArray<float> Recent;
+		TSandboxRing<float> Recent;
 	};
 	TArray<FName> MuscleJoints;
 	TArray<FEffort> Efforts;
@@ -197,7 +198,7 @@ private:
 	TMap<FName, FVector> LastJointSpeeds;
 
 	/** The head's velocity of the last frames, and what follows from it. */
-	TArray<FVector> HeadVelocities;
+	TSandboxRing<FVector> HeadVelocities;
 	FVector LastHeadAcceleration = FVector::ZeroVector;
 	bool bHaveHeadAcceleration = false;
 	double HeadAccelMax = 0.0;
@@ -212,7 +213,7 @@ private:
 	void SampleHead(const FNaturalFrame& Frame);
 
 	/** Stillness: where every body was in each frame of the last StillWindowS. */
-	TArray<TArray<FVector>> Places;
+	TSandboxRing<TArray<FVector>> Places;
 	int32 StillFrames = 0;
 	int32 LongestStillFrames = 0;
 	int32 LongestStillStart = 0;
