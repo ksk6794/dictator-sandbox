@@ -642,6 +642,12 @@ void USandboxBodyController::ApplyPose()
 		{
 			Pose = &Tuning.Poses.FallCurl;
 		}
+		// Decision 537 (fall.knockout_back): knocked down by a blow at the face from ahead, it goes over backward with the knees a little
+		// bent and the head back while it falls; lying, the backward fall's pose again.
+		if (IsKnockoutBackFall())
+		{
+			Pose = &Tuning.Poses.FallKnockout;
+		}
 		// Decision 449 (life.prone_legs): come to lie on its front, the fall's hips and knees let down, so that the shins lie.
 		if (bProneLegsDown)
 		{
@@ -13010,6 +13016,18 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				++Knockdowns;
 				KnockdownsBySpeed += bFelledBySum ? 0 : 1;
 				KnockdownFallS = ElapsedS;
+				// Decision 537 (fall.knockout_back): a blow that pushes the head back against the way the trunk faces, the face's or the
+				// chin's from ahead.
+				KnockoutBackS = -1.0;
+				if (Tuning.FallAim.KnockoutBack > 0.5)
+				{
+					const FVector Facing = TrunkForward().GetSafeNormal2D();
+					const FVector Level = HitNs.GetSafeNormal2D();
+					if (!Facing.IsZero() && !Level.IsZero() && -(Level | Facing) >= Tuning.FallAim.KnockoutFrontShare)
+					{
+						KnockoutBackS = ElapsedS;
+					}
+				}
 				// (A run begun at the sign is under way already: the knockdown is left as it is from now on, fall.plain_falls.)
 				if (FallRun.bActive && Tuning.FallAim.PlainFalls > 0.5)
 				{
@@ -13341,6 +13359,11 @@ void USandboxBodyController::SeeComingThings()
 		Thing.AngularRadS = Body->GetUnrealWorldAngularVelocityInRadians();
 		Thing.ComCm = Body->GetCOMPosition();
 	}
+}
+
+bool USandboxBodyController::IsKnockoutBackFall() const
+{
+	return Tuning.FallAim.KnockoutBack > 0.5 && KnockoutBackS >= 0.0 && KnockoutBackS == KnockdownFallS && State == ESandboxBodyState::Falling;
 }
 
 double USandboxBodyController::ComesMpsOf(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const
@@ -14445,6 +14468,14 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		}
 		Follow(ToneStiffness[Group], GoalStiffness);
 		Follow(ToneDamping[Group], GoalDampingNow);
+		// Decision 537 (fall.knockout_back): the neck let go at once for knockout_neck_s after a knockdown from ahead, so that the head goes
+		// with the blow; then back by the tone's rise.
+		if (Group == static_cast<int32>(ESandboxMuscleGroup::Neck) && IsKnockoutBackFall() && ElapsedS - KnockoutBackS < Tuning.FallAim.KnockoutNeckS)
+		{
+			ToneStiffness[Group] = GoalStiffness * Tuning.FallAim.KnockoutNeckShare;
+			ToneDamping[Group] = GoalDampingNow * Tuning.FallAim.KnockoutNeckShare;
+			bChanged = true;
+		}
 		// R4, the arms and the neck (tone.relaxed_joints.*): a person's relaxed joints while upright and relaxed or limp by the
 		// group's own level. Relaxing goes with tone.fall_s, bracing with tone.rise_s (the share going down is the tone going up).
 		if (bRelaxedJoints || RelaxShare[Group] > 0.0)

@@ -90,7 +90,7 @@ pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) a
 | | What | Saves | Costs the picture | Needs |
 | --- | --- | --- | --- | --- |
 | D1, **built** (`Tools\frame-budget.ps1`, decision 393) | **A budget that is checked.** The stand into `Tools\` as a tool with a verdict: the frame far, at the face and in the session's scene, and the memory, against limits, run after every change to the character, the room or the renderer | nothing by itself: it keeps what is won. The hair's 4.6 ms came in unseen between M1 and December | none | no headset |
-| D2, its measurement ready (`Tools\lens-mask.ps1`) | **The lenses' hidden area.** SteamVR gave the plugin no mask; if a run in the headset says it still gives none, take the mesh from SteamVR's own interface (or a circle fitted in the headset) and give it to the engine through a headset module of our own | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
+| D2, **built, on, not yet seen in the headset** (decision 538; its measurement `Tools\lens-mask.ps1`) | **The lenses' hidden area.** SteamVR gave the plugin no mask. The plugin asks for the visible area first and the hidden one only if the visible one came, and gives both up when either is missing; `Source/SandboxXR` sits between it and the runtime: the runtime's hidden area with the whole view as the visible one where the runtime has none, a word to the engine when a mask comes later, and the log of what the runtime answered with the hidden share (printed by `Tools\scenario.ps1 -VR`); every headset's own mask, from its runtime. A runtime with no mask at all is left as it is (`sandbox.XR.VisibilityMask` 0: the runtime's answers as they are) | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
 | D3, **built, off** (`sandbox.DynamicResolution`, decision 393) | **Dynamic resolution.** The engine lowers the internal size only on frames that would miss 9 ms (the face filling the view) and renders at full size otherwise | holds 90 by itself; its floor is 75% of the size (`sandbox.DynamicResolution.MinPercent`); at a fixed 77% a frame of 7.85 ms is 5.65 | softer for the moments it is low; none otherwise | the headset. The engine's own refuses in stereo, so it is a state of our own; on the stand it holds a budget of 6.5 ms at 75 to 80% of the size |
 | D4 | **A fixed smaller internal size**, if D3 cannot be had: 85% | 18% (7.85 to 6.34); memory about 0.6 GB | edges 7% softer on the stand's stills; the target is still 1.35 times the panel's own 2000 x 2040 | the owner's look |
 | D5 | **The hair's voxels off** (the old step 2) | 0.2 to 0.6 ms | the hair against light | the owner's look |
@@ -115,8 +115,10 @@ the launcher's and is not patched).
 **For the session in the headset** (the owner there, SteamVR up), in this order:
 
 1. `powershell -ExecutionPolicy Bypass -File Tools\lens-mask.ps1`: the share of each eye the lenses hide, no engine.
-2. `Tools\scenario.ps1 -Name vr_room_perf -VR`: the frame with decision 390's values; then with the values before it (the
-   list is in "How a step is tried in the headset").
+2. `Tools\scenario.ps1 -Name vr_room_perf -VR`: the frame with decision 390's values and the lenses' mask of decision 538 (the
+   lines under the headset's say what SteamVR answered for each eye and the share hidden; "the lenses' hidden area: given by the
+   runtime" if the engine took it); then with `-CVars "sandbox.XR.VisibilityMask=0"`, the frame without it; then with the values
+   before decision 390 (the list is in "How a step is tried in the headset").
 3. `Tools\play.ps1 -VR`: the owner's look at decision 390's picture.
 4. Dynamic resolution, to see it act while the frame is under its budget, with a budget set low:
    `Tools\play.ps1 -VR -CVars "sandbox.DynamicResolution=1,sandbox.DynamicResolution.BudgetMs=6"`; the figure by

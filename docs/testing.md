@@ -20331,3 +20331,55 @@ asks of no simulated body, and with the switch at 0 it changed the measure; take
 left the wrist firm; and a reload of the values while a thing is held put the hand's own wrist back: both put right. The suite against
 `rev536`, 444 of 444, three moved where a hand lets a thing go with its fist closed (`prop_bat_blow_torso`, `prop_lift_heavy_one_hand`,
 `prop_stick_blow_torso`; the pelvis's drift 48.69 cm for 48.83 in the last). Baseline `rev536b`.
+
+## The lenses' mask between SteamVR and the engine (decision 538)
+
+The owner: «Давай сделаем используя маску SteamVR». Built without the headset; nothing of it has run in one yet.
+
+**What the log of 1 December could and could not say.** The plugin's `BuildOcclusionMeshes` asks each eye for its visible area and, only
+if that came, for its hidden area (`BuildOcclusionMesh(VISIBLE) && BuildOcclusionMesh(HIDDEN)`), and gives the whole mask up when no eye
+had both. The message "Failed to create all visibility mask meshes" without "returned from runtime is invalid" therefore says the
+runtime gave no visible area for either eye; whether it had a hidden one was never asked. That hidden area is what saves the time: the
+depth pass draws it at the near plane and nothing behind it is shaded; the visible area only bounds the post-processing.
+
+**The layer.** `Source/SandboxXR`, `FSandboxVisibilityMaskLayer`, in the chain the plugin offers its extensions as it makes its instance
+(`IOpenXRExtensionPlugin::InsertOpenXRAPILayer`; the engine's XRScribe uses the same). Every call goes to the runtime as before. Three
+are watched: `xrGetVisibilityMaskKHR` (a visible area of none where the runtime has a hidden one is answered as a rectangle of 9 in the
+tangent plane each way, about 84 degrees, the rasteriser clipping the rest; the hidden area is the runtime's to the bit),
+`xrPollEvent` (once the engine got nothing, the runtime is asked every 90 polls, a second at 90 frames, and a hidden area that has come
+is told to the engine by `XR_TYPE_EVENT_DATA_VISIBILITY_MASK_CHANGED_KHR`, at most five times) and `xrLocateViews` (each eye's field of
+view, for the share of it the hidden triangles cover, written to the log). `sandbox.XR.VisibilityMask` 0 answers as the runtime does.
+The module links nothing of the plugin (the editor's tools run with `-DisablePlugins=OpenXR`) and has a log category of its own,
+`LogSandboxXR`, since it loads before `SandboxCore`.
+
+**A fresh reader of the code** found five things, all put right: a destroyed session was still asked (now `xrCreateSession` and
+`xrDestroySession` are watched too and the session forgotten), the polls asked only of the first eye (now of the eyes the engine got
+nothing for), an error for an answer and, switched off, the runtime's hidden area went unlogged (both logged now), and the tests
+turned the process's switch (now the test's layer has a mode of its own, and a test does not run in a process with a session).
+
+**Checks.** Eight unit tests on a made-up runtime (`DictatorSandbox.XR.VisibilityMask.*`): both areas given pass as they are and the
+share is measured (a triangle over half a 45-degree view, 0.5); the hidden area alone makes the plugin's own sequence of calls build both
+eyes, too little room is said so; none and then one: no word while there is none, a word within 90 polls once there is, the plugin's
+next build takes it, nothing more is said; switched off, the plugin gives the mask up as without the layer and the log still has the hidden area; a destroyed
+session is asked nothing more and a new one builds; one eye without a mask brings no word until it has one; an error is kept for the
+log and brings no word; the share is measured once the views are located after the mask. 86 unit tests; the smoke tier 31 of 31; the session's self-test; an editor run with the OpenXR plugin
+switched off loads the module and runs its script. `Tools\scenario.ps1 -VR` prints the layer's lines under the headset's line. Left for the
+headset: what SteamVR answers for the PlayStation VR2, the share, whether the engine's "the lenses' hidden area" then reads "given by
+the runtime", and the frame against `-CVars "sandbox.XR.VisibilityMask=0"`.
+
+## A knockdown from ahead: the head back and the body over backward (decision 537, at 0)
+
+The owner's second ask of his session of 9 December. Swings written for it (`bat_arc`'s way, the hand on a circle round the shoulder):
+a level arc across the face and an upright one into the chin, at 0.4 s for their arc. The level one at 9.9 to 12.5 m/s at the head glanced,
+7.4 m/s along its push for the knockdown's 8, and the body stood (a thing's felt blow at the head is 20 N*s at most, under the sum's 35);
+the upright one from its pivot at (3, 110, 185) met the chin at 9 m/s after the chest at 5.1 N*s and felled it. Filmed close
+(`chin_y110z185_0p4`): the head 15 to 20 degrees back, then the knees to `fall_back`'s 100 degrees, a sit and over backward.
+
+`fall.knockout_back` 1 with `poses.fall_knockout`, on the knockdowns from ahead (`Saved\Sweeps\t537_ko`, `t537_v`): the head goes back with
+the blow and the body goes over backward. The head at the floor by the pose's neck: back by 30, 1.2 to 3.3 m/s (0.1 to 0.2 at 0; a person's
+hard backward fall 3.2); in by 20 with the trunk straight, 0.23 to 0.49 m/s, every one of the five passing; the files' values. The suite at
+0 against `rev536b`, 444 of 444, no hash moved. At 1 (`Saved\Suites\ko537`) ten moved: `prop_throw_bat_face_fast`, `prop_throw_bat_fast_high`,
+`strike_kick_head_knockdown`, `strike_punch_head`, and six `palm_*` that lay the body down by a knockdown first. Three fail: `palm_knockdown_face`
+(both palms on the face after a knockdown, decision 137: 4.66 and 5.72 cm for 3 and 1.5, no contact; the body lies straighter), and
+`palm_kick_lying_belly`, `palm_kick_lying_thigh` (the palm on the place 0.23 and 0.28 s for 0.7 and 0.8). Pairs `Saved\Films\p537_chin5`,
+`p537_punch5` and `p537_palmface`. Waits for the owner's look.

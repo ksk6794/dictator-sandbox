@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 536; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 537; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -869,7 +869,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   level of R4's tone kit, left at 0 by 514 for a fall and a step it adds, felt only if he asks (227, 514); a session with the table in the scene (L8's was without furniture, 193).
 
 - A slow lean into the player or a wall with the palms (after 529's not taken): «Сначала в очках» (534); the held bat swung fast, the other, was answered by his session and 536.
-- His session of 9 December, the order he agreed to after 536: a bat to the face or the chin throws the head back and lays the body on its back; the turn onto the belly in a get-up (the left arm bent under the trunk) and the rise «как деревянная кукла»; then the movable chair and the hand to a pressed head (534).
+- His session of 9 December, the order he agreed to after 536: a bat to the face or the chin throws the head back and lays the body on its back (built at 0 as 537, for his look on `Saved\Films\p537_chin5` and `p537_punch5`); the turn onto the belly in a get-up (the left arm bent under the trunk) and the rise «как деревянная кукла»; then the movable chair and the hand to a pressed head (534).
 
 **His remarks on films with no answering film**
 
@@ -1024,7 +1024,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 537 rows (536 numbers; two rows carry the number 390): 322 in force, 153 revised, 17 turned back, 45 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 538 rows (537 numbers; two rows carry the number 390): 322 in force, 153 revised, 17 turned back, 45 one-off, 1 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1560,6 +1560,7 @@ Of the register's 537 rows (536 numbers; two rows carry the number 390): 322 in 
 | 534 | 12-09 | process | one-off | The owner's sixteen answers to the night of 8 to 9 December: 517 to 533 kept; 521 and the slow lean after the headset; the movable chair and the hand to a pressed head after the session |
 | 535 | 12-09 | reactions | in force | A thing at a leg felt as up to 20 N*s, as the head and the trunk (reactions.sharp_leg_thing_ns 20), by his word |
 | 536 | 12-09 | hands | in force | A held thing of up to 2 kg turned by a wrist as firm as its inertia about the hand asks (35 rad/s, cap 150 N*m), the spin target on: a fast bat follows the controller and strikes harder than a kick, by his word after the session |
+| 537 | 12-09 | fall | open | A knockdown by a blow at the face from ahead throws the head back (the neck let go 0.3 s) and falls over backward with the knees a little bent (fall.knockout_back, poses.fall_knockout); built at 0, for his look; the face's palms after it fall short |
 | 532 | 12-09 | reactions | in force | A foot struck from above by a thing with weight is pulled out from under it, 20 cm away, the other foot closing the stance (life.pull_foot_out_cm 20) |
 | 531 | 12-09 | reactions | turned back | A hand brought to the head a hand presses down: a wide swing before the face and a fall in one press of four; not taken |
 | 530 | 12-09 | reactions | in force | A blow more down than across on a leg or a foot from a thing with weight that no hand holds (a thing let fall on it) is looked at where it struck (behaviour.look_down_struck 1) |

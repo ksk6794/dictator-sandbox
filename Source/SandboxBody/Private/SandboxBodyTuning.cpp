@@ -529,6 +529,10 @@ namespace
 		Visitor(FString(TEXT("fall.ready_catch_sign")), Tuning.FallAim.ReadyCatchSign);
 		Visitor(FString(TEXT("fall.plain_falls")), Tuning.FallAim.PlainFalls);
 		Visitor(FString(TEXT("fall.plain_back_share")), Tuning.FallAim.PlainBackShare);
+		Visitor(FString(TEXT("fall.knockout_back")), Tuning.FallAim.KnockoutBack);
+		Visitor(FString(TEXT("fall.knockout_front_share")), Tuning.FallAim.KnockoutFrontShare);
+		Visitor(FString(TEXT("fall.knockout_neck_s")), Tuning.FallAim.KnockoutNeckS);
+		Visitor(FString(TEXT("fall.knockout_neck_share")), Tuning.FallAim.KnockoutNeckShare);
 		Visitor(FString(TEXT("fall.plain_blow_ns")), Tuning.FallAim.PlainBlowNs);
 		Visitor(FString(TEXT("fall.plain_forward_share")), Tuning.FallAim.PlainForwardShare);
 		Visitor(FString(TEXT("assist.internal_share")), Tuning.Weight.InternalShare);
@@ -887,6 +891,7 @@ namespace
 		Pose(TEXT("double_over"), Tuning.Poses.DoubleOver);
 		Visitor(FString(TEXT("poses.fall_blend_s")), Tuning.Poses.FallBlendS);
 		Pose(TEXT("fall_back"), Tuning.Poses.FallBack);
+		Pose(TEXT("fall_knockout"), Tuning.Poses.FallKnockout);
 		Pose(TEXT("fall_forward"), Tuning.Poses.FallForward);
 		Pose(TEXT("fall_side"), Tuning.Poses.FallSide);
 		Pose(TEXT("balance_back"), Tuning.Poses.BalanceBack);
@@ -1892,6 +1897,10 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(FallAim.ReadyCatchSign, 1.0, TEXT("fall"), TEXT("ready_catch_sign"), OutError) ||
 		!CheckRange(FallAim.PlainFalls, 1.0, TEXT("fall"), TEXT("plain_falls"), OutError) ||
 		!CheckRange(FallAim.PlainBackShare, 1.0, TEXT("fall"), TEXT("plain_back_share"), OutError) ||
+		!CheckRange(FallAim.KnockoutBack, 1.0, TEXT("fall"), TEXT("knockout_back"), OutError) ||
+		!CheckRange(FallAim.KnockoutFrontShare, 1.0, TEXT("fall"), TEXT("knockout_front_share"), OutError) ||
+		!CheckRange(FallAim.KnockoutNeckS, 2.0, TEXT("fall"), TEXT("knockout_neck_s"), OutError) ||
+		!CheckRange(FallAim.KnockoutNeckShare, 1.0, TEXT("fall"), TEXT("knockout_neck_share"), OutError) ||
 		!CheckRange(FallAim.PlainBlowNs, 2000.0, TEXT("fall"), TEXT("plain_blow_ns"), OutError) ||
 		!CheckRange(FallAim.PlainForwardShare, 1.0, TEXT("fall"), TEXT("plain_forward_share"), OutError) ||
 		!CheckRange(FallAim.CatchReachForward, 1.0, TEXT("fall"), TEXT("catch_reach_forward"), OutError) ||
@@ -2526,7 +2535,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		return false;
 	}
 	const TPair<const TCHAR*, const FSandboxPose*> PoseList[] = { { TEXT("stance"), &Poses.Stance }, { TEXT("flinch"), &Poses.Flinch }, { TEXT("double_over"), &Poses.DoubleOver },
-		{ TEXT("fall_back"), &Poses.FallBack }, { TEXT("fall_forward"), &Poses.FallForward }, { TEXT("fall_side"), &Poses.FallSide },
+		{ TEXT("fall_back"), &Poses.FallBack }, { TEXT("fall_knockout"), &Poses.FallKnockout }, { TEXT("fall_forward"), &Poses.FallForward }, { TEXT("fall_side"), &Poses.FallSide },
 		{ TEXT("balance_back"), &Poses.BalanceBack }, { TEXT("balance_forward"), &Poses.BalanceForward }, { TEXT("balance_side"), &Poses.BalanceSide },
 		{ TEXT("roll_to_back"), &Poses.RollToBack }, { TEXT("roll_to_front"), &Poses.RollToFront },
 		{ TEXT("roll_front_support"), &Poses.RollFrontSupport }, { TEXT("roll_back_support"), &Poses.RollBackSupport },

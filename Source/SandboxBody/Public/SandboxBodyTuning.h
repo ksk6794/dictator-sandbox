@@ -1402,6 +1402,8 @@ struct FSandboxPoseTuning
 	 * (Without them the falling body kept the standing pose and went over like a plank.)
 	 */
 	FSandboxPose FallBack;
+	/** Decision 537 (fall.knockout_back): the fall of a knockdown by a blow at the face from ahead, in place of FallBack while it falls. */
+	FSandboxPose FallKnockout;
 	FSandboxPose FallForward;
 	FSandboxPose FallSide;
 	/** Time over which the target goes from the pose held to the pose of the fall. Seconds. */
@@ -1812,6 +1814,20 @@ struct FSandboxFallAimTuning
 	double PlainFalls = 0.0;
 	/** The way's backward weight from which a fall counts as one backward for PlainFalls (0.5: half or more of the way backward). */
 	double PlainBackShare = 0.0;
+	/**
+	 * Decision 537 (the owner's session of 9 December: "при битой по лицу или по подбородку голова должна опрокидываться назад и ragdoll
+	 * должен падать на спину"). 1: a knockdown by a hit on the head that pushes the head back (its level way against the trunk's facing at
+	 * KnockoutFrontShare or more) throws the head with the blow, the neck let go to KnockoutNeckShare of its tone for KnockoutNeckS at once,
+	 * and falls with the pose FallKnockout while it falls, the knees a little bent, the trunk and the head back, instead of FallBack's sit
+	 * with the chin in. 0: as before, bit for bit.
+	 */
+	double KnockoutBack = 0.0;
+	/** How much of the blow's level way must point back against the trunk's facing (0.3: from ahead or a little to the side). Share. */
+	double KnockoutFrontShare = 0.0;
+	/** How long the neck is let go after such a knockdown, s; then it comes back by the tone's own rise. */
+	double KnockoutNeckS = 0.0;
+	/** The share of the neck's stiffness and damping left while it is let go. */
+	double KnockoutNeckShare = 0.0;
 	/** Above 0: a fall mostly forward felled by a blow of this many N*s or more (FellByNs) is left as it is too (decision 100: "the fall
 	 * forward from a blow" stays); 0: only by its way and the knockdown. N*s. */
 	double PlainBlowNs = 0.0;
