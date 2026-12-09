@@ -52,6 +52,7 @@
 #include "PhysicsEngine/BodySetup.h"
 #include "SandboxScriptedTargetSource.h"
 #include "SandboxTargetRecording.h"
+#include "ProfilingDebugging/MiscTrace.h"
 #include "SandboxTiming.h"
 #include "ScenarioStage.h"
 #include "UnrealClient.h"
@@ -391,6 +392,9 @@ void UScenarioRunnerSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	StartPhysicsTimer(InWorld);
 	// AQ-1: the game thread's slots count from here (the process ran other worlds before this one).
 	FSandboxTiming::Reset();
+	// And a region of the CPU trace a run, so that a trace of a process that ran several is read run by run (Tools\profile.ps1).
+	TraceRegion = FString::Printf(TEXT("Scenario_%s"), *Spec.Name);
+	TRACE_BEGIN_REGION(*TraceRegion);
 	GameSlotMs.SetNum(FSandboxTiming::NumSlots);
 	GameSlotCalls.Init(0, FSandboxTiming::NumSlots);
 	WallStartS = FPlatformTime::Seconds();
@@ -930,6 +934,7 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 	{
 		// (The scope is here, not in Finish: one more object in that function, about 2 500 lines, puts it over the compiler's size
 		// for optimizing it, C4883; AQ-5 splits it.)
+		TRACE_END_REGION(*TraceRegion);
 		SANDBOX_SCOPE(RunnerFinish);
 		Finish();
 	}

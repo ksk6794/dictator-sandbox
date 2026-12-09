@@ -1032,6 +1032,11 @@ into `CLAUDE.md` instead.
   hand that is only drawn collides as a fist does. When a recorded value gets a meaning, look at what the kept
   recordings have in it. And a recording carries what the hands were asked for, not what they could do: a
   session's replay scenario switches on the grab and the open hand's body if its session had them.
+- **Two sessions are two seeds.** Each session takes the next number of `Saved\Play\session_seed.txt` as its seed, and since
+  audit 10 the standing body draws from it (`life.stir`, `idle_look`, `vary`): one binary gave `demo_hands` two hashes in two
+  sessions in a row, and `bench.ps1 -Hashes` named every session tool "changed" on 9 December for a change that moved nothing (the
+  scenario files differed in `"seed"` alone). The bench gives each session tool seed 1 now; to hold two sessions of one's own
+  against each other, set the counter before each (write 0 into the file and the session takes 1).
 - **A zero can change its sign and nothing else.** With the camera under a root, the hands' recorded rotation has
   `0` where it had `-0`; the recording of the session without a person differs from the kept one in those
   characters only, and both replay to the same hashes. Compare recordings by a replay's hashes, not by bytes.

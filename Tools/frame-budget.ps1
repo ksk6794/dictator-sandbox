@@ -17,7 +17,8 @@
 # renderer in another state). What the stand cannot see: SteamVR's compositor, the lenses' hidden area, reprojection;
 # the headset's own figure is `Tools\scenario.ps1 -Name vr_room_perf -VR`.
 #
-# Prints the verdict line (`FRAME BUDGET OK`, `FRAME BUDGET FAIL: ...`), then a row a view; writes
+# Prints the verdict line (`FRAME BUDGET OK`, `FRAME BUDGET FAIL: ...`), then a row a view (the GPU, the render thread, and the
+# game thread beside them with the body's, the face's and the hands' parts of it, AQ-1, judged by no limit); writes
 # Saved\Tools\frame_budget\<label>\result.json. Exit code 1 over a limit, 2 when a view gave no result. Another engine
 # process that works at the same time makes the figures larger: the verdict says how many there were.
 param(
@@ -112,6 +113,11 @@ foreach ($view in $viewList) {
     $row = [ordered]@{
         view = $view.name; scenario = $view.scenario; gpu_ms = $ms; gpu_p99_ms = [math]::Round([double]$metrics.performance.gpu_ms.p99, 2)
         render_thread_ms = [math]::Round([double]$metrics.performance.render_thread_ms.mean, 2); limit_ms = $view.limit_ms
+        # The game thread beside the GPU (AQ-1): the engine's whole and the project's parts of it (game_ms), null where a view has none.
+        game_thread_ms = [math]::Round([double]$metrics.performance.game_thread_ms.mean, 2)
+        body_tick_ms = $(if ($metrics.game_ms.body_tick) { [math]::Round([double]$metrics.game_ms.body_tick.mean, 3) } else { $null })
+        face_ms = $(if ($metrics.game_ms.face) { [math]::Round([double]$metrics.game_ms.face.mean, 3) } else { $null })
+        hands_ms = $(if ($metrics.game_ms.hands) { [math]::Round([double]$metrics.game_ms.hands.mean, 3) } else { $null })
     }
     $rows += [pscustomobject]$row
     if (-not $NoLimits -and $null -ne $view.limit_ms -and $ms -gt [double]$view.limit_ms) { $over += ("{0} {1:N2} ms over {2:N2}" -f $view.name, $ms, [double]$view.limit_ms) }
@@ -146,7 +152,13 @@ $more = @()
 foreach ($row in $rows) {
     $limit = 'no limit'
     if ($null -ne $row.limit_ms) { $limit = "limit {0:N2}" -f [double]$row.limit_ms }
-    $more += ("  {0,-8} gpu {1,6:N2} ms (p99 {2:N2}), render thread {3:N2} ms, {4}; {5}" -f $row.view, $row.gpu_ms, $row.gpu_p99_ms, $row.render_thread_ms, $limit, $row.scenario)
+    $parts = @()
+    foreach ($part in @(@('body', $row.body_tick_ms), @('face', $row.face_ms), @('hands', $row.hands_ms))) {
+        if ($null -ne $part[1]) { $parts += ('{0} {1:N3}' -f $part[0], $part[1]) }
+    }
+    $ours = ''
+    if ($parts.Count -gt 0) { $ours = " (of it $($parts -join ', '))" }
+    $more += ("  {0,-8} gpu {1,6:N2} ms (p99 {2:N2}), render thread {3:N2} ms, game thread {4:N2} ms{5}, {6}; {7}" -f $row.view, $row.gpu_ms, $row.gpu_p99_ms, $row.render_thread_ms, $row.game_thread_ms, $ours, $limit, $row.scenario)
 }
 $more += "  values: $list"
 foreach ($name in $unknownNames) { $more += "  WARNING: the engine knows no console variable '$name'; nothing was set by that name" }

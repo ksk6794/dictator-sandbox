@@ -19,7 +19,9 @@
 # Besides each scenario's own expectations it holds the whole set to the limits that are stated for "any
 # scenario": no simulated body's joints stretch by more than -MaxJointStretchCm, no commanded body's muscle command jumps by more
 # than -MaxCommandJumpNm in a frame (C25, decision 443), and no scenario's physics
-# step takes more than -MaxPhysicsStepMeanMs on average. The worst scenario of each is printed.
+# step takes more than -MaxPhysicsStepMeanMs on average. The worst scenario of each is printed. So is, as a figure and not a
+# limit ("[fig ]"), the worst of the game thread's parts that every run writes (game_ms: the body's tick, its longest frame, the
+# face, the hands, the run's own measurements; AQ-1 of docs/architecture-audit.md), into suite.json's "figures" as well.
 #
 # The physics step is timed by the clock, and runs that share the processor read longer than they are. So a
 # scenario that is over a step limit after the parallel pass (its own max_physics_step_mean_ms or the limit
@@ -124,6 +126,10 @@ function Read-SuiteResult($job) {
     $bodies = $null
     $bones = $null
     if ($metrics -and $metrics.hashes) { $bodies = $metrics.hashes.bodies; $bones = $metrics.hashes.bones }
+    # AQ-1: the game thread's parts a frame (game_ms of the metrics; a part the run did not reach is absent and stays null).
+    $game = $null
+    if ($metrics -and $metrics.ok) { $game = $metrics.game_ms }
+    $gameFigure = { param($part, $field) if ($game -and $game.$part -and $null -ne $game.$part.$field) { return [double]$game.$part.$field }; return $null }
     return [ordered]@{
         scenario = $job.Name; pass = [bool]($metrics -and $metrics.ok -and $metrics.pass); failed_checks = $failedChecks
         # (A known failure is one that ran and failed only the checks its file names, known_failure_checks: a run that gave no
@@ -134,6 +140,8 @@ function Read-SuiteResult($job) {
         # (the runner writes "energy" for it alone) its joint stretch as well; a picture scene owes no stretch.
         ran = [bool]($metrics -and $metrics.ok); simulated = [bool]($metrics -and $metrics.ok -and $metrics.energy); commanded = $commanded
         hash_bodies = $bodies; hash_bones = $bones
+        body_tick_ms_mean = (& $gameFigure 'body_tick' 'mean'); body_tick_ms_max = (& $gameFigure 'body_tick' 'max')
+        face_ms_mean = (& $gameFigure 'face' 'mean'); hands_ms_mean = (& $gameFigure 'hands' 'mean'); runner_sample_ms_mean = (& $gameFigure 'runner_sample' 'mean')
         verdict = (Format-ScenarioVerdict $job.Name $metrics $job.Out)
     }
 }
@@ -182,6 +190,19 @@ foreach ($limit in @(
     }
 }
 
+# AQ-1: the game thread's worst scenario of each part, as figures and not limits (timed by the clock, as the physics step is).
+$figures = @()
+foreach ($figure in @(
+        @{ field = 'body_tick_ms_mean'; what = "longest mean of the body's tick" },
+        @{ field = 'body_tick_ms_max'; what = "longest frame of the body's tick" },
+        @{ field = 'face_ms_mean'; what = "longest mean of the face's tick" },
+        @{ field = 'hands_ms_mean'; what = 'longest mean of the hands' },
+        @{ field = 'runner_sample_ms_mean'; what = "longest mean of the run's measurements" })) {
+    $measured = @($results | Where-Object { $null -ne $_[$figure.field] } | Sort-Object { $_[$figure.field] } -Descending)
+    if ($measured.Count -eq 0) { continue }
+    $figures += [ordered]@{ name = $figure.field; worst = [math]::Round($measured[0][$figure.field], 4); worst_scenario = $measured[0].scenario; measured_in = $measured.Count; what = $figure.what; unit = 'ms' }
+}
+
 $failed = @($results | Where-Object { -not $_.pass -and -not $_.known_failure })
 $knownFailed = @($results | Where-Object { -not $_.pass -and $_.known_failure })
 $brokenLimits = @($limits | Where-Object { -not $_.pass })
@@ -196,6 +217,7 @@ Write-JsonFile (Join-Path $resultDir 'suite.json') ([ordered]@{
     parallel = $Parallel
     seconds  = $seconds
     limits   = $limits
+    figures  = $figures
     results  = $results
 })
 
@@ -217,6 +239,11 @@ foreach ($limit in $limits) {
     Write-Output ("  [{0}] {1}: {2} {3} in {4} (limit {5} {3}, {6} scenario(s) measured{7})" -f $mark, $limit.what, $limit.worst, $limit.unit, $limit.worst_scenario, $limit.limit, $limit.measured_in, $note)
     if ($limit.over.Count -gt 0) { Write-Output "         over the limit: $($limit.over -join ', ')" }
     if ($limit.not_measured.Count -gt 0) { Write-Output "         not measured in: $($limit.not_measured -join ', ')" }
+}
+foreach ($figure in $figures) {
+    $note = ''
+    if ($Parallel -gt 1) { $note = '; timed while sharing the processor' }
+    Write-Output ("  [fig ] {0}: {1} ms in {2} ({3} scenario(s) measured; a figure, not a limit{4})" -f $figure.what, $figure.worst, $figure.worst_scenario, $figure.measured_in, $note)
 }
 
 $baselineScript = Join-Path $PSScriptRoot 'baseline.ps1'

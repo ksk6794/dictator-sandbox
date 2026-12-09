@@ -149,6 +149,15 @@ if ($metrics.rendered) { $mode = 'rendered' }
 if ($metrics.xr -and $metrics.xr.stereo) { $mode = 'VR' }
 Write-Output ("SCENARIO {0}: {1} ({2}, {3} frames, {4:N1} s simulated in {5:N1} s, hashes bodies={6} bones={7})" -f `
     $verdict, $Name, $mode, $metrics.timing.frames, $metrics.timing.sim_time_s, $metrics.timing.wall_time_s, $metrics.hashes.bodies, $metrics.hashes.bones)
+if ($metrics.game_ms) {
+    # AQ-1: the game thread's parts a frame (mean / largest), each only if the run reached it.
+    $parts = @()
+    foreach ($part in @('body_tick', 'body_hit', 'face', 'hands', 'runner_sample')) {
+        $figure = $metrics.game_ms.$part
+        if ($figure) { $parts += ('{0} {1:N3} / {2:N3}' -f $part, [double]$figure.mean, [double]$figure.max) }
+    }
+    if ($parts.Count -gt 0) { Write-Output ("  game thread over {0} frames, ms (mean / max): {1}" -f $metrics.game_ms.frames, ($parts -join ', ')) }
+}
 if ($metrics.performance) {
     $perf = $metrics.performance
     Write-Output ("  frame times over {0} frames, ms (mean / p99): gpu {1:N2} / {2:N2}, game thread {3:N2} / {4:N2}, render thread {5:N2} / {6:N2}, interval {7:N2} / {8:N2}" -f `

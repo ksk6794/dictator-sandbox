@@ -31,7 +31,8 @@
 # drop_passive\repeat), none of them a scenario of the suite.
 #
 # It measures on an idle machine: it refuses, and says why in its first line, while an engine process runs that it did not
-# start (another session's run, the owner's editor) or less than 18 GB of memory is free, and stops if one appears.
+# start (another session's run, the owner's editor) or less than -MinFreeGB (18 GB) of memory is free, and stops if one appears.
+# A lower -MinFreeGB, down to 17, is for -Hashes, which measures no times: eight engine processes and the tests take 16.2 GB.
 # Progress goes to Saved\Bench\<label>\times\progress.log (with -Hashes, Saved\Bench\<label>\progress.log). Writes Saved\Bench\<label>.json (times) or Saved\Bench\<label>\hashes.json.
 # Exit code: 0 measured (every tool gave its result, whatever its verdict), 1 with -Hashes -Against: a hash, a verdict or a
 # run differs, 2 refused, stopped, or a tool gave no result.
@@ -44,7 +45,10 @@ param(
     [string]$Against,
     [switch]$Hashes,
     # A label in use (its hashes with -Hashes, its times without) is not written over without it (decision 251).
-    [switch]$Force
+    [switch]$Force,
+    # The memory that has to be free at the start, GB (the owner's word of 9 December 2026: lower for -Hashes on a machine with
+    # its applications open).
+    [double]$MinFreeGB = 18.0
 )
 . "$PSScriptRoot\common.ps1"
 
@@ -52,7 +56,8 @@ if ($Label -notmatch '^[A-Za-z0-9_\-\.]+$') { Write-Output "BENCH ERROR: -Label 
 if ($Passes -lt 1) { Write-Output 'BENCH ERROR: -Passes is 1 or more'; exit 2 }
 $benchRoot = Join-Path $RepoRoot 'Saved\Bench'
 $work = Join-Path $benchRoot $Label
-$minFreeGB = 18.0
+if ($MinFreeGB -lt 17.0) { Write-Output 'BENCH ERROR: -MinFreeGB is 17 or more (eight engine processes and the tests take 16.2 GB)'; exit 2 }
+if ($MinFreeGB -lt 18.0 -and -not $Hashes) { Write-Output 'BENCH ERROR: a -MinFreeGB under 18 is for -Hashes only: times measured with less memory free are not the bench''s'; exit 2 }
 
 # --- The machine has to be idle -------------------------------------------------------------------------------------------
 
@@ -69,8 +74,8 @@ if ($foreignAtStart.Count -gt 0) {
     exit 2
 }
 $freeAtStart = Get-FreeMemoryGB
-if ($freeAtStart -lt $minFreeGB) {
-    Write-Output ("BENCH REFUSED: {0:N1} GB of memory free, {1:N0} GB needed (eight engine processes and the tests take 16.2 GB)" -f $freeAtStart, $minFreeGB)
+if ($freeAtStart -lt $MinFreeGB) {
+    Write-Output ("BENCH REFUSED: {0:N1} GB of memory free, {1:N1} GB needed (eight engine processes and the tests take 16.2 GB)" -f $freeAtStart, $minFreeGB)
     exit 2
 }
 
@@ -190,12 +195,12 @@ if ($Hashes) {
         @{ name = 'scenario-shot'; script = 'scenario.ps1'; arguments = @('-Name', 'hit_chest_200_falls', '-Shot', '-ShotAt', '3.3', '-Out', "$h\scenario_shot"); runs = @("$h\scenario_shot"); made = @("$h\scenario_shot\final.png", "$h\scenario_shot\shot_3.300.png") },
         @{ name = 'film'; script = 'film.ps1'; arguments = @('-Name', 'hit_chest_200_falls', '-Times', '3.1,3.3,3.5', '-Tag', "${tag}_film"); runs = @("Saved\Films\${tag}_film"); made = @("Saved\Films\${tag}_film\sheet.png") },
         @{ name = 'film-pair'; script = 'film-pair.ps1'; arguments = @('-Name', 'getup_push_weak', '-Around', '8.3', '-Span', '0.3', '-TuneB', 'getup.start_blend_s=0', '-Tag', "${tag}_pair"); runs = @("Saved\Films\${tag}_pair_a", "Saved\Films\${tag}_pair_b"); made = @("Saved\Films\${tag}_pair\pair.mp4"); verdict = '^FILM PAIR ' },
-        @{ name = 'record-replay'; script = 'record-replay.ps1'; arguments = @(); runs = @('Saved\Scenarios\demo_hands'); files = @('Saved\Recordings\demo_hands\demo_hands.recording.json') },
-        @{ name = 'record-replay-takes'; script = 'record-replay.ps1'; arguments = @('-Takes'); runs = @('Saved\Scenarios\demo_takes', 'Saved\Scenarios\demo_takes_2', 'Saved\Scenarios\demo_takes_3')
+        @{ name = 'record-replay'; session = $true; script = 'record-replay.ps1'; arguments = @(); runs = @('Saved\Scenarios\demo_hands'); files = @('Saved\Recordings\demo_hands\demo_hands.recording.json') },
+        @{ name = 'record-replay-takes'; session = $true; script = 'record-replay.ps1'; arguments = @('-Takes'); runs = @('Saved\Scenarios\demo_takes', 'Saved\Scenarios\demo_takes_2', 'Saved\Scenarios\demo_takes_3')
             files = @('Saved\Recordings\demo_takes\demo_takes.recording.json', 'Saved\Recordings\demo_takes_2\demo_takes_2.recording.json', 'Saved\Recordings\demo_takes_3\demo_takes_3.recording.json') },
-        @{ name = 'record-replay-walk'; script = 'record-replay.ps1'; arguments = @('-Walk', '-Twice'); runs = @('Saved\Scenarios\demo_walk'); files = @('Saved\Recordings\demo_walk\demo_walk.recording.json') },
-        @{ name = 'play-smoke'; script = 'play.ps1'; arguments = @('-Smoke', '-Out', "$h\play_smoke") },
-        @{ name = 'play-grab'; script = 'play.ps1'; arguments = @('-Demo', '-Grab', '-Out', "$h\play_grab") },
+        @{ name = 'record-replay-walk'; session = $true; script = 'record-replay.ps1'; arguments = @('-Walk', '-Twice'); runs = @('Saved\Scenarios\demo_walk'); files = @('Saved\Recordings\demo_walk\demo_walk.recording.json') },
+        @{ name = 'play-smoke'; session = $true; script = 'play.ps1'; arguments = @('-Smoke', '-Out', "$h\play_smoke") },
+        @{ name = 'play-grab'; session = $true; script = 'play.ps1'; arguments = @('-Demo', '-Grab', '-Out', "$h\play_grab") },
         @{ name = 'surface-friction'; script = 'surface-friction.ps1'; arguments = @('-Out', "$h\surface_friction"); runs = @('Saved\Scenarios\surface_friction_drag') },
         @{ name = 'repeatability'; script = 'repeatability.ps1'; arguments = @('-Name', 'drop_passive', '-Runs', '2'); runs = @('Saved\Scenarios\drop_passive\repeat'); verdict = '^REPEATABILITY ' },
         @{ name = 'matrix-separate'; script = 'push-matrix.ps1'; arguments = @('-Impulses', '30', '-Enforce', '30', '-Bodies', 'spine_04', '-Out', "$h\matrix_separate"); environment = @{ SANDBOX_SEPARATE_PROCESSES = '1' }; runs = @("$h\matrix_separate\runs") },
@@ -214,7 +219,17 @@ if ($Hashes) {
     $started = Get-Date
     $tools = @()
     $broken = $null
+    # Every session takes the next number of a counter as its seed (USandboxPlaySubsystem::NextSessionSeed), and since the standing
+    # body draws from it (audit 10's life.stir, idle_look, vary) a session's hashes are its seed's: two batteries were never alike
+    # there. Each session tool here is given seed 1, the counter set before it and put back at the end.
+    $seedCounter = Join-Path $RepoRoot 'Saved\Play\session_seed.txt'
+    $seedCounterKept = $null
+    if (Test-Path $seedCounter) { $seedCounterKept = [System.IO.File]::ReadAllText($seedCounter) }
     foreach ($tool in $battery) {
+        if ($tool.session) {
+            New-Item -ItemType Directory -Force (Split-Path $seedCounter) | Out-Null
+            [System.IO.File]::WriteAllText($seedCounter, '0')
+        }
         # Stale runs of an earlier call must not pass for this one's.
         foreach ($folder in @($tool.runs)) {
             if (-not $folder) { continue }
@@ -245,6 +260,7 @@ if ($Hashes) {
         }
         $tools += [ordered]@{ name = $tool.name; call = $call; run_sets = $sets; files = $fileHashes; made = $madeFiles }
     }
+    if ($null -ne $seedCounterKept) { [System.IO.File]::WriteAllText($seedCounter, $seedCounterKept) }
     $seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 0)
     $runCount = 0
     foreach ($tool in $tools) { foreach ($set in $tool.run_sets) { $runCount += $set.runs.Count } }

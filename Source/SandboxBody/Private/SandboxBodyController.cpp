@@ -2690,6 +2690,7 @@ void USandboxBodyController::GetMuscleJoints(TArray<TPair<FName, FName>>& OutJoi
 
 bool USandboxBodyController::HoldClip(const FString& ClipPath, double TimeS, double Rate, FString& OutError)
 {
+	SANDBOX_SCOPE(HoldClip);
 	FString Path;
 	const FSandboxClipPose* Read = FindOrReadClip(ClipPath, Path, OutError);
 	if (!Read)
@@ -4276,6 +4277,7 @@ double USandboxBodyController::AssistStateEase() const
 
 bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTable)
 {
+	SANDBOX_SCOPE(StartClip);
 	FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
@@ -5172,6 +5174,7 @@ FSandboxMatchSettings USandboxBodyController::MatchSettings() const
 
 bool USandboxBodyController::BuildMotionLibrary(FString& OutError)
 {
+	SANDBOX_SCOPE(BuildMotionLibrary);
 	if (MotionLibrary.IsBuilt())
 	{
 		return true;
@@ -5303,6 +5306,7 @@ void USandboxBodyController::FreeVerticals(TArray<double>& OutShares) const
 
 bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FTransform& OutFrame, FSandboxGetUpStart& InOutStart, FString& OutError)
 {
+	SANDBOX_SCOPE(ChooseByMatch);
 	if (!BuildMotionLibrary(OutError))
 	{
 		return false;

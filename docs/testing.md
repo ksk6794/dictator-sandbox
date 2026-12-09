@@ -20424,3 +20424,58 @@ the switch at 0 (a console event at 0 s). The files' values: `knockout_back` 1, 
 `palm_cover_leg_lying`, `palm_cover_trunk_lying`, `palm_fist_lying_belly`, each passing; `strike_punch_head` and `strike_kick_head_knockdown`
 now hold the palms to 1.5 and 2 cm of the face. The scorecard `-Quick` (`Saved\Natural\n537`): C15 and C16 as at `n536` (no head strikes;
 0.47 m/s by blows), C25 386 N*m; C44 reads `palm_knockdown_face`, now run at 0, and leaves it out. Baseline `rev540`.
+
+## AQ-1: the game thread measured (9 December 2026)
+
+The first part of [`docs/architecture-audit.md`](architecture-audit.md)'s stage A (decision 541): what the game thread spends a
+frame on, before any saving, so that every later step is held to a figure. Built: `SANDBOX_SCOPE` and `SANDBOX_TIMED_SCOPE`
+(`Source/SandboxCore/Public/SandboxTiming.h`: a scope of the CPU trace and a stat of `STATGROUP_Sandbox`, and for ten parts a slot
+of `FSandboxTiming` that the runner empties every frame), 91 scopes in all: in the body's controller (every `Update*`, `TickComponent`,
+`OnBodyHit`, `EnterState`, `PushTuningToControls`, `MeasureBalance`, the Physics Control calls, the get-up's start), the hands, the
+face's tick and its RigLogic, the runner's tick and `SampleFrame`, the session's and the overlay's ticks; every run's `game_ms` in its
+`metrics.json` (`frames`, then a part's `mean`, `p50`, `p99`, `min`, `max`, `max_t`, `calls`, from the fifth frame on, a part the run
+did not reach left out); the suite's `[fig ]` lines and `suite.json`'s `figures`; a line in `Tools\scenario.ps1`; the game thread
+beside the GPU in `Tools\frame-budget.ps1`; and `Tools\profile.ps1`, which runs scenarios in one engine process alone with the CPU
+trace, each run a region of it, and has Unreal Insights write each region's timers without a window.
+
+**Measuring changes nothing.** The suite 444 of 444 against `aq1_before` with every hash, after the scopes and again after the
+regions; the bench of every tool's hashes (`bench.ps1 -Hashes -Against aq1_before`): 2213 runs and files the same, 6 changed, all of
+them the session's (`record-replay`, its takes and its walk, `play-grab`). Those differ because each session takes the next number
+of `Saved\Play\session_seed.txt` as its seed and the standing body has drawn from it since audit 10 (`life.stir`, `idle_look`,
+`vary`): the binary before AQ-1 gave `demo_hands` 14c15c7e and 300ee31c in two sessions in a row, the replay of one recording
+300ee31c twice, and the scenario files of two sessions differ only in `"seed": 622` and `623`. With the counter set before each, the
+four session tools print the same lines on the binary before AQ-1 and on this one. The bench now gives each session tool seed 1
+(the counter set before it and put back after); so run, two benches hold the session tools alike (`aq1_seed_check` against
+`aq1_after2`, 10 of 10). `aq1_after2` is the bench later steps are held to. The walk's check `slides_along_the_character` fails on
+some seeds (5.5 cm to the right for 1 s, in two sessions in a row on this binary; on the binary before AQ-1 with seed 100 and on this one with seed 1 it passes): the pitfall of
+26 November, not a change of AQ-1. 87 unit tests (one new: `DictatorSandbox.Core.Timing.SlotsAddTakeAndReset`); the scorecard
+`-Quick` (`Saved\Natural\aq1`): C15 and C16 as before (0.47 m/s by blows), C25 386 N*m.
+
+**The figures, alone and rendered** (`profile.ps1 -Label aq1_try`, one engine process, ms a frame):
+
+| Part | `stand_npc` mean / max | `hit_chest_200_falls` mean / max | `vr_room_perf` mean / max |
+| --- | --- | --- | --- |
+| the body's tick (`body_tick`) | 0.118 / 0.350 | 0.130 / 3.608 (at 3.10 s) | no body |
+| of it the balance's sense (`MeasureBalance`, twice a frame) | 0.047 | 0.045 | - |
+| of it Physics Control (`body_controls`) | 0.039 / 0.123 | 0.037 / 0.183 | - |
+| a change of state (`body_enter_state`) | - | 0.012 / 3.451 (4 calls) | - |
+| the face (`face`; RigLogic of it) | 0.096 (0.065) / 0.282 | 0.100 (0.065) / 0.319 | 0.106 (0.073) / 0.487 |
+| the run's own measurements (`runner_sample`) | 0.218 / 0.655 | 0.222 / 0.567 | 0.055 / 0.189 |
+| the hands' contacts felt (`body_hit`) | 0.003 | 0.004 | - |
+
+The run's own measurements cost twice what the body's tick does; they are a run's and not a session's. A change of state takes 3.4
+ms of 3.45 in `ReadStateTuning` (finding H2: the state's values read again by name from the store at each change).
+
+**The suite's worst** (eight processes side by side, so larger than alone): the body's tick 0.603 ms on average in
+`command_refused_off`, its longest frame 256 ms there; the face 0.117 ms in `face_skin` (8 scenarios have a face); the hands 0.206
+ms in `prop_bat_two_hands_chest` (205 scenarios); the run's measurements 0.479 ms in `prop_chair_lift_two_hands`.
+
+**Found: the get-up's first frame.** The longest frame is a body's first get-up: `UpdateRoll` (or `StartGetUp`) calls `StartClip`,
+`ChooseByMatch`, and that builds the motion library in that frame (`BuildMotionLibrary`: 177 ms in `command_refused_off` at 5.32 s,
+185 ms in `getup_over_table_stands` at 5.68 s, alone and headless). In a session the body would stop for a fifth of a second the
+first time it gets up. Not changed here: it belongs with AQ-2 (the library made once at `Start`), which is to move no hash.
+
+**The headset's frame beside it** (`frame-budget.ps1 -Label aq1`, the headset's values): far GPU 7.36 ms and game thread 1.23
+(face 0.101), near 7.97 and 1.23 (face 0.102), the session 6.99 and 2.21 (body 0.129, face 0.084), the session with things to take
+7.91 and 2.77 (body 0.137, face 0.092, hands 0.164). The game thread is far under the GPU there; the project's parts are under 0.4
+ms of it.

@@ -692,6 +692,8 @@ private:
 	TArray<TArray<float>> GameSlotMs;
 	TArray<uint64> GameSlotCalls;
 	TArray<double> GameFrameT;
+	// The run's region of the CPU trace, "Scenario_<name>".
+	FString TraceRegion;
 	uint32 BodyHash = 0;
 	uint32 BoneHash = 0;
 	TArray<TSharedPtr<FJsonValue>> Checkpoints;

@@ -8,9 +8,19 @@ read the code of commit `0584229` in four parts: the body; the scenarios and the
 the editor; the tools, the tests and the documents. Its key claims were checked against the code a second time. Nothing was built
 or run for it: every cost below that is not a line of code is an estimate, and the first requirement is to measure it.
 
-**State of this work:** proposed on 9 December 2026; nothing built. By the owner's answer to Q1 the same day (decision 541),
+**State of this work:** proposed on 9 December 2026. By the owner's answer to Q1 the same day (decision 541),
 R4 is paused and stages A and B run first, one after the other; by his answer to Q3 (decision 542) AQ-28 and AQ-29 come with
-stage A, AQ-24 and AQ-25 before B ends, the rest of stage D after B; Q4 and Q5 wait for his word (section 11). The order of work stays
+stage A, AQ-24 and AQ-25 before B ends, the rest of stage D after B; Q4 and Q5 wait for his word (section 11). **AQ-1 is built**
+(9 December, no hash moved: `suite.ps1 -Baseline aq1_before`, `bench.ps1 -Hashes -Against aq1_before`): `SANDBOX_SCOPE` and
+`FSandboxTiming` (`Source/SandboxCore/Public/SandboxTiming.h`), each run's `game_ms`, the suite's `[fig ]` lines, the game thread in
+`Tools\frame-budget.ps1`, and `Tools\profile.ps1`; the figures before every saving are in
+[`docs/testing.md`, "AQ-1"](testing.md#aq-1-the-game-thread-measured-9-december-2026). Its names: a run's `game_ms.<part>.mean` and the
+like (`body_tick`, `body_hit`, `body_enter_state`, `body_push_tuning`, `body_controls`, `face`, `hands`, `hand_wrap`,
+`runner_sample`, `natural_pressure`), and the suite's `body_tick_ms_mean` and `body_tick_ms_max`. **Found by it** and not in
+section 3: a body's first get-up builds the motion library in that frame (`BuildMotionLibrary`, 177 to 185 ms; the suite's
+longest frame of the body's tick, 256 ms, is that), and `UpdateRoll` or `StartGetUp` pays it; it belongs with AQ-2, made once at
+`Start`. Found as well: the bench could not hold the session's tools since audit 10, each session taking the next seed of a
+counter; it now gives each seed 1, and `aq1_after2` is the bench later steps are held to. Next: AQ-28. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 
