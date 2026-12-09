@@ -1,0 +1,59 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "SandboxBodyBehaviour.h"
+
+/**
+ * Audit 10 (life.vary): each answer of the body a little other than the last, by factors about 1 drawn with the run's seed: the
+ * flinch's size, each arm's share of the flinch's and the balancing poses (eased in), and the delays and holds of the looks and the
+ * face's hold. Without a seed every factor is 1 to the bit. Made only while life.vary is on; with it not made every factor is 1.
+ */
+class FSandboxVary final : public FSandboxBodyBehaviour
+{
+public:
+	/** bAtStart: made as the body starts, so its first factors are drawn in the first tick; made later, the switch having come on,
+	 * they wait for the next flinch, as a body whose first draw gave the switch's 1s. */
+	FSandboxVary(USandboxBodyController& InBody, bool bAtStart) : FSandboxBodyBehaviour(InBody), bDrawn(!bAtStart) {}
+
+	virtual const TCHAR* Name() const override { return TEXT("life.vary"); }
+	virtual bool IsActive() const override { return true; }
+	/** The first draw once the seed is known; the arms' factors eased toward what was drawn. */
+	virtual void Tick(double DeltaTime) override;
+
+	/** The next answer's factors (at a flinch). */
+	void Draw();
+	/** A new seed: the first factors drawn again in the next tick. */
+	void Redraw() { bDrawn = false; }
+
+	double Flinch() const { return FlinchNow; }
+	double Arm(int32 Side) const { return ArmNow[Side]; }
+	double Delay() const { return DelayNow; }
+	double Hold() const { return HoldNow; }
+
+private:
+	double FlinchNow = 1.0;
+	double ArmGoal[2] = { 1.0, 1.0 };
+	double ArmNow[2] = { 1.0, 1.0 };
+	double DelayNow = 1.0;
+	double HoldNow = 1.0;
+	bool bDrawn = false;
+};
+
+/**
+ * Audit 10 (life.arm_swing): while a foot is in the air in a stagger, the arm on its side has less of the balance pose and the other
+ * more, by factors about 1 eased in (left, right). Not while a user holds either arm over the pose, nor while a hand holds the body.
+ */
+class FSandboxArmSwing final : public FSandboxBodyBehaviour
+{
+public:
+	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
+
+	virtual const TCHAR* Name() const override { return TEXT("life.arm_swing"); }
+	virtual bool IsActive() const override { return true; }
+	virtual void Tick(double DeltaTime) override;
+
+	double Now(int32 Side) const { return SwingNow[Side]; }
+
+private:
+	double SwingNow[2] = { 1.0, 1.0 };
+};

@@ -24,6 +24,8 @@
 
 class FSandboxParamStore;
 class FSandboxStir;
+class FSandboxVary;
+class FSandboxArmSwing;
 class UPhysicalMaterial;
 class UPhysicsControlComponent;
 class USkeletalMeshComponent;
@@ -140,7 +142,7 @@ public:
 	 * R10, step 2: the seed the body's choices draw from (FSandboxChance), told by the run (a scenario's "seed") or the session (a counter
 	 * of its own) as the body starts; 0, the default, draws nothing. The struggle of step 7 draws from it (behaviour.struggle).
 	 */
-	void SetChanceSeed(int32 Seed) { Chance.Reset(Seed); bVaryDrawn = false; }
+	void SetChanceSeed(int32 Seed);
 	/**
 	 * How many of their latest entries the logs that grow with time keep (the events, the steps, the series of the viewer's
 	 * distance and of fear; AQ-7): 0, every entry, as a scenario run reads them; a session sets a limit, and a log twice as long is
@@ -598,8 +600,14 @@ private:
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
 	/** Audit 10 (life.stir). */
 	FSandboxStir* Stir = nullptr;
-	void MakeBehaviours();
+	/** Audit 10 (life.vary, life.arm_swing). */
+	FSandboxVary* Vary = nullptr;
+	FSandboxArmSwing* ArmSwing = nullptr;
+	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
+	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxVary;
+	friend class FSandboxArmSwing;
 	/**
 	 * Audit 10 (life.head_level): how much of the levelling is on (0 to 1, eased), and where the world's up is as the chest sees it,
 	 * in the component's frame of the reference pose (followed with the reflex's lag; valid once read).
@@ -676,25 +684,12 @@ private:
 	/** Decision 493: another use (a cover, a palm, an offered hand) has the arms of a body that lies. */
 	bool bSupineArmsTaken = false;
 	int32 ProneTurnDraws = 0;
-	/**
-	 * Audit 10 (life.vary): this answer's factors, each 1 without a seed or with the switch off. The flinch's size; each arm's share
-	 * (left, right) of the flinch's and the balancing poses, as drawn and as eased; the delays' and the holds'; whether the first
-	 * draw has been made.
-	 */
-	double VaryFlinchNow = 1.0;
-	double VaryArmGoal[2] = { 1.0, 1.0 };
-	double VaryArmNow[2] = { 1.0, 1.0 };
-	double VaryDelayNow = 1.0;
-	double VaryHoldNow = 1.0;
-	bool bVaryDrawn = false;
-	/** Draws the next answer's factors. */
-	void DrawVariation();
-	/** Draws the first factors once the seed is known, and eases the arms' toward what was drawn. */
-	void UpdateVariation(double DeltaTime);
+	/** Audit 10 (life.vary): this answer's factors (FSandboxVary), each 1 while it is not made. */
+	double VaryFlinch() const;
+	double VaryDelay() const;
+	double VaryHold() const;
 	/** Turns of the arms' bones made larger or smaller by their side's factor; a factor of 1 leaves a turn as it is, to the bit. */
 	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing = false) const;
-	/** Audit 10 (life.arm_swing): each arm's balance pose against the stepping leg, a factor about 1 (left, right). */
-	double ArmSwingNow[2] = { 1.0, 1.0 };
 	bool IsCalm() const;
 	double IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count);
 	void UpdateIdleLife(double DeltaTime);
