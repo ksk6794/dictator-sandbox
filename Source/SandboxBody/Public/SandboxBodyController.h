@@ -1830,6 +1830,13 @@ private:
 	 */
 	bool ReadLyingSide(double& OutSideDeg, bool& bOutOnLeft, bool& bOutFacingDown) const;
 	bool StartRoll(double SideDeg, bool bOnLeft, bool bFacingDown, FString& OutError);
+	/** Decision 524 (getup.turn_away): whether something is beside the lying trunk on its left (or right) side. Reads only. */
+	bool IsSideBlocked(bool bLeft) const;
+	/** Decision 524: how many turns went over the other side, away from what lay beside the body. */
+	int32 TurnsAway = 0;
+public:
+	int32 GetTurnsAway() const { return TurnsAway; }
+private:
 	void UpdateRoll(double DeltaTime);
 	/** Which way the last roll of an attempt that was given up went (0 back, 1 front; INDEX_NONE: none): the next roll goes the other way. */
 	int32 GivenUpRollWay = INDEX_NONE;
@@ -1997,6 +2004,7 @@ private:
 	/** Decision 522 (balance.lead_trip_ns): what a led leg has run into over the window, when last, the trips, and a trip not yet stood up from. */
 	double LeadTripSumNs = 0.0;
 	double LeadTripLastS = -1.0e9;
+	double LeadTripStartS = -1.0e9;
 	int32 LeadTrips = 0;
 	bool bLeadTripped = false;
 	/** (Read only) how many hits a lead finished its step after, and when the first was (-1 none). */

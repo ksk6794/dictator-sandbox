@@ -4457,6 +4457,8 @@ void UScenarioRunnerSubsystem::Finish()
 			ControlJson->SetNumberField(TEXT("clip_stumbles"), Controller->GetClipStumbles());
 			// Decision 522 (balance.lead_trip_ns): the leads a thing on the way tripped.
 			ControlJson->SetNumberField(TEXT("lead_trips"), Controller->GetLeadTrips());
+			// Decision 524 (getup.turn_away): the turns that went over the clear side.
+			ControlJson->SetNumberField(TEXT("turns_away"), Controller->GetTurnsAway());
 			// R4, the legs that follow a pull (balance.pull_walk): the walks a pull began.
 			ControlJson->SetNumberField(TEXT("pull_walks"), Controller->GetPullWalks());
 			ControlJson->SetNumberField(TEXT("pull_walk_turns"), Controller->GetPullWalkTurns());

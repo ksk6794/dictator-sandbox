@@ -497,6 +497,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	bPullWalkHitEnded = false;
 	LeadTripSumNs = 0.0;
 	LeadTripLastS = -1.0e9;
+	LeadTripStartS = -1.0e9;
 	bLeadTripped = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
@@ -3790,12 +3791,60 @@ void USandboxBodyController::BeginAttemptView()
 	GetUpView.LayS = State == ESandboxBodyState::Lying ? ElapsedS - StateEnteredS : 0.0;
 }
 
+bool USandboxBodyController::IsSideBlocked(bool bLeft) const
+{
+	static const FName Hips[2] = { TEXT("thigh_l"), TEXT("thigh_r") };
+	const FBodyInstance* Pelvis = Mesh->GetBodyInstance(Tuning.Rig.Pelvis);
+	const FBodyInstance* Chest = Mesh->GetBodyInstance(Tuning.Rig.Chest);
+	UWorld* World = GetWorld();
+	if (!World || !Pelvis || !Chest || Mesh->GetBoneIndex(Hips[0]) == INDEX_NONE || Mesh->GetBoneIndex(Hips[1]) == INDEX_NONE)
+	{
+		return false;
+	}
+	FVector Left = Mesh->GetBoneLocation(Hips[0]) - Mesh->GetBoneLocation(Hips[1]);
+	Left.Z = 0.0;
+	const FVector PelvisCm = Pelvis->GetUnrealWorldTransform().GetLocation();
+	FVector Along = Chest->GetUnrealWorldTransform().GetLocation() - PelvisCm;
+	Along.Z = 0.0;
+	if (!Left.Normalize() || !Along.Normalize())
+	{
+		return false;
+	}
+	// Fixed: a box a lying trunk turns into, beside it from the hips to the shoulders, a body's width out, from 10 cm over the floor under a
+	// lying pelvis to a lying shoulder's height. It only says "beside the body"; nothing of the turn is tuned by it.
+	constexpr double OutCm = 45.0;
+	constexpr double HalfAlongCm = 30.0;
+	constexpr double HalfAcrossCm = 18.0;
+	constexpr double HalfUpCm = 16.0;
+	constexpr double UpCm = 14.0;
+	const FVector Centre = PelvisCm + Along * HalfAlongCm + Left * (bLeft ? OutCm : -OutCm) + FVector(0.0, 0.0, UpCm);
+	const FQuat Turn = FRotationMatrix::MakeFromXY(Along, Left).ToQuat();
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(SandboxTurnSide), false, GetOwner());
+	FCollisionObjectQueryParams Objects;
+	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
+	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+	return World->OverlapAnyTestByObjectType(Centre, Turn, Objects, FCollisionShape::MakeBox(FVector(HalfAlongCm, HalfAcrossCm, HalfUpCm)), Query);
+}
+
 bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacingDown, FString& OutError)
 {
 	if (!Mesh->GetBodyInstance(Tuning.Rig.Pelvis))
 	{
 		OutError = TEXT("the pelvis has no body");
 		return false;
+	}
+	// Decision 524 (getup.turn_away): a body on its back turns over the clear side when the side it lies toward has something beside it.
+	// Fixed: only a body that lies nearly flat, whose side is a toss-up; one already tipped onto a side would roll back over its back the
+	// long way (a body tipped 43 degrees, turned the other way, failed its get-up five times beside the table).
+	constexpr double TurnAwayFlatDeg = 20.0;
+	if (Tuning.GetUp.TurnAway > 0.5 && Tuning.GetUp.TurnFront > 0.5 && Holds.Num() == 0 && SideDeg < TurnAwayFlatDeg &&
+		IsSideBlocked(bOnLeft) && !IsSideBlocked(!bOnLeft))
+	{
+		bOnLeft = !bOnLeft;
+		++TurnsAway;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: something lies beside the body's %s side at %.3f s: it turns over its %s"),
+			bOnLeft ? TEXT("right") : TEXT("left"), ElapsedS, bOnLeft ? TEXT("left") : TEXT("right"));
 	}
 	// Which way: by where the front looks, or as getup.roll_way says; after an attempt with a roll that was given up, the other way
 	// (the same roll from the same place fails the same way).
@@ -10700,9 +10749,9 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	{
 		bPullWalkHitEnded = false;
 	}
-	// Decision 522 (balance.lead_trip_ns): a tripped body is led again once it stands with no step of its own under way (or has gone down and is its own).
-	if (bLeadTripped && ((State == ESandboxBodyState::Standing && !IsClipLed() && !Pending.bActive) || State == ESandboxBodyState::Lying ||
-		State == ESandboxBodyState::GetUp))
+	// Decision 522 (balance.lead_trip_ns): a tripped body is not led by a pull again until every hand has let go of it, or it has gone down
+	// and is its own (a body that kept its feet was walked into the thing again by the same pull, trip after trip).
+	if (bLeadTripped && (Holds.Num() == 0 || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
 	{
 		bLeadTripped = false;
 	}
@@ -11823,14 +11872,19 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			// dropped at once, the step under way not finished (the thing is in its way), and the body is its own.
 			// (A thing in the way, not one thrown at the leg: one that comes at it faster than a person's foot meets a thing that lies still is a
 			// hit, answered by the hit's rules. Fixed: it only tells "lying in the way" from "thrown".)
+			// (Not a thing the player holds, SandboxHeld: that is a push of the player's, not a thing lying in the way. A toe counts as the leg.)
 			constexpr double TripThingMaxMps = 1.0;
-			if (Tuning.Balance.LeadTripNs > 0.0 && bHasWeight && !bLightThing && IsClipLed() &&
-				FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Legs &&
+			const ESandboxMuscleGroup TripGroup = FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName);
+			if (Tuning.Balance.LeadTripNs > 0.0 && bHasWeight && !bLightThing && IsClipLed() && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld")) &&
+				(TripGroup == ESandboxMuscleGroup::Legs || TripGroup == ESandboxMuscleGroup::Toes) &&
 				ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs) < TripThingMaxMps)
 			{
-				if (ElapsedS - LeadTripLastS > Tuning.Thresholds.FlinchWindowS)
+				// (Summed over the window from its first contact, as every sum here: a foot that keeps pushing a thing slowly along is not
+				// tripped by the push's length.)
+				if (ElapsedS - LeadTripLastS > Tuning.Thresholds.FlinchWindowS || ElapsedS - LeadTripStartS > Tuning.Thresholds.FlinchWindowS)
 				{
 					LeadTripSumNs = 0.0;
+					LeadTripStartS = ElapsedS;
 				}
 				LeadTripSumNs += SizeNs;
 				LeadTripLastS = ElapsedS;

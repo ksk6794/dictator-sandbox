@@ -545,10 +545,10 @@ struct FSandboxBalanceTuning
 	/** The hit of one contact that ends a lead with clip_lead_yield: a slap is answered within the walk, a blow or a shove is not. N*s. */
 	double ClipLeadDropNs = 0.0;
 	/**
-	 * Decision 522: a led body (a clip's lead, the pull's walk) whose leg runs into a thing with weight, not a light one, summing this
-	 * much contact over the flinch's window (N*s), is tripped: the lead is dropped at once, its step not finished, and no pull leads it
-	 * again until it stands (a crate of 10 kg on the floor was shoved 1.6 m by the walking legs, the walk as if nothing were there).
-	 * 0: off.
+	 * Decision 522: a led body (a clip's lead, the pull's walk) whose leg or toe runs into a thing with weight, not a light one and not one
+	 * the player holds, summing this much contact over the flinch's window from the first (N*s), is tripped: the lead is dropped at once,
+	 * its step not finished, and no pull leads it again until every hand has let go of it or it has gone down (a crate of 10 kg on the
+	 * floor was shoved 1.6 m by the walking legs, the walk as if nothing were there). Read with reactions.hit_by_speed on. 0: off.
 	 */
 	double LeadTripNs = 0.0;
 	/**
@@ -3000,6 +3000,13 @@ struct FSandboxGetUpTuning
 	 * Needs getup.roll. 0: no turn. 0 or 1, s, s, s, s, s, degrees.
 	 */
 	double TurnFront = 0.0;
+	/**
+	 * Decision 524: a body on its back that turns onto its front (turn_front) turns over the side that is clear, when the side it would
+	 * turn over has something beside it (a crate, a table's leg, a wall) and the other has nothing: a person rolls away from what lies
+	 * beside them. Looked for in a box beside the trunk, a body's width out, from just over the floor to the height of a lying shoulder.
+	 * 0 or 1; 0: the side as the body lies.
+	 */
+	double TurnAway = 0.0;
 	/**
 	 * Decision 387 (the owner's word on the turn's film: the far hand is to be a support at once): 1: as the body goes over, the hand
 	 * of the side that comes over is laid on the floor where its shoulder will come down, TurnPalmOutCm out from it and TurnPalmBackCm

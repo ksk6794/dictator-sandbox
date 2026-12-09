@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 523; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 524; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -295,7 +295,7 @@ before it.
 
 **What a hit does to a lead**
 
-- A contact whose hit reaches 20 N*s ends a lead in that tick and the body answers by its own states; a fall or a stagger while led ends it too; a lighter hit is answered within the walk; a press or a hold takes the lead in proportion to its force. A pull walk a hand still drives goes on to its stop after the struck step (442): the walk ended as every lead (450) felled 11 of 12 bodies the hand still pulled, and the owner turned it back on its film (455; `balance.pull_walk_hit_ends` 0). A led leg that runs into a heavy thing lying in its way (not a light one, not one thrown) trips the body: the lead dropped at once, its step not finished, no pull leading it again until it stands (522). By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20, `balance.lead_trip_ns` 12. Decisions: 522, 455, 451, 450, 442, 266, 245.
+- A contact whose hit reaches 20 N*s ends a lead in that tick and the body answers by its own states; a fall or a stagger while led ends it too; a lighter hit is answered within the walk; a press or a hold takes the lead in proportion to its force. A pull walk a hand still drives goes on to its stop after the struck step (442): the walk ended as every lead (450) felled 11 of 12 bodies the hand still pulled, and the owner turned it back on its film (455; `balance.pull_walk_hit_ends` 0). A led leg that runs into a heavy thing lying in its way (not a light one, not one thrown) trips the body: the lead dropped at once, its step not finished, no pull leading it again until every hand has let go of it or it has gone down (522, 524). By: `balance.clip_lead_yield` 1, `balance.clip_lead_drop_ns` 20, `balance.lead_trip_ns` 12. Decisions: 522, 455, 451, 450, 442, 266, 245.
 - The one exception: after a hit of 20 N*s or more in the middle of a led step the lead, cut by the hit (all of it from 120 N*s), finishes the step and the recorded stop chained after it; a second such hit, a stagger or a fall ends it at once. By: `balance.clip_lead_finish` 1, `balance.clip_lead_finish_to_stop` 1, `balance.clip_lead_finish_full_ns` 120, `balance.clip_lead_finish_max_s` 0.6. Decisions: 275, 274, 273.
 - After a lead's drop: no fall's sign for 0.3 s, a calm of 1.0 s, only the steps balance needs for 2.0 s, the stance closed after 0.25 s within 32 cm. By: `balance.clip_lead_drop_ready_s` 0.3, `balance.clip_lead_drop_calm_s` 1.0, `balance.clip_lead_drop_needed_s` 2.0, `balance.clip_lead_drop_regroup_wait_s` 0.25, `balance.clip_lead_drop_regroup_max_cm` 32. Decisions: 275, 272, 271, 270, 269.
 - A standing body led by a clip whose pelvis is more than 19.6 cm under where the clip has it has its lead dropped, judges itself in that tick and falls by its own rule. By: `life.lead_fall` 1, `thresholds.fall_pelvis_drop_cm` 19.6; scenario `life_led_walker_felled`. Decisions: 369, 368.
@@ -1020,7 +1020,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 524 rows (523 numbers; two rows carry the number 390): 317 in force, 149 revised, 14 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 525 rows (524 numbers; two rows carry the number 390): 318 in force, 149 revised, 14 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1548,6 +1548,7 @@ Of the register's 524 rows (523 numbers; two rows carry the number 390): 317 in 
 | 521 | 12-09 | hands | in force | A held bat swung in under 0.3 s trails the hand and may miss; the hand's spin target (effectors.hand.spin_target) built, at 0; put to him for the headset |
 | 522 | 12-09 | balance | in force | A led body whose leg runs into a heavy thing lying in its way is tripped: the lead dropped, its step not finished (balance.lead_trip_ns 12); a light thing is kicked aside |
 | 523 | 12-09 | balance | one-off | A led body stopped by the static world in its way (a table, a chair) measured and not taken: more falls, none fewer |
+| 524 | 12-09 | get-up | in force | A body nearly flat on its back turns over the clear side when something lies beside the side it would turn over (getup.turn_away 1) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

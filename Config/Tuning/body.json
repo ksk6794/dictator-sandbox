@@ -936,6 +936,7 @@
     "roll_limbs_s": 1.0,
     "roll_trunk_s": 1.5,
     "turn_front": 1,
+    "turn_away": 1,
     "turn_palm": 1,
     "turn_palm_from_deg": 80,
     "turn_palm_out_cm": 24,

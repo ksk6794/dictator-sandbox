@@ -112,7 +112,8 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   step under way is finished and the walk goes on, led while the hand still pulls (decision 442; `balance.pull_walk_hit_ends`,
   decision 450's other way, is 0 since decision 455). `control.clip_stumbles` counts the stumbles a body was led through after a hit
   (`balance.clip_stumble`, `balance.clip_stumble_led`). `control.lead_trips` counts the leads a heavy thing in a led leg's way tripped
-  (`balance.lead_trip_ns`, decision 522).
+  (`balance.lead_trip_ns`, decision 522). `control.turns_away` counts the turns onto the front that went over the clear side, away from
+  what lay beside the body (`getup.turn_away`, decision 524).
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`
   from where the foot is when the event fires, with `weight` from 0 to 1. The thigh and the calf turn
   (two-bone placement) and the foot keeps the orientation the pose gives it; the weight eases in over

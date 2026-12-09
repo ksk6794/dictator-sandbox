@@ -1002,6 +1002,7 @@ namespace
 		Visitor(FString(TEXT("getup.roll_limbs_s")), Tuning.GetUp.RollLimbsS);
 		Visitor(FString(TEXT("getup.roll_trunk_s")), Tuning.GetUp.RollTrunkS);
 		Visitor(FString(TEXT("getup.turn_front")), Tuning.GetUp.TurnFront);
+		Visitor(FString(TEXT("getup.turn_away")), Tuning.GetUp.TurnAway);
 		Visitor(FString(TEXT("getup.turn_palm")), Tuning.GetUp.TurnPalm);
 		Visitor(FString(TEXT("getup.turn_palm_from_deg")), Tuning.GetUp.TurnPalmFromDeg);
 		Visitor(FString(TEXT("getup.turn_palm_out_cm")), Tuning.GetUp.TurnPalmOutCm);
@@ -2016,6 +2017,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(GetUp.RollLimbsS, 10.0, TEXT("getup"), TEXT("roll_limbs_s"), OutError) ||
 		!CheckRange(GetUp.RollTrunkS, 10.0, TEXT("getup"), TEXT("roll_trunk_s"), OutError) ||
 		!CheckRange(GetUp.TurnFront, 1.0, TEXT("getup"), TEXT("turn_front"), OutError) ||
+		!CheckRange(GetUp.TurnAway, 1.0, TEXT("getup"), TEXT("turn_away"), OutError) ||
 		!CheckRange(GetUp.TurnPalm, 1.0, TEXT("getup"), TEXT("turn_palm"), OutError) ||
 		!CheckRange(GetUp.TurnPalmFromDeg, 90.0, TEXT("getup"), TEXT("turn_palm_from_deg"), OutError) ||
 		!CheckRange(GetUp.TurnPalmOutCm, 50.0, TEXT("getup"), TEXT("turn_palm_out_cm"), OutError) ||

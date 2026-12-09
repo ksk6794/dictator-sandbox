@@ -19854,6 +19854,38 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A body on its back that turns away from what lies beside it (decision 524)
+
+A body on its back gets up by first turning over a side onto its front (decision 384). Which side it turns over depended only on how it
+lay, so it could turn into whatever lay beside it. I laid the body on its back with things beside it (`Saved\Sweeps\n9_getprops`): the
+bat across its shins, at its feet and at either side, the box at its right hand, and the crate of 10 kg at either side. All but one got
+up as without them. With the crate beside its left side, it turned over its left into the crate and shoved it 47 cm; the get-up was given
+up at 11.6 s and begun again. In the session room, beside the table, it turned under the table and still lay there at 12 s (film
+`Saved\Films\t524_table\compare.jpg`, 0 above).
+
+`getup.turn_away` 1 checks a box beside the lying trunk on each side: from the hips to the shoulders, a body's width out, from about
+10 cm over the floor to a lying shoulder's height, against the static world, things and bodies, but not the body itself. A body that lies
+nearly flat (its hips under 20 degrees from level) turns over the other side when the side it would turn over has something beside it and
+the other has nothing. A body already tipped onto a side keeps its side. A first trial turned bodies tipped up to 60 degrees: on the
+stand, a body tipped 43 degrees onto its right beside the table turned the long way over its back and failed five times (seed 2, trial
+35). With the 20 degree limit, the stand of 150 falls on three seeds gives 150 standing, 143 at the first attempt, as with the switch at
+0 (`Saved\Matrix\getup_seeds\n9_ta0`, `n9_ta1b`); one trial turned away. Beside the crate the body turns away and is standing at 8.3 s
+(film `Saved\Films\t524_crate\compare.jpg`). In the session room, beside the table, it is standing at 9.7 s. In the suite only
+`getup_laid_beside_table_back` moves: standing at 8.1 s instead of 9.7, with no stagger at 18 s. The new scenario
+`getup_laid_beside_crate` fails at 0. The scorecard `-Quick` is unchanged. On; baseline `rev524`.
+
+A fresh reviewer read decision 522's code. Three of its points are mended, and the hashes stay those of `rev522`:
+
+- A trip let a body that kept its feet be led again two ticks later, into the same thing. Now no pull leads a tripped body again until
+  every hand has let go of it, or until it has gone down.
+- The trip's sum was not reset during a contact that went on, so a foot that kept pushing a bat along could add up to a trip. It is now
+  summed over the window from the first contact, as every other sum in that function is.
+- A thing the player holds no longer counts as one in the way. Toe contacts now count as the leg's.
+
+With the window from the first contact, 12 N*s gives the same outcomes as before. The `n9_trip3` table: the tall crate falls, the low
+one stumbles, and the box and the bat are kicked aside. At 8 the bat trips the body; at 16 the tall crate now falls too.
+
+
 ### A led body pulled into the table and the chair (decision 523)
 
 Decision 522 trips a led body on a thing with weight. The table and the chair of the session room are static, so it does not reach
