@@ -19854,6 +19854,18 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### The night's last checks (9 December 2026, 04:30 to 04:50)
+
+On the build of `1785eb0` (decisions 527 and 530 as narrowed), every tool through one queue (`Saved\Checks\final9c`): the suite 443 of 443,
+the push matrix, the knockdowns 8 of 8, the stand 50 of 50 (48 at the first attempt), the seeds 150 of 150 (143 at the first attempt), the grab's
+93 pulls, the sweep table, compliance and the documents, all green; the suite again with the same hashes as `rev530b`; 78 unit tests; the
+scorecard (`-Quick`, `Saved\Natural\final9c`) with the verdicts of 03:05; the session's self-tests with things to take (`play_props`, 15 of
+15), the walk in the room with the table (10 of 10), the grab demo, the walk's record and replay (18 of 18) and three takes replayed twice. The
+fifteen scenarios added this night, each run 13 times side by side in one sweep (`Saved\Sweeps\n9_repeat`): one hash each, none failed. The
+grab demo told 3 grabs and 2 lost in three runs where it told 2 and 1 at 03:47, and the walk 11.76 then 11.78 then 11.76 m: a session takes the
+next seed of its own counter (`Saved\Play\session_seed.txt`, `USandboxPlaySubsystem::NextSessionSeed`), so two sessions are not one run; the
+replays, which are held to the session they replay, hold.
+
 ### The held bat swung at the legs (a probe, without a change)
 
 The torso blow's swing of `prop_bat_blow_torso` (the bat in one hand, the hand 200 cm across in 0.47 s, about 4 m/s at the hand) lowered to the
