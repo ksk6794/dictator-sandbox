@@ -19854,6 +19854,23 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### Probes after decision 524, without a change (9 December 2026, from 02:15)
+
+None of these runs changed a file; they are kept for the owner's session. A box or a crate held in the fist and pushed slowly into the chest
+(0.5 and 1.5 s) makes the body step back twice, as the bare hand's slow push does (`Saved\Sweeps
+9_heldpush`). A crate of 10 kg let fall
+from 1 m onto the left foot is felt as a hit of 15.1 N*s on the foot, a flinch and a look, and rests with its edge on the toes 3 cm up
+(`n9_footdrop`, film `Saved\Filmsd_crate`); a person would pull the foot out, which the body cannot do: a new behaviour, not built.
+Knocked down backward with 200 N*s with a crate 50 or 90 cm behind it, a box or the bat on the floor, it falls on or beside them and gets
+up as without them (`n9_fallprops`). The four new scenarios of the night run 30 times each, eight processes side by side, with one hash
+each (`n9_rep`). The stand with a viewer near and a command to get up (`getup-seeds.ps1 -Near 70 -CommandAtS 3`) gives 148 of 150
+standing, 118 at the first attempt, with `getup.turn_away` at 1 and at 0 alike (`Saved\Matrix\getup_seeds
+9_near_ta1`, `n9_near_ta0`).
+The check set after 522 and 524 (`Saved\Checks
+ight9_0210`: push matrix, knockdowns, grabs, kicks, compliance, the full scorecard)
+and the session's self-tests with the props, the walk in the room and its record and replay pass; the scorecard's verdicts are those of
+the night's middle.
+
 ### A body on its back that turns away from what lies beside it (decision 524)
 
 A body on its back gets up by first turning over a side onto its front (decision 384). Which side it turns over depended only on how it
