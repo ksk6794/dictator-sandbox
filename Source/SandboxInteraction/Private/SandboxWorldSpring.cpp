@@ -1,6 +1,8 @@
 #include "SandboxWorldSpring.h"
 
 #include "PhysicsEngine/BodyInstance.h"
+#include "Physics/Experimental/PhysInterface_Chaos.h"
+#include "PhysicsProxy/SingleParticlePhysicsProxy.h"
 #include "PhysicsEngine/ConstraintInstance.h"
 #include "SandboxUnits.h"
 
@@ -160,6 +162,15 @@ void FSandboxWorldSpring::SetTarget(const FVector& Location, const FQuat& Rotati
 		}
 	}
 	// A body at rest falls asleep, and a new target for the spring does not wake it: the solver would
-	// leave it where it is. A body that is being pulled is awake.
-	Body->WakeInstance();
+	// leave it where it is. A body that is being pulled is awake. One that never sleeps (the player's body, the character's) is
+	// left alone: a wake would mark it changed for the solver every frame for nothing (AQ-7).
+	bool bNeverSleeps = false;
+	FPhysicsCommand::ExecuteRead(Body->GetPhysicsActor(), [&bNeverSleeps](const FPhysicsActorHandle& Actor)
+	{
+		bNeverSleeps = Actor->GetGameThreadAPI().SleepType() == Chaos::ESleepType::NeverSleep;
+	});
+	if (!bNeverSleeps)
+	{
+		Body->WakeInstance();
+	}
 }
