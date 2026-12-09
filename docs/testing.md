@@ -20314,8 +20314,8 @@ throws of `Tools/python/throw_scenarios.py` aimed again from their runs (the bat
 three rounds, every miss within 2 cm); the two fast at the head, `prop_throw_bat_face_fast` and `prop_throw_bat_fast_high`, meet the head at
 about 8.8 m/s and fell the body (the head's knockdown at 8 m/s), written so; the face's hold is `prop_throw_bat_face_slow`'s; the slow toss
 leaves at 7.05 m/s, its limit 7.5 for 7. A hand that has let a thing go stopped passing bodies at once and struck the bat round it
-(`effectors_not_tunnelled`, the forearm throw falling short): it passes them 0.1 s more while `held_turn_rad_s` is on, and the runner leaves
-that thing out of the hand's tunnel measure as long. `prop_bat_blow_head`: 19.1 N*s of contact on the head for 7.5, the palm to 3.56 cm of
+(`effectors_not_tunnelled`, the forearm throw falling short): a hand that opens its grip on a thing passes them up to 0.1 s more while `held_turn_rad_s` is
+on and the thing is within 12 cm of the hand's middle. `prop_bat_blow_head`: 19.1 N*s of contact on the head for 7.5, the palm to 3.56 cm of
 the face (limit 4 for 2). `prop_stick_strike_arm`: the stick held in line with the fist met the chest; its swing 14 cm further out meets the
 upper arm again (`Saved\Sweeps\t536_var`: 6 cm the chest, 10 the clavicle, 18 and 22 nothing). `prop_stick_two_hands_chest` falls, the
 pelvis 30.2 degrees of 30 (153.8 N*s for 187.9 and standing): its fall is no longer expected either way. `prop_reach_bat_10`: the bat went
@@ -20323,3 +20323,11 @@ far enough to touch the left hand; the body 30 cm aside. The suite against `rev5
 let fall by a hand; the joints' limit exceeded by up to 5.9 degrees in the four that now fall (falls of the suite reach 9 to 21). 78 unit
 tests; the scorecard `-Quick` (`Saved\Natural\n536`) every verdict of `leg20`; the session's self-test on `Tools\play_props.json` 15 of
 15; the walk's record and replay 18 of 18. Baseline `rev536`. Not yet in the headset.
+
+A fresh reading of the code (commit `d44ecb2`) found three defects, put right the same day. The window passed every body, the body's
+own among them, for 0.1 s after any letting go, a slip and a snap included: now only after the grip is opened and while the thing is
+within 12 cm of the hand. The runner left the thrown thing out of the hand's tunnel measure for 0.1 s: needless, since a passing hand
+asks of no simulated body, and with the switch at 0 it changed the measure; taken out. A held thing destroyed (a reset's new props)
+left the wrist firm; and a reload of the values while a thing is held put the hand's own wrist back: both put right. The suite against
+`rev536`, 444 of 444, three moved where a hand lets a thing go with its fist closed (`prop_bat_blow_torso`, `prop_lift_heavy_one_hand`,
+`prop_stick_blow_torso`; the pelvis's drift 48.69 cm for 48.83 in the last). Baseline `rev536b`.

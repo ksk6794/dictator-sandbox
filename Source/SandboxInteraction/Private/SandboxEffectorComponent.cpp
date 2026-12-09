@@ -1390,6 +1390,11 @@ void USandboxEffectorComponent::ApplyTuning(const FSandboxEffectorTuning& InTuni
 		PalmSpring.SetLinear(StiffnessNow(), Tuning.DampingS, CapNow());
 		PalmSpring.SetAngular(Tuning.AngularStiffnessNmPerRad, Tuning.AngularDampingS, Tuning.MaxTorqueNm);
 	}
+	// A thing held keeps the wrist decision 536 gives it (the strike's scale as well) across a reload of the values.
+	if (Tuning.HeldTurnRadS > 0.0 && HeldThing.IsValid())
+	{
+		SetHeldStrength(bStrikeOn && bHeldBlow);
+	}
 }
 
 void USandboxEffectorComponent::SetForceShare(double Share)
@@ -1716,11 +1721,28 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 	// in one than it rests on what it presses (effectors.hand.grab_clear_cm): put back while it is deep in
 	// one, it would be thrown out of it; left passing while it only touches, it would sink into what it has
 	// just let go of, toward a target that is a little way inside.
-	// Decision 536: a thing thrown from a wrist that turns it with the hand leaves round the hand, and slower than a hand that goes on
-	// through: for LetGoPassFrames after letting go of it the hand still passes bodies, or it strikes what it has just thrown.
+	// Decision 536: a thing thrown from a wrist that turns it with the hand leaves round the hand, its handle swinging back past the fist:
+	// a hand that has opened its grip on a thing still passes bodies for up to LetGoPassFrames, while the thing is within ThrowClearCm of
+	// the hand's middle, or it strikes what it has just thrown. Not after a slip, an overload or a snap (the fist still closed), and never
+	// longer than the thing is at the hand: a hand that lets go on a body passes it no further than the thing's own reach. (In the frame
+	// the grip opens the thing is still HeldThing: UpdateHeldThing, which notes the letting go, runs at the start of the next update.)
 	constexpr int64 LetGoPassFrames = 9;
-	// (In the frame it lets go the thing is still HeldThing: UpdateHeldThing, which notes the letting go, comes later in the step.)
-	const bool bThrowing = Tuning.HeldTurnRadS > 0.0 && ((HeldThing.IsValid() && !Grab.IsAttached()) || (LetGoThing.IsValid() && Frame - LetGoFrame <= LetGoPassFrames));
+	constexpr double ThrowClearCm = 12.0;
+	if (Tuning.HeldTurnRadS > 0.0 && HeldThing.IsValid() && !Grab.IsAttached() && !bFist)
+	{
+		LetGoThing = HeldThing;
+		LetGoFrame = Frame;
+	}
+	bool bThrowing = false;
+	if (Tuning.HeldTurnRadS > 0.0 && !Grab.IsAttached() && Frame - LetGoFrame <= LetGoPassFrames)
+	{
+		if (const UPrimitiveComponent* Thrown = LetGoThing.Get())
+		{
+			FVector Closest;
+			const float Gap = Thrown->GetDistanceToCollision(GetHandTransform().GetLocation(), Closest);
+			bThrowing = Gap >= 0.0f && Gap < ThrowClearCm;
+		}
+	}
 	if (bPassesBodies && !Grab.IsAttached() && !bThrowing && DepthInBodiesCm() <= Tuning.GrabClearCm)
 	{
 		SetPassesBodies(false);
@@ -2155,13 +2177,12 @@ void USandboxEffectorComponent::UpdateHeldThing()
 	{
 		Wanted = nullptr;
 	}
-	if (HeldThing.Get() != Wanted)
+	// (A held thing destroyed, a reset's new props, leaves HeldThing null as Wanted is: the firm wrist is let go all the same.)
+	if (HeldThing.Get() != Wanted || (!Wanted && HeldTurnInertiaKgM2 > 0.0))
 	{
 		if (UPrimitiveComponent* Old = HeldThing.Get())
 		{
 			Old->OnComponentHit.RemoveDynamic(this, &USandboxEffectorComponent::OnHeldHit);
-			LetGoThing = Old;
-			LetGoFrame = Frame;
 		}
 		HeldThing = Wanted;
 		HeldImpulseFrame = -10;

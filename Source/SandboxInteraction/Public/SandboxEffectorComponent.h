@@ -168,8 +168,6 @@ public:
 	 * let go until it lies no deeper in one than effectors.hand.grab_clear_cm. Such a hand is not in anything it could have gone through.
 	 */
 	bool IsPassingBodies() const { return bPassesBodies; }
-	/** The thing this hand held and let go of no more than Frames frames ago (a throw's), or none: for the runner's measure only. */
-	const UPrimitiveComponent* GetThingLetGoWithin(int64 Frames) const { return Frame - LetGoFrame <= Frames ? LetGoThing.Get() : nullptr; }
 	/** The force the hand held on with in the last physics substep, N; 0 while it holds nothing. */
 	double GetGrabForceN() const { return GrabForceN; }
 	/** The pull of a hold on what is held, N, world: along the way the hand's spring pulls it, as strong as the joint carries. Zero while it holds nothing. */
@@ -380,7 +378,7 @@ private:
 	FVector HeldComCm = FVector::ZeroVector;
 	/** Decision 536: the held thing's largest inertia about the hand as it was taken, kg*m^2 (0 with nothing held). */
 	double HeldTurnInertiaKgM2 = 0.0;
-	/** The thing last let go of, and the frame it was let go in (GetThingLetGoWithin). */
+	/** The thing last let go of with the grip opened, and the frame it was let go in: the throw's window (decision 536). */
 	TWeakObjectPtr<UPrimitiveComponent> LetGoThing;
 	int64 LetGoFrame = -1000;
 	int64 HeldImpulseFrame = -10;
