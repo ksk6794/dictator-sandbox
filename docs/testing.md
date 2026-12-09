@@ -19854,6 +19854,15 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### The held bat swung at the legs (a probe, without a change)
+
+The torso blow's swing of `prop_bat_blow_torso` (the bat in one hand, the hand 200 cm across in 0.47 s, about 4 m/s at the hand) lowered to the
+hand at 55 and 75 cm over the floor, and the same 2.5 times slower (`Saved\Sweeps\n9_batleg`): fast, the bat meets the left thigh at 6.2 m/s
+(5.4 N*s, `reactions.sharp_leg_thing_ns` of decision 507 graded to 5.6 at that speed) or the pelvis and the hanging left hand at 6.3 m/s (5.3 N*s
+on the hand): a flinch each, no look (under `behaviour.look_from_ns` 8), no hurt leg (under `life.hurt_leg_from_ns` 25), no step; slow (1.3 m/s)
+it pushes the thigh and nothing is felt. Decision 507's 10 N*s at 8 m/s is the owner's (kept by his yes), the head's and the trunk's are 20: put
+to him on the session's page, not changed.
+
 ### A body held by the chest and shaken (a probe, without a change)
 
 Two hands take hold of a standing body's chest (`grab_lift_two_hands`' grip) and shake it toward and away along its facing for 3 s, at 1, 2
