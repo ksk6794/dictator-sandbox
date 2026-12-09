@@ -20,7 +20,12 @@ like (`body_tick`, `body_hit`, `body_enter_state`, `body_push_tuning`, `body_con
 section 3: a body's first get-up builds the motion library in that frame (`BuildMotionLibrary`, 177 to 185 ms; the suite's
 longest frame of the body's tick, 256 ms, is that), and `UpdateRoll` or `StartGetUp` pays it; it belongs with AQ-2, made once at
 `Start`. Found as well: the bench could not hold the session's tools since audit 10, each session taking the next seed of a
-counter; it now gives each seed 1, and `aq1_after2` is the bench later steps are held to. Next: AQ-28. The order of work stays
+counter; it now gives each seed 1, and `aq1_after2` is the bench later steps are held to. **AQ-28 is built** (9 December, decision 543:
+the task of Windows's scheduler the owner chose): `Tools\gate.ps1` checks HEAD when the machine is quiet, the build, the unit
+tests, the smoke tier and the documents, and each night the check set; its verdicts are in `Saved\Gate`, and every session reads
+`Tools\gate.ps1 -Status` first; the suite's baseline of a named revision is committed small, `Baselines\aq1.json`
+(`Tools\baseline.ps1 -Save <name> -Commit`), and `-Compare` reads it with no folder of it on the disk. Its acceptance's week of
+verdicts runs from 9 December. Next: AQ-29. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 

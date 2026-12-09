@@ -20479,3 +20479,36 @@ first time it gets up. Not changed here: it belongs with AQ-2 (the library made 
 (face 0.101), near 7.97 and 1.23 (face 0.102), the session 6.99 and 2.21 (body 0.129, face 0.084), the session with things to take
 7.91 and 2.77 (body 0.137, face 0.092, hands 0.164). The game thread is far under the GPU there; the project's parts are under 0.4
 ms of it.
+
+## AQ-28: the gate on every commit (9 December 2026)
+
+The second part of stage A (decision 542), started by a task of Windows's scheduler by the owner's choice (decision 543).
+`Tools\gate.ps1`: without a switch it checks the commit the working tree is at (`build.ps1`, `test.ps1`, `suite.ps1 -Tier smoke
+-Label gate_smoke -Parallel 4`, `check-links.ps1`), with `-Night` the night's set (`build.ps1`, `test.ps1`, `checks.ps1 -What
+suite,matrix,knockdowns,stand,seeds,compliance,grabs,links -Label gate_night`, `clean-saved.ps1 -Hours 72 -NoLfs`); `-Queue` is the
+task's call every 10 minutes, `-Status` what a session reads first. Its runs write into folders of their own and never into the latest
+suite, take no pool and are not waited for by themselves (`SANDBOX_GATE`); every other tool that starts an engine process or a build
+waits while one runs (`Wait-Gate` in `Tools\common.ps1`, through `Wait-EngineRoom` and `build.ps1`).
+
+What was tried before the task was registered:
+
+- The commit check of `b7520d9` run by hand: `GATE OK` in 84 s (the build 2.5 s, the unit tests 18.9, the smoke tier 24.0, the
+  documents 39.1), with the five files then differing from it named in its verdict.
+- `-Queue` with HEAD's verdict there: `GATE IDLE`; with it moved aside: `GATE WAITING: busy: vrserver (1), vrcompositor (1)`, SteamVR
+  being up on the machine that afternoon. While SteamVR runs the gate runs nothing, by decision 543; a machine left with SteamVR up all
+  day has no verdicts that day.
+- A gate's `running.json` laid down for a process that slept 20 s: `build.ps1` printed `GATE NOTE: the build waits for the gate's commit
+  check of b7520d9 to end` and built 22 s later.
+- `conhost.exe --headless` runs a PowerShell with no window on this machine; the task is started through it so that no window comes up
+  every 10 minutes.
+- Two of PowerShell 5.1's ways bit while it was written: git's warning on the line endings, on its error stream, is a terminating error
+  under the scripts' `$ErrorActionPreference = 'Stop'` (the gate's git calls go through `Invoke-Git`, the steps' output is read with it
+  at `Continue`), and `[string](...)[0]` is the first character of the first line, not the line.
+
+The baseline in git: `Tools\baseline.ps1 -Save aq1 -Commit` wrote `Baselines\aq1.json`, 252 KB, one line a scenario (its verdict, both
+hashes and the fourteen figures `-Compare` prints, each kept to the digits it is printed with, a figure a run has not left out). With
+`Saved\Baselines\aq1` removed, `-Compare aq1` read it and gave 444 of 444 with the same hashes; with one scenario's hash and pelvis drift
+changed in a copy, it named that scenario and `pelvis drift cm: 5.5 -> 0.88`.
+
+Open: the acceptance's week of commits each with its verdict, from 9 December; and a baseline rebuilt from git alone on another
+revision than HEAD (a checkout, a build and the suite), which needs a quiet hour of the machine.

@@ -562,10 +562,42 @@ function Test-EngineRoom {
     return $null
 }
 
+function Get-RunningGate {
+    # The gate that runs now (Tools\gate.ps1; AQ-28), as its Saved\Gate\running.json says ({ pid, start, commit, mode }), or nothing:
+    # a file whose process has ended, or whose id is another process's by now, is no gate.
+    $file = Join-Path $RepoRoot 'Saved\Gate\running.json'
+    if (-not (Test-Path $file)) { return $null }
+    $gate = $null
+    try { $gate = Get-Content $file -Raw | ConvertFrom-Json } catch { return $null }
+    if (-not $gate -or -not $gate.pid) { return $null }
+    $process = Get-Process -Id ([int]$gate.pid) -ErrorAction SilentlyContinue
+    if (-not $process) { return $null }
+    $start = $null
+    try { $start = $process.StartTime } catch { }
+    if ($start -and $gate.start -and [Math]::Abs(($start - [datetime]$gate.start).TotalSeconds) -gt 1.0) { return $null }
+    return $gate
+}
+
+function Wait-Gate {
+    # Waits while a gate runs (a minute for a commit's check, about ten for the night's), and says so once, on the error stream; the
+    # gate's own runs do not wait (SANDBOX_GATE). Its runs would otherwise share the machine with this one, its build hold the
+    # module DLLs this one's engine has open, and timed figures read longer.
+    param([string]$What = 'this run')
+    if ($env:SANDBOX_GATE -eq '1') { return }
+    $said = $false
+    while ($true) {
+        $gate = Get-RunningGate
+        if (-not $gate) { return }
+        if (-not $said) { [Console]::Error.WriteLine("GATE NOTE: $What waits for the gate's $($gate.mode) check of $(([string]$gate.commit).Substring(0, 7)) to end (Tools\gate.ps1 -Status)"); $said = $true }
+        Start-Sleep -Seconds 2
+    }
+}
+
 function Wait-EngineRoom {
     # Waits until one more engine process may start, and says so once if it has to wait (on the error stream, so that a tool's
-    # first line stays its verdict).
+    # first line stays its verdict). A gate that runs is waited for first (Wait-Gate).
     param([double]$NeedGB = 1.8, [string]$What = 'an engine process')
+    Wait-Gate -What $What
     $said = $null
     while ($true) {
         $why = Test-EngineRoom -NeedGB $NeedGB

@@ -20,7 +20,10 @@ with stage D's main part beside them (decision 542). **AQ-1 built, 9 December** 
 a scope of the CPU trace and a stat, every run writes `game_ms`, the suite prints the worst of each part as a figure,
 `Tools\frame-budget.ps1` shows the game thread beside the GPU, and `Tools\profile.ps1` reads a trace by Unreal Insights; the
 figures every later saving is held to are in [`docs/testing.md`, "AQ-1"](testing.md#aq-1-the-game-thread-measured-9-december-2026).
-Found by it: a body's first get-up builds the motion library in one frame, about 180 ms.
+Found by it: a body's first get-up builds the motion library in one frame, about 180 ms. **AQ-28 built, 9 December** (decision 543): a task of
+Windows's scheduler checks every commit when the machine is quiet (`Tools\gate.ps1`; the build, the unit tests, the smoke tier,
+the documents) and each night the check set; the verdicts in `Saved\Gate`, `Tools\gate.ps1 -Status` read first in a session; the
+suite's baseline of a named revision committed small in `Baselines`.
 
 **The headset's frame, 5 December 2026 (decision 390; [`docs/headset-performance.md`](headset-performance.md)):** 12.25 ms of GPU time a frame in the headset on 4 December, 45 frames a second for 90. Audited on a desktop stand; by the owner's word the values that leave the picture as it is to the eye are on for the headset's runs (`Config\HeadsetCVars.txt`: the hair's occlusion of the skin off, the occlusion in one pass, subsurface at half size, one shadow for the whole character): 13.3 ms at the face become 7.85 on the stand, about 7.5 expected in the headset. **Not yet measured in the headset; the owner's look there is next**, with the hair's voxels and the target at 80% in reserve.
 

@@ -17,6 +17,8 @@ param(
 )
 . "$PSScriptRoot\common.ps1"
 
+# A gate's engine processes hold the module DLLs as well (Tools\gate.ps1, AQ-28): its check is waited for.
+Wait-Gate -What 'the build'
 # A pool's processes hold the module DLLs (Tools\pool.ps1; SP-5): stopped once the jobs in it are done, 5 minutes at most.
 $poolWhy = Stop-Pool
 if ($poolWhy) { Write-Output "BUILD ERROR: the pool did not stop: $poolWhy (Tools\pool.ps1 -Status)"; exit 1 }
