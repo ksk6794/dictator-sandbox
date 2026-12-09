@@ -285,7 +285,10 @@ and 54, and by decision 105 of 29 November). Every other document points here; w
 [`docs/testing.md`](testing.md).
 
 **Now (7 December 2026): L1 to L8 were done on 1 December (L8, decision 193), and R4 is under way** (decisions 237 and 243;
-what of it is on is listed at the end of [R4](#r4-the-soft-upright-body)).
+what of it is on is listed at the end of [R4](#r4-the-soft-upright-body)). **Since 9 December 2026 R4 is paused** (decision 541):
+stages A and B of [the architecture audit's plan](architecture-audit.md) run first, one after the other, with no hash moved (the
+game thread measured, the runner as trackers, then the body controller taken apart into what it senses, its states, behaviours
+and arbiters that decide); R4 then goes on, on the new structure. Where the plan's stages C and D go is open.
 
 **The order from 29 November 2026 (decision 105).** Items 1 to 4 and 6 below are done. Next comes **the living body, L1 to L8**
 ([its plan](#the-living-body-l1-to-l8)), placed by the owner before item 5: the body is made to read as a living one on film, part
