@@ -1452,6 +1452,8 @@ private:
 	bool bSensing = false;
 	/** The body a bone's name has (the welded body's, as Mesh->GetBodyInstance gives it), as the tick began; null for none. */
 	const FSandboxSensedBody* SenseBody(FName Bone) const;
+	/** Every body by its index, as the tick began (outside the tick, as they are now; a slot with no body not valid). */
+	const TArray<FSandboxSensedBody>& SensedBodies() const;
 	ESandboxMuscleGroup GroupOf(FName Bone) const { return BoneTable.GroupOf(Bone); }
 	/** The mesh's animation instance as the sandbox's, cast again only when the mesh has another (AQ-2). */
 	USandboxAnimInstance* AnimInstance() const;

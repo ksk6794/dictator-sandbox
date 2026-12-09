@@ -2502,7 +2502,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 	{
 		// Decision 243's trial: the clip laid at the body's feet, its feet at the time asked for onto the body's, turned about the vertical.
 		const FSandboxClipPose* Clip = FindClip(ClipHold.Path);
-		const FBodyInstance* BodyFeet[2] = { Mesh->GetBodyInstance(Tuning.Rig.FootLeft), Mesh->GetBodyInstance(Tuning.Rig.FootRight) };
+		const FSandboxSensedBody* BodyFeet[2] = { SenseBody(Tuning.Rig.FootLeft), SenseBody(Tuning.Rig.FootRight) };
 		FTransform ClipFeet[2];
 		if (Clip && BodyFeet[0] && BodyFeet[1] && Clip->ReachedBodyAt(Tuning.Rig.FootLeft, ClipHold.TimeS, ClipFeet[0]) &&
 			Clip->ReachedBodyAt(Tuning.Rig.FootRight, ClipHold.TimeS, ClipFeet[1]))
@@ -2608,7 +2608,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 					double Tilt[2] = { 0.0, 0.0 };
 					for (int32 Side = 0; Side < 2; ++Side)
 					{
-						const FBodyInstance* Own = BodyFeet[Side];
+						const FSandboxSensedBody* Own = BodyFeet[Side];
 						const FQuat Clipped = Turn * (Side == 0 ? L : R).GetRotation();
 						const FQuat Delta = Clipped * Own->GetUnrealWorldTransform().GetRotation().Inverse();
 						FQuat Level;
@@ -3006,7 +3006,7 @@ void USandboxBodyController::UpdateStumble()
 		return;
 	}
 	// The body's lower foot is the one the stumble has down as its lead begins.
-	const FBodyInstance* Feet[2] = { Mesh->GetBodyInstance(Tuning.Rig.FootLeft), Mesh->GetBodyInstance(Tuning.Rig.FootRight) };
+	const FSandboxSensedBody* Feet[2] = { SenseBody(Tuning.Rig.FootLeft), SenseBody(Tuning.Rig.FootRight) };
 	if (!Feet[0] || !Feet[1])
 	{
 		return;
@@ -3870,9 +3870,9 @@ bool USandboxBodyController::IsAtRest() const
 	double MassKg = 0.0;
 	double LinearSquared = 0.0;
 	double AngularSquared = 0.0;
-	for (const FBodyInstance* Body : Mesh->Bodies)
+	for (const FSandboxSensedBody& Each : SensedBodies())
 	{
-		if (Body && Body->IsValidBodyInstance())
+		if (const FSandboxSensedBody* Body = &Each; Body->IsValidBodyInstance())
 		{
 			const double BodyMassKg = Body->GetBodyMass();
 			MassKg += BodyMassKg;
@@ -4587,9 +4587,9 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 				}
 			}
 			GetUpRun.bStartBlend = true;
-			for (const FBodyInstance* Instance : Mesh->Bodies)
+			for (const FSandboxSensedBody& Each : SensedBodies())
 			{
-				if (Instance && Instance->IsValidBodyInstance())
+				if (const FSandboxSensedBody* Instance = &Each; Instance->IsValidBodyInstance())
 				{
 					FTransform Lay = Instance->GetUnrealWorldTransform();
 					Lay.SetScale3D(FVector::OneVector);
@@ -4843,9 +4843,9 @@ bool USandboxBodyController::StartTablePalms(const FVector Palms[2], const FVect
 	TableRun.TopZ = TopZ;
 	TableRun.bLayHeld = true;
 	Animation->SetLayer(TableRun.Lay, 1.0);
-	for (const FBodyInstance* Instance : Mesh->Bodies)
+	for (const FSandboxSensedBody& Each : SensedBodies())
 	{
-		if (Instance && Instance->IsValidBodyInstance())
+		if (const FSandboxSensedBody* Instance = &Each; Instance->IsValidBodyInstance())
 		{
 			FTransform Lay = Instance->GetUnrealWorldTransform();
 			Lay.SetScale3D(FVector::OneVector);
@@ -5624,7 +5624,7 @@ void USandboxBodyController::MeasureGetUpShape(const FTransform& PelvisNow, doub
 	if (GetUpView.RiseFeetCm < 0.0 && PelvisNow.GetLocation().Z - GetUpFloorZ() >= 70.0)
 	{
 		const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-		const FBodyInstance* Feet[2] = { Mesh->GetBodyInstance(Tuning.Rig.FootLeft), Mesh->GetBodyInstance(Tuning.Rig.FootRight) };
+		const FSandboxSensedBody* Feet[2] = { SenseBody(Tuning.Rig.FootLeft), SenseBody(Tuning.Rig.FootRight) };
 		if (Chest && Chest->IsValidBodyInstance() && Feet[0] && Feet[0]->IsValidBodyInstance() && Feet[1] && Feet[1]->IsValidBodyInstance())
 		{
 			const FVector Trunk = Chest->GetUnrealWorldTransform().GetLocation() - PelvisNow.GetLocation();
@@ -12844,7 +12844,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					if (Tuning.Life.PullFootOutCm > 0.0 && PullFootSide < 0 && (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) &&
 						(StruckGroup == ESandboxMuscleGroup::Toes || BoneTable.Of(FrameBone).bFootPrefix))
 					{
-						const FBodyInstance* Feet[2] = { Mesh->GetBodyInstance(FootBoneName[0]), Mesh->GetBodyInstance(FootBoneName[1]) };
+						const FSandboxSensedBody* Feet[2] = { SenseBody(FootBoneName[0]), SenseBody(FootBoneName[1]) };
 						if (Feet[0] && Feet[1] && Feet[0]->IsValidBodyInstance() && Feet[1]->IsValidBodyInstance())
 						{
 							const double Away[2] = { FVector::DistSquared2D(Feet[0]->GetCOMPosition(), FramePointCm),
@@ -14946,9 +14946,9 @@ double USandboxBodyController::NearestViewerCm() const
 		{
 			continue;
 		}
-		for (const FBodyInstance* Body : Mesh->Bodies)
+		for (const FSandboxSensedBody& Each : SensedBodies())
 		{
-			if (Body && Body->IsValidBodyInstance())
+			if (const FSandboxSensedBody* Body = &Each; Body->IsValidBodyInstance())
 			{
 				const double DistanceCm = FVector::Dist2D(Thing.LocationCm, Body->GetCOMPosition());
 				BestCm = BestCm < 0.0 ? DistanceCm : FMath::Min(BestCm, DistanceCm);
@@ -17281,9 +17281,9 @@ bool USandboxBodyController::NearestViewer(double MaxCm, FVector& OutCm) const
 		{
 			continue;
 		}
-		for (const FBodyInstance* Body : Mesh->Bodies)
+		for (const FSandboxSensedBody& Each : SensedBodies())
 		{
-			if (Body && Body->IsValidBodyInstance())
+			if (const FSandboxSensedBody* Body = &Each; Body->IsValidBodyInstance())
 			{
 				const double DistanceCm = FVector::Dist2D(Thing.LocationCm, Body->GetCOMPosition());
 				if (DistanceCm <= MaxCm && (BestCm < 0.0 || DistanceCm < BestCm))
@@ -18666,6 +18666,27 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 		}
 		SetAssistTarget(Assist);
 	}
+}
+
+const TArray<FSandboxSensedBody>& USandboxBodyController::SensedBodies() const
+{
+	// Outside the tick: every body as it is now.
+	if (!bSensing && Mesh)
+	{
+		Sense.Bodies.SetNum(Mesh->Bodies.Num());
+		for (int32 Index = 0; Index < Mesh->Bodies.Num(); ++Index)
+		{
+			if (const FBodyInstance* Body = Mesh->Bodies[Index])
+			{
+				Sense.Bodies[Index].Sample(*Body);
+			}
+			else
+			{
+				Sense.Bodies[Index] = FSandboxSensedBody();
+			}
+		}
+	}
+	return Sense.Bodies;
 }
 
 const FSandboxSensedBody* USandboxBodyController::SenseBody(FName Bone) const
