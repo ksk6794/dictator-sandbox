@@ -19869,6 +19869,14 @@ today's above): from 0.85 s after the blow the face foreshortens as the head lif
 on the right shin, 15.5 N*s, one look asked for), which fails at 0. The suite 444 of 444; the stand on three seeds 150 of 150, every run's hashes as `seeds530`; the scorecard
 (`-Quick`, `Saved\Natural\n9_533`) with every verdict of `final9c`. On; baseline `rev533`.
 
+A fresh reader of the code (`80a75f4..ca35e8e`, 05:48) found nothing serious and two things put right: on a body on its front the leg lies
+along the chest's underside and the look would bow the face into the floor (and hold a prone turn back up to 2.5 s): the look is now a body
+on its back's only, the trunk's front 0.3 or more over level as `behaviour.palm_lower_lying` reads it, begun and kept; and a second strike
+during a lying look began it afresh, the head going to the player or the front for the look's delay and back: it is now the look's next
+look, as an upright body's. The suite against `rev533`: `room_movable_fall_gets_up` back to `rev532b`'s hashes (its strike is a falling
+table's, on the thigh of a body lying half on its side under it, `Saved\Films\room_movable_fall_gets_up`), every other the same;
+`hurt_lying_crate_on_shin` looks as before. Baseline `rev533b`.
+
 ### A foot pulled out from under a thing that struck it (decision 532)
 
 Decision 530's look down left the foot where it was: the 10 kg box let fall from 70 cm on the left foot rested on the toes, and the heavy box

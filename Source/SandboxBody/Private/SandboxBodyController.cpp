@@ -12628,8 +12628,11 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const ESandboxMuscleGroup StruckGroup = FSandboxBodyTuning::GroupOfBone(FrameBone);
 			const bool bLookDown = Tuning.Behaviour.LookDownStruck > 0.5 && (StruckGroup == ESandboxMuscleGroup::Legs || StruckGroup == ESandboxMuscleGroup::Toes) &&
 				-LookNs.Z > LookNs.Size2D() && ElapsedS - DownThingS <= Tuning.Thresholds.FlinchWindowS;
-			// Decision 533 (behaviour.look_lying_struck): such a blow on a body that lies is looked at too.
-			const bool bLookLying = bLookDown && State == ESandboxBodyState::Lying && Tuning.Behaviour.LookLyingStruck > 0.5;
+			// Decision 533 (behaviour.look_lying_struck): such a blow on a body that lies on its back is looked at too (on its front the look
+			// down the body would bow the face into the floor; the back read as behaviour.palm_lower_lying reads it).
+			constexpr double LookLyingFrontZ = 0.3;
+			const bool bLookLying = bLookDown && State == ESandboxBodyState::Lying && Tuning.Behaviour.LookLyingStruck > 0.5 &&
+				TrunkForward().Z >= LookLyingFrontZ;
 			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && (CanLookAtBlow() || bLookLying) && (!BlowWay.IsNearlyZero() || bLookDown) && LookHead &&
 				LookHead->IsValidBodyInstance())
 			{
@@ -12661,7 +12664,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				// Looking already: the head stays on the last one until the new look is due (with the start put off, it swung back toward
 				// the front for the delay and then turned again; the fifth window's last reading).
 				const bool bLookingNow = LookBlowDueS >= 0.0 && ElapsedS >= LookBlowDueS && ElapsedS < LookBlowUntilS;
-				if (bLookingNow && !bLookLying && !bLookBlowLying)
+				// (A lying body's look and an upright one's do not follow each other as the next look: one of them begins afresh.)
+				if (bLookingNow && bLookLying == bLookBlowLying)
 				{
 					LookBlowNextCm = Point;
 					bLookBlowNextAtViewer = bAtViewer;
@@ -17548,7 +17552,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (LookBlowDueS >= 0.0)
 	{
 		// (Decision 533: a lying body's look at its leg ends as it leaves the floor; the get-up's own looks are the upright rules'.)
-		const bool bMayLook = bLookBlowLying ? State == ESandboxBodyState::Lying : CanLookAtBlow();
+		constexpr double LookLyingFrontZ = 0.3;
+		const bool bMayLook = bLookBlowLying ? State == ESandboxBodyState::Lying && TrunkForward().Z >= LookLyingFrontZ : CanLookAtBlow();
 		if (!bMayLook || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS || Tuning.Behaviour.LookAtBlow <= 0.5)
 		{
 			bLookBlowLying = false;
