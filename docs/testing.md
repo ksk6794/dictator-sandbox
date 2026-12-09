@@ -19854,6 +19854,18 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### Both palms on what a staggering body goes into (decision 529)
+
+A trial switch (behaviour.brace, now taken out): a staggering or flinching body whose chest goes at 0.3 m/s or more toward a thing that stays
+where it is (the static world, or the player's capsule, a component of an object type of its own), found by a sweep of 8 cm within 70 cm ahead,
+facing it within about 50 degrees and to be met within 0.6 s, put both hands there, 18 cm to each side and 9 cm off it, 10 cm under the shoulders,
+in over 0.15 s, for 1.2 s, let go at once on a fall. On the 18 probes of decisions 527 and 528 (`Saved\Sweeps\n9_529`) it began in 12, at
+3.011 s, one tick after the blow, with the chest at 3.3 to 8.3 m/s and 8 to 69 cm from the thing: the hands were still on their way when the face
+met the player (`Saved\Films\t529_p100`, `t529_p45`), the fall's own catch then took the arms as before, and at the session room's wall the head
+struck at 3.89 m/s for 2.47 at 200 N*s, while at 120 N*s a sign of a fall came that the switch at 0 has not. The six runs with nothing ahead kept
+their hashes. Taken out, the build back to `rev527`'s hashes (the smoke tier). A slow drift into a wall (the one brace begun at 0.92 m/s) is the
+only case with time for the hands; left for the owner's word.
+
 ### A body shoved into the player (decision 528)
 
 The body (`fp_crate_50`'s, no crate) shoved from behind toward the player's capsule standing before it (an effector `body` held still,
