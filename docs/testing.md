@@ -19854,6 +19854,21 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### Probes after decision 526, without a change (9 December 2026, from 03:05)
+
+A box thrown hard at the back of the head (10.8 m/s, felt 20 N*s by decision 501) makes the body flinch, lay its right palm on the back of
+its head and bow its head forward; at the temple the palm goes to the temple (`Saved\Sweeps\n9_throwback`, film
+`Saved\Films\tbh_back\close.jpg`, the side above and the back below). A push of 30, 60 or 80 N*s into the chest with the crate of 10 kg
+35 or 50 cm behind, or the light box 35 cm behind, ends standing in all twelve: the stepping heel meets the crate and shoves it 16 to
+36 cm, the step comes out shorter, the trunk leans back over it and the body steps forward again (`n9_stepprops`, film
+`Saved\Films\sp60c`); the box is kicked 1.3 m. A held bat swung across the thighs at the torso swing's pace (`prop_bat_blow_torso`'s
+path lowered) struck the left thigh with 6.6 N*s, a flinch; faster swings trailed past the legs (decision 521's question); a probe
+aimed lower, with the bat turned, never met the body and was left. The session room's chair is static, as its table (decision 512): a
+hand stops on it and cannot take it; put to the owner. The check set after decisions 525 and 526 and the trip's mend
+(`Saved\Checks\night9_0305`) passes whole (the stand 50 of 50, three seeds 150 of 150 with 143 at the first attempt), the scorecard's
+verdicts are those of 02:10, and the session's self-tests pass (the room with things, the walk in the room, its record and replay, the grab
+demo).
+
 ### A thrown thing on the trunk felt apart from a fist, on at 20 (decision 526)
 
 Decision 515 built `reactions.sharp_trunk_thing_ns` and left it at 0: at 20 a body getting up was no longer laid flat by a bat thrown at its
