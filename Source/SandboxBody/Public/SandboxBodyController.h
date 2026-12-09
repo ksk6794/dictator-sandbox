@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxCoverPalms;
 class FSandboxKnockdownFace;
 class FSandboxArmPull;
 class FSandboxHurtTrunk;
@@ -639,9 +640,12 @@ private:
 	FSandboxArmPull* ArmPull = nullptr;
 	/** L3, C44 (behaviour.knockdown_face) and FR-62 (behaviour.fall_hurt): made always. */
 	FSandboxKnockdownFace* KnockdownFace = nullptr;
+	/** L3, C43 (behaviour.cover_palms): made always. */
+	FSandboxCoverPalms* CoverPalms = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxCoverPalms;
 	friend class FSandboxKnockdownFace;
 	friend class FSandboxArmPull;
 	friend class FSandboxHurtTrunk;
@@ -2031,17 +2035,6 @@ private:
 	bool IsArmHeld(int32 Side) const;
 	/** When the world last pushed on each arm's hand or forearm with behaviour.palm_carry_n or more (ArmCarries); kept only while a hold on the floor may ask. */
 	double ArmCarriedS[2] = { -1.0e9, -1.0e9 };
-	/**
-	 * L3, C43 (behaviour.cover_palms): the palms on the struck place over a cover's pose on the floor: wanted since a cover began
-	 * (the place on the struck body and the way out of it, in its frame), on, and which hands it laid.
-	 */
-	bool bCoverPalmsWanted = false;
-	bool bCoverPalmsOn = false;
-	bool bCoverPalm[2] = { false, false };
-	FName CoverPalmBone;
-	FVector CoverPalmPointLocal = FVector::ZeroVector;
-	FVector CoverPalmOutLocal = FVector::ZeroVector;
-	void UpdateCoverPalms(double DeltaTime);
 	/** The trunk's own up and front, from its shoulders and its pelvis (for a body that lies); false if they cannot be told. */
 	bool TrunkOwnWays(FVector& OutUp, FVector& OutFront) const;
 	/** The trunk's outermost surface near a point, seen from a way: which of its three bodies has it, the point and the way out. */

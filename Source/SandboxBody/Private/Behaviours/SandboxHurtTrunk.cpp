@@ -1,6 +1,7 @@
 #include "SandboxHurtTrunk.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCoverPalms.h"
 #include "SandboxKnockdownFace.h"
 #include "SandboxBodyShared.h"
 #include "SandboxCore.h"
@@ -26,7 +27,7 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 	// arms, and no cover has begun since (the cover takes the place: its own palms lie on it).
 	const bool bLying = bStruckLying;
 	const ESandboxBodyState HoldState = bLying ? ESandboxBodyState::Lying : ESandboxBodyState::Standing;
-	const bool bLyingFree = !bLying || ((Body.Tuning.Behaviour.Protect <= 0.5 || Body.ElapsedS >= Body.ProtectUntilS) && Body.ProtectShare <= 0.0 && !Body.bCoverPalmsOn &&
+	const bool bLyingFree = !bLying || ((Body.Tuning.Behaviour.Protect <= 0.5 || Body.ElapsedS >= Body.ProtectUntilS) && Body.ProtectShare <= 0.0 && !Body.CoverPalms->IsOn() &&
 		!Body.KnockdownFace->IsOn() && !Body.StruggleRun.bAttempting && !Body.Offer.bActive && !Body.bGetUpCommanded);
 	const bool bCan = (bLying ? Life.HurtTrunkLying > 0.5 && Body.States.Now == ESandboxBodyState::Lying : Life.HurtTrunk > 0.5 && Body.IsUpright() && Body.States.Now != ESandboxBodyState::GetUp) &&
 		Body.Tuning.Behaviour.PalmHold > 0.5 && !Body.IsPosedFromOutside() && bLyingFree && Struck && Struck->IsValidBodyInstance();

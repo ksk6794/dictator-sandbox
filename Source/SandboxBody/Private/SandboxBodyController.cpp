@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxCoverPalms.h"
 #include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxArmPull.h"
 #include "SandboxBodyShared.h"
@@ -472,6 +473,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	HurtTrunk = nullptr;
 	ArmPull = nullptr;
 	KnockdownFace = nullptr;
+	CoverPalms = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
@@ -624,6 +626,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!KnockdownFace)
 	{
 		KnockdownFace = static_cast<FSandboxKnockdownFace*>(Behaviours.Add_GetRef(MakeUnique<FSandboxKnockdownFace>(*this)).Get());
+	}
+	if (!CoverPalms)
+	{
+		CoverPalms = static_cast<FSandboxCoverPalms*>(Behaviours.Add_GetRef(MakeUnique<FSandboxCoverPalms>(*this)).Get());
 	}
 }
 
@@ -5707,17 +5713,17 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 	// L3, C43 (behaviour.cover_palms): the struck place, for the palms to be laid on over the cover's pose: where the blow met the
 	// struck body if it was this frame's (an impulse given at the body's middle has none: then the trunk's front, or a leg's), kept on
 	// that body. Nothing with the switch at 0.
-	bCoverPalmsWanted = false;
+	CoverPalms->bWanted = false;
 	// (Palms that lie on an earlier cover's place are let go: the new place is taken when the hands are free.)
-	for (int32 Side = 0; Side < 2 && bCoverPalmsOn; ++Side)
+	for (int32 Side = 0; Side < 2 && CoverPalms->bOn; ++Side)
 	{
-		if (bCoverPalm[Side])
+		if (CoverPalms->bPalm[Side])
 		{
 			ReleasePalm(Side);
-			bCoverPalm[Side] = false;
+			CoverPalms->bPalm[Side] = false;
 		}
 	}
-	bCoverPalmsOn = false;
+	CoverPalms->bOn = false;
 	if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place == ECoverPlace::Head && Tuning.Behaviour.CoverHeadPalms > 0.5)
 	{
 		// Decision 139: both palms together on the back of the head, the elbows before the face. The back of the head is the head's
@@ -5731,10 +5737,10 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 			Out.Z > -Tuning.Behaviour.CoverHeadFloorShare)
 		{
 			const FTransform HeadNow = Head->GetUnrealWorldTransform();
-			CoverPalmBone = Tuning.Rig.Head;
-			CoverPalmPointLocal = HeadNow.InverseTransformPositionNoScale(On);
-			CoverPalmOutLocal = HeadNow.InverseTransformVectorNoScale(Out);
-			bCoverPalmsWanted = true;
+			CoverPalms->PlaceBone = Tuning.Rig.Head;
+			CoverPalms->PointLocal = HeadNow.InverseTransformPositionNoScale(On);
+			CoverPalms->OutLocal = HeadNow.InverseTransformVectorNoScale(Out);
+			CoverPalms->bWanted = true;
 		}
 	}
 	else if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place != ECoverPlace::Head)
@@ -5768,10 +5774,10 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 			if (OnBody && OnBody->IsValidBodyInstance() && (!IsTrunkBone(OnBone) || FVector::DotProduct(Out, Front) > -0.2))
 			{
 				const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-				CoverPalmBone = OnBone;
-				CoverPalmPointLocal = OnNow.InverseTransformPositionNoScale(On);
-				CoverPalmOutLocal = OnNow.InverseTransformVectorNoScale(Out);
-				bCoverPalmsWanted = true;
+				CoverPalms->PlaceBone = OnBone;
+				CoverPalms->PointLocal = OnNow.InverseTransformPositionNoScale(On);
+				CoverPalms->OutLocal = OnNow.InverseTransformVectorNoScale(Out);
+				CoverPalms->bWanted = true;
 			}
 		}
 	}
@@ -6540,9 +6546,9 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		LimbClaims.Ask(ArmLimbs[HurtTrunk->HandSide], ESandboxLimbUser::Palm);
 	}
 	// L3: the palms on the face after a knockdown and over a cover on the floor (nothing while neither is on).
-	for (int32 Side = 0; Side < 2 && (KnockdownFace->bOn || bCoverPalmsOn); ++Side)
+	for (int32 Side = 0; Side < 2 && (KnockdownFace->bOn || CoverPalms->bOn); ++Side)
 	{
-		if ((KnockdownFace->bOn && KnockdownFace->bPalm[Side]) || (bCoverPalmsOn && bCoverPalm[Side]))
+		if ((KnockdownFace->bOn && KnockdownFace->bPalm[Side]) || (CoverPalms->bOn && CoverPalms->bPalm[Side]))
 		{
 			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
 		}
@@ -6622,7 +6628,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	LimbClaims.EndTick(ElapsedS, DeltaTime);
 	// Measuring only (decision 137): palms that hold a place of a body that lies, or are being let go from one.
 	BehaviourView.bPalmsHoldLyingNow = States.Now == ESandboxBodyState::Lying &&
-		(KnockdownFace->bOn || bCoverPalmsOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
+		(KnockdownFace->bOn || CoverPalms->bOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
 }
 
 void USandboxBodyController::PlaceOfferArm(int32 Side, const FVector& Point, double Weight)
@@ -15544,161 +15550,6 @@ bool USandboxBodyController::ArmCarries(int32 Side) const
 	return ElapsedS - ArmCarriedS[Side] <= Tuning.Behaviour.PalmCarryHoldS;
 }
 
-void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateCoverPalms);
-	// L3, item 6 (C43): while a body that lies covers a struck trunk, groin or leg, the palms are laid on the struck place over the
-	// cover's pose. Let go with the cover, when the body is no longer lying, for a struggle, a pose from outside or a knockdown's
-	// face hold, or when a hand from outside takes a holding arm (an offered hand waits for the cover's end).
-	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	static const FName Forearms[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
-	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
-	const bool bHeadPalms = CoverPlace == ECoverPlace::Head && Life.CoverHeadPalms > 0.5;
-	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && ElapsedS < ProtectUntilS && bProtectPose && (CoverPlace != ECoverPlace::Head || bHeadPalms) &&
-		States.Now == ESandboxBodyState::Lying;
-	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
-	const bool bFree = !StruggleRun.bAttempting && !IsPosedFromOutside() && !KnockdownFace->bOn;
-	const FSandboxSensedBody* Struck = SenseBody(CoverPalmBone);
-	if (bCoverPalmsWanted && !bCoverPalmsOn)
-	{
-		if (ElapsedS >= ProtectUntilS || States.Now == ESandboxBodyState::GetUp || IsUpright() || (CoverPlace == ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
-		{
-			bCoverPalmsWanted = false;
-		}
-		else if (bHeadPalms && ElapsedS >= ProtectUntilS - Life.PalmTurnOutS - Life.PalmReleaseS)
-		{
-			// (Not in the last of the cover, where a head's palms are let go: laid and let go in one tick, the hold was counted and never
-			// made; the reading of 30 November, evening.)
-			bCoverPalmsWanted = false;
-		}
-		else if (bCovering && bFree && ProtectShare >= 0.5)
-		{
-			const FTransform StruckNow = Struck->GetUnrealWorldTransform();
-			const FVector Place = StruckNow.TransformPositionNoScale(CoverPalmPointLocal);
-			const FVector Out = StruckNow.TransformVectorNoScale(CoverPalmOutLocal).GetSafeNormal();
-			FVector Up = FVector::UpVector;
-			FVector Front = Out;
-			// The trunk's own ways when they can be had; otherwise the world's up and the way out of the place.
-			FVector OwnUp;
-			FVector OwnFront;
-			if (TrunkOwnWays(OwnUp, OwnFront))
-			{
-				Up = OwnUp;
-				Front = OwnFront;
-			}
-			const FVector LeftWay = -FVector::CrossProduct(Up, Front).GetSafeNormal();
-			// Which hands: free, not held, not carrying the body, and within the arm's reach of the place.
-			bool bUse[2] = { false, false };
-			bool bWait = false;
-			for (int32 Side = 0; Side < 2; ++Side)
-			{
-				const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
-				const FSandboxSensedBody* Forearm = SenseBody(Forearms[Side]);
-				const FSandboxSensedBody* Hand = SenseBody(Side == 0 ? FName(TEXT("hand_l")) : FName(TEXT("hand_r")));
-				if (!Shoulder || !Forearm || !Hand || !Shoulder->IsValidBodyInstance() || !Forearm->IsValidBodyInstance() || !Hand->IsValidBodyInstance())
-				{
-					continue;
-				}
-				const FVector ShoulderAt = Shoulder->GetUnrealWorldTransform().GetLocation();
-				const double ReachCm = FVector::Dist(ShoulderAt, Forearm->GetUnrealWorldTransform().GetLocation()) +
-					FVector::Dist(Forearm->GetUnrealWorldTransform().GetLocation(), Hand->GetUnrealWorldTransform().GetLocation()) + Life.PalmAlongCm;
-				// Within the arm's reach, short of the straight arm a palm cannot lie flat with (a fixed design constant, decision 261).
-				constexpr double ReachShare = 0.95;
-				bUse[Side] = !IsArmHeld(Side) && !ArmCarries(Side) && FVector::Dist(ShoulderAt, Place) <= ReachShare * ReachCm;
-				// A hand that could come but is still being let go by another hold (the face held after a knockdown) is waited
-				// for: the palms are laid together.
-				bWait = bWait || (bUse[Side] && !IsHandFree(Side));
-			}
-			if (bWait || (!bUse[0] && !bUse[1]))
-			{
-				// (No hand reaches the place yet: a leg drawn up by the cover's pose comes within reach.)
-				return;
-			}
-			const bool bBoth = bUse[0] && bUse[1];
-			int32 Laid = 0;
-			for (int32 Side = 0; Side < 2; ++Side)
-			{
-				bCoverPalm[Side] = false;
-				if (!bUse[Side])
-				{
-					continue;
-				}
-				// Two palms on one place lie one above the other along the trunk's own up (on a leg as well), each a little to
-				// its own side; one palm lies on the place itself.
-				// (The back of a covered head: side by side, each cover_head_spread_cm to its own side, the palms together.)
-				const FVector Near = bHeadPalms ? Place + (bBoth ? (Side == 0 ? LeftWay : -LeftWay) * Life.CoverHeadSpreadCm : FVector::ZeroVector)
-					: bBoth ? Place + (Side == 0 ? LeftWay : -LeftWay) * Life.PalmStackSideCm + Up * (Side == 0 ? Life.PalmStackCm : -Life.PalmStackCm) : Place;
-				FName OnBone = CoverPalmBone;
-				FVector On;
-				FVector Way;
-				const bool bFound = IsTrunkBone(CoverPalmBone) ? FindTrunkSurface(Near, Out, OnBone, On, Way) : FindSurface(*Struck->Engine, Near, Out, On, Way);
-				const FSandboxSensedBody* OnBody = bFound ? SenseBody(OnBone) : nullptr;
-				if (OnBody && OnBody->IsValidBodyInstance())
-				{
-					const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-					StartPalm(Side, OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Way), /*bBehind*/ false, /*bHeadCover*/ bHeadPalms);
-					bCoverPalm[Side] = true;
-					++Laid;
-				}
-			}
-			bCoverPalmsWanted = false;
-			bCoverPalmsOn = Laid > 0;
-			if (bCoverPalmsOn)
-			{
-				++BehaviourView.CoverPalmHolds;
-				BehaviourView.CoverPalmHands = Laid;
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: lays %d palm(s) on the struck %s over its cover at %.3f s"), Laid, *CoverPalmBone.ToString(), ElapsedS);
-			}
-		}
-	}
-	if (!bCoverPalmsOn)
-	{
-		return;
-	}
-	bool bKeep = bCovering && bFree;
-	if (bKeep && bHeadPalms && ElapsedS >= ProtectUntilS - Life.PalmTurnOutS - Life.PalmReleaseS)
-	{
-		// The palms of a covered head are let go before the cover is, so that the arms are back in the cover's pose (the hands at the
-		// head) as it fades: let go with it, an upper arm raised over the head went toward one by the side and its target turned over
-		// by 170 to 179 degrees in a frame.
-		bKeep = false;
-	}
-	if (bKeep && bHeadPalms && bCoverPalm[0] && bCoverPalm[1])
-	{
-		// Measuring only: the elbows' distance while both palms hold the back of the head (decision 139: as close as they go).
-		const FSandboxSensedBody* LeftFore = SenseBody(Forearms[0]);
-		const FSandboxSensedBody* RightFore = SenseBody(Forearms[1]);
-		if (LeftFore && RightFore && LeftFore->IsValidBodyInstance() && RightFore->IsValidBodyInstance())
-		{
-			const double GapCm = FVector::Dist(LeftFore->GetUnrealWorldTransform().GetLocation(), RightFore->GetUnrealWorldTransform().GetLocation());
-			const double Before = BehaviourView.CoverHeadBothS;
-			BehaviourView.CoverHeadBothS += DeltaTime;
-			BehaviourView.CoverHeadElbowGapMeanCm = Before > 0.0 ? (BehaviourView.CoverHeadElbowGapMeanCm * Before + GapCm * DeltaTime) / BehaviourView.CoverHeadBothS : GapCm;
-			BehaviourView.CoverHeadElbowGapMinCm = BehaviourView.CoverHeadElbowGapMinCm < 0.0 ? GapCm : FMath::Min(BehaviourView.CoverHeadElbowGapMinCm, GapCm);
-		}
-	}
-	for (int32 Side = 0; Side < 2 && bKeep; ++Side)
-	{
-		if (bCoverPalm[Side])
-		{
-			bKeep = !IsArmHeld(Side) && UpdatePalm(Side, DeltaTime);
-		}
-	}
-	if (bKeep)
-	{
-		return;
-	}
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (bCoverPalm[Side])
-		{
-			ReleasePalm(Side);
-			bCoverPalm[Side] = false;
-		}
-	}
-	bCoverPalmsOn = false;
-}
-
 void USandboxBodyController::ReleasePalm(int32 Side)
 {
 	// The hold is over for its user from here; the hand's turn is taken out first, then the arm is let go (UpdatePalmLetting).
@@ -16840,9 +16691,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		UpdatePalmLetting(DeltaTime);
 	}
 	// L3, C43 (behaviour.cover_palms): nothing at all while no cover wants its palms or has them.
-	if (bCoverPalmsWanted || bCoverPalmsOn)
+	if (CoverPalms->bWanted || CoverPalms->bOn)
 	{
-		UpdateCoverPalms(DeltaTime);
+		CoverPalms->Tick(DeltaTime);
 	}
 	// R2, step 10 (getup.fit_free_z): which bodies touched the world in the last step, kept for the carry before the impulses are cleared.
 	if (Tuning.GetUp.FitFreeZ > 0.5)
