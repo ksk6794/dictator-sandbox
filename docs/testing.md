@@ -19854,6 +19854,18 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A body held by the chest and shaken (a probe, without a change)
+
+Two hands take hold of a standing body's chest (`grab_lift_two_hands`' grip) and shake it toward and away along its facing for 3 s, at 1, 2
+and 3 Hz, 10 or 20 cm each way, then let go (`Saved\Sweeps\n9_shake`). Each pull toward the hands begins the pull walk (decision 432) and each
+push back ends its lead ("the hand holds back the body that has passed it"): the body is led, steps and staggers in turns, a palm comes to the
+held chest (`life.hold_hand`), no grip slipped and no joint stretched over 0.2 cm. At 10 cm it stands in all three; at 20 cm it falls in
+all three, at 1 and 2 Hz while shaken (6.9 and 6.4 s) and at 3 Hz in a stagger's long steps after the hands let go (`Saved\Films\sh_30_20`: it
+goes down forward with its arms out, its head meeting the floor at 2.7 m/s). The 3 Hz shake of 20 cm reads an energy gain of 116 J 0.3 s into that fall: the body, felled by its pelvis
+20 cm low in a lunge with both feet down, rises on its legs before it goes down. Gains of that kind are not new: of the suite's 444 runs of
+this morning 39 read over 40 J, up to 155 J (`tune_live_file`, a fall after a tuning change; `drop_npc`'s 118 J is the known one of `Specs/README.md`),
+95 J in `run_stumble_struck`'s fall. Not a change of the night; left as it is.
+
 ### A hand pressing down on the head or the shoulders (decision 531)
 
 An open hand of the player put on the top of the head, or both on the shoulders, and moved down 30 or 60 cm in 1 or 2 s, held 2 s and lifted
