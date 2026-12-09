@@ -34,7 +34,6 @@
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "SandboxBodyTuning.h"
 #include "SandboxCore.h"
-#include "SandboxDynamicResolution.h"
 #include "SandboxEffectorComponent.h"
 #include "SandboxEffectorRig.h"
 #include "SandboxFaceRigComponent.h"
@@ -453,7 +452,6 @@ ASandboxRagdollActor* FScenarioStage::SpawnBody(UWorld& World, const FScenarioSp
 		Groom->SetCastShadow(CVarCharacterShadow.GetValueOnGameThread() < 2);
 		Groom->RegisterComponent();
 	}
-	FSandboxDynamicResolution::InstallIfAsked();
 	if (CVarCharacterShadow.GetValueOnGameThread() >= 1)
 	{
 		Ragdoll->GetBodyMesh()->bLightAttachmentsAsGroup = true;

@@ -28,6 +28,7 @@
 #include "SandboxTargetRecording.h"
 #include "SandboxTrackedTargetSource.h"
 #include "SandboxTiming.h"
+#include "SandboxDynamicResolution.h"
 #include "ScenarioStage.h"
 #include "UnrealClient.h"
 
@@ -131,6 +132,9 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Fail(Error);
 		return;
 	}
+	// The headset's frame held to its budget by the size it is rendered at, if asked for (sandbox.DynamicResolution, decision 393): by
+	// the session, once; no longer by the first body a process makes, which carried it into every later run of a queue (AQ-7).
+	FSandboxDynamicResolution::InstallIfAsked();
 	// And laid down if the scenario lays it (decision 259).
 	if (Spec.bLaid)
 	{

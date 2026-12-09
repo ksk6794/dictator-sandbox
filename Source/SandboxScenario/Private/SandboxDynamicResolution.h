@@ -12,7 +12,7 @@
  * anti-aliasing brings the smaller picture up to it.
  *
  * A choice of drawing alone: it reads the GPU's time and writes the size a view is rendered at, nothing of a body. Off
- * unless `sandbox.DynamicResolution` is 1 when the first body is made.
+ * unless `sandbox.DynamicResolution` is 1 when the session starts (USandboxPlaySubsystem; a scenario run never installs it, AQ-7).
  */
 class FSandboxDynamicResolution
 {
