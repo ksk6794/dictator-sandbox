@@ -15,7 +15,8 @@ a second held; the lenses' mask (decision 538) given to the engine and saving 0 
   holds 42% of the 11.1 ms a frame has.** Since decision 539 (the same day) the engine renders at the size SteamVR asks for, its
   resolution setting deciding it (`xr.SecondaryScreenPercentage.HMDRenderTarget` 100 for 85); at SteamVR's 120%, the headset on the owner, 9.6 to 10.0 ms (12.1
   to 12.7 at the 99th percentile) for 7.07 at 85 in the same session: a view in the headset is where the headset looks, so only
-  runs of one session compare. What follows is
+  runs of one session compare; the owner then set SteamVR's slider to 100% (3400 x 3472 an eye): 8.16 to 8.19 ms, 11.2 to 11.4
+  at the 99th percentile. What follows is
   how it stood before.
 - In the headset (PlayStation VR2 through SteamVR, the target 2 x 3169 x 3230 at 85%): 12.25 ms of GPU time a frame on
   4 December 2026, against the 11.1 ms of 90 frames a second and the 9 ms of the budget. SteamVR runs the session at
