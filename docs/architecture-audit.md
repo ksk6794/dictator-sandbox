@@ -37,7 +37,9 @@ measures; no hash moved and every metric file the same key for key; left, with t
 series in `SampleFrame` ([`docs/testing.md`, "AQ-5"](testing.md#aq-5-the-runner-as-trackers-9-december-2026)). **AQ-6 is built** (9 December, decision 544):
 the controller's views apart, headers that only read them declare it, the body's feed apart from the scene's building, RigLogic
 private; no hash moved; its 30% not reached (26.6 s to 26.9 s: four compiles at a time on this machine, and two files of 11 to
-12 s that every edit of the header compiles), taken to AQ-11 by the owner ([`docs/testing.md`, "AQ-6"](testing.md#aq-6-headers-and-dependencies-9-december-2026)). Next: AQ-7. The order of work stays
+12 s that every edit of the header compiles), taken to AQ-11 by the owner ([`docs/testing.md`, "AQ-6"](testing.md#aq-6-headers-and-dependencies-9-december-2026)). **AQ-7 is
+built** (9 December): seven steps, no hash moved in any tool; left, the face's two items, in a file the other session has open
+([`docs/testing.md`, "AQ-7"](testing.md#aq-7-the-small-things-9-december-2026)). Next: AQ-8. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 

@@ -20703,3 +20703,35 @@ the scenarios' unity file with `ScenarioRunnerSubsystem.cpp`, whose anonymous `N
 step's own build had passed. Its two helpers are named apart; a full build from the committed tree passed. Checked since: a full
 build after a step that adds a source file, and the gate's build of HEAD (AQ-28), which sees the tree as committed.
 
+## AQ-7: the small things (9 December 2026)
+
+Built, a step and a commit each, every one held to unchanged hashes:
+
+1. Chaos's angular drive scales read from the engine (`Chaos::ConstraintSettings`, `SandboxUnits.cpp`), the stiffness's for every
+   spring and the damping's for the floor's and the joints' damping; both 1.5 today (faae878).
+2. No `WakeInstance` a frame from a world spring on a body whose sleep type is never (54d4b8e).
+3. The headset's side (4b10125): the XR layer takes the runtime's function under its lock and calls it outside, in `OnLocateViews`
+   (the render thread, every frame) and `OnGetVisibilityMask`, as `OnPollEvent` did; the scan of every controller key of every
+   profile, once a frame, only for the log's list, runs with `sandbox.XR.KeyScan` 1 (`play.ps1 -VR -CVars "sandbox.XR.KeyScan=1"`),
+   0 by default. Not done: the motion controller kept from frame to frame, a modular feature's pointer that its plugin may take away;
+   the query is two copies of a list of one. Neither runs without the headset: built, not run.
+4. The dynamic resolution installed by the session as it starts, not by the first body a process makes, which carried it into every
+   later run of a queue (26a8c2a).
+5. `series.csv` and `hands.csv` rows appended in place (`FString::Appendf`), not one `Printf` of 24 fields with a temporary string for
+   each optional one; the suite's 642 files byte for byte as before (9e29c55).
+6. `TSandboxRing` (SandboxCore): the four windows of `FNaturalMeasures` that dropped their first item every frame (the stillness
+   window, an array of every body's place a frame now reused; each muscle's torque over the last second; the fastest target over
+   0.1 s; the head's last four velocities), read oldest first so that a sum adds in the same order; and `SetLogLimit` on the
+   controller: the events, the step log and the series of the viewer's distance and of fear keep every entry in a scenario run and
+   their latest 4096 in a session, a log at twice that cut before its next entry (d8009c3).
+7. The pawn's tick a prerequisite of the body's controller in the session, the hands first as a scenario's run has them (3846f5c).
+
+Left, with the reason: `FRigInstance` held by a `TUniquePtr`, and the face's `Reactions` and `Asks` bounded, both in
+`SandboxFaceRigComponent.cpp`, which the other session has open.
+
+Checks: the suite against `aq4` after each step that touches a run, 444 of 444 with the same hashes; `metrics_diff.py` SAME; 91 unit
+tests (the ring's new); the sessions at seed 1 (`Saved\Play\session_seed.txt` at 0 before each) every line as before: record and
+replay `demo_hands` f2d1f4eb/693457c5 12 of 12 and `-Walk -Twice` 72966d6e/34ad7fcb 19 of 19, `aq5`'s, `play.ps1 -Smoke`,
+`-Demo -Walk -Room` and `-Demo -Grab` against HEAD's build before step 7; a full build from the committed tree after step 6, which
+added two files. Every tool's hashes (`bench.ps1 -Hashes -Label aq7 -Against aq28`): SAME, 2 219 runs and files with the same hashes, the verdicts
+the same in 25 of 25 tools, the longest mean physics step 0.97 ms.
