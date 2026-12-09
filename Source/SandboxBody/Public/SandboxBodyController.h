@@ -2007,6 +2007,9 @@ private:
 	double LeadTripStartS = -1.0e9;
 	int32 LeadTrips = 0;
 	bool bLeadTripped = false;
+	/** Decision 522: a trip felt in a contact, its lead dropped in the next FeelFrame (not inside the contact's dispatch), and why. */
+	bool bLeadTripDue = false;
+	FString LeadTripWhy;
 	/** (Read only) how many hits a lead finished its step after, and when the first was (-1 none). */
 	int32 ClipLeadFinishes = 0;
 	double ClipLeadFinishedS = -1.0;

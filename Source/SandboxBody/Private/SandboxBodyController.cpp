@@ -502,6 +502,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	LookThingComesS = -1.0e9;
 	LookThingComesStartS = -1.0e9;
 	bLeadTripped = false;
+	bLeadTripDue = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
 	bFallStep = false;
@@ -11909,7 +11910,10 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: the led %s runs into %s with %.1f N*s at %.3f s: the body is tripped"),
 						*Hit.MyBoneName.ToString(), *GetNameSafe(OtherComponent), LeadTripSumNs, ElapsedS);
 					LeadTripSumNs = 0.0;
-					DropClipLead(FString::Printf(TEXT("its %s ran into a thing on its way"), *Hit.MyBoneName.ToString()));
+					// (Dropped in the tick, as a hit's drop is: changing the body's state inside the contact's dispatch let the contacts
+					// after it in the same dispatch see a body no longer led; the night's last reading.)
+					bLeadTripDue = true;
+					LeadTripWhy = FString::Printf(TEXT("its %s ran into a thing on its way"), *Hit.MyBoneName.ToString());
 				}
 			}
 			// Decision 519 (reactions.sharp_arm_thing_ns): how fast a free thing with weight came at an arm (read only while the switch is on).
@@ -12140,6 +12144,15 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 {
 	const FSandboxReactionTuning& Reactions = Tuning.Reactions;
 	const FVector Felt = FrameImpulseNs;
+	// Decision 522: a trip felt in this frame's contacts drops the lead here.
+	if (bLeadTripDue)
+	{
+		bLeadTripDue = false;
+		if (IsClipLed())
+		{
+			DropClipLead(LeadTripWhy);
+		}
+	}
 
 	// The hit: what this frame brought beyond the pressure felt so far. A blow is all hit; a hand that keeps
 	// pressing is hit only while its force rises, and its pressure alone makes nobody flinch.

@@ -19854,6 +19854,18 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### The night's last reading of the code (9 December 2026, about 03:20)
+
+A fresh reader was given the night's code (`git diff d4474d1..HEAD`, decisions 515 to 525) and asked for defects only. It found none serious
+and four small things. (1) A lying body struck on the trunk might wait up to 4 s for a hand that never goes: on reading the code the try
+is marked done before the hand is chosen, so a busy hand or a surface not found ends it at once and nothing repeats; not a defect.
+(2) Decision 522's trip dropped the lead inside the contact's callback, the only drop not made in the tick: the contacts after it in the
+same dispatch saw a body no longer led. Mended: the contact marks the trip and `FeelFrame` drops the lead at its start. Only
+`pull_walk_into_crate` moved, with the same outcome (tripped at 5.22 s, falls over the crate, lies); baseline `rev525m`. (3) The turn
+away of decision 524 counts the player's hands beside a lying body: written in the tuning README at 524. (4) A fist's contact of 1.5 to
+8 N*s within 0.15 s of a thrown thing's arrival makes the body look as at the thing (decision 525): rare, and the look is the one a
+fist of 8 N*s gives; left.
+
 ### A look at who threw a thing that struck lightly (decision 525)
 
 The look at who struck (R5, decision 92) waits for 8 N*s on one contact, and a thing thrown lightly brings less: a box of 0.5 kg thrown at
