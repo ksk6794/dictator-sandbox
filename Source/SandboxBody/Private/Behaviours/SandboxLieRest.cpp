@@ -1,0 +1,70 @@
+#include "SandboxLieRest.h"
+
+#include "SandboxBodyController.h"
+#include "SandboxCore.h"
+#include "SandboxTiming.h"
+
+void FSandboxLieRest::Tick(double DeltaTime)
+{
+	SANDBOX_SCOPE(UpdateLieRest);
+	const FSandboxLifeTuning& Life = Body.Tuning.Life;
+	const double ElapsedS = Body.ElapsedS;
+	const bool bLying = Body.States.Now == ESandboxBodyState::Lying;
+	// (The independent reading: also no palm on the body or being let go, the knockdown's on the face among them, whose arms the
+	// settle's muscles would weaken; no command to get up; no pose from outside.)
+	const bool bFree = !Body.bProtectPose && Body.ProtectShare <= 0.0 && !Body.bHeldUp && Body.Sense.Holds.IsEmpty() && !Body.Offer.bActive &&
+		!Body.PalmRun[0].bOn && !Body.PalmRun[1].bOn && !Body.PalmRun[0].bLetting && !Body.PalmRun[1].bLetting && Body.FaceHoldSide < 0 &&
+		!Body.bGetUpCommanded && !Body.IsPosedFromOutside();
+	// Fixed: a settled body turned this far from its back (its front under about 17 degrees above level) is no longer on it.
+	constexpr double TurnedZ = 0.3;
+	// Free of them for lie_rest_after_s: a body whose cover was just let go gets up first, if it may.
+	FreeSinceS = !bLying || !bFree ? -1.0 : FreeSinceS < 0.0 ? ElapsedS : FreeSinceS;
+	if (Life.LieRest > 0.5 && bLying && bFree && !bPose && ElapsedS - FreeSinceS >= Life.LieRestAfterS)
+	{
+		// On its back: by where the trunk's front points, not by the way it fell (a body rolls). Fixed: within about 37 degrees of
+		// straight up.
+		constexpr double FlatZ = 0.6;
+		const FVector Front = Body.TrunkForward();
+		if (Front.Z >= FlatZ)
+		{
+			bMirror = Body.IdleDraw(FSandboxChance::EPurpose::LieRest, Draws) >= 0.5;
+			bPose = true;
+			SinceS = ElapsedS;
+			++Body.BehaviourView.LieRests;
+			Body.BehaviourView.LieRestWay = TEXT("back");
+			Body.BehaviourView.bLieRestMirrored = bMirror;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the lying body settles%s"), ElapsedS, bMirror ? TEXT(" (mirrored)") : TEXT(""));
+			Body.PoseBlendOverrideS = Life.LieRestBlendS;
+			Body.ApplyPose();
+			Body.PoseBlendOverrideS = -1.0;
+		}
+	}
+	else if (bPose && bLying && (!bFree || Body.TrunkForward().Z < TurnedZ))
+	{
+		// A cover, a hold, a hand offered: each has its own pose; the fall's is under them again. And a body rolled off its back.
+		bPose = false;
+		if (!Body.bProtectPose)
+		{
+			Body.PoseBlendOverrideS = Life.LieRestBlendS;
+			Body.ApplyPose();
+			Body.PoseBlendOverrideS = -1.0;
+		}
+	}
+	else if (bPose && !bLying && Body.States.Now != ESandboxBodyState::GetUp)
+	{
+		bPose = false;
+	}
+	// Its muscles: up while the limbs are brought there and for lie_rest_hold_s, then the lying body's own again. Only while it lies.
+	const double Goal = bPose && bLying && ElapsedS - SinceS < Life.LieRestBlendS + Life.LieRestHoldS ? 1.0 : 0.0;
+	if (!bLying)
+	{
+		MuscleShare = 0.0;
+	}
+	else if (MuscleShare != Goal)
+	{
+		const double Step = Life.LieRestBlendS > 0.0 ? DeltaTime / Life.LieRestBlendS : 1.0;
+		MuscleShare = Goal > MuscleShare ? FMath::Min(MuscleShare + Step, 1.0) : FMath::Max(MuscleShare - Step, 0.0);
+		Body.PushTuningToControls();
+	}
+	Body.BehaviourView.bLieSettlingNow = MuscleShare > 0.0;
+}

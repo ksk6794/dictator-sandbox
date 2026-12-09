@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
@@ -609,9 +610,12 @@ private:
 	FSandboxHeadLevel* HeadLevel = nullptr;
 	/** Audit 10 (life.idle_look, life.idle_shift, life.hurt_leg's shift). */
 	FSandboxIdleLife* IdleLife = nullptr;
+	/** Audit 10 (life.lie_rest): made always. */
+	FSandboxLieRest* LieRest = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxLieRest;
 	friend class FSandboxIdleLife;
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
@@ -625,14 +629,7 @@ private:
 	 * Audit 10 (life.lie_rest): whether the body lies in the rest pose and whether as its mirror image; since when; its muscles'
 	 * share, 0 to 1; the draws made.
 	 */
-	bool bLieRestPose = false;
-	bool bLieRestMirror = false;
-	double LieRestSinceS = -1.0;
-	double LieRestShare = 0.0;
-	int32 LieRestDraws = 0;
 	/** Since when nothing has held the body from settling (no cover, no hold, no hand offered, no palm); -1 while something does. */
-	double LieFreeSinceS = -1.0;
-	void UpdateLieRest(double DeltaTime);
 	/**
 	 * Audit 10 (life.fall_step): the step that fails. On from the first tick of a fall (once a fall: bFallStepTried) until the body
 	 * lies, or a cover or a body that hangs lets it go; its share of the added pose, whether the right leg is the one thrown out,
