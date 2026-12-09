@@ -442,11 +442,9 @@ void UScenarioRunnerSubsystem::StartPhysicsTimer(UWorld& World)
 	{
 		FrameSolveCycles.fetch_add(FPlatformTime::Cycles64() - SolveStartCycles.load());
 		FrameSolveSteps.fetch_add(1);
-		// After the clock: what is measured here is not the solver's time.
-		if (Ragdoll && Spec.bSimulate)
-		{
-			Natural.AddPressure(Ragdoll->GetBodyMesh(), SubstepS);
-		}
+		// After the clock: what is measured here is not the solver's time. Into the measures' own buffer, from what was kept when the
+		// body was made (AQ-8): nothing of the body is read here but its particles.
+		Natural.Pressure.Add(SubstepS);
 	}));
 }
 
@@ -645,6 +643,10 @@ bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 	GravityCmS2 = FMath::Abs(World.GetGravityZ());
 	// Unturned, a character faces +y.
 	Natural.Begin(FixedDt, Spec.SpawnRotation.RotateVector(FVector(0.0, 1.0, 0.0)));
+	if (Spec.bSimulate)
+	{
+		Natural.Pressure.Keep(*BodyMesh);
+	}
 
 	// The database of recorded poses the body's are held against, made here if the scenario has its clips.
 	if (!Spec.PosePrior.IsEmpty())

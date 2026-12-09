@@ -1,7 +1,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Chaos/Declares.h"
+#include "Chaos/ParticleHandleFwd.h"
 #include "Dom/JsonObject.h"
+#include "HAL/CriticalSection.h"
+#include "PhysicsInterfaceDeclaresCore.h"
 #include "SandboxBodyProbe.h"
 #include "SandboxBodyViews.h"
 #include "SandboxRing.h"
@@ -32,6 +36,33 @@ struct FNaturalFrame
  *
  * Times are the run's own. "t" of something that happened in a step is the time that step began.
  */
+/**
+ * Where the world that does not move pushes up on the body, added up after each substep by the physics thread into a buffer of
+ * its own and taken by the game thread after the step (AQ-8). From the points of the solver's own contacts, each with its impulse.
+ * (The contact events will not do: an event has the impulse of the whole contact and one of its points, the nearest. And the last
+ * substep alone will not do: a frame's two substeps do not load the soles alike.) Reads only.
+ */
+class SANDBOXSCENARIO_API FNaturalPressureTap
+{
+public:
+	/** On the game thread, once the body is made: the solver and the proxies of the body's particles. */
+	void Keep(const USkeletalMeshComponent& Mesh);
+	/** On the physics thread, after a substep of SubstepS: the solver's contacts between the body and what does not move. */
+	void Add(double SubstepS);
+	/** On the game thread, after the step: what was added since the last take; the buffer starts again from nothing. */
+	void Take(FVector& OutMomentNsCm, double& OutNs);
+
+private:
+	FCriticalSection Lock;
+	Chaos::FPhysicsSolver* Solver = nullptr;
+	/** Kept on the game thread; their particles are read on the physics thread, each once, as the solver has made them. */
+	TArray<FPhysicsActorHandle> Proxies;
+	/** The physics thread's: the body's particles, complete once each proxy has one. */
+	TSet<const Chaos::FGeometryParticleHandle*> Own;
+	FVector MomentNsCm = FVector::ZeroVector;
+	double Ns = 0.0;
+};
+
 class SANDBOXSCENARIO_API FNaturalMeasures
 {
 public:
@@ -57,13 +88,8 @@ public:
 	void WriteMetrics(FJsonObject& Metrics);
 	void WriteJoint(FName Joint, FJsonObject& Entry) const;
 
-	/**
-	 * After each substep: adds up where the world that does not move pushed up on the body, from the points of the
-	 * solver's own contacts, each with its impulse. (The contact events will not do: an event has the impulse of the
-	 * whole contact and one of its points, the nearest. And the last substep alone will not do: a frame's two substeps
-	 * do not load the soles alike.) Reads only. Called from the solver's step, which the game thread waits for.
-	 */
-	void AddPressure(const USkeletalMeshComponent* Mesh, double SubstepS);
+	/** What the floor pushes up with, filled by the physics thread (AQ-8): Keep once the body is made, Add after each substep. */
+	FNaturalPressureTap Pressure;
 
 	/**
 	 * How far a part lies ahead of the chest along the way the body goes over the floor (the velocity's horizontal
@@ -274,7 +300,7 @@ private:
 		double TorqueMax = 0.0;
 	};
 	TMap<ESandboxBodyState, FAssistShare> AssistByState;
-	/** Since the last frame: the upward impulse through the contacts, N*s, and its points times it. */
+	/** Since the last frame: the upward impulse through the contacts, N*s, and its points times it, taken from Pressure. */
 	FVector PressureMomentNsCm = FVector::ZeroVector;
 	double PressureNs = 0.0;
 	/** The floor's push on the body over its weight, summed: 1 on average for a body that nothing else holds. */

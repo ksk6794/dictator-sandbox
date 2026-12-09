@@ -131,6 +131,8 @@ void FNaturalMeasures::Sample(const FNaturalFrame& Frame)
 	{
 		return;
 	}
+	// What the physics thread added up over the step this frame took (AQ-8).
+	Pressure.Take(PressureMomentNsCm, PressureNs);
 	const ESandboxBodyState State = Frame.Controller ? Frame.Controller->GetState() : ESandboxBodyState::Standing;
 	FramesInState = bHaveLast && State == LastState ? FramesInState + 1 : 1;
 	double TargetStepDeg = -1.0;
@@ -182,8 +184,6 @@ void FNaturalMeasures::Sample(const FNaturalFrame& Frame)
 	SampleHead(Frame);
 	SampleStillness(Frame, State, TargetStepDeg);
 	SamplePushes(Frame);
-	PressureMomentNsCm = FVector::ZeroVector;
-	PressureNs = 0.0;
 	LastBodies = *Frame.Bodies;
 	LastState = State;
 	bHaveLast = true;
@@ -829,22 +829,43 @@ void FNaturalMeasures::SamplePrior(const FNaturalFrame& Frame, ESandboxBodyState
 	}
 }
 
-void FNaturalMeasures::AddPressure(const USkeletalMeshComponent* Mesh, double SubstepS)
+void FNaturalPressureTap::Keep(const USkeletalMeshComponent& Mesh)
 {
-	SANDBOX_TIMED_SCOPE(NaturalPressure, NaturalPressure);
-	const UWorld* World = Mesh ? Mesh->GetWorld() : nullptr;
+	const UWorld* World = Mesh.GetWorld();
 	FPhysScene* Scene = World ? World->GetPhysicsScene() : nullptr;
-	Chaos::FPhysicsSolver* Solver = Scene ? Scene->GetSolver() : nullptr;
-	if (!Solver || !Solver->GetEvolution() || SubstepS <= 0.0)
-	{
-		return;
-	}
-	TSet<const Chaos::FGeometryParticleHandle*, DefaultKeyFuncs<const Chaos::FGeometryParticleHandle*>, TInlineSetAllocator<32>> Own;
-	for (const FBodyInstance* Body : Mesh->Bodies)
+	FScopeLock Scope(&Lock);
+	Solver = Scene ? Scene->GetSolver() : nullptr;
+	Proxies.Reset();
+	Own.Reset();
+	for (const FBodyInstance* Body : Mesh.Bodies)
 	{
 		if (Body && Body->GetPhysicsActor())
 		{
-			Own.Add(Body->GetPhysicsActor()->GetHandle_LowLevel());
+			Proxies.Add(Body->GetPhysicsActor());
+		}
+	}
+	MomentNsCm = FVector::ZeroVector;
+	Ns = 0.0;
+}
+
+void FNaturalPressureTap::Add(double SubstepS)
+{
+	SANDBOX_TIMED_SCOPE(NaturalPressure, NaturalPressure);
+	FScopeLock Scope(&Lock);
+	if (!Solver || !Solver->GetEvolution() || SubstepS <= 0.0 || Proxies.Num() == 0)
+	{
+		return;
+	}
+	// The particles, from the proxies kept at the start, once the solver has made every one of them; a proxy is not read again after.
+	if (Own.Num() < Proxies.Num())
+	{
+		Own.Reset();
+		for (const FPhysicsActorHandle& Proxy : Proxies)
+		{
+			if (const Chaos::FGeometryParticleHandle* Handle = Proxy->GetHandle_LowLevel())
+			{
+				Own.Add(Handle);
+			}
 		}
 	}
 	for (const Chaos::FPBDCollisionConstraintHandle* Handle : Solver->GetEvolution()->GetCollisionConstraints().GetConstraintHandles())
@@ -873,10 +894,19 @@ void FNaturalMeasures::AddPressure(const USkeletalMeshComponent* Mesh, double Su
 			const FVector ImpulseNs = (FVector(Result.NetImpulse) + FVector(Result.NetPushOut) / SubstepS) * 0.01;
 			const double Upward = FMath::Abs(ImpulseNs.Z);
 			const FVector Point = Contact.GetShapeWorldTransform0().TransformPositionNoScale(FVector(Contact.GetManifoldPoint(Index).ContactPoint.ShapeContactPoints[0]));
-			PressureMomentNsCm += Point * Upward;
-			PressureNs += Upward;
+			MomentNsCm += Point * Upward;
+			Ns += Upward;
 		}
 	}
+}
+
+void FNaturalPressureTap::Take(FVector& OutMomentNsCm, double& OutNs)
+{
+	FScopeLock Scope(&Lock);
+	OutMomentNsCm = MomentNsCm;
+	OutNs = Ns;
+	MomentNsCm = FVector::ZeroVector;
+	Ns = 0.0;
 }
 
 TOptional<double> FNaturalMeasures::AheadCm(const FVector& Part, const FVector& Chest, const FVector& VelocityCmS)

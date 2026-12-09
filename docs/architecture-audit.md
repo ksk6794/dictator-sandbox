@@ -39,7 +39,10 @@ the controller's views apart, headers that only read them declare it, the body's
 private; no hash moved; its 30% not reached (26.6 s to 26.9 s: four compiles at a time on this machine, and two files of 11 to
 12 s that every edit of the header compiles), taken to AQ-11 by the owner ([`docs/testing.md`, "AQ-6"](testing.md#aq-6-headers-and-dependencies-9-december-2026)). **AQ-7 is
 built** (9 December): seven steps, no hash moved in any tool; left, the face's two items, in a file the other session has open
-([`docs/testing.md`, "AQ-7"](testing.md#aq-7-the-small-things-9-december-2026)). Next: AQ-8. The order of work stays
+([`docs/testing.md`, "AQ-7"](testing.md#aq-7-the-small-things-9-december-2026)). **AQ-8 is built** (9 December): the floor's
+pressure added by the physics thread into a buffer of its own, every metric the same to the bit
+([`docs/testing.md`, "AQ-8"](testing.md#aq-8-the-physics-threads-measurements-apart-9-december-2026)). **Stage A is done;** next,
+stage B from AQ-9. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 

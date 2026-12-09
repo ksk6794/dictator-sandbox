@@ -20735,3 +20735,15 @@ replay `demo_hands` f2d1f4eb/693457c5 12 of 12 and `-Walk -Twice` 72966d6e/34ad7
 `-Demo -Walk -Room` and `-Demo -Grab` against HEAD's build before step 7; a full build from the committed tree after step 6, which
 added two files. Every tool's hashes (`bench.ps1 -Hashes -Label aq7 -Against aq28`): SAME, 2 219 runs and files with the same hashes, the verdicts
 the same in 25 of 25 tools, the longest mean physics step 0.97 ms.
+
+## AQ-8: the physics thread's measurements apart (9 December 2026)
+
+Built: `FNaturalPressureTap`, the floor's push on the body that `FNaturalMeasures` reads (the sway's centre of pressure and the
+floor's share of the weight). The runner keeps the solver and the proxies of the body's particles once the body is made (`Keep`,
+the game thread); after each substep the solver's callback adds into the tap's own buffer under its own lock (`Add`, the physics
+thread), the body's particles taken from the kept proxies once the solver has made each and no proxy read after; the game thread
+takes the buffer at the start of each frame's sample (`Take`), where the measures' sums were before emptied at its end. Nothing of
+the mesh, its bodies or the runner is read on the physics thread any more; the sums add in the same order as before.
+
+Checks: the suite against `aq4` 444 of 444 with the same hashes; `metrics_diff.py` SAME, exact, every key of every scenario, the
+pressure's (`metrics.sway`, 2 127 keys of sway and of the floor's share in the runs) among them; 91 unit tests.
