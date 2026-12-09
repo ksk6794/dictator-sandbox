@@ -2105,6 +2105,13 @@ struct FSandboxBehaviourTuning
 	 */
 	double LookAtBlow = 0.0;
 	double LookFromNs = 0.0;
+	/**
+	 * Decision 525: a thing with weight that no hand holds, thrown at the body at look_thing_from_mps or faster, makes an upright body
+	 * look toward who threw it once its contact's sum reaches this (N*s), below the look's look_from_ns (a box of 0.5 kg thrown at the
+	 * chest at 4.8 m/s brought 2.6 N*s and was not answered at all). 0: off.
+	 */
+	double LookThingNs = 0.0;
+	double LookThingFromMps = 0.0;
 	double LookDelayS = 0.0;
 	double LookHoldS = 0.0;
 	double LookReachCm = 0.0;

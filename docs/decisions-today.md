@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 524; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 525; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -381,7 +381,7 @@ before it.
 
 **Looks**
 
-- An upright body struck with 8 N*s or more turns its head 0.5 s later toward the player's head when one is told within 3 m, else to a point 120 cm back along the blow, for 2 s, at the gaze's pace and within its 35 degrees. By: `behaviour.look_at_blow` 1, `behaviour.look_from_ns` 8, `behaviour.look_delay_s` 0.5, `behaviour.look_hold_s` 2.0, `behaviour.look_reach_cm` 120, `behaviour.look_viewer_cm` 300, `perception.gaze_max_yaw_deg` 35. Decisions: 92.
+- An upright body struck with 8 N*s or more turns its head 0.5 s later toward the player's head when one is told within 3 m, else to a point 120 cm back along the blow, for 2 s, at the gaze's pace and within its 35 degrees. By: `behaviour.look_at_blow` 1, `behaviour.look_from_ns` 8, `behaviour.look_delay_s` 0.5, `behaviour.look_hold_s` 2.0, `behaviour.look_reach_cm` 120, `behaviour.look_viewer_cm` 300, `perception.gaze_max_yaw_deg` 35. Decisions: 92. A thing with weight that no hand holds, coming at 2 m/s or faster, is looked at from 1.5 N*s instead of 8 (`behaviour.look_thing_ns` 1.5, `behaviour.look_thing_from_mps` 2; decision 525).
 - Once it has lain 1 s, a lying body watches the player's head while one is told within 2.5 m, inside a cover as well; the head goes back as the body leaves the floor. By: `behaviour.watch_lying` 1, `behaviour.watch_lying_after_s` 1.0, `behaviour.watch_lying_cm` 250. Decisions: 93.
 
 **What the body sees, and the guard**
@@ -1020,7 +1020,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 525 rows (524 numbers; two rows carry the number 390): 318 in force, 149 revised, 14 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 526 rows (525 numbers; two rows carry the number 390): 319 in force, 149 revised, 14 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1549,6 +1549,7 @@ Of the register's 525 rows (524 numbers; two rows carry the number 390): 318 in 
 | 522 | 12-09 | balance | in force | A led body whose leg runs into a heavy thing lying in its way is tripped: the lead dropped, its step not finished (balance.lead_trip_ns 12); a light thing is kicked aside |
 | 523 | 12-09 | balance | one-off | A led body stopped by the static world in its way (a table, a chair) measured and not taken: more falls, none fewer |
 | 524 | 12-09 | get-up | in force | A body nearly flat on its back turns over the clear side when something lies beside the side it would turn over (getup.turn_away 1) |
+| 525 | 12-09 | reactions | in force | A thing thrown that strikes an upright body lightly (1.5 N*s, coming at 2 m/s or more) is looked at as a blow is (behaviour.look_thing_ns 1.5) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

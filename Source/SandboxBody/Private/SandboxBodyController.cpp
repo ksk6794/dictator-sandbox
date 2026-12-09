@@ -498,6 +498,9 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	LeadTripSumNs = 0.0;
 	LeadTripLastS = -1.0e9;
 	LeadTripStartS = -1.0e9;
+	LookThingComesMps = 0.0;
+	LookThingComesS = -1.0e9;
+	LookThingComesStartS = -1.0e9;
 	bLeadTripped = false;
 	bLieRestPose = false;
 	bLieRestMirror = false;
@@ -11868,6 +11871,17 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				LegThingComesMps = FMath::Max(LegThingComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
 				LegThingComesS = ElapsedS;
 			}
+			// Decision 525 (behaviour.look_thing_ns): how fast a thing with weight that no hand holds came at the body (read only while on).
+			if (Tuning.Behaviour.LookThingNs > 0.0 && bHasWeight && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld")))
+			{
+				if (ElapsedS - LookThingComesS > Tuning.Thresholds.FlinchWindowS || ElapsedS - LookThingComesStartS > Tuning.Thresholds.FlinchWindowS)
+				{
+					LookThingComesMps = 0.0;
+					LookThingComesStartS = ElapsedS;
+				}
+				LookThingComesMps = FMath::Max(LookThingComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
+				LookThingComesS = ElapsedS;
+			}
 			// Decision 522 (balance.lead_trip_ns): a led leg that runs into a thing with weight, not a light one, trips the body: the lead is
 			// dropped at once, the step under way not finished (the thing is in its way), and the body is its own.
 			// (A thing in the way, not one thrown at the leg: one that comes at it faster than a person's foot meets a thing that lies still is a
@@ -12490,7 +12504,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// into a contact that is as large by itself.
 			// The contact counts as told at the crossing, whatever the body is doing then: told only when a look was made, a hand that
 			// crossed it on a lying body and kept pressing through the get-up started a look seconds later (the reading of `c65bd47`).
-			const bool bLookContact = !bLookContactTold && EventHitNs.Size() >= Tuning.Behaviour.LookFromNs && (EventHitNs | Felt) > 0.0;
+			// Decision 525 (behaviour.look_thing_ns): a thing thrown at it is looked at from a lighter sum than a touch.
+			const bool bLookThing = Tuning.Behaviour.LookThingNs > 0.0 && ElapsedS - LookThingComesS <= Tuning.Thresholds.FlinchWindowS &&
+				LookThingComesMps >= Tuning.Behaviour.LookThingFromMps && EventHitNs.Size() >= Tuning.Behaviour.LookThingNs;
+			const bool bLookContact = !bLookContactTold && (EventHitNs.Size() >= Tuning.Behaviour.LookFromNs || bLookThing) && (EventHitNs | Felt) > 0.0;
 			if (bLookContact)
 			{
 				bLookContactTold = true;

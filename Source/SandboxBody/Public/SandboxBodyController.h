@@ -3375,6 +3375,10 @@ private:
 	double LegThingComesMps = 0.0;
 	double LegThingComesS = -1.0e9;
 	double LegThingComesStartS = -1.0e9;
+	/** Decision 525 (behaviour.look_thing_ns): how fast a thing with weight that no hand holds came at any part, m/s, within the flinch's window, and when. */
+	double LookThingComesMps = 0.0;
+	double LookThingComesS = -1.0e9;
+	double LookThingComesStartS = -1.0e9;
 	/** Decision 515: how fast a thing with weight that no hand holds came at the trunk, m/s, within the flinch's window, and when. */
 	double TrunkThingComesMps = 0.0;
 	double TrunkThingComesS = -1.0e9;

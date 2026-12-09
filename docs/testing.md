@@ -19854,6 +19854,21 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A look at who threw a thing that struck lightly (decision 525)
+
+The look at who struck (R5, decision 92) waits for 8 N*s on one contact, and a thing thrown lightly brings less: a box of 0.5 kg thrown at
+the chest at 4.8 m/s brought 2.6 N*s (`prop_throw_box_light_chest`), the bat thrown at 5 m/s into the hips 2.3 N*s, the bat at 12 m/s that
+grazed the head 1.8 N*s; the body did nothing at all, no flinch and no look. A person a thing is thrown at looks at who threw it.
+`behaviour.look_thing_ns` 1.5 with `behaviour.look_thing_from_mps` 2: a thing with weight that no hand holds, coming at 2 m/s or faster
+within the flinch's window, makes an upright body look once its contact's sum reaches 1.5 N*s; the look is R5's own (toward the player's
+head when one is told within 3 m, else back along the blow). A thing at rest on the body, a crate leaning on it, a held one and a hand do
+not count. In the suite six throw scenarios moved, all passing: the four light throws now look (the box from the front 3.2 degrees, the
+slow bat 7.3, the bat that grazed the head 35), and in `prop_throw_heavy_fast_chest` and `prop_throw_heavier_fast_chest` the box's second
+contact is looked at sooner. A box thrown at the back and at the left arm (`Saved\Sweeps\n9_throwside`) looks back along the blow, 1.9 and
+2.4 N*s; from the side the head turns toward the thrower (`Saved\Films\t525_side\close.jpg`, 0 above). The scorecard `-Quick` is the
+same with it and without (`Saved\Natural\n9_525`, `n9_525off`). On; baseline `rev525`. `rev524` held `getup_laid_beside_crate` as it ran
+with decision 524 at 0, before that switch went on in the files; `rev525` holds it as it runs on (the hash of the 30 runs of `n9_rep`).
+
 ### Probes after decision 524, without a change (9 December 2026, from 02:15)
 
 None of these runs changed a file; they are kept for the owner's session. A box or a crate held in the fist and pushed slowly into the chest
