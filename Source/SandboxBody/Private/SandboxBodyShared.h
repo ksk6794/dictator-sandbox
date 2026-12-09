@@ -59,4 +59,14 @@ namespace SandboxBodyShared
 		return Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
 			Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm;
 	}
+
+	/** A log at twice its limit cut to its latest Limit entries, before an entry is added (SetLogLimit; 0 keeps all). */
+	template <typename T>
+	void KeepLatest(TArray<T>& Log, int32 Limit)
+	{
+		if (Limit > 0 && Log.Num() >= 2 * Limit)
+		{
+			Log.RemoveAt(0, Log.Num() - Limit, EAllowShrinking::No);
+		}
+	}
 }

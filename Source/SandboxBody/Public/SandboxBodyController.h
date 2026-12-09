@@ -25,6 +25,8 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxStayDown;
+class FSandboxFear;
 class FSandboxHeldArms;
 class FSandboxStruggle;
 class FSandboxOffer;
@@ -651,9 +653,15 @@ private:
 	FSandboxStruggle* Struggle = nullptr;
 	/** R2, step 12 (getup.arm_answer): made always. */
 	FSandboxHeldArms* HeldArms = nullptr;
+	/** R10, step 4 (behaviour.fear): made always. */
+	FSandboxFear* Fear = nullptr;
+	/** R10, step 5 (behaviour.stay_down): made always. */
+	FSandboxStayDown* StayDown = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxStayDown;
+	friend class FSandboxFear;
 	friend class FSandboxHeldArms;
 	friend class FSandboxStruggle;
 	friend class FSandboxOffer;
@@ -1711,24 +1719,6 @@ private:
 	void UpdateLimbClaims(double DeltaTime);
 	double ViewerSeriesNextS = 0.0;
 	void MeasureViewer();
-	/**
-	 * R10, step 4 (behaviour.fear): fear as it was at its last rise and when that was (it falls to 0 over fear_fade_s from then); the
-	 * largest hit of the contact under way already counted, so that a contact is counted once by its whole hit.
-	 */
-	double FearAtLast = 0.0;
-	double FearLastS = -1.0;
-	double FearContactNs = 0.0;
-	double FearSeriesNextS = 0.0;
-	void AddFear(double Amount, bool bHit);
-	void UpdateFear();
-	/**
-	 * R10, step 5 (behaviour.stay_down): whether a viewer is near (with near_margin_cm going out), whether the body wants to stay down,
-	 * when that last stopped, since when a get-up under way has had it, and the protective pose's share and whether it is asked for.
-	 */
-	bool bViewerNear = false;
-	bool bStayDownWanted = false;
-	double StayDownReleasedS = -1.0;
-	double StayDownNearSinceS = -1.0;
 	double ProtectShare = 0.0;
 	bool bProtectPose = false;
 	/** The last attempt was given up because the body was afraid: its fall and its lying are protected. Reset when it stands. */
@@ -1797,7 +1787,6 @@ private:
 	/** Seconds after a lowering's end during which the pelvis's and the head's fall is still counted to it. */
 	double LoweringWatchUntilS = -1.0;
 	bool IsAfraid() const;
-	void UpdateStayDown(double DeltaTime);
 	/** Where the head body faces, in its own frame (the mesh faces +y in the reference pose). */
 	FVector HeadForwardLocal = FVector::YAxisVector;
 	/** Gaze (N5): the neck's and the chest's reference rotations in the component, the neck's bone, what it looks at and since when, and the turn now. */

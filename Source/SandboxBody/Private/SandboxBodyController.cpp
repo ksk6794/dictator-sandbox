@@ -3,6 +3,8 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxStayDown.h"
+#include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxHeldArms.h"
 #include "Behaviours/SandboxStruggle.h"
 #include "Behaviours/SandboxOffer.h"
@@ -47,6 +49,7 @@
 using SandboxBodyShared::ArmLimbs;
 using SandboxBodyShared::HeldChain;
 using SandboxBodyShared::IsTrunkBone;
+using SandboxBodyShared::KeepLatest;
 using SandboxBodyShared::LegLimbs;
 using SandboxBodyShared::PlacesLimbItself;
 using SandboxBodyShared::MergeTurn;
@@ -54,16 +57,6 @@ using SandboxBodyShared::ReferenceArmCm;
 
 namespace
 {
-	/** A log at twice its limit cut to its latest Limit entries, before an entry is added (SetLogLimit; 0 keeps all). */
-	template <typename T>
-	void KeepLatest(TArray<T>& Log, int32 Limit)
-	{
-		if (Limit > 0 && Log.Num() >= 2 * Limit)
-		{
-			Log.RemoveAt(0, Log.Num() - Limit, EAllowShrinking::No);
-		}
-	}
-
 	const FName MuscleSet(TEXT("Muscles"));
 	const FName AssistSet(TEXT("Assist"));
 
@@ -476,6 +469,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	Offer = nullptr;
 	Struggle = nullptr;
 	HeldArms = nullptr;
+	Fear = nullptr;
+	StayDown = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
@@ -644,6 +639,14 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!HeldArms)
 	{
 		HeldArms = static_cast<FSandboxHeldArms*>(Behaviours.Add_GetRef(MakeUnique<FSandboxHeldArms>(*this)).Get());
+	}
+	if (!Fear)
+	{
+		Fear = static_cast<FSandboxFear*>(Behaviours.Add_GetRef(MakeUnique<FSandboxFear>(*this)).Get());
+	}
+	if (!StayDown)
+	{
+		StayDown = static_cast<FSandboxStayDown*>(Behaviours.Add_GetRef(MakeUnique<FSandboxStayDown>(*this)).Get());
 	}
 }
 
@@ -5692,14 +5695,14 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 	// R10, step 5 (behaviour.stay_down; decision 41): not while it is afraid and the player stands near, nor for getup.rest_s after that.
 	if (Tuning.Behaviour.StayDown > 0.5)
 	{
-		if (bStayDownWanted)
+		if (StayDown->bWants)
 		{
 			OutWhy = FString::Printf(TEXT("it is afraid (%.2f) and the player is %.0f cm away"), BehaviourView.Fear, BehaviourView.ViewerLastCm);
 			return false;
 		}
-		if (StayDownReleasedS >= 0.0 && ElapsedS - StayDownReleasedS < Tuning.GetUp.RestS && !bGetUpCommanded)
+		if (StayDown->ReleasedS >= 0.0 && ElapsedS - StayDown->ReleasedS < Tuning.GetUp.RestS && !bGetUpCommanded)
 		{
-			OutWhy = FString::Printf(TEXT("the player went away or its fear went down %.2f s ago"), ElapsedS - StayDownReleasedS);
+			OutWhy = FString::Printf(TEXT("the player went away or its fear went down %.2f s ago"), ElapsedS - StayDown->ReleasedS);
 			return false;
 		}
 	}
@@ -6215,205 +6218,6 @@ double USandboxBodyController::IdleDraw(FSandboxChance::EPurpose Purpose, int32&
 	constexpr double Golden = 0.6180339887498949;
 	const double Fixed = FMath::Frac(0.5 + Golden * static_cast<double>(++Count));
 	return Chance.Draw(Purpose, Fixed);
-}
-
-void USandboxBodyController::AddFear(double Amount, bool bHit)
-{
-	// From what is left of it now, to at most 1; it falls from here over fear_fade_s (UpdateFear).
-	UpdateFear();
-	FearAtLast = FMath::Min(BehaviourView.Fear + Amount, 1.0);
-	FearLastS = ElapsedS;
-	BehaviourView.Fear = FearAtLast;
-	BehaviourView.FearMax = FMath::Max(BehaviourView.FearMax, FearAtLast);
-	// Hits are counted by contact where they are felt (FeelFrame); a threat here.
-	if (!bHit)
-	{
-		++BehaviourView.FearThreats;
-	}
-}
-
-void USandboxBodyController::UpdateFear()
-{
-	SANDBOX_SCOPE(UpdateFear);
-	// Read only of its own clock: the fear at its last rise, gone in a straight line over fear_fade_s from then.
-	const FSandboxBehaviourTuning& Limits = Tuning.Behaviour;
-	if (FearLastS < 0.0)
-	{
-		BehaviourView.Fear = 0.0;
-		return;
-	}
-	const double Since = ElapsedS - FearLastS;
-	const double Left = Limits.FearFadeS > 0.0 ? FMath::Clamp(1.0 - Since / Limits.FearFadeS, 0.0, 1.0) : (Since <= KINDA_SMALL_NUMBER ? 1.0 : 0.0);
-	BehaviourView.Fear = Limits.Fear > 0.5 ? FearAtLast * Left : 0.0;
-	if (BehaviourView.Fear > 0.0 && ElapsedS >= FearSeriesNextS - KINDA_SMALL_NUMBER)
-	{
-		KeepLatest(BehaviourView.FearSeries, LogLimit);
-		BehaviourView.FearSeries.Add(FVector2D(ElapsedS, BehaviourView.Fear));
-		FearSeriesNextS = ElapsedS + 0.25;
-	}
-}
-
-void USandboxBodyController::UpdateStayDown(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateStayDown);
-	const FSandboxBehaviourTuning& Limits = Tuning.Behaviour;
-	// Near, and with the margin once near (so that the line is not crossed back and forth); measured by MeasureViewer this tick.
-	const double ViewerCm = BehaviourView.ViewerLastCm;
-	bViewerNear = ViewerCm >= 0.0 && ViewerCm < Limits.NearCm + (bViewerNear ? Limits.NearMarginCm : 0.0);
-	// get_up (step 8 in part) and give_hand (its rest) set the disposition aside: in the tick they are told, or with
-	// behaviour.command_cover_react command_react_s after (a person answers a spoken word in 0.2 to 1.0 s, C39; the cover was let go in the
-	// command's own tick, and the get-up that followed waited for the body to lie still after it: 1.1 to 1.7 s in four of the 150).
-	// The wish to stay down is set aside at once (no get-up is turned back or held back for it: the second reading found a get-up the command
-	// had stopped lowering turned back again 0.15 s later); only the pose waits for the command to be heard.
-	const bool bHeardLater = Limits.CommandCoverReact > 0.5;
-	const auto Heard = [this, &Limits, bHeardLater](double TellS) { return !bHeardLater || ElapsedS - TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER; };
-	const bool bCommandAside = bGetUpCommanded && (!BehaviourView.Commands.IsValidIndex(CommandRecord) || Heard(BehaviourView.Commands[CommandRecord].TellS));
-	const bool bOfferAside = Offer->Run.bActive && (!BehaviourView.Offers.IsValidIndex(Offer->Run.Record) || Heard(BehaviourView.Offers[Offer->Run.Record].TellS));
-	const bool bAfraidNear = Limits.StayDown > 0.5 && IsAfraid() && bViewerNear;
-	const bool bWanted = bAfraidNear && !bGetUpCommanded && !Offer->Run.bActive;
-	// The pose's own wish: the same, but a command set aside only once heard (with the switch at 0, exactly bWanted).
-	const bool bPoseWanted = bAfraidNear && !bCommandAside && !bOfferAside;
-	if (bStayDownWanted && !bWanted)
-	{
-		StayDownReleasedS = ElapsedS;
-	}
-	bStayDownWanted = bWanted;
-	if (States.Now == ESandboxBodyState::GetUp || IsUpright())
-	{
-		bAfraidGivenUp = false;
-		bOfferedGivenUp = false;
-		bProtectGivenUp = false;
-		bGaveUpToCover = false;
-	}
-	MeasureCover();
-	if (bWanted && States.Now == ESandboxBodyState::Lying)
-	{
-		BehaviourView.HeldBackS += DeltaTime;
-	}
-
-	// A get-up under way when the player comes near the afraid body: turned back after the reaction to what it sees (perception.react_s).
-	if (bWanted && States.Now == ESandboxBodyState::GetUp && !GetUpRun.bLowering)
-	{
-		if (StayDownNearSinceS < 0.0)
-		{
-			StayDownNearSinceS = ElapsedS;
-		}
-		if (ElapsedS - StayDownNearSinceS >= Tuning.Perception.ReactS - KINDA_SMALL_NUMBER)
-		{
-			const double NearS = StayDownNearSinceS;
-			StayDownNearSinceS = -1.0;
-			TurnBackGetUp(ESandboxGiveUp::Afraid, NearS, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), BehaviourView.Fear, ViewerCm));
-		}
-	}
-	else if (States.Now != ESandboxBodyState::GetUp || !bWanted)
-	{
-		StayDownNearSinceS = -1.0;
-	}
-
-	// How fast the pelvis and the head come down while lowered and for a second after (read only).
-	if (BehaviourView.Lowerings.Num() > 0 && ((States.Now == ESandboxBodyState::GetUp && GetUpRun.bLowering) || ElapsedS <= LoweringWatchUntilS))
-	{
-		FSandboxBehaviourView::FLowering& Lowering = BehaviourView.Lowerings.Last();
-		const FSandboxSensedBody* PelvisBody = SenseBody(Tuning.Rig.Pelvis);
-		const FSandboxSensedBody* HeadBody = SenseBody(Tuning.Rig.Head);
-		if (PelvisBody && PelvisBody->IsValidBodyInstance() && -PelvisBody->GetUnrealWorldVelocity().Z * 0.01 > Lowering.PelvisDownMps)
-		{
-			Lowering.PelvisDownMps = -PelvisBody->GetUnrealWorldVelocity().Z * 0.01;
-			Lowering.PelvisDownAtS = ElapsedS;
-		}
-		if (HeadBody && HeadBody->IsValidBodyInstance() && -HeadBody->GetUnrealWorldVelocity().Z * 0.01 > Lowering.HeadDownMps)
-		{
-			Lowering.HeadDownMps = -HeadBody->GetUnrealWorldVelocity().Z * 0.01;
-			Lowering.HeadDownAtS = ElapsedS;
-		}
-	}
-
-	// The protective pose: lying (or going down from an attempt it gave up afraid or to cover a struck place) while it stays down, or for
-	// protect_hold_s after a hit that starts a cover (StartCover: the head, the trunk, the groin, a leg; step 6 in part).
-	const bool bDownNow = States.Now == ESandboxBodyState::Lying || (States.Now == ESandboxBodyState::Falling && (bAfraidGivenUp || bProtectGivenUp));
-	const bool bCovering = Limits.Protect > 0.5 && ElapsedS < ProtectUntilS;
-	const bool bPose = (bPoseWanted || bCovering) && bDownNow && !bHeldUp;
-	// Covering after a hit, the struck place's pose; staying down, the head's.
-	const ECoverPlace WantedPlace = bCovering ? CoverPlace : ECoverPlace::Head;
-	if (bPose != bProtectPose || (bPose && WantedPlace != ProtectPosePlace))
-	{
-		// C39 (behaviour.command_cover_react): the pose let go, in this tick, for a command heard is that command's first change of a target
-		// (not while a hit's cover holds it: the second reading; only when the pose would still be held to stay down but for the command, the
-		// body down and not held up: a cover that timed out, a leg taken hold of or a body held up is no answer to it, the third).
-		const int32 AsideRecord = bGetUpCommanded ? CommandRecord : Offer->Run.bActive ? Offer->Run.CommandIndex : INDEX_NONE;
-		if (bHeardLater && bProtectPose && !bPose && !bCovering && bAfraidNear && bDownNow && !bHeldUp && (bCommandAside || bOfferAside) &&
-			BehaviourView.Commands.IsValidIndex(AsideRecord) && BehaviourView.Commands[AsideRecord].CoverLetGoS < 0.0)
-		{
-			BehaviourView.Commands[AsideRecord].CoverLetGoS = ElapsedS;
-		}
-		bProtectPose = bPose;
-		ProtectPosePlace = WantedPlace;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s %s"), ElapsedS, bPose ? TEXT("the body covers itself") : TEXT("the body lets its cover go"));
-		PoseBlendOverrideS = Limits.ProtectBlendS;
-		ApplyPose();
-		PoseBlendOverrideS = -1.0;
-	}
-	if (bPose)
-	{
-		BehaviourView.ProtectS += DeltaTime;
-	}
-	// Its muscles come up to hold the pose and go down again over the pose's blend (exact: nothing while the share is 0).
-	const double WantedShare = bPose ? 1.0 : 0.0;
-	if (ProtectShare != WantedShare)
-	{
-		const double Step = Limits.ProtectBlendS > 0.0 ? DeltaTime / Limits.ProtectBlendS : 1.0;
-		ProtectShare = WantedShare > ProtectShare ? FMath::Min(ProtectShare + Step, 1.0) : FMath::Max(ProtectShare - Step, 0.0);
-		PushTuningToControls();
-	}
-	// Audit 10 (life.cover_tire): a cover held with no hit tires: its legs, trunk and neck let go, the arms stay.
-	CoverSinceS = !bPose ? -1.0 : CoverSinceS < 0.0 ? ElapsedS : CoverSinceS;
-	const double TireGoal = Tuning.Life.CoverTire > 0.5 && bPose && !bCovering && ElapsedS - CoverSinceS >= Tuning.Life.CoverTireAfterS ? 1.0 : 0.0;
-	if (CoverTireNow != TireGoal)
-	{
-		const double Step = Tuning.Life.CoverTireInS > 0.0 ? DeltaTime / Tuning.Life.CoverTireInS : 1.0;
-		CoverTireNow = TireGoal > CoverTireNow ? FMath::Min(CoverTireNow + Step, 1.0) : FMath::Max(CoverTireNow - Step, 0.0);
-		PushTuningToControls();
-	}
-	BehaviourView.CoverTireMax = FMath::Max(BehaviourView.CoverTireMax, CoverTireNow);
-	BehaviourView.CoverTiredS += CoverTireNow >= 0.5 ? DeltaTime : 0.0;
-	// Decision 435 (life.cover_peek): a body that stays down afraid under the head's cover peeks now and then at the one it fears.
-	const FSandboxLifeTuning& Life = Tuning.Life;
-	FVector PeekViewerCm;
-	const bool bPeekCan = Life.CoverPeek > 0.5 && bPose && ProtectPosePlace == ECoverPlace::Head && !bCovering && bAfraidNear && CoverSinceS >= 0.0 &&
-		ElapsedS - CoverSinceS >= Life.CoverPeekAfterS && NearestViewer(Limits.NearCm + Limits.NearMarginCm, PeekViewerCm);
-	if (!bPeekCan)
-	{
-		CoverPeekDueS = -1.0;
-		CoverPeekUntilS = -1.0;
-	}
-	else if (CoverPeekUntilS >= 0.0)
-	{
-		if (ElapsedS >= CoverPeekUntilS)
-		{
-			CoverPeekUntilS = -1.0;
-			CoverPeekDueS = ElapsedS + FMath::Lerp(Life.CoverPeekEveryMinS, FMath::Max(Life.CoverPeekEveryMaxS, Life.CoverPeekEveryMinS),
-				IdleDraw(FSandboxChance::EPurpose::CoverPeek, CoverPeekDraws));
-		}
-	}
-	else if (CoverPeekDueS < 0.0)
-	{
-		CoverPeekDueS = ElapsedS + Life.CoverPeekEveryMinS * IdleDraw(FSandboxChance::EPurpose::CoverPeek, CoverPeekDraws);
-	}
-	else if (ElapsedS >= CoverPeekDueS)
-	{
-		CoverPeekDueS = -1.0;
-		CoverPeekUntilS = ElapsedS + Life.CoverPeekS;
-		++BehaviourView.CoverPeeks;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the covered body peeks at the player at %.3f s, for %.2f s"), ElapsedS, Life.CoverPeekS);
-	}
-	const double PeekGoal = CoverPeekUntilS >= 0.0 ? 1.0 : 0.0;
-	if (CoverPeekShare != PeekGoal)
-	{
-		const double Step = Life.CoverPeekInS > 0.0 ? DeltaTime / Life.CoverPeekInS : 1.0;
-		CoverPeekShare = PeekGoal > CoverPeekShare ? FMath::Min(CoverPeekShare + Step, 1.0) : FMath::Max(CoverPeekShare - Step, 0.0);
-		PushTuningToControls();
-	}
-	BehaviourView.CoverPeekMax = FMath::Max(BehaviourView.CoverPeekMax, CoverPeekShare);
 }
 
 FVector USandboxBodyController::HoldsPullN() const
@@ -11409,7 +11213,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			HurtTrunk->bTold = false;
 			HurtTrunk->bStruckLyingTold = false;
 			bRiseHitTold = false;
-			FearContactNs = 0.0;
+			Fear->ContactNs = 0.0;
 			if (Stir)
 			{
 				Stir->NewContact();
@@ -11480,13 +11284,13 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			Stir->FeelContact(EventHitNs.Size());
 		}
-		if (Tuning.Behaviour.Fear > 0.5 && EventHitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && EventHitNs.Size() > FearContactNs)
+		if (Tuning.Behaviour.Fear > 0.5 && EventHitNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && EventHitNs.Size() > Fear->ContactNs)
 		{
-			const double NewNs = EventHitNs.Size() - FearContactNs;
-			BehaviourView.FearHits += FearContactNs <= 0.0 ? 1 : 0;
-			FearContactNs = EventHitNs.Size();
+			const double NewNs = EventHitNs.Size() - Fear->ContactNs;
+			BehaviourView.FearHits += Fear->ContactNs <= 0.0 ? 1 : 0;
+			Fear->ContactNs = EventHitNs.Size();
 			BehaviourView.FearHitNs += NewNs;
-			AddFear(NewNs * Tuning.Behaviour.FearPerNs, true);
+			Fear->Add(NewNs * Tuning.Behaviour.FearPerNs, true);
 		}
 		if (bEventHitTold && (HitNs | Felt) <= 0.0)
 		{
@@ -12866,7 +12670,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		else if (bGetUpAllowed && !bGetUpBroken && !IsPosedFromOutside() && Tuning.GetUp.RestS > 0.0 && bRested)
 		{
 			// R10, C33 (read only, whenever fear is on): an attempt begun while afraid with the player near (not one it was told to make).
-			if (Tuning.Behaviour.Fear > 0.5 && IsAfraid() && bViewerNear && !bGetUpCommanded)
+			if (Tuning.Behaviour.Fear > 0.5 && IsAfraid() && StayDown->bNear && !bGetUpCommanded)
 			{
 				++BehaviourView.BegunNearAfraid;
 			}
@@ -13740,7 +13544,7 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 			// R10, step 4 (behaviour.fear): each threat seen raises fear.
 			if (Tuning.Behaviour.Fear > 0.5)
 			{
-				AddFear(Tuning.Behaviour.FearPerThreat, false);
+				Fear->Add(Tuning.Behaviour.FearPerThreat, false);
 			}
 			// Decision 518 (perception.guard_things): a thing thrown at the head raises the event guard though the graded guard answers fists.
 			const bool bEventGuard = Look.GuardGraded <= 0.5 || (Look.GuardThings > 0.5 && Thing.Kind == ESandboxSeenKind::Thing);
@@ -15924,10 +15728,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		UpdateDrag(DeltaTime);
 	}
 	// R10, steps 4 and 5: fear, and a body that stays down or lowers itself while the player is near (nothing at all with fear, stay_down and protect at 0 and no fear or cover left over).
-	if (Tuning.Behaviour.Fear > 0.5 || Tuning.Behaviour.StayDown > 0.5 || Tuning.Behaviour.Protect > 0.5 || FearLastS >= 0.0 || bProtectPose || ProtectShare > 0.0)
+	if (Tuning.Behaviour.Fear > 0.5 || Tuning.Behaviour.StayDown > 0.5 || Tuning.Behaviour.Protect > 0.5 || Fear->LastS >= 0.0 || bProtectPose || ProtectShare > 0.0)
 	{
-		UpdateFear();
-		UpdateStayDown(DeltaTime);
+		Fear->Update();
+		StayDown->Tick(DeltaTime);
 	}
 	// R4, the legs (balance.led_from_n): nothing at all at 0.
 	if (Tuning.Balance.LedFromN > 0.0 || LedSinceS >= 0.0)
