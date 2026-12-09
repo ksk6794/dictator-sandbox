@@ -827,7 +827,8 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 			}
 			HandSeries += TEXT("\n");
 		}
-		HandSeries += FString::Printf(TEXT("%.4f"), SimTimeS);
+		// Each row formatted into the series in place, with no string of its own (AQ-7).
+		HandSeries.Appendf(TEXT("%.4f"), SimTimeS);
 		for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
 		{
 			// How far the hand is turned from its target's turn, and how far what it holds has turned in it since it took hold
@@ -862,7 +863,7 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 			{
 				HeldTurns.Remove(Effector->GetId());
 			}
-			HandSeries += FString::Printf(TEXT(",%.3f,%.3f,%.3f,%.1f,%.1f,%.2f,%.2f,%.2f"), Effector->GetGapCm(), Effector->GetHandVelocity().Size() * 0.01,
+			HandSeries.Appendf(TEXT(",%.3f,%.3f,%.3f,%.1f,%.1f,%.2f,%.2f,%.2f"), Effector->GetGapCm(), Effector->GetHandVelocity().Size() * 0.01,
 				Effector->GetTarget().Velocity.Size() * 0.01, Effector->GetDemandN(), Effector->GetContactForceN(), TurnGapDeg, HeldTurnDeg, HeldGapDeg);
 		}
 		HandSeries += TEXT("\n");
@@ -1445,33 +1446,41 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		{
 			Series = TEXT("t,state,feet,foot_left_n,foot_right_n,kinetic_j,potential_j,rms_speed_mps,rms_angular_speed_rads,com_margin_cm,capture_margin_cm,penetration_world_cm,penetration_self_cm,assist_force_share,fastest_joint_rads,fastest_joint,decision_margin_cm,pelvis_tilt_deg,pelvis_drop_cm,com_height_cm,com_speed_mps,com_down_mps,com_x_cm,com_y_cm\n");
 		}
-		const auto Optional = [](bool bHave, double Value, int32 Digits) { return bHave ? FString::Printf(TEXT("%.*f"), Digits, Value) : FString(); };
+		// Each row formatted into the series in place, a field at a time, with no string of its own (AQ-7); an optional field is empty
+		// when it is not there.
+		const auto Optional = [this](bool bHave, double Value, int32 Digits)
+		{
+			Series += TEXT(',');
+			if (bHave)
+			{
+				Series.Appendf(TEXT("%.*f"), Digits, Value);
+			}
+		};
 		// decision_margin_cm is the margin the controller decides on (the whole sole of every foot the floor touches),
 		// beside the two measured on the part of the soles that touches: a body can be inside the one and outside the
 		// other, and what it then does is read off these three.
 		// (The last five, L5's step 1: what the fall is decided on, the pelvis's tilt and its drop while the body is upright, and the
 		// centre of mass over its support: its height, its speed over the floor and its speed downward.)
-		Series += FString::Printf(TEXT("%.4f,%s,%s,%s,%s,%.3f,%.3f,%.4f,%.4f,%s,%s,%.3f,%.3f,%s,%.2f,%s,%s,%s,%s,%s,%s,%s,%s,%s\n"),
-			(FrameIndex + 1) * FixedDt,
-			Controller ? FSandboxBodyTuning::StateName(State) : TEXT("passive"),
-			*Optional(Balance.bValid, Balance.StandingFeet.Num(), 0),
-			*Optional(Balance.bValid, Balance.FootForceN[0], 1),
-			*Optional(Balance.bValid, Balance.FootForceN[1], 1),
-			KineticJ, PotentialJ, RmsSpeedMps, RmsAngularSpeedRadS,
-			*Optional(Balance.bValid && Balance.IsSupported(), Balance.CenterOfMassMarginCm, 2),
-			*Optional(Balance.bValid && Balance.IsSupported(), Balance.CaptureMarginCm, 2),
-			Penetration.WorldCm, Penetration.SelfCm,
-			*Optional(Controller != nullptr, Controller ? Controller->GetAssistLoad().ForceShare : 0.0, 4),
-			JointSpeed, FrameFastestJoint.IsNone() ? TEXT("") : *FrameFastestJoint.ToString(),
-			*Optional(Controller != nullptr && Balance.bValid, Controller ? Controller->GetDecisionMarginCm() : 0.0, 2),
-			*Optional(Controller != nullptr && Controller->GetPelvisTiltDeg() >= 0.0, Controller ? Controller->GetPelvisTiltDeg() : 0.0, 2),
-			*Optional(Controller != nullptr && Controller->GetPelvisTiltDeg() >= 0.0, Controller ? Controller->GetPelvisDropCm() : 0.0, 2),
-			*Optional(Balance.bValid, Balance.CenterOfMass.Z - Balance.SupportHeightCm, 2),
-			*Optional(Balance.bValid, FVector2D(Balance.Velocity.X, Balance.Velocity.Y).Size() * 0.01, 3),
-			*Optional(Balance.bValid, -Balance.Velocity.Z * 0.01, 3),
-			// Where the centre of mass is over the floor (C32: which way a throw carries the body).
-			*Optional(Balance.bValid, Balance.CenterOfMass.X, 2),
-			*Optional(Balance.bValid, Balance.CenterOfMass.Y, 2));
+		Series.Appendf(TEXT("%.4f,%s"), (FrameIndex + 1) * FixedDt, Controller ? FSandboxBodyTuning::StateName(State) : TEXT("passive"));
+		Optional(Balance.bValid, Balance.StandingFeet.Num(), 0);
+		Optional(Balance.bValid, Balance.FootForceN[0], 1);
+		Optional(Balance.bValid, Balance.FootForceN[1], 1);
+		Series.Appendf(TEXT(",%.3f,%.3f,%.4f,%.4f"), KineticJ, PotentialJ, RmsSpeedMps, RmsAngularSpeedRadS);
+		Optional(Balance.bValid && Balance.IsSupported(), Balance.CenterOfMassMarginCm, 2);
+		Optional(Balance.bValid && Balance.IsSupported(), Balance.CaptureMarginCm, 2);
+		Series.Appendf(TEXT(",%.3f,%.3f"), Penetration.WorldCm, Penetration.SelfCm);
+		Optional(Controller != nullptr, Controller ? Controller->GetAssistLoad().ForceShare : 0.0, 4);
+		Series.Appendf(TEXT(",%.2f,%s"), JointSpeed, FrameFastestJoint.IsNone() ? TEXT("") : *FrameFastestJoint.ToString());
+		Optional(Controller != nullptr && Balance.bValid, Controller ? Controller->GetDecisionMarginCm() : 0.0, 2);
+		Optional(Controller != nullptr && Controller->GetPelvisTiltDeg() >= 0.0, Controller ? Controller->GetPelvisTiltDeg() : 0.0, 2);
+		Optional(Controller != nullptr && Controller->GetPelvisTiltDeg() >= 0.0, Controller ? Controller->GetPelvisDropCm() : 0.0, 2);
+		Optional(Balance.bValid, Balance.CenterOfMass.Z - Balance.SupportHeightCm, 2);
+		Optional(Balance.bValid, FVector2D(Balance.Velocity.X, Balance.Velocity.Y).Size() * 0.01, 3);
+		Optional(Balance.bValid, -Balance.Velocity.Z * 0.01, 3);
+		// Where the centre of mass is over the floor (C32: which way a throw carries the body).
+		Optional(Balance.bValid, Balance.CenterOfMass.X, 2);
+		Optional(Balance.bValid, Balance.CenterOfMass.Y, 2);
+		Series += TEXT('\n');
 	}
 
 	if (Spec.bSimulate && !bSawNaN)
