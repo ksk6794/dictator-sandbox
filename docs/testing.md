@@ -19854,6 +19854,19 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A body shoved into the player (decision 528)
+
+The body (`fp_crate_50`'s, no crate) shoved from behind toward the player's capsule standing before it (an effector `body` held still,
+`Saved\Sweeps\n9_fallplayer`, `n9_fallplayer2`): at 45 and 60 cm 120 and 200 N*s leave it standing, its chest and face against his body
+and its arms down (film `Saved\Films\fpl200`); at 80, 100 and 130 cm 200 and 300 N*s fell it, the face meets him first, the arms come up
+after and it slides down him to the floor (`Saved\Films\fp2_100`); with no one there 200 N*s fells it and the hands meet the floor. At the
+session room's wall 60 cm before it 200 N*s fells it and the right hand meets the wall 0.22 s into the fall; 120 N*s is a stagger that
+stands (`n9_fallwall`). A trial switch (fall.sees_player, now taken out) let the fall's sweep (`SenseFall`) see every object type and take the player's
+capsule, which simulates and is held where he stands by its spring, as a thing that stays where it is: the sweep found him (0.11 s to the
+impact for 0.40 in the fall from 100 cm), but the fall is sensed once the trunk is already going into him and the catch has no time; all 12
+runs kept their hashes (`n9_528`). Taken out, the build put back to `rev527`'s hashes (the smoke tier). The arms of a standing body that
+staggers into a wall or a person are a behaviour of their own, not built; put to the owner on the session's page.
+
 ### A body on its back turns away from the player standing beside it (decision 527)
 
 In the headset the player's body is an upright capsule of an object type of its own, `PlayerBody`, which the hands and the feet pass
