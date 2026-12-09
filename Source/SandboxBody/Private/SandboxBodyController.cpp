@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxStruggle.h"
 #include "Behaviours/SandboxOffer.h"
 #include "Behaviours/SandboxCoverPalms.h"
 #include "Behaviours/SandboxKnockdownFace.h"
@@ -472,6 +473,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	KnockdownFace = nullptr;
 	CoverPalms = nullptr;
 	Offer = nullptr;
+	Struggle = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
@@ -632,6 +634,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!Offer)
 	{
 		Offer = static_cast<FSandboxOffer*>(Behaviours.Add_GetRef(MakeUnique<FSandboxOffer>(*this)).Get());
+	}
+	if (!Struggle)
+	{
+		Struggle = static_cast<FSandboxStruggle*>(Behaviours.Add_GetRef(MakeUnique<FSandboxStruggle>(*this)).Get());
 	}
 }
 
@@ -6591,13 +6597,13 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		LimbClaims.Ask(ArmLimbs[Offer->Run.Side], ESandboxLimbUser::Command);
 	}
 	// A struggle's attempt: the limbs it pulls in, as the hold's answer (the arms and the legs held).
-	for (int32 Side = 0; Side < 2 && StruggleRun.bAttempting; ++Side)
+	for (int32 Side = 0; Side < 2 && Struggle->Run.bAttempting; ++Side)
 	{
-		if (bStrugglePlaced[Side])
+		if (Struggle->bPlaced[Side])
 		{
 			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::HoldAnswer);
 		}
-		if (bStrugglePlaced[2 + Side])
+		if (Struggle->bPlaced[2 + Side])
 		{
 			LimbClaims.Ask(LegLimbs[Side], ESandboxLimbUser::HoldAnswer);
 		}
@@ -6668,292 +6674,6 @@ void USandboxBodyController::PlaceHeldArm(int32 Side, const FVector& Point, doub
 	Animation->SetLimbTarget(End, Point, Weight, Tuning.Poses.BlendS);
 }
 
-void USandboxBodyController::PlaceStruggleLimb(int32 Limb, const FVector& Point, double Weight, bool bNewPole)
-{
-	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
-	USandboxAnimInstance* Animation = AnimInstance();
-	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	const int32 End = Skeleton.FindBoneIndex(Ends[Limb]);
-	const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
-	const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-	const FSandboxSensedBody* Upper = Root != INDEX_NONE ? SenseBody(Skeleton.GetBoneName(Root)) : nullptr;
-	if (!Animation || !Upper || !Upper->IsValidBodyInstance())
-	{
-		return;
-	}
-	if (bNewPole || StrugglePole[Limb].IsNearlyZero())
-	{
-		if (Limb < 2)
-		{
-			StrugglePole[Limb] = ArmPoleAcross(Limb, Point);
-		}
-		else
-		{
-			// A leg drawn up: the knee forward and a little out (the mesh's space, forward +y), only its part across the line from the hip.
-			const FVector Reach = Mesh->GetComponentTransform().InverseTransformVectorNoScale(Point - Upper->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
-			const FVector Across = FVector(Limb == 2 ? 0.2 : -0.2, 1.0, 0.0).GetSafeNormal();
-			const FVector Pole = (Across - Reach * (Across | Reach)).GetSafeNormal();
-			StrugglePole[Limb] = Pole.IsNearlyZero() ? Across : Pole;
-		}
-	}
-	Animation->SetLimbBend(End, StrugglePole[Limb], FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
-	FSandboxJointLimits RootLimits;
-	FSandboxJointLimits MiddleLimits;
-	if (FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Root), RootLimits) && FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Middle), MiddleLimits))
-	{
-		Animation->SetLimbRanges(End, RootLimits, MiddleLimits);
-	}
-	Animation->SetLimbTarget(End, Point, Weight, Tuning.Behaviour.StruggleBlendS);
-	StruggleTarget[Limb] = Point;
-}
-
-namespace
-{
-	// Decision 492: a struggling limb's target nearer its root than this is moved along the straight line (no direction to turn); a
-	// fixed tolerance of the arithmetic, under any limb's reach.
-	constexpr double MinArcRadiusCm = 2.0;
-	// A turn of the target by more than this goes over the top (the vertical's side), so that a heel or a hand turned to the other side
-	// of its root rises over it rather than sweeping into the floor or the other limb; the nearer way below it. Fixed: only says "the
-	// far side".
-	constexpr double ArcOverDeg = 120.0;
-}
-
-void USandboxBodyController::UpdateStruggle(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateStruggle);
-	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
-	static const FName Chains[4][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
-		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) },
-		{ FName(TEXT("foot_l")), FName(TEXT("calf_l")), FName(TEXT("thigh_l")) }, { FName(TEXT("foot_r")), FName(TEXT("calf_r")), FName(TEXT("thigh_r")) } };
-	static const ESandboxLimb Limbs[4] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm, ESandboxLimb::LeftLeg, ESandboxLimb::RightLeg };
-	const FSandboxBehaviourTuning& Limits = Tuning.Behaviour;
-	// A drag of a body that lies begins (hands that pull it with struggle_from_n in all for perception.react_s: decision 18's drag, which
-	// waits for the pelvis to move at walking pace, came 1.7 s into a drag by the wrists): whether it struggles in it is drawn once
-	// (decision 44: a share struggle_chance of drags; with no seed, the fixed answer: it does).
-	// A body that lies, held by two hands at least (decisions 18 and 44: one hand does not drag a lying body; the hand that took a hand
-	// offered helps it up). It struggles only while it lies: a get-up that begins ends the struggle (the independent reading found attempts
-	// in the get-up, against the clip and the held arm's answer).
-	const bool bDown = States.Now == ESandboxBodyState::Lying;
-	double PullN = 0.0;
-	for (const FSandboxBodyHold& Each : Sense.Holds)
-	{
-		PullN += Each.ForceN;
-	}
-	StrugglePulledS = bDown && Sense.Holds.Num() >= 2 && PullN >= Limits.StruggleFromN ? StrugglePulledS + DeltaTime : 0.0;
-	// Which way the hands pull it, over the floor (a free leg digs in against it).
-	FVector PullWay = FVector::ZeroVector;
-	for (const FSandboxBodyHold& Each : Sense.Holds)
-	{
-		PullWay += Each.PullN;
-	}
-	PullWay.Z = 0.0;
-	const bool bDragged = Limits.Struggle > 0.5 && bDown && StrugglePulledS >= Tuning.Perception.ReactS - KINDA_SMALL_NUMBER;
-	if (bDragged && !StruggleRun.bActive)
-	{
-		StruggleRun = FStruggleRun();
-		StruggleRun.bActive = true;
-		StruggleRun.bStruggles = Chance.Choose(FSandboxChance::EPurpose::Struggle, Limits.StruggleChance, /*bFixedAnswer*/ true);
-		StruggleRun.NextAttemptS = ElapsedS + Tuning.Perception.ReactS;
-		FSandboxBehaviourView::FStruggle& Record = BehaviourView.Struggles.AddDefaulted_GetRef();
-		Record.StartS = ElapsedS;
-		Record.HoldsAtStart = Sense.Holds.Num();
-		Record.bStruggles = StruggleRun.bStruggles;
-		StruggleRun.Record = BehaviourView.Struggles.Num() - 1;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s it is dragged by %d hand(s) and %s"), ElapsedS, Sense.Holds.Num(),
-			StruggleRun.bStruggles ? TEXT("struggles") : TEXT("does not struggle"));
-	}
-	if (StruggleRun.bActive)
-	{
-		FSandboxBehaviourView::FStruggle& Record = BehaviourView.Struggles[StruggleRun.Record];
-		StruggleRun.NoHoldS = Sense.Holds.Num() == 0 ? StruggleRun.NoHoldS + DeltaTime : 0.0;
-		if (PullWay.Size() >= Limits.StruggleFromN)
-		{
-			StruggleRun.DragWay = PullWay.GetSafeNormal();
-		}
-		// Free: every grip off, by the grips' own rules or let go, once it has struggled.
-		if (Sense.Holds.Num() == 0 && Record.FreedS < 0.0 && Record.Attempts > 0)
-		{
-			Record.FreedS = ElapsedS;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s no hand holds it any more (%d attempt(s))"), ElapsedS, Record.Attempts);
-		}
-		// Over once nothing has held it for struggle_every_s, or the switch is off, or it no longer lies (it gets up, or stands).
-		if (StruggleRun.NoHoldS >= Limits.StruggleEveryS || Limits.Struggle <= 0.5 || States.Now != ESandboxBodyState::Lying)
-		{
-			Record.EndedS = ElapsedS;
-			StruggleRun.bActive = false;
-			StruggleRun.bAttempting = false;
-		}
-	}
-	// The attempts: each with a vigour drawn from struggle_vigour_min to 1 (with no seed, 1).
-	if (StruggleRun.bActive && StruggleRun.bStruggles && Sense.Holds.Num() > 0)
-	{
-		if (!StruggleRun.bAttempting && ElapsedS >= StruggleRun.NextAttemptS - KINDA_SMALL_NUMBER)
-		{
-			StruggleRun.bAttempting = true;
-			StruggleRun.AttemptUntilS = ElapsedS + Limits.StruggleAttemptS;
-			StruggleRun.NextAttemptS = StruggleRun.AttemptUntilS + Limits.StruggleEveryS;
-			StruggleRun.Vigour = FMath::Lerp(Limits.StruggleVigourMin, 1.0, Chance.Draw(FSandboxChance::EPurpose::Vigour, 1.0));
-			FSandboxBehaviourView::FStruggle& Record = BehaviourView.Struggles[StruggleRun.Record];
-			++Record.Attempts;
-			Record.Vigours.Add(StruggleRun.Vigour);
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s it struggles (attempt %d, vigour %.2f)"), ElapsedS, Record.Attempts, StruggleRun.Vigour);
-		}
-		if (StruggleRun.bAttempting && ElapsedS >= StruggleRun.AttemptUntilS - KINDA_SMALL_NUMBER)
-		{
-			StruggleRun.bAttempting = false;
-		}
-	}
-	else
-	{
-		StruggleRun.bAttempting = false;
-	}
-	// Each held limb pulled in while an attempt lasts (the hold's answer, as the arbiter gives it): an arm's hand toward its shoulder, a
-	// leg's foot toward its hip, along the line to where it is held; let go over struggle_blend_s after, carried with the chest or the
-	// pelvis until its weight has gone (unless another user has placed the limb since).
-	USandboxAnimInstance* Animation = AnimInstance();
-	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
-	bool bChanged = false;
-	for (int32 Limb = 0; Limb < 4 && Animation; ++Limb)
-	{
-		const FSandboxBodyHold* Hold = nullptr;
-		for (const FSandboxBodyHold& Each : Sense.Holds)
-		{
-			if (Each.Bone == Chains[Limb][0] || Each.Bone == Chains[Limb][1] || Each.Bone == Chains[Limb][2])
-			{
-				Hold = &Each;
-				break;
-			}
-		}
-		const FSandboxSensedBody* Frame = Limb < 2 ? Chest : Pelvis;
-		const bool bFrame = Frame && Frame->IsValidBodyInstance();
-		// A free leg digs in: its heel set on the floor, struggle_leg_in_cm from its hip, away from where the hands pull (the struggle's
-		// own pull against them, by the floor's friction under the heel).
-		const bool bDigIn = Limb >= 2 && !Hold && !StruggleRun.DragWay.IsNearlyZero();
-		const bool bWant = StruggleRun.bAttempting && (Hold || bDigIn) && LimbClaims.WouldHold(Limbs[Limb], ESandboxLimbUser::HoldAnswer);
-		const int32 End = Mesh->GetBoneIndex(Ends[Limb]);
-		if (bWant)
-		{
-			const FVector Root = Mesh->GetBoneLocation(Chains[Limb][2]);
-			FVector Point;
-			if (Hold)
-			{
-				Point = Root + (Hold->PointCm - Root).GetSafeNormal() * (Limb < 2 ? Limits.StrugglePullInCm : Limits.StruggleLegInCm);
-			}
-			else
-			{
-				// The limb's end is the ankle, which stands FootStandHeightCm over the sole (on the floor itself, the leg was asked to push
-				// the ankle into the floor: the independent reading).
-				Point = Root - StruggleRun.DragWay * Limits.StruggleLegInCm;
-				Point.Z = GetUpFloorZ() + FootStandHeightCm[Limb - 2];
-			}
-			if (!bStrugglePlaced[Limb])
-			{
-				PlaceStruggleLimb(Limb, Point, StruggleRun.Vigour, /*bNewPole*/ true);
-				bStrugglePlaced[Limb] = true;
-				bStruggleReleasing[Limb] = false;
-			}
-			else
-			{
-				// behaviour.struggle_target_mps: the target goes on toward where the attempt asks no faster than this (the way a free leg
-				// digs in against turns at once when a grip of two goes).
-				if (Limits.StruggleTargetMps > 0.0)
-				{
-					const double StepCm = Limits.StruggleTargetMps * 100.0 * DeltaTime;
-					const FVector From = StruggleTarget[Limb] - Root;
-					const FVector To = Point - Root;
-					// Decision 492 (behaviour.struggle_target_arc): round the root, not across it. Along the straight line a heel's target
-					// turned from where the hand held it to where the free leg digs in passed 6 cm from the hip, and the thigh turned 70.8
-					// degrees in a tick.
-					if (Limits.StruggleTargetArc > 0.5 && From.Size() > MinArcRadiusCm && To.Size() > MinArcRadiusCm)
-					{
-						const FVector FromDir = From.GetSafeNormal();
-						const FVector ToDir = To.GetSafeNormal();
-						const double AngleRad = FMath::Acos(FMath::Clamp(FVector::DotProduct(FromDir, ToDir), -1.0, 1.0));
-						// Over the top past ArcOverDeg (the plane of the target and the vertical, turned upward first), or the nearer way.
-						FVector Axis = FVector::CrossProduct(FromDir, ToDir);
-						if (AngleRad > FMath::DegreesToRadians(ArcOverDeg) || Axis.SizeSquared() < KINDA_SMALL_NUMBER)
-						{
-							Axis = FVector::CrossProduct(FromDir, FVector::UpVector);
-						}
-						const double ArcRad = StepCm / From.Size();
-						FVector Dir = ToDir;
-						if (Axis.Normalize() && AngleRad > ArcRad)
-						{
-							Dir = FQuat(Axis, ArcRad).RotateVector(FromDir);
-						}
-						Point = Root + Dir * (From.Size() + FMath::Clamp(To.Size() - From.Size(), -StepCm, StepCm));
-					}
-					else
-					{
-						Point = StruggleTarget[Limb] + (Point - StruggleTarget[Limb]).GetClampedToMaxSize(StepCm);
-					}
-				}
-				Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
-				StruggleTarget[Limb] = Point;
-			}
-		}
-		else if (bStrugglePlaced[Limb])
-		{
-			// Taken by a user that places the limb itself (a scenario's target, the fall's, the steps', the guard's): that user's target is
-			// the limb's now, and the struggle does not write over it (the independent reading); a leg's settings go at once.
-			const ESandboxLimbUser Holder = LimbClaims.Holder(Limbs[Limb]);
-			const bool bPlacer = PlacesLimbItself(Holder);
-			bStrugglePlaced[Limb] = false;
-			if (bPlacer)
-			{
-				bStruggleReleasing[Limb] = false;
-				if (Limb >= 2)
-				{
-					Animation->ClearLimbSettings(End);
-				}
-			}
-			else
-			{
-				PlaceStruggleLimb(Limb, StruggleTarget[Limb], 0.0, /*bNewPole*/ false);
-				bStruggleReleasing[Limb] = true;
-				if (bFrame)
-				{
-					StruggleReleaseInFrame[Limb] = Frame->GetUnrealWorldTransform().InverseTransformPositionNoScale(StruggleTarget[Limb]);
-				}
-			}
-		}
-		else if (bStruggleReleasing[Limb])
-		{
-			const ESandboxLimbUser Holder = LimbClaims.Holder(Limbs[Limb]);
-			// (An offered arm takes it back by placing it again, which ends this release: UpdateOffer. Stopped here while the offer had not
-			// placed it, its target was left at a point of the world.)
-			const bool bOthers = PlacesLimbItself(Holder) || (Limb < 2 && HeldArmAnswer[Limb] != 0);
-			if (bOthers || !bFrame || Animation->GetLimbWeight(End) <= 0.0)
-			{
-				bStruggleReleasing[Limb] = false;
-				// A leg's own settings go with it, whoever has it now (the steps' feet and a scenario's leg target set none, and a limb with
-				// settings is solved as an arm: the body staggered and fell after a struggle).
-				if (Limb >= 2)
-				{
-					Animation->ClearLimbSettings(End);
-				}
-			}
-			else
-			{
-				Animation->MoveLimbTarget(End, Frame->GetUnrealWorldTransform().TransformPositionNoScale(StruggleReleaseInFrame[Limb]), nullptr, nullptr, 0.0, 0.0);
-			}
-		}
-		// The limb's muscles: in by the vigour while it is pulled in, out over struggle_blend_s (nothing at all while every share is 0).
-		const double Wanted = bStrugglePlaced[Limb] ? StruggleRun.Vigour : 0.0;
-		if (StruggleShare[Limb] != Wanted)
-		{
-			const double Step = Limits.StruggleBlendS > 0.0 ? DeltaTime / Limits.StruggleBlendS : 1.0;
-			StruggleShare[Limb] = Wanted > StruggleShare[Limb] ? FMath::Min(StruggleShare[Limb] + Step, Wanted) : FMath::Max(StruggleShare[Limb] - Step, Wanted);
-			bChanged = true;
-		}
-	}
-	if (bChanged)
-	{
-		PushTuningToControls();
-	}
-}
-
 void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 {
 	SANDBOX_SCOPE(UpdateHeldArms);
@@ -7020,7 +6740,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 				USandboxAnimInstance* Animation = AnimInstance();
 				const int32 End = Mesh->GetBoneIndex(Hands[Side]);
 				// Not once another user has placed the arm (a placer, a hand offered, a struggle).
-				const bool bOthers = bTakenByPlacer || (Offer->Run.bActive && Offer->Run.bPlaced && Offer->Run.Side == Side) || bStrugglePlaced[Side];
+				const bool bOthers = bTakenByPlacer || (Offer->Run.bActive && Offer->Run.bPlaced && Offer->Run.Side == Side) || Struggle->bPlaced[Side];
 				if (!Animation || !bChest || bOthers || Animation->GetLimbWeight(End) <= 0.0)
 				{
 					bHeldArmReleasing[Side] = false;
@@ -15254,7 +14974,7 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && Tuning.Behaviour.PalmLowerS > 0.0 && States.Now == ESandboxBodyState::Lying &&
 			End != INDEX_NONE && LowPelvis && LowChest && LowPelvis->IsValidBodyInstance() && LowChest->IsValidBodyInstance() &&
 			TrunkForward().Z >= LowerFrontZ && ElapsedS >= ProtectUntilS && !bProtectPose && !IsArmHeld(Side) && !Offer->Run.bActive &&
-			!bGetUpCommanded && !StruggleRun.bAttempting && !IsPosedFromOutside();
+			!bGetUpCommanded && !Struggle->Run.bAttempting && !IsPosedFromOutside();
 		if (bLowerable)
 		{
 			const FVector PelvisCm = LowPelvis->GetCOMPosition();
@@ -15761,10 +15481,10 @@ void USandboxBodyController::PushTuningToControls()
 			{ FName(TEXT("foot_l")), FName(TEXT("calf_l")), FName(TEXT("thigh_l")) }, { FName(TEXT("foot_r")), FName(TEXT("calf_r")), FName(TEXT("thigh_r")) } };
 		for (int32 Limb = 0; Limb < 4; ++Limb)
 		{
-			if (StruggleShare[Limb] > 0.0 && (Muscle.ChildBone == StruggleBones[Limb][0] || Muscle.ChildBone == StruggleBones[Limb][1] || Muscle.ChildBone == StruggleBones[Limb][2]))
+			if (Struggle && Struggle->Share[Limb] > 0.0 && (Muscle.ChildBone == StruggleBones[Limb][0] || Muscle.ChildBone == StruggleBones[Limb][1] || Muscle.ChildBone == StruggleBones[Limb][2]))
 			{
 				const double Wanted = Limb < 2 ? Tuning.Behaviour.StruggleArmsNmPerRad : Tuning.Behaviour.StruggleLegsNmPerRad;
-				const double Share = FMath::Min(StruggleShare[Limb], 1.0);
+				const double Share = FMath::Min(Struggle->Share[Limb], 1.0);
 				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, FMath::Max(Group.StiffnessNmPerRad, Wanted), Share);
 				// A yank: the cap on torque comes up with the vigour (0 is no cap: left as it is).
 				if (Group.MaxTorqueNm > 0.0)
@@ -16411,10 +16131,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		Offer->Tick(DeltaTime);
 	}
 	// R10, step 7 (behaviour.struggle): dragged, it struggles by chance (nothing at all with the switch at 0 and no struggle left to end).
-	if (Tuning.Behaviour.Struggle > 0.5 || StruggleRun.bActive || StruggleShare[0] > 0.0 || StruggleShare[1] > 0.0 || StruggleShare[2] > 0.0 ||
-		StruggleShare[3] > 0.0 || bStruggleReleasing[0] || bStruggleReleasing[1] || bStruggleReleasing[2] || bStruggleReleasing[3])
+	if (Tuning.Behaviour.Struggle > 0.5 || Struggle->Run.bActive || Struggle->Share[0] > 0.0 || Struggle->Share[1] > 0.0 || Struggle->Share[2] > 0.0 ||
+		Struggle->Share[3] > 0.0 || Struggle->bReleasing[0] || Struggle->bReleasing[1] || Struggle->bReleasing[2] || Struggle->bReleasing[3])
 	{
-		UpdateStruggle(DeltaTime);
+		Struggle->Tick(DeltaTime);
 	}
 	// R2, step 12 (getup.arm_answer): an arm held while getting up yields or is pulled in; and is let go once it is not.
 	if (Tuning.GetUp.ArmAnswer > 0.5 || HeldArmAnswer[0] != 0 || HeldArmAnswer[1] != 0 || bHeldArmReleasing[0] || bHeldArmReleasing[1])

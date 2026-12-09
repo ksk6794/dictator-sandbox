@@ -1,6 +1,7 @@
 #include "SandboxHurtTrunk.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxStruggle.h"
 #include "SandboxOffer.h"
 #include "SandboxCoverPalms.h"
 #include "SandboxKnockdownFace.h"
@@ -29,7 +30,7 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 	const bool bLying = bStruckLying;
 	const ESandboxBodyState HoldState = bLying ? ESandboxBodyState::Lying : ESandboxBodyState::Standing;
 	const bool bLyingFree = !bLying || ((Body.Tuning.Behaviour.Protect <= 0.5 || Body.ElapsedS >= Body.ProtectUntilS) && Body.ProtectShare <= 0.0 && !Body.CoverPalms->IsOn() &&
-		!Body.KnockdownFace->IsOn() && !Body.StruggleRun.bAttempting && !Body.Offer->State().bActive && !Body.bGetUpCommanded);
+		!Body.KnockdownFace->IsOn() && !Body.Struggle->State().bAttempting && !Body.Offer->State().bActive && !Body.bGetUpCommanded);
 	const bool bCan = (bLying ? Life.HurtTrunkLying > 0.5 && Body.States.Now == ESandboxBodyState::Lying : Life.HurtTrunk > 0.5 && Body.IsUpright() && Body.States.Now != ESandboxBodyState::GetUp) &&
 		Body.Tuning.Behaviour.PalmHold > 0.5 && !Body.IsPosedFromOutside() && bLyingFree && Struck && Struck->IsValidBodyInstance();
 	if (HandSide >= 0)

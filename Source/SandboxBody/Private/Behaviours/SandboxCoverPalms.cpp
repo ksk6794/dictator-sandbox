@@ -1,6 +1,7 @@
 #include "SandboxCoverPalms.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxStruggle.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxKnockdownFace.h"
@@ -21,7 +22,7 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && Body.ElapsedS < Body.ProtectUntilS && Body.bProtectPose && (Body.CoverPlace != USandboxBodyController::ECoverPlace::Head || bHeadPalms) &&
 		Body.States.Now == ESandboxBodyState::Lying;
 	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
-	const bool bFree = !Body.StruggleRun.bAttempting && !Body.IsPosedFromOutside() && !Body.KnockdownFace->IsOn();
+	const bool bFree = !Body.Struggle->State().bAttempting && !Body.IsPosedFromOutside() && !Body.KnockdownFace->IsOn();
 	const FSandboxSensedBody* Struck = Body.SenseBody(PlaceBone);
 	if (bWanted && !bOn)
 	{

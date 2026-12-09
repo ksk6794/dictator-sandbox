@@ -1,6 +1,7 @@
 #include "SandboxOffer.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxStruggle.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxBodyShared.h"
@@ -134,7 +135,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 				{
 					// Placed (again): its own release, and a struggle's that had the arm, are over (the offer's target is the arm's).
 					bReleasing[BestSide] = false;
-					Body.bStruggleReleasing[BestSide] = false;
+					Body.Struggle->bReleasing[BestSide] = false;
 					PlaceArm(BestSide, BestPoint, 1.0);
 					Run.bPlaced = true;
 					if (Record.ReachS < 0.0)
@@ -200,7 +201,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			if (!Run.bPlaced && !bStillLetGo)
 			{
 				bReleasing[Run.Side] = false;
-				Body.bStruggleReleasing[Run.Side] = false;
+				Body.Struggle->bReleasing[Run.Side] = false;
 				PlaceArm(Run.Side, Taker->LocationCm, 1.0);
 				Run.bPlaced = true;
 			}
@@ -238,7 +239,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			const int32 End = Body.Mesh->GetBoneIndex(Hands[Side]);
 			const ESandboxLimbUser Holder = Body.LimbClaims.Holder(ArmLimbs[Side]);
 			const bool bOthers = Body.HeldArmAnswer[Side] != 0 || PlacesLimbItself(Holder) ||
-				Body.bStrugglePlaced[Side];
+				Body.Struggle->bPlaced[Side];
 			if (bOthers || Animation->GetLimbWeight(End) <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
 			{
 				bReleasing[Side] = false;
@@ -335,7 +336,7 @@ void FSandboxOffer::ReleaseArm(int32 Side)
 	// begun in the tick a cover gave the get-up up was faded to 0 by the offer's release).
 	const ESandboxLimbUser Holder = Body.LimbClaims.Holder(ArmLimbs[Side]);
 	if (PlacesLimbItself(Holder) || Body.HeldArmAnswer[Side] != 0 ||
-		Body.bStrugglePlaced[Side])
+		Body.Struggle->bPlaced[Side])
 	{
 		bReleasing[Side] = false;
 		return;

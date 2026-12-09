@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxStruggle;
 class FSandboxOffer;
 class FSandboxCoverPalms;
 class FSandboxKnockdownFace;
@@ -645,9 +646,12 @@ private:
 	FSandboxCoverPalms* CoverPalms = nullptr;
 	/** R10 (behaviour.give_hand): made always. */
 	FSandboxOffer* Offer = nullptr;
+	/** R10, step 7 (behaviour.struggle): made always. */
+	FSandboxStruggle* Struggle = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxStruggle;
 	friend class FSandboxOffer;
 	friend class FSandboxCoverPalms;
 	friend class FSandboxKnockdownFace;
@@ -1795,36 +1799,6 @@ private:
 	void InterruptCommand(const TCHAR* What);
 	/** The elbow's pole for an arm placed at a point, as R3's catch chooses it (the mesh's space): across the line from the shoulder. */
 	FVector ArmPoleAcross(int32 Side, const FVector& Point) const;
-	/**
-	 * Step 7 (behaviour.struggle): the drag under way and the struggle in it: whether there is one, whether the body struggles, its record
-	 * in BehaviourView.Struggles, when the next attempt begins, until when this one lasts, its vigour, how long nothing has held it.
-	 * The four limbs a struggle pulls in (left and right arm, left and right leg): placed, their pole and last target, let go and carried
-	 * with the chest or the pelvis until their weight has gone, and each one's share of the struggle's muscles.
-	 */
-	struct FStruggleRun
-	{
-		bool bActive = false;
-		bool bStruggles = false;
-		bool bAttempting = false;
-		int32 Record = INDEX_NONE;
-		double NextAttemptS = -1.0;
-		double AttemptUntilS = -1.0;
-		double Vigour = 0.0;
-		double NoHoldS = 0.0;
-		/** The way the hands pull it over the floor, a unit vector (zero until they pull with struggle_from_n). */
-		FVector DragWay = FVector::ZeroVector;
-	};
-	FStruggleRun StruggleRun;
-	/** How long, without a break, two hands or more have pulled the lying body with struggle_from_n or more in all (a drag begins after perception.react_s of it). */
-	double StrugglePulledS = 0.0;
-	bool bStrugglePlaced[4] = { false, false, false, false };
-	bool bStruggleReleasing[4] = { false, false, false, false };
-	FVector StrugglePole[4] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
-	FVector StruggleTarget[4] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
-	FVector StruggleReleaseInFrame[4] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
-	double StruggleShare[4] = { 0.0, 0.0, 0.0, 0.0 };
-	void UpdateStruggle(double DeltaTime);
-	void PlaceStruggleLimb(int32 Limb, const FVector& Point, double Weight, bool bNewPole);
 	/** UnjudgedNs: what of the hit no flinch of the get-up has judged yet (getup.strict_release takes the pull by it when this gives an attempt up). */
 	void StartCover(ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs = 0.0);
 	void MeasureCover();
