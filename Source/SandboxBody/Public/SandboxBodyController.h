@@ -6,6 +6,7 @@
 #include "SandboxBodyTuning.h"
 #include "SandboxBodySense.h"
 #include "SandboxBodyStates.h"
+#include "SandboxBodyBehaviour.h"
 #include "SandboxBoneFacts.h"
 #include "SandboxCarry.h"
 #include "SandboxChance.h"
@@ -22,6 +23,7 @@
 #include "SandboxBodyController.generated.h"
 
 class FSandboxParamStore;
+class FSandboxStir;
 class UPhysicalMaterial;
 class UPhysicsControlComponent;
 class USkeletalMeshComponent;
@@ -590,22 +592,14 @@ private:
 	/** What behaviour.breath_effort_depth adds to the breath's depth now: its share of the fall's effort, kept as the breath goes. */
 	double BreathEffortDepthNow = 0.0;
 	/**
-	 * Audit 10 (life.stir): the stir at its last rise and when that was; what of the contact felt now it has counted; how much of the
-	 * stir an upright body shows now (0 to 1, eased), where in its breath that body is (radians); when the next glance back at the
-	 * last blow is due, and where that blow came from.
+	 * AQ-11: the behaviours as objects, in the order the tick runs them; each made at Start or when its switch comes on
+	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
-	double StirAtLast = 0.0;
-	double StirLastS = -1.0;
-	double StirContactNs = 0.0;
-	double StirShow = 0.0;
-	double StirBreathPhase = 0.0;
-	double StirGlanceDueS = -1.0;
-	FVector StirLookCm = FVector::ZeroVector;
-	bool bStirLookAtViewer = false;
-	bool bStirLook = false;
-	double StirNow() const;
-	void AddStir(double Amount, bool bAtLeast);
-	void UpdateStir(double DeltaTime);
+	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** Audit 10 (life.stir). */
+	FSandboxStir* Stir = nullptr;
+	void MakeBehaviours();
+	friend class FSandboxStir;
 	/**
 	 * Audit 10 (life.head_level): how much of the levelling is on (0 to 1, eased), and where the world's up is as the chest sees it,
 	 * in the component's frame of the reference pose (followed with the reflex's lag; valid once read).
@@ -766,7 +760,6 @@ private:
 	void EnterState(ESandboxBodyState NewState, const FString& Reason);
 	// EnterState's parts (AQ-10): what the state that ends leaves, then the steps that hear the transition, in their order.
 	void LeaveState(ESandboxBodyState NewState, const FString& Reason);
-	void EnteredStir(const FSandboxStateTransition& Transition);
 	void EnteredCommand(const FSandboxStateTransition& Transition);
 	void EnteredCounts(const FSandboxStateTransition& Transition);
 	void EnteredTell(const FSandboxStateTransition& Transition, const FString& Reason);

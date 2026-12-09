@@ -1,0 +1,43 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "SandboxBodyTuning.h"
+
+class USandboxBodyController;
+struct FSandboxStateTransition;
+
+/** A pose a behaviour asks to be laid over the body's target, by a share (AQ-11; the arbiters of AQ-12 decide between them). */
+struct FSandboxPoseAsk
+{
+	const FSandboxPose* Pose = nullptr;
+	double Share = 0.0;
+};
+
+/**
+ * One of the body's behaviours as an object of its own (AQ-11, `docs/architecture-audit.md`): its own state, what it does each tick
+ * and on each change of state, and whether it has anything to do. The controller holds them in a list in the order its tick ran them
+ * in and calls each where its update was; a behaviour reads the body through the controller (the tick's frame, the tuning, the state)
+ * and another behaviour only through that one's functions, never its members.
+ *
+ * A behaviour whose switch is 0 at Start is not made; the controller makes it when its switch changes (MakeBehaviours).
+ */
+class SANDBOXBODY_API FSandboxBodyBehaviour
+{
+public:
+	explicit FSandboxBodyBehaviour(USandboxBodyController& InBody) : Body(InBody) {}
+	virtual ~FSandboxBodyBehaviour() = default;
+	FSandboxBodyBehaviour(const FSandboxBodyBehaviour&) = delete;
+	FSandboxBodyBehaviour& operator=(const FSandboxBodyBehaviour&) = delete;
+
+	/** The behaviour's name, as its switch's group names it. */
+	virtual const TCHAR* Name() const = 0;
+	/** Whether it has anything to do this tick: its switch on, or something of it still on the body. */
+	virtual bool IsActive() const = 0;
+	/** Its tick, where the controller's tick ran its update. */
+	virtual void Tick(double DeltaTime) {}
+	/** The body changed its state: what the behaviour does on the transition (EnterState's steps). */
+	virtual void Entered(const FSandboxStateTransition& Transition) {}
+
+protected:
+	USandboxBodyController& Body;
+};
