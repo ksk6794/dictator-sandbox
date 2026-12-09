@@ -9,11 +9,13 @@ namespace SandboxUnits
 	constexpr double TorqueToUnreal = 1.0e4;
 
 	/**
-	 * Chaos multiplies an angular drive's stiffness and damping by 1.5 (p.Chaos.JointConstraint.AngularDriveStiffnessScale and
-	 * ...DampingScale); it is divided out, so that the tuning values are the torques the solver really applies. Torque caps are not
-	 * scaled.
+	 * Chaos multiplies an angular drive's stiffness and its damping by a factor of its own, 1.5 by default
+	 * (p.Chaos.JointConstraint.AngularDriveStiffnessScale and ...DampingScale); it is divided out, so that the tuning values are the
+	 * torques the solver really applies. Torque caps are not scaled. Read from the engine (Chaos::ConstraintSettings) each time, as
+	 * the solver reads it (AQ-7).
 	 */
-	constexpr double ChaosAngularDriveScale = 1.5;
+	SANDBOXCORE_API double ChaosAngularDriveStiffnessScale();
+	SANDBOXCORE_API double ChaosAngularDriveDampingScale();
 
 	/**
 	 * Physics Control takes a "strength" and turns it into a spring constant of (2 pi strength)^2; with the drives in force mode that

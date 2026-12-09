@@ -31,7 +31,8 @@ namespace
 	const FName AssistSet(TEXT("Assist"));
 
 	// Physical units into the engine's (SandboxUnits).
-	using SandboxUnits::ChaosAngularDriveScale;
+	using SandboxUnits::ChaosAngularDriveDampingScale;
+	using SandboxUnits::ChaosAngularDriveStiffnessScale;
 	using SandboxUnits::StrengthForSpring;
 	using SandboxUnits::TorqueToUnreal;
 
@@ -17594,11 +17595,11 @@ void USandboxBodyController::PushTuningToControls()
 		HeldArm *= PalmArmScale(Muscle.ChildBone);
 		// Decision 202 (getup.table_palm_strength): the arm whose palm lies on the tabletop (1 for every other muscle: exact).
 		HeldArm *= TableArmScale(Muscle.ChildBone);
-		double Spring = Group.StiffnessNmPerRad * JointStiffness * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveScale;
+		double Spring = Group.StiffnessNmPerRad * JointStiffness * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
 		// The damping from the spring the muscle would have without the joint's and the tone's factor on stiffness, times theirs on
 		// damping: worked out from the spring itself, a stiffness factor of 0 took the damping with it. (With both factors 1 the two
 		// are the same number.)
-		const double SpringBase = JointStiffness == 1.0 ? Spring : Group.StiffnessNmPerRad * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveScale;
+		const double SpringBase = JointStiffness == 1.0 ? Spring : Group.StiffnessNmPerRad * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
 		double ExtraDamping = JointStiffness == 1.0 && JointDamping == 1.0 ? Spring * Group.DampingS * SwingDampingScale
 			: SpringBase * Group.DampingS * SwingDampingScale * JointDamping;
 		// The rest of L3 (behaviour.palm_arm_damping_s): the arm that lays its palm moves with this time of its own, by the hold's share.
@@ -17620,7 +17621,7 @@ void USandboxBodyController::PushTuningToControls()
 		if (Tuning.GetUp.EaseDampingFloor > 0.0 && State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.bRolled &&
 			Muscle.Group != ESandboxMuscleGroup::Arms)
 		{
-			const double FloorDamping = Group.StiffnessNmPerRad * Tuning.GetUp.EaseDampingFloor * HeldArm * TorqueToUnreal / ChaosAngularDriveScale *
+			const double FloorDamping = Group.StiffnessNmPerRad * Tuning.GetUp.EaseDampingFloor * HeldArm * TorqueToUnreal / ChaosAngularDriveDampingScale() *
 				Group.DampingS * JointDamping;
 			ExtraDamping = FMath::Max(ExtraDamping, FloorDamping);
 		}
@@ -17630,8 +17631,8 @@ void USandboxBodyController::PushTuningToControls()
 		if (FallShare < 1.0 && bFallEaseFromSet)
 		{
 			// Over to the fall's strengths from what this muscle had as the fall began.
-			const double FromSpring = Muscle.FallFromStiffness * TorqueToUnreal / ChaosAngularDriveScale;
-			const double FromDamping = Muscle.FallFromDamping * TorqueToUnreal / ChaosAngularDriveScale;
+			const double FromSpring = Muscle.FallFromStiffness * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
+			const double FromDamping = Muscle.FallFromDamping * TorqueToUnreal / ChaosAngularDriveDampingScale();
 			Spring = FMath::Lerp(FromSpring, Spring, FallShare);
 			ExtraDamping = FMath::Lerp(FromDamping, ExtraDamping, FallShare);
 			VelocityShare = FMath::Lerp(Muscle.FallFromVelocityShare, VelocityShare, FallShare);
@@ -17658,9 +17659,9 @@ void USandboxBodyController::PushTuningToControls()
 			++LastPushedControls;
 		}
 		// The same in physical units, for whoever looks at the controls (GetControlView), for EnterState and for GiveWeightTorque.
-		Muscle.StiffnessNmPerRad = Spring * ChaosAngularDriveScale / TorqueToUnreal;
+		Muscle.StiffnessNmPerRad = Spring * ChaosAngularDriveStiffnessScale() / TorqueToUnreal;
 		const bool bAsBefore = JointStiffness == 1.0 && JointDamping == 1.0 && !(FallShare < 1.0 && bFallEaseFromSet);
-		Muscle.DampingNmsPerRad = bAsBefore ? Muscle.StiffnessNmPerRad * Group.DampingS * SwingDampingScale : ExtraDamping * ChaosAngularDriveScale / TorqueToUnreal;
+		Muscle.DampingNmsPerRad = bAsBefore ? Muscle.StiffnessNmPerRad * Group.DampingS * SwingDampingScale : ExtraDamping * ChaosAngularDriveDampingScale() / TorqueToUnreal;
 		Muscle.MaxTorqueNm = Group.MaxTorqueNm;
 		Muscle.PoseVelocityShare = Data.AngularTargetVelocityMultiplier;
 	}
@@ -17704,7 +17705,7 @@ void USandboxBodyController::PushTuningToControls()
 			Slot.VerticalNPerM *= WorldShare;
 			Slot.AngularNmPerRad *= WorldShare;
 		}
-		const double AngularSpring = Slot.AngularNmPerRad * TorqueToUnreal / ChaosAngularDriveScale;
+		const double AngularSpring = Slot.AngularNmPerRad * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
 		FPhysicsControlData Data;
 		Data.bUseAccelerationDriveMode = false;
 		// Linear strength and damping are 1 times a per-axis multiplier, so that the horizontal and the

@@ -9,7 +9,7 @@ namespace
 	// 1 N = 1 kg*m/s^2 = 100 kg*cm/s^2. A linear spring needs no factor: 1 N/m = 1 kg/s^2 in both systems.
 	constexpr double ForceToUnreal = 100.0;
 	// Torques into the engine's units, Chaos's angular drive scale divided out, as for the muscles (SandboxUnits).
-	using SandboxUnits::ChaosAngularDriveScale;
+	using SandboxUnits::ChaosAngularDriveStiffnessScale;
 	using SandboxUnits::TorqueToUnreal;
 
 	// The smallest share of the cap an axis keeps when the force points elsewhere, so that damping across
@@ -90,7 +90,7 @@ void FSandboxWorldSpring::SetAngular(double StiffnessNmPerRad, double InDampingS
 {
 	if (Constraint && bAngularDrive)
 	{
-		const double Spring = StiffnessNmPerRad * TorqueToUnreal / ChaosAngularDriveScale;
+		const double Spring = StiffnessNmPerRad * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
 		Constraint->SetAngularDriveParams(static_cast<float>(Spring), static_cast<float>(Spring * InDampingS), static_cast<float>(MaxTorqueNm * TorqueToUnreal));
 	}
 }

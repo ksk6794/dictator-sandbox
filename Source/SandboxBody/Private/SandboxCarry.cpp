@@ -168,7 +168,7 @@ void FSandboxCarry::Apply(const FSandboxCarrySettings& Settings, double Share, T
 		}
 		// Without a hold the share is exactly 1 and every product is what it was.
 		const double LinearSpring = Settings.LinearNPerMPerKg * Body.MassKg * Share * Body.BodyShare;
-		const double AngularSpring = Settings.AngularNmPerRadPerKg * Body.MassKg * Share * Body.BodyShare * SandboxUnits::TorqueToUnreal / SandboxUnits::ChaosAngularDriveScale;
+		const double AngularSpring = Settings.AngularNmPerRadPerKg * Body.MassKg * Share * Body.BodyShare * SandboxUnits::TorqueToUnreal / SandboxUnits::ChaosAngularDriveStiffnessScale();
 		FPhysicsControlData Data;
 		Data.bUseAccelerationDriveMode = false;
 		Data.LinearStrength = SandboxUnits::StrengthForSpring(LinearSpring);

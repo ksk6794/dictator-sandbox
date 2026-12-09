@@ -15,7 +15,7 @@ FSandboxGrabJoint::~FSandboxGrabJoint()
 namespace
 {
 	// Physical units into the engine's, as for the hand's own spring (SandboxUnits).
-	using SandboxUnits::ChaosAngularDriveScale;
+	using SandboxUnits::ChaosAngularDriveStiffnessScale;
 	using SandboxUnits::TorqueToUnreal;
 }
 
@@ -55,7 +55,7 @@ bool FSandboxGrabJoint::Attach(FBodyInstance* InHand, const FVector& WorldPoint,
 		Constraint->SetOrientationDriveSLERP(true);
 		Constraint->SetAngularVelocityDriveSLERP(true);
 		Constraint->SetAngularDriveAccelerationMode(false);
-		const double Spring = HoldNmPerRad * TorqueToUnreal / ChaosAngularDriveScale;
+		const double Spring = HoldNmPerRad * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
 		Constraint->SetAngularDriveParams(static_cast<float>(Spring), static_cast<float>(Spring * HoldDampingS), static_cast<float>(HoldMaxTorqueNm * TorqueToUnreal));
 		Constraint->SetAngularOrientationTarget(FQuat::Identity);
 		Constraint->SetAngularVelocityTarget(FVector::ZeroVector);
@@ -83,7 +83,7 @@ void FSandboxGrabJoint::SetHold(double HoldNmPerRad, double HoldDampingS, double
 {
 	if (Constraint && bHeldInDirection)
 	{
-		const double Spring = HoldNmPerRad * TorqueToUnreal / ChaosAngularDriveScale;
+		const double Spring = HoldNmPerRad * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
 		Constraint->SetAngularDriveParams(static_cast<float>(Spring), static_cast<float>(Spring * HoldDampingS), static_cast<float>(HoldMaxTorqueNm * TorqueToUnreal));
 	}
 }
