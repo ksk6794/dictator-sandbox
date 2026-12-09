@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxHeldArms;
 class FSandboxStruggle;
 class FSandboxOffer;
 class FSandboxCoverPalms;
@@ -648,9 +649,12 @@ private:
 	FSandboxOffer* Offer = nullptr;
 	/** R10, step 7 (behaviour.struggle): made always. */
 	FSandboxStruggle* Struggle = nullptr;
+	/** R2, step 12 (getup.arm_answer): made always. */
+	FSandboxHeldArms* HeldArms = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxHeldArms;
 	friend class FSandboxStruggle;
 	friend class FSandboxOffer;
 	friend class FSandboxCoverPalms;
@@ -1142,24 +1146,6 @@ private:
 	void UpdateDrag(double DeltaTime);
 	double DragS = 0.0;
 	double DraggedLastS = -1.0;
-	/**
-	 * R2, step 12 (getup.arm_answer, FR-43): each arm's answer to a hand that holds it while the body gets up by its clip (0 none, 1 it
-	 * yields, 2 it pulls in), the factor on that arm's muscles, and whether its hand is placed. Every tick with arm_answer above 0.
-	 */
-	void UpdateHeldArms(double DeltaTime);
-	int32 HeldArmAnswer[2] = { 0, 0 };
-	double HeldArmScale[2] = { 1.0, 1.0 };
-	/** Where a pulled-in hand is held, in the chest's space, as worked out when the pull-in began (fixed: a direction worked out anew each tick flipped as the holding point passed the shoulder). */
-	FVector HeldArmInChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** Where each held arm's hand is placed now: it follows its answer's point over getup.arm_follow_s, from where the hand was, never in a step. */
-	FVector HeldArmPlaced[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** A held arm let go: its placed point in the chest's frame, which the fading target follows until its weight has gone. */
-	bool bHeldArmReleasing[2] = { false, false };
-	FVector HeldArmReleaseInChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** The held arm's elbow pole, chosen across the reach as the answer begins and kept to its release (ArmPoleAcross). */
-	FVector HeldArmPole[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** A held arm placed as R3's catch places an arm: the pole kept (chosen once, HeldArmPole), the anatomical hinge, blended by the joints' turns. */
-	void PlaceHeldArm(int32 Side, const FVector& Point, double Weight);
 	/** Whether the body braces now (an asked tone, a brace, anticipation): what decides an arm's answer by state. */
 	bool IsBraced() const;
 	/** The holds' pull together, as vectors (N), and whether they pull or move the pelvis as a drag does now. */

@@ -1,6 +1,7 @@
 #include "SandboxOffer.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxHeldArms.h"
 #include "SandboxStruggle.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
@@ -238,7 +239,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			}
 			const int32 End = Body.Mesh->GetBoneIndex(Hands[Side]);
 			const ESandboxLimbUser Holder = Body.LimbClaims.Holder(ArmLimbs[Side]);
-			const bool bOthers = Body.HeldArmAnswer[Side] != 0 || PlacesLimbItself(Holder) ||
+			const bool bOthers = Body.HeldArms->Answer(Side) != 0 || PlacesLimbItself(Holder) ||
 				Body.Struggle->bPlaced[Side];
 			if (bOthers || Animation->GetLimbWeight(End) <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
 			{
@@ -335,7 +336,7 @@ void FSandboxOffer::ReleaseArm(int32 Side)
 	// that user's target is the arm's now, and the release does not write over it (the independent reading of the window's diff: a catch
 	// begun in the tick a cover gave the get-up up was faded to 0 by the offer's release).
 	const ESandboxLimbUser Holder = Body.LimbClaims.Holder(ArmLimbs[Side]);
-	if (PlacesLimbItself(Holder) || Body.HeldArmAnswer[Side] != 0 ||
+	if (PlacesLimbItself(Holder) || Body.HeldArms->Answer(Side) != 0 ||
 		Body.Struggle->bPlaced[Side])
 	{
 		bReleasing[Side] = false;

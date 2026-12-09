@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxHeldArms.h"
 #include "Behaviours/SandboxStruggle.h"
 #include "Behaviours/SandboxOffer.h"
 #include "Behaviours/SandboxCoverPalms.h"
@@ -474,6 +475,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	CoverPalms = nullptr;
 	Offer = nullptr;
 	Struggle = nullptr;
+	HeldArms = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
@@ -638,6 +640,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!Struggle)
 	{
 		Struggle = static_cast<FSandboxStruggle*>(Behaviours.Add_GetRef(MakeUnique<FSandboxStruggle>(*this)).Get());
+	}
+	if (!HeldArms)
+	{
+		HeldArms = static_cast<FSandboxHeldArms*>(Behaviours.Add_GetRef(MakeUnique<FSandboxHeldArms>(*this)).Get());
 	}
 }
 
@@ -6647,181 +6653,6 @@ FVector USandboxBodyController::ArmPoleAcross(int32 Side, const FVector& Point) 
 	}
 	const FVector Pole = (Across - Reach * (Across | Reach)).GetSafeNormal();
 	return Pole.IsNearlyZero() ? Across : Pole;
-}
-
-void USandboxBodyController::PlaceHeldArm(int32 Side, const FVector& Point, double Weight)
-{
-	USandboxAnimInstance* Animation = AnimInstance();
-	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	const int32 End = Skeleton.FindBoneIndex(HeldChain[Side][0]);
-	const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
-	const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-	if (!Animation || Root == INDEX_NONE)
-	{
-		return;
-	}
-	if (HeldArmPole[Side].IsNearlyZero())
-	{
-		HeldArmPole[Side] = ArmPoleAcross(Side, Point);
-	}
-	Animation->SetLimbBend(End, HeldArmPole[Side], FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
-	FSandboxJointLimits ShoulderLimits;
-	FSandboxJointLimits ElbowLimits;
-	if (FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Root), ShoulderLimits) && FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Middle), ElbowLimits))
-	{
-		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
-	}
-	Animation->SetLimbTarget(End, Point, Weight, Tuning.Poses.BlendS);
-}
-
-void USandboxBodyController::UpdateHeldArms(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateHeldArms);
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	// Only while a clip leads the body (not in a roll, not standing: R5 and R6 take the standing and the lying body), and only while the
-	// arbiter of limbs gives the arm to the hold's answer (R10, step 3). A get-up turned back and lowered asks for every limb as protection,
-	// which comes first: the arm that yielded to a hand there had its upper arm's target turn over by 159 degrees in a frame as the body
-	// went down under it (protect_phase_lowering_hold), and the held arm goes with the body (decision 63's rule, now the arbiter's).
-	const bool bGettingUp = States.Now == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.Path.IsEmpty();
-	// R4, the legs that follow a pull (balance.pull_walk): the arm by which the body is led through a walk yields as well, whatever the
-	// answer's mode: led by the wrist, a person's arm goes out to the hand, and the clip's swinging arm held against it tore the grip off.
-	const bool bPullLed = PullWalk.bActive && States.Now != ESandboxBodyState::GetUp;
-	bool bChanged = false;
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		const FSandboxBodyHold* Hold = nullptr;
-		// The arm of a hand offered and taken is not answered: the hand helps (give_hand; the same rule in UpdateLimbClaims).
-		const bool bHelped = Offer->Run.bActive && Offer->Run.bTaken && Side == Offer->Run.Side;
-		if ((bGettingUp || bPullLed) && !bHelped && LimbClaims.WouldHold(ArmLimbs[Side], ESandboxLimbUser::HoldAnswer))
-		{
-			for (const FSandboxBodyHold& Each : Sense.Holds)
-			{
-				if (Each.Bone == HeldChain[Side][0] || Each.Bone == HeldChain[Side][1] || Each.Bone == HeldChain[Side][2])
-				{
-					Hold = &Each;
-					break;
-				}
-			}
-		}
-		const int32 Mode = FMath::RoundToInt32(Limits.ArmAnswer);
-		// Mode 0 (switched off while an arm is held): the arm is let go as for a hold that ends.
-		const int32 Answer = !Hold || Mode <= 0 ? 0 : bPullLed ? 1 : Mode == 2 ? 1 : Mode == 3 ? 2 : IsBraced() ? 2 : 1;
-		const double Scale = Answer == 1 ? Limits.ArmYieldScale : Answer == 2 ? Limits.ArmPullScale : 1.0;
-		if (Answer != HeldArmAnswer[Side] || Scale != HeldArmScale[Side])
-		{
-			bChanged = true;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the %s arm %s"), ElapsedS, Side == 0 ? TEXT("left") : TEXT("right"),
-				Answer == 1 ? TEXT("yields to the hand that holds it") : Answer == 2 ? TEXT("is pulled in against the hand that holds it") : TEXT("is its own again"));
-		}
-		// The arm taken by a user that places it itself (a scenario's target, the fall's, the guard's): that user's target is the limb's
-		// now, and the hold's answer drops its own without writing over it (the independent reading of the arbiter). Taken by a pose's user
-		// (protection's lowering) or let go, the answer eases it back to the pose as before.
-		const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-		const bool bTakenByPlacer = PlacesLimbItself(Holder);
-		if (Answer == 0)
-		{
-			const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-			const bool bChest = Chest && Chest->IsValidBodyInstance();
-			if (HeldArmAnswer[Side] != 0 && !bTakenByPlacer)
-			{
-				// Let go over a pose's blend: the clip's arm comes back, never in a step. From where it was placed, carried with the chest
-				// until its weight has gone (let go from where the hand was, at that point of the world, it turned the upper arm's target
-				// over by 150 degrees in a frame as a get-up given up for a drag went down under it: R10's struggle_phase_hold).
-				PlaceHeldArm(Side, HeldArmPlaced[Side], 0.0);
-				bHeldArmReleasing[Side] = bChest;
-				if (bChest)
-				{
-					HeldArmReleaseInChest[Side] = Chest->GetUnrealWorldTransform().InverseTransformPositionNoScale(HeldArmPlaced[Side]);
-				}
-			}
-			else if (bHeldArmReleasing[Side])
-			{
-				USandboxAnimInstance* Animation = AnimInstance();
-				const int32 End = Mesh->GetBoneIndex(Hands[Side]);
-				// Not once another user has placed the arm (a placer, a hand offered, a struggle).
-				const bool bOthers = bTakenByPlacer || (Offer->Run.bActive && Offer->Run.bPlaced && Offer->Run.Side == Side) || Struggle->bPlaced[Side];
-				if (!Animation || !bChest || bOthers || Animation->GetLimbWeight(End) <= 0.0)
-				{
-					bHeldArmReleasing[Side] = false;
-				}
-				else
-				{
-					Animation->MoveLimbTarget(End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(HeldArmReleaseInChest[Side]), nullptr, nullptr, 0.0, 0.0);
-				}
-			}
-		}
-		else
-		{
-			bHeldArmReleasing[Side] = false;
-		}
-		if (Answer != 0)
-		{
-			FVector Target = Hold->PointCm;
-			if (Answer == 1)
-			{
-				// Yield: after the hand that holds it, along its pull.
-				Target += Hold->PullN.GetSafeNormal() * Limits.ArmReachCm;
-				GetUpView.ArmYieldS += DeltaTime;
-			}
-			else
-			{
-				// Pull in: the hand toward its shoulder, the elbow bent; where, is worked out once as the pull-in begins and then held in
-				// the chest's space (worked out anew each tick, the way from the shoulder to the holding point turned round as that point
-				// passed the shoulder, and the arm's target jumped 160 degrees in a frame).
-				const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-				const FTransform ChestNow = Chest && Chest->IsValidBodyInstance() ? Chest->GetUnrealWorldTransform() : FTransform::Identity;
-				if (Answer != HeldArmAnswer[Side])
-				{
-					const FSandboxSensedBody* Shoulder = SenseBody(HeldChain[Side][2]);
-					const FVector From = Shoulder && Shoulder->IsValidBodyInstance() ? Mesh->GetBoneLocation(HeldChain[Side][2]) : Hold->PointCm;
-					HeldArmInChest[Side] = ChestNow.InverseTransformPositionNoScale(From + (Hold->PointCm - From).GetSafeNormal() * Limits.ArmPullInCm);
-				}
-				Target = ChestNow.TransformPositionNoScale(HeldArmInChest[Side]);
-				GetUpView.ArmPullS += DeltaTime;
-			}
-			// The placed point follows the answer's point over arm_follow_s from where the hand was when the hold began, so that neither
-			// the answer's start nor a change of answer (by state, as the body braces or not) moves the target in a step.
-			if (HeldArmAnswer[Side] == 0)
-			{
-				const FSandboxSensedBody* HandBody = SenseBody(Hands[Side]);
-				HeldArmPlaced[Side] = HandBody && HandBody->IsValidBodyInstance() ? HandBody->GetCOMPosition() : Target;
-			}
-			const double Follow = Limits.ArmFollowS > 0.0 ? FMath::Min(DeltaTime / Limits.ArmFollowS, 1.0) : 1.0;
-			HeldArmPlaced[Side] += (Target - HeldArmPlaced[Side]) * Follow;
-			if (HeldArmAnswer[Side] == 0)
-			{
-				// Taken in over a pose's blend, then moved where it follows (the blend is not begun again each tick); placed as R3's catch
-				// places an arm, its pole chosen across the reach now and kept (a reach's fixed pole lay along the line to a hand that
-				// dragged the wrist up and away, and the upper arm's target turned over by 138 degrees in a frame: struggle_phase_hold).
-				bHeldArmReleasing[Side] = false;
-				HeldArmPole[Side] = ArmPoleAcross(Side, Target);
-				PlaceHeldArm(Side, HeldArmPlaced[Side], 1.0);
-			}
-			else if (USandboxAnimInstance* Animation = AnimInstance())
-			{
-				// Decision 392: the kept pole is carried with the reach, the part of it along the reach taken out every tick. (Kept where it
-				// was chosen, it came onto the line of a reach that had turned far: a body on its knees dragged forward by the wrists, the
-				// upper arm's target turned over by 160 degrees in a frame, getup_drag_wrists_crouch.)
-				const FSandboxSensedBody* Upper = SenseBody(HeldChain[Side][2]);
-				const FVector Shoulder = Upper && Upper->IsValidBodyInstance() ? Upper->GetUnrealWorldTransform().GetLocation() : Mesh->GetBoneLocation(HeldChain[Side][2]);
-				const FVector Reach = Mesh->GetComponentTransform().InverseTransformVectorNoScale(HeldArmPlaced[Side] - Shoulder).GetSafeNormal();
-				const FVector Carried = (HeldArmPole[Side] - Reach * (HeldArmPole[Side] | Reach)).GetSafeNormal();
-				if (!Carried.IsNearlyZero() && !Reach.IsNearlyZero())
-				{
-					HeldArmPole[Side] = Carried;
-					Animation->SetLimbBend(Mesh->GetBoneIndex(Hands[Side]), Carried, FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
-				}
-				Animation->MoveLimbTarget(Mesh->GetBoneIndex(Hands[Side]), HeldArmPlaced[Side], nullptr, nullptr, 0.0, 0.0);
-			}
-		}
-		HeldArmAnswer[Side] = Answer;
-		HeldArmScale[Side] = Scale;
-	}
-	if (bChanged)
-	{
-		PushTuningToControls();
-	}
 }
 
 double USandboxBodyController::PelvisOverFloorCm() const
@@ -15530,9 +15361,9 @@ void USandboxBodyController::PushTuningToControls()
 		double HeldArm = 1.0;
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			if (HeldArmScale[Side] != 1.0 && (Muscle.ChildBone == HeldArmBones[Side][0] || Muscle.ChildBone == HeldArmBones[Side][1] || Muscle.ChildBone == HeldArmBones[Side][2]))
+			if (HeldArms && HeldArms->MuscleScale[Side] != 1.0 && (Muscle.ChildBone == HeldArmBones[Side][0] || Muscle.ChildBone == HeldArmBones[Side][1] || Muscle.ChildBone == HeldArmBones[Side][2]))
 			{
-				HeldArm = HeldArmScale[Side];
+				HeldArm = HeldArms->MuscleScale[Side];
 			}
 		}
 		// L2 (reactions.knee_give): the hip and the knee of a leg whose knee gives (1 for every other muscle: exact).
@@ -16137,9 +15968,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		Struggle->Tick(DeltaTime);
 	}
 	// R2, step 12 (getup.arm_answer): an arm held while getting up yields or is pulled in; and is let go once it is not.
-	if (Tuning.GetUp.ArmAnswer > 0.5 || HeldArmAnswer[0] != 0 || HeldArmAnswer[1] != 0 || bHeldArmReleasing[0] || bHeldArmReleasing[1])
+	if (Tuning.GetUp.ArmAnswer > 0.5 || HeldArms->AnswerOf[0] != 0 || HeldArms->AnswerOf[1] != 0 || HeldArms->bReleasing[0] || HeldArms->bReleasing[1])
 	{
-		UpdateHeldArms(DeltaTime);
+		HeldArms->Tick(DeltaTime);
 	}
 	// The plank after a get-up, measured (read only): the same rule as while getting up, for 3 s after it ended standing.
 	if (States.Now != ESandboxBodyState::GetUp && GetUpView.DurationS >= 0.0 && ElapsedS - (GetUpView.StartedS + GetUpView.DurationS) <= 3.0 &&

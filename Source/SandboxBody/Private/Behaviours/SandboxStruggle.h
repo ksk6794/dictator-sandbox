@@ -40,6 +40,8 @@ public:
 	virtual void Tick(double DeltaTime) override;
 
 	const FSandboxStruggleRun& State() const { return Run; }
+	/** Whether the struggle has placed this limb (left and right arm, left and right leg). */
+	bool IsPlaced(int32 Limb) const { return bPlaced[Limb]; }
 
 private:
 	/** A limb (left and right arm, left and right leg) placed at a point (weight 1) or let go (weight 0); a new pole or the one kept. */

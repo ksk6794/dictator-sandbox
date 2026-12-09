@@ -1,6 +1,7 @@
 #include "SandboxStruggle.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxHeldArms.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxOffer.h"
@@ -225,7 +226,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 			const ESandboxLimbUser Holder = Body.LimbClaims.Holder(Limbs[Limb]);
 			// (An offered arm takes it back by placing it again, which ends this release: UpdateOffer. Stopped here while the offer had not
 			// placed it, its target was left at a point of the world.)
-			const bool bOthers = PlacesLimbItself(Holder) || (Limb < 2 && Body.HeldArmAnswer[Limb] != 0);
+			const bool bOthers = PlacesLimbItself(Holder) || (Limb < 2 && Body.HeldArms->Answer(Limb) != 0);
 			if (bOthers || !bFrame || Animation->GetLimbWeight(End) <= 0.0)
 			{
 				bReleasing[Limb] = false;
