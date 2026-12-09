@@ -988,7 +988,7 @@ public:
 	/** Every joint that has a muscle: its body and the body it hangs on, in the muscles' order. */
 	void GetMuscleJoints(TArray<TPair<FName, FName>>& OutJoints) const;
 	/** Every clip read so far, by path: for result files (how each joint of a clip fits the body). */
-	const TMap<FString, FSandboxClipPose>& GetClips() const { return Clips; }
+	const TMap<FString, TSharedRef<const FSandboxClipPose>>& GetClips() const { return Clips; }
 	/** The motion library (R2, step 8), built at the first get-up; empty before. For result files. */
 	const FSandboxMotionLibrary& GetMotionLibrary() const { return MotionLibrary; }
 
@@ -1628,7 +1628,15 @@ private:
 	uint8 StartPartOf(int32 MeshBoneIndex) const;
 	/** How far a part's own cross has come at the clip layer's share of the whole (getup.start_arms_at, _legs_at, _part_share). */
 	double StartPartOver(uint8 Part) const;
-	TMap<FString, FSandboxClipPose> Clips;
+	TMap<FString, TSharedRef<const FSandboxClipPose>> Clips;
+	/** A clip this body has taken, by its key; null for none. */
+	const FSandboxClipPose* FindClip(const FString& Key) const { const TSharedRef<const FSandboxClipPose>* Found = Clips.Find(Key); return Found ? &Found->Get() : nullptr; }
+	/** A clip read for this body's joints, from the process's clips or read now and kept there (AQ-2). */
+	TSharedPtr<const FSandboxClipPose> ProcessClip(const FString& Path, const FString& Key, bool bMirror, FString& OutError) const;
+	/** A clip's path as an object's, its key and whether it is read as its mirror image. */
+	static void ClipPathOf(const FString& ClipPath, FString& OutPath, FString& OutKey, bool& bOutMirror);
+	/** The get-up library's clips read into the process's at Start (AQ-2). */
+	void WarmClips();
 	void UpdateClipPose(double DeltaTime);
 	/** The clip at a path, read if it has not been yet; OutPath is the path it is kept by. Null with a reason if it cannot be read. */
 	const FSandboxClipPose* FindOrReadClip(const FString& ClipPath, FString& OutPath, FString& OutError);

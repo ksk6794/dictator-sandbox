@@ -12,6 +12,7 @@
 #include "PhysicsControlComponent.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/ConstraintInstance.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 #include "Chaos/PBDCollisionConstraints.h"
 #include "Chaos/RigidParticles.h"
 #include "PBDRigidsSolver.h"
@@ -588,6 +589,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	StateLog.Reset();
 	StateLog.Add(FSandboxStateChange{ 0.0, State, TEXT("started") });
 	bStarted = true;
+	WarmClips();
 
 	UE_LOG(LogSandbox, Display, TEXT("Body controller started: %d muscles, %d assist controls, %.1f kg, centre of mass %.2f m above the origin"),
 		Muscles.Num(), Assists.Num(), TotalMassKg, StandingComHeightM);
@@ -2446,12 +2448,12 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 		return false;
 	}
 	// Found after the hold: a clip read for the first time is added to the map, which may move every clip in it.
-	const FSandboxClipPose* BeforeClip = bBeforeLed ? Clips.Find(Before.Path) : nullptr;
+	const FSandboxClipPose* BeforeClip = bBeforeLed ? FindClip(Before.Path) : nullptr;
 	ClipHold.bOutside = true;
 	ClipLead = FClipLead();
 	FTransform BeforePelvis;
 	FTransform NextPelvis;
-	const FSandboxClipPose* NextClip = Clips.Find(ClipHold.Path);
+	const FSandboxClipPose* NextClip = FindClip(ClipHold.Path);
 	if (LeadShare > 0.0 && BeforeClip && NextClip && BeforeClip->ReachedBodyAt(Tuning.Rig.Pelvis, BeforeTimeS, BeforePelvis) &&
 		NextClip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, NextPelvis))
 	{
@@ -2484,7 +2486,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 	else if (LeadShare > 0.0)
 	{
 		// Decision 243's trial: the clip laid at the body's feet, its feet at the time asked for onto the body's, turned about the vertical.
-		const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
+		const FSandboxClipPose* Clip = FindClip(ClipHold.Path);
 		const FBodyInstance* BodyFeet[2] = { Mesh->GetBodyInstance(Tuning.Rig.FootLeft), Mesh->GetBodyInstance(Tuning.Rig.FootRight) };
 		FTransform ClipFeet[2];
 		if (Clip && BodyFeet[0] && BodyFeet[1] && Clip->ReachedBodyAt(Tuning.Rig.FootLeft, ClipHold.TimeS, ClipFeet[0]) &&
@@ -2617,6 +2619,100 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 	return true;
 }
 
+namespace
+{
+	/**
+	 * Every clip this process has read, by all that its reading depends on (AQ-2): the mesh's skeleton, the physics asset's joints,
+	 * the pelvis, the joints the muscles hold and the clip's own key. Read the same, a clip is the same to the bit, so a body takes
+	 * what another body of the process read before it (the first get-up took 0.18 s to read its library's 36 clips). The game
+	 * thread's alone.
+	 */
+	TMap<FString, TSharedRef<const FSandboxClipPose>>& ProcessClips()
+	{
+		static TMap<FString, TSharedRef<const FSandboxClipPose>> Kept;
+		return Kept;
+	}
+}
+
+TSharedPtr<const FSandboxClipPose> USandboxBodyController::ProcessClip(const FString& Path, const FString& Key, bool bMirror, FString& OutError) const
+{
+	SANDBOX_SCOPE(ReadClip);
+	// Every joint the muscles hold. The body of the head takes the head's own orientation; arms and legs point
+	// where the clip's point.
+	TArray<FSandboxClipJoint> Joints;
+	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+	static const FName HeadBone(TEXT("head"));
+	for (const FMuscle& Muscle : Muscles)
+	{
+		FSandboxClipJoint& Joint = Joints.AddDefaulted_GetRef();
+		Joint.ChildBone = Muscle.ChildBone;
+		Joint.ParentBone = Muscle.ParentBone;
+		Joint.bAlignDirection = Muscle.Group == ESandboxMuscleGroup::Arms || Muscle.Group == ESandboxMuscleGroup::Legs;
+		if (Muscle.ChildBone == Tuning.Rig.Head && Muscle.ChildBone != HeadBone)
+		{
+			// Only a head bone that this body carries: below its bone, with no body of its own.
+			for (int32 Bone = Skeleton.FindBoneIndex(HeadBone); Bone != INDEX_NONE; Bone = Skeleton.GetParentIndex(Bone))
+			{
+				const FName Name = Skeleton.GetBoneName(Bone);
+				if (Name == Muscle.ChildBone)
+				{
+					Joint.OrientationBone = HeadBone;
+					break;
+				}
+				if (Mesh->GetBodyInstance(Name))
+				{
+					break;
+				}
+			}
+		}
+	}
+	TStringBuilder<1024> CacheKey;
+	CacheKey << GetPathNameSafe(Mesh->GetSkeletalMeshAsset()) << TEXT("|") << GetPathNameSafe(Mesh->GetPhysicsAsset()) << TEXT("|")
+		<< Tuning.Rig.Pelvis << TEXT("|") << Key << TEXT("|");
+	for (const FSandboxClipJoint& Joint : Joints)
+	{
+		CacheKey << Joint.ChildBone << TEXT(",") << Joint.ParentBone << TEXT(",") << Joint.OrientationBone << TEXT(",") << (Joint.bAlignDirection ? TEXT("1") : TEXT("0")) << TEXT(";");
+	}
+	const FString CacheName(CacheKey.ToView());
+	if (const TSharedRef<const FSandboxClipPose>* Kept = ProcessClips().Find(CacheName))
+	{
+		return *Kept;
+	}
+	const UAnimSequence* Sequence = LoadObject<UAnimSequence>(nullptr, *Path);
+	if (!Sequence)
+	{
+		OutError = FString::Printf(TEXT("no animation at '%s' (the clips of Epic's Game Animation Sample come with Tools\\fetch-sample-anims.ps1)"), *Path);
+		return nullptr;
+	}
+	FSandboxClipPose Clip;
+	if (!Clip.Load(Sequence, Mesh, Tuning.Rig.Pelvis, Joints, OutError, bMirror))
+	{
+		return nullptr;
+	}
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: clip '%s' read, %d keys over %.2f s"), *Key, Clip.GetKeyCount(), Clip.GetLengthS());
+	const TSharedRef<const FSandboxClipPose> Made = MakeShared<const FSandboxClipPose>(MoveTemp(Clip));
+	ProcessClips().Add(CacheName, Made);
+	return Made;
+}
+
+void USandboxBodyController::ClipPathOf(const FString& ClipPath, FString& OutPath, FString& OutKey, bool& bOutMirror)
+{
+	// "/Game/Folder/Clip" is the object "/Game/Folder/Clip.Clip". A path that ends in the mirror's mark ("|mirror", R2's step 8) is the
+	// clip read as its mirror image, kept by the path with the mark.
+	OutPath = ClipPath;
+	bOutMirror = OutPath.EndsWith(FSandboxMotionLibrary::MirrorMark);
+	if (bOutMirror)
+	{
+		OutPath.LeftChopInline(FCString::Strlen(FSandboxMotionLibrary::MirrorMark));
+	}
+	int32 Slash = INDEX_NONE;
+	if (!OutPath.Contains(TEXT(".")) && OutPath.FindLastChar(TEXT('/'), Slash))
+	{
+		OutPath += TEXT(".") + OutPath.Mid(Slash + 1);
+	}
+	OutKey = bOutMirror ? OutPath + FSandboxMotionLibrary::MirrorMark : OutPath;
+}
+
 const FSandboxClipPose* USandboxBodyController::FindOrReadClip(const FString& ClipPath, FString& OutPath, FString& OutError)
 {
 	USandboxAnimInstance* Animation = bStarted ? AnimInstance() : nullptr;
@@ -2625,67 +2721,49 @@ const FSandboxClipPose* USandboxBodyController::FindOrReadClip(const FString& Cl
 		OutError = TEXT("The body is not started, or its mesh has no sandbox animation instance");
 		return nullptr;
 	}
-	// "/Game/Folder/Clip" is the object "/Game/Folder/Clip.Clip". A path that ends in the mirror's mark ("|mirror", R2's step 8) is the
-	// clip read as its mirror image, kept by the path with the mark.
-	FString Path = ClipPath;
-	const bool bMirror = Path.EndsWith(FSandboxMotionLibrary::MirrorMark);
-	if (bMirror)
-	{
-		Path.LeftChopInline(FCString::Strlen(FSandboxMotionLibrary::MirrorMark));
-	}
-	int32 Slash = INDEX_NONE;
-	if (!Path.Contains(TEXT(".")) && Path.FindLastChar(TEXT('/'), Slash))
-	{
-		Path += TEXT(".") + Path.Mid(Slash + 1);
-	}
-	const FString Key = bMirror ? Path + FSandboxMotionLibrary::MirrorMark : Path;
+	FString Path;
+	FString Key;
+	bool bMirror = false;
+	ClipPathOf(ClipPath, Path, Key, bMirror);
 	if (!Clips.Contains(Key))
 	{
-		const UAnimSequence* Sequence = LoadObject<UAnimSequence>(nullptr, *Path);
-		if (!Sequence)
-		{
-			OutError = FString::Printf(TEXT("no animation at '%s' (the clips of Epic's Game Animation Sample come with Tools\\fetch-sample-anims.ps1)"), *Path);
-			return nullptr;
-		}
-		// Every joint the muscles hold. The body of the head takes the head's own orientation; arms and legs point
-		// where the clip's point.
-		TArray<FSandboxClipJoint> Joints;
-		const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-		static const FName HeadBone(TEXT("head"));
-		for (const FMuscle& Muscle : Muscles)
-		{
-			FSandboxClipJoint& Joint = Joints.AddDefaulted_GetRef();
-			Joint.ChildBone = Muscle.ChildBone;
-			Joint.ParentBone = Muscle.ParentBone;
-			Joint.bAlignDirection = Muscle.Group == ESandboxMuscleGroup::Arms || Muscle.Group == ESandboxMuscleGroup::Legs;
-			if (Muscle.ChildBone == Tuning.Rig.Head && Muscle.ChildBone != HeadBone)
-			{
-				// Only a head bone that this body carries: below its bone, with no body of its own.
-				for (int32 Bone = Skeleton.FindBoneIndex(HeadBone); Bone != INDEX_NONE; Bone = Skeleton.GetParentIndex(Bone))
-				{
-					const FName Name = Skeleton.GetBoneName(Bone);
-					if (Name == Muscle.ChildBone)
-					{
-						Joint.OrientationBone = HeadBone;
-						break;
-					}
-					if (Mesh->GetBodyInstance(Name))
-					{
-						break;
-					}
-				}
-			}
-		}
-		FSandboxClipPose Clip;
-		if (!Clip.Load(Sequence, Mesh, Tuning.Rig.Pelvis, Joints, OutError, bMirror))
+		const TSharedPtr<const FSandboxClipPose> Clip = ProcessClip(Path, Key, bMirror, OutError);
+		if (!Clip)
 		{
 			return nullptr;
 		}
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: clip '%s' read, %d keys over %.2f s"), *Key, Clip.GetKeyCount(), Clip.GetLengthS());
-		Clips.Add(Key, MoveTemp(Clip));
+		Clips.Add(Key, Clip.ToSharedRef());
 	}
 	OutPath = Key;
-	return Clips.Find(Key);
+	return FindClip(Key);
+}
+
+void USandboxBodyController::WarmClips()
+{
+	// AQ-2: the clips the get-up's library reads, read now into the process's clips (and not into this body's: the body takes them
+	// when it first asks, as before), so that the first get-up does not stop for them. Read here as ReadMotionSpec reads it; a spec
+	// that cannot be read is told of by the first get-up, as before.
+	SANDBOX_SCOPE(WarmClips);
+	const FString File = FPaths::IsRelative(Tuning.Motion.Library) ? FPaths::Combine(FPaths::ProjectDir(), Tuning.Motion.Library) : Tuning.Motion.Library;
+	FSandboxMotionSpec Spec;
+	FString Error;
+	if (!FSandboxMotionSpec::Read(File, Spec, Error))
+	{
+		return;
+	}
+	int32 Read = 0;
+	for (int32 ClipIndex = 0; ClipIndex < Spec.Clips.Num(); ++ClipIndex)
+	{
+		for (int32 Mirrored = 0; Mirrored < (Spec.Clips[ClipIndex].bMirror ? 2 : 1); ++Mirrored)
+		{
+			FString Path;
+			FString Key;
+			bool bMirror = false;
+			ClipPathOf(Spec.KeyOf(ClipIndex, Mirrored != 0), Path, Key, bMirror);
+			Read += ProcessClip(Path, Key, bMirror, Error) ? 1 : 0;
+		}
+	}
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: %d clips of the get-up's library at hand"), Read);
 }
 
 const FSandboxClipPose* USandboxBodyController::ReadClip(const FString& ClipPath, FString& OutError)
@@ -2825,7 +2903,7 @@ void USandboxBodyController::DropClipLead(const FString& Why)
 
 int32 USandboxBodyController::ClipSwingingFoot() const
 {
-	const FSandboxClipPose* Clip = IsClipLed() ? Clips.Find(ClipLead.Path) : nullptr;
+	const FSandboxClipPose* Clip = IsClipLed() ? FindClip(ClipLead.Path) : nullptr;
 	if (!Clip)
 	{
 		return INDEX_NONE;
@@ -2984,14 +3062,14 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 	}
 	else if (IsClipLed() && ClipChain.Path.IsEmpty() && ClipChain.bReleaseAtEnd)
 	{
-		const FSandboxClipPose* Ending = Clips.Find(ClipHold.Path);
+		const FSandboxClipPose* Ending = FindClip(ClipHold.Path);
 		if (Ending && ClipHold.TimeS >= Ending->GetLengthS() - 1.0e-6)
 		{
 			ReleaseClipPose();
 		}
 	}
 	USandboxAnimInstance* Animation = AnimInstance();
-	const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
+	const FSandboxClipPose* Clip = FindClip(ClipHold.Path);
 	if (!Animation || !Clip)
 	{
 		ClipHold = FClipHold();
@@ -3031,7 +3109,7 @@ void USandboxBodyController::UpdateClipPose(double DeltaTime)
 
 FQuat USandboxBodyController::ClipLeadUpright() const
 {
-	const FSandboxClipPose* Clip = LeadValues().TrunkUpright > 0.0 && IsClipLed() ? Clips.Find(ClipLead.Path) : nullptr;
+	const FSandboxClipPose* Clip = LeadValues().TrunkUpright > 0.0 && IsClipLed() ? FindClip(ClipLead.Path) : nullptr;
 	FTransform Pelvis;
 	FTransform Chest;
 	if (!Clip || !Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, Pelvis) || !Clip->ReachedBodyAt(Tuning.Rig.Chest, ClipHold.TimeS, Chest))
@@ -3082,7 +3160,7 @@ FVector USandboxBodyController::BodyFacing() const
 
 double USandboxBodyController::ClipLeadPace(double DeltaTime)
 {
-	const FSandboxClipPose* Clip = IsClipLed() && LeadValues().UnloadShare > 0.0 && Balance.bValid && WeightN > 0.0 ? Clips.Find(ClipLead.Path) : nullptr;
+	const FSandboxClipPose* Clip = IsClipLed() && LeadValues().UnloadShare > 0.0 && Balance.bValid && WeightN > 0.0 ? FindClip(ClipLead.Path) : nullptr;
 	if (!Clip)
 	{
 		return 1.0;
@@ -4327,7 +4405,7 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 		bChoosingFloorSet = false;
 		return false;
 	}
-	Best = Clips.Find(BestPath);
+	Best = FindClip(BestPath);
 	if (!Best)
 	{
 		bChoosingOverSurface = false;
@@ -7878,7 +7956,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	}
 	FAssist* Pelvis = FindPelvisAssist();
 	const FBodyInstance* Body = Pelvis ? Mesh->GetBodyInstance(Pelvis->Bone) : nullptr;
-	const FSandboxClipPose* Clip = Clips.Find(GetUpRun.Path);
+	const FSandboxClipPose* Clip = FindClip(GetUpRun.Path);
 	if (!Body || !Body->IsValidBodyInstance() || !Clip || ClipHold.Path != GetUpRun.Path)
 	{
 		GiveUpGetUp(ESandboxGiveUp::NoClip, TEXT("its clip is gone"));
@@ -8470,7 +8548,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			return;
 		}
 	}
-	const FSandboxClipPose* Clip = bClipLed ? Clips.Find(ClipLead.Path) : bLed ? Clips.Find(GetUpRun.Path) : nullptr;
+	const FSandboxClipPose* Clip = bClipLed ? FindClip(ClipLead.Path) : bLed ? FindClip(GetUpRun.Path) : nullptr;
 	if (Clip && bClipLed)
 	{
 		if (!bCarryAimed)
@@ -10603,7 +10681,7 @@ void USandboxBodyController::TurnPullWalk(double DeltaTime)
 	{
 		return;
 	}
-	const FSandboxClipPose* Clip = Clips.Find(ClipHold.Path);
+	const FSandboxClipPose* Clip = FindClip(ClipHold.Path);
 	FTransform Pelvis;
 	if (!Clip || !Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, Pelvis))
 	{
@@ -13542,7 +13620,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 	// that lay. Held to the clip's pelvis, not the standing one: a stumble's clip takes the pelvis down itself.)
 	if (Tuning.Life.LeadFall > 0.5 && IsUpright() && IsClipLed())
 	{
-		const FSandboxClipPose* LedClip = Clips.Find(ClipLead.Path);
+		const FSandboxClipPose* LedClip = FindClip(ClipLead.Path);
 		const FAssist* LedPelvis = FindPelvisAssist();
 		const FBodyInstance* LedBody = LedPelvis ? Mesh->GetBodyInstance(LedPelvis->Bone) : nullptr;
 		FTransform ClipPelvis;

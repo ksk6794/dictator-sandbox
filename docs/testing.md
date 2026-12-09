@@ -20563,3 +20563,37 @@ fall the way they fell, 260 degrees in `strike_punch_head` before and after, as 
 Checks: `-Compare aq1_before` 0 outcomes, 444 the same; the whole suite with `-Baseline aq1` 444 of 444, 0 outcomes, 444 the same;
 `bench.ps1 -Hashes -Label aq29 -Against aq28`: SAME, 2219 of 2219, 25 of 25 verdicts, and its new line `[ok  ] longest mean physics step:
 0.9568 ms in command_give_hand_rising (limit 1.5 ms, 444 scenario(s), the suite's 8 processes alone on the machine)`.
+
+## AQ-2: what the tick asks of a bone's name, and the get-up's clips, made once (9 December 2026)
+
+The first part of stage A's own work after AQ-1, AQ-28 and AQ-29 (decision 541). Two steps, each held to the suite against `aq1`
+(444 of 444, no outcome changed, 444 with the same hashes) and the second also to `bench.ps1 -Hashes -Against aq28`.
+
+**Step 1 (`579996a`): the bones' facts.** `FSandboxBoneTable` (`Source/SandboxBody/Public/SandboxBoneFacts.h`) holds, for every bone
+of the mesh's skeleton by its index and its name, the muscle group, the side, the joint's kind, the pose joint and the prefixes the
+tick told limbs apart by, each the very test the controller made on the name before (FString's `StartsWith`, `EndsWith` and `==`
+ignore case; the pose's joints compared exactly). It is built at `Start`, keyed by the mesh's bone index rather than the physics
+asset's body index, so that the pose's turns (`MeshBoneIndex`) read it as the contacts do. The controller's 29 `GroupOfBone` calls,
+the hands' and feet's sides in `OnBodyHit`, the struck leg's side and the foot's prefix in `FeelFrame`, `ScaleSideTurns`,
+`StartPartOf` (every carried body of a get-up, every tick), the carry's legs, the knee's fold, the roll's trunk, the cover's side,
+`SetFootTarget`, `PlaceArm` and the hurt trunk's hand read it; a muscle keeps its joint's kind, so `PushTuningToControls` makes no
+string a joint; the 59 casts of the animation instance go through `AnimInstance()`, cast again only when the mesh has another.
+`TrunkForward` keeps its four lookups by `FName` (a map of the physics asset, no string). Two unit tests: every fact against the old
+test written out on 36 names (the body's, the mesh's others, another case, none), and no `ToString`, `ToLower`, `Printf`,
+`GroupOfBone` or `JointScale` in ten functions of the contact and the tick but in a statement that logs, changes the state or gives a
+reason (the source read with its comments and strings blanked). The game thread, `profile.ps1` alone and rendered, before (AQ-1)
+and after: the body's tick in `stand_npc` 0.118 ms a frame for 0.116, in `hit_chest_200_falls` 0.130 for 0.126; the change of
+state is AQ-3's (`EnterState` 2.56 ms at its longest).
+
+**Step 2: the get-up's clips read once a process.** The first get-up of every body read its library's 36 clips in that frame: 175
+ms in `command_refused_off` and 227 ms in `getup_over_table_stands` (`profile.ps1 -Headless`, label `aq2_lib`), of which reading
+the clips was 95% (`Sandbox_ReadClip`, a new scope; `Sandbox_MotionLibraryBuild` the rest). A clip read is now kept for the
+process by everything its reading depends on (the mesh's skeleton, the physics asset, the pelvis, the joints the muscles hold and
+the clip's key: `ProcessClips` in the controller), and `Start` reads the library's clips into it (`WarmClips`), so the batch's
+warm-up run reads them once for every scenario after it, and a session at the body's spawn. The body still takes each clip when it
+first asks, into its own map as before (now of shared clips), and builds its library from them at its first get-up with that
+moment's settings, as before. After: `StartClip` 8.7 and 11.6 ms at its longest (label `aq2_lib2`; the library's own build, 8 ms,
+is left). The suite: the longest frame of the body's tick 16.4 ms in `struggle_phase_hold` for 281 ms in `drag_lying_wrists_still`,
+the longest mean 0.19 ms for 0.60 (eight processes side by side); the suite 155.5 s for 160. A clip changed on the disk during a
+process's life is not read again by it: the fetch scripts stop the pool before they copy. `bench.ps1 -Hashes -Label aq2 -Against aq28`: SAME, 2219
+of 2219, 25 of 25 verdicts (the sessions' tools among them, which read the clips at the body's spawn).

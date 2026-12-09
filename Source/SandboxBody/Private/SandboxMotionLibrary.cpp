@@ -1,4 +1,5 @@
 #include "SandboxMotionLibrary.h"
+#include "SandboxTiming.h"
 
 #include "AnimationRuntime.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -214,6 +215,7 @@ double FSandboxMotionLibrary::LowestPointCm(const UBodySetup& Setup, const FTran
 
 bool FSandboxMotionLibrary::Build(const FSandboxMotionSpec& InSpec, const USkeletalMeshComponent* Mesh, const FBuildSettings& Settings, FReadClip ReadClip, FString& OutError)
 {
+	SANDBOX_SCOPE(MotionLibraryBuild);
 	Spec = InSpec;
 	Variants.Reset();
 	const USkeletalMesh* Asset = Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr;

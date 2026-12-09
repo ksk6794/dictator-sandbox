@@ -4550,7 +4550,7 @@ void UScenarioRunnerSubsystem::Finish()
 			};
 			for (const FString& Path : Paths)
 			{
-				const FSandboxClipPose& Clip = Controller->GetClips()[Path];
+				const FSandboxClipPose& Clip = *Controller->GetClips()[Path];
 				const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
 				Entry->SetStringField(TEXT("clip"), Path);
 				Entry->SetNumberField(TEXT("length_s"), Clip.GetLengthS());
