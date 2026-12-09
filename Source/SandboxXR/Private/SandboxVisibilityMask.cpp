@@ -249,12 +249,19 @@ XrResult FSandboxVisibilityMaskLayer::DestroySession(XrSession Session)
 XrResult FSandboxVisibilityMaskLayer::OnLocateViews(XrSession Session, const XrViewLocateInfo* ViewLocateInfo, XrViewState* ViewState,
 	uint32_t ViewCapacityInput, uint32_t* ViewCountOutput, XrView* Views)
 {
-	FScopeLock Scope(&Lock);
-	if (!NextLocateViews)
+	// The runtime is called outside the lock (AQ-7): the render thread locates the views every frame, and the lock is only for
+	// what the layer keeps.
+	PFN_xrLocateViews Chained = nullptr;
+	{
+		FScopeLock Scope(&Lock);
+		Chained = NextLocateViews;
+	}
+	if (!Chained)
 	{
 		return XR_ERROR_FUNCTION_UNSUPPORTED;
 	}
-	const XrResult Result = NextLocateViews(Session, ViewLocateInfo, ViewState, ViewCapacityInput, ViewCountOutput, Views);
+	const XrResult Result = Chained(Session, ViewLocateInfo, ViewState, ViewCapacityInput, ViewCountOutput, Views);
+	FScopeLock Scope(&Lock);
 	if (XR_FAILED(Result) || !Views || !ViewCountOutput || ViewCapacityInput == 0 || !ViewLocateInfo
 		|| ViewLocateInfo->viewConfigurationType != LastViewConfiguration)
 	{
@@ -370,12 +377,19 @@ double FSandboxVisibilityMaskLayer::AskHiddenShare(XrSession Session, XrViewConf
 XrResult FSandboxVisibilityMaskLayer::OnGetVisibilityMask(XrSession Session, XrViewConfigurationType ViewConfigurationType, uint32_t ViewIndex,
 	XrVisibilityMaskTypeKHR VisibilityMaskType, XrVisibilityMaskKHR* VisibilityMask)
 {
-	FScopeLock Scope(&Lock);
-	if (!NextGetVisibilityMask)
+	// The runtime is called outside the lock, as in OnLocateViews (AQ-7); a count of the hidden area asked below, once a session, is
+	// still asked under it.
+	PFN_xrGetVisibilityMaskKHR Chained = nullptr;
+	{
+		FScopeLock Scope(&Lock);
+		Chained = NextGetVisibilityMask;
+	}
+	if (!Chained)
 	{
 		return XR_ERROR_FUNCTION_UNSUPPORTED;
 	}
-	XrResult Result = NextGetVisibilityMask(Session, ViewConfigurationType, ViewIndex, VisibilityMaskType, VisibilityMask);
+	XrResult Result = Chained(Session, ViewConfigurationType, ViewIndex, VisibilityMaskType, VisibilityMask);
+	FScopeLock Scope(&Lock);
 	if (!VisibilityMask || Session == XR_NULL_HANDLE)
 	{
 		return Result;

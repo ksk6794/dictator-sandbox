@@ -50,7 +50,8 @@ public:
 	/**
 	 * Every key of a hand-held controller, of whatever profile, that has ever been down or off its rest in the
 	 * player's input, by the engine's key names; "none" if none has. It tells a button that was not pressed
-	 * from one that did not arrive, and names the profile the runtime answers under.
+	 * from one that did not arrive, and names the profile the runtime answers under. Looked for only with the console variable
+	 * sandbox.XR.KeyScan at 1 (AQ-7).
 	 */
 	FString DescribeKeysSeen() const;
 

@@ -3,6 +3,7 @@
 #include "Engine/Engine.h"
 #include "Features/IModularFeatures.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "IMotionController.h"
 #include "IXRTrackingSystem.h"
 #include "InputCoreTypes.h"
@@ -17,6 +18,12 @@ namespace
 
 	// Unreal units are centimetres.
 	constexpr float WorldToMeters = 100.0f;
+
+	// A diagnostic (AQ-7): every key of every controller profile looked at once a frame, only to know what arrives at all. The first
+	// sessions needed it (the grips arrived and the pressed triggers did not; the PS VR2 controllers answer as the Touch profile);
+	// the profile is known since, and the scan is off unless asked for: -CVars "sandbox.XR.KeyScan=1".
+	TAutoConsoleVariable<int32> CVarKeyScan(TEXT("sandbox.XR.KeyScan"), 0,
+		TEXT("1: every controller key that reaches the player's input is listed in the headset's log at the end of a session (a diagnostic; 0 by default)."));
 }
 
 bool FSandboxXRControllers::IsHeadsetOn()
@@ -194,8 +201,8 @@ float FSandboxXRControllers::ReadSqueeze(bool bLeft) const
 	}
 
 	// Every key of every controller profile is looked at, once a frame, only to know what arrives at all: in
-	// the first session the grips did and the triggers that were pressed did not.
-	if (bLeft)
+	// the first session the grips did and the triggers that were pressed did not. Only when asked for (sandbox.XR.KeyScan).
+	if (bLeft && CVarKeyScan.GetValueOnGameThread() != 0)
 	{
 		if (ControllerKeys.Num() == 0)
 		{
@@ -230,5 +237,9 @@ FString FSandboxXRControllers::DescribeKeysSeen() const
 	{
 		Names += (Names.IsEmpty() ? TEXT("") : TEXT(", ")) + Key.ToString();
 	}
-	return Names.IsEmpty() ? FString(TEXT("none")) : Names;
+	if (Names.IsEmpty())
+	{
+		return CVarKeyScan.GetValueOnGameThread() != 0 || ControllerKeys.Num() > 0 ? FString(TEXT("none")) : FString(TEXT("not looked for (sandbox.XR.KeyScan 0)"));
+	}
+	return Names;
 }
