@@ -19854,6 +19854,16 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### The night's last checks after decisions 532 and 533 (9 December 2026, 05:52 to 06:05)
+
+On the build of `ae99456`, every tool through one queue (`Saved\Checks\final9d`): the suite 444 of 444, the push matrix, the knockdowns 8 of
+8, the stand 50 of 50 (48 at the first attempt), the seeds 150 of 150 (143 at the first attempt), the grab's 93 pulls, the sweep table,
+compliance and the documents, all green; the suite again with every hash of `rev533b`; 78 unit tests; the scorecard (`-Quick`,
+`Saved\Natural\final9d`) with every verdict of `final9c`; the session's self-tests with things to take (15 of 15), the walk in the room with
+the table (10 of 10), the grab demo, the walk's record and replay (18 of 18) and three takes replayed twice. The seventeen scenarios this night
+added or changed by a switch (`prop_throw_heavy_fast_chest` and `hurt_lying_crate_on_shin` with the fifteen of 04:40), each run 13 times side
+by side in one sweep (`Saved\Sweeps\n9_repeat2`): one hash each, none failed.
+
 ### A body that lies looks at a leg struck by a thing (decision 533)
 
 A crate of 10 kg let fall from about 1 m on a body lying on its back (`hurt_lying_crate_drop`'s throw moved down the body: the left and the
