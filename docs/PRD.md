@@ -15,8 +15,8 @@ Three unknowns decide the schedule and are measured first: the MetaHuman's stere
 **The architecture audit, 9 December 2026 (decision 541; [`docs/architecture-audit.md`](architecture-audit.md)):** an audit of
 the architecture on the owner's request, twelve criteria and 25 findings, the worst the body controller as one class of 18 653
 lines whose behaviours exclude each other by flags, and the headset's time kept by frames and not by the clock; its plan of fixes,
-AQ-1 to AQ-33 in four stages. By the owner's choice R4 is paused and stages A and B run first, every step with no hash moved;
-nothing of it is built yet.
+AQ-1 to AQ-33 in four stages. By the owner's choice R4 is paused and stages A and B run first, every step with no hash moved,
+with stage D's main part beside them (decision 542); nothing of it is built yet.
 
 **The headset's frame, 5 December 2026 (decision 390; [`docs/headset-performance.md`](headset-performance.md)):** 12.25 ms of GPU time a frame in the headset on 4 December, 45 frames a second for 90. Audited on a desktop stand; by the owner's word the values that leave the picture as it is to the eye are on for the headset's runs (`Config\HeadsetCVars.txt`: the hair's occlusion of the skin off, the occlusion in one pass, subsurface at half size, one shadow for the whole character): 13.3 ms at the face become 7.85 on the stand, about 7.5 expected in the headset. **Not yet measured in the headset; the owner's look there is next**, with the hair's voxels and the target at 80% in reserve.
 

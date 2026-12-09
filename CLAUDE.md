@@ -27,7 +27,7 @@ architecture's R1, R2 and R10 on, R3's fall on since L5, R5 and R6 in part; the 
 December answered by the owner (decision 369 and the rows after it). The body is the MetaHuman `SandboxNPC70W` (FR-66: a man of
 about 70, 168 cm; FR-67: the effortful actions slowed and the fall called at 30 degrees; FR-68: a field uniform in pixel camouflage;
 the freelancer's face and silver hair; `SANDBOX_NPC=SandboxNPC70 SANDBOX_PHYSICS_ASSET=PA_SandboxNPC` shows the face before).
-**Now the architecture audit's plan, stages A and B, R4 paused** (decision 541, 9 December 2026, [`docs/architecture-audit.md`](docs/architecture-audit.md): no hash moved in either stage); **R4 before it** (decisions 237 and 243): the stagger's hold on the pelvis kept, steps from recorded motion; on: a standing body led through
+**Now the architecture audit's plan, stages A and B with stage D's main part, R4 paused** (decisions 541 and 542, 9 December 2026, [`docs/architecture-audit.md`](docs/architecture-audit.md): no hash moved in either stage); **R4 before it** (decisions 237 and 243): the stagger's hold on the pelvis kept, steps from recorded motion; on: a standing body led through
 the sample's walks, a hit or a shove that ends the lead, steps every way from either foot, the struck step finished through its
 recorded stop, the legs that follow a pull (432); turned back and not offered again: a stumble after a shove into a runner's back (268,
 395); the night of 6 to 7 December (434 to 450, on `Saved\Films\night_7dec\index.html`) answered by him on 7 December (455): on are

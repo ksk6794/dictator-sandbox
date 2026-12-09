@@ -9,7 +9,8 @@ the editor; the tools, the tests and the documents. Its key claims were checked 
 or run for it: every cost below that is not a line of code is an estimate, and the first requirement is to measure it.
 
 **State of this work:** proposed on 9 December 2026; nothing built. By the owner's answer to Q1 the same day (decision 541),
-R4 is paused and stages A and B run first, one after the other; Q3 to Q5 wait for his word (section 11). The order of work stays
+R4 is paused and stages A and B run first, one after the other; by his answer to Q3 (decision 542) AQ-28 and AQ-29 come with
+stage A, AQ-24 and AQ-25 before B ends, the rest of stage D after B; Q4 and Q5 wait for his word (section 11). The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 
@@ -449,7 +450,7 @@ a step of R4; D's AQ-24 and AQ-25 before B's end, as B rewrites the readers of t
 - **Q2.** Decision 8 revised: the controller split for the cost of a change and its tests (AQ-9 to AQ-14), not for the time of a
   build. Recommended: yes. **Answered by decision 541**, which puts stage B first.
 - **Q3.** SP-7 and SP-12 of `docs/fast-checks.md` replaced by AQ-1 and AQ-29 and taken out of decision 263's wait for R4.
-  Recommended: yes. SP-7's half answered by decision 541 (AQ-1 is in stage A); open: AQ-29 and the rest of stage D, and where
-  stage C goes.
+  Recommended: yes. SP-7's half answered by decision 541 (AQ-1 is in stage A). **Answered on 9 December 2026 (decision 542): AQ-28
+  and AQ-29 with stage A, AQ-24 and AQ-25 before B ends, the rest of D (AQ-26, AQ-27, AQ-30 to AQ-33) after B and before R4.**
 - **Q4.** AQ-17 and AQ-19 in his next session in the headset. Recommended: yes, AQ-17 first.
 - **Q5.** AQ-20's films when the lag is measured. Recommended: measure now, film when B's steps are done.
