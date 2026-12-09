@@ -501,6 +501,9 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	LookThingComesMps = 0.0;
 	LookThingComesS = -1.0e9;
 	LookThingComesStartS = -1.0e9;
+	DownThingS = -1.0e9;
+	bLookBlowDown = false;
+	bLookBlowNextDown = false;
 	bLeadTripped = false;
 	bLeadTripDue = false;
 	bLieRestPose = false;
@@ -3824,10 +3827,17 @@ bool USandboxBodyController::IsSideBlocked(bool bLeft) const
 	const FVector Centre = PelvisCm + Along * HalfAlongCm + Left * (bLeft ? OutCm : -OutCm) + FVector(0.0, 0.0, UpCm);
 	const FQuat Turn = FRotationMatrix::MakeFromXY(Along, Left).ToQuat();
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(SandboxTurnSide), false, GetOwner());
-	// Decision 527: every object type, the player's own body among them (in a headset an upright capsule of a type of its own that blocks
-	// the body; with the static world, things and bodies alone a body on its back turned over toward a player standing 55 to 65 cm beside
-	// it, fell back against his legs and lay).
-	const FCollisionObjectQueryParams Objects(FCollisionObjectQueryParams::AllObjects);
+	// Decision 527: the player's own body too (in a headset an upright capsule of a type of its own that blocks the body; with the static
+	// world, things and bodies alone a body on its back turned over toward a player standing 55 to 65 cm beside it, fell back against his
+	// legs and lay). Not every object type: a scenario's spectator, a pawn's query sphere at the world's origin, is under a body laid there.
+	// (Fixed: the project's object type PlayerBody is the first game channel, Config/DefaultEngine.ini; this module does not know the
+	// interaction module that names it.)
+	constexpr ECollisionChannel PlayerBodyType = ECC_GameTraceChannel1;
+	FCollisionObjectQueryParams Objects;
+	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
+	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+	Objects.AddObjectTypesToQuery(PlayerBodyType);
 	return World->OverlapAnyTestByObjectType(Centre, Turn, Objects, FCollisionShape::MakeBox(FVector(HalfAlongCm, HalfAcrossCm, HalfUpCm)), Query);
 }
 
@@ -11883,6 +11893,13 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				LookThingComesMps = FMath::Max(LookThingComesMps, ComesMpsOf(OtherComponent, Hit.ImpactPoint, ImpulseNs / SizeNs));
 				LookThingComesS = ElapsedS;
 			}
+			// Decision 530 (behaviour.look_down_struck): a thing with weight that no hand holds on a leg or a foot (a hand has no gravity; a
+			// bat the player swings down on a thigh is his blow, looked at as his).
+			if (Tuning.Behaviour.LookDownStruck > 0.5 && bHasWeight && !OtherComponent->ComponentHasTag(TEXT("SandboxHeld")) &&
+				(FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Legs || FSandboxBodyTuning::GroupOfBone(Hit.MyBoneName) == ESandboxMuscleGroup::Toes))
+			{
+				DownThingS = ElapsedS;
+			}
 			// Decision 522 (balance.lead_trip_ns): a led leg that runs into a thing with weight, not a light one, trips the body: the lead is
 			// dropped at once, the step under way not finished (the thing is in its way), and the body is its own.
 			// (A thing in the way, not one thrown at the leg: one that comes at it faster than a person's foot meets a thing that lies still is a
@@ -12529,10 +12546,11 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const FVector LookNs = bLookBlow ? HitNs : EventHitNs;
 			const FVector BlowWay = LookNs.GetSafeNormal2D();
 			const FBodyInstance* LookHead = Mesh->GetBodyInstance(Tuning.Rig.Head);
-			// Decision 530 (behaviour.look_down_struck): a blow more down than across on a leg or a foot is looked at where it struck.
+			// Decision 530 (behaviour.look_down_struck): a blow more down than across on a leg or a foot, from a thing that touched it within the
+			// flinch's window, is looked at where it struck.
 			const ESandboxMuscleGroup StruckGroup = FSandboxBodyTuning::GroupOfBone(FrameBone);
 			const bool bLookDown = Tuning.Behaviour.LookDownStruck > 0.5 && (StruckGroup == ESandboxMuscleGroup::Legs || StruckGroup == ESandboxMuscleGroup::Toes) &&
-				-LookNs.Z > LookNs.Size2D();
+				-LookNs.Z > LookNs.Size2D() && ElapsedS - DownThingS <= Tuning.Thresholds.FlinchWindowS;
 			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && CanLookAtBlow() && (!BlowWay.IsNearlyZero() || bLookDown) && LookHead &&
 				LookHead->IsValidBodyInstance())
 			{
@@ -12544,7 +12562,6 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					Point = FramePointCm;
 					bAtViewer = false;
-					++BehaviourView.LookDowns;
 				}
 				// Looking already: the head stays on the last one until the new look is due (with the start put off, it swung back toward
 				// the front for the delay and then turned again; the fifth window's last reading).
@@ -12553,12 +12570,14 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					LookBlowNextCm = Point;
 					bLookBlowNextAtViewer = bAtViewer;
+					bLookBlowNextDown = bLookDown;
 					LookBlowNextDueS = ElapsedS + Tuning.Behaviour.LookDelayS * VaryDelayNow;
 				}
 				else
 				{
 					LookBlowPointCm = Point;
 					bLookBlowAtViewer = bAtViewer;
+					bLookBlowDown = bLookDown;
 					LookBlowDueS = ElapsedS + Tuning.Behaviour.LookDelayS * VaryDelayNow;
 					LookBlowNextDueS = -1.0;
 					bLookBlowMade = false;
@@ -17444,14 +17463,17 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			{
 				LookBlowPointCm = LookBlowNextCm;
 				bLookBlowAtViewer = bLookBlowNextAtViewer;
+				bLookBlowDown = bLookBlowNextDown;
 				LookBlowNextDueS = -1.0;
 				++BehaviourView.LookBlows;
+				BehaviourView.LookDowns += bLookBlowDown ? 1 : 0;
 			}
 			// Counted once the head turns: a look the body falls before, or that the perceiving gaze has, is none.
 			if (!bLookBlowMade)
 			{
 				bLookBlowMade = true;
 				++BehaviourView.LookBlows;
+				BehaviourView.LookDowns += bLookBlowDown ? 1 : 0;
 			}
 			FVector TargetCm = LookBlowPointCm;
 			FVector ViewerCm;

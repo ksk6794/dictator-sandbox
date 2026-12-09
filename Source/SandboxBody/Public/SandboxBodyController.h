@@ -3384,6 +3384,11 @@ private:
 	double LookThingComesMps = 0.0;
 	double LookThingComesS = -1.0e9;
 	double LookThingComesStartS = -1.0e9;
+	/** Decision 530 (behaviour.look_down_struck): when a thing with weight that no hand holds last touched a leg or a foot. */
+	double DownThingS = -1.0e9;
+	/** Decision 530: whether the look due, and the next one, is down at a struck leg (counted once the head turns, as the looks are). */
+	bool bLookBlowDown = false;
+	bool bLookBlowNextDown = false;
 	/** Decision 515: how fast a thing with weight that no hand holds came at the trunk, m/s, within the flinch's window, and when. */
 	double TrunkThingComesMps = 0.0;
 	double TrunkThingComesS = -1.0e9;

@@ -19902,6 +19902,16 @@ looked at) and `getup_held` (a hand pressing the thigh of a body getting up, loo
 behaviours, and scenario `prop_drop_crate_on_foot` (the 10 kg box from 70 cm on the left foot), which passes at 1 and fails at 0. On; the suite
 443 of 443, baseline `rev530`.
 
+A fresh reading of the code of decisions 527 and 530 at 04:25 (a reader who did not write it, given the diffs): (1) decision 527's look took
+every object type, a scenario's spectator among them, a pawn's query sphere of 35 cm that the engine puts at the world's origin on a map without
+a start, where bodies are laid: narrowed to the static world, things, bodies and the object type PlayerBody (the first game channel, named in
+the code as a fixed constant, since the body's module does not know the interaction's); no suite scenario moved and the stand on three seeds
+kept every run's hashes (`baseline.ps1 -CompareRuns`, `seeds530` against `n9_530c`). (2) Decision 530's look down took any blow from above on a
+leg, a hand's slap or a held bat's too, which the player is the one to be looked at for: now only a thing with weight that no hand holds which
+touched a leg within the flinch's window; `getup_held` (a hand pressing a rising body's thigh) went back to `rev527`'s hashes and
+`prop_drop_crate_on_foot` still passes. (3) `look_downs` was counted when the look was planned: now when the head turns, as `look_blows` is.
+The suite 443 of 443 against `rev530`, one scenario moved (`getup_held`, back), baseline `rev530b`.
+
 Before it, at 03:47, the checks of the whole set on `rev527`'s build after decisions 528 and 529 were taken out: every tool green (the suite 442
 of 442 with the same hashes, the push matrix, the knockdowns, the stand 50 of 50, the seeds 150 of 150, the grab's 93 pulls, the sweep table,
 compliance, the documents), the session's self-tests with things to take, the walk in the room, the grab demo and the walk's record and replay,
