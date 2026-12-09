@@ -19861,7 +19861,8 @@ hand at 55 and 75 cm over the floor, and the same 2.5 times slower (`Saved\Sweep
 (5.4 N*s, `reactions.sharp_leg_thing_ns` of decision 507 graded to 5.6 at that speed) or the pelvis and the hanging left hand at 6.3 m/s (5.3 N*s
 on the hand): a flinch each, no look (under `behaviour.look_from_ns` 8), no hurt leg (under `life.hurt_leg_from_ns` 25), no step; slow (1.3 m/s)
 it pushes the thigh and nothing is felt. Decision 507's 10 N*s at 8 m/s is the owner's (kept by his yes), the head's and the trunk's are 20: put
-to him on the session's page, not changed.
+to him on the session's page, not changed. With it at 20 (`n9_batleg20`) the swing at the thigh is felt as 10.3 N*s and is looked at;
+a hurt leg would want 25.
 
 ### A body held by the chest and shaken (a probe, without a change)
 
