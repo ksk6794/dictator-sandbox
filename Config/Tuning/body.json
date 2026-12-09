@@ -328,6 +328,8 @@
     "regroup_soon_wait_s": 0.1,
     "regroup_soon_within_s": 2.0,
     "regroup_soon_max_cm": 60,
+    "pull_foot_out_cm": 20,
+    "pull_foot_out_after_s": 0.3,
     "arm_swing": 0,
     "arm_swing_in_s": 0.12,
     "rise_hit": 1,

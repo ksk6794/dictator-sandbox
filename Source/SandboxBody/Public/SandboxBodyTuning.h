@@ -2632,6 +2632,13 @@ struct FSandboxLifeTuning
 	double RegroupSoonWithinS = 0.0;
 	double RegroupSoonMaxCm = 0.0;
 	/**
+	 * Decision 532 (9 December 2026, under the owner's delegation of 8 December, night): a foot that a thing with weight struck from above
+	 * (decision 530's look down at it) is pulled out from under it, a step of this many cm away from where it was struck, this long after
+	 * the blow; the stance is closed afterwards by the regrouping step. 0: the foot stays where it is.
+	 */
+	double PullFootOutCm = 0.0;
+	double PullFootOutAfterS = 0.0;
+	/**
 	 * The least time a regrouping step shifts the weight before its foot lifts (the audit's closing: after a hand let go of an arm
 	 * the body's regrouping step of 13 to 16 cm lifted its foot 0.011 s after it was asked, the foot still carrying 55% of the
 	 * weight, and the body went over the other foot and out: a step of 40 to 48 cm to the side, in two runs of five; decision

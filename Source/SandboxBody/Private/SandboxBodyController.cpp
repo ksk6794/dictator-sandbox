@@ -502,6 +502,10 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	LookThingComesS = -1.0e9;
 	LookThingComesStartS = -1.0e9;
 	DownThingS = -1.0e9;
+	PullFootSide = -1;
+	PullFootDueS = -1.0;
+	PullFootPulledSide = -1;
+	PullFootPulledS = -1.0;
 	bLookBlowDown = false;
 	bLookBlowNextDown = false;
 	bLeadTripped = false;
@@ -10315,12 +10319,64 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 		Side = 1 - LastBalanceStepSide;
 	}
 	LastBalanceStepSide = -1;
+	// Decision 532 (life.pull_foot_out_cm): after a foot was pulled out from under a thing, the other foot comes to it (the rule above
+	// brought the pulled foot back forward, onto the thing again).
+	constexpr double PulledWithinS = 5.0;
+	if (PullFootPulledSide >= 0 && ElapsedS - PullFootPulledS <= PulledWithinS)
+	{
+		Side = 1 - PullFootPulledSide;
+	}
+	PullFootPulledSide = -1;
 	--RegroupLeft;
 	if (RequestRegroupStep(Side, Targets[Side], false))
 	{
 		BehaviourView.RegroupsSoon += bAskedSoon ? 1 : 0;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the feet stand %.1f cm from their stance; %s steps back to its place"),
 			Off.Size2D(), *FootBoneName[Side].ToString());
+	}
+}
+
+void USandboxBodyController::UpdatePullFoot()
+{
+	// Decision 532 (life.pull_foot_out_cm): the struck foot steps away from where the thing struck it, once the flinch has let the body
+	// be; then the regrouping step closes the stance. Given up half a second after it was due (a body that steps for its balance, falls
+	// or is led has other things to do with its feet).
+	constexpr double GiveUpS = 0.5;
+	if (ElapsedS < PullFootDueS)
+	{
+		return;
+	}
+	const bool bCan = (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) && IsUpright() && !IsStepUnderWay() &&
+		!Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && PlacedFeet.Num() == 0 && !ClipLead.bActive && !InMechanics();
+	const FBodyInstance* Foot = Mesh->GetBodyInstance(FootBoneName[PullFootSide]);
+	if (bCan && Foot && Foot->IsValidBodyInstance())
+	{
+		const FVector At = Foot->GetUnrealWorldTransform().GetLocation();
+		FVector Way = At - PullFootFromCm;
+		Way.Z = 0.0;
+		if (Way.SizeSquared() < 1.0)
+		{
+			Way = At - Balance.CenterOfMass;
+			Way.Z = 0.0;
+		}
+		const FVector Target = At + Way.GetSafeNormal() * Tuning.Life.PullFootOutCm;
+		if (RequestRegroupStep(PullFootSide, Target, false))
+		{
+			RegroupLeft = FMath::RoundToInt32(Tuning.Balance.RegroupMaxSteps);
+			PullFootPulledSide = PullFootSide;
+			PullFootPulledS = ElapsedS;
+			++BehaviourView.FootPulls;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: pulls %s out from under what struck it, %.0f cm, at %.3f s"),
+				*FootBoneName[PullFootSide].ToString(), Tuning.Life.PullFootOutCm, ElapsedS);
+			PullFootSide = -1;
+			return;
+		}
+	}
+	if (ElapsedS - PullFootDueS > GiveUpS)
+	{
+		++BehaviourView.FootPullsDropped;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the pull of %s from under what struck it given up at %.3f s"), *FootBoneName[PullFootSide].ToString(), ElapsedS);
+		PullFootSide = -1;
 	}
 }
 
@@ -12562,6 +12618,19 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					Point = FramePointCm;
 					bAtViewer = false;
+					// Decision 532 (life.pull_foot_out_cm): a foot or its toes struck from above is pulled out from under the thing.
+					if (Tuning.Life.PullFootOutCm > 0.0 && (StruckGroup == ESandboxMuscleGroup::Toes || FrameBone.ToString().StartsWith(TEXT("foot"))))
+					{
+						const FBodyInstance* Feet[2] = { Mesh->GetBodyInstance(FootBoneName[0]), Mesh->GetBodyInstance(FootBoneName[1]) };
+						if (Feet[0] && Feet[1] && Feet[0]->IsValidBodyInstance() && Feet[1]->IsValidBodyInstance())
+						{
+							const double Away[2] = { FVector::DistSquared2D(Feet[0]->GetCOMPosition(), FramePointCm),
+								FVector::DistSquared2D(Feet[1]->GetCOMPosition(), FramePointCm) };
+							PullFootSide = Away[0] <= Away[1] ? 0 : 1;
+							PullFootDueS = ElapsedS + Tuning.Life.PullFootOutAfterS;
+							PullFootFromCm = FramePointCm;
+						}
+					}
 				}
 				// Looking already: the head stays on the last one until the new look is due (with the start put off, it swung back toward
 				// the front for the delay and then turned again; the fifth window's last reading).
@@ -17836,6 +17905,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		HeldFrameNs = 0.0;
 	}
 	UpdateFollow(DeltaTime);
+	if (PullFootSide >= 0)
+	{
+		UpdatePullFoot();
+	}
 	UpdateRegroup(DeltaTime);
 	UpdateStep(DeltaTime);
 	if (IsKneeGiving())

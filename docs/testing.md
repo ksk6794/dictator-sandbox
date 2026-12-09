@@ -19854,6 +19854,27 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A foot pulled out from under a thing that struck it (decision 532)
+
+Decision 530's look down left the foot where it was: the 10 kg box let fall from 70 cm on the left foot rested on the toes, and the heavy box
+thrown at the chest (`prop_throw_heavy_fast_chest`) fell against the shins and leant on them to the end; the body stood so. `life.pull_foot_out_cm`
+(built at 0): where the look down is made at a foot or its toes (a thing with weight no hand holds, from above), the foot nearest the contact is
+asked `life.pull_foot_out_after_s` later, once the body stands or flinches, no step is under way or chosen or needed, no foot is placed from
+outside, no clip leads it and no hit's mechanics run, for a regrouping step of that many cm away from the contact point in the floor's plane;
+given up 0.5 s after it was due. The first build let the regrouping that follows choose its foot by its own rule: the struck foot, the nearer
+to the centre of mass, went forward again to the stance, onto the box (`n9_pull532`). Now the other foot closes the stance at the next regrouping
+within 5 s of the pull. Eight drops of the probes of decision 530 (5 and 10 kg, 30 and 70 cm, each foot), eight of the room's 40 cm crate
+(`Tools\play_props.json`, from 20 and 50 cm, 32 and 40 cm in front) and `prop_drop_crate_on_foot`, at 0, 20 and 30 cm
+(`Saved\Sweeps\n9_pull532b`): every one looked down at at a foot pulled it out (12), none given up, none fell, none ended off its feet; the
+pelvis ends 22 to 26 cm back at 20 and 32 to 35 at 30, where `prop_drop_crate_on_foot` ended in its step. Films (`Saved\Films\t532_foot`, the
+10 kg box from 70 cm on the left foot, and `t532_heavy`, from the side; `compare.jpg`, today's above): the knee bends at 0.55 s after the blow,
+the foot comes out and steps back, the body stands with its weight on the other foot looking down at the box, and 1.9 s later the other foot
+comes back beside it; the heavy box that leant on the shins lies flat before the feet. The suite at 0 against `rev530b`: no scenario moved; at 20:
+the two, by it, the capture margin below 0 for the step's length (-5 and -15 cm) and no limit of the set's reached; `prop_drop_crate_on_foot`
+asks for one pull and fails at 0. The stand on three seeds 150 of 150, every run's hashes as `seeds530`; the push matrix, the knockdowns 8 of 8,
+the grab's 93 pulls and the sweep table green (`Saved\Checks\n9_532`); the scorecard (`-Quick`, `Saved\Natural\n9_532`) with every verdict of
+`final9c`. On at 20; baseline `rev532`.
+
 ### The night's last checks (9 December 2026, 04:30 to 04:45)
 
 On the build of `1785eb0` (decisions 527 and 530 as narrowed), every tool through one queue (`Saved\Checks\final9c`): the suite 443 of 443,

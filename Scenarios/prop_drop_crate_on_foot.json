@@ -168,6 +168,9 @@
     "measures": {
       "control.behaviour.look_downs": {
         "min": 1
+      },
+      "control.behaviour.foot_pulls": {
+        "min": 1
       }
     }
   }

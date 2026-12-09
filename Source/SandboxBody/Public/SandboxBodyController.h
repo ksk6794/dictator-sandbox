@@ -138,6 +138,9 @@ struct FSandboxBehaviourView
 	int32 LookBlows = 0;
 	/** Decision 530 (behaviour.look_down_struck): looks down at a leg or a foot struck from above. */
 	int32 LookDowns = 0;
+	/** Decision 532 (life.pull_foot_out_cm): feet pulled out from under a thing that struck them from above, and the asks dropped. */
+	int32 FootPulls = 0;
+	int32 FootPullsDropped = 0;
 	int32 WatchLyingStarts = 0;
 	/** The most the gaze's turn (yaw and pitch together) reached while the body looked at who struck, and while it watched lying. Degrees. */
 	double LookTurnMaxDeg = 0.0;
@@ -3386,6 +3389,14 @@ private:
 	double LookThingComesStartS = -1.0e9;
 	/** Decision 530 (behaviour.look_down_struck): when a thing with weight that no hand holds last touched a leg or a foot. */
 	double DownThingS = -1.0e9;
+	/** Decision 532 (life.pull_foot_out_cm): the foot to pull out (-1 none), when, and the point it was struck at. */
+	int32 PullFootSide = -1;
+	double PullFootDueS = -1.0;
+	FVector PullFootFromCm = FVector::ZeroVector;
+	/** Decision 532: the foot pulled out stays out; the other closes the stance, at the next regrouping within a while of the pull. */
+	int32 PullFootPulledSide = -1;
+	double PullFootPulledS = -1.0;
+	void UpdatePullFoot();
 	/** Decision 530: whether the look due, and the next one, is down at a struck leg (counted once the head turns, as the looks are). */
 	bool bLookBlowDown = false;
 	bool bLookBlowNextDown = false;
