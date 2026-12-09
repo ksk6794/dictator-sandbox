@@ -143,6 +143,18 @@ struct FSandboxEffectorTuning
 	 * target by 90 degrees and missed the body. The stiffness and the cap (the wrist's) are unchanged. 0: damped toward no spin.
 	 */
 	double SpinTarget = 0.0;
+	/**
+	 * Decision 536: a thing held in the hand is turned with the hand as a person's arm turns it. Above 0 the wrist's angular drive and
+	 * the hold on the thing are made firm enough for the thing's own inertia about the hand to follow at this angular frequency, rad/s
+	 * (a stiffness of the inertia times its square), never less than their own values, and their torque raised to as much as
+	 * HeldTurnMaxTorqueNm. A thing light or short enough that the wrist's own values already turn it so (the box of 0.5 kg) is held as
+	 * before, and a body held is not a thing. With the wrist's own 20 N*m a bat trailed its target by 60 to 100 degrees. 0: the wrist's own.
+	 */
+	double HeldTurnRadS = 0.0;
+	/** The most torque the wrist and the hold are raised to for a held thing, N*m (the arm behind the wrist). */
+	double HeldTurnMaxTorqueNm = 0.0;
+	/** The heaviest thing so turned, kg: a heavier one (a chair, a crate) is not swung from the wrist and keeps the wrist's own values. */
+	double HeldTurnMaxKg = 0.0;
 	double StrikeS = 0.0;
 	double StrikeSpeedMps = 0.0;
 	double StrikeFullSpeedMps = 0.0;

@@ -1,6 +1,6 @@
 {
   "name": "prop_reach_bat_10",
-  "comment": "The bat thrown along the floor past the body's side, from 9 m behind it, the hand asked for 10 m/s, 20 degrees up from 1.3 m: how far a throw goes by its force (decision 501). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
+  "comment": "The bat thrown along the floor past the body's side, from 9 m behind it, the hand asked for 10 m/s, 20 degrees up from 1.3 m: how far a throw goes by its force (decision 501). Made by Tools/python/throw_scenarios.py; the body 30 cm aside since decision 536 (the bat, left along the fist, went far enough to touch its left hand); hands scripted, the thing flies as it was let go.",
   "duration_s": 12.47,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -25,7 +25,7 @@
       "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
     ],
     "location_cm": [
-      0,
+      -30,
       0,
       0
     ],

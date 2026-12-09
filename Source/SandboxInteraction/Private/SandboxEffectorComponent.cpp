@@ -1716,7 +1716,12 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 	// in one than it rests on what it presses (effectors.hand.grab_clear_cm): put back while it is deep in
 	// one, it would be thrown out of it; left passing while it only touches, it would sink into what it has
 	// just let go of, toward a target that is a little way inside.
-	if (bPassesBodies && !Grab.IsAttached() && DepthInBodiesCm() <= Tuning.GrabClearCm)
+	// Decision 536: a thing thrown from a wrist that turns it with the hand leaves round the hand, and slower than a hand that goes on
+	// through: for LetGoPassFrames after letting go of it the hand still passes bodies, or it strikes what it has just thrown.
+	constexpr int64 LetGoPassFrames = 9;
+	// (In the frame it lets go the thing is still HeldThing: UpdateHeldThing, which notes the letting go, comes later in the step.)
+	const bool bThrowing = Tuning.HeldTurnRadS > 0.0 && ((HeldThing.IsValid() && !Grab.IsAttached()) || (LetGoThing.IsValid() && Frame - LetGoFrame <= LetGoPassFrames));
+	if (bPassesBodies && !Grab.IsAttached() && !bThrowing && DepthInBodiesCm() <= Tuning.GrabClearCm)
 	{
 		SetPassesBodies(false);
 	}
@@ -2155,12 +2160,36 @@ void USandboxEffectorComponent::UpdateHeldThing()
 		if (UPrimitiveComponent* Old = HeldThing.Get())
 		{
 			Old->OnComponentHit.RemoveDynamic(this, &USandboxEffectorComponent::OnHeldHit);
+			LetGoThing = Old;
+			LetGoFrame = Frame;
 		}
 		HeldThing = Wanted;
 		HeldImpulseFrame = -10;
+		HeldTurnInertiaKgM2 = 0.0;
 		if (Wanted)
 		{
 			Wanted->OnComponentHit.AddUniqueDynamic(this, &USandboxEffectorComponent::OnHeldHit);
+			// Decision 536: the thing's inertia about the hand, its largest principal one about its centre of mass and its mass that far
+			// from the hand (kg*cm^2 in the engine). The largest, since a swing may turn it about any axis but its own length. A thing
+			// heavier than effectors.hand.held_turn_max_kg (a chair, a crate) is not swung by the wrist and keeps the wrist's own values.
+			if (const FBodyInstance* Taken = Wanted->GetBodyInstance(Grab.GetBone()); Taken && Taken->IsValidBodyInstance() &&
+				Taken->GetBodyMass() <= Tuning.HeldTurnMaxKg)
+			{
+				const FVector Own = Taken->GetBodyInertiaTensor();
+				const double ArmCm = FVector::Dist(Taken->GetCOMPosition(), GetHandTransform().GetLocation());
+				HeldTurnInertiaKgM2 = (Own.GetMax() + Taken->GetBodyMass() * ArmCm * ArmCm) * 1.0e-4;
+			}
+		}
+		if (Tuning.HeldTurnRadS > 0.0)
+		{
+			if (Wanted)
+			{
+				SetHeldStrength(bStrikeOn && bHeldBlow);
+			}
+			else
+			{
+				ActiveSpring().SetAngular(Tuning.AngularStiffnessNmPerRad, Tuning.AngularDampingS, Tuning.MaxTorqueNm);
+			}
 		}
 	}
 	if (const FBodyInstance* Held = Wanted ? Wanted->GetBodyInstance(Grab.GetBone()) : nullptr)
@@ -2174,8 +2203,24 @@ void USandboxEffectorComponent::UpdateHeldThing()
 void USandboxEffectorComponent::SetHeldStrength(bool bBlow)
 {
 	const double Scale = bBlow ? 1.0 + StrikeShare * (Tuning.StrikeHoldScale - 1.0) : 1.0;
-	Grab.SetHold(Tuning.GrabHoldNmPerRad * Scale, Tuning.GrabHoldDampingS, Tuning.GrabHoldMaxTorqueNm * Scale);
-	ActiveSpring().SetAngular(Tuning.AngularStiffnessNmPerRad * Scale, Tuning.AngularDampingS, Tuning.MaxTorqueNm * Scale);
+	// Decision 536: a held thing's inertia turned at effectors.hand.held_turn_rad_s wants this stiffness of the wrist and of the hold;
+	// each is raised to it when its own is less (and by the blow's scale when that is more), its torque as far as the cap. With
+	// held_turn_rad_s 0 (or nothing held) this is the blow's scale alone, as it always was.
+	const double WantedNmPerRad = Tuning.HeldTurnRadS * Tuning.HeldTurnRadS * (HeldThing.IsValid() ? HeldTurnInertiaKgM2 : 0.0);
+	const auto Firm = [&](double OwnNmPerRad, double OwnTorqueNm, double& OutNmPerRad, double& OutTorqueNm)
+	{
+		const double Held = OwnNmPerRad > 0.0 ? FMath::Max(1.0, WantedNmPerRad / OwnNmPerRad) : 1.0;
+		OutNmPerRad = OwnNmPerRad * FMath::Max(Held, Scale);
+		OutTorqueNm = FMath::Max(OwnTorqueNm * Scale, FMath::Min(OwnTorqueNm * Held, FMath::Max(Tuning.HeldTurnMaxTorqueNm, OwnTorqueNm)));
+	};
+	double HoldNmPerRad = 0.0, HoldTorqueNm = 0.0, WristNmPerRad = 0.0, WristTorqueNm = 0.0;
+	// The hold on the thing keeps its own values (and the blow's scale): a firm hold whipped a thrown bat out of the hand at twice the
+	// hand's speed, and the thing turned in the fist by only about 10 degrees of a swing's lag; the wrist was the rest.
+	HoldNmPerRad = Tuning.GrabHoldNmPerRad * Scale;
+	HoldTorqueNm = Tuning.GrabHoldMaxTorqueNm * Scale;
+	Firm(Tuning.AngularStiffnessNmPerRad, Tuning.MaxTorqueNm, WristNmPerRad, WristTorqueNm);
+	Grab.SetHold(HoldNmPerRad, Tuning.GrabHoldDampingS, HoldTorqueNm);
+	ActiveSpring().SetAngular(WristNmPerRad, Tuning.AngularDampingS, WristTorqueNm);
 }
 
 void USandboxEffectorComponent::OnHeldHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit)

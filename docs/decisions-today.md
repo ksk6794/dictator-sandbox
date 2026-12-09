@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 535; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 536; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -413,7 +413,7 @@ before it.
 - A thing let go flies with what the hand gave it, nothing added: a light throw barely moves the body, a heavy one off two hands makes it flinch or stagger; its mass shows through the hand's caps, and a held thing's turn through the wrist's 20 N*m. By: nothing of the files (the hand's `effectors.hand.max_force_n` 300 and the grab's caps as they are). Decisions: 496.
 - A thing bounces by what it is made of and a turned thing rolls and comes to rest: a prop's own restitution (a bat's 0.7, 0.5 on the floor; a cardboard box's 0.1, a crate's 0) and a turned thing's resistance to rolling (a bat's 0.05 g), its friction the engine's. By: `tools.props.surface` 1, a prop's `"surface"` (`Specs/props/bat.json`). Decisions: 497.
 - A thing thrown may be taken again where it came to lie, its handle into the fist as the first time, or caught in flight on the open palm; nothing added to the grab. A scenario's hand is sent to a thing by `"at_prop"` and `"turn_with_prop"`. By: nothing of the files. Decisions: 498.
-- A thing held is turned with the wrist, the fist tight on it: it lags its target with the hand (14 degrees in the median, up to 30 in a slow turn), a firmer wrist not chosen; a bat swung in under 0.3 s trails 80 to 100 degrees and may glance or miss, put to him for the headset; the angular drive damped toward the target's spin instead of none is built and stays at 0. By: `effectors.hand.spin_target` 0. Decisions: 521, 499.
+- A thing held is turned with the wrist, the fist tight on it. A thing of up to 2 kg is turned by a wrist as firm as the thing's inertia about the hand asks, for a turn at 35 rad/s, its cap up to 150 N*m, the grab's hold on it as it was; a heavier thing keeps the hand's own values (no hand lifts the crate or the chair for it); the angular drive is damped toward the target's spin. A bat swung fast is 22 to 91 degrees behind as it meets, not 64 to 113, and strikes the chest with 79 to 143 N*s, a kick's measure; a bat thrown leaves along the fist; the hand that let a thing go passes bodies 0.1 s more. By: `effectors.hand.held_turn_rad_s` 35, `held_turn_max_torque_nm` 150, `held_turn_max_kg` 2, `spin_target` 1. Decisions: 536, 521, 499.
 - A thing is passed from hand to hand: the second hand takes it beside the first, which lets go. The second hand's grip line is taken the way of its grip axis, so that it no longer turns a thing the other holds end for end. By: `effectors.hand.grab_line_sense` 1. Decisions: 500.
 - A second hand that closes on a thing the other hand holds takes it in its fist where it closes, on the thing's line, turned the least way; the blow is harder only by the second arm's own blow and the two fists' hold on the stick's turn, nothing added. The hold's multiple for a blow with a thing stays 5 (20 fells the body from 7 m/s with the fist's grip). By: `effectors.hand.grab_handle_grip` 1, `effectors.hand.strike_held` 1, `effectors.hand.strike_hold_scale` 5. Decisions: 484.
 
@@ -868,7 +868,8 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
 - The softness judged by his hand (103): the relaxed arms and neck have his "годится" on films (232) but no session by hand; the braced
   level of R4's tone kit, left at 0 by 514 for a fall and a step it adds, felt only if he asks (227, 514); a session with the table in the scene (L8's was without furniture, 193).
 
-- The held bat swung fast (521: `effectors.hand.spin_target` at 0 until he has swung it) and a slow lean into the player or a wall with the palms (after 529's not taken): both «Сначала в очках» (534).
+- A slow lean into the player or a wall with the palms (after 529's not taken): «Сначала в очках» (534); the held bat swung fast, the other, was answered by his session and 536.
+- His session of 9 December, the order he agreed to after 536: a bat to the face or the chin throws the head back and lays the body on its back; the turn onto the belly in a get-up (the left arm bent under the trunk) and the rise «как деревянная кукла»; then the movable chair and the hand to a pressed head (534).
 
 **His remarks on films with no answering film**
 
@@ -1023,7 +1024,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 536 rows (535 numbers; two rows carry the number 390): 323 in force, 151 revised, 17 turned back, 45 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 537 rows (536 numbers; two rows carry the number 390): 322 in force, 153 revised, 17 turned back, 45 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1526,7 +1527,7 @@ Of the register's 536 rows (535 numbers; two rows carry the number 390): 323 in 
 | 496 | 12-08 | hands | in force | Throws by physics alone: a thing let go keeps what the hand gave it; ten prop_throw_* scenarios, the thrown thing measured; kept as it is by his yes on the film |
 | 497 | 12-08 | hands | in force | A thing's own surface: its restitution and a turned thing's roll resistance (tools.props.surface 1); a bat bounces, rolls and rests; by his yes on the film |
 | 498 | 12-08 | hands | in force | A thing taken again from the floor and caught in flight; a scenario's at_prop and turn_with_prop; four scenarios; kept as it is by his yes on the film |
-| 499 | 12-08 | hands | in force | A thing turned with the wrist, by his choice of the turn; two scenarios, hands.csv's turn gaps; kept as it is by his yes on the film, a firmer wrist not chosen |
+| 499 | 12-08 | hands | revised | A thing turned with the wrist, by his choice of the turn; two scenarios, hands.csv's turn gaps; kept as it is by his yes on the film, a firmer wrist not chosen; the wrist firm on a thing of up to 2 kg by 536 |
 | 500 | 12-08 | hands | in force | A thing passed from hand to hand; the second hand's line the way of its grip axis (effectors.hand.grab_line_sense 1), no end-for-end turn; switched on by his word on the pair |
 | 501 | 12-08 | reactions | in force | A thrown thing hurts: a thing at the head felt as a sharp blow by its speed (reactions.sharp_head_thing_ns), the face hold bends the trunk (behaviour.face_hold_stoop); on under the delegation of 8 December; the knockdown by a hand's speed only built at 0; kept by his yes (502) |
 | 502 | 12-08 | reactions | one-off | The owner keeps decision 501 as it is: the palm on the face and the trunk bent a little |
@@ -1548,7 +1549,7 @@ Of the register's 536 rows (535 numbers; two rows carry the number 390): 323 in 
 | 518 | 12-09 | perception | in force | An arm raised against a thing seen thrown at the head (perception.guard_things): built, at 0; the lying hand of 517 spares the arm it lies on and yields to get_up |
 | 519 | 12-09 | reactions | in force | A free thing that comes at an arm faster than 4 m/s is felt as a hit of up to 10 N*s (reactions.sharp_arm_thing_ns): on, for his yes |
 | 520 | 12-09 | reactions | in force | A light free thing that comes at the trunk fast is felt as up to 15 N*s, not the fist's 45 (reactions.sharp_trunk_light_ns): on, for his yes |
-| 521 | 12-09 | hands | in force | A held bat swung in under 0.3 s trails the hand and may miss; the hand's spin target (effectors.hand.spin_target) built, at 0; put to him for the headset |
+| 521 | 12-09 | hands | revised | A held bat swung in under 0.3 s trails the hand and may miss; the hand's spin target (effectors.hand.spin_target) built, at 0; put to him for the headset; on by 536 |
 | 522 | 12-09 | balance | in force | A led body whose leg runs into a heavy thing lying in its way is tripped: the lead dropped, its step not finished (balance.lead_trip_ns 12); a light thing is kicked aside |
 | 523 | 12-09 | balance | one-off | A led body stopped by the static world in its way (a table, a chair) measured and not taken: more falls, none fewer |
 | 524 | 12-09 | get-up | in force | A body nearly flat on its back turns over the clear side when something lies beside the side it would turn over (getup.turn_away 1) |
@@ -1558,6 +1559,7 @@ Of the register's 536 rows (535 numbers; two rows carry the number 390): 323 in 
 | 533 | 12-09 | reactions | in force | A body that lies on its back looks at a leg or a foot a thing with weight struck from above, as an upright one does (behaviour.look_lying_struck 1) |
 | 534 | 12-09 | process | one-off | The owner's sixteen answers to the night of 8 to 9 December: 517 to 533 kept; 521 and the slow lean after the headset; the movable chair and the hand to a pressed head after the session |
 | 535 | 12-09 | reactions | in force | A thing at a leg felt as up to 20 N*s, as the head and the trunk (reactions.sharp_leg_thing_ns 20), by his word |
+| 536 | 12-09 | hands | in force | A held thing of up to 2 kg turned by a wrist as firm as its inertia about the hand asks (35 rad/s, cap 150 N*m), the spin target on: a fast bat follows the controller and strikes harder than a kick, by his word after the session |
 | 532 | 12-09 | reactions | in force | A foot struck from above by a thing with weight is pulled out from under it, 20 cm away, the other foot closing the stance (life.pull_foot_out_cm 20) |
 | 531 | 12-09 | reactions | turned back | A hand brought to the head a hand presses down: a wide swing before the face and a fall in one press of four; not taken |
 | 530 | 12-09 | reactions | in force | A blow more down than across on a leg or a foot from a thing with weight that no hand holds (a thing let fall on it) is looked at where it struck (behaviour.look_down_struck 1) |

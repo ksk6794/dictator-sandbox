@@ -20296,3 +20296,30 @@ felt as 20 N*s for 10; a flinch and a look at 10 and at 20, the settled turn 3.6
 (`Saved\Sweeps\leg20_cmp`). The night's probe of the held bat at the thigh with it at 20 (`Saved\Sweeps\n9_batleg20`, "The held bat swung
 at the legs") is what he chose on: 10.3 N*s and a look, no hurt leg (25). The scorecard `-Quick` (`Saved\Natural\leg20`): every verdict of
 `final9d`. Baseline `rev535`.
+
+## The wrist firm on a held thing of up to 2 kg (decision 536)
+
+The owner's session of 9 December in the headset: the bat far weaker than the kick, and the hand with it behind the controller. The hand's
+angular spring was the empty hand's (20 N*m/rad, 20 N*m) whatever it held; the bat (0.9 kg, its middle about 35 cm from the fist) has ten
+times the hand's inertia about it. Tried on the night's swings (`Saved\Sweeps\t536_a` to `t536_e`, each against the files): a cap and
+stiffness by the mass of hand and thing (one hand then lifted the 40 kg crate and the chair, and no gain on the bat: turned back), a firm
+grab's hold as well as the wrist (a thrown bat whipped to 16 m/s and out of the room: turned back), the wrist alone by the thing's inertia
+at 25, 35 and 45 rad/s (45 moved the light box's runs). Taken, 35 rad/s with the cap up to 150 N*m and things of up to 2 kg, the spin target
+on: the bat behind as it meets 22 to 91 degrees for 64 to 113 on the arcs; contact on the chest 79 to 143 N*s for 12 to 47, on the thigh and
+the pelvis 120 to 219; both fast arcs at the head fell the body; the empty hand, the box, the crate and the chair as they were. Pairs
+`Saved\Films\t536_head` and `t536_chest` ("сейчас", "кисть по вещи").
+
+What it moved in the suite and how each was met. A thrown bat now leaves along the fist, at about 10.6 m/s for an asked 12 (8 before): the six
+throws of `Tools/python/throw_scenarios.py` aimed again from their runs (the bat's middle's flight from its release against the target;
+three rounds, every miss within 2 cm); the two fast at the head, `prop_throw_bat_face_fast` and `prop_throw_bat_fast_high`, meet the head at
+about 8.8 m/s and fell the body (the head's knockdown at 8 m/s), written so; the face's hold is `prop_throw_bat_face_slow`'s; the slow toss
+leaves at 7.05 m/s, its limit 7.5 for 7. A hand that has let a thing go stopped passing bodies at once and struck the bat round it
+(`effectors_not_tunnelled`, the forearm throw falling short): it passes them 0.1 s more while `held_turn_rad_s` is on, and the runner leaves
+that thing out of the hand's tunnel measure as long. `prop_bat_blow_head`: 19.1 N*s of contact on the head for 7.5, the palm to 3.56 cm of
+the face (limit 4 for 2). `prop_stick_strike_arm`: the stick held in line with the fist met the chest; its swing 14 cm further out meets the
+upper arm again (`Saved\Sweeps\t536_var`: 6 cm the chest, 10 the clavicle, 18 and 22 nothing). `prop_stick_two_hands_chest` falls, the
+pelvis 30.2 degrees of 30 (153.8 N*s for 187.9 and standing): its fall is no longer expected either way. `prop_reach_bat_10`: the bat went
+far enough to touch the left hand; the body 30 cm aside. The suite against `rev535`, 444 of 444, 49 moved, every one a thing held, thrown or
+let fall by a hand; the joints' limit exceeded by up to 5.9 degrees in the four that now fall (falls of the suite reach 9 to 21). 78 unit
+tests; the scorecard `-Quick` (`Saved\Natural\n536`) every verdict of `leg20`; the session's self-test on `Tools\play_props.json` 15 of
+15; the walk's record and replay 18 of 18. Baseline `rev536`. Not yet in the headset.

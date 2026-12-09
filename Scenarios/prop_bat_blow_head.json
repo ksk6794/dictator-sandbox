@@ -1,6 +1,6 @@
 {
   "name": "prop_bat_blow_head",
-  "comment": "The bat held in the right fist and swung across into the head at about 6.5 m/s along its push (prop_bat_blow_torso's swing, 28 cm higher and 15 cm nearer): 5 N*s on the head, felt as a sharp blow (decision 501's reactions.sharp_head_thing_ns: a held thing has its gravity on as a thrown one), the palm on the face; no knockdown (decision 504's audit).",
+  "comment": "The bat held in the right fist and swung across into the head at about 6.5 m/s along its push (prop_bat_blow_torso's swing, 28 cm higher and 15 cm nearer): 5 N*s on the head, felt as a sharp blow (decision 501's reactions.sharp_head_thing_ns: a held thing has its gravity on as a thrown one), the palm on the face; no knockdown (decision 504's audit). Since decision 536 the wrist turns the held bat with the hand: 19 N*s on the head instead of 7.5, and the palm comes to 3.6 cm of the face (2 before).",
   "duration_s": 10.1,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -256,7 +256,7 @@
         "min": 1
       },
       "control.behaviour.face_hold_gap_min_cm": {
-        "max": 2
+        "max": 4
       }
     }
   }

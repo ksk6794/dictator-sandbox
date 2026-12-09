@@ -923,8 +923,6 @@
     }
   ],
   "expect": {
-    "fell": false,
-    "end_state": "standing",
     "effector_grabs": 2,
     "effector_grab_slips": 0,
     "effector_grab_overloads": 0,

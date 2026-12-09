@@ -1,6 +1,6 @@
 {
   "name": "prop_throw_bat_face_fast",
-  "comment": "The bat thrown hard at the face from 1.9 m, asked for 12 m/s; it leaves at about 8 and meets the brow turning: the body takes its face in its palm and bends a little (decision 501, reactions.sharp_head_thing_ns, behaviour.face_hold_stoop). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
+  "comment": "The bat thrown hard at the face from 1.9 m, asked for 12 m/s; since the wrist turns a held bat with the hand (decision 536) it leaves at about 10.6 and meets the head at about 9: a blow of the head that fells the body (8 m/s or more at the head). Before 536 it left at about 8 and the body took its face in its palm (decision 501); that hold is prop_throw_bat_face_slow's. Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
   "duration_s": 10.96,
   "body": {
     "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
@@ -117,9 +117,9 @@
         {
           "t": 3.0,
           "location_cm": [
-            41.9,
-            283.68,
-            150.64
+            0.7,
+            288.79,
+            173.46
           ],
           "rotation_deg": [
             -62.4,
@@ -130,9 +130,9 @@
         {
           "t": 3.4,
           "location_cm": [
-            41.9,
-            283.68,
-            150.64
+            0.7,
+            288.79,
+            173.46
           ],
           "rotation_deg": [
             -62.4,
@@ -143,9 +143,9 @@
         {
           "t": 3.4214,
           "location_cm": [
-            41.35,
-            281.97,
-            151.03
+            0.99,
+            286.98,
+            173.39
           ],
           "rotation_deg": [
             -62.4,
@@ -156,9 +156,9 @@
         {
           "t": 3.4429,
           "location_cm": [
-            39.7,
-            276.84,
-            152.22
+            1.87,
+            281.54,
+            173.17
           ],
           "rotation_deg": [
             -62.4,
@@ -169,9 +169,9 @@
         {
           "t": 3.4643,
           "location_cm": [
-            36.96,
-            268.31,
-            154.19
+            3.33,
+            272.48,
+            172.82
           ],
           "rotation_deg": [
             -62.4,
@@ -182,9 +182,9 @@
         {
           "t": 3.4857,
           "location_cm": [
-            33.12,
-            256.35,
-            156.96
+            5.37,
+            259.8,
+            172.33
           ],
           "rotation_deg": [
             -62.4,
@@ -195,9 +195,9 @@
         {
           "t": 3.5071,
           "location_cm": [
-            28.18,
-            240.98,
-            160.52
+            8.0,
+            243.49,
+            171.69
           ],
           "rotation_deg": [
             -62.4,
@@ -208,9 +208,9 @@
         {
           "t": 3.5286,
           "location_cm": [
-            22.14,
-            222.2,
-            164.86
+            11.21,
+            223.56,
+            170.92
           ],
           "rotation_deg": [
             -62.4,
@@ -234,9 +234,9 @@
         {
           "t": 3.56,
           "location_cm": [
-            11.59,
-            189.4,
-            172.45
+            16.81,
+            188.75,
+            169.56
           ],
           "rotation_deg": [
             -62.4,
@@ -247,9 +247,9 @@
         {
           "t": 3.57,
           "location_cm": [
-            8.54,
-            179.92,
-            174.65
+            18.43,
+            178.69,
+            169.17
           ],
           "rotation_deg": [
             -62.4,
@@ -260,9 +260,9 @@
         {
           "t": 3.58,
           "location_cm": [
-            5.85,
-            171.55,
-            176.58
+            19.86,
+            169.81,
+            168.82
           ],
           "rotation_deg": [
             -62.4,
@@ -273,9 +273,9 @@
         {
           "t": 3.59,
           "location_cm": [
-            3.52,
-            164.3,
-            178.26
+            21.1,
+            162.12,
+            168.53
           ],
           "rotation_deg": [
             -62.4,
@@ -287,9 +287,9 @@
         {
           "t": 3.6011,
           "location_cm": [
-            1.13,
-            156.86,
-            179.98
+            22.37,
+            154.23,
+            168.22
           ],
           "rotation_deg": [
             -62.4,
@@ -301,9 +301,9 @@
         {
           "t": 3.6104,
           "location_cm": [
-            5.69,
-            155.47,
-            183.8
+            27.08,
+            154.99,
+            172.04
           ],
           "rotation_deg": [
             -62.4,
@@ -315,9 +315,9 @@
         {
           "t": 3.6196,
           "location_cm": [
-            9.43,
-            154.33,
-            186.92
+            30.94,
+            155.61,
+            175.16
           ],
           "rotation_deg": [
             -62.4,
@@ -329,9 +329,9 @@
         {
           "t": 3.6289,
           "location_cm": [
-            12.33,
-            153.44,
-            189.35
+            33.93,
+            156.09,
+            177.59
           ],
           "rotation_deg": [
             -62.4,
@@ -343,9 +343,9 @@
         {
           "t": 3.6381,
           "location_cm": [
-            14.41,
-            152.81,
-            191.09
+            36.08,
+            156.43,
+            179.33
           ],
           "rotation_deg": [
             -62.4,
@@ -357,9 +357,9 @@
         {
           "t": 3.6474,
           "location_cm": [
-            15.65,
-            152.43,
-            192.13
+            37.36,
+            156.64,
+            180.37
           ],
           "rotation_deg": [
             -62.4,
@@ -371,9 +371,9 @@
         {
           "t": 3.6567,
           "location_cm": [
-            16.07,
-            152.3,
-            192.47
+            37.79,
+            156.71,
+            180.71
           ],
           "rotation_deg": [
             -62.4,
@@ -385,9 +385,9 @@
         {
           "t": 4.4567,
           "location_cm": [
-            -6.34,
-            159.14,
-            222.47
+            14.66,
+            152.99,
+            210.71
           ],
           "rotation_deg": [
             -62.4,
@@ -400,19 +400,10 @@
     }
   ],
   "expect": {
+    "effector_grabs": 1,
     "effector_grab_slips": 0,
     "effector_grab_overloads": 0,
-    "effector_grabs": 1,
-    "min_felt_impulse_ns": 0.5,
-    "fell": false,
-    "knockdowns": 0,
-    "measures": {
-      "control.behaviour.face_holds": {
-        "min": 1
-      },
-      "control.behaviour.face_hold_gap_min_cm": {
-        "max": 6
-      }
-    }
+    "fell": true,
+    "knockdowns": 1
   }
 }

@@ -2084,6 +2084,14 @@ void UScenarioRunnerSubsystem::TrackEffector(int32 Index, const USandboxEffector
 	}
 	FCollisionQueryParams NotTheHands(SCENE_QUERY_STAT(SandboxEffectorProbe), /*bTraceComplex*/ false);
 	NotTheHands.AddIgnoredActor(EffectorRig);
+	// A thing the hand has just thrown leaves from round the hand (a bat held through the fist's ball, decision 536) and, measured where it
+	// is after the step, lies across the line the hand came along a frame ago: no hand went through it. For LetGoFrames after it was let go
+	// it is left out of this hand's measure (a thing thrown 10 m/s is 11 cm on in a frame, 1 m in LetGoFrames).
+	constexpr int64 LetGoFrames = 9;
+	if (const UPrimitiveComponent* Thrown = Effector.GetThingLetGoWithin(LetGoFrames))
+	{
+		NotTheHands.AddIgnoredComponent(Thrown);
+	}
 	FCollisionQueryParams TheWorld = NotTheHands;
 	if (Ragdoll)
 	{
