@@ -25,7 +25,10 @@ the task of Windows's scheduler the owner chose): `Tools\gate.ps1` checks HEAD w
 tests, the smoke tier and the documents, and each night the check set; its verdicts are in `Saved\Gate`, and every session reads
 `Tools\gate.ps1 -Status` first; the suite's baseline of a named revision is committed small, `Baselines\aq1.json`
 (`Tools\baseline.ps1 -Save <name> -Commit`), and `-Compare` reads it with no folder of it on the disk. Its acceptance's week of
-verdicts runs from 9 December. Next: AQ-29. The order of work stays
+verdicts runs from 9 December. **AQ-29 is built** (9 December): `Tools\baseline.ps1 -Compare` names the outcomes that changed beyond
+their tolerances first (`Tools\outcome_tolerances.json`), then the hashes, with `-With` and `-Moves`; the 1.5 ms limit of the
+physics step is the bench's; on the last ten changes that moved hashes, 448 moved scenarios came to 15 outcomes, two of them not in
+their reports ([`docs/testing.md`, "AQ-29"](testing.md#aq-29-outcomes-before-hashes-9-december-2026)). Next: AQ-2. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 

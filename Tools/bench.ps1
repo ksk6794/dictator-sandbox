@@ -34,8 +34,10 @@
 # start (another session's run, the owner's editor) or less than -MinFreeGB (18 GB) of memory is free, and stops if one appears.
 # A lower -MinFreeGB, down to 17, is for -Hashes, which measures no times: eight engine processes and the tests take 16.2 GB.
 # Progress goes to Saved\Bench\<label>\times\progress.log (with -Hashes, Saved\Bench\<label>\progress.log). Writes Saved\Bench\<label>.json (times) or Saved\Bench\<label>\hashes.json.
+# Its suite run is held to -MaxPhysicsStepMeanMs (1.5 ms) on the longest mean physics step, the whole set's limit since AQ-29
+# (the suite prints it as a figure): a line after the verdict.
 # Exit code: 0 measured (every tool gave its result, whatever its verdict), 1 with -Hashes -Against: a hash, a verdict or a
-# run differs, 2 refused, stopped, or a tool gave no result.
+# run differs, or the physics step over its limit; 2 refused, stopped, or a tool gave no result.
 param(
     [Parameter(Mandatory = $true)][string]$Label,
     [int]$Passes = 3,
@@ -48,7 +50,10 @@ param(
     [switch]$Force,
     # The memory that has to be free at the start, GB (the owner's word of 9 December 2026: lower for -Hashes on a machine with
     # its applications open).
-    [double]$MinFreeGB = 18.0
+    [double]$MinFreeGB = 18.0,
+    # The whole suite's limit on the physics step's mean, judged on the bench's own suite run, alone on the machine (AQ-29: the
+    # suite prints it as a figure and judges it no more).
+    [double]$MaxPhysicsStepMeanMs = 1.5
 )
 . "$PSScriptRoot\common.ps1"
 
@@ -136,6 +141,18 @@ function Invoke-BenchTool {
     $verdictLine = Get-VerdictLine $lines $Verdict
     Add-BenchNote ('{0} {1}: {2:N1} s, exit {3}: {4}' -f $Script, ($Arguments -join ' '), $seconds, $code, $verdictLine)
     return [ordered]@{ script = $Script; arguments = ($Arguments -join ' '); seconds = $seconds; exit_code = $code; first_line = $first; verdict_line = $verdictLine; printed = $printed }
+}
+
+function Test-PhysicsStep([string]$SuiteFolder) {
+    # The longest mean physics step of the bench's suite run against -MaxPhysicsStepMeanMs: a line to print and whether it holds
+    # (no suite run, or none timed, holds nothing and is said so).
+    $suiteResult = Read-JsonFile (Join-Path $SuiteFolder 'suite.json')
+    $timed = @()
+    if ($suiteResult) { $timed = @($suiteResult.results | Where-Object { $null -ne $_.physics_step_mean_ms } | Sort-Object { [double]$_.physics_step_mean_ms } -Descending) }
+    if ($timed.Count -eq 0) { return @{ pass = $false; line = "  [FAIL] longest mean physics step: no suite run timed it in $SuiteFolder" } }
+    $worst = [double]$timed[0].physics_step_mean_ms
+    $mark = if ($worst -le $MaxPhysicsStepMeanMs) { 'ok  ' } else { 'FAIL' }
+    return @{ pass = ($worst -le $MaxPhysicsStepMeanMs); line = ("  [{0}] longest mean physics step: {1:N4} ms in {2} (limit {3} ms, {4} scenario(s), the suite's {5} processes alone on the machine)" -f $mark, $worst, $timed[0].scenario, $MaxPhysicsStepMeanMs, $timed.Count, $suiteResult.parallel) }
 }
 
 function Get-VerdictLine($Lines, [string]$Pattern) {
@@ -347,6 +364,11 @@ if ($Hashes) {
         Write-Output ("BENCH HASHES {0}: {1}; {2} tool(s) ran, {3} run(s) kept in {4} s; {5}" -f $Label, $word, $tools.Count, $runCount, $seconds, (Join-Path $work 'hashes.json'))
     }
     if ($broken) { Write-Output "  stopped at $broken" }
+    if (@($tools | Where-Object { $_.name -eq 'suite' }).Count -gt 0) {
+        $step = Test-PhysicsStep (Join-Path $RepoRoot "Saved\Suites\$tag")
+        Write-Output $step.line
+        if (-not $step.pass -and $exitCode -eq 0) { $exitCode = 1 }
+    }
     foreach ($tool in $tools) {
         $runsOf = 0
         foreach ($set in $tool.run_sets) { $runsOf += $set.runs.Count }
@@ -460,6 +482,12 @@ if ($stopped) { $word = 'STOPPED' } elseif ($noResult.Count -gt 0) { $word = 'ER
 Write-Output ("BENCH {0}: {1}, {2} measurement(s), {3} pass(es) in {4} s; {5}" -f $word, $Label, $rowList.Count, $Passes, $seconds, (Join-Path $benchRoot "$Label.json"))
 if ($stopped) { Write-Output "  stopped at $stopped" }
 if ($noResult.Count -gt 0) { Write-Output "  a tool gave no result in: $(@($noResult | Select-Object -Unique) -join ', ')" }
+$stepFailed = $false
+if ($rowsOut.Contains('suite')) {
+    $step = Test-PhysicsStep (Join-Path $RepoRoot "Saved\Suites\$suiteLabel")
+    Write-Output $step.line
+    $stepFailed = -not $step.pass
+}
 $header = '  {0,-24} {1,9}  {2,-26}' -f 'measurement', 'median s', 'passes s'
 if ($againstData) { $header += (' {0,12} {1,8}' -f "$Against s", 'change') }
 Write-Output $header
@@ -489,5 +517,6 @@ if ($fullRun) {
     if ($againstData -and $againstData.bootstrap) { $line += (' (was {0:N1} s)' -f [double]$againstData.bootstrap.seconds) }
     Write-Output $line
 }
-if ($ok) { exit 0 }
-exit 2
+if (-not $ok) { exit 2 }
+if ($stepFailed) { exit 1 }
+exit 0

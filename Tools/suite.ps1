@@ -6,7 +6,8 @@
 #   ... -Parallel 8            scenario processes at a time. 1 runs them one after another, which is the way
 #                              to get physics step times that nothing else disturbed
 #   ... -SaveBaseline <name>   afterwards keep the results as Saved\Baselines\<name> (Tools\baseline.ps1 -Save)
-#   ... -Baseline <name>       afterwards say which scenarios differ from that baseline (Tools\baseline.ps1 -Compare)
+#   ... -Baseline <name>       afterwards say which scenarios differ from that baseline (Tools\baseline.ps1 -Compare: the outcomes
+#                              beyond their tolerances first, then the hashes; -Moves "a*,b" the scenarios the change is to move)
 #   ... -Long                  also the scenarios that simulate more than a minute (stand_npc_10min: drift over ten
 #                              minutes of standing). Left out by default: one of them took 60 of the suite's 80 s.
 #                              Run them at the end of a part and at a milestone's gate
@@ -18,14 +19,15 @@
 #                              benchmark's suite, Tools\bench.ps1); -SaveBaseline and -Baseline are refused with it
 # Besides each scenario's own expectations it holds the whole set to the limits that are stated for "any
 # scenario": no simulated body's joints stretch by more than -MaxJointStretchCm, no commanded body's muscle command jumps by more
-# than -MaxCommandJumpNm in a frame (C25, decision 443), and no scenario's physics
-# step takes more than -MaxPhysicsStepMeanMs on average. The worst scenario of each is printed. So is, as a figure and not a
-# limit ("[fig ]"), the worst of the game thread's parts that every run writes (game_ms: the body's tick, its longest frame, the
-# face, the hands, the run's own measurements; AQ-1 of docs/architecture-audit.md), into suite.json's "figures" as well.
+# than -MaxCommandJumpNm in a frame (C25, decision 443). The worst scenario of each is printed. So is, as a figure and not a
+# limit ("[fig ]"), the longest mean physics step and the worst of the game thread's parts that every run writes (game_ms: the
+# body's tick, its longest frame, the face, the hands, the run's own measurements; AQ-1 of docs/architecture-audit.md), into
+# suite.json's "figures" as well. The whole set's limit of 1.5 ms on the physics step's mean is Tools\bench.ps1's, which runs alone
+# (AQ-29): eight processes side by side read longer than one.
 #
 # The physics step is timed by the clock, and runs that share the processor read longer than they are. So a
-# scenario that is over a step limit after the parallel pass (its own max_physics_step_mean_ms or the limit
-# for the set) is run once more by itself, and that run is the one that counts. Sharing the processor never
+# scenario that is over its own step limit after the parallel pass (its file's max_physics_step_mean_ms)
+# is run once more by itself, and that run is the one that counts. Sharing the processor never
 # makes a step read shorter, so nothing over the limit can slip through.
 # A scenario whose file names a "known_failure" (the reason, and until when) fails on purpose: it is run and printed
 # as SCENARIO KNOWN FAILURE and does not fail the suite, as long as the checks it fails are among those its file names in
@@ -37,13 +39,14 @@ param(
     [string]$Tier,
     [int]$Parallel = 8,
     [double]$MaxJointStretchCm = 2.0,
-    [double]$MaxPhysicsStepMeanMs = 1.5,
     # C25 (T15, decision 443): no command of the muscles jumps by more than this in a frame, in any scenario whose body is commanded.
     [double]$MaxCommandJumpNm = 439,
     [string]$SaveBaseline,
     # With -SaveBaseline: write over a baseline of that name (refused before the runs without it; decision 251).
     [switch]$Force,
     [string]$Baseline,
+    # With -Baseline: the scenarios the change is to move (Tools\baseline.ps1 -Moves): what moves outside them is marked.
+    [string]$Moves,
     [switch]$Long,
     [string]$Tune,
     [string]$Label = 'tuned'
@@ -151,8 +154,7 @@ foreach ($job in $jobs) {
     $result = Read-SuiteResult $job
     # Over a step limit while sharing the processor, and nothing else wrong: measured again, alone.
     $overOwnLimit = ($result.failed_checks.Count -gt 0) -and (@($result.failed_checks | Where-Object { $_ -ne 'max_physics_step_mean_ms' }).Count -eq 0)
-    $overSetLimit = ($null -ne $result.physics_step_mean_ms) -and ($result.physics_step_mean_ms -gt $MaxPhysicsStepMeanMs)
-    if ($Parallel -gt 1 -and ($overOwnLimit -or $overSetLimit)) {
+    if ($Parallel -gt 1 -and $overOwnLimit) {
         $shared = $result.physics_step_mean_ms
         Invoke-ScenarioBatch -Jobs @($job) -Parallel 1 -Alone
         $result = Read-SuiteResult $job
@@ -173,7 +175,6 @@ $seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 $limits = @()
 foreach ($limit in @(
         @{ name = 'max_joint_stretch_cm'; field = 'max_joint_stretch_cm'; owed = 'simulated'; limit = $MaxJointStretchCm; unit = 'cm'; what = 'largest joint stretch of a simulated body' },
-        @{ name = 'max_physics_step_mean_ms'; field = 'physics_step_mean_ms'; owed = 'ran'; limit = $MaxPhysicsStepMeanMs; unit = 'ms'; what = 'longest mean physics step' },
         @{ name = 'max_command_jump_nm'; field = 'command_jump_max_nm'; owed = 'commanded'; limit = $MaxCommandJumpNm; unit = 'N*m'; what = 'largest jump of a command (C25)' })) {
     $measured = @($results | Where-Object { $null -ne $_[$limit.field] } | Sort-Object { $_[$limit.field] } -Descending)
     # A run that owes the figure and has none (a field the runner no longer writes) breaks the limit: not measured is not within
@@ -190,9 +191,11 @@ foreach ($limit in @(
     }
 }
 
-# AQ-1: the game thread's worst scenario of each part, as figures and not limits (timed by the clock, as the physics step is).
+# AQ-1: the game thread's worst scenario of each part, as figures and not limits, and the physics step's (AQ-29: its limit is the
+# bench's); each timed by the clock.
 $figures = @()
 foreach ($figure in @(
+        @{ field = 'physics_step_mean_ms'; what = 'longest mean physics step' },
         @{ field = 'body_tick_ms_mean'; what = "longest mean of the body's tick" },
         @{ field = 'body_tick_ms_max'; what = "longest frame of the body's tick" },
         @{ field = 'face_ms_mean'; what = "longest mean of the face's tick" },
@@ -235,7 +238,6 @@ foreach ($limit in $limits) {
     $mark = 'ok  '
     if (-not $limit.pass) { $mark = 'FAIL' }
     $note = ''
-    if ($limit.name -eq 'max_physics_step_mean_ms' -and $Parallel -gt 1) { $note = '; timed while sharing the processor, -Parallel 1 for undisturbed figures' }
     Write-Output ("  [{0}] {1}: {2} {3} in {4} (limit {5} {3}, {6} scenario(s) measured{7})" -f $mark, $limit.what, $limit.worst, $limit.unit, $limit.worst_scenario, $limit.limit, $limit.measured_in, $note)
     if ($limit.over.Count -gt 0) { Write-Output "         over the limit: $($limit.over -join ', ')" }
     if ($limit.not_measured.Count -gt 0) { Write-Output "         not measured in: $($limit.not_measured -join ', ')" }
@@ -251,7 +253,9 @@ if ($SaveBaseline) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File $baselineScript -Save $SaveBaseline @(if ($Force) { '-Force' }) | ForEach-Object { Write-Output $_ }
 }
 if ($Baseline) {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $baselineScript -Compare $Baseline | ForEach-Object { Write-Output $_ }
+    $moveArguments = @()
+    if ($Moves) { $moveArguments = @('-Moves', $Moves) }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $baselineScript -Compare $Baseline @moveArguments | ForEach-Object { Write-Output $_ }
 }
 if ($ok) { exit 0 }
 exit 1

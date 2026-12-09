@@ -20512,3 +20512,54 @@ changed in a copy, it named that scenario and `pelvis drift cm: 5.5 -> 0.88`.
 
 Open: the acceptance's week of commits each with its verdict, from 9 December; and a baseline rebuilt from git alone on another
 revision than HEAD (a checkout, a build and the suite), which needs a quiet hour of the machine.
+
+## AQ-29: outcomes before hashes (9 December 2026)
+
+The third part of stage A (decision 542), in place of SP-12 of `docs/fast-checks.md`. `Tools\baseline.ps1 -Compare` prints first every
+scenario whose outcome changed beyond its tolerance, then the hashes as before. The outcomes are in `Get-Outcomes`, the tolerances in
+`Tools\outcome_tolerances.json`:
+
+| Outcome | From | Called changed when |
+| --- | --- | --- |
+| verdict | `pass` | it differs |
+| fell | `metrics.fell` | it differs |
+| end state | `control.end_state` | it differs |
+| steps | `control.step_count` (a foot that left the floor and stood again elsewhere, the body upright) | more than 1 apart, or none against some |
+| fall direction deg | `control.fall.direction_deg`, when it fell | more than 45 degrees apart, or a fall against none |
+| get-up s | from the first `get_up` of `control.states` to the `standing` after it (-1 when it never stood) | more than 0.5 s apart, or a get-up against none |
+| energy gain J | `energy.max_gain_j` | more than 5 J and a quarter of the larger apart |
+| pelvis end drift cm | `metrics.final_pelvis_drift_cm` | more than 10 cm and a fifth of the larger apart |
+
+New with it: `-With <name>` holds two kept baselines against each other with no run; `-Moves "a*,b"` (also `suite.ps1 -Baseline <name>
+-Moves`) names the scenarios a change is to move, and an outcome or hashes moved outside them is marked `NOT EXPECTED`; `-FailOnOutcome`
+exits 1 on such an outcome; a small baseline (`-Commit`) keeps each scenario's outcomes, `Baselines\aq1.json` 322 KB with them. The whole
+set's limit of 1.5 ms on the physics step's mean left the suite's verdict: the suite prints it as a figure (`[fig ] longest mean physics
+step: 0.94 ms in step_clip_back_right_right`, eight processes side by side), and `Tools\bench.ps1` judges it on its own suite run,
+alone on the machine (`-MaxPhysicsStepMeanMs`, a line after its verdict, exit 1 when over). A scenario's own `max_physics_step_mean_ms`
+stays the suite's, and is still timed again alone when over.
+
+**The acceptance: the last ten changes that moved hashes**, each pair of baselines kept on the disk held against each other
+(`-Compare <before> -With <after>`), against what the part's own report above says it moved:
+
+| Change | Hashes moved | Outcomes named | The report |
+| --- | --- | --- | --- |
+| 524 (`rev522` to `rev524`) | 1 | `getup_laid_beside_table_back`: get-up 7.67 to 6.07 s, the pelvis's end 67.6 to 85.3 cm | "standing at 8.1 s instead of 9.7": the get-up named; the drift is its other way up, away from the table, and not written |
+| 525 (`rev524` to `rev525m`) | 8 | `getup_laid_beside_crate`: verdict, end state, steps 0 to 1, get-up from never to 6.29 s | "`rev524` held `getup_laid_beside_crate` as it ran with decision 524 at 0"; the six looks and the walk into the crate "with the same outcome" are among the 7 named by their hashes alone |
+| 526, 527 | 0 | none | new scenarios only |
+| 530 (`rev527` to `rev530b`) | 1 | none | `prop_throw_heavy_fast_chest` looks at the box: no outcome |
+| 532 (`rev530b` to `rev532b`) | 2 | both: steps 0 to 2, the pelvis's end 4.6 to 22.0 and 0.6 to 22.3 cm | the foot pulled out from under the box: a step, and the body beside it |
+| 533 | 0 | none | a new scenario only |
+| 535 (`rev533b` to `rev535`) | 1 | none | "a flinch and a look at 10 and at 20" |
+| 536 (`rev535` to `rev536b`) | 48 | 9: three new falls (`prop_stick_two_hands_chest`, `prop_throw_bat_face_fast`, `prop_throw_bat_fast_high`), the energy of two falls with the stick, a get-up 0.74 s sooner, four drifts of 11 to 19 cm | "49 moved, every one a thing held, thrown or let fall by a hand ... the four that now fall": three begin to fall in it; the fourth, `prop_stick_two_hands_fells`, fell before it as well (its joints' limit exceeded by 3.1 degrees for 0.7), so the report's "now" was one too many |
+| 540 (`rev536b` to `rev540`) | 7 | `palm_cover_trunk_lying` and `palm_fist_lying_belly`: energy gained 52.7 to 72.6 and 56.9 to 77.5 J | seven moved, "each passing"; the energy is not in it |
+
+448 scenarios moved their hashes over the ten, and 15 outcomes are named, against the 448 that each had to be explained by a person.
+Of the 15, two are not in their reports: the get-up's longer travel in 524, which follows from what was written, and the lying bodies'
+20 J more of energy gained in 540, which the report did not see. That is a finding and not a tolerance too tight: a body that lies and
+is laid a palm on gains 20 J more than before the knockout's change; it is left for the owner's word with the next change to the fall
+(`palm_cover_trunk_lying`, `palm_fist_lying_belly`). The fall's direction named nothing in the ten; the knockdowns from ahead of 540
+fall the way they fell, 260 degrees in `strike_punch_head` before and after, as the report's "the head goes back" is the head's.
+
+Checks: `-Compare aq1_before` 0 outcomes, 444 the same; the whole suite with `-Baseline aq1` 444 of 444, 0 outcomes, 444 the same;
+`bench.ps1 -Hashes -Label aq29 -Against aq28`: SAME, 2219 of 2219, 25 of 25 verdicts, and its new line `[ok  ] longest mean physics step:
+0.9568 ms in command_give_hand_rising (limit 1.5 ms, 444 scenario(s), the suite's 8 processes alone on the machine)`.

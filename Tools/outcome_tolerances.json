@@ -1,0 +1,13 @@
+{
+    "about": "What Tools\\baseline.ps1 -Compare calls a change of a scenario's outcome (AQ-29 of docs/architecture-audit.md), first and before the hashes. same: any change. count: more than tolerance apart, or none against some. angle: degrees apart the short way round by more than tolerance. number: more than the larger of abs and rel times the larger of the two apart, or a value against none (a get-up that ended standing against one that did not). Each key is one of baseline.ps1's Get-Outcomes.",
+    "outcomes": [
+        { "name": "verdict", "key": "pass", "kind": "same" },
+        { "name": "fell", "key": "fell", "kind": "same" },
+        { "name": "end state", "key": "end_state", "kind": "same" },
+        { "name": "steps", "key": "steps", "kind": "count", "tolerance": 1 },
+        { "name": "fall direction deg", "key": "fall_direction_deg", "kind": "angle", "tolerance": 45 },
+        { "name": "get-up s", "key": "getup_s", "kind": "number", "abs": 0.5, "rel": 0 },
+        { "name": "energy gain J", "key": "energy_gain_j", "kind": "number", "abs": 5, "rel": 0.25 },
+        { "name": "pelvis end drift cm", "key": "pelvis_end_drift_cm", "kind": "number", "abs": 10, "rel": 0.2 }
+    ]
+}
