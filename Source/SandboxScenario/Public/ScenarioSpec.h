@@ -30,10 +30,30 @@ namespace ScenarioViewer
  *   "viewer"            the player's head as the body is told of it (R10): a path as an effector's, or one key for a place;
  *                       "at_bone" as an effector's. Before its first event it waits at that event's first key
  */
+/** What an event does (AQ-5): read from its "type" once by the parser; the runner has one handler a kind. */
+enum class EScenarioEventKind : uint8
+{
+	None,
+	Impulse,
+	PropMove,
+	Pin,
+	Tone,
+	Step,
+	/** A foot's or a hand's end placed ("foot_target", "hand_target"). */
+	LimbTarget,
+	ClipPose,
+	Console,
+	EditTuningFile,
+	Effector,
+	Viewer,
+};
+
 struct FScenarioEvent
 {
 	double TimeS = 0.0;
+	/** The file's "type" ("hand_target" is read as "foot_target"), and the kind it names. */
 	FString Type;
+	EScenarioEventKind Kind = EScenarioEventKind::None;
 	FName Body;
 	/** Impulse magnitude in newton-seconds. */
 	double ImpulseNs = 0.0;

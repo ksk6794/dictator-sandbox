@@ -127,6 +127,22 @@ namespace
 			return false;
 		}
 
+		// The kind the type names, read once (AQ-5); a type of none is refused at the end.
+		{
+			static const TPair<const TCHAR*, EScenarioEventKind> Kinds[] = {
+				{ TEXT("impulse"), EScenarioEventKind::Impulse }, { TEXT("prop_move"), EScenarioEventKind::PropMove },
+				{ TEXT("pin"), EScenarioEventKind::Pin }, { TEXT("tone"), EScenarioEventKind::Tone }, { TEXT("step"), EScenarioEventKind::Step },
+				{ TEXT("hand_target"), EScenarioEventKind::LimbTarget }, { TEXT("foot_target"), EScenarioEventKind::LimbTarget },
+				{ TEXT("clip_pose"), EScenarioEventKind::ClipPose }, { TEXT("console"), EScenarioEventKind::Console },
+				{ TEXT("edit_tuning_file"), EScenarioEventKind::EditTuningFile }, { TEXT("effector"), EScenarioEventKind::Effector },
+				{ TEXT("viewer"), EScenarioEventKind::Viewer } };
+			OutEvent.Kind = EScenarioEventKind::None;
+			for (const TPair<const TCHAR*, EScenarioEventKind>& Each : Kinds)
+			{
+				OutEvent.Kind = OutEvent.Type == Each.Key ? Each.Value : OutEvent.Kind;
+			}
+		}
+
 		if (OutEvent.Type == TEXT("impulse"))
 		{
 			FString Body;

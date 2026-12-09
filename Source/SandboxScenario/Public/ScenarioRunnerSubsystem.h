@@ -115,6 +115,19 @@ private:
 	bool SpawnEffectors(UWorld& World, FString& OutError);
 	void SampleFrame(float DeltaTime);
 	void ApplyDueEvents(double SimTimeS);
+	/** One event of the scenario (AQ-5): a handler a kind; true when it was applied. */
+	bool ApplyEvent(const FScenarioEvent& Event, USkeletalMeshComponent* Mesh);
+	bool ApplyConsoleEvent(const FScenarioEvent& Event);
+	bool ApplyPropMoveEvent(const FScenarioEvent& Event);
+	bool ApplyViewerEvent(const FScenarioEvent& Event);
+	bool ApplyEffectorEvent(const FScenarioEvent& Event);
+	bool ApplyTuningFileEvent(const FScenarioEvent& Event);
+	bool ApplyToneEvent(const FScenarioEvent& Event);
+	bool ApplyClipPoseEvent(const FScenarioEvent& Event);
+	bool ApplyPinEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh);
+	bool ApplyLimbTargetEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh);
+	bool ApplyStepEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh);
+	bool ApplyBlowEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh);
 	void ApplyImpulse(FName Bone, const FVector& ImpulseNs);
 	void ContinuePushes();
 	bool CopyTuningFiles(FString& OutError);

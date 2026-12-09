@@ -474,12 +474,12 @@ bool UScenarioRunnerSubsystem::SpawnEffectors(UWorld& World, FString& OutError)
 	const TSharedRef<FSandboxScriptedTargetSource> Source = MakeShared<FSandboxScriptedTargetSource>();
 	for (const FScenarioEvent& Event : Spec.Events)
 	{
-		if (Event.Type == TEXT("effector") && !Source->AddPath(Event.Effector, Event.TimeS, Event.Path, OutError))
+		if (Event.Kind == EScenarioEventKind::Effector && !Source->AddPath(Event.Effector, Event.TimeS, Event.Path, OutError))
 		{
 			return false;
 		}
 		// R10, step 1: the viewer's path goes into a scripted source of its own; it has no effector and nothing collides with it.
-		if (Event.Type == TEXT("viewer"))
+		if (Event.Kind == EScenarioEventKind::Viewer)
 		{
 			if (!ViewerSource)
 			{
@@ -1626,246 +1626,290 @@ void UScenarioRunnerSubsystem::ApplyDueEvents(double SimTimeS)
 	while (NextEventIndex < Spec.Events.Num() && Spec.Events[NextEventIndex].TimeS <= SimTimeS + DtToleranceS)
 	{
 		const FScenarioEvent& Event = Spec.Events[NextEventIndex++];
-		if (Event.Type == TEXT("console"))
-		{
-			// The path a command typed into the console of a running session takes.
-			if (GEngine && GEngine->Exec(&GetWorldRef(), *Event.Command))
-			{
-				++EventsApplied;
-				bInputPending = true;
-			}
-			else
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: console command '%s' was not recognised"), Event.TimeS, *Event.Command);
-			}
-			continue;
-		}
-		if (Event.Type == TEXT("prop_move"))
-		{
-			const int32 PropIndex = Spec.Props.IndexOfByPredicate([&Event](const FScenarioProp& Each) { return Each.Name == Event.Prop; });
-			if (PropIndex == INDEX_NONE)
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: no prop is named '%s'"), Event.TimeS, *Event.Prop.ToString());
-				continue;
-			}
-			PropMoves.Add(FPropMove{ PropIndex, Event.VelocityMps * 100.0, Event.TimeS, Event.TimeS + Event.DurationS, Event.RampS });
-			++EventsApplied;
-			bInputPending = true;
-			continue;
-		}
-		if (Event.Type == TEXT("viewer"))
-		{
-			// R10, step 1: as an effector's trajectory, in the viewer's own source; one written from a part of the body is put there now.
-			if (!Event.AtBone.IsNone())
-			{
-				const USkeletalMeshComponent* BodyMesh = Ragdoll ? Ragdoll->GetBodyMesh() : nullptr;
-				const FBodyInstance* Part = BodyMesh ? BodyMesh->GetBodyInstance(Event.AtBone) : nullptr;
-				if (!Part || !Part->IsValidBodyInstance() || !ViewerSource.IsValid() || !ViewerSource->ShiftPath(ScenarioViewer::Name, Event.TimeS, Part->GetCOMPosition()))
-				{
-					UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: the viewer's path could not be put at '%s'"), Event.TimeS, *Event.AtBone.ToString());
-					continue;
-				}
-			}
-			++EventsApplied;
-			continue;
-		}
-		if (Event.Type == TEXT("effector"))
-		{
-			// Nothing to do at this moment: the trajectory is in the hands' target source, which follows
-			// the run's time. The event counts as applied when its hand exists. A trajectory written from a
-			// part of the body is put where that part is now.
-			bool bPlaced = true;
-			if (!Event.AtBone.IsNone())
-			{
-				const USkeletalMeshComponent* BodyMesh = Ragdoll ? Ragdoll->GetBodyMesh() : nullptr;
-				const FBodyInstance* Part = BodyMesh ? BodyMesh->GetBodyInstance(Event.AtBone) : nullptr;
-				bPlaced = Part && Part->IsValidBodyInstance() && EffectorSource.IsValid() && EffectorSource->ShiftPath(Event.Effector, Event.TimeS, Part->GetCOMPosition());
-				if (!bPlaced)
-				{
-					UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: the hand's trajectory could not be put at '%s': %s"), Event.TimeS, *Event.AtBone.ToString(),
-						Part && Part->IsValidBodyInstance() ? TEXT("it has no key after its first") : TEXT("the character has no such body"));
-				}
-				else if (Event.FollowBoneS > 0.0)
-				{
-					BoneFollows.Add(FBoneFollow{ Event.Effector, Event.TimeS, Event.AtBone, Event.TimeS + Event.FollowBoneS, Part->GetCOMPosition() });
-				}
-			}
-			if (!Event.AtProp.IsNone())
-			{
-				// A thing taken again where it came to lie (item 6 of the owner's list of 8 December 2026).
-				const int32 PropIndex = Spec.Props.IndexOfByPredicate([&Event](const FScenarioProp& Each) { return Each.Name == Event.AtProp; });
-				const AActor* PropActor = Props.IsValidIndex(PropIndex) ? Props[PropIndex].Get() : nullptr;
-				const UPrimitiveComponent* PropRoot = PropActor ? Cast<UPrimitiveComponent>(PropActor->GetRootComponent()) : nullptr;
-				const FBodyInstance* PropBody = PropRoot ? PropRoot->GetBodyInstance() : nullptr;
-				bPlaced = PropBody && PropBody->IsValidBodyInstance() && EffectorSource.IsValid();
-				if (bPlaced && Event.bTurnWithProp)
-				{
-					// The heading of its x, level, now and as it was put; a thing whose x stands near upright has none and is not turned.
-					const FVector Now = PropBody->GetUnrealWorldTransform().GetRotation().GetAxisX();
-					const FVector Put = Spec.Props[PropIndex].Rotation.Quaternion().GetAxisX();
-					const double Yaw = FVector2D(Now.X, Now.Y).Size() > 0.3 && FVector2D(Put.X, Put.Y).Size() > 0.3 ? FMath::Atan2(Now.Y, Now.X) - FMath::Atan2(Put.Y, Put.X) : 0.0;
-					bPlaced = EffectorSource->TurnPath(Event.Effector, Event.TimeS, FQuat(FVector::UpVector, Yaw));
-				}
-				// From its own origin, the point a scenario puts it by (location_cm), which a turn about the vertical leaves where it is.
-				bPlaced = bPlaced && EffectorSource->ShiftPath(Event.Effector, Event.TimeS, PropRoot->GetComponentLocation());
-				if (!bPlaced)
-				{
-					UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: the hand's trajectory could not be put at the prop '%s'"), Event.TimeS, *Event.AtProp.ToString());
-				}
-			}
-			if (!bPlaced)
-			{
-				continue;
-			}
-			if (EffectorRig && EffectorRig->FindEffector(Event.Effector))
-			{
-				++EventsApplied;
-			}
-			else
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f names effector '%s', which does not exist"), Event.TimeS, *Event.Effector.ToString());
-			}
-			continue;
-		}
-		if (Event.Type == TEXT("edit_tuning_file"))
-		{
-			FString Error;
-			if (EditTuningFiles(Event, Error))
-			{
-				++EventsApplied;
-			}
-			else
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not edit the tuning files: %s"), Event.TimeS, *Error);
-			}
-			continue;
-		}
-		if (Event.Type == TEXT("tone"))
-		{
-			USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
-			if (!Controller)
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f asks for a tone, and the body is not under active control"), Event.TimeS);
-				continue;
-			}
-			const ESandboxTone Level = Event.ToneLevel == TEXT("limp") ? ESandboxTone::Limp : Event.ToneLevel == TEXT("relaxed") ? ESandboxTone::Relaxed
-				: Event.ToneLevel == TEXT("braced") ? ESandboxTone::Braced : ESandboxTone::Ready;
-			Controller->RequestTone(Level, Event.DurationS);
-			++EventsApplied;
-			bInputPending = true;
-			continue;
-		}
-		if (Event.Type == TEXT("clip_pose"))
-		{
-			USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
-			FString Error;
-			if (!Controller)
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f asks for a clip's pose, and the body is not under active control"), Event.TimeS);
-			}
-			else if (Event.bRelease)
-			{
-				Controller->ReleaseClipPose();
-				++EventsApplied;
-				bInputPending = true;
-			}
-			else if (Controller->SetClipPose(Event.Clip, Event.ClipTimeS, Event.ClipRate, Error, Event.ClipLead))
-			{
-				if (!Event.ThenClip.IsEmpty() || Event.bReleaseAtEnd)
-				{
-					Controller->ChainClipPose(Event.ThenClip, Event.ThenLeaveS, Event.ThenFromS, Event.bReleaseAtEnd);
-				}
-				++EventsApplied;
-				bInputPending = true;
-			}
-			else
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not ask for the pose of clip '%s': %s"), Event.TimeS, *Event.Clip, *Error);
-			}
-			continue;
-		}
+		EventsApplied += ApplyEvent(Event, Mesh) ? 1 : 0;
+	}
+}
 
-		FBodyInstance* Body = Mesh ? Mesh->GetBodyInstance(Event.Body) : nullptr;
-		if (!Body || !Body->IsValidBodyInstance())
+bool UScenarioRunnerSubsystem::ApplyEvent(const FScenarioEvent& Event, USkeletalMeshComponent* Mesh)
+{
+	switch (Event.Kind)
+	{
+	case EScenarioEventKind::Console: return ApplyConsoleEvent(Event);
+	case EScenarioEventKind::PropMove: return ApplyPropMoveEvent(Event);
+	case EScenarioEventKind::Viewer: return ApplyViewerEvent(Event);
+	case EScenarioEventKind::Effector: return ApplyEffectorEvent(Event);
+	case EScenarioEventKind::EditTuningFile: return ApplyTuningFileEvent(Event);
+	case EScenarioEventKind::Tone: return ApplyToneEvent(Event);
+	case EScenarioEventKind::ClipPose: return ApplyClipPoseEvent(Event);
+	default: break;
+	}
+	// The rest act on a body of the character.
+	FBodyInstance* Body = Mesh ? Mesh->GetBodyInstance(Event.Body) : nullptr;
+	if (!Body || !Body->IsValidBodyInstance())
+	{
+		UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f targets unknown body '%s'"), Event.TimeS, *Event.Body.ToString());
+		return false;
+	}
+	switch (Event.Kind)
+	{
+	case EScenarioEventKind::Pin: return ApplyPinEvent(Event, Body, Mesh);
+	case EScenarioEventKind::LimbTarget: return ApplyLimbTargetEvent(Event, Body, Mesh);
+	case EScenarioEventKind::Step: return ApplyStepEvent(Event, Body, Mesh);
+	default: return ApplyBlowEvent(Event, Body, Mesh);
+	}
+}
+
+bool UScenarioRunnerSubsystem::ApplyConsoleEvent(const FScenarioEvent& Event)
+{
+	bool bApplied = false;
+		// The path a command typed into the console of a running session takes.
+		if (GEngine && GEngine->Exec(&GetWorldRef(), *Event.Command))
 		{
-			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f targets unknown body '%s'"), Event.TimeS, *Event.Body.ToString());
-			continue;
-		}
-		if (Event.Type == TEXT("pin"))
-		{
-			// A ball joint between the body and the world at the body's current position. Making the body
-			// kinematic would not pin it: kinematic bones of a ragdoll follow the component, which itself
-			// follows the simulated root.
-			const FTransform BodyTransform = Body->GetUnrealWorldTransform();
-			FPin& Pin = Pins.AddDefaulted_GetRef();
-			Pin.Body = Event.Body;
-			Pin.WorldLocation = BodyTransform.GetLocation();
-			Pin.Constraint = MakeUnique<FConstraintInstance>();
-			Pin.Constraint->SetLinearLimits(LCM_Locked, LCM_Locked, LCM_Locked, 0.0f);
-			const EAngularConstraintMotion Turning = Event.bLockRotation ? ACM_Locked : ACM_Free;
-			Pin.Constraint->SetAngularSwing1Motion(Turning);
-			Pin.Constraint->SetAngularSwing2Motion(Turning);
-			Pin.Constraint->SetAngularTwistMotion(Turning);
-			Pin.Constraint->SetRefFrame(EConstraintFrame::Frame1, FTransform::Identity);
-			Pin.Constraint->SetRefFrame(EConstraintFrame::Frame2, BodyTransform);
-			Pin.Constraint->InitConstraint(Body, nullptr, 1.0f, Ragdoll);
-			Pin.bFollowClip = Event.bFollowClip;
-			Pin.RaiseCm = Event.RaiseCm;
-			Pin.Start = BodyTransform;
-			Pin.Space = Mesh->GetComponentTransform();
-			bInputPending = true;
-		}
-		else if (Event.Type == TEXT("foot_target"))
-		{
-			USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
-			const FVector Target = Body->GetUnrealWorldTransform().GetLocation() + Event.OffsetCm;
-			FString Error;
-			if (!Controller || !Controller->SetFootTarget(Event.Body, Target, Event.Weight, Error))
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not place '%s': %s"), Event.TimeS, *Event.Body.ToString(),
-					Controller ? *Error : TEXT("the body is not under active control"));
-				continue;
-			}
-			FootTargets.RemoveAll([&Event](const FFootTarget& Placed) { return Placed.Body == Event.Body; });
-			if (Event.Weight > 0.0)
-			{
-				FootTargets.Add(FFootTarget{ Event.Body, Target, Event.OffsetCm, Event.Weight });
-			}
-			bInputPending = true;
-		}
-		else if (Event.Type == TEXT("step"))
-		{
-			// A step asked for from outside, by the same machinery as a recovery step: the test of the swing alone.
-			USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
-			const FVector Target = Body->GetUnrealWorldTransform().GetLocation() + FVector(Event.OffsetCm.X, Event.OffsetCm.Y, 0.0);
-			FString Error;
-			if (!Controller || !Controller->RequestStep(Event.Body, Target, Error))
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not step with '%s': %s"), Event.TimeS, *Event.Body.ToString(),
-					Controller ? *Error : TEXT("the body is not under active control"));
-				continue;
-			}
+			bApplied = true;
 			bInputPending = true;
 		}
 		else
 		{
-			// A blow lands at once. A push is spread evenly over the frames of its duration, the first
-			// share now and the rest from ContinuePushes.
-			const int32 Frames = FMath::Max(FMath::RoundToInt32(Event.DurationS / FixedDt), 1);
-			const FVector ShareNs = Event.Direction * (Event.ImpulseNs / Frames);
-			// C47: where the struck body is as the blow begins (read only, before the blow).
-			Trackers->Blows.Begin(Event.TimeS, Event.Body, Event.ImpulseNs, FrameIndex, Body->GetCOMPosition(), Ragdoll ? Ragdoll->GetController() : nullptr);
-			ApplyImpulse(Event.Body, ShareNs);
-			if (Frames > 1)
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: console command '%s' was not recognised"), Event.TimeS, *Event.Command);
+		}
+		return bApplied;
+}
+
+bool UScenarioRunnerSubsystem::ApplyPropMoveEvent(const FScenarioEvent& Event)
+{
+	bool bApplied = false;
+		const int32 PropIndex = Spec.Props.IndexOfByPredicate([&Event](const FScenarioProp& Each) { return Each.Name == Event.Prop; });
+		if (PropIndex == INDEX_NONE)
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: no prop is named '%s'"), Event.TimeS, *Event.Prop.ToString());
+			return bApplied;
+		}
+		PropMoves.Add(FPropMove{ PropIndex, Event.VelocityMps * 100.0, Event.TimeS, Event.TimeS + Event.DurationS, Event.RampS });
+		bApplied = true;
+		bInputPending = true;
+		return bApplied;
+}
+
+bool UScenarioRunnerSubsystem::ApplyViewerEvent(const FScenarioEvent& Event)
+{
+	bool bApplied = false;
+		// R10, step 1: as an effector's trajectory, in the viewer's own source; one written from a part of the body is put there now.
+		if (!Event.AtBone.IsNone())
+		{
+			const USkeletalMeshComponent* BodyMesh = Ragdoll ? Ragdoll->GetBodyMesh() : nullptr;
+			const FBodyInstance* Part = BodyMesh ? BodyMesh->GetBodyInstance(Event.AtBone) : nullptr;
+			if (!Part || !Part->IsValidBodyInstance() || !ViewerSource.IsValid() || !ViewerSource->ShiftPath(ScenarioViewer::Name, Event.TimeS, Part->GetCOMPosition()))
 			{
-				Pushes.Add(FPush{ Event.Body, ShareNs, Frames - 1 });
-				TArray<FSandboxBodySample> Bodies;
-				FSandboxBodyProbe::SampleBodies(Mesh, Bodies);
-				Natural.NotePush(FrameIndex + 1, Event.Body, ShareNs / FixedDt, Frames, Bodies);
+				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: the viewer's path could not be put at '%s'"), Event.TimeS, *Event.AtBone.ToString());
+				return bApplied;
 			}
 		}
-		++EventsApplied;
-	}
+		bApplied = true;
+		return bApplied;
+}
+
+bool UScenarioRunnerSubsystem::ApplyEffectorEvent(const FScenarioEvent& Event)
+{
+	bool bApplied = false;
+		// Nothing to do at this moment: the trajectory is in the hands' target source, which follows
+		// the run's time. The event counts as applied when its hand exists. A trajectory written from a
+		// part of the body is put where that part is now.
+		bool bPlaced = true;
+		if (!Event.AtBone.IsNone())
+		{
+			const USkeletalMeshComponent* BodyMesh = Ragdoll ? Ragdoll->GetBodyMesh() : nullptr;
+			const FBodyInstance* Part = BodyMesh ? BodyMesh->GetBodyInstance(Event.AtBone) : nullptr;
+			bPlaced = Part && Part->IsValidBodyInstance() && EffectorSource.IsValid() && EffectorSource->ShiftPath(Event.Effector, Event.TimeS, Part->GetCOMPosition());
+			if (!bPlaced)
+			{
+				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: the hand's trajectory could not be put at '%s': %s"), Event.TimeS, *Event.AtBone.ToString(),
+					Part && Part->IsValidBodyInstance() ? TEXT("it has no key after its first") : TEXT("the character has no such body"));
+			}
+			else if (Event.FollowBoneS > 0.0)
+			{
+				BoneFollows.Add(FBoneFollow{ Event.Effector, Event.TimeS, Event.AtBone, Event.TimeS + Event.FollowBoneS, Part->GetCOMPosition() });
+			}
+		}
+		if (!Event.AtProp.IsNone())
+		{
+			// A thing taken again where it came to lie (item 6 of the owner's list of 8 December 2026).
+			const int32 PropIndex = Spec.Props.IndexOfByPredicate([&Event](const FScenarioProp& Each) { return Each.Name == Event.AtProp; });
+			const AActor* PropActor = Props.IsValidIndex(PropIndex) ? Props[PropIndex].Get() : nullptr;
+			const UPrimitiveComponent* PropRoot = PropActor ? Cast<UPrimitiveComponent>(PropActor->GetRootComponent()) : nullptr;
+			const FBodyInstance* PropBody = PropRoot ? PropRoot->GetBodyInstance() : nullptr;
+			bPlaced = PropBody && PropBody->IsValidBodyInstance() && EffectorSource.IsValid();
+			if (bPlaced && Event.bTurnWithProp)
+			{
+				// The heading of its x, level, now and as it was put; a thing whose x stands near upright has none and is not turned.
+				const FVector Now = PropBody->GetUnrealWorldTransform().GetRotation().GetAxisX();
+				const FVector Put = Spec.Props[PropIndex].Rotation.Quaternion().GetAxisX();
+				const double Yaw = FVector2D(Now.X, Now.Y).Size() > 0.3 && FVector2D(Put.X, Put.Y).Size() > 0.3 ? FMath::Atan2(Now.Y, Now.X) - FMath::Atan2(Put.Y, Put.X) : 0.0;
+				bPlaced = EffectorSource->TurnPath(Event.Effector, Event.TimeS, FQuat(FVector::UpVector, Yaw));
+			}
+			// From its own origin, the point a scenario puts it by (location_cm), which a turn about the vertical leaves where it is.
+			bPlaced = bPlaced && EffectorSource->ShiftPath(Event.Effector, Event.TimeS, PropRoot->GetComponentLocation());
+			if (!bPlaced)
+			{
+				UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f: the hand's trajectory could not be put at the prop '%s'"), Event.TimeS, *Event.AtProp.ToString());
+			}
+		}
+		if (!bPlaced)
+		{
+			return bApplied;
+		}
+		if (EffectorRig && EffectorRig->FindEffector(Event.Effector))
+		{
+			bApplied = true;
+		}
+		else
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f names effector '%s', which does not exist"), Event.TimeS, *Event.Effector.ToString());
+		}
+		return bApplied;
+}
+
+bool UScenarioRunnerSubsystem::ApplyTuningFileEvent(const FScenarioEvent& Event)
+{
+	bool bApplied = false;
+		FString Error;
+		if (EditTuningFiles(Event, Error))
+		{
+			bApplied = true;
+		}
+		else
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not edit the tuning files: %s"), Event.TimeS, *Error);
+		}
+		return bApplied;
+}
+
+bool UScenarioRunnerSubsystem::ApplyToneEvent(const FScenarioEvent& Event)
+{
+	bool bApplied = false;
+		USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
+		if (!Controller)
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f asks for a tone, and the body is not under active control"), Event.TimeS);
+			return bApplied;
+		}
+		const ESandboxTone Level = Event.ToneLevel == TEXT("limp") ? ESandboxTone::Limp : Event.ToneLevel == TEXT("relaxed") ? ESandboxTone::Relaxed
+			: Event.ToneLevel == TEXT("braced") ? ESandboxTone::Braced : ESandboxTone::Ready;
+		Controller->RequestTone(Level, Event.DurationS);
+		bApplied = true;
+		bInputPending = true;
+		return bApplied;
+}
+
+bool UScenarioRunnerSubsystem::ApplyClipPoseEvent(const FScenarioEvent& Event)
+{
+	bool bApplied = false;
+		USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
+		FString Error;
+		if (!Controller)
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f asks for a clip's pose, and the body is not under active control"), Event.TimeS);
+		}
+		else if (Event.bRelease)
+		{
+			Controller->ReleaseClipPose();
+			bApplied = true;
+			bInputPending = true;
+		}
+		else if (Controller->SetClipPose(Event.Clip, Event.ClipTimeS, Event.ClipRate, Error, Event.ClipLead))
+		{
+			if (!Event.ThenClip.IsEmpty() || Event.bReleaseAtEnd)
+			{
+				Controller->ChainClipPose(Event.ThenClip, Event.ThenLeaveS, Event.ThenFromS, Event.bReleaseAtEnd);
+			}
+			bApplied = true;
+			bInputPending = true;
+		}
+		else
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not ask for the pose of clip '%s': %s"), Event.TimeS, *Event.Clip, *Error);
+		}
+		return bApplied;
+}
+
+bool UScenarioRunnerSubsystem::ApplyPinEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh)
+{
+		// A ball joint between the body and the world at the body's current position. Making the body
+		// kinematic would not pin it: kinematic bones of a ragdoll follow the component, which itself
+		// follows the simulated root.
+		const FTransform BodyTransform = Body->GetUnrealWorldTransform();
+		FPin& Pin = Pins.AddDefaulted_GetRef();
+		Pin.Body = Event.Body;
+		Pin.WorldLocation = BodyTransform.GetLocation();
+		Pin.Constraint = MakeUnique<FConstraintInstance>();
+		Pin.Constraint->SetLinearLimits(LCM_Locked, LCM_Locked, LCM_Locked, 0.0f);
+		const EAngularConstraintMotion Turning = Event.bLockRotation ? ACM_Locked : ACM_Free;
+		Pin.Constraint->SetAngularSwing1Motion(Turning);
+		Pin.Constraint->SetAngularSwing2Motion(Turning);
+		Pin.Constraint->SetAngularTwistMotion(Turning);
+		Pin.Constraint->SetRefFrame(EConstraintFrame::Frame1, FTransform::Identity);
+		Pin.Constraint->SetRefFrame(EConstraintFrame::Frame2, BodyTransform);
+		Pin.Constraint->InitConstraint(Body, nullptr, 1.0f, Ragdoll);
+		Pin.bFollowClip = Event.bFollowClip;
+		Pin.RaiseCm = Event.RaiseCm;
+		Pin.Start = BodyTransform;
+		Pin.Space = Mesh->GetComponentTransform();
+		bInputPending = true;
+	return true;
+}
+
+bool UScenarioRunnerSubsystem::ApplyLimbTargetEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh)
+{
+		USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
+		const FVector Target = Body->GetUnrealWorldTransform().GetLocation() + Event.OffsetCm;
+		FString Error;
+		if (!Controller || !Controller->SetFootTarget(Event.Body, Target, Event.Weight, Error))
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not place '%s': %s"), Event.TimeS, *Event.Body.ToString(),
+				Controller ? *Error : TEXT("the body is not under active control"));
+			return false;
+		}
+		FootTargets.RemoveAll([&Event](const FFootTarget& Placed) { return Placed.Body == Event.Body; });
+		if (Event.Weight > 0.0)
+		{
+			FootTargets.Add(FFootTarget{ Event.Body, Target, Event.OffsetCm, Event.Weight });
+		}
+		bInputPending = true;
+	return true;
+}
+
+bool UScenarioRunnerSubsystem::ApplyStepEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh)
+{
+		// A step asked for from outside, by the same machinery as a recovery step: the test of the swing alone.
+		USandboxBodyController* Controller = Ragdoll ? Ragdoll->GetController() : nullptr;
+		const FVector Target = Body->GetUnrealWorldTransform().GetLocation() + FVector(Event.OffsetCm.X, Event.OffsetCm.Y, 0.0);
+		FString Error;
+		if (!Controller || !Controller->RequestStep(Event.Body, Target, Error))
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Scenario: event at t=%.3f could not step with '%s': %s"), Event.TimeS, *Event.Body.ToString(),
+				Controller ? *Error : TEXT("the body is not under active control"));
+			return false;
+		}
+		bInputPending = true;
+	return true;
+}
+
+bool UScenarioRunnerSubsystem::ApplyBlowEvent(const FScenarioEvent& Event, FBodyInstance* Body, USkeletalMeshComponent* Mesh)
+{
+		// A blow lands at once. A push is spread evenly over the frames of its duration, the first
+		// share now and the rest from ContinuePushes.
+		const int32 Frames = FMath::Max(FMath::RoundToInt32(Event.DurationS / FixedDt), 1);
+		const FVector ShareNs = Event.Direction * (Event.ImpulseNs / Frames);
+		// C47: where the struck body is as the blow begins (read only, before the blow).
+		Trackers->Blows.Begin(Event.TimeS, Event.Body, Event.ImpulseNs, FrameIndex, Body->GetCOMPosition(), Ragdoll ? Ragdoll->GetController() : nullptr);
+		ApplyImpulse(Event.Body, ShareNs);
+		if (Frames > 1)
+		{
+			Pushes.Add(FPush{ Event.Body, ShareNs, Frames - 1 });
+			TArray<FSandboxBodySample> Bodies;
+			FSandboxBodyProbe::SampleBodies(Mesh, Bodies);
+			Natural.NotePush(FrameIndex + 1, Event.Body, ShareNs / FixedDt, Frames, Bodies);
+		}
+	return true;
 }
 
 double UScenarioRunnerSubsystem::FootTargetErrorCm(const FFootTarget& Placed) const
