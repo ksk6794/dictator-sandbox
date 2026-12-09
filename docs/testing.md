@@ -19854,6 +19854,20 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A thrown thing on the trunk felt apart from a fist, on at 20 (decision 526)
+
+Decision 515 built `reactions.sharp_trunk_thing_ns` and left it at 0: at 20 a body getting up was no longer laid flat by a bat thrown at its
+trunk, but a body on its back that a bat met on the chest at 10 m/s no longer covered itself and lay as if nothing came. Decision 517 has
+since laid a hand on a lying body's struck chest from 15 N*s. The night's probes of thrown things run again at 0 and at 20
+(`Saved\Sweeps\n9_515b`, 24 probes in every state, and `n9_515c`, 64: the grid of throws at the standing body, the arms, the light things,
+the fists on a lying body, things on the body): three moved. The bat at the rising body's trunk (8.2 m/s, 1.9 N*s of its own) is felt 18.1
+for 40.7, and the body staggers and stands at the first attempt instead of falling flat on its back and getting up again
+(`Saved\Films\t515_rise\compare.jpg`, 0 above). The bat at the lying body's chest (10 m/s) is felt 20 for 45: no cover, the right hand
+laid on the chest at 7.26 s (`Saved\Films\t515_lie\compare.jpg`; at 0 both palms over a cover, the legs drawn up for 3 s). A bat at
+9 m/s on the standing body's hips is felt 8.3 for 18.6, a flinch either way. No scenario of the suite moved at 20; the scorecard `-Quick`
+is the same (`Saved\Natural\n9_515`). On; the new scenario `prop_throw_bat_rising` ends standing at the first attempt and fails at 0;
+baseline `rev526`.
+
 ### The night's last reading of the code (9 December 2026, about 02:55)
 
 A fresh reader was given the night's code (`git diff d4474d1..HEAD`, decisions 515 to 525) and asked for defects only. It found none serious

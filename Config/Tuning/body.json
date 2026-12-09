@@ -857,7 +857,7 @@
     "sharp_leg_thing_ns": 10,
     "sharp_leg_from_mps": 4,
     "sharp_leg_full_mps": 8,
-    "sharp_trunk_thing_ns": 0,
+    "sharp_trunk_thing_ns": 20,
     "sharp_arm_thing_ns": 10,
     "sharp_trunk_light_ns": 15,
     "sharp_arm_from_mps": 4,
