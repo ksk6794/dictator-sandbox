@@ -1,6 +1,7 @@
 #include "SandboxBodyTuning.h"
 
 #include "SandboxParamStore.h"
+#include "SandboxCore.h"
 
 namespace
 {
@@ -1302,6 +1303,64 @@ bool FSandboxBodyTuning::FromParams(const FSandboxParamStore& Params, const FStr
 	{
 		OutError = FString::Printf(TEXT("'%s' is missing from the tuning files"), *Missing);
 		return false;
+	}
+	return OutTuning.Validate(OutError);
+}
+
+namespace
+{
+	/** Each visited value's place in the struct by its name, or none when a value lies outside it. Made once a process. */
+	const TMap<FString, int32>* ValuePlaces()
+	{
+		static const TOptional<TMap<FString, int32>> Places = []() -> TOptional<TMap<FString, int32>>
+		{
+			static FSandboxBodyTuning Probe;
+			const UPTRINT Start = reinterpret_cast<UPTRINT>(&Probe);
+			TMap<FString, int32> Out;
+			bool bInside = true;
+			VisitValues(Probe, [&](const FString& Key, double& Target)
+			{
+				const UPTRINT At = reinterpret_cast<UPTRINT>(&Target);
+				if (At < Start || At + sizeof(double) > Start + sizeof(FSandboxBodyTuning) || Out.Contains(Key))
+				{
+					bInside = false;
+					return;
+				}
+				Out.Add(Key, static_cast<int32>(At - Start));
+			});
+			if (!bInside)
+			{
+				UE_LOG(LogSandbox, Warning, TEXT("Body tuning: a value lies outside the struct or is visited twice; each state's tuning is read by name"));
+				return {};
+			}
+			return Out;
+		}();
+		return Places.IsSet() ? &Places.GetValue() : nullptr;
+	}
+}
+
+bool FSandboxBodyTuning::ValuesHavePlaces()
+{
+	return ValuePlaces() != nullptr;
+}
+
+bool FSandboxBodyTuning::FromParamsOver(const FSandboxParamStore& Params, const FString& State, const FSandboxBodyTuning& Base, FSandboxBodyTuning& OutTuning, FString& OutError)
+{
+	const TMap<FString, int32>* Places = ValuePlaces();
+	if (!Places)
+	{
+		return FromParams(Params, State, OutTuning, OutError);
+	}
+	// FromParams takes for each name the state's own value if it has one, else the value without a state: the base, with the state's
+	// numbers over it. A state's number that is no value of the body's (another module's) is one FromParams never asks for.
+	OutTuning = Base;
+	uint8* const Into = reinterpret_cast<uint8*>(&OutTuning);
+	for (const TPair<FString, double>& Entry : Params.GetStateNumbers(State))
+	{
+		if (const int32* Place = Places->Find(Entry.Key))
+		{
+			*reinterpret_cast<double*>(Into + *Place) = Entry.Value;
+		}
 	}
 	return OutTuning.Validate(OutError);
 }

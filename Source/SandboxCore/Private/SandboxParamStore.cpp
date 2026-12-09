@@ -483,6 +483,41 @@ bool FSandboxParamStore::FindNumber(const FString& Key, const FString& State, do
 	return (!State.IsEmpty() && Find(StateKey(State, Key))) || Find(Key);
 }
 
+const TArray<TPair<FString, double>>& FSandboxParamStore::GetStateNumbers(const FString& State) const
+{
+	if (StateNumbersRevision != Revision)
+	{
+		StateNumbers.Reset();
+		StateNumbersRevision = Revision;
+	}
+	if (const TArray<TPair<FString, double>>* Kept = StateNumbers.Find(State))
+	{
+		return *Kept;
+	}
+	// By base key, the files first and the overrides over them. The state's name compares as a key of the maps does (FindNumber
+	// looks the state's entries up by StateKey in maps of FString, which ignore case).
+	TMap<FString, double> ByKey;
+	const auto Collect = [&State, &ByKey](const TMap<FString, double>& Values)
+	{
+		for (const TPair<FString, double>& Entry : Values)
+		{
+			FString EntryState, BaseKey;
+			if (SplitStateKey(Entry.Key, EntryState, BaseKey) && !EntryState.IsEmpty() && EntryState == State)
+			{
+				ByKey.Add(BaseKey, Entry.Value);
+			}
+		}
+	};
+	Collect(FileValues.Numbers);
+	Collect(Overrides);
+	TArray<TPair<FString, double>>& Out = StateNumbers.Add(State);
+	for (const TPair<FString, double>& Entry : ByKey)
+	{
+		Out.Emplace(Entry.Key, Entry.Value);
+	}
+	return Out;
+}
+
 bool FSandboxParamStore::FindString(const FString& Key, FString& OutValue) const
 {
 	const FString* Value = FileValues.Strings.Find(Key);

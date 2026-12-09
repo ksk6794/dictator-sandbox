@@ -1552,6 +1552,21 @@ private:
 
 	const FSandboxAssistTuning& AssistTuning(EAssistSlot Slot) const;
 	bool ReadStateTuning(FSandboxBodyTuning& OutTuning, FString& OutError) const;
+	/** The tuning of a state, as ReadStateTuning reads its own. */
+	bool ReadTuningOf(ESandboxBodyState Of, FSandboxBodyTuning& OutTuning, FString& OutError) const;
+	/** AQ-3: the values without a state and each state's, kept until the store's revision moves (ReadStateTuning). */
+	static constexpr int32 KeptStateCount = static_cast<int32>(ESandboxBodyState::GetUp) + 1;
+	struct FKeptTunings
+	{
+		uint32 Revision = MAX_uint32;
+		bool bBase = false;
+		FSandboxBodyTuning Base;
+		TOptional<FSandboxBodyTuning> States[KeptStateCount];
+	};
+	/** On the heap: seven tunings in the object put the generated offsets of the properties after them out of range. */
+	TUniquePtr<FKeptTunings> KeptTunings = MakeUnique<FKeptTunings>();
+	/** Every state's tuning read into what ReadStateTuning keeps, at Start (AQ-3). */
+	void WarmStateTunings();
 	void EnterState(ESandboxBodyState NewState, const FString& Reason);
 	void UpdateState(float DeltaTime);
 	/** Strength of a muscle group right now, as a fraction of its tuning: below 1 while a hit's weakening runs (a flinch, the stagger after it, a lying flinch, a hit while getting up) and while the get-up's muscles come up. */

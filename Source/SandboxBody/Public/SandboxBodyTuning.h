@@ -3352,6 +3352,14 @@ struct SANDBOXBODY_API FSandboxBodyTuning
 	 * missing or does not validate.
 	 */
 	static bool FromParams(const FSandboxParamStore& Params, const FString& State, FSandboxBodyTuning& OutTuning, FString& OutError);
+	/**
+	 * The same as FromParams for that state, from the values without a state (Base: FromParams with an empty state, at the store's
+	 * present revision) with the state's own numbers laid over them by each field's place in the struct (AQ-3): what FromParams
+	 * reads, without its thousand names. Falls back to FromParams when the places cannot be told.
+	 */
+	static bool FromParamsOver(const FSandboxParamStore& Params, const FString& State, const FSandboxBodyTuning& Base, FSandboxBodyTuning& OutTuning, FString& OutError);
+	/** Whether every value VisitValues visits lies in the struct itself, so that FromParamsOver can set it by its place. */
+	static bool ValuesHavePlaces();
 
 	/** True if every number is the same. The rig is not compared. */
 	bool HasSameValues(const FSandboxBodyTuning& Other) const;

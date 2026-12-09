@@ -20597,3 +20597,28 @@ is left). The suite: the longest frame of the body's tick 16.4 ms in `struggle_p
 the longest mean 0.19 ms for 0.60 (eight processes side by side); the suite 155.5 s for 160. A clip changed on the disk during a
 process's life is not read again by it: the fetch scripts stop the pool before they copy. `bench.ps1 -Hashes -Label aq2 -Against aq28`: SAME, 2219
 of 2219, 25 of 25 verdicts (the sessions' tools among them, which read the clips at the body's spawn).
+
+## AQ-3: the tuning of each state kept, not read again (9 December 2026)
+
+Every change of state read the whole tuning again by name (finding H2): `EnterState` → `ReadStateTuning` → `FromParams`, about a
+thousand names made by `Printf` and each looked up in two maps of strings twice, 2.5 ms in the frame a blow begins a flinch or a
+fall. Now:
+
+- The store works out a state's own numbers once a revision, `FSandboxParamStore::GetStateNumbers` (its `states.<state>.<key>`
+  entries by their base key, an override's over a file's, as `FindNumber` takes them).
+- `FSandboxBodyTuning::FromParamsOver` makes a state's tuning from the values without a state, its own numbers laid over by each
+  field's place in the struct: the places of every value `VisitValues` visits, found once a process and checked to lie in the struct
+  itself (`ValuesHavePlaces`; a value outside it, or visited twice, and each state is read by name as before). It is `FromParams`
+  for that state to the bit: `FromParams` takes for each name the state's own value if it has one, else the one without a state.
+- The controller keeps the values without a state and each state's tuning until the store's revision moves (`ReadTuningOf`, on the
+  heap: seven tunings in the object put the generated offsets of its later properties out of range and the build failed), and
+  reads every state's at `Start` (`WarmStateTunings`). A change of the values (`Sandbox.Tune`, a reload) makes them again at the
+  next ask; a state whose tuning cannot be made is read again at every ask, as before.
+
+A unit test (`DictatorSandbox.Body.Tuning.StateLaidOverIsStateByName`) holds every state's tuning laid over against `FromParams`,
+every number bit for bit, the texts and the rig, on the repo's files and with overrides of a state's own value, a value without a
+state the state also sets and one no state sets; 90 of 90. The suite against `aq1`: 444 of 444, no outcome changed, 444 with the
+same hashes (`tune_live_solver` and every scenario that tunes in its run among them). The session's self-test 15 of 15, the record
+and replay 12 of 12. `profile.ps1` alone and rendered, `hit_chest_200_falls`: `EnterState` 0.052 ms at its longest for 2.561 (AQ-2's
+label `aq2`), `ReadStateTuning` 0.008 for 2.533; the body's tick 0.117 ms a frame, its longest 0.371 ms for 2.716. The suite's
+longest frame of the body's tick 14.9 ms in `step_clip_left_right` (eight processes side by side).

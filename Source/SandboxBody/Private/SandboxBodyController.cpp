@@ -590,6 +590,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	StateLog.Add(FSandboxStateChange{ 0.0, State, TEXT("started") });
 	bStarted = true;
 	WarmClips();
+	WarmStateTunings();
 
 	UE_LOG(LogSandbox, Display, TEXT("Body controller started: %d muscles, %d assist controls, %.1f kg, centre of mass %.2f m above the origin"),
 		Muscles.Num(), Assists.Num(), TotalMassKg, StandingComHeightM);
@@ -3794,7 +3795,50 @@ void USandboxBodyController::ReleaseIslandRefresh()
 bool USandboxBodyController::ReadStateTuning(FSandboxBodyTuning& OutTuning, FString& OutError) const
 {
 	SANDBOX_SCOPE(ReadStateTuning);
-	return FSandboxBodyTuning::FromParams(*Params, FSandboxBodyTuning::StateName(State), OutTuning, OutError);
+	return ReadTuningOf(State, OutTuning, OutError);
+}
+
+bool USandboxBodyController::ReadTuningOf(ESandboxBodyState Of, FSandboxBodyTuning& OutTuning, FString& OutError) const
+{
+	// AQ-3: what FromParams gives for the state, kept until the store's revision moves (the store's values are all it reads). The
+	// values without a state read once a revision; a state's are them with its own laid over (FromParamsOver). A state whose tuning
+	// cannot be made is read again at every ask, as before.
+	FKeptTunings& Kept = *KeptTunings;
+	if (Params->GetRevision() != Kept.Revision)
+	{
+		Kept.Revision = Params->GetRevision();
+		for (TOptional<FSandboxBodyTuning>& KeptState : Kept.States)
+		{
+			KeptState.Reset();
+		}
+		FString BaseError;
+		Kept.bBase = FSandboxBodyTuning::FromParams(*Params, FString(), Kept.Base, BaseError);
+	}
+	const int32 Index = static_cast<int32>(Of);
+	if (Index >= 0 && Index < KeptStateCount && Kept.States[Index].IsSet())
+	{
+		OutTuning = Kept.States[Index].GetValue();
+		return true;
+	}
+	const FString StateName = FSandboxBodyTuning::StateName(Of);
+	const bool bRead = Kept.bBase ? FSandboxBodyTuning::FromParamsOver(*Params, StateName, Kept.Base, OutTuning, OutError) :
+		FSandboxBodyTuning::FromParams(*Params, StateName, OutTuning, OutError);
+	if (bRead && Index >= 0 && Index < KeptStateCount)
+	{
+		Kept.States[Index] = OutTuning;
+	}
+	return bRead;
+}
+
+void USandboxBodyController::WarmStateTunings()
+{
+	SANDBOX_SCOPE(WarmStateTunings);
+	for (int32 Index = 0; Index < KeptStateCount; ++Index)
+	{
+		FSandboxBodyTuning Read;
+		FString Error;
+		ReadTuningOf(static_cast<ESandboxBodyState>(Index), Read, Error);
+	}
 }
 
 double USandboxBodyController::GetUpEase() const

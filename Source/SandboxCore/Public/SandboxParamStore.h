@@ -128,6 +128,12 @@ public:
 	/** Moves whenever a value changes. */
 	uint32 GetRevision() const { return Revision; }
 
+	/**
+	 * The numbers a state sets of its own: its "states.<state>.<key>" entries by their base key, an override's over a file's (as
+	 * FindNumber takes them), in no order. Worked out once a revision (AQ-3); the state's name as FindNumber compares it.
+	 */
+	const TArray<TPair<FString, double>>& GetStateNumbers(const FString& State) const;
+
 private:
 	struct FFileValues
 	{
@@ -156,6 +162,9 @@ private:
 	bool bAutoPoll = true;
 	int32 AutoPollCounter = 0;
 	uint32 Revision = 0;
+	/** GetStateNumbers's, and the revision they were worked out at. */
+	mutable TMap<FString, TArray<TPair<FString, double>>> StateNumbers;
+	mutable uint32 StateNumbersRevision = MAX_uint32;
 
 	FFileValues FileValues;
 	TMap<FString, FFileStamp> SeenStamps;
