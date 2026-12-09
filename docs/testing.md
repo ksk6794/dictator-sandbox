@@ -19854,7 +19854,7 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
-### The night's last checks (9 December 2026, 04:30 to 04:50)
+### The night's last checks (9 December 2026, 04:30 to 04:45)
 
 On the build of `1785eb0` (decisions 527 and 530 as narrowed), every tool through one queue (`Saved\Checks\final9c`): the suite 443 of 443,
 the push matrix, the knockdowns 8 of 8, the stand 50 of 50 (48 at the first attempt), the seeds 150 of 150 (143 at the first attempt), the grab's
