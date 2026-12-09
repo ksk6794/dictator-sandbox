@@ -1,6 +1,7 @@
 #include "SandboxArmPull.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxOffer.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxBodyShared.h"
@@ -34,7 +35,7 @@ void FSandboxArmPull::Tick(double DeltaTime)
 		}
 		// On its feet, and the arm nobody else's: not a palm's, not the guard's, not a hand offered.
 		const bool bCan = Life.ArmPull > 0.5 && bHeld && Body.IsUpright() && Body.States.Now != ESandboxBodyState::GetUp && !Body.IsPosedFromOutside() && !Body.PalmRun[Side].bOn &&
-			!Body.PalmRun[Side].bLetting && Body.GuardSide != Side && !(Body.Offer.bActive && Body.Offer.Side == Side);
+			!Body.PalmRun[Side].bLetting && Body.GuardSide != Side && !(Body.Offer->State().bActive && Body.Offer->State().Side == Side);
 		double Goal = 0.0;
 		if (!bCan)
 		{

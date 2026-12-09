@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxOffer;
 class FSandboxCoverPalms;
 class FSandboxKnockdownFace;
 class FSandboxArmPull;
@@ -642,9 +643,12 @@ private:
 	FSandboxKnockdownFace* KnockdownFace = nullptr;
 	/** L3, C43 (behaviour.cover_palms): made always. */
 	FSandboxCoverPalms* CoverPalms = nullptr;
+	/** R10 (behaviour.give_hand): made always. */
+	FSandboxOffer* Offer = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxOffer;
 	friend class FSandboxCoverPalms;
 	friend class FSandboxKnockdownFace;
 	friend class FSandboxArmPull;
@@ -1789,51 +1793,6 @@ private:
 	void EndCommand(const FString& Answer);
 	/** A get_up in force interrupted (a cover after a hit, an attempt given up): ended after behaviour.command_tries times. */
 	void InterruptCommand(const TCHAR* What);
-	/**
-	 * Step 8's rest (behaviour.give_hand): the hand offered under way: whether there is one, whether a hand has taken it and when, the arm
-	 * (-1 before one is chosen) and whether it is placed, until when it is offered, its record in BehaviourView.Offers and its command's in
-	 * BehaviourView.Commands; and each arm's share of the offering muscles.
-	 */
-	struct FOfferRun
-	{
-		bool bActive = false;
-		bool bTaken = false;
-		bool bPlaced = false;
-		/** Taken, the get-up it began has begun (the offer is over when that get-up is). */
-		bool bGetUpBegun = false;
-		/** Its arm's pole has been chosen (a later placement keeps it). */
-		bool bPoleSet = false;
-		int32 Side = -1;
-		/** The player's hand it reaches for, once chosen (another open hand that passes nearer is not followed). */
-		FName Hand;
-		double UntilS = -1.0;
-		double TakenS = -1.0;
-		int32 Record = INDEX_NONE;
-		int32 CommandIndex = INDEX_NONE;
-		/**
-		 * Told while a struck place was covered: until when that cover ran (the offer waits it out; a later hit, which covers anew, ends
-		 * it). Told while the body got up or fell: it waits until the body lies (a get-up turned back for it, TurnBackGetUp).
-		 */
-		double WaitCoverUntilS = -1.0;
-		bool bWaitLying = false;
-		/** Told while it got up: when the get-up is turned back, a spoken word's reaction after the command (C39); below 0 none due. */
-		double TurnBackAtS = -1.0;
-	};
-	FOfferRun Offer;
-	double OfferShare[2] = { 0.0, 0.0 };
-	/** An offering arm let go: where its hand was, in the chest's frame, which the fading target follows until its weight has gone. */
-	bool bOfferReleasing[2] = { false, false };
-	FVector OfferReleaseInChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** The elbow's pole the offering arm was placed with, kept for its release (as R3's catch keeps its own); its last target, world. */
-	FVector OfferPole[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	FVector OfferTarget[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/**
-	 * The offering arm placed at a point (weight 1) or let go from where its hand is (weight 0), as R3's catch places an arm: the elbow's
-	 * pole across the line from the shoulder to the point, its anatomical hinge, blended by the joints' turns (a reach's pole lay along
-	 * that line for a lying body's arm and its upper arm's target turned over by 172 degrees in a frame, offer_phase_hold).
-	 */
-	void PlaceOfferArm(int32 Side, const FVector& Point, double Weight);
-	void ReleaseOfferArm(int32 Side);
 	/** The elbow's pole for an arm placed at a point, as R3's catch chooses it (the mesh's space): across the line from the shoulder. */
 	FVector ArmPoleAcross(int32 Side, const FVector& Point) const;
 	/**
@@ -1866,9 +1825,6 @@ private:
 	double StruggleShare[4] = { 0.0, 0.0, 0.0, 0.0 };
 	void UpdateStruggle(double DeltaTime);
 	void PlaceStruggleLimb(int32 Limb, const FVector& Point, double Weight, bool bNewPole);
-	void UpdateOffer(double DeltaTime);
-	/** Ends the hand offered, how (taken, not taken, stopped, interrupted), and lets its arm go over offer_blend_s. */
-	void EndOffer(const FString& How);
 	/** UnjudgedNs: what of the hit no flinch of the get-up has judged yet (getup.strict_release takes the pull by it when this gives an attempt up). */
 	void StartCover(ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs = 0.0);
 	void MeasureCover();

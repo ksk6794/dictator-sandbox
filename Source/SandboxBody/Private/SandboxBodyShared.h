@@ -4,6 +4,7 @@
 #include "AnimationRuntime.h"
 #include "ReferenceSkeleton.h"
 #include "SandboxPoseRig.h"
+#include "SandboxLimbClaims.h"
 
 /** Small pure helpers the controller and its behaviours share (AQ-11: they were the controller's file's own). */
 namespace SandboxBodyShared
@@ -43,5 +44,19 @@ namespace SandboxBodyShared
 		{
 			Turns.Add(FSandboxPoseTurn{ Bone, bNormaliseNew ? Turn.GetNormalized() : Turn });
 		}
+	}
+
+	/** Each arm's bones a hand that holds it may hold (hand, forearm, upper arm; left, right), and the limbs of the claims by side. */
+	inline const FName HeldChain[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
+		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
+	inline const ESandboxLimb ArmLimbs[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
+	inline const ESandboxLimb LegLimbs[2] = { ESandboxLimb::LeftLeg, ESandboxLimb::RightLeg };
+
+	// Whether a limb's holder places the limb itself (a scenario's target, the fall's, the steps', the guard's, the palm's): its
+	// target is the limb's, and the struggle, the offer and the held arm leave it alone. (Balance claims only the legs.)
+	inline bool PlacesLimbItself(ESandboxLimbUser Holder)
+	{
+		return Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
+			Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm;
 	}
 }

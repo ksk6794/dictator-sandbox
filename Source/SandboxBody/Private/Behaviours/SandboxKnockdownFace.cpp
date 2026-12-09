@@ -1,6 +1,7 @@
 #include "SandboxKnockdownFace.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxOffer.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 
@@ -15,7 +16,7 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 	const bool bLies = Body.States.Now == ESandboxBodyState::Lying;
 	// (A command heard, get_up or give_hand, ends the hold at once: the get-up would else wait for the hold with nothing told to
 	// whoever commanded; the second reading of 29 November.)
-	const bool bFree = !Body.bProtectPose && Body.ElapsedS >= Body.ProtectUntilS && !Body.Offer.bActive && !Body.bGetUpCommanded && !Body.StruggleRun.bAttempting && !Body.IsPosedFromOutside() &&
+	const bool bFree = !Body.bProtectPose && Body.ElapsedS >= Body.ProtectUntilS && !Body.Offer->State().bActive && !Body.bGetUpCommanded && !Body.StruggleRun.bAttempting && !Body.IsPosedFromOutside() &&
 		Head && Head->IsValidBodyInstance();
 	if (!bWaysSet && Head)
 	{

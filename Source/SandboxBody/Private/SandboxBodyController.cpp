@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxOffer.h"
 #include "Behaviours/SandboxCoverPalms.h"
 #include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxArmPull.h"
@@ -41,7 +42,11 @@
 #include "SandboxTiming.h"
 #include "SandboxUnits.h"
 
+using SandboxBodyShared::ArmLimbs;
+using SandboxBodyShared::HeldChain;
 using SandboxBodyShared::IsTrunkBone;
+using SandboxBodyShared::LegLimbs;
+using SandboxBodyShared::PlacesLimbItself;
 using SandboxBodyShared::MergeTurn;
 using SandboxBodyShared::ReferenceArmCm;
 
@@ -65,14 +70,6 @@ namespace
 	using SandboxUnits::ChaosAngularDriveStiffnessScale;
 	using SandboxUnits::StrengthForSpring;
 	using SandboxUnits::TorqueToUnreal;
-
-	// Whether a limb's holder places the limb itself (a scenario's target, the fall's, the steps', the guard's, the palm's): its
-	// target is the limb's, and the struggle, the offer and the held arm leave it alone. (Balance claims only the legs.)
-	bool PlacesLimbItself(ESandboxLimbUser Holder)
-	{
-		return Holder == ESandboxLimbUser::Script || Holder == ESandboxLimbUser::Fall || Holder == ESandboxLimbUser::Balance ||
-			Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm;
-	}
 
 
 	// The plank, measured (read only): the feet carry the body (0.8 of its weight) while its centre of mass is 5 cm or more outside
@@ -474,6 +471,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	ArmPull = nullptr;
 	KnockdownFace = nullptr;
 	CoverPalms = nullptr;
+	Offer = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
@@ -630,6 +628,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!CoverPalms)
 	{
 		CoverPalms = static_cast<FSandboxCoverPalms*>(Behaviours.Add_GetRef(MakeUnique<FSandboxCoverPalms>(*this)).Get());
+	}
+	if (!Offer)
+	{
+		Offer = static_cast<FSandboxOffer*>(Behaviours.Add_GetRef(MakeUnique<FSandboxOffer>(*this)).Get());
 	}
 }
 
@@ -5663,7 +5665,7 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 		return false;
 	}
 	// R10, step 8's rest (give_hand): not while it offers a hand that has not been taken (it waits for the hand; taken, it rises on it).
-	if (Offer.bActive && !Offer.bTaken)
+	if (Offer->Run.bActive && !Offer->Run.bTaken)
 	{
 		OutWhy = TEXT("it offers a hand");
 		return false;
@@ -6025,9 +6027,9 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 	}
 	if (Command == ESandboxCommand::Stop)
 	{
-		if (Offer.bActive)
+		if (Offer->Run.bActive)
 		{
-			EndOffer(TEXT("stopped"));
+			Offer->End(TEXT("stopped"));
 		}
 		if (bGetUpCommanded)
 		{
@@ -6051,7 +6053,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		const bool bCoveringNow = Tuning.Behaviour.Protect > 0.5 && (ElapsedS < ProtectUntilS || bLegCoverPending);
 		// A hand already taken, the body rising on it (or about to): not turned back under the hand that holds it (the reading's find).
 		const FString WhyNot = Tuning.Behaviour.GiveHand <= 0.5 ? TEXT("off") : IsUpright() ? TEXT("standing") :
-			(bRising && !bTurnBack) || (Offer.bActive && Offer.bTaken) ? TEXT("getting up") : Sense.Holds.Num() >= 2 ? TEXT("held") :
+			(bRising && !bTurnBack) || (Offer->Run.bActive && Offer->Run.bTaken) ? TEXT("getting up") : Sense.Holds.Num() >= 2 ? TEXT("held") :
 			(Tuning.GetUp.HoldForceN > 0.0 && SustainedN.Size() >= Tuning.GetUp.HoldForceN) ? TEXT("pressed") : bHeldUp || !bGetUpAllowed || bGetUpBroken ? TEXT("unable") :
 			FString();
 		if (!WhyNot.IsEmpty())
@@ -6059,32 +6061,32 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 			Answer(FString(TEXT("refused: ")) + WhyNot);
 			return;
 		}
-		if (Offer.bActive)
+		if (Offer->Run.bActive)
 		{
-			EndOffer(TEXT("replaced"));
+			Offer->End(TEXT("replaced"));
 		}
 		if (bGetUpCommanded)
 		{
 			EndCommand(TEXT("replaced"));
 		}
-		Offer = FOfferRun();
-		Offer.bActive = true;
-		Offer.CommandIndex = Index;
-		Offer.bWaitLying = States.Now != ESandboxBodyState::Lying;
+		Offer->Run = FSandboxOfferRun();
+		Offer->Run.bActive = true;
+		Offer->Run.CommandIndex = Index;
+		Offer->Run.bWaitLying = States.Now != ESandboxBodyState::Lying;
 		// A cover running as it is told is waited out (a hit after it, which covers anew until later, ends the offer: UpdateOffer); a leg's
 		// cover still to begin runs at most protect_leg_wait_s and protect_hold_s from now.
-		Offer.WaitCoverUntilS = !bCoveringNow ? -1.0 : FMath::Max(ElapsedS < ProtectUntilS ? ProtectUntilS : -1.0,
+		Offer->Run.WaitCoverUntilS = !bCoveringNow ? -1.0 : FMath::Max(ElapsedS < ProtectUntilS ? ProtectUntilS : -1.0,
 			bLegCoverPending ? ElapsedS + Tuning.Behaviour.ProtectLegWaitS + Tuning.Behaviour.ProtectHoldS : -1.0);
 		// Getting up: turned back a spoken word's reaction after the command (C39), as the arm moves for a lying body.
-		Offer.TurnBackAtS = bRising && !GetUpRun.bLowering ? ElapsedS + Tuning.Behaviour.CommandReactS : -1.0;
-		Offer.UntilS = FMath::Max(ElapsedS, Offer.WaitCoverUntilS) + Tuning.Behaviour.OfferS;
+		Offer->Run.TurnBackAtS = bRising && !GetUpRun.bLowering ? ElapsedS + Tuning.Behaviour.CommandReactS : -1.0;
+		Offer->Run.UntilS = FMath::Max(ElapsedS, Offer->Run.WaitCoverUntilS) + Tuning.Behaviour.OfferS;
 		FSandboxBehaviourView::FOffer& Offered = BehaviourView.Offers.AddDefaulted_GetRef();
 		Offered.TellS = ElapsedS;
-		Offered.Waited = Offer.bWaitLying ? TEXT("lying") : bCoveringNow ? TEXT("cover") : TEXT("");
-		Offer.Record = BehaviourView.Offers.Num() - 1;
+		Offered.Waited = Offer->Run.bWaitLying ? TEXT("lying") : bCoveringNow ? TEXT("cover") : TEXT("");
+		Offer->Run.Record = BehaviourView.Offers.Num() - 1;
 		BehaviourView.Commands[Index].Answer = TEXT("accepted");
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the command give_hand is accepted: the body offers a hand for %.1f s%s"), ElapsedS, Tuning.Behaviour.OfferS,
-			Offer.bWaitLying ? TEXT(" once it lies") : bCoveringNow ? TEXT(" once its cover is over") : TEXT(""));
+			Offer->Run.bWaitLying ? TEXT(" once it lies") : bCoveringNow ? TEXT(" once its cover is over") : TEXT(""));
 		return;
 	}
 	// get_up: from the floor only, and not while something keeps it there (decision 41's cases: held by two, pressed, held up).
@@ -6100,9 +6102,9 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 	{
 		EndCommand(TEXT("replaced"));
 	}
-	if (Offer.bActive)
+	if (Offer->Run.bActive)
 	{
-		EndOffer(TEXT("replaced"));
+		Offer->End(TEXT("replaced"));
 	}
 	bGetUpCommanded = true;
 	CommandRecord = Index;
@@ -6254,9 +6256,9 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 	const bool bHeardLater = Limits.CommandCoverReact > 0.5;
 	const auto Heard = [this, &Limits, bHeardLater](double TellS) { return !bHeardLater || ElapsedS - TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER; };
 	const bool bCommandAside = bGetUpCommanded && (!BehaviourView.Commands.IsValidIndex(CommandRecord) || Heard(BehaviourView.Commands[CommandRecord].TellS));
-	const bool bOfferAside = Offer.bActive && (!BehaviourView.Offers.IsValidIndex(Offer.Record) || Heard(BehaviourView.Offers[Offer.Record].TellS));
+	const bool bOfferAside = Offer->Run.bActive && (!BehaviourView.Offers.IsValidIndex(Offer->Run.Record) || Heard(BehaviourView.Offers[Offer->Run.Record].TellS));
 	const bool bAfraidNear = Limits.StayDown > 0.5 && IsAfraid() && bViewerNear;
-	const bool bWanted = bAfraidNear && !bGetUpCommanded && !Offer.bActive;
+	const bool bWanted = bAfraidNear && !bGetUpCommanded && !Offer->Run.bActive;
 	// The pose's own wish: the same, but a command set aside only once heard (with the switch at 0, exactly bWanted).
 	const bool bPoseWanted = bAfraidNear && !bCommandAside && !bOfferAside;
 	if (bStayDownWanted && !bWanted)
@@ -6326,7 +6328,7 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 		// C39 (behaviour.command_cover_react): the pose let go, in this tick, for a command heard is that command's first change of a target
 		// (not while a hit's cover holds it: the second reading; only when the pose would still be held to stay down but for the command, the
 		// body down and not held up: a cover that timed out, a leg taken hold of or a body held up is no answer to it, the third).
-		const int32 AsideRecord = bGetUpCommanded ? CommandRecord : Offer.bActive ? Offer.CommandIndex : INDEX_NONE;
+		const int32 AsideRecord = bGetUpCommanded ? CommandRecord : Offer->Run.bActive ? Offer->Run.CommandIndex : INDEX_NONE;
 		if (bHeardLater && bProtectPose && !bPose && !bCovering && bAfraidNear && bDownNow && !bHeldUp && (bCommandAside || bOfferAside) &&
 			BehaviourView.Commands.IsValidIndex(AsideRecord) && BehaviourView.Commands[AsideRecord].CoverLetGoS < 0.0)
 		{
@@ -6461,14 +6463,6 @@ bool USandboxBodyController::IsBraced() const
 		(AnticipateFromS >= 0.0 && ElapsedS < AnticipateUntilS);
 }
 
-namespace
-{
-	const FName HeldChain[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
-		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
-	const ESandboxLimb ArmLimbs[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
-	const ESandboxLimb LegLimbs[2] = { ESandboxLimb::LeftLeg, ESandboxLimb::RightLeg };
-}
-
 void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 {
 	SANDBOX_SCOPE(UpdateLimbClaims);
@@ -6573,7 +6567,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	{
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			if (Offer.bActive && Offer.bTaken && Side == Offer.Side)
+			if (Offer->Run.bActive && Offer->Run.bTaken && Side == Offer->Run.Side)
 			{
 				continue;
 			}
@@ -6592,9 +6586,9 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	{
 		LimbClaims.AskAll(ESandboxLimbUser::Command);
 	}
-	if (Offer.bActive && Offer.bPlaced && (Offer.Side == 0 || Offer.Side == 1))
+	if (Offer->Run.bActive && Offer->Run.bPlaced && (Offer->Run.Side == 0 || Offer->Run.Side == 1))
 	{
-		LimbClaims.Ask(ArmLimbs[Offer.Side], ESandboxLimbUser::Command);
+		LimbClaims.Ask(ArmLimbs[Offer->Run.Side], ESandboxLimbUser::Command);
 	}
 	// A struggle's attempt: the limbs it pulls in, as the hold's answer (the arms and the legs held).
 	for (int32 Side = 0; Side < 2 && StruggleRun.bAttempting; ++Side)
@@ -6629,40 +6623,6 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	// Measuring only (decision 137): palms that hold a place of a body that lies, or are being let go from one.
 	BehaviourView.bPalmsHoldLyingNow = States.Now == ESandboxBodyState::Lying &&
 		(KnockdownFace->bOn || CoverPalms->bOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
-}
-
-void USandboxBodyController::PlaceOfferArm(int32 Side, const FVector& Point, double Weight)
-{
-	USandboxAnimInstance* Animation = AnimInstance();
-	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	const int32 End = Skeleton.FindBoneIndex(HeldChain[Side][0]);
-	const int32 Middle = End != INDEX_NONE ? Skeleton.GetParentIndex(End) : INDEX_NONE;
-	const int32 Root = Middle != INDEX_NONE ? Skeleton.GetParentIndex(Middle) : INDEX_NONE;
-	const FSandboxSensedBody* Upper = Root != INDEX_NONE ? SenseBody(Skeleton.GetBoneName(Root)) : nullptr;
-	if (!Animation || !Upper || !Upper->IsValidBodyInstance())
-	{
-		return;
-	}
-	// The elbow's pole as R3's catch chooses it (the mesh's space): back and out, unless that lies nearly along the line from the shoulder
-	// to the point; then out and down, or out and up, whichever lies more across it; only its part across the line. Chosen as the arm is
-	// placed and kept as it is let go (worked out again for the point it is let go from, it turned the upper arm's target over by 129
-	// degrees in a frame, offer_phase_hold).
-	// A new pole only as an offer first places its arm: placed again after a release (a hand that left reach and came back), the pole is
-	// kept, so that the target does not turn over between the two (the independent reading).
-	if ((Weight > 0.0 && !Offer.bPoleSet) || OfferPole[Side].IsNearlyZero())
-	{
-		OfferPole[Side] = ArmPoleAcross(Side, Point);
-		Offer.bPoleSet = Weight > 0.0;
-	}
-	Animation->SetLimbBend(End, OfferPole[Side], FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
-	FSandboxJointLimits ShoulderLimits;
-	FSandboxJointLimits ElbowLimits;
-	if (FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Root), ShoulderLimits) && FSandboxPoseRig::ReadJointLimits(Mesh, Skeleton.GetBoneName(Middle), ElbowLimits))
-	{
-		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
-	}
-	Animation->SetLimbTarget(End, Point, Weight, Tuning.Behaviour.OfferBlendS);
-	OfferTarget[Side] = Point;
 }
 
 FVector USandboxBodyController::ArmPoleAcross(int32 Side, const FVector& Point) const
@@ -6994,313 +6954,6 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 	}
 }
 
-void USandboxBodyController::ReleaseOfferArm(int32 Side)
-{
-	// Let go from its last target, as R3's catch is (moved to where its hand is instead, the target stepped by the hand's gap to it and the
-	// upper arm's turned over by 131 degrees in a frame, offer_phase_hold), and that point carried with the chest until the weight has
-	// gone (a target let go at a point of the world jumps while the body moves under it: docs/pitfalls.md).
-	// Taken by a user that places the arm itself (a scenario's target, the fall's catch, the guard's, the held arm's answer, the struggle's):
-	// that user's target is the arm's now, and the release does not write over it (the independent reading of the window's diff: a catch
-	// begun in the tick a cover gave the get-up up was faded to 0 by the offer's release).
-	const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-	if (PlacesLimbItself(Holder) || HeldArmAnswer[Side] != 0 ||
-		bStrugglePlaced[Side])
-	{
-		bOfferReleasing[Side] = false;
-		return;
-	}
-	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-	if (!Chest || !Chest->IsValidBodyInstance())
-	{
-		return;
-	}
-	OfferReleaseInChest[Side] = Chest->GetUnrealWorldTransform().InverseTransformPositionNoScale(OfferTarget[Side]);
-	bOfferReleasing[Side] = true;
-	PlaceOfferArm(Side, OfferTarget[Side], 0.0);
-}
-
-void USandboxBodyController::EndOffer(const FString& How)
-{
-	if (!Offer.bActive)
-	{
-		return;
-	}
-	// The arm goes back to the pose over offer_blend_s, from the point it reached for, carried with the chest (ReleaseOfferArm).
-	if (Offer.bPlaced && (Offer.Side == 0 || Offer.Side == 1))
-	{
-		ReleaseOfferArm(Offer.Side);
-	}
-	if (BehaviourView.Offers.IsValidIndex(Offer.Record) && BehaviourView.Offers[Offer.Record].Ended.IsEmpty())
-	{
-		BehaviourView.Offers[Offer.Record].Ended = How;
-		BehaviourView.Offers[Offer.Record].EndedS = ElapsedS;
-	}
-	// Before a hand took it the command is the offer's own; after, it is the get-up's (EndCommand answers it).
-	if (!Offer.bTaken && BehaviourView.Commands.IsValidIndex(Offer.CommandIndex))
-	{
-		BehaviourView.Commands[Offer.CommandIndex].Answer = How;
-		BehaviourView.Commands[Offer.CommandIndex].AnsweredS = ElapsedS;
-	}
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the hand offered is %s"), ElapsedS, *How);
-	Offer = FOfferRun();
-}
-
-void USandboxBodyController::UpdateOffer(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateOffer);
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	const FSandboxBehaviourTuning& Limits = Tuning.Behaviour;
-	if (Offer.bActive && !Offer.bTaken)
-	{
-		// Told while it got up: the get-up is turned back a reaction after the command, its first motion for it (C39).
-		if (Offer.TurnBackAtS >= 0.0 && ElapsedS >= Offer.TurnBackAtS - KINDA_SMALL_NUMBER)
-		{
-			Offer.TurnBackAtS = -1.0;
-			if (States.Now == ESandboxBodyState::GetUp && !GetUpRun.bLowering)
-			{
-				if (BehaviourView.Commands.IsValidIndex(Offer.CommandIndex) && BehaviourView.Commands[Offer.CommandIndex].FirstMotionS < 0.0)
-				{
-					BehaviourView.Commands[Offer.CommandIndex].FirstMotionS = ElapsedS;
-				}
-				TurnBackGetUp(ESandboxGiveUp::Offered, BehaviourView.Offers.IsValidIndex(Offer.Record) ? BehaviourView.Offers[Offer.Record].TellS : ElapsedS,
-					GetUpRun.bRolling ? TEXT("a hand is offered as it rolls") : TEXT("a hand is offered, and the get-up has no way down but at once"));
-			}
-		}
-		// Told before it lay (falling, or getting up and turned back for it): it waits until it lies, and its time runs from then.
-		if (Offer.bWaitLying && States.Now == ESandboxBodyState::Lying)
-		{
-			Offer.bWaitLying = false;
-			Offer.UntilS = FMath::Max(ElapsedS, Offer.WaitCoverUntilS) + Limits.OfferS;
-		}
-		const bool bWaitingToLie = Offer.bWaitLying && (States.Now == ESandboxBodyState::Falling ||
-			(States.Now == ESandboxBodyState::GetUp && (GetUpRun.bLowering || Offer.TurnBackAtS >= 0.0)));
-		// A cover that ran as it was told is waited out; a hit after it, which covers anew until later, ends it (as any cover did before).
-		const bool bNewCover = Limits.Protect > 0.5 && ElapsedS < ProtectUntilS && ProtectUntilS > Offer.WaitCoverUntilS + KINDA_SMALL_NUMBER;
-		// Ended before a hand took it: switched off, a cover after a hit, the body no longer lying (nor on its way down to it), its time up
-		// (counted once it lies: the reading found it running out while the body was lowered).
-		const FString Why = Limits.GiveHand <= 0.5 || Limits.Commands <= 0.5 ? FString(TEXT("interrupted: switched off")) :
-			bNewCover ? FString(TEXT("interrupted: hit")) :
-			States.Now != ESandboxBodyState::Lying && !bWaitingToLie ? FString::Printf(TEXT("interrupted: %s"), FSandboxBodyTuning::StateName(States.Now)) :
-			!Offer.bWaitLying && ElapsedS >= Offer.UntilS ? FString(TEXT("not taken")) : FString();
-		if (!Why.IsEmpty())
-		{
-			EndOffer(Why);
-		}
-	}
-	if (Offer.bActive && !Offer.bTaken)
-	{
-		FSandboxBehaviourView::FOffer& Record = BehaviourView.Offers[Offer.Record];
-		// Taken: the hand it reaches for holds the offering arm (another hand that held the arm before is no taking: the independent
-		// reading). It gets up on it as told get_up, the offer's command its command (done when it stands).
-		bool bTaken = false;
-		for (const FSandboxBodyHold& Each : Sense.Holds)
-		{
-			bTaken = bTaken || ((Offer.Side == 0 || Offer.Side == 1) && !Offer.Hand.IsNone() && Each.Holder == Offer.Hand &&
-				(Each.Bone == HeldChain[Offer.Side][0] || Each.Bone == HeldChain[Offer.Side][1] || Each.Bone == HeldChain[Offer.Side][2]));
-		}
-		if (bTaken)
-		{
-			Offer.bTaken = true;
-			Offer.TakenS = ElapsedS;
-			Record.TakenS = ElapsedS;
-			Record.Ended = TEXT("taken");
-			Record.EndedS = ElapsedS;
-			// The arm stays placed: it holds on to the hand that took it while it rises (left to the clip, it went where the clip has it,
-			// against the helping hand, whose grip slipped a second into the get-up and whose pull slowed the clip to 0.29).
-			bGetUpCommanded = true;
-			CommandRecord = Offer.CommandIndex;
-			CommandInterruptedS = -1.0e9;
-			LyingS = 0.0;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s a hand takes the hand offered: the body gets up on it"), ElapsedS);
-		}
-		else
-		{
-			// The player's nearest open hand within reach of a shoulder; the arm and the hand, once chosen by the first hand in reach, stay
-			// those (the other hand passing nearer on its way to the other forearm turned the arm's target over by 126 degrees in a frame,
-			// offer_phase_hold).
-			int32 BestSide = -1;
-			double BestCm = Limits.OfferReachCm;
-			FVector BestPoint = FVector::ZeroVector;
-			FName BestHand;
-			for (const FSandboxSeen& Thing : Sense.Seen)
-			{
-				// Open to be chosen; once chosen, followed whatever its grip (it closes to take the hand: let go as it closed, the arm was
-				// released a tick before the take).
-				if (Thing.Kind != ESandboxSeenKind::Hand || (Offer.Hand.IsNone() && Thing.Grip >= Limits.OfferOpenGrip) || (!Offer.Hand.IsNone() && Thing.Name != Offer.Hand))
-				{
-					continue;
-				}
-				for (int32 Side = 0; Side < 2; ++Side)
-				{
-					if (Offer.Side >= 0 && Side != Offer.Side)
-					{
-						continue;
-					}
-					const double Cm = FVector::Dist(Thing.LocationCm, Mesh->GetBoneLocation(HeldChain[Side][2]));
-					if (Cm <= BestCm)
-					{
-						BestCm = Cm;
-						BestSide = Side;
-						BestPoint = Thing.LocationCm;
-						BestHand = Thing.Name;
-					}
-				}
-			}
-			// The arm moves a spoken word's reaction after the command (C39; behaviour.command_react_s, as for get_up), not in the next tick,
-			// and not before the body lies and the cover it was told in is over.
-			const bool bReacted = ElapsedS - Record.TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER && !Offer.bWaitLying &&
-				!(Limits.Protect > 0.5 && ElapsedS < ProtectUntilS) && !bLegCoverPending;
-			if (bReacted && BestSide >= 0 && LimbClaims.WouldHold(ArmLimbs[BestSide], ESandboxLimbUser::Command))
-			{
-				if (Offer.Side < 0)
-				{
-					Offer.Side = BestSide;
-					Offer.Hand = BestHand;
-					Record.Side = BestSide == 0 ? TEXT("left") : TEXT("right");
-				}
-				// Placed again only once a release of that arm has let go: placed while the release still had weight, the target moved from
-				// where the release had it to the player's hand with the weight on (the first reading of the window's code). The arm goes down,
-				// then reaches again, within offer_blend_s.
-				// Any weight left on the hand is a release's (while the arbiter gives the offer the arm, no user above it places it): the offer's,
-				// the struggle's, R2's held arm's (the fourth reading), as the catch waits for any (FSandboxFallRun).
-				const int32 HandEnd = Mesh->GetBoneIndex(Hands[BestSide]);
-				const USandboxAnimInstance* Fading = AnimInstance();
-				const bool bStillLetGo = !Offer.bPlaced && Fading && Fading->GetLimbWeight(HandEnd) > 0.0;
-				if (!Offer.bPlaced && !bStillLetGo)
-				{
-					// Placed (again): its own release, and a struggle's that had the arm, are over (the offer's target is the arm's).
-					bOfferReleasing[BestSide] = false;
-					bStruggleReleasing[BestSide] = false;
-					PlaceOfferArm(BestSide, BestPoint, 1.0);
-					Offer.bPlaced = true;
-					if (Record.ReachS < 0.0)
-					{
-						Record.ReachS = ElapsedS;
-						UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the %s hand reaches for the player's open hand, %.0f cm from its shoulder"),
-							ElapsedS, *Record.Side, BestCm);
-					}
-					if (BehaviourView.Commands.IsValidIndex(Offer.CommandIndex) && BehaviourView.Commands[Offer.CommandIndex].FirstMotionS < 0.0)
-					{
-						BehaviourView.Commands[Offer.CommandIndex].FirstMotionS = ElapsedS;
-					}
-				}
-				else if (USandboxAnimInstance* Animation = Offer.bPlaced ? AnimInstance() : nullptr)
-				{
-					Animation->MoveLimbTarget(Mesh->GetBoneIndex(Hands[BestSide]), BestPoint, nullptr, nullptr, 0.0, 0.0);
-					OfferTarget[BestSide] = BestPoint;
-				}
-				// C39 for give_hand (read only): the body's hand's least gap to the hand it reaches for (while it reaches: not while it waits for
-				// a release to let go, the fourth reading).
-				const FSandboxSensedBody* HandBody = SenseBody(Hands[BestSide]);
-				if (Offer.bPlaced && HandBody && HandBody->IsValidBodyInstance())
-				{
-					const double GapCm = FVector::Dist(HandBody->GetCOMPosition(), BestPoint);
-					Record.GapMinCm = Record.GapMinCm < 0.0 ? GapCm : FMath::Min(Record.GapMinCm, GapCm);
-				}
-			}
-			else if (Offer.bPlaced)
-			{
-				// No open hand in reach (or the arm another's): the arm goes back until one is.
-				ReleaseOfferArm(Offer.Side);
-				Offer.bPlaced = false;
-			}
-		}
-	}
-	else if (Offer.bActive && Offer.bTaken)
-	{
-		// The get-up it began, as the command's: its slowest pace (decision 47: a helping pull does not slow it). The offer is over with
-		// that get-up, however it ends (a later attempt for the command is a get_up's, with its rest, and no help: the independent
-		// reading found a taken offer kept for the command's every attempt, each begun at once, still or not).
-		if (States.Now == ESandboxBodyState::GetUp && BehaviourView.Offers.IsValidIndex(Offer.Record))
-		{
-			BehaviourView.Offers[Offer.Record].PaceMin = FMath::Min(BehaviourView.Offers[Offer.Record].PaceMin, HoldPace);
-			Offer.bGetUpBegun = true;
-		}
-		// The arm holds on to the hand that took it, which it follows, while that hand holds it.
-		bool bStillHeld = false;
-		for (const FSandboxBodyHold& Each : Sense.Holds)
-		{
-			bStillHeld = bStillHeld || (Each.Holder == Offer.Hand &&
-				(Each.Bone == HeldChain[Offer.Side][0] || Each.Bone == HeldChain[Offer.Side][1] || Each.Bone == HeldChain[Offer.Side][2]));
-		}
-		const FSandboxSeen* Taker = Sense.Seen.FindByPredicate([this](const FSandboxSeen& Thing) { return Thing.Name == Offer.Hand; });
-		// The arm is the offer's while no user above it asks for it (the struggle's attempt, a cover, the fall's catch); lost, it is let go
-		// (not written over, ReleaseOfferArm), and placed again once it is the offer's (the independent reading: a struggle's release
-		// faded the arm out and the offer's moves of a target with no weight left it free for good).
-		const bool bArmOurs = LimbClaims.WouldHold(ArmLimbs[Offer.Side], ESandboxLimbUser::Command);
-		if (bStillHeld && Taker && bArmOurs)
-		{
-			// Placed again only once a release of the arm has let go (as above).
-			const USandboxAnimInstance* Fading = AnimInstance();
-			const bool bStillLetGo = !Offer.bPlaced && Fading && Fading->GetLimbWeight(Mesh->GetBoneIndex(Hands[Offer.Side])) > 0.0;
-			if (!Offer.bPlaced && !bStillLetGo)
-			{
-				bOfferReleasing[Offer.Side] = false;
-				bStruggleReleasing[Offer.Side] = false;
-				PlaceOfferArm(Offer.Side, Taker->LocationCm, 1.0);
-				Offer.bPlaced = true;
-			}
-			else if (USandboxAnimInstance* Animation = Offer.bPlaced ? AnimInstance() : nullptr)
-			{
-				Animation->MoveLimbTarget(Mesh->GetBoneIndex(Hands[Offer.Side]), Taker->LocationCm, nullptr, nullptr, 0.0, 0.0);
-				OfferTarget[Offer.Side] = Taker->LocationCm;
-			}
-		}
-		else if (Offer.bPlaced)
-		{
-			ReleaseOfferArm(Offer.Side);
-			Offer.bPlaced = false;
-		}
-		if (!bGetUpCommanded || (Offer.bGetUpBegun && States.Now != ESandboxBodyState::GetUp))
-		{
-			if (Offer.bPlaced)
-			{
-				ReleaseOfferArm(Offer.Side);
-			}
-			Offer = FOfferRun();
-		}
-	}
-	// An arm let go: its fading target is carried with the chest until its weight has gone, unless another user has placed the arm since
-	// (the held arm's answer once a hand took it, a scenario's target, the fall's, the guard's).
-	if (USandboxAnimInstance* Animation = AnimInstance())
-	{
-		const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-		for (int32 Side = 0; Side < 2; ++Side)
-		{
-			if (!bOfferReleasing[Side])
-			{
-				continue;
-			}
-			const int32 End = Mesh->GetBoneIndex(Hands[Side]);
-			const ESandboxLimbUser Holder = LimbClaims.Holder(ArmLimbs[Side]);
-			const bool bOthers = HeldArmAnswer[Side] != 0 || PlacesLimbItself(Holder) ||
-				bStrugglePlaced[Side];
-			if (bOthers || Animation->GetLimbWeight(End) <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
-			{
-				bOfferReleasing[Side] = false;
-				continue;
-			}
-			Animation->MoveLimbTarget(End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(OfferReleaseInChest[Side]), nullptr, nullptr, 0.0, 0.0);
-		}
-	}
-	// The offering arm's muscles: in while its hand is placed, out over offer_blend_s (nothing at all while both shares are 0).
-	bool bChanged = false;
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		const double Wanted = Offer.bActive && Offer.bPlaced && Offer.Side == Side ? 1.0 : 0.0;
-		if (OfferShare[Side] != Wanted)
-		{
-			const double Step = Limits.OfferBlendS > 0.0 ? DeltaTime / Limits.OfferBlendS : 1.0;
-			OfferShare[Side] = Wanted > OfferShare[Side] ? FMath::Min(OfferShare[Side] + Step, 1.0) : FMath::Max(OfferShare[Side] - Step, 0.0);
-			bChanged = true;
-		}
-	}
-	if (bChanged)
-	{
-		PushTuningToControls();
-	}
-}
-
 void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 {
 	SANDBOX_SCOPE(UpdateHeldArms);
@@ -7319,7 +6972,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 	{
 		const FSandboxBodyHold* Hold = nullptr;
 		// The arm of a hand offered and taken is not answered: the hand helps (give_hand; the same rule in UpdateLimbClaims).
-		const bool bHelped = Offer.bActive && Offer.bTaken && Side == Offer.Side;
+		const bool bHelped = Offer->Run.bActive && Offer->Run.bTaken && Side == Offer->Run.Side;
 		if ((bGettingUp || bPullLed) && !bHelped && LimbClaims.WouldHold(ArmLimbs[Side], ESandboxLimbUser::HoldAnswer))
 		{
 			for (const FSandboxBodyHold& Each : Sense.Holds)
@@ -7367,7 +7020,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 				USandboxAnimInstance* Animation = AnimInstance();
 				const int32 End = Mesh->GetBoneIndex(Hands[Side]);
 				// Not once another user has placed the arm (a placer, a hand offered, a struggle).
-				const bool bOthers = bTakenByPlacer || (Offer.bActive && Offer.bPlaced && Offer.Side == Side) || bStrugglePlaced[Side];
+				const bool bOthers = bTakenByPlacer || (Offer->Run.bActive && Offer->Run.bPlaced && Offer->Run.Side == Side) || bStrugglePlaced[Side];
 				if (!Animation || !bChest || bOthers || Animation->GetLimbWeight(End) <= 0.0)
 				{
 					bHeldArmReleasing[Side] = false;
@@ -8675,10 +8328,10 @@ double USandboxBodyController::HoldPaceForceN() const
 	const double PressShare = Tuning.GetUp.HoldPressPace;
 	// R10, step 8's rest (decision 47): in the get-up a hand offered and taken began, a hand that pulls within offer_along_deg of straight up
 	// helps the body up: it does not slow the clip (every get-up clip lifts the body; a pull down or along the floor is a hold as ever).
-	const bool bHelped = Offer.bActive && Offer.bTaken && States.Now == ESandboxBodyState::GetUp;
+	const bool bHelped = Offer->Run.bActive && Offer->Run.bTaken && States.Now == ESandboxBodyState::GetUp;
 	const double CosAlong = FMath::Cos(FMath::DegreesToRadians(Tuning.Behaviour.OfferAlongDeg));
 	// Only the hand that took the hand offered helps (decision 47 speaks of that pull; any other hand is a hold as ever).
-	const FName Helper = Offer.Hand;
+	const FName Helper = Offer->Run.Hand;
 	const auto Helps = [bHelped, CosAlong, Helper](const FSandboxBodyHold& Hold)
 	{
 		return bHelped && Hold.Holder == Helper && !Hold.PullN.IsNearlyZero() && Hold.PullN.GetSafeNormal().Z >= CosAlong;
@@ -13643,8 +13296,8 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		const bool bQuickRest = bGetUpCommanded && BehaviourView.Commands.IsValidIndex(CommandRecord) && BehaviourView.Commands[CommandRecord].FirstMotionS < 0.0;
 		// A hand offered and taken (give_hand): it rises on it command_react_s after the hand took it, still or not (the hand that pulls
 		// moves the body; it would never lie still under it).
-		const bool bOfferTaken = Offer.bActive && Offer.bTaken && bGetUpCommanded;
-		const bool bRested = bOfferTaken ? ElapsedS - Offer.TakenS >= Tuning.Behaviour.CommandReactS - KINDA_SMALL_NUMBER : bQuickRest
+		const bool bOfferTaken = Offer->Run.bActive && Offer->Run.bTaken && bGetUpCommanded;
+		const bool bRested = bOfferTaken ? ElapsedS - Offer->Run.TakenS >= Tuning.Behaviour.CommandReactS - KINDA_SMALL_NUMBER : bQuickRest
 			? LyingS >= FMath::Min(Tuning.Perception.ReactS, GetUpRestS()) - KINDA_SMALL_NUMBER &&
 				ElapsedS - BehaviourView.Commands[CommandRecord].TellS >= Tuning.Behaviour.CommandReactS - KINDA_SMALL_NUMBER
 			: LyingS >= GetUpRestS() - KINDA_SMALL_NUMBER;
@@ -14970,7 +14623,7 @@ bool USandboxBodyController::IsGradedArmFree(int32 Side) const
 	const bool bOwn = bGradedPlaced[Side];
 	const bool bOthers = !bOwn && (Animation->GetLimbWeight(End) > 0.0 || Animation->GetLimbGoalWeight(End) > 0.0);
 	return !bOthers && !IsArmHeld(Side) && Side != FaceHold->HandSide && !BellyHold->bOn && !PalmRun[Side].bOn && !PalmRun[Side].bLetting &&
-		!bHoldReleasing[Side] && !(FallRun.bActive && FallRun.bCatching[Side]) && !(Offer.bActive && Offer.Side == Side) && GuardSide != Side &&
+		!bHoldReleasing[Side] && !(FallRun.bActive && FallRun.bCatching[Side]) && !(Offer->Run.bActive && Offer->Run.Side == Side) && GuardSide != Side &&
 		GuardSecond != Side && !TableRun.bPlaced[Side] && !TableRun.bReleasing[Side] && !bProtectPose;
 }
 
@@ -15600,7 +15253,7 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		constexpr double LowerFrontZ = 0.3;
 		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && Tuning.Behaviour.PalmLowerS > 0.0 && States.Now == ESandboxBodyState::Lying &&
 			End != INDEX_NONE && LowPelvis && LowChest && LowPelvis->IsValidBodyInstance() && LowChest->IsValidBodyInstance() &&
-			TrunkForward().Z >= LowerFrontZ && ElapsedS >= ProtectUntilS && !bProtectPose && !IsArmHeld(Side) && !Offer.bActive &&
+			TrunkForward().Z >= LowerFrontZ && ElapsedS >= ProtectUntilS && !bProtectPose && !IsArmHeld(Side) && !Offer->Run.bActive &&
 			!bGetUpCommanded && !StruggleRun.bAttempting && !IsPosedFromOutside();
 		if (bLowerable)
 		{
@@ -16096,10 +15749,10 @@ void USandboxBodyController::PushTuningToControls()
 		// R10, step 8's rest: the arm of a hand offered (its shoulder, elbow and wrist) is lifted by muscles of its own, in by its share.
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			if (OfferShare[Side] > 0.0 && (Muscle.ChildBone == HeldArmBones[Side][0] || Muscle.ChildBone == HeldArmBones[Side][1] || Muscle.ChildBone == HeldArmBones[Side][2]))
+			if (Offer && Offer->Share[Side] > 0.0 && (Muscle.ChildBone == HeldArmBones[Side][0] || Muscle.ChildBone == HeldArmBones[Side][1] || Muscle.ChildBone == HeldArmBones[Side][2]))
 			{
-				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Tuning.Behaviour.OfferArmsNmPerRad, OfferShare[Side]);
-				Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Behaviour.OfferDampingS, OfferShare[Side]);
+				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Tuning.Behaviour.OfferArmsNmPerRad, Offer->Share[Side]);
+				Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Behaviour.OfferDampingS, Offer->Share[Side]);
 			}
 		}
 		// R10, step 7: a limb pulled in by a struggle, by muscles of the struggle's, in by its share (the attempt's vigour).
@@ -16753,9 +16406,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// R10, step 3: who asks for which limb now, and who holds it.
 	UpdateLimbClaims(DeltaTime);
 	// R10, step 8's rest (behaviour.give_hand): a hand offered, reaching, taken, let go (nothing at all without one).
-	if (Offer.bActive || OfferShare[0] > 0.0 || OfferShare[1] > 0.0 || bOfferReleasing[0] || bOfferReleasing[1])
+	if (Offer->Run.bActive || Offer->Share[0] > 0.0 || Offer->Share[1] > 0.0 || Offer->bReleasing[0] || Offer->bReleasing[1])
 	{
-		UpdateOffer(DeltaTime);
+		Offer->Tick(DeltaTime);
 	}
 	// R10, step 7 (behaviour.struggle): dragged, it struggles by chance (nothing at all with the switch at 0 and no struggle left to end).
 	if (Tuning.Behaviour.Struggle > 0.5 || StruggleRun.bActive || StruggleShare[0] > 0.0 || StruggleShare[1] > 0.0 || StruggleShare[2] > 0.0 ||
