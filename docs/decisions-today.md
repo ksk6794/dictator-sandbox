@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 522; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 523; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1020,7 +1020,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 523 rows (522 numbers; two rows carry the number 390): 317 in force, 149 revised, 14 turned back, 43 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 524 rows (523 numbers; two rows carry the number 390): 317 in force, 149 revised, 14 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1547,6 +1547,7 @@ Of the register's 523 rows (522 numbers; two rows carry the number 390): 317 in 
 | 520 | 12-09 | reactions | in force | A light free thing that comes at the trunk fast is felt as up to 15 N*s, not the fist's 45 (reactions.sharp_trunk_light_ns): on, for his yes |
 | 521 | 12-09 | hands | in force | A held bat swung in under 0.3 s trails the hand and may miss; the hand's spin target (effectors.hand.spin_target) built, at 0; put to him for the headset |
 | 522 | 12-09 | balance | in force | A led body whose leg runs into a heavy thing lying in its way is tripped: the lead dropped, its step not finished (balance.lead_trip_ns 12); a light thing is kicked aside |
+| 523 | 12-09 | balance | one-off | A led body stopped by the static world in its way (a table, a chair) measured and not taken: more falls, none fewer |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

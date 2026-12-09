@@ -19854,6 +19854,23 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A led body pulled into the table and the chair (decision 523)
+
+Decision 522 trips a led body on a thing with weight. The table and the chair of the session room are static, so it does not reach
+them. `pull_walk_forward` was moved into `SessionRoom` three ways (`Saved\Sweeps\n9_walkroom`, films `Saved\Films\wr_table` and
+`wr_table_edge`). Pulled at the table's middle, the body walks into it and stands bent over it with its hands on the top. The hand
+then lets go, its grab overloaded at 390 N, and the body leans over the table at the walk's stop, steps aside and stands. Pulled at the
+table's corner, it leans on the corner with its hands. As the walk's stop lets go at 8.31 s, its pelvis is 30.5 degrees over, which is
+called a fall: it goes down past the corner onto its knees and its front. Pulled past the chair's side, it walks on past it and stands.
+
+A trial stopped the lead as a thing in the way does: a contact of the static world on a led thigh, calf or trunk, pushing it level
+rather than up, summing a value over the flinch's window. The first contact with the table or the chair is a single push of 23 to 58
+N*s, so every value from 5 to 40 N*s acts alike (`Saved\Sweeps\n9_block`). At the table's middle the body stumbles and stands, as before.
+At the corner it falls 3 s sooner. Past the chair, where it walked on and stood, it now falls: stopped in the middle of its step at the
+walk's pace with the hand still pulling, it goes over. More falls and none fewer: not taken, and the code is taken back. The lead's
+carry walking the legs past a chair is the gentler answer, and the fall at the corner comes from leaning there, not from the walk.
+
+
 ### A led body that walks into a heavy thing (decision 522)
 
 The session room has a crate of 10 kg on the floor (decision 512), so a pull walk across the room may meet it. The scenario
