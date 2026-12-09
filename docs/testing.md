@@ -19864,6 +19864,14 @@ the table (10 of 10), the grab demo, the walk's record and replay (18 of 18) and
 added or changed by a switch (`prop_throw_heavy_fast_chest` and `hurt_lying_crate_on_shin` with the fifteen of 04:40), each run 13 times side
 by side in one sweep (`Saved\Sweeps\n9_repeat2`): one hash each, none failed.
 
+### Lighter things let fall on a foot, and the long suite (a probe, without a change; 9 December 2026, 06:08)
+
+`prop_drop_crate_on_foot`'s drop with a box of 0.5 and 2 kg (20 cm) and of 5 kg (30 cm), from 30 and 90 cm (`Saved\Sweeps\n9_lightdrop`): the
+0.5 kg box is not felt from either height, nor the 2 kg from 30 cm; the 5 kg from 30 cm is a flinch of 6.2 N*s and no look; the 2 kg from 90 cm
+(5.0 N*s) and the 5 kg from 90 cm (10.8 N*s) are looked down at and the foot pulled out (decisions 530 and 532), the body 20 to 22 cm back at
+the end. The pull follows the look, so it comes with the blow's size and nothing lighter draws it: left as it is. The suite with `-Long`
+(`stand_npc_10min` too): 445 of 445, every hash of `rev533b`.
+
 ### A body that lies looks at a leg struck by a thing (decision 533)
 
 A crate of 10 kg let fall from about 1 m on a body lying on its back (`hurt_lying_crate_drop`'s throw moved down the body: the left and the
