@@ -19854,7 +19854,7 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
-### The night's last reading of the code (9 December 2026, about 03:20)
+### The night's last reading of the code (9 December 2026, about 02:55)
 
 A fresh reader was given the night's code (`git diff d4474d1..HEAD`, decisions 515 to 525) and asked for defects only. It found none serious
 and four small things. (1) A lying body struck on the trunk might wait up to 4 s for a hand that never goes: on reading the code the try
