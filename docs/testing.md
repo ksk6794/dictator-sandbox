@@ -19924,6 +19924,13 @@ touched a leg within the flinch's window; `getup_held` (a hand pressing a rising
 `prop_drop_crate_on_foot` still passes. (3) `look_downs` was counted when the look was planned: now when the head turns, as `look_blows` is.
 The suite 443 of 443 against `rev530`, one scenario moved (`getup_held`, back), baseline `rev530b`.
 
+The session's own crate (40 cm, 10 kg, `Tools\play_props.json`) let fall from 20 and 50 cm over the shoe's front, 32 and 40 cm in front
+of the pelvis, each foot (`Saved\Sweeps\n9_foot40`, eight drops): five struck a foot; three were looked at down at the foot, two on the right
+foot back along the blow. A log line put in for one run and taken out (`n9_foot40p`) showed why: the tracker of a thing with weight had the
+crate (age 0), and the first frame's impulse went 7.85 N*s down and 7.91 across, the crate's edge striking the toes as it tipped; the rule is
+"more down than across". Left as it is: a lower bar would have a thing thrown at the shin from standing height, which comes down at 35 to 40
+degrees, looked for under the feet instead of at the thrower. On the headset's page: let the crate fall straight over the foot, from low.
+
 Before it, at 03:47, the checks of the whole set on `rev527`'s build after decisions 528 and 529 were taken out: every tool green (the suite 442
 of 442 with the same hashes, the push matrix, the knockdowns, the stand 50 of 50, the seeds 150 of 150, the grab's 93 pulls, the sweep table,
 compliance, the documents), the session's self-tests with things to take, the walk in the room, the grab demo and the walk's record and replay,
