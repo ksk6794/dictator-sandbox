@@ -122,6 +122,16 @@ private:
 	void Finish();
 	/** AQ-1: the game thread's parts a frame, "game_ms" of the metrics. */
 	void WriteGameTimes(FJsonObject& Root) const;
+	/** Finish's parts (AQ-5): what the checks and the result share, worked out once, the checks, and each part of the result. */
+	struct FFinishState;
+	void AddChecks(FFinishState& S);
+	void WriteRunJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
+	void WriteMetricsJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
+	void WriteControlJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
+	void WriteEffectorsJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root);
+	void WritePropsJson(const TSharedRef<FJsonObject>& Root);
+	void WriteFaceJson(const TSharedRef<FJsonObject>& Root);
+	void WriteXrJson(const TSharedRef<FJsonObject>& Root);
 	void FailAndExit(const FString& Message);
 	/** Ends the run: the process exits, or in a batch (UScenarioBatchSubsystem) the next job begins. */
 	void RequestExit(uint8 Code);

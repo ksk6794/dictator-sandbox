@@ -2064,6 +2064,35 @@ void UScenarioRunnerSubsystem::WriteGameTimes(FJsonObject& Root) const
 	Root.SetObjectField(TEXT("game_ms"), Game);
 }
 
+/** What the checks and the parts of the result share (AQ-5): worked out once, by Finish and AddChecks. */
+struct UScenarioRunnerSubsystem::FFinishState
+{
+	double WallTimeS = 0.0;
+	double SimTimeS = 0.0;
+	const USkeletalMeshComponent* Mesh = nullptr;
+	const UPhysicsSettings* PhysicsSettings = nullptr;
+	bool bAtRestAtEnd = false;
+	double TimeToRestS = 0.0;
+	const USandboxBodyController* Controller = nullptr;
+	bool bHaveHead = false;
+	TArray<float> SortedStepMs;
+	bool bFell = false;
+	double FallTimeS = 0.0;
+	double EffectorImpulseNs = 0.0;
+	double EffectorForceN = 0.0;
+	double EffectorPenetrationCm = 0.0;
+	int32 EffectorTunnelFrames = 0;
+	bool bHaveMargins = false;
+	bool bWentDown = false;
+	bool bRestAfterFall = false;
+	double RestAfterFallS = 0.0;
+	FString StateSequence;
+	FString EndState;
+	/** The checks in their order, and whether every one passed. */
+	TArray<TSharedPtr<FJsonValue>> Checks;
+	bool bPass = true;
+};
+
 void UScenarioRunnerSubsystem::Finish()
 {
 	// The hands were given their last targets after the body was last told what they hold: a grip that closed
@@ -2077,9 +2106,347 @@ void UScenarioRunnerSubsystem::Finish()
 	const bool bAtRestAtEnd = LastActiveFrame < TotalFrames - 1;
 	const double TimeToRestS = (LastActiveFrame + 1) * FixedDt;
 
+	// What the checks and the metrics share, worked out once (AQ-5), then each part of the result.
+	FFinishState S;
+	S.WallTimeS = WallTimeS;
+	S.SimTimeS = SimTimeS;
+	S.Mesh = Mesh;
+	S.PhysicsSettings = PhysicsSettings;
+	S.bAtRestAtEnd = bAtRestAtEnd;
+	S.TimeToRestS = TimeToRestS;
+	AddChecks(S);
+	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	WriteRunJson(S, Root);
+	WriteMetricsJson(S, Root);
+	WriteControlJson(S, Root);
+	WriteEffectorsJson(S, Root);
+	WritePropsJson(Root);
+
+	// (Moved into the physics step's summary below.)
+	TArray<float>& SortedStepMs = S.SortedStepMs;
+	TArray<TSharedPtr<FJsonValue>>& Checks = S.Checks;
+	bool& bPass = S.bPass;
+	const auto AddCheck = [&Checks, &bPass](const FString& Name, bool bCheckPass, const TSharedPtr<FJsonValue>& Value, const TSharedPtr<FJsonValue>& Limit)
+	{
+		Checks.Add(MakeShared<FJsonValueObject>(MakeCheck(Name, bCheckPass, Value, Limit)));
+		bPass &= bCheckPass;
+	};
+	const auto Text = [](const FString& Value) -> TSharedPtr<FJsonValue> { return MakeShared<FJsonValueString>(Value); };
+
+	if (Spec.bSimulate)
+	{
+		// Energy of the bodies: kinetic (translation and rotation) and gravitational, above the floor.
+		const TSharedRef<FJsonObject> EnergyJson = MakeShared<FJsonObject>();
+		EnergyJson->SetNumberField(TEXT("peak_kinetic_j"), PeakKineticJ);
+		EnergyJson->SetNumberField(TEXT("final_kinetic_j"), FinalKineticJ);
+		EnergyJson->SetNumberField(TEXT("final_potential_j"), FinalPotentialJ);
+		EnergyJson->SetNumberField(TEXT("max_gain_j"), MaxEnergyGainJ);
+		EnergyJson->SetField(TEXT("max_gain_t"), MaxEnergyGainFrame >= 0 ? Number((MaxEnergyGainFrame + 1) * FixedDt) : Null());
+		Root->SetObjectField(TEXT("energy"), EnergyJson);
+
+		// Penetration of the body into the world and into itself, by scene queries after every frame.
+		const auto NameOrEmpty = [](FName Name) { return Name.IsNone() ? FString() : Name.ToString(); };
+		const TSharedRef<FJsonObject> PenetrationJson = MakeShared<FJsonObject>();
+		PenetrationJson->SetNumberField(TEXT("max_world_cm"), MaxWorldPenetrationCm);
+		PenetrationJson->SetStringField(TEXT("world_bone"), NameOrEmpty(WorldPenetrationBone));
+		PenetrationJson->SetStringField(TEXT("world_into"), NameOrEmpty(WorldPenetrationInto));
+		PenetrationJson->SetField(TEXT("world_t"), WorldPenetrationFrame >= 0 ? Number((WorldPenetrationFrame + 1) * FixedDt) : Null());
+		PenetrationJson->SetNumberField(TEXT("max_self_cm"), MaxSelfPenetrationCm);
+		PenetrationJson->SetStringField(TEXT("self_bone_a"), NameOrEmpty(SelfPenetrationBoneA));
+		PenetrationJson->SetStringField(TEXT("self_bone_b"), NameOrEmpty(SelfPenetrationBoneB));
+		PenetrationJson->SetField(TEXT("self_t"), SelfPenetrationFrame >= 0 ? Number((SelfPenetrationFrame + 1) * FixedDt) : Null());
+		PenetrationJson->SetNumberField(TEXT("spawn_world_cm"), SpawnWorldPenetrationCm);
+		PenetrationJson->SetNumberField(TEXT("spawn_self_cm"), SpawnSelfPenetrationCm);
+		PenetrationJson->SetNumberField(TEXT("unmeasured_shapes"), UnmeasuredShapes);
+		// Pairs of bodies the physics asset lets collide. With 0 the body passes through itself, and max_self_cm reads 0 whatever happens.
+		PenetrationJson->SetNumberField(TEXT("self_collision_pairs"), SelfCollisionPairs);
+		Root->SetObjectField(TEXT("penetration"), PenetrationJson);
+	}
+
+	if (SortedStepMs.Num() > 0)
+	{
+		// Wall-clock time of the solver per frame (all substeps together), headless or rendered.
+		const TSharedRef<FJsonObject> Physics = Summarise(MoveTemp(SortedStepMs));
+		Physics->SetNumberField(TEXT("frames"), PhysicsStepMs.Num());
+		Physics->SetNumberField(TEXT("solver_steps_per_frame"), static_cast<double>(SolverStepsTotal) / PhysicsStepMs.Num());
+		Root->SetObjectField(TEXT("physics_step_ms"), Physics);
+	}
+
+	WriteGameTimes(*Root);
+
+	const TSharedRef<FJsonObject> Hashes = MakeShared<FJsonObject>();
+	Hashes->SetStringField(TEXT("bodies"), FString::Printf(TEXT("%08x"), BodyHash));
+	Hashes->SetStringField(TEXT("bones"), FString::Printf(TEXT("%08x"), BoneHash));
+	Root->SetObjectField(TEXT("hashes"), Hashes);
+
+	// Bounds on any figure of the result, now that it is all there.
+	for (const FScenarioExpect::FMeasure& Measure : Spec.Expect.Measures)
+	{
+		const TSharedPtr<FJsonValue> Value = AtPath(Root, Measure.Path);
+		const EJson Kind = Value.IsValid() ? Value->Type : EJson::None;
+		bool bMeasured = Kind != EJson::None;
+		TSharedPtr<FJsonValue> Limit;
+		if (Measure.bNull)
+		{
+			bMeasured = Kind == EJson::Null;
+			Limit = Null();
+		}
+		else if (Measure.Equals.IsSet())
+		{
+			bMeasured = Kind == EJson::Boolean && Value->AsBool() == Measure.Equals.GetValue();
+			Limit = Boolean(Measure.Equals.GetValue());
+		}
+		else if (Measure.EqualsText.IsSet())
+		{
+			bMeasured = Kind == EJson::String && Value->AsString() == Measure.EqualsText.GetValue();
+			Limit = Text(Measure.EqualsText.GetValue());
+		}
+		else
+		{
+			const TSharedRef<FJsonObject> Bounds = MakeShared<FJsonObject>();
+			bMeasured = Kind == EJson::Number;
+			if (Measure.Min.IsSet())
+			{
+				bMeasured = bMeasured && Value->AsNumber() >= Measure.Min.GetValue();
+				Bounds->SetNumberField(TEXT("min"), Measure.Min.GetValue());
+			}
+			if (Measure.Max.IsSet())
+			{
+				bMeasured = bMeasured && Value->AsNumber() <= Measure.Max.GetValue();
+				Bounds->SetNumberField(TEXT("max"), Measure.Max.GetValue());
+			}
+			Limit = MakeShared<FJsonValueObject>(Bounds);
+		}
+		AddCheck(Measure.Path, bMeasured, Value.IsValid() ? Value : Null(), Limit);
+	}
+	Root->SetBoolField(TEXT("pass"), bPass);
+	Root->SetArrayField(TEXT("checks"), Checks);
+
+	if (FrameWallMs.Num() > 0)
+	{
+		// Frame times of a rendered run. In a headset the frame interval is paced by the compositor,
+		// so gpu_ms is the figure to hold against the frame budget.
+		const TSharedRef<FJsonObject> Performance = MakeShared<FJsonObject>();
+		Performance->SetNumberField(TEXT("frames"), FrameWallMs.Num());
+		Performance->SetObjectField(TEXT("frame_interval_ms"), Summarise(FrameWallMs));
+		Performance->SetObjectField(TEXT("gpu_ms"), Summarise(FrameGpuMs));
+		Performance->SetObjectField(TEXT("game_thread_ms"), Summarise(FrameGameMs));
+		Performance->SetObjectField(TEXT("render_thread_ms"), Summarise(FrameRenderMs));
+		Performance->SetObjectField(TEXT("size_fraction"), Summarise(FrameSizeFraction));
+		Root->SetObjectField(TEXT("performance"), Performance);
+	}
+
+	const TSharedRef<FJsonObject> Renderer = MakeShared<FJsonObject>();
+	for (const TCHAR* Name : RendererCVars)
+	{
+		if (const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Name))
+		{
+			Renderer->SetStringField(Name, Variable->GetString());
+		}
+	}
+	Root->SetObjectField(TEXT("renderer"), Renderer);
+
+	WriteFaceJson(Root);
+
+	WriteXrJson(Root);
+
+	const TSharedRef<FJsonObject> Trace = MakeShared<FJsonObject>();
+	Trace->SetStringField(TEXT("scenario"), Spec.Name);
+	Trace->SetBoolField(TEXT("rendered"), FApp::CanEverRender());
+	Trace->SetArrayField(TEXT("checkpoints"), Checkpoints);
+
+	FString Error;
+	bool bSaved =
+		(!bWriteTrace || SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("trace.json")), Trace, Error, /*bPretty*/ false)) &&
+		SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("metrics.json")), Root, Error) &&
+		(!FaceProbe.IsValid() || FaceProbe->Write(OutDir, Error));
+	const FString SeriesFile = FPaths::Combine(OutDir, TEXT("series.csv"));
+	if (bSaved && !Series.IsEmpty() && !FFileHelper::SaveStringToFile(Series, *SeriesFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	{
+		Error = FString::Printf(TEXT("Cannot write '%s'"), *SeriesFile);
+		bSaved = false;
+	}
+	const FString HandSeriesFile = FPaths::Combine(OutDir, TEXT("hands.csv"));
+	if (bSaved && !HandSeries.IsEmpty() && !FFileHelper::SaveStringToFile(HandSeries, *HandSeriesFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	{
+		Error = FString::Printf(TEXT("Cannot write '%s'"), *HandSeriesFile);
+		bSaved = false;
+	}
+	if (!bSaved)
+	{
+		UE_LOG(LogSandbox, Error, TEXT("Scenario: %s"), *Error);
+		RequestExit(2);
+		return;
+	}
+
+	UE_LOG(LogSandbox, Display, TEXT("Scenario '%s': %s. %.2f s simulated in %.2f s. Metrics: %s"),
+		*Spec.Name, bPass ? TEXT("PASS") : TEXT("FAIL"), SimTimeS, WallTimeS, *FPaths::Combine(OutDir, TEXT("metrics.json")));
+
+	ExitCode = bPass ? 0 : 1;
+	if (!ShotPath.IsEmpty() && FApp::CanEverRender())
+	{
+		// Frame the body wherever it ended up, unless the scenario fixed the camera.
+		if (Camera && Mesh && Mesh->Bodies.Num() > 0 && !Spec.bHasCamera && !FScenarioStage::IsStereo())
+		{
+			const FVector Center = Mesh->Bounds.Origin;
+			const FVector CameraLocation = Center + FVector(-260.0, 180.0, 140.0);
+			Camera->SetActorLocationAndRotation(CameraLocation, (Center - CameraLocation).Rotation());
+		}
+		// The shot is requested a few frames later (see Tick): moving the camera and capturing in the
+		// same frame smears the image with motion blur and unconverged temporal anti-aliasing.
+		FinishCountdown = CameraSettleFrames + ScreenshotFrames;
+		Phase = EPhase::Finishing;
+	}
+	else
+	{
+		RequestExit(ExitCode);
+	}
+}
+
+void UScenarioRunnerSubsystem::WriteFaceJson(const TSharedRef<FJsonObject>& Root)
+{
+	// The face's probe, only in a run that asked for one, and the asks for named expressions, only in a run that made any.
+	const USandboxFaceRigComponent* PosedFace = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
+	const bool bFaceBlinks = PosedFace && PosedFace->GetLife().GetTuning().Blink > 0.0;
+	const bool bFaceEyes = PosedFace && PosedFace->GetLife().HasEyes();
+	const bool bFacePupils = PosedFace && PosedFace->HasPupils();
+	const bool bFaceReacts = PosedFace && PosedFace->GetReact().IsOn();
+	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks || bFaceEyes || bFacePupils || bFaceReacts)
+	{
+		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
+		if (bFaceReacts)
+		{
+			// F12: what the face answered the body with, in order.
+			TArray<TSharedPtr<FJsonValue>> ReactionsJson;
+			for (const USandboxFaceRigComponent::FReaction& Reaction : PosedFace->GetReactions())
+			{
+				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+				One->SetNumberField(TEXT("t"), Reaction.TimeS);
+				One->SetStringField(TEXT("name"), Reaction.Name);
+				One->SetStringField(TEXT("layer"), Reaction.Layer);
+				One->SetNumberField(TEXT("share"), Reaction.Share);
+				One->SetStringField(TEXT("why"), Reaction.Why);
+				One->SetBoolField(TEXT("taken"), Reaction.bTaken);
+				ReactionsJson.Add(MakeShared<FJsonValueObject>(One));
+			}
+			FaceJson->SetArrayField(TEXT("reactions"), ReactionsJson);
+		}
+		if (PosedFace && PosedFace->HasFlush())
+		{
+			// F14: the most the skin was flushed, and its flush at the end; only with face.flush.
+			FaceJson->SetNumberField(TEXT("flush_max"), PosedFace->GetFlushMax());
+			FaceJson->SetNumberField(TEXT("flush_at_end"), PosedFace->GetFlush());
+		}
+		if (bFacePupils)
+		{
+			// Decision 418: how far each pupil points below its joint's look, as measured on the face mesh: left, right.
+			TArray<TSharedPtr<FJsonValue>> Pupils;
+			Pupils.Add(MakeShared<FJsonValueNumber>(PosedFace->GetPupilDownDeg(0)));
+			Pupils.Add(MakeShared<FJsonValueNumber>(PosedFace->GetPupilDownDeg(1)));
+			FaceJson->SetArrayField(TEXT("pupil_down_deg"), Pupils);
+		}
+		if (bFaceEyes)
+		{
+			// F11, step 2: what the eyes looked at, and their small moves.
+			const USandboxFaceRigComponent::FGazeTally& Eyes = PosedFace->GetGaze();
+			const TSharedRef<FJsonObject> EyesJson = MakeShared<FJsonObject>();
+			EyesJson->SetNumberField(TEXT("frames"), Eyes.Frames);
+			EyesJson->SetNumberField(TEXT("at_bound_frames"), Eyes.AtBoundFrames);
+			const int32 Within = Eyes.Frames - Eyes.AtBoundFrames;
+			EyesJson->SetNumberField(TEXT("error_mean_deg"), Within > 0 ? Eyes.ErrorSumDeg / Within : 0.0);
+			EyesJson->SetNumberField(TEXT("error_max_deg"), Eyes.ErrorMaxDeg);
+			EyesJson->SetNumberField(TEXT("darts"), PosedFace->GetLife().GetDarts());
+			EyesJson->SetStringField(TEXT("on_at_end"), Eyes.On.IsNone() ? TEXT("nothing") : Eyes.On.ToString());
+			FaceJson->SetObjectField(TEXT("eyes"), EyesJson);
+		}
+		if (bFaceBlinks)
+		{
+			// F11: the face's own blinks, by the seed its pauses were drawn with.
+			TArray<TSharedPtr<FJsonValue>> StartsJson;
+			for (const double StartS : PosedFace->GetLife().GetBlinkStarts())
+			{
+				StartsJson.Add(MakeShared<FJsonValueNumber>(StartS));
+			}
+			FaceJson->SetNumberField(TEXT("blinks"), StartsJson.Num());
+			FaceJson->SetNumberField(TEXT("blink_seed"), PosedFace->GetLife().GetSeed());
+			FaceJson->SetArrayField(TEXT("blink_starts_s"), StartsJson);
+		}
+		if (FaceProbe.IsValid())
+		{
+			FaceJson->SetNumberField(TEXT("probe_moments"), FaceProbe->NumMoments());
+			FaceJson->SetNumberField(TEXT("probe_vertices"), FaceProbe->NumVertices());
+			FaceJson->SetNumberField(TEXT("morph_targets"), FaceProbe->NumMorphTargets());
+		}
+		if (PosedFace && !PosedFace->GetAsks().IsEmpty())
+		{
+			TArray<TSharedPtr<FJsonValue>> AsksJson;
+			for (const USandboxFaceRigComponent::FAsk& Ask : PosedFace->GetAsks())
+			{
+				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+				One->SetNumberField(TEXT("t"), Ask.TimeS);
+				One->SetStringField(TEXT("name"), Ask.Name);
+				One->SetStringField(TEXT("layer"), Ask.Layer);
+				One->SetNumberField(TEXT("blend_s"), Ask.BlendS);
+				One->SetBoolField(TEXT("taken"), Ask.bTaken);
+				if (!Ask.bTaken)
+				{
+					One->SetStringField(TEXT("reason"), Ask.Reason);
+				}
+				AsksJson.Add(MakeShared<FJsonValueObject>(One));
+			}
+			FaceJson->SetArrayField(TEXT("asks"), AsksJson);
+			// Each layer's expression at the end, and the rig's raw controls that are not 0 then.
+			const TSharedRef<FJsonObject> LayersJson = MakeShared<FJsonObject>();
+			TArray<TPair<FString, FString>> Asked;
+			PosedFace->GetLayers().GetAsked(Asked);
+			for (const TPair<FString, FString>& Layer : Asked)
+			{
+				LayersJson->SetStringField(Layer.Key, Layer.Value);
+			}
+			FaceJson->SetObjectField(TEXT("layers"), LayersJson);
+			const TSharedRef<FJsonObject> ControlsJson = MakeShared<FJsonObject>();
+			TMap<FString, float> Controls;
+			PosedFace->ReadControls(Controls);
+			Controls.KeySort([](const FString& A, const FString& B) { return A < B; });
+			for (const TPair<FString, float>& Control : Controls)
+			{
+				ControlsJson->SetNumberField(Control.Key, Control.Value);
+			}
+			FaceJson->SetObjectField(TEXT("controls_at_end"), ControlsJson);
+		}
+		Root->SetObjectField(TEXT("face"), FaceJson);
+	}
+}
+
+void UScenarioRunnerSubsystem::WriteXrJson(const TSharedRef<FJsonObject>& Root)
+{
+	const TSharedRef<FJsonObject> Xr = MakeShared<FJsonObject>();
+	Xr->SetBoolField(TEXT("stereo"), FScenarioStage::IsStereo());
+	if (GEngine && GEngine->XRSystem.IsValid())
+	{
+		Xr->SetStringField(TEXT("system"), GEngine->XRSystem->GetSystemName().ToString());
+		Xr->SetStringField(TEXT("version"), GEngine->XRSystem->GetVersionString());
+		if (IHeadMountedDisplay* Hmd = GEngine->XRSystem->GetHMDDevice())
+		{
+			const FIntPoint Size = Hmd->GetIdealRenderTargetSize();
+			Xr->SetNumberField(TEXT("render_target_width"), Size.X);
+			Xr->SetNumberField(TEXT("render_target_height"), Size.Y);
+			// Whether the runtime gave a mesh of what the lenses hide, at the run's end: the plugin asks again when the
+			// runtime says the mask changed, and logs only a failure.
+			Xr->SetBoolField(TEXT("hidden_area_mesh"), Hmd->HasHiddenAreaMesh());
+		}
+	}
+	Root->SetObjectField(TEXT("xr"), Xr);
+}
+
+void UScenarioRunnerSubsystem::AddChecks(FFinishState& S)
+{
+	const auto& Mesh = S.Mesh;
+	const auto& bAtRestAtEnd = S.bAtRestAtEnd;
+	const auto& TimeToRestS = S.TimeToRestS;
 	// Checks. The first five always apply (two more for a body under active control); the rest come from the scenario's "expect" block.
-	TArray<TSharedPtr<FJsonValue>> Checks;
-	bool bPass = true;
+	TArray<TSharedPtr<FJsonValue>>& Checks = S.Checks;
+	bool& bPass = S.bPass;
 	const auto AddCheck = [&Checks, &bPass](const FString& Name, bool bCheckPass, const TSharedPtr<FJsonValue>& Value, const TSharedPtr<FJsonValue>& Limit)
 	{
 		Checks.Add(MakeShared<FJsonValueObject>(MakeCheck(Name, bCheckPass, Value, Limit)));
@@ -2727,7 +3094,31 @@ void UScenarioRunnerSubsystem::Finish()
 		AddCheck(TEXT("grab_events"), Controller && Grabbed == Wanted && Controller->GetHolds().Num() == HeldNow, Controller ? Number(Grabbed) : Null(), Number(Wanted));
 	}
 
-	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	// What the parts of the result after the checks share.
+	S.Controller = Controller;
+	S.bHaveHead = bHaveHead;
+	S.SortedStepMs = SortedStepMs;
+	S.bFell = bFell;
+	S.FallTimeS = FallTimeS;
+	S.EffectorImpulseNs = EffectorImpulseNs;
+	S.EffectorForceN = EffectorForceN;
+	S.EffectorPenetrationCm = EffectorPenetrationCm;
+	S.EffectorTunnelFrames = EffectorTunnelFrames;
+	S.bHaveMargins = bHaveMargins;
+	S.bWentDown = bWentDown;
+	S.bRestAfterFall = bRestAfterFall;
+	S.RestAfterFallS = RestAfterFallS;
+	S.StateSequence = StateSequence;
+	S.EndState = EndState;
+}
+
+void UScenarioRunnerSubsystem::WriteRunJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root)
+{
+	const auto& WallTimeS = S.WallTimeS;
+	const auto& SimTimeS = S.SimTimeS;
+	const auto& Mesh = S.Mesh;
+	const auto& PhysicsSettings = S.PhysicsSettings;
+	const auto& bPass = S.bPass;
 	Root->SetBoolField(TEXT("ok"), true);
 	Root->SetBoolField(TEXT("pass"), bPass);
 	Root->SetStringField(TEXT("scenario"), Spec.Name);
@@ -2874,7 +3265,15 @@ void UScenarioRunnerSubsystem::Finish()
 	Body->SetArrayField(TEXT("bodies"), BodyList);
 	Body->SetArrayField(TEXT("joints"), JointList);
 	Root->SetObjectField(TEXT("body"), Body);
+}
 
+void UScenarioRunnerSubsystem::WriteMetricsJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root)
+{
+	const auto& bAtRestAtEnd = S.bAtRestAtEnd;
+	const auto& TimeToRestS = S.TimeToRestS;
+	const auto& bHaveHead = S.bHaveHead;
+	const auto& bFell = S.bFell;
+	const auto& FallTimeS = S.FallTimeS;
 	const TSharedRef<FJsonObject> Metrics = MakeShared<FJsonObject>();
 	// Null for a body that is not simulated: nothing solves its joints, so there is no stretch to measure.
 	Metrics->SetField(TEXT("max_joint_stretch_cm"), Spec.bSimulate ? Number(MaxJointStretchCm) : Null());
@@ -2917,7 +3316,18 @@ void UScenarioRunnerSubsystem::Finish()
 	Metrics->SetNumberField(TEXT("worst_limit_t"), WorstLimitTimeS);
 	Natural.WriteMetrics(*Metrics);
 	Root->SetObjectField(TEXT("metrics"), Metrics);
+}
 
+void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root)
+{
+	const auto& Mesh = S.Mesh;
+	const auto& Controller = S.Controller;
+	const auto& bHaveMargins = S.bHaveMargins;
+	const auto& bWentDown = S.bWentDown;
+	const auto& bRestAfterFall = S.bRestAfterFall;
+	const auto& RestAfterFallS = S.RestAfterFallS;
+	const auto& StateSequence = S.StateSequence;
+	const auto& EndState = S.EndState;
 	const TSharedRef<FJsonObject> ControlJson = MakeShared<FJsonObject>();
 	ControlJson->SetStringField(TEXT("mode"), Controller ? TEXT("active") : TEXT("passive"));
 	if (Controller)
@@ -3961,7 +4371,14 @@ void UScenarioRunnerSubsystem::Finish()
 		ControlJson->SetArrayField(TEXT("events"), EventsJson);
 	}
 	Root->SetObjectField(TEXT("control"), ControlJson);
+}
 
+void UScenarioRunnerSubsystem::WriteEffectorsJson(const FFinishState& S, const TSharedRef<FJsonObject>& Root)
+{
+	const auto& EffectorImpulseNs = S.EffectorImpulseNs;
+	const auto& EffectorForceN = S.EffectorForceN;
+	const auto& EffectorPenetrationCm = S.EffectorPenetrationCm;
+	const auto& EffectorTunnelFrames = S.EffectorTunnelFrames;
 	if (EffectorRig)
 	{
 		// The player's hands: what each one touched and how hard, from its own contact events.
@@ -4067,7 +4484,10 @@ void UScenarioRunnerSubsystem::Finish()
 		EffectorsJson->SetObjectField(TEXT("list"), List);
 		Root->SetObjectField(TEXT("effectors"), EffectorsJson);
 	}
+}
 
+void UScenarioRunnerSubsystem::WritePropsJson(const TSharedRef<FJsonObject>& Root)
+{
 	if (Props.Num() > 0)
 	{
 		TArray<TSharedPtr<FJsonValue>> PropsJson;
@@ -4132,301 +4552,6 @@ void UScenarioRunnerSubsystem::Finish()
 			PropsJson.Add(MakeShared<FJsonValueObject>(Entry));
 		}
 		Root->SetArrayField(TEXT("props"), PropsJson);
-	}
-
-	if (Spec.bSimulate)
-	{
-		// Energy of the bodies: kinetic (translation and rotation) and gravitational, above the floor.
-		const TSharedRef<FJsonObject> EnergyJson = MakeShared<FJsonObject>();
-		EnergyJson->SetNumberField(TEXT("peak_kinetic_j"), PeakKineticJ);
-		EnergyJson->SetNumberField(TEXT("final_kinetic_j"), FinalKineticJ);
-		EnergyJson->SetNumberField(TEXT("final_potential_j"), FinalPotentialJ);
-		EnergyJson->SetNumberField(TEXT("max_gain_j"), MaxEnergyGainJ);
-		EnergyJson->SetField(TEXT("max_gain_t"), MaxEnergyGainFrame >= 0 ? Number((MaxEnergyGainFrame + 1) * FixedDt) : Null());
-		Root->SetObjectField(TEXT("energy"), EnergyJson);
-
-		// Penetration of the body into the world and into itself, by scene queries after every frame.
-		const auto NameOrEmpty = [](FName Name) { return Name.IsNone() ? FString() : Name.ToString(); };
-		const TSharedRef<FJsonObject> PenetrationJson = MakeShared<FJsonObject>();
-		PenetrationJson->SetNumberField(TEXT("max_world_cm"), MaxWorldPenetrationCm);
-		PenetrationJson->SetStringField(TEXT("world_bone"), NameOrEmpty(WorldPenetrationBone));
-		PenetrationJson->SetStringField(TEXT("world_into"), NameOrEmpty(WorldPenetrationInto));
-		PenetrationJson->SetField(TEXT("world_t"), WorldPenetrationFrame >= 0 ? Number((WorldPenetrationFrame + 1) * FixedDt) : Null());
-		PenetrationJson->SetNumberField(TEXT("max_self_cm"), MaxSelfPenetrationCm);
-		PenetrationJson->SetStringField(TEXT("self_bone_a"), NameOrEmpty(SelfPenetrationBoneA));
-		PenetrationJson->SetStringField(TEXT("self_bone_b"), NameOrEmpty(SelfPenetrationBoneB));
-		PenetrationJson->SetField(TEXT("self_t"), SelfPenetrationFrame >= 0 ? Number((SelfPenetrationFrame + 1) * FixedDt) : Null());
-		PenetrationJson->SetNumberField(TEXT("spawn_world_cm"), SpawnWorldPenetrationCm);
-		PenetrationJson->SetNumberField(TEXT("spawn_self_cm"), SpawnSelfPenetrationCm);
-		PenetrationJson->SetNumberField(TEXT("unmeasured_shapes"), UnmeasuredShapes);
-		// Pairs of bodies the physics asset lets collide. With 0 the body passes through itself, and max_self_cm reads 0 whatever happens.
-		PenetrationJson->SetNumberField(TEXT("self_collision_pairs"), SelfCollisionPairs);
-		Root->SetObjectField(TEXT("penetration"), PenetrationJson);
-	}
-
-	if (SortedStepMs.Num() > 0)
-	{
-		// Wall-clock time of the solver per frame (all substeps together), headless or rendered.
-		const TSharedRef<FJsonObject> Physics = Summarise(MoveTemp(SortedStepMs));
-		Physics->SetNumberField(TEXT("frames"), PhysicsStepMs.Num());
-		Physics->SetNumberField(TEXT("solver_steps_per_frame"), static_cast<double>(SolverStepsTotal) / PhysicsStepMs.Num());
-		Root->SetObjectField(TEXT("physics_step_ms"), Physics);
-	}
-
-	WriteGameTimes(*Root);
-
-	const TSharedRef<FJsonObject> Hashes = MakeShared<FJsonObject>();
-	Hashes->SetStringField(TEXT("bodies"), FString::Printf(TEXT("%08x"), BodyHash));
-	Hashes->SetStringField(TEXT("bones"), FString::Printf(TEXT("%08x"), BoneHash));
-	Root->SetObjectField(TEXT("hashes"), Hashes);
-
-	// Bounds on any figure of the result, now that it is all there.
-	for (const FScenarioExpect::FMeasure& Measure : Spec.Expect.Measures)
-	{
-		const TSharedPtr<FJsonValue> Value = AtPath(Root, Measure.Path);
-		const EJson Kind = Value.IsValid() ? Value->Type : EJson::None;
-		bool bMeasured = Kind != EJson::None;
-		TSharedPtr<FJsonValue> Limit;
-		if (Measure.bNull)
-		{
-			bMeasured = Kind == EJson::Null;
-			Limit = Null();
-		}
-		else if (Measure.Equals.IsSet())
-		{
-			bMeasured = Kind == EJson::Boolean && Value->AsBool() == Measure.Equals.GetValue();
-			Limit = Boolean(Measure.Equals.GetValue());
-		}
-		else if (Measure.EqualsText.IsSet())
-		{
-			bMeasured = Kind == EJson::String && Value->AsString() == Measure.EqualsText.GetValue();
-			Limit = Text(Measure.EqualsText.GetValue());
-		}
-		else
-		{
-			const TSharedRef<FJsonObject> Bounds = MakeShared<FJsonObject>();
-			bMeasured = Kind == EJson::Number;
-			if (Measure.Min.IsSet())
-			{
-				bMeasured = bMeasured && Value->AsNumber() >= Measure.Min.GetValue();
-				Bounds->SetNumberField(TEXT("min"), Measure.Min.GetValue());
-			}
-			if (Measure.Max.IsSet())
-			{
-				bMeasured = bMeasured && Value->AsNumber() <= Measure.Max.GetValue();
-				Bounds->SetNumberField(TEXT("max"), Measure.Max.GetValue());
-			}
-			Limit = MakeShared<FJsonValueObject>(Bounds);
-		}
-		AddCheck(Measure.Path, bMeasured, Value.IsValid() ? Value : Null(), Limit);
-	}
-	Root->SetBoolField(TEXT("pass"), bPass);
-	Root->SetArrayField(TEXT("checks"), Checks);
-
-	if (FrameWallMs.Num() > 0)
-	{
-		// Frame times of a rendered run. In a headset the frame interval is paced by the compositor,
-		// so gpu_ms is the figure to hold against the frame budget.
-		const TSharedRef<FJsonObject> Performance = MakeShared<FJsonObject>();
-		Performance->SetNumberField(TEXT("frames"), FrameWallMs.Num());
-		Performance->SetObjectField(TEXT("frame_interval_ms"), Summarise(FrameWallMs));
-		Performance->SetObjectField(TEXT("gpu_ms"), Summarise(FrameGpuMs));
-		Performance->SetObjectField(TEXT("game_thread_ms"), Summarise(FrameGameMs));
-		Performance->SetObjectField(TEXT("render_thread_ms"), Summarise(FrameRenderMs));
-		Performance->SetObjectField(TEXT("size_fraction"), Summarise(FrameSizeFraction));
-		Root->SetObjectField(TEXT("performance"), Performance);
-	}
-
-	const TSharedRef<FJsonObject> Renderer = MakeShared<FJsonObject>();
-	for (const TCHAR* Name : RendererCVars)
-	{
-		if (const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Name))
-		{
-			Renderer->SetStringField(Name, Variable->GetString());
-		}
-	}
-	Root->SetObjectField(TEXT("renderer"), Renderer);
-
-	// The face's probe, only in a run that asked for one, and the asks for named expressions, only in a run that made any.
-	const USandboxFaceRigComponent* PosedFace = Ragdoll ? Ragdoll->FindComponentByClass<USandboxFaceRigComponent>() : nullptr;
-	const bool bFaceBlinks = PosedFace && PosedFace->GetLife().GetTuning().Blink > 0.0;
-	const bool bFaceEyes = PosedFace && PosedFace->GetLife().HasEyes();
-	const bool bFacePupils = PosedFace && PosedFace->HasPupils();
-	const bool bFaceReacts = PosedFace && PosedFace->GetReact().IsOn();
-	if (FaceProbe.IsValid() || (PosedFace && !PosedFace->GetAsks().IsEmpty()) || bFaceBlinks || bFaceEyes || bFacePupils || bFaceReacts)
-	{
-		const TSharedRef<FJsonObject> FaceJson = MakeShared<FJsonObject>();
-		if (bFaceReacts)
-		{
-			// F12: what the face answered the body with, in order.
-			TArray<TSharedPtr<FJsonValue>> ReactionsJson;
-			for (const USandboxFaceRigComponent::FReaction& Reaction : PosedFace->GetReactions())
-			{
-				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
-				One->SetNumberField(TEXT("t"), Reaction.TimeS);
-				One->SetStringField(TEXT("name"), Reaction.Name);
-				One->SetStringField(TEXT("layer"), Reaction.Layer);
-				One->SetNumberField(TEXT("share"), Reaction.Share);
-				One->SetStringField(TEXT("why"), Reaction.Why);
-				One->SetBoolField(TEXT("taken"), Reaction.bTaken);
-				ReactionsJson.Add(MakeShared<FJsonValueObject>(One));
-			}
-			FaceJson->SetArrayField(TEXT("reactions"), ReactionsJson);
-		}
-		if (PosedFace && PosedFace->HasFlush())
-		{
-			// F14: the most the skin was flushed, and its flush at the end; only with face.flush.
-			FaceJson->SetNumberField(TEXT("flush_max"), PosedFace->GetFlushMax());
-			FaceJson->SetNumberField(TEXT("flush_at_end"), PosedFace->GetFlush());
-		}
-		if (bFacePupils)
-		{
-			// Decision 418: how far each pupil points below its joint's look, as measured on the face mesh: left, right.
-			TArray<TSharedPtr<FJsonValue>> Pupils;
-			Pupils.Add(MakeShared<FJsonValueNumber>(PosedFace->GetPupilDownDeg(0)));
-			Pupils.Add(MakeShared<FJsonValueNumber>(PosedFace->GetPupilDownDeg(1)));
-			FaceJson->SetArrayField(TEXT("pupil_down_deg"), Pupils);
-		}
-		if (bFaceEyes)
-		{
-			// F11, step 2: what the eyes looked at, and their small moves.
-			const USandboxFaceRigComponent::FGazeTally& Eyes = PosedFace->GetGaze();
-			const TSharedRef<FJsonObject> EyesJson = MakeShared<FJsonObject>();
-			EyesJson->SetNumberField(TEXT("frames"), Eyes.Frames);
-			EyesJson->SetNumberField(TEXT("at_bound_frames"), Eyes.AtBoundFrames);
-			const int32 Within = Eyes.Frames - Eyes.AtBoundFrames;
-			EyesJson->SetNumberField(TEXT("error_mean_deg"), Within > 0 ? Eyes.ErrorSumDeg / Within : 0.0);
-			EyesJson->SetNumberField(TEXT("error_max_deg"), Eyes.ErrorMaxDeg);
-			EyesJson->SetNumberField(TEXT("darts"), PosedFace->GetLife().GetDarts());
-			EyesJson->SetStringField(TEXT("on_at_end"), Eyes.On.IsNone() ? TEXT("nothing") : Eyes.On.ToString());
-			FaceJson->SetObjectField(TEXT("eyes"), EyesJson);
-		}
-		if (bFaceBlinks)
-		{
-			// F11: the face's own blinks, by the seed its pauses were drawn with.
-			TArray<TSharedPtr<FJsonValue>> StartsJson;
-			for (const double StartS : PosedFace->GetLife().GetBlinkStarts())
-			{
-				StartsJson.Add(MakeShared<FJsonValueNumber>(StartS));
-			}
-			FaceJson->SetNumberField(TEXT("blinks"), StartsJson.Num());
-			FaceJson->SetNumberField(TEXT("blink_seed"), PosedFace->GetLife().GetSeed());
-			FaceJson->SetArrayField(TEXT("blink_starts_s"), StartsJson);
-		}
-		if (FaceProbe.IsValid())
-		{
-			FaceJson->SetNumberField(TEXT("probe_moments"), FaceProbe->NumMoments());
-			FaceJson->SetNumberField(TEXT("probe_vertices"), FaceProbe->NumVertices());
-			FaceJson->SetNumberField(TEXT("morph_targets"), FaceProbe->NumMorphTargets());
-		}
-		if (PosedFace && !PosedFace->GetAsks().IsEmpty())
-		{
-			TArray<TSharedPtr<FJsonValue>> AsksJson;
-			for (const USandboxFaceRigComponent::FAsk& Ask : PosedFace->GetAsks())
-			{
-				const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
-				One->SetNumberField(TEXT("t"), Ask.TimeS);
-				One->SetStringField(TEXT("name"), Ask.Name);
-				One->SetStringField(TEXT("layer"), Ask.Layer);
-				One->SetNumberField(TEXT("blend_s"), Ask.BlendS);
-				One->SetBoolField(TEXT("taken"), Ask.bTaken);
-				if (!Ask.bTaken)
-				{
-					One->SetStringField(TEXT("reason"), Ask.Reason);
-				}
-				AsksJson.Add(MakeShared<FJsonValueObject>(One));
-			}
-			FaceJson->SetArrayField(TEXT("asks"), AsksJson);
-			// Each layer's expression at the end, and the rig's raw controls that are not 0 then.
-			const TSharedRef<FJsonObject> LayersJson = MakeShared<FJsonObject>();
-			TArray<TPair<FString, FString>> Asked;
-			PosedFace->GetLayers().GetAsked(Asked);
-			for (const TPair<FString, FString>& Layer : Asked)
-			{
-				LayersJson->SetStringField(Layer.Key, Layer.Value);
-			}
-			FaceJson->SetObjectField(TEXT("layers"), LayersJson);
-			const TSharedRef<FJsonObject> ControlsJson = MakeShared<FJsonObject>();
-			TMap<FString, float> Controls;
-			PosedFace->ReadControls(Controls);
-			Controls.KeySort([](const FString& A, const FString& B) { return A < B; });
-			for (const TPair<FString, float>& Control : Controls)
-			{
-				ControlsJson->SetNumberField(Control.Key, Control.Value);
-			}
-			FaceJson->SetObjectField(TEXT("controls_at_end"), ControlsJson);
-		}
-		Root->SetObjectField(TEXT("face"), FaceJson);
-	}
-
-	const TSharedRef<FJsonObject> Xr = MakeShared<FJsonObject>();
-	Xr->SetBoolField(TEXT("stereo"), FScenarioStage::IsStereo());
-	if (GEngine && GEngine->XRSystem.IsValid())
-	{
-		Xr->SetStringField(TEXT("system"), GEngine->XRSystem->GetSystemName().ToString());
-		Xr->SetStringField(TEXT("version"), GEngine->XRSystem->GetVersionString());
-		if (IHeadMountedDisplay* Hmd = GEngine->XRSystem->GetHMDDevice())
-		{
-			const FIntPoint Size = Hmd->GetIdealRenderTargetSize();
-			Xr->SetNumberField(TEXT("render_target_width"), Size.X);
-			Xr->SetNumberField(TEXT("render_target_height"), Size.Y);
-			// Whether the runtime gave a mesh of what the lenses hide, at the run's end: the plugin asks again when the
-			// runtime says the mask changed, and logs only a failure.
-			Xr->SetBoolField(TEXT("hidden_area_mesh"), Hmd->HasHiddenAreaMesh());
-		}
-	}
-	Root->SetObjectField(TEXT("xr"), Xr);
-
-	const TSharedRef<FJsonObject> Trace = MakeShared<FJsonObject>();
-	Trace->SetStringField(TEXT("scenario"), Spec.Name);
-	Trace->SetBoolField(TEXT("rendered"), FApp::CanEverRender());
-	Trace->SetArrayField(TEXT("checkpoints"), Checkpoints);
-
-	FString Error;
-	bool bSaved =
-		(!bWriteTrace || SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("trace.json")), Trace, Error, /*bPretty*/ false)) &&
-		SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("metrics.json")), Root, Error) &&
-		(!FaceProbe.IsValid() || FaceProbe->Write(OutDir, Error));
-	const FString SeriesFile = FPaths::Combine(OutDir, TEXT("series.csv"));
-	if (bSaved && !Series.IsEmpty() && !FFileHelper::SaveStringToFile(Series, *SeriesFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-	{
-		Error = FString::Printf(TEXT("Cannot write '%s'"), *SeriesFile);
-		bSaved = false;
-	}
-	const FString HandSeriesFile = FPaths::Combine(OutDir, TEXT("hands.csv"));
-	if (bSaved && !HandSeries.IsEmpty() && !FFileHelper::SaveStringToFile(HandSeries, *HandSeriesFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-	{
-		Error = FString::Printf(TEXT("Cannot write '%s'"), *HandSeriesFile);
-		bSaved = false;
-	}
-	if (!bSaved)
-	{
-		UE_LOG(LogSandbox, Error, TEXT("Scenario: %s"), *Error);
-		RequestExit(2);
-		return;
-	}
-
-	UE_LOG(LogSandbox, Display, TEXT("Scenario '%s': %s. %.2f s simulated in %.2f s. Metrics: %s"),
-		*Spec.Name, bPass ? TEXT("PASS") : TEXT("FAIL"), SimTimeS, WallTimeS, *FPaths::Combine(OutDir, TEXT("metrics.json")));
-
-	ExitCode = bPass ? 0 : 1;
-	if (!ShotPath.IsEmpty() && FApp::CanEverRender())
-	{
-		// Frame the body wherever it ended up, unless the scenario fixed the camera.
-		if (Camera && Mesh && Mesh->Bodies.Num() > 0 && !Spec.bHasCamera && !FScenarioStage::IsStereo())
-		{
-			const FVector Center = Mesh->Bounds.Origin;
-			const FVector CameraLocation = Center + FVector(-260.0, 180.0, 140.0);
-			Camera->SetActorLocationAndRotation(CameraLocation, (Center - CameraLocation).Rotation());
-		}
-		// The shot is requested a few frames later (see Tick): moving the camera and capturing in the
-		// same frame smears the image with motion blur and unconverged temporal anti-aliasing.
-		FinishCountdown = CameraSettleFrames + ScreenshotFrames;
-		Phase = EPhase::Finishing;
-	}
-	else
-	{
-		RequestExit(ExitCode);
 	}
 }
 
