@@ -4,7 +4,13 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include "Engine/World.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "SandboxBodyController.h"
+#include "SandboxBodyProbe.h"
+#include "SandboxEffectorComponent.h"
+#include "SandboxEffectorRig.h"
+#include "SandboxShapes.h"
 
 void FGetUpStartTracker::OnFrame(const FScenarioFrame& Frame)
 {
@@ -221,4 +227,291 @@ void FBlowTracker::Write(FJsonObject& ControlJson) const
 		BlowsJson.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	ControlJson.SetArrayField(TEXT("blows"), BlowsJson);
+}
+
+void FPropTracker::OnProp(int32 Index, const AActor* Prop, const UPrimitiveComponent* Box, const FBodyInstance& Body, const FTransform& Transform,
+	const FScenarioFrame& Frame, const ASandboxEffectorRig* EffectorRig)
+{
+	const FBodyInstance* PropBody = &Body;
+	const TArray<FSandboxBodySample>& Bodies = *Frame.Bodies;
+	const USkeletalMeshComponent* Mesh = Frame.Mesh;
+	const int32 FrameIndex = Frame.FrameIndex;
+	const double FixedDt = Frame.FixedDt;
+	UWorld* World = Frame.World;
+	FPropTrack& Track = Tracks[Index];
+	Track.TravelCm = FMath::Max(Track.TravelCm, FVector::Dist(Transform.GetLocation(), Track.Start));
+	Track.MaxSpeedCmS = FMath::Max(Track.MaxSpeedCmS, PropBody->GetUnrealWorldVelocity().Size());
+	// The throw's measure (read only): the frame its last hand lets go, its speed and that hand's speed the frame before.
+	if (EffectorRig)
+	{
+		int32 HeldBy = 0;
+		FVector HandVelocity = FVector::ZeroVector;
+		for (const USandboxEffectorComponent* Effector : EffectorRig->GetEffectors())
+		{
+			if (Effector && Effector->IsGrabbing() && Effector->GetGrabbedComponent() == Box)
+			{
+				++HeldBy;
+				HandVelocity += Effector->GetHandVelocity();
+			}
+		}
+		if (Track.HeldBy > 0 && HeldBy == 0)
+		{
+			Track.ReleaseSpeedCmS = PropBody->GetUnrealWorldVelocity().Size();
+			Track.ReleaseHandSpeedCmS = Track.HandVelocityCmS.Size();
+			Track.ReleaseSpinRadS = PropBody->GetUnrealWorldAngularVelocityInRadians().Size();
+			Track.ReleaseVelocityCmS = PropBody->GetUnrealWorldVelocity();
+			Track.ReleaseComCm = PropBody->GetCOMPosition();
+			// A new throw: what it meets is its own.
+			Track.ThrownMetS = -1.0;
+			Track.ThrownMetBone = NAME_None;
+			Track.ThrownMetSpeedCmS = -1.0;
+			Track.ThrownImpulseNs = -1.0;
+			Track.ThrownStruckChangeCmS = -1.0;
+			// What it lay on or was pushed against before it was taken up is not what it came down on.
+			Track.WorldFirstS = -1.0;
+			Track.WorldFirstWhat.Reset();
+			Track.WorldFirstSpeedCmS = -1.0;
+			Track.WorldTouches = 0;
+			Track.WorldLastContactS = -1.0;
+			Track.BounceCm = -1.0;
+			Track.FloorPathCm = 0.0;
+			Track.TurnedAfterTouchRad = 0.0;
+			Track.LastMovingS = -1.0;
+			Track.WorldFirstComCm = FVector::ZeroVector;
+			Track.WorldFirstInLevel = FVector::ZeroVector;
+			Track.ReboundCmS = -1.0;
+			Track.ReboundCm = -1.0;
+			Track.WorldTunnelFrames = 0;
+			// The state seen here is after FrameIndex + 1 steps (as series.csv counts them).
+			Track.ReleaseS = (FrameIndex + 1) * FixedDt;
+		}
+		Track.HeldBy = HeldBy;
+		Track.HandVelocityCmS = HeldBy > 0 ? HandVelocity / HeldBy : FVector::ZeroVector;
+	}
+	// A held thing's blow (decision 474; read only): of the frames a held thing comes within reach of a body of the character (from
+	// points along the longest axis of each of its boxes against that body's shapes that collide), the one it came fastest, and what
+	// that body's speed does in the next PropStruckWindowS (a touch before the blow, the stick laid on the shoulder as it is wound up,
+	// is a slower meeting).
+	{
+		// Within reach: the box's surface within this of the body's (a probe's tolerance, not tuning); the points along each box's
+		// longest axis; how long after the meeting the struck body's change of speed is read (a blow's own time, as the hand's 0.15 s).
+		constexpr double PropReachCm = 0.5;
+		constexpr int32 PropAxisPoints = 13;
+		constexpr double PropStruckWindowS = 0.15;
+		const double NowS = (FrameIndex + 1) * FixedDt;
+		const UBodySetup* Setup = PropBody->GetBodySetup();
+		TSet<FName> WithinNow;
+		if (Track.HeldBy > 0 && Setup)
+		{
+			// Each body's nearest point of the thing this frame, from points along the middle line of each of its shapes: a box's
+			// longest axis, its thickness the smaller half of the other two; a turned thing's capsule's axis, its thickness the radius
+			// (the bat, decision 495, is capsules alone, and its blows were not read before the throws of item 4).
+			TMap<FName, TPair<double, FVector>> Nearest;
+			const auto Probe = [&](const FVector& FromCm, const FVector& ToCm, double Thick, int32 Points)
+			{
+				for (int32 Point = 0; Point < Points; ++Point)
+				{
+					const FVector World = Points > 1 ? FMath::Lerp(FromCm, ToCm, double(Point) / (Points - 1)) : FromCm;
+					for (const FSandboxBodySample& Sample : Bodies)
+					{
+						const FBodyInstance* Part = Mesh->GetBodyInstance(Sample.Bone);
+						FVector OnBody;
+						const float Distance = Part ? SandboxShapes::DistanceToBody(*Part, World, OnBody) : -1.0f;
+						TPair<double, FVector>* Best = Nearest.Find(Sample.Bone);
+						if (Distance >= 0.0f && (!Best || Distance - Thick < Best->Key))
+						{
+							Nearest.Add(Sample.Bone, TPair<double, FVector>(Distance - Thick, World));
+						}
+					}
+				}
+			};
+			for (const FKBoxElem& Elem : Setup->AggGeom.BoxElems)
+			{
+				const FTransform ElemWorld = Elem.GetTransform() * Transform;
+				const double Half[3] = { Elem.X * 0.5, Elem.Y * 0.5, Elem.Z * 0.5 };
+				const int32 Long = Half[0] >= Half[1] && Half[0] >= Half[2] ? 0 : Half[1] >= Half[2] ? 1 : 2;
+				FVector From = FVector::ZeroVector;
+				FVector To = FVector::ZeroVector;
+				From[Long] = -Half[Long];
+				To[Long] = Half[Long];
+				Probe(ElemWorld.TransformPosition(From), ElemWorld.TransformPosition(To), FMath::Min(Half[(Long + 1) % 3], Half[(Long + 2) % 3]), PropAxisPoints);
+			}
+			// A capsule's points no further apart than this along its axis (a probe's spacing, not tuning: a bat's 84 cm are about
+			// 25 points, as the stick's 13 over its length were near 7 cm apart).
+			constexpr double PropCapsulePointCm = 4.0;
+			for (const FKSphylElem& Elem : Setup->AggGeom.SphylElems)
+			{
+				const FTransform ElemWorld = Elem.GetTransform() * Transform;
+				const FVector Half(0.0, 0.0, Elem.Length * 0.5);
+				Probe(ElemWorld.TransformPosition(-Half), ElemWorld.TransformPosition(Half), Elem.Radius,
+					FMath::Max(2, FMath::CeilToInt32(Elem.Length / PropCapsulePointCm) + 1));
+			}
+			for (const TPair<FName, TPair<double, FVector>>& Each : Nearest)
+			{
+				if (Each.Value.Key > PropReachCm)
+				{
+					continue;
+				}
+				WithinNow.Add(Each.Key);
+				if (Track.Within.Contains(Each.Key))
+				{
+					continue;
+				}
+				const FName NearestBone = Each.Key;
+				const FVector PointVelocity = Track.LastVelocity + FVector::CrossProduct(Track.LastAngular, Each.Value.Value - Track.LastCom);
+				const FVector* BoneBefore = PropLastBoneVelocity.Find(NearestBone);
+				const FVector Before = BoneBefore ? *BoneBefore : FVector::ZeroVector;
+				const double Speed = (PointVelocity - Before).Size();
+				if (Speed > Track.MetSpeedCmS)
+				{
+					Track.MetS = NowS;
+					Track.MetBone = NearestBone;
+					Track.StruckBefore = Before;
+					Track.MetSpeedCmS = Speed;
+					Track.StruckChangeCmS = 0.0;
+				}
+			}
+		}
+		Track.Within = MoveTemp(WithinNow);
+		if (Track.MetS >= 0.0 && NowS - Track.MetS <= PropStruckWindowS + KINDA_SMALL_NUMBER)
+		{
+			if (const FSandboxBodySample* Struck = Bodies.FindByPredicate([&Track](const FSandboxBodySample& Body) { return Body.Bone == Track.MetBone; }))
+			{
+				Track.StruckChangeCmS = FMath::Max(Track.StruckChangeCmS, (Struck->LinearVelocity - Track.StruckBefore).Size());
+			}
+		}
+		// What a thrown thing strikes (read only; item 4 of the owner's list of 8 December), from its own contact events of the step
+		// just ended. A touch of the world is contact after this long without any: a bounce's flight is longer, a thing that rocks
+		// or slides on the floor keeps touching (a probe's gap, not tuning: two frames).
+		constexpr double PropTouchGapS = 2.0 / 90.0;
+		const bool bThrown = Track.HeldBy == 0 && Track.ReleaseS >= 0.0;
+		// The world's touches are counted of a thing no hand holds: from its last release, or from the run's start for one never
+		// taken up (one dropped: item 5, the bounce and the roll). What a thing struck of the body is a throw's only.
+		const bool bFree = Track.HeldBy == 0;
+		const FVector ComNow = PropBody->GetCOMPosition();
+		bool bWorldNow = false;
+		for (const FPropTrack::FPendingHit& Hit : Track.PendingHits)
+		{
+			if (!Hit.bCharacter)
+			{
+				if (!bFree)
+				{
+					continue;
+				}
+				if (!bWorldNow && (Track.WorldLastContactS < 0.0 || NowS - Track.WorldLastContactS > PropTouchGapS + KINDA_SMALL_NUMBER))
+				{
+					++Track.WorldTouches;
+					// A bounce is measured from where its touch was.
+					Track.TouchComZ = ComNow.Z;
+					Track.BounceCm = FMath::Max(Track.BounceCm, 0.0);
+					if (Track.WorldFirstS < 0.0)
+					{
+						Track.WorldFirstS = NowS;
+						Track.WorldFirstWhat = Hit.What;
+						Track.WorldFirstSpeedCmS = Track.LastVelocity.Size();
+						// (Decision 501, read only: where it touched and the level way it came in, for the reach of a throw and
+						// a bounce off a wall.)
+						Track.WorldFirstComCm = ComNow;
+						Track.WorldFirstInLevel = FVector(Track.LastVelocity.X, Track.LastVelocity.Y, 0.0).GetSafeNormal();
+						Track.ReboundCmS = 0.0;
+						Track.ReboundCm = 0.0;
+					}
+				}
+				bWorldNow = true;
+				continue;
+			}
+			if (!bThrown)
+			{
+				// Before the throw what it rests on or is pushed against is not what a throw struck.
+				continue;
+			}
+			if (Track.ThrownMetS < 0.0)
+			{
+				const FVector PointVelocity = Track.LastVelocity + FVector::CrossProduct(Track.LastAngular, Hit.PointCm - Track.LastCom);
+				const FVector* BoneBefore = PropLastBoneVelocity.Find(Hit.Bone);
+				Track.ThrownStruckBefore = BoneBefore ? *BoneBefore : FVector::ZeroVector;
+				Track.ThrownMetS = NowS;
+				Track.ThrownMetBone = Hit.Bone;
+				Track.ThrownMetSpeedCmS = (PointVelocity - Track.ThrownStruckBefore).Size();
+				Track.ThrownImpulseNs = 0.0;
+				Track.ThrownStruckChangeCmS = 0.0;
+			}
+			if (NowS - Track.ThrownMetS <= PropStruckWindowS + KINDA_SMALL_NUMBER)
+			{
+				Track.ThrownImpulseNs += Hit.ImpulseNs;
+			}
+		}
+		if (bWorldNow)
+		{
+			Track.WorldLastContactS = NowS;
+		}
+		Track.PendingHits.Reset();
+		// After its first touch of the world (read only): how high it rose over each touch, the way its middle went over the floor,
+		// how far it turned, and when it last moved. Still is under 2 cm/s and 0.2 rad/s: a probe's threshold, not tuning (a thing
+		// at rest on the floor reads under a tenth of that).
+		// A passage through the static world (decision 501, read only): the middle's line from the frame before to now meets a
+		// static shape from outside, and its line back from now meets one from outside too: the middle is through, not sunk into a
+		// surface for a frame (the review of the evening). Of a thing no hand holds, from its first letting go on.
+		if (bThrown && Track.ReleaseS < NowS - KINDA_SMALL_NUMBER && FVector::DistSquared(Track.LastCom, ComNow) > 1.0)
+		{
+			FHitResult Passage;
+			FCollisionQueryParams PassageQuery(SCENE_QUERY_STAT(SandboxPropPassage), false);
+			PassageQuery.AddIgnoredActor(Prop);
+			FHitResult Back;
+			if (World->LineTraceSingleByObjectType(Passage, Track.LastCom, ComNow, FCollisionObjectQueryParams(ECC_WorldStatic), PassageQuery) &&
+				!Passage.bStartPenetrating &&
+				World->LineTraceSingleByObjectType(Back, ComNow, Track.LastCom, FCollisionObjectQueryParams(ECC_WorldStatic), PassageQuery) &&
+				!Back.bStartPenetrating)
+			{
+				++Track.WorldTunnelFrames;
+			}
+		}
+		if (bFree && Track.WorldFirstS >= 0.0)
+		{
+			constexpr double StillCmS = 2.0;
+			constexpr double StillRadS = 0.2;
+			const FVector Velocity = PropBody->GetUnrealWorldVelocity();
+			const FVector Angular = PropBody->GetUnrealWorldAngularVelocityInRadians();
+			// (Decision 501, read only: a bounce back against the way it came, its speed over the first PropReboundWindowS and how
+			// far back its middle went; the window a probe's, not tuning: a bounce off a wall is over in a few frames.)
+			constexpr double PropReboundWindowS = 0.1;
+			if (!Track.WorldFirstInLevel.IsZero())
+			{
+				if (NowS - Track.WorldFirstS <= PropReboundWindowS + KINDA_SMALL_NUMBER)
+				{
+					Track.ReboundCmS = FMath::Max(Track.ReboundCmS, -FVector::DotProduct(Velocity, Track.WorldFirstInLevel));
+				}
+				Track.ReboundCm = FMath::Max(Track.ReboundCm, -FVector::DotProduct(ComNow - Track.WorldFirstComCm, Track.WorldFirstInLevel));
+			}
+			Track.BounceCm = FMath::Max(Track.BounceCm, ComNow.Z - Track.TouchComZ);
+			if (NowS > Track.WorldFirstS + KINDA_SMALL_NUMBER)
+			{
+				Track.FloorPathCm += FVector::Dist2D(ComNow, Track.LastCom);
+				Track.TurnedAfterTouchRad += Angular.Size() * FixedDt;
+			}
+			if (Velocity.Size() > StillCmS || Angular.Size() > StillRadS)
+			{
+				Track.LastMovingS = NowS;
+			}
+		}
+		if (Track.ThrownMetS >= 0.0 && NowS - Track.ThrownMetS <= PropStruckWindowS + KINDA_SMALL_NUMBER)
+		{
+			if (const FSandboxBodySample* Struck = Bodies.FindByPredicate([&Track](const FSandboxBodySample& Body) { return Body.Bone == Track.ThrownMetBone; }))
+			{
+				Track.ThrownStruckChangeCmS = FMath::Max(Track.ThrownStruckChangeCmS, (Struck->LinearVelocity - Track.ThrownStruckBefore).Size());
+			}
+		}
+		Track.LastVelocity = PropBody->GetUnrealWorldVelocity();
+		Track.LastAngular = PropBody->GetUnrealWorldAngularVelocityInRadians();
+		Track.LastCom = PropBody->GetCOMPosition();
+		Track.LastSeenS = NowS;
+	}
+}
+
+void FPropTracker::EndFrame(const TArray<FSandboxBodySample>& Bodies)
+{
+	for (const FSandboxBodySample& Sample : Bodies)
+	{
+		PropLastBoneVelocity.Add(Sample.Bone, Sample.LinearVelocity);
+	}
 }

@@ -2,7 +2,13 @@
 
 #include "CoreMinimal.h"
 
+class AActor;
+class ASandboxEffectorRig;
 class FJsonObject;
+class UPrimitiveComponent;
+class UWorld;
+struct FBodyInstance;
+struct FSandboxBodySample;
 class USandboxBodyController;
 class USkeletalMeshComponent;
 
@@ -16,6 +22,10 @@ struct FScenarioFrame
 	double FixedDt = 0.0;
 	const USkeletalMeshComponent* Mesh = nullptr;
 	const USandboxBodyController* Controller = nullptr;
+	/** Every body of the character as sampled this frame (FSandboxBodyProbe::SampleBodies). */
+	const TArray<FSandboxBodySample>* Bodies = nullptr;
+	/** For a tracker's scene queries (which change nothing). */
+	UWorld* World = nullptr;
 };
 
 /**
@@ -123,9 +133,118 @@ private:
 	TArray<FBlowTrack> Blows;
 };
 
+/** What a scenario's thing did: where it started, how far it went, how fast, its throw, what it struck and how it came down. */
+struct FPropTrack
+{
+	FVector Start = FVector::ZeroVector;
+	double TravelCm = 0.0;
+	double MaxSpeedCmS = 0.0;
+	/** Read only: how many hands held it last frame, and at the last letting go its speed and the speed of the hand that let go, cm/s (-1 never). */
+	int32 HeldBy = 0;
+	FVector HandVelocityCmS = FVector::ZeroVector;
+	double ReleaseSpeedCmS = -1.0;
+	double ReleaseHandSpeedCmS = -1.0;
+	double ReleaseS = -1.0;
+	/**
+	 * Read only (decision 474, a held thing's blow judged by what the body does): of the times a held thing comes within reach of a
+	 * body of the character, the one it came fastest: when, the body, the speed of the thing's nearest point against that body's the
+	 * frame before (cm/s), and the largest change of that body's speed over PropStruckWindowS after it (cm/s); -1 never.
+	 */
+	double MetS = -1.0;
+	FName MetBone;
+	double MetSpeedCmS = -1.0;
+	double StruckChangeCmS = -1.0;
+	FVector StruckBefore = FVector::ZeroVector;
+	/** The bodies within reach last frame (a meeting with a body begins when it was not one of them). */
+	TSet<FName> Within;
+	/** The thing's state the frame before: its velocity, turn and centre of mass. */
+	FVector LastVelocity = FVector::ZeroVector;
+	FVector LastAngular = FVector::ZeroVector;
+	FVector LastCom = FVector::ZeroVector;
+	/** Read only (item 4 of the owner's list of 8 December: throws): its turning speed at the last letting go, rad/s (-1 never). */
+	double ReleaseSpinRadS = -1.0;
+	/** Its velocity (cm/s) and centre of mass at the last letting go: where a throw went from, and how. */
+	FVector ReleaseVelocityCmS = FVector::ZeroVector;
+	FVector ReleaseComCm = FVector::ZeroVector;
+	/**
+	 * Read only: a thrown thing (no hand holds it, one has let it go) that meets the body. Its first contact with the character after
+	 * the last letting go: when, the body, the speed of the thing's point of contact against that body's as the step began (cm/s),
+	 * the impulse the body took from the thing over PropStruckWindowS from then (N*s), and the largest change of that body's speed
+	 * over the same time (cm/s); -1 and none never.
+	 */
+	double ThrownMetS = -1.0;
+	FName ThrownMetBone;
+	double ThrownMetSpeedCmS = -1.0;
+	double ThrownImpulseNs = -1.0;
+	double ThrownStruckChangeCmS = -1.0;
+	FVector ThrownStruckBefore = FVector::ZeroVector;
+	/**
+	 * Read only: what else a thrown thing strikes, the floor, the room's furniture, another thing (not a hand, not the character),
+	 * from the first letting go on: when it first did, what it was, its speed the frame before (cm/s); and how many touches there were, a touch being contact after at least
+	 * PropTouchGapS without any (a bounce is a touch).
+	 */
+	double WorldFirstS = -1.0;
+	FString WorldFirstWhat;
+	double WorldFirstSpeedCmS = -1.0;
+	int32 WorldTouches = 0;
+	// After its first touch of the world (item 5, the bounce and the roll): the COM's height at the latest touch, the most it rose
+	// over a touch (-1 before any), the way its COM went over the floor, how far it turned, when it last moved and when it was last
+	// seen (the run's last frame, for whether it moved to the end).
+	double TouchComZ = 0.0;
+	double BounceCm = -1.0;
+	double FloorPathCm = 0.0;
+	double TurnedAfterTouchRad = 0.0;
+	double LastMovingS = -1.0;
+	double LastSeenS = 0.0;
+	double WorldLastContactS = -1.0;
+	/**
+	 * Read only (the audit of 8 December 2026, decision 501): the thing's middle at its first touch of the world after the last
+	 * letting go, and its level way coming in (unit; zero when it came straight down); how fast it came back against that way in
+	 * the first PropReboundWindowS after the touch (cm/s, -1 before a touch), and the most its middle went back against it from
+	 * the touch's place over the rest of the run (cm); how many frames its middle went through the static world from one frame
+	 * to the next (a passage: a line between the two places that meets a static shape without starting inside it).
+	 */
+	FVector WorldFirstComCm = FVector::ZeroVector;
+	FVector WorldFirstInLevel = FVector::ZeroVector;
+	double ReboundCmS = -1.0;
+	double ReboundCm = -1.0;
+	int32 WorldTunnelFrames = 0;
+	/** The contacts of the step just ended, from the thing's own contact events (OnPropHit), taken in by SampleFrame. */
+	struct FPendingHit
+	{
+		bool bCharacter = false;
+		FName Bone;
+		FVector PointCm = FVector::ZeroVector;
+		double ImpulseNs = 0.0;
+		FString What;
+	};
+	TArray<FPendingHit> PendingHits;
+};
+
+/** The scenario's things with mass, in its order (`props` of the metrics and the checks on them read Get()). */
+class FPropTracker
+{
+public:
+	void Add(const FVector& Start) { Tracks.AddDefaulted_GetRef().Start = Start; }
+	/** A contact of the step under way, from the thing's own contact events, taken in by the next OnProp. */
+	FPropTrack::FPendingHit& NewHit(int32 Index) { return Tracks[Index].PendingHits.AddDefaulted_GetRef(); }
+	/** One thing, after the runner hashed it this frame. */
+	void OnProp(int32 Index, const AActor* Prop, const UPrimitiveComponent* Box, const FBodyInstance& Body, const FTransform& Transform,
+		const FScenarioFrame& Frame, const ASandboxEffectorRig* EffectorRig);
+	/** After every thing: each body's velocity, for the next frame's blows. */
+	void EndFrame(const TArray<FSandboxBodySample>& Bodies);
+	const TArray<FPropTrack>& Get() const { return Tracks; }
+
+private:
+	TArray<FPropTrack> Tracks;
+	/** Each body's velocity the frame before, for the held thing's blow (read only). */
+	TMap<FName, FVector> PropLastBoneVelocity;
+};
+
 /** Every tracker of a run, held by the runner. */
 struct FScenarioTrackers
 {
 	FGetUpStartTracker GetUpStarts;
 	FBlowTracker Blows;
+	FPropTracker Props;
 };
