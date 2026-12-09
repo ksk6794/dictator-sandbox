@@ -10,7 +10,7 @@
 
 void FSandboxHoldHand::Tick(double DeltaTime)
 {
-	SANDBOX_SCOPE(Tick);
+	SANDBOX_SCOPE(UpdateHoldHand);
 	// Audit 10 (life.hold_hand): held by a hand or pressed for a while, a standing body brings a free hand to the place. The palm is
 	// laid on the body's own surface there by the palm's machinery (L3); the hand from outside is in the way, and the palm ends on it.
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };

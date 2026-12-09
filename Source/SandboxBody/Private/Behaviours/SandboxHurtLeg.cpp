@@ -13,7 +13,7 @@ using SandboxBodyShared::ReferenceArmCm;
 
 void FSandboxHurtLeg::Tick(double DeltaTime)
 {
-	SANDBOX_SCOPE(Tick);
+	SANDBOX_SCOPE(UpdateHurtLeg);
 	// Audit 10 (life.hurt_leg): the hand of a kicked thigh's side is laid on the struck place, as a person holds what hurts. The
 	// thigh only, and only within the arm's reach: the shin and the knee are a bend of the whole trunk away.
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };

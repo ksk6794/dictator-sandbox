@@ -7,7 +7,7 @@
 
 void FSandboxBellyHold::Tick(double DeltaTime)
 {
-	SANDBOX_SCOPE(Tick);
+	SANDBOX_SCOPE(UpdateBellyHold);
 	// R5, C38 (behaviour.belly_hold): while doubled over after a blow into the belly or the groin, both hands on the struck place, either
 	// side of it across the trunk, held on the struck body as it moves; let go from where they were as the doubling ends, the body falls
 	// or anything poses it from outside.

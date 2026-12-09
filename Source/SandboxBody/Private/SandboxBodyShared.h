@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "AnimationRuntime.h"
 #include "ReferenceSkeleton.h"
+#include "SandboxPoseRig.h"
 
 /** Small pure helpers the controller and its behaviours share (AQ-11: they were the controller's file's own). */
 namespace SandboxBodyShared
@@ -28,5 +29,19 @@ namespace SandboxBodyShared
 	{
 		static const FName Trunk[3] = { FName(TEXT("pelvis")), FName(TEXT("spine_02")), FName(TEXT("spine_04")) };
 		return Bone == Trunk[0] || Bone == Trunk[1] || Bone == Trunk[2];
+	}
+
+	// Lays a bone's turn on a list of turns: after the one already there (the product normalised), or as a new entry, normalised
+	// first only where the caller asks.
+	inline void MergeTurn(TArray<FSandboxPoseTurn>& Turns, int32 Bone, const FQuat& Turn, bool bNormaliseNew = false)
+	{
+		if (FSandboxPoseTurn* Existing = Turns.FindByPredicate([Bone](const FSandboxPoseTurn& Each) { return Each.MeshBoneIndex == Bone; }))
+		{
+			Existing->Turn = (Existing->Turn * Turn).GetNormalized();
+		}
+		else
+		{
+			Turns.Add(FSandboxPoseTurn{ Bone, bNormaliseNew ? Turn.GetNormalized() : Turn });
+		}
 	}
 }

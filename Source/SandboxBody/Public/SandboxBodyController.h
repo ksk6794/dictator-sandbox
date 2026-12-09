@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxArmPull;
 class FSandboxHurtTrunk;
 class FSandboxHurtLeg;
 class FSandboxHoldHand;
@@ -633,9 +634,12 @@ private:
 	FSandboxHurtLeg* HurtLeg = nullptr;
 	/** Audit 10 (life.hurt_trunk) and decision 517: made always. */
 	FSandboxHurtTrunk* HurtTrunk = nullptr;
+	/** Audit 10 (life.arm_pull): made always. */
+	FSandboxArmPull* ArmPull = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxArmPull;
 	friend class FSandboxHurtTrunk;
 	friend class FSandboxHurtLeg;
 	friend class FSandboxHoldHand;
@@ -2122,18 +2126,6 @@ private:
 	double RiseHitPace = 1.0;
 	/** Fixed: a contact point this old is not this frame's press (the look at a press, the hand that comes to it). */
 	static constexpr double PressFreshS = 0.05;
-	/**
-	 * Audit 10 (life.arm_pull): for each arm (left, right), since when a hand has held it (-1: none does), when the next pull begins,
-	 * until when the pull under way lasts (-1: none), the share of the pose now, 0 to 1; and the draws made.
-	 */
-	double ArmPullSinceS[2] = { -1.0, -1.0 };
-	double ArmPullNextS[2] = { 0.0, 0.0 };
-	double ArmPullUntilS[2] = { -1.0, -1.0 };
-	double ArmPullShare[2] = { 0.0, 0.0 };
-	int32 ArmPullDraws = 0;
-	void UpdateArmPull(double DeltaTime);
-	/** The turns of the arms that pull, over the pose's. */
-	void AddArmPullTurns(TArray<FSandboxPoseTurn>& Turns) const;
 	/** Audit 10 (balance.clip_lead_end_bend): whether the feet being placed are those of a lead that ends (ReleaseClipPose). */
 	bool bPlacingAfterLead = false;
 	/** Decision 480: a lead dropped as it began; its knees do not start where the clip's pose has them (that pose, laid turned to the

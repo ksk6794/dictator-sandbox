@@ -14,7 +14,7 @@ using SandboxBodyShared::ReferenceArmCm;
 
 void FSandboxHurtTrunk::Tick(double DeltaTime)
 {
-	SANDBOX_SCOPE(Tick);
+	SANDBOX_SCOPE(UpdateHurtTrunk);
 	// Audit 10 (life.hurt_trunk): once it stands again, a body struck on the chest or a shoulder from the front lays a hand on the
 	// place, as a person holds what hurts; by the palm's machinery (L3), as the hurt thigh's hand.
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
