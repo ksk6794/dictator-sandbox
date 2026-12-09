@@ -281,33 +281,11 @@ private:
 	double SpawnLimitViolationDeg = 0.0;
 	FName SpawnWorstLimitJoint;
 
-	// Balance-assist load after the settle time (active control only).
-	double AssistForceShareSum = 0.0;
-	double AssistForceShareMax = 0.0;
-	double AssistTorqueShareSum = 0.0;
-	double AssistTorqueShareMax = 0.0;
-	int32 AssistSamples = 0;
-	/** The same by assist body (pelvis, chest, head, feet): horizontal and vertical parts, summed over the samples. */
-	double AssistHorizontalShareSum[FSandboxAssistLoad::SlotCount] = { 0.0, 0.0, 0.0, 0.0 };
-	double AssistVerticalShareSum[FSandboxAssistLoad::SlotCount] = { 0.0, 0.0, 0.0, 0.0 };
-
 	/** Frames in which the controller found that a step was needed (while upright), and the first of them. */
 	int32 StepNeededFrames = 0;
 	int32 FirstStepNeededFrame = -1;
-	/** Frames the body spent staggering, and the assist's force share over them (mean is the sum over the frames). */
-	int32 StaggerFrames = 0;
-	// What the assist does while the body gets up: its commanded force over body weight and its torque share.
-	int32 GetUpFrames = 0;
-	double GetUpAssistShareSum = 0.0;
-	double GetUpAssistShareMax = 0.0;
-	double GetUpTorqueShareMax = 0.0;
 	/** What the world gave the body, by state, by body while getting up, by direction (control.authority). */
 	FSandboxAuthorityTally AuthorityTally;
-	double StaggerAssistShareSum = 0.0;
-	double StaggerAssistShareMax = 0.0;
-	/** The same for the assist's torque (over weight times centre-of-mass height): in Stagger it holds the pelvis upright. */
-	double StaggerTorqueShareSum = 0.0;
-	double StaggerTorqueShareMax = 0.0;
 	/** Largest turn the balance strategies put on the ankles and the hips, degrees. */
 	double AnkleLeanMaxDeg = 0.0;
 	double HipBendMaxDeg = 0.0;
@@ -368,20 +346,6 @@ private:
 	// The fall, as the controller called it and as the runner measures its end: the body is at rest when
 	// its mass-weighted speeds are below the rest thresholds.
 	int32 FallingStartFrame = -1;
-	/**
-	 * R3, step 1: the first fall's sense (USandboxBodyController::GetFallSense) against what happened: when its first tick foresaw the
-	 * trunk's impact, each tick's foreseen moment until the trunk met the floor, the real moment, whether something other than the floor
-	 * was foreseen first, and the way foreseen. Controller time, s.
-	 */
-	TArray<double> FallSenseForeseenS;
-	double FallSenseStartS = -1.0;
-	double FallSenseImpactS = -1.0;
-	bool bFallSenseOther = false;
-	bool bFallSenseDone = false;
-	FVector2D FallSenseWay = FVector2D::ZeroVector;
-	/** The centre of mass as the first fall's sense began and as its trunk touched: the way it really went until then. */
-	FVector FallSenseStartComCm = FVector::ZeroVector;
-	FVector FallSenseImpactComCm = FVector::ZeroVector;
 	int32 LastUnrestFrame = -1;
 	/** The last frame something from outside acted on the scene (bInputPending: an event, a hand's contact or pull); -1: none yet. */
 	int32 LastOutsideFrame = -1;

@@ -13,6 +13,13 @@
 #include "SandboxEffectorRig.h"
 #include "SandboxShapes.h"
 
+namespace
+{
+	// As the runner's (ScenarioRunnerSubsystem.cpp): a number, and the null a measure that was never taken writes.
+	TSharedPtr<FJsonValue> Number(double Value) { return MakeShared<FJsonValueNumber>(Value); }
+	TSharedPtr<FJsonValue> Null() { return MakeShared<FJsonValueNull>(); }
+}
+
 void FGetUpStartTracker::OnFrame(const FScenarioFrame& Frame)
 {
 	const USkeletalMeshComponent* Mesh = Frame.Mesh;
@@ -224,7 +231,7 @@ void FBlowTracker::Write(FJsonObject& ControlJson) const
 		Entry->SetStringField(TEXT("body"), Blow.Body.ToString());
 		Entry->SetNumberField(TEXT("impulse_ns"), Blow.ImpulseNs);
 		Entry->SetStringField(TEXT("state"), Blow.State);
-		Entry->SetField(TEXT("travel_cm"), Blow.TravelCm >= 0.0 ? TSharedPtr<FJsonValue>(MakeShared<FJsonValueNumber>(Blow.TravelCm)) : TSharedPtr<FJsonValue>(MakeShared<FJsonValueNull>()));
+		Entry->SetField(TEXT("travel_cm"), Blow.TravelCm >= 0.0 ? Number(Blow.TravelCm) : Null());
 		BlowsJson.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	ControlJson.SetArrayField(TEXT("blows"), BlowsJson);
@@ -891,4 +898,145 @@ void FFeetTracker::WriteStance(FJsonObject& StanceJson) const
 	StanceJson.SetNumberField(TEXT("feet_wide_s"), FeetWideS);
 	StanceJson.SetNumberField(TEXT("support_knee_max_t"), SupportKneeMaxS);
 	StanceJson.SetStringField(TEXT("support_knee_foot"), SupportKneeFoot.IsNone() ? FString() : SupportKneeFoot.ToString());
+}
+
+void FAssistTracker::OnFrame(const USandboxBodyController& Controller, bool bSettled)
+{
+	if (bSettled)
+	{
+		const FSandboxAssistLoad& Load = Controller.GetAssistLoad();
+		AssistForceShareSum += Load.ForceShare;
+		AssistForceShareMax = FMath::Max(AssistForceShareMax, Load.ForceShare);
+		AssistTorqueShareSum += Load.TorqueShare;
+		AssistTorqueShareMax = FMath::Max(AssistTorqueShareMax, Load.TorqueShare);
+		for (int32 Slot = 0; Slot < FSandboxAssistLoad::SlotCount; ++Slot)
+		{
+			AssistHorizontalShareSum[Slot] += Load.HorizontalShare[Slot];
+			AssistVerticalShareSum[Slot] += Load.VerticalShare[Slot];
+		}
+		++AssistSamples;
+	}
+	// What the assist does while the body staggers (its hold on the pelvis stays, decision 237).
+	if (Controller.GetState() == ESandboxBodyState::Stagger)
+	{
+		const double Share = Controller.GetAssistLoad().ForceShare;
+		StaggerAssistShareSum += Share;
+		StaggerAssistShareMax = FMath::Max(StaggerAssistShareMax, Share);
+		const double Torque = Controller.GetAssistLoad().TorqueShare;
+		StaggerTorqueShareSum += Torque;
+		StaggerTorqueShareMax = FMath::Max(StaggerTorqueShareMax, Torque);
+		++StaggerFrames;
+	}
+	if (Controller.GetState() == ESandboxBodyState::GetUp)
+	{
+		const double Share = Controller.GetAssistLoad().ForceShare;
+		GetUpAssistShareSum += Share;
+		GetUpAssistShareMax = FMath::Max(GetUpAssistShareMax, Share);
+		GetUpTorqueShareMax = FMath::Max(GetUpTorqueShareMax, Controller.GetAssistLoad().TorqueShare);
+		++GetUpFrames;
+	}
+}
+
+void FAssistTracker::WriteLoad(FJsonObject& ControlJson) const
+{
+	const TSharedRef<FJsonObject> Assist = MakeShared<FJsonObject>();
+	Assist->SetNumberField(TEXT("force_share_mean"), AssistSamples > 0 ? AssistForceShareSum / AssistSamples : 0.0);
+	Assist->SetNumberField(TEXT("force_share_max"), AssistForceShareMax);
+	Assist->SetNumberField(TEXT("torque_share_mean"), AssistSamples > 0 ? AssistTorqueShareSum / AssistSamples : 0.0);
+	Assist->SetNumberField(TEXT("torque_share_max"), AssistTorqueShareMax);
+	// Which body the assist holds hardest, and whether across or up: the mean of each part.
+	const TSharedRef<FJsonObject> BySlot = MakeShared<FJsonObject>();
+	for (int32 Slot = 0; Slot < FSandboxAssistLoad::SlotCount; ++Slot)
+	{
+		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+		Entry->SetNumberField(TEXT("horizontal_share_mean"), AssistSamples > 0 ? AssistHorizontalShareSum[Slot] / AssistSamples : 0.0);
+		Entry->SetNumberField(TEXT("vertical_share_mean"), AssistSamples > 0 ? AssistVerticalShareSum[Slot] / AssistSamples : 0.0);
+		BySlot->SetObjectField(FSandboxAssistLoad::SlotName(Slot), Entry);
+	}
+	Assist->SetObjectField(TEXT("by_body"), BySlot);
+	ControlJson.SetObjectField(TEXT("assist_load"), Assist);
+}
+
+void FAssistTracker::WriteGetUp(FJsonObject& GetUpJson, double FixedDt) const
+{
+	GetUpJson.SetNumberField(TEXT("seconds"), GetUpFrames * FixedDt);
+	GetUpJson.SetNumberField(TEXT("assist_force_share_mean"), GetUpFrames > 0 ? GetUpAssistShareSum / GetUpFrames : 0.0);
+	GetUpJson.SetNumberField(TEXT("assist_force_share_max"), GetUpAssistShareMax);
+	GetUpJson.SetNumberField(TEXT("assist_torque_share_max"), GetUpTorqueShareMax);
+}
+
+void FAssistTracker::WriteStagger(FJsonObject& StaggerJson, double FixedDt) const
+{
+	StaggerJson.SetNumberField(TEXT("frames"), StaggerFrames);
+	StaggerJson.SetNumberField(TEXT("seconds"), StaggerFrames * FixedDt);
+	StaggerJson.SetNumberField(TEXT("assist_force_share_mean"), StaggerFrames > 0 ? StaggerAssistShareSum / StaggerFrames : 0.0);
+	StaggerJson.SetNumberField(TEXT("assist_force_share_max"), StaggerAssistShareMax);
+	StaggerJson.SetNumberField(TEXT("assist_torque_share_mean"), StaggerFrames > 0 ? StaggerTorqueShareSum / StaggerFrames : 0.0);
+	StaggerJson.SetNumberField(TEXT("assist_torque_share_max"), StaggerTorqueShareMax);
+}
+
+void FFallSenseTracker::OnFrame(const USandboxBodyController& Controller, double FixedDt)
+{
+	if (!bFallSenseDone)
+	{
+		const FSandboxFallSense& Sense = Controller.GetFallSense();
+		const double SensedAtS = Controller.GetElapsedS() - FixedDt;
+		const bool bFalling = Controller.GetState() == ESandboxBodyState::Falling;
+		if (FallSenseForeseenS.Num() == 0 && Sense.bValid)
+		{
+			FallSenseStartS = SensedAtS;
+			bFallSenseOther = Sense.bOther;
+			FallSenseWay = Sense.Way;
+			FallSenseStartComCm = Controller.GetBalance().CenterOfMass;
+		}
+		if (FallSenseForeseenS.Num() > 0 || Sense.bValid)
+		{
+			if (Controller.GetTrunkTouchedS() >= 0.0)
+			{
+				FallSenseImpactS = Controller.GetTrunkTouchedS();
+				FallSenseImpactComCm = Controller.GetBalance().CenterOfMass;
+				if (FallSenseForeseenS.Num() == 0)
+				{
+					FallSenseForeseenS.Add(SensedAtS + Sense.TimeToImpactS);
+				}
+				bFallSenseDone = true;
+			}
+			else if (!bFalling)
+			{
+				bFallSenseDone = true;
+			}
+			else if (Sense.bValid)
+			{
+				FallSenseForeseenS.Add(SensedAtS + Sense.TimeToImpactS);
+			}
+		}
+	}
+}
+
+void FFallSenseTracker::Write(FJsonObject& FallJson) const
+{
+	if (FallSenseForeseenS.Num() > 0)
+	{
+		const TSharedRef<FJsonObject> SenseJson = MakeShared<FJsonObject>();
+		const bool bMet = FallSenseImpactS >= 0.0;
+		SenseJson->SetNumberField(TEXT("frames"), FallSenseForeseenS.Num());
+		SenseJson->SetNumberField(TEXT("foreseen_s"), FallSenseForeseenS[0] - FallSenseStartS);
+		SenseJson->SetBoolField(TEXT("other_than_floor"), bFallSenseOther);
+		SenseJson->SetField(TEXT("impact_s"), bMet ? Number(FallSenseImpactS - FallSenseStartS) : Null());
+		SenseJson->SetField(TEXT("first_error_s"), bMet ? Number(FallSenseForeseenS[0] - FallSenseImpactS) : Null());
+		double ErrorSumS = 0.0;
+		for (const double ForeseenS : FallSenseForeseenS)
+		{
+			ErrorSumS += FMath::Abs(ForeseenS - FallSenseImpactS);
+		}
+		SenseJson->SetField(TEXT("mean_abs_error_s"), bMet ? Number(ErrorSumS / FallSenseForeseenS.Num()) : Null());
+		// The way foreseen at the fall's start against the way the centre of mass went until the trunk touched, degrees; none for a
+		// body that went less than 5 cm over the floor (it sank).
+		const FVector2D WentCm(FallSenseImpactComCm.X - FallSenseStartComCm.X, FallSenseImpactComCm.Y - FallSenseStartComCm.Y);
+		const FVector2D Went = WentCm.GetSafeNormal();
+		const bool bWays = bMet && WentCm.Size() >= 5.0 && !FallSenseWay.IsNearlyZero();
+		SenseJson->SetField(TEXT("went_cm"), bMet ? Number(WentCm.Size()) : Null());
+		SenseJson->SetField(TEXT("way_error_deg"), bWays ? Number(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector2D::DotProduct(FallSenseWay, Went), -1.0, 1.0)))) : Null());
+		FallJson.SetObjectField(TEXT("sense"), SenseJson);
+	}
 }

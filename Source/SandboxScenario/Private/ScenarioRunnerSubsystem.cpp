@@ -1146,71 +1146,11 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 	FSandboxBodyControlView View;
 	if (const USandboxBodyController* Controller = Ragdoll->GetController())
 	{
-		if (bSettled)
-		{
-			const FSandboxAssistLoad& Load = Controller->GetAssistLoad();
-			AssistForceShareSum += Load.ForceShare;
-			AssistForceShareMax = FMath::Max(AssistForceShareMax, Load.ForceShare);
-			AssistTorqueShareSum += Load.TorqueShare;
-			AssistTorqueShareMax = FMath::Max(AssistTorqueShareMax, Load.TorqueShare);
-			for (int32 Slot = 0; Slot < FSandboxAssistLoad::SlotCount; ++Slot)
-			{
-				AssistHorizontalShareSum[Slot] += Load.HorizontalShare[Slot];
-				AssistVerticalShareSum[Slot] += Load.VerticalShare[Slot];
-			}
-			++AssistSamples;
-		}
-		// What the assist does while the body staggers (its hold on the pelvis stays, decision 237).
-		if (Controller->GetState() == ESandboxBodyState::Stagger)
-		{
-			const double Share = Controller->GetAssistLoad().ForceShare;
-			StaggerAssistShareSum += Share;
-			StaggerAssistShareMax = FMath::Max(StaggerAssistShareMax, Share);
-			const double Torque = Controller->GetAssistLoad().TorqueShare;
-			StaggerTorqueShareSum += Torque;
-			StaggerTorqueShareMax = FMath::Max(StaggerTorqueShareMax, Torque);
-			++StaggerFrames;
-		}
+		// The assist's load after the settle time, while the body staggers and while it gets up (read only; AQ-5's tracker).
+		Trackers->Assist.OnFrame(*Controller, bSettled);
 
-		// R3, step 1: the first fall's sense against what happens (read only). The sense was worked out at the start of the step just
-		// made; the trunk's touch is told at the start of the step after it.
-		// The first fall only: it begins with the first valid sense; it ends when the trunk has touched (that touch may already be
-		// there on the fall's first tick, against a wall) or the body is no longer falling. Ticks with no sense in between (held up)
-		// are left out.
-		if (!bFallSenseDone)
-		{
-			const FSandboxFallSense& Sense = Controller->GetFallSense();
-			const double SensedAtS = Controller->GetElapsedS() - FixedDt;
-			const bool bFalling = Controller->GetState() == ESandboxBodyState::Falling;
-			if (FallSenseForeseenS.Num() == 0 && Sense.bValid)
-			{
-				FallSenseStartS = SensedAtS;
-				bFallSenseOther = Sense.bOther;
-				FallSenseWay = Sense.Way;
-				FallSenseStartComCm = Controller->GetBalance().CenterOfMass;
-			}
-			if (FallSenseForeseenS.Num() > 0 || Sense.bValid)
-			{
-				if (Controller->GetTrunkTouchedS() >= 0.0)
-				{
-					FallSenseImpactS = Controller->GetTrunkTouchedS();
-					FallSenseImpactComCm = Controller->GetBalance().CenterOfMass;
-					if (FallSenseForeseenS.Num() == 0)
-					{
-						FallSenseForeseenS.Add(SensedAtS + Sense.TimeToImpactS);
-					}
-					bFallSenseDone = true;
-				}
-				else if (!bFalling)
-				{
-					bFallSenseDone = true;
-				}
-				else if (Sense.bValid)
-				{
-					FallSenseForeseenS.Add(SensedAtS + Sense.TimeToImpactS);
-				}
-			}
-		}
+		// R3, step 1: the first fall's sense against what happens (read only; AQ-5's tracker).
+		Trackers->FallSense.OnFrame(*Controller, FixedDt);
 		// The same forces body by body and by direction, by state (decision 15). Body by body only while getting up, where the
 		// budget is not 0.
 		// While a clip leads the body (R4) its frames are the lead's, "led", whatever the state: the lead's budget is not 0, as the get-up's.
@@ -1219,14 +1159,6 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			const bool bClipLed = Controller->IsLedByClip();
 			AuthorityTally.AddFrame(bClipLed ? FString(TEXT("led")) : FString(FSandboxBodyTuning::StateName(Controller->GetState())),
 				Controller->GetAuthority().Entries, Controller->GetWeightN(), FixedDt, bClipLed || Controller->GetState() == ESandboxBodyState::GetUp);
-		}
-		if (Controller->GetState() == ESandboxBodyState::GetUp)
-		{
-			const double Share = Controller->GetAssistLoad().ForceShare;
-			GetUpAssistShareSum += Share;
-			GetUpAssistShareMax = FMath::Max(GetUpAssistShareMax, Share);
-			GetUpTorqueShareMax = FMath::Max(GetUpTorqueShareMax, Controller->GetAssistLoad().TorqueShare);
-			++GetUpFrames;
 		}
 
 		// The target pose: how far the muscles' targets are from the reference pose, and how well they hold it.
@@ -2467,8 +2399,9 @@ void UScenarioRunnerSubsystem::Finish()
 	if (Spec.Expect.MaxAssistForceShareMean.IsSet())
 	{
 		const double Limit = Spec.Expect.MaxAssistForceShareMean.GetValue();
-		const double Mean = AssistSamples > 0 ? AssistForceShareSum / AssistSamples : 0.0;
-		AddCheck(TEXT("max_assist_force_share_mean"), Controller && AssistSamples > 0 && Mean <= Limit, Controller && AssistSamples > 0 ? Number(Mean) : Null(), Number(Limit));
+		const bool bSampled = Trackers->Assist.Sampled();
+		const double Mean = Trackers->Assist.ForceShareMean();
+		AddCheck(TEXT("max_assist_force_share_mean"), Controller && bSampled && Mean <= Limit, Controller && bSampled ? Number(Mean) : Null(), Number(Limit));
 	}
 	if (Spec.Expect.MinPelvisAnchorShiftCm.IsSet())
 	{
@@ -2993,22 +2926,7 @@ void UScenarioRunnerSubsystem::Finish()
 		ControlJson->SetNumberField(TEXT("assist_controls"), Controller->GetAssistCount());
 		// Estimated load of the balance assist after the settle time: commanded force over body weight,
 		// and commanded torque over weight times centre-of-mass height.
-		const TSharedRef<FJsonObject> Assist = MakeShared<FJsonObject>();
-		Assist->SetNumberField(TEXT("force_share_mean"), AssistSamples > 0 ? AssistForceShareSum / AssistSamples : 0.0);
-		Assist->SetNumberField(TEXT("force_share_max"), AssistForceShareMax);
-		Assist->SetNumberField(TEXT("torque_share_mean"), AssistSamples > 0 ? AssistTorqueShareSum / AssistSamples : 0.0);
-		Assist->SetNumberField(TEXT("torque_share_max"), AssistTorqueShareMax);
-		// Which body the assist holds hardest, and whether across or up: the mean of each part.
-		const TSharedRef<FJsonObject> BySlot = MakeShared<FJsonObject>();
-		for (int32 Slot = 0; Slot < FSandboxAssistLoad::SlotCount; ++Slot)
-		{
-			const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
-			Entry->SetNumberField(TEXT("horizontal_share_mean"), AssistSamples > 0 ? AssistHorizontalShareSum[Slot] / AssistSamples : 0.0);
-			Entry->SetNumberField(TEXT("vertical_share_mean"), AssistSamples > 0 ? AssistVerticalShareSum[Slot] / AssistSamples : 0.0);
-			BySlot->SetObjectField(FSandboxAssistLoad::SlotName(Slot), Entry);
-		}
-		Assist->SetObjectField(TEXT("by_body"), BySlot);
-		ControlJson->SetObjectField(TEXT("assist_load"), Assist);
+		Trackers->Assist.WriteLoad(*ControlJson);
 
 		// Steps: a foot that left the floor and stood again elsewhere, while the body was upright.
 		Trackers->Feet.WriteSteps(*ControlJson);
@@ -3629,10 +3547,7 @@ void UScenarioRunnerSubsystem::Finish()
 				GetUpJson->SetNumberField(TEXT("arm_pull_s"), GetUps.ArmPullS);
 			}
 			GetUpJson->SetNumberField(TEXT("rolls_done"), GetUps.Rolls.FilterByPredicate([](const FSandboxGetUpRoll& Roll) { return Roll.bDone; }).Num());
-			GetUpJson->SetNumberField(TEXT("seconds"), GetUpFrames * FixedDt);
-			GetUpJson->SetNumberField(TEXT("assist_force_share_mean"), GetUpFrames > 0 ? GetUpAssistShareSum / GetUpFrames : 0.0);
-			GetUpJson->SetNumberField(TEXT("assist_force_share_max"), GetUpAssistShareMax);
-			GetUpJson->SetNumberField(TEXT("assist_torque_share_max"), GetUpTorqueShareMax);
+			Trackers->Assist.WriteGetUp(*GetUpJson, FixedDt);
 			ControlJson->SetObjectField(TEXT("get_up"), GetUpJson);
 		}
 		// What the world gave the body: the old assist and the carry, by state, by body while getting up, by direction (decision 15).
@@ -3874,12 +3789,7 @@ void UScenarioRunnerSubsystem::Finish()
 				Entries += Change.State == ESandboxBodyState::Stagger ? 1 : 0;
 			}
 			StaggerJson->SetNumberField(TEXT("count"), Entries);
-			StaggerJson->SetNumberField(TEXT("frames"), StaggerFrames);
-			StaggerJson->SetNumberField(TEXT("seconds"), StaggerFrames * FixedDt);
-			StaggerJson->SetNumberField(TEXT("assist_force_share_mean"), StaggerFrames > 0 ? StaggerAssistShareSum / StaggerFrames : 0.0);
-			StaggerJson->SetNumberField(TEXT("assist_force_share_max"), StaggerAssistShareMax);
-			StaggerJson->SetNumberField(TEXT("assist_torque_share_mean"), StaggerFrames > 0 ? StaggerTorqueShareSum / StaggerFrames : 0.0);
-			StaggerJson->SetNumberField(TEXT("assist_torque_share_max"), StaggerTorqueShareMax);
+			Trackers->Assist.WriteStagger(*StaggerJson, FixedDt);
 			ControlJson->SetObjectField(TEXT("stagger"), StaggerJson);
 		}
 
@@ -3917,30 +3827,7 @@ void UScenarioRunnerSubsystem::Finish()
 		FallJson->SetField(TEXT("distance_cm"), bWentDown ? Number(FallWay.Size2D()) : Null());
 		FallJson->SetField(TEXT("direction_deg"), bWentDown ? Number(FMath::Fmod(FMath::RadiansToDegrees(FMath::Atan2(FallWay.Y, FallWay.X)) + 360.0, 360.0)) : Null());
 		// R3, step 1: what the first fall's sense foresaw (USandboxBodyController::GetFallSense), against what happened.
-		if (FallSenseForeseenS.Num() > 0)
-		{
-			const TSharedRef<FJsonObject> SenseJson = MakeShared<FJsonObject>();
-			const bool bMet = FallSenseImpactS >= 0.0;
-			SenseJson->SetNumberField(TEXT("frames"), FallSenseForeseenS.Num());
-			SenseJson->SetNumberField(TEXT("foreseen_s"), FallSenseForeseenS[0] - FallSenseStartS);
-			SenseJson->SetBoolField(TEXT("other_than_floor"), bFallSenseOther);
-			SenseJson->SetField(TEXT("impact_s"), bMet ? Number(FallSenseImpactS - FallSenseStartS) : Null());
-			SenseJson->SetField(TEXT("first_error_s"), bMet ? Number(FallSenseForeseenS[0] - FallSenseImpactS) : Null());
-			double ErrorSumS = 0.0;
-			for (const double ForeseenS : FallSenseForeseenS)
-			{
-				ErrorSumS += FMath::Abs(ForeseenS - FallSenseImpactS);
-			}
-			SenseJson->SetField(TEXT("mean_abs_error_s"), bMet ? Number(ErrorSumS / FallSenseForeseenS.Num()) : Null());
-			// The way foreseen at the fall's start against the way the centre of mass went until the trunk touched, degrees; none for a
-			// body that went less than 5 cm over the floor (it sank).
-			const FVector2D WentCm(FallSenseImpactComCm.X - FallSenseStartComCm.X, FallSenseImpactComCm.Y - FallSenseStartComCm.Y);
-			const FVector2D Went = WentCm.GetSafeNormal();
-			const bool bWays = bMet && WentCm.Size() >= 5.0 && !FallSenseWay.IsNearlyZero();
-			SenseJson->SetField(TEXT("went_cm"), bMet ? Number(WentCm.Size()) : Null());
-			SenseJson->SetField(TEXT("way_error_deg"), bWays ? Number(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector2D::DotProduct(FallSenseWay, Went), -1.0, 1.0)))) : Null());
-			FallJson->SetObjectField(TEXT("sense"), SenseJson);
-		}
+		Trackers->FallSense.Write(*FallJson);
 		// L5, step 1 (fall.sign_outside_cm): the sign of a fall before it is called one, as measured.
 		{
 			const USandboxBodyController::FFallSignView& Sign = Controller->GetFallSignView();
