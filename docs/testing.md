@@ -19854,6 +19854,21 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A body that lies looks at a leg struck by a thing (decision 533)
+
+A crate of 10 kg let fall from about 1 m on a body lying on its back (`hurt_lying_crate_drop`'s throw moved down the body: the left and the
+right thigh and shin and the feet, `Saved\Sweeps\n9_leglying`): three of five struck it, all on the right calf (10 and 15 N*s from
+the throws meant for the left leg, 6 from the one at the feet), and the body did nothing: no look (the look at a blow, `CanLookAtBlow`, was an upright body's or a rising one's),
+no hand (decision 517's hand is the trunk's), no move of the leg. `behaviour.look_lying_struck` (built at 0): the blow decision 530 looks down
+at, on a body that lies, is looked at by the same look; the head comes up off the floor and turns down along the body to the place, 25 and 26
+degrees (`n9_leglying2`), and the look ends as the body leaves the floor (first written to go on under the get-up's own rule, which would have
+carried it into a get-up; a command's look and a stir's glance clear it). Filmed from the head's end (`Saved\Films\t533_thigh`, `compare.jpg`,
+today's above): from 0.85 s after the blow the face foreshortens as the head lifts toward the chest, for the look's 2 s. The suite at 0 against
+`rev532b`: no scenario moved; at 1 one, by it: `room_movable_fall_gets_up`, where the chair the fall knocks over lands on the lying thigh at
+5.41 s (8.3 N*s) and is looked at, the get-up beginning at 9.00 s as before. New scenario `hurt_lying_crate_on_shin` (the drop
+on the right shin, 15.5 N*s, one look asked for), which fails at 0. The suite 444 of 444; the stand on three seeds 150 of 150, every run's hashes as `seeds530`; the scorecard
+(`-Quick`, `Saved\Natural\n9_533`) with every verdict of `final9c`. On; baseline `rev533`.
+
 ### A foot pulled out from under a thing that struck it (decision 532)
 
 Decision 530's look down left the foot where it was: the 10 kg box let fall from 70 cm on the left foot rested on the toes, and the heavy box

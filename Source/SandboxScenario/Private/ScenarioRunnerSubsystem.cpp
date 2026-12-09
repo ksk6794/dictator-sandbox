@@ -3916,6 +3916,7 @@ void UScenarioRunnerSubsystem::Finish()
 			BehaviourJson->SetNumberField(TEXT("belly_curls"), Behaviour.BellyCurls);
 			BehaviourJson->SetNumberField(TEXT("look_blows"), Behaviour.LookBlows);
 			BehaviourJson->SetNumberField(TEXT("look_downs"), Behaviour.LookDowns);
+			BehaviourJson->SetNumberField(TEXT("look_downs_lying"), Behaviour.LookDownsLying);
 			BehaviourJson->SetNumberField(TEXT("foot_pulls"), Behaviour.FootPulls);
 			BehaviourJson->SetNumberField(TEXT("foot_pulls_dropped"), Behaviour.FootPullsDropped);
 			BehaviourJson->SetNumberField(TEXT("watch_lying_starts"), Behaviour.WatchLyingStarts);

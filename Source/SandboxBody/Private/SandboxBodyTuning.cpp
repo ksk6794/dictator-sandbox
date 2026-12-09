@@ -356,6 +356,7 @@ namespace
 		Visitor(FString(TEXT("behaviour.look_thing_ns")), Tuning.Behaviour.LookThingNs);
 		Visitor(FString(TEXT("behaviour.look_thing_from_mps")), Tuning.Behaviour.LookThingFromMps);
 		Visitor(FString(TEXT("behaviour.look_down_struck")), Tuning.Behaviour.LookDownStruck);
+		Visitor(FString(TEXT("behaviour.look_lying_struck")), Tuning.Behaviour.LookLyingStruck);
 		Visitor(FString(TEXT("behaviour.look_delay_s")), Tuning.Behaviour.LookDelayS);
 		Visitor(FString(TEXT("behaviour.look_hold_s")), Tuning.Behaviour.LookHoldS);
 		Visitor(FString(TEXT("behaviour.look_reach_cm")), Tuning.Behaviour.LookReachCm);
@@ -1509,6 +1510,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		!CheckRange(Behaviour.LookThingNs, 1000.0, TEXT("behaviour"), TEXT("look_thing_ns"), OutError) ||
 		!CheckRange(Behaviour.LookThingFromMps, 100.0, TEXT("behaviour"), TEXT("look_thing_from_mps"), OutError) ||
 		!CheckRange(Behaviour.LookDownStruck, 1.0, TEXT("behaviour"), TEXT("look_down_struck"), OutError) ||
+		!CheckRange(Behaviour.LookLyingStruck, 1.0, TEXT("behaviour"), TEXT("look_lying_struck"), OutError) ||
 		!CheckRange(Behaviour.LookDelayS, 2.0, TEXT("behaviour"), TEXT("look_delay_s"), OutError) ||
 		!CheckRange(Behaviour.LookHoldS, 20.0, TEXT("behaviour"), TEXT("look_hold_s"), OutError) ||
 		!CheckRange(Behaviour.LookReachCm, 500.0, TEXT("behaviour"), TEXT("look_reach_cm"), OutError) ||

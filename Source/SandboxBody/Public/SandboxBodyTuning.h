@@ -2118,6 +2118,11 @@ struct FSandboxBehaviourTuning
 	 * the player; 0: as any other blow.
 	 */
 	double LookDownStruck = 0.0;
+	/**
+	 * Decision 533 (9 December 2026, under the owner's delegation of 8 December, night): 1, a body that lies looks at a leg or a foot that a
+	 * thing with weight struck from above (decision 530's blow), as an upright one does. 0: a lying body looks at no blow.
+	 */
+	double LookLyingStruck = 0.0;
 	double LookDelayS = 0.0;
 	double LookHoldS = 0.0;
 	double LookReachCm = 0.0;

@@ -138,6 +138,8 @@ struct FSandboxBehaviourView
 	int32 LookBlows = 0;
 	/** Decision 530 (behaviour.look_down_struck): looks down at a leg or a foot struck from above. */
 	int32 LookDowns = 0;
+	/** Decision 533 (behaviour.look_lying_struck): of those, made by a body that lies. */
+	int32 LookDownsLying = 0;
 	/** Decision 532 (life.pull_foot_out_cm): feet pulled out from under a thing that struck them from above, and the asks dropped. */
 	int32 FootPulls = 0;
 	int32 FootPullsDropped = 0;
@@ -3400,6 +3402,8 @@ private:
 	/** Decision 530: whether the look due, and the next one, is down at a struck leg (counted once the head turns, as the looks are). */
 	bool bLookBlowDown = false;
 	bool bLookBlowNextDown = false;
+	/** Decision 533: whether the look due is a lying body's at its struck leg (it may go on while the body lies). */
+	bool bLookBlowLying = false;
 	/** Decision 515: how fast a thing with weight that no hand holds came at the trunk, m/s, within the flinch's window, and when. */
 	double TrunkThingComesMps = 0.0;
 	double TrunkThingComesS = -1.0e9;
