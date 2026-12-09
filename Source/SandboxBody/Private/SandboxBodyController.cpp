@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxIdleLife.h"
 #include "Behaviours/SandboxHeadLevel.h"
 #include "Behaviours/SandboxVary.h"
 #include "Animation/AnimSequence.h"
@@ -475,18 +476,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	Vary = nullptr;
 	ArmSwing = nullptr;
 	HeadLevel = nullptr;
+	IdleLife = nullptr;
 	MakeBehaviours(true);
-	IdleCalmS = 0.0;
-	IdleLookDueS = -1.0;
-	IdleLookUntilS = -1.0;
-	IdleShiftDueS = -1.0;
-	IdleShiftGoalCm = 0.0;
-	IdleShiftMidCm = 0.0;
-	IdleShiftNowCm = 0.0;
-	IdleShiftSide = 1.0;
-	IdleShiftWorldCm = FVector2D::ZeroVector;
-	IdleLookDraws = 0;
-	IdleShiftDraws = 0;
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
 	HoldHandFeltS = -1.0e9;
@@ -625,6 +616,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	{
 		HeadLevel = static_cast<FSandboxHeadLevel*>(Behaviours.Add_GetRef(MakeUnique<FSandboxHeadLevel>(*this)).Get());
 	}
+	if (!IdleLife && (Tuning.Life.IdleLook > 0.5 || Tuning.Life.IdleShift > 0.5 || Tuning.Life.HurtLeg > 0.5))
+	{
+		IdleLife = static_cast<FSandboxIdleLife*>(Behaviours.Add_GetRef(MakeUnique<FSandboxIdleLife>(*this)).Get());
+	}
 }
 
 void USandboxBodyController::SetChanceSeed(int32 Seed)
@@ -634,6 +629,11 @@ void USandboxBodyController::SetChanceSeed(int32 Seed)
 	{
 		Vary->Redraw();
 	}
+}
+
+bool USandboxBodyController::IsStirLooking() const
+{
+	return Stir && Stir->IsLooking();
 }
 
 double USandboxBodyController::VaryFlinch() const
@@ -3421,6 +3421,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		}
 	}
 	// The idle's sway is a lean like the one into a push, and goes the same way: anchors, reference and ankles.
+	const FVector2D IdleShiftWorldCm = IdleLife ? IdleLife->ShiftWorldCm() : FVector2D::ZeroVector;
 	const FVector2D IdleLeanCm = IdleShiftWorldCm.IsZero() ? IdleSwayCm : IdleSwayCm + IdleShiftWorldCm;
 	const FVector2D LeaningCm = IdleLeanCm.IsZero() ? LeanCm : LeanCm + IdleLeanCm;
 	// The assist leans with the body rather than holding it upright against the push.
@@ -6342,12 +6343,6 @@ void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, boo
 	}
 }
 
-bool USandboxBodyController::IsCalm() const
-{
-	return States.Now == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() &&
-		(LastHitS < 0.0 || ElapsedS - LastHitS >= Tuning.Life.IdleAfterS);
-}
-
 double USandboxBodyController::IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count)
 {
 	// Fixed: the golden ratio's sequence, which never repeats and fills 0 to 1 evenly. A run without a seed (a scenario's) takes it
@@ -6355,142 +6350,6 @@ double USandboxBodyController::IdleDraw(FSandboxChance::EPurpose Purpose, int32&
 	constexpr double Golden = 0.6180339887498949;
 	const double Fixed = FMath::Frac(0.5 + Golden * static_cast<double>(++Count));
 	return Chance.Draw(Purpose, Fixed);
-}
-
-FVector USandboxBodyController::IdleLookPointCm() const
-{
-	// Fixed: how far away the point looked at is; only its direction matters to the gaze.
-	constexpr double LookAwayCm = 300.0;
-	FVector SupportLocation;
-	FQuat SupportRotation;
-	SupportFrame(SupportLocation, SupportRotation);
-	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
-	// Fixed: where the eyes are taken to be over the support when the head's body cannot be read.
-	constexpr double EyeCm = 150.0;
-	const FVector Eye = Head && Head->IsValidBodyInstance() ? Head->GetCOMPosition() : SupportLocation + FVector(0.0, 0.0, EyeCm);
-	const double Yaw = FMath::DegreesToRadians(IdleLookYawDeg);
-	const double Pitch = FMath::DegreesToRadians(IdleLookPitchDeg);
-	const FVector Way(FMath::Sin(Yaw) * FMath::Cos(Pitch), FMath::Cos(Yaw) * FMath::Cos(Pitch), FMath::Sin(Pitch));
-	return Eye + SupportRotation.RotateVector(Way) * LookAwayCm;
-}
-
-void USandboxBodyController::UpdateIdleLife(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateIdleLife);
-	const FSandboxLifeTuning& Life = Tuning.Life;
-	const bool bLook = Life.IdleLook > 0.5;
-	const bool bShift = Life.IdleShift > 0.5;
-	// Audit 10 (life.hurt_leg): a leg that a hit hurt, for that long.
-	const bool bHurt = Life.HurtLeg > 0.5 && Life.HurtLegCm > 0.0 && HurtLegSide >= 0 && ElapsedS - HurtLegAtS < Life.HurtLegS;
-	if (!bLook && !bShift && !bHurt && IdleLookUntilS < 0.0 && IdleShiftNowCm == 0.0 && IdleShiftMidCm == 0.0)
-	{
-		return;
-	}
-	const bool bCalm = IsCalm();
-	IdleCalmS = bCalm ? IdleCalmS + DeltaTime : 0.0;
-	const bool bSettled = bCalm && IdleCalmS >= Life.IdleAfterS;
-
-	// The look about: begun only by a settled body whose gaze nothing else asks for; ended by its time or by anything that happens.
-	// (A gaze steered by what the body sees, a session with -Perception, is asked for all the time.)
-	const bool bGazeSteered = bPerceptionAllowed && Tuning.Perception.Enabled > 0.5 && Tuning.Perception.Gaze > 0.5;
-	if (IdleLookUntilS >= 0.0 && (!bLook || !bCalm || bGazeSteered || LookBlowDueS >= 0.0 || ElapsedS >= IdleLookUntilS))
-	{
-		IdleLookUntilS = -1.0;
-		IdleLookDueS = -1.0;
-	}
-	if (!bLook || !bSettled)
-	{
-		IdleLookDueS = -1.0;
-	}
-	else if (IdleLookUntilS < 0.0)
-	{
-		if (IdleLookDueS < 0.0)
-		{
-			IdleLookDueS = ElapsedS + Life.IdleLookEveryS + Life.IdleLookEveryMoreS * IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws);
-		}
-		else if (ElapsedS >= IdleLookDueS && !bGazeSteered && LookBlowDueS < 0.0 && !(Stir && Stir->IsLooking()))
-		{
-			// To either side, never under a third of the range (a look of two degrees is no look); mostly level or a little down.
-			// Fixed, the shape of the spread and no sizes (those are idle_look_yaw_deg, idle_look_pitch_deg and idle_look_s): the
-			// least share of the range to a side; the pitch from all of it down to a third of it up; the look's time from 0.6 to
-			// 1.4 of its length.
-			constexpr double LeastSide = 1.0 / 3.0;
-			constexpr double MostDown = -1.0;
-			constexpr double MostUp = 1.0 / 3.0;
-			constexpr double Shortest = 0.6;
-			constexpr double Longest = 1.4;
-			const double Side = 2.0 * IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws) - 1.0;
-			IdleLookYawDeg = FMath::Sign(Side == 0.0 ? 1.0 : Side) * Life.IdleLookYawDeg * FMath::Lerp(LeastSide, 1.0, FMath::Abs(Side));
-			IdleLookPitchDeg = Life.IdleLookPitchDeg * FMath::Lerp(MostDown, MostUp, IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws));
-			IdleLookUntilS = ElapsedS + Life.IdleLookS * FMath::Lerp(Shortest, Longest, IdleDraw(FSandboxChance::EPurpose::IdleLook, IdleLookDraws));
-			++BehaviourView.IdleLooks;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: looks about at %.3f s, %.0f degrees to the side and %.0f up, for %.2f s"), ElapsedS, IdleLookYawDeg,
-				IdleLookPitchDeg, IdleLookUntilS - ElapsedS);
-		}
-	}
-
-	// The shift of the weight: a settled body leans toward one foot and, a pause later, toward the other; anything that happens
-	// brings it back to the middle.
-	const FSandboxSensedBody* HurtFoot = bHurt ? SenseBody(FootBoneName[HurtLegSide]) : nullptr;
-	const FSandboxSensedBody* GoodFoot = bHurt ? SenseBody(FootBoneName[1 - HurtLegSide]) : nullptr;
-	const bool bSpared = bHurt && States.Now == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() && HurtFoot && GoodFoot &&
-		HurtFoot->IsValidBodyInstance() && GoodFoot->IsValidBodyInstance();
-	if (bSpared)
-	{
-		// The hurt leg is spared: the weight goes toward the other foot, by the idle shift's own lean (the idle's shifts wait). (A knee
-		// bent by a pose besides was tried: the feet's assist held the foot the pose lifted, with a fifth of the body's weight.)
-		FVector ShiftLocation;
-		FQuat ShiftRotation;
-		SupportFrame(ShiftLocation, ShiftRotation);
-		const double Across = FVector::DotProduct(GoodFoot->GetUnrealWorldTransform().GetLocation() - HurtFoot->GetUnrealWorldTransform().GetLocation(),
-			ShiftRotation.RotateVector(FVector(1.0, 0.0, 0.0)));
-		IdleShiftGoalCm = (Across >= 0.0 ? 1.0 : -1.0) * Life.HurtLegCm;
-		IdleShiftDueS = -1.0;
-		BehaviourView.HurtLegShiftS += DeltaTime;
-	}
-	else if (!bShift || !bSettled)
-	{
-		IdleShiftGoalCm = 0.0;
-		IdleShiftDueS = -1.0;
-	}
-	else if (IdleShiftDueS < 0.0)
-	{
-		IdleShiftDueS = ElapsedS + Life.IdleShiftEveryS + Life.IdleShiftEveryMoreS * IdleDraw(FSandboxChance::EPurpose::IdleShift, IdleShiftDraws);
-	}
-	else if (ElapsedS >= IdleShiftDueS)
-	{
-		IdleShiftSide = -IdleShiftSide;
-		// Fixed, the shape of the spread: a shift is from this share of idle_shift_cm to all of it.
-		constexpr double LeastShift = 0.6;
-		IdleShiftGoalCm = IdleShiftSide * Life.IdleShiftCm * FMath::Lerp(LeastShift, 1.0, IdleDraw(FSandboxChance::EPurpose::IdleShift, IdleShiftDraws));
-		IdleShiftDueS = -1.0;
-		++BehaviourView.IdleShifts;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: shifts its weight %.1f cm to the side at %.3f s"), IdleShiftGoalCm, ElapsedS);
-	}
-	// Eased twice (a follow of a follow), so that the lean neither starts nor stops in one frame. Fixed: each follow's time is this
-	// part of idle_shift_in_s, with which the two in a row are there, to a tenth, after that time.
-	constexpr double FollowsIn = 4.0;
-	const double Follow = Life.IdleShiftInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime * FollowsIn / Life.IdleShiftInS) : 1.0;
-	IdleShiftMidCm += (IdleShiftGoalCm - IdleShiftMidCm) * Follow;
-	IdleShiftNowCm += (IdleShiftMidCm - IdleShiftNowCm) * Follow;
-	if (IdleShiftGoalCm == 0.0 && FMath::Abs(IdleShiftNowCm) < 1.0e-4 && FMath::Abs(IdleShiftMidCm) < 1.0e-4)
-	{
-		IdleShiftNowCm = 0.0;
-		IdleShiftMidCm = 0.0;
-	}
-	if (IdleShiftNowCm == 0.0)
-	{
-		IdleShiftWorldCm = FVector2D::ZeroVector;
-	}
-	else
-	{
-		FVector SupportLocation;
-		FQuat SupportRotation;
-		SupportFrame(SupportLocation, SupportRotation);
-		const FVector World = SupportRotation.RotateVector(FVector(IdleShiftNowCm, 0.0, 0.0));
-		IdleShiftWorldCm = FVector2D(World.X, World.Y);
-		BehaviourView.IdleShiftMaxCm = FMath::Max(BehaviourView.IdleShiftMaxCm, FMath::Abs(IdleShiftNowCm));
-	}
 }
 
 void USandboxBodyController::AddFear(double Amount, bool bHit)
@@ -17855,9 +17714,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// step the gaze in one tick, whatever the values).
 	const bool bPressed = Tuning.Life.PressLook > 0.5 && Sense.Holds.IsEmpty() && SustainedContactN.Size() >= Tuning.Life.PressLookFromN;
 	bool bIdleLooking = false;
-	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLookUntilS >= 0.0 && Sense.Holds.IsEmpty() && !bPressed)
+	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLife && IdleLife->IsLookingAbout() && Sense.Holds.IsEmpty() && !bPressed)
 	{
-		StepGazeToward(DeltaTime, IdleLookPointCm());
+		StepGazeToward(DeltaTime, IdleLife->LookPointCm());
 		bIdleLooking = true;
 	}
 	// Audit 10 (life.hold_look): held by a hand, a standing body looks at the hand and at whose it is, in turns. Not one that
@@ -18230,7 +18089,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		HeadLevel->Tick(DeltaTime);
 	}
-	UpdateIdleLife(DeltaTime);
+	if (IdleLife)
+	{
+		IdleLife->Tick(DeltaTime);
+	}
 	if (Vary)
 	{
 		Vary->Tick(DeltaTime);

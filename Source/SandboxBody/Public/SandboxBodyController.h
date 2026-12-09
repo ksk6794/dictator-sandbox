@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
 class UPhysicalMaterial;
@@ -606,30 +607,15 @@ private:
 	FSandboxArmSwing* ArmSwing = nullptr;
 	/** Audit 10 (life.head_level). */
 	FSandboxHeadLevel* HeadLevel = nullptr;
+	/** Audit 10 (life.idle_look, life.idle_shift, life.hurt_leg's shift). */
+	FSandboxIdleLife* IdleLife = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxIdleLife;
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
-	/**
-	 * Audit 10 (life.idle_look, life.idle_shift): how long the body has been calm; the look about (when the next is due, until when
-	 * this one lasts, -1 none, and where it goes in the support's frame); the shift of the weight (when the next is due, its goal
-	 * and what is laid on now, toward the support's side, the eased middle value, and the same in the world); the draws made.
-	 */
-	double IdleCalmS = 0.0;
-	double IdleLookDueS = -1.0;
-	double IdleLookUntilS = -1.0;
-	double IdleLookYawDeg = 0.0;
-	double IdleLookPitchDeg = 0.0;
-	double IdleShiftDueS = -1.0;
-	double IdleShiftGoalCm = 0.0;
-	double IdleShiftMidCm = 0.0;
-	double IdleShiftNowCm = 0.0;
-	double IdleShiftSide = 1.0;
-	FVector2D IdleShiftWorldCm = FVector2D::ZeroVector;
-	int32 IdleLookDraws = 0;
-	int32 IdleShiftDraws = 0;
 	/** Audit 10 (life.hold_look): since when the body has been held while upright (-1: it is not), and whether it looks at the hand now. */
 	double HoldLookSinceS = -1.0;
 	/** Audit 10 (life.press_look): where the body was last pressed, world space. */
@@ -686,10 +672,10 @@ private:
 	double VaryHold() const;
 	/** Turns of the arms' bones made larger or smaller by their side's factor; a factor of 1 leaves a turn as it is, to the bit. */
 	void ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing = false) const;
-	bool IsCalm() const;
+	/** A draw of the run's chance for Purpose, or without a seed the golden ratio's sequence by Count, which it moves on. */
 	double IdleDraw(FSandboxChance::EPurpose Purpose, int32& Count);
-	void UpdateIdleLife(double DeltaTime);
-	FVector IdleLookPointCm() const;
+	/** Audit 10 (life.stir): glances back at the last blow are on. */
+	bool IsStirLooking() const;
 	/** L1 (behaviour.breath_front): the share of the breath that is the front's pose now (0 to 1), following how the body lies. */
 	double BreathFrontShare = 0.0;
 	/** Decision 204: the share of the breath that is poses.breath_sit (0 to 1). */
