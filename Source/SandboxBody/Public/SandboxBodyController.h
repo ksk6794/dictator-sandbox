@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxCover;
 class FSandboxStayDown;
 class FSandboxFear;
 class FSandboxHeldArms;
@@ -657,9 +658,12 @@ private:
 	FSandboxFear* Fear = nullptr;
 	/** R10, step 5 (behaviour.stay_down): made always. */
 	FSandboxStayDown* StayDown = nullptr;
+	/** R10, step 6 (behaviour.protect): made always. */
+	FSandboxCover* Cover = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxCover;
 	friend class FSandboxStayDown;
 	friend class FSandboxFear;
 	friend class FSandboxHeldArms;
@@ -703,14 +707,6 @@ private:
 	int32 FallStepDraws = 0;
 	int32 FallSwingSide = -1;
 	bool bFallFromFeet = false;
-	/** Audit 10 (life.cover_tire): since when the body has covered itself without a break (-1: it does not), and how tired the cover is, 0 to 1. */
-	double CoverSinceS = -1.0;
-	double CoverTireNow = 0.0;
-	/** Decision 435 (life.cover_peek): when the next peek is due and when the one under way ends (-1: none), its share now, its side (0 the body's left, 1 its right), the draws made. */
-	double CoverPeekDueS = -1.0;
-	double CoverPeekUntilS = -1.0;
-	double CoverPeekShare = 0.0;
-	int32 CoverPeekDraws = 0;
 	/** Decision 448 (life.prone_turn): the side a body on its front turns its face to (-1 or 1; 0 none chosen), and its draws. */
 	int32 ProneTurnSide = 0;
 	int32 ProneTurnDraws = 0;
@@ -1719,8 +1715,6 @@ private:
 	void UpdateLimbClaims(double DeltaTime);
 	double ViewerSeriesNextS = 0.0;
 	void MeasureViewer();
-	double ProtectShare = 0.0;
-	bool bProtectPose = false;
 	/** The last attempt was given up because the body was afraid: its fall and its lying are protected. Reset when it stands. */
 	bool bAfraidGivenUp = false;
 	/**
@@ -1735,9 +1729,6 @@ private:
 	 * whether each contact has been counted; the place whose pose the body holds now.
 	 */
 	enum class ECoverPlace : uint8 { Head, Trunk, Groin, Leg };
-	ECoverPlace CoverPlace = ECoverPlace::Head;
-	FName CoverBone;
-	double ProtectUntilS = -1.0;
 	bool bProtectGivenUp = false;
 	/**
 	 * fall.crouch: the last attempt given up was given up to cover a struck place (set by every give-up, GiveUpGetUp, and cleared with the
@@ -1745,26 +1736,6 @@ private:
 	 * another reason keeps it at getup.strict_release 0 (the independent reading of the fourth window). Read only by the fall's run.
 	 */
 	bool bGaveUpToCover = false;
-	bool bHeadCoverCounted = false;
-	double PlaceHitNs[3] = { 0.0, 0.0, 0.0 };
-	double PlaceFeltS[3] = { -1.0e9, -1.0e9, -1.0e9 };
-	bool bPlaceCounted[3] = { false, false, false };
-	ECoverPlace ProtectPosePlace = ECoverPlace::Head;
-	/** behaviour.protect_held_leg: a leg's cover waiting for protect_leg_wait_s (its hit's time, sum and bone), until when. */
-	bool bLegCoverPending = false;
-	double LegCoverDueS = 0.0;
-	double LegCoverHitS = 0.0;
-	double LegCoverHitNs = 0.0;
-	FName LegCoverBone;
-	/** The holds on a leg's bones as the leg was struck, and as its cover began: only a hold taken since (another hand or bone) answers. */
-	TArray<FSandboxBodyHold> LegHoldsAtHit;
-	TArray<FSandboxBodyHold> LegHoldsAtCover;
-	/** The holds on a leg's bones (thigh, calf, foot) now. */
-	TArray<FSandboxBodyHold> LegHoldsNow() const;
-	/** Whether a hold on a leg's bones now was not among Before (by its hand and its bone). */
-	bool HasNewLegHold(const TArray<FSandboxBodyHold>& Before) const;
-	/** behaviour.protect_held_leg: a leg's cover waits, begins or is let go by whether a hand takes hold of a leg. */
-	void UpdateHeldLegCover();
 	/** R10, step 8 in part: the get_up command in force, and its record in BehaviourView.Commands (INDEX_NONE: none). */
 	bool bGetUpCommanded = false;
 	int32 CommandRecord = INDEX_NONE;
@@ -1775,9 +1746,6 @@ private:
 	void InterruptCommand(const TCHAR* What);
 	/** The elbow's pole for an arm placed at a point, as R3's catch chooses it (the mesh's space): across the line from the shoulder. */
 	FVector ArmPoleAcross(int32 Side, const FVector& Point) const;
-	/** UnjudgedNs: what of the hit no flinch of the get-up has judged yet (getup.strict_release takes the pull by it when this gives an attempt up). */
-	void StartCover(ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs = 0.0);
-	void MeasureCover();
 	/** Whether a hit with this impulse comes at the trunk from its front (the belly's rule, IsIntoBelly, without its band). */
 	bool IsFromFront(const FVector& HitNs) const;
 	/** The trunk's forward, a unit vector (zero when its bodies are missing). */

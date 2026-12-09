@@ -1,6 +1,7 @@
 #include "SandboxCoverPalms.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCover.h"
 #include "SandboxStruggle.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
@@ -18,25 +19,25 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
 	static const FName Forearms[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
 	const FSandboxBehaviourTuning& Life = Body.Tuning.Behaviour;
-	const bool bHeadPalms = Body.CoverPlace == USandboxBodyController::ECoverPlace::Head && Life.CoverHeadPalms > 0.5;
-	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && Body.ElapsedS < Body.ProtectUntilS && Body.bProtectPose && (Body.CoverPlace != USandboxBodyController::ECoverPlace::Head || bHeadPalms) &&
+	const bool bHeadPalms = Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head && Life.CoverHeadPalms > 0.5;
+	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->IsPosed() && (Body.Cover->Struck() != USandboxBodyController::ECoverPlace::Head || bHeadPalms) &&
 		Body.States.Now == ESandboxBodyState::Lying;
 	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
 	const bool bFree = !Body.Struggle->State().bAttempting && !Body.IsPosedFromOutside() && !Body.KnockdownFace->IsOn();
 	const FSandboxSensedBody* Struck = Body.SenseBody(PlaceBone);
 	if (bWanted && !bOn)
 	{
-		if (Body.ElapsedS >= Body.ProtectUntilS || Body.States.Now == ESandboxBodyState::GetUp || Body.IsUpright() || (Body.CoverPlace == USandboxBodyController::ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
+		if (Body.ElapsedS >= Body.Cover->Until() || Body.States.Now == ESandboxBodyState::GetUp || Body.IsUpright() || (Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
 		{
 			bWanted = false;
 		}
-		else if (bHeadPalms && Body.ElapsedS >= Body.ProtectUntilS - Life.PalmTurnOutS - Life.PalmReleaseS)
+		else if (bHeadPalms && Body.ElapsedS >= Body.Cover->Until() - Life.PalmTurnOutS - Life.PalmReleaseS)
 		{
 			// (Not in the last of the cover, where a head's palms are let go: laid and let go in one tick, the hold was counted and never
 			// made; the reading of 30 November, evening.)
 			bWanted = false;
 		}
-		else if (bCovering && bFree && Body.ProtectShare >= 0.5)
+		else if (bCovering && bFree && Body.Cover->Share() >= 0.5)
 		{
 			const FTransform StruckNow = Struck->GetUnrealWorldTransform();
 			const FVector Place = StruckNow.TransformPositionNoScale(PointLocal);
@@ -121,7 +122,7 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 		return;
 	}
 	bool bKeep = bCovering && bFree;
-	if (bKeep && bHeadPalms && Body.ElapsedS >= Body.ProtectUntilS - Life.PalmTurnOutS - Life.PalmReleaseS)
+	if (bKeep && bHeadPalms && Body.ElapsedS >= Body.Cover->Until() - Life.PalmTurnOutS - Life.PalmReleaseS)
 	{
 		// The palms of a covered head are let go before the cover is, so that the arms are back in the cover's pose (the hands at the
 		// head) as it fades: let go with it, an upper arm raised over the head went toward one by the side and its target turned over

@@ -1,6 +1,7 @@
 #include "SandboxLieRest.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCover.h"
 #include "SandboxOffer.h"
 #include "SandboxFaceHold.h"
 #include "SandboxCore.h"
@@ -14,7 +15,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 	const bool bLying = Body.States.Now == ESandboxBodyState::Lying;
 	// (The independent reading: also no palm on the body or being let go, the knockdown's on the face among them, whose arms the
 	// settle's muscles would weaken; no command to get up; no pose from outside.)
-	const bool bFree = !Body.bProtectPose && Body.ProtectShare <= 0.0 && !Body.bHeldUp && Body.Sense.Holds.IsEmpty() && !Body.Offer->State().bActive &&
+	const bool bFree = !Body.Cover->IsPosed() && Body.Cover->Share() <= 0.0 && !Body.bHeldUp && Body.Sense.Holds.IsEmpty() && !Body.Offer->State().bActive &&
 		!Body.PalmRun[0].bOn && !Body.PalmRun[1].bOn && !Body.PalmRun[0].bLetting && !Body.PalmRun[1].bLetting && Body.FaceHold->Hand() < 0 &&
 		!Body.bGetUpCommanded && !Body.IsPosedFromOutside();
 	// Fixed: a settled body turned this far from its back (its front under about 17 degrees above level) is no longer on it.
@@ -45,7 +46,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 	{
 		// A cover, a hold, a hand offered: each has its own pose; the fall's is under them again. And a body rolled off its back.
 		bPose = false;
-		if (!Body.bProtectPose)
+		if (!Body.Cover->IsPosed())
 		{
 			Body.PoseBlendOverrideS = Life.LieRestBlendS;
 			Body.ApplyPose();

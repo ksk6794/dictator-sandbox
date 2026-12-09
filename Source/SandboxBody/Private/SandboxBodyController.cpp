@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxCover.h"
 #include "Behaviours/SandboxStayDown.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxHeldArms.h"
@@ -355,6 +356,32 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	StartSpace = Mesh->GetComponentTransform();
 	StartSpace.SetScale3D(FVector::OneVector);
 
+	// AQ-11: every behaviour begins anew, made only if its switch is on (or always, where its state is read by others), before the
+	// first push of the tuning and the first pose, which read them.
+	Behaviours.Reset();
+	Stir = nullptr;
+	Vary = nullptr;
+	ArmSwing = nullptr;
+	HeadLevel = nullptr;
+	IdleLife = nullptr;
+	LieRest = nullptr;
+	SupineArms = nullptr;
+	ProneLegs = nullptr;
+	FaceHold = nullptr;
+	BellyHold = nullptr;
+	HoldHand = nullptr;
+	HurtLeg = nullptr;
+	HurtTrunk = nullptr;
+	ArmPull = nullptr;
+	KnockdownFace = nullptr;
+	CoverPalms = nullptr;
+	Offer = nullptr;
+	Struggle = nullptr;
+	HeldArms = nullptr;
+	Fear = nullptr;
+	StayDown = nullptr;
+	Cover = nullptr;
+	MakeBehaviours(true);
 	PushTuningToControls();
 
 	// The chain the weight is worked out along: every body after the one it hangs on.
@@ -448,42 +475,12 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	}
 	IdleShare = 0.0;
 	IdleSwayCm = FVector2D::ZeroVector;
-	// AQ-11: every behaviour begins anew, made only if its switch is on.
-	Behaviours.Reset();
-	Stir = nullptr;
-	Vary = nullptr;
-	ArmSwing = nullptr;
-	HeadLevel = nullptr;
-	IdleLife = nullptr;
-	LieRest = nullptr;
-	SupineArms = nullptr;
-	ProneLegs = nullptr;
-	FaceHold = nullptr;
-	BellyHold = nullptr;
-	HoldHand = nullptr;
-	HurtLeg = nullptr;
-	HurtTrunk = nullptr;
-	ArmPull = nullptr;
-	KnockdownFace = nullptr;
-	CoverPalms = nullptr;
-	Offer = nullptr;
-	Struggle = nullptr;
-	HeldArms = nullptr;
-	Fear = nullptr;
-	StayDown = nullptr;
-	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
 	RiseHitPace = 1.0;
 	bRiseHitTold = false;
 	FallSwingSide = -1;
 	bFallFromFeet = false;
-	CoverSinceS = -1.0;
-	CoverTireNow = 0.0;
-	CoverPeekDueS = -1.0;
-	CoverPeekUntilS = -1.0;
-	CoverPeekShare = 0.0;
-	CoverPeekDraws = 0;
 	ProneTurnSide = 0;
 	ProneTurnDraws = 0;
 	bPullWalkHitEnded = false;
@@ -648,6 +645,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	{
 		StayDown = static_cast<FSandboxStayDown*>(Behaviours.Add_GetRef(MakeUnique<FSandboxStayDown>(*this)).Get());
 	}
+	if (!Cover)
+	{
+		Cover = static_cast<FSandboxCover*>(Behaviours.Add_GetRef(MakeUnique<FSandboxCover>(*this)).Get());
+	}
 }
 
 void USandboxBodyController::SetChanceSeed(int32 Seed)
@@ -798,10 +799,10 @@ void USandboxBodyController::ApplyPose()
 			}
 		}
 		// R10 (behaviour.stay_down, behaviour.protect): down and covering, the struck place's protective pose; staying down afraid, the head's.
-		if (bProtectPose)
+		if (Cover->bPosed)
 		{
-			Pose = ProtectPosePlace == ECoverPlace::Trunk ? &Tuning.Poses.ProtectTrunk : ProtectPosePlace == ECoverPlace::Groin ? &Tuning.Poses.ProtectGroin :
-				ProtectPosePlace == ECoverPlace::Leg ? &Tuning.Poses.ProtectLeg : &Tuning.Poses.ProtectHead;
+			Pose = Cover->PosePlace == ECoverPlace::Trunk ? &Tuning.Poses.ProtectTrunk : Cover->PosePlace == ECoverPlace::Groin ? &Tuning.Poses.ProtectGroin :
+				Cover->PosePlace == ECoverPlace::Leg ? &Tuning.Poses.ProtectLeg : &Tuning.Poses.ProtectHead;
 			// behaviour.cover_prone_legs: on its front, the curl's legs would kneel the body up and tip it over; they give up that share.
 			// Fixed: on its front as life.prone_legs reads it, the trunk's front within about 37 degrees of straight down, and kept to about
 			// 27 degrees further while the prone legs are let down: their change is what runs this again, so the two must agree (the review:
@@ -1197,7 +1198,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		else if (States.Now == ESandboxBodyState::Falling && !bFallStepTried)
 		{
 			bFallStepTried = true;
-			if (Tuning.Life.FallStep > 0.5 && States.EnteredS > 0.0 && bFallFromFeet && !bHeldUp && !IsPosedFromOutside() && !bProtectPose)
+			if (Tuning.Life.FallStep > 0.5 && States.EnteredS > 0.0 && bFallFromFeet && !bHeldUp && !IsPosedFromOutside() && !Cover->bPosed)
 			{
 				bFallStep = true;
 				// The leg that was in the air as the fall began, if a step was under way (0 the left); else by the run's chance.
@@ -1205,7 +1206,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				++BehaviourView.FallSteps;
 			}
 		}
-		if (bFallStep && (States.Now != ESandboxBodyState::Falling || bProtectPose || bHeldUp || IsPosedFromOutside()))
+		if (bFallStep && (States.Now != ESandboxBodyState::Falling || Cover->bPosed || bHeldUp || IsPosedFromOutside()))
 		{
 			bFallStep = false;
 		}
@@ -1504,7 +1505,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
 	// In a fall from a crouch only its propping arm catches (none when both cover the head), whatever fall.catch says; a head's cover begun
 	// during the fall (a blow on the head as it goes down) takes the propping arm back to the head (the independent reading).
-	const bool bHeadCoverNow = Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS && CoverPlace == ECoverPlace::Head;
+	const bool bHeadCoverNow = Tuning.Behaviour.Protect > 0.5 && ElapsedS < Cover->UntilS && Cover->StruckPlace == ECoverPlace::Head;
 	const bool bCatchOn = FallRun.bCrouch ? FallRun.CrouchPropSide >= 0 && !bHeadCoverNow : Fall.Catch > 0.5 && !FallRun.bPlainFall;
 	const bool bCatch = bCatchOn && Fall.Aim < 0.5 && !FallRun.bCurl && !bFallAiming && Animation && Chest && Chest->IsValidBodyInstance() &&
 		!(Fall.CatchLetGoAtTrunk > 0.5 && TrunkTouchedS >= 0.0);
@@ -1923,14 +1924,14 @@ int32 USandboxBodyController::ChooseCrouchPropSide() const
 {
 	// The head is covered with both forearms (C34: both within 15 cm in 0.6 s): no arm props; nor without a cover in force.
 	// (Measured with one arm to the floor in a head's cover too: protect_hit_rising_head had its second forearm there after 1.48 s.)
-	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS;
-	if (!bCovering || CoverPlace == ECoverPlace::Head)
+	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < Cover->UntilS;
+	if (!bCovering || Cover->StruckPlace == ECoverPlace::Head)
 	{
 		return -1;
 	}
-	if (CoverPlace == ECoverPlace::Leg)
+	if (Cover->StruckPlace == ECoverPlace::Leg)
 	{
-		return BoneTable.SideOf(CoverBone) == 1 ? 0 : 1;
+		return BoneTable.SideOf(Cover->StruckBone) == 1 ? 0 : 1;
 	}
 	// The way's left weight is [2], its right [3] (FallWayWeights).
 	constexpr double SideMin = 0.1;
@@ -2350,7 +2351,7 @@ void USandboxBodyController::UpdatePoseTurns()
 	// peek's share alone: a peek begins only under the head's cover, and the share fades over cover_peek_in_s whatever ends it (gated
 	// on the cover's pose as well, the turn was gone in a frame when a step back of the player or a command took the pose away while
 	// its base pose blended out over protect_blend_s: the neck's target 40 degrees down at once; the review of 7 December).
-	if (CoverPeekShare > 0.0)
+	if (Cover->PeekShare > 0.0)
 	{
 		FSandboxPose Unbow;
 		for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
@@ -2362,7 +2363,7 @@ void USandboxBodyController::UpdatePoseTurns()
 			}
 		}
 		TArray<FSandboxPoseTurn> In;
-		PoseRig.BuildTurns(Unbow, FMath::SmoothStep(0.0, 1.0, CoverPeekShare), In);
+		PoseRig.BuildTurns(Unbow, FMath::SmoothStep(0.0, 1.0, Cover->PeekShare), In);
 		for (const FSandboxPoseTurn& Each : In)
 		{
 			MergeTurn(Turns, Each.MeshBoneIndex, Each.Turn);
@@ -5667,14 +5668,14 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 		return false;
 	}
 	// R10, step 6 in part (behaviour.protect): not while it covers the struck place after a hit.
-	if (Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS)
+	if (Tuning.Behaviour.Protect > 0.5 && ElapsedS < Cover->UntilS)
 	{
-		OutWhy = FString::Printf(TEXT("it covers where it was hit (%.2f s more)"), ProtectUntilS - ElapsedS);
+		OutWhy = FString::Printf(TEXT("it covers where it was hit (%.2f s more)"), Cover->UntilS - ElapsedS);
 		return false;
 	}
 	// R10's gate (behaviour.protect_held_leg): nor while a leg struck waits to be covered (begun in the wait, the attempt was given up for
 	// the cover a moment later: the second reading). Never with the switch at 0.
-	if (bLegCoverPending)
+	if (Cover->bLegPending)
 	{
 		OutWhy = TEXT("a leg struck waits to be covered");
 		return false;
@@ -5687,9 +5688,9 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 	}
 	// R10: nor while the protective pose's muscles are still let go (begun then, the get-up's muscles would be blended toward them for
 	// protect_blend_s; the independent reading's find). 0 whenever every behaviour's switch is 0.
-	if (ProtectShare > 0.0)
+	if (Cover->PoseShare > 0.0)
 	{
-		OutWhy = FString::Printf(TEXT("its cover is being let go (%.2f)"), ProtectShare);
+		OutWhy = FString::Printf(TEXT("its cover is being let go (%.2f)"), Cover->PoseShare);
 		return false;
 	}
 	// R10, step 5 (behaviour.stay_down; decision 41): not while it is afraid and the player stands near, nor for getup.rest_s after that.
@@ -5707,193 +5708,6 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 		}
 	}
 	return true;
-}
-
-void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs)
-{
-	static const TCHAR* const PlaceNames[] = { TEXT("head"), TEXT("trunk"), TEXT("groin"), TEXT("leg") };
-	FSandboxBehaviourView::FCover& Cover = BehaviourView.Covers.AddDefaulted_GetRef();
-	Cover.Place = PlaceNames[static_cast<int32>(Place)];
-	Cover.HitS = ElapsedS;
-	Cover.HitNs = HitNs;
-	CoverPlace = Place;
-	CoverBone = Bone;
-	ProtectUntilS = ElapsedS + Tuning.Behaviour.ProtectHoldS;
-	// behaviour.protect_held_leg: the leg holds there are as a leg's cover begins, whichever way it began (the third reading); only one
-	// taken since lets the cover go. Read only otherwise.
-	if (Place == ECoverPlace::Leg)
-	{
-		LegHoldsAtCover = LegHoldsNow();
-	}
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on the %s (%s) at %.2f s while %s: it covers it until %.2f s"),
-		HitNs, *Cover.Place, *Bone.ToString(), ElapsedS, FSandboxBodyTuning::StateName(States.Now), ProtectUntilS);
-	// L3, C43 (behaviour.cover_palms): the struck place, for the palms to be laid on over the cover's pose: where the blow met the
-	// struck body if it was this frame's (an impulse given at the body's middle has none: then the trunk's front, or a leg's), kept on
-	// that body. Nothing with the switch at 0.
-	CoverPalms->bWanted = false;
-	// (Palms that lie on an earlier cover's place are let go: the new place is taken when the hands are free.)
-	for (int32 Side = 0; Side < 2 && CoverPalms->bOn; ++Side)
-	{
-		if (CoverPalms->bPalm[Side])
-		{
-			ReleasePalm(Side);
-			CoverPalms->bPalm[Side] = false;
-		}
-	}
-	CoverPalms->bOn = false;
-	if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place == ECoverPlace::Head && Tuning.Behaviour.CoverHeadPalms > 0.5)
-	{
-		// Decision 139: both palms together on the back of the head, the elbows before the face. The back of the head is the head's
-		// surface seen from behind the trunk's own front; not when it faces the floor (the hands would go under the head).
-		const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
-		FVector Up;
-		FVector Front;
-		FVector On;
-		FVector Out;
-		if (Head && Head->IsValidBodyInstance() && TrunkOwnWays(Up, Front) && FindSurface(*Head->Engine, Head->GetCOMPosition(), -Front, On, Out) &&
-			Out.Z > -Tuning.Behaviour.CoverHeadFloorShare)
-		{
-			const FTransform HeadNow = Head->GetUnrealWorldTransform();
-			CoverPalms->PlaceBone = Tuning.Rig.Head;
-			CoverPalms->PointLocal = HeadNow.InverseTransformPositionNoScale(On);
-			CoverPalms->OutLocal = HeadNow.InverseTransformVectorNoScale(Out);
-			CoverPalms->bWanted = true;
-		}
-	}
-	else if (Tuning.Behaviour.CoverPalms > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && Place != ECoverPlace::Head)
-	{
-		const FSandboxSensedBody* Struck = SenseBody(Bone);
-		FVector Up;
-		FVector Front;
-		if (Struck && Struck->IsValidBodyInstance() && TrunkOwnWays(Up, Front))
-		{
-			const FVector Middle = Struck->GetCOMPosition();
-			// (Only a point taken in this tick is this blow's: a leg's cover begins protect_leg_wait_s after its blow, the curl after
-			// the body has come to lie.)
-			// (0.02 s: the hits of a physics step are felt in the next tick, 1/90 s later.)
-			const FVector Near = FrameBone == Bone && ElapsedS - FramePointS < 0.02 ? FramePointCm : Middle;
-			FVector Way = FVector::DistSquared(Near, Middle) >= 4.0 ? Near - Middle : Front;
-			// behaviour.cover_leg_across: a limb's place without the blow's point is on its side toward the trunk's front across its
-			// length (its length the way from its joint to its middle), not at its end (a thigh drawn up points along that front).
-			if (Tuning.Behaviour.CoverLegAcross > 0.5 && !IsTrunkBone(Bone) && FVector::DistSquared(Near, Middle) < 4.0)
-			{
-				const FVector Length = (Middle - Struck->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
-				const FVector Across = (Front - Length * (Front | Length)).GetSafeNormal();
-				const FVector UpAcross = (Up - Length * (Up | Length)).GetSafeNormal();
-				Way = !Across.IsNearlyZero() ? Across : !UpAcross.IsNearlyZero() ? UpAcross : Way;
-			}
-			FName OnBone = Bone;
-			FVector On;
-			FVector Out;
-			const bool bFound = IsTrunkBone(Bone) ? FindTrunkSurface(Near, Way, OnBone, On, Out) : FindSurface(*Struck->Engine, Near, Way, On, Out);
-			const FSandboxSensedBody* OnBody = bFound ? SenseBody(OnBone) : nullptr;
-			// Not a place on the trunk's back: the palms would be aimed at it through the trunk (the reach is a distance only).
-			if (OnBody && OnBody->IsValidBodyInstance() && (!IsTrunkBone(OnBone) || FVector::DotProduct(Out, Front) > -0.2))
-			{
-				const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-				CoverPalms->PlaceBone = OnBone;
-				CoverPalms->PointLocal = OnNow.InverseTransformPositionNoScale(On);
-				CoverPalms->OutLocal = OnNow.InverseTransformVectorNoScale(Out);
-				CoverPalms->bWanted = true;
-			}
-		}
-	}
-	// A get_up in force is interrupted: it protects, then goes on, at most behaviour.command_tries times (an attempt given up for it is
-	// counted in GiveUpGetUp).
-	if (States.Now != ESandboxBodyState::GetUp)
-	{
-		InterruptCommand(TEXT("hit"));
-	}
-	if (States.Now == ESandboxBodyState::GetUp)
-	{
-		Cover.bGaveUp = true;
-		// getup.strict_release (a): the hit takes the world's pull before the attempt is given up, as it would while led (decision 20).
-		// Without it the attempt ended inside FeelFrame before the get-up's flinch judged the hit, and the pull faded from its full share
-		// over carry_release_s (the audit's reader, 28 November 2026).
-		// (Not in a roll: nothing of the world pulls on a body that rolls, UpdateRoll.)
-		if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRun.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && UnjudgedNs > 0.0)
-		{
-			TakeCarryByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"), Bone);
-		}
-		GiveUpGetUp(ESandboxGiveUp::Protect, FString::Printf(TEXT("hit on the %s with %.1f N*s"), *Cover.Place, HitNs));
-		bProtectGivenUp = true;
-	}
-}
-
-void USandboxBodyController::UpdateHeldLegCover()
-{
-	SANDBOX_SCOPE(UpdateHeldLegCover);
-	// R10's gate (behaviour.protect_held_leg; C35): two hands that came for the ankles pressed 40.6 N*s into the feet 0.11 s before their
-	// grips closed, and the leg was covered for it (the arms then held every limb, and a struggle never reached the legs). A leg struck
-	// waits protect_leg_wait_s: a hand that takes hold of a leg meanwhile made no blow. A leg's cover is let go when a hand takes hold of
-	// a leg: the arms cannot cover a leg a hand holds.
-	// Only a hold taken since answers, by its hand and its bone: a hand that held an ankle before the other leg was kicked is no sign the
-	// kick was a hand (the second reading), and a hand that lets one ankle go and takes the other leg is (the third).
-	const bool bProtectOn = Tuning.Behaviour.Protect > 0.5;
-	const bool bOn = bProtectOn && Tuning.Behaviour.ProtectHeldLeg > 0.5;
-	if (bLegCoverPending)
-	{
-		if (!bProtectOn)
-		{
-			// The cover switched off during the wait: nothing is covered, as with it off (the third reading).
-			bLegCoverPending = false;
-		}
-		else if (bOn && HasNewLegHold(LegHoldsAtHit))
-		{
-			bLegCoverPending = false;
-			++BehaviourView.LegCoversWithheld;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: a leg struck at %.2f s (%.1f N*s) is taken hold of by %.2f s: not covered"),
-				LegCoverHitS, LegCoverHitNs, ElapsedS);
-		}
-		// Due, or this rule switched off during the wait (then it is covered at once, as with it off).
-		else if (ElapsedS >= LegCoverDueS - KINDA_SMALL_NUMBER || !bOn)
-		{
-			bLegCoverPending = false;
-			// A cover begun since the leg was struck (the same blow on another place, or another blow) keeps the arms (the second reading:
-			// a head covered meanwhile lost its arms to the leg, and one blow interrupted a command twice). Down or rising was judged at the
-			// hit (FeelFrame); now only an upright body is not covered (a get-up given up meanwhile for another reason still is).
-			const bool bCoveredSince = BehaviourView.Covers.Num() > 0 && BehaviourView.Covers.Last().HitS > LegCoverHitS;
-			if (!bCoveredSince && !IsUpright())
-			{
-				StartCover(ECoverPlace::Leg, LegCoverHitNs, LegCoverBone);
-				// Its times are measured from the hit, the wait included (C34).
-				BehaviourView.Covers.Last().HitS = LegCoverHitS;
-			}
-		}
-	}
-	if (bOn && CoverPlace == ECoverPlace::Leg && ElapsedS < ProtectUntilS && BehaviourView.Covers.Num() > 0 &&
-		BehaviourView.Covers.Last().LetGoForHoldS < 0.0 && HasNewLegHold(LegHoldsAtCover))
-	{
-		ProtectUntilS = ElapsedS;
-		BehaviourView.Covers.Last().LetGoForHoldS = ElapsedS;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: a hand takes hold of a covered leg at %.2f s: the cover is let go"), ElapsedS);
-	}
-}
-
-TArray<FSandboxBodyHold> USandboxBodyController::LegHoldsNow() const
-{
-	TArray<FSandboxBodyHold> Legs;
-	for (const FSandboxBodyHold& Hold : Sense.Holds)
-	{
-		if (GroupOf(Hold.Bone) == ESandboxMuscleGroup::Legs)
-		{
-			Legs.Add(Hold);
-		}
-	}
-	return Legs;
-}
-
-bool USandboxBodyController::HasNewLegHold(const TArray<FSandboxBodyHold>& Before) const
-{
-	for (const FSandboxBodyHold& Hold : Sense.Holds)
-	{
-		if (GroupOf(Hold.Bone) == ESandboxMuscleGroup::Legs &&
-			!Before.ContainsByPredicate([&Hold](const FSandboxBodyHold& Other) { return Other.Holder == Hold.Holder && Other.Bone == Hold.Bone; }))
-		{
-			return true;
-		}
-	}
-	return false;
 }
 
 FVector USandboxBodyController::TrunkForward() const
@@ -5921,89 +5735,6 @@ bool USandboxBodyController::IsFromFront(const FVector& HitNs) const
 {
 	const FVector Forward = TrunkForward();
 	return !Forward.IsZero() && FVector::DotProduct(HitNs.GetSafeNormal(), Forward) < -0.5;
-}
-
-void USandboxBodyController::MeasureCover()
-{
-	// C34 (read only): the gap from the nearer of each side's forearm and hand to the place covered after a hit, while the cover is held
-	// (the place's points below); a limb is taken as a ball 4 cm in radius.
-	if (BehaviourView.Covers.Num() == 0 || ElapsedS > ProtectUntilS)
-	{
-		return;
-	}
-	static const FName Limbs[2][2] = { { FName(TEXT("lowerarm_l")), FName(TEXT("hand_l")) }, { FName(TEXT("lowerarm_r")), FName(TEXT("hand_r")) } };
-	static const FName Thighs[2] = { FName(TEXT("thigh_l")), FName(TEXT("thigh_r")) };
-	static const FName Calves[2] = { FName(TEXT("calf_l")), FName(TEXT("calf_r")) };
-	const FSandboxSensedBody* HeadBody = SenseBody(Tuning.Rig.Head);
-	const FSandboxSensedBody* ChestBody = SenseBody(Tuning.Rig.Chest);
-	if (!HeadBody || !HeadBody->IsValidBodyInstance() || !ChestBody || !ChestBody->IsValidBodyInstance())
-	{
-		return;
-	}
-	// The place as points with a radius: the head's middle; the chest's; the groin, 8 cm forward of between the hip joints (the thighs' origins), 5 cm;
-	// a leg, the nearer of the struck side's thigh and calf, 7 cm.
-	TArray<FVector, TInlineAllocator<2>> Points;
-	double PlaceRadiusCm = 7.0;
-	if (CoverPlace == ECoverPlace::Head)
-	{
-		Points.Add(HeadBody->GetCOMPosition());
-		PlaceRadiusCm = Tuning.Perception.HeadRadiusCm;
-	}
-	else if (CoverPlace == ECoverPlace::Trunk)
-	{
-		Points.Add(ChestBody->GetCOMPosition());
-		PlaceRadiusCm = Tuning.Perception.TrunkRadiusCm;
-	}
-	else if (CoverPlace == ECoverPlace::Groin)
-	{
-		// The front of the groin: 8 cm forward of the point between the hip joints, which lies deep in the pelvis (measured there, a hand
-		// on the groin read 14 to 16 cm off).
-		Points.Add((Mesh->GetBoneLocation(Thighs[0]) + Mesh->GetBoneLocation(Thighs[1])) * 0.5 + TrunkForward() * 8.0);
-		PlaceRadiusCm = 5.0;
-	}
-	else
-	{
-		const int32 Side = BoneTable.SideOf(CoverBone) == 1 ? 1 : 0;
-		for (const FName& Segment : { Thighs[Side], Calves[Side] })
-		{
-			const FSandboxSensedBody* SegmentBody = SenseBody(Segment);
-			if (SegmentBody && SegmentBody->IsValidBodyInstance())
-			{
-				Points.Add(SegmentBody->GetCOMPosition());
-			}
-		}
-	}
-	constexpr double LimbRadiusCm = 4.0;
-	FSandboxBehaviourView::FCover& Cover = BehaviourView.Covers.Last();
-	double Gaps[2] = { TNumericLimits<double>::Max(), TNumericLimits<double>::Max() };
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		for (const FName& Limb : Limbs[Side])
-		{
-			const FSandboxSensedBody* LimbBody = SenseBody(Limb);
-			if (LimbBody && LimbBody->IsValidBodyInstance())
-			{
-				for (const FVector& Point : Points)
-				{
-					Gaps[Side] = FMath::Min(Gaps[Side], FVector::Dist(LimbBody->GetCOMPosition(), Point) - PlaceRadiusCm - LimbRadiusCm);
-				}
-			}
-		}
-		Cover.GapCm[Side] = FMath::Min(Cover.GapCm[Side], Gaps[Side]);
-	}
-	if (Cover.OneWithinS < 0.0 && FMath::Min(Gaps[0], Gaps[1]) <= 10.0)
-	{
-		Cover.OneWithinS = ElapsedS - Cover.HitS;
-	}
-	if (Cover.BothWithinS < 0.0 && FMath::Max(Gaps[0], Gaps[1]) <= 15.0)
-	{
-		Cover.BothWithinS = ElapsedS - Cover.HitS;
-	}
-	// The head's fastest way down from 0.1 s after the hit (the hit's own throw left out) while covered: C16's limit at the floor.
-	if (ElapsedS - Cover.HitS >= 0.1)
-	{
-		Cover.HeadDownMps = FMath::Max(Cover.HeadDownMps, -HeadBody->GetUnrealWorldVelocity().Z * 0.01);
-	}
 }
 
 void USandboxBodyController::TellCommand(ESandboxCommand Command)
@@ -6065,7 +5796,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		// (Decision 202: and its palms coming onto the tabletop, the body still lying over it.)
 		const bool bTurnBack = bRising && (GetUpRun.bRolling || TableRun.bPalming || GetUpRun.bLowering || PelvisOverFloorCm() < Tuning.Behaviour.OfferTurnBackCm);
 		// A leg struck a moment ago whose cover is still to begin (behaviour.protect_held_leg) is a cover running, waited out as well.
-		const bool bCoveringNow = Tuning.Behaviour.Protect > 0.5 && (ElapsedS < ProtectUntilS || bLegCoverPending);
+		const bool bCoveringNow = Tuning.Behaviour.Protect > 0.5 && (ElapsedS < Cover->UntilS || Cover->bLegPending);
 		// A hand already taken, the body rising on it (or about to): not turned back under the hand that holds it (the reading's find).
 		const FString WhyNot = Tuning.Behaviour.GiveHand <= 0.5 ? TEXT("off") : IsUpright() ? TEXT("standing") :
 			(bRising && !bTurnBack) || (Offer->Run.bActive && Offer->Run.bTaken) ? TEXT("getting up") : Sense.Holds.Num() >= 2 ? TEXT("held") :
@@ -6090,8 +5821,8 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		Offer->Run.bWaitLying = States.Now != ESandboxBodyState::Lying;
 		// A cover running as it is told is waited out (a hit after it, which covers anew until later, ends the offer: UpdateOffer); a leg's
 		// cover still to begin runs at most protect_leg_wait_s and protect_hold_s from now.
-		Offer->Run.WaitCoverUntilS = !bCoveringNow ? -1.0 : FMath::Max(ElapsedS < ProtectUntilS ? ProtectUntilS : -1.0,
-			bLegCoverPending ? ElapsedS + Tuning.Behaviour.ProtectLegWaitS + Tuning.Behaviour.ProtectHoldS : -1.0);
+		Offer->Run.WaitCoverUntilS = !bCoveringNow ? -1.0 : FMath::Max(ElapsedS < Cover->UntilS ? Cover->UntilS : -1.0,
+			Cover->bLegPending ? ElapsedS + Tuning.Behaviour.ProtectLegWaitS + Tuning.Behaviour.ProtectHoldS : -1.0);
 		// Getting up: turned back a spoken word's reaction after the command (C39), as the arm moves for a lying body.
 		Offer->Run.TurnBackAtS = bRising && !GetUpRun.bLowering ? ElapsedS + Tuning.Behaviour.CommandReactS : -1.0;
 		Offer->Run.UntilS = FMath::Max(ElapsedS, Offer->Run.WaitCoverUntilS) + Tuning.Behaviour.OfferS;
@@ -6311,14 +6042,14 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		}
 	}
 	// The cover of a struck place, and a get-up turned back and lowered (the whole body: the protective pose, or the clip run back).
-	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS;
+	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < Cover->UntilS;
 	const bool bLowering = States.Now == ESandboxBodyState::GetUp && GetUpRun.bLowering;
-	if ((bProtectPose && bCovering) || bLowering)
+	if ((Cover->bPosed && bCovering) || bLowering)
 	{
 		LimbClaims.AskAll(ESandboxLimbUser::Protect);
 	}
 	// Staying down covered while afraid with the player near.
-	if (bProtectPose && !bCovering)
+	if (Cover->bPosed && !bCovering)
 	{
 		LimbClaims.AskAll(ESandboxLimbUser::Disposition);
 	}
@@ -11819,7 +11550,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			HeadHitNs = 0.0;
 			bHeadFelled = false;
-			bHeadCoverCounted = false;
+			Cover->bHeadCounted = false;
 		}
 		if ((HitNs | Felt) > 0.0 && GroupOf(FrameBone) == ESandboxMuscleGroup::Neck)
 		{
@@ -11830,10 +11561,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// the body lies or gets up (or goes down from an attempt it gave up so), gives the attempt up and covers the head.
 			const bool bDownOrRising = States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp ||
 				(States.Now == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
-			if (Tuning.Behaviour.Protect > 0.5 && !bHeadCoverCounted && bDownOrRising && HeadHitNs >= Tuning.Behaviour.ProtectFromHeadNs)
+			if (Tuning.Behaviour.Protect > 0.5 && !Cover->bHeadCounted && bDownOrRising && HeadHitNs >= Tuning.Behaviour.ProtectFromHeadNs)
 			{
-				bHeadCoverCounted = true;
-				StartCover(ECoverPlace::Head, HeadHitNs, FrameBone, UnjudgedNs);
+				Cover->bHeadCounted = true;
+				Cover->Start(ECoverPlace::Head, HeadHitNs, FrameBone, UnjudgedNs);
 			}
 			const bool bUpright = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 			// (Or by how fast the thing came at the head, reactions.knockdown_head_from_mps: a fist's sum on the head does not grow with its
@@ -11952,10 +11683,10 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			static const FName PelvisName(TEXT("pelvis"));
 			for (int32 Place = 0; Place < 3; ++Place)
 			{
-				if (ElapsedS - PlaceFeltS[Place] > Tuning.Thresholds.FlinchWindowS)
+				if (ElapsedS - Cover->PlaceFeltS[Place] > Tuning.Thresholds.FlinchWindowS)
 				{
-					PlaceHitNs[Place] = 0.0;
-					bPlaceCounted[Place] = false;
+					Cover->PlaceHitNs[Place] = 0.0;
+					Cover->bPlaceCounted[Place] = false;
 				}
 			}
 			const ESandboxMuscleGroup Group = GroupOf(FrameBone);
@@ -11963,34 +11694,34 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				Group == ESandboxMuscleGroup::Legs ? 2 : INDEX_NONE;
 			if (Place != INDEX_NONE && (HitNs | Felt) > 0.0)
 			{
-				PlaceFeltS[Place] = ElapsedS;
-				PlaceHitNs[Place] += HitNs.Size();
+				Cover->PlaceFeltS[Place] = ElapsedS;
+				Cover->PlaceHitNs[Place] += HitNs.Size();
 				const bool bDownOrRising = States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp ||
 					(States.Now == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
-				if (!bPlaceCounted[Place] && bDownOrRising && PlaceHitNs[Place] >= Tuning.Behaviour.ProtectFromNs)
+				if (!Cover->bPlaceCounted[Place] && bDownOrRising && Cover->PlaceHitNs[Place] >= Tuning.Behaviour.ProtectFromNs)
 				{
-					bPlaceCounted[Place] = true;
+					Cover->bPlaceCounted[Place] = true;
 					if (Place == 2 && Tuning.Behaviour.ProtectHeldLeg > 0.5)
 					{
 						// R10's gate (behaviour.protect_held_leg): a leg waits, in case what struck it is a hand that takes hold of it. A second
 						// hit while one waits keeps the first's time and holds (the third reading), its sum the larger.
-						if (!bLegCoverPending)
+						if (!Cover->bLegPending)
 						{
-							bLegCoverPending = true;
-							LegCoverDueS = ElapsedS + Tuning.Behaviour.ProtectLegWaitS;
-							LegCoverHitS = ElapsedS;
-							LegCoverHitNs = PlaceHitNs[Place];
-							LegCoverBone = FrameBone;
-							LegHoldsAtHit = LegHoldsNow();
+							Cover->bLegPending = true;
+							Cover->LegDueS = ElapsedS + Tuning.Behaviour.ProtectLegWaitS;
+							Cover->LegHitS = ElapsedS;
+							Cover->LegHitNs = Cover->PlaceHitNs[Place];
+							Cover->LegBone = FrameBone;
+							Cover->LegHoldsAtHit = Cover->LegHoldsNow();
 						}
 						else
 						{
-							LegCoverHitNs = FMath::Max(LegCoverHitNs, PlaceHitNs[Place]);
+							Cover->LegHitNs = FMath::Max(Cover->LegHitNs, Cover->PlaceHitNs[Place]);
 						}
 					}
 					else
 					{
-						StartCover(Place == 0 ? ECoverPlace::Trunk : Place == 1 ? ECoverPlace::Groin : ECoverPlace::Leg, PlaceHitNs[Place], FrameBone,
+						Cover->Start(Place == 0 ? ECoverPlace::Trunk : Place == 1 ? ECoverPlace::Groin : ECoverPlace::Leg, Cover->PlaceHitNs[Place], FrameBone,
 							States.Now == ESandboxBodyState::GetUp ? UnjudgedNs : 0.0);
 					}
 				}
@@ -13979,7 +13710,7 @@ bool USandboxBodyController::IsGradedArmFree(int32 Side) const
 	const bool bOthers = !bOwn && (Animation->GetLimbWeight(End) > 0.0 || Animation->GetLimbGoalWeight(End) > 0.0);
 	return !bOthers && !IsArmHeld(Side) && Side != FaceHold->HandSide && !BellyHold->bOn && !PalmRun[Side].bOn && !PalmRun[Side].bLetting &&
 		!bHoldReleasing[Side] && !(FallRun.bActive && FallRun.bCatching[Side]) && !(Offer->Run.bActive && Offer->Run.Side == Side) && GuardSide != Side &&
-		GuardSecond != Side && !TableRun.bPlaced[Side] && !TableRun.bReleasing[Side] && !bProtectPose;
+		GuardSecond != Side && !TableRun.bPlaced[Side] && !TableRun.bReleasing[Side] && !Cover->bPosed;
 }
 
 void USandboxBodyController::UpdateGradedGuard(double DeltaTime)
@@ -14173,7 +13904,7 @@ double USandboxBodyController::PalmArmShare(FName ChildBone) const
 			// (By the cover's share, not its flag: the flag goes as the cover ends, in the tick the palms are let go, while the
 			// cover's strength still fades for protect_blend_s; the second reading.)
 			// (And by all of it: switched at the share's end, the arm gained 40% in a tick, 0.34 s into being let go; the third reading.)
-			return Weight * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
+			return Weight * (1.0 - FMath::Clamp(Cover->PoseShare, 0.0, 1.0));
 		}
 	}
 	return 0.0;
@@ -14608,7 +14339,7 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		constexpr double LowerFrontZ = 0.3;
 		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && Tuning.Behaviour.PalmLowerS > 0.0 && States.Now == ESandboxBodyState::Lying &&
 			End != INDEX_NONE && LowPelvis && LowChest && LowPelvis->IsValidBodyInstance() && LowChest->IsValidBodyInstance() &&
-			TrunkForward().Z >= LowerFrontZ && ElapsedS >= ProtectUntilS && !bProtectPose && !IsArmHeld(Side) && !Offer->Run.bActive &&
+			TrunkForward().Z >= LowerFrontZ && ElapsedS >= Cover->UntilS && !Cover->bPosed && !IsArmHeld(Side) && !Offer->Run.bActive &&
 			!bGetUpCommanded && !Struggle->Run.bAttempting && !IsPosedFromOutside();
 		if (bLowerable)
 		{
@@ -14747,7 +14478,7 @@ void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& Poi
 	// of the neck when he stands beside a body on its back, a lift of the head when he stands before one sitting bowed. Here and not in
 	// behaviour.watch_lying's look alone, so that a perceiving gaze (a session with -Perception) is let past them as well. (A written
 	// pose for the player at the side, the neck turned 40 degrees, turned a sitting body's bowed head sideways.)
-	const double Peek = FMath::SmoothStep(0.0, 1.0, CoverPeekShare);
+	const double Peek = FMath::SmoothStep(0.0, 1.0, Cover->PeekShare);
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
 	StepGazeToward(DeltaTime, PointCm, FMath::Lerp(Look.GazeMaxYawDeg, FMath::Max(Tuning.Life.CoverPeekYawDeg, Look.GazeMaxYawDeg), Peek),
 		FMath::Lerp(Look.GazeMaxPitchDeg, FMath::Max(Tuning.Life.CoverPeekPitchDeg, Look.GazeMaxPitchDeg), Peek));
@@ -15067,7 +14798,7 @@ void USandboxBodyController::PushTuningToControls()
 		FMuscle& Muscle = Muscles[MuscleIndex];
 		FSandboxMuscleTuning Group = Tuning.Muscle(Muscle.Group);
 		// R10, step 5: a body that covers itself lying holds the pose with the protect_* muscles, in by its share (none at 0: exact).
-		if (ProtectShare > 0.0)
+		if (Cover->PoseShare > 0.0)
 		{
 			const FSandboxBehaviourTuning& Behaviour = Tuning.Behaviour;
 			const double Wanted = Muscle.Group == ESandboxMuscleGroup::Spine ? Behaviour.ProtectSpineNmPerRad : Muscle.Group == ESandboxMuscleGroup::Neck ? Behaviour.ProtectNeckNmPerRad :
@@ -15076,9 +14807,9 @@ void USandboxBodyController::PushTuningToControls()
 			{
 				// Audit 10 (life.cover_tire): a tired cover's legs, trunk and neck have less of it (all of it at 0: exact).
 				// Decision 435 (life.cover_peek): a peek's neck and trunk are not tired while it peeks.
-				const double Peeking = Muscle.Group == ESandboxMuscleGroup::Neck || Muscle.Group == ESandboxMuscleGroup::Spine ? CoverPeekShare : 0.0;
-				const double Tired = Muscle.Group == ESandboxMuscleGroup::Arms ? 0.0 : CoverTireNow * Tuning.Life.CoverTireShare * (1.0 - Peeking);
-				const double Share = Tired > 0.0 ? ProtectShare * (1.0 - Tired) : ProtectShare;
+				const double Peeking = Muscle.Group == ESandboxMuscleGroup::Neck || Muscle.Group == ESandboxMuscleGroup::Spine ? Cover->PeekShare : 0.0;
+				const double Tired = Muscle.Group == ESandboxMuscleGroup::Arms ? 0.0 : Cover->TireNow * Tuning.Life.CoverTireShare * (1.0 - Peeking);
+				const double Share = Tired > 0.0 ? Cover->PoseShare * (1.0 - Tired) : Cover->PoseShare;
 				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, Share);
 				Group.DampingS = FMath::Lerp(Group.DampingS, Behaviour.ProtectDampingS, Share);
 			}
@@ -15088,7 +14819,7 @@ void USandboxBodyController::PushTuningToControls()
 		if (LieRestShare > 0.0 && States.Now == ESandboxBodyState::Lying && (Muscle.Group == ESandboxMuscleGroup::Legs || Muscle.Group == ESandboxMuscleGroup::Arms))
 		{
 			// (Less by a cover's share: a cover begun while the settle's share goes has its own muscles.)
-			const double Settle = LieRestShare * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
+			const double Settle = LieRestShare * (1.0 - FMath::Clamp(Cover->PoseShare, 0.0, 1.0));
 			const double Wanted = Muscle.Group == ESandboxMuscleGroup::Legs ? Tuning.Life.LieRestLegsNmPerRad : Tuning.Life.LieRestArmsNmPerRad;
 			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, Settle);
 			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.LieRestDampingS, Settle);
@@ -15097,7 +14828,7 @@ void USandboxBodyController::PushTuningToControls()
 		const double SupineArmsShare = SupineArms ? SupineArms->Share() : 0.0;
 		if (SupineArmsShare > 0.0 && States.Now == ESandboxBodyState::Lying && Muscle.Group == ESandboxMuscleGroup::Arms)
 		{
-			const double Settle = SupineArmsShare * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
+			const double Settle = SupineArmsShare * (1.0 - FMath::Clamp(Cover->PoseShare, 0.0, 1.0));
 			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Tuning.Life.SupineArmsNmPerRad, Settle);
 			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.SupineArmsDampingS, Settle);
 		}
@@ -15530,7 +15261,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// Decision 448 (life.prone_turn): a body that has lain on its front a while turns its face to a side, at a pace of its own.
 	bool bProneTurning = false;
 	if (Tuning.Life.ProneTurn > 0.5 && !bIdleLooking && !bLookingAtBlow && !bWatching && !bGazeSteered && States.Now == ESandboxBodyState::Lying &&
-		ElapsedS - States.EnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !bProtectPose && Sense.Holds.IsEmpty())
+		ElapsedS - States.EnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !Cover->bPosed && Sense.Holds.IsEmpty())
 	{
 		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down), and,
 		// once turned, kept to about 27 degrees further so that a body on the edge does not turn and return by turns (the review).
@@ -15575,9 +15306,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		ComingContacts.Reset();
 	}
 	// R10's gate (behaviour.protect_held_leg): a leg struck waits in case a hand takes hold of it (nothing at all with the switch at 0).
-	if (bLegCoverPending || (Tuning.Behaviour.Protect > 0.5 && Tuning.Behaviour.ProtectHeldLeg > 0.5))
+	if (Cover->bLegPending || (Tuning.Behaviour.Protect > 0.5 && Tuning.Behaviour.ProtectHeldLeg > 0.5))
 	{
-		UpdateHeldLegCover();
+		Cover->UpdateHeldLeg();
 	}
 	if (AnticipateDueS >= 0.0 || AnticipateFromS >= 0.0 || AnticipateWeight > 0.0 || !bAnticipationJudged || GuardSide >= 0)
 	{
@@ -15631,7 +15362,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		{
 			bBellyCurlPending = false;
 			++BehaviourView.BellyCurls;
-			StartCover(BellyCurlPlace, BellyCurlNs, BellyCurlBone, 0.0);
+			Cover->Start(BellyCurlPlace, BellyCurlNs, BellyCurlBone, 0.0);
 		}
 		else if (ElapsedS - BellyCurlS > Tuning.Behaviour.BellyCurlWaitS || States.Now == ESandboxBodyState::GetUp || Tuning.Behaviour.BellyCurl <= 0.5)
 		{
@@ -15728,7 +15459,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		UpdateDrag(DeltaTime);
 	}
 	// R10, steps 4 and 5: fear, and a body that stays down or lowers itself while the player is near (nothing at all with fear, stay_down and protect at 0 and no fear or cover left over).
-	if (Tuning.Behaviour.Fear > 0.5 || Tuning.Behaviour.StayDown > 0.5 || Tuning.Behaviour.Protect > 0.5 || Fear->LastS >= 0.0 || bProtectPose || ProtectShare > 0.0)
+	if (Tuning.Behaviour.Fear > 0.5 || Tuning.Behaviour.StayDown > 0.5 || Tuning.Behaviour.Protect > 0.5 || Fear->LastS >= 0.0 || Cover->bPosed || Cover->PoseShare > 0.0)
 	{
 		Fear->Update();
 		StayDown->Tick(DeltaTime);

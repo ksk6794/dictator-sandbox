@@ -115,10 +115,10 @@ namespace
 		return Out;
 	}
 
-	/** The body of a function of the controller defined at the start of a line, its braces included; empty if not found. */
-	FString FunctionBody(const FString& Code, const FString& Function)
+	/** The body of a function of a class (the controller or a behaviour) defined at the start of a line, its braces included; empty if not found. */
+	FString FunctionBody(const FString& Code, const FString& Owner, const FString& Function)
 	{
-		const FString Signature = FString::Printf(TEXT("USandboxBodyController::%s("), *Function);
+		const FString Signature = FString::Printf(TEXT("%s::%s("), *Owner, *Function);
 		int32 From = 0;
 		while (true)
 		{
@@ -160,24 +160,40 @@ bool FBoneFactsNoStringsInTickTest::RunTest(const FString& Parameters)
 {
 	// AQ-2's acceptance: the functions every contact and every tick go through make no string of a bone's name, but in a statement
 	// that logs, changes the state or gives a reason (what happens once, with the event it tells of).
-	const FString Path = FPaths::Combine(FPaths::GameSourceDir(), TEXT("SandboxBody/Private/SandboxBodyController.cpp"));
-	FString Source;
-	if (!FFileHelper::LoadFileToString(Source, *Path))
+	// (AQ-11: a function that moved to a behaviour is read in the behaviour's file: the cover's measure.)
+	struct FWhere
 	{
-		AddError(FString::Printf(TEXT("cannot read %s"), *Path));
-		return false;
-	}
-	const FString Code = CodeOnly(Source);
-	const TCHAR* const Functions[] = { TEXT("OnBodyHit"), TEXT("FeelFrame"), TEXT("ScaleSideTurns"), TEXT("StartPartOf"), TEXT("UpdateCarry"),
-		TEXT("UpdatePoseTurns"), TEXT("MeasureCover"), TEXT("ChooseCrouchPropSide"), TEXT("TrunkForward"), TEXT("IsFromFront") };
+		const TCHAR* File;
+		const TCHAR* Owner;
+		const TCHAR* Function;
+	};
+	const TCHAR* const Controller = TEXT("SandboxBody/Private/SandboxBodyController.cpp");
+	const TCHAR* const Own = TEXT("USandboxBodyController");
+	const FWhere Functions[] = { { Controller, Own, TEXT("OnBodyHit") }, { Controller, Own, TEXT("FeelFrame") }, { Controller, Own, TEXT("ScaleSideTurns") },
+		{ Controller, Own, TEXT("StartPartOf") }, { Controller, Own, TEXT("UpdateCarry") }, { Controller, Own, TEXT("UpdatePoseTurns") },
+		{ TEXT("SandboxBody/Private/Behaviours/SandboxCover.cpp"), TEXT("FSandboxCover"), TEXT("Measure") }, { Controller, Own, TEXT("ChooseCrouchPropSide") },
+		{ Controller, Own, TEXT("TrunkForward") }, { Controller, Own, TEXT("IsFromFront") } };
+	TMap<FString, FString> Codes;
 	const TCHAR* const Banned[] = { TEXT("ToString("), TEXT("ToLower("), TEXT("Printf("), TEXT("GroupOfBone("), TEXT("JointScale(") };
 	// (A line built for the log, "Line +=", is logging too: the lead's line, a tenth of a second apart.)
 	const TCHAR* const Allowed[] = { TEXT("Line +="), TEXT("UE_LOG("), TEXT("EnterState("), TEXT("DropClipLead("), TEXT("GiveUpGetUp("), TEXT("Why ="),
 		TEXT("Reason ="), TEXT("OutError =") };
-	for (const TCHAR* Function : Functions)
+	for (const FWhere& Where : Functions)
 	{
-		const FString Body = FunctionBody(Code, Function);
-		if (!TestFalse(FString::Printf(TEXT("%s is found in the controller"), Function), Body.IsEmpty()))
+		const TCHAR* const Function = Where.Function;
+		if (!Codes.Contains(Where.File))
+		{
+			const FString Path = FPaths::Combine(FPaths::GameSourceDir(), Where.File);
+			FString Source;
+			if (!FFileHelper::LoadFileToString(Source, *Path))
+			{
+				AddError(FString::Printf(TEXT("cannot read %s"), *Path));
+				return false;
+			}
+			Codes.Add(Where.File, CodeOnly(Source));
+		}
+		const FString Body = FunctionBody(Codes[Where.File], Where.Owner, Function);
+		if (!TestFalse(FString::Printf(TEXT("%s::%s is found in %s"), Where.Owner, Function, Where.File), Body.IsEmpty()))
 		{
 			continue;
 		}

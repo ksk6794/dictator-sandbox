@@ -1,6 +1,7 @@
 #include "SandboxStayDown.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCover.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxOffer.h"
@@ -37,7 +38,7 @@ void FSandboxStayDown::Tick(double DeltaTime)
 		Body.bProtectGivenUp = false;
 		Body.bGaveUpToCover = false;
 	}
-	Body.MeasureCover();
+	Body.Cover->Measure();
 	if (bWanted && Body.States.Now == ESandboxBodyState::Lying)
 	{
 		Body.BehaviourView.HeldBackS += DeltaTime;
@@ -83,23 +84,23 @@ void FSandboxStayDown::Tick(double DeltaTime)
 	// The protective pose: lying (or going down from an attempt it gave up afraid or to cover a struck place) while it stays down, or for
 	// protect_hold_s after a hit that starts a cover (StartCover: the head, the trunk, the groin, a leg; step 6 in part).
 	const bool bDownNow = Body.States.Now == ESandboxBodyState::Lying || (Body.States.Now == ESandboxBodyState::Falling && (Body.bAfraidGivenUp || Body.bProtectGivenUp));
-	const bool bCovering = Limits.Protect > 0.5 && Body.ElapsedS < Body.ProtectUntilS;
+	const bool bCovering = Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->UntilS;
 	const bool bPose = (bPoseWanted || bCovering) && bDownNow && !Body.bHeldUp;
 	// Covering after a hit, the struck place's pose; staying down, the head's.
-	const USandboxBodyController::ECoverPlace WantedPlace = bCovering ? Body.CoverPlace : USandboxBodyController::ECoverPlace::Head;
-	if (bPose != Body.bProtectPose || (bPose && WantedPlace != Body.ProtectPosePlace))
+	const USandboxBodyController::ECoverPlace WantedPlace = bCovering ? Body.Cover->StruckPlace : USandboxBodyController::ECoverPlace::Head;
+	if (bPose != Body.Cover->bPosed || (bPose && WantedPlace != Body.Cover->PosePlace))
 	{
 		// C39 (behaviour.command_cover_react): the pose let go, in this tick, for a command heard is that command's first change of a target
 		// (not while a hit's cover holds it: the second reading; only when the pose would still be held to stay down but for the command, the
 		// body down and not held up: a cover that timed out, a leg taken hold of or a body held up is no answer to it, the third).
 		const int32 AsideRecord = Body.bGetUpCommanded ? Body.CommandRecord : Body.Offer->State().bActive ? Body.Offer->State().CommandIndex : INDEX_NONE;
-		if (bHeardLater && Body.bProtectPose && !bPose && !bCovering && bAfraidNear && bDownNow && !Body.bHeldUp && (bCommandAside || bOfferAside) &&
+		if (bHeardLater && Body.Cover->bPosed && !bPose && !bCovering && bAfraidNear && bDownNow && !Body.bHeldUp && (bCommandAside || bOfferAside) &&
 			Body.BehaviourView.Commands.IsValidIndex(AsideRecord) && Body.BehaviourView.Commands[AsideRecord].CoverLetGoS < 0.0)
 		{
 			Body.BehaviourView.Commands[AsideRecord].CoverLetGoS = Body.ElapsedS;
 		}
-		Body.bProtectPose = bPose;
-		Body.ProtectPosePlace = WantedPlace;
+		Body.Cover->bPosed = bPose;
+		Body.Cover->PosePlace = WantedPlace;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s %s"), Body.ElapsedS, bPose ? TEXT("the body covers itself") : TEXT("the body lets its cover go"));
 		Body.PoseBlendOverrideS = Limits.ProtectBlendS;
 		Body.ApplyPose();
@@ -111,59 +112,59 @@ void FSandboxStayDown::Tick(double DeltaTime)
 	}
 	// Its muscles come up to hold the pose and go down again over the pose's blend (exact: nothing while the share is 0).
 	const double WantedShare = bPose ? 1.0 : 0.0;
-	if (Body.ProtectShare != WantedShare)
+	if (Body.Cover->PoseShare != WantedShare)
 	{
 		const double Step = Limits.ProtectBlendS > 0.0 ? DeltaTime / Limits.ProtectBlendS : 1.0;
-		Body.ProtectShare = WantedShare > Body.ProtectShare ? FMath::Min(Body.ProtectShare + Step, 1.0) : FMath::Max(Body.ProtectShare - Step, 0.0);
+		Body.Cover->PoseShare = WantedShare > Body.Cover->PoseShare ? FMath::Min(Body.Cover->PoseShare + Step, 1.0) : FMath::Max(Body.Cover->PoseShare - Step, 0.0);
 		Body.PushTuningToControls();
 	}
 	// Audit 10 (life.cover_tire): a cover held with no hit tires: its legs, trunk and neck let go, the arms stay.
-	Body.CoverSinceS = !bPose ? -1.0 : Body.CoverSinceS < 0.0 ? Body.ElapsedS : Body.CoverSinceS;
-	const double TireGoal = Body.Tuning.Life.CoverTire > 0.5 && bPose && !bCovering && Body.ElapsedS - Body.CoverSinceS >= Body.Tuning.Life.CoverTireAfterS ? 1.0 : 0.0;
-	if (Body.CoverTireNow != TireGoal)
+	Body.Cover->SinceS = !bPose ? -1.0 : Body.Cover->SinceS < 0.0 ? Body.ElapsedS : Body.Cover->SinceS;
+	const double TireGoal = Body.Tuning.Life.CoverTire > 0.5 && bPose && !bCovering && Body.ElapsedS - Body.Cover->SinceS >= Body.Tuning.Life.CoverTireAfterS ? 1.0 : 0.0;
+	if (Body.Cover->TireNow != TireGoal)
 	{
 		const double Step = Body.Tuning.Life.CoverTireInS > 0.0 ? DeltaTime / Body.Tuning.Life.CoverTireInS : 1.0;
-		Body.CoverTireNow = TireGoal > Body.CoverTireNow ? FMath::Min(Body.CoverTireNow + Step, 1.0) : FMath::Max(Body.CoverTireNow - Step, 0.0);
+		Body.Cover->TireNow = TireGoal > Body.Cover->TireNow ? FMath::Min(Body.Cover->TireNow + Step, 1.0) : FMath::Max(Body.Cover->TireNow - Step, 0.0);
 		Body.PushTuningToControls();
 	}
-	Body.BehaviourView.CoverTireMax = FMath::Max(Body.BehaviourView.CoverTireMax, Body.CoverTireNow);
-	Body.BehaviourView.CoverTiredS += Body.CoverTireNow >= 0.5 ? DeltaTime : 0.0;
+	Body.BehaviourView.CoverTireMax = FMath::Max(Body.BehaviourView.CoverTireMax, Body.Cover->TireNow);
+	Body.BehaviourView.CoverTiredS += Body.Cover->TireNow >= 0.5 ? DeltaTime : 0.0;
 	// Decision 435 (life.cover_peek): a body that stays down afraid under the head's cover peeks now and then at the one it fears.
 	const FSandboxLifeTuning& Life = Body.Tuning.Life;
 	FVector PeekViewerCm;
-	const bool bPeekCan = Life.CoverPeek > 0.5 && bPose && Body.ProtectPosePlace == USandboxBodyController::ECoverPlace::Head && !bCovering && bAfraidNear && Body.CoverSinceS >= 0.0 &&
-		Body.ElapsedS - Body.CoverSinceS >= Life.CoverPeekAfterS && Body.NearestViewer(Limits.NearCm + Limits.NearMarginCm, PeekViewerCm);
+	const bool bPeekCan = Life.CoverPeek > 0.5 && bPose && Body.Cover->PosePlace == USandboxBodyController::ECoverPlace::Head && !bCovering && bAfraidNear && Body.Cover->SinceS >= 0.0 &&
+		Body.ElapsedS - Body.Cover->SinceS >= Life.CoverPeekAfterS && Body.NearestViewer(Limits.NearCm + Limits.NearMarginCm, PeekViewerCm);
 	if (!bPeekCan)
 	{
-		Body.CoverPeekDueS = -1.0;
-		Body.CoverPeekUntilS = -1.0;
+		Body.Cover->PeekDueS = -1.0;
+		Body.Cover->PeekUntilS = -1.0;
 	}
-	else if (Body.CoverPeekUntilS >= 0.0)
+	else if (Body.Cover->PeekUntilS >= 0.0)
 	{
-		if (Body.ElapsedS >= Body.CoverPeekUntilS)
+		if (Body.ElapsedS >= Body.Cover->PeekUntilS)
 		{
-			Body.CoverPeekUntilS = -1.0;
-			Body.CoverPeekDueS = Body.ElapsedS + FMath::Lerp(Life.CoverPeekEveryMinS, FMath::Max(Life.CoverPeekEveryMaxS, Life.CoverPeekEveryMinS),
-				Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, Body.CoverPeekDraws));
+			Body.Cover->PeekUntilS = -1.0;
+			Body.Cover->PeekDueS = Body.ElapsedS + FMath::Lerp(Life.CoverPeekEveryMinS, FMath::Max(Life.CoverPeekEveryMaxS, Life.CoverPeekEveryMinS),
+				Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, Body.Cover->PeekDraws));
 		}
 	}
-	else if (Body.CoverPeekDueS < 0.0)
+	else if (Body.Cover->PeekDueS < 0.0)
 	{
-		Body.CoverPeekDueS = Body.ElapsedS + Life.CoverPeekEveryMinS * Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, Body.CoverPeekDraws);
+		Body.Cover->PeekDueS = Body.ElapsedS + Life.CoverPeekEveryMinS * Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, Body.Cover->PeekDraws);
 	}
-	else if (Body.ElapsedS >= Body.CoverPeekDueS)
+	else if (Body.ElapsedS >= Body.Cover->PeekDueS)
 	{
-		Body.CoverPeekDueS = -1.0;
-		Body.CoverPeekUntilS = Body.ElapsedS + Life.CoverPeekS;
+		Body.Cover->PeekDueS = -1.0;
+		Body.Cover->PeekUntilS = Body.ElapsedS + Life.CoverPeekS;
 		++Body.BehaviourView.CoverPeeks;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the covered body peeks at the player at %.3f s, for %.2f s"), Body.ElapsedS, Life.CoverPeekS);
 	}
-	const double PeekGoal = Body.CoverPeekUntilS >= 0.0 ? 1.0 : 0.0;
-	if (Body.CoverPeekShare != PeekGoal)
+	const double PeekGoal = Body.Cover->PeekUntilS >= 0.0 ? 1.0 : 0.0;
+	if (Body.Cover->PeekShare != PeekGoal)
 	{
 		const double Step = Life.CoverPeekInS > 0.0 ? DeltaTime / Life.CoverPeekInS : 1.0;
-		Body.CoverPeekShare = PeekGoal > Body.CoverPeekShare ? FMath::Min(Body.CoverPeekShare + Step, 1.0) : FMath::Max(Body.CoverPeekShare - Step, 0.0);
+		Body.Cover->PeekShare = PeekGoal > Body.Cover->PeekShare ? FMath::Min(Body.Cover->PeekShare + Step, 1.0) : FMath::Max(Body.Cover->PeekShare - Step, 0.0);
 		Body.PushTuningToControls();
 	}
-	Body.BehaviourView.CoverPeekMax = FMath::Max(Body.BehaviourView.CoverPeekMax, Body.CoverPeekShare);
+	Body.BehaviourView.CoverPeekMax = FMath::Max(Body.BehaviourView.CoverPeekMax, Body.Cover->PeekShare);
 }

@@ -1,0 +1,75 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "SandboxBodyBehaviour.h"
+#include "SandboxBodyController.h"
+
+/**
+ * R10, step 6 (behaviour.protect): the place covered after a hit on it, until when, and the leg's cover that waits for a hand on the
+ * leg (behaviour.protect_held_leg); and the protective pose the body holds, with its muscles' share, its tiring (life.cover_tire) and
+ * its peeks (decision 435), which the staying down asks and moves (a friend for that). A hit begins a cover where the controller feels
+ * it. Made always: every user of the limbs reads it.
+ */
+class FSandboxCover final : public FSandboxBodyBehaviour
+{
+	friend class USandboxBodyController;
+	friend class FSandboxStayDown;
+
+public:
+	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
+
+	virtual const TCHAR* Name() const override { return TEXT("behaviour.protect"); }
+	virtual bool IsActive() const override { return bPosed || PoseShare > 0.0 || bLegPending; }
+	virtual void Tick(double DeltaTime) override {}
+
+	/** The protective pose is asked for, its muscles' share (0 to 1), and until when a hit's cover lasts (below 0: none). */
+	bool IsPosed() const { return bPosed; }
+	double Share() const { return PoseShare; }
+	double Until() const { return UntilS; }
+	/** The place covered after the last hit. */
+	USandboxBodyController::ECoverPlace Struck() const { return StruckPlace; }
+	/** A leg's cover waits for a hand on the leg. */
+	bool IsLegPending() const { return bLegPending; }
+
+private:
+	/** UnjudgedNs: what of the hit no flinch of the get-up has judged yet (getup.strict_release takes the pull by it when this gives an attempt up). */
+	void Start(USandboxBodyController::ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs = 0.0);
+	void Measure();
+	/** The holds on a leg's bones (thigh, calf, foot) now. */
+	TArray<FSandboxBodyHold> LegHoldsNow() const;
+	/** Whether a hold on a leg's bones now was not among Before (by its hand and its bone). */
+	bool HasNewLegHold(const TArray<FSandboxBodyHold>& Before) const;
+	/** behaviour.protect_held_leg: a leg's cover waits, begins or is let go by whether a hand takes hold of a leg. */
+	void UpdateHeldLeg();
+
+	/** The protective pose's muscles' share and whether it is asked for; the place whose pose the body holds now. */
+	double PoseShare = 0.0;
+	bool bPosed = false;
+	USandboxBodyController::ECoverPlace PosePlace = USandboxBodyController::ECoverPlace::Head;
+	/** The place covered after a hit on it, its struck bone, until when (below 0: never). */
+	USandboxBodyController::ECoverPlace StruckPlace = USandboxBodyController::ECoverPlace::Head;
+	FName StruckBone;
+	double UntilS = -1.0;
+	/** The head's contact counted; the trunk's, the groin's and the legs' sums of one contact, when each was last felt, and whether each contact has been counted. */
+	bool bHeadCounted = false;
+	double PlaceHitNs[3] = { 0.0, 0.0, 0.0 };
+	double PlaceFeltS[3] = { -1.0e9, -1.0e9, -1.0e9 };
+	bool bPlaceCounted[3] = { false, false, false };
+	/** behaviour.protect_held_leg: a leg's cover waiting for protect_leg_wait_s (its hit's time, sum and bone), until when. */
+	bool bLegPending = false;
+	double LegDueS = 0.0;
+	double LegHitS = 0.0;
+	double LegHitNs = 0.0;
+	FName LegBone;
+	/** The holds on a leg's bones as the leg was struck, and as its cover began: only a hold taken since (another hand or bone) answers. */
+	TArray<FSandboxBodyHold> LegHoldsAtHit;
+	TArray<FSandboxBodyHold> LegHoldsAtCover;
+	/** Audit 10 (life.cover_tire): since when the body has covered itself without a break (-1: it does not), and how tired the cover is, 0 to 1. */
+	double SinceS = -1.0;
+	double TireNow = 0.0;
+	/** Decision 435 (life.cover_peek): when the next peek is due and when the one under way ends (-1: none), its share now, the draws made. */
+	double PeekDueS = -1.0;
+	double PeekUntilS = -1.0;
+	double PeekShare = 0.0;
+	int32 PeekDraws = 0;
+};

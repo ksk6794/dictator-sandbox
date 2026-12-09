@@ -1,6 +1,7 @@
 #include "SandboxOffer.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCover.h"
 #include "SandboxHeldArms.h"
 #include "SandboxStruggle.h"
 #include "SandboxCore.h"
@@ -41,7 +42,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 		const bool bWaitingToLie = Run.bWaitLying && (Body.States.Now == ESandboxBodyState::Falling ||
 			(Body.States.Now == ESandboxBodyState::GetUp && (Body.GetUpRun.bLowering || Run.TurnBackAtS >= 0.0)));
 		// A cover that ran as it was told is waited out; a hit after it, which covers anew until later, ends it (as any cover did before).
-		const bool bNewCover = Limits.Protect > 0.5 && Body.ElapsedS < Body.ProtectUntilS && Body.ProtectUntilS > Run.WaitCoverUntilS + KINDA_SMALL_NUMBER;
+		const bool bNewCover = Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->Until() > Run.WaitCoverUntilS + KINDA_SMALL_NUMBER;
 		// Ended before a hand took it: switched off, a cover after a hit, the body no longer lying (nor on its way down to it), its time up
 		// (counted once it lies: the reading found it running out while the body was lowered).
 		const FString Why = Limits.GiveHand <= 0.5 || Limits.Commands <= 0.5 ? FString(TEXT("interrupted: switched off")) :
@@ -115,7 +116,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			// The arm moves a spoken word's reaction after the command (C39; behaviour.command_react_s, as for get_up), not in the next tick,
 			// and not before the body lies and the cover it was told in is over.
 			const bool bReacted = Body.ElapsedS - Record.TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER && !Run.bWaitLying &&
-				!(Limits.Protect > 0.5 && Body.ElapsedS < Body.ProtectUntilS) && !Body.bLegCoverPending;
+				!(Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until()) && !Body.Cover->IsLegPending();
 			if (bReacted && BestSide >= 0 && Body.LimbClaims.WouldHold(ArmLimbs[BestSide], ESandboxLimbUser::Command))
 			{
 				if (Run.Side < 0)

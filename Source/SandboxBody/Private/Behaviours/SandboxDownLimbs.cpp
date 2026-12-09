@@ -1,6 +1,7 @@
 #include "SandboxDownLimbs.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCover.h"
 #include "SandboxOffer.h"
 #include "SandboxKnockdownFace.h"
 #include "SandboxFaceHold.h"
@@ -25,7 +26,7 @@ void FSandboxSupineArms::Tick(double DeltaTime)
 		const double FrontZ = Body.TrunkForward().Z;
 		// Decision 486: and while no other use has the arms, as life.lie_rest waits (a cover, a palm on the body or being let go, the
 		// knockdown's on the face among them and one still to come, a hand offered): each has its own pose, and the fall's is under it as before.
-		const bool bArmsFree = !Body.bProtectPose && Body.ProtectShare <= 0.0 && !Body.Offer->State().bActive && !Body.PalmRun[0].bOn && !Body.PalmRun[1].bOn &&
+		const bool bArmsFree = !Body.Cover->IsPosed() && Body.Cover->Share() <= 0.0 && !Body.Offer->State().bActive && !Body.PalmRun[0].bOn && !Body.PalmRun[1].bOn &&
 			!Body.PalmRun[0].bLetting && !Body.PalmRun[1].bLetting && Body.FaceHold->Hand() < 0 && !Body.KnockdownFace->IsPending();
 		bTaken = !bArmsFree;
 		const bool bOn = Life.SupineArms > 0.5 &&
@@ -37,7 +38,7 @@ void FSandboxSupineArms::Tick(double DeltaTime)
 			SinceS = bOn && State == ESandboxBodyState::Lying ? ElapsedS : SinceS;
 			// Eased in, and out for a body that turned off its back; a body that fell again takes its fall's pose as a fall does; one
 			// that stands has its stance already (the arms are only for a body that is down).
-			if ((State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp) && !Body.bProtectPose)
+			if ((State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp) && !Body.Cover->IsPosed())
 			{
 				Body.PoseBlendOverrideS = Life.LieRestBlendS;
 				Body.ApplyPose();
@@ -96,7 +97,7 @@ void FSandboxProneLegs::Tick(double DeltaTime)
 		// Decision 482 (behaviour.cover_prone_legs): a body that covers itself changes its cover's legs with this too, and they come
 		// over the cover's own blend, as the cover does (a fresh reader of 8 December: over the fall's 0.15 s the thighs' targets went
 		// 40 degrees and the knees' 55 in that time).
-		const bool bCoverLegs = Body.bProtectPose && Body.Tuning.Behaviour.CoverProneLegs > 0.0;
+		const bool bCoverLegs = Body.Cover->IsPosed() && Body.Tuning.Behaviour.CoverProneLegs > 0.0;
 		if (bCoverLegs)
 		{
 			Body.PoseBlendOverrideS = Body.Tuning.Behaviour.ProtectBlendS;

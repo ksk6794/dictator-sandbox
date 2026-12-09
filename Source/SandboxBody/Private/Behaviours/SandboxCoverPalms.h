@@ -11,6 +11,7 @@
 class FSandboxCoverPalms final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
+	friend class FSandboxCover;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
