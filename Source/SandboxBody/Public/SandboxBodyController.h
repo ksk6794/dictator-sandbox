@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxFaceHold;
 class FSandboxProneLegs;
 class FSandboxSupineArms;
 class FSandboxLieRest;
@@ -618,9 +619,12 @@ private:
 	FSandboxSupineArms* SupineArms = nullptr;
 	/** Decision 449 (life.prone_legs). */
 	FSandboxProneLegs* ProneLegs = nullptr;
+	/** R5, C37 (behaviour.face_hold): made always. */
+	FSandboxFaceHold* FaceHold = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxFaceHold;
 	friend class FSandboxProneLegs;
 	friend class FSandboxSupineArms;
 	friend class FSandboxLieRest;
@@ -1922,19 +1926,6 @@ private:
 	FVector GradedRestLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bGradedReleasing[2] = { false, false };
 	/**
-	 * R5, C37 (behaviour.face_hold): a hand held to the face after a moderate blow to it: when it is due (-1 none), the way the blow came
-	 * from (level and unit in the world as it landed; zero for none), its size, which hand (-1 none), until when, whether placed and where its
-	 * point was last (the counts are BehaviourView's).
-	 */
-	double FaceHoldDueS = -1.0;
-	FVector FaceHoldFrom = FVector::ZeroVector;
-	double FaceHoldNs = 0.0;
-	int32 FaceHoldSide = -1;
-	double FaceHoldUntilS = -1.0;
-	bool bFaceHoldPlaced = false;
-	FVector FaceHoldPointCm = FVector::ZeroVector;
-	void UpdateFaceHold(double DeltaTime);
-	/**
 	 * L3 (behaviour.palm_hold; decision 98): a palm laid on a place of the body's own surface, one for each hand. The place and the way
 	 * out of the surface there are kept on the struck body; every tick UpdatePalm works the wrist's target out from them, moves it by
 	 * what the palm still misses (ServoLocal, in the struck body's frame) and turns the hand to lie on the surface
@@ -2006,11 +1997,6 @@ private:
 	double TurnPalmReleaseAtS = 0.0;
 	FVector PalmAimAlongChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	FVector PalmAimPalmChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** What a face hold by the palm took at the hit: which hand (-1 none), the place on the head and the way out of it, in the head's frame, and whether from behind. */
-	int32 FaceHoldPalmSide = -1;
-	bool bFaceHoldBehind = false;
-	FVector FaceHoldPointLocal = FVector::ZeroVector;
-	FVector FaceHoldOutLocal = FVector::ZeroVector;
 	/** The point of a body's surface that faces FromWay near a point (read only), and the way out of the surface there. */
 	bool FindSurface(const FBodyInstance& Body, const FVector& NearCm, const FVector& FromWay, FVector& OutPointCm, FVector& OutWay) const;
 	void StartPalm(int32 Side, FName Bone, const FVector& PointLocal, const FVector& OutLocal, bool bBehind, bool bHeadCover = false);
@@ -2642,8 +2628,6 @@ private:
 	double HeadHandComesMps = 0.0;
 	double HeadHandComesS = -1.0e9;
 	double HeadHandComesStartS = -1.0e9;
-	/** Decision 501 (behaviour.face_hold_stoop): how far in the face hold's stoop is, 0 to 1. */
-	double FaceHoldStoopShare = 0.0;
 	int32 KnockdownsBySpeed = 0;
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;
