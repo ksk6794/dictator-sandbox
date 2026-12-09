@@ -73,6 +73,8 @@ protected:
 
 private:
 	bool AdoptPawn(UWorld& World);
+	/** The pawn's tick before the body's, as a scenario run updates the hands before the world steps (AQ-7). */
+	void OrderTicks();
 	void ApplyImpulse(const FHitResult& Hit, const FVector& ImpulseNs);
 	void RequestReset();
 	void ResetCharacter();

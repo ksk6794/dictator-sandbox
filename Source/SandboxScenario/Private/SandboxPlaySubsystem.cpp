@@ -168,6 +168,17 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	UE_LOG(LogSandbox, Display, TEXT("Play session on '%s'%s"), *Spec.Name, bSmoke ? TEXT(" (self-test)") : TEXT(""));
 }
 
+void USandboxPlaySubsystem::OrderTicks()
+{
+	// Both tick before physics, and nothing else orders them: the pawn moves the hands' targets, the body's controller asks its
+	// muscles. Written down here, the only place the two meet: the hands first, as a scenario's run has them, every frame.
+	USandboxBodyController* Controller = Character ? Character->GetController() : nullptr;
+	if (Controller && Pawn.IsValid())
+	{
+		Controller->AddTickPrerequisiteActor(Pawn.Get());
+	}
+}
+
 bool USandboxPlaySubsystem::AdoptPawn(UWorld& World)
 {
 	APlayerController* PlayerController = World.GetFirstPlayerController();
@@ -178,6 +189,7 @@ bool USandboxPlaySubsystem::AdoptPawn(UWorld& World)
 	}
 	Pawn = Found;
 	bPawnAdopted = true;
+	OrderTicks();
 
 	const FVector Location = Spec.bHasCamera ? Spec.CameraLocationCm : Spec.SpawnLocationCm + FVector(-250.0, 150.0, 160.0);
 	const FVector LookAt = Spec.bHasCamera ? Spec.CameraLookAtCm : Spec.SpawnLocationCm + FVector(0.0, 0.0, 110.0);
@@ -297,6 +309,7 @@ void USandboxPlaySubsystem::ResetCharacter()
 		Seeded->SetChanceSeed(SessionSeed);
 		Seeded->SetLogLimit(SessionLogEntries);
 	}
+	OrderTicks();
 	if (USandboxFaceRigComponent* Face = Character ? Character->FindComponentByClass<USandboxFaceRigComponent>() : nullptr)
 	{
 		Face->SetLifeSeed(SessionSeed);
