@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "SandboxBodyViews.h"
 
 struct FBodyInstance;
 class USkeletalMeshComponent;
@@ -37,14 +38,31 @@ struct SANDBOXBODY_API FSandboxSensedBody
 };
 
 /**
- * What the body senses of its own bodies once a tick (AQ-9): each body by its index in the mesh, read at the start of the tick.
- * Nothing in the tick writes a body's place, speed or mass (an impulse from outside comes between ticks), so every read in the tick
- * is the same as this one.
+ * What the body senses once a tick (AQ-9), in one place: its own bodies by their index in the mesh, read at the start of the tick
+ * (nothing in the tick writes a body's place, speed or mass; an impulse from outside comes between ticks, so every read in the tick
+ * is the same as this one); what the world that does not move pushed on each of them since the last tick; the balance read from
+ * those; what holds it and what it is told it sees (told before the tick); and the fall's sense, worked out in the tick. Plain
+ * data: a unit test fills it by hand.
  */
 struct SANDBOXBODY_API FSandboxBodySenseFrame
 {
-	/** By FBodyInstance::InstanceBodyIndex; a slot with no body is not valid. */
-	TArray<FSandboxSensedBody> Bodies;
+	/** By FBodyInstance::InstanceBodyIndex; a slot with no body is not valid. (Mutable: a read outside the tick refreshes its slot.) */
+	mutable TArray<FSandboxSensedBody> Bodies;
+	/**
+	 * What the world that does not move (the floor, a wall) has pushed on each body with since the last tick, N*s, by the body's
+	 * index in the mesh. This is what the body stands on, not a hit.
+	 */
+	TArray<FVector> SupportImpulseNs;
+	/** Length of the physics step those impulses were delivered in; 0 before the first tick. */
+	double SupportStepS = 0.0;
+	/** Which feet stand, the support and the capture point, as the tick began. */
+	FSandboxBalanceView Balance;
+	/** Who holds which part of the body now, as told before the tick. */
+	TArray<FSandboxBodyHold> Holds;
+	/** What the body is told it sees (the hands, the foot, the things, the viewer), as told before the tick. */
+	TArray<FSandboxSeen> Seen;
+	/** The fall's sense, worked out in the tick (SenseFall): read only. */
+	FSandboxFallSense FallSense;
 
 	/** Every body of the mesh, read now. */
 	void Sample(const USkeletalMeshComponent& Mesh);

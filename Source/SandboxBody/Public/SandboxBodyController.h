@@ -125,7 +125,7 @@ public:
 	 * What moves near the body this frame (N5). Perception (in view, noticed, a threat; the gaze and the guard) judges it only
 	 * with SetPerceptionAllowed and perception.enabled; the viewer of fear and staying down and the offered hand read it always.
 	 */
-	void TellSeen(TConstArrayView<FSandboxSeen> InSeen) { Seen = InSeen; }
+	void TellSeen(TConstArrayView<FSandboxSeen> InSeen) { Sense.Seen = InSeen; }
 	void SetPerceptionAllowed(bool bAllowed) { bPerceptionAllowed = bAllowed; }
 	const FSandboxPerceptionView& GetPerceptionView() const { return PerceptionView; }
 	const FSandboxGetUpView& GetGetUpView() const { return GetUpView; }
@@ -259,7 +259,7 @@ public:
 	 * the held arms and the refusal of a command ("held").
 	 */
 	void TellHolds(TConstArrayView<FSandboxBodyHold> InHolds);
-	const TArray<FSandboxBodyHold>& GetHolds() const { return Holds; }
+	const TArray<FSandboxBodyHold>& GetHolds() const { return Sense.Holds; }
 	int32 GetMuscleCount() const { return Muscles.Num(); }
 	int32 GetAssistCount() const { return Assists.Num(); }
 
@@ -285,7 +285,7 @@ public:
 	int32 GetClipLeadFinishes() const { return ClipLeadFinishes; }
 	double GetClipLeadFinishedS() const { return ClipLeadFinishedS; }
 	/** R3: the way and the time of the fall under way (invalid when not Falling), and when the trunk first met the floor in it (below 0: not yet). */
-	const FSandboxFallSense& GetFallSense() const { return FallSense; }
+	const FSandboxFallSense& GetFallSense() const { return Sense.FallSense; }
 	/**
 	 * L5, step 1 (fall.sign_outside_cm): the sign of a fall before it is called one, as measured: how many times it came, for each
 	 * fall it came before by how long (s), how many falls from upright came without it, and how many times the body stood after it.
@@ -341,7 +341,7 @@ public:
 	double GetWeightN() const { return WeightN; }
 
 	/** The body's balance as the controller saw it at the start of the current frame's physics step. */
-	const FSandboxBalanceView& GetBalance() const { return Balance; }
+	const FSandboxBalanceView& GetBalance() const { return Sense.Balance; }
 
 	/**
 	 * The body's balance as it is now: the bodies where they are, and the floor's push on the feet in the
@@ -355,7 +355,7 @@ public:
 	 * mesh. For measuring after a step; cleared by the next tick. (Where it pushed is not in the contact events: an
 	 * event has the one nearest point of a contact, not where its force goes through.)
 	 */
-	TConstArrayView<FVector> GetSupportImpulsesNs() const { return SupportImpulseNs; }
+	TConstArrayView<FVector> GetSupportImpulsesNs() const { return Sense.SupportImpulseNs; }
 	/** Whether a bone is one of the feet, toes included. */
 	bool IsFootBone(FName Bone) const { return Bone == FootBoneName[0] || Bone == FootBoneName[1] || (!Bone.IsNone() && (Bone == ToeBoneName[0] || Bone == ToeBoneName[1])); }
 
@@ -1420,21 +1420,14 @@ private:
 	TArray<FSandboxBodyEvent> Events;
 	/** SetLogLimit's; 0 keeps every entry. */
 	int32 LogLimit = 0;
-	TArray<FSandboxBodyHold> Holds;
 	void TellEvent(const FSandboxBodyEvent& Event);
 	double ContactImpulseNs = 0.0;
 	int32 ContactReports = 0;
-	/**
-	 * What the world that does not move (the floor, a wall) has pushed on each body with since the last tick,
-	 * N*s, by the body's index in the mesh. This is what the body stands on, not a hit.
-	 */
-	TArray<FVector> SupportImpulseNs;
-	/** Length of the physics step those impulses were delivered in; 0 before the first tick. */
-	double SupportStepS = 0.0;
+	// What the world that does not move pushed on each body, the step's length, the balance, the holds, what is seen and the fall's
+	// sense: in Sense (AQ-9).
 	/** Where the support was when a foot last stood, for the time no foot does. */
 	double LastSupportHeightCm = 0.0;
 	double GravityCmS2 = 980.0;
-	FSandboxBalanceView Balance;
 	/** Falling: how long every body has been below the rest speeds. */
 	double RestS = 0.0;
 
@@ -1455,7 +1448,7 @@ private:
 	 * The body's own bodies as the tick began (AQ-9): read once at its start, and what SenseBody answers while it runs. Outside the
 	 * tick (a contact's callback in the step, a reader between frames) SenseBody reads the body as it is then, into its slot.
 	 */
-	mutable FSandboxBodySenseFrame Sense;
+	FSandboxBodySenseFrame Sense;
 	bool bSensing = false;
 	/** The body a bone's name has (the welded body's, as Mesh->GetBodyInstance gives it), as the tick began; null for none. */
 	const FSandboxSensedBody* SenseBody(FName Bone) const;
@@ -1697,7 +1690,6 @@ private:
 		/** The time to the contact it reckoned last, for choosing which threat to look at. */
 		double TimeToContactS = 0.0;
 	};
-	TArray<FSandboxSeen> Seen;
 	TArray<FSeenTrack> SeenTracks;
 	bool bPerceptionAllowed = false;
 	FSandboxPerceptionView PerceptionView;
@@ -2764,8 +2756,7 @@ private:
 	void UpdateShift(double DeltaTime);
 	FSandboxAssistLoad AssistLoad;
 	FSandboxAuthority Authority;
-	FSandboxFallSense FallSense;
-	/** R3, step 1: works out FallSense (read only). */
+	/** R3, step 1: works out Sense.FallSense (read only). */
 	void SenseFall();
 	/**
 	 * R3, step 2 (`fall.blend`): the reaching poses (forward, back, left, right), read once; their weights, following the sensed way;

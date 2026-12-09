@@ -366,10 +366,10 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 
 	// The sense of balance: what the floor pushes on each body with is collected from the contact events.
 	GravityCmS2 = GravityMps2 * 100.0;
-	SupportImpulseNs.Init(FVector::ZeroVector, Mesh->Bodies.Num());
-	SupportStepS = 0.0;
+	Sense.SupportImpulseNs.Init(FVector::ZeroVector, Mesh->Bodies.Num());
+	Sense.SupportStepS = 0.0;
 	LastSupportHeightCm = Mesh->GetComponentLocation().Z;
-	Balance = FSandboxBalanceView();
+	Sense.Balance = FSandboxBalanceView();
 	StartSpace = Mesh->GetComponentTransform();
 	StartSpace.SetScale3D(FVector::OneVector);
 
@@ -850,7 +850,7 @@ void USandboxBodyController::ChooseFallWay()
 	const FVector Up = Turned.RotateVector(FVector::UpVector);
 	// A lean of 30 degrees counts as much as 1 m/s.
 	constexpr double LeanPerMps = 0.5;
-	const FVector Way = FVector(Up.X, Up.Y, 0.0) / LeanPerMps + FVector(Balance.Velocity.X, Balance.Velocity.Y, 0.0) * 0.01;
+	const FVector Way = FVector(Up.X, Up.Y, 0.0) / LeanPerMps + FVector(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y, 0.0) * 0.01;
 	const double Ahead = FVector::DotProduct(Way, Forward);
 	const double ToLeft = FVector::DotProduct(Way, Left);
 	FallWay = FMath::Abs(Ahead) >= FMath::Abs(ToLeft) ? (Ahead >= 0.0 ? EFallWay::Forward : EFallWay::Back) : (ToLeft >= 0.0 ? EFallWay::Left : EFallWay::Right);
@@ -864,15 +864,15 @@ void USandboxBodyController::SenseFall()
 	// (L5, fall.ready: sensed from the sign on as well, for the run that begins there.)
 	if ((State != ESandboxBodyState::Falling && !IsFallReady()) || bHeldUp)
 	{
-		FallSense = FSandboxFallSense();
+		Sense.FallSense = FSandboxFallSense();
 		return;
 	}
 	const FAssist* Pelvis = FindPelvisAssist();
 	const FSandboxSensedBody* PelvisBody = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
 	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-	if (!PelvisBody || !PelvisBody->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !Balance.bValid)
+	if (!PelvisBody || !PelvisBody->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !Sense.Balance.bValid)
 	{
-		FallSense = FSandboxFallSense();
+		Sense.FallSense = FSandboxFallSense();
 		return;
 	}
 	// The trunk taken as balls of this radius about the pelvis's, the chest's and the head's centres of mass, for the floor; the chest's
@@ -882,8 +882,8 @@ void USandboxBodyController::SenseFall()
 	// The way, weighed as ChooseFallWay weighs it: a lean of 30 degrees counts as much as 1 m/s.
 	const FQuat Turned = PelvisBody->GetUnrealWorldTransform().GetRotation() * Pelvis->Target.GetRotation().Inverse();
 	const FVector Up = Turned.RotateVector(FVector::UpVector);
-	FVector2D Way = FVector2D(Up.X, Up.Y) / 0.5 + FVector2D(Balance.Velocity.X, Balance.Velocity.Y) * 0.01;
-	FallSense.Way = Way.GetSafeNormal();
+	FVector2D Way = FVector2D(Up.X, Up.Y) / 0.5 + FVector2D(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y) * 0.01;
+	Sense.FallSense.Way = Way.GetSafeNormal();
 	// Each part of the trunk: the time its ball meets the floor under free fall, and what it meets on its way there first. The way is
 	// its free-fall path to 2 cm above the floor (so that the floor itself is not found) as two chords, through the middle of the time
 	// (one chord sagged below the arc by up to a quarter of the fall's height and met low furniture the arc clears), swept against the
@@ -894,11 +894,11 @@ void USandboxBodyController::SenseFall()
 	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
 	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
 	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
-	FallSense.TimeToImpactS = LongestS;
-	FallSense.bOther = false;
-	FallSense.OtherPointCm = FVector::ZeroVector;
-	FallSense.OtherNormal = FVector::ZeroVector;
-	FallSense.bOtherFixed = false;
+	Sense.FallSense.TimeToImpactS = LongestS;
+	Sense.FallSense.bOther = false;
+	Sense.FallSense.OtherPointCm = FVector::ZeroVector;
+	Sense.FallSense.OtherNormal = FVector::ZeroVector;
+	Sense.FallSense.bOtherFixed = false;
 	for (const FSandboxSensedBody* Part : { PelvisBody, Chest, SenseBody(Tuning.Rig.Head) })
 	{
 		if (!Part || !Part->IsValidBodyInstance())
@@ -909,13 +909,13 @@ void USandboxBodyController::SenseFall()
 		const FVector GoingCmS = Part->GetUnrealWorldVelocity();
 		const double HeightCm = AtCm.Z - LastSupportHeightCm;
 		const double FloorS = FMath::Min(FSandboxBodyProbe::TimeToFloorS(HeightCm, GoingCmS.Z, GravityCmS2, TrunkRadiusCm), LongestS);
-		if (FloorS < FallSense.TimeToImpactS)
+		if (FloorS < Sense.FallSense.TimeToImpactS)
 		{
-			FallSense.TimeToImpactS = FloorS;
-			FallSense.bOther = false;
-			FallSense.OtherPointCm = FVector::ZeroVector;
-			FallSense.OtherNormal = FVector::ZeroVector;
-			FallSense.bOtherFixed = false;
+			Sense.FallSense.TimeToImpactS = FloorS;
+			Sense.FallSense.bOther = false;
+			Sense.FallSense.OtherPointCm = FVector::ZeroVector;
+			Sense.FallSense.OtherNormal = FVector::ZeroVector;
+			Sense.FallSense.bOtherFixed = false;
 		}
 		const double ShortS = FMath::Min(FSandboxBodyProbe::TimeToFloorS(HeightCm, GoingCmS.Z, GravityCmS2, TrunkRadiusCm + 2.0), LongestS);
 		const auto AtTime = [&](double S) { return AtCm + GoingCmS * S - FVector(0.0, 0.0, 0.5 * GravityCmS2 * S * S); };
@@ -926,28 +926,28 @@ void USandboxBodyController::SenseFall()
 			FHitResult Hit;
 			if (GetWorld()->SweepSingleByObjectType(Hit, AtTime(FromS), AtTime(FromS + HalfS), FQuat::Identity, Objects, FCollisionShape::MakeSphere(TrunkRadiusCm), Query))
 			{
-				if (FromS + Hit.Time * HalfS < FallSense.TimeToImpactS)
+				if (FromS + Hit.Time * HalfS < Sense.FallSense.TimeToImpactS)
 				{
-					FallSense.TimeToImpactS = FromS + Hit.Time * HalfS;
-					FallSense.bOther = true;
-					FallSense.OtherPointCm = Hit.ImpactPoint;
-					FallSense.OtherNormal = Hit.ImpactNormal;
-					FallSense.bOtherFixed = Hit.GetComponent() && !Hit.GetComponent()->IsSimulatingPhysics();
+					Sense.FallSense.TimeToImpactS = FromS + Hit.Time * HalfS;
+					Sense.FallSense.bOther = true;
+					Sense.FallSense.OtherPointCm = Hit.ImpactPoint;
+					Sense.FallSense.OtherNormal = Hit.ImpactNormal;
+					Sense.FallSense.bOtherFixed = Hit.GetComponent() && !Hit.GetComponent()->IsSimulatingPhysics();
 				}
 				break;
 			}
 		}
 	}
-	FallSense.bValid = true;
+	Sense.FallSense.bValid = true;
 }
 
 bool USandboxBodyController::FallBlendTargets(double OutWeights[4]) const
 {
-	if (!FallSense.bValid)
+	if (!Sense.FallSense.bValid)
 	{
 		return false;
 	}
-	return FallWayWeights(FallSense.Way, OutWeights);
+	return FallWayWeights(Sense.FallSense.Way, OutWeights);
 }
 
 bool USandboxBodyController::FallWayWeights(const FVector2D& WayOverFloor, double OutWeights[4]) const
@@ -1224,7 +1224,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// not fall from anything it stood on, and nothing of R3 is done for it (with R3 on, the laid bodies of getup_roll_* reached out).
 	// L5, item 1 (fall.ready): or the sign of a fall has come and the body still staggers: the run begins there, the legs still trying,
 	// and goes on into the fall; a body that stands after all lets it go as any run is let go.
-	const bool bFalling = bAny && (State == ESandboxBodyState::Falling || IsFallReady()) && StateEnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && Balance.bValid;
+	const bool bFalling = bAny && (State == ESandboxBodyState::Falling || IsFallReady()) && StateEnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && Sense.Balance.bValid;
 	if (!bFalling)
 	{
 		if (FallRun.bActive)
@@ -1244,14 +1244,14 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	if (!FallRun.bActive)
 	{
 		// The run begins at the fall's first sensed tick: the time to impact then decides the curl and the turn, once.
-		if (!FallSense.bValid)
+		if (!Sense.FallSense.bValid)
 		{
 			return;
 		}
 		FallRun.bActive = true;
 		FallRun.StartS = ElapsedS;
-		FallRun.StartTimeToImpactS = FallSense.TimeToImpactS;
-		FallRun.Way = FallSense.Way;
+		FallRun.StartTimeToImpactS = Sense.FallSense.TimeToImpactS;
+		FallRun.Way = Sense.FallSense.Way;
 		FallRun.bAimHeld = false;
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
@@ -1325,7 +1325,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's run: the last hit %.1f N*s, %s"), FelledNowNs, FallRun.bPlainFall ? TEXT("a fall left as it is") : TEXT("L5's"));
 		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
 		// struck part's sum within the second before the fall).
-		FallRun.bCurl = Fall.Curl > 0.5 && (FallSense.TimeToImpactS < Fall.CurlBelowS || (Fall.CurlFromNs > 0.0 && FellByNs >= Fall.CurlFromNs));
+		FallRun.bCurl = Fall.Curl > 0.5 && (Sense.FallSense.TimeToImpactS < Fall.CurlBelowS || (Fall.CurlFromNs > 0.0 && FellByNs >= Fall.CurlFromNs));
 		// fall.crouch: the arm that props is chosen once, and the other keeps the cover (the catch skips it). Not curled: a crouch's fall
 		// is the curl's own shape with a hand down.
 		FallRun.bCrouch = bCrouchFall;
@@ -1356,7 +1356,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			// that leans to that side (the other twist, a fall backward's, laid the body on its side with its chest to the room:
 			// filmed both ways on 30 November).
 			const bool bAlong = FallRun.Weights[0] + FallRun.Weights[1] >= 0.5;
-			if (Fall.Turn > 0.5 && !FallRun.bCurl && !FallRun.bPlainFall && FallSense.TimeToImpactS >= Fall.TurnMinS && (bAlong || Fall.TurnSideFall > 0.5) &&
+			if (Fall.Turn > 0.5 && !FallRun.bCurl && !FallRun.bPlainFall && Sense.FallSense.TimeToImpactS >= Fall.TurnMinS && (bAlong || Fall.TurnSideFall > 0.5) &&
 				FMath::Abs(FallRun.Weights[2] - FallRun.Weights[3]) >= Fall.TurnSideMin)
 			{
 				FallRun.TurnSide = FallRun.Weights[2] > FallRun.Weights[3] ? 1 : -1;
@@ -1364,7 +1364,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			}
 		}
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: R3's fall at %.3f s, %.3f s to the impact (forward %.2f, back %.2f, left %.2f, right %.2f)%s%s"), ElapsedS,
-			FallSense.TimeToImpactS, FallRun.Weights[0], FallRun.Weights[1], FallRun.Weights[2], FallRun.Weights[3], FallRun.bCurl ? TEXT(", curls up") : TEXT(""),
+			Sense.FallSense.TimeToImpactS, FallRun.Weights[0], FallRun.Weights[1], FallRun.Weights[2], FallRun.Weights[3], FallRun.bCurl ? TEXT(", curls up") : TEXT(""),
 			FallRun.TurnSide > 0 ? TEXT(", turns to its left") : FallRun.TurnSide < 0 ? TEXT(", turns to its right") : TEXT(""));
 		// The fall's pose asked for again whenever the curl is on, so that a run begun anew that does not curl lets the last one's curl go
 		// (the same pose asked again changes nothing: SetTargetPose).
@@ -1373,11 +1373,11 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 			ApplyPose();
 		}
 	}
-	else if (FallSense.bValid && !FallRun.bAimHeld)
+	else if (Sense.FallSense.bValid && !FallRun.bAimHeld)
 	{
 		// The way the catch is aimed by follows the sensed way until it is held.
 		const double Follow = Fall.CatchFollowS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Fall.CatchFollowS) : 1.0;
-		const FVector2D Next = (FallRun.Way + (FallSense.Way - FallRun.Way) * Follow).GetSafeNormal();
+		const FVector2D Next = (FallRun.Way + (Sense.FallSense.Way - FallRun.Way) * Follow).GetSafeNormal();
 		if (!Next.IsNearlyZero())
 		{
 			FallRun.Way = Next;
@@ -1401,11 +1401,11 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	const bool bTouched = FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0;
 	// (fall.catch_hold_fixed: by a sensed impact with the floor or a thing that stays; a thing that moves, the fist that felled the body
 	// and goes on along the chest's way, read as an impact at once.)
-	const bool bSensedHolds = FallSense.bValid && FallSense.TimeToImpactS < Fall.CatchHoldS && (Fall.CatchHoldFixed <= 0.5 || !FallSense.bOther || FallSense.bOtherFixed);
+	const bool bSensedHolds = Sense.FallSense.bValid && Sense.FallSense.TimeToImpactS < Fall.CatchHoldS && (Fall.CatchHoldFixed <= 0.5 || !Sense.FallSense.bOther || Sense.FallSense.bOtherFixed);
 	FallRun.bAimHeld = FallRun.bAimHeld || (!bReadyPhase && (bTouched || bSensedHolds));
 	// A catch begins only while its placement can still come in before the impact (catch_blend_s; begun later, in a fall whose way
 	// turned from backward to a side 0.26 s in, the arm reached under a body already landing and its target turned over).
-	const bool bTimeToCatch = !FallRun.bAimHeld && FallSense.bValid && FallSense.TimeToImpactS >= Fall.CatchBlendS;
+	const bool bTimeToCatch = !FallRun.bAimHeld && Sense.FallSense.bValid && Sense.FallSense.TimeToImpactS >= Fall.CatchBlendS;
 	double Goal[4];
 	if (FallWayWeights(FallRun.Way, Goal))
 	{
@@ -1445,7 +1445,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// Decision 200 (fall.ready_catch_sign): while the body still stands on its legs, a catch begins only while the sign still holds: a
 	// body its step had caught after a blow toward a wall threw its other arm up to a catch it never needed as the run's way turned.
 	const bool bSignHolds = !bReadyPhase || Fall.ReadyCatchSign <= 0.5 ||
-		(Balance.bValid && Balance.IsSupported() && FallSignMarginCm() <= -Fall.SignOutsideCm);
+		(Sense.Balance.bValid && Sense.Balance.IsSupported() && FallSignMarginCm() <= -Fall.SignOutsideCm);
 	const bool bMayBegin = (Fall.CatchBack > 0.5 || FallRun.Weights[1] < 0.5 || FallRun.bCrouch) && bSignHolds;
 	bool bAnyCatching = false;
 	if (!bCatch)
@@ -1548,11 +1548,11 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				// L5, FR-63 (fall.catch_thing; decisions 146 and 153): the trunk is about to meet a thing, not the floor (a tabletop, a
 				// wall): each hand goes to that thing's surface where the trunk will meet it, a shoulder's width to its own side, its palm
 				// on it, as far as the arm reaches toward it (the fall brings the rest). Read from the fall's own sweep.
-				if (Fall.CatchThing > 0.5 && !FallRun.bThing && FallSense.bValid && FallSense.bOther && FallSense.bOtherFixed && !FallSense.OtherNormal.IsNearlyZero())
+				if (Fall.CatchThing > 0.5 && !FallRun.bThing && Sense.FallSense.bValid && Sense.FallSense.bOther && Sense.FallSense.bOtherFixed && !Sense.FallSense.OtherNormal.IsNearlyZero())
 				{
 					FallRun.bThing = true;
-					FallRun.ThingPointCm = FallSense.OtherPointCm;
-					FallRun.ThingNormal = FallSense.OtherNormal.GetSafeNormal();
+					FallRun.ThingPointCm = Sense.FallSense.OtherPointCm;
+					FallRun.ThingNormal = Sense.FallSense.OtherNormal.GetSafeNormal();
 				}
 				if (Fall.CatchThing > 0.5 && FallRun.bThing)
 				{
@@ -1637,7 +1637,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		{
 			++FallRun.HitsWhileCatching;
 		}
-		FallRun.bHeldWhileCatching = FallRun.bHeldWhileCatching || Holds.Num() > 0;
+		FallRun.bHeldWhileCatching = FallRun.bHeldWhileCatching || Sense.Holds.Num() > 0;
 	}
 	FallRun.LastHitSeenS = LastHitS;
 	// The arm's reach, measured (read only; 7 December 2026, C48's misses): how far each catching wrist is from its target, from the
@@ -1891,22 +1891,22 @@ void USandboxBodyController::UpdateHeld(double DeltaTime)
 	// (getup.held_up_carry: a body getting up that the carry holds and nothing else touches is held by its own get-up, not by the
 	// world: it is not taken for one held up (which gave up an attempt nearly stood, the body lifted clear of the floor by the carry).)
 	// (Not one a hand holds, which is held up as before, nor one its clip lowers, which R10's step 5 lets down; the fifth reading.)
-	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && State == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0 && Holds.Num() == 0 &&
+	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && State == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0 && Sense.Holds.Num() == 0 &&
 		!GetUpRun.bLowering;
 	const bool bTouched = bWorldTouched || bCarried;
 	bWorldTouched = false;
 	const bool bWasHeld = bHeldUp;
-	if (IsUpright() || !Balance.bValid)
+	if (IsUpright() || !Sense.Balance.bValid)
 	{
 		bHeldUp = false;
 		HeldWatchS = 0.0;
-		HeldLowestCm = Balance.CenterOfMass.Z;
+		HeldLowestCm = Sense.Balance.CenterOfMass.Z;
 		// A body that stands again takes its stance by the state's own change of pose (EnterState).
 		return;
 	}
 	// The floor under any part of the body, or the centre of mass lower than it has been: the fall goes on, or is
 	// over on the floor. A body that swings from a hand goes up and down, but not below the lowest it has been.
-	const double HeightCm = Balance.CenterOfMass.Z;
+	const double HeightCm = Sense.Balance.CenterOfMass.Z;
 	const bool bComesDown = HeightCm < HeldLowestCm - Tuning.Thresholds.HeldDescentCm;
 	HeldLowestCm = FMath::Min(HeldLowestCm, HeightCm);
 	if (bTouched || bComesDown)
@@ -2382,7 +2382,7 @@ void USandboxBodyController::UpdateFingers(double DeltaTime)
 		// the fingers spread; a hand that the world pushes on lies flat.
 		double Goal[4] = { 1.0, 0.0, 0.0, 0.0 };
 		const FSandboxSensedBody* Hand = SenseBody(HandBones[Side]);
-		const bool bCarries = Hand && SupportImpulseNs.IsValidIndex(Hand->InstanceBodyIndex) && !SupportImpulseNs[Hand->InstanceBodyIndex].IsZero();
+		const bool bCarries = Hand && Sense.SupportImpulseNs.IsValidIndex(Hand->InstanceBodyIndex) && !Sense.SupportImpulseNs[Hand->InstanceBodyIndex].IsZero();
 		if (PalmRun[Side].bOn)
 		{
 			// L3 (behaviour.palm_hold): a hand that lays its palm on a struck place has its fingers nearly flat (flat they stand
@@ -3175,7 +3175,7 @@ FVector USandboxBodyController::BodyFacing() const
 
 double USandboxBodyController::ClipLeadPace(double DeltaTime)
 {
-	const FSandboxClipPose* Clip = IsClipLed() && LeadValues().UnloadShare > 0.0 && Balance.bValid && WeightN > 0.0 ? FindClip(ClipLead.Path) : nullptr;
+	const FSandboxClipPose* Clip = IsClipLed() && LeadValues().UnloadShare > 0.0 && Sense.Balance.bValid && WeightN > 0.0 ? FindClip(ClipLead.Path) : nullptr;
 	if (!Clip)
 	{
 		return 1.0;
@@ -3201,8 +3201,8 @@ double USandboxBodyController::ClipLeadPace(double DeltaTime)
 			(Soon.GetLocation().Z - Now.GetLocation().Z) * ClipLead.Scale > 1.5;
 		// Only onto a foot the clip has down and the body has on the floor: a heel that rises while the other foot is still in the air is
 		// the clip's push off, not a foot to unload (waited for, the clip stood 0.6 s with the other foot held up).
-		const bool bOtherDown = ClipLead.bPlanted[1 - Side] && Balance.FootForceN[1 - Side] > 0.0;
-		if (bLifts && bOtherDown && Balance.FootForceN[Side] > LeadValues().UnloadShare * WeightN)
+		const bool bOtherDown = ClipLead.bPlanted[1 - Side] && Sense.Balance.FootForceN[1 - Side] > 0.0;
+		if (bLifts && bOtherDown && Sense.Balance.FootForceN[Side] > LeadValues().UnloadShare * WeightN)
 		{
 			Lifting = Side;
 		}
@@ -3214,7 +3214,7 @@ double USandboxBodyController::ClipLeadPace(double DeltaTime)
 		if (ClipLead.WaitSide != Lifting)
 		{
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip waits at %.2f s for the %s foot to unload (%.0f N)"), ClipHold.TimeS,
-				Lifting == 0 ? TEXT("left") : TEXT("right"), Balance.FootForceN[Lifting]);
+				Lifting == 0 ? TEXT("left") : TEXT("right"), Sense.Balance.FootForceN[Lifting]);
 		}
 		ClipLead.WaitSide = Lifting;
 		ClipLead.WaitS += DeltaTime;
@@ -3231,7 +3231,7 @@ double USandboxBodyController::ClipLeadPace(double DeltaTime)
 	if (ClipLead.WaitSide >= 0)
 	{
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip goes on after %.2f s (the %s foot %.0f N; the targets %.1f cm toward the other)"), ClipLead.WaitS,
-			ClipLead.WaitSide == 0 ? TEXT("left") : TEXT("right"), Balance.FootForceN[ClipLead.WaitSide], ClipLead.ShiftCm.Size());
+			ClipLead.WaitSide == 0 ? TEXT("left") : TEXT("right"), Sense.Balance.FootForceN[ClipLead.WaitSide], ClipLead.ShiftCm.Size());
 		ClipLead.WaitSide = -1;
 	}
 	// Waited out on this foot: not again until the clip lifts none.
@@ -3356,7 +3356,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	double ArmGoal[ArmWayCount] = { 0.0, 0.0, 0.0, 0.0 };
 	FVector2D ShiftGoal = FVector2D::ZeroVector;
 	StrategyErrorCm = FVector2D::ZeroVector;
-	const int32 Feet = Balance.bValid ? Balance.StandingFeet.Num() : 0;
+	const int32 Feet = Sense.Balance.bValid ? Sense.Balance.StandingFeet.Num() : 0;
 
 	// Leaning into a held push: the centre of mass goes F h / (m g) toward the force, so that the centre of
 	// pressure can stay in the middle of the feet. It follows the sustained force with the strategies' lag,
@@ -3412,7 +3412,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		// A weight shift moves the place the body is to stand over, like a lean. (Left out, the ankles brought the
 		// body back toward the middle of its feet while the legs' frames took it to the stance foot: of a shift of
 		// 19 cm forward out of a lunge the pelvis went 5.)
-		StrategyErrorCm = Balance.CapturePoint - (FVector2D(Reference.X, Reference.Y) + LeaningCm + ShiftCm);
+		StrategyErrorCm = Sense.Balance.CapturePoint - (FVector2D(Reference.X, Reference.Y) + LeaningCm + ShiftCm);
 		// The error in the support's own axes: forward, sideways.
 		const FVector2D Error = InSupportAxes(StrategyErrorCm.X, StrategyErrorCm.Y);
 
@@ -3568,7 +3568,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const double LegGoal = !UprightRad.IsZero() && Balance.bValid && Balance.StandingFeet.Contains(FootBoneName[Side]) ? 1.0 : 0.0;
+		const double LegGoal = !UprightRad.IsZero() && Sense.Balance.bValid && Sense.Balance.StandingFeet.Contains(FootBoneName[Side]) ? 1.0 : 0.0;
 		UprightLeg[Side] = UprightRad.IsZero() ? 0.0 : UprightLeg[Side] + (LegGoal - UprightLeg[Side]) * Follow;
 	}
 	StrategyShiftCm += (ShiftGoal - StrategyShiftCm) * Follow;
@@ -3656,7 +3656,7 @@ void USandboxBodyController::UpdateArmPull(double DeltaTime)
 	{
 		bool bHeld = false;
 		double HeldN = 0.0;
-		for (const FSandboxBodyHold& Hold : Holds)
+		for (const FSandboxBodyHold& Hold : Sense.Holds)
 		{
 			if (Hold.Bone == Chain[Side][0] || Hold.Bone == Chain[Side][1] || Hold.Bone == Chain[Side][2])
 			{
@@ -3917,7 +3917,7 @@ bool USandboxBodyController::StartGetUp(FString& OutError)
 		// that lies over a tabletop or a seat with its feet on the floor: it rises by the part of a clip that fits it.
 		double OverFloorZ = 0.0;
 		// (Not a body a hand holds by any part: it gets up as it lies, on the hand it was offered or against the hold, as before the turn.)
-		if (bRead && Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !bHeldUp && Holds.Num() == 0 && !(Tuning.GetUp.OverSurface > 0.5 && IsOverSurface(OverFloorZ, true)))
+		if (bRead && Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !bHeldUp && Sense.Holds.Num() == 0 && !(Tuning.GetUp.OverSurface > 0.5 && IsOverSurface(OverFloorZ, true)))
 		{
 			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
 		}
@@ -4019,7 +4019,7 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 	// Fixed: only a body that lies nearly flat, whose side is a toss-up; one already tipped onto a side would roll back over its back the
 	// long way (a body tipped 43 degrees, turned the other way, failed its get-up five times beside the table).
 	constexpr double TurnAwayFlatDeg = 20.0;
-	if (Tuning.GetUp.TurnAway > 0.5 && Tuning.GetUp.TurnFront > 0.5 && Holds.Num() == 0 && SideDeg < TurnAwayFlatDeg &&
+	if (Tuning.GetUp.TurnAway > 0.5 && Tuning.GetUp.TurnFront > 0.5 && Sense.Holds.Num() == 0 && SideDeg < TurnAwayFlatDeg &&
 		IsSideBlocked(bOnLeft) && !IsSideBlocked(!bOnLeft))
 	{
 		bOnLeft = !bOnLeft;
@@ -4038,7 +4038,7 @@ bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacin
 		bToFront = GivenUpRollWay == 0;
 	}
 	// Decision 384 (getup.turn_front): every roll is a turn onto the front; from a side it begins with the stage that goes over.
-	const bool bTurn = Tuning.GetUp.TurnFront > 0.5 && Holds.Num() == 0;
+	const bool bTurn = Tuning.GetUp.TurnFront > 0.5 && Sense.Holds.Num() == 0;
 	if (bTurn)
 	{
 		bToFront = true;
@@ -5616,10 +5616,10 @@ void USandboxBodyController::MeasureGetUpShape(const FTransform& PelvisNow, doub
 	// The plank, measured (read only): the feet carry the body while its centre of mass is outside them (the world holds it up); and
 	// the body's shape as the pelvis comes up through 70 cm. The body rose like a plank over feet left behind it (the owner's look of
 	// 26 November).
-	if (Ease >= 1.0 && IsPlank(Balance, WeightN))
+	if (Ease >= 1.0 && IsPlank(Sense.Balance, WeightN))
 	{
 		GetUpView.PlankS += DeltaTime;
-		GetUpView.PlankMaxCm = FMath::Max(GetUpView.PlankMaxCm, -Balance.CenterOfMassMarginCm);
+		GetUpView.PlankMaxCm = FMath::Max(GetUpView.PlankMaxCm, -Sense.Balance.CenterOfMassMarginCm);
 	}
 	if (GetUpView.RiseFeetCm < 0.0 && PelvisNow.GetLocation().Z - GetUpFloorZ() >= 70.0)
 	{
@@ -5904,7 +5904,7 @@ void USandboxBodyController::UpdateHeldLegCover()
 TArray<FSandboxBodyHold> USandboxBodyController::LegHoldsNow() const
 {
 	TArray<FSandboxBodyHold> Legs;
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		if (GroupOf(Hold.Bone) == ESandboxMuscleGroup::Legs)
 		{
@@ -5916,7 +5916,7 @@ TArray<FSandboxBodyHold> USandboxBodyController::LegHoldsNow() const
 
 bool USandboxBodyController::HasNewLegHold(const TArray<FSandboxBodyHold>& Before) const
 {
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		if (GroupOf(Hold.Bone) == ESandboxMuscleGroup::Legs &&
 			!Before.ContainsByPredicate([&Hold](const FSandboxBodyHold& Other) { return Other.Holder == Hold.Holder && Other.Bone == Hold.Bone; }))
@@ -6099,7 +6099,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		const bool bCoveringNow = Tuning.Behaviour.Protect > 0.5 && (ElapsedS < ProtectUntilS || bLegCoverPending);
 		// A hand already taken, the body rising on it (or about to): not turned back under the hand that holds it (the reading's find).
 		const FString WhyNot = Tuning.Behaviour.GiveHand <= 0.5 ? TEXT("off") : IsUpright() ? TEXT("standing") :
-			(bRising && !bTurnBack) || (Offer.bActive && Offer.bTaken) ? TEXT("getting up") : Holds.Num() >= 2 ? TEXT("held") :
+			(bRising && !bTurnBack) || (Offer.bActive && Offer.bTaken) ? TEXT("getting up") : Sense.Holds.Num() >= 2 ? TEXT("held") :
 			(Tuning.GetUp.HoldForceN > 0.0 && SustainedN.Size() >= Tuning.GetUp.HoldForceN) ? TEXT("pressed") : bHeldUp || !bGetUpAllowed || bGetUpBroken ? TEXT("unable") :
 			FString();
 		if (!WhyNot.IsEmpty())
@@ -6136,7 +6136,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		return;
 	}
 	// get_up: from the floor only, and not while something keeps it there (decision 41's cases: held by two, pressed, held up).
-	const FString Why = IsUpright() ? TEXT("standing") : State == ESandboxBodyState::Falling ? TEXT("falling") : Holds.Num() >= 2 ? TEXT("held") :
+	const FString Why = IsUpright() ? TEXT("standing") : State == ESandboxBodyState::Falling ? TEXT("falling") : Sense.Holds.Num() >= 2 ? TEXT("held") :
 		(Tuning.GetUp.HoldForceN > 0.0 && SustainedN.Size() >= Tuning.GetUp.HoldForceN) ? TEXT("pressed") : bHeldUp || !bGetUpAllowed || bGetUpBroken ? TEXT("unable") :
 		FString();
 	if (!Why.IsEmpty())
@@ -6270,7 +6270,7 @@ void USandboxBodyController::UpdateLieRest(double DeltaTime)
 	const bool bLying = State == ESandboxBodyState::Lying;
 	// (The independent reading: also no palm on the body or being let go, the knockdown's on the face among them, whose arms the
 	// settle's muscles would weaken; no command to get up; no pose from outside.)
-	const bool bFree = !bProtectPose && ProtectShare <= 0.0 && !bHeldUp && Holds.IsEmpty() && !Offer.bActive && !PalmRun[0].bOn && !PalmRun[1].bOn &&
+	const bool bFree = !bProtectPose && ProtectShare <= 0.0 && !bHeldUp && Sense.Holds.IsEmpty() && !Offer.bActive && !PalmRun[0].bOn && !PalmRun[1].bOn &&
 		!PalmRun[0].bLetting && !PalmRun[1].bLetting && FaceHoldSide < 0 && !bGetUpCommanded && !IsPosedFromOutside();
 	// Fixed: a settled body turned this far from its back (its front under about 17 degrees above level) is no longer on it.
 	constexpr double TurnedZ = 0.3;
@@ -6371,7 +6371,7 @@ void USandboxBodyController::UpdateVariation(double DeltaTime)
 	// Not while a user holds either arm over the pose (a palm on a struck place, a guard, a catch), nor while a hand holds the body.
 	static const ESandboxLimb SwingArms[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
 	const bool bArmsFree = LimbClaims.Holder(SwingArms[0]) == ESandboxLimbUser::None && LimbClaims.Holder(SwingArms[1]) == ESandboxLimbUser::None &&
-		Holds.IsEmpty() && !FallRun.bActive;
+		Sense.Holds.IsEmpty() && !FallRun.bActive;
 	const double Swung = Tuning.Life.ArmSwing > 0.0 && Swing.bActive && State == ESandboxBodyState::Stagger && bArmsFree ? Tuning.Life.ArmSwing : 0.0;
 	const double SwingFollow = Tuning.Life.ArmSwingInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Tuning.Life.ArmSwingInS) : 1.0;
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -6425,7 +6425,7 @@ void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, boo
 
 bool USandboxBodyController::IsCalm() const
 {
-	return State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Holds.IsEmpty() &&
+	return State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() &&
 		(LastHitS < 0.0 || ElapsedS - LastHitS >= Tuning.Life.IdleAfterS);
 }
 
@@ -6514,7 +6514,7 @@ void USandboxBodyController::UpdateIdleLife(double DeltaTime)
 	// brings it back to the middle.
 	const FSandboxSensedBody* HurtFoot = bHurt ? SenseBody(FootBoneName[HurtLegSide]) : nullptr;
 	const FSandboxSensedBody* GoodFoot = bHurt ? SenseBody(FootBoneName[1 - HurtLegSide]) : nullptr;
-	const bool bSpared = bHurt && State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Holds.IsEmpty() && HurtFoot && GoodFoot &&
+	const bool bSpared = bHurt && State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() && HurtFoot && GoodFoot &&
 		HurtFoot->IsValidBodyInstance() && GoodFoot->IsValidBodyInstance();
 	if (bSpared)
 	{
@@ -6823,7 +6823,7 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 FVector USandboxBodyController::HoldsPullN() const
 {
 	FVector SumN = FVector::ZeroVector;
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		SumN += Hold.PullN;
 	}
@@ -6844,7 +6844,7 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 		FVector::DotProduct(Pelvis->GetUnrealWorldVelocity() * FVector(1.0, 1.0, 0.0), PullN.GetSafeNormal()) * 0.01 : 0.0;
 	// The pelvis's speed counts only for two holds or more (decision 18 is two hands): one hand whose pull a yielding arm lets the body
 	// follow (getup.arm_answer) moves the pelvis along it too, and is a hindrance, not a drag.
-	const bool bDragging = Holds.Num() > 0 && (PullN.Size() >= Limits.DragForceN || (Holds.Num() >= 2 && Limits.DragMps > 0.0 && AlongMps >= Limits.DragMps));
+	const bool bDragging = Sense.Holds.Num() > 0 && (PullN.Size() >= Limits.DragForceN || (Sense.Holds.Num() >= 2 && Limits.DragMps > 0.0 && AlongMps >= Limits.DragMps));
 	DragS = bDragging ? DragS + DeltaTime : 0.0;
 	if (bDragging && DragS >= Limits.DragS)
 	{
@@ -6853,7 +6853,7 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 	}
 	// What the carry gives against the holds while they pull this hard (read only; the measure of decision 18's "no force against the
 	// hands").
-	if (Holds.Num() > 0 && PullN.Size() >= Limits.DragForceN && Carry.IsCreated() && Carry.GetShare() > 0.0)
+	if (Sense.Holds.Num() > 0 && PullN.Size() >= Limits.DragForceN && Carry.IsCreated() && Carry.GetShare() > 0.0)
 	{
 		const FSandboxCarrySettings Settings = CarrySettings();
 		double AgainstN = 0.0;
@@ -6995,7 +6995,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 			{
 				continue;
 			}
-			for (const FSandboxBodyHold& Each : Holds)
+			for (const FSandboxBodyHold& Each : Sense.Holds)
 			{
 				if (Each.Bone == HeldChain[Side][0] || Each.Bone == HeldChain[Side][1] || Each.Bone == HeldChain[Side][2])
 				{
@@ -7193,14 +7193,14 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 	// in the get-up, against the clip and the held arm's answer).
 	const bool bDown = State == ESandboxBodyState::Lying;
 	double PullN = 0.0;
-	for (const FSandboxBodyHold& Each : Holds)
+	for (const FSandboxBodyHold& Each : Sense.Holds)
 	{
 		PullN += Each.ForceN;
 	}
-	StrugglePulledS = bDown && Holds.Num() >= 2 && PullN >= Limits.StruggleFromN ? StrugglePulledS + DeltaTime : 0.0;
+	StrugglePulledS = bDown && Sense.Holds.Num() >= 2 && PullN >= Limits.StruggleFromN ? StrugglePulledS + DeltaTime : 0.0;
 	// Which way the hands pull it, over the floor (a free leg digs in against it).
 	FVector PullWay = FVector::ZeroVector;
-	for (const FSandboxBodyHold& Each : Holds)
+	for (const FSandboxBodyHold& Each : Sense.Holds)
 	{
 		PullWay += Each.PullN;
 	}
@@ -7214,22 +7214,22 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 		StruggleRun.NextAttemptS = ElapsedS + Tuning.Perception.ReactS;
 		FSandboxBehaviourView::FStruggle& Record = BehaviourView.Struggles.AddDefaulted_GetRef();
 		Record.StartS = ElapsedS;
-		Record.HoldsAtStart = Holds.Num();
+		Record.HoldsAtStart = Sense.Holds.Num();
 		Record.bStruggles = StruggleRun.bStruggles;
 		StruggleRun.Record = BehaviourView.Struggles.Num() - 1;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s it is dragged by %d hand(s) and %s"), ElapsedS, Holds.Num(),
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s it is dragged by %d hand(s) and %s"), ElapsedS, Sense.Holds.Num(),
 			StruggleRun.bStruggles ? TEXT("struggles") : TEXT("does not struggle"));
 	}
 	if (StruggleRun.bActive)
 	{
 		FSandboxBehaviourView::FStruggle& Record = BehaviourView.Struggles[StruggleRun.Record];
-		StruggleRun.NoHoldS = Holds.Num() == 0 ? StruggleRun.NoHoldS + DeltaTime : 0.0;
+		StruggleRun.NoHoldS = Sense.Holds.Num() == 0 ? StruggleRun.NoHoldS + DeltaTime : 0.0;
 		if (PullWay.Size() >= Limits.StruggleFromN)
 		{
 			StruggleRun.DragWay = PullWay.GetSafeNormal();
 		}
 		// Free: every grip off, by the grips' own rules or let go, once it has struggled.
-		if (Holds.Num() == 0 && Record.FreedS < 0.0 && Record.Attempts > 0)
+		if (Sense.Holds.Num() == 0 && Record.FreedS < 0.0 && Record.Attempts > 0)
 		{
 			Record.FreedS = ElapsedS;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s no hand holds it any more (%d attempt(s))"), ElapsedS, Record.Attempts);
@@ -7243,7 +7243,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 		}
 	}
 	// The attempts: each with a vigour drawn from struggle_vigour_min to 1 (with no seed, 1).
-	if (StruggleRun.bActive && StruggleRun.bStruggles && Holds.Num() > 0)
+	if (StruggleRun.bActive && StruggleRun.bStruggles && Sense.Holds.Num() > 0)
 	{
 		if (!StruggleRun.bAttempting && ElapsedS >= StruggleRun.NextAttemptS - KINDA_SMALL_NUMBER)
 		{
@@ -7275,7 +7275,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 	for (int32 Limb = 0; Limb < 4 && Animation; ++Limb)
 	{
 		const FSandboxBodyHold* Hold = nullptr;
-		for (const FSandboxBodyHold& Each : Holds)
+		for (const FSandboxBodyHold& Each : Sense.Holds)
 		{
 			if (Each.Bone == Chains[Limb][0] || Each.Bone == Chains[Limb][1] || Each.Bone == Chains[Limb][2])
 			{
@@ -7511,7 +7511,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 		// Taken: the hand it reaches for holds the offering arm (another hand that held the arm before is no taking: the independent
 		// reading). It gets up on it as told get_up, the offer's command its command (done when it stands).
 		bool bTaken = false;
-		for (const FSandboxBodyHold& Each : Holds)
+		for (const FSandboxBodyHold& Each : Sense.Holds)
 		{
 			bTaken = bTaken || ((Offer.Side == 0 || Offer.Side == 1) && !Offer.Hand.IsNone() && Each.Holder == Offer.Hand &&
 				(Each.Bone == HeldChain[Offer.Side][0] || Each.Bone == HeldChain[Offer.Side][1] || Each.Bone == HeldChain[Offer.Side][2]));
@@ -7540,7 +7540,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 			double BestCm = Limits.OfferReachCm;
 			FVector BestPoint = FVector::ZeroVector;
 			FName BestHand;
-			for (const FSandboxSeen& Thing : Seen)
+			for (const FSandboxSeen& Thing : Sense.Seen)
 			{
 				// Open to be chosen; once chosen, followed whatever its grip (it closes to take the hand: let go as it closed, the arm was
 				// released a tick before the take).
@@ -7636,12 +7636,12 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 		}
 		// The arm holds on to the hand that took it, which it follows, while that hand holds it.
 		bool bStillHeld = false;
-		for (const FSandboxBodyHold& Each : Holds)
+		for (const FSandboxBodyHold& Each : Sense.Holds)
 		{
 			bStillHeld = bStillHeld || (Each.Holder == Offer.Hand &&
 				(Each.Bone == HeldChain[Offer.Side][0] || Each.Bone == HeldChain[Offer.Side][1] || Each.Bone == HeldChain[Offer.Side][2]));
 		}
-		const FSandboxSeen* Taker = Seen.FindByPredicate([this](const FSandboxSeen& Thing) { return Thing.Name == Offer.Hand; });
+		const FSandboxSeen* Taker = Sense.Seen.FindByPredicate([this](const FSandboxSeen& Thing) { return Thing.Name == Offer.Hand; });
 		// The arm is the offer's while no user above it asks for it (the struggle's attempt, a cover, the fall's catch); lost, it is let go
 		// (not written over, ReleaseOfferArm), and placed again once it is the offer's (the independent reading: a struggle's release
 		// faded the arm out and the offer's moves of a target with no weight left it free for good).
@@ -7740,7 +7740,7 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 		const bool bHelped = Offer.bActive && Offer.bTaken && Side == Offer.Side;
 		if ((bGettingUp || bPullLed) && !bHelped && LimbClaims.WouldHold(ArmLimbs[Side], ESandboxLimbUser::HoldAnswer))
 		{
-			for (const FSandboxBodyHold& Each : Holds)
+			for (const FSandboxBodyHold& Each : Sense.Holds)
 			{
 				if (Each.Bone == HeldChain[Side][0] || Each.Bone == HeldChain[Side][1] || Each.Bone == HeldChain[Side][2])
 				{
@@ -8026,7 +8026,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		// R10, step 5: a body lowered by its clip run back that touches nothing hangs on the world's pull near the floor at the lowering's
 		// end (the clip's start laid a few centimetres up by the fit to the floor): it is let down there, as lowered. One a hand holds up
 		// is held up, as any get-up.
-		if (GetUpRun.bLowering && Holds.Num() == 0)
+		if (GetUpRun.bLowering && Sense.Holds.Num() == 0)
 		{
 			GiveUpGetUp(GetUpRun.LowerKind, FString::Printf(TEXT("lowered back to %.2f s of its clip, where it hung on the world's pull"), ClipHold.TimeS));
 			return;
@@ -8194,7 +8194,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: getting up at %.2f s: clip %.2f s, pelvis %.0f cm off (%.0f, %.0f, %.0f) at %.0f cm up, turned %.0f deg from the clip's, feet %.0f and %.0f cm off, floor on feet %.0f and %.0f N, assist %.2f"),
 			ElapsedS, ClipHold.TimeS, LagCm, Off.X, Off.Y, Off.Z, Now.GetLocation().Z - LastSupportHeightCm,
 			FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Leans.Z, -1.0, 1.0))), FootLagCm[0], FootLagCm[1],
-			Balance.bValid ? Balance.FootForceN[0] : 0.0, Balance.bValid ? Balance.FootForceN[1] : 0.0, AssistLoad.ForceShare);
+			Sense.Balance.bValid ? Sense.Balance.FootForceN[0] : 0.0, Sense.Balance.bValid ? Sense.Balance.FootForceN[1] : 0.0, AssistLoad.ForceShare);
 		if (Carry.GetShare() > 0.0)
 		{
 			FVector NetN;
@@ -8352,13 +8352,13 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	{
 		const FVector Up = (Now.GetRotation() * Goal.GetRotation().Inverse()).RotateVector(FVector::UpVector);
 		const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Z, -1.0, 1.0)));
-		const bool bOnFeet = Balance.bValid && Balance.FootForceN[0] > 0.0 && Balance.FootForceN[1] > 0.0;
+		const bool bOnFeet = Sense.Balance.bValid && Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0;
 		// (getup.stood_one_foot_s: upright at the clip's end on one foot that carries the weight, the other off the floor (caught on a
 		// chair's rail, or set down short), for that long: it has stood, and the standing body's own step sets the other foot down,
 		// rather than the attempt given up and the upright body let fall.)
 		// (For that long without a break, upright and one foot carrying the weight: not one frame's bounce after a wait; the fifth reading.)
-		const bool bOneFootNow = Tuning.GetUp.StoodOneFootS > 0.0 && Balance.bValid && !bHeldDown && TiltDeg <= Limits.UprightDeg &&
-			FMath::Max(Balance.FootForceN[0], Balance.FootForceN[1]) >= Tuning.GetUp.StoodOneFootShare * WeightN;
+		const bool bOneFootNow = Tuning.GetUp.StoodOneFootS > 0.0 && Sense.Balance.bValid && !bHeldDown && TiltDeg <= Limits.UprightDeg &&
+			FMath::Max(Sense.Balance.FootForceN[0], Sense.Balance.FootForceN[1]) >= Tuning.GetUp.StoodOneFootShare * WeightN;
 		GetUpRun.OneFootS = bOneFootNow ? GetUpRun.OneFootS + DeltaTime : 0.0;
 		const bool bOnOneFoot = bOneFootNow && GetUpRun.OneFootS >= Tuning.GetUp.StoodOneFootS - KINDA_SMALL_NUMBER;
 		// Decision 388: an upright body that has waited out getup.stall_s at its clip's end with one foot under more than half its
@@ -8366,8 +8366,8 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 		// foot touched the floor without load: neither both feet nor one foot with stood_one_foot_share, so after 3 s the attempt was
 		// given up and a body that stood upright fell, struggle_phase_hit.) Half the weight, fixed: it says "on its feet, not hanging".
 		constexpr double WaitedOutShare = 0.5;
-		const bool bWaitedOut = GetUpRun.StallS > Limits.StallS && Balance.bValid && !bCrawling &&
-			FMath::Max(Balance.FootForceN[0], Balance.FootForceN[1]) >= WaitedOutShare * WeightN;
+		const bool bWaitedOut = GetUpRun.StallS > Limits.StallS && Sense.Balance.bValid && !bCrawling &&
+			FMath::Max(Sense.Balance.FootForceN[0], Sense.Balance.FootForceN[1]) >= WaitedOutShare * WeightN;
 		if (!bHeldDown && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot || bWaitedOut))
 		{
 			++GetUpView.Successes;
@@ -8452,10 +8452,10 @@ void USandboxBodyController::CountLed(bool bLed)
 
 void USandboxBodyController::MeasureGetUpHolds(double DeltaTime)
 {
-	if (Holds.Num() > 0)
+	if (Sense.Holds.Num() > 0)
 	{
 		GetUpView.HeldS += DeltaTime;
-		for (const FSandboxBodyHold& Hold : Holds)
+		for (const FSandboxBodyHold& Hold : Sense.Holds)
 		{
 			GetUpView.HoldMaxN = FMath::Max(GetUpView.HoldMaxN, Hold.ForceN);
 		}
@@ -8645,7 +8645,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 				// (A foot that bears a fifth of the weight is down: a fixed design constant, decision 261.)
 				constexpr double BearingShare = 0.2;
 				const bool bTouched = Tuning.Balance.ClipLeadTouchMps > 0.0 && WeightN > 0.0 && SpeedMps < Tuning.Balance.ClipLeadTouchMps &&
-					Balance.FootForceN[Side] >= BearingShare * WeightN;
+					Sense.Balance.FootForceN[Side] >= BearingShare * WeightN;
 				const bool bHold = bPlanted || bTouched;
 				if (bHold && !ClipLead.bOwnHeld[Side])
 				{
@@ -8857,7 +8857,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			Carry.LoadN(CarrySettings(), Carry.GetShare(), &NetN);
 			const TCHAR* Modes[4] = { TEXT("none"), TEXT("swing"), TEXT("planted"), TEXT("other") };
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: led at %.2f s:%s feet %.0f and %.0f N; the carry %+.0f N along, %+.0f N up; placements %s, %s; clip feet %s, %s"),
-				ClipHold.TimeS, *Line, Balance.FootForceN[0], Balance.FootForceN[1], FVector::DotProduct(FVector(NetN.X, NetN.Y, 0.0), Way), NetN.Z,
+				ClipHold.TimeS, *Line, Sense.Balance.FootForceN[0], Sense.Balance.FootForceN[1], FVector::DotProduct(FVector(NetN.X, NetN.Y, 0.0), Way), NetN.Z,
 				Modes[FMath::Min(static_cast<int32>(Placement[0].Mode), 3)], Modes[FMath::Min(static_cast<int32>(Placement[1].Mode), 3)],
 				ClipLead.bPlanted[0] ? TEXT("down") : TEXT("air"), ClipLead.bPlanted[1] ? TEXT("down") : TEXT("air"));
 		}
@@ -8983,13 +8983,13 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	// Decision 20: what the hits left of the share, which then comes back by its own clock.
 	// R7's question (getup.lift_cap_share, 0.9 in the files): a carry that holds the whole body in the air (both feet carrying nothing, the world giving
 	// more than that share of its weight upward) eases off over lift_drop_s, and comes back over lift_back_s once it does not.
-	if (Limits.LiftCapShare > 0.0 && !bFading && Balance.bValid)
+	if (Limits.LiftCapShare > 0.0 && !bFading && Sense.Balance.bValid)
 	{
 		FVector LiftNetN = FVector::ZeroVector;
 		Carry.LoadN(CarrySettings(), Carry.GetShare(), &LiftNetN);
 		// (Once easing, it eases on down to lift_release_share of the cap: a limiter without a gap switched on and off every frame; the reading.)
 		const double CapN = (LiftFree < 1.0 ? Limits.LiftReleaseShare : 1.0) * Limits.LiftCapShare * WeightN;
-		const bool bLifting = Balance.FootForceN[0] <= 0.0 && Balance.FootForceN[1] <= 0.0 && LiftNetN.Z > CapN;
+		const bool bLifting = Sense.Balance.FootForceN[0] <= 0.0 && Sense.Balance.FootForceN[1] <= 0.0 && LiftNetN.Z > CapN;
 		LiftFree = bLifting ? FMath::Max(LiftFree - (Limits.LiftDropS > 0.0 ? DeltaTime / Limits.LiftDropS : 1.0), 0.0)
 			: FMath::Min(LiftFree + (Limits.LiftBackS > 0.0 ? DeltaTime / Limits.LiftBackS : 1.0), 1.0);
 	}
@@ -9031,7 +9031,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	Held.Init(0.0, Carry.Num());
 	double HeldN = 0.0;
 	// Counted while any pull is left, the fade after an attempt included.
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		const int32 Index = Carry.IndexOf(Hold.Bone);
 		if (Index != INDEX_NONE && Limits.HoldChainFullN > 0.0)
@@ -9102,7 +9102,7 @@ double USandboxBodyController::HoldPaceForceN() const
 		return bHelped && Hold.Holder == Helper && !Hold.PullN.IsNearlyZero() && Hold.PullN.GetSafeNormal().Z >= CosAlong;
 	};
 	FVector SumN = SustainedContactN * PressShare;
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		SumN += Helps(Hold) ? FVector::ZeroVector : Hold.PullN;
 	}
@@ -9163,7 +9163,7 @@ void USandboxBodyController::TellHolds(TConstArrayView<FSandboxBodyHold> InHolds
 	};
 	// Those that ended first, then those that began: a hand that lets go of one part and takes another in
 	// the same frame reads in that order.
-	for (const FSandboxBodyHold& Old : Holds)
+	for (const FSandboxBodyHold& Old : Sense.Holds)
 	{
 		if (!Has(InHolds, Old))
 		{
@@ -9172,12 +9172,12 @@ void USandboxBodyController::TellHolds(TConstArrayView<FSandboxBodyHold> InHolds
 	}
 	for (const FSandboxBodyHold& New : InHolds)
 	{
-		if (!Has(Holds, New))
+		if (!Has(Sense.Holds, New))
 		{
 			Tell(ESandboxBodyEventType::Grabbed, New);
 		}
 	}
-	Holds = InHolds;
+	Sense.Holds = InHolds;
 }
 
 void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FString& Reason)
@@ -9548,7 +9548,7 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 		FVector2D Behind = FVector2D::ZeroVector;
 		if (Frame == EFrame::Stance && State == ESandboxBodyState::Stagger)
 		{
-			Behind = FVector2D(Balance.Velocity.X, Balance.Velocity.Y) * (Tuning.Balance.StaggerDampingS * (bChosenUnderWay ? Tuning.Balance.ChosenStepBrake : 1.0));
+			Behind = FVector2D(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y) * (Tuning.Balance.StaggerDampingS * (bChosenUnderWay ? Tuning.Balance.ChosenStepBrake : 1.0));
 		}
 		Pelvis.SetLocation(FVector(FMath::Lerp(Goal.X, Now.X, Follow) - Behind.X, FMath::Lerp(Goal.Y, Now.Y, Follow) - Behind.Y, Goal.Z));
 	}
@@ -9575,11 +9575,11 @@ double USandboxBodyController::GlideSeconds(const FVector& From, const FVector& 
 	// The support: both soles, each where it lies (a foot just set down may not be quite on the floor yet). Asked so (the glide that
 	// ends a get-up, with balance.glide_loaded_soles; decision 201), only the soles that carry weight when one does: a foot in the
 	// air is no room.
-	const bool bLoadedOnly = bLoadedSoles && Balance.bValid && (Balance.FootForceN[0] > 0.0 || Balance.FootForceN[1] > 0.0);
+	const bool bLoadedOnly = bLoadedSoles && Sense.Balance.bValid && (Sense.Balance.FootForceN[0] > 0.0 || Sense.Balance.FootForceN[1] > 0.0);
 	TArray<FVector2D> Points;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		if (bLoadedOnly && Balance.FootForceN[Side] <= 0.0)
+		if (bLoadedOnly && Sense.Balance.FootForceN[Side] <= 0.0)
 		{
 			continue;
 		}
@@ -9638,7 +9638,7 @@ void USandboxBodyController::UpdateLowering(double DeltaTime)
 			// its centre of mass over that foot's heel, and could not come further forward.)
 			if (Pending.bActive && Pending.Plan.bRegroup && Leg == Pending.Plan.Side && WeightN > 0.0)
 			{
-				NeedCm *= FMath::Clamp(Balance.FootForceN[Leg] / (0.5 * WeightN), 0.0, 1.0);
+				NeedCm *= FMath::Clamp(Sense.Balance.FootForceN[Leg] / (0.5 * WeightN), 0.0, 1.0);
 			}
 			GoalCm = FMath::Max(GoalCm, NeedCm);
 		}
@@ -9703,7 +9703,7 @@ FVector USandboxBodyController::FlatFootPoint(int32 Side) const
 {
 	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[Side]);
 	const FVector At = Foot && Foot->IsValidBodyInstance() ? Foot->GetUnrealWorldTransform().GetLocation() : Placement[Side].Point;
-	return FVector(At.X, At.Y, Balance.SupportHeightCm + FootStandHeightCm[Side]);
+	return FVector(At.X, At.Y, Sense.Balance.SupportHeightCm + FootStandHeightCm[Side]);
 }
 
 FVector2D USandboxBodyController::CaptureWithHeldPush(const FSandboxBalanceView& View) const
@@ -9859,7 +9859,7 @@ bool USandboxBodyController::PlanStep(int32 Side, double TimeS, FSandboxStepReco
 	const int32 Other = 1 - Side;
 	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[Side]);
 	const FSandboxSensedBody* Stance = SenseBody(FootBoneName[Other]);
-	if (!Foot || !Stance || !Foot->IsValidBodyInstance() || !Stance->IsValidBodyInstance() || !Balance.bValid)
+	if (!Foot || !Stance || !Foot->IsValidBodyInstance() || !Stance->IsValidBodyInstance() || !Sense.Balance.bValid)
 	{
 		return false;
 	}
@@ -9881,13 +9881,13 @@ bool USandboxBodyController::PlanStep(int32 Side, double TimeS, FSandboxStepReco
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
 
 	// The capture point the step has to catch, and where it will be when the foot lands.
-	const FVector2D Point = CaptureWithHeldPush(Balance);
+	const FVector2D Point = CaptureWithHeldPush(Sense.Balance);
 	const FVector2D Pivot = FSandboxBodyProbe::NearestPointOfPolygon(StanceSole, Point);
 	const FVector2D Landing = CaptureAtLanding(Other, TimeS);
 	FVector2D Way = (Landing - Pivot).GetSafeNormal();
 	if (Way.IsNearlyZero())
 	{
-		Way = (Point - FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y)).GetSafeNormal();
+		Way = (Point - FVector2D(Sense.Balance.CenterOfMass.X, Sense.Balance.CenterOfMass.Y)).GetSafeNormal();
 	}
 	FVector2D Wanted = Landing + Way * Limits.StepMarginCm;
 
@@ -10089,7 +10089,7 @@ bool USandboxBodyController::PlanStep(int32 Side, double TimeS, FSandboxStepReco
 
 	// Down at the height the foot's bone has standing flat on the floor the body stands on. (The height of the
 	// foot's anchor was that of a foot planted on its toe, 4 cm up, and the step never reached the floor.)
-	const double PlantedZ = Balance.SupportHeightCm + FootStandHeightCm[Side];
+	const double PlantedZ = Sense.Balance.SupportHeightCm + FootStandHeightCm[Side];
 	OutPlan.Side = Side;
 	OutPlan.Foot = FootBoneName[Side];
 	OutPlan.From = From;
@@ -10129,15 +10129,15 @@ FVector2D USandboxBodyController::CaptureAtLanding(int32 StanceSide, double Time
 {
 	// Moved by a held push as the decision moves it; it runs away from the stance sole (the centre of pressure as
 	// far toward it as the foot reaches) by e^(omega t).
-	const FVector2D Point = CaptureWithHeldPush(Balance);
+	const FVector2D Point = CaptureWithHeldPush(Sense.Balance);
 	TArray<FVector2D> StanceSole;
 	FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[StanceSide] }, Tuning.Balance.SoleToleranceCm, StanceSole);
-	if (StanceSole.Num() == 0 || !Balance.bValid)
+	if (StanceSole.Num() == 0 || !Sense.Balance.bValid)
 	{
 		return Point;
 	}
 	const FVector2D Pivot = FSandboxBodyProbe::NearestPointOfPolygon(StanceSole, Point);
-	const double HeightCm = FMath::Max(Balance.CenterOfMass.Z - Balance.SupportHeightCm, 1.0);
+	const double HeightCm = FMath::Max(Sense.Balance.CenterOfMass.Z - Sense.Balance.SupportHeightCm, 1.0);
 	const double Growth = FMath::Exp(FMath::Sqrt(GravityCmS2 / HeightCm) * TimeS);
 	return Pivot + (Point - Pivot) * Growth;
 }
@@ -10187,9 +10187,9 @@ void USandboxBodyController::UpdateShift(double DeltaTime)
 			ShiftGoalCm = (Middle(Soles[Stance]) - Middle(Soles[Pending.Plan.Side])) * (0.5 * Tuning.Balance.StepShiftShare);
 			// R4 (balance.shift_com_gain): led on by what the centre of mass still lacks of the stance sole's middle (not for a regrouping step,
 			// which has its own lead below).
-			if (Tuning.Balance.ShiftComGain > 0.0 && !Pending.Plan.bRegroup && Balance.bValid)
+			if (Tuning.Balance.ShiftComGain > 0.0 && !Pending.Plan.bRegroup && Sense.Balance.bValid)
 			{
-				const FVector2D Lacks = Middle(Soles[Stance]) - FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y);
+				const FVector2D Lacks = Middle(Soles[Stance]) - FVector2D(Sense.Balance.CenterOfMass.X, Sense.Balance.CenterOfMass.Y);
 				ShiftComCm += Lacks * (Tuning.Balance.ShiftComGain * DeltaTime);
 				if (ShiftComCm.Size() > Tuning.Balance.ShiftComMaxCm)
 				{
@@ -10267,7 +10267,7 @@ FVector2D USandboxBodyController::RegroupLead(double DeltaTime)
 	// By the distance still to go, plus a part that grows while it stays (balance.regroup_shift_gain_per_s), no
 	// further than balance.regroup_lead_max_cm: a goal far beyond the stance foot folds the leg under it.
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
-	const FVector2D ErrorCm = RegroupPoint - Balance.CapturePoint;
+	const FVector2D ErrorCm = RegroupPoint - Sense.Balance.CapturePoint;
 	// L2: a follow's goal grows by its own rate (balance.follow_shift_gain_per_s). It brings the body back onto a heel,
 	// which leaves a few centimetres to stop in where a step forward onto the toes leaves 17: at the regrouping step's
 	// rate a body struck in the face was carried through its rear foot at 0.5 m/s and made four more steps.
@@ -10461,8 +10461,8 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	const bool bHeldByWorld = Limits.RegroupAlways > 0.5 && Limits.RegroupHeldN > 0.0 && HeldByWorldN >= Limits.RegroupHeldN;
 	const bool bQuiet = State == ESandboxBodyState::Standing && RegroupLeft > 0 && Limits.RegroupWaitS > 0.0 && PlacedFeet.Num() == 0 &&
 		LeanCm.Size() < BracedCm && !bHeldByWorld &&
-		!IsStepUnderWay() && Balance.bValid && Balance.FootForceN[0] > 0.0 && Balance.FootForceN[1] > 0.0 &&
-		Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 && LastDecisionMarginCm > 0.0;
+		!IsStepUnderWay() && Sense.Balance.bValid && Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0 &&
+		Sense.Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 && LastDecisionMarginCm > 0.0;
 	RegroupQuietS = bQuiet ? RegroupQuietS + DeltaTime : 0.0;
 	if (!bQuiet)
 	{
@@ -10501,7 +10501,7 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	// middle of the stance it would make is nearer the centre of mass.
 	const FVector Targets[2] = { FootAt[1] - Stance, FootAt[0] + Stance };
 	const FVector Middle[2] = { FootAt[1] - Stance * 0.5, FootAt[0] + Stance * 0.5 };
-	int32 Side = FVector::DistSquared2D(Middle[0], Balance.CenterOfMass) <= FVector::DistSquared2D(Middle[1], Balance.CenterOfMass) ? 0 : 1;
+	int32 Side = FVector::DistSquared2D(Middle[0], Sense.Balance.CenterOfMass) <= FVector::DistSquared2D(Middle[1], Sense.Balance.CenterOfMass) ? 0 : 1;
 	// L2 (balance.follow_step): the foot that did not step last comes to the one that did, so that the body stays where
 	// its steps took it. (By the rule above, after a step back of 47 cm the same foot came forward again and the body
 	// ended 6 cm from where it had stood.)
@@ -10546,7 +10546,7 @@ void USandboxBodyController::UpdatePullFoot()
 	// (the regrouping step's own gate, which a body pushed into a wall fell through).
 	const bool bCan = (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) && IsUpright() && !IsStepUnderWay() &&
 		!Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && PlacedFeet.Num() == 0 && !ClipLead.bActive && !InMechanics() &&
-		Holds.IsEmpty() && !IsPushedOrHeld() && !IsPosedFromOutside();
+		Sense.Holds.IsEmpty() && !IsPushedOrHeld() && !IsPosedFromOutside();
 	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[PullFootSide]);
 	const FSandboxSensedBody* OtherFoot = SenseBody(FootBoneName[1 - PullFootSide]);
 	if (bCan && Foot && Foot->IsValidBodyInstance() && OtherFoot && OtherFoot->IsValidBodyInstance())
@@ -10566,7 +10566,7 @@ void USandboxBodyController::UpdatePullFoot()
 		}
 		if (Way.SizeSquared() < 1.0)
 		{
-			Way = At - Balance.CenterOfMass;
+			Way = At - Sense.Balance.CenterOfMass;
 			Way.Z = 0.0;
 		}
 		const FVector Target = At + Way.GetSafeNormal() * Tuning.Life.PullFootOutCm;
@@ -10639,7 +10639,7 @@ void USandboxBodyController::UpdateLed()
 	// a step that is needed still comes first and a body that falls is let go.
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
 	FVector2D PullN = FVector2D::ZeroVector;
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		PullN += FVector2D(Hold.PullN.X, Hold.PullN.Y);
 	}
@@ -10829,7 +10829,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 			// pull_walk_turn_stop_past_cm the hand holds it back: the foot in the air is set down, led, and the lead is dropped.
 			if (PullWalk.bHeldStop && Limits.PullWalkTurnStopPastCm > 0.0 && ClipLead.FinishSide == INDEX_NONE)
 			{
-				const FSandboxBodyHold* Held = Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
+				const FSandboxBodyHold* Held = Sense.Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
 				const FSandboxSensedBody* PelvisBody = SenseBody(Tuning.Rig.Pelvis);
 				const double PastCm = Held && PelvisBody && PelvisBody->IsValidBodyInstance() ? (FVector2D(PelvisBody->GetUnrealWorldTransform().GetLocation()) - FVector2D(Held->PointCm.X, Held->PointCm.Y)) | PullWalk.Dir : 0.0;
 				if (PastCm > Limits.PullWalkTurnStopPastCm)
@@ -10875,7 +10875,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: the walk after the pull has no more of its start at %.3f s: it goes to its stop under the pull"), ElapsedS);
 				return;
 			}
-			const FSandboxBodyHold* Held = Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
+			const FSandboxBodyHold* Held = Sense.Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
 			if (!Held)
 			{
 				// Decision 480 (balance.pull_walk_early_release_s): a hand that lets go as the walk begins threw or yanked the body; the
@@ -11007,14 +11007,14 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	double PullN = Turned ? FVector2D(Turned->PullN.X, Turned->PullN.Y).Size() : 0.0;
 	// (The hold a pull is tracked by is kept while it pulls enough: two hands that pull alike would begin the tracking anew by turns.)
 	const FSandboxBodyHold* Kept = Turned || PullWalk.SinceS < 0.0 ? nullptr :
-		Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
+		Sense.Holds.FindByPredicate([this](const FSandboxBodyHold& Hold) { return Hold.Holder == PullWalk.Holder && Hold.Bone == PullWalk.Bone; });
 	const bool bKeeps = Kept && FVector2D(Kept->PullN.X, Kept->PullN.Y).Size() >= Limits.PullWalkFromN;
 	if (bKeeps)
 	{
 		Pulling = Kept;
 		PullN = FVector2D(Kept->PullN.X, Kept->PullN.Y).Size();
 	}
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		const double LevelN = FVector2D(Hold.PullN.X, Hold.PullN.Y).Size();
 		if (!Turned && !bKeeps && LevelN > PullN)
@@ -11033,7 +11033,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	}
 	// Decision 522 (balance.lead_trip_ns): a tripped body is not led by a pull again until every hand has let go of it, or it has gone down
 	// and is its own (a body that kept its feet was walked into the thing again by the same pull, trip after trip).
-	if (bLeadTripped && (Holds.Num() == 0 || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
+	if (bLeadTripped && (Sense.Holds.Num() == 0 || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
 	{
 		bLeadTripped = false;
 	}
@@ -11203,7 +11203,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 		return;
 	}
 	if (ElapsedS < FollowDueS - KINDA_SMALL_NUMBER || State != ESandboxBodyState::Stagger || IsStepUnderWay() || bStepNeeded || StepChosen.bPending ||
-		!Balance.bValid || Balance.FootForceN[0] <= 0.0 || Balance.FootForceN[1] <= 0.0)
+		!Sense.Balance.bValid || Sense.Balance.FootForceN[0] <= 0.0 || Sense.Balance.FootForceN[1] <= 0.0)
 	{
 		return;
 	}
@@ -11257,7 +11257,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 			{
 				const FSandboxStepRecord& First = StepLog.Last();
 				const FVector2D StepWay = FVector2D(First.Target.X - First.From.X, First.Target.Y - First.From.Y).GetSafeNormal();
-				const double AlongMps = FVector2D::DotProduct(FVector2D(Balance.Velocity.X, Balance.Velocity.Y), StepWay) / 100.0;
+				const double AlongMps = FVector2D::DotProduct(FVector2D(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y), StepWay) / 100.0;
 				if (!StepWay.IsNearlyZero() && AlongMps < Limits.FollowQuickCarriedMps)
 				{
 					FollowDueS = FMath::Min(FollowDueS, ElapsedS - Limits.FollowQuickS);
@@ -11322,7 +11322,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 				bShiftHeld = false;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s follows at once, %.1f cm to beside the foot that stepped (the capture point %.1f cm inside the support to come), at %.3f s; a recovery step would go to (%.1f, %.1f), set down at (%.1f, %.1f); the capture point (%.1f, %.1f), the body going (%.2f, %.2f) m/s"),
 					*FootBoneName[FollowSide].ToString(), AwayCm, MarginCm, ElapsedS, RecoveryAt.X, RecoveryAt.Y, CatchTarget.X, CatchTarget.Y,
-					Balance.CapturePoint.X, Balance.CapturePoint.Y, Balance.Velocity.X / 100.0, Balance.Velocity.Y / 100.0);
+					Sense.Balance.CapturePoint.X, Sense.Balance.CapturePoint.Y, Sense.Balance.Velocity.X / 100.0, Sense.Balance.Velocity.Y / 100.0);
 				StartSwing(Plan, Sole, Limits.StepTimeS, false);
 				return;
 			}
@@ -11400,13 +11400,13 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		const double MarginCm = LandingMarginCm(Pending.Plan.Side, Pending.TargetSole, AskedTimeS, Landing);
 		TArray<FVector2D> StanceSole;
 		FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[1 - Pending.Plan.Side] }, Limits.SoleToleranceCm, StanceSole);
-		const FVector2D Point = CaptureWithHeldPush(Balance);
+		const FVector2D Point = CaptureWithHeldPush(Sense.Balance);
 		bool bOver = StanceSole.Num() > 0 && FSandboxBodyProbe::MarginInsidePolygon(StanceSole, Point) >= -Limits.StepShiftReadyCm;
 		// R4 (balance.lift_by_com): and the centre of mass itself over the stance sole.
 		if (bOver && Limits.LiftByCom > 0.5)
 		{
 			const double NeedCm = Limits.LiftComInsideCm > 0.0 ? Limits.LiftComInsideCm : -Limits.StepShiftReadyCm;
-			bOver = FSandboxBodyProbe::MarginInsidePolygon(StanceSole, FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y)) >= NeedCm;
+			bOver = FSandboxBodyProbe::MarginInsidePolygon(StanceSole, FVector2D(Sense.Balance.CenterOfMass.X, Sense.Balance.CenterOfMass.Y)) >= NeedCm;
 		}
 		if (Pending.Plan.bChosen)
 		{
@@ -11427,11 +11427,11 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 				// The foot that was to carry the body may have left the floor meanwhile (a hand that holds an arm turned the
 				// body onto the other foot): then that foot steps, the one that is free.
 				int32 StepSide = Pending.Plan.Side;
-				if (Balance.FootForceN[1 - StepSide] <= 0.0 && Balance.FootForceN[StepSide] > 0.0)
+				if (Sense.Balance.FootForceN[1 - StepSide] <= 0.0 && Sense.Balance.FootForceN[StepSide] > 0.0)
 				{
 					StepSide = 1 - StepSide;
 				}
-				if (Balance.FootForceN[1 - StepSide] > 0.0 &&
+				if (Sense.Balance.FootForceN[1 - StepSide] > 0.0 &&
 					PlanStep(StepSide, Limits.StepTimeS, Plan, Sole, nullptr, nullptr, 2, nullptr, &PendingLeastMove))
 				{
 					Plan.bChosen = true;
@@ -11447,7 +11447,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 				else
 				{
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: the chosen step is not made: no foot carries the body for it (left %.0f N, right %.0f N), at %.3f s"),
-						Balance.FootForceN[0], Balance.FootForceN[1], ElapsedS);
+						Sense.Balance.FootForceN[0], Sense.Balance.FootForceN[1], ElapsedS);
 				}
 			}
 			else
@@ -11477,7 +11477,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			const bool bWideFollow = Tuning.Life.FollowLiftedWideCm > 0.0 && PendingFoot && PendingFoot->IsValidBodyInstance() &&
 				FVector::Dist2D(PendingFoot->GetUnrealWorldTransform().GetLocation(), Pending.Plan.Target) >= Tuning.Life.FollowLiftedWideCm;
 			const double LiftedBelowN = bWideFollow ? Tuning.Life.FollowLiftedBelowN : 0.0;
-			const bool bInAir = Balance.FootForceN[Pending.Plan.Side] <= LiftedBelowN && Balance.FootForceN[1 - Pending.Plan.Side] > LiftedBelowN;
+			const bool bInAir = Sense.Balance.FootForceN[Pending.Plan.Side] <= LiftedBelowN && Sense.Balance.FootForceN[1 - Pending.Plan.Side] > LiftedBelowN;
 			// The owner on that step's film (5 December 2026: "at the end he strangely drags the right foot to the left"): the foot came
 			// in from 53 cm in 0.3 s, lifted as any step's, 8 cm, under a leg that stayed straight while the pelvis rose. Such a
 			// follow lifts its foot life.follow_lifted_lift_cm, which bends the knee.
@@ -11546,7 +11546,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 						RegroupLeft = 0;
 					}
 					UE_LOG(LogSandbox, Display, TEXT("Body controller: the weight did not come over the stance foot in %.2f s; the feet stay where they are (capture point (%.1f, %.1f), wanted at (%.1f, %.1f); at landing (%.1f, %.1f), %.1f cm inside the support to come; swing foot carries %.0f N; pelvis lowered %.1f cm)"),
-						Pending.ElapsedS, Point.X, Point.Y, RegroupPoint.X, RegroupPoint.Y, Landing.X, Landing.Y, MarginCm, Balance.FootForceN[Pending.Plan.Side], LowerCm);
+						Pending.ElapsedS, Point.X, Point.Y, RegroupPoint.X, RegroupPoint.Y, Landing.X, Landing.Y, MarginCm, Sense.Balance.FootForceN[Pending.Plan.Side], LowerCm);
 				}
 				return;
 			}
@@ -11564,7 +11564,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 				const int32 StanceSide = 1 - Pending.Plan.Side;
 				AnchorFeet(StanceSide);
 			}
-			Pending.Plan.CapturePoint = CaptureWithHeldPush(Balance);
+			Pending.Plan.CapturePoint = CaptureWithHeldPush(Sense.Balance);
 			Pending.Plan.CaptureAtLanding = Landing;
 			Pending.Plan.PlannedMarginCm = MarginCm;
 			Pending.Plan.From = Mesh->GetBodyInstance(FootBoneName[Pending.Plan.Side])->GetUnrealWorldTransform().GetLocation();
@@ -11620,7 +11620,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		bool bPlanned[2] = { false, false };
 		for (int32 Each = 0; Each < 2; ++Each)
 		{
-			bPlanned[Each] = Balance.FootForceN[1 - Each] > 0.0 &&
+			bPlanned[Each] = Sense.Balance.FootForceN[1 - Each] > 0.0 &&
 				PlanStep(Each, Limits.StepTimeS, Plans[Each], Soles[Each], nullptr, nullptr, 2, nullptr, bChosenNow ? &LeastMoves[Each] : nullptr);
 			// L2: a chosen step is never made across the other foot. A push from a side takes the load off the far foot
 			// for a moment, and the near foot, the one that should step out, has then nothing to stand on meanwhile: the
@@ -11694,7 +11694,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 					FQuat SupportRotation;
 					SupportFrame(SupportLocation, SupportRotation);
 					const FVector Left3 = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
-					const FVector2D Runs = Plans[0].CaptureAtLanding - FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y);
+					const FVector2D Runs = Plans[0].CaptureAtLanding - FVector2D(Sense.Balance.CenterOfMass.X, Sense.Balance.CenterOfMass.Y);
 					return !Runs.IsNearlyZero() && FMath::Abs(FVector2D::DotProduct(Runs.GetSafeNormal(), FVector2D(Left3.X, Left3.Y))) <= 0.3;
 				}())
 			{
@@ -11710,11 +11710,11 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 				FQuat SupportRotation;
 				SupportFrame(SupportLocation, SupportRotation);
 				const FVector Left3 = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
-				const FVector2D Runs = Plans[0].CaptureAtLanding - FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y);
+				const FVector2D Runs = Plans[0].CaptureAtLanding - FVector2D(Sense.Balance.CenterOfMass.X, Sense.Balance.CenterOfMass.Y);
 				const double Sideways = FVector2D::DotProduct(Runs.GetSafeNormal(), FVector2D(Left3.X, Left3.Y));
 				constexpr double StraightCos = 0.1;
 				// L2 (balance.straight_step_foot): straight ahead or back, the foot the tuning names (0: the one that carries less).
-				const int32 StraightSide = Limits.StraightStepFoot > 1.5 ? 1 : Limits.StraightStepFoot > 0.5 ? 0 : (Balance.FootForceN[0] <= Balance.FootForceN[1] ? 0 : 1);
+				const int32 StraightSide = Limits.StraightStepFoot > 1.5 ? 1 : Limits.StraightStepFoot > 0.5 ? 0 : (Sense.Balance.FootForceN[0] <= Sense.Balance.FootForceN[1] ? 0 : 1);
 				Side = FMath::Abs(Sideways) > StraightCos ? (Sideways > 0.0 ? 0 : 1) : StraightSide;
 			}
 		}
@@ -11728,7 +11728,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			bPlanned[1] ? TEXT("can") : TEXT("cannot"), Plans[1].PlannedMarginCm, Plans[1].Cross != 0 ? TEXT(", across") : TEXT(""));
 		// The other foot has to be on the floor to carry the body, and after a step it has to have taken weight.
 		const double OtherMinN = StaggerSteps > 0 ? Limits.FootContactMinN : 0.0;
-		if (!bPlanned[Side] || Balance.FootForceN[Other] <= OtherMinN)
+		if (!bPlanned[Side] || Sense.Balance.FootForceN[Other] <= OtherMinN)
 		{
 			return;
 		}
@@ -11858,7 +11858,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 	// time. A toe that brushes the floor on the way across is not a landing. Waiting for the swing's end instead,
 	// a foot that touched early with its toe (a step back) or its edge (a step to the side) was driven on into the
 	// floor by the stiffened swing leg: 2900 N, both feet off the floor, the foot thrown off again.
-	const bool bTouched = Progress >= FMath::Min(Over, DescentFrom) && Balance.FootForceN[Swing.Side] > 0.0;
+	const bool bTouched = Progress >= FMath::Min(Over, DescentFrom) && Sense.Balance.FootForceN[Swing.Side] > 0.0;
 	if (bTouched || Swing.ElapsedS >= 2.0 * DurationS)
 	{
 		Swing.bActive = false;
@@ -11878,7 +11878,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		}
 		Record.bTouched = bTouched;
 		Record.Landed = Landed ? Landed->GetUnrealWorldTransform().GetLocation() : Swing.Target;
-		Record.CaptureAtTouch = CaptureWithHeldPush(Balance);
+		Record.CaptureAtTouch = CaptureWithHeldPush(Sense.Balance);
 		Record.MarginAtTouchCm = LastDecisionMarginCm;
 		// L2 (balance.follow_step): after a step for balance the other foot follows; a later such step moves the follow to its own landing.
 		// Not after a step that was asked for from outside (a scenario's step event, a session's): that step is the whole of what was asked.
@@ -12064,9 +12064,9 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			}
 		}
 		const FSandboxSensedBody* Body = SenseBody(Hit.MyBoneName);
-		if (Body && SupportImpulseNs.IsValidIndex(Body->InstanceBodyIndex))
+		if (Body && Sense.SupportImpulseNs.IsValidIndex(Body->InstanceBodyIndex))
 		{
-			SupportImpulseNs[Body->InstanceBodyIndex] += ImpulseNs;
+			Sense.SupportImpulseNs[Body->InstanceBodyIndex] += ImpulseNs;
 		}
 		return;
 	}
@@ -13070,7 +13070,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			const bool bSweptBySpeed = Tuning.Reactions.SweepFellFromMps > 0.0 && ElapsedS - LegComesS[Side] <= Tuning.Thresholds.FlinchWindowS &&
 				LegComesMps[Side] >= Tuning.Reactions.SweepFellFromMps && Level.Size() >= Tuning.Thresholds.FlinchImpulseNs;
 			if ((bSweptBySum || bSweptBySpeed) && bUpright && FMath::Abs(Along) <= 0.5 && (FrameBone == CalfBoneName[Side] || IsFootBone(FrameBone)) &&
-				Balance.bValid && WeightN > 0.0 && Balance.FootForceN[Side] >= Tuning.Reactions.SweepLoadShare * WeightN)
+				Sense.Balance.bValid && WeightN > 0.0 && Sense.Balance.FootForceN[Side] >= Tuning.Reactions.SweepLoadShare * WeightN)
 			{
 				++SweepFells;
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s at %.1f m/s from the side on %s"),
@@ -13476,7 +13476,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			// A hold reaches the body through a joint and no contact tells of it: what the hands pull with is told
 			// (TellHolds) and counts as a push that is kept up, for the lean, for the step and for a get-up that is pressed.
-			for (const FSandboxBodyHold& Hold : Holds)
+			for (const FSandboxBodyHold& Hold : Sense.Holds)
 			{
 				RecentForceN[RecentNext] += Hold.PullN;
 				RecentMomentNCm[RecentNext] += FVector2D(Hold.PullN.X, Hold.PullN.Y) * (Hold.PointCm.Z - LastSupportHeightCm);
@@ -13592,9 +13592,9 @@ double USandboxBodyController::FallSignMarginCm() const
 	// or after a landing that touched the floor while that foot's sole does not yet bear the support's share (decision 479, after a fresh
 	// reader of the code: the sign needs only 0.03 s, and a foot just down counts in the support from 20 N).
 	const double WindowS = Tuning.FallAim.SignStepSupportS;
-	if (WindowS <= 0.0 || !Balance.IsSupported())
+	if (WindowS <= 0.0 || !Sense.Balance.IsSupported())
 	{
-		return Balance.CaptureMarginCm;
+		return Sense.Balance.CaptureMarginCm;
 	}
 	const TArray<FVector2D>* Sole = nullptr;
 	if (Swing.bActive)
@@ -13610,13 +13610,13 @@ double USandboxBodyController::FallSignMarginCm() const
 	}
 	if (Sole == nullptr)
 	{
-		return Balance.CaptureMarginCm;
+		return Sense.Balance.CaptureMarginCm;
 	}
-	TArray<FVector2D> ToCome = Balance.SupportPolygon;
+	TArray<FVector2D> ToCome = Sense.Balance.SupportPolygon;
 	ToCome.Append(*Sole);
 	TArray<FVector2D> Hull;
 	FSandboxBodyProbe::ConvexHull2D(ToCome, Hull);
-	return Hull.Num() > 2 ? FMath::Max(Balance.CaptureMarginCm, FSandboxBodyProbe::MarginInsidePolygon(Hull, Balance.CapturePoint)) : Balance.CaptureMarginCm;
+	return Hull.Num() > 2 ? FMath::Max(Sense.Balance.CaptureMarginCm, FSandboxBodyProbe::MarginInsidePolygon(Hull, Sense.Balance.CapturePoint)) : Sense.Balance.CaptureMarginCm;
 }
 
 void USandboxBodyController::MeasureFallSign(float DeltaTime)
@@ -13635,7 +13635,7 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 		// point outside the one foot it stands on.)
 		const bool bJustLetGo = Tuning.Balance.ClipLeadDropReadyS > 0.0 && ClipLeadLastDropS >= 0.0 &&
 			ElapsedS - ClipLeadLastDropS < Tuning.Balance.ClipLeadDropReadyS;
-		const bool bOut = !bJustLetGo && Balance.bValid && Balance.IsSupported() && FallSignMarginCm() <= -Limits.SignOutsideCm;
+		const bool bOut = !bJustLetGo && Sense.Balance.bValid && Sense.Balance.IsSupported() && FallSignMarginCm() <= -Limits.SignOutsideCm;
 		FallSignHeldS = bOut ? FallSignHeldS + DeltaTime : 0.0;
 		if (FallSignS < 0.0 && bOut && FallSignHeldS >= Limits.SignHoldS - KINDA_SMALL_NUMBER)
 		{
@@ -13724,7 +13724,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// edge by e^(omega t) (linear inverted pendulum).
 		// While a step is under way, the margin is to the support the step will give, and the capture point runs
 		// away only for the rest of the swing.
-		const double HeightCm = FMath::Max(Balance.CenterOfMass.Z - Balance.SupportHeightCm, 1.0);
+		const double HeightCm = FMath::Max(Sense.Balance.CenterOfMass.Z - Sense.Balance.SupportHeightCm, 1.0);
 		const double StepLeftS = Swing.bActive ? FMath::Max(Swing.DurationS - Swing.ElapsedS, 0.0) : Limits.StepTimeS;
 		const double Growth = FMath::Exp(FMath::Sqrt(GravityCmS2 / HeightCm) * StepLeftS);
 		const double AtLandingCm = -LastDecisionMarginCm * Growth;
@@ -13745,10 +13745,10 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// a body did not step (2.4 cm outside its whole soles, under the allowance) and did not stand (6 cm outside the
 		// edges of the soles it stood on, so never "over its support"): after two steps across it stayed on crossed
 		// legs, one foot before the other, in Stagger for good. In a recovery that goes well this lasts 0.09 s at most.
-		const bool bRestsOff = State == ESandboxBodyState::Stagger && bCanStep && !IsStepUnderWay() && Balance.bValid && Balance.IsSupported() &&
-			Balance.FootForceN[0] > 0.0 && Balance.FootForceN[1] > 0.0 &&
-			Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 &&
-			Balance.CenterOfMassMarginCm <= 0.0 && Balance.CaptureMarginCm <= 0.0;
+		const bool bRestsOff = State == ESandboxBodyState::Stagger && bCanStep && !IsStepUnderWay() && Sense.Balance.bValid && Sense.Balance.IsSupported() &&
+			Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0 &&
+			Sense.Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 &&
+			Sense.Balance.CenterOfMassMarginCm <= 0.0 && Sense.Balance.CaptureMarginCm <= 0.0;
 		const double RestedOffS = RestOffSupportS;
 		RestOffSupportS = bRestsOff ? RestOffSupportS + DeltaTime : 0.0;
 		if (Limits.RestStepS > 0.0 && RestOffSupportS >= Limits.RestStepS - KINDA_SMALL_NUMBER)
@@ -13757,7 +13757,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			if (RestedOffS < Limits.RestStepS - KINDA_SMALL_NUMBER)
 			{
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: at rest for %.2f s with the centre of mass %.1f cm outside the support (capture point %.1f cm %s the whole soles): a step is needed, at %.3f s"),
-					RestOffSupportS, -Balance.CenterOfMassMarginCm, FMath::Abs(LastDecisionMarginCm), LastDecisionMarginCm >= 0.0 ? TEXT("inside") : TEXT("outside"), ElapsedS);
+					RestOffSupportS, -Sense.Balance.CenterOfMassMarginCm, FMath::Abs(LastDecisionMarginCm), LastDecisionMarginCm >= 0.0 ? TEXT("inside") : TEXT("outside"), ElapsedS);
 			}
 		}
 		if (LostS > 0.0 && !bCanStep)
@@ -13915,10 +13915,10 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// pelvis's anchor with it.
 		// And the body has come to rest over its feet (balance.recover_speed_mps): the assist's springs take hold
 		// again at full strength, and a body still on its way was thrown by them into the next stagger.
-		const bool bFeetDown = Balance.FootForceN[0] > 0.0 && Balance.FootForceN[1] > 0.0;
-		const bool bSlow = Balance.Velocity.Size2D() <= Tuning.Balance.RecoverSpeedMps * 100.0;
+		const bool bFeetDown = Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0;
+		const bool bSlow = Sense.Balance.Velocity.Size2D() <= Tuning.Balance.RecoverSpeedMps * 100.0;
 		// L2 (balance.follow_step): and no follow is due: the other foot comes first (UpdateFollow lets a due one go after a while).
-		const bool bRecovered = Balance.bValid && Balance.IsSupported() && Balance.CenterOfMassMarginCm > 0.0 &&
+		const bool bRecovered = Sense.Balance.bValid && Sense.Balance.IsSupported() && Sense.Balance.CenterOfMassMarginCm > 0.0 &&
 			LastDecisionMarginCm >= -Tuning.Balance.RecoverableCm && !bStepNeeded && !IsStepUnderWay() && bFeetDown && bSlow && FollowDueS < 0.0 && !StepChosen.bPending;
 		RecoveredS = bRecovered ? RecoveredS + DeltaTime : 0.0;
 		if (RecoveredS >= Tuning.Balance.RecoverS - KINDA_SMALL_NUMBER && bFlinchWeakeningOver)
@@ -13953,7 +13953,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		}
 		// fall.dragged_lies: a body on the floor that the holds drag (UpdateDrag's DragS, a tick old) is no longer falling, whatever its
 		// arms prop: it lies and is dragged (decision 18), and the lying body answers the drag.
-		else if (Tuning.FallAim.DraggedLies > 0.5 && DragS >= Tuning.GetUp.DragS && Holds.Num() > 0 &&
+		else if (Tuning.FallAim.DraggedLies > 0.5 && DragS >= Tuning.GetUp.DragS && Sense.Holds.Num() > 0 &&
 			(FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0))
 		{
 			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("dragged along the floor for %.2f s, a hand or the trunk on it"), DragS));
@@ -14209,7 +14209,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 		bWeightOn = true;
 		StartCollectingPushes();
 		// The share of the weight held is the whole of it for a body that stands; a body in the air loses it as it falls.
-		WeightHeld = Balance.IsSupported() ? 1.0 : 0.0;
+		WeightHeld = Sense.Balance.IsSupported() ? 1.0 : 0.0;
 		return; // nothing has been collected yet
 	}
 	const double Follow = Tuning.Weight.FollowS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Tuning.Weight.FollowS) : 1.0;
@@ -14286,14 +14286,14 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 		TArray<FVector2D> Soles[2];
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			if (Balance.FootForceN[Side] > 0.0)
+			if (Sense.Balance.FootForceN[Side] > 0.0)
 			{
 				FSandboxBodyProbe::SupportPolygon(Mesh, TArray<FName>{ FootBoneName[Side] }, WholeSoleToleranceCm, Soles[Side]);
 			}
 		}
 		double FirstShare = 0.0;
 		FVector2D At[2];
-		FSandboxWeightTorques::ShareBetweenFeet(Soles[0], Soles[1], FVector2D(Balance.CenterOfMass.X, Balance.CenterOfMass.Y), FirstShare, At);
+		FSandboxWeightTorques::ShareBetweenFeet(Soles[0], Soles[1], FVector2D(Sense.Balance.CenterOfMass.X, Sense.Balance.CenterOfMass.Y), FirstShare, At);
 		const double Goals[2] = { Soles[0].Num() > 0 ? FirstShare * WeightN * WeightHeld : 0.0, Soles[1].Num() > 0 ? (1.0 - FirstShare) * WeightN * WeightHeld : 0.0 };
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
@@ -14306,7 +14306,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 			if (Index != INDEX_NONE)
 			{
 				Bodies[Index].PushN = FVector(0.0, 0.0, FootPushN[Side]);
-				Bodies[Index].PushAtCm = FVector(FootPushAt[Side], Balance.SupportHeightCm);
+				Bodies[Index].PushAtCm = FVector(FootPushAt[Side], Sense.Balance.SupportHeightCm);
 			}
 		}
 		const double LoadN = FootPushN[0] + FootPushN[1];
@@ -14329,12 +14329,12 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 					// By the floor's push on each foot now (a foot in the air carries none: given by the weight's smoothed share, a lifted
 					// leg's hip threw it while it swung), followed over muscles.weight_follow_s so that a foot whose contact flickers does
 					// not make the hip's torque jump; with no foot on the floor the torque stays the floor's shifted push, below.
-					const double FloorN = Balance.bValid ? FMath::Max(Balance.FootForceN[0], 0.0) + FMath::Max(Balance.FootForceN[1], 0.0) : 0.0;
+					const double FloorN = Sense.Balance.bValid ? FMath::Max(Sense.Balance.FootForceN[0], 0.0) + FMath::Max(Sense.Balance.FootForceN[1], 0.0) : 0.0;
 					// (Held while no foot is on the floor: decayed then, a hop or a flickering contact left part of the torque with
 					// neither the legs nor the floor once a foot came down.)
 					for (int32 Side = 0; Side < 2 && FloorN > 0.0; ++Side)
 					{
-						const double Goal = FMath::Max(Balance.FootForceN[Side], 0.0) / FloorN;
+						const double Goal = FMath::Max(Sense.Balance.FootForceN[Side], 0.0) / FloorN;
 						HipShare[Side] += (Goal - HipShare[Side]) * Follow;
 					}
 					for (int32 Side = 0; Side < 2 && FloorN > 0.0; ++Side)
@@ -14369,7 +14369,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 			// (-Ty, Tx) / F; and a horizontal force at the floor turns it by its height over the floor, which is shifted away.
 			const FAssist* Pelvis = FindPelvisAssist();
 			const FSandboxSensedBody* PelvisBody = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
-			const double HeightM = PelvisBody ? FMath::Max(PelvisBody->GetCOMPosition().Z - Balance.SupportHeightCm, 0.0) * 0.01 : 0.0;
+			const double HeightM = PelvisBody ? FMath::Max(PelvisBody->GetCOMPosition().Z - Sense.Balance.SupportHeightCm, 0.0) * 0.01 : 0.0;
 			FVector2D ShiftCm2 = StrategyShiftCm;
 			ShiftCm2 += FVector2D(-TorqueNm.Y, TorqueNm.X) * (100.0 / LoadN);
 			ShiftCm2 -= FVector2D(ForceN.X, ForceN.Y) * (HeightM * 100.0 / LoadN);
@@ -14392,7 +14392,7 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 				if (Index != INDEX_NONE && Soles[Side].Num() > 0)
 				{
 					Shifted[Index].PushN = FVector(ForceN.X * Share, ForceN.Y * Share, LoadN * Share);
-					Shifted[Index].PushAtCm = FVector(ShiftedAt[Side], Balance.SupportHeightCm);
+					Shifted[Index].PushAtCm = FVector(ShiftedAt[Side], Sense.Balance.SupportHeightCm);
 				}
 			}
 		}
@@ -14580,7 +14580,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		{
 			const FSandboxFallAimTuning& Fall = Tuning.FallAim;
 			const bool bTouched = FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0;
-			const bool bNear = FallSense.bValid && FallSense.TimeToImpactS <= Fall.ArmBraceFromS;
+			const bool bNear = Sense.FallSense.bValid && Sense.FallSense.TimeToImpactS <= Fall.ArmBraceFromS;
 			GoalStiffness = bTouched ? Fall.ArmTouchStiffness : bNear ? Fall.ArmBraceStiffness : Fall.ArmFarStiffness;
 			GoalDampingNow = bTouched ? Fall.ArmTouchDamping : bNear ? Fall.ArmBraceDamping : Fall.ArmFarDamping;
 		}
@@ -14710,7 +14710,7 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 		}
 		bHandTouchedFrame[Side] = false;
 	}
-	const bool bWant = Aim.Aim > 0.5 && State == ESandboxBodyState::Falling && !bHeldUp && TrunkTouchedS < 0.0 && Balance.bValid &&
+	const bool bWant = Aim.Aim > 0.5 && State == ESandboxBodyState::Falling && !bHeldUp && TrunkTouchedS < 0.0 && Sense.Balance.bValid &&
 		(Aim.ReachBack > 0.5 || FallWay != EFallWay::Back);
 	if (!bWant)
 	{
@@ -14730,7 +14730,7 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 	const FQuat Turned = PelvisBody->GetUnrealWorldTransform().GetRotation() * Pelvis->Target.GetRotation().Inverse();
 	const FVector Up = Turned.RotateVector(FVector::UpVector);
 	constexpr double LeanPerMps = 0.5;
-	FVector2D Way = FVector2D(Up.X, Up.Y) / LeanPerMps + FVector2D(Balance.Velocity.X, Balance.Velocity.Y) * 0.01;
+	FVector2D Way = FVector2D(Up.X, Up.Y) / LeanPerMps + FVector2D(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y) * 0.01;
 	if (!Way.Normalize())
 	{
 		return;
@@ -14803,11 +14803,11 @@ void USandboxBodyController::UpdatePerception(double DeltaTime)
 	const struct { const FSandboxSensedBody* Body; FName Name; double RadiusCm; bool bHead; } Parts[] = {
 		{ Head, Tuning.Rig.Head, Look.HeadRadiusCm, true }, { Trunk, Tuning.Rig.Chest, Look.TrunkRadiusCm, false } };
 	TArray<FSeenTrack> Next;
-	Next.Reserve(Seen.Num());
+	Next.Reserve(Sense.Seen.Num());
 	bool bAnyInView = false;
 	// Decision 203 (perception.guard_graded): the nearest fist the body has noticed, its gap to the face (read only).
 	GradedFistGapCm = -1.0;
-	for (const FSandboxSeen& Thing : Seen)
+	for (const FSandboxSeen& Thing : Sense.Seen)
 	{
 		if (Thing.Kind == ESandboxSeenKind::Viewer)
 		{
@@ -14940,7 +14940,7 @@ double USandboxBodyController::NearestViewerCm() const
 {
 	// Over the floor, to the nearest body: a player who stands 60 cm from a body that lies is 60 cm from it, whatever the head's height.
 	double BestCm = -1.0;
-	for (const FSandboxSeen& Thing : Seen)
+	for (const FSandboxSeen& Thing : Sense.Seen)
 	{
 		if (Thing.Kind != ESandboxSeenKind::Viewer || !Mesh)
 		{
@@ -14995,7 +14995,7 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 	const FSandboxSeen* Current = nullptr;
 	double MoverCm = TNumericLimits<double>::Max();
 	double ThreatS = TNumericLimits<double>::Max();
-	for (const FSandboxSeen& Thing : Seen)
+	for (const FSandboxSeen& Thing : Sense.Seen)
 	{
 		const FSeenTrack* Track = SeenTracks.FindByPredicate([&Thing](const FSeenTrack& Each) { return Each.Name == Thing.Name; });
 		if (!Track || Track->InViewS < Look.NoticeS - KINDA_SMALL_NUMBER)
@@ -15025,7 +15025,7 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 	const FSandboxBodyHold* Held = nullptr;
 	if (bLooks && !Threat)
 	{
-		for (const FSandboxBodyHold& Hold : Holds)
+		for (const FSandboxBodyHold& Hold : Sense.Holds)
 		{
 			// A hold on the head moves with the head: the neck would chase it. The strongest other is looked at.
 			if (GroupOf(Hold.Bone) != ESandboxMuscleGroup::Neck && (!Held || Hold.ForceN > Held->ForceN))
@@ -15163,7 +15163,7 @@ void USandboxBodyController::UpdateGuard()
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
 	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
-	const FSandboxSeen* Thing = Seen.FindByPredicate([this](const FSandboxSeen& Each) { return Each.Name == GuardOn; });
+	const FSandboxSeen* Thing = Sense.Seen.FindByPredicate([this](const FSandboxSeen& Each) { return Each.Name == GuardOn; });
 	if (ElapsedS >= GuardUntilS || !IsUpright() || State == ESandboxBodyState::GetUp || IsPosedFromOutside() || !Head || (!Thing && !bGuardPlaced))
 	{
 		StopGuard();
@@ -15519,7 +15519,7 @@ bool USandboxBodyController::IsArmHeld(int32 Side) const
 {
 	static const FName Chain[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
 		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
-	for (const FSandboxBodyHold& Each : Holds)
+	for (const FSandboxBodyHold& Each : Sense.Holds)
 	{
 		if (Each.Bone == Chain[Side][0] || Each.Bone == Chain[Side][1] || Each.Bone == Chain[Side][2])
 		{
@@ -16683,13 +16683,13 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	}
 	// (Decision 517: a lying body that a hand has hold of gives the try up: the hand that came to take hold is no blow to nurse, and
 	// a hold has the body's answer of its own.)
-	if (!bCan || ElapsedS - HurtTrunkAtS > Life.HurtTrunkWithinS || (bLying && !Holds.IsEmpty()))
+	if (!bCan || ElapsedS - HurtTrunkAtS > Life.HurtTrunkWithinS || (bLying && !Sense.Holds.IsEmpty()))
 	{
 		bHurtTrunkTried = true;
 		return;
 	}
 	if (State != HoldState || ElapsedS - HurtTrunkAtS < Life.HurtTrunkDelayS || FaceHoldSide >= 0 || bBellyHoldOn || HoldHandSide >= 0 ||
-		HurtLegPalmSide >= 0 || Swing.bActive || !Holds.IsEmpty() || ElapsedS < DoubledUntilS)
+		HurtLegPalmSide >= 0 || Swing.bActive || !Sense.Holds.IsEmpty() || ElapsedS < DoubledUntilS)
 	{
 		return;
 	}
@@ -16782,7 +16782,7 @@ void USandboxBodyController::UpdateHoldHand(double DeltaTime)
 	FName Bone = NAME_None;
 	FVector PointCm = FVector::ZeroVector;
 	const FSandboxBodyHold* Strongest = nullptr;
-	for (const FSandboxBodyHold& Hold : Holds)
+	for (const FSandboxBodyHold& Hold : Sense.Holds)
 	{
 		if (GroupOf(Hold.Bone) == ESandboxMuscleGroup::Spine && (!Strongest || Hold.ForceN > Strongest->ForceN))
 		{
@@ -16794,7 +16794,7 @@ void USandboxBodyController::UpdateHoldHand(double DeltaTime)
 		Bone = Strongest->Bone;
 		PointCm = Strongest->PointCm;
 	}
-	else if (!Holds.IsEmpty())
+	else if (!Sense.Holds.IsEmpty())
 	{
 		// Held, and not at the trunk: no place.
 	}
@@ -17221,7 +17221,7 @@ bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FN
 	}
 	const FVector Eye = Head->GetCOMPosition();
 	double BestCm = -1.0;
-	for (const FSandboxSeen& Thing : Seen)
+	for (const FSandboxSeen& Thing : Sense.Seen)
 	{
 		const double DistanceCm = FVector::Dist(Thing.LocationCm, Eye);
 		if (Thing.Kind == ESandboxSeenKind::Viewer && DistanceCm <= MaxViewerCm && (BestCm < 0.0 || DistanceCm < BestCm))
@@ -17238,7 +17238,7 @@ bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FN
 	// The player's head, not the capsule under it, which is a viewer too in a headset and nearer to a head that is low: of the
 	// viewers that stand where the nearest one does, the highest, as NearestViewer has it (the review of 4 December 2026).
 	const FVector Nearest = OutCm;
-	for (const FSandboxSeen& Thing : Seen)
+	for (const FSandboxSeen& Thing : Sense.Seen)
 	{
 		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= Tuning.Behaviour.LookViewerTogetherCm && Thing.LocationCm.Z > OutCm.Z)
 		{
@@ -17275,7 +17275,7 @@ bool USandboxBodyController::NearestViewer(double MaxCm, FVector& OutCm) const
 {
 	// Over the floor, to the nearest of the body's bodies, as NearestViewerCm measures it.
 	double BestCm = -1.0;
-	for (const FSandboxSeen& Thing : Seen)
+	for (const FSandboxSeen& Thing : Sense.Seen)
 	{
 		if (Thing.Kind != ESandboxSeenKind::Viewer || !Mesh)
 		{
@@ -17302,7 +17302,7 @@ bool USandboxBodyController::NearestViewer(double MaxCm, FVector& OutCm) const
 	// and on a near tie its middle, 80 cm below the head, was taken (the fifth window's reading of its claims). Of the viewers that stand
 	// where the nearest one does (within behaviour.look_viewer_together_cm over the floor), the highest.
 	const FVector Nearest = OutCm;
-	for (const FSandboxSeen& Thing : Seen)
+	for (const FSandboxSeen& Thing : Sense.Seen)
 	{
 		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= Tuning.Behaviour.LookViewerTogetherCm && Thing.LocationCm.Z > OutCm.Z)
 		{
@@ -17798,11 +17798,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		bSensing = false;
 	};
-	MeasureBalance(Balance);
-	if (Balance.IsSupported())
+	MeasureBalance(Sense.Balance);
+	if (Sense.Balance.IsSupported())
 	{
-		LastSupportHeightCm = Balance.SupportHeightCm;
-		LastSupportPolygon = Balance.SupportPolygon;
+		LastSupportHeightCm = Sense.Balance.SupportHeightCm;
+		LastSupportPolygon = Sense.Balance.SupportPolygon;
 	}
 	FollowSupport(DeltaTime);
 	UpdateStaggerHold(false);
@@ -17915,9 +17915,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// Audit 10 (life.idle_look): a calm body looks about while nothing else asks for its gaze.
 	// Audit 10 (life.press_look): what presses the body without holding it (asked here, ahead of the look about: the two never
 	// step the gaze in one tick, whatever the values).
-	const bool bPressed = Tuning.Life.PressLook > 0.5 && Holds.IsEmpty() && SustainedContactN.Size() >= Tuning.Life.PressLookFromN;
+	const bool bPressed = Tuning.Life.PressLook > 0.5 && Sense.Holds.IsEmpty() && SustainedContactN.Size() >= Tuning.Life.PressLookFromN;
 	bool bIdleLooking = false;
-	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLookUntilS >= 0.0 && Holds.IsEmpty() && !bPressed)
+	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLookUntilS >= 0.0 && Sense.Holds.IsEmpty() && !bPressed)
 	{
 		StepGazeToward(DeltaTime, IdleLookPointCm());
 		bIdleLooking = true;
@@ -17930,7 +17930,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		PressLookCm = FramePointCm;
 	}
-	if (((Tuning.Life.HoldLook > 0.5 && !Holds.IsEmpty()) || bPressed) && State == ESandboxBodyState::Standing && !IsPosedFromOutside())
+	if (((Tuning.Life.HoldLook > 0.5 && !Sense.Holds.IsEmpty()) || bPressed) && State == ESandboxBodyState::Standing && !IsPosedFromOutside())
 	{
 		if (HoldLookSinceS < 0.0)
 		{
@@ -17949,10 +17949,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			bHoldLookAtHand = bAtHand;
 			// The hand that pulls hardest, or the place that is pressed.
 			FVector AtCm = PressLookCm;
-			if (!Holds.IsEmpty())
+			if (!Sense.Holds.IsEmpty())
 			{
-				const FSandboxBodyHold* Strongest = &Holds[0];
-				for (const FSandboxBodyHold& Hold : Holds)
+				const FSandboxBodyHold* Strongest = &Sense.Holds[0];
+				for (const FSandboxBodyHold& Hold : Sense.Holds)
 				{
 					Strongest = Hold.ForceN > Strongest->ForceN ? &Hold : Strongest;
 				}
@@ -17979,7 +17979,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// Decision 448 (life.prone_turn): a body that has lain on its front a while turns its face to a side, at a pace of its own.
 	bool bProneTurning = false;
 	if (Tuning.Life.ProneTurn > 0.5 && !bIdleLooking && !bLookingAtBlow && !bWatching && !bGazeSteered && State == ESandboxBodyState::Lying &&
-		ElapsedS - StateEnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !bProtectPose && Holds.IsEmpty())
+		ElapsedS - StateEnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !bProtectPose && Sense.Holds.IsEmpty())
 	{
 		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down), and,
 		// once turned, kept to about 27 degrees further so that a body on the edge does not turn and return by turns (the review).
@@ -18099,7 +18099,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// that a free hand can reach; the place that struck is often the one the head now lies on). Needs knockdown_face and palm_hold
 	// too. Read only until then; nothing at all with fall_hurt at 0.
 	// (Which arm carries the body, for the holds on the floor: read only, and only while one of them may ask.)
-	if ((Tuning.Behaviour.KnockdownFace > 0.5 || Tuning.Behaviour.CoverPalms > 0.5) && SupportStepS > 0.0)
+	if ((Tuning.Behaviour.KnockdownFace > 0.5 || Tuning.Behaviour.CoverPalms > 0.5) && Sense.SupportStepS > 0.0)
 	{
 		static const FName ArmParts[2][2] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")) }, { FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")) } };
 		for (int32 Side = 0; Side < 2; ++Side)
@@ -18107,8 +18107,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			for (const FName& Each : ArmParts[Side])
 			{
 				const FSandboxSensedBody* Part = SenseBody(Each);
-				if (Part && SupportImpulseNs.IsValidIndex(Part->InstanceBodyIndex) &&
-					SupportImpulseNs[Part->InstanceBodyIndex].Size() / SupportStepS >= Tuning.Behaviour.PalmCarryN)
+				if (Part && Sense.SupportImpulseNs.IsValidIndex(Part->InstanceBodyIndex) &&
+					Sense.SupportImpulseNs[Part->InstanceBodyIndex].Size() / Sense.SupportStepS >= Tuning.Behaviour.PalmCarryN)
 				{
 					ArmCarriedS[Side] = ElapsedS;
 				}
@@ -18120,10 +18120,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		const FSandboxSensedBody* HeadBody = SenseBody(Tuning.Rig.Head);
 		if (HeadBody && HeadBody->IsValidBodyInstance())
 		{
-			const bool bOnWorld = SupportImpulseNs.IsValidIndex(HeadBody->InstanceBodyIndex) && !SupportImpulseNs[HeadBody->InstanceBodyIndex].IsZero();
+			const bool bOnWorld = Sense.SupportImpulseNs.IsValidIndex(HeadBody->InstanceBodyIndex) && !Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].IsZero();
 			// How fast the head came at what it met: its velocity of the tick before, against the way the world pushes on it (the
 			// whole speed counted a body that slid along a wall at 6 m/s as a head struck at 6).
-			const double IntoMps = bOnWorld ? -FVector::DotProduct(HeadVelocityWasCmS, SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal()) * 0.01 : 0.0;
+			const double IntoMps = bOnWorld ? -FVector::DotProduct(HeadVelocityWasCmS, Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal()) * 0.01 : 0.0;
 			// (Not while a hold already waits: each bounce would be counted as a fall and would move the time its wait is told from.)
 			if (IsUpright())
 			{
@@ -18135,7 +18135,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 				bKnockFacePending = true;
 				KnockFaceS = ElapsedS;
 				bKnockByFall = true;
-				KnockPushLocal = HeadBody->GetUnrealWorldTransform().InverseTransformVectorNoScale(SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal());
+				KnockPushLocal = HeadBody->GetUnrealWorldTransform().InverseTransformVectorNoScale(Sense.SupportImpulseNs[HeadBody->InstanceBodyIndex].GetSafeNormal());
 				++BehaviourView.FallHurts;
 				BehaviourView.FallHurtMaxMps = FMath::Max(BehaviourView.FallHurtMaxMps, IntoMps);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: its head met the world at %.2f m/s at %.3f s: it will hold it once it lies"), IntoMps, ElapsedS);
@@ -18161,17 +18161,17 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// R2, step 10 (getup.fit_free_z): which bodies touched the world in the last step, kept for the carry before the impulses are cleared.
 	if (Tuning.GetUp.FitFreeZ > 0.5)
 	{
-		TouchedWorld.SetNum(SupportImpulseNs.Num());
-		for (int32 Index = 0; Index < SupportImpulseNs.Num(); ++Index)
+		TouchedWorld.SetNum(Sense.SupportImpulseNs.Num());
+		for (int32 Index = 0; Index < Sense.SupportImpulseNs.Num(); ++Index)
 		{
-			TouchedWorld[Index] = !SupportImpulseNs[Index].IsZero();
+			TouchedWorld[Index] = !Sense.SupportImpulseNs[Index].IsZero();
 		}
 	}
-	for (FVector& Impulse : SupportImpulseNs)
+	for (FVector& Impulse : Sense.SupportImpulseNs)
 	{
 		Impulse = FVector::ZeroVector;
 	}
-	SupportStepS = DeltaTime;
+	Sense.SupportStepS = DeltaTime;
 
 	{
 		SANDBOX_TIMED_SCOPE(ControlTargetCaches, BodyControls);
@@ -18233,7 +18233,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// The plank after a get-up, measured (read only): the same rule as while getting up, for 3 s after it ended standing.
 	if (State != ESandboxBodyState::GetUp && GetUpView.DurationS >= 0.0 && ElapsedS - (GetUpView.StartedS + GetUpView.DurationS) <= 3.0 &&
-		IsPlank(Balance, WeightN))
+		IsPlank(Sense.Balance, WeightN))
 	{
 		GetUpView.PlankAfterS += DeltaTime;
 	}
@@ -18385,7 +18385,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 
 double USandboxBodyController::DecisionMarginCm() const
 {
-	if (!Balance.bValid)
+	if (!Sense.Balance.bValid)
 	{
 		return 0.0;
 	}
@@ -18408,7 +18408,7 @@ double USandboxBodyController::DecisionMarginCm() const
 	// Under a held push the centre of pressure has to be F h / (m g) further along the force than the capture
 	// point alone says: that is the point that must stay inside the support.
 	const FVector2D Shift = WeightN > 0.0 ? SustainedMomentNCm / WeightN : FVector2D::ZeroVector;
-	const FVector2D Point = Balance.CapturePoint + Shift;
+	const FVector2D Point = Sense.Balance.CapturePoint + Shift;
 	// While a foot swings, the support is the one the step will give: the stance sole and the swinging sole at
 	// its target.
 	if (Swing.bActive)
@@ -18583,13 +18583,13 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 	bool bSupportMoved = false;
 	for (FAssist& Assist : Assists)
 	{
-		if (Assist.Slot != EAssistSlot::Feet || !Balance.bValid)
+		if (Assist.Slot != EAssistSlot::Feet || !Sense.Balance.bValid)
 		{
 			continue;
 		}
 		// In the air is untouched by the floor: a foot that carries less than the standing threshold but still
 		// rests on the floor is not in the air, and takes weight again the moment the body sways onto it.
-		const bool bStanding = Assist.Side >= 0 && Balance.FootForceN[Assist.Side] > 0.0;
+		const bool bStanding = Assist.Side >= 0 && Sense.Balance.FootForceN[Assist.Side] > 0.0;
 		if (!bStanding)
 		{
 			Assist.AirS += DeltaTime;
@@ -18694,7 +18694,7 @@ void USandboxBodyController::MeasureBalance(FSandboxBalanceView& OutView) const
 	SANDBOX_SCOPE(MeasureBalance);
 	OutView = FSandboxBalanceView();
 	// Before the first step under the controller no contact has been reported: nothing is known yet.
-	if (!bStarted || !Mesh || SupportStepS <= 0.0)
+	if (!bStarted || !Mesh || Sense.SupportStepS <= 0.0)
 	{
 		return;
 	}
@@ -18709,15 +18709,15 @@ void USandboxBodyController::MeasureBalance(FSandboxBalanceView& OutView) const
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const FSandboxSensedBody* Foot = SenseBody(Feet[Side]);
-		if (Foot && SupportImpulseNs.IsValidIndex(Foot->InstanceBodyIndex))
+		if (Foot && Sense.SupportImpulseNs.IsValidIndex(Foot->InstanceBodyIndex))
 		{
-			double PushNs = SupportImpulseNs[Foot->InstanceBodyIndex].Z;
+			double PushNs = Sense.SupportImpulseNs[Foot->InstanceBodyIndex].Z;
 			if (!ToeBoneName[Side].IsNone())
 			{
 				const FSandboxSensedBody* Toes = SenseBody(ToeBoneName[Side]);
-				PushNs += Toes && SupportImpulseNs.IsValidIndex(Toes->InstanceBodyIndex) ? SupportImpulseNs[Toes->InstanceBodyIndex].Z : 0.0;
+				PushNs += Toes && Sense.SupportImpulseNs.IsValidIndex(Toes->InstanceBodyIndex) ? Sense.SupportImpulseNs[Toes->InstanceBodyIndex].Z : 0.0;
 			}
-			OutView.FootForceN[Side] = PushNs / SupportStepS;
+			OutView.FootForceN[Side] = PushNs / Sense.SupportStepS;
 			if (OutView.FootForceN[Side] >= Tuning.Balance.FootContactMinN)
 			{
 				OutView.StandingFeet.Add(Feet[Side]);
