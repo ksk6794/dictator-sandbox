@@ -3824,10 +3824,10 @@ bool USandboxBodyController::IsSideBlocked(bool bLeft) const
 	const FVector Centre = PelvisCm + Along * HalfAlongCm + Left * (bLeft ? OutCm : -OutCm) + FVector(0.0, 0.0, UpCm);
 	const FQuat Turn = FRotationMatrix::MakeFromXY(Along, Left).ToQuat();
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(SandboxTurnSide), false, GetOwner());
-	FCollisionObjectQueryParams Objects;
-	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
-	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
-	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+	// Decision 527: every object type, the player's own body among them (in a headset an upright capsule of a type of its own that blocks
+	// the body; with the static world, things and bodies alone a body on its back turned over toward a player standing 55 to 65 cm beside
+	// it, fell back against his legs and lay).
+	const FCollisionObjectQueryParams Objects(FCollisionObjectQueryParams::AllObjects);
 	return World->OverlapAnyTestByObjectType(Centre, Turn, Objects, FCollisionShape::MakeBox(FVector(HalfAlongCm, HalfAcrossCm, HalfUpCm)), Query);
 }
 

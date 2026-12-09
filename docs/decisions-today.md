@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 526; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 527; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -214,7 +214,7 @@ before it.
 **The roll and the turn onto the front**
 
 - A body counts as on its side when its hips' line is 60 degrees or more from level; a body nearly on its front gets up by its clip with no roll before it. By: `getup.roll_side_deg` 60. Decisions: 183, 177.
-- A body no hand holds that lies on its back or on its side turns over a side onto its front by its own muscles, with no pull from the world, in stages of written poses, and rises by the clip from the front. By: `getup.turn_front` 1, `poses.turn_gather`, `poses.turn_push`, `poses.turn_over`, `poses.turn_settle`. Decisions: 390b, 388, 385, 384, 50.
+- A body no hand holds that lies on its back or on its side turns over a side onto its front by its own muscles, with no pull from the world, in stages of written poses, and rises by the clip from the front. By: `getup.turn_front` 1, `poses.turn_gather`, `poses.turn_push`, `poses.turn_over`, `poses.turn_settle`. Decisions: 390b, 388, 385, 384, 50. A body nearly flat on its back turns over the clear side when something lies beside the side it would turn over, the player's own body among them (`getup.turn_away` 1; decisions 524, 527).
 - Going over, the hand of the side that comes over is laid on the floor as a support, palm down, 24 cm in front of the lying shoulder; the turn ends with no settled stage and the body rises from the hand, held there for the clip's first 0.8 s. By: `getup.turn_palm` 1, `getup.turn_palm_out_cm` 24, `getup.turn_palm_from_deg` 80, `getup.turn_palm_hold_s` 0.8. Decisions: 388, 387.
 - The far hand of a side-lying body swings past the face, and a laid hand whose place is lost is let go at once. By: `poses.turn_over` (the far upper arm -50, the forearm 15 degrees); `Source/SandboxBody/Private/SandboxBodyController.cpp`. Decisions: 390b, 389.
 - Where no hand is laid the turn settles with the hands off the head: the upper arms raised 20 and turned out 60, the elbows at 70 degrees. By: `poses.turn_settle`. Decisions: 386.
@@ -1020,7 +1020,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 527 rows (526 numbers; two rows carry the number 390): 319 in force, 150 revised, 14 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 528 rows (527 numbers; two rows carry the number 390): 320 in force, 150 revised, 14 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1551,6 +1551,7 @@ Of the register's 527 rows (526 numbers; two rows carry the number 390): 319 in 
 | 524 | 12-09 | get-up | in force | A body nearly flat on its back turns over the clear side when something lies beside the side it would turn over (getup.turn_away 1) |
 | 525 | 12-09 | reactions | in force | A thing thrown that strikes an upright body lightly (1.5 N*s, coming at 2 m/s or more) is looked at as a blow is (behaviour.look_thing_ns 1.5) |
 | 526 | 12-09 | reactions | in force | A thrown thing on the trunk felt apart from a fist, on at 20: a body getting up is not laid flat by a thrown bat, a lying one lays a hand on its chest (with 517) |
+| 527 | 12-09 | get-up | in force | The clear side a body on its back turns over is clear of the player's own body as well (getup.turn_away looks at every object type) |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

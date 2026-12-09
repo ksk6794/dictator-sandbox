@@ -19854,6 +19854,20 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A body on its back turns away from the player standing beside it (decision 527)
+
+In the headset the player's body is an upright capsule of an object type of its own, `PlayerBody`, which the hands and the feet pass
+through and which blocks everything else, the body among it. Decision 524's look beside a lying body asked for the static world, things
+and bodies only. `getup_laid_beside_crate`'s body with the player's capsule standing in six places instead of the crate (an effector
+`body` held still, `Saved\Sweeps\n9_playerbeside`): at 55 and 65 cm beside its left, and at 60 cm beside its left a little toward the
+head, the body turned over its left into his legs, fell back against them and lay; at 75 cm, beside its knees and on its right it got
+up. The look now takes every object type (`FCollisionObjectQueryParams::AllObjects`, which the engine makes of the object channels, trace
+channels left out; the pawn itself has no collision): in all six it gets up at the first attempt, by 8.0 to 8.3 s where it turns away and
+9.9 s beside the knees (`n9_playerbeside2`; film `Saved\Films\t527\compare.jpg`, the capsule the black pillar, `getup.turn_away` 0 above
+as the old look did). No scenario of the suite moved; the stand on three seeds 150 of 150, 143 at the first attempt, as before
+(`Saved\Matrix\getup_seeds\n9_527`); the stand's viewer of `-Near` is a point told, not a body, and is not seen by the look. New scenario
+`getup_laid_beside_player`; baseline `rev527`.
+
 ### Probes after decision 526, without a change (9 December 2026, from 03:05)
 
 A box thrown hard at the back of the head (10.8 m/s, felt 20 N*s by decision 501) makes the body flinch, lay its right palm on the back of
