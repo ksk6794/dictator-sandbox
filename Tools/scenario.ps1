@@ -163,8 +163,9 @@ if ($metrics.xr -and $metrics.xr.stereo) {
     if ($null -ne $metrics.xr.hidden_area_mesh) { $mask = if ($metrics.xr.hidden_area_mesh) { 'given by the runtime' } else { 'none: the corners of each eye are shaded' } }
     Write-Output ("  headset: {0} {1}, render target {2} x {3}, the lenses' hidden area: {4}" -f $metrics.xr.system, $metrics.xr.version, $metrics.xr.render_target_width, $metrics.xr.render_target_height, $mask)
     # What the runtime answered for the lenses' mask and what the layer between it and the engine did (Source/SandboxXR, decision 538)
-    $runLog = Join-Path (Split-Path $metricsFile) 'run.log'
-    if (Test-Path $runLog) { foreach ($said in @(Select-String -Path $runLog -Pattern 'LogSandboxXR: (?:Display: )?(.*)$')) { Write-Output "  $($said.Matches[0].Groups[1].Value)" } }
+    # (the layer speaks as the engine starts, before the run's own log begins: the process's log has it)
+    $xrLogs = @('process.log', 'run.log' | ForEach-Object { Join-Path (Split-Path $metricsFile) $_ } | Where-Object { Test-Path $_ })
+    if ($xrLogs.Count -gt 0) { foreach ($said in @(Select-String -Path $xrLogs -Pattern 'LogSandboxXR: (?:Display: )?(.*)$')) { Write-Output "  $($said.Matches[0].Groups[1].Value)" } }
 }
 if ($metrics.performance -and $metrics.renderer) {
     $r = $metrics.renderer

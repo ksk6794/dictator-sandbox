@@ -5,10 +5,14 @@ Planned on 5 December 2026 after the audit of the GPU's frame (the owner: "вм�
 source are in [`docs/testing.md`, "The headset's frame taken apart"](testing.md#the-headsets-frame-taken-apart-5-december-2026-1635-to-1805);
 this page is the plan alone. **On since decision 390 (5 December, the owner: "Сегодня все оптимизации которые очевидны"),
 for the headset's runs only and before his look in the headset: step 1 and one shadow for the whole character
-(`Config\HeadsetCVars.txt`). Not yet measured in the headset.**
+(`Config\HeadsetCVars.txt`). Measured in the headset on 9 December 2026: 4.7 ms of the GPU a frame for 8.3 without it, 90 frames
+a second held; the lenses' mask (decision 538) given to the engine and saving 0 to 0.3 ms ([`docs/testing.md`](testing.md#the-headsets-frame-in-the-headset-9-december-2026)).**
 
 ## Where things stand
 
+- **9 December 2026, in the headset, `vr_room_perf`: 4.71 to 4.75 ms of GPU time a frame with decision 390's values and the
+  lenses' mask, 4.75 to 5.01 without the mask, 8.31 with the values before 390; the frame's interval 11.12 ms, 90 a second. The GPU
+  holds 42% of the 11.1 ms a frame has.** What follows is how it stood before.
 - In the headset (PlayStation VR2 through SteamVR, the target 2 x 3169 x 3230 at 85%): 12.25 ms of GPU time a frame on
   4 December 2026, against the 11.1 ms of 90 frames a second and the 9 ms of the budget. SteamVR runs the session at
   half rate, 45 frames a second.
@@ -90,7 +94,7 @@ pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) a
 | | What | Saves | Costs the picture | Needs |
 | --- | --- | --- | --- | --- |
 | D1, **built** (`Tools\frame-budget.ps1`, decision 393) | **A budget that is checked.** The stand into `Tools\` as a tool with a verdict: the frame far, at the face and in the session's scene, and the memory, against limits, run after every change to the character, the room or the renderer | nothing by itself: it keeps what is won. The hair's 4.6 ms came in unseen between M1 and December | none | no headset |
-| D2, **built, on, not yet seen in the headset** (decision 538; its measurement `Tools\lens-mask.ps1`) | **The lenses' hidden area.** SteamVR gave the plugin no mask. The plugin asks for the visible area first and the hidden one only if the visible one came, and gives both up when either is missing; `Source/SandboxXR` sits between it and the runtime: the runtime's hidden area with the whole view as the visible one where the runtime has none, a word to the engine when a mask comes later, and the log of what the runtime answered with the hidden share (printed by `Tools\scenario.ps1 -VR`); every headset's own mask, from its runtime. A runtime with no mask at all is left as it is (`sandbox.XR.VisibilityMask` 0: the runtime's answers as they are) | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
+| D2, **built, on, seen in the headset on 9 December: the mask taken, 22.5% of each eye, 0 to 0.3 ms saved** (decision 538; its measurement `Tools\lens-mask.ps1`) | **The lenses' hidden area.** SteamVR gave the plugin no mask. The plugin asks for the visible area first and the hidden one only if the visible one came, and gives both up when either is missing; `Source/SandboxXR` sits between it and the runtime: the runtime's hidden area with the whole view as the visible one where the runtime has none, a word to the engine when a mask comes later, and the log of what the runtime answered with the hidden share (printed by `Tools\scenario.ps1 -VR`); every headset's own mask, from its runtime. A runtime with no mask at all is left as it is (`sandbox.XR.VisibilityMask` 0: the runtime's answers as they are) | every pass loses the corners: by other headsets 10 to 20% of the pixels, to be measured before it is built | none: what is cut is never seen | the headset, to measure the share |
 | D3, **built, off** (`sandbox.DynamicResolution`, decision 393) | **Dynamic resolution.** The engine lowers the internal size only on frames that would miss 9 ms (the face filling the view) and renders at full size otherwise | holds 90 by itself; its floor is 75% of the size (`sandbox.DynamicResolution.MinPercent`); at a fixed 77% a frame of 7.85 ms is 5.65 | softer for the moments it is low; none otherwise | the headset. The engine's own refuses in stereo, so it is a state of our own; on the stand it holds a budget of 6.5 ms at 75 to 80% of the size |
 | D4 | **A fixed smaller internal size**, if D3 cannot be had: 85% | 18% (7.85 to 6.34); memory about 0.6 GB | edges 7% softer on the stand's stills; the target is still 1.35 times the panel's own 2000 x 2040 | the owner's look |
 | D5 | **The hair's voxels off** (the old step 2) | 0.2 to 0.6 ms | the hair against light | the owner's look |

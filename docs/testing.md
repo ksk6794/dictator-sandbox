@@ -20383,3 +20383,33 @@ hard backward fall 3.2); in by 20 with the trunk straight, 0.23 to 0.49 m/s, eve
 (both palms on the face after a knockdown, decision 137: 4.66 and 5.72 cm for 3 and 1.5, no contact; the body lies straighter), and
 `palm_kick_lying_belly`, `palm_kick_lying_thigh` (the palm on the place 0.23 and 0.28 s for 0.7 and 0.8). Pairs `Saved\Films\p537_chin5`,
 `p537_punch5` and `p537_palmface`. Waits for the owner's look.
+
+## The headset's frame in the headset (9 December 2026)
+
+The owner in the headset, SteamVR 2.19.6 up: «Давай проверим в VR что нужно». The first steps of
+[`docs/headset-performance.md`, "For the session in the headset"](headset-performance.md#the-deeper-plan), one run each
+(`Saved\Scenarios\vr_room_perf`), the engine's render target 7456 x 3800 (both eyes at 3728 x 3800, 85% of it rendered).
+
+**The lenses' mask** (`Tools\lens-mask.ps1`, SteamVR's own interface): 22.5% of each eye in 36 triangles. Asked through OpenXR by the
+layer of decision 538: the visible area 0 triangles and the hidden one 36 for each eye, 22.5% of the view, the same share. So the
+engine had given the mask up for want of a visible area alone; with the layer it reads "the lenses' hidden area: given by the
+runtime".
+
+| Run | GPU, ms (mean / p99) | Frame interval, ms (mean / p99) |
+| --- | --- | --- |
+| decision 390's values and the mask | 4.73 / 5.28 | 11.95 / 21.57 |
+| the same, again | 4.71 / 5.20 | 11.12 / 16.85 |
+| without the mask (`sandbox.XR.VisibilityMask=0`) | 4.75 / 6.30 | 11.51 / 29.81 |
+| the same, again | 5.01 / 5.37 | 11.12 / 14.50 |
+| the values before decision 390, with the mask | 8.31 / 15.43 | 12.69 / 22.69 |
+
+What the runs say. Decision 390's values take the headset's frame from 8.3 to 4.7 ms of the GPU (the 12.25 ms of 4 December had the
+values of the 8.3 row and no mask; what makes the rest of that difference is not measured: SteamVR was 2.18.4 then, and the character
+has been built again since). The mask saves 0 to 0.3 ms,
+about what two runs of one setting differ by. Read in the renderer (`DepthRendering.cpp`, `RenderPrePassHMD`): the hidden area is
+drawn into the depth pass alone; the lighting, the occlusion, the skin's scattering, TAA and the post-processing are passes over the
+whole view whatever it hides (the visible area bounds a few post-processing passes, and the layer gives the whole view for it), and
+the corners of this view are wall and floor, cheap in the base pass. At 4.7 ms the GPU takes 42% of the 11.1 ms a frame has; the
+later runs keep 90 frames a second (11.12 ms); the first runs of a session have longer intervals at their p99 while the GPU stays
+under 6.3 ms, so what drops a frame there is not the GPU. Dynamic resolution (D3) and the hair's voxels (D5) are not needed for the
+frame.
