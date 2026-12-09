@@ -5,6 +5,7 @@
 #include "SandboxEffectorComponent.h"
 #include "SandboxParamStore.h"
 #include "SandboxTargetRecording.h"
+#include "SandboxTiming.h"
 
 ASandboxEffectorRig::ASandboxEffectorRig()
 {
@@ -86,6 +87,7 @@ USandboxEffectorComponent* ASandboxEffectorRig::FindEffector(FName Id) const
 
 void ASandboxEffectorRig::UpdateTargets(float DeltaTime)
 {
+	SANDBOX_TIMED_SCOPE(HandsUpdate, Hands);
 	// One integer compared per frame: nothing else happens here while the tuning stays as it is.
 	if (Params && Params->GetRevision() != ParamsRevision)
 	{

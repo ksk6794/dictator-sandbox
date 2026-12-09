@@ -52,6 +52,7 @@
 #include "PhysicsEngine/BodySetup.h"
 #include "SandboxScriptedTargetSource.h"
 #include "SandboxTargetRecording.h"
+#include "SandboxTiming.h"
 #include "ScenarioStage.h"
 #include "UnrealClient.h"
 
@@ -388,6 +389,10 @@ void UScenarioRunnerSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	}
 
 	StartPhysicsTimer(InWorld);
+	// AQ-1: the game thread's slots count from here (the process ran other worlds before this one).
+	FSandboxTiming::Reset();
+	GameSlotMs.SetNum(FSandboxTiming::NumSlots);
+	GameSlotCalls.Init(0, FSandboxTiming::NumSlots);
 	WallStartS = FPlatformTime::Seconds();
 	Phase = EPhase::Running;
 	UE_LOG(LogSandbox, Display, TEXT("Scenario '%s': %d frames at %.6f s, output %s"), *Spec.Name, TotalFrames, FixedDt, *OutDir);
@@ -696,6 +701,7 @@ bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 
 void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 {
+	SANDBOX_SCOPE(RunnerTick);
 	Super::Tick(DeltaTime);
 
 	if (Phase == EPhase::Finishing)
@@ -772,6 +778,26 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 
 	// Tickables run after the physics step of this frame, so the state seen here is after FrameIndex + 1 steps.
 	const double SimTimeS = (FrameIndex + 1) * FixedDt;
+
+	// AQ-1: the game thread's time of each slot since the last frame (this frame's body, its contacts and its face; the hands and
+	// the measurements of the frame before, which this tick gives next). The same first frames as the physics step's are left out.
+	if (GameSlotMs.Num() == FSandboxTiming::NumSlots)
+	{
+		const bool bTimed = FrameIndex >= JointSettleFrames;
+		for (int32 Slot = 0; Slot < FSandboxTiming::NumSlots; ++Slot)
+		{
+			const FSandboxTiming::FTaken Taken = FSandboxTiming::Take(static_cast<ESandboxTimed>(Slot));
+			if (bTimed)
+			{
+				GameSlotMs[Slot].Add(static_cast<float>(FPlatformTime::ToMilliseconds64(Taken.Cycles)));
+				GameSlotCalls[Slot] += Taken.Calls;
+			}
+		}
+		if (bTimed)
+		{
+			GameFrameT.Add(SimTimeS);
+		}
+	}
 	SampleFrame(DeltaTime);
 	ContinuePushes();
 	ApplyDueEvents(SimTimeS);
@@ -902,12 +928,16 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 	++FrameIndex;
 	if (FrameIndex >= TotalFrames)
 	{
+		// (The scope is here, not in Finish: one more object in that function, about 2 500 lines, puts it over the compiler's size
+		// for optimizing it, C4883; AQ-5 splits it.)
+		SANDBOX_SCOPE(RunnerFinish);
 		Finish();
 	}
 }
 
 void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 {
+	SANDBOX_TIMED_SCOPE(RunnerSample, RunnerSample);
 	if (FMath::Abs(static_cast<double>(DeltaTime) - FixedDt) > DtToleranceS)
 	{
 		++DtViolations;
@@ -2802,6 +2832,36 @@ bool UScenarioRunnerSubsystem::EditTuningFiles(const FScenarioEvent& Event, FStr
 		}
 	}
 	return true;
+}
+
+void UScenarioRunnerSubsystem::WriteGameTimes(FJsonObject& Root) const
+{
+	if (GameFrameT.Num() == 0 || GameSlotMs.Num() != FSandboxTiming::NumSlots)
+	{
+		return;
+	}
+	// AQ-1: wall-clock time of the game thread's parts a frame, headless or rendered; a part no scope of the run reached is left
+	// out (absent, not 0). Measurement only: nothing in a run reads it.
+	const TSharedRef<FJsonObject> Game = MakeShared<FJsonObject>();
+	Game->SetNumberField(TEXT("frames"), GameFrameT.Num());
+	for (int32 Slot = 0; Slot < FSandboxTiming::NumSlots; ++Slot)
+	{
+		const TArray<float>& Samples = GameSlotMs[Slot];
+		if (GameSlotCalls[Slot] == 0 || Samples.Num() != GameFrameT.Num())
+		{
+			continue;
+		}
+		int32 Largest = 0;
+		for (int32 Index = 1; Index < Samples.Num(); ++Index)
+		{
+			Largest = Samples[Index] > Samples[Largest] ? Index : Largest;
+		}
+		const TSharedRef<FJsonObject> Part = Summarise(Samples);
+		Part->SetNumberField(TEXT("max_t"), GameFrameT[Largest]);
+		Part->SetNumberField(TEXT("calls"), static_cast<double>(GameSlotCalls[Slot]));
+		Game->SetObjectField(FSandboxTiming::Name(static_cast<ESandboxTimed>(Slot)), Part);
+	}
+	Root.SetObjectField(TEXT("game_ms"), Game);
 }
 
 void UScenarioRunnerSubsystem::Finish()
@@ -5024,6 +5084,8 @@ void UScenarioRunnerSubsystem::Finish()
 		Physics->SetNumberField(TEXT("solver_steps_per_frame"), static_cast<double>(SolverStepsTotal) / PhysicsStepMs.Num());
 		Root->SetObjectField(TEXT("physics_step_ms"), Physics);
 	}
+
+	WriteGameTimes(*Root);
 
 	const TSharedRef<FJsonObject> Hashes = MakeShared<FJsonObject>();
 	Hashes->SetStringField(TEXT("bodies"), FString::Printf(TEXT("%08x"), BodyHash));

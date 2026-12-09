@@ -13,6 +13,7 @@
 #include "RigLogic.h"
 #include "SandboxBodyController.h"
 #include "SandboxCore.h"
+#include "SandboxTiming.h"
 #include "SharedRigRuntimeContext.h"
 #include "UObject/UObjectIterator.h"
 
@@ -450,6 +451,7 @@ void USandboxFaceRigComponent::ControlsAt(double TimeS, TArray<float>& OutValues
 
 void USandboxFaceRigComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
+	SANDBOX_TIMED_SCOPE(FaceTick, Face);
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (StartS < 0.0)
@@ -497,10 +499,13 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 		Raw[Index] = Values[Index];
 	}
 	FRigLogic& Logic = *Rig->RigLogic;
-	Logic.CalculateMLControls(Instance);
-	Logic.CalculateRBFControls(Instance);
-	Logic.CalculatePSDControls(Instance);
-	Logic.CalculateJoints(Instance);
+	{
+		SANDBOX_SCOPE(FaceRigLogic);
+		Logic.CalculateMLControls(Instance);
+		Logic.CalculateRBFControls(Instance);
+		Logic.CalculatePSDControls(Instance);
+		Logic.CalculateJoints(Instance);
+	}
 	const TArrayView<const float> Delta = Instance->GetJointOutputs();
 	const TArrayView<const float> Neutral = Logic.GetNeutralJointValues();
 

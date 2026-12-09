@@ -190,6 +190,8 @@ private:
 	bool CopyTuningFiles(FString& OutError);
 	bool EditTuningFiles(const FScenarioEvent& Event, FString& OutError);
 	void Finish();
+	/** AQ-1: the game thread's parts a frame, "game_ms" of the metrics. */
+	void WriteGameTimes(FJsonObject& Root) const;
 	void FailAndExit(const FString& Message);
 	/** Ends the run: the process exits, or in a batch (UScenarioBatchSubsystem) the next job begins. */
 	void RequestExit(uint8 Code);
@@ -685,6 +687,11 @@ private:
 	std::atomic<int32> FrameSolveSteps{ 0 };
 	TArray<float> PhysicsStepMs;
 	int64 SolverStepsTotal = 0;
+	// AQ-1: the game thread's time of each slot of FSandboxTiming a frame (ms), the scopes counted, and each timed frame's time
+	// (the state after that many steps), from the same frame on as the physics step's. Measurement only.
+	TArray<TArray<float>> GameSlotMs;
+	TArray<uint64> GameSlotCalls;
+	TArray<double> GameFrameT;
 	uint32 BodyHash = 0;
 	uint32 BoneHash = 0;
 	TArray<TSharedPtr<FJsonValue>> Checkpoints;

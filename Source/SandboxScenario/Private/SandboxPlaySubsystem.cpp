@@ -27,6 +27,7 @@
 #include "SandboxStandInHeadset.h"
 #include "SandboxTargetRecording.h"
 #include "SandboxTrackedTargetSource.h"
+#include "SandboxTiming.h"
 #include "ScenarioStage.h"
 #include "UnrealClient.h"
 
@@ -1293,6 +1294,7 @@ void USandboxPlaySubsystem::HoldFrameRate(bool bWait)
 
 void USandboxPlaySubsystem::Tick(float DeltaTime)
 {
+	SANDBOX_SCOPE(PlayTick);
 	Super::Tick(DeltaTime);
 
 	if (ExitCountdown >= 0)

@@ -13,6 +13,7 @@
 #include "SandboxBodyTuning.h"
 #include "SandboxCore.h"
 #include "SandboxMotionStats.h"
+#include "SandboxTiming.h"
 #include "SandboxPosePrior.h"
 
 namespace
@@ -838,6 +839,7 @@ void FNaturalMeasures::SamplePrior(const FNaturalFrame& Frame, ESandboxBodyState
 
 void FNaturalMeasures::AddPressure(const USkeletalMeshComponent* Mesh, double SubstepS)
 {
+	SANDBOX_TIMED_SCOPE(NaturalPressure, NaturalPressure);
 	const UWorld* World = Mesh ? Mesh->GetWorld() : nullptr;
 	FPhysScene* Scene = World ? World->GetPhysicsScene() : nullptr;
 	Chaos::FPhysicsSolver* Solver = Scene ? Scene->GetSolver() : nullptr;

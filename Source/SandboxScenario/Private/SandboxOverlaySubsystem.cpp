@@ -24,6 +24,7 @@
 #include "SandboxPawn.h"
 #include "SandboxPoseRig.h"
 #include "SandboxRagdollActor.h"
+#include "SandboxTiming.h"
 #include "ScenarioStage.h"
 
 namespace
@@ -451,6 +452,7 @@ void USandboxOverlaySubsystem::CornerLabel(const FString& Text, const FLinearCol
 
 void USandboxOverlaySubsystem::Tick(float DeltaTime)
 {
+	SANDBOX_SCOPE(OverlayTick);
 	Super::Tick(DeltaTime);
 	if (Layers == 0)
 	{

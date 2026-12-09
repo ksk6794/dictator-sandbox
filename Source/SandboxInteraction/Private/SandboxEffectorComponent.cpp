@@ -20,6 +20,7 @@
 #endif
 #include "SandboxCore.h"
 #include "SandboxShapes.h"
+#include "SandboxTiming.h"
 
 namespace
 {
@@ -722,6 +723,7 @@ namespace
 
 bool USandboxEffectorComponent::GripBySearch(double HalfCm, FVector& OutPoint, FVector& OutAxis, double (&OutShares)[5][3]) const
 {
+	SANDBOX_SCOPE(HandGripBySearch);
 	if (!bHandRigBuilt || SkinLocal.Num() == 0)
 	{
 		return false;
@@ -988,6 +990,7 @@ void USandboxEffectorComponent::AttachHandMesh()
 
 void USandboxEffectorComponent::UpdateHandMesh(float DeltaTime)
 {
+	SANDBOX_TIMED_SCOPE(HandWrap, HandWrap);
 	if (!HandMesh || !HandRig.IsBuilt())
 	{
 		return;
@@ -1633,6 +1636,7 @@ void USandboxEffectorComponent::SwitchBody(bool bToPalm)
 
 void USandboxEffectorComponent::Update(float DeltaTime)
 {
+	SANDBOX_SCOPE(HandUpdate);
 	FBodyInstance* Body = bStarted ? ActiveBody() : nullptr;
 	if (!Body || !Body->IsValidBodyInstance())
 	{
@@ -1877,6 +1881,7 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 
 void USandboxEffectorComponent::UpdateGrab(float DeltaTime, bool bGripClosed)
 {
+	SANDBOX_SCOPE(HandUpdateGrab);
 	GrabForceN = 0.0;
 	if (Grab.IsAttached())
 	{
