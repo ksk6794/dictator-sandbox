@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 530; a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 531; a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1020,7 +1020,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 531 rows (530 numbers; two rows carry the number 390): 321 in force, 150 revised, 16 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 532 rows (531 numbers; two rows carry the number 390): 321 in force, 150 revised, 17 turned back, 44 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1552,6 +1552,7 @@ Of the register's 531 rows (530 numbers; two rows carry the number 390): 321 in 
 | 525 | 12-09 | reactions | in force | A thing thrown that strikes an upright body lightly (1.5 N*s, coming at 2 m/s or more) is looked at as a blow is (behaviour.look_thing_ns 1.5) |
 | 526 | 12-09 | reactions | in force | A thrown thing on the trunk felt apart from a fist, on at 20: a body getting up is not laid flat by a thrown bat, a lying one lays a hand on its chest (with 517) |
 | 527 | 12-09 | get-up | in force | The clear side a body on its back turns over is clear of the player's own body as well (getup.turn_away looks at every object type) |
+| 531 | 12-09 | reactions | turned back | A hand brought to the head a hand presses down: a wide swing before the face and a fall in one press of four; not taken |
 | 530 | 12-09 | reactions | in force | A blow more down than across on a leg or a foot (a thing let fall on it) is looked at where it struck (behaviour.look_down_struck 1) |
 | 529 | 12-09 | falls | turned back | Both palms on a wall or the player a staggering body goes into: too late at 3 to 8 m/s, a harder head at the wall; not taken |
 | 528 | 12-09 | falls | turned back | The fall's sweep seeing the player's body as a wall: no run moved (the fall is sensed too late); the arms of a staggering body against a wall or a person put to the owner |

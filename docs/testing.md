@@ -19854,6 +19854,17 @@ hand that has hold of the body now ends the try, and then none moved. The four s
 reads as before (23 within, 11 outside), C25 386 N*m. Films, close, the switch at 0 above: `Saved\Films\t517_chest`, `t517_belly`,
 `t517_crate` (`compare.jpg`, `pair.mp4`); `Saved\Films\t517_close.jpg` the frames at 2.6 s (8.8 s for the crate) side by side.
 
+### A hand pressing down on the head or the shoulders (decision 531)
+
+An open hand of the player put on the top of the head, or both on the shoulders, and moved down 30 or 60 cm in 1 or 2 s, held 2 s and lifted
+(`Saved\Sweeps\n9_press`; up to about 300 N a hand). On the head the knees bend to 85 to 92 degrees, the head comes down 26 cm and the body
+steps out from under the hand and stands in all four (`Saved\Films\pd_head`); on the shoulders a palm comes to the pressed collarbone at once
+(`life.hold_hand`, whose places are the trunk's), the knees bend 22 to 73 degrees, and it steps and stands in all four (`pd_sh`). A trial switch
+(life.hold_hand_head, now taken out) made the head such a place too: in all four presses on the head a palm came up 0.6 s after the press began,
+but by a wide swing in front of the face before it reached the head and the hand on it, and in the press of 30 cm over 2 s the body with its arm
+up lost its balance and fell, where it had stood without it (`Saved\Films\t531_h30`, `t531_h60`, the side camera, row 0 before, row 1 with it;
+`n9_531`); the presses on the shoulders kept their hashes. Taken out, the build back to `rev530`'s hashes (the smoke tier).
+
 ### A thing let fall on a foot is looked at (decision 530)
 
 A box of 5 or 10 kg, 20 cm a side, carried by the player's hand over the left or the right foot and let fall from 30 or 70 cm (the box of
