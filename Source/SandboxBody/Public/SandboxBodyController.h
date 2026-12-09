@@ -5,6 +5,7 @@
 #include "PhysicsEngine/ConstraintInstance.h"
 #include "SandboxBodyTuning.h"
 #include "SandboxBodySense.h"
+#include "SandboxBodyStates.h"
 #include "SandboxBoneFacts.h"
 #include "SandboxCarry.h"
 #include "SandboxChance.h"
@@ -231,15 +232,15 @@ public:
 	/** How many times an edited file or an override changed the values of the state the body was in. */
 	int32 GetTuningChangeCount() const { return TuningChangeCount; }
 
-	ESandboxBodyState GetState() const { return State; }
+	ESandboxBodyState GetState() const { return States.Now; }
 	/** Standing, flinching or staggering: on its feet, with its balance in the controller's hands. */
-	bool IsUpright() const { return IsUprightState(State); }
+	bool IsUpright() const { return IsUprightState(States.Now); }
 	static bool IsUprightState(ESandboxBodyState InState)
 	{
 		return InState == ESandboxBodyState::Standing || InState == ESandboxBodyState::Flinch || InState == ESandboxBodyState::Stagger;
 	}
 	/** Every state the body has been in, the first entry being Standing at time 0. */
-	const TArray<FSandboxStateChange>& GetStateLog() const { return StateLog; }
+	const TArray<FSandboxStateChange>& GetStateLog() const { return States.GetLog(); }
 
 	/**
 	 * Told of every hit and every change of state as it happens, in the body's own tick. A hit is told in
@@ -763,6 +764,17 @@ private:
 	/** Every state's tuning read into what ReadStateTuning keeps, at Start (AQ-3). */
 	void WarmStateTunings();
 	void EnterState(ESandboxBodyState NewState, const FString& Reason);
+	// EnterState's parts (AQ-10): what the state that ends leaves, then the steps that hear the transition, in their order.
+	void LeaveState(ESandboxBodyState NewState, const FString& Reason);
+	void EnteredStir(const FSandboxStateTransition& Transition);
+	void EnteredCommand(const FSandboxStateTransition& Transition);
+	void EnteredCounts(const FSandboxStateTransition& Transition);
+	void EnteredTell(const FSandboxStateTransition& Transition, const FString& Reason);
+	void EnteredFalling(const FSandboxStateTransition& Transition);
+	void EnteredTuning(const FSandboxStateTransition& Transition);
+	void EnteredFallingFeet(const FSandboxStateTransition& Transition);
+	void EnteredMarks(const FSandboxStateTransition& Transition);
+	void EnteredAssist(const FSandboxStateTransition& Transition);
 	void UpdateState(float DeltaTime);
 	/** Strength of a muscle group right now, as a fraction of its tuning: below 1 while a hit's weakening runs (a flinch, the stagger after it, a lying flinch, a hit while getting up) and while the get-up's muscles come up. */
 	double MuscleScale(ESandboxMuscleGroup Group) const;
@@ -1325,7 +1337,7 @@ private:
 	bool bCarryAimed = false;
 	/** When the last hit judged for carry_yield_ns was felt: each hit is judged once. */
 	double CarryYieldSeenS = -1.0;
-	bool IsLed() const { return State == ESandboxBodyState::GetUp && !bCarryBroken; }
+	bool IsLed() const { return States.Now == ESandboxBodyState::GetUp && !bCarryBroken; }
 	FSandboxCarrySettings CarrySettings() const;
 	/** Aims the carry at the clip (while getting up, led) and steps its share. After UpdateGetUp, before the controls are updated. */
 	void UpdateCarry(double DeltaTime);
@@ -1401,11 +1413,10 @@ private:
 
 	FSandboxBodyTuning Tuning;
 
-	ESandboxBodyState State = ESandboxBodyState::Standing;
-	TArray<FSandboxStateChange> StateLog;
+	/** The state now, when it was entered and the log of every change (AQ-10). */
+	FSandboxBodyStateMachine States;
 	/** Simulated time since Start: the sum of the tick intervals, never the clock. */
 	double ElapsedS = 0.0;
-	double StateEnteredS = 0.0;
 	/** Flinch: the muscle group that was hit. */
 	ESandboxMuscleGroup FlinchGroup = ESandboxMuscleGroup::Spine;
 	/** Hits (impulse beyond the pressure) received since HitStartedS, added up: a blow delivered over several frames is one hit. */
@@ -2297,7 +2308,7 @@ private:
 	{
 		const double Share = Slot != EAssistSlot::Feet && IsPushByPlace() ? 1.0 - Tuning.Weight.InternalShare : 1.0;
 		// R4's staircase (assist.stagger_hold_after_hit_s): the stagger's hold on the pelvis only after a hit.
-		return Slot == EAssistSlot::Pelvis && State == ESandboxBodyState::Stagger ? Share * StaggerHoldShare : Share;
+		return Slot == EAssistSlot::Pelvis && States.Now == ESandboxBodyState::Stagger ? Share * StaggerHoldShare : Share;
 	}
 	/** How much of the stagger's hold on the pelvis is given (assist.stagger_hold_after_hit_s; 1 with it off), and its update. */
 	double StaggerHoldShare = 1.0;

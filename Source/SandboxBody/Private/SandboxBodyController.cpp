@@ -599,9 +599,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	AddTickPrerequisiteComponent(Mesh);
 	Params = &InParams;
 	ParamsRevision = InParams.GetRevision();
-	State = ESandboxBodyState::Standing;
-	StateLog.Reset();
-	StateLog.Add(FSandboxStateChange{ 0.0, State, TEXT("started") });
+	States.Start(0.0);
 	bStarted = true;
 	WarmClips();
 	WarmStateTunings();
@@ -649,12 +647,12 @@ void USandboxBodyController::ApplyPose()
 	// 3: the second way only for a body that lies or gets up, where the palms' placements turned over; a falling body's catch keeps the
 	// nearer end, which the brace at a wall stands on (fall_wall_side_braces fell with the second way).
 	const int32 TwistHoldWay = FMath::RoundToInt32(Tuning.Balance.ArmTwistHold);
-	Animation->SetArmTwistHold(TwistHoldWay < 3 ? TwistHoldWay : (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp ? 2 : 0));
+	Animation->SetArmTwistHold(TwistHoldWay < 3 ? TwistHoldWay : (States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp ? 2 : 0));
 	// Upright the body holds its stance. Going down, and lying, it holds the pose of its fall, unless the fall does
 	// not happen because something holds the body up (UpdateHeld): then it hangs, in its stance's pose again and
 	// with the falling body's soft muscles.
 	// Getting up, the clip's pose lies over this one (SetLayer): under it the body keeps the pose it lay in.
-	const bool bDown = (State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp) && !bHeldUp;
+	const bool bDown = (States.Now == ESandboxBodyState::Falling || States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp) && !bHeldUp;
 	FSandboxPose Mirror;
 	// Decision 449 (life.prone_legs): the fall's pose with its legs let down; here, so that it outlives the branch that points Pose at it.
 	FSandboxPose Lowered;
@@ -671,7 +669,7 @@ void USandboxBodyController::ApplyPose()
 		case EFallWay::Right: Mirror = FSandboxPoseTuning::Mirrored(Tuning.Poses.FallSide); Pose = &Mirror; break;
 		}
 		// R3, item d (fall.curl): a fall with no time to catch is curled up while it falls; lying, it takes the fall's pose again.
-		if (State == ESandboxBodyState::Falling && FallRun.bCurl && FallRun.bActive && Tuning.FallAim.Curl > 0.5)
+		if (States.Now == ESandboxBodyState::Falling && FallRun.bCurl && FallRun.bActive && Tuning.FallAim.Curl > 0.5)
 		{
 			Pose = &Tuning.Poses.FallCurl;
 		}
@@ -715,7 +713,7 @@ void USandboxBodyController::ApplyPose()
 			Pose = &Lowered;
 		}
 		// Audit 10 (life.lie_rest): a body that has lain a while has settled, by the way it lies; a get-up rises from that pose.
-		if (bLieRestPose && (State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
+		if (bLieRestPose && (States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp))
 		{
 			if (bLieRestMirror)
 			{
@@ -755,7 +753,7 @@ void USandboxBodyController::ApplyPose()
 	}
 	// R2, step 9 (getup.roll): a body that rolls before its clip holds the roll's pose, written for its left side down, mirrored for
 	// the right; it comes in as a pose does, not as a fall's.
-	const bool bRoll = State == ESandboxBodyState::GetUp && GetUpRun.bRolling && !bHeldUp;
+	const bool bRoll = States.Now == ESandboxBodyState::GetUp && GetUpRun.bRolling && !bHeldUp;
 	if (bRoll)
 	{
 		const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
@@ -862,7 +860,7 @@ void USandboxBodyController::SenseFall()
 	// R3, step 1 (docs/recon/r3_step1_plan.md): read only, the bodies and one sweep of the scene; nothing acts on it yet. A body held
 	// up off the floor is not falling to it.
 	// (L5, fall.ready: sensed from the sign on as well, for the run that begins there.)
-	if ((State != ESandboxBodyState::Falling && !IsFallReady()) || bHeldUp)
+	if ((States.Now != ESandboxBodyState::Falling && !IsFallReady()) || bHeldUp)
 	{
 		Sense.FallSense = FSandboxFallSense();
 		return;
@@ -1007,7 +1005,7 @@ void USandboxBodyController::UpdateFallBlend(double DeltaTime)
 	}
 	// Not for a body the run put down at the controller's first tick (body.laid_deg), as R3's run is not: laid over a laid body, the
 	// reaching poses changed how getup_roll_right_front rolled.
-	const bool bFalling = State == ESandboxBodyState::Falling && StateEnteredS > 0.0 && !bHeldUp && Fall.Blend > 0.5 && !bFallBlendFailed;
+	const bool bFalling = States.Now == ESandboxBodyState::Falling && States.EnteredS > 0.0 && !bHeldUp && Fall.Blend > 0.5 && !bFallBlendFailed;
 	if (!bFalling)
 	{
 		if (!bFallBlending)
@@ -1118,16 +1116,16 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// another lying pose under the palms, the covers and the get-up: 18 scenarios of the suite failed). Not a body the run laid down
 	// or spawned in the air (as below), nor one that hangs or is posed from outside.
 	{
-		const bool bDown = State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying;
+		const bool bDown = States.Now == ESandboxBodyState::Falling || States.Now == ESandboxBodyState::Lying;
 		if (!bDown)
 		{
 			bFallStep = false;
 			bFallStepTried = false;
 		}
-		else if (State == ESandboxBodyState::Falling && !bFallStepTried)
+		else if (States.Now == ESandboxBodyState::Falling && !bFallStepTried)
 		{
 			bFallStepTried = true;
-			if (Tuning.Life.FallStep > 0.5 && StateEnteredS > 0.0 && bFallFromFeet && !bHeldUp && !IsPosedFromOutside() && !bProtectPose)
+			if (Tuning.Life.FallStep > 0.5 && States.EnteredS > 0.0 && bFallFromFeet && !bHeldUp && !IsPosedFromOutside() && !bProtectPose)
 			{
 				bFallStep = true;
 				// The leg that was in the air as the fall began, if a step was under way (0 the left); else by the run's chance.
@@ -1135,7 +1133,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 				++BehaviourView.FallSteps;
 			}
 		}
-		if (bFallStep && (State != ESandboxBodyState::Falling || bProtectPose || bHeldUp || IsPosedFromOutside()))
+		if (bFallStep && (States.Now != ESandboxBodyState::Falling || bProtectPose || bHeldUp || IsPosedFromOutside()))
 		{
 			bFallStep = false;
 		}
@@ -1147,7 +1145,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// fall's: a forearm that brushes a wall or a tabletop as the body steps neither counts as a hand on the floor nor holds the aim.
 	// (By the state alone, the run's own flag not asked: in the tick a run begins at the sign it is the ready phase already, and in the
 	// tick the state leaves Falling the run's touches are its own; the independent reading of the seventh window.)
-	const bool bReadyPhase = State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+	const bool bReadyPhase = States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		if (FallRun.bTouchFrame[Side] && FallRun.bActive && FallRun.TouchS[Side] < 0.0 && !bReadyPhase)
@@ -1224,7 +1222,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	// not fall from anything it stood on, and nothing of R3 is done for it (with R3 on, the laid bodies of getup_roll_* reached out).
 	// L5, item 1 (fall.ready): or the sign of a fall has come and the body still staggers: the run begins there, the legs still trying,
 	// and goes on into the fall; a body that stands after all lets it go as any run is let go.
-	const bool bFalling = bAny && (State == ESandboxBodyState::Falling || IsFallReady()) && StateEnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && Sense.Balance.bValid;
+	const bool bFalling = bAny && (States.Now == ESandboxBodyState::Falling || IsFallReady()) && States.EnteredS > 0.0 && !bHeldUp && !IsPosedFromOutside() && Sense.Balance.bValid;
 	if (!bFalling)
 	{
 		if (FallRun.bActive)
@@ -1273,7 +1271,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		++FallRun.Count;
 		// A run begun at the sign (fall.ready) sets the fall's measures back here: EnterState(Falling) leaves them to a run that goes on
 		// into the fall (the independent reading of the seventh window: a fall after a stood sign carried the last one's arms caught).
-		if (State != ESandboxBodyState::Falling)
+		if (States.Now != ESandboxBodyState::Falling)
 		{
 			FallRun.HitsWhileCatching = 0;
 			FallRun.bHeldWhileCatching = false;
@@ -1319,9 +1317,9 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 		// plain_blow_ns or more, keeps today's arms, neck and
 		// head and no turn (the owner: the falls backward "stay as they are"; L5's plan leaves the knockdown too); decided once, as the
 		// turn's side is. (Not for a fall from a crouch, whose own run it is.)
-		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS == StateEnteredS) ||
+		FallRun.bPlainFall = Fall.PlainFalls > 0.5 && !bCrouchFall && (FallRun.Weights[1] >= Fall.PlainBackShare || (KnockdownFallS >= 0.0 && KnockdownFallS == States.EnteredS) ||
 			(Fall.PlainBlowNs > 0.0 && FallRun.Weights[0] >= Fall.PlainForwardShare && FelledNowNs >= Fall.PlainBlowNs));
-		FallRun.bPlainDecidedFalling = State == ESandboxBodyState::Falling;
+		FallRun.bPlainDecidedFalling = States.Now == ESandboxBodyState::Falling;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's run: the last hit %.1f N*s, %s"), FelledNowNs, FallRun.bPlainFall ? TEXT("a fall left as it is") : TEXT("L5's"));
 		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
 		// struck part's sum within the second before the fall).
@@ -1385,7 +1383,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	}
 	// (fall.ready: a run begun at the sign decides the plain fall again in its first tick of the fall, by the way the fall then has,
 	// once; a fall that is plain by then lets the catch go and the turn ease out, one that no longer is takes L5's; the fourth reading.)
-	if (FallRun.bActive && !FallRun.bPlainDecidedFalling && State == ESandboxBodyState::Falling && Fall.PlainFalls > 0.5 && !FallRun.bCrouch)
+	if (FallRun.bActive && !FallRun.bPlainDecidedFalling && States.Now == ESandboxBodyState::Falling && Fall.PlainFalls > 0.5 && !FallRun.bCrouch)
 	{
 		FallRun.bPlainDecidedFalling = true;
 		const bool bWasPlain = FallRun.bPlainFall;
@@ -1423,7 +1421,7 @@ void USandboxBodyController::UpdateFallRun(double DeltaTime)
 	};
 	Ease(FallRun.HeadShare, (Fall.Head > 0.5 && !FallRun.bPlainFall) || FallRun.bCrouch, Tuning.Poses.FallBlendS);
 	// (The sit is the legs': not while they still step, in a run begun at the sign.)
-	Ease(FallRun.SitShare, (Fall.Sit > 0.5 || FallRun.bCrouch) && !FallRun.bCurl && FallRun.Weights[1] >= Fall.SitFrom && State == ESandboxBodyState::Falling, Fall.SitBlendS);
+	Ease(FallRun.SitShare, (Fall.Sit > 0.5 || FallRun.bCrouch) && !FallRun.bCurl && FallRun.Weights[1] >= Fall.SitFrom && States.Now == ESandboxBodyState::Falling, Fall.SitBlendS);
 	Ease(FallRun.TurnShare, Fall.Turn > 0.5 && FallRun.TurnSide != 0 && !FallRun.bPlainFall, Fall.TurnBlendS);
 	Ease(FallRun.CrouchShare, FallRun.bCrouch, Fall.CrouchBlendS);
 
@@ -1758,7 +1756,7 @@ void USandboxBodyController::EndFallRun()
 	FallRun.bActive = false;
 	FallRun.bCrouch = false;
 	// A run that ends while the body still falls (held up, posed from outside, the switches turned off) lets its curl go: the fall's pose.
-	if (FallRun.bCurl && State == ESandboxBodyState::Falling)
+	if (FallRun.bCurl && States.Now == ESandboxBodyState::Falling)
 	{
 		ApplyPose();
 	}
@@ -1891,7 +1889,7 @@ void USandboxBodyController::UpdateHeld(double DeltaTime)
 	// (getup.held_up_carry: a body getting up that the carry holds and nothing else touches is held by its own get-up, not by the
 	// world: it is not taken for one held up (which gave up an attempt nearly stood, the body lifted clear of the floor by the carry).)
 	// (Not one a hand holds, which is held up as before, nor one its clip lowers, which R10's step 5 lets down; the fifth reading.)
-	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && State == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0 && Sense.Holds.Num() == 0 &&
+	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && States.Now == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0 && Sense.Holds.Num() == 0 &&
 		!GetUpRun.bLowering;
 	const bool bTouched = bWorldTouched || bCarried;
 	bWorldTouched = false;
@@ -1967,7 +1965,7 @@ void USandboxBodyController::UpdatePoseTurns()
 	// the muscles are back to full strength. It fades by its own clock, not with the state: a hit that knocks
 	// the body over ends the flinch at once, and an offset dropped in one step had the muscles snap the body
 	// back (13.8 J put into a falling body). Once the body lies, nothing is left of it.
-	if (FlinchStartedS >= 0.0 && ElapsedS >= FlinchStartedS && State != ESandboxBodyState::Lying)
+	if (FlinchStartedS >= 0.0 && ElapsedS >= FlinchStartedS && States.Now != ESandboxBodyState::Lying)
 	{
 		const FSandboxReactionTuning& Reactions = Tuning.Reactions;
 		const double Strength = FMath::Clamp(FlinchImpulseNs.Size() / Reactions.FlinchPoseFullNs, 0.0, 1.0);
@@ -2050,10 +2048,10 @@ void USandboxBodyController::UpdatePoseTurns()
 		BreathLastS = ElapsedS;
 		// Once the body has lain still for breath_after_s: not in the moment it comes to rest (its rest is read then) nor in the first
 		// seconds a get-up looks at how it lies.
-		const bool bBreathes = State == ESandboxBodyState::Lying && Life.Breath > 0.0 && ElapsedS - StateEnteredS >= Life.BreathAfterS;
+		const bool bBreathes = States.Now == ESandboxBodyState::Lying && Life.Breath > 0.0 && ElapsedS - States.EnteredS >= Life.BreathAfterS;
 		BreathWeight = Life.BreathInS > 0.0 ? FMath::Clamp(BreathWeight + (bBreathes ? StepS : -StepS) / Life.BreathInS, 0.0, 1.0) : (bBreathes ? 1.0 : 0.0);
 		BehaviourView.BreathWeightNow = BreathWeight;
-		const double SinceS = bBreathes ? FMath::Max(ElapsedS - StateEnteredS, 0.0) : 0.0;
+		const double SinceS = bBreathes ? FMath::Max(ElapsedS - States.EnteredS, 0.0) : 0.0;
 		const double Settled = Life.BreathSettleS > 0.0 ? FMath::Exp(-SinceS / Life.BreathSettleS) : 0.0;
 		const double RatePerMin = Life.BreathRestPerMin + (Life.BreathEffortPerMin - Life.BreathRestPerMin) * Settled;
 		BreathPhase = FMath::Fmod(BreathPhase + UE_DOUBLE_TWO_PI * RatePerMin / 60.0 * StepS, UE_DOUBLE_TWO_PI);
@@ -2390,30 +2388,30 @@ void USandboxBodyController::UpdateFingers(double DeltaTime)
 			Goal[0] = 0.5;
 			Goal[3] = 0.5;
 		}
-		else if (State == ESandboxBodyState::Falling && !bHeldUp)
+		else if (States.Now == ESandboxBodyState::Falling && !bHeldUp)
 		{
 			Goal[0] = 0.0;
 			Goal[2] = 1.0;
 		}
-		else if (bCarries && State != ESandboxBodyState::Lying)
+		else if (bCarries && States.Now != ESandboxBodyState::Lying)
 		{
 			Goal[0] = 0.0;
 			Goal[3] = 1.0;
 		}
-		else if (State == ESandboxBodyState::Stagger && Tuning.Life.StaggerHands > 0.0)
+		else if (States.Now == ESandboxBodyState::Stagger && Tuning.Life.StaggerHands > 0.0)
 		{
 			// Audit 10 (life.stagger_hands): a body that catches its balance has its hands open and its fingers apart, as one that
 			// goes down has; the half fist is the flinch's.
 			Goal[0] = 1.0 - Tuning.Life.StaggerHands;
 			Goal[2] = Tuning.Life.StaggerHands;
 		}
-		else if (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger)
+		else if (States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger)
 		{
 			Goal[0] = 0.5;
 			Goal[1] = 0.5;
 		}
 		// Decision 203: a hand the graded guard holds before the face, loosely half closed (nothing at all while it does not).
-		if (GradedFace[Side] > 0.0 && !PalmRun[Side].bOn && State != ESandboxBodyState::Falling && !bCarries)
+		if (GradedFace[Side] > 0.0 && !PalmRun[Side].bOn && States.Now != ESandboxBodyState::Falling && !bCarries)
 		{
 			const double Closed = FMath::Clamp(Tuning.Perception.GuardGradedFistShare * GradedFace[Side], 0.0, 1.0);
 			Goal[0] = 1.0 - Closed;
@@ -2448,7 +2446,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 		PullWalk = FPullWalk();
 		bOwnLead = false;
 	}
-	if (State == ESandboxBodyState::GetUp)
+	if (States.Now == ESandboxBodyState::GetUp)
 	{
 		GiveUpGetUp(ESandboxGiveUp::PosedFromOutside, TEXT("a pose was asked for from outside"));
 	}
@@ -3000,9 +2998,9 @@ void USandboxBodyController::UpdateStumble()
 	}
 	const FVector Way = PendingStumble.Way;
 	PendingStumble = FPendingStumble();
-	if (Tuning.Balance.ClipStumble <= 0.5 || IsClipLed() || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp)
+	if (Tuning.Balance.ClipStumble <= 0.5 || IsClipLed() || States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp)
 	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the stumble is not led: the body is %s"), FSandboxBodyTuning::StateName(State));
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the stumble is not led: the body is %s"), FSandboxBodyTuning::StateName(States.Now));
 		return;
 	}
 	// The body's lower foot is the one the stumble has down as its lead begins.
@@ -3325,7 +3323,7 @@ void USandboxBodyController::UpdateIdle(double DeltaTime)
 		IdleClockS += DeltaTime * (1.0 + Poses.IdleRateWander * 0.5 * (A + B));
 	}
 	const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
-	IdleShare = FMath::Clamp(IdleShare + (State == ESandboxBodyState::Standing ? Step : -Step), 0.0, 1.0);
+	IdleShare = FMath::Clamp(IdleShare + (States.Now == ESandboxBodyState::Standing ? Step : -Step), 0.0, 1.0);
 	const double Weight = FMath::SmoothStep(0.0, 1.0, IdleShare) * Tuning.Poses.IdleSwayWeight;
 	if (Weight <= 0.0)
 	{
@@ -3424,7 +3422,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 		// to standing, it drove the body over the middle of its feet at 0.6 m/s and out the other side.
 		if (Limits.AnkleIntegralS > 0.0)
 		{
-			if (State == ESandboxBodyState::Standing)
+			if (States.Now == ESandboxBodyState::Standing)
 			{
 				// The slow part keeps the pelvis over the place it stands on, which is where the assist's anchor
 				// holds it: whatever steady offset the posture settles into under its weight is taken up by the
@@ -3530,7 +3528,7 @@ void USandboxBodyController::UpdateStrategies(double DeltaTime)
 	// turn the pelvis back toward upright (the direction that pointed up when standing, as the fall's tilt reads it).
 	FVector UprightGoal = FVector::ZeroVector;
 	if ((Limits.UprightShare > 0.0 || Limits.UprightDampingS > 0.0) && bUpright && Feet > 0
-		&& (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger))
+		&& (States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger))
 	{
 		const FAssist* Pelvis = FindPelvisAssist();
 		const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
@@ -3665,7 +3663,7 @@ void USandboxBodyController::UpdateArmPull(double DeltaTime)
 			}
 		}
 		// On its feet, and the arm nobody else's: not a palm's, not the guard's, not a hand offered.
-		const bool bCan = Life.ArmPull > 0.5 && bHeld && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && !PalmRun[Side].bOn &&
+		const bool bCan = Life.ArmPull > 0.5 && bHeld && IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside() && !PalmRun[Side].bOn &&
 			!PalmRun[Side].bLetting && GuardSide != Side && !(Offer.bActive && Offer.Side == Side);
 		double Goal = 0.0;
 		if (!bCan)
@@ -3689,12 +3687,12 @@ void USandboxBodyController::UpdateArmPull(double DeltaTime)
 			// A pull begins only on a body that stands (one that catches its balance has its arms for that) and against a hand that
 			// holds, not one that pulls (arm_pull_max_n): begun whenever due, three more of the pull table's 93 pulls ended in a
 			// fall and grab_pull_standing passed 2 runs of 5 for 5. A pull under way ends as the body leaves its stand.
-			if (ArmPullUntilS[Side] >= 0.0 && State != ESandboxBodyState::Standing)
+			if (ArmPullUntilS[Side] >= 0.0 && States.Now != ESandboxBodyState::Standing)
 			{
 				ArmPullUntilS[Side] = -1.0;
 				ArmPullNextS[Side] = ElapsedS + About(Life.ArmPullRestS, Shortest, Longest);
 			}
-			if (ArmPullUntilS[Side] < 0.0 && ElapsedS >= ArmPullNextS[Side] && State == ESandboxBodyState::Standing && HeldN <= Life.ArmPullMaxN)
+			if (ArmPullUntilS[Side] < 0.0 && ElapsedS >= ArmPullNextS[Side] && States.Now == ESandboxBodyState::Standing && HeldN <= Life.ArmPullMaxN)
 			{
 				ArmPullUntilS[Side] = ElapsedS + About(Life.ArmPullS, Shortest, Longest);
 				++BehaviourView.ArmPulls;
@@ -3809,7 +3807,7 @@ void USandboxBodyController::ReleaseIslandRefresh()
 bool USandboxBodyController::ReadStateTuning(FSandboxBodyTuning& OutTuning, FString& OutError) const
 {
 	SANDBOX_SCOPE(ReadStateTuning);
-	return ReadTuningOf(State, OutTuning, OutError);
+	return ReadTuningOf(States.Now, OutTuning, OutError);
 }
 
 bool USandboxBodyController::ReadTuningOf(ESandboxBodyState Of, FSandboxBodyTuning& OutTuning, FString& OutError) const
@@ -3857,11 +3855,11 @@ void USandboxBodyController::WarmStateTunings()
 
 double USandboxBodyController::GetUpEase() const
 {
-	if (State != ESandboxBodyState::GetUp || Tuning.GetUp.EaseS <= 0.0)
+	if (States.Now != ESandboxBodyState::GetUp || Tuning.GetUp.EaseS <= 0.0)
 	{
 		return 1.0;
 	}
-	return FMath::SmoothStep(0.0, 1.0, (ElapsedS - StateEnteredS) / Tuning.GetUp.EaseS);
+	return FMath::SmoothStep(0.0, 1.0, (ElapsedS - States.EnteredS) / Tuning.GetUp.EaseS);
 }
 
 bool USandboxBodyController::IsAtRest() const
@@ -3962,7 +3960,7 @@ void USandboxBodyController::BeginAttemptView()
 	GetUpView.RiseTrunkDeg = -1.0;
 	GetUpView.RiseClipTrunkDeg = -1.0;
 	GetUpView.RiseClipFeetCm = -1.0;
-	GetUpView.LayS = State == ESandboxBodyState::Lying ? ElapsedS - StateEnteredS : 0.0;
+	GetUpView.LayS = States.Now == ESandboxBodyState::Lying ? ElapsedS - States.EnteredS : 0.0;
 }
 
 bool USandboxBodyController::IsSideBlocked(bool bLeft) const
@@ -4234,7 +4232,7 @@ void USandboxBodyController::UpdateRoll(double DeltaTime)
 	double SideDeg = 90.0;
 	bool bOnLeft = false;
 	bool bFacingDown = false;
-	const double TookS = ElapsedS - StateEnteredS;
+	const double TookS = ElapsedS - States.EnteredS;
 	// Hips that give no line (a degenerate pose) are read as still on the side: the roll then ends by roll_s, never not at all.
 	const bool bRead = ReadLyingSide(SideDeg, bOnLeft, bFacingDown);
 	FSandboxGetUpRoll& Roll = GetUpView.Rolls.Last();
@@ -4399,7 +4397,7 @@ double USandboxBodyController::CarryEase() const
 	{
 		return GetUpEase();
 	}
-	if (State != ESandboxBodyState::GetUp || Tuning.GetUp.EaseS <= 0.0)
+	if (States.Now != ESandboxBodyState::GetUp || Tuning.GetUp.EaseS <= 0.0)
 	{
 		return 1.0;
 	}
@@ -4408,7 +4406,7 @@ double USandboxBodyController::CarryEase() const
 
 double USandboxBodyController::AssistStateEase() const
 {
-	if (State != ESandboxBodyState::GetUp)
+	if (States.Now != ESandboxBodyState::GetUp)
 	{
 		return 1.0;
 	}
@@ -4576,7 +4574,7 @@ bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool
 			if (bPush || (Tuning.GetUp.StartOrder > 0.5 && (!bAfterRoll || Tuning.GetUp.StartOrderRoll > 0.5)))
 			{
 				ClipHold.CrossS = bPush ? FMath::Max(Tuning.GetUp.TablePushS, Tuning.GetUp.StartBlendS)
-					: FMath::Max(Tuning.GetUp.StartOrderS - (bAfterRoll && Tuning.GetUp.StartOrderRoll < 1.5 ? ElapsedS - StateEnteredS : 0.0), Tuning.GetUp.StartBlendS);
+					: FMath::Max(Tuning.GetUp.StartOrderS - (bAfterRoll && Tuning.GetUp.StartOrderRoll < 1.5 ? ElapsedS - States.EnteredS : 0.0), Tuning.GetUp.StartBlendS);
 				// What was handed over last belongs to the clip before: a layer let go before this cross hands a pose over must
 				// not go on from it (ReleaseClipPose).
 				ClipHold.Last.Reset();
@@ -4939,7 +4937,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 			TableRun.bLayHeld = false;
 		}
 	}
-	if (TableRun.bPalming && State == ESandboxBodyState::GetUp)
+	if (TableRun.bPalming && States.Now == ESandboxBodyState::GetUp)
 	{
 		if (bHeldUp)
 		{
@@ -4954,7 +4952,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 			const bool bHitOver = IsHitOverInState();
 			GetUpRun.bEased = GetUpEase() >= 1.0 && bHitOver;
 		}
-		if (IsLed() && Limits.CarryYieldNs > 0.0 && FlinchStartedS >= StateEnteredS && FlinchStartedS > CarryYieldSeenS)
+		if (IsLed() && Limits.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
 		{
 			CarryYieldSeenS = FlinchStartedS;
 			TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("while its palms come onto the tabletop"), FlinchBone);
@@ -5042,7 +5040,7 @@ void USandboxBodyController::UpdateTablePalms(double DeltaTime)
 		UpdateTableStep(DeltaTime);
 	}
 	// The palms' time is over: the clip begins (after the roll's way: the attempt goes on), the push from the tabletop.
-	if (TableRun.bPalming && State == ESandboxBodyState::GetUp && ElapsedS - TableRun.StartedS >= Limits.TablePalmS)
+	if (TableRun.bPalming && States.Now == ESandboxBodyState::GetUp && ElapsedS - TableRun.StartedS >= Limits.TablePalmS)
 	{
 		TableRun.bPalming = false;
 		// A palm that has not come to lie on the tabletop by now is let go (it would push with nothing under it).
@@ -5193,7 +5191,7 @@ void USandboxBodyController::UpdateTableStep(double DeltaTime)
 	// Decision 212 (getup.table_step): once the push is this far on, the foot farther behind the pelvis steps forward under the body,
 	// lifted over an arc and set down flat, while the palms still bear the weight. (Without it both legs stayed straight and on their toes
 	// behind the body, parallel, and were pulled under it by the world: "the legs still look wooden".)
-	if (TableRun.StepSide == INDEX_NONE && Limits.TableStep > 0.5 && State == ESandboxBodyState::GetUp && GetUpRun.bTablePush &&
+	if (TableRun.StepSide == INDEX_NONE && Limits.TableStep > 0.5 && States.Now == ESandboxBodyState::GetUp && GetUpRun.bTablePush &&
 		!ClipHold.Path.IsEmpty() && ClipHold.CrossShare >= Limits.TableStepAt && FootBoneIndex[0] != INDEX_NONE && FootBoneIndex[1] != INDEX_NONE)
 	{
 		const FSandboxSensedBody* Hips = SenseBody(Tuning.Rig.Pelvis);
@@ -5757,7 +5755,7 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 		LegHoldsAtCover = LegHoldsNow();
 	}
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on the %s (%s) at %.2f s while %s: it covers it until %.2f s"),
-		HitNs, *Cover.Place, *Bone.ToString(), ElapsedS, FSandboxBodyTuning::StateName(State), ProtectUntilS);
+		HitNs, *Cover.Place, *Bone.ToString(), ElapsedS, FSandboxBodyTuning::StateName(States.Now), ProtectUntilS);
 	// L3, C43 (behaviour.cover_palms): the struck place, for the palms to be laid on over the cover's pose: where the blow met the
 	// struck body if it was this frame's (an impulse given at the body's middle has none: then the trunk's front, or a leg's), kept on
 	// that body. Nothing with the switch at 0.
@@ -5831,11 +5829,11 @@ void USandboxBodyController::StartCover(ECoverPlace Place, double HitNs, FName B
 	}
 	// A get_up in force is interrupted: it protects, then goes on, at most behaviour.command_tries times (an attempt given up for it is
 	// counted in GiveUpGetUp).
-	if (State != ESandboxBodyState::GetUp)
+	if (States.Now != ESandboxBodyState::GetUp)
 	{
 		InterruptCommand(TEXT("hit"));
 	}
-	if (State == ESandboxBodyState::GetUp)
+	if (States.Now == ESandboxBodyState::GetUp)
 	{
 		Cover.bGaveUp = true;
 		// getup.strict_release (a): the hit takes the world's pull before the attempt is given up, as it would while led (decision 20).
@@ -6091,7 +6089,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 	// after a blow, then began to get up 0.5 s after it let the cover go.)
 	if (Command == ESandboxCommand::GiveHand)
 	{
-		const bool bRising = State == ESandboxBodyState::GetUp;
+		const bool bRising = States.Now == ESandboxBodyState::GetUp;
 		// Early enough to be turned back: its roll, or the pelvis still low (a get-up already turned back for fear is lowering anyway).
 		// (Decision 202: and its palms coming onto the tabletop, the body still lying over it.)
 		const bool bTurnBack = bRising && (GetUpRun.bRolling || TableRun.bPalming || GetUpRun.bLowering || PelvisOverFloorCm() < Tuning.Behaviour.OfferTurnBackCm);
@@ -6118,7 +6116,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		Offer = FOfferRun();
 		Offer.bActive = true;
 		Offer.CommandIndex = Index;
-		Offer.bWaitLying = State != ESandboxBodyState::Lying;
+		Offer.bWaitLying = States.Now != ESandboxBodyState::Lying;
 		// A cover running as it is told is waited out (a hit after it, which covers anew until later, ends the offer: UpdateOffer); a leg's
 		// cover still to begin runs at most protect_leg_wait_s and protect_hold_s from now.
 		Offer.WaitCoverUntilS = !bCoveringNow ? -1.0 : FMath::Max(ElapsedS < ProtectUntilS ? ProtectUntilS : -1.0,
@@ -6136,7 +6134,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		return;
 	}
 	// get_up: from the floor only, and not while something keeps it there (decision 41's cases: held by two, pressed, held up).
-	const FString Why = IsUpright() ? TEXT("standing") : State == ESandboxBodyState::Falling ? TEXT("falling") : Sense.Holds.Num() >= 2 ? TEXT("held") :
+	const FString Why = IsUpright() ? TEXT("standing") : States.Now == ESandboxBodyState::Falling ? TEXT("falling") : Sense.Holds.Num() >= 2 ? TEXT("held") :
 		(Tuning.GetUp.HoldForceN > 0.0 && SustainedN.Size() >= Tuning.GetUp.HoldForceN) ? TEXT("pressed") : bHeldUp || !bGetUpAllowed || bGetUpBroken ? TEXT("unable") :
 		FString();
 	if (!Why.IsEmpty())
@@ -6161,11 +6159,11 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 	BehaviourView.Commands[Index].Answer = TEXT("accepted");
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the command get_up is accepted"), ElapsedS);
 	// Already getting up: that is its motion. The disposition set aside: a get-up turned back goes on up.
-	if (State == ESandboxBodyState::GetUp)
+	if (States.Now == ESandboxBodyState::GetUp)
 	{
 		BehaviourView.Commands[Index].FirstMotionS = ElapsedS;
 	}
-	if (State == ESandboxBodyState::GetUp && GetUpRun.bLowering)
+	if (States.Now == ESandboxBodyState::GetUp && GetUpRun.bLowering)
 	{
 		GetUpRun.bLowering = false;
 		// Turned up again as it was turned back: over lower_turn_s, never in one frame (found by the independent reading).
@@ -6247,7 +6245,7 @@ void USandboxBodyController::UpdateStir(double DeltaTime)
 	// going as the body flinches, staggers or leaves its feet (in a stagger the breath's sway of the trunk moved the capture point and
 	// with it the steps: of ten scenarios on an edge six changed their outcome; lying the body breathes by behaviour.breath, and a
 	// get-up's pose is the clip's).
-	const double Goal = State == ESandboxBodyState::Standing && !IsPosedFromOutside() ? StirNow() : 0.0;
+	const double Goal = States.Now == ESandboxBodyState::Standing && !IsPosedFromOutside() ? StirNow() : 0.0;
 	const double Step = Life.StirInS > 0.0 ? DeltaTime / Life.StirInS : 1.0;
 	StirShow += FMath::Clamp(Goal - StirShow, -Step, Step);
 	BehaviourView.StirShowMax = FMath::Max(BehaviourView.StirShowMax, StirShow);
@@ -6267,7 +6265,7 @@ void USandboxBodyController::UpdateLieRest(double DeltaTime)
 {
 	SANDBOX_SCOPE(UpdateLieRest);
 	const FSandboxLifeTuning& Life = Tuning.Life;
-	const bool bLying = State == ESandboxBodyState::Lying;
+	const bool bLying = States.Now == ESandboxBodyState::Lying;
 	// (The independent reading: also no palm on the body or being let go, the knockdown's on the face among them, whose arms the
 	// settle's muscles would weaken; no command to get up; no pose from outside.)
 	const bool bFree = !bProtectPose && ProtectShare <= 0.0 && !bHeldUp && Sense.Holds.IsEmpty() && !Offer.bActive && !PalmRun[0].bOn && !PalmRun[1].bOn &&
@@ -6307,7 +6305,7 @@ void USandboxBodyController::UpdateLieRest(double DeltaTime)
 			PoseBlendOverrideS = -1.0;
 		}
 	}
-	else if (bLieRestPose && !bLying && State != ESandboxBodyState::GetUp)
+	else if (bLieRestPose && !bLying && States.Now != ESandboxBodyState::GetUp)
 	{
 		bLieRestPose = false;
 	}
@@ -6372,7 +6370,7 @@ void USandboxBodyController::UpdateVariation(double DeltaTime)
 	static const ESandboxLimb SwingArms[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
 	const bool bArmsFree = LimbClaims.Holder(SwingArms[0]) == ESandboxLimbUser::None && LimbClaims.Holder(SwingArms[1]) == ESandboxLimbUser::None &&
 		Sense.Holds.IsEmpty() && !FallRun.bActive;
-	const double Swung = Tuning.Life.ArmSwing > 0.0 && Swing.bActive && State == ESandboxBodyState::Stagger && bArmsFree ? Tuning.Life.ArmSwing : 0.0;
+	const double Swung = Tuning.Life.ArmSwing > 0.0 && Swing.bActive && States.Now == ESandboxBodyState::Stagger && bArmsFree ? Tuning.Life.ArmSwing : 0.0;
 	const double SwingFollow = Tuning.Life.ArmSwingInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Tuning.Life.ArmSwingInS) : 1.0;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -6425,7 +6423,7 @@ void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, boo
 
 bool USandboxBodyController::IsCalm() const
 {
-	return State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() &&
+	return States.Now == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() &&
 		(LastHitS < 0.0 || ElapsedS - LastHitS >= Tuning.Life.IdleAfterS);
 }
 
@@ -6514,7 +6512,7 @@ void USandboxBodyController::UpdateIdleLife(double DeltaTime)
 	// brings it back to the middle.
 	const FSandboxSensedBody* HurtFoot = bHurt ? SenseBody(FootBoneName[HurtLegSide]) : nullptr;
 	const FSandboxSensedBody* GoodFoot = bHurt ? SenseBody(FootBoneName[1 - HurtLegSide]) : nullptr;
-	const bool bSpared = bHurt && State == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() && HurtFoot && GoodFoot &&
+	const bool bSpared = bHurt && States.Now == ESandboxBodyState::Standing && !IsPosedFromOutside() && !IsPushedOrHeld() && Sense.Holds.IsEmpty() && HurtFoot && GoodFoot &&
 		HurtFoot->IsValidBodyInstance() && GoodFoot->IsValidBodyInstance();
 	if (bSpared)
 	{
@@ -6585,7 +6583,7 @@ void USandboxBodyController::UpdateHeadLevel(double DeltaTime)
 	}
 	const FSandboxSensedBody* Chest = Mesh ? SenseBody(Tuning.Rig.Chest) : nullptr;
 	// On its feet only: a fall has its own head (fall.head*), and a get-up's neck is the clip's.
-	const bool bOnFeet = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+	const bool bOnFeet = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 	// Made again after the owner's answer (decision 369, fix 2): not while a guard is up (its wrist's place is worked out from the
 	// head's, and the neck's turn threw it 114 degrees in a frame), nor while a wall or a push holds the body (a body pushed
 	// sideways into a wall fell: the head brought upright takes the weight off the wall). Either lets the neck go as slowly as it
@@ -6682,7 +6680,7 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 		StayDownReleasedS = ElapsedS;
 	}
 	bStayDownWanted = bWanted;
-	if (State == ESandboxBodyState::GetUp || IsUpright())
+	if (States.Now == ESandboxBodyState::GetUp || IsUpright())
 	{
 		bAfraidGivenUp = false;
 		bOfferedGivenUp = false;
@@ -6690,13 +6688,13 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 		bGaveUpToCover = false;
 	}
 	MeasureCover();
-	if (bWanted && State == ESandboxBodyState::Lying)
+	if (bWanted && States.Now == ESandboxBodyState::Lying)
 	{
 		BehaviourView.HeldBackS += DeltaTime;
 	}
 
 	// A get-up under way when the player comes near the afraid body: turned back after the reaction to what it sees (perception.react_s).
-	if (bWanted && State == ESandboxBodyState::GetUp && !GetUpRun.bLowering)
+	if (bWanted && States.Now == ESandboxBodyState::GetUp && !GetUpRun.bLowering)
 	{
 		if (StayDownNearSinceS < 0.0)
 		{
@@ -6709,13 +6707,13 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 			TurnBackGetUp(ESandboxGiveUp::Afraid, NearS, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), BehaviourView.Fear, ViewerCm));
 		}
 	}
-	else if (State != ESandboxBodyState::GetUp || !bWanted)
+	else if (States.Now != ESandboxBodyState::GetUp || !bWanted)
 	{
 		StayDownNearSinceS = -1.0;
 	}
 
 	// How fast the pelvis and the head come down while lowered and for a second after (read only).
-	if (BehaviourView.Lowerings.Num() > 0 && ((State == ESandboxBodyState::GetUp && GetUpRun.bLowering) || ElapsedS <= LoweringWatchUntilS))
+	if (BehaviourView.Lowerings.Num() > 0 && ((States.Now == ESandboxBodyState::GetUp && GetUpRun.bLowering) || ElapsedS <= LoweringWatchUntilS))
 	{
 		FSandboxBehaviourView::FLowering& Lowering = BehaviourView.Lowerings.Last();
 		const FSandboxSensedBody* PelvisBody = SenseBody(Tuning.Rig.Pelvis);
@@ -6734,7 +6732,7 @@ void USandboxBodyController::UpdateStayDown(double DeltaTime)
 
 	// The protective pose: lying (or going down from an attempt it gave up afraid or to cover a struck place) while it stays down, or for
 	// protect_hold_s after a hit that starts a cover (StartCover: the head, the trunk, the groin, a leg; step 6 in part).
-	const bool bDownNow = State == ESandboxBodyState::Lying || (State == ESandboxBodyState::Falling && (bAfraidGivenUp || bProtectGivenUp));
+	const bool bDownNow = States.Now == ESandboxBodyState::Lying || (States.Now == ESandboxBodyState::Falling && (bAfraidGivenUp || bProtectGivenUp));
 	const bool bCovering = Limits.Protect > 0.5 && ElapsedS < ProtectUntilS;
 	const bool bPose = (bPoseWanted || bCovering) && bDownNow && !bHeldUp;
 	// Covering after a hit, the struck place's pose; staying down, the head's.
@@ -6864,7 +6862,7 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 		GetUpView.CarryAgainstHoldsMaxN = FMath::Max(GetUpView.CarryAgainstHoldsMaxN, AgainstN);
 		GetUpView.CarryAgainstHoldsNs += AgainstN * DeltaTime;
 	}
-	if (State == ESandboxBodyState::GetUp && bDragging && DragS >= Limits.DragS)
+	if (States.Now == ESandboxBodyState::GetUp && bDragging && DragS >= Limits.DragS)
 	{
 		GiveUpGetUp(ESandboxGiveUp::Dragged, FString::Printf(TEXT("dragged with %.0f N, the pelvis at %.2f m/s along the pull"), PullN.Size(), AlongMps));
 		// The world lets go of the body at once (decision 18), not over the release: it goes down on its muscles and is dragged.
@@ -6920,7 +6918,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	}
 	// The cover of a struck place, and a get-up turned back and lowered (the whole body: the protective pose, or the clip run back).
 	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < ProtectUntilS;
-	const bool bLowering = State == ESandboxBodyState::GetUp && GetUpRun.bLowering;
+	const bool bLowering = States.Now == ESandboxBodyState::GetUp && GetUpRun.bLowering;
 	if ((bProtectPose && bCovering) || bLowering)
 	{
 		LimbClaims.AskAll(ESandboxLimbUser::Protect);
@@ -6986,7 +6984,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	// R2's held arm: a hand on its chain while a clip leads the body (UpdateHeldArms answers it if it holds the arm). Not the arm of a hand
 	// offered and taken: that hand helps the body up (give_hand), and the arm goes with the clip, held where the player's hand has it.
 	// The same for the arm by which a pull leads the body through a walk (balance.pull_walk): it goes with the hand.
-	const bool bArmAnsweredGettingUp = State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.Path.IsEmpty();
+	const bool bArmAnsweredGettingUp = States.Now == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.Path.IsEmpty();
 	if ((bArmAnsweredGettingUp || PullWalk.bActive) && FMath::RoundToInt32(Tuning.GetUp.ArmAnswer) > 0)
 	{
 		for (int32 Side = 0; Side < 2; ++Side)
@@ -7006,7 +7004,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 		}
 	}
 	// A commanded get-up under way, and the arm of a hand offered (its side as chosen by the last tick).
-	if (bGetUpCommanded && State == ESandboxBodyState::GetUp)
+	if (bGetUpCommanded && States.Now == ESandboxBodyState::GetUp)
 	{
 		LimbClaims.AskAll(ESandboxLimbUser::Command);
 	}
@@ -7045,7 +7043,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	}
 	LimbClaims.EndTick(ElapsedS, DeltaTime);
 	// Measuring only (decision 137): palms that hold a place of a body that lies, or are being let go from one.
-	BehaviourView.bPalmsHoldLyingNow = State == ESandboxBodyState::Lying &&
+	BehaviourView.bPalmsHoldLyingNow = States.Now == ESandboxBodyState::Lying &&
 		(bKnockFaceOn || bCoverPalmsOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
 }
 
@@ -7191,7 +7189,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 	// A body that lies, held by two hands at least (decisions 18 and 44: one hand does not drag a lying body; the hand that took a hand
 	// offered helps it up). It struggles only while it lies: a get-up that begins ends the struggle (the independent reading found attempts
 	// in the get-up, against the clip and the held arm's answer).
-	const bool bDown = State == ESandboxBodyState::Lying;
+	const bool bDown = States.Now == ESandboxBodyState::Lying;
 	double PullN = 0.0;
 	for (const FSandboxBodyHold& Each : Sense.Holds)
 	{
@@ -7235,7 +7233,7 @@ void USandboxBodyController::UpdateStruggle(double DeltaTime)
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s no hand holds it any more (%d attempt(s))"), ElapsedS, Record.Attempts);
 		}
 		// Over once nothing has held it for struggle_every_s, or the switch is off, or it no longer lies (it gets up, or stands).
-		if (StruggleRun.NoHoldS >= Limits.StruggleEveryS || Limits.Struggle <= 0.5 || State != ESandboxBodyState::Lying)
+		if (StruggleRun.NoHoldS >= Limits.StruggleEveryS || Limits.Struggle <= 0.5 || States.Now != ESandboxBodyState::Lying)
 		{
 			Record.EndedS = ElapsedS;
 			StruggleRun.bActive = false;
@@ -7474,7 +7472,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 		if (Offer.TurnBackAtS >= 0.0 && ElapsedS >= Offer.TurnBackAtS - KINDA_SMALL_NUMBER)
 		{
 			Offer.TurnBackAtS = -1.0;
-			if (State == ESandboxBodyState::GetUp && !GetUpRun.bLowering)
+			if (States.Now == ESandboxBodyState::GetUp && !GetUpRun.bLowering)
 			{
 				if (BehaviourView.Commands.IsValidIndex(Offer.CommandIndex) && BehaviourView.Commands[Offer.CommandIndex].FirstMotionS < 0.0)
 				{
@@ -7485,20 +7483,20 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 			}
 		}
 		// Told before it lay (falling, or getting up and turned back for it): it waits until it lies, and its time runs from then.
-		if (Offer.bWaitLying && State == ESandboxBodyState::Lying)
+		if (Offer.bWaitLying && States.Now == ESandboxBodyState::Lying)
 		{
 			Offer.bWaitLying = false;
 			Offer.UntilS = FMath::Max(ElapsedS, Offer.WaitCoverUntilS) + Limits.OfferS;
 		}
-		const bool bWaitingToLie = Offer.bWaitLying && (State == ESandboxBodyState::Falling ||
-			(State == ESandboxBodyState::GetUp && (GetUpRun.bLowering || Offer.TurnBackAtS >= 0.0)));
+		const bool bWaitingToLie = Offer.bWaitLying && (States.Now == ESandboxBodyState::Falling ||
+			(States.Now == ESandboxBodyState::GetUp && (GetUpRun.bLowering || Offer.TurnBackAtS >= 0.0)));
 		// A cover that ran as it was told is waited out; a hit after it, which covers anew until later, ends it (as any cover did before).
 		const bool bNewCover = Limits.Protect > 0.5 && ElapsedS < ProtectUntilS && ProtectUntilS > Offer.WaitCoverUntilS + KINDA_SMALL_NUMBER;
 		// Ended before a hand took it: switched off, a cover after a hit, the body no longer lying (nor on its way down to it), its time up
 		// (counted once it lies: the reading found it running out while the body was lowered).
 		const FString Why = Limits.GiveHand <= 0.5 || Limits.Commands <= 0.5 ? FString(TEXT("interrupted: switched off")) :
 			bNewCover ? FString(TEXT("interrupted: hit")) :
-			State != ESandboxBodyState::Lying && !bWaitingToLie ? FString::Printf(TEXT("interrupted: %s"), FSandboxBodyTuning::StateName(State)) :
+			States.Now != ESandboxBodyState::Lying && !bWaitingToLie ? FString::Printf(TEXT("interrupted: %s"), FSandboxBodyTuning::StateName(States.Now)) :
 			!Offer.bWaitLying && ElapsedS >= Offer.UntilS ? FString(TEXT("not taken")) : FString();
 		if (!Why.IsEmpty())
 		{
@@ -7629,7 +7627,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 		// The get-up it began, as the command's: its slowest pace (decision 47: a helping pull does not slow it). The offer is over with
 		// that get-up, however it ends (a later attempt for the command is a get_up's, with its rest, and no help: the independent
 		// reading found a taken offer kept for the command's every attempt, each begun at once, still or not).
-		if (State == ESandboxBodyState::GetUp && BehaviourView.Offers.IsValidIndex(Offer.Record))
+		if (States.Now == ESandboxBodyState::GetUp && BehaviourView.Offers.IsValidIndex(Offer.Record))
 		{
 			BehaviourView.Offers[Offer.Record].PaceMin = FMath::Min(BehaviourView.Offers[Offer.Record].PaceMin, HoldPace);
 			Offer.bGetUpBegun = true;
@@ -7669,7 +7667,7 @@ void USandboxBodyController::UpdateOffer(double DeltaTime)
 			ReleaseOfferArm(Offer.Side);
 			Offer.bPlaced = false;
 		}
-		if (!bGetUpCommanded || (Offer.bGetUpBegun && State != ESandboxBodyState::GetUp))
+		if (!bGetUpCommanded || (Offer.bGetUpBegun && States.Now != ESandboxBodyState::GetUp))
 		{
 			if (Offer.bPlaced)
 			{
@@ -7728,10 +7726,10 @@ void USandboxBodyController::UpdateHeldArms(double DeltaTime)
 	// arbiter of limbs gives the arm to the hold's answer (R10, step 3). A get-up turned back and lowered asks for every limb as protection,
 	// which comes first: the arm that yielded to a hand there had its upper arm's target turn over by 159 degrees in a frame as the body
 	// went down under it (protect_phase_lowering_hold), and the held arm goes with the body (decision 63's rule, now the arbiter's).
-	const bool bGettingUp = State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.Path.IsEmpty();
+	const bool bGettingUp = States.Now == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.Path.IsEmpty();
 	// R4, the legs that follow a pull (balance.pull_walk): the arm by which the body is led through a walk yields as well, whatever the
 	// answer's mode: led by the wrist, a person's arm goes out to the hand, and the clip's swinging arm held against it tore the grip off.
-	const bool bPullLed = PullWalk.bActive && State != ESandboxBodyState::GetUp;
+	const bool bPullLed = PullWalk.bActive && States.Now != ESandboxBodyState::GetUp;
 	bool bChanged = false;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -7911,7 +7909,7 @@ void USandboxBodyController::TurnBackGetUp(ESandboxGiveUp Kind, double NearS, co
 
 void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason)
 {
-	if (State != ESandboxBodyState::GetUp)
+	if (States.Now != ESandboxBodyState::GetUp)
 	{
 		return;
 	}
@@ -7919,7 +7917,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	// getup.strict_release: a hit the get-up's flinch judged in this tick, which UpdateGetUp would take later in it, takes the pull now when
 	// the attempt is given up in between (a leg's cover come due, an afraid give-up, a drag; the independent reading of the window).
 	// (Not in a roll: a hit while it rolls has no authority to take, UpdateRoll.)
-	if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRun.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && FlinchStartedS >= StateEnteredS && FlinchStartedS > CarryYieldSeenS)
+	if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRun.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
 	{
 		CarryYieldSeenS = FlinchStartedS;
 		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("as the attempt is given up"), FlinchBone);
@@ -7952,7 +7950,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	// A roll given up is the roll's end too; the next roll goes the other way (StartRoll).
 	if (GetUpRun.bRolling && GetUpView.Rolls.Num() > 0)
 	{
-		GetUpView.Rolls.Last().DurationS = ElapsedS - StateEnteredS;
+		GetUpView.Rolls.Last().DurationS = ElapsedS - States.EnteredS;
 		GetUpView.Rolls.Last().Ended = Reason;
 	}
 	// R10: an attempt given up afraid or to cover a struck place is no failure of its clip or its roll: the next attempt is not pushed off
@@ -7986,7 +7984,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 void USandboxBodyController::UpdateGetUp(double DeltaTime)
 {
 	SANDBOX_SCOPE(UpdateGetUp);
-	if (State != ESandboxBodyState::GetUp)
+	if (States.Now != ESandboxBodyState::GetUp)
 	{
 		return;
 	}
@@ -8050,7 +8048,7 @@ void USandboxBodyController::UpdateGetUp(double DeltaTime)
 	// Led, the world pulls every body toward the clip, and what it gives it would give against a blow too: a hit takes the pull in
 	// proportion to its impulse (decision 20). Each hit is judged once.
 	// (Every get-up that reaches this point is led: IsLed() holds below.)
-	if (Limits.CarryYieldNs > 0.0 && FlinchStartedS >= StateEnteredS && FlinchStartedS > CarryYieldSeenS)
+	if (Limits.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
 	{
 		CarryYieldSeenS = FlinchStartedS;
 		// How far the blow moves the struck body from where the carry has it, for a second (read only, in every mode).
@@ -8464,7 +8462,7 @@ void USandboxBodyController::MeasureGetUpHolds(double DeltaTime)
 
 bool USandboxBodyController::IsHitOverInState() const
 {
-	return FlinchStartedS < StateEnteredS || ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
+	return FlinchStartedS < States.EnteredS || ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
 }
 
 void USandboxBodyController::BeginAttemptHolds()
@@ -8582,7 +8580,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	// Audit 10 (getup.carry_step_mps): what counts as a step of a target, and how many there were.
 	Carry.SetStepLimit(Tuning.GetUp.CarryStepMps * 100.0);
 	BehaviourView.CarrySteps = Carry.GetSteps();
-	if (State == ESandboxBodyState::GetUp)
+	if (States.Now == ESandboxBodyState::GetUp)
 	{
 		CountLed(bLed);
 	}
@@ -8947,7 +8945,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 		// (Not after a cover of a struck place, behaviour.protect: a hit takes authority away, and the get-up's own release is kept; the independent
 		// reading's find.)
 		// getup.strict_release 2 (c): a body that lies keeps the rest only for the get-up's own release (the budget of a lying body is 0).
-		const bool bLyingRelease = Tuning.GetUp.StrictRelease > 1.5 && State == ESandboxBodyState::Lying;
+		const bool bLyingRelease = Tuning.GetUp.StrictRelease > 1.5 && States.Now == ESandboxBodyState::Lying;
 		// The same after an attempt turned back for a hand offered (decision 94), lowered by the same way.
 		const double ReleaseS = (bAfraidGivenUp || bOfferedGivenUp) && !bLyingRelease && Tuning.Behaviour.LowerReleaseS > 0.0 ? Tuning.Behaviour.LowerReleaseS : Tuning.GetUp.CarryReleaseS;
 		CarryShare = ReleaseS > 0.0 ? FMath::Max(CarryShare - DeltaTime / ReleaseS, 0.0) : 0.0;
@@ -8970,7 +8968,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 	const bool bFading = !bLed;
 	CarryFree = Free < CarryFree || Limits.CarryReleaseS <= 0.0 ? Free : bFading ? CarryFree : FMath::Min(Free, CarryFree + DeltaTime / Limits.CarryReleaseS);
 	// How far a blow moves the struck body from where the carry has it, for a second after it (read only, in every mode).
-	if (Clip && State == ESandboxBodyState::GetUp && HitWatchUntilS >= ElapsedS)
+	if (Clip && States.Now == ESandboxBodyState::GetUp && HitWatchUntilS >= ElapsedS)
 	{
 		const int32 Struck = Carry.IndexOf(HitWatchBone);
 		FVector TargetComCm;
@@ -9093,7 +9091,7 @@ double USandboxBodyController::HoldPaceForceN() const
 	const double PressShare = Tuning.GetUp.HoldPressPace;
 	// R10, step 8's rest (decision 47): in the get-up a hand offered and taken began, a hand that pulls within offer_along_deg of straight up
 	// helps the body up: it does not slow the clip (every get-up clip lifts the body; a pull down or along the floor is a hold as ever).
-	const bool bHelped = Offer.bActive && Offer.bTaken && State == ESandboxBodyState::GetUp;
+	const bool bHelped = Offer.bActive && Offer.bTaken && States.Now == ESandboxBodyState::GetUp;
 	const double CosAlong = FMath::Cos(FMath::DegreesToRadians(Tuning.Behaviour.OfferAlongDeg));
 	// Only the hand that took the hand offered helps (decision 47 speaks of that pull; any other hand is a hold as ever).
 	const FName Helper = Offer.Hand;
@@ -9112,10 +9110,10 @@ double USandboxBodyController::HoldPaceForceN() const
 double USandboxBodyController::MuscleScale(ESandboxMuscleGroup Group) const
 {
 	// A body that begins to get up was limp a moment ago: its muscles come up from nothing.
-	if (State == ESandboxBodyState::GetUp)
+	if (States.Now == ESandboxBodyState::GetUp)
 	{
 		// A hit taken while getting up weakens the struck part for a moment, as a flinch does.
-		const bool bHit = Group == FlinchGroup && FlinchStartedS >= StateEnteredS && Tuning.Reactions.FlinchRecoveryS > 0.0;
+		const bool bHit = Group == FlinchGroup && FlinchStartedS >= States.EnteredS && Tuning.Reactions.FlinchRecoveryS > 0.0;
 		const double Recovered = bHit ? FMath::Clamp((ElapsedS - FlinchStartedS) / Tuning.Reactions.FlinchRecoveryS, 0.0, 1.0) : 1.0;
 		return GetUpEase() * FMath::Lerp(Tuning.Reactions.FlinchWeakening, 1.0, Recovered);
 	}
@@ -9128,7 +9126,7 @@ double USandboxBodyController::MuscleScale(ESandboxMuscleGroup Group) const
 	}
 	// A flinch that turns into a stagger keeps its weakening: it fades by its own clock from the hit, so that the
 	// change of state does not hand the hit muscles their full strength back in one step.
-	if ((State != ESandboxBodyState::Flinch && State != ESandboxBodyState::Stagger) || Group != FlinchGroup || FlinchStartedS < 0.0 || FlinchStartedS > ElapsedS)
+	if ((States.Now != ESandboxBodyState::Flinch && States.Now != ESandboxBodyState::Stagger) || Group != FlinchGroup || FlinchStartedS < 0.0 || FlinchStartedS > ElapsedS)
 	{
 		return 1.0;
 	}
@@ -9157,8 +9155,8 @@ void USandboxBodyController::TellHolds(TConstArrayView<FSandboxBodyHold> InHolds
 		Event.TimeS = ElapsedS;
 		Event.Bone = Hold.Bone;
 		Event.Holder = Hold.Holder;
-		Event.State = State;
-		Event.PreviousState = State;
+		Event.State = States.Now;
+		Event.PreviousState = States.Now;
 		TellEvent(Event);
 	};
 	// Those that ended first, then those that began: a hand that lets go of one part and takes another in
@@ -9183,6 +9181,29 @@ void USandboxBodyController::TellHolds(TConstArrayView<FSandboxBodyHold> InHolds
 void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FString& Reason)
 {
 	SANDBOX_TIMED_SCOPE(EnterState, BodyEnterState);
+	// AQ-10: what the state that ends leaves, the machine's change (the state, its time, its log), then every step that hears the
+	// transition, in the order they ran in before.
+	LeaveState(NewState, Reason);
+	const FSandboxStateTransition Transition = States.Enter(NewState, ElapsedS, Reason);
+	if (!Transition.bAllowed)
+	{
+		UE_LOG(LogSandbox, Warning, TEXT("Body controller: %s to %s is not in the table of transitions (FSandboxBodyStateMachine); made all the same"),
+			FSandboxBodyTuning::StateName(Transition.From), FSandboxBodyTuning::StateName(Transition.To));
+	}
+	EnteredStir(Transition);
+	EnteredCommand(Transition);
+	EnteredCounts(Transition);
+	EnteredTell(Transition, Reason);
+	EnteredFalling(Transition);
+	EnteredTuning(Transition);
+	EnteredFallingFeet(Transition);
+	EnteredMarks(Transition);
+	EnteredAssist(Transition);
+}
+
+// What the state that ends leaves before the change: the lead a fall or a stagger ends, the stagger's hold, the get-up's hands.
+void USandboxBodyController::LeaveState(ESandboxBodyState NewState, const FString& Reason)
+{
 	// R4 after decision 248 (balance.clip_lead_yield): a body that falls or staggers while a clip leads is its own (a knockdown by a fist's
 	// speed, a leg swept, a step asked for), the lead ended first.
 	if (Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed() && (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Stagger))
@@ -9191,7 +9212,7 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	}
 	// The stagger's hold as it is this tick (the hit that begins a stagger was felt after the tick's first update of it).
 	UpdateStaggerHold(true);
-	const ESandboxBodyState OldState = State;
+	const ESandboxBodyState OldState = States.Now;
 	// Decision 202: a get-up that ends (stood or given up) lets go of the tabletop (nothing at all while no palm was laid on it).
 	// Decision 387: the hands a turn laid on the floor are let go with the get-up, however it ends.
 	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp)
@@ -9202,8 +9223,13 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		EndTablePalms();
 	}
-	State = NewState;
-	StateEnteredS = ElapsedS;
+}
+
+// Audit 10 (life.stir): what stirs the body as it enters a state (AQ-10: a step that hears the transition).
+void USandboxBodyController::EnteredStir(const FSandboxStateTransition& Transition)
+{
+	const ESandboxBodyState OldState = Transition.From;
+	const ESandboxBodyState NewState = Transition.To;
 	// Audit 10 (life.stir): a stagger, a fall and a get-up that ends standing stir the body.
 	if (Tuning.Life.Stir > 0.5)
 	{
@@ -9222,18 +9248,38 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 			AddStir(Tuning.Life.StirGetUp, true);
 		}
 	}
+}
+
+// R10, step 8 in part: a get_up in force is done when the body stands from its get-up.
+void USandboxBodyController::EnteredCommand(const FSandboxStateTransition& Transition)
+{
+	const ESandboxBodyState OldState = Transition.From;
+	const ESandboxBodyState NewState = Transition.To;
 	// R10, step 8 in part: a get_up in force is done when the body stands from its get-up.
 	if (bGetUpCommanded && NewState == ESandboxBodyState::Standing && OldState == ESandboxBodyState::GetUp)
 	{
 		EndCommand(TEXT("done"));
 	}
+}
+
+// The counts a state begins anew: the rest, a new stagger's follows.
+void USandboxBodyController::EnteredCounts(const FSandboxStateTransition& Transition)
+{
+	const ESandboxBodyState OldState = Transition.From;
+	const ESandboxBodyState NewState = Transition.To;
 	RestS = 0.0;
 	if (NewState == ESandboxBodyState::Stagger && OldState != ESandboxBodyState::Stagger)
 	{
 		// L2: a new stagger has its own count of follows (read only with balance.follow_step).
 		StaggerFollows = 0;
 	}
-	StateLog.Add(FSandboxStateChange{ ElapsedS, NewState, Reason });
+}
+
+// The change told to the log and to every listener of the body's events.
+void USandboxBodyController::EnteredTell(const FSandboxStateTransition& Transition, const FString& Reason)
+{
+	const ESandboxBodyState OldState = Transition.From;
+	const ESandboxBodyState NewState = Transition.To;
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: %s at %.3f s (%s)"), FSandboxBodyTuning::StateName(NewState), ElapsedS, *Reason);
 	{
 		FSandboxBodyEvent Event;
@@ -9244,6 +9290,12 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		Event.Reason = Reason;
 		TellEvent(Event);
 	}
+}
+
+// A fall begun: what felled it, the strengths it eases from, its measures, what it ends and its way.
+void USandboxBodyController::EnteredFalling(const FSandboxStateTransition& Transition)
+{
+	const ESandboxBodyState NewState = Transition.To;
 	if (NewState == ESandboxBodyState::Falling)
 	{
 		FellByNs = RecentHitS >= 0.0 && ElapsedS - RecentHitS <= 1.0 ? RecentHitNs : 0.0;
@@ -9280,7 +9332,11 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		static const TCHAR* const WayNames[] = { TEXT("backward"), TEXT("forward"), TEXT("to the left"), TEXT("to the right") };
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: going down %s"), WayNames[static_cast<int32>(FallWay)]);
 	}
+}
 
+// Each state has its own tuning.
+void USandboxBodyController::EnteredTuning(const FSandboxStateTransition& Transition)
+{
 	// Each state has its own values. The store has checked every state that sets any, so this reads.
 	FSandboxBodyTuning NewTuning;
 	FString Error;
@@ -9288,7 +9344,13 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		UE_LOG(LogSandbox, Error, TEXT("Body controller keeps the previous state's tuning: %s"), *Error);
 	}
+}
 
+// A fall lets go of the feet held at points of the floor.
+void USandboxBodyController::EnteredFallingFeet(const FSandboxStateTransition& Transition)
+{
+	const ESandboxBodyState OldState = Transition.From;
+	const ESandboxBodyState NewState = Transition.To;
 	// A falling body has no use for a foot held at a point of the floor: its legs would keep reaching for it
 	// as the body goes down, and feed it.
 	if (NewState == ESandboxBodyState::Falling)
@@ -9299,7 +9361,13 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 		bFallFromFeet = OldState == ESandboxBodyState::Standing || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::Stagger;
 		ReleaseFootTargets();
 	}
+}
 
+// What a state ends of the stances, signs and steps before it.
+void USandboxBodyController::EnteredMarks(const FSandboxStateTransition& Transition)
+{
+	const ESandboxBodyState OldState = Transition.From;
+	const ESandboxBodyState NewState = Transition.To;
 	if (OldState == ESandboxBodyState::GetUp && NewState == ESandboxBodyState::Standing)
 	{
 		// The feet stand where the get-up left them: brought back together like after a step.
@@ -9332,6 +9400,13 @@ void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FStrin
 	{
 		bRisenStance = true;
 	}
+}
+
+// Back to standing: the assist takes hold again from where the body is.
+void USandboxBodyController::EnteredAssist(const FSandboxStateTransition& Transition)
+{
+	const ESandboxBodyState OldState = Transition.From;
+	const ESandboxBodyState NewState = Transition.To;
 	// Back to standing from a stagger, a flinch, a get-up or a clip's lead, the assist takes hold again,
 	// at full strength. Its anchors of pelvis, chest and head start where those bodies are and glide to their
 	// places over the support, so that the pull grows from nothing instead of arriving at once.
@@ -9526,7 +9601,7 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 		// new support. (Back at once as the quick follow came down, the anchor 20 cm behind pulled the body back out of
 		// its new stance: a step of 45 cm back.)
 		if (!Swing.bActive && !StepChosen.bPending && StepLog.Num() > 0 && (StepLog.Last().bChosen || StepLog.Last().bQuickFollow) &&
-			Tuning.Balance.ChosenStepHoldBackS > 0.0 && State == ESandboxBodyState::Stagger)
+			Tuning.Balance.ChosenStepHoldBackS > 0.0 && States.Now == ESandboxBodyState::Stagger)
 		{
 			const double Since = ElapsedS - StepLog.Last().LandS;
 			if (Since >= 0.0 && Since < Tuning.Balance.ChosenStepHoldBackS)
@@ -9546,7 +9621,7 @@ FTransform USandboxBodyController::FrameTransform(EFrame Frame, int32 Side, bool
 		// body on past the leading foot; a pull toward the anchor strong enough to stop it turned the body round and
 		// sent it out the other side.)
 		FVector2D Behind = FVector2D::ZeroVector;
-		if (Frame == EFrame::Stance && State == ESandboxBodyState::Stagger)
+		if (Frame == EFrame::Stance && States.Now == ESandboxBodyState::Stagger)
 		{
 			Behind = FVector2D(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y) * (Tuning.Balance.StaggerDampingS * (bChosenUnderWay ? Tuning.Balance.ChosenStepBrake : 1.0));
 		}
@@ -9595,7 +9670,7 @@ double USandboxBodyController::GlideSeconds(const FVector& From, const FVector& 
 	// the other side). In a stagger the assist does not pull the body (its anchor only sets the legs' frames), and
 	// slower glides there held the legs to the old stance: more falls in the push matrix, one solver blow-up.
 	double RoomCm = FSandboxBodyProbe::DistanceToEdgeAlong(Support, FVector2D(To.X, To.Y), Way);
-	if (State == ESandboxBodyState::Standing)
+	if (States.Now == ESandboxBodyState::Standing)
 	{
 		RoomCm = FMath::Max(RoomCm, Tuning.Balance.RecoverableCm);
 	}
@@ -10384,7 +10459,7 @@ bool USandboxBodyController::RequestStep(FName Foot, const FVector& WorldTarget,
 	Plan.bAsked = true;
 	// A step is a step, asked for or not: the body is on one leg while it lasts, and stands again only once its
 	// balance is back (the stagger's own way out).
-	if (State != ESandboxBodyState::Stagger)
+	if (States.Now != ESandboxBodyState::Stagger)
 	{
 		RecoveredS = 0.0;
 		StaggerSteps = 0;
@@ -10459,7 +10534,7 @@ void USandboxBodyController::UpdateRegroup(double DeltaTime)
 	// L2 (balance.regroup_always): not while a wall, a table or a thing holds the body: the weight would have to go over
 	// onto one foot against what it leans on (pushed into a wall, the body stood two seconds on the foot by the wall and fell).
 	const bool bHeldByWorld = Limits.RegroupAlways > 0.5 && Limits.RegroupHeldN > 0.0 && HeldByWorldN >= Limits.RegroupHeldN;
-	const bool bQuiet = State == ESandboxBodyState::Standing && RegroupLeft > 0 && Limits.RegroupWaitS > 0.0 && PlacedFeet.Num() == 0 &&
+	const bool bQuiet = States.Now == ESandboxBodyState::Standing && RegroupLeft > 0 && Limits.RegroupWaitS > 0.0 && PlacedFeet.Num() == 0 &&
 		LeanCm.Size() < BracedCm && !bHeldByWorld &&
 		!IsStepUnderWay() && Sense.Balance.bValid && Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0 &&
 		Sense.Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 && LastDecisionMarginCm > 0.0;
@@ -10544,7 +10619,7 @@ void USandboxBodyController::UpdatePullFoot()
 	}
 	// Not while a hand holds the body, the world or a push holds it, or its pose is set from outside: on one leg against what holds it
 	// (the regrouping step's own gate, which a body pushed into a wall fell through).
-	const bool bCan = (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) && IsUpright() && !IsStepUnderWay() &&
+	const bool bCan = (States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch) && IsUpright() && !IsStepUnderWay() &&
 		!Swing.bActive && !Pending.bActive && !StepChosen.bPending && !bStepNeeded && PlacedFeet.Num() == 0 && !ClipLead.bActive && !InMechanics() &&
 		Sense.Holds.IsEmpty() && !IsPushedOrHeld() && !IsPosedFromOutside();
 	const FSandboxSensedBody* Foot = SenseBody(FootBoneName[PullFootSide]);
@@ -10764,7 +10839,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
 	// The own lead's values stand until its carry has gone (a get-up's carry is the get-up's).
 	const bool bWasOwnLead = bOwnLead;
-	bOwnLead = bOwnLead && (ClipLead.bActive || CarryShare > 0.0) && State != ESandboxBodyState::GetUp;
+	bOwnLead = bOwnLead && (ClipLead.bActive || CarryShare > 0.0) && States.Now != ESandboxBodyState::GetUp;
 	if (bWasOwnLead && !bOwnLead)
 	{
 		// (The legs' muscles have the files' velocity share again: the lead's last push of the controls was the own lead's.)
@@ -11024,21 +11099,21 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 		}
 	}
 	// (A body that staggers under the pull, between two of its own steps, as well: a pull that goes on leads it from there.)
-	const bool bOnFeet = (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger) && IsUpright();
+	const bool bOnFeet = (States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger) && IsUpright();
 	// Decision 450 (balance.pull_walk_hit_ends): after a hit that ended a walk the body answers by its own states; a pull leads it again
 	// once it stands, no lead left (switched off, at once).
-	if (bPullWalkHitEnded && (Limits.PullWalkHitEnds <= 0.5 || (State == ESandboxBodyState::Standing && !IsClipLed() && !PullWalk.bActive)))
+	if (bPullWalkHitEnded && (Limits.PullWalkHitEnds <= 0.5 || (States.Now == ESandboxBodyState::Standing && !IsClipLed() && !PullWalk.bActive)))
 	{
 		bPullWalkHitEnded = false;
 	}
 	// Decision 522 (balance.lead_trip_ns): a tripped body is not led by a pull again until every hand has let go of it, or it has gone down
 	// and is its own (a body that kept its feet was walked into the thing again by the same pull, trip after trip).
-	if (bLeadTripped && (Sense.Holds.Num() == 0 || State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp))
+	if (bLeadTripped && (Sense.Holds.Num() == 0 || States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp))
 	{
 		bLeadTripped = false;
 	}
 	const bool bFree = PullWalk.bActive ? bOnFeet : bOnFeet && !bPullWalkHitEnded && !bLeadTripped && !IsClipLed() && ClipHold.Path.IsEmpty() && !Swing.bActive &&
-		(State == ESandboxBodyState::Stagger || (PlacedFeet.Num() == 0 && !Pending.bActive));
+		(States.Now == ESandboxBodyState::Stagger || (PlacedFeet.Num() == 0 && !Pending.bActive));
 	if (!Pulling || PullN < Limits.PullWalkFromN)
 	{
 		PullWalk.SinceS = Turned ? PullWalk.SinceS : -1.0;
@@ -11202,7 +11277,7 @@ void USandboxBodyController::UpdateFollow(double DeltaTime)
 		FollowDueS = -1.0;
 		return;
 	}
-	if (ElapsedS < FollowDueS - KINDA_SMALL_NUMBER || State != ESandboxBodyState::Stagger || IsStepUnderWay() || bStepNeeded || StepChosen.bPending ||
+	if (ElapsedS < FollowDueS - KINDA_SMALL_NUMBER || States.Now != ESandboxBodyState::Stagger || IsStepUnderWay() || bStepNeeded || StepChosen.bPending ||
 		!Sense.Balance.bValid || Sense.Balance.FootForceN[0] <= 0.0 || Sense.Balance.FootForceN[1] <= 0.0)
 	{
 		return;
@@ -11593,8 +11668,8 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		{
 			StepChosen.bPending = false;
 		}
-		const bool bChosenNow = StepChosen.bPending && State == ESandboxBodyState::Stagger;
-		if (State != ESandboxBodyState::Stagger || !(bStepNeeded || bChosenNow))
+		const bool bChosenNow = StepChosen.bPending && States.Now == ESandboxBodyState::Stagger;
+		if (States.Now != ESandboxBodyState::Stagger || !(bStepNeeded || bChosenNow))
 		{
 			return;
 		}
@@ -11872,7 +11947,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		}
 		const FSandboxSensedBody* Landed = SenseBody(FootBoneName[Swing.Side]);
 		Record.LandS = ElapsedS;
-		if (!Record.bRegroup && !Record.bAsked && State == ESandboxBodyState::Stagger)
+		if (!Record.bRegroup && !Record.bAsked && States.Now == ESandboxBodyState::Stagger)
 		{
 			LastStaggerLandS = ElapsedS;
 		}
@@ -11882,7 +11957,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		Record.MarginAtTouchCm = LastDecisionMarginCm;
 		// L2 (balance.follow_step): after a step for balance the other foot follows; a later such step moves the follow to its own landing.
 		// Not after a step that was asked for from outside (a scenario's step event, a session's): that step is the whole of what was asked.
-		if (Limits.FollowStep > 0.5 && !Record.bRegroup && !Record.bAsked && State == ESandboxBodyState::Stagger && (Record.Cross != 0 || (Record.Pass != 0 && !Record.bChosen)))
+		if (Limits.FollowStep > 0.5 && !Record.bRegroup && !Record.bAsked && States.Now == ESandboxBodyState::Stagger && (Record.Cross != 0 || (Record.Pass != 0 && !Record.bChosen)))
 		{
 			// A step across the other foot is not followed: the legs stand crossed, and the foot that would follow has to
 			// come round the one it follows. The regrouping step sees to crossed legs, by the foot whose move leaves the
@@ -11893,7 +11968,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 			FollowDueS = -1.0;
 			LastBalanceStepSide = -1;
 		}
-		else if (Limits.FollowStep > 0.5 && !Record.bRegroup && !Record.bAsked && State == ESandboxBodyState::Stagger)
+		else if (Limits.FollowStep > 0.5 && !Record.bRegroup && !Record.bAsked && States.Now == ESandboxBodyState::Stagger)
 		{
 			constexpr int32 MaxFollows = 2;
 			// After a chosen step the follow is due at once (the quick follow is tried from the landing on); after a step
@@ -11921,7 +11996,7 @@ void USandboxBodyController::UpdateStep(double DeltaTime)
 		// leg's target jumps.
 		// A body that is standing (a step asked for) goes straight over to the posture over its anchors.
 		const int32 Other = 1 - Swing.Side;
-		const EFrame Planted = State == ESandboxBodyState::Stagger ? EFrame::Stance : EFrame::Anchor;
+		const EFrame Planted = States.Now == ESandboxBodyState::Stagger ? EFrame::Stance : EFrame::Anchor;
 		// Where the other foot stands now: it may have turned or slid under the body while this one swung.
 		const FSandboxSensedBody* OtherFoot = SenseBody(FootBoneName[Other]);
 		const FVector OtherAt = OtherFoot ? OtherFoot->GetUnrealWorldTransform().GetLocation() : Placement[Other].Point;
@@ -12243,7 +12318,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					ComesMps = FMath::Max(ComesMps, Mps);
 					ComesS = ElapsedS;
 				}
-				if (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger)
+				if (States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger)
 				{
 					HeadComesMaxMps = FMath::Max(HeadComesMaxMps, Mps);
 				}
@@ -12360,18 +12435,18 @@ double USandboxBodyController::KneeGiveScale(FName ChildBone) const
 
 bool USandboxBodyController::InDownFlinchState() const
 {
-	if (State == ESandboxBodyState::Lying)
+	if (States.Now == ESandboxBodyState::Lying)
 	{
 		// (A flinch begun as it went down, reactions.rising_flinch, runs out its recovery lying: let go in a tick it was a target's jump.)
 		return Tuning.Reactions.LyingFlinch > 0.5 || (Tuning.Reactions.RisingFlinch > 0.5 && IsLyingFlinching());
 	}
 	// (A body that gets up has its own flinch, FeelFrame's: what was missing is the fall from an attempt it gave up.)
-	return Tuning.Reactions.RisingFlinch > 0.5 && State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp);
+	return Tuning.Reactions.RisingFlinch > 0.5 && States.Now == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp);
 }
 
 bool USandboxBodyController::MayBeginDownFlinch() const
 {
-	if (State == ESandboxBodyState::Lying)
+	if (States.Now == ESandboxBodyState::Lying)
 	{
 		return Tuning.Reactions.LyingFlinch > 0.5;
 	}
@@ -12653,7 +12728,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		const bool bBlowIntoContact = bEventHitTold && bBlowFrame && bEventRiseOver;
 		// A hit braces the body after the reflex's delay (N3). The brace is a tone, so it comes and goes by the tone's own time.
 		if (Tuning.Tone.BraceFromNs > 0.0 && (bBlowIntoContact ? HitNs : EventHitNs).Size() >= Tuning.Tone.BraceFromNs && (bFirstOfContact || bBlowIntoContact) &&
-			State != ESandboxBodyState::Lying && State != ESandboxBodyState::Falling)
+			States.Now != ESandboxBodyState::Lying && States.Now != ESandboxBodyState::Falling)
 		{
 			if (BraceUntilS < ElapsedS)
 			{
@@ -12670,7 +12745,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			bHurtLegTold = true;
 		}
 		const bool bHurtBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Life.HurtLegFromNs;
-		if (Tuning.Life.HurtLeg > 0.5 && (bHurtContact || bHurtBlow) && IsUpright() && State != ESandboxBodyState::GetUp &&
+		if (Tuning.Life.HurtLeg > 0.5 && (bHurtContact || bHurtBlow) && IsUpright() && States.Now != ESandboxBodyState::GetUp &&
 			GroupOf(FrameBone) == ESandboxMuscleGroup::Legs)
 		{
 			const int32 Side = BoneTable.SideOf(FrameBone);
@@ -12702,7 +12777,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			bHurtTrunkTold = true;
 		}
 		const bool bTrunkBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Life.HurtTrunkFromNs;
-		if (Tuning.Life.HurtTrunk > 0.5 && (bTrunkContact || bTrunkBlow) && IsUpright() && State != ESandboxBodyState::GetUp)
+		if (Tuning.Life.HurtTrunk > 0.5 && (bTrunkContact || bTrunkBlow) && IsUpright() && States.Now != ESandboxBodyState::GetUp)
 		{
 			static const FName Places[] = { FName(TEXT("spine_03")), FName(TEXT("spine_04")), FName(TEXT("spine_05")), FName(TEXT("clavicle_l")),
 				FName(TEXT("clavicle_r")), FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
@@ -12730,7 +12805,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			bHurtTrunkLyingTold = true;
 		}
 		const bool bLyingTrunkBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Life.HurtTrunkLyingFromNs;
-		if (Tuning.Life.HurtTrunkLying > 0.5 && (bLyingTrunkContact || bLyingTrunkBlow) && State == ESandboxBodyState::Lying && HurtTrunkPalmSide < 0)
+		if (Tuning.Life.HurtTrunkLying > 0.5 && (bLyingTrunkContact || bLyingTrunkBlow) && States.Now == ESandboxBodyState::Lying && HurtTrunkPalmSide < 0)
 		{
 			static const FName Places[] = { FName(TEXT("spine_02")), FName(TEXT("spine_03")), FName(TEXT("spine_04")), FName(TEXT("spine_05")) };
 			const FSandboxSensedBody* Place = MakeArrayView(Places).Contains(FrameBone) ? SenseBody(FrameBone) : nullptr;
@@ -12759,7 +12834,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			bRiseHitTold = true;
 		}
-		if (Tuning.Life.RiseHit > 0.5 && State == ESandboxBodyState::GetUp && (bRiseContact || (bBlowIntoContact && HitNs.Size() >= Tuning.Life.RiseHitFromNs)))
+		if (Tuning.Life.RiseHit > 0.5 && States.Now == ESandboxBodyState::GetUp && (bRiseContact || (bBlowIntoContact && HitNs.Size() >= Tuning.Life.RiseHitFromNs)))
 		{
 			RiseHitS = ElapsedS - RiseHitStopInS * (1.0 - RiseHitPace);
 			++BehaviourView.RiseHits;
@@ -12781,7 +12856,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				}
 				RecentHitNs = ElapsedS - RecentHitS > 1.0 ? HitSizeNs : FMath::Max(RecentHitNs, HitSizeNs);
 				RecentHitS = ElapsedS;
-				if (State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying)
+				if (States.Now == ESandboxBodyState::Falling || States.Now == ESandboxBodyState::Lying)
 				{
 					FellByNs = FMath::Max(FellByNs, HitSizeNs);
 				}
@@ -12791,8 +12866,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			Event.TimeS = ElapsedS;
 			Event.Bone = FrameBone;
 			Event.ImpulseNs = bBlowIntoContact ? HitNs : EventHitNs;
-			Event.State = State;
-			Event.PreviousState = State;
+			Event.State = States.Now;
+			Event.PreviousState = States.Now;
 			bEventHitTold = true;
 			bEventRiseOver = false;
 			TellEvent(Event);
@@ -12825,7 +12900,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			// Decision 533 (behaviour.look_lying_struck): such a blow on a body that lies on its back is looked at too (on its front the look
 			// down the body would bow the face into the floor; the back read as behaviour.palm_lower_lying reads it).
 			constexpr double LookLyingFrontZ = 0.3;
-			const bool bLookLying = bLookDown && State == ESandboxBodyState::Lying && Tuning.Behaviour.LookLyingStruck > 0.5 &&
+			const bool bLookLying = bLookDown && States.Now == ESandboxBodyState::Lying && Tuning.Behaviour.LookLyingStruck > 0.5 &&
 				TrunkForward().Z >= LookLyingFrontZ;
 			if (Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && (CanLookAtBlow() || bLookLying) && (!BlowWay.IsNearlyZero() || bLookDown) && LookHead &&
 				LookHead->IsValidBodyInstance())
@@ -12841,7 +12916,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					// Decision 532 (life.pull_foot_out_cm): a foot or its toes struck from above is pulled out from under the thing.
 					// Only on a body that stands or flinches (a look down while getting up is no pull), and the first contact's: a thing that
 					// rocks on the foot does not put the pull off.
-					if (Tuning.Life.PullFootOutCm > 0.0 && PullFootSide < 0 && (State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch) &&
+					if (Tuning.Life.PullFootOutCm > 0.0 && PullFootSide < 0 && (States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch) &&
 						(StruckGroup == ESandboxMuscleGroup::Toes || BoneTable.Of(FrameBone).bFootPrefix))
 					{
 						const FSandboxSensedBody* Feet[2] = { SenseBody(FootBoneName[0]), SenseBody(FootBoneName[1]) };
@@ -12901,7 +12976,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			BellyFeltS = ElapsedS;
 			BellyHitNs += HitNs.Size();
 			MaxBellyHitNs = FMath::Max(MaxBellyHitNs, BellyHitNs);
-			const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+			const bool bUpright = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 			// R5/R10, C38's strong half (behaviour.belly_curl; FR-54): a blow of belly_curl_from_ns or more into the belly or the groin of an
 			// upright body: once it lies, it curls up covering the struck place (R10's cover of the trunk or the groin).
 			// A later strong blow while one waits renews the wait from itself (kept from the first, a second kick that felled the body
@@ -12949,8 +13024,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				Event.TimeS = ElapsedS;
 				Event.Bone = FrameBone;
 				Event.ImpulseNs = HitNs.GetSafeNormal() * BellyHitNs;
-				Event.State = State;
-				Event.PreviousState = State;
+				Event.State = States.Now;
+				Event.PreviousState = States.Now;
 				TellEvent(Event);
 			}
 		}
@@ -12991,7 +13066,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				ChosenHitNs += CountNs;
 				const double FromNs = Place == 1 ? Tuning.Balance.ChosenStepFromNs : Tuning.Balance.ChosenStepHeadFromNs;
 				const FVector2D Level(ChosenHitNs.X, ChosenHitNs.Y);
-				const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+				const bool bUpright = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 				// (R4, balance.clip_lead_drop_needed_s: not on a body just let go in the middle of a led step; it still carries the step's
 				// speed, and a step the way of the blow went against it.)
 				if (!bChosenAsked && bUpright && FromNs > 0.0 && Level.Size() >= FromNs - 1.0e-6 && !IsNeededStepsOnly())
@@ -13002,7 +13077,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					// and the first came no longer than reactions.second_blow_within_s ago.
 					// With balance.chosen_step_push a second blow is one of another contact: one long shove, whose first window
 					// asked for the step, is not two blows when its later hits add up again.
-					const bool bSecond = Tuning.Reactions.SecondBlowWithinS > 0.0 && State == ESandboxBodyState::Stagger &&
+					const bool bSecond = Tuning.Reactions.SecondBlowWithinS > 0.0 && States.Now == ESandboxBodyState::Stagger &&
 						ElapsedS - LastUpperBlowS <= Tuning.Reactions.SecondBlowWithinS && (!bPush || ChosenContactS > LastUpperBlowS);
 					const double SinceS = ElapsedS - LastUpperBlowS;
 					LastUpperBlowS = ElapsedS;
@@ -13036,7 +13111,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			const int32 Side = BoneTable.SideOf(FrameBone) == 1 ? 1 : 0;
 			const FVector Ahead = TrunkForward();
-			const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+			const bool bUpright = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 			// One blow's sum, as the chosen step's and the knee's: begun anew after the flinch's window without a contact, and
 			// also that long after it began (a thing that keeps pressing on a shin added up to a blow in half a second and
 			// named that leg for every step; found by the reading of 29 November, night).
@@ -13181,14 +13256,14 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			MaxHeadHitNs = FMath::Max(MaxHeadHitNs, HeadHitNs);
 			// R10, step 6 in part (behaviour.protect; decision 45): a hit on the head of protect_from_head_ns or more in one contact, while
 			// the body lies or gets up (or goes down from an attempt it gave up so), gives the attempt up and covers the head.
-			const bool bDownOrRising = State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp ||
-				(State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
+			const bool bDownOrRising = States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp ||
+				(States.Now == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
 			if (Tuning.Behaviour.Protect > 0.5 && !bHeadCoverCounted && bDownOrRising && HeadHitNs >= Tuning.Behaviour.ProtectFromHeadNs)
 			{
 				bHeadCoverCounted = true;
 				StartCover(ECoverPlace::Head, HeadHitNs, FrameBone, UnjudgedNs);
 			}
-			const bool bUpright = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+			const bool bUpright = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 			// (Or by how fast the thing came at the head, reactions.knockdown_head_from_mps: a fist's sum on the head does not grow with its
 			// speed. A blow, not a touch: at least a flinch's sum.)
 			const bool bFelledBySum = Reactions.KnockdownHeadNs > 0.0 && HeadHitNs >= Reactions.KnockdownHeadNs;
@@ -13318,8 +13393,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			{
 				PlaceFeltS[Place] = ElapsedS;
 				PlaceHitNs[Place] += HitNs.Size();
-				const bool bDownOrRising = State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp ||
-					(State == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
+				const bool bDownOrRising = States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp ||
+					(States.Now == ESandboxBodyState::Falling && (bProtectGivenUp || bAfraidGivenUp || bOfferedGivenUp));
 				if (!bPlaceCounted[Place] && bDownOrRising && PlaceHitNs[Place] >= Tuning.Behaviour.ProtectFromNs)
 				{
 					bPlaceCounted[Place] = true;
@@ -13344,7 +13419,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					else
 					{
 						StartCover(Place == 0 ? ECoverPlace::Trunk : Place == 1 ? ECoverPlace::Groin : ECoverPlace::Leg, PlaceHitNs[Place], FrameBone,
-							State == ESandboxBodyState::GetUp ? UnjudgedNs : 0.0);
+							States.Now == ESandboxBodyState::GetUp ? UnjudgedNs : 0.0);
 					}
 				}
 			}
@@ -13358,7 +13433,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		}
 		HitImpulseNs += HitNs;
 		// A pressure that falls away is no hit, however fast: only what pushes along with this frame counts.
-		if (State == ESandboxBodyState::Standing && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
+		if (States.Now == ESandboxBodyState::Standing && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
 		{
 			FlinchGroup = GroupOf(FrameBone);
 			FlinchBone = FrameBone;
@@ -13386,7 +13461,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			EnterState(ESandboxBodyState::Flinch, FString::Printf(TEXT("hit of %.1f N*s on %s"), HitImpulseNs.Size(), *FrameBone.ToString()));
 			HitImpulseNs = FVector::ZeroVector;
 		}
-		else if (State == ESandboxBodyState::GetUp && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
+		else if (States.Now == ESandboxBodyState::GetUp && HitImpulseNs.Size() >= Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)
 		{
 			// Getting up, a hit is felt as it is standing: the struck part gives way and its muscles are weak for a
 			// moment (the flinch's pose offset and weakening, each by its own clock). The body does not leave the
@@ -13443,7 +13518,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 	// target that jumps puts energy into the body). A body that lies or gets up lets it go.
 	if (DeltaTime > 0.0)
 	{
-		const bool bHeld = ElapsedS < DoubledUntilS && ElapsedS >= DoubledFromS && State != ESandboxBodyState::Lying && State != ESandboxBodyState::GetUp;
+		const bool bHeld = ElapsedS < DoubledUntilS && ElapsedS >= DoubledFromS && States.Now != ESandboxBodyState::Lying && States.Now != ESandboxBodyState::GetUp;
 		DoubledWeight = bHeld
 			? FMath::Min(DoubledWeight + DeltaTime / Reactions.DoubleOverInS, 1.0)
 			: FMath::Max(DoubledWeight - DeltaTime / Reactions.DoubleOverOutS, 0.0);
@@ -13552,7 +13627,7 @@ void USandboxBodyController::SeeComingThings()
 
 bool USandboxBodyController::IsKnockoutBackFall() const
 {
-	return Tuning.FallAim.KnockoutBack > 0.5 && KnockoutBackS >= 0.0 && KnockoutBackS == KnockdownFallS && State == ESandboxBodyState::Falling;
+	return Tuning.FallAim.KnockoutBack > 0.5 && KnockoutBackS >= 0.0 && KnockoutBackS == KnockdownFallS && States.Now == ESandboxBodyState::Falling;
 }
 
 double USandboxBodyController::ComesMpsOf(const UPrimitiveComponent* Other, const FVector& PointCm, const FVector& Dir) const
@@ -13583,7 +13658,7 @@ double USandboxBodyController::HitShareBySpeed(const UPrimitiveComponent* Other,
 
 bool USandboxBodyController::IsFallReady() const
 {
-	return Tuning.FallAim.Ready > 0.5 && FallSignS >= 0.0 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger);
+	return Tuning.FallAim.Ready > 0.5 && FallSignS >= 0.0 && (States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger);
 }
 
 double USandboxBodyController::FallSignMarginCm() const
@@ -13628,7 +13703,7 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 	{
 		return;
 	}
-	const bool bUp = State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+	const bool bUp = States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 	if (bUp)
 	{
 		// (R4 after decision 267, balance.clip_lead_drop_ready_s: no sign so soon after a lead's drop; the led step's speed puts the capture
@@ -13648,13 +13723,13 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 	else
 	{
 		FallSignHeldS = 0.0;
-		if (State == ESandboxBodyState::Falling && bFallSignWasUp)
+		if (States.Now == ESandboxBodyState::Falling && bFallSignWasUp)
 		{
 			if (FallSignS >= 0.0)
 			{
 				// (To when the fall was called, not to this tick: most falls are called in UpdateState, after this measure has run,
 				// and were seen a tick late; the seventh reading.)
-				FallSignView.LeadS.Add(FMath::Max(StateEnteredS - FallSignS, 0.0));
+				FallSignView.LeadS.Add(FMath::Max(States.EnteredS - FallSignS, 0.0));
 			}
 			else
 			{
@@ -13745,7 +13820,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// a body did not step (2.4 cm outside its whole soles, under the allowance) and did not stand (6 cm outside the
 		// edges of the soles it stood on, so never "over its support"): after two steps across it stayed on crossed
 		// legs, one foot before the other, in Stagger for good. In a recovery that goes well this lasts 0.09 s at most.
-		const bool bRestsOff = State == ESandboxBodyState::Stagger && bCanStep && !IsStepUnderWay() && Sense.Balance.bValid && Sense.Balance.IsSupported() &&
+		const bool bRestsOff = States.Now == ESandboxBodyState::Stagger && bCanStep && !IsStepUnderWay() && Sense.Balance.bValid && Sense.Balance.IsSupported() &&
 			Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0 &&
 			Sense.Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 &&
 			Sense.Balance.CenterOfMassMarginCm <= 0.0 && Sense.Balance.CaptureMarginCm <= 0.0;
@@ -13760,13 +13835,16 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 					RestOffSupportS, -Sense.Balance.CenterOfMassMarginCm, FMath::Abs(LastDecisionMarginCm), LastDecisionMarginCm >= 0.0 ? TEXT("inside") : TEXT("outside"), ElapsedS);
 			}
 		}
-		if (LostS > 0.0 && !bCanStep)
+		// AQ-10: the decision is the machine's (FSandboxBodyStateMachine::JudgeCapture), on what this tick measured.
+		const FSandboxBodyStateMachine::ECapture Capture = FSandboxBodyStateMachine::JudgeCapture(LostS > 0.0, bCanStep, bStepNeeded,
+			States.Now == ESandboxBodyState::Stagger, InMechanics());
+		if (Capture == FSandboxBodyStateMachine::ECapture::Falls)
 		{
 			bStepNeeded = false;
 			EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("capture point %.1f cm outside the support, %.0f cm by the time a step lands: beyond a step"),
 				-LastDecisionMarginCm, AtLandingCm));
 		}
-		else if (bStepNeeded && State != ESandboxBodyState::Stagger && PlacedFeet.Num() == 0 && !InMechanics())
+		else if (Capture == FSandboxBodyStateMachine::ECapture::Staggers)
 		{
 			// A body whose legs are placed from outside (a scenario's foot_target) cannot step: a step it needs is held
 			// by the assist and reported, as before the stagger existed. (Staggering, it lost the assist's pull and fell
@@ -13789,7 +13867,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			// step, with no foot in the air, is answered by a step of its own, and the follow that waited is given up: both
 			// blows are seen, the second carrying the body a step further. (Dropped, the second of two blows of 30 N*s 0.4 s
 			// apart came on a body that had just stepped, and nothing of it showed: "the second push is not even seen".)
-			const bool bAgain = Limits.ChosenStepAgain > 0.5 && State == ESandboxBodyState::Stagger && !StepChosen.bBegun && bCanStep && !bStepNeeded &&
+			const bool bAgain = Limits.ChosenStepAgain > 0.5 && States.Now == ESandboxBodyState::Stagger && !StepChosen.bBegun && bCanStep && !bStepNeeded &&
 				!Swing.bActive && StepLog.Num() > 0 && (StepLog.Last().bChosen || StepChosen.bLed) && StepLog.Last().LandS >= 0.0;
 			if (bAgain)
 			{
@@ -13804,7 +13882,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s %.1f %s while staggering from a chosen step chooses another, at %.3f s"),
 					StepChosen.bLed ? TEXT("a pull of") : TEXT("a blow of"), StepChosen.Ns, StepChosen.bLed ? TEXT("N") : TEXT("N*s"), ElapsedS);
 			}
-			else if (!bCanStep || bStepNeeded || (State == ESandboxBodyState::Stagger && !StepChosen.bBegun) ||
+			else if (!bCanStep || bStepNeeded || (States.Now == ESandboxBodyState::Stagger && !StepChosen.bBegun) ||
 				ElapsedS - StepChosen.AskedS > KeepS + FMath::Max(Tuning.Reactions.ReflexDelayS, 0.0))
 			{
 				// A body that staggers already steps as its balance asks. (One that staggers for this very step keeps it
@@ -13875,20 +13953,21 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 				}
 				AllowedTiltDeg += Limits.FallTiltByPose * FMath::SmoothStep(0.0, 1.0, DoubledWeight) * TrunkBendDeg;
 			}
-			if (DropCm > Limits.FallPelvisDropCm)
+			const FSandboxBodyStateMachine::EPosture Posture = FSandboxBodyStateMachine::JudgePosture(DropCm, Limits.FallPelvisDropCm, TiltDeg, AllowedTiltDeg);
+			if (Posture == FSandboxBodyStateMachine::EPosture::Sinks)
 			{
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("pelvis %.1f cm below its standing height"), DropCm));
 			}
-			else if (TiltDeg > AllowedTiltDeg)
+			else if (Posture == FSandboxBodyStateMachine::EPosture::Tilts)
 			{
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("pelvis tilted by %.1f degrees (%.1f allowed)"), TiltDeg, AllowedTiltDeg));
 			}
 		}
 	}
 
-	if (State == ESandboxBodyState::Flinch)
+	if (States.Now == ESandboxBodyState::Flinch)
 	{
-		if (ElapsedS - FMath::Max(StateEnteredS, FlinchStartedS) >= Tuning.Reactions.FlinchRecoveryS)
+		if (FSandboxBodyStateMachine::FlinchRecovered(ElapsedS, States.EnteredS, FlinchStartedS, Tuning.Reactions.FlinchRecoveryS))
 		{
 			bFlinchWeakeningOver = true;
 			EnterState(ESandboxBodyState::Standing, TEXT("recovered from the hit"));
@@ -13899,7 +13978,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			PushTuningToControls();
 		}
 	}
-	else if (State == ESandboxBodyState::Stagger)
+	else if (States.Now == ESandboxBodyState::Stagger)
 	{
 		// A flinch that turned into a stagger goes on weakening the hit muscles, by its own clock, until they are
 		// back to full strength (the last push of them is at full strength).
@@ -13915,18 +13994,30 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// pelvis's anchor with it.
 		// And the body has come to rest over its feet (balance.recover_speed_mps): the assist's springs take hold
 		// again at full strength, and a body still on its way was thrown by them into the next stagger.
-		const bool bFeetDown = Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0;
-		const bool bSlow = Sense.Balance.Velocity.Size2D() <= Tuning.Balance.RecoverSpeedMps * 100.0;
 		// L2 (balance.follow_step): and no follow is due: the other foot comes first (UpdateFollow lets a due one go after a while).
-		const bool bRecovered = Sense.Balance.bValid && Sense.Balance.IsSupported() && Sense.Balance.CenterOfMassMarginCm > 0.0 &&
-			LastDecisionMarginCm >= -Tuning.Balance.RecoverableCm && !bStepNeeded && !IsStepUnderWay() && bFeetDown && bSlow && FollowDueS < 0.0 && !StepChosen.bPending;
+		// (AQ-10: judged by the machine, FSandboxBodyStateMachine::StaggerRecoveredNow.)
+		FSandboxBodyStateMachine::FStaggerRecovery Recovery;
+		Recovery.bBalanceValid = Sense.Balance.bValid;
+		Recovery.bSupported = Sense.Balance.IsSupported();
+		Recovery.CenterOfMassMarginCm = Sense.Balance.CenterOfMassMarginCm;
+		Recovery.DecisionMarginCm = LastDecisionMarginCm;
+		Recovery.RecoverableCm = Tuning.Balance.RecoverableCm;
+		Recovery.bStepNeeded = bStepNeeded;
+		Recovery.bStepUnderWay = IsStepUnderWay();
+		Recovery.FootForceN[0] = Sense.Balance.FootForceN[0];
+		Recovery.FootForceN[1] = Sense.Balance.FootForceN[1];
+		Recovery.SpeedCmS = Sense.Balance.Velocity.Size2D();
+		Recovery.RecoverSpeedCmS = Tuning.Balance.RecoverSpeedMps * 100.0;
+		Recovery.bFollowDue = FollowDueS >= 0.0;
+		Recovery.bChosenStepPending = StepChosen.bPending;
+		const bool bRecovered = FSandboxBodyStateMachine::StaggerRecoveredNow(Recovery);
 		RecoveredS = bRecovered ? RecoveredS + DeltaTime : 0.0;
 		if (RecoveredS >= Tuning.Balance.RecoverS - KINDA_SMALL_NUMBER && bFlinchWeakeningOver)
 		{
 			EnterState(ESandboxBodyState::Standing, FString::Printf(TEXT("centre of mass over the support for %.2f s"), RecoveredS));
 		}
 	}
-	else if (State == ESandboxBodyState::Falling)
+	else if (States.Now == ESandboxBodyState::Falling)
 	{
 		// The speed of the body as a whole: the root mean square over its bodies, weighted by mass. A hand
 		// that trembles against the floor does not keep an 80 kg character from being at rest; a moving
@@ -13943,18 +14034,21 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		}
 		const bool bLetGo = Tuning.Thresholds.ImpactLetGoS > 0.0 && TrunkTouchedS >= 0.0 && !bHeldUp &&
 			ElapsedS - TrunkTouchedS >= Tuning.Thresholds.ImpactLetGoS - KINDA_SMALL_NUMBER;
-		if (bAtRest && RestS >= Tuning.Thresholds.RestTimeS)
+		// fall.dragged_lies: a body on the floor that the holds drag (UpdateDrag's DragS, a tick old) is no longer falling, whatever its
+		// arms prop: it lies and is dragged (decision 18), and the lying body answers the drag.
+		const bool bDragged = Tuning.FallAim.DraggedLies > 0.5 && DragS >= Tuning.GetUp.DragS && Sense.Holds.Num() > 0 &&
+			(FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0);
+		// (AQ-10: judged by the machine, FSandboxBodyStateMachine::JudgeLying.)
+		const FSandboxBodyStateMachine::ELies Lies = FSandboxBodyStateMachine::JudgeLying(bAtRest, RestS, Tuning.Thresholds.RestTimeS, bLetGo, bDragged);
+		if (Lies == FSandboxBodyStateMachine::ELies::AtRest)
 		{
 			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("at rest for %.2f s"), RestS));
 		}
-		else if (bLetGo)
+		else if (Lies == FSandboxBodyStateMachine::ELies::LetGo)
 		{
 			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("the trunk met the floor %.2f s ago"), ElapsedS - TrunkTouchedS));
 		}
-		// fall.dragged_lies: a body on the floor that the holds drag (UpdateDrag's DragS, a tick old) is no longer falling, whatever its
-		// arms prop: it lies and is dragged (decision 18), and the lying body answers the drag.
-		else if (Tuning.FallAim.DraggedLies > 0.5 && DragS >= Tuning.GetUp.DragS && Sense.Holds.Num() > 0 &&
-			(FallRun.TouchS[0] >= 0.0 || FallRun.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0))
+		else if (Lies == FSandboxBodyStateMachine::ELies::Dragged)
 		{
 			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("dragged along the floor for %.2f s, a hand or the trunk on it"), DragS));
 		}
@@ -13972,7 +14066,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 	{
 		EndCommand(bGetUpBroken ? TEXT("given up: unable") : TEXT("ended: commands switched off"));
 	}
-	if (State == ESandboxBodyState::Lying)
+	if (States.Now == ESandboxBodyState::Lying)
 	{
 		// R10, step 8 in part: told to get up, before the first attempt for the command it waits behaviour.command_react_s from the command
 		// (C39) and lies still for perception.react_s (begun while it still moved after its cover was let go, the largest target step went from
@@ -14506,7 +14600,7 @@ void USandboxBodyController::InternalAssist(FVector& OutForceN, FVector& OutTorq
 
 bool USandboxBodyController::CanLookAtBlow() const
 {
-	return IsUpright() || (Tuning.Life.RiseHit > 0.5 && State == ESandboxBodyState::GetUp);
+	return IsUpright() || (Tuning.Life.RiseHit > 0.5 && States.Now == ESandboxBodyState::GetUp);
 }
 
 double USandboxBodyController::HeadOffTargetDeg() const
@@ -14548,7 +14642,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 	}
 	// Decision 440 (tone.relaxed_calm_only): a body that reacts holds its head and arms; an arm that does something is not relaxed.
 	// (A pull walk is a lead as well: with its arms relaxed three of its scenarios ended otherwise, a lead dropped, a stop not held.)
-	const bool bReacting = Tone.RelaxedCalmOnly > 0.5 && (State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger || IsStepping() || IsClipLed());
+	const bool bReacting = Tone.RelaxedCalmOnly > 0.5 && (States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger || IsStepping() || IsClipLed());
 	// (An arm a hand holds is placed toward it, UpdateHeldArms, and so counts as used: kept relaxed, the held arm of
 	// grab_pull_standing took a command jump of 461 N*m, past C25's 439; the review of 7 December. The yanked arm that leads the
 	// chest, decision 232's, is relaxed only until its placement begins.)
@@ -14556,7 +14650,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 	for (int32 Group = 0; Group < 5; ++Group)
 	{
 		// A level asked for from outside, or the standing level of the group. (The states' own strengths are the states'.)
-		const bool bUprightState = State != ESandboxBodyState::Falling && State != ESandboxBodyState::Lying;
+		const bool bUprightState = States.Now != ESandboxBodyState::Falling && States.Now != ESandboxBodyState::Lying;
 		const bool bBraced = bUprightState && ((BraceFromS >= 0.0 && ElapsedS >= BraceFromS && ElapsedS < BraceUntilS) ||
 			(AnticipateFromS >= 0.0 && ElapsedS < AnticipateUntilS));
 		// R4, step 2 (tone.upright_only): the standing level is the upright body's; falling, lying and getting up every group is ready.
@@ -14598,7 +14692,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		// Audit 10 (life.neck_reflex): on its feet, a head thrown far from where the pose has it raises the neck's tone.
 		if (Group == static_cast<int32>(ESandboxMuscleGroup::Neck) && Tuning.Life.NeckReflex > 0.5)
 		{
-			const bool bOnFeet = State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch || State == ESandboxBodyState::Stagger;
+			const bool bOnFeet = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 			double Share = 0.0;
 			const bool bHeadStruck = LastHeadHitS >= 0.0 && ElapsedS - LastHeadHitS < Tuning.Life.NeckReflexAfterHeadHitS;
 			// Not while the chest goes the way it faces faster than life.neck_reflex_forward_mps: a body shoved from behind may be
@@ -14646,7 +14740,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		// (or a brace, a fall, a get-up, a level asked from outside) its level's damping at once, so that a blow throws the head as before.
 		if (Group == static_cast<int32>(ESandboxMuscleGroup::Neck) && Tuning.Reactions.HeadSteadyDamping > 1.0)
 		{
-			const bool bCalm = IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && AskedTone < 0 && !bBraced &&
+			const bool bCalm = IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside() && AskedTone < 0 && !bBraced &&
 				!(FallRun.bActive) && (LastHitS < 0.0 || ElapsedS - LastHitS >= Tuning.Reactions.HeadSteadyAfterHitS || IsCalmAfterLeadDrop());
 			if (bCalm)
 			{
@@ -14710,7 +14804,7 @@ void USandboxBodyController::UpdateFallAim(double DeltaTime)
 		}
 		bHandTouchedFrame[Side] = false;
 	}
-	const bool bWant = Aim.Aim > 0.5 && State == ESandboxBodyState::Falling && !bHeldUp && TrunkTouchedS < 0.0 && Sense.Balance.bValid &&
+	const bool bWant = Aim.Aim > 0.5 && States.Now == ESandboxBodyState::Falling && !bHeldUp && TrunkTouchedS < 0.0 && Sense.Balance.bValid &&
 		(Aim.ReachBack > 0.5 || FallWay != EFallWay::Back);
 	if (!bWant)
 	{
@@ -15020,7 +15114,7 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 	}
 	const bool bDwelling = Current && ElapsedS - GazeOnSinceS < Look.GazeDwellS;
 	// Only an upright body whose pose is its own looks about: falling, lying, getting up or posed from outside, the head goes back.
-	const bool bLooks = IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside();
+	const bool bLooks = IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside();
 	// After a threat, the place it is held at (N5 step 3): felt, so looked at whether it was in view or not.
 	const FSandboxBodyHold* Held = nullptr;
 	if (bLooks && !Threat)
@@ -15076,7 +15170,7 @@ void USandboxBodyController::UpdateAnticipation(double DeltaTime)
 	{
 		const double ThreatS = AnticipateDueS - Look.ReactS;
 		AnticipateDueS = -1.0;
-		if (LastHitS < ThreatS - KINDA_SMALL_NUMBER && IsUpright() && State != ESandboxBodyState::GetUp && bAnticipationJudged)
+		if (LastHitS < ThreatS - KINDA_SMALL_NUMBER && IsUpright() && States.Now != ESandboxBodyState::GetUp && bAnticipationJudged)
 		{
 			AnticipateFromS = ElapsedS;
 			AnticipateUntilS = ElapsedS + Look.AnticipateHoldS;
@@ -15164,7 +15258,7 @@ void USandboxBodyController::UpdateGuard()
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
 	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
 	const FSandboxSeen* Thing = Sense.Seen.FindByPredicate([this](const FSandboxSeen& Each) { return Each.Name == GuardOn; });
-	if (ElapsedS >= GuardUntilS || !IsUpright() || State == ESandboxBodyState::GetUp || IsPosedFromOutside() || !Head || (!Thing && !bGuardPlaced))
+	if (ElapsedS >= GuardUntilS || !IsUpright() || States.Now == ESandboxBodyState::GetUp || IsPosedFromOutside() || !Head || (!Thing && !bGuardPlaced))
 	{
 		StopGuard();
 		return;
@@ -15328,7 +15422,7 @@ void USandboxBodyController::UpdateGradedGuard(double DeltaTime)
 	{
 		return;
 	}
-	const bool bOn = Look.GuardGraded > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside();
+	const bool bOn = Look.GuardGraded > 0.5 && IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside();
 	const double GapCm = GradedFistGapCm;
 	if (GapCm >= 0.0)
 	{
@@ -15483,7 +15577,7 @@ double USandboxBodyController::PalmArmScale(FName ChildBone) const
 {
 	// (A body that lies holds its arms with about a seventh of a standing body's spring, 6 N*m/rad for 40: at twice that, an arm of a body slumped against a wall
 	// could not lift its hand to its head, 21 cm short; FR-62, decision 171.)
-	const double Strength = State == ESandboxBodyState::Lying && Tuning.Behaviour.PalmArmStrengthLying > 0.0 ? Tuning.Behaviour.PalmArmStrengthLying
+	const double Strength = States.Now == ESandboxBodyState::Lying && Tuning.Behaviour.PalmArmStrengthLying > 0.0 ? Tuning.Behaviour.PalmArmStrengthLying
 		: Tuning.Behaviour.PalmArmStrength;
 	return 1.0 + (Strength - 1.0) * PalmArmShare(ChildBone);
 }
@@ -15900,13 +15994,13 @@ void USandboxBodyController::UpdateCoverPalms(double DeltaTime)
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
 	const bool bHeadPalms = CoverPlace == ECoverPlace::Head && Life.CoverHeadPalms > 0.5;
 	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && ElapsedS < ProtectUntilS && bProtectPose && (CoverPlace != ECoverPlace::Head || bHeadPalms) &&
-		State == ESandboxBodyState::Lying;
+		States.Now == ESandboxBodyState::Lying;
 	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
 	const bool bFree = !StruggleRun.bAttempting && !IsPosedFromOutside() && !bKnockFaceOn;
 	const FSandboxSensedBody* Struck = SenseBody(CoverPalmBone);
 	if (bCoverPalmsWanted && !bCoverPalmsOn)
 	{
-		if (ElapsedS >= ProtectUntilS || State == ESandboxBodyState::GetUp || IsUpright() || (CoverPlace == ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
+		if (ElapsedS >= ProtectUntilS || States.Now == ESandboxBodyState::GetUp || IsUpright() || (CoverPlace == ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
 		{
 			bCoverPalmsWanted = false;
 		}
@@ -16052,7 +16146,7 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 	// body is no longer lying, when a cover or an offered hand takes the arms, or when a hand from outside takes one.
 	const FSandboxBehaviourTuning& Life = Tuning.Behaviour;
 	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
-	const bool bLies = State == ESandboxBodyState::Lying;
+	const bool bLies = States.Now == ESandboxBodyState::Lying;
 	// (A command heard, get_up or give_hand, ends the hold at once: the get-up would else wait for the hold with nothing told to
 	// whoever commanded; the second reading of 29 November.)
 	const bool bFree = !bProtectPose && ElapsedS >= ProtectUntilS && !Offer.bActive && !bGetUpCommanded && !StruggleRun.bAttempting && !IsPosedFromOutside() &&
@@ -16073,12 +16167,12 @@ void USandboxBodyController::UpdateKnockdownFace(double DeltaTime)
 	}
 	if (bKnockFacePending)
 	{
-		if (Life.KnockdownFace <= 0.5 || ElapsedS - KnockFaceS > Life.KnockdownFaceWaitS || State == ESandboxBodyState::GetUp || IsUpright())
+		if (Life.KnockdownFace <= 0.5 || ElapsedS - KnockFaceS > Life.KnockdownFaceWaitS || States.Now == ESandboxBodyState::GetUp || IsUpright())
 		{
 			bKnockFacePending = false;
 		}
 		// (After the later of the two, the body lying and the blow: a head that strikes while the body already lies waits too.)
-		else if (bLies && bFree && ElapsedS - FMath::Max(StateEnteredS, KnockFaceS) >= Life.KnockdownFaceAfterS && !HeadFaceLocal.IsNearlyZero() &&
+		else if (bLies && bFree && ElapsedS - FMath::Max(States.EnteredS, KnockFaceS) >= Life.KnockdownFaceAfterS && !HeadFaceLocal.IsNearlyZero() &&
 			(IsHandFree(0) || IsArmHeld(0) || ArmCarries(0)) && (IsHandFree(1) || IsArmHeld(1) || ArmCarries(1)))
 		{
 			const FTransform HeadNow = Head->GetUnrealWorldTransform();
@@ -16292,7 +16386,7 @@ void USandboxBodyController::UpdatePalmLetting(double DeltaTime)
 		// turned the arm 99.6 degrees in a tick), no hand from outside on it, no offered hand, command, struggle or pose from outside (each
 		// of which lets the hold go for an arm it wants now: the review of 8 December). Any of them during the way down lets go at once.
 		constexpr double LowerFrontZ = 0.3;
-		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && Tuning.Behaviour.PalmLowerS > 0.0 && State == ESandboxBodyState::Lying &&
+		const bool bLowerable = Tuning.Behaviour.PalmLowerLying > 0.5 && Tuning.Behaviour.PalmLowerS > 0.0 && States.Now == ESandboxBodyState::Lying &&
 			End != INDEX_NONE && LowPelvis && LowChest && LowPelvis->IsValidBodyInstance() && LowChest->IsValidBodyInstance() &&
 			TrunkForward().Z >= LowerFrontZ && ElapsedS >= ProtectUntilS && !bProtectPose && !IsArmHeld(Side) && !Offer.bActive &&
 			!bGetUpCommanded && !StruggleRun.bAttempting && !IsPosedFromOutside();
@@ -16358,7 +16452,7 @@ void USandboxBodyController::UpdateFaceHold(double DeltaTime)
 	// A guard on the other arm leaves this one be; a guard never takes this one (UpdateAnticipation), and the start takes no arm that
 	// is still placed by anything.
 	// (L3: nor while a hand from outside holds the arm that holds, the palm's hold only.)
-	const bool bCan = Life.FaceHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && Head &&
+	const bool bCan = Life.FaceHold > 0.5 && IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside() && Head &&
 		Head->IsValidBodyInstance() && (FaceHoldSide < 0 || GuardSide != FaceHoldSide) &&
 		(FaceHoldSide < 0 || !PalmRun[FaceHoldSide].bOn || !IsArmHeld(FaceHoldSide));
 	USandboxAnimInstance* Animation = AnimInstance();
@@ -16484,7 +16578,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 	const FSandboxLifeTuning& Life = Tuning.Life;
 	const bool bHurt = Life.HurtLeg > 0.5 && HurtLegSide >= 0 && ElapsedS - HurtLegAtS < Life.HurtLegS;
 	const FSandboxSensedBody* Struck = bHurt && !HurtLegBone.IsNone() ? SenseBody(HurtLegBone) : nullptr;
-	const bool bCan = bHurt && Life.HurtLegPalmS > 0.0 && Tuning.Behaviour.PalmHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() &&
+	const bool bCan = bHurt && Life.HurtLegPalmS > 0.0 && Tuning.Behaviour.PalmHold > 0.5 && IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside() &&
 		Struck && Struck->IsValidBodyInstance();
 	// Decision 371 (life.hurt_leg_bend): the trunk bends to the thigh while the hand lies on it. (The wrist of an arm that hangs
 	// is at the hip joint's height: an upright body reaches no thigh, and the hand hung beside it with its palm turned back.)
@@ -16600,7 +16694,7 @@ void USandboxBodyController::UpdateHurtLeg(double DeltaTime)
 		return;
 	}
 	// (With the bend: a body that stands. One that still catches its balance has its trunk for that.)
-	if (Life.HurtLegBend > 0.0 && State != ESandboxBodyState::Standing)
+	if (Life.HurtLegBend > 0.0 && States.Now != ESandboxBodyState::Standing)
 	{
 		return;
 	}
@@ -16658,14 +16752,14 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 	const ESandboxBodyState HoldState = bLying ? ESandboxBodyState::Lying : ESandboxBodyState::Standing;
 	const bool bLyingFree = !bLying || ((Tuning.Behaviour.Protect <= 0.5 || ElapsedS >= ProtectUntilS) && ProtectShare <= 0.0 && !bCoverPalmsOn &&
 		!bKnockFaceOn && !StruggleRun.bAttempting && !Offer.bActive && !bGetUpCommanded);
-	const bool bCan = (bLying ? Life.HurtTrunkLying > 0.5 && State == ESandboxBodyState::Lying : Life.HurtTrunk > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp) &&
+	const bool bCan = (bLying ? Life.HurtTrunkLying > 0.5 && States.Now == ESandboxBodyState::Lying : Life.HurtTrunk > 0.5 && IsUpright() && States.Now != ESandboxBodyState::GetUp) &&
 		Tuning.Behaviour.PalmHold > 0.5 && !IsPosedFromOutside() && bLyingFree && Struck && Struck->IsValidBodyInstance();
 	if (HurtTrunkPalmSide >= 0)
 	{
 		// The hand is out: it stays for hurt_trunk_s, while the body is on its feet, no balance asks for the arm and the palm can be laid.
 		const int32 Hand = HurtTrunkPalmSide;
 		// (Standing only: a new hit's flinch takes it off, so that the hands are free for a struck face or belly; the second reading.)
-		if (bCan && State == HoldState && ElapsedS >= DoubledUntilS && ElapsedS < HurtTrunkPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn &&
+		if (bCan && States.Now == HoldState && ElapsedS >= DoubledUntilS && ElapsedS < HurtTrunkPalmUntilS && !IsArmHeld(Hand) && PalmRun[Hand].bOn &&
 			UpdatePalm(Hand, DeltaTime))
 		{
 			BehaviourView.HurtTrunkPalmS += DeltaTime;
@@ -16688,7 +16782,7 @@ void USandboxBodyController::UpdateHurtTrunk(double DeltaTime)
 		bHurtTrunkTried = true;
 		return;
 	}
-	if (State != HoldState || ElapsedS - HurtTrunkAtS < Life.HurtTrunkDelayS || FaceHoldSide >= 0 || bBellyHoldOn || HoldHandSide >= 0 ||
+	if (States.Now != HoldState || ElapsedS - HurtTrunkAtS < Life.HurtTrunkDelayS || FaceHoldSide >= 0 || bBellyHoldOn || HoldHandSide >= 0 ||
 		HurtLegPalmSide >= 0 || Swing.bActive || !Sense.Holds.IsEmpty() || ElapsedS < DoubledUntilS)
 	{
 		return;
@@ -16835,7 +16929,7 @@ void USandboxBodyController::UpdateHoldHand(double DeltaTime)
 		HoldHandSinceS = -1.0;
 		bHoldHandDone = false;
 	}
-	const bool bStands = Life.HoldHand > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && State == ESandboxBodyState::Standing && IsUpright() && !IsPosedFromOutside();
+	const bool bStands = Life.HoldHand > 0.5 && Tuning.Behaviour.PalmHold > 0.5 && States.Now == ESandboxBodyState::Standing && IsUpright() && !IsPosedFromOutside();
 	const bool bCan = bStands && bHeld;
 	if (HoldHandSide >= 0)
 	{
@@ -16919,7 +17013,7 @@ void USandboxBodyController::UpdateBellyHold(double DeltaTime)
 	USandboxAnimInstance* Animation = AnimInstance();
 	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	const FSandboxSensedBody* Struck = SenseBody(BellyHoldBone);
-	const bool bCan = Life.BellyHold > 0.5 && IsUpright() && State != ESandboxBodyState::GetUp && !IsPosedFromOutside() && GuardSide < 0 &&
+	const bool bCan = Life.BellyHold > 0.5 && IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside() && GuardSide < 0 &&
 		FaceHoldSide < 0 && ElapsedS < DoubledUntilS && Struck && Struck->IsValidBodyInstance() && Animation;
 	if (!bCan)
 	{
@@ -17406,11 +17500,11 @@ double USandboxBodyController::LandShare(FName ChildBone) const
 
 double USandboxBodyController::FallEaseShare() const
 {
-	if (State != ESandboxBodyState::Falling || Tuning.Balance.FallEaseS <= 0.0)
+	if (States.Now != ESandboxBodyState::Falling || Tuning.Balance.FallEaseS <= 0.0)
 	{
 		return 1.0;
 	}
-	return FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ElapsedS - StateEnteredS) / Tuning.Balance.FallEaseS, 0.0, 1.0));
+	return FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ElapsedS - States.EnteredS) / Tuning.Balance.FallEaseS, 0.0, 1.0));
 }
 
 void USandboxBodyController::UpdateStrengthEases()
@@ -17418,7 +17512,7 @@ void USandboxBodyController::UpdateStrengthEases()
 	SANDBOX_SCOPE(UpdateStrengthEases);
 	// The strengths that go over in time are handed to the controls while they do, and once more at the end.
 	const auto Running = [this](double SinceS, double EaseS) { return EaseS > 0.0 && ElapsedS - SinceS <= EaseS + 0.02; };
-	bool bPush = State == ESandboxBodyState::Falling && Running(StateEnteredS, Tuning.Balance.FallEaseS);
+	bool bPush = States.Now == ESandboxBodyState::Falling && Running(States.EnteredS, Tuning.Balance.FallEaseS);
 	for (int32 Index = FMath::Max(StepLog.Num() - 2, 0); Index < StepLog.Num() && !bPush; ++Index)
 	{
 		bPush = IsUpright() && StepLog[Index].LandS >= 0.0 && Running(StepLog[Index].LandS, Tuning.Balance.LandEaseS);
@@ -17442,7 +17536,7 @@ void USandboxBodyController::UpdateStaggerHold(bool bAtOnce)
 	}
 	// Back inside a stagger, over assist.stagger_hold_fade_s as it went (at once it would set the whole hold against whatever tilt
 	// the pelvis has come to without it).
-	if (Limits.StaggerHoldAfterHitS > 0.0 && !bAtOnce && State == ESandboxBodyState::Stagger && Share > StaggerHoldShare && Limits.StaggerHoldFadeS > 0.0)
+	if (Limits.StaggerHoldAfterHitS > 0.0 && !bAtOnce && States.Now == ESandboxBodyState::Stagger && Share > StaggerHoldShare && Limits.StaggerHoldFadeS > 0.0)
 	{
 		Share = FMath::Min(Share, StaggerHoldShare + FMath::Max(ElapsedS - StaggerHoldAtS, 0.0) / Limits.StaggerHoldFadeS);
 	}
@@ -17450,7 +17544,7 @@ void USandboxBodyController::UpdateStaggerHold(bool bAtOnce)
 	if (Share != StaggerHoldShare)
 	{
 		StaggerHoldShare = Share;
-		if (State == ESandboxBodyState::Stagger)
+		if (States.Now == ESandboxBodyState::Stagger)
 		{
 			PushTuningToControls();
 		}
@@ -17522,7 +17616,7 @@ void USandboxBodyController::PushTuningToControls()
 			}
 		}
 		// Audit 10 (life.lie_rest): a lying body that settles brings its legs and arms to the rest pose with muscles of its own, in by its share.
-		if (LieRestShare > 0.0 && State == ESandboxBodyState::Lying && (Muscle.Group == ESandboxMuscleGroup::Legs || Muscle.Group == ESandboxMuscleGroup::Arms))
+		if (LieRestShare > 0.0 && States.Now == ESandboxBodyState::Lying && (Muscle.Group == ESandboxMuscleGroup::Legs || Muscle.Group == ESandboxMuscleGroup::Arms))
 		{
 			// (Less by a cover's share: a cover begun while the settle's share goes has its own muscles.)
 			const double Settle = LieRestShare * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
@@ -17531,7 +17625,7 @@ void USandboxBodyController::PushTuningToControls()
 			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.LieRestDampingS, Settle);
 		}
 		// Decision 486 (life.supine_arms_*): the arms of a body on its back let down by muscles of their own, in by their share.
-		if (SupineArmsShare > 0.0 && State == ESandboxBodyState::Lying && Muscle.Group == ESandboxMuscleGroup::Arms)
+		if (SupineArmsShare > 0.0 && States.Now == ESandboxBodyState::Lying && Muscle.Group == ESandboxMuscleGroup::Arms)
 		{
 			const double Settle = SupineArmsShare * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
 			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Tuning.Life.SupineArmsNmPerRad, Settle);
@@ -17635,7 +17729,7 @@ void USandboxBodyController::PushTuningToControls()
 		// sank 0.6 cm. (A spring there would pull toward what is laid over the clip's layer as it fades, the breath and a palm.) 0: as
 		// before, bit for bit.
 		// (Not the arms: damped there, the first motion of the get-up, a hand's, was 0.1 cm in its first 0.3 s for 4, an empty pause.)
-		if (Tuning.GetUp.EaseDampingFloor > 0.0 && State == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.bRolled &&
+		if (Tuning.GetUp.EaseDampingFloor > 0.0 && States.Now == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.bRolled &&
 			Muscle.Group != ESandboxMuscleGroup::Arms)
 		{
 			const double FloorDamping = Group.StiffnessNmPerRad * Tuning.GetUp.EaseDampingFloor * HeldArm * TorqueToUnreal / ChaosAngularDriveDampingScale() *
@@ -17708,7 +17802,7 @@ void USandboxBodyController::PushTuningToControls()
 			Slot.VerticalNPerM = 0.0;
 			Slot.AngularNmPerRad = 0.0;
 		}
-		if (State == ESandboxBodyState::GetUp)
+		if (States.Now == ESandboxBodyState::GetUp)
 		{
 			const double Ease = AssistStateEase();
 			Slot.HorizontalNPerM *= Ease;
@@ -17853,7 +17947,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		// (Decision 533: a lying body's look at its leg ends as it leaves the floor; the get-up's own looks are the upright rules'.)
 		constexpr double LookLyingFrontZ = 0.3;
-		const bool bMayLook = bLookBlowLying ? State == ESandboxBodyState::Lying && TrunkForward().Z >= LookLyingFrontZ : CanLookAtBlow();
+		const bool bMayLook = bLookBlowLying ? States.Now == ESandboxBodyState::Lying && TrunkForward().Z >= LookLyingFrontZ : CanLookAtBlow();
 		if (!bMayLook || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS || Tuning.Behaviour.LookAtBlow <= 0.5)
 		{
 			bLookBlowLying = false;
@@ -17895,8 +17989,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// R6 and R10 (behaviour.watch_lying; FR-48): a body that lies watches the player standing over it, after it has lain a moment.
 	bool bWatching = false;
-	if (!bLookingAtBlow && !bGazeSteered && Tuning.Behaviour.WatchLying > 0.5 && State == ESandboxBodyState::Lying &&
-		ElapsedS - StateEnteredS >= Tuning.Behaviour.WatchLyingAfterS && !IsPosedFromOutside())
+	if (!bLookingAtBlow && !bGazeSteered && Tuning.Behaviour.WatchLying > 0.5 && States.Now == ESandboxBodyState::Lying &&
+		ElapsedS - States.EnteredS >= Tuning.Behaviour.WatchLyingAfterS && !IsPosedFromOutside())
 	{
 		FVector ViewerCm;
 		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
@@ -17930,7 +18024,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		PressLookCm = FramePointCm;
 	}
-	if (((Tuning.Life.HoldLook > 0.5 && !Sense.Holds.IsEmpty()) || bPressed) && State == ESandboxBodyState::Standing && !IsPosedFromOutside())
+	if (((Tuning.Life.HoldLook > 0.5 && !Sense.Holds.IsEmpty()) || bPressed) && States.Now == ESandboxBodyState::Standing && !IsPosedFromOutside())
 	{
 		if (HoldLookSinceS < 0.0)
 		{
@@ -17978,8 +18072,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	// Decision 448 (life.prone_turn): a body that has lain on its front a while turns its face to a side, at a pace of its own.
 	bool bProneTurning = false;
-	if (Tuning.Life.ProneTurn > 0.5 && !bIdleLooking && !bLookingAtBlow && !bWatching && !bGazeSteered && State == ESandboxBodyState::Lying &&
-		ElapsedS - StateEnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !bProtectPose && Sense.Holds.IsEmpty())
+	if (Tuning.Life.ProneTurn > 0.5 && !bIdleLooking && !bLookingAtBlow && !bWatching && !bGazeSteered && States.Now == ESandboxBodyState::Lying &&
+		ElapsedS - States.EnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !bProtectPose && Sense.Holds.IsEmpty())
 	{
 		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down), and,
 		// once turned, kept to about 27 degrees further so that a body on the edge does not turn and return by turns (the review).
@@ -18002,7 +18096,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			bProneTurning = true;
 		}
 	}
-	if (State != ESandboxBodyState::Lying)
+	if (States.Now != ESandboxBodyState::Lying)
 	{
 		ProneTurnSide = 0;
 	}
@@ -18044,7 +18138,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		// (Only a body that stands or flinches and holds no belly: bent on a stagger's steps or on a doubling over it walked twice as
 		// many steps, palm_face_then_belly 8 for 4.)
 		const bool bStoop = FaceHoldSide >= 0 && bFaceHoldPlaced && !bBellyHoldOn &&
-			(State == ESandboxBodyState::Standing || State == ESandboxBodyState::Flinch);
+			(States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch);
 		FaceHoldStoopShare = bStoop ? (Life.FaceHoldStoopInS > 0.0 ? FMath::Min(FaceHoldStoopShare + DeltaTime / Life.FaceHoldStoopInS, 1.0) : 1.0)
 			: (Life.FaceHoldStoopOutS > 0.0 ? FMath::Max(FaceHoldStoopShare - DeltaTime / Life.FaceHoldStoopOutS, 0.0) : 0.0);
 	}
@@ -18082,13 +18176,13 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// place as it comes to lie; a body that did not go down within belly_curl_wait_s forgets it.
 	if (bBellyCurlPending)
 	{
-		if (State == ESandboxBodyState::Lying && Tuning.Behaviour.Protect > 0.5)
+		if (States.Now == ESandboxBodyState::Lying && Tuning.Behaviour.Protect > 0.5)
 		{
 			bBellyCurlPending = false;
 			++BehaviourView.BellyCurls;
 			StartCover(BellyCurlPlace, BellyCurlNs, BellyCurlBone, 0.0);
 		}
-		else if (ElapsedS - BellyCurlS > Tuning.Behaviour.BellyCurlWaitS || State == ESandboxBodyState::GetUp || Tuning.Behaviour.BellyCurl <= 0.5)
+		else if (ElapsedS - BellyCurlS > Tuning.Behaviour.BellyCurlWaitS || States.Now == ESandboxBodyState::GetUp || Tuning.Behaviour.BellyCurl <= 0.5)
 		{
 			bBellyCurlPending = false;
 		}
@@ -18130,7 +18224,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 				bFallHurtSpent = false;
 			}
 			if (bOnWorld && !bHeadOnWorld && IntoMps >= Tuning.Behaviour.FallHurtFromMps && !bKnockFaceOn && !bKnockFacePending &&
-				(State == ESandboxBodyState::Falling || State == ESandboxBodyState::Lying) && (Tuning.Behaviour.FallHurtSide <= 0.5 || !bFallHurtSpent))
+				(States.Now == ESandboxBodyState::Falling || States.Now == ESandboxBodyState::Lying) && (Tuning.Behaviour.FallHurtSide <= 0.5 || !bFallHurtSpent))
 			{
 				bKnockFacePending = true;
 				KnockFaceS = ElapsedS;
@@ -18232,7 +18326,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		UpdateHeldArms(DeltaTime);
 	}
 	// The plank after a get-up, measured (read only): the same rule as while getting up, for 3 s after it ended standing.
-	if (State != ESandboxBodyState::GetUp && GetUpView.DurationS >= 0.0 && ElapsedS - (GetUpView.StartedS + GetUpView.DurationS) <= 3.0 &&
+	if (States.Now != ESandboxBodyState::GetUp && GetUpView.DurationS >= 0.0 && ElapsedS - (GetUpView.StartedS + GetUpView.DurationS) <= 3.0 &&
 		IsPlank(Sense.Balance, WeightN))
 	{
 		GetUpView.PlankAfterS += DeltaTime;
@@ -18302,21 +18396,21 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			!PalmRun[0].bLetting && !PalmRun[1].bLetting && FaceHoldSide < 0 && !bKnockFacePending;
 		bSupineArmsTaken = !bArmsFree;
 		const bool bOn = Tuning.Life.SupineArms > 0.5 &&
-			((State == ESandboxBodyState::Lying && bArmsFree && FrontZ >= (bSupineArms ? TurnedZ : FlatZ)) ||
-				(State == ESandboxBodyState::GetUp && bSupineArms));
+			((States.Now == ESandboxBodyState::Lying && bArmsFree && FrontZ >= (bSupineArms ? TurnedZ : FlatZ)) ||
+				(States.Now == ESandboxBodyState::GetUp && bSupineArms));
 		if (bOn != bSupineArms)
 		{
 			bSupineArms = bOn;
-			SupineArmsSinceS = bOn && State == ESandboxBodyState::Lying ? ElapsedS : SupineArmsSinceS;
+			SupineArmsSinceS = bOn && States.Now == ESandboxBodyState::Lying ? ElapsedS : SupineArmsSinceS;
 			// Eased in, and out for a body that turned off its back; a body that fell again takes its fall's pose as a fall does; one
 			// that stands has its stance already (the arms are only for a body that is down).
-			if ((State == ESandboxBodyState::Lying || State == ESandboxBodyState::GetUp) && !bProtectPose)
+			if ((States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp) && !bProtectPose)
 			{
 				PoseBlendOverrideS = Tuning.Life.LieRestBlendS;
 				ApplyPose();
 				PoseBlendOverrideS = -1.0;
 			}
-			else if (State == ESandboxBodyState::Falling)
+			else if (States.Now == ESandboxBodyState::Falling)
 			{
 				ApplyPose();
 			}
@@ -18325,12 +18419,12 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// Decision 486: the arms let down by muscles of their own while the body lies, in by their share, then the lying body's own again.
 	if (bSupineArms || SupineArmsShare > 0.0)
 	{
-		const double Goal = bSupineArms && State == ESandboxBodyState::Lying && SupineArmsSinceS >= 0.0 &&
+		const double Goal = bSupineArms && States.Now == ESandboxBodyState::Lying && SupineArmsSinceS >= 0.0 &&
 			ElapsedS - SupineArmsSinceS < Tuning.Life.LieRestBlendS + Tuning.Life.SupineArmsHoldS ? 1.0 : 0.0;
 		const double Step = Tuning.Life.LieRestBlendS > 0.0 ? DeltaTime / Tuning.Life.LieRestBlendS : 1.0;
 		// (Decision 493, life.supine_arms_yield: taken by a cover, a palm or an offered hand, at once.)
 		const bool bYield = Tuning.Life.SupineArmsYield > 0.5 && bSupineArmsTaken;
-		const double Share = State != ESandboxBodyState::Lying || bYield ? 0.0
+		const double Share = States.Now != ESandboxBodyState::Lying || bYield ? 0.0
 			: Goal > SupineArmsShare ? FMath::Min(SupineArmsShare + Step, 1.0) : FMath::Max(SupineArmsShare - Step, 0.0);
 		if (Share != SupineArmsShare)
 		{
@@ -18348,7 +18442,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		constexpr double ProneKeepZ = -0.45;
 		// 2: only once the body lies, not in its fall's last moments. Switched off live: the fall's legs again.
 		const bool bDown = Tuning.Life.ProneLegs > 0.5 &&
-			((State == ESandboxBodyState::Falling && Tuning.Life.ProneLegs < 1.5) || State == ESandboxBodyState::Lying) &&
+			((States.Now == ESandboxBodyState::Falling && Tuning.Life.ProneLegs < 1.5) || States.Now == ESandboxBodyState::Lying) &&
 			TrunkForward().Z <= (bProneLegsDown ? ProneKeepZ : ProneZ);
 		if (bDown != bProneLegsDown)
 		{
@@ -18632,7 +18726,7 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 			// over the body, not at the old support. (From the old support, the planted legs pulled the body back
 			// toward it, 40% of the way, and a 30 N*s push caught by a step with 10 cm to spare rebounded out of the
 			// other side of the new support and took a second step.) The legs' frames go over smoothly (UpdateStep).
-			const FSandboxSensedBody* Body = State == ESandboxBodyState::Stagger ? SenseBody(Assist.Bone) : nullptr;
+			const FSandboxSensedBody* Body = States.Now == ESandboxBodyState::Stagger ? SenseBody(Assist.Bone) : nullptr;
 			if (Body && Body->IsValidBodyInstance())
 			{
 				const FVector At = Body->GetUnrealWorldTransform().GetLocation() - FVector(Assist.AppliedLeanCm * Assist.LeanFactor, 0.0);
@@ -18888,7 +18982,7 @@ void USandboxBodyController::UpdateAssistLoad()
 		const FVector TargetCom = Goal.TransformPositionNoScale(Body->GetMassSpaceLocal().GetLocation());
 		const FVector ErrorM = (TargetCom - Body->GetCOMPosition()) * 0.01;
 		const FVector VelocityMps = Body->GetUnrealWorldVelocity() * 0.01 - GoalVelocityMps;
-		if (State == ESandboxBodyState::GetUp)
+		if (States.Now == ESandboxBodyState::GetUp)
 		{
 			const double Ease = AssistStateEase();
 			Slot.HorizontalNPerM *= Ease;
