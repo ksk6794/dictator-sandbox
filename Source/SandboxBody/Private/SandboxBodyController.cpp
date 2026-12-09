@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxHeadLevel.h"
 #include "Behaviours/SandboxVary.h"
 #include "Animation/AnimSequence.h"
 #include "AnimationRuntime.h"
@@ -473,9 +474,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	Stir = nullptr;
 	Vary = nullptr;
 	ArmSwing = nullptr;
+	HeadLevel = nullptr;
 	MakeBehaviours(true);
-	HeadLevelShare = 0.0;
-	bHeadLevelRead = false;
 	IdleCalmS = 0.0;
 	IdleLookDueS = -1.0;
 	IdleLookUntilS = -1.0;
@@ -620,6 +620,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!ArmSwing && Tuning.Life.ArmSwing > 0.0)
 	{
 		ArmSwing = static_cast<FSandboxArmSwing*>(Behaviours.Add_GetRef(MakeUnique<FSandboxArmSwing>(*this)).Get());
+	}
+	if (!HeadLevel && Tuning.Life.HeadLevel > 0.0)
+	{
+		HeadLevel = static_cast<FSandboxHeadLevel*>(Behaviours.Add_GetRef(MakeUnique<FSandboxHeadLevel>(*this)).Get());
 	}
 }
 
@@ -2050,18 +2054,13 @@ void USandboxBodyController::UpdatePoseTurns()
 		MergeTurn(Turns, NeckMeshIndex, Look);
 	}
 	// Audit 10 (life.head_level): the neck turned against the chest's tilt, so that the head stays level while the trunk leans.
-	if (HeadLevelShare > 0.0 && bHeadLevelRead && NeckMeshIndex != INDEX_NONE)
+	FVector LevelAxis;
+	double LevelAngle = 0.0;
+	if (HeadLevel && NeckMeshIndex != INDEX_NONE && HeadLevel->NeckAsk(LevelAxis, LevelAngle))
 	{
-		FVector Axis = FVector::XAxisVector;
-		double Angle = 0.0;
-		FQuat::FindBetweenNormals(FVector::UpVector, HeadLevelUp).ToAxisAndAngle(Axis, Angle);
-		Angle = FMath::Min(Angle * Tuning.Life.HeadLevel * FMath::SmoothStep(0.0, 1.0, HeadLevelShare), FMath::DegreesToRadians(Tuning.Life.HeadLevelMaxDeg));
-		if (Angle > UE_KINDA_SMALL_NUMBER)
-		{
-			const FQuat InComponent(Axis, Angle);
-			MergeTurn(Turns, NeckMeshIndex, (NeckRefRotation.Inverse() * InComponent * NeckRefRotation).GetNormalized());
-			BehaviourView.HeadLevelMaxDeg = FMath::Max(BehaviourView.HeadLevelMaxDeg, FMath::RadiansToDegrees(Angle));
-		}
+		const FQuat InComponent(LevelAxis, LevelAngle);
+		MergeTurn(Turns, NeckMeshIndex, (NeckRefRotation.Inverse() * InComponent * NeckRefRotation).GetNormalized());
+		BehaviourView.HeadLevelMaxDeg = FMath::Max(BehaviourView.HeadLevelMaxDeg, FMath::RadiansToDegrees(LevelAngle));
 	}
 	// Doubled over: the pose of it, as much as is on now (FeelFrame), on top of whatever else turns the joints.
 	if (DoubledWeight > 0.0)
@@ -6491,53 +6490,6 @@ void USandboxBodyController::UpdateIdleLife(double DeltaTime)
 		const FVector World = SupportRotation.RotateVector(FVector(IdleShiftNowCm, 0.0, 0.0));
 		IdleShiftWorldCm = FVector2D(World.X, World.Y);
 		BehaviourView.IdleShiftMaxCm = FMath::Max(BehaviourView.IdleShiftMaxCm, FMath::Abs(IdleShiftNowCm));
-	}
-}
-
-void USandboxBodyController::UpdateHeadLevel(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateHeadLevel);
-	// Nothing at all while the switch is 0 and nothing of it is left on the neck.
-	const FSandboxLifeTuning& Life = Tuning.Life;
-	if (Life.HeadLevel <= 0.0 && HeadLevelShare <= 0.0)
-	{
-		return;
-	}
-	const FSandboxSensedBody* Chest = Mesh ? SenseBody(Tuning.Rig.Chest) : nullptr;
-	// On its feet only: a fall has its own head (fall.head*), and a get-up's neck is the clip's.
-	const bool bOnFeet = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
-	// Made again after the owner's answer (decision 369, fix 2): not while a guard is up (its wrist's place is worked out from the
-	// head's, and the neck's turn threw it 114 degrees in a frame), nor while a wall or a push holds the body (a body pushed
-	// sideways into a wall fell: the head brought upright takes the weight off the wall). Either lets the neck go as slowly as it
-	// came; only leaving the feet lets it go at once.
-	const bool bFeet = bOnFeet && IsUpright();
-	const bool bOn = Life.HeadLevel > 0.0 && bFeet && !IsPosedFromOutside() && Chest && Chest->IsValidBodyInstance() && NeckMeshIndex != INDEX_NONE &&
-		GuardSide < 0 && GuardSecond < 0 && !IsPushedOrHeld();
-	const double TimeS = bOn || bFeet ? Life.HeadLevelInS : Life.HeadLevelOutS;
-	const double Step = TimeS > 0.0 ? DeltaTime / TimeS : 1.0;
-	HeadLevelShare = FMath::Clamp(HeadLevelShare + (bOn ? Step : -Step), 0.0, 1.0);
-	if (HeadLevelShare <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
-	{
-		HeadLevelShare = 0.0;
-		bHeadLevelRead = false;
-		return;
-	}
-	// The world's up as the chest sees it, brought to the component's frame of the reference pose: the turn from the component's up
-	// to it is the turn that, laid on the neck as the gaze's is, stands the head's top up again whatever the chest's tilt.
-	const FVector Up = ChestRefRotation.RotateVector(Chest->GetUnrealWorldTransform().GetRotation().UnrotateVector(FVector::UpVector)).GetSafeNormal();
-	if (Up.IsNearlyZero())
-	{
-		return;
-	}
-	if (!bHeadLevelRead)
-	{
-		HeadLevelUp = Up;
-		bHeadLevelRead = true;
-	}
-	else
-	{
-		const double Follow = Life.HeadLevelFollowS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Life.HeadLevelFollowS) : 1.0;
-		HeadLevelUp = (HeadLevelUp + (Up - HeadLevelUp) * Follow).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 	}
 }
 
@@ -18274,7 +18226,10 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		Stir->Tick(DeltaTime);
 	}
-	UpdateHeadLevel(DeltaTime);
+	if (HeadLevel)
+	{
+		HeadLevel->Tick(DeltaTime);
+	}
 	UpdateIdleLife(DeltaTime);
 	if (Vary)
 	{

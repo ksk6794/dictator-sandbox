@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxHeadLevel;
 class FSandboxArmSwing;
 class UPhysicalMaterial;
 class UPhysicsControlComponent;
@@ -603,19 +604,14 @@ private:
 	/** Audit 10 (life.vary, life.arm_swing). */
 	FSandboxVary* Vary = nullptr;
 	FSandboxArmSwing* ArmSwing = nullptr;
+	/** Audit 10 (life.head_level). */
+	FSandboxHeadLevel* HeadLevel = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
-	/**
-	 * Audit 10 (life.head_level): how much of the levelling is on (0 to 1, eased), and where the world's up is as the chest sees it,
-	 * in the component's frame of the reference pose (followed with the reflex's lag; valid once read).
-	 */
-	double HeadLevelShare = 0.0;
-	FVector HeadLevelUp = FVector::UpVector;
-	bool bHeadLevelRead = false;
-	void UpdateHeadLevel(double DeltaTime);
 	/**
 	 * Audit 10 (life.idle_look, life.idle_shift): how long the body has been calm; the look about (when the next is due, until when
 	 * this one lasts, -1 none, and where it goes in the support's frame); the shift of the weight (when the next is due, its goal
