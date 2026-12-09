@@ -20367,7 +20367,7 @@ switched off loads the module and runs its script. `Tools\scenario.ps1 -VR` prin
 headset: what SteamVR answers for the PlayStation VR2, the share, whether the engine's "the lenses' hidden area" then reads "given by
 the runtime", and the frame against `-CVars "sandbox.XR.VisibilityMask=0"`.
 
-## A knockdown from ahead: the head back and the body over backward (decision 537, at 0)
+## A knockdown from ahead: the head back and the body over backward (decision 540, on)
 
 The owner's second ask of his session of 9 December. Swings written for it (`bat_arc`'s way, the hand on a circle round the shoulder):
 a level arc across the face and an upright one into the chin, at 0.4 s for their arc. The level one at 9.9 to 12.5 m/s at the head glanced,
@@ -20382,7 +20382,7 @@ hard backward fall 3.2); in by 20 with the trunk straight, 0.23 to 0.49 m/s, eve
 `strike_kick_head_knockdown`, `strike_punch_head`, and six `palm_*` that lay the body down by a knockdown first. Three fail: `palm_knockdown_face`
 (both palms on the face after a knockdown, decision 137: 4.66 and 5.72 cm for 3 and 1.5, no contact; the body lies straighter), and
 `palm_kick_lying_belly`, `palm_kick_lying_thigh` (the palm on the place 0.23 and 0.28 s for 0.7 and 0.8). Pairs `Saved\Films\p537_chin5`,
-`p537_punch5` and `p537_palmface`. Waits for the owner's look.
+`p537_punch5` and `p537_palmface`. Built under the number 537, which the textures' cap had taken an hour before; renumbered 540.
 
 ## The headset's frame in the headset (9 December 2026)
 
@@ -20413,3 +20413,14 @@ the corners of this view are wall and floor, cheap in the base pass. At 4.7 ms t
 later runs keep 90 frames a second (11.12 ms); the first runs of a session have longer intervals at their p99 while the GPU stays
 under 6.3 ms, so what drops a frame there is not the GPU. Dynamic resolution (D3) and the hair's voxels (D5) are not needed for the
 frame.
+
+On by the owner's yes (13:10). The palms after it (`Saved\Sweeps\t537_p` to `t537_p4`, the three failing `palm_*` beside the knockdowns from
+ahead): neither the neck's slack (0 to 0.3 s, 0.1 to 0.5 of its tone), nor the arms out by 40 instead of 25, nor the knees by 50 put the right
+palm on the face in `palm_knockdown_face` (3.3 to 5.2 cm); with `fall_back`'s whole pose in the knockout's place 14 to 18 cm. The elbows by 60
+for 20 put both palms on the face after every knockdown from ahead (`strike_punch_head` 0 and 0.34 cm, the face held 2.5 s; the bat at the face
+0 and 0.71; the head at the floor 0.29 to 0.42 m/s) and leave the three `palm_*` where they were: their body is laid down by a scripted push of
+50 N*s at the head's middle, which through the loose neck lays it as no hand did, and they are of the palms on a lying body, so they run with
+the switch at 0 (a console event at 0 s). The files' values: `knockout_back` 1, `lowerarm_*` 60. The suite against `rev536b`: 444 of 444 (an earlier run's `vr_room_perf`, which wrote nothing, passed alone and in this one with its hashes), seven moved: the four knockdowns from ahead and
+`palm_cover_leg_lying`, `palm_cover_trunk_lying`, `palm_fist_lying_belly`, each passing; `strike_punch_head` and `strike_kick_head_knockdown`
+now hold the palms to 1.5 and 2 cm of the face. The scorecard `-Quick` (`Saved\Natural\n537`): C15 and C16 as at `n536` (no head strikes;
+0.47 m/s by blows), C25 386 N*m; C44 reads `palm_knockdown_face`, now run at 0, and leaves it out. Baseline `rev540`.

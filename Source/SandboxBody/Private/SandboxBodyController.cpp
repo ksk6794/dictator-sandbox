@@ -642,7 +642,7 @@ void USandboxBodyController::ApplyPose()
 		{
 			Pose = &Tuning.Poses.FallCurl;
 		}
-		// Decision 537 (fall.knockout_back): knocked down by a blow at the face from ahead, it goes over backward with the knees a little
+		// Decision 540 (fall.knockout_back): knocked down by a blow at the face from ahead, it goes over backward with the knees a little
 		// bent and the head back while it falls; lying, the backward fall's pose again.
 		if (IsKnockoutBackFall())
 		{
@@ -13016,7 +13016,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				++Knockdowns;
 				KnockdownsBySpeed += bFelledBySum ? 0 : 1;
 				KnockdownFallS = ElapsedS;
-				// Decision 537 (fall.knockout_back): a blow that pushes the head back against the way the trunk faces, the face's or the
+				// Decision 540 (fall.knockout_back): a blow that pushes the head back against the way the trunk faces, the face's or the
 				// chin's from ahead.
 				KnockoutBackS = -1.0;
 				if (Tuning.FallAim.KnockoutBack > 0.5)
@@ -14468,7 +14468,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		}
 		Follow(ToneStiffness[Group], GoalStiffness);
 		Follow(ToneDamping[Group], GoalDampingNow);
-		// Decision 537 (fall.knockout_back): the neck let go at once for knockout_neck_s after a knockdown from ahead, so that the head goes
+		// Decision 540 (fall.knockout_back): the neck let go at once for knockout_neck_s after a knockdown from ahead, so that the head goes
 		// with the blow; then back by the tone's rise.
 		if (Group == static_cast<int32>(ESandboxMuscleGroup::Neck) && IsKnockoutBackFall() && ElapsedS - KnockoutBackS < Tuning.FallAim.KnockoutNeckS)
 		{

@@ -481,7 +481,7 @@
     "ready_catch_sign": 1,
     "plain_falls": 1,
     "plain_back_share": 0.5,
-    "knockout_back": 0,
+    "knockout_back": 1,
     "knockout_front_share": 0.3,
     "knockout_neck_s": 0.3,
     "knockout_neck_share": 0.1,

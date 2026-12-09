@@ -1,4 +1,5 @@
 {
+  "description": "Decision 540: the body is laid down by a scripted push of 50 N*s at the head's middle with fall.knockout_back at 0. This scenario is of the palms on a lying body, and a push that large thrown through the knockout's loose neck laid the body so that the right palm stopped 5 cm off the face; the knockout's own face hold is strike_punch_head's and strike_kick_head_knockdown's.",
   "name": "palm_kick_lying_belly",
   "duration_s": 22.0,
   "body": {
@@ -21,6 +22,11 @@
     "get_up": true
   },
   "events": [
+    {
+      "t": 0,
+      "type": "console",
+      "command": "Sandbox.Tune fall.knockout_back=0"
+    },
     {
       "t": 3.0,
       "type": "impulse",

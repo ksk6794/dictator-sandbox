@@ -1519,7 +1519,7 @@ private:
 	bool bHeadFelled = false;
 	/** When the last knockdown by a hit on the head began its fall (fall.plain_falls leaves that fall as it is), -1 before any. */
 	double KnockdownFallS = -1.0;
-	/** Decision 537 (fall.knockout_back): when the last knockdown by a blow that pushed the head back began, -1 before any or for one that did not. */
+	/** Decision 540 (fall.knockout_back): when the last knockdown by a blow that pushed the head back began, -1 before any or for one that did not. */
 	double KnockoutBackS = -1.0;
 	/** Whether the knockout's fall is the body's fall now: a knockdown from ahead, its fall not yet lying (ApplyPose, the neck's tone). */
 	bool IsKnockoutBackFall() const;
