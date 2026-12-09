@@ -25,6 +25,8 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxProneLegs;
+class FSandboxSupineArms;
 class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
@@ -612,9 +614,15 @@ private:
 	FSandboxIdleLife* IdleLife = nullptr;
 	/** Audit 10 (life.lie_rest): made always. */
 	FSandboxLieRest* LieRest = nullptr;
+	/** life.supine_arms (decisions 486, 493). */
+	FSandboxSupineArms* SupineArms = nullptr;
+	/** Decision 449 (life.prone_legs). */
+	FSandboxProneLegs* ProneLegs = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxProneLegs;
+	friend class FSandboxSupineArms;
 	friend class FSandboxLieRest;
 	friend class FSandboxIdleLife;
 	friend class FSandboxHeadLevel;
@@ -653,15 +661,6 @@ private:
 	int32 CoverPeekDraws = 0;
 	/** Decision 448 (life.prone_turn): the side a body on its front turns its face to (-1 or 1; 0 none chosen), and its draws. */
 	int32 ProneTurnSide = 0;
-	/** Decision 449 (life.prone_legs): the body is down on its front and holds its fall's legs let down. */
-	bool bProneLegsDown = false;
-	/** life.supine_arms: the body lies on its back and holds the rest pose's arms. */
-	bool bSupineArms = false;
-	/** Decision 486: since when the arms are let down, and the share of their own muscles. */
-	double SupineArmsSinceS = -1.0;
-	double SupineArmsShare = 0.0;
-	/** Decision 493: another use (a cover, a palm, an offered hand) has the arms of a body that lies. */
-	bool bSupineArmsTaken = false;
 	int32 ProneTurnDraws = 0;
 	/** Audit 10 (life.vary): this answer's factors (FSandboxVary), each 1 while it is not made. */
 	double VaryFlinch() const;

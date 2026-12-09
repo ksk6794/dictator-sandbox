@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxIdleLife.h"
 #include "Behaviours/SandboxHeadLevel.h"
@@ -479,6 +480,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	HeadLevel = nullptr;
 	IdleLife = nullptr;
 	LieRest = nullptr;
+	SupineArms = nullptr;
+	ProneLegs = nullptr;
 	MakeBehaviours(true);
 	HoldLookSinceS = -1.0;
 	bHoldLookAtHand = false;
@@ -513,11 +516,6 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	CoverPeekDraws = 0;
 	ProneTurnSide = 0;
 	ProneTurnDraws = 0;
-	bProneLegsDown = false;
-	bSupineArms = false;
-	SupineArmsSinceS = -1.0;
-	SupineArmsShare = 0.0;
-	bSupineArmsTaken = false;
 	bPullWalkHitEnded = false;
 	LeadTripSumNs = 0.0;
 	LeadTripLastS = -1.0e9;
@@ -619,6 +617,14 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!LieRest && (true))
 	{
 		LieRest = static_cast<FSandboxLieRest*>(Behaviours.Add_GetRef(MakeUnique<FSandboxLieRest>(*this)).Get());
+	}
+	if (!SupineArms && (Tuning.Life.SupineArms > 0.5))
+	{
+		SupineArms = static_cast<FSandboxSupineArms*>(Behaviours.Add_GetRef(MakeUnique<FSandboxSupineArms>(*this)).Get());
+	}
+	if (!ProneLegs && (Tuning.Life.ProneLegs > 0.5))
+	{
+		ProneLegs = static_cast<FSandboxProneLegs*>(Behaviours.Add_GetRef(MakeUnique<FSandboxProneLegs>(*this)).Get());
 	}
 }
 
@@ -724,7 +730,7 @@ void USandboxBodyController::ApplyPose()
 			Pose = &Tuning.Poses.FallKnockout;
 		}
 		// Decision 449 (life.prone_legs): come to lie on its front, the fall's hips and knees let down, so that the shins lie.
-		if (bProneLegsDown)
+		if (ProneLegs && ProneLegs->IsDown())
 		{
 			{
 				Lowered = *Pose;
@@ -740,7 +746,7 @@ void USandboxBodyController::ApplyPose()
 			}
 		}
 		// life.supine_arms: on its back, the rest pose's arms at once (the fall's raised them off the floor); the legs the fall's.
-		if (bSupineArms)
+		if (SupineArms && SupineArms->IsDown())
 		{
 			if (Pose != &Lowered)
 			{
@@ -779,7 +785,7 @@ void USandboxBodyController::ApplyPose()
 			// 27 degrees further while the prone legs are let down: their change is what runs this again, so the two must agree (the review:
 			// a body at -0.5 kept the whole curl and nothing chose again). The legs are the last six joints of a pose (SandboxPoseJoints:
 			// thigh, calf, foot, left then right).
-			const double ProneZ = bProneLegsDown ? -0.45 : -0.6;
+			const double ProneZ = ProneLegs && ProneLegs->IsDown() ? -0.45 : -0.6;
 			constexpr int32 FirstLegJoint = SandboxPoseJointCount - 6;
 			if (Tuning.Behaviour.CoverProneLegs > 0.0 && TrunkForward().Z <= ProneZ)
 			{
@@ -17279,6 +17285,7 @@ void USandboxBodyController::PushTuningToControls()
 			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.LieRestDampingS, Settle);
 		}
 		// Decision 486 (life.supine_arms_*): the arms of a body on its back let down by muscles of their own, in by their share.
+		const double SupineArmsShare = SupineArms ? SupineArms->Share() : 0.0;
 		if (SupineArmsShare > 0.0 && States.Now == ESandboxBodyState::Lying && Muscle.Group == ESandboxMuscleGroup::Arms)
 		{
 			const double Settle = SupineArmsShare * (1.0 - FMath::Clamp(ProtectShare, 0.0, 1.0));
@@ -18043,84 +18050,13 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		LieRest->Tick(DeltaTime);
 	}
-	// life.supine_arms: a body that lies on its back lets its arms down at once; kept through a get-up begun from it.
-	if (Tuning.Life.SupineArms > 0.5 || bSupineArms)
+	if (SupineArms)
 	{
-		// Fixed, as life.lie_rest reads it: on its back within about 37 degrees of straight up; off it under about 17 degrees.
-		constexpr double FlatZ = 0.6;
-		constexpr double TurnedZ = 0.3;
-		const double FrontZ = TrunkForward().Z;
-		// Decision 486: and while no other use has the arms, as life.lie_rest waits (a cover, a palm on the body or being let go, the
-		// knockdown's on the face among them and one still to come, a hand offered): each has its own pose, and the fall's is under it as before.
-		const bool bArmsFree = !bProtectPose && ProtectShare <= 0.0 && !Offer.bActive && !PalmRun[0].bOn && !PalmRun[1].bOn &&
-			!PalmRun[0].bLetting && !PalmRun[1].bLetting && FaceHoldSide < 0 && !bKnockFacePending;
-		bSupineArmsTaken = !bArmsFree;
-		const bool bOn = Tuning.Life.SupineArms > 0.5 &&
-			((States.Now == ESandboxBodyState::Lying && bArmsFree && FrontZ >= (bSupineArms ? TurnedZ : FlatZ)) ||
-				(States.Now == ESandboxBodyState::GetUp && bSupineArms));
-		if (bOn != bSupineArms)
-		{
-			bSupineArms = bOn;
-			SupineArmsSinceS = bOn && States.Now == ESandboxBodyState::Lying ? ElapsedS : SupineArmsSinceS;
-			// Eased in, and out for a body that turned off its back; a body that fell again takes its fall's pose as a fall does; one
-			// that stands has its stance already (the arms are only for a body that is down).
-			if ((States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp) && !bProtectPose)
-			{
-				PoseBlendOverrideS = Tuning.Life.LieRestBlendS;
-				ApplyPose();
-				PoseBlendOverrideS = -1.0;
-			}
-			else if (States.Now == ESandboxBodyState::Falling)
-			{
-				ApplyPose();
-			}
-		}
+		SupineArms->Tick(DeltaTime);
 	}
-	// Decision 486: the arms let down by muscles of their own while the body lies, in by their share, then the lying body's own again.
-	if (bSupineArms || SupineArmsShare > 0.0)
+	if (ProneLegs)
 	{
-		const double Goal = bSupineArms && States.Now == ESandboxBodyState::Lying && SupineArmsSinceS >= 0.0 &&
-			ElapsedS - SupineArmsSinceS < Tuning.Life.LieRestBlendS + Tuning.Life.SupineArmsHoldS ? 1.0 : 0.0;
-		const double Step = Tuning.Life.LieRestBlendS > 0.0 ? DeltaTime / Tuning.Life.LieRestBlendS : 1.0;
-		// (Decision 493, life.supine_arms_yield: taken by a cover, a palm or an offered hand, at once.)
-		const bool bYield = Tuning.Life.SupineArmsYield > 0.5 && bSupineArmsTaken;
-		const double Share = States.Now != ESandboxBodyState::Lying || bYield ? 0.0
-			: Goal > SupineArmsShare ? FMath::Min(SupineArmsShare + Step, 1.0) : FMath::Max(SupineArmsShare - Step, 0.0);
-		if (Share != SupineArmsShare)
-		{
-			SupineArmsShare = Share;
-			PushTuningToControls();
-		}
-	}
-	BehaviourView.bArmsSettlingNow = SupineArmsShare > 0.0;
-	// Decision 449 (life.prone_legs): a body come down on its front, falling or lying, lets its fall's hips and knees down at once.
-	if (Tuning.Life.ProneLegs > 0.5 || bProneLegsDown)
-	{
-		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.prone_turn): in a fall, landed;
-		// once let down, kept to about 27 degrees further, so that a body on the edge does not change its legs by turns (the review).
-		constexpr double ProneZ = -0.6;
-		constexpr double ProneKeepZ = -0.45;
-		// 2: only once the body lies, not in its fall's last moments. Switched off live: the fall's legs again.
-		const bool bDown = Tuning.Life.ProneLegs > 0.5 &&
-			((States.Now == ESandboxBodyState::Falling && Tuning.Life.ProneLegs < 1.5) || States.Now == ESandboxBodyState::Lying) &&
-			TrunkForward().Z <= (bProneLegsDown ? ProneKeepZ : ProneZ);
-		if (bDown != bProneLegsDown)
-		{
-			bProneLegsDown = bDown;
-			// Decision 482 (behaviour.cover_prone_legs): a body that covers itself changes its cover's legs with this too, and they come
-			// over the cover's own blend, as the cover does (a fresh reader of 8 December: over the fall's 0.15 s the thighs' targets went
-			// 40 degrees and the knees' 55 in that time).
-			const bool bCoverLegs = bProtectPose && Tuning.Behaviour.CoverProneLegs > 0.0;
-			if (bCoverLegs)
-			{
-				PoseBlendOverrideS = Tuning.Behaviour.ProtectBlendS;
-			}
-			ApplyPose();
-			if (bCoverLegs)
-			{
-				PoseBlendOverrideS = -1.0;
-			}
-		}
+		ProneLegs->Tick(DeltaTime);
 	}
 	UpdateStrategies(DeltaTime);
 	UpdatePlacements(DeltaTime);
