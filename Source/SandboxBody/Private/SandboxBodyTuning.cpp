@@ -1164,6 +1164,11 @@ const TCHAR* const SandboxJointKinds[SandboxJointKindCount] = {
 
 const FSandboxJointScale* FSandboxBodyTuning::JointScale(FName ChildBone) const
 {
+	return JointScaleOfKind(JointKindOf(ChildBone));
+}
+
+int32 FSandboxBodyTuning::JointKindOf(FName ChildBone)
+{
 	FString Kind = ChildBone.ToString();
 	if (Kind.EndsWith(TEXT("_l")) || Kind.EndsWith(TEXT("_r")))
 	{
@@ -1173,10 +1178,10 @@ const FSandboxJointScale* FSandboxBodyTuning::JointScale(FName ChildBone) const
 	{
 		if (Kind == SandboxJointKinds[Index])
 		{
-			return &Joints[Index];
+			return Index;
 		}
 	}
-	return nullptr;
+	return INDEX_NONE;
 }
 
 const TCHAR* const SandboxPoseJoints[SandboxPoseJointCount] = {

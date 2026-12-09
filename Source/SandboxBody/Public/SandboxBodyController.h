@@ -4,6 +4,7 @@
 #include "Components/ActorComponent.h"
 #include "PhysicsEngine/ConstraintInstance.h"
 #include "SandboxBodyTuning.h"
+#include "SandboxBoneFacts.h"
 #include "SandboxCarry.h"
 #include "SandboxChance.h"
 #include "SandboxClipPose.h"
@@ -1217,6 +1218,8 @@ private:
 		FName ParentBone;
 		FName ChildBone;
 		ESandboxMuscleGroup Group = ESandboxMuscleGroup::Spine;
+		/** The child's joint kind (FSandboxBodyTuning::JointKindOf), -1 for none: Tuning.JointScaleOfKind. */
+		int32 JointKind = INDEX_NONE;
 		/** The child's orientation relative to the parent in the reference pose. */
 		FQuat ReferenceRelative = FQuat::Identity;
 		/** The drive as PushTuningToControls last handed it over, for GetControlView. */
@@ -2216,6 +2219,13 @@ private:
 	double RestS = 0.0;
 
 	TArray<FMuscle> Muscles;
+	/** What the tick asks of a bone's name, worked out once at Start from the mesh's skeleton (AQ-2). */
+	FSandboxBoneTable BoneTable;
+	ESandboxMuscleGroup GroupOf(FName Bone) const { return BoneTable.GroupOf(Bone); }
+	/** The mesh's animation instance as the sandbox's, cast again only when the mesh has another (AQ-2). */
+	USandboxAnimInstance* AnimInstance() const;
+	mutable TWeakObjectPtr<UAnimInstance> AnimSeen;
+	mutable TWeakObjectPtr<USandboxAnimInstance> AnimCast;
 	TArray<FAssist> Assists;
 	/** The pelvis's assist, if the body has one. */
 	const FAssist* FindPelvisAssist() const { return Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }); }

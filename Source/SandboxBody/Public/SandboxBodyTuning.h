@@ -3319,6 +3319,10 @@ struct SANDBOXBODY_API FSandboxBodyTuning
 	FSandboxLifeTuning Life;
 	/** The values of the joint whose child is this bone (its kind with the side taken off); null for a bone of no kind. */
 	const FSandboxJointScale* JointScale(FName ChildBone) const;
+	/** The same by the kind's index (JointKindOf, kept by the controller's table of bones); null for -1. */
+	const FSandboxJointScale* JointScaleOfKind(int32 Kind) const { return Kind >= 0 && Kind < SandboxJointKindCount ? &Joints[Kind] : nullptr; }
+	/** The index into SandboxJointKinds of the joint whose child is this bone (its name with the side taken off), -1 for none. */
+	static int32 JointKindOf(FName ChildBone);
 
 	FSandboxAssistTuning Pelvis;
 	FSandboxAssistTuning Chest;
