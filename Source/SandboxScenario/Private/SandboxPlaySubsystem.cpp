@@ -401,9 +401,10 @@ void USandboxPlaySubsystem::TellPerception()
 	bViewerToldLastFrame = bViewer;
 	if (!bPerception)
 	{
-		// The head, the player's capsule in a headset (a viewer too) and the hands (for give_hand alone): the body does not perceive.
-		FScenarioStage::TellBodyWhatMoves(bHandsSeen && Pawn.IsValid() ? Pawn->GetRig() : nullptr, {}, Character,
-			bViewer ? TConstArrayView<FSandboxSeen>(&Viewer, 1) : TConstArrayView<FSandboxSeen>(), /*bViewersOnly*/ true);
+		// What the hands hold, then the head, the player's capsule in a headset (a viewer too) and the hands (for give_hand alone): the
+		// body does not perceive.
+		FScenarioStage::FeedBody(Pawn.IsValid() ? Pawn->GetRig() : nullptr, Character, /*bPerception*/ false, {}, bViewer ? &Viewer : nullptr,
+			bHandsSeen);
 		return;
 	}
 	// Every frame, as a scenario's run does: a character put back after a reset starts without it.
@@ -419,8 +420,7 @@ void USandboxPlaySubsystem::TellPerception()
 			Things.Add(Prop.Get());
 		}
 	}
-	FScenarioStage::TellBodyWhatMoves(bHandsSeen && Pawn.IsValid() ? Pawn->GetRig() : nullptr, Things, Character,
-		bViewer ? TConstArrayView<FSandboxSeen>(&Viewer, 1) : TConstArrayView<FSandboxSeen>());
+	FScenarioStage::FeedBody(Pawn.IsValid() ? Pawn->GetRig() : nullptr, Character, /*bPerception*/ true, Things, bViewer ? &Viewer : nullptr, bHandsSeen);
 }
 
 void USandboxPlaySubsystem::TellNotLed()
@@ -1325,8 +1325,7 @@ void USandboxPlaySubsystem::Tick(float DeltaTime)
 			Pawn->BeginTake();
 		}
 	}
-	// The character is told what the hands hold of it; neither knows the other.
-	FScenarioStage::TellBodyOfHolds(Pawn.IsValid() ? Pawn->GetRig() : nullptr, Character);
+	// The character is told what the hands hold of it and what moves near it, as a scenario's run tells it; neither knows the other.
 	TellPerception();
 	TellNotLed();
 

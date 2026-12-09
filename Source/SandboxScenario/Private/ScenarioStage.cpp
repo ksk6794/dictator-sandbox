@@ -514,6 +514,18 @@ void FScenarioStage::TellBodyOfHolds(const ASandboxEffectorRig* Rig, ASandboxRag
 	}
 }
 
+void FScenarioStage::FeedBody(const ASandboxEffectorRig* Rig, ASandboxRagdollActor* Body, bool bPerception, TConstArrayView<TObjectPtr<AActor>> Things,
+	const FSandboxSeen* Viewer, bool bHandsSeen)
+{
+	TellBodyOfHolds(Rig, Body);
+	const ASandboxEffectorRig* Seen = bHandsSeen ? Rig : nullptr;
+	if (bPerception || Viewer || Seen)
+	{
+		TellBodyWhatMoves(Seen, bPerception ? Things : TConstArrayView<TObjectPtr<AActor>>(), Body,
+			Viewer ? TConstArrayView<FSandboxSeen>(Viewer, 1) : TConstArrayView<FSandboxSeen>(), /*bViewersOnly*/ !bPerception);
+	}
+}
+
 void FScenarioStage::TellBodyWhatMoves(const ASandboxEffectorRig* Rig, TConstArrayView<TObjectPtr<AActor>> Props, ASandboxRagdollActor* Body,
 	TConstArrayView<FSandboxSeen> Viewers, bool bViewersOnly)
 {

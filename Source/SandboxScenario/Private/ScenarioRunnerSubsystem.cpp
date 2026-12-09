@@ -1065,7 +1065,6 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 		}
 		Trackers->Hands.EndFrame(Bodies);
 	}
-	FScenarioStage::TellBodyOfHolds(EffectorRig, Ragdoll);
 	// R10, step 1: the viewer is told whether or not the body perceives (only what a behaviour's switch asks reads it); the hands too
 	// (step 8's rest: give_hand reaches for an open one; nothing else reads them without perception); the feet and the things only to a
 	// body that perceives, as before.
@@ -1074,12 +1073,9 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 	// the frame its event falls due, so a frame later is the first time it can be told where it is (the independent reading's find: one
 	// frame of a path not yet put at its body).
 	const bool bViewer = TellViewer(FrameIndex * FixedDt, Viewer);
-	if (Spec.bPerception || bViewer || EffectorRig)
-	{
-		// Without perception the rig gives the player's capsule (a viewer), if it has one, and the hands.
-		FScenarioStage::TellBodyWhatMoves(EffectorRig.Get(), Spec.bPerception ? TConstArrayView<TObjectPtr<AActor>>(Props) : TConstArrayView<TObjectPtr<AActor>>(),
-			Ragdoll, bViewer ? TConstArrayView<FSandboxSeen>(&Viewer, 1) : TConstArrayView<FSandboxSeen>(), !Spec.bPerception);
-	}
+	// What the hands hold of the body, then what moves near it, as a session tells it (without perception the rig gives the player's
+	// capsule, a viewer, if it has one, and the hands).
+	FScenarioStage::FeedBody(EffectorRig.Get(), Ragdoll, Spec.bPerception, Props, bViewer ? &Viewer : nullptr);
 
 	// The scenario's things with mass: part of the run and of its hash. (A run without any hashes what it did before.)
 	for (int32 Index = 0; Index < Props.Num(); ++Index)

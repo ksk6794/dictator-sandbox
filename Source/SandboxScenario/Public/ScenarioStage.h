@@ -66,4 +66,12 @@ struct SANDBOXSCENARIO_API FScenarioStage
 	 */
 	static void TellBodyWhatMoves(const ASandboxEffectorRig* Rig, TConstArrayView<TObjectPtr<AActor>> Props, ASandboxRagdollActor* Body,
 		TConstArrayView<FSandboxSeen> Viewers = {}, bool bViewersOnly = false);
+	/**
+	 * What a run and a session tell the body once a frame, after the hands were read (AQ-5): what the hands hold of it
+	 * (TellBodyOfHolds), then what moves near it (TellBodyWhatMoves): to a body that perceives, the hands, the feet, the viewer and the
+	 * things; to one that does not, the player's hands and capsule and the viewer alone, and only while there is a rig or a viewer. A
+	 * session's hands that are not yet seen (bHandsSeen false: before its recording begins) still hold what they hold.
+	 */
+	static void FeedBody(const ASandboxEffectorRig* Rig, ASandboxRagdollActor* Body, bool bPerception, TConstArrayView<TObjectPtr<AActor>> Things,
+		const FSandboxSeen* Viewer, bool bHandsSeen = true);
 };
