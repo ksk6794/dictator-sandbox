@@ -19872,7 +19872,9 @@ stand, a body tipped 43 degrees onto its right beside the table turned the long 
 0 (`Saved\Matrix\getup_seeds\n9_ta0`, `n9_ta1b`); one trial turned away. Beside the crate the body turns away and is standing at 8.3 s
 (film `Saved\Films\t524_crate\compare.jpg`). In the session room, beside the table, it is standing at 9.7 s. In the suite only
 `getup_laid_beside_table_back` moves: standing at 8.1 s instead of 9.7, with no stagger at 18 s. The new scenario
-`getup_laid_beside_crate` fails at 0. The scorecard `-Quick` is unchanged. On; baseline `rev524`.
+`getup_laid_beside_crate` fails at 0. The scorecard `-Quick` is unchanged. On; baseline `rev524`. A second fresh reviewer read 524's code and found nothing serious. The player's hands and kicking foot count as
+something beside the body, so a body turns away from a hand held beside it; that is left as it is, written in the tuning's README.
+A run's roll record (`on_left`) now names the side turned over.
 
 A fresh reviewer read decision 522's code. Three of its points are mended, and the hashes stay those of `rev522`:
 
