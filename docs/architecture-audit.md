@@ -34,7 +34,10 @@ state with its own laid over by place; no hash moved, `EnterState` 0.05 ms for 2
 calls over the suite, no hash moved ([`docs/testing.md`, "AQ-4"](testing.md#aq-4-the-muscles-controls-handed-only-what-changed-9-december-2026)). **AQ-5 is built** (9 December): nine
 trackers, `Finish` 211 lines in parts, events by kind, one `FeedBody` for the run and the session, 33 old keys of `expect` read as
 measures; no hash moved and every metric file the same key for key; left, with the reason, 46 expectations checked by hand and the
-series in `SampleFrame` ([`docs/testing.md`, "AQ-5"](testing.md#aq-5-the-runner-as-trackers-9-december-2026)). Next: AQ-6. The order of work stays
+series in `SampleFrame` ([`docs/testing.md`, "AQ-5"](testing.md#aq-5-the-runner-as-trackers-9-december-2026)). **AQ-6 is built** (9 December, decision 544):
+the controller's views apart, headers that only read them declare it, the body's feed apart from the scene's building, RigLogic
+private; no hash moved; its 30% not reached (26.6 s to 26.9 s: four compiles at a time on this machine, and two files of 11 to
+12 s that every edit of the header compiles), taken to AQ-11 by the owner ([`docs/testing.md`, "AQ-6"](testing.md#aq-6-headers-and-dependencies-9-december-2026)). Next: AQ-7. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 
@@ -255,7 +258,8 @@ CSV rows through a string builder; ring buffers for the stillness window and for
   the steps and balance last (step, plan, follow, regroup, strategies), as everything leans on them.
 - A behaviour whose switch is 0 at `Start` is not registered; it is made when its switch changes.
 - **Acceptance:** each move with unchanged hashes and the smoke tier green; at the end the controller under 2 000 lines and no
-  behaviour reads another's member.
+  behaviour reads another's member; and AQ-6's measure, carried here by decision 544: `Tools\bench.ps1 -Builds` against
+  `aq6_unity`, a build after an edit of the controller's header at least 30% shorter.
 
 ### AQ-12. The arbiters decide
 

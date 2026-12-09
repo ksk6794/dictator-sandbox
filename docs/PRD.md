@@ -30,6 +30,8 @@ no hash moved; the first get-up no longer stops the body for a fifth of a second
 name at each change of state (2.5 ms down to 0.05), no hash moved. **AQ-4 built, 9 December:** the muscles' controls handed only what changed,
 no hash moved. **AQ-5 built, 9 December:** the runner's measures as nine trackers, `Finish` 211 lines, events by kind, one feed of
 the body for the run and the session, 33 old keys of `expect` as measures; no hash moved, every metric file the same.
+**AQ-6 built, 9 December:** the controller's views in a header of their own, the body's feed apart from the scene's building,
+RigLogic private; no hash moved; the header edit's build 30% shorter taken to AQ-11 (decision 544).
 
 **The headset's frame, 5 December 2026 (decision 390; [`docs/headset-performance.md`](headset-performance.md)):** 12.25 ms of GPU time a frame in the headset on 4 December, 45 frames a second for 90. Audited on a desktop stand; by the owner's word the values that leave the picture as it is to the eye are on for the headset's runs (`Config\HeadsetCVars.txt`: the hair's occlusion of the skin off, the occlusion in one pass, subsurface at half size, one shadow for the whole character): 13.3 ms at the face become 7.85 on the stand, about 7.5 expected in the headset. **Not yet measured in the headset; the owner's look there is next**, with the hair's voxels and the target at 80% in reserve.
 

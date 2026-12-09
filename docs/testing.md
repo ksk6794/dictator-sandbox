@@ -20677,3 +20677,29 @@ balance and penetration are still in `SampleFrame` (602 lines), and `WriteContro
 already an object of their own (`FNaturalMeasures`). The runner is 4 459 lines and the trackers 1 508, for 5 391 before.
 `bench.ps1 -Hashes -Label aq5 -Against aq28`: SAME, 2219 of 2219, 25 of 25 verdicts.
 
+## AQ-6: headers and dependencies (9 December 2026)
+
+Built, each move as it was (commit 68fa19d): `SandboxBodyViews.h`, the controller's views and events (the `FSandbox*View`s, the body's
+events, what it is told it sees and holds, the get-up's records, the authority's entries; 816 lines), apart from the class, which
+includes it (`SandboxBodyController.h` 3 701 lines down to 2 885); the scenarios' public headers (`ScenarioRunnerSubsystem.h`,
+`AuthorityTally.h`, `NaturalMeasures.h`) and `ScenarioTrackers.h` read the views and declare the controller; the body's feed
+(`TellBodyOfHolds`, `TellBodyWhatMoves`, `FeedBody`) in `ScenarioFeed.cpp`, so that `ScenarioStage.cpp`, the scene's building and 10.6 s
+a compile by itself, no longer includes the controller; RigLogic and PhysicsCore private dependencies of the scenarios' module (no
+public header includes them; the face's header declares the rig's types). The suite against `aq4`: 444 of 444, no outcome changed,
+444 with the same hashes; `metrics_diff.py` SAME; 90 unit tests; the session's self-test 15 of 15; record and replay 12 of 12.
+
+The measure (`bench.ps1 -Builds`, three passes, the median): a build after `SandboxBodyController.h` is stamped took 26.6 s before
+(`aq6_before`) and 26.9 s after (`aq6_unity`), not the 30% shorter asked. Without unity builds in the body's and the scenarios'
+modules (`bUseUnity = false`, tried and taken back) it was 26.6 s as well, and a full build 109 s for 83. Why: the compiler
+processes' starts, sampled every 0.2 s during a header's build, show UnrealBuildAccelerator running at most four compiles at a time
+on this machine (`-AllCores`, `-NoUBA` and `-UBADisableWaitOnMem` change nothing; UnrealBuildTool's action graph,
+`-WriteOutdatedActions`, has no edge between the compiles), and every edit of the header compiles again the controller's own file
+(11.5 s) and the runner (11.4 s), among eleven files. The owner took AQ-6 without its 30% and carried the measure to AQ-11, the
+controller taken apart (decision 544).
+
+A defect found on the way (commit e20963c): from 1fd5a42 on, HEAD did not build from a clean working tree. `ScenarioTrackers.cpp`,
+while new or changed, was built by itself (the adaptive unity build leaves out the files git sees changed); once committed it joined
+the scenarios' unity file with `ScenarioRunnerSubsystem.cpp`, whose anonymous `Number` and `Null` it defined again (C2084). Every
+step's own build had passed. Its two helpers are named apart; a full build from the committed tree passed. Checked since: a full
+build after a step that adds a source file, and the gate's build of HEAD (AQ-28), which sees the tree as committed.
+
