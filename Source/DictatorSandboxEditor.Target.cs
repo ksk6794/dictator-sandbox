@@ -7,6 +7,6 @@ public class DictatorSandboxEditorTarget : TargetRules
 		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.V7;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
-		ExtraModuleNames.AddRange(new string[] { "SandboxCore", "SandboxBody", "SandboxInteraction", "SandboxScenario", "SandboxEditor" });
+		ExtraModuleNames.AddRange(new string[] { "SandboxCore", "SandboxBody", "SandboxInteraction", "SandboxScenario", "SandboxXR", "SandboxEditor" });
 	}
 }
