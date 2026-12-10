@@ -10742,3 +10742,28 @@ steps 5 to 8, which bound nothing): get-up times in 3, end drift in 7, steps in 
 `-Tune effectors.hand.one_body=0` 439 of 439 the same as `aq4`: the gate's margin moved nothing. SESSIONS: all five moved, each still
 passing (the hands are other bodies), and are the references now; the self-test rendered 15 of 15; SHIP OK; 127 unit tests. The
 session's warning on a replay of one-body hands now speaks only when the session's value was an override of the files'.
+
+### AQ-20 at 1 on top of AQ-22 (10 December 2026, evening): what is left for the night
+
+The owner said yes to the film of AQ-20 too; switching it on waits for a night's work, by his choice of the same evening. With AQ-22
+on, `-Tune solver.decide_before_pose=1` fails 20 of 440 and C25's limit again. `Tools\sweep.ps1 -Name aq20_edge`: the 20 at 0 and at 1,
+each with the surface's friction 0.3 and moved by 0.00001 and 0.00002 either way. At 0 all pass but `getup_drag_wrists_sit` (2 of 5)
+and `legs_kick_ankle_back_gathers` (3 of 5), the yardstick's edges; at 1, **18 fail in every nudge**, `life_second_blow_gathers` in 1 of
+5, `legs_kick_knee_outside_steps` and `prop_stick_two_hands_fells` in 3 of 5, `protect_hit_rising_legs` and `strike_kick_head_knockdown`
+in 4 of 5. Not an edge: the body's behaviours were fitted to the frame's lag. The failing figures at 1 (at 0 in brackets): the palm
+on the held place in the three `fall_hurt_wall_*` (0, 0 and 0.57 s against at least 0.15, 0.8, 0.8; at 0 0.2, 1.24, 1.94) and a
+target's step 138 degrees in `fall_hurt_wall_forward` (68); the arms caught in `fall_wall_side_braces`; the palms' gap in
+`palm_knockdown_face` (4.6 and 2.0 cm; 2.4 and 0.9) and `strike_kick_head_knockdown` (39 and 40 cm; 0 and 0, and its rest after the
+fall 3.4 s); `prop_throw_box_lying_chest`'s hand on the chest; the energy gained 42.26 J against 42 in `breath_lying_flat` and
+`life_felled_from_behind` (40.70); a second get-up in `getup_one_foot_stands`; the drag's give-up in `getup_drag_wrists_sit`; the grab's
+frames in `getup_pull_arm_in_sit` (67 against 100; 194); the feet fore and aft, the stance and the width in
+`legs_kick_ankle_back_gathers` and `legs_side_40_stands`; a fall in `legs_kick_knee_outside_steps`; the regroup in `life_regroup_soon`;
+the feet wide 0.56 s in `life_second_blow_gathers`; two hits in `prop_stick_two_hands_fells`; the head's fall under a cover 2.28 m/s
+in `protect_hit_rising_legs`; 8 steps in `strike_punch_belly_steps`.
+
+**The first look, `fall_hurt_wall_back`** (the palm put to the head after the fall). Both lay the palm at 3.967 s; at 0 the hand comes
+to 12 cm of its wrist's target by 4.69 s, touches at 4.76 and the servo takes it in; at 1 it stops 20 cm short of the target from 4.7
+s and drifts away, never still, so the servo never starts, and the hold gives up at 5.32 s ("no palm came within 5 cm, the nearest
+10.7"). The arm does not reach its asked pose. Ruled out by measurement: that the decisions read another pose of the mesh at 1 (the
+mesh's bones against the bodies in the controller's tick, 0.00 cm at 0 and at 1: the component's pose is the bodies' in both). Not yet
+looked at: what the arm's drive is given (the weight's torques, the targets' velocities, the strengths) between the two halves.
