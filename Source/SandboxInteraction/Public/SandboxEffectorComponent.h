@@ -237,13 +237,15 @@ private:
 	/** Holds and turns the thing in the hand for a blow (Share of effectors.hand.strike_hold_scale), or as usual again. */
 	void SetHeldStrength(bool bBlow);
 
-	const FSandboxWorldSpring& ActiveSpring() const { return bPalmActive ? PalmSpring : Spring; }
-	FSandboxWorldSpring& ActiveSpring() { return bPalmActive ? PalmSpring : Spring; }
+	const FSandboxWorldSpring& ActiveSpring() const { return bPalmActive && !bOneBody ? PalmSpring : Spring; }
+	FSandboxWorldSpring& ActiveSpring() { return bPalmActive && !bOneBody ? PalmSpring : Spring; }
 	FBodyInstance* ActiveBody() const;
 	/** The plate's middle in the hand's own frame. */
 	FVector PalmOffset() const { return FVector(Tuning.PalmForwardCm, 0.0, 0.0); }
 	/** Hands the hand over from the ball to the plate or back: pose, motion, spring and mass. */
 	void SwitchBody(bool bToPalm);
+	/** AQ-22 (effectors.hand.one_body): the same as one body of two shapes: which collides and has the mass, and the mass. */
+	void SwitchShape(bool bToPalm);
 	/** True if the other body, put where the hand is now, would lie in something of the world or of another body. */
 	bool WouldOverlap(bool bAsPalm) const;
 	/** How deep the hand's shape lies in the simulated bodies that a holding hand passes, the other hand among them, cm; 0 if in none. */
@@ -333,6 +335,8 @@ private:
 	bool bStarted = false;
 	bool bFist = true;
 	bool bPalmActive = false;
+	/** AQ-22: the ball and the plate are two shapes of this component's one body (effectors.hand.one_body when the hand was made). */
+	bool bOneBody = false;
 	/** Whether a closing grip that waits has been counted. */
 	bool bGripCounted = false;
 	/** What the hand touched last, and in which of its frames. */

@@ -64,6 +64,12 @@ struct FSandboxEffectorTuning
 	double PalmForwardCm = 0.0;
 	double PalmCollides = 0.0;
 	/**
+	 * AQ-22 (decision 564): 1 makes the ball and the plate two shapes of the hand's one body, the shape that is not the hand switched
+	 * out of collision and out of the mass, the mass by MassKg or PalmMassKg, one spring that is never let go; 0 (as before): two
+	 * bodies, each with its spring, handed over as the grip changes. Read when the hand is made.
+	 */
+	double OneBody = 0.0;
+	/**
 	 * A grab. With Grab (1 or 0), a grip that closes while a simulated body is within GrabReachCm of the hand's
 	 * shape takes hold of the nearest such body. The grip slips when the hand has been further than
 	 * GrabSlipCm from its target for GrabSlipS (0 cm: it never slips), and is torn open when the joint has

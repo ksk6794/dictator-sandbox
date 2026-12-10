@@ -39,6 +39,7 @@ namespace
 	X(TEXT("effectors.hand.palm_thickness_cm"), Hand.PalmThicknessCm, 0.5, 20.0, From) \
 	X(TEXT("effectors.hand.palm_forward_cm"), Hand.PalmForwardCm, -20.0, 20.0, From) \
 	X(TEXT("effectors.hand.palm_collides"), Hand.PalmCollides, 0.0, 1.0, Switch) \
+	X(TEXT("effectors.hand.one_body"), Hand.OneBody, 0.0, 1.0, Switch) \
 	X(TEXT("effectors.hand.palm_mass_kg"), Hand.PalmMassKg, 0.0, 50.0, Above) \
 	X(TEXT("effectors.hand.grab"), Hand.Grab, 0.0, 1.0, Switch) \
 	X(TEXT("effectors.hand.grab_reach_cm"), Hand.GrabReachCm, 0.0, 50.0, From) \

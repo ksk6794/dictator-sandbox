@@ -201,6 +201,12 @@ bool USandboxEffectorComponent::Start(FName InId, const FSandboxEffectorTuning& 
 		FitShapesToHand();
 	}
 	const bool bCapsule = IsCapsule();
+	// AQ-22 (effectors.hand.one_body): the ball and the plate as two shapes of this one body, made from them in UpdateBodySetup.
+	bOneBody = Tuning.OneBody > 0.5 && Tuning.PalmCollides > 0.5 && Tuning.PalmLengthCm > 0.0 && !bCapsule;
+	if (bOneBody)
+	{
+		DestroyPhysicsState();
+	}
 	if (bCapsule)
 	{
 		// The player's own body. Its physics body was made a ball when the component was registered, before it had
@@ -211,7 +217,7 @@ bool USandboxEffectorComponent::Start(FName InId, const FSandboxEffectorTuning& 
 	}
 	SetSphereRadius(static_cast<float>(Tuning.RadiusCm), /*bUpdateOverlaps*/ false);
 	SetWorldTransform(FTransform(Pose.GetRotation(), Pose.GetLocation()));
-	if (bCapsule)
+	if (bCapsule || bOneBody)
 	{
 		CreatePhysicsState();
 	}
@@ -267,6 +273,12 @@ bool USandboxEffectorComponent::Start(FName InId, const FSandboxEffectorTuning& 
 		return false;
 	}
 
+	if (bOneBody)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Effector %s: one body of two shapes (AQ-22), %d shapes, the ball's collision %d and the plate's %d, %.2f kg"),
+			*Id.ToString(), Body->GetBodySetup() ? Body->GetBodySetup()->AggGeom.GetElementCount() : 0, static_cast<int32>(Body->GetShapeCollisionEnabled(0)),
+			static_cast<int32>(Body->GetShapeCollisionEnabled(1)), Body->GetBodyMass());
+	}
 	if (bCapsule)
 	{
 		// The player's body never sleeps: pressed at rest against a table it slept one substep in six, with no contact
@@ -420,6 +432,31 @@ const FBodyInstance* USandboxEffectorComponent::HeldBodyInstance() const
 
 void USandboxEffectorComponent::UpdateBodySetup()
 {
+	if (bOneBody)
+	{
+		// AQ-22: the ball at the hand's point and the plate ahead of it, a shape setup of this hand's own (its shapes' flags change). The
+		// shape that is not the hand neither collides nor has mass (SwitchShape changes both); the engine makes the shapes in this order,
+		// the ball's first.
+		const bool bMade = ShapeBodySetup && !bUseArchetypeBodySetup && ShapeBodySetup->AggGeom.SphereElems.Num() == 1 && ShapeBodySetup->AggGeom.BoxElems.Num() == 1 &&
+			FMath::IsNearlyEqual(ShapeBodySetup->AggGeom.SphereElems[0].Radius, static_cast<float>(Tuning.RadiusCm));
+		if (!bMade)
+		{
+			bUseArchetypeBodySetup = false;
+			ShapeBodySetup = NewObject<UBodySetup>(this, NAME_None, RF_Transient);
+			ShapeBodySetup->CollisionTraceFlag = CTF_UseSimpleAsComplex;
+			ShapeBodySetup->bNeverNeedsCookedCollisionData = true;
+			FKSphereElem Ball(static_cast<float>(Tuning.RadiusCm));
+			Ball.SetContributeToMass(!bPalmActive);
+			Ball.SetCollisionEnabled(bPalmActive ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+			FKBoxElem Plate(static_cast<float>(Tuning.PalmLengthCm), static_cast<float>(Tuning.PalmThicknessCm), static_cast<float>(Tuning.PalmWidthCm));
+			Plate.Center = PalmOffset();
+			Plate.SetContributeToMass(bPalmActive);
+			Plate.SetCollisionEnabled(bPalmActive ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+			ShapeBodySetup->AggGeom.SphereElems.Add(Ball);
+			ShapeBodySetup->AggGeom.BoxElems.Add(Plate);
+		}
+		return;
+	}
 	if (!IsCapsule())
 	{
 		Super::UpdateBodySetup();
@@ -459,11 +496,12 @@ void USandboxEffectorComponent::ApplyTuning(const FSandboxEffectorTuning& InTuni
 	Tuning.PalmWidthCm = Made.PalmWidthCm;
 	Tuning.PalmThicknessCm = Made.PalmThicknessCm;
 	Tuning.PalmForwardCm = Made.PalmForwardCm;
+	Tuning.OneBody = Made.OneBody;
 	if (!bStarted)
 	{
 		return;
 	}
-	SetMassOverrideInKg(NAME_None, static_cast<float>(Tuning.MassKg), /*bOverrideMass*/ true);
+	SetMassOverrideInKg(NAME_None, static_cast<float>(bOneBody && bPalmActive ? Tuning.PalmMassKg : Tuning.MassKg), /*bOverrideMass*/ true);
 	// (The share is 1 for every effector but a foot at rest, and a product with 1 is the number itself.)
 	Spring.SetLinear(StiffnessNow(), Tuning.DampingS, CapNow());
 	Spring.SetAngular(Tuning.AngularStiffnessNmPerRad, Tuning.AngularDampingS, Tuning.MaxTorqueNm);
@@ -515,7 +553,7 @@ double USandboxEffectorComponent::CapNow() const
 
 FBodyInstance* USandboxEffectorComponent::ActiveBody() const
 {
-	return bPalmActive && PalmBody ? PalmBody->GetBodyInstance() : GetBodyInstance();
+	return bPalmActive && PalmBody && !bOneBody ? PalmBody->GetBodyInstance() : GetBodyInstance();
 }
 
 FTransform USandboxEffectorComponent::GetHandTransform() const
@@ -526,8 +564,8 @@ FTransform USandboxEffectorComponent::GetHandTransform() const
 		return FTransform::Identity;
 	}
 	const FTransform BodyPose = Body->GetUnrealWorldTransform();
-	// The ball's pose is the hand's. The plate is held at a point behind its middle.
-	return bPalmActive ? FTransform(BodyPose.GetRotation(), BodyPose.TransformPositionNoScale(-PalmOffset())) : BodyPose;
+	// The ball's pose is the hand's. The plate is held at a point behind its middle. (One body of two shapes: its pose is the hand's.)
+	return bPalmActive && !bOneBody ? FTransform(BodyPose.GetRotation(), BodyPose.TransformPositionNoScale(-PalmOffset())) : BodyPose;
 }
 
 FVector USandboxEffectorComponent::GetHandVelocity() const
@@ -536,6 +574,11 @@ FVector USandboxEffectorComponent::GetHandVelocity() const
 	if (!Body || !Body->IsValidBodyInstance())
 	{
 		return FVector::ZeroVector;
+	}
+	if (bOneBody)
+	{
+		// The hand's point, which is not the centre of mass while the plate is the hand.
+		return Body->GetUnrealWorldVelocityAtPoint(Body->GetUnrealWorldTransform().GetLocation());
 	}
 	if (!bPalmActive)
 	{
@@ -561,6 +604,10 @@ void USandboxEffectorComponent::GetProbe(FCollisionShape& OutShape, FVector& Out
 		const FVector HalfExtent(Tuning.PalmLengthCm * 0.5, Tuning.PalmThicknessCm * 0.5, Tuning.PalmWidthCm * 0.5);
 		OutShape = FCollisionShape::MakeBox(HalfExtent);
 		OutRotation = BodyPose.GetRotation();
+		if (bOneBody)
+		{
+			OutCenter = BodyPose.TransformPositionNoScale(PalmOffset());
+		}
 		OutThinHalfCm = HalfExtent.GetMin();
 	}
 	else
@@ -650,8 +697,38 @@ bool USandboxEffectorComponent::MakePalmBody()
 	return PalmBody->IsRegistered();
 }
 
+void USandboxEffectorComponent::SwitchShape(bool bToPalm)
+{
+	FBodyInstance* Body = GetBodyInstance();
+	if (!Body || !Body->IsValidBodyInstance() || !ShapeBodySetup || ShapeBodySetup->AggGeom.SphereElems.Num() != 1 || ShapeBodySetup->AggGeom.BoxElems.Num() != 1)
+	{
+		return;
+	}
+	// The hand's point keeps its motion; the centre of mass goes to the shape that is the hand now, which is where the two bodies had it.
+	const FVector HandAt = Body->GetUnrealWorldTransform().GetLocation();
+	const FVector HandVelocity = Body->GetUnrealWorldVelocityAtPoint(HandAt);
+	const FVector Angular = Body->GetUnrealWorldAngularVelocityInRadians();
+	ShapeBodySetup->AggGeom.SphereElems[0].SetContributeToMass(!bToPalm);
+	ShapeBodySetup->AggGeom.BoxElems[0].SetContributeToMass(bToPalm);
+	Body->SetShapeCollisionEnabled(0, bToPalm ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+	Body->SetShapeCollisionEnabled(1, bToPalm ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	// (The mass properties are worked out again here, of the shapes that contribute.)
+	SetMassOverrideInKg(NAME_None, static_cast<float>(bToPalm ? Tuning.PalmMassKg : Tuning.MassKg), /*bOverrideMass*/ true);
+	Body->SetLinearVelocity(HandVelocity + FVector::CrossProduct(Angular, Body->GetCOMPosition() - HandAt), /*bAddToCurrent*/ false);
+	bPalmActive = bToPalm;
+	++Stats.ShapeChanges;
+}
+
 void USandboxEffectorComponent::SwitchBody(bool bToPalm)
 {
+	if (bOneBody)
+	{
+		if (bToPalm != bPalmActive)
+		{
+			SwitchShape(bToPalm);
+		}
+		return;
+	}
 	if (bToPalm == bPalmActive || (bToPalm && !MakePalmBody()))
 	{
 		return;
@@ -772,7 +849,7 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 			bGripCounted = true;
 			++Stats.GrabSlips;
 		}
-		if (bPalmActive)
+		if (bPalmActive && !bOneBody)
 		{
 			PalmBody->SetWorldLocationAndRotation(Target.Location + Target.Rotation.RotateVector(PalmOffset()), Target.Rotation, /*bSweep*/ false, nullptr, ETeleportType::ResetPhysics);
 		}
@@ -859,7 +936,7 @@ void USandboxEffectorComponent::Update(float DeltaTime)
 		constexpr int64 GripTouchFrames = 3;
 		Stats.LastGripped = LastTouchedFrame >= Frame - GripTouchFrames ? LastTouched : NAME_None;
 	}
-	if (bPalmActive)
+	if (bPalmActive && !bOneBody)
 	{
 		// The ball is not the hand now; it is kept where the hand is for whoever looks at the component.
 		const FTransform HandPose = GetHandTransform();
