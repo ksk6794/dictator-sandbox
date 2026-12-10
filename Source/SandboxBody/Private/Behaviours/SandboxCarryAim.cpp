@@ -1,6 +1,7 @@
 #include "SandboxCarryAim.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxPullWalk.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxCover.h"
@@ -260,15 +261,15 @@ void FSandboxCarryAim::Update(double DeltaTime)
 				// but that foot, its calf and its toes is led further along the walk's way than it is. (Led on, the stop's carry pushed the body
 				// past the hand with 1000 to 2300 N for 0.54 s while the hand pulled back with up to 1070 N, and the body, let go, reeled back
 				// off it. Held back above the legs alone, the standing leg was led on and the body stepped more.)
-				if (Body.Tuning.Balance.PullWalkHeldYield > 0.5 && Body.PullWalk.bActive && Body.PullWalk.bPastHeld &&
-					Body.ClipLead.FinishSide != INDEX_NONE && !Body.PullWalk.Dir.IsNearlyZero())
+				if (Body.Tuning.Balance.PullWalkHeldYield > 0.5 && Body.PullWalker->State().bActive && Body.PullWalker->State().bPastHeld &&
+					Body.ClipLead.FinishSide != INDEX_NONE && !Body.PullWalker->State().Dir.IsNearlyZero())
 				{
 					const FName At = Body.Carry.BoneAt(Index);
 					const FSandboxSensedBody* Now = Body.SenseBody(At);
 					if (Now && Now->IsValidBodyInstance() && At != Body.FootBoneName[Body.ClipLead.FinishSide] && At != Body.CalfBoneName[Body.ClipLead.FinishSide] &&
 						(Body.ToeBoneName[Body.ClipLead.FinishSide].IsNone() || At != Body.ToeBoneName[Body.ClipLead.FinishSide]))
 					{
-						const FVector Way(Body.PullWalk.Dir.GetSafeNormal(), 0.0);
+						const FVector Way(Body.PullWalker->State().Dir.GetSafeNormal(), 0.0);
 						const double AheadCm = FVector::DotProduct(Goal.GetLocation() - Now->GetUnrealWorldTransform().GetLocation(), Way);
 						if (AheadCm > 0.0)
 						{

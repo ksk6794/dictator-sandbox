@@ -1,6 +1,7 @@
 #include "SandboxHeldArms.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxPullWalk.h"
 #include "SandboxGetUp.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
@@ -25,7 +26,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 	const bool bGettingUp = Body.States.Now == ESandboxBodyState::GetUp && !Body.GetUpRunner->State().bRolling && !Body.GetUpRunner->State().Path.IsEmpty();
 	// R4, the legs that follow a pull (balance.pull_walk): the arm by which the body is led through a walk yields as well, whatever the
 	// answer's mode: led by the wrist, a person's arm goes out to the hand, and the clip's swinging arm held against it tore the grip off.
-	const bool bPullLed = Body.PullWalk.bActive && Body.States.Now != ESandboxBodyState::GetUp;
+	const bool bPullLed = Body.PullWalker->State().bActive && Body.States.Now != ESandboxBodyState::GetUp;
 	bool bChanged = false;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{

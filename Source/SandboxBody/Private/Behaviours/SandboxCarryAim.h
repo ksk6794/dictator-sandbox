@@ -29,6 +29,8 @@ public:
 	void CountLed(bool bLed);
 	/** The force of the press and the holds together, added as vectors, that slows the clip, N. */
 	double HoldPaceForceN() const;
+	/** The carry's share now, 0 to 1. */
+	double Share() const { return CarryShare; }
 
 private:
 	/** Aims the carry at the clip (while getting up, led) and steps its share. After the get-up's tick, before the controls are updated. */
