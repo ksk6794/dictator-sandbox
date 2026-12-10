@@ -1,6 +1,7 @@
 #include "SandboxFall.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxFallAim.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxBodyProbe.h"
@@ -343,7 +344,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// during the fall (a blow on the head as it goes down) takes the propping arm back to the head (the independent reading).
 	const bool bHeadCoverNow = Body.Tuning.Behaviour.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head;
 	const bool bCatchOn = Run.bCrouch ? Run.CrouchPropSide >= 0 && !bHeadCoverNow : Fall.Catch > 0.5 && !Run.bPlainFall;
-	const bool bCatch = bCatchOn && Fall.Aim < 0.5 && !Run.bCurl && !Body.bFallAiming && Animation && Chest && Chest->IsValidBodyInstance() &&
+	const bool bCatch = bCatchOn && Fall.Aim < 0.5 && !Run.bCurl && !Body.FallAimer->IsAiming() && Animation && Chest && Chest->IsValidBodyInstance() &&
 		!(Fall.CatchLetGoAtTrunk > 0.5 && Body.TrunkTouchedS >= 0.0);
 	// Whether a catch may begin (a fall backward has the written pose's arms unless catch_back) is not whether one goes on: a catch under
 	// way goes on, or is let go (the way turned round, the catch switched off), never left on a point of the world. (A fall forward left

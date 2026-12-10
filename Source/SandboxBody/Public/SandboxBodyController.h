@@ -25,6 +25,8 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxFallAim;
+class FSandboxFallBlend;
 class FSandboxPullWalk;
 class FSandboxCarryAim;
 class FSandboxGetUp;
@@ -662,9 +664,15 @@ private:
 	FSandboxCarryAim* CarryAim = nullptr;
 	/** R4's pull walk: made always. */
 	FSandboxPullWalk* PullWalker = nullptr;
+	/** R3, step 2 (fall.blend): made always. */
+	FSandboxFallBlend* FallBlend = nullptr;
+	/** fall.aim: made always. */
+	FSandboxFallAim* FallAimer = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxFallAim;
+	friend class FSandboxFallBlend;
 	friend class FSandboxPullWalk;
 	friend class FSandboxCarryAim;
 	friend class FSandboxGetUp;
@@ -1491,9 +1499,6 @@ private:
 	/** Follows the level asked for, and hands the controls the strengths while they change. */
 	void UpdateTone(double DeltaTime);
 
-	/** The fall with an aim (fall.*): the way the body goes down, followed every tick, and the hands sent to the floor along it. */
-	void UpdateFallAim(double DeltaTime);
-	void StopFallAim();
 	/**
 	 * N4, the order of reactions (reactions.reflex_delay_s): until when the body moves by mechanics alone after a hit, and
 	 * when a doubling over may begin. The flinch's state begins at the hit (the assist lets go of the body, as it does in a
@@ -1790,9 +1795,6 @@ private:
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
 	void UpdatePerception(double DeltaTime);
-	bool bFallAiming = false;
-	FVector2D FallWayNow = FVector2D::ZeroVector;
-	double FallFloorZ = 0.0;
 	bool bHandTouchedFrame[2] = { false, false };
 	double HandTouchedS[2] = { -1.0, -1.0 };
 	double FallHandTouchS = -1.0;
@@ -2239,22 +2241,6 @@ private:
 	FSandboxAuthority Authority;
 	/** R3, step 1: works out Sense.FallSense (read only). */
 	void SenseFall();
-	/**
-	 * R3, step 2 (`fall.blend`): the reaching poses (forward, back, left, right), read once; their weights, following the sensed way;
-	 * the layer's share, coming in over the fall pose's blend time; whether the blend holds the layer now.
-	 */
-	TArray<FSandboxPoseBone> FallBlendPoses[4];
-	/** The blend laid last, which a lying body lets go of. */
-	TArray<FSandboxPoseBone> FallBlendLast;
-	bool bFallBlendRead = false;
-	bool bFallBlendFailed = false;
-	double FallBlendWeights[4] = { 0.0, 0.0, 0.0, 0.0 };
-	double FallBlendIn = 0.0;
-	bool bFallBlending = false;
-	/** Lays the blend over the fall's arms while Falling, lets it go while Lying, lets the get-up's clip take the layer over. */
-	void UpdateFallBlend(double DeltaTime);
-	/** The sensed way's weights in the body's frame (forward, back, left, right; summing to 1); false without a sense or a frame. */
-	bool FallBlendTargets(double OutWeights[4]) const;
 	/** The same for any way over the floor (world, a unit vector). */
 	bool FallWayWeights(const FVector2D& WayOverFloor, double OutWeights[4]) const;
 	/** Each hand's palm (away from the back of the hand) and its length toward the middle finger, in the hand bone's own frame. */

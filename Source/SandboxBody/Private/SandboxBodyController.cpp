@@ -3,6 +3,8 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxFallAim.h"
+#include "Behaviours/SandboxFallBlend.h"
 #include "Behaviours/SandboxPullWalk.h"
 #include "Behaviours/SandboxCarryAim.h"
 #include "Behaviours/SandboxGetUp.h"
@@ -391,6 +393,8 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	GetUpRunner = nullptr;
 	CarryAim = nullptr;
 	PullWalker = nullptr;
+	FallBlend = nullptr;
+	FallAimer = nullptr;
 	MakeBehaviours(true);
 	PushTuningToControls();
 
@@ -771,6 +775,14 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	{
 		PullWalker = static_cast<FSandboxPullWalk*>(Behaviours.Add_GetRef(MakeUnique<FSandboxPullWalk>(*this)).Get());
 	}
+	if (!FallBlend)
+	{
+		FallBlend = static_cast<FSandboxFallBlend*>(Behaviours.Add_GetRef(MakeUnique<FSandboxFallBlend>(*this)).Get());
+	}
+	if (!FallAimer)
+	{
+		FallAimer = static_cast<FSandboxFallAim*>(Behaviours.Add_GetRef(MakeUnique<FSandboxFallAim>(*this)).Get());
+	}
 }
 
 void USandboxBodyController::SetChanceSeed(int32 Seed)
@@ -1134,15 +1146,6 @@ void USandboxBodyController::SenseFall()
 	Sense.FallSense.bValid = true;
 }
 
-bool USandboxBodyController::FallBlendTargets(double OutWeights[4]) const
-{
-	if (!Sense.FallSense.bValid)
-	{
-		return false;
-	}
-	return FallWayWeights(Sense.FallSense.Way, OutWeights);
-}
-
 bool USandboxBodyController::FallWayWeights(const FVector2D& WayOverFloor, double OutWeights[4]) const
 {
 	// The body's own forward and left over the floor, as ChooseFallWay takes them.
@@ -1181,124 +1184,6 @@ bool USandboxBodyController::FallWayWeights(const FVector2D& WayOverFloor, doubl
 		OutWeights[Index] /= Sum;
 	}
 	return true;
-}
-
-void USandboxBodyController::UpdateFallBlend(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateFallBlend);
-	// R3, step 2 (docs/recon/r3_step2_plan.md), behind fall.blend: the layer the get-up's clip uses holds, while the body falls, a
-	// blend of the sample's reaching poses by the way it goes, for the arms only, over the written fall pose (the sample's legs are
-	// those of a body in the air: laid over a lying one they held a leg up). A get-up's clip takes the layer over; anything else
-	// that ends the blend (the body lies, is held up, the switch goes to 0) lets it go over the fall pose's blend time, as the base
-	// pose goes (a target dropped in one step puts energy into a falling body: UpdatePoseTurns).
-	const FSandboxFallAimTuning& Fall = Tuning.FallAim;
-	USandboxAnimInstance* Animation = AnimInstance();
-	if (!Animation || !ClipHold.Path.IsEmpty())
-	{
-		bFallBlending = false;
-		return;
-	}
-	// Not for a body the run put down at the controller's first tick (body.laid_deg), as R3's run is not: laid over a laid body, the
-	// reaching poses changed how getup_roll_right_front rolled.
-	const bool bFalling = States.Now == ESandboxBodyState::Falling && States.EnteredS > 0.0 && !bHeldUp && Fall.Blend > 0.5 && !bFallBlendFailed;
-	if (!bFalling)
-	{
-		if (!bFallBlending)
-		{
-			return;
-		}
-		FallBlendIn = Tuning.Poses.FallBlendS > 0.0 ? FMath::Max(FallBlendIn - DeltaTime / Tuning.Poses.FallBlendS, 0.0) : 0.0;
-		if (FallBlendIn <= 0.0)
-		{
-			Animation->SetLayer(TArray<FSandboxPoseBone>(), 0.0);
-			bFallBlending = false;
-		}
-		else
-		{
-			Animation->SetLayer(FallBlendLast, Fall.BlendShare * FMath::SmoothStep(0.0, 1.0, FallBlendIn));
-		}
-		return;
-	}
-	if (!bFallBlendRead)
-	{
-		bFallBlendRead = true;
-		const FString* Paths[4] = { &Fall.ClipReachForward, &Fall.ClipReachBack, &Fall.ClipReachLeft, &Fall.ClipReachRight };
-		for (int32 Index = 0; Index < 4 && !bFallBlendFailed; ++Index)
-		{
-			FString Path;
-			FString Error;
-			const FSandboxClipPose* Clip = FindOrReadClip(*Paths[Index], Path, Error);
-			if (!Clip)
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Body controller: the fall's blend is off for this body: %s"), *Error);
-				bFallBlendFailed = true;
-				break;
-			}
-			Clip->Evaluate(FMath::Min(Fall.BlendClipS, Clip->GetLengthS()), FallBlendPoses[Index]);
-			if (Index > 0 && FallBlendPoses[Index].Num() != FallBlendPoses[0].Num())
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Body controller: the fall's blend is off for this body: '%s' has %d joints, not %d"), **Paths[Index], FallBlendPoses[Index].Num(), FallBlendPoses[0].Num());
-				bFallBlendFailed = true;
-			}
-		}
-		if (bFallBlendFailed)
-		{
-			return;
-		}
-		// The arms only: the collarbones, the upper and lower arms and the hands.
-		for (int32 Index = 0; Index < 4; ++Index)
-		{
-			FallBlendPoses[Index].RemoveAll([this](const FSandboxPoseBone& Bone)
-			{
-				const FString Name = Mesh->GetBoneName(Bone.MeshBoneIndex).ToString();
-				return !(Name.Contains(TEXT("clavicle")) || Name.Contains(TEXT("upperarm")) || Name.Contains(TEXT("lowerarm")) || Name.StartsWith(TEXT("hand_")));
-			});
-		}
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's blend reads the reaching poses at %.2f s, %d joints of the arms"), Fall.BlendClipS, FallBlendPoses[0].Num());
-	}
-	double Targets[4];
-	const bool bWay = FallBlendTargets(Targets);
-	if (!bFallBlending)
-	{
-		// A fall begins: the weights start where the way is (or straight back, without one), the layer from nothing.
-		bFallBlending = true;
-		FallBlendIn = 0.0;
-		for (int32 Index = 0; Index < 4; ++Index)
-		{
-			FallBlendWeights[Index] = bWay ? Targets[Index] : (Index == 1 ? 1.0 : 0.0);
-		}
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's blend at %.2f s: forward %.2f, back %.2f, left %.2f, right %.2f"),
-			ElapsedS, FallBlendWeights[0], FallBlendWeights[1], FallBlendWeights[2], FallBlendWeights[3]);
-	}
-	else if (bWay)
-	{
-		const double Follow = Fall.BlendFollowS > 0.0 ? FMath::Min(DeltaTime / Fall.BlendFollowS, 1.0) : 1.0;
-		for (int32 Index = 0; Index < 4; ++Index)
-		{
-			FallBlendWeights[Index] += (Targets[Index] - FallBlendWeights[Index]) * Follow;
-		}
-	}
-	FallBlendIn = Tuning.Poses.FallBlendS > 0.0 ? FMath::Min(FallBlendIn + DeltaTime / Tuning.Poses.FallBlendS, 1.0) : 1.0;
-
-	// Each joint's rotation: the weighted sum of the four on one side of the quaternions' double cover, normalised.
-	TArray<FSandboxPoseBone> Bones = FallBlendPoses[0];
-	for (int32 Bone = 0; Bone < Bones.Num(); ++Bone)
-	{
-		const FQuat First = FallBlendPoses[0][Bone].Rotation;
-		FQuat Sum(0.0, 0.0, 0.0, 0.0);
-		for (int32 Index = 0; Index < 4; ++Index)
-		{
-			FQuat Q = FallBlendPoses[Index][Bone].Rotation;
-			if ((Q | First) < 0.0)
-			{
-				Q = -Q;
-			}
-			Sum = Sum + Q * FallBlendWeights[Index];
-		}
-		Bones[Bone].Rotation = Sum.GetNormalized();
-	}
-	Animation->SetLayer(Bones, Fall.BlendShare * FMath::SmoothStep(0.0, 1.0, FallBlendIn));
-	FallBlendLast = MoveTemp(Bones);
 }
 
 void USandboxBodyController::SetPalmAxes()
@@ -4092,7 +3977,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	{
 		if (PlacedFeet.Contains(Mesh->GetBoneIndex(Ends[End])))
 		{
-			LimbClaims.Ask(EndLimbs[End], End < 2 && bFallAiming ? ESandboxLimbUser::Fall : ESandboxLimbUser::Script);
+			LimbClaims.Ask(EndLimbs[End], End < 2 && FallAimer->bFallAiming ? ESandboxLimbUser::Fall : ESandboxLimbUser::Script);
 		}
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -6899,7 +6784,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			HeldFrameNs += SizeNs;
 		}
 		bTrunkTouched = bTrunkTouched || Group == ESandboxMuscleGroup::Spine || Group == ESandboxMuscleGroup::Neck;
-		if (Group == ESandboxMuscleGroup::Arms && bFallAiming)
+		if (Group == ESandboxMuscleGroup::Arms && FallAimer->bFallAiming)
 		{
 			const FSandboxBoneFacts Bone = BoneTable.Of(Hit.MyBoneName);
 			if (Bone.bHandOrForearm)
@@ -9445,7 +9330,7 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		double GoalStiffness = Tone.Stiffness[Level][Group];
 		double GoalDampingNow = Tone.Damping[Level][Group];
 		// Reaching for the floor in a fall, the arms are tense; once a hand has touched they give way (fall.arm_*).
-		if (bFallAiming && Group == static_cast<int32>(ESandboxMuscleGroup::Arms))
+		if (FallAimer->bFallAiming && Group == static_cast<int32>(ESandboxMuscleGroup::Arms))
 		{
 			const bool bTouched = HandTouchedS[0] >= 0.0 || HandTouchedS[1] >= 0.0;
 			GoalStiffness = bTouched ? Tuning.FallAim.YieldStiffness : Tuning.FallAim.ReachStiffness;
@@ -9569,96 +9454,6 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		PushTuningToControls();
 	}
 	bToneMoving = bChanged;
-}
-
-void USandboxBodyController::UpdateFallAim(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateFallAim);
-	const FSandboxFallAimTuning& Aim = Tuning.FallAim;
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (bHandTouchedFrame[Side] && bFallAiming && HandTouchedS[Side] < 0.0)
-		{
-			HandTouchedS[Side] = ElapsedS;
-			if (FallHandTouchS < 0.0)
-			{
-				FallHandTouchS = ElapsedS;
-			}
-		}
-		bHandTouchedFrame[Side] = false;
-	}
-	const bool bWant = Aim.Aim > 0.5 && States.Now == ESandboxBodyState::Falling && !bHeldUp && TrunkTouchedS < 0.0 && Sense.Balance.bValid &&
-		(Aim.ReachBack > 0.5 || FallWay != EFallWay::Back);
-	if (!bWant)
-	{
-		if (bFallAiming)
-		{
-			StopFallAim();
-		}
-		return;
-	}
-	// The way the body goes down, as ChooseFallWay takes it, but every tick and smoothed: a fall turns as it goes.
-	const FAssist* Pelvis = FindPelvisAssist();
-	const FSandboxSensedBody* PelvisBody = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
-	if (!PelvisBody || !PelvisBody->IsValidBodyInstance())
-	{
-		return;
-	}
-	const FQuat Turned = PelvisBody->GetUnrealWorldTransform().GetRotation() * Pelvis->Target.GetRotation().Inverse();
-	const FVector Up = Turned.RotateVector(FVector::UpVector);
-	constexpr double LeanPerMps = 0.5;
-	FVector2D Way = FVector2D(Up.X, Up.Y) / LeanPerMps + FVector2D(Sense.Balance.Velocity.X, Sense.Balance.Velocity.Y) * 0.01;
-	if (!Way.Normalize())
-	{
-		return;
-	}
-	const bool bStarting = !bFallAiming;
-	if (bStarting)
-	{
-		FallSkipSide = GuardSide;
-		FallWayNow = Way;
-		FallFloorZ = LastSupportHeightCm;
-		HandTouchedS[0] = HandTouchedS[1] = -1.0;
-		FallHandTouchS = -1.0;
-		bFallAiming = true;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: reaching for the floor at %.3f s (way %.2f, %.2f)"), ElapsedS, Way.X, Way.Y);
-	}
-	else
-	{
-		const double Share = Aim.WayFollowS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Aim.WayFollowS) : 1.0;
-		FallWayNow += (Way - FallWayNow) * Share;
-		FallWayNow.Normalize();
-	}
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	static const FName Shoulders[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	USandboxAnimInstance* Animation = AnimInstance();
-	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		const FSandboxSensedBody* Shoulder = SenseBody(Shoulders[Side]);
-		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-		// Nor a hand a hold of the face or the belly has, or is letting go: it reaches once it is free (placed then, as a hand not placed
-		// yet is). Placed at once, the hold's let-go in the next tick set this arm's target to its own point at no weight and the reach
-		// faded on it (the fifth window's third reading; fall.aim is 0 in the files).
-		const bool bHeld = Side == FaceHold->HandSide || (BellyHold->bOn && BellyHold->bPlaced) || bHoldReleasing[Side] || PalmRun[Side].bLetting;
-		if (!Animation || !Shoulder || End == INDEX_NONE || HandTouchedS[Side] >= 0.0 || Side == FallSkipSide || Side == GuardSide || bHeld)
-		{
-			// A hand on the floor stays where its target was.
-			continue;
-		}
-		const FVector From = Shoulder->GetUnrealWorldTransform().GetLocation();
-		const FVector Point(From.X + FallWayNow.X * Aim.ReachAheadCm, From.Y + FallWayNow.Y * Aim.ReachAheadCm, FallFloorZ + Aim.HandHeightCm);
-		if (bStarting || !PlacedFeet.Contains(End))
-		{
-			FString Error;
-			SetFootTarget(Hands[Side], Point, 1.0, Error, Aim.ReachBlendS);
-		}
-		else
-		{
-			Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
-			PlacedFeet.Add(End, Point);
-		}
-	}
 }
 
 void USandboxBodyController::UpdatePerception(double DeltaTime)
@@ -11108,27 +10903,6 @@ void USandboxBodyController::StepGaze(double DeltaTime, double GoalYawDeg, doubl
 	Axis(GazePitchDeg, GazePitchRateDps, GoalPitchDeg);
 }
 
-void USandboxBodyController::StopFallAim()
-{
-	bFallAiming = false;
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	USandboxAnimInstance* Animation = AnimInstance();
-	const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-		if (const FVector* Placed = End != INDEX_NONE ? PlacedFeet.Find(End) : nullptr)
-		{
-			if (Animation)
-			{
-				Animation->SetLimbTarget(End, *Placed, 0.0, Tuning.Poses.FallBlendS);
-			}
-			PlacedFeet.Remove(End);
-		}
-	}
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: the reach for the floor ends at %.3f s (a hand touched at %.3f s)"), ElapsedS, FallHandTouchS);
-}
-
 void USandboxBodyController::GiveWeightTorque(const FMuscle& Muscle)
 {
 	// Through the muscle's own drive, as a turn of its target: the drive's torque is stiffness times the error, so a target
@@ -11954,9 +11728,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateState(DeltaTime);
 	UpdateHeld(DeltaTime);
 	SenseFall();
-	if (Tuning.FallAim.Blend > 0.5 || bFallBlending)
+	if (Tuning.FallAim.Blend > 0.5 || FallBlend->bFallBlending)
 	{
-		UpdateFallBlend(DeltaTime);
+		FallBlend->Update(DeltaTime);
 	}
 	FallRunner->Tick(DeltaTime);
 	GetUpRunner->Update(DeltaTime);
@@ -12028,9 +11802,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		PushTuningToControls();
 	}
 	UpdateStrengthEases();
-	if (Tuning.FallAim.Aim > 0.5 || bFallAiming)
+	if (Tuning.FallAim.Aim > 0.5 || FallAimer->bFallAiming)
 	{
-		UpdateFallAim(DeltaTime);
+		FallAimer->Update(DeltaTime);
 	}
 	UpdateTone(DeltaTime);
 	UpdateWeight(DeltaTime);
