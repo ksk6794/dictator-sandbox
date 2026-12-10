@@ -46,7 +46,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 		}
 		const int32 Mode = FMath::RoundToInt32(Limits.ArmAnswer);
 		// Mode 0 (switched off while an arm is held): the arm is let go as for a hold that ends.
-		const int32 Answer = !Hold || Mode <= 0 ? 0 : bPullLed ? 1 : Mode == 2 ? 1 : Mode == 3 ? 2 : Body.IsBraced() ? 2 : 1;
+		const int32 Answer = JudgeAnswer(Hold != nullptr, Mode, bPullLed, Body.IsBraced());
 		const double Scale = Answer == 1 ? Limits.ArmYieldScale : Answer == 2 ? Limits.ArmPullScale : 1.0;
 		if (Answer != AnswerOf[Side] || Scale != MuscleScale[Side])
 		{

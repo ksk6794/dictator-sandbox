@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "SandboxBodyBehaviour.h"
 #include "SandboxBodyShared.h"
+#include "SandboxGazeClaims.h"
 
 /**
  * life.supine_arms (decisions 486 and 493): a body that lies on its back lets its arms down at once, the rest pose's arms over the
@@ -54,6 +55,14 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("life.prone_legs"); }
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
+	/**
+	 * AQ-14 (life.prone_legs): the legs let down on its front (FSandboxLooks::IsProne, kept once down): lying, or with the switch at 1 also
+	 * falling (2: only once it lies).
+	 */
+	static bool LegsDown(double Switch, bool bFalling, bool bLying, double FrontZ, bool bWasDown)
+	{
+		return Switch > 0.5 && ((bFalling && Switch < 1.5) || bLying) && FSandboxLooks::IsProne(FrontZ, bWasDown);
+	}
 
 	/** The legs are let down. */
 	bool IsDown() const { return bDown; }

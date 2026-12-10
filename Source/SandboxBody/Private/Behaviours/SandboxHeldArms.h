@@ -18,6 +18,14 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("getup.arm_answer"); }
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
+	/**
+	 * AQ-14 (getup.arm_answer): a held arm's answer, 0 none (no hold, or the switch at 0), 1 it yields, 2 it is pulled in: led by a pull
+	 * walk it yields; mode 2 yields, 3 pulls in, 1 pulls in when braced and yields otherwise.
+	 */
+	static int32 JudgeAnswer(bool bHeld, int32 Mode, bool bPullLed, bool bBraced)
+	{
+		return !bHeld || Mode <= 0 ? 0 : bPullLed ? 1 : Mode == 2 ? 1 : Mode == 3 ? 2 : bBraced ? 2 : 1;
+	}
 
 	/** The arm's answer (0 none, 1 it yields, 2 it pulls in). */
 	int32 Answer(int32 Side) const { return AnswerOf[Side]; }

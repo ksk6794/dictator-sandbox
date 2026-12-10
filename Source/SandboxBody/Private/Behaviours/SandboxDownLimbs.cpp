@@ -77,14 +77,9 @@ void FSandboxProneLegs::Tick(double DeltaTime)
 	}
 	const FSandboxLifeTuning& Life = Body.Tuning.Life;
 	const ESandboxBodyState State = Body.States.Now;
-	// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.prone_turn): in a fall, landed;
-	// once let down, kept to about 27 degrees further, so that a body on the edge does not change its legs by turns (the review).
-	constexpr double ProneZ = -0.6;
-	constexpr double ProneKeepZ = -0.45;
-	// 2: only once the body lies, not in its fall's last moments. Switched off live: the fall's legs again.
-	const bool bNowDown = Life.ProneLegs > 0.5 &&
-		((State == ESandboxBodyState::Falling && Life.ProneLegs < 1.5) || State == ESandboxBodyState::Lying) &&
-		Body.TrunkForward().Z <= (bDown ? ProneKeepZ : ProneZ);
+	// On its front as life.prone_turn reads it (in a fall, landed; once let down, kept further, so that a body on the edge does not change
+	// its legs by turns: the review). 2: only once the body lies, not in its fall's last moments. Switched off live: the fall's legs again.
+	const bool bNowDown = LegsDown(Life.ProneLegs, State == ESandboxBodyState::Falling, State == ESandboxBodyState::Lying, Body.TrunkForward().Z, bDown);
 	if (bNowDown != bDown)
 	{
 		bDown = bNowDown;

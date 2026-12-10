@@ -9,6 +9,7 @@
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
+#include "Behaviours/SandboxHeldArms.h"
 #include "Behaviours/SandboxHoldHand.h"
 #include "Behaviours/SandboxHurtTrunk.h"
 #include "Behaviours/SandboxIdleLife.h"
@@ -469,6 +470,28 @@ bool FSandboxIdleLookDecisionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the stepping side"), FSandboxArmSwing::SwingGoal(0.3, true), 0.7, 1e-12);
 	TestEqual(TEXT("the other"), FSandboxArmSwing::SwingGoal(0.3, false), 1.3, 1e-12);
 	TestEqual(TEXT("no swing"), FSandboxArmSwing::SwingGoal(0.0, true), 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxProneLegsHeldArmTest, "DictatorSandbox.Body.Decisions.ProneLegsAndHeldArm", DecisionTestFlags)
+bool FSandboxProneLegsHeldArmTest::RunTest(const FString& Parameters)
+{
+	// life.prone_legs: on its front, lying, or falling with the switch at 1; kept further once down.
+	TestTrue(TEXT("lying face down"), FSandboxProneLegs::LegsDown(1.0, false, true, -0.9, false));
+	TestTrue(TEXT("falling face down, at 1"), FSandboxProneLegs::LegsDown(1.0, true, false, -0.9, false));
+	TestFalse(TEXT("falling face down, at 2"), FSandboxProneLegs::LegsDown(2.0, true, false, -0.9, false));
+	TestTrue(TEXT("lying, at 2"), FSandboxProneLegs::LegsDown(2.0, false, true, -0.9, false));
+	TestFalse(TEXT("on its side"), FSandboxProneLegs::LegsDown(1.0, false, true, -0.5, false));
+	TestTrue(TEXT("on its side, down already: kept"), FSandboxProneLegs::LegsDown(1.0, false, true, -0.5, true));
+	TestFalse(TEXT("the switch off"), FSandboxProneLegs::LegsDown(0.0, false, true, -0.9, true));
+	// getup.arm_answer: a held arm yields or is pulled in, by the mode.
+	TestEqual(TEXT("not held"), FSandboxHeldArms::JudgeAnswer(false, 1, false, true), 0);
+	TestEqual(TEXT("the switch at 0"), FSandboxHeldArms::JudgeAnswer(true, 0, false, true), 0);
+	TestEqual(TEXT("led by a pull walk: yields"), FSandboxHeldArms::JudgeAnswer(true, 3, true, true), 1);
+	TestEqual(TEXT("mode 2 yields"), FSandboxHeldArms::JudgeAnswer(true, 2, false, true), 1);
+	TestEqual(TEXT("mode 3 pulls in"), FSandboxHeldArms::JudgeAnswer(true, 3, false, false), 2);
+	TestEqual(TEXT("mode 1, braced: pulls in"), FSandboxHeldArms::JudgeAnswer(true, 1, false, true), 2);
+	TestEqual(TEXT("mode 1, not braced: yields"), FSandboxHeldArms::JudgeAnswer(true, 1, false, false), 1);
 	return true;
 }
 
