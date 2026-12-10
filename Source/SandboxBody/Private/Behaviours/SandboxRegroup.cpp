@@ -157,7 +157,7 @@ void FSandboxRegroup::TickFollow(double DeltaTime)
 				++Body.StaggerFollows;
 				// The foot it comes to is anchored where it stands now, as for the slow follow.
 				Body.AnchorFeet(1 - Body.FollowSide);
-				Body.Stepper->bShiftHeld = false;
+				Body.Stepper->LetShiftGo();
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s follows at once, %.1f cm to beside the foot that stepped (the capture point %.1f cm inside the support to come), at %.3f s; a recovery step would go to (%.1f, %.1f), set down at (%.1f, %.1f); the capture point (%.1f, %.1f), the body going (%.2f, %.2f) m/s"),
 					*Body.FootBoneName[Body.FollowSide].ToString(), AwayCm, MarginCm, Body.ElapsedS, RecoveryAt.X, RecoveryAt.Y, CatchTarget.X, CatchTarget.Y,
 					Body.Sense.Balance.CapturePoint.X, Body.Sense.Balance.CapturePoint.Y, Body.Sense.Balance.Velocity.X / 100.0, Body.Sense.Balance.Velocity.Y / 100.0);
@@ -198,8 +198,7 @@ bool FSandboxRegroup::RequestRegroupStep(int32 Side, const FVector& Target, bool
 	{
 		return false;
 	}
-	Body.Stepper->Pending.Plan.bRegroup = true;
-	Body.Stepper->Pending.Plan.bFollow = bFollow;
+	Body.Stepper->MarkPendingRegroup(bFollow);
 	Body.bRegroupIsFollow = bFollow;
 	Body.RegroupIntegralCm = FVector2D::ZeroVector;
 	// The whole sole where it will stand: a foot left behind in a lunge stands on its toes, and the part of its
@@ -215,7 +214,7 @@ bool FSandboxRegroup::RequestRegroupStep(int32 Side, const FVector& Target, bool
 		{
 			Corner += Move;
 		}
-		Body.Stepper->Pending.TargetSole = WholeSole;
+		Body.Stepper->SetPendingSole(WholeSole);
 	}
 	return true;
 }
@@ -280,7 +279,7 @@ void FSandboxRegroup::Update(double DeltaTime)
 	// Only after a step of this stand that came down a moment ago: the last step of the log may be one from before a fall
 	// (a body that had got up was told to bring a foot to the one that had stepped before it fell; the step never
 	// reached the floor and the body walked for the rest of the run).
-	if (Limits.FollowStep > 0.5 && Body.LastBalanceStepSide >= 0 && Body.ElapsedS - Body.Stepper->LastBalanceStepS <= 10.0)
+	if (Limits.FollowStep > 0.5 && Body.LastBalanceStepSide >= 0 && Body.ElapsedS - Body.Stepper->LastBalanceStep() <= 10.0)
 	{
 		Side = 1 - Body.LastBalanceStepSide;
 	}
@@ -289,7 +288,7 @@ void FSandboxRegroup::Update(double DeltaTime)
 	// brought the pulled foot back forward, onto the thing again).
 	constexpr double PulledWithinS = 5.0;
 	// (Not after a step for balance taken since the pull: the follow's rule above has the foot that did not step come to it.)
-	if (Body.PullFootPulledSide >= 0 && Body.ElapsedS - Body.PullFootPulledS <= PulledWithinS && Body.Stepper->LastBalanceStepS <= Body.PullFootPulledS)
+	if (Body.PullFootPulledSide >= 0 && Body.ElapsedS - Body.PullFootPulledS <= PulledWithinS && Body.Stepper->LastBalanceStep() <= Body.PullFootPulledS)
 	{
 		Side = 1 - Body.PullFootPulledSide;
 	}
@@ -366,7 +365,7 @@ void FSandboxRegroup::TickLed()
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: led by a pull of %.0f N toward (%.2f, %.2f) from %.3f s"), PullN.Size(),
 			PullN.GetSafeNormal().X, PullN.GetSafeNormal().Y, Body.ElapsedS);
 	}
-	if (Body.Swing.bActive || Body.Stepper->Pending.bActive || Body.StepChosen.bPending || Body.bStepNeeded || Body.InMechanics())
+	if (Body.Swing.bActive || Body.Stepper->PendingStep().bActive || Body.StepChosen.bPending || Body.bStepNeeded || Body.InMechanics())
 	{
 		return;
 	}

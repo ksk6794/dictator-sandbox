@@ -191,7 +191,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 		Bone.Rotation = (Space[Parent].GetRotation().Inverse() * Space[Bone.MeshBoneIndex].GetRotation()).GetNormalized();
 	}
 	// The attempt begins as a roll's does (StartRoll).
-	Body.GetUpRunner->Run = FSandboxGetUpRun();
+	Body.GetUpRunner->BeginRun();
 	Body.BeginAttemptHolds();
 	Body.BeginAttemptView();
 	Body.GetUpView.Clip.Reset();
@@ -311,7 +311,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		{
 			Body.PushTuningToControls();
 			const bool bHitOver = Body.IsHitOverInState();
-			Body.GetUpRunner->Run.bEased = Body.GetUpEase() >= 1.0 && bHitOver;
+			Body.GetUpRunner->SetEased(Body.GetUpEase() >= 1.0 && bHitOver);
 		}
 		if (Body.IsLed() && Limits.CarryYieldNs > 0.0 && Body.FlinchStartedS >= Body.States.EnteredS && Body.FlinchStartedS > Body.CarryYieldSeenS)
 		{

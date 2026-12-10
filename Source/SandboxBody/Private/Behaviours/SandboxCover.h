@@ -7,13 +7,12 @@
 /**
  * R10, step 6 (behaviour.protect): the place covered after a hit on it, until when, and the leg's cover that waits for a hand on the
  * leg (behaviour.protect_held_leg); and the protective pose the body holds, with its muscles' share, its tiring (life.cover_tire) and
- * its peeks (decision 435), which the staying down asks and moves (a friend for that). A hit begins a cover where the controller feels
+ * its peeks (decision 435), which the staying down asks for each tick (TickPose). A hit begins a cover where the controller feels
  * it. Made always: every user of the limbs reads it.
  */
 class FSandboxCover final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
-	friend class FSandboxStayDown;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
@@ -26,6 +25,14 @@ public:
 	bool IsPosed() const { return bPosed; }
 	double Share() const { return PoseShare; }
 	double Until() const { return UntilS; }
+	/** C34, read only: the gap from each side's forearm and hand to the place a hit's cover holds (the staying down calls it each tick). */
+	void Measure();
+	/**
+	 * The protective pose, its tire and its peeks, each tick of the staying down, which says what it wants: the pose wished for
+	 * (a command set aside only once heard), afraid with the player near, a command or an offer set aside and heard, and whether a
+	 * command is heard later (behaviour.command_cover_react).
+	 */
+	void TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNear, bool bCommandAside, bool bOfferAside, bool bHeardLater);
 	/** The place covered after the last hit. */
 	USandboxBodyController::ECoverPlace Struck() const { return StruckPlace; }
 	FName StruckBoneName() const { return StruckBone; }
@@ -35,7 +42,6 @@ public:
 private:
 	/** UnjudgedNs: what of the hit no flinch of the get-up has judged yet (getup.strict_release takes the pull by it when this gives an attempt up). */
 	void Start(USandboxBodyController::ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs = 0.0);
-	void Measure();
 	/** The holds on a leg's bones (thigh, calf, foot) now. */
 	TArray<FSandboxBodyHold> LegHoldsNow() const;
 	/** Whether a hold on a leg's bones now was not among Before (by its hand and its bone). */

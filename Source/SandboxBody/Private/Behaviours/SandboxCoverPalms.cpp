@@ -164,3 +164,18 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 	}
 	bOn = false;
 }
+
+void FSandboxCoverPalms::Drop()
+{
+	bWanted = false;
+	// (Palms that lie on an earlier cover's place are let go: the new place is taken when the hands are free.)
+	for (int32 Side = 0; Side < 2 && bOn; ++Side)
+	{
+		if (bPalm[Side])
+		{
+			Body.ReleasePalm(Side);
+			bPalm[Side] = false;
+		}
+	}
+	bOn = false;
+}

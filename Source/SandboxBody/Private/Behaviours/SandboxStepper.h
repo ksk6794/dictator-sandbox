@@ -30,8 +30,6 @@ struct FSandboxPendingStep
 class FSandboxStepper final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
-	friend class FSandboxRegroup;
-	friend class FSandboxStrategies;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
@@ -42,10 +40,17 @@ public:
 
 	/** The step that waits for its weight shift. */
 	const FSandboxPendingStep& PendingStep() const { return Pending; }
+	/** The step just asked of RequestStep is a regrouping one (bFollow: the other foot's follow), and where its whole sole will stand. */
+	void MarkPendingRegroup(bool bFollow) { Pending.Plan.bRegroup = true; Pending.Plan.bFollow = bFollow; }
+	void SetPendingSole(const TArray<FVector2D>& Sole) { Pending.TargetSole = Sole; }
+	/** How far the pelvis's goal is moved for a weight shift now (world x, y, cm). */
+	FVector2D Shift() const { return ShiftCm; }
+	/** A quick follow takes the foot at once: the shift is held no longer. */
+	void LetShiftGo() { bShiftHeld = false; }
+	/** When the last step for balance began (s). */
+	double LastBalanceStep() const { return LastBalanceStepS; }
 
-private:
-	/** Starts, carries on and ends recovery steps while the body staggers (M3 part 4). */
-	void Update(double DeltaTime);
+	// The step's plan and its start, which the regrouping and the follow ask as well.
 	/**
 	 * Where a step of this foot should go now: the capture point as it will be when the foot lands, TimeS from now
 	 * (it runs away from the other foot's sole), a margin beyond it, kept on this foot's own side of the other foot
@@ -75,6 +80,10 @@ private:
 	double LandingMarginCm(int32 Side, const TArray<FVector2D>& TargetSole, double TimeS, FVector2D& OutLanding) const;
 	/** The support a step under way will give: the hull of the stance sole and of the swinging sole put at its target. Empty without a step. */
 	void PlannedSupport(TArray<FVector2D>& OutPolygon) const;
+
+private:
+	/** Starts, carries on and ends recovery steps while the body staggers (M3 part 4). */
+	void Update(double DeltaTime);
 	/** Moves the shift toward its goal, with balance.step_shift_s's lag. */
 	void TickShift(double DeltaTime);
 

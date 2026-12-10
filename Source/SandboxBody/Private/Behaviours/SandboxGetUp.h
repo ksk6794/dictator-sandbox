@@ -99,8 +99,6 @@ struct FSandboxGetUpRun
 class FSandboxGetUp final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
-	friend class FSandboxTablePalms;
-	friend class FSandboxCarryAim;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
@@ -110,6 +108,12 @@ public:
 	virtual void Tick(double DeltaTime) override {}
 
 	const FSandboxGetUpRun& State() const { return Run; }
+	/** A new attempt begins from nothing, as a roll's does (the table's palms begin one). */
+	void BeginRun() { Run = FSandboxGetUpRun(); }
+	/** The muscles have come up and the hit is over: the attempt is eased (the table's palms judge it while they hold). */
+	void SetEased(bool bNow) { Run.bEased = bNow; }
+	/** Decision 17: the attempt has been counted as led or not (the carry's aim counts it once). */
+	void MarkLedCounted() { Run.bLedCounted = true; }
 	/**
 	 * The clip of a get-up chosen and begun (the matcher's or the rule's), as an attempt of its own (bNewAttempt: counted, the state
 	 * entered) or after a roll within the attempt (the state as it is, the muscles as they have come up). False with a reason.

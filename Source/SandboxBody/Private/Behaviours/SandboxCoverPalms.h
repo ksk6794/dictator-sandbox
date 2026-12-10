@@ -11,7 +11,6 @@
 class FSandboxCoverPalms final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
-	friend class FSandboxCover;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
@@ -21,6 +20,10 @@ public:
 	virtual void Tick(double DeltaTime) override;
 
 	bool IsOn() const { return bOn; }
+	/** A new cover begins: the palms on an earlier cover's place are let go, and none is wanted until the new place is found. */
+	void Drop();
+	/** The place on the struck body for the palms (the point and the way out of it, in its frame). */
+	void Want(FName Bone, const FVector& PointInBone, const FVector& OutInBone) { PlaceBone = Bone; PointLocal = PointInBone; OutLocal = OutInBone; bWanted = true; }
 
 private:
 	/** Wanted since a cover began (the place on the struck body and the way out of it, in its frame), on, and which hands it laid. */

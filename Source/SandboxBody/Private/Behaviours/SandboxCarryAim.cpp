@@ -632,7 +632,7 @@ void FSandboxCarryAim::CountLed(bool bLed)
 	{
 		return;
 	}
-	Body.GetUpRunner->Run.bLedCounted = true;
+	Body.GetUpRunner->MarkLedCounted();
 	if (bLed)
 	{
 		++Body.GetUpView.LedAttempts;

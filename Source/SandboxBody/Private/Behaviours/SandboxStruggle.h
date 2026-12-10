@@ -24,12 +24,11 @@ struct FSandboxStruggleRun
 /**
  * R10, step 7 (behaviour.struggle): a lying body that two hands drag over the floor struggles, by chance, its four limbs pulled in by
  * attempts. Made always (a struggle under way ends with the switch at 0, as before); the other holds read it, and the offered hand takes
- * an arm from it (a friend for that).
+ * an arm from it (StopReleasing).
  */
 class FSandboxStruggle final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
-	friend class FSandboxOffer;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
@@ -42,6 +41,8 @@ public:
 	const FSandboxStruggleRun& State() const { return Run; }
 	/** Whether the struggle has placed this limb (left and right arm, left and right leg). */
 	bool IsPlaced(int32 Limb) const { return bPlaced[Limb]; }
+	/** The offered hand takes this limb: it is no longer let go by the struggle. */
+	void StopReleasing(int32 Limb) { bReleasing[Limb] = false; }
 
 private:
 	/** A limb (left and right arm, left and right leg) placed at a point (weight 1) or let go (weight 0); a new pole or the one kept. */

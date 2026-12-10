@@ -36,17 +36,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 	// L3, C43 (behaviour.cover_palms): the struck place, for the palms to be laid on over the cover's pose: where the blow met the
 	// struck body if it was this frame's (an impulse given at the body's middle has none: then the trunk's front, or a leg's), kept on
 	// that body. Nothing with the switch at 0.
-	Body.CoverPalms->bWanted = false;
-	// (Palms that lie on an earlier cover's place are let go: the new place is taken when the hands are free.)
-	for (int32 Side = 0; Side < 2 && Body.CoverPalms->bOn; ++Side)
-	{
-		if (Body.CoverPalms->bPalm[Side])
-		{
-			Body.ReleasePalm(Side);
-			Body.CoverPalms->bPalm[Side] = false;
-		}
-	}
-	Body.CoverPalms->bOn = false;
+	Body.CoverPalms->Drop();
 	if (Body.Tuning.Behaviour.CoverPalms > 0.5 && Body.Tuning.Behaviour.PalmHold > 0.5 && Place == USandboxBodyController::ECoverPlace::Head && Body.Tuning.Behaviour.CoverHeadPalms > 0.5)
 	{
 		// Decision 139: both palms together on the back of the head, the elbows before the face. The back of the head is the head's
@@ -60,10 +50,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 			Out.Z > -Body.Tuning.Behaviour.CoverHeadFloorShare)
 		{
 			const FTransform HeadNow = Head->GetUnrealWorldTransform();
-			Body.CoverPalms->PlaceBone = Body.Tuning.Rig.Head;
-			Body.CoverPalms->PointLocal = HeadNow.InverseTransformPositionNoScale(On);
-			Body.CoverPalms->OutLocal = HeadNow.InverseTransformVectorNoScale(Out);
-			Body.CoverPalms->bWanted = true;
+			Body.CoverPalms->Want(Body.Tuning.Rig.Head, HeadNow.InverseTransformPositionNoScale(On), HeadNow.InverseTransformVectorNoScale(Out));
 		}
 	}
 	else if (Body.Tuning.Behaviour.CoverPalms > 0.5 && Body.Tuning.Behaviour.PalmHold > 0.5 && Place != USandboxBodyController::ECoverPlace::Head)
@@ -97,10 +84,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 			if (OnBody && OnBody->IsValidBodyInstance() && (!IsTrunkBone(OnBone) || FVector::DotProduct(Out, Front) > -0.2))
 			{
 				const FTransform OnNow = OnBody->GetUnrealWorldTransform();
-				Body.CoverPalms->PlaceBone = OnBone;
-				Body.CoverPalms->PointLocal = OnNow.InverseTransformPositionNoScale(On);
-				Body.CoverPalms->OutLocal = OnNow.InverseTransformVectorNoScale(Out);
-				Body.CoverPalms->bWanted = true;
+				Body.CoverPalms->Want(OnBone, OnNow.InverseTransformPositionNoScale(On), OnNow.InverseTransformVectorNoScale(Out));
 			}
 		}
 	}
@@ -283,4 +267,95 @@ void FSandboxCover::UpdateHeldLeg()
 		Body.BehaviourView.Covers.Last().LetGoForHoldS = Body.ElapsedS;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: a hand takes hold of a covered leg at %.2f s: the cover is let go"), Body.ElapsedS);
 	}
+}
+
+void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNear, bool bCommandAside, bool bOfferAside, bool bHeardLater)
+{
+	const FSandboxBehaviourTuning& Limits = Body.Tuning.Behaviour;
+	// The protective pose: lying (or going down from an attempt it gave up afraid or to cover a struck place) while it stays down, or for
+	// protect_hold_s after a hit that starts a cover (StartCover: the head, the trunk, the groin, a leg; step 6 in part).
+	const bool bDownNow = Body.States.Now == ESandboxBodyState::Lying || (Body.States.Now == ESandboxBodyState::Falling && (Body.bAfraidGivenUp || Body.bProtectGivenUp));
+	const bool bCovering = Limits.Protect > 0.5 && Body.ElapsedS < UntilS;
+	const bool bPose = (bPoseWanted || bCovering) && bDownNow && !Body.bHeldUp;
+	// Covering after a hit, the struck place's pose; staying down, the head's.
+	const USandboxBodyController::ECoverPlace WantedPlace = bCovering ? StruckPlace : USandboxBodyController::ECoverPlace::Head;
+	if (bPose != bPosed || (bPose && WantedPlace != PosePlace))
+	{
+		// C39 (behaviour.command_cover_react): the pose let go, in this tick, for a command heard is that command's first change of a target
+		// (not while a hit's cover holds it: the second reading; only when the pose would still be held to stay down but for the command, the
+		// body down and not held up: a cover that timed out, a leg taken hold of or a body held up is no answer to it, the third).
+		const int32 AsideRecord = Body.bGetUpCommanded ? Body.CommandRecord : Body.Offer->State().bActive ? Body.Offer->State().CommandIndex : INDEX_NONE;
+		if (bHeardLater && bPosed && !bPose && !bCovering && bAfraidNear && bDownNow && !Body.bHeldUp && (bCommandAside || bOfferAside) &&
+			Body.BehaviourView.Commands.IsValidIndex(AsideRecord) && Body.BehaviourView.Commands[AsideRecord].CoverLetGoS < 0.0)
+		{
+			Body.BehaviourView.Commands[AsideRecord].CoverLetGoS = Body.ElapsedS;
+		}
+		bPosed = bPose;
+		PosePlace = WantedPlace;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s %s"), Body.ElapsedS, bPose ? TEXT("the body covers itself") : TEXT("the body lets its cover go"));
+		Body.PoseBlendOverrideS = Limits.ProtectBlendS;
+		Body.ApplyPose();
+		Body.PoseBlendOverrideS = -1.0;
+	}
+	if (bPose)
+	{
+		Body.BehaviourView.ProtectS += DeltaTime;
+	}
+	// Its muscles come up to hold the pose and go down again over the pose's blend (exact: nothing while the share is 0).
+	const double WantedShare = bPose ? 1.0 : 0.0;
+	if (PoseShare != WantedShare)
+	{
+		const double Step = Limits.ProtectBlendS > 0.0 ? DeltaTime / Limits.ProtectBlendS : 1.0;
+		PoseShare = WantedShare > PoseShare ? FMath::Min(PoseShare + Step, 1.0) : FMath::Max(PoseShare - Step, 0.0);
+		Body.PushTuningToControls();
+	}
+	// Audit 10 (life.cover_tire): a cover held with no hit tires: its legs, trunk and neck let go, the arms stay.
+	SinceS = !bPose ? -1.0 : SinceS < 0.0 ? Body.ElapsedS : SinceS;
+	const double TireGoal = Body.Tuning.Life.CoverTire > 0.5 && bPose && !bCovering && Body.ElapsedS - SinceS >= Body.Tuning.Life.CoverTireAfterS ? 1.0 : 0.0;
+	if (TireNow != TireGoal)
+	{
+		const double Step = Body.Tuning.Life.CoverTireInS > 0.0 ? DeltaTime / Body.Tuning.Life.CoverTireInS : 1.0;
+		TireNow = TireGoal > TireNow ? FMath::Min(TireNow + Step, 1.0) : FMath::Max(TireNow - Step, 0.0);
+		Body.PushTuningToControls();
+	}
+	Body.BehaviourView.CoverTireMax = FMath::Max(Body.BehaviourView.CoverTireMax, TireNow);
+	Body.BehaviourView.CoverTiredS += TireNow >= 0.5 ? DeltaTime : 0.0;
+	// Decision 435 (life.cover_peek): a body that stays down afraid under the head's cover peeks now and then at the one it fears.
+	const FSandboxLifeTuning& Life = Body.Tuning.Life;
+	FVector PeekViewerCm;
+	const bool bPeekCan = Life.CoverPeek > 0.5 && bPose && PosePlace == USandboxBodyController::ECoverPlace::Head && !bCovering && bAfraidNear && SinceS >= 0.0 &&
+		Body.ElapsedS - SinceS >= Life.CoverPeekAfterS && Body.NearestViewer(Limits.NearCm + Limits.NearMarginCm, PeekViewerCm);
+	if (!bPeekCan)
+	{
+		PeekDueS = -1.0;
+		PeekUntilS = -1.0;
+	}
+	else if (PeekUntilS >= 0.0)
+	{
+		if (Body.ElapsedS >= PeekUntilS)
+		{
+			PeekUntilS = -1.0;
+			PeekDueS = Body.ElapsedS + FMath::Lerp(Life.CoverPeekEveryMinS, FMath::Max(Life.CoverPeekEveryMaxS, Life.CoverPeekEveryMinS),
+				Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, PeekDraws));
+		}
+	}
+	else if (PeekDueS < 0.0)
+	{
+		PeekDueS = Body.ElapsedS + Life.CoverPeekEveryMinS * Body.IdleDraw(FSandboxChance::EPurpose::CoverPeek, PeekDraws);
+	}
+	else if (Body.ElapsedS >= PeekDueS)
+	{
+		PeekDueS = -1.0;
+		PeekUntilS = Body.ElapsedS + Life.CoverPeekS;
+		++Body.BehaviourView.CoverPeeks;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: the covered body peeks at the player at %.3f s, for %.2f s"), Body.ElapsedS, Life.CoverPeekS);
+	}
+	const double PeekGoal = PeekUntilS >= 0.0 ? 1.0 : 0.0;
+	if (PeekShare != PeekGoal)
+	{
+		const double Step = Life.CoverPeekInS > 0.0 ? DeltaTime / Life.CoverPeekInS : 1.0;
+		PeekShare = PeekGoal > PeekShare ? FMath::Min(PeekShare + Step, 1.0) : FMath::Max(PeekShare - Step, 0.0);
+		Body.PushTuningToControls();
+	}
+	Body.BehaviourView.CoverPeekMax = FMath::Max(Body.BehaviourView.CoverPeekMax, PeekShare);
 }

@@ -53,7 +53,6 @@ struct FSandboxTablePalmsRun
 class FSandboxTablePalms final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
-	friend class FSandboxGetUp;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;
@@ -67,15 +66,15 @@ public:
 	double ArmScale(FName ChildBone) const;
 	/** The carry's share left to a body of an arm whose palm lies on the tabletop (1 for every other body: exact). */
 	double CarryShare(FName Bone) const;
-
-private:
 	/**
 	 * Where each palm would lie on a fixed surface under its shoulder (false for a side without one), the fingers' way along it, and the
-	 * surface's height. Read only.
+	 * surface's height. Read only. The get-up asks it before a clip.
 	 */
 	bool Find(double FloorZ, FVector OutPalm[2], FVector OutAlong[2], bool bOutSide[2], double& OutTopZ) const;
 	/** The attempt begun with its palms on the tabletop (the state entered, counted as an attempt). */
 	bool Begin(const FVector Palms[2], const FVector Alongs[2], const bool bSides[2], double TopZ, FString& OutError);
+
+private:
 	/** The palms followed every tick (placed, lowered, pressed, let go), and the phase before the clip ended in time. */
 	void Update(double DeltaTime);
 	/** A palm on the tabletop let go over getup.table_release_s, its turn with it. */

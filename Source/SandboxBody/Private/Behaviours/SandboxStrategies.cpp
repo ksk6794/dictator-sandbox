@@ -88,7 +88,7 @@ void FSandboxStrategies::Update(double DeltaTime)
 		// A weight shift moves the place the body is to stand over, like a lean. (Left out, the ankles brought the
 		// body back toward the middle of its feet while the legs' frames took it to the stance foot: of a shift of
 		// 19 cm forward out of a lunge the pelvis went 5.)
-		StrategyErrorCm = Body.Sense.Balance.CapturePoint - (FVector2D(Reference.X, Reference.Y) + LeaningCm + Body.Stepper->ShiftCm);
+		StrategyErrorCm = Body.Sense.Balance.CapturePoint - (FVector2D(Reference.X, Reference.Y) + LeaningCm + Body.Stepper->Shift());
 		// The error in the support's own axes: forward, sideways.
 		const FVector2D Error = InSupportAxes(StrategyErrorCm.X, StrategyErrorCm.Y);
 
