@@ -73,3 +73,35 @@ struct FSandboxHandGrip
 	/** The share of a joint's way from OpenDeg to FistDeg that CurlsAtJoints turns to Deg (the inverse of its easing). */
 	static double ShareOfDeg(double Deg, double OpenDeg, double FistDeg);
 };
+
+/**
+ * AQ-16: the visible hand's fingers: they follow the grip, at most from open to a fist in mesh_close_s, and with mesh_wrap close on a
+ * held thing only as far as it leaves them; posed on the mesh every frame. Only what is seen.
+ */
+struct FSandboxHandVisual
+{
+	/** What the hand is doing this frame. */
+	struct FInputs
+	{
+		float Grip = 0.0f;
+		bool bHolding = false;
+		/** For how long a thing taken by its handle is still being drawn into the hand, s. */
+		double DrawLeftS = 0.0;
+		const FBodyInstance* HeldBody = nullptr;
+		FName HeldBone;
+	};
+	/** Poses HandMesh; bGripLineHeld is let go once the hand holds nothing. */
+	void Update(float DeltaTime, const FInputs& In, const FSandboxEffectorTuning& Tuning, const FSandboxHandGrip& Grip, UPoseableMeshComponent* HandMesh,
+		TFunctionRef<FTransform()> HandTransform, bool& bGripLineHeld, const double (&GripLineShares)[5][3]);
+	/** How far each joint of each finger is closed (the thumb first, the base joint first), 0 open to 1 a fist; it follows the grip over
+	 * effectors.hand.mesh_close_s, or what a held body leaves it (effectors.hand.mesh_wrap). Read only by the mesh; -1 before the first pose. */
+	double FingerCurls[5][3] = { { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 } };
+	/** The grab the fingers last told of (a log line a grab, effectors.hand.mesh_wrap). */
+	bool bWrapTold = false;
+	/** mesh_wrap_joints: the joints' shares worked out once the thing has come into the hand (grab_draw_s), kept while it is held. */
+	double WrapKept[5][3] = {};
+	bool bWrapKept = false;
+	/** The thumb's base's open angle now, degrees: eased toward grab_grip_thumb_out_deg while the fist holds a handle on a searched line,
+	 * back to 0 after, at the fingers' pace. */
+	double ThumbOutNowDeg = 0.0;
+};

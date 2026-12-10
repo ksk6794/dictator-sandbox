@@ -324,12 +324,6 @@ bool USandboxEffectorComponent::LoadHandRig(USkeletalMesh*& OutMesh, FString& Ou
 	return true;
 }
 
-namespace
-{
-	// How far the fingers are closed while a held thing is drawn into the hand, before they close round it (a share of a fist).
-	constexpr double DrawCurlShare = 0.4;
-}
-
 void USandboxEffectorComponent::FitShapesToHand()
 {
 	// effectors.hand.mesh_fit: the fist's box (the thumb in it) laid with its middle on the ball's centre, the ball of the volume of the
@@ -375,7 +369,7 @@ void USandboxEffectorComponent::MakeHandMesh(USkeletalMesh* Mesh)
 	{
 		PalmVisual->SetVisibility(false);
 	}
-	for (double (&Joints)[3] : FingerCurls)
+	for (double (&Joints)[3] : Fingers.FingerCurls)
 	{
 		Joints[0] = Joints[1] = Joints[2] = -1.0;
 	}
@@ -409,118 +403,13 @@ void USandboxEffectorComponent::UpdateHandMesh(float DeltaTime)
 	{
 		return;
 	}
-	// The fingers follow the grip, at most from open to a fist in mesh_close_s (a controller's grip reads 0 or 1); with mesh_wrap, while
-	// the hand holds a body, each closes only as far as that body leaves it.
-	const double Wanted = FMath::Clamp(static_cast<double>(Target.Grip), 0.0, 1.0);
-	double Goals[5][3];
-	for (double (&Joints)[3] : Goals)
-	{
-		Joints[0] = Joints[1] = Joints[2] = Wanted;
-	}
-	const bool bWrap = Tuning.MeshWrap > 0.5 && Grab.IsHolding();
-	if (bWrap)
-	{
-		if (Tuning.MeshWrapJoints > 0.5)
-		{
-			if (bGripLineHeld)
-			{
-				// On the line the search laid the handle on: its fingers as it closed them, no further than the grip asks.
-				for (int32 Finger = 0; Finger < 5; ++Finger)
-				{
-					for (int32 Joint = 0; Joint < 3; ++Joint)
-					{
-						Goals[Finger][Joint] = FMath::Min(Wanted, GripLineShares[Finger][Joint]);
-					}
-				}
-			}
-			else if (!bWrapKept && GrabDrawLeftS > 0.0 && Tuning.MeshWrapSkinCm > 0.0)
-			{
-				// The thing still coming into the hand: the fingers half way, the search once it is there.
-				for (double (&Joints)[3] : Goals)
-				{
-					Joints[0] = Joints[1] = Joints[2] = FMath::Min(Wanted, DrawCurlShare);
-				}
-			}
-			else if (!bWrapKept)
-			{
-				Grip.WrapJoints(HeldBodyInstance(), HandMesh, Wanted, Goals);
-				if (GrabDrawLeftS <= 0.0 && Wanted >= 1.0)
-				{
-					FMemory::Memcpy(WrapKept, Goals, sizeof(WrapKept));
-					bWrapKept = true;
-				}
-			}
-			else
-			{
-				FMemory::Memcpy(Goals, WrapKept, sizeof(WrapKept));
-			}
-		}
-		else
-		{
-			double Shares[5];
-			Grip.WrapShares(HeldBodyInstance(), HandMesh, Wanted, Shares);
-			for (int32 Finger = 0; Finger < 5; ++Finger)
-			{
-				Goals[Finger][0] = Goals[Finger][1] = Goals[Finger][2] = Shares[Finger];
-			}
-		}
-		if (!bWrapTold && GrabDrawLeftS <= 0.0)
-		{
-			bWrapTold = true;
-			FString Joints;
-			for (const double (&Each)[3] : Goals)
-			{
-				Joints += FString::Printf(TEXT(" %.2f/%.2f/%.2f"), Each[0], Each[1], Each[2]);
-			}
-			// Where the fist's handle line lies in the world, for a camera along it (a log line; it reads only).
-			FString Line;
-			UPrimitiveComponent* InHand = Grab.GetComponent();
-			const FBodyInstance* HeldBody = InHand ? InHand->GetBodyInstance(Grab.GetBone()) : nullptr;
-			if (HeldBody && HeldBody->IsValidBodyInstance())
-			{
-				const FTransform Thing = HeldBody->GetUnrealWorldTransform();
-				Line = FString::Printf(TEXT("; the thing at %s, its x along %s, the hand's palm toward %s"), *Thing.GetLocation().ToCompactString(),
-					*Thing.GetRotation().GetAxisX().ToCompactString(), *GetHandTransform().TransformVectorNoScale(Grip.HandMeshOnHand.TransformVectorNoScale(Grip.HandRig.GetPalmNormal())).ToCompactString());
-			}
-			UE_LOG(LogSandbox, Display, TEXT("Effector %s: holds %s, its fingers close to%s of a fist (the thumb first, each from its base joint)%s"), *Id.ToString(),
-				*Grab.GetBone().ToString(), *Joints, *Line);
-		}
-	}
-	else
-	{
-		bWrapTold = false;
-		bWrapKept = false;
-		bGripLineHeld = false;
-	}
-	// Posed every frame, still or not: angles tuned at run time show at once (a few dozen transforms a hand).
-	for (int32 Finger = 0; Finger < 5; ++Finger)
-	{
-		for (int32 Joint = 0; Joint < 3; ++Joint)
-		{
-			double& Curl = FingerCurls[Finger][Joint];
-			if (Curl < 0.0 || Tuning.MeshCloseS <= 0.0)
-			{
-				Curl = Goals[Finger][Joint];
-			}
-			else
-			{
-				const double Step = DeltaTime / Tuning.MeshCloseS;
-				Curl += FMath::Clamp(Goals[Finger][Joint] - Curl, -Step, Step);
-			}
-		}
-	}
-	{
-		const double OutGoal = bGripLineHeld ? Tuning.GrabGripThumbOutDeg : 0.0;
-		const double OutStep = Tuning.MeshCloseS > 0.0 ? FMath::Abs(Tuning.GrabGripThumbOutDeg) * DeltaTime / Tuning.MeshCloseS : 1.0e9;
-		ThumbOutNowDeg += FMath::Clamp(OutGoal - ThumbOutNowDeg, -OutStep, OutStep);
-	}
-	TArray<FTransform> Local;
-	Grip.HandRig.Pose(Grip.CurlsAtJoints(FingerCurls, ThumbOutNowDeg), Local);
-	if (HandMesh->BoneSpaceTransforms.Num() == Local.Num())
-	{
-		HandMesh->BoneSpaceTransforms = MoveTemp(Local);
-		HandMesh->MarkRefreshTransformDirty();
-	}
+	FSandboxHandVisual::FInputs In;
+	In.Grip = Target.Grip;
+	In.bHolding = Grab.IsHolding();
+	In.DrawLeftS = GrabDrawLeftS;
+	In.HeldBody = HeldBodyInstance();
+	In.HeldBone = Grab.GetBone();
+	Fingers.Update(DeltaTime, In, Tuning, Grip, HandMesh, [this]() { return GetHandTransform(); }, bGripLineHeld, GripLineShares);
 }
 
 const FBodyInstance* USandboxEffectorComponent::HeldBodyInstance() const

@@ -272,17 +272,11 @@ private:
 
 	/** The hand's grip as arithmetic on its mesh: its rig and skin, the handle's line, the wrap (AQ-16). */
 	FSandboxHandGrip Grip;
+	/** The visible hand's fingers (AQ-16). */
+	FSandboxHandVisual Fingers;
 	/** The visible hand (effectors.hand.mesh): the XR mannequin's hand of this side, no collision, its fingers posed by HandRig. */
 	UPROPERTY()
 	TObjectPtr<UPoseableMeshComponent> HandMesh;
-	/** How far each joint of each finger is closed (the thumb first, the base joint first), 0 open to 1 a fist; it follows the grip over
-	 * effectors.hand.mesh_close_s, or what a held body leaves it (effectors.hand.mesh_wrap). Read only by the mesh; -1 before the first pose. */
-	double FingerCurls[5][3] = { { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 } };
-	/** The grab the fingers last told of (a log line a grab, effectors.hand.mesh_wrap). */
-	bool bWrapTold = false;
-	/** mesh_wrap_joints: the joints' shares worked out once the thing has come into the hand (grab_draw_s), kept while it is held. */
-	double WrapKept[5][3] = {};
-	bool bWrapKept = false;
 	/** Loads the visible hand of this side and builds its rig, placed by mesh_wrist_back_cm and mesh_palm_cm; false, with the reason, if its
 	 * mesh or a bone it needs is not there. */
 	bool LoadHandRig(USkeletalMesh*& OutMesh, FString& OutError);
@@ -291,9 +285,6 @@ private:
 	double GripLineShares[5][3] = {};
 	/** effectors.hand.mesh_fit: the ball's radius and the plate from the mesh's bones, and the mesh laid with its fist on the ball. */
 	void FitShapesToHand();
-	/** The thumb's base's open angle now, degrees: eased toward grab_grip_thumb_out_deg while the fist holds a handle on a searched line,
-	 * back to 0 after, at the fingers' pace. */
-	double ThumbOutNowDeg = 0.0;
 	/** Makes the visible hand's component from the mesh LoadHandRig read. */
 	void MakeHandMesh(USkeletalMesh* Mesh);
 	/** Puts the visible hand on whichever body is the hand now (the ball, or the plate while it is the body). */
