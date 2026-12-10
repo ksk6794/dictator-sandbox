@@ -230,4 +230,25 @@ bool FSandboxStepNeedDecisionTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxGiveUpDecisionTest, "DictatorSandbox.Body.Decisions.GetUpGivenUp", DecisionTestFlags)
+bool FSandboxGiveUpDecisionTest::RunTest(const FString& Parameters)
+{
+	// Decision 18: dragged by a hard pull, or by two hands the pelvis follows; one hand the body follows is no drag.
+	TestTrue(TEXT("a hard pull"), FSandboxGetUp::IsDragged(1, 450.0, 0.0, 400.0, 0.3));
+	TestFalse(TEXT("a soft pull, one hand, the pelvis following"), FSandboxGetUp::IsDragged(1, 200.0, 0.6, 400.0, 0.3));
+	TestTrue(TEXT("two hands the pelvis follows"), FSandboxGetUp::IsDragged(2, 200.0, 0.6, 400.0, 0.3));
+	TestFalse(TEXT("two hands, the pelvis still"), FSandboxGetUp::IsDragged(2, 200.0, 0.1, 400.0, 0.3));
+	TestFalse(TEXT("two hands, the speed's rule off"), FSandboxGetUp::IsDragged(2, 200.0, 0.6, 400.0, 0.0));
+	TestFalse(TEXT("no hold"), FSandboxGetUp::IsDragged(0, 900.0, 2.0, 400.0, 0.3));
+	// A led get-up whose clip stood longer than stall_s ends, held down or for waiting; all its free waiting is bounded by wait_s.
+	using EStallEnd = FSandboxGetUp::EStallEnd;
+	TestTrue(TEXT("still within stall_s"), FSandboxGetUp::JudgeStall(1.0, 2.0, true, 1.0, 6.0) == EStallEnd::GoesOn);
+	TestTrue(TEXT("stood long, held down"), FSandboxGetUp::JudgeStall(2.5, 2.0, true, 1.0, 6.0) == EStallEnd::HeldDown);
+	TestTrue(TEXT("stood long, waiting"), FSandboxGetUp::JudgeStall(2.5, 2.0, false, 1.0, 6.0) == EStallEnd::Waited);
+	TestTrue(TEXT("waited long in all"), FSandboxGetUp::JudgeStall(0.5, 2.0, false, 6.5, 6.0) == EStallEnd::Waited);
+	TestTrue(TEXT("waited long in all, held down now: waited"), FSandboxGetUp::JudgeStall(0.5, 2.0, true, 6.5, 6.0) == EStallEnd::Waited);
+	TestTrue(TEXT("no bound on the waiting"), FSandboxGetUp::JudgeStall(0.5, 2.0, false, 60.0, 0.0) == EStallEnd::GoesOn);
+	return true;
+}
+
 #endif

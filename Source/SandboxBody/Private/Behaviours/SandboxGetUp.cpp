@@ -1103,21 +1103,22 @@ void FSandboxGetUp::Update(double DeltaTime)
 			return;
 		}
 	}
-	if (Run.StallS > Limits.StallS)
+	// A clip that moves on by a frame now and then never stands still that long, and the body holds one pose for as
+	// long as it does (13 s, with its back under a table's edge). All its waiting with nothing pressing on the body is
+	// bounded too (getup.wait_s); a body that a hand slows is not hurried by this.
+	const EStallEnd StallEnd = JudgeStall(Run.StallS, Limits.StallS, bHeldDown || bCrawling, Run.FreeWaitS, Limits.WaitS);
+	if (StallEnd == EStallEnd::HeldDown)
 	{
-		if (bHeldDown || bCrawling)
-		{
-			Body.GiveUpGetUp(ESandboxGiveUp::HeldDown, FString::Printf(TEXT("held down with %.0f N for %.1f s, at %.2f s of the clip"), FMath::Max(PaceForceN, Body.SustainedContactN.Size()), Run.StallS, Body.ClipHold.TimeS));
-			return;
-		}
+		Body.GiveUpGetUp(ESandboxGiveUp::HeldDown, FString::Printf(TEXT("held down with %.0f N for %.1f s, at %.2f s of the clip"), FMath::Max(PaceForceN, Body.SustainedContactN.Size()), Run.StallS, Body.ClipHold.TimeS));
+		return;
+	}
+	if (StallEnd == EStallEnd::Waited && Run.StallS > Limits.StallS)
+	{
 		Body.GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip stood at %.2f s for %.1f s waiting for the body (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
 			Body.ClipHold.TimeS, Run.StallS, LagCm, FootLagCm[0], FootLagCm[1]));
 		return;
 	}
-	// A clip that moves on by a frame now and then never stands still that long, and the body holds one pose for as
-	// long as it does (13 s, with its back under a table's edge). All its waiting with nothing pressing on the body is
-	// bounded too (getup.wait_s); a body that a hand slows is not hurried by this.
-	if (Limits.WaitS > 0.0 && Run.FreeWaitS > Limits.WaitS)
+	if (StallEnd == EStallEnd::Waited)
 	{
 		Body.GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip waited %.1f s in all for the body and is at %.2f s (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
 			Run.FreeWaitS, Body.ClipHold.TimeS, LagCm, FootLagCm[0], FootLagCm[1]));

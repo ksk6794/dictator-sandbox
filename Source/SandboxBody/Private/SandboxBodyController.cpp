@@ -3599,7 +3599,7 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 		FVector::DotProduct(Pelvis->GetUnrealWorldVelocity() * FVector(1.0, 1.0, 0.0), PullN.GetSafeNormal()) * 0.01 : 0.0;
 	// The pelvis's speed counts only for two holds or more (decision 18 is two hands): one hand whose pull a yielding arm lets the body
 	// follow (getup.arm_answer) moves the pelvis along it too, and is a hindrance, not a drag.
-	const bool bDragging = Sense.Holds.Num() > 0 && (PullN.Size() >= Limits.DragForceN || (Sense.Holds.Num() >= 2 && Limits.DragMps > 0.0 && AlongMps >= Limits.DragMps));
+	const bool bDragging = FSandboxGetUp::IsDragged(Sense.Holds.Num(), PullN.Size(), AlongMps, Limits.DragForceN, Limits.DragMps);
 	DragS = bDragging ? DragS + DeltaTime : 0.0;
 	if (bDragging && DragS >= Limits.DragS)
 	{

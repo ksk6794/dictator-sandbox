@@ -157,6 +157,25 @@ public:
 		double Fear = 0.0;
 		double ViewerCm = 0.0;
 	};
+	/**
+	 * AQ-14, decision 18 (getup.drag): dragged while held and pulled level with at least drag_force_n, or by two holds or more whose
+	 * pull the pelvis follows at drag_mps or faster (one yielding arm's pull moves the pelvis too, and is no drag).
+	 */
+	static bool IsDragged(int32 Holds, double PullN, double AlongMps, double DragForceN, double DragMps)
+	{
+		return Holds > 0 && (PullN >= DragForceN || (Holds >= 2 && DragMps > 0.0 && AlongMps >= DragMps));
+	}
+	/** How a led get-up whose clip has stood or waited ends: on, given up held down, or given up for waiting. */
+	enum class EStallEnd : uint8 { GoesOn, HeldDown, Waited };
+	/** The clip stood longer than getup.stall_s (held down or crawling, or waiting), or waited longer than getup.wait_s in all (0: no bound). */
+	static EStallEnd JudgeStall(double StallS, double StallLimitS, bool bHeldDown, double FreeWaitS, double WaitLimitS)
+	{
+		if (StallS > StallLimitS)
+		{
+			return bHeldDown ? EStallEnd::HeldDown : EStallEnd::Waited;
+		}
+		return WaitLimitS > 0.0 && FreeWaitS > WaitLimitS ? EStallEnd::Waited : EStallEnd::GoesOn;
+	}
 	/** Whether a get-up may begin, and if not why, first of the reasons that hold. */
 	static bool CanBegin(const FGate& Gate, FString& OutWhy);
 
