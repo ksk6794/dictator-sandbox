@@ -10974,3 +10974,17 @@ and 1 allowed (its following step aimed anew from where the body is; with the sh
 *The film of two halves*: `Saved\Films\r4_pair` (the matrix's push_spine_04_090_080, from the quarter, 1.8 to 4.4 s): on the left four steps
 (forward, back to the side, forward across, the follow), on the right a step forward, one to the side, the follow, standing at 3.7 s
 for 4.0. Waits for the owner's yes; the set is `balance.recoverable_after_step_cm=8,balance.regroup_inside_after_step=0.3,life.regroup_soon_max_cm=70`.
+
+*Tried after the commit and not kept* (22:30 to 23:15). (1) The swinging leg's lowering measured also from the pelvis where it is
+(a value built at 0 for it and taken out again): alone it ends the following foot's hang of the pelvis at 270 degrees
+(three steps to two) and with the set it keeps the sweep table's inside kick at 7 m/s from falling, but on the matrix it adds a fall
+(the thigh at 315 degrees with 200 N*s, seed 0) and with the set the pelvis at 180 degrees takes four steps: nothing clearly won.
+(2) `balance.regroup_lead_gain` 2 (or 1.5) for the share in the set (`r4_lead1`, `checks.ps1 -Label r4_on4`): the matrix the same (1
+over, 143 falls, 254 steps) and `legs_kick_ankle_back_gathers` passes, but four others of the suite fail (`legs_chest_80_stays`,
+`legs_phase_step_hit`, `legs_wall_side_stands`, `life_second_blow_gathers`) and C25's largest command jump goes to 497 N*m for 439
+allowed: the share stays. (3) For decision 122's wall (the stagger's pose against it, an item of R4 by 451): the fall's catch begun at
+25 cm instead of 60 (`fall.sign_outside_cm`, with `fall.catch_turn_deg` 150) does not put a palm on the wall; the arms reach forward
+and down into the room through the stagger (`Saved\Films\r4_wall_try`): not a lever, a hand on a wall while standing is a piece of
+its own. (4) Decision 115's lean after the step back (`legs_thigh_front_60_follows`): today the centre of mass stands 1 to 1.5 cm
+low for three seconds with the pelvis at its height (tilt 1.6 degrees at most); on film the body stands upright and looks down at the
+struck thigh, so the lower centre of mass is the head's bow and not a lean from the ankles: nothing left to do there.
