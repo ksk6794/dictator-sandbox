@@ -41,10 +41,10 @@ function Test-Kept {
     return $false
 }
 
-# Every word of CLAUDE.md and the tools: a baseline or a bench they name stays. Not docs\: its journal names nearly every baseline
+# Every word of CLAUDE.md, docs\commands.md (its commands in full since AQ-31) and the tools: a baseline or a bench they name stays. Not docs\: its journal names nearly every baseline
 # ever taken (209 of 235 on 7 December 2026), as history; a suite of weeks ago differs from today's in every scenario anyway.
 $namedWords = New-Object 'System.Collections.Generic.HashSet[string]'
-$textFiles = @(Get-Item (Join-Path $RepoRoot 'CLAUDE.md')) +
+$textFiles = @(Get-Item (Join-Path $RepoRoot 'CLAUDE.md'), (Join-Path $RepoRoot 'docs\commands.md')) +
     @(Get-ChildItem (Join-Path $RepoRoot 'Tools') -File | Where-Object { $_.Extension -in '.ps1', '.json', '.md' })
 foreach ($file in $textFiles) {
     foreach ($match in [regex]::Matches([IO.File]::ReadAllText($file.FullName), '[A-Za-z0-9_\-]+')) { [void]$namedWords.Add($match.Value) }

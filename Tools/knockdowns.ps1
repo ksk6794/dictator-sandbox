@@ -60,10 +60,8 @@ if (-not $Out) {
     $Out = Join-Path $RepoRoot 'Saved\Matrix\knockdowns'
     if ($ByHand) { $Out = Join-Path $RepoRoot 'Saved\Matrix\knockdowns_by_hand' }
 }
-$Out = [System.IO.Path]::GetFullPath($Out)
-if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
+$Out = Initialize-MatrixFolder $Out
 $scenarioDir = Join-Path $Out 'scenarios'
-New-Item -ItemType Directory -Force $scenarioDir | Out-Null
 
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $impulseList = @($Impulses.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) } | Sort-Object)
@@ -83,57 +81,42 @@ if ($RestExceptions) {
     }
 }
 
+# The table's axes: the body, the impulse, the direction (AQ-33); one trial a cell.
+$angleList = @(for ($d = 0; $d -lt $Directions; $d++) { 360.0 * $d / $Directions })
 $trials = @()
-foreach ($body in $bodyList) {
-    foreach ($impulse in $impulseList) {
-        for ($d = 0; $d -lt $Directions; $d++) {
-            $angle = 360.0 * $d / $Directions
-            $name = ('knockdown_{0}_{1:000}_{2:000}' -f $body, $angle, $impulse)
-            $radians = $angle * [Math]::PI / 180.0
-            $blow = @([ordered]@{
-                t          = $hitTime
-                type       = 'impulse'
-                body       = $body
-                impulse_ns = $impulse
-                direction  = @([Math]::Round([Math]::Cos($radians), 6), [Math]::Round([Math]::Sin($radians), 6), 0)
-            })
-            if ($ByHand) {
-                $name = ('shove_{0:000}' -f $angle)
-                $blow = @(Get-ShoveEvents -Radians $radians -At $hitTime -Mps $ShoveMps -Cm $ShoveCm)
-            }
-            $scenario = [ordered]@{
-                name       = $name
-                duration_s = 10.0
-                body       = $base.body
-                events     = $blow
-                expect     = [ordered]@{
-                    fell                     = $true
-                    end_state                = 'lying'
-                    min_fall_time_s          = $hitTime
-                    max_rest_after_fall_s    = $(if ($restOwn.ContainsKey($name)) { $restOwn[$name] } else { $MaxRestS })
-                    max_energy_gain_j        = $MaxEnergyGainJ
-                    max_body_penetration_cm  = $MaxPenetrationCm
-                    max_self_penetration_cm  = $MaxSelfPenetrationCm
-                    max_joint_stretch_cm     = $MaxJointStretchCm
-                }
-            }
-            $file = Join-Path $scenarioDir "$name.json"
-            Write-JsonFile $file $scenario
-            $trials += [ordered]@{ name = $name; body = $body; angle = $angle; impulse = $impulse; file = $file; dir = (Join-Path $Out "runs\$name") }
-        }
+foreach ($cell in (Get-MatrixCells @(@{ name = 'body'; values = $bodyList }, @{ name = 'impulse'; values = $impulseList }, @{ name = 'angle'; values = $angleList }))) {
+    $name = ('knockdown_{0}_{1:000}_{2:000}' -f $cell.body, $cell.angle, $cell.impulse)
+    $radians = $cell.angle * [Math]::PI / 180.0
+    $blow = @([ordered]@{
+        t          = $hitTime
+        type       = 'impulse'
+        body       = $cell.body
+        impulse_ns = $cell.impulse
+        direction  = @([Math]::Round([Math]::Cos($radians), 6), [Math]::Round([Math]::Sin($radians), 6), 0)
+    })
+    if ($ByHand) {
+        $name = ('shove_{0:000}' -f $cell.angle)
+        $blow = @(Get-ShoveEvents -Radians $radians -At $hitTime -Mps $ShoveMps -Cm $ShoveCm)
     }
+    $trials += Add-MatrixTrial -Out $Out -Fields ([ordered]@{ body = $cell.body; angle = $cell.angle; impulse = $cell.impulse }) -Scenario ([ordered]@{
+        name       = $name
+        duration_s = 10.0
+        body       = $base.body
+        events     = $blow
+        expect     = [ordered]@{
+            fell                     = $true
+            end_state                = 'lying'
+            min_fall_time_s          = $hitTime
+            max_rest_after_fall_s    = $(if ($restOwn.ContainsKey($name)) { $restOwn[$name] } else { $MaxRestS })
+            max_energy_gain_j        = $MaxEnergyGainJ
+            max_body_penetration_cm  = $MaxPenetrationCm
+            max_self_penetration_cm  = $MaxSelfPenetrationCm
+            max_joint_stretch_cm     = $MaxJointStretchCm
+        }
+    })
 }
 
-$started = Get-Date
-$jobs = @()
-foreach ($trial in $trials) {
-    $job = @{ File = $trial.file; Out = $trial.dir }
-    if ($Tune) { $job.Tune = $Tune }
-    if ($CVars) { $job.CVars = $CVars }
-    $jobs += $job
-}
-Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
-$seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 1)
+$seconds = Invoke-MatrixTrials -Trials $trials -Tune $Tune -CVars $CVars -Parallel $Parallel
 
 function Get-FallWay($runDir) {
     # The pose the body took, as the controller chose it when the fall began.
@@ -192,10 +175,7 @@ foreach ($trial in $trials) {
         pass                 = ($failed.Count -eq 0)
     }
 }
-if ($missing.Count -gt 0) {
-    Write-Output "KNOCKDOWNS ERROR: $($missing.Count) of $($trials.Count) run(s) produced no result, first: $($missing[0])"
-    exit 2
-}
+Assert-MatrixComplete -Tool 'KNOCKDOWNS' -Missing $missing -Total $trials.Count
 
 if (@($results | Where-Object { $_.felled }).Count -eq 0) {
     Write-Output "KNOCKDOWNS ERROR: none of the $($results.Count) runs felled the body"
@@ -234,25 +214,18 @@ foreach ($r in $results) {
         ('{0:N1} {1}' -f [double]$r.joint_speed_rads, $r.fastest_joint), $touchText, $headText, $verdictText)
 }
 
-$summary = [ordered]@{
-    ok          = ($notPassed.Count -eq 0)
+$resultFile = Write-MatrixSummary -File (Join-Path $Out 'knockdowns.json') -Tool 'knockdowns' -Ok ($notPassed.Count -eq 0) -Results $results -Seconds $seconds -Tune $Tune -Fields ([ordered]@{
     by_hand     = [bool]$ByHand
-    runs        = $results.Count
-    seconds     = $seconds
     impulses_ns = $impulseList
     bodies      = $bodyList
     directions  = $Directions
-    tune        = $Tune
     cvars       = $CVars
     limits      = [ordered]@{
         max_rest_s = $MaxRestS; max_energy_gain_j = $MaxEnergyGainJ; max_penetration_cm = $MaxPenetrationCm
         max_self_penetration_cm = $MaxSelfPenetrationCm; max_joint_stretch_cm = $MaxJointStretchCm
         max_limit_violation_deg = $MaxLimitViolationDeg; max_joint_speed_rads = $MaxJointSpeedRadS
     }
-    results     = $results
-}
-$resultFile = Join-Path $Out 'knockdowns.json'
-Write-JsonFile $resultFile $summary
+})
 Write-Output "  result: $resultFile"
 
 if ($Film) {

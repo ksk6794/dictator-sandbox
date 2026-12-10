@@ -28,44 +28,33 @@ param(
 . "$PSScriptRoot\common.ps1"
 
 if (-not $Out) { $Out = Join-Path $RepoRoot 'Saved\Matrix\compliance' }
-$Out = [System.IO.Path]::GetFullPath($Out)
-if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
-$scenarioDir = Join-Path $Out 'scenarios'
-New-Item -ItemType Directory -Force $scenarioDir | Out-Null
+$Out = Initialize-MatrixFolder $Out
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $directions = @{ front = @(0, -1, 0); back = @(0, 1, 0); side = @(-1, 0, 0) }
 $base = Read-JsonFile (Join-Path $RepoRoot 'Scenarios\stand_npc.json')
 $pushAt = 3.0
 
+$wayList = @($Ways.Split(',') | ForEach-Object { $_.Trim() })
+foreach ($way in $wayList) {
+    if (-not $directions.ContainsKey($way)) { Write-Output "COMPLIANCE ERROR: '$way' is not front, back or side"; exit 2 }
+}
+# The table's axes: the body, the way, the force (AQ-33); one trial a cell.
+$axes = @(
+    @{ name = 'body'; values = @($Bodies.Split(',') | ForEach-Object { $_.Trim() }) },
+    @{ name = 'way'; values = $wayList },
+    @{ name = 'force'; values = @($Forces.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) }) })
 $trials = @()
-foreach ($body in @($Bodies.Split(',') | ForEach-Object { $_.Trim() })) {
-    foreach ($way in @($Ways.Split(',') | ForEach-Object { $_.Trim() })) {
-        if (-not $directions.ContainsKey($way)) { Write-Output "COMPLIANCE ERROR: '$way' is not front, back or side"; exit 2 }
-        foreach ($force in @($Forces.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) })) {
-            $name = 'push_{0}_{1}_{2:000}' -f $body, $way, $force
-            $scenario = [ordered]@{
-                name = $name; duration_s = ($pushAt + $PushS + 3.0); body = $base.body
-                events = @([ordered]@{ t = $pushAt; type = 'impulse'; body = $body; impulse_ns = ($force * $PushS); duration_s = $PushS; direction = $directions[$way] })
-                expect = [ordered]@{}
-            }
-            $file = Join-Path $scenarioDir "$name.json"
-            Write-JsonFile $file $scenario
-            $trials += [ordered]@{ name = $name; body = $body; way = $way; force = $force; file = $file; dir = (Join-Path $Out "runs\$name") }
-        }
-    }
+foreach ($cell in (Get-MatrixCells $axes)) {
+    $trials += Add-MatrixTrial -Out $Out -Fields $cell -Scenario ([ordered]@{
+        name = ('push_{0}_{1}_{2:000}' -f $cell.body, $cell.way, $cell.force); duration_s = ($pushAt + $PushS + 3.0); body = $base.body
+        events = @([ordered]@{ t = $pushAt; type = 'impulse'; body = $cell.body; impulse_ns = ($cell.force * $PushS); duration_s = $PushS; direction = $directions[$cell.way] })
+        expect = [ordered]@{}
+    })
 }
 
 $allTune = $Tune
 if (-not $Idle) { $allTune = (@('poses.idle.weight=0,poses.idle.sway_weight=0', $Tune) | Where-Object { $_ }) -join ',' }
-$started = Get-Date
-$jobs = @()
-foreach ($trial in $trials) {
-    $job = @{ File = $trial.file; Out = $trial.dir }
-    if ($allTune) { $job.Tune = $allTune }
-    $jobs += $job
-}
-Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
-$seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 1)
+$seconds = Invoke-MatrixTrials -Trials $trials -Tune $allTune -Parallel $Parallel
 
 $results = @()
 $missing = @()
@@ -88,10 +77,7 @@ foreach ($trial in $trials) {
         return_s = $push.return_s; stiffness_n_per_cm = $push.stiffness_n_per_cm; local_stiffness_n_per_cm = $push.local_stiffness_n_per_cm
     }
 }
-if ($missing.Count -gt 0) {
-    Write-Output "COMPLIANCE ERROR: $($missing.Count) of $($trials.Count) push(es) were not measured, first: $($missing[0])"
-    exit 2
-}
+Assert-MatrixComplete -Tool 'COMPLIANCE' -Missing $missing -Total $trials.Count -What 'push(es) were not measured'
 Write-Output "COMPLIANCE OK: $($results.Count) pushes measured in $seconds s"
 Write-Output ('  {0,-12} {1,-6} {2,5} {3,8} {4,8} {5,11} {6,9} {7,9} {8,8} {9,8}  {10}' -f 'body', 'from', 'N', 'gave cm', 'N/cm', 'against cm', 'held cm', 'whole cm', 'local', 'back s', 'the body')
 foreach ($r in $results) {
@@ -100,7 +86,8 @@ foreach ($r in $results) {
         (& $text $r.peak_along_cm 'F2'), (& $text $r.peak_stiffness_n_per_cm 'F1'), (& $text $r.against_cm 'F2'), (& $text $r.settled_cm 'F2'),
         (& $text $r.whole_body_cm 'F2'), (& $text $r.local_stiffness_n_per_cm 'F1'), (& $text $r.return_s 'F2'), $r.outcome)
 }
-$resultFile = Join-Path $Out 'compliance.json'
-Write-JsonFile $resultFile ([ordered]@{ seconds = $seconds; push_s = $PushS; idle = [bool]$Idle; tune = $Tune; results = $results })
+$resultFile = Write-MatrixSummary -File (Join-Path $Out 'compliance.json') -Tool 'compliance' -Ok $true -Results $results -Seconds $seconds -Tune $Tune -Fields ([ordered]@{
+    push_s = $PushS; idle = [bool]$Idle
+})
 Write-Output "  result: $resultFile"
 exit 0

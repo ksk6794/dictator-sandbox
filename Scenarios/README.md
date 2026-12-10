@@ -587,7 +587,7 @@ anything (`effectors_not_tunnelled`).
 ## The whole set
 
 `Tools\suite.ps1` runs every scenario of this directory, eight at a time (`-Parallel`); `stand_npc_10min`, over 60 s,
-only with `-Long` (times: [`CLAUDE.md`, "Commands"](../CLAUDE.md#commands)). The runs do not depend on each other and each has its own fixed timestep, so their results are the same as
+only with `-Long` (times: [`docs/commands.md`](../docs/commands.md#commands)). The runs do not depend on each other and each has its own fixed timestep, so their results are the same as
 when run one after another; only the wall-clock figures differ. It holds the whole set to three limits on top
 of each scenario's own expectations, and prints the worst scenario of each: no simulated body's joints
 stretch by more than 2 cm (`-MaxJointStretchCm`), no commanded body's muscle command jumps by more than 439 N*m in a
@@ -999,7 +999,7 @@ quarters, reporting how near to the furniture each came. It prints one row a fal
 (`-Film failed` for a sheet of pictures of each that does not, `-Film "36,42"` of those trials). With `-PressN 300`
 every fallen body is also pressed down on the pelvis with that force from 5 to 25 s, and the stand counts the
 bodies that stood while they were pressed: what a hand does to a get-up, asked of 50 falls and not of one
-(`getup.hold_force_n`). The other options are in [`CLAUDE.md`, "Commands"](../CLAUDE.md#commands).
+(`getup.hold_force_n`). The other options are in [`docs/commands.md`](../docs/commands.md#commands).
 
 To look at what a recorded clip asks of the body, `Tools\clip-film.ps1 -Clip M_ragdoll_getup_stand_B -ClipTimes
 "0,0.4,0.8,1.2,1.6,2.0,2.5" -Carry -RaiseCm 60`: the body hangs by its welded pelvis, is asked for the clip's pose

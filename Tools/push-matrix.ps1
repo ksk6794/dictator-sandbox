@@ -65,10 +65,7 @@ param(
 . "$PSScriptRoot\common.ps1"
 
 if (-not $Out) { $Out = Join-Path $RepoRoot 'Saved\Matrix\push' }
-$Out = [System.IO.Path]::GetFullPath($Out)
-if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
-$scenarioDir = Join-Path $Out 'scenarios'
-New-Item -ItemType Directory -Force $scenarioDir | Out-Null
+$Out = Initialize-MatrixFolder $Out
 
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $impulseList = @($Impulses.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) } | Sort-Object)
@@ -125,47 +122,31 @@ function Get-Allowed([string]$Body, [double]$Angle, [double]$Impulse) {
     return @{ classes = @('fell'); max_steps = 0 }
 }
 
-# One trial per impulse, body and direction.
+# The table's axes: the body, the direction, the impulse (AQ-33); one trial a cell.
+$angleList = @(for ($d = 0; $d -lt $Directions; $d++) { 360.0 * $d / $Directions })
 $trials = @()
-foreach ($body in $bodyList) {
-    for ($d = 0; $d -lt $Directions; $d++) {
-        $angle = 360.0 * $d / $Directions
-        foreach ($impulse in $impulseList) {
-            $name = ('push_{0}_{1:000}_{2:000}' -f $body, $angle, $impulse)
-            $radians = $angle * [Math]::PI / 180.0
-            $event = [ordered]@{
-                t          = $pushTime
-                type       = 'impulse'
-                body       = $body
-                impulse_ns = $impulse
-                direction  = @([Math]::Round([Math]::Cos($radians), 6), [Math]::Round([Math]::Sin($radians), 6), 0)
-            }
-            if ($PushSeconds -gt 0) { $event.duration_s = $PushSeconds }
-            $scenario = [ordered]@{
-                name       = $name
-                duration_s = 8.0
-                body       = $base.body
-                events     = @($event)
-                expect     = [ordered]@{ max_joint_stretch_cm = $MaxJointStretchCm }
-            }
-            $file = Join-Path $scenarioDir "$name.json"
-            Write-JsonFile $file $scenario
-            $trials += [ordered]@{ name = $name; body = $body; angle = $angle; impulse = $impulse; file = $file; dir = (Join-Path $Out "runs\$name") }
-        }
+foreach ($cell in (Get-MatrixCells @(@{ name = 'body'; values = $bodyList }, @{ name = 'angle'; values = $angleList }, @{ name = 'impulse'; values = $impulseList }))) {
+    $radians = $cell.angle * [Math]::PI / 180.0
+    $event = [ordered]@{
+        t          = $pushTime
+        type       = 'impulse'
+        body       = $cell.body
+        impulse_ns = $cell.impulse
+        direction  = @([Math]::Round([Math]::Cos($radians), 6), [Math]::Round([Math]::Sin($radians), 6), 0)
     }
+    if ($PushSeconds -gt 0) { $event.duration_s = $PushSeconds }
+    $trials += Add-MatrixTrial -Out $Out -Fields $cell -Scenario ([ordered]@{
+        name       = ('push_{0}_{1:000}_{2:000}' -f $cell.body, $cell.angle, $cell.impulse)
+        duration_s = 8.0
+        body       = $base.body
+        events     = @($event)
+        expect     = [ordered]@{ max_joint_stretch_cm = $MaxJointStretchCm }
+    })
 }
 
 # Run them, $Parallel at a time. Every scenario process is independent and uses a fixed timestep, so
 # running side by side does not change any result.
-$started = Get-Date
-$jobs = @()
-foreach ($trial in $trials) {
-    $job = @{ File = $trial.file; Out = $trial.dir }
-    if ($Tune) { $job.Tune = $Tune }
-    $jobs += $job
-}
-Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
-$seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 1)
+$seconds = Invoke-MatrixTrials -Trials $trials -Tune $Tune -Parallel $Parallel
 
 # Collect.
 $results = @()
@@ -219,10 +200,7 @@ foreach ($trial in $trials) {
         failed_checks         = $failedChecks
     }
 }
-if ($missing.Count -gt 0) {
-    Write-Output "PUSH MATRIX ERROR: $($missing.Count) of $($trials.Count) run(s) produced no result, first: $($missing[0])"
-    exit 2
-}
+Assert-MatrixComplete -Tool 'PUSH MATRIX' -Missing $missing -Total $trials.Count
 
 # Judge.
 $byKey = @{}
@@ -279,24 +257,19 @@ foreach ($impulse in $impulseList) {
     }
 }
 
-Write-JsonFile (Join-Path $Out 'matrix.json') ([ordered]@{
-    ok           = ($broken.Count -eq 0)
+Write-MatrixSummary -File (Join-Path $Out 'matrix.json') -Tool 'push-matrix' -Ok ($broken.Count -eq 0) -Results $results -Seconds $seconds -Tune $Tune -Fields ([ordered]@{
     rules        = $Rules
     enforced_ns  = $enforced
-    runs         = $results.Count
-    seconds      = $seconds
     impulses_ns  = $impulseList
     bodies       = $bodyList
     directions   = $Directions
     push_seconds = $PushSeconds
-    tune         = $Tune
     step_min_cm  = $StepMinCm
     counts       = $counts
     broken_rules = $broken
     notes        = $notes
     mirror_differences = $mirrors
-    results      = $results
-})
+}) | Out-Null
 
 # Table: one row per body and direction, one column per impulse. s stood, h held, S stepped (with the count),
 # F fell; ! a cell the table does not allow (the "pending" count is always 0 since the recovery step).

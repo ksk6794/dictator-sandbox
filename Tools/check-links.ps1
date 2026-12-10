@@ -407,7 +407,7 @@ try {
     }
 
     $problems = New-Object System.Collections.Generic.List[object]
-    $counts = [ordered]@{ links = 0; anchors = 0; paths = 0; tuning = 0; scenarios = 0; params = 0 }
+    $counts = [ordered]@{ links = 0; anchors = 0; paths = 0; tuning = 0; scenarios = 0; params = 0; decisions = 0 }
     $add = { param($file, $line, $kind, $what, $detail) $problems.Add([pscustomobject][ordered]@{ file = [string]$file; line = [int]$line; kind = [string]$kind; what = [string]$what; detail = [string]$detail }) }
 
     foreach ($rel in $files) {
@@ -512,6 +512,71 @@ try {
                 $row = ''
             }
         }
+    }
+
+    # docs/decisions-today.md kept up to the register (AQ-31, decision 556): every row of docs/decisions.md has one row in its status
+    # table and no other row is there, each with a status the page defines, the counts line says the table's counts, the page says
+    # the register's latest number, and every "Decisions:" number of a rule is a row of the register.
+    if ($files -contains 'docs\decisions-today.md') {
+        $register = [System.IO.File]::ReadAllLines((Join-Path $RepoRoot 'docs\decisions.md'))
+        $ids = New-Object System.Collections.Generic.List[string]
+        $inTrack = $false
+        $seenMain = @{}
+        foreach ($line in $register) {
+            if ($line -match '^## The natural-body track') { $inTrack = $true }
+            if ($line -match '^\|\s*(\d+)\s*\|') {
+                $n = $Matches[1]
+                if ($inTrack) { $ids.Add("T$n"); continue }
+                if ($seenMain.ContainsKey($n)) { $seenMain[$n]++ } else { $seenMain[$n] = 1 }
+            }
+        }
+        $latest = 0
+        foreach ($n in $seenMain.Keys) {
+            if ($seenMain[$n] -eq 1) { $ids.Add($n) } else { foreach ($k in 0..($seenMain[$n] - 1)) { $ids.Add("$n$([char](97 + $k))") } }
+            $latest = [Math]::Max($latest, [int]$n)
+        }
+        $page = [System.IO.File]::ReadAllLines((Join-Path $RepoRoot 'docs\decisions-today.md'))
+        $rel = 'docs\decisions-today.md'
+        $inStatus = $false
+        $status = @{}
+        $countsLine = 0
+        for ($i = 0; $i -lt $page.Count; $i++) {
+            $line = $page[$i]
+            if ($line -match '^## ') { $inStatus = ($line -match '^## The status of every row') }
+            if ($line -match '\bstands at decision (\d+)\b' -and [int]$Matches[1] -ne $latest) { & $add $rel ($i + 1) 'decisions' "stands at decision $($Matches[1])" "the register's latest row is $latest" }
+            if (-not $inStatus) {
+                foreach ($m in [regex]::Matches($line, 'Decisions: ([^.]*)')) {
+                    foreach ($d in ($m.Groups[1].Value -split '[,\s]+' | Where-Object { $_ -match '^(T?\d+[ab]?)$' })) {
+                        $counts.decisions++
+                        if (-not $ids.Contains($d) -and -not $ids.Contains("$($d)a")) { & $add $rel ($i + 1) 'decisions' $d 'no such row of the register' }
+                    }
+                }
+                continue
+            }
+            if ($line -match '^Of the register') { $countsLine = $i }
+            $row = [regex]::Match($line, '^\|\s*(T?\d+[ab]?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|')
+            if (-not $row.Success) { continue }
+            $id = $row.Groups[1].Value
+            $st = $row.Groups[4].Value
+            if ($status.ContainsKey($id)) { & $add $rel ($i + 1) 'decisions' $id 'a second row for this decision' }
+            if ($st -notmatch '^(in force|one-off|open|revised by (T?\d+[ab]?)|turned back( by (T?\d+[ab]?))?)$') { & $add $rel ($i + 1) 'decisions' "$id '$st'" 'not a status the page defines' }
+            $status[$id] = $st
+        }
+        foreach ($id in $ids) { if (-not $status.ContainsKey($id)) { & $add $rel 0 'decisions' $id 'a row of the register with no row in the status table' } }
+        foreach ($id in $status.Keys) { if (-not $ids.Contains($id)) { & $add $rel 0 'decisions' $id 'in the status table, not in the register' } }
+        $counts.decisions += $status.Count
+        $tally = { param($prefix)
+            $t = [ordered]@{ force = 0; revised = 0; back = 0; once = 0; open = 0; rows = 0 }
+            foreach ($id in $status.Keys) {
+                if (($id -like 'T*') -ne ($prefix -eq 'T')) { continue }
+                $t.rows++
+                switch -regex ($status[$id]) { '^in force' { $t.force++ } '^revised' { $t.revised++ } '^turned back' { $t.back++ } '^one-off' { $t.once++ } '^open' { $t.open++ } }
+            }
+            return $t }
+        $main = & $tally ''
+        $track = & $tally 'T'
+        $want = "Of the register's $($main.rows) rows ($latest numbers; two rows carry the number 390): $($main.force) in force, $($main.revised) revised, $($main.back) turned back, $($main.once) one-off, $($main.open) open; of the track's $($track.rows): $($track.force) in force, $($track.revised) revised, $($track.back) turned back."
+        if ($page[$countsLine] -ne $want) { & $add $rel ($countsLine + 1) 'decisions' 'the counts line' "the table says: $want" }
     }
     Pop-Location
 } catch {

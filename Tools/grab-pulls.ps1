@@ -63,10 +63,8 @@ param(
 . "$PSScriptRoot\common.ps1"
 
 if (-not $Out) { $Out = Join-Path $RepoRoot 'Saved\Matrix\grab_pulls' }
-$Out = [System.IO.Path]::GetFullPath($Out)
-if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
+$Out = Initialize-MatrixFolder $Out
 $scenarioDir = Join-Path $Out 'scenarios'
-New-Item -ItemType Directory -Force $scenarioDir | Out-Null
 
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $speedList = @($Speeds.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) } | Sort-Object)
@@ -132,19 +130,11 @@ foreach ($body in $bodyList) {
     $side = 'front'
     if ($body -match '(arm|hand|clavicle)_l$') { $side = 'left' } elseif ($body -match '(arm|hand|clavicle)_r$') { $side = 'right' }
     $from = $ways[$side]
-    $name = "grab_probe_$body"
-    $file = Join-Path $scenarioDir "$name.json"
     $keys = @((New-Key 0.0 (Add-Vector $middle $from 45.0) 0), (New-Key 0.8 $middle 0))
-    Write-JsonFile $file ([ordered]@{ name = $name; duration_s = 6.0; body = $base.body; events = @((New-HandEvent $keys)); expect = [ordered]@{ fell = $false } })
-    $probes += [ordered]@{ body = $body; side = $side; from = $from; file = $file; dir = (Join-Path $Out "runs\$name") }
+    $probes += Add-MatrixTrial -Out $Out -Fields ([ordered]@{ body = $body; side = $side; from = $from }) -Scenario ([ordered]@{
+        name = "grab_probe_$body"; duration_s = 6.0; body = $base.body; events = @((New-HandEvent $keys)); expect = [ordered]@{ fell = $false } })
 }
-$probeJobs = @()
-foreach ($probe in $probes) {
-    $job = @{ File = $probe.file; Out = $probe.dir; Tune = (Join-Tune $Tune 'effectors.hand.max_force_n=20') }
-    if ($CVars) { $job.CVars = $CVars }
-    $probeJobs += $job
-}
-Invoke-ScenarioBatch -Jobs $probeJobs -Parallel $Parallel
+Invoke-MatrixTrials -Trials $probes -Tune (Join-Tune $Tune 'effectors.hand.max_force_n=20') -CVars $CVars -Parallel $Parallel | Out-Null
 foreach ($probe in $probes) {
     $run = Read-JsonFile (Join-Path $probe.dir 'metrics.json')
     $hand = $null
@@ -153,45 +143,40 @@ foreach ($probe in $probes) {
     $probe.surface = @([double]$hand.final_location_cm[0], [double]$hand.final_location_cm[1], [double]$hand.final_location_cm[2])
 }
 
+# The table's axes: the body (by its probe), the way, the speed (AQ-33); one trial a cell but a pull straight back into the body,
+# which is a push.
 $trials = @()
-foreach ($probe in $probes) {
-    foreach ($way in $wayList) {
-        $toward = $ways[$way]
-        # A pull straight back into the body is a push.
-        if (($toward[0] * $probe.from[0] + $toward[1] * $probe.from[1] + $toward[2] * $probe.from[2]) -lt -0.5) { continue }
-        foreach ($speed in $speedList) {
-            # The speed in tenths of a metre a second: 0.5 and 1 m/s must not share a name.
-            $name = ('grab_{0}_{1}_{2:000}' -f $probe.body, $way, [int][Math]::Round($speed * 10.0))
-            $touch = Add-Vector $probe.surface $probe.from (-$PressCm)
-            $away = Add-Vector $touch $toward $DistanceCm
-            $travelS = $DistanceCm / ($speed * 100.0)
-            $keys = @(
-                (New-Key 0.0 (Add-Vector $probe.surface $probe.from 45.0) 0),
-                (New-Key 0.5 $touch 0),
-                (New-Key 0.9 $touch 0),
-                (New-Key 1.0 $touch 1),
-                (New-Key (1.0 + $travelS) $away 1),
-                (New-Key (1.0 + $travelS + $HoldS) $away 1),
-                (New-Key (1.1 + $travelS + $HoldS) $away 0),
-                (New-Key (1.6 + $travelS + $HoldS) (Add-Vector $away $probe.from 40.0) 0))
-            $scenario = [ordered]@{
-                name       = $name
-                duration_s = [Math]::Round($startTime + 1.6 + $travelS + $HoldS + 3.0, 2)
-                body       = $base.body
-                events     = @([ordered]@{ t = 0.0; type = 'console'; command = 'Sandbox.Tune effectors.hand.grab=1' }, (New-HandEvent $keys))
-                expect     = [ordered]@{
-                    effector_grabs       = 1
-                    max_grab_stretch_cm  = $MaxGrabStretchCm
-                    max_joint_stretch_cm = $MaxJointStretchCm
-                    max_grab_force_n     = $MaxGrabForceN
-                    max_energy_gain_j    = $MaxEnergyGainJ
-                }
-            }
-            $file = Join-Path $scenarioDir "$name.json"
-            Write-JsonFile $file $scenario
-            $trials += [ordered]@{ name = $name; body = $probe.body; way = $way; speed = $speed; file = $file; dir = (Join-Path $Out "runs\$name") }
+foreach ($cell in (Get-MatrixCells @(@{ name = 'probe'; values = $probes }, @{ name = 'way'; values = $wayList }, @{ name = 'speed'; values = $speedList }))) {
+    $probe = $cell.probe; $way = $cell.way; $speed = $cell.speed
+    $toward = $ways[$way]
+    if (($toward[0] * $probe.from[0] + $toward[1] * $probe.from[1] + $toward[2] * $probe.from[2]) -lt -0.5) { continue }
+    # The speed in tenths of a metre a second: 0.5 and 1 m/s must not share a name.
+    $name = ('grab_{0}_{1}_{2:000}' -f $probe.body, $way, [int][Math]::Round($speed * 10.0))
+    $touch = Add-Vector $probe.surface $probe.from (-$PressCm)
+    $away = Add-Vector $touch $toward $DistanceCm
+    $travelS = $DistanceCm / ($speed * 100.0)
+    $keys = @(
+        (New-Key 0.0 (Add-Vector $probe.surface $probe.from 45.0) 0),
+        (New-Key 0.5 $touch 0),
+        (New-Key 0.9 $touch 0),
+        (New-Key 1.0 $touch 1),
+        (New-Key (1.0 + $travelS) $away 1),
+        (New-Key (1.0 + $travelS + $HoldS) $away 1),
+        (New-Key (1.1 + $travelS + $HoldS) $away 0),
+        (New-Key (1.6 + $travelS + $HoldS) (Add-Vector $away $probe.from 40.0) 0))
+    $trials += Add-MatrixTrial -Out $Out -Fields ([ordered]@{ body = $probe.body; way = $way; speed = $speed }) -Scenario ([ordered]@{
+        name       = $name
+        duration_s = [Math]::Round($startTime + 1.6 + $travelS + $HoldS + 3.0, 2)
+        body       = $base.body
+        events     = @([ordered]@{ t = 0.0; type = 'console'; command = 'Sandbox.Tune effectors.hand.grab=1' }, (New-HandEvent $keys))
+        expect     = [ordered]@{
+            effector_grabs       = 1
+            max_grab_stretch_cm  = $MaxGrabStretchCm
+            max_joint_stretch_cm = $MaxJointStretchCm
+            max_grab_force_n     = $MaxGrabForceN
+            max_energy_gain_j    = $MaxEnergyGainJ
         }
-    }
+    })
 }
 
 if ($trials.Count -eq 0) { Write-Output 'GRAB PULLS ERROR: no pull is left: every direction asked for is a push for the bodies asked for'; exit 2 }
@@ -199,14 +184,8 @@ if ($trials.Count -eq 0) { Write-Output 'GRAB PULLS ERROR: no pull is left: ever
 if ($Enforce -and @($trials | Where-Object { @('left', 'right', 'front', 'back') -contains $_.way -and $_.speed -le $AlongMaxMps + 1e-9 }).Count -eq 0) {
     Write-Output "GRAB PULLS ERROR: -Enforce judges the pulls along the floor (left, right, front, back) at $AlongMaxMps m/s or less, and none is left (a pull back into a body is a push)"; exit 2
 }
-$jobs = @()
-foreach ($trial in $trials) {
-    $job = @{ File = $trial.file; Out = $trial.dir }
-    if ($Tune) { $job.Tune = $Tune }
-    if ($CVars) { $job.CVars = $CVars }
-    $jobs += $job
-}
-Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
+Invoke-MatrixTrials -Trials $trials -Tune $Tune -CVars $CVars -Parallel $Parallel | Out-Null
+# The whole tool's time, the standing run and the probes with it.
 $seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 
 $results = @()
@@ -289,10 +268,7 @@ foreach ($trial in $trials) {
         pass                = ($failed.Count -eq 0)
     }
 }
-if ($missing.Count -gt 0) {
-    Write-Output "GRAB PULLS ERROR: $($missing.Count) of $($trials.Count) run(s) produced no result, first: $($missing[0])"
-    exit 2
-}
+Assert-MatrixComplete -Tool 'GRAB PULLS' -Missing $missing -Total $trials.Count
 
 $notPassed = @($results | Where-Object { -not $_.pass })
 function Get-Largest($field) {
@@ -343,17 +319,13 @@ foreach ($r in $results) {
         [double]$r.body_speed_mps, [double]$r.energy_gain_j, $verdictText)
 }
 
-$summary = [ordered]@{
-    ok          = ($notPassed.Count -eq 0) -and (-not $Enforce -or $tablePass)
-    runs        = $results.Count
-    seconds     = $seconds
+$resultFile = Write-MatrixSummary -File (Join-Path $Out 'grab_pulls.json') -Tool 'grab-pulls' -Ok (($notPassed.Count -eq 0) -and (-not $Enforce -or $tablePass)) -Results $results -Seconds $seconds -Tune $Tune -Fields ([ordered]@{
     bodies      = $bodyList
     speeds_mps  = $speedList
     directions  = $wayList
     distance_cm = $DistanceCm
     hold_s      = $HoldS
     press_cm    = $PressCm
-    tune        = $Tune
     cvars       = $CVars
     limits      = [ordered]@{
         max_grab_stretch_cm = $MaxGrabStretchCm; max_joint_stretch_cm = $MaxJointStretchCm
@@ -365,10 +337,7 @@ $summary = [ordered]@{
         along_runs = $along.Count; along_fell = @($alongFell | ForEach-Object { $_.name }); along_lifts = $alongLifts.Count; along_lift_median_s = $alongMedian
         fastest_mps = $fastest; fastest_fell = @($fastFell)
     }
-    results     = $results
-}
-$resultFile = Join-Path $Out 'grab_pulls.json'
-Write-JsonFile $resultFile $summary
+})
 Write-Output "  result: $resultFile"
 
 if ($notPassed.Count -gt 0) { exit 1 }

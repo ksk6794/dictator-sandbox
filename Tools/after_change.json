@@ -1,0 +1,64 @@
+{
+  "_comment": "What to measure after a change, by the files it touches (AQ-31, decision 556): Tools\\after-change.ps1 reads it. A rule's paths are git's paths with * for any characters within a folder and ** for any folders; 'run' is a command line, 'why' the decision or pitfall that asks for it.",
+  "rules": [
+    {
+      "paths": ["Source/SandboxBody/**", "Config/Tuning/body.json", "Config/Tuning/poses.json", "Specs/physics/**", "Specs/motion_library.json", "Specs/pull_walks.json"],
+      "run": [
+        "Tools\\suite.ps1 -Baseline <name>",
+        "Tools\\natural.ps1 -Quick -Label <name>",
+        "Tools\\checks.ps1 -What matrix,knockdowns,stand,seeds,grabs,kicks,compliance"
+      ],
+      "why": "the body: every scenario against the baseline; the scorecard after every change to the body's tone or reactions (decision 365, docs/pitfalls.md 'A part's own limits are not all its limits'); every figure a written claim rests on ('A gate's figure is measured at the gate')"
+    },
+    {
+      "paths": ["Source/SandboxInteraction/**", "Config/Tuning/effectors.json", "Config/Tuning/tools.json"],
+      "run": [
+        "Tools\\suite.ps1 -Baseline <name>",
+        "Tools\\checks.ps1 -What grabs,kicks",
+        "Tools\\record-replay.ps1 -Takes",
+        "Tools\\play.ps1 -Demo -Walk -Room"
+      ],
+      "why": "the hands, the foot and the tools: the scenarios, the pull and sweep tables, a session's replay and the headset's movement without a person"
+    },
+    {
+      "paths": ["Source/SandboxScenario/**", "Source/SandboxCore/**", "Scenarios/**"],
+      "run": [
+        "Tools\\suite.ps1 -Baseline <name>",
+        "Tools\\check-scenarios.ps1"
+      ],
+      "why": "the runner and the scenarios: every scenario's hashes; no scenario repeats the files (AQ-26)"
+    },
+    {
+      "paths": ["Tools/*.ps1", "Tools/SandboxTools/**", "Tools/batch_keep.json", "Tools/batch_warmup.json"],
+      "run": [
+        "Tools\\bench.ps1 -Hashes -Label <name> -Against <name>"
+      ],
+      "why": "the tools, the queue and the start: every tool's runs and verdicts held to a kept measurement (CLAUDE.md, bench.ps1 -Hashes)"
+    },
+    {
+      "paths": ["Tools/python/**"],
+      "run": ["Tools\\check-python.ps1"],
+      "why": "each script compiles and its imports are pinned (AQ-32)"
+    },
+    {
+      "paths": ["Content/MetaHumans/**", "Content/Outfits/**", "Content/Clothes/**", "Specs/rooms/**", "Config/DefaultEngine.ini", "Config/HeadsetCVars.txt", "Config/DefaultDeviceProfiles.ini"],
+      "run": ["Tools\\frame-budget.ps1"],
+      "why": "the headset's frame after a change to the character, the room or the renderer (decision 393)"
+    },
+    {
+      "paths": ["Content/MetaHumans/SandboxNPC70W/**"],
+      "run": ["Tools\\face-rebuild.ps1"],
+      "why": "after a build of the character: the six steps the build undoes (the lashes, the clothes' look, the grooms' colours, the hair, the brows, the wrinkle maps)"
+    },
+    {
+      "paths": ["Specs/face/**", "Specs/hair/**"],
+      "run": ["Tools\\face-probe.ps1", "Tools\\face-film.ps1 -Tag <name>"],
+      "why": "the face: its lids as numbers and on film, for the owner's look (docs/face.md)"
+    },
+    {
+      "paths": ["CLAUDE.md", "docs/**", "Specs/README.md", "Scenarios/README.md", "Config/Tuning/README.md", "Config/Tuning/*.json"],
+      "run": ["Tools\\check-links.ps1"],
+      "why": "the documents' links, anchors and names, and docs/decisions-today.md against the register"
+    }
+  ]
+}

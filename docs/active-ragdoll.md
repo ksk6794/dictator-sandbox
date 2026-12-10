@@ -442,7 +442,7 @@ their role); its order of work is replaced by the list above.
 
 On 29 November 2026 the owner asked what a natural body is, had the body audited against that list (71 rows: 24 met, 22 in part,
 18 not, 4 built and off, 3 with no measure), then looked at 57 films of it and at five trials made by tuning alone, and said of
-each what reads as a living body ([the figures](testing.md#the-audit-against-a-fuller-list-of-criteria-and-the-owners-review-29-november-midday);
+each what reads as a living body ([the figures](history/testing-2026-11.md#the-audit-against-a-fuller-list-of-criteria-and-the-owners-review-29-november-midday);
 [the list, row by row](natural-body.md#the-audit-of-29-november-2026-every-row-what-was-measured-and-where-it-went); the owner's
 words as FR-56 to FR-61 of `docs/PRD.md`; decisions 95 to 105). Three things came of it that bind the plan.
 
@@ -516,14 +516,14 @@ assist's share, and a line of the log four times a second says what the world gi
 **Values** (`Config/Tuning/body.json`, `getup.carry_*`): 400 N/m and 4 N·m/rad per kg, damping 0.1 s, caps of 2 weights over
 the floor and upward and 4 N·m per kg of each body, release 0.4 s, yield at 60 N·s.
 
-**Results** (26 November; [`docs/testing.md`, "R1: the led get-up"](testing.md#r1-the-led-get-up-26-november-the-second-architecture-docsactive-ragdollmd-behind-getupcarry-at-0-for-the-owners-look)):
+**Results** (26 November; [`docs/testing.md`, "R1: the led get-up"](history/testing-2026-11.md#r1-the-led-get-up-26-november-the-second-architecture-docsactive-ragdollmd-behind-getupcarry-at-0-for-the-owners-look)):
 the stand of 150 on three seeds 149 standing and 139 at the first attempt (150 and 130 before); a get-up 3.2 s from the first
 move with no pause but the muscles' ease (5.0 s, 2.4 of them paused, before); the world gives 1.16 of the body's weight on average,
 most of it pulling limbs sideways toward a reference the planted feet and hands are not at (R2's fit and R7's rule that a limb
 which carries weight is not pulled); capping what the world may lift cost get-ups. The owner on the videos
 (`Saved\Films\r1_back_today`, `r1_back_led`, `r1_front_today`, `r1_front_led`): the led get-ups look natural, the ones before do
 not. What it left (one hand torn off a body getting up) R2's step 3 put right; the 19 controls cost 0.087 ms of physics step
-([`docs/testing.md`](testing.md#what-the-led-get-ups-19-controls-cost-in-the-physics-step-26-november-the-night-r1s-follow-up)).
+([`docs/testing.md`](history/testing-2026-11.md#what-the-led-get-ups-19-controls-cost-in-the-physics-step-26-november-the-night-r1s-follow-up)).
 Not run since: a session with a person, the headset.
 
 ### R2. The get-up from however the body lies
@@ -581,12 +581,12 @@ step built and measured is in [`docs/testing.md`](testing.md), from "R2, step 0"
   rises: C26), `getup_drag_ankles_*` and `getup_drag_wrists_*` in the same three phases, `getup_pull_arm_*`, `getup_pressed*`,
   `getup_held`, `grab_getup_held`, `getup_hit_strong` (the fall its blow causes) and `getup_push_weak` (its push moves the body).
 - **Left at 0:** how long the body lies by how it fell (`getup.rest_per_ns_s`, `rest_max_s`: measured, not taken;
-  [`docs/testing.md`](testing.md#how-long-the-body-lies-by-how-it-fell-27-november-r2s-item-values-only-not-taken)).
+  [`docs/testing.md`](history/testing-2026-11.md#how-long-the-body-lies-by-how-it-fell-27-november-r2s-item-values-only-not-taken)).
 - **Done when** (decisions 16 and 21): C19, no pose held longer than 1.0 s and at most 10% of attempts given up; C20, 95% or more
   stand and 135 or more of 150 at the first attempt over the three seeds; C21, a median of 2.6 to 4.2 s from the first move to
   standing; C27 (section 6); one hand slows a get-up and two hold it (decision 13: one hand 20 to 60 of 150 pull free, two at most
   5); the owner's look. **Met** on seeds 1 to 3 with everything on (decision 52;
-  [`docs/testing.md`, "R2's gate with everything on"](testing.md#r2s-gate-with-everything-on-27-november)). Written down as
+  [`docs/testing.md`, "R2's gate with everything on"](history/testing-2026-11.md#r2s-gate-with-everything-on-27-november)). Written down as
   known: under a press of 300 N more bodies stand than before (98 of 150 against 49), and a body on the table makes its first
   attempt on the table's top (what a body on furniture should do is M4b's).
 
@@ -599,8 +599,8 @@ the record of what was built.
 
 **Built behind switches at 0 on 27 to 28 November 2026 (decision 54); not switched on** (decision 58, "not yet", under the owner's
 delegation). The figures of every item and of the variants are in
-[`docs/testing.md`, "R3"](testing.md#r3-the-fall-as-the-references-drive-it-items-a-to-f-27-to-28-november-the-night-the-owner-away-decision-54)
-and ["R3's decision 58 on the body with R10"](testing.md#r3s-decision-58-on-the-body-with-r10-28-november-1024-to-1045-under-the-owners-delegation);
+[`docs/testing.md`, "R3"](history/testing-2026-11.md#r3-the-fall-as-the-references-drive-it-items-a-to-f-27-to-28-november-the-night-the-owner-away-decision-54)
+and ["R3's decision 58 on the body with R10"](history/testing-2026-11.md#r3s-decision-58-on-the-body-with-r10-28-november-1024-to-1045-under-the-owners-delegation);
 the videos on https://claude.ai/artifact/Qj8WVh7f3SWzgDeHuWavSZ. The design, with what was built:
 
 - **The way and the time.** Every tick while falling: which way (the centre of mass's velocity and the pelvis's lean) and how
@@ -844,7 +844,7 @@ decisions 435 and 437, on by 455). The steps as built: 1, the player told to the
 (`poses.protect_head`; decisions 59 to 62); 6, the struck place covered (decision 65); 7, the struggle (decision 72); 8, the commands
 `get_up`, `stop` and `give_hand` (decisions 68, 69 and 71); 9, FR-18 in every new phase (`protect_phase_*`, `offer_phase_*`,
 `struggle_phase_*`); 10, the gate. What each step measured is in
-[`docs/testing.md`, from "R10"](testing.md#r10-the-player-told-fear-staying-down-chance-the-head-covered-28-november-0515-to-0630-the-owner-away)
+[`docs/testing.md`, from "R10"](history/testing-2026-11.md#r10-the-player-told-fear-staying-down-chance-the-head-covered-28-november-0515-to-0630-the-owner-away)
 to "The second reading". Left for the owner: the videos (https://claude.ai/artifact/Ht7A6SiqFvMbtuLc6wcda2), decision 72, the headset
 at M4's gate. The design below is as it was planned; where the build differs, a bracketed note says so.
 

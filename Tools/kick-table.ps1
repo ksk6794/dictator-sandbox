@@ -36,10 +36,7 @@ param(
 . "$PSScriptRoot\common.ps1"
 
 if (-not $Out) { $Out = Join-Path $RepoRoot 'Saved\Matrix\kick_table' }
-$Out = [System.IO.Path]::GetFullPath($Out)
-if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
-$scenarioDir = Join-Path $Out 'scenarios'
-New-Item -ItemType Directory -Force $scenarioDir | Out-Null
+$Out = Initialize-MatrixFolder $Out
 
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $speedList = @($Speeds.Split(',') | ForEach-Object { [double]::Parse($_.Trim(), $culture) } | Sort-Object)
@@ -61,53 +58,42 @@ $wayVectors = @{
     inside  = @([Math]::Sqrt(0.5), -[Math]::Sqrt(0.5))
 }
 
+foreach ($way in $wayList) {
+    if (-not $wayVectors.ContainsKey($way)) { Write-Output "SWEEP TABLE ERROR: unknown way '$way' (front, back, outside, inside)"; exit 2 }
+}
+# The table's axes: the height, the way, the speed (AQ-33); one trial a cell.
 $trials = @()
-foreach ($height in $heightList) {
-    foreach ($way in $wayList) {
-        if (-not $wayVectors.ContainsKey($way)) { Write-Output "SWEEP TABLE ERROR: unknown way '$way' (front, back, outside, inside)"; exit 2 }
-        $v = $wayVectors[$way]
-        foreach ($speed in $speedList) {
-            $name = ('kick_{0:00}_{1}_{2:00}' -f $height, $way, ($speed * 10))
-            $from = @([Math]::Round($leg[0] - 100.0 * $v[0], 2), [Math]::Round($leg[1] - 100.0 * $v[1], 2), $height)
-            $to = @([Math]::Round($leg[0] + $ThroughCm * $v[0], 2), [Math]::Round($leg[1] + $ThroughCm * $v[1], 2), $height)
-            $strikeS = [Math]::Round((100.0 + $ThroughCm) / 100.0 / $speed, 4)
-            $kick = @([ordered]@{
-                t        = $kickAt
-                type     = 'effector'
-                effector = 'foot_right'
-                path     = @(
-                    [ordered]@{ t = 0.0; location_cm = $from },
-                    [ordered]@{ t = $strikeS; location_cm = $to },
-                    [ordered]@{ t = [Math]::Round($strikeS + 0.4, 4); location_cm = $from }
-                )
-            })
-            $scenario = [ordered]@{
-                name       = $name
-                duration_s = 9.0
-                body       = $base.body
-                events     = $kick
-                expect     = [ordered]@{
-                    max_energy_gain_j       = $MaxEnergyGainJ
-                    max_joint_stretch_cm    = $MaxJointStretchCm
-                    max_body_penetration_cm = $MaxPenetrationCm
-                }
-            }
-            $file = Join-Path $scenarioDir "$name.json"
-            Write-JsonFile $file $scenario
-            $trials += [ordered]@{ name = $name; height = $height; way = $way; speed = $speed; file = $file; dir = (Join-Path $Out "runs\$name") }
+foreach ($cell in (Get-MatrixCells @(@{ name = 'height'; values = $heightList }, @{ name = 'way'; values = $wayList }, @{ name = 'speed'; values = $speedList }))) {
+    $height = $cell.height; $way = $cell.way; $speed = $cell.speed
+    $v = $wayVectors[$way]
+    $name = ('kick_{0:00}_{1}_{2:00}' -f $height, $way, ($speed * 10))
+    $from = @([Math]::Round($leg[0] - 100.0 * $v[0], 2), [Math]::Round($leg[1] - 100.0 * $v[1], 2), $height)
+    $to = @([Math]::Round($leg[0] + $ThroughCm * $v[0], 2), [Math]::Round($leg[1] + $ThroughCm * $v[1], 2), $height)
+    $strikeS = [Math]::Round((100.0 + $ThroughCm) / 100.0 / $speed, 4)
+    $kick = @([ordered]@{
+        t        = $kickAt
+        type     = 'effector'
+        effector = 'foot_right'
+        path     = @(
+            [ordered]@{ t = 0.0; location_cm = $from },
+            [ordered]@{ t = $strikeS; location_cm = $to },
+            [ordered]@{ t = [Math]::Round($strikeS + 0.4, 4); location_cm = $from }
+        )
+    })
+    $trials += Add-MatrixTrial -Out $Out -Fields $cell -Scenario ([ordered]@{
+        name       = $name
+        duration_s = 9.0
+        body       = $base.body
+        events     = $kick
+        expect     = [ordered]@{
+            max_energy_gain_j       = $MaxEnergyGainJ
+            max_joint_stretch_cm    = $MaxJointStretchCm
+            max_body_penetration_cm = $MaxPenetrationCm
         }
-    }
+    })
 }
 
-$started = Get-Date
-$jobs = @()
-foreach ($trial in $trials) {
-    $job = @{ File = $trial.file; Out = $trial.dir }
-    if ($Tune) { $job.Tune = $Tune }
-    $jobs += $job
-}
-Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
-$seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 1)
+$seconds = Invoke-MatrixTrials -Trials $trials -Tune $Tune -Parallel $Parallel
 
 $results = @()
 $missing = @()
@@ -140,10 +126,7 @@ foreach ($trial in $trials) {
         pass          = ($failed.Count -eq 0)
     }
 }
-if ($missing.Count -gt 0) {
-    Write-Output "SWEEP TABLE ERROR: $($missing.Count) of $($trials.Count) run(s) produced no result, first: $($missing[0])"
-    exit 2
-}
+Assert-MatrixComplete -Tool 'SWEEP TABLE' -Missing $missing -Total $trials.Count
 $notPassed = @($results | Where-Object { -not $_.pass })
 $verdict = 'OK'
 if ($notPassed.Count -gt 0) { $verdict = 'FAILED' }
@@ -163,12 +146,9 @@ foreach ($r in $results) {
     Write-Output ('  {0,-22} {1,-8} {2,5:N0} {3,7:N1} {4,8:N1} {5,-8} {6,9:N1} {7,7} {8,7:N0}  {9}' -f $r.name, $r.way, $r.height_cm, $r.speed_mps, $r.foot_mps, $r.outcome,
         [double]$r.foot_impulse_ns, $r.steps, [double]$r.command_jump_max_nm, $verdictText)
 }
-$summary = [ordered]@{
-    ok = ($notPassed.Count -eq 0); runs = $results.Count; seconds = $seconds; speeds_mps = $speedList; heights_cm = $heightList
-    ways = $wayList; through_cm = $ThroughCm; tune = $Tune; step_min_cm = $StepMinCm; by_speed = $bySpeed; results = $results
-}
-$resultFile = Join-Path $Out 'kick_table.json'
-Write-JsonFile $resultFile $summary
+$resultFile = Write-MatrixSummary -File (Join-Path $Out 'kick_table.json') -Tool 'kick-table' -Ok ($notPassed.Count -eq 0) -Results $results -Seconds $seconds -Tune $Tune -Fields ([ordered]@{
+    speeds_mps = $speedList; heights_cm = $heightList; ways = $wayList; through_cm = $ThroughCm; step_min_cm = $StepMinCm; by_speed = $bySpeed
+})
 Write-Output "  result: $resultFile"
 if ($notPassed.Count -gt 0) { exit 1 }
 exit 0

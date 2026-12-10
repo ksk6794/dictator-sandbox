@@ -1,13 +1,14 @@
 # Pitfalls: what has already bitten
 
-Grouped by area, and within an area in the order found. The entries that spoil a result in any part without a sign are in
-[`CLAUDE.md`, "Things that have already bitten"](../CLAUDE.md#things-that-have-already-bitten), and only there; read those first.
+Grouped by area, and within an area in the order found. The entries that spoil a result in any part without a sign are the
+first area, [Every session](#every-session), and each has a line in [`CLAUDE.md`, "Things that have already bitten"](../CLAUDE.md#things-that-have-already-bitten); read those first.
 Before a part's plan, read the areas below that its work touches; the plan names them. An entry marked "(historical: ...)" is about
 code that has gone; its lesson still holds. A new pitfall goes into its area here; one that can spoil any part without a sign goes
-into `CLAUDE.md` instead.
+into the first area and gets its line in `CLAUDE.md`.
 
 | Area | Read it before |
 | --- | --- |
+| [Every session](#every-session) | Every part: they spoil a result without a sign; `CLAUDE.md` names each in a line |
 | [Solver, Chaos and Physics Control](#solver-chaos-and-physics-control) | A change to joints, drives, contacts, constraints or solver settings, or a new force on a body |
 | [Measuring, runs and tests](#measuring-runs-and-tests) | A new metric, check, limit or scenario, or a figure that surprises |
 | [Muscles, poses and the standing body](#muscles-poses-and-the-standing-body) | The muscles, the poses, the idle, balance and steps, the push matrix |
@@ -16,6 +17,109 @@ into `CLAUDE.md` instead.
 | [The session, recordings and the headset](#the-session-recordings-and-the-headset) | A session, a recording or its replay, anything in the headset |
 | [PowerShell, scripts and building](#powershell-scripts-and-building) | A new or changed script, a C++ build that fails |
 | [Assets, the MetaHuman, maps and lighting](#assets-the-metahuman-maps-and-lighting) | The physics asset and its spec, the generator, the MetaHuman, maps and lighting |
+
+## Every session
+
+The entries that spoil a result in any part without a sign, moved whole from `CLAUDE.md` on 10 December 2026 (AQ-31, decision
+556); `CLAUDE.md` names each in a line, and a new one goes here and there.
+
+- **Toolchain.** Engine 5.8.4 from the Epic launcher; Visual Studio 2026 with MSVC 14.50 and Windows SDK
+  10.0.22621. The MSVC 14.51 toolset breaks 5.8. `Get-EngineRoot` in `Tools\SandboxTools\Engine.ps1` finds the engine from the launcher's
+  install list, or from `UE_ROOT` if set.
+- **Chaos puts a standing character's island to sleep, and the controller's next tick wakes it.** A body
+  that holds still is still enough for the solver's sleep thresholds. Under control it then slept one
+  substep in every six: no gravity, no contacts and no contact events in that substep. Nothing looked
+  wrong; the feet reported five sixths of the body's weight, the balance assist's load read 0.047 of body
+  weight instead of 0.0185, and feet at 8 solver iterations rocked twice as fast as they do awake. Found
+  only because the floor's push on the feet did not add up to the weight. The controller's bodies are now
+  `ESleepType::NeverSleep`. When a sum of forces or impulses is short by a simple fraction, suspect sleep
+  (`-CVars "p.Chaos.Solver.Sleep.Enabled=0"` to compare).
+- **Without its determinism mode, Chaos can give a run that differs from the one before it.** It gathers
+  contact constraints from worker threads in the order they finish. On a busy machine one run of
+  `drop_passive` in about 25 came out differently from the tenth digit on; 96 runs made on purpose did not
+  show it again. The mode (`p.Chaos.Solver.Deterministic=1`) changes neither the usual results nor the step
+  time. A baseline comparison that names a scenario the change cannot have touched is how this shows: run
+  that scenario again before believing it.
+- **A console variable the engine does not know is accepted in silence.** `-dpcvars` creates a dummy
+  variable and the run is unchanged, which reads like "this setting makes no difference"
+  (`p.Chaos.Solver.SleepEnabled` instead of `p.Chaos.Solver.Sleep.Enabled` cost a wrong conclusion for a
+  few minutes). `Tools\scenario.ps1` now prints `SCENARIO WARNING` for such a name.
+- **A bash heredoc breaks on an apostrophe in its body when run through the agent's shell tool,** and one
+  that survives has its backslashes halved (`\\n` arrives as `\n`, `\t` in a path as a tab). Write the
+  script to a file with the file tool and run that. A Python or `printf` inside one then reads what is left as an escape: audit 9
+  wrote a backspace into `docs/PRD.md` for the `\b` of `Tools\bench.ps1`, and the edit that was to guard against it wrote control
+  characters into the script itself. `Tools\check-links.ps1` refuses a control character in a document.
+- **Chaos ignores new solver iteration counts on a body whose simulation island does not change.** The
+  island's counts are worked out only when something joins or leaves it (`FPBDIslandManager`; the engine
+  source has a todo about it). Set before the first step they apply; set on a standing character they were
+  silently dropped: same hashes as without the change. `USandboxBodyController::RefreshSolverIsland` adds
+  a constraint that restricts nothing for one frame, which counts as a change. Scenario `tune_live_solver`
+  guards it.
+- **A tuning change that "applied" has not necessarily reached the solver.** The case above was accepted by
+  every layer of our code. When a value becomes tunable at run time, change it in the middle of a run and
+  check that the hashes differ from the unchanged run.
+- **`| Select-Object -First N` stops the script that feeds it.** `suite.ps1 -SaveBaseline x | Select-Object
+  -First 15` ended the suite after 15 lines, with exit code 255 and no baseline. Redirect to a file and filter
+  that (`*> file; Get-Content file | ...`).
+- **The first scenario an engine process runs differs bit for bit from every later one,** and later ones do not
+  depend on what ran before them. The job queue (`-ScenarioQueue`, `UScenarioBatchSubsystem`) therefore runs
+  `Tools\batch_warmup.json` first in every process, and a single `scenario.ps1` run is a queue of one job; with
+  that, 48 scenarios gave the same hashes in one process, in eight and in twelve.
+- **Passing every check is not moving like a person.** The suite and the push matrix were green while the body
+  stood with its arms held out, fell like a plank and stayed frozen in a lunge. Look at the motion
+  (`Tools\film.ps1`: one sheet of pictures over time) before calling a behaviour done.
+- **The solver's determinism mode does not make a falling body repeat on a busy machine.** Chaos rebuilds the
+  structure it finds colliding pairs with in a background task and takes it in on whichever step the task is
+  done by; a pair, and with it a contact, then comes a step earlier or later. With 16 processes side by side
+  3 to 18 runs of 100 of a scenario with a fall differed (always the same few other hashes), none in a single
+  process, and no standing body ever did. `FScenarioStage::KeepSolverInStep` waits for the rebuild before every
+  substep and lets none run during it. A run that differs "once" is a defect to measure, not to rerun: the same
+  scenario 160 times side by side tells in a minute.
+- **A figure from one seed is luck.** With the clip waiting for a pelvis 12 cm off in any direction, the stand
+  gave 48 of 50 on seed 1, and 45 and 45 on seeds 2 and 3: on the criterion's edge. A setting is chosen on three
+  seeds (`Tools\getup-stand.ps1 -Seed`), and a single failed fall that changes with a setting is no finding.
+- **An engine process takes 1.75 GB.** Fifteen side by side (three stands at once) took 26 GB of 32 and the
+  batch was stopped for want of memory. Nine is the most that run at a time (`Tools\getup-seeds.ps1`).
+- **A gate's figure is measured at the gate.** "Under 300 N two bodies of three get up" was measured in step 1 of
+  part 7 and carried to the gate; step 2 changed the body's friction and nobody ran the pressed stand again: it
+  was one of three. A change to the body is followed by every measurement that a written claim rests on, not only
+  by the suite.
+- **A run in the headset that has to start SteamVR itself rebooted the machine.** On 24 November 2026 the owner
+  had closed SteamVR and left; a `-VR` launch 13 minutes later started SteamVR through the OpenXR instance, the
+  engine created its D3D12 device while SteamVR's compositor was coming up, and the NVIDIA driver took the system
+  down (`nvlddmkm.sys`, bugcheck 0x3B, `Kernel-Power` 41; the engine's log ends between "Emitting draw events
+  for PIX profiling" and "Aftermath enabled"). Every uncommitted change was open; none was lost. The scripts now
+  refuse a `-VR` run unless `vrserver` and `vrcompositor` are running, the compositor has been up for 30 s and
+  SteamVR's own log says ready or standby (`Get-HeadsetBlocker` in `Tools\SandboxTools\Headset.ps1`), and say when it is
+  standby (nobody wears the headset). **A headset run is
+  started only when the owner has said, in that message, that the headset is on and SteamVR is up; never in
+  unattended work.** Before a run that opens the GPU in unattended work, copy what is not committed
+  (`Saved\Backups\backup.ps1`). The dump (`C:\Windows\Minidump`) needs an administrator to read.
+- **After a night of unwatched changes, have the diff read by someone who did not write it,** and give them the
+  code, not the account of it. Two real defects of 41 files came out that way, both in paths no test reaches.
+- **Two runs that differ in two things say nothing of either.** "The same kick is seven steps on a body that
+  stays upright and a fall on one that folds over it" was written from a run of the night and one of the
+  morning; the two feet had other springs (16000 and 24000 N/m). With the reaction switched off on the morning's
+  foot the body fell as well. To say what a change does, switch that change alone (`-Tune`).
+- **A change to a path that several features share is measured on each of them.** The arm's blend by its joints' turns was made for
+  the guarding arm, which it put right (a target that jumped 9 degrees to 0.5); it reached every arm, and the fall's reach, measured
+  before it, gained 44.7 J by hand instead of 38.3 and the head struck in twice as many falls. It is asked for by each
+  arm that wants it now (`SetLimbBend`'s `bEaseTwice`, `FSandboxLimbTarget::bJointBlend`: the guard, and since then the fall's catch,
+  the palms, the offered, held and struggling arms). Before calling such a change done, name every caller and run what each was judged by.
+- **A part's own limits are not all its limits.** N8 A's list for the head had no C25, and decision 15 bounds C25 for every
+  part: the head raised the largest command jump from 429 to 512 N*m and it was seen only when the scorecard ran on the default
+  body, after the owner had chosen it. Before a change is offered, read the plan's decided rules that bound a figure and measure those
+  too (the scorecard, `Tools\natural.ps1 -Quick`, has them).
+  It bit again in audit 10 (5 December): the neck's reflex made the head strike the floor at 3.75 m/s, for 0.14, in a fall by two
+  fists from behind, which only the scorecard runs; sixteen fixes went by before it ran again, at the closing (decision 365). The
+  scorecard after every change to the body's tone or reactions, not once a night.
+- **Look an idea up in `docs/testing.md` by what it does, not by its name, before offering it as new.** "Unload, then step" was put
+  to the owner on 26 November as untried ("the toes and the ankle were tried, not a shift of the weight"); the third get-up attempt of
+  25 November, "the foot held until it is free", had lifted the foot, made the clip wait and aimed the pelvis at the other foot, and it
+  failed as the new one then did. Search for the mechanism's words (foot, lifted, shift, held) and read every section on the subject.
+- **Edit source files with the editor, not with a shell one-liner.** A PowerShell helper that was to add a name in five files
+  flattened `@(@('old', 'new'))` to two strings, indexed them as characters, and `String.Replace` put a letter in place of every tab
+  of two files and doubled the line breaks of three. Taken back from git and made again by hand.
 
 ## Solver, Chaos and Physics Control
 
