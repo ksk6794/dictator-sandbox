@@ -18,10 +18,12 @@
 #include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxOffer.h"
+#include "Behaviours/SandboxPerception.h"
 #include "Behaviours/SandboxPullWalk.h"
 #include "Behaviours/SandboxStepper.h"
 #include "Behaviours/SandboxStayDown.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxStrategies.h"
 #include "Behaviours/SandboxStruggle.h"
 #include "Behaviours/SandboxVary.h"
 #include "SandboxBodyShared.h"
@@ -547,6 +549,27 @@ bool FSandboxPullWalkFallWaysTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("and half to its left, (y, -x) of its forward"), Weights[2], 0.5, 1e-12);
 	TestEqual(TEXT("summing to 1"), Weights[0] + Weights[1] + Weights[2] + Weights[3], 1.0, 1e-12);
 	TestFalse(TEXT("no way"), FSandboxFallBlend::WaysOf(FVector2D::ZeroVector, Forward, Weights));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxBraceLeanTest, "DictatorSandbox.Body.Decisions.BraceAndLean", DecisionTestFlags)
+bool FSandboxBraceLeanTest::RunTest(const FString& Parameters)
+{
+	// N5: the brace when a seen blow's reaction is due, and what followed it.
+	TestTrue(TEXT("no hit since the threat: it braces"), FSandboxPerception::Braces(1.0, 2.0, true, false, true));
+	TestFalse(TEXT("hit since: too late"), FSandboxPerception::Braces(2.1, 2.0, true, false, true));
+	TestFalse(TEXT("not upright"), FSandboxPerception::Braces(1.0, 2.0, false, false, true));
+	TestFalse(TEXT("getting up"), FSandboxPerception::Braces(1.0, 2.0, true, true, true));
+	TestFalse(TEXT("the last one not judged"), FSandboxPerception::Braces(1.0, 2.0, true, false, false));
+	using EFollowed = FSandboxPerception::EFollowed;
+	TestTrue(TEXT("a contact after the brace"), FSandboxPerception::Followed(3.2, 3.0, 3.3) == EFollowed::Contact);
+	TestTrue(TEXT("nothing yet"), FSandboxPerception::Followed(1.0, 3.0, 3.5) == EFollowed::NotYet);
+	TestTrue(TEXT("nothing within a second"), FSandboxPerception::Followed(1.0, 3.0, 4.1) == EFollowed::FalseAlarm);
+	// The lean into a held push: toward the force, less when led, within its most.
+	const FVector2D Lean = FSandboxStrategies::LeanInto(FVector2D(-3000.0, 0.0), 600.0, false, 0.5, 8.0);
+	TestEqual(TEXT("F h over m g"), Lean.X, 5.0, 1e-12);
+	TestEqual(TEXT("led: half of it"), FSandboxStrategies::LeanInto(FVector2D(-3000.0, 0.0), 600.0, true, 0.5, 8.0).X, 2.5, 1e-12);
+	TestEqual(TEXT("at most lean_max_cm"), FSandboxStrategies::LeanInto(FVector2D(0.0, -9000.0), 600.0, false, 0.5, 8.0).Y, 8.0, 1e-9);
 	return true;
 }
 

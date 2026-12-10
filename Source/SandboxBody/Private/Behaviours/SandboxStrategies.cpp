@@ -39,16 +39,8 @@ void FSandboxStrategies::Update(double DeltaTime)
 	FVector2D LeanGoal2 = FVector2D::ZeroVector;
 	if (bUpright && Body.WeightN > 0.0)
 	{
-		LeanGoal2 = -Body.SustainedMomentNCm / Body.WeightN;
 		// R4, the legs (balance.led_lean_share): a body led by a pull leans against it less (1: as much as ever).
-		if (Body.Regroup->IsLedByPull())
-		{
-			LeanGoal2 *= Body.Tuning.Balance.LedLeanShare;
-		}
-		if (LeanGoal2.Size() > Limits.LeanMaxCm)
-		{
-			LeanGoal2 = LeanGoal2.GetSafeNormal() * Limits.LeanMaxCm;
-		}
+		LeanGoal2 = LeanInto(Body.SustainedMomentNCm, Body.WeightN, Body.Regroup->IsLedByPull(), Body.Tuning.Balance.LedLeanShare, Limits.LeanMaxCm);
 	}
 	{
 		const double LeanFollow = Limits.ResponseS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Limits.ResponseS) : 1.0;

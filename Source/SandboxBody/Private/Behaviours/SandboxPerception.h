@@ -21,6 +21,22 @@ public:
 	virtual bool IsActive() const override { return !GuardOn.IsNone() || AnticipateWeight > 0.0; }
 	virtual void Tick(double DeltaTime) override {}
 
+	/**
+	 * AQ-14 (N5): the brace when a threat's reaction is due: unless the blow has landed already (a hit since the threat was seen), the body
+	 * is no longer upright or gets up, or the last anticipation is not judged yet.
+	 */
+	static bool Braces(double LastHitS, double ThreatS, bool bUpright, bool bGettingUp, bool bJudged)
+	{
+		return LastHitS < ThreatS - KINDA_SMALL_NUMBER && bUpright && !bGettingUp && bJudged;
+	}
+	/** What followed a brace: a contact since it (led), none within a second (a false alarm), or not yet known. */
+	enum class EFollowed : uint8 { NotYet, Contact, FalseAlarm };
+	static EFollowed Followed(double LastHitS, double FromS, double ElapsedS)
+	{
+		// Fixed: a second, the time a seen blow takes to arrive at most.
+		constexpr double WithinS = 1.0;
+		return LastHitS >= FromS - KINDA_SMALL_NUMBER ? EFollowed::Contact : ElapsedS - FromS > WithinS ? EFollowed::FalseAlarm : EFollowed::NotYet;
+	}
 private:
 	void Update(double DeltaTime);
 	void TickAnticipation(double DeltaTime);

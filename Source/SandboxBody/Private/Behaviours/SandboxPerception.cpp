@@ -183,7 +183,7 @@ void FSandboxPerception::TickAnticipation(double DeltaTime)
 	{
 		const double ThreatS = AnticipateDueS - Look.ReactS;
 		AnticipateDueS = -1.0;
-		if (Body.LastHitS < ThreatS - KINDA_SMALL_NUMBER && Body.IsUpright() && Body.States.Now != ESandboxBodyState::GetUp && bAnticipationJudged)
+		if (Braces(Body.LastHitS, ThreatS, Body.IsUpright(), Body.States.Now == ESandboxBodyState::GetUp, bAnticipationJudged))
 		{
 			AnticipateFromS = Body.ElapsedS;
 			AnticipateUntilS = Body.ElapsedS + Look.AnticipateHoldS;
@@ -212,14 +212,15 @@ void FSandboxPerception::TickAnticipation(double DeltaTime)
 	// What followed: a contact (and how long after the brace), or none within a second (a false alarm).
 	if (!bAnticipationJudged && AnticipateFromS >= 0.0)
 	{
-		if (Body.LastHitS >= AnticipateFromS - KINDA_SMALL_NUMBER)
+		const EFollowed What = Followed(Body.LastHitS, AnticipateFromS, Body.ElapsedS);
+		if (What == EFollowed::Contact)
 		{
 			Body.PerceptionView.AnticipationLeadSumS += Body.LastHitS - AnticipateFromS;
 			++Body.PerceptionView.AnticipationLeads;
 			bAnticipationJudged = true;
 			// The brace and the pose hold on through the contact; with the hit's flinch the pose is taken as the larger of the two (UpdatePoseTurns).
 		}
-		else if (Body.ElapsedS - AnticipateFromS > 1.0)
+		else if (What == EFollowed::FalseAlarm)
 		{
 			++Body.PerceptionView.FalseAlarms;
 			bAnticipationJudged = true;

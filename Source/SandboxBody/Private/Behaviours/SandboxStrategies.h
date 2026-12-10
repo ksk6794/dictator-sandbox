@@ -24,6 +24,25 @@ public:
 	FVector2D HipBendDeg() const { return FVector2D(FMath::RadiansToDegrees(HipBendRad.X), FMath::RadiansToDegrees(HipBendRad.Y)); }
 	FVector2D AnkleIntegral() const { return AnkleIntegralCm; }
 
+	/**
+	 * AQ-14: the lean into a held push: the centre of mass F h / (m g) toward the force, so that the centre of pressure can stay in the
+	 * middle of the feet (the sustained moment over the weight), less for a body led by a pull (balance.led_lean_share), at most
+	 * lean_max_cm.
+	 */
+	static FVector2D LeanInto(const FVector2D& MomentNCm, double WeightN, bool bLedByPull, double LedShare, double MaxCm)
+	{
+		FVector2D Lean = -MomentNCm / WeightN;
+		if (bLedByPull)
+		{
+			Lean *= LedShare;
+		}
+		if (Lean.Size() > MaxCm)
+		{
+			Lean = Lean.GetSafeNormal() * MaxCm;
+		}
+		return Lean;
+	}
+
 private:
 	/**
 	 * The balance strategies (ankle and hip), worked out every tick from the capture point's error and handed
