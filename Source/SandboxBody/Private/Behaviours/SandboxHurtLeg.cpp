@@ -143,7 +143,8 @@ void FSandboxHurtLeg::Tick(double DeltaTime)
 	}
 	// The hand of that side, once it is free (a guard's or a catch's arm is let go first); one try a hit.
 	const FSandboxSensedBody* Shoulder = Body.SenseBody(Shoulders[Side]);
-	if (!Shoulder || !Shoulder->IsValidBodyInstance() || Body.IsArmHeld(Side) || !Body.IsHandFree(Side) || Body.GuardSide == Side || Body.PalmRun[Side].bOn || Body.PalmRun[Side].bLetting)
+	if (!SandboxBodyShared::IsArmFreeForPalm(Shoulder && Shoulder->IsValidBodyInstance(), Body.IsArmHeld(Side), Body.IsHandFree(Side), Body.GuardSide == Side,
+		Body.PalmRun[Side].bOn, Body.PalmRun[Side].bLetting))
 	{
 		return;
 	}

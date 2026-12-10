@@ -75,6 +75,15 @@ namespace SandboxBodyShared
 		return FMath::Clamp(Now + (bIn ? Step : -Step), 0.0, 1.0);
 	}
 
+	/**
+	 * AQ-14: an arm free to lay its palm on the body: its shoulder sensed, the arm not held, its hand free (no fist or catch on it), not the
+	 * guard's arm, and no palm of its own on or being let go.
+	 */
+	inline bool IsArmFreeForPalm(bool bShoulder, bool bArmHeld, bool bHandFree, bool bGuardArm, bool bPalmOn, bool bPalmLetting)
+	{
+		return bShoulder && !bArmHeld && bHandFree && !bGuardArm && !bPalmOn && !bPalmLetting;
+	}
+
 	/** A log at twice its limit cut to its latest Limit entries, before an entry is added (SetLogLimit; 0 keeps all). */
 	template <typename T>
 	void KeepLatest(TArray<T>& Log, int32 Limit)

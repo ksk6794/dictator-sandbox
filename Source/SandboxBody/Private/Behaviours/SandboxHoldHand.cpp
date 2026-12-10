@@ -1,6 +1,7 @@
 #include "SandboxHoldHand.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxBodyShared.h"
 #include "SandboxHurtTrunk.h"
 #include "SandboxHurtLeg.h"
 #include "SandboxCore.h"
@@ -101,22 +102,17 @@ void FSandboxHoldHand::Tick(double DeltaTime)
 		return;
 	}
 	// The hand whose shoulder is nearer, if it is free; else the other. Never the arm that is held, nor the guard's.
-	int32 Chosen = -1;
-	double Nearest = TNumericLimits<double>::Max();
+	bool bFree[2] = { false, false };
+	double FarSq[2] = { 0.0, 0.0 };
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const FSandboxSensedBody* Shoulder = Body.SenseBody(Shoulders[Side]);
-		if (!Shoulder || !Shoulder->IsValidBodyInstance() || Body.IsArmHeld(Side) || !Body.IsHandFree(Side) || Body.GuardSide == Side || Body.PalmRun[Side].bOn || Body.PalmRun[Side].bLetting)
-		{
-			continue;
-		}
-		const double Far = FVector::DistSquared(Shoulder->GetCOMPosition(), PointCm);
-		if (Far < Nearest)
-		{
-			Nearest = Far;
-			Chosen = Side;
-		}
+		const bool bShoulder = Shoulder && Shoulder->IsValidBodyInstance();
+		bFree[Side] = SandboxBodyShared::IsArmFreeForPalm(bShoulder, Body.IsArmHeld(Side), Body.IsHandFree(Side), Body.GuardSide == Side, Body.PalmRun[Side].bOn,
+			Body.PalmRun[Side].bLetting);
+		FarSq[Side] = bFree[Side] ? FVector::DistSquared(Shoulder->GetCOMPosition(), PointCm) : 0.0;
 	}
+	const int32 Chosen = ChooseHand(bFree, FarSq);
 	// One try a hold, whether a hand could go or not.
 	bDone = true;
 	if (Chosen < 0)

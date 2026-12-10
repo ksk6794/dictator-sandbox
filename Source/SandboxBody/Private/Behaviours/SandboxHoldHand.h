@@ -18,6 +18,22 @@ public:
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
 
+	/** AQ-14: the free hand whose shoulder is nearer the held place (squared distances; the left on a tie), or -1 when neither is free. */
+	static int32 ChooseHand(const bool bFree[2], const double FarSq[2])
+	{
+		int32 Chosen = -1;
+		double Nearest = TNumericLimits<double>::Max();
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			if (bFree[Side] && FarSq[Side] < Nearest)
+			{
+				Nearest = FarSq[Side];
+				Chosen = Side;
+			}
+		}
+		return Chosen;
+	}
+
 	/** The hand that is there (-1 none). */
 	int32 Hand() const { return HandSide; }
 

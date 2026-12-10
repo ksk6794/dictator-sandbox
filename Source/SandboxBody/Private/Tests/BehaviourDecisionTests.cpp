@@ -7,6 +7,7 @@
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
+#include "Behaviours/SandboxHoldHand.h"
 #include "Behaviours/SandboxHurtTrunk.h"
 #include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxLieRest.h"
@@ -330,6 +331,30 @@ bool FSandboxHurtTrunkDecisionTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("before the delay"), FSandboxHurtTrunk::TryNow(true, 0.2, 0.3, false));
 	TestFalse(TEXT("the arms busy"), FSandboxHurtTrunk::TryNow(true, 0.5, 0.3, true));
 	TestFalse(TEXT("not in its state"), FSandboxHurtTrunk::TryNow(false, 0.5, 0.3, false));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxPalmHandDecisionTest, "DictatorSandbox.Body.Decisions.PalmHand", DecisionTestFlags)
+bool FSandboxPalmHandDecisionTest::RunTest(const FString& Parameters)
+{
+	// An arm free for a palm, and the held place's hand: the nearer shoulder's of the free arms.
+	using SandboxBodyShared::IsArmFreeForPalm;
+	TestTrue(TEXT("free"), IsArmFreeForPalm(true, false, true, false, false, false));
+	TestFalse(TEXT("no shoulder"), IsArmFreeForPalm(false, false, true, false, false, false));
+	TestFalse(TEXT("the arm held"), IsArmFreeForPalm(true, true, true, false, false, false));
+	TestFalse(TEXT("the hand busy"), IsArmFreeForPalm(true, false, false, false, false, false));
+	TestFalse(TEXT("the guard's arm"), IsArmFreeForPalm(true, false, true, true, false, false));
+	TestFalse(TEXT("a palm on"), IsArmFreeForPalm(true, false, true, false, true, false));
+	TestFalse(TEXT("a palm let go"), IsArmFreeForPalm(true, false, true, false, false, true));
+	const bool Both[2] = { true, true };
+	const bool LeftOnly[2] = { true, false };
+	const bool Neither[2] = { false, false };
+	const double RightNearer[2] = { 900.0, 400.0 };
+	const double Tie[2] = { 400.0, 400.0 };
+	TestEqual(TEXT("the nearer shoulder's"), FSandboxHoldHand::ChooseHand(Both, RightNearer), 1);
+	TestEqual(TEXT("the free one, though farther"), FSandboxHoldHand::ChooseHand(LeftOnly, RightNearer), 0);
+	TestEqual(TEXT("as near: the left"), FSandboxHoldHand::ChooseHand(Both, Tie), 0);
+	TestEqual(TEXT("neither free"), FSandboxHoldHand::ChooseHand(Neither, RightNearer), -1);
 	return true;
 }
 
