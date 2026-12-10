@@ -77,6 +77,44 @@ bool FSandboxTargetRecording::Save(const FString& FilePath, FString& OutError) c
 		}
 		Text += TEXT("  ]");
 	}
+	// AQ-17: the frames' steps (from the frames' seconds a session kept, at the recording's frame rate), only if one is not 1, so that a
+	// recording of frames of one step each is written as it was before.
+	TArray<int32> Written = Steps;
+	if (Written.Num() == 0 && FrameSeconds.Num() > 0)
+	{
+		if (FrameSeconds.Num() != Frames)
+		{
+			OutError = FString::Printf(TEXT("the frames' seconds were kept for %d of the recording's %d frames"), FrameSeconds.Num(), Frames);
+			return false;
+		}
+		for (const float Seconds : FrameSeconds)
+		{
+			Written.Add(FMath::Clamp(FMath::RoundToInt32(Seconds * Fps), 1, 2));
+		}
+	}
+	if (Written.ContainsByPredicate([](int32 Each) { return Each != 1; }))
+	{
+		if (Written.Num() != Frames)
+		{
+			OutError = FString::Printf(TEXT("the steps were kept for %d of the recording's %d frames"), Written.Num(), Frames);
+			return false;
+		}
+		Text += TEXT(",\n  \"steps\": [");
+		for (int32 Frame = 0; Frame < Written.Num(); ++Frame)
+		{
+			Text += FString::Printf(TEXT("%s%d"), Frame > 0 ? TEXT(",") : TEXT(""), Written[Frame]);
+		}
+		Text += TEXT("]");
+	}
+	if (StepsBefore.ContainsByPredicate([](int32 Each) { return Each != 1; }))
+	{
+		Text += TEXT(",\n  \"steps_before\": [");
+		for (int32 Frame = 0; Frame < StepsBefore.Num(); ++Frame)
+		{
+			Text += FString::Printf(TEXT("%s%d"), Frame > 0 ? TEXT(",") : TEXT(""), StepsBefore[Frame]);
+		}
+		Text += TEXT("]");
+	}
 	// R10, step 8 in part: the commands, each with its frame.
 	if (Commands.Num() > 0)
 	{
@@ -200,6 +238,43 @@ bool FSandboxTargetRecording::Load(const FString& FilePath, FSandboxTargetRecord
 				return Fail(FString::Printf(TEXT("heads[%d] must be [x, y, z]"), Frame));
 			}
 			Read.Heads.Add(FVector(Values[0], Values[1], Values[2]));
+		}
+	}
+	// AQ-17: the frames' steps, if one was not 1: one a frame, 1 or 2.
+	const TArray<TSharedPtr<FJsonValue>>* StepList = nullptr;
+	if (Json->HasField(TEXT("steps")))
+	{
+		if (!Json->TryGetArrayField(TEXT("steps"), StepList) || StepList->Num() != Frames->Num())
+		{
+			return Fail(FString::Printf(TEXT("'steps' must hold one number of steps for each of the %d frames"), Frames->Num()));
+		}
+		Read.Steps.Reserve(StepList->Num());
+		for (int32 Frame = 0; Frame < StepList->Num(); ++Frame)
+		{
+			double Value = 0.0;
+			if (!(*StepList)[Frame].IsValid() || (*StepList)[Frame]->Type != EJson::Number || !(*StepList)[Frame]->TryGetNumber(Value) || (Value != 1.0 && Value != 2.0))
+			{
+				return Fail(FString::Printf(TEXT("steps[%d] must be 1 or 2"), Frame));
+			}
+			Read.Steps.Add(static_cast<int32>(Value));
+		}
+	}
+	// AQ-17: the steps of the frames before the recording, if one was not 1.
+	const TArray<TSharedPtr<FJsonValue>>* BeforeList = nullptr;
+	if (Json->HasField(TEXT("steps_before")))
+	{
+		if (!Json->TryGetArrayField(TEXT("steps_before"), BeforeList))
+		{
+			return Fail(TEXT("'steps_before' must be a list of numbers of steps"));
+		}
+		for (int32 Frame = 0; Frame < BeforeList->Num(); ++Frame)
+		{
+			double Value = 0.0;
+			if (!(*BeforeList)[Frame].IsValid() || (*BeforeList)[Frame]->Type != EJson::Number || !(*BeforeList)[Frame]->TryGetNumber(Value) || (Value != 1.0 && Value != 2.0))
+			{
+				return Fail(FString::Printf(TEXT("steps_before[%d] must be 1 or 2"), Frame));
+			}
+			Read.StepsBefore.Add(static_cast<int32>(Value));
 		}
 	}
 	// R10, step 8 in part: the commands, if the session gave any.

@@ -10621,3 +10621,56 @@ left hand at the head (2 s) and the right hand taking the forearm, lifting the a
 (`Saved\Tools\aq22\aq22_film.json`, `palm_slap_head` and `grab_lift_arm` in one). The halves look the same: the plate meets the
 head, the hand holds the forearm and lifts it. What the switch changes is the hand's inner workings (no body taken out and put back,
 no spring joined again), not its look; at 1 only on his yes.
+
+## AQ-17 and AQ-18: real time and the controllers' actions, built for the headset (10 December 2026)
+
+Stage C, decisions 565 and 566; findings of the headset's session (`docs/headset-performance.md`). Both are built behind switches at
+0 and checked as far as can be done without the headset; their acceptance is the owner's session in the headset.
+
+**AQ-17, behind `tools.headset.real_time_step` (0 in the files).** At 1, in a headset, the session chooses at the end of each frame
+how long the next is: k of the scenario's steps of 1/90 s, k = 2 when the clock is owed more than half a step (a frame was missed),
+else 1; the time owed beyond one frame (a hitch) is let go and counted, and the world is never let run ahead of the clock by more
+than a step. The engine's substeps stay 1/180 s (`MaxSubstepDeltaTime` 0.00556 with `MaxSubsteps` 4: a frame of 2/90 s is four), so
+the solver's step never changes. Before that the session times 90 of the headset's frames (after the first 45) and refuses to go on,
+with the reason in its log, if their median is not within 5% of 11.11 ms. The log says, every 900 frames and at each saved
+recording, the frames, those of two steps, the world's seconds against the clock's and the clock's let go. The clock is read by the
+session alone, for the length of the next frame; nothing of the body reads it.
+
+The recording keeps each frame's length (`FSandboxTargetRecording::FrameSeconds`, kept by the rig) and writes it as `steps`, and the
+steps of the frames the body lived before the recording as `steps_before`, both only where one of them is not 1: a recording of
+frames of one step each is written as before (SESSIONS SAME). A replay (`UScenarioRunnerSubsystem`) sets each coming frame's step
+from the recording, counts the run's time in whole steps (`ExtraSteps`), and takes each frame's length as its own in the check of the
+step; the session gives the replay's commands at the time the replay's frame has then, and writes a state's frame in frames of the
+body's life. A unit test writes and reads both lists back.
+
+Without the headset: the made-up headset of `play.ps1 -Demo -Walk` misses one frame in seven of its own at 1 (no clock is read).
+`Tools\record-replay.ps1 -Walk -Twice -Tune "tools.headset.real_time_step=1"`: 691 frames, 98 of them of two steps; **19 of 19
+comparisons hold**, the pelvis 0.000 cm from the session's, the body's impulse 0.00% off, the states in the same frames (81, 169),
+the two replays with the same hashes. On the way: the frame rate is set on a recording only when it is saved (the first try wrote no
+steps), the frames before the recording were stepped otherwise (1.15 cm), and the commands came at the replay's time counted in
+frames (0.23 cm). `play.ps1 -Demo -Walk` at 1: PLAY WALK OK, 10 of 10.
+
+**AQ-18, behind `tools.headset.xr_actions` (0 in the files).** `FSandboxXRActions` makes a mapping in code: for each hand the grip
+and the trigger (0 to 1), the stick (2D) and the two face buttons, each mapped to the keys of every profile the controllers were read
+by before (Touch, as the PS VR2 controllers answer; Index; Vive's and Mixed Reality's grip buttons). At 1 the pawn hands it to the
+headset's runtime when it begins to play (`IMotionController::AttachInputMappingContexts`, which OpenXR takes before its session's
+actions are bound; a runtime that no longer takes them is said in the log, and the keys are read as before), puts it on the player's
+input, and reads the actions' values. The made-up headset puts its grip, stick and buttons into the same actions at the end of each
+frame (`InjectInputForAction`, as the OpenXR plugin puts a runtime's), and the pawn reads them in the next frame with the poses it
+holds then (`FSandboxActionInputTracker`). The log says at the end every action that had a value and how many reads found one.
+
+Without the headset: `play.ps1 -Demo -Walk -Tune "tools.headset.xr_actions=1"`: PLAY WALK OK, 10 of 10; every action had a value but
+the triggers, which the made-up headset does not press (both grips, both sticks, the four buttons).
+`record-replay.ps1 -Walk -Twice` at 1: 19 of 19; with both switches at 1: 19 of 19. The walk's hashes at 1 are not those at 0 (the
+first frame's grip reaches the pawn through the actions a frame after the made-up headset is made; the walk ends in a shove and a
+fall, which chance decides), the replay of each the same as its session.
+
+**At 0 no hash moved:** the suite against `aq4` 439 the same, 1 new, 5 no longer run; `metrics_diff.py` 13,138 differences in 426
+scenarios as before (no new key); SESSIONS SAME, takes 3 of 3; 127 unit tests; the self-test 15 of 15 headless and rendered; SHIP OK;
+`record-replay.ps1 -Walk` 18 of 18, the pelvis 0.000 cm.
+
+**For the owner's session in the headset** (the acceptance of AQ-17, AQ-18 and AQ-19): `play.ps1 -VR -Seconds 60 -Record aq17 -Tune
+"tools.headset.real_time_step=1,tools.headset.xr_actions=1"` with SteamVR's render resolution at 120% (frames missed on purpose, `docs/headset-performance.md`); the log's lines
+"the headset shows a frame every", "real time:" (the world's against the clock's within 1%), "the hands' actions handed to the
+runtime" and "the hands' actions that had a value" (every button pressed once), no "deprecated for XR" line; SteamVR's binding page
+lists "Sandbox hands"; then `Tools\record-replay.ps1 -Recorded aq17 -Twice` and `Tools\recording-report.ps1`.

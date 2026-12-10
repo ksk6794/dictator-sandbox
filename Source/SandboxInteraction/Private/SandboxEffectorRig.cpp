@@ -128,6 +128,11 @@ void ASandboxEffectorRig::UpdateTargets(float DeltaTime)
 			Recording->Targets.Add(Effector->GetTarget());
 		}
 	}
+	// AQ-17: how long this frame is (two steps where a headset's frame was missed and caught up); written as steps when it is saved.
+	if (Recording && Recording->FrameSeconds.Num() < Recording->NumFrames())
+	{
+		Recording->FrameSeconds.Add(DeltaTime);
+	}
 	// R10, step 1: the head with this frame's targets, from the first frame of the recording or not at all.
 	if (Recording && bHasViewer && Recording->Heads.Num() + 1 == Recording->NumFrames())
 	{

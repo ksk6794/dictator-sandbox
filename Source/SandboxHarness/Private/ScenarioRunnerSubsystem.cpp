@@ -329,6 +329,8 @@ void UScenarioRunnerSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	}
 
 	FixedDt = Spec.FixedDt();
+	ComingSteps = 1;
+	ExtraSteps = 0;
 	TotalFrames = Spec.TotalFrames();
 	NextCheckpointTimeS = Spec.CheckpointIntervalS;
 	InputsEndS = 0.0;
@@ -572,6 +574,12 @@ bool UScenarioRunnerSubsystem::SpawnEffectors(UWorld& World, FString& OutError)
 	{
 		RecordedSource = Recorded;
 		RecordedSource->SetFrame(-RecordingStartFrame);
+		// AQ-17: the first frame as many steps long as the session's was (the run's step was set before; a recording made before has 1).
+		ComingSteps = RecordedSource->GetRecording().StepsOf(-RecordingStartFrame);
+		if (ComingSteps != 1)
+		{
+			FApp::SetFixedDeltaTime(ComingSteps * FixedDt);
+		}
 		EffectorRig->SetSource(RecordedSource);
 		return true;
 	}
@@ -777,8 +785,10 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 		SolverStepsTotal += SolveSteps;
 	}
 
-	// Tickables run after the physics step of this frame, so the state seen here is after FrameIndex + 1 steps.
-	const double SimTimeS = (FrameIndex + 1) * FixedDt;
+	// Tickables run after the physics step of this frame, so the state seen here is after FrameIndex + 1 steps (and a replay's frames of
+	// two steps each one more, AQ-17).
+	ExtraSteps += ComingSteps - 1;
+	const double SimTimeS = (FrameIndex + 1 + ExtraSteps) * FixedDt;
 
 	// AQ-1: the game thread's time of each slot since the last frame (this frame's body, its contacts and its face; the hands and
 	// the measurements of the frame before, which this tick gives next). The same first frames as the physics step's are left out.
@@ -816,8 +826,15 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 		{
 			// The coming step is the run's step FrameIndex + 1, counted from 0.
 			RecordedSource->SetFrame(FrameIndex + 1 - RecordingStartFrame);
+			// AQ-17: the coming frame as many steps long as the session's was (FApp's step is taken at the frame's start).
+			const int32 Steps = RecordedSource->GetRecording().StepsOf(FrameIndex + 1 - RecordingStartFrame);
+			if (Steps != ComingSteps)
+			{
+				FApp::SetFixedDeltaTime(Steps * FixedDt);
+				ComingSteps = Steps;
+			}
 		}
-		EffectorRig->UpdateTargets(static_cast<float>(FixedDt));
+		EffectorRig->UpdateTargets(static_cast<float>(ComingSteps * FixedDt));
 
 		// hands.csv: where each hand is against its target at the start of the coming step. Read only.
 		if (HandSeries.IsEmpty())
@@ -941,7 +958,7 @@ void UScenarioRunnerSubsystem::Tick(float DeltaTime)
 void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 {
 	SANDBOX_TIMED_SCOPE(RunnerSample, RunnerSample);
-	if (FMath::Abs(static_cast<double>(DeltaTime) - FixedDt) > DtToleranceS)
+	if (FMath::Abs(static_cast<double>(DeltaTime) - ComingSteps * FixedDt) > DtToleranceS)
 	{
 		++DtViolations;
 	}

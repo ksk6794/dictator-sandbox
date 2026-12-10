@@ -30,6 +30,7 @@
 #include "SandboxStandInHeadset.h"
 #include "SandboxTargetRecording.h"
 #include "SandboxTrackedTargetSource.h"
+#include "SandboxXRControllers.h"
 #include "SandboxTiming.h"
 #include "SandboxDynamicResolution.h"
 #include "ScenarioStage.h"
@@ -45,6 +46,14 @@ namespace
 	constexpr int32 ReportFrames = 900;
 	// Frames rendered after the screenshot request so that it is serviced before the process exits.
 	constexpr int32 PlayScreenshotFrames = 30;
+	// AQ-17: the made-up headset (play.ps1 -Demo -Walk) misses one frame in this many, so that a frame of two steps is taken without a
+	// person and without a clock. Fixed: a pattern of the check's, not a figure of the body.
+	constexpr int32 MadeUpMissEvery = 7;
+	// AQ-17: the headset's frames left alone at the start (the first carry the loading's hitches), the frames then timed, and how far their
+	// median may be from the scenario's step before the session refuses to go on. Fixed: the headset is to show 90 frames a second.
+	constexpr int32 HeadsetRateSkipFrames = 45;
+	constexpr int32 HeadsetRateFrames = 90;
+	constexpr double HeadsetRateTolerance = 0.05;
 	// How many of their latest entries the body's growing logs keep in a session (AQ-7): an hour's events and steps are far fewer
 	// than a few times this, and what the session reads of them is the last few frames'. Fixed: nothing is judged by it.
 	constexpr int32 SessionLogEntries = 4096;
@@ -59,6 +68,99 @@ bool USandboxPlaySubsystem::ShouldCreateSubsystem(UObject* Outer) const
 bool USandboxPlaySubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
+}
+
+void USandboxPlaySubsystem::ChooseFrameSteps()
+{
+	if (!bRealTimeStep)
+	{
+		return;
+	}
+	const double Step = Spec.FixedDt();
+	// The frame just stepped was ComingSteps long.
+	RealTimeWorldS += ComingSteps * Step;
+	++RealTimeFrames;
+	RealTimeLongFrames += ComingSteps > 1 ? 1 : 0;
+	int32 Steps = 1;
+	if (bRealTimeMadeUp)
+	{
+		// The made-up headset has missed a frame: the next is two steps long, as a headset's missed frame is caught up.
+		Steps = RealTimeFrames % MadeUpMissEvery == 0 ? 2 : 1;
+	}
+	else
+	{
+		// The clock is read here, by the session, for the length of the next frame; nothing of the body reads it.
+		const double Now = FPlatformTime::Seconds();
+		const double Interval = RealTimeLastS > 0.0 ? Now - RealTimeLastS : 0.0;
+		RealTimeLastS = Now;
+		if (!bHeadsetRateKnown)
+		{
+			// The headset is timed first, a frame a step: it shows 90 frames a second or the session does not go on.
+			if (RealTimeFrames > HeadsetRateSkipFrames)
+			{
+				HeadsetIntervals.Add(Interval);
+			}
+			if (HeadsetIntervals.Num() >= HeadsetRateFrames)
+			{
+				TArray<double> Sorted = HeadsetIntervals;
+				Sorted.Sort();
+				const double Median = Sorted[Sorted.Num() / 2];
+				if (FMath::Abs(Median / Step - 1.0) > HeadsetRateTolerance)
+				{
+					bExitOnFail = true;
+					bActive = false;
+					Fail(FString::Printf(TEXT("the headset shows a frame every %.2f ms (%.1f a second), not every %.2f ms: tools.headset.real_time_step keeps the world's time only at 90 frames a second; set the headset's rate to 90 Hz in SteamVR"),
+						Median * 1000.0, 1.0 / Median, Step * 1000.0));
+					return;
+				}
+				bHeadsetRateKnown = true;
+				RealTimeStartS = Now;
+				RealTimeWorldS = 0.0;
+				RealTimeFrames = 0;
+				RealTimeLongFrames = 0;
+				UE_LOG(LogSandbox, Display, TEXT("Play session: the headset shows a frame every %.2f ms in the median of %d; the world's time follows the clock from now"), Median * 1000.0, HeadsetIntervals.Num());
+			}
+		}
+		else
+		{
+			// The clock's time not yet stepped: a frame missed is a step owed, and the next frame takes it.
+			double Owed = (Now - RealTimeStartS) - RealTimeForgivenS - RealTimeWorldS;
+			if (Owed > Step * 1.5)
+			{
+				// More than one frame missed (a hitch): the world does not hurry for it beyond the one step a frame may take.
+				RealTimeForgivenS += Owed - Step;
+				Owed = Step;
+			}
+			else if (Owed < -Step)
+			{
+				// Frames that came early: the world is not let run ahead of the clock by more than a step.
+				RealTimeForgivenS += Owed + Step;
+				Owed = -Step;
+			}
+			Steps = Owed > Step * 0.5 ? 2 : 1;
+		}
+	}
+	if (Steps != ComingSteps)
+	{
+		FApp::SetFixedDeltaTime(Steps * Step);
+		ComingSteps = Steps;
+	}
+	if (RealTimeFrames > 0 && RealTimeFrames % ReportFrames == 0)
+	{
+		ReportRealTime();
+	}
+}
+
+void USandboxPlaySubsystem::ReportRealTime() const
+{
+	if (bRealTimeMadeUp)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Play session: real time, made up: %d frames, %d of them two steps long; the world's %.3f s"), RealTimeFrames, RealTimeLongFrames, RealTimeWorldS);
+		return;
+	}
+	const double ClockS = RealTimeLastS - RealTimeStartS;
+	UE_LOG(LogSandbox, Display, TEXT("Play session: real time: %d frames, %d of them two steps long; the world's %.3f s against the clock's %.3f s (%.2f%% apart), %.3f s of the clock's not caught up (hitches of more than a frame)"),
+		RealTimeFrames, RealTimeLongFrames, RealTimeWorldS, ClockS, ClockS > 0.0 ? 100.0 * (RealTimeWorldS - ClockS) / ClockS : 0.0, RealTimeForgivenS);
 }
 
 TStatId USandboxPlaySubsystem::GetStatId() const
@@ -165,6 +267,15 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		FString TuningError;
 		const bool bWaitAlways = !FSandboxInteractionTuning::FromParams(FSandboxParamStore::Get(), Tools, TuningError) || Tools.Tools.HeadsetSolverInStep > 0.5;
 		FScenarioStage::SetSolverInStep(InWorld, bWaitAlways || bRecordFromStart);
+		// AQ-17: the world's time with the clock, in a headset or the made-up one.
+		bRealTimeStep = Tools.Tools.HeadsetRealTimeStep > 0.5 && (FScenarioStage::IsStereo() || bDemoWalk);
+		bRealTimeMadeUp = bRealTimeStep && !FScenarioStage::IsStereo();
+		bFeedActions = Tools.Tools.HeadsetXrActions > 0.5 && bDemoWalk;
+		if (bRealTimeStep)
+		{
+			UE_LOG(LogSandbox, Display, TEXT("Play session: the world's time follows %s (tools.headset.real_time_step): a frame is 1 or 2 steps of %.6f s"),
+				bRealTimeMadeUp ? TEXT("the made-up headset's own clock, which misses one frame in 7") : TEXT("the clock once the headset is timed"), Spec.FixedDt());
+		}
 	}
 	// The headset's frame held to its budget by the size it is rendered at, if asked for (sandbox.DynamicResolution, decision 393): by
 	// the session, once; no longer by the first body a process makes, which carried it into every later run of a queue (AQ-7).
@@ -336,6 +447,7 @@ void USandboxPlaySubsystem::ResetCharacter()
 	}
 	++Resets;
 	BodySpawnFrame = Pawn.IsValid() ? Pawn->GetSimulatedFrames() : 0;
+	LifeFrameSeconds.Reset();
 	if (USandboxBodyController* Seeded = Character ? Character->GetController() : nullptr)
 	{
 		Seeded->SetChanceSeed(SessionSeed);
@@ -486,6 +598,10 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 	}
 	Recording->Fps = Spec.FixedFps;
 	++RecordingsSaved;
+	if (bRealTimeStep)
+	{
+		ReportRealTime();
+	}
 	FString Name = RecordName.IsEmpty() ? Spec.Name + TEXT("_recorded") : RecordName;
 	if (RecordingsSaved > 1)
 	{
@@ -493,6 +609,16 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 	}
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Recordings"), Name));
 	const FString RecordingFile = FPaths::Combine(Dir, Name + TEXT(".recording.json"));
+	// AQ-17: the steps of the frames the body lived before the recording (as the replay counts them below), so that its replay steps them
+	// as the session did; written only where one of them is not 1.
+	Recording->StepsBefore.Reset();
+	if (bRealTimeStep && BodySpawnFrame <= FirstFrame && LifeFrameSeconds.Num() >= FirstFrame - BodySpawnFrame)
+	{
+		for (int64 Frame = 0; Frame < FirstFrame - BodySpawnFrame; ++Frame)
+		{
+			Recording->StepsBefore.Add(FMath::Clamp(FMath::RoundToInt32(LifeFrameSeconds[Frame] * Spec.FixedFps), 1, 2));
+		}
+	}
 	if (!Recording->Save(RecordingFile, LastRecordingError))
 	{
 		UE_LOG(LogSandbox, Error, TEXT("Play session: %s"), *LastRecordingError);
@@ -509,6 +635,7 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 	{
 		UE_LOG(LogSandbox, Warning, TEXT("Play session: the character was reset while '%s' was recorded; its scenario cannot bring that back and will not end as the session did"), *Name);
 	}
+
 	FString RelativeRecording = RecordingFile;
 	FPaths::MakePathRelativeTo(RelativeRecording, *FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()));
 	TSharedPtr<FJsonObject> Scenario;
@@ -593,7 +720,17 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 	for (const TPair<int32, FString>& Given : Recording->Commands)
 	{
 		const TSharedRef<FJsonObject> Event = MakeShared<FJsonObject>();
-		Event->SetNumberField(TEXT("t"), static_cast<double>(StartFrame + Given.Key) / Spec.FixedFps);
+		// AQ-17: a replay's time runs on by a step more in each frame of two steps (UScenarioRunnerSubsystem's ExtraSteps); the command
+		// comes at the end of the same frame as in the session, so its time counts those steps of the frames before.
+		int64 ExtraSteps = 0;
+		if (bRealTimeStep && !bBodyReplaced)
+		{
+			for (int64 Frame = 0; Frame < FMath::Min<int64>(StartFrame + Given.Key, LifeFrameSeconds.Num()); ++Frame)
+			{
+				ExtraSteps += FMath::Clamp(FMath::RoundToInt32(LifeFrameSeconds[Frame] * Spec.FixedFps), 1, 2) - 1;
+			}
+		}
+		Event->SetNumberField(TEXT("t"), static_cast<double>(StartFrame + Given.Key + ExtraSteps) / Spec.FixedFps);
 		Event->SetStringField(TEXT("type"), TEXT("console"));
 		Event->SetStringField(TEXT("command"), FString(TEXT("Sandbox.Command ")) + Given.Value);
 		ReplayEvents.Add(MakeShared<FJsonValueObject>(Event));
@@ -641,7 +778,20 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 			const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
 			Entry->SetStringField(TEXT("state"), State);
 			Entry->SetNumberField(TEXT("t"), Change.TimeS);
-			Entry->SetNumberField(TEXT("frame"), FMath::RoundToInt32(Change.TimeS * Spec.FixedFps));
+			// The body's clock counts steps; with frames of two steps (AQ-17) the frame of the body's life whose steps reach it.
+			int32 StateFrame = FMath::RoundToInt32(Change.TimeS * Spec.FixedFps);
+			if (bRealTimeStep)
+			{
+				int32 Steps = 0;
+				int32 Frame = 0;
+				while (Frame < LifeFrameSeconds.Num() && Steps < StateFrame)
+				{
+					Steps += FMath::Clamp(FMath::RoundToInt32(LifeFrameSeconds[Frame] * Spec.FixedFps), 1, 2);
+					++Frame;
+				}
+				StateFrame = Frame + (StateFrame - Steps);
+			}
+			Entry->SetNumberField(TEXT("frame"), StateFrame);
 			Entry->SetStringField(TEXT("reason"), Change.Reason);
 			States.Add(MakeShared<FJsonValueObject>(Entry));
 		}
@@ -1365,6 +1515,19 @@ void USandboxPlaySubsystem::Tick(float DeltaTime)
 	{
 		AdoptPawn(GetWorldRef());
 	}
+	// AQ-17: the length of each frame the body has lived (the frame just stepped was DeltaTime long), then the next frame's.
+	if (bRealTimeStep && Pawn.IsValid())
+	{
+		while (LifeFrameSeconds.Num() < Pawn->GetSimulatedFrames() - BodySpawnFrame)
+		{
+			LifeFrameSeconds.Add(DeltaTime);
+		}
+	}
+	ChooseFrameSteps();
+	if (!bActive)
+	{
+		return;
+	}
 
 	if (bResetPending)
 	{
@@ -1417,6 +1580,15 @@ void USandboxPlaySubsystem::Tick(float DeltaTime)
 	else if (FApp::CanEverRender())
 	{
 		HoldFrameRate(/*bWait*/ !FScenarioStage::IsStereo());
+	}
+
+	// AQ-18: the made-up headset's grip, stick and buttons, as it holds them now, put into the player's actions as a runtime puts a
+	// real one's; the pawn reads them in the next frame, with the poses the made-up headset has now.
+	if (bFeedActions && StandIn && Pawn.IsValid())
+	{
+		const APlayerController* Player = Cast<APlayerController>(Pawn->GetController());
+		FSandboxXRActions::Get().Feed(Player, /*bLeft*/ true, StandIn->Left);
+		FSandboxXRActions::Get().Feed(Player, /*bLeft*/ false, StandIn->Right);
 	}
 }
 

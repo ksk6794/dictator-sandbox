@@ -1,13 +1,20 @@
 #include "SandboxXRControllers.h"
 
 #include "Engine/Engine.h"
+#include "Engine/LocalPlayer.h"
+#include "EnhancedInputSubsystems.h"
+#include "EnhancedPlayerInput.h"
 #include "Features/IModularFeatures.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "IMotionController.h"
 #include "IXRTrackingSystem.h"
+#include "InputAction.h"
 #include "InputCoreTypes.h"
+#include "InputMappingContext.h"
+#include "SandboxCore.h"
 #include "StereoRendering.h"
+#include "UObject/Package.h"
 
 namespace
 {
@@ -86,9 +93,169 @@ bool FSandboxXRControllers::GetController(FName Effector, FSandboxControllerStat
 			break;
 		}
 	}
+	if (bUseActions)
+	{
+		// AQ-18: from the actions the runtime binds and puts values into.
+		FSandboxXRActions::Get().Read(Player.Get(), bLeft, OutState);
+		return true;
+	}
 	OutState.Squeeze = ReadSqueeze(bLeft);
 	OutState.Stick = ReadStick(bLeft);
 	ReadButtons(bLeft, OutState.bFirstButton, OutState.bSecondButton);
+	return true;
+}
+
+FSandboxXRActions& FSandboxXRActions::Get()
+{
+	// Made once a process and never let go: the runtime is handed the mapping once, and its objects are kept from the collector.
+	static FSandboxXRActions* Actions = new FSandboxXRActions();
+	return *Actions;
+}
+
+FSandboxXRActions::FSandboxXRActions()
+{
+	Context = NewObject<UInputMappingContext>(GetTransientPackage(), TEXT("SandboxHeadsetInput"));
+	Context->AddToRoot();
+	// The runtime's binding page shows the set and the actions by these words.
+	Context->ContextDescription = FText::FromString(TEXT("Sandbox hands"));
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const bool bLeft = Side == 0;
+		const FString HandName = bLeft ? TEXT("Left") : TEXT("Right");
+		const auto Make = [&](const TCHAR* What, EInputActionValueType Type, std::initializer_list<FKey> Keys)
+		{
+			const FString Name = FString::Printf(TEXT("Sandbox%s%s"), What, *HandName);
+			UInputAction* Action = NewObject<UInputAction>(GetTransientPackage(), FName(*Name));
+			Action->AddToRoot();
+			Action->ValueType = Type;
+			// The hands work while the world is paused, as the keys did.
+			Action->bTriggerWhenPaused = true;
+			Action->ActionDescription = FText::FromString(FString::Printf(TEXT("%s hand: %s"), *HandName, What));
+			for (const FKey& Key : Keys)
+			{
+				Context->MapKey(Action, Key);
+			}
+			return Action;
+		};
+		// The keys the controllers were read by before (FSandboxXRControllers::ReadSqueeze, ReadStick, ReadButtons), and the triggers.
+		Hands[Side].Grip = Make(TEXT("Grip"), EInputActionValueType::Axis1D, {
+			bLeft ? EKeys::OculusTouch_Left_Grip_Axis : EKeys::OculusTouch_Right_Grip_Axis,
+			bLeft ? EKeys::ValveIndex_Left_Grip_Axis : EKeys::ValveIndex_Right_Grip_Axis,
+			bLeft ? EKeys::Vive_Left_Grip_Click : EKeys::Vive_Right_Grip_Click,
+			bLeft ? EKeys::MixedReality_Left_Grip_Click : EKeys::MixedReality_Right_Grip_Click });
+		Hands[Side].Trigger = Make(TEXT("Trigger"), EInputActionValueType::Axis1D, {
+			bLeft ? EKeys::OculusTouch_Left_Trigger_Axis : EKeys::OculusTouch_Right_Trigger_Axis,
+			bLeft ? EKeys::ValveIndex_Left_Trigger_Axis : EKeys::ValveIndex_Right_Trigger_Axis,
+			bLeft ? EKeys::Vive_Left_Trigger_Axis : EKeys::Vive_Right_Trigger_Axis,
+			bLeft ? EKeys::MixedReality_Left_Trigger_Axis : EKeys::MixedReality_Right_Trigger_Axis });
+		Hands[Side].Stick = Make(TEXT("Stick"), EInputActionValueType::Axis2D, {
+			bLeft ? EKeys::OculusTouch_Left_Thumbstick_2D : EKeys::OculusTouch_Right_Thumbstick_2D,
+			bLeft ? EKeys::ValveIndex_Left_Thumbstick_2D : EKeys::ValveIndex_Right_Thumbstick_2D,
+			bLeft ? EKeys::MixedReality_Left_Thumbstick_2D : EKeys::MixedReality_Right_Thumbstick_2D });
+		Hands[Side].First = Make(TEXT("First"), EInputActionValueType::Boolean, {
+			bLeft ? EKeys::OculusTouch_Left_X_Click : EKeys::OculusTouch_Right_A_Click,
+			bLeft ? EKeys::ValveIndex_Left_A_Click : EKeys::ValveIndex_Right_A_Click });
+		Hands[Side].Second = Make(TEXT("Second"), EInputActionValueType::Boolean, {
+			bLeft ? EKeys::OculusTouch_Left_Y_Click : EKeys::OculusTouch_Right_B_Click,
+			bLeft ? EKeys::ValveIndex_Left_B_Click : EKeys::ValveIndex_Right_B_Click });
+	}
+}
+
+bool FSandboxXRActions::AttachToHeadset()
+{
+	if (bAttachTried)
+	{
+		return bAttached;
+	}
+	bAttachTried = true;
+	TSet<TObjectPtr<UInputMappingContext>> Contexts;
+	Contexts.Add(Context);
+	int32 Devices = 0;
+	bAttached = true;
+	for (IMotionController* Device : IModularFeatures::Get().GetModularFeatureImplementations<IMotionController>(IMotionController::GetModularFeatureName()))
+	{
+		if (Device)
+		{
+			++Devices;
+			// The runtime takes a mapping only before its actions are bound, which its session's start does once.
+			bAttached = Device->AttachInputMappingContexts(Contexts) && bAttached;
+		}
+	}
+	bAttached = bAttached && Devices > 0;
+	if (bAttached)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Headset: the hands' actions handed to the runtime (%d motion controller device(s)): grip, trigger, stick and two buttons a hand"), Devices);
+	}
+	else
+	{
+		UE_LOG(LogSandbox, Error, TEXT("Headset: the hands' actions could not be handed to the runtime (%d motion controller device(s); the runtime's actions may have been bound before play began): the controllers' keys are read as before"), Devices);
+	}
+	return bAttached;
+}
+
+void FSandboxXRActions::AddToPlayer(const APlayerController* Player) const
+{
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = Player ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer()) : nullptr;
+	if (Subsystem && !Subsystem->HasMappingContext(Context))
+	{
+		Subsystem->AddMappingContext(Context, /*Priority*/ 0);
+	}
+}
+
+void FSandboxXRActions::Read(const APlayerController* Player, bool bLeft, FSandboxControllerState& InOut)
+{
+	const UEnhancedPlayerInput* Input = Player ? Cast<UEnhancedPlayerInput>(Player->PlayerInput) : nullptr;
+	const FHand& Hand = Hands[bLeft ? 0 : 1];
+	const auto Value = [&](const UInputAction* Action)
+	{
+		const FInputActionValue Got = Input ? Input->GetActionValue(Action) : FInputActionValue();
+		if (Got.IsNonZero())
+		{
+			++FramesSeen.FindOrAdd(Action->GetFName());
+		}
+		return Got;
+	};
+	InOut.Squeeze = FMath::Clamp(Value(Hand.Grip).Get<float>(), 0.0f, 1.0f);
+	InOut.Trigger = FMath::Clamp(Value(Hand.Trigger).Get<float>(), 0.0f, 1.0f);
+	InOut.Stick = Value(Hand.Stick).Get<FVector2D>();
+	InOut.bFirstButton = Value(Hand.First).Get<bool>();
+	InOut.bSecondButton = Value(Hand.Second).Get<bool>();
+}
+
+void FSandboxXRActions::Feed(const APlayerController* Player, bool bLeft, const FSandboxControllerState& State) const
+{
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = Player ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer()) : nullptr;
+	if (!Subsystem)
+	{
+		return;
+	}
+	const FHand& Hand = Hands[bLeft ? 0 : 1];
+	const TArray<UInputModifier*> NoModifiers;
+	const TArray<UInputTrigger*> NoTriggers;
+	Subsystem->InjectInputForAction(Hand.Grip, FInputActionValue(State.Squeeze), NoModifiers, NoTriggers);
+	Subsystem->InjectInputForAction(Hand.Trigger, FInputActionValue(State.Trigger), NoModifiers, NoTriggers);
+	Subsystem->InjectInputForAction(Hand.Stick, FInputActionValue(State.Stick), NoModifiers, NoTriggers);
+	Subsystem->InjectInputForAction(Hand.First, FInputActionValue(State.bFirstButton), NoModifiers, NoTriggers);
+	Subsystem->InjectInputForAction(Hand.Second, FInputActionValue(State.bSecondButton), NoModifiers, NoTriggers);
+}
+
+FString FSandboxXRActions::DescribeSeen() const
+{
+	FString Names;
+	for (const TPair<FName, int32>& Seen : FramesSeen)
+	{
+		Names += FString::Printf(TEXT("%s%s (%d reads)"), Names.IsEmpty() ? TEXT("") : TEXT(", "), *Seen.Key.ToString(), Seen.Value);
+	}
+	return Names.IsEmpty() ? FString(TEXT("none")) : Names;
+}
+
+bool FSandboxActionInputTracker::GetController(FName Effector, FSandboxControllerState& OutState) const
+{
+	if (!Poses->GetController(Effector, OutState))
+	{
+		return false;
+	}
+	FSandboxXRActions::Get().Read(Player.Get(), Effector == SandboxEffectors::HandLeft, OutState);
 	return true;
 }
 

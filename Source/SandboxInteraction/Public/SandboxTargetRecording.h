@@ -29,6 +29,33 @@ struct SANDBOXINTERACTION_API FSandboxTargetRecording
 	TArray<FVector> Heads;
 	/** R10, step 8 in part: the commands a person gave the body while it was recorded (the console's Sandbox.Command), each at its frame. */
 	TArray<TPair<int32, FString>> Commands;
+	/**
+	 * AQ-17: how many of the recording's fixed steps each frame was long (tools.headset.real_time_step: 2 where the headset missed a frame),
+	 * one a frame; a replay steps each frame by as many. Read from the file; written only if one is not 1 (a recording made before has none
+	 * and is all 1).
+	 */
+	TArray<int32> Steps;
+	/**
+	 * AQ-17: each frame's length in seconds as a session kept it (its frame rate is set only when it is saved); Save writes them as steps
+	 * when Steps is empty. Not written itself.
+	 */
+	TArray<float> FrameSeconds;
+
+	/**
+	 * AQ-17: the steps of the frames the body lived before the recording began, the last the frame just before its first; written only
+	 * if one is not 1. A replay steps the frames before the hands' as the session did.
+	 */
+	TArray<int32> StepsBefore;
+
+	/** The steps of a frame (a frame before the first counted back from it), 1 where the recording has none. */
+	int32 StepsOf(int32 Frame) const
+	{
+		if (Frame < 0)
+		{
+			return StepsBefore.IsValidIndex(StepsBefore.Num() + Frame) ? StepsBefore[StepsBefore.Num() + Frame] : 1;
+		}
+		return Steps.IsValidIndex(Frame) ? Steps[Frame] : 1;
+	}
 
 	int32 NumFrames() const { return Effectors.Num() > 0 ? Targets.Num() / Effectors.Num() : 0; }
 

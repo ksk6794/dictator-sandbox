@@ -369,6 +369,19 @@ struct FSandboxToolTuning
 	 * does not pay for a repeatability nobody replays. Read when the session's scene is made; read by the session, not the pawn.
 	 */
 	double HeadsetSolverInStep = 0.0;
+	/**
+	 * AQ-17 (decision 565): 1 keeps the world's time with the clock in a headset: each frame is k fixed steps long, k the frames of the
+	 * scenario's step the clock says have passed (1 or 2), so a missed frame is caught up and the solver's substep never changes; k is
+	 * written into the recording. The session refuses to go on if the headset does not show 90 frames a second. With the made-up headset
+	 * (play.ps1 -Demo -Walk) the frames it misses are made up too. 0, as before: every frame one step. Read when the session starts.
+	 */
+	double HeadsetRealTimeStep = 0.0;
+	/**
+	 * AQ-18 (decision 566): 1 reads the controllers as actions handed to the headset's runtime (OpenXR) when play begins (FSandboxXRActions:
+	 * grip, trigger, stick and two face buttons a hand), and the made-up headset puts its values into the same actions; 0, as before: the
+	 * engine's keys of every controller profile are asked. Read when the pawn begins to play.
+	 */
+	double HeadsetXrActions = 0.0;
 
 	/**
 	 * In a headset, the player's movement (FR-42, FSandboxLocomotion). The right stick moves the player in every

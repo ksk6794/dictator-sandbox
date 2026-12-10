@@ -613,6 +613,21 @@ bool FInteractionRecordingHeadTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("every command comes back at its frame"), Read.Commands.Num() == 2 && Read.Commands[0].Key == 1 &&
 		Read.Commands[0].Value == TEXT("get_up") && Read.Commands[1].Key == 3 && Read.Commands[1].Value == TEXT("stop"));
+	TestTrue(TEXT("a recording of frames of one step each has no steps"), Read.Steps.Num() == 0 && Read.StepsBefore.Num() == 0 && Read.StepsOf(2) == 1 && Read.StepsOf(-1) == 1);
+	// AQ-17: each frame's seconds a session kept are written as steps at the recording's rate, and the frames before it as kept.
+	Made.FrameSeconds = { 1.0f / 90.0f, 2.0f / 90.0f, 1.0f / 90.0f, 1.0f / 90.0f };
+	Made.StepsBefore = { 1, 2, 1 };
+	if (!TestTrue(TEXT("a recording with frames of two steps is written"), Made.Save(File, Error)) ||
+		!TestTrue(TEXT("and read again"), FSandboxTargetRecording::Load(File, Read, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestTrue(TEXT("every frame's steps come back"), Read.Steps == TArray<int32>({ 1, 2, 1, 1 }) && Read.StepsOf(1) == 2 && Read.StepsOf(4) == 1);
+	TestTrue(TEXT("and the frames' before, counted back from the first"), Read.StepsOf(-2) == 2 && Read.StepsOf(-1) == 1 && Read.StepsOf(-4) == 1);
+	Made.FrameSeconds.Pop();
+	TestFalse(TEXT("seconds for fewer frames than the targets are not written"), Made.Save(File, Error));
+	Made.FrameSeconds.Reset();
 	Made.Heads.Pop();
 	TestFalse(TEXT("a head for fewer frames than the targets is not written"), Made.Save(File, Error));
 	return true;

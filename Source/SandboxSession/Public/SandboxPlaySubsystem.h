@@ -255,6 +255,29 @@ private:
 	bool bResetPending = false;
 	/** A session that cannot start ends the process instead of leaving a window that does nothing. */
 	bool bExitOnFail = false;
+	/**
+	 * AQ-17 (tools.headset.real_time_step): each frame's fixed step chosen at the end of the frame before (ChooseFrameSteps), 1 or 2 of the
+	 * scenario's steps, by the clock in a headset and by a made-up clock of its own with the made-up one. What has been stepped and timed
+	 * so far, for the log (ReportRealTime).
+	 */
+	void ChooseFrameSteps();
+	void ReportRealTime() const;
+	bool bRealTimeStep = false;
+	bool bRealTimeMadeUp = false;
+	/** AQ-18 (tools.headset.xr_actions): the made-up headset's grip, stick and buttons put into the player's actions at the end of each frame. */
+	bool bFeedActions = false;
+	/** AQ-17: each frame's length since the body was put into the world, for the steps of the frames before a recording. */
+	TArray<float> LifeFrameSeconds;
+	int32 ComingSteps = 1;
+	int32 RealTimeFrames = 0;
+	int32 RealTimeLongFrames = 0;
+	double RealTimeStartS = 0.0;
+	double RealTimeLastS = 0.0;
+	double RealTimeWorldS = 0.0;
+	double RealTimeForgivenS = 0.0;
+	/** The headset's frames timed before the step follows the clock: the session goes on only at 90 a second. */
+	TArray<double> HeadsetIntervals;
+	bool bHeadsetRateKnown = false;
 	int32 Resets = 0;
 	/** Clock time at which the next frame is due, and the count and start of the frames being timed for the log. */
 	double NextFrameS = 0.0;

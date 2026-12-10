@@ -43,6 +43,8 @@ struct FSandboxControllerState
 	 */
 	bool bFirstButton = false;
 	bool bSecondButton = false;
+	/** AQ-18: the trigger, 0 to 1, read only with tools.headset.xr_actions (nothing is done with it yet; the log counts it). */
+	float Trigger = 0.0f;
 };
 
 /**

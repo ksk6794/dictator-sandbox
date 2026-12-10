@@ -217,6 +217,12 @@ private:
 	TSharedPtr<FSandboxRecordedTargetSource> RecordedSource;
 	int32 RecordingStartFrame = 0;
 	/**
+	 * AQ-17: how many fixed steps long the coming frame is (a recording's steps, 2 where a headset's frame was caught up; else 1), and the
+	 * steps beyond one each of the frames stepped so far, so that the run's time is counted in whole steps.
+	 */
+	int32 ComingSteps = 1;
+	int32 ExtraSteps = 0;
+	/**
 	 * R10, step 1: the viewer (the player's head) told to the body every frame: a scenario's "viewer" events (a recording's heads come
 	 * from RecordedSource); null and none without them. Where it was told last, for its velocity, and what the result file says of it.
 	 */

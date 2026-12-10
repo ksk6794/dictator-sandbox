@@ -11,6 +11,7 @@ class ASandboxEffectorRig;
 class FSandboxDesktopTargetSource;
 class FSandboxTrackedTargetSource;
 class FSandboxXRControllers;
+class FSandboxActionInputTracker;
 class ISandboxControllerTracker;
 struct FSandboxTargetRecording;
 class UCameraComponent;
@@ -293,6 +294,9 @@ private:
 	TSharedPtr<FSandboxDesktopTargetSource> HeadsetFoot;
 	/** The headset's controllers (null with a stand-in), and whatever answers where the controllers and the head are. */
 	TSharedPtr<FSandboxXRControllers> Controllers;
+	/** AQ-18 (tools.headset.xr_actions): the controllers read as actions, and with a made-up headset its poses with the actions it fed. */
+	bool bXRActions = false;
+	TSharedPtr<FSandboxActionInputTracker> ActionInput;
 	TSharedPtr<ISandboxControllerTracker> StandIn;
 	TSharedPtr<ISandboxControllerTracker> Tracker;
 	/** In a headset: the play space's movement, where the head was last seen (tracking space), and where SetView wants it. */

@@ -126,14 +126,26 @@ void ASandboxPawn::BeginPlay()
 	// where the session put the player.
 	if (StandIn.IsValid() || FSandboxXRControllers::IsHeadsetOn())
 	{
+		// AQ-18: the controllers' input as actions, if asked for; a runtime that no longer takes them leaves the keys (its log says so).
+		bXRActions = Tuning.Tools.HeadsetXrActions > 0.5;
 		if (StandIn.IsValid())
 		{
-			Tracker = StandIn;
+			if (bXRActions)
+			{
+				ActionInput = MakeShared<FSandboxActionInputTracker>(StandIn.ToSharedRef());
+				Tracker = ActionInput;
+			}
+			else
+			{
+				Tracker = StandIn;
+			}
 		}
 		else
 		{
 			Controllers = MakeShared<FSandboxXRControllers>();
 			Controllers->Start();
+			bXRActions = bXRActions && FSandboxXRActions::Get().AttachToHeadset();
+			Controllers->UseActions(bXRActions);
 			Tracker = Controllers;
 		}
 		TrackedSource = MakeShared<FSandboxTrackedTargetSource>();
@@ -272,6 +284,16 @@ void ASandboxPawn::Tick(float DeltaTime)
 			// The squeeze and the sticks are read from the input of whoever possesses the pawn now.
 			Controllers->SetPlayer(Cast<APlayerController>(GetController()));
 		}
+		if (bXRActions)
+		{
+			// AQ-18: the actions on that player's input, so that the runtime's (or the made-up headset's) values reach them.
+			APlayerController* Player = Cast<APlayerController>(GetController());
+			FSandboxXRActions::Get().AddToPlayer(Player);
+			if (ActionInput)
+			{
+				ActionInput->SetPlayer(Player);
+			}
+		}
 		// The head as the runtime has it for this frame (a stand-in's is put on the camera here, as a runtime's is by the
 		// engine). A head that is not seen keeps the pose it was last seen in; a pose of exactly nothing, which a runtime
 		// may give before it tracks, is none (the head is put where the session wants it by its first real pose).
@@ -384,6 +406,10 @@ void ASandboxPawn::LogTrackingSummary() const
 	if (Controllers)
 	{
 		UE_LOG(LogSandbox, Display, TEXT("Headset: controller keys that reached the player's input: %s"), *Controllers->DescribeKeysSeen());
+	}
+	if (bXRActions)
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Headset: the hands' actions that had a value (AQ-18): %s"), *FSandboxXRActions::Get().DescribeSeen());
 	}
 	const FSandboxLocomotionStats& Moved = Locomotion.GetStats();
 	UE_LOG(LogSandbox, Display, TEXT("Headset: the stick moved the player %.1f m in %d frames, at %.2f m/s at most; %d snap turns to the left and %d to the right; the body was held back in %d frames (%.0f%% of the motion at most), %.1f cm from its target at most; the view was darkened by %.0f%% at most"),

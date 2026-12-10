@@ -168,6 +168,8 @@ namespace
 	X(TEXT("tools.headset.kick"), Tools.HeadsetKick, 0.0, 1.0, From) \
 	X(TEXT("tools.headset.kick_rest_forward_cm"), Tools.HeadsetKickRestForwardCm, -50.0, 50.0, From) \
 	X(TEXT("tools.headset.solver_in_step"), Tools.HeadsetSolverInStep, 0.0, 1.0, From) \
+	X(TEXT("tools.headset.real_time_step"), Tools.HeadsetRealTimeStep, 0.0, 1.0, Switch) \
+	X(TEXT("tools.headset.xr_actions"), Tools.HeadsetXrActions, 0.0, 1.0, Switch) \
 	X(TEXT("tools.headset.move_speed_mps"), Tools.HeadsetMoveSpeedMps, 0.0, 10.0, From) \
 	X(TEXT("tools.headset.move_dead_zone"), Tools.HeadsetMoveDeadZone, 0.0, 0.9, From) \
 	X(TEXT("tools.headset.move_ease_s"), Tools.HeadsetMoveEaseS, 0.0, 5.0, From) \
