@@ -229,26 +229,26 @@ public:
 	 * the contact impulses' sizes in N*s and the number of contact reports. Contacts with the static world
 	 * (the floor under the feet) and between the character's own bodies are not hits and are not counted.
 	 */
-	double GetContactImpulseNs() const { return ContactImpulseNs; }
-	int32 GetContactReportCount() const { return ContactReports; }
+	double GetContactImpulseNs() const { return Telemetry.ContactImpulseNs; }
+	int32 GetContactReportCount() const { return Telemetry.ContactReports; }
 	/** Times the body doubled over (reactions.double_over_*), and the largest hit a contact brought into the belly, N*s. */
-	int32 GetDoubleOverCount() const { return DoubleOvers; }
-	double GetMaxBellyHitNs() const { return MaxBellyHitNs; }
+	int32 GetDoubleOverCount() const { return Telemetry.DoubleOvers; }
+	double GetMaxBellyHitNs() const { return Telemetry.MaxBellyHitNs; }
 	/** Times a hit on the head took the legs from under the body (reactions.knockdown_head_ns), and the largest hit a contact brought onto the head, N*s. */
-	int32 GetKnockdownCount() const { return Knockdowns; }
+	int32 GetKnockdownCount() const { return Telemetry.Knockdowns; }
 	/** L2 (reactions.knee_give), counts for whoever measures: how many times a knee gave to a blow from behind, and how many such blows felled the body. */
-	int32 GetKneeGiveCount() const { return KneeGives; }
-	int32 GetKneeFellCount() const { return KneeFells; }
+	int32 GetKneeGiveCount() const { return Telemetry.KneeGives; }
+	int32 GetKneeFellCount() const { return Telemetry.KneeFells; }
 	/** FR-46 (reactions.sweep_fell_from_ns): how many kicks from a side swept a loaded lower leg from under the body. */
-	int32 GetSweepFellCount() const { return SweepFells; }
+	int32 GetSweepFellCount() const { return Telemetry.SweepFells; }
 	/** The fastest a thing came at each lower leg in the run (read only; with reactions.hit_by_speed, which sees things come), m/s. */
-	double GetLegComesMaxMps(int32 Side) const { return Side == 0 || Side == 1 ? LegComesMaxMps[Side] : 0.0; }
+	double GetLegComesMaxMps(int32 Side) const { return Side == 0 || Side == 1 ? Telemetry.LegComesMaxMps[Side] : 0.0; }
 	/** The fastest a thing came at the head of an upright body in the run, m/s, and the knockdowns by that speed (reactions.knockdown_head_from_mps). */
-	double GetHeadComesMaxMps() const { return HeadComesMaxMps; }
-	int32 GetKnockdownBySpeedCount() const { return KnockdownsBySpeed; }
+	double GetHeadComesMaxMps() const { return Telemetry.HeadComesMaxMps; }
+	int32 GetKnockdownBySpeedCount() const { return Telemetry.KnockdownsBySpeed; }
 	/** L4, on the floor (reactions.lying_flinch): hits that a lying body felt as a flinch. */
 	int32 GetLyingFlinchCount() const { return LyingFlinches; }
-	double GetMaxHeadHitNs() const { return MaxHeadHitNs; }
+	double GetMaxHeadHitNs() const { return Telemetry.MaxHeadHitNs; }
 
 	/**
 	 * Asks the whole body for a tone (limp, relaxed, ready, braced) for so long; it goes there and back by the tone's own
@@ -258,8 +258,8 @@ public:
 
 	/** Whether the muscles give weight torques now; the largest one so far and the largest change of one in a frame, N*m, with its joint and time. */
 	bool IsCarryingWeight() const { return bWeightOn; }
-	double GetWeightMaxNm() const { return WeightMaxNm; }
-	double GetWeightStepMaxNm(FName& OutBone, double& OutTimeS) const { OutBone = WeightStepBone; OutTimeS = WeightStepAtS; return WeightStepMaxNm; }
+	double GetWeightMaxNm() const { return Telemetry.WeightMaxNm; }
+	double GetWeightStepMaxNm(FName& OutBone, double& OutTimeS) const { OutBone = Telemetry.WeightStepBone; OutTimeS = Telemetry.WeightStepAtS; return Telemetry.WeightStepMaxNm; }
 	/** The share of the weight that the world holds up, as the weight torques take it. */
 	double GetWeightHeld() const { return WeightHeld; }
 
@@ -406,7 +406,7 @@ public:
 	double GetPelvisTiltDeg() const { return LastTiltDeg; }
 	double GetPelvisDropCm() const { return LastDropCm; }
 	/** How many times a foot was planted anew, its assist anchor moved to where it landed. */
-	int32 GetReplantCount() const { return ReplantCount; }
+	int32 GetReplantCount() const { return Telemetry.ReplantCount; }
 
 	/** Every recovery step so far, the one under way last (LandS below 0 while its foot is in the air; in a session the latest: SetLogLimit). */
 	const TArray<FSandboxStepRecord>& GetStepLog() const { return StepLog; }
@@ -758,8 +758,6 @@ private:
 	double BreathFrontShare = 0.0;
 	/** Decision 204: the share of the breath that is poses.breath_sit (0 to 1). */
 	double BreathSitShare = 0.0;
-	int32 DoubleOvers = 0;
-	double MaxBellyHitNs = 0.0;
 	bool IsIntoBelly(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
 	/** A knockdown: what the contact that is going on has brought onto the head, N*s, when the head last felt it, whether it has felled the body already; counts for whoever measures. */
 	double HeadHitNs = 0.0;
@@ -771,8 +769,6 @@ private:
 	double KnockoutBackS = -1.0;
 	/** Whether the knockout's fall is the body's fall now: a knockdown from ahead, its fall not yet lying (ApplyPose, the neck's tone). */
 	bool IsKnockoutBackFall() const;
-	int32 Knockdowns = 0;
-	double MaxHeadHitNs = 0.0;
 	double FrameBoneImpulseNs = 0.0;
 	/** The felt force smoothed over reactions.pressure_s, N: what an impulse has to exceed to be a hit. */
 	FVector PressureN = FVector::ZeroVector;
@@ -1273,8 +1269,6 @@ private:
 	/** SetLogLimit's; 0 keeps every entry. */
 	int32 LogLimit = 0;
 	void TellEvent(const FSandboxBodyEvent& Event);
-	double ContactImpulseNs = 0.0;
-	int32 ContactReports = 0;
 	// What the world that does not move pushed on each body, the step's length, the balance, the holds, what is seen and the fall's
 	// sense: in Sense (AQ-9).
 	/** Where the support was when a foot last stood, for the time no foot does. */
@@ -1315,7 +1309,6 @@ private:
 	/** The pelvis's assist, if the body has one. */
 	const FAssist* FindPelvisAssist() const { return Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }); }
 	FAssist* FindPelvisAssist() { return Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }); }
-	int32 ReplantCount = 0;
 	/** Where the body's centre of mass stood at Start, in the support's frame: what the strategies bring the capture point back to. */
 	FVector ComSupportLocation = FVector::ZeroVector;
 	/** Height of the centre of mass above the feet's anchors at Start, cm: the radius of a lean about the ankles. */
@@ -1513,6 +1506,8 @@ private:
 	FSandboxPerceptionView PerceptionView;
 	/** R10: what the behaviours keep for result files, and the step that measures the viewer every tick (read only). */
 	FSandboxBehaviourView BehaviourView;
+	/** AQ-13: what the body counts and the largest figures it has met, for whoever measures. */
+	FSandboxBodyTelemetry Telemetry;
 	FSandboxChance Chance;
 	/**
 	 * R10, step 3: the arbiter of limbs. Every tick, before the held arm is answered, each user's ask is made from its own state (the
@@ -1830,11 +1825,6 @@ private:
 	double FootPushN[2] = { 0.0, 0.0 };
 	FVector2D FootPushAt[2] = { FVector2D::ZeroVector, FVector2D::ZeroVector };
 	bool bWeightOn = false;
-	/** The largest weight torque a joint has had, and the largest change of one from one frame to the next. */
-	double WeightMaxNm = 0.0;
-	double WeightStepMaxNm = 0.0;
-	FName WeightStepBone;
-	double WeightStepAtS = 0.0;
 
 	/** How much of the swinging leg's own strength is left in a leg that has landed (balance.land_ease_s): 1 at the landing to 0. */
 	double LandShare(FName ChildBone) const;
@@ -2040,21 +2030,16 @@ private:
 	/** Decision 441 (reactions.knee_give_bend_deg): the knee's fold as shown, its rise held to the fold's pace, and when it was last shown. */
 	double KneeFoldShown[2] = { 0.0, 0.0 };
 	double KneeFoldAtS = -1.0;
-	int32 KneeGives = 0;
-	int32 KneeFells = 0;
-	int32 SweepFells = 0;
 	/** R4 (assist.internal_hips): each standing leg's share of the upright torque given by the legs, following the floor's push on its foot. */
 	double HipShare[2] = { 0.0, 0.0 };
 	/** FR-46 by speed (reactions.sweep_fell_from_mps): the fastest a thing came at each lower leg within one blow, m/s, and when. */
 	double LegComesMps[2] = { 0.0, 0.0 };
 	double LegComesS[2] = { -1.0e9, -1.0e9 };
 	double LegComesStartS[2] = { -1.0e9, -1.0e9 };
-	double LegComesMaxMps[2] = { 0.0, 0.0 };
 	/** A knockdown by speed (reactions.knockdown_head_from_mps): the fastest a thing came at the head within one blow, m/s, and when; the run's largest while upright. */
 	double HeadComesMps = 0.0;
 	double HeadComesS = -1.0e9;
 	double HeadComesStartS = -1.0e9;
-	double HeadComesMaxMps = 0.0;
 	/** A sharp blow on the trunk (reactions.sharp_from_mps): the fastest a thing came at the trunk within one blow, m/s, and when. */
 	double TrunkComesMps = 0.0;
 	double TrunkComesS = -1.0e9;
@@ -2101,7 +2086,6 @@ private:
 	double HeadHandComesMps = 0.0;
 	double HeadHandComesS = -1.0e9;
 	double HeadHandComesStartS = -1.0e9;
-	int32 KnockdownsBySpeed = 0;
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */

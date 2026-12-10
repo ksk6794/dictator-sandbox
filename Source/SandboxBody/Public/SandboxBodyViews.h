@@ -823,3 +823,35 @@ struct FSandboxBodyControlView
 	/** The led get-up's carry, the bodies it pulls now (empty while it pulls nothing). */
 	TArray<FSandboxCarryView> Carry;
 };
+
+/**
+ * AQ-13: what the body counts and the largest figures it has met, for its readers (a run's metrics, through the controller's getters):
+ * written as the body meets them, read by nothing that decides.
+ */
+struct FSandboxBodyTelemetry
+{
+	/** What the body has taken from contacts with other simulated bodies: the sum of the impulses' sizes, N*s, and the reports. */
+	double ContactImpulseNs = 0.0;
+	int32 ContactReports = 0;
+	/** Times the body doubled over, and the largest hit a contact brought into the belly, N*s. */
+	int32 DoubleOvers = 0;
+	double MaxBellyHitNs = 0.0;
+	/** Times a hit on the head took the legs from under the body, those by the speed it came at, and the largest hit on the head, N*s. */
+	int32 Knockdowns = 0;
+	int32 KnockdownsBySpeed = 0;
+	double MaxHeadHitNs = 0.0;
+	/** L2: knees that gave to a blow from behind, such blows that felled the body; FR-46: kicks that swept a loaded lower leg. */
+	int32 KneeGives = 0;
+	int32 KneeFells = 0;
+	int32 SweepFells = 0;
+	/** The fastest a thing came at each lower leg, and at the head of an upright body, m/s. */
+	double LegComesMaxMps[2] = { 0.0, 0.0 };
+	double HeadComesMaxMps = 0.0;
+	/** The largest weight torque a joint has had, and the largest change of one from one frame to the next, with its joint and time. */
+	double WeightMaxNm = 0.0;
+	double WeightStepMaxNm = 0.0;
+	FName WeightStepBone;
+	double WeightStepAtS = 0.0;
+	/** Feet planted again under a standing body. */
+	int32 ReplantCount = 0;
+};

@@ -5056,7 +5056,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 					}
 					LegComesMps[Side] = FMath::Max(LegComesMps[Side], bLightFree ? 0.0 : bLightThing ? FMath::Max(Mps, Contact->LegMps[Side]) : Mps);
 					LegComesS[Side] = ElapsedS;
-					LegComesMaxMps[Side] = FMath::Max(LegComesMaxMps[Side], Mps);
+					Telemetry.LegComesMaxMps[Side] = FMath::Max(Telemetry.LegComesMaxMps[Side], Mps);
 				}
 			}
 			// Decision 507 (reactions.sharp_leg_thing_ns): how fast a thing with weight came at a leg (read only while the switch is on).
@@ -5162,7 +5162,7 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 				}
 				if (States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger)
 				{
-					HeadComesMaxMps = FMath::Max(HeadComesMaxMps, Mps);
+					Telemetry.HeadComesMaxMps = FMath::Max(Telemetry.HeadComesMaxMps, Mps);
 				}
 			}
 			// A sharp blow on the trunk (reactions.sharp_from_mps): how fast the thing came at the trunk, as at the head above (read only
@@ -5188,8 +5188,8 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			}
 		}
 	}
-	ContactImpulseNs += ImpulseNs.Size();
-	++ContactReports;
+	Telemetry.ContactImpulseNs += ImpulseNs.Size();
+	++Telemetry.ContactReports;
 	FeelImpulse(Hit.MyBoneName, ImpulseNs, Hit.ImpactPoint);
 }
 
@@ -5787,7 +5787,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			BellyFeltS = ElapsedS;
 			BellyHitNs += HitNs.Size();
-			MaxBellyHitNs = FMath::Max(MaxBellyHitNs, BellyHitNs);
+			Telemetry.MaxBellyHitNs = FMath::Max(Telemetry.MaxBellyHitNs, BellyHitNs);
 			const bool bUpright = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
 			// R5/R10, C38's strong half (behaviour.belly_curl; FR-54): a blow of belly_curl_from_ns or more into the belly or the groin of an
 			// upright body: once it lies, it curls up covering the struck place (R10's cover of the trunk or the groin).
@@ -5808,7 +5808,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				// After the reflex's delay (N4), counted from the hit that started the clocks.
 				DoubledFromS = Reactions.ReflexDelayS > 0.0 ? (InMechanics() ? MechanicsUntilS : ElapsedS + Reactions.ReflexDelayS) : ElapsedS;
 				DoubledUntilS = DoubledFromS + Reactions.DoubleOverS;
-				++DoubleOvers;
+				++Telemetry.DoubleOvers;
 				// R5, C38 (behaviour.belly_hold; FR-54): both hands to the struck place while doubled over, held on the struck body.
 				const FSandboxSensedBody* Struck = SenseBody(FrameBone);
 				// L3 (behaviour.palm_hold): a blow that doubles the body over takes the hand from a face it holds, and both hands go
@@ -5959,7 +5959,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			if ((bSweptBySum || bSweptBySpeed) && bUpright && FMath::Abs(Along) <= 0.5 && (FrameBone == CalfBoneName[Side] || IsFootBone(FrameBone)) &&
 				Sense.Balance.bValid && WeightN > 0.0 && Sense.Balance.FootForceN[Side] >= Tuning.Reactions.SweepLoadShare * WeightN)
 			{
-				++SweepFells;
+				++Telemetry.SweepFells;
 				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s at %.1f m/s from the side on %s"),
 					Side == 0 ? TEXT("left") : TEXT("right"), Level.Size(), LegComesMps[Side], *FrameBone.ToString()));
 			}
@@ -5983,7 +5983,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				{
 					if (LeftNow <= 0.0)
 					{
-						++KneeGives;
+						++Telemetry.KneeGives;
 						UE_LOG(LogSandbox, Display, TEXT("Body controller: the %s knee gives at %.3f s (a blow of %.1f N*s from behind on %s)"),
 							Side == 0 ? TEXT("left") : TEXT("right"), ElapsedS, KneeHitNs[Side], *FrameBone.ToString());
 					}
@@ -5995,7 +5995,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				// 20 cm, the other leg stepped two to five times and the body stood.
 				if (Tuning.Reactions.KneeFellFromNs > 0.0 && KneeHitNs[Side] >= Tuning.Reactions.KneeFellFromNs && IsUpright())
 				{
-					++KneeFells;
+					++Telemetry.KneeFells;
 					EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg knocked from under it by a blow of %.1f N*s from behind at the knee"),
 						Side == 0 ? TEXT("left") : TEXT("right"), KneeHitNs[Side]));
 				}
@@ -6065,7 +6065,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			HeadFeltS = ElapsedS;
 			HeadHitNs += HitNs.Size();
-			MaxHeadHitNs = FMath::Max(MaxHeadHitNs, HeadHitNs);
+			Telemetry.MaxHeadHitNs = FMath::Max(Telemetry.MaxHeadHitNs, HeadHitNs);
 			// R10, step 6 in part (behaviour.protect; decision 45): a hit on the head of protect_from_head_ns or more in one contact, while
 			// the body lies or gets up (or goes down from an attempt it gave up so), gives the attempt up and covers the head.
 			const bool bDownOrRising = States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp ||
@@ -6088,8 +6088,8 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			if ((bFelledBySum || bFelledBySpeed) && !bHeadFelled && bUpright)
 			{
 				bHeadFelled = true;
-				++Knockdowns;
-				KnockdownsBySpeed += bFelledBySum ? 0 : 1;
+				++Telemetry.Knockdowns;
+				Telemetry.KnockdownsBySpeed += bFelledBySum ? 0 : 1;
 				KnockdownFallS = ElapsedS;
 				// Decision 540 (fall.knockout_back): a blow that pushes the head back against the way the trunk faces, the face's or the
 				// chin's from ahead.
@@ -7349,13 +7349,13 @@ void USandboxBodyController::UpdateWeight(double DeltaTime)
 			TorqueNm = TorqueNm.GetClampedToMaxSize(CapNm);
 		}
 		const double StepNm = (TorqueNm - Muscle.WeightNm).Size();
-		if (StepNm > WeightStepMaxNm && !Muscle.WeightNm.IsZero())
+		if (StepNm > Telemetry.WeightStepMaxNm && !Muscle.WeightNm.IsZero())
 		{
-			WeightStepMaxNm = StepNm;
-			WeightStepBone = Muscle.ChildBone;
-			WeightStepAtS = ElapsedS;
+			Telemetry.WeightStepMaxNm = StepNm;
+			Telemetry.WeightStepBone = Muscle.ChildBone;
+			Telemetry.WeightStepAtS = ElapsedS;
 		}
-		WeightMaxNm = FMath::Max(WeightMaxNm, TorqueNm.Size());
+		Telemetry.WeightMaxNm = FMath::Max(Telemetry.WeightMaxNm, TorqueNm.Size());
 		const bool bHad = !Muscle.WeightNm.IsZero();
 		Muscle.WeightNm = TorqueNm;
 		if (bHad || !TorqueNm.IsZero())
@@ -9746,7 +9746,7 @@ void USandboxBodyController::FollowSupport(double DeltaTime)
 					Assist.Target = FlatFootTransform(Assist);
 					SetAssistTarget(Assist);
 					bSupportMoved = true;
-					++ReplantCount;
+					++Telemetry.ReplantCount;
 				}
 			}
 			Assist.AirS = 0.0;
