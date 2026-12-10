@@ -349,8 +349,8 @@ void FSandboxCarryAim::Update(double DeltaTime)
 				Body.Carry.SetTarget(Index, Goal, DeltaTime);
 			}
 		}
-		// C27 of the reference itself, as the body's own is measured (MeasureGetUpShape): read only.
-		if (Body.GetUpView.RiseClipTrunkDeg < 0.0)
+		// C27 of the reference itself, as the body's own is measured (MeasureGetUpShape): read only, for a subscriber (AQ-13).
+		if (Body.Telemetry.IsRead() && Body.GetUpView.RiseClipTrunkDeg < 0.0)
 		{
 			FTransform Pelvis;
 			FTransform Chest;

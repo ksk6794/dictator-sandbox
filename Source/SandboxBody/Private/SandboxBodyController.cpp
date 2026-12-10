@@ -3239,7 +3239,11 @@ void USandboxBodyController::MeasureGetUpShape(const FTransform& PelvisNow, doub
 {
 	// The plank, measured (read only): the feet carry the body while its centre of mass is outside them (the world holds it up); and
 	// the body's shape as the pelvis comes up through 70 cm. The body rose like a plank over feet left behind it (the owner's look of
-	// 26 November).
+	// 26 November). For a subscriber only (AQ-13).
+	if (!Telemetry.IsRead())
+	{
+		return;
+	}
 	if (Ease >= 1.0 && IsPlank(Sense.Balance, WeightN))
 	{
 		GetUpView.PlankS += DeltaTime;
