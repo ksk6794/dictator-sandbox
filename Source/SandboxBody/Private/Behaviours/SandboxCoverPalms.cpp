@@ -130,9 +130,9 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 		// by 170 to 179 degrees in a frame.
 		bKeep = false;
 	}
-	if (bKeep && bHeadPalms && bPalm[0] && bPalm[1])
+	if (Body.Telemetry.IsRead() && bKeep && bHeadPalms && bPalm[0] && bPalm[1])
 	{
-		// Measuring only: the elbows' distance while both palms hold the back of the head (decision 139: as close as they go).
+		// Measuring only, for a subscriber (AQ-13): the elbows' distance while both palms hold the back of the head (decision 139: as close as they go).
 		const FSandboxSensedBody* LeftFore = Body.SenseBody(Forearms[0]);
 		const FSandboxSensedBody* RightFore = Body.SenseBody(Forearms[1]);
 		if (LeftFore && RightFore && LeftFore->IsValidBodyInstance() && RightFore->IsValidBodyInstance())

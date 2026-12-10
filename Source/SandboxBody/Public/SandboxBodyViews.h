@@ -858,4 +858,14 @@ struct FSandboxBodyTelemetry
 	double WeightStepAtS = 0.0;
 	/** Feet planted again under a standing body. */
 	int32 ReplantCount = 0;
+	/**
+	 * Who subscribed to the telemetry (a run's runner; identities only, never followed). With nobody (a session), the views' records
+	 * that only measure are not kept (the covers' with their gaps, the lowerings' with their speeds, the hands offered, the drags),
+	 * nor the series of fear and of the viewer, and the viewer is not measured beyond what the body decides on (Sense.ViewerCm).
+	 * Kept whoever reads: the counters above, the events, the steps and the states (rings in a session, LogLimit), the commands'
+	 * register (the session answers the player from it), the get-up's view (its attempts' starts are read by its own decisions) and
+	 * the perception's (the face reads it).
+	 */
+	TArray<const void*, TInlineAllocator<2>> Readers;
+	bool IsRead() const { return Readers.Num() > 0; }
 };

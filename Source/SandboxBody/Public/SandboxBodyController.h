@@ -181,6 +181,14 @@ public:
 	 * cut to its latest MaxEntries before its next entry. What the body decides on reads only the latest steps.
 	 */
 	void SetLogLimit(int32 MaxEntries) { Telemetry.LogLimit = FMath::Max(MaxEntries, 0); }
+	/**
+	 * AQ-13: a reader of what the body measures of itself subscribes before the body's first tick (a run's runner does); with nobody
+	 * subscribed, as in a session, the views' records that only measure are not kept (FSandboxBodyTelemetry::Readers says which).
+	 * Nothing the body decides on depends on it.
+	 */
+	void SubscribeTelemetry(const void* Reader) { Telemetry.Readers.AddUnique(Reader); }
+	void UnsubscribeTelemetry(const void* Reader) { Telemetry.Readers.Remove(Reader); }
+	bool IsTelemetryRead() const { return Telemetry.IsRead(); }
 	const FSandboxChance& GetChance() const { return Chance; }
 	/**
 	 * R10, step 8 in part (behaviour.commands): a command from whoever knows the player (a session, a run). get_up: up at once, the player

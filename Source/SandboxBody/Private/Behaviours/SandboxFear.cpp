@@ -36,7 +36,8 @@ void FSandboxFear::Update()
 	}
 	Now = Left(AtLast, Body.ElapsedS - LastS, Limits.FearFadeS, Limits.Fear > 0.5);
 	Body.BehaviourView.Fear = Now;
-	if (Body.BehaviourView.Fear > 0.0 && Body.ElapsedS >= SeriesNextS - KINDA_SMALL_NUMBER)
+	// Its series for a subscriber only (AQ-13).
+	if (Body.Telemetry.IsRead() && Body.BehaviourView.Fear > 0.0 && Body.ElapsedS >= SeriesNextS - KINDA_SMALL_NUMBER)
 	{
 		KeepLatest(Body.BehaviourView.FearSeries, Body.Telemetry.LogLimit);
 		Body.BehaviourView.FearSeries.Add(FVector2D(Body.ElapsedS, Body.BehaviourView.Fear));

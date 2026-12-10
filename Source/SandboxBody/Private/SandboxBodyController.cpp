@@ -7638,9 +7638,14 @@ double USandboxBodyController::NearestViewerCm() const
 void USandboxBodyController::MeasureViewer()
 {
 	SANDBOX_SCOPE(MeasureViewer);
-	// Read only: what it was told and where its bodies are.
+	// Read only: what it was told and where its bodies are. What staying down and the get-up decide on is worked out always; the
+	// rest is measured for a subscriber only (AQ-13).
 	const double ViewerCm = NearestViewerCm();
 	Sense.ViewerCm = ViewerCm;
+	if (!Telemetry.IsRead())
+	{
+		return;
+	}
 	BehaviourView.ViewerLastCm = ViewerCm;
 	if (ViewerCm < 0.0)
 	{
@@ -9033,7 +9038,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			Perceiver->TickGradedGuard(DeltaTime);
 		}
 	}
-	// R10, step 1: the player as a viewer, measured (read only; nothing reads it with every behaviour's switch at 0).
+	// R10, step 1: the player as a viewer, sensed for staying down and the get-up's gate, and measured for a subscriber (read only).
 	MeasureViewer();
 	const bool bGazeSteered = bPerceptionAllowed && Tuning.Perception.Enabled > 0.5 && Tuning.Perception.Gaze > 0.5;
 	// The perceiving gaze has the head whether or not it asked for a goal this tick (no other look over it, and no rest).

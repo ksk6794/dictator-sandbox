@@ -618,6 +618,8 @@ bool UScenarioRunnerSubsystem::SpawnBody(UWorld& World, FString& OutError)
 	}
 	if (USandboxBodyController* Controller = Ragdoll->GetController())
 	{
+		// AQ-13: the run reads what the body measures of itself, from its first tick.
+		Controller->SubscribeTelemetry(this);
 		Controller->GetTuning().ListValues(LastTuningValues);
 		HeadBone = Controller->GetTuning().Rig.Head;
 		// A scenario's body stays down unless the scenario is about getting up.

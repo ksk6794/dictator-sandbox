@@ -66,8 +66,8 @@ void FSandboxStayDown::Tick(double DeltaTime)
 		NearSinceS = -1.0;
 	}
 
-	// How fast the pelvis and the head come down while lowered and for a second after (read only).
-	if (Body.BehaviourView.Lowerings.Num() > 0 && ((Body.States.Now == ESandboxBodyState::GetUp && Body.GetUpRunner->State().bLowering) || Body.ElapsedS <= Body.LoweringWatchUntilS))
+	// How fast the pelvis and the head come down while lowered and for a second after (read only; for a subscriber, AQ-13).
+	if (Body.Telemetry.IsRead() && Body.BehaviourView.Lowerings.Num() > 0 && ((Body.States.Now == ESandboxBodyState::GetUp && Body.GetUpRunner->State().bLowering) || Body.ElapsedS <= Body.LoweringWatchUntilS))
 	{
 		FSandboxBehaviourView::FLowering& Lowering = Body.BehaviourView.Lowerings.Last();
 		const FSandboxSensedBody* PelvisBody = Body.SenseBody(Body.Tuning.Rig.Pelvis);

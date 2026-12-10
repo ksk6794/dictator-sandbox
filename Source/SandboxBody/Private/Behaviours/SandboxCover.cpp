@@ -117,8 +117,8 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 void FSandboxCover::Measure()
 {
 	// C34 (read only): the gap from the nearer of each side's forearm and hand to the place covered after a hit, while the cover is held
-	// (the place's points below); a limb is taken as a ball 4 cm in radius.
-	if (Body.BehaviourView.Covers.Num() == 0 || Body.ElapsedS > UntilS)
+	// (the place's points below); a limb is taken as a ball 4 cm in radius. For a subscriber only (AQ-13).
+	if (!Body.Telemetry.IsRead() || Body.BehaviourView.Covers.Num() == 0 || Body.ElapsedS > UntilS)
 	{
 		return;
 	}
