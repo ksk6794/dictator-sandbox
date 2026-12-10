@@ -1,3 +1,4 @@
+#include "SandboxCommandBus.h"
 #include "SandboxPawn.h"
 
 #include "Camera/CameraComponent.h"
@@ -525,7 +526,7 @@ void ASandboxPawn::UpdateHeadset(float DeltaTime)
 	}
 	// R10's commands in the headset (decision 42; the desktop's U and J): the right controller's first face button tells the body
 	// get_up, its second stop, once a press (as the button goes down), and the right controller answers with a short buzz, or with
-	// two if the body refused (it answers in the same frame, TellCommandAnswer). The command goes through the console, as the keys'
+	// two if the body refused (it answers in the same frame, TellCommandAnswer). The command goes on the core's bus, as the keys'
 	// do, so a recording keeps it at its frame.
 	if (Right.bFirstButton && !bFirstButtonDown)
 	{
@@ -879,32 +880,32 @@ void ASandboxPawn::ToggleCameraDetached()
 	LastAction = bCameraDetached ? TEXT("camera free: the hands stay where they are") : TEXT("hands back in front of the camera");
 }
 
-// The line of the last action is written before the console command goes: the body's answer, told back in the same call
+// The line of the last action is written before the command goes on the bus (AQ-15): the body's answer, told back in the same call
 // (TellCommandAnswer), takes its place.
 void ASandboxPawn::CommandGetUp()
 {
-	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	if (Cast<APlayerController>(GetController()) && GetWorld())
 	{
 		LastAction = TEXT("told the body: get up (answered with behaviour.commands on)");
-		PlayerController->ConsoleCommand(TEXT("Sandbox.Command get_up"));
+		FSandboxCommandBus::Send(*GetWorld(), ESandboxCommand::GetUp);
 	}
 }
 
 void ASandboxPawn::CommandStop()
 {
-	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	if (Cast<APlayerController>(GetController()) && GetWorld())
 	{
 		LastAction = TEXT("told the body: stop (answered with behaviour.commands on)");
-		PlayerController->ConsoleCommand(TEXT("Sandbox.Command stop"));
+		FSandboxCommandBus::Send(*GetWorld(), ESandboxCommand::Stop);
 	}
 }
 
 void ASandboxPawn::CommandGiveHand()
 {
-	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	if (Cast<APlayerController>(GetController()) && GetWorld())
 	{
 		LastAction = TEXT("told the body: give me a hand (answered with behaviour.give_hand on; hold an open hand near its shoulder)");
-		PlayerController->ConsoleCommand(TEXT("Sandbox.Command give_hand"));
+		FSandboxCommandBus::Send(*GetWorld(), ESandboxCommand::GiveHand);
 	}
 }
 

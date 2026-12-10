@@ -4,6 +4,7 @@
 // face), apart from the controller's class, so that a header that only reads these need not include the class.
 #include "CoreMinimal.h"
 #include "SandboxBodyTuning.h"
+#include "SandboxCommandBus.h"
 
 class USandboxBodyController;
 
@@ -365,14 +366,6 @@ struct FSandboxBehaviourView
 	TArray<FStruggle> Struggles;
 };
 
-/** R10, step 8: what a session or a run may ask of the body (FR-51, FR-52). The M4b actions (jump, sit) are not built. */
-enum class ESandboxCommand : uint8
-{
-	GetUp,
-	Stop,
-	/** Step 8's rest (behaviour.give_hand): the lying body offers a hand to the player's open hand, and gets up on it once it is taken. */
-	GiveHand
-};
 /** A thing the body took for a threat, at the moment it did. */
 struct FSandboxThreatEvent
 {

@@ -122,15 +122,16 @@ public:
 	 */
 	void ToggleOverlays();
 	/**
-	 * R10, step 8 in part (decision 42): tells the body a command through the console command "Sandbox.Command get_up" or "stop", as
-	 * a person could; the pawn knows nothing of the body, and the session keeps the command in a recording that runs.
+	 * R10, step 8 in part (decision 42): tells the body a command on the core's command bus (FSandboxCommandBus, AQ-15), as the
+	 * console's "Sandbox.Command get_up" or "stop" does; the pawn knows nothing of the body, and the session keeps the command in a
+	 * recording that runs.
 	 */
 	void CommandGetUp();
 	void CommandStop();
-	/** R10, step 8's rest: "Sandbox.Command give_hand" (answered with behaviour.give_hand on). */
+	/** R10, step 8's rest: give_hand on the bus (answered with behaviour.give_hand on). */
 	void CommandGiveHand();
 	/**
-	 * What the body answered the command just told, passed on by USandboxPlaySubsystem from the console's Sandbox.Command (the pawn knows
+	 * What the body answered the command just told, passed on by USandboxPlaySubsystem from the command bus (the pawn knows
 	 * nothing of the body; the body answers in the same frame): the line of the last action says it, and in a headset a refusal buzzes
 	 * twice on the controller whose face button gave the command, an acceptance once (tools.headset.refused_buzz_gap_s; the owner's
 	 * session of 29 November 2026 felt a standing body's refusal of X as an acceptance: "nothing happened").

@@ -320,52 +320,6 @@ void USandboxPlaySubsystem::ResetCharacter()
 	}
 }
 
-namespace
-{
-	// R10, step 8 in part (decision 42: the console in any session; a scenario's console event in a run): tells every body of the world the
-	// command, and a session that records keeps it with its frame.
-	FAutoConsoleCommandWithWorldAndArgs SandboxCommandCommand(
-		TEXT("Sandbox.Command"),
-		TEXT("Tells the body a command (R10): Sandbox.Command get_up | stop | give_hand. Answered only with behaviour.commands on (give_hand with behaviour.give_hand too)."),
-		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			if (!World)
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Sandbox.Command: there is no world to tell"));
-				return;
-			}
-			// The name as the body and a recording know it, whatever case it was typed in (a recording refuses another).
-			const FString Name = Args.Num() == 1 ? Args[0].ToLower() : FString();
-			if (Name != TEXT("get_up") && Name != TEXT("stop") && Name != TEXT("give_hand"))
-			{
-				UE_LOG(LogSandbox, Error, TEXT("Sandbox.Command: give one of get_up, stop, give_hand"));
-				return;
-			}
-			const ESandboxCommand Command = Name == TEXT("get_up") ? ESandboxCommand::GetUp : Name == TEXT("give_hand") ? ESandboxCommand::GiveHand : ESandboxCommand::Stop;
-			int32 Told = 0;
-			// The first body's answer (a session has one), given in the call: the player is told it (a refusal buzzes twice in a headset).
-			FString Answer;
-			for (TActorIterator<ASandboxRagdollActor> It(World); It; ++It)
-			{
-				if (USandboxBodyController* Controller = It->GetController())
-				{
-					Controller->TellCommand(Command);
-					const TArray<FSandboxBehaviourView::FCommand>& Given = Controller->GetBehaviourView().Commands;
-					if (Told == 0 && Given.Num() > 0)
-					{
-						Answer = Given.Last().Answer;
-					}
-					++Told;
-				}
-			}
-			if (USandboxPlaySubsystem* Play = World->GetSubsystem<USandboxPlaySubsystem>())
-			{
-				Play->NoteCommand(Name, Answer);
-			}
-			UE_LOG(LogSandbox, Display, TEXT("Sandbox.Command: %s told to %d body(ies)"), *Name, Told);
-		}));
-}
-
 void USandboxPlaySubsystem::NoteCommand(const FString& Name, const FString& Answer)
 {
 	if (Pawn.IsValid())
@@ -1608,7 +1562,7 @@ void USandboxPlaySubsystem::TickSmoke()
 		const double OffCm = FVector::Dist(Pelvis().GetLocation(), SmokeSpawnPelvis);
 		Check(TEXT("reset_puts_the_character_back"), Resets == 1 && Controller && Controller->GetState() == ESandboxBodyState::Standing && Controller->GetStateLog().Num() == 1 && OffCm < 3.0,
 			FString::Printf(TEXT("resets %d, states %s, pelvis %.2f cm from where it started"), Resets, *StateNames(Controller), OffCm));
-		// R10, step 8 in part: the U key's way to the body, through the console (refused here: the body stands, and a standing body does not get up).
+		// R10, step 8 in part: the U key's way to the body, on the command bus (refused here: the body stands, and a standing body does not get up).
 		Player->CommandGetUp();
 		break;
 	}
