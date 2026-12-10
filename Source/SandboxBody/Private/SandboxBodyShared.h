@@ -69,4 +69,7 @@ namespace SandboxBodyShared
 			Log.RemoveAt(0, Log.Num() - Limit, EAllowShrinking::No);
 		}
 	}
+
+	/** A tolerance that takes in every corner of a sole, however the foot is tilted (FSandboxBodyProbe::SupportPolygon). */
+	constexpr double WholeSoleToleranceCm = 30.0;
 }

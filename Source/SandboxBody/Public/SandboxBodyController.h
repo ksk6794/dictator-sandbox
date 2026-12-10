@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxStepper;
 class FSandboxFallAim;
 class FSandboxFallBlend;
 class FSandboxPullWalk;
@@ -668,9 +669,12 @@ private:
 	FSandboxFallBlend* FallBlend = nullptr;
 	/** fall.aim: made always. */
 	FSandboxFallAim* FallAimer = nullptr;
+	/** The steps (balance.step_*): made always. */
+	FSandboxStepper* Stepper = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxStepper;
 	friend class FSandboxFallAim;
 	friend class FSandboxFallBlend;
 	friend class FSandboxPullWalk;
@@ -1927,7 +1931,7 @@ private:
 	/** Decision 244's trial (balance.clip_lead_feet_held): a clip leads and the assist holds only the feet it has set down. */
 	bool IsClipLedFeetHeld() const { return Tuning.Balance.ClipLeadFeetHeld > 0.5 && IsClipLed(); }
 	/** Whether a step is under way or waiting for its weight shift. */
-	bool IsStepUnderWay() const { return Swing.bActive || Pending.bActive; }
+	bool IsStepUnderWay() const;
 	FSwing Swing;
 	/**
 	 * The sole of the foot a step has just set down, flat where it landed (the planned sole moved by the landing's
@@ -1948,7 +1952,7 @@ private:
 	 * has stood still for balance.regroup_wait_s, a foot steps back to its place beside the other, as a person does:
 	 * the one whose move leaves the stance nearer under the body. The weight goes onto the other foot first
 	 * (UpdateShift, RegroupLead), the body rises on that leg as the foot to lift unloads (UpdateLowering), and the
-	 * foot lifts when the step will hold (UpdateStep). RegroupLeft is how many such steps the last loss of balance
+	 * foot lifts when the step will hold (FSandboxStepper::Update). RegroupLeft is how many such steps the last loss of balance
 	 * still allows.
 	 */
 	void UpdateRegroup(double DeltaTime);
@@ -1959,7 +1963,7 @@ private:
 	/**
 	 * L2 (balance.chosen_step; decision 96): a step that is chosen, not needed. One contact's sum on the upper trunk or on
 	 * the face (ChosenHitNs, since ChosenFeltS; asked for once a contact, bChosenAsked) asks for one step the way of the
-	 * push; UpdateState makes the body stagger for it and UpdateStep starts it as a recovery step that is at least
+	 * push; UpdateState makes the body stagger for it and FSandboxStepper::Update starts it as a recovery step that is at least
 	 * LeastCm long along Way. Dropped when a needed step is made instead, when the body is no longer upright, or when it
 	 * could not begin within a while of being asked for.
 	 */
@@ -1981,7 +1985,7 @@ private:
 	/**
 	 * R4, the legs (balance.led_*; C29): a body led by a pull. Since when the holds have pulled the upright body level with
 	 * balance.led_from_n or more (-1: they do not), whether it is led now (after balance.led_wait_s), and how many steps it asked
-	 * for (a request a staggering body cannot take is asked again in the next tick, and counted again). UpdateLed asks; UpdateState and UpdateStep make the steps as chosen ones.
+	 * for (a request a staggering body cannot take is asked again in the next tick, and counted again). UpdateLed asks; UpdateState and FSandboxStepper::Update make the steps as chosen ones.
 	 */
 	double LedSinceS = -1.0;
 	bool bLedByPull = false;
@@ -2025,8 +2029,6 @@ private:
 	/** When the last blow that asks for a chosen step landed: a second one within reactions.second_blow_within_s, on a body that staggers, fells it. */
 	double LastUpperBlowS = -1.0e9;
 	bool bChosenAsked = false;
-	/** Where a blow asks for a chosen step: 1 the trunk above balance.chosen_step_above of the line from the pelvis to the neck, 2 the head from the front, 0 elsewhere. */
-	int32 ChosenStepPlace(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
 	/**
 	 * L2 (balance.follow_step; decision 97): after a step for balance the other foot follows it. FollowDueS is when it
 	 * may be asked for (below 0: none is due), FollowSide the foot that follows. UpdateFollow asks for it as a regrouping
@@ -2047,7 +2049,6 @@ private:
 	 * stance was last seen to, or since a fall): with balance.follow_step a regrouping step brings the other foot to it.
 	 */
 	int32 LastBalanceStepSide = -1;
-	double LastBalanceStepS = -1.0e9;
 	/** Audit 10 (life.regroup_soon): when a step for balance of this stand last came down (not a regrouping step, not one asked from outside); -1: none since the body was last off its feet or led. */
 	double LastStaggerLandS = -1.0;
 	void UpdateFollow(double DeltaTime);
@@ -2179,64 +2180,7 @@ private:
 	FVector2D RegroupIntegralCm = FVector2D::ZeroVector;
 	/** The addition to a regrouping step's weight shift for this tick (advances RegroupIntegralCm). */
 	FVector2D RegroupLead(double DeltaTime);
-	/** Starts, carries on and ends recovery steps while the body staggers (M3 part 4). */
-	void UpdateStep(double DeltaTime);
-	/** Sets a planned step going: the log entry, the swing, the legs' placements, the swing leg's muscles. */
-	void StartSwing(const FSandboxStepRecord& Plan, const TArray<FVector2D>& TargetSole, double DurationS, bool bReaim);
-	/**
-	 * Where a step of this foot should go now: the capture point as it will be when the foot lands, TimeS from now
-	 * (it runs away from the other foot's sole), a margin beyond it, kept on this foot's own side of the other foot
-	 * and within reach. The bone's point, at the height a flat foot has on the floor. False if a foot has no sole.
-	 * For a foot in the air (a step aimed anew), LiftSole and LiftFrom give its sole and bone as they were when it
-	 * lifted, which the reach is counted from. KeepCross (-1, 0, 1) keeps a decision to cross made earlier; any
-	 * other value lets the plan decide. The foot is put where the capture point is left at least
-	 * balance.step_margin_goal_cm inside the new support, near the aimed point (FSandboxStepRecord::AimOffsetCm);
-	 * KeepAim keeps an offset chosen earlier. LeastMove (L2, a chosen step): the foot goes along that vector, by its
-	 * length or by what the capture point asks along it if that is more, instead of to the capture point's line.
-	 */
-	bool PlanStep(int32 Side, double TimeS, FSandboxStepRecord& OutPlan, TArray<FVector2D>& OutTargetSole,
-		const TArray<FVector2D>* LiftSole = nullptr, const FVector* LiftFrom = nullptr, int32 KeepCross = 2,
-		const FVector2D* KeepAim = nullptr, const FVector2D* LeastMove = nullptr) const;
-	/** Forward of a foot standing on the floor (its turn about the vertical since Start), seen from above: a crossing step passes it ahead or behind along this. */
-	FVector2D CrossForward(int32 StanceSide) const;
-	/** The support a step under way will give: the hull of the stance sole and of the swinging sole put at its target. Empty without a step. */
-	void PlannedSupport(TArray<FVector2D>& OutPolygon) const;
-	/**
-	 * The capture point (moved by a held push) as it will be when a step of the other foot lands, if it starts
-	 * now: it runs away from the nearest point of StanceSide's sole by e^(omega TimeS).
-	 */
-	FVector2D CaptureAtLanding(int32 StanceSide, double TimeS) const;
-	/** How far inside the support a step of Side to TargetSole would give that capture point lies, cm (negative: outside). */
-	double LandingMarginCm(int32 Side, const TArray<FVector2D>& TargetSole, double TimeS, FVector2D& OutLanding) const;
 
-	/**
-	 * A step asked for (RequestStep) waits while the weight goes over onto the other foot: the legs move the
-	 * pelvis toward the stance foot (ShiftCm), and the foot lifts once the step, started then, would catch the
-	 * capture point, or after balance.step_shift_max_s.
-	 */
-	struct FPendingStep
-	{
-		bool bActive = false;
-		FSandboxStepRecord Plan;
-		TArray<FVector2D> TargetSole;
-		double ElapsedS = 0.0;
-		/** For how long the step's foot has carried nothing while the other stands (life.follow_lifted_s). s. */
-		double LiftedS = 0.0;
-		/** This step begins because its foot had left the floor (life.follow_lifted_s): its swing takes life.follow_lifted_lift_cm. */
-		bool bLiftedFollow = false;
-	};
-	FPendingStep Pending;
-	/** L2: the least move of a chosen step that waits for its weight shift (PlanStep's LeastMove). cm. */
-	FVector2D PendingLeastMove = FVector2D::ZeroVector;
-	/** How far the pelvis's goal in the legs' upright frames is moved for a weight shift (world x, y, cm), and toward what. */
-	FVector2D ShiftCm = FVector2D::ZeroVector;
-	FVector2D ShiftGoalCm = FVector2D::ZeroVector;
-	/** The swing of a step that began with a weight shift: the shift is held until the foot is down. */
-	bool bShiftHeld = false;
-	/** The shift as it was when the foot lifted. */
-	FVector2D ShiftAtLiftCm = FVector2D::ZeroVector;
-	/** Moves the shift toward its goal, with balance.step_shift_s's lag. */
-	void UpdateShift(double DeltaTime);
 	FSandboxAssistLoad AssistLoad;
 	FSandboxAuthority Authority;
 	/** R3, step 1: works out Sense.FallSense (read only). */

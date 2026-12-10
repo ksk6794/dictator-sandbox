@@ -1,6 +1,7 @@
 #include "SandboxPullWalk.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxStepper.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxCover.h"
@@ -176,7 +177,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 					Body.bTurnedRelease = false;
 					// The throw is answered by a step its way, as a pull that leads asks for one (UpdateLed): dropped and left to the balance's
 					// own needs, a body thrown at 0.5 m/s stood where it was without a step.
-					if (!ThrownWay.IsNearlyZero() && !Body.Swing.bActive && !Body.Pending.bActive && !Body.StepChosen.bPending && !Body.bStepNeeded && !Body.InMechanics())
+					if (!ThrownWay.IsNearlyZero() && !Body.Swing.bActive && !Body.Stepper->PendingStep().bActive && !Body.StepChosen.bPending && !Body.bStepNeeded && !Body.InMechanics())
 					{
 						Body.StepChosen.bPending = true;
 						Body.StepChosen.bBegun = false;
@@ -312,7 +313,7 @@ void FSandboxPullWalk::Update(double DeltaTime)
 		Body.bLeadTripped = false;
 	}
 	const bool bFree = Run.bActive ? bOnFeet : bOnFeet && !bPullWalkHitEnded && !Body.bLeadTripped && !Body.IsClipLed() && Body.ClipHold.Path.IsEmpty() && !Body.Swing.bActive &&
-		(Body.States.Now == ESandboxBodyState::Stagger || (Body.PlacedFeet.Num() == 0 && !Body.Pending.bActive));
+		(Body.States.Now == ESandboxBodyState::Stagger || (Body.PlacedFeet.Num() == 0 && !Body.Stepper->PendingStep().bActive));
 	if (!Pulling || PullN < Limits.PullWalkFromN)
 	{
 		Run.SinceS = Turned ? Run.SinceS : -1.0;
