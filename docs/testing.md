@@ -10448,3 +10448,48 @@ recording began, and the three takes replay to what the session saw (`RECORD REP
 **Left for the owner's session in the headset:** the same log line with the switch at 1 and at 0 (`Tools\play.ps1 -VR -Tune
 "tools.headset.solver_in_step=0"`), where the GPU and the compositor hold the frame at its limit and the physics thread's 0.04 ms
 may land differently; off only by his yes.
+
+## AQ-21: the face on the animation's threads (10 December 2026)
+
+Stage C, decision 561. What the face asks for stays on the game thread, as it reads the body (the keys, the layers, the face's life
+and its answers, the eyes' look, the lids' follow, the correctives' translations); the rig and the bones go to the face's animation:
+`USandboxFaceRigComponent::Pose` posts a frame (the raw controls, the body's bones in its component's space, the correctives) to
+`USandboxFacePoseInstance`, its proxy takes it in `PreUpdate` by a swap of arrays (neither side makes new ones a frame) and works
+RigLogic out and composes the bones in `Evaluate`, where the engine evaluates the face, on a worker thread when it evaluates in
+parallel. The posed bones come back to the component on the game thread through the mesh's `OnBoneTransformsFinalized`, in the
+same frame, before the run's and the session's ticks: the gaze's tally, the wrinkle maps and the probe's reads (`ReadBones`,
+`ReadPosed`) read them there. `Init` works its first pose out at once on the game thread, through the same proxy. The rig's level of
+detail is the mesh's (`GetPredictedLODLevel`, which RigLogic clamps to its own; a change of level clears its outputs, so a joint a
+lower level leaves out is at its neutral). A face not drawn for 0.5 s (`UnseenSkipS`, fixed: far over a dropped or reprojected frame
+and a blink), in a process that draws, is only carried with the body on its rig's last outputs, no map told; a process that never
+draws (a run headless, a probe) works the rig out in every frame. The time it was drawn is `GetLastRenderTime`, the one the engine's
+`WasRecentlyRendered` reads: `GetLastRenderTimeOnScreen` stayed at -1000 through a rendered run here, and the first build with it
+took every rendered face for unseen (the rendered probe's controls froze at the first frame's; found by that probe before the
+commit). AQ-7's left item done beside it: the rig's instance held by a `TUniquePtr` (with a deleter of its own, so RigLogic stays the
+module's private dependency).
+
+**The pose, frame by frame:** a scenario of `face_reacts` (a blow to the head, then a felling one, the face's pain, fright and
+blinks) with `body.face_probe` at every frame from 2.5 to 5.0 s and from 8.0 to 10.5 s, 450 moments
+(`Saved\Tools\aq21\aq21_face_frames.json`): `face_probe.bin` (every vertex of the posed face, 105 MB), `face_probe_skin.bin` and
+`face_probe.json` (the controls) the same to the byte before and after, headless and rendered; the run's metrics the same but for
+the game thread's times.
+
+**The pictures:** `Tools\face-film.ps1 -States all -Diff` (five views, seven states) against the build before. Two runs of the build
+before differ by a largest 21 of 255 and a mean of means 0.150; two runs of the new build by 22 and 0.210; the new against the old by
+21 and 0.254: within what two runs of one build differ by (the hair and the temporal anti-aliasing).
+
+**The game thread** (ms a frame, mean):
+
+| Where | The face before | After |
+| --- | --- | --- |
+| `aq21_face_frames`, headless | 0.073 | 0.008 |
+| the same, rendered | | 0.012 |
+| `Tools\frame-budget.ps1`: far, near, session, props | 0.101, 0.102, 0.084, 0.092 (AQ-1) | 0.007 each |
+
+`Tools\frame-budget.ps1 -Label aq21`: FRAME BUDGET OK, far 7.28 ms, near 7.88, session 6.93, props 7.84 (AQ-1's 7.36, 7.97, 6.99,
+7.91); the game thread 1.20, 1.22, 2.21, 2.63. RigLogic's own time (about 0.065 ms) is now on the animation's thread; its scopes
+`Sandbox_FaceRigLogic` and `Sandbox_FaceCompose` show it in a trace.
+
+**Unchanged:** the suite against `aq4`, 439 the same, 5 no longer run; `metrics_diff.py` the same 12,507 differences of AQ-26 and
+AQ-27's keys as before the step; SESSIONS SAME, takes 3 of 3; 127 unit tests; the session's self-test rendered 15 of 15;
+`Tools\ship-check.ps1 -SkipCook` SHIP OK 15 of 15.

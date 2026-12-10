@@ -10,6 +10,7 @@
 #include "SandboxFaceRigComponent.generated.h"
 
 class FRigInstance;
+class FRigLogic;
 class UMaterialInstanceDynamic;
 class USandboxBodyController;
 class USkeletalMesh;
@@ -105,7 +106,40 @@ struct FSandboxFaceSurface
 	int32 MorphTargets = 0;
 };
 
-/** The face's pose for the frame, as each bone's transform relative to its parent (by the mesh's bone index), copied in PreUpdate. */
+/** What the face's pose is composed by, fixed once its rig is made: per bone of the face, by the mesh's index (AQ-21). */
+struct FSandboxFaceRigMap
+{
+	/** The body's bone of that name, or INDEX_NONE. */
+	TArray<int32> BodyBone;
+	/** The rig's joint of that name, or INDEX_NONE. */
+	TArray<int32> RigJoint;
+	TArray<int32> Parent;
+	TArray<FTransform> RefPose;
+};
+
+/**
+ * What the face component asks of the face's animation in a frame (AQ-21): the rig's raw controls, the body's bones as the body has them
+ * this frame, and the correctives' translations. Its arrays are kept between frames: the component and the proxy swap two of them.
+ */
+struct FSandboxFaceRigFrame
+{
+	/** The rig and its instance, the component's: used only while the face's animation works the frame out. */
+	FRigLogic* Logic = nullptr;
+	FRigInstance* Instance = nullptr;
+	/** The rig's raw controls; empty: the rig is not worked out again (a face long unseen) and its last outputs pose it. */
+	TArray<float> Values;
+	/** The body's bones in its component's space. */
+	TArray<FTransform> BodySpace;
+	/** Per bone of the face: what the correctives add to its translation; empty with none. */
+	TArray<FVector> Extra;
+	/** The component's count of frames asked for; 0: none. */
+	int32 Serial = 0;
+};
+
+/**
+ * The face's pose for the frame (AQ-21): RigLogic worked out on the frame's controls and each bone composed relative to its parent, in
+ * Evaluate, which the engine runs on the animation's worker threads where it evaluates in parallel; the frame taken over in PreUpdate.
+ */
 struct FSandboxFacePoseProxy : public FAnimInstanceProxy
 {
 	FSandboxFacePoseProxy() = default;
@@ -114,18 +148,34 @@ struct FSandboxFacePoseProxy : public FAnimInstanceProxy
 	virtual void PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds) override;
 	virtual bool Evaluate(FPoseContext& Output) override;
 
+	/** The frame the instance holds, if one was posted since the last (a swap of their arrays). */
+	void TakePosted(class USandboxFacePoseInstance& From);
+	/** The rig and the bones for the frame taken, once a frame: into Local and Space. */
+	void WorkOut();
+
+	FSandboxFaceRigFrame Frame;
+	TSharedPtr<const FSandboxFaceRigMap> Map;
+	/** The frame last worked out. */
+	int32 WorkedSerial = 0;
+	/** Each bone relative to its parent, and in the face's component space; empty: the reference pose. */
 	TArray<FTransform> Local;
+	TArray<FTransform> Space;
 };
 
-/** A native animation instance that gives its mesh the pose USandboxFaceRigComponent worked out (no Animation Blueprint). */
+/** A native animation instance that gives its mesh the pose USandboxFaceRigComponent asks for (no Animation Blueprint). */
 UCLASS(Transient)
 class SANDBOXCHARACTER_API USandboxFacePoseInstance : public UAnimInstance
 {
 	GENERATED_BODY()
 
 public:
-	/** Each bone's transform relative to its parent, by the mesh's bone index; empty: the reference pose. */
-	TArray<FTransform> Local;
+	/** The frame posted for the next evaluation, and whether one waits; the bones' map. */
+	FSandboxFaceRigFrame Frame;
+	bool bFramePosted = false;
+	TSharedPtr<const FSandboxFaceRigMap> Map;
+
+	/** The proxy on the game thread (the engine first waits for an evaluation under way). */
+	FSandboxFacePoseProxy& GetPoseProxy() { return GetProxyOnGameThread<FSandboxFacePoseProxy>(); }
 
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
@@ -276,7 +326,15 @@ public:
 	void ReadMaps(TArray<FString>& OutNames, TArray<float>& OutValues) const;
 
 private:
-	void Pose(double TimeS);
+	/**
+	 * The face's controls for a time on the game thread, and the frame they make posted to the face's animation (AQ-21). bNow: worked
+	 * out at once on the game thread (Init, before the face has evaluated); else by the animation, the pose then taken in TakePosedFace.
+	 */
+	void Pose(double TimeS, bool bNow = false);
+	/** The face's bones have been evaluated (the mesh's OnBoneTransformsFinalized, on the game thread): the posed bones taken in. */
+	void TakePosedFace();
+	/** What reads the posed bones on the game thread: the gaze's tally and the rig's maps (bRigWorked: the rig was worked out). */
+	void FinishPose(bool bRigWorked);
 	/**
 	 * F11, step 2: turns the look's controls in Values to where the face's life has the eyes: toward the point the body's attention
 	 * is on (USandboxBodyController::GetLookPoint), with the eyes' small moves. Nothing with face.gaze and face.darts at 0.
@@ -309,7 +367,12 @@ private:
 	TObjectPtr<USkeletalMeshComponent> Face;
 
 	TSharedPtr<FSharedRigRuntimeContext> Rig;
-	FRigInstance* Instance = nullptr;
+	/** Deletes the rig's instance where its type is known (RigLogic stays the module's private dependency, AQ-6). */
+	struct FRigInstanceDeleter
+	{
+		void operator()(FRigInstance* InInstance) const;
+	};
+	TUniquePtr<FRigInstance, FRigInstanceDeleter> Instance;
 	/** Per key, per raw control of the rig: its value (unset controls 0). */
 	TArray<TArray<float>> KeyValues;
 	TArray<double> KeyTimes;
@@ -318,6 +381,13 @@ private:
 	/** Per bone of the face: the rig's joint of that name, or INDEX_NONE. */
 	TArray<int32> RigJoint;
 	double StartS = -1.0;
+	/** AQ-21: the bones' map the face's animation composes by; the controls of the frame, kept between frames. */
+	TSharedPtr<const FSandboxFaceRigMap> BoneMap;
+	TArray<float> ControlValues;
+	/** The frames posted, the one whose pose is awaited from the face's animation, and whether its rig was worked out (seen). */
+	int32 PostedSerial = 0;
+	int32 AwaitedSerial = 0;
+	bool bAwaitedRig = false;
 
 	FSandboxFaceMapShares MapShares;
 	/**
@@ -355,8 +425,6 @@ private:
 		TArray<TArray<TPair<int32, FVector>>> Offsets;
 	};
 	TArray<FResolvedCorrective> ResolvedCorrectives;
-	/** Per bone of the face: what the correctives add to its translation in the pose being worked out; empty with none. */
-	TArray<FVector> ExtraTranslation;
 
 	TArray<FString> ExpressionLayers;
 	TMap<FString, FSandboxFaceExpression> ExpressionSpecs;

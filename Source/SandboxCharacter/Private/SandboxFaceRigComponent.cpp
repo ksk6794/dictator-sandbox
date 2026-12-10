@@ -8,6 +8,7 @@
 #include "DNAReader.h"
 #include "Engine/SkeletalMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/App.h"
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "RigInstance.h"
 #include "RigLogic.h"
@@ -36,6 +37,10 @@ namespace
 	constexpr double PupilRingTo = 0.16;
 	// Fixed: a pupil measured further than this from its joint's look is a mesh this was not written for, and is not used.
 	constexpr double PupilDownMostDeg = 10.0;
+	// Fixed (AQ-21): how long a face may go undrawn before its rig is no longer worked out, s. Far over a frame a headset drops or
+	// reprojects (11 to 22 ms) and a blink (0.15 s), so a face only looked away from is not stopped; the frame it is seen again shows the
+	// rig's outputs from when it was last seen, once.
+	constexpr double UnseenSkipS = 0.5;
 
 	FString CurveName(const FString& Control)
 	{
@@ -74,9 +79,11 @@ USandboxFaceRigComponent::USandboxFaceRigComponent()
 	PrimaryComponentTick.TickGroup = TG_PostPhysics;
 }
 
-USandboxFaceRigComponent::~USandboxFaceRigComponent()
+USandboxFaceRigComponent::~USandboxFaceRigComponent() = default;
+
+void USandboxFaceRigComponent::FRigInstanceDeleter::operator()(FRigInstance* InInstance) const
 {
-	delete Instance;
+	delete InInstance;
 }
 
 bool USandboxFaceRigComponent::HasRig(USkeletalMesh* InFace)
@@ -228,9 +235,24 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 		}
 	}
 
-	delete Instance;
-	Instance = new FRigInstance(Rig->RigLogic.Get());
+	Instance.Reset(new FRigInstance(Rig->RigLogic.Get()));
 	Instance->SetLOD(0);
+	// AQ-21: what the face's animation composes the bones by, fixed from here.
+	{
+		const TSharedRef<FSandboxFaceRigMap> Map = MakeShared<FSandboxFaceRigMap>();
+		Map->BodyBone = BodyBone;
+		Map->RigJoint = RigJoint;
+		Map->RefPose = FaceBones.GetRefBonePose();
+		Map->Parent.SetNum(FaceBones.GetNum());
+		for (int32 Bone = 0; Bone < FaceBones.GetNum(); ++Bone)
+		{
+			Map->Parent[Bone] = FaceBones.GetParentIndex(Bone);
+		}
+		BoneMap = Map;
+	}
+	PostedSerial = 0;
+	AwaitedSerial = 0;
+	Face->RegisterOnBoneTransformsFinalizedDelegate(FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this, &USandboxFaceRigComponent::TakePosedFace));
 
 	// The eyes' look (F11, step 2): its eight controls, and each eye's frame at a look straight ahead relative to the nearest
 	// bone above it that the body has.
@@ -423,7 +445,7 @@ bool USandboxFaceRigComponent::Init(USkeletalMeshComponent* InBody, USkeletalMes
 	}
 
 	AddTickPrerequisiteComponent(InBody);
-	Pose(0.0);
+	Pose(0.0, /*bNow*/ true);
 	return true;
 }
 
@@ -461,13 +483,13 @@ void USandboxFaceRigComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	Pose(Now - StartS);
 }
 
-void USandboxFaceRigComponent::Pose(double TimeS)
+void USandboxFaceRigComponent::Pose(double TimeS, bool bNow)
 {
 	if (!Face || !Body || !Instance)
 	{
 		return;
 	}
-	TArray<float> Values;
+	TArray<float>& Values = ControlValues;
 	ControlsAt(TimeS, Values);
 	// Where the pose's own keys have each eye, before a layer or the gaze turns it: what the lids' follow counts from.
 	const double RestPitchDeg[2] = {EyePitchDeg(Values, 0), EyePitchDeg(Values, 1)};
@@ -493,35 +515,42 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 	FollowWithLids(Values, RestPitchDeg);
 	RaisePupils(Values);
 	PosedTimeS = TimeS;
-	TArrayView<float> Raw = Instance->GetRawControlValues();
-	for (int32 Index = 0; Index < Raw.Num() && Index < Values.Num(); ++Index)
-	{
-		Raw[Index] = Values[Index];
-	}
-	FRigLogic& Logic = *Rig->RigLogic;
-	{
-		SANDBOX_SCOPE(FaceRigLogic);
-		Logic.CalculateMLControls(Instance);
-		Logic.CalculateRBFControls(Instance);
-		Logic.CalculatePSDControls(Instance);
-		Logic.CalculateJoints(Instance);
-	}
-	const TArrayView<const float> Delta = Instance->GetJointOutputs();
-	const TArrayView<const float> Neutral = Logic.GetNeutralJointValues();
-
 	USandboxFacePoseInstance* Anim = Cast<USandboxFacePoseInstance>(Face->GetAnimInstance());
 	if (!Anim)
 	{
 		return;
 	}
 	const FReferenceSkeleton& FaceBones = Face->GetSkinnedAsset()->GetRefSkeleton();
-	const TArray<FTransform>& RefPose = FaceBones.GetRefBonePose();
-	const TArray<FTransform>& BodySpace = Body->GetComponentSpaceTransforms();
-	TArray<FTransform>& Space = PosedSpace;
-	Space.SetNum(FaceBones.GetNum());
-	TArray<FTransform>& Local = Anim->Local;
-	Local.SetNum(FaceBones.GetNum());
+	// AQ-21: the frame for the face's animation. Its arrays are the ones the proxy gave back at its last swap, refilled.
+	FSandboxFaceRigFrame& Frame = Anim->Frame;
+	// A face that has not been drawn for a while, in a process that draws, keeps its rig's last outputs and is only carried with the body
+	// (its own bones on the body's): nothing of the rig is worked out, and no map is told. A process that never draws (a run headless, a
+	// probe) works the rig out in every frame. Drawn, the rig is worked out at the level of detail the face is drawn at. The time it was
+	// last drawn is the one the engine's own WasRecentlyRendered reads, in the world's time (its time on the screen is not kept here:
+	// measured -1000 through a rendered run, 10 December 2026).
+	const UWorld* World = GetWorld();
+	const double Now = World ? World->GetTimeSeconds() : 0.0;
+	const double SeenS = FMath::Max<double>(Face->GetLastRenderTime(), StartS);
+	const bool bRig = bNow || !FApp::CanEverRender() || Now - SeenS <= UnseenSkipS;
+	if (bRig)
+	{
+		Frame.Values = Values;
+		Instance->SetLOD(static_cast<uint16>(FMath::Max(Face->GetPredictedLODLevel(), 0)));
+	}
+	else
+	{
+		Frame.Values.Reset();
+	}
+	Frame.Logic = Rig->RigLogic.Get();
+	Frame.Instance = Instance.Get();
+	Frame.BodySpace = Body->GetComponentSpaceTransforms();
+	Frame.Serial = ++PostedSerial;
+	Anim->Map = BoneMap;
+	Anim->bFramePosted = true;
+	AwaitedSerial = Frame.Serial;
+	bAwaitedRig = bRig;
 	// The correctives: each control's value between its keys, from nothing at 0.
+	TArray<FVector>& ExtraTranslation = Frame.Extra;
 	ExtraTranslation.Reset();
 	for (const FResolvedCorrective& Corrective : ResolvedCorrectives)
 	{
@@ -553,35 +582,44 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 			}
 		}
 	}
-	for (int32 Bone = 0; Bone < FaceBones.GetNum(); ++Bone)
+	// The flush rides the layers and touches no bone: told now, as before the bones.
+	ApplySkin(TimeS, FlushAsked);
+	if (bNow)
 	{
-		const int32 Parent = FaceBones.GetParentIndex(Bone);
-		const FTransform ParentSpace = Parent == INDEX_NONE ? FTransform::Identity : Space[Parent];
-		if (BodyBone[Bone] != INDEX_NONE && BodySpace.IsValidIndex(BodyBone[Bone]))
-		{
-			Space[Bone] = BodySpace[BodyBone[Bone]];
-			Local[Bone] = Space[Bone].GetRelativeTransform(ParentSpace);
-			continue;
-		}
-		if (RigJoint[Bone] != INDEX_NONE && (RigJoint[Bone] + 1) * AttrsPerJoint <= Neutral.Num())
-		{
-			const float* N = Neutral.GetData() + RigJoint[Bone] * AttrsPerJoint;
-			const float* D = Delta.GetData() + RigJoint[Bone] * AttrsPerJoint;
-			Local[Bone] = FTransform(FQuat(N[3], N[4], N[5], N[6]) * FQuat(D[3], D[4], D[5], D[6]),
-				FVector(N[0] + D[0], N[1] + D[1], N[2] + D[2]), FVector(N[7] + D[7], N[8] + D[8], N[9] + D[9]));
-			if (!ExtraTranslation.IsEmpty())
-			{
-				Local[Bone].AddToTranslation(ExtraTranslation[Bone]);
-			}
-		}
-		else
-		{
-			Local[Bone] = RefPose[Bone];
-		}
-		Space[Bone] = Local[Bone] * ParentSpace;
+		// Before the face has evaluated (Init): the frame worked out here, on the game thread, by the same proxy.
+		FSandboxFacePoseProxy& Proxy = Anim->GetPoseProxy();
+		Proxy.TakePosted(*Anim);
+		Proxy.WorkOut();
+		PosedSpace = Proxy.Space;
+		AwaitedSerial = 0;
+		FinishPose(/*bRigWorked*/ true);
 	}
+}
+
+void USandboxFaceRigComponent::TakePosedFace()
+{
+	// The face's mesh has finalised its bones, on the game thread, the same frame as the pose was asked for (the mesh ticks after this
+	// component, its prerequisite): the bones the proxy composed for the frame awaited, if it was that one.
+	USandboxFacePoseInstance* Anim = AwaitedSerial > 0 && Face ? Cast<USandboxFacePoseInstance>(Face->GetAnimInstance()) : nullptr;
+	if (!Anim)
+	{
+		return;
+	}
+	const FSandboxFacePoseProxy& Proxy = Anim->GetPoseProxy();
+	if (Proxy.WorkedSerial != AwaitedSerial)
+	{
+		return;
+	}
+	AwaitedSerial = 0;
+	PosedSpace = Proxy.Space;
+	FinishPose(bAwaitedRig);
+}
+
+void USandboxFaceRigComponent::FinishPose(bool bRigWorked)
+{
+	const TArray<FTransform>& Space = PosedSpace;
 	// What the eyes look at, as the posed eyes have it: how far each points from the way to the thing.
-	if (bLooksAt)
+	if (bLooksAt && Space.IsValidIndex(EyeBone[0]) && Space.IsValidIndex(EyeBone[1]))
 	{
 		double ErrorDeg = 0.0;
 		for (int32 Eye = 0; Eye < 2; ++Eye)
@@ -610,8 +648,10 @@ void USandboxFaceRigComponent::Pose(double TimeS)
 		}
 	}
 	Gaze.On = bLooksAt ? LookWhat : NAME_None;
-	ApplyMaps();
-	ApplySkin(TimeS, FlushAsked);
+	if (bRigWorked)
+	{
+		ApplyMaps();
+	}
 }
 
 void USandboxFaceRigComponent::ApplySkin(double TimeS, double Asked)
@@ -911,7 +951,7 @@ void USandboxFaceRigComponent::ApplyMaps()
 	{
 		return;
 	}
-	Rig->RigLogic->CalculateAnimatedMaps(Instance);
+	Rig->RigLogic->CalculateAnimatedMaps(Instance.Get());
 	const TArrayView<const float> Maps = Instance->GetAnimatedMapOutputs();
 	for (int32 Map = 0; Map < MapParameter.Num() && Map < Maps.Num(); ++Map)
 	{
@@ -1085,7 +1125,7 @@ void USandboxFaceRigComponent::ReadControls(TMap<FString, float>& OutControls) c
 	{
 		return;
 	}
-	const TArrayView<const float> Raw = const_cast<const FRigInstance*>(Instance)->GetRawControlValues();
+	const TArrayView<const float> Raw = const_cast<const FRigInstance*>(Instance.Get())->GetRawControlValues();
 	for (int32 Index = 0; Index < Raw.Num(); ++Index)
 	{
 		if (Raw[Index] != 0.0f)
@@ -1117,7 +1157,7 @@ void USandboxFaceRigComponent::ReadMaps(TArray<FString>& OutNames, TArray<float>
 		return;
 	}
 	// The maps are an output of their own in the rig: working them out moves no joint and no control.
-	Rig->RigLogic->CalculateAnimatedMaps(Instance);
+	Rig->RigLogic->CalculateAnimatedMaps(Instance.Get());
 	const TArrayView<const float> Maps = Instance->GetAnimatedMapOutputs();
 	for (int32 Map = 0; Map < MapParameter.Num() && Map < Maps.Num(); ++Map)
 	{
@@ -1129,14 +1169,87 @@ void USandboxFaceRigComponent::ReadMaps(TArray<FString>& OutNames, TArray<float>
 void FSandboxFacePoseProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
 {
 	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
-	if (const USandboxFacePoseInstance* Instance = Cast<USandboxFacePoseInstance>(InAnimInstance))
+	if (USandboxFacePoseInstance* Instance = Cast<USandboxFacePoseInstance>(InAnimInstance))
 	{
-		Local = Instance->Local;
+		TakePosted(*Instance);
+	}
+}
+
+void FSandboxFacePoseProxy::TakePosted(USandboxFacePoseInstance& From)
+{
+	// On the game thread. A swap: the instance keeps the proxy's last arrays to fill again, and neither side makes new ones.
+	if (From.bFramePosted)
+	{
+		Swap(Frame, From.Frame);
+		From.bFramePosted = false;
+	}
+	Map = From.Map;
+}
+
+void FSandboxFacePoseProxy::WorkOut()
+{
+	// Once a frame, wherever the engine evaluates the face (a worker thread, or the game thread). Only this proxy touches the rig's
+	// instance from PreUpdate to the end of the evaluation; the component reads it again after the bones are finalised.
+	if (Frame.Serial == 0 || Frame.Serial == WorkedSerial || !Frame.Logic || !Frame.Instance || !Map.IsValid())
+	{
+		return;
+	}
+	WorkedSerial = Frame.Serial;
+	FRigLogic& Logic = *Frame.Logic;
+	if (!Frame.Values.IsEmpty())
+	{
+		SANDBOX_SCOPE(FaceRigLogic);
+		TArrayView<float> Raw = Frame.Instance->GetRawControlValues();
+		for (int32 Index = 0; Index < Raw.Num() && Index < Frame.Values.Num(); ++Index)
+		{
+			Raw[Index] = Frame.Values[Index];
+		}
+		Logic.CalculateMLControls(Frame.Instance);
+		Logic.CalculateRBFControls(Frame.Instance);
+		Logic.CalculatePSDControls(Frame.Instance);
+		Logic.CalculateJoints(Frame.Instance);
+	}
+	SANDBOX_SCOPE(FaceCompose);
+	const TArrayView<const float> Delta = Frame.Instance->GetJointOutputs();
+	const TArrayView<const float> Neutral = Logic.GetNeutralJointValues();
+	const FSandboxFaceRigMap& Bones = *Map;
+	const int32 NumBones = Bones.Parent.Num();
+	const TArray<FTransform>& BodySpace = Frame.BodySpace;
+	const TArray<FVector>& ExtraTranslation = Frame.Extra;
+	Space.SetNum(NumBones);
+	Local.SetNum(NumBones);
+	for (int32 Bone = 0; Bone < NumBones; ++Bone)
+	{
+		const int32 Parent = Bones.Parent[Bone];
+		const FTransform ParentSpace = Parent == INDEX_NONE ? FTransform::Identity : Space[Parent];
+		if (Bones.BodyBone[Bone] != INDEX_NONE && BodySpace.IsValidIndex(Bones.BodyBone[Bone]))
+		{
+			Space[Bone] = BodySpace[Bones.BodyBone[Bone]];
+			Local[Bone] = Space[Bone].GetRelativeTransform(ParentSpace);
+			continue;
+		}
+		if (Bones.RigJoint[Bone] != INDEX_NONE && (Bones.RigJoint[Bone] + 1) * AttrsPerJoint <= Neutral.Num())
+		{
+			const float* N = Neutral.GetData() + Bones.RigJoint[Bone] * AttrsPerJoint;
+			const float* D = Delta.GetData() + Bones.RigJoint[Bone] * AttrsPerJoint;
+			Local[Bone] = FTransform(FQuat(N[3], N[4], N[5], N[6]) * FQuat(D[3], D[4], D[5], D[6]),
+				FVector(N[0] + D[0], N[1] + D[1], N[2] + D[2]), FVector(N[7] + D[7], N[8] + D[8], N[9] + D[9]));
+			if (!ExtraTranslation.IsEmpty())
+			{
+				Local[Bone].AddToTranslation(ExtraTranslation[Bone]);
+			}
+		}
+		else
+		{
+			Local[Bone] = Bones.RefPose[Bone];
+		}
+		Space[Bone] = Local[Bone] * ParentSpace;
 	}
 }
 
 bool FSandboxFacePoseProxy::Evaluate(FPoseContext& Output)
 {
+	WorkOut();
 	Output.ResetToRefPose();
 	const FBoneContainer& Container = Output.Pose.GetBoneContainer();
 	for (int32 Bone = 0; Bone < Local.Num(); ++Bone)
