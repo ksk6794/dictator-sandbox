@@ -16,7 +16,9 @@
 #include "Behaviours/SandboxOffer.h"
 #include "Behaviours/SandboxStepper.h"
 #include "Behaviours/SandboxStayDown.h"
+#include "Behaviours/SandboxStir.h"
 #include "Behaviours/SandboxStruggle.h"
+#include "Behaviours/SandboxVary.h"
 #include "SandboxBodyShared.h"
 #include "SandboxGazeClaims.h"
 
@@ -416,6 +418,28 @@ bool FSandboxArmsDownDecisionTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("not due"), FSandboxArmPull::PullBegins(false, false, true, 40.0, 60.0));
 	TestFalse(TEXT("staggering"), FSandboxArmPull::PullBegins(false, true, false, 40.0, 60.0));
 	TestFalse(TEXT("the hand pulls"), FSandboxArmPull::PullBegins(false, true, true, 90.0, 60.0));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxStirVaryDecisionTest, "DictatorSandbox.Body.Decisions.StirAndVary", DecisionTestFlags)
+bool FSandboxStirVaryDecisionTest::RunTest(const FString& Parameters)
+{
+	// Audit 10 (life.stir): the stir fades in a straight line; a rise adds to it, or brings it to at least the amount.
+	TestEqual(TEXT("all of it at the rise"), FSandboxStir::Left(0.6, 0.0, 6.0), 0.6);
+	TestEqual(TEXT("half way"), FSandboxStir::Left(0.6, 3.0, 6.0), 0.3, 1e-12);
+	TestEqual(TEXT("gone"), FSandboxStir::Left(0.6, 7.0, 6.0), 0.0);
+	TestEqual(TEXT("added"), FSandboxStir::Raised(0.3, 0.4, false), 0.7, 1e-12);
+	TestEqual(TEXT("added, to at most 1"), FSandboxStir::Raised(0.8, 0.4, false), 1.0);
+	TestEqual(TEXT("at least the amount"), FSandboxStir::Raised(0.3, 0.5, true), 0.5);
+	TestEqual(TEXT("at least: more left stays"), FSandboxStir::Raised(0.7, 0.5, true), 0.7);
+	TestEqual(TEXT("the breath at rest"), FSandboxStir::BreathPerMin(14.0, 30.0, 0.0), 14.0);
+	TestEqual(TEXT("the breath stirred"), FSandboxStir::BreathPerMin(14.0, 30.0, 0.5), 22.0);
+	// Audit 10 (life.vary): factors around 1 by their spread; the arms' come in over a moment.
+	TestEqual(TEXT("the middle draw: 1"), FSandboxVary::Around(0.2, 0.5), 1.0);
+	TestEqual(TEXT("the lowest"), FSandboxVary::Around(0.2, 0.0), 0.8, 1e-12);
+	TestEqual(TEXT("the highest"), FSandboxVary::Around(0.2, 1.0), 1.2, 1e-12);
+	TestEqual(TEXT("at once without a time"), FSandboxVary::FollowShare(0.0, 0.01), 1.0);
+	TestEqual(TEXT("a share over its time"), FSandboxVary::FollowShare(0.5, 0.5), 1.0 - FMath::Exp(-1.0), 1e-12);
 	return true;
 }
 

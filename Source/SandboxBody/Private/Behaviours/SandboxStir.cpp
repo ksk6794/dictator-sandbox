@@ -17,7 +17,7 @@ double FSandboxStir::Now() const
 	{
 		return 0.0;
 	}
-	return AtLast * FMath::Clamp(1.0 - (Body.ElapsedS - LastS) / Life.StirFadeS, 0.0, 1.0);
+	return Left(AtLast, Body.ElapsedS - LastS, Life.StirFadeS);
 }
 
 void FSandboxStir::Add(double Amount, bool bAtLeast)
@@ -26,8 +26,7 @@ void FSandboxStir::Add(double Amount, bool bAtLeast)
 	{
 		return;
 	}
-	const double Left = Now();
-	AtLast = bAtLeast ? FMath::Max(Left, FMath::Min(Amount, 1.0)) : FMath::Min(Left + Amount, 1.0);
+	AtLast = Raised(Now(), Amount, bAtLeast);
 	LastS = Body.ElapsedS;
 	Body.BehaviourView.StirMax = FMath::Max(Body.BehaviourView.StirMax, AtLast);
 }
@@ -56,7 +55,7 @@ void FSandboxStir::Tick(double DeltaTime)
 		return;
 	}
 	const FSandboxBehaviourTuning& Breath = Body.Tuning.Behaviour;
-	const double RatePerMin = Breath.BreathRestPerMin + (Breath.BreathEffortPerMin - Breath.BreathRestPerMin) * Show;
+	const double RatePerMin = BreathPerMin(Breath.BreathRestPerMin, Breath.BreathEffortPerMin, Show);
 	BreathPhase = FMath::Fmod(BreathPhase + UE_DOUBLE_TWO_PI * RatePerMin / 60.0 * DeltaTime, UE_DOUBLE_TWO_PI);
 }
 

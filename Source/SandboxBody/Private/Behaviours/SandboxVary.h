@@ -20,6 +20,11 @@ public:
 	/** The first draw once the seed is known; the arms' factors eased toward what was drawn. */
 	virtual void Tick(double DeltaTime) override;
 
+	/** AQ-14: a factor drawn around 1 by its spread, from a draw between 0 and 1 (0.5: exactly 1). */
+	static double Around(double Spread, double Draw) { return 1.0 + Spread * (2.0 * Draw - 1.0); }
+	/** The share of the way to its goal an arm's factor comes in a tick, over life.vary_in_s (all at once with 0). */
+	static double FollowShare(double InS, double DeltaTime) { return InS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / InS) : 1.0; }
+
 	/** The next answer's factors (at a flinch). */
 	void Draw();
 	/** A new seed: the first factors drawn again in the next tick. */

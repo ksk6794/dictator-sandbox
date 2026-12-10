@@ -12,7 +12,7 @@ void FSandboxVary::Draw()
 	FSandboxChance& Chance = Body.Chance;
 	const auto Around = [&Chance, bOn](double Spread)
 	{
-		return bOn ? 1.0 + Spread * (2.0 * Chance.Draw(FSandboxChance::EPurpose::Vary, 0.5) - 1.0) : 1.0;
+		return bOn ? FSandboxVary::Around(Spread, Chance.Draw(FSandboxChance::EPurpose::Vary, 0.5)) : 1.0;
 	};
 	FlinchNow = Around(Life.VaryFlinch);
 	ArmGoal[0] = Around(Life.VaryArms);
@@ -41,7 +41,7 @@ void FSandboxVary::Tick(double DeltaTime)
 	}
 	// The arms' factors come in over a moment: drawn at a hit, a new one at once would be a jump of an arm already raised.
 	const double InS = Body.Tuning.Life.VaryInS;
-	const double Follow = InS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / InS) : 1.0;
+	const double Follow = FollowShare(InS, DeltaTime);
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		if (ArmNow[Side] != ArmGoal[Side])

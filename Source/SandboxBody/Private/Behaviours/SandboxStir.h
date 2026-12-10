@@ -25,6 +25,13 @@ public:
 	/** Added to what is left of it (a hit, a stagger), or raised to at least this much (a fall, a get-up). */
 	void Add(double Amount, bool bAtLeast);
 
+	/** AQ-14: the stir left of AtLast SinceS after its last rise, gone in a straight line over FadeS (above 0). */
+	static double Left(double AtLast, double SinceS, double FadeS) { return AtLast * FMath::Clamp(1.0 - SinceS / FadeS, 0.0, 1.0); }
+	/** A rise: to at least Amount (within 1), or by Amount from what is left (to at most 1). */
+	static double Raised(double Left, double Amount, bool bAtLeast) { return bAtLeast ? FMath::Max(Left, FMath::Min(Amount, 1.0)) : FMath::Min(Left + Amount, 1.0); }
+	/** Breaths a minute as much of the stir shows: from the rest's rate to the effort's. */
+	static double BreathPerMin(double RestPerMin, double EffortPerMin, double Show) { return RestPerMin + (EffortPerMin - RestPerMin) * Show; }
+
 	/** A new contact: what it has counted of the contact felt begins again. */
 	void NewContact() { ContactNs = 0.0; }
 	/** The contact's hit so far: what it adds over what was counted stirs the body, once it is a hit. */
