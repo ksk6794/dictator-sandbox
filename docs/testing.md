@@ -10768,7 +10768,7 @@ s and drifts away, never still, so the servo never starts, and the hold gives up
 mesh's bones against the bodies in the controller's tick, 0.00 cm at 0 and at 1: the component's pose is the bodies' in both). Not yet
 looked at: what the arm's drive is given (the weight's torques, the targets' velocities, the strengths) between the two halves.
 
-### AQ-20 at 1: the night's search for a common cause (10 to 11 December 2026, decision 570)
+### AQ-20 at 1: the night's search for a common cause (10 to 11 December 2026)
 
 The owner's order of the night: AQ-20 at 1 in the files with every scenario passing and C25's limit kept, by a common cause found
 between the two halves of the tick, not by fitting each scenario; or, if by the window's middle there is none and more than five
@@ -10818,7 +10818,7 @@ ways, and of the 20 failing scenarios 13 lose a behaviour the owner took (the pa
 catch at the wall, two get-ups, the regroup, a fall from a kick at the knee, the hand on the chest, a stick's second hit, three
 steps more after a punch) and 7 are bounds set at the figure of 0 (the catch's energy twice, the feet's 1 to 2 cm three times, the
 head's 2.28 m/s for 2.0, the feet wide 0.56 s for 0.5). Thirteen behaviours, each in its own scenario, are not mended by one change,
-and mended one by one they would be the fitting the owner forbade. By his rule AQ-20 stays at 0 (decision 570); the night goes
-on to item 2. What it would take: a part of its own that refits the behaviours at 1 with films of two halves, starting from the
+and mended one by one they would be the fitting the owner forbade. This reading was written half an hour into the window, before the time the owner gave the search (to its middle); the search
+goes on below. What it would take, as it stood then: a part of its own that refits the behaviours at 1 with films of two halves, starting from the
 palms' hold (a hold that does not give up while its head still moves, and tries again once the body lies still) and the landing's
 height (`settle_smooth` with the standing scenarios' edges looked at in films).
