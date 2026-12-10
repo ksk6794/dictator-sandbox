@@ -781,6 +781,7 @@
     "regroup_max_steps": 2,
     "regroup_inside_share": 0.15,
     "regroup_inside_after_step": 0,
+    "regroup_inside_margin_cm": 0,
     "regroup_lead_gain": 1,
     "regroup_shift_gain_per_s": 2,
     "regroup_lead_max_cm": 25,

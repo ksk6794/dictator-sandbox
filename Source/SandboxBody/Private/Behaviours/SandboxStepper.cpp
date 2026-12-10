@@ -550,6 +550,7 @@ void FSandboxStepper::Update(double DeltaTime)
 				// bound for 1 and life_regroup_soon without its regrouping step: docs/testing.md, "The night's review").
 				Body.StaggerNeededLandS = Body.LastDecisionMarginCm >= 0.0 ? Body.ElapsedS : -1.0;
 				Body.LastNeededLandS = Body.ElapsedS;
+				Body.LastNeededMarginCm = Body.LastDecisionMarginCm;
 			}
 		}
 		Record.bTouched = bTouched;
@@ -1114,7 +1115,8 @@ void FSandboxStepper::TickShift(double DeltaTime)
 				// R4 (balance.regroup_inside_after_step): further toward the coming foot soon after a needed step of this stand has landed
 				// (within life.regroup_soon_within_s, the regrouping step that ends the recovery).
 				const bool bAfterStep = Body.Tuning.Balance.RegroupInsideAfterStep > 0.0 && Body.LastNeededLandS >= 0.0 &&
-					Body.ElapsedS - Body.LastNeededLandS <= Body.Tuning.Life.RegroupSoonWithinS;
+					Body.ElapsedS - Body.LastNeededLandS <= Body.Tuning.Life.RegroupSoonWithinS &&
+					(Body.Tuning.Balance.RegroupInsideMarginCm <= 0.0 || Body.LastNeededMarginCm < Body.Tuning.Balance.RegroupInsideMarginCm);
 				const double InsideShare = bAfterStep ? Body.Tuning.Balance.RegroupInsideAfterStep : Body.Tuning.Balance.RegroupInsideShare;
 				Body.RegroupPoint = FMath::Lerp(StanceMiddle, Middle(Pending.TargetSole), InsideShare);
 				Body.RegroupBaseCm = Body.RegroupPoint - Between;

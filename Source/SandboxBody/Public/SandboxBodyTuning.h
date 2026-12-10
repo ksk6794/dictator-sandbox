@@ -1044,6 +1044,12 @@ struct FSandboxBalanceTuning
 	 */
 	double RegroupInsideAfterStep = 0.0;
 	/**
+	 * R4: regroup_inside_after_step only after a needed step whose capture point came down within this many cm inside the support's
+	 * edge, a narrow catch (a step that caught the body with 7 cm to spare and a following foot 0.5 s later, regrouped further in,
+	 * left the feet askew by 2.4 cm, legs_kick_ankle_back_gathers). 0: after any needed step.
+	 */
+	double RegroupInsideMarginCm = 0.0;
+	/**
 	 * The pelvis's goal is moved beyond that point by the distance the capture point still has to go times this...
 	 */
 	double RegroupLeadGain = 0.0;

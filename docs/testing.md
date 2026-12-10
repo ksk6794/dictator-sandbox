@@ -11028,3 +11028,43 @@ the sessions SAME; `play.ps1 -Smoke` 15 of 15, with `-Shot` and without. `bench.
 on `8cdc3cf3`): DIFFERENT, 601 changed, 10 missing, 2 new, and the same 601, 10 and 2 between `aq28` and the bench at the
 night's start (`aq30_before`, `134bae90`): every one of them older than the night; against `aq30_before` all 2,211 runs and
 files the same, the verdicts differing only in labels, times and the check set's pool.
+
+## R4 after the review: the share after a narrow catch (11 December 2026, the night, decision 575)
+
+Decision 573's set of three (`balance.recoverable_after_step_cm=8`, `balance.regroup_inside_after_step=0.3`,
+`life.regroup_soon_max_cm=70`) failed `legs_kick_ankle_back_gathers` in the suite (the feet 2.4 cm from the stance for 1, fore and
+aft 1.2 for 1), and the kick table had one fall more at 7 m/s. One value at a time on those scenarios (`Saved\Sweeps\r4_parts`):
+the suite's failure is the regrouping share's alone; the kick falls only with all three.
+
+**The suite's failure.** In `legs_kick_ankle_back_gathers` the needed step caught the body with 7.1 cm to spare and the following
+foot came 0.5 s later; taken further toward the coming foot, it came down askew. In the cells of the bound the share mends, the
+needed step had caught the body with 1 to 5 cm to spare (pelvis 000, 180 and 270, the chest at 090 and 315). Built:
+`balance.regroup_inside_margin_cm` (0 in the files: after any needed step, as 573), the share only after a needed step whose capture
+point came down within that many cm of the support's edge. On the push matrix's three seeds (`Saved\Sweeps\r4_marg`):
+
+| setting | over the bound (of 48) | steps at 80 N*s | falls (all 480) | suite scenarios failed |
+| --- | --- | --- | --- | --- |
+| the files | 12 | 277 | 143 | 0 |
+| 573's set | 1 | 252 | 143 | 1 |
+| the set and 6 cm | 1 | 251 | 143 | 0 |
+| the set and 4 cm | 3 | 250 | 144 | not run |
+| the set without the share | 4 | 253 | 144 | not run |
+
+The check set with 6 cm (`Tools\checks.ps1 -Label r4_on5`): every tool ok, the suite 440 of 440; the matrix, knockdowns, the
+stands, the seeds, the grabs and compliance as the files (`r4_off`); the scorecard's verdicts as the files, C46's fore and aft 7.8
+cm for 6.8 and the knee 50 to 66 degrees after 80 N*s for 50 to 77; the kick table 5 of 8 fall at 7 m/s for 4, as 573's set.
+
+**The kick's fall** (`kick_47_inside_70`). The first needed step caught the body with 2.1 cm to spare; the following foot, its weight
+gone over toward the coming foot first, set off 0.2 s later than without the share, at 4.77 s; the body drifted 30 cm from its target
+meanwhile, the leg could not reach the floor, and the foot hung a centimetre over it until the swing's twice its time ran out (5.76
+s, "never touched the floor") while the capture point went 25 cm outside; the step the body then needed came too late. Tried:
+a swing that has not touched set down where it is at a share of its time (a value, removed and never in the files). For every swing, at
+1.5, two scenarios failed (`legs_wall_side_stands` askew, `strike_punch_belly_steps` a step more); for a regrouping swing only, at 1.5
+and 1.2, the matrix the same as without it and the kick standing, the kick table 4 of 8 as the files, but `legs_wall_side_stands`
+failed (`r4_on7`): its following foot, hanging by the wall, was set down in the air and the stance ended 6.2 cm askew for 5. Not
+kept; removed. The kick's fall stays with the set, one kick of 24.
+
+**The film of two halves made again**, `Saved\Films\r4_pair` (`Tools\film-pair.ps1`, the blow on the chest from the right side at
+80 N*s, 1.8 to 4.4 s, the camera at a quarter following the body): the files three steps, the set two, and the body stands; the B
+half's hashes are the sweep's (`39cd9e9a`). At 0: the suite 440 of 440 with the hashes of `aq20_start`, 128 unit tests,
+`metrics_diff.py` the new value in the 427 scenarios with a body, the sessions SAME, `play.ps1 -Smoke` 15 of 15 rendered and not.

@@ -2010,6 +2010,8 @@ private:
 	double StaggerNeededLandS = -1.0;
 	/** R4 (balance.regroup_inside_after_step): when a needed step of this stand last came down; -1: none since the body was last off its feet. */
 	double LastNeededLandS = -1.0;
+	/** R4 (balance.regroup_inside_margin_cm): how far inside the support that step's capture point was as it touched. */
+	double LastNeededMarginCm = 0.0;
 	/** Whether the body leans into a push, is held by the world besides the floor under its feet, or is pushed or pulled by something that keeps at it (balance.regroup_held_n): no follow is asked for or gone on with. */
 	bool IsPushedOrHeld() const;
 	/** Follows asked for in the current stagger: at most two, so that a body pushed off a follow again and again does not walk on for good. */
