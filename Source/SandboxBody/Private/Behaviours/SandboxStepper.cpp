@@ -1,6 +1,7 @@
 #include "SandboxStepper.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxRegroup.h"
 #include "SandboxBodyProbe.h"
 #include "PhysicsControlComponent.h"
 #include "SandboxCore.h"
@@ -1109,7 +1110,7 @@ void FSandboxStepper::TickShift(double DeltaTime)
 				const FVector2D Between = (StanceMiddle + Middle(Soles[Pending.Plan.Side])) * 0.5;
 				Body.RegroupPoint = FMath::Lerp(StanceMiddle, Middle(Pending.TargetSole), Body.Tuning.Balance.RegroupInsideShare);
 				Body.RegroupBaseCm = Body.RegroupPoint - Between;
-				ShiftGoalCm = Body.RegroupBaseCm + Body.RegroupLead(DeltaTime);
+				ShiftGoalCm = Body.RegroupBaseCm + Body.Regroup->Lead(DeltaTime);
 			}
 		}
 	}
@@ -1118,7 +1119,7 @@ void FSandboxStepper::TickShift(double DeltaTime)
 		// A regrouping step ends with the feet side by side under the body: the body is held where the shift took it
 		// while the foot swings, the same way. (Let go along the step like any other shift, the goal went back toward
 		// the place the foot had left.)
-		ShiftGoalCm = Body.RegroupBaseCm + Body.RegroupLead(DeltaTime);
+		ShiftGoalCm = Body.RegroupBaseCm + Body.Regroup->Lead(DeltaTime);
 	}
 	else if (Body.Swing.bActive && bShiftHeld)
 	{

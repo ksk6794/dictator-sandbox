@@ -30,6 +30,7 @@ struct FSandboxPendingStep
 class FSandboxStepper final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
+	friend class FSandboxRegroup;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;

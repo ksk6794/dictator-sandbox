@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxRegroup;
 class FSandboxStepper;
 class FSandboxFallAim;
 class FSandboxFallBlend;
@@ -671,9 +672,12 @@ private:
 	FSandboxFallAim* FallAimer = nullptr;
 	/** The steps (balance.step_*): made always. */
 	FSandboxStepper* Stepper = nullptr;
+	/** The regrouping, the follow and the lead by a pull: made always. */
+	FSandboxRegroup* Regroup = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxRegroup;
 	friend class FSandboxStepper;
 	friend class FSandboxFallAim;
 	friend class FSandboxFallBlend;
@@ -1947,19 +1951,9 @@ private:
 	TArray<FSandboxStepRecord> StepLog;
 	/** Steps made in the current stagger. */
 	int32 StaggerSteps = 0;
-	/**
-	 * Regrouping: after recovery steps the feet stand wherever those put them (a lunge, crossed legs). Once the body
-	 * has stood still for balance.regroup_wait_s, a foot steps back to its place beside the other, as a person does:
-	 * the one whose move leaves the stance nearer under the body. The weight goes onto the other foot first
-	 * (UpdateShift, RegroupLead), the body rises on that leg as the foot to lift unloads (UpdateLowering), and the
-	 * foot lifts when the step will hold (FSandboxStepper::Update). RegroupLeft is how many such steps the last loss of balance
-	 * still allows.
-	 */
-	void UpdateRegroup(double DeltaTime);
 	/** The right foot's place from where the stance would have it beside the left one; the feet's places and the stance's vector with it (world, cm). */
 	FVector StanceError(FVector OutFootAt[2], FVector& OutStance) const;
 	int32 RegroupLeft = 0;
-	double RegroupQuietS = 0.0;
 	/**
 	 * L2 (balance.chosen_step; decision 96): a step that is chosen, not needed. One contact's sum on the upper trunk or on
 	 * the face (ChosenHitNs, since ChosenFeltS; asked for once a contact, bChosenAsked) asks for one step the way of the
@@ -1982,15 +1976,6 @@ private:
 		double AskedS = 0.0;
 	};
 	FChosenStep StepChosen;
-	/**
-	 * R4, the legs (balance.led_*; C29): a body led by a pull. Since when the holds have pulled the upright body level with
-	 * balance.led_from_n or more (-1: they do not), whether it is led now (after balance.led_wait_s), and how many steps it asked
-	 * for (a request a staggering body cannot take is asked again in the next tick, and counted again). UpdateLed asks; UpdateState and FSandboxStepper::Update make the steps as chosen ones.
-	 */
-	double LedSinceS = -1.0;
-	bool bLedByPull = false;
-	int32 LedAsks = 0;
-	void UpdateLed();
 	/** Decision 436: the lead dropped now is a turned walk's whose state is already cleared (ReleaseClipPose's fade). */
 	bool bTurnedRelease = false;
 	/** (Read only) how many walks a pull began. */
@@ -2031,7 +2016,7 @@ private:
 	bool bChosenAsked = false;
 	/**
 	 * L2 (balance.follow_step; decision 97): after a step for balance the other foot follows it. FollowDueS is when it
-	 * may be asked for (below 0: none is due), FollowSide the foot that follows. UpdateFollow asks for it as a regrouping
+	 * may be asked for (below 0: none is due), FollowSide the foot that follows. FSandboxRegroup::TickFollow asks for it as a regrouping
 	 * step (FSandboxStepRecord::bFollow) once no step is needed, and gives it up when it could not be asked for in a while.
 	 */
 	double FollowDueS = -1.0;
@@ -2051,13 +2036,10 @@ private:
 	int32 LastBalanceStepSide = -1;
 	/** Audit 10 (life.regroup_soon): when a step for balance of this stand last came down (not a regrouping step, not one asked from outside); -1: none since the body was last off its feet or led. */
 	double LastStaggerLandS = -1.0;
-	void UpdateFollow(double DeltaTime);
 	/** Whether the body leans into a push, is held by the world besides the floor under its feet, or is pushed or pulled by something that keeps at it (balance.regroup_held_n): no follow is asked for or gone on with. */
 	bool IsPushedOrHeld() const;
 	/** Follows asked for in the current stagger: at most two, so that a body pushed off a follow again and again does not walk on for good. */
 	int32 StaggerFollows = 0;
-	/** Asks for a regrouping step of Side to Target (StanceError's places), as UpdateRegroup and UpdateFollow do. False if it could not be asked for. */
-	bool RequestRegroupStep(int32 Side, const FVector& Target, bool bFollow);
 	/**
 	 * L2 (balance.regroup_always): how hard the world other than the floor under the feet and the shins, and things that
 	 * support, press on the body: this frame's impulses (OnBodyHit) and the force smoothed over a tenth of a second. A body
@@ -2178,8 +2160,6 @@ private:
 	/** ...the weight shift that puts the pelvis's goal there, and what is added to it while the capture point is not there yet. */
 	FVector2D RegroupBaseCm = FVector2D::ZeroVector;
 	FVector2D RegroupIntegralCm = FVector2D::ZeroVector;
-	/** The addition to a regrouping step's weight shift for this tick (advances RegroupIntegralCm). */
-	FVector2D RegroupLead(double DeltaTime);
 
 	FSandboxAssistLoad AssistLoad;
 	FSandboxAuthority Authority;
