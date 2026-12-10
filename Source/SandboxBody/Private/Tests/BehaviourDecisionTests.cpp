@@ -3,7 +3,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Misc/AutomationTest.h"
+#include "Behaviours/SandboxArmPull.h"
 #include "Behaviours/SandboxCover.h"
+#include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
@@ -390,6 +392,30 @@ bool FSandboxStruggleDecisionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("pulled for a reaction"), FSandboxStruggle::IsDraggedLying(true, true, 0.25, 0.25));
 	TestFalse(TEXT("not yet"), FSandboxStruggle::IsDraggedLying(true, true, 0.1, 0.25));
 	TestFalse(TEXT("the switch off"), FSandboxStruggle::IsDraggedLying(false, true, 1.0, 0.25));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxArmsDownDecisionTest, "DictatorSandbox.Body.Decisions.ArmsDownAndPull", DecisionTestFlags)
+bool FSandboxArmsDownDecisionTest::RunTest(const FString& Parameters)
+{
+	// On its back, with a keep once on it.
+	TestTrue(TEXT("face up"), SandboxBodyShared::IsOnBack(0.9, false));
+	TestFalse(TEXT("tilted, not yet on it"), SandboxBodyShared::IsOnBack(0.45, false));
+	TestTrue(TEXT("tilted, on it already: kept"), SandboxBodyShared::IsOnBack(0.45, true));
+	TestFalse(TEXT("turned off it"), SandboxBodyShared::IsOnBack(0.2, true));
+	// Decision 486: the arms let down on its back, the arms free; kept into a get-up.
+	TestTrue(TEXT("lying on its back, the arms free"), FSandboxSupineArms::ArmsDown(true, true, false, true, 0.9, false));
+	TestFalse(TEXT("the arms another's"), FSandboxSupineArms::ArmsDown(true, true, false, false, 0.9, false));
+	TestFalse(TEXT("on its side"), FSandboxSupineArms::ArmsDown(true, true, false, true, 0.2, false));
+	TestTrue(TEXT("getting up from it"), FSandboxSupineArms::ArmsDown(true, false, true, true, 0.0, true));
+	TestFalse(TEXT("getting up, not from it"), FSandboxSupineArms::ArmsDown(true, false, true, true, 0.9, false));
+	TestFalse(TEXT("the switch off"), FSandboxSupineArms::ArmsDown(false, true, false, true, 0.9, true));
+	// Audit 10 (life.arm_pull): a pull of the held arm begins when due on a body that stands, against a hand that holds.
+	TestTrue(TEXT("due, standing, held softly"), FSandboxArmPull::PullBegins(false, true, true, 40.0, 60.0));
+	TestFalse(TEXT("pulling already"), FSandboxArmPull::PullBegins(true, true, true, 40.0, 60.0));
+	TestFalse(TEXT("not due"), FSandboxArmPull::PullBegins(false, false, true, 40.0, 60.0));
+	TestFalse(TEXT("staggering"), FSandboxArmPull::PullBegins(false, true, false, 40.0, 60.0));
+	TestFalse(TEXT("the hand pulls"), FSandboxArmPull::PullBegins(false, true, true, 90.0, 60.0));
 	return true;
 }
 

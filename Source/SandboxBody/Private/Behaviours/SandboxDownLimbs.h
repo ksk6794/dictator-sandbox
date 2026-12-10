@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "SandboxBodyBehaviour.h"
+#include "SandboxBodyShared.h"
 
 /**
  * life.supine_arms (decisions 486 and 493): a body that lies on its back lets its arms down at once, the rest pose's arms over the
@@ -16,6 +17,14 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("life.supine_arms"); }
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
+	/**
+	 * AQ-14: the arms let down: lying on its back (kept so once down) with no other use of the arms, or getting up from a body whose arms
+	 * were down.
+	 */
+	static bool ArmsDown(bool bOn, bool bLying, bool bGettingUp, bool bArmsFree, double FrontZ, bool bWasDown)
+	{
+		return bOn && ((bLying && bArmsFree && SandboxBodyShared::IsOnBack(FrontZ, bWasDown)) || (bGettingUp && bWasDown));
+	}
 	/** The let-down arms' own muscles while the body lies, less by a cover's share. */
 	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const override;
 

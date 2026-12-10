@@ -63,7 +63,7 @@ void FSandboxArmPull::Tick(double DeltaTime)
 				UntilS[Side] = -1.0;
 				NextS[Side] = Body.ElapsedS + About(Life.ArmPullRestS, Shortest, Longest);
 			}
-			if (UntilS[Side] < 0.0 && Body.ElapsedS >= NextS[Side] && Body.States.Now == ESandboxBodyState::Standing && HeldN <= Life.ArmPullMaxN)
+			if (PullBegins(UntilS[Side] >= 0.0, Body.ElapsedS >= NextS[Side], Body.States.Now == ESandboxBodyState::Standing, HeldN, Life.ArmPullMaxN))
 			{
 				UntilS[Side] = Body.ElapsedS + About(Life.ArmPullS, Shortest, Longest);
 				++Body.BehaviourView.ArmPulls;

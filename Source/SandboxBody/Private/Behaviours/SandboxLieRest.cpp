@@ -77,15 +77,12 @@ void FSandboxLieRest::ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FS
 
 FSandboxLieRest::EStep FSandboxLieRest::Decide(bool bOn, bool bLying, bool bFree, bool bInPose, double FreeForS, double AfterS, double FrontZ, bool bGettingUp)
 {
-	// Fixed: on its back is the trunk's front within about 37 degrees of straight up (by where it points, not by the way it fell: a
-	// body rolls); a settled body turned past about 17 degrees above level is no longer on it.
-	constexpr double FlatZ = 0.6;
-	constexpr double TurnedZ = 0.3;
+	// On its back (SandboxBodyShared::IsOnBack); a settled body turned off it is no longer on it.
 	if (bOn && bLying && bFree && !bInPose && FreeForS >= AfterS)
 	{
-		return FrontZ >= FlatZ ? EStep::Settle : EStep::None;
+		return SandboxBodyShared::IsOnBack(FrontZ, false) ? EStep::Settle : EStep::None;
 	}
-	if (bInPose && bLying && (!bFree || FrontZ < TurnedZ))
+	if (bInPose && bLying && (!bFree || !SandboxBodyShared::IsOnBack(FrontZ, true)))
 	{
 		return EStep::LetGo;
 	}

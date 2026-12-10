@@ -21,18 +21,14 @@ void FSandboxSupineArms::Tick(double DeltaTime)
 	const double ElapsedS = Body.ElapsedS;
 	if (Life.SupineArms > 0.5 || bDown)
 	{
-		// Fixed, as life.lie_rest reads it: on its back within about 37 degrees of straight up; off it under about 17 degrees.
-		constexpr double FlatZ = 0.6;
-		constexpr double TurnedZ = 0.3;
+		// On its back as life.lie_rest reads it (SandboxBodyShared::IsOnBack).
 		const double FrontZ = Body.TrunkForward().Z;
 		// Decision 486: and while no other use has the arms, as life.lie_rest waits (a cover, a palm on the body or being let go, the
 		// knockdown's on the face among them and one still to come, a hand offered): each has its own pose, and the fall's is under it as before.
 		const bool bArmsFree = !Body.Cover->IsPosed() && Body.Cover->Share() <= 0.0 && !Body.Offer->State().bActive && !Body.PalmRun[0].bOn && !Body.PalmRun[1].bOn &&
 			!Body.PalmRun[0].bLetting && !Body.PalmRun[1].bLetting && Body.FaceHold->Hand() < 0 && !Body.KnockdownFace->IsPending();
 		bTaken = !bArmsFree;
-		const bool bOn = Life.SupineArms > 0.5 &&
-			((State == ESandboxBodyState::Lying && bArmsFree && FrontZ >= (bDown ? TurnedZ : FlatZ)) ||
-				(State == ESandboxBodyState::GetUp && bDown));
+		const bool bOn = ArmsDown(Life.SupineArms > 0.5, State == ESandboxBodyState::Lying, State == ESandboxBodyState::GetUp, bArmsFree, FrontZ, bDown);
 		if (bOn != bDown)
 		{
 			bDown = bOn;

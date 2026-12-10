@@ -20,6 +20,11 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("life.arm_pull"); }
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
+	/**
+	 * AQ-14: a pull of the held arm begins: none under way, due, on a body that stands, against a hand that holds rather than pulls
+	 * (life.arm_pull_max_n).
+	 */
+	static bool PullBegins(bool bPulling, bool bDue, bool bStanding, double HeldN, double MaxN) { return !bPulling && bDue && bStanding && HeldN <= MaxN; }
 	/** The turns of the arms that pull, over the pose's. */
 	void AddTurns(TArray<FSandboxPoseTurn>& Turns) const;
 

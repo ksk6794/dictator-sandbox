@@ -84,6 +84,17 @@ namespace SandboxBodyShared
 		return bShoulder && !bArmHeld && bHandFree && !bGuardArm && !bPalmOn && !bPalmLetting;
 	}
 
+	/**
+	 * AQ-14: a lying body on its back, by where the trunk's front points (its z), not by the way it fell (a body rolls): within about 37
+	 * degrees of straight up, and, once so (bAlready), until it has turned past about 17 degrees above level.
+	 */
+	inline bool IsOnBack(double FrontZ, bool bAlready)
+	{
+		constexpr double FlatZ = 0.6;
+		constexpr double TurnedZ = 0.3;
+		return FrontZ >= (bAlready ? TurnedZ : FlatZ);
+	}
+
 	/** A log at twice its limit cut to its latest Limit entries, before an entry is added (SetLogLimit; 0 keeps all). */
 	template <typename T>
 	void KeepLatest(TArray<T>& Log, int32 Limit)
