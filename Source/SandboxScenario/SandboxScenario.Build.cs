@@ -7,7 +7,7 @@ public class SandboxScenario : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		// Public: what the module's public headers include (AQ-6); everything else is private.
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Json", "SandboxCore", "SandboxBody", "SandboxInteraction" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Json", "SandboxCore", "SandboxBody", "SandboxInteraction", "SandboxCharacter" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicsCore", "RHI", "RenderCore", "HeadMountedDisplay", "Chaos" });
 		// The look of a turned thing, a bat (decision 495): a dynamic mesh made from its profile.
 		PrivateDependencyModuleNames.AddRange(new string[] { "GeometryFramework", "GeometryCore" });

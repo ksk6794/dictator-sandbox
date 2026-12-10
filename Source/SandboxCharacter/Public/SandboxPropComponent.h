@@ -12,7 +12,7 @@ class UBodySetup;
  * cube mesh on it for each box). A thing of a single box is a UBoxComponent as before.
  */
 UCLASS()
-class SANDBOXSCENARIO_API USandboxPropComponent : public UPrimitiveComponent
+class SANDBOXCHARACTER_API USandboxPropComponent : public UPrimitiveComponent
 {
 	GENERATED_BODY()
 

@@ -119,7 +119,7 @@ struct FSandboxFacePoseProxy : public FAnimInstanceProxy
 
 /** A native animation instance that gives its mesh the pose USandboxFaceRigComponent worked out (no Animation Blueprint). */
 UCLASS(Transient)
-class SANDBOXSCENARIO_API USandboxFacePoseInstance : public UAnimInstance
+class SANDBOXCHARACTER_API USandboxFacePoseInstance : public UAnimInstance
 {
 	GENERATED_BODY()
 
@@ -141,7 +141,7 @@ protected:
  * and nothing a run measures (the bones hash is the body mesh's).
  */
 UCLASS()
-class SANDBOXSCENARIO_API USandboxFaceRigComponent : public UActorComponent
+class SANDBOXCHARACTER_API USandboxFaceRigComponent : public UActorComponent
 {
 	GENERATED_BODY()
 

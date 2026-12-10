@@ -20,6 +20,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "SandboxCharacter",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "SandboxScenario",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

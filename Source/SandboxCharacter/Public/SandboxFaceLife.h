@@ -67,7 +67,7 @@ struct FSandboxLidFollow
  * times, and no draw of the body's moves, since the body's chance is another object. Seed 0 draws nothing and every pause is
  * the middle of its range. It reads no clock and knows no rig: the component adds what it gives to the blink's two controls.
  */
-class SANDBOXSCENARIO_API FSandboxFaceLife
+class SANDBOXCHARACTER_API FSandboxFaceLife
 {
 public:
 	/** Starts again from time 0 with this seed and tuning: the first blink comes one pause after the start. */

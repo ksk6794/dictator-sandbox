@@ -40,7 +40,7 @@ enum class ESandboxFaceBodyState : uint8
  * while it gets up; else nothing, calm. The blink: shut for a moment at a hit and through a wince. It knows no rig and no
  * body: the component tells it and carries its asks to the face's layers. Times are told and asked in order.
  */
-class SANDBOXSCENARIO_API FSandboxFaceReact
+class SANDBOXCHARACTER_API FSandboxFaceReact
 {
 public:
 	/** One ask of the face's layers: an expression's name ("none" empties the layer), its layer, the share of it, how long the change takes, and why. */

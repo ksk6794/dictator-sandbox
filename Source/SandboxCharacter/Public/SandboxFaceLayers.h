@@ -9,7 +9,7 @@
  * from where the face is. What the layers show is added to the controls the face has without them (its rest, a scenario's
  * keys), each control kept within 0 to 1: a blink over a squint shuts the eye and no more. Names are held in lower case.
  */
-class SANDBOXSCENARIO_API FSandboxFaceLayers
+class SANDBOXCHARACTER_API FSandboxFaceLayers
 {
 public:
 	/** Empties it: the layers by name and how many raw controls the rig has. */
