@@ -518,7 +518,8 @@
   "solver": {
     "position_iterations": 64,
     "velocity_iterations": 2,
-    "projection_iterations": 1
+    "projection_iterations": 1,
+    "decide_before_pose": 0
   },
   "surface": {
     "friction": 0.3,

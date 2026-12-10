@@ -1164,6 +1164,42 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 
 		// The target pose: how far the muscles' targets are from the reference pose, and how well they hold it.
 		Controller->GetControlView(View);
+		// AQ-20: the lag probe's joints, as this frame's step was asked to turn them and as they turned (read only). A frame's events
+		// are applied after this sample; events_before counts those applied in the frames before.
+		const double ProbeS = (FrameIndex + 1) * FixedDt;
+		if (Spec.LagProbeJoints.Num() > 0 && ProbeS >= Spec.LagProbeFromS - DtToleranceS && ProbeS <= Spec.LagProbeToS + DtToleranceS)
+		{
+			if (LagProbe.IsEmpty())
+			{
+				LagProbe = TEXT("frame,t_s,events_before");
+				for (const FString& Joint : Spec.LagProbeJoints)
+				{
+					LagProbe += FString::Printf(TEXT(",%s_target_step_deg,%s_turn_step_deg,%s_target_offset_deg,%s_error_deg"), *Joint, *Joint, *Joint, *Joint);
+				}
+				LagProbe += TEXT("\n");
+			}
+			LagProbe += FString::Printf(TEXT("%d,%.5f,%d"), FrameIndex, ProbeS, EventsApplied);
+			for (const FString& Joint : Spec.LagProbeJoints)
+			{
+				const FName Bone(*Joint);
+				const FSandboxMuscleView* Muscle = View.Muscles.FindByPredicate([&Bone](const FSandboxMuscleView& Each) { return Each.ChildBone == Bone; });
+				const FBodyInstance* Parent = Muscle ? Mesh->GetBodyInstance(Muscle->ParentBone) : nullptr;
+				const FBodyInstance* Child = Muscle ? Mesh->GetBodyInstance(Bone) : nullptr;
+				if (!Muscle || !Parent || !Child)
+				{
+					LagProbe += TEXT(",,,,");
+					continue;
+				}
+				const FQuat Turn = (Parent->GetUnrealWorldTransform().GetRotation().Inverse() * Child->GetUnrealWorldTransform().GetRotation()).GetNormalized();
+				const TPair<FQuat, FQuat>* Before = LagProbeBefore.Find(Bone);
+				const double TargetStepDeg = Before ? FMath::RadiansToDegrees(Muscle->TargetRelative.AngularDistance(Before->Key)) : 0.0;
+				const double TurnStepDeg = Before ? FMath::RadiansToDegrees(Turn.AngularDistance(Before->Value)) : 0.0;
+				LagProbe += FString::Printf(TEXT(",%.5f,%.5f,%.4f,%.4f"), TargetStepDeg, TurnStepDeg, FMath::RadiansToDegrees(Muscle->TargetOffsetRad),
+					FMath::RadiansToDegrees(Muscle->ErrorRad));
+				LagProbeBefore.Add(Bone, TPair<FQuat, FQuat>(Muscle->TargetRelative, Turn));
+			}
+			LagProbe += TEXT("\n");
+		}
 		if (StartAnchorsCm.Num() == 0)
 		{
 			for (const FSandboxAssistView& AssistView : View.Assists)
@@ -2318,6 +2354,12 @@ void UScenarioRunnerSubsystem::Finish()
 	if (bSaved && !Series.IsEmpty() && !FFileHelper::SaveStringToFile(Series, *SeriesFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{
 		Error = FString::Printf(TEXT("Cannot write '%s'"), *SeriesFile);
+		bSaved = false;
+	}
+	const FString LagProbeFile = FPaths::Combine(OutDir, TEXT("lag_probe.csv"));
+	if (bSaved && !LagProbe.IsEmpty() && !FFileHelper::SaveStringToFile(LagProbe, *LagProbeFile, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	{
+		Error = FString::Printf(TEXT("Cannot write '%s'"), *LagProbeFile);
 		bSaved = false;
 	}
 	const FString HandSeriesFile = FPaths::Combine(OutDir, TEXT("hands.csv"));

@@ -670,6 +670,17 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 		OutError = TEXT("'pose_prior_clips' must be a list of animation paths, beside the 'pose_prior' to write");
 		return false;
 	}
+	if (Json->HasField(TEXT("lag_probe")))
+	{
+		const TSharedPtr<FJsonObject>* Probe = nullptr;
+		if (!Json->TryGetObjectField(TEXT("lag_probe"), Probe) || !Probe || !(*Probe)->TryGetStringArrayField(TEXT("joints"), OutSpec.LagProbeJoints) ||
+			OutSpec.LagProbeJoints.Num() == 0 || !(*Probe)->TryGetNumberField(TEXT("from_s"), OutSpec.LagProbeFromS) ||
+			!(*Probe)->TryGetNumberField(TEXT("to_s"), OutSpec.LagProbeToS) || OutSpec.LagProbeToS <= OutSpec.LagProbeFromS)
+		{
+			OutError = TEXT("'lag_probe' must be {\"joints\": [bone, ...], \"from_s\": a time, \"to_s\": a later time}");
+			return false;
+		}
+	}
 	if (Json->HasField(TEXT("checkpoint_interval_s")))
 	{
 		if (!Json->TryGetNumberField(TEXT("checkpoint_interval_s"), OutSpec.CheckpointIntervalS) || OutSpec.CheckpointIntervalS <= 0.0)

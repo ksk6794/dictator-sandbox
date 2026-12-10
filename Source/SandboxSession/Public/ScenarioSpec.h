@@ -304,6 +304,13 @@ struct SANDBOXSESSION_API FScenarioSpec
 	FString PosePrior;
 	/** With these clips the run first makes that database of them and writes it, instead of reading it. */
 	TArray<FString> PosePriorClips;
+	/**
+	 * AQ-20: the joints (child bones of muscles) whose muscle's target, as the solver was handed it, and whose turn relative to
+	 * the parent body are written frame by frame from LagProbeFromS to LagProbeToS, to lag_probe.csv. Read only. Empty: none.
+	 */
+	TArray<FString> LagProbeJoints;
+	double LagProbeFromS = 0.0;
+	double LagProbeToS = 0.0;
 
 	/** Optional map package (e.g. /Game/Generated/Maps/TestRoom). Empty: the runner builds a bare floor. */
 	FString MapPath;

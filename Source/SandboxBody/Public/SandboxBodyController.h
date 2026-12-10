@@ -432,7 +432,24 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void OnUnregister() override;
 
+	/** AQ-20: the second half of the tick, after the mesh's animation, when solver.decide_before_pose split it: the targets' cache and the push. */
+	void PushToSolver();
+
 private:
+	/** AQ-20: the tick function of PushToSolver, prerequisite the mesh's own (solver.decide_before_pose). */
+	struct FPushTick : public FTickFunction
+	{
+		TWeakObjectPtr<USandboxBodyController> Owner;
+		virtual void ExecuteTick(float DeltaTime, ELevelTick TickType, ENamedThreads::Type CurrentThread, const FGraphEventRef& MyCompletionGraphEvent) override;
+		virtual FString DiagnosticMessage() override { return TEXT("USandboxBodyController::PushToSolver"); }
+	};
+	FPushTick PushTick;
+	/** AQ-20: the tick is split around the mesh's animation (solver.decide_before_pose at the start). */
+	bool bDecidesBeforePose = false;
+	/** AQ-20: a push the first half of this frame's tick left for the second, with the frame's time. */
+	bool bPushDue = false;
+	float PushDeltaS = 0.0f;
+
 	struct FMuscle
 	{
 		FName Control;

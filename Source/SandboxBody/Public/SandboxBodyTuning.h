@@ -83,6 +83,12 @@ struct FSandboxSolverTuning
 	double PositionIterations = 0.0;
 	double VelocityIterations = 0.0;
 	double ProjectionIterations = 0.0;
+	/**
+	 * AQ-20 (decision 563): 1 splits the controller's tick around the mesh's animation, the decisions before it and the targets' cache
+	 * and the push to the solver after it, so that a pose asked in a tick reaches the solver in that frame's step; 0 (as before): one
+	 * tick after the mesh's animation, which takes the pose the tick before asked for, a frame late. Read when the controller starts.
+	 */
+	double DecideBeforePose = 0.0;
 };
 
 /**

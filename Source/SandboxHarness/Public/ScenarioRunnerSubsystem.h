@@ -396,6 +396,10 @@ private:
 	FString Series;
 	/** hands.csv: one line per frame of a run with hands: each hand's gap to its target, speeds and forces. */
 	FString HandSeries;
+	/** lag_probe.csv (AQ-20): the scenario's lag_probe joints frame by frame, their muscles' targets and their turns. Read only. */
+	FString LagProbe;
+	/** The frame before's target and turn of each lag_probe joint, relative to its parent. */
+	TMap<FName, TPair<FQuat, FQuat>> LagProbeBefore;
 	/** What each hand holds and how it lay in the hand the first frame it was held, for hands.csv's <hand>_held_turn_deg. Read only. */
 	struct FHeldTurn
 	{

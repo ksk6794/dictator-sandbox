@@ -113,6 +113,14 @@ void USandboxBodyController::OnUnregister()
 	{
 		Mesh->OnComponentHit.RemoveDynamic(this, &USandboxBodyController::OnBodyHit);
 	}
+	if (PushTick.IsTickFunctionRegistered())
+	{
+		if (Mesh)
+		{
+			Mesh->RemoveTickPrerequisiteComponent(this);
+		}
+		PushTick.UnRegisterTickFunction();
+	}
 	ReleaseIslandRefresh();
 	StopCollectingPushes();
 	Super::OnUnregister();
@@ -564,7 +572,23 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	Mesh->OnComponentHit.AddUniqueDynamic(this, &USandboxBodyController::OnBodyHit);
 
 	// Run after the mesh has evaluated its animation pose for this frame: that pose is the muscles' target.
-	AddTickPrerequisiteComponent(Mesh);
+	// AQ-20 (solver.decide_before_pose): or split around it, the decisions before the mesh's animation, so that it evaluates the pose
+	// this tick asks for, and the targets' cache and the push after it (PushToSolver).
+	bDecidesBeforePose = Tuning.Solver.DecideBeforePose > 0.5;
+	if (bDecidesBeforePose)
+	{
+		Mesh->AddTickPrerequisiteComponent(this);
+		PushTick.Owner = this;
+		PushTick.TickGroup = TG_PrePhysics;
+		PushTick.bCanEverTick = true;
+		PushTick.bStartWithTickEnabled = true;
+		PushTick.RegisterTickFunction(GetComponentLevel());
+		PushTick.AddPrerequisite(Mesh, Mesh->PrimaryComponentTick);
+	}
+	else
+	{
+		AddTickPrerequisiteComponent(Mesh);
+	}
 	Params = &InParams;
 	ParamsRevision = InParams.GetRevision();
 	States.Start(0.0);
@@ -9223,6 +9247,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	Sense.SupportStepS = DeltaTime;
 
+	// AQ-20: split, the cache is taken after the mesh's animation has evaluated what this tick asks (PushToSolver).
+	if (!bDecidesBeforePose)
 	{
 		SANDBOX_TIMED_SCOPE(ControlTargetCaches, BodyControls);
 		Control->UpdateTargetCaches(DeltaTime);
@@ -9367,6 +9393,12 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	UpdateClipPose(DeltaTime);
 	UpdatePoseTurns();
 	UpdateAssistLoad();
+	if (bDecidesBeforePose)
+	{
+		bPushDue = true;
+		PushDeltaS = DeltaTime;
+	}
+	else
 	{
 		SANDBOX_TIMED_SCOPE(ControlUpdate, BodyControls);
 		Control->UpdateControls(DeltaTime);
@@ -9374,6 +9406,32 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 
 	// Advanced last: during a tick this is the time at which the coming physics step begins.
 	ElapsedS += DeltaTime;
+}
+
+void USandboxBodyController::PushToSolver()
+{
+	// Only after a first half in this frame: none before the mesh's first pose, or for a body that does not tick.
+	if (!bPushDue || !Control)
+	{
+		return;
+	}
+	bPushDue = false;
+	{
+		SANDBOX_TIMED_SCOPE(ControlTargetCaches, BodyControls);
+		Control->UpdateTargetCaches(PushDeltaS);
+	}
+	{
+		SANDBOX_TIMED_SCOPE(ControlUpdate, BodyControls);
+		Control->UpdateControls(PushDeltaS);
+	}
+}
+
+void USandboxBodyController::FPushTick::ExecuteTick(float DeltaTime, ELevelTick TickType, ENamedThreads::Type CurrentThread, const FGraphEventRef& MyCompletionGraphEvent)
+{
+	if (USandboxBodyController* Controller = Owner.Get())
+	{
+		Controller->PushToSolver();
+	}
 }
 
 double USandboxBodyController::DecisionMarginCm() const

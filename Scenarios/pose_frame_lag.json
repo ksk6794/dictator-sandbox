@@ -1,0 +1,22 @@
+{
+  "name": "pose_frame_lag",
+  "description": "AQ-20 (decision 563): one pose asked at a known frame and the frame its muscles' targets reach the solver and the joints begin to turn. The pelvis pinned and the assist off as in clip_pose_hold; the pose's blend 0, so the target jumps in one frame; lag_probe.csv has the joints frame by frame.",
+  "duration_s": 3.0,
+  "body": {
+    "character": "default",
+    "location_cm": [0, 0, 0],
+    "control": "active"
+  },
+  "lag_probe": { "joints": ["upperarm_r", "lowerarm_r", "thigh_l", "spine_03"], "from_s": 1.95, "to_s": 2.1 },
+  "events": [
+    { "t": 0.0, "type": "pin", "body": "pelvis", "lock_rotation": true },
+    { "t": 1.0, "type": "console", "command": "Sandbox.Tune assist.pelvis.horizontal_n_per_m=0,assist.pelvis.angular_nm_per_rad=0,assist.chest.angular_nm_per_rad=0,assist.feet.horizontal_n_per_m=0,assist.feet.vertical_n_per_m=0,assist.feet.angular_nm_per_rad=0,poses.blend_s=0" },
+    { "t": 2.0, "type": "clip_pose", "clip": "/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_stand_B", "time_s": 5.0 }
+  ],
+  "expect": {
+    "tuning_changes": 1,
+    "fell": false,
+    "max_energy_gain_j": 5.0,
+    "max_joint_stretch_cm": 3.0
+  }
+}
