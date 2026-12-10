@@ -88,3 +88,33 @@ private:
 	double GoalYawDeg = 0.0;
 	double GoalPitchDeg = 0.0;
 };
+
+/** AQ-14: the looks' own decisions, as arithmetic on what the controller measured (each asks the arbiter above for the gaze). */
+struct FSandboxLooks
+{
+	/** R6 and R10 (behaviour.watch_lying): a body that has lain for watch_lying_after_s, not posed from outside, watches the player. */
+	static bool WatchesLying(bool bOn, bool bLying, double LainS, double AfterS, bool bPosedFromOutside)
+	{
+		return bOn && bLying && LainS >= AfterS && !bPosedFromOutside;
+	}
+	/** Audit 10 (life.hold_look): held for HeldS past its delay, at the hand for hold_look_s, then at whose it is for hold_look_away_s, by turns. */
+	static bool HoldLookAtHand(double HeldS, double AtHandS, double AwayS) { return FMath::Fmod(HeldS, AtHandS + AwayS) < AtHandS; }
+	/**
+	 * Decision 448 (life.prone_turn): on its front, the trunk's front (its z) within about 37 degrees of straight down, and once turned kept to
+	 * about 27 degrees further, so that a body on the edge does not turn and return by turns.
+	 */
+	static bool IsProne(double FrontZ, bool bTurned)
+	{
+		constexpr double ProneZ = -0.6;
+		constexpr double ProneKeepZ = -0.45;
+		return FrontZ <= (bTurned ? ProneKeepZ : ProneZ);
+	}
+	/** The side a head already turned past 2 degrees keeps (+1 left, -1 right), or 0: the side is drawn. */
+	static int32 ProneSideKept(double YawDeg)
+	{
+		constexpr double TurnedDeg = 2.0;
+		return YawDeg > TurnedDeg ? 1 : YawDeg < -TurnedDeg ? -1 : 0;
+	}
+	/** The turn toward the side's goal, at most StepDeg this tick. */
+	static double ProneTurnStep(double YawDeg, double GoalDeg, double StepDeg) { return YawDeg + FMath::Clamp(GoalDeg - YawDeg, -StepDeg, StepDeg); }
+};

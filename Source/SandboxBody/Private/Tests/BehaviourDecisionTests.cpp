@@ -10,6 +10,7 @@
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxStepper.h"
 #include "Behaviours/SandboxStayDown.h"
+#include "SandboxGazeClaims.h"
 
 // AQ-14: each behaviour's decision on made-up values, as the behaviour makes it each tick.
 
@@ -248,6 +249,33 @@ bool FSandboxGiveUpDecisionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("waited long in all"), FSandboxGetUp::JudgeStall(0.5, 2.0, false, 6.5, 6.0) == EStallEnd::Waited);
 	TestTrue(TEXT("waited long in all, held down now: waited"), FSandboxGetUp::JudgeStall(0.5, 2.0, true, 6.5, 6.0) == EStallEnd::Waited);
 	TestTrue(TEXT("no bound on the waiting"), FSandboxGetUp::JudgeStall(0.5, 2.0, false, 60.0, 0.0) == EStallEnd::GoesOn);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxLooksDecisionTest, "DictatorSandbox.Body.Decisions.Looks", DecisionTestFlags)
+bool FSandboxLooksDecisionTest::RunTest(const FString& Parameters)
+{
+	// The watch of a lying body, after it has lain a moment.
+	TestTrue(TEXT("lain long enough: it watches"), FSandboxLooks::WatchesLying(true, true, 2.0, 1.5, false));
+	TestFalse(TEXT("not yet"), FSandboxLooks::WatchesLying(true, true, 1.0, 1.5, false));
+	TestFalse(TEXT("posed from outside"), FSandboxLooks::WatchesLying(true, true, 2.0, 1.5, true));
+	TestFalse(TEXT("standing"), FSandboxLooks::WatchesLying(true, false, 2.0, 1.5, false));
+	TestFalse(TEXT("the switch off"), FSandboxLooks::WatchesLying(false, true, 2.0, 1.5, false));
+	// Held: at the hand, then at whose it is, by turns.
+	TestTrue(TEXT("first at the hand"), FSandboxLooks::HoldLookAtHand(0.0, 1.5, 1.0));
+	TestFalse(TEXT("then away"), FSandboxLooks::HoldLookAtHand(1.8, 1.5, 1.0));
+	TestTrue(TEXT("then at the hand again"), FSandboxLooks::HoldLookAtHand(2.6, 1.5, 1.0));
+	// On its front: the face turned to a side, kept once turned.
+	TestTrue(TEXT("face down"), FSandboxLooks::IsProne(-0.9, false));
+	TestFalse(TEXT("on its side, not turned"), FSandboxLooks::IsProne(-0.5, false));
+	TestTrue(TEXT("on its side, turned: kept"), FSandboxLooks::IsProne(-0.5, true));
+	TestFalse(TEXT("past the keep"), FSandboxLooks::IsProne(-0.4, true));
+	TestEqual(TEXT("a head turned left keeps the left"), FSandboxLooks::ProneSideKept(5.0), 1);
+	TestEqual(TEXT("one turned right the right"), FSandboxLooks::ProneSideKept(-5.0), -1);
+	TestEqual(TEXT("one ahead draws"), FSandboxLooks::ProneSideKept(1.0), 0);
+	TestEqual(TEXT("a step toward the goal"), FSandboxLooks::ProneTurnStep(0.0, 40.0, 0.5), 0.5);
+	TestEqual(TEXT("the last of it"), FSandboxLooks::ProneTurnStep(39.8, 40.0, 0.5), 40.0);
+	TestEqual(TEXT("back toward a goal on the other side"), FSandboxLooks::ProneTurnStep(10.0, -40.0, 0.5), 9.5);
 	return true;
 }
 

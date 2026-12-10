@@ -9114,8 +9114,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		}
 	}
 	// R6 and R10 (behaviour.watch_lying; FR-48): a body that lies watches the player standing over it, after it has lain a moment.
-	if (GazeClaims.WouldHold(ESandboxGazeUser::Watch) && Tuning.Behaviour.WatchLying > 0.5 && States.Now == ESandboxBodyState::Lying &&
-		ElapsedS - States.EnteredS >= Tuning.Behaviour.WatchLyingAfterS && !IsPosedFromOutside())
+	if (GazeClaims.WouldHold(ESandboxGazeUser::Watch) && FSandboxLooks::WatchesLying(Tuning.Behaviour.WatchLying > 0.5, States.Now == ESandboxBodyState::Lying,
+		ElapsedS - States.EnteredS, Tuning.Behaviour.WatchLyingAfterS, IsPosedFromOutside()))
 	{
 		FVector ViewerCm;
 		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
@@ -9157,7 +9157,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		// (Never with the look about: that one asks only while nothing holds or presses the body.)
 		if (HeldS >= 0.0 && GazeClaims.WouldHold(ESandboxGazeUser::HoldLook))
 		{
-			const bool bAtHand = FMath::Fmod(HeldS, Tuning.Life.HoldLookS + Tuning.Life.HoldLookAwayS) < Tuning.Life.HoldLookS;
+			const bool bAtHand = FSandboxLooks::HoldLookAtHand(HeldS, Tuning.Life.HoldLookS, Tuning.Life.HoldLookAwayS);
 			if (bAtHand && !bHoldLookAtHand)
 			{
 				++BehaviourView.HoldLooks;
@@ -9195,23 +9195,19 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (Tuning.Life.ProneTurn > 0.5 && GazeClaims.WouldHold(ESandboxGazeUser::ProneTurn) && States.Now == ESandboxBodyState::Lying &&
 		ElapsedS - States.EnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !Cover->bPosed && Sense.Holds.IsEmpty())
 	{
-		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down), and,
-		// once turned, kept to about 27 degrees further so that a body on the edge does not turn and return by turns (the review).
-		constexpr double ProneZ = -0.6;
-		constexpr double ProneKeepZ = -0.45;
-		if (TrunkForward().Z <= (ProneTurnSide != 0 ? ProneKeepZ : ProneZ))
+		// On its front (as life.lie_rest's back, upside down), kept further once turned (the review): FSandboxLooks::IsProne.
+		if (FSandboxLooks::IsProne(TrunkForward().Z, ProneTurnSide != 0))
 		{
 			if (ProneTurnSide == 0)
 			{
-				// Fixed: a head already turned this far keeps its side.
-				constexpr double TurnedDeg = 2.0;
-				ProneTurnSide = GazeYawDeg > TurnedDeg ? 1 : GazeYawDeg < -TurnedDeg ? -1 : IdleDraw(FSandboxChance::EPurpose::ProneTurn, ProneTurnDraws) >= 0.5 ? 1 : -1;
+				// A head already turned keeps its side; else it is drawn.
+				const int32 Kept = FSandboxLooks::ProneSideKept(GazeYawDeg);
+				ProneTurnSide = Kept != 0 ? Kept : IdleDraw(FSandboxChance::EPurpose::ProneTurn, ProneTurnDraws) >= 0.5 ? 1 : -1;
 				++BehaviourView.ProneTurns;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the body on its front turns its face to the %s"), ElapsedS, ProneTurnSide > 0 ? TEXT("left") : TEXT("right"));
 			}
 			const double Goal = ProneTurnSide * Tuning.Life.ProneTurnYawDeg;
-			const double Step = Tuning.Life.ProneTurnDps * DeltaTime;
-			const double Next = GazeYawDeg + FMath::Clamp(Goal - GazeYawDeg, -Step, Step);
+			const double Next = FSandboxLooks::ProneTurnStep(GazeYawDeg, Goal, Tuning.Life.ProneTurnDps * DeltaTime);
 			GazeClaims.Ask(ESandboxGazeUser::ProneTurn, Next, 0.0);
 		}
 	}
