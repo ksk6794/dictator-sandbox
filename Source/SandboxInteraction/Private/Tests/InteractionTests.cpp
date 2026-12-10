@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "SandboxDesktopTargetSource.h"
 #include "SandboxInteractionTuning.h"
@@ -115,6 +116,45 @@ bool FInteractionTuningRepoFilesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("effector value"), Changed.Hand.MaxForceN, 120.0);
 	TestEqual(TEXT("tool value"), Changed.Tools.ImpulseNs, 80.0);
 	TestFalse(TEXT("the tuning differs from the files"), Changed.HasSameValues(Tuning));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInteractionTuningMissingTest, "DictatorSandbox.Interaction.Tuning.MissingValueIsAnError", InteractionTestFlags)
+bool FInteractionTuningMissingTest::RunTest(const FString& Parameters)
+{
+	// AQ-24: a value of the table that the files lack, or that is out of its range, is refused with its name; the files as they are load.
+	const FString Directory = FPaths::Combine(FPaths::ProjectConfigDir(), TEXT("Tuning"));
+	TMap<FString, FString> Documents;
+	for (const TCHAR* File : { TEXT("body.json"), TEXT("effectors.json"), TEXT("poses.json"), TEXT("tools.json") })
+	{
+		FString Text;
+		if (!TestTrue(FString::Printf(TEXT("%s reads"), File), FFileHelper::LoadFileToString(Text, *FPaths::Combine(Directory, File))))
+		{
+			return false;
+		}
+		Documents.Add(File, Text);
+	}
+	FString Error;
+	FSandboxParamStore Whole = FSandboxParamStore::Get().CloneSchema();
+	TestTrue(TEXT("the files as they are load"), Whole.LoadFromText(Documents, Error));
+
+	TMap<FString, FString> Lacking = Documents;
+	const FString Line = TEXT("\"held_turn_max_kg\":");
+	FString& Effectors = Lacking.FindChecked(TEXT("effectors.json"));
+	const int32 At = Effectors.Find(Line);
+	if (!TestTrue(TEXT("the files name effectors.hand.held_turn_max_kg"), At != INDEX_NONE))
+	{
+		return false;
+	}
+	const int32 LineEnd = Effectors.Find(TEXT("\n"), ESearchCase::CaseSensitive, ESearchDir::FromStart, At);
+	Effectors.RemoveAt(At, LineEnd - At);
+	FSandboxParamStore Store = FSandboxParamStore::Get().CloneSchema();
+	TestFalse(TEXT("without it they do not load"), Store.LoadFromText(Lacking, Error));
+	TestTrue(TEXT("and the reason names it"), Error.Contains(TEXT("effectors.hand.held_turn_max_kg")));
+
+	TestTrue(TEXT("the whole files load again"), Store.LoadFromText(Documents, Error));
+	TestFalse(TEXT("a switch that is neither 0 nor 1 is refused"), Store.SetOverrides(TEXT("tools.props.surface=0.5"), Error));
+	TestTrue(TEXT("and the reason says so"), Error.Contains(TEXT("must be 0 or 1")));
 	return true;
 }
 
