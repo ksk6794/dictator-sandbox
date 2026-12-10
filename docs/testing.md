@@ -20841,3 +20841,43 @@ point of the tick (`UpdateLimbClaims`), and no target; to write the targets they
 point, and so would the 35 other calls that set a limb's bend, its frame, its end's aim or clear its settings, and the scenario's foot
 targets the runner sets. With the measure above the arbiter would only route what is written today; it is a step of its own,
 with that measure to start from.
+
+## AQ-14: unit tests for the decisions (10 December 2026)
+
+Built, in twenty steps (`e80ac8f` to `50bb55d`), each a commit of its own with AQ-11's checks (the suite against `aq4` 444 of
+444 with the same hashes and no outcome changed, `metrics_diff.py` SAME, the sessions at seed 1 every line the same, three takes
+3 of 3). Each step takes a decision a behaviour made inline on what its tick measured and makes it a static function of those
+values, the same expressions in the same order, which the tick then calls; the draws of the run's chance are made where they
+were and passed in. `Source/SandboxBody/Private/Tests/BehaviourDecisionTests.cpp` tests each on made-up values, 26 tests, and
+the unit tests went from 97 to 123; all of them run in 1.6 s of the engine's own count (the plan's bound is 15 s).
+
+- When to step: the capture point's judgement (`FSandboxStepper::JudgeStepNeed`), the place a blow asks a chosen step for
+  (`IsHeadFromFront`, `IsUpperTrunk`), the other foot's follow (`FSandboxRegroup::FollowLapses`, `FollowReady`), the lean into a
+  held push (`FSandboxStrategies::LeanInto`), the led walk's pace (`FSandboxPullWalk::TautShare`, `WalkRate`).
+- When to give up: what holds a get-up back (`FSandboxGetUp::CanBegin` on `FGate`, the same reasons in the same order), the drag
+  of decision 18 (`IsDragged`), a clip that stood or waited (`JudgeStall`); what a hit takes of the world's pull, decisions 20
+  and 34 (`FSandboxCarryAim::HitFreeAfter`, `KeptOfStruck`, `SpreadFreed`).
+- When to cover and to stay down: the protective pose and its tire (`FSandboxCover::HoldsPose`, `IsTired`), staying down's near
+  and wishes (`FSandboxStayDown::IsNear`, `Wishes`), the cover's palms (`FSandboxCoverPalms::Covering`, `WantLapses`), the hand
+  offered (`FSandboxOffer::JudgeEnd`, `HasReacted`), the struggle (`FSandboxStruggle::PullsLying`, `IsDraggedLying`), the lie
+  rest (`FSandboxLieRest::Decide`), on its back (`SandboxBodyShared::IsOnBack`, which the lie rest and the let-down arms each fixed
+  apart), the arms and legs let down (`FSandboxSupineArms::ArmsDown`, `FSandboxProneLegs::LegsDown`).
+- Where to look: the watch of a lying body, the held body's look by turns, the prone face's turn (`FSandboxLooks` beside the
+  gaze's arbiter), the look about (`FSandboxIdleLife::LookEnds`, `LookFromDraws`), the brace for a blow seen coming and what
+  followed it (`FSandboxPerception::Braces`, `Followed`).
+- Where to hold a palm: an arm free for one (`SandboxBodyShared::IsArmFreeForPalm`, which the held place's hand and the hurt leg's
+  each wrote out), the held place's hand (`FSandboxHoldHand::ChooseHand`), the struck face's hand (`FSandboxFaceHold::PalmSideOf`),
+  the knockdown's face hold (`FSandboxKnockdownFace::PendingLapses`, `PalmsNeverCame`), the hurt trunk's one try
+  (`FSandboxHurtTrunk::TryLapses`, `TryNow`), the belly's hold (`FSandboxBellyHold::Holds`), the table's palming arm
+  (`FSandboxTablePalms::PalmArmStrength`), the held arm's answer (`FSandboxHeldArms::JudgeAnswer`), its pull
+  (`FSandboxArmPull::PullBegins`).
+- The rest: the fear (`FSandboxFear::Raised`, `Left`), the stir and the breath (`FSandboxStir::Left`, `Raised`, `BreathPerMin`), the
+  variation and the arms' swing (`FSandboxVary::Around`, `FollowShare`, `FSandboxArmSwing::SwingGoal`), the head kept level
+  (`FSandboxHeadLevel::Levels`, `EaseS`), the fall's failed step and reach (`FSandboxFall::FallStepBegins`, `FallStepEnds`,
+  `FSandboxFallAim::Wants`, `WayOf`), the fall's ways (`FSandboxFallBlend::WaysOf`); and the share every behaviour eased in and out
+  by the same two lines written ten times, now `SandboxBodyShared::EaseShare`, `EaseShareIn` and `EaseShareInOut`.
+
+Every behaviour AQ-11 moved has a decision under test (the hurt leg's through the free arm it shares with the held place's hand);
+AQ-10's transitions had theirs already (`DictatorSandbox.Body.States.*`: the table, every condition). The tests reach the
+decisions, not the ticks around them: what a behaviour senses, and what it does with a decision (a target, a pose, a log), is
+still measured by the suite. A full build after the last step: 99.2 s, no warning.
