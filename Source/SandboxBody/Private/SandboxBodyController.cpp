@@ -6187,17 +6187,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 						UE_LOG(LogSandbox, Display, TEXT("Body controller: the struck place of the head %.1f cm over its middle%s"), On.Z - HeadBody->GetCOMPosition().Z, bAtEar ? TEXT(", held with the elbow up") : TEXT(""));
 						const FVector Right = FVector::CrossProduct(FVector::UpVector, TrunkAhead).GetSafeNormal();
 						const double Across = FVector::DotProduct(FaceHold->FromWay, Right);
-						if (FMath::Abs(Across) >= Tuning.Behaviour.PalmSideShare)
-						{
-							FaceHold->PalmSide = Across > 0.0 ? 1 : 0;
-						}
-						else
-						{
-							const FSandboxSensedBody* Left = SenseBody(Shoulders[0]);
-							const FSandboxSensedBody* RightArm = SenseBody(Shoulders[1]);
-							FaceHold->PalmSide = Left && RightArm && FVector::DistSquared(Left->GetUnrealWorldTransform().GetLocation(), On) + 1.0 <
-								FVector::DistSquared(RightArm->GetUnrealWorldTransform().GetLocation(), On) ? 0 : 1;
-						}
+						const FSandboxSensedBody* Left = SenseBody(Shoulders[0]);
+						const FSandboxSensedBody* RightArm = SenseBody(Shoulders[1]);
+						const bool bShoulders = Left && RightArm;
+						FaceHold->PalmSide = FSandboxFaceHold::PalmSideOf(Across, Tuning.Behaviour.PalmSideShare, bShoulders,
+							bShoulders ? FVector::DistSquared(Left->GetUnrealWorldTransform().GetLocation(), On) : 0.0,
+							bShoulders ? FVector::DistSquared(RightArm->GetUnrealWorldTransform().GetLocation(), On) : 0.0);
 					}
 				}
 			}

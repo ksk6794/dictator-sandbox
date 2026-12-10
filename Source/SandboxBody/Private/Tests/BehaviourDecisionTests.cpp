@@ -3,6 +3,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Misc/AutomationTest.h"
+#include "Behaviours/SandboxCover.h"
+#include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
 #include "Behaviours/SandboxLieRest.h"
@@ -141,6 +143,37 @@ bool FSandboxStayDownDecisionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("offering a hand, heard"), Offering.bAfraidNear && !Offering.bWanted && !Offering.bPoseWanted);
 	const FSandboxStayDown::FWishes Off = FSandboxStayDown::Wishes(false, true, true, false, false, false, false);
 	TestTrue(TEXT("the switch off: nothing"), !Off.bAfraidNear && !Off.bWanted && !Off.bPoseWanted);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFaceHoldDecisionTest, "DictatorSandbox.Body.Decisions.FaceHoldHand", DecisionTestFlags)
+bool FSandboxFaceHoldDecisionTest::RunTest(const FString& Parameters)
+{
+	// The hand of the side the blow came from; from ahead or behind, the one whose shoulder is nearer the struck place.
+	TestEqual(TEXT("from the right"), FSandboxFaceHold::PalmSideOf(0.8, 0.5, true, 100.0, 400.0), 1);
+	TestEqual(TEXT("from the left"), FSandboxFaceHold::PalmSideOf(-0.8, 0.5, true, 400.0, 100.0), 0);
+	TestEqual(TEXT("from ahead, the left shoulder nearer"), FSandboxFaceHold::PalmSideOf(0.1, 0.5, true, 100.0, 400.0), 0);
+	TestEqual(TEXT("from ahead, the right shoulder nearer"), FSandboxFaceHold::PalmSideOf(-0.1, 0.5, true, 400.0, 100.0), 1);
+	TestEqual(TEXT("as near as each other: the right"), FSandboxFaceHold::PalmSideOf(0.0, 0.5, true, 200.0, 200.5), 1);
+	TestEqual(TEXT("no shoulders: the right"), FSandboxFaceHold::PalmSideOf(0.0, 0.5, false, 0.0, 0.0), 1);
+	TestEqual(TEXT("just at the share"), FSandboxFaceHold::PalmSideOf(-0.5, 0.5, true, 400.0, 100.0), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxCoverDecisionTest, "DictatorSandbox.Body.Decisions.Cover", DecisionTestFlags)
+bool FSandboxCoverDecisionTest::RunTest(const FString& Parameters)
+{
+	// The protective pose while down and not held up, wanted or covering; it tires held long with no hit.
+	TestTrue(TEXT("down and afraid"), FSandboxCover::HoldsPose(true, false, true, false));
+	TestTrue(TEXT("down and covering a hit"), FSandboxCover::HoldsPose(false, true, true, false));
+	TestFalse(TEXT("standing"), FSandboxCover::HoldsPose(true, true, false, false));
+	TestFalse(TEXT("held up"), FSandboxCover::HoldsPose(true, true, true, true));
+	TestFalse(TEXT("neither wanted nor covering"), FSandboxCover::HoldsPose(false, false, true, false));
+	TestTrue(TEXT("held long with no hit: tired"), FSandboxCover::IsTired(true, true, false, 6.0, 5.0));
+	TestFalse(TEXT("not yet long"), FSandboxCover::IsTired(true, true, false, 4.0, 5.0));
+	TestFalse(TEXT("covering a hit does not tire"), FSandboxCover::IsTired(true, true, true, 6.0, 5.0));
+	TestFalse(TEXT("not held"), FSandboxCover::IsTired(true, false, false, 6.0, 5.0));
+	TestFalse(TEXT("the switch off"), FSandboxCover::IsTired(false, true, false, 6.0, 5.0));
 	return true;
 }
 

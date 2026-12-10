@@ -276,7 +276,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 	// protect_hold_s after a hit that starts a cover (StartCover: the head, the trunk, the groin, a leg; step 6 in part).
 	const bool bDownNow = Body.States.Now == ESandboxBodyState::Lying || (Body.States.Now == ESandboxBodyState::Falling && (Body.bAfraidGivenUp || Body.bProtectGivenUp));
 	const bool bCovering = Limits.Protect > 0.5 && Body.ElapsedS < UntilS;
-	const bool bPose = (bPoseWanted || bCovering) && bDownNow && !Body.bHeldUp;
+	const bool bPose = HoldsPose(bPoseWanted, bCovering, bDownNow, Body.bHeldUp);
 	// Covering after a hit, the struck place's pose; staying down, the head's.
 	const USandboxBodyController::ECoverPlace WantedPlace = bCovering ? StruckPlace : USandboxBodyController::ECoverPlace::Head;
 	if (bPose != bPosed || (bPose && WantedPlace != PosePlace))
@@ -309,7 +309,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 	}
 	// Audit 10 (life.cover_tire): a cover held with no hit tires: its legs, trunk and neck let go, the arms stay.
 	SinceS = !bPose ? -1.0 : SinceS < 0.0 ? Body.ElapsedS : SinceS;
-	const double TireGoal = Body.Tuning.Life.CoverTire > 0.5 && bPose && !bCovering && Body.ElapsedS - SinceS >= Body.Tuning.Life.CoverTireAfterS ? 1.0 : 0.0;
+	const double TireGoal = IsTired(Body.Tuning.Life.CoverTire > 0.5, bPose, bCovering, Body.ElapsedS - SinceS, Body.Tuning.Life.CoverTireAfterS) ? 1.0 : 0.0;
 	if (TireNow != TireGoal)
 	{
 		const double Step = Body.Tuning.Life.CoverTireInS > 0.0 ? DeltaTime / Body.Tuning.Life.CoverTireInS : 1.0;

@@ -35,6 +35,13 @@ public:
 	 * command is heard later (behaviour.command_cover_react).
 	 */
 	void TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNear, bool bCommandAside, bool bOfferAside, bool bHeardLater);
+	/**
+	 * AQ-14: whether the protective pose is held: wanted to stay down, or covering a struck place after a hit, while the body is down (lying,
+	 * or falling from an attempt given up afraid or to cover) and not held up.
+	 */
+	static bool HoldsPose(bool bPoseWanted, bool bCovering, bool bDownNow, bool bHeldUp) { return (bPoseWanted || bCovering) && bDownNow && !bHeldUp; }
+	/** Audit 10 (life.cover_tire): whether a pose held with no hit has tired, held for at least cover_tire_after_s (HeldForS below 0: not held). */
+	static bool IsTired(bool bTireOn, bool bPose, bool bCovering, double HeldForS, double AfterS) { return bTireOn && bPose && !bCovering && HeldForS >= AfterS; }
 	/** The place covered after the last hit. */
 	USandboxBodyController::ECoverPlace Struck() const { return StruckPlace; }
 	FName StruckBoneName() const { return StruckBone; }

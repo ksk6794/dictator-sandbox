@@ -26,6 +26,20 @@ public:
 	/** Which hand holds the face (-1 none). */
 	int32 Hand() const { return HandSide; }
 
+	/**
+	 * AQ-14: the hand that holds a struck face: the side the blow came from when its level way crosses the trunk by at least
+	 * behaviour.palm_side_share (Across, + to the right); else, from ahead or behind, the hand whose shoulder is nearer the place
+	 * (squared distances; the right without both shoulders). 0 left, 1 right.
+	 */
+	static int32 PalmSideOf(double Across, double SideShare, bool bShoulders, double LeftDistSq, double RightDistSq)
+	{
+		if (FMath::Abs(Across) >= SideShare)
+		{
+			return Across > 0.0 ? 1 : 0;
+		}
+		return bShoulders && LeftDistSq + 1.0 < RightDistSq ? 0 : 1;
+	}
+
 private:
 	/** When it is due (-1 none), the way the blow came from (level and unit in the world as it landed; zero for none), its size. */
 	double DueS = -1.0;
