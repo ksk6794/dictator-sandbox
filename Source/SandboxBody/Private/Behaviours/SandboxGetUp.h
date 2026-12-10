@@ -100,6 +100,7 @@ class FSandboxGetUp final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
 	friend class FSandboxTablePalms;
+	friend class FSandboxCarryAim;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;

@@ -1,6 +1,7 @@
 #include "SandboxGetUp.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCarryAim.h"
 #include "PhysicsControlComponent.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
@@ -757,7 +758,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 	{
 		// Counted here too: a carry that broke in a roll given up before its clip leaves the next attempt to be given up before
 		// UpdateCarry sees it in this state.
-		Body.CountLed(false);
+		Body.CarryAim->CountLed(false);
 		Body.bGetUpBroken = true;
 		UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Body.CarryBrokenReason);
 		Body.GiveUpGetUp(ESandboxGiveUp::NotLed, Body.CarryBrokenReason);
@@ -777,7 +778,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 		// add up; it comes back by getup.hit_back_s (UpdateCarry). No attempt is given up for it: the blow moves the body, and
 		// the get-up's own rules decide what follows (thrown off its clip by lost_cm, standing still too long). (Before it, a hit of
 		// carry_yield_ns gave the attempt up; getup.hit_by_impulse chose between the two until the audit of 28 November 2026.)
-		Body.TakeCarryByHit(Body.FlinchImpulseNs.Size(), TEXT("while led"), Body.FlinchBone);
+		Body.CarryAim->TakeByHit(Body.FlinchImpulseNs.Size(), TEXT("while led"), Body.FlinchBone);
 	}
 	// The muscles and the assist come up from nothing (MuscleScale, PushTuningToControls).
 	const double Ease = Body.GetUpEase();
@@ -890,7 +891,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 	const double PressedN = Body.SustainedN.Size();
 	// Decision 14: led, the clip's pace goes down in proportion to the press and the holds together, to a stop at hold_force_n; down at
 	// once, back by the release's clock, so that a hand that pulls is felt in the frame it pulls in.
-	const double PaceForceN = Body.HoldPaceForceN();
+	const double PaceForceN = Body.CarryAim->HoldPaceForceN();
 	{
 		const double Span = Limits.HoldForceN - Limits.HoldSlowFromN;
 		const double Wanted = Limits.HoldForceN > 0.0 && Span > 0.0 ? 1.0 - FMath::Clamp((PaceForceN - Limits.HoldSlowFromN) / Span, 0.0, 1.0) : 1.0;
@@ -915,9 +916,9 @@ void FSandboxGetUp::Update(double DeltaTime)
 		if (Body.Carry.GetShare() > 0.0)
 		{
 			FVector NetN;
-			const double SumN = Body.Carry.LoadN(Body.CarrySettings(), Body.Carry.GetShare(), &NetN);
+			const double SumN = Body.Carry.LoadN(Body.CarryAim->Settings(), Body.Carry.GetShare(), &NetN);
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: led at %.2f s: the world gives %.0f N in all, net (%.0f, %.0f, %.0f) of a weight of %.0f N; hardest: %s"),
-				Body.ElapsedS, SumN, NetN.X, NetN.Y, NetN.Z, Body.WeightN, *Body.Carry.Describe(Body.CarrySettings(), Body.Carry.GetShare(), 4));
+				Body.ElapsedS, SumN, NetN.X, NetN.Y, NetN.Z, Body.WeightN, *Body.Carry.Describe(Body.CarryAim->Settings(), Body.Carry.GetShare(), 4));
 		}
 	}
 	// Led, the clip runs at its own rate and stops at the time by which it stands: the body is brought along, and a body that cannot

@@ -63,6 +63,10 @@ public:
 	virtual void Tick(double DeltaTime) override {}
 
 	const FSandboxTablePalmsRun& State() const { return Run; }
+	/** How much stronger the muscle of an arm whose palm lies on the tabletop is (1 for every other muscle: exact). */
+	double ArmScale(FName ChildBone) const;
+	/** The carry's share left to a body of an arm whose palm lies on the tabletop (1 for every other body: exact). */
+	double CarryShare(FName Bone) const;
 
 private:
 	/**
@@ -81,10 +85,6 @@ private:
 	/** Decision 212 (getup.table_step): the step of the back foot under the body in the push, followed every tick; and its release. */
 	void TickStep(double DeltaTime);
 	void ReleaseFootStep();
-	/** How much stronger the muscle of an arm whose palm lies on the tabletop is (1 for every other muscle: exact). */
-	double ArmScale(FName ChildBone) const;
-	/** The carry's share left to a body of an arm whose palm lies on the tabletop (1 for every other body: exact). */
-	double CarryShare(FName Bone) const;
 
 	FSandboxTablePalmsRun Run;
 	/** Decision 212: each foot's ways in its own frame where the reference pose stands it flat (along toward the ball, the sole down), and the ankle's range; read once. */

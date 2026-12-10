@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxCarryAim.h"
 #include "Behaviours/SandboxGetUp.h"
 #include "Behaviours/SandboxTablePalms.h"
 #include "Behaviours/SandboxFall.h"
@@ -387,6 +388,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	FallRunner = nullptr;
 	TablePalms = nullptr;
 	GetUpRunner = nullptr;
+	CarryAim = nullptr;
 	MakeBehaviours(true);
 	PushTuningToControls();
 
@@ -759,6 +761,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!GetUpRunner)
 	{
 		GetUpRunner = static_cast<FSandboxGetUp*>(Behaviours.Add_GetRef(MakeUnique<FSandboxGetUp>(*this)).Get());
+	}
+	if (!CarryAim)
+	{
+		CarryAim = static_cast<FSandboxCarryAim*>(Behaviours.Add_GetRef(MakeUnique<FSandboxCarryAim>(*this)).Get());
 	}
 }
 
@@ -2339,7 +2345,7 @@ void USandboxBodyController::DropClipLead(const FString& Why)
 	}
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip's lead is dropped at %.3f s, the body its own: %s"), ElapsedS, *Why);
 	// The world's pull goes in this tick (a hit takes authority away at once: the authority rule), not over the release's clock: what the
-	// hits leave of the share is nothing, and it does not come back while the pull fades (UpdateCarry).
+	// hits leave of the share is nothing, and it does not come back while the pull fades (FSandboxCarryAim::Update).
 	HitFree = FMath::Min(HitFree, 0.0);
 	// As at a lead's end: the feet planted where they stand, the body stood anew where it is (the assist anchored there), the clip's pose let
 	// go over poses.blend_s from where it was.
@@ -4043,7 +4049,7 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 	// hands").
 	if (Sense.Holds.Num() > 0 && PullN.Size() >= Limits.DragForceN && Carry.IsCreated() && Carry.GetShare() > 0.0)
 	{
-		const FSandboxCarrySettings Settings = CarrySettings();
+		const FSandboxCarrySettings Settings = CarryAim->Settings();
 		double AgainstN = 0.0;
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{
@@ -4056,8 +4062,8 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 	{
 		GiveUpGetUp(ESandboxGiveUp::Dragged, FString::Printf(TEXT("dragged with %.0f N, the pelvis at %.2f m/s along the pull"), PullN.Size(), AlongMps));
 		// The world lets go of the body at once (decision 18), not over the release: it goes down on its muscles and is dragged.
-		CarryShare = 0.0;
-		Carry.Apply(CarrySettings(), 0.0);
+		CarryAim->CarryShare = 0.0;
+		Carry.Apply(CarryAim->Settings(), 0.0);
 	}
 }
 
@@ -4266,7 +4272,7 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRunner->Run.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
 	{
 		CarryYieldSeenS = FlinchStartedS;
-		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("as the attempt is given up"), FlinchBone);
+		CarryAim->TakeByHit(FlinchImpulseNs.Size(), TEXT("as the attempt is given up"), FlinchBone);
 	}
 	++GetUpView.GivenUpBy[static_cast<int32>(Kind)];
 	GetUpView.GivenUp = Reason;
@@ -4327,50 +4333,6 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the get-up is given up: %s"), *Reason));
 }
 
-FSandboxCarrySettings USandboxBodyController::CarrySettings() const
-{
-	FSandboxCarrySettings Settings;
-	if (bOwnLead)
-	{
-		// A lead the body began by itself (a pull's walk) has its own springs and caps.
-		Settings.LinearNPerMPerKg = Tuning.Balance.OwnLeadCarryNPerMPerKg;
-		Settings.AngularNmPerRadPerKg = Tuning.Balance.OwnLeadCarryNmPerRadPerKg;
-		Settings.DampingS = Tuning.Balance.OwnLeadCarryDampingS;
-		Settings.MaxWeights = Tuning.Balance.OwnLeadCarryMaxWeights;
-		Settings.MaxUpWeights = Tuning.Balance.OwnLeadCarryMaxUpWeights;
-		Settings.MaxNmPerKg = Tuning.Balance.OwnLeadCarryMaxNmPerKg;
-		return Settings;
-	}
-	Settings.LinearNPerMPerKg = Tuning.GetUp.CarryNPerMPerKg;
-	Settings.AngularNmPerRadPerKg = Tuning.GetUp.CarryNmPerRadPerKg;
-	Settings.DampingS = Tuning.GetUp.CarryDampingS;
-	Settings.MaxWeights = Tuning.GetUp.CarryMaxWeights;
-	Settings.MaxUpWeights = Tuning.GetUp.CarryMaxUpWeights;
-	Settings.MaxNmPerKg = Tuning.GetUp.CarryMaxNmPerKg;
-	// The caps stay whole under a press (CapShare 1); only the springs' share goes down with it. With the caps taken down as well,
-	// 2 bodies of 50 stood under a press of 300 N (15 without, 13 before the led get-up) and one hand still did not hold.
-	return Settings;
-}
-
-void USandboxBodyController::CountLed(bool bLed)
-{
-	// Decision 17: every attempt that asked for the led get-up is counted, once, as led or not, with the reason. Read only.
-	if (!GetUpRunner->Run.bCarryAsked || GetUpRunner->Run.bLedCounted)
-	{
-		return;
-	}
-	GetUpRunner->Run.bLedCounted = true;
-	if (bLed)
-	{
-		++GetUpView.LedAttempts;
-		return;
-	}
-	++GetUpView.NotLedAttempts;
-	GetUpView.NotLed = CarryBrokenReason;
-	UE_LOG(LogSandbox, Warning, TEXT("Body controller: the get-up at %.2f s cannot be led: %s; it is given up and the body stays down"),
-		ElapsedS, *GetUpView.NotLed);
-}
-
 void USandboxBodyController::MeasureGetUpHolds(double DeltaTime)
 {
 	if (Sense.Holds.Num() > 0)
@@ -4392,13 +4354,13 @@ void USandboxBodyController::BeginAttemptHolds()
 {
 	HoldPace = 1.0;
 	HitFree = 1.0;
-	LiftFree = 1.0;
-	for (double& Kept : CarryBodyFree)
+	CarryAim->LiftFree = 1.0;
+	for (double& Kept : CarryAim->CarryBodyFree)
 	{
 		Kept = 1.0;
 	}
 	// (L4: and what a hit freed of each part, getup.hit_frees_part.)
-	for (double& Kept : CarryHitFree)
+	for (double& Kept : CarryAim->CarryHitFree)
 	{
 		Kept = 1.0;
 	}
@@ -4416,618 +4378,6 @@ void USandboxBodyController::ClearGiveUpMarks()
 		bOfferedGivenUp = false;
 		bProtectGivenUp = false;
 	}
-}
-
-void USandboxBodyController::TakeCarryByHit(double ImpulseNs, const TCHAR* When, FName StruckBone)
-{
-	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	if (Limits.CarryYieldNs <= 0.0)
-	{
-		return;
-	}
-	// L4's half while getting up (getup.hit_frees_part): the struck body and its neighbours are let go of the world's pull at once and
-	// whole, on every way a hit takes the pull (while led, as an attempt is given up, as it is given up to cover the struck place).
-	const int32 Struck = Limits.HitFreesPart > 0.5 && !StruckBone.IsNone() ? Carry.IndexOf(StruckBone) : INDEX_NONE;
-	if (Struck != INDEX_NONE)
-	{
-		if (CarryHitFree.Num() != Carry.Num())
-		{
-			CarryHitFree.Init(1.0, Carry.Num());
-		}
-		// The struck body, then getup.hit_frees_links steps of the carry's tree from it (its parent and children, theirs, ...).
-		const TArray<int32>& Parents = Carry.GetParents();
-		TArray<bool, TInlineAllocator<32>> Freed;
-		Freed.Init(false, Carry.Num());
-		Freed[Struck] = true;
-		for (int32 Step = 0; Step < FMath::RoundToInt32(Limits.HitFreesLinks); ++Step)
-		{
-			TArray<bool, TInlineAllocator<32>> Next = Freed;
-			for (int32 Index = 0; Index < Carry.Num(); ++Index)
-			{
-				const int32 Parent = Parents.IsValidIndex(Index) ? Parents[Index] : INDEX_NONE;
-				if (Parent != INDEX_NONE && Parent < Carry.Num() && (Freed[Index] || Freed[Parent]))
-				{
-					Next[Index] = true;
-					Next[Parent] = true;
-				}
-			}
-			Freed = Next;
-		}
-		// Whole from getup.hit_frees_full_ns, in proportion below it (a hand that closes on the trunk is felt as hits of a few N*s).
-		const double Kept = Limits.HitFreesFullNs > 0.0 ? 1.0 - FMath::Clamp(ImpulseNs / Limits.HitFreesFullNs, 0.0, 1.0) : 0.0;
-		for (int32 Index = 0; Index < Carry.Num(); ++Index)
-		{
-			if (Freed[Index])
-			{
-				CarryHitFree[Index] = FMath::Min(CarryHitFree[Index], Kept);
-			}
-		}
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the struck %s and the bodies next to it are let go of the world's pull at %.3f s"), *StruckBone.ToString(), ElapsedS);
-	}
-	// What a hit takes beyond the whole share is owed (decision 34): the share stays at 0 until its clock has given that much back (a
-	// blow of 200 N*s keeps the world off for 2.3 times hit_back_s). At most ten shares are owed.
-	constexpr double MostOwed = -10.0;
-	HitFree = FMath::Max(HitFree - ImpulseNs / Limits.CarryYieldNs, MostOwed);
-	// The get-up's figure counts the hits of a get-up, not those of the fade after it (getup.strict_release).
-	if (IsLed())
-	{
-		GetUpView.HitFreeMin = FMath::Min(GetUpView.HitFreeMin, FMath::Max(HitFree, 0.0));
-	}
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s %s leaves %.2f of the world's pull (%.2f)"), ImpulseNs, When, FMath::Max(HitFree, 0.0), HitFree);
-}
-
-void USandboxBodyController::UpdateCarry(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateCarry);
-	// Decision 243's trial: a clip asked for from outside that leads the standing body (SetClipPose with a lead).
-	const bool bClipLed = IsClipLed();
-	// R4 after decision 248 (balance.clip_lead_assist_off): the assist let go as a lead begins and given back as it ends, in the tick it does
-	// (a lead's end by its release or a hit also pushes them as it stands the body anew, EnterState).
-	if (IsClipLedAssistOff() != bAssistLetForLead)
-	{
-		bAssistLetForLead = IsClipLedAssistOff();
-		PushTuningToControls();
-	}
-	bool bLed = IsLed() || bClipLed;
-	if (bLed && !Carry.IsCreated())
-	{
-		FString Error;
-		if (!Carry.Create(Control, Mesh, Error))
-		{
-			bCarryBroken = true;
-			CarryBrokenReason = FString::Printf(TEXT("the carry's springs could not be made: %s"), *Error);
-			UE_LOG(LogSandbox, Warning, TEXT("Body controller: the get-up is not led: %s"), *Error);
-			bLed = false;
-		}
-	}
-	// Audit 10 (getup.carry_step_mps): what counts as a step of a target, and how many there were.
-	Carry.SetStepLimit(Tuning.GetUp.CarryStepMps * 100.0);
-	BehaviourView.CarrySteps = Carry.GetSteps();
-	if (States.Now == ESandboxBodyState::GetUp)
-	{
-		CountLed(bLed);
-	}
-	if (!bLed && CarryShare <= 0.0)
-	{
-		// Nothing is carried and nothing fades: a run that never got up does nothing here.
-		bCarryAimed = false;
-		return;
-	}
-	if (bCarryBroken)
-	{
-		return;
-	}
-	// Decision 274 (balance.clip_lead_finish): a lead that finishes its step after a hit is dropped as the clip sets that foot down, or at the
-	// longest.
-	if (bClipLed && ClipLead.FinishSide != INDEX_NONE && !ClipLead.bFinishToStop)
-	{
-		const int32 Swinging = ClipSwingingFoot();
-		if (Swinging != ClipLead.FinishSide || ElapsedS >= ClipLead.FinishUntilS - 1.0e-6)
-		{
-			DropClipLead(Swinging != ClipLead.FinishSide ? FString(TEXT("the step the hit found is finished")) : FString(TEXT("the step the hit found took too long")));
-			return;
-		}
-	}
-	const FSandboxClipPose* Clip = bClipLed ? FindClip(ClipLead.Path) : bLed ? FindClip(GetUpRunner->Run.Path) : nullptr;
-	if (Clip && bClipLed)
-	{
-		if (!bCarryAimed)
-		{
-			Carry.ForgetTargets();
-		}
-		// Decision 244's trial (balance.clip_lead_anchor_s): a foot the clip sets down is where the body's foot came down. The clip's frame
-		// is moved along the floor, over anchor_s, by how far the body's foot is from the clip's as the clip plants it, so that the pelvis is
-		// led over the foot that stands and not away from it (led as laid, the foot that bore the weight slid while the body went on). The
-		// first lead's feet are where it was laid; a lead that goes on from another anchors to the foot it begins on.
-		if (Tuning.Balance.ClipLeadAnchorS > 0.0 || Tuning.Balance.ClipLeadFeetHeld > 0.5 || Tuning.Balance.ClipLeadFootIk > 0.5 ||
-			LeadValues().FeetOwn > 0.5)
-		{
-			const FName FootBones[2] = { Tuning.Rig.FootLeft, Tuning.Rig.FootRight };
-			const double BackS = 1.0 / 30.0;
-			for (int32 Side = 0; Side < 2; ++Side)
-			{
-				FTransform Now;
-				FTransform Before;
-				const FSandboxSensedBody* Foot = SenseBody(FootBones[Side]);
-				if (!Foot || !Clip->ReachedBodyAt(FootBones[Side], ClipHold.TimeS, Now) ||
-					!Clip->ReachedBodyAt(FootBones[Side], FMath::Max(ClipHold.TimeS - BackS, 0.0), Before))
-				{
-					continue;
-				}
-				const double SpeedMps = FVector::Dist2D(Now.GetLocation(), Before.GetLocation()) * ClipLead.Scale * 0.01 / BackS;
-				const bool bPlanted = SpeedMps < Tuning.Balance.ClipLeadPlantMps;
-				// (balance.clip_lead_feet_held) The assist's foot is anchored where the body's foot is as the clip sets it down, and at the lead's start.
-				if (bPlanted && (!ClipLead.bPlantsSeen || !ClipLead.bPlanted[Side]) && Tuning.Balance.ClipLeadFeetHeld > 0.5)
-				{
-					AnchorFeet(Side);
-				}
-				// (balance.clip_lead_feet_own) Where the body's foot is as the clip sets it down, or as the body's touches while the clip's slows
-				// (clip_lead_touch_mps), and at the lead's start.
-				// (A foot that bears a fifth of the weight is down: a fixed design constant, decision 261.)
-				constexpr double BearingShare = 0.2;
-				const bool bTouched = Tuning.Balance.ClipLeadTouchMps > 0.0 && WeightN > 0.0 && SpeedMps < Tuning.Balance.ClipLeadTouchMps &&
-					Sense.Balance.FootForceN[Side] >= BearingShare * WeightN;
-				const bool bHold = bPlanted || bTouched;
-				if (bHold && !ClipLead.bOwnHeld[Side])
-				{
-					ClipLead.FootHold[Side] = Foot->GetUnrealWorldTransform();
-					ClipLead.FootHold[Side].SetScale3D(FVector::OneVector);
-				}
-				// Held while the clip's foot is down or the body's bears on it while the clip's is slow; let go as the clip's moves on.
-				ClipLead.bOwnHeld[Side] = bHold;
-				// (balance.clip_lead_foot_ik) The legs place the feet: one in the air where the clip has it, higher by the lift; one set down where it came down.
-				if (Tuning.Balance.ClipLeadFootIk > 0.5)
-				{
-					if (!bPlanted)
-					{
-						const FVector World = ClipLead.Frame.TransformPosition(Now.GetLocation() * ClipLead.Scale);
-						const double Lift = Tuning.Balance.ClipLeadSwingLiftCm * FMath::Clamp((SpeedMps - Tuning.Balance.ClipLeadPlantMps) / 0.5, 0.0, 1.0);
-						PlaceFoot(Side, EPlacement::Swing, World + FVector(0.0, 0.0, Lift), EFrame::Actual, Tuning.Balance.ClipLeadFootIkBlendS);
-					}
-					else if (!ClipLead.bPlantsSeen || !ClipLead.bPlanted[Side])
-					{
-						PlaceFoot(Side, EPlacement::Planted, FlatFootPoint(Side), EFrame::Actual, Tuning.Balance.ClipLeadFootIkBlendS);
-					}
-				}
-				if (Tuning.Balance.ClipLeadAnchorS > 0.0 && bPlanted && (ClipLead.bPlantsSeen ? !ClipLead.bPlanted[Side] : ClipLead.bContinued))
-				{
-					const FVector ClipWorld = ClipLead.Frame.TransformPosition(Now.GetLocation() * ClipLead.Scale);
-					const FVector BodyAt = Foot->GetUnrealWorldTransform().GetLocation();
-					ClipLead.PendingCm = FVector(BodyAt.X - ClipWorld.X, BodyAt.Y - ClipWorld.Y, 0.0);
-					UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip sets the %s foot down at %.2f s; its frame goes %.1f cm along the floor to the body's foot"),
-						Side == 0 ? TEXT("left") : TEXT("right"), ClipHold.TimeS, ClipLead.PendingCm.Size());
-				}
-				ClipLead.bPlanted[Side] = bPlanted;
-				ClipLead.bLifted = ClipLead.bLifted || (!bPlanted && ClipLead.bPlantsSeen);
-			}
-			ClipLead.bPlantsSeen = true;
-			const FVector Move = Tuning.Balance.ClipLeadAnchorS > 0.0 ? ClipLead.PendingCm * FMath::Min(DeltaTime / Tuning.Balance.ClipLeadAnchorS, 1.0) : FVector::ZeroVector;
-			ClipLead.Frame.AddToTranslation(Move);
-			ClipLead.PendingCm -= Move;
-		}
-		// Decision 247 (balance.clip_lead_trunk_upright): the bodies above the pelvis turned back about the pelvis's target.
-		const FQuat Upright = ClipLeadUpright();
-		FTransform PelvisGoal;
-		const bool bUpright = !Upright.Equals(FQuat::Identity) && Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, PelvisGoal);
-		if (bUpright)
-		{
-			PelvisGoal.SetLocation(PelvisGoal.GetLocation() * ClipLead.Scale);
-			PelvisGoal = PelvisGoal * ClipLead.Frame;
-		}
-		// R4's steps every way (balance.clip_lead_legs_own): how far, along the floor, each foot that feet_own holds stands from where the clip
-		// has it; its calf's and thigh's targets go that way too (a foot held while the leg above it was led to the clip's place was dragged
-		// by its own leg: the neutral starts' stance is 43 cm on a diagonal, the body's side by side).
-		FVector LegsOwn[2] = { FVector::ZeroVector, FVector::ZeroVector };
-		if (LeadValues().LegsOwn > 0.0 && LeadValues().FeetOwn > 0.5)
-		{
-			for (int32 Side = 0; Side < 2; ++Side)
-			{
-				FTransform ClipFoot;
-				if (ClipLead.bOwnHeld[Side] && Clip->ReachedBodyAt(Side == 0 ? Tuning.Rig.FootLeft : Tuning.Rig.FootRight, ClipHold.TimeS, ClipFoot))
-				{
-					const FVector ClipAt = ClipLead.Frame.TransformPosition(ClipFoot.GetLocation() * ClipLead.Scale);
-					const FVector Hold = ClipLead.FootHold[Side].GetLocation();
-					LegsOwn[Side] = FVector(Hold.X - ClipAt.X, Hold.Y - ClipAt.Y, 0.0) * LeadValues().LegsOwn;
-				}
-			}
-		}
-		for (int32 Index = 0; Index < Carry.Num(); ++Index)
-		{
-			FTransform InClip;
-			if (Clip->ReachedBodyAt(Carry.BoneAt(Index), ClipHold.TimeS, InClip))
-			{
-				InClip.SetLocation(InClip.GetLocation() * ClipLead.Scale);
-				FTransform Goal = InClip * ClipLead.Frame;
-				if (!LegsOwn[0].IsZero() || !LegsOwn[1].IsZero())
-				{
-					// The calf whole, the thigh half: it hangs from the pelvis, which the clip leads (fixed design shares, decision 261).
-					constexpr double CalfShare = 1.0;
-					constexpr double ThighShare = 0.5;
-					const FName Bone = Carry.BoneAt(Index);
-					for (int32 Side = 0; Side < 2; ++Side)
-					{
-						const double Share = Bone == CalfBoneName[Side] ? CalfShare : Bone == ThighBoneName[Side] ? ThighShare : 0.0;
-						Goal.AddToTranslation(LegsOwn[Side] * Share);
-					}
-				}
-				if (bUpright)
-				{
-					const bool bBelow = Carry.BoneAt(Index) == Tuning.Rig.Pelvis || BoneTable.Of(Carry.BoneAt(Index)).bLegSegment;
-					if (!bBelow)
-					{
-						const FVector About = PelvisGoal.GetLocation();
-						Goal = FTransform((Upright * Goal.GetRotation()).GetNormalized(), About + Upright.RotateVector(Goal.GetLocation() - About));
-					}
-				}
-				// Decision 245 (balance.clip_lead_feet_own): a foot the clip has down stays where the body's foot came down, along the floor; its
-				// height and its turn are the clip's, flat. (Held whole as it came down, a foot set down on its toe was held on it, 14 cm up, to
-				// the end of the walk.)
-				if (LeadValues().FeetOwn > 0.5)
-				{
-					for (int32 Side = 0; Side < 2; ++Side)
-					{
-						if (ClipLead.bOwnHeld[Side] && Carry.BoneAt(Index) == (Side == 0 ? Tuning.Rig.FootLeft : Tuning.Rig.FootRight))
-						{
-							const FVector Hold = ClipLead.FootHold[Side].GetLocation();
-							Goal.SetLocation(FVector(Hold.X, Hold.Y, Goal.GetLocation().Z));
-						}
-					}
-				}
-				// Decision 245 (balance.clip_lead_start_blend_s): from where each body was as the lead began, eased.
-				if (LeadValues().StartBlendS > 0.0 && !ClipLead.bContinued)
-				{
-					if (ClipLead.StartS < 0.0)
-					{
-						ClipLead.StartS = ElapsedS;
-					}
-					const FSandboxSensedBody* Now = SenseBody(Carry.BoneAt(Index));
-					if (!ClipLead.StartBodies.Contains(Carry.BoneAt(Index)) && Now && Now->IsValidBodyInstance())
-					{
-						FTransform Was = Now->GetUnrealWorldTransform();
-						Was.SetScale3D(FVector::OneVector);
-						ClipLead.StartBodies.Add(Carry.BoneAt(Index), Was);
-					}
-					const double Over = FMath::SmoothStep(0.0, 1.0, FMath::Min((ElapsedS - ClipLead.StartS) / LeadValues().StartBlendS, 1.0));
-					if (const FTransform* Was = Over < 1.0 ? ClipLead.StartBodies.Find(Carry.BoneAt(Index)) : nullptr)
-					{
-						Goal = FTransform(FQuat::Slerp(Was->GetRotation(), Goal.GetRotation(), Over).GetNormalized(), FMath::Lerp(Was->GetLocation(), Goal.GetLocation(), Over));
-					}
-				}
-				// Decision 244's trial (balance.clip_lead_unload_share): above the legs, toward the foot that stands while the clip waits.
-				if (!ClipLead.ShiftCm.IsNearlyZero())
-				{
-					if (!BoneTable.Of(Carry.BoneAt(Index)).bLegSegment)
-					{
-						Goal.AddToTranslation(ClipLead.ShiftCm);
-					}
-				}
-				// Audit 10 (balance.clip_lead_cross_s): a lead that goes on from another clip crosses from where the clip before had
-				// each body, moved on as it went, to where this clip has it. (At once, the targets of the hands and the feet stepped
-				// by centimetres in the handover's frame, and the carry's damping toward its target's velocity, which is that step
-				// over a frame, struck every body: a hand from 2.3 to 6.3 m/s in one frame and back, a foot 4 cm along the floor.)
-				if (Tuning.Balance.ClipLeadCrossS > 0.0 && ClipLead.bContinued)
-				{
-					if (ClipLead.CrossFromS < 0.0)
-					{
-						FTransform Onward;
-						if (Carry.TargetOnward(Index, DeltaTime, Onward))
-						{
-							ClipLead.CrossOff.Add(Index, FTransform((Onward.GetRotation() * Goal.GetRotation().Inverse()).GetShortestArcWith(FQuat::Identity),
-								Onward.GetLocation() - Goal.GetLocation()));
-						}
-					}
-					const double Left = ClipLead.CrossFromS < 0.0 ? 1.0 : 1.0 - FMath::SmoothStep(0.0, 1.0, (ElapsedS - ClipLead.CrossFromS) / Tuning.Balance.ClipLeadCrossS);
-					if (const FTransform* Off = Left > 0.0 ? ClipLead.CrossOff.Find(Index) : nullptr)
-					{
-						Goal = FTransform((FQuat::Slerp(FQuat::Identity, Off->GetRotation(), Left) * Goal.GetRotation()).GetNormalized(), Goal.GetLocation() + Off->GetLocation() * Left);
-					}
-				}
-				// Decision 481 (balance.pull_walk_held_yield): while a turned walk's stop past a hand that holds on sets its foot down, no body
-				// but that foot, its calf and its toes is led further along the walk's way than it is. (Led on, the stop's carry pushed the body
-				// past the hand with 1000 to 2300 N for 0.54 s while the hand pulled back with up to 1070 N, and the body, let go, reeled back
-				// off it. Held back above the legs alone, the standing leg was led on and the body stepped more.)
-				if (Tuning.Balance.PullWalkHeldYield > 0.5 && PullWalk.bActive && PullWalk.bPastHeld &&
-					ClipLead.FinishSide != INDEX_NONE && !PullWalk.Dir.IsNearlyZero())
-				{
-					const FName At = Carry.BoneAt(Index);
-					const FSandboxSensedBody* Now = SenseBody(At);
-					if (Now && Now->IsValidBodyInstance() && At != FootBoneName[ClipLead.FinishSide] && At != CalfBoneName[ClipLead.FinishSide] &&
-						(ToeBoneName[ClipLead.FinishSide].IsNone() || At != ToeBoneName[ClipLead.FinishSide]))
-					{
-						const FVector Way(PullWalk.Dir.GetSafeNormal(), 0.0);
-						const double AheadCm = FVector::DotProduct(Goal.GetLocation() - Now->GetUnrealWorldTransform().GetLocation(), Way);
-						if (AheadCm > 0.0)
-						{
-							Goal.AddToTranslation(-Way * AheadCm);
-						}
-					}
-				}
-				Carry.SetTarget(Index, Goal, DeltaTime);
-			}
-		}
-		if (ClipLead.bContinued && ClipLead.CrossFromS < 0.0)
-		{
-			ClipLead.CrossFromS = ElapsedS;
-		}
-		// Up over poses.blend_s to the lead's share.
-		const double Step = Tuning.Poses.BlendS > 0.0 ? DeltaTime / Tuning.Poses.BlendS : 1.0;
-		CarryShare = FMath::Min(CarryShare + Step, ClipLead.Share);
-		// (Read only, decision 244's trial: every 0.05 s of the clip, how far the pelvis and each foot are from where the clip has them,
-		// along the clip's way (+ ahead) and across it, and the floor's push on each foot.)
-		const int32 Tenth = FMath::FloorToInt32(ClipHold.TimeS / 0.05);
-		if (Tenth != ClipLeadLogged)
-		{
-			ClipLeadLogged = Tenth;
-			const FVector Way = ClipLead.Frame.GetRotation().RotateVector(FVector::YAxisVector);
-			FString Line;
-			const FName Bones[3] = { Tuning.Rig.Pelvis, Tuning.Rig.FootLeft, Tuning.Rig.FootRight };
-			for (const FName& Bone : Bones)
-			{
-				const int32 Index = Carry.IndexOf(Bone);
-				FVector Goal;
-				FVector At;
-				if (Index != INDEX_NONE && Carry.ComOf(Index, Goal, At))
-				{
-					const FVector Off = At - Goal;
-					const double Along = FVector::DotProduct(FVector(Off.X, Off.Y, 0.0), Way);
-					const double Across = FVector::CrossProduct(Way, FVector(Off.X, Off.Y, 0.0)).Z;
-					Line += FString::Printf(TEXT(" %s %+.1f along %+.1f across %+.1f up;"), *Bone.ToString(), Along, Across, Off.Z);
-				}
-			}
-			FVector NetN = FVector::ZeroVector;
-			Carry.LoadN(CarrySettings(), Carry.GetShare(), &NetN);
-			const TCHAR* Modes[4] = { TEXT("none"), TEXT("swing"), TEXT("planted"), TEXT("other") };
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: led at %.2f s:%s feet %.0f and %.0f N; the carry %+.0f N along, %+.0f N up; placements %s, %s; clip feet %s, %s"),
-				ClipHold.TimeS, *Line, Sense.Balance.FootForceN[0], Sense.Balance.FootForceN[1], FVector::DotProduct(FVector(NetN.X, NetN.Y, 0.0), Way), NetN.Z,
-				Modes[FMath::Min(static_cast<int32>(Placement[0].Mode), 3)], Modes[FMath::Min(static_cast<int32>(Placement[1].Mode), 3)],
-				ClipLead.bPlanted[0] ? TEXT("down") : TEXT("air"), ClipLead.bPlanted[1] ? TEXT("down") : TEXT("air"));
-		}
-	}
-	else if (Clip)
-	{
-		if (!bCarryAimed)
-		{
-			Carry.ForgetTargets();
-		}
-		// Decision 22 (getup.start_blend_s): from where each body lay to where the clip has it, by the clip layer's own cross.
-		const double WholeOver = GetUpRunner->Run.bStartBlend && ClipHold.CrossShare < 1.0 ? FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare) : 1.0;
-		// L6 (getup.start_order): each body's target goes with its own part of the start.
-		const bool bByPart = GetUpRunner->Run.bStartBlend && ClipHold.CrossShare < 1.0 && ClipHold.FromPart.Num() > 0;
-		const FReferenceSkeleton& CarrySkeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-		for (int32 Index = 0; Index < Carry.Num(); ++Index)
-		{
-			FTransform InClip;
-			if (Clip->ReachedBodyAt(Carry.BoneAt(Index), ClipHold.TimeS, InClip))
-			{
-				FTransform Goal = InClip * GetUpRunner->Run.Frame;
-				if (Tuning.GetUp.FitFloor > 0.0)
-				{
-					Goal.AddToTranslation(FVector(0.0, 0.0, GetUpRunner->Run.FitCm));
-				}
-				const double StartOver = bByPart ? StartPartOver(StartPartOf(CarrySkeleton.FindBoneIndex(Carry.BoneAt(Index)))) : WholeOver;
-				const FTransform* Lay = StartOver < 1.0 ? GetUpRunner->Run.StartBodies.Find(Carry.BoneAt(Index)) : nullptr;
-				if (Lay)
-				{
-					Goal = FTransform(FQuat::Slerp(Lay->GetRotation(), Goal.GetRotation(), StartOver).GetNormalized(),
-						FMath::Lerp(Lay->GetLocation(), Goal.GetLocation(), StartOver));
-				}
-				Carry.SetTarget(Index, Goal, DeltaTime);
-			}
-		}
-		// C27 of the reference itself, as the body's own is measured (MeasureGetUpShape): read only.
-		if (GetUpView.RiseClipTrunkDeg < 0.0)
-		{
-			FTransform Pelvis;
-			FTransform Chest;
-			FTransform Feet[2];
-			if (Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, Pelvis) && Clip->ReachedBodyAt(Tuning.Rig.Chest, ClipHold.TimeS, Chest) &&
-				Clip->ReachedBodyAt(Tuning.Rig.FootLeft, ClipHold.TimeS, Feet[0]) && Clip->ReachedBodyAt(Tuning.Rig.FootRight, ClipHold.TimeS, Feet[1]))
-			{
-				const FVector PelvisCm = (Pelvis * GetUpRunner->Run.Frame).GetLocation();
-				const double FitCm = Tuning.GetUp.FitFloor > 0.0 ? GetUpRunner->Run.FitCm : 0.0;
-				if (PelvisCm.Z + FitCm - GetUpFloorZ() >= 70.0)
-				{
-					const FVector Trunk = (Chest * GetUpRunner->Run.Frame).GetLocation() - PelvisCm;
-					GetUpView.RiseClipTrunkDeg = FMath::RadiansToDegrees(FMath::Atan2(Trunk.Size2D(), Trunk.Z));
-					GetUpView.RiseClipFeetCm = FMath::Max(FVector::Dist2D((Feet[0] * GetUpRunner->Run.Frame).GetLocation(), PelvisCm),
-						FVector::Dist2D((Feet[1] * GetUpRunner->Run.Frame).GetLocation(), PelvisCm));
-				}
-			}
-		}
-		// Up with the get-up's ease (after a roll, from when the clip began); a share left from a get-up that has just ended is not
-		// taken down by a new one.
-		CarryShare = FMath::Max(CarryShare, CarryEase());
-	}
-	else if (bLed && TablePalms->Run.bPalming && TablePalms->Run.LayBodies.Num() > 0)
-	{
-		// Decision 202: while the palms come onto the tabletop the world holds every body where it lay (as a clip's start holds it at its
-		// first tick, decision 22), the palms' arms left out (FSandboxTablePalms::CarryShare): an arm whose hand the edge or the tabletop holds back
-		// pushed the body over the tabletop. Up with the get-up's ease.
-		if (!bCarryAimed)
-		{
-			Carry.ForgetTargets();
-		}
-		for (int32 Index = 0; Index < Carry.Num(); ++Index)
-		{
-			if (const FTransform* Lay = TablePalms->Run.LayBodies.Find(Carry.BoneAt(Index)))
-			{
-				Carry.SetTarget(Index, *Lay, DeltaTime);
-			}
-		}
-		CarryShare = FMath::Max(CarryShare, GetUpEase());
-	}
-	else
-	{
-		// Down by its own clock, the last targets kept: let go in one step, the body would drop what the world still held.
-		if (bCarryAimed)
-		{
-			Carry.ForgetTargets();
-		}
-		// R10, step 5: after an attempt given up afraid the world's pull goes over behaviour.lower_release_s, so that a body lowered to a
-		// pose it began from sitting sinks the rest of the way instead of dropping (exact otherwise: the get-up's own release).
-		// (Not after a cover of a struck place, behaviour.protect: a hit takes authority away, and the get-up's own release is kept; the independent
-		// reading's find.)
-		// getup.strict_release 2 (c): a body that lies keeps the rest only for the get-up's own release (the budget of a lying body is 0).
-		const bool bLyingRelease = Tuning.GetUp.StrictRelease > 1.5 && States.Now == ESandboxBodyState::Lying;
-		// The same after an attempt turned back for a hand offered (decision 94), lowered by the same way.
-		const double ReleaseS = (bAfraidGivenUp || bOfferedGivenUp) && !bLyingRelease && Tuning.Behaviour.LowerReleaseS > 0.0 ? Tuning.Behaviour.LowerReleaseS : Tuning.GetUp.CarryReleaseS;
-		CarryShare = ReleaseS > 0.0 ? FMath::Max(CarryShare - DeltaTime / ReleaseS, 0.0) : 0.0;
-	}
-	bCarryAimed = Clip != nullptr || (bLed && TablePalms->Run.bPalming && TablePalms->Run.LayBodies.Num() > 0);
-	// A press or a hold from outside takes the world's pull away, in proportion: what a hand does to a body getting up is for the
-	// body's own muscles to answer. At the force that holds a get-up down (getup.hold_force_n) nothing is left of it. It goes at
-	// once and comes back by the release's clock. (Without this, one hand that held the chest was torn off and two that pressed
-	// did not slow the body: the world got it up against them.)
-	//
-	// A hold is not part of that press (decision 14): it takes the springs off its own chain instead, the held body and the bodies
-	// between it and the pelvis, at once; the rest of the body is led as before. (R1's hold, part of the press, took the pull off the
-	// whole body; getup.hold_by_body chose between the two until the audit of 28 November 2026.)
-	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	const double Pressed = Limits.HoldForceN > 0.0 ? FMath::Clamp(SustainedContactN.Size() / Limits.HoldForceN, 0.0, 1.0) : 0.0;
-	const double Free = 1.0 - Pressed;
-	// Nothing of the pull comes back once the attempt has ended and the share only goes down (a hand still holding a body that gave
-	// up, or a blow that felled it, was pulled at again as the shares recovered over the fade; found in the review of the whole night,
-	// 27 November 2026).
-	const bool bFading = !bLed;
-	CarryFree = Free < CarryFree || Limits.CarryReleaseS <= 0.0 ? Free : bFading ? CarryFree : FMath::Min(Free, CarryFree + DeltaTime / Limits.CarryReleaseS);
-	// How far a blow moves the struck body from where the carry has it, for a second after it (read only, in every mode).
-	if (Clip && States.Now == ESandboxBodyState::GetUp && HitWatchUntilS >= ElapsedS)
-	{
-		const int32 Struck = Carry.IndexOf(HitWatchBone);
-		FVector TargetComCm;
-		FVector ComCm;
-		if (Struck != INDEX_NONE && Carry.ComOf(Struck, TargetComCm, ComCm))
-		{
-			GetUpView.HitOffCm = FMath::Max(GetUpView.HitOffCm, FVector::Dist(TargetComCm, ComCm));
-		}
-	}
-	// Decision 20: what the hits left of the share, which then comes back by its own clock.
-	// R7's question (getup.lift_cap_share, 0.9 in the files): a carry that holds the whole body in the air (both feet carrying nothing, the world giving
-	// more than that share of its weight upward) eases off over lift_drop_s, and comes back over lift_back_s once it does not.
-	if (Limits.LiftCapShare > 0.0 && !bFading && Sense.Balance.bValid)
-	{
-		FVector LiftNetN = FVector::ZeroVector;
-		Carry.LoadN(CarrySettings(), Carry.GetShare(), &LiftNetN);
-		// (Once easing, it eases on down to lift_release_share of the cap: a limiter without a gap switched on and off every frame; the reading.)
-		const double CapN = (LiftFree < 1.0 ? Limits.LiftReleaseShare : 1.0) * Limits.LiftCapShare * WeightN;
-		const bool bLifting = Sense.Balance.FootForceN[0] <= 0.0 && Sense.Balance.FootForceN[1] <= 0.0 && LiftNetN.Z > CapN;
-		LiftFree = bLifting ? FMath::Max(LiftFree - (Limits.LiftDropS > 0.0 ? DeltaTime / Limits.LiftDropS : 1.0), 0.0)
-			: FMath::Min(LiftFree + (Limits.LiftBackS > 0.0 ? DeltaTime / Limits.LiftBackS : 1.0), 1.0);
-	}
-	const double Share = FMath::SmoothStep(0.0, 1.0, CarryShare) * CarryFree * FMath::Clamp(HitFree, 0.0, 1.0) * LiftFree;
-	// R4's stumble within the lead (balance.clip_stumble_led): the share comes back at the stumble's pace, and the stumble is over once the
-	// share is whole or the lead has ended.
-	bLedStumble = bLedStumble && IsClipLed();
-	const double HitBackS = bLedStumble ? Tuning.Balance.ClipStumbleLedBackS : Limits.HitBackS;
-	if (!bFading)
-	{
-		HitFree = HitBackS > 0.0 ? FMath::Min(HitFree + DeltaTime / HitBackS, 1.0) : 1.0;
-		bLedStumble = bLedStumble && HitFree < 1.0;
-	}
-	// R2, step 10 (getup.fit_free_z): a body the clip has on its floor that touches the world is carried by the floor, not pulled up or
-	// down by the world.
-	TArray<double> Verticals;
-	if (Limits.FitFreeZ > 0.5)
-	{
-		// Without a clip (the fade after an attempt) every body has its vertical spring back.
-		if (Clip)
-		{
-			FreeVerticals(Verticals);
-		}
-		else
-		{
-			Verticals.Init(1.0, Carry.Num());
-		}
-	}
-	// Decision 244's trial (balance.clip_lead_vertical): a body a clip leads bears its weight on its legs; the world lifts it by this share.
-	if (bClipLed && Tuning.Balance.ClipLeadVertical < 1.0)
-	{
-		Verticals.Init(Tuning.Balance.ClipLeadVertical, Carry.Num());
-	}
-	if (CarryBodyFree.Num() != Carry.Num())
-	{
-		CarryBodyFree.Init(1.0, Carry.Num());
-	}
-	TArray<double, TInlineAllocator<32>> Held;
-	Held.Init(0.0, Carry.Num());
-	double HeldN = 0.0;
-	// Counted while any pull is left, the fade after an attempt included.
-	for (const FSandboxBodyHold& Hold : Sense.Holds)
-	{
-		const int32 Index = Carry.IndexOf(Hold.Bone);
-		if (Index != INDEX_NONE && Limits.HoldChainFullN > 0.0)
-		{
-			FSandboxCarry::ChainHolds(Carry.GetParents(), Index, FMath::RoundToInt32(Limits.HoldChain), Hold.ForceN / Limits.HoldChainFullN, Held);
-			HeldN += Hold.ForceN;
-		}
-		// L4 (getup.hit_frees_part): a part a hand holds is the hold's to answer (above), not the hit's: the hand that struck it as it
-		// took hold does not leave it without the pull.
-		if (Index != INDEX_NONE && CarryHitFree.IsValidIndex(Index))
-		{
-			CarryHitFree[Index] = 1.0;
-		}
-	}
-	// What every body keeps at most, in a chain or not (getup.hold_rest_full_n; 0: the rest is led whole).
-	const double RestKept = Limits.HoldRestFullN > 0.0 ? 1.0 - FMath::Clamp(HeldN / Limits.HoldRestFullN, 0.0, 1.0) : 1.0;
-	for (int32 Index = 0; Index < Carry.Num(); ++Index)
-	{
-		const double Wanted = FMath::Min(1.0 - (1.0 - Limits.HoldChainShare) * Held[Index], RestKept);
-		double& Kept = CarryBodyFree[Index];
-		Kept = Wanted < Kept || Limits.CarryReleaseS <= 0.0 ? Wanted : bFading ? Kept : FMath::Min(Wanted, Kept + DeltaTime / Limits.CarryReleaseS);
-	}
-	// L4 (getup.hit_frees_part): a struck part's own share, coming back over hit_back_s.
-	// Decision 202: the arms whose palms lie on the tabletop are the palms' (nothing at all while none does).
-	const bool bTableArms = TablePalms->Run.bPlaced[0] || TablePalms->Run.bPlaced[1] || TablePalms->Run.bReleasing[0] || TablePalms->Run.bReleasing[1] ||
-		TablePalms->Run.bStepPlaced || TablePalms->Run.bStepReleasing;
-	if (bTableArms && CarryHitFree.Num() != Carry.Num())
-	{
-		TArray<double, TInlineAllocator<32>> Shares;
-		for (int32 Index = 0; Index < Carry.Num(); ++Index)
-		{
-			Shares.Add(CarryBodyFree[Index] * TablePalms->CarryShare(Carry.BoneAt(Index)));
-		}
-		Carry.Apply(CarrySettings(), Share, Shares, Verticals);
-		return;
-	}
-	if (CarryHitFree.Num() == Carry.Num())
-	{
-		TArray<double, TInlineAllocator<32>> Shares;
-		for (int32 Index = 0; Index < Carry.Num(); ++Index)
-		{
-			Shares.Add(CarryBodyFree[Index] * CarryHitFree[Index] * (bTableArms ? TablePalms->CarryShare(Carry.BoneAt(Index)) : 1.0));
-			// (Not while the pull fades after an attempt, as HitFree does not come back then.)
-			if (!bFading)
-			{
-				CarryHitFree[Index] = HitBackS > 0.0 ? FMath::Min(CarryHitFree[Index] + DeltaTime / HitBackS, 1.0) : 1.0;
-			}
-		}
-		Carry.Apply(CarrySettings(), Share, Shares, Verticals);
-		return;
-	}
-	Carry.Apply(CarrySettings(), Share, CarryBodyFree, Verticals);
-}
-
-double USandboxBodyController::HoldPaceForceN() const
-{
-	// The press from contacts and what the hands pull with (decision 14): their sum as vectors, as SustainedN adds them (decision 31's
-	// sum of their sizes, getup.hold_sum, went on 29 November, decision 87). The press counts at getup.hold_press_pace of its force.
-	const double PressShare = Tuning.GetUp.HoldPressPace;
-	// R10, step 8's rest (decision 47): in the get-up a hand offered and taken began, a hand that pulls within offer_along_deg of straight up
-	// helps the body up: it does not slow the clip (every get-up clip lifts the body; a pull down or along the floor is a hold as ever).
-	const bool bHelped = Offer->Run.bActive && Offer->Run.bTaken && States.Now == ESandboxBodyState::GetUp;
-	const double CosAlong = FMath::Cos(FMath::DegreesToRadians(Tuning.Behaviour.OfferAlongDeg));
-	// Only the hand that took the hand offered helps (decision 47 speaks of that pull; any other hand is a hold as ever).
-	const FName Helper = Offer->Run.Hand;
-	const auto Helps = [bHelped, CosAlong, Helper](const FSandboxBodyHold& Hold)
-	{
-		return bHelped && Hold.Holder == Helper && !Hold.PullN.IsNearlyZero() && Hold.PullN.GetSafeNormal().Z >= CosAlong;
-	};
-	FVector SumN = SustainedContactN * PressShare;
-	for (const FSandboxBodyHold& Hold : Sense.Holds)
-	{
-		SumN += Helps(Hold) ? FVector::ZeroVector : Hold.PullN;
-	}
-	return SumN.Size();
 }
 
 double USandboxBodyController::MuscleScale(ESandboxMuscleGroup Group) const
@@ -6740,7 +6090,7 @@ void USandboxBodyController::UpdatePullWalk(double DeltaTime)
 	const FSandboxBalanceTuning& Limits = Tuning.Balance;
 	// The own lead's values stand until its carry has gone (a get-up's carry is the get-up's).
 	const bool bWasOwnLead = bOwnLead;
-	bOwnLead = bOwnLead && (ClipLead.bActive || CarryShare > 0.0) && States.Now != ESandboxBodyState::GetUp;
+	bOwnLead = bOwnLead && (ClipLead.bActive || CarryAim->CarryShare > 0.0) && States.Now != ESandboxBodyState::GetUp;
 	if (bWasOwnLead && !bOwnLead)
 	{
 		// (The legs' muscles have the files' velocity share again: the lead's last push of the controls was the own lead's.)
@@ -8568,7 +7918,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			}
 			// R4's stumble within the lead (balance.clip_stumble_led, after decision 268): a hit from behind on a body that runs neither ends
 			// the lead nor is its step finished at the share it leaves: the lead goes on and yields to what the contact brings from now on
-			// (below, TakeCarryByHit), by the stumble's own figure, and has the share back at the stumble's pace (UpdateCarry). A body the
+			// (below, FSandboxCarryAim::TakeByHit), by the stumble's own figure, and has the share back at the stumble's pace (FSandboxCarryAim::Update). A body the
 			// share no longer holds up is dropped by the lead's own rules (its pelvis below the clip's, a fall).
 			double FromWayDeg = 0.0;
 			double AlongMps = 0.0;
@@ -9102,7 +8452,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		// (judged there, by UnjudgedNs) is not taken twice.
 		if (Tuning.GetUp.StrictRelease > 0.5)
 		{
-			if (IsLed() || CarryShare <= 0.0)
+			if (IsLed() || CarryAim->CarryShare <= 0.0)
 			{
 				FadeHitNs = FVector::ZeroVector;
 				FadeHitStartedS = -1.0;
@@ -9120,7 +8470,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					// R4 after decision 248 (balance.clip_lead_yield): a hit that a lead answers frees the struck part as a hit in the get-up does.
 					const bool bLeadAnswers = Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed();
 					const double HitFreeBefore = HitFree;
-					TakeCarryByHit(FadeHitNs.Size(), bLeadAnswers ? TEXT("while a clip leads") : TEXT("as the world's pull fades"), bLeadAnswers ? FrameBone : NAME_None);
+					CarryAim->TakeByHit(FadeHitNs.Size(), bLeadAnswers ? TEXT("while a clip leads") : TEXT("as the world's pull fades"), bLeadAnswers ? FrameBone : NAME_None);
 					// R4's stumble within the lead (balance.clip_stumble_led): the share its contact leaves is by the contact's whole sum over the
 					// stumble's own figure, and what is owed beyond the whole share keeps the lead off for clip_stumble_led_free_s at most.
 					if (bLeadAnswers && bLedStumble && Tuning.Balance.ClipStumbleLedYieldNs > 0.0)
@@ -13088,7 +12438,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		TablePalms->Update(DeltaTime);
 	}
-	UpdateCarry(DeltaTime);
+	CarryAim->Update(DeltaTime);
 	// R10, step 3: who asks for which limb now, and who holds it.
 	UpdateLimbClaims(DeltaTime);
 	// R10, step 8's rest (behaviour.give_hand): a hand offered, reaching, taken, let go (nothing at all without one).
@@ -13664,7 +13014,7 @@ void USandboxBodyController::GetControlView(FSandboxBodyControlView& OutView) co
 	OutView.Carry.Reset();
 	if (Carry.GetShare() > 0.0)
 	{
-		const FSandboxCarrySettings Settings = CarrySettings();
+		const FSandboxCarrySettings Settings = CarryAim->Settings();
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{
 			FSandboxCarryView View;
@@ -13760,7 +13110,7 @@ void USandboxBodyController::UpdateAssistLoad()
 	// What the carry asks of the world is assist like any other.
 	if (Carry.GetShare() > 0.0)
 	{
-		const FSandboxCarrySettings Settings = CarrySettings();
+		const FSandboxCarrySettings Settings = CarryAim->Settings();
 		ForceN += Carry.LoadN(Settings, Carry.GetShare());
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{

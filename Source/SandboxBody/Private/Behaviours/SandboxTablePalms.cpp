@@ -1,6 +1,7 @@
 #include "SandboxTablePalms.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCarryAim.h"
 #include "SandboxShapes.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
@@ -315,7 +316,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		if (Body.IsLed() && Limits.CarryYieldNs > 0.0 && Body.FlinchStartedS >= Body.States.EnteredS && Body.FlinchStartedS > Body.CarryYieldSeenS)
 		{
 			Body.CarryYieldSeenS = Body.FlinchStartedS;
-			Body.TakeCarryByHit(Body.FlinchImpulseNs.Size(), TEXT("while its palms come onto the tabletop"), Body.FlinchBone);
+			Body.CarryAim->TakeByHit(Body.FlinchImpulseNs.Size(), TEXT("while its palms come onto the tabletop"), Body.FlinchBone);
 		}
 		Body.MeasureGetUpHolds(DeltaTime);
 		Body.GetUpView.PressedMaxN = FMath::Max(Body.GetUpView.PressedMaxN, Body.SustainedN.Size());

@@ -1,6 +1,7 @@
 #include "SandboxCover.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxCarryAim.h"
 #include "SandboxGetUp.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
@@ -118,7 +119,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 		// (Not in a roll: nothing of the world pulls on a body that rolls, UpdateRoll.)
 		if (Body.Tuning.GetUp.StrictRelease > 0.5 && Body.IsLed() && !Body.GetUpRunner->State().bRolling && Body.Tuning.GetUp.CarryYieldNs > 0.0 && UnjudgedNs > 0.0)
 		{
-			Body.TakeCarryByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"), Bone);
+			Body.CarryAim->TakeByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"), Bone);
 		}
 		Body.GiveUpGetUp(ESandboxGiveUp::Protect, FString::Printf(TEXT("hit on the %s with %.1f N*s"), *Cover.Place, HitNs));
 		Body.bProtectGivenUp = true;

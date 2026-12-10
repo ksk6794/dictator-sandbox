@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxCarryAim;
 class FSandboxGetUp;
 class FSandboxTablePalms;
 class FSandboxFall;
@@ -656,9 +657,12 @@ private:
 	FSandboxTablePalms* TablePalms = nullptr;
 	/** The get-up's attempt, roll and clip: made always. */
 	FSandboxGetUp* GetUpRunner = nullptr;
+	/** The carry aimed: made always. */
+	FSandboxCarryAim* CarryAim = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxCarryAim;
 	friend class FSandboxGetUp;
 	friend class FSandboxTablePalms;
 	friend class FSandboxFall;
@@ -988,7 +992,6 @@ private:
 	 * impulse, all of it at getup.carry_yield_ns, which comes back over getup.hit_back_s (decision 20).
 	 */
 	FSandboxCarry Carry;
-	double CarryShare = 0.0;
 	/**
 	 * Decision 243's trial (a scenario's clip_pose with "lead"): a clip asked for from outside laid at the standing body's feet (Frame: the
 	 * clip's feet at its first time onto the body's, turned about the vertical) and leading it, the carry's springs pulling every body toward
@@ -1057,7 +1060,7 @@ private:
 	bool IsClipLed() const { return ClipLead.bActive && !ClipHold.bReleased && ClipHold.bOutside && ClipHold.Path == ClipLead.Path && !bCarryBroken; }
 	/** balance.clip_lead_assist_off: the assist's springs are let go while a clip leads (PushTuningToControls). */
 	bool IsClipLedAssistOff() const { return Tuning.Balance.ClipLeadAssistOff > 0.5 && IsClipLed(); }
-	/** Whether the last push of the controls had the assist let go for a lead: a change pushes them again (UpdateCarry). */
+	/** Whether the last push of the controls had the assist let go for a lead: a change pushes them again (FSandboxCarryAim::Update). */
 	bool bAssistLetForLead = false;
 	/**
 	 * R4 after decision 248 (balance.clip_lead_yield): the lead ends at once and the body is its own: the carry's share goes to 0 in this tick,
@@ -1123,23 +1126,13 @@ private:
 	FVector StumbleLayWay = FVector::ZeroVector;
 	/** (Read only) how many stumbles were led. */
 	int32 ClipStumbles = 0;
-	/** How much of the carry a press or a hold from outside leaves, 0 to 1: down at once, back by the release's clock. */
-	double CarryFree = 1.0;
 	bool bCarryBroken = false;
 	/** Why the carry could not be made, when it could not. */
 	FString CarryBrokenReason;
-	/** Decision 14: what the holds leave of each body's springs, 0 to 1, by the carry's body index; down at once, back by carry_release_s. */
-	TArray<double> CarryBodyFree;
-	/** L4 (getup.hit_frees_part): what a hit left of each carried body's pull, coming back over getup.hit_back_s; 1 untouched. */
-	TArray<double> CarryHitFree;
 	/** Decision 14: the clip's pace under a press and the holds, 0 to 1; down at once, back by carry_release_s. */
 	double HoldPace = 1.0;
 	/** Decision 20: what the hits left of the carry's share, 0 to 1; back by getup.hit_back_s. */
 	double HitFree = 1.0;
-	/** R7's question (getup.lift_cap_share): what is left of the carry while it holds the whole body in the air. */
-	double LiftFree = 1.0;
-	/** Decision 20's arithmetic: a hit of ImpulseNs takes ImpulseNs / carry_yield_ns of the share (HitFree), owed beyond it (decision 34). */
-	void TakeCarryByHit(double ImpulseNs, const TCHAR* When, FName StruckBone = NAME_None);
 	/** getup.strict_release: clears the marks of an attempt given up afraid or to cover a place, as the next attempt begins. */
 	void ClearGiveUpMarks();
 	/** An attempt (a roll's, a clip's, the table's) begins with nothing held back: the pace, what hits and lifts freed, each body's share, and the marks. */
@@ -1154,18 +1147,9 @@ private:
 	/** The body struck last while led and until when its distance from the carry's target is watched (GetUpView.HitOffCm). */
 	FName HitWatchBone;
 	double HitWatchUntilS = -1.0;
-	/** The force of the press and the holds together, added as vectors, that slows the clip, N. */
-	double HoldPaceForceN() const;
-	/** Whether the last tick aimed the carry at a clip: a get-up that begins makes no velocity from the targets of the one before. */
-	bool bCarryAimed = false;
 	/** When the last hit judged for carry_yield_ns was felt: each hit is judged once. */
 	double CarryYieldSeenS = -1.0;
 	bool IsLed() const { return States.Now == ESandboxBodyState::GetUp && !bCarryBroken; }
-	FSandboxCarrySettings CarrySettings() const;
-	/** Aims the carry at the clip (while getting up, led) and steps its share. After UpdateGetUp, before the controls are updated. */
-	void UpdateCarry(double DeltaTime);
-	/** Decision 17: counts the attempt now going as led or not, once, if it asked for the led get-up. Read only. */
-	void CountLed(bool bLed);
 	/** How far the muscles and the assist have come up since the get-up began, 0 to 1 (1 in any other state). */
 	double GetUpEase() const;
 	/** Whether the body as a whole moves and turns no faster than thresholds.rest_*. */
