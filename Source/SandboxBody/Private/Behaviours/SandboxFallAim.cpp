@@ -112,7 +112,7 @@ void FSandboxFallAim::Stop()
 		{
 			if (Animation)
 			{
-				Animation->SetLimbTarget(End, *Placed, 0.0, Body.Tuning.Poses.FallBlendS);
+				Body.WriteLimbTarget(TEXT("FallAimStop"), *Animation, End, *Placed, 0.0, Body.Tuning.Poses.FallBlendS);
 			}
 			Body.PlacedFeet.Remove(End);
 		}

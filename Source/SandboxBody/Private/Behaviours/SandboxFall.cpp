@@ -202,7 +202,7 @@ void FSandboxFall::Tick(double DeltaTime)
 					const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(GuardHands[Body.GuardSecond]);
 					if (End != INDEX_NONE)
 					{
-						Released->SetLimbTarget(End, Body.GuardSecondPointCm, 0.0, Fall.CatchBlendS);
+						Body.WriteLimbTarget(TEXT("FallGuardRelease"), *Released, End, Body.GuardSecondPointCm, 0.0, Fall.CatchBlendS);
 					}
 				}
 			}
@@ -515,7 +515,7 @@ void FSandboxFall::Tick(double DeltaTime)
 				{
 					Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 				}
-				Animation->SetLimbTarget(End, Point, 1.0, Fall.CatchBlendS);
+				Body.WriteLimbTarget(TEXT("FallCatch"), *Animation, End, Point, 1.0, Fall.CatchBlendS);
 				Run.bCatchInChest[Side] = Fall.CatchInChest > 0.5;
 				if (Run.bCatchInChest[Side])
 				{
@@ -641,7 +641,7 @@ void FSandboxFall::ReleaseCatch(int32 Side, const FVector& Point)
 	// and the hinge stay as the catch began (a change of fall.catch_joint_blend in the middle of one does not change them half way through
 	// the weight), and the weight goes down from where it is (1 once the catch has come in, less when it is let go sooner).
 	Animation->SetLimbBend(End, Run.CatchPole[Side], FVector::XAxisVector, /*bEaseTwice*/ Run.bCatchJoint[Side], /*bAnatomicHinge*/ Run.bCatchJoint[Side]);
-	Animation->SetLimbTarget(End, Point, 0.0, Body.Tuning.Poses.FallBlendS);
+	Body.WriteLimbTarget(TEXT("FallCatchRelease"), *Animation, End, Point, 0.0, Body.Tuning.Poses.FallBlendS);
 	Run.bReleasing[Side] = true;
 	Run.ReleaseWeight[Side] = Animation->GetLimbWeight(End);
 }

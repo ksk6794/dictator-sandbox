@@ -325,7 +325,7 @@ void FSandboxOffer::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 	}
-	Animation->SetLimbTarget(End, Point, Weight, Body.Tuning.Behaviour.OfferBlendS);
+	Body.WriteLimbTarget(TEXT("Offer"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.OfferBlendS);
 	Target[Side] = Point;
 }
 

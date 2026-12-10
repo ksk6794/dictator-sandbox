@@ -274,7 +274,7 @@ void FSandboxPerception::TickGuard()
 				const int32 Held = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSecond]);
 				if (Held != INDEX_NONE)
 				{
-					Animation->SetLimbTarget(Held, Body.GuardSecondPointCm, 0.0, Look.GuardBlendS);
+					Body.WriteLimbTarget(TEXT("GuardSecondRelease"), *Animation, Held, Body.GuardSecondPointCm, 0.0, Look.GuardBlendS);
 				}
 			}
 			++Body.PerceptionView.GuardArmsHeld;
@@ -466,7 +466,7 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 		{
 			// Back where it hangs: let go from there over the fall's time (over the rise's 0.1 s the arm swung out to the side and back), its
 			// settings forgotten once its weight has gone.
-			Animation->SetLimbTarget(End, RestPoint, 0.0, Look.GuardFallS);
+			Body.WriteLimbTarget(TEXT("GradedGuard"), *Animation, End, RestPoint, 0.0, Look.GuardFallS);
 			Body.bGradedPlaced[Side] = false;
 			Body.bGradedReleasing[Side] = true;
 			Body.GradedReady[Side] = 0.0;

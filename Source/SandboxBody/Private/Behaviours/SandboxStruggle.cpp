@@ -292,7 +292,7 @@ void FSandboxStruggle::PlaceLimb(int32 Limb, const FVector& Point, double Weight
 	{
 		Animation->SetLimbRanges(End, RootLimits, MiddleLimits);
 	}
-	Animation->SetLimbTarget(End, Point, Weight, Body.Tuning.Behaviour.StruggleBlendS);
+	Body.WriteLimbTarget(TEXT("Struggle"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.StruggleBlendS);
 	Target[Limb] = Point;
 }
 

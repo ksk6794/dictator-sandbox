@@ -4382,7 +4382,7 @@ bool USandboxBodyController::SetFootTarget(FName Foot, const FVector& WorldLocat
 			Animation->SetLimbRanges(End, Shoulder, Elbow);
 		}
 	}
-	Animation->SetLimbTarget(End, WorldLocation, Weight, BlendS >= 0.0 ? BlendS : Tuning.Poses.BlendS);
+	WriteLimbTarget(TEXT("SetFootTarget"), *Animation, End, WorldLocation, Weight, BlendS >= 0.0 ? BlendS : Tuning.Poses.BlendS);
 	PlacedFeet.Remove(End);
 	if (Weight > 0.0)
 	{
@@ -4400,7 +4400,7 @@ void USandboxBodyController::ReleaseFootTargets()
 		// let go more slowly, the legs of a body that fell after a step were still straight when it met the floor.
 		for (const TPair<int32, FVector>& Placed : PlacedFeet)
 		{
-			Animation->SetLimbTarget(Placed.Key, Placed.Value, 0.0, Tuning.Poses.FallBlendS);
+			WriteLimbTarget(TEXT("ReleaseFootTargets"), *Animation, Placed.Key, Placed.Value, 0.0, Tuning.Poses.FallBlendS);
 		}
 	}
 	PlacedFeet.Reset();
@@ -4594,7 +4594,7 @@ void USandboxBodyController::PlaceFoot(int32 Side, EPlacement Mode, const FVecto
 		// Audit 10 (balance.clip_lead_end_bend): under a clip's pose, as a lead ends, the knee starts where that pose has it.
 		Animation->SetLimbBendFromPose(FootBoneIndex[Side], bPlacingAfterLead && Tuning.Balance.ClipLeadEndBend > 0.5);
 		// From the pose: the placement's weight eases in, in its frame from the start.
-		Animation->SetLimbTarget(FootBoneIndex[Side], Point, 1.0, BlendS);
+		WriteLimbTarget(TEXT("PlaceFoot"), *Animation, FootBoneIndex[Side], Point, 1.0, BlendS);
 		Foot.FromFrame = Frame;
 		Foot.FrameElapsedS = 0.0;
 		Foot.FrameBlendS = 0.0;
@@ -4684,12 +4684,12 @@ void USandboxBodyController::ReleaseFoot(int32 Side, double BlendS)
 			// From the target the leg was solved for, held in the body: the target itself does not jump, and goes with the
 			// body as it goes down.
 			Point = Frame.TransformPosition(Foot.LastFrame.InverseTransformPosition(Foot.LastPoint));
-			Animation->SetLimbTarget(FootBoneIndex[Side], Point, 0.0, BlendS);
+			WriteLimbTarget(TEXT("ReleaseFoot"), *Animation, FootBoneIndex[Side], Point, 0.0, BlendS);
 			Animation->MoveLimbTarget(FootBoneIndex[Side], Point, &Frame, Foot.bHasLastEndFrame ? &Foot.LastEndFrame : nullptr, Foot.LastEndLimitWeight, Tuning.Balance.LegExtensionMax);
 		}
 		else
 		{
-			Animation->SetLimbTarget(FootBoneIndex[Side], Point, 0.0, BlendS);
+			WriteLimbTarget(TEXT("ReleaseFoot"), *Animation, FootBoneIndex[Side], Point, 0.0, BlendS);
 			Animation->MoveLimbTarget(FootBoneIndex[Side], Point, &Frame);
 		}
 		// balance.clip_lead_end_bend: the knee that starts from the pose is the placement's after a lead, not the leg's from then on
@@ -7789,6 +7789,32 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 	GazeClaims.Ask(ESandboxGazeUser::Perception, GoalYawDeg, GoalPitchDeg);
 }
 
+void USandboxBodyController::WriteLimbTarget(const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight,
+	double BlendS)
+{
+	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
+	const FName EndBone = Mesh ? Mesh->GetBoneName(EndMeshBoneIndex) : NAME_None;
+	for (int32 Slot = 0; Slot < 4; ++Slot)
+	{
+		if (EndBone != Ends[Slot])
+		{
+			continue;
+		}
+		if (LimbWriterAtS[Slot] == ElapsedS && LimbWriter[Slot] && FCString::Strcmp(LimbWriter[Slot], Writer) != 0)
+		{
+			const FString Pair = FString::Printf(TEXT("%s then %s on %s"), LimbWriter[Slot], Writer, *EndBone.ToString());
+			if (!LimbWritersLogged.Contains(Pair))
+			{
+				LimbWritersLogged.Add(Pair);
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: AQ-12 limb writers at %.3f s: %s (weight %.2f) in one tick"), ElapsedS, *Pair, Weight);
+			}
+		}
+		LimbWriter[Slot] = Writer;
+		LimbWriterAtS[Slot] = ElapsedS;
+	}
+	Animation.SetLimbTarget(EndMeshBoneIndex, WorldLocation, Weight, BlendS);
+}
+
 bool USandboxBodyController::PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown, bool bAnatomicHinge)
 {
 	USandboxAnimInstance* Animation = bStarted ? AnimInstance() : nullptr;
@@ -7810,7 +7836,7 @@ bool USandboxBodyController::PlaceArm(FName Hand, const FVector& WorldLocation, 
 	{
 		Animation->SetLimbRanges(End, Shoulder, Elbow);
 	}
-	Animation->SetLimbTarget(End, WorldLocation, Weight, BlendS);
+	WriteLimbTarget(TEXT("PlaceArm"), *Animation, End, WorldLocation, Weight, BlendS);
 	return true;
 }
 
@@ -7827,7 +7853,7 @@ void USandboxBodyController::StopGuard()
 			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSide]);
 			if (End != INDEX_NONE)
 			{
-				Animation->SetLimbTarget(End, Perceiver->GuardPointCm, 0.0, Tuning.Perception.GuardBlendS);
+				WriteLimbTarget(TEXT("StopGuard"), *Animation, End, Perceiver->GuardPointCm, 0.0, Tuning.Perception.GuardBlendS);
 			}
 		}
 	}
@@ -7839,7 +7865,7 @@ void USandboxBodyController::StopGuard()
 			const int32 End = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[GuardSecond]);
 			if (End != INDEX_NONE)
 			{
-				Animation->SetLimbTarget(End, GuardSecondPointCm, 0.0, Tuning.Perception.GuardBlendS);
+				WriteLimbTarget(TEXT("StopGuard"), *Animation, End, GuardSecondPointCm, 0.0, Tuning.Perception.GuardBlendS);
 			}
 		}
 	}
@@ -8188,7 +8214,7 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 		{
 			Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
 		}
-		Animation->SetLimbTarget(End, Wrist, 1.0, Life.PalmBlendS);
+		WriteLimbTarget(TEXT("UpdatePalm"), *Animation, End, Wrist, 1.0, Life.PalmBlendS);
 		Hold.bPlaced = true;
 		FramePalm(Side, End, Wrist);
 		++BehaviourView.PalmHolds;
@@ -8416,7 +8442,7 @@ void USandboxBodyController::ReleaseHoldHand(int32 Side, const FVector& PointCm,
 	{
 		return;
 	}
-	Animation->SetLimbTarget(End, PointCm, 0.0, BlendS);
+	WriteLimbTarget(TEXT("ReleaseHoldHand"), *Animation, End, PointCm, 0.0, BlendS);
 	const FSandboxSensedBody* Carrier = SenseBody(Tuning.Rig.Chest);
 	bHoldReleaseFramed[Side] = false;
 	if (Carrier && Carrier->IsValidBodyInstance())

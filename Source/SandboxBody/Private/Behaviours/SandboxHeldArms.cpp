@@ -186,7 +186,7 @@ void FSandboxHeldArms::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 	}
-	Animation->SetLimbTarget(End, Point, Weight, Body.Tuning.Poses.BlendS);
+	Body.WriteLimbTarget(TEXT("HeldArms"), *Animation, End, Point, Weight, Body.Tuning.Poses.BlendS);
 }
 
 bool FSandboxHeldArms::IsActive() const

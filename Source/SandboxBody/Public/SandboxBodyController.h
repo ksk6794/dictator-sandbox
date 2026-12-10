@@ -1762,6 +1762,16 @@ private:
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
+	/**
+	 * AQ-12: every limb's and foot's target written to the animation instance goes through here, with the name of its writer. Read
+	 * only besides the write: two writers of one hand's or foot's target in one tick (the last one's is the target the muscles get)
+	 * are logged, once a pair a run, for the arbiter that is to be the one writer.
+	 */
+	void WriteLimbTarget(const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight, double BlendS);
+	/** The writer of each hand's and foot's target (left and right hand, left and right foot) and when; the pairs logged. */
+	const TCHAR* LimbWriter[4] = { nullptr, nullptr, nullptr, nullptr };
+	double LimbWriterAtS[4] = { -1.0, -1.0, -1.0, -1.0 };
+	TSet<FString> LimbWritersLogged;
 	bool bHandTouchedFrame[2] = { false, false };
 	double HandTouchedS[2] = { -1.0, -1.0 };
 	double FallHandTouchS = -1.0;
