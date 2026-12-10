@@ -10914,3 +10914,63 @@ and stopping it, the check set's own queue gone. Built in the night, in the tool
 `Tools\common.ps1` stays 7 lines; the module 1,422 lines to 1,445 in its eight parts (`CheckSet.ps1` 284 to 204, `Pool.ps1` 302 to 410,
 `Queue.ps1` 322 to 317). AQ-30's acceptance is met: `bench.ps1 -Hashes` the same on every tool, `common.ps1` under 600 lines. What is
 left of AQ-30 is its later piece, the tools as one command line in Python, which the item leaves to the owner's wish.
+
+## R4: the step's bound at 80 N*s (10 December 2026, the night, 20:55 to 22:30, decision 573)
+
+Under the owner's delegation of the night, item 3 ("R4 по решению 541"). The bound (decisions 127, 128, 150, 451): one or two steps
+at 80 N*s into the chest or the pelvis, one step and the follow at 30 N*s on the head. Steps counted as `Tools\push-matrix.ps1` counts
+them (the flights of 10 cm or more less the long regrouping ones, never fewer than the steps for balance). The push matrix has no
+chance in it, so the three seeds are the matrix three times: the blow at 2.0 s (seed 0), 2.13 s (seed 1) and 2.27 s (seed 2), each
+a different moment of the breath (`Saved\Sweeps\_r4_files_matrix3`, 480 scenarios).
+
+*What took the steps.* The chest at 90 degrees (the matrix's push_spine_04_090_080): the first step caught the body (7.8 cm inside at touch),
+and the capture point 1.2 cm off the long support it left asked for a second needed step at once, then a third. The pelvis at 270
+degrees (the matrix's push_pelvis_270_080, a trace every 0.056 s in `Saved\Scenarios\r4_p270b`): the follow's weight shift held the body over
+the stance foot's middle (`balance.regroup_inside_share` 0.15) while it still moved out over that foot's edge at 0.4 to 0.5 m/s; the
+centre of mass went 4 cm past the foot, the following foot hung 0.8 to 1.1 cm over the floor from 3.4 to 4.1 s ("never touched the
+floor"), and two more steps came. Existing values first (`Saved\Sweeps\r4_follow1`, `r4_need1`, 160 and 40 scenarios):
+`balance.stance_follow`, `follow_wait_s`, `follow_wait_tilt_deg_per_s`, `recoverable_cm`, `decision_s`, `sole_tolerance_cm` each moved
+the five cells over the bound around without taking them away, or took a fall in (`decision_s` 0.2, `recoverable_cm` 8 for every
+stance).
+
+*What was built, at 0.* `balance.recoverable_after_step_cm`: in a stagger whose needed step came down with the capture point inside
+the support it gave, and while no hand holds the body and nothing keeps pushing it (`IsPushedOrHeld`), the allowance before another
+step. `balance.regroup_inside_after_step`: the share of a regrouping step that begins within `life.regroup_soon_within_s` of a needed
+step's landing. Both 0 in the files: the suite 440 of 440 with the hashes of `aq20_start`, `metrics_diff.py` only the new names, the
+sessions `SESSIONS SAME`, `play.ps1 -Smoke` 15 of 15 rendered and not.
+
+*Chosen on the three seeds* (over the bound of 48 cells, falls of 480, steps):
+
+| Values | Over the bound | Falls | Steps |
+| --- | --- | --- | --- |
+| the files | 12 | 143 | 277 |
+| allowance 8 cm alone, for every needed step (the 40 trunk scenarios of 10 to 80 N*s) | 3 | 1 (from 0) | 106 (from 119) |
+| allowance 8, `regroup_inside_share` 0.3 for every regrouping step | 0 | 142 | 246 |
+| allowance 8, the share 0.3 for a follow alone | 1 | 142 | 248 |
+| allowance 8, the share 0.3 soon after a needed step | 0 | 142 | 246 |
+| the same, the allowance only after a step that caught the body, not while held | 1 | 143 | 252 |
+| the same with 10 cm | 8 | 143 | 261 |
+
+The share for every regrouping step failed five scenarios of the suite (a body held at the chest, kicked at the ankle, struck with
+a stick, a crate on its foot: each stood on askew to the end), so it is given only to a regrouping step soon after a needed one. The
+allowance for every needed step felled the pull table's grab_upperarm_l_back_020 (led back by a hand at the arm, let go, its steps 20 to 50 cm from
+their targets: 80 J gained, a fall; with 6 or 10 cm it stood), so it holds only after a step that caught the capture point and
+not while held or pushed; that gave back nine of the 200 N*s improvements and one fall (the thigh at 315 degrees with 200 N*s,
+seed 2, falls as with the files). `life.regroup_soon_max_cm` 70 for 60: the shorter recovery of `life_regroup_soon` (two steps for three)
+leaves the feet 68 cm apart and it closed them 0.8 s later than the regrouping soon asks.
+
+*The 80 N*s cells, seeds 0, 1, 2* (the files, then the set): the chest at 90 degrees 3, 3, 3 to 2, 2, 1; at 315 4, 2, 3 to 2, 2, 2;
+the pelvis at 0 3, 3, 4 to 3, 2, 2; at 180 3, 3, 2 to 2, 2, 2; at 270 3, 3, 2 to 2, 2, 2. At 30 N*s
+nothing changed; at 80 N*s steps 116 to 100 and falls 42 and 42; at 200 N*s steps 122 to 113 and falls 101 and 101.
+
+*Every table with the set* (`checks.ps1 -Label r4_on3`, beside `r4_off` with the files, each 9 tools through one pool in 330 s): the
+push matrix 160 of 160 by its rules, the knockdowns 8 of 8, the stand 50 of 50 and 48 at the first attempt, three seeds 150 of 150 and
+142, the pulls 93 of 93 (1 fell, as with the files), compliance 48, the scorecard's rows as with the files but C46 (the feet 7.8 cm fore
+and aft at most for 6.8; the support knee 50 to 66 degrees after 80 N*s for 50 to 77). The sweep table: at 7 m/s 5 of 8 fall for 4
+(`kick_47_inside_70` falls after two steps where it stood after five), the steps of three other kicks 6, 4 to 2, 2, the largest command
+jump 323 N*m for 293. The suite 439 of 440: `legs_kick_ankle_back_gathers` ends 2.4 cm from its stance and 1.2 cm fore and aft for 1
+and 1 allowed (its following step aimed anew from where the body is; with the share 0.2 still 1.6 cm); 54 scenarios move.
+
+*The film of two halves*: `Saved\Films\r4_pair` (the matrix's push_spine_04_090_080, from the quarter, 1.8 to 4.4 s): on the left four steps
+(forward, back to the side, forward across, the follow), on the right a step forward, one to the side, the follow, standing at 3.7 s
+for 4.0. Waits for the owner's yes; the set is `balance.recoverable_after_step_cm=8,balance.regroup_inside_after_step=0.3,life.regroup_soon_max_cm=70`.

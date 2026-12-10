@@ -315,6 +315,14 @@ struct FSandboxBalanceTuning
 	 */
 	double RecoverableCm = 0.0;
 	/**
+	 * R4 (decisions 127 and 150's bound): in a stagger whose last needed step came down with the capture point inside the support
+	 * it gave, and while nothing holds or keeps pushing the body, how far outside the support the capture point may be and still be
+	 * brought back without another step, cm; the larger of this and recoverable_cm. A step's lunge
+	 * leaves a long, narrow support between the feet, and a capture point a few centimetres off its side asked for a second
+	 * needed step, then a third. 0: recoverable_cm throughout (as before, bit for bit).
+	 */
+	double RecoverableAfterStepCm = 0.0;
+	/**
 	 * How far beyond the edge of the support a step can put a foot... cm. The capture point runs away from the
 	 * support while the step is under way (by e^(omega t), omega = sqrt(g / centre-of-mass height)), so a step
 	 * can catch it only if it is now no further out than this divided by that growth over StepTimeS. A body further
@@ -1027,6 +1035,14 @@ struct FSandboxBalanceTuning
 	 * middle of the stance to come).
 	 */
 	double RegroupInsideShare = 0.0;
+	/**
+	 * R4 (decisions 127 and 150's bound): regroup_inside_share for a regrouping step within life.regroup_soon_within_s of a needed
+	 * step's landing (0: regroup_inside_share, as before, bit for bit). Held over the stance foot's middle, a body that the needed step had left
+	 * moving out over that foot's edge was carried on past it, the following foot hung a centimetre over the floor for a
+	 * second, and a third and a fourth step came. (For every regrouping step, a body held or kicked while it stood stood on
+	 * askew to the end, five scenarios of the suite.)
+	 */
+	double RegroupInsideAfterStep = 0.0;
 	/**
 	 * The pelvis's goal is moved beyond that point by the distance the capture point still has to go times this...
 	 */

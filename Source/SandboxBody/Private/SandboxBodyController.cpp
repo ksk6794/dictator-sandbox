@@ -4121,6 +4121,12 @@ void USandboxBodyController::EnteredMarks(const FSandboxStateTransition& Transit
 	if (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Lying || NewState == ESandboxBodyState::GetUp)
 	{
 		LastStaggerLandS = -1.0;
+		LastNeededLandS = -1.0;
+	}
+	// R4 (balance.recoverable_after_step_cm): a needed step counts for the stagger it was made in.
+	if (NewState != ESandboxBodyState::Stagger || OldState != ESandboxBodyState::Stagger)
+	{
+		StaggerNeededLandS = -1.0;
 	}
 	// Decision 201 (getup.keep_risen_stance_cm): a body stands in the stance it rose in until anything else makes it leave Standing.
 	if (NewState != ESandboxBodyState::Standing)
@@ -6514,6 +6520,13 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		Need.SwingLeftS = Swing.DurationS - Swing.ElapsedS;
 		Need.StepTimeS = Limits.StepTimeS;
 		Need.RecoverableCm = Limits.RecoverableCm;
+		// R4 (balance.recoverable_after_step_cm): once a needed step of this stagger has come down, the long support between the
+		// feet is given the allowance of a body that has caught itself. Not for a body a hand holds or something keeps pushing:
+		// that one has to go on stepping after the pull (led back by a hand at the upper arm, it stood on and went over).
+		if (Limits.RecoverableAfterStepCm > 0.0 && States.Now == ESandboxBodyState::Stagger && StaggerNeededLandS >= 0.0 && !IsPushedOrHeld())
+		{
+			Need.RecoverableCm = FMath::Max(Limits.RecoverableCm, Limits.RecoverableAfterStepCm);
+		}
 		Need.StepReachCm = Limits.StepReachCm;
 		Need.DecisionS = Limits.DecisionS;
 		Need.bCanStep = bCanStep;

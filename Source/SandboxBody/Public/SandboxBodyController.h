@@ -2000,6 +2000,10 @@ private:
 	int32 LastBalanceStepSide = -1;
 	/** Audit 10 (life.regroup_soon): when a step for balance of this stand last came down (not a regrouping step, not one asked from outside); -1: none since the body was last off its feet or led. */
 	double LastStaggerLandS = -1.0;
+	/** R4 (balance.recoverable_after_step_cm): when a needed step of this stagger came down with the capture point inside the support it gave (not chosen, not a regrouping step, not asked); -1: none yet, or the last such step did not catch it. */
+	double StaggerNeededLandS = -1.0;
+	/** R4 (balance.regroup_inside_after_step): when a needed step of this stand last came down; -1: none since the body was last off its feet. */
+	double LastNeededLandS = -1.0;
 	/** Whether the body leans into a push, is held by the world besides the floor under its feet, or is pushed or pulled by something that keeps at it (balance.regroup_held_n): no follow is asked for or gone on with. */
 	bool IsPushedOrHeld() const;
 	/** Follows asked for in the current stagger: at most two, so that a body pushed off a follow again and again does not walk on for good. */

@@ -541,6 +541,13 @@ void FSandboxStepper::Update(double DeltaTime)
 		if (!Record.bRegroup && !Record.bAsked && Body.States.Now == ESandboxBodyState::Stagger)
 		{
 			Body.LastStaggerLandS = Body.ElapsedS;
+			if (!Record.bChosen)
+			{
+				// R4 (balance.recoverable_after_step_cm): only a step that caught the capture point as it touched (led off by a hand that
+				// let go, a body whose steps came down 20 to 50 cm from their targets stood on its allowance and went over).
+				Body.StaggerNeededLandS = Body.LastDecisionMarginCm >= 0.0 ? Body.ElapsedS : -1.0;
+				Body.LastNeededLandS = Body.ElapsedS;
+			}
 		}
 		Record.bTouched = bTouched;
 		Record.Landed = Landed ? Landed->GetUnrealWorldTransform().GetLocation() : Body.Swing.Target;
@@ -1101,7 +1108,12 @@ void FSandboxStepper::TickShift(double DeltaTime)
 				FSandboxBodyProbe::SupportPolygon(Body.Mesh, TArray<FName>{ Body.FootBoneName[Stance] }, WholeSoleToleranceCm, WholeSole);
 				const FVector2D StanceMiddle = WholeSole.Num() > 0 ? Middle(WholeSole) : Middle(Soles[Stance]);
 				const FVector2D Between = (StanceMiddle + Middle(Soles[Pending.Plan.Side])) * 0.5;
-				Body.RegroupPoint = FMath::Lerp(StanceMiddle, Middle(Pending.TargetSole), Body.Tuning.Balance.RegroupInsideShare);
+				// R4 (balance.regroup_inside_after_step): further toward the coming foot soon after a needed step of this stand has landed
+				// (within life.regroup_soon_within_s, the regrouping step that ends the recovery).
+				const bool bAfterStep = Body.Tuning.Balance.RegroupInsideAfterStep > 0.0 && Body.LastNeededLandS >= 0.0 &&
+					Body.ElapsedS - Body.LastNeededLandS <= Body.Tuning.Life.RegroupSoonWithinS;
+				const double InsideShare = bAfterStep ? Body.Tuning.Balance.RegroupInsideAfterStep : Body.Tuning.Balance.RegroupInsideShare;
+				Body.RegroupPoint = FMath::Lerp(StanceMiddle, Middle(Pending.TargetSole), InsideShare);
 				Body.RegroupBaseCm = Body.RegroupPoint - Between;
 				ShiftGoalCm = Body.RegroupBaseCm + Body.Regroup->Lead(DeltaTime);
 			}
