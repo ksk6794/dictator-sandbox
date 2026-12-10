@@ -177,4 +177,57 @@ bool FSandboxCoverDecisionTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxStepNeedDecisionTest, "DictatorSandbox.Body.Decisions.StepNeed", DecisionTestFlags)
+bool FSandboxStepNeedDecisionTest::RunTest(const FString& Parameters)
+{
+	// The capture point decides: inside the support or within recoverable_cm the body stands; further out a step is needed once it has
+	// lasted decision_s; beyond a step's reach at once, if a foot is free.
+	FSandboxStepper::FStepNeed Base;
+	Base.HeightCm = 98.0;
+	Base.StepTimeS = 0.3;
+	Base.RecoverableCm = 3.0;
+	Base.StepReachCm = 60.0;
+	Base.DecisionS = 0.05;
+	Base.DeltaTime = 1.0 / 90.0;
+	FSandboxStepper::FStepNeed Need = Base;
+	Need.MarginCm = 2.0;
+	FSandboxStepper::JudgeStepNeed(Need);
+	TestFalse(TEXT("inside the support: no step"), Need.bStepNeeded);
+	TestEqual(TEXT("nor counted"), Need.StepNeededS, 0.0);
+	TestTrue(TEXT("inside, it runs back by landing"), Need.AtLandingCm < 0.0);
+	Need = Base;
+	Need.MarginCm = -5.0;
+	FSandboxStepper::JudgeStepNeed(Need);
+	TestFalse(TEXT("outside, the first tick: not yet"), Need.bStepNeeded);
+	for (int32 Tick = 0; Tick < 4; ++Tick)
+	{
+		FSandboxStepper::JudgeStepNeed(Need);
+	}
+	TestTrue(TEXT("outside for decision_s: a step"), Need.bStepNeeded);
+	// e^(sqrt(980 / 98) * 0.3) = e^0.949 = 2.582 times the margin.
+	TestEqual(TEXT("where it lands"), Need.AtLandingCm, 5.0 * FMath::Exp(FMath::Sqrt(10.0) * 0.3), 1e-9);
+	Need = Base;
+	Need.MarginCm = -30.0;
+	FSandboxStepper::JudgeStepNeed(Need);
+	TestTrue(TEXT("beyond a step's reach: lost"), Need.LostS > 0.0);
+	TestTrue(TEXT("and a step at once"), Need.bStepNeeded);
+	Need = Base;
+	Need.MarginCm = -30.0;
+	Need.bCanStep = false;
+	FSandboxStepper::JudgeStepNeed(Need);
+	TestFalse(TEXT("its feet placed from outside: not at once"), Need.bStepNeeded);
+	Need = Base;
+	Need.MarginCm = -30.0;
+	Need.bSwinging = true;
+	Need.SwingLeftS = 0.05;
+	FSandboxStepper::JudgeStepNeed(Need);
+	TestEqual(TEXT("a step under way: it runs only for the rest of the swing, within reach"), Need.LostS, 0.0);
+	Need = Base;
+	Need.MarginCm = -1.0;
+	Need.StepNeededS = 0.2;
+	FSandboxStepper::JudgeStepNeed(Need);
+	TestEqual(TEXT("back within recoverable_cm: the count starts over"), Need.StepNeededS, 0.0);
+	return true;
+}
+
 #endif

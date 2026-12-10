@@ -1151,3 +1151,17 @@ void FSandboxStepper::TickShift(double DeltaTime)
 		ShiftCm = FVector2D::ZeroVector;
 	}
 }
+
+void FSandboxStepper::JudgeStepNeed(FStepNeed& Need)
+{
+	// Where the capture point will be when a step started now has landed: it runs away from the support's edge by e^(omega t). While a
+	// step is under way, the margin is to the support the step will give, and the capture point runs away only for the rest of the swing.
+	const double HeightCm = FMath::Max(Need.HeightCm, 1.0);
+	const double StepLeftS = Need.bSwinging ? FMath::Max(Need.SwingLeftS, 0.0) : Need.StepTimeS;
+	const double Growth = FMath::Exp(FMath::Sqrt(Need.GravityCmS2 / HeightCm) * StepLeftS);
+	Need.AtLandingCm = -Need.MarginCm * Growth;
+	// A step being needed has to last a moment. Balance beyond a step's reach is lost at once.
+	Need.StepNeededS = Need.MarginCm < -Need.RecoverableCm ? Need.StepNeededS + Need.DeltaTime : 0.0;
+	Need.LostS = Need.AtLandingCm > Need.StepReachCm ? Need.LostS + Need.DeltaTime : 0.0;
+	Need.bStepNeeded = Need.StepNeededS >= Need.DecisionS - KINDA_SMALL_NUMBER || (Need.bCanStep && Need.LostS > 0.0);
+}

@@ -6627,20 +6627,33 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// edge by e^(omega t) (linear inverted pendulum).
 		// While a step is under way, the margin is to the support the step will give, and the capture point runs
 		// away only for the rest of the swing.
-		const double HeightCm = FMath::Max(Sense.Balance.CenterOfMass.Z - Sense.Balance.SupportHeightCm, 1.0);
-		const double StepLeftS = Swing.bActive ? FMath::Max(Swing.DurationS - Swing.ElapsedS, 0.0) : Limits.StepTimeS;
-		const double Growth = FMath::Exp(FMath::Sqrt(GravityCmS2 / HeightCm) * StepLeftS);
-		const double AtLandingCm = -LastDecisionMarginCm * Growth;
 		// A step being needed has to last a moment. Balance beyond a step's reach is lost at once: the capture
 		// point is the whole body's momentum, which a blow gives it in one step, and waiting would only let
 		// the assist take back what the body could not.
-		StepNeededS = LastDecisionMarginCm < -Limits.RecoverableCm ? StepNeededS + DeltaTime : 0.0;
-		LostS = AtLandingCm > Limits.StepReachCm ? LostS + DeltaTime : 0.0;
 		// Beyond one step's reach the body does not wait either, and it does not give up: it steps as far as it can,
 		// and again, and falls when its posture gives way (below), as a person does. (Deciding here that balance was
 		// lost, it let go at once and went over like a plank, without having moved a foot.)
+		// AQ-14: the arithmetic is FSandboxStepper::JudgeStepNeed's.
 		const bool bCanStep = PlacedFeet.Num() == 0;
-		bStepNeeded = StepNeededS >= Limits.DecisionS - KINDA_SMALL_NUMBER || (bCanStep && LostS > 0.0);
+		FSandboxStepper::FStepNeed Need;
+		Need.MarginCm = LastDecisionMarginCm;
+		Need.HeightCm = Sense.Balance.CenterOfMass.Z - Sense.Balance.SupportHeightCm;
+		Need.GravityCmS2 = GravityCmS2;
+		Need.bSwinging = Swing.bActive;
+		Need.SwingLeftS = Swing.DurationS - Swing.ElapsedS;
+		Need.StepTimeS = Limits.StepTimeS;
+		Need.RecoverableCm = Limits.RecoverableCm;
+		Need.StepReachCm = Limits.StepReachCm;
+		Need.DecisionS = Limits.DecisionS;
+		Need.bCanStep = bCanStep;
+		Need.DeltaTime = DeltaTime;
+		Need.StepNeededS = StepNeededS;
+		Need.LostS = LostS;
+		FSandboxStepper::JudgeStepNeed(Need);
+		const double AtLandingCm = Need.AtLandingCm;
+		StepNeededS = Need.StepNeededS;
+		LostS = Need.LostS;
+		bStepNeeded = Need.bStepNeeded;
 		// A staggering body that has come to rest off its support needs a step too. The allowance above
 		// (balance.recoverable_cm, measured to the whole soles) is for a body in motion, which the ankles and the hips
 		// bring back; at rest the capture point is the centre of mass, nothing brings it back, and a body whose centre

@@ -75,6 +75,35 @@ public:
 		return !TrunkAhead.IsZero() && FVector::DotProduct(HitNs.GetSafeNormal(), TrunkAhead) < -0.5;
 	}
 	/** A point at least Above of the way up the line from the pelvis to the neck (the chest and the upper back); false without a line. */
+	/** AQ-14: whether a step is needed, from the capture point's margin, as the upright body judges it each tick. */
+	struct FStepNeed
+	{
+		/** In: the capture point's margin to the support (below 0 outside), the centre of mass's height over the support, gravity. */
+		double MarginCm = 0.0;
+		double HeightCm = 0.0;
+		double GravityCmS2 = 980.0;
+		/** A step under way and the rest of its swing; else balance.step_time_s. */
+		bool bSwinging = false;
+		double SwingLeftS = 0.0;
+		double StepTimeS = 0.0;
+		/** balance.recoverable_cm, step_reach_cm, decision_s; a foot free to step (none placed from outside); the tick. */
+		double RecoverableCm = 0.0;
+		double StepReachCm = 0.0;
+		double DecisionS = 0.0;
+		bool bCanStep = true;
+		double DeltaTime = 0.0;
+		/** In and out: how long a step has been needed, how long balance has been beyond a step's reach. */
+		double StepNeededS = 0.0;
+		double LostS = 0.0;
+		/** Out: the margin beyond the support by the time a step started now lands; whether a step is needed. */
+		double AtLandingCm = 0.0;
+		bool bStepNeeded = false;
+	};
+	/**
+	 * The capture point's run away from the support until a step lands (linear inverted pendulum, e^(omega t)); a step needed once
+	 * the margin has been past recoverable_cm for decision_s, or at once beyond a step's reach while a foot is free.
+	 */
+	static void JudgeStepNeed(FStepNeed& Need);
 	static bool IsUpperTrunk(const FVector& PointCm, const FVector& PelvisCm, const FVector& NeckCm, double Above)
 	{
 		const FVector Line = NeckCm - PelvisCm;
