@@ -21003,3 +21003,41 @@ built: the units as data (a value's unit is the end of its name, `_cm`, `_ns`, a
 `Config/Tuning/README.md` made from the declarations, which waits for AQ-31's documents. The body's groups stay lambdas: their names
 are made of a group's name and a field's, and a line for each of their 2,077 values would be a table of poses, which
 `Config/Tuning/poses.json` already is.
+
+## AQ-25: the character as a manifest (10 December 2026)
+
+A scenario's body names its character, `"character": "default"`, and `Specs/characters/<name>.json` holds what it stands for:
+`mesh`, `physics_asset`, `face`, `clothes`, `grooms`. `FScenarioSpec`'s `ResolveCharacter` (`ScenarioSpec.cpp`) makes of them the
+body's `mesh`, `physics_asset`, `attached_meshes` (the face, then the clothes) and `attached_grooms` before the body is read as
+before; the body's own fields win; `"clothes": false` and `"grooms": false` leave those out; a manifest may name another and put
+fields of its own over it (`default.json`: `SandboxNPC70W` on `PA_SandboxNPC`). `Tools\character-manifest.ps1` writes a manifest from
+`Content\MetaHumans\<name>` with the logic `Tools\common.ps1` ran on every run with `SANDBOX_NPC` (the grooms its last build wrote with
+the face, a styled copy in its groom's place, the hair of `Tools\hair.ps1`); for `SandboxNPC70W -Clothes` it wrote, path for path, what
+the scenarios named. Manifests written: `SandboxNPC70W`, `SandboxNPC70`, `SandboxNPC`, and `default`.
+
+The 443 scenarios on the NPC and `Tools\play_props.json`, `Tools\walk_room.json` were migrated in one commit (`e70a40c4`) by
+`Tools\python\migrate_character.py`: a body is rewritten only when what it names is the default's, the four keys cut out of its text
+and `"character": "default"` put on a line of its own in the first one's place, the rest of the file to the byte; each file parsed
+again and held to the body it had. Two leave the clothes off (`face_lids`, `face_expressions`), three run on the mesh's own physics
+asset (`drop_metahuman`, `face_metahuman`, `portrait_metahuman`); `drop_passive` and `impulse_passive`, on the mannequin, are as they
+were. 5,663 lines out. `SANDBOX_NPC=<name>` now puts the name in the place of `default` in the run's copy (an error naming the tool when
+there is no manifest); `SANDBOX_PHYSICS_ASSET` puts `"physics_asset"` beside the character of a body that has none of its own;
+`ConvertTo-CharacterScenario` (the face's tools, two characters in one queue) names the character with `"clothes": false, "grooms":
+false` on the default's physics asset, as its regular expressions did; `face-probe.ps1` finds the scenario's own character through
+`Get-ScenarioCharacter`. The regular expressions over meshes, grooms and clothes are gone from `Tools\common.ps1`.
+
+Held, beyond the usual checks (build, 126 unit tests with one of the manifests, the suite against `aq4` 444 of 444 the same,
+`metrics_diff.py` SAME, the sessions SAME with three takes of three):
+
+| What | Before | After |
+| --- | --- | --- |
+| The suite with `SANDBOX_NPC=SandboxNPC70` (`aq25_npc70`, taken before the change) | 436 pass, 8 face scenarios fail ("no material ... has a scalar of its rig's animated maps") | 436 the same hashes; the same 8 fail with the same words, no hashes either side |
+| Those 8, `stand_npc` and `drop_metahuman`, the old text through the old swap against the new through the new, one build, `face.wrinkle_maps=0` | | 10 of 10 the same hashes |
+| `ConvertTo-CharacterScenario`, old against new, on `face_lids`, `face_expressions`, `drop_metahuman`, `stand_npc` | | 4 of 4 the same hashes and physics assets |
+| `face-probe.ps1 -Characters "SandboxNPC70W,SandboxNPC70"`, `lids.json` | | the same but for its own folder's name |
+
+Decided (decision 550): manifests by their own tool, not by the character's build, as the default's grooms and clothes come from
+later steps and the face's tools are the owner's work; `default.json` a name over another; a body's own fields win, so the five
+special scenarios are migrated too; `SANDBOX_PHYSICS_ASSET` and `SANDBOX_HEAD_BODY` stay a copy of the text, one key each; the metrics
+do not name the character. Not done: a check that the manifests are current in the gate (`-Check` is there for it); the session's
+`play.ps1` takes a character only through its scenario file.
