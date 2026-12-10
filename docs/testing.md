@@ -20779,3 +20779,35 @@ feet, the marks a state ends, the assist taken up again); AQ-11's behaviours tak
 Checks: the suite against `aq4` 444 of 444 with the same hashes; `metrics_diff.py` SAME; the sessions at seed 1 every line the
 same, three takes 3 of 3; 95 unit tests (three new: every pair of the six states against the table, the machine's change and its
 log, every condition on made-up values); a full build after the commit.
+
+## AQ-11: behaviours as objects (9 to 10 December 2026)
+
+Built, in 28 steps (`ea06544` to `df38e0e`), each a commit of its own: `FSandboxBodyBehaviour` (`SandboxBodyBehaviour.h`: the
+body it belongs to, `Name`, `IsActive`, `Tick`), made by the controller's `MakeBehaviours` at `Start` before the first pose, held
+in a list in the order the tick ran them, each also by a pointer of its own; and 31 behaviours in
+`Source/SandboxBody/Private/Behaviours`, 11,484 lines, in the plan's order: the life (the stir, the vary and the arm swing, the
+head level, the idle life, the lie rest, the supine arms and the prone legs); the palms and holds (the face hold, the belly hold,
+the hand held to a held, kicked or struck place, the arm pull, the knockdown's face, the cover's palms); the offered hand, the
+struggle and the held arms; fear, staying down and the cover; the fall's run; the table's palms, the get-up's attempt with its
+roll and clip, the carry's aim; the pull walk; the fall's blend and aim; the steps, the regrouping with the follow and the lead by
+a pull, the balance strategies; and the perception with the anticipation and the guard. A behaviour's state and its methods
+moved whole, by a script that refuses a move whose names would be hidden by a local or by the controller's own; locals named
+`Body` were renamed first. In the last step the 24 members one behaviour read or wrote of another, through eight friend
+declarations, became methods of their owner (the cover's protective pose, tire and peeks are the cover's own, `TickPose`, asked
+by the staying down); a behaviour is a friend of the controller only.
+
+Checks, every step: the suite against `aq4` 444 of 444 with the same hashes and no outcome changed; `metrics_diff.py` SAME; the
+sessions at seed 1 (record and replay, the walk replayed twice, the walk in the room, the self-test, the grab's demo) every line
+the same, three takes 3 of 3; 95 unit tests; a full build from the committed tree after step 27 (99 s). The gate (AQ-28) has no
+verdict on these commits: it waits while SteamVR runs, and SteamVR ran all night.
+
+What is not met, decision 546. The controller's `.cpp` is 10,171 lines, 19,067 before, for the plan's 2,000; its header 2,133
+for 2,906. Left there: `FeelFrame` 1,084 lines, the tick 547, `Start` 447, `UpdatePoseTurns` 411, `UpdateState` 380, `OnBodyHit`
+302, `PushTuningToControls` 298, `UpdatePalm` 285, `UpdateWeight` 265; the palm's service, the limbs' placements and claims, the
+gaze, the tone and the strength's scales, the clip's layer, the give-up and the matcher, the views. Seven behaviours are made by
+their switch at `Start`; the other 24 always, each header says why. The build (`bench.ps1 -Builds -Only "build_cpp,build_header"`,
+three passes, `aq11` against `aq6_unity`): after the controller's `.cpp` is stamped 12.5 s for 18.7, 33% shorter; after its
+header 27.0 s for 26.9, the same. Every behaviour includes the header, as the runner does, and an edit of it compiles seven
+files, the longest 17.6 s (the scenarios' unity file) and 16.0 s (one of the body's). Unity files of 128 KB in the two modules,
+tried: 29.7 s, longer; taken back. An edit of a behaviour's header builds in 17.3 s. No behaviour brought its unit tests (AQ-14's
+rule): each reads the whole controller.

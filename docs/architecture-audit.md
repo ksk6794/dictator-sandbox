@@ -45,7 +45,7 @@ pressure added by the physics thread into a buffer of its own, every metric the 
 (decision 545): **AQ-9 is built** (9 December): what the tick reads of the bodies and its senses sampled once into a frame, no hash
 moved ([`docs/testing.md`, "AQ-9"](testing.md#aq-9-what-the-body-senses-once-a-tick-9-december-2026)); **AQ-10 is built** (9
 December): the states as a table with its conditions as pure functions and `EnterState` as steps that hear the transition, no
-hash moved, three unit tests ([`docs/testing.md`, "AQ-10"](testing.md#aq-10-the-states-as-a-table-9-december-2026)); next, AQ-11. The order of work stays
+hash moved, three unit tests ([`docs/testing.md`, "AQ-10"](testing.md#aq-10-the-states-as-a-table-9-december-2026)); **AQ-11 is built** (10 December, decision 546): 31 behaviours moved in 28 steps, no hash moved in any, none reads another's member; the controller's `.cpp` 19,067 lines to 10,171, not the 2,000 asked, and the header edit's build 27.0 s for 26.9, both carried to AQ-12 and AQ-13, and each behaviour's tests to AQ-14 ([`docs/testing.md`, "AQ-11"](testing.md#aq-11-behaviours-as-objects-9-to-10-december-2026)); next, AQ-12. The order of work stays
 [`docs/active-ragdoll.md`, section 8](active-ragdoll.md#8-order-of-work-and-plan-of-parts), and the status
 [`docs/PRD.md`, Status](PRD.md#status) (decision 6).
 
