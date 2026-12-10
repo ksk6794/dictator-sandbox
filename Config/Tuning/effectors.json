@@ -23,7 +23,7 @@
       "palm_thickness_cm": 3,
       "palm_forward_cm": 4.5,
       "palm_collides": 1,
-      "one_body": 0,
+      "one_body": 1,
       "palm_mass_kg": 1.5,
       "grab": 1,
       "grab_reach_cm": 3,

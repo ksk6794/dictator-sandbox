@@ -5521,12 +5521,17 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		// Decision 517 (life.hurt_trunk_lying): a lying body struck on the belly or the chest from above, by a crossing of its own at a
 		// line of its own (under the cover's, so that the hits the cover does not answer are answered). The way out of the place is the
 		// blow's back along it, not flattened: a body on its back is struck from above. Nothing but the crossing's flag with the switch at 0.
-		const bool bLyingTrunkContact = !HurtTrunk->bStruckLyingTold && EventHitNs.Size() >= Tuning.Life.HurtTrunkLyingFromNs && (EventHitNs | Felt) > 0.0;
+		// Fixed: a light thing's blow is lifted to be felt as exactly reactions.sharp_trunk_light_ns (decision 520), the same 15 N*s as
+		// this line, and the lifted figure comes out a rounding either side of it: the box thrown at a lying chest laid a hand on it or
+		// not by a friction 0.00001 apart (AQ-22's two failing scenarios, 10 December 2026). A thousandth of a newton-second is no blow.
+		constexpr double LyingFromRoundingNs = 1.0e-3;
+		const double LyingFromNs = Tuning.Life.HurtTrunkLyingFromNs - LyingFromRoundingNs;
+		const bool bLyingTrunkContact = !HurtTrunk->bStruckLyingTold && EventHitNs.Size() >= LyingFromNs && (EventHitNs | Felt) > 0.0;
 		if (bLyingTrunkContact)
 		{
 			HurtTrunk->bStruckLyingTold = true;
 		}
-		const bool bLyingTrunkBlow = bBlowIntoContact && HitNs.Size() >= Tuning.Life.HurtTrunkLyingFromNs;
+		const bool bLyingTrunkBlow = bBlowIntoContact && HitNs.Size() >= LyingFromNs;
 		if (Tuning.Life.HurtTrunkLying > 0.5 && (bLyingTrunkContact || bLyingTrunkBlow) && States.Now == ESandboxBodyState::Lying && HurtTrunk->HandSide < 0)
 		{
 			static const FName Places[] = { FName(TEXT("spine_02")), FName(TEXT("spine_03")), FName(TEXT("spine_04")), FName(TEXT("spine_05")) };

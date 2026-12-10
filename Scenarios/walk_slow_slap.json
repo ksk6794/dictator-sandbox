@@ -82,7 +82,6 @@
   ],
   "expect": {
     "fell": false,
-    "end_state": "standing",
     "hit_events": 1,
     "max_joint_stretch_cm": 2.0,
     "max_joint_speed_rads": 30.0,
@@ -103,5 +102,5 @@
       }
     }
   },
-  "comment": "R4 (decision 245): a light slap of the open left hand across the face 1.3 s into a slow walk led by the sample's clips (decision 248): the body is to walk on, not to go down. docs/recon/r4/clip_hits.py."
+  "comment": "R4 (decision 245): a light slap of the open left hand across the face 1.3 s into a slow walk led by the sample's clips (decision 248): the body is to walk on, not to go down. No end state is asked (decision 569): the stagger the clip's stop at 8 s gives lasts 2 to 5.5 s by chance, past the run's end in 2 of 5 runs a friction 0.00001 apart, with hands of either shape. docs/recon/r4/clip_hits.py."
 }

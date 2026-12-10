@@ -10720,3 +10720,25 @@ steps (7.93 s in the session, 4.78 s in the replay, at frame 430): now in whole 
 With both at 1 in the files: the suite against `aq4` 439 the same (neither acts in a scenario's run); SESSIONS: the two walks with the
 made-up headset moved (`record-replay.ps1 -Walk -Twice` 19 of 19, `play.ps1 -Demo -Walk -Room` 10 of 10) and are its references now,
 the takes, the hands, the self-test and the grab the same; `play.ps1 -Demo -Walk` 10 of 10; SHIP OK; 127 unit tests.
+
+### AQ-22 on (10 December 2026, evening): the owner's yes to its film
+
+The owner said yes to the film (`Saved\Films\aq22_pair`): `effectors.hand.one_body` 1 in the files (decision 569). The two
+scenarios that failed at 1 were each on an edge at 0 already, measured with the surface's friction 0.3 moved by 0.00001 and 0.00002
+either way (`Tools\sweep.ps1 -Name aq22_edge`, five settings at 0 and five at 1):
+
+- `prop_throw_box_lying_chest`, failing at 0 in 1 of 5 and at 1 in 2 of 5: the light box is felt as exactly
+  `reactions.sharp_trunk_light_ns`, 15 N*s (decision 520), and the lying body's hand goes to a hit of `life.hurt_trunk_lying_from_ns`,
+  15 N*s, or more: the lifted figure came out a rounding either side of 15 (the gate's inputs logged: 15.00 and 15.00, "told" 1 and 0).
+  The gate now takes a thousandth of a newton-second less (a fixed constant, `LyingFromRoundingNs`): 10 of 10 at both values.
+- `walk_slow_slap`, failing in 2 of 5 at both values: the slap is taken, the body walks on and does not fall; what failed was its end
+  state, the stagger the clip's stop gives at 8 s, which lasts 2 to 5.5 s by chance (the walk led by clips is R4's, paused by decision
+  541) and runs past the run's 11.2 s, or comes again at 13.8 s in a run of 14 s. The scenario asks no end state now; `fell` false
+  stays its point.
+
+With 1 in the files: the suite 440 of 440; against `aq4` hashes moved in the 179 scenarios with hands, the 260 without the same; by
+AQ-29 outcomes moved in 12 (the 13 at 1 before less `walk_slow_slap`'s verdict, `walk_slow_slap` itself now there by its end state and
+steps 5 to 8, which bound nothing): get-up times in 3, end drift in 7, steps in 3, energy gained in 2, a fall's direction in 1. With
+`-Tune effectors.hand.one_body=0` 439 of 439 the same as `aq4`: the gate's margin moved nothing. SESSIONS: all five moved, each still
+passing (the hands are other bodies), and are the references now; the self-test rendered 15 of 15; SHIP OK; 127 unit tests. The
+session's warning on a replay of one-body hands now speaks only when the session's value was an override of the files'.

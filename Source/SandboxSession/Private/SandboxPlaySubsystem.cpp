@@ -662,11 +662,12 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 		const TPair<const TCHAR*, double> Switches[] = {
 			{ TEXT("effectors.hand.grab"), Hand.Grab },
 			{ TEXT("effectors.hand.palm_collides"), Hand.PalmCollides } };
-		// AQ-22: one body of two shapes is chosen when a hand is made, before any event of the replay: it is not carried; the replay is
-		// to be run with the same value (Tools\record-replay.ps1 -Tune gives it to both).
-		if (Hand.OneBody > 0.5)
+		// AQ-22: one body of two shapes is chosen when a hand is made, before any event of the replay: it is not carried; the replay reads
+		// the files, so a session that changed it by an override is to be replayed with the same value (Tools\record-replay.ps1 -Tune
+		// gives it to both).
+		if (FSandboxParamStore::Get().GetOverrides().Contains(TEXT("effectors.hand.one_body")))
 		{
-			UE_LOG(LogSandbox, Warning, TEXT("Play session: the hands were one body of two shapes (effectors.hand.one_body); its replay makes them so only if it is run with that value (-Tune)"));
+			UE_LOG(LogSandbox, Warning, TEXT("Play session: the hands were made with effectors.hand.one_body %.0f, not the files' value; its replay makes them so only if it is run with that value (-Tune)"), Hand.OneBody);
 		}
 		for (const TPair<const TCHAR*, double>& Switch : Switches)
 		{
