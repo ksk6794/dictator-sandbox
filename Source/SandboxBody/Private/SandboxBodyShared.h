@@ -68,6 +68,11 @@ namespace SandboxBodyShared
 		const double Step = ShareStep(TimeS, DeltaTime);
 		return Goal > Now ? FMath::Min(Now + Step, 1.0) : FMath::Max(Now - Step, 0.0);
 	}
+	/** A share eased in over InS while bIn, out over OutS otherwise, within 0 to 1. */
+	inline double EaseShareInOut(double Now, bool bIn, double InS, double OutS, double DeltaTime)
+	{
+		return bIn ? FMath::Min(Now + ShareStep(InS, DeltaTime), 1.0) : FMath::Max(Now - ShareStep(OutS, DeltaTime), 0.0);
+	}
 	/** A share eased in while bIn, out otherwise, over TimeS, within 0 to 1. */
 	inline double EaseShareIn(double Now, bool bIn, double TimeS, double DeltaTime)
 	{

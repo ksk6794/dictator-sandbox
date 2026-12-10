@@ -8,6 +8,8 @@
 #include "Behaviours/SandboxCover.h"
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxFaceHold.h"
+#include "Behaviours/SandboxFall.h"
+#include "Behaviours/SandboxFallAim.h"
 #include "Behaviours/SandboxFallBlend.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
@@ -597,6 +599,34 @@ bool FSandboxFollowHeadLevelTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("in"), FSandboxHeadLevel::EaseS(true, true, 0.4, 0.1), 0.4);
 	TestEqual(TEXT("out on its feet: as slowly"), FSandboxHeadLevel::EaseS(false, true, 0.4, 0.1), 0.4);
 	TestEqual(TEXT("out off them: at its own pace"), FSandboxHeadLevel::EaseS(false, false, 0.4, 0.1), 0.1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxFallStepAimTest, "DictatorSandbox.Body.Decisions.FallStepAndAim", DecisionTestFlags)
+bool FSandboxFallStepAimTest::RunTest(const FString& Parameters)
+{
+	// Audit 10 (life.fall_step): the step that fails, for a fall from the feet only; let go as the body lies or is taken.
+	TestTrue(TEXT("a fall from its feet"), FSandboxFall::FallStepBegins(true, 2.0, true, false, false, false));
+	TestFalse(TEXT("laid down by the run"), FSandboxFall::FallStepBegins(true, 0.0, true, false, false, false));
+	TestFalse(TEXT("not from its feet"), FSandboxFall::FallStepBegins(true, 2.0, false, false, false, false));
+	TestFalse(TEXT("held up"), FSandboxFall::FallStepBegins(true, 2.0, true, true, false, false));
+	TestFalse(TEXT("the switch off"), FSandboxFall::FallStepBegins(false, 2.0, true, false, false, false));
+	TestFalse(TEXT("still falling"), FSandboxFall::FallStepEnds(true, false, false, false));
+	TestTrue(TEXT("lying"), FSandboxFall::FallStepEnds(false, false, false, false));
+	TestTrue(TEXT("covered"), FSandboxFall::FallStepEnds(true, true, false, false));
+	TestEqual(TEXT("in"), SandboxBodyShared::EaseShareInOut(0.5, true, 0.5, 0.25, 0.05), 0.6, 1e-12);
+	TestEqual(TEXT("out at its own pace"), SandboxBodyShared::EaseShareInOut(0.5, false, 0.5, 0.25, 0.05), 0.3, 1e-12);
+	// fall.aim: the reach for the floor, the way the body goes down.
+	TestTrue(TEXT("falling forward"), FSandboxFallAim::Wants(true, true, false, -1.0, true, false, false));
+	TestFalse(TEXT("falling back, no reach back"), FSandboxFallAim::Wants(true, true, false, -1.0, true, false, true));
+	TestTrue(TEXT("falling back with it"), FSandboxFallAim::Wants(true, true, false, -1.0, true, true, true));
+	TestFalse(TEXT("the trunk down"), FSandboxFallAim::Wants(true, true, false, 3.0, true, false, false));
+	FVector2D Way;
+	TestTrue(TEXT("tilted forward"), FSandboxFallAim::WayOf(FVector(0.0, 0.2, 0.98), FVector::ZeroVector, Way));
+	TestEqual(TEXT("its way: forward"), Way.Y, 1.0, 1e-12);
+	FSandboxFallAim::WayOf(FVector(0.0, 0.0, 1.0), FVector(100.0, 0.0, -50.0), Way);
+	TestEqual(TEXT("upright and moving: the way it moves"), Way.X, 1.0, 1e-12);
+	TestFalse(TEXT("upright and still: no way"), FSandboxFallAim::WayOf(FVector(0.0, 0.0, 1.0), FVector::ZeroVector, Way));
 	return true;
 }
 

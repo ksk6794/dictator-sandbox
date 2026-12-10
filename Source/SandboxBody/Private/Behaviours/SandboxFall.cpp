@@ -35,7 +35,7 @@ void FSandboxFall::Tick(double DeltaTime)
 		else if (Body.States.Now == ESandboxBodyState::Falling && !Body.bFallStepTried)
 		{
 			Body.bFallStepTried = true;
-			if (Body.Tuning.Life.FallStep > 0.5 && Body.States.EnteredS > 0.0 && Body.bFallFromFeet && !Body.bHeldUp && !Body.IsPosedFromOutside() && !Body.Cover->IsPosed())
+			if (FallStepBegins(Body.Tuning.Life.FallStep > 0.5, Body.States.EnteredS, Body.bFallFromFeet, Body.bHeldUp, Body.IsPosedFromOutside(), Body.Cover->IsPosed()))
 			{
 				Body.bFallStep = true;
 				// The leg that was in the air as the fall began, if a step was under way (0 the left); else by the run's chance.
@@ -43,13 +43,11 @@ void FSandboxFall::Tick(double DeltaTime)
 				++Body.BehaviourView.FallSteps;
 			}
 		}
-		if (Body.bFallStep && (Body.States.Now != ESandboxBodyState::Falling || Body.Cover->IsPosed() || Body.bHeldUp || Body.IsPosedFromOutside()))
+		if (Body.bFallStep && FallStepEnds(Body.States.Now == ESandboxBodyState::Falling, Body.Cover->IsPosed(), Body.bHeldUp, Body.IsPosedFromOutside()))
 		{
 			Body.bFallStep = false;
 		}
-		const double InS = Body.Tuning.Life.FallStepInS;
-		const double OutS = Body.Tuning.Life.FallStepOutS;
-		Body.FallStepShare = Body.bFallStep ? FMath::Min(Body.FallStepShare + (InS > 0.0 ? DeltaTime / InS : 1.0), 1.0) : FMath::Max(Body.FallStepShare - (OutS > 0.0 ? DeltaTime / OutS : 1.0), 0.0);
+		Body.FallStepShare = SandboxBodyShared::EaseShareInOut(Body.FallStepShare, Body.bFallStep, Body.Tuning.Life.FallStepInS, Body.Tuning.Life.FallStepOutS, DeltaTime);
 	}
 	// L5 (fall.ready; the ninth reading's first finding): while a run begun at the sign still stands on its legs, a touch is not the
 	// fall's: a forearm that brushes a wall or a tabletop as the body steps neither counts as a hand on the floor nor holds the aim.

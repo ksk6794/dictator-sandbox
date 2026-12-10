@@ -21,6 +21,19 @@ public:
 
 	bool IsAiming() const { return bFallAiming; }
 
+	/** AQ-14 (fall.aim): the reach wanted while falling, not held up, before the trunk touches, and not backward unless fall.reach_back. */
+	static bool Wants(bool bOn, bool bFalling, bool bHeldUp, double TrunkTouchedS, bool bBalanceValid, bool bReachBack, bool bFallsBack)
+	{
+		return bOn && bFalling && !bHeldUp && TrunkTouchedS < 0.0 && bBalanceValid && (bReachBack || !bFallsBack);
+	}
+	/** The way the body goes down over the floor: its tilt (0.5 per m/s) and its velocity; false for none. */
+	static bool WayOf(const FVector& Up, const FVector& VelocityCmS, FVector2D& OutWay)
+	{
+		constexpr double LeanPerMps = 0.5;
+		OutWay = FVector2D(Up.X, Up.Y) / LeanPerMps + FVector2D(VelocityCmS.X, VelocityCmS.Y) * 0.01;
+		return OutWay.Normalize();
+	}
+
 private:
 	void Update(double DeltaTime);
 	void Stop();

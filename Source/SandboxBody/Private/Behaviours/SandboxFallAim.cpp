@@ -25,8 +25,8 @@ void FSandboxFallAim::Update(double DeltaTime)
 		}
 		Body.bHandTouchedFrame[Side] = false;
 	}
-	const bool bWant = Aim.Aim > 0.5 && Body.States.Now == ESandboxBodyState::Falling && !Body.bHeldUp && Body.TrunkTouchedS < 0.0 && Body.Sense.Balance.bValid &&
-		(Aim.ReachBack > 0.5 || Body.FallWay != USandboxBodyController::EFallWay::Back);
+	const bool bWant = Wants(Aim.Aim > 0.5, Body.States.Now == ESandboxBodyState::Falling, Body.bHeldUp, Body.TrunkTouchedS, Body.Sense.Balance.bValid, Aim.ReachBack > 0.5,
+		Body.FallWay == USandboxBodyController::EFallWay::Back);
 	if (!bWant)
 	{
 		if (bFallAiming)
@@ -44,9 +44,8 @@ void FSandboxFallAim::Update(double DeltaTime)
 	}
 	const FQuat Turned = PelvisBody->GetUnrealWorldTransform().GetRotation() * Pelvis->Target.GetRotation().Inverse();
 	const FVector Up = Turned.RotateVector(FVector::UpVector);
-	constexpr double LeanPerMps = 0.5;
-	FVector2D Way = FVector2D(Up.X, Up.Y) / LeanPerMps + FVector2D(Body.Sense.Balance.Velocity.X, Body.Sense.Balance.Velocity.Y) * 0.01;
-	if (!Way.Normalize())
+	FVector2D Way;
+	if (!WayOf(Up, Body.Sense.Balance.Velocity, Way))
 	{
 		return;
 	}

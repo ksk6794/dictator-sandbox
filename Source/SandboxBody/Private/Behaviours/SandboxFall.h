@@ -114,6 +114,17 @@ public:
 
 	const FSandboxFallRun& State() const { return Run; }
 
+	/**
+	 * AQ-14 (life.fall_step): the step that fails begins at a fall's first tick: a fall from its feet, not one the run laid down or spawned
+	 * in the air (entered at 0), nor a body held up, posed from outside or covered.
+	 */
+	static bool FallStepBegins(bool bOn, double EnteredS, bool bFromFeet, bool bHeldUp, bool bPosedFromOutside, bool bCovered)
+	{
+		return bOn && EnteredS > 0.0 && bFromFeet && !bHeldUp && !bPosedFromOutside && !bCovered;
+	}
+	/** It ends as the body lies, or once it is covered, held up or posed from outside. */
+	static bool FallStepEnds(bool bFalling, bool bCovered, bool bHeldUp, bool bPosedFromOutside) { return !bFalling || bCovered || bHeldUp || bPosedFromOutside; }
+
 private:
 	/** Lets one catching arm go to the fall's pose over the fall pose's blend, by its joints' turns. */
 	void ReleaseCatch(int32 Side, const FVector& Point);
