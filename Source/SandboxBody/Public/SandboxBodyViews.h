@@ -859,9 +859,11 @@ struct FSandboxBodyTelemetry
 	/** Feet planted again under a standing body. */
 	int32 ReplantCount = 0;
 	/**
-	 * Who subscribed to the telemetry (a run's runner; identities only, never followed). With nobody (a session), the views' records
-	 * that only measure are not kept (the covers' with their gaps, the lowerings' with their speeds, the hands offered, the drags),
-	 * nor the series of fear and of the viewer, and the viewer is not measured beyond what the body decides on (Sense.ViewerCm).
+	 * Who subscribed to the telemetry (a run's runner; identities only, never followed). With nobody (a session), what only measures
+	 * is not worked out: the covers' gaps, the lowerings' speeds, the elbow's gap, the get-up's shape, the series of fear and of the
+	 * viewer, and the viewer beyond what the body decides on (Sense.ViewerCm). The records themselves (the covers', the lowerings',
+	 * the offers', the drags') are kept in a session too: the cover and the offer write into their last record, and nothing that
+	 * decides reads one (the offer's time told is its run's, Run.TellS).
 	 * Kept whoever reads: the counters above, the events, the steps and the states (rings in a session, LogLimit), the commands'
 	 * register (the session answers the player from it), the get-up's view (its attempts' starts are read by its own decisions) and
 	 * the perception's (the face reads it).

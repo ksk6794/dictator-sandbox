@@ -89,7 +89,7 @@ elseif ($TuneB -or $CharacterB) {
     $second = @{ Suffix = 'b'; Label = $LabelB; Tune = (@($Tune, $TuneB) | Where-Object { $_ }) -join ','; File = $sourceFile; Tag = $Tag; Filmed = $true }
     if ($CharacterB) {
         $text = ConvertTo-CharacterScenario -Text ([System.IO.File]::ReadAllText($sourceFile)) -Character $CharacterB
-        if (-not $text) { Write-Output "FACE FILM ERROR: Content\MetaHumans\$CharacterB has no face mesh"; exit 1 }
+        if (-not $text) { Write-Output "FACE FILM ERROR: $CharacterB cannot be put in its scenario (the CHARACTER NOTE above says why)"; exit 1 }
         $second.File = Join-Path $outDir "$Name.json"
         [System.IO.File]::WriteAllText($second.File, $text)
     }

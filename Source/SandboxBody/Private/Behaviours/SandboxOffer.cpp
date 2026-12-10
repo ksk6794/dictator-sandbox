@@ -118,7 +118,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			}
 			// The arm moves a spoken word's reaction after the command (C39; behaviour.command_react_s, as for get_up), not in the next tick,
 			// and not before the body lies and the cover it was told in is over.
-			const bool bReacted = HasReacted(Body.ElapsedS - Record.TellS, Limits.CommandReactS, Run.bWaitLying, Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until(),
+			const bool bReacted = HasReacted(Body.ElapsedS - Run.TellS, Limits.CommandReactS, Run.bWaitLying, Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until(),
 				Body.Cover->IsLegPending());
 			if (bReacted && BestSide >= 0 && Body.LimbClaims.WouldHold(ArmLimbs[BestSide], ESandboxLimbUser::Command))
 			{

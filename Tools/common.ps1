@@ -389,16 +389,23 @@ function Get-ScenarioCharacter {
 
 function ConvertTo-CharacterScenario {
     # A scenario's text with another MetaHuman in the place of the default character, bare: its body and face meshes from its manifest
-    # (Specs\characters\<name>.json, AQ-25), on the default's physics asset, without clothes and grooms. For a tool that runs two
-    # characters side by side in one queue (Tools\face-probe.ps1, Tools\face-film.ps1); SANDBOX_NPC, in New-ScenarioJobEntry, does it
-    # for every run of a call and puts the other character's physics asset and grooms on. Returns nothing when the character has no
-    # face mesh, or no manifest.
+    # (Specs\characters\<name>.json, AQ-25), on the default's physics asset (SANDBOX_PHYSICS_ASSET's when that is set), without
+    # clothes and grooms. For a tool that runs two characters side by side in one queue (Tools\face-probe.ps1, Tools\face-film.ps1);
+    # SANDBOX_NPC, in New-ScenarioJobEntry, does it for every run of a call and puts the other character's physics asset and grooms on.
+    # Returns nothing, with the reason on the error stream, when the character has no face mesh or no manifest, or the scenario's
+    # body names no "character": "default" (its own meshes stay, so the second row would be the first character's).
     param([string]$Text, [string]$Character)
-    if (-not (Test-Path (Join-Path $RepoRoot "Content\MetaHumans\$Character\Face\SKM_${Character}_FaceMesh.uasset"))) { return $null }
-    if (-not (Test-Path (Join-Path $RepoRoot "Specs\characters\$Character.json"))) { return $null }
-    $physics = (Read-JsonFile (Join-Path $RepoRoot 'Specs\characters\default.json')).physics_asset
+    $why = ''
+    if (-not (Test-Path (Join-Path $RepoRoot "Content\MetaHumans\$Character\Face\SKM_${Character}_FaceMesh.uasset"))) { $why = "Content\MetaHumans\$Character has no face mesh" }
+    elseif (-not (Test-Path (Join-Path $RepoRoot "Specs\characters\$Character.json"))) { $why = "$Character has no manifest (Tools\character-manifest.ps1 -Name $Character)" }
+    elseif ($Text -notmatch '"character"\s*:\s*"default"') { $why = "the scenario's body names no `"character`": `"default`"" }
+    if ($why) { Write-Host "CHARACTER NOTE: $why"; return $null }
+    $physics = if ($env:SANDBOX_PHYSICS_ASSET) { "/Game/Generated/Physics/$($env:SANDBOX_PHYSICS_ASSET).$($env:SANDBOX_PHYSICS_ASSET)" }
+               else { (Read-JsonFile (Join-Path $RepoRoot 'Specs\characters\default.json')).physics_asset }
     $own = if ($Text -match '"physics_asset"') { '' } else { ", `"physics_asset`": `"$physics`"" }
+    # The body's own switches out, wherever they stand among its members (with the comma after them, or before them as the last).
     $Text = $Text -creplace '("clothes"|"grooms")\s*:\s*(true|false)\s*,\s*', ''
+    $Text = $Text -creplace '\s*,\s*("clothes"|"grooms")\s*:\s*(true|false)', ''
     return ([regex]'"character"\s*:\s*"default"').Replace($Text, "`"character`": `"$Character`", `"clothes`": false, `"grooms`": false$own", 1)
 }
 

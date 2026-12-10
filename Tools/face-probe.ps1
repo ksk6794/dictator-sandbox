@@ -62,7 +62,7 @@ foreach ($person in $people) {
     $text = $sourceText
     if ($person -ne $own) {
         $text = ConvertTo-CharacterScenario -Text $sourceText -Character $person
-        if (-not $text) { Write-Output "FACE PROBE ERROR: Content\MetaHumans\$person has no face mesh"; exit 2 }
+        if (-not $text) { Write-Output "FACE PROBE ERROR: $person cannot be put in its scenario (the CHARACTER NOTE above says why)"; exit 2 }
     }
     $sides = @(@{ Label = $LabelA; Tune = $Tune })
     if ($TuneB) { $sides += @{ Label = $LabelB; Tune = (@($Tune, $TuneB) | Where-Object { $_ }) -join ',' } }
