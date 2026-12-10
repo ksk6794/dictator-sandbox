@@ -20842,6 +20842,24 @@ point, and so would the 35 other calls that set a limb's bend, its frame, its en
 targets the runner sets. With the measure above the arbiter would only route what is written today; it is a step of its own,
 with that measure to start from.
 
+**The claims as the one writer, measured (10 December, under decision 547).** The step was to start from the measure above: a log,
+in `WriteLimbTarget`, of every write with weight by a writer the arbiter would not give the limb to as the claims stand at that
+moment (each writer's user read off `UpdateLimbClaims`: the catch the fall's, the held arm and the struggle the hold's answer, the
+offer the command's, the guards the guard's, the palms and the table's palms the palm's, the scenario's targets the script's or the
+fall's, the steps' feet balance's, `PlaceArm` the guard's or the palm's). Over the suite (`Saved\Tools\aq12`, the patch and the
+tally; the code taken back after): 326 of 444 scenarios have such a write. In most the ask is behind the write: the asks are made
+from the behaviours' state at one point of the tick, and a step's foot (`PlaceFoot`, 293 scenarios each side), a catch's first tick, a
+palm's first tick write before it, while the pose holds the limb. In 117 the writer is the get-up's turn palm, which writes and never
+asks. In 38 another user holds the limb as it is written: a palm laid over a head's, a trunk's or a leg's cover on the floor (`protect`),
+a struggle's limbs over staying down covered (`disposition`), the turn palm under a command or a guard, a palm under the fall's
+catch. An arbiter that refused those writes would change what the muscles are asked for in at least those 38 (`protect_hit_lying_*`,
+`palm_cover_*_lying`, `command_*`, `getup_phase_*_hit` among them), and one that asked where it writes would change the record
+`control.behaviour.limbs` in all of them; neither is a step with unchanged hashes and metrics. **Decided (decision 548):** AQ-12 is
+done at its funnel; the claims as the one writer go to stage C, beside AQ-20, with films and the owner's yes, and the controller's 2,000
+lines and the header edit's 30% with them. Not done either, for the same want of a payoff: the 45 calls that set a limb's bend, its
+ranges, its end's aim and limits or clear its settings routed through the funnel; they are made by the user that writes the target,
+next to it, and the measure found no limb set by two users in one tick.
+
 ## AQ-14: unit tests for the decisions (10 December 2026)
 
 Built, in twenty steps (`e80ac8f` to `50bb55d`), each a commit of its own with AQ-11's checks (the suite against `aq4` 444 of
@@ -20950,4 +20968,4 @@ a session would have meant either a record of its own in each behaviour or every
 The counters stay too: a fixed size, and a guard on each would cost more than the add. "Nothing kept beyond the rings" is read
 as nothing that grows with time. Not reached, as with AQ-11: the controller's 2,000 lines (10,112 after this) and the 30% of the
 header edit's build; they need the controller's remaining helpers (the palms, the arms' placement, the get-up's feet) moved
-out, which is AQ-12's claims' and AQ-15's ground, and are carried there.
+out, which is AQ-12's claims' ground, and go with them to stage C (decision 548).
