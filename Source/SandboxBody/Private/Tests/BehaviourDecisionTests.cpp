@@ -4,6 +4,7 @@
 
 #include "Misc/AutomationTest.h"
 #include "Behaviours/SandboxArmPull.h"
+#include "Behaviours/SandboxCarryAim.h"
 #include "Behaviours/SandboxCover.h"
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxFaceHold.h"
@@ -492,6 +493,32 @@ bool FSandboxProneLegsHeldArmTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("mode 3 pulls in"), FSandboxHeldArms::JudgeAnswer(true, 3, false, false), 2);
 	TestEqual(TEXT("mode 1, braced: pulls in"), FSandboxHeldArms::JudgeAnswer(true, 1, false, true), 2);
 	TestEqual(TEXT("mode 1, not braced: yields"), FSandboxHeldArms::JudgeAnswer(true, 1, false, false), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxCarryHitDecisionTest, "DictatorSandbox.Body.Decisions.CarryTakenByHit", DecisionTestFlags)
+bool FSandboxCarryHitDecisionTest::RunTest(const FString& Parameters)
+{
+	// Decisions 20 and 34: a hit takes the world's pull in proportion to its impulse, all of it at carry_yield_ns, the rest owed.
+	TestEqual(TEXT("a small hit takes a share"), FSandboxCarryAim::HitFreeAfter(1.0, 20.0, 80.0), 0.75);
+	TestEqual(TEXT("a hit of yield_ns takes all of it"), FSandboxCarryAim::HitFreeAfter(1.0, 80.0, 80.0), 0.0);
+	TestEqual(TEXT("a blow of 200 owes 1.5 shares"), FSandboxCarryAim::HitFreeAfter(1.0, 200.0, 80.0), -1.5);
+	TestEqual(TEXT("at most ten owed"), FSandboxCarryAim::HitFreeAfter(1.0, 5000.0, 80.0), -10.0);
+	// L4: the struck part let go whole from hit_frees_full_ns.
+	TestEqual(TEXT("a light touch keeps most"), FSandboxCarryAim::KeptOfStruck(5.0, 20.0), 0.75);
+	TestEqual(TEXT("a full hit keeps none"), FSandboxCarryAim::KeptOfStruck(30.0, 20.0), 0.0);
+	TestEqual(TEXT("no full figure: none kept"), FSandboxCarryAim::KeptOfStruck(1.0, 0.0), 0.0);
+	// The struck body and its neighbours in the carry's tree: pelvis 0, spine 1 and 2, neck 3, head 4, an upper arm 5 on spine 2.
+	const TArray<int32> Parents = { INDEX_NONE, 0, 1, 2, 3, 2 };
+	TArray<bool, TInlineAllocator<32>> Freed;
+	FSandboxCarryAim::SpreadFreed(Parents, 6, 4, 0, Freed);
+	TestTrue(TEXT("no links: the head alone"), Freed[4] && !Freed[3] && !Freed[5]);
+	FSandboxCarryAim::SpreadFreed(Parents, 6, 4, 1, Freed);
+	TestTrue(TEXT("one link: and the neck"), Freed[4] && Freed[3] && !Freed[2]);
+	FSandboxCarryAim::SpreadFreed(Parents, 6, 4, 2, Freed);
+	TestTrue(TEXT("two: and the upper spine, not yet the arm"), Freed[2] && !Freed[5] && !Freed[1]);
+	FSandboxCarryAim::SpreadFreed(Parents, 6, 4, 3, Freed);
+	TestTrue(TEXT("three: the arm and the lower spine, not the pelvis"), Freed[5] && Freed[1] && !Freed[0]);
 	return true;
 }
 

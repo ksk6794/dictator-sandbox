@@ -559,26 +559,10 @@ void FSandboxCarryAim::TakeByHit(double ImpulseNs, const TCHAR* When, FName Stru
 			CarryHitFree.Init(1.0, Body.Carry.Num());
 		}
 		// The struck body, then getup.hit_frees_links steps of the carry's tree from it (its parent and children, theirs, ...).
-		const TArray<int32>& Parents = Body.Carry.GetParents();
 		TArray<bool, TInlineAllocator<32>> Freed;
-		Freed.Init(false, Body.Carry.Num());
-		Freed[Struck] = true;
-		for (int32 Step = 0; Step < FMath::RoundToInt32(Limits.HitFreesLinks); ++Step)
-		{
-			TArray<bool, TInlineAllocator<32>> Next = Freed;
-			for (int32 Index = 0; Index < Body.Carry.Num(); ++Index)
-			{
-				const int32 Parent = Parents.IsValidIndex(Index) ? Parents[Index] : INDEX_NONE;
-				if (Parent != INDEX_NONE && Parent < Body.Carry.Num() && (Freed[Index] || Freed[Parent]))
-				{
-					Next[Index] = true;
-					Next[Parent] = true;
-				}
-			}
-			Freed = Next;
-		}
+		SpreadFreed(Body.Carry.GetParents(), Body.Carry.Num(), Struck, FMath::RoundToInt32(Limits.HitFreesLinks), Freed);
 		// Whole from getup.hit_frees_full_ns, in proportion below it (a hand that closes on the trunk is felt as hits of a few N*s).
-		const double Kept = Limits.HitFreesFullNs > 0.0 ? 1.0 - FMath::Clamp(ImpulseNs / Limits.HitFreesFullNs, 0.0, 1.0) : 0.0;
+		const double Kept = KeptOfStruck(ImpulseNs, Limits.HitFreesFullNs);
 		for (int32 Index = 0; Index < Body.Carry.Num(); ++Index)
 		{
 			if (Freed[Index])
@@ -590,8 +574,7 @@ void FSandboxCarryAim::TakeByHit(double ImpulseNs, const TCHAR* When, FName Stru
 	}
 	// What a hit takes beyond the whole share is owed (decision 34): the share stays at 0 until its clock has given that much back (a
 	// blow of 200 N*s keeps the world off for 2.3 times hit_back_s). At most ten shares are owed.
-	constexpr double MostOwed = -10.0;
-	Body.HitFree = FMath::Max(Body.HitFree - ImpulseNs / Limits.CarryYieldNs, MostOwed);
+	Body.HitFree = HitFreeAfter(Body.HitFree, ImpulseNs, Limits.CarryYieldNs);
 	// The get-up's figure counts the hits of a get-up, not those of the fade after it (getup.strict_release).
 	if (Body.IsLed())
 	{
@@ -665,4 +648,24 @@ double FSandboxCarryAim::HoldPaceForceN() const
 		SumN += Helps(Hold) ? FVector::ZeroVector : Hold.PullN;
 	}
 	return SumN.Size();
+}
+
+void FSandboxCarryAim::SpreadFreed(const TArray<int32>& Parents, int32 Num, int32 Struck, int32 Links, TArray<bool, TInlineAllocator<32>>& OutFreed)
+{
+	OutFreed.Init(false, Num);
+	OutFreed[Struck] = true;
+	for (int32 Step = 0; Step < Links; ++Step)
+	{
+		TArray<bool, TInlineAllocator<32>> Next = OutFreed;
+		for (int32 Index = 0; Index < Num; ++Index)
+		{
+			const int32 Parent = Parents.IsValidIndex(Index) ? Parents[Index] : INDEX_NONE;
+			if (Parent != INDEX_NONE && Parent < Num && (OutFreed[Index] || OutFreed[Parent]))
+			{
+				Next[Index] = true;
+				Next[Parent] = true;
+			}
+		}
+		OutFreed = Next;
+	}
 }

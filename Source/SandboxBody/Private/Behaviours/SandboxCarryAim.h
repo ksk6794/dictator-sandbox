@@ -24,6 +24,17 @@ public:
 
 	/** Decision 20's arithmetic: a hit of ImpulseNs takes ImpulseNs / carry_yield_ns of the share (HitFree), owed beyond it (decision 34). */
 	void TakeByHit(double ImpulseNs, const TCHAR* When, FName StruckBone = NAME_None);
+
+	/** AQ-14, decisions 20 and 34: the world's pull left after a hit, all of it taken at getup.carry_yield_ns and the rest owed, at most ten shares. */
+	static double HitFreeAfter(double HitFree, double ImpulseNs, double YieldNs)
+	{
+		constexpr double MostOwed = -10.0;
+		return FMath::Max(HitFree - ImpulseNs / YieldNs, MostOwed);
+	}
+	/** L4 (getup.hit_frees_part): the pull kept on the struck part, none from getup.hit_frees_full_ns, in proportion below it (0: none kept). */
+	static double KeptOfStruck(double ImpulseNs, double FullNs) { return FullNs > 0.0 ? 1.0 - FMath::Clamp(ImpulseNs / FullNs, 0.0, 1.0) : 0.0; }
+	/** The struck body and Links steps of the carry's tree from it (parents and children, theirs, ...), of Num bodies. */
+	static void SpreadFreed(const TArray<int32>& Parents, int32 Num, int32 Struck, int32 Links, TArray<bool, TInlineAllocator<32>>& OutFreed);
 	FSandboxCarrySettings Settings() const;
 	/** Decision 17: counts the attempt now going as led or not, once, if it asked for the led get-up. Read only. */
 	void CountLed(bool bLed);
