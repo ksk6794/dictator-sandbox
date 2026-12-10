@@ -1,6 +1,7 @@
 #include "SandboxVary.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxFall.h"
 #include "SandboxTiming.h"
 
 void FSandboxVary::Draw()
@@ -56,7 +57,7 @@ void FSandboxArmSwing::Tick(double DeltaTime)
 	const FSandboxLifeTuning& Life = Body.Tuning.Life;
 	static const ESandboxLimb SwingArms[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
 	const bool bArmsFree = Body.LimbClaims.Holder(SwingArms[0]) == ESandboxLimbUser::None && Body.LimbClaims.Holder(SwingArms[1]) == ESandboxLimbUser::None &&
-		Body.Sense.Holds.IsEmpty() && !Body.FallRun.bActive;
+		Body.Sense.Holds.IsEmpty() && !Body.FallRunner->State().bActive;
 	const double Swung = Life.ArmSwing > 0.0 && Body.Swing.bActive && Body.States.Now == ESandboxBodyState::Stagger && bArmsFree ? Life.ArmSwing : 0.0;
 	const double SwingFollow = Life.ArmSwingInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Life.ArmSwingInS) : 1.0;
 	for (int32 Side = 0; Side < 2; ++Side)

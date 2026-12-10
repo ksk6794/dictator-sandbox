@@ -160,7 +160,7 @@ bool FBoneFactsNoStringsInTickTest::RunTest(const FString& Parameters)
 {
 	// AQ-2's acceptance: the functions every contact and every tick go through make no string of a bone's name, but in a statement
 	// that logs, changes the state or gives a reason (what happens once, with the event it tells of).
-	// (AQ-11: a function that moved to a behaviour is read in the behaviour's file: the cover's measure.)
+	// (AQ-11: a function that moved to a behaviour is read in the behaviour's file: the cover's measure, the fall's crouch.)
 	struct FWhere
 	{
 		const TCHAR* File;
@@ -171,7 +171,7 @@ bool FBoneFactsNoStringsInTickTest::RunTest(const FString& Parameters)
 	const TCHAR* const Own = TEXT("USandboxBodyController");
 	const FWhere Functions[] = { { Controller, Own, TEXT("OnBodyHit") }, { Controller, Own, TEXT("FeelFrame") }, { Controller, Own, TEXT("ScaleSideTurns") },
 		{ Controller, Own, TEXT("StartPartOf") }, { Controller, Own, TEXT("UpdateCarry") }, { Controller, Own, TEXT("UpdatePoseTurns") },
-		{ TEXT("SandboxBody/Private/Behaviours/SandboxCover.cpp"), TEXT("FSandboxCover"), TEXT("Measure") }, { Controller, Own, TEXT("ChooseCrouchPropSide") },
+		{ TEXT("SandboxBody/Private/Behaviours/SandboxCover.cpp"), TEXT("FSandboxCover"), TEXT("Measure") }, { TEXT("SandboxBody/Private/Behaviours/SandboxFall.cpp"), TEXT("FSandboxFall"), TEXT("ChooseCrouchPropSide") },
 		{ Controller, Own, TEXT("TrunkForward") }, { Controller, Own, TEXT("IsFromFront") } };
 	TMap<FString, FString> Codes;
 	const TCHAR* const Banned[] = { TEXT("ToString("), TEXT("ToLower("), TEXT("Printf("), TEXT("GroupOfBone("), TEXT("JointScale(") };

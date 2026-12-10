@@ -25,6 +25,8 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxFall;
+struct FSandboxFallRun;
 class FSandboxCover;
 class FSandboxStayDown;
 class FSandboxFear;
@@ -324,43 +326,27 @@ public:
 	const FFallSignView& GetFallSignView() const { return FallSignView; }
 	double GetTrunkTouchedS() const { return TrunkTouchedS; }
 	/** R3 (items a to f): how many falls R3 has run, whether the last one curled, which side it turned to (1 left, -1 right, 0 none). */
-	int32 GetFallRunCount() const { return FallRun.Count; }
-	bool GetFallRunCurled() const { return FallRun.bCurl; }
-	int32 GetFallRunTurnSide() const { return FallRun.TurnSide; }
-	double GetFallRunStartTimeToImpactS() const { return FallRun.StartTimeToImpactS; }
+	int32 GetFallRunCount() const;
+	bool GetFallRunCurled() const;
+	int32 GetFallRunTurnSide() const;
+	double GetFallRunStartTimeToImpactS() const;
 	/** The angle between a hand's palm and the floor at its first touch in the last fall R3 ran (0 flat; -1 it did not touch). Side 0 left. */
-	double GetFallRunPalmToFloorDeg(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.PalmToFloorDeg[Side] : -1.0; }
+	double GetFallRunPalmToFloorDeg(int32 Side) const;
 	/** L5, C48 (read only): each elbow's bend as its hand or forearm first met the world in the last run, degrees (0 straight); -1 none. */
-	double GetFallRunElbowAtTouchDeg(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.ElbowAtTouchDeg[Side] : -1.0; }
-	double GetFallRunTouchS(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.TouchS[Side] : -1.0; }
-	double GetFallRunStartS() const { return FallRun.StartS; }
+	double GetFallRunElbowAtTouchDeg(int32 Side) const;
+	double GetFallRunTouchS(int32 Side) const;
+	double GetFallRunStartS() const;
 	/** The arm's reach in the last fall run, read only: the wrist's gap to its catch target at the start, its least and at the end, cm, and
 	 *  the start's and the end's times, s (-1 none). Whether the arm reaches now: catching, and neither its hand nor the trunk has touched. */
-	void GetFallRunReach(int32 Side, double& OutStartCm, double& OutMinCm, double& OutEndCm, double& OutStartS, double& OutEndS) const
-	{
-		const bool bSide = Side == 0 || Side == 1;
-		OutStartCm = bSide ? FallRun.ReachGapStartCm[Side] : -1.0;
-		OutMinCm = bSide ? FallRun.ReachGapMinCm[Side] : -1.0;
-		OutEndCm = bSide ? FallRun.ReachGapEndCm[Side] : -1.0;
-		OutStartS = bSide ? FallRun.ReachStartS[Side] : -1.0;
-		OutEndS = bSide ? FallRun.ReachEndS[Side] : -1.0;
-	}
-	void GetFallRunReachHeights(int32 Side, double& OutTargetZ, double& OutWristZ) const
-	{
-		const bool bSide = Side == 0 || Side == 1;
-		OutTargetZ = bSide ? FallRun.ReachTargetEndZ[Side] : 0.0;
-		OutWristZ = bSide ? FallRun.ReachWristEndZ[Side] : 0.0;
-	}
+	void GetFallRunReach(int32 Side, double& OutStartCm, double& OutMinCm, double& OutEndCm, double& OutStartS, double& OutEndS) const;
+	void GetFallRunReachHeights(int32 Side, double& OutTargetZ, double& OutWristZ) const;
 	/** Where the catching hand's target was last put, world, cm (read only). */
-	FVector GetFallCatchPoint(int32 Side) const { return Side == 0 || Side == 1 ? FallRun.CatchPoint[Side] : FVector::ZeroVector; }
-	bool IsFallArmReaching(int32 Side) const
-	{
-		return (Side == 0 || Side == 1) && FallRun.bActive && FallRun.bCatching[Side] && FallRun.ReachStartS[Side] >= 0.0 && FallRun.ReachEndS[Side] < 0.0;
-	}
+	FVector GetFallCatchPoint(int32 Side) const;
+	bool IsFallArmReaching(int32 Side) const;
 	/** C26 in R3's catch: hits felt while an arm caught, and whether a hand held the body then (the last run). */
-	int32 GetFallRunHitsWhileCatching() const { return FallRun.HitsWhileCatching; }
-	int32 GetFallRunArmsCaught() const { return FallRun.ArmsCaught; }
-	bool GetFallRunHeldWhileCatching() const { return FallRun.bHeldWhileCatching; }
+	int32 GetFallRunHitsWhileCatching() const;
+	int32 GetFallRunArmsCaught() const;
+	bool GetFallRunHeldWhileCatching() const;
 	/** The body's weight as the controller counts it, N. */
 	double GetWeightN() const { return WeightN; }
 
@@ -660,9 +646,14 @@ private:
 	FSandboxStayDown* StayDown = nullptr;
 	/** R10, step 6 (behaviour.protect): made always. */
 	FSandboxCover* Cover = nullptr;
+	/** R3 (fall.*): the fall's run, made always. */
+	FSandboxFall* FallRunner = nullptr;
+	/** The fall's run as its behaviour keeps it, or an empty one before Start made it (the readers above). */
+	const FSandboxFallRun& FallRunOrNone() const;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxFall;
 	friend class FSandboxCover;
 	friend class FSandboxStayDown;
 	friend class FSandboxFear;
@@ -2513,93 +2504,6 @@ private:
 	bool FallBlendTargets(double OutWeights[4]) const;
 	/** The same for any way over the floor (world, a unit vector). */
 	bool FallWayWeights(const FVector2D& WayOverFloor, double OutWeights[4]) const;
-	/**
-	 * R3 (docs/recon/r3_plan.md, items a to f): what one fall keeps, from its first sensed tick to its end. The way the catch is aimed
-	 * by (following the sensed way until it is held), the time to impact sensed at the start, each hand's first touch of the world and
-	 * its target in the chest's frame, whether the body curls and which side it turns to; and the shares of the head's turn, the sit and
-	 * the turn, which go out over the fall pose's blend after the fall.
-	 */
-	struct FFallRun
-	{
-		bool bActive = false;
-		double StartS = -1.0;
-		double StartTimeToImpactS = -1.0;
-		FVector2D Way = FVector2D::ZeroVector;
-		bool bAimHeld = false;
-		double TouchS[2] = { -1.0, -1.0 };
-		bool bTouchFrame[2] = { false, false };
-		bool bCatching[2] = { false, false };
-		/** An arm whose catch was let go because the fall turned its way round: it does not catch again in this fall. */
-		bool bCatchDropped[2] = { false, false };
-		/** The way each arm's catch began with, and the way its elbow was sent (the mesh's space). */
-		FVector2D CatchWay[2] = { FVector2D::ZeroVector, FVector2D::ZeroVector };
-		FVector CatchPole[2] = { FVector::ZeroVector, FVector::ZeroVector };
-		/** Where each catching hand's target was last put (world), and whether its catch began blended by the joints. */
-		FVector CatchPoint[2] = { FVector::ZeroVector, FVector::ZeroVector };
-		bool bCatchJoint[2] = { false, false };
-		/** fall.catch_in_chest as each arm's catch began: its target is solved in the frame of the pose's chest until it is let go. */
-		bool bCatchInChest[2] = { false, false };
-		/** An arm being let go: its target still carried in the chest's frame until its weight is gone (a point left in the world while the
-		 *  body went on moving turned the elbow's target over as it was let go). */
-		bool bReleasing[2] = { false, false };
-		double ReleaseWeight[2] = { 0.0, 0.0 };
-		/** The arm the guard held as the fall began: not caught with in this fall (-1 none). */
-		int32 SkipSide = -1;
-		/** Whether the turn's fall goes forward (the twist the other way round from a fall backward). */
-		bool bTurnForward = false;
-		/** fall.catch_thing: the thing the trunk is about to meet, latched the first time the sweep sees it in this run. */
-		bool bThing = false;
-		/** fall.plain_falls: the plain fall was decided in the Falling state (a run begun at the sign decides it again there, once). */
-		bool bPlainDecidedFalling = false;
-		FVector ThingPointCm = FVector::ZeroVector;
-		FVector ThingNormal = FVector::ZeroVector;
-		/** fall.catch_surface: the arm's reach was stopped by a surface on its way (read only, for the log). */
-		bool bCatchSurface[2] = { false, false };
-		/** fall.plain_falls: this run is of a fall the owner left as it is (mostly backward as it began, or a knockdown by the head). */
-		bool bPlainFall = false;
-		/** C26, measured: hits felt and whether a hand held the body while an arm caught (read only); the last hit's time seen. */
-		int32 HitsWhileCatching = 0;
-		bool bHeldWhileCatching = false;
-		double LastHitSeenS = -1.0;
-		/** How many arms began a catch in this Falling state (read only). */
-		int32 ArmsCaught = 0;
-		FVector CatchLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
-		bool bCurl = false;
-		/** 1 toward the body's left, -1 its right, 0 no turn. */
-		int32 TurnSide = 0;
-		double Weights[4] = { 0.0, 0.0, 0.0, 0.0 };
-		double HeadShare = 0.0;
-		double SitShare = 0.0;
-		double TurnShare = 0.0;
-		/**
-		 * fall.crouch (the fourth window of 28 November 2026): a fall that follows an attempt given up to cover a struck place, as its run
-		 * began; then the head, the sit and one arm's catch are on whatever R3's own switches say, the other arm stays in the cover, and
-		 * poses.fall_crouch comes in over fall.crouch_blend_s (CrouchShare). The arm that props (-1 none).
-		 */
-		bool bCrouch = false;
-		double CrouchShare = 0.0;
-		int32 CrouchPropSide = -1;
-		/** How much of the palm's turn each catching hand has (item f), eased in with the catch and out after it. */
-		double PalmIn[2] = { 0.0, 0.0 };
-		/** At each hand's first touch of the world in the fall: the angle between its palm and the floor's (0: flat on it); -1 none. */
-		double PalmToFloorDeg[2] = { -1.0, -1.0 };
-		double ElbowAtTouchDeg[2] = { -1.0, -1.0 };
-		/**
-		 * The arm's reach, measured (read only; 7 December 2026, C48's misses): each catching arm's wrist from its target, cm, as its
-		 * catch began, the least while it reached, and as its reach ended (its own hand or the trunk met the world, or the catch was let
-		 * go); and when it began and ended. -1 none. A catch begun again in the same fall keeps its first start.
-		 */
-		double ReachGapStartCm[2] = { -1.0, -1.0 };
-		double ReachGapMinCm[2] = { -1.0, -1.0 };
-		double ReachGapEndCm[2] = { -1.0, -1.0 };
-		double ReachStartS[2] = { -1.0, -1.0 };
-		double ReachEndS[2] = { -1.0, -1.0 };
-		/** The catch's target's and the wrist's height (world z, cm) as the reach ended (read only). */
-		double ReachTargetEndZ[2] = { 0.0, 0.0 };
-		double ReachWristEndZ[2] = { 0.0, 0.0 };
-		int32 Count = 0;
-	};
-	FFallRun FallRun;
 	/** Each hand's palm (away from the back of the hand) and its length toward the middle finger, in the hand bone's own frame. */
 	FVector PalmLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	FVector HandAlongLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
@@ -2607,23 +2511,8 @@ private:
 	bool bPalmAxesSet = false;
 	/** Works out PalmLocal and HandAlongLocal from the reference skeleton, once. */
 	void SetPalmAxes();
-	/** The arms' torque caps while catching, a factor (1 otherwise: exact). */
-	double FallArmCapScale = 1.0;
 	/** Each arm's length from the shoulder to the wrist in the reference pose, cm (worked out at the first catch). */
 	double ArmLengthCm[2] = { 0.0, 0.0 };
-	/** R3: begins, follows and ends a fall's run; places the catching arms (item b). Before the tone (item a) and the turns (c, e). */
-	void UpdateFallRun(double DeltaTime);
-	void EndFallRun();
-	/** Lets one catching arm go to the fall's pose over the fall pose's blend, by its joints' turns. */
-	void ReleaseCatch(int32 Side, const FVector& Point);
-	/** The turns R3 lays on the fall's pose (the head, the sit, the turn), added to Turns. */
-	void AddFallTurns(TArray<FSandboxPoseTurn>& Turns) const;
-	/**
-	 * fall.crouch: the arm that props a fall from a crouch (0 left, 1 right), the other covering; -1 none, for a head's cover (both forearms
-	 * on the head, C34) or without a cover in force. A leg's cover keeps the struck side's arm; otherwise the side the fall leans to
-	 * props, and for a fall straight back or ahead the hand farther from the chest. Read only.
-	 */
-	int32 ChooseCrouchPropSide() const;
 	double WeightN = 0.0;
 	double StandingComHeightM = 0.0;
 	bool bStarted = false;

@@ -28,6 +28,7 @@ public:
 	double Until() const { return UntilS; }
 	/** The place covered after the last hit. */
 	USandboxBodyController::ECoverPlace Struck() const { return StruckPlace; }
+	FName StruckBoneName() const { return StruckBone; }
 	/** A leg's cover waits for a hand on the leg. */
 	bool IsLegPending() const { return bLegPending; }
 

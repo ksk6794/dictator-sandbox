@@ -21,6 +21,8 @@ public:
 
 	/** The hold is on (armed by a doubling over, until it lets go). */
 	bool IsOn() const { return bOn; }
+	/** Its palms are on the place. */
+	bool IsPlaced() const { return bPlaced; }
 
 private:
 	/** Whether on and placed. */
