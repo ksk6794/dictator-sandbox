@@ -19,6 +19,8 @@ public:
 
 	virtual const TCHAR* Name() const override { return TEXT("behaviour.protect"); }
 	virtual bool IsActive() const override { return bPosed || PoseShare > 0.0 || bLegPending; }
+	/** R10, step 5: a body that covers itself holds the pose with the protect_* muscles, in by its share; less tired, and less while it peeks. */
+	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const override;
 	virtual void Tick(double DeltaTime) override {}
 
 	/** The protective pose is asked for, its muscles' share (0 to 1), and until when a hit's cover lasts (below 0: none). */

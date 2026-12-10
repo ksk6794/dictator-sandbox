@@ -193,3 +193,18 @@ bool FSandboxHeldArms::IsActive() const
 {
 	return Body.Tuning.GetUp.ArmAnswer > 0.5 || AnswerOf[0] != 0 || AnswerOf[1] != 0 || bReleasing[0] || bReleasing[1];
 }
+
+double FSandboxHeldArms::StrengthScale(FName ChildBone) const
+{
+	static const FName HeldArmBones[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
+		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
+	double Scale = 1.0;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (MuscleScale[Side] != 1.0 && (ChildBone == HeldArmBones[Side][0] || ChildBone == HeldArmBones[Side][1] || ChildBone == HeldArmBones[Side][2]))
+		{
+			Scale = MuscleScale[Side];
+		}
+	}
+	return Scale;
+}

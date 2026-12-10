@@ -584,7 +584,7 @@ void FSandboxTablePalms::ReleaseFootStep()
 	}
 }
 
-double FSandboxTablePalms::ArmScale(FName ChildBone) const
+double FSandboxTablePalms::StrengthScale(FName ChildBone) const
 {
 	if (!Run.bPlaced[0] && !Run.bPlaced[1] && !Run.bReleasing[0] && !Run.bReleasing[1])
 	{

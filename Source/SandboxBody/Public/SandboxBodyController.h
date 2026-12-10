@@ -614,6 +614,8 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** AQ-12: the behaviours that lay muscles of their own over a group's, in the order the push lays them (MakeBehaviours). */
+	TArray<const FSandboxBodyBehaviour*> ShapeLayers;
 	/** Audit 10 (life.stir). */
 	FSandboxStir* Stir = nullptr;
 	/** Audit 10 (life.vary, life.arm_swing). */

@@ -109,3 +109,15 @@ void FSandboxProneLegs::Tick(double DeltaTime)
 		}
 	}
 }
+
+void FSandboxSupineArms::ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const
+{
+	// Decision 486 (life.supine_arms_*): the arms of a body on its back let down by muscles of their own, in by their share.
+	const double SupineArmsShare = Share();
+	if (SupineArmsShare > 0.0 && Body.States.Now == ESandboxBodyState::Lying && Group == ESandboxMuscleGroup::Arms)
+	{
+		const double Settle = SupineArmsShare * (1.0 - FMath::Clamp(Body.Cover->Share(), 0.0, 1.0));
+		Values.StiffnessNmPerRad = FMath::Lerp(Values.StiffnessNmPerRad, Body.Tuning.Life.SupineArmsNmPerRad, Settle);
+		Values.DampingS = FMath::Lerp(Values.DampingS, Body.Tuning.Life.SupineArmsDampingS, Settle);
+	}
+}

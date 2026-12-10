@@ -359,3 +359,24 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 	}
 	Body.BehaviourView.CoverPeekMax = FMath::Max(Body.BehaviourView.CoverPeekMax, PeekShare);
 }
+
+void FSandboxCover::ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const
+{
+	// R10, step 5: a body that covers itself lying holds the pose with the protect_* muscles, in by its share (none at 0: exact).
+	if (PoseShare > 0.0)
+	{
+		const FSandboxBehaviourTuning& Behaviour = Body.Tuning.Behaviour;
+		const double Wanted = Group == ESandboxMuscleGroup::Spine ? Behaviour.ProtectSpineNmPerRad : Group == ESandboxMuscleGroup::Neck ? Behaviour.ProtectNeckNmPerRad :
+			Group == ESandboxMuscleGroup::Arms ? Behaviour.ProtectArmsNmPerRad : Group == ESandboxMuscleGroup::Legs ? Behaviour.ProtectLegsNmPerRad : -1.0;
+		if (Wanted >= 0.0)
+		{
+			// Audit 10 (life.cover_tire): a tired cover's legs, trunk and neck have less of it (all of it at 0: exact).
+			// Decision 435 (life.cover_peek): a peek's neck and trunk are not tired while it peeks.
+			const double Peeking = Group == ESandboxMuscleGroup::Neck || Group == ESandboxMuscleGroup::Spine ? PeekShare : 0.0;
+			const double Tired = Group == ESandboxMuscleGroup::Arms ? 0.0 : TireNow * Body.Tuning.Life.CoverTireShare * (1.0 - Peeking);
+			const double Share = Tired > 0.0 ? PoseShare * (1.0 - Tired) : PoseShare;
+			Values.StiffnessNmPerRad = FMath::Lerp(Values.StiffnessNmPerRad, Wanted, Share);
+			Values.DampingS = FMath::Lerp(Values.DampingS, Behaviour.ProtectDampingS, Share);
+		}
+	}
+}

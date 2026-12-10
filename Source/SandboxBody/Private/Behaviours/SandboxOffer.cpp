@@ -358,3 +358,18 @@ bool FSandboxOffer::IsActive() const
 {
 	return Run.bActive || Share[0] > 0.0 || Share[1] > 0.0 || bReleasing[0] || bReleasing[1];
 }
+
+void FSandboxOffer::ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const
+{
+	// R10, step 8's rest: the arm of a hand offered (its shoulder, elbow and wrist) is lifted by muscles of its own, in by its share.
+	static const FName HeldArmBones[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
+		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (Share[Side] > 0.0 && (ChildBone == HeldArmBones[Side][0] || ChildBone == HeldArmBones[Side][1] || ChildBone == HeldArmBones[Side][2]))
+		{
+			Values.StiffnessNmPerRad = FMath::Lerp(Values.StiffnessNmPerRad, Body.Tuning.Behaviour.OfferArmsNmPerRad, Share[Side]);
+			Values.DampingS = FMath::Lerp(Values.DampingS, Body.Tuning.Behaviour.OfferDampingS, Share[Side]);
+		}
+	}
+}

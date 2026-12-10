@@ -71,3 +71,17 @@ void FSandboxLieRest::Tick(double DeltaTime)
 	}
 	Body.BehaviourView.bLieSettlingNow = MuscleShare > 0.0;
 }
+
+void FSandboxLieRest::ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const
+{
+	// Audit 10 (life.lie_rest): a lying body that settles brings its legs and arms to the rest pose with muscles of its own, in by its share.
+	const double LieRestShare = Share();
+	if (LieRestShare > 0.0 && Body.States.Now == ESandboxBodyState::Lying && (Group == ESandboxMuscleGroup::Legs || Group == ESandboxMuscleGroup::Arms))
+	{
+		// (Less by a cover's share: a cover begun while the settle's share goes has its own muscles.)
+		const double Settle = LieRestShare * (1.0 - FMath::Clamp(Body.Cover->Share(), 0.0, 1.0));
+		const double Wanted = Group == ESandboxMuscleGroup::Legs ? Body.Tuning.Life.LieRestLegsNmPerRad : Body.Tuning.Life.LieRestArmsNmPerRad;
+		Values.StiffnessNmPerRad = FMath::Lerp(Values.StiffnessNmPerRad, Wanted, Settle);
+		Values.DampingS = FMath::Lerp(Values.DampingS, Body.Tuning.Life.LieRestDampingS, Settle);
+	}
+}

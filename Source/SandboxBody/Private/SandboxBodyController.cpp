@@ -826,6 +826,18 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	{
 		Perceiver = static_cast<FSandboxPerception*>(Behaviours.Add_GetRef(MakeUnique<FSandboxPerception>(*this)).Get());
 	}
+	// AQ-12: the strength's layers, in the order the push has always laid them (a cover's muscles first; the lie rest's and the
+	// supine arms' less by its share; the offered arm's; the struggle's last). Made again with the behaviours, so a layer made later
+	// by its switch takes its own place.
+	const FSandboxBodyBehaviour* const InOrder[] = { Cover, LieRest, SupineArms, Offer, Struggle };
+	ShapeLayers.Reset();
+	for (const FSandboxBodyBehaviour* Layer : InOrder)
+	{
+		if (Layer)
+		{
+			ShapeLayers.Add(Layer);
+		}
+	}
 }
 
 void USandboxBodyController::SetChanceSeed(int32 Seed)
@@ -8782,73 +8794,14 @@ void USandboxBodyController::PushTuningToControls()
 	}
 
 	const double FallShare = FallEaseShare();
-	static const FName HeldArmBones[2][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
-		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) } };
 	for (int32 MuscleIndex = 0; MuscleIndex < Muscles.Num(); ++MuscleIndex)
 	{
 		FMuscle& Muscle = Muscles[MuscleIndex];
 		FSandboxMuscleTuning Group = Tuning.Muscle(Muscle.Group);
-		// R10, step 5: a body that covers itself lying holds the pose with the protect_* muscles, in by its share (none at 0: exact).
-		if (Cover->PoseShare > 0.0)
+		// AQ-12: the muscles a behaviour holds with values of its own, laid over the group's in their order (none: exact).
+		for (const FSandboxBodyBehaviour* Layer : ShapeLayers)
 		{
-			const FSandboxBehaviourTuning& Behaviour = Tuning.Behaviour;
-			const double Wanted = Muscle.Group == ESandboxMuscleGroup::Spine ? Behaviour.ProtectSpineNmPerRad : Muscle.Group == ESandboxMuscleGroup::Neck ? Behaviour.ProtectNeckNmPerRad :
-				Muscle.Group == ESandboxMuscleGroup::Arms ? Behaviour.ProtectArmsNmPerRad : Muscle.Group == ESandboxMuscleGroup::Legs ? Behaviour.ProtectLegsNmPerRad : -1.0;
-			if (Wanted >= 0.0)
-			{
-				// Audit 10 (life.cover_tire): a tired cover's legs, trunk and neck have less of it (all of it at 0: exact).
-				// Decision 435 (life.cover_peek): a peek's neck and trunk are not tired while it peeks.
-				const double Peeking = Muscle.Group == ESandboxMuscleGroup::Neck || Muscle.Group == ESandboxMuscleGroup::Spine ? Cover->PeekShare : 0.0;
-				const double Tired = Muscle.Group == ESandboxMuscleGroup::Arms ? 0.0 : Cover->TireNow * Tuning.Life.CoverTireShare * (1.0 - Peeking);
-				const double Share = Tired > 0.0 ? Cover->PoseShare * (1.0 - Tired) : Cover->PoseShare;
-				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, Share);
-				Group.DampingS = FMath::Lerp(Group.DampingS, Behaviour.ProtectDampingS, Share);
-			}
-		}
-		// Audit 10 (life.lie_rest): a lying body that settles brings its legs and arms to the rest pose with muscles of its own, in by its share.
-		const double LieRestShare = LieRest ? LieRest->Share() : 0.0;
-		if (LieRestShare > 0.0 && States.Now == ESandboxBodyState::Lying && (Muscle.Group == ESandboxMuscleGroup::Legs || Muscle.Group == ESandboxMuscleGroup::Arms))
-		{
-			// (Less by a cover's share: a cover begun while the settle's share goes has its own muscles.)
-			const double Settle = LieRestShare * (1.0 - FMath::Clamp(Cover->PoseShare, 0.0, 1.0));
-			const double Wanted = Muscle.Group == ESandboxMuscleGroup::Legs ? Tuning.Life.LieRestLegsNmPerRad : Tuning.Life.LieRestArmsNmPerRad;
-			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Wanted, Settle);
-			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.LieRestDampingS, Settle);
-		}
-		// Decision 486 (life.supine_arms_*): the arms of a body on its back let down by muscles of their own, in by their share.
-		const double SupineArmsShare = SupineArms ? SupineArms->Share() : 0.0;
-		if (SupineArmsShare > 0.0 && States.Now == ESandboxBodyState::Lying && Muscle.Group == ESandboxMuscleGroup::Arms)
-		{
-			const double Settle = SupineArmsShare * (1.0 - FMath::Clamp(Cover->PoseShare, 0.0, 1.0));
-			Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Tuning.Life.SupineArmsNmPerRad, Settle);
-			Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Life.SupineArmsDampingS, Settle);
-		}
-		// R10, step 8's rest: the arm of a hand offered (its shoulder, elbow and wrist) is lifted by muscles of its own, in by its share.
-		for (int32 Side = 0; Side < 2; ++Side)
-		{
-			if (Offer && Offer->Share[Side] > 0.0 && (Muscle.ChildBone == HeldArmBones[Side][0] || Muscle.ChildBone == HeldArmBones[Side][1] || Muscle.ChildBone == HeldArmBones[Side][2]))
-			{
-				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, Tuning.Behaviour.OfferArmsNmPerRad, Offer->Share[Side]);
-				Group.DampingS = FMath::Lerp(Group.DampingS, Tuning.Behaviour.OfferDampingS, Offer->Share[Side]);
-			}
-		}
-		// R10, step 7: a limb pulled in by a struggle, by muscles of the struggle's, in by its share (the attempt's vigour).
-		static const FName StruggleBones[4][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
-			{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) },
-			{ FName(TEXT("foot_l")), FName(TEXT("calf_l")), FName(TEXT("thigh_l")) }, { FName(TEXT("foot_r")), FName(TEXT("calf_r")), FName(TEXT("thigh_r")) } };
-		for (int32 Limb = 0; Limb < 4; ++Limb)
-		{
-			if (Struggle && Struggle->Share[Limb] > 0.0 && (Muscle.ChildBone == StruggleBones[Limb][0] || Muscle.ChildBone == StruggleBones[Limb][1] || Muscle.ChildBone == StruggleBones[Limb][2]))
-			{
-				const double Wanted = Limb < 2 ? Tuning.Behaviour.StruggleArmsNmPerRad : Tuning.Behaviour.StruggleLegsNmPerRad;
-				const double Share = FMath::Min(Struggle->Share[Limb], 1.0);
-				Group.StiffnessNmPerRad = FMath::Lerp(Group.StiffnessNmPerRad, FMath::Max(Group.StiffnessNmPerRad, Wanted), Share);
-				// A yank: the cap on torque comes up with the vigour (0 is no cap: left as it is).
-				if (Group.MaxTorqueNm > 0.0)
-				{
-					Group.MaxTorqueNm = FMath::Lerp(Group.MaxTorqueNm, FMath::Max(Group.MaxTorqueNm, Tuning.Behaviour.StruggleMaxTorqueNm), Share);
-				}
-			}
+			Layer->ShapeMuscle(Muscle.Group, Muscle.ChildBone, Group);
 		}
 		// The leg of a step under way is stiffer, so that the foot keeps up with its point.
 		const bool bSwingLeg = Swing.bActive &&
@@ -8883,21 +8836,15 @@ void USandboxBodyController::PushTuningToControls()
 		{
 			Group.MaxTorqueNm *= FallRunner->ArmCapScale;
 		}
-		// R2, step 12 (getup.arm_answer): a held arm that yields is softer, one pulled in stronger (1 for every other muscle: exact).
-		double HeldArm = 1.0;
-		for (int32 Side = 0; Side < 2; ++Side)
-		{
-			if (HeldArms && HeldArms->MuscleScale[Side] != 1.0 && (Muscle.ChildBone == HeldArmBones[Side][0] || Muscle.ChildBone == HeldArmBones[Side][1] || Muscle.ChildBone == HeldArmBones[Side][2]))
-			{
-				HeldArm = HeldArms->MuscleScale[Side];
-			}
-		}
+		// The strength's product, its factors in their order (1 for every muscle a factor does not touch: exact). R2, step 12
+		// (getup.arm_answer): a held arm that yields is softer, one pulled in stronger.
+		double HeldArm = HeldArms ? HeldArms->StrengthScale(Muscle.ChildBone) : 1.0;
 		// L2 (reactions.knee_give): the hip and the knee of a leg whose knee gives (1 for every other muscle: exact).
 		HeldArm *= KneeGiveScale(Muscle.ChildBone);
 		// L3 (behaviour.palm_arm_strength): the arm that lays its palm on a struck place (1 for every other muscle: exact).
 		HeldArm *= PalmArmScale(Muscle.ChildBone);
 		// Decision 202 (getup.table_palm_strength): the arm whose palm lies on the tabletop (1 for every other muscle: exact).
-		HeldArm *= TablePalms->ArmScale(Muscle.ChildBone);
+		HeldArm *= TablePalms->StrengthScale(Muscle.ChildBone);
 		double Spring = Group.StiffnessNmPerRad * JointStiffness * MuscleScale(Muscle.Group) * HeldArm * SwingScale * TorqueToUnreal / ChaosAngularDriveStiffnessScale();
 		// The damping from the spring the muscle would have without the joint's and the tone's factor on stiffness, times theirs on
 		// damping: worked out from the spring itself, a stiffness factor of 0 took the damping with it. (With both factors 1 the two

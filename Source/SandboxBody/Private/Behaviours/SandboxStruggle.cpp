@@ -301,3 +301,25 @@ bool FSandboxStruggle::IsActive() const
 	return Body.Tuning.Behaviour.Struggle > 0.5 || Run.bActive || Share[0] > 0.0 || Share[1] > 0.0 || Share[2] > 0.0 || Share[3] > 0.0 ||
 		bReleasing[0] || bReleasing[1] || bReleasing[2] || bReleasing[3];
 }
+
+void FSandboxStruggle::ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const
+{
+	// R10, step 7: a limb pulled in by a struggle, by muscles of the struggle's, in by its share (the attempt's vigour).
+	static const FName StruggleBones[4][3] = { { FName(TEXT("hand_l")), FName(TEXT("lowerarm_l")), FName(TEXT("upperarm_l")) },
+		{ FName(TEXT("hand_r")), FName(TEXT("lowerarm_r")), FName(TEXT("upperarm_r")) },
+		{ FName(TEXT("foot_l")), FName(TEXT("calf_l")), FName(TEXT("thigh_l")) }, { FName(TEXT("foot_r")), FName(TEXT("calf_r")), FName(TEXT("thigh_r")) } };
+	for (int32 Limb = 0; Limb < 4; ++Limb)
+	{
+		if (Share[Limb] > 0.0 && (ChildBone == StruggleBones[Limb][0] || ChildBone == StruggleBones[Limb][1] || ChildBone == StruggleBones[Limb][2]))
+		{
+			const double Wanted = Limb < 2 ? Body.Tuning.Behaviour.StruggleArmsNmPerRad : Body.Tuning.Behaviour.StruggleLegsNmPerRad;
+			const double LimbShare = FMath::Min(Share[Limb], 1.0);
+			Values.StiffnessNmPerRad = FMath::Lerp(Values.StiffnessNmPerRad, FMath::Max(Values.StiffnessNmPerRad, Wanted), LimbShare);
+			// A yank: the cap on torque comes up with the vigour (0 is no cap: left as it is).
+			if (Values.MaxTorqueNm > 0.0)
+			{
+				Values.MaxTorqueNm = FMath::Lerp(Values.MaxTorqueNm, FMath::Max(Values.MaxTorqueNm, Body.Tuning.Behaviour.StruggleMaxTorqueNm), LimbShare);
+			}
+		}
+	}
+}

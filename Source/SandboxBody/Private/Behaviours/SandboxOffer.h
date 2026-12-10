@@ -46,6 +46,8 @@ public:
 
 	virtual const TCHAR* Name() const override { return TEXT("behaviour.give_hand"); }
 	virtual bool IsActive() const override;
+	/** The offered arm (its shoulder, elbow and wrist) lifted by muscles of its own, in by its share. */
+	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const override;
 	/** A hand offered, reaching, taken, let go. */
 	virtual void Tick(double DeltaTime) override;
 	/** Ends the hand offered, how (taken, not taken, stopped, interrupted), and lets its arm go over offer_blend_s. */

@@ -21,6 +21,8 @@ public:
 
 	/** The arm's answer (0 none, 1 it yields, 2 it pulls in). */
 	int32 Answer(int32 Side) const { return AnswerOf[Side]; }
+	/** R2, step 12 (getup.arm_answer): a held arm that yields is softer, one pulled in stronger (1 for every other muscle: exact). */
+	virtual double StrengthScale(FName ChildBone) const override;
 
 private:
 	/** A held arm placed as R3's catch places an arm: the pole kept (chosen once, Pole), the anatomical hinge, blended by the joints' turns. */

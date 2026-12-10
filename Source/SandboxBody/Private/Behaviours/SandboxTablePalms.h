@@ -63,7 +63,7 @@ public:
 
 	const FSandboxTablePalmsRun& State() const { return Run; }
 	/** How much stronger the muscle of an arm whose palm lies on the tabletop is (1 for every other muscle: exact). */
-	double ArmScale(FName ChildBone) const;
+	virtual double StrengthScale(FName ChildBone) const override;
 	/** The carry's share left to a body of an arm whose palm lies on the tabletop (1 for every other body: exact). */
 	double CarryShare(FName Bone) const;
 	/**

@@ -35,6 +35,8 @@ public:
 
 	virtual const TCHAR* Name() const override { return TEXT("behaviour.struggle"); }
 	virtual bool IsActive() const override;
+	/** A limb pulled in by muscles of the struggle's, in by its share (the attempt's vigour), its cap up with it. */
+	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const override;
 	/** Dragged, it struggles by chance. */
 	virtual void Tick(double DeltaTime) override;
 

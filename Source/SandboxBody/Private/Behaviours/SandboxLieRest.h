@@ -17,6 +17,8 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("life.lie_rest"); }
 	virtual bool IsActive() const override { return true; }
 	virtual void Tick(double DeltaTime) override;
+	/** The settle's own muscles of the legs and arms while the body lies, less by a cover's share. */
+	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const override;
 
 	/** The body lies (or rises) in the rest pose, and whether as its mirror image. */
 	bool IsPoseOn() const { return bPose; }

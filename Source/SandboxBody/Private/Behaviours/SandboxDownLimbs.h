@@ -16,6 +16,8 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("life.supine_arms"); }
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
+	/** The let-down arms' own muscles while the body lies, less by a cover's share. */
+	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const override;
 
 	/** The arms are let down (the pose's arms are the rest pose's). */
 	bool IsDown() const { return bDown; }

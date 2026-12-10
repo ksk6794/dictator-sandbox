@@ -37,6 +37,14 @@ public:
 	virtual void Tick(double DeltaTime) {}
 	/** The body changed its state: what the behaviour does on the transition (EnterState's steps). */
 	virtual void Entered(const FSandboxStateTransition& Transition) {}
+	/**
+	 * AQ-12, the strength's layers: a muscle's values of its group (stiffness, damping, cap), which a behaviour that holds the muscle
+	 * with muscles of its own lays its values over, by its share. The controller runs the layers in a fixed order (ShapeLayers): two
+	 * of them on one muscle are blended one after the other.
+	 */
+	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const {}
+	/** AQ-12: how much stronger or softer the behaviour makes a muscle, a factor of the strength's product (1: as it is). */
+	virtual double StrengthScale(FName ChildBone) const { return 1.0; }
 
 protected:
 	USandboxBodyController& Body;
