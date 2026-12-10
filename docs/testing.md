@@ -10818,7 +10818,24 @@ ways, and of the 20 failing scenarios 13 lose a behaviour the owner took (the pa
 catch at the wall, two get-ups, the regroup, a fall from a kick at the knee, the hand on the chest, a stick's second hit, three
 steps more after a punch) and 7 are bounds set at the figure of 0 (the catch's energy twice, the feet's 1 to 2 cm three times, the
 head's 2.28 m/s for 2.0, the feet wide 0.56 s for 0.5). Thirteen behaviours, each in its own scenario, are not mended by one change,
-and mended one by one they would be the fitting the owner forbade. This reading was written half an hour into the window, before the time the owner gave the search (to its middle); the search
-goes on below. What it would take, as it stood then: a part of its own that refits the behaviours at 1 with films of two halves, starting from the
+and mended one by one they would be the fitting the owner forbade. This reading was written half an hour into the window; the search went on for an hour more (below) before decision 570. What it
+would take: a part of its own that refits the behaviours at 1 with films of two halves, starting from the
 palms' hold (a hold that does not give up while its head still moves, and tries again once the body lies still) and the landing's
 height (`settle_smooth` with the standing scenarios' edges looked at in films).
+
+**The hour after** (19:25 to 20:20):
+
+- **Patience does not bring the palms.** The four falls whose face hold gives up at 1 and the wall's brace, on their five variants
+  (`Saved\Sweeps\aq20_palm`, 23 files at 0, at 1, and at 1 with `behaviour.knockdown_face_give_up_s` 1.5 for 0.5 and
+  `knockdown_face_reach_s` 3 for 1.5): of the 14 holds that gave up at 1, a palm came within 5 cm in none with three times the
+  time (`fall_hurt_wall_side` passes in two more variants, `fall_hurt_wall_back` and `_forward` in none, `strike_kick_head_knockdown`
+  the same 39 cm). The palms are not late at 1, they are kept off: not a bound fitted to the lag.
+- **The hold does not prop the body.** Films at 1 with the face hold and without (`Saved\Films\aq20kf_back_1`, `aq20kf_back_1nokf`,
+  `aq20kf_fwd_1`, `aq20kf_fwd_1nokf`): without the hold the body sits against the wall just as long (to 5.0 s) and slides down as
+  it does with it; with it the right palm is at the face at 4.5 s while the body sits, and is torn off as the body slides. What
+  differs from 0 is how long the body sits against the wall, a trajectory.
+- **Every other reader of the controls' cache.** A get-up's start from the pose its muscles were asked for (`SandboxGetUp.cpp`),
+  the head's asked turn and the overlay's view read the cache in the first half: at 0 the cache of this frame's animation, the
+  decisions of the frame before; at 1 the last frame's, the same decisions. No reader sees another pose.
+- **The feet's centimetres.** `legs_side_40_stands` takes the same step at both (8.6 cm, landed 2.2 cm from its target at 4.53 and
+  4.52 s); the feet end 0.5 and 1.58 cm apart fore and aft for a bound of 1: the landing's last centimetre, not a step.
