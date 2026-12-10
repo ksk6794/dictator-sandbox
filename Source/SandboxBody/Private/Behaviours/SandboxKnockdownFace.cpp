@@ -36,7 +36,7 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 	}
 	if (bPending)
 	{
-		if (Life.KnockdownFace <= 0.5 || Body.ElapsedS - PendingS > Life.KnockdownFaceWaitS || Body.States.Now == ESandboxBodyState::GetUp || Body.IsUpright())
+		if (PendingLapses(Life.KnockdownFace > 0.5, Body.ElapsedS - PendingS, Life.KnockdownFaceWaitS, Body.States.Now == ESandboxBodyState::GetUp, Body.IsUpright()))
 		{
 			bPending = false;
 		}
@@ -182,9 +182,8 @@ void FSandboxKnockdownFace::Tick(double DeltaTime)
 		NearestGapCm = NearestCm;
 		NearerS = Body.ElapsedS;
 	}
-	if (bKeep && NearestGapCm > Life.KnockdownFaceGiveUpCm &&
-		((Life.KnockdownFaceGiveUpS > 0.0 && Body.ElapsedS - NearerS >= Life.KnockdownFaceGiveUpS) ||
-		 (Life.KnockdownFaceReachS > 0.0 && Body.ElapsedS - BeganS >= Life.KnockdownFaceReachS)))
+	if (bKeep && PalmsNeverCame(NearestGapCm, Life.KnockdownFaceGiveUpCm, Body.ElapsedS - NearerS, Life.KnockdownFaceGiveUpS, Body.ElapsedS - BeganS,
+		Life.KnockdownFaceReachS))
 	{
 		bKeep = false;
 		++Body.BehaviourView.KnockdownFaceGivenUp;

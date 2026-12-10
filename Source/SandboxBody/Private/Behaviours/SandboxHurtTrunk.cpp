@@ -57,13 +57,14 @@ void FSandboxHurtTrunk::Tick(double DeltaTime)
 	}
 	// (Decision 517: a lying body that a hand has hold of gives the try up: the hand that came to take hold is no blow to nurse, and
 	// a hold has the body's answer of its own.)
-	if (!bCan || Body.ElapsedS - AtS > Life.HurtTrunkWithinS || (bLying && !Body.Sense.Holds.IsEmpty()))
+	if (TryLapses(bCan, Body.ElapsedS - AtS, Life.HurtTrunkWithinS, bLying, !Body.Sense.Holds.IsEmpty()))
 	{
 		bTried = true;
 		return;
 	}
-	if (Body.States.Now != HoldState || Body.ElapsedS - AtS < Life.HurtTrunkDelayS || Body.FaceHold->Hand() >= 0 || Body.BellyHold->IsOn() || Body.HoldHand->Hand() >= 0 ||
-		Body.HurtLeg->Hand() >= 0 || Body.Swing.bActive || !Body.Sense.Holds.IsEmpty() || Body.ElapsedS < Body.DoubledUntilS)
+	const bool bBusy = Body.FaceHold->Hand() >= 0 || Body.BellyHold->IsOn() || Body.HoldHand->Hand() >= 0 || Body.HurtLeg->Hand() >= 0 || Body.Swing.bActive ||
+		!Body.Sense.Holds.IsEmpty() || Body.ElapsedS < Body.DoubledUntilS;
+	if (!TryNow(Body.States.Now == HoldState, Body.ElapsedS - AtS, Life.HurtTrunkDelayS, bBusy))
 	{
 		return;
 	}

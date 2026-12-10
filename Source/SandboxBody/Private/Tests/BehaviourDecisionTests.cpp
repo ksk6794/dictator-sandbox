@@ -7,6 +7,8 @@
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
+#include "Behaviours/SandboxHurtTrunk.h"
+#include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxStepper.h"
 #include "Behaviours/SandboxStayDown.h"
@@ -295,6 +297,39 @@ bool FSandboxShareEaseTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("out"), EaseShareIn(0.5, false, 0.5, 0.05), 0.4, 1e-12);
 	TestEqual(TEXT("in, within 1"), EaseShareIn(1.0, true, 0.5, 0.05), 1.0);
 	TestEqual(TEXT("out, within 0"), EaseShareIn(0.0, false, 0.5, 0.05), 0.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxKnockdownFaceDecisionTest, "DictatorSandbox.Body.Decisions.KnockdownFace", DecisionTestFlags)
+bool FSandboxKnockdownFaceDecisionTest::RunTest(const FString& Parameters)
+{
+	// L3, C44: a knockdown's hold of the face waits a while for the body to lie; given up when no palm can come to the face.
+	TestFalse(TEXT("waiting"), FSandboxKnockdownFace::PendingLapses(true, 0.5, 2.0, false, false));
+	TestTrue(TEXT("waited too long"), FSandboxKnockdownFace::PendingLapses(true, 2.5, 2.0, false, false));
+	TestTrue(TEXT("getting up"), FSandboxKnockdownFace::PendingLapses(true, 0.5, 2.0, true, false));
+	TestTrue(TEXT("upright"), FSandboxKnockdownFace::PendingLapses(true, 0.5, 2.0, false, true));
+	TestTrue(TEXT("the switch off"), FSandboxKnockdownFace::PendingLapses(false, 0.5, 2.0, false, false));
+	TestFalse(TEXT("a palm came near"), FSandboxKnockdownFace::PalmsNeverCame(3.0, 8.0, 5.0, 1.0, 5.0, 2.0));
+	TestTrue(TEXT("none nearer for give_up_s"), FSandboxKnockdownFace::PalmsNeverCame(20.0, 8.0, 1.2, 1.0, 1.2, 2.0));
+	TestTrue(TEXT("the time to arrive over"), FSandboxKnockdownFace::PalmsNeverCame(20.0, 8.0, 0.1, 1.0, 2.1, 2.0));
+	TestFalse(TEXT("still coming"), FSandboxKnockdownFace::PalmsNeverCame(20.0, 8.0, 0.1, 1.0, 0.5, 2.0));
+	TestFalse(TEXT("both bounds off"), FSandboxKnockdownFace::PalmsNeverCame(20.0, 8.0, 9.0, 0.0, 9.0, 0.0));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxHurtTrunkDecisionTest, "DictatorSandbox.Body.Decisions.HurtTrunk", DecisionTestFlags)
+bool FSandboxHurtTrunkDecisionTest::RunTest(const FString& Parameters)
+{
+	// Audit 10 and decision 517: one try a hit, a hand to the struck trunk after a delay, within a while of the blow.
+	TestFalse(TEXT("a fresh blow"), FSandboxHurtTrunk::TryLapses(true, 0.2, 1.5, false, false));
+	TestTrue(TEXT("no hand may go"), FSandboxHurtTrunk::TryLapses(false, 0.2, 1.5, false, false));
+	TestTrue(TEXT("the blow too old"), FSandboxHurtTrunk::TryLapses(true, 1.6, 1.5, false, false));
+	TestTrue(TEXT("lying and held"), FSandboxHurtTrunk::TryLapses(true, 0.2, 1.5, true, true));
+	TestFalse(TEXT("standing and held: it waits"), FSandboxHurtTrunk::TryLapses(true, 0.2, 1.5, false, true));
+	TestTrue(TEXT("past the delay, free"), FSandboxHurtTrunk::TryNow(true, 0.5, 0.3, false));
+	TestFalse(TEXT("before the delay"), FSandboxHurtTrunk::TryNow(true, 0.2, 0.3, false));
+	TestFalse(TEXT("the arms busy"), FSandboxHurtTrunk::TryNow(true, 0.5, 0.3, true));
+	TestFalse(TEXT("not in its state"), FSandboxHurtTrunk::TryNow(false, 0.5, 0.3, false));
 	return true;
 }
 

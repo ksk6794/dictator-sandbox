@@ -19,6 +19,14 @@ public:
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
 
+	/**
+	 * AQ-14: the one try a hit gives up: no hand may go (bCan false), the blow is older than hurt_trunk_within_s, or a hand has hold of a
+	 * lying body (it came to take hold, no blow to nurse).
+	 */
+	static bool TryLapses(bool bCan, double SinceHitS, double WithinS, bool bLying, bool bHeld) { return !bCan || SinceHitS > WithinS || (bLying && bHeld); }
+	/** The hand goes now: in its state, past hurt_trunk_delay_s, and nothing else has the arms or the feet (bBusy). */
+	static bool TryNow(bool bInState, double SinceHitS, double DelayS, bool bBusy) { return bInState && SinceHitS >= DelayS && !bBusy; }
+
 	/** The hand out to the struck place (-1 none). */
 	int32 Hand() const { return HandSide; }
 

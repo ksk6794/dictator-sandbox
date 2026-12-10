@@ -20,6 +20,20 @@ public:
 	virtual bool IsActive() const override { return bPending || bOn; }
 	virtual void Tick(double DeltaTime) override;
 
+	/** AQ-14: a knockdown's hold waited for no longer: the switch off, waited past knockdown_face_wait_s, getting up or upright. */
+	static bool PendingLapses(bool bOn, double SincePendingS, double WaitS, bool bGettingUp, bool bUpright)
+	{
+		return !bOn || SincePendingS > WaitS || bGettingUp || bUpright;
+	}
+	/**
+	 * A hold whose palms cannot come to the face is given up: no palm ever within knockdown_face_give_up_cm, and none nearer for
+	 * give_up_s or the time to arrive, reach_s, over (either 0: not by it).
+	 */
+	static bool PalmsNeverCame(double NearestGapCm, double GiveUpCm, double SinceNearerS, double GiveUpS, double SinceBeganS, double ReachS)
+	{
+		return NearestGapCm > GiveUpCm && ((GiveUpS > 0.0 && SinceNearerS >= GiveUpS) || (ReachS > 0.0 && SinceBeganS >= ReachS));
+	}
+
 	/** Waiting for the body to lie, and holding. */
 	bool IsPending() const { return bPending; }
 	bool IsOn() const { return bOn; }
