@@ -29,7 +29,7 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 			}
 			else
 			{
-				Body.ReleaseHoldHand(Side, PointCm[Side], Life.BellyHoldBlendS);
+				Body.ReleaseHoldHand((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Side, PointCm[Side], Life.BellyHoldBlendS);
 			}
 		}
 		bOn = false;
@@ -81,7 +81,7 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 			}
 			else
 			{
-				Body.ReleaseHoldHand(Side, PointCm[Side], Life.BellyHoldBlendS);
+				Body.ReleaseHoldHand((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Side, PointCm[Side], Life.BellyHoldBlendS);
 			}
 		}
 		Body.ReleasePalm(0);
@@ -170,11 +170,11 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 		const FVector Point = Points[(Side == 0) == !bSwap ? 0 : 1];
 		if (!bPlaced)
 		{
-			Body.PlaceArm(Hands[Side], Point, 1.0, Life.BellyHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
+			Body.PlaceArm((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[Side], Point, 1.0, Life.BellyHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
 		}
 		else
 		{
-			Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+			Body.MoveLimb((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), *Animation, End, Point);
 		}
 		PointCm[Side] = Point;
 	}

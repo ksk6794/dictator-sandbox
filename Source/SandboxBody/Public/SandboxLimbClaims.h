@@ -72,6 +72,11 @@ public:
 		{
 			Holder = ESandboxLimbUser::None;
 		}
+		for (int32 Index = 0; Index < NumLimbs; ++Index)
+		{
+			Placer[Index] = ESandboxLimbUser::None;
+			LetGoBy[Index] = ESandboxLimbUser::None;
+		}
 	}
 
 	/** This tick's asks begin: every ask of the last tick is forgotten (a user asks again every tick it wants a limb). */
@@ -90,6 +95,31 @@ public:
 
 	/** The tick's asks are all made: the record is brought up to TimeS (changes of holder, seconds held, seconds asked for twice). */
 	void EndTick(double TimeS, double DeltaS);
+
+	/** How a write changes a hand's or a foot's target (AQ-12): places it with a weight, moves its point, or lets it go. */
+	enum class EWrite : uint8
+	{
+		Place,
+		Move,
+		LetGo
+	};
+	/**
+	 * AQ-12: a write of a hand's or a foot's target by a user, as it is made. It is against the claims when a user of a higher priority
+	 * asks for the limb in the asks last made (a place or a move), or when it lets go a target that such a user placed and still asks for
+	 * (a let-go). A move of a target its user is letting go, carried while its weight goes, is part of the let-go: nobody has placed
+	 * the limb since, so it moves nobody else's target. A write against the claims is counted by the pair, the writer and the user that holds the limb against it; bRefuse says
+	 * whether it is refused (behaviour.limbs_by_claims). The answer: whether the write goes ahead. A place that goes ahead makes its user
+	 * the limb's placer; a let-go that goes ahead leaves the limb without one.
+	 */
+	bool Write(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind, bool bRefuse);
+	/** Writes against the claims by the writer while the holder held the limb, and how many of them were refused. */
+	int32 GetWritesAgainst(ESandboxLimb Limb, ESandboxLimbUser Writer, ESandboxLimbUser Holder) const
+	{
+		return WritesAgainst[static_cast<int32>(Limb)][static_cast<int32>(Writer)][static_cast<int32>(Holder)];
+	}
+	int32 GetWritesRefused() const { return WritesRefused; }
+	/** The user whose write placed the limb's target last, None if nobody's or it has been let go. */
+	ESandboxLimbUser GetPlacer(ESandboxLimb Limb) const { return Limb < ESandboxLimb::Count ? Placer[static_cast<int32>(Limb)] : ESandboxLimbUser::None; }
 
 	const TArray<FChange>& GetChanges() const { return Changes; }
 	/** Changes beyond this many are counted and not kept. */
@@ -115,4 +145,10 @@ private:
 	int32 ChangesDropped = 0;
 	double HeldS[NumLimbs][NumUsers] = {};
 	double ContestedS[NumLimbs][NumUsers][NumUsers] = {};
+	/** AQ-12: whose write placed each limb's target (the constructor: nobody's), and who let it go last. */
+	ESandboxLimbUser Placer[NumLimbs];
+	ESandboxLimbUser LetGoBy[NumLimbs];
+	/** AQ-12: writes against the claims, by the limb, the writer and the holder. */
+	int32 WritesAgainst[NumLimbs][NumUsers][NumUsers] = {};
+	int32 WritesRefused = 0;
 };

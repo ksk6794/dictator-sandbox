@@ -3747,6 +3747,37 @@ void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSh
 				LimbsJson->SetObjectField(TEXT("held_s"), HeldJson);
 				LimbsJson->SetArrayField(TEXT("contested"), ContestedList);
 				LimbsJson->SetNumberField(TEXT("contested_s"), ContestedTotalS);
+				// AQ-12: the writes of a hand's or a foot's target against the claims, by the writer and the user that held the limb, and
+				// how many were refused (behaviour.limbs_by_claims); written only where there was one, so that a run without keeps its keys.
+				TArray<TSharedPtr<FJsonValue>> AgainstList;
+				int32 AgainstTotal = 0;
+				for (int32 LimbIndex = 0; LimbIndex < FSandboxLimbClaims::NumLimbs; ++LimbIndex)
+				{
+					for (int32 WriterIndex = 0; WriterIndex < FSandboxLimbClaims::NumUsers; ++WriterIndex)
+					{
+						for (int32 HolderIndex = 0; HolderIndex < FSandboxLimbClaims::NumUsers; ++HolderIndex)
+						{
+							const int32 Count = Claims.GetWritesAgainst(static_cast<ESandboxLimb>(LimbIndex), static_cast<ESandboxLimbUser>(WriterIndex),
+								static_cast<ESandboxLimbUser>(HolderIndex));
+							if (Count > 0)
+							{
+								const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+								One->SetStringField(TEXT("limb"), FSandboxLimbClaims::LimbName(static_cast<ESandboxLimb>(LimbIndex)));
+								One->SetStringField(TEXT("writer"), FSandboxLimbClaims::UserName(static_cast<ESandboxLimbUser>(WriterIndex)));
+								One->SetStringField(TEXT("holder"), FSandboxLimbClaims::UserName(static_cast<ESandboxLimbUser>(HolderIndex)));
+								One->SetNumberField(TEXT("writes"), Count);
+								AgainstList.Add(MakeShared<FJsonValueObject>(One));
+								AgainstTotal += Count;
+							}
+						}
+					}
+				}
+				if (AgainstTotal > 0)
+				{
+					LimbsJson->SetArrayField(TEXT("writes_against"), AgainstList);
+					LimbsJson->SetNumberField(TEXT("writes_against_count"), AgainstTotal);
+					LimbsJson->SetNumberField(TEXT("writes_refused"), Claims.GetWritesRefused());
+				}
 				BehaviourJson->SetObjectField(TEXT("limbs"), LimbsJson);
 			}
 			ControlJson->SetObjectField(TEXT("behaviour"), BehaviourJson);

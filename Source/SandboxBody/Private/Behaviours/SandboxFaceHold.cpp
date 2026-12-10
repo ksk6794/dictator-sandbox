@@ -88,7 +88,7 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 		}
 		else if (bPlaced && Animation && End != INDEX_NONE)
 		{
-			Body.ReleaseHoldHand(HandSide, PointCm, Life.FaceHoldBlendS);
+			Body.ReleaseHoldHand((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), HandSide, PointCm, Life.FaceHoldBlendS);
 		}
 		HandSide = -1;
 		bPlaced = false;
@@ -118,12 +118,12 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	if (!bPlaced)
 	{
 		// The elbow bent about its own anatomical axis, as R3's catch and the offered hand (see where the hold begins for what was measured).
-		Body.PlaceArm(Hands[HandSide], Point, 1.0, Life.FaceHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
+		Body.PlaceArm((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[HandSide], Point, 1.0, Life.FaceHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
 		bPlaced = true;
 	}
 	else
 	{
-		Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+		Body.MoveLimb((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), *Animation, End, Point);
 	}
 	PointCm = Point;
 	// Measuring only: how close the hand has come to its point.

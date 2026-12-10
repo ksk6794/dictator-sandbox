@@ -107,6 +107,7 @@
     "command_react_s": 0.3,
     "command_cover_react": 1,
     "protect": 1,
+    "limbs_by_claims": 0,
     "protect_from_head_ns": 10,
     "protect_from_ns": 40,
     "protect_hold_s": 3.0,

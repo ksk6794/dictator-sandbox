@@ -1948,6 +1948,13 @@ struct FSandboxBehaviourTuning
 	 */
 	double Protect = 0.0;
 	double ProtectFromHeadNs = 0.0;
+	/**
+	 * AQ-12: the claims as the one writer of the hands' and the feet's targets. Every write is made by its user through the claims
+	 * (USandboxBodyController::WriteLimbTarget, MoveLimb) and one against them is counted (control.behaviour.limbs.writes_against);
+	 * 1 refuses it: a user does not place or move a limb that a user of a higher priority asks for, nor let go a target such a user
+	 * placed and still asks for. 0: every write goes ahead, as before the claims wrote. Read every write.
+	 */
+	double LimbsByClaims = 0.0;
 	/** The same for the trunk, the groin and the legs (decision 45: 40 N*s, the doubling over's line); each covered by its pose. */
 	double ProtectFromNs = 0.0;
 	double ProtectHoldS = 0.0;

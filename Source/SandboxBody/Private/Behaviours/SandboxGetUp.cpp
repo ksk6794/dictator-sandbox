@@ -255,7 +255,7 @@ void FSandboxGetUp::PlaceTurnPalm(int32 Side)
 	{
 		Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
 	}
-	Body.WriteLimbTarget(TEXT("TurnPalm"), *Animation, End, Point, 1.0, Body.Tuning.GetUp.TurnPalmBlendS);
+	Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TurnPalm"), *Animation, End, Point, 1.0, Body.Tuning.GetUp.TurnPalmBlendS);
 	Body.SetPalmAxes();
 	FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
 	// The fingers toward the head and a little in, the palm down.
@@ -312,7 +312,7 @@ void FSandboxGetUp::ReleaseTurnPalms(bool bAtOnce)
 		if (Animation && End != INDEX_NONE)
 		{
 			// From its last target, the bend kept, as the palms on a tabletop are let go.
-			Body.WriteLimbTarget(TEXT("TurnPalmRelease"), *Animation, End, TurnPalmCm[Side], 0.0, bAtOnce ? AtOnceS : Body.Tuning.GetUp.TurnPalmReleaseS);
+			Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TurnPalmRelease"), *Animation, End, TurnPalmCm[Side], 0.0, bAtOnce ? AtOnceS : Body.Tuning.GetUp.TurnPalmReleaseS);
 		}
 	}
 }

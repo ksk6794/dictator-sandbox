@@ -263,7 +263,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 		{
 			Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
 		}
-		Body.WriteLimbTarget(TEXT("TablePalm"), *Animation, End, Run.WristCm[Side], 1.0, Limits.TablePalmLiftS);
+		Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TablePalm"), *Animation, End, Run.WristCm[Side], 1.0, Limits.TablePalmLiftS);
 		Animation->SetLimbEndAim(End, Alongs[Side], FVector(0.0, 0.0, -1.0), Body.HandAlongLocal[Side], Body.PalmLocal[Side], Body.PalmWristLimits[Side], 1.0,
 			Limits.TablePalmAimFadeFromDeg, Limits.TablePalmAimFadeToDeg);
 		Run.bPlaced[Side] = true;
@@ -366,7 +366,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		const FVector OnPlace = Run.PalmCm[Side] - Run.AlongWorld[Side] * Body.Tuning.Behaviour.PalmAlongCm +
 			FVector(0.0, 0.0, FMath::Max(Body.HandThickCm[Side], 0.0) + AboveCm);
 		Run.WristCm[Side] = FMath::Lerp(Run.LiftCm[Side], OnPlace, FMath::SmoothStep(0.0, 1.0, Over));
-		Animation->MoveLimbTarget(End, Run.WristCm[Side], nullptr, nullptr, 0.0, 0.0);
+		Body.MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Run.WristCm[Side]);
 		Animation->SetLimbEndAim(End, Run.AlongWorld[Side], FVector(0.0, 0.0, -1.0), Body.HandAlongLocal[Side], Body.PalmLocal[Side], Body.PalmWristLimits[Side], 1.0,
 			Limits.TablePalmAimFadeFromDeg, Limits.TablePalmAimFadeToDeg);
 		// Measuring only: how near the palm's middle is to the tabletop, and how far the wrist is from the shoulder.
@@ -444,7 +444,7 @@ void FSandboxTablePalms::ReleasePalm(int32 Side)
 		return;
 	}
 	// From its last target, the bend kept (as R3's catch is let go): a target let go where the hand is, or worked out anew, jumps.
-	Body.WriteLimbTarget(TEXT("TablePalmRelease"), *Animation, End, Run.WristCm[Side], 0.0, Body.Tuning.GetUp.TableReleaseS);
+	Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TablePalmRelease"), *Animation, End, Run.WristCm[Side], 0.0, Body.Tuning.GetUp.TableReleaseS);
 	Run.bReleasing[Side] = true;
 	if (!Run.bPlaced[0] && !Run.bPlaced[1])
 	{
@@ -526,7 +526,7 @@ void FSandboxTablePalms::TickStep(double DeltaTime)
 				Run.StepTo = FVector(FootAt[Side].X, FootAt[Side].Y, Body.GetUpFloorZ() + AnkleCm) + Along * Limits.TableStepCm;
 				Run.StepTarget = Run.StepFrom;
 				Animation->ClearLimbSettings(Body.FootBoneIndex[Side]);
-				Body.WriteLimbTarget(TEXT("TableStep"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 1.0, Limits.TableStepBlendS);
+				Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TableStep"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 1.0, Limits.TableStepBlendS);
 				++Body.GetUpView.TableSteps;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: steps its %s foot %.0f cm under the body at %.3f s, the push %.2f on"), Side == 0 ? TEXT("left") : TEXT("right"),
 					FVector::Dist2D(Run.StepFrom, Run.StepTo), Body.ElapsedS, Body.ClipHold.CrossShare);
@@ -543,7 +543,7 @@ void FSandboxTablePalms::TickStep(double DeltaTime)
 	const double Share = Limits.TableStepS > 0.0 ? FMath::Clamp((Body.ElapsedS - Run.StepStartS) / Limits.TableStepS, 0.0, 1.0) : 1.0;
 	const double Eased = FMath::SmoothStep(0.0, 1.0, Share);
 	Run.StepTarget = FMath::Lerp(Run.StepFrom, Run.StepTo, Eased) + FVector(0.0, 0.0, Limits.TableStepLiftCm * FMath::Sin(PI * Share));
-	Animation->MoveLimbTarget(Body.FootBoneIndex[Side], Run.StepTarget, nullptr, nullptr, 0.0, 0.0);
+	Body.MoveLimb(ESandboxLimbUser::Palm, *Animation, Body.FootBoneIndex[Side], Run.StepTarget);
 	if (!FootAxesSet[Side])
 	{
 		// The foot's own ways in the reference pose, where it stands flat: along it toward the ball of the foot, and its sole down.
@@ -575,7 +575,7 @@ void FSandboxTablePalms::ReleaseFootStep()
 	// From its last target, over the release's time; balance places that foot itself once the body stands (a later placement takes over).
 	if (Body.Placement[Side].Mode == USandboxBodyController::EPlacement::None)
 	{
-		Body.WriteLimbTarget(TEXT("TableStepRelease"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 0.0, Body.Tuning.GetUp.TableReleaseS);
+		Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TableStepRelease"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 0.0, Body.Tuning.GetUp.TableReleaseS);
 		Run.bStepReleasing = true;
 	}
 	else

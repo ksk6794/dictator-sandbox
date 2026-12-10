@@ -156,7 +156,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 				}
 				else if (USandboxAnimInstance* Animation = Run.bPlaced ? Body.AnimInstance() : nullptr)
 				{
-					Animation->MoveLimbTarget(Body.Mesh->GetBoneIndex(Hands[BestSide]), BestPoint, nullptr, nullptr, 0.0, 0.0);
+					Body.MoveLimb(ESandboxLimbUser::Command, *Animation, Body.Mesh->GetBoneIndex(Hands[BestSide]), BestPoint);
 					Target[BestSide] = BestPoint;
 				}
 				// C39 for give_hand (read only): the body's hand's least gap to the hand it reaches for (while it reaches: not while it waits for
@@ -212,7 +212,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			}
 			else if (USandboxAnimInstance* Animation = Run.bPlaced ? Body.AnimInstance() : nullptr)
 			{
-				Animation->MoveLimbTarget(Body.Mesh->GetBoneIndex(Hands[Run.Side]), Taker->LocationCm, nullptr, nullptr, 0.0, 0.0);
+				Body.MoveLimb(ESandboxLimbUser::Command, *Animation, Body.Mesh->GetBoneIndex(Hands[Run.Side]), Taker->LocationCm);
 				Target[Run.Side] = Taker->LocationCm;
 			}
 		}
@@ -250,7 +250,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 				bReleasing[Side] = false;
 				continue;
 			}
-			Animation->MoveLimbTarget(End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]), nullptr, nullptr, 0.0, 0.0);
+			Body.MoveLimb(ESandboxLimbUser::Command, *Animation, End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]));
 		}
 	}
 	// The offering arm's muscles: in while its hand is placed, out over offer_blend_s (nothing at all while both shares are 0).
@@ -326,7 +326,7 @@ void FSandboxOffer::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 	}
-	Body.WriteLimbTarget(TEXT("Offer"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.OfferBlendS);
+	Body.WriteLimbTarget(ESandboxLimbUser::Command, TEXT("Offer"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.OfferBlendS);
 	Target[Side] = Point;
 }
 

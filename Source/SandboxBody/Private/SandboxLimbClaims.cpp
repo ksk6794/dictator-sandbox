@@ -95,6 +95,54 @@ void FSandboxLimbClaims::EndTick(double TimeS, double DeltaS)
 	}
 }
 
+bool FSandboxLimbClaims::Write(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind, bool bRefuse)
+{
+	if (Limb >= ESandboxLimb::Count || User >= ESandboxLimbUser::Count)
+	{
+		return true;
+	}
+	const int32 Index = static_cast<int32>(Limb);
+	// Who holds the limb against the write: for a place or a move, the asker of the highest priority if it comes before the writer;
+	// for a let-go, the placer of the target if it comes before the writer and still asks for the limb.
+	ESandboxLimbUser Against = ESandboxLimbUser::None;
+	if (Kind == EWrite::LetGo)
+	{
+		const ESandboxLimbUser By = Placer[Index];
+		if (By != ESandboxLimbUser::None && By < User && Asks(Limb, By))
+		{
+			Against = By;
+		}
+	}
+	else if (Kind == EWrite::Place || Placer[Index] != ESandboxLimbUser::None || LetGoBy[Index] != User)
+	{
+		const ESandboxLimbUser Holds = Holder(Limb);
+		if (Holds != ESandboxLimbUser::None && Holds < User)
+		{
+			Against = Holds;
+		}
+	}
+	if (Against != ESandboxLimbUser::None)
+	{
+		++WritesAgainst[Index][static_cast<int32>(User)][static_cast<int32>(Against)];
+		if (bRefuse)
+		{
+			++WritesRefused;
+			return false;
+		}
+	}
+	if (Kind == EWrite::Place)
+	{
+		Placer[Index] = User;
+		LetGoBy[Index] = ESandboxLimbUser::None;
+	}
+	else if (Kind == EWrite::LetGo)
+	{
+		Placer[Index] = ESandboxLimbUser::None;
+		LetGoBy[Index] = User;
+	}
+	return true;
+}
+
 const TCHAR* FSandboxLimbClaims::LimbName(ESandboxLimb Limb)
 {
 	switch (Limb)

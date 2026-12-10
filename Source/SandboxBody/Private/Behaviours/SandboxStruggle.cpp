@@ -192,7 +192,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 						Point = Target[Limb] + (Point - Target[Limb]).GetClampedToMaxSize(StepCm);
 					}
 				}
-				Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+				Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Point);
 				Target[Limb] = Point;
 			}
 		}
@@ -239,7 +239,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 			}
 			else
 			{
-				Animation->MoveLimbTarget(End, Frame->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInFrame[Limb]), nullptr, nullptr, 0.0, 0.0);
+				Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Frame->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInFrame[Limb]));
 			}
 		}
 		// The limb's muscles: in by the vigour while it is pulled in, out over struggle_blend_s (nothing at all while every share is 0).
@@ -292,7 +292,7 @@ void FSandboxStruggle::PlaceLimb(int32 Limb, const FVector& Point, double Weight
 	{
 		Animation->SetLimbRanges(End, RootLimits, MiddleLimits);
 	}
-	Body.WriteLimbTarget(TEXT("Struggle"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.StruggleBlendS);
+	Body.WriteLimbTarget(ESandboxLimbUser::HoldAnswer, TEXT("Struggle"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.StruggleBlendS);
 	Target[Limb] = Point;
 }
 

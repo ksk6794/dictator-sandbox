@@ -87,7 +87,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 				}
 				else
 				{
-					Animation->MoveLimbTarget(End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]), nullptr, nullptr, 0.0, 0.0);
+					Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]));
 				}
 			}
 		}
@@ -152,7 +152,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 					Pole[Side] = Carried;
 					Animation->SetLimbBend(Body.Mesh->GetBoneIndex(Hands[Side]), Carried, FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
 				}
-				Animation->MoveLimbTarget(Body.Mesh->GetBoneIndex(Hands[Side]), Placed[Side], nullptr, nullptr, 0.0, 0.0);
+				Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, Body.Mesh->GetBoneIndex(Hands[Side]), Placed[Side]);
 			}
 		}
 		AnswerOf[Side] = Answer;
@@ -186,7 +186,7 @@ void FSandboxHeldArms::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 	}
-	Body.WriteLimbTarget(TEXT("HeldArms"), *Animation, End, Point, Weight, Body.Tuning.Poses.BlendS);
+	Body.WriteLimbTarget(ESandboxLimbUser::HoldAnswer, TEXT("HeldArms"), *Animation, End, Point, Weight, Body.Tuning.Poses.BlendS);
 }
 
 bool FSandboxHeldArms::IsActive() const

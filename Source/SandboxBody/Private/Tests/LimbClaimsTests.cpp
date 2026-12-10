@@ -75,4 +75,42 @@ bool FSandboxLimbClaimsRecordTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxLimbClaimsWriteTest, "DictatorSandbox.Body.LimbClaims.WritesAgainstTheClaims", LimbClaimsTestFlags)
+bool FSandboxLimbClaimsWriteTest::RunTest(const FString& Parameters)
+{
+	// AQ-12: a write is against the claims when a user of a higher priority asks for the limb (a place or a move), or when it lets go a
+	// target such a user placed and still asks for; counted always, refused only when asked to.
+	using EWrite = FSandboxLimbClaims::EWrite;
+	FSandboxLimbClaims Claims;
+	Claims.BeginTick();
+	TestTrue(TEXT("nobody asks: a place goes ahead"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, EWrite::Place, true));
+	TestTrue(TEXT("and the guard placed it"), Claims.GetPlacer(ESandboxLimb::LeftArm) == ESandboxLimbUser::Guard);
+	Claims.Ask(ESandboxLimb::LeftArm, ESandboxLimbUser::Palm);
+	Claims.Ask(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard);
+	TestTrue(TEXT("a palm comes before the guard: its place goes ahead"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Palm, EWrite::Place, true));
+	TestFalse(TEXT("the guard's move is refused"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, EWrite::Move, true));
+	TestFalse(TEXT("and its let-go of the palm's target"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, EWrite::LetGo, true));
+	TestTrue(TEXT("not refused without the switch, but counted"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, EWrite::Move, false));
+	TestEqual(TEXT("three writes against the palm"), Claims.GetWritesAgainst(ESandboxLimb::LeftArm, ESandboxLimbUser::Guard, ESandboxLimbUser::Palm), 3);
+	TestEqual(TEXT("two refused"), Claims.GetWritesRefused(), 2);
+	TestTrue(TEXT("the palm lets its own go"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Palm, EWrite::LetGo, true));
+	TestTrue(TEXT("and nobody's placement is left"), Claims.GetPlacer(ESandboxLimb::LeftArm) == ESandboxLimbUser::None);
+	Claims.Ask(ESandboxLimb::RightArm, ESandboxLimbUser::Command);
+	TestTrue(TEXT("a command places the other arm"), Claims.Write(ESandboxLimb::RightArm, ESandboxLimbUser::Command, EWrite::Place, true));
+	TestTrue(TEXT("and lets it go"), Claims.Write(ESandboxLimb::RightArm, ESandboxLimbUser::Command, EWrite::LetGo, true));
+	Claims.AskAll(ESandboxLimbUser::Protect);
+	TestTrue(TEXT("a cover takes it: the command still carries the target it lets go"), Claims.Write(ESandboxLimb::RightArm, ESandboxLimbUser::Command, EWrite::Move, true));
+	TestTrue(TEXT("a palm places it anew"), Claims.Write(ESandboxLimb::RightArm, ESandboxLimbUser::Palm, EWrite::Place, true));
+	TestFalse(TEXT("and the command's carry would move the palm's: refused"), Claims.Write(ESandboxLimb::RightArm, ESandboxLimbUser::Command, EWrite::Move, true));
+	Claims.EndTick(0.0, 0.01);
+	Claims.BeginTick();
+	Claims.Ask(ESandboxLimb::RightLeg, ESandboxLimbUser::Balance);
+	TestTrue(TEXT("the steps place a foot"), Claims.Write(ESandboxLimb::RightLeg, ESandboxLimbUser::Balance, EWrite::Place, true));
+	Claims.EndTick(0.1, 0.01);
+	Claims.BeginTick();
+	TestTrue(TEXT("a let-go of a target whose placer no longer asks goes ahead"), Claims.Write(ESandboxLimb::RightLeg, ESandboxLimbUser::Disposition, EWrite::LetGo, true));
+	TestTrue(TEXT("a scenario's own target is never refused"), Claims.Write(ESandboxLimb::LeftArm, ESandboxLimbUser::Script, EWrite::Place, true));
+	return true;
+}
+
 #endif

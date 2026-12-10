@@ -273,7 +273,7 @@ void FSandboxPerception::TickGuard()
 				const int32 Held = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSecond]);
 				if (Held != INDEX_NONE)
 				{
-					Body.WriteLimbTarget(TEXT("GuardSecondRelease"), *Animation, Held, Body.GuardSecondPointCm, 0.0, Look.GuardBlendS);
+					Body.WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("GuardSecondRelease"), *Animation, Held, Body.GuardSecondPointCm, 0.0, Look.GuardBlendS);
 				}
 			}
 			++Body.PerceptionView.GuardArmsHeld;
@@ -308,13 +308,13 @@ void FSandboxPerception::TickGuard()
 			bool& bPlaced = Side == Body.GuardSide ? bGuardPlaced : Body.bGuardSecondPlaced;
 			if (!bPlaced)
 			{
-				Body.PlaceArm(Hands[Side], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
+				Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Side], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
 				FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
 				bPlaced = true;
 			}
 			else if (Each != INDEX_NONE)
 			{
-				Animation->MoveLimbTarget(Each, Point, nullptr, nullptr, 0.0, 0.0);
+				Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, Each, Point);
 			}
 			if (Each != INDEX_NONE && !Body.PalmLocal[Side].IsNearlyZero())
 			{
@@ -328,12 +328,12 @@ void FSandboxPerception::TickGuard()
 	const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSide]);
 	if (!bGuardPlaced)
 	{
-		Body.PlaceArm(Hands[Body.GuardSide], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
+		Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Body.GuardSide], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
 		bGuardPlaced = true;
 	}
 	else if (Animation && End != INDEX_NONE)
 	{
-		Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+		Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
 	}
 	GuardPointCm = Point;
 }
@@ -436,7 +436,7 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 			const FVector HandAt = HandBody && HandBody->IsValidBodyInstance() ? HandBody->GetUnrealWorldTransform().GetLocation() : ReadyPoint;
 			const FSandboxSensedBody* HipsAt = Body.SenseBody(Body.Tuning.Rig.Pelvis);
 			Body.GradedRestLocal[Side] = (HipsAt && HipsAt->IsValidBodyInstance() ? HipsAt->GetUnrealWorldTransform() : Chest->GetUnrealWorldTransform()).InverseTransformPositionNoScale(HandAt);
-			Body.PlaceArm(Hands[Side], HandAt, 1.0, Look.GuardRiseS, /*bElbowDown*/ true);
+			Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Side], HandAt, 1.0, Look.GuardRiseS, /*bElbowDown*/ true);
 			// The elbow back, down and a little out, across the line to the hand wherever it is: the guard's "down" lies along that line for a
 			// hand that hangs below its shoulder, the bend was undefined, and the lowered hand was thrown out to the side.
 			Animation->SetLimbBend(End, FVector(Side == 0 ? Look.GuardElbowOut : -Look.GuardElbowOut, -Look.GuardElbowBack, -Look.GuardElbowDown).GetSafeNormal(),
@@ -465,14 +465,14 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 		{
 			// Back where it hangs: let go from there over the fall's time (over the rise's 0.1 s the arm swung out to the side and back), its
 			// settings forgotten once its weight has gone.
-			Body.WriteLimbTarget(TEXT("GradedGuard"), *Animation, End, RestPoint, 0.0, Look.GuardFallS);
+			Body.WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("GradedGuard"), *Animation, End, RestPoint, 0.0, Look.GuardFallS);
 			Body.bGradedPlaced[Side] = false;
 			Body.bGradedReleasing[Side] = true;
 			Body.GradedReady[Side] = 0.0;
 			Body.GradedFace[Side] = 0.0;
 			continue;
 		}
-		Animation->MoveLimbTarget(End, Point, nullptr, nullptr, 0.0, 0.0);
+		Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
 		// The palm toward the face's middle and the fingers up as the hand comes before the face (not toward the fist).
 		if (!Body.PalmLocal[Side].IsNearlyZero())
 		{

@@ -1697,7 +1697,9 @@ private:
 	bool bPalmFramed[2] = { false, false };
 	bool bHoldReleaseFramed[2] = { false, false };
 	double HoldReleaseWeight[2] = { 0.0, 0.0 };
-	void ReleaseHoldHand(int32 Side, const FVector& PointCm, double BlendS);
+	/** AQ-12: the user whose hand is being let go and carried (a palm's, or a hold's at the face or the belly). */
+	ESandboxLimbUser HoldReleaseUser[2] = { ESandboxLimbUser::Palm, ESandboxLimbUser::Palm };
+	void ReleaseHoldHand(ESandboxLimbUser User, int32 Side, const FVector& PointCm, double BlendS);
 	void FramePalm(int32 Side, int32 End, const FVector& WristCm);
 	void CarryHoldReleases();
 	/** Whether a hand is free for a new placement: no weight now and none asked for, and not a hold's hand being let go. */
@@ -1749,14 +1751,26 @@ private:
 	double BellyCurlNs = 0.0;
 	FName BellyCurlBone;
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
-	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
-	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
 	/**
-	 * AQ-12: every limb's and foot's target written to the animation instance goes through here, with the name of its writer. Read
-	 * only besides the write: two writers of one hand's or foot's target in one tick (the last one's is the target the muscles get)
-	 * are logged, once a pair a run, for the arbiter that is to be the one writer.
+	 * An arm's hand placed at a point by a user, as SetFootTarget does, but not one of the placed feet (which keep the body from
+	 * stepping). False if the claims refuse the user the arm (behaviour.limbs_by_claims): its bend is not touched then.
 	 */
-	void WriteLimbTarget(const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight, double BlendS);
+	bool PlaceArm(ESandboxLimbUser User, FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
+	/**
+	 * AQ-12: every hand's and foot's target written to the animation instance goes through here or MoveLimb, by its user and with the
+	 * name of its writer: the claims count a write against them and refuse it with behaviour.limbs_by_claims at 1 (false then, and
+	 * nothing written). Two writers of one hand's or foot's target in one tick (the last one's is the target the muscles get) are
+	 * logged, once a pair a run.
+	 */
+	bool WriteLimbTarget(ESandboxLimbUser User, const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight,
+		double BlendS);
+	/** AQ-12: a hand's or a foot's target moved by its user (USandboxAnimInstance::MoveLimbTarget), through the claims as a write is. */
+	bool MoveLimb(ESandboxLimbUser User, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, const FTransform* Frame = nullptr,
+		const FQuat* EndFrame = nullptr, double EndLimitWeight = 0.0, double ReachShare = 0.0);
+	/** AQ-12: the claims' answer to a write of the limb whose end is the bone (true for a bone that is no hand or foot). */
+	bool ClaimLimbWrite(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind);
+	/** AQ-12: the write itself, once the claims have let it go ahead. */
+	void WriteLimbTargetClaimed(const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight, double BlendS);
 	/** The writer of each hand's and foot's target (left and right hand, left and right foot) and when; the pairs logged. */
 	const TCHAR* LimbWriter[4] = { nullptr, nullptr, nullptr, nullptr };
 	double LimbWriterAtS[4] = { -1.0, -1.0, -1.0, -1.0 };

@@ -10839,3 +10839,38 @@ height (`settle_smooth` with the standing scenarios' edges looked at in films).
   decisions of the frame before; at 1 the last frame's, the same decisions. No reader sees another pose.
 - **The feet's centimetres.** `legs_side_40_stands` takes the same step at both (8.6 cm, landed 2.2 cm from its target at 4.53 and
   4.52 s); the feet end 0.5 and 1.58 cm apart fore and aft for a bound of 1: the landing's last centimetre, not a step.
+
+## AQ-12: the claims as the limbs' one writer, behind a switch (10 to 11 December 2026, the night, decision 571)
+
+Decision 548 put the claims as the one writer of the hands' and the feet's targets into stage C: measured then, a write by a user the
+arbiter "as asked" would not give the limb to was in 326 scenarios of 444. Most of those were writes made where nobody else asked
+for the limb at all (the asks made from the behaviours' state at one point of the tick, a step's foot, a catch's or a palm's first
+tick writing before it), and 117 the get-up's turn palm, which wrote and never asked. Built in the night:
+
+- **Every write by its user, through the claims.** `USandboxBodyController::WriteLimbTarget` and `MoveLimb` take the user
+  (`ESandboxLimbUser`) and ask `FSandboxLimbClaims::Write` before the animation instance is touched; `PlaceArm`, `ReleaseHoldHand`
+  and the palm's first lay ask before they bend the arm. The 23 calls of `MoveLimbTarget` that went to the animation instance
+  directly go through `MoveLimb`; nothing else writes a hand's or a foot's point. The users: the steps' feet `balance`, a scenario's
+  own targets `script`, R3's catch `fall`, the palms (struck places, the face, the turn's palm on the floor, the tabletop's palms and
+  step) `palm`, the guards (and a hold of the face or the belly not laid as a palm) `guard`, the held arm's answer and the struggle
+  `hold_answer`, the hand offered `command`.
+- **What is against the claims.** A place or a move is against them when a user of a higher priority asks for the limb in the asks
+  last made; a let-go when it lets go a target that such a user placed and still asks for. A write with nobody of a higher priority
+  asking is its user's: a write is an ask made where the write is, which takes away the timing of 548's count. A user carrying the
+  target it is letting go of (the hand offered, a palm's release, carried with the chest while the weight goes) moves nobody else's
+  target and is not against them, until another user places the limb.
+- **`behaviour.limbs_by_claims`**, 0 in the files: at 0 a write against the claims goes ahead and is counted (the record's
+  `control.behaviour.limbs.writes_against`, `writes_against_count`, `writes_refused`, written only in a run that has one, and the
+  first of each kind in the log); at 1 it is refused, and a palm refused its arm lays it at a later tick.
+
+Measured, at 0: the suite against `aq20_start` 440 of 440 with the same hashes and no outcome changed; `metrics_diff.py` the new
+value `control.tuning.behaviour.limbs_by_claims` in the 427 scenarios with a body and the record's three keys in one; the sessions
+at seed 1 SAME with three takes of three; `play.ps1 -Smoke` 15 of 15, rendered and not; 128 unit tests (one new,
+`DictatorSandbox.Body.LimbClaims.WritesAgainstTheClaims`). Writes against the claims in the whole suite: one, in
+`getup_phase_crouch_hit` (the left palm laid on the struck chest at 10.544 s while R3's catch of that arm still eases out). At 1
+(`Tools\suite.ps1 -Tune behaviour.limbs_by_claims=1 -Label aq12_on`): 440 of 440 pass, C25 385.87 N*m as at 0, 439 with the same
+hashes; in `getup_phase_crouch_hit` the palm is refused once and laid a tick later (10.556 s), and the get-up after it turns over the
+right side where it turned over the left, and stands. The film of two halves, `Saved\Films\aq12_pair` (10.2 to 20.3 s, the camera
+following the body): the palms on the chest the same to the eye, both get-ups natural, the one at 1 standing up facing the camera.
+Left: the arm's bend, ranges and aim (`SetLimbBend`, `SetLimbRanges`, `SetLimbEndAim`, `SetLimbBoneFrame`) are still set by their
+users without the claims; they are the limb's shape, not its target, and a refused user's `PlaceArm` and palm do not reach them.
