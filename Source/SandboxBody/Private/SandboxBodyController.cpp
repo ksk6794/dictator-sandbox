@@ -896,7 +896,7 @@ bool USandboxBodyController::ApplyTuning(const FSandboxBodyTuning& InTuning, FSt
 	return true;
 }
 
-void USandboxBodyController::ApplyPose()
+void USandboxBodyController::ApplyPose(double BlendS)
 {
 	SANDBOX_SCOPE(ApplyPose);
 	USandboxAnimInstance* Animation = Mesh ? AnimInstance() : nullptr;
@@ -1081,8 +1081,9 @@ void USandboxBodyController::ApplyPose()
 		RollBlendS = GetUpRunner->Run.TurnStage == 0 ? Tuning.GetUp.TurnGatherS : GetUpRunner->Run.TurnStage == 1 ? Tuning.GetUp.TurnPushS :
 			GetUpRunner->Run.TurnStage == 2 ? Tuning.GetUp.TurnOverS : GetUpRunner->Run.TurnStage == 4 ? Tuning.GetUp.TurnFreeS : Tuning.GetUp.TurnSettleS;
 	}
-	// The protective pose comes and goes over its own blend (PoseBlendOverrideS, R10): over the fall's 0.15 s it would be a jump.
-	Animation->SetTargetPose(Bones, PoseBlendOverrideS >= 0.0 ? PoseBlendOverrideS : bRoll ? RollBlendS : bDown ? Tuning.Poses.FallBlendS : Tuning.Poses.BlendS);
+	// A pose that asks for a blend of its own has it (AQ-12: it travels with the ask): the protective pose comes and goes over its own
+	// (R10), over the fall's 0.15 s it would be a jump; the lying body's settle over its own.
+	Animation->SetTargetPose(Bones, BlendS >= 0.0 ? BlendS : bRoll ? RollBlendS : bDown ? Tuning.Poses.FallBlendS : Tuning.Poses.BlendS);
 }
 
 void USandboxBodyController::ChooseFallWay()

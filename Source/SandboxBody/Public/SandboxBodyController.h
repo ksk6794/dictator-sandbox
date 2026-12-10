@@ -831,8 +831,11 @@ private:
 	void RefreshSolverIsland();
 	void ReleaseIslandRefresh();
 	void UpdateAssistLoad();
-	/** Hands the pose of the tuning to the animation instance, which blends to it if it is new. */
-	void ApplyPose();
+	/**
+	 * Hands the pose of the tuning to the animation instance, which blends to it if it is new: over BlendS when its asker gives one (the
+	 * protective pose, the lying body's settle; AQ-12), else over the state's blend.
+	 */
+	void ApplyPose(double BlendS = -1.0);
 	/** Works out the turns added on top of the pose this tick (the flinch's offset) and hands them over. */
 	void UpdatePoseTurns();
 	/** The head held steady (reactions.head_steady_damping): whether the neck's damping was raised last tick, so that a hit drops it at once. */
@@ -1558,8 +1561,6 @@ private:
 	bool IsFromFront(const FVector& HitNs) const;
 	/** The trunk's forward, a unit vector (zero when its bodies are missing). */
 	FVector TrunkForward() const;
-	/** Blend for the next ApplyPose instead of the state's, below 0 none (the protective pose comes and goes over its own). */
-	double PoseBlendOverrideS = -1.0;
 	/** Seconds after a lowering's end during which the pelvis's and the head's fall is still counted to it. */
 	double LoweringWatchUntilS = -1.0;
 	bool IsAfraid() const;

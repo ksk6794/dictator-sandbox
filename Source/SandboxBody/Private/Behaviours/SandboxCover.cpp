@@ -293,9 +293,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 		bPosed = bPose;
 		PosePlace = WantedPlace;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s %s"), Body.ElapsedS, bPose ? TEXT("the body covers itself") : TEXT("the body lets its cover go"));
-		Body.PoseBlendOverrideS = Limits.ProtectBlendS;
-		Body.ApplyPose();
-		Body.PoseBlendOverrideS = -1.0;
+		Body.ApplyPose(Limits.ProtectBlendS);
 	}
 	if (bPose)
 	{

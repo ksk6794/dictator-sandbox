@@ -37,9 +37,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 			Body.BehaviourView.LieRestWay = TEXT("back");
 			Body.BehaviourView.bLieRestMirrored = bMirror;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the lying body settles%s"), ElapsedS, bMirror ? TEXT(" (mirrored)") : TEXT(""));
-			Body.PoseBlendOverrideS = Life.LieRestBlendS;
-			Body.ApplyPose();
-			Body.PoseBlendOverrideS = -1.0;
+			Body.ApplyPose(Life.LieRestBlendS);
 		}
 	}
 	else if (bPose && bLying && (!bFree || Body.TrunkForward().Z < TurnedZ))
@@ -48,9 +46,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 		bPose = false;
 		if (!Body.Cover->IsPosed())
 		{
-			Body.PoseBlendOverrideS = Life.LieRestBlendS;
-			Body.ApplyPose();
-			Body.PoseBlendOverrideS = -1.0;
+			Body.ApplyPose(Life.LieRestBlendS);
 		}
 	}
 	else if (bPose && !bLying && Body.States.Now != ESandboxBodyState::GetUp)
