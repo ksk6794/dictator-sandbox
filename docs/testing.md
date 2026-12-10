@@ -10690,3 +10690,33 @@ SESSIONS SAME, takes 3 of 3; 127 unit tests; the self-test 15 of 15 headless and
 replay 19 of 19. **The bench at the end of stage C** (`bench.ps1 -Hashes -Label stagec -Against aq28`): 2,209 runs and files with the
 same hashes, 0 changed; missing the five scenarios AQ-27 deleted (in the suite and in the checks), new `pose_frame_lag` (AQ-20); the
 verdicts the same in 24 of 25 tools, the suite's by its count (440 for 444).
+
+### The owner's session in the headset (10 December 2026, evening)
+
+The owner ran it himself (`play.ps1 -VR`, PS VR2 on SteamVR/OpenXR 2.19.6).
+
+**AQ-19.** `-Seconds 60 -Tune "tools.headset.solver_in_step=0"`: the wait 0.000 ms a frame while off; a take begun by both raised
+fists turned it on for good, as built, and then 0.039 to 0.056 ms a frame (0.063 to 0.076 ms in the next session, at SteamVR's 120%),
+under 1% of a frame; the frame rate 88 to 89 a second either way. Kept at 1 in the files: it costs nothing that shows, and every
+recording then replays with the wait it was made with (decision 567).
+
+**AQ-17 and AQ-18 at 1**, SteamVR's render resolution at 120%: `-Seconds 60 -Record aq17 -Tune "tools.headset.real_time_step=1,
+tools.headset.xr_actions=1"`. The check of the headset's rate refused the first two tries: the game was slower than the headset and
+not paced to its periods (the frames' median 13.36 ms, their fastest tenth 12.37 ms), so the intervals tell the game's rate, not the
+headset's, which the engine does not say. The session now refuses only frames that come sooner than a step by 5% (a headset faster
+than 90 Hz, which would run the world ahead of the clock), read on the fastest tenth; slower frames are what the switch is for. The
+third try: the fastest tenth 11.90 ms, the median 12.85; 54 to 89 frames a second; **5,266 frames, 1,734 of them two steps long, the
+world's 77.778 s against the clock's 77.825 s, 0.06% apart** (the limit 1%), 0.052 s let go in hitches of more than a frame. The hands
+without spikes: in the recording (`Saved\Recordings\aq17_c`) the hands' targets in frames of two steps were no faster than in frames
+of one (the 99th percentile 1.68 and 1.42 m/s against 1.57 and 1.81), no frame three times faster than both its neighbours, the
+fastest frames (6.2 m/s) a swing over three frames. The runtime took the actions ("handed to the runtime (2 motion controller
+device(s))"), no "deprecated for XR" line, and all ten had values: both grips, triggers and sticks, the four buttons (16 commands
+given). `record-replay.ps1 -Recorded aq17_c -Twice`: the two replays with the same hashes; the replay as the session to the frame
+through the first fall (the flinches at frames 430 and 595, the fall at 606, lying at 671), then apart while the lying body took
+kicks of 6,224 N*s in all: the pitfall of a session with hard blows (`docs/pitfalls.md`). The owner: "руки и мир вели себя
+нормально", and yes to both switches: 1 in the files (decisions 567, 568). The replay's states were timed by its frames, not its
+steps (7.93 s in the session, 4.78 s in the replay, at frame 430): now in whole steps, the same number at one step a frame.
+
+With both at 1 in the files: the suite against `aq4` 439 the same (neither acts in a scenario's run); SESSIONS: the two walks with the
+made-up headset moved (`record-replay.ps1 -Walk -Twice` 19 of 19, `play.ps1 -Demo -Walk -Room` 10 of 10) and are its references now,
+the takes, the hands, the self-test and the grab the same; `play.ps1 -Demo -Walk` 10 of 10; SHIP OK; 127 unit tests.

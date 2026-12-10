@@ -372,7 +372,7 @@ struct FSandboxToolTuning
 	/**
 	 * AQ-17 (decision 565): 1 keeps the world's time with the clock in a headset: each frame is k fixed steps long, k the frames of the
 	 * scenario's step the clock says have passed (1 or 2), so a missed frame is caught up and the solver's substep never changes; k is
-	 * written into the recording. The session refuses to go on if the headset does not show 90 frames a second. With the made-up headset
+	 * written into the recording. The session refuses to go on if the headset shows frames sooner than every 1/90 s. With the made-up headset
 	 * (play.ps1 -Demo -Walk) the frames it misses are made up too. 0, as before: every frame one step. Read when the session starts.
 	 */
 	double HeadsetRealTimeStep = 0.0;

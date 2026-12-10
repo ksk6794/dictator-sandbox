@@ -1282,7 +1282,7 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 			{
 				const FSandboxStateChange& Change = Controller->GetStateLog()[Index];
 				const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
-				Entry->SetNumberField(TEXT("t"), FrameIndex * FixedDt);
+				Entry->SetNumberField(TEXT("t"), (FrameIndex + ExtraSteps) * FixedDt);
 				Entry->SetNumberField(TEXT("frame"), FrameIndex);
 				Entry->SetStringField(TEXT("state"), FSandboxBodyTuning::StateName(Change.State));
 				Entry->SetStringField(TEXT("reason"), Change.Reason);
@@ -1327,7 +1327,8 @@ void UScenarioRunnerSubsystem::SampleFrame(float DeltaTime)
 
 			const TSharedRef<FJsonObject> Change = MakeShared<FJsonObject>();
 			Change->SetNumberField(TEXT("frame"), FrameIndex);
-			Change->SetNumberField(TEXT("t"), FrameIndex * FixedDt);
+			// The run's time, in whole steps (a replay's frames of two steps, AQ-17, count two).
+			Change->SetNumberField(TEXT("t"), (FrameIndex + ExtraSteps) * FixedDt);
 			Change->SetNumberField(TEXT("pelvis_height_cm"), FinalPelvisHeightCm);
 			Change->SetObjectField(TEXT("values"), Changed);
 			TuningChanges.Add(MakeShared<FJsonValueObject>(Change));

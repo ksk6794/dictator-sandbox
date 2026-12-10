@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 566 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 568 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1025,7 +1025,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 567 rows (566 numbers; two rows carry the number 390): 348 in force, 156 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 569 rows (568 numbers; two rows carry the number 390): 350 in force, 156 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1596,6 +1596,8 @@ Of the register's 567 rows (566 numbers; two rows carry the number 390): 348 in 
 | 564 | 12-10 | tools, process | in force | AQ-22: the hand as one body of two shapes behind effectors.hand.one_body, at 0 until the owner's yes |
 | 565 | 12-10 | tools, process | in force | AQ-17: the world's time with the clock in a headset behind tools.headset.real_time_step, at 0 until the owner's session |
 | 566 | 12-10 | tools, process | in force | AQ-18: the controllers as OpenXR actions behind tools.headset.xr_actions, at 0 until the owner's session |
+| 567 | 12-10 | tools, process | in force | AQ-17 on (tools.headset.real_time_step 1), AQ-19's wait kept at 1, by the owner's session in the headset |
+| 568 | 12-10 | tools, process | in force | AQ-18 on (tools.headset.xr_actions 1) by the owner's session in the headset |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

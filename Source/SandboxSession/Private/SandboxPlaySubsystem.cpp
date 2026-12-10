@@ -102,15 +102,19 @@ void USandboxPlaySubsystem::ChooseFrameSteps()
 			}
 			if (HeadsetIntervals.Num() >= HeadsetRateFrames)
 			{
+				// The engine does not say the headset's rate, and a game slower than the headset (the case this switch is for) is not
+				// paced to whole periods: at SteamVR's 120% in the owner's session of 10 December 2026 the frames' median was 13.36 ms and
+				// their fastest tenth 12.37 ms. What the switch cannot keep is a headset faster than 90 a second (frames shorter than a
+				// step would run the world ahead of the clock): the session refuses only that, read on the fastest tenth of the frames.
 				TArray<double> Sorted = HeadsetIntervals;
 				Sorted.Sort();
-				const double Median = Sorted[Sorted.Num() / 2];
-				if (FMath::Abs(Median / Step - 1.0) > HeadsetRateTolerance)
+				const double Median = Sorted[Sorted.Num() / 10];
+				if (Median / Step < 1.0 - HeadsetRateTolerance)
 				{
 					bExitOnFail = true;
 					bActive = false;
-					Fail(FString::Printf(TEXT("the headset shows a frame every %.2f ms (%.1f a second), not every %.2f ms: tools.headset.real_time_step keeps the world's time only at 90 frames a second; set the headset's rate to 90 Hz in SteamVR"),
-						Median * 1000.0, 1.0 / Median, Step * 1000.0));
+					Fail(FString::Printf(TEXT("the headset shows a frame every %.2f ms (%.1f a second, the fastest tenth of %d frames), sooner than every %.2f ms: tools.headset.real_time_step keeps the world's time only at 90 frames a second or fewer; set the headset's rate to 90 Hz in SteamVR"),
+						Median * 1000.0, 1.0 / Median, Sorted.Num(), Step * 1000.0));
 					return;
 				}
 				bHeadsetRateKnown = true;
@@ -118,7 +122,8 @@ void USandboxPlaySubsystem::ChooseFrameSteps()
 				RealTimeWorldS = 0.0;
 				RealTimeFrames = 0;
 				RealTimeLongFrames = 0;
-				UE_LOG(LogSandbox, Display, TEXT("Play session: the headset shows a frame every %.2f ms in the median of %d; the world's time follows the clock from now"), Median * 1000.0, HeadsetIntervals.Num());
+				UE_LOG(LogSandbox, Display, TEXT("Play session: the headset shows a frame every %.2f ms (the fastest tenth of %d frames; their median %.2f ms); the world's time follows the clock from now"),
+					Median * 1000.0, HeadsetIntervals.Num(), Sorted[Sorted.Num() / 2] * 1000.0);
 			}
 		}
 		else
