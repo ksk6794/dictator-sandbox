@@ -162,7 +162,7 @@ each `{"binding": path, "materials": [paths]}`; `about`, a note. `Tools\characte
 a build of the character, a hair style or an outfit. A manifest may instead name another character and put fields of its own over
 it: `default.json`, `{"character": "SandboxNPC70W", "physics_asset": ".../PA_SandboxNPC.PA_SandboxNPC"}`, is the project's
 character (one step only). `SANDBOX_NPC=<name>` puts `<name>` in the place of `default` in every run of a tool
-(`Tools\common.ps1`, `New-ScenarioJobEntry`). UTF-8 without a byte-order mark.
+(`New-ScenarioJobEntry` in `Tools\SandboxTools\Queue.ps1`). UTF-8 without a byte-order mark.
 
 ## props/*.json: turned things a scenario's prop may be
 
@@ -230,7 +230,7 @@ eleven entries of its joints (18 joints with the mirrored ones) and two of the n
 | `npc_body_palm.json` | `PA_SandboxNPCPalm` | The body before FR-66 with each hand a flat hand of three capsules in the palm's plane (1.3 cm either side of the bones) in place of the template's box, which is 6.5 cm thick with 4.7 of them out of the palm: a palm that touches a head with that box is seen 3 cm off it and cannot lie on it. Written by `docs/recon/living/make_palm_spec.py` from `npc_body.json`; each hand weighs as the template's box (`weighs_as`, since 30 November 2026: 64 of the suite's 259 scenarios are bit for bit today's on it, those in which no hand touches anything); used by L3's films. **Since 30 November 2026 (decision 129) `npc_body.json` has these flat hands** (`docs/recon/living/flat_hands_switch.py`), and the scenarios that named this asset run on the default body; this file is kept as the source the switch took them from (`npc_body_old.json`, the body before FR-66, has had the same flat hands since; the two files differ only in `name` and `output`) |
 
 Every tool runs on another of these assets without a file changed: `SANDBOX_PHYSICS_ASSET=PA_SandboxNPCNeck` puts
-that asset in the place of `PA_SandboxNPC` in a copy of each scenario of the queue (`Tools\common.ps1`), and for an
+that asset in the place of `PA_SandboxNPC` in a copy of each scenario of the queue (`New-ScenarioJobEntry` in `Tools\SandboxTools\Queue.ps1`), and for an
 asset whose head is part of the neck (`PA_SandboxNPCNeck`, `PA_SandboxNPCToes`)
 `SANDBOX_HEAD_BODY=neck_01` makes what a scenario does to `head` act on that bone. `SANDBOX_NPC=<name>` puts another MetaHuman in the place of the scenarios' one the same way: its body and face meshes and
 its physics asset `PA_<name>`. The body before FR-66's switch runs as `SANDBOX_NPC=SandboxNPC` with

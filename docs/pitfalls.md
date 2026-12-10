@@ -942,7 +942,7 @@ into `CLAUDE.md` instead.
 
 - **`-nohmd` does not stop the OpenXR plugin from creating an OpenXR instance at start-up.** With SteamVR
   as the runtime and no headset on, that call took 26 s per launch and ended in "Instance is not viable".
-  So every tool launch passes `-nohmd -DisablePlugins=OpenXR` (`Invoke-Editor` in `Tools\common.ps1`); a VR
+  So every tool launch passes `-nohmd -DisablePlugins=OpenXR` (`Invoke-Editor` in `Tools\SandboxTools\Engine.ps1`); a VR
   run must leave both out. The plugin stays enabled in the `.uproject`.
 - **Do not switch anti-aliasing back to TSR for VR.** At the headset's render target it cost 8.5 ms by
   itself and halved the frame rate. Renderer experiments go through `Tools\scenario.ps1 -VR -CVars "a=1,b=2"`,

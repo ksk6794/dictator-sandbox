@@ -21118,3 +21118,36 @@ Decision 554. Three parts of the plan, two built:
 | `metrics_diff.py` against `aq4` | besides AQ-27's removed keys, only the run's record of the events taken out: `checks.all_events_applied` and `metrics.events_applied` (116 scenarios) and `control.tuning_source.overrides.<name>` for each value no longer set by an event; `control.tuning`, the values the body ran with, the same |
 | Sessions at seed 1 | SAME, takes 3 of 3 |
 | Documents | `LINKS OK` |
+
+## AQ-30: the helpers as a module (10 December 2026)
+
+Decision 555. `Tools\common.ps1` was 1,312 lines of helpers dot-sourced into every tool; it is now 7 lines that set the error
+preference and import `Tools\SandboxTools\SandboxTools.psm1`, whose parts hold the same functions, moved whole (every line of the
+old file is in one part, checked line by line; `$PSScriptRoot` became the module's `$ToolsDir`):
+
+| Part | Lines | What |
+| --- | --- | --- |
+| `Engine.ps1` | 135 | the engine's place, a process run, the editor, JSON files |
+| `Headset.ps1` | 72 | what keeps a headset run from starting, its console variables |
+| `Queue.ps1` | 322 | a batch of jobs, a queue's files and processes, another character in a scenario |
+| `Room.ps1` | 85 | memory, other engine processes, the gate's hold |
+| `CheckSet.ps1` | 284 | the check set of `Tools\checks.ps1` |
+| `Pool.ps1` | 298 | the pool, its state, its fingerprint |
+| `Runs.ps1` | 135 | verdict lines, hashes, CSV rows, a log's errors |
+
+What changed with the module: its functions no longer see a tool's variables (none did: every variable a function reads is its
+own, a parameter, or the module's, found by the parser); the module's own state is set before it is read (the check set's, the
+last batch's lost jobs, which `Tools\scenario.ps1` reads and the module exports with `$RepoRoot`, `$ProjectFile` and `$ToolsOut`);
+strict mode at version 1; a pool's state file that does not read as the pool's is an error with its path (it read as no pool).
+The silent `catch {}` left in the module are reads that race another process (a file being replaced, a process gone or not ours)
+or of a scenario's length and frame rate, which the engine reads again with its own error.
+
+| Check | Result |
+| --- | --- |
+| One scenario; a pool started, the smoke tier through it, stopped; the session's self-test | `SCENARIO PASS`, `SUITE OK: 31 of 31`, `POOL STOPPED`, `PLAY SMOKE OK` |
+| A pool file of `not json` | the next run stops: `the pool's state file does not read as the pool's: ...\Saved\Pool\pool.json` |
+| `bench.ps1 -Hashes -Label aq30_module -Against aq28` (with AQ-26's scenarios and sparse poses too) | 2,209 runs the same, 0 changed; the five scenarios AQ-27 deleted missing; every other tool's verdict the same |
+| Documents | `LINKS OK` |
+
+Put off by the decision: the pool as the only way of running and the check set's queue gone (the pool cannot take a rendered run,
+console variables or a run that must be alone, so a tool's own queue stays in any case).

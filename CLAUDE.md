@@ -156,7 +156,7 @@ touch must not be in that list, and the ones that are get explained in the part'
 | `Scenarios/` | Scenario JSON files; format in `Scenarios/README.md`. |
 | `Baselines/` | The suite's baselines of revisions a decision names, small (`Tools\baseline.ps1 -Save <name> -Commit`; AQ-28): one line a scenario with its verdict, both hashes and the figures `-Compare` prints. The hashes hold on this machine and its build chain only. |
 | `Recordings/` | Recordings of a session's hands that scenarios replay (`"recording"` in a scenario file); new ones are written under `Saved\Recordings` and copied here to be kept. |
-| `Tools/` | The CLI scripts above. `common.ps1` holds shared helpers (`Invoke-ScenarioBatch` hands scenario runs to a queue that several engine processes empty, for the suite, the push matrix, sweeps and the other tables; a single `scenario.ps1` run builds a queue of one of its own, `New-ScenarioQueue`; a run's own log is `run.log`, the process's `process.log`); `Tools/python` the scripts the editor and Blender run for the MetaHuman, the head, the hair and the clothes. |
+| `Tools/` | The CLI scripts above. Each dot-sources `common.ps1`, which imports the module `Tools/SandboxTools` (AQ-30: strict mode at version 1; its parts by what they are about, `Engine`, `Headset`, `Queue`, `Room`, `CheckSet`, `Pool`, `Runs`) of shared helpers (`Invoke-ScenarioBatch` hands scenario runs to a queue that several engine processes empty, for the suite, the push matrix, sweeps and the other tables; a single `scenario.ps1` run builds a queue of one of its own, `New-ScenarioQueue`; a run's own log is `run.log`, the process's `process.log`); `Tools/python` the scripts the editor and Blender run for the MetaHuman, the head, the hair and the clothes. |
 | `Config/` | Engine and game settings. Physics timing lives in `DefaultEngine.ini`. `HeadsetCVars.txt`: the console variables every run in the headset starts with (`docs/headset-performance.md`, decision 390; a run's own `-CVars` win). `DefaultDeviceProfiles.ini`: the character's texture groups capped at 4096, which takes the body's two maps of 8192 down (decision 537). |
 | `Config/Tuning/` | Every tunable number, as JSON: `body.json` (the character), `poses.json` (its poses, as joint angles), `effectors.json` (the hands and the foot), `tools.json` (the desktop tools and the headset); names, units and ways to change them in its `README.md`. |
 | `docs/` | `PRD.md` (plan), `fast-checks.md` (faster checks and runs, decided and audited on 27 November 2026: where the time of a run goes, requirements SP-0 to SP-12 in three stages, the owner's decisions 1 to 13, the audit's corrections; stage 1, SP-0 to SP-3, as built in section 11, stage 2's SP-6 and SP-4 in
@@ -239,7 +239,7 @@ written, read the areas of `docs/pitfalls.md` that its work touches; the plan na
 get-up"). A new pitfall goes into its area there, or here if it can spoil any part without a sign.
 
 - **Toolchain.** Engine 5.8.4 from the Epic launcher; Visual Studio 2026 with MSVC 14.50 and Windows SDK
-  10.0.22621. The MSVC 14.51 toolset breaks 5.8. `Tools\common.ps1` finds the engine from the launcher's
+  10.0.22621. The MSVC 14.51 toolset breaks 5.8. `Get-EngineRoot` in `Tools\SandboxTools\Engine.ps1` finds the engine from the launcher's
   install list, or from `UE_ROOT` if set.
 - **Chaos puts a standing character's island to sleep, and the controller's next tick wakes it.** A body
   that holds still is still enough for the solver's sleep thresholds. Under control it then slept one
@@ -305,7 +305,7 @@ get-up"). A new pitfall goes into its area there, or here if it can spoil any pa
   down (`nvlddmkm.sys`, bugcheck 0x3B, `Kernel-Power` 41; the engine's log ends between "Emitting draw events
   for PIX profiling" and "Aftermath enabled"). Every uncommitted change was open; none was lost. The scripts now
   refuse a `-VR` run unless `vrserver` and `vrcompositor` are running, the compositor has been up for 30 s and
-  SteamVR's own log says ready or standby (`Get-HeadsetBlocker` in `Tools\common.ps1`), and say when it is
+  SteamVR's own log says ready or standby (`Get-HeadsetBlocker` in `Tools\SandboxTools\Headset.ps1`), and say when it is
   standby (nobody wears the headset). **A headset run is
   started only when the owner has said, in that message, that the headset is on and SteamVR is up; never in
   unattended work.** Before a run that opens the GPU in unattended work, copy what is not committed
