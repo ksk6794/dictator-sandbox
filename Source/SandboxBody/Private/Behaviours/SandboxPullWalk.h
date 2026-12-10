@@ -68,6 +68,21 @@ public:
 
 	const FSandboxPullWalkRun& State() const { return Run; }
 
+	/**
+	 * AQ-14: how taut the pull along the walk is, 0 at balance.pull_walk_taut_n to 1 at pull_walk_full_n (with no span between them, all or
+	 * nothing at taut_n).
+	 */
+	static double TautShare(double AlongN, double TautN, double FullN)
+	{
+		const double Span = FullN - TautN;
+		return Span > 0.0 ? FMath::Clamp((AlongN - TautN) / Span, 0.0, 1.0) : (AlongN >= TautN ? 1.0 : 0.0);
+	}
+	/** The walk's pace: the hand's speed along it against the clip's own, and a catch-up by how taut the pull is, within the rates' bounds. */
+	static double WalkRate(double AlongCmPerS, double WaySpeedMps, double CatchUp, double Taut, double RateMin, double RateMax)
+	{
+		return FMath::Clamp(AlongCmPerS / FMath::Max(WaySpeedMps * 100.0, 1.0) + CatchUp * Taut, RateMin, RateMax);
+	}
+
 private:
 	/** Decision 434: the lead's frame turned about the clip's pelvis by what is due of a turned walk's turn this tick. */
 	void TurnLead(double DeltaTime);

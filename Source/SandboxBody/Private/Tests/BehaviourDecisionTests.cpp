@@ -8,6 +8,7 @@
 #include "Behaviours/SandboxCover.h"
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxFaceHold.h"
+#include "Behaviours/SandboxFallBlend.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
 #include "Behaviours/SandboxHeldArms.h"
@@ -17,6 +18,7 @@
 #include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxOffer.h"
+#include "Behaviours/SandboxPullWalk.h"
 #include "Behaviours/SandboxStepper.h"
 #include "Behaviours/SandboxStayDown.h"
 #include "Behaviours/SandboxStir.h"
@@ -519,6 +521,32 @@ bool FSandboxCarryHitDecisionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("two: and the upper spine, not yet the arm"), Freed[2] && !Freed[5] && !Freed[1]);
 	FSandboxCarryAim::SpreadFreed(Parents, 6, 4, 3, Freed);
 	TestTrue(TEXT("three: the arm and the lower spine, not the pelvis"), Freed[5] && Freed[1] && !Freed[0]);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxPullWalkFallWaysTest, "DictatorSandbox.Body.Decisions.PullWalkPaceAndFallWays", DecisionTestFlags)
+bool FSandboxPullWalkFallWaysTest::RunTest(const FString& Parameters)
+{
+	// R4 (balance.pull_walk): how taut the pull is, and the walk's pace by the hand's speed and that.
+	TestEqual(TEXT("slack"), FSandboxPullWalk::TautShare(20.0, 40.0, 120.0), 0.0);
+	TestEqual(TEXT("half taut"), FSandboxPullWalk::TautShare(80.0, 40.0, 120.0), 0.5);
+	TestEqual(TEXT("taut"), FSandboxPullWalk::TautShare(200.0, 40.0, 120.0), 1.0);
+	TestEqual(TEXT("no span: all at taut_n"), FSandboxPullWalk::TautShare(40.0, 40.0, 40.0), 1.0);
+	TestEqual(TEXT("no span: none under it"), FSandboxPullWalk::TautShare(39.0, 40.0, 40.0), 0.0);
+	TestEqual(TEXT("the hand at the clip's speed"), FSandboxPullWalk::WalkRate(120.0, 1.2, 0.3, 0.0, 0.4, 1.6), 1.0, 1e-12);
+	TestEqual(TEXT("and a taut pull hurries it"), FSandboxPullWalk::WalkRate(120.0, 1.2, 0.3, 1.0, 0.4, 1.6), 1.3, 1e-12);
+	TestEqual(TEXT("a still hand: the least pace"), FSandboxPullWalk::WalkRate(0.0, 1.2, 0.3, 0.0, 0.4, 1.6), 0.4);
+	TestEqual(TEXT("a fast hand: the most"), FSandboxPullWalk::WalkRate(500.0, 1.2, 0.3, 1.0, 0.4, 1.6), 1.6);
+	// The fall's way as weights of the body's four ways.
+	const FVector Forward(0.0, 1.0, 0.0);
+	double Weights[4];
+	TestTrue(TEXT("a way"), FSandboxFallBlend::WaysOf(FVector2D(0.0, 1.0), Forward, Weights));
+	TestEqual(TEXT("straight ahead: all forward"), Weights[0], 1.0);
+	FSandboxFallBlend::WaysOf(FVector2D(1.0, -1.0), Forward, Weights);
+	TestEqual(TEXT("back and to a side: half back"), Weights[1], 0.5, 1e-12);
+	TestEqual(TEXT("and half to its left, (y, -x) of its forward"), Weights[2], 0.5, 1e-12);
+	TestEqual(TEXT("summing to 1"), Weights[0] + Weights[1] + Weights[2] + Weights[3], 1.0, 1e-12);
+	TestFalse(TEXT("no way"), FSandboxFallBlend::WaysOf(FVector2D::ZeroVector, Forward, Weights));
 	return true;
 }
 

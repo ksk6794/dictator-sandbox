@@ -1221,25 +1221,7 @@ bool USandboxBodyController::FallWayWeights(const FVector2D& WayOverFloor, doubl
 	{
 		return false;
 	}
-	const FVector Left(Forward.Y, -Forward.X, 0.0);
-	const FVector Way(WayOverFloor.X, WayOverFloor.Y, 0.0);
-	const double Ahead = FVector::DotProduct(Way, Forward);
-	const double ToLeft = FVector::DotProduct(Way, Left);
-	// The squares of the way's parts: a way straight ahead is all forward, one at 45 degrees half forward and half to a side.
-	OutWeights[0] = Ahead > 0.0 ? Ahead * Ahead : 0.0;
-	OutWeights[1] = Ahead < 0.0 ? Ahead * Ahead : 0.0;
-	OutWeights[2] = ToLeft > 0.0 ? ToLeft * ToLeft : 0.0;
-	OutWeights[3] = ToLeft < 0.0 ? ToLeft * ToLeft : 0.0;
-	const double Sum = OutWeights[0] + OutWeights[1] + OutWeights[2] + OutWeights[3];
-	if (Sum <= KINDA_SMALL_NUMBER)
-	{
-		return false;
-	}
-	for (int32 Index = 0; Index < 4; ++Index)
-	{
-		OutWeights[Index] /= Sum;
-	}
-	return true;
+	return FSandboxFallBlend::WaysOf(WayOverFloor, Forward, OutWeights);
 }
 
 void USandboxBodyController::SetPalmAxes()

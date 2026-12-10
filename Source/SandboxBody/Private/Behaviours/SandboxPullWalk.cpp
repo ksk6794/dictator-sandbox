@@ -260,9 +260,8 @@ void FSandboxPullWalk::Update(double DeltaTime)
 				Body.bTurnedRelease = false;
 				return;
 			}
-			const double Span = Limits.PullWalkFullN - Limits.PullWalkTautN;
-			const double Taut = Span > 0.0 ? FMath::Clamp((AlongN - Limits.PullWalkTautN) / Span, 0.0, 1.0) : (AlongN >= Limits.PullWalkTautN ? 1.0 : 0.0);
-			Body.ClipHold.Rate = FMath::Clamp(AlongCmPerS / FMath::Max(Way.SpeedMps * 100.0, 1.0) + Limits.PullWalkCatchUp * Taut, Limits.PullWalkRateMin, Limits.PullWalkRateMax);
+			const double Taut = TautShare(AlongN, Limits.PullWalkTautN, Limits.PullWalkFullN);
+			Body.ClipHold.Rate = WalkRate(AlongCmPerS, Way.SpeedMps, Limits.PullWalkCatchUp, Taut, Limits.PullWalkRateMin, Limits.PullWalkRateMax);
 			// (The pace of late, for the stop: a hand that halts a moment before it opens is not the walk's pace.)
 			constexpr double PaceSmoothS = 0.5;
 			Run.Pace = Run.Pace > 0.0 ? FMath::Lerp(Run.Pace, Body.ClipHold.Rate, FMath::Min(DeltaTime / PaceSmoothS, 1.0)) : Body.ClipHold.Rate;

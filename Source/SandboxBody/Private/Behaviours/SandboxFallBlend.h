@@ -20,6 +20,12 @@ public:
 	virtual bool IsActive() const override { return bFallBlending; }
 	virtual void Tick(double DeltaTime) override {}
 
+	/**
+	 * AQ-14: a fall's way over the floor as weights of the body's four ways (forward, back, left, right), each the square of the way's part
+	 * along it, summing to 1; false for no way. Forward is the body's own, level and of unit length.
+	 */
+	static bool WaysOf(const FVector2D& WayOverFloor, const FVector& Forward, double OutWeights[4]);
+
 private:
 	/** Lays the blend over the fall's arms while Falling, lets it go while Lying, lets the get-up's clip take the layer over. */
 	void Update(double DeltaTime);
