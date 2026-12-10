@@ -18,6 +18,14 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("behaviour.belly_hold"); }
 	virtual bool IsActive() const override { return bOn; }
 	virtual void Tick(double DeltaTime) override;
+	/**
+	 * AQ-14 (behaviour.belly_hold): the hold of a struck belly while the body is doubled over: upright and not getting up, its pose its own,
+	 * no guard up and no hand on the face.
+	 */
+	static bool Holds(bool bOn, bool bUpright, bool bGettingUp, bool bPosedFromOutside, bool bGuard, bool bFaceHeld, bool bDoubled)
+	{
+		return bOn && bUpright && !bGettingUp && !bPosedFromOutside && !bGuard && !bFaceHeld && bDoubled;
+	}
 
 	/** The hold is on (armed by a doubling over, until it lets go). */
 	bool IsOn() const { return bOn; }

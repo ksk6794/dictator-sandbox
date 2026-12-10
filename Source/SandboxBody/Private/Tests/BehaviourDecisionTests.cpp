@@ -4,8 +4,10 @@
 
 #include "Misc/AutomationTest.h"
 #include "Behaviours/SandboxArmPull.h"
+#include "Behaviours/SandboxBellyHold.h"
 #include "Behaviours/SandboxCarryAim.h"
 #include "Behaviours/SandboxCover.h"
+#include "Behaviours/SandboxCoverPalms.h"
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxFall.h"
@@ -29,6 +31,7 @@
 #include "Behaviours/SandboxStir.h"
 #include "Behaviours/SandboxStrategies.h"
 #include "Behaviours/SandboxStruggle.h"
+#include "Behaviours/SandboxTablePalms.h"
 #include "Behaviours/SandboxVary.h"
 #include "SandboxBodyShared.h"
 #include "SandboxGazeClaims.h"
@@ -627,6 +630,35 @@ bool FSandboxFallStepAimTest::RunTest(const FString& Parameters)
 	FSandboxFallAim::WayOf(FVector(0.0, 0.0, 1.0), FVector(100.0, 0.0, -50.0), Way);
 	TestEqual(TEXT("upright and moving: the way it moves"), Way.X, 1.0, 1e-12);
 	TestFalse(TEXT("upright and still: no way"), FSandboxFallAim::WayOf(FVector(0.0, 0.0, 1.0), FVector::ZeroVector, Way));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxPalmsDecisionTest, "DictatorSandbox.Body.Decisions.BellyCoverAndTablePalms", DecisionTestFlags)
+bool FSandboxPalmsDecisionTest::RunTest(const FString& Parameters)
+{
+	// behaviour.belly_hold: while doubled over, upright, the arms free of a guard and the face.
+	TestTrue(TEXT("doubled over"), FSandboxBellyHold::Holds(true, true, false, false, false, false, true));
+	TestFalse(TEXT("no longer doubled"), FSandboxBellyHold::Holds(true, true, false, false, false, false, false));
+	TestFalse(TEXT("a guard up"), FSandboxBellyHold::Holds(true, true, false, false, true, false, true));
+	TestFalse(TEXT("a hand on the face"), FSandboxBellyHold::Holds(true, true, false, false, false, true, true));
+	TestFalse(TEXT("down"), FSandboxBellyHold::Holds(true, false, false, false, false, false, true));
+	// L3, C43: palms over a lying body's cover of the struck place.
+	TestTrue(TEXT("the trunk covered, lying"), FSandboxCoverPalms::Covering(true, true, true, true, false, false, true));
+	TestFalse(TEXT("the head, without its palms"), FSandboxCoverPalms::Covering(true, true, true, true, true, false, true));
+	TestTrue(TEXT("the head, with them"), FSandboxCoverPalms::Covering(true, true, true, true, true, true, true));
+	TestFalse(TEXT("the cover over"), FSandboxCoverPalms::Covering(true, true, false, true, false, false, true));
+	TestFalse(TEXT("standing"), FSandboxCoverPalms::Covering(true, true, true, true, false, false, false));
+	TestFalse(TEXT("wanted still"), FSandboxCoverPalms::WantLapses(false, false, false, false, false, true));
+	TestTrue(TEXT("the cover over: wanted no longer"), FSandboxCoverPalms::WantLapses(true, false, false, false, false, true));
+	TestTrue(TEXT("getting up"), FSandboxCoverPalms::WantLapses(false, true, false, false, false, true));
+	TestTrue(TEXT("no struck body"), FSandboxCoverPalms::WantLapses(false, false, false, false, false, false));
+	// getup.table_palm_*: the palming arm weak on its way, strong once on the table, by its placement's weight.
+	TestEqual(TEXT("on its way"), FSandboxTablePalms::PalmArmStrength(5.0, -1.0, 0.3, 0.4, 2.0, 1.0), 0.4);
+	TestEqual(TEXT("just on"), FSandboxTablePalms::PalmArmStrength(5.0, 5.0, 0.3, 0.4, 2.0, 1.0), 0.4, 1e-12);
+	TestEqual(TEXT("on for its time"), FSandboxTablePalms::PalmArmStrength(5.3, 5.0, 0.3, 0.4, 2.0, 1.0), 2.0, 1e-9);
+	TestEqual(TEXT("on, no time: at once"), FSandboxTablePalms::PalmArmStrength(5.0, 5.0, 0.0, 0.4, 2.0, 1.0), 2.0);
+	TestEqual(TEXT("half its weight"), FSandboxTablePalms::PalmArmStrength(5.3, 5.0, 0.3, 0.4, 2.0, 0.5), 1.5, 1e-9);
+	TestEqual(TEXT("no weight: its own"), FSandboxTablePalms::PalmArmStrength(5.3, 5.0, 0.3, 0.4, 2.0, 0.0), 1.0);
 	return true;
 }
 

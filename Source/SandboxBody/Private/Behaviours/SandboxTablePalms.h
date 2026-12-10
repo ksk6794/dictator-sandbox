@@ -64,6 +64,16 @@ public:
 	const FSandboxTablePalmsRun& State() const { return Run; }
 	/** How much stronger the muscle of an arm whose palm lies on the tabletop is (1 for every other muscle: exact). */
 	virtual double StrengthScale(FName ChildBone) const override;
+	/**
+	 * AQ-14 (getup.table_palm_*): a palming arm's strength: weak on its way (table_palm_travel_strength), up to table_palm_strength over
+	 * table_palm_on_s once its palm lies on the table (OnAtS, below 0 not yet), by the arm's placement's weight.
+	 */
+	static double PalmArmStrength(double ElapsedS, double OnAtS, double OnS, double TravelStrength, double OnStrength, double Weight)
+	{
+		const double OnShare = OnAtS >= 0.0 && OnS > 0.0 ? FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ElapsedS - OnAtS) / OnS, 0.0, 1.0)) : OnAtS >= 0.0 ? 1.0 : 0.0;
+		const double Strength = FMath::Lerp(TravelStrength, OnStrength, OnShare);
+		return 1.0 + (Strength - 1.0) * Weight;
+	}
 	/** The carry's share left to a body of an arm whose palm lies on the tabletop (1 for every other body: exact). */
 	double CarryShare(FName Bone) const;
 	/**

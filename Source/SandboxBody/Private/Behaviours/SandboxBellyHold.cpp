@@ -17,8 +17,8 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 	USandboxAnimInstance* Animation = Body.AnimInstance();
 	const FReferenceSkeleton& Skeleton = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 	const FSandboxSensedBody* Struck = Body.SenseBody(StruckBone);
-	const bool bCan = Life.BellyHold > 0.5 && Body.IsUpright() && Body.States.Now != ESandboxBodyState::GetUp && !Body.IsPosedFromOutside() && Body.GuardSide < 0 &&
-		Body.FaceHold->Hand() < 0 && Body.ElapsedS < Body.DoubledUntilS && Struck && Struck->IsValidBodyInstance() && Animation;
+	const bool bCan = Holds(Life.BellyHold > 0.5, Body.IsUpright(), Body.States.Now == ESandboxBodyState::GetUp, Body.IsPosedFromOutside(), Body.GuardSide >= 0,
+		Body.FaceHold->Hand() >= 0, Body.ElapsedS < Body.DoubledUntilS) && Struck && Struck->IsValidBodyInstance() && Animation;
 	if (!bCan)
 	{
 		for (int32 Side = 0; Side < 2 && bPlaced && Animation; ++Side)

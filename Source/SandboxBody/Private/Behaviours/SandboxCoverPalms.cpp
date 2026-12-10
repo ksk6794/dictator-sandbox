@@ -20,14 +20,15 @@ void FSandboxCoverPalms::Tick(double DeltaTime)
 	static const FName Forearms[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
 	const FSandboxBehaviourTuning& Life = Body.Tuning.Behaviour;
 	const bool bHeadPalms = Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head && Life.CoverHeadPalms > 0.5;
-	const bool bCovering = Life.Protect > 0.5 && Life.CoverPalms > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->IsPosed() && (Body.Cover->Struck() != USandboxBodyController::ECoverPlace::Head || bHeadPalms) &&
-		Body.States.Now == ESandboxBodyState::Lying;
+	const bool bHeadStruck = Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head;
+	const bool bCovering = Covering(Life.Protect > 0.5, Life.CoverPalms > 0.5, Body.ElapsedS < Body.Cover->Until(), Body.Cover->IsPosed(), bHeadStruck, bHeadPalms,
+		Body.States.Now == ESandboxBodyState::Lying);
 	// (Not let go for an offered hand: the offer waits for the cover's end, and the palms go with the cover.)
 	const bool bFree = !Body.Struggle->State().bAttempting && !Body.IsPosedFromOutside() && !Body.KnockdownFace->IsOn();
 	const FSandboxSensedBody* Struck = Body.SenseBody(PlaceBone);
 	if (bWanted && !bOn)
 	{
-		if (Body.ElapsedS >= Body.Cover->Until() || Body.States.Now == ESandboxBodyState::GetUp || Body.IsUpright() || (Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head && !bHeadPalms) || !Struck || !Struck->IsValidBodyInstance())
+		if (WantLapses(Body.ElapsedS >= Body.Cover->Until(), Body.States.Now == ESandboxBodyState::GetUp, Body.IsUpright(), bHeadStruck, bHeadPalms, Struck && Struck->IsValidBodyInstance()))
 		{
 			bWanted = false;
 		}

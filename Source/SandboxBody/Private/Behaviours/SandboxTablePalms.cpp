@@ -601,10 +601,8 @@ double FSandboxTablePalms::StrengthScale(FName ChildBone) const
 			const double Weight = End != INDEX_NONE ? FMath::Clamp(Animation->GetLimbWeight(End), 0.0, 1.0) : 0.0;
 			// On its way the arm is weak (table_palm_travel_strength): a hand that the edge or the tabletop's friction holds back would
 			// push the body over the tabletop instead; once its palm lies on it, it comes to table_palm_strength over table_palm_on_s.
-			const double OnShare = Run.OnS[Side] >= 0.0 && Body.Tuning.GetUp.TablePalmOnS > 0.0 ?
-				FMath::SmoothStep(0.0, 1.0, FMath::Clamp((Body.ElapsedS - Run.OnS[Side]) / Body.Tuning.GetUp.TablePalmOnS, 0.0, 1.0)) : Run.OnS[Side] >= 0.0 ? 1.0 : 0.0;
-			const double Strength = FMath::Lerp(Body.Tuning.GetUp.TablePalmTravelStrength, Body.Tuning.GetUp.TablePalmStrength, OnShare);
-			return 1.0 + (Strength - 1.0) * Weight;
+			return PalmArmStrength(Body.ElapsedS, Run.OnS[Side], Body.Tuning.GetUp.TablePalmOnS, Body.Tuning.GetUp.TablePalmTravelStrength, Body.Tuning.GetUp.TablePalmStrength,
+				Weight);
 		}
 	}
 	return 1.0;
