@@ -35,8 +35,8 @@
 			"LoadingPhase": "Default"
 		},
 		{
-			"Name": "SandboxScenario",
-			"Type": "Runtime",
+			"Name": "SandboxHarness",
+			"Type": "DeveloperTool",
 			"LoadingPhase": "Default"
 		},
 		{

@@ -119,8 +119,8 @@ public:
  * a renderer it does nothing at all there: it does not tick, listens to nothing, and the command only says
  * so in the log.
  *
- * It lives in SandboxScenario because it needs both the character (SandboxBody) and the hands
- * (SandboxInteraction), and this is the one module that may see both.
+ * It lives in SandboxMeasure, a developer's module that may see both the character (SandboxBody) and the hands
+ * (SandboxInteraction); the session asks it through ISandboxOverlayQuery (AQ-15).
  */
 UCLASS()
 class SANDBOXMEASURE_API USandboxOverlaySubsystem : public UTickableWorldSubsystem

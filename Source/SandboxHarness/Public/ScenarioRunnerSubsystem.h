@@ -47,7 +47,7 @@ class FSandboxScriptedTargetSource;
  * the machine allows.
  */
 UCLASS()
-class SANDBOXSCENARIO_API UScenarioRunnerSubsystem : public UTickableWorldSubsystem
+class SANDBOXHARNESS_API UScenarioRunnerSubsystem : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
 

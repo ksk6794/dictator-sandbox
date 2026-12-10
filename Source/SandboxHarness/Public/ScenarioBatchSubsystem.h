@@ -44,7 +44,7 @@ class FScenarioJobLog;
  * for 2 s. Why it exited: exited_<pid>.txt.
  */
 UCLASS()
-class SANDBOXSCENARIO_API UScenarioBatchSubsystem : public UGameInstanceSubsystem
+class SANDBOXHARNESS_API UScenarioBatchSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 
