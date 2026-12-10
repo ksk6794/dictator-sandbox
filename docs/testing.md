@@ -20811,3 +20811,33 @@ header 27.0 s for 26.9, the same. Every behaviour includes the header, as the ru
 files, the longest 17.6 s (the scenarios' unity file) and 16.0 s (one of the body's). Unity files of 128 KB in the two modules,
 tried: 29.7 s, longer; taken back. An edit of a behaviour's header builds in 17.3 s. No behaviour brought its unit tests (AQ-14's
 rule): each reads the whole controller.
+
+## AQ-12: the arbiters, in part (10 December 2026)
+
+Built, in four steps, each a commit of its own with the same checks as AQ-11's (the suite against `aq4` 444 of 444 with the same
+hashes and no outcome changed, `metrics_diff.py` SAME, the sessions at seed 1 every line the same, three takes 3 of 3):
+
+- **The gaze** (`3872516`): `FSandboxGazeClaims` (`SandboxGazeClaims.h`, pure) decides who turns the head in a tick by priority,
+  the perceiving gaze, the look at a blow (and the stir's glance), the watch of a lying body, the look about, the look at a hand
+  that holds or a place pressed, the prone body's face turned; `ResolveGaze` steps the gaze once a tick toward the holder's goal,
+  or back to rest when nobody asked. The six ladders' flags and `StepGazeToward` are gone (`AskGazeToward` works the goal out when
+  asked, the peek's bounds as then); the perceiving gaze that saw nothing holds the head without a goal, as before. Two unit tests:
+  every pair of users in either order, and the hold without a goal and the rest (97 tests).
+- **The strength** (`33e6111`): a behaviour that holds a muscle with values of its own lays them over the group's,
+  `ShapeMuscle`, run from `ShapeLayers` in the order the push always laid them (the cover's, the lie rest's, the supine arms',
+  the offered arm's, the struggle's; two on one muscle blend one after the other, so the order keeps the bits); the held arm's and
+  the table's palms' factors are their `StrengthScale`, multiplied in the product's order, the knee's give and the palm's still the
+  controller's between them.
+- **The limbs** (`cf96437`): every hand's and foot's target goes through `WriteLimbTarget` with its writer's name (25 calls in the
+  controller and eight behaviours), and two writers of one target in one tick are logged. Over the suite four runs have two, and
+  in all of them the second is a release by weight 0 (`PlaceFoot` then `ReleaseFoot` as a led walk ends: `life_led_walker_felled`,
+  `pull_walk_turn`, `run_stumble_led_dives`; the get-up's turn palm let go as the held arm's answer takes the hand:
+  `getup_drag_wrists_sit`): no limb is given targets by two users at once anywhere in the suite.
+- **The blend with the ask** (`d3ff4f8`): `PoseBlendOverrideS`, set around an `ApplyPose` and reset after it by five askers, is
+  gone; `ApplyPose(BlendS)` takes the asker's blend.
+
+Not built: `FSandboxLimbClaims` as the one writer of the targets. The claims hold who asks, from the behaviours' state at one
+point of the tick (`UpdateLimbClaims`), and no target; to write the targets they would hold each one and hand them over at one
+point, and so would the 35 other calls that set a limb's bend, its frame, its end's aim or clear its settings, and the scenario's foot
+targets the runner sets. With the measure above the arbiter would only route what is written today; it is a step of its own,
+with that measure to start from.
