@@ -898,7 +898,7 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 	const FSandboxBalanceTuning& Limits = Body.Tuning.Balance;
 	const int32 Side = Plan.Side;
 	const int32 Other = 1 - Side;
-	KeepLatest(Body.StepLog, Body.LogLimit);
+	KeepLatest(Body.StepLog, Body.Telemetry.LogLimit);
 	FSandboxStepRecord& Record = Body.StepLog.Add_GetRef(Plan);
 	Record.Number = ++Body.StaggerSteps;
 	Record.StartS = Body.ElapsedS;

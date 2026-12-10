@@ -180,7 +180,7 @@ public:
 	 * distance and of fear; AQ-7): 0, every entry, as a scenario run reads them; a session sets a limit, and a log twice as long is
 	 * cut to its latest MaxEntries before its next entry. What the body decides on reads only the latest steps.
 	 */
-	void SetLogLimit(int32 MaxEntries) { LogLimit = FMath::Max(MaxEntries, 0); }
+	void SetLogLimit(int32 MaxEntries) { Telemetry.LogLimit = FMath::Max(MaxEntries, 0); }
 	const FSandboxChance& GetChance() const { return Chance; }
 	/**
 	 * R10, step 8 in part (behaviour.commands): a command from whoever knows the player (a session, a run). get_up: up at once, the player
@@ -287,7 +287,7 @@ public:
 	 */
 	FOnSandboxBodyEvent OnBodyEvent;
 	/** Every event so far, in order (in a session, the latest of them: SetLogLimit). */
-	const TArray<FSandboxBodyEvent>& GetEvents() const { return Events; }
+	const TArray<FSandboxBodyEvent>& GetEvents() const { return Telemetry.Events; }
 	/**
 	 * Which parts of the body are held from outside now. Called once a frame by whoever knows both the body
 	 * and what holds it (a session, a scenario run); the body itself feels a hold only as the motion it
@@ -1265,9 +1265,6 @@ private:
 	double EventFeltS = 0.0;
 	bool bEventHitTold = false;
 	bool bEventRiseOver = false;
-	TArray<FSandboxBodyEvent> Events;
-	/** SetLogLimit's; 0 keeps every entry. */
-	int32 LogLimit = 0;
 	void TellEvent(const FSandboxBodyEvent& Event);
 	// What the world that does not move pushed on each body, the step's length, the balance, the holds, what is seen and the fall's
 	// sense: in Sense (AQ-9).

@@ -830,6 +830,10 @@ struct FSandboxBodyControlView
  */
 struct FSandboxBodyTelemetry
 {
+	/** Every event so far, in order (in a session the latest of them, LogLimit). */
+	TArray<FSandboxBodyEvent> Events;
+	/** The most entries a log keeps (the events, the steps, the fear's and the viewer's series); 0 keeps every entry. */
+	int32 LogLimit = 0;
 	/** What the body has taken from contacts with other simulated bodies: the sum of the impulses' sizes, N*s, and the reports. */
 	double ContactImpulseNs = 0.0;
 	int32 ContactReports = 0;

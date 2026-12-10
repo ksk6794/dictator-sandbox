@@ -3953,8 +3953,8 @@ double USandboxBodyController::MuscleScale(ESandboxMuscleGroup Group) const
 
 void USandboxBodyController::TellEvent(const FSandboxBodyEvent& Event)
 {
-	KeepLatest(Events, LogLimit);
-	Events.Add(Event);
+	KeepLatest(Telemetry.Events, Telemetry.LogLimit);
+	Telemetry.Events.Add(Event);
 	OnBodyEvent.Broadcast(Event);
 }
 
@@ -7647,7 +7647,7 @@ void USandboxBodyController::MeasureViewer()
 	BehaviourView.ViewerMinCm = BehaviourView.ViewerMinCm < 0.0 ? ViewerCm : FMath::Min(BehaviourView.ViewerMinCm, ViewerCm);
 	if (ElapsedS >= ViewerSeriesNextS - KINDA_SMALL_NUMBER)
 	{
-		KeepLatest(BehaviourView.ViewerSeries, LogLimit);
+		KeepLatest(BehaviourView.ViewerSeries, Telemetry.LogLimit);
 		BehaviourView.ViewerSeries.Add(FVector2D(ElapsedS, ViewerCm));
 		ViewerSeriesNextS = ElapsedS + 0.25;
 	}

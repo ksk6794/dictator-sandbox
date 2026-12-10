@@ -35,7 +35,7 @@ void FSandboxFear::Update()
 	Body.BehaviourView.Fear = Left(AtLast, Body.ElapsedS - LastS, Limits.FearFadeS, Limits.Fear > 0.5);
 	if (Body.BehaviourView.Fear > 0.0 && Body.ElapsedS >= SeriesNextS - KINDA_SMALL_NUMBER)
 	{
-		KeepLatest(Body.BehaviourView.FearSeries, Body.LogLimit);
+		KeepLatest(Body.BehaviourView.FearSeries, Body.Telemetry.LogLimit);
 		Body.BehaviourView.FearSeries.Add(FVector2D(Body.ElapsedS, Body.BehaviourView.Fear));
 		SeriesNextS = Body.ElapsedS + 0.25;
 	}
