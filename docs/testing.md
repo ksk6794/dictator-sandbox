@@ -11073,3 +11073,21 @@ kept; removed. The kick's fall stays with the set, one kick of 24.
 80 N*s, 1.8 to 4.4 s, the camera at a quarter following the body): the files three steps, the set two, and the body stands; the B
 half's hashes are the sweep's (`39cd9e9a`). At 0: the suite 440 of 440 with the hashes of `aq20_start`, 128 unit tests,
 `metrics_diff.py` the new value in the 427 scenarios with a body, the sessions SAME, `play.ps1 -Smoke` 15 of 15 rendered and not.
+
+## R4: a hanging following foot set down once a step is needed (11 December 2026, the night, decision 576)
+
+With decision 575's set, `kick_47_inside_70` fell where the files stood (the kick table 5 of 8 falls at 7 m/s for 4). Its following
+foot hung a centimetre over the floor from the end of its swing until twice the swing's time ran out (4.77 to 5.76 s) while the
+capture point went 25 cm outside (575's section). Built: `balance.regroup_land_when_needed`, a switch at 0 in the files: a
+regrouping foot that has come to the end of its swing without touching the floor is set down where it is once the body needs a
+step (the decisions' own need), so that the step can be made. Unlike a share of the swing's time (575, tried), a foot hanging by a
+wall while the body does not need a step is left as before.
+
+On the push matrix's three seeds with the troubled scenarios beside it (`Saved\Sweeps\r4_hang`): the matrix the same with the
+switch as without (1 of the bound's 48 cells over it, 251 steps at 80 N*s, 143 falls); `kick_47_inside_70` stands;
+`legs_wall_side_stands`, `strike_punch_belly_steps`, `legs_kick_ankle_back_gathers` and `life_regroup_soon` pass. The check set
+with the set of five (`Tools\checks.ps1 -Label r4_on8`): every tool ok, the suite 440 of 440, the kick table 4 of 8 fall at 7 m/s
+as the files (`r4_off`), the grabs (one fall, as the files), knockdowns, stands, seeds and compliance as the files, the scorecard 23
+within, 11 outside, 17 not judged, as the files. `push_spine_04_090_080`, the film's, has the same hashes with the switch as
+without: `Saved\Films\r4_pair` stands. At 0: the suite 440 of 440 with the hashes of `aq20_start`, 128 unit tests, the
+sessions SAME, `play.ps1 -Smoke` 15 of 15 rendered and not.

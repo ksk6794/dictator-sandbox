@@ -525,7 +525,9 @@ void FSandboxStepper::Update(double DeltaTime)
 	// a foot that touched early with its toe (a step back) or its edge (a step to the side) was driven on into the
 	// floor by the stiffened swing leg: 2900 N, both feet off the floor, the foot thrown off again.
 	const bool bTouched = Progress >= FMath::Min(Over, DescentFrom) && Body.Sense.Balance.FootForceN[Body.Swing.Side] > 0.0;
-	if (bTouched || Body.Swing.ElapsedS >= 2.0 * DurationS)
+	// (R4, balance.regroup_land_when_needed: a regrouping foot at the end of its swing in the air is set down once a step is needed.)
+	const bool bRegroupHangs = Limits.RegroupLandWhenNeeded > 0.5 && Progress >= 1.0 && Body.bStepNeeded && !Body.StepLog.IsEmpty() && Body.StepLog.Last().bRegroup;
+	if (bTouched || Body.Swing.ElapsedS >= 2.0 * DurationS || bRegroupHangs)
 	{
 		Body.Swing.bActive = false;
 		bShiftHeld = false;

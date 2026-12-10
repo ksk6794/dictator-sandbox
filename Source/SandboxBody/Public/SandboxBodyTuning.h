@@ -1050,6 +1050,12 @@ struct FSandboxBalanceTuning
 	 */
 	double RegroupInsideMarginCm = 0.0;
 	/**
+	 * R4, a switch: a regrouping step's foot that has come to the end of its swing without touching the floor is set down where it
+	 * is once the body needs a step, so that the step can be made (kick_47_inside_70: the following foot hung a centimetre over the
+	 * floor for a second while the capture point went 25 cm outside). 0: it waits for twice its swing's time, as before.
+	 */
+	double RegroupLandWhenNeeded = 0.0;
+	/**
 	 * The pelvis's goal is moved beyond that point by the distance the capture point still has to go times this...
 	 */
 	double RegroupLeadGain = 0.0;
