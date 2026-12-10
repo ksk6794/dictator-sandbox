@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "SandboxBodyTuning.h"
 #include "SandboxParamStore.h"
@@ -87,6 +88,40 @@ bool FBodyTuningRepoFilesTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("falling muscles are weaker than standing ones"), Falling.Legs.StiffnessNmPerRad < Standing.Legs.StiffnessNmPerRad && Falling.Spine.StiffnessNmPerRad < Standing.Spine.StiffnessNmPerRad);
 		TestTrue(TEXT("lying muscles are weaker still"), Lying.Legs.StiffnessNmPerRad < Falling.Legs.StiffnessNmPerRad && Lying.Spine.StiffnessNmPerRad < Falling.Spine.StiffnessNmPerRad);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBodyTuningMissingTest, "DictatorSandbox.Body.Tuning.MissingValueIsAnError", BodyTestFlags)
+bool FBodyTuningMissingTest::RunTest(const FString& Parameters)
+{
+	// AQ-24: a value of the table (SandboxBodyValues.inl) that the files lack is refused with its name, and one out of its range too.
+	const FString Directory = FPaths::Combine(FPaths::ProjectConfigDir(), TEXT("Tuning"));
+	TMap<FString, FString> Documents;
+	for (const TCHAR* File : { TEXT("body.json"), TEXT("effectors.json"), TEXT("poses.json"), TEXT("tools.json") })
+	{
+		FString Text;
+		if (!TestTrue(FString::Printf(TEXT("%s reads"), File), FFileHelper::LoadFileToString(Text, *FPaths::Combine(Directory, File))))
+		{
+			return false;
+		}
+		Documents.Add(File, Text);
+	}
+	FString Error;
+	FSandboxParamStore Store = FSandboxParamStore::Get().CloneSchema();
+	TMap<FString, FString> Lacking = Documents;
+	FString& Body = Lacking.FindChecked(TEXT("body.json"));
+	const int32 At = Body.Find(TEXT("\"fear_fade_s\":"));
+	if (!TestTrue(TEXT("the files name behaviour.fear_fade_s"), At != INDEX_NONE))
+	{
+		return false;
+	}
+	Body.RemoveAt(At, Body.Find(TEXT("\n"), ESearchCase::CaseSensitive, ESearchDir::FromStart, At) - At);
+	TestFalse(TEXT("without it the files do not load"), Store.LoadFromText(Lacking, Error));
+	TestTrue(TEXT("and the reason names it"), Error.Contains(TEXT("behaviour.fear_fade_s")));
+
+	TestTrue(TEXT("the whole files load"), Store.LoadFromText(Documents, Error));
+	TestFalse(TEXT("a value over the top of its range is refused"), Store.SetOverrides(TEXT("behaviour.fear_fade_s=601"), Error));
+	TestTrue(TEXT("and the reason names it with its range"), Error.Contains(TEXT("behaviour.fear_fade_s = 601 is outside 0..600")));
 	return true;
 }
 
