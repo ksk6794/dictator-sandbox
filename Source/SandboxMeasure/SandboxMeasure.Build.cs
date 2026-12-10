@@ -9,7 +9,8 @@ public class SandboxMeasure : ModuleRules
 	public SandboxMeasure(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Json", "SandboxCore", "SandboxBody", "SandboxInteraction", "SandboxCharacter", "SandboxSession" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicsCore", "RHI", "RenderCore", "Chaos" });
+		// PhysicsCore and Chaos public: NaturalMeasures.h includes their headers.
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Json", "PhysicsCore", "Chaos", "SandboxCore", "SandboxBody", "SandboxInteraction", "SandboxCharacter", "SandboxSession" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "RHI", "RenderCore" });
 	}
 }

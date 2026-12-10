@@ -10,7 +10,7 @@ class UWorld;
  * Shipping build leaves out, which the session must not depend on: they register this as a modular feature, and a session
  * without them finds none.
  */
-class ISandboxOverlayQuery : public IModularFeature
+class SANDBOXSESSION_API ISandboxOverlayQuery : public IModularFeature
 {
 public:
 	static FName GetModularFeatureName()

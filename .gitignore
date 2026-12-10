@@ -1,4 +1,6 @@
 # Unreal build and cache output
+# The cook's file order (Tools\ship-check.ps1)
+Build/Windows/FileOpenOrder/
 Binaries/
 Intermediate/
 Saved/

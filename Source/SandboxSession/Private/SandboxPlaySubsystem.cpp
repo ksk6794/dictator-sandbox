@@ -13,6 +13,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
+#include "Modules/ModuleManager.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -117,16 +118,18 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	bPerception = bPerception || Spec.bPerception;
 
 	// The scenario's map, opened by the session itself where the command line's map was not: a Shipping game ignores a map named on
-	// its command line (the engine's UE_ALLOW_MAP_OVERRIDE_IN_SHIPPING) and starts in its default one (AQ-15). Once a process: a map
-	// that does not load leaves the session in the default one, which then fails below as a world without the scenario's map.
-	if (!Spec.MapPath.IsEmpty() && !InWorld.GetOutermost()->GetName().EndsWith(FPackageName::GetShortName(Spec.MapPath)))
+	// its command line (the engine's UE_ALLOW_MAP_OVERRIDE_IN_SHIPPING) and starts in its default one (AQ-15). The world's package
+	// against the map's whole name (a world played in the editor without its prefix). Once a map: a map that does not load leaves
+	// the session in the default one, which then fails here as a world without the scenario's map.
+	const FString MapPackage = FPackageName::ObjectPathToPackageName(Spec.MapPath);
+	if (!MapPackage.IsEmpty() && UWorld::RemovePIEPrefix(InWorld.GetOutermost()->GetName()) != MapPackage)
 	{
-		static bool bMapOpened = false;
-		if (!bMapOpened)
+		static FString MapOpened;
+		if (MapOpened != MapPackage)
 		{
-			bMapOpened = true;
+			MapOpened = MapPackage;
 			UE_LOG(LogSandbox, Display, TEXT("Play session: opening the scenario's map %s (the world is %s)"), *Spec.MapPath, *InWorld.GetOutermost()->GetName());
-			UGameplayStatics::OpenLevel(&InWorld, FName(*Spec.MapPath));
+			UGameplayStatics::OpenLevel(&InWorld, FName(*MapPackage));
 			return;
 		}
 		Fail(FString::Printf(TEXT("the scenario's map %s did not load; the world is %s"), *Spec.MapPath, *InWorld.GetOutermost()->GetName()));
@@ -1439,8 +1442,11 @@ void USandboxPlaySubsystem::TickSmoke()
 		const FString Detail = FString::Printf(TEXT("layers '%s': %d line segments, %d lines of text"), Overlay ? *Overlay->LayerNames(Layers) : TEXT("no overlays"), Lines, Labels);
 		if (!ISandboxOverlayQuery::Find())
 		{
-			// A build without the developer's modules (Shipping, AQ-15) has no overlays: the key does nothing, and that is the check.
-			Check(TEXT("overlays_absent_from_this_build"), !Overlay && Layers == 0, TEXT("no overlays' module in this build"));
+			// A build without the developer's modules (Shipping, AQ-15) has no overlays and the key does nothing: passed only where the
+			// measures' module is not in the build at all, so that a build that has it and failed to register its overlays fails here.
+			const bool bMeasuresInBuild = FModuleManager::Get().ModuleExists(TEXT("SandboxMeasure"));
+			Check(TEXT("overlays_absent_from_this_build"), !bMeasuresInBuild && Layers == 0,
+				bMeasuresInBuild ? TEXT("the measures' module is in this build, and no overlays were registered") : TEXT("no overlays' module in this build"));
 		}
 		else if (FApp::CanEverRender())
 		{

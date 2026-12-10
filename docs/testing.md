@@ -10194,6 +10194,50 @@ their text), but they stay where they are until that session has committed them.
 | `Tools\build.ps1 -Target DictatorSandbox -Configuration Shipping` | `BUILD OK`, 66.5 s, 0 warnings: every module of the game, the harness too, builds in Shipping today |
 | A Shipping session's scene | not tried: it needs the content cooked, and the harness out of the game, which is the split itself |
 
+## AQ-15: modules by what they are, built (10 December 2026)
+
+Decision 558, on the owner's word of 10 December that ended the wait above. Six commits, each built, tested and run against the
+suite's `aq4` with no hash moved:
+
+| Step | Commit | What |
+| --- | --- | --- |
+| 1 | `e20144e3` | `SandboxCharacter` (Runtime): `USandboxFaceRigComponent`, `FSandboxFaceLayers`, `FSandboxFaceLife`, `FSandboxFaceReact`, `USandboxPropComponent` and the face's three tests, moved whole; on `SandboxCore` and `SandboxBody`, not the hands; RigLogic its private dependency |
+| 2 | `c6bc8be5` | `SandboxSession` (Runtime): `FScenarioSpec`, `FScenarioStage`, `ScenarioFeed.cpp`, `USandboxPlaySubsystem` with its walk room and made-up headset, `FSandboxDynamicResolution`; the self-test asks the overlays through `ISandboxOverlayQuery`, a modular feature |
+| 3 | `d9ef3c8d` | `SandboxMeasure` (DeveloperTool): `FNaturalMeasures`, `FSandboxAuthorityTally`, `FSandboxFaceProbe`, `USandboxOverlaySubsystem`; its module registers the overlays' query |
+| 4 | `204e39f0` | `SandboxScenario` renamed `SandboxHarness` (DeveloperTool): the runner with its trackers and the batch; it keeps only the dependencies it uses (no RigLogic, grooms or dynamic mesh) |
+| 5 | `f1b8236f` | The command bus in `SandboxCore`: `ESandboxCommand` with `SandboxCommand::GetName` and `Parse`, `FSandboxCommandBus::Send`; the body's module sets the teller, the session listens (`NoteCommand`), `Sandbox.Command` is its wrapper, the pawn's keys and buttons send on it; one unit test |
+| 6 | `6d3d5b63` | The game's target names `SandboxMeasure` and `SandboxHarness` only outside Shipping; the session opens its scenario's map itself; `Tools\ship-check.ps1` |
+
+Nothing in `Config`, the content or the tools named `/Script/SandboxScenario`, so no class needed a redirect. What the plan asked and
+is not made (decision 558): the character's spec apart from the scenario's, with the room and the bat, stays with the stage, which a
+run and a session both build their scene with; the session's demos and its made-up headset stay in the session, which drives them and
+may not depend on the harness.
+
+A Shipping game ignores a map named on its command line (`Engine/Source/Runtime/Engine/Private/GameInstance.cpp`, line 642:
+`UE_ALLOW_MAP_OVERRIDE_IN_SHIPPING` 0): its first self-test ran in `/Engine/Maps/Entry`, the body fell through a world without a floor
+and six checks failed; the session now opens the scenario's map itself, once a process, and its result names the world and the
+build's configuration. Cooking into the Zen store, a stage without `-pak` holds no content; `ship-check.ps1` stages in a pak.
+
+| Check | Result |
+| --- | --- |
+| `Tools\ship-check.ps1` (Shipping build, `BuildCookRun -CookAll -stage -pak`, the session's self-test headless) | `SHIP OK: 15 of 15 checks on 'room_stand_npc'`, the world `/Game/Generated/Maps/TestRoom`, the configuration Shipping; the cook and stage 2 to 3 min, the self-test under a minute; none of `ScenarioRunnerSubsystem`, `ScenarioBatchSubsystem`, `SandboxOverlaySubsystem`, `SandboxHarness`, `SandboxMeasure` in the executable; the overlays' check passes as absent |
+| The same self-test by the cooked Development game on the same stage | 15 of 15; the held arm lifted 26.4 cm (Shipping 23.2), the hand's 97.3 N*s (107.0): one run each of a session that holds the clock, not comparable runs; whether a packaged game moves as the editor does is AQ-23's |
+| Every step: `build.ps1`, `test.ps1`, `play.ps1 -Smoke` headless and rendered, `suite.ps1 -Baseline aq4`, `metrics_diff.py`, the sessions' replays | build OK, 126 tests and 127 with the bus's; smoke 15 of 15; 439 the same, 0 with other hashes, the 5 deleted missing; only AQ-26 and AQ-27's explained keys; `SESSIONS SAME`, takes 3 of 3 |
+| `bench.ps1 -Hashes -Label aq15_modules -Against aq28` (every tool, after step 6) | 2,209 runs and files the same, 0 changed; the five scenarios AQ-27 deleted missing from the suite and the checks (10); every other verdict the same; 1,086 s |
+| `Tools\check-links.ps1` | every current document's path to a moved file rewritten (18 in `docs/decisions-today.md`, `docs/face.md`, `docs/testing.md`); `LINKS OK` |
+
+Read by someone who did not write it (the code of `9183eee0..6d3d5b63`): no module depends on one it must not, every symbol used
+across modules is exported, and the command's path keeps its order of effects (the bodies told, the session's note, the log line), its
+answer and its log. Its finds, all put right in the commit that follows: `ship-check.ps1` left an earlier `ship.json` in place when
+it stopped on an error, took a passing self-test for `SHIP OK` whatever the session's exit code, its time-out, its world and its
+configuration, and printed nothing of a session that failed to start (it now asks all of them and says which); the game's target
+named the developer's modules for a Test build, which does not load them (now `bBuildDeveloperTools`); the session compared its map
+by the short name's ending and opened a map once a process (now the whole package name, once a map); `ISandboxOverlayQuery` was not
+exported; the self-test's `overlays_absent_from_this_build` could not fail (it now fails where the measures' module is in the build
+and no overlays were registered); `NaturalMeasures.h` includes Chaos's headers, which the measures' module had private (now public).
+After them: build OK, 127 tests, the smoke 15 of 15 headless and rendered, the suite 439 the same and 0 with other hashes, the
+sessions SAME, `SHIP OK: 15 of 15` (the executable looked into for the modules' classes, not their names, which the session now asks for).
+
 ## AQ-27: the life of a switch, first pass (10 December 2026)
 
 Gone with their code in one commit (`f414e380`): the stumbles at a run, which the owner turned back twice and the register marks not to
