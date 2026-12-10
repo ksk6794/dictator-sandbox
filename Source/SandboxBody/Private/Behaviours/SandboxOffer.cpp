@@ -46,10 +46,12 @@ void FSandboxOffer::Tick(double DeltaTime)
 		const bool bNewCover = Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->Until() > Run.WaitCoverUntilS + KINDA_SMALL_NUMBER;
 		// Ended before a hand took it: switched off, a cover after a hit, the body no longer lying (nor on its way down to it), its time up
 		// (counted once it lies: the reading found it running out while the body was lowered).
-		const FString Why = Limits.GiveHand <= 0.5 || Limits.Commands <= 0.5 ? FString(TEXT("interrupted: switched off")) :
-			bNewCover ? FString(TEXT("interrupted: hit")) :
-			Body.States.Now != ESandboxBodyState::Lying && !bWaitingToLie ? FString::Printf(TEXT("interrupted: %s"), FSandboxBodyTuning::StateName(Body.States.Now)) :
-			!Run.bWaitLying && Body.ElapsedS >= Run.UntilS ? FString(TEXT("not taken")) : FString();
+		const EEnd Ends = JudgeEnd(Limits.GiveHand > 0.5 && Limits.Commands > 0.5, bNewCover, Body.States.Now == ESandboxBodyState::Lying, bWaitingToLie, Run.bWaitLying,
+			Body.ElapsedS >= Run.UntilS);
+		const FString Why = Ends == EEnd::SwitchedOff ? FString(TEXT("interrupted: switched off")) :
+			Ends == EEnd::Hit ? FString(TEXT("interrupted: hit")) :
+			Ends == EEnd::NotLying ? FString::Printf(TEXT("interrupted: %s"), FSandboxBodyTuning::StateName(Body.States.Now)) :
+			Ends == EEnd::NotTaken ? FString(TEXT("not taken")) : FString();
 		if (!Why.IsEmpty())
 		{
 			End(Why);
@@ -116,8 +118,8 @@ void FSandboxOffer::Tick(double DeltaTime)
 			}
 			// The arm moves a spoken word's reaction after the command (C39; behaviour.command_react_s, as for get_up), not in the next tick,
 			// and not before the body lies and the cover it was told in is over.
-			const bool bReacted = Body.ElapsedS - Record.TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER && !Run.bWaitLying &&
-				!(Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until()) && !Body.Cover->IsLegPending();
+			const bool bReacted = HasReacted(Body.ElapsedS - Record.TellS, Limits.CommandReactS, Run.bWaitLying, Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until(),
+				Body.Cover->IsLegPending());
 			if (bReacted && BestSide >= 0 && Body.LimbClaims.WouldHold(ArmLimbs[BestSide], ESandboxLimbUser::Command))
 			{
 				if (Run.Side < 0)

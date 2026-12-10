@@ -40,6 +40,11 @@ public:
 	/** Dragged, it struggles by chance. */
 	virtual void Tick(double DeltaTime) override;
 
+	/** AQ-14: a lying body pulled by two holds or more with struggle_from_n in all (one hand does not drag a lying body: decisions 18 and 44). */
+	static bool PullsLying(bool bLying, int32 Holds, double PullN, double FromN) { return bLying && Holds >= 2 && PullN >= FromN; }
+	/** Dragged once so pulled for perception.react_s, while it lies and the switch is on. */
+	static bool IsDraggedLying(bool bOn, bool bLying, double PulledS, double ReactS) { return bOn && bLying && PulledS >= ReactS - KINDA_SMALL_NUMBER; }
+
 	const FSandboxStruggleRun& State() const { return Run; }
 	/** Whether the struggle has placed this limb (left and right arm, left and right leg). */
 	bool IsPlaced(int32 Limb) const { return bPlaced[Limb]; }

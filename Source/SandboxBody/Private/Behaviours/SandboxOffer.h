@@ -50,6 +50,22 @@ public:
 	virtual void ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FSandboxMuscleTuning& Values) const override;
 	/** A hand offered, reaching, taken, let go. */
 	virtual void Tick(double DeltaTime) override;
+
+	/** AQ-14: how a hand offered and not taken ends this tick, first of the reasons that hold, or goes on. */
+	enum class EEnd : uint8 { GoesOn, SwitchedOff, Hit, NotLying, NotTaken };
+	/**
+	 * Switched off (give_hand or the commands), a hit's new cover, the body no longer lying nor on its way down to it, or its time up
+	 * (counted once it lies).
+	 */
+	static EEnd JudgeEnd(bool bOn, bool bNewCover, bool bLying, bool bWaitingToLie, bool bWaitLying, bool bTimeUp)
+	{
+		return !bOn ? EEnd::SwitchedOff : bNewCover ? EEnd::Hit : !bLying && !bWaitingToLie ? EEnd::NotLying : !bWaitLying && bTimeUp ? EEnd::NotTaken : EEnd::GoesOn;
+	}
+	/** The arm moves a spoken word's reaction after the command, once the body lies and no cover it was told in, nor a leg's, holds it. */
+	static bool HasReacted(double SinceToldS, double ReactS, bool bWaitLying, bool bCovering, bool bLegPending)
+	{
+		return SinceToldS >= ReactS - KINDA_SMALL_NUMBER && !bWaitLying && !bCovering && !bLegPending;
+	}
 	/** Ends the hand offered, how (taken, not taken, stopped, interrupted), and lets its arm go over offer_blend_s. */
 	void End(const FString& How);
 

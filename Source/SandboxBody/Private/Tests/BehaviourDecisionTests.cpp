@@ -11,8 +11,10 @@
 #include "Behaviours/SandboxHurtTrunk.h"
 #include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxLieRest.h"
+#include "Behaviours/SandboxOffer.h"
 #include "Behaviours/SandboxStepper.h"
 #include "Behaviours/SandboxStayDown.h"
+#include "Behaviours/SandboxStruggle.h"
 #include "SandboxBodyShared.h"
 #include "SandboxGazeClaims.h"
 
@@ -355,6 +357,39 @@ bool FSandboxPalmHandDecisionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the free one, though farther"), FSandboxHoldHand::ChooseHand(LeftOnly, RightNearer), 0);
 	TestEqual(TEXT("as near: the left"), FSandboxHoldHand::ChooseHand(Both, Tie), 0);
 	TestEqual(TEXT("neither free"), FSandboxHoldHand::ChooseHand(Neither, RightNearer), -1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxOfferDecisionTest, "DictatorSandbox.Body.Decisions.Offer", DecisionTestFlags)
+bool FSandboxOfferDecisionTest::RunTest(const FString& Parameters)
+{
+	// R10, step 8: a hand offered goes on while the body lies, until its time is up; a hit or a switch ends it first.
+	using EEnd = FSandboxOffer::EEnd;
+	TestTrue(TEXT("lying, in time"), FSandboxOffer::JudgeEnd(true, false, true, false, false, false) == EEnd::GoesOn);
+	TestTrue(TEXT("its time up"), FSandboxOffer::JudgeEnd(true, false, true, false, false, true) == EEnd::NotTaken);
+	TestTrue(TEXT("its time not counted before it lies"), FSandboxOffer::JudgeEnd(true, false, false, true, true, true) == EEnd::GoesOn);
+	TestTrue(TEXT("up and not on its way down"), FSandboxOffer::JudgeEnd(true, false, false, false, false, false) == EEnd::NotLying);
+	TestTrue(TEXT("a hit's new cover"), FSandboxOffer::JudgeEnd(true, true, true, false, false, true) == EEnd::Hit);
+	TestTrue(TEXT("switched off, first"), FSandboxOffer::JudgeEnd(false, true, false, false, false, true) == EEnd::SwitchedOff);
+	TestTrue(TEXT("reacted"), FSandboxOffer::HasReacted(0.6, 0.5, false, false, false));
+	TestFalse(TEXT("too soon"), FSandboxOffer::HasReacted(0.3, 0.5, false, false, false));
+	TestFalse(TEXT("not lying yet"), FSandboxOffer::HasReacted(0.6, 0.5, true, false, false));
+	TestFalse(TEXT("a cover holds it"), FSandboxOffer::HasReacted(0.6, 0.5, false, true, false));
+	TestFalse(TEXT("a leg waits to be covered"), FSandboxOffer::HasReacted(0.6, 0.5, false, false, true));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxStruggleDecisionTest, "DictatorSandbox.Body.Decisions.Struggle", DecisionTestFlags)
+bool FSandboxStruggleDecisionTest::RunTest(const FString& Parameters)
+{
+	// Decisions 18 and 44: two hands that pull a lying body hard enough, for a reaction's time, drag it.
+	TestTrue(TEXT("two hands, hard enough"), FSandboxStruggle::PullsLying(true, 2, 250.0, 200.0));
+	TestFalse(TEXT("one hand"), FSandboxStruggle::PullsLying(true, 1, 500.0, 200.0));
+	TestFalse(TEXT("too soft"), FSandboxStruggle::PullsLying(true, 2, 150.0, 200.0));
+	TestFalse(TEXT("standing"), FSandboxStruggle::PullsLying(false, 2, 250.0, 200.0));
+	TestTrue(TEXT("pulled for a reaction"), FSandboxStruggle::IsDraggedLying(true, true, 0.25, 0.25));
+	TestFalse(TEXT("not yet"), FSandboxStruggle::IsDraggedLying(true, true, 0.1, 0.25));
+	TestFalse(TEXT("the switch off"), FSandboxStruggle::IsDraggedLying(false, true, 1.0, 0.25));
 	return true;
 }
 

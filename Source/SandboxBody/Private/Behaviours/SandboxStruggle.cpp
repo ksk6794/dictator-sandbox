@@ -42,7 +42,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 	{
 		PullN += Each.ForceN;
 	}
-	PulledS = bDown && Body.Sense.Holds.Num() >= 2 && PullN >= Limits.StruggleFromN ? PulledS + DeltaTime : 0.0;
+	PulledS = PullsLying(bDown, Body.Sense.Holds.Num(), PullN, Limits.StruggleFromN) ? PulledS + DeltaTime : 0.0;
 	// Which way the hands pull it, over the floor (a free leg digs in against it).
 	FVector PullWay = FVector::ZeroVector;
 	for (const FSandboxBodyHold& Each : Body.Sense.Holds)
@@ -50,7 +50,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 		PullWay += Each.PullN;
 	}
 	PullWay.Z = 0.0;
-	const bool bDragged = Limits.Struggle > 0.5 && bDown && PulledS >= Body.Tuning.Perception.ReactS - KINDA_SMALL_NUMBER;
+	const bool bDragged = IsDraggedLying(Limits.Struggle > 0.5, bDown, PulledS, Body.Tuning.Perception.ReactS);
 	if (bDragged && !Run.bActive)
 	{
 		Run = FSandboxStruggleRun();
