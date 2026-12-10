@@ -11015,8 +11015,10 @@ an account of it) and found nothing that changes a run with the night's values a
   (`Saved\Sweeps\r4_landed`), 3 of the bound's 48 cells over it for 1 (pelvis 000 at seed 2 four steps, pelvis 180 at seed 0
   three), steps at 80 N*s 260 for 252, falls 142 for 143, and `life_regroup_soon` without its regrouping step. **Kept as it was**,
   its comment now saying what it judges.
-- **`LastNeededLandS` not kept from a risen stance or a clip's lead** as `regroup_soon` is. Recorded: only
-  `balance.regroup_inside_after_step` reads it, and both are 0 in the files.
+- **`LastNeededLandS` not kept from a risen stance or a clip's lead** as `regroup_soon` is. Recorded at first (only
+  `balance.regroup_inside_after_step` reads it, 0 in the files); after decision 576 the share excludes both as `regroup_soon` does:
+  with the set of five, the check set (`r4_on9`) every tool ok, every hash of the suite and the push matrix the same as without
+  the exclusion (`r4_on8`).
 - **The pool's doubtful points** (an environment variable set before the pool's lock, a read during `File.Replace` that sees no pool,
   `pool.ps1 -Start` inside a check set, no `finally` around a check set in `checks.ps1` and `natural.ps1`, a warning after a top-up).
   Recorded at first; then three fixed after decision 575, every hash the same (a check set of the suite, the knockdowns and

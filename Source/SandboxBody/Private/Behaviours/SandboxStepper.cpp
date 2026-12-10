@@ -1115,8 +1115,9 @@ void FSandboxStepper::TickShift(double DeltaTime)
 				const FVector2D StanceMiddle = WholeSole.Num() > 0 ? Middle(WholeSole) : Middle(Soles[Stance]);
 				const FVector2D Between = (StanceMiddle + Middle(Soles[Pending.Plan.Side])) * 0.5;
 				// R4 (balance.regroup_inside_after_step): further toward the coming foot soon after a needed step of this stand has landed
-				// (within life.regroup_soon_within_s, the regrouping step that ends the recovery).
-				const bool bAfterStep = Body.Tuning.Balance.RegroupInsideAfterStep > 0.0 && Body.LastNeededLandS >= 0.0 &&
+				// (within life.regroup_soon_within_s, the regrouping step that ends the recovery), and as life.regroup_soon is, not in a
+				// stance just risen into nor under a clip's lead (the night's review).
+				const bool bAfterStep = Body.Tuning.Balance.RegroupInsideAfterStep > 0.0 && !Body.bRisenStance && !Body.ClipLead.bActive && Body.LastNeededLandS >= 0.0 &&
 					Body.ElapsedS - Body.LastNeededLandS <= Body.Tuning.Life.RegroupSoonWithinS &&
 					(Body.Tuning.Balance.RegroupInsideMarginCm <= 0.0 || Body.LastNeededMarginCm < Body.Tuning.Balance.RegroupInsideMarginCm);
 				const double InsideShare = bAfterStep ? Body.Tuning.Balance.RegroupInsideAfterStep : Body.Tuning.Balance.RegroupInsideShare;
