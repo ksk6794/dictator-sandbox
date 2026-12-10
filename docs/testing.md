@@ -10493,3 +10493,45 @@ before differ by a largest 21 of 255 and a mean of means 0.150; two runs of the 
 **Unchanged:** the suite against `aq4`, 439 the same, 5 no longer run; `metrics_diff.py` the same 12,507 differences of AQ-26 and
 AQ-27's keys as before the step; SESSIONS SAME, takes 3 of 3; 127 unit tests; the session's self-test rendered 15 of 15;
 `Tools\ship-check.ps1 -SkipCook` SHIP OK 15 of 15.
+
+## AQ-23: a packaged build held to the editor's (10 December 2026)
+
+Stage C, decision 562. `Tools\pack-check.ps1` builds the game's Development target (it has the harness: a Development game has
+developer tools), cooks and stages its content as `Tools\ship-check.ps1` does for Shipping (`Saved\Pack\Staged`), copies `Specs`,
+`Config\Tuning` and `Scenarios` beside it, and runs the smoke tier's 31 scenarios through the same queue of jobs, four processes of
+the staged game, with the warm-up and the kept assets of the editor's runs; the editor runs the same scenarios beside it. The gate
+runs it on Sunday's night check (`Tools\gate.ps1`). A whole run: the build, a cook of 2 minutes from the cache, the game's runs and
+the editor's, 3.3 minutes.
+
+**What differs.** Every hash, in all 31 (`Saved\Pack\aq23`), and two runs of the game, one of them after a rebuild, the same as each
+other, 31 of 31: the game repeats itself and is not the editor. Two causes, each found apart:
+
+- **The clips** (finding M10): the game reads them from the cooked, compressed keys and the editor from the raw ones (`bRawData =
+  WITH_EDITOR`). Over the 36 clips the smoke tier reads, their worst joint angles (`control.clips[].joints[].limit_angles_deg`)
+  differ by 0.003 degrees as a rule and 0.106 at most, the pelvis's place at a clip's start and end by 0.004 cm at most.
+- **The masses:** the body's total mass is 79.99999988 kg in the editor and 79.99999976 in the game (a body's mass in its last bit of
+  a float), and the passive drop `drop_passive`, which reads no clip, differs from its first frame on.
+
+So converting the clips to a format of the project's would not give the editor's hashes back; it is not made (the plan: only if the
+measurement asks for it).
+
+**What it changes.** Five scenarios' outcomes (AQ-29) moved beyond their tolerance: `drop_passive` fails (time to rest 5.8 s for its
+limit 5; 4.41 in the editor), the pelvis's end drift of `life_hurt_leg` (11.7 cm to 34.4) and `strike_kick_thigh` (12.6 to 34.4),
+steps and drift of `push_thigh_200_stumbles` (6 to 4, 101 cm to 76) and `strike_punch_forearm` (9 to 7, 117 to 76). The editor's own
+runs with the body spawned 0.001 cm aside move the same kind: aside along +x, `drop_passive` fails too, and `life_hurt_leg`,
+`strike_kick_thigh` (to 34.0, the game's figure), `strike_punch_forearm` and `strike_punch_torso` move; along -x four, +y two, -y one.
+The stumble the game moves and none of the four nudges did: twelve nudges of 0.0005 to 0.002 cm either way give it 4 to 8 steps and
+84 to 116 cm of drift, one of them 4 steps and 84 cm. The game's difference is of a 0.001 cm nudge's size; which outcome it moves
+across a threshold is chance.
+
+**The check's verdict.** It holds the game to four nudges run beside it in the editor (±0.001 cm along x and y, 124 more runs, 1.5
+minutes): the game may move outcomes in no more scenarios than the nudge that moves the most, and fail only a scenario a nudge fails
+too. A difference of the build's own (a clip read wrongly, an asset or a file not staged) moves many or fails one. Now: PACK OK, 30
+of 31 pass in the game, 0 with the editor's hashes; outcomes moved in 5 scenarios, a nudge moves them in up to 5. Matched outcome by
+outcome against the nudges instead, it named the stumble in two runs of two and of four nudges, which is why the count.
+
+**Found by the way:** `drop_passive`, a smoke scenario, fails under a nudge of 0.001 cm (its body takes 5.8 s to rest against a limit
+of 5); written down, not changed here.
+
+**Unchanged:** the editor's build, its suite and every session as before; the gate's commit check as before (the step is the night's,
+on Sundays).

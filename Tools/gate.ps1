@@ -221,6 +221,10 @@ $steps = @(
 )
 if ($Night) {
     $steps += @{ name = 'checks'; script = 'checks.ps1'; arguments = @('-What', 'suite,matrix,knockdowns,stand,seeds,compliance,grabs,links', '-Label', 'gate_night'); verdict = '^CHECKS ' }
+    # Once a week, on Sunday's night: the cooked Development game against the editor on the smoke tier (AQ-23, decision 562).
+    if ($started.DayOfWeek -eq [System.DayOfWeek]::Sunday) {
+        $steps += @{ name = 'pack'; script = 'pack-check.ps1'; arguments = @('-Label', 'gate_week'); verdict = '^PACK ' }
+    }
     # Three days kept, not one: films that wait for the owner's look stay; no network from a task without a window (-NoLfs).
     $steps += @{ name = 'clean'; script = 'clean-saved.ps1'; arguments = @('-Hours', '72', '-NoLfs'); verdict = '^CLEAN '; warnOnly = $true }
 } else {

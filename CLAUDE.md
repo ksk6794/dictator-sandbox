@@ -42,6 +42,7 @@ switches and what each does: [`docs/commands.md`](docs/commands.md) and the scri
 | An interactive session; its self-test; in the headset | `play.ps1`; `play.ps1 -Smoke`; `play.ps1 -VR` (never in unattended work) |
 | A session's hands recorded and replayed | `record-replay.ps1` |
 | The game as it ships: a Shipping build without the harness, cooked, its session started | `ship-check.ps1` |
+| A cooked Development game's smoke tier beside the editor's (weekly in the gate) | `pack-check.ps1` |
 | The face: films, probe, the steps after a face build | `face-film.ps1`, `face-probe.ps1`, `face-rebuild.ps1` |
 | Assets from specs; lighting; the MetaHuman | `gen-assets.ps1`; `bake-lighting.ps1`; `metahuman.ps1` |
 | The headset's frame against its budget, on the desktop | `frame-budget.ps1` |
