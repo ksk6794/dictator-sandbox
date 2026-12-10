@@ -288,7 +288,7 @@ enum class EScenarioBodyControl : uint8
  * Parsing is strict about what it reads: unknown event types, unknown expectations and malformed fields are errors. Other
  * keys it does not know (a "description", the suite's "known_failure") are not read.
  */
-struct SANDBOXSCENARIO_API FScenarioSpec
+struct SANDBOXSESSION_API FScenarioSpec
 {
 	FString Name;
 	double DurationS = 0.0;

@@ -56,7 +56,7 @@ struct FSandboxTargetRecording;
  * simulation does.
  */
 UCLASS()
-class SANDBOXSCENARIO_API USandboxPlaySubsystem : public UTickableWorldSubsystem
+class SANDBOXSESSION_API USandboxPlaySubsystem : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
 

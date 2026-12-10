@@ -15,7 +15,7 @@ struct FSandboxSeen;
  * its own) and the body with its control. Shared by the scenario runner, which then measures the run, and
  * the play session, which hands the same scene to a person.
  */
-struct SANDBOXSCENARIO_API FScenarioStage
+struct SANDBOXSESSION_API FScenarioStage
 {
 	/** True when the process renders in stereo through a headset. */
 	static bool IsStereo();

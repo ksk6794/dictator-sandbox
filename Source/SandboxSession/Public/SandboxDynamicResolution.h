@@ -14,7 +14,7 @@
  * A choice of drawing alone: it reads the GPU's time and writes the size a view is rendered at, nothing of a body. Off
  * unless `sandbox.DynamicResolution` is 1 when the session starts (USandboxPlaySubsystem; a scenario run never installs it, AQ-7).
  */
-class FSandboxDynamicResolution
+class SANDBOXSESSION_API FSandboxDynamicResolution
 {
 public:
 	/** Gives the engine this state if the console variable asks for it; once a process. */

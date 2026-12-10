@@ -25,6 +25,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "SandboxSession",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "SandboxScenario",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

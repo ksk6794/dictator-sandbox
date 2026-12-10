@@ -47,6 +47,10 @@ namespace SandboxOverlay
 
 	/** "com support joints", or "off". */
 	SANDBOXSCENARIO_API FString LayerNames(uint32 Layers);
+
+	/** The overlays offered to the session's self-test as ISandboxOverlayQuery, by the module's start and end (AQ-15). */
+	SANDBOXSCENARIO_API void RegisterQuery();
+	SANDBOXSCENARIO_API void UnregisterQuery();
 }
 
 /** A line of text the overlay puts on the screen, at a place in the world or in the corner block. */

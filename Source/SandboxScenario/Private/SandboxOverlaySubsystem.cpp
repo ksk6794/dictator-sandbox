@@ -1,4 +1,6 @@
 #include "SandboxOverlaySubsystem.h"
+#include "Features/IModularFeatures.h"
+#include "SandboxOverlayQuery.h"
 
 #include "Algo/Find.h"
 #include "CanvasItem.h"
@@ -879,4 +881,50 @@ void USandboxOverlaySubsystem::DrawContacts()
 			WorldLabel(Tip, FString::Printf(TEXT("%s %.0f N"), *Sum.Bone.ToString(), ForceN), Color);
 		}
 	}
+}
+
+namespace
+{
+	/** The overlays as the session's self-test asks for them (ISandboxOverlayQuery, AQ-15). */
+	class FSandboxOverlayQuery final : public ISandboxOverlayQuery
+	{
+	public:
+		virtual bool HasOverlays(UWorld& World) const override { return World.GetSubsystem<USandboxOverlaySubsystem>() != nullptr; }
+		virtual uint32 GetLayers(UWorld& World) const override
+		{
+			const USandboxOverlaySubsystem* Overlay = World.GetSubsystem<USandboxOverlaySubsystem>();
+			return Overlay ? Overlay->GetLayers() : 0;
+		}
+		virtual void SetLayers(UWorld& World, uint32 Layers) override
+		{
+			if (USandboxOverlaySubsystem* Overlay = World.GetSubsystem<USandboxOverlaySubsystem>())
+			{
+				Overlay->SetLayers(Layers);
+			}
+		}
+		virtual uint32 AllLayers() const override { return SandboxOverlay::All; }
+		virtual int32 GetDrawnLineCount(UWorld& World) const override
+		{
+			const USandboxOverlaySubsystem* Overlay = World.GetSubsystem<USandboxOverlaySubsystem>();
+			return Overlay ? Overlay->GetDrawnLineCount() : 0;
+		}
+		virtual int32 GetDrawnLabelCount(UWorld& World) const override
+		{
+			const USandboxOverlaySubsystem* Overlay = World.GetSubsystem<USandboxOverlaySubsystem>();
+			return Overlay ? Overlay->GetDrawnLabelCount() : 0;
+		}
+		virtual FString LayerNames(uint32 Layers) const override { return SandboxOverlay::LayerNames(Layers); }
+	};
+
+	FSandboxOverlayQuery OverlayQuery;
+}
+
+void SandboxOverlay::RegisterQuery()
+{
+	IModularFeatures::Get().RegisterModularFeature(ISandboxOverlayQuery::GetModularFeatureName(), &OverlayQuery);
+}
+
+void SandboxOverlay::UnregisterQuery()
+{
+	IModularFeatures::Get().UnregisterModularFeature(ISandboxOverlayQuery::GetModularFeatureName(), &OverlayQuery);
 }
