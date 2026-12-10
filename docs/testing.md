@@ -10583,3 +10583,41 @@ target after a hit 0.011 s to 0.000 (C8) and the reaction 0.011 s to 0.000 (C9);
 the chest from the side that steps (2 s), a blow at the chest from the front that fells (6 s), the lying and the get-up
 (`Saved\Tools\aq20\aq20_film.json`). Both step, fall, lie and rise to standing; the stills show no fault. At 1 only on his yes, and
 then the 20 scenarios and C25's limit with it.
+
+## AQ-22: one hand, two shapes (10 December 2026)
+
+Stage C, decision 564; finding M5.
+
+**What was built, behind `effectors.hand.one_body` (0 in the files).** Today an open hand is a second body: when the grip opens the
+plate (`USandboxPalmComponent`) is given the ball's pose and motion, the ball's spring lets go and the plate's takes hold, and back
+when it closes. At 1 the ball and the plate are two shapes of the hand's one body, a shape setup of the hand's own
+(`UpdateBodySetup`: the ball at the hand's point, shape 0, the plate at `palm_forward_cm` ahead of it, shape 1). A change of grip
+switches the shape that is not the hand out of collision (`FBodyInstance::SetShapeCollisionEnabled`) and out of the mass
+(`bContributeToMass`, so that the centre of mass and the inertia are the active shape's, as the two bodies had them), gives the mass
+by `SetMassOverride` (`mass_kg` or `palm_mass_kg`), and gives the hand's point back the velocity it had (the centre of mass moves to
+the other shape). One spring holds the hand's point and is never let go; the hand's transform is the body's; its velocity is the
+hand's point's. The switch is read when the hand is made, and only with `palm_collides` at 1. A log line at the start says the
+shapes and their collision (`palm_slap_head` at 1: 2 shapes, the ball's collision 3, the plate's 0, 0.49 kg).
+
+**At 0 no hash moved:** the suite against `aq4` 439 the same, 1 new, 5 no longer run; `metrics_diff.py` only the new tuning key, in the
+205 scenarios with hands; SESSIONS SAME, takes 3 of 3; 127 unit tests; the self-test 15 of 15 headless and rendered; SHIP OK.
+
+**At 1** (`Saved\Suites\aq22_on`): hashes moved in 179 scenarios, every one with a hand in it but `replay_demo_hands`, which replays
+a session's hands; the 260 without hands the same. 2 of 440 fail: `walk_slow_slap` (ends in a stagger, not standing; the nudge of
+AQ-20's yardstick fails it too) and `prop_throw_box_lying_chest` (the lying body does not put its palms to the trunk after the box,
+`control.behaviour.hurt_trunk_palms` 0 for 1). Against `aq4` by AQ-29 outcomes moved in 13 scenarios, against the nudge's 32 for the
+whole suite: the pelvis's end drift in 7, a get-up's time in 4, steps in 3, the energy gained in 2 (`palm_open_close` 16.1 J to
+24.8, `struggle_phase_hold` 29.6 to 21.8), the verdict in 2, a fall's direction in 1 (`getup_roll_hold`). Within chance's reach.
+
+**The tables at 0 and at 1.** The pull table (`Tools\grab-pulls.ps1`): 93 of 93 pass both; the grab's joint 0.018 cm and 0.017 at
+most, 294 N on average at most and 373 in one frame both; the body's joints 0.14 cm and 0.26; one pull of 93 changed its outcome,
+the head pulled forward at 2 m/s, which stepped four times at 0 with its centre of mass 42 cm past its feet and fell at 1 (35.9 J gained in the
+fall); the most centre of mass past the feet -48.2 cm in both. The swing lag (`Tools\swing-lag.ps1`): the same table but for one
+cell, 214 N asked for 213. The sweep table (`Tools\kick-table.ps1`): the same, 24 kicks with the same outcomes, the largest command
+jump 293 N*m. The self-test (`play.ps1 -Smoke`, with and without `-Grab`) 15 of 15 at 1.
+
+**For the owner:** `Saved\Films\aq22_pair\pair.mp4`, 8.3 s, one run on the left at 0 and on the right at 1: a slap with the open
+left hand at the head (2 s) and the right hand taking the forearm, lifting the arm and letting go (5 s)
+(`Saved\Tools\aq22\aq22_film.json`, `palm_slap_head` and `grab_lift_arm` in one). The halves look the same: the plate meets the
+head, the hand holds the forearm and lifts it. What the switch changes is the hand's inner workings (no body taken out and put back,
+no spring joined again), not its look; at 1 only on his yes.
