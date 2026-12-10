@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxPerception;
 class FSandboxStrategies;
 class FSandboxRegroup;
 class FSandboxStepper;
@@ -677,9 +678,12 @@ private:
 	FSandboxRegroup* Regroup = nullptr;
 	/** The balance strategies: made always. */
 	FSandboxStrategies* Strategies = nullptr;
+	/** N5: what the body sees, its anticipation and guard: made always. */
+	FSandboxPerception* Perceiver = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxPerception;
 	friend class FSandboxStrategies;
 	friend class FSandboxRegroup;
 	friend class FSandboxStepper;
@@ -1574,14 +1578,7 @@ private:
 	/** Moves the gaze's turn toward a goal at its limited speed and acceleration. */
 	void StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg);
 	void UpdateGaze(double DeltaTime, const FVector& Facing);
-	/** Anticipation (N5 step 4): when it is due, from when to when it holds, how much of its pose is on, and the hit that followed. */
-	double AnticipateDueS = -1.0;
-	double AnticipateFromS = -1.0;
-	double AnticipateUntilS = -1.0;
-	/** Until when its pose holds; and the flinch's own pose weight this tick, which the anticipation's is not laid on top of. */
-	double AnticipatePoseUntilS = -1.0;
 	double FlinchPoseWeightNow = 0.0;
-	double AnticipateWeight = 0.0;
 	double LastHitS = -1.0;
 	/** Audit 10 (life.neck_reflex): when a hit was last felt on the head or the neck itself; -1 before the first. */
 	double LastHeadHitS = -1.0;
@@ -1589,32 +1586,16 @@ private:
 	double RiseHitS = -1.0;
 	/** Whether a look toward a blow may be made now: upright, or (life.rise_hit) getting up. */
 	bool CanLookAtBlow() const;
-	bool bAnticipationJudged = true;
-	void UpdateAnticipation(double DeltaTime);
 	/** The guarding arm (N5 step 5): which hand (-1 none), until when, toward what, and where its point was last. */
 	int32 GuardSide = -1;
-	int32 GuardWantedSide = -1;
-	FName GuardWantedOn;
-	FName GuardOn;
-	double GuardUntilS = -1.0;
-	FVector GuardPointCm = FVector::ZeroVector;
-	/** Whether the guard's hand has been placed yet; and the hand a fall's reach leaves to the guard's release for that whole fall. */
-	bool bGuardPlaced = false;
 	/** L7 (perception.guard_both): the second guarding arm, -1 none, whether it has been placed, its last point, the threat's way. */
 	int32 GuardSecond = -1;
 	bool bGuardSecondPlaced = false;
 	FVector GuardSecondPointCm = FVector::ZeroVector;
-	FVector GuardTowardCm = FVector::ZeroVector;
 	/** The second arm was let go to a hand that took hold of it: not raised again in this guard. */
 	bool bGuardSecondBlocked = false;
 	int32 FallSkipSide = -1;
-	void UpdateGuard();
 	void StopGuard();
-	/**
-	 * Decision 203 (perception.guard_graded): both arms by the nearest fist's gap to the face, ready before the chest and then before the
-	 * face; every tick while it is on or an arm is still raised. Whether an arm is free for it (nothing else holds or places it).
-	 */
-	void UpdateGradedGuard(double DeltaTime);
 	bool IsGradedArmFree(int32 Side) const;
 	/** The nearest noticed fist's gap to the face this tick (-1: none), each arm's ready and face levels (0 to 1, eased), placed or not, its point. */
 	double GradedFistGapCm = -1.0;
@@ -1773,7 +1754,6 @@ private:
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
-	void UpdatePerception(double DeltaTime);
 	bool bHandTouchedFrame[2] = { false, false };
 	double HandTouchedS[2] = { -1.0, -1.0 };
 	double FallHandTouchS = -1.0;
