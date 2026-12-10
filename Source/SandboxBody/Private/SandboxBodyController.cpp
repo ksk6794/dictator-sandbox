@@ -4479,6 +4479,11 @@ void USandboxBodyController::PlaceFoot(int32 Side, EPlacement Mode, const FVecto
 	FFootPlacement& Foot = Placement[Side];
 	if (Foot.Mode == EPlacement::None)
 	{
+		// (AQ-12, the night's review: a foot the claims refuse is not bent from the pose either, and is placed at a later call.)
+		if (!MayWriteLimb(ESandboxLimbUser::Balance, FootBoneIndex[Side], FSandboxLimbClaims::EWrite::Place))
+		{
+			return;
+		}
 		// Audit 10 (balance.clip_lead_end_bend): under a clip's pose, as a lead ends, the knee starts where that pose has it.
 		Animation->SetLimbBendFromPose(FootBoneIndex[Side], bPlacingAfterLead && Tuning.Balance.ClipLeadEndBend > 0.5);
 		// From the pose: the placement's weight eases in, in its frame from the start.
@@ -7657,10 +7662,12 @@ bool USandboxBodyController::ClaimLimbWrite(ESandboxLimbUser User, int32 EndMesh
 		const ESandboxLimbUser Holder = LimbClaims.Holder(EndLimbs[Slot]);
 		const ESandboxLimbUser Placer = LimbClaims.GetPlacer(EndLimbs[Slot]);
 		const bool bRefuse = Tuning.Behaviour.LimbsByClaims > 0.5;
-		const bool bAhead = LimbClaims.Write(EndLimbs[Slot], User, Kind, bRefuse);
-		// The first write against the claims of each kind in a run, in the log (the counts are the record's).
+		// The first write against the claims of each kind in a run, in the log (the counts are the record's): logged when the write was
+		// counted against the claims, so that the log and the count agree (the night's review: a move of a target its user lets go is not).
 		const ESandboxLimbUser Against = Kind == FSandboxLimbClaims::EWrite::LetGo ? Placer : Holder;
-		if (Against != ESandboxLimbUser::None && Against < User && (Kind != FSandboxLimbClaims::EWrite::LetGo || LimbClaims.Asks(EndLimbs[Slot], Against)))
+		const int32 AgainstBefore = Against != ESandboxLimbUser::None ? LimbClaims.GetWritesAgainst(EndLimbs[Slot], User, Against) : 0;
+		const bool bAhead = LimbClaims.Write(EndLimbs[Slot], User, Kind, bRefuse);
+		if (Against != ESandboxLimbUser::None && LimbClaims.GetWritesAgainst(EndLimbs[Slot], User, Against) > AgainstBefore)
 		{
 			static const TCHAR* Kinds[3] = { TEXT("places"), TEXT("moves"), TEXT("lets go")};
 			const FString Key = FString::Printf(TEXT("%s|%s|%s|%d"), FSandboxLimbClaims::UserName(User), FSandboxLimbClaims::UserName(Against),
@@ -7674,6 +7681,25 @@ bool USandboxBodyController::ClaimLimbWrite(ESandboxLimbUser User, int32 EndMesh
 			}
 		}
 		return bAhead;
+	}
+	return true;
+}
+
+bool USandboxBodyController::MayWriteLimb(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind)
+{
+	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
+	static const ESandboxLimb EndLimbs[4] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm, ESandboxLimb::LeftLeg, ESandboxLimb::RightLeg };
+	if (Tuning.Behaviour.LimbsByClaims <= 0.5)
+	{
+		return true;
+	}
+	const FName EndBone = Mesh ? Mesh->GetBoneName(EndMeshBoneIndex) : NAME_None;
+	for (int32 Slot = 0; Slot < 4; ++Slot)
+	{
+		if (EndBone == Ends[Slot])
+		{
+			return !LimbClaims.IsAgainst(EndLimbs[Slot], User, Kind) || ClaimLimbWrite(User, EndMeshBoneIndex, Kind);
+		}
 	}
 	return true;
 }
@@ -8146,10 +8172,14 @@ bool USandboxBodyController::UpdatePalm(int32 Side, double DeltaTime)
 			bLeft ? TEXT("left") : TEXT("right"), *Hold.Bone.ToString(), ElapsedS, FVector::Dist(Wrist, Shoulder), ThickCm, FVector::Dist(PalmNow, Goal),
 			*FromMiddle.ToCompactString(), Hold.bHigh ? TEXT(", high") : TEXT(""));
 	}
+	else if (MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Wrist))
+	{
+		FramePalm(Side, End, Wrist);
+	}
 	else
 	{
-		MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Wrist);
-		FramePalm(Side, End, Wrist);
+		// (AQ-12, the night's review: a move the claims refuse neither frames nor aims another user's arm.)
+		return true;
 	}
 	// Audit 10 (life.hurt_palm_tilt_deg, asked by the hands on a struck thigh or chest): the hand aimed into the surface, fingers
 	// first. (The forearm lies on the trunk or beside the thigh and a hand held flat in its line is 3 to 4 cm of air from the place:

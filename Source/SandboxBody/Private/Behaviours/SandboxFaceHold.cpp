@@ -118,8 +118,8 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	if (!bPlaced)
 	{
 		// The elbow bent about its own anatomical axis, as R3's catch and the offered hand (see where the hold begins for what was measured).
-		Body.PlaceArm((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[HandSide], Point, 1.0, Life.FaceHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
-		bPlaced = true;
+		// (AQ-12, the night's review: placed only once the claims let it.)
+		bPlaced = Body.PlaceArm((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), Hands[HandSide], Point, 1.0, Life.FaceHoldBlendS, /*bElbowDown*/ true, /*bAnatomicHinge*/ true);
 	}
 	else
 	{

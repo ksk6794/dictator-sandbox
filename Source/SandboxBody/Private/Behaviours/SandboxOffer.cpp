@@ -308,6 +308,11 @@ void FSandboxOffer::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		return;
 	}
+	// (AQ-12, the night's review: an arm the claims refuse is not bent or ranged either, and keeps its target.)
+	if (!Body.MayWriteLimb(ESandboxLimbUser::Command, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
+	{
+		return;
+	}
 	// The elbow's pole as R3's catch chooses it (the mesh's space): back and out, unless that lies nearly along the line from the shoulder
 	// to the point; then out and down, or out and up, whichever lies more across it; only its part across the line. Chosen as the arm is
 	// placed and kept as it is let go (worked out again for the point it is let go from, it turned the upper arm's target over by 129

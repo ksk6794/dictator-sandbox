@@ -10988,3 +10988,43 @@ and down into the room through the stagger (`Saved\Films\r4_wall_try`): not a le
 its own. (4) Decision 115's lean after the step back (`legs_thigh_front_60_follows`): today the centre of mass stands 1 to 1.5 cm
 low for three seconds with the pelvis at its height (tilt 1.6 degrees at most); on film the body stands upright and looks down at the
 struck thigh, so the lower centre of mass is the head's bow and not a lean from the ankles: nothing left to do there.
+
+## The night's review: AQ-12's refusals heeded at every write (10 December 2026, the night, decision 574)
+
+A reviewer that had not written it was given the code of the night's diff (`git diff c28f7a44..HEAD -- Source Tools Config`, not
+an account of it) and found nothing that changes a run with the night's values at 0. Its findings, and what became of each:
+
+- **A refusal ignored by the writers' callers** (with `behaviour.limbs_by_claims` at 1 only). Only the palm's first lay heeded
+  `PlaceArm`'s or `MoveLimb`'s answer; the others counted themselves placed and still bent, ranged, aimed or framed an arm another
+  user held (the graded guard refused while a fall's catch eased out of the arm bent the catch's elbow, counted itself raised, and
+  from then on only moved a target it never had). **Fixed:** `USandboxBodyController::MayWriteLimb` (true at 0; at 1 the claims'
+  own test, `FSandboxLimbClaims::IsAgainst`, with a refused write counted and refused there as the write would be) is asked before a
+  user sets a limb up, and the placed flags follow the writers' answers: the guards (both arms, one, the graded guard's rise and
+  move), the holds of the face and the belly (both arms or neither), R3's catch, the tabletop's palms and step, the palm's move,
+  the held arm's answer, the offer, the struggle and a foot's first placement.
+- **The log disagreed with the count** (a move of a target its user lets go was logged as against the claims and not counted).
+  **Fixed:** logged when the count moved.
+- **A hold of the face or the belly refused its own let-go.** Examined and not a defect: in every branch where the hold writes
+  through `PlaceArm`, `MoveLimb` or `ReleaseHoldHand` its palm's run is off, so the user is the guard's throughout; a palm's own
+  let-go is `ReleasePalm`'s, as the palm's.
+- **A unit test that passed with nothing to test** (a scenario's own target "never refused" with nobody claiming the limb).
+  **Fixed:** a fall's catch asks first; the claims' test is checked to count nothing.
+- **R4's filter judged the support the step was aimed to give**, not where the foot came down (the margin of the touch's tick is
+  the decisions', made while the foot still swings). Measured on the set's push matrix (three seeds): of 279 needed steps 125 were
+  so "caught", 42 of them more than 10 cm from their targets. Tried: judged against the landed sole and the stance foot's
+  (`Saved\Sweeps\r4_landed`), 3 of the bound's 48 cells over it for 1 (pelvis 000 at seed 2 four steps, pelvis 180 at seed 0
+  three), steps at 80 N*s 260 for 252, falls 142 for 143, and `life_regroup_soon` without its regrouping step. **Kept as it was**,
+  its comment now saying what it judges.
+- **`LastNeededLandS` not kept from a risen stance or a clip's lead** as `regroup_soon` is. Recorded: only
+  `balance.regroup_inside_after_step` reads it, and both are 0 in the files.
+- **The pool's doubtful points** (an environment variable set before the pool's lock, a read during `File.Replace` that sees no pool,
+  `pool.ps1 -Start` inside a check set, no `finally` around a check set in `checks.ps1` and `natural.ps1`, a warning after a top-up).
+  Recorded, not fixed: each needs a failure the night did not see, and the last two were there before the pool.
+
+Measured after the fixes: build, 128 unit tests; the suite 440 of 440 with the hashes of `aq20_start` (0 outcomes changed);
+`metrics_diff.py` against it the three new tuning keys and AQ-12's record in one scenario, as before; with
+`behaviour.limbs_by_claims=1` 440 of 440 with the hashes of `aq12_on` (so `Saved\Films\aq12_pair` still shows the switch);
+the sessions SAME; `play.ps1 -Smoke` 15 of 15, with `-Shot` and without. `bench.ps1 -Hashes -Against aq28` (before the fixes,
+on `8cdc3cf3`): DIFFERENT, 601 changed, 10 missing, 2 new, and the same 601, 10 and 2 between `aq28` and the bench at the
+night's start (`aq30_before`, `134bae90`): every one of them older than the night; against `aq30_before` all 2,211 runs and
+files the same, the verdicts differing only in labels, times and the check set's pool.

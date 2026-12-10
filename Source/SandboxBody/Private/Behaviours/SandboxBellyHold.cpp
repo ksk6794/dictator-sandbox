@@ -160,6 +160,15 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 		bPlaced = false;
 		return;
 	}
+	// (AQ-12, the night's review: both arms or neither: a hold one of whose arms the claims refuse is begun at a later tick.)
+	for (int32 Side = 0; Side < 2 && !bPlaced; ++Side)
+	{
+		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
+		if (End != INDEX_NONE && !Body.MayWriteLimb((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), End, FSandboxLimbClaims::EWrite::Place))
+		{
+			return;
+		}
+	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);

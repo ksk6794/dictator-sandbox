@@ -95,11 +95,11 @@ void FSandboxLimbClaims::EndTick(double TimeS, double DeltaS)
 	}
 }
 
-bool FSandboxLimbClaims::Write(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind, bool bRefuse)
+ESandboxLimbUser FSandboxLimbClaims::AgainstOf(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind) const
 {
 	if (Limb >= ESandboxLimb::Count || User >= ESandboxLimbUser::Count)
 	{
-		return true;
+		return ESandboxLimbUser::None;
 	}
 	const int32 Index = static_cast<int32>(Limb);
 	// Who holds the limb against the write: for a place or a move, the asker of the highest priority if it comes before the writer;
@@ -121,6 +121,17 @@ bool FSandboxLimbClaims::Write(ESandboxLimb Limb, ESandboxLimbUser User, EWrite 
 			Against = Holds;
 		}
 	}
+	return Against;
+}
+
+bool FSandboxLimbClaims::Write(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind, bool bRefuse)
+{
+	if (Limb >= ESandboxLimb::Count || User >= ESandboxLimbUser::Count)
+	{
+		return true;
+	}
+	const int32 Index = static_cast<int32>(Limb);
+	const ESandboxLimbUser Against = AgainstOf(Limb, User, Kind);
 	if (Against != ESandboxLimbUser::None)
 	{
 		++WritesAgainst[Index][static_cast<int32>(User)][static_cast<int32>(Against)];

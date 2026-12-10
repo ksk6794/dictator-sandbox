@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 573 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 574 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1025,7 +1025,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 574 rows (573 numbers; two rows carry the number 390): 350 in force, 161 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 575 rows (574 numbers; two rows carry the number 390): 351 in force, 161 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1603,6 +1603,7 @@ Of the register's 574 rows (573 numbers; two rows carry the number 390): 350 in 
 | 571 | 12-10 | tools, process | in force | AQ-12: the claims as the limbs' one writer behind behaviour.limbs_by_claims, at 0 until the owner's yes |
 | 572 | 12-10 | tools, process | in force | AQ-30's second step: the pool the one way headless jobs run, a call's or a set's own when none runs; the check set's queue gone |
 | 573 | 12-10 | balance, R4 | in force | R4's step bound at 80 N*s: two values at 0 (the allowance after a caught step, the regrouping share after one); the set of three waits for the owner's film |
+| 574 | 12-10 | limbs, AQ-12, review | in force | The night's review: every writer heeds the claims' refusal before it sets a limb up (`MayWriteLimb`); R4's caught step stays judged on the planned support |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

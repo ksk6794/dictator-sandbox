@@ -306,17 +306,22 @@ void FSandboxPerception::TickGuard()
 			const int32 Each = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Side]);
 			const FVector Point = PointOf(Side);
 			bool& bPlaced = Side == Body.GuardSide ? bGuardPlaced : Body.bGuardSecondPlaced;
+			// (AQ-12, the night's review: an arm the claims refuse is not counted as placed, and its hand is not aimed.)
+			bool bWrote = false;
 			if (!bPlaced)
 			{
-				Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Side], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
-				FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
-				bPlaced = true;
+				bWrote = Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Side], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
+				if (bWrote)
+				{
+					FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
+					bPlaced = true;
+				}
 			}
 			else if (Each != INDEX_NONE)
 			{
-				Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, Each, Point);
+				bWrote = Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, Each, Point);
 			}
-			if (Each != INDEX_NONE && !Body.PalmLocal[Side].IsNearlyZero())
+			if (bWrote && Each != INDEX_NONE && !Body.PalmLocal[Side].IsNearlyZero())
 			{
 				Animation->SetLimbEndAim(Each, FVector::UpVector, Toward, Body.HandAlongLocal[Side], Body.PalmLocal[Side], Body.PalmWristLimits[Side], Look.GuardPalmShare);
 			}
@@ -328,8 +333,8 @@ void FSandboxPerception::TickGuard()
 	const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSide]);
 	if (!bGuardPlaced)
 	{
-		Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Body.GuardSide], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
-		bGuardPlaced = true;
+		// (AQ-12, the night's review: placed only once the claims let it.)
+		bGuardPlaced = Body.PlaceArm(ESandboxLimbUser::Guard, Hands[Body.GuardSide], Point, 1.0, Look.GuardBlendS, /*bElbowDown*/ true);
 	}
 	else if (Animation && End != INDEX_NONE)
 	{
@@ -432,6 +437,11 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 		// out first, "reaching" again.
 		if (!Body.bGradedPlaced[Side] && Weight > Look.GuardGradedStart)
 		{
+			// (AQ-12, the night's review: an arm another user holds is not bent for the guard, nor counted as raised; asked again next tick.)
+			if (!Body.MayWriteLimb(ESandboxLimbUser::Guard, End, FSandboxLimbClaims::EWrite::Place))
+			{
+				continue;
+			}
 			const FSandboxSensedBody* HandBody = Body.SenseBody(Hands[Side]);
 			const FVector HandAt = HandBody && HandBody->IsValidBodyInstance() ? HandBody->GetUnrealWorldTransform().GetLocation() : ReadyPoint;
 			const FSandboxSensedBody* HipsAt = Body.SenseBody(Body.Tuning.Rig.Pelvis);
@@ -472,9 +482,9 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 			Body.GradedFace[Side] = 0.0;
 			continue;
 		}
-		Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
+		const bool bMoved = Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
 		// The palm toward the face's middle and the fingers up as the hand comes before the face (not toward the fist).
-		if (!Body.PalmLocal[Side].IsNearlyZero())
+		if (bMoved && !Body.PalmLocal[Side].IsNearlyZero())
 		{
 			const FVector PalmWay = (-Front * 0.5 - Left * (Out * 0.85)).GetSafeNormal();
 			Animation->SetLimbEndAim(End, FVector::UpVector, PalmWay, Body.HandAlongLocal[Side], Body.PalmLocal[Side], Body.PalmWristLimits[Side], Look.GuardGradedPalmShare * Body.GradedFace[Side],

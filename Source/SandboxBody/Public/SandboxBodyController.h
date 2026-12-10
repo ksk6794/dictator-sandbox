@@ -1769,6 +1769,12 @@ private:
 		const FQuat* EndFrame = nullptr, double EndLimitWeight = 0.0, double ReachShare = 0.0);
 	/** AQ-12: the claims' answer to a write of the limb whose end is the bone (true for a bone that is no hand or foot). */
 	bool ClaimLimbWrite(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind);
+	/**
+	 * AQ-12, the night's review: asked before a user sets a limb up for a write (its bend, its ranges, its aim), whether the write will go
+	 * ahead. True with behaviour.limbs_by_claims at 0 and for a write that is not against the claims (nothing counted: the write that follows
+	 * is); a write that would be refused is counted and refused here, as the write itself would be.
+	 */
+	bool MayWriteLimb(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind);
 	/** AQ-12: the write itself, once the claims have let it go ahead. */
 	void WriteLimbTargetClaimed(const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight, double BlendS);
 	/** The writer of each hand's and foot's target (left and right hand, left and right foot) and when; the pairs logged. */

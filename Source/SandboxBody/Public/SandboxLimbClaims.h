@@ -112,6 +112,8 @@ public:
 	 * the limb's placer; a let-go that goes ahead leaves the limb without one.
 	 */
 	bool Write(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind, bool bRefuse);
+	/** Whether such a write would be against the claims, Write's own test with nothing counted or changed (the night's review). */
+	bool IsAgainst(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind) const { return AgainstOf(Limb, User, Kind) != ESandboxLimbUser::None; }
 	/** Writes against the claims by the writer while the holder held the limb, and how many of them were refused. */
 	int32 GetWritesAgainst(ESandboxLimb Limb, ESandboxLimbUser Writer, ESandboxLimbUser Holder) const
 	{
@@ -137,6 +139,8 @@ public:
 	static const TCHAR* UserName(ESandboxLimbUser User);
 
 private:
+	/** The user that holds the limb against such a write, None if it is not against the claims. */
+	ESandboxLimbUser AgainstOf(ESandboxLimb Limb, ESandboxLimbUser User, EWrite Kind) const;
 	/** This tick's asks, a bit a user, by limb. */
 	uint16 Asked[NumLimbs] = {};
 	/** The holders at the end of the last tick (None for every limb to begin with: the constructor). */

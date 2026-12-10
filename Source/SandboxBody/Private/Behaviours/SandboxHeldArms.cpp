@@ -175,6 +175,11 @@ void FSandboxHeldArms::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		return;
 	}
+	// (AQ-12, the night's review: an arm the claims refuse is not bent or ranged either.)
+	if (!Body.MayWriteLimb(ESandboxLimbUser::HoldAnswer, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
+	{
+		return;
+	}
 	if (Pole[Side].IsNearlyZero())
 	{
 		Pole[Side] = Body.ArmPoleAcross(Side, Point);

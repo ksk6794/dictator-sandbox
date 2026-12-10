@@ -270,6 +270,11 @@ void FSandboxStruggle::PlaceLimb(int32 Limb, const FVector& Point, double Weight
 	{
 		return;
 	}
+	// (AQ-12, the night's review: a limb the claims refuse is not bent or ranged either, and keeps its target.)
+	if (!Body.MayWriteLimb(ESandboxLimbUser::HoldAnswer, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
+	{
+		return;
+	}
 	if (bNewPole || LimbPole[Limb].IsNearlyZero())
 	{
 		if (Limb < 2)

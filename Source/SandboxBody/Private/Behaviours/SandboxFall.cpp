@@ -487,6 +487,11 @@ void FSandboxFall::Tick(double DeltaTime)
 			Run.CatchPoint[Side] = Point;
 			if (!Run.bCatching[Side])
 			{
+				// (AQ-12, the night's review: an arm a scenario's own target holds is not bent, ranged or framed for the catch.)
+				if (!Body.MayWriteLimb(ESandboxLimbUser::Fall, End, FSandboxLimbClaims::EWrite::Place))
+				{
+					continue;
+				}
 				// Where the elbow goes (the mesh's space): back and out, as a reach's (for a hand reaching forward, its part across the arm is
 				// out and down), unless that lies nearly along the line from the shoulder to the target; then out and down, or out and up,
 				// whichever lies more across it; only the part across the line. (Back and out for a hand reaching back and out lay along the
@@ -523,8 +528,7 @@ void FSandboxFall::Tick(double DeltaTime)
 			}
 			else
 			{
-				Body.MoveLimb(ESandboxLimbUser::Fall, *Animation, End, Point);
-				if (Run.bCatchInChest[Side])
+				if (Body.MoveLimb(ESandboxLimbUser::Fall, *Animation, End, Point) && Run.bCatchInChest[Side])
 				{
 					Animation->SetLimbBoneFrame(End, Body.Mesh->GetBoneIndex(Body.Tuning.Rig.Chest), Run.CatchLocal[Side]);
 				}

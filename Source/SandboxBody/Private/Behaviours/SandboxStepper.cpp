@@ -544,7 +544,10 @@ void FSandboxStepper::Update(double DeltaTime)
 			if (!Record.bChosen)
 			{
 				// R4 (balance.recoverable_after_step_cm): only a step that caught the capture point as it touched (led off by a hand that
-				// let go, a body whose steps came down 20 to 50 cm from their targets stood on its allowance and went over).
+				// let go, a body whose steps came down 20 to 50 cm from their targets stood on its allowance and went over). Caught as the
+				// decisions judge it while the foot swings: against the support the step was aimed to give, not the landed sole (judged
+				// against the landed sole and the stance foot's, the night's review's reading, 3 cells of the push matrix's 48 over the
+				// bound for 1 and life_regroup_soon without its regrouping step: docs/testing.md, "The night's review").
 				Body.StaggerNeededLandS = Body.LastDecisionMarginCm >= 0.0 ? Body.ElapsedS : -1.0;
 				Body.LastNeededLandS = Body.ElapsedS;
 			}
