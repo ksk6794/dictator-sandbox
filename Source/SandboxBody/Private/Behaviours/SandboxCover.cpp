@@ -18,10 +18,14 @@ using SandboxBodyShared::IsTrunkBone;
 void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitNs, FName Bone, double UnjudgedNs)
 {
 	static const TCHAR* const PlaceNames[] = { TEXT("head"), TEXT("trunk"), TEXT("groin"), TEXT("leg") };
+	const TCHAR* const PlaceName = PlaceNames[static_cast<int32>(Place)];
 	FSandboxBehaviourView::FCover& Cover = Body.BehaviourView.Covers.AddDefaulted_GetRef();
-	Cover.Place = PlaceNames[static_cast<int32>(Place)];
+	Cover.Place = PlaceName;
 	Cover.HitS = Body.ElapsedS;
 	Cover.HitNs = HitNs;
+	bCovered = true;
+	CoverHitS = Body.ElapsedS;
+	bLetGoForHold = false;
 	StruckPlace = Place;
 	StruckBone = Bone;
 	UntilS = Body.ElapsedS + Body.Tuning.Behaviour.ProtectHoldS;
@@ -32,7 +36,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 		LegHoldsAtCover = LegHoldsNow();
 	}
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on the %s (%s) at %.2f s while %s: it covers it until %.2f s"),
-		HitNs, *Cover.Place, *Bone.ToString(), Body.ElapsedS, FSandboxBodyTuning::StateName(Body.States.Now), UntilS);
+		HitNs, PlaceName, *Bone.ToString(), Body.ElapsedS, FSandboxBodyTuning::StateName(Body.States.Now), UntilS);
 	// L3, C43 (behaviour.cover_palms): the struck place, for the palms to be laid on over the cover's pose: where the blow met the
 	// struck body if it was this frame's (an impulse given at the body's middle has none: then the trunk's front, or a leg's), kept on
 	// that body. Nothing with the switch at 0.
@@ -105,7 +109,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 		{
 			Body.CarryAim->TakeByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"), Bone);
 		}
-		Body.GiveUpGetUp(ESandboxGiveUp::Protect, FString::Printf(TEXT("hit on the %s with %.1f N*s"), *Cover.Place, HitNs));
+		Body.GiveUpGetUp(ESandboxGiveUp::Protect, FString::Printf(TEXT("hit on the %s with %.1f N*s"), PlaceName, HitNs));
 		Body.bProtectGivenUp = true;
 	}
 }
@@ -251,20 +255,22 @@ void FSandboxCover::UpdateHeldLeg()
 			// A cover begun since the leg was struck (the same blow on another place, or another blow) keeps the arms (the second reading:
 			// a head covered meanwhile lost its arms to the leg, and one blow interrupted a command twice). Down or rising was judged at the
 			// hit (FeelFrame); now only an upright body is not covered (a get-up given up meanwhile for another reason still is).
-			const bool bCoveredSince = Body.BehaviourView.Covers.Num() > 0 && Body.BehaviourView.Covers.Last().HitS > LegHitS;
+			const bool bCoveredSince = bCovered && CoverHitS > LegHitS;
 			if (!bCoveredSince && !Body.IsUpright())
 			{
 				Start(USandboxBodyController::ECoverPlace::Leg, LegHitNs, LegBone);
 				// Its times are measured from the hit, the wait included (C34).
 				Body.BehaviourView.Covers.Last().HitS = LegHitS;
+				CoverHitS = LegHitS;
 			}
 		}
 	}
-	if (bOn && StruckPlace == USandboxBodyController::ECoverPlace::Leg && Body.ElapsedS < UntilS && Body.BehaviourView.Covers.Num() > 0 &&
-		Body.BehaviourView.Covers.Last().LetGoForHoldS < 0.0 && HasNewLegHold(LegHoldsAtCover))
+	if (bOn && StruckPlace == USandboxBodyController::ECoverPlace::Leg && Body.ElapsedS < UntilS && bCovered &&
+		!bLetGoForHold && HasNewLegHold(LegHoldsAtCover))
 	{
 		UntilS = Body.ElapsedS;
 		Body.BehaviourView.Covers.Last().LetGoForHoldS = Body.ElapsedS;
+		bLetGoForHold = true;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: a hand takes hold of a covered leg at %.2f s: the cover is let go"), Body.ElapsedS);
 	}
 }

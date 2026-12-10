@@ -5,7 +5,8 @@
 
 /**
  * R10, step 4 (behaviour.fear): fear, raised by hits where the controller feels them and by threats it sees, and falling to 0 over
- * fear_fade_s. Made always: its clock runs whenever there is fear left, as before, and IsAfraid reads it through BehaviourView.Fear.
+ * fear_fade_s. Made always: its clock runs whenever there is fear left, as before, and IsAfraid reads it through Level (AQ-13; BehaviourView.Fear
+ * is its copy for whoever measures).
  */
 class FSandboxFear final : public FSandboxBodyBehaviour
 {
@@ -22,6 +23,8 @@ public:
 	void Add(double Amount, bool bHit);
 	/** Read only of its own clock: the fear at its last rise, gone in a straight line over fear_fade_s from then. */
 	void Update();
+	/** The fear now, 0 to 1, as Add or Update last worked it out. */
+	double Level() const { return Now; }
 
 	/** AQ-14, the decision as arithmetic: a rise of fear, from what is left of it now by Amount, to at most 1. */
 	static double Raised(double Now, double Amount) { return FMath::Min(Now + Amount, 1.0); }
@@ -38,6 +41,8 @@ private:
 	 */
 	double AtLast = 0.0;
 	double LastS = -1.0;
+	/** The fear now (Level). */
+	double Now = 0.0;
 	double ContactNs = 0.0;
 	double SeriesNextS = 0.0;
 };

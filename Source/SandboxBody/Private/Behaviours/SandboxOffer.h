@@ -21,6 +21,8 @@ struct FSandboxOfferRun
 	FName Hand;
 	double UntilS = -1.0;
 	double TakenS = -1.0;
+	/** When it was told (AQ-13: its record in BehaviourView.Offers is for whoever measures). */
+	double TellS = -1.0;
 	int32 Record = INDEX_NONE;
 	int32 CommandIndex = INDEX_NONE;
 	/**

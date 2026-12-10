@@ -30,7 +30,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 				{
 					Body.BehaviourView.Commands[Run.CommandIndex].FirstMotionS = Body.ElapsedS;
 				}
-				Body.GetUpRunner->TurnBack(ESandboxGiveUp::Offered, Body.BehaviourView.Offers.IsValidIndex(Run.Record) ? Body.BehaviourView.Offers[Run.Record].TellS : Body.ElapsedS,
+				Body.GetUpRunner->TurnBack(ESandboxGiveUp::Offered, Run.TellS,
 					Body.GetUpRunner->State().bRolling ? TEXT("a hand is offered as it rolls") : TEXT("a hand is offered, and the get-up has no way down but at once"));
 			}
 		}

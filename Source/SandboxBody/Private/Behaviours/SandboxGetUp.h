@@ -71,6 +71,8 @@ struct FSandboxGetUpRun
 	/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */
 	bool bLowering = false;
 	double LowerToS = 0.0;
+	/** When it was turned back (AQ-13: its record in BehaviourView.Lowerings is for whoever measures). */
+	double LowerDecidedS = -1.0;
 	/** What turned it back, the kind its attempt is given up with: Afraid, or Offered (give_hand told while it rose). */
 	ESandboxGiveUp LowerKind = ESandboxGiveUp::Afraid;
 	/** The clip's pace as it was turned back, which goes over to the pace back over behaviour.lower_turn_s. */

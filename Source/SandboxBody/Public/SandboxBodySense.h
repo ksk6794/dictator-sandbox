@@ -63,6 +63,11 @@ struct SANDBOXBODY_API FSandboxBodySenseFrame
 	TArray<FSandboxSeen> Seen;
 	/** The fall's sense, worked out in the tick (SenseFall): read only. */
 	FSandboxFallSense FallSense;
+	/**
+	 * AQ-13: the nearest viewer's distance over the floor to the nearest body of the character, cm, worked out in the tick where the
+	 * viewer is measured (-1: no viewer told); what staying down and the get-up's gate decide on.
+	 */
+	double ViewerCm = -1.0;
 
 	/** Every body of the mesh, read now. */
 	void Sample(const USkeletalMeshComponent& Mesh);

@@ -66,6 +66,13 @@ private:
 	USandboxBodyController::ECoverPlace StruckPlace = USandboxBodyController::ECoverPlace::Head;
 	FName StruckBone;
 	double UntilS = -1.0;
+	/**
+	 * AQ-13: whether any cover has begun, when the last one's hit was (a leg's: when the leg was struck, its wait included), and
+	 * whether it was let go for a hand that took hold of the leg; its record in BehaviourView.Covers is for whoever measures.
+	 */
+	bool bCovered = false;
+	double CoverHitS = -1.0;
+	bool bLetGoForHold = false;
 	/** The head's contact counted; the trunk's, the groin's and the legs' sums of one contact, when each was last felt, and whether each contact has been counted. */
 	bool bHeadCounted = false;
 	double PlaceHitNs[3] = { 0.0, 0.0, 0.0 };

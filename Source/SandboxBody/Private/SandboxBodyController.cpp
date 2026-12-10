@@ -3311,8 +3311,8 @@ bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 	Gate.SinceStayDownS = StayDown->ReleasedS >= 0.0 ? ElapsedS - StayDown->ReleasedS : -1.0;
 	Gate.RestS = Tuning.GetUp.RestS;
 	Gate.bCommanded = bGetUpCommanded;
-	Gate.Fear = BehaviourView.Fear;
-	Gate.ViewerCm = BehaviourView.ViewerLastCm;
+	Gate.Fear = Fear->Level();
+	Gate.ViewerCm = Sense.ViewerCm;
 	return FSandboxGetUp::CanBegin(Gate, OutWhy);
 }
 
@@ -3424,6 +3424,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		Offer->Run = FSandboxOfferRun();
 		Offer->Run.bActive = true;
 		Offer->Run.CommandIndex = Index;
+		Offer->Run.TellS = ElapsedS;
 		Offer->Run.bWaitLying = States.Now != ESandboxBodyState::Lying;
 		// A cover running as it is told is waited out (a hit after it, which covers anew until later, ends the offer: UpdateOffer); a leg's
 		// cover still to begin runs at most protect_leg_wait_s and protect_hold_s from now.
@@ -3513,7 +3514,8 @@ void USandboxBodyController::EndCommand(const FString& Answer)
 
 bool USandboxBodyController::IsAfraid() const
 {
-	return Tuning.Behaviour.Fear > 0.5 && BehaviourView.Fear > 0.0 && BehaviourView.Fear >= Tuning.Behaviour.FearStayDown;
+	const double FearNow = Fear ? Fear->Level() : 0.0;
+	return Tuning.Behaviour.Fear > 0.5 && FearNow > 0.0 && FearNow >= Tuning.Behaviour.FearStayDown;
 }
 
 void USandboxBodyController::ScaleSideTurns(TArray<FSandboxPoseTurn>& Turns, bool bWithSwing) const
@@ -7638,6 +7640,7 @@ void USandboxBodyController::MeasureViewer()
 	SANDBOX_SCOPE(MeasureViewer);
 	// Read only: what it was told and where its bodies are.
 	const double ViewerCm = NearestViewerCm();
+	Sense.ViewerCm = ViewerCm;
 	BehaviourView.ViewerLastCm = ViewerCm;
 	if (ViewerCm < 0.0)
 	{

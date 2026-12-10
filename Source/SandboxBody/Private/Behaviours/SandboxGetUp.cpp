@@ -841,14 +841,14 @@ void FSandboxGetUp::Update(double DeltaTime)
 	// and a hold that drags gives it up (UpdateDrag). Bounded by getup.wait_s as a waiting clip is.
 	if (Run.bLowering)
 	{
-		if (Body.BehaviourView.Lowerings.Num() > 0 && Limits.WaitS > 0.0 && Body.ElapsedS - Body.BehaviourView.Lowerings.Last().DecidedS > Limits.WaitS)
+		if (Limits.WaitS > 0.0 && Body.ElapsedS - Run.LowerDecidedS > Limits.WaitS)
 		{
-			Body.GiveUpGetUp(Run.LowerKind, FString::Printf(TEXT("lowered for %.1f s without reaching where it began"), Body.ElapsedS - Body.BehaviourView.Lowerings.Last().DecidedS));
+			Body.GiveUpGetUp(Run.LowerKind, FString::Printf(TEXT("lowered for %.1f s without reaching where it began"), Body.ElapsedS - Run.LowerDecidedS));
 			return;
 		}
 		// From the pace it had to its pace back, over lower_turn_s (the reference slows, stops and turns, never reversed in one frame).
-		const double TurnShare = Body.Tuning.Behaviour.LowerTurnS > 0.0 && Body.BehaviourView.Lowerings.Num() > 0 ?
-			FMath::SmoothStep(0.0, 1.0, FMath::Clamp((Body.ElapsedS - Body.BehaviourView.Lowerings.Last().DecidedS) / Body.Tuning.Behaviour.LowerTurnS, 0.0, 1.0)) : 1.0;
+		const double TurnShare = Body.Tuning.Behaviour.LowerTurnS > 0.0 ?
+			FMath::SmoothStep(0.0, 1.0, FMath::Clamp((Body.ElapsedS - Run.LowerDecidedS) / Body.Tuning.Behaviour.LowerTurnS, 0.0, 1.0)) : 1.0;
 		// The pace back is bounded so that the clip's pelvis comes down no faster than lower_max_mps (where the recording rose fast).
 		double BackRate = Limits.Rate * Body.Tuning.Behaviour.LowerRate;
 		if (Body.Tuning.Behaviour.LowerMaxMps > 0.0 && Body.ClipHold.TimeS > 0.05)
@@ -870,7 +870,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 			Body.GiveUpGetUp(Run.LowerKind, Run.LowerKind == ESandboxGiveUp::Offered ?
 				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, for the hand offered"), Body.ClipHold.TimeS, ChestUpCm) :
 				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, afraid (%.2f) with the player %.0f cm away"),
-					Body.ClipHold.TimeS, ChestUpCm, Body.BehaviourView.Fear, Body.BehaviourView.ViewerLastCm));
+					Body.ClipHold.TimeS, ChestUpCm, Body.Fear->Level(), Body.Sense.ViewerCm));
 		}
 		return;
 	}
@@ -1127,35 +1127,38 @@ void FSandboxGetUp::Update(double DeltaTime)
 
 void FSandboxGetUp::TurnBack(ESandboxGiveUp Kind, double NearS, const FString& AtOnceWhy)
 {
+	// Back to where the attempt began, the pose it lay in. (Back to the clip's own start instead, a body that began sitting against
+	// a chair, 0.97 s into its clip, was pulled toward where the clip lies, 40 cm off, lost and dropped: its head met the floor at
+	// 3.1 m/s. Where it began sitting, the world's pull is let go slowly after it, behaviour.lower_release_s.)
+	const double ToClipS = Body.GetUpView.Starts.IsValidIndex(Run.StartIndex) ? Body.GetUpView.Starts[Run.StartIndex].TimeS : 0.0;
+	const double FromPelvisCm = Body.PelvisOverFloorCm();
 	FSandboxBehaviourView::FLowering& Lowering = Body.BehaviourView.Lowerings.AddDefaulted_GetRef();
 	Lowering.NearS = NearS;
 	Lowering.DecidedS = Body.ElapsedS;
 	Lowering.FromClipS = Body.ClipHold.TimeS;
 	Lowering.For = Kind == ESandboxGiveUp::Offered ? TEXT("offer") : TEXT("afraid");
-	// Back to where the attempt began, the pose it lay in. (Back to the clip's own start instead, a body that began sitting against
-	// a chair, 0.97 s into its clip, was pulled toward where the clip lies, 40 cm off, lost and dropped: its head met the floor at
-	// 3.1 m/s. Where it began sitting, the world's pull is let go slowly after it, behaviour.lower_release_s.)
-	Lowering.ToClipS = Body.GetUpView.Starts.IsValidIndex(Run.StartIndex) ? Body.GetUpView.Starts[Run.StartIndex].TimeS : 0.0;
-	Lowering.FromPelvisCm = Body.PelvisOverFloorCm();
+	Lowering.ToClipS = ToClipS;
+	Lowering.FromPelvisCm = FromPelvisCm;
 	Run.LowerKind = Kind;
-	if (Body.Tuning.Behaviour.LowerRate <= 0.0 || Run.bRolling || Run.Path.IsEmpty() || Body.ClipHold.Path != Run.Path || Body.ClipHold.TimeS <= Lowering.ToClipS + KINDA_SMALL_NUMBER)
+	Run.LowerDecidedS = Body.ElapsedS;
+	if (Body.Tuning.Behaviour.LowerRate <= 0.0 || Run.bRolling || Run.Path.IsEmpty() || Body.ClipHold.Path != Run.Path || Body.ClipHold.TimeS <= ToClipS + KINDA_SMALL_NUMBER)
 	{
 		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over behaviour.lower_release_s, as after any attempt turned back (UpdateCarry; getup.carry_release_s for a body that lies with getup.strict_release 2).
 		Body.GiveUpGetUp(Kind, AtOnceWhy);
 		return;
 	}
 	Run.bLowering = true;
-	Run.LowerToS = Lowering.ToClipS;
+	Run.LowerToS = ToClipS;
 	Run.LowerFromRate = Body.ClipHold.Rate;
 	if (Kind == ESandboxGiveUp::Offered)
 	{
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up is turned back for the hand offered (the pelvis %.0f cm up): the clip runs back from %.2f s to %.2f s"),
-			Body.ElapsedS, Lowering.FromPelvisCm, Body.ClipHold.TimeS, Run.LowerToS);
+			Body.ElapsedS, FromPelvisCm, Body.ClipHold.TimeS, Run.LowerToS);
 	}
 	else
 	{
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up is turned back (afraid %.2f, the player %.0f cm away): the clip runs back from %.2f s to %.2f s"),
-			Body.ElapsedS, Body.BehaviourView.Fear, Body.BehaviourView.ViewerLastCm, Body.ClipHold.TimeS, Run.LowerToS);
+			Body.ElapsedS, Body.Fear->Level(), Body.Sense.ViewerCm, Body.ClipHold.TimeS, Run.LowerToS);
 	}
 }
 

@@ -6,13 +6,14 @@
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxOffer.h"
+#include "SandboxFear.h"
 
 void FSandboxStayDown::Tick(double DeltaTime)
 {
 	SANDBOX_SCOPE(UpdateStayDown);
 	const FSandboxBehaviourTuning& Limits = Body.Tuning.Behaviour;
 	// Near, and with the margin once near (so that the line is not crossed back and forth); measured by MeasureViewer this tick.
-	const double ViewerCm = Body.BehaviourView.ViewerLastCm;
+	const double ViewerCm = Body.Sense.ViewerCm;
 	bNear = IsNear(ViewerCm, Limits.NearCm, Limits.NearMarginCm, bNear);
 	// get_up (step 8 in part) and give_hand (its rest) set the disposition aside: in the tick they are told, or with
 	// behaviour.command_cover_react command_react_s after (a person answers a spoken word in 0.2 to 1.0 s, C39; the cover was let go in the
@@ -22,7 +23,7 @@ void FSandboxStayDown::Tick(double DeltaTime)
 	const bool bHeardLater = Limits.CommandCoverReact > 0.5;
 	const auto Heard = [this, &Limits, bHeardLater](double TellS) { return !bHeardLater || Body.ElapsedS - TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER; };
 	const bool bCommandAside = Body.bGetUpCommanded && (!Body.BehaviourView.Commands.IsValidIndex(Body.CommandRecord) || Heard(Body.BehaviourView.Commands[Body.CommandRecord].TellS));
-	const bool bOfferAside = Body.Offer->State().bActive && (!Body.BehaviourView.Offers.IsValidIndex(Body.Offer->State().Record) || Heard(Body.BehaviourView.Offers[Body.Offer->State().Record].TellS));
+	const bool bOfferAside = Body.Offer->State().bActive && Heard(Body.Offer->State().TellS);
 	// The pose's own wish: the same, but a command set aside only once heard (with the switch at 0, exactly bWanted).
 	const FWishes Wish = Wishes(Limits.StayDown > 0.5, Body.IsAfraid(), bNear, Body.bGetUpCommanded, Body.Offer->State().bActive, bCommandAside, bOfferAside);
 	const bool bAfraidNear = Wish.bAfraidNear;
@@ -57,7 +58,7 @@ void FSandboxStayDown::Tick(double DeltaTime)
 		{
 			const double NearS = NearSinceS;
 			NearSinceS = -1.0;
-			Body.GetUpRunner->TurnBack(ESandboxGiveUp::Afraid, NearS, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), Body.BehaviourView.Fear, ViewerCm));
+			Body.GetUpRunner->TurnBack(ESandboxGiveUp::Afraid, NearS, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), Body.Fear->Level(), ViewerCm));
 		}
 	}
 	else if (Body.States.Now != ESandboxBodyState::GetUp || !bWanted)

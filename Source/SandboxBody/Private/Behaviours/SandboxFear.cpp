@@ -11,9 +11,10 @@ void FSandboxFear::Add(double Amount, bool bHit)
 {
 	// From what is left of it now, to at most 1; it falls from here over fear_fade_s (UpdateFear).
 	Update();
-	AtLast = Raised(Body.BehaviourView.Fear, Amount);
+	AtLast = Raised(Now, Amount);
 	LastS = Body.ElapsedS;
-	Body.BehaviourView.Fear = AtLast;
+	Now = AtLast;
+	Body.BehaviourView.Fear = Now;
 	Body.BehaviourView.FearMax = FMath::Max(Body.BehaviourView.FearMax, AtLast);
 	// Hits are counted by contact where they are felt (FeelFrame); a threat here.
 	if (!bHit)
@@ -29,10 +30,12 @@ void FSandboxFear::Update()
 	const FSandboxBehaviourTuning& Limits = Body.Tuning.Behaviour;
 	if (LastS < 0.0)
 	{
-		Body.BehaviourView.Fear = 0.0;
+		Now = 0.0;
+		Body.BehaviourView.Fear = Now;
 		return;
 	}
-	Body.BehaviourView.Fear = Left(AtLast, Body.ElapsedS - LastS, Limits.FearFadeS, Limits.Fear > 0.5);
+	Now = Left(AtLast, Body.ElapsedS - LastS, Limits.FearFadeS, Limits.Fear > 0.5);
+	Body.BehaviourView.Fear = Now;
 	if (Body.BehaviourView.Fear > 0.0 && Body.ElapsedS >= SeriesNextS - KINDA_SMALL_NUMBER)
 	{
 		KeepLatest(Body.BehaviourView.FearSeries, Body.Telemetry.LogLimit);
