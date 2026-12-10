@@ -1612,3 +1612,6 @@ and cannot be touched is not done, and neither is one that answers every touch a
 <!-- removed: getup.hold_by_body getup.hit_by_impulse behaviour.lower_end_cm balance.ankle_side_gain -->
 <!-- planned: drag_rising_wrists_falls -->
 <!-- not-names: stand_up vr_check3 -->
+
+<!-- AQ-27 (10 December 2026): the switches the owner turned back went with their code; their names stay in the record. -->
+<!-- removed: fall.aim fall.reach_* fall.arm_reach_* fall.arm_yield_* fall.hand_height_cm fall.way_follow_s fall.catch_back balance.clip_stumble* run_push_back_stumbles run_stumble_* -->

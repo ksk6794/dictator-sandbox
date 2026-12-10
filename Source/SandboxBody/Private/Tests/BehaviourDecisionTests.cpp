@@ -11,7 +11,6 @@
 #include "Behaviours/SandboxDownLimbs.h"
 #include "Behaviours/SandboxFaceHold.h"
 #include "Behaviours/SandboxFall.h"
-#include "Behaviours/SandboxFallAim.h"
 #include "Behaviours/SandboxFallBlend.h"
 #include "Behaviours/SandboxFear.h"
 #include "Behaviours/SandboxGetUp.h"
@@ -619,17 +618,6 @@ bool FSandboxFallStepAimTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("covered"), FSandboxFall::FallStepEnds(true, true, false, false));
 	TestEqual(TEXT("in"), SandboxBodyShared::EaseShareInOut(0.5, true, 0.5, 0.25, 0.05), 0.6, 1e-12);
 	TestEqual(TEXT("out at its own pace"), SandboxBodyShared::EaseShareInOut(0.5, false, 0.5, 0.25, 0.05), 0.3, 1e-12);
-	// fall.aim: the reach for the floor, the way the body goes down.
-	TestTrue(TEXT("falling forward"), FSandboxFallAim::Wants(true, true, false, -1.0, true, false, false));
-	TestFalse(TEXT("falling back, no reach back"), FSandboxFallAim::Wants(true, true, false, -1.0, true, false, true));
-	TestTrue(TEXT("falling back with it"), FSandboxFallAim::Wants(true, true, false, -1.0, true, true, true));
-	TestFalse(TEXT("the trunk down"), FSandboxFallAim::Wants(true, true, false, 3.0, true, false, false));
-	FVector2D Way;
-	TestTrue(TEXT("tilted forward"), FSandboxFallAim::WayOf(FVector(0.0, 0.2, 0.98), FVector::ZeroVector, Way));
-	TestEqual(TEXT("its way: forward"), Way.Y, 1.0, 1e-12);
-	FSandboxFallAim::WayOf(FVector(0.0, 0.0, 1.0), FVector(100.0, 0.0, -50.0), Way);
-	TestEqual(TEXT("upright and moving: the way it moves"), Way.X, 1.0, 1e-12);
-	TestFalse(TEXT("upright and still: no way"), FSandboxFallAim::WayOf(FVector(0.0, 0.0, 1.0), FVector::ZeroVector, Way));
 	return true;
 }
 

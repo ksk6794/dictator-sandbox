@@ -135,10 +135,6 @@ namespace
 		Visitor(TEXT("fall.clip_reach_back"), Tuning.FallAim.ClipReachBack);
 		Visitor(TEXT("fall.clip_reach_left"), Tuning.FallAim.ClipReachLeft);
 		Visitor(TEXT("fall.clip_reach_right"), Tuning.FallAim.ClipReachRight);
-		Visitor(TEXT("balance.clip_stumble_left"), Tuning.Balance.ClipStumbleLeft);
-		Visitor(TEXT("balance.clip_stumble_left_stop"), Tuning.Balance.ClipStumbleLeftStop);
-		Visitor(TEXT("balance.clip_stumble_right"), Tuning.Balance.ClipStumbleRight);
-		Visitor(TEXT("balance.clip_stumble_right_stop"), Tuning.Balance.ClipStumbleRightStop);
 		Visitor(TEXT("balance.pull_walk_ways"), Tuning.Balance.PullWalkWays);
 	}
 }

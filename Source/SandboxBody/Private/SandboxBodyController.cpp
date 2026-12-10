@@ -7,7 +7,6 @@
 #include "Behaviours/SandboxStrategies.h"
 #include "Behaviours/SandboxRegroup.h"
 #include "Behaviours/SandboxStepper.h"
-#include "Behaviours/SandboxFallAim.h"
 #include "Behaviours/SandboxFallBlend.h"
 #include "Behaviours/SandboxPullWalk.h"
 #include "Behaviours/SandboxCarryAim.h"
@@ -397,7 +396,6 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	CarryAim = nullptr;
 	PullWalker = nullptr;
 	FallBlend = nullptr;
-	FallAimer = nullptr;
 	Stepper = nullptr;
 	Regroup = nullptr;
 	Strategies = nullptr;
@@ -805,10 +803,6 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!FallBlend)
 	{
 		FallBlend = static_cast<FSandboxFallBlend*>(Behaviours.Add_GetRef(MakeUnique<FSandboxFallBlend>(*this)).Get());
-	}
-	if (!FallAimer)
-	{
-		FallAimer = static_cast<FSandboxFallAim*>(Behaviours.Add_GetRef(MakeUnique<FSandboxFallAim>(*this)).Get());
 	}
 	if (!Stepper)
 	{
@@ -1909,12 +1903,11 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 			// R4's steps every way (balance.clip_lead_lay_facing): turned so that the clip's own facing, +y of the sample's root, is the body's,
 			// not its pelvis onto the body's (the sample's stances turn the pelvis from the facing: the neutral set's by 15.6 degrees, which sent
 			// a step to the left 15.6 degrees off its way).
-			// (R4's stumbles: along the led way the hit dropped, StumbleLayWay, whatever clip_lead_lay_facing says.)
 			// (A pull's walk: by the facing that lays the clip's way along the pull, OwnLayFacing.)
-			if (Tuning.Balance.ClipLeadLayFacing > 0.5 || !StumbleLayWay.IsZero() || !OwnLayFacing.IsZero())
+			if (Tuning.Balance.ClipLeadLayFacing > 0.5 || !OwnLayFacing.IsZero())
 			{
 				const double ByPelvisDeg = FMath::RadiansToDegrees(Yaw);
-				const FVector Facing = !StumbleLayWay.IsZero() ? StumbleLayWay : !OwnLayFacing.IsZero() ? OwnLayFacing : BodyFacing();
+				const FVector Facing = !OwnLayFacing.IsZero() ? OwnLayFacing : BodyFacing();
 				Yaw = FMath::Atan2(Facing.Y, Facing.X) - FMath::Atan2(1.0, 0.0);
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: the clip is turned by the body's facing, %.1f degrees (by the pelvis it would be %.1f)"),
 					FMath::RadiansToDegrees(Yaw), ByPelvisDeg);
@@ -1943,7 +1936,7 @@ bool USandboxBodyController::SetClipPose(const FString& ClipPath, double TimeS, 
 			}
 			// R4's steps every way (balance.clip_lead_lay_pelvis): along the floor by the pelvis, the clip's over the body's; the height as before.
 			// (The feet the clip has down stay where the body's stand, clip_lead_feet_own.)
-			if ((LeadValues().LayPelvis > 0.5 || !StumbleLayWay.IsZero()) && bPelvisReached)
+			if (LeadValues().LayPelvis > 0.5 && bPelvisReached)
 			{
 				const FVector BodyPelvisAt = BodyPelvis->GetUnrealWorldTransform().GetLocation();
 				const FVector ClipPelvisAt = Turn.RotateVector(ClipPelvis.GetLocation() * Scale);
@@ -2308,92 +2301,6 @@ int32 USandboxBodyController::ClipSwingingFoot() const
 		}
 	}
 	return Fastest;
-}
-
-bool USandboxBodyController::IsStumbleHit(const FVector& HitNs, double& OutFromWayDeg, double& OutAlongMps) const
-{
-	OutFromWayDeg = 180.0;
-	OutAlongMps = 0.0;
-	// The led clip's way: its own facing, +y of the sample's root, as its frame lays it in the world.
-	FVector Way = ClipLead.Frame.GetRotation().RotateVector(FVector::YAxisVector);
-	Way.Z = 0.0;
-	const FVector Push(HitNs.X, HitNs.Y, 0.0);
-	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
-	if (!IsClipLed() || !Way.Normalize() || Push.IsNearlyZero() || !Pelvis)
-	{
-		return false;
-	}
-	OutFromWayDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Push.GetSafeNormal() | Way, -1.0, 1.0)));
-	OutAlongMps = (Pelvis->GetUnrealWorldVelocity() | Way) * 0.01;
-	return OutFromWayDeg <= Tuning.Balance.ClipStumbleConeDeg && OutAlongMps >= Tuning.Balance.ClipStumbleMinMps;
-}
-
-void USandboxBodyController::ArmStumble(const FVector& HitNs)
-{
-	PendingStumble = FPendingStumble();
-	if (Tuning.Balance.ClipStumble <= 0.5 || !IsClipLed())
-	{
-		return;
-	}
-	// The led clip's way: its own facing, +y of the sample's root, as its frame lays it in the world.
-	FVector Way = ClipLead.Frame.GetRotation().RotateVector(FVector::YAxisVector);
-	Way.Z = 0.0;
-	const FVector Push(HitNs.X, HitNs.Y, 0.0);
-	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
-	if (!Way.Normalize() || Push.IsNearlyZero() || !Pelvis)
-	{
-		return;
-	}
-	const double FromWayDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Push.GetSafeNormal() | Way, -1.0, 1.0)));
-	const double AlongMps = (Pelvis->GetUnrealWorldVelocity() | Way) * 0.01;
-	if (FromWayDeg > Tuning.Balance.ClipStumbleConeDeg || AlongMps < Tuning.Balance.ClipStumbleMinMps)
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: no stumble: the hit is %.0f degrees from the led way, the pelvis goes %.2f m/s along it"), FromWayDeg, AlongMps);
-		return;
-	}
-	PendingStumble.AtS = ElapsedS + Tuning.Balance.ClipStumbleAfterS;
-	PendingStumble.Way = Way;
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: a stumble is armed for %.3f s: the hit is %.0f degrees from the led way, the pelvis goes %.2f m/s along it"),
-		PendingStumble.AtS, FromWayDeg, AlongMps);
-}
-
-void USandboxBodyController::UpdateStumble()
-{
-	SANDBOX_SCOPE(UpdateStumble);
-	if (PendingStumble.AtS < 0.0 || ElapsedS < PendingStumble.AtS - 1.0e-6)
-	{
-		return;
-	}
-	const FVector Way = PendingStumble.Way;
-	PendingStumble = FPendingStumble();
-	if (Tuning.Balance.ClipStumble <= 0.5 || IsClipLed() || States.Now == ESandboxBodyState::Lying || States.Now == ESandboxBodyState::GetUp)
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the stumble is not led: the body is %s"), FSandboxBodyTuning::StateName(States.Now));
-		return;
-	}
-	// The body's lower foot is the one the stumble has down as its lead begins.
-	const FSandboxSensedBody* Feet[2] = { SenseBody(Tuning.Rig.FootLeft), SenseBody(Tuning.Rig.FootRight) };
-	if (!Feet[0] || !Feet[1])
-	{
-		return;
-	}
-	const bool bLeft = Feet[0]->GetUnrealWorldTransform().GetLocation().Z <= Feet[1]->GetUnrealWorldTransform().GetLocation().Z;
-	const FSandboxBalanceTuning& B = Tuning.Balance;
-	const FString& Clip = bLeft ? B.ClipStumbleLeft : B.ClipStumbleRight;
-	FString Error;
-	StumbleLayWay = Way;
-	const bool bLed = SetClipPose(Clip, bLeft ? B.ClipStumbleLeftFromS : B.ClipStumbleRightFromS, 1.0, Error, 1.0);
-	StumbleLayWay = FVector::ZeroVector;
-	ClipLead.bStumble = bLed;
-	if (!bLed)
-	{
-		UE_LOG(LogSandbox, Warning, TEXT("Body controller: the stumble cannot be led: %s"), *Error);
-		return;
-	}
-	ChainClipPose(bLeft ? B.ClipStumbleLeftStop : B.ClipStumbleRightStop, bLeft ? B.ClipStumbleLeftLeaveS : B.ClipStumbleRightLeaveS,
-		bLeft ? B.ClipStumbleLeftStopFromS : B.ClipStumbleRightStopFromS, true);
-	++ClipStumbles;
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: the body stumbles at %.3f s, led through %s from its %s foot"), ElapsedS, *Clip, bLeft ? TEXT("left") : TEXT("right"));
 }
 
 bool USandboxBodyController::GetClipPose(FString& OutClipPath, double& OutTimeS, double& OutWeight) const
@@ -3636,7 +3543,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	{
 		if (PlacedFeet.Contains(Mesh->GetBoneIndex(Ends[End])))
 		{
-			LimbClaims.Ask(EndLimbs[End], End < 2 && FallAimer->bFallAiming ? ESandboxLimbUser::Fall : ESandboxLimbUser::Script);
+			LimbClaims.Ask(EndLimbs[End], ESandboxLimbUser::Script);
 		}
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -4969,14 +4876,6 @@ void USandboxBodyController::OnBodyHit(UPrimitiveComponent* HitComponent, AActor
 			HeldFrameNs += SizeNs;
 		}
 		bTrunkTouched = bTrunkTouched || Group == ESandboxMuscleGroup::Spine || Group == ESandboxMuscleGroup::Neck;
-		if (Group == ESandboxMuscleGroup::Arms && FallAimer->bFallAiming)
-		{
-			const FSandboxBoneFacts Bone = BoneTable.Of(Hit.MyBoneName);
-			if (Bone.bHandOrForearm)
-			{
-				bHandTouchedFrame[Bone.Side == 1 ? 1 : 0] = true;
-			}
-		}
 		// R3: a hand or a forearm that meets the world while the body falls (kept apart from N6's, which only its reach reads).
 		if (Group == ESandboxMuscleGroup::Arms && FallRunner->Run.bActive)
 		{
@@ -5473,7 +5372,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			// Decision 274 (balance.clip_lead_finish): the step the clip has under way is finished first, by what the hit leaves of the lead
 			// (once: a lead already finishing is dropped by the next such hit).
-			const int32 Swinging = Tuning.Balance.ClipLeadFinish > 0.5 && ClipLead.FinishSide == INDEX_NONE && !ClipLead.bStumble && !bLedStumble ? ClipSwingingFoot() : INDEX_NONE;
+			const int32 Swinging = Tuning.Balance.ClipLeadFinish > 0.5 && ClipLead.FinishSide == INDEX_NONE ? ClipSwingingFoot() : INDEX_NONE;
 			// Decision 450 (balance.pull_walk_hit_ends): a pull's walk ends as every lead does, its step finished and not walked on to its stop.
 			const bool bPullWalkHit = Tuning.Balance.PullWalkHitEnds > 0.5 && PullWalker->Run.bActive;
 			if (bPullWalkHit && !PullWalker->bPullWalkHitEnded)
@@ -5481,24 +5380,7 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 				PullWalker->bPullWalkHitEnded = true;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: a hit of %.1f N*s on %s at %.3f s ends the walk after the pull"), EventHitNs.Size(), *FrameBone.ToString(), ElapsedS);
 			}
-			// R4's stumble within the lead (balance.clip_stumble_led, after decision 268): a hit from behind on a body that runs neither ends
-			// the lead nor is its step finished at the share it leaves: the lead goes on and yields to what the contact brings from now on
-			// (below, FSandboxCarryAim::TakeByHit), by the stumble's own figure, and has the share back at the stumble's pace (FSandboxCarryAim::Update). A body the
-			// share no longer holds up is dropped by the lead's own rules (its pelvis below the clip's, a fall).
-			double FromWayDeg = 0.0;
-			double AlongMps = 0.0;
-			if (Tuning.Balance.ClipStumbleLed > 0.5 && !bPullWalkHit && ClipLead.FinishSide == INDEX_NONE && EventHitNs.Size() < Tuning.Balance.ClipStumbleLedMaxNs &&
-				IsStumbleHit(EventHitNs, FromWayDeg, AlongMps))
-			{
-				if (!bLedStumble)
-				{
-					bLedStumble = true;
-					++ClipStumbles;
-					UE_LOG(LogSandbox, Display, TEXT("Body controller: the body stumbles within its lead at %.3f s: a hit of %.1f N*s on %s, %.0f degrees from the led way, the pelvis going %.2f m/s along it"),
-						ElapsedS, EventHitNs.Size(), *FrameBone.ToString(), FromWayDeg, AlongMps);
-				}
-			}
-			else if (Swinging != INDEX_NONE)
+			if (Swinging != INDEX_NONE)
 			{
 				const double FullNs = Tuning.Balance.ClipLeadFinishFullNs;
 				const double Kept = FullNs > 0.0 ? 1.0 - FMath::Clamp(EventHitNs.Size() / FullNs, 0.0, 1.0) : 0.0;
@@ -5518,8 +5400,6 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 			}
 			else
 			{
-				// (Read while the lead still has its way.)
-				ArmStumble(EventHitNs);
 				DropClipLead(FString::Printf(TEXT("a hit of %.1f N*s on %s"), EventHitNs.Size(), *FrameBone.ToString()));
 			}
 		}
@@ -6036,15 +5916,6 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 					const bool bLeadAnswers = Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed();
 					const double HitFreeBefore = HitFree;
 					CarryAim->TakeByHit(FadeHitNs.Size(), bLeadAnswers ? TEXT("while a clip leads") : TEXT("as the world's pull fades"), bLeadAnswers ? FrameBone : NAME_None);
-					// R4's stumble within the lead (balance.clip_stumble_led): the share its contact leaves is by the contact's whole sum over the
-					// stumble's own figure, and what is owed beyond the whole share keeps the lead off for clip_stumble_led_free_s at most.
-					if (bLeadAnswers && bLedStumble && Tuning.Balance.ClipStumbleLedYieldNs > 0.0)
-					{
-						const double BackS = Tuning.Balance.ClipStumbleLedBackS;
-						const double MostOwed = BackS > 0.0 ? Tuning.Balance.ClipStumbleLedFreeS / BackS : 0.0;
-						HitFree = FMath::Min(HitFreeBefore, FMath::Max(1.0 - EventHitNs.Size() / Tuning.Balance.ClipStumbleLedYieldNs, -MostOwed));
-						UE_LOG(LogSandbox, Display, TEXT("Body controller: the stumble's contact of %.1f N*s leaves %.2f of the world's pull (%.2f)"), EventHitNs.Size(), FMath::Max(HitFree, 0.0), HitFree);
-					}
 					// (Decision 274: a lead that finishes its step after a hit has the share the hit left it, ClipLead.Share; the struck part is
 					// let go all the same.)
 					if (bLeadAnswers && ClipLead.FinishSide != INDEX_NONE)
@@ -6582,23 +6453,6 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			if (LedDropCm > Tuning.Thresholds.FallPelvisDropCm)
 			{
 				DropClipLead(FString::Printf(TEXT("the pelvis %.1f cm below where the clip has it"), LedDropCm));
-			}
-		}
-	}
-	// R4's stumble within the lead (balance.clip_stumble_led_fall_deg): a stumbling body whose trunk has gone this far over is falling, and
-	// the lead is dropped for it. (Its pelvis stays up as it dives, so the rule above does not see it: shoved as its run brakes, the body
-	// lay level in the air with a leg behind it, and the share that came back stood it up in a frame; decision 268's "breaks off the fall".)
-	if (bLedStumble && IsClipLed() && Tuning.Balance.ClipStumbleLedFallDeg > 0.0)
-	{
-		const FSandboxSensedBody* StumblePelvis = SenseBody(Tuning.Rig.Pelvis);
-		const FSandboxSensedBody* StumbleChest = SenseBody(Tuning.Rig.Chest);
-		if (StumblePelvis && StumbleChest && StumblePelvis->IsValidBodyInstance() && StumbleChest->IsValidBodyInstance())
-		{
-			const FVector Trunk = (StumbleChest->GetUnrealWorldTransform().GetLocation() - StumblePelvis->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
-			const double OverDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Trunk.Z, -1.0, 1.0)));
-			if (OverDeg > Tuning.Balance.ClipStumbleLedFallDeg)
-			{
-				DropClipLead(FString::Printf(TEXT("the stumbling body's trunk %.0f degrees from upright"), OverDeg));
 			}
 		}
 	}
@@ -7490,16 +7344,9 @@ void USandboxBodyController::UpdateTone(double DeltaTime)
 		const int32 Level = AskedTone >= 0 ? AskedTone : bBraced ? static_cast<int32>(ESandboxTone::Braced) : StandingLevel;
 		double GoalStiffness = Tone.Stiffness[Level][Group];
 		double GoalDampingNow = Tone.Damping[Level][Group];
-		// Reaching for the floor in a fall, the arms are tense; once a hand has touched they give way (fall.arm_*).
-		if (FallAimer->bFallAiming && Group == static_cast<int32>(ESandboxMuscleGroup::Arms))
-		{
-			const bool bTouched = HandTouchedS[0] >= 0.0 || HandTouchedS[1] >= 0.0;
-			GoalStiffness = bTouched ? Tuning.FallAim.YieldStiffness : Tuning.FallAim.ReachStiffness;
-			GoalDampingNow = bTouched ? Tuning.FallAim.YieldDamping : Tuning.FallAim.ReachDamping;
-		}
 		// R3, item a (fall.arm_curve): falling, the arms' tone is a curve of the sensed time to impact: loose far from the floor, braced as
 		// it comes, and giving way once a hand, a forearm or the trunk has met the world.
-		else if (FallRunner->Run.bActive && Tuning.FallAim.ArmCurve > 0.5 && !FallRunner->Run.bPlainFall && Group == static_cast<int32>(ESandboxMuscleGroup::Arms))
+		if (FallRunner->Run.bActive && Tuning.FallAim.ArmCurve > 0.5 && !FallRunner->Run.bPlainFall && Group == static_cast<int32>(ESandboxMuscleGroup::Arms))
 		{
 			const FSandboxFallAimTuning& Fall = Tuning.FallAim;
 			const bool bTouched = FallRunner->Run.TouchS[0] >= 0.0 || FallRunner->Run.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0;
@@ -9478,10 +9325,6 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		PushTuningToControls();
 	}
 	UpdateStrengthEases();
-	if (Tuning.FallAim.Aim > 0.5 || FallAimer->bFallAiming)
-	{
-		FallAimer->Update(DeltaTime);
-	}
 	UpdateTone(DeltaTime);
 	UpdateWeight(DeltaTime);
 	Stepper->TickShift(DeltaTime);
@@ -9521,7 +9364,6 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	Strategies->Update(DeltaTime);
 	UpdatePlacements(DeltaTime);
-	UpdateStumble();
 	UpdateClipPose(DeltaTime);
 	UpdatePoseTurns();
 	UpdateAssistLoad();

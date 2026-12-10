@@ -773,3 +773,6 @@ N9 makes two meetings with the body differ the way two meetings with a person do
 <!-- planned: react_touch_chest drag_rising_wrists_falls grab_yank_arm_* grab_pull_along_* grab_lift_two_hands grab_throw_* strike_slap_face_holds strike_punch_face_holds strike_punch_groin_bends strike_kick_groin_curls strike_punch_plexus_bends strike_kick_plexus_curls tune_live_weight_share stand_npc_no_assist gaze_rests_on_viewer fall_forward_hands_first fall_back_sits fall_side_turns fall_way_changes getup_rolls_first getup_two_stage_table getup_gathers balance.step_delay_s reactions.intent_delay_s reactions.touch_from_ns reactions.touch_s perception.lean_away_cm fall.reach_share fall.arm_yield_s fall.arm_yield_damping_s fall.head_away_deg fall.turn_deg poses.lie_* tone.resting.* getup.ready_deg getup.clip_roll_left getup.clip_roll_right getup.clip_crouch_* -Drag -Tone -->
 <!-- not-names: gaze_on_viewer_share -->
 <!-- removed: strike_punch_belly_falls -->
+
+<!-- AQ-27 (10 December 2026): the switches the owner turned back went with their code; their names stay in the record. -->
+<!-- removed: fall.aim fall.reach_* fall.arm_reach_* fall.arm_yield_* fall.hand_height_cm fall.way_follow_s fall.catch_back balance.clip_stumble* run_push_back_stumbles run_stumble_* -->

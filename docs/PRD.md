@@ -1165,3 +1165,6 @@ Research was done on 22 November 2026. Forum threads are anecdotal and are marke
 <!-- planned: grab_yank_arm_* -->
 <!-- planned: grab_pull_along_* -->
 <!-- not-names: vr_check* head_switch -->
+
+<!-- AQ-27 (10 December 2026): the switches the owner turned back went with their code; their names stay in the record. -->
+<!-- removed: fall.aim fall.reach_* fall.arm_reach_* fall.arm_yield_* fall.hand_height_cm fall.way_follow_s fall.catch_back balance.clip_stumble* run_push_back_stumbles run_stumble_* -->

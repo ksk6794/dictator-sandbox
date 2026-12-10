@@ -30,7 +30,6 @@ class FSandboxPerception;
 class FSandboxStrategies;
 class FSandboxRegroup;
 class FSandboxStepper;
-class FSandboxFallAim;
 class FSandboxFallBlend;
 class FSandboxPullWalk;
 class FSandboxCarryAim;
@@ -319,8 +318,6 @@ public:
 	double GetClipLeadDroppedS() const { return ClipLeadDroppedS; }
 	/** Decision 522 (balance.lead_trip_ns): how many leads a thing on the way tripped. */
 	int32 GetLeadTrips() const { return LeadTrips; }
-	/** R4's stumbles (balance.clip_stumble): how many stumbles the body led itself through after a hit dropped its lead. */
-	int32 GetClipStumbles() const { return ClipStumbles; }
 	/** R4, the legs that follow a pull (balance.pull_walk): how many walks a pull began. */
 	int32 GetPullWalks() const { return PullWalks; }
 	/** Decision 434 (read only): how many of them were turned walks (balance.pull_walk_turn), and how many stops behind a hand that stopped and holds on a turned walk walked or set its step down for. */
@@ -681,8 +678,6 @@ private:
 	FSandboxPullWalk* PullWalker = nullptr;
 	/** R3, step 2 (fall.blend): made always. */
 	FSandboxFallBlend* FallBlend = nullptr;
-	/** fall.aim: made always. */
-	FSandboxFallAim* FallAimer = nullptr;
 	/** The steps (balance.step_*): made always. */
 	FSandboxStepper* Stepper = nullptr;
 	/** The regrouping, the follow and the lead by a pull: made always. */
@@ -698,7 +693,6 @@ private:
 	friend class FSandboxStrategies;
 	friend class FSandboxRegroup;
 	friend class FSandboxStepper;
-	friend class FSandboxFallAim;
 	friend class FSandboxFallBlend;
 	friend class FSandboxPullWalk;
 	friend class FSandboxCarryAim;
@@ -1058,8 +1052,6 @@ private:
 		double FinishUntilS = -1.0;
 		/** Decision 274 (balance.clip_lead_finish_to_stop): whether that finish goes on through the recorded stop the clip is chained to. */
 		bool bFinishToStop = false;
-		/** Whether this lead is a stumble's (UpdateStumble): a hit ends it at once, whatever balance.clip_lead_finish says. */
-		bool bStumble = false;
 		FVector PendingCm = FVector::ZeroVector;
 		/** Decision 244's trial (balance.clip_lead_unload_share): where the carry's targets above the legs are moved toward the foot that stands, how long the clip has waited for the other foot, and for which (-1 none). */
 		FVector ShiftCm = FVector::ZeroVector;
@@ -1144,26 +1136,6 @@ private:
 		return Tuning.Balance.ClipLeadDropNeededS > 0.0 && ClipLeadDropForStepsS() >= 0.0 &&
 			ElapsedS - ClipLeadDropForStepsS() < Tuning.Balance.ClipLeadDropNeededS;
 	}
-	/**
-	 * R4's stumbles (balance.clip_stumble): before a hit drops a lead, whether it is one to stumble from (from behind along the led way, the
-	 * pelvis fast enough), and if so a stumble to lead when its time comes.
-	 */
-	void ArmStumble(const FVector& HitNs);
-	/** Whether a hit while led is one to stumble from: within balance.clip_stumble_cone_deg of the led clip's way, the pelvis going along it at clip_stumble_min_mps or faster. */
-	bool IsStumbleHit(const FVector& HitNs, double& OutFromWayDeg, double& OutAlongMps) const;
-	/** The armed stumble's lead begun when its time comes: the clip of the body's lower foot, chained to its stop. */
-	void UpdateStumble();
-	struct FPendingStumble { double AtS = -1.0; FVector Way = FVector::ZeroVector; };
-	FPendingStumble PendingStumble;
-	/**
-	 * R4's stumble within the lead (balance.clip_stumble_led): a hit to stumble from has left the lead on, and its contact takes the carry by
-	 * the stumble's own figures; until the share is whole again or the lead ends.
-	 */
-	bool bLedStumble = false;
-	/** While UpdateStumble lays the stumble (SetClipPose): the led way it is laid along, in place of the body's facing; zero otherwise. */
-	FVector StumbleLayWay = FVector::ZeroVector;
-	/** (Read only) how many stumbles were led. */
-	int32 ClipStumbles = 0;
 	bool bCarryBroken = false;
 	/** Why the carry could not be made, when it could not. */
 	FString CarryBrokenReason;
@@ -1600,7 +1572,6 @@ private:
 	FVector GuardSecondPointCm = FVector::ZeroVector;
 	/** The second arm was let go to a hand that took hold of it: not raised again in this guard. */
 	bool bGuardSecondBlocked = false;
-	int32 FallSkipSide = -1;
 	void StopGuard();
 	bool IsGradedArmFree(int32 Side) const;
 	/** The nearest noticed fist's gap to the face this tick (-1: none), each arm's ready and face levels (0 to 1, eased), placed or not, its point. */
@@ -1773,9 +1744,6 @@ private:
 	const TCHAR* LimbWriter[4] = { nullptr, nullptr, nullptr, nullptr };
 	double LimbWriterAtS[4] = { -1.0, -1.0, -1.0, -1.0 };
 	TSet<FString> LimbWritersLogged;
-	bool bHandTouchedFrame[2] = { false, false };
-	double HandTouchedS[2] = { -1.0, -1.0 };
-	double FallHandTouchS = -1.0;
 
 	/** Hands a muscle's weight torque to its drive. */
 	void GiveWeightTorque(const FMuscle& Muscle);

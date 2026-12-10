@@ -450,14 +450,10 @@ void FSandboxCarryAim::Update(double DeltaTime)
 			: FMath::Min(LiftFree + (Limits.LiftBackS > 0.0 ? DeltaTime / Limits.LiftBackS : 1.0), 1.0);
 	}
 	const double Share = FMath::SmoothStep(0.0, 1.0, CarryShare) * CarryFree * FMath::Clamp(Body.HitFree, 0.0, 1.0) * LiftFree;
-	// R4's stumble within the lead (balance.clip_stumble_led): the share comes back at the stumble's pace, and the stumble is over once the
-	// share is whole or the lead has ended.
-	Body.bLedStumble = Body.bLedStumble && Body.IsClipLed();
-	const double HitBackS = Body.bLedStumble ? Body.Tuning.Balance.ClipStumbleLedBackS : Limits.HitBackS;
+	const double HitBackS = Limits.HitBackS;
 	if (!bFading)
 	{
 		Body.HitFree = HitBackS > 0.0 ? FMath::Min(Body.HitFree + DeltaTime / HitBackS, 1.0) : 1.0;
-		Body.bLedStumble = Body.bLedStumble && Body.HitFree < 1.0;
 	}
 	// R2, step 10 (getup.fit_free_z): a body the clip has on its floor that touches the world is carried by the floor, not pulled up or
 	// down by the world.

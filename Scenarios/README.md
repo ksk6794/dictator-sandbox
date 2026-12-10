@@ -112,8 +112,7 @@ ignored, so a misspelt optional key changes nothing and says nothing.
   (`balance.pull_walk_turn`, decisions 434 and 455) and `control.pull_walk_held_stops` the stops a turned walk walked or set its step
   down for behind a hand that stopped and holds on. A hit of `balance.clip_lead_drop_ns` or more on such a walk does not end it: the
   step under way is finished and the walk goes on, led while the hand still pulls (decision 442; `balance.pull_walk_hit_ends`,
-  decision 450's other way, is 0 since decision 455). `control.clip_stumbles` counts the stumbles a body was led through after a hit
-  (`balance.clip_stumble`, `balance.clip_stumble_led`). `control.lead_trips` counts the leads a heavy thing in a led leg's way tripped
+  decision 450's other way, is 0 since decision 455). `control.lead_trips` counts the leads a heavy thing in a led leg's way tripped
   (`balance.lead_trip_ns`, decision 522). `control.turns_away` counts the turns onto the front that went over the clear side, away from
   what lay beside the body (`getup.turn_away`, decision 524).
 - `foot_target` asks the body's target pose to put a foot (`body`, the foot's bone) at a point: `offset_cm`

@@ -1,7 +1,6 @@
 #include "SandboxFall.h"
 
 #include "SandboxBodyController.h"
-#include "SandboxFallAim.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxBodyProbe.h"
@@ -332,8 +331,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	Ease(Run.TurnShare, Fall.Turn > 0.5 && Run.TurnSide != 0 && !Run.bPlainFall, Fall.TurnBlendS);
 	Ease(Run.CrouchShare, Run.bCrouch, Fall.CrouchBlendS);
 
-	// Item b, the catch: each arm placed in the chest's frame toward where the floor will be. N6's reach (fall.aim) and the catch do not
-	// share the hands: with fall.aim on there is no catch.
+	// Item b, the catch: each arm placed in the chest's frame toward where the floor will be.
 	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
 	USandboxAnimInstance* Animation = Body.AnimInstance();
 	const FSandboxSensedBody* Chest = Body.SenseBody(Body.Tuning.Rig.Chest);
@@ -341,9 +339,9 @@ void FSandboxFall::Tick(double DeltaTime)
 	// during the fall (a blow on the head as it goes down) takes the propping arm back to the head (the independent reading).
 	const bool bHeadCoverNow = Body.Tuning.Behaviour.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head;
 	const bool bCatchOn = Run.bCrouch ? Run.CrouchPropSide >= 0 && !bHeadCoverNow : Fall.Catch > 0.5 && !Run.bPlainFall;
-	const bool bCatch = bCatchOn && Fall.Aim < 0.5 && !Run.bCurl && !Body.FallAimer->IsAiming() && Animation && Chest && Chest->IsValidBodyInstance() &&
+	const bool bCatch = bCatchOn && !Run.bCurl && Animation && Chest && Chest->IsValidBodyInstance() &&
 		!(Fall.CatchLetGoAtTrunk > 0.5 && Body.TrunkTouchedS >= 0.0);
-	// Whether a catch may begin (a fall backward has the written pose's arms unless catch_back) is not whether one goes on: a catch under
+	// Whether a catch may begin (a fall backward has the written pose's arms) is not whether one goes on: a catch under
 	// way goes on, or is let go (the way turned round, the catch switched off), never left on a point of the world. (A fall forward left
 	// to the written pose's arms too was measured and taken out: docs/testing.md, "R3", the forward catch.) A crouch's propping hand goes
 	// behind it too: a person sitting back puts a hand down behind the hips.
@@ -351,7 +349,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// body its step had caught after a blow toward a wall threw its other arm up to a catch it never needed as the run's way turned.
 	const bool bSignHolds = !bReadyPhase || Fall.ReadyCatchSign <= 0.5 ||
 		(Body.Sense.Balance.bValid && Body.Sense.Balance.IsSupported() && Body.FallSignMarginCm() <= -Fall.SignOutsideCm);
-	const bool bMayBegin = (Fall.CatchBack > 0.5 || Run.Weights[1] < 0.5 || Run.bCrouch) && bSignHolds;
+	const bool bMayBegin = (Run.Weights[1] < 0.5 || Run.bCrouch) && bSignHolds;
 	bool bAnyCatching = false;
 	if (!bCatch)
 	{

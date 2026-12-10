@@ -21041,3 +21041,6 @@ later steps and the face's tools are the owner's work; `default.json` a name ove
 special scenarios are migrated too; `SANDBOX_PHYSICS_ASSET` and `SANDBOX_HEAD_BODY` stay a copy of the text, one key each; the metrics
 do not name the character. Not done: a check that the manifests are current in the gate (`-Check` is there for it); the session's
 `play.ps1` takes a character only through its scenario file.
+
+<!-- AQ-27 (10 December 2026): the switches the owner turned back went with their code; their names stay in the record. -->
+<!-- removed: fall.aim fall.reach_* fall.arm_reach_* fall.arm_yield_* fall.hand_height_cm fall.way_follow_s fall.catch_back balance.clip_stumble* run_push_back_stumbles run_stumble_* -->

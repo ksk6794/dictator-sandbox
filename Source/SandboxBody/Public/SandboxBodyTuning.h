@@ -572,15 +572,6 @@ struct FSandboxBalanceTuning
 	 */
 	double ClipLeadLegsOwn = 0.0;
 	/**
-	 * R4's stumbles (decision 245: "a stumble after a push led again part by part from a recorded stumble"): 1 makes a lead that a hit drops
-	 * (clip_lead_yield), a hit from behind (within clip_stumble_cone_deg of the led clip's way) on a body going along that way at
-	 * clip_stumble_min_mps or faster, led again clip_stumble_after_s later by the body itself through a recorded stumble and the stop joined
-	 * to it, laid along the led way and by the pelvis; part by part as the hit's share of the carry comes back (getup.hit_back_s) and the
-	 * lead's start blends (clip_lead_start_blend_s). The carry is whatever the files or the run set it to. 0 leaves the body to physics
-	 * after the drop. 0 or 1.
-	 */
-	double ClipStumble = 0.0;
-	/**
 	 * R4 after decision 267: for this long after a lead's drop the capture point outside the support is no sign of a fall (fall.ready's
 	 * early catch is not begun by it); a fall is still called as ever. A body let go in the middle of a led step carries the step's speed,
 	 * and its capture point is outside its one foot as any walker's: the struck step to the left caught at the floor with a raised arm for
@@ -627,26 +618,6 @@ struct FSandboxBalanceTuning
 	double ClipLeadDropRegroupWaitS = 0.0;
 	/** R4 after decision 271: the widest stance error clip_lead_drop_regroup_wait_s closes sooner (a wider one waits regroup_wait_s). */
 	double ClipLeadDropRegroupMaxCm = 0.0;
-	/** How long after the drop the stumble's lead begins. Seconds. */
-	double ClipStumbleAfterS = 0.0;
-	/** The least speed of the pelvis along the led way, at the hit, that stumbles (the sample's stumble is at a run's pace). m/s. */
-	double ClipStumbleMinMps = 0.0;
-	/** How far from the led way a hit may point and still be from behind. Degrees. */
-	double ClipStumbleConeDeg = 0.0;
-	/**
-	 * R4's stumble within the lead (after decision 268; 0 or 1): 1, such a hit (clip_stumble_cone_deg, clip_stumble_min_mps) whose contact has
-	 * brought less than clip_stumble_led_max_ns does not end the lead: the contact's whole sum takes the carry's share over
-	 * clip_stumble_led_yield_ns (N*s for the whole share; beyond it the lead stays off, for clip_stumble_led_free_s at most), and the share
-	 * comes back over clip_stumble_led_back_s (seconds for the whole share). The clip and its chain go on. A contact that reaches
-	 * clip_stumble_led_max_ns ends the lead as any hit does, and so does a trunk that has gone clip_stumble_led_fall_deg from upright
-	 * (the pelvis to the chest) while the share is not whole: the share that comes back is not to lift a body that dives.
-	 */
-	double ClipStumbleLed = 0.0;
-	double ClipStumbleLedYieldNs = 0.0;
-	double ClipStumbleLedBackS = 0.0;
-	double ClipStumbleLedFreeS = 0.0;
-	double ClipStumbleLedMaxNs = 0.0;
-	double ClipStumbleLedFallDeg = 0.0;
 	/**
 	 * R4, the legs that follow a pull (C29, FR-45; decision 233's body led by a pull, by recorded motion as decision 243 has steps): with
 	 * pull_walk 1 a standing body that a hold pulls level with pull_walk_from_n or more, the hold's point going away at pull_walk_min_mps or
@@ -738,21 +709,6 @@ struct FSandboxBalanceTuning
 	double OwnLeadLegsOwn = 0.0;
 	double OwnLeadTrunkUpright = 0.0;
 	double OwnLeadLegsVelocityShare = 0.0;
-	/**
-	 * The recorded stumble whose foot that lands first is the left (the right), the time in it the lead begins at (its landing), the time it
-	 * is left for its stop, the stop and the time in the stop it goes on from (docs/recon/r4/clip_stumbles.py join). The body's lower foot
-	 * as the lead begins chooses: it is the one the stumble has down.
-	 */
-	FString ClipStumbleLeft;
-	double ClipStumbleLeftFromS = 0.0;
-	double ClipStumbleLeftLeaveS = 0.0;
-	FString ClipStumbleLeftStop;
-	double ClipStumbleLeftStopFromS = 0.0;
-	FString ClipStumbleRight;
-	double ClipStumbleRightFromS = 0.0;
-	double ClipStumbleRightLeaveS = 0.0;
-	FString ClipStumbleRightStop;
-	double ClipStumbleRightStopFromS = 0.0;
 	/** Time constant with which the strategies' turns follow what they are asked for: no target jumps. Seconds. */
 	double ResponseS = 0.0;
 	/**
@@ -1587,24 +1543,12 @@ struct FSandboxToneTuning
 	double RelaxedJointMaxTorque[SandboxJointKindCount] = {};
 };
 
-/** The fall with an aim (N6, "fall.*"): the arms reach for the floor while the body goes down. */
+/**
+ * The fall ("fall.*"): its catch, its blend of recorded reaches, its curl, sit, turn and crouch. (Its N6 reach for the floor along the way
+ * the body goes down, fall.aim, went with AQ-27 by decision 451.)
+ */
 struct FSandboxFallAimTuning
 {
-	/** 1 reaches, 0 does not (today's fall, bit for bit). */
-	double Aim = 0.0;
-	/** How far along the fall's way from the shoulder the hand is sent, and how high above the floor its wrist. Centimetres. */
-	double ReachAheadCm = 0.0;
-	double HandHeightCm = 0.0;
-	/** How fast the reach comes in, and how fast the fall's way follows the body. Seconds. */
-	double ReachBlendS = 0.0;
-	double WayFollowS = 0.0;
-	/** The arms' tone while they reach (before a hand touches), and once a hand has touched (they give way): factors. */
-	double ReachStiffness = 0.0;
-	double ReachDamping = 0.0;
-	/** 1: the hands reach in a fall backward too (behind the hips); 0: only forward and sideways. */
-	double ReachBack = 0.0;
-	double YieldStiffness = 0.0;
-	double YieldDamping = 0.0;
 	/**
 	 * R3, step 2 (docs/recon/r3_step2_plan.md): 1 lays a blend of the sample's reaching poses over the fall's written pose while the
 	 * body falls, weighted every tick by the sensed way in the body's frame (forward, back, left, right); 0 does not (today's fall, bit
@@ -1657,8 +1601,6 @@ struct FSandboxFallAimTuning
 	double CatchHoldS = 0.0;
 	/** How fast the placement comes in. Seconds. */
 	double CatchBlendS = 0.0;
-	/** 1: the arms catch a fall backward too (behind the hips); 0: a fall backward keeps the written pose's arms. */
-	double CatchBack = 0.0;
 	/** The arms' torque caps while they catch: a factor of the arms' max_torque_nm. */
 	double CatchMaxTorqueScale = 0.0;
 	/** A catching arm is let go, for the rest of that fall, once the way turns more than this from the way it was aimed by. Degrees. */
@@ -1775,8 +1717,8 @@ struct FSandboxFallAimTuning
 	 * given up to cover a struck place (a body knocked from its knees or a crouch as it rose) a person's way down, by its muscles alone: the
 	 * head's turn and the braced neck (item c), the sit going backward (item e), poses.fall_crouch laid on top (the back rounded, the hips
 	 * and knees folded) over CrouchBlendS, and, when the cover is of the trunk, the groin or a leg, one arm to the floor (item b's catch
-	 * with item f's palm) while the other stays in the cover (a head's cover keeps both forearms on the head), whatever Head, Sit, Catch,
-	 * CatchBack and Palms say; 0 does not (today's fall, bit for bit).
+	 * with item f's palm) while the other stays in the cover (a head's cover keeps both forearms on the head), whatever Head, Sit, Catch
+	 * and Palms say; 0 does not (today's fall, bit for bit).
 	 */
 	double Crouch = 0.0;
 	double CrouchBlendS = 0.0;

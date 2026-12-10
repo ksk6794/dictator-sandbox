@@ -493,3 +493,6 @@ a step of R4; D's AQ-24 and AQ-25 before B's end, as B rewrites the readers of t
   and AQ-29 with stage A, AQ-24 and AQ-25 before B ends, the rest of D (AQ-26, AQ-27, AQ-30 to AQ-33) after B and before R4.**
 - **Q4.** AQ-17 and AQ-19 in his next session in the headset. Recommended: yes, AQ-17 first.
 - **Q5.** AQ-20's films when the lag is measured. Recommended: measure now, film when B's steps are done.
+
+<!-- AQ-27 (10 December 2026): the switches the owner turned back went with their code; their names stay in the record. -->
+<!-- removed: fall.aim fall.reach_* fall.arm_reach_* fall.arm_yield_* fall.hand_height_cm fall.way_follow_s fall.catch_back balance.clip_stumble* run_push_back_stumbles run_stumble_* -->

@@ -1582,3 +1582,6 @@ Of the register's 541 rows (540 numbers; two rows carry the number 390): 323 in 
 | T13 | 11-25 | body | in force | The jumps at a step's lift repaired first in N2 |
 | T14 | 11-25 | fall, get-up | turned back by 22 | The clip's first pose taken whole as a get-up begins |
 | T15 | 11-25 | criteria | in force | C25's limit: no command jump above the baseline's 439 N·m |
+
+<!-- AQ-27 (10 December 2026): the switches the owner turned back went with their code; their names stay in the record. -->
+<!-- removed: fall.aim fall.reach_* fall.arm_reach_* fall.arm_yield_* fall.hand_height_cm fall.way_follow_s fall.catch_back balance.clip_stumble* run_push_back_stumbles run_stumble_* -->
