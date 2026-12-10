@@ -23,7 +23,7 @@ $venv = Join-Path $ToolsOut 'venv_openvr'
 $venvPython = Join-Path $venv 'Scripts\python.exe'
 if (-not (Test-Path $venvPython)) {
     & python -m venv $venv
-    & $venvPython -m pip install -q openvr
+    & $venvPython -m pip install -q -r (Join-Path $PSScriptRoot 'python\requirements-openvr.txt')
 }
 if (-not (Test-Path $venvPython)) { Write-Output "LENS MASK ERROR: could not make the venv $venv"; exit 2 }
 & $venvPython (Join-Path $PSScriptRoot 'python\lens_mask.py') (Join-Path $Out 'lens_mask.json')

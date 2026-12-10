@@ -331,7 +331,9 @@ for ($round = 0; $round -lt 6 -and $pending.Count -gt 0; $round++) {
     $jobs = @()
     foreach ($trial in $pending) {
         if (Test-Path $trial.dir) { Remove-Item $trial.dir -Recurse -Force }
-        $job = @{ File = $trial.file; Out = $trial.dir; Trace = $true }
+        # The trace (about 1.8 MB a run) only where the stand reads it, a fall at a wall's nearest approach to the furniture: 4,800 of
+        # them held 8.6 GB of Saved on 10 December 2026, 42 in 50 never read (AQ-32).
+        $job = @{ File = $trial.file; Out = $trial.dir; Trace = ($trial.kind -eq 'wall') }
         if ($Tune) { $job.Tune = $Tune }
         if ($TuningDir) { $job.TuningDir = $TuningDir }
         $jobs += $job

@@ -1,33 +1,29 @@
-"""Head replacement: a MetaHuman's face conformed to a head mesh of any topology (run by Tools/metahuman-head.ps1).
+"""Head replacement: a MetaHuman's face fitted to a head mesh of any topology (run by Tools/metahuman-head.ps1).
 
 Steps (SANDBOX_MH_STEPS, comma-separated):
   copy      duplicate the character SANDBOX_MH_FROM as SANDBOX_MH_NAME (never touches the source)
-  import    import the target head (head_target.fbx: what the conform fits to) under /Game/HeadImport/<name>/Target
-  track     the face's contours found by the MetaHuman landmark tracker in the picture of the head that
-            Tools/python/head_track_render.py rendered in Blender, as the editor's mesh import tool frames it
-  conform   the face conformed to the head: target "head only", the body's own solve off (the body stays as it is),
-            the face's solve on, then the posed state committed as the A pose (the plugin's conform: on the freelancer's
-            head it folds the nose into a cone and shrinks the ears, docs/pitfalls.md; kept to measure against)
-  template  the face fitted to the MetaHuman's own skin wrapped onto the head in Blender (Tools/python/head_wrap.py:
-            wrap_head.fbx and the eyes in SANDBOX_MH_WRAP_DIR), its vertices found by their UVs (ImportFromTemplate,
-            no alignment; the head kept apart from the body, so that the neck follows the wrap, unless
+  template  the face fitted to the MetaHuman's own skin wrapped onto the head (wrap_head.fbx and the eyes in
+            SANDBOX_MH_WRAP_DIR: the base wrap, Specs/face/source, or one Tools/head-local.ps1 made from it), its
+            vertices found by their UVs (ImportFromTemplate, no alignment; the head kept apart from the body, so that the neck follows the wrap, unless
             SANDBOX_MH_ISOLATE is 0: then the neck is adapted to the body's)
   unrig     the face rig taken off (it is the old face's until the cloud rigs the new one)
   texout    every texture of the built character (/Game/MetaHumans/<name>) as PNG to SANDBOX_MH_EXPORT_DIR/textures (what
             the new face's textures are made to match), the face mesh's material slots into the result (face_slots), and
             the face mesh as built_<name>_FaceMesh.fbx
-  skin      the face's own textures (Tools/python/head_bake.py: T_Face_BC.png, T_Face_N.png in SANDBOX_MH_SKIN_DIR)
+  skin      the face's own textures (T_Face_BC.png, T_Face_N.png in SANDBOX_MH_SKIN_DIR: the base bake with
+            Tools/python/head_detail.py's detail laid over it)
             imported under /Game/HeadImport/<name>/Skin and set as the character's face texture overrides (the build
-            then bakes them as it does the textures it makes itself); and, if T_Body_BC.png is there (head_bake.py's delivery
+            then bakes them as it does the textures it makes itself); and, if T_Body_BC.png is there (a bake in the delivery's
             tone), the body's Basecolor override; otherwise the body's overrides are cleared
   eyes      the character's eye settings (the iris, the pupil, the cornea, the sclera) written into the result; with
             SANDBOX_MH_EYES, a JSON file whose "both" names values by part for both eyes, those set and committed (the
             build then bakes the eyes' textures from them)
-  export    the conformed head and body as skeletal meshes (/Game/HeadImport/<name>/Export) and each as an FBX on disk,
+  export    the fitted head and body as skeletal meshes (/Game/HeadImport/<name>/Export) and each as an FBX on disk,
             to be held against the target (SANDBOX_MH_EXPORT_DIR)
-Inputs: SANDBOX_MH_NAME, SANDBOX_MH_FROM, SANDBOX_MH_HEAD_DIR (head_target.fbx, tracking.bgra, tracking_camera.json),
-SANDBOX_MH_WRAP_DIR, SANDBOX_MH_SKIN_DIR, SANDBOX_MH_EYES, SANDBOX_MH_ISOLATE, SANDBOX_MH_FACE_ITERATIONS, SANDBOX_MH_SEAM (1/0), SANDBOX_MH_EXPORT_DIR,
-SANDBOX_RESULT; SANDBOX_MH_NO_CURVES=1, set by hand, conforms without the tracked contours."""
+Inputs: SANDBOX_MH_NAME, SANDBOX_MH_FROM, SANDBOX_MH_WRAP_DIR, SANDBOX_MH_SKIN_DIR, SANDBOX_MH_EYES, SANDBOX_MH_LASHES,
+SANDBOX_MH_ISOLATE, SANDBOX_MH_EXPORT_DIR, SANDBOX_RESULT.
+(The plugin's own conform to the delivery's head, the steps import, track and conform, went with the delivery, decision 303,
+by AQ-32: git keeps them.)"""
 
 import json
 import os
@@ -38,10 +34,7 @@ import unreal
 
 NAME = os.environ.get("SANDBOX_MH_NAME", "SandboxNPC70H")
 FROM = os.environ.get("SANDBOX_MH_FROM", "SandboxNPC70")
-STEPS = [s.strip() for s in os.environ.get("SANDBOX_MH_STEPS", "copy,import,track,conform,export").split(",") if s.strip()]
-HEAD_DIR = os.environ.get("SANDBOX_MH_HEAD_DIR", "")
-FACE_ITERATIONS = int(os.environ.get("SANDBOX_MH_FACE_ITERATIONS", "7"))
-SEAM = os.environ.get("SANDBOX_MH_SEAM", "1") == "1"
+STEPS = [s.strip() for s in os.environ.get("SANDBOX_MH_STEPS", "copy,template,unrig,export").split(",") if s.strip()]
 EXPORT_DIR = os.environ.get("SANDBOX_MH_EXPORT_DIR", "")
 WRAP_DIR = os.environ.get("SANDBOX_MH_WRAP_DIR", "")
 SKIN_DIR = os.environ.get("SANDBOX_MH_SKIN_DIR", "")
@@ -100,36 +93,6 @@ def assets(path, cls):
                   if str(a.asset_class_path.asset_name) == cls)
 
 
-def bounds(mesh):
-    box = mesh.get_bounding_box()
-    return {"min": [round(box.min.x, 2), round(box.min.y, 2), round(box.min.z, 2)],
-            "max": [round(box.max.x, 2), round(box.max.y, 2), round(box.max.z, 2)]}
-
-
-def target_mesh():
-    meshes = assets(f"{IMPORT_DIR}/Target", "StaticMesh")
-    if len(meshes) != 1:
-        raise RuntimeError(f"expected one target static mesh under {IMPORT_DIR}/Target, found {meshes}")
-    return unreal.load_asset(meshes[0])
-
-
-def mesh_data(mesh):
-    """The target's vertices and triangle indices as the conform tool reads them (Python gets the out values only)."""
-    found = unreal.MetaHumanCharacterEditorSubsystem.get_mesh_data_for_conforming(mesh)
-    if found is None or len(found) < 2:
-        raise RuntimeError("get_mesh_data_for_conforming failed")
-    verts, indices = found[-2], found[-1]
-    if len(verts) == 0 or len(indices) == 0:
-        raise RuntimeError("get_mesh_data_for_conforming returned an empty mesh")
-    return verts, indices
-
-
-def target_key():
-    key = unreal.MetaHumanCharacterTargetMeshKey()
-    key.set_editor_property("head_mesh", target_mesh())
-    return key
-
-
 def step_copy():
     if NAME in ("SandboxNPC", "SandboxNPC70") or NAME == FROM:
         raise RuntimeError(f"refusing to conform {NAME}: work on a copy")
@@ -139,103 +102,6 @@ def step_copy():
         raise RuntimeError("duplicate failed")
     unreal.EditorAssetLibrary.save_asset(f"{CHAR_DIR}/{NAME}", only_if_is_dirty=False)
     return f"copied from {FROM}"
-
-
-def step_import():
-    if not HEAD_DIR:
-        raise RuntimeError("SANDBOX_MH_HEAD_DIR is not set")
-    if unreal.EditorAssetLibrary.does_directory_exist(f"{IMPORT_DIR}/Target"):
-        unreal.EditorAssetLibrary.delete_directory(f"{IMPORT_DIR}/Target")
-    out["imported_target"] = import_files([os.path.join(HEAD_DIR, "head_target.fbx")], f"{IMPORT_DIR}/Target")
-    mesh = target_mesh()
-    out["target_bounds"] = bounds(mesh)
-    verts, indices = mesh_data(mesh)
-    out["target_vertices"] = len(verts)
-    out["target_triangles"] = len(indices) // 3
-    return f"target {len(verts)} vertices, bounds {out['target_bounds']}"
-
-
-def step_track():
-    """The face's contours in the picture Tools/python/head_track_render.py rendered in Blender (tracking.bgra), with the
-    camera it was rendered from (tracking_camera.json, Unreal's units and axes). The editor's own scene capture renders
-    black in an unattended editor, so the picture is made outside and only the tracker runs here."""
-    with open(os.path.join(HEAD_DIR, "tracking_camera.json"), encoding="utf-8") as handle:
-        camera = json.load(handle)
-    size = camera["size"]
-    raw = open(os.path.join(HEAD_DIR, "tracking.bgra"), "rb").read()
-    if len(raw) != size * size * 4:
-        raise RuntimeError(f"tracking.bgra holds {len(raw)} bytes, not {size}x{size}x4")
-    pixels = [unreal.Color(raw[i + 2], raw[i + 1], raw[i], 255) for i in range(0, len(raw), 4)]
-    found = subsystem().track_face_landmarks_from_image(pixels, size, size)
-    ok, curves = (found[0], found[1]) if isinstance(found, tuple) else (True, found)
-    tracking = {"ok": bool(ok), "image": size, "fov": camera["fov"], "location": camera["location"],
-                "rotation": [camera["pitch"], camera["yaw"], camera["roll"]],
-                "curves": {str(k): [[p.x, p.y] for p in v.get_editor_property("tracking_points")] for k, v in curves.items()}}
-    out["tracking_curves"] = {k: len(v) for k, v in tracking["curves"].items()}
-    with open(os.path.join(EXPORT_DIR, "tracking.json"), "w", encoding="utf-8") as handle:
-        json.dump(tracking, handle)
-    if not ok or not tracking["curves"]:
-        raise RuntimeError("the landmark tracker found no face in the picture")
-    return f"{len(tracking['curves'])} contours"
-
-
-def load_tracking():
-    with open(os.path.join(EXPORT_DIR, "tracking.json"), encoding="utf-8") as handle:
-        tracking = json.load(handle)
-    view = unreal.MinimalViewInfo()
-    view.set_editor_property("location", unreal.Vector(*tracking["location"]))
-    view.set_editor_property("rotation", unreal.Rotator(roll=tracking["rotation"][2], pitch=tracking["rotation"][0], yaw=tracking["rotation"][1]))
-    view.set_editor_property("fov", tracking["fov"])
-    view.set_editor_property("aspect_ratio", 1.0)
-    view.set_editor_property("projection_mode", unreal.CameraProjectionMode.PERSPECTIVE)
-    curves = {}
-    for name, points in tracking["curves"].items():
-        tp = unreal.TrackingPoints()
-        tp.set_editor_property("tracking_points", [unreal.Vector2D(p[0], p[1]) for p in points])
-        curves[name] = tp
-    return view, curves, tracking["image"]
-
-
-def step_conform():
-    ch = character()
-    mesh = target_mesh()
-    verts, indices = mesh_data(mesh)
-    view, curves, image = load_tracking()
-    target = unreal.ConformTargetMesh()
-    target.set_editor_property("target_parts_type", unreal.TargetPartsType.HEAD_ONLY)
-    target.set_editor_property("head_vertices", verts)
-    target.set_editor_property("head_vertex_indices", indices)
-    settings = unreal.BodyConformSolveSettings()
-    settings.set_editor_property("iterations", 0)
-    settings.set_editor_property("face_iterations", FACE_ITERATIONS)
-    settings.set_editor_property("apply_neck_seam_smoothing", SEAM)
-    params = unreal.ConformTargetParams()
-    params.set_editor_property("conform_target_mesh", target)
-    if os.environ.get("SANDBOX_MH_NO_CURVES", "0") != "1":
-        params.set_editor_property("curve_tracking_points", curves)
-        params.set_editor_property("camera_view_info", view)
-        params.set_editor_property("image_size", unreal.IntPoint(image, image))
-    out["curves_used"] = os.environ.get("SANDBOX_MH_NO_CURVES", "0") != "1"
-    params.set_editor_property("auto_solve", False)
-    params.set_editor_property("body_conform_solve_settings", settings)
-    key = target_key()
-    if not subsystem().try_add_object_to_edit(ch):
-        raise RuntimeError("cannot open the character for editing")
-    try:
-        before = subsystem().get_body_constraints(ch)
-        out["body_before"] = {str(c.name): round(c.target_measurement, 2) for c in before}
-        started = time.time()
-        solved = subsystem().conform_to_target_meshes(ch, key, params)
-        out["conform_seconds"] = round(time.time() - started, 1)
-        if not solved:
-            raise RuntimeError("conform_to_target_meshes returned false (see the log)")
-        subsystem().commit_posed_state_as_a_pose(ch, key)
-        out["body_after"] = {str(c.name): round(c.target_measurement, 2) for c in subsystem().get_body_constraints(ch)}
-    finally:
-        if subsystem().is_object_added_for_editing(ch):
-            subsystem().remove_object_to_edit(ch)
-    unreal.EditorAssetLibrary.save_loaded_asset(ch, only_if_is_dirty=False)
-    return f"conformed in {out['conform_seconds']} s"
 
 
 def step_template():
@@ -628,7 +494,7 @@ def step_lashes():
     return json.dumps({"character": after, "built": out["lashes_built_after"]})
 
 
-HANDLERS = {"copy": step_copy, "import": step_import, "track": step_track, "conform": step_conform, "template": step_template,
+HANDLERS = {"copy": step_copy, "template": step_template,
             "unrig": step_unrig, "texout": step_texout, "skin": step_skin, "eyes": step_eyes, "lashes": step_lashes,
             "export": step_export}
 

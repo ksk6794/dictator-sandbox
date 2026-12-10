@@ -21080,3 +21080,23 @@ controller is 9,966 lines (from 10,124).
 
 The rest of the switches at 0, 39 of them with the day each came into the files, are decision 552's row: by the plan's rule none is
 four weeks old before 24 December, and from then each goes to the owner, one at a time.
+
+<!-- AQ-32 (10 December 2026): the scripts that needed the deleted delivery went; git keeps them. -->
+<!-- removed: Tools/python/head_wrap.py Tools/python/head_lids.py Tools/python/head_bake.py Tools/python/head_likeness.py Tools/python/head_prepare.py Tools/python/head_track_render.py -->
+
+## AQ-32: what cannot run, gone; the Python pinned; `Saved` held (10 December 2026)
+
+Decision 553. Deleted, git keeps them: the seven scripts that needed the delivery the owner had deleted (decision 303; the wrap,
+the lids, the bake, the likeness in clay, the head's preparation, the tracker's picture and its overlay), and the head tool's steps
+`import`, `track` and `conform` that only they fed. `Tools\metahuman-head.ps1`'s steps that the face's work uses are as they were;
+its script compiles, and its default is now `copy,template,unrig,export`.
+
+| Check | Result |
+| --- | --- |
+| `Tools\check-python.ps1` | `PYTHON OK: 37 script(s) compile (5 blender, 10 editor, 1 face, 20 machine, 1 openvr); every import pinned, every pin held` |
+| A script with a mark of UTF-8 first (`player_hands.py`) | compiles as Python reads it (the check's first run said otherwise: it read the mark as a character) |
+| The gate's commit check | `python` after `links`: about 1 s |
+| `Saved` | 41 GB on 10 December: `Matrix\getup_seeds` 13 GB, of it 8.6 GB in 4,800 traces of the stand's runs, which it reads only for its falls at a wall (8 of 50); those alone now write one |
+
+The stand with its traces only at a wall gives the same hashes run by run as before (below, with the review's fixes). The
+acceptance, `Saved` under 30 GB over a week, is read from the gate's nights, which clear what is 72 hours old.

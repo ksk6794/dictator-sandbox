@@ -806,3 +806,6 @@ roll on its line) and 454 (the lids' clean zone read again).
 
 Open: where F13, put off by the owner (decision 336), stands beside R4. F3's first way held (decision 308) and F4's corrective
 was taken (decision 309), so neither's other way is open.
+
+<!-- AQ-32 (10 December 2026): the scripts that needed the deleted delivery went; git keeps them. -->
+<!-- removed: Tools/python/head_wrap.py Tools/python/head_lids.py Tools/python/head_bake.py Tools/python/head_likeness.py Tools/python/head_prepare.py Tools/python/head_track_render.py -->

@@ -1473,3 +1473,6 @@ into `CLAUDE.md` instead.
 
 <!-- removed: getup.foot_wait_s getup.pelvis_follow_s getup.frame_follow_s balance.ankle_side_gain -->
 <!-- not-names: vr_check2 vr_check3 -->
+
+<!-- AQ-32 (10 December 2026): the scripts that needed the deleted delivery went; git keeps them. -->
+<!-- removed: Tools/python/head_wrap.py Tools/python/head_lids.py Tools/python/head_bake.py Tools/python/head_likeness.py Tools/python/head_prepare.py Tools/python/head_track_render.py -->

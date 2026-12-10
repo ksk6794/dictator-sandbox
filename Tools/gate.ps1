@@ -1,7 +1,8 @@
 # The gate on every commit (AQ-28 of docs/architecture-audit.md; decision 543): the commit the working tree is at, checked, its
 # verdict written beside its id, and each night the whole of the checks.
 #   powershell -ExecutionPolicy Bypass -File Tools\gate.ps1             the commit check of HEAD now: the build, the unit tests,
-#                                                                       the smoke tier and the documents' check
+#                                                                       the smoke tier, the documents' check and the Python
+#                                                                       scripts' (Tools\check-python.ps1)
 #   ... -Night                                                          the night's check: the build, the unit tests, the check
 #                                                                       set (the whole suite, the push matrix, the knockdowns,
 #                                                                       the stand and its three seeds, the compliance table, the
@@ -224,6 +225,7 @@ if ($Night) {
 } else {
     $steps += @{ name = 'smoke'; script = 'suite.ps1'; arguments = @('-Tier', 'smoke', '-Label', 'gate_smoke', '-Parallel', '4'); verdict = '^SUITE ' }
     $steps += @{ name = 'links'; script = 'check-links.ps1'; arguments = @(); verdict = '^LINKS ' }
+    $steps += @{ name = 'python'; script = 'check-python.ps1'; arguments = @(); verdict = '^PYTHON ' }
 }
 
 $results = @()

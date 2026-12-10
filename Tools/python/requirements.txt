@@ -1,0 +1,5 @@
+# The machine's Python (3.12.9) for the scripts of Tools/python that run outside the editor and Blender (AQ-32): pinned to
+# what they were last run with. python -m pip install -r Tools/python/requirements.txt
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0

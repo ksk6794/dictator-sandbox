@@ -1,0 +1,2 @@
+# The venv of Tools/lens-mask.ps1, Saved/Tools/venv_openvr (AQ-32).
+openvr==2.12.1401

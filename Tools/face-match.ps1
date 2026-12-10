@@ -57,7 +57,7 @@ $venv = Join-Path $ToolsOut 'venv_face'
 $venvPython = Join-Path $venv 'Scripts\python.exe'
 if (-not (Test-Path $venvPython)) {
     & python -m venv $venv
-    & $venvPython -m pip install -q mediapipe
+    & $venvPython -m pip install -q -r (Join-Path $PSScriptRoot 'python\requirements-face.txt')
     if (-not (Test-Path $venvPython)) { Stop-Match "could not make the venv $venv" }
 }
 $model = Join-Path $ToolsOut 'face_fit\face_landmarker.task'
