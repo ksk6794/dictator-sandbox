@@ -20881,3 +20881,25 @@ Every behaviour AQ-11 moved has a decision under test (the hurt leg's through th
 AQ-10's transitions had theirs already (`DictatorSandbox.Body.States.*`: the table, every condition). The tests reach the
 decisions, not the ticks around them: what a behaviour senses, and what it does with a decision (a target, a pose, a log), is
 still measured by the suite. A full build after the last step: 99.2 s, no warning.
+
+## AQ-16: the hand split (10 December 2026)
+
+Built, in two steps, each a commit of its own with AQ-11's checks (the suite against `aq4` 444 of 444 with the same hashes and no
+outcome changed, `metrics_diff.py` SAME, the sessions at seed 1 every line the same, three takes 3 of 3):
+
+- **The grip** (`38d42a0`): `USandboxEffectorComponent`'s arithmetic on the hand's mesh moves whole into `FSandboxHandGrip`
+  (`SandboxHandGrip.h`, `.cpp`): the hand's rig and where its mesh lies on the hand, the skin points, where a handle lies in the
+  fist (`GripOnHand`, `GripInFingers`, `GripBySearch` and the lines it keeps), the hand's box and the fingers' curls, the wrap
+  (`WrapShares`, `WrapJoints`), with their constants. The bodies are the same; each reads its owner's tuning through `TuningOf`,
+  set in `Start`, and the wrap is given the held body and the visible hand instead of reaching for them. A full build after it:
+  101.5 s, no warning.
+- **The visible fingers** (`7c40d17`): what `UpdateHandMesh` did is `FSandboxHandVisual::Update`, with the fingers' own state;
+  what it read of the hand comes in as `FInputs`. Besides the checks above, the wrap's log line (the fingers' goals as the thing
+  comes into the hand) is the same in all 155 scenarios that hold a thing, the build before the step against the build after it;
+  a held bat on film closes its fist round the handle as before.
+
+The effector went from 2,323 lines to 1,403; what is left is the physics hand (its springs, its two bodies, the strike, the grab's
+joint and the held thing's blow). Not built: the wrap's search only when the grip's value or the held body changes. The search
+reads where the held body lies against the hand's mesh, which changes every frame while a thing is drawn into the hand, so a kept
+answer would not be the same frame for frame; with `mesh_wrap_joints` at 1, as in the files, it already stops once the grip is
+whole and the draw over (`bWrapKept`), and a handle laid on a searched line never runs it.
