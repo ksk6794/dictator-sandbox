@@ -54,6 +54,11 @@ public:
 
 	// Schema.
 	void DeclareNumber(const FString& Key);
+	/**
+	 * A number the files may leave out, read as AbsentValue when they do (AQ-26: a pose's joint angles, absent 0, so that a pose
+	 * names only the joints it turns). Everything else about it is a declared number's: an override, a state's value, its checks.
+	 */
+	void DeclareNumber(const FString& Key, double AbsentValue);
 	void DeclareString(const FString& Key);
 	void DeclareState(const FString& State);
 	void AddValidator(FValidator Validator);
@@ -173,6 +178,8 @@ private:
 	FString StartupOverrides;
 
 	TSet<FString> DeclaredNumbers;
+	/** The declared numbers the files may leave out, with the value each then reads as. */
+	TMap<FString, double> DeclaredAbsent;
 	TSet<FString> DeclaredStrings;
 	TSet<FString> DeclaredStates;
 	TArray<FValidator> Validators;

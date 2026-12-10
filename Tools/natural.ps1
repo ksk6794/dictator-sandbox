@@ -384,6 +384,8 @@ $filesTuning = @(@('body.json', 'effectors.json', 'poses.json', 'tools.json') | 
 $seeingSwitches = @('perception.gaze', 'perception.anticipate', 'perception.guard')
 function Get-FilesValue([string]$Name) {
     foreach ($tuningFile in $filesTuning) { $value = Get-JsonPath $tuningFile $Name; if ($null -ne $value) { return $value } }
+    # A pose's joint angle the files leave out is 0 (AQ-26: a pose names only the joints it turns).
+    if ($Name -match '^poses\.(?!fingers\.)[a-z0-9_]+\.[a-z0-9_]+\.(swing1|swing2|twist)_deg$') { return 0 }
     return $null
 }
 function Get-OwnTuning($Run) {

@@ -12,11 +12,6 @@
              },
     "events":  [
                    {
-                       "t":  0.0,
-                       "type":  "console",
-                       "command":  "Sandbox.Tune effectors.hand.grab=1"
-                   },
-                   {
                        "t":  3.0,
                        "type":  "impulse",
                        "body":  "spine_04",

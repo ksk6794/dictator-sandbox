@@ -38,13 +38,7 @@
       80
     ]
   },
-  "events": [
-    {
-      "t": 0.0,
-      "type": "console",
-      "command": "Sandbox.Tune reactions.thing_support=1"
-    }
-  ],
+  "events": [],
   "expect": {
     "fell": false,
     "end_state": "standing",

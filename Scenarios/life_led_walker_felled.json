@@ -27,7 +27,7 @@
     {
       "t": 2.9,
       "type": "console",
-      "command": "Sandbox.Tune getup.carry_n_per_m_per_kg=8000,getup.carry_nm_per_rad_per_kg=80,getup.carry_max_weights=12,getup.carry_max_up_weights=2,getup.carry_max_nm_per_kg=80,getup.carry_damping_s=0.1,balance.clip_lead_scale=0,balance.clip_lead_lay_by_stance=1,balance.clip_lead_feet_own=1,balance.clip_lead_start_blend_s=0.4,balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1,muscles.legs.pose_velocity_share=1,balance.clip_lead_trunk_upright=0.6,balance.clip_lead_assist_off=1"
+      "command": "Sandbox.Tune getup.carry_n_per_m_per_kg=8000,getup.carry_nm_per_rad_per_kg=80,getup.carry_max_weights=12,getup.carry_max_nm_per_kg=80,balance.clip_lead_scale=0,balance.clip_lead_lay_by_stance=1,balance.clip_lead_feet_own=1,balance.clip_lead_start_blend_s=0.4,balance.clip_lead_unload_share=0.15,balance.clip_lead_unload_first=1,muscles.legs.pose_velocity_share=1,balance.clip_lead_trunk_upright=0.6"
     },
     {
       "t": 3.0,

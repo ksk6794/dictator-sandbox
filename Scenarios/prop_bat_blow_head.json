@@ -24,11 +24,6 @@
   ],
   "events": [
     {
-      "t": 0.0,
-      "type": "console",
-      "command": "Sandbox.Tune effectors.hand.grab=1"
-    },
-    {
       "t": 3,
       "type": "effector",
       "effector": "hand_right",

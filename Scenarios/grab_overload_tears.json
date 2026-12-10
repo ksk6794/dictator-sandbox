@@ -26,11 +26,6 @@
     {
       "t": 0.0,
       "type": "console",
-      "command": "Sandbox.Tune effectors.hand.grab=1"
-    },
-    {
-      "t": 0.0,
-      "type": "console",
       "command": "Sandbox.Tune effectors.hand.grab_max_force_n=150"
     },
     {

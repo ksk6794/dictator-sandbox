@@ -38,11 +38,6 @@
       "command": "Sandbox.Tune perception.guard=1"
     },
     {
-      "t": 0,
-      "type": "console",
-      "command": "Sandbox.Tune effectors.hand.grab=1"
-    },
-    {
       "t": 2.5,
       "type": "effector",
       "effector": "hand_right",

@@ -28,11 +28,6 @@
     {
       "t": 0.0,
       "type": "console",
-      "command": "Sandbox.Tune effectors.hand.grab=1"
-    },
-    {
-      "t": 0.0,
-      "type": "console",
       "command": "Sandbox.Tune getup.rest_s=4"
     },
     {

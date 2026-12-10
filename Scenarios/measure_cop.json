@@ -14,7 +14,7 @@
     {
       "t": 0.0,
       "type": "console",
-      "command": "Sandbox.Tune assist.pelvis.horizontal_n_per_m=0,assist.pelvis.vertical_n_per_m=0,assist.pelvis.angular_nm_per_rad=0,assist.chest.horizontal_n_per_m=0,assist.chest.vertical_n_per_m=0,assist.chest.angular_nm_per_rad=0,assist.head.horizontal_n_per_m=0,assist.head.vertical_n_per_m=0,assist.head.angular_nm_per_rad=0,assist.feet.horizontal_n_per_m=0,assist.feet.vertical_n_per_m=0,assist.feet.angular_nm_per_rad=0,poses.idle.weight=0,poses.idle.sway_weight=0"
+      "command": "Sandbox.Tune assist.pelvis.horizontal_n_per_m=0,assist.pelvis.angular_nm_per_rad=0,assist.chest.angular_nm_per_rad=0,assist.feet.horizontal_n_per_m=0,assist.feet.vertical_n_per_m=0,assist.feet.angular_nm_per_rad=0,poses.idle.weight=0,poses.idle.sway_weight=0"
     }
   ],
   "expect": {

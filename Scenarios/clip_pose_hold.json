@@ -10,7 +10,7 @@
   "camera": {"location_cm": [-260, 160, 90], "look_at_cm": [0, 0, 60]},
   "events": [
     { "t": 0.0, "type": "pin", "body": "pelvis", "lock_rotation": true },
-    { "t": 1.0, "type": "console", "command": "Sandbox.Tune assist.pelvis.horizontal_n_per_m=0,assist.pelvis.angular_nm_per_rad=0,assist.chest.angular_nm_per_rad=0,assist.head.angular_nm_per_rad=0,assist.feet.horizontal_n_per_m=0,assist.feet.vertical_n_per_m=0,assist.feet.angular_nm_per_rad=0" },
+    { "t": 1.0, "type": "console", "command": "Sandbox.Tune assist.pelvis.horizontal_n_per_m=0,assist.pelvis.angular_nm_per_rad=0,assist.chest.angular_nm_per_rad=0,assist.feet.horizontal_n_per_m=0,assist.feet.vertical_n_per_m=0,assist.feet.angular_nm_per_rad=0" },
     { "t": 2.0, "type": "clip_pose", "clip": "/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_stand_B", "time_s": 5.0 },
     { "t": 4.5, "type": "clip_pose", "clip": "/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_stand_B", "time_s": 1.4 }
   ],

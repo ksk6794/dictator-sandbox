@@ -215,6 +215,10 @@ function Test-NameIn {
     return $Set.Contains($Name)
 }
 
+# The joints of a pose (SandboxPoseJoints in Source/SandboxBody/Private/SandboxBodyTuning.cpp).
+$script:PoseJoints = @('spine_02', 'spine_04', 'neck_01', 'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r',
+    'lowerarm_r', 'hand_r', 'thigh_l', 'calf_l', 'foot_l', 'thigh_r', 'calf_r', 'foot_r')
+
 function Get-TuningNames {
     # Every value of the tuning files by its dotted name, and every group above a value.
     param([string]$Dir)
@@ -231,6 +235,13 @@ function Get-TuningNames {
     }
     foreach ($f in (Get-ChildItem $Dir -Filter *.json)) {
         & $walk (Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json) ''
+    }
+    # A pose names only the joints it turns (AQ-26): every angle of every joint of each pose is a name, written or not.
+    $poseNames = @($names | Where-Object { $_ -match '^poses\.([a-z0-9_]+)\.(' + ($script:PoseJoints -join '|') + ')$' } | ForEach-Object { $Matches[1] } | Sort-Object -Unique)
+    foreach ($pose in $poseNames) {
+        foreach ($joint in $script:PoseJoints) {
+            foreach ($angle in 'swing1_deg', 'swing2_deg', 'twist_deg') { [void]$names.Add("poses.$pose.$joint.$angle") }
+        }
     }
     return @{ Names = $names; Groups = @($groups) }
 }

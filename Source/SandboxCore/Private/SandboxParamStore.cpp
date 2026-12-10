@@ -135,6 +135,11 @@ FSandboxParamStore& FSandboxParamStore::Get()
 }
 
 void FSandboxParamStore::DeclareNumber(const FString& Key) { DeclaredNumbers.Add(Key); }
+void FSandboxParamStore::DeclareNumber(const FString& Key, double AbsentValue)
+{
+	DeclaredNumbers.Add(Key);
+	DeclaredAbsent.Add(Key, AbsentValue);
+}
 void FSandboxParamStore::DeclareString(const FString& Key) { DeclaredStrings.Add(Key); }
 void FSandboxParamStore::DeclareState(const FString& State) { DeclaredStates.Add(State); }
 void FSandboxParamStore::AddValidator(FValidator Validator) { Validators.Add(MoveTemp(Validator)); }
@@ -143,6 +148,7 @@ FSandboxParamStore FSandboxParamStore::CloneSchema() const
 {
 	FSandboxParamStore Clone;
 	Clone.DeclaredNumbers = DeclaredNumbers;
+	Clone.DeclaredAbsent = DeclaredAbsent;
 	Clone.DeclaredStrings = DeclaredStrings;
 	Clone.DeclaredStates = DeclaredStates;
 	Clone.Validators = Validators;
@@ -405,7 +411,7 @@ bool FSandboxParamStore::CheckSchema(FString& OutError) const
 	TArray<FString> Missing;
 	for (const FString& Key : DeclaredNumbers)
 	{
-		if (!FileValues.Numbers.Contains(Key))
+		if (!FileValues.Numbers.Contains(Key) && !DeclaredAbsent.Contains(Key))
 		{
 			Missing.Add(Key);
 		}
@@ -480,7 +486,16 @@ bool FSandboxParamStore::FindNumber(const FString& Key, const FString& State, do
 		}
 		return Value != nullptr;
 	};
-	return (!State.IsEmpty() && Find(StateKey(State, Key))) || Find(Key);
+	if ((!State.IsEmpty() && Find(StateKey(State, Key))) || Find(Key))
+	{
+		return true;
+	}
+	if (const double* Absent = DeclaredAbsent.Find(Key))
+	{
+		OutValue = *Absent;
+		return true;
+	}
+	return false;
 }
 
 const TArray<TPair<FString, double>>& FSandboxParamStore::GetStateNumbers(const FString& State) const

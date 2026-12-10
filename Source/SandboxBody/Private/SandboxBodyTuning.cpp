@@ -240,10 +240,47 @@ namespace
 	}
 }
 
+namespace
+{
+	/** A joint angle of a pose of poses.json ("poses.<pose>.<joint>.<swing1|swing2|twist>_deg"; not the fingers'), which may be left out. */
+	bool IsPoseAngle(const FString& Key)
+	{
+		TArray<FString> Parts;
+		Key.ParseIntoArray(Parts, TEXT("."));
+		if (Parts.Num() != 4 || Parts[0] != TEXT("poses") || Parts[1] == TEXT("fingers"))
+		{
+			return false;
+		}
+		if (Parts[3] != TEXT("swing1_deg") && Parts[3] != TEXT("swing2_deg") && Parts[3] != TEXT("twist_deg"))
+		{
+			return false;
+		}
+		for (int32 Index = 0; Index < SandboxPoseJointCount; ++Index)
+		{
+			if (Parts[2] == SandboxPoseJoints[Index])
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
 void FSandboxBodyTuning::DeclareParams(FSandboxParamStore& Params)
 {
 	FSandboxBodyTuning Names;
-	VisitValues(Names, [&Params](const FString& Key, double&) { Params.DeclareNumber(Key); });
+	// A pose names only the joints it turns, and of each only the angles that are not 0 (AQ-26): an absent angle is 0.
+	VisitValues(Names, [&Params](const FString& Key, double&)
+	{
+		if (IsPoseAngle(Key))
+		{
+			Params.DeclareNumber(Key, 0.0);
+		}
+		else
+		{
+			Params.DeclareNumber(Key);
+		}
+	});
 	VisitRig(Names.Rig, [&Params](const TCHAR* Key, FName&) { Params.DeclareString(Key); });
 	Params.DeclareString(IdleAnimationKey);
 	VisitClips(Names, [&Params](const TCHAR* Key, FString&) { Params.DeclareString(Key); });

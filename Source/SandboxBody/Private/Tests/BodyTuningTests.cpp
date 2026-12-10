@@ -2,11 +2,15 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Dom/JsonObject.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "SandboxBodyTuning.h"
 #include "SandboxParamStore.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
 
 namespace
 {
@@ -122,6 +126,48 @@ bool FBodyTuningMissingTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the whole files load"), Store.LoadFromText(Documents, Error));
 	TestFalse(TEXT("a value over the top of its range is refused"), Store.SetOverrides(TEXT("behaviour.fear_fade_s=601"), Error));
 	TestTrue(TEXT("and the reason names it with its range"), Error.Contains(TEXT("behaviour.fear_fade_s = 601 is outside 0..600")));
+
+	// AQ-26: a pose names only the joints it turns: an angle of a pose's joint that the files leave out is 0 and may still be tuned
+	// by name, while any other value left out stays an error (above).
+	TSharedPtr<FJsonObject> PosesJson;
+	if (!TestTrue(TEXT("poses.json parses"), FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Documents.FindChecked(TEXT("poses.json"))), PosesJson) && PosesJson.IsValid()))
+	{
+		return false;
+	}
+	const TSharedPtr<FJsonObject> Stance = PosesJson->GetObjectField(TEXT("poses"))->GetObjectField(TEXT("stance"));
+	const TSharedPtr<FJsonObject> UpperArm = Stance->GetObjectField(TEXT("upperarm_l"));
+	TestTrue(TEXT("the stance turns the left upper arm"), UpperArm->GetNumberField(TEXT("swing1_deg")) != 0.0);
+	UpperArm->RemoveField(TEXT("swing1_deg"));
+	Stance->RemoveField(TEXT("neck_01"));
+	TMap<FString, FString> Sparse = Documents;
+	FString& SparsePoses = Sparse.FindChecked(TEXT("poses.json"));
+	SparsePoses.Reset();
+	FJsonSerializer::Serialize(PosesJson.ToSharedRef(), TJsonWriterFactory<>::Create(&SparsePoses));
+	FSandboxParamStore SparseStore = FSandboxParamStore::Get().CloneSchema();
+	if (!TestTrue(TEXT("files without an angle and a joint of the stance load"), SparseStore.LoadFromText(Sparse, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	FSandboxBodyTuning Read;
+	if (!TestTrue(TEXT("and give a valid tuning"), FSandboxBodyTuning::FromParams(SparseStore, FString(), Read, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	int32 Arm = INDEX_NONE;
+	int32 Neck = INDEX_NONE;
+	for (int32 Index = 0; Index < SandboxPoseJointCount; ++Index)
+	{
+		Arm = FString(SandboxPoseJoints[Index]) == TEXT("upperarm_l") ? Index : Arm;
+		Neck = FString(SandboxPoseJoints[Index]) == TEXT("neck_01") ? Index : Neck;
+	}
+	TestTrue(TEXT("the stance's joints are named"), Arm != INDEX_NONE && Neck != INDEX_NONE);
+	TestEqual(TEXT("the angle left out reads 0"), Read.Poses.Stance.Joints[Arm].Swing1Deg, 0.0);
+	TestEqual(TEXT("the joint left out reads 0"), Read.Poses.Stance.Joints[Neck].TwistDeg, 0.0);
+	TestTrue(TEXT("an angle left out is still tuned by name"), SparseStore.SetOverrides(TEXT("poses.stance.neck_01.twist_deg=5"), Error));
+	double Twist = 0.0;
+	TestTrue(TEXT("and reads its override"), SparseStore.FindNumber(TEXT("poses.stance.neck_01.twist_deg"), FString(), Twist) && Twist == 5.0);
 	return true;
 }
 

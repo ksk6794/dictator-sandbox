@@ -24,11 +24,6 @@
   },
   "events": [
     {
-      "t": 0.0,
-      "type": "console",
-      "command": "Sandbox.Tune assist.head.angular_nm_per_rad=0,muscles.neck.damping_s=0.05"
-    },
-    {
       "t": 3.0,
       "type": "effector",
       "effector": "hand_left",

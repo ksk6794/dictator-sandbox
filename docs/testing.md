@@ -21100,3 +21100,21 @@ its script compiles, and its default is now `copy,template,unrig,export`.
 
 The stand with its traces only at a wall gives the same hashes run by run as before (below, with the review's fixes). The
 acceptance, `Saved` under 30 GB over a week, is read from the gate's nights, which clear what is 72 hours old.
+
+## AQ-26: scenarios without repetition (10 December 2026)
+
+Decision 554. Three parts of the plan, two built:
+
+| Part | What | Result |
+| --- | --- | --- |
+| A scenario's `Sandbox.Tune` equal to the files' value | 233 found in 146 scenarios by `Tools\check-scenarios.ps1`; 231 taken out of 144 (124 events left empty went whole), the two that undo a live change kept (taking them out moved `tune_live_protect` and `tune_live_stay_down`, the only two scenarios whose hashes moved; the rule now leaves such a value alone) | `SCENARIOS OK: 440 scenarios, 540 Sandbox.Tune value(s), none equal to the files'`; a step of the gate |
+| Poses sparse | `poses.json` without its zero angles and its joints at rest (726 lines to 352); a pose's joint angle left out reads 0 (`FSandboxParamStore::DeclareNumber(Key, AbsentValue)`, given by the body only to `poses.<pose>.<joint>.<angle>`); `Tools\check-links.ps1` knows every angle of every pose, written or not, and `Tools\natural.ps1` reads one left out as 0 | the unit test `DictatorSandbox.Body.Tuning.MissingValueIsAnError` also loads files without an angle and without a joint of the stance, reads both 0 and tunes the absent one by name |
+| Variants in one file | not built: every tool finds a scenario by its file's name | put off by the decision |
+
+| Check | Result |
+| --- | --- |
+| Build, unit tests | 0 warnings; 126 |
+| Suite against `aq4` | 439 of 439 the same hashes |
+| `metrics_diff.py` against `aq4` | besides AQ-27's removed keys, only the run's record of the events taken out: `checks.all_events_applied` and `metrics.events_applied` (116 scenarios) and `control.tuning_source.overrides.<name>` for each value no longer set by an event; `control.tuning`, the values the body ran with, the same |
+| Sessions at seed 1 | SAME, takes 3 of 3 |
+| Documents | `LINKS OK` |
