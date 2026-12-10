@@ -9420,6 +9420,21 @@ void USandboxBodyController::PushToSolver()
 		SANDBOX_TIMED_SCOPE(ControlTargetCaches, BodyControls);
 		Control->UpdateTargetCaches(PushDeltaS);
 	}
+	// The weight's torques are turns of the muscles' targets taken in the cached pose's frame (GiveWeightTorque): given again on the
+	// cache just taken, not the one the first half saw, which was the pose of the frame before (a command jumped 533 N*m without).
+	// The bodies are where the first half sensed them: no step has been made since.
+	bSensing = true;
+	ON_SCOPE_EXIT
+	{
+		bSensing = false;
+	};
+	for (const FMuscle& Muscle : Muscles)
+	{
+		if (!Muscle.WeightNm.IsZero())
+		{
+			GiveWeightTorque(Muscle);
+		}
+	}
 	{
 		SANDBOX_TIMED_SCOPE(ControlUpdate, BodyControls);
 		Control->UpdateControls(PushDeltaS);

@@ -10535,3 +10535,51 @@ of 5); written down, not changed here.
 
 **Unchanged:** the editor's build, its suite and every session as before; the gate's commit check as before (the step is the night's,
 on Sundays).
+
+## AQ-20: the muscles on the frame's decision (10 December 2026)
+
+Stage C, decision 563; finding H1.
+
+**The lag, measured.** `Scenarios/pose_frame_lag.json`: the pelvis pinned and the assist off as in `clip_pose_hold`, the pose's blend
+0, a clip's pose asked at 2.0 s; a scenario's new `lag_probe` writes four joints frame by frame (`lag_probe.csv`: the muscle's target
+as the solver was handed it, the joint's turn relative to its parent; read only, no hash moved by it). The event is applied after
+frame 179's step (the runner ticks at the end of a frame), so the first step that could take the pose is frame 180's. Today the
+targets jump in frame 181 (upper arm 17.5 degrees, thigh 16.5, forearm 3.2) and the joints begin to turn in that same frame (the
+upper arm 1.53 degrees in it against 0.05 a frame before): **a frame late, 11.1 ms**, and only that, as the solver acts on a target
+in the step it is handed. The cause is the tick's order: the controller ticks after the mesh's animation
+(`AddTickPrerequisiteComponent(Mesh)`), takes that animation's pose for the muscles' targets, and what it asks of the animation in its
+tick (the clip, the limbs, the turns) is evaluated in the next frame's. A pose the controller decides on itself, a flinch after a hit,
+goes the same way: the scorecard's C8 and C9 read a target 0.011 s after the hit is felt.
+
+**The split, behind `solver.decide_before_pose` (0 in the files).** At 1 the mesh takes the controller's tick as its prerequisite, the
+tick decides before the mesh's animation evaluates, and a tick function of its own after the mesh's (`PushToSolver`) takes the
+targets' cache and pushes the controls. What the decisions read of the cache is then the pose of the frame before, which today's
+decisions made after the cache read as well. The weight's torques are given again on the new cache in the second half. At 1 the
+probe's targets jump in frame 180 and the joints turn in it: **0 frames late**. At 0 no hash moved: the suite against `aq4` 439 the
+same, 1 new (`pose_frame_lag`), 5 no longer run; `metrics_diff.py` only the new tuning key, in 426 scenarios; SESSIONS SAME, takes 3
+of 3; 127 unit tests; the self-test 15 of 15 headless and rendered; SHIP OK.
+
+**At 1** every hash moves. The whole suite (`Saved\Suites\aq20_on`): 20 of 440 fail, and the suite's limit of C25 is broken (a
+command's jump 533 N*m in `strike_punch_belly_steps`, 483 in `strike_kick_thigh` and `life_hurt_leg`, 477 in
+`prop_chair_strikes_back`, against 439; at 0 the largest is 394). Against `aq4` by AQ-29, outcomes moved in 81 scenarios: the pelvis's
+end drift in 36, steps in 26, the verdict in 20, a get-up's time in 19, a fall's direction in 13, the energy gained in 10, a fall
+begun or not in 3 (`getup_one_foot_stands` and `legs_kick_knee_outside_steps` fall, `prop_stick_two_hands_chest` stays up).
+**The yardstick**, the suite at 0 with the surface's friction 0.30001 for 0.3 (every contact moved in its last bits): 4 of 440 fail
+(`getup_drag_wrists_sit`, `legs_kick_ankle_back_gathers`, `legs_wall_side_stands`, `walk_slow_slap`), no limit broken, outcomes moved
+in 32 scenarios. The switch moves 2.5 times what chance does: the body's tuning was fitted to the frame's lag. The failing checks at
+1 are of the controller's own figures (the palms on the wall in the three `fall_hurt_wall_*`, the palms' gap in two knockdowns, a
+stance's error, a regroup's timing), not of a body that comes apart.
+
+The leg's jump looked at frame by frame (`strike_kick_thigh` with the probe on the right leg, 3.2 to 3.45 s): at 0 the calf's target
+jumps 13.4 degrees in one frame at 3.233 s, at 1 29.0 degrees at 3.356 s; a step's own target, made in another moment of a motion
+that has gone otherwise since 3.2 s; no jump made by the split itself was found.
+
+**The scorecard** (`Tools\natural.ps1 -Quick`, `aq20_off` and `aq20_on`): 23 criteria within their limits at 0, 24 at 1. At 1 the
+target after a hit 0.011 s to 0.000 (C8) and the reaction 0.011 s to 0.000 (C9); the longest empty pause after a fall 1.6 s to 0.0
+(C18); a blow's energy gained 24.6 J to 21.9 and the floor's depth 1.61 cm to 0.70 (C17); the time beyond a joint's range 4.0% to
+1.8% at most (C7); a step's foot down by 0.389 s to 0.367 (C10); the rest within a few hundredths.
+
+**For the owner:** `Saved\Films\aq20_pair\pair.mp4`, 20.3 s at real time, one run on the left at 0 and on the right at 1: a push at
+the chest from the side that steps (2 s), a blow at the chest from the front that fells (6 s), the lying and the get-up
+(`Saved\Tools\aq20\aq20_film.json`). Both step, fall, lie and rise to standing; the stills show no fault. At 1 only on his yes, and
+then the 20 scenarios and C25's limit with it.
