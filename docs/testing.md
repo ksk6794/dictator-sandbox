@@ -10767,3 +10767,58 @@ s and drifts away, never still, so the servo never starts, and the hold gives up
 10.7"). The arm does not reach its asked pose. Ruled out by measurement: that the decisions read another pose of the mesh at 1 (the
 mesh's bones against the bodies in the controller's tick, 0.00 cm at 0 and at 1: the component's pose is the bodies' in both). Not yet
 looked at: what the arm's drive is given (the weight's torques, the targets' velocities, the strengths) between the two halves.
+
+### AQ-20 at 1: the night's search for a common cause (10 to 11 December 2026, decision 570)
+
+The owner's order of the night: AQ-20 at 1 in the files with every scenario passing and C25's limit kept, by a common cause found
+between the two halves of the tick, not by fitting each scenario; or, if by the window's middle there is none and more than five
+fail, AQ-20 stays at 0. The search, each step measured with a temporary log taken out again (`Saved\Sweeps\aq20_*`):
+
+- **What the arm's drive is given.** `fall_hurt_wall_back` with a log of the palm's hold every ninth frame: at 0 and at 1 the
+  animation's hand comes to its wrist target (0.0 to 1.5 cm from 4.36 s on), and the body's hand stays where the arm's own error
+  leaves it, 10 to 16 cm (at 0) and 20 to 29 cm (at 1). What differs is the head: at 0 the body slides down the wall and its head
+  is still on the floor (z 13.5 cm) by 5.0 s; at 1 the body sits against the wall (the head at z 72 cm) until 4.7 s and slides
+  down from 4.75 to 5.4 s, so the hand chases a head that moves, is never still, and the hold gives up as it was built to. The
+  lag probe on both arms: no joint's error is larger at 1 for a target that holds still.
+- **What the decisions read.** In the controller's first half, every body of the mesh against its bone in the component's pose
+  that the decisions read (`GetComponentSpaceTransforms`): 0.00 cm and 0.03 degrees at 0 and at 1, all through a knockdown. The
+  editable pose is the animation's at 0 (the controller ticks after it) and the bodies' at 1 (before it); only the controls'
+  cache reads it, and the cache is taken after the animation at both. The decisions read the cache in three places only
+  (the weight's torques, given again on the new cache at 1; the head's asked turn; a get-up's measure), and a lying body has no
+  weight's torques.
+- **The lying palms** (`palm_knockdown_face`, the body still on the floor): at both the animation's hand reaches the wrist target
+  (0.0 cm) and the body's hand is 6 to 7 cm off it; at 1 the body lies 3.8 cm higher and 4 cm elsewhere, and the left hand rests
+  on the right hand on the face, which the hold counts as arrived (decision 140's `bOnHand`), its palm 4.6 cm from the face.
+- **The knockdown's palms** (`strike_kick_head_knockdown`, the same fall at both to 4.3 s): at 1 the left arm is caught (its
+  upper arm 115 to 130 degrees from its target for a second, the clavicle 37) and the hold gives up, nearest 39 cm.
+- **C25's jumps at 1** (`strike_kick_thigh` and `life_hurt_leg` 483 N*m, `prop_chair_strikes_back` 477): a log of the right
+  leg's placement around the landing: a step that touched the floor early has its point at the swing's height (16.2 cm) and is set
+  to the bone's (9.2 cm) in the landing tick, the knee's target 29 degrees in a frame. The frame mismatch found on 7 December
+  (the swinging leg solved in the component as the animation evaluates it, the landed leg in the frame the controller stored a
+  tick before) is the frame's lag itself and is gone at 1; what is left is the height, `balance.settle_smooth`'s (decision 13).
+  The suite at 1 with `settle_smooth` 1 (`Saved\Suites\aq20_ss`): `strike_kick_thigh` and `life_hurt_leg` pass, `prop_chair_strikes_back`
+  477 still, 22 fail (six standing scenarios on their edges among them): not a cure either.
+- **Edges or not.** The 20 failing scenarios and the three over C25 with the blow 3% weaker and stronger and the body 2 cm to
+  either side (`Tools\sweep.ps1 -Name aq20_var`, 89 files, at 0 and at 1): at 0 eleven of them fail in at least one variant
+  (edges a few centimetres tip), at 1 nine fail in every variant: the energy of the catch in `breath_lying_flat` and
+  `life_felled_from_behind` (42.2 to 43.3 J for 42; 40.4 to 40.8 at 0: the arms flung forward in the air, 3.38 to 3.48 s, the
+  muscles' own work), `palm_knockdown_face`, `getup_pull_arm_in_sit` (67 frames held for 100), `strike_punch_belly_steps` (7 to 8
+  steps for 6), `legs_side_40_stands` (the feet 1.3 to 1.9 cm fore and aft for 1), `life_regroup_soon`, `fall_hurt_wall_back`
+  (4 of 5) and `fall_hurt_wall_side` (4 of 5).
+- **Across the suite** (each metric at 0 against 1 over the 427 scenarios with a body): the largest target step comes one frame
+  earlier in 268 (as it should); a get-up stands as a plank longer in 100 and shorter in 19 (`control.get_up.plank_s` 0.071 s to
+  0.139 in the mean), its feet nearer (24.9 to 24.1 cm); the stagger shorter (0.611 s to 0.591); the decision margin higher in 260.
+  No metric moves the way a broken drive would.
+- **The scorecard** (`Tools\natural.ps1 -Quick -Label aq20_on22 -Tune solver.decide_before_pose=1 -Baseline aq20_off`, with AQ-22 on):
+  24 criteria within as in the evening; a hit's target and reaction 0.000 s (C8, C9), the longest pause after a fall 0.0 s (C18).
+
+**What it comes to.** There is no defect between the two halves: the arm's drive is handed the same pose, strength and weight, and
+the decisions read the same bodies. Every loop of the body now acts a frame sooner, the falls, slides, steps and arms go other
+ways, and of the 20 failing scenarios 13 lose a behaviour the owner took (the palms at the face and at the wall in five, the arms'
+catch at the wall, two get-ups, the regroup, a fall from a kick at the knee, the hand on the chest, a stick's second hit, three
+steps more after a punch) and 7 are bounds set at the figure of 0 (the catch's energy twice, the feet's 1 to 2 cm three times, the
+head's 2.28 m/s for 2.0, the feet wide 0.56 s for 0.5). Thirteen behaviours, each in its own scenario, are not mended by one change,
+and mended one by one they would be the fitting the owner forbade. By his rule AQ-20 stays at 0 (decision 570); the night goes
+on to item 2. What it would take: a part of its own that refits the behaviours at 1 with films of two halves, starting from the
+palms' hold (a hold that does not give up while its head still moves, and tries again once the body lies still) and the landing's
+height (`settle_smooth` with the standing scenarios' edges looked at in films).
