@@ -21,7 +21,7 @@
       "why": "the hands, the foot and the tools: the scenarios, the pull and sweep tables, a session's replay and the headset's movement without a person"
     },
     {
-      "paths": ["Source/SandboxScenario/**", "Source/SandboxCore/**", "Scenarios/**"],
+      "paths": ["Source/SandboxHarness/**", "Source/SandboxSession/**", "Source/SandboxMeasure/**", "Source/SandboxCharacter/**", "Source/SandboxCore/**", "Scenarios/**"],
       "run": [
         "Tools\\suite.ps1 -Baseline <name>",
         "Tools\\check-scenarios.ps1"

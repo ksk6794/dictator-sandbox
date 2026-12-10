@@ -41,6 +41,7 @@ switches and what each does: [`docs/commands.md`](docs/commands.md) and the scri
 | Every tool's hashes against a kept measurement | `bench.ps1 -Hashes -Label <name> -Against <name>` |
 | An interactive session; its self-test; in the headset | `play.ps1`; `play.ps1 -Smoke`; `play.ps1 -VR` (never in unattended work) |
 | A session's hands recorded and replayed | `record-replay.ps1` |
+| The game as it ships: a Shipping build without the harness, cooked, its session started | `ship-check.ps1` |
 | The face: films, probe, the steps after a face build | `face-film.ps1`, `face-probe.ps1`, `face-rebuild.ps1` |
 | Assets from specs; lighting; the MetaHuman | `gen-assets.ps1`; `bake-lighting.ps1`; `metahuman.ps1` |
 | The headset's frame against its budget, on the desktop | `frame-budget.ps1` |
@@ -59,19 +60,23 @@ session** run `clean-saved.ps1` after the last commit, once no run is under way 
 
 ## Layout
 
-`Source/SandboxCore` shared services (logging, JSON, the tuning store, chance, units); `Source/SandboxBody` the simulated body and
-its controller, behaviours and senses; `Source/SandboxInteraction` the player's hands, foot, pawn and tools; `Source/SandboxScenario`
-the scenario runner, the job queue, the session, the overlays and the face's rig; `Source/SandboxXR` a layer between the engine's
-OpenXR plugin and the runtime; `Source/SandboxEditor` the asset generators. `Specs/` the specs assets are generated from,
+`Source/SandboxCore` shared services (logging, JSON, the tuning store, chance, units, the command bus); `Source/SandboxBody` the
+simulated body and its controller, behaviours and senses; `Source/SandboxInteraction` the player's hands, foot, pawn and tools;
+`Source/SandboxCharacter` the face's rig and the things with mass; `Source/SandboxSession` the scene, the feed and the session;
+`Source/SandboxMeasure` the measures, the tally, the face's probe and the overlays; `Source/SandboxHarness` the scenario runner and
+the job queue; `Source/SandboxXR` a layer between the engine's OpenXR plugin and the runtime; `Source/SandboxEditor` the asset
+generators. `Specs/` the specs assets are generated from,
 `Scenarios/` scenario files, `Config/Tuning/` every tunable number, `Baselines/` small baselines a decision names, `Recordings/`
 sessions' hands that scenarios replay, `Tools/` the scripts (their helpers the module `Tools/SandboxTools`, `Tools/python` the
 editor's and Blender's scripts). Each in full: [`docs/layout.md`](docs/layout.md).
 
 ## Rules
 
-- **Module dependencies.** `SandboxBody` and `SandboxInteraction` must not depend on each other; they meet only as rigid bodies in
-  the physics world. Both may depend on `SandboxCore`. `SandboxScenario` may depend on all of them; nothing depends on it.
-  `SandboxXR` depends on none of them and nothing depends on it.
+- **Module dependencies** (AQ-15). `SandboxBody` and `SandboxInteraction` must not depend on each other; they meet only as rigid
+  bodies in the physics world. Both may depend on `SandboxCore`. `SandboxCharacter` depends on the body and not on the hands;
+  `SandboxSession` on those four. `SandboxMeasure` and `SandboxHarness` are developer's modules that a Shipping build leaves out
+  (`Tools\ship-check.ps1`): nothing of the game depends on them, and nothing at all on the harness; the session asks the overlays
+  only through `ISandboxOverlayQuery`. `SandboxXR` depends on none of them and nothing depends on it.
 - **No Blueprint logic, no Animation Blueprints.** Gameplay, input and animation logic are C++. The one exception is Epic's
   `ABP_Body_PostProcess`, which the MetaHuman brings and the engine runs after `USandboxAnimInstance` (`docs/pitfalls.md`, assets).
 - **Text is the source of truth.** Never hand-edit `.uasset` or `.umap` files. Generated assets come from `Specs/` through the
@@ -82,7 +87,8 @@ editor's and Blender's scripts). Each in full: [`docs/layout.md`](docs/layout.md
   says why it is fixed (decision 261).
 - **The pawn does not know the character and the character does not know the pawn.** The character feels a hand through its own
   contact events; what needs the character itself the pawn requests through a delegate that `USandboxPlaySubsystem` carries out;
-  commands to the body and the overlay's toggle go out as console commands.
+  commands to the body go on the core's command bus (`FSandboxCommandBus`; the console's `Sandbox.Command` is its wrapper) and the
+  overlay's toggle as a console command.
 - **A scenario run has no pawn.** A scenario's world holds only what its file puts there; hands come from `effector` events.
 - **Overlays only look, and measuring changes nothing.** A run gives the same hashes with overlays and without, and a new metric
   is checked that way before it is used.

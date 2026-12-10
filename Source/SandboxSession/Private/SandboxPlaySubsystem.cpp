@@ -8,9 +8,11 @@
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -113,6 +115,23 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	}
 	// The scenario's scene as its run has it (decision 259): a body that perceives if the scenario's does, or with -PlayPerception.
 	bPerception = bPerception || Spec.bPerception;
+
+	// The scenario's map, opened by the session itself where the command line's map was not: a Shipping game ignores a map named on
+	// its command line (the engine's UE_ALLOW_MAP_OVERRIDE_IN_SHIPPING) and starts in its default one (AQ-15). Once a process: a map
+	// that does not load leaves the session in the default one, which then fails below as a world without the scenario's map.
+	if (!Spec.MapPath.IsEmpty() && !InWorld.GetOutermost()->GetName().EndsWith(FPackageName::GetShortName(Spec.MapPath)))
+	{
+		static bool bMapOpened = false;
+		if (!bMapOpened)
+		{
+			bMapOpened = true;
+			UE_LOG(LogSandbox, Display, TEXT("Play session: opening the scenario's map %s (the world is %s)"), *Spec.MapPath, *InWorld.GetOutermost()->GetName());
+			UGameplayStatics::OpenLevel(&InWorld, FName(*Spec.MapPath));
+			return;
+		}
+		Fail(FString::Printf(TEXT("the scenario's map %s did not load; the world is %s"), *Spec.MapPath, *InWorld.GetOutermost()->GetName()));
+		return;
+	}
 
 	// Asked for the headset and there is none: a window with desktop hands would look like a session that
 	// worked. The session ends and says why.
@@ -1418,7 +1437,12 @@ void USandboxPlaySubsystem::TickSmoke()
 		const int32 Lines = Overlay ? Overlay->GetDrawnLineCount(OverlayWorld) : 0;
 		const int32 Labels = Overlay ? Overlay->GetDrawnLabelCount(OverlayWorld) : 0;
 		const FString Detail = FString::Printf(TEXT("layers '%s': %d line segments, %d lines of text"), Overlay ? *Overlay->LayerNames(Layers) : TEXT("no overlays"), Lines, Labels);
-		if (FApp::CanEverRender())
+		if (!ISandboxOverlayQuery::Find())
+		{
+			// A build without the developer's modules (Shipping, AQ-15) has no overlays: the key does nothing, and that is the check.
+			Check(TEXT("overlays_absent_from_this_build"), !Overlay && Layers == 0, TEXT("no overlays' module in this build"));
+		}
+		else if (FApp::CanEverRender())
 		{
 			Check(TEXT("overlays_draw"), Overlay && Layers == Overlay->AllLayers() && Lines > 50 && Labels > 3, Detail);
 		}
@@ -1589,6 +1613,9 @@ void USandboxPlaySubsystem::FinishSmoke()
 	Root->SetBoolField(TEXT("pass"), bSmokePass);
 	Root->SetStringField(TEXT("scenario"), Spec.Name);
 	Root->SetBoolField(TEXT("rendered"), FApp::CanEverRender());
+	// The world the session ran in, and the build's configuration: a Shipping build that missed its map says so (AQ-15).
+	Root->SetStringField(TEXT("world"), GetWorldRef().GetOutermost()->GetName());
+	Root->SetStringField(TEXT("configuration"), LexToString(FApp::GetBuildConfiguration()));
 	Root->SetNumberField(TEXT("frames"), SmokeFrame);
 	Root->SetArrayField(TEXT("checks"), SmokeChecks);
 	FString Error;

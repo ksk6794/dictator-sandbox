@@ -234,7 +234,7 @@ The speed-up must break no rule of `CLAUDE.md`. The ones this work touches:
   as new). Source files are edited with the editor, not with shell one-liners.
 - **The DDC.** Runs, sessions without the headset and the tests use the cache graph without the Zen server (decision 6).
   `Config\DefaultEngine.ini`, the owner's editor, the generator, the lighting bake and anything in the headset are not changed.
-- **Modules.** The queue and the measurements live in `SandboxScenario`. Splitting the controller (SP-10, if it is done) adds no
+- **Modules.** The queue lives in `SandboxHarness` and the measurements in `SandboxMeasure` (AQ-15; `SandboxScenario` until then). Splitting the controller (SP-10, if it is done) adds no
   dependency between `SandboxBody` and `SandboxInteraction`.
 - **Headset.** The pool runs with `-nohmd -DisablePlugins=OpenXR -nullrhi`; no pool process is started while a run in the headset
   is going (SP-4, SP-5); runs in the headset happen only on the owner's word, as now.

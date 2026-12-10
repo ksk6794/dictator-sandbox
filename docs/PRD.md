@@ -301,13 +301,16 @@ Read top down: three interchangeable sources produce target poses, effectors tur
 | `SandboxCore` | Runtime | Parameter store with JSON loading, hot reload, console and command-line overrides; JSON helpers; chance with a seed (`FSandboxChance`); which shapes collide (`SandboxShapes`); units (`SandboxUnits.h`); logging |
 | `SandboxBody` | Runtime | NPC actor, Physics Control setup, muscles, balance assist, balance controller, state machine, reactions, native animation instance |
 | `SandboxInteraction` | Runtime | Effector component, grab constraints, strike verbs, target-source interface; player pawn with desktop and OpenXR sources, cameras, locomotion |
-| `SandboxScenario` | Runtime | Scenario loader and runner, metrics recorder, the interactive session that puts character and player into one world, session recorder, debug overlays and console commands; things with mass in a scene, the authority's tally, the measures of naturalness; the MetaHuman face posed by its rig (`USandboxFaceRigComponent` with its layers, life, reactions and probe) |
+| `SandboxCharacter` | Runtime | The MetaHuman face posed by its rig (`USandboxFaceRigComponent` with its layers, life and reactions); things with mass of several boxes (`USandboxPropComponent`) |
+| `SandboxSession` | Runtime | The scene of a scenario file built in a world, what the hands hold told to the body, the interactive session that puts character and player into one world, session recorder, dynamic resolution |
+| `SandboxMeasure` | DeveloperTool | The measures of naturalness, the authority's tally, the face's probe, debug overlays |
+| `SandboxHarness` | DeveloperTool | Scenario runner, metrics recorder, the job queue (AQ-15: the rest of the former `SandboxScenario`) |
 | `SandboxEditor` | Editor only | `GenerateAssets` commandlet: physics asset, room map; a groom's strands out to a file and back (`USandboxGroomStrands`). Art is imported by the editor's Python (`Tools/python`) |
 
 ### Rules that keep it simple
 
-- `SandboxBody` and `SandboxInteraction` do not depend on each other. The body learns about hits from its own contact events; a grab is a constraint on whatever body the hand touched. The two test tools that need the character itself, the calibrated impulse and the reset, are requests the pawn raises and `SandboxScenario` carries out.
-- Both depend only on `SandboxCore`. `SandboxScenario` depends on all three and nothing depends on it.
+- `SandboxBody` and `SandboxInteraction` do not depend on each other. The body learns about hits from its own contact events; a grab is a constraint on whatever body the hand touched. The two test tools that need the character itself, the calibrated impulse and the reset, are requests the pawn raises and `SandboxSession` carries out.
+- Both depend only on `SandboxCore`. `SandboxCharacter` depends on the body, not the hands; `SandboxSession` on those four. `SandboxMeasure` and `SandboxHarness` are developer's modules a Shipping build leaves out; nothing depends on the harness (AQ-15). The body's commands go on the core's command bus, `FSandboxCommandBus`.
 - One interface carries the desktop and VR split: a target source returns a pose and a grip value per effector each tick.
 - No Blueprint classes. Actors, components, input and the game mode are C++; the map contains only static geometry and lighting.
 - Engine plugins used: Physics Control, OpenXR, MetaHuman Character, Hair Strands and the Alembic hair importer, Python scripting (DLSS waits for M5). No third-party gameplay plugins.

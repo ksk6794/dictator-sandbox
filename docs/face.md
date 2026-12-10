@@ -60,7 +60,7 @@ look in F11 (`face.pupil_aim` and `face.lid_follow` are part of the rest since d
 body in F12. A headless run poses the face by its rig when its scenario gives `body.face_controls` (F1's probe, `face_alive`,
 `face_reacts`).
 
-- **The rig poses the face.** `USandboxFaceRigComponent` (`Source/SandboxScenario/Private/SandboxFaceRigComponent.cpp`) runs the
+- **The rig poses the face.** `USandboxFaceRigComponent` (`Source/SandboxCharacter/Private/SandboxFaceRigComponent.cpp`) runs the
   MetaHuman's rig (RigLogic, from the face mesh's DNA) for raw controls by name and gives the bones to a native animation
   instance. It touches no body and nothing a run measures; a headless run makes no face rig.
 - **The rig's wrinkle maps reach the skin behind a switch at 0** (F1). The rig has 82 "animated maps", each of 41 twice, for the

@@ -10183,8 +10183,8 @@ do not name the character. Not done: a check that the manifests are current in t
 
 ## AQ-15: modules by what they are, waiting (10 December 2026)
 
-Not built (decision 551). The plan's layout moves the face rig (`Source/SandboxScenario/Private/SandboxFaceRigComponent.cpp`) and the
-overlays (`Source/SandboxScenario/Private/SandboxOverlaySubsystem.cpp`) to modules of their own; a module is its folder, so each move is
+Not built (decision 551). The plan's layout moves the face rig (`Source/SandboxCharacter/Private/SandboxFaceRigComponent.cpp`) and the
+overlays (`Source/SandboxMeasure/Private/SandboxOverlaySubsystem.cpp`) to modules of their own; a module is its folder, so each move is
 a commit of the file, and the owner's instruction of 10 December has those two files (with `SandboxTiming*` and `TimingTests`) as the
 second session's, not to be committed. `git status` lists them as changed; `git diff` shows nothing in them (a stat that differs, not
 their text), but they stay where they are until that session has committed them. Measured instead, as the first of AQ-15's acceptances:
