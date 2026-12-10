@@ -46,6 +46,8 @@
 # and counted, not judged (owner's decision during part 4): where the table allows one outcome a difference breaks the
 # table anyway, and where it allows a step or a fall, or a capture point lands at the threshold of a step, the outcome
 # is chaotic and a mirror rule judged luck. Every run must pass its own checks (no NaN, joint stretch within the limit).
+# R4's step bound (decisions 127, 128, 150, 451, 573) is counted and listed, not judged: at 80 N*s into the chest or the pelvis two
+# steps at most, at 30 N*s on the head one; a fall is over it (matrix.json, r4_step_bound).
 #
 # Prints one row per body and direction, writes <Out>\matrix.json. Exit code: 0 no judged rule is broken,
 # 1 a rule is broken, 2 a run produced no result.
@@ -257,6 +259,17 @@ foreach ($impulse in $impulseList) {
     }
 }
 
+# R4's bound (decisions 127, 128, 150, 451; decision 573), reported and not judged: one or two steps at 80 N*s into the chest or the
+# pelvis, one step (and the follow, a regrouping step, which is not counted) at 30 N*s on the head. A fall is over the bound.
+$bound = @()
+foreach ($result in $results) {
+    $most = -1
+    if ($result.impulse_ns -eq 80 -and ($result.body -eq 'spine_04' -or $result.body -eq 'pelvis')) { $most = 2 }
+    elseif ($result.impulse_ns -eq 30 -and $result.body -eq 'head') { $most = 1 }
+    if ($most -ge 0 -and ($result.fell -or $result.steps -gt $most)) { $bound += "$($result.name): $($result.outcome) (steps $($result.steps)), the bound $most" }
+}
+$boundCells = @($results | Where-Object { ($_.impulse_ns -eq 80 -and ($_.body -eq 'spine_04' -or $_.body -eq 'pelvis')) -or ($_.impulse_ns -eq 30 -and $_.body -eq 'head') }).Count
+
 Write-MatrixSummary -File (Join-Path $Out 'matrix.json') -Tool 'push-matrix' -Ok ($broken.Count -eq 0) -Results $results -Seconds $seconds -Tune $Tune -Fields ([ordered]@{
     rules        = $Rules
     enforced_ns  = $enforced
@@ -269,6 +282,7 @@ Write-MatrixSummary -File (Join-Path $Out 'matrix.json') -Tool 'push-matrix' -Ok
     broken_rules = $broken
     notes        = $notes
     mirror_differences = $mirrors
+    r4_step_bound = [ordered]@{ cells = $boundCells; over = $bound }
 }) | Out-Null
 
 # Table: one row per body and direction, one column per impulse. s stood, h held, S stepped (with the count),
@@ -301,6 +315,8 @@ foreach ($impulse in $impulseList) {
     Write-Output ("  {0,5} N*s ({1}): stood {2}, held {3}, stepped {4}, fell {5}; pass {6}, pending {7}, fail {8}; shuffles under {10:N0} cm {9}" -f $impulse, $judgedText, $c.stood, $c.held, $c.stepped, $c.fell, $c.pass, $c.pending, $c.fail, $c.shuffles, $StepMinCm)
 }
 foreach ($line in $broken) { Write-Output "  BROKEN: $line" }
+Write-Output ("  R4's step bound (80 N*s chest and pelvis two steps, 30 N*s head one): {0} of {1} cells over (reported, not judged)" -f $bound.Count, $boundCells)
+foreach ($line in $bound) { Write-Output "  OVER: $line" }
 Write-Output ("  mirror-image pairs that end differently: {0} (reported, not judged)" -f $mirrors.Count)
 foreach ($line in $mirrors) { Write-Output "  MIRROR: $line" }
 Write-Output "  result: $(Join-Path $Out 'matrix.json')"
