@@ -20,7 +20,7 @@
 # (a session in the middle of a change, whose half-made code would fail the build), unless that commit has waited 3 hours: it is
 # then checked with the files named in its verdict.
 # While a gate runs, the tools that start an engine process or a build wait for it (Wait-Gate in Tools\common.ps1); the gate's
-# own runs do not (SANDBOX_GATE), and go to no pool (SANDBOX_NO_POOL). The smoke tier and the check set write into folders of
+# own runs do not (SANDBOX_GATE), and go to no pool a person started (SANDBOX_NO_POOL): to pools of their own (AQ-30). The smoke tier and the check set write into folders of
 # their own (Saved\Suites\gate_smoke, Saved\Checks\gate_night), never into the latest suite a baseline is made of.
 # Writes Saved\Gate\commits\<id>.json (and every commit since the last checked one, which the check of the newest covers),
 # Saved\Gate\nights\<date>.json, Saved\Gate\latest.json, one line a run in Saved\Gate\gate.log, what each step printed under

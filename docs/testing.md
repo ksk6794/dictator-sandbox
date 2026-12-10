@@ -10874,3 +10874,43 @@ right side where it turned over the left, and stands. The film of two halves, `S
 following the body): the palms on the chest the same to the eye, both get-ups natural, the one at 1 standing up facing the camera.
 Left: the arm's bend, ranges and aim (`SetLimbBend`, `SetLimbRanges`, `SetLimbEndAim`, `SetLimbBoneFrame`) are still set by their
 users without the claims; they are the limb's shape, not its target, and a refused user's `PlaceArm` and palm do not reach them.
+
+## AQ-30, the second step: the pool the one way headless jobs run (10 to 11 December 2026, the night, decision 572)
+
+Decision 555 put off the second step of AQ-30: the pool as the only way of running, a tool without a pool starting one for its run
+and stopping it, the check set's own queue gone. Built in the night, in the tools alone (`Tools\SandboxTools`, `checks.ps1`,
+`natural.ps1`, `scenario.ps1`; no engine code):
+
+- **A pool wherever there was a queue of headless jobs.** `Invoke-ScenarioBatch` hands its headless jobs at 90 frames a second to a
+  pool, always: a check set's, `Tools\pool.ps1`'s with today's fingerprint, or else one the call makes for them and stops
+  (`Enter-RunPool`, `Exit-RunPool`). Such a pool is `Tools\pool.ps1`'s files under `Saved\Queue\pool_<id>` (its `pool.json` beside
+  its queue, as the engine's process looks for it, and the owner's id, so that no cleaning of old queues takes it), named to the
+  process and the tools it starts in `SANDBOX_POOL_ROOT`; it starts with no process, and whoever waits for a job of it starts them
+  (`Update-Pool`), within the machine's room, asking the idle processes of `Tools\pool.ps1`'s pool to give way. `scenario.ps1`'s
+  headless run goes the same way. Every pool function works on the pool `SANDBOX_POOL_ROOT` names, or else on `Tools\pool.ps1`'s;
+  `Stop-Pool` stops `Tools\pool.ps1`'s by default, as a build, a content tool and a run in the headset need.
+- **The check set's queue gone.** `Enter-CheckSet` (in place of `Enter-CheckQueue`) makes the set's pool of `-Parallel` processes
+  (`SANDBOX_CHECK_SET` marks the set for the tools it starts, which join it); `Update-CheckQueue`, the owner's keeping of processes
+  and its grant of a run alone are gone with it: the tools top the pool up themselves (`Submit-PoolJobs`, the old submitter, now
+  only the pool's). A run that must be alone inside a set (the suite's second run of a scenario over the step limit) writes a
+  request into the pool's queue (`Invoke-AloneInPool`): the pool starts no process while one is there, its processes take what is
+  left in its queue and then give way, and the run starts when none of them runs and no other engine process either (two minutes
+  at most after the pool's last); requests go in the order they were made, and one whose process has ended is taken away.
+- **Kept with a queue of their own**, as decision 555 said they must: a renderer, console variables, overlays (now kept out of a
+  pool too: a pool's process has none), another frame rate, the headset, and `SANDBOX_SEPARATE_PROCESSES=1`.
+  `SANDBOX_NO_POOL=1` (the gate, `repeatability.ps1`) now means no pool a person started: their calls get pools of their own, and
+  `repeatability.ps1`'s runs still each a process of its own.
+
+| Check | Result |
+| --- | --- |
+| One scenario (`getup_left`), no pool running | the same hashes (87de7168, 82bc32f7); 9.7 and 9.8 s against 10.1 and 10.1 s in a process of its own |
+| The smoke tier, no pool running; then through `pool.ps1 -Start` | 31 of 31, 18.8 s; 31 of 31 through the pool, 11.3 s; `POOL STOPPED`; no `pool_*` folder left |
+| `natural.ps1 -Quick` (a check set with the compliance table as a tool of its own), the new tools and the old | 92 runs, every hash the same |
+| A run alone inside a set, with 15 jobs of another tool in the set's pool | the pool's three processes emptied its queue, gave way, and the run went alone (one engine process from then to its end); its hashes those of `drop_passive` |
+| The whole suite against `aq20_start` | 440 of 440, the same hashes, no outcome changed |
+| `bench.ps1 -Hashes -Label aq30_pool -Against aq28` | every tool's verdict passed; 1,608 the same, 601 changed, 10 missing, 2 new: all of them the switches turned on since `aq28` was kept (AQ-17, AQ-18 and AQ-22, decisions 567 to 569) and AQ-27's deleted scenarios, not the tools; `checks` through one pool, 8 processes started, 8 at once at most |
+| `bench.ps1 -Hashes -Label aq30_before -Against aq30_pool`, the old tools on the same build | `SAME`: 2,211 runs and files with the same hashes, 0 changed, 0 missing, 0 new; the verdicts the same in 25 of 25 tools. The check set of seven tools 272.4 s through its pool with 8 engine processes started, against 315 s through its queue with 24 |
+
+`Tools\common.ps1` stays 7 lines; the module 1,422 lines to 1,445 in its eight parts (`CheckSet.ps1` 284 to 204, `Pool.ps1` 302 to 410,
+`Queue.ps1` 322 to 317). AQ-30's acceptance is met: `bench.ps1 -Hashes` the same on every tool, `common.ps1` under 600 lines. What is
+left of AQ-30 is its later piece, the tools as one command line in Python, which the item leaves to the owner's wish.

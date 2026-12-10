@@ -1,5 +1,5 @@
-# Several tools of runs through one queue (docs/fast-checks.md, SP-3): the plans of every tool asked for go into one queue of
-# engine processes, the longest jobs first whichever tool planned them, and each tool gets the rounds it asks for (the stand's
+# Several tools of runs through one pool (docs/fast-checks.md, SP-3; a pool of the set's own since AQ-30): the plans of every tool
+# asked for go into one queue of engine processes, the longest jobs first whichever tool planned them, and each tool gets the rounds it asks for (the stand's
 # draws again, the grab's probes and pulls); then every tool's verdict. In place of a battery that runs the tools one after
 # another, each starting its processes again.
 #   powershell -ExecutionPolicy Bypass -File Tools\checks.ps1 -What suite,matrix,knockdowns,seeds
@@ -11,10 +11,10 @@
 #                                suite into Saved\Suites\checks_<label>, the seeds into Saved\Matrix\getup_seeds\checks_<label>,
 #                                the scorecard into Saved\Natural\checks_<label>, natural_quick into checks_quick_<label>, latest_quick without a label) and leaves the tools' usual folders, which
 #                                baselines are made of, as they were. Without it each tool writes where it always does
-#   ... -Parallel 8              engine processes of the queue
-# Each tool runs as it does alone, as a process of its own; inside the set its runs go to the set's queue instead of processes
-# of its own (Invoke-ScenarioBatch; the suite's second run of a scenario over the step limit runs alone after the queue has
-# emptied, as it does alone). What each printed is kept in Saved\Checks\<label or 'latest'>\<tool>.txt.
+#   ... -Parallel 8              engine processes of the set's pool
+# Each tool runs as it does alone, as a process of its own; inside the set its runs go to the set's pool instead of a pool
+# of their own (Invoke-ScenarioBatch; the suite's second run of a scenario over the step limit runs alone after the pool's
+# processes have gone, as it does alone). What each printed is kept in Saved\Checks\<label or 'latest'>\<tool>.txt.
 # Prints the verdict of the set first, then each tool's verdict line and its seconds (from its first job's start to its
 # verdict); writes Saved\Checks\<label or 'latest'>\checks.json. Exit code: 0 every tool passed, 1 a tool did not, 2 a tool
 # gave no result or the set could not run.
@@ -28,7 +28,7 @@ param(
 
 if ($Label -and $Label -notmatch '^[A-Za-z0-9_\-\.]+$') { Write-Output "CHECKS ERROR: -Label takes letters, digits, '_', '-' and '.', not '$Label'"; exit 2 }
 if ($Tune -and -not $Label) { Write-Output 'CHECKS ERROR: -Tune needs -Label: tuned runs must not land where baselines are made of'; exit 2 }
-if ($env:SANDBOX_CHECK_QUEUE) { Write-Output 'CHECKS ERROR: a check set runs inside another one'; exit 2 }
+if ($env:SANDBOX_CHECK_SET) { Write-Output 'CHECKS ERROR: a check set runs inside another one'; exit 2 }
 $setName = 'latest'
 if ($Label) { $setName = $Label }
 $work = Join-Path $RepoRoot "Saved\Checks\$setName"
@@ -84,7 +84,7 @@ foreach ($name in $names) {
     if (-not (Get-CheckTool $name)) { Write-Output "CHECKS ERROR: '$name' is no tool of a check set (suite, matrix, knockdowns, stand, seeds, compliance, natural, natural_quick, grabs, kicks, links)"; exit 2 }
 }
 $started = Get-Date
-$queue = Enter-CheckQueue -Parallel $Parallel
+$null = Enter-CheckSet -Parallel $Parallel
 $children = @()
 foreach ($name in $names) {
     $tool = Get-CheckTool $name
@@ -105,8 +105,8 @@ foreach ($name in $names) {
 }
 $env:SANDBOX_CHECK_TOOL = $null
 Wait-CheckChildren -Children @($children | ForEach-Object { $_.process })
-$firstJobs = Get-CheckQueueFirstJobs
-$queueEnd = Exit-CheckQueue
+$firstJobs = Get-CheckSetFirstJobs
+$queueEnd = Exit-CheckSet
 $seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 
 $results = @()
@@ -145,7 +145,7 @@ Write-JsonFile (Join-Path $work 'checks.json') ([ordered]@{
 $word = 'OK'
 if ($broken.Count -gt 0) { $word = 'ERROR' } elseif ($failed.Count -gt 0) { $word = 'FAILED' }
 $summary = @($results | ForEach-Object { '{0} {1}' -f $_.tool, $(if ($_.outcome -eq 'ok') { 'ok' } elseif ($_.outcome -eq 'failed') { 'FAILED' } else { "ERROR (no result, exit $($_.exit_code))" }) }) -join ', '
-Write-Output ("CHECKS {0}: {1} tool(s) in {2} s through one queue ({3} engine process(es) started, {4} at once at most): {5}{6}" -f $word, $results.Count, $seconds, $started_processes, $most, $summary, $lostNote)
+Write-Output ("CHECKS {0}: {1} tool(s) in {2} s through one pool ({3} engine process(es) started, {4} at once at most): {5}{6}" -f $word, $results.Count, $seconds, $started_processes, $most, $summary, $lostNote)
 foreach ($result in $results) {
     Write-Output ('  {0,-14} exit {1} {2,7:N1} s  {3}' -f $result.tool, $result.exit_code, [double]$result.seconds, $result.verdict)
 }

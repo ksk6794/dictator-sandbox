@@ -4,14 +4,34 @@
 # --- The pool (Tools\pool.ps1; docs/fast-checks.md, SP-4; docs/recon/sp4_plan.md) --------------------------------------------
 # Engine processes that wait for jobs after their queue is empty (-ScenarioPoolIdleS, UScenarioBatchSubsystem), on one queue,
 # Saved\Pool\queue, with Saved\Pool\pool.json naming them and the fingerprint they were started with. Invoke-ScenarioBatch hands a
-# live pool with today's fingerprint its headless jobs, as a tool in a check set hands the set's queue its jobs (Submit-CheckJobs),
-# and tops the pool up while its jobs wait. Nothing of it runs unless Tools\pool.ps1 -Start has started a pool; SANDBOX_NO_POOL=1
-# ignores a running one.
+# live pool with today's fingerprint its headless jobs, through Submit-PoolJobs,
+# and tops the pool up while its jobs wait. SANDBOX_NO_POOL=1 ignores a running one.
+# Since AQ-30's second step it is the one way headless jobs at 90 frames a second run: a check set, and a call of
+# Invoke-ScenarioBatch that finds no pool to take its jobs, makes a pool of its own (Enter-RunPool) under Saved\Queue\pool_<id>, with
+# the same files as Tools\pool.ps1's (pool.json beside its queue), names it in SANDBOX_POOL_ROOT for itself and the tools it starts,
+# and stops it at its end (Exit-RunPool). Every function here works on the pool SANDBOX_POOL_ROOT names, or else on Tools\pool.ps1's.
 
-$script:PoolMode = $false
+# What the last top-up said of the machine's room, said once (Update-Pool).
+$script:PoolRoomNote = $null
 
-function Get-PoolDir { return (Join-Path $RepoRoot 'Saved\Pool\queue') }
-function Get-PoolFile { return (Join-Path $RepoRoot 'Saved\Pool\pool.json') }
+function Get-SharedPoolRoot { return (Join-Path $RepoRoot 'Saved\Pool') }
+
+function Get-PoolRoot {
+    # The folder of the pool in use: a check set's or a call's own (SANDBOX_POOL_ROOT), or else Tools\pool.ps1's.
+    if ($env:SANDBOX_POOL_ROOT) { return $env:SANDBOX_POOL_ROOT }
+    return (Get-SharedPoolRoot)
+}
+
+function Get-PoolDir { return (Join-Path (Get-PoolRoot) 'queue') }
+function Get-PoolFile { return (Join-Path (Get-PoolRoot) 'pool.json') }
+
+function Use-PoolRoot {
+    # Runs $Do on the pool of the folder $Root (Stop-Pool, Request-PoolYield on a pool other than the one in use).
+    param([string]$Root, [scriptblock]$Do)
+    $previous = $env:SANDBOX_POOL_ROOT
+    $env:SANDBOX_POOL_ROOT = $Root
+    try { return (& $Do) } finally { $env:SANDBOX_POOL_ROOT = $previous }
+}
 
 function Get-PoolPrint {
     # What a pool's process reads once at its start and a job then depends on: the project's DLLs, the engine's settings, the
@@ -52,7 +72,7 @@ function Read-Pool {
 function Lock-Pool {
     # The pool's file is read, changed and written by several tools at once (pool.ps1, submitters topping the pool up, Stop-Pool):
     # each holds this lock file open alone for that time, 30 s at most. Dispose the returned stream to let go.
-    $path = Join-Path $RepoRoot 'Saved\Pool\pool.lock'
+    $path = Join-Path (Get-PoolRoot) 'pool.lock'
     New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
     $deadline = (Get-Date).AddSeconds(30)
     while ($true) {
@@ -145,7 +165,14 @@ function Get-LivePool {
     # The pool's queue when a pool runs with today's fingerprint and takes batches, or nothing. A pool with another fingerprint (the
     # settings or the build changed under it) is told to stop. Not with SANDBOX_NO_POOL=1, nor with SANDBOX_SEPARATE_PROCESSES=1
     # (every job its own process: handed to a pool, scenario.ps1 would hand itself to itself).
-    if ($env:SANDBOX_NO_POOL -eq '1' -or $env:SANDBOX_SEPARATE_PROCESSES -eq '1') { return $null }
+    # A pool of a check set's or a call's own (SANDBOX_POOL_ROOT) takes the jobs while it is not ending, with no process of it alive
+    # too: whoever waits for a job of it starts its processes (Update-Pool).
+    if ($env:SANDBOX_SEPARATE_PROCESSES -eq '1') { return $null }
+    if ($env:SANDBOX_POOL_ROOT) {
+        if (-not (Read-Pool) -or (Test-PoolEnding)) { return $null }
+        return (Get-PoolDir)
+    }
+    if ($env:SANDBOX_NO_POOL -eq '1') { return $null }
     $pool = Read-Pool
     if (-not $pool) { return $null }
     $dir = Get-PoolDir
@@ -183,10 +210,11 @@ function Start-PoolProcess {
 
 function Update-Pool {
     # While a batch waits in the pool: a process for every waiting job, up to the pool's number and within the room of the machine;
-    # none once the pool is ending.
-    if (-not $script:PoolMode -or (Test-PoolEnding)) { return }
+    # none once the pool is ending, nor while a run asks to be alone (Invoke-AloneInPool).
+    if (Test-PoolEnding) { return }
     $waiting = @(Get-ChildItem (Get-PoolDir) -Filter '*.json' -File -ErrorAction SilentlyContinue).Count
     if ($waiting -eq 0) { return }
+    if (@(Get-PoolAloneRequests).Count -gt 0) { return }
     $pool = Read-Pool
     if (-not $pool -or (@(Get-PoolAlive $pool).Count -ge [int]$pool.parallel)) { return }
     # A failure here (the lock held by a stuck tool, the file not replaced) is said and the batch waits on: it never ends the tool.
@@ -200,22 +228,55 @@ function Update-Pool {
             if ($more -le 0) { return }
             $pool.processes = $alive
             # The pool's processes started in the last 20 s, by this call or an earlier one, have not taken their memory yet: it is
-            # counted as taken, as the check set's queue counts its own (Update-CheckQueue).
+            # counted as taken, as a queue's start counts its own (Invoke-ScenarioQueue).
             $young = @($alive | Where-Object { $_.start -and ((Get-Date) - [datetime]$_.start).TotalSeconds -lt 20 }).Count
             for ($i = 0; $i -lt $more; $i++) {
-                # Each start looks again: a stop that began meanwhile (Stop-Pool's draining) gets no new process.
-                if ((Test-PoolEnding) -or (Test-EngineRoom -PendingGB (1.7 * ($young + $i)) -NoYield)) { break }
+                # Each start looks again: a stop that began meanwhile (Stop-Pool's draining) gets no new process. A pool of a set's or a
+                # call's own asks the idle processes of Tools\pool.ps1's to give way, as a queue's start does (Test-EngineRoom); never
+                # its own.
+                if (Test-PoolEnding) { break }
+                $why = Test-EngineRoom -PendingGB (1.7 * ($young + $i)) -NoYield
+                if ($why) {
+                    if ($env:SANDBOX_POOL_ROOT -and (Test-Path (Join-Path (Get-SharedPoolRoot) 'pool.json'))) { [void](Request-PoolYield -Root (Get-SharedPoolRoot)) }
+                    if ($script:PoolRoomNote -ne $why) { $script:PoolRoomNote = $why; [Console]::Error.WriteLine("QUEUE NOTE: a job of the pool waits for room ($why)") }
+                    break
+                }
                 [void](Start-PoolProcess $pool)
+                # The most processes at once, for a set's account (Tools\checks.ps1), in a pool that keeps the count (Enter-RunPool's).
+                if (($pool.PSObject.Properties.Name -contains 'most') -and @($pool.processes).Count -gt [int]$pool.most) { $pool.most = @($pool.processes).Count }
                 Write-Pool $pool
             }
         } finally { $lock.Dispose() }
     } catch { [Console]::Error.WriteLine("QUEUE NOTE: the pool could not be topped up ($($_.Exception.Message))") }
 }
 
+function Get-PoolAloneRequests {
+    # The pool's requests to run alone (Invoke-AloneInPool), the oldest first. One whose process has ended (killed before its own
+    # clean-up) is taken away, or the pool would start no process for good.
+    $live = @()
+    foreach ($file in @(Get-ChildItem (Get-PoolDir) -Filter 'alone_*.request' -File -ErrorAction SilentlyContinue | Sort-Object Name)) {
+        $asker = 0
+        try { $asker = [int]([System.IO.File]::ReadAllText($file.FullName).Trim()) } catch { }
+        if ($asker -gt 0 -and -not (Get-Process -Id $asker -ErrorAction SilentlyContinue)) {
+            Remove-Item $file.FullName -Force -ErrorAction SilentlyContinue
+            continue
+        }
+        $live += $file
+    }
+    return $live
+}
+
 function Request-PoolYield {
     # Another start needs room: one of the pool's idle processes (no job of it in hand) is asked to exit, unless one already is.
-    # Returns how many are asked and still run.
-    param([int]$Count = 1)
+    # Returns how many are asked and still run. -Root: the pool of that folder (Get-PoolRoot); without it the pool in use and
+    # Tools\pool.ps1's, when they differ.
+    param([int]$Count = 1, [string]$Root)
+    if (-not $Root) {
+        $asked = Request-PoolYield -Count $Count -Root (Get-PoolRoot)
+        if ($env:SANDBOX_POOL_ROOT -and (Test-Path (Join-Path (Get-SharedPoolRoot) 'pool.json'))) { $asked += Request-PoolYield -Count $Count -Root (Get-SharedPoolRoot) }
+        return $asked
+    }
+    if ($Root -ne (Get-PoolRoot)) { return (Use-PoolRoot -Root $Root -Do { Request-PoolYield -Count $Count -Root $Root }) }
     $pool = Read-Pool
     if (-not $pool) { return 0 }
     $dir = Get-PoolDir
@@ -235,11 +296,58 @@ function Request-PoolYield {
 function Stop-Pool {
     # Takes no new batches (draining), waits until the jobs in the pool are done (5 minutes at most, then refuses and lets the pool go
     # on: a batch of another session is not ended), tells the processes to stop and waits for them (30 s, then refuses: they would
-    # hold the DLLs). Returns nothing when there is no pool or it stopped, or why it did not.
-    param([int]$WaitS = 300)
-    $file = Get-PoolFile
-    if (-not (Test-Path $file)) { return $null }
-    try { return (Stop-PoolNow -WaitS $WaitS) } catch { return "the stop failed: $($_.Exception.Message)" }
+    # hold the DLLs). Returns nothing when there is no pool or it stopped, or why it did not. -Root: the pool of that folder; by
+    # default Tools\pool.ps1's, which is the pool a build, a content tool or a run in the headset stops.
+    param([int]$WaitS = 300, [string]$Root)
+    if (-not $Root) { $Root = Get-SharedPoolRoot }
+    return (Use-PoolRoot -Root $Root -Do {
+        $file = Get-PoolFile
+        if (-not (Test-Path $file)) { return $null }
+        try { return (Stop-PoolNow -WaitS $WaitS) } catch { return "the stop failed: $($_.Exception.Message)" }
+    })
+}
+
+function Enter-RunPool {
+    # A pool of this process's own (AQ-30), for a check set's tools or one call's headless jobs: under Saved\Queue\pool_<id> (with
+    # the owner's id, so that no cleaning of old queues takes it while the owner runs), named in SANDBOX_POOL_ROOT for this process
+    # and the tools it starts, with no process yet: whoever waits for a job of it starts them (Update-Pool), up to $Parallel (9 at
+    # most). A gate that runs is waited for first, as a queue's start waits (Wait-EngineRoom). Returns what Exit-RunPool needs.
+    param([int]$Parallel = 8, [int]$IdleS = 60)
+    Wait-Gate -What 'a pool of runs'
+    $root = Join-Path $RepoRoot ('Saved\Queue\pool_' + [guid]::NewGuid().ToString('N').Substring(0, 12))
+    New-Item -ItemType Directory -Force (Join-Path $root 'queue\taken') | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $root 'owner.pid'), "$PID")
+    $state = @{ root = $root; previous = $env:SANDBOX_POOL_ROOT }
+    $env:SANDBOX_POOL_ROOT = $root
+    $count = [Math]::Max(1, [Math]::Min($Parallel, 9))
+    $lock = Lock-Pool
+    try {
+        Write-Pool ([pscustomobject]@{ print = (Get-PoolPrint); idle_s = $IdleS; parallel = $count; started = 0; most = 0; processes = @(); since = (Get-Date).ToString('s'); owner = $PID })
+    } finally { $lock.Dispose() }
+    return $state
+}
+
+function Exit-RunPool {
+    # Stops the pool Enter-RunPool made and takes its folder away, but keeps it when a job was lost or one is left (its processes'
+    # logs are there, process_<n>.log), or when it did not stop (said on the error stream). Gives SANDBOX_POOL_ROOT back what it was.
+    # Returns how many processes it started and how many ran at once at most, the jobs lost and left, and its queue.
+    param($State)
+    if (-not $State) { return $null }
+    $queue = Join-Path $State.root 'queue'
+    $started = 0
+    $most = 0
+    try {
+        $pool = Use-PoolRoot -Root $State.root -Do { Read-Pool }
+        $started = [int]$pool.started
+        $most = [int]$pool.most
+    } catch { }
+    $why = Stop-Pool -Root $State.root -WaitS 30
+    $left = @(Get-ChildItem $queue -Filter '*.json' -File -ErrorAction SilentlyContinue).Count
+    $lost = @(Get-ChildItem $queue -Filter 'lost_*.txt' -File -ErrorAction SilentlyContinue).Count
+    if ($why) { [Console]::Error.WriteLine("QUEUE WARNING: the pool of this run did not stop: $why ($($State.root))") }
+    elseif ($left -eq 0 -and $lost -eq 0) { Remove-Item $State.root -Recurse -Force -ErrorAction SilentlyContinue }
+    $env:SANDBOX_POOL_ROOT = $State.previous
+    return [ordered]@{ processes = $started; most = $most; left = $left; lost = $lost; dir = $queue }
 }
 
 function Stop-PoolForContent {

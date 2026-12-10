@@ -4,7 +4,7 @@
 function Test-EngineRoom {
     # Why one more engine process may not start now, or nothing if it may: at most 9 on the machine, and every start leaves
     # 1.5 GB free (a process takes 1.7 GB at its peak, 2.5 GB rendered: docs/testing.md, "Faster checks, stage 1"). Every
-    # launcher of runs, tests and sessions asks it (Invoke-Editor, Invoke-ScenarioQueue, a check set's queue).
+    # launcher of runs, tests and sessions asks it (Invoke-Editor, Invoke-ScenarioQueue, a pool's top-up).
     # -PendingGB: memory that processes the caller has just started will still take. The count is not shared between launchers
     # that start at the same instant; each counts what it has started itself.
     # A pool's idle processes give way to a start that has no room (Request-PoolYield), but not to the pool's own (-NoYield).

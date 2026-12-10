@@ -18,7 +18,7 @@
 #                        46 MB a run; only Tools\compare-runs.ps1, getup-stand.ps1 and surface-friction.ps1 read it)
 # Prints a one-line verdict plus the checks and writes <Out>\metrics.json, with -Trace <Out>\trace.json, and, for a
 # simulated body, <Out>\series.csv (energy, balance and penetration of every frame); the run's log lines go to
-# <Out>\run.log, the engine process's whole log to <Out>\process.log (not when a pool's process took the run).
+# <Out>\run.log, the engine process's whole log to <Out>\process.log (only for a run that does not go to a pool).
 # Exit code: 0 pass, 1 a check failed, 2 the scenario could not run.
 param(
     [string]$Name,
@@ -91,18 +91,21 @@ if ($VR) {
 if ($CVars) { $arguments += " -dpcvars=`"$CVars`"" }
 if ($Overlay) { $arguments += " -Overlay=`"$Overlay`"" }
 
-# A running pool takes a headless run (Tools\pool.ps1; SP-4): the same warm-up and the same hashes, without the engine's start.
-# The pool's processes run at 90 frames a second: a scenario at another rate keeps a process of its own.
+# A headless run goes to a pool (AQ-30): a running one takes it (Tools\pool.ps1; SP-4) with the same warm-up and the same hashes,
+# without the engine's start, or else the run gets a pool of its own (Invoke-ScenarioBatch). The pool's processes run at 90 frames
+# a second: a scenario at another rate keeps a process of its own, as do a renderer, console variables, overlays, the headset and
+# every job in a process of its own (SANDBOX_SEPARATE_PROCESSES=1, whose processes this script is).
 $poolDir = $null
-if (-not $VR -and -not $Rendered -and -not $CVars -and -not $Overlay -and $fps -eq 90) { $poolDir = Get-LivePool }
-if ($poolDir) {
+$toPool = -not $VR -and -not $Rendered -and -not $CVars -and -not $Overlay -and $fps -eq 90 -and $env:SANDBOX_SEPARATE_PROCESSES -ne '1'
+if ($toPool) { $poolDir = Get-LivePool }
+if ($toPool) {
     Remove-Item $queue -Recurse -Force -ErrorAction SilentlyContinue
     $poolStarted = Get-Date
     $poolNotes = @(Invoke-ScenarioBatch -Jobs @($job) -Parallel 1 -TimeoutSec $TimeoutSec)
     foreach ($note in $poolNotes) { [Console]::Error.WriteLine($note) }
     # The job's own log; a crash of the process itself is in the pool's process logs, which hold every job they ran.
     $processLog = Join-Path $Out 'run.log'
-    # Past its time the job is given up and its process ended (Submit-CheckJobs).
+    # Past its time the job is given up and its process ended (Submit-PoolJobs).
     $timedOut = $script:LastBatchLost -gt 0 -and ((Get-Date) - $poolStarted).TotalSeconds -ge $TimeoutSec
     if ($timedOut) { Remove-Item $metricsFile -Force -ErrorAction SilentlyContinue }
     $run = [pscustomobject]@{ TimedOut = $timedOut; ExitCode = 0 }
@@ -121,6 +124,7 @@ if (-not $metrics) {
     Write-Output "SCENARIO ERROR: $Name wrote no metrics.json (process exit code $($run.ExitCode)). Log: $processLog"
     Get-LogErrors $processLog | ForEach-Object { Write-Output "  $_" }
     if ($poolDir) { Write-Output "  It was handed to the pool: a crash of its process is in $(Join-Path $poolDir 'process_*.log') (or, if the pool was ending, under Saved\Queue)" }
+    elseif ($toPool) { Write-Output "  It ran in a pool of its own: a crash of its process is in the process_*.log of the pool the QUEUE WARNING names, under Saved\Queue" }
     exit 2
 }
 if (-not $metrics.ok) {

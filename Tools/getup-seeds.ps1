@@ -65,7 +65,7 @@ foreach ($seedText in $seedList) {
     $process = Start-Process powershell -ArgumentList $arguments -RedirectStandardOutput $printed -WindowStyle Hidden -PassThru
     $running += [pscustomobject]@{ seed = $seedNumber; process = $process; dir = $outDir; printed = $printed }
 }
-# Inside a check set the stands inherit its queue (Invoke-ScenarioBatch); alone each makes its own.
+# Inside a check set the stands inherit its pool (Invoke-ScenarioBatch); alone each call of each stand makes its own.
 Wait-CheckChildren -Children @($running | ForEach-Object { $_.process })
 $seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 0)
 

@@ -11,17 +11,17 @@ function Invoke-ScenarioBatch {
     # <Out>\metrics.json (and <Out>\run.log).
     # Each engine process works through a shared queue of jobs (-ScenarioQueue=, UScenarioBatchSubsystem): engine
     # start-up, about 90% of a single headless run, is paid once per process, and every job still runs in a world
-    # of its own with its own tuning. Jobs that differ in what belongs to a process (console variables, rendering,
-    # overlays, the frame rate) go to a queue of their own. Set SANDBOX_SEPARATE_PROCESSES=1 to run every job in a
+    # of its own with its own tuning. The headless jobs go to a pool (below); jobs that differ in what belongs to a
+    # process (console variables, rendering, overlays, the frame rate) go to a queue of their own. Set SANDBOX_SEPARATE_PROCESSES=1 to run every job in a
     # process of its own instead (Tools\scenario.ps1).
     # Runs side by side change no result, as every run uses a fixed timestep. They do change the wall-clock
     # figures: a physics step measured while other runs compete for the processor reads longer than it is.
-    # Inside a check set (Tools\checks.ps1, SANDBOX_CHECK_QUEUE; SP-3) the jobs go to the set's queue and $Parallel is the
+    # Inside a check set (Tools\checks.ps1, SANDBOX_CHECK_SET; SP-3) the jobs go to the set's pool and $Parallel is the
     # set's; jobs with console variables or a renderer still run in processes of their own. -Alone: a run that has to be
     # alone for its timing (the suite's second run of a scenario over the step limit): inside a set it waits until every
-    # process of the set has ended.
+    # process of the set's pool has ended.
     # -TimeoutSec: the processes of a queue are ended after that long and their jobs reported lost (0: no limit); in a
-    # check set or the pool, the process that holds a job past it is ended and the job reported lost.
+    # pool, the process that holds a job past it is ended and the job reported lost.
     param([array]$Jobs, [int]$Parallel = 8, [switch]$Alone, [int]$TimeoutSec = 0)
     # A scenario at a frame rate of its own (`fixed_fps`) is a job at that rate: it goes to a queue of its own, never to the set's
     # or the pool's processes, which run at 90.
@@ -35,32 +35,27 @@ function Invoke-ScenarioBatch {
         if ($rate -and [int]$rate -ne 90) { $job.Fps = [int]$rate }
     }
     if ($env:SANDBOX_SEPARATE_PROCESSES -ne '1') {
-        if ($env:SANDBOX_CHECK_QUEUE -and (Test-Path (Join-Path $env:SANDBOX_CHECK_QUEUE 'owner.pid'))) {
-            if ($Alone) { Invoke-AloneInCheckQueue -Jobs $Jobs; return }
-            # The set's processes and the pool's run at 90 frames a second: a job at another rate keeps processes of its own.
-            $inSet = @($Jobs | Where-Object { -not $_.CVars -and -not $_.Rendered -and -not $_.Shot -and (-not $_.Fps -or [int]$_.Fps -eq 90) })
-            $ofTheirOwn = @($Jobs | Where-Object { $_.CVars -or $_.Rendered -or $_.Shot -or ($_.Fps -and [int]$_.Fps -ne 90) })
-            if ($inSet.Count -gt 0) { Submit-CheckJobs -Jobs $inSet -TimeoutSec $TimeoutSec }
-            if ($ofTheirOwn.Count -gt 0) { Invoke-ScenarioQueue -Jobs $ofTheirOwn -Parallel $Parallel -TimeoutSec $TimeoutSec }
-            return
-        }
-        # A running pool with today's fingerprint takes the headless jobs (SP-4); a run that must be alone, several jobs asked for one
-        # at a time (suite.ps1 -Parallel 1, for physics step times nothing disturbs), a renderer and console variables keep processes
-        # of their own.
-        $poolDir = $null
-        if (-not $Alone -and -not ($Parallel -le 1 -and @($Jobs).Count -gt 1)) { $poolDir = Get-LivePool }
-        if ($poolDir) {
-            $inPool = @($Jobs | Where-Object { -not $_.CVars -and -not $_.Rendered -and -not $_.Shot -and (-not $_.Fps -or [int]$_.Fps -eq 90) })
-            $ofTheirOwn = @($Jobs | Where-Object { $_.CVars -or $_.Rendered -or $_.Shot -or ($_.Fps -and [int]$_.Fps -ne 90) })
-            if ($inPool.Count -gt 0) {
-                $env:SANDBOX_CHECK_QUEUE = $poolDir
-                $script:PoolMode = $true
-                try { Submit-CheckJobs -Jobs $inPool -TimeoutSec $TimeoutSec } finally { $env:SANDBOX_CHECK_QUEUE = $null; $script:PoolMode = $false }
+        # The headless jobs at 90 frames a second go to a pool, the one way they run (AQ-30): a check set's, or Tools\pool.ps1's with
+        # today's fingerprint (SP-4), or else one this call makes for them and stops (Enter-RunPool). A run that must be alone, and
+        # outside a set several jobs asked for one at a time (suite.ps1 -Parallel 1, for physics step times nothing disturbs), never
+        # go to a pool another uses: inside a set the first waits for the set's pool to empty (Invoke-AloneInPool), else each gets a
+        # pool of its own. A renderer, console variables, overlays and another frame rate belong to a process: those jobs keep
+        # processes of their own (Invoke-ScenarioQueue).
+        $headless = @($Jobs | Where-Object { -not $_.CVars -and -not $_.Rendered -and -not $_.Shot -and -not $_.Overlay -and (-not $_.Fps -or [int]$_.Fps -eq 90) })
+        $ofTheirOwn = @($Jobs | Where-Object { $_.CVars -or $_.Rendered -or $_.Shot -or $_.Overlay -or ($_.Fps -and [int]$_.Fps -ne 90) })
+        if ($headless.Count -gt 0) {
+            $poolDir = $null
+            if ($Alone -and $env:SANDBOX_CHECK_SET) { $poolDir = Get-LivePool }
+            if ($poolDir) { Invoke-AloneInPool -Jobs $headless }
+            else {
+                $shareable = -not $Alone -and ($env:SANDBOX_CHECK_SET -or -not ($Parallel -le 1 -and $headless.Count -gt 1))
+                if ($shareable) { $poolDir = Get-LivePool }
+                $own = $null
+                if (-not $poolDir) { $own = Enter-RunPool -Parallel ([Math]::Min([Math]::Max($Parallel, 1), $headless.Count)) }
+                try { Submit-PoolJobs -Jobs $headless -TimeoutSec $TimeoutSec } finally { if ($own) { $null = Exit-RunPool $own } }
             }
-            if ($ofTheirOwn.Count -gt 0) { Invoke-ScenarioQueue -Jobs $ofTheirOwn -Parallel $Parallel -TimeoutSec $TimeoutSec }
-            return
         }
-        Invoke-ScenarioQueue -Jobs $Jobs -Parallel $Parallel -TimeoutSec $TimeoutSec
+        if ($ofTheirOwn.Count -gt 0) { Invoke-ScenarioQueue -Jobs $ofTheirOwn -Parallel $Parallel -TimeoutSec $TimeoutSec }
         return
     }
     $scenarioScript = Join-Path $script:ToolsDir 'scenario.ps1'
@@ -232,7 +227,7 @@ function Invoke-ScenarioQueue {
     param([array]$Jobs, [int]$Parallel = 8, [int]$TimeoutSec = 0)
     $queueRoot = Join-Path $RepoRoot 'Saved\Queue'
     New-Item -ItemType Directory -Force $queueRoot | Out-Null
-    # Queues of earlier calls that are an hour old are left-overs, but a check set's whose owner still runs. Several tools may
+    # Queues of earlier calls that are an hour old are left-overs, but a pool's whose owner still runs (Enter-RunPool). Several tools may
     # clean at the same time (the seeds of the stand do): a folder another one has just taken away ends the removal, and must
     # not end the run.
     try {
@@ -311,7 +306,7 @@ function Invoke-ScenarioQueue {
     # A job without a result was lost: its process took it and ended before writing one. The queue's logs are kept
     # for a look (Saved\Queue\<id>\process_<n>.log), and so are those of a queue that still holds jobs.
     $lost = @($Jobs | Where-Object { -not (Test-Path (Join-Path ([System.IO.Path]::GetFullPath($_.Out)) 'metrics.json')) })
-    # What the call lost, for a caller that has to tell a time limit from a crash (Tools\scenario.ps1), as Submit-CheckJobs says it.
+    # What the call lost, for a caller that has to tell a time limit from a crash (Tools\scenario.ps1), as Submit-PoolJobs says it.
     $script:LastBatchLost = $lost.Count
     foreach ($queue in $queues) {
         if ($lost.Count -eq 0 -and @(Get-ChildItem $queue -Filter '*.json' -File).Count -eq 0) { Remove-Item $queue -Recurse -Force -ErrorAction SilentlyContinue }

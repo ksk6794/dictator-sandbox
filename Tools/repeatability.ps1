@@ -9,7 +9,8 @@ param(
     [switch]$IncludeRendered
 )
 . "$PSScriptRoot\common.ps1"
-# Each run in a process of its own, not in a pool's (Tools\pool.ps1): the deviation between processes is what is measured.
+# Each run in a process of its own, not in Tools\pool.ps1's pool: each scenario.ps1 call then runs in a pool of its own with one
+# process (AQ-30), and the deviation between processes is what is measured.
 $env:SANDBOX_NO_POOL = '1'
 
 # Two runs at least, or nothing is compared and every run would be "identical".

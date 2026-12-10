@@ -674,14 +674,15 @@ section 3's 10.7 s timed, takes 5.8 to 6.1 s now; the rest is PowerShell, the sc
   fewer as memory says.
 - **SP-2.** As written, and with it section 4's one count of engine processes and free memory for every launcher
   (`Test-EngineRoom`: nine at most, 1.5 GB left free), since stage 1's check sets put eight processes and a ninth side by side.
-- **SP-3.** The split of a tool into plan, run and judgement is at `Invoke-ScenarioBatch`: inside a check set (`SANDBOX_CHECK_QUEUE`)
-  a tool's call hands its jobs to the set's queue and waits for each job's `taken\<job>.done`, which its process writes once every
+- **SP-3.** The split of a tool into plan, run and judgement is at `Invoke-ScenarioBatch`: inside a check set (`SANDBOX_CHECK_SET`;
+  since AQ-30's second step, decision 572, the set's queue is a pool of the set's own, `SANDBOX_POOL_ROOT`, below)
+  a tool's call hands its jobs to the set's pool and waits for each job's `taken\<job>.done`, which its process writes once every
   file of the job is written; so what comes before a call is the plan, what follows is the judgement, and a further call is a round;
   each tool runs as a process of its own, unchanged, and alone it runs as before (with a live pool, SP-4 below, its headless jobs go to the pool's queue). The suite's second run over the step limit waits
-  until every process of the set, and every other run of the machine (two minutes at most), has ended. `checks.ps1` judges each tool
+  until every process of the set's pool, and every other run of the machine (two minutes at most), has ended. `checks.ps1` judges each tool
   by its result file. `getup-seeds.ps1` alone keeps its three
   queues when no pool runs (with a live pool its stands go to the pool's one queue): one queue of nine took 87 to 91 s against 78 s, since a stand's trials drawn again wait there for a process the other stands
-  keep busy; inside a set its stands use the set's queue.
+  keep busy; inside a set its stands use the set's pool.
 - **SP-3's acceptance, corrected by decision 10:** the four tools as one set took 147.4 s against 185.4 s one after another on the
   same build, 21% less where 35% was asked. The set started its eight processes once and its queue never emptied: what is left is
   the work of the runs (about 1100 process-seconds), which only stage 2 (SP-6, a job's world) and stage 3 (SP-8) make smaller. The
@@ -717,8 +718,10 @@ needs nothing of the owner and nothing of SP-4 (a process of a queue lives for i
   long, on a file `stop` or `yield_<pid>`, when `Saved\Pool\pool.json` no longer names the fingerprint they started with, after 500
   jobs, over 2.2 GB, with under 1.5 GB of the machine free, or when `pool.json` has been gone for 2 s (why: `exited_<pid>.txt`). `Invoke-ScenarioBatch` and `scenario.ps1`
   hand a live pool with today's fingerprint (the project's DLLs, `Config\*.ini`, the warm-up, the list of kept assets, the motion library,
-  the pose database) their headless jobs through the check set's `Submit-CheckJobs`, and top it up while their jobs wait; runs that
-  must be alone, rendered ones and those with console variables keep processes of their own; a start with no room asks the pool's
+  the pose database) their headless jobs through `Submit-PoolJobs`, and top it up while their jobs wait; runs that
+  must be alone, rendered ones and those with console variables keep processes of their own (since AQ-30's second step, decision
+  572, a call that finds no pool makes one of its own for its headless jobs and stops it, `Enter-RunPool` and `Exit-RunPool` under
+  `Saved\Queue\pool_<id>`, as a check set does for its tools: the pool is the one way headless jobs at 90 frames a second run); a start with no room asks the pool's
   idle processes to give way (`Test-EngineRoom`, `Request-PoolYield`); `SANDBOX_NO_POOL=1` ignores a pool. **SP-5 in part:**
   `build.ps1`, `gen-assets.ps1`, `bake-lighting.ps1`, `bench.ps1`, `clean-saved.ps1`, the tools that write the character's assets (`metahuman.ps1`, `metahuman-head.ps1`, `metahuman-outfit.ps1`, `outfit-style.ps1 -Steps apply`, `face-fold.ps1`'s apply and restore, `hair-style.ps1`'s and `hair.ps1`'s import) and the fetch scripts when they copy (`Stop-PoolForContent`, 7 December 2026) and every run in the headset stop the pool first (once the jobs in
   it are done, 5 minutes at most, then they refuse); a build does not start it again (decision 13).

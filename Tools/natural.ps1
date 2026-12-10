@@ -92,9 +92,9 @@ Add-Trial 'side' 'side_head_015' (New-Blow 'head' 15 0 4.0)
 Add-Trial 'side' 'side_trunk_050' (New-Blow 'spine_04' 50 0 4.0)
 
 $started = Get-Date
-# The pushes and the seeds are tools of their own, started first and run beside this set's own runs in one queue: this
+# The pushes and the seeds are tools of their own, started first and run beside this set's own runs in one pool: this
 # process keeps it, or joins the check set it runs in.
-$null = Enter-CheckQueue -Parallel $Parallel
+$null = Enter-CheckSet -Parallel $Parallel
 $compliance = Join-Path $out 'compliance'
 $tuneText = ''
 if ($Tune) { $tuneText = " -Tune `"$Tune`"" }
@@ -120,7 +120,7 @@ foreach ($trial in $trials.Values) {
 }
 Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
 Wait-CheckChildren -Children $children
-$null = Exit-CheckQueue
+$null = Exit-CheckSet
 $runs = @{}
 foreach ($trial in $trials.Values) {
     $run = Read-JsonFile (Join-Path $trial.dir 'metrics.json')
