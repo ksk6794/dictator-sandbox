@@ -1,6 +1,7 @@
 #include "SandboxOffer.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxGetUp.h"
 #include "SandboxCover.h"
 #include "SandboxHeldArms.h"
 #include "SandboxStruggle.h"
@@ -23,14 +24,14 @@ void FSandboxOffer::Tick(double DeltaTime)
 		if (Run.TurnBackAtS >= 0.0 && Body.ElapsedS >= Run.TurnBackAtS - KINDA_SMALL_NUMBER)
 		{
 			Run.TurnBackAtS = -1.0;
-			if (Body.States.Now == ESandboxBodyState::GetUp && !Body.GetUpRun.bLowering)
+			if (Body.States.Now == ESandboxBodyState::GetUp && !Body.GetUpRunner->State().bLowering)
 			{
 				if (Body.BehaviourView.Commands.IsValidIndex(Run.CommandIndex) && Body.BehaviourView.Commands[Run.CommandIndex].FirstMotionS < 0.0)
 				{
 					Body.BehaviourView.Commands[Run.CommandIndex].FirstMotionS = Body.ElapsedS;
 				}
-				Body.TurnBackGetUp(ESandboxGiveUp::Offered, Body.BehaviourView.Offers.IsValidIndex(Run.Record) ? Body.BehaviourView.Offers[Run.Record].TellS : Body.ElapsedS,
-					Body.GetUpRun.bRolling ? TEXT("a hand is offered as it rolls") : TEXT("a hand is offered, and the get-up has no way down but at once"));
+				Body.GetUpRunner->TurnBack(ESandboxGiveUp::Offered, Body.BehaviourView.Offers.IsValidIndex(Run.Record) ? Body.BehaviourView.Offers[Run.Record].TellS : Body.ElapsedS,
+					Body.GetUpRunner->State().bRolling ? TEXT("a hand is offered as it rolls") : TEXT("a hand is offered, and the get-up has no way down but at once"));
 			}
 		}
 		// Told before it lay (falling, or getting up and turned back for it): it waits until it lies, and its time runs from then.
@@ -40,7 +41,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			Run.UntilS = FMath::Max(Body.ElapsedS, Run.WaitCoverUntilS) + Limits.OfferS;
 		}
 		const bool bWaitingToLie = Run.bWaitLying && (Body.States.Now == ESandboxBodyState::Falling ||
-			(Body.States.Now == ESandboxBodyState::GetUp && (Body.GetUpRun.bLowering || Run.TurnBackAtS >= 0.0)));
+			(Body.States.Now == ESandboxBodyState::GetUp && (Body.GetUpRunner->State().bLowering || Run.TurnBackAtS >= 0.0)));
 		// A cover that ran as it was told is waited out; a hit after it, which covers anew until later, ends it (as any cover did before).
 		const bool bNewCover = Limits.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->Until() > Run.WaitCoverUntilS + KINDA_SMALL_NUMBER;
 		// Ended before a hand took it: switched off, a cover after a hit, the body no longer lying (nor on its way down to it), its time up

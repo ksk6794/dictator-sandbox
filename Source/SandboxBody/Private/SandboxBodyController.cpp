@@ -3,6 +3,7 @@
 #include "SandboxAnimInstance.h"
 #include "SandboxBodyProbe.h"
 #include "Behaviours/SandboxStir.h"
+#include "Behaviours/SandboxGetUp.h"
 #include "Behaviours/SandboxTablePalms.h"
 #include "Behaviours/SandboxFall.h"
 #include "Behaviours/SandboxCover.h"
@@ -385,6 +386,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	Cover = nullptr;
 	FallRunner = nullptr;
 	TablePalms = nullptr;
+	GetUpRunner = nullptr;
 	MakeBehaviours(true);
 	PushTuningToControls();
 
@@ -651,6 +653,11 @@ bool USandboxBodyController::GetFallRunHeldWhileCatching() const
 	return FallRunOrNone().bHeldWhileCatching;
 }
 
+double USandboxBodyController::GetUpFloorZ() const
+{
+	return GetUpRunner && GetUpRunner->State().bFloorSet ? GetUpRunner->State().FloorZ : LastSupportHeightCm;
+}
+
 void USandboxBodyController::MakeBehaviours(bool bAtStart)
 {
 	if (!Stir && Tuning.Life.Stir > 0.5)
@@ -748,6 +755,10 @@ void USandboxBodyController::MakeBehaviours(bool bAtStart)
 	if (!TablePalms)
 	{
 		TablePalms = static_cast<FSandboxTablePalms*>(Behaviours.Add_GetRef(MakeUnique<FSandboxTablePalms>(*this)).Get());
+	}
+	if (!GetUpRunner)
+	{
+		GetUpRunner = static_cast<FSandboxGetUp*>(Behaviours.Add_GetRef(MakeUnique<FSandboxGetUp>(*this)).Get());
 	}
 }
 
@@ -926,20 +937,20 @@ void USandboxBodyController::ApplyPose()
 	}
 	// R2, step 9 (getup.roll): a body that rolls before its clip holds the roll's pose, written for its left side down, mirrored for
 	// the right; it comes in as a pose does, not as a fall's.
-	const bool bRoll = States.Now == ESandboxBodyState::GetUp && GetUpRun.bRolling && !bHeldUp;
+	const bool bRoll = States.Now == ESandboxBodyState::GetUp && GetUpRunner->Run.bRolling && !bHeldUp;
 	if (bRoll)
 	{
 		const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
-		FSandboxPose Roll = bStaged ? (GetUpRun.bRollToFront ? Tuning.Poses.RollFrontSupport : Tuning.Poses.RollBackSupport) :
-			GetUpRun.bRollToFront ? Tuning.Poses.RollToFront : Tuning.Poses.RollToBack;
+		FSandboxPose Roll = bStaged ? (GetUpRunner->Run.bRollToFront ? Tuning.Poses.RollFrontSupport : Tuning.Poses.RollBackSupport) :
+			GetUpRunner->Run.bRollToFront ? Tuning.Poses.RollToFront : Tuning.Poses.RollToBack;
 		// Decision 384 (getup.turn_front): a turn onto the front holds its stage's pose.
-		if (GetUpRun.TurnStage != INDEX_NONE)
+		if (GetUpRunner->Run.TurnStage != INDEX_NONE)
 		{
-			Roll = GetUpRun.TurnStage == 0 ? Tuning.Poses.TurnGather : GetUpRun.TurnStage == 1 ? Tuning.Poses.TurnPush :
-				GetUpRun.TurnStage == 2 || GetUpRun.TurnStage == 4 ? Tuning.Poses.TurnOver : Tuning.Poses.TurnSettle;
+			Roll = GetUpRunner->Run.TurnStage == 0 ? Tuning.Poses.TurnGather : GetUpRunner->Run.TurnStage == 1 ? Tuning.Poses.TurnPush :
+				GetUpRunner->Run.TurnStage == 2 || GetUpRunner->Run.TurnStage == 4 ? Tuning.Poses.TurnOver : Tuning.Poses.TurnSettle;
 			// C49 (decision 459; getup.turn_free_s): freeing the arm it lay on, the left in the pose as written (its first four joints
 			// after the trunk's three: clavicle_l, upperarm_l, lowerarm_l, hand_l) takes the settled pose's.
-			if (GetUpRun.TurnStage == 4)
+			if (GetUpRunner->Run.TurnStage == 4)
 			{
 				constexpr int32 NearArmFirst = 3;
 				constexpr int32 NearArmCount = 4;
@@ -949,8 +960,8 @@ void USandboxBodyController::ApplyPose()
 				}
 			}
 		}
-		// Once it has come in, on toward getup.roll_push times its angles (UpdateRoll).
-		if (GetUpRun.bRollPushed)
+		// Once it has come in, on toward getup.roll_push times its angles (FSandboxGetUp::TickRoll).
+		if (GetUpRunner->Run.bRollPushed)
 		{
 			for (FSandboxPoseAngles& Angles : Roll.Joints)
 			{
@@ -959,7 +970,7 @@ void USandboxBodyController::ApplyPose()
 				Angles.TwistDeg *= Tuning.GetUp.RollPush;
 			}
 		}
-		Mirror = GetUpRun.bRollOnLeft ? Roll : FSandboxPoseTuning::Mirrored(Roll);
+		Mirror = GetUpRunner->Run.bRollOnLeft ? Roll : FSandboxPoseTuning::Mirrored(Roll);
 		Pose = &Mirror;
 	}
 	TArray<FSandboxPoseBone> Bones;
@@ -969,28 +980,28 @@ void USandboxBodyController::ApplyPose()
 		UE_LOG(LogSandbox, Error, TEXT("Body controller keeps its pose: %s"), *Error);
 		return;
 	}
-	// L6 again (decision 193): first the limbs go to their supports, the trunk and the head held as the body lay (StartRoll).
-	if (bRoll && Tuning.GetUp.RollStaged > 0.5 && !GetUpRun.bRollTrunk && GetUpRun.TurnStage == INDEX_NONE)
+	// L6 again (decision 193): first the limbs go to their supports, the trunk and the head held as the body lay (FSandboxGetUp::StartRoll).
+	if (bRoll && Tuning.GetUp.RollStaged > 0.5 && !GetUpRunner->Run.bRollTrunk && GetUpRunner->Run.TurnStage == INDEX_NONE)
 	{
 		for (FSandboxPoseBone& Bone : Bones)
 		{
-			const FSandboxPoseBone* Lay = GetUpRun.RollLay.FindByPredicate([&Bone](const FSandboxPoseBone& Kept) { return Kept.MeshBoneIndex == Bone.MeshBoneIndex; });
+			const FSandboxPoseBone* Lay = GetUpRunner->Run.RollLay.FindByPredicate([&Bone](const FSandboxPoseBone& Kept) { return Kept.MeshBoneIndex == Bone.MeshBoneIndex; });
 			if (Lay && BoneTable.OfIndex(Bone.MeshBoneIndex).bSpineOrNeck)
 			{
 				Bone.Rotation = Lay->Rotation;
 			}
 		}
 	}
-	double RollBlendS = GetUpRun.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - Tuning.GetUp.RollBlendS, 0.1) : Tuning.GetUp.RollBlendS;
+	double RollBlendS = GetUpRunner->Run.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - Tuning.GetUp.RollBlendS, 0.1) : Tuning.GetUp.RollBlendS;
 	if (bRoll && Tuning.GetUp.RollStaged > 0.5)
 	{
 		const double StagesS = Tuning.GetUp.RollLimbsS + Tuning.GetUp.RollTrunkS;
-		RollBlendS = GetUpRun.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - StagesS, 0.1) : GetUpRun.bRollTrunk ? Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollLimbsS;
+		RollBlendS = GetUpRunner->Run.bRollPushed ? FMath::Max(Tuning.GetUp.RollS - StagesS, 0.1) : GetUpRunner->Run.bRollTrunk ? Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollLimbsS;
 	}
-	if (bRoll && GetUpRun.TurnStage != INDEX_NONE)
+	if (bRoll && GetUpRunner->Run.TurnStage != INDEX_NONE)
 	{
-		RollBlendS = GetUpRun.TurnStage == 0 ? Tuning.GetUp.TurnGatherS : GetUpRun.TurnStage == 1 ? Tuning.GetUp.TurnPushS :
-			GetUpRun.TurnStage == 2 ? Tuning.GetUp.TurnOverS : GetUpRun.TurnStage == 4 ? Tuning.GetUp.TurnFreeS : Tuning.GetUp.TurnSettleS;
+		RollBlendS = GetUpRunner->Run.TurnStage == 0 ? Tuning.GetUp.TurnGatherS : GetUpRunner->Run.TurnStage == 1 ? Tuning.GetUp.TurnPushS :
+			GetUpRunner->Run.TurnStage == 2 ? Tuning.GetUp.TurnOverS : GetUpRunner->Run.TurnStage == 4 ? Tuning.GetUp.TurnFreeS : Tuning.GetUp.TurnSettleS;
 	}
 	// The protective pose comes and goes over its own blend (PoseBlendOverrideS, R10): over the fall's 0.15 s it would be a jump.
 	Animation->SetTargetPose(Bones, PoseBlendOverrideS >= 0.0 ? PoseBlendOverrideS : bRoll ? RollBlendS : bDown ? Tuning.Poses.FallBlendS : Tuning.Poses.BlendS);
@@ -1318,7 +1329,7 @@ void USandboxBodyController::UpdateHeld(double DeltaTime)
 	// world: it is not taken for one held up (which gave up an attempt nearly stood, the body lifted clear of the floor by the carry).)
 	// (Not one a hand holds, which is held up as before, nor one its clip lowers, which R10's step 5 lets down; the fifth reading.)
 	const bool bCarried = Tuning.GetUp.HeldUpCarry > 0.5 && States.Now == ESandboxBodyState::GetUp && Carry.GetShare() > 0.0 && Sense.Holds.Num() == 0 &&
-		!GetUpRun.bLowering;
+		!GetUpRunner->Run.bLowering;
 	const bool bTouched = bWorldTouched || bCarried;
 	bWorldTouched = false;
 	const bool bWasHeld = bHeldUp;
@@ -2681,7 +2692,7 @@ uint8 USandboxBodyController::StartPartOf(int32 MeshBoneIndex) const
 		}
 		// Decision 211 (the push from a tabletop): the trunk in three parts of its own, from the bottom up: the lower back (4), the chest
 		// (5), the neck and the head (6). One part, the whole body rose from the tabletop as one piece about its feet.
-		if (GetUpRun.bTablePush && Facts.StartTrunk != 0)
+		if (GetUpRunner->Run.bTablePush && Facts.StartTrunk != 0)
 		{
 			return Facts.StartTrunk;
 		}
@@ -2694,7 +2705,7 @@ double USandboxBodyController::StartPartOver(uint8 Part) const
 	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
 	// Decision 202 (the push from a tabletop, getup.table_palms): the arms (placed on the tabletop) over the whole push; the pelvis and
 	// the legs from table_push_legs_at, the lower back, the chest and the head later, each over table_push_part_share.
-	if (GetUpRun.bTablePush)
+	if (GetUpRunner->Run.bTablePush)
 	{
 		// (Decision 211: the pelvis first, back over the feet with the legs, then the lower back, the chest and the head last, each over
 		// table_push_part_share of the push from its own start; the arms, laid on the tabletop, over all of it.)
@@ -3219,62 +3230,6 @@ bool USandboxBodyController::IsAtRest() const
 		FMath::Sqrt(AngularSquared / MassKg) <= Tuning.Thresholds.RestAngularSpeedRadS;
 }
 
-bool USandboxBodyController::StartGetUp(FString& OutError)
-{
-	SANDBOX_SCOPE(StartGetUp);
-	// Decision 202 (getup.table_palms): a body that lies bent over a tabletop, its feet on the floor, lays its palms on it first.
-	if (Tuning.GetUp.TablePalms > 0.5)
-	{
-		double FloorZ = 0.0;
-		FVector Palms[2] = { FVector::ZeroVector, FVector::ZeroVector };
-		FVector Alongs[2] = { FVector::ZeroVector, FVector::ZeroVector };
-		bool bSides[2] = { false, false };
-		double TopZ = 0.0;
-		SetPalmAxes();
-		if (IsOverSurface(FloorZ, false) && TablePalms->Find(FloorZ, Palms, Alongs, bSides, TopZ))
-		{
-			return TablePalms->Begin(Palms, Alongs, bSides, TopZ, OutError);
-		}
-	}
-	// R2, step 9 (getup.roll, the owner's decision 50): a body on its side rolls onto its back or its front by its own muscles first,
-	// and the clip begins from there. The matcher then leaves out the get-ups that begin on a side.
-	if (Tuning.GetUp.Roll > 0.5)
-	{
-		double SideDeg = 0.0;
-		bool bOnLeft = false;
-		bool bFacingDown = false;
-		const bool bRead = ReadLyingSide(SideDeg, bOnLeft, bFacingDown);
-		if (bRead && SideDeg >= Tuning.GetUp.RollSideDeg)
-		{
-			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
-		}
-		// Decision 384 (getup.turn_front): a body on its back turns over a side onto its front first, and rises from there. Not one
-		// that lies over a tabletop or a seat with its feet on the floor: it rises by the part of a clip that fits it.
-		double OverFloorZ = 0.0;
-		// (Not a body a hand holds by any part: it gets up as it lies, on the hand it was offered or against the hold, as before the turn.)
-		if (bRead && Tuning.GetUp.TurnFront > 0.5 && !bFacingDown && !bHeldUp && Sense.Holds.Num() == 0 && !(Tuning.GetUp.OverSurface > 0.5 && IsOverSurface(OverFloorZ, true)))
-		{
-			return StartRoll(SideDeg, bOnLeft, bFacingDown, OutError);
-		}
-	}
-	return StartClip(true, OutError);
-}
-
-bool USandboxBodyController::ReadLyingSide(double& OutSideDeg, bool& bOutOnLeft, bool& bOutFacingDown) const
-{
-	static const FName Hips[2] = { TEXT("thigh_l"), TEXT("thigh_r") };
-	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
-	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-	if (Mesh->GetBoneIndex(Hips[0]) == INDEX_NONE || Mesh->GetBoneIndex(Hips[1]) == INDEX_NONE || !Pelvis || !Pelvis->IsValidBodyInstance() ||
-		!Chest || !Chest->IsValidBodyInstance())
-	{
-		return false;
-	}
-	// The hip joints are the thighs' bone origins, as the mesh has them from the simulated bodies.
-	return FSandboxBodyProbe::LyingSide(Mesh->GetBoneLocation(Hips[0]), Mesh->GetBoneLocation(Hips[1]), Pelvis->GetUnrealWorldTransform().GetLocation(),
-		Chest->GetUnrealWorldTransform().GetLocation(), OutSideDeg, bOutOnLeft, bOutFacingDown);
-}
-
 void USandboxBodyController::BeginAttemptView()
 {
 	if (GetUpView.FirstStartedS < 0.0)
@@ -3300,437 +3255,10 @@ void USandboxBodyController::BeginAttemptView()
 	GetUpView.LayS = States.Now == ESandboxBodyState::Lying ? ElapsedS - States.EnteredS : 0.0;
 }
 
-bool USandboxBodyController::IsSideBlocked(bool bLeft) const
-{
-	static const FName Hips[2] = { TEXT("thigh_l"), TEXT("thigh_r") };
-	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
-	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-	UWorld* World = GetWorld();
-	if (!World || !Pelvis || !Chest || Mesh->GetBoneIndex(Hips[0]) == INDEX_NONE || Mesh->GetBoneIndex(Hips[1]) == INDEX_NONE)
-	{
-		return false;
-	}
-	FVector Left = Mesh->GetBoneLocation(Hips[0]) - Mesh->GetBoneLocation(Hips[1]);
-	Left.Z = 0.0;
-	const FVector PelvisCm = Pelvis->GetUnrealWorldTransform().GetLocation();
-	FVector Along = Chest->GetUnrealWorldTransform().GetLocation() - PelvisCm;
-	Along.Z = 0.0;
-	if (!Left.Normalize() || !Along.Normalize())
-	{
-		return false;
-	}
-	// Fixed: a box a lying trunk turns into, beside it from the hips to the shoulders, a body's width out, from 10 cm over the floor under a
-	// lying pelvis to a lying shoulder's height. It only says "beside the body"; nothing of the turn is tuned by it.
-	constexpr double OutCm = 45.0;
-	constexpr double HalfAlongCm = 30.0;
-	constexpr double HalfAcrossCm = 18.0;
-	constexpr double HalfUpCm = 16.0;
-	constexpr double UpCm = 14.0;
-	const FVector Centre = PelvisCm + Along * HalfAlongCm + Left * (bLeft ? OutCm : -OutCm) + FVector(0.0, 0.0, UpCm);
-	const FQuat Turn = FRotationMatrix::MakeFromXY(Along, Left).ToQuat();
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(SandboxTurnSide), false, GetOwner());
-	// Decision 527: the player's own body too (in a headset an upright capsule of a type of its own that blocks the body; with the static
-	// world, things and bodies alone a body on its back turned over toward a player standing 55 to 65 cm beside it, fell back against his
-	// legs and lay). Not every object type: a scenario's spectator, a pawn's query sphere at the world's origin, is under a body laid there.
-	// (Fixed: the project's object type PlayerBody is the first game channel, Config/DefaultEngine.ini; this module does not know the
-	// interaction module that names it.)
-	constexpr ECollisionChannel PlayerBodyType = ECC_GameTraceChannel1;
-	FCollisionObjectQueryParams Objects;
-	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
-	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
-	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
-	Objects.AddObjectTypesToQuery(PlayerBodyType);
-	return World->OverlapAnyTestByObjectType(Centre, Turn, Objects, FCollisionShape::MakeBox(FVector(HalfAlongCm, HalfAcrossCm, HalfUpCm)), Query);
-}
-
-bool USandboxBodyController::StartRoll(double SideDeg, bool bOnLeft, bool bFacingDown, FString& OutError)
-{
-	if (!Mesh->GetBodyInstance(Tuning.Rig.Pelvis))
-	{
-		OutError = TEXT("the pelvis has no body");
-		return false;
-	}
-	// Decision 524 (getup.turn_away): a body on its back turns over the clear side when the side it lies toward has something beside it.
-	// Fixed: only a body that lies nearly flat, whose side is a toss-up; one already tipped onto a side would roll back over its back the
-	// long way (a body tipped 43 degrees, turned the other way, failed its get-up five times beside the table).
-	constexpr double TurnAwayFlatDeg = 20.0;
-	if (Tuning.GetUp.TurnAway > 0.5 && Tuning.GetUp.TurnFront > 0.5 && Sense.Holds.Num() == 0 && SideDeg < TurnAwayFlatDeg &&
-		IsSideBlocked(bOnLeft) && !IsSideBlocked(!bOnLeft))
-	{
-		bOnLeft = !bOnLeft;
-		++TurnsAway;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: something lies beside the body's %s side at %.3f s: it turns over its %s"),
-			bOnLeft ? TEXT("right") : TEXT("left"), ElapsedS, bOnLeft ? TEXT("left") : TEXT("right"));
-	}
-	// Which way: by where the front looks, or as getup.roll_way says; after an attempt with a roll that was given up, the other way
-	// (the same roll from the same place fails the same way).
-	const int32 Way = FMath::RoundToInt32(Tuning.GetUp.RollWay);
-	bool bToFront = Way == 1 ? true : Way == 2 ? false : bFacingDown;
-	// (Only when the way is not set: since decision 195 every roll goes onto the back, and the roll onto the front, which the owner
-	// did not take, is not to come back after an attempt given up.)
-	if (GivenUpRollWay != INDEX_NONE && Way == 0)
-	{
-		bToFront = GivenUpRollWay == 0;
-	}
-	// Decision 384 (getup.turn_front): every roll is a turn onto the front; from a side it begins with the stage that goes over.
-	const bool bTurn = Tuning.GetUp.TurnFront > 0.5 && Sense.Holds.Num() == 0;
-	if (bTurn)
-	{
-		bToFront = true;
-	}
-	GetUpRun = FGetUpRun();
-	GetUpRun.bRolling = true;
-	GetUpRun.bRollOnLeft = bOnLeft;
-	GetUpRun.bRollToFront = bToFront;
-	if (bTurn)
-	{
-		GetUpRun.TurnStage = SideDeg >= Tuning.GetUp.RollSideDeg ? 2 : 0;
-		GetUpRun.TurnStageAtS = ElapsedS;
-	}
-	FSandboxGetUpRoll Roll;
-	Roll.AtS = ElapsedS;
-	Roll.bOnLeft = bOnLeft;
-	Roll.bToFront = bToFront;
-	Roll.FromDeg = SideDeg;
-	Roll.bFacingDownFrom = bFacingDown;
-	GetUpView.Rolls.Add(Roll);
-	BeginAttemptHolds();
-	BeginAttemptView();
-	GetUpView.Clip.Reset();
-	// L6 again (getup.roll_staged; decision 193): the target is first where the body lies, so that the muscles coming up pull it
-	// nowhere (the pose it lay in is its fall's, which it does not lie in: at full strength that turned it onto its back), and the
-	// trunk is held there while the limbs go to their supports.
-	if (Tuning.GetUp.RollStaged > 0.5 || bTurn)
-	{
-		USandboxAnimInstance* Animation = AnimInstance();
-		FString PoseError;
-		if (Animation && PoseRig.Build(Tuning.Poses.Stance, GetUpRun.RollLay, PoseError))
-		{
-			const TArray<FTransform>& Space = Mesh->GetComponentSpaceTransforms();
-			const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-			bool bAll = GetUpRun.RollLay.Num() > 0;
-			for (FSandboxPoseBone& Bone : GetUpRun.RollLay)
-			{
-				const int32 Parent = Skeleton.GetParentIndex(Bone.MeshBoneIndex);
-				if (!Space.IsValidIndex(Bone.MeshBoneIndex) || !Space.IsValidIndex(Parent))
-				{
-					bAll = false;
-					break;
-				}
-				Bone.Rotation = (Space[Parent].GetRotation().Inverse() * Space[Bone.MeshBoneIndex].GetRotation()).GetNormalized();
-			}
-			if (bAll)
-			{
-				Animation->SetTargetPose(GetUpRun.RollLay, 0.0);
-			}
-			else
-			{
-				GetUpRun.RollLay.Reset();
-			}
-		}
-	}
-	// The pose is the roll's (ApplyPose, through the state's tuning), and the muscles come up from nothing as for any get-up.
-	if (GetUpRun.TurnStage == 0)
-	{
-		EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; turns from its back over its %s side onto its front (%.0f deg)"),
-			GetUpRestS(), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
-		return true;
-	}
-	EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; rolls onto its %s from its %s side (%.0f deg)"), GetUpRestS(),
-		bToFront ? TEXT("front") : TEXT("back"), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
-	return true;
-}
-
-void USandboxBodyController::PlaceTurnPalm(int32 Side)
-{
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	static const FName Lowers[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
-	// How high the wrist of a hand that lies flat on the floor is over it: half the hand's thickness and the skin. Fixed: a measure of the hand.
-	constexpr double WristOverFloorCm = 3.0;
-	USandboxAnimInstance* Animation = AnimInstance();
-	const FSandboxSensedBody* Pelvis = SenseBody(Tuning.Rig.Pelvis);
-	const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-	const int32 End = Mesh->GetBoneIndex(Hands[Side]);
-	double FloorZ = 0.0;
-	if (!Animation || End == INDEX_NONE || !Pelvis || !Pelvis->IsValidBodyInstance() || !Chest || !Chest->IsValidBodyInstance() || !SurfaceUnderPelvis(FloorZ))
-	{
-		return;
-	}
-	const FVector Shoulders[2] = { Mesh->GetBoneLocation(Uppers[0]), Mesh->GetBoneLocation(Uppers[1]) };
-	const FVector Up = (Chest->GetUnrealWorldTransform().GetLocation() - Pelvis->GetUnrealWorldTransform().GetLocation()).GetSafeNormal();
-	const FVector Along = FVector(Up.X, Up.Y, 0.0).GetSafeNormal();
-	const FVector Left = Shoulders[0] - Shoulders[1];
-	// The way the body goes over: level, across its length, where its front looks (FSandboxBodyProbe::LyingSide's front). The point is
-	// measured from the shoulder that lies: the body does not come down flat, it stays propped with the other shoulder some 50 cm up,
-	// and a point the shoulders' width out (where that shoulder would land) was 63 to 69 cm from it, past the arm's reach: the wrist
-	// hung 11 to 29 cm over the floor.
-	const FVector Front = FVector::CrossProduct(Up, Left.GetSafeNormal());
-	FVector Out = Front - Along * (Front | Along);
-	Out.Z = 0.0;
-	Out = Out.GetSafeNormal();
-	FVector Point = Shoulders[1 - Side] + Out * Tuning.GetUp.TurnPalmOutCm - Along * Tuning.GetUp.TurnPalmBackCm;
-	if (Along.IsNearlyZero() || Out.IsNearlyZero())
-	{
-		return;
-	}
-	Point.Z = FloorZ + WristOverFloorCm;
-	// The elbow up and a little out and back, as an arm that props the chest has it (the mesh's space).
-	const FVector Pole = Mesh->GetComponentTransform().InverseTransformVectorNoScale(FVector::UpVector + Out * 0.4 - Along * 0.4).GetSafeNormal();
-	Animation->SetLimbBend(End, Pole, FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
-	FSandboxJointLimits ShoulderRange;
-	FSandboxJointLimits ElbowRange;
-	if (FSandboxPoseRig::ReadJointLimits(Mesh, Uppers[Side], ShoulderRange) && FSandboxPoseRig::ReadJointLimits(Mesh, Lowers[Side], ElbowRange))
-	{
-		Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
-	}
-	Animation->SetLimbTarget(End, Point, 1.0, Tuning.GetUp.TurnPalmBlendS);
-	SetPalmAxes();
-	FSandboxPoseRig::ReadJointLimits(Mesh, Hands[Side], PalmWristLimits[Side]);
-	// The fingers toward the head and a little in, the palm down.
-	Animation->SetLimbEndAim(End, (Along - Out * 0.3).GetSafeNormal(), FVector(0.0, 0.0, -1.0), HandAlongLocal[Side], PalmLocal[Side], PalmWristLimits[Side], 1.0,
-		Tuning.GetUp.TablePalmAimFadeFromDeg, Tuning.GetUp.TablePalmAimFadeToDeg);
-	bTurnPalm[Side] = true;
-	TurnPalmCm[Side] = Point;
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn lays its %s palm on the floor at %.3f s, %.0f cm from its shoulder"), Side == 0 ? TEXT("left") : TEXT("right"),
-		ElapsedS, FVector::Dist(Point, Shoulders[Side]));
-}
-
-bool USandboxBodyController::TurnPalmsInReach() const
-{
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	static const FName Uppers[2] = { FName(TEXT("upperarm_l")), FName(TEXT("upperarm_r")) };
-	static const FName Lowers[2] = { FName(TEXT("lowerarm_l")), FName(TEXT("lowerarm_r")) };
-	// A hand is laid at about its arm's full length from a shoulder that is still up and comes down to it: a place is lost only
-	// well beyond that. A fifth of the arm's length, fixed: it says "clearly away", not "at full stretch".
-	constexpr double LostBeyond = 1.5;
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (!bTurnPalm[Side])
-		{
-			continue;
-		}
-		const FVector Shoulder = Mesh->GetBoneLocation(Uppers[Side]);
-		const FVector Elbow = Mesh->GetBoneLocation(Lowers[Side]);
-		const FVector Wrist = Mesh->GetBoneLocation(Hands[Side]);
-		if ((TurnPalmCm[Side] - Shoulder).Size() > LostBeyond * ((Elbow - Shoulder).Size() + (Wrist - Elbow).Size()))
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-void USandboxBodyController::ReleaseTurnPalms(bool bAtOnce)
-{
-	// Decision 389: let go because the get-up ended otherwise or the hand's place is one no longer. Over a tenth of a second, fixed: it
-	// says "at once, without a jump of the target in one frame" (over turn_palm_release_s the body moves away under the fading target
-	// and the arm swings after a place it has left: a target that stepped 144 to 165 degrees in a frame).
-	constexpr double AtOnceS = 0.1;
-	static const FName Hands[2] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")) };
-	USandboxAnimInstance* Animation = AnimInstance();
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (!bTurnPalm[Side])
-		{
-			continue;
-		}
-		bTurnPalm[Side] = false;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn's %s hand is let go at %.3f s over %.2f s"), Side == 0 ? TEXT("left") : TEXT("right"), ElapsedS, bAtOnce ? 0.1 : Tuning.GetUp.TurnPalmReleaseS);
-		const int32 End = Mesh->GetBoneIndex(Hands[Side]);
-		if (Animation && End != INDEX_NONE)
-		{
-			// From its last target, the bend kept, as the palms on a tabletop are let go.
-			Animation->SetLimbTarget(End, TurnPalmCm[Side], 0.0, bAtOnce ? AtOnceS : Tuning.GetUp.TurnPalmReleaseS);
-		}
-	}
-}
-
-void USandboxBodyController::UpdateRoll(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateRoll);
-	if (bHeldUp)
-	{
-		GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
-		return;
-	}
-	// The muscles come up from nothing, as in a clip's ease (UpdateGetUp).
-	if (!GetUpRun.bEased)
-	{
-		PushTuningToControls();
-		const bool bHitOver = IsHitOverInState();
-		GetUpRun.bEased = GetUpEase() >= 1.0 && bHitOver;
-	}
-	// Nothing of the world pulls on a body that rolls: a hit while it rolls has no authority to take, and is not judged again by the clip.
-	CarryYieldSeenS = FMath::Max(CarryYieldSeenS, FlinchStartedS);
-	// How long and how hard a hand held the body while it rolled (read only), as while it follows a clip.
-	MeasureGetUpHolds(DeltaTime);
-	GetUpView.PressedMaxN = FMath::Max(GetUpView.PressedMaxN, SustainedN.Size());
-	double SideDeg = 90.0;
-	bool bOnLeft = false;
-	bool bFacingDown = false;
-	const double TookS = ElapsedS - States.EnteredS;
-	// Hips that give no line (a degenerate pose) are read as still on the side: the roll then ends by roll_s, never not at all.
-	const bool bRead = ReadLyingSide(SideDeg, bOnLeft, bFacingDown);
-	FSandboxGetUpRoll& Roll = GetUpView.Rolls.Last();
-	if (bRead)
-	{
-		Roll.ToDeg = SideDeg;
-		Roll.bFacingDownTo = bFacingDown;
-	}
-	else
-	{
-		SideDeg = 90.0;
-	}
-	bool bDone = false;
-	if (GetUpRun.TurnStage != INDEX_NONE)
-	{
-		// Decision 384 (getup.turn_front): the turn's stages. Gathered by its time; pushed until the hips' line stands on its side;
-		// over until the front looks down, each at the latest getup.turn_wait_s after its pose has come in; settled by its time.
-		const double StageS = ElapsedS - GetUpRun.TurnStageAtS;
-		const bool bDown = bRead && bFacingDown && SideDeg <= Tuning.GetUp.RollDoneDeg;
-		// Decision 387 (getup.turn_palm): going over, once the front looks down the hand that comes over is laid on the floor where its
-		// shoulder will come down, as a support, and stays. (Laid as the going over began, out of its reach across the body, the
-		// stretched arm met the floor before the body was over and held it on its side; laid as the front first looked down, it pushed
-		// a body that had come onto its side slowly back onto its back: not before the hips are TurnPalmFromDeg from level or less.)
-		if (Tuning.GetUp.TurnPalm > 0.5 && GetUpRun.TurnStage == 2 && bRead && bFacingDown && SideDeg <= Tuning.GetUp.TurnPalmFromDeg &&
-			!bTurnPalm[GetUpRun.bRollOnLeft ? 1 : 0] && !GetUpRun.bTurnPalmLost)
-		{
-			PlaceTurnPalm(GetUpRun.bRollOnLeft ? 1 : 0);
-			GetUpRun.TurnPalmAtS = bTurnPalm[GetUpRun.bRollOnLeft ? 1 : 0] ? ElapsedS : -1.0;
-		}
-		// Decision 389: a hand whose place has left its arm's reach, or from which the body has rolled back, front up, is let go at once
-		// and the turn goes on without it (beside a wall the laid hand stayed under a body that came back onto its back, and through the
-		// clip from the back that followed).
-		if ((bTurnPalm[0] || bTurnPalm[1]) && ((bRead && !bFacingDown) || !TurnPalmsInReach()))
-		{
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn lets its hand go at %.3f s (%s)"), ElapsedS,
-				bRead && !bFacingDown ? TEXT("the body rolled back, its front up") : TEXT("its place is out of the arm's reach"));
-			ReleaseTurnPalms(true);
-			GetUpRun.TurnPalmAtS = -1.0;
-			GetUpRun.bTurnPalmLost = true;
-		}
-		// Propped on that hand, its front down: the going over is done whether or not the body lies flat (it rises from the prop).
-		const bool bPropped = GetUpRun.TurnStage == 2 && GetUpRun.TurnPalmAtS >= 0.0 && bRead && bFacingDown &&
-			ElapsedS - GetUpRun.TurnPalmAtS >= Tuning.GetUp.TurnPalmBlendS + Tuning.GetUp.TurnPalmPropS;
-		const bool bNext = GetUpRun.TurnStage == 0 ? StageS >= Tuning.GetUp.TurnGatherS :
-			GetUpRun.TurnStage == 1 ? (bRead && (SideDeg >= Tuning.GetUp.TurnSideDeg || bFacingDown)) || StageS >= Tuning.GetUp.TurnPushS + Tuning.GetUp.TurnWaitS :
-			GetUpRun.TurnStage == 2 ? (bDown && GetUpRun.TurnPalmAtS < 0.0) || bPropped || StageS >= Tuning.GetUp.TurnOverS + Tuning.GetUp.TurnWaitS :
-			GetUpRun.TurnStage == 4 ? StageS >= Tuning.GetUp.TurnFreeS :
-			StageS >= Tuning.GetUp.TurnSettleS;
-		if (!bNext)
-		{
-			return;
-		}
-		// (Once: a turn that waits for its trunk to be still, getup.roll_still_s, comes here every tick of the wait.)
-		if (ElapsedS - GetUpRun.RollStillSeenS > 0.02)
-		{
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn's stage %d is over at %.2f s after %.2f s: the hips %.0f deg from level, the front %s"),
-				GetUpRun.TurnStage, ElapsedS, StageS, SideDeg, bFacingDown ? TEXT("down") : TEXT("up"));
-		}
-		// (A body that did not come over does not settle: its clip is chosen as it lies.)
-		// (A body propped on its hand does not settle either: it rises from the prop. Laid flat first, it lay 1 s and rose 1.1 s later,
-		// and the settled pose under a laid hand turned two bodies of four back onto their backs.)
-		if (GetUpRun.TurnStage < 2 || (GetUpRun.TurnStage == 2 && bDown && !bPropped && GetUpRun.TurnPalmAtS < 0.0 && Tuning.GetUp.TurnSettleS > 0.0))
-		{
-			++GetUpRun.TurnStage;
-			GetUpRun.TurnStageAtS = ElapsedS;
-			ApplyPose();
-			return;
-		}
-		// C49 (decision 459): propped, it frees the arm it lay on before its clip.
-		if (GetUpRun.TurnStage == 2 && bPropped && Tuning.GetUp.TurnFreeS > 0.0)
-		{
-			GetUpRun.TurnStage = 4;
-			GetUpRun.TurnStageAtS = ElapsedS;
-			ApplyPose();
-			return;
-		}
-		bDone = bDown || bPropped || (GetUpRun.TurnStage == 3 && bRead && bFacingDown) || (GetUpRun.TurnStage == 4 && bRead && bFacingDown);
-		GetUpRun.bTurnedOver = bRead && bFacingDown;
-		GetUpRun.bTurnPropped = bPropped && GetUpRun.bTurnedOver;
-	}
-	else
-	{
-		// L6 again (getup.roll_staged): the limbs are at their supports; now the trunk turns over them.
-		const bool bStaged = Tuning.GetUp.RollStaged > 0.5;
-		if (bStaged && !GetUpRun.bRollTrunk && TookS >= Tuning.GetUp.RollLimbsS)
-		{
-			GetUpRun.bRollTrunk = true;
-			ApplyPose();
-		}
-		// The pose has come in: on toward getup.roll_push times it until roll_s, so that the target never stands still (C19).
-		const double PushFromS = bStaged ? Tuning.GetUp.RollLimbsS + Tuning.GetUp.RollTrunkS : Tuning.GetUp.RollBlendS;
-		if (!GetUpRun.bRollPushed && (!bStaged || GetUpRun.bRollTrunk) && TookS >= PushFromS && Tuning.GetUp.RollPush != 1.0)
-		{
-			GetUpRun.bRollPushed = true;
-			ApplyPose();
-		}
-		// (Staged, the roll is over once the trunk has turned too: the limbs going to their supports tip the hips past roll_done_deg.)
-		bDone = SideDeg <= Tuning.GetUp.RollDoneDeg && (!bStaged || TookS >= PushFromS);
-		if (!bDone && TookS < Tuning.GetUp.RollS)
-		{
-			return;
-		}
-	}
-	// C49 (decision 459; getup.roll_still_s, roll_still_dps): a roll that is over waits, up to roll_still_s, for the trunk to turn
-	// slower than roll_still_dps before its clip is chosen and laid where the body is.
-	const bool bEndsPropped = GetUpRun.TurnStage == 2 && GetUpRun.TurnPalmAtS >= 0.0;
-	if (Tuning.GetUp.RollStillS > 0.0 && (!bEndsPropped || Tuning.GetUp.RollStillPropped > 0.5))
-	{
-		// (Counted from the tick the wait was first reached in a row: a turn whose prop was lost goes back to its stage, and the
-		// wait begins again when it is over.)
-		constexpr double WaitTickGapS = 0.02;
-		if (GetUpRun.RollStillFromS < 0.0 || ElapsedS - GetUpRun.RollStillSeenS > WaitTickGapS)
-		{
-			GetUpRun.RollStillFromS = ElapsedS;
-		}
-		GetUpRun.RollStillSeenS = ElapsedS;
-		double SpinDps = 0.0;
-		for (const FName& Trunk : { Tuning.Rig.Pelvis, Tuning.Rig.Chest })
-		{
-			const FSandboxSensedBody* Body = SenseBody(Trunk);
-			if (Body && Body->IsValidBodyInstance())
-			{
-				SpinDps = FMath::Max(SpinDps, FMath::RadiansToDegrees(Body->GetUnrealWorldAngularVelocityInRadians().Size()));
-			}
-		}
-		const double WaitedS = ElapsedS - GetUpRun.RollStillFromS;
-		if (SpinDps > Tuning.GetUp.RollStillDps && WaitedS < Tuning.GetUp.RollStillS)
-		{
-			return;
-		}
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: the roll waited %.2f s for the trunk to be still: it turns %.0f deg/s"), WaitedS, SpinDps);
-	}
-	// Decision 387: the hands laid on the floor stay there while the clip's push off the floor begins (UpdateGetUp lets them go).
-	// (Decision 389: not under a body that did not end front down: it rises by another clip.)
-	if (!GetUpRun.bTurnedOver)
-	{
-		ReleaseTurnPalms(true);
-	}
-	TurnPalmReleaseAtS = ElapsedS + Tuning.GetUp.TurnPalmHoldS;
-	Roll.DurationS = TookS;
-	Roll.bDone = bDone;
-	Roll.Ended = bDone ? TEXT("rolled") : GetUpRun.TurnStage != INDEX_NONE ? TEXT("turn_wait_s") : TEXT("roll_s");
-	GetUpRun.bRolling = false;
-	GetUpRun.bRolled = true;
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: the roll is over at %.2f s after %.2f s: the hips %.0f deg from level (%s)"), ElapsedS, TookS, SideDeg,
-		bDone ? TEXT("rolled") : TEXT("its time ran out"));
-	// Under the clip the body keeps the pose it lay in, as without a roll.
-	ApplyPose();
-	FString Error;
-	if (!StartClip(false, Error))
-	{
-		bGetUpBroken = true;
-		UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Error);
-		GiveUpGetUp(ESandboxGiveUp::NoClip, FString::Printf(TEXT("no clip after the roll: %s"), *Error));
-	}
-}
-
 double USandboxBodyController::CarryEase() const
 {
 	// (Decision 202: after the palms on the tabletop, as after a roll, from when the clip began.)
-	if (!GetUpRun.bRolled && !TablePalms->Run.bTabled)
+	if (!GetUpRunner->Run.bRolled && !TablePalms->Run.bTabled)
 	{
 		return GetUpEase();
 	}
@@ -3738,7 +3266,7 @@ double USandboxBodyController::CarryEase() const
 	{
 		return 1.0;
 	}
-	return FMath::SmoothStep(0.0, 1.0, (ElapsedS - GetUpRun.ClipStartedS) / Tuning.GetUp.EaseS);
+	return FMath::SmoothStep(0.0, 1.0, (ElapsedS - GetUpRunner->Run.ClipStartedS) / Tuning.GetUp.EaseS);
 }
 
 double USandboxBodyController::AssistStateEase() const
@@ -3747,210 +3275,7 @@ double USandboxBodyController::AssistStateEase() const
 	{
 		return 1.0;
 	}
-	return IsLed() || GetUpRun.bRolling ? 0.0 : CarryEase();
-}
-
-bool USandboxBodyController::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTable)
-{
-	SANDBOX_SCOPE(StartClip);
-	FAssist* Pelvis = FindPelvisAssist();
-	const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
-	if (!Body || !Body->IsValidBodyInstance())
-	{
-		OutError = TEXT("the pelvis has no body");
-		return false;
-	}
-	const FSandboxClipPose* Best = nullptr;
-	FString BestPath;
-	// The time in the clip the attempt begins from, and the clip's root in the world.
-	double StartTimeS = 0.0;
-	FTransform Frame;
-	FSandboxGetUpStart Start;
-	FString How;
-	// R2, step 10 (getup.fit_surface): the clip is laid on what the pelvis lies on, not on the floor last stood on.
-	bChoosingFloorSet = false;
-	if (Tuning.GetUp.FitSurface > 0.5)
-	{
-		bChoosingFloorSet = SurfaceUnderPelvis(ChoosingFloorZ);
-	}
-	// FR-63 (getup.over_surface; decision 146): a body bent over a tabletop, or slumped on a seat, with both feet on the floor gets up
-	// by the part of a clip that fits it, laid on the floor under its feet.
-	bChoosingOverSurface = false;
-	// (Decision 202, the push from a tabletop: after its palms on the tabletop, the over-surface clip as well.)
-	if (Tuning.GetUp.OverSurface > 0.5 || bAfterTable)
-	{
-		double FloorZ = 0.0;
-		if (IsOverSurface(FloorZ, true))
-		{
-			bChoosingOverSurface = true;
-			bChoosingFloorSet = true;
-			ChoosingFloorZ = FloorZ;
-		}
-	}
-	// R2, step 8: the motion library's matcher chooses the clip (a get-up or its mirror image), the time and where it is laid (since
-	// R2's rest the only choice: the rule by the pelvis's lean and getup.clip_* went).
-	bChoosingTableLegs = bAfterTable && bChoosingOverSurface && Tuning.GetUp.TableLegs > 0.5;
-	const bool bMatched = ChooseByMatch(BestPath, StartTimeS, Frame, Start, OutError);
-	bChoosingTableLegs = false;
-	if (!bMatched)
-	{
-		bChoosingOverSurface = false;
-		bChoosingFloorSet = false;
-		return false;
-	}
-	Best = FindClip(BestPath);
-	if (!Best)
-	{
-		bChoosingOverSurface = false;
-		bChoosingFloorSet = false;
-		OutError = FString::Printf(TEXT("the matcher chose '%s', which is not read"), *BestPath);
-		return false;
-	}
-	// The variant's name says whether it is a mirror image (a key's mark would be taken for an extension by GetBaseFilename).
-	const int32 Chosen = MotionLibrary.FindVariant(BestPath);
-	How = FString::Printf(TEXT("%sby '%s' from %.2f s (cost %.1f cm: places %.1f cm, lean %.1f deg; next '%s' %.1f cm)"), bChoosingOverSurface ? TEXT("over a surface, ") : TEXT(""),
-		Chosen != INDEX_NONE ? *MotionLibrary.GetVariants()[Chosen].Name : *BestPath, StartTimeS, Start.CostCm, Start.PlacesCm, Start.UpDeg,
-		*Start.Next, Start.NextCostCm);
-	const FTransform First = Best->PelvisAt(StartTimeS);
-	// How far the clip as laid stands from the body (read only), before anything of the attempt moves.
-	Start.AtS = ElapsedS;
-	Start.Clip = BestPath;
-	Start.bMirrored = BestPath.EndsWith(FSandboxMotionLibrary::MirrorMark);
-	Start.TimeS = StartTimeS;
-	MeasureStart(*Best, StartTimeS, Frame, Start);
-	const bool bFloorSet = bChoosingFloorSet;
-	const double FloorZ = ChoosingFloorZ;
-	const bool bOverSurfaceStart = bChoosingOverSurface;
-	bChoosingOverSurface = false;
-	bChoosingFloorSet = false;
-	Start.FloorOverCm = bFloorSet ? FloorZ - LastSupportHeightCm : 0.0;
-
-	if (!HoldClip(BestPath, StartTimeS, 0.0, OutError))
-	{
-		return false;
-	}
-	GetUpView.Starts.Add(Start);
-	// At once and whole: it is the strength of the muscles that comes up from nothing, not the pose that comes in.
-	ClipHold.Share = 1.0;
-	ClipHold.CrossShare = 1.0;
-	// After a roll the attempt goes on: what is known of its roll stays.
-	const FGetUpRun Before = GetUpRun;
-	GetUpRun = FGetUpRun();
-	// (Decision 202: after the palms the attempt goes on, but it did not roll.)
-	if (!bNewAttempt && !bAfterTable)
-	{
-		// Not bEased: the clip's own ease (the assist's, CarryEase) begins now, and is pushed until it is up.
-		GetUpRun.bRolled = true;
-		GetUpRun.bRollOnLeft = Before.bRollOnLeft;
-		GetUpRun.bRollToFront = Before.bRollToFront;
-	}
-	GetUpRun.ClipStartedS = ElapsedS;
-	GetUpRun.StartIndex = GetUpView.Starts.Num() - 1;
-	GetUpRun.bFloorSet = bFloorSet;
-	GetUpRun.bOverSurface = bOverSurfaceStart;
-	// Decision 202 (the push from a tabletop): after the palms the trunk rises from the tabletop, with the table's rate, release and
-	// step. Set whether or not the start is blended below (decision 254: a start pose that could not be read left it false).
-	GetUpRun.bTablePush = bAfterTable && bOverSurfaceStart;
-	GetUpRun.FloorZ = FloorZ;
-	GetUpRun.Variant = MotionLibrary.IsBuilt() ? MotionLibrary.FindVariant(BestPath) : INDEX_NONE;
-	GetUpRun.Path = BestPath;
-	GetUpRun.Frame = Frame;
-	// Every clip is led (the clip-following path went with R2's rest); decision 17 still counts each attempt as led or not.
-	GetUpRun.bCarryAsked = true;
-	// Decision 22 (getup.start_blend_s): the start goes from where the body is. The clip layer crosses from the body's own pose (each
-	// bone's local rotation as the simulation has it now) to the clip's first pose over that time, and the carry's targets from where
-	// each body lies (UpdateCarry). Read only of the body.
-	if (Tuning.GetUp.StartBlendS > 0.0)
-	{
-		TArray<FSandboxPoseBone> FromBones;
-		Best->Evaluate(0.0, FromBones);
-		const TArray<FTransform>& Space = Mesh->GetComponentSpaceTransforms();
-		const FReferenceSkeleton& Skeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
-		bool bAll = FromBones.Num() > 0;
-		// C25 (getup.start_from_target): after a roll, from the pose its muscles were asked for (what Physics Control cached), which
-		// the trunk lags by up to 30 degrees at the roll's end: crossed from the body's own pose the targets stepped back by that.
-		const bool bFromTarget = Tuning.GetUp.StartFromTarget > 0.5 && !bNewAttempt && !bAfterTable && Control != nullptr;
-		for (FSandboxPoseBone& Bone : FromBones)
-		{
-			if (!Space.IsValidIndex(Bone.MeshBoneIndex))
-			{
-				bAll = false;
-				break;
-			}
-			const int32 Parent = Skeleton.GetParentIndex(Bone.MeshBoneIndex);
-			if (bFromTarget)
-			{
-				const FQuat ChildTarget = Control->GetCachedBoneTransform(Mesh, Skeleton.GetBoneName(Bone.MeshBoneIndex)).GetRotation();
-				const FQuat ParentTarget = Parent != INDEX_NONE ? Control->GetCachedBoneTransform(Mesh, Skeleton.GetBoneName(Parent)).GetRotation() : FQuat::Identity;
-				Bone.Rotation = (ParentTarget.Inverse() * ChildTarget).GetNormalized();
-				continue;
-			}
-			const FQuat ParentRotation = Space.IsValidIndex(Parent) ? Space[Parent].GetRotation() : FQuat::Identity;
-			Bone.Rotation = (ParentRotation.Inverse() * Space[Bone.MeshBoneIndex].GetRotation()).GetNormalized();
-		}
-		if (!bAll)
-		{
-			UE_LOG(LogSandbox, Warning, TEXT("Body controller: the get-up's start is not blended (getup.start_blend_s): the body's own pose could not be read; the clip's first pose is taken whole"));
-		}
-		else
-		{
-			ClipHold.From = MoveTemp(FromBones);
-			ClipHold.FromPelvis = First;
-			ClipHold.CrossShare = 0.0;
-			ClipHold.CrossS = Tuning.GetUp.StartBlendS;
-			ClipHold.FromPart.Reset();
-			// L6, step 2 (getup.start_order; decision 101): the body gathers itself part by part, the trunk and the head, then
-			// the knees (start_knees_first), the arms, then the thighs, each by its own share of a longer cross: by one share the whole pose went at once, the
-			// arms to a right angle and the legs apart "with a jerk, as if an animation is switched on".
-			// Not after a roll: the clip's clock runs from its first tick then (the muscles are up already), and a leg that kept
-			// its lying angles for a quarter of a second would lag a clip that plays.
-			// (L6, step 3, getup.start_order_roll: after a roll too, over what is left of the gathering since the attempt began.)
-			const bool bAfterRoll = !bNewAttempt && !bAfterTable;
-			// Decision 202: the trunk rises from the tabletop over table_push_s, by the parts of StartPartOver's push.
-			const bool bPush = GetUpRun.bTablePush;
-			if (bPush || (Tuning.GetUp.StartOrder > 0.5 && (!bAfterRoll || Tuning.GetUp.StartOrderRoll > 0.5)))
-			{
-				ClipHold.CrossS = bPush ? FMath::Max(Tuning.GetUp.TablePushS, Tuning.GetUp.StartBlendS)
-					: FMath::Max(Tuning.GetUp.StartOrderS - (bAfterRoll && Tuning.GetUp.StartOrderRoll < 1.5 ? ElapsedS - States.EnteredS : 0.0), Tuning.GetUp.StartBlendS);
-				// What was handed over last belongs to the clip before: a layer let go before this cross hands a pose over must
-				// not go on from it (ReleaseClipPose).
-				ClipHold.Last.Reset();
-				ClipHold.FromPart.Reserve(ClipHold.From.Num());
-				for (const FSandboxPoseBone& Bone : ClipHold.From)
-				{
-					ClipHold.FromPart.Add(StartPartOf(Bone.MeshBoneIndex));
-				}
-			}
-			GetUpRun.bStartBlend = true;
-			for (const FSandboxSensedBody& Each : SensedBodies())
-			{
-				if (const FSandboxSensedBody* Instance = &Each; Instance->IsValidBodyInstance())
-				{
-					FTransform Lay = Instance->GetUnrealWorldTransform();
-					Lay.SetScale3D(FVector::OneVector);
-					GetUpRun.StartBodies.Add(Mesh->GetBoneName(Instance->InstanceBoneIndex), Lay);
-				}
-			}
-		}
-	}
-	// What holds left of each body's springs in an attempt given up is not carried into the next: a hold still there takes its
-	// chain down again in the first frame (UpdateCarry). (Kept, a chain whose share had not come back when the carry's share reached
-	// 0 began the next attempt partly unled.)
-	BeginAttemptHolds();
-	Pelvis->Target = First * Frame;
-	Pelvis->Target.SetScale3D(FVector::OneVector);
-	SetAssistTarget(*Pelvis);
-	if (!bNewAttempt)
-	{
-		// The attempt began with its roll: its time, its count and the state are the roll's.
-		GetUpView.Clip = BestPath;
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: after the %s, %s"), bAfterTable ? TEXT("palms on the tabletop") : TEXT("roll"), *How);
-		return true;
-	}
-	BeginAttemptView();
-	GetUpView.Clip = BestPath;
-	EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; %s"), GetUpRestS(), *How));
-	return true;
+	return IsLed() || GetUpRunner->Run.bRolling ? 0.0 : CarryEase();
 }
 
 bool USandboxBodyController::IsOverSurface(double& OutFloorZ, bool bLog) const
@@ -4112,11 +3437,11 @@ bool USandboxBodyController::SurfaceUnderPelvis(double& OutZ) const
 double USandboxBodyController::FitAtCm(double TimeS) const
 {
 	const TArray<FSandboxMotionVariant>& Variants = MotionLibrary.GetVariants();
-	if (!Variants.IsValidIndex(GetUpRun.Variant))
+	if (!Variants.IsValidIndex(GetUpRunner->Run.Variant))
 	{
 		return 0.0;
 	}
-	const FSandboxMotionVariant& Variant = Variants[GetUpRun.Variant];
+	const FSandboxMotionVariant& Variant = Variants[GetUpRunner->Run.Variant];
 	if (Variant.FitCm.Num() == 0 || Variant.KeyS <= 0.0)
 	{
 		return 0.0;
@@ -4131,11 +3456,11 @@ void USandboxBodyController::FreeVerticals(TArray<double>& OutShares) const
 {
 	OutShares.Init(1.0, Carry.Num());
 	const TArray<FSandboxMotionVariant>& Variants = MotionLibrary.GetVariants();
-	if (!Variants.IsValidIndex(GetUpRun.Variant))
+	if (!Variants.IsValidIndex(GetUpRunner->Run.Variant))
 	{
 		return;
 	}
-	const FSandboxMotionVariant& Variant = Variants[GetUpRun.Variant];
+	const FSandboxMotionVariant& Variant = Variants[GetUpRunner->Run.Variant];
 	if (Variant.Touches.Num() == 0 || Variant.KeyS <= 0.0)
 	{
 		return;
@@ -4206,7 +3531,7 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 		}
 	}
 	// Decision 491 (getup.turn_prop_from_s): a body a turn has left propped on its hand rises from the prop, not from a clip's first frame.
-	if (!bChoosingOverSurface && GetUpRun.bTurnPropped && Tuning.GetUp.TurnPropFromS > 0.0)
+	if (!bChoosingOverSurface && GetUpRunner->Run.bTurnPropped && Tuning.GetUp.TurnPropFromS > 0.0)
 	{
 		const double FromS = Tuning.GetUp.TurnPropFromS;
 		TArray<FSandboxMatchSample> Later = Samples;
@@ -4228,7 +3553,7 @@ bool USandboxBodyController::ChooseByMatch(FString& OutKey, double& OutTimeS, FT
 	{
 		// (Decision 387: a body that a turn has brought over, its front down, rises by a clip from the front, flat or propped on a hand.)
 		Allowed.Add(Variant.bMatch && !(bNoSides && (Variant.Lies == TEXT("left") || Variant.Lies == TEXT("right"))) &&
-			(!GetUpRun.bTurnedOver || Variant.Lies == TEXT("front")));
+			(!GetUpRunner->Run.bTurnedOver || Variant.Lies == TEXT("front")));
 		GetUps.Add(Variant.Kind == TEXT("getup"));
 		Rolls.Add(Variant.Kind == TEXT("roll"));
 	}
@@ -4518,7 +3843,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 	}
 	// give_hand (step 8's rest; decision 47): a body on the floor offers a hand (the owner's word of 29 November: from the floor at any
 	// moment). Covering a struck place, it offers it once the cover is over; getting up with its pelvis under offer_turn_back_cm (or in its
-	// roll), or falling, it offers it once it lies, a get-up turned back for it (TurnBackGetUp); refused standing, higher up, held by two
+	// roll), or falling, it offers it once it lies, a get-up turned back for it (FSandboxGetUp::TurnBack); refused standing, higher up, held by two
 	// hands, pressed down or unable, as get_up is. (In a session in the headset X was refused four times in four: the body covered for 3 s
 	// after a blow, then began to get up 0.5 s after it let the cover go.)
 	if (Command == ESandboxCommand::GiveHand)
@@ -4526,7 +3851,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		const bool bRising = States.Now == ESandboxBodyState::GetUp;
 		// Early enough to be turned back: its roll, or the pelvis still low (a get-up already turned back for fear is lowering anyway).
 		// (Decision 202: and its palms coming onto the tabletop, the body still lying over it.)
-		const bool bTurnBack = bRising && (GetUpRun.bRolling || TablePalms->Run.bPalming || GetUpRun.bLowering || PelvisOverFloorCm() < Tuning.Behaviour.OfferTurnBackCm);
+		const bool bTurnBack = bRising && (GetUpRunner->Run.bRolling || TablePalms->Run.bPalming || GetUpRunner->Run.bLowering || PelvisOverFloorCm() < Tuning.Behaviour.OfferTurnBackCm);
 		// A leg struck a moment ago whose cover is still to begin (behaviour.protect_held_leg) is a cover running, waited out as well.
 		const bool bCoveringNow = Tuning.Behaviour.Protect > 0.5 && (ElapsedS < Cover->UntilS || Cover->bLegPending);
 		// A hand already taken, the body rising on it (or about to): not turned back under the hand that holds it (the reading's find).
@@ -4556,7 +3881,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 		Offer->Run.WaitCoverUntilS = !bCoveringNow ? -1.0 : FMath::Max(ElapsedS < Cover->UntilS ? Cover->UntilS : -1.0,
 			Cover->bLegPending ? ElapsedS + Tuning.Behaviour.ProtectLegWaitS + Tuning.Behaviour.ProtectHoldS : -1.0);
 		// Getting up: turned back a spoken word's reaction after the command (C39), as the arm moves for a lying body.
-		Offer->Run.TurnBackAtS = bRising && !GetUpRun.bLowering ? ElapsedS + Tuning.Behaviour.CommandReactS : -1.0;
+		Offer->Run.TurnBackAtS = bRising && !GetUpRunner->Run.bLowering ? ElapsedS + Tuning.Behaviour.CommandReactS : -1.0;
 		Offer->Run.UntilS = FMath::Max(ElapsedS, Offer->Run.WaitCoverUntilS) + Tuning.Behaviour.OfferS;
 		FSandboxBehaviourView::FOffer& Offered = BehaviourView.Offers.AddDefaulted_GetRef();
 		Offered.TellS = ElapsedS;
@@ -4597,12 +3922,12 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 	{
 		BehaviourView.Commands[Index].FirstMotionS = ElapsedS;
 	}
-	if (States.Now == ESandboxBodyState::GetUp && GetUpRun.bLowering)
+	if (States.Now == ESandboxBodyState::GetUp && GetUpRunner->Run.bLowering)
 	{
-		GetUpRun.bLowering = false;
+		GetUpRunner->Run.bLowering = false;
 		// Turned up again as it was turned back: over lower_turn_s, never in one frame (found by the independent reading).
-		GetUpRun.RaiseFromS = ElapsedS;
-		GetUpRun.RaiseFromRate = ClipHold.Rate;
+		GetUpRunner->Run.RaiseFromS = ElapsedS;
+		GetUpRunner->Run.RaiseFromRate = ClipHold.Rate;
 		if (BehaviourView.Lowerings.Num() > 0 && BehaviourView.Lowerings.Last().EndedS < 0.0)
 		{
 			BehaviourView.Lowerings.Last().EndedS = ElapsedS;
@@ -4775,7 +4100,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	}
 	// The cover of a struck place, and a get-up turned back and lowered (the whole body: the protective pose, or the clip run back).
 	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < Cover->UntilS;
-	const bool bLowering = States.Now == ESandboxBodyState::GetUp && GetUpRun.bLowering;
+	const bool bLowering = States.Now == ESandboxBodyState::GetUp && GetUpRunner->Run.bLowering;
 	if ((Cover->bPosed && bCovering) || bLowering)
 	{
 		LimbClaims.AskAll(ESandboxLimbUser::Protect);
@@ -4841,7 +4166,7 @@ void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
 	// R2's held arm: a hand on its chain while a clip leads the body (UpdateHeldArms answers it if it holds the arm). Not the arm of a hand
 	// offered and taken: that hand helps the body up (give_hand), and the arm goes with the clip, held where the player's hand has it.
 	// The same for the arm by which a pull leads the body through a walk (balance.pull_walk): it goes with the hand.
-	const bool bArmAnsweredGettingUp = States.Now == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.Path.IsEmpty();
+	const bool bArmAnsweredGettingUp = States.Now == ESandboxBodyState::GetUp && !GetUpRunner->Run.bRolling && !GetUpRunner->Run.Path.IsEmpty();
 	if ((bArmAnsweredGettingUp || PullWalk.bActive) && FMath::RoundToInt32(Tuning.GetUp.ArmAnswer) > 0)
 	{
 		for (int32 Side = 0; Side < 2; ++Side)
@@ -4928,51 +4253,17 @@ double USandboxBodyController::PelvisOverFloorCm() const
 	return PelvisNow && PelvisNow->IsValidBodyInstance() ? PelvisNow->GetCOMPosition().Z - GetUpFloorZ() : 0.0;
 }
 
-void USandboxBodyController::TurnBackGetUp(ESandboxGiveUp Kind, double NearS, const FString& AtOnceWhy)
-{
-	FSandboxBehaviourView::FLowering& Lowering = BehaviourView.Lowerings.AddDefaulted_GetRef();
-	Lowering.NearS = NearS;
-	Lowering.DecidedS = ElapsedS;
-	Lowering.FromClipS = ClipHold.TimeS;
-	Lowering.For = Kind == ESandboxGiveUp::Offered ? TEXT("offer") : TEXT("afraid");
-	// Back to where the attempt began, the pose it lay in. (Back to the clip's own start instead, a body that began sitting against
-	// a chair, 0.97 s into its clip, was pulled toward where the clip lies, 40 cm off, lost and dropped: its head met the floor at
-	// 3.1 m/s. Where it began sitting, the world's pull is let go slowly after it, behaviour.lower_release_s.)
-	Lowering.ToClipS = GetUpView.Starts.IsValidIndex(GetUpRun.StartIndex) ? GetUpView.Starts[GetUpRun.StartIndex].TimeS : 0.0;
-	Lowering.FromPelvisCm = PelvisOverFloorCm();
-	GetUpRun.LowerKind = Kind;
-	if (Tuning.Behaviour.LowerRate <= 0.0 || GetUpRun.bRolling || GetUpRun.Path.IsEmpty() || ClipHold.Path != GetUpRun.Path || ClipHold.TimeS <= Lowering.ToClipS + KINDA_SMALL_NUMBER)
-	{
-		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over behaviour.lower_release_s, as after any attempt turned back (UpdateCarry; getup.carry_release_s for a body that lies with getup.strict_release 2).
-		GiveUpGetUp(Kind, AtOnceWhy);
-		return;
-	}
-	GetUpRun.bLowering = true;
-	GetUpRun.LowerToS = Lowering.ToClipS;
-	GetUpRun.LowerFromRate = ClipHold.Rate;
-	if (Kind == ESandboxGiveUp::Offered)
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up is turned back for the hand offered (the pelvis %.0f cm up): the clip runs back from %.2f s to %.2f s"),
-			ElapsedS, Lowering.FromPelvisCm, ClipHold.TimeS, GetUpRun.LowerToS);
-	}
-	else
-	{
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up is turned back (afraid %.2f, the player %.0f cm away): the clip runs back from %.2f s to %.2f s"),
-			ElapsedS, BehaviourView.Fear, BehaviourView.ViewerLastCm, ClipHold.TimeS, GetUpRun.LowerToS);
-	}
-}
-
 void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason)
 {
 	if (States.Now != ESandboxBodyState::GetUp)
 	{
 		return;
 	}
-	ReleaseTurnPalms(true);
-	// getup.strict_release: a hit the get-up's flinch judged in this tick, which UpdateGetUp would take later in it, takes the pull now when
+	GetUpRunner->ReleaseTurnPalms(true);
+	// getup.strict_release: a hit the get-up's flinch judged in this tick, which FSandboxGetUp::Update would take later in it, takes the pull now when
 	// the attempt is given up in between (a leg's cover come due, an afraid give-up, a drag; the independent reading of the window).
-	// (Not in a roll: a hit while it rolls has no authority to take, UpdateRoll.)
-	if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRun.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
+	// (Not in a roll: a hit while it rolls has no authority to take, FSandboxGetUp::TickRoll.)
+	if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRunner->Run.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
 	{
 		CarryYieldSeenS = FlinchStartedS;
 		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("as the attempt is given up"), FlinchBone);
@@ -4985,25 +4276,25 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	// R10, step 5: a turned-back attempt ends here, lowered or not; its fall is watched for a second more, and an attempt given up afraid
 	// is protected while it goes down.
 	const bool bTurnedBack = Kind == ESandboxGiveUp::Afraid || Kind == ESandboxGiveUp::Offered;
-	if (bTurnedBack || GetUpRun.bLowering)
+	if (bTurnedBack || GetUpRunner->Run.bLowering)
 	{
 		if (BehaviourView.Lowerings.Num() > 0 && BehaviourView.Lowerings.Last().EndedS < 0.0)
 		{
 			BehaviourView.Lowerings.Last().EndedS = ElapsedS;
-			BehaviourView.Lowerings.Last().Ended = bTurnedBack ? (GetUpRun.bLowering ? TEXT("lowered") : TEXT("at_once")) : Reason;
+			BehaviourView.Lowerings.Last().Ended = bTurnedBack ? (GetUpRunner->Run.bLowering ? TEXT("lowered") : TEXT("at_once")) : Reason;
 		}
 		LoweringWatchUntilS = ElapsedS + 1.0;
 		bAfraidGivenUp = Kind == ESandboxGiveUp::Afraid;
 		bOfferedGivenUp = Kind == ESandboxGiveUp::Offered;
-		GetUpRun.bLowering = false;
+		GetUpRunner->Run.bLowering = false;
 	}
-	if (GetUpView.Starts.IsValidIndex(GetUpRun.StartIndex))
+	if (GetUpView.Starts.IsValidIndex(GetUpRunner->Run.StartIndex))
 	{
-		GetUpView.Starts[GetUpRun.StartIndex].EndedS = ElapsedS;
-		GetUpView.Starts[GetUpRun.StartIndex].Ended = Reason;
+		GetUpView.Starts[GetUpRunner->Run.StartIndex].EndedS = ElapsedS;
+		GetUpView.Starts[GetUpRunner->Run.StartIndex].Ended = Reason;
 	}
-	// A roll given up is the roll's end too; the next roll goes the other way (StartRoll).
-	if (GetUpRun.bRolling && GetUpView.Rolls.Num() > 0)
+	// A roll given up is the roll's end too; the next roll goes the other way (FSandboxGetUp::StartRoll).
+	if (GetUpRunner->Run.bRolling && GetUpView.Rolls.Num() > 0)
 	{
 		GetUpView.Rolls.Last().DurationS = ElapsedS - States.EnteredS;
 		GetUpView.Rolls.Last().Ended = Reason;
@@ -5013,13 +4304,13 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 	const bool bClipFailed = !bTurnedBack && Kind != ESandboxGiveUp::Protect;
 	if (bClipFailed)
 	{
-		GivenUpRollWay = GetUpRun.bRolling || GetUpRun.bRolled ? (GetUpRun.bRollToFront ? 1 : 0) : INDEX_NONE;
+		GivenUpRollWay = GetUpRunner->Run.bRolling || GetUpRunner->Run.bRolled ? (GetUpRunner->Run.bRollToFront ? 1 : 0) : INDEX_NONE;
 	}
-	GetUpRun.bRolling = false;
+	GetUpRunner->Run.bRolling = false;
 	// An attempt given up in its roll had no clip: the clip given up before it keeps its penalty.
-	if (!GetUpRun.Path.IsEmpty() && bClipFailed)
+	if (!GetUpRunner->Run.Path.IsEmpty() && bClipFailed)
 	{
-		GivenUpClip = GetUpRun.Path;
+		GivenUpClip = GetUpRunner->Run.Path;
 	}
 	ReleaseClipPose();
 	// getup.give_up_lie_cm: a body still on the floor has nothing to fall from; the fall's pose would only fold it (its crouch drew
@@ -5034,429 +4325,6 @@ void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Rea
 		}
 	}
 	EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the get-up is given up: %s"), *Reason));
-}
-
-void USandboxBodyController::UpdateGetUp(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateGetUp);
-	if (States.Now != ESandboxBodyState::GetUp)
-	{
-		return;
-	}
-	if (!GetUpRun.bRolling && (bTurnPalm[0] || bTurnPalm[1]))
-	{
-		// (Decision 389: at once when the place has left the arm's reach, a body pressed down or pulled away as its clip begins.)
-		if (ElapsedS >= TurnPalmReleaseAtS)
-		{
-			ReleaseTurnPalms();
-		}
-		else if (!TurnPalmsInReach())
-		{
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: the turn lets its hand go at %.3f s (its place is out of the arm's reach)"), ElapsedS);
-			ReleaseTurnPalms(true);
-		}
-	}
-	if (GetUpRun.bRolling)
-	{
-		UpdateRoll(DeltaTime);
-		return;
-	}
-	// Decision 202: the palms coming onto the tabletop before the clip (FSandboxTablePalms).
-	if (TablePalms->Run.bPalming)
-	{
-		return;
-	}
-	FAssist* Pelvis = FindPelvisAssist();
-	const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
-	const FSandboxClipPose* Clip = FindClip(GetUpRun.Path);
-	if (!Body || !Body->IsValidBodyInstance() || !Clip || ClipHold.Path != GetUpRun.Path)
-	{
-		GiveUpGetUp(ESandboxGiveUp::NoClip, TEXT("its clip is gone"));
-		return;
-	}
-	if (bHeldUp)
-	{
-		// R10, step 5: a body lowered by its clip run back that touches nothing hangs on the world's pull near the floor at the lowering's
-		// end (the clip's start laid a few centimetres up by the fit to the floor): it is let down there, as lowered. One a hand holds up
-		// is held up, as any get-up.
-		if (GetUpRun.bLowering && Sense.Holds.Num() == 0)
-		{
-			GiveUpGetUp(GetUpRun.LowerKind, FString::Printf(TEXT("lowered back to %.2f s of its clip, where it hung on the world's pull"), ClipHold.TimeS));
-			return;
-		}
-		GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
-		return;
-	}
-	// Every get-up is led (the clip-following path went with R2's rest): one whose carry could not be made is given up, and the
-	// body stays down (decision 17 fails the run that asked for it).
-	if (bCarryBroken)
-	{
-		// Counted here too: a carry that broke in a roll given up before its clip leaves the next attempt to be given up before
-		// UpdateCarry sees it in this state.
-		CountLed(false);
-		bGetUpBroken = true;
-		UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *CarryBrokenReason);
-		GiveUpGetUp(ESandboxGiveUp::NotLed, CarryBrokenReason);
-		return;
-	}
-	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	// Led, the world pulls every body toward the clip, and what it gives it would give against a blow too: a hit takes the pull in
-	// proportion to its impulse (decision 20). Each hit is judged once.
-	// (Every get-up that reaches this point is led: IsLed() holds below.)
-	if (Limits.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
-	{
-		CarryYieldSeenS = FlinchStartedS;
-		// How far the blow moves the struck body from where the carry has it, for a second (read only, in every mode).
-		HitWatchBone = FlinchBone;
-		HitWatchUntilS = ElapsedS + 1.0;
-		// Decision 20: the hit takes authority in proportion to its impulse, all of it at carry_yield_ns, and the parts of a blow
-		// add up; it comes back by getup.hit_back_s (UpdateCarry). No attempt is given up for it: the blow moves the body, and
-		// the get-up's own rules decide what follows (thrown off its clip by lost_cm, standing still too long). (Before it, a hit of
-		// carry_yield_ns gave the attempt up; getup.hit_by_impulse chose between the two until the audit of 28 November 2026.)
-		TakeCarryByHit(FlinchImpulseNs.Size(), TEXT("while led"), FlinchBone);
-	}
-	// The muscles and the assist come up from nothing (MuscleScale, PushTuningToControls).
-	const double Ease = GetUpEase();
-	if (!GetUpRun.bEased)
-	{
-		PushTuningToControls();
-		const bool bHitOver = IsHitOverInState();
-		// After a roll the assist's ease runs from the clip's start (CarryEase), after the muscles' (an independent reader's find:
-		// pushed until the muscles were up, the assist of the clip-following path stayed where the roll had left it, at 0).
-		// Without a roll the two are the same number.
-		GetUpRun.bEased = Ease >= 1.0 && CarryEase() >= 1.0 && bHitOver;
-	}
-
-	// The pelvis's assist is aimed at where the clip has the pelvis now, and the feet's at where it has the feet:
-	// a clip brings the feet under the body while the hands carry it, and feet that the floor's friction kept where
-	// they were left the body leaning like a plank from feet half a metre behind it.
-	FTransform Goal = Clip->PelvisAt(ClipHold.TimeS) * GetUpRun.Frame;
-	Goal.SetScale3D(FVector::OneVector);
-	// R2, step 10 (getup.fit_floor): the reference raised or lowered so that what the recording has on its floor lies on it with this
-	// body's shapes, followed over fit_ease_s.
-	if (Limits.FitFloor > 0.0)
-	{
-		const double Wanted = Limits.FitFloor * FitAtCm(ClipHold.TimeS);
-		GetUpRun.FitCm = Limits.FitEaseS > 0.0 ? GetUpRun.FitCm + (Wanted - GetUpRun.FitCm) * FMath::Min(DeltaTime / Limits.FitEaseS, 1.0) : Wanted;
-		Goal.AddToTranslation(FVector(0.0, 0.0, GetUpRun.FitCm));
-		if (GetUpView.Starts.IsValidIndex(GetUpRun.StartIndex))
-		{
-			FSandboxGetUpStart& Start = GetUpView.Starts[GetUpRun.StartIndex];
-			Start.FitMinCm = FMath::Min(Start.FitMinCm, GetUpRun.FitCm);
-			Start.FitMaxCm = FMath::Max(Start.FitMaxCm, GetUpRun.FitCm);
-		}
-	}
-	Pelvis->Target = Goal;
-	SetAssistTarget(*Pelvis);
-	for (FAssist& Assist : Assists)
-	{
-		FTransform InClip;
-		if (Assist.Slot == EAssistSlot::Feet && Clip->BodyAt(Assist.Bone, ClipHold.TimeS, InClip))
-		{
-			Assist.Target = InClip * GetUpRun.Frame;
-			if (Limits.FitFloor > 0.0)
-			{
-				Assist.Target.AddToTranslation(FVector(0.0, 0.0, GetUpRun.FitCm));
-			}
-			Assist.Target.SetScale3D(FVector::OneVector);
-			SetAssistTarget(Assist);
-		}
-	}
-
-	const FTransform Now = Body->GetUnrealWorldTransform();
-	const double LagCm = FVector::Dist(Now.GetLocation(), Goal.GetLocation());
-	if (LagCm > (GetUpRun.bOverSurface ? Limits.OverLostCm : Limits.LostCm))
-	{
-		GiveUpGetUp(ESandboxGiveUp::Lost, FString::Printf(TEXT("the pelvis is %.0f cm from where the clip has it"), LagCm));
-		return;
-	}
-	// R10, step 5 (behaviour.stay_down): turned back, the clip runs back to where the attempt began at lower_rate of its pace, led as it
-	// rose (the body is lowered, not dropped), and the attempt is then given up. A hit acts on it as on any get-up above (decision 20, and
-	// the lost pelvis); a press or a hold takes the world's pull away in proportion (UpdateCarry) but does not slow the clip's way back,
-	// and a hold that drags gives it up (UpdateDrag). Bounded by getup.wait_s as a waiting clip is.
-	if (GetUpRun.bLowering)
-	{
-		if (BehaviourView.Lowerings.Num() > 0 && Limits.WaitS > 0.0 && ElapsedS - BehaviourView.Lowerings.Last().DecidedS > Limits.WaitS)
-		{
-			GiveUpGetUp(GetUpRun.LowerKind, FString::Printf(TEXT("lowered for %.1f s without reaching where it began"), ElapsedS - BehaviourView.Lowerings.Last().DecidedS));
-			return;
-		}
-		// From the pace it had to its pace back, over lower_turn_s (the reference slows, stops and turns, never reversed in one frame).
-		const double TurnShare = Tuning.Behaviour.LowerTurnS > 0.0 && BehaviourView.Lowerings.Num() > 0 ?
-			FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ElapsedS - BehaviourView.Lowerings.Last().DecidedS) / Tuning.Behaviour.LowerTurnS, 0.0, 1.0)) : 1.0;
-		// The pace back is bounded so that the clip's pelvis comes down no faster than lower_max_mps (where the recording rose fast).
-		double BackRate = Limits.Rate * Tuning.Behaviour.LowerRate;
-		if (Tuning.Behaviour.LowerMaxMps > 0.0 && ClipHold.TimeS > 0.05)
-		{
-			const double ClipRiseCmPerS = (Clip->PelvisAt(ClipHold.TimeS).GetLocation().Z - Clip->PelvisAt(ClipHold.TimeS - 0.05).GetLocation().Z) / 0.05;
-			if (ClipRiseCmPerS > 1.0)
-			{
-				BackRate = FMath::Min(BackRate, Tuning.Behaviour.LowerMaxMps * 100.0 / ClipRiseCmPerS);
-			}
-		}
-		ClipHold.Rate = FMath::Lerp(GetUpRun.LowerFromRate, -BackRate, TurnShare);
-		// Down to the clip's start: from there the muscles take it down. (Ended once the chest was 25 or 35 cm over the floor instead,
-		// the head of a body let go kneeling came down at 1.4 to 1.8 m/s; by the pelvis's height, at 2.0 to 2.9: decision 59; the value
-		// behaviour.lower_end_cm went in the audit of 28 November 2026.) The chest's height is read for the log only.
-		const FSandboxSensedBody* ChestNow = SenseBody(Tuning.Rig.Chest);
-		const double ChestUpCm = ChestNow && ChestNow->IsValidBodyInstance() ? ChestNow->GetCOMPosition().Z - GetUpFloorZ() : TNumericLimits<double>::Max();
-		if (ClipHold.TimeS <= GetUpRun.LowerToS + KINDA_SMALL_NUMBER)
-		{
-			GiveUpGetUp(GetUpRun.LowerKind, GetUpRun.LowerKind == ESandboxGiveUp::Offered ?
-				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, for the hand offered"), ClipHold.TimeS, ChestUpCm) :
-				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, afraid (%.2f) with the player %.0f cm away"),
-					ClipHold.TimeS, ChestUpCm, BehaviourView.Fear, BehaviourView.ViewerLastCm));
-		}
-		return;
-	}
-	// How far each foot is from where the clip has it (for the log and the reasons; a led body is brought to the clip, feet and all,
-	// and the clip is not laid over where the body happens to be).
-	double FootLagCm[2] = { 0.0, 0.0 };
-	for (const FAssist& Assist : Assists)
-	{
-		const FSandboxSensedBody* Foot = Assist.Slot == EAssistSlot::Feet && Assist.Side >= 0 ? SenseBody(Assist.Bone) : nullptr;
-		if (Foot && Foot->IsValidBodyInstance())
-		{
-			FootLagCm[Assist.Side] = (Foot->GetUnrealWorldTransform().GetLocation() - Assist.Target.GetLocation()).Size();
-		}
-	}
-	// What presses on the body is the force felt in every frame of the last moments from other simulated bodies, as for a held push
-	// (FeelFrame). Pressed down harder than it will push against (getup.hold_force_n), the body does not go on: its clip waits,
-	// below, and the attempt is given up when it has waited too long.
-	const double PressedN = SustainedN.Size();
-	// Decision 14: led, the clip's pace goes down in proportion to the press and the holds together, to a stop at hold_force_n; down at
-	// once, back by the release's clock, so that a hand that pulls is felt in the frame it pulls in.
-	const double PaceForceN = HoldPaceForceN();
-	{
-		const double Span = Limits.HoldForceN - Limits.HoldSlowFromN;
-		const double Wanted = Limits.HoldForceN > 0.0 && Span > 0.0 ? 1.0 - FMath::Clamp((PaceForceN - Limits.HoldSlowFromN) / Span, 0.0, 1.0) : 1.0;
-		HoldPace = Wanted < HoldPace || Limits.CarryReleaseS <= 0.0 ? Wanted : FMath::Min(Wanted, HoldPace + DeltaTime / Limits.CarryReleaseS);
-		GetUpView.PaceMin = FMath::Min(GetUpView.PaceMin, HoldPace);
-	}
-	// A press of hold_force_n holds the body down whatever share of it slows the clip (getup.hold_press_pace), as before.
-	const bool bHeldDown = Limits.HoldForceN > 0.0 && (HoldPace <= 0.0 || SustainedContactN.Size() >= Limits.HoldForceN);
-	GetUpView.PressedMaxN = FMath::Max(GetUpView.PressedMaxN, PressedN);
-	// How long and how hard a hand held the body while it got up (read only).
-	MeasureGetUpHolds(DeltaTime);
-	MeasureGetUpShape(Now, Ease, DeltaTime);
-	// A line of the log four times a second: where the body is against the clip.
-	if (FMath::FloorToInt32(ElapsedS * 4.0) != FMath::FloorToInt32((ElapsedS - DeltaTime) * 4.0))
-	{
-		const FVector Off = Now.GetLocation() - Goal.GetLocation();
-		const FVector Leans = (Now.GetRotation() * Goal.GetRotation().Inverse()).RotateVector(FVector::UpVector);
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: getting up at %.2f s: clip %.2f s, pelvis %.0f cm off (%.0f, %.0f, %.0f) at %.0f cm up, turned %.0f deg from the clip's, feet %.0f and %.0f cm off, floor on feet %.0f and %.0f N, assist %.2f"),
-			ElapsedS, ClipHold.TimeS, LagCm, Off.X, Off.Y, Off.Z, Now.GetLocation().Z - LastSupportHeightCm,
-			FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Leans.Z, -1.0, 1.0))), FootLagCm[0], FootLagCm[1],
-			Sense.Balance.bValid ? Sense.Balance.FootForceN[0] : 0.0, Sense.Balance.bValid ? Sense.Balance.FootForceN[1] : 0.0, AssistLoad.ForceShare);
-		if (Carry.GetShare() > 0.0)
-		{
-			FVector NetN;
-			const double SumN = Carry.LoadN(CarrySettings(), Carry.GetShare(), &NetN);
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: led at %.2f s: the world gives %.0f N in all, net (%.0f, %.0f, %.0f) of a weight of %.0f N; hardest: %s"),
-				ElapsedS, SumN, NetN.X, NetN.Y, NetN.Z, WeightN, *Carry.Describe(CarrySettings(), Carry.GetShare(), 4));
-		}
-	}
-	// Led, the clip runs at its own rate and stops at the time by which it stands: the body is brought along, and a body that cannot
-	// be (something is in the way) is told by the pelvis's distance above. The clip stops while the muscles come up, at its end, while
-	// the trunk rises from a tabletop and for a press that holds it down; holds slow it (HoldPace).
-	const bool bThrough = ClipHold.TimeS >= FMath::Min(Limits.EndS, Clip->GetLengthS()) - KINDA_SMALL_NUMBER;
-	// (Decision 202, the push from a tabletop: and while the trunk rises from it.)
-	const bool bPushing = GetUpRun.bTablePush && ClipHold.CrossShare < 1.0;
-	// (Decision 209: after the push from a tabletop, its own pace: at the get-up's, the knees stayed bent long after the body left the table.)
-	const double OwnRate = GetUpRun.bTablePush ? Limits.TableRate : Limits.Rate;
-	ClipHold.Rate = Ease < 1.0 || bHeldDown || bThrough || bPushing ? 0.0 : OwnRate * HoldPace;
-	// getup.lag_pace (C49): the clip goes no faster than a body that lags its pelvis's tilt can follow (the tilt as the log's line
-	// above reads it).
-	// Only in the attempt's first getup.lag_pace_s (a body that cannot follow is not kept from the waits that give it up).
-	if (Tuning.GetUp.LagPace > 0.5 && ClipHold.Rate > 0.0 && Tuning.GetUp.LagPaceToDeg > Tuning.GetUp.LagPaceFromDeg &&
-		ElapsedS - GetUpRun.ClipStartedS < Tuning.GetUp.LagPaceS)
-	{
-		// Fixed: the window's end the slowing fades over (a pace that came back in a tick would jump every target's speed).
-		constexpr double LagPaceFadeS = 0.5;
-		const double Since = ElapsedS - GetUpRun.ClipStartedS;
-		const double Fade = 1.0 - FMath::SmoothStep(0.0, 1.0, (Since - (Tuning.GetUp.LagPaceS - LagPaceFadeS)) / LagPaceFadeS);
-		const FVector Leans = (Now.GetRotation() * Goal.GetRotation().Inverse()).RotateVector(FVector::UpVector);
-		const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Leans.Z, -1.0, 1.0)));
-		const double Behind = FMath::SmoothStep(0.0, 1.0, (TiltDeg - Tuning.GetUp.LagPaceFromDeg) / (Tuning.GetUp.LagPaceToDeg - Tuning.GetUp.LagPaceFromDeg));
-		ClipHold.Rate *= FMath::Lerp(1.0, Tuning.GetUp.LagPaceMin, Behind * Fade);
-	}
-	// The owner on the rise's film (5 December 2026: "the rise onto the feet at the end faster: after a slow rise he quickly shifts
-	// his feet, the contrast in speed is plain"): over the clip's last life.rise_end_s the clip runs life.rise_end_rate times
-	// faster, the pelvis's rise still held by life.rise_pace_rise_mps below.
-	if (Tuning.Life.RiseEndRate > 1.0 && Tuning.Life.RiseEndS > 0.0 && ClipHold.Rate > 0.0)
-	{
-		// Fixed: the stretch of the clip the quicker pace comes in over, so that no target's speed jumps.
-		constexpr double EndInS = 0.25;
-		const double FromEndS = FMath::Min(Limits.EndS, Clip->GetLengthS()) - Tuning.Life.RiseEndS;
-		const double In = FMath::SmoothStep(0.0, 1.0, FMath::Clamp((ClipHold.TimeS - FromEndS) / EndInS, 0.0, 1.0));
-		ClipHold.Rate *= FMath::Lerp(1.0, Tuning.Life.RiseEndRate, In);
-	}
-	// Audit 10 (life.rise_pace): no faster than a man of his age comes up: by how fast the clip's pelvis rises and its feet move.
-	if (Tuning.Life.RisePace > 0.5 && ClipHold.Rate > 0.0)
-	{
-		// Fixed: the stretch of the clip its speed is read over.
-		constexpr double AheadS = 0.05;
-		const double FromS = ClipHold.TimeS;
-		const double ToS = FMath::Min(FromS + AheadS, FMath::Min(Limits.EndS, Clip->GetLengthS()));
-		if (ToS > FromS + KINDA_SMALL_NUMBER)
-		{
-			const double RiseCmPerS = FMath::Max((Clip->PelvisAt(ToS).GetLocation().Z - Clip->PelvisAt(FromS).GetLocation().Z) / (ToS - FromS), 0.0);
-			double FootCmPerS = 0.0;
-			for (const FName Foot : { Tuning.Rig.FootLeft, Tuning.Rig.FootRight })
-			{
-				FTransform From;
-				FTransform To;
-				if (Clip->BodyAt(Foot, FromS, From) && Clip->BodyAt(Foot, ToS, To))
-				{
-					FootCmPerS = FMath::Max(FootCmPerS, FVector::Dist(From.GetLocation(), To.GetLocation()) / (ToS - FromS));
-				}
-			}
-			double Scale = 1.0;
-			if (Tuning.Life.RisePaceRiseMps > 0.0 && RiseCmPerS * ClipHold.Rate > Tuning.Life.RisePaceRiseMps * 100.0)
-			{
-				Scale = Tuning.Life.RisePaceRiseMps * 100.0 / (RiseCmPerS * ClipHold.Rate);
-			}
-			if (Tuning.Life.RisePaceFootMps > 0.0 && FootCmPerS * ClipHold.Rate * Scale > Tuning.Life.RisePaceFootMps * 100.0)
-			{
-				Scale = Tuning.Life.RisePaceFootMps * 100.0 / (FootCmPerS * ClipHold.Rate);
-			}
-			Scale = FMath::Max(Scale, Tuning.Life.RisePaceMin);
-			if (Scale < 1.0)
-			{
-				ClipHold.Rate *= Scale;
-				BehaviourView.RisePaceS += DeltaTime;
-				BehaviourView.RisePaceLeast = FMath::Min(BehaviourView.RisePaceLeast, Scale);
-			}
-		}
-	}
-	// Audit 10 (life.rise_hit): struck, the rise stops where it is for a moment and goes on.
-	if (RiseHitS >= 0.0)
-	{
-		// The clip is not stopped in a tick (RiseHitStopInS): a pose that ran at its pace and stands still the next tick is a jump of
-		// every target's speed.
-		const double StopInS = RiseHitStopInS;
-		const double Since = ElapsedS - RiseHitS;
-		const double PauseS = Tuning.Life.RiseHitPauseS;
-		const double BackS = Tuning.Life.RiseHitBackS;
-		const double Pace = Since < StopInS ? 1.0 - Since / StopInS : Since < StopInS + PauseS ? 0.0 :
-			BackS > 0.0 ? FMath::SmoothStep(0.0, 1.0, (Since - StopInS - PauseS) / BackS) : 1.0;
-		RiseHitPace = Pace;
-		if (Since >= StopInS + PauseS + BackS)
-		{
-			RiseHitS = -1.0;
-			RiseHitPace = 1.0;
-		}
-		else if (ClipHold.Rate > 0.0)
-		{
-			ClipHold.Rate *= Pace;
-			BehaviourView.RiseHitHeldS += DeltaTime;
-		}
-	}
-	// R10, step 8 in part: a lowering ended by get_up turns up again over lower_turn_s; a clip held still (pressed down, through its end)
-	// stays still, and the way back never goes below where the attempt began (the independent reading of the fixes).
-	if (GetUpRun.RaiseFromS >= 0.0)
-	{
-		if (ClipHold.Rate <= 0.0)
-		{
-			GetUpRun.RaiseFromS = -1.0;
-		}
-		else
-		{
-			const double RaiseShare = Tuning.Behaviour.LowerTurnS > 0.0 ? FMath::Clamp((ElapsedS - GetUpRun.RaiseFromS) / Tuning.Behaviour.LowerTurnS, 0.0, 1.0) : 1.0;
-			ClipHold.Rate = FMath::Lerp(GetUpRun.RaiseFromRate, ClipHold.Rate, FMath::SmoothStep(0.0, 1.0, RaiseShare));
-			if (ClipHold.Rate < 0.0 && ClipHold.TimeS <= GetUpRun.LowerToS + KINDA_SMALL_NUMBER)
-			{
-				ClipHold.Rate = 0.0;
-			}
-			if (RaiseShare >= 1.0)
-			{
-				GetUpRun.RaiseFromS = -1.0;
-			}
-		}
-	}
-	if (FMath::Abs(ClipHold.Rate) < 0.1 * Limits.Rate)
-	{
-		GetUpView.PausedS += DeltaTime;
-		(Ease < 1.0 ? GetUpView.PausedEaseS : bThrough ? GetUpView.PausedEndS : GetUpView.PausedBehindS) += DeltaTime;
-	}
-	// A clip slowed by a hold to under a tenth of its pace (decision 14) reads as a pause and is bounded as one: held this
-	// slow for stall_s, the attempt is given up as one held down. (Without it a pace just above 0 crept on for tens of seconds,
-	// neither stalled nor waiting.)
-	const bool bCrawling = !bThrough && Ease >= 1.0 && HoldPace < 0.1;
-	if (Ease >= 1.0 && (bHeldDown || bCrawling) && !bThrough)
-	{
-		GetUpView.BehindHeldS += bHeldDown || bCrawling ? DeltaTime : 0.0;
-	}
-	if (Ease >= 1.0 && (bHeldDown || bThrough || bCrawling))
-	{
-		GetUpRun.StallS += DeltaTime;
-		GetUpRun.WaitedS += DeltaTime;
-		GetUpView.StallS = GetUpRun.WaitedS;
-		if (PressedN <= 0.0)
-		{
-			GetUpRun.FreeWaitS += DeltaTime;
-		}
-	}
-	else
-	{
-		GetUpRun.StallS = 0.0;
-	}
-	if (bThrough)
-	{
-		const FVector Up = (Now.GetRotation() * Goal.GetRotation().Inverse()).RotateVector(FVector::UpVector);
-		const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Z, -1.0, 1.0)));
-		const bool bOnFeet = Sense.Balance.bValid && Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0;
-		// (getup.stood_one_foot_s: upright at the clip's end on one foot that carries the weight, the other off the floor (caught on a
-		// chair's rail, or set down short), for that long: it has stood, and the standing body's own step sets the other foot down,
-		// rather than the attempt given up and the upright body let fall.)
-		// (For that long without a break, upright and one foot carrying the weight: not one frame's bounce after a wait; the fifth reading.)
-		const bool bOneFootNow = Tuning.GetUp.StoodOneFootS > 0.0 && Sense.Balance.bValid && !bHeldDown && TiltDeg <= Limits.UprightDeg &&
-			FMath::Max(Sense.Balance.FootForceN[0], Sense.Balance.FootForceN[1]) >= Tuning.GetUp.StoodOneFootShare * WeightN;
-		GetUpRun.OneFootS = bOneFootNow ? GetUpRun.OneFootS + DeltaTime : 0.0;
-		const bool bOnOneFoot = bOneFootNow && GetUpRun.OneFootS >= Tuning.GetUp.StoodOneFootS - KINDA_SMALL_NUMBER;
-		// Decision 388: an upright body that has waited out getup.stall_s at its clip's end with one foot under more than half its
-		// weight has stood. (The world's pull, which never comes down while the clip waits, carried 0.4 of the weight and the other
-		// foot touched the floor without load: neither both feet nor one foot with stood_one_foot_share, so after 3 s the attempt was
-		// given up and a body that stood upright fell, struggle_phase_hit.) Half the weight, fixed: it says "on its feet, not hanging".
-		constexpr double WaitedOutShare = 0.5;
-		const bool bWaitedOut = GetUpRun.StallS > Limits.StallS && Sense.Balance.bValid && !bCrawling &&
-			FMath::Max(Sense.Balance.FootForceN[0], Sense.Balance.FootForceN[1]) >= WaitedOutShare * WeightN;
-		if (!bHeldDown && TiltDeg <= Limits.UprightDeg && (bOnFeet || bOnOneFoot || bWaitedOut))
-		{
-			++GetUpView.Successes;
-			GetUpView.DurationS = ElapsedS - GetUpView.StartedS;
-			if (GetUpView.Starts.IsValidIndex(GetUpRun.StartIndex))
-			{
-				GetUpView.Starts[GetUpRun.StartIndex].EndedS = ElapsedS;
-				GetUpView.Starts[GetUpRun.StartIndex].Ended = TEXT("stood");
-			}
-			GivenUpClip.Reset();
-			GivenUpRollWay = INDEX_NONE;
-			ReleaseClipPose();
-			EnterState(ESandboxBodyState::Standing, FString::Printf(TEXT("got up in %.2f s%s"), GetUpView.DurationS,
-				bOnFeet || bOnOneFoot ? TEXT("") : TEXT("; upright on one foot when the wait at the clip's end ran out")));
-			return;
-		}
-	}
-	if (GetUpRun.StallS > Limits.StallS)
-	{
-		if (bHeldDown || bCrawling)
-		{
-			GiveUpGetUp(ESandboxGiveUp::HeldDown, FString::Printf(TEXT("held down with %.0f N for %.1f s, at %.2f s of the clip"), FMath::Max(PaceForceN, SustainedContactN.Size()), GetUpRun.StallS, ClipHold.TimeS));
-			return;
-		}
-		GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip stood at %.2f s for %.1f s waiting for the body (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
-			ClipHold.TimeS, GetUpRun.StallS, LagCm, FootLagCm[0], FootLagCm[1]));
-		return;
-	}
-	// A clip that moves on by a frame now and then never stands still that long, and the body holds one pose for as
-	// long as it does (13 s, with its back under a table's edge). All its waiting with nothing pressing on the body is
-	// bounded too (getup.wait_s); a body that a hand slows is not hurried by this.
-	if (Limits.WaitS > 0.0 && GetUpRun.FreeWaitS > Limits.WaitS)
-	{
-		GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip waited %.1f s in all for the body and is at %.2f s (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
-			GetUpRun.FreeWaitS, ClipHold.TimeS, LagCm, FootLagCm[0], FootLagCm[1]));
-	}
 }
 
 FSandboxCarrySettings USandboxBodyController::CarrySettings() const
@@ -5487,11 +4355,11 @@ FSandboxCarrySettings USandboxBodyController::CarrySettings() const
 void USandboxBodyController::CountLed(bool bLed)
 {
 	// Decision 17: every attempt that asked for the led get-up is counted, once, as led or not, with the reason. Read only.
-	if (!GetUpRun.bCarryAsked || GetUpRun.bLedCounted)
+	if (!GetUpRunner->Run.bCarryAsked || GetUpRunner->Run.bLedCounted)
 	{
 		return;
 	}
-	GetUpRun.bLedCounted = true;
+	GetUpRunner->Run.bLedCounted = true;
 	if (bLed)
 	{
 		++GetUpView.LedAttempts;
@@ -5660,7 +4528,7 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			return;
 		}
 	}
-	const FSandboxClipPose* Clip = bClipLed ? FindClip(ClipLead.Path) : bLed ? FindClip(GetUpRun.Path) : nullptr;
+	const FSandboxClipPose* Clip = bClipLed ? FindClip(ClipLead.Path) : bLed ? FindClip(GetUpRunner->Run.Path) : nullptr;
 	if (Clip && bClipLed)
 	{
 		if (!bCarryAimed)
@@ -5922,22 +4790,22 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			Carry.ForgetTargets();
 		}
 		// Decision 22 (getup.start_blend_s): from where each body lay to where the clip has it, by the clip layer's own cross.
-		const double WholeOver = GetUpRun.bStartBlend && ClipHold.CrossShare < 1.0 ? FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare) : 1.0;
+		const double WholeOver = GetUpRunner->Run.bStartBlend && ClipHold.CrossShare < 1.0 ? FMath::SmoothStep(0.0, 1.0, ClipHold.CrossShare) : 1.0;
 		// L6 (getup.start_order): each body's target goes with its own part of the start.
-		const bool bByPart = GetUpRun.bStartBlend && ClipHold.CrossShare < 1.0 && ClipHold.FromPart.Num() > 0;
+		const bool bByPart = GetUpRunner->Run.bStartBlend && ClipHold.CrossShare < 1.0 && ClipHold.FromPart.Num() > 0;
 		const FReferenceSkeleton& CarrySkeleton = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
 		for (int32 Index = 0; Index < Carry.Num(); ++Index)
 		{
 			FTransform InClip;
 			if (Clip->ReachedBodyAt(Carry.BoneAt(Index), ClipHold.TimeS, InClip))
 			{
-				FTransform Goal = InClip * GetUpRun.Frame;
+				FTransform Goal = InClip * GetUpRunner->Run.Frame;
 				if (Tuning.GetUp.FitFloor > 0.0)
 				{
-					Goal.AddToTranslation(FVector(0.0, 0.0, GetUpRun.FitCm));
+					Goal.AddToTranslation(FVector(0.0, 0.0, GetUpRunner->Run.FitCm));
 				}
 				const double StartOver = bByPart ? StartPartOver(StartPartOf(CarrySkeleton.FindBoneIndex(Carry.BoneAt(Index)))) : WholeOver;
-				const FTransform* Lay = StartOver < 1.0 ? GetUpRun.StartBodies.Find(Carry.BoneAt(Index)) : nullptr;
+				const FTransform* Lay = StartOver < 1.0 ? GetUpRunner->Run.StartBodies.Find(Carry.BoneAt(Index)) : nullptr;
 				if (Lay)
 				{
 					Goal = FTransform(FQuat::Slerp(Lay->GetRotation(), Goal.GetRotation(), StartOver).GetNormalized(),
@@ -5955,14 +4823,14 @@ void USandboxBodyController::UpdateCarry(double DeltaTime)
 			if (Clip->ReachedBodyAt(Tuning.Rig.Pelvis, ClipHold.TimeS, Pelvis) && Clip->ReachedBodyAt(Tuning.Rig.Chest, ClipHold.TimeS, Chest) &&
 				Clip->ReachedBodyAt(Tuning.Rig.FootLeft, ClipHold.TimeS, Feet[0]) && Clip->ReachedBodyAt(Tuning.Rig.FootRight, ClipHold.TimeS, Feet[1]))
 			{
-				const FVector PelvisCm = (Pelvis * GetUpRun.Frame).GetLocation();
-				const double FitCm = Tuning.GetUp.FitFloor > 0.0 ? GetUpRun.FitCm : 0.0;
+				const FVector PelvisCm = (Pelvis * GetUpRunner->Run.Frame).GetLocation();
+				const double FitCm = Tuning.GetUp.FitFloor > 0.0 ? GetUpRunner->Run.FitCm : 0.0;
 				if (PelvisCm.Z + FitCm - GetUpFloorZ() >= 70.0)
 				{
-					const FVector Trunk = (Chest * GetUpRun.Frame).GetLocation() - PelvisCm;
+					const FVector Trunk = (Chest * GetUpRunner->Run.Frame).GetLocation() - PelvisCm;
 					GetUpView.RiseClipTrunkDeg = FMath::RadiansToDegrees(FMath::Atan2(Trunk.Size2D(), Trunk.Z));
-					GetUpView.RiseClipFeetCm = FMath::Max(FVector::Dist2D((Feet[0] * GetUpRun.Frame).GetLocation(), PelvisCm),
-						FVector::Dist2D((Feet[1] * GetUpRun.Frame).GetLocation(), PelvisCm));
+					GetUpView.RiseClipFeetCm = FMath::Max(FVector::Dist2D((Feet[0] * GetUpRunner->Run.Frame).GetLocation(), PelvisCm),
+						FVector::Dist2D((Feet[1] * GetUpRunner->Run.Frame).GetLocation(), PelvisCm));
 				}
 			}
 		}
@@ -6275,7 +5143,7 @@ void USandboxBodyController::LeaveState(ESandboxBodyState NewState, const FStrin
 	// Decision 387: the hands a turn laid on the floor are let go with the get-up, however it ends.
 	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp)
 	{
-		ReleaseTurnPalms(true);
+		GetUpRunner->ReleaseTurnPalms(true);
 	}
 	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp && TablePalms->Run.Any())
 	{
@@ -10503,12 +9371,12 @@ void USandboxBodyController::FeelFrame(double DeltaTime)
 		{
 			// Getting up, a hit is felt as it is standing: the struck part gives way and its muscles are weak for a
 			// moment (the flinch's pose offset and weakening, each by its own clock). The body does not leave the
-			// get-up for it: it goes on if it can, and is given up if the hit has thrown it off (UpdateGetUp).
+			// get-up for it: it goes on if it can, and is given up if the hit has thrown it off (FSandboxGetUp::Update).
 			FlinchGroup = GroupOf(FrameBone);
 			FlinchBone = FrameBone;
 			FlinchImpulseNs = HitImpulseNs;
 			FlinchStartedS = ElapsedS;
-			GetUpRun.bEased = false;
+			GetUpRunner->Run.bEased = false;
 			++GetUpView.Hits;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: hit of %.1f N*s on %s while getting up, at %.3f s"), HitImpulseNs.Size(), *FrameBone.ToString(), ElapsedS);
 			HitImpulseNs = FVector::ZeroVector;
@@ -11140,7 +10008,7 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 			HeldBackWhy.Reset();
 			LyingS = 0.0;
 			FString Error;
-			if (!StartGetUp(Error))
+			if (!GetUpRunner->Begin(Error))
 			{
 				bGetUpBroken = true;
 				UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Error);
@@ -13662,7 +12530,7 @@ void USandboxBodyController::PushTuningToControls()
 		// sank 0.6 cm. (A spring there would pull toward what is laid over the clip's layer as it fades, the breath and a palm.) 0: as
 		// before, bit for bit.
 		// (Not the arms: damped there, the first motion of the get-up, a hand's, was 0.1 cm in its first 0.3 s for 4, an empty pause.)
-		if (Tuning.GetUp.EaseDampingFloor > 0.0 && States.Now == ESandboxBodyState::GetUp && !GetUpRun.bRolling && !GetUpRun.bRolled &&
+		if (Tuning.GetUp.EaseDampingFloor > 0.0 && States.Now == ESandboxBodyState::GetUp && !GetUpRunner->Run.bRolling && !GetUpRunner->Run.bRolled &&
 			Muscle.Group != ESandboxMuscleGroup::Arms)
 		{
 			const double FloorDamping = Group.StiffnessNmPerRad * Tuning.GetUp.EaseDampingFloor * HeldArm * TorqueToUnreal / ChaosAngularDriveDampingScale() *
@@ -14214,7 +13082,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		UpdateFallBlend(DeltaTime);
 	}
 	FallRunner->Tick(DeltaTime);
-	UpdateGetUp(DeltaTime);
+	GetUpRunner->Update(DeltaTime);
 	// Decision 202 (getup.table_palms): nothing at all while no palm lies on a tabletop or is being let go from one.
 	if (TablePalms->Run.Any())
 	{

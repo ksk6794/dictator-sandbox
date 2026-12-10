@@ -1,6 +1,7 @@
 #include "SandboxCover.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxGetUp.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxOffer.h"
@@ -115,7 +116,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 		// Without it the attempt ended inside FeelFrame before the get-up's flinch judged the hit, and the pull faded from its full share
 		// over carry_release_s (the audit's reader, 28 November 2026).
 		// (Not in a roll: nothing of the world pulls on a body that rolls, UpdateRoll.)
-		if (Body.Tuning.GetUp.StrictRelease > 0.5 && Body.IsLed() && !Body.GetUpRun.bRolling && Body.Tuning.GetUp.CarryYieldNs > 0.0 && UnjudgedNs > 0.0)
+		if (Body.Tuning.GetUp.StrictRelease > 0.5 && Body.IsLed() && !Body.GetUpRunner->State().bRolling && Body.Tuning.GetUp.CarryYieldNs > 0.0 && UnjudgedNs > 0.0)
 		{
 			Body.TakeCarryByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"), Bone);
 		}

@@ -53,6 +53,7 @@ struct FSandboxTablePalmsRun
 class FSandboxTablePalms final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
+	friend class FSandboxGetUp;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;

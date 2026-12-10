@@ -1,6 +1,7 @@
 #include "SandboxStayDown.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxGetUp.h"
 #include "SandboxCover.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
@@ -45,7 +46,7 @@ void FSandboxStayDown::Tick(double DeltaTime)
 	}
 
 	// A get-up under way when the player comes near the afraid body: turned back after the reaction to what it sees (perception.react_s).
-	if (bWanted && Body.States.Now == ESandboxBodyState::GetUp && !Body.GetUpRun.bLowering)
+	if (bWanted && Body.States.Now == ESandboxBodyState::GetUp && !Body.GetUpRunner->State().bLowering)
 	{
 		if (NearSinceS < 0.0)
 		{
@@ -55,7 +56,7 @@ void FSandboxStayDown::Tick(double DeltaTime)
 		{
 			const double NearS = NearSinceS;
 			NearSinceS = -1.0;
-			Body.TurnBackGetUp(ESandboxGiveUp::Afraid, NearS, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), Body.BehaviourView.Fear, ViewerCm));
+			Body.GetUpRunner->TurnBack(ESandboxGiveUp::Afraid, NearS, FString::Printf(TEXT("afraid (%.2f), the player %.0f cm away"), Body.BehaviourView.Fear, ViewerCm));
 		}
 	}
 	else if (Body.States.Now != ESandboxBodyState::GetUp || !bWanted)
@@ -64,7 +65,7 @@ void FSandboxStayDown::Tick(double DeltaTime)
 	}
 
 	// How fast the pelvis and the head come down while lowered and for a second after (read only).
-	if (Body.BehaviourView.Lowerings.Num() > 0 && ((Body.States.Now == ESandboxBodyState::GetUp && Body.GetUpRun.bLowering) || Body.ElapsedS <= Body.LoweringWatchUntilS))
+	if (Body.BehaviourView.Lowerings.Num() > 0 && ((Body.States.Now == ESandboxBodyState::GetUp && Body.GetUpRunner->State().bLowering) || Body.ElapsedS <= Body.LoweringWatchUntilS))
 	{
 		FSandboxBehaviourView::FLowering& Lowering = Body.BehaviourView.Lowerings.Last();
 		const FSandboxSensedBody* PelvisBody = Body.SenseBody(Body.Tuning.Rig.Pelvis);

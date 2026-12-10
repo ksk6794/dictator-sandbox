@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxGetUp;
 class FSandboxTablePalms;
 class FSandboxFall;
 struct FSandboxFallRun;
@@ -653,9 +654,12 @@ private:
 	const FSandboxFallRun& FallRunOrNone() const;
 	/** Decisions 202 and 212 (getup.table_palms): made always. */
 	FSandboxTablePalms* TablePalms = nullptr;
+	/** The get-up's attempt, roll and clip: made always. */
+	FSandboxGetUp* GetUpRunner = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxGetUp;
 	friend class FSandboxTablePalms;
 	friend class FSandboxFall;
 	friend class FSandboxCover;
@@ -875,93 +879,8 @@ private:
 	bool HoldClip(const FString& ClipPath, double TimeS, double Rate, FString& OutError);
 	bool IsPosedFromOutside() const { return !ClipHold.Path.IsEmpty() && ClipHold.bOutside; }
 
-	/**
-	 * The get-up (ESandboxBodyState::GetUp). A body that has lain still for getup.rest_s takes the clip whose pelvis
-	 * lies most like its own, turned about the vertical to how the body lies and put where its pelvis is (Frame: the
-	 * clip's root in the world). The muscles are asked for the clip's pose and the carry pulls every body toward
-	 * it (the assist gives nothing while led); both come up from nothing over getup.ease_s. Led (FSandboxCarry), the clip's time runs at its
-	 * own rate and stops only while the muscles come up, for a press that holds the body down, for the push from a tabletop and
-	 * at its end until the body is upright on both feet (or slows with the holds, decision 14); a pelvis that
-	 * falls too far behind gives the attempt up as lost. Through the clip, upright and on both feet, the body stands;
-	 * thrown off, held up or kept waiting too long, it lets go and lies again.
-	 */
-	struct FGetUpRun
-	{
-		FString Path;
-		/** FR-63 (getup.over_surface): this attempt began over a surface, its feet on the floor. */
-		bool bOverSurface = false;
-		/** Decision 202 (the push from a tabletop): its start is the push from the tabletop (StartPartOver's parts; the clip waits for it). */
-		bool bTablePush = false;
-		FTransform Frame = FTransform::Identity;
-		/** How long the clip's time has stood still now, and how long it has waited in all. */
-		double StallS = 0.0;
-		double WaitedS = 0.0;
-		/** How long it has waited in all while nothing pressed on the body (getup.wait_s). */
-		double FreeWaitS = 0.0;
-		/** At the clip's end, how long it has been upright with one foot carrying the weight, without a break (getup.stood_one_foot_s). */
-		double OneFootS = 0.0;
-		bool bEased = false;
-		/** Whether the attempt has a clip to be led by, and whether it has been counted as led or not (FSandboxGetUpView, decision 17). */
-		bool bCarryAsked = false;
-		bool bLedCounted = false;
-		/** Decision 22 (getup.start_blend_s): whether the start is blended, and where each body was as the attempt began (world). */
-		bool bStartBlend = false;
-		TMap<FName, FTransform> StartBodies;
-		/**
-		 * R2, step 9 (getup.roll): the attempt began with a roll and is in it (no clip yet), or has rolled and goes on by a clip; which
-		 * side lay down and which way it rolls; when the clip began (the carry's ease is counted from it after a roll). Which of
-		 * FSandboxGetUpView::Starts is this attempt's clip (INDEX_NONE before it has one).
-		 */
-		bool bRolling = false;
-		bool bRolled = false;
-		/** The roll's pose has come in and goes on toward getup.roll_push times its angles. */
-		bool bRollPushed = false;
-		/** L6 again (getup.roll_staged): the limbs are at their supports and the trunk turns over them. */
-		bool bRollTrunk = false;
-		/** L6 again: every posed bone's local rotation as the body lay when the roll began (read only of the body); the trunk's are held. */
-		TArray<FSandboxPoseBone> RollLay;
-		bool bRollOnLeft = false;
-		bool bRollToFront = false;
-		/**
-		 * Decision 384 (getup.turn_front): the stage of a turn onto the front (0 gathers on the back, 1 pushes onto the side, 2 goes
-		 * over onto the front, 3 settles there), INDEX_NONE for a roll that is no such turn; when the stage began.
-		 */
-		int32 TurnStage = INDEX_NONE;
-		double TurnStageAtS = 0.0;
-		/** Decision 387: when the hand that comes over was laid on the floor (-1: not yet); the turn ended with the front looking down. */
-		double TurnPalmAtS = -1.0;
-		/** Decision 389: the hand laid in this turn was let go because its place was one no longer; none is laid again. */
-		bool bTurnPalmLost = false;
-		bool bTurnedOver = false;
-		/** Decision 491: the turn ended propped on the hand that came over (getup.turn_prop_from_s). */
-		bool bTurnPropped = false;
-		/** C49 (getup.roll_still_s): when the roll was over and began to wait for the trunk to be still (-1: not yet). */
-		double RollStillFromS = -1.0;
-		/** The last tick the wait was reached. */
-		double RollStillSeenS = -1.0;
-		/** R10, step 5: turned back (behaviour.stay_down): the clip runs back to LowerToS, then the attempt is given up. */
-		bool bLowering = false;
-		double LowerToS = 0.0;
-		/** What turned it back, the kind its attempt is given up with: Afraid, or Offered (give_hand told while it rose). */
-		ESandboxGiveUp LowerKind = ESandboxGiveUp::Afraid;
-		/** The clip's pace as it was turned back, which goes over to the pace back over behaviour.lower_turn_s. */
-		double LowerFromRate = 0.0;
-		/** R10, step 8 in part: a lowering ended by get_up; the clip's pace goes from RaiseFromRate back to its own over lower_turn_s. */
-		double RaiseFromS = -1.0;
-		double RaiseFromRate = 0.0;
-		double ClipStartedS = 0.0;
-		int32 StartIndex = INDEX_NONE;
-		/**
-		 * R2, step 10: the clip's floor as it began (getup.fit_surface: what the pelvis lay on; set only then), the motion library's
-		 * variant of the clip (INDEX_NONE without one), and the fit to the floor as followed now (getup.fit_floor), cm.
-		 */
-		bool bFloorSet = false;
-		double FloorZ = 0.0;
-		int32 Variant = INDEX_NONE;
-		double FitCm = 0.0;
-	};
 	/** The clip's floor for C27's 70 cm and the like: the attempt's own (getup.fit_surface) or the floor last stood on. cm. */
-	double GetUpFloorZ() const { return GetUpRun.bFloorSet ? GetUpRun.FloorZ : LastSupportHeightCm; }
+	double GetUpFloorZ() const;
 	/** What the pelvis lies on now: the height of the first thing a sweep down from it meets, the character left out; false if none. Read only. */
 	bool SurfaceUnderPelvis(double& OutZ) const;
 	/** While a clip is being chosen (getup.fit_surface): the floor the matcher lays it on. */
@@ -975,7 +894,6 @@ private:
 	void FreeVerticals(TArray<double>& OutShares) const;
 	/** Which of the mesh's bodies touched the world in the last step (getup.fit_free_z only), by body index. */
 	TArray<bool> TouchedWorld;
-	FGetUpRun GetUpRun;
 	FSandboxGetUpView GetUpView;
 	bool bGetUpAllowed = true;
 	/** Set when a get-up could not begin (a clip is missing): it is not tried again. */
@@ -997,12 +915,6 @@ private:
 	double GetUpRestS() const;
 	/** The mesh's own space when the body was started: the space a clip's root is in for a body that stands as this one stood. */
 	FTransform StartSpace = FTransform::Identity;
-	bool StartGetUp(FString& OutError);
-	/**
-	 * The clip of a get-up chosen and begun (the matcher's or the rule's), as an attempt of its own (bNewAttempt: counted, the state
-	 * entered) or after a roll within the attempt (the state as it is, the muscles as they have come up). False with a reason.
-	 */
-	bool StartClip(bool bNewAttempt, FString& OutError, bool bAfterTable = false);
 	/**
 	 * Decision 202 (getup.table_palms, table_push): whether the body lies over a surface with its feet on the floor (getup.over_surface's
 	 * test), and the floor under it. Read only.
@@ -1013,20 +925,11 @@ private:
 	bool bChoosingTableLegs = false;
 	/** The view's figures of one attempt set back as it begins (StartClip, StartRoll). */
 	void BeginAttemptView();
-	/**
-	 * R2, step 9 (getup.roll): how the body lies (FSandboxBodyProbe::LyingSide from its hip joints and trunk, read only); a roll begun
-	 * as an attempt; and the roll followed every tick until it is done or its time is out, when the clip begins.
-	 */
-	bool ReadLyingSide(double& OutSideDeg, bool& bOutOnLeft, bool& bOutFacingDown) const;
-	bool StartRoll(double SideDeg, bool bOnLeft, bool bFacingDown, FString& OutError);
-	/** Decision 524 (getup.turn_away): whether something is beside the lying trunk on its left (or right) side. Reads only. */
-	bool IsSideBlocked(bool bLeft) const;
 	/** Decision 524: how many turns went over the other side, away from what lay beside the body. */
 	int32 TurnsAway = 0;
 public:
 	int32 GetTurnsAway() const { return TurnsAway; }
 private:
-	void UpdateRoll(double DeltaTime);
 	/** Which way the last roll of an attempt that was given up went (0 back, 1 front; INDEX_NONE: none): the next roll goes the other way. */
 	int32 GivenUpRollWay = INDEX_NONE;
 	/** The carry's ease: GetUpEase(), or after a roll the same ease counted from when the clip began. 0 to 1. */
@@ -1054,16 +957,9 @@ private:
 	bool ChooseByMatch(FString& OutKey, double& OutTimeS, FTransform& OutFrame, FSandboxGetUpStart& InOutStart, FString& OutError);
 	/** How far the clip, laid at Frame from TimeS, stands from the body as it lies (FSandboxGetUpStart's measures). Read only. */
 	void MeasureStart(const FSandboxClipPose& Clip, double TimeS, const FTransform& Frame, FSandboxGetUpStart& InOutStart);
-	void UpdateGetUp(double DeltaTime);
 	/** The plank and the shape at 70 cm, measured while getting up (read only). */
 	void MeasureGetUpShape(const FTransform& PelvisNow, double Ease, double DeltaTime);
 	void GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason);
-	/**
-	 * R10: turns a get-up under way back (behaviour.stay_down's afraid body, or give_hand told while it rose): the clip runs back to where
-	 * the attempt began, led, and the attempt is then given up with Kind; in a roll, or with no way to lower, it is given up at once with
-	 * AtOnceWhy. NearS is when what turned it back began (the player came near, the command was told). Kept in BehaviourView.Lowerings.
-	 */
-	void TurnBackGetUp(ESandboxGiveUp Kind, double NearS, const FString& AtOnceWhy);
 	/** The pelvis's height over the floor the get-up reads, cm (0 without a pelvis). */
 	double PelvisOverFloorCm() const;
 	/**
@@ -1822,11 +1718,6 @@ private:
 	/** The wrist's range, read once a hand; and a released palm's two ways in the chest's frame, turned with it while its weight goes. */
 	FSandboxJointLimits PalmWristLimits[2];
 	bool bPalmAimCarried[2] = { false, false };
-	/** Decision 387 (getup.turn_palm): the hands a turn onto the front has laid on the floor as supports, and where their wrists are held. */
-	bool bTurnPalm[2] = { false, false };
-	FVector TurnPalmCm[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	/** When the clip that follows the turn lets those hands go (getup.turn_palm_hold_s after it began). */
-	double TurnPalmReleaseAtS = 0.0;
 	FVector PalmAimAlongChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	FVector PalmAimPalmChest[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	/** The point of a body's surface that faces FromWay near a point (read only), and the way out of the surface there. */
@@ -1910,16 +1801,6 @@ private:
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
 	/** An arm's hand placed at a point, as SetFootTarget does, but not one of the placed feet (which keep the body from stepping). */
 	bool PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown = false, bool bAnatomicHinge = false);
-	/**
-	 * Decision 387 (getup.turn_palm): a turn onto the front lays the hand of the side that comes over on the floor as a support, the palm
-	 * down and the elbow up, where its shoulder will come down as the body goes over. ReleaseTurnPalms lets it go, getup.turn_palm_hold_s
-	 * into the clip that follows or as the get-up ends. Decision 389: it is let go at once (bAtOnce: over a tenth of a second) when the
-	 * get-up ends otherwise, when its place has left the arm's reach (TurnPalmsInReach: a body pressed, dragged or thrown) and when
-	 * the body rolls back from it, front up; a turn that has lost its hand does not lay one again.
-	 */
-	void PlaceTurnPalm(int32 Side);
-	void ReleaseTurnPalms(bool bAtOnce = false);
-	bool TurnPalmsInReach() const;
 	void UpdatePerception(double DeltaTime);
 	bool bFallAiming = false;
 	FVector2D FallWayNow = FVector2D::ZeroVector;

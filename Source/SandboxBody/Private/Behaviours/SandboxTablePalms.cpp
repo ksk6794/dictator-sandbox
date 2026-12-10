@@ -6,6 +6,7 @@
 #include "SandboxTiming.h"
 #include "SandboxBodyProbe.h"
 #include "SandboxCover.h"
+#include "SandboxGetUp.h"
 #include "SandboxBodyShared.h"
 
 namespace
@@ -189,7 +190,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 		Bone.Rotation = (Space[Parent].GetRotation().Inverse() * Space[Bone.MeshBoneIndex].GetRotation()).GetNormalized();
 	}
 	// The attempt begins as a roll's does (StartRoll).
-	Body.GetUpRun = USandboxBodyController::FGetUpRun();
+	Body.GetUpRunner->Run = FSandboxGetUpRun();
 	Body.BeginAttemptHolds();
 	Body.BeginAttemptView();
 	Body.GetUpView.Clip.Reset();
@@ -305,11 +306,11 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		}
 		// The muscles come up from nothing, as in a roll (UpdateRoll); the world holds the body where it lay (UpdateCarry), and a hit
 		// takes that hold in proportion to its impulse, as while led (decision 20).
-		if (!Body.GetUpRun.bEased)
+		if (!Body.GetUpRunner->State().bEased)
 		{
 			Body.PushTuningToControls();
 			const bool bHitOver = Body.IsHitOverInState();
-			Body.GetUpRun.bEased = Body.GetUpEase() >= 1.0 && bHitOver;
+			Body.GetUpRunner->Run.bEased = Body.GetUpEase() >= 1.0 && bHitOver;
 		}
 		if (Body.IsLed() && Limits.CarryYieldNs > 0.0 && Body.FlinchStartedS >= Body.States.EnteredS && Body.FlinchStartedS > Body.CarryYieldSeenS)
 		{
@@ -388,7 +389,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 			Body.GetUpView.TablePalmFlatS[Side] += DeltaTime;
 		}
 		// The push from a tabletop (decision 202): once the trunk has risen so far that the arm is near straight, or the push is over, the palm leaves the tabletop.
-		if (!Run.bPalming && Body.GetUpRun.bTablePush && (Reach >= Limits.TableReleaseShare || (!Body.ClipHold.Path.IsEmpty() && Body.ClipHold.CrossShare >= 1.0)))
+		if (!Run.bPalming && Body.GetUpRunner->State().bTablePush && (Reach >= Limits.TableReleaseShare || (!Body.ClipHold.Path.IsEmpty() && Body.ClipHold.CrossShare >= 1.0)))
 		{
 			ReleasePalm(Side);
 		}
@@ -411,7 +412,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 			}
 		}
 		FString Error;
-		if (!Body.StartClip(false, Error, true))
+		if (!Body.GetUpRunner->StartClip(false, Error, true))
 		{
 			Body.bGetUpBroken = true;
 			UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Error);
@@ -419,7 +420,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 			return;
 		}
 		// Not a push after all (the over-surface test no longer holds): the palms leave the tabletop as the clip begins.
-		if (!Body.GetUpRun.bTablePush)
+		if (!Body.GetUpRunner->State().bTablePush)
 		{
 			ReleasePalm(0);
 			ReleasePalm(1);
@@ -499,7 +500,7 @@ void FSandboxTablePalms::TickStep(double DeltaTime)
 	// Decision 212 (getup.table_step): once the push is this far on, the foot farther behind the pelvis steps forward under the body,
 	// lifted over an arc and set down flat, while the palms still bear the weight. (Without it both legs stayed straight and on their toes
 	// behind the body, parallel, and were pulled under it by the world: "the legs still look wooden".)
-	if (Run.StepSide == INDEX_NONE && Limits.TableStep > 0.5 && Body.States.Now == ESandboxBodyState::GetUp && Body.GetUpRun.bTablePush &&
+	if (Run.StepSide == INDEX_NONE && Limits.TableStep > 0.5 && Body.States.Now == ESandboxBodyState::GetUp && Body.GetUpRunner->State().bTablePush &&
 		!Body.ClipHold.Path.IsEmpty() && Body.ClipHold.CrossShare >= Limits.TableStepAt && Body.FootBoneIndex[0] != INDEX_NONE && Body.FootBoneIndex[1] != INDEX_NONE)
 	{
 		const FSandboxSensedBody* Hips = Body.SenseBody(Body.Tuning.Rig.Pelvis);

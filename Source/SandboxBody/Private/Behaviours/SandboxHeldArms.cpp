@@ -1,6 +1,7 @@
 #include "SandboxHeldArms.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxGetUp.h"
 #include "SandboxCore.h"
 #include "SandboxTiming.h"
 #include "SandboxOffer.h"
@@ -21,7 +22,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 	// arbiter of limbs gives the arm to the hold's answer (R10, step 3). A get-up turned back and lowered asks for every limb as protection,
 	// which comes first: the arm that yielded to a hand there had its upper arm's target turn over by 159 degrees in a frame as the body
 	// went down under it (protect_phase_lowering_hold), and the held arm goes with the body (decision 63's rule, now the arbiter's).
-	const bool bGettingUp = Body.States.Now == ESandboxBodyState::GetUp && !Body.GetUpRun.bRolling && !Body.GetUpRun.Path.IsEmpty();
+	const bool bGettingUp = Body.States.Now == ESandboxBodyState::GetUp && !Body.GetUpRunner->State().bRolling && !Body.GetUpRunner->State().Path.IsEmpty();
 	// R4, the legs that follow a pull (balance.pull_walk): the arm by which the body is led through a walk yields as well, whatever the
 	// answer's mode: led by the wrist, a person's arm goes out to the hand, and the clip's swinging arm held against it tore the grip off.
 	const bool bPullLed = Body.PullWalk.bActive && Body.States.Now != ESandboxBodyState::GetUp;
