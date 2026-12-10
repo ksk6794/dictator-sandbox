@@ -126,6 +126,40 @@ public:
 	 */
 	void TurnBack(ESandboxGiveUp Kind, double NearS, const FString& AtOnceWhy);
 
+	/** AQ-14: what holds a get-up back, as the controller measures it each tick (CanBeginGetUp). */
+	struct FGate
+	{
+		/** getup.drag on, and how long ago the body was last dragged (below 0: never), against getup.drag_free_s. */
+		bool bDragOn = false;
+		double SinceDraggedS = -1.0;
+		double DragFreeS = 0.0;
+		/** It holds its face after a knockdown (behaviour.knockdown_face), for so much longer. */
+		bool bFaceHeld = false;
+		double FaceHeldForS = 0.0;
+		/** A hand lies on a struck belly or chest, or is about to go to it (life.hurt_trunk_lying). */
+		bool bTrunkHeld = false;
+		/** behaviour.protect on, and how long the cover of a struck place lasts yet (0 or less: over). */
+		bool bProtectOn = false;
+		double CoverForS = 0.0;
+		/** A leg struck waits to be covered. */
+		bool bLegPending = false;
+		/** A hand offered and not taken. */
+		bool bOffering = false;
+		/** The protective pose's muscles' share, still being let go. */
+		double CoverShare = 0.0;
+		/** behaviour.stay_down on, it wants to stay down, how long ago it stopped wanting to (below 0: never) against getup.rest_s, told to get up. */
+		bool bStayDownOn = false;
+		bool bStayDownWants = false;
+		double SinceStayDownS = -1.0;
+		double RestS = 0.0;
+		bool bCommanded = false;
+		/** For the reason only: the fear, and the player's distance. */
+		double Fear = 0.0;
+		double ViewerCm = 0.0;
+	};
+	/** Whether a get-up may begin, and if not why, first of the reasons that hold. */
+	static bool CanBegin(const FGate& Gate, FString& OutWhy);
+
 private:
 	bool Begin(FString& OutError);
 	/**

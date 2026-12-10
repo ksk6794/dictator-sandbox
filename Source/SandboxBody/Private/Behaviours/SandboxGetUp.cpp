@@ -1157,3 +1157,66 @@ void FSandboxGetUp::TurnBack(ESandboxGiveUp Kind, double NearS, const FString& A
 			Body.ElapsedS, Body.BehaviourView.Fear, Body.BehaviourView.ViewerLastCm, Body.ClipHold.TimeS, Run.LowerToS);
 	}
 }
+
+bool FSandboxGetUp::CanBegin(const FGate& Gate, FString& OutWhy)
+{
+	// Decision 18 (getup.drag): not while dragged, nor until the body has been still of it for getup.drag_free_s.
+	if (Gate.bDragOn && Gate.SinceDraggedS >= 0.0 && Gate.SinceDraggedS < Gate.DragFreeS)
+	{
+		OutWhy = FString::Printf(TEXT("it is dragged (%.2f s ago)"), Gate.SinceDraggedS);
+		return false;
+	}
+	// L3, C44 (behaviour.knockdown_face): not while it holds its face after a knockdown. Never with the switch at 0.
+	if (Gate.bFaceHeld)
+	{
+		OutWhy = FString::Printf(TEXT("it holds its face (%.2f s more)"), Gate.FaceHeldForS);
+		return false;
+	}
+	// Decision 517 (life.hurt_trunk_lying): not while a hand lies on a struck belly or chest, nor while one is about to go to it.
+	if (Gate.bTrunkHeld)
+	{
+		OutWhy = TEXT("it holds where it was hit");
+		return false;
+	}
+	// R10, step 6 in part (behaviour.protect): not while it covers the struck place after a hit.
+	if (Gate.bProtectOn && Gate.CoverForS > 0.0)
+	{
+		OutWhy = FString::Printf(TEXT("it covers where it was hit (%.2f s more)"), Gate.CoverForS);
+		return false;
+	}
+	// R10's gate (behaviour.protect_held_leg): nor while a leg struck waits to be covered (begun in the wait, the attempt was given up for
+	// the cover a moment later: the second reading). Never with the switch at 0.
+	if (Gate.bLegPending)
+	{
+		OutWhy = TEXT("a leg struck waits to be covered");
+		return false;
+	}
+	// R10, step 8's rest (give_hand): not while it offers a hand that has not been taken (it waits for the hand; taken, it rises on it).
+	if (Gate.bOffering)
+	{
+		OutWhy = TEXT("it offers a hand");
+		return false;
+	}
+	// R10: nor while the protective pose's muscles are still let go (begun then, the get-up's muscles would be blended toward them for
+	// protect_blend_s; the independent reading's find). 0 whenever every behaviour's switch is 0.
+	if (Gate.CoverShare > 0.0)
+	{
+		OutWhy = FString::Printf(TEXT("its cover is being let go (%.2f)"), Gate.CoverShare);
+		return false;
+	}
+	// R10, step 5 (behaviour.stay_down; decision 41): not while it is afraid and the player stands near, nor for getup.rest_s after that.
+	if (Gate.bStayDownOn)
+	{
+		if (Gate.bStayDownWants)
+		{
+			OutWhy = FString::Printf(TEXT("it is afraid (%.2f) and the player is %.0f cm away"), Gate.Fear, Gate.ViewerCm);
+			return false;
+		}
+		if (Gate.SinceStayDownS >= 0.0 && Gate.SinceStayDownS < Gate.RestS && !Gate.bCommanded)
+		{
+			OutWhy = FString::Printf(TEXT("the player went away or its fear went down %.2f s ago"), Gate.SinceStayDownS);
+			return false;
+		}
+	}
+	return true;
+}

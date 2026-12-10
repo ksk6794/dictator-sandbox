@@ -4,8 +4,10 @@
 
 #include "Misc/AutomationTest.h"
 #include "Behaviours/SandboxFear.h"
+#include "Behaviours/SandboxGetUp.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxStepper.h"
+#include "Behaviours/SandboxStayDown.h"
 
 // AQ-14: each behaviour's decision on made-up values, as the behaviour makes it each tick.
 
@@ -64,6 +66,81 @@ bool FSandboxLieRestDecisionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("settled and getting up: kept for the get-up"), FSandboxLieRest::Decide(true, false, true, true, -1.0, AfterS, 0.9, true) == EStep::None);
 	TestTrue(TEXT("settled and up otherwise: forgotten"), FSandboxLieRest::Decide(true, false, true, true, -1.0, AfterS, 0.9, false) == EStep::LetGoUp);
 	TestTrue(TEXT("let go whatever the switch"), FSandboxLieRest::Decide(false, true, false, true, -1.0, AfterS, 0.9, false) == EStep::LetGo);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxGetUpGateDecisionTest, "DictatorSandbox.Body.Decisions.GetUpGate", DecisionTestFlags)
+bool FSandboxGetUpGateDecisionTest::RunTest(const FString& Parameters)
+{
+	// What holds a get-up back, each reason alone, and the first of them when several hold.
+	FString Why;
+	FSandboxGetUp::FGate Free;
+	Free.bDragOn = true;
+	Free.DragFreeS = 1.0;
+	Free.bProtectOn = true;
+	Free.bStayDownOn = true;
+	Free.RestS = 2.0;
+	TestTrue(TEXT("nothing holds it back"), FSandboxGetUp::CanBegin(Free, Why));
+	FSandboxGetUp::FGate Gate = Free;
+	Gate.SinceDraggedS = 0.5;
+	TestFalse(TEXT("dragged half a second ago"), FSandboxGetUp::CanBegin(Gate, Why));
+	TestTrue(TEXT("and says so"), Why.StartsWith(TEXT("it is dragged")));
+	Gate.SinceDraggedS = 1.5;
+	TestTrue(TEXT("still of it long enough"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.SinceDraggedS = 0.5;
+	Gate.bDragOn = false;
+	TestTrue(TEXT("the drag's switch off"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.CoverForS = 0.4;
+	TestFalse(TEXT("a hit's cover lasts yet"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate.bProtectOn = false;
+	TestTrue(TEXT("not with protect off"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.CoverForS = -0.1;
+	TestTrue(TEXT("the cover over"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.CoverShare = 0.2;
+	TestFalse(TEXT("the cover's muscles still let go"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.bStayDownWants = true;
+	TestFalse(TEXT("afraid with the player near"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.SinceStayDownS = 1.0;
+	TestFalse(TEXT("the fear went down a second ago: it rests"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate.bCommanded = true;
+	TestTrue(TEXT("told to get up, it does not rest"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.SinceStayDownS = 3.0;
+	TestTrue(TEXT("rested enough"), FSandboxGetUp::CanBegin(Gate, Why));
+	Gate = Free;
+	Gate.bOffering = true;
+	Gate.bFaceHeld = true;
+	Gate.FaceHeldForS = 1.0;
+	TestFalse(TEXT("two reasons"), FSandboxGetUp::CanBegin(Gate, Why));
+	TestTrue(TEXT("the first is given: the face held"), Why.StartsWith(TEXT("it holds its face")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxStayDownDecisionTest, "DictatorSandbox.Body.Decisions.StayDown", DecisionTestFlags)
+bool FSandboxStayDownDecisionTest::RunTest(const FString& Parameters)
+{
+	// R10, step 5: near with a margin once near; it wants to stay down afraid with the player near, not when told or offering.
+	TestTrue(TEXT("inside the line"), FSandboxStayDown::IsNear(150.0, 200.0, 30.0, false));
+	TestFalse(TEXT("just outside it, not near before"), FSandboxStayDown::IsNear(210.0, 200.0, 30.0, false));
+	TestTrue(TEXT("just outside it, near before: the margin"), FSandboxStayDown::IsNear(210.0, 200.0, 30.0, true));
+	TestFalse(TEXT("past the margin"), FSandboxStayDown::IsNear(240.0, 200.0, 30.0, true));
+	TestFalse(TEXT("nobody seen"), FSandboxStayDown::IsNear(-1.0, 200.0, 30.0, true));
+	const FSandboxStayDown::FWishes Afraid = FSandboxStayDown::Wishes(true, true, true, false, false, false, false);
+	TestTrue(TEXT("afraid with the player near: it stays down, covered"), Afraid.bAfraidNear && Afraid.bWanted && Afraid.bPoseWanted);
+	const FSandboxStayDown::FWishes Told = FSandboxStayDown::Wishes(true, true, true, true, false, false, false);
+	TestTrue(TEXT("told to get up: no wish, the pose kept until the word is heard"), !Told.bWanted && Told.bPoseWanted);
+	const FSandboxStayDown::FWishes Heard = FSandboxStayDown::Wishes(true, true, true, true, false, true, false);
+	TestTrue(TEXT("heard: the pose let go too"), !Heard.bWanted && !Heard.bPoseWanted);
+	const FSandboxStayDown::FWishes Offering = FSandboxStayDown::Wishes(true, true, true, false, true, false, true);
+	TestTrue(TEXT("offering a hand, heard"), Offering.bAfraidNear && !Offering.bWanted && !Offering.bPoseWanted);
+	const FSandboxStayDown::FWishes Off = FSandboxStayDown::Wishes(false, true, true, false, false, false, false);
+	TestTrue(TEXT("the switch off: nothing"), !Off.bAfraidNear && !Off.bWanted && !Off.bPoseWanted);
 	return true;
 }
 

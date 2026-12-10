@@ -13,7 +13,7 @@ void FSandboxStayDown::Tick(double DeltaTime)
 	const FSandboxBehaviourTuning& Limits = Body.Tuning.Behaviour;
 	// Near, and with the margin once near (so that the line is not crossed back and forth); measured by MeasureViewer this tick.
 	const double ViewerCm = Body.BehaviourView.ViewerLastCm;
-	bNear = ViewerCm >= 0.0 && ViewerCm < Limits.NearCm + (bNear ? Limits.NearMarginCm : 0.0);
+	bNear = IsNear(ViewerCm, Limits.NearCm, Limits.NearMarginCm, bNear);
 	// get_up (step 8 in part) and give_hand (its rest) set the disposition aside: in the tick they are told, or with
 	// behaviour.command_cover_react command_react_s after (a person answers a spoken word in 0.2 to 1.0 s, C39; the cover was let go in the
 	// command's own tick, and the get-up that followed waited for the body to lie still after it: 1.1 to 1.7 s in four of the 150).
@@ -23,10 +23,11 @@ void FSandboxStayDown::Tick(double DeltaTime)
 	const auto Heard = [this, &Limits, bHeardLater](double TellS) { return !bHeardLater || Body.ElapsedS - TellS >= Limits.CommandReactS - KINDA_SMALL_NUMBER; };
 	const bool bCommandAside = Body.bGetUpCommanded && (!Body.BehaviourView.Commands.IsValidIndex(Body.CommandRecord) || Heard(Body.BehaviourView.Commands[Body.CommandRecord].TellS));
 	const bool bOfferAside = Body.Offer->State().bActive && (!Body.BehaviourView.Offers.IsValidIndex(Body.Offer->State().Record) || Heard(Body.BehaviourView.Offers[Body.Offer->State().Record].TellS));
-	const bool bAfraidNear = Limits.StayDown > 0.5 && Body.IsAfraid() && bNear;
-	const bool bWanted = bAfraidNear && !Body.bGetUpCommanded && !Body.Offer->State().bActive;
 	// The pose's own wish: the same, but a command set aside only once heard (with the switch at 0, exactly bWanted).
-	const bool bPoseWanted = bAfraidNear && !bCommandAside && !bOfferAside;
+	const FWishes Wish = Wishes(Limits.StayDown > 0.5, Body.IsAfraid(), bNear, Body.bGetUpCommanded, Body.Offer->State().bActive, bCommandAside, bOfferAside);
+	const bool bAfraidNear = Wish.bAfraidNear;
+	const bool bWanted = Wish.bWanted;
+	const bool bPoseWanted = Wish.bPoseWanted;
 	if (bWants && !bWanted)
 	{
 		ReleasedS = Body.ElapsedS;

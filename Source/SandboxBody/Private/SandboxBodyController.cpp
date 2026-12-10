@@ -3311,65 +3311,27 @@ const TCHAR* GiveUpName(ESandboxGiveUp Kind)
 
 bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
 {
-	// Decision 18 (getup.drag): not while dragged, nor until the body has been still of it for getup.drag_free_s.
-	if (Tuning.GetUp.Drag > 0.5 && DraggedLastS >= 0.0 && ElapsedS - DraggedLastS < Tuning.GetUp.DragFreeS)
-	{
-		OutWhy = FString::Printf(TEXT("it is dragged (%.2f s ago)"), ElapsedS - DraggedLastS);
-		return false;
-	}
-	// L3, C44 (behaviour.knockdown_face): not while it holds its face after a knockdown. Never with the switch at 0.
-	if (KnockdownFace->bOn)
-	{
-		OutWhy = FString::Printf(TEXT("it holds its face (%.2f s more)"), KnockdownFace->UntilS - ElapsedS);
-		return false;
-	}
-	// Decision 517 (life.hurt_trunk_lying): not while a hand lies on a struck belly or chest, nor while one is about to go to it.
-	if (HurtTrunk->bStruckLying && (HurtTrunk->HandSide >= 0 || (!HurtTrunk->bTried && ElapsedS - HurtTrunk->AtS <= Tuning.Life.HurtTrunkWithinS)))
-	{
-		OutWhy = TEXT("it holds where it was hit");
-		return false;
-	}
-	// R10, step 6 in part (behaviour.protect): not while it covers the struck place after a hit.
-	if (Tuning.Behaviour.Protect > 0.5 && ElapsedS < Cover->UntilS)
-	{
-		OutWhy = FString::Printf(TEXT("it covers where it was hit (%.2f s more)"), Cover->UntilS - ElapsedS);
-		return false;
-	}
-	// R10's gate (behaviour.protect_held_leg): nor while a leg struck waits to be covered (begun in the wait, the attempt was given up for
-	// the cover a moment later: the second reading). Never with the switch at 0.
-	if (Cover->bLegPending)
-	{
-		OutWhy = TEXT("a leg struck waits to be covered");
-		return false;
-	}
-	// R10, step 8's rest (give_hand): not while it offers a hand that has not been taken (it waits for the hand; taken, it rises on it).
-	if (Offer->Run.bActive && !Offer->Run.bTaken)
-	{
-		OutWhy = TEXT("it offers a hand");
-		return false;
-	}
-	// R10: nor while the protective pose's muscles are still let go (begun then, the get-up's muscles would be blended toward them for
-	// protect_blend_s; the independent reading's find). 0 whenever every behaviour's switch is 0.
-	if (Cover->PoseShare > 0.0)
-	{
-		OutWhy = FString::Printf(TEXT("its cover is being let go (%.2f)"), Cover->PoseShare);
-		return false;
-	}
-	// R10, step 5 (behaviour.stay_down; decision 41): not while it is afraid and the player stands near, nor for getup.rest_s after that.
-	if (Tuning.Behaviour.StayDown > 0.5)
-	{
-		if (StayDown->bWants)
-		{
-			OutWhy = FString::Printf(TEXT("it is afraid (%.2f) and the player is %.0f cm away"), BehaviourView.Fear, BehaviourView.ViewerLastCm);
-			return false;
-		}
-		if (StayDown->ReleasedS >= 0.0 && ElapsedS - StayDown->ReleasedS < Tuning.GetUp.RestS && !bGetUpCommanded)
-		{
-			OutWhy = FString::Printf(TEXT("the player went away or its fear went down %.2f s ago"), ElapsedS - StayDown->ReleasedS);
-			return false;
-		}
-	}
-	return true;
+	// AQ-14: what holds a get-up back, measured here, judged by FSandboxGetUp::CanBegin.
+	FSandboxGetUp::FGate Gate;
+	Gate.bDragOn = Tuning.GetUp.Drag > 0.5;
+	Gate.SinceDraggedS = DraggedLastS >= 0.0 ? ElapsedS - DraggedLastS : -1.0;
+	Gate.DragFreeS = Tuning.GetUp.DragFreeS;
+	Gate.bFaceHeld = KnockdownFace->bOn;
+	Gate.FaceHeldForS = KnockdownFace->UntilS - ElapsedS;
+	Gate.bTrunkHeld = HurtTrunk->bStruckLying && (HurtTrunk->HandSide >= 0 || (!HurtTrunk->bTried && ElapsedS - HurtTrunk->AtS <= Tuning.Life.HurtTrunkWithinS));
+	Gate.bProtectOn = Tuning.Behaviour.Protect > 0.5;
+	Gate.CoverForS = Cover->UntilS - ElapsedS;
+	Gate.bLegPending = Cover->bLegPending;
+	Gate.bOffering = Offer->Run.bActive && !Offer->Run.bTaken;
+	Gate.CoverShare = Cover->PoseShare;
+	Gate.bStayDownOn = Tuning.Behaviour.StayDown > 0.5;
+	Gate.bStayDownWants = StayDown->bWants;
+	Gate.SinceStayDownS = StayDown->ReleasedS >= 0.0 ? ElapsedS - StayDown->ReleasedS : -1.0;
+	Gate.RestS = Tuning.GetUp.RestS;
+	Gate.bCommanded = bGetUpCommanded;
+	Gate.Fear = BehaviourView.Fear;
+	Gate.ViewerCm = BehaviourView.ViewerLastCm;
+	return FSandboxGetUp::CanBegin(Gate, OutWhy);
 }
 
 FVector USandboxBodyController::TrunkForward() const
