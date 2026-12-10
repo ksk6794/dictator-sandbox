@@ -11088,6 +11088,6 @@ switch as without (1 of the bound's 48 cells over it, 251 steps at 80 N*s, 143 f
 `legs_wall_side_stands`, `strike_punch_belly_steps`, `legs_kick_ankle_back_gathers` and `life_regroup_soon` pass. The check set
 with the set of five (`Tools\checks.ps1 -Label r4_on8`): every tool ok, the suite 440 of 440, the kick table 4 of 8 fall at 7 m/s
 as the files (`r4_off`), the grabs (one fall, as the files), knockdowns, stands, seeds and compliance as the files, the scorecard 23
-within, 11 outside, 17 not judged, as the files. `push_spine_04_090_080`, the film's, has the same hashes with the switch as
+within, 11 outside, 17 not judged, as the files. The film's push (the chest from the right side at 80 N*s, the matrix's) has the same hashes with the switch as
 without: `Saved\Films\r4_pair` stands. At 0: the suite 440 of 440 with the hashes of `aq20_start`, 128 unit tests, the
 sessions SAME, `play.ps1 -Smoke` 15 of 15 rendered and not.
