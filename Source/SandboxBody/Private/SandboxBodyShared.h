@@ -60,6 +60,21 @@ namespace SandboxBodyShared
 			Holder == ESandboxLimbUser::Guard || Holder == ESandboxLimbUser::Palm;
 	}
 
+	/** AQ-14: the step a share moves in a tick to come in or go out over TimeS (all of it at once with TimeS 0). */
+	inline double ShareStep(double TimeS, double DeltaTime) { return TimeS > 0.0 ? DeltaTime / TimeS : 1.0; }
+	/** A share eased toward its goal over TimeS: up toward 1 while the goal is above it, else down toward 0 (a goal of 0 or 1). */
+	inline double EaseShare(double Now, double Goal, double TimeS, double DeltaTime)
+	{
+		const double Step = ShareStep(TimeS, DeltaTime);
+		return Goal > Now ? FMath::Min(Now + Step, 1.0) : FMath::Max(Now - Step, 0.0);
+	}
+	/** A share eased in while bIn, out otherwise, over TimeS, within 0 to 1. */
+	inline double EaseShareIn(double Now, bool bIn, double TimeS, double DeltaTime)
+	{
+		const double Step = ShareStep(TimeS, DeltaTime);
+		return FMath::Clamp(Now + (bIn ? Step : -Step), 0.0, 1.0);
+	}
+
 	/** A log at twice its limit cut to its latest Limit entries, before an entry is added (SetLogLimit; 0 keeps all). */
 	template <typename T>
 	void KeepLatest(TArray<T>& Log, int32 Limit)

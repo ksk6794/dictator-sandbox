@@ -72,8 +72,7 @@ void FSandboxArmPull::Tick(double DeltaTime)
 			}
 			Goal = UntilS[Side] >= 0.0 ? 1.0 : 0.0;
 		}
-		const double Step = Life.ArmPullInS > 0.0 ? DeltaTime / Life.ArmPullInS : 1.0;
-		Share[Side] = Goal > Share[Side] ? FMath::Min(Share[Side] + Step, 1.0) : FMath::Max(Share[Side] - Step, 0.0);
+		Share[Side] = SandboxBodyShared::EaseShare(Share[Side], Goal, Life.ArmPullInS, DeltaTime);
 	}
 	Body.BehaviourView.ArmPullS += Share[0] > 0.0 || Share[1] > 0.0 ? DeltaTime : 0.0;
 }

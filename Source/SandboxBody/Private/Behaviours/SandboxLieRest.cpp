@@ -1,6 +1,7 @@
 #include "SandboxLieRest.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxBodyShared.h"
 #include "SandboxCover.h"
 #include "SandboxOffer.h"
 #include "SandboxFaceHold.h"
@@ -54,8 +55,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 	}
 	else if (MuscleShare != Goal)
 	{
-		const double Step = Life.LieRestBlendS > 0.0 ? DeltaTime / Life.LieRestBlendS : 1.0;
-		MuscleShare = Goal > MuscleShare ? FMath::Min(MuscleShare + Step, 1.0) : FMath::Max(MuscleShare - Step, 0.0);
+		MuscleShare = SandboxBodyShared::EaseShare(MuscleShare, Goal, Life.LieRestBlendS, DeltaTime);
 		Body.PushTuningToControls();
 	}
 	Body.BehaviourView.bLieSettlingNow = MuscleShare > 0.0;

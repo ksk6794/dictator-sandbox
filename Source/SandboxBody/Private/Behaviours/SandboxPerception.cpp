@@ -231,8 +231,7 @@ void FSandboxPerception::TickAnticipation(double DeltaTime)
 	}
 	// The pose: in over anticipate_pose_s while it holds, out again after; never in one step.
 	const bool bHolding = AnticipateFromS >= 0.0 && Body.ElapsedS < AnticipatePoseUntilS && Body.IsUpright();
-	const double StepShare = Look.AnticipatePoseS > 0.0 ? DeltaTime / Look.AnticipatePoseS : 1.0;
-	AnticipateWeight = FMath::Clamp(AnticipateWeight + (bHolding ? StepShare : -StepShare), 0.0, 1.0);
+	AnticipateWeight = SandboxBodyShared::EaseShareIn(AnticipateWeight, bHolding, Look.AnticipatePoseS, DeltaTime);
 	if (!bHolding && AnticipateWeight <= 0.0 && bAnticipationJudged && Body.ElapsedS >= AnticipateUntilS)
 	{
 		AnticipateFromS = -1.0;

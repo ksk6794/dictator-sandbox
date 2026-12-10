@@ -1,6 +1,7 @@
 #include "SandboxHeadLevel.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxBodyShared.h"
 #include "SandboxTiming.h"
 
 bool FSandboxHeadLevel::IsActive() const
@@ -28,8 +29,7 @@ void FSandboxHeadLevel::Tick(double DeltaTime)
 	const bool bOn = Life.HeadLevel > 0.0 && bFeet && !Body.IsPosedFromOutside() && Chest && Chest->IsValidBodyInstance() && Body.NeckMeshIndex != INDEX_NONE &&
 		Body.GuardSide < 0 && Body.GuardSecond < 0 && !Body.IsPushedOrHeld();
 	const double TimeS = bOn || bFeet ? Life.HeadLevelInS : Life.HeadLevelOutS;
-	const double Step = TimeS > 0.0 ? DeltaTime / TimeS : 1.0;
-	Share = FMath::Clamp(Share + (bOn ? Step : -Step), 0.0, 1.0);
+	Share = SandboxBodyShared::EaseShareIn(Share, bOn, TimeS, DeltaTime);
 	if (Share <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
 	{
 		Share = 0.0;

@@ -1,6 +1,7 @@
 #include "SandboxDownLimbs.h"
 
 #include "SandboxBodyController.h"
+#include "SandboxBodyShared.h"
 #include "SandboxCover.h"
 #include "SandboxOffer.h"
 #include "SandboxKnockdownFace.h"
@@ -53,11 +54,10 @@ void FSandboxSupineArms::Tick(double DeltaTime)
 	{
 		const double Goal = bDown && State == ESandboxBodyState::Lying && SinceS >= 0.0 &&
 			ElapsedS - SinceS < Life.LieRestBlendS + Life.SupineArmsHoldS ? 1.0 : 0.0;
-		const double Step = Life.LieRestBlendS > 0.0 ? DeltaTime / Life.LieRestBlendS : 1.0;
 		// (Decision 493, life.supine_arms_yield: taken by a cover, a palm or an offered hand, at once.)
 		const bool bYield = Life.SupineArmsYield > 0.5 && bTaken;
 		const double Share = State != ESandboxBodyState::Lying || bYield ? 0.0
-			: Goal > MuscleShare ? FMath::Min(MuscleShare + Step, 1.0) : FMath::Max(MuscleShare - Step, 0.0);
+			: SandboxBodyShared::EaseShare(MuscleShare, Goal, Life.LieRestBlendS, DeltaTime);
 		if (Share != MuscleShare)
 		{
 			MuscleShare = Share;

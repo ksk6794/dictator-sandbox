@@ -326,8 +326,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// The head's turn, the sit and the turn come in over their own times (in, never in a step).
 	const auto Ease = [DeltaTime](double& Share, bool bIn, double InS)
 	{
-		const double Step = InS > 0.0 ? DeltaTime / InS : 1.0;
-		Share = FMath::Clamp(Share + (bIn ? Step : -Step), 0.0, 1.0);
+		Share = SandboxBodyShared::EaseShareIn(Share, bIn, InS, DeltaTime);
 	};
 	Ease(Run.HeadShare, (Fall.Head > 0.5 && !Run.bPlainFall) || Run.bCrouch, Body.Tuning.Poses.FallBlendS);
 	// (The sit is the legs': not while they still step, in a run begun at the sign.)

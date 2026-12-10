@@ -10,6 +10,7 @@
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxStepper.h"
 #include "Behaviours/SandboxStayDown.h"
+#include "SandboxBodyShared.h"
 #include "SandboxGazeClaims.h"
 
 // AQ-14: each behaviour's decision on made-up values, as the behaviour makes it each tick.
@@ -276,6 +277,24 @@ bool FSandboxLooksDecisionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("a step toward the goal"), FSandboxLooks::ProneTurnStep(0.0, 40.0, 0.5), 0.5);
 	TestEqual(TEXT("the last of it"), FSandboxLooks::ProneTurnStep(39.8, 40.0, 0.5), 40.0);
 	TestEqual(TEXT("back toward a goal on the other side"), FSandboxLooks::ProneTurnStep(10.0, -40.0, 0.5), 9.5);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxShareEaseTest, "DictatorSandbox.Body.Decisions.ShareEase", DecisionTestFlags)
+bool FSandboxShareEaseTest::RunTest(const FString& Parameters)
+{
+	// The shares the behaviours bring their muscles and poses in and out by: over their time, at once with none, within 0 to 1.
+	using namespace SandboxBodyShared;
+	TestEqual(TEXT("a tenth of half a second"), ShareStep(0.5, 0.05), 0.1, 1e-12);
+	TestEqual(TEXT("no time: all at once"), ShareStep(0.0, 0.05), 1.0);
+	TestEqual(TEXT("up toward a goal of 1"), EaseShare(0.5, 1.0, 0.5, 0.05), 0.6, 1e-12);
+	TestEqual(TEXT("not past 1"), EaseShare(0.95, 1.0, 0.5, 0.05), 1.0);
+	TestEqual(TEXT("down toward a goal of 0"), EaseShare(0.5, 0.0, 0.5, 0.05), 0.4, 1e-12);
+	TestEqual(TEXT("not past 0"), EaseShare(0.05, 0.0, 0.0, 0.05), 0.0);
+	TestEqual(TEXT("in"), EaseShareIn(0.5, true, 0.5, 0.05), 0.6, 1e-12);
+	TestEqual(TEXT("out"), EaseShareIn(0.5, false, 0.5, 0.05), 0.4, 1e-12);
+	TestEqual(TEXT("in, within 1"), EaseShareIn(1.0, true, 0.5, 0.05), 1.0);
+	TestEqual(TEXT("out, within 0"), EaseShareIn(0.0, false, 0.5, 0.05), 0.0);
 	return true;
 }
 

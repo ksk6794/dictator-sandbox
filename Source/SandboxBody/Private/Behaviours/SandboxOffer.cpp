@@ -258,8 +258,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 		const double Wanted = Run.bActive && Run.bPlaced && Run.Side == Side ? 1.0 : 0.0;
 		if (Share[Side] != Wanted)
 		{
-			const double Step = Limits.OfferBlendS > 0.0 ? DeltaTime / Limits.OfferBlendS : 1.0;
-			Share[Side] = Wanted > Share[Side] ? FMath::Min(Share[Side] + Step, 1.0) : FMath::Max(Share[Side] - Step, 0.0);
+			Share[Side] = SandboxBodyShared::EaseShare(Share[Side], Wanted, Limits.OfferBlendS, DeltaTime);
 			bChanged = true;
 		}
 	}
