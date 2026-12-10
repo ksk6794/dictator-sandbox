@@ -21044,3 +21044,39 @@ do not name the character. Not done: a check that the manifests are current in t
 
 <!-- AQ-27 (10 December 2026): the switches the owner turned back went with their code; their names stay in the record. -->
 <!-- removed: fall.aim fall.reach_* fall.arm_reach_* fall.arm_yield_* fall.hand_height_cm fall.way_follow_s fall.catch_back balance.clip_stumble* run_push_back_stumbles run_stumble_* -->
+
+## AQ-15: modules by what they are, waiting (10 December 2026)
+
+Not built (decision 551). The plan's layout moves the face rig (`Source/SandboxScenario/Private/SandboxFaceRigComponent.cpp`) and the
+overlays (`Source/SandboxScenario/Private/SandboxOverlaySubsystem.cpp`) to modules of their own; a module is its folder, so each move is
+a commit of the file, and the owner's instruction of 10 December has those two files (with `SandboxTiming*` and `TimingTests`) as the
+second session's, not to be committed. `git status` lists them as changed; `git diff` shows nothing in them (a stat that differs, not
+their text), but they stay where they are until that session has committed them. Measured instead, as the first of AQ-15's acceptances:
+
+| Check | Result |
+| --- | --- |
+| `Tools\build.ps1 -Target DictatorSandbox -Configuration Shipping` | `BUILD OK`, 66.5 s, 0 warnings: every module of the game, the harness too, builds in Shipping today |
+| A Shipping session's scene | not tried: it needs the content cooked, and the harness out of the game, which is the split itself |
+
+## AQ-27: the life of a switch, first pass (10 December 2026)
+
+Gone with their code in one commit (`f414e380`): the stumbles at a run, which the owner turned back twice and the register marks not to
+be offered again (`balance.clip_stumble`, `balance.clip_stumble_led`; decisions 268 and 395): `ArmStumble`, `UpdateStumble`,
+`IsStumbleHit`, the stumble's lay along the led way, the led stumble's yield, its pace back and its fall in the controller and in
+`FSandboxCarryAim`, their state, 16 values and the four clips of `body.json`, the metric `control.clip_stumbles` and the five scenarios
+that switched them on (`run_push_back_stumbles`, `run_stumble_led`, `run_stumble_led_dives`, `run_stumble_led_struck`,
+`run_stumble_struck`); and by decision 451 the reach for the floor (`fall.aim`: the behaviour `FSandboxFallAim`, its two files, the
+hands' touch it alone read, the arms' tone while it reached, its claim of the hands; `fall.reach_ahead_cm`, `hand_height_cm`,
+`reach_blend_s`, `way_follow_s`, `reach_back`, `arm_reach_*`, `arm_yield_*`) and `fall.catch_back` (one condition of the catch). The
+controller is 9,966 lines (from 10,124).
+
+| Check | Result |
+| --- | --- |
+| Build, unit tests | 0 warnings; 126 (the reach's decision tests gone with it) |
+| Suite against `aq4` | 439 of 439 the same hashes; the five deleted scenarios no longer run |
+| `metrics_diff.py` against `aq4` | 28 keys, each only in A, in each of the 426 scenarios with a controlled body: `control.clip_stumbles` and the 27 removed values of `control.tuning`; nothing else |
+| Sessions at seed 1 | SAME, takes 3 of 3 |
+| Documents | `LINKS OK`; the removed names kept in the records with a `removed` marker in seven documents |
+
+The rest of the switches at 0, 39 of them with the day each came into the files, are decision 552's row: by the plan's rule none is
+four weeks old before 24 December, and from then each goes to the owner, one at a time.
