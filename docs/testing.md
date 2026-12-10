@@ -20904,7 +20904,7 @@ reads where the held body lies against the hand's mesh, which changes every fram
 answer would not be the same frame for frame; with `mesh_wrap_joints` at 1, as in the files, it already stops once the grip is
 whole and the draw over (`bWrapKept`), and a handle laid on a searched line never runs it.
 
-## AQ-13: telemetry apart, in part (10 December 2026)
+## AQ-13: telemetry apart (10 December 2026)
 
 Built, in two steps with AQ-11's checks (the suite against `aq4` 444 of 444 with the same hashes and no outcome changed,
 `metrics_diff.py` SAME, the sessions at seed 1 every line the same, three takes 3 of 3):
@@ -20917,8 +20917,37 @@ Built, in two steps with AQ-11's checks (the suite against `aq4` 444 of 444 with
 - **The events and the logs' limit** (`8373929`): the events told in order and `SetLogLimit`'s limit are the telemetry's. The step
   log stays the controller's, since the stepper, the follow and the landing read it.
 
-Not built: the interface the runner subscribes to, and the controller keeping nothing beyond the rings when nobody does. The views
-are not all telemetry: the staying down reads `BehaviourView.ViewerLastCm`, which `MeasureViewer` writes, so `MeasureViewer` cannot
-run for a subscriber only without moving that reading into the staying down's own sense first; the get-up's view is read by
-the get-up (a clip's start, `Starts`) and the carry's aim (`RiseClipTrunkDeg`), and the perception's is kept from inside its
-behaviour. Each view's readers are the next step's list.
+Left after those two steps (the night of 9 to 10 December): the interface the runner subscribes to, and the controller keeping
+nothing beyond the rings when nobody does. The views were not all telemetry, so the readers came first. What reads each view,
+outside the body and in it, on `f14ecfa`'s parent:
+
+| View | Read outside the body | Read by what decides in the body |
+| --- | --- | --- |
+| `BehaviourView` | the runner (every field, into `control.behaviour`); the session (`Commands`, to buzz the player's answer and for its demos' checks) | `ViewerLastCm` (staying down, the get-up's gate), `Fear` (`IsAfraid`, the gate), `Lowerings.Last().DecidedS` (the lowering's wait and its turn), `Offers[..].TellS` (the offer's turn back, staying down's "heard"), `Covers.Last()` (`HitS` for a leg's cover begun since, `LetGoForHoldS`), `Commands` (the command in force, its interruptions, its "heard") |
+| `GetUpView` | the runner, its get-up tracker (`Rolls`), the session (`NotLed*`), the overlay | `Starts` (where a lowering goes back to, the attempt's end), the attempt's own counts; `RiseClipTrunkDeg`, `RiseTrunkDeg`, `PlankS` and the like, `HitOffCm` and `PressedMaxN` are measures (the night's note had the first as the carry's aim: it is the reference's C27, computed once and read by nothing) |
+| `PerceptionView` | the runner, the face (`Anticipations`, a blink at a blow seen coming) | kept from inside the perception, which reads it |
+| `Telemetry` (counters, events) | the runner, the natural measures, the session's demos (`Events`) | nothing |
+
+Built, in three more steps with the same checks:
+
+- **What decides, out of the views** (`f14ecfa`): the viewer's distance is the sense frame's (`Sense.ViewerCm`, worked out where
+  `MeasureViewer` measured it), the fear `FSandboxFear::Level`, the lowering's time the get-up's `Run.LowerDecidedS`, the offer's
+  telling time `Run.TellS`, the cover's last hit and its let-go for a hold the cover's own (`bCovered`, `CoverHitS`,
+  `bLetGoForHold`). Each new field is written where the view's was, with the same value, so the readings are the same to the bit;
+  the views' fields are now written for whoever measures.
+- **The subscription** (`e65927c`): `USandboxBodyController::SubscribeTelemetry`, `UnsubscribeTelemetry`, `IsTelemetryRead`
+  (`FSandboxBodyTelemetry::Readers`, identities only); the runner subscribes before the body's first tick, a session does not. With
+  nobody subscribed the work done only to measure is not done: the viewer's least distance, frames and series, the fear's series,
+  the covers' gaps (`FSandboxCover::Measure`), the lowerings' speeds, the elbows' gap of a covered head; and (`dfcc42b`) the get-up's
+  shape as the pelvis comes up through 70 cm and the plank (`MeasureGetUpShape`), and the clip's own shape there. The sessions' check is the
+  proof that nothing decides on them: a session runs unsubscribed, its replay subscribed, and the two give the same hashes (`rr1`,
+  `rr2`, the three takes).
+
+Decided in the step (under decision 547): the records made once an event stay kept whoever reads (the commands, the hands
+offered, the drags, the covers, the lowerings, the get-up's attempts). They grow by what the player does, not by the tick; the
+commands' register is read by the session to answer the player and by the command's own decisions; and taking the others out of
+a session would have meant either a record of its own in each behaviour or every write guarded, for a few hundred bytes an hour.
+The counters stay too: a fixed size, and a guard on each would cost more than the add. "Nothing kept beyond the rings" is read
+as nothing that grows with time. Not reached, as with AQ-11: the controller's 2,000 lines (10,112 after this) and the 30% of the
+header edit's build; they need the controller's remaining helpers (the palms, the arms' placement, the get-up's feet) moved
+out, which is AQ-12's claims' and AQ-15's ground, and are carried there.
