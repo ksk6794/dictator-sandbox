@@ -33,12 +33,16 @@ function Get-PoolPrint {
 }
 
 function Read-Pool {
-    # The pool's state, or nothing when there is no pool. A file that does not read as the pool's (Write-Pool writes it whole, so it
-    # was not left half written by the pool) is an error, not a pool that is not there (AQ-30): the tool stops and says where it is.
+    # The pool's state, or nothing when there is no pool. A file that cannot be read now (gone since Test-Path: the pool stopping
+    # deletes it; or being replaced by Write-Pool) is no pool, as it always was. A file that was read and does not read as the pool's
+    # (Write-Pool writes it whole, so the pool did not leave it half written) is an error, not a pool that is not there (AQ-30): the
+    # tool stops and says where it is.
     $file = Get-PoolFile
     if (-not (Test-Path $file)) { return $null }
+    $text = $null
+    try { $text = [System.IO.File]::ReadAllText($file) } catch { return $null }
     $pool = $null
-    try { $pool = [System.IO.File]::ReadAllText($file) | ConvertFrom-Json } catch { $pool = $null }
+    try { $pool = $text | ConvertFrom-Json } catch { $pool = $null }
     if (-not $pool -or -not ($pool.PSObject.Properties.Name -contains 'processes')) {
         throw "the pool's state file does not read as the pool's: $file (delete it once no engine process of the pool runs: Tools\pool.ps1 -Status lists them)"
     }

@@ -10341,3 +10341,25 @@ WARNING`) goes to the host so that the function returns the seconds alone. The c
 | The sweep table, which the bench does not run: the commit before's tool and today's, `baseline.ps1 -SaveRuns`/`-CompareRuns` | 24 runs the same; the verdict line the same |
 | The knockdowns by hand (`-ByHand`), the same way | 8 runs the same; the verdict line the same, `FAILED: 7 of 8` before and after (one shove's fall breaks a limit: as it was, not this change's) |
 | A sweep table of one row and a compliance table of one body, by hand | `SWEEP TABLE OK`, `COMPLIANCE OK`; the summary's form as above |
+
+## Stage D read by someone who did not write it (10 December 2026)
+
+The code of AQ-32, AQ-26, AQ-30, AQ-33 and AQ-31 (`git diff faeb0b96..3e80ef52`, the documents' moves left out) was given to a
+reader who had not written it. Found clean: every helper moved into the module word for word, no module function reads a tool's
+variable or a variable before it is set, the exported variables are shared, `exit` in a module function ends the tool with its
+code; no stray output in the tables' functions, the five tables' trials, names, scenarios, tuning and summaries' keys as they were;
+the store's absent value on every path (a value other than a pose's angle still required, the sparse `poses.json` equal to the old
+one with zeros on all 1,921 values); `Tools\after-change.ps1`'s paths; every parameter `Tools\face-rebuild.ps1` passes. Found and
+put right:
+
+| Finding | Repair |
+| --- | --- |
+| `Read-Pool` made any failure to read the pool's file an error, also a file deleted as the pool stops (`Stop-PoolNow`) while a tool waits on a pool batch: the tool would end mid-batch saying the file is corrupt | a file that cannot be read now is no pool, as before; only a file read whole that is not the pool's is an error (both ways tried) |
+| `check_scenarios.py` skipped a name the files lack, so a 0 for a pose's angle the sparse files leave out would pass | such an angle is held as 0 |
+| The decisions' check wrote "two rows carry the number 390" into the counts line it expects, and took "revised by N" without N being a row | the repeated numbers from the register; N must be a row |
+| `Tools\face-rebuild.ps1 -Name` reaches three of the six steps | its head and its verdict say so |
+
+Left: `Sandbox.TuneList` lists only the values the files hold and the overrides, so a pose's angle the files leave out shows there
+only once overridden (cosmetic; a change of C++ for a listing). Known and intended: the `Sandbox.Tune` lines AQ-26 took out of
+the scenarios used to hold those scenarios to the files' values against a run's own `-Tune`; a run with `-Tune` now changes those
+values in them too (`-Tune effectors.hand.grab=0` stops the grabs of the scenarios that set it to 1), the default runs unchanged.

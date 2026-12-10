@@ -560,6 +560,7 @@ try {
             $st = $row.Groups[4].Value
             if ($status.ContainsKey($id)) { & $add $rel ($i + 1) 'decisions' $id 'a second row for this decision' }
             if ($st -notmatch '^(in force|one-off|open|revised by (T?\d+[ab]?)|turned back( by (T?\d+[ab]?))?)$') { & $add $rel ($i + 1) 'decisions' "$id '$st'" 'not a status the page defines' }
+            elseif ($st -match ' by (T?\d+[ab]?)$' -and -not $ids.Contains($Matches[1]) -and -not $ids.Contains("$($Matches[1])a")) { & $add $rel ($i + 1) 'decisions' "$id '$st'" 'names no row of the register' }
             $status[$id] = $st
         }
         foreach ($id in $ids) { if (-not $status.ContainsKey($id)) { & $add $rel 0 'decisions' $id 'a row of the register with no row in the status table' } }
@@ -575,7 +576,9 @@ try {
             return $t }
         $main = & $tally ''
         $track = & $tally 'T'
-        $want = "Of the register's $($main.rows) rows ($latest numbers; two rows carry the number 390): $($main.force) in force, $($main.revised) revised, $($main.back) turned back, $($main.once) one-off, $($main.open) open; of the track's $($track.rows): $($track.force) in force, $($track.revised) revised, $($track.back) turned back."
+        $twice = @($seenMain.Keys | Where-Object { $seenMain[$_] -gt 1 } | Sort-Object { [int]$_ })
+        $twiceText = if ($twice.Count -eq 1) { "two rows carry the number $($twice[0])" } else { "numbers carried by more than one row: $($twice -join ', ')" }
+        $want = "Of the register's $($main.rows) rows ($latest numbers; $($twiceText)): $($main.force) in force, $($main.revised) revised, $($main.back) turned back, $($main.once) one-off, $($main.open) open; of the track's $($track.rows): $($track.force) in force, $($track.revised) revised, $($track.back) turned back."
         if ($page[$countsLine] -ne $want) { & $add $rel ($countsLine + 1) 'decisions' 'the counts line' "the table says: $want" }
     }
     Pop-Location

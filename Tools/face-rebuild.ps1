@@ -3,7 +3,8 @@
 # maps anew, and each of these steps puts its part back.
 #   powershell -ExecutionPolicy Bypass -File Tools\face-rebuild.ps1                 all six, after `metahuman.ps1 -Name SandboxNPC70W -Steps build -Quality HIGH`
 #   ... -Steps "hair,brows"      some of them, in the order below whatever the order given
-#   ... -Name <character>        another character (default SandboxNPC70W; the hair and the brows are styled for SandboxNPC70W's specs)
+#   ... -Name <character>        another character for the lashes, the clothes' look and the colours (default SandboxNPC70W); the hair,
+#                                the brows and the wrinkle maps are SandboxNPC70W's whatever -Name says (their specs name it)
 #   ... -DryRun                  prints the commands and runs none
 #
 # The steps:
@@ -59,6 +60,7 @@ foreach ($step in $all.Keys) {
 }
 if ($DryRun) { exit 0 }
 $seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 0)
-Write-Output "FACE REBUILD OK: $($done.Count) step(s) on $Name in $seconds s"
+$whose = if ($Name -eq 'SandboxNPC70W') { $Name } else { "$Name (hair, brows and wrinkle maps: SandboxNPC70W's)" }
+Write-Output "FACE REBUILD OK: $($done.Count) step(s) on $whose in $seconds s"
 foreach ($d in $done) { Write-Output ("  {0,-7} {1}" -f $d.step, $d.verdict) }
 exit 0

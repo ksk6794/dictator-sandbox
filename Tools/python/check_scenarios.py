@@ -7,7 +7,7 @@ Config/Tuning/*.json is a number equal to the one asked for is a failure: the li
 the files' value changes it holds the scenario to the old one without anyone having chosen that. A value set back to the files'
 after an earlier event of the same scenario set it to another (a live change undone, as the tune_live_* scenarios test) says
 something and is left alone, as are a value the files hold as a text or a list and a name the files do not have (the engine's
-own check). Prints SCENARIOS OK or SCENARIOS FAIL with each scenario, time and name; exit 0 or 1."""
+own check). A pose's joint angle the files leave out holds 0 (decision 554), and is held as such. Prints SCENARIOS OK or SCENARIOS FAIL with each scenario, time and name; exit 0 or 1."""
 
 import glob
 import json
@@ -17,6 +17,16 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PREFIX = "Sandbox.Tune "
+# The joints of a pose (SandboxPoseJoints in Source/SandboxBody/Private/SandboxBodyTuning.cpp): an angle of one the files leave out
+# is 0 (FSandboxBodyTuning's IsPoseAngle, AQ-26).
+POSE_JOINTS = {"spine_02", "spine_04", "neck_01", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r",
+               "lowerarm_r", "hand_r", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"}
+POSE_AXES = {"swing1_deg", "swing2_deg", "twist_deg"}
+
+
+def pose_angle(key):
+    parts = key.split(".")
+    return len(parts) == 4 and parts[0] == "poses" and parts[1] != "fingers" and parts[2] in POSE_JOINTS and parts[3] in POSE_AXES
 
 
 def tuning_values():
@@ -57,6 +67,8 @@ def main():
                 key, asked = (part.strip() for part in pair.split("=", 1))
                 tunes += 1
                 held = values.get(key)
+                if held is None and pose_angle(key):
+                    held = 0.0
                 if isinstance(held, bool) or not isinstance(held, (int, float)):
                     continue
                 try:
