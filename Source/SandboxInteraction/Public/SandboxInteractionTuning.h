@@ -357,6 +357,12 @@ struct FSandboxToolTuning
 	double HeadsetKick = 0.0;
 	/** How far ahead of the head the headset's foot rests (tools.kick.rest_right_cm and rest_down_cm as on the desktop), cm. */
 	double HeadsetKickRestForwardCm = 0.0;
+	/**
+	 * AQ-19, the solver's wait for its rebuild in a session (FScenarioStage::KeepSolverInStep): 1 waits before every substep, as every
+	 * scenario's run does; 0 waits only once a recording begins (and from the first frame with -Record), so a session that records nothing
+	 * does not pay for a repeatability nobody replays. Read when the session's scene is made; read by the session, not the pawn.
+	 */
+	double HeadsetSolverInStep = 0.0;
 
 	/**
 	 * In a headset, the player's movement (FR-42, FSandboxLocomotion). The right stick moves the player in every

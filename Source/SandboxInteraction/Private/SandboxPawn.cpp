@@ -971,6 +971,7 @@ bool ASandboxPawn::StartRecording()
 	Recording = Fresh;
 	RecordingFirstFrame = SimulatedFrames;
 	LastAction = TEXT("recording the hands (K ends it)");
+	OnRecordingStarted.Broadcast();
 	return true;
 }
 

@@ -261,6 +261,20 @@ private:
 	int32 PacedFrames = 0;
 	double PacedSinceS = 0.0;
 
+	/**
+	 * AQ-19: a recording has begun, so the solver is kept in step from this frame to the session's end (OnRecordingStarted, in the pawn's
+	 * tick before the frame's physics).
+	 */
+	void KeepSolverForRecording();
+	/** What the solver's wait cost, measured only: since the log's last report, and over the session (cycles and frames), and the clock at
+	 * the session's first frame; written into a self-test's or a demo's play.json and said in the log every ten seconds of frames. */
+	uint64 PacedWaitCycles = 0;
+	uint64 SessionWaitCycles = 0;
+	int64 SessionFrames = 0;
+	double SessionFirstFrameS = 0.0;
+	void AddSolverWait();
+	TSharedRef<FJsonObject> DescribeSolverWait() const;
+
 	UPROPERTY()
 	TObjectPtr<ASandboxRagdollActor> Character;
 

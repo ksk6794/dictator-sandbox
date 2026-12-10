@@ -27,9 +27,26 @@ struct SANDBOXSESSION_API FScenarioStage
 	 * found a step earlier or later, and with it a contact. The solver's determinism mode does not cover this. A
 	 * body that fell came out differently in 3 to 18 runs of 100 on a loaded machine, never on an idle one.
 	 * Before every step the task is now waited for, twice, and none runs during the step. Called by
-	 * SpawnEnvironment; the callback lives and dies with the world's solver.
+	 * SpawnEnvironment, once a world, with the wait on; the callback's handle is kept and the callback removed when the
+	 * world is cleaned up (AQ-19).
 	 */
 	static void KeepSolverInStep(UWorld& World);
+
+	/**
+	 * AQ-19: the wait of KeepSolverInStep on or off for a world, from its next substep. A scenario's run keeps it on; a session turns it
+	 * off where tools.headset.solver_in_step is 0 and nothing is recorded, and on again for good once a recording begins, so that a
+	 * recording's replay holds. Off, the solver takes its background rebuild in as it comes, as the engine has it.
+	 */
+	static void SetSolverInStep(const UWorld& World, bool bOn);
+	static bool IsSolverInStep(const UWorld& World);
+
+	/** What the wait cost since it was last taken: the cycles spent in it and how many substeps waited (measurement only). */
+	struct FSolverWaitTaken
+	{
+		uint64 Cycles = 0;
+		uint32 Substeps = 0;
+	};
+	static FSolverWaitTaken TakeSolverWait(const UWorld& World);
 
 	/**
 	 * Floor and, in a rendered run, two lights, when the scenario names no map. With bSpawnCamera a camera

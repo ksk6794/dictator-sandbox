@@ -10407,3 +10407,44 @@ Left: `Sandbox.TuneList` lists only the values the files hold and the overrides,
 only once overridden (cosmetic; a change of C++ for a listing). Known and intended: the `Sandbox.Tune` lines AQ-26 took out of
 the scenarios used to hold those scenarios to the files' values against a run's own `-Tune`; a run with `-Tune` now changes those
 values in them too (`-Tune effectors.hand.grab=0` stops the grabs of the scenarios that set it to 1), the default runs unchanged.
+
+## AQ-19: the solver's wait where it is needed (10 December 2026)
+
+Stage C, under the owner's delegation of decision 559; decision 560. The wait for the solver's background rebuild
+(`FScenarioStage::KeepSolverInStep`, what makes a fall repeat on a busy machine) is put on a world's solver once, with its
+callback's handle kept and the callback taken off when the world is cleaned up (`FWorldDelegates::OnWorldCleanup`, which comes
+before `UWorld::FinishDestroy` lets the physics scene go). The callback reads a switch of its own on the physics thread
+(`FScenarioStage::SetSolverInStep`) and adds its own time to a counter (`TakeSolverWait`), measurement only.
+
+- **The switch,** `tools.headset.solver_in_step`: 1 waits before every substep, as every scenario's run does; 1 in the files, so
+  nothing changes until the owner's yes. 0 waits in a session only where a recording is made: from the first frame with `-Record`,
+  and from the frame a recording begins (K, a new take, a demo) to the session's end. The pawn tells the session through
+  `OnRecordingStarted`, raised in its tick before that frame's physics, so every frame a replay repeats was waited for. A
+  scenario's run waits whatever the switch says. Turned off, the solver may start its background tasks again
+  (`SetCanStartAsyncTasks(true)`, the engine's default), which the wait leaves off after each substep.
+- **Where its cost is read:** the session's log every ten seconds of frames ("the solver's wait 0.040 ms a frame (on)") and the
+  self-test's and demos' `play.json` (`solver_wait`: `on_at_end`, `frames`, `wait_ms_per_frame`, `frame_ms_mean`; a self-test and a
+  demo run as fast as they can, so their frame's clock is their work). No metric of a run changed (a run's `physics_step_ms` never
+  held the wait: the runner's timer starts after it).
+
+**Unchanged:** the suite against `aq4`, 439 the same and 5 no longer run (AQ-27's), 0 with an outcome changed;
+`metrics_diff.py` only the keys AQ-26 and AQ-27 took out; `Saved\Tools\aq_sessions\sessions.ps1` SESSIONS SAME, takes 3 of 3; 127
+unit tests; `Tools\ship-check.ps1 -SkipCook` SHIP OK 15 of 15.
+
+**Measured on the desktop** (the session's self-test, rendered offscreen with `-Shot`, 480 frames, one engine at a time):
+
+| Scene | Switch | The wait, ms a frame | The frame, ms (mean) |
+| --- | --- | --- | --- |
+| `room_stand_npc` | 1 | 0.039 | 2.589 |
+| `room_stand_npc` | 0 | 0 | 2.593 |
+| `play_props` (the room with the table, the chair and the bat) | 1 | 0.040 | 2.622 |
+| `play_props` | 0 | 0 | 2.602 |
+
+The wait costs 0.04 ms of a frame of 11.1: on this machine the rebuild is done by the time the step looks, nearly always, and the
+three blocking calls find nothing to wait for. Its saving on the desktop is inside two runs' spread. `Tools\record-replay.ps1 -Takes
+-Tune "tools.headset.solver_in_step=0"`: the session started without the wait, turned it on at frame 61 as the first take's
+recording began, and the three takes replay to what the session saw (`RECORD REPLAY TAKES OK: 3 of 3`).
+
+**Left for the owner's session in the headset:** the same log line with the switch at 1 and at 0 (`Tools\play.ps1 -VR -Tune
+"tools.headset.solver_in_step=0"`), where the GPU and the compositor hold the frame at its limit and the physics thread's 0.04 ms
+may land differently; off only by his yes.

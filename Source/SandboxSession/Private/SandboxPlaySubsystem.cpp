@@ -157,6 +157,15 @@ void USandboxPlaySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Fail(Error);
 		return;
 	}
+	// AQ-19: the solver's wait for its rebuild, which SpawnEnvironment put on, stays on unless tools.headset.solver_in_step is 0 and the
+	// session records nothing from its start; a recording begun later turns it on for good (KeepSolverForRecording). Read once the body
+	// has loaded the tuning store; no frame has been stepped yet.
+	{
+		FSandboxInteractionTuning Tools;
+		FString TuningError;
+		const bool bWaitAlways = !FSandboxInteractionTuning::FromParams(FSandboxParamStore::Get(), Tools, TuningError) || Tools.Tools.HeadsetSolverInStep > 0.5;
+		FScenarioStage::SetSolverInStep(InWorld, bWaitAlways || bRecordFromStart);
+	}
 	// The headset's frame held to its budget by the size it is rendered at, if asked for (sandbox.DynamicResolution, decision 393): by
 	// the session, once; no longer by the first body a process makes, which carried it into every later run of a queue (AQ-7).
 	FSandboxDynamicResolution::InstallIfAsked();
@@ -252,6 +261,7 @@ bool USandboxPlaySubsystem::AdoptPawn(UWorld& World)
 	Found->OnImpulseRequested.AddUObject(this, &USandboxPlaySubsystem::ApplyImpulse);
 	Found->OnResetRequested.AddUObject(this, &USandboxPlaySubsystem::RequestReset);
 	Found->OnRecordingStopped.AddUObject(this, &USandboxPlaySubsystem::SaveRecording);
+	Found->OnRecordingStarted.AddUObject(this, &USandboxPlaySubsystem::KeepSolverForRecording);
 	Found->ExtraHudLines = [WeakThis = TWeakObjectPtr<const USandboxPlaySubsystem>(this)](TArray<FString>& OutLines)
 	{
 		if (WeakThis.IsValid())
@@ -1238,6 +1248,7 @@ void USandboxPlaySubsystem::FinishDemo()
 	Root->SetBoolField(TEXT("pass"), bPass);
 	Root->SetStringField(TEXT("scenario"), Spec.Name);
 	Root->SetNumberField(TEXT("frames"), DemoFrame);
+	Root->SetObjectField(TEXT("solver_wait"), DescribeSolverWait());
 	Root->SetStringField(TEXT("replay_scenario"), LastRecordingScenario);
 	Root->SetStringField(TEXT("error"), LastRecordingError);
 	FString Error;
@@ -1284,16 +1295,57 @@ void USandboxPlaySubsystem::HoldFrameRate(bool bWait)
 	}
 	if (++PacedFrames > ReportFrames)
 	{
-		UE_LOG(LogSandbox, Display, TEXT("Play session: %d frames in %.2f s, %.1f per second (the simulation's rate is %d)"),
-			ReportFrames, Clock - PacedSinceS, ReportFrames / FMath::Max(Clock - PacedSinceS, 1.0e-6), Spec.FixedFps);
+		UE_LOG(LogSandbox, Display, TEXT("Play session: %d frames in %.2f s, %.1f per second (the simulation's rate is %d); the solver's wait %.3f ms a frame (%s)"),
+			ReportFrames, Clock - PacedSinceS, ReportFrames / FMath::Max(Clock - PacedSinceS, 1.0e-6), Spec.FixedFps,
+			FPlatformTime::ToMilliseconds64(PacedWaitCycles) / ReportFrames, FScenarioStage::IsSolverInStep(GetWorldRef()) ? TEXT("on") : TEXT("off"));
 		PacedFrames = 0;
+		PacedWaitCycles = 0;
 	}
+}
+
+void USandboxPlaySubsystem::KeepSolverForRecording()
+{
+	if (!FScenarioStage::IsSolverInStep(GetWorldRef()))
+	{
+		UE_LOG(LogSandbox, Display, TEXT("Play session: a recording has begun; the solver is kept in step from this frame to the session's end (AQ-19)"));
+		FScenarioStage::SetSolverInStep(GetWorldRef(), true);
+	}
+}
+
+void USandboxPlaySubsystem::AddSolverWait()
+{
+	// Measurement only: the clock and the wait's cycles decide nothing.
+	if (!bActive)
+	{
+		return;
+	}
+	const FScenarioStage::FSolverWaitTaken Taken = FScenarioStage::TakeSolverWait(GetWorldRef());
+	PacedWaitCycles += Taken.Cycles;
+	SessionWaitCycles += Taken.Cycles;
+	if (SessionFrames++ == 0)
+	{
+		SessionFirstFrameS = FPlatformTime::Seconds();
+	}
+}
+
+TSharedRef<FJsonObject> USandboxPlaySubsystem::DescribeSolverWait() const
+{
+	// The frames after the first, which is when the clock was read: their mean of the clock and of the wait. A self-test or a demo runs as
+	// fast as it can, so its frame's clock is its work; a person's session waits for each frame and is read in the log instead.
+	const TSharedRef<FJsonObject> Wait = MakeShared<FJsonObject>();
+	const int64 Timed = FMath::Max<int64>(SessionFrames - 1, 1);
+	Wait->SetBoolField(TEXT("on_at_end"), FScenarioStage::IsSolverInStep(GetWorldRef()));
+	Wait->SetNumberField(TEXT("frames"), static_cast<double>(SessionFrames));
+	Wait->SetNumberField(TEXT("wait_ms_per_frame"), FPlatformTime::ToMilliseconds64(SessionWaitCycles) / static_cast<double>(Timed));
+	Wait->SetNumberField(TEXT("frame_ms_mean"), (FPlatformTime::Seconds() - SessionFirstFrameS) * 1000.0 / static_cast<double>(Timed));
+	return Wait;
 }
 
 void USandboxPlaySubsystem::Tick(float DeltaTime)
 {
 	SANDBOX_SCOPE(PlayTick);
 	Super::Tick(DeltaTime);
+	AddSolverWait();
 
 	if (ExitCountdown >= 0)
 	{
@@ -1624,6 +1676,7 @@ void USandboxPlaySubsystem::FinishSmoke()
 	Root->SetStringField(TEXT("configuration"), LexToString(FApp::GetBuildConfiguration()));
 	Root->SetNumberField(TEXT("frames"), SmokeFrame);
 	Root->SetArrayField(TEXT("checks"), SmokeChecks);
+	Root->SetObjectField(TEXT("solver_wait"), DescribeSolverWait());
 	FString Error;
 	if (!SandboxJson::SaveObject(FPaths::Combine(OutDir, TEXT("play.json")), Root, Error))
 	{

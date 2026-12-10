@@ -236,26 +236,117 @@ bool FScenarioStage::IsStereo()
 	return GEngine && GEngine->XRSystem.IsValid() && GEngine->StereoRenderingDevice.IsValid() && GEngine->StereoRenderingDevice->IsStereoEnabled();
 }
 
+namespace
+{
+	/**
+	 * A world's wait for the solver's rebuild (AQ-19): whether it waits, what waiting cost, and its callback's handle. The callback holds
+	 * it by a shared reference, so it lives as long as the callback; the switch and the counters are read and written on the physics
+	 * thread and set and taken on the game thread.
+	 */
+	struct FSolverWait
+	{
+		std::atomic<bool> bOn{true};
+		std::atomic<uint64> Cycles{0};
+		std::atomic<uint32> Substeps{0};
+		Chaos::FPhysicsSolver* Solver = nullptr;
+		FDelegateHandle Handle;
+	};
+
+	/** The waits by world, on the game thread only. */
+	TMap<TObjectKey<UWorld>, TSharedRef<FSolverWait>>& SolverWaits()
+	{
+		static TMap<TObjectKey<UWorld>, TSharedRef<FSolverWait>> Waits;
+		return Waits;
+	}
+
+	/** A world cleaned up takes its wait's callback off its solver, which still exists then (the scene goes in UWorld::FinishDestroy). */
+	void ForgetSolverWait(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+	{
+		TSharedRef<FSolverWait> Wait = MakeShared<FSolverWait>();
+		if (!World || !SolverWaits().RemoveAndCopyValue(TObjectKey<UWorld>(World), Wait))
+		{
+			return;
+		}
+		FPhysScene* Scene = World->GetPhysicsScene();
+		if (Scene && Scene->GetSolver() == Wait->Solver)
+		{
+			Wait->Solver->RemovePreAdvanceCallback(Wait->Handle);
+		}
+	}
+
+	FSolverWait* FindSolverWait(const UWorld& World)
+	{
+		TSharedRef<FSolverWait>* Found = SolverWaits().Find(TObjectKey<UWorld>(&World));
+		return Found ? &Found->Get() : nullptr;
+	}
+}
+
 void FScenarioStage::KeepSolverInStep(UWorld& World)
 {
 	FPhysScene* Scene = World.GetPhysicsScene();
 	Chaos::FPhysicsSolver* Solver = Scene ? Scene->GetSolver() : nullptr;
-	if (!Solver)
+	if (!Solver || SolverWaits().Contains(TObjectKey<UWorld>(&World)))
 	{
 		return;
 	}
+	static const FDelegateHandle CleanupHandle = FWorldDelegates::OnWorldCleanup.AddStatic(&ForgetSolverWait);
+	const TSharedRef<FSolverWait> Wait = MakeShared<FSolverWait>();
+	Wait->Solver = Solver;
 	// On the physics thread, before every substep. Each blocking call waits for the rebuild that is under way and
 	// takes its result in; the second starts no new one, so the step's own look at the task finds it done, every
-	// time, and nothing is left running that the next step could find either done or not.
-	Solver->AddPreAdvanceCallback(FSolverPreAdvance::FDelegate::CreateLambda([Solver](Chaos::FReal)
+	// time, and nothing is left running that the next step could find either done or not. Off (AQ-19), nothing is done here and
+	// the solver starts and takes in its rebuilds as the engine has it.
+	Wait->Handle = Solver->AddPreAdvanceCallback(FSolverPreAdvance::FDelegate::CreateLambda([Solver, Wait](Chaos::FReal)
 	{
+		if (!Wait->bOn.load(std::memory_order_relaxed))
+		{
+			return;
+		}
+		const uint64 StartCycles = FPlatformTime::Cycles64();
 		Chaos::FPBDRigidsEvolution* Evolution = Solver->GetEvolution();
 		Evolution->SetCanStartAsyncTasks(true);
 		Evolution->ComputeIntermediateSpatialAcceleration(/*bBlock*/ true);
 		Evolution->ComputeIntermediateSpatialAcceleration(/*bBlock*/ true);
 		Evolution->SetCanStartAsyncTasks(false);
 		Evolution->ComputeIntermediateSpatialAcceleration(/*bBlock*/ true);
+		// Measurement only: nothing reads it to decide.
+		Wait->Cycles.fetch_add(FPlatformTime::Cycles64() - StartCycles, std::memory_order_relaxed);
+		Wait->Substeps.fetch_add(1, std::memory_order_relaxed);
 	}));
+	SolverWaits().Add(TObjectKey<UWorld>(&World), Wait);
+}
+
+void FScenarioStage::SetSolverInStep(const UWorld& World, bool bOn)
+{
+	FSolverWait* Wait = FindSolverWait(World);
+	if (!Wait || Wait->bOn.load() == bOn)
+	{
+		return;
+	}
+	if (!bOn)
+	{
+		// The wait had kept async tasks from starting between substeps; off, the solver may start them again, as without the wait.
+		Wait->Solver->GetEvolution()->SetCanStartAsyncTasks(true);
+	}
+	Wait->bOn.store(bOn);
+	UE_LOG(LogSandbox, Display, TEXT("The solver's wait for its rebuild is %s (AQ-19)"), bOn ? TEXT("on") : TEXT("off"));
+}
+
+bool FScenarioStage::IsSolverInStep(const UWorld& World)
+{
+	const FSolverWait* Wait = FindSolverWait(World);
+	return Wait && Wait->bOn.load();
+}
+
+FScenarioStage::FSolverWaitTaken FScenarioStage::TakeSolverWait(const UWorld& World)
+{
+	FSolverWaitTaken Taken;
+	if (FSolverWait* Wait = FindSolverWait(World))
+	{
+		Taken.Cycles = Wait->Cycles.exchange(0);
+		Taken.Substeps = Wait->Substeps.exchange(0);
+	}
+	return Taken;
 }
 
 ACameraActor* FScenarioStage::SpawnEnvironment(UWorld& World, const FScenarioSpec& Spec, bool bSpawnCamera)

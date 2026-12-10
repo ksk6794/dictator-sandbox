@@ -203,6 +203,12 @@ public:
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnRecordingStopped, const TSharedRef<FSandboxTargetRecording>& /*Recording*/, int64 /*FirstFrame*/);
 	FOnRecordingStopped OnRecordingStopped;
 
+	/**
+	 * A recording of the hands has begun, in the pawn's tick before the frame's physics (AQ-19: the session keeps the solver in step from
+	 * this frame on, so that the recording's replay holds).
+	 */
+	FSimpleMulticastDelegate OnRecordingStarted;
+
 	/** Lines the session wants on the HUD below the pawn's own (the character's state, for one). */
 	TFunction<void(TArray<FString>& /*OutLines*/)> ExtraHudLines;
 

@@ -63,6 +63,7 @@
       "refused_buzz_gap_s": 0.12,
       "kick": 1,
       "kick_rest_forward_cm": 0,
+      "solver_in_step": 1,
       "move_speed_mps": 1.4,
       "move_dead_zone": 0.15,
       "move_ease_s": 0.2,
