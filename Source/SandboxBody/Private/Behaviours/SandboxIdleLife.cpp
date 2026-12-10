@@ -53,7 +53,7 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 	// The look about: begun only by a settled body whose gaze nothing else asks for; ended by its time or by anything that happens.
 	// (A gaze steered by what the body sees, a session with -Perception, is asked for all the time.)
 	const bool bGazeSteered = Body.bPerceptionAllowed && Body.Tuning.Perception.Enabled > 0.5 && Body.Tuning.Perception.Gaze > 0.5;
-	if (LookUntilS >= 0.0 && (!bLook || !bCalm || bGazeSteered || Body.LookBlowDueS >= 0.0 || ElapsedS >= LookUntilS))
+	if (LookUntilS >= 0.0 && LookEnds(bLook, bCalm, bGazeSteered, Body.LookBlowDueS >= 0.0, ElapsedS >= LookUntilS))
 	{
 		LookUntilS = -1.0;
 		LookDueS = -1.0;
@@ -70,19 +70,13 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 		}
 		else if (ElapsedS >= LookDueS && !bGazeSteered && Body.LookBlowDueS < 0.0 && !Body.IsStirLooking())
 		{
-			// To either side, never under a third of the range (a look of two degrees is no look); mostly level or a little down.
-			// Fixed, the shape of the spread and no sizes (those are idle_look_yaw_deg, idle_look_pitch_deg and idle_look_s): the
-			// least share of the range to a side; the pitch from all of it down to a third of it up; the look's time from 0.6 to
-			// 1.4 of its length.
-			constexpr double LeastSide = 1.0 / 3.0;
-			constexpr double MostDown = -1.0;
-			constexpr double MostUp = 1.0 / 3.0;
-			constexpr double Shortest = 0.6;
-			constexpr double Longest = 1.4;
-			const double Side = 2.0 * Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws) - 1.0;
-			LookYawDeg = FMath::Sign(Side == 0.0 ? 1.0 : Side) * Life.IdleLookYawDeg * FMath::Lerp(LeastSide, 1.0, FMath::Abs(Side));
-			LookPitchDeg = Life.IdleLookPitchDeg * FMath::Lerp(MostDown, MostUp, Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws));
-			LookUntilS = ElapsedS + Life.IdleLookS * FMath::Lerp(Shortest, Longest, Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws));
+			// Its three draws, in their order (LookFromDraws).
+			const double SideDraw = Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
+			const double PitchDraw = Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
+			const double TimeDraw = Body.IdleDraw(FSandboxChance::EPurpose::IdleLook, LookDraws);
+			double ForS = 0.0;
+			LookFromDraws(SideDraw, PitchDraw, TimeDraw, Life.IdleLookYawDeg, Life.IdleLookPitchDeg, Life.IdleLookS, LookYawDeg, LookPitchDeg, ForS);
+			LookUntilS = ElapsedS + ForS;
 			++Body.BehaviourView.IdleLooks;
 			UE_LOG(LogSandbox, Display, TEXT("Body controller: looks about at %.3f s, %.0f degrees to the side and %.0f up, for %.2f s"), ElapsedS, LookYawDeg,
 				LookPitchDeg, LookUntilS - ElapsedS);
@@ -158,4 +152,21 @@ bool FSandboxIdleLife::IsLegHurt(const USandboxBodyController& Body)
 {
 	const FSandboxLifeTuning& Life = Body.Tuning.Life;
 	return Life.HurtLeg > 0.5 && Life.HurtLegCm > 0.0 && Body.HurtLeg->Leg() >= 0 && Body.ElapsedS - Body.HurtLeg->StruckAtS() < Life.HurtLegS;
+}
+
+void FSandboxIdleLife::LookFromDraws(double SideDraw, double PitchDraw, double TimeDraw, double YawRangeDeg, double PitchRangeDeg, double LookS, double& OutYawDeg,
+	double& OutPitchDeg, double& OutForS)
+{
+	// To either side, never under a third of the range (a look of two degrees is no look); mostly level or a little down. Fixed, the
+	// shape of the spread and no sizes (those are idle_look_yaw_deg, idle_look_pitch_deg and idle_look_s): the least share of the range
+	// to a side; the pitch from all of it down to a third of it up; the look's time from 0.6 to 1.4 of its length.
+	constexpr double LeastSide = 1.0 / 3.0;
+	constexpr double MostDown = -1.0;
+	constexpr double MostUp = 1.0 / 3.0;
+	constexpr double Shortest = 0.6;
+	constexpr double Longest = 1.4;
+	const double Side = 2.0 * SideDraw - 1.0;
+	OutYawDeg = FMath::Sign(Side == 0.0 ? 1.0 : Side) * YawRangeDeg * FMath::Lerp(LeastSide, 1.0, FMath::Abs(Side));
+	OutPitchDeg = PitchRangeDeg * FMath::Lerp(MostDown, MostUp, PitchDraw);
+	OutForS = LookS * FMath::Lerp(Shortest, Longest, TimeDraw);
 }

@@ -59,10 +59,10 @@ void FSandboxArmSwing::Tick(double DeltaTime)
 	const bool bArmsFree = Body.LimbClaims.Holder(SwingArms[0]) == ESandboxLimbUser::None && Body.LimbClaims.Holder(SwingArms[1]) == ESandboxLimbUser::None &&
 		Body.Sense.Holds.IsEmpty() && !Body.FallRunner->State().bActive;
 	const double Swung = Life.ArmSwing > 0.0 && Body.Swing.bActive && Body.States.Now == ESandboxBodyState::Stagger && bArmsFree ? Life.ArmSwing : 0.0;
-	const double SwingFollow = Life.ArmSwingInS > 0.0 ? 1.0 - FMath::Exp(-DeltaTime / Life.ArmSwingInS) : 1.0;
+	const double SwingFollow = FSandboxVary::FollowShare(Life.ArmSwingInS, DeltaTime);
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const double Goal = Swung > 0.0 ? (Side == Body.Swing.Side ? 1.0 - Swung : 1.0 + Swung) : 1.0;
+		const double Goal = SwingGoal(Swung, Side == Body.Swing.Side);
 		if (SwingNow[Side] != Goal)
 		{
 			SwingNow[Side] += (Goal - SwingNow[Side]) * SwingFollow;

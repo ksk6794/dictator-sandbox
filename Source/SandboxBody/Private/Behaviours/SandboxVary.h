@@ -57,6 +57,9 @@ public:
 	virtual bool IsActive() const override { return true; }
 	virtual void Tick(double DeltaTime) override;
 
+	/** AQ-14: an arm's swing factor's goal in a stagger's step: less on the side that steps, more on the other, by life.arm_swing (0: 1). */
+	static double SwingGoal(double Swung, bool bSteppingSide) { return Swung > 0.0 ? (bSteppingSide ? 1.0 - Swung : 1.0 + Swung) : 1.0; }
+
 	double Now(int32 Side) const { return SwingNow[Side]; }
 
 private:

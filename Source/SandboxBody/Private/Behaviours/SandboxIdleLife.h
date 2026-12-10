@@ -23,6 +23,14 @@ public:
 	FVector LookPointCm() const;
 	/** The shift of the weight now, over the floor in the world (zero when none). */
 	const FVector2D& ShiftWorldCm() const { return ShiftWorld; }
+	/** AQ-14: a look about ends: the switch off, no longer calm, a gaze steered by what it sees, a blow's look due, or its time up. */
+	static bool LookEnds(bool bOn, bool bCalm, bool bGazeSteered, bool bBlowLookDue, bool bTimeUp) { return !bOn || !bCalm || bGazeSteered || bBlowLookDue || bTimeUp; }
+	/**
+	 * A look about from its three draws (each 0 to 1, in the order drawn): to either side, never under a third of idle_look_yaw_deg; from
+	 * all of idle_look_pitch_deg down to a third of it up; for 0.6 to 1.4 of idle_look_s.
+	 */
+	static void LookFromDraws(double SideDraw, double PitchDraw, double TimeDraw, double YawRangeDeg, double PitchRangeDeg, double LookS, double& OutYawDeg,
+		double& OutPitchDeg, double& OutForS);
 
 private:
 	/** Standing, its pose its own, nothing pushing or holding it and no hit for life.idle_after_s. */

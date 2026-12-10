@@ -11,6 +11,7 @@
 #include "Behaviours/SandboxGetUp.h"
 #include "Behaviours/SandboxHoldHand.h"
 #include "Behaviours/SandboxHurtTrunk.h"
+#include "Behaviours/SandboxIdleLife.h"
 #include "Behaviours/SandboxKnockdownFace.h"
 #include "Behaviours/SandboxLieRest.h"
 #include "Behaviours/SandboxOffer.h"
@@ -440,6 +441,34 @@ bool FSandboxStirVaryDecisionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the highest"), FSandboxVary::Around(0.2, 1.0), 1.2, 1e-12);
 	TestEqual(TEXT("at once without a time"), FSandboxVary::FollowShare(0.0, 0.01), 1.0);
 	TestEqual(TEXT("a share over its time"), FSandboxVary::FollowShare(0.5, 0.5), 1.0 - FMath::Exp(-1.0), 1e-12);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSandboxIdleLookDecisionTest, "DictatorSandbox.Body.Decisions.IdleLookAndArmSwing", DecisionTestFlags)
+bool FSandboxIdleLookDecisionTest::RunTest(const FString& Parameters)
+{
+	// Audit 10 (life.idle_look): a look about ends by anything that happens; its angles and time from three draws.
+	TestFalse(TEXT("calm, in time"), FSandboxIdleLife::LookEnds(true, true, false, false, false));
+	TestTrue(TEXT("no longer calm"), FSandboxIdleLife::LookEnds(true, false, false, false, false));
+	TestTrue(TEXT("a blow's look due"), FSandboxIdleLife::LookEnds(true, true, false, true, false));
+	TestTrue(TEXT("its time up"), FSandboxIdleLife::LookEnds(true, true, false, false, true));
+	double Yaw = 0.0;
+	double Pitch = 0.0;
+	double ForS = 0.0;
+	FSandboxIdleLife::LookFromDraws(1.0, 0.0, 0.0, 30.0, 12.0, 2.0, Yaw, Pitch, ForS);
+	TestEqual(TEXT("all the way to the left"), Yaw, 30.0, 1e-9);
+	TestEqual(TEXT("all the way down"), Pitch, -12.0, 1e-9);
+	TestEqual(TEXT("the shortest look"), ForS, 1.2, 1e-9);
+	FSandboxIdleLife::LookFromDraws(0.5, 1.0, 1.0, 30.0, 12.0, 2.0, Yaw, Pitch, ForS);
+	TestEqual(TEXT("the middle draw: a third of the range, to the left"), Yaw, 10.0, 1e-9);
+	TestEqual(TEXT("a third up"), Pitch, 4.0, 1e-9);
+	TestEqual(TEXT("the longest look"), ForS, 2.8, 1e-9);
+	FSandboxIdleLife::LookFromDraws(0.25, 0.5, 0.5, 30.0, 12.0, 2.0, Yaw, Pitch, ForS);
+	TestTrue(TEXT("to the right, never under a third"), Yaw < -10.0 + 1e-9);
+	// Audit 10 (life.arm_swing): the stepping side's arm less, the other more.
+	TestEqual(TEXT("the stepping side"), FSandboxArmSwing::SwingGoal(0.3, true), 0.7, 1e-12);
+	TestEqual(TEXT("the other"), FSandboxArmSwing::SwingGoal(0.3, false), 1.3, 1e-12);
+	TestEqual(TEXT("no swing"), FSandboxArmSwing::SwingGoal(0.0, true), 1.0);
 	return true;
 }
 
