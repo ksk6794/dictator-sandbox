@@ -14,6 +14,7 @@
 #include "SandboxFingerRig.h"
 #include "SandboxIdleMotion.h"
 #include "SandboxLimbClaims.h"
+#include "SandboxGazeClaims.h"
 #include "SandboxMotionLibrary.h"
 #include "SandboxWalkSpec.h"
 #include "SandboxPoseRig.h"
@@ -1515,6 +1516,8 @@ private:
 	 * offered hand; decision 63's rule), and the rest is a record.
 	 */
 	FSandboxLimbClaims LimbClaims;
+	/** AQ-12: who turns the head this tick, and toward what; the gaze is stepped once a tick by ResolveGaze. */
+	FSandboxGazeClaims GazeClaims;
 	void UpdateLimbClaims(double DeltaTime);
 	double ViewerSeriesNextS = 0.0;
 	void MeasureViewer();
@@ -1727,10 +1730,13 @@ private:
 	bool bWatchingLying = false;
 	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, not bounded (the caller clamps). */
 	void GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const;
-	/** StepGaze toward a point, its goal clamped to the gaze's bounds (the look at a blow, the watch of the lying body). */
-	void StepGazeToward(double DeltaTime, const FVector& PointCm);
-	/** The same within other bounds than perception.gaze_max_*, degrees (decision 435's peek). */
-	void StepGazeToward(double DeltaTime, const FVector& PointCm, double MaxYawDeg, double MaxPitchDeg);
+	/**
+	 * A user asks for the gaze toward a point, its goal clamped to the gaze's bounds, let past them by decision 435's peek (the look at
+	 * a blow, the watch of the lying body, the look about, the look at a hand that holds). The goal is worked out when asked.
+	 */
+	void AskGazeToward(ESandboxGazeUser User, const FVector& PointCm);
+	/** The gaze stepped once, toward the goal of whoever has it this tick, or back to rest when nobody asked (AQ-12). */
+	void ResolveGaze(double DeltaTime);
 	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
 	bool NearestViewer(double MaxCm, FVector& OutCm) const;
 	/** The same for life.rise_hit_from_ns. */

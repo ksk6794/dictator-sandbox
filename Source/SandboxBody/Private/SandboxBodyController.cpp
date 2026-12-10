@@ -1652,7 +1652,7 @@ void USandboxBodyController::UpdatePoseTurns()
 	}
 	KneeFoldAtS = ElapsedS;
 	// Decision 435 (life.cover_peek): over a peek the head's cover gives up its bow of the neck, so that the look toward the player
-	// (let past the gaze's bounds, StepGazeToward) starts from a head that is not bowed: added on top, its own angle back. By the
+	// (let past the gaze's bounds, AskGazeToward) starts from a head that is not bowed: added on top, its own angle back. By the
 	// peek's share alone: a peek begins only under the head's cover, and the share fades over cover_peek_in_s whatever ends it (gated
 	// on the cover's pose as well, the turn was gone in a frame when a step back of the player or a command took the pose away while
 	// its base pose blended out over protect_blend_s: the neck's target 40 degrees down at once; the review of 7 December).
@@ -7774,7 +7774,7 @@ void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
 	PerceptionView.GazeAtLimitFrames += bAtLimit ? 1 : 0;
 	GoalYawDeg = FMath::Clamp(GoalYawDeg, -Look.GazeMaxYawDeg, Look.GazeMaxYawDeg);
 	GoalPitchDeg = FMath::Clamp(GoalPitchDeg, -Look.GazeMaxPitchDeg, Look.GazeMaxPitchDeg);
-	StepGaze(DeltaTime, GoalYawDeg, GoalPitchDeg);
+	GazeClaims.Ask(ESandboxGazeUser::Perception, GoalYawDeg, GoalPitchDeg);
 }
 
 bool USandboxBodyController::PlaceArm(FName Hand, const FVector& WorldLocation, double Weight, double BlendS, bool bElbowDown, bool bAnatomicHinge)
@@ -8467,7 +8467,7 @@ void USandboxBodyController::CarryHoldReleases()
 	}
 }
 
-void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& PointCm)
+void USandboxBodyController::AskGazeToward(ESandboxGazeUser User, const FVector& PointCm)
 {
 	// Decision 435 (life.cover_peek): a covered body's peek is its look let past the gaze's bounds, toward where the player is: a turn
 	// of the neck when he stands beside a body on its back, a lift of the head when he stands before one sitting bowed. Here and not in
@@ -8475,18 +8475,35 @@ void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& Poi
 	// pose for the player at the side, the neck turned 40 degrees, turned a sitting body's bowed head sideways.)
 	const double Peek = FMath::SmoothStep(0.0, 1.0, Cover->PeekShare);
 	const FSandboxPerceptionTuning& Look = Tuning.Perception;
-	StepGazeToward(DeltaTime, PointCm, FMath::Lerp(Look.GazeMaxYawDeg, FMath::Max(Tuning.Life.CoverPeekYawDeg, Look.GazeMaxYawDeg), Peek),
-		FMath::Lerp(Look.GazeMaxPitchDeg, FMath::Max(Tuning.Life.CoverPeekPitchDeg, Look.GazeMaxPitchDeg), Peek));
-}
-
-void USandboxBodyController::StepGazeToward(double DeltaTime, const FVector& PointCm, double MaxYawDeg, double MaxPitchDeg)
-{
+	const double MaxYawDeg = FMath::Lerp(Look.GazeMaxYawDeg, FMath::Max(Tuning.Life.CoverPeekYawDeg, Look.GazeMaxYawDeg), Peek);
+	const double MaxPitchDeg = FMath::Lerp(Look.GazeMaxPitchDeg, FMath::Max(Tuning.Life.CoverPeekPitchDeg, Look.GazeMaxPitchDeg), Peek);
+	if (!GazeClaims.WouldHold(User))
+	{
+		return;
+	}
 	double GoalYawDeg = 0.0;
 	double GoalPitchDeg = 0.0;
 	GazeGoalToward(PointCm, GoalYawDeg, GoalPitchDeg);
 	GazePointCm = PointCm;
 	GazePointAtS = ElapsedS;
-	StepGaze(DeltaTime, FMath::Clamp(GoalYawDeg, -MaxYawDeg, MaxYawDeg), FMath::Clamp(GoalPitchDeg, -MaxPitchDeg, MaxPitchDeg));
+	GazeClaims.Ask(User, FMath::Clamp(GoalYawDeg, -MaxYawDeg, MaxYawDeg), FMath::Clamp(GoalPitchDeg, -MaxPitchDeg, MaxPitchDeg));
+}
+
+void USandboxBodyController::ResolveGaze(double DeltaTime)
+{
+	// (Only the gaze's own pace moves it: one step a tick, whoever asked. A gaze nobody asks for comes back at the same pace, not at
+	// once and not never; a holder with no goal leaves it as it is.)
+	if (GazeClaims.Holder() == ESandboxGazeUser::None)
+	{
+		if (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0)
+		{
+			StepGaze(DeltaTime, 0.0, 0.0);
+		}
+	}
+	else if (GazeClaims.HasGoal())
+	{
+		StepGaze(DeltaTime, GazeClaims.YawDeg(), GazeClaims.PitchDeg());
+	}
 }
 
 bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FName& OutWhat) const
@@ -9076,6 +9093,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	FollowSupport(DeltaTime);
 	UpdateStaggerHold(false);
 	UpdateFingers(DeltaTime);
+	// AQ-12: the gaze's asks of this tick begin; the perceiving gaze asks in its update, the others below, and ResolveGaze steps it once.
+	GazeClaims.BeginTick();
 	if (bPerceptionAllowed && Tuning.Perception.Enabled > 0.5)
 	{
 		Perceiver->Update(DeltaTime);
@@ -9088,9 +9107,13 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// R10, step 1: the player as a viewer, measured (read only; nothing reads it with every behaviour's switch at 0).
 	MeasureViewer();
 	const bool bGazeSteered = bPerceptionAllowed && Tuning.Perception.Enabled > 0.5 && Tuning.Perception.Gaze > 0.5;
+	// The perceiving gaze has the head whether or not it asked for a goal this tick (no other look over it, and no rest).
+	if (bGazeSteered)
+	{
+		GazeClaims.Hold(ESandboxGazeUser::Perception);
+	}
 	// R5 (behaviour.look_at_blow): the look at who struck, while the body stays upright and its pose is its own; not over the perceiving
 	// gaze, which looks at threats itself.
-	bool bLookingAtBlow = false;
 	// Audit 10 (life.stir): while the body is stirred it looks again, now and then, toward where the last blow came from: the look's
 	// own machinery, begun again for a glance (not counted as a look at a blow).
 	FVector GlanceCm;
@@ -9117,7 +9140,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			LookBlowUntilS = -1.0;
 			LookBlowNextDueS = -1.0;
 		}
-		else if (!bGazeSteered && ElapsedS >= LookBlowDueS)
+		else if (GazeClaims.WouldHold(ESandboxGazeUser::Blow) && ElapsedS >= LookBlowDueS)
 		{
 			// A later hit's look, due now: the head turns to it from where it looks.
 			if (LookBlowNextDueS >= 0.0 && ElapsedS >= LookBlowNextDueS)
@@ -9143,25 +9166,20 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			{
 				TargetCm = ViewerCm;
 			}
-			StepGazeToward(DeltaTime, TargetCm);
-			bLookingAtBlow = true;
-			// Measuring only: how far the head turned.
-			BehaviourView.LookTurnMaxDeg = FMath::Max(BehaviourView.LookTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
+			AskGazeToward(ESandboxGazeUser::Blow, TargetCm);
 		}
 	}
 	// R6 and R10 (behaviour.watch_lying; FR-48): a body that lies watches the player standing over it, after it has lain a moment.
-	bool bWatching = false;
-	if (!bLookingAtBlow && !bGazeSteered && Tuning.Behaviour.WatchLying > 0.5 && States.Now == ESandboxBodyState::Lying &&
+	if (GazeClaims.WouldHold(ESandboxGazeUser::Watch) && Tuning.Behaviour.WatchLying > 0.5 && States.Now == ESandboxBodyState::Lying &&
 		ElapsedS - States.EnteredS >= Tuning.Behaviour.WatchLyingAfterS && !IsPosedFromOutside())
 	{
 		FVector ViewerCm;
 		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
 		{
-			StepGazeToward(DeltaTime, ViewerCm);
-			bWatching = true;
-			BehaviourView.WatchTurnMaxDeg = FMath::Max(BehaviourView.WatchTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
+			AskGazeToward(ESandboxGazeUser::Watch, ViewerCm);
 		}
 	}
+	const bool bWatching = GazeClaims.Holder() == ESandboxGazeUser::Watch;
 	if (bWatching != bWatchingLying)
 	{
 		bWatchingLying = bWatching;
@@ -9172,11 +9190,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	// Audit 10 (life.press_look): what presses the body without holding it (asked here, ahead of the look about: the two never
 	// step the gaze in one tick, whatever the values).
 	const bool bPressed = Tuning.Life.PressLook > 0.5 && Sense.Holds.IsEmpty() && SustainedContactN.Size() >= Tuning.Life.PressLookFromN;
-	bool bIdleLooking = false;
-	if (!bLookingAtBlow && !bWatching && !bGazeSteered && IdleLife && IdleLife->IsLookingAbout() && Sense.Holds.IsEmpty() && !bPressed)
+	if (GazeClaims.WouldHold(ESandboxGazeUser::IdleLook) && IdleLife && IdleLife->IsLookingAbout() && Sense.Holds.IsEmpty() && !bPressed)
 	{
-		StepGazeToward(DeltaTime, IdleLife->LookPointCm());
-		bIdleLooking = true;
+		AskGazeToward(ESandboxGazeUser::IdleLook, IdleLife->LookPointCm());
 	}
 	// Audit 10 (life.hold_look): held by a hand, a standing body looks at the hand and at whose it is, in turns. Not one that
 	// staggers: pulled off its feet it has its steps to find, and the head's turn there cost the pulled body its balance
@@ -9194,7 +9210,8 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			bHoldLookAtHand = false;
 		}
 		const double HeldS = ElapsedS - HoldLookSinceS - Tuning.Life.HoldLookDelayS;
-		if (HeldS >= 0.0 && !bLookingAtBlow && !bGazeSteered)
+		// (Never with the look about: that one asks only while nothing holds or presses the body.)
+		if (HeldS >= 0.0 && GazeClaims.WouldHold(ESandboxGazeUser::HoldLook))
 		{
 			const bool bAtHand = FMath::Fmod(HeldS, Tuning.Life.HoldLookS + Tuning.Life.HoldLookAwayS) < Tuning.Life.HoldLookS;
 			if (bAtHand && !bHoldLookAtHand)
@@ -9217,13 +9234,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			FVector ViewerCm;
 			if (bAtHand)
 			{
-				StepGazeToward(DeltaTime, AtCm);
-				bIdleLooking = true;
+				AskGazeToward(ESandboxGazeUser::HoldLook, AtCm);
 			}
 			else if (NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
 			{
-				StepGazeToward(DeltaTime, ViewerCm);
-				bIdleLooking = true;
+				AskGazeToward(ESandboxGazeUser::HoldLook, ViewerCm);
 			}
 		}
 	}
@@ -9233,8 +9248,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		bHoldLookAtHand = false;
 	}
 	// Decision 448 (life.prone_turn): a body that has lain on its front a while turns its face to a side, at a pace of its own.
-	bool bProneTurning = false;
-	if (Tuning.Life.ProneTurn > 0.5 && !bIdleLooking && !bLookingAtBlow && !bWatching && !bGazeSteered && States.Now == ESandboxBodyState::Lying &&
+	if (Tuning.Life.ProneTurn > 0.5 && GazeClaims.WouldHold(ESandboxGazeUser::ProneTurn) && States.Now == ESandboxBodyState::Lying &&
 		ElapsedS - States.EnteredS >= Tuning.Life.ProneTurnAfterS && !IsPosedFromOutside() && !Cover->bPosed && Sense.Holds.IsEmpty())
 	{
 		// Fixed: on its front, the trunk's front within about 37 degrees of straight down (as life.lie_rest's back, upside down), and,
@@ -9254,18 +9268,23 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			const double Goal = ProneTurnSide * Tuning.Life.ProneTurnYawDeg;
 			const double Step = Tuning.Life.ProneTurnDps * DeltaTime;
 			const double Next = GazeYawDeg + FMath::Clamp(Goal - GazeYawDeg, -Step, Step);
-			StepGaze(DeltaTime, Next, 0.0);
-			bProneTurning = true;
+			GazeClaims.Ask(ESandboxGazeUser::ProneTurn, Next, 0.0);
 		}
 	}
 	if (States.Now != ESandboxBodyState::Lying)
 	{
 		ProneTurnSide = 0;
 	}
-	// A gaze switched off while the head is turned brings it back at the gaze's own pace, not at once and not never.
-	if (!bProneTurning && !bIdleLooking && !bLookingAtBlow && !bWatching && (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0) && !bGazeSteered)
+	// The gaze stepped once, by whoever has it (AQ-12); a gaze switched off while the head is turned comes back at its own pace.
+	ResolveGaze(DeltaTime);
+	// Measuring only: how far the head turned in a look at a blow, and in the watch of a lying body.
+	if (GazeClaims.Holder() == ESandboxGazeUser::Blow)
 	{
-		StepGaze(DeltaTime, 0.0, 0.0);
+		BehaviourView.LookTurnMaxDeg = FMath::Max(BehaviourView.LookTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
+	}
+	else if (GazeClaims.Holder() == ESandboxGazeUser::Watch)
+	{
+		BehaviourView.WatchTurnMaxDeg = FMath::Max(BehaviourView.WatchTurnMaxDeg, FMath::Sqrt(FMath::Square(GazeYawDeg) + FMath::Square(GazePitchDeg)));
 	}
 	// What the body felt since the last tick: a hit may make it flinch, a held push makes it lean.
 	FeelFrame(DeltaTime);
