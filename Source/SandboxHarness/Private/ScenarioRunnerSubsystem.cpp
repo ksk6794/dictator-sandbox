@@ -417,6 +417,15 @@ void UScenarioRunnerSubsystem::OnPropHit(UPrimitiveComponent* HitComponent, AAct
 	Pending.What = OtherActor ? OtherActor->GetName() : OtherComp ? OtherComp->GetName() : FString(TEXT("world"));
 }
 
+void UScenarioRunnerSubsystem::RestoreFrameStep()
+{
+	if (ComingSteps != 1 && FixedDt > 0.0)
+	{
+		FApp::SetFixedDeltaTime(FixedDt);
+		ComingSteps = 1;
+	}
+}
+
 void UScenarioRunnerSubsystem::Deinitialize()
 {
 	FGameModeEvents::OnGameModeInitializedEvent().Remove(GameModeInitializedHandle);
@@ -2201,6 +2210,8 @@ struct UScenarioRunnerSubsystem::FFinishState
 
 void UScenarioRunnerSubsystem::Finish()
 {
+	// AQ-17: a replay that ends on a frame of two steps leaves the engine's step as the run's, for the next run of the process.
+	RestoreFrameStep();
 	// The hands were given their last targets after the body was last told what they hold: a grip that closed
 	// or opened in the run's last frame is told now, so that the body's account and the hands' agree.
 	FScenarioStage::TellBodyOfHolds(EffectorRig, Ragdoll);
@@ -4497,6 +4508,7 @@ void UScenarioRunnerSubsystem::WritePropsJson(const TSharedRef<FJsonObject>& Roo
 void UScenarioRunnerSubsystem::FailAndExit(const FString& Message)
 {
 	UE_LOG(LogSandbox, Error, TEXT("Scenario cannot run: %s"), *Message);
+	RestoreFrameStep();
 
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	Root->SetBoolField(TEXT("ok"), false);

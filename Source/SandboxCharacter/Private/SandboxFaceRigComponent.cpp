@@ -618,8 +618,9 @@ void USandboxFaceRigComponent::TakePosedFace()
 void USandboxFaceRigComponent::FinishPose(bool bRigWorked)
 {
 	const TArray<FTransform>& Space = PosedSpace;
-	// What the eyes look at, as the posed eyes have it: how far each points from the way to the thing.
-	if (bLooksAt && Space.IsValidIndex(EyeBone[0]) && Space.IsValidIndex(EyeBone[1]))
+	// What the eyes look at, as the posed eyes have it: how far each points from the way to the thing. Only in a frame whose rig was worked
+	// out: an unseen face keeps its last eyes (a process that never draws works it out in every frame).
+	if (bRigWorked && bLooksAt && Space.IsValidIndex(EyeBone[0]) && Space.IsValidIndex(EyeBone[1]))
 	{
 		double ErrorDeg = 0.0;
 		for (int32 Eye = 0; Eye < 2; ++Eye)

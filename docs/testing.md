@@ -10674,3 +10674,19 @@ scenarios as before (no new key); SESSIONS SAME, takes 3 of 3; 127 unit tests; t
 "the headset shows a frame every", "real time:" (the world's against the clock's within 1%), "the hands' actions handed to the
 runtime" and "the hands' actions that had a value" (every button pressed once), no "deprecated for XR" line; SteamVR's binding page
 lists "Sandbox hands"; then `Tools\record-replay.ps1 -Recorded aq17 -Twice` and `Tools\recording-report.ps1`.
+
+**The fresh reader of stage C** (a reader given the code of `1c5e4f4..9cde10b`, not this account) found nothing that moves a run with
+every switch at its file's value. Of what it found on the switched paths, three were put right: the face's gaze is tallied only in a
+frame whose rig was worked out (an unseen face in a rendered run kept its last eyes and was tallied with them; a headless run works
+the rig out in every frame, so no hash or headless figure moves); a replay that ends or fails on a frame of two steps gives the engine
+the run's step back for the process's next run; a session whose hands were one body of two shapes says in its log that its replay
+needs the same value (it is chosen when the hand is made, before any event; `record-replay.ps1 -Tune` gives it to both). Left, and
+written down: with `tools.headset.solver_in_step` at 0 a recording begun by K replays the frames before it with the solver's wait on,
+which the session ran without (the file's value is 1, and `-Record` waits from the start); the split tick's second half is registered
+again only by the controller's start (no path re-registers a controller without it); with frames of two steps the controller and the
+hands decide once a frame, so a count of frames (a grip's touch, a stand's frames) means more time in those frames.
+After the fixes, at 0: the suite against `aq4` 439 the same, 1 new, 5 no longer run; `metrics_diff.py` 13,138 differences as before;
+SESSIONS SAME, takes 3 of 3; 127 unit tests; the self-test 15 of 15 headless and rendered; SHIP OK; at 1 the real-time walk's
+replay 19 of 19. **The bench at the end of stage C** (`bench.ps1 -Hashes -Label stagec -Against aq28`): 2,209 runs and files with the
+same hashes, 0 changed; missing the five scenarios AQ-27 deleted (in the suite and in the checks), new `pose_frame_lag` (AQ-20); the
+verdicts the same in 24 of 25 tools, the suite's by its count (440 for 444).

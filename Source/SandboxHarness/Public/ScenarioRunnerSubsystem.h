@@ -222,6 +222,8 @@ private:
 	 */
 	int32 ComingSteps = 1;
 	int32 ExtraSteps = 0;
+	/** The engine's step back to the run's one where a frame of two steps was set for (a run that ends or fails), for the process's next run. */
+	void RestoreFrameStep();
 	/**
 	 * R10, step 1: the viewer (the player's head) told to the body every frame: a scenario's "viewer" events (a recording's heads come
 	 * from RecordedSource); null and none without them. Where it was told last, for its velocity, and what the result file says of it.

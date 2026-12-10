@@ -657,6 +657,12 @@ void USandboxPlaySubsystem::SaveRecording(const TSharedRef<FSandboxTargetRecordi
 		const TPair<const TCHAR*, double> Switches[] = {
 			{ TEXT("effectors.hand.grab"), Hand.Grab },
 			{ TEXT("effectors.hand.palm_collides"), Hand.PalmCollides } };
+		// AQ-22: one body of two shapes is chosen when a hand is made, before any event of the replay: it is not carried; the replay is
+		// to be run with the same value (Tools\record-replay.ps1 -Tune gives it to both).
+		if (Hand.OneBody > 0.5)
+		{
+			UE_LOG(LogSandbox, Warning, TEXT("Play session: the hands were one body of two shapes (effectors.hand.one_body); its replay makes them so only if it is run with that value (-Tune)"));
+		}
 		for (const TPair<const TCHAR*, double>& Switch : Switches)
 		{
 			if (Switch.Value > 0.5)
