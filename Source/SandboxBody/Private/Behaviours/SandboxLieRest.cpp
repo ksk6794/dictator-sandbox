@@ -18,29 +18,22 @@ void FSandboxLieRest::Tick(double DeltaTime)
 	const bool bFree = !Body.Cover->IsPosed() && Body.Cover->Share() <= 0.0 && !Body.bHeldUp && Body.Sense.Holds.IsEmpty() && !Body.Offer->State().bActive &&
 		!Body.PalmRun[0].bOn && !Body.PalmRun[1].bOn && !Body.PalmRun[0].bLetting && !Body.PalmRun[1].bLetting && Body.FaceHold->Hand() < 0 &&
 		!Body.bGetUpCommanded && !Body.IsPosedFromOutside();
-	// Fixed: a settled body turned this far from its back (its front under about 17 degrees above level) is no longer on it.
-	constexpr double TurnedZ = 0.3;
 	// Free of them for lie_rest_after_s: a body whose cover was just let go gets up first, if it may.
 	FreeSinceS = !bLying || !bFree ? -1.0 : FreeSinceS < 0.0 ? ElapsedS : FreeSinceS;
-	if (Life.LieRest > 0.5 && bLying && bFree && !bPose && ElapsedS - FreeSinceS >= Life.LieRestAfterS)
+	const EStep Now = Decide(Life.LieRest > 0.5, bLying, bFree, bPose, ElapsedS - FreeSinceS, Life.LieRestAfterS, Body.TrunkForward().Z,
+		Body.States.Now == ESandboxBodyState::GetUp);
+	if (Now == EStep::Settle)
 	{
-		// On its back: by where the trunk's front points, not by the way it fell (a body rolls). Fixed: within about 37 degrees of
-		// straight up.
-		constexpr double FlatZ = 0.6;
-		const FVector Front = Body.TrunkForward();
-		if (Front.Z >= FlatZ)
-		{
-			bMirror = Body.IdleDraw(FSandboxChance::EPurpose::LieRest, Draws) >= 0.5;
-			bPose = true;
-			SinceS = ElapsedS;
-			++Body.BehaviourView.LieRests;
-			Body.BehaviourView.LieRestWay = TEXT("back");
-			Body.BehaviourView.bLieRestMirrored = bMirror;
-			UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the lying body settles%s"), ElapsedS, bMirror ? TEXT(" (mirrored)") : TEXT(""));
-			Body.ApplyPose(Life.LieRestBlendS);
-		}
+		bMirror = Body.IdleDraw(FSandboxChance::EPurpose::LieRest, Draws) >= 0.5;
+		bPose = true;
+		SinceS = ElapsedS;
+		++Body.BehaviourView.LieRests;
+		Body.BehaviourView.LieRestWay = TEXT("back");
+		Body.BehaviourView.bLieRestMirrored = bMirror;
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the lying body settles%s"), ElapsedS, bMirror ? TEXT(" (mirrored)") : TEXT(""));
+		Body.ApplyPose(Life.LieRestBlendS);
 	}
-	else if (bPose && bLying && (!bFree || Body.TrunkForward().Z < TurnedZ))
+	else if (Now == EStep::LetGo)
 	{
 		// A cover, a hold, a hand offered: each has its own pose; the fall's is under them again. And a body rolled off its back.
 		bPose = false;
@@ -49,7 +42,7 @@ void FSandboxLieRest::Tick(double DeltaTime)
 			Body.ApplyPose(Life.LieRestBlendS);
 		}
 	}
-	else if (bPose && !bLying && Body.States.Now != ESandboxBodyState::GetUp)
+	else if (Now == EStep::LetGoUp)
 	{
 		bPose = false;
 	}
@@ -80,4 +73,25 @@ void FSandboxLieRest::ShapeMuscle(ESandboxMuscleGroup Group, FName ChildBone, FS
 		Values.StiffnessNmPerRad = FMath::Lerp(Values.StiffnessNmPerRad, Wanted, Settle);
 		Values.DampingS = FMath::Lerp(Values.DampingS, Body.Tuning.Life.LieRestDampingS, Settle);
 	}
+}
+
+FSandboxLieRest::EStep FSandboxLieRest::Decide(bool bOn, bool bLying, bool bFree, bool bInPose, double FreeForS, double AfterS, double FrontZ, bool bGettingUp)
+{
+	// Fixed: on its back is the trunk's front within about 37 degrees of straight up (by where it points, not by the way it fell: a
+	// body rolls); a settled body turned past about 17 degrees above level is no longer on it.
+	constexpr double FlatZ = 0.6;
+	constexpr double TurnedZ = 0.3;
+	if (bOn && bLying && bFree && !bInPose && FreeForS >= AfterS)
+	{
+		return FrontZ >= FlatZ ? EStep::Settle : EStep::None;
+	}
+	if (bInPose && bLying && (!bFree || FrontZ < TurnedZ))
+	{
+		return EStep::LetGo;
+	}
+	if (bInPose && !bLying && !bGettingUp)
+	{
+		return EStep::LetGoUp;
+	}
+	return EStep::None;
 }

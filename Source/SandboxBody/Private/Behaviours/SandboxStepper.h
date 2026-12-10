@@ -69,6 +69,21 @@ public:
 	void StartSwing(const FSandboxStepRecord& Plan, const TArray<FVector2D>& TargetSole, double DurationS, bool bReaim);
 	/** Where a blow asks for a chosen step: 1 the trunk above balance.chosen_step_above of the line from the pelvis to the neck, 2 the head from the front, 0 elsewhere. */
 	int32 ChosenPlace(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
+	/** AQ-14, ChosenPlace's arithmetic: a blow at the head from the front (its way back along the trunk's forward by more than half). */
+	static bool IsHeadFromFront(const FVector& HitNs, const FVector& TrunkAhead)
+	{
+		return !TrunkAhead.IsZero() && FVector::DotProduct(HitNs.GetSafeNormal(), TrunkAhead) < -0.5;
+	}
+	/** A point at least Above of the way up the line from the pelvis to the neck (the chest and the upper back); false without a line. */
+	static bool IsUpperTrunk(const FVector& PointCm, const FVector& PelvisCm, const FVector& NeckCm, double Above)
+	{
+		const FVector Line = NeckCm - PelvisCm;
+		if (Line.SizeSquared() < 1.0)
+		{
+			return false;
+		}
+		return FVector::DotProduct(PointCm - PelvisCm, Line) / Line.SizeSquared() >= Above;
+	}
 	/** Forward of a foot standing on the floor (its turn about the vertical since Start), seen from above: a crossing step passes it ahead or behind along this. */
 	FVector2D CrossForward(int32 StanceSide) const;
 	/**

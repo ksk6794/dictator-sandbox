@@ -970,8 +970,7 @@ int32 FSandboxStepper::ChosenPlace(FName Bone, const FVector& PointCm, const FVe
 	if (Group == ESandboxMuscleGroup::Neck)
 	{
 		// The head, from the front: a blow that pushes it back along the trunk's own forward.
-		const FVector Ahead = Body.TrunkForward();
-		return !Ahead.IsZero() && FVector::DotProduct(HitNs.GetSafeNormal(), Ahead) < -0.5 ? 2 : 0;
+		return IsHeadFromFront(HitNs, Body.TrunkForward()) ? 2 : 0;
 	}
 	if (Bone != PelvisName && Group != ESandboxMuscleGroup::Spine)
 	{
@@ -985,13 +984,7 @@ int32 FSandboxStepper::ChosenPlace(FName Bone, const FVector& PointCm, const FVe
 	}
 	// How far up the trunk, as IsIntoBelly measures it: the chest and the upper back, from any side, not the belly, the
 	// small of the back or the pelvis.
-	const FVector Low = Pelvis->GetUnrealWorldTransform().GetLocation();
-	const FVector Line = Neck->GetUnrealWorldTransform().GetLocation() - Low;
-	if (Line.SizeSquared() < 1.0)
-	{
-		return 0;
-	}
-	return FVector::DotProduct(PointCm - Low, Line) / Line.SizeSquared() >= Body.Tuning.Balance.ChosenStepAbove ? 1 : 0;
+	return IsUpperTrunk(PointCm, Pelvis->GetUnrealWorldTransform().GetLocation(), Neck->GetUnrealWorldTransform().GetLocation(), Body.Tuning.Balance.ChosenStepAbove) ? 1 : 0;
 }
 
 FVector2D FSandboxStepper::CrossForward(int32 StanceSide) const

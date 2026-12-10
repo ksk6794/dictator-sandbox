@@ -26,6 +26,23 @@ public:
 	/** The share of the settle's own muscles, 0 to 1. */
 	double Share() const { return MuscleShare; }
 
+	/** AQ-14: what the lie rest does this tick. */
+	enum class EStep : uint8
+	{
+		None,
+		/** On its back, free for lie_rest_after_s: it settles into the rest pose. */
+		Settle,
+		/** Lying in it, no longer free or rolled off its back: the pose let go. */
+		LetGo,
+		/** Up again (not getting up): the pose forgotten. */
+		LetGoUp,
+	};
+	/**
+	 * The decision as arithmetic, on what the tick measured: the switch, lying, free of covers, holds, hands and palms, in the pose
+	 * already, how long free against lie_rest_after_s, how far the trunk's front points up (its z), getting up.
+	 */
+	static EStep Decide(bool bOn, bool bLying, bool bFree, bool bInPose, double FreeForS, double AfterS, double FrontZ, bool bGettingUp);
+
 private:
 	bool bPose = false;
 	bool bMirror = false;

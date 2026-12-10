@@ -23,6 +23,14 @@ public:
 	/** Read only of its own clock: the fear at its last rise, gone in a straight line over fear_fade_s from then. */
 	void Update();
 
+	/** AQ-14, the decision as arithmetic: a rise of fear, from what is left of it now by Amount, to at most 1. */
+	static double Raised(double Now, double Amount) { return FMath::Min(Now + Amount, 1.0); }
+	/**
+	 * The fear left of AtLast, SinceS after its last rise: gone in a straight line over FadeS (with FadeS 0, all of it in the tick of
+	 * the rise and none after); none with its switch off.
+	 */
+	static double Left(double AtLast, double SinceS, double FadeS, bool bOn);
+
 private:
 	/**
 	 * Fear as it was at its last rise and when that was (it falls to 0 over fear_fade_s from then); the largest hit of the contact under
