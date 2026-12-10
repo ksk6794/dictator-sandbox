@@ -16,6 +16,16 @@ public:
 	/** Nothing at all while the switch is 0 and nothing of it is left on the neck. */
 	virtual bool IsActive() const override;
 	virtual void Tick(double DeltaTime) override;
+	/**
+	 * AQ-14 (life.head_level): the head kept level on a body on its feet, its pose its own, with a chest and a neck to read, no guard up and
+	 * no wall or push holding it.
+	 */
+	static bool Levels(double Switch, bool bFeet, bool bPosedFromOutside, bool bChest, bool bNeck, bool bGuard, bool bPushedOrHeld)
+	{
+		return Switch > 0.0 && bFeet && !bPosedFromOutside && bChest && bNeck && !bGuard && !bPushedOrHeld;
+	}
+	/** Over how long it comes and goes: in, or out as slowly while still on its feet; at once (head_level_out_s) only off them. */
+	static double EaseS(bool bOn, bool bFeet, double InS, double OutS) { return bOn || bFeet ? InS : OutS; }
 
 	/**
 	 * The turn it asks of the neck now, in the component's frame of the reference pose (an axis and an angle up to

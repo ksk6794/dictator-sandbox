@@ -24,11 +24,10 @@ void FSandboxRegroup::TickFollow(double DeltaTime)
 		return;
 	}
 	// How long a follow that is due may wait to be asked for: a body that goes on stepping for longer keeps its feet
-	// where they are, and the regrouping step sees to them later.
-	constexpr double KeepS = 1.0;
+	// where they are, and the regrouping step sees to them later (FollowLapses).
 	// (R4, balance.clip_lead_drop_needed_s: nor on a body just let go in the middle of a led step; a follow stood it on one foot while it
 	// went on.)
-	if (Limits.FollowStep <= 0.5 || !Body.IsUpright() || Body.PlacedFeet.Num() > 0 || Body.ElapsedS > Body.FollowDueS + KeepS || Body.IsNeededStepsOnly())
+	if (FollowLapses(Limits.FollowStep > 0.5, Body.IsUpright(), Body.PlacedFeet.Num() > 0, Body.ElapsedS, Body.FollowDueS, Body.IsNeededStepsOnly()))
 	{
 		Body.FollowDueS = -1.0;
 		return;
@@ -40,8 +39,8 @@ void FSandboxRegroup::TickFollow(double DeltaTime)
 		Body.FollowDueS = -1.0;
 		return;
 	}
-	if (Body.ElapsedS < Body.FollowDueS - KINDA_SMALL_NUMBER || Body.States.Now != ESandboxBodyState::Stagger || Body.IsStepUnderWay() || Body.bStepNeeded || Body.StepChosen.bPending ||
-		!Body.Sense.Balance.bValid || Body.Sense.Balance.FootForceN[0] <= 0.0 || Body.Sense.Balance.FootForceN[1] <= 0.0)
+	if (!FollowReady(Body.ElapsedS, Body.FollowDueS, Body.States.Now == ESandboxBodyState::Stagger, Body.IsStepUnderWay(), Body.bStepNeeded, Body.StepChosen.bPending,
+		Body.Sense.Balance.bValid, Body.Sense.Balance.FootForceN[0], Body.Sense.Balance.FootForceN[1]))
 	{
 		return;
 	}

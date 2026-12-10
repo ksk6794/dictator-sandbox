@@ -26,9 +26,9 @@ void FSandboxHeadLevel::Tick(double DeltaTime)
 	// sideways into a wall fell: the head brought upright takes the weight off the wall). Either lets the neck go as slowly as it
 	// came; only leaving the feet lets it go at once.
 	const bool bFeet = bOnFeet && Body.IsUpright();
-	const bool bOn = Life.HeadLevel > 0.0 && bFeet && !Body.IsPosedFromOutside() && Chest && Chest->IsValidBodyInstance() && Body.NeckMeshIndex != INDEX_NONE &&
-		Body.GuardSide < 0 && Body.GuardSecond < 0 && !Body.IsPushedOrHeld();
-	const double TimeS = bOn || bFeet ? Life.HeadLevelInS : Life.HeadLevelOutS;
+	const bool bOn = Levels(Life.HeadLevel, bFeet, Body.IsPosedFromOutside(), Chest && Chest->IsValidBodyInstance(), Body.NeckMeshIndex != INDEX_NONE,
+		Body.GuardSide >= 0 || Body.GuardSecond >= 0, Body.IsPushedOrHeld());
+	const double TimeS = EaseS(bOn, bFeet, Life.HeadLevelInS, Life.HeadLevelOutS);
 	Share = SandboxBodyShared::EaseShareIn(Share, bOn, TimeS, DeltaTime);
 	if (Share <= 0.0 || !Chest || !Chest->IsValidBodyInstance())
 	{

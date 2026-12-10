@@ -26,6 +26,23 @@ public:
 	/** The addition to a regrouping step's weight shift for this tick (advances RegroupIntegralCm). */
 	FVector2D Lead(double DeltaTime);
 
+	/**
+	 * AQ-14 (balance.follow_step): a follow due no longer: switched off, not upright, a foot placed from outside, due more than a second ago
+	 * (a body that goes on stepping keeps its feet, and the regrouping step sees to them), or only needed steps asked for now.
+	 */
+	static bool FollowLapses(bool bOn, bool bUpright, bool bFeetPlaced, double ElapsedS, double DueS, bool bNeededStepsOnly)
+	{
+		constexpr double KeepS = 1.0;
+		return !bOn || !bUpright || bFeetPlaced || ElapsedS > DueS + KeepS || bNeededStepsOnly;
+	}
+	/** The follow may be taken now: due, staggering, no step under way, needed or chosen, and both feet loaded. */
+	static bool FollowReady(double ElapsedS, double DueS, bool bStaggering, bool bStepUnderWay, bool bStepNeeded, bool bChosenPending, bool bBalanceValid,
+		double LeftFootN, double RightFootN)
+	{
+		return !(ElapsedS < DueS - KINDA_SMALL_NUMBER || !bStaggering || bStepUnderWay || bStepNeeded || bChosenPending || !bBalanceValid || LeftFootN <= 0.0 ||
+			RightFootN <= 0.0);
+	}
+
 private:
 	void TickFollow(double DeltaTime);
 	/** Asks for a regrouping step of Side to Target (StanceError's places), as UpdateRegroup and UpdateFollow do. False if it could not be asked for. */
