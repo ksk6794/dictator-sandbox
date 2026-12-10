@@ -10818,12 +10818,12 @@ ways, and of the 20 failing scenarios 13 lose a behaviour the owner took (the pa
 catch at the wall, two get-ups, the regroup, a fall from a kick at the knee, the hand on the chest, a stick's second hit, three
 steps more after a punch) and 7 are bounds set at the figure of 0 (the catch's energy twice, the feet's 1 to 2 cm three times, the
 head's 2.28 m/s for 2.0, the feet wide 0.56 s for 0.5). Thirteen behaviours, each in its own scenario, are not mended by one change,
-and mended one by one they would be the fitting the owner forbade. This reading was written half an hour into the window; the search went on for an hour more (below) before decision 570. What it
-would take: a part of its own that refits the behaviours at 1 with films of two halves, starting from the
+and mended one by one they would be the fitting the owner forbade. This reading was written half an hour into the window; the search went on (below) before decision 570. What it would
+take: a part of its own that refits the behaviours at 1 with films of two halves, starting from the
 palms' hold (a hold that does not give up while its head still moves, and tries again once the body lies still) and the landing's
 height (`settle_smooth` with the standing scenarios' edges looked at in films).
 
-**The hour after** (19:25 to 20:20):
+**After it** (19:24 to 19:32, by the clock):
 
 - **Patience does not bring the palms.** The four falls whose face hold gives up at 1 and the wall's brace, on their five variants
   (`Saved\Sweeps\aq20_palm`, 23 files at 0, at 1, and at 1 with `behaviour.knockdown_face_give_up_s` 1.5 for 0.5 and
