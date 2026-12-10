@@ -11019,7 +11019,12 @@ an account of it) and found nothing that changes a run with the night's values a
   `balance.regroup_inside_after_step` reads it, and both are 0 in the files.
 - **The pool's doubtful points** (an environment variable set before the pool's lock, a read during `File.Replace` that sees no pool,
   `pool.ps1 -Start` inside a check set, no `finally` around a check set in `checks.ps1` and `natural.ps1`, a warning after a top-up).
-  Recorded, not fixed: each needs a failure the night did not see, and the last two were there before the pool.
+  Recorded at first; then three fixed after decision 575, every hash the same (a check set of the suite, the knockdowns and
+  compliance, 440 of 440 with the hashes of `aq20_start`; `natural.ps1 -Quick`, `scenario.ps1`, no pool folder left):
+  `Enter-RunPool` gives the variable back and takes its folder away when the lock or the write fails; `checks.ps1` and
+  `natural.ps1` stop their set's pool in a `finally`; `Tools\pool.ps1` clears an inherited `SANDBOX_POOL_ROOT` and acts on the
+  pool a person starts only. Left: a read during `File.Replace` that sees no pool (a second pool beside the set's, rare) and
+  the warning after a top-up.
 
 Measured after the fixes: build, 128 unit tests; the suite 440 of 440 with the hashes of `aq20_start` (0 outcomes changed);
 `metrics_diff.py` against it the three new tuning keys and AQ-12's record in one scenario, as before; with

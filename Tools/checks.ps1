@@ -85,28 +85,33 @@ foreach ($name in $names) {
 }
 $started = Get-Date
 $null = Enter-CheckSet -Parallel $Parallel
-$children = @()
-foreach ($name in $names) {
-    $tool = Get-CheckTool $name
-    $arguments = @($tool.arguments)
-    if ($Tune -and -not $tool.untuned) { $arguments += @('-Tune', $Tune) }
-    $argumentText = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot $tool.script)`""
-    foreach ($argument in $arguments) {
-        if ($argument -match '^-[A-Za-z]+$') { $argumentText += " $argument" } else { $argumentText += " `"$([string]$argument)`"" }
+# (The night's review of 10 December: a set stopped in its middle, by Ctrl-C or an error, stops its pool too; Exit-CheckSet a second time does nothing.)
+try {
+    $children = @()
+    foreach ($name in $names) {
+        $tool = Get-CheckTool $name
+        $arguments = @($tool.arguments)
+        if ($Tune -and -not $tool.untuned) { $arguments += @('-Tune', $Tune) }
+        $argumentText = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot $tool.script)`""
+        foreach ($argument in $arguments) {
+            if ($argument -match '^-[A-Za-z]+$') { $argumentText += " $argument" } else { $argumentText += " `"$([string]$argument)`"" }
+        }
+        $printed = Join-Path $work "$name.txt"
+        # The result it is judged by is removed first, so that an earlier one never passes for it.
+        if (Test-Path $tool.result) { Remove-Item $tool.result -Force }
+        $env:SANDBOX_CHECK_TOOL = $name
+        $process = Start-Process powershell -ArgumentList $argumentText -RedirectStandardOutput $printed -RedirectStandardError (Join-Path $work "$name.err.txt") -WindowStyle Hidden -PassThru
+        # The handle is held, or the exit code of a process started this way is lost once it ends.
+        $null = $process.Handle
+        $children += [pscustomobject]@{ name = $name; tool = $tool; process = $process; printed = $printed; started = (Get-Date) }
     }
-    $printed = Join-Path $work "$name.txt"
-    # The result it is judged by is removed first, so that an earlier one never passes for it.
-    if (Test-Path $tool.result) { Remove-Item $tool.result -Force }
-    $env:SANDBOX_CHECK_TOOL = $name
-    $process = Start-Process powershell -ArgumentList $argumentText -RedirectStandardOutput $printed -RedirectStandardError (Join-Path $work "$name.err.txt") -WindowStyle Hidden -PassThru
-    # The handle is held, or the exit code of a process started this way is lost once it ends.
-    $null = $process.Handle
-    $children += [pscustomobject]@{ name = $name; tool = $tool; process = $process; printed = $printed; started = (Get-Date) }
+    $env:SANDBOX_CHECK_TOOL = $null
+    Wait-CheckChildren -Children @($children | ForEach-Object { $_.process })
+    $firstJobs = Get-CheckSetFirstJobs
+    $queueEnd = Exit-CheckSet
+} finally {
+    $null = Exit-CheckSet
 }
-$env:SANDBOX_CHECK_TOOL = $null
-Wait-CheckChildren -Children @($children | ForEach-Object { $_.process })
-$firstJobs = Get-CheckSetFirstJobs
-$queueEnd = Exit-CheckSet
 $seconds = [Math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 
 $results = @()

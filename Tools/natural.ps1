@@ -95,32 +95,37 @@ $started = Get-Date
 # The pushes and the seeds are tools of their own, started first and run beside this set's own runs in one pool: this
 # process keeps it, or joins the check set it runs in.
 $null = Enter-CheckSet -Parallel $Parallel
-$compliance = Join-Path $out 'compliance'
-$tuneText = ''
-if ($Tune) { $tuneText = " -Tune `"$Tune`"" }
-$children = @()
-$complianceRun = Start-Process powershell -ArgumentList ("-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'compliance.ps1')`" -Out `"$compliance`"$tuneText") `
-    -RedirectStandardOutput (Join-Path $out 'compliance.txt') -WindowStyle Hidden -PassThru
-# The handle is held, or the exit code of a process started this way is lost once it ends.
-$null = $complianceRun.Handle
-$children += $complianceRun
-$seedsRun = $null
-$seedLabel = "natural_$Label"
-if (-not $Quick) {
-    $seedsRun = Start-Process powershell -ArgumentList ("-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'getup-seeds.ps1')`" -Label `"$seedLabel`"$tuneText") `
-        -RedirectStandardOutput (Join-Path $out 'seeds.txt') -WindowStyle Hidden -PassThru
-    $null = $seedsRun.Handle
-    $children += $seedsRun
+# (The night's review of 10 December: a set stopped in its middle, by Ctrl-C or an error, stops its pool too; Exit-CheckSet a second time does nothing.)
+try {
+    $compliance = Join-Path $out 'compliance'
+    $tuneText = ''
+    if ($Tune) { $tuneText = " -Tune `"$Tune`"" }
+    $children = @()
+    $complianceRun = Start-Process powershell -ArgumentList ("-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'compliance.ps1')`" -Out `"$compliance`"$tuneText") `
+        -RedirectStandardOutput (Join-Path $out 'compliance.txt') -WindowStyle Hidden -PassThru
+    # The handle is held, or the exit code of a process started this way is lost once it ends.
+    $null = $complianceRun.Handle
+    $children += $complianceRun
+    $seedsRun = $null
+    $seedLabel = "natural_$Label"
+    if (-not $Quick) {
+        $seedsRun = Start-Process powershell -ArgumentList ("-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'getup-seeds.ps1')`" -Label `"$seedLabel`"$tuneText") `
+            -RedirectStandardOutput (Join-Path $out 'seeds.txt') -WindowStyle Hidden -PassThru
+        $null = $seedsRun.Handle
+        $children += $seedsRun
+    }
+    $jobs = @()
+    foreach ($trial in $trials.Values) {
+        $job = @{ File = $trial.file; Out = $trial.dir }
+        if ($Tune) { $job.Tune = $Tune }
+        $jobs += $job
+    }
+    Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
+    Wait-CheckChildren -Children $children
+    $null = Exit-CheckSet
+} finally {
+    $null = Exit-CheckSet
 }
-$jobs = @()
-foreach ($trial in $trials.Values) {
-    $job = @{ File = $trial.file; Out = $trial.dir }
-    if ($Tune) { $job.Tune = $Tune }
-    $jobs += $job
-}
-Invoke-ScenarioBatch -Jobs $jobs -Parallel $Parallel
-Wait-CheckChildren -Children $children
-$null = Exit-CheckSet
 $runs = @{}
 foreach ($trial in $trials.Values) {
     $run = Read-JsonFile (Join-Path $trial.dir 'metrics.json')

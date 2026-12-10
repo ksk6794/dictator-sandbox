@@ -320,10 +320,18 @@ function Enter-RunPool {
     $state = @{ root = $root; previous = $env:SANDBOX_POOL_ROOT }
     $env:SANDBOX_POOL_ROOT = $root
     $count = [Math]::Max(1, [Math]::Min($Parallel, 9))
-    $lock = Lock-Pool
+    # (The night's review of 10 December: a lock or a write that fails gives the variable back and takes the folder away, so that
+    # no later call of this process, nor a tool it starts, is left naming a pool with no pool.json.)
     try {
-        Write-Pool ([pscustomobject]@{ print = (Get-PoolPrint); idle_s = $IdleS; parallel = $count; started = 0; most = 0; processes = @(); since = (Get-Date).ToString('s'); owner = $PID })
-    } finally { $lock.Dispose() }
+        $lock = Lock-Pool
+        try {
+            Write-Pool ([pscustomobject]@{ print = (Get-PoolPrint); idle_s = $IdleS; parallel = $count; started = 0; most = 0; processes = @(); since = (Get-Date).ToString('s'); owner = $PID })
+        } finally { $lock.Dispose() }
+    } catch {
+        $env:SANDBOX_POOL_ROOT = $state.previous
+        Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+        throw
+    }
     return $state
 }
 

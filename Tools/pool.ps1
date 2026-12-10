@@ -7,6 +7,9 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\pool.ps1 -Stop
 #   powershell -ExecutionPolicy Bypass -File Tools\pool.ps1 -Status
 param([switch]$Start, [switch]$Stop, [switch]$Status, [int]$Processes = 8, [int]$IdleS = 600)
+# The pool a person starts, always: a SANDBOX_POOL_ROOT inherited from a check set or a call's own pool is not this tool's (the
+# night's review of 10 December: -Start inside a set took the set's queue folder for its own).
+$env:SANDBOX_POOL_ROOT = $null
 . "$PSScriptRoot\common.ps1"
 
 if ($Stop -or $Start) {
