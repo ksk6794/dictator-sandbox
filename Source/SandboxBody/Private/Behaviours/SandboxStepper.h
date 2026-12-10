@@ -31,6 +31,7 @@ class FSandboxStepper final : public FSandboxBodyBehaviour
 {
 	friend class USandboxBodyController;
 	friend class FSandboxRegroup;
+	friend class FSandboxStrategies;
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;

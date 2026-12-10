@@ -25,6 +25,7 @@
 class FSandboxParamStore;
 class FSandboxStir;
 class FSandboxVary;
+class FSandboxStrategies;
 class FSandboxRegroup;
 class FSandboxStepper;
 class FSandboxFallAim;
@@ -75,7 +76,7 @@ class USkeletalMeshComponent;
  *   Balance         The capture point decides (M3 part 3): inside the support, or outside by no more than the
  *                   ankles and hips bring back, the body stands; further out it needs a step (held by the
  *                   assist until the step exists); beyond a step's reach it falls. The ankle and hip
- *                   strategies are turns of the leg targets (UpdateStrategies); a held push is leant into.
+ *                   strategies are turns of the leg targets (FSandboxStrategies); a held push is leant into.
  *   Feeling         Impulses on the body (contacts, scripted blows) are gathered over a frame (FeelFrame):
  *                   what exceeds the pressure felt so far is a hit and may start a flinch; a force felt in
  *                   every frame for a while is a held push.
@@ -674,9 +675,12 @@ private:
 	FSandboxStepper* Stepper = nullptr;
 	/** The regrouping, the follow and the lead by a pull: made always. */
 	FSandboxRegroup* Regroup = nullptr;
+	/** The balance strategies: made always. */
+	FSandboxStrategies* Strategies = nullptr;
 	/** bAtStart: as the body starts (a behaviour made later, its switch having come on, may begin otherwise). */
 	void MakeBehaviours(bool bAtStart = false);
 	friend class FSandboxStir;
+	friend class FSandboxStrategies;
 	friend class FSandboxRegroup;
 	friend class FSandboxStepper;
 	friend class FSandboxFallAim;
@@ -1302,43 +1306,10 @@ private:
 	const FAssist* FindPelvisAssist() const { return Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }); }
 	FAssist* FindPelvisAssist() { return Assists.FindByPredicate([](const FAssist& Assist) { return Assist.Slot == EAssistSlot::Pelvis; }); }
 	int32 ReplantCount = 0;
-	/**
-	 * The balance strategies (ankle and hip), worked out every tick from the capture point's error and handed
-	 * to the pose as turns (UpdatePoseTurns). The turns follow what is asked through a first-order lag
-	 * (balance.response_s) and fade the same way once the body is no longer upright.
-	 */
-	void UpdateStrategies(double DeltaTime);
-	/** Adds the strategies' turns to a set of pose turns, merged per bone. */
-	void AddStrategyTurns(TArray<FSandboxPoseTurn>& Turns) const;
 	/** Where the body's centre of mass stood at Start, in the support's frame: what the strategies bring the capture point back to. */
 	FVector ComSupportLocation = FVector::ZeroVector;
 	/** Height of the centre of mass above the feet's anchors at Start, cm: the radius of a lean about the ankles. */
 	double ComHeightCm = 100.0;
-	/** The strategies' current lean of the legs about the ankles (forward, sideways) and bend of the trunk at the hips, radians, after the lag. */
-	FVector2D AnkleLeanRad = FVector2D::ZeroVector;
-	FVector2D HipBendRad = FVector2D::ZeroVector;
-	/** The righting of the pelvis (balance.upright_share): the turn the standing feet's hips give the pelvis, as a rotation vector in the world, radians, after the lag. */
-	FVector UprightRad = FVector::ZeroVector;
-	/** How much of UprightRad each leg gives (left, right), following whether its foot stands with the strategies' lag: no jump as a foot lands or lifts. */
-	double UprightLeg[2] = { 0.0, 0.0 };
-	/** The ankle strategy's slow part: the shift of the centre of pressure it has built up, cm (forward, sideways). */
-	FVector2D AnkleIntegralCm = FVector2D::ZeroVector;
-	/** The support's forward and sideways directions this tick (the character faces +y at Start). */
-	FVector SupportForward = FVector(0.0, 1.0, 0.0);
-	FVector SupportSide = FVector(1.0, 0.0, 0.0);
-	/** Capture-point error the strategies worked on this tick, cm, world x and y. */
-	FVector2D StrategyErrorCm = FVector2D::ZeroVector;
-	/** Whether the strategies hold turns that the pose must carry. */
-	bool bStrategyActive = false;
-	/**
-	 * How much of each balance pose of the arms the body carries (poses.balance_*): going over backward, forward, to
-	 * its left and to its right, 0 to 1 each, after the lag (balance.arm_response_s). Worked out by UpdateStrategies
-	 * from the same capture-point error as the ankles.
-	 */
-	enum { ArmBack, ArmForward, ArmLeft, ArmRight, ArmWayCount };
-	double ArmShare[ArmWayCount] = { 0.0, 0.0, 0.0, 0.0 };
-	/** Adds the arms' balance poses to a set of pose turns, merged per bone. */
-	void AddArmTurns(TArray<FSandboxPoseTurn>& Turns) const;
 	/** The legs the strategies turn: foot and thigh bones, left and right (mesh bone indices and names). */
 	int32 FootBoneIndex[2] = { INDEX_NONE, INDEX_NONE };
 	int32 ThighBoneIndex[2] = { INDEX_NONE, INDEX_NONE };
@@ -1359,9 +1330,9 @@ private:
 
 public:
 	/** The strategies' state for result files and overlays: ankle lean and hip bend (forward, sideways), degrees, and the slow part, cm. */
-	FVector2D GetAnkleLeanDeg() const { return FVector2D(FMath::RadiansToDegrees(AnkleLeanRad.X), FMath::RadiansToDegrees(AnkleLeanRad.Y)); }
-	FVector2D GetHipBendDeg() const { return FVector2D(FMath::RadiansToDegrees(HipBendRad.X), FMath::RadiansToDegrees(HipBendRad.Y)); }
-	FVector2D GetAnkleIntegralCm() const { return AnkleIntegralCm; }
+	FVector2D GetAnkleLeanDeg() const;
+	FVector2D GetHipBendDeg() const;
+	FVector2D GetAnkleIntegralCm() const;
 	/** The steady force the body feels (a held push), N, and how far it leans into it, cm (world x, y). */
 	const FVector& GetPressureN() const { return SustainedN; }
 	FVector2D GetLeanCm() const { return LeanCm; }

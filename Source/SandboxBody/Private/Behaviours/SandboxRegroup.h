@@ -20,6 +20,9 @@ public:
 	virtual const TCHAR* Name() const override { return TEXT("balance.regroup"); }
 	virtual bool IsActive() const override { return bLedByPull || RegroupQuietS > 0.0; }
 	virtual void Tick(double DeltaTime) override {}
+
+	/** A pull leads the upright body now (balance.led_*). */
+	bool IsLedByPull() const { return bLedByPull; }
 	/** The addition to a regrouping step's weight shift for this tick (advances RegroupIntegralCm). */
 	FVector2D Lead(double DeltaTime);
 
