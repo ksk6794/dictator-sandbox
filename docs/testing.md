@@ -20903,3 +20903,22 @@ joint and the held thing's blow). Not built: the wrap's search only when the gri
 reads where the held body lies against the hand's mesh, which changes every frame while a thing is drawn into the hand, so a kept
 answer would not be the same frame for frame; with `mesh_wrap_joints` at 1, as in the files, it already stops once the grip is
 whole and the draw over (`bWrapKept`), and a handle laid on a searched line never runs it.
+
+## AQ-13: telemetry apart, in part (10 December 2026)
+
+Built, in two steps with AQ-11's checks (the suite against `aq4` 444 of 444 with the same hashes and no outcome changed,
+`metrics_diff.py` SAME, the sessions at seed 1 every line the same, three takes 3 of 3):
+
+- **The counters** (`a8ef553`): seventeen members of the controller that only count or keep a largest figure for whoever
+  measures (the contacts' impulse and reports, the doublings over, the knockdowns, the knees that gave and felled, the sweeps, the
+  fastest things at the legs and the head, the weight torques' largest and largest step, the feet planted again) are
+  `FSandboxBodyTelemetry` in `SandboxBodyViews.h`, the controller's `Telemetry`. Each was checked to be read by nothing that decides;
+  the lying flinches' count is read by the flinch's recovery and stays the controller's.
+- **The events and the logs' limit** (`8373929`): the events told in order and `SetLogLimit`'s limit are the telemetry's. The step
+  log stays the controller's, since the stepper, the follow and the landing read it.
+
+Not built: the interface the runner subscribes to, and the controller keeping nothing beyond the rings when nobody does. The views
+are not all telemetry: the staying down reads `BehaviourView.ViewerLastCm`, which `MeasureViewer` writes, so `MeasureViewer` cannot
+run for a subscriber only without moving that reading into the staying down's own sense first; the get-up's view is read by
+the get-up (a clip's start, `Starts`) and the carry's aim (`RiseClipTrunkDeg`), and the perception's is kept from inside its
+behaviour. Each view's readers are the next step's list.
