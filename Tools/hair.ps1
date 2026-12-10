@@ -4,8 +4,9 @@
 # -FaceFbx for another; Saved\Tools\hair\<Name>_<spec>\hair.abc, hair_report.json with the density reached by zone, and with
 # -Preview Cycles pictures of the head from five sides), import (the editor, Tools\python\hair_import.py: the groom
 # /Game/HeadImport/<Name>/Hair/Hair_<spec>, its material M_Hair_<spec> (the spec's "material"; -Material, JSON, instead: roughness, specular, scatter,
-# tint) and its binding to the face, Hair_<spec>_Binding). Run the import again after every build of the face. Tools\common.ps1
-# puts the grooms of Content\HeadImport\<Name>\Hair on every scenario run with SANDBOX_NPC=<Name> that has its face.
+# tint) and its binding to the face, Hair_<spec>_Binding). Run the import again after every build of the face. Then
+# Tools\character-manifest.ps1 -Name <Name> puts the grooms of Content\HeadImport\<Name>\Hair into its manifest, Specs\characters\<Name>.json,
+# which every scenario run with SANDBOX_NPC=<Name> runs on (AQ-25).
 # Blender: SANDBOX_BLENDER, else the newest under C:\Program Files\Blender Foundation. Prints HAIR OK or HAIR ERROR.
 param(
     [string]$Name = 'SandboxNPC70W',

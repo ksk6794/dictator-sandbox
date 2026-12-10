@@ -107,6 +107,131 @@ static bool ReadPropShape(FScenarioProp& Out, bool bMassGiven, FString& OutError
 	return ReadPropSurface(Json, FString::Printf(TEXT("the shape '%s'"), *Path), Out, OutError);
 }
 
+/**
+ * AQ-25: the body a scenario's "character" names, as the fields of "body" it stands for. A character is a manifest,
+ * Specs/characters/<name>.json: "mesh", "physics_asset", "face", "clothes" and "grooms" (written by Tools/character-manifest.ps1);
+ * or another character's manifest with fields of its own over it ({"character": "<name>", ...}: "default" is SandboxNPC70W on the
+ * generated physics asset PA_SandboxNPC). The body's own "mesh", "physics_asset", "attached_meshes" and "attached_grooms" win
+ * over the manifest's; "clothes": false and "grooms": false leave those out (a face filmed bare). False with a reason.
+ */
+static bool ResolveCharacter(const TSharedPtr<FJsonObject>& Body, TSharedPtr<FJsonObject>& OutBody, FString& OutCharacter, FString& OutError)
+{
+	if (!Body->HasField(TEXT("character")))
+	{
+		OutBody = Body;
+		return true;
+	}
+	if (!Body->TryGetStringField(TEXT("character"), OutCharacter) || OutCharacter.IsEmpty())
+	{
+		OutError = TEXT("'body.character' must be the name of a manifest of Specs/characters");
+		return false;
+	}
+	const auto Load = [&OutError](const FString& Name, TSharedPtr<FJsonObject>& Out)
+	{
+		const FString Path = FPaths::Combine(FPaths::ProjectDir(), TEXT("Specs"), TEXT("characters"), Name + TEXT(".json"));
+		if (!SandboxJson::LoadObject(Path, Out, OutError))
+		{
+			OutError = FString::Printf(TEXT("character '%s': %s (Tools\\character-manifest.ps1 -Name <character> writes one)"), *Name, *OutError);
+			return false;
+		}
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Out->Values)
+		{
+			static const TCHAR* const Known[] = { TEXT("about"), TEXT("character"), TEXT("mesh"), TEXT("physics_asset"), TEXT("face"), TEXT("clothes"), TEXT("grooms") };
+			bool bKnown = false;
+			for (const TCHAR* Name2 : Known)
+			{
+				bKnown |= Field.Key == Name2;
+			}
+			if (!bKnown)
+			{
+				OutError = FString::Printf(TEXT("character '%s': '%s' is not a field of a manifest"), *Name, *Field.Key);
+				return false;
+			}
+		}
+		return true;
+	};
+	TSharedPtr<FJsonObject> Named;
+	if (!Load(OutCharacter, Named))
+	{
+		return false;
+	}
+	TSharedPtr<FJsonObject> Manifest = Named;
+	FString Base;
+	if (Named->TryGetStringField(TEXT("character"), Base))
+	{
+		if (!Load(Base, Manifest))
+		{
+			return false;
+		}
+		if (Manifest->HasField(TEXT("character")))
+		{
+			OutError = FString::Printf(TEXT("character '%s': '%s' names another character in its turn; one step only"), *OutCharacter, *Base);
+			return false;
+		}
+		Manifest = MakeShared<FJsonObject>(*Manifest);
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Named->Values)
+		{
+			if (Field.Key != TEXT("character"))
+			{
+				Manifest->SetField(Field.Key, Field.Value);
+			}
+		}
+	}
+	FString Mesh, Face;
+	if (!Manifest->TryGetStringField(TEXT("mesh"), Mesh) || Mesh.IsEmpty())
+	{
+		OutError = FString::Printf(TEXT("character '%s' has no 'mesh'"), *OutCharacter);
+		return false;
+	}
+	const auto Switch = [&Body](const TCHAR* Field, bool& bOut)
+	{
+		const TSharedPtr<FJsonValue> Value = Body->TryGetField(Field);
+		if (!Value.IsValid())
+		{
+			return true;
+		}
+		bOut = Value->Type == EJson::Boolean && Value->AsBool();
+		return Value->Type == EJson::Boolean;
+	};
+	bool bClothes = true, bGrooms = true;
+	if (!Switch(TEXT("clothes"), bClothes) || !Switch(TEXT("grooms"), bGrooms))
+	{
+		OutError = TEXT("'body.clothes' and 'body.grooms' are true or false");
+		return false;
+	}
+	OutBody = MakeShared<FJsonObject>();
+	OutBody->SetStringField(TEXT("mesh"), Mesh);
+	FString PhysicsAsset;
+	if (Manifest->TryGetStringField(TEXT("physics_asset"), PhysicsAsset))
+	{
+		OutBody->SetStringField(TEXT("physics_asset"), PhysicsAsset);
+	}
+	TArray<TSharedPtr<FJsonValue>> Meshes;
+	if (Manifest->TryGetStringField(TEXT("face"), Face) && !Face.IsEmpty())
+	{
+		Meshes.Add(MakeShared<FJsonValueString>(Face));
+	}
+	const TArray<TSharedPtr<FJsonValue>>* Clothes = nullptr;
+	if (bClothes && Manifest->TryGetArrayField(TEXT("clothes"), Clothes))
+	{
+		Meshes.Append(*Clothes);
+	}
+	OutBody->SetArrayField(TEXT("attached_meshes"), Meshes);
+	const TArray<TSharedPtr<FJsonValue>>* Grooms = nullptr;
+	if (bGrooms && Manifest->TryGetArrayField(TEXT("grooms"), Grooms))
+	{
+		OutBody->SetArrayField(TEXT("attached_grooms"), *Grooms);
+	}
+	for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Body->Values)
+	{
+		if (Field.Key != TEXT("character") && Field.Key != TEXT("clothes") && Field.Key != TEXT("grooms"))
+		{
+			OutBody->SetField(Field.Key, Field.Value);
+		}
+	}
+	return true;
+}
+
 namespace
 {
 	bool ParseEvent(const TSharedPtr<FJsonObject>& Json, int32 Index, FScenarioEvent& OutEvent, FString& OutError)
@@ -681,12 +806,18 @@ bool FScenarioSpec::FromJson(const TSharedPtr<FJsonObject>& Json, FScenarioSpec&
 		}
 	}
 
-	const TSharedPtr<FJsonObject>* Body = nullptr;
-	if (!Json->TryGetObjectField(TEXT("body"), Body))
+	const TSharedPtr<FJsonObject>* BodyField = nullptr;
+	if (!Json->TryGetObjectField(TEXT("body"), BodyField))
 	{
 		OutError = TEXT("'body' object is missing");
 		return false;
 	}
+	TSharedPtr<FJsonObject> Resolved;
+	if (!ResolveCharacter(*BodyField, Resolved, OutSpec.Character, OutError))
+	{
+		return false;
+	}
+	const TSharedPtr<FJsonObject>* Body = &Resolved;
 	if (!(*Body)->TryGetStringField(TEXT("mesh"), OutSpec.MeshPath) || OutSpec.MeshPath.IsEmpty())
 	{
 		OutError = TEXT("'body.mesh' is missing");

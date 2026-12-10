@@ -3,27 +3,7 @@
   "comment": "Decision 530 (behaviour.look_down_struck): a box of 10 kg, 20 cm a side, carried by the player's hand over the left foot and let fall from 70 cm. It strikes the foot from above (about 20 N*s): the body flinches, its weight goes to the other foot (life.hurt_leg) and it looks down at the struck place. Before 530 it looked back along the blow at the head's height, a way across that a blow from above hardly has: to a side.",
   "duration_s": 11.0,
   "body": {
-    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
-    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-    "attached_grooms": [
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
-        ]
-      },
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
-        ]
-      }
-    ],
-    "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
-      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
-    ],
+    "character": "default",
     "location_cm": [
       0,
       0,

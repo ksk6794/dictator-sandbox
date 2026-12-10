@@ -54,8 +54,7 @@ $lifeOff = (@('face.blink', 'face.gaze', 'face.darts', 'face.react') | Where-Obj
 if ($lifeOff) { $Tune = (@($lifeOff, $Tune) | Where-Object { $_ }) -join ',' }
 
 # The runs: each character, with -Tune, and with -TuneB beside it.
-$own = ''
-if ($sourceText -match '/Game/MetaHumans/(\w+)/Face/SKM_') { $own = $Matches[1] }
+$own = Get-ScenarioCharacter -Text $sourceText
 $people = @($own)
 if ($Characters) { $people = @($Characters -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 $runs = @()

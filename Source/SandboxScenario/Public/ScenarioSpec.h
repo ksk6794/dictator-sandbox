@@ -313,6 +313,8 @@ struct SANDBOXSCENARIO_API FScenarioSpec
 	/** Adds the pieces with mass of the room spec whose map this scenario uses (Specs/rooms), but for those whose names the scenario already has. False with a reason if a spec cannot be read. */
 	bool AddRoomProps(FString& OutError);
 
+	/** "body.character": the manifest of Specs/characters the body's meshes, physics asset and grooms came from (AQ-25); empty when the scenario names them itself. */
+	FString Character;
 	FString MeshPath;
 	FString PhysicsAssetPath;
 	FVector SpawnLocationCm = FVector(0.0, 0.0, 150.0);

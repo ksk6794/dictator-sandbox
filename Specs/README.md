@@ -153,6 +153,17 @@ the names an animation curve has (`CTRL_expressions_browDownL`), and, if it flus
 decision 337; it shows with `face.flush` over 0). `Sandbox.Face` asks for them by name. A layer that is not
 listed, a name used twice, a layer's name or `none` as a name, and a control the rig does not have are errors.
 
+## characters/*.json: the characters a scenario's body may be
+
+AQ-25 (10 December 2026): a scenario's `"body": {"character": "<name>"}` reads `characters/<name>.json`: `mesh`, the body's skeletal
+mesh; `physics_asset`, the generated asset it simulates on; `face`, the face's mesh; `clothes`, meshes drawn over the body; `grooms`,
+each `{"binding": path, "materials": [paths]}`; `about`, a note. `Tools\character-manifest.ps1 -Name <name>` writes it from
+`Content\MetaHumans\<name>` (`-Clothes` with its outfit; `-Check` says whether the file is still what the content gives), again after
+a build of the character, a hair style or an outfit. A manifest may instead name another character and put fields of its own over
+it: `default.json`, `{"character": "SandboxNPC70W", "physics_asset": ".../PA_SandboxNPC.PA_SandboxNPC"}`, is the project's
+character (one step only). `SANDBOX_NPC=<name>` puts `<name>` in the place of `default` in every run of a tool
+(`Tools\common.ps1`, `New-ScenarioJobEntry`). UTF-8 without a byte-order mark.
+
 ## props/*.json: turned things a scenario's prop may be
 
 A thing turned about its length, read by the runner when a prop names it (`"shape": "bat"`, decision 495): `profile_cm`, pairs of [distance from the end, diameter] from one end (the knob) to the other, in order; `mass_kg`; `handle_from_knob_cm`, where a hand takes it by its handle; `color`, linear RGB, and `roughness` of its look; `surface`, what it is made of, used with `tools.props.surface` 1 (decision 497): `restitution` and `friction`, its own (a contact takes the average of them and the other's, the body's restitution the smaller), and `roll_resistance`, in g, what slows it as it rolls; a scenario's prop's `surface` wins, value by value. Its collision is a capsule between each two points of the profile, its look a lathe of 32 sides with flat ends in the engine's basic material; its x runs along it, the knob toward +x, its middle halfway along. `bat.json`: a baseball bat, 84 cm, 0.9 kg, its handle 2.5 cm thick, 6.6 cm at the barrel; restitution 0.7, roll resistance 0.05. UTF-8 without a byte-order mark.

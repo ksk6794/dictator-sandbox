@@ -36,6 +36,45 @@ namespace
 	})");
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScenarioSpecCharacterTest, "DictatorSandbox.Scenario.Spec.CharacterFromManifest", SandboxTestFlags)
+bool FScenarioSpecCharacterTest::RunTest(const FString& Parameters)
+{
+	// AQ-25: "character" stands for the manifest's meshes, physics asset and grooms; the body's own fields win; a bare face leaves out
+	// the clothes and the grooms; a character with no manifest is an error with its name.
+	const auto Parse = [this](const TCHAR* BodyText, FScenarioSpec& Spec, FString& Error)
+	{
+		return FScenarioSpec::FromString(FString::Printf(TEXT("{ \"name\": \"c\", \"duration_s\": 1.0, \"body\": %s }"), BodyText), Spec, Error);
+	};
+	FScenarioSpec Spec;
+	FString Error;
+	if (!TestTrue(TEXT("the default character resolves"), Parse(TEXT("{ \"character\": \"default\" }"), Spec, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("its name is kept"), Spec.Character, FString(TEXT("default")));
+	TestEqual(TEXT("its mesh"), Spec.MeshPath, FString(TEXT("/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh")));
+	TestEqual(TEXT("the physics asset default.json puts over its character's"), Spec.PhysicsAssetPath, FString(TEXT("/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC")));
+	if (TestEqual(TEXT("its face, then its clothes"), Spec.AttachedMeshPaths.Num(), 2))
+	{
+		TestTrue(TEXT("the face first"), Spec.AttachedMeshPaths[0].Contains(TEXT("/Face/SKM_SandboxNPC70W_FaceMesh")));
+		TestTrue(TEXT("the clothes second"), Spec.AttachedMeshPaths[1].Contains(TEXT("/Clothing/")));
+	}
+	TestEqual(TEXT("its brows and hair"), Spec.AttachedGrooms.Num(), 2);
+
+	FScenarioSpec Bare;
+	TestTrue(TEXT("a bare face parses"), Parse(TEXT("{ \"character\": \"default\", \"clothes\": false, \"grooms\": false, \"physics_asset\": \"\" }"), Bare, Error));
+	TestEqual(TEXT("without clothes"), Bare.AttachedMeshPaths.Num(), 1);
+	TestEqual(TEXT("without grooms"), Bare.AttachedGrooms.Num(), 0);
+	TestTrue(TEXT("the body's own physics asset wins, empty or not"), Bare.PhysicsAssetPath.IsEmpty());
+
+	FScenarioSpec Missing;
+	TestFalse(TEXT("a character with no manifest is refused"), Parse(TEXT("{ \"character\": \"nobody_here\" }"), Missing, Error));
+	TestTrue(TEXT("with its name"), Error.Contains(TEXT("nobody_here")));
+	TestFalse(TEXT("clothes must be true or false"), Parse(TEXT("{ \"character\": \"default\", \"clothes\": 0 }"), Missing, Error));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScenarioSpecValidTest, "DictatorSandbox.Scenario.Spec.ParsesValidSpec", SandboxTestFlags)
 bool FScenarioSpecValidTest::RunTest(const FString& Parameters)
 {

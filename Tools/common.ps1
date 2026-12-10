@@ -330,13 +330,13 @@ function New-ScenarioJobEntry {
     }
     Get-ChildItem $out -Filter 'shot_*.png' -ErrorAction SilentlyContinue | Remove-Item -Force
     if ($Job.File) { $scenario = [System.IO.Path]::GetFullPath($Job.File) } else { $scenario = Join-Path $RepoRoot "Scenarios\$($Job.Name).json" }
-    # Another body for every run of a tool, without touching a scenario: SANDBOX_PHYSICS_ASSET=PA_SandboxNPCNeck puts
-    # that asset in the place of PA_SandboxNPC in a copy of each scenario, and where its head is part of another body
-    # (SANDBOX_HEAD_BODY=neck_01, in today's PA_SandboxNPCNeck and PA_SandboxNPCToes) what a
-    # scenario does to the head it does to that.
-    # SANDBOX_NPC=<name> puts another MetaHuman in the place of the scenarios' one the same way: its body and face meshes and its
-    # physics asset PA_<name>; SANDBOX_PHYSICS_ASSET still wins for the asset. The body before FR-66's switch (decision 160):
-    # SANDBOX_NPC=SandboxNPC, SANDBOX_PHYSICS_ASSET=PA_SandboxNPCOld and -Tune of docs/recon/body70/tuning70.py --old.
+    # Another body for every run of a tool, without touching a scenario (AQ-25). SANDBOX_NPC=<name> puts the character of
+    # Specs\characters\<name>.json (Tools\character-manifest.ps1 writes it) in the place of the default one, "character": "default", in a
+    # copy of each scenario: its body, face, physics asset PA_<name> and grooms, without clothes unless its manifest has them; a scenario
+    # whose body names its own meshes keeps them. SANDBOX_PHYSICS_ASSET=PA_SandboxNPCNeck puts that generated asset under every body that
+    # names its character and no physics asset of its own, and where its head is part of another body (SANDBOX_HEAD_BODY=neck_01, in
+    # today's PA_SandboxNPCNeck and PA_SandboxNPCToes) what a scenario does to the head it does to that. The body before FR-66's switch
+    # (decision 160): SANDBOX_NPC=SandboxNPC, SANDBOX_PHYSICS_ASSET=PA_SandboxNPCOld and -Tune of docs/recon/body70/tuning70.py --old.
     # The face before the head's switch (docs/recon/head/switch.py): SANDBOX_NPC=SandboxNPC70 SANDBOX_PHYSICS_ASSET=PA_SandboxNPC.
     if ($env:SANDBOX_PHYSICS_ASSET -or $env:SANDBOX_NPC) {
         $copy = Join-Path $Queue "scenario_$Number"
@@ -344,56 +344,16 @@ function New-ScenarioJobEntry {
         $copyFile = Join-Path $copy ([System.IO.Path]::GetFileName($scenario))
         $scenarioText = [System.IO.File]::ReadAllText($scenario)
         if ($env:SANDBOX_NPC) {
-            # The default body's clothes (FR-68, decision 163) are its own: another MetaHuman goes without them.
-            $scenarioText = $scenarioText -creplace ',\s*"/Game/MetaHumans/SandboxNPC70W?/Clothing/[^"]*"', ''
-            # and the default's grooms (the head switch): its own go on below
-            $scenarioText = $scenarioText -creplace '"attached_grooms"\s*:\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*,\s*', ''
-            $scenarioText = $scenarioText -creplace '/Game/MetaHumans/(SandboxNPC\w*)/(Body|Face)/SKM_\1_(\w+)\.SKM_\1_', "/Game/MetaHumans/$($env:SANDBOX_NPC)/`$2/SKM_$($env:SANDBOX_NPC)_`$3.SKM_$($env:SANDBOX_NPC)_"
-            if (-not $env:SANDBOX_PHYSICS_ASSET) {
-                $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "PA_$($env:SANDBOX_NPC).PA_$($env:SANDBOX_NPC)`""
+            if (-not (Test-Path (Join-Path $RepoRoot "Specs\characters\$($env:SANDBOX_NPC).json"))) {
+                throw "SANDBOX_NPC=$($env:SANDBOX_NPC) has no manifest: Tools\character-manifest.ps1 -Name $($env:SANDBOX_NPC) writes Specs\characters\$($env:SANDBOX_NPC).json"
             }
-            # Its grooms (the brows and the hair its build made, Content\MetaHumans\<name>\Grooms\*_Binding) on a scenario with its face: those
-            # the last build wrote with the face (a groom of a build before stays in the folder, older than the face).
-            $groomDir = Join-Path $RepoRoot "Content\MetaHumans\$($env:SANDBOX_NPC)\Grooms"
-            $faceFile = Join-Path $RepoRoot "Content\MetaHumans\$($env:SANDBOX_NPC)\Face\SKM_$($env:SANDBOX_NPC)_FaceMesh.uasset"
-            if ((Test-Path $groomDir) -and (Test-Path $faceFile) -and $scenarioText -match '/Face/SKM_' -and $scenarioText -notmatch '"attached_grooms"') {
-                $built = (Get-Item $faceFile).LastWriteTime.AddSeconds(-120)
-                # each with the materials its build made for it (the blueprint's overrides, the groom's slots in order)
-                $bindings = @(Get-ChildItem $groomDir -Filter '*_Binding.uasset' | Where-Object { $_.LastWriteTime -ge $built } | ForEach-Object {
-                    $groomName = $_.BaseName -replace '_Binding$', ''
-                    $base = "/Game/MetaHumans/$($env:SANDBOX_NPC)/Grooms"
-                    $materials = @('Hair', 'Facial_Hair' | ForEach-Object { "MI_WI_$($groomName)_$_" } |
-                        Where-Object { Test-Path (Join-Path $groomDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
-                    "{`"binding`": `"$base/$($_.BaseName).$($_.BaseName)`", `"materials`": [$($materials -join ', ')]}" })
-                # A groom styled by Tools\hair-style.ps1 (<groom>_<style>, decision 277) goes on in place of its groom, with its
-                # groom's materials (the styled copy has none of its own).
-                $names = @($bindings | ForEach-Object { if ($_ -match '/Grooms/(\w+)_Binding\.') { $Matches[1] } })
-                $bindings = @($bindings | ForEach-Object {
-                    $groomName = if ($_ -match '/Grooms/(\w+)_Binding\.') { $Matches[1] } else { '' }
-                    $own = $groomName
-                    if (@($names | Where-Object { $_ -like "$($own)_*" }).Count -gt 0) { return }
-                    $source = @($names | Where-Object { $own -like "$($_)_*" } | Sort-Object Length -Descending | Select-Object -First 1)
-                    if ($source.Count -eq 0) { return $_ }
-                    $base = "/Game/MetaHumans/$($env:SANDBOX_NPC)/Grooms"
-                    $materials = @('Hair', 'Facial_Hair' | ForEach-Object { "MI_WI_$($source[0])_$_" } |
-                        Where-Object { Test-Path (Join-Path $groomDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
-                    $_ -replace '"materials": \[[^\]]*\]', "`"materials`": [$($materials -join ', ')]" })
-                # and its hair (Tools\hair.ps1: Content\HeadImport\<name>\Hair\<groom>_Binding with its material M_<groom>)
-                $hairDir = Join-Path $RepoRoot "Content\HeadImport\$($env:SANDBOX_NPC)\Hair"
-                if (Test-Path $hairDir) {
-                    $bindings += @(Get-ChildItem $hairDir -Filter '*_Binding.uasset' | ForEach-Object {
-                        $groomName = $_.BaseName -replace '_Binding$', ''
-                        $base = "/Game/HeadImport/$($env:SANDBOX_NPC)/Hair"
-                        $materials = @("M_$groomName" | Where-Object { Test-Path (Join-Path $hairDir "$_.uasset") } | ForEach-Object { "`"$base/$_.$_`"" })
-                        "{`"binding`": `"$base/$($_.BaseName).$($_.BaseName)`", `"materials`": [$($materials -join ', ')]}" })
-                }
-                if ($bindings.Count -gt 0) {
-                    $scenarioText = ([regex]'"attached_meshes"').Replace($scenarioText, "`"attached_grooms`": [$($bindings -join ', ')], `"attached_meshes`"", 1)
-                }
-            }
+            $scenarioText = $scenarioText -creplace '("character"\s*:\s*)"default"', "`$1`"$($env:SANDBOX_NPC)`""
         }
         if ($env:SANDBOX_PHYSICS_ASSET) {
-            $scenarioText = $scenarioText -creplace 'PA_SandboxNPC\.PA_SandboxNPC"', "$($env:SANDBOX_PHYSICS_ASSET).$($env:SANDBOX_PHYSICS_ASSET)`""
+            $asset = "/Game/Generated/Physics/$($env:SANDBOX_PHYSICS_ASSET).$($env:SANDBOX_PHYSICS_ASSET)"
+            if ($scenarioText -match '"character"' -and $scenarioText -notmatch '"physics_asset"') {
+                $scenarioText = ([regex]'("character"\s*:\s*"[^"]*")').Replace($scenarioText, "`$1, `"physics_asset`": `"$asset`"", 1)
+            }
         }
         if ($env:SANDBOX_HEAD_BODY) {
             $scenarioText = $scenarioText -creplace '("(?:body|at_bone|bone|equals)"\s*:\s*)"head"', "`$1`"$($env:SANDBOX_HEAD_BODY)`""
@@ -411,16 +371,35 @@ function New-ScenarioJobEntry {
     return $entry
 }
 
+function Get-ScenarioCharacter {
+    # The MetaHuman of Content\MetaHumans whose face a scenario's text puts on its body: the one its "body.character" names, through
+    # Specs\characters\default.json for "default" (AQ-25), or the one whose face mesh it names itself; '' for none.
+    param([string]$Text)
+    if ($Text -match '"character"\s*:\s*"([^"]+)"') {
+        $name = $Matches[1]
+        $file = Join-Path $RepoRoot "Specs\characters\$name.json"
+        if (-not (Test-Path $file)) { return '' }
+        $manifest = Read-JsonFile $file
+        if ($manifest.character) { return [string]$manifest.character }
+        return $name
+    }
+    if ($Text -match '/Game/MetaHumans/(\w+)/Face/SKM_') { return $Matches[1] }
+    return ''
+}
+
 function ConvertTo-CharacterScenario {
-    # A scenario's text with another MetaHuman of Content\MetaHumans in the place of its own: the body and face meshes, without the
-    # default's clothes and grooms, which are its own. For a tool that runs two characters side by side in one queue
-    # (Tools\face-probe.ps1, Tools\face-film.ps1); SANDBOX_NPC, in New-ScenarioJobEntry, does it for every run of a call and
-    # puts the other character's grooms on. Returns nothing when the character has no face mesh.
+    # A scenario's text with another MetaHuman in the place of the default character, bare: its body and face meshes from its manifest
+    # (Specs\characters\<name>.json, AQ-25), on the default's physics asset, without clothes and grooms. For a tool that runs two
+    # characters side by side in one queue (Tools\face-probe.ps1, Tools\face-film.ps1); SANDBOX_NPC, in New-ScenarioJobEntry, does it
+    # for every run of a call and puts the other character's physics asset and grooms on. Returns nothing when the character has no
+    # face mesh, or no manifest.
     param([string]$Text, [string]$Character)
     if (-not (Test-Path (Join-Path $RepoRoot "Content\MetaHumans\$Character\Face\SKM_${Character}_FaceMesh.uasset"))) { return $null }
-    $Text = $Text -creplace ',\s*"/Game/MetaHumans/SandboxNPC70W?/Clothing/[^"]*"', ''
-    $Text = $Text -creplace '"attached_grooms"\s*:\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*,\s*', ''
-    return ($Text -creplace '/Game/MetaHumans/(SandboxNPC\w*)/(Body|Face)/SKM_\1_(\w+)\.SKM_\1_', "/Game/MetaHumans/$Character/`$2/SKM_${Character}_`$3.SKM_${Character}_")
+    if (-not (Test-Path (Join-Path $RepoRoot "Specs\characters\$Character.json"))) { return $null }
+    $physics = (Read-JsonFile (Join-Path $RepoRoot 'Specs\characters\default.json')).physics_asset
+    $own = if ($Text -match '"physics_asset"') { '' } else { ", `"physics_asset`": `"$physics`"" }
+    $Text = $Text -creplace '("clothes"|"grooms")\s*:\s*(true|false)\s*,\s*', ''
+    return ([regex]'"character"\s*:\s*"default"').Replace($Text, "`"character`": `"$Character`", `"clothes`": false, `"grooms`": false$own", 1)
 }
 
 function Get-QueueArguments {

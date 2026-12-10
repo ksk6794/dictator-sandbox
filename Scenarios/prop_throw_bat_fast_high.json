@@ -3,27 +3,7 @@
   "comment": "The bat thrown hard, asked for 12 m/s, at the head's height from 2.2 m: since the wrist turns a held bat with the hand (decision 536) it leaves along the fist, at about 10.6 m/s, meets the head at about 9 and fells the body (before 536 it trailed the hand, left turning end over end and met the left shoulder). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
   "duration_s": 10.96,
   "body": {
-    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
-    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-    "attached_grooms": [
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
-        ]
-      },
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
-        ]
-      }
-    ],
-    "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
-      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
-    ],
+    "character": "default",
     "location_cm": [
       0,
       0,

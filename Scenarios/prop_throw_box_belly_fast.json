@@ -3,27 +3,7 @@
   "comment": "The light box (0.5 kg) thrown at the belly at 9 m/s, 5 N*s: felt as 15 N*s, a flinch and a look toward the thrower; it does not double the body over as a fist at that speed does (decision 520, reactions.sharp_trunk_light_ns). Made by Tools/python/throw_scenarios.py; hands scripted, the thing flies as it was let go.",
   "duration_s": 10.96,
   "body": {
-    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
-    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-    "attached_grooms": [
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
-        ]
-      },
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
-        ]
-      }
-    ],
-    "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
-      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
-    ],
+    "character": "default",
     "location_cm": [
       0,
       0,

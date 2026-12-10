@@ -3,27 +3,7 @@
   "comment": "The bat held in the right fist and swung across into the head at about 6.5 m/s along its push (prop_bat_blow_torso's swing, 28 cm higher and 15 cm nearer): 5 N*s on the head, felt as a sharp blow (decision 501's reactions.sharp_head_thing_ns: a held thing has its gravity on as a thrown one), the palm on the face; no knockdown (decision 504's audit). Since decision 536 the wrist turns the held bat with the hand: 19 N*s on the head instead of 7.5, and the palm comes to 3.6 cm of the face (2 before).",
   "duration_s": 10.1,
   "body": {
-    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
-    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-    "attached_grooms": [
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
-        ]
-      },
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
-        ]
-      }
-    ],
-    "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
-      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
-    ],
+    "character": "default",
     "location_cm": [
       0,
       0,

@@ -3,27 +3,7 @@
   "comment": "M4 part 4 (7 December 2026, under decision 476): the same chair driven at 2.5 m/s into the back of the legs: a blow with the same thing counts as a hit, and the body goes down forward.",
   "duration_s": 10.0,
   "body": {
-    "mesh": "/Game/MetaHumans/SandboxNPC70W/Body/SKM_SandboxNPC70W_BodyMesh.SKM_SandboxNPC70W_BodyMesh",
-    "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
-    "attached_grooms": [
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Eyebrows_M_Fine_Soft_Binding.Eyebrows_M_Fine_Soft_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Hair.MI_WI_Eyebrows_M_Fine_Hair",
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Eyebrows_M_Fine_Facial_Hair.MI_WI_Eyebrows_M_Fine_Facial_Hair"
-        ]
-      },
-      {
-        "binding": "/Game/MetaHumans/SandboxNPC70W/Grooms/Hair_S_HairLoss_Combed_Binding.Hair_S_HairLoss_Combed_Binding",
-        "materials": [
-          "/Game/MetaHumans/SandboxNPC70W/Grooms/MI_WI_Hair_S_HairLoss_Hair.MI_WI_Hair_S_HairLoss_Hair"
-        ]
-      }
-    ],
-    "attached_meshes": [
-      "/Game/MetaHumans/SandboxNPC70W/Face/SKM_SandboxNPC70W_FaceMesh.SKM_SandboxNPC70W_FaceMesh",
-      "/Game/MetaHumans/SandboxNPC70W/Clothing/SandboxNPC70W_Outfits.SandboxNPC70W_Outfits"
-    ],
+    "character": "default",
     "location_cm": [
       0,
       0,

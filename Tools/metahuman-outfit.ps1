@@ -23,7 +23,8 @@
 # cloth is painted by Tools\outfit-style.ps1, decision 307; the wardrobe's own garment in army olive #4B5320, SandboxNPC70's, is
 # -Colors '{"diffuse_color_1":[0.070,0.086,0.014],"diffuse_color_2":[0.070,0.086,0.014],"B_diffuse_color_1":[0.070,0.086,0.014]}';
 # a colour's name that no material of the clothes has is an error). The clothes are a skeletal mesh
-# of their own, /Game/MetaHumans/<Name>/Clothing/<Name>_Outfits, that the scenarios name in attached_meshes
+# of their own, /Game/MetaHumans/<Name>/Clothing/<Name>_Outfits, that its manifest names among its clothes
+# (Specs\characters\<Name>.json, Tools\character-manifest.ps1 -Clothes; AQ-25)
 # (docs/recon/body70/uniform_on.py). One editor process; prints METAHUMAN OUTFIT OK or ERROR; results in Saved\Tools
 # (metahuman_outfit.json and metahuman_outfit_color.json; for a character other than SandboxNPC70W with its name, as
 # metahuman_outfit.<Name>.json, so that a trial on a copy and the default's colouring do not write over each other).

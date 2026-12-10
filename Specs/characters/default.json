@@ -1,0 +1,5 @@
+{
+  "about": "The character a scenario runs on when its body says \"character\": \"default\" (AQ-25): SandboxNPC70W, on the physics asset generated from Specs/physics/npc_body.json.",
+  "character": "SandboxNPC70W",
+  "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC"
+}

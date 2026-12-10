@@ -1,0 +1,8 @@
+{
+  "about": "Written by Tools\\character-manifest.ps1 -Name SandboxNPC",
+  "mesh": "/Game/MetaHumans/SandboxNPC/Body/SKM_SandboxNPC_BodyMesh.SKM_SandboxNPC_BodyMesh",
+  "physics_asset": "/Game/Generated/Physics/PA_SandboxNPC.PA_SandboxNPC",
+  "face": "/Game/MetaHumans/SandboxNPC/Face/SKM_SandboxNPC_FaceMesh.SKM_SandboxNPC_FaceMesh",
+  "clothes": [],
+  "grooms": []
+}
