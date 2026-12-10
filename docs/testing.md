@@ -20969,3 +20969,37 @@ The counters stay too: a fixed size, and a guard on each would cost more than th
 as nothing that grows with time. Not reached, as with AQ-11: the controller's 2,000 lines (10,112 after this) and the 30% of the
 header edit's build; they need the controller's remaining helpers (the palms, the arms' placement, the get-up's feet) moved
 out, which is AQ-12's claims' ground, and go with them to stage C (decision 548).
+
+## AQ-24: typed tuning, as tables of declarations (10 December 2026)
+
+The plan (`docs/architecture-audit.md`, AQ-24) has the tuning structs become `USTRUCT`s whose names, units and ranges are their fields'
+metadata. Metadata is compiled only where `WITH_METADATA` is, and the engine defines it as `WITH_EDITORONLY_DATA`
+(`Engine/Source/Runtime/Core/Public/Misc/CoreMiscDefines.h`, line 31): a game or Shipping build, which AQ-15 asks to start the
+session's scene, would have neither names nor ranges and could not read its files. Decision 549 (under decision 547): each module's
+tuning is one table of declarations instead, a line a value, from which both the visit of the values (every name the store knows,
+`ListValues`, `SetValue`, `FromParams`) and the check of their ranges are made; a check of one value against another stays code.
+
+| Module | Table | Values | Before | After |
+| --- | --- | --- | --- | --- |
+| `SandboxInteraction` (`64da732`) | `SANDBOX_INTERACTION_VALUES` in `SandboxInteractionTuning.cpp`: name, field, from, to, and `From`, `Above` (the bottom excluded) or `Switch` (0 or 1) | 162 (161 ranges, `tools.props.surface` a switch) | 453 lines | 287 |
+| `SandboxBody` (`bc6fb9c`) | `SandboxBodyValues.inl`, included twice by `SandboxBodyTuning.cpp`: `SANDBOX_VALUE(name, field, top)` (from 0), `SANDBOX_UNCHECKED(name, field)` (17 values whose range is code of their own: the solver's whole iterations, the double-over's, `getup.start_from_target`, the palm's elbow aims) and `SANDBOX_GROUP(call)` for a group a lambda of the visit declares (5 muscle groups, 4 assists, 37 poses, 4 hand poses, the joint-kind and tone tables) | 966 single (949 ranges) of 3,043 | 2,740 lines | 863, and 1,033 of the table |
+
+Both tables were written by scripts from the code they replace (`$TEMP\aq24\gen_inter.py`, `gen_body3.py`, not kept): each `Visitor`
+line taken with the range check that names the same value, the check held to name the same field and to be its only check, the
+comments of the checks moved beside the value they explain. The visit keeps its order to the value, so `ListValues` and the runner's
+`control.tuning` are as they were.
+
+Held before and after, beyond the usual checks: a temporary test set every one of the body's 3,043 values to each of 23 probes
+(-1e9, -200, -1, -1e-9, 0, 1e-9, 0.1 to 3, 5, 10, 30, 100, 1000, 5000, 20000, 200000, 1e9), the rest as in the files, and wrote
+`Validate`'s answer: the same verdict in all 69,989; one message changed (`balance.regroup_shift_max_s` below 0 is now refused
+for its range before its cross check with `life.regroup_shift_min_s`). Two tests: a value the files lack is refused with its name,
+a value out of its range or a switch of 0.5 with the reason (`DictatorSandbox.Interaction.Tuning.MissingValueIsAnError`,
+`DictatorSandbox.Body.Tuning.MissingValueIsAnError`). Checks of each step: build with no warning, 124 and 125 unit tests, the suite
+against `aq4` 444 of 444 with the same hashes, `metrics_diff.py` SAME, the sessions at seed 1 SAME with three takes of three.
+
+Decided in the step (decision 549): the fields stay `double`; a switch becomes `bool` when its code is next changed, not in a sweep
+over every reader, and the files keep writing a switch as 0 or 1 until then (the plan's acceptance had `true` and `false`). Not
+built: the units as data (a value's unit is the end of its name, `_cm`, `_ns`, as the files have always said it) and the table of
+`Config/Tuning/README.md` made from the declarations, which waits for AQ-31's documents. The body's groups stay lambdas: their names
+are made of a group's name and a field's, and a line for each of their 2,077 values would be a table of poses, which
+`Config/Tuning/poses.json` already is.
