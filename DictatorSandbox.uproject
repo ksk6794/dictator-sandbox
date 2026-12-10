@@ -30,6 +30,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "SandboxMeasure",
+			"Type": "DeveloperTool",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "SandboxScenario",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

@@ -21,7 +21,7 @@ class FJsonObject;
  * each, 0 where there is none); then per moment each bone's place in the world as a matrix (16 float32, rows; a point as a
  * row times it).
  */
-class FSandboxFaceProbe
+class SANDBOXMEASURE_API FSandboxFaceProbe
 {
 public:
 	/** The surface, once. False with a reason if the face cannot be read. */

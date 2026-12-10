@@ -43,14 +43,14 @@ namespace SandboxOverlay
 	 * with a minus in front takes that layer away from what is on: "-joints". False with a reason for a name
 	 * that is not a layer.
 	 */
-	SANDBOXSCENARIO_API bool ParseLayers(const FString& Text, uint32 Current, uint32& OutLayers, FString& OutError);
+	SANDBOXMEASURE_API bool ParseLayers(const FString& Text, uint32 Current, uint32& OutLayers, FString& OutError);
 
 	/** "com support joints", or "off". */
-	SANDBOXSCENARIO_API FString LayerNames(uint32 Layers);
+	SANDBOXMEASURE_API FString LayerNames(uint32 Layers);
 
 	/** The overlays offered to the session's self-test as ISandboxOverlayQuery, by the module's start and end (AQ-15). */
-	SANDBOXSCENARIO_API void RegisterQuery();
-	SANDBOXSCENARIO_API void UnregisterQuery();
+	SANDBOXMEASURE_API void RegisterQuery();
+	SANDBOXMEASURE_API void UnregisterQuery();
 }
 
 /** A line of text the overlay puts on the screen, at a place in the world or in the corner block. */
@@ -70,7 +70,7 @@ struct FSandboxOverlayLabel
  * the contact events of the bodies being watched.
  */
 UCLASS(NotPlaceable, Transient)
-class SANDBOXSCENARIO_API ASandboxOverlayActor : public AActor
+class SANDBOXMEASURE_API ASandboxOverlayActor : public AActor
 {
 	GENERATED_BODY()
 
@@ -123,7 +123,7 @@ public:
  * (SandboxInteraction), and this is the one module that may see both.
  */
 UCLASS()
-class SANDBOXSCENARIO_API USandboxOverlaySubsystem : public UTickableWorldSubsystem
+class SANDBOXMEASURE_API USandboxOverlaySubsystem : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
 

@@ -42,7 +42,7 @@ struct FNaturalFrame
  * (The contact events will not do: an event has the impulse of the whole contact and one of its points, the nearest. And the last
  * substep alone will not do: a frame's two substeps do not load the soles alike.) Reads only.
  */
-class SANDBOXSCENARIO_API FNaturalPressureTap
+class SANDBOXMEASURE_API FNaturalPressureTap
 {
 public:
 	/** On the game thread, once the body is made: the solver and the proxies of the body's particles. */
@@ -63,7 +63,7 @@ private:
 	double Ns = 0.0;
 };
 
-class SANDBOXSCENARIO_API FNaturalMeasures
+class SANDBOXMEASURE_API FNaturalMeasures
 {
 public:
 	/** Forward is the way the body faces as it is spawned, over the floor. */

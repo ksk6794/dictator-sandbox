@@ -11,7 +11,7 @@
  * (or of its upward part, its part over the floor, its downward part) over the weight; a state's mean is the mean of its frames'
  * shares, its peak the largest. The three directions need not add up to the whole. Torques are in N*m. Arithmetic only.
  */
-class SANDBOXSCENARIO_API FSandboxAuthorityTally
+class SANDBOXMEASURE_API FSandboxAuthorityTally
 {
 public:
 	struct FSums
