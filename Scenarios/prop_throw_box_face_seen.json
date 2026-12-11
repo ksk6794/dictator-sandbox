@@ -1,0 +1,263 @@
+{
+  "name": "prop_throw_box_face_seen",
+  "comment": "prop_throw_box_face with the body perceiving: the box seen coming (the Morphix comparison, decision pending).",
+  "duration_s": 10.97,
+  "body": {
+    "character": "default",
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "perception": true
+  },
+  "props": [
+    {
+      "name": "box",
+      "size_cm": [
+        20,
+        20,
+        20
+      ],
+      "mass_kg": 0.5,
+      "location_cm": [
+        150,
+        60,
+        10
+      ],
+      "surface": {
+        "restitution": 0.1
+      }
+    }
+  ],
+  "camera": {
+    "location_cm": [
+      420,
+      120,
+      150
+    ],
+    "look_at_cm": [
+      0,
+      60,
+      90
+    ]
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "effector",
+      "effector": "hand_right",
+      "path": [
+        {
+          "t": 0.0,
+          "location_cm": [
+            150,
+            60,
+            100
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.6,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 0.9,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 0
+        },
+        {
+          "t": 1.0,
+          "location_cm": [
+            150,
+            60,
+            22
+          ],
+          "grip": 1
+        },
+        {
+          "t": 1.8,
+          "location_cm": [
+            150,
+            60,
+            120
+          ]
+        },
+        {
+          "t": 3.0,
+          "location_cm": [
+            20.89,
+            218.45,
+            151.58
+          ]
+        },
+        {
+          "t": 3.4,
+          "location_cm": [
+            20.89,
+            218.45,
+            151.58
+          ]
+        },
+        {
+          "t": 3.4222,
+          "location_cm": [
+            20.81,
+            217.6,
+            151.75
+          ]
+        },
+        {
+          "t": 3.4444,
+          "location_cm": [
+            20.6,
+            215.07,
+            152.24
+          ]
+        },
+        {
+          "t": 3.4667,
+          "location_cm": [
+            20.23,
+            210.84,
+            153.07
+          ]
+        },
+        {
+          "t": 3.4889,
+          "location_cm": [
+            19.72,
+            204.93,
+            154.23
+          ]
+        },
+        {
+          "t": 3.5111,
+          "location_cm": [
+            19.07,
+            197.32,
+            155.72
+          ]
+        },
+        {
+          "t": 3.5333,
+          "location_cm": [
+            18.27,
+            188.03,
+            157.54
+          ]
+        },
+        {
+          "t": 3.5556,
+          "location_cm": [
+            17.33,
+            177.04,
+            159.7
+          ]
+        },
+        {
+          "t": 3.5778,
+          "location_cm": [
+            16.24,
+            164.37,
+            162.18
+          ]
+        },
+        {
+          "t": 3.6,
+          "location_cm": [
+            15.0,
+            150.0,
+            165.0
+          ],
+          "grip": 1
+        },
+        {
+          "t": 3.6111,
+          "location_cm": [
+            14.35,
+            142.39,
+            166.49
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6206,
+          "location_cm": [
+            14.12,
+            139.67,
+            171.96
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6302,
+          "location_cm": [
+            13.92,
+            137.44,
+            176.43
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6397,
+          "location_cm": [
+            13.78,
+            135.71,
+            179.91
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6492,
+          "location_cm": [
+            13.67,
+            134.47,
+            182.39
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6587,
+          "location_cm": [
+            13.6,
+            133.73,
+            183.88
+          ],
+          "grip": 0
+        },
+        {
+          "t": 3.6683,
+          "location_cm": [
+            13.58,
+            133.48,
+            184.38
+          ],
+          "grip": 0
+        },
+        {
+          "t": 4.4683,
+          "location_cm": [
+            14.73,
+            146.85,
+            214.38
+          ],
+          "grip": 0
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "max_joint_stretch_cm": 2.0
+  }
+}

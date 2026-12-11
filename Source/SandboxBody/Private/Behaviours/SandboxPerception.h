@@ -62,4 +62,6 @@ private:
 	FVector GuardPointCm = FVector::ZeroVector;
 	/** Whether the guard's hand has been placed yet; and the hand a fall's reach leaves to the guard's release for that whole fall. */
 	bool bGuardPlaced = false;
+	/** perception.guard_graded_things: until when a thing seen coming at the head keeps the graded guard's hands before the face. */
+	double ThingGuardUntilS = -1.0;
 };

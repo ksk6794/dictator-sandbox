@@ -1843,6 +1843,17 @@ struct FSandboxPerceptionTuning
 	 * Guard and Anticipate (a session with -Perception has both).
 	 */
 	double GuardThings = 0.0;
+	/**
+	 * The Morphix comparison (11 December 2026): GuardGradedThings 1: a thing (not a hand) the body has noticed coming at its head raises
+	 * the graded guard's both hands before the face at once, as a fist at the face would (its gap taken as 0), and keeps them there for
+	 * GuardGradedThingsHoldS after it was last a threat; they come down over GuardFallS. Only with GuardGraded. 0: none. s. Before the
+	 * face for a thing: GuardGradedThingsForeCm ahead of the chest and GuardGradedThingsSpreadCm to each side, in place of the fist's
+	 * GuardFaceForeCm and GuardFaceSpreadCm (with those the hands stood beside the cheeks and a box passed between them). cm.
+	 */
+	double GuardGradedThings = 0.0;
+	double GuardGradedThingsHoldS = 0.0;
+	double GuardGradedThingsForeCm = 0.0;
+	double GuardGradedThingsSpreadCm = 0.0;
 	double GuardReadyFarCm = 0.0;
 	double GuardReadyNearCm = 0.0;
 	double GuardFaceFarCm = 0.0;
