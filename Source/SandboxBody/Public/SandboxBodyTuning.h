@@ -843,6 +843,12 @@ struct FSandboxBalanceTuning
 	 */
 	double StepEaseTiltDegPerS = 0.0;
 	/**
+	 * AQ-20's part (C25's limit): a step eases in over the swing knee's change between the two frames divided by this, when that
+	 * is longer: a body going down over its feet has its swing foot's point out of the leg's reach in its own frame, within it in
+	 * the stance's, and the knee's target straightened 40 degrees in a frame as the ease ended. 0: off. Degrees a second.
+	 */
+	double StepEaseKneeDegPerS = 0.0;
+	/**
 	 * How fast a recovery step aimed anew in the air may move its target: the foot's point follows the target, and an aim
 	 * that moved by 21 cm in a tick (a push that had been held let go, and the capture point lost its share at once) took
 	 * the foot and the leg's targets with it in one frame. 0: no bound. Centimetres a second.

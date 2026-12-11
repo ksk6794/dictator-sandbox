@@ -11437,3 +11437,15 @@ every hash of the set without the switch and the thigh kick's jump is 211 to 253
 suite at 1 with the set and 2 cm (`Saved\Suites\aq20_set6`): 14 fail for 16, none new, `strike_punch_belly_steps` and
 `life_second_blow_gathers` pass, C25 476.9 N*m in `prop_chair_strikes_back`; at 0 with the switch and 2 cm, 440 of 440, 15 moved;
 at the files every hash of `rev579`.
+
+**`balance.step_ease_knee_deg_per_s`: C25 at 1 kept.** Under the thigh kick's jump lay another at 1, 476.9 N*m in
+`prop_chair_strikes_back` (477 to 499 in five nudges), and at 0 the same knee straightening, 40 degrees in a frame, 239 to 447 N*m
+in five nudges (one over the limit: at the files C25 holds by luck there). A log of the swing leg: at the lift the foot's point is 67
+cm from the hip in the stance's frame and 97 in the body's own, out of reach; the frame blend of 0.05 s ends and the knee's target
+straightens 44 degrees in a frame. As `step_ease_tilt_deg_per_s` does for the pelvis's tilt, a step now eases in over the swing knee's
+change between the two frames over a rate (52 degrees there). Five nudges each at 1 with the set: 500 degrees/s brought the chair to
+194 to 319 N*m but felled `push_thigh_200_stumbles` in two and left `push_chest_80_steps` stepping in one; 800: chair 209 to 308, both
+pushes as without it in all five, the thigh kick and the wall's braces pass in all five. The suite at 1 with the set and 800
+(`Saved\Suites\aq20_set8`): 14 fail, every one among the 16 the owner accepted and FR-63's, no limit of the whole set broken (C25
+kept for the first time at 1); 6 scenarios moved against `aq20_set6`. At 0 with 800 alone: `strike_punch_forearm` ends staggering
+(four of five nudges fail at 0, none at 1): the rule goes on only with 1. At the files every hash of `rev579`.

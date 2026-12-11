@@ -946,6 +946,30 @@ void FSandboxStepper::StartSwing(const FSandboxStepRecord& Plan, const TArray<FV
 	// snapped its calf at 31 to 48 rad/s.)
 	Body.Swing.StartOffset = Body.Placement[Side].Mode != USandboxBodyController::EPlacement::None ? Body.Placement[Side].SettledPoint() - Record.From : FVector::ZeroVector;
 	Body.Swing.Point = Record.From + Body.Swing.StartOffset;
+	// AQ-20's part (balance.step_ease_knee_deg_per_s): and as long as the swing knee's change between the frame the leg was solved in
+	// and the body's own over that rate, when that is longer. The knee's bend from the hip's distance to the foot's point, the leg
+	// taken as two equal halves and held to its reach. (A body going down over a chair: 67 cm from the hip in the stance's frame, 97
+	// in its own, out of the leg's reach; the knee's target straightened 44 degrees in a frame, 477 N*m.)
+	if (Limits.StepEaseKneeDegPerS > 0.0 && Body.LegLengthCm[Side] > 0.0)
+	{
+		const USandboxBodyController::FFootPlacement& Placed = Body.Placement[Side];
+		const FTransform FromFrame = Placed.bHasLastFrame ? Placed.LastFrame : Body.FrameTransform(USandboxBodyController::EFrame::Stance, Side);
+		const double LengthCm = Body.LegLengthCm[Side];
+		const double ReachCm = Limits.LegExtensionMax * LengthCm;
+		const auto KneeBendDeg = [&](const FTransform& Frame)
+		{
+			const double DistanceCm = FMath::Min(FVector::Dist(Frame.TransformPosition(Body.HipReferenceCs[Side]), Body.Swing.Point), ReachCm);
+			return 180.0 - FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(1.0 - 2.0 * FMath::Square(DistanceCm / LengthCm), -1.0, 1.0)));
+		};
+		const double KneeChangeDeg = FMath::Abs(KneeBendDeg(FromFrame) - KneeBendDeg(Body.Mesh->GetComponentTransform()));
+		const double KneeEaseS = FMath::Min(KneeChangeDeg / Limits.StepEaseKneeDegPerS, 0.8 * DurationS);
+		if (KneeEaseS > Body.Swing.EaseS)
+		{
+			Body.Swing.EaseS = KneeEaseS;
+			UE_LOG(LogSandbox, Display, TEXT("Body controller: the step begun at %.3f s with its knee %.1f degrees apart in the two frames eases in over %.3f s"),
+				Body.ElapsedS, KneeChangeDeg, Body.Swing.EaseS);
+		}
+	}
 	Body.Swing.VelocityCmS = FVector::ZeroVector;
 	Body.Swing.Across = 0.0;
 	Body.Swing.Descent = 0.0;
