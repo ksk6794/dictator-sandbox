@@ -11413,3 +11413,7 @@ it must) it catches and stands in all five. The suite at 1 with the set (`balanc
 `life.follow_lifted_margin_cm` 0, `fall.catch_least_s` 0.05): 16 fail for 18, `fall_wall_side_braces` and `fall_hurt_wall_side`
 pass, none new, C25 482.8 in `strike_kick_thigh` as before (`Saved\Suites\aq20_set4`); at 0 with 0.05 alone 440 of 440, one
 scenario moved (`fall_hurt_wall_side`); at the files every hash of `rev579`.
+
+**The owner on films 4 and 8 after the fixes** (`Saved\Films\aq20_review\fixes.html`, ПРОБА with the set of `Saved\Suites\aq20_set4`):
+«Посмотрел, стало лучше». Left for AQ-20: C25's jump at 1 (482.8 N*m in `strike_kick_thigh`, the landing's height), then the 15
+checks the owner found only different, reset to 1's figures, before 1 goes into the files.
