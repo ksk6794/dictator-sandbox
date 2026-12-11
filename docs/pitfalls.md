@@ -1206,6 +1206,10 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   controller's again (decision 583).
 - **A new source file's name is checked against every module's before it is written.** A part named `SandboxBodyStates` overwrote the
   state machine's `.cpp` and shadowed its public header (point 9, step 5); the link failed, and the part was named `SandboxBodyStateFlow`.
+- **A `.ps1` file without a byte order mark is read by Windows PowerShell 5.1 in the machine's code page.** (12 December 2026.) A
+  script in the scratchpad that called `Tools\film-pair.ps1 -LabelA "сейчас" -LabelB "новое"` wrote the labels as mojibake on the
+  film (`Saved\Films\shu_chair43`), and nothing failed; the same call from Git Bash gave the right letters. Call with a label that is
+  not ASCII from Git Bash, or write the script with a byte order mark, and look at a frame of the pair.
 - **Git Bash turns an argument that begins with `/` into a Windows path.** (2 December 2026.) `-Item
   '/MetaHumanCharacter/Optional/...'` given to a PowerShell script from Git Bash arrived as `C:/Program Files/Git/MetaHumanCharacter/...`;
   the editor found no such asset and the step went on without it (three builds of the MetaHuman with no hair). Set
