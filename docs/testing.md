@@ -11407,7 +11407,9 @@ FR-63; the scenario's check stays for that part.
 0.069 s to the wall's impact; a catch begins only with `fall.catch_blend_s` (0.08 s) left, and none began. New,
 `fall.catch_least_s` (0.08 in the files, the blend's figure: the suite at the files all of `rev579`'s hashes): the least time a
 catch begins with, its placement coming in over the time left when that is less than the blend. At 1 with 0.05 (and with 0.03)
-the arm catches on all five nudges; the body then stands on three of five (at 0, four of five: its fall after the catch is the
-fall's chance). The suite at 1 with the set (`balance.arm_blend_by_reference` 1, `life.follow_lifted_margin_cm` 0,
-`fall.catch_least_s` 0.05): 17 fail for 18, `fall_hurt_wall_side` passes, none new, C25 482.8 (`Saved\Suites\aq20_set3`); at 0
-with 0.05 alone 440 of 440, one scenario moved (`fall_hurt_wall_side`).
+the arm catches on all five nudges, but brought in over the time left (0.05 s) it jerked the body over in two of five and broke
+C25's limit in one; without the late catch the body stood in all five. Kept at its own pace (`catch_blend_s`, after the impact if
+it must) it catches and stands in all five. The suite at 1 with the set (`balance.arm_blend_by_reference` 1,
+`life.follow_lifted_margin_cm` 0, `fall.catch_least_s` 0.05): 16 fail for 18, `fall_wall_side_braces` and `fall_hurt_wall_side`
+pass, none new, C25 482.8 in `strike_kick_thigh` as before (`Saved\Suites\aq20_set4`); at 0 with 0.05 alone 440 of 440, one
+scenario moved (`fall_hurt_wall_side`); at the files every hash of `rev579`.
