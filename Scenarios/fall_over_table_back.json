@@ -28,5 +28,5 @@
     "max_joint_stretch_cm": 2.0
   },
   "map": "/Game/Generated/Maps/GetUpRoom",
-  "comment": "A push into the chest from ahead with the table behind: the body falls backward over its edge (the Morphix comparison, motion 2). The body faces +y unturned (the controller judges its fall's way in the frame it started in)."
+  "comment": "A push of 200 N*s into the chest from ahead with the table behind: the body falls backward onto the table, slides off its edge and comes down beside its leg (the Morphix comparison, motion 2)."
 }
