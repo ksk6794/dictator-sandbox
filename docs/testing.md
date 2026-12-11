@@ -11664,3 +11664,25 @@ Against `rev585` 39 scenarios moved, 9 beyond an outcome's tolerance: the falls 
 **`fall_hurt_wall_forward`** reaches forward onto the wall's floor, its palm then 33 cm from the face it gives up holding, and gets up at its
 second attempt (3.59 to 8.69 s). Unit tests 128. Baseline `rev586`.
 
+## Decision 587: a body spawned turned (11 December 2026)
+
+Found by the motions' session: a body spawned at yaw 90 and pushed backward over a table was judged to fall "left". The support's frame
+(`FSandboxBodySupport::SupportFrame`) was the feet's mean turn since the start, so a body spawned turned was taken to face +y by every
+reader of the frame: the fall's way (`ChooseFallWay`, `FallWayWeights`, so the blend's ways too), the stepping strategies' forward and
+sideways, the cross step's forward (`FSandboxStepper::CrossForward`), the sway and the idle life's shift. `TakeStartFacing` takes the mesh's
+turn about the vertical when the assists are set up; the frame and the cross step carry it (`FacingAfter`). Below a millionth of a radian
+the body is unturned and its frame stays the identity it was.
+
+The measure (`Saved\Sweeps\turn90_before`, `turn90_after`): the 83 scenarios whose events are impulses alone, each copied as it is and
+turned by 90 degrees about the body's place (the body's `rotation_deg` and every impulse's direction):
+
+| | Turned behaves otherwise (state, steps, first touch, R3's turn and catch, hands first, failed checks) | Turned fails | Unturned fails |
+| --- | --- | --- | --- |
+| Before | 60 of 83 | 18 (`legs_chest_80_stays` fell, `legs_two_chest_stands` 7 steps for 3, `push_chest_30_over_tenth_steps`, covers' timings) | 0 |
+| After | 2 of 83 | 1 (`legs_back_40_steps`: 3 steps for 2, its feet 10.1 cm for 15) | 0 |
+
+The unturned copies' hashes are the same before and after (83 of 83). The suite 434 of 434 against `rev586`: the two bodies spawned turned
+and laid down moved, `getup_laid_beside_table_back` within every tolerance and `getup_laid_beside_table_front` no longer falling again as it
+rises (up in 4.28 s for 5.61); 430 the same. Two scenarios keep the mend: `hit_chest_200_side_falls_turned` and `legs_chest_80_stays_turned`
+(the second fell before), both and the two laid ones passing on seeds 0, 1 and 2 (`Saved\Sweeps\turn3s`). Baseline `rev587`. The game spawns
+its body unturned, so nothing a player sees changes; the scorecard reads unturned bodies only and is unchanged by construction.

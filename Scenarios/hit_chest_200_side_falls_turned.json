@@ -1,0 +1,42 @@
+{
+  "name": "hit_chest_200_side_falls_turned",
+  "duration_s": 10.0,
+  "body": {
+    "character": "default",
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "rotation_deg": [
+      0,
+      90,
+      0
+    ]
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 200,
+      "direction": [
+        0.0,
+        1.0,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "max_rest_after_fall_s": 3.1,
+    "max_energy_gain_j": 40.0,
+    "max_body_penetration_cm": 2.0,
+    "max_self_penetration_cm": 2.0,
+    "end_state": "lying",
+    "fell": true,
+    "min_fall_time_s": 3.0,
+    "max_joint_stretch_cm": 2.0
+  },
+  "description": "turned by 90 degrees about the vertical: falls to its side with its arm out as unturned (decision 587)"
+}

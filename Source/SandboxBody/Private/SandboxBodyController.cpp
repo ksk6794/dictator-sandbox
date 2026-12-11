@@ -339,7 +339,8 @@ void USandboxBodyController::ChooseFallWay()
 	FVector SupportLocation;
 	FQuat SupportRotation;
 	PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
-	// The body's own forward and left on the floor (it faces +y and its left is +x when it stands unturned).
+	// The body's own forward and left on the floor (it faces +y and its left is +x when it stands unturned; the support's frame
+	// carries its turn at Start).
 	FVector Forward = Turned.RotateVector(SupportRotation.RotateVector(FVector(0.0, 1.0, 0.0)));
 	Forward.Z = 0.0;
 	if (!Forward.Normalize())

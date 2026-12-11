@@ -1040,8 +1040,8 @@ FVector2D FSandboxStepper::CrossForward(int32 StanceSide) const
 		FQuat Tilt;
 		(Foot->GetUnrealWorldTransform().GetRotation() * FootAssist->StartRotation.Inverse()).ToSwingTwist(FVector::UpVector, Tilt, Yaw);
 	}
-	// The character faces +y at Start.
-	const FVector Forward3 = Yaw.RotateVector(FVector(0.0, 1.0, 0.0));
+	// The character faces +y at Start, turned as it was spawned.
+	const FVector Forward3 = Body.PartBodySupport->FacingAfter(Yaw).RotateVector(FVector(0.0, 1.0, 0.0));
 	return FVector2D(Forward3.X, Forward3.Y).GetSafeNormal();
 }
 

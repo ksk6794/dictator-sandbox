@@ -816,6 +816,12 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
 - **A body spawned turned takes that turn for standing.** The controller's references are the pose it starts in: spawned lying
   (`body.rotation_deg`), the assist held it lying and called it a stagger, or the get-up's clip was laid 40 cm from it. A body to lie
   is laid after its control starts (`body.laid_deg`).
+- **A body spawned turned about the vertical was taken to face +y.** The support's frame counted the feet's turn since the start,
+  so the turn a body was spawned with was lost, and every reader of the frame (the fall's way, the fall's blend, the stepping strategies'
+  forward and sideways, the sway) took the body to face +y: one spawned at yaw 90 and pushed backward over a table was judged to fall
+  "left" and lay on it with both arms at the ceiling (11 December 2026, the motions' session). Of 83 scenarios struck by impulses alone
+  and turned by 90 degrees, 60 behaved otherwise than unturned and 18 failed. Mended by decision 587 (the frame carries the turn at the
+  start: 2 and 1 left). A new reader of a world direction as "the body's forward" takes it from the support's frame, never from +y.
 - **A clip's name is not what it begins with.** R2's plan had the body roll from its side to its back or front "by the sample's
   `M_ragdoll_getup_roll_L` and `_R`"; read by the motion library (27 November, `control.motion_library`), both begin with the pelvis
   38 to 47 cm up, 2 m from where they end, and only a foot (or nothing) on the floor: they get a body up out of a dive's roll, not a

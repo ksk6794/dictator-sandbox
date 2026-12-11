@@ -202,6 +202,7 @@ bool FSandboxBodySetup::StartBody(USkeletalMeshComponent* InMesh, const FSandbox
 
 	// The anchors of pelvis, chest and head belong to the support, not to the place of spawn: they are kept in
 	// the frame of the feet's anchors, and follow it when a foot is planted elsewhere.
+	Body.PartBodySupport->TakeStartFacing();
 	{
 		FVector SupportLocation;
 		FQuat SupportRotation;

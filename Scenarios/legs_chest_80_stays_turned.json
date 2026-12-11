@@ -1,0 +1,53 @@
+{
+  "name": "legs_chest_80_stays_turned",
+  "duration_s": 9.0,
+  "body": {
+    "character": "default",
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "control": "active",
+    "rotation_deg": [
+      0,
+      90,
+      0
+    ]
+  },
+  "events": [
+    {
+      "t": 3.0,
+      "type": "impulse",
+      "body": "spine_04",
+      "impulse_ns": 80,
+      "direction": [
+        1.0,
+        -0.0,
+        0
+      ]
+    }
+  ],
+  "expect": {
+    "fell": false,
+    "end_state": "standing",
+    "max_stance_error_cm": 8.0,
+    "max_feet_apart_error_cm": 1,
+    "max_feet_fore_aft_cm": 8.0,
+    "max_energy_gain_j": 1.0,
+    "max_joint_stretch_cm": 2.0,
+    "measures": {
+      "control.pose.command_jump_max_nm": {
+        "max": 439.0
+      },
+      "control.recovery_steps.0.foot": {
+        "equals": "foot_r"
+      }
+    },
+    "min_recovery_steps": 1,
+    "max_recovery_steps": 2,
+    "min_follow_steps": 1,
+    "min_feet_travel_cm": 30.0
+  },
+  "description": "turned by 90 degrees about the vertical: stays standing as unturned (decision 587; before it, it fell)"
+}

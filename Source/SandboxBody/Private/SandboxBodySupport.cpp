@@ -143,7 +143,21 @@ void FSandboxBodySupport::SupportFrame(FVector& OutLocation, FQuat& OutRotation)
 		++Feet;
 	}
 	OutLocation = Feet > 0 ? Sum / Feet : FVector::ZeroVector;
-	OutRotation = Feet > 0 ? FQuat(FVector::UpVector, YawSum / Feet) : FQuat::Identity;
+	OutRotation = FacingAfter(Feet > 0 ? FQuat(FVector::UpVector, YawSum / Feet) : FQuat::Identity);
+}
+
+void FSandboxBodySupport::TakeStartFacing()
+{
+	// A body spawned turned (found on 11 December 2026 by the motions' session: one turned by 90 degrees that fell back was judged to
+	// fall to its left, as the support's frame took +y for its forward). Below a millionth of a radian it is unturned and its frame
+	// stays the identity it always was.
+	constexpr double UnturnedRad = 1e-6;
+	FQuat Tilt;
+	FQuat Twist;
+	(Body.Mesh ? Body.Mesh->GetComponentQuat() : FQuat::Identity).ToSwingTwist(FVector::UpVector, Tilt, Twist);
+	const double Yaw = FMath::UnwindRadians(Twist.GetTwistAngle(FVector::UpVector));
+	bTurnedAtStart = FMath::Abs(Yaw) > UnturnedRad;
+	StartFacing = bTurnedAtStart ? FQuat(FVector::UpVector, Yaw) : FQuat::Identity;
 }
 
 

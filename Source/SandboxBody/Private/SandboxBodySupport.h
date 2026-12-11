@@ -21,8 +21,15 @@ public:
 
 	/** How far the capture point is inside the support it is judged against: the feet that stand, or the last ones that did. cm. */
 	double DecisionMarginCm() const;
-	/** The support's frame from the feet's anchors: the point between them, and their mean turn about the vertical since Start. */
+	/**
+	 * The support's frame from the feet's anchors: the point between them, and their mean turn about the vertical since Start
+	 * after the way the body faced at Start (StartFacing), so that the frame's +y is the body's forward.
+	 */
 	void SupportFrame(FVector& OutLocation, FQuat& OutRotation) const;
+	/** The way the body faced at Start: the mesh's turn about the vertical (the mesh faces +y), taken when the assists are set up. */
+	void TakeStartFacing();
+	/** The body's turn about the vertical at Start after a turn since then (both about the vertical): Turn itself for a body that faced +y. */
+	FQuat FacingAfter(const FQuat& Turn) const { return bTurnedAtStart ? Turn * StartFacing : Turn; }
 	/** The assist's target of a body: its anchor, moved with the lean in proportion to the body's height. */
 	FTransform AssistGoal(const USandboxBodyController::FAssist& Assist) const;
 	void SetAssistTarget(const USandboxBodyController::FAssist& Assist);
@@ -44,6 +51,9 @@ public:
 	void GetControlView(FSandboxBodyControlView& OutView) const;
 
 private:
+	/** TakeStartFacing's: the mesh's turn about the vertical at Start, and whether it is turned at all (an unturned body's frame is left exactly as it was). */
+	FQuat StartFacing = FQuat::Identity;
+	bool bTurnedAtStart = false;
 	double FallSignHeldS = 0.0;
 	bool bFallSignWasUp = false;
 };

@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 586 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 587 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1035,7 +1035,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 587 rows (586 numbers; two rows carry the number 390): 355 in force, 169 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 588 rows (587 numbers; two rows carry the number 390): 356 in force, 169 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1626,6 +1626,7 @@ Of the register's 587 rows (586 numbers; two rows carry the number 390): 355 in 
 | 584 | 12-11 | tools, process | in force | The audit's open ends by the owner's seven answers: 20 switches at 0 go with their code, R3's three fall poses to him on films, R4's twelve to R4, perception to the headset session; point 8 and the tuning header measured first; AQ-7's rest made, AQ-5/15/26's closed |
 | 585 | 12-11 | falls, balance | in force | The owner on four films: fall.sit and fall.curl deleted; fall.blend to be on, a part; the matrix's push that falls since 582 to be mended, a part |
 | 586 | 12-11 | falls | in force | fall.blend on by the owner's yes to its films: 0.75, read at 0.6 s, arms let go when held, caught or down, all at the trunk's touch; not in a knockdown by the head nor a fall backward; C18 out by 0.03 s |
+| 587 | 12-11 | balance, falls | in force | A body spawned turned faces where it was spawned: the support's frame carries its turn at the start (it took +y); no unturned body's hash moved |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
