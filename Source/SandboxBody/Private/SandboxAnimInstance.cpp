@@ -141,6 +141,7 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 					Added.bAnatomicHinge = Instance->AnatomicHinge.Contains(Limb.Target.EndMeshBoneIndex);
 					Added.bTwistHold = Instance->ArmTwistHold > 0;
 					Added.bBlendByReference = Instance->bArmBlendByReference;
+					Added.bBlendByLift = Instance->bArmBlendByLift;
 					Added.TwistHoldWay = Instance->ArmTwistHold;
 				}
 				else
@@ -466,7 +467,7 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			// with the decisions a frame sooner (AQ-20), passed 130 degrees from it, the target went to 166 degrees and the arm stayed caught
 			// 40 cm from the face. Chosen once, in the blend's first frame, and gone on with as every blend goes on (FBlendWay).
 			bool bRootLonger = false;
-			if (Limb.bBlendByReference && !bGoesOn)
+			if ((Limb.bBlendByReference || Limb.bBlendByLift) && !bGoesOn)
 			{
 				const FQuat From = RootBefore.GetRotation();
 				const FQuat To = RootTransform.GetRotation();
@@ -477,8 +478,31 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 					const FQuat Reference = Container.GetRefPoseTransform(Root).GetRotation();
 					const FQuat Shorter = FQuat::Slerp(From, To, 0.5).GetNormalized();
 					const FQuat Longer = FQuat::SlerpFullPath(From, (From | To) >= 0.0 ? To * -1.0 : To, 0.5).GetNormalized();
-					bRootLonger = (AboveRotation.Inverse() * Longer).GetNormalized().AngularDistance(Reference) <
-						(AboveRotation.Inverse() * Shorter).GetNormalized().AngularDistance(Reference);
+					if (Limb.bBlendByLift)
+					{
+						// (balance.arm_blend_by_lift) The way on which the elbow's lowest point over the floor, at a quarter, a half and three
+						// quarters of the turn, is the higher. A floor or a trunk is what stops an arm: the way nearer the reference took the
+						// elbow of an arm along the side of a body on its back down into them, and the arm stayed caught there for 2.4 s.
+						const FVector Up = Component.GetRotation().UnrotateVector(FVector::UpVector);
+						const FVector ElbowLocal = From.UnrotateVector(MiddleBefore.GetLocation() - RootBefore.GetLocation());
+						const FQuat Far = (From | To) >= 0.0 ? To * -1.0 : To;
+						const auto Lowest = [&From, &To, &Far, &ElbowLocal, &Up](bool bLonger)
+						{
+							double Least = TNumericLimits<double>::Max();
+							for (const double At : { 0.25, 0.5, 0.75 })
+							{
+								const FQuat Turn = (bLonger ? FQuat::SlerpFullPath(From, Far, At) : FQuat::Slerp(From, To, At)).GetNormalized();
+								Least = FMath::Min(Least, Turn.RotateVector(ElbowLocal) | Up);
+							}
+							return Least;
+						};
+						bRootLonger = Lowest(true) > Lowest(false);
+					}
+					else
+					{
+						bRootLonger = (AboveRotation.Inverse() * Longer).GetNormalized().AngularDistance(Reference) <
+							(AboveRotation.Inverse() * Shorter).GetNormalized().AngularDistance(Reference);
+					}
 				}
 			}
 			const auto Blend = [&Way, bGoesOn, Share, bRootLonger](int32 Which, const FQuat& From, const FQuat& To)

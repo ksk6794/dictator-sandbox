@@ -654,6 +654,17 @@ struct FSandboxBalanceTuning
 	double PullWalkConeDeg = 0.0;
 	FString PullWalkWays;
 	/**
+	 * R4 by recorded motion (decision 237's way 2): a blow into the upper trunk of push_walk_from_ns to push_walk_to_ns that asks an upright,
+	 * unheld body for a step (balance.chosen_step) is walked off through the recorded walk of the blow's way (the pull walk's list), laid
+	 * along the blow, at the pace the blow gives the body against the walk's own speed (within pull_walk_rate_min and _max), and left for
+	 * its recorded stop at the join push_walk_ns_per_join of the blow apart (the first join below that); the lead is the own lead
+	 * (balance.own_lead_*), as the pull walk's. 0: the body's own steps, as before.
+	 */
+	double PushWalk = 0.0;
+	double PushWalkFromNs = 0.0;
+	double PushWalkToNs = 0.0;
+	double PushWalkNsPerJoin = 0.0;
+	/**
 	 * R4, the walk after a pull turned to the hand (decision 434): with pull_walk_turn 1 a pull to a side, whose way in the list has a
 	 * turned walk (a way with "turn" true and the same angle_deg), is walked as a person pulled by the wrist walks, facing where the hand
 	 * goes: the turned walk's clip (a walk straight ahead) is laid with pull_walk_turn_first_share of the angle from the body's facing to
@@ -955,6 +966,12 @@ struct FSandboxBalanceTuning
 	 * sign of a product near nothing chose (a palm laid on the face of a body on its back: the arm caught 40 cm off in one of two runs).
 	 */
 	double ArmBlendByReference = 0.0;
+	/**
+	 * For a body that lies, such a near half turn by the way on which the elbow keeps highest over the floor (sampled at a quarter, a half
+	 * and three quarters of the turn), in place of the reference's (0 or 1). The head's cover and the phase of the breath (11 December 2026):
+	 * the reference's way took the elbow of an arm along the side into the floor and the trunk, the palm 50 cm off the head for 2.4 s.
+	 */
+	double ArmBlendByLift = 0.0;
 	/** After a stagger the anchors of pelvis, chest and head glide over the new support in this long, whatever room it leaves (0: as every glide). s. */
 	double SettleFollowS = 0.0;
 	/**
@@ -1990,6 +2007,12 @@ struct FSandboxBehaviourTuning
 	double BreathInS = 0.0;
 	/** How long the body has lain before its breath comes in, s (0: at once). */
 	double BreathAfterS = 0.0;
+	/**
+	 * C18: the breath comes in sooner once every part of the lying body has gone no further than breath_still_cm for breath_still_s, and
+	 * stays (0: only after breath_after_s). Decision 586 left C18 out by 0.03 s: the blend's flatter landing comes to rest sooner.
+	 */
+	double BreathStillS = 0.0;
+	double BreathStillCm = 0.0;
 	/**
 	 * L1, the breath of a body on its chest (the owner, 29 November 2026: "better that the breath be more visible"): the share of
 	 * poses.breath_front a body breathes by when its front looks at the floor, in place of poses.breath: none while the trunk's front

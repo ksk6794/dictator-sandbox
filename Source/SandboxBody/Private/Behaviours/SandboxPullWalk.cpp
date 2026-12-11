@@ -278,6 +278,11 @@ void FSandboxPullWalk::Update(double DeltaTime)
 			Turned = Held;
 		}
 	}
+	// R4 (balance.push_walk): a blow that asks for a step is walked off by the recorded walk of its way.
+	if (!Run.bActive && Limits.PushWalk > 0.5 && StartPushWalk())
+	{
+		return;
+	}
 	// A pull that begins a walk: the hold that pulls hardest along the floor, on a body that stands with nothing else under way.
 	const FSandboxBodyHold* Pulling = Turned;
 	double PullN = Turned ? FVector2D(Turned->PullN.X, Turned->PullN.Y).Size() : 0.0;
@@ -465,6 +470,83 @@ void FSandboxPullWalk::Stop(const TCHAR* Why)
 			Body.ElapsedS, Why, Run.FeltN | Run.Dir, (Run.HoldVel | Run.Dir) * 0.01, Body.ClipHold.Rate, Body.ClipHold.TimeS, Join.LeaveS, *Join.Stop, Join.FromS);
 	}
 	Run.bStopping = true;
+}
+
+bool FSandboxPullWalk::StartPushWalk()
+{
+	const FSandboxBalanceTuning& Limits = Body.Tuning.Balance;
+	const USandboxBodyController::FChosenStep& Chosen = Body.StepChosen;
+	// A step a blow chose in this tick (balance.chosen_step), within the blows that are walked off: lighter ones are the body's own small
+	// step, heavier ones its own stagger and fall.
+	if (!Chosen.bPending || Chosen.bLed || Chosen.bAgain || Chosen.bBegun || Chosen.AskedS < Body.ElapsedS - KINDA_SMALL_NUMBER ||
+		Chosen.Ns < Limits.PushWalkFromNs || Chosen.Ns > Limits.PushWalkToNs || Chosen.Way.IsNearlyZero())
+	{
+		return false;
+	}
+	// On its feet, its own: no hand holds it, nothing leads it or places its feet, no foot in the air, no mechanism under way.
+	const bool bOnFeet = (Body.States.Now == ESandboxBodyState::Standing || Body.States.Now == ESandboxBodyState::Flinch || Body.States.Now == ESandboxBodyState::Stagger) &&
+		Body.IsUpright();
+	if (!bOnFeet || Body.Sense.Holds.Num() > 0 || Body.IsClipLed() || !Body.ClipHold.Path.IsEmpty() || Body.Swing.bActive || Body.PlacedFeet.Num() > 0 ||
+		Body.Stepper->PendingStep().bActive || Body.InMechanics() || Body.bLeadTripped || !ReadSpec())
+	{
+		return false;
+	}
+	const FVector2D Dir = Chosen.Way.GetSafeNormal();
+	const FVector Facing = Body.PartBodyClips->BodyFacing();
+	const FVector2D Facing2(Facing.X, Facing.Y);
+	// (The body's left is the facing turned from +y toward +x, as for a pull.)
+	const double AngleDeg = -FMath::RadiansToDegrees(FMath::Atan2(Facing2 ^ Dir, Facing2 | Dir));
+	double OffDeg = 0.0;
+	const int32 WayIndex = WalkSpec.NearestWay(AngleDeg, OffDeg);
+	if (!WalkSpec.Ways.IsValidIndex(WayIndex) || WalkSpec.Ways[WayIndex].Joins.Num() == 0)
+	{
+		return false;
+	}
+	const FSandboxWalkWay& Way = WalkSpec.Ways[WayIndex];
+	// The pace: the speed the blow gives the whole body against the walk's own.
+	const double MassKg = Body.WeightN / FMath::Max(Body.GravityCmS2 * 0.01, KINDA_SMALL_NUMBER);
+	const double BlowMps = MassKg > 0.0 ? Chosen.Ns / MassKg : 0.0;
+	const double Rate = FMath::Clamp(BlowMps / FMath::Max(Way.SpeedMps, KINDA_SMALL_NUMBER), Limits.PullWalkRateMin, Limits.PullWalkRateMax);
+	// How far: a later join of the start for a harder blow.
+	const int32 JoinIndex = Limits.PushWalkNsPerJoin > 0.0 ? FMath::Clamp(FMath::FloorToInt32(Chosen.Ns / Limits.PushWalkNsPerJoin), 0, Way.Joins.Num() - 1) : 0;
+	const FSandboxWalkJoin& Join = Way.Joins[JoinIndex];
+	// The walk is led with the carry's whole share, as the pull's.
+	constexpr double WholeShare = 1.0;
+	FString Error;
+	Body.bOwnLead = true;
+	Body.OwnLayFacing = FQuat(FVector::UpVector, FMath::DegreesToRadians(Way.AngleDeg)).RotateVector(FVector(Dir.X, Dir.Y, 0.0));
+	Body.bLaysOwnClip = true;
+	bool bLed = Body.SetClipPose(WalkSpec.ClipPath(Way.Start), 0.0, 1.0, Error, WholeShare);
+	Body.bLaysOwnClip = false;
+	Body.OwnLayFacing = FVector::ZeroVector;
+	if (bLed && !Body.IsClipLed())
+	{
+		Body.ReleaseClipPose();
+		bLed = false;
+		Error = TEXT("the clip cannot lead the body");
+	}
+	if (!bLed)
+	{
+		Body.bOwnLead = false;
+		Run = FSandboxPullWalkRun();
+		UE_LOG(LogSandbox, Warning, TEXT("Body controller: the blow's walk cannot be led: %s"), *Error);
+		return false;
+	}
+	Body.ChainClipPose(WalkSpec.ClipPath(Join.Stop), Join.LeaveS, Join.FromS, true);
+	Body.ClipHold.Rate = Rate;
+	Body.PartBodyMuscles->PushTuningToControls();
+	// Walked to its stop from the start: the stop's end lets the lead go (Update's stopping branch), a hit or a fall drops it.
+	Run.bActive = true;
+	Run.bStopping = true;
+	Run.StopStandsS = Join.StandsS;
+	Run.StartPath = Body.ClipHold.Path;
+	Run.Way = WayIndex;
+	Run.Dir = Dir;
+	Run.Pace = Rate;
+	Body.StepChosen.bPending = false;
+	UE_LOG(LogSandbox, Display, TEXT("Body controller: a blow of %.1f N*s at %.3f s is walked off: the way '%s' (%.0f degrees off the blow's), %s to %.2f s and %s from %.2f s, pace %.2f (the blow %.2f m/s)"),
+		Chosen.Ns, Body.ElapsedS, *Way.Name, OffDeg, *Way.Start, Join.LeaveS, *Join.Stop, Join.FromS, Rate, BlowMps);
+	return true;
 }
 
 bool FSandboxPullWalk::ReadSpec()

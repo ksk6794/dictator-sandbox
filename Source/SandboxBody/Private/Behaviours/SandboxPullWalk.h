@@ -89,6 +89,8 @@ private:
 	void Update(double DeltaTime);
 	/** Leaves a pull's walk for its recorded stop at the next join. */
 	void Stop(const TCHAR* Why);
+	/** R4 (balance.push_walk): a blow that asks for a step walked off through the recorded walk of its way; whether it began. */
+	bool StartPushWalk();
 	bool ReadSpec();
 
 	FSandboxPullWalkRun Run;

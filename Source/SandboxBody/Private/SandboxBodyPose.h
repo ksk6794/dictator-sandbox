@@ -47,6 +47,11 @@ private:
 	/** R6, breath (behaviour.breath): how much of the breath is on (0 to 1), where in a breath the body is (radians), when it last moved on. */
 	double BreathWeight = 0.0;
 	double BreathLastS = -1.0;
+	/** C18 (behaviour.breath_still_s): how long every part of the lying body has been slower than breath_still_cm_per_s, and whether it has been for long enough since it lay down. */
+	double BreathStillForS = 0.0;
+	double BreathStillLastS = -1.0;
+	TArray<FVector> BreathStillAt;
+	bool bBreathStillMet = false;
 	double BreathDepth = 0.0;
 	/** What behaviour.breath_effort_depth adds to the breath's depth now: its share of the fall's effort, kept as the breath goes. */
 	double BreathEffortDepthNow = 0.0;

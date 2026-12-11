@@ -61,6 +61,10 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 	Animation->SetArmTwistHold(TwistHoldWay < 3 ? TwistHoldWay : (Body.States.Now == ESandboxBodyState::Lying || Body.States.Now == ESandboxBodyState::GetUp ? 2 : 0));
 	// AQ-20's part (balance.arm_blend_by_reference): a shoulder's near half turn by the way nearer its reference (0: the shorter, as before).
 	Animation->SetArmBlendByReference(Body.Tuning.Balance.ArmBlendByReference > 0.5);
+	// (balance.arm_blend_by_lift) For a body that lies with its front not down, the way that keeps the elbow off the floor instead (0: the
+	// reference's). (Not on its chest: there the higher elbow is over the back, and the cover of a body on its front, breath_front_hit,
+	// never brought both hands in.)
+	Animation->SetArmBlendByLift(Body.Tuning.Balance.ArmBlendByLift > 0.5 && Body.States.Now == ESandboxBodyState::Lying && Body.TrunkForward().Z >= 0.0);
 	// Upright the body holds its stance. Going down, and lying, it holds the pose of its fall, unless the fall does
 	// not happen because something holds the body up (UpdateHeld): then it hangs, in its stance's pose again and
 	// with the falling body's soft muscles.
@@ -322,7 +326,44 @@ void FSandboxBodyPose::UpdatePoseTurns()
 		BreathLastS = Body.ElapsedS;
 		// Once the body has lain still for breath_after_s: not in the moment it comes to rest (its rest is read then) nor in the first
 		// seconds a get-up looks at how it lies.
-		const bool bBreathes = Body.States.Now == ESandboxBodyState::Lying && Life.Breath > 0.0 && Body.ElapsedS - Body.States.EnteredS >= Life.BreathAfterS;
+		// C18 (behaviour.breath_still_s): or once no part of it has gone further than breath_still_cm for breath_still_s, from then on
+		// while it lies. (A fall that comes to rest flat, as the fall's blend lands, lay still for a second before breath_after_s.)
+		if (Life.BreathStillS > 0.0 && Body.States.Now == ESandboxBodyState::Lying)
+		{
+			// Still as the measure has it (C18): by how far each part has gone, not how fast (on the floor a part's velocity trembles at a few
+			// cm/s either way while it goes nowhere). Every part's centre of mass is held to where it was when the stillness began; one that has
+			// gone breath_still_cm from there begins it anew.
+			bool bMoved = BreathStillAt.Num() != Body.Sense.Bodies.Num();
+			for (int32 Index = 0; !bMoved && Index < Body.Sense.Bodies.Num(); ++Index)
+			{
+				const FSandboxSensedBody& Each = Body.Sense.Bodies[Index];
+				bMoved = Each.IsValidBodyInstance() && FVector::Dist(Each.GetCOMPosition(), BreathStillAt[Index]) > Life.BreathStillCm;
+			}
+			if (bMoved)
+			{
+				BreathStillAt.SetNum(Body.Sense.Bodies.Num());
+				for (int32 Index = 0; Index < Body.Sense.Bodies.Num(); ++Index)
+				{
+					BreathStillAt[Index] = Body.Sense.Bodies[Index].IsValidBodyInstance() ? Body.Sense.Bodies[Index].GetCOMPosition() : FVector::ZeroVector;
+				}
+			}
+			// (Its own clock: StepS is the breath's, which starts again in every tick no breath is on.)
+			BreathStillForS = bMoved || BreathStillLastS < 0.0 ? 0.0 : BreathStillForS + FMath::Max(Body.ElapsedS - BreathStillLastS, 0.0);
+			BreathStillLastS = Body.ElapsedS;
+			if (!bBreathStillMet && BreathStillForS >= Life.BreathStillS)
+			{
+				bBreathStillMet = true;
+				UE_LOG(LogSandbox, Display, TEXT("Body controller: still for %.2f s at %.3f s, %.2f s after it lay down: it breathes"), BreathStillForS, Body.ElapsedS, Body.ElapsedS - Body.States.EnteredS);
+			}
+		}
+		else
+		{
+			BreathStillForS = 0.0;
+			bBreathStillMet = false;
+			BreathStillAt.Reset();
+			BreathStillLastS = -1.0;
+		}
+		const bool bBreathes = Body.States.Now == ESandboxBodyState::Lying && Life.Breath > 0.0 && (Body.ElapsedS - Body.States.EnteredS >= Life.BreathAfterS || bBreathStillMet);
 		BreathWeight = Life.BreathInS > 0.0 ? FMath::Clamp(BreathWeight + (bBreathes ? StepS : -StepS) / Life.BreathInS, 0.0, 1.0) : (bBreathes ? 1.0 : 0.0);
 		Body.BehaviourView.BreathWeightNow = BreathWeight;
 		const double SinceS = bBreathes ? FMath::Max(Body.ElapsedS - Body.States.EnteredS, 0.0) : 0.0;

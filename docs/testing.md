@@ -11722,6 +11722,14 @@ attempt. Without the blend all three rise at the first. The palm on the side of 
 three with the blend and without it (33 to 42 cm off), and on all three with `fall.blend_until_trunk` 0. A choice of the get-up's start
 for a body half up against a wall, met on one seed in three: the get-up's, not the blend's; left as it is.
 
+Read again in the night of 11 to 12 December: could the get-up's choice of its start mend it? Seed 0's log
+(`Saved\Sweeps\wf3`, setting 002): the first start at 7.189 s is `M_ragdoll_getup_stand_F` mirrored from 0.00 s at a cost of 95.0 cm
+(places 51.3 cm, lean 43.6 degrees), the second at 10.267 s the same clip at 55.2 (places 24.4). The matcher (`ChooseByMatch`) has
+looked at every clip of the library at every time and this is the least: no clip and no time in it has a body sitting with its back
+against a wall. A start refused above a cost would leave a body that rests at the wall waiting for good, and one that waits is held
+by nothing (it has rested). The choice of the start cannot mend it; a get-up from sitting at a wall needs a clip of its own (the
+motion library has none, `Specs/motion_library.json`), which is the owner's to give (recorded, bought or made). Left as it is.
+
 ## R4: the hold at 75 N*m today, and the first of two steps (11 December 2026, after decision 587; nothing kept)
 
 <!-- removed: balance.stagger_sink_cm -->
@@ -11749,3 +11757,28 @@ and the 72 hours the gate keeps hold three of them. `Saved\Tools`, which no clea
 4 to 7 December (`likeness` 2.6, `hair_style` 1.6, `outfit_style` 1.5, `face` 1.0). The acceptance as written cannot hold while the
 gate keeps 72 hours; what can: 24 hours at the session's end, as `CLAUDE.md` asks. Left as it is; the nights' rows will say more.
 
+## Decision 588: the arm's way to the head while lying (11 to 12 December 2026; built at 0)
+
+<!-- removed: behaviour.palm_lying_elbow_after -->
+
+The head's cover on the floor failed at four of the 45 blow times of `breath_phase_hit` (`Saved\Tools\bph45`, blows from 6.6 to
+11.0 s): at 8.4, 8.5, 8.6 and 10.9 s both hands came within 15 cm of the head in 2.83 to 2.96 s (0.6 allowed). Dense traces at 8.6
+(failing) and 8.7 s (passing), `Saved\Tools\arm_tr`: in the failure the left shoulder never rises (20 to 10 degrees) while the elbow
+folds to 85, the hand comes to lie on the chest and the elbow goes back onto the floor; in the pass the shoulder goes from 24 to 149
+degrees. A log of the placement's blend found why: the left arm's blend began with the shoulder asked to turn 152.1 degrees in the
+failure and 150.4 in the pass, either side of the 151 degrees (`NearHalfTurnDot`) beyond which `balance.arm_blend_by_reference`
+(decision 579) chooses the way by the shoulder's reference; that choice took the longer way, which drives the elbow into the trunk and
+the floor. The breath's phase moves the arm 1.7 degrees across the mark: a choice of the target, not the physics.
+
+Tried first and taken out: the shoulder turned ahead of the elbow in the blend (`behaviour.palm_lying_elbow_after` 0.3, 0.5, 0.7;
+`Saved\Sweeps\arm_a`): hashes moved, the four failures stayed, and at 0.7 `breath_front_hit` failed as well.
+
+**Built, at 0:** `balance.arm_blend_by_lift`. On a body that lies, its trunk's front not toward the floor, the way past the mark is the
+one that keeps the elbow highest (the elbow's height read at a quarter, a half and three quarters of each way). On its chest the
+choice stays the reference's: the by-lift way at 1 there moved `breath_front_hit`'s second hand 17 cm off (`Saved\Sweeps\arm_c`).
+
+**Measured** (`Saved\Sweeps\arm_d`, the 45 times and seven covers on three seeds each, 66 runs a setting): the files fail 4 of 66, the
+switch at 1 none; both hands within 15 cm at 0.53 to 0.57 s at all 45 times (the four 2.83 to 2.96 s before). The suite at 1
+(`Saved\Checks\lift2`) 434 of 434 with every hash as `rev587`'s: no scenario of the suite meets the mark lying. The scorecard
+(`natural.ps1 -Quick`) the same nine rows outside as at the files. At 0 (`Saved\Checks\files588`) every hash is `rev587`'s. Its film
+for the owner: `breath_phase_hit`'s blow at 8.6 s, two halves.

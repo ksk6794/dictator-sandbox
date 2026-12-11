@@ -99,6 +99,12 @@ struct FSandboxLimbTarget
 	int32 TwistHoldWay = 0;
 	/** A joint-blended arm's shoulder turned from the pose to a solution nearly half a turn away by the way nearer the joint's reference (balance.arm_blend_by_reference). */
 	bool bBlendByReference = false;
+	/**
+	 * Such a near half turn by the way on which the elbow keeps highest over the floor (balance.arm_blend_by_lift), in place of the
+	 * reference's: of an arm along the side of a body on its back, the way nearer the reference took the elbow down into the floor and the
+	 * trunk, and the arm stayed there (the head's cover at some phases of the breath, 2.9 s for 0.55).
+	 */
+	bool bBlendByLift = false;
 	/** An arm's shoulder and elbow are held to these ranges after the placement (not used for a leg). */
 	FSandboxJointLimits RootLimits;
 	FSandboxJointLimits MiddleLimits;
@@ -231,6 +237,9 @@ public:
 	/** AQ-20's part (balance.arm_blend_by_reference): a placed arm's shoulder turned nearly half a turn by the way nearer its reference. */
 	void SetArmBlendByReference(bool bOn) { bArmBlendByReference = bOn; }
 
+	/** The head's cover lying (balance.arm_blend_by_lift): such a near half turn by the way that keeps the elbow highest over the floor. */
+	void SetArmBlendByLift(bool bOn) { bArmBlendByLift = bOn; }
+
 	/**
 	 * Places the end of a limb at a point (two-bone placement, for a leg), after the pose and its turns. The
 	 * end bone keeps the orientation the pose gives it, so a foot set down flat stays flat. The placement's
@@ -343,6 +352,8 @@ private:
 	int32 ArmTwistHold = 0;
 	/** Arms' shoulders turned nearly half a turn by the way nearer the reference (SetArmBlendByReference). */
 	bool bArmBlendByReference = false;
+	/** Arms' shoulders turned nearly half a turn by the way that keeps the elbow highest (SetArmBlendByLift). */
+	bool bArmBlendByLift = false;
 	TMap<int32, TPair<FSandboxJointLimits, FSandboxJointLimits>> Ranges;
 
 	double BlendS = 0.0;
