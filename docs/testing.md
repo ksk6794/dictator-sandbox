@@ -11832,3 +11832,21 @@ read in the trunk.
 The motion library holds walks and get-ups and no step that catches a shove: a walk's start is a walk begun on purpose. What way 2 needs
 for a push is recorded steps of a body caught off balance (one step, the trunk going ahead of it), which the owner's to give (recorded,
 bought, or made as the neighbouring session makes its five motions). Left at 0, its code kept for such clips.
+
+## FR-63's case today: the body off the table head first, its legs on the chair (11 December 2026; nothing kept)
+
+<!-- removed: getup.legs_down -->
+
+`getup_one_foot_stands` (deleted with `getup.over_surface`, decision 584; its file recovered from `f6f19fcc^` and run without the
+deleted values, on seeds 0 to 2, `Saved\Tools\fr63`, `Saved\Sweeps\fr63a`): the blow of 255 N*s lays the body behind the table head
+first, its head on the floor (8 to 21 cm up), its pelvis under the table's edge (62 to 64 cm) and its feet on the chair's seat (48 to 67
+cm), wedged between the table and the chair (`Saved\Films\fr63__s0`). It does not climb the table today (the film 17 of the AQ-20
+review was before decision 584): every attempt lays its clip on the floor under a pelvis 51 to 55 cm up and is given up in its first tick,
+every 2.4 s to the run's end, on all three seeds; no attempt moves the body. Neither of the two table get-ups reaches it: the palms on the
+tabletop (decision 202) ask for the feet on the floor, and the pelvis is not over the table.
+
+Tried and taken out: the knees drawn in before the get-up, held 1.5 or 2.5 s, as an attempt of its own (a value built and taken out),
+so that the legs would come off what they lie on (`Saved\Sweeps\fr63c`): the feet stayed 49 to 53 cm up on every seed; the legs lie
+between the chair's seat and the table, and a get-up's muscles come up from nothing over `getup.ease_s`. FR-63 stays open: a body
+wedged head first off the table needs the hands to push back from the floor and the legs to be freed, a get-up of its own with a film,
+and the owner's look at what a man would do here.
