@@ -97,6 +97,8 @@ struct FSandboxLimbTarget
 	bool bTwistHold = false;
 	/** 1: held at the end it was held at; 2: the arc beyond the range laid over the range (balance.arm_twist_hold). */
 	int32 TwistHoldWay = 0;
+	/** A joint-blended arm's shoulder turned from the pose to a solution nearly half a turn away by the way nearer the joint's reference (balance.arm_blend_by_reference). */
+	bool bBlendByReference = false;
 	/** An arm's shoulder and elbow are held to these ranges after the placement (not used for a leg). */
 	FSandboxJointLimits RootLimits;
 	FSandboxJointLimits MiddleLimits;
@@ -226,6 +228,9 @@ public:
 	/** Audit 10's T16 (balance.arm_twist_hold): every placed arm's twist beyond its range held at one end from frame to frame. */
 	void SetArmTwistHold(int32 Way) { ArmTwistHold = Way; }
 
+	/** AQ-20's part (balance.arm_blend_by_reference): a placed arm's shoulder turned nearly half a turn by the way nearer its reference. */
+	void SetArmBlendByReference(bool bOn) { bArmBlendByReference = bOn; }
+
 	/**
 	 * Places the end of a limb at a point (two-bone placement, for a leg), after the pose and its turns. The
 	 * end bone keeps the orientation the pose gives it, so a foot set down flat stays flat. The placement's
@@ -336,6 +341,8 @@ private:
 	bool bLegAnatomicHinge = false;
 	/** Arms whose twist beyond the range is held at one end (SetArmTwistHold). */
 	int32 ArmTwistHold = 0;
+	/** Arms' shoulders turned nearly half a turn by the way nearer the reference (SetArmBlendByReference). */
+	bool bArmBlendByReference = false;
 	TMap<int32, TPair<FSandboxJointLimits, FSandboxJointLimits>> Ranges;
 
 	double BlendS = 0.0;

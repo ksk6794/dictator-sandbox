@@ -977,6 +977,12 @@ struct FSandboxBalanceTuning
 	 * 0 otherwise (a falling body's catch keeps the nearer end). 0: the nearer end, as before.
 	 */
 	double ArmTwistHold = 0.0;
+	/**
+	 * AQ-20's part (decision 579): a placed arm's shoulder, asked to turn from the pose to a solution nearly half a turn away, turned
+	 * by the way whose middle is nearer the joint's reference, chosen once as the blend begins. 0: by the shorter way, whose side the
+	 * sign of a product near nothing chose (a palm laid on the face of a body on its back: the arm caught 40 cm off in one of two runs).
+	 */
+	double ArmBlendByReference = 0.0;
 	/** After a stagger the anchors of pelvis, chest and head glide over the new support in this long, whatever room it leaves (0: as every glide). s. */
 	double SettleFollowS = 0.0;
 	/**

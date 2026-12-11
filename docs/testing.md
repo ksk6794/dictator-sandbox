@@ -11327,3 +11327,26 @@ named DLSS 5 on GitHub are not NVIDIA's and were not installed. The newest model
 (`r.NGX.DLSS.Preset=13` and `12`) at 77%, on the stand at the face (`frame-budget.ps1 -Views near -Shot`, SteamVR up): 13.26 and
 15.64 ms where preset E took 6.75 in the same conditions; the face a little crisper in the wrinkles, otherwise as E's
 (`Saved\Films\d580_dlss\face_presets.png`). Not offered for the headset: twice the frame.
+
+## AQ-20's part: the palms, the shoulder's half turn (11 December 2026, from 09:35, decision 579)
+
+The owner's «Да, начинай» on AQ-20 as a part of its own. On today's files (R4's set and AQ-12 on), `solver.decide_before_pose=1`
+fails the same 20 scenarios as on 10 December and C25's limit with 482.8 N*m in `strike_kick_thigh` (`Saved\Suites\aq20_579`).
+
+**`strike_kick_head_knockdown`, the palms that never reach the face.** The films at 0 and at 1 (`Saved\Films\aq20_kick_0`, `_1`)
+fall alike to 5.0 s; at 0 both palms are at the face by 5.3 s, at 1 the arms stay raised before the chest and the hold gives up at
+5.8 s, 39 cm short. The lag probe on both arms (`Saved\Sweeps\aq20_probe`): the upper arm's target from its reference 139 degrees
+at 0 and the arm within 20 of it; at 1 166 to 174 degrees and the arm 115 to 130 off, never nearer. A temporary log in the arm's
+placement (`PlaceLimbs`) showed why: the pole and the line to the wrist alike at both, the head and neck alike, and the blend of
+the shoulder's turn from the lying pose to the solution, which is 179 degrees away (the product of the two quaternions +0.035 at 0,
+-0.010 at 1), going round by the shorter way, whose side that sign chooses: at 0 by a way whose middle is 47 degrees from the
+shoulder's reference, at 1 by the other, 130 degrees from it, through which the arm cannot follow (its target 108 degrees at 4.8 s,
+166 at 4.9) and where it stays caught. Not a frame's lag: a choice by a product near nothing, which the frame's lag happened to
+take the good side of.
+
+**`balance.arm_blend_by_reference`** (new, 0 in the files): a placed arm's shoulder asked to turn more than 151 degrees from the pose
+(a fixed mark, `NearHalfTurnDot`) is turned by the way whose middle is nearer the shoulder's reference, chosen in the blend's first
+frame and gone on with (`FBlendWay`). With it at 1, the six palm scenarios at 0 keep their hashes (the way it picks is the one taken
+today); at 1 with AQ-20 it takes the 50-degree way and `strike_kick_head_knockdown` passes. The whole suite: at 0 the files' hashes
+all of `rev579`; the value alone 440 of 440, 3 scenarios moved (`breath_front_hit`, `breath_lying_front`, `getup_laid_front`, all
+passing); with AQ-20 19 fail (`strike_kick_head_knockdown` passes) and C25's 482.8. 128 unit tests.

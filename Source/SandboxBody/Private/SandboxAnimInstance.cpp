@@ -10,6 +10,10 @@ namespace
 	// A leg counts as straight while the sine of its bend is at most this, as bent from the second on; blended in between.
 	constexpr double KneeStraightSine = 0.05;
 	constexpr double KneeBentSine = 0.15;
+	// Two turns count as nearly half a turn apart while the product of their quaternions is under this (more than 151 degrees): there the
+	// shorter and the longer way are near enough in length that which is shorter says nothing of which the joint can follow. Fixed: it
+	// marks where the choice (balance.arm_blend_by_reference) is asked, and a joint that turns less is blended as it always was.
+	constexpr double NearHalfTurnDot = 0.25;
 
 	FQuat Blend(const FSandboxPosedBone& Bone, double Weight)
 	{
@@ -136,6 +140,7 @@ void FSandboxAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 					}
 					Added.bAnatomicHinge = Instance->AnatomicHinge.Contains(Limb.Target.EndMeshBoneIndex);
 					Added.bTwistHold = Instance->ArmTwistHold > 0;
+					Added.bBlendByReference = Instance->bArmBlendByReference;
 					Added.TwistHoldWay = Instance->ArmTwistHold;
 				}
 				else
@@ -453,8 +458,38 @@ void FSandboxAnimInstanceProxy::PlaceLimbs(FPoseContext& Output) const
 			// is the blend as it always was, bit for bit; the longer one once the two turns have passed each other's opposite.
 			FBlendWay& Way = BlendWays.FindOrAdd(Limb.EndMeshBoneIndex);
 			const bool bGoesOn = Way.Frame >= FrameCount - 1;
-			const auto Blend = [&Way, bGoesOn, Share](int32 Which, const FQuat& From, const FQuat& To)
+			// The shoulder's turn begun by the way that stays nearer the joint's reference (balance.arm_blend_by_reference): from the pose to a
+			// solution nearly half a turn away the two ways are all but as long, and the shorter was taken by the sign of a product near
+			// nothing. A palm laid on the face of a body that lay on its back went from an arm along the body to one before the face, the
+			// two turns 179 degrees apart: one way passed 47 degrees from the shoulder's reference and the arm followed it; the other, taken
+			// with the decisions a frame sooner (AQ-20), passed 130 degrees from it, the target went to 166 degrees and the arm stayed caught
+			// 40 cm from the face. Chosen once, in the blend's first frame, and gone on with as every blend goes on (FBlendWay).
+			bool bRootLonger = false;
+			if (Limb.bBlendByReference && !bGoesOn)
 			{
+				const FQuat From = RootBefore.GetRotation();
+				const FQuat To = RootTransform.GetRotation();
+				const FCompactPoseBoneIndex Above = Container.GetParentBoneIndex(Root);
+				if (FMath::Abs(From | To) < NearHalfTurnDot && Above != INDEX_NONE)
+				{
+					const FQuat AboveRotation = ComponentPose.GetComponentSpaceTransform(Above).GetRotation();
+					const FQuat Reference = Container.GetRefPoseTransform(Root).GetRotation();
+					const FQuat Shorter = FQuat::Slerp(From, To, 0.5).GetNormalized();
+					const FQuat Longer = FQuat::SlerpFullPath(From, (From | To) >= 0.0 ? To * -1.0 : To, 0.5).GetNormalized();
+					bRootLonger = (AboveRotation.Inverse() * Longer).GetNormalized().AngularDistance(Reference) <
+						(AboveRotation.Inverse() * Shorter).GetNormalized().AngularDistance(Reference);
+				}
+			}
+			const auto Blend = [&Way, bGoesOn, Share, bRootLonger](int32 Which, const FQuat& From, const FQuat& To)
+			{
+				if (Which == 0 && bRootLonger)
+				{
+					// Kept on the far side, so that the frames after go on the longer way (bLonger below).
+					const FQuat Far = (From | To) >= 0.0 ? To * -1.0 : To;
+					Way.From[Which] = From;
+					Way.To[Which] = Far;
+					return FQuat::SlerpFullPath(From, Far, Share).GetNormalized();
+				}
 				const FQuat FromAs = bGoesOn && (From | Way.From[Which]) < 0.0 ? From * -1.0 : From;
 				const FQuat ToAs = bGoesOn && (To | Way.To[Which]) < 0.0 ? To * -1.0 : To;
 				// The longer way while the two turns are apart on it. Turns that have come to agree from the far side begin anew, by
