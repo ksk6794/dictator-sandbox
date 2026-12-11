@@ -11110,6 +11110,14 @@ lower); none at 30 N*s at any. The set of five makes the steps shorter and fewer
 and at 75 it falls five times more than the files. The hold stays at 150 and the steps that catch without it stay R4's work. Every
 tool's hashes at the files (`bench.ps1 -Hashes -Label night_end2 -Against night_end`): SAME, 2211 runs and files.
 
+On the whole suite at 75 N*m (`Saved\Suites\hold75_now`) 18 of 440 fail for the eighth window's 26, and C25's limit (505 N*m in
+`palm_face_then_belly`); with the set of five as well (`hold75_set`) 19. What fails at 75: a fall in eight (the punches into the trunk
+`strike_punch_torso` and `strike_punch_belly_steps`, a bat and a stick at the chest, the wall from the side twice, a kick at the knee,
+the palm at the face and then a punch into the belly); the feet's stance after the steps in six (`legs_chest_80_stays`,
+`legs_face_20_half_step`, `legs_kick_ankle_back_gathers`, `legs_side_40_stands`, `legs_two_chest_stands`, and the wall's); the
+energy gained in three (`breath_lying_flat`, `life_felled_from_behind`, the knee's); a regroup's timing, a palm's hold at the wall and
+a push's impulse one each. R4's next piece starts from this list: the falls first, where the hold is what keeps the body up.
+
 ## The night's second review (11 December 2026, the night, decision 574)
 
 A second reviewer that had not written it read the code added after the first review (`git diff 8cdc3cf3..HEAD -- Source Tools
