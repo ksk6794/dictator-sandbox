@@ -11713,3 +11713,12 @@ Each value that rescues these times breaks another cover on every seed, which is
 along the side to the back of the head, a part of its own with films. C18's breath begun once the body is still (decision 586's account)
 waits for it.
 
+## `fall_hurt_wall_forward`'s second get-up since decision 586 (11 December 2026; nothing changed)
+
+Since the blend the body at the wall got up at its second attempt (3.59 to 8.69 s). On seeds 0, 1 and 2 (`Saved\Sweeps\wf3`): with
+the blend, seed 0 starts its get-up at 7.26 s with the clip at 0.00 s while its pelvis is 39 cm up against the wall and its feet 62 and
+57 cm from the clip's, gives it up at 7.97 s (the pelvis 40 cm from the clip's) and rises at 10.5 s; seeds 1 and 2 rise at the first
+attempt. Without the blend all three rise at the first. The palm on the side of the head gives up (no palm within 5 cm) on two seeds of
+three with the blend and without it (33 to 42 cm off), and on all three with `fall.blend_until_trunk` 0. A choice of the get-up's start
+for a body half up against a wall, met on one seed in three: the get-up's, not the blend's; left as it is.
+
