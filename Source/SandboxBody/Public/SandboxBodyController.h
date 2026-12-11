@@ -449,6 +449,11 @@ private:
 	/** AQ-20: a push the first half of this frame's tick left for the second, with the frame's time. */
 	bool bPushDue = false;
 	float PushDeltaS = 0.0f;
+	/**
+	 * Whether Physics Control has cached a target pose for this body: split (AQ-20), a body started in a running world makes its
+	 * first decisions before the first cache, and a read of the empty cache gives the identity and a warning (play.ps1 -Smoke).
+	 */
+	bool bTargetsCached = false;
 
 	struct FMuscle
 	{

@@ -7345,7 +7345,7 @@ double USandboxBodyController::HeadOffTargetDeg() const
 	// (cached only once it has been updated). A head hung or turned by the pose, the gaze or a flinch is on its target: 0.
 	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
 	const FSandboxSensedBody* Chest = Mesh ? SenseBody(Tuning.Rig.Chest) : nullptr;
-	if (!bStarted || !Control || ElapsedS <= 0.0 || !Head || !Chest || !Head->IsValidBodyInstance() || !Chest->IsValidBodyInstance())
+	if (!bStarted || !Control || ElapsedS <= 0.0 || !bTargetsCached || !Head || !Chest || !Head->IsValidBodyInstance() || !Chest->IsValidBodyInstance())
 	{
 		return 0.0;
 	}
@@ -8653,7 +8653,7 @@ void USandboxBodyController::GiveWeightTorque(const FMuscle& Muscle)
 	// off: 0.5 N*m left of 8.3); switched off for the body's own bodies while it runs, the solver did not take the change.
 	const FSandboxSensedBody* Parent = SenseBody(Muscle.ParentBone);
 	FPhysicsControlTarget Target;
-	if (Parent && Parent->IsValidBodyInstance() && Muscle.StiffnessNmPerRad > 0.0 && !Muscle.WeightNm.IsZero())
+	if (bTargetsCached && Parent && Parent->IsValidBodyInstance() && Muscle.StiffnessNmPerRad > 0.0 && !Muscle.WeightNm.IsZero())
 	{
 		const FQuat CachedParent = Control->GetCachedBoneTransform(Mesh, Muscle.ParentBone).GetRotation();
 		const FQuat CachedChild = Control->GetCachedBoneTransform(Mesh, Muscle.ChildBone).GetRotation();
@@ -9378,6 +9378,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		SANDBOX_TIMED_SCOPE(ControlTargetCaches, BodyControls);
 		Control->UpdateTargetCaches(DeltaTime);
+		bTargetsCached = Mesh->GetEditableComponentSpaceTransforms().Num() > 0;
 	}
 	// Decision 18 (getup.drag): a drag ends a get-up and keeps the next from beginning (read only of the holds; gives up at most).
 	if (Tuning.GetUp.Drag > 0.5)
@@ -9545,6 +9546,12 @@ void USandboxBodyController::PushToSolver()
 	{
 		SANDBOX_TIMED_SCOPE(ControlTargetCaches, BodyControls);
 		Control->UpdateTargetCaches(PushDeltaS);
+		// A mesh made in a running world has no pose of its own in its first frames: its muscles are not pushed toward an empty cache.
+		bTargetsCached = Mesh->GetEditableComponentSpaceTransforms().Num() > 0;
+	}
+	if (!bTargetsCached)
+	{
+		return;
 	}
 	// The weight's torques are turns of the muscles' targets taken in the cached pose's frame (GiveWeightTorque): given again on the
 	// cache just taken, not the one the first half saw, which was the pose of the frame before (a command jumped 533 N*m without).
@@ -9971,7 +9978,7 @@ void USandboxBodyController::GetControlView(FSandboxBodyControlView& OutView) co
 	OutView.Muscles.Reset();
 	OutView.Assists.Reset();
 	// Physics Control has cached a target pose only once it has been updated.
-	if (!bStarted || !Control || !Mesh || ElapsedS <= 0.0)
+	if (!bStarted || !Control || !Mesh || ElapsedS <= 0.0 || !bTargetsCached)
 	{
 		return;
 	}

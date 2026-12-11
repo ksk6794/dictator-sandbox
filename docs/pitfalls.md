@@ -1058,6 +1058,11 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   fast as the machine allows. `USandboxPlaySubsystem::HoldFrameRate` waits each frame out; it is the one
   place in the session that reads the clock (the runner and the queue read it only to measure and to time out), and it must
   stay outside simulation code.
+- **The suite starts every body before the world's first tick; only the session starts one in a running world.** With AQ-20's split
+  (decision 582) a body put back in the middle of a session pushed its muscles in the frame it was made, after its mesh's tick but
+  with no pose of the mesh yet: Physics Control warned 38 times and `play.ps1 -Smoke` failed while all 440 scenarios passed with the
+  same hashes. `PushToSolver` now pushes only once the mesh has a pose (`bTargetsCached`); a change to the tick's order is checked
+  with `play.ps1 -Smoke` as well as the suite.
 - **A pause set during a frame takes effect on the next one.** The pawn decides at the end of its tick
   whether the next frame steps. The engine also stops updating the camera of a paused game unless the
   player controller has `bShouldPerformFullTickWhenPaused`, and input actions need `bTriggerWhenPaused`.

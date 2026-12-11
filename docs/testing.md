@@ -11489,3 +11489,10 @@ cover of a rising body's trunk (`protect_hit_rising_trunk`) its palm 4.95 cm fro
 0.83, 0.83 cm; at 0 (`-Tune solver.decide_before_pose=0`, the rest as the files) 0.98, 2.98, 3.75, 1.31, 1.40 cm. The files' run is the
 one nudge of five that misses; at 1 the palm comes nearer than at 0 in the other four. Nothing to refit; the scorecard's C43 stands
 out on the files' run alone (the human figure 3 cm).
+
+**The session's self-test at 1 (11 December 2026, 13:20).** `play.ps1 -Smoke` failed on the files' values after decision 582: its 15 checks
+passed, but Physics Control warned 38 times in the two frames after the character was put back (`Failed to find bone data`, every
+muscle's two bones, then `GetCachedBoneTransform` for the chest and the head); at `-Tune solver.decide_before_pose=0` it passed. The body
+made in a running world had its push tick run before its mesh had a pose, so the targets were taken from an empty cache. Fixed by pushing
+only once the mesh has a pose (`bTargetsCached`, also guarding `GetControlView`, `HeadOffTargetDeg` and `GiveWeightTorque`): the
+self-test OK, the suite 439 of 440 with the known failure and every hash as `rev582` (440 the same), 128 unit tests OK.
