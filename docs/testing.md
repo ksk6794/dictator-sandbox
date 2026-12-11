@@ -11380,3 +11380,10 @@ At 1 the losses are no luck of one trajectory: decision 570's finding stands. Th
   bound of 3 set at 0's figure, where the left palm happened to meet the face first. The servo is still in both (the miss along the
   surface is held at zero by the contact). The arm follows its target better at 1 (errors 6.2, 2.5, 1.1 degrees for 6.7, 3.0,
   1.9); the head yields to the palms 5 to 6 degrees from its target, for 2.7 at 0.
+
+**The owner's look at the 19 films** (`Saved\Films\aq20_review\index.html`, СЕЙЧАС the files, ПРОБА `solver.decide_before_pose=1`
+with `balance.arm_blend_by_reference=1`; two room films shot again from inside, where the table or the frame's edge hid the body).
+His words on three, verbatim: on 4, `fall_wall_side_braces`, «Да, лучше чтобы при таком ударе рука около стены пыталась смягчить
+удар об стену»; on 8, `legs_kick_knee_outside_steps`, «Очень странное и неестественное падение! Он уже восстановил равновесие, затем
+что-то сделал с ногой и упал!»; on 17, `getup_one_foot_stands` (at 1 the get-up climbs onto the table and ends standing on its top),
+«Подъем на столе крайне неестественный! Так невозможно встать!». The other 16 he did not name.
