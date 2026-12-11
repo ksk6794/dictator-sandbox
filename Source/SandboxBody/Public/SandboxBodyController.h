@@ -641,6 +641,16 @@ private:
 	/** The clips the body is laid toward: reading, holding, the lead and the get-up's motion match (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyClipsOwner;
 	FSandboxBodyClips* PartBodyClips = nullptr;
+	/**
+	 * The surface of the body's bodies (surface.*): one physical material for the feet and one for the rest, made by
+	 * FSandboxBodyMuscles::ApplySurface and given to every body as its override. Held here because nothing else keeps them alive: an object
+	 * the collector must see is a UPROPERTY of the controller, never a field of a part (a part is no UObject; kept there, they were collected
+	 * in a 60 s run).
+	 */
+	UPROPERTY(Transient)
+	TObjectPtr<UPhysicalMaterial> SurfaceMaterial;
+	UPROPERTY(Transient)
+	TObjectPtr<UPhysicalMaterial> FeetSurfaceMaterial;
 	/** What the body feels of its contacts: the frame's hit, press and reactions (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyFeelOwner;
 	FSandboxBodyFeel* PartBodyFeel = nullptr;

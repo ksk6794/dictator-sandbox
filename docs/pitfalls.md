@@ -1193,6 +1193,11 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   without naming them are gone with it: two of the runner's files lost `UPackage` (decision 583). A file builds with its own includes;
   the precompiled headers (`SandboxBodyPCH.h`, `SandboxHarnessPCH.h`, `SandboxMeasurePCH.h`) hold the engine's headers only, so an edit of
   the project's headers does not rebuild them.
+- **An object the collector must see stays a `UPROPERTY` of a UObject.** Point 9 moved the controller's two surface materials into
+  a part, a plain class, with their `UPROPERTY(Transient)` lines: there the marks mean nothing, and the collector took the materials in
+  the scorecard's 60 s stand, which crashed at its end ("Object is not in global object array"). The suite's runs end before the
+  collector runs, and every hash stayed the same; only `bench.ps1 -Hashes`, whose tools run longer, found it. They are the
+  controller's again (decision 583).
 - **A new source file's name is checked against every module's before it is written.** A part named `SandboxBodyStates` overwrote the
   state machine's `.cpp` and shadowed its public header (point 9, step 5); the link failed, and the part was named `SandboxBodyStateFlow`.
 - **Git Bash turns an argument that begins with `/` into a Windows path.** (2 December 2026.) `-Item

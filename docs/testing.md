@@ -11529,3 +11529,12 @@ compile the body's third unity file at 11.0 s. A private precompiled header take
 `UPackage` to two of the runner's files: it is in the harness's now. With the headers: the suite against `rev582` 440 the same, 128 unit
 tests, `play.ps1 -Smoke` OK, and `Tools\ship-check.ps1` for the Shipping game (decision 583).
 
+**Every tool's hashes (`bench.ps1 -Hashes`, against `aq9_start`, taken after decision 582 and before step 1).** The first pass (`aq9_end`)
+found a defect the suite could not: the scorecard's 60 s stand crashed at its end, "Object is not in global object array". Step 3 had
+moved the controller's two surface materials into `FSandboxBodyMuscles`, a plain class, with their `UPROPERTY(Transient)` lines, and the
+collector took them; the suite's runs end before the collector runs. They are the controller's properties again. The second pass
+(`aq9_end2`): 2,211 runs and files with the same hashes, 0 changed, 0 missing; two verdicts differ, neither by this work: the session's
+self-test FAILED to OK (the fix before step 1), and the scorecard's C45 in to out, because `aq9_start`'s scorecard read the push matrix of
+07:43, before decision 582, and this one the matrix of 14:57, in which 1 of 160 pushes breaks the table (the matrix's hashes are the
+same in both passes; its own verdict FAILED in both).
+

@@ -1051,8 +1051,8 @@ void FSandboxBodyMuscles::ApplySurface()
 		// date only by this call (the editor makes it after a property was edited; nothing does at run time).
 		FChaosEngineInterface::UpdateMaterial(Material->GetPhysicsMaterial(), Material);
 	};
-	Write(SurfaceMaterial, TEXT("SandboxBodySurface"), Body.Tuning.Surface.Friction);
-	Write(FeetSurfaceMaterial, TEXT("SandboxFeetSurface"), Body.Tuning.Surface.FeetFriction);
+	Write(Body.SurfaceMaterial, TEXT("SandboxBodySurface"), Body.Tuning.Surface.Friction);
+	Write(Body.FeetSurfaceMaterial, TEXT("SandboxFeetSurface"), Body.Tuning.Surface.FeetFriction);
 
 	for (FBodyInstance* SensedBody : Body.Mesh->Bodies)
 	{
@@ -1061,7 +1061,7 @@ void FSandboxBodyMuscles::ApplySurface()
 			continue;
 		}
 		const FName Bone = Body.Mesh->GetBoneName(SensedBody->InstanceBoneIndex);
-		UPhysicalMaterial* Material = Body.IsFootBone(Bone) ? FeetSurfaceMaterial : SurfaceMaterial;
+		UPhysicalMaterial* Material = Body.IsFootBone(Bone) ? Body.FeetSurfaceMaterial : Body.SurfaceMaterial;
 		if (SensedBody->GetPhysMaterialOverride() != Material)
 		{
 			SensedBody->SetPhysMaterialOverride(Material);

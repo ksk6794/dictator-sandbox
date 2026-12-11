@@ -59,14 +59,6 @@ public:
 private:
 	/** The head held steady (reactions.head_steady_damping): whether the neck's damping was raised last tick, so that a hit drops it at once. */
 	bool bHeadSteadied = false;
-	/**
-	 * The surface of the body's bodies (surface.*): one physical material for the feet and one for the rest, made
-	 * here and given to every body as its override. Held here because nothing else keeps them alive.
-	 */
-	UPROPERTY(Transient)
-	TObjectPtr<UPhysicalMaterial> SurfaceMaterial;
-	UPROPERTY(Transient)
-	TObjectPtr<UPhysicalMaterial> FeetSurfaceMaterial;
 	/** The surface values the bodies have now; nothing is touched while the tuning's are the same. */
 	FSandboxSurfaceTuning AppliedSurface;
 	bool bSurfaceApplied = false;
