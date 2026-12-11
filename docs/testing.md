@@ -11315,3 +11315,8 @@ with DLSS E at 77%, the second on TAA, not named to him: «Я не знаю гд
 dynamic resolution with DLSS not tried: not needed at 90. `Tools\frame-budget.ps1` reads the file, so its stand's figures are DLSS's
 from now on: `frame-budget.ps1 -Label d581` FRAME BUDGET OK, far 6.71, near 6.75, session 6.93, props 7.46 ms, 4.72 GB (run with
 SteamVR still up and its compositor drawing, which the stand's 6.38, 6.80, 6.17 and 6.67 of `dlss_e77` were not).
+
+The owner's own check of DLSS (the same morning, about 09:20; «Давай проверим DLSS, шлем надел», SteamVR's server and compositor
+running): `play.ps1 -VR -Cooked -Seconds 180` with the file's values, worn throughout (no "Standby"): 87.2 frames a second in the
+first ten seconds, then 89.4 to 89.9 in every report, none lower. His answer on the picture and the smoothness, the face up close
+included: «Всё хорошо». Decision 581 stands as it is.
