@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 584 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 585 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -1035,7 +1035,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 585 rows (584 numbers; two rows carry the number 390): 353 in force, 169 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 586 rows (585 numbers; two rows carry the number 390): 354 in force, 169 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1624,6 +1624,7 @@ Of the register's 585 rows (584 numbers; two rows carry the number 390): 353 in 
 | 582 | 12-11 | body, balance | in force | AQ-20 on with its refit by the owner's «Включай»: the pose in its own frame and seven values; 14 checks set to 1's figures; C43 out, open; baseline rev582 |
 | 583 | 12-11 | tools, process | in force | The second audit's point 9: the controller in eleven parts, 1,884 lines; three precompiled headers; a header edit's build 35% shorter; no hash moved |
 | 584 | 12-11 | tools, process | in force | The audit's open ends by the owner's seven answers: 20 switches at 0 go with their code, R3's three fall poses to him on films, R4's twelve to R4, perception to the headset session; point 8 and the tuning header measured first; AQ-7's rest made, AQ-5/15/26's closed |
+| 585 | 12-11 | falls, balance | in force | The owner on four films: fall.sit and fall.curl deleted; fall.blend to be on, a part; the matrix's push that falls since 582 to be mended, a part |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |
