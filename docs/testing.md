@@ -11188,3 +11188,10 @@ the owner's answers on the films (`Saved\Films\night_11dec\index.html`: R4's set
 AQ-20 as a part of its own). At the end: every tool's hashes the same as at the night's start (`night_end2` against `night_end`), against
 `aq28` as before the night (601 changed, all older); `ship-check.ps1 -SkipCook` 15 of 15; the gate OK on `8f6da1e`; `clean-saved.ps1
 -Keep` with the night's films, 4.4 GB freed.
+
+**The extension** (the owner's «Продолжай автономную работу еще 5 часов!», 2026-12-11 02:34:20, to about 07:34): ended at 2026-12-11 03:26:13 by
+`Get-Date`. Done in it: R4's hold at 75 and its levers, the body's flight in a stagger, C25's jumps sorted, the set of five and AQ-12
+at 1 under the owner's eleven recorded sessions (all above in "R4: a hanging following foot set down"), the plan document in Claude
+Docs brought in step with `811f1a98` (rows 483 to 576), row 575's stray pipe, a pitfall (a pipe's status in bash), two items of
+`docs/decisions-today.md`'s Open. No value changed, no decision taken; the next is 577. Ended before its time because what is left
+of R4 needs steps of another kind or the owner's answers, and the night's sweeps showed no lever that a value alone moves.
