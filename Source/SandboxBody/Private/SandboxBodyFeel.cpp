@@ -355,7 +355,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				Body.LastHeadHitS = Body.ElapsedS;
 			}
 			{
-				// N7: what felled the body, for how long it lies (getup.rest_per_ns_s) and the fall's curl (fall.curl_from_ns).
+				// N7: what felled the body, for how long it lies (getup.rest_per_ns_s).
 				const double HitSizeNs = (bBlowIntoContact ? HitNs : EventHitNs).Size();
 				// (L5: when the largest hit of the chain came, read by fall.plain_blow_ns.)
 				if (Body.ElapsedS - Body.RecentHitS > 1.0 || HitSizeNs >= Body.RecentHitNs)

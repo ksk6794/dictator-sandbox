@@ -11571,3 +11571,14 @@ header 3,285 (from 3,406).
 | `bench.ps1 -Hashes` against `aq9_end2` | 2,195 runs and files with the same hashes, 0 changed, 16 missing (the eight scenarios in the suite and in the checks), 0 new; 24 of 25 verdicts the same, the suite's differing only by its count and the known failure gone; the push matrix FAILED in both, as in `aq9_end2` |
 | `play.ps1 -Smoke` | `PLAY SMOKE OK: 15 of 15` |
 | Documents, scenarios | `LINKS OK` (the removed names kept with a `removed` marker in the nine documents that record them); `SCENARIOS OK: 433` |
+
+Decision 585, the same day: the owner's «Сейчас» on the films of `fall.sit` and `fall.curl` (both 0 in the files). Gone: the curl
+(`FSandboxFallRun::bCurl` and all it drove: its choice at the run's start, its `!bCurl` terms in the catch, the turn and the sit, the
+pose asked again for it, the log's "curls up", the pose `poses.fall_curl`, `fall.curl_below_s`, `fall.curl_from_ns`, the metric
+`control.fall_run.curled`) and the sit's switch for every fall (`fall.sit`). The sit itself stays as the crouch's: a fall from a crouch
+still eases `SitShare` in, lays `poses.fall_sit` and softens the legs by `fall.sit_leg_stiffness`, by `sit_from` and `sit_blend_s`.
+`FellByNs` stays (the rest after a fall reads it). Checks: `BUILD OK`, 0 warnings; `TESTS OK`, 128; `SUITE OK: 432 of 432`, against
+`rev582` 0 with other hashes, 432 the same; `PLAY SMOKE OK: 15 of 15`; links and scenarios OK. The bench was not run again.
+
+<!-- Decision 585 (11 December 2026): the fall's sit switch and the curl went with their code. -->
+<!-- removed: fall.sit fall.curl fall.curl_below_s fall.curl_from_ns poses.fall_curl poses.fall_curl.* control.fall_run.curled -->

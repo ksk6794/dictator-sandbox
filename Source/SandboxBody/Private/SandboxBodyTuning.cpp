@@ -734,7 +734,7 @@ bool FSandboxBodyTuning::Validate(FString& OutError) const
 		{ TEXT("roll_front_support"), &Poses.RollFrontSupport }, { TEXT("roll_back_support"), &Poses.RollBackSupport },
 		{ TEXT("turn_gather"), &Poses.TurnGather }, { TEXT("turn_push"), &Poses.TurnPush }, { TEXT("turn_over"), &Poses.TurnOver },
 		{ TEXT("turn_settle"), &Poses.TurnSettle },
-		{ TEXT("fall_curl"), &Poses.FallCurl }, { TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
+		{ TEXT("fall_sit"), &Poses.FallSit }, { TEXT("fall_turn"), &Poses.FallTurn }, { TEXT("fall_crouch"), &Poses.FallCrouch },
 		{ TEXT("protect_head"), &Poses.ProtectHead }, { TEXT("protect_trunk"), &Poses.ProtectTrunk }, { TEXT("protect_groin"), &Poses.ProtectGroin },
 		{ TEXT("protect_leg"), &Poses.ProtectLeg }, { TEXT("breath"), &Poses.Breath }, { TEXT("breath_front"), &Poses.BreathFront }, { TEXT("breath_sit"), &Poses.BreathSit },
 		{ TEXT("breath_stand"), &Poses.BreathStand }, { TEXT("stoop"), &Poses.Stoop }, { TEXT("hurt_thigh"), &Poses.HurtThigh }, { TEXT("lie_back"), &Poses.LieBack },

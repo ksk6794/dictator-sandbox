@@ -172,11 +172,6 @@ int32 USandboxBodyController::GetFallRunCount() const
 	return FallRunOrNone().Count;
 }
 
-bool USandboxBodyController::GetFallRunCurled() const
-{
-	return FallRunOrNone().bCurl;
-}
-
 int32 USandboxBodyController::GetFallRunTurnSide() const
 {
 	return FallRunOrNone().TurnSide;

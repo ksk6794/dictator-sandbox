@@ -81,11 +81,6 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 		case USandboxBodyController::EFallWay::Left: Pose = &Body.Tuning.Poses.FallSide; break;
 		case USandboxBodyController::EFallWay::Right: Mirror = FSandboxPoseTuning::Mirrored(Body.Tuning.Poses.FallSide); Pose = &Mirror; break;
 		}
-		// R3, item d (fall.curl): a fall with no time to catch is curled up while it falls; lying, it takes the fall's pose again.
-		if (Body.States.Now == ESandboxBodyState::Falling && Body.FallRunner->Run.bCurl && Body.FallRunner->Run.bActive && Body.Tuning.FallAim.Curl > 0.5)
-		{
-			Pose = &Body.Tuning.Poses.FallCurl;
-		}
 		// Decision 540 (fall.knockout_back): knocked down by a blow at the face from ahead, it goes over backward with the knees a little
 		// bent and the head back while it falls; lying, the backward fall's pose again.
 		if (Body.IsKnockoutBackFall())

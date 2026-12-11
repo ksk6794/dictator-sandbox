@@ -4239,7 +4239,6 @@ void UScenarioRunnerSubsystem::WriteControlJson(const FFinishState& S, const TSh
 			const TSharedRef<FJsonObject> RunJson = MakeShared<FJsonObject>();
 			RunJson->SetNumberField(TEXT("runs"), Controller->GetFallRunCount());
 			RunJson->SetNumberField(TEXT("start_time_to_impact_s"), Controller->GetFallRunStartTimeToImpactS());
-			RunJson->SetBoolField(TEXT("curled"), Controller->GetFallRunCurled());
 			RunJson->SetNumberField(TEXT("turn_side"), Controller->GetFallRunTurnSide());
 			RunJson->SetNumberField(TEXT("arms_caught"), Controller->GetFallRunArmsCaught());
 			RunJson->SetNumberField(TEXT("hits_while_catching"), Controller->GetFallRunHitsWhileCatching());

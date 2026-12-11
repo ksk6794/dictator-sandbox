@@ -1392,11 +1392,9 @@ struct FSandboxPoseTuning
 	FSandboxPose TurnOver;
 	FSandboxPose TurnSettle;
 	/**
-	 * R3 (docs/recon/r3_plan.md): the curl of a body that has no time to catch its fall (item d: the pose itself, the knees and the
-	 * arms in, the back rounded, the chin in); and, laid on top of the fall's pose, sitting down going backward and turning toward a
-	 * side (item e; the turn written for the left, mirrored for the right).
+	 * R3 (docs/recon/r3_plan.md), laid on top of the fall's pose: sitting down going backward (item e; since decision 585 only in a fall
+	 * from a crouch) and turning toward a side (the turn written for the left, mirrored for the right).
 	 */
-	FSandboxPose FallCurl;
 	FSandboxPose FallSit;
 	FSandboxPose FallTurn;
 	/** fall.crouch: laid on top of the cover's pose in a fall from a crouch after an attempt given up (the back rounded, the chin in, the hips and knees folded). */
@@ -1636,18 +1634,9 @@ struct FSandboxFallAimTuning
 	double HeadForwardDeg = 0.0;
 	double HeadSideDeg = 0.0;
 	/**
-	 * R3, item d: 1 curls the body up when there is no time to catch (the sensed time to impact at the fall's first tick under
-	 * CurlBelowS): the fall's pose is poses.fall_curl for that whole fall and the arms do not catch; 0 does not.
+	 * R3, item e, a fall from a crouch (Crouch): poses.fall_sit laid on top of the fall's pose, over SitBlendS, once the backward share
+	 * of the way is over SitFrom. (Its switch for every fall, fall.sit, went by decision 585.)
 	 */
-	double Curl = 0.0;
-	double CurlBelowS = 0.0;
-	/** Or by the hit that felled it: a fall begun within a second of a hit of at least this (the struck part's sum) curls; 0 not by a hit. N*s. */
-	double CurlFromNs = 0.0;
-	/**
-	 * R3, item e: 1 sits a fall backward down (poses.fall_sit laid on top of the fall's pose, over SitBlendS, once the backward share of
-	 * the way is over SitFrom); 0 does not.
-	 */
-	double Sit = 0.0;
 	double SitFrom = 0.0;
 	double SitBlendS = 0.0;
 	/** While it sits down, the legs' tone: a factor of the falling legs' stiffness (below 1 the knees give under the weight). */

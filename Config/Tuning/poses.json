@@ -155,21 +155,6 @@
       "thigh_r": { "swing1_deg": 45 },
       "calf_r": { "swing1_deg": 80 }
     },
-    "fall_curl": {
-      "spine_02": { "swing1_deg": -25 },
-      "spine_04": { "swing1_deg": -25 },
-      "neck_01": { "swing1_deg": -45 },
-      "clavicle_l": { "swing1_deg": 10 },
-      "upperarm_l": { "swing1_deg": -40, "swing2_deg": 45, "twist_deg": -40 },
-      "lowerarm_l": { "swing1_deg": 120 },
-      "clavicle_r": { "swing1_deg": 10 },
-      "upperarm_r": { "swing1_deg": -40, "swing2_deg": 45, "twist_deg": -40 },
-      "lowerarm_r": { "swing1_deg": 120 },
-      "thigh_l": { "swing1_deg": 80 },
-      "calf_l": { "swing1_deg": 110 },
-      "thigh_r": { "swing1_deg": 80 },
-      "calf_r": { "swing1_deg": 110 }
-    },
     "fall_sit": {
       "spine_02": { "swing1_deg": -10 },
       "spine_04": { "swing1_deg": -10 },

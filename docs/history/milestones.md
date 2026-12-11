@@ -341,3 +341,6 @@ The record of the second architecture's parts after R1, moved here from "Status"
 <!-- planned: grab_yank_arm_* -->
 <!-- planned: grab_pull_along_* -->
 <!-- not-names: vr_check* -->
+
+<!-- Decision 585 (11 December 2026): the fall's sit switch and the curl went with their code; their names stay in the record. -->
+<!-- removed: fall.sit fall.curl fall.curl_below_s fall.curl_from_ns poses.fall_curl poses.fall_curl.* control.fall_run.curled -->

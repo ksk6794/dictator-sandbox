@@ -348,9 +348,8 @@ public:
 	};
 	const FFallSignView& GetFallSignView() const { return FallSignView; }
 	double GetTrunkTouchedS() const { return TrunkTouchedS; }
-	/** R3 (items a to f): how many falls R3 has run, whether the last one curled, which side it turned to (1 left, -1 right, 0 none). */
+	/** R3 (items a to f): how many falls R3 has run, which side the last turned to (1 left, -1 right, 0 none). */
 	int32 GetFallRunCount() const;
-	bool GetFallRunCurled() const;
 	int32 GetFallRunTurnSide() const;
 	double GetFallRunStartTimeToImpactS() const;
 	/** The angle between a hand's palm and the floor at its first touch in the last fall R3 ran (0 flat; -1 it did not touch). Side 0 left. */

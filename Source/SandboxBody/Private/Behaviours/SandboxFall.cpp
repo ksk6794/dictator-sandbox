@@ -128,7 +128,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// an attempt given up afraid: its body is let down by its clip run back, and the fall's turns on it brought the lowered head down
 	// faster (1.90, 1.18 and 0.94 m/s at most on three seeds against 1.86, 0.89 and 0.64; the fourth window's journal).
 	const bool bCrouchFall = Fall.Crouch > 0.5 && Body.bProtectGivenUp && Body.bGaveUpToCover;
-	const bool bAny = Fall.ArmCurve > 0.5 || Fall.Catch > 0.5 || Fall.Head > 0.5 || Fall.Curl > 0.5 || Fall.Sit > 0.5 || Fall.Turn > 0.5 || bCrouchFall;
+	const bool bAny = Fall.ArmCurve > 0.5 || Fall.Catch > 0.5 || Fall.Head > 0.5 || Fall.Turn > 0.5 || bCrouchFall;
 	// A fall that begins at the controller's very first tick is a body the run put down (body.laid_deg) or spawned in the air: it did
 	// not fall from anything it stood on, and nothing of R3 is done for it (with R3 on, the laid bodies of getup_roll_* reached out).
 	// L5, item 1 (fall.ready): or the sign of a fall has come and the body still staggers: the run begins there, the legs still trying,
@@ -212,16 +212,11 @@ void FSandboxFall::Tick(double DeltaTime)
 			(Fall.PlainBlowNs > 0.0 && Run.Weights[0] >= Fall.PlainForwardShare && FelledNowNs >= Fall.PlainBlowNs));
 		Run.bPlainDecidedFalling = Body.States.Now == ESandboxBodyState::Falling;
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's run: the last hit %.1f N*s, %s"), FelledNowNs, Run.bPlainFall ? TEXT("a fall left as it is") : TEXT("L5's"));
-		// No time to catch, or (fall.curl_from_ns) a hit hard enough that a person would not try: the hit that felled it (FellByNs, the
-		// struck part's sum within the second before the fall).
-		Run.bCurl = Fall.Curl > 0.5 && (Body.Sense.FallSense.TimeToImpactS < Fall.CurlBelowS || (Fall.CurlFromNs > 0.0 && Body.FellByNs >= Fall.CurlFromNs));
-		// fall.crouch: the arm that props is chosen once, and the other keeps the cover (the catch skips it). Not curled: a crouch's fall
-		// is the curl's own shape with a hand down.
+		// fall.crouch: the arm that props is chosen once, and the other keeps the cover (the catch skips it).
 		Run.bCrouch = bCrouchFall;
 		Run.CrouchPropSide = -1;
 		if (Run.bCrouch)
 		{
-			Run.bCurl = false;
 			Run.CrouchPropSide = ChooseCrouchPropSide();
 			// The guard's arm stays the guard's: the other props.
 			if (Run.CrouchPropSide >= 0 && (Run.SkipSide == 0 || Run.SkipSide == 1))
@@ -245,22 +240,16 @@ void FSandboxFall::Tick(double DeltaTime)
 			// that leans to that side (the other twist, a fall backward's, laid the body on its side with its chest to the room:
 			// filmed both ways on 30 November).
 			const bool bAlong = Run.Weights[0] + Run.Weights[1] >= 0.5;
-			if (Fall.Turn > 0.5 && !Run.bCurl && !Run.bPlainFall && Body.Sense.FallSense.TimeToImpactS >= Fall.TurnMinS && (bAlong || Fall.TurnSideFall > 0.5) &&
+			if (Fall.Turn > 0.5 && !Run.bPlainFall && Body.Sense.FallSense.TimeToImpactS >= Fall.TurnMinS && (bAlong || Fall.TurnSideFall > 0.5) &&
 				FMath::Abs(Run.Weights[2] - Run.Weights[3]) >= Fall.TurnSideMin)
 			{
 				Run.TurnSide = Run.Weights[2] > Run.Weights[3] ? 1 : -1;
 				Run.bTurnForward = !bAlong || Run.Weights[0] > Run.Weights[1];
 			}
 		}
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: R3's fall at %.3f s, %.3f s to the impact (forward %.2f, back %.2f, left %.2f, right %.2f)%s%s"), Body.ElapsedS,
-			Body.Sense.FallSense.TimeToImpactS, Run.Weights[0], Run.Weights[1], Run.Weights[2], Run.Weights[3], Run.bCurl ? TEXT(", curls up") : TEXT(""),
+		UE_LOG(LogSandbox, Display, TEXT("Body controller: R3's fall at %.3f s, %.3f s to the impact (forward %.2f, back %.2f, left %.2f, right %.2f)%s"), Body.ElapsedS,
+			Body.Sense.FallSense.TimeToImpactS, Run.Weights[0], Run.Weights[1], Run.Weights[2], Run.Weights[3],
 			Run.TurnSide > 0 ? TEXT(", turns to its left") : Run.TurnSide < 0 ? TEXT(", turns to its right") : TEXT(""));
-		// The fall's pose asked for again whenever the curl is on, so that a run begun anew that does not curl lets the last one's curl go
-		// (the same pose asked again changes nothing: SetTargetPose).
-		if (Fall.Curl > 0.5)
-		{
-			Body.PartBodyPose->ApplyPose();
-		}
 	}
 	else if (Body.Sense.FallSense.bValid && !Run.bAimHeld)
 	{
@@ -309,8 +298,8 @@ void FSandboxFall::Tick(double DeltaTime)
 		Share = SandboxBodyShared::EaseShareIn(Share, bIn, InS, DeltaTime);
 	};
 	Ease(Run.HeadShare, (Fall.Head > 0.5 && !Run.bPlainFall) || Run.bCrouch, Body.Tuning.Poses.FallBlendS);
-	// (The sit is the legs': not while they still step, in a run begun at the sign.)
-	Ease(Run.SitShare, (Fall.Sit > 0.5 || Run.bCrouch) && !Run.bCurl && Run.Weights[1] >= Fall.SitFrom && Body.States.Now == ESandboxBodyState::Falling, Fall.SitBlendS);
+	// (The sit is the legs': not while they still step, in a run begun at the sign. Only a fall from a crouch sits since decision 585.)
+	Ease(Run.SitShare, Run.bCrouch && Run.Weights[1] >= Fall.SitFrom && Body.States.Now == ESandboxBodyState::Falling, Fall.SitBlendS);
 	Ease(Run.TurnShare, Fall.Turn > 0.5 && Run.TurnSide != 0 && !Run.bPlainFall, Fall.TurnBlendS);
 	Ease(Run.CrouchShare, Run.bCrouch, Fall.CrouchBlendS);
 
@@ -322,7 +311,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// during the fall (a blow on the head as it goes down) takes the propping arm back to the head (the independent reading).
 	const bool bHeadCoverNow = Body.Tuning.Behaviour.Protect > 0.5 && Body.ElapsedS < Body.Cover->Until() && Body.Cover->Struck() == USandboxBodyController::ECoverPlace::Head;
 	const bool bCatchOn = Run.bCrouch ? Run.CrouchPropSide >= 0 && !bHeadCoverNow : Fall.Catch > 0.5 && !Run.bPlainFall;
-	const bool bCatch = bCatchOn && !Run.bCurl && Animation && Chest && Chest->IsValidBodyInstance();
+	const bool bCatch = bCatchOn && Animation && Chest && Chest->IsValidBodyInstance();
 	// Whether a catch may begin (a fall backward has the written pose's arms) is not whether one goes on: a catch under
 	// way goes on, or is let go (the way turned round, the catch switched off), never left on a point of the world. (A fall forward left
 	// to the written pose's arms too was measured and taken out: docs/testing.md, "R3", the forward catch.) A crouch's propping hand goes
@@ -577,11 +566,6 @@ void FSandboxFall::End()
 	}
 	Run.bActive = false;
 	Run.bCrouch = false;
-	// A run that ends while the body still falls (held up, posed from outside, the switches turned off) lets its curl go: the fall's pose.
-	if (Run.bCurl && Body.States.Now == ESandboxBodyState::Falling)
-	{
-		Body.PartBodyPose->ApplyPose();
-	}
 	if (ArmCapScale != 1.0)
 	{
 		ArmCapScale = 1.0;

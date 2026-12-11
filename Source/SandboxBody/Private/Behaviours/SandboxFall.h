@@ -56,7 +56,6 @@ struct FSandboxFallRun
 	/** How many arms began a catch in this Falling state (read only). */
 	int32 ArmsCaught = 0;
 	FVector CatchLocal[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	bool bCurl = false;
 	/** 1 toward the body's left, -1 its right, 0 no turn. */
 	int32 TurnSide = 0;
 	double Weights[4] = { 0.0, 0.0, 0.0, 0.0 };

@@ -412,8 +412,8 @@ void FSandboxBodyMuscles::UpdateTone(double DeltaTime)
 			GoalStiffness = bTouched ? Fall.ArmTouchStiffness : bNear ? Fall.ArmBraceStiffness : Fall.ArmFarStiffness;
 			GoalDampingNow = bTouched ? Fall.ArmTouchDamping : bNear ? Fall.ArmBraceDamping : Fall.ArmFarDamping;
 		}
-		// R3, item e (fall.sit): sitting down going backward, the legs give under the weight as the sit comes in.
-		if (Body.FallRunner->Run.bActive && (Body.Tuning.FallAim.Sit > 0.5 || Body.FallRunner->Run.bCrouch) && Body.FallRunner->Run.SitShare > 0.0 && Group == static_cast<int32>(ESandboxMuscleGroup::Legs))
+		// R3, item e (fall.crouch's sit): sitting down going backward, the legs give under the weight as the sit comes in.
+		if (Body.FallRunner->Run.bActive && Body.FallRunner->Run.bCrouch && Body.FallRunner->Run.SitShare > 0.0 && Group == static_cast<int32>(ESandboxMuscleGroup::Legs))
 		{
 			GoalStiffness = FMath::Lerp(GoalStiffness, Body.Tuning.FallAim.SitLegStiffness, FMath::SmoothStep(0.0, 1.0, Body.FallRunner->Run.SitShare));
 		}
