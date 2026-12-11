@@ -3,6 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -Compare m3_part2_start [-FailOnChange]
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -CompareMatrix m3_part2_start   (the latest push matrix against the baseline's)
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -Save rev543 -Commit   (also Baselines\rev543.json, to commit)
+#   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -Pack rev587   (Baselines\rev587.json from the kept Saved\Baselines\rev587)
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -List
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -SaveRuns Saved\Matrix\push\runs -Name matrix_before
 #   powershell -ExecutionPolicy Bypass -File Tools\baseline.ps1 -CompareRuns Saved\Matrix\push\runs -Name matrix_before [-FailOnChange]
@@ -21,7 +22,8 @@
 # -Commit (with -Save) also writes the baseline small, Baselines\<name>.json in the repository (AQ-28 of
 # docs/architecture-audit.md): each scenario's verdict, both hashes and the figures -Compare prints, about 200 KB, for a revision a
 # decision names; it is committed, so that the baseline of that revision is in git and not only on this disk. -Compare reads it when
-# Saved\Baselines has no folder of that name. The hashes hold on this machine and its build chain only (docs/testing.md, policy 3).
+# Saved\Baselines has no folder of that name. -Pack <name> writes the same small file from a baseline already kept in
+# Saved\Baselines\<name> (its suite.json and metrics), for a revision kept before it was committed; its "commit" is then empty. The hashes hold on this machine and its build chain only (docs/testing.md, policy 3).
 #
 # -SaveRuns <folder> -Name <name> keeps both hashes of every run under any tool's run folder (every metrics.json below
 # it: the push matrix's Saved\Matrix\push\runs, a stand's runs, the three seeds' Saved\Matrix\getup_seeds\<label>, a
@@ -39,6 +41,8 @@ param(
     [switch]$FailOnChange,
     # With -Save: the baseline small in Baselines\<name>.json as well, to be committed (AQ-28).
     [switch]$Commit,
+    # The small Baselines\<name>.json from a baseline already kept in Saved\Baselines\<name> (AQ-28).
+    [string]$Pack,
     # With -Compare: a kept baseline as the later side instead of the latest suite run (AQ-29: two revisions held against each other).
     [string]$With,
     # With -Compare: the scenarios the change is to move (names, * a wildcard): an outcome or hashes moved elsewhere is marked.
@@ -149,6 +153,48 @@ function Get-Outcomes($Metrics) {
     }
 }
 
+function Write-CompactBaseline([string]$CompactName, $SuiteRun, [string]$MetricsRoot, [string]$FromCommit) {
+    # Small: for each scenario its verdict, both hashes and the figures of $fields, by their paths in metrics.json.
+    $scenarios = [ordered]@{}
+    foreach ($result in $SuiteRun.results) {
+        $metrics = Read-JsonFile (Join-Path $MetricsRoot "$($result.scenario)\metrics.json")
+        if (-not $metrics) { continue }
+        $entry = [ordered]@{ 'hashes.bodies' = (Get-JsonPath $metrics 'hashes.bodies'); 'hashes.bones' = (Get-JsonPath $metrics 'hashes.bones') }
+        # A figure the run has not (null) is left out: -Compare reads it as missing, as it reads a metrics.json without it.
+        foreach ($field in $fields) { $value = Get-JsonPath $metrics $field.path; if ($null -ne $value) {
+            # Kept to the digits -Compare prints it with, which is all it reads of it.
+            if ($null -ne $field.digits -and -not ($value -is [bool]) -and -not ($value -is [string])) { $value = [Math]::Round([double]$value, $field.digits) }
+            $entry[$field.path] = $value } }
+        $entry['outcomes'] = (Get-Outcomes $metrics)
+        $scenarios[$result.scenario] = $entry
+    }
+    New-Item -ItemType Directory -Force $compactRoot | Out-Null
+    $compactFile = Join-Path $compactRoot "$CompactName.json"
+    # One line a scenario, so that git shows a change of one as one line.
+    $head = [ordered]@{ name = $CompactName; commit = $FromCommit; date = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); suite = [ordered]@{ count = @($SuiteRun.results).Count; passed = $SuiteRun.passed } }
+    $text = New-Object System.Text.StringBuilder
+    [void]$text.Append('{').Append([Environment]::NewLine)
+    foreach ($key in $head.Keys) { [void]$text.Append(('"{0}": {1},' -f $key, (ConvertTo-Json $head[$key] -Compress -Depth 5))).Append([Environment]::NewLine) }
+    [void]$text.Append('"scenarios": {').Append([Environment]::NewLine)
+    $names = @($scenarios.Keys)
+    for ($i = 0; $i -lt $names.Count; $i++) {
+        $comma = if ($i -lt $names.Count - 1) { ',' } else { '' }
+        [void]$text.Append(('"{0}": {1}{2}' -f $names[$i], (ConvertTo-Json $scenarios[$names[$i]] -Compress -Depth 5), $comma)).Append([Environment]::NewLine)
+    }
+    [void]$text.Append('}').Append([Environment]::NewLine).Append('}').Append([Environment]::NewLine)
+    [System.IO.File]::WriteAllText($compactFile, $text.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+    return $compactFile
+}
+
+if ($Pack) {
+    $kept = Join-Path $baselineRoot $Pack
+    $keptSuite = Read-JsonFile (Join-Path $kept 'suite.json')
+    if (-not $keptSuite) { Write-Output "BASELINE ERROR: no baseline '$Pack' kept in $baselineRoot"; exit 2 }
+    $file = Write-CompactBaseline $Pack $keptSuite (Join-Path $kept 'scenarios') ''
+    Write-Output "BASELINE PACKED: $Pack, $(@($keptSuite.results).Count) scenario(s), small in $file, to commit"
+    exit 0
+}
+
 if ($Save) {
     $suite = Read-JsonFile $suiteFile
     if (-not $suite) { Write-Output "BASELINE ERROR: no suite run to keep ($suiteFile); run Tools\suite.ps1 first"; exit 2 }
@@ -178,36 +224,8 @@ if ($Save) {
     }
     $compactNote = ''
     if ($Commit) {
-        # Small: for each scenario its verdict, both hashes and the figures of $fields, by their paths in metrics.json.
-        $scenarios = [ordered]@{}
-        foreach ($result in $suite.results) {
-            $metrics = Read-JsonFile (Join-Path $RepoRoot "Saved\Scenarios\$($result.scenario)\metrics.json")
-            if (-not $metrics) { continue }
-            $entry = [ordered]@{ 'hashes.bodies' = (Get-JsonPath $metrics 'hashes.bodies'); 'hashes.bones' = (Get-JsonPath $metrics 'hashes.bones') }
-            # A figure the run has not (null) is left out: -Compare reads it as missing, as it reads a metrics.json without it.
-            foreach ($field in $fields) { $value = Get-JsonPath $metrics $field.path; if ($null -ne $value) {
-                # Kept to the digits -Compare prints it with, which is all it reads of it.
-                if ($null -ne $field.digits -and -not ($value -is [bool]) -and -not ($value -is [string])) { $value = [Math]::Round([double]$value, $field.digits) }
-                $entry[$field.path] = $value } }
-            $entry['outcomes'] = (Get-Outcomes $metrics)
-            $scenarios[$result.scenario] = $entry
-        }
         $headCommit = (& git -C $RepoRoot rev-parse HEAD 2>$null | Select-Object -First 1)
-        New-Item -ItemType Directory -Force $compactRoot | Out-Null
-        $compactFile = Join-Path $compactRoot "$Save.json"
-        # One line a scenario, so that git shows a change of one as one line.
-        $head = [ordered]@{ name = $Save; commit = [string]$headCommit; date = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); suite = [ordered]@{ count = @($suite.results).Count; passed = $suite.passed } }
-        $text = New-Object System.Text.StringBuilder
-        [void]$text.Append('{').Append([Environment]::NewLine)
-        foreach ($key in $head.Keys) { [void]$text.Append(('"{0}": {1},' -f $key, (ConvertTo-Json $head[$key] -Compress -Depth 5))).Append([Environment]::NewLine) }
-        [void]$text.Append('"scenarios": {').Append([Environment]::NewLine)
-        $names = @($scenarios.Keys)
-        for ($i = 0; $i -lt $names.Count; $i++) {
-            $comma = if ($i -lt $names.Count - 1) { ',' } else { '' }
-            [void]$text.Append(('"{0}": {1}{2}' -f $names[$i], (ConvertTo-Json $scenarios[$names[$i]] -Compress -Depth 5), $comma)).Append([Environment]::NewLine)
-        }
-        [void]$text.Append('}').Append([Environment]::NewLine).Append('}').Append([Environment]::NewLine)
-        [System.IO.File]::WriteAllText($compactFile, $text.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+        $compactFile = Write-CompactBaseline $Save $suite (Join-Path $RepoRoot 'Saved\Scenarios') ([string]$headCommit)
         $compactNote = "; small in $compactFile, to commit"
     }
     Write-Output "BASELINE SAVED: $Save, $kept scenario(s), in $destination$compactNote"

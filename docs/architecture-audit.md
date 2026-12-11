@@ -23,7 +23,8 @@ longest frame of the body's tick, 256 ms, is that), and `UpdateRoll` or `StartGe
 counter; it now gives each seed 1, and `aq1_after2` is the bench later steps are held to. **AQ-28 is built** (9 December, decision 543:
 the task of Windows's scheduler the owner chose): `Tools\gate.ps1` checks HEAD when the machine is quiet, the build, the unit
 tests, the smoke tier and the documents, and each night the check set; its verdicts are in `Saved\Gate`, and every session reads
-`Tools\gate.ps1 -Status` first; the suite's baseline of a named revision is committed small, `Baselines\aq1.json`
+`Tools\gate.ps1 -Status` first; the suite's baseline of a named revision is committed small, `Baselines\aq1.json` (and since
+11 December every baseline a decision names, packed from `Saved\Baselines` by `-Pack`)
 (`Tools\baseline.ps1 -Save <name> -Commit`), and `-Compare` reads it with no folder of it on the disk. Its acceptance's week of
 verdicts runs from 9 December. **AQ-29 is built** (9 December): `Tools\baseline.ps1 -Compare` names the outcomes that changed beyond
 their tolerances first (`Tools\outcome_tolerances.json`), then the hashes, with `-With` and `-Moves`; the 1.5 ms limit of the
