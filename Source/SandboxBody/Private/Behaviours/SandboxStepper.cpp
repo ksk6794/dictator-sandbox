@@ -159,7 +159,8 @@ void FSandboxStepper::Update(double DeltaTime)
 				TArray<FVector2D> Hull;
 				FSandboxBodyProbe::ConvexHull2D(ToCome, Hull);
 				const double NowCm = Hull.Num() > 0 ? FSandboxBodyProbe::MarginInsidePolygon(Hull, Point) : -1.0e6;
-				if (NowCm >= Limits.RegroupMarginCm)
+				// AQ-20's part (life.follow_lifted_margin_cm): a foot that hangs is set down once the body is that far inside.
+				if (NowCm >= Body.Tuning.Life.FollowLiftedMarginCm)
 				{
 					bOver = true;
 					Pending.bLiftedFollow = bWideFollow;

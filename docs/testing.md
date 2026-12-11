@@ -11387,3 +11387,12 @@ His words on three, verbatim: on 4, `fall_wall_side_braces`, «Да, лучше 
 удар об стену»; on 8, `legs_kick_knee_outside_steps`, «Очень странное и неестественное падение! Он уже восстановил равновесие, затем
 что-то сделал с ногой и упал!»; on 17, `getup_one_foot_stands` (at 1 the get-up climbs onto the table and ends standing on its top),
 «Подъем на столе крайне неестественный! Так невозможно встать!». Asked of the other 16 (1, the kneel with the forehead on the wall, among them): «Yes, acceptable», they only differ.
+
+**Film 8, the fall after the kick at the knee (`legs_kick_knee_outside_steps`).** At 1 the follow's left foot (the hurt leg) hung
+in the air two seconds, carrying 0 N, while the body stood on the right; the lifted follow (decision 370) waits for the capture
+point `balance.regroup_margin_cm` (5 cm) inside the support to come, and it stood 4.7 cm inside. The follow was given up, the
+stance's anchors glided 28.8 cm in 0.25 s (`balance.settle_follow_s`, decision 115) and the body staggered, stepped three times
+and fell: what the owner saw as «что-то сделал с ногой». New, `life.follow_lifted_margin_cm` (5 in the files, the regroup margin's
+figure: the suite at the files all of `rev579`'s hashes): the margin for a foot that hangs. At 1 with 0 and with 3 the scenario
+passes on all five nudges (with 5 on three); the whole suite at 1 with 0 fails 18 for 19, no new one, 7 scenarios moved; at 0 with
+0 440 of 440, 7 moved (`Saved\Suites\aq20_m0`, `m0_only`).

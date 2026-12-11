@@ -2702,6 +2702,12 @@ struct FSandboxLifeTuning
 	/** How far that follow's foot has to go, cm, for follow_lifted_lift_cm and follow_lifted_below_n to count: a follow from a wide stance (0: none does). */
 	double FollowLiftedWideCm = 0.0;
 	/**
+	 * AQ-20's part (the owner's words on film 8, 11 December 2026): how far inside the support to come the capture point has to be, cm,
+	 * for a follow's foot that has left the floor to step (balance.regroup_margin_cm's figure: as before). At 1 a body kicked at the
+	 * knee stood two seconds on one foot with the other hanging, its capture point 4.7 cm inside for 5, gave the follow up and fell.
+	 */
+	double FollowLiftedMarginCm = 0.0;
+	/**
 	 * How far apart a step for balance may leave the two feet, bone to bone, cm (the same films: a step back of 45 cm and then
 	 * a step of 56 cm with the other foot, to a side and forward, each within the reach of its own foot, left the feet 83 cm
 	 * apart on a diagonal, a split no leg stands in). An ellipse about the other foot: straddle_side_cm across the body,
