@@ -11724,6 +11724,8 @@ for a body half up against a wall, met on one seed in three: the get-up's, not t
 
 ## R4: the hold at 75 N*m today, and the first of two steps (11 December 2026, after decision 587; nothing kept)
 
+<!-- removed: balance.stagger_sink_cm -->
+
 R4's next items after the night of 10 to 11 December were the stance foot kept down through a stagger's first step (tried that night,
 `balance.stagger_sink_cm`, no effect) and the two steps planned as one when the first is cut to the reach. With today's files (decisions
 577 to 587) and `states.stagger.assist.pelvis.max_torque_nm` 75 the suite fails 20 of 434 (`Saved\Suites\tuned`; 18 of 440 that night).
