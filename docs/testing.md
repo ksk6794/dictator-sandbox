@@ -11118,6 +11118,12 @@ the palm at the face and then a punch into the belly); the feet's stance after t
 energy gained in three (`breath_lying_flat`, `life_felled_from_behind`, the knee's); a regroup's timing, a palm's hold at the wall and
 a push's impulse one each. R4's next piece starts from this list: the falls first, where the hold is what keeps the body up.
 
+The eight falls at 75 against 150 (sweeps `hold_falls`, `hold_levers`): in five of them the first step lands with the capture point
+10 to 16 cm outside, the second, cut by the reach, never lands, and the body falls in its swing (`strike_punch_torso` at 3.37 s, the
+pelvis first at 3.3 m/s), as the eighth window found: the hold gives the second step its time. A longer reach (66, 74 cm) or a quicker
+step (0.22, 0.19 s) saves the same three (the knee, the wall from the side, the palm at the face) and none of the five (both punches
+into the trunk, the bat, the stick, the wall's brace); a wider margin's goal (12 cm) saves none: the three are an edge any nudge moves.
+
 ## The night's second review (11 December 2026, the night, decision 574)
 
 A second reviewer that had not written it read the code added after the first review (`git diff 8cdc3cf3..HEAD -- Source Tools
