@@ -11165,6 +11165,11 @@ stand 50 of 50, the seeds 150 of 150 with 142 at the first attempt, the kicks 4 
 10 December (`effector_hold_chest` passes now, `prop_stick_two_hands_fells` fails); R4's set of five on the whole scorecard with the
 stand of 150 falls (`natural.ps1`, `files_full` and `r4set_full`): every verdict the files', 22 within, 13 outside, 16 not judged;
 three readings differ (C7 4.0% to 3.9%, C46's feet fore and aft at the end 6.8 cm to 7.8, C47 in its last figures).
+**The stance knee sunk in a stagger, tried and taken out** (the first of R4's next pieces written that night in
+`docs/active-ragdoll.md`): the legs' frames lowered at least 4 or 8 cm while a staggering body swings a foot (a value built for the
+try, then removed with its code; sweep `sink1`, the push matrix on three seeds): the frames in the air at 80 N*s 458 and 477 for
+592, the falls 42 and 42 at 150 N*m, 49 and 51 at 75 for 49: a bent stance knee does not keep the foot down. The stance foot leaves the
+floor because the body goes up and away from it, not because the leg is held straight.
 
 ## The night's second review (11 December 2026, the night, decision 574)
 
