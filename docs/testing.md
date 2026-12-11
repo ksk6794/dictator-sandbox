@@ -11320,3 +11320,10 @@ The owner's own check of DLSS (the same morning, about 09:20; «Давай пр�
 running): `play.ps1 -VR -Cooked -Seconds 180` with the file's values, worn throughout (no "Standby"): 87.2 frames a second in the
 first ten seconds, then 89.4 to 89.9 in every report, none lower. His answer on the picture and the smoothness, the face up close
 included: «Всё хорошо». Decision 581 stands as it is.
+
+DLSS 5 asked for by the owner (the same morning): NVIDIA's DLSS 5 (3D-guided neural rendering, 22 September 2026, GeForce RTX 50)
+has no official plugin for Unreal Engine on developer.nvidia.com, whose plugins are DLSS 4.5's (5.8: 8.9.0, installed); the plugins
+named DLSS 5 on GitHub are not NVIDIA's and were not installed. The newest models the installed plugin has, DLSS 4.5's presets M and L
+(`r.NGX.DLSS.Preset=13` and `12`) at 77%, on the stand at the face (`frame-budget.ps1 -Views near -Shot`, SteamVR up): 13.26 and
+15.64 ms where preset E took 6.75 in the same conditions; the face a little crisper in the wrinkles, otherwise as E's
+(`Saved\Films\d580_dlss\face_presets.png`). Not offered for the headset: twice the frame.
