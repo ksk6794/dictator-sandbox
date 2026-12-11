@@ -1,7 +1,8 @@
 # Removes the runs under Saved\ older than a day: the folders the tools write a run, a label or a film into, which grew to 505 GB
 # by 1 December 2026 (Saved\Matrix\getup_seeds alone 210 GB: 709 labels of 0.3 to 0.4 GB).
 #   powershell -ExecutionPolicy Bypass -File Tools\clean-saved.ps1 [-Hours 24] [-DryRun] [-Keep "Films\l7_*,Sweeps\w8_lift"]
-# Prints CLEAN OK or CLEAN FAIL first, then how much went and how much is free; writes Saved\Tools\clean.json.
+# Prints CLEAN OK or CLEAN FAIL first, then how much went, how much Saved\ still holds (AQ-32's measure, read from the gate's
+# nights) and how much is free; writes Saved\Tools\clean.json.
 # Exit code: 0 done (or the dry run listed), 1 something could not be removed, 2 refused (the pool did not stop or an engine process runs).
 #
 # What goes: every entry directly under Saved\Matrix, Films, Sweeps, Suites, Checks, Recon and Natural, and every label under
@@ -151,14 +152,18 @@ $drive = Get-PSDrive ((Split-Path -Qualifier $saved).TrimEnd(':'))
 $freedGb = [math]::Round(($drive.Free - $freeBefore) / 1GB, 1)
 $freeGb = [math]::Round($drive.Free / 1GB, 1)
 $removed = $targets.Count - $failed.Count
+# What Saved\ holds after the cleaning (about 25 s for half a million files).
+$savedBytes = 0L
+foreach ($file in ([IO.DirectoryInfo]$saved).EnumerateFiles('*', [IO.SearchOption]::AllDirectories)) { $savedBytes += $file.Length }
+$savedGb = [math]::Round($savedBytes / 1GB, 1)
 if ($failed.Count -gt 0) {
-    Write-Host "CLEAN FAIL: $($failed.Count) of $($targets.Count) entries could not be removed$lfsText; $freedGb GB freed, $freeGb GB free"
+    Write-Host "CLEAN FAIL: $($failed.Count) of $($targets.Count) entries could not be removed$lfsText; $freedGb GB freed, Saved $savedGb GB, $freeGb GB free"
     $failed | Select-Object -First 20 | ForEach-Object { Write-Host "  $_" }
 } else {
-    Write-Host "CLEAN OK: $removed entries older than $Hours h removed$lfsText; $freedGb GB freed, $freeGb GB free"
+    Write-Host "CLEAN OK: $removed entries older than $Hours h removed$lfsText; $freedGb GB freed, Saved $savedGb GB, $freeGb GB free"
 }
 Write-JsonFile $resultFile @{
     verdict = $(if ($failed.Count -gt 0) { 'fail' } else { 'ok' }); hours = $Hours; removed = $removed
-    failed = @($failed); freed_gb = $freedGb; free_gb = $freeGb; kept = $keepPatterns; lfs = $lfs
+    failed = @($failed); freed_gb = $freedGb; saved_gb = $savedGb; free_gb = $freeGb; kept = $keepPatterns; lfs = $lfs
 }
 exit $(if ($failed.Count -gt 0) { 1 } else { 0 })

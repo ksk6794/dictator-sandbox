@@ -11738,3 +11738,14 @@ A step asked for beyond the reach taken as the first of two, a share of the reac
 (`strike_punch_forearm` at 0.6 and 0.75, `prop_stick_blow_torso` at 0.6, `effector_push_chest_falls` at all three), and
 `strike_punch_torso` falls at every share: the trunk's tilt is passed before any second step can land. Not a lever of its own.
 
+## AQ-32's rest: what `Saved` holds (11 December 2026)
+
+AQ-32's acceptance, `Saved` under 30 GB over a week, was to be read from the gate's nights; the gate has one night on record
+(`Saved\Gate\nights`, 11 December: SteamVR was up on the others, and the gate's task waits while it runs). `Tools\clean-saved.ps1` now
+prints and records what `Saved` still holds after it cleans (`saved_gb` in `Saved\Tools\clean.json`, about 25 s for half a million
+files), so the gate's nights write the week's row themselves. Read today: 86.0 GB before the session's cleaning (Sweeps 18.8, Suites 17,
+Films 12.5, Tools 10, Matrix 7.9, Checks 4.2), 79.6 GB after it (24 hours kept, 7.3 GB freed): a working day's runs alone pass 30 GB,
+and the 72 hours the gate keeps hold three of them. `Saved\Tools`, which no cleaning touches, holds 10 GB, most of it the head's tools of
+4 to 7 December (`likeness` 2.6, `hair_style` 1.6, `outfit_style` 1.5, `face` 1.0). The acceptance as written cannot hold while the
+gate keeps 72 hours; what can: 24 hours at the session's end, as `CLAUDE.md` asks. Left as it is; the nights' rows will say more.
+
