@@ -68,6 +68,11 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 	// with the falling body's soft muscles.
 	// Getting up, the clip's pose lies over this one (SetLayer): under it the body keeps the pose it lay in.
 	const bool bDown = (Body.States.Now == ESandboxBodyState::Falling || Body.States.Now == ESandboxBodyState::Lying || Body.States.Now == ESandboxBodyState::GetUp) && !Body.bHeldUp;
+	// reactions.knee_fell_pose: a fall by the knee is forgotten once the body is up again (only the pose reads it).
+	if (Body.IsUpright() && Body.States.Now != ESandboxBodyState::Falling)
+	{
+		Body.KneeFellS = -1.0;
+	}
 	FSandboxPose Mirror;
 	// Decision 449 (life.prone_legs): the fall's pose with its legs let down; here, so that it outlives the branch that points Pose at it.
 	FSandboxPose Lowered;
@@ -88,6 +93,11 @@ void FSandboxBodyPose::ApplyPose(double BlendS)
 		if (Body.IsKnockoutBackFall())
 		{
 			Pose = &Body.Tuning.Poses.FallKnockout;
+		}
+		// reactions.knee_fell_pose: legs knocked from under it, it sinks onto its heels and goes back onto its seat, knees up.
+		if (Body.Tuning.Reactions.KneeFellPose > 0.5 && Body.KneeFellS >= 0.0)
+		{
+			Pose = &Body.Tuning.Poses.FallKnee;
 		}
 		// Decision 449 (life.prone_legs): come to lie on its front, the fall's hips and knees let down, so that the shins lie.
 		if (Body.ProneLegs && Body.ProneLegs->IsDown())

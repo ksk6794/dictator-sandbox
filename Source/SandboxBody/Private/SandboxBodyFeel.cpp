@@ -714,6 +714,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				if (Body.Tuning.Reactions.KneeFellFromNs > 0.0 && KneeHitNs[Side] >= Body.Tuning.Reactions.KneeFellFromNs && Body.IsUpright())
 				{
 					++Body.Telemetry.KneeFells;
+					Body.KneeFellS = Body.ElapsedS;
 					Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg knocked from under it by a blow of %.1f N*s from behind at the knee"),
 						Side == 0 ? TEXT("left") : TEXT("right"), KneeHitNs[Side]));
 				}

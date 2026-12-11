@@ -1144,6 +1144,12 @@ struct FSandboxReactionTuning
 	/** With KneeGive: such a blow of this much or more in one contact fells the body, as knockdown_head_ns does for the head (0: never by this rule). N*s. */
 	double KneeFellFromNs = 0.0;
 	/**
+	 * The Morphix comparison (11 December 2026): KneeFellPose 1: a body felled by KneeFellFromNs falls and lies in poses.fall_knee, the
+	 * hips and the knees bent deep, in place of its fall's way's pose: it sinks onto its heels and goes back onto its seat with the knees
+	 * up, as legs taken from under a man do (with fall_forward it went over forward from its feet, straight). 0: the way's pose, as before.
+	 */
+	double KneeFellPose = 0.0;
+	/**
 	 * FR-46 (window 8): a lower leg (the calf or the foot) struck from a side, within 30 degrees of across the trunk, by one blow's sum of
 	 * at least SweepFellFromNs while its foot carries SweepLoadShare of the body's weight or more, is swept from under the body: it falls,
 	 * as FR-64's knee from behind does. 0: never, bit for bit. N*s, share.
@@ -1365,6 +1371,8 @@ struct FSandboxPoseTuning
 	/** Decision 540 (fall.knockout_back): the fall of a knockdown by a blow at the face from ahead, in place of FallBack while it falls. */
 	FSandboxPose FallKnockout;
 	FSandboxPose FallForward;
+	/** reactions.knee_fell_pose: the fall of legs knocked from under the body, in place of the way's pose. */
+	FSandboxPose FallKnee;
 	FSandboxPose FallSide;
 	/** Time over which the target goes from the pose held to the pose of the fall. Seconds. */
 	double FallBlendS = 0.0;

@@ -77,6 +77,40 @@
       "thigh_r": { "swing1_deg": 35 },
       "calf_r": { "swing1_deg": 60 }
     },
+    "fall_knee": {
+      "spine_04": {
+        "swing1_deg": -5
+      },
+      "neck_01": {
+        "swing1_deg": 15
+      },
+      "upperarm_l": {
+        "swing1_deg": -20,
+        "swing2_deg": 40
+      },
+      "lowerarm_l": {
+        "swing1_deg": 50
+      },
+      "upperarm_r": {
+        "swing1_deg": -20,
+        "swing2_deg": 40
+      },
+      "lowerarm_r": {
+        "swing1_deg": 50
+      },
+      "thigh_l": {
+        "swing1_deg": 80
+      },
+      "calf_l": {
+        "swing1_deg": 110
+      },
+      "thigh_r": {
+        "swing1_deg": 80
+      },
+      "calf_r": {
+        "swing1_deg": 110
+      }
+    },
     "fall_side": {
       "spine_02": { "swing1_deg": -10 },
       "spine_04": { "swing1_deg": -10 },

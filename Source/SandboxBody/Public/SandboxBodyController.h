@@ -1654,6 +1654,8 @@ private:
 	FVector LegHitNs[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	double KneeGiveAmount[2] = { 0.0, 0.0 };
 	double KneeGiveS[2] = { -1.0e9, -1.0e9 };
+	/** reactions.knee_fell_pose: when legs knocked from under the body last felled it (-1: not in this fall; forgotten once it is upright). */
+	double KneeFellS = -1.0;
 	/** Decision 525 (behaviour.look_thing_ns): how fast a thing with weight that no hand holds came at any part, m/s, within the flinch's window, and when. */
 	double LookThingComesMps = 0.0;
 	double LookThingComesS = -1.0e9;
