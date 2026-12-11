@@ -11456,11 +11456,11 @@ C18 in (a lying body still for 1.6 s at most at the files, 0.0), C7 out (9.0% of
 at 1 without the settle rule 2.6 to 7.7%, with it at 2 cm 2.9 to 9.0, 3 cm 1.4 to 9.9, 4 cm 2.0 to 2.2, 5 cm 1.8 to 3.3; at 0 0.4 to
 1.0. At 4 cm the thigh kick's jump was 260 to 398 N*m in five nudges and the wall's braces kept every hash (above). The set with 4 cm
 (`aq20_set9`): the suite 15 fail, all among the 16 the owner accepted and FR-63's, no limit of the whole set broken; the scorecard C7
-in (3.8%), C18 in, C46 out. C46's 4.0 cm is `push_080_090` (an 80 N*s blow from the side): its five nudges give 4.01, 2.02, 6.77,
+in (3.8%), C18 in, C46 out. C46's 4.0 cm is the scorecard's push_080_090 (an 80 N*s blow from the side): its five nudges give 4.01, 2.02, 6.77,
 0.99, 1.45 cm at plain 1 and with every part of the set alike (the set does not touch it), and 1.0 to 1.5 cm at 0. A loss of 1
 itself, to be looked into.
 
-**`balance.recoverable_after_step_both_feet`: C46 at 1.** A log of `push_080_090`'s follow at 1 (nudge xn): after the first step
+**`balance.recoverable_after_step_both_feet`: C46 at 1.** A log of the scorecard's push_080_090's follow at 1 (nudge xn): after the first step
 the follow's foot left the floor by itself at 3.84 s and hung 0.4 s, the body on the other foot, its capture point 1 to 8 cm
 outside it; the hanging foot was not set down (the capture point outside the support to come) and no step was needed (R4's
 `recoverable_after_step_cm`, 8 cm, given to a stagger whose needed step has landed, for the long support between the feet). At 4.36
