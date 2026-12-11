@@ -37,4 +37,6 @@ private:
 	double LastS = -1.0;
 	/** Whether this lie has had its writhe already (it comes once a fall). */
 	bool bDone = false;
+	/** Whether it lies on its back (with the reading's own hysteresis). */
+	bool bOnBack = false;
 };

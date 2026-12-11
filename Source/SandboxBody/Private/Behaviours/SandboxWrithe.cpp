@@ -34,7 +34,14 @@ void FSandboxWrithe::Tick(double DeltaTime)
 	// pose from outside, a hold, a command to get up).
 	const double LainS = State == ESandboxBodyState::Lying ? Body.ElapsedS - Body.States.EnteredS : -1.0;
 	const bool bFree = !Body.IsPosedFromOutside() && Body.Sense.Holds.IsEmpty() && !Body.bHeldUp && !Body.bGetUpCommanded;
-	const bool bOn = Life.Writhe > 0.5 && !bDone && FellNs >= Life.WritheFromNs && LainS >= Life.WritheAfterS && LainS < Life.WritheAfterS + Life.WritheS && bFree;
+	// On its back only (life.lie_rest's reading), and over once it has rolled off it: rocked on, it rolled onto its side and front, and
+	// its get-up then began from a roll with a jerk (C49) and the rest came 1 s later with 70 J gained (C17).
+	bOnBack = State == ESandboxBodyState::Lying && SandboxBodyShared::IsOnBack(Body.TrunkForward().Z, bOnBack);
+	if (WeightNow > 0.0 && !bOnBack)
+	{
+		bDone = true;
+	}
+	const bool bOn = Life.Writhe > 0.5 && !bDone && FellNs >= Life.WritheFromNs && LainS >= Life.WritheAfterS && LainS < Life.WritheAfterS + Life.WritheS && bFree && bOnBack;
 	if (State == ESandboxBodyState::Lying && LainS >= Life.WritheAfterS + Life.WritheS)
 	{
 		bDone = true;
