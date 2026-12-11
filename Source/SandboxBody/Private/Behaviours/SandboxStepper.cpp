@@ -1,4 +1,5 @@
 #include "SandboxStepper.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyFeet.h"
 #include "SandboxBodyMuscles.h"
 
@@ -332,7 +333,7 @@ void FSandboxStepper::Update(double DeltaTime)
 				// unless the other foot's step would leave the capture point 5 cm further inside (a body held by one arm).
 				FVector SupportLocation;
 				FQuat SupportRotation;
-				Body.SupportFrame(SupportLocation, SupportRotation);
+				Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 				const FVector Left3 = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
 				return FMath::Abs(FVector2D::DotProduct(Body.StepChosen.Way, FVector2D(Left3.X, Left3.Y))) <= 0.3;
 			}())
@@ -361,7 +362,7 @@ void FSandboxStepper::Update(double DeltaTime)
 					// push of 80 N*s into the chest; by the shorter way it was the left by a centimetre).
 					FVector SupportLocation;
 					FQuat SupportRotation;
-					Body.SupportFrame(SupportLocation, SupportRotation);
+					Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 					const FVector Left3 = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
 					const FVector2D Runs = Plans[0].CaptureAtLanding - FVector2D(Body.Sense.Balance.CenterOfMass.X, Body.Sense.Balance.CenterOfMass.Y);
 					return !Runs.IsNearlyZero() && FMath::Abs(FVector2D::DotProduct(Runs.GetSafeNormal(), FVector2D(Left3.X, Left3.Y))) <= 0.3;
@@ -377,7 +378,7 @@ void FSandboxStepper::Update(double DeltaTime)
 			{
 				FVector SupportLocation;
 				FQuat SupportRotation;
-				Body.SupportFrame(SupportLocation, SupportRotation);
+				Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 				const FVector Left3 = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
 				const FVector2D Runs = Plans[0].CaptureAtLanding - FVector2D(Body.Sense.Balance.CenterOfMass.X, Body.Sense.Balance.CenterOfMass.Y);
 				const double Sideways = FVector2D::DotProduct(Runs.GetSafeNormal(), FVector2D(Left3.X, Left3.Y));
@@ -720,7 +721,7 @@ bool FSandboxStepper::PlanStep(int32 Side, double TimeS, FSandboxStepRecord& Out
 	// the step goes back, and lands at least balance.cross_offset_cm ahead or behind, since calves and feet collide.
 	FVector SupportLocation;
 	FQuat SupportRotation;
-	Body.SupportFrame(SupportLocation, SupportRotation);
+	Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 	const FVector Left3 = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
 	const FVector2D Outward = FVector2D(Left3.X, Left3.Y) * (Side == 0 ? 1.0 : -1.0);
 	const FVector2D Forward = CrossForward(Other);

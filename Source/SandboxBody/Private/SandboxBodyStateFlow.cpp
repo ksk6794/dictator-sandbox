@@ -1,4 +1,5 @@
 #include "SandboxBodyStateFlow.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyFeet.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyPose.h"
@@ -50,7 +51,7 @@ using SandboxBodyShared::IsPlank;
 void FSandboxBodyStateFlow::UpdateState(float DeltaTime)
 {
 	SANDBOX_SCOPE(UpdateState);
-	Body.MeasureFallSign(DeltaTime);
+	Body.PartBodySupport->MeasureFallSign(DeltaTime);
 	// A body whose pose is asked for from outside (SetClipPose) does not judge its balance, by the capture point or
 	// by its posture: it cannot step for it, the pose may be one of lying down, and whoever asks for it holds the body.
 	// (Carried through a get-up by its pelvis, it took itself for fallen as the pelvis was laid down, and hung limp.)
@@ -82,7 +83,7 @@ void FSandboxBodyStateFlow::UpdateState(float DeltaTime)
 		// balance is lost. A step being needed holds only after decision_s, so that a foot that loses its load
 		// for one frame decides nothing.
 		const FSandboxBalanceTuning& Limits = Body.Tuning.Balance;
-		Body.LastDecisionMarginCm = Body.DecisionMarginCm();
+		Body.LastDecisionMarginCm = Body.PartBodySupport->DecisionMarginCm();
 		// Where the capture point will be when a step started now has landed: it runs away from the support's
 		// edge by e^(omega t) (linear inverted pendulum).
 		// While a step is under way, the margin is to the support the step will give, and the capture point runs
@@ -670,7 +671,7 @@ void FSandboxBodyStateFlow::EnteredAssist(const FSandboxStateTransition& Transit
 		Body.PartBodyFeet->AnchorFeet(INDEX_NONE);
 		FVector SupportLocation;
 		FQuat SupportRotation;
-		Body.SupportFrame(SupportLocation, SupportRotation);
+		Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 		for (USandboxBodyController::FAssist& Assist : Body.Assists)
 		{
 			const FSandboxSensedBody* SensedBody = Assist.Slot != USandboxBodyController::EAssistSlot::Feet ? Body.SenseBody(Assist.Bone) : nullptr;
@@ -699,7 +700,7 @@ void FSandboxBodyStateFlow::EnteredAssist(const FSandboxStateTransition& Transit
 				Assist.FollowS = Body.Tuning.Balance.SettleFollowS;
 			}
 			Assist.Target = Now;
-			Body.SetAssistTarget(Assist);
+			Body.PartBodySupport->SetAssistTarget(Assist);
 			if (Assist.Slot == USandboxBodyController::EAssistSlot::Pelvis)
 			{
 				UE_LOG(LogSandbox, Display, TEXT("SensedBody controller: the pelvis's anchor glides %.1f cm back over the support in %.2f s"),

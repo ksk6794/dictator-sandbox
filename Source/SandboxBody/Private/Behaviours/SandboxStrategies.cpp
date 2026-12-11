@@ -1,4 +1,5 @@
 #include "SandboxStrategies.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
@@ -62,7 +63,7 @@ void FSandboxStrategies::Update(double DeltaTime)
 		if (Assist.Slot != USandboxBodyController::EAssistSlot::Feet && Assist.AppliedLeanCm != LeaningCm)
 		{
 			Assist.AppliedLeanCm = LeaningCm;
-			Body.SetAssistTarget(Assist);
+			Body.PartBodySupport->SetAssistTarget(Assist);
 		}
 	}
 
@@ -70,7 +71,7 @@ void FSandboxStrategies::Update(double DeltaTime)
 	{
 		FVector SupportLocation;
 		FQuat SupportRotation;
-		Body.SupportFrame(SupportLocation, SupportRotation);
+		Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 		SupportForward = SupportRotation.RotateVector(FVector(0.0, 1.0, 0.0));
 		SupportSide = SupportRotation.RotateVector(FVector(1.0, 0.0, 0.0));
 		// A level way in the support's own axes: forward, sideways.
@@ -105,7 +106,7 @@ void FSandboxStrategies::Update(double DeltaTime)
 					const FSandboxSensedBody* Sensed = Body.SenseBody(Pelvis->Bone);
 					if (Sensed && Sensed->IsValidBodyInstance())
 					{
-						const FVector Offset = Sensed->GetCOMPosition() - Body.AssistGoal(*Pelvis).TransformPositionNoScale(Sensed->GetMassSpaceLocal().GetLocation());
+						const FVector Offset = Sensed->GetCOMPosition() - Body.PartBodySupport->AssistGoal(*Pelvis).TransformPositionNoScale(Sensed->GetMassSpaceLocal().GetLocation());
 						PelvisErrorCm = InSupportAxes(Offset.X, Offset.Y);
 					}
 				}

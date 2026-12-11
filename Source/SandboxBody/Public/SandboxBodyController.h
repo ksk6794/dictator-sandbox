@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodySupport;
 class FSandboxBodyFeet;
 class FSandboxBodyPalms;
 class FSandboxBodyStateFlow;
@@ -517,19 +518,7 @@ private:
 		FVector2D AppliedLeanCm = FVector2D::ZeroVector;
 	};
 
-	/**
-	 * Moves the assist's anchors with the support. A foot that lands after ReplantAirS in the air is planted
-	 * where it landed: its anchor goes there. The anchors of pelvis, chest and head are fixed in the frame of
-	 * the feet's anchors, and when that frame moves they follow it over AnchorFollowS, eased, so that no
-	 * target jumps. While the feet stay where they are, nothing here touches a target.
-	 */
-	void FollowSupport(double DeltaTime);
-	/** The support's frame from the feet's anchors: the point between them, and their mean turn about the vertical since Start. */
-	void SupportFrame(FVector& OutLocation, FQuat& OutRotation) const;
-	void SetAssistTarget(const FAssist& Assist);
 
-	/** How far the capture point is inside the support it is judged against: the feet that stand, or the last ones that did. cm. */
-	double DecisionMarginCm() const;
 	/** Hull of the soles the last time a foot stood. */
 	TArray<FVector2D> LastSupportPolygon;
 	/** How long the capture point has been past the limit of a step being needed, and of balance being lost. */
@@ -541,14 +530,7 @@ private:
 	double LastDropCm = 0.0;
 	/** L5, step 1: the sign's measure, how long the capture point has been that far out, when the sign that waits for its end came, and whether the body flinched or staggered in the tick before. */
 	FFallSignView FallSignView;
-	double FallSignHeldS = 0.0;
 	double FallSignS = -1.0;
-	bool bFallSignWasUp = false;
-	void MeasureFallSign(float DeltaTime);
-	/** L5, item 1 (fall.ready): the sign of a fall has come and the body still flinches or staggers: the fall's run goes already. */
-	bool IsFallReady() const;
-	/** The capture point's margin the fall's sign is read by: the support's (Balance.CaptureMarginCm), or within fall.sign_step_support_s of a step's landing the greater of it and the margin within the stance and the step's landing. cm. */
-	double FallSignMarginCm() const;
 	/** Stagger: how long the centre of mass has been over the support with the capture point within reach of the ankles. */
 	double RecoveredS = 0.0;
 	/** Whether the weakening of the last flinch has run its course (the muscles are back to full strength). */
@@ -626,6 +608,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The support and the balance: what the body stands on, its margin, the assist's anchors and load, the sign of a fall (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodySupportOwner;
+	FSandboxBodySupport* PartBodySupport = nullptr;
 	/** Where the feet are put: their targets, frames, placements, glides and lowering, and the step asked (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyFeetOwner;
 	FSandboxBodyFeet* PartBodyFeet = nullptr;
@@ -748,6 +733,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodySupport;
 	friend class FSandboxBodyFeet;
 	friend class FSandboxBodyPalms;
 	friend class FSandboxBodyStateFlow;
@@ -806,8 +792,6 @@ private:
 	FVector SustainedContactN = FVector::ZeroVector;
 	/** How far the body leans into a held push, after the lag: its centre of mass's offset from where it stands, cm (world x, y). */
 	FVector2D LeanCm = FVector2D::ZeroVector;
-	/** The assist's target of a body: its anchor, moved with the lean in proportion to the body's height. */
-	FTransform AssistGoal(const FAssist& Assist) const;
 
 	const FSandboxAssistTuning& AssistTuning(EAssistSlot Slot) const;
 	/** AQ-3: the values without a state and each state's, kept until the store's revision moves (ReadStateTuning). */
@@ -822,7 +806,6 @@ private:
 	void FollowParams();
 	void RefreshSolverIsland();
 	void ReleaseIslandRefresh();
-	void UpdateAssistLoad();
 	/**
 	 * What a standing body does while nothing happens: the motion of the idle clip (poses.idle.*), added to the pose
 	 * as turns of trunk, neck and arms, and a lean of the whole body about its ankles by the clip's sway. Carried in
@@ -1152,7 +1135,6 @@ private:
 	FVector2D SupportVelocityCmS = FVector2D::ZeroVector;
 	FVector2D SupportVelocitySum = FVector2D::ZeroVector;
 	double SupportVelocityWeight = 0.0;
-	void CarrySupport(double DeltaTime);
 	FName ThighBoneName[2];
 	FName CalfBoneName[2];
 

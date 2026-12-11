@@ -1,4 +1,5 @@
 #include "SandboxGetUp.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
@@ -691,7 +692,7 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 	Body.PartBodyStateFlow->BeginAttemptHolds();
 	Pelvis->Target = First * Frame;
 	Pelvis->Target.SetScale3D(FVector::OneVector);
-	Body.SetAssistTarget(*Pelvis);
+	Body.PartBodySupport->SetAssistTarget(*Pelvis);
 	if (!bNewAttempt)
 	{
 		// The attempt began with its roll: its time, its count and the state are the roll's.
@@ -816,7 +817,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 		}
 	}
 	Pelvis->Target = Goal;
-	Body.SetAssistTarget(*Pelvis);
+	Body.PartBodySupport->SetAssistTarget(*Pelvis);
 	for (USandboxBodyController::FAssist& Assist : Body.Assists)
 	{
 		FTransform InClip;
@@ -828,7 +829,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 				Assist.Target.AddToTranslation(FVector(0.0, 0.0, Run.FitCm));
 			}
 			Assist.Target.SetScale3D(FVector::OneVector);
-			Body.SetAssistTarget(Assist);
+			Body.PartBodySupport->SetAssistTarget(Assist);
 		}
 	}
 

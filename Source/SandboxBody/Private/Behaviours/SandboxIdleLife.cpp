@@ -1,4 +1,5 @@
 #include "SandboxIdleLife.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyPose.h"
 
 #include "SandboxBodyController.h"
@@ -24,7 +25,7 @@ FVector FSandboxIdleLife::LookPointCm() const
 	constexpr double LookAwayCm = 300.0;
 	FVector SupportLocation;
 	FQuat SupportRotation;
-	Body.SupportFrame(SupportLocation, SupportRotation);
+	Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 	const FSandboxSensedBody* Head = Body.Mesh ? Body.SenseBody(Body.Tuning.Rig.Head) : nullptr;
 	// Fixed: where the eyes are taken to be over the support when the head's body cannot be read.
 	constexpr double EyeCm = 150.0;
@@ -97,7 +98,7 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 		// bent by a pose besides was tried: the feet's assist held the foot the pose lifted, with a fifth of the body's weight.)
 		FVector ShiftLocation;
 		FQuat ShiftRotation;
-		Body.SupportFrame(ShiftLocation, ShiftRotation);
+		Body.PartBodySupport->SupportFrame(ShiftLocation, ShiftRotation);
 		const double Across = FVector::DotProduct(GoodFoot->GetUnrealWorldTransform().GetLocation() - HurtFoot->GetUnrealWorldTransform().GetLocation(),
 			ShiftRotation.RotateVector(FVector(1.0, 0.0, 0.0)));
 		ShiftGoalCm = (Across >= 0.0 ? 1.0 : -1.0) * Life.HurtLegCm;
@@ -142,7 +143,7 @@ void FSandboxIdleLife::Tick(double DeltaTime)
 	{
 		FVector SupportLocation;
 		FQuat SupportRotation;
-		Body.SupportFrame(SupportLocation, SupportRotation);
+		Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 		const FVector World = SupportRotation.RotateVector(FVector(ShiftNowCm, 0.0, 0.0));
 		ShiftWorld = FVector2D(World.X, World.Y);
 		Body.BehaviourView.IdleShiftMaxCm = FMath::Max(Body.BehaviourView.IdleShiftMaxCm, FMath::Abs(ShiftNowCm));

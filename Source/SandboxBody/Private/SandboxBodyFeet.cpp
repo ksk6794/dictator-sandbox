@@ -1,4 +1,5 @@
 #include "SandboxBodyFeet.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
@@ -113,7 +114,7 @@ FTransform FSandboxBodyFeet::FrameTransform(USandboxBodyController::EFrame Frame
 	FTransform PelvisNow = SensedBody->GetUnrealWorldTransform();
 	PelvisNow.SetScale3D(FVector::OneVector);
 	const FTransform Relative = Component.GetRelativeTransform(PelvisNow);
-	FTransform Pelvis = Body.AssistGoal(*PelvisAssist);
+	FTransform Pelvis = Body.PartBodySupport->AssistGoal(*PelvisAssist);
 	// A weight shift before a step moves the goal toward the stance foot.
 	Pelvis.AddToTranslation(FVector(Body.Stepper->ShiftCm, 0.0));
 	if (Frame == USandboxBodyController::EFrame::Here || Frame == USandboxBodyController::EFrame::Stance)
@@ -334,7 +335,7 @@ void FSandboxBodyFeet::AnchorFeet(int32 Side)
 		if (Assist.Slot == USandboxBodyController::EAssistSlot::Feet && (Side == INDEX_NONE || Assist.Side == Side))
 		{
 			Assist.Target = FlatFootTransform(Assist);
-			Body.SetAssistTarget(Assist);
+			Body.PartBodySupport->SetAssistTarget(Assist);
 		}
 	}
 }
@@ -517,7 +518,7 @@ FVector FSandboxBodyFeet::StanceError(FVector OutFootAt[2], FVector& OutStance) 
 {
 	FVector SupportLocation;
 	FQuat SupportRotation;
-	Body.SupportFrame(SupportLocation, SupportRotation);
+	Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 	OutFootAt[0] = SupportLocation;
 	OutFootAt[1] = SupportLocation;
 	for (const USandboxBodyController::FAssist& Assist : Body.Assists)

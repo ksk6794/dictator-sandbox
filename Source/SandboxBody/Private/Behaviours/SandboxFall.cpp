@@ -1,4 +1,5 @@
 #include "SandboxFall.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
@@ -131,7 +132,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// not fall from anything it stood on, and nothing of R3 is done for it (with R3 on, the laid bodies of getup_roll_* reached out).
 	// L5, item 1 (fall.ready): or the sign of a fall has come and the body still staggers: the run begins there, the legs still trying,
 	// and goes on into the fall; a body that stands after all lets it go as any run is let go.
-	const bool bFalling = bAny && (Body.States.Now == ESandboxBodyState::Falling || Body.IsFallReady()) && Body.States.EnteredS > 0.0 && !Body.bHeldUp && !Body.IsPosedFromOutside() && Body.Sense.Balance.bValid;
+	const bool bFalling = bAny && (Body.States.Now == ESandboxBodyState::Falling || Body.PartBodySupport->IsFallReady()) && Body.States.EnteredS > 0.0 && !Body.bHeldUp && !Body.IsPosedFromOutside() && Body.Sense.Balance.bValid;
 	if (!bFalling)
 	{
 		if (Run.bActive)
@@ -351,7 +352,7 @@ void FSandboxFall::Tick(double DeltaTime)
 	// Decision 200 (fall.ready_catch_sign): while the body still stands on its legs, a catch begins only while the sign still holds: a
 	// body its step had caught after a blow toward a wall threw its other arm up to a catch it never needed as the run's way turned.
 	const bool bSignHolds = !bReadyPhase || Fall.ReadyCatchSign <= 0.5 ||
-		(Body.Sense.Balance.bValid && Body.Sense.Balance.IsSupported() && Body.FallSignMarginCm() <= -Fall.SignOutsideCm);
+		(Body.Sense.Balance.bValid && Body.Sense.Balance.IsSupported() && Body.PartBodySupport->FallSignMarginCm() <= -Fall.SignOutsideCm);
 	const bool bMayBegin = (Run.Weights[1] < 0.5 || Run.bCrouch) && bSignHolds;
 	bool bAnyCatching = false;
 	if (!bCatch)

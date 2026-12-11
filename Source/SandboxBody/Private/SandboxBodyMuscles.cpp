@@ -1,4 +1,5 @@
 #include "SandboxBodyMuscles.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyController.h"
@@ -332,7 +333,7 @@ void FSandboxBodyMuscles::InternalAssist(FVector& OutForceN, FVector& OutTorqueN
 		const double Share = Body.Tuning.Weight.InternalShare;
 		if (Slot.HorizontalNPerM > 0.0)
 		{
-			const FVector ErrorM = (Body.AssistGoal(Assist).TransformPositionNoScale(SensedBody->GetMassSpaceLocal().GetLocation()) - SensedBody->GetCOMPosition()) * 0.01;
+			const FVector ErrorM = (Body.PartBodySupport->AssistGoal(Assist).TransformPositionNoScale(SensedBody->GetMassSpaceLocal().GetLocation()) - SensedBody->GetCOMPosition()) * 0.01;
 			const FVector VelocityMps = SensedBody->GetUnrealWorldVelocity() * 0.01 - FVector(Body.SupportVelocityCmS, 0.0) * 0.01;
 			FVector CommandN = (ErrorM - VelocityMps * Slot.DampingS) * Slot.HorizontalNPerM * Share;
 			CommandN.Z = 0.0;

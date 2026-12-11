@@ -1,4 +1,5 @@
 #include "SandboxBodyPose.h"
+#include "SandboxBodySupport.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
@@ -898,7 +899,7 @@ void FSandboxBodyPose::UpdateIdle(double DeltaTime)
 	// The clip's sway is in the body's own space; the body stands as its support does.
 	FVector SupportLocation;
 	FQuat SupportRotation;
-	Body.SupportFrame(SupportLocation, SupportRotation);
+	Body.PartBodySupport->SupportFrame(SupportLocation, SupportRotation);
 	const FVector2D Sway = Body.IdleMotion.SwayCm(Body.IdleTimeS()) * Weight;
 	const FVector World = SupportRotation.RotateVector(FVector(Sway.X, Sway.Y, 0.0));
 	Body.IdleSwayCm = FVector2D(World.X, World.Y);
