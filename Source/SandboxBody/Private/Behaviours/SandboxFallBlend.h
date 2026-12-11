@@ -41,4 +41,17 @@ private:
 	double FallBlendWeights[4] = { 0.0, 0.0, 0.0, 0.0 };
 	double FallBlendIn = 0.0;
 	bool bFallBlending = false;
+	/**
+	 * Decision 585 (fall.blend_free_arms): each blended bone's arm (0 left, 1 right) and each arm's share of the layer, going to 0 over the
+	 * fall pose's blend time while a user other than the fall holds the arm (a palm, a cover, a guard) and back while none does.
+	 */
+	TArray<int32> FallBlendSide;
+	double ArmShare[2] = { 1.0, 1.0 };
+	/** At fall.blend_free_arms 2: the arms the catch has held in this fall, let go of for the rest of it. */
+	bool bCaughtBy[2] = { false, false };
+	/** At fall.blend_back 0: the fall (its state's start) seen left as it is for going backward, kept for that fall. */
+	double BackPlainFallS = -1.0;
+	bool bBackPlainNow = false;
+	/** Sets each blended bone's share from its arm's; eases the arms' shares when Ease is above 0. */
+	void ShareArms(TArray<FSandboxPoseBone>& Bones, double Ease);
 };

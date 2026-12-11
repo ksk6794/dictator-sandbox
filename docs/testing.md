@@ -11626,3 +11626,41 @@ the reactions to the body and the expressions asked of it, are kept for a run's 
 now the 512 newest of each (`MaxFaceRecords`, a fixed constant; a scenario makes a few tens). Build, 128 unit tests; the suite against
 `rev585` 432 of 432 with every hash the same.
 
+## Decision 586: the fall's blend of reaching poses switched on (11 December 2026)
+
+<!-- not-names: bph_86 bph_90 -->
+The owner chose the blend on a film of decision 585 (`fall.blend` 1, at full share) and asked it on as a part. **At 1 as it was**
+(`Saved\Checks\d585_blend`): 13 suite scenarios failed, `knockdown_spine_04` 200 forward rested 3.49 s, four kicks gained 80 to 145 J
+(`kick_47_outside_100` 145.4), the scorecard 18 within for 23. What was found and what each piece mended, measured on three seeds of the
+48 scenarios it touched (copies with `seed` 0, 1 and 2: 144 runs a setting, `Saved\Sweeps\blend3s*`):
+
+| Piece | Value | What it mended |
+| --- | --- | --- |
+| The share | `fall.blend_share` 0.75 | 18 failures at 1, 11 at 0.75, 5 at 0.5: the kicks' energy and most of the catches |
+| An arm another user holds is let go | `fall.blend_free_arms` 1, the layer's share by bone (`FSandboxPoseBone::LayerShare`) | palms and covers placed under the blend |
+| The catch's arm too, for the rest of the fall | `fall.blend_free_arms` 2 | `fall_catch_forward`, `fall_catch_side` (hands not first, the head struck), `breath_lying_flat`, `life_felled_from_behind`; at 1 they fail on all three seeds |
+| An arm whose hand is down | `fall.blend_free_touched` 1 | `fall_phase_catch_push`: an arm kept reaching on a hand already down pushed the lying body over it, at rest 3.49 s for 2.4 |
+| Let go at the trunk's touch | `fall.blend_until_trunk` 1 | `fall_hurt_wall_side`: the arms reached on for the half second before the body counts as lying and a palm had 61 cm to go back to the head |
+| Not in a knockdown by the head | `fall.blend_knockdown` 0 | `palm_knockdown_face`: a body knocked out reached forward, its palm 47 cm from the face it was to hold |
+| Not in a fall left as it is for going backward | `fall.blend_back` 0, kept for the whole fall and waiting for R3's decision | `prop_stick_two_hands_fells`: the stick's light second blow met a reaching arm; decision 100 leaves the falls backward as they are |
+| The reaching pose read earlier | `fall.blend_clip_s` 0.6 | C48: the elbows at the touch 100.3 degrees at 1.0 s, 94.2 at 0.6 |
+
+`getup_phase_sit_push` struck at 8.55 s, inside the sit phase of a get-up rolled over the right side; with the blend the body rolls over its
+left and the sit phase runs 9.0 to 9.8 s, so the blow fell in the roll and was not taken as one while led (`hit_off_cm` 0): it strikes at
+9.1 s now, inside the phase with the blend and without (three seeds each).
+
+**Measured with every piece** (`Saved\Checks\d585_blend8`, the files' values): the suite 432 of 432; on three seeds the same three
+failures as without the blend (`palm_knockdown_face` seed 1, `prop_stick_two_hands_fells` seeds 1 and 2). With the same values
+(`d585_blend7`): the push matrix, knockdowns 8 of 8 (slowest at rest 2.56 s), stand 50 of 50, seeds 149 of 150 (141 at the first attempt),
+grabs 93 of 93, kicks with no limit broken. The scorecard 22 within for 23: **C18 out**, a lying body still 1.03 s (1.0 allowed) before its
+breath begins, 2.5 s after it lay down: the blend's flatter landing comes to rest sooner. A breath begun once the lying body has been still
+for 0.5 s (a switch tried and taken out) brought C18 in and the scorecard to 23, but `breath_phase_hit`'s blow then fell in a phase of the
+breath at which the head's cover takes 2.8 s to bring both hands within 15 cm (0.6 allowed); the same blow at 8.6 s fails without any change
+(`bph_86`), so the fragility is the cover's, left open.
+
+Against `rev585` 39 scenarios moved, 9 beyond an outcome's tolerance: the falls the blend now lies over (`fall_back_r3` 11.7 to 22.4 J,
+`hit_chest_200_forward_falls` and `getup_front` 20.4 to 10.6 J, `fall_phase_catch_hit` 21.2 to 14.8 J, `fall_phase_catch_push` 4.8 to 9.8 J,
+`pull_walk_into_crate` 3.5 to 9.1 J; `room_movable_fall_gets_up`'s fall 228 to 292 degrees; `protect_hit_rising_legs` up at 16.9 s for 14.7);
+**`fall_hurt_wall_forward`** reaches forward onto the wall's floor, its palm then 33 cm from the face it gives up holding, and gets up at its
+second attempt (3.59 to 8.69 s). Unit tests 128. Baseline `rev586`.
+

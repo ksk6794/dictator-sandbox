@@ -1548,6 +1548,16 @@ struct FSandboxFallAimTuning
 	double Blend = 0.0;
 	/** How much of the blend lies over the written fall pose: 1 all of it. */
 	double BlendShare = 0.0;
+	/** Decision 585: 1 lets the blend go of an arm another user than the fall holds (a palm, a cover, a guard), over the fall pose's blend time; 2: the catch's arm too; 0: over both arms always. */
+	double BlendFreeArms = 0.0;
+	/** Decision 585: 1 lays the blend over the fall of a knockdown by a hit on the head as over any; 0: not over it. */
+	double BlendKnockdown = 0.0;
+	/** Decision 585: 1 lays the blend over a fall left as it is for going mostly backward (fall.plain_falls) as over any; 0: not over it. */
+	double BlendBack = 0.0;
+	/** Decision 585: 1 lets the blend go of an arm, as of the catch's, once its hand has met the world in this fall (with blend_free_arms above 0). */
+	double BlendFreeTouched = 0.0;
+	/** Decision 585: 1 lets the blend go as the trunk meets the floor; 0: as the body is judged lying (thresholds.impact_let_go_s later). */
+	double BlendUntilTrunk = 0.0;
 	/** How fast the weights follow the way, and the time in each reaching clip its pose is read at. Seconds. */
 	double BlendFollowS = 0.0;
 	double BlendClipS = 0.0;

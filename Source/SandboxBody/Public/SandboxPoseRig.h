@@ -16,6 +16,11 @@ struct FSandboxPoseBone
 	FQuat Rotation = FQuat::Identity;
 	/** The reference pose's local rotation of the bone. */
 	FQuat Reference = FQuat::Identity;
+	/**
+	 * Laid as a layer (USandboxAnimInstance::SetLayer): this bone's share of the layer's weight (decision 585: the fall's blend lets go of an
+	 * arm another user holds). 1 everywhere else.
+	 */
+	double LayerShare = 1.0;
 };
 
 /** A turn added on top of a bone's pose: local rotation = pose rotation x Turn, in the bone's own space. */

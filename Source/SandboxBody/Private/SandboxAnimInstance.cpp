@@ -185,7 +185,8 @@ bool FSandboxAnimInstanceProxy::Evaluate(FPoseContext& Output)
 		const FCompactPoseBoneIndex Index = Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(Bone.MeshBoneIndex));
 		if (Index != INDEX_NONE)
 		{
-			Output.Pose[Index].SetRotation(LayerWeight >= 1.0 ? Bone.Rotation : FQuat::Slerp(Output.Pose[Index].GetRotation(), Bone.Rotation, LayerWeight).GetNormalized());
+			const double BoneLayerWeight = LayerWeight * Bone.LayerShare;
+			Output.Pose[Index].SetRotation(BoneLayerWeight >= 1.0 ? Bone.Rotation : FQuat::Slerp(Output.Pose[Index].GetRotation(), Bone.Rotation, BoneLayerWeight).GetNormalized());
 		}
 	}
 	// Turns added on top, the body's and then the fingers'.

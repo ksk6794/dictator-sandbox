@@ -390,10 +390,15 @@
     "hurt_trunk_elbow_down": 0.6
   },
   "fall": {
-    "blend": 0,
-    "blend_share": 1,
+    "blend": 1,
+    "blend_share": 0.75,
+    "blend_free_arms": 2,
+    "blend_knockdown": 0,
+    "blend_back": 0,
+    "blend_free_touched": 1,
+    "blend_until_trunk": 1,
     "blend_follow_s": 0.1,
-    "blend_clip_s": 1.0,
+    "blend_clip_s": 0.6,
     "clip_reach_forward": "/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_reach_forward.M_ragdoll_reach_forward",
     "clip_reach_back": "/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_reach_back.M_ragdoll_reach_back",
     "clip_reach_left": "/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_reach_left.M_ragdoll_reach_left",

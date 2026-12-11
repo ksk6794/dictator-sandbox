@@ -6,6 +6,7 @@
 #include "SandboxTiming.h"
 #include "SandboxGetUp.h"
 #include "SandboxFall.h"
+#include "SandboxLimbClaims.h"
 
 void FSandboxFallBlend::Update(double DeltaTime)
 {
@@ -24,7 +25,34 @@ void FSandboxFallBlend::Update(double DeltaTime)
 	}
 	// Not for a body the run put down at the controller's first tick (body.laid_deg), as R3's run is not: laid over a laid body, the
 	// reaching poses changed how getup_roll_right_front rolled.
-	const bool bFalling = Body.States.Now == ESandboxBodyState::Falling && Body.States.EnteredS > 0.0 && !Body.bHeldUp && Fall.Blend > 0.5 && !bFallBlendFailed;
+	// Decision 585 (fall.blend_knockdown 0): nor for a body knocked down by a hit on the head, which goes down without reaching (its
+	// arms then reached 47 cm away from the face its palms were to hold, palm_knockdown_face).
+	const bool bKnockedOut = Fall.BlendKnockdown < 0.5 && Body.KnockdownFallS >= 0.0 && Body.KnockdownFallS >= Body.States.EnteredS - KINDA_SMALL_NUMBER;
+	// Decision 585 (fall.blend_back 0): nor over a fall R3 leaves as it is for going mostly backward (fall.plain_falls; the owner's
+	// decision 100: the falls backward stay as they are); a blow forward of plain_blow_ns, left as it is too, keeps the blend the owner
+	// chose on its film.
+	// Kept for the rest of that fall once seen (R3 decides a tick after the fall begins, and its way then turns to a side: the blend
+	// came back over prop_stick_two_hands_fells).
+	if (BackPlainFallS != Body.States.EnteredS)
+	{
+		bBackPlainNow = false;
+	}
+	if (Fall.BlendBack < 0.5 && Body.States.Now == ESandboxBodyState::Falling && Body.FallRunner->State().bPlainFall &&
+		Body.FallRunner->State().Weights[1] >= Fall.PlainBackShare)
+	{
+		bBackPlainNow = true;
+		BackPlainFallS = Body.States.EnteredS;
+	}
+	// Nor does it begin before R3's run has decided (its run begins a tick after the fall at times): one tick of it laid and let go
+	// moved the arms the stick's second blow met (prop_stick_two_hands_fells).
+	const bool bBackPlain = (bBackPlainNow && BackPlainFallS == Body.States.EnteredS) ||
+		(Fall.BlendBack < 0.5 && !bFallBlending && !Body.FallRunner->State().bActive);
+	// Decision 585 (fall.blend_until_trunk): and it is let go as the trunk meets the floor, the fall being over then (the body is
+	// judged lying impact_let_go_s later; its arms reached on for that half second, and a palm then had 61 cm to go back to the head,
+	// fall_hurt_wall_side).
+	const bool bTrunkDown = Fall.BlendUntilTrunk > 0.5 && Body.TrunkTouchedS >= 0.0;
+	const bool bFalling = Body.States.Now == ESandboxBodyState::Falling && Body.States.EnteredS > 0.0 && !Body.bHeldUp && Fall.Blend > 0.5 && !bFallBlendFailed && !bKnockedOut &&
+		!bBackPlain && !bTrunkDown;
 	if (!bFalling)
 	{
 		if (!bFallBlending)
@@ -39,6 +67,7 @@ void FSandboxFallBlend::Update(double DeltaTime)
 		}
 		else
 		{
+			ShareArms(FallBlendLast, DeltaTime);
 			Animation->SetLayer(FallBlendLast, Fall.BlendShare * FMath::SmoothStep(0.0, 1.0, FallBlendIn));
 		}
 		return;
@@ -78,6 +107,11 @@ void FSandboxFallBlend::Update(double DeltaTime)
 				return !(Name.Contains(TEXT("clavicle")) || Name.Contains(TEXT("upperarm")) || Name.Contains(TEXT("lowerarm")) || Name.StartsWith(TEXT("hand_")));
 			});
 		}
+		FallBlendSide.Reset();
+		for (const FSandboxPoseBone& Bone : FallBlendPoses[0])
+		{
+			FallBlendSide.Add(Body.Mesh->GetBoneName(Bone.MeshBoneIndex).ToString().EndsWith(TEXT("_r")) ? 1 : 0);
+		}
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: the fall's blend reads the reaching poses at %.2f s, %d joints of the arms"), Fall.BlendClipS, FallBlendPoses[0].Num());
 	}
 	double Targets[4];
@@ -87,6 +121,10 @@ void FSandboxFallBlend::Update(double DeltaTime)
 		// A fall begins: the weights start where the way is (or straight back, without one), the layer from nothing.
 		bFallBlending = true;
 		FallBlendIn = 0.0;
+		ArmShare[0] = 1.0;
+		ArmShare[1] = 1.0;
+		bCaughtBy[0] = false;
+		bCaughtBy[1] = false;
 		for (int32 Index = 0; Index < 4; ++Index)
 		{
 			FallBlendWeights[Index] = bWay ? Targets[Index] : (Index == 1 ? 1.0 : 0.0);
@@ -121,8 +159,38 @@ void FSandboxFallBlend::Update(double DeltaTime)
 		}
 		Bones[Bone].Rotation = Sum.GetNormalized();
 	}
+	ShareArms(Bones, DeltaTime);
 	Animation->SetLayer(Bones, Fall.BlendShare * FMath::SmoothStep(0.0, 1.0, FallBlendIn));
 	FallBlendLast = MoveTemp(Bones);
+}
+
+void FSandboxFallBlend::ShareArms(TArray<FSandboxPoseBone>& Bones, double DeltaTime)
+{
+	if (Body.Tuning.FallAim.BlendFreeArms <= 0.5 || FallBlendSide.Num() != Bones.Num())
+	{
+		return;
+	}
+	static constexpr ESandboxLimb ArmLimbs[2] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm };
+	const double Step = Body.Tuning.Poses.FallBlendS > 0.0 ? DeltaTime / Body.Tuning.Poses.FallBlendS : 1.0;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const ESandboxLimbUser Holder = Body.LimbClaims.Holder(ArmLimbs[Side]);
+		// At 2 the catch's arm is let go as well, and for the rest of the fall: the catch's own reach, not the reaching poses, puts the
+		// hand on the floor, and an arm given back once the hand is down was drawn off the floor again (the body lay unsettled half a second
+		// longer after a blow of 200 N*s into the back at 45 degrees, knockdown_spine_04_045_200).
+		const bool bCatch = Body.Tuning.FallAim.BlendFreeArms > 1.5;
+		bCaughtBy[Side] = bCaughtBy[Side] || (bCatch && Holder == ESandboxLimbUser::Fall);
+		// fall.blend_free_touched: and the arm whose hand has met the world in this fall (a reaching arm kept on a hand already down
+		// pushed the lying body over it for two seconds more, fall_phase_catch_push).
+		const FSandboxFallRun& Run = Body.FallRunner->State();
+		bCaughtBy[Side] = bCaughtBy[Side] || (Body.Tuning.FallAim.BlendFreeTouched > 0.5 && Run.bActive && Run.TouchS[Side] >= Run.StartS);
+		const bool bFree = !bCaughtBy[Side] && (Holder == ESandboxLimbUser::None || Holder == ESandboxLimbUser::Fall);
+		ArmShare[Side] = FMath::Clamp(ArmShare[Side] + (bFree ? Step : -Step), 0.0, 1.0);
+	}
+	for (int32 Bone = 0; Bone < Bones.Num(); ++Bone)
+	{
+		Bones[Bone].LayerShare = FMath::SmoothStep(0.0, 1.0, ArmShare[FallBlendSide[Bone]]);
+	}
 }
 
 bool FSandboxFallBlend::WayWeights(double OutWeights[4]) const
