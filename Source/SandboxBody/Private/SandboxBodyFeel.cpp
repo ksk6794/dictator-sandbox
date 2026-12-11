@@ -1,4 +1,5 @@
 #include "SandboxBodyFeel.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyClips.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyProbe.h"
@@ -595,7 +596,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 					LastUpperBlowS = Body.ElapsedS;
 					if (bSecond)
 					{
-						Body.EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("a second blow of %.1f N*s into %s %.2f s after the first, while it caught its balance"),
+						Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("a second blow of %.1f N*s into %s %.2f s after the first, while it caught its balance"),
 							Level.Size(), Place == 1 ? TEXT("the upper trunk") : TEXT("the face"), SinceS));
 					}
 					else
@@ -660,7 +661,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				Body.Sense.Balance.bValid && Body.WeightN > 0.0 && Body.Sense.Balance.FootForceN[Side] >= Body.Tuning.Reactions.SweepLoadShare * Body.WeightN)
 			{
 				++Body.Telemetry.SweepFells;
-				Body.EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s at %.1f m/s from the side on %s"),
+				Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg swept from under it by a blow of %.1f N*s at %.1f m/s from the side on %s"),
 					Side == 0 ? TEXT("left") : TEXT("right"), Level.Size(), LegComesMps[Side], *Body.FrameBone.ToString()));
 			}
 			const FSandboxSensedBody* Knee = Body.SenseBody(Body.CalfBoneName[Side]);
@@ -696,7 +697,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				if (Body.Tuning.Reactions.KneeFellFromNs > 0.0 && KneeHitNs[Side] >= Body.Tuning.Reactions.KneeFellFromNs && Body.IsUpright())
 				{
 					++Body.Telemetry.KneeFells;
-					Body.EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg knocked from under it by a blow of %.1f N*s from behind at the knee"),
+					Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the %s leg knocked from under it by a blow of %.1f N*s from behind at the knee"),
 						Side == 0 ? TEXT("left") : TEXT("right"), KneeHitNs[Side]));
 				}
 			}
@@ -800,7 +801,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 					// (The turn and the head's raise ease out over their own time: TurnSide is kept, the second reading.)
 					Body.FallRunner->Run.bPlainFall = true;
 				}
-				Body.EnterState(ESandboxBodyState::Falling, bFelledBySum ? FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head"), HeadHitNs)
+				Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Falling, bFelledBySum ? FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head"), HeadHitNs)
 					: FString::Printf(TEXT("knocked down by a hit of %.1f N*s on the head at %.1f m/s"), HeadHitNs, ComesMps));
 				// L3, C44 (behaviour.knockdown_face): once it lies it takes its face in both palms.
 				if (Body.Tuning.Behaviour.KnockdownFace > 0.5 && Body.Tuning.Behaviour.PalmHold > 0.5)
@@ -959,7 +960,7 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 				// the knee left them 38 cm apart and 37 fore and aft: no stagger, so no regrouping step was allowed).
 				Body.RegroupLeft = FMath::RoundToInt32(Body.Tuning.Balance.RegroupMaxSteps);
 			}
-			Body.EnterState(ESandboxBodyState::Flinch, FString::Printf(TEXT("hit of %.1f N*s on %s"), HitImpulseNs.Size(), *Body.FrameBone.ToString()));
+			Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Flinch, FString::Printf(TEXT("hit of %.1f N*s on %s"), HitImpulseNs.Size(), *Body.FrameBone.ToString()));
 			HitImpulseNs = FVector::ZeroVector;
 		}
 		else if (Body.States.Now == ESandboxBodyState::GetUp && HitImpulseNs.Size() >= Body.Tuning.Thresholds.FlinchImpulseNs && (HitImpulseNs | Felt) > 0.0)

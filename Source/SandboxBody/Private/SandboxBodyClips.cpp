@@ -1,4 +1,5 @@
 #include "SandboxBodyClips.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyFeel.h"
 #include "SandboxAnimInstance.h"
@@ -58,7 +59,7 @@ bool FSandboxBodyClips::SetClipPose(const FString& ClipPath, double TimeS, doubl
 	}
 	if (Body.States.Now == ESandboxBodyState::GetUp)
 	{
-		Body.GiveUpGetUp(ESandboxGiveUp::PosedFromOutside, TEXT("a pose was asked for from outside"));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::PosedFromOutside, TEXT("a pose was asked for from outside"));
 	}
 	// A lead that goes on from one that leads now: where the clip before had the pelvis, by its frame.
 	const USandboxBodyController::FClipLead Before = Body.ClipLead;
@@ -430,7 +431,7 @@ void FSandboxBodyClips::ReleaseClipPose()
 		if (Body.IsUpright())
 		{
 			Body.bClipLeadEnding = true;
-			Body.EnterState(ESandboxBodyState::Standing, TEXT("the clip's lead ends; the feet are planted where they stand"));
+			Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Standing, TEXT("the clip's lead ends; the feet are planted where they stand"));
 			Body.bClipLeadEnding = false;
 		}
 	}

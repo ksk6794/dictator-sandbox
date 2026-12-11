@@ -1,4 +1,5 @@
 #include "SandboxCarryAim.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
 
@@ -373,7 +374,7 @@ void FSandboxCarryAim::Update(double DeltaTime)
 		}
 		// Up with the get-up's ease (after a roll, from when the clip began); a share left from a get-up that has just ended is not
 		// taken down by a new one.
-		CarryShare = FMath::Max(CarryShare, Body.CarryEase());
+		CarryShare = FMath::Max(CarryShare, Body.PartBodyStateFlow->CarryEase());
 	}
 	else if (bLed && Body.TablePalms->State().bPalming && Body.TablePalms->State().LayBodies.Num() > 0)
 	{
@@ -391,7 +392,7 @@ void FSandboxCarryAim::Update(double DeltaTime)
 				Body.Carry.SetTarget(Index, *Lay, DeltaTime);
 			}
 		}
-		CarryShare = FMath::Max(CarryShare, Body.GetUpEase());
+		CarryShare = FMath::Max(CarryShare, Body.PartBodyStateFlow->GetUpEase());
 	}
 	else
 	{

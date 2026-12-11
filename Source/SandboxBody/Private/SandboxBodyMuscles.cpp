@@ -1,4 +1,5 @@
 #include "SandboxBodyMuscles.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyClips.h"
 #include "SandboxBodyFeel.h"
@@ -710,7 +711,7 @@ void FSandboxBodyMuscles::PushTuningToControls()
 		}
 		if (Body.States.Now == ESandboxBodyState::GetUp)
 		{
-			const double Ease = Body.AssistStateEase();
+			const double Ease = Body.PartBodyStateFlow->AssistStateEase();
 			Slot.HorizontalNPerM *= Ease;
 			Slot.VerticalNPerM *= Ease;
 			Slot.AngularNmPerRad *= Ease;
@@ -875,7 +876,7 @@ double FSandboxBodyMuscles::MuscleScale(ESandboxMuscleGroup Group) const
 		// A hit taken while getting up weakens the struck part for a moment, as a flinch does.
 		const bool bHit = Group == Body.FlinchGroup && Body.FlinchStartedS >= Body.States.EnteredS && Body.Tuning.Reactions.FlinchRecoveryS > 0.0;
 		const double Recovered = bHit ? FMath::Clamp((Body.ElapsedS - Body.FlinchStartedS) / Body.Tuning.Reactions.FlinchRecoveryS, 0.0, 1.0) : 1.0;
-		return Body.GetUpEase() * FMath::Lerp(Body.Tuning.Reactions.FlinchWeakening, 1.0, Recovered);
+		return Body.PartBodyStateFlow->GetUpEase() * FMath::Lerp(Body.Tuning.Reactions.FlinchWeakening, 1.0, Recovered);
 	}
 	// L4, on the floor (reactions.lying_flinch): a body that lies gives at the struck group as a standing one does (1, exactly,
 	// with no such hit).

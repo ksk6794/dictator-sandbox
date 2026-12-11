@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyStateFlow;
 class FSandboxBodyPose;
 class FSandboxBodyMuscles;
 class FSandboxBodyClips;
@@ -548,8 +549,6 @@ private:
 	double FallSignMarginCm() const;
 	/** Stagger: how long the centre of mass has been over the support with the capture point within reach of the ankles. */
 	double RecoveredS = 0.0;
-	/** Stagger: how long the body has been at rest on both feet with its centre of mass and capture point off the support that touches. */
-	double RestOffSupportS = 0.0;
 	/** Whether the weakening of the last flinch has run its course (the muscles are back to full strength). */
 	bool bFlinchWeakeningOver = true;
 
@@ -625,6 +624,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The body's states: each tick's change of state, what entering and leaving one does, the get-up's attempts and giving up (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyStateFlowOwner;
+	FSandboxBodyStateFlow* PartBodyStateFlow = nullptr;
 	/** The pose the muscles are asked for: the poses laid together, the turns of every bone, the idle, the breath, the fingers (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodyPoseOwner;
 	FSandboxBodyPose* PartBodyPose = nullptr;
@@ -738,6 +740,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyStateFlow;
 	friend class FSandboxBodyPose;
 	friend class FSandboxBodyMuscles;
 	friend class FSandboxBodyClips;
@@ -797,9 +800,6 @@ private:
 	FTransform AssistGoal(const FAssist& Assist) const;
 
 	const FSandboxAssistTuning& AssistTuning(EAssistSlot Slot) const;
-	bool ReadStateTuning(FSandboxBodyTuning& OutTuning, FString& OutError) const;
-	/** The tuning of a state, as ReadStateTuning reads its own. */
-	bool ReadTuningOf(ESandboxBodyState Of, FSandboxBodyTuning& OutTuning, FString& OutError) const;
 	/** AQ-3: the values without a state and each state's, kept until the store's revision moves (ReadStateTuning). */
 	static constexpr int32 KeptStateCount = static_cast<int32>(ESandboxBodyState::GetUp) + 1;
 	struct FKeptTunings
@@ -809,22 +809,6 @@ private:
 		FSandboxBodyTuning Base;
 		TOptional<FSandboxBodyTuning> States[KeptStateCount];
 	};
-	/** On the heap: seven tunings in the object put the generated offsets of the properties after them out of range. */
-	TUniquePtr<FKeptTunings> KeptTunings = MakeUnique<FKeptTunings>();
-	/** Every state's tuning read into what ReadStateTuning keeps, at Start (AQ-3). */
-	void WarmStateTunings();
-	void EnterState(ESandboxBodyState NewState, const FString& Reason);
-	// EnterState's parts (AQ-10): what the state that ends leaves, then the steps that hear the transition, in their order.
-	void LeaveState(ESandboxBodyState NewState, const FString& Reason);
-	void EnteredCommand(const FSandboxStateTransition& Transition);
-	void EnteredCounts(const FSandboxStateTransition& Transition);
-	void EnteredTell(const FSandboxStateTransition& Transition, const FString& Reason);
-	void EnteredFalling(const FSandboxStateTransition& Transition);
-	void EnteredTuning(const FSandboxStateTransition& Transition);
-	void EnteredFallingFeet(const FSandboxStateTransition& Transition);
-	void EnteredMarks(const FSandboxStateTransition& Transition);
-	void EnteredAssist(const FSandboxStateTransition& Transition);
-	void UpdateState(float DeltaTime);
 	void FollowParams();
 	void RefreshSolverIsland();
 	void ReleaseIslandRefresh();
@@ -912,8 +896,6 @@ private:
 	/** When the largest hit of the chain RecentHitNs holds came (L5, fall.plain_blow_ns). */
 	double RecentHitPeakS = -1.0;
 	double FellByNs = 0.0;
-	/** How long a body that lies waits before it gets up (getup.rest_s, and getup.rest_per_ns_s of FellByNs). Seconds. */
-	double GetUpRestS() const;
 	/** The mesh's own space when the body was started: the space a clip's root is in for a body that stands as this one stood. */
 	FTransform StartSpace = FTransform::Identity;
 	/**
@@ -924,8 +906,6 @@ private:
 	bool bTableArmWasStrong = false;
 	/** Decision 202 (getup.table_legs): the clip being chosen follows a push from a tabletop (the matcher's window is table_from_s to table_to_s). */
 	bool bChoosingTableLegs = false;
-	/** The view's figures of one attempt set back as it begins (StartClip, StartRoll). */
-	void BeginAttemptView();
 	/** Decision 524: how many turns went over the other side, away from what lay beside the body. */
 	int32 TurnsAway = 0;
 public:
@@ -933,27 +913,9 @@ public:
 private:
 	/** Which way the last roll of an attempt that was given up went (0 back, 1 front; INDEX_NONE: none): the next roll goes the other way. */
 	int32 GivenUpRollWay = INDEX_NONE;
-	/** The carry's ease: GetUpEase(), or after a roll the same ease counted from when the clip began. 0 to 1. */
-	double CarryEase() const;
-	/**
-	 * The share of the old balance assist a state gives: 1 but while getting up, where the pull that helps the body up comes up from
-	 * nothing as its muscles do (CarryEase); led, the carry pulls instead (FSandboxCarry), and a body that rolls (getup.roll) is
-	 * pulled by nothing.
-	 */
-	double AssistStateEase() const;
 	FSandboxMotionLibrary MotionLibrary;
-	/** The plank and the shape at 70 cm, measured while getting up (read only). */
-	void MeasureGetUpShape(const FTransform& PelvisNow, double Ease, double DeltaTime);
-	void GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason);
 	/** The pelvis's height over the floor the get-up reads, cm (0 without a pelvis). */
 	double PelvisOverFloorCm() const;
-	/**
-	 * Whether a body that has lain long enough may begin to get up now, and why not (decision 18: not while it is dragged). The one
-	 * place a get-up is held back from beginning; R10 adds its reasons here.
-	 */
-	bool CanBeginGetUp(FString& OutWhy) const;
-	/** Why the last get-up was held back from beginning (CanBeginGetUp), said once in the log. */
-	FString HeldBackWhy;
 	/**
 	 * Decision 18 (getup.drag): the drag, followed every tick before the state is (read only of the holds and the pelvis): how long
 	 * holds have pulled the body hard enough or moved its pelvis along their pull, and when that last held. A get-up dragged for
@@ -1071,24 +1033,12 @@ private:
 	double HoldPace = 1.0;
 	/** Decision 20: what the hits left of the carry's share, 0 to 1; back by getup.hit_back_s. */
 	double HitFree = 1.0;
-	/** getup.strict_release: clears the marks of an attempt given up afraid or to cover a place, as the next attempt begins. */
-	void ClearGiveUpMarks();
-	/** An attempt (a roll's, a clip's, the table's) begins with nothing held back: the pace, what hits and lifts freed, each body's share, and the marks. */
-	void BeginAttemptHolds();
-	/** No hit felt since the state began, or the last one's flinch is over: the get-up's muscles may count as eased up. */
-	bool IsHitOverInState() const;
-	/** Read only: how long a hand held the body while it got up, and the hardest hold (GetUpView). */
-	void MeasureGetUpHolds(double DeltaTime);
 	/** The body struck last while led and until when its distance from the carry's target is watched (GetUpView.HitOffCm). */
 	FName HitWatchBone;
 	double HitWatchUntilS = -1.0;
 	/** When the last hit judged for carry_yield_ns was felt: each hit is judged once. */
 	double CarryYieldSeenS = -1.0;
 	bool IsLed() const { return States.Now == ESandboxBodyState::GetUp && !bCarryBroken; }
-	/** How far the muscles and the assist have come up since the get-up began, 0 to 1 (1 in any other state). */
-	double GetUpEase() const;
-	/** Whether the body as a whole moves and turns no faster than thresholds.rest_*. */
-	bool IsAtRest() const;
 	/** How much of a clip's pose the target has now, eased: 0 without one. */
 	double ClipWeight() const { return ClipHold.Path.IsEmpty() ? 0.0 : FMath::SmoothStep(0.0, 1.0, ClipHold.Share); }
 	/** The way the body goes down, chosen as it starts to fall: which of the fall's poses it takes (ApplyPose). */

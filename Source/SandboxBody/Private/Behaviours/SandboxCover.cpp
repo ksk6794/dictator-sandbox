@@ -1,4 +1,5 @@
 #include "SandboxCover.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
@@ -111,7 +112,7 @@ void FSandboxCover::Start(USandboxBodyController::ECoverPlace Place, double HitN
 		{
 			Body.CarryAim->TakeByHit(UnjudgedNs, TEXT("as it gives the attempt up to cover itself"), Bone);
 		}
-		Body.GiveUpGetUp(ESandboxGiveUp::Protect, FString::Printf(TEXT("hit on the %s with %.1f N*s"), PlaceName, HitNs));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::Protect, FString::Printf(TEXT("hit on the %s with %.1f N*s"), PlaceName, HitNs));
 		Body.bProtectGivenUp = true;
 	}
 }

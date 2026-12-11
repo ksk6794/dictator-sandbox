@@ -1,4 +1,5 @@
 #include "SandboxGetUp.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
@@ -168,8 +169,8 @@ bool FSandboxGetUp::StartRoll(double SideDeg, bool bOnLeft, bool bFacingDown, FS
 	Roll.FromDeg = SideDeg;
 	Roll.bFacingDownFrom = bFacingDown;
 	Body.GetUpView.Rolls.Add(Roll);
-	Body.BeginAttemptHolds();
-	Body.BeginAttemptView();
+	Body.PartBodyStateFlow->BeginAttemptHolds();
+	Body.PartBodyStateFlow->BeginAttemptView();
 	Body.GetUpView.Clip.Reset();
 	// L6 again (getup.roll_staged; decision 193): the target is first where the body lies, so that the muscles coming up pull it
 	// nowhere (the pose it lay in is its fall's, which it does not lie in: at full strength that turned it onto its back), and the
@@ -206,11 +207,11 @@ bool FSandboxGetUp::StartRoll(double SideDeg, bool bOnLeft, bool bFacingDown, FS
 	// The pose is the roll's (ApplyPose, through the state's tuning), and the muscles come up from nothing as for any get-up.
 	if (Run.TurnStage == 0)
 	{
-		Body.EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; turns from its back over its %s side onto its front (%.0f deg)"),
-			Body.GetUpRestS(), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
+		Body.PartBodyStateFlow->EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; turns from its back over its %s side onto its front (%.0f deg)"),
+			Body.PartBodyStateFlow->GetUpRestS(), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
 		return true;
 	}
-	Body.EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; rolls onto its %s from its %s side (%.0f deg)"), Body.GetUpRestS(),
+	Body.PartBodyStateFlow->EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; rolls onto its %s from its %s side (%.0f deg)"), Body.PartBodyStateFlow->GetUpRestS(),
 		bToFront ? TEXT("front") : TEXT("back"), bOnLeft ? TEXT("left") : TEXT("right"), SideDeg));
 	return true;
 }
@@ -325,20 +326,20 @@ void FSandboxGetUp::TickRoll(double DeltaTime)
 	SANDBOX_SCOPE(UpdateRoll);
 	if (Body.bHeldUp)
 	{
-		Body.GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
 		return;
 	}
 	// The muscles come up from nothing, as in a clip's ease (UpdateGetUp).
 	if (!Run.bEased)
 	{
 		Body.PartBodyMuscles->PushTuningToControls();
-		const bool bHitOver = Body.IsHitOverInState();
-		Run.bEased = Body.GetUpEase() >= 1.0 && bHitOver;
+		const bool bHitOver = Body.PartBodyStateFlow->IsHitOverInState();
+		Run.bEased = Body.PartBodyStateFlow->GetUpEase() >= 1.0 && bHitOver;
 	}
 	// Nothing of the world pulls on a body that rolls: a hit while it rolls has no authority to take, and is not judged again by the clip.
 	Body.CarryYieldSeenS = FMath::Max(Body.CarryYieldSeenS, Body.FlinchStartedS);
 	// How long and how hard a hand held the body while it rolled (read only), as while it follows a clip.
-	Body.MeasureGetUpHolds(DeltaTime);
+	Body.PartBodyStateFlow->MeasureGetUpHolds(DeltaTime);
 	Body.GetUpView.PressedMaxN = FMath::Max(Body.GetUpView.PressedMaxN, Body.SustainedN.Size());
 	double SideDeg = 90.0;
 	bool bOnLeft = false;
@@ -497,7 +498,7 @@ void FSandboxGetUp::TickRoll(double DeltaTime)
 	{
 		Body.bGetUpBroken = true;
 		UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Error);
-		Body.GiveUpGetUp(ESandboxGiveUp::NoClip, FString::Printf(TEXT("no clip after the roll: %s"), *Error));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::NoClip, FString::Printf(TEXT("no clip after the roll: %s"), *Error));
 	}
 }
 
@@ -687,7 +688,7 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 	// What holds left of each body's springs in an attempt given up is not carried into the next: a hold still there takes its
 	// chain down again in the first frame (UpdateCarry). (Kept, a chain whose share had not come back when the carry's share reached
 	// 0 began the next attempt partly unled.)
-	Body.BeginAttemptHolds();
+	Body.PartBodyStateFlow->BeginAttemptHolds();
 	Pelvis->Target = First * Frame;
 	Pelvis->Target.SetScale3D(FVector::OneVector);
 	Body.SetAssistTarget(*Pelvis);
@@ -698,9 +699,9 @@ bool FSandboxGetUp::StartClip(bool bNewAttempt, FString& OutError, bool bAfterTa
 		UE_LOG(LogSandbox, Display, TEXT("Body controller: after the %s, %s"), bAfterTable ? TEXT("palms on the tabletop") : TEXT("roll"), *How);
 		return true;
 	}
-	Body.BeginAttemptView();
+	Body.PartBodyStateFlow->BeginAttemptView();
 	Body.GetUpView.Clip = BestPath;
-	Body.EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; %s"), Body.GetUpRestS(), *How));
+	Body.PartBodyStateFlow->EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; %s"), Body.PartBodyStateFlow->GetUpRestS(), *How));
 	return true;
 }
 
@@ -739,7 +740,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 	const FSandboxClipPose* Clip = Body.FindClip(Run.Path);
 	if (!Sensed || !Sensed->IsValidBodyInstance() || !Clip || Body.ClipHold.Path != Run.Path)
 	{
-		Body.GiveUpGetUp(ESandboxGiveUp::NoClip, TEXT("its clip is gone"));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::NoClip, TEXT("its clip is gone"));
 		return;
 	}
 	if (Body.bHeldUp)
@@ -749,10 +750,10 @@ void FSandboxGetUp::Update(double DeltaTime)
 		// is held up, as any get-up.
 		if (Run.bLowering && Body.Sense.Holds.Num() == 0)
 		{
-			Body.GiveUpGetUp(Run.LowerKind, FString::Printf(TEXT("lowered back to %.2f s of its clip, where it hung on the world's pull"), Body.ClipHold.TimeS));
+			Body.PartBodyStateFlow->GiveUpGetUp(Run.LowerKind, FString::Printf(TEXT("lowered back to %.2f s of its clip, where it hung on the world's pull"), Body.ClipHold.TimeS));
 			return;
 		}
-		Body.GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
 		return;
 	}
 	// Every get-up is led (the clip-following path went with R2's rest): one whose carry could not be made is given up, and the
@@ -764,7 +765,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 		Body.CarryAim->CountLed(false);
 		Body.bGetUpBroken = true;
 		UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Body.CarryBrokenReason);
-		Body.GiveUpGetUp(ESandboxGiveUp::NotLed, Body.CarryBrokenReason);
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::NotLed, Body.CarryBrokenReason);
 		return;
 	}
 	const FSandboxGetUpTuning& Limits = Body.Tuning.GetUp;
@@ -784,15 +785,15 @@ void FSandboxGetUp::Update(double DeltaTime)
 		Body.CarryAim->TakeByHit(Body.FlinchImpulseNs.Size(), TEXT("while led"), Body.FlinchBone);
 	}
 	// The muscles and the assist come up from nothing (MuscleScale, PushTuningToControls).
-	const double Ease = Body.GetUpEase();
+	const double Ease = Body.PartBodyStateFlow->GetUpEase();
 	if (!Run.bEased)
 	{
 		Body.PartBodyMuscles->PushTuningToControls();
-		const bool bHitOver = Body.IsHitOverInState();
+		const bool bHitOver = Body.PartBodyStateFlow->IsHitOverInState();
 		// After a roll the assist's ease runs from the clip's start (CarryEase), after the muscles' (an independent reader's find:
 		// pushed until the muscles were up, the assist of the clip-following path stayed where the roll had left it, at 0).
 		// Without a roll the two are the same number.
-		Run.bEased = Ease >= 1.0 && Body.CarryEase() >= 1.0 && bHitOver;
+		Run.bEased = Ease >= 1.0 && Body.PartBodyStateFlow->CarryEase() >= 1.0 && bHitOver;
 	}
 
 	// The pelvis's assist is aimed at where the clip has the pelvis now, and the feet's at where it has the feet:
@@ -835,7 +836,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 	const double LagCm = FVector::Dist(Now.GetLocation(), Goal.GetLocation());
 	if (LagCm > (Run.bOverSurface ? Limits.OverLostCm : Limits.LostCm))
 	{
-		Body.GiveUpGetUp(ESandboxGiveUp::Lost, FString::Printf(TEXT("the pelvis is %.0f cm from where the clip has it"), LagCm));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::Lost, FString::Printf(TEXT("the pelvis is %.0f cm from where the clip has it"), LagCm));
 		return;
 	}
 	// R10, step 5 (behaviour.stay_down): turned back, the clip runs back to where the attempt began at lower_rate of its pace, led as it
@@ -846,7 +847,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 	{
 		if (Limits.WaitS > 0.0 && Body.ElapsedS - Run.LowerDecidedS > Limits.WaitS)
 		{
-			Body.GiveUpGetUp(Run.LowerKind, FString::Printf(TEXT("lowered for %.1f s without reaching where it began"), Body.ElapsedS - Run.LowerDecidedS));
+			Body.PartBodyStateFlow->GiveUpGetUp(Run.LowerKind, FString::Printf(TEXT("lowered for %.1f s without reaching where it began"), Body.ElapsedS - Run.LowerDecidedS));
 			return;
 		}
 		// From the pace it had to its pace back, over lower_turn_s (the reference slows, stops and turns, never reversed in one frame).
@@ -870,7 +871,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 		const double ChestUpCm = ChestNow && ChestNow->IsValidBodyInstance() ? ChestNow->GetCOMPosition().Z - Body.GetUpFloorZ() : TNumericLimits<double>::Max();
 		if (Body.ClipHold.TimeS <= Run.LowerToS + KINDA_SMALL_NUMBER)
 		{
-			Body.GiveUpGetUp(Run.LowerKind, Run.LowerKind == ESandboxGiveUp::Offered ?
+			Body.PartBodyStateFlow->GiveUpGetUp(Run.LowerKind, Run.LowerKind == ESandboxGiveUp::Offered ?
 				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, for the hand offered"), Body.ClipHold.TimeS, ChestUpCm) :
 				FString::Printf(TEXT("lowered back to %.2f s of its clip, the chest %.0f cm up, afraid (%.2f) with the player %.0f cm away"),
 					Body.ClipHold.TimeS, ChestUpCm, Body.Fear->Level(), Body.Sense.ViewerCm));
@@ -905,8 +906,8 @@ void FSandboxGetUp::Update(double DeltaTime)
 	const bool bHeldDown = Limits.HoldForceN > 0.0 && (Body.HoldPace <= 0.0 || Body.SustainedContactN.Size() >= Limits.HoldForceN);
 	Body.GetUpView.PressedMaxN = FMath::Max(Body.GetUpView.PressedMaxN, PressedN);
 	// How long and how hard a hand held the body while it got up (read only).
-	Body.MeasureGetUpHolds(DeltaTime);
-	Body.MeasureGetUpShape(Now, Ease, DeltaTime);
+	Body.PartBodyStateFlow->MeasureGetUpHolds(DeltaTime);
+	Body.PartBodyStateFlow->MeasureGetUpShape(Now, Ease, DeltaTime);
 	// A line of the log four times a second: where the body is against the clip.
 	if (FMath::FloorToInt32(Body.ElapsedS * 4.0) != FMath::FloorToInt32((Body.ElapsedS - DeltaTime) * 4.0))
 	{
@@ -1101,7 +1102,7 @@ void FSandboxGetUp::Update(double DeltaTime)
 			Body.GivenUpClip.Reset();
 			Body.GivenUpRollWay = INDEX_NONE;
 			Body.ReleaseClipPose();
-			Body.EnterState(ESandboxBodyState::Standing, FString::Printf(TEXT("got up in %.2f s%s"), Body.GetUpView.DurationS,
+			Body.PartBodyStateFlow->EnterState(ESandboxBodyState::Standing, FString::Printf(TEXT("got up in %.2f s%s"), Body.GetUpView.DurationS,
 				bOnFeet || bOnOneFoot ? TEXT("") : TEXT("; upright on one foot when the wait at the clip's end ran out")));
 			return;
 		}
@@ -1112,18 +1113,18 @@ void FSandboxGetUp::Update(double DeltaTime)
 	const EStallEnd StallEnd = JudgeStall(Run.StallS, Limits.StallS, bHeldDown || bCrawling, Run.FreeWaitS, Limits.WaitS);
 	if (StallEnd == EStallEnd::HeldDown)
 	{
-		Body.GiveUpGetUp(ESandboxGiveUp::HeldDown, FString::Printf(TEXT("held down with %.0f N for %.1f s, at %.2f s of the clip"), FMath::Max(PaceForceN, Body.SustainedContactN.Size()), Run.StallS, Body.ClipHold.TimeS));
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::HeldDown, FString::Printf(TEXT("held down with %.0f N for %.1f s, at %.2f s of the clip"), FMath::Max(PaceForceN, Body.SustainedContactN.Size()), Run.StallS, Body.ClipHold.TimeS));
 		return;
 	}
 	if (StallEnd == EStallEnd::Waited && Run.StallS > Limits.StallS)
 	{
-		Body.GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip stood at %.2f s for %.1f s waiting for the body (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip stood at %.2f s for %.1f s waiting for the body (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
 			Body.ClipHold.TimeS, Run.StallS, LagCm, FootLagCm[0], FootLagCm[1]));
 		return;
 	}
 	if (StallEnd == EStallEnd::Waited)
 	{
-		Body.GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip waited %.1f s in all for the body and is at %.2f s (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
+		Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::Waited, FString::Printf(TEXT("the clip waited %.1f s in all for the body and is at %.2f s (pelvis %.0f cm, feet %.0f and %.0f cm from it)"),
 			Run.FreeWaitS, Body.ClipHold.TimeS, LagCm, FootLagCm[0], FootLagCm[1]));
 	}
 }
@@ -1147,7 +1148,7 @@ void FSandboxGetUp::TurnBack(ESandboxGiveUp Kind, double NearS, const FString& A
 	if (Body.Tuning.Behaviour.LowerRate <= 0.0 || Run.bRolling || Run.Path.IsEmpty() || Body.ClipHold.Path != Run.Path || Body.ClipHold.TimeS <= ToClipS + KINDA_SMALL_NUMBER)
 	{
 		// At once: in a roll (no clip to run back), or with no way to lower; the world's pull goes over behaviour.lower_release_s, as after any attempt turned back (UpdateCarry; getup.carry_release_s for a body that lies with getup.strict_release 2).
-		Body.GiveUpGetUp(Kind, AtOnceWhy);
+		Body.PartBodyStateFlow->GiveUpGetUp(Kind, AtOnceWhy);
 		return;
 	}
 	Run.bLowering = true;

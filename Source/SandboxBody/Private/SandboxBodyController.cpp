@@ -1,4 +1,5 @@
 #include "SandboxBodyController.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 #include "SandboxBodyClips.h"
@@ -82,6 +83,8 @@ using SandboxUnits::TorqueToUnreal;
 
 USandboxBodyController::USandboxBodyController()
 {
+	PartBodyStateFlowOwner = MakeUnique<FSandboxBodyStateFlow>(*this);
+	PartBodyStateFlow = static_cast<FSandboxBodyStateFlow*>(PartBodyStateFlowOwner.Get());
 	PartBodyPoseOwner = MakeUnique<FSandboxBodyPose>(*this);
 	PartBodyPose = static_cast<FSandboxBodyPose*>(PartBodyPoseOwner.Get());
 	PartBodyMusclesOwner = MakeUnique<FSandboxBodyMuscles>(*this);
@@ -593,7 +596,7 @@ bool USandboxBodyController::Start(USkeletalMeshComponent* InMesh, const FSandbo
 	States.Start(0.0);
 	bStarted = true;
 	PartBodyClips->WarmClips();
-	WarmStateTunings();
+	PartBodyStateFlow->WarmStateTunings();
 
 	UE_LOG(LogSandbox, Display, TEXT("Body controller started: %d muscles, %d assist controls, %.1f kg, centre of mass %.2f m above the origin"),
 		Muscles.Num(), Assists.Num(), TotalMassKg, StandingComHeightM);
@@ -1140,132 +1143,6 @@ void USandboxBodyController::ReleaseIslandRefresh()
 	}
 }
 
-bool USandboxBodyController::ReadStateTuning(FSandboxBodyTuning& OutTuning, FString& OutError) const
-{
-	SANDBOX_SCOPE(ReadStateTuning);
-	return ReadTuningOf(States.Now, OutTuning, OutError);
-}
-
-bool USandboxBodyController::ReadTuningOf(ESandboxBodyState Of, FSandboxBodyTuning& OutTuning, FString& OutError) const
-{
-	// AQ-3: what FromParams gives for the state, kept until the store's revision moves (the store's values are all it reads). The
-	// values without a state read once a revision; a state's are them with its own laid over (FromParamsOver). A state whose tuning
-	// cannot be made is read again at every ask, as before.
-	FKeptTunings& Kept = *KeptTunings;
-	if (Params->GetRevision() != Kept.Revision)
-	{
-		Kept.Revision = Params->GetRevision();
-		for (TOptional<FSandboxBodyTuning>& KeptState : Kept.States)
-		{
-			KeptState.Reset();
-		}
-		FString BaseError;
-		Kept.bBase = FSandboxBodyTuning::FromParams(*Params, FString(), Kept.Base, BaseError);
-	}
-	const int32 Index = static_cast<int32>(Of);
-	if (Index >= 0 && Index < KeptStateCount && Kept.States[Index].IsSet())
-	{
-		OutTuning = Kept.States[Index].GetValue();
-		return true;
-	}
-	const FString StateName = FSandboxBodyTuning::StateName(Of);
-	const bool bRead = Kept.bBase ? FSandboxBodyTuning::FromParamsOver(*Params, StateName, Kept.Base, OutTuning, OutError) :
-		FSandboxBodyTuning::FromParams(*Params, StateName, OutTuning, OutError);
-	if (bRead && Index >= 0 && Index < KeptStateCount)
-	{
-		Kept.States[Index] = OutTuning;
-	}
-	return bRead;
-}
-
-void USandboxBodyController::WarmStateTunings()
-{
-	SANDBOX_SCOPE(WarmStateTunings);
-	for (int32 Index = 0; Index < KeptStateCount; ++Index)
-	{
-		FSandboxBodyTuning Read;
-		FString Error;
-		ReadTuningOf(static_cast<ESandboxBodyState>(Index), Read, Error);
-	}
-}
-
-double USandboxBodyController::GetUpEase() const
-{
-	if (States.Now != ESandboxBodyState::GetUp || Tuning.GetUp.EaseS <= 0.0)
-	{
-		return 1.0;
-	}
-	return FMath::SmoothStep(0.0, 1.0, (ElapsedS - States.EnteredS) / Tuning.GetUp.EaseS);
-}
-
-bool USandboxBodyController::IsAtRest() const
-{
-	// As a falling body is judged (UpdateState): the root mean square over the bodies, weighted by mass.
-	double MassKg = 0.0;
-	double LinearSquared = 0.0;
-	double AngularSquared = 0.0;
-	for (const FSandboxSensedBody& Each : SensedBodies())
-	{
-		if (const FSandboxSensedBody* Body = &Each; Body->IsValidBodyInstance())
-		{
-			const double BodyMassKg = Body->GetBodyMass();
-			MassKg += BodyMassKg;
-			LinearSquared += BodyMassKg * (Body->GetUnrealWorldVelocity() * 0.01).SizeSquared();
-			AngularSquared += BodyMassKg * Body->GetUnrealWorldAngularVelocityInRadians().SizeSquared();
-		}
-	}
-	return MassKg > 0.0 && FMath::Sqrt(LinearSquared / MassKg) <= Tuning.Thresholds.RestSpeedMps &&
-		FMath::Sqrt(AngularSquared / MassKg) <= Tuning.Thresholds.RestAngularSpeedRadS;
-}
-
-void USandboxBodyController::BeginAttemptView()
-{
-	if (GetUpView.FirstStartedS < 0.0)
-	{
-		GetUpView.FirstStartedS = ElapsedS;
-	}
-	++GetUpView.Attempts;
-	GetUpView.StartedS = ElapsedS;
-	GetUpView.DurationS = -1.0;
-	GetUpView.StallS = 0.0;
-	GetUpView.PausedS = 0.0;
-	GetUpView.PausedEaseS = 0.0;
-	GetUpView.PausedBehindS = 0.0;
-	GetUpView.PausedEndS = 0.0;
-	GetUpView.BehindHeldS = 0.0;
-	GetUpView.PlankS = 0.0;
-	GetUpView.PlankMaxCm = 0.0;
-	GetUpView.PlankAfterS = 0.0;
-	GetUpView.RiseFeetCm = -1.0;
-	GetUpView.RiseTrunkDeg = -1.0;
-	GetUpView.RiseClipTrunkDeg = -1.0;
-	GetUpView.RiseClipFeetCm = -1.0;
-	GetUpView.LayS = States.Now == ESandboxBodyState::Lying ? ElapsedS - States.EnteredS : 0.0;
-}
-
-double USandboxBodyController::CarryEase() const
-{
-	// (Decision 202: after the palms on the tabletop, as after a roll, from when the clip began.)
-	if (!GetUpRunner->Run.bRolled && !TablePalms->Run.bTabled)
-	{
-		return GetUpEase();
-	}
-	if (States.Now != ESandboxBodyState::GetUp || Tuning.GetUp.EaseS <= 0.0)
-	{
-		return 1.0;
-	}
-	return FMath::SmoothStep(0.0, 1.0, (ElapsedS - GetUpRunner->Run.ClipStartedS) / Tuning.GetUp.EaseS);
-}
-
-double USandboxBodyController::AssistStateEase() const
-{
-	if (States.Now != ESandboxBodyState::GetUp)
-	{
-		return 1.0;
-	}
-	return IsLed() || GetUpRunner->Run.bRolling ? 0.0 : CarryEase();
-}
-
 bool USandboxBodyController::IsOverSurface(double& OutFloorZ, bool bLog) const
 {
 	const FSandboxSensedBody* Body = SenseBody(Tuning.Rig.Pelvis);
@@ -1301,46 +1178,6 @@ bool USandboxBodyController::IsOverSurface(double& OutFloorZ, bool bLog) const
 	return bFeetDown && bShinsUp && PelvisOverCm >= Tuning.GetUp.OverSurfaceCm;
 }
 
-void USandboxBodyController::MeasureGetUpShape(const FTransform& PelvisNow, double Ease, double DeltaTime)
-{
-	// The plank, measured (read only): the feet carry the body while its centre of mass is outside them (the world holds it up); and
-	// the body's shape as the pelvis comes up through 70 cm. The body rose like a plank over feet left behind it (the owner's look of
-	// 26 November). For a subscriber only (AQ-13).
-	if (!Telemetry.IsRead())
-	{
-		return;
-	}
-	if (Ease >= 1.0 && IsPlank(Sense.Balance, WeightN))
-	{
-		GetUpView.PlankS += DeltaTime;
-		GetUpView.PlankMaxCm = FMath::Max(GetUpView.PlankMaxCm, -Sense.Balance.CenterOfMassMarginCm);
-	}
-	if (GetUpView.RiseFeetCm < 0.0 && PelvisNow.GetLocation().Z - GetUpFloorZ() >= 70.0)
-	{
-		const FSandboxSensedBody* Chest = SenseBody(Tuning.Rig.Chest);
-		const FSandboxSensedBody* Feet[2] = { SenseBody(Tuning.Rig.FootLeft), SenseBody(Tuning.Rig.FootRight) };
-		if (Chest && Chest->IsValidBodyInstance() && Feet[0] && Feet[0]->IsValidBodyInstance() && Feet[1] && Feet[1]->IsValidBodyInstance())
-		{
-			const FVector Trunk = Chest->GetUnrealWorldTransform().GetLocation() - PelvisNow.GetLocation();
-			GetUpView.RiseTrunkDeg = FMath::RadiansToDegrees(FMath::Atan2(Trunk.Size2D(), Trunk.Z));
-			GetUpView.RiseFeetCm = FMath::Max(FVector::Dist2D(Feet[0]->GetUnrealWorldTransform().GetLocation(), PelvisNow.GetLocation()),
-				FVector::Dist2D(Feet[1]->GetUnrealWorldTransform().GetLocation(), PelvisNow.GetLocation()));
-		}
-	}
-}
-
-double USandboxBodyController::GetUpRestS() const
-{
-	const FSandboxGetUpTuning& Limits = Tuning.GetUp;
-	if (Limits.RestPerNsS <= 0.0)
-	{
-		return Limits.RestS;
-	}
-	// N7: a slip is got up from soon, a knockdown later.
-	const double Rest = Limits.RestS + Limits.RestPerNsS * FellByNs;
-	return Limits.RestMaxS > 0.0 ? FMath::Max(Limits.RestS, FMath::Min(Rest, Limits.RestMaxS)) : Rest;
-}
-
 const TCHAR* GiveUpName(ESandboxGiveUp Kind)
 {
 	switch (Kind)
@@ -1359,31 +1196,6 @@ const TCHAR* GiveUpName(ESandboxGiveUp Kind)
 	case ESandboxGiveUp::Offered: return TEXT("offered");
 	default: return TEXT("other");
 	}
-}
-
-bool USandboxBodyController::CanBeginGetUp(FString& OutWhy) const
-{
-	// AQ-14: what holds a get-up back, measured here, judged by FSandboxGetUp::CanBegin.
-	FSandboxGetUp::FGate Gate;
-	Gate.bDragOn = Tuning.GetUp.Drag > 0.5;
-	Gate.SinceDraggedS = DraggedLastS >= 0.0 ? ElapsedS - DraggedLastS : -1.0;
-	Gate.DragFreeS = Tuning.GetUp.DragFreeS;
-	Gate.bFaceHeld = KnockdownFace->bOn;
-	Gate.FaceHeldForS = KnockdownFace->UntilS - ElapsedS;
-	Gate.bTrunkHeld = HurtTrunk->bStruckLying && (HurtTrunk->HandSide >= 0 || (!HurtTrunk->bTried && ElapsedS - HurtTrunk->AtS <= Tuning.Life.HurtTrunkWithinS));
-	Gate.bProtectOn = Tuning.Behaviour.Protect > 0.5;
-	Gate.CoverForS = Cover->UntilS - ElapsedS;
-	Gate.bLegPending = Cover->bLegPending;
-	Gate.bOffering = Offer->Run.bActive && !Offer->Run.bTaken;
-	Gate.CoverShare = Cover->PoseShare;
-	Gate.bStayDownOn = Tuning.Behaviour.StayDown > 0.5;
-	Gate.bStayDownWants = StayDown->bWants;
-	Gate.SinceStayDownS = StayDown->ReleasedS >= 0.0 ? ElapsedS - StayDown->ReleasedS : -1.0;
-	Gate.RestS = Tuning.GetUp.RestS;
-	Gate.bCommanded = bGetUpCommanded;
-	Gate.Fear = Fear->Level();
-	Gate.ViewerCm = Sense.ViewerCm;
-	return FSandboxGetUp::CanBegin(Gate, OutWhy);
 }
 
 FVector USandboxBodyController::TrunkForward() const
@@ -1634,7 +1446,7 @@ void USandboxBodyController::UpdateDrag(double DeltaTime)
 	}
 	if (States.Now == ESandboxBodyState::GetUp && bDragging && DragS >= Limits.DragS)
 	{
-		GiveUpGetUp(ESandboxGiveUp::Dragged, FString::Printf(TEXT("dragged with %.0f N, the pelvis at %.2f m/s along the pull"), PullN.Size(), AlongMps));
+		PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::Dragged, FString::Printf(TEXT("dragged with %.0f N, the pelvis at %.2f m/s along the pull"), PullN.Size(), AlongMps));
 		// The world lets go of the body at once (decision 18), not over the release: it goes down on its muscles and is dragged.
 		CarryAim->CarryShare = 0.0;
 		Carry.Apply(CarryAim->Settings(), 0.0);
@@ -1833,127 +1645,6 @@ double USandboxBodyController::PelvisOverFloorCm() const
 	return PelvisNow && PelvisNow->IsValidBodyInstance() ? PelvisNow->GetCOMPosition().Z - GetUpFloorZ() : 0.0;
 }
 
-void USandboxBodyController::GiveUpGetUp(ESandboxGiveUp Kind, const FString& Reason)
-{
-	if (States.Now != ESandboxBodyState::GetUp)
-	{
-		return;
-	}
-	GetUpRunner->ReleaseTurnPalms(true);
-	// getup.strict_release: a hit the get-up's flinch judged in this tick, which FSandboxGetUp::Update would take later in it, takes the pull now when
-	// the attempt is given up in between (a leg's cover come due, an afraid give-up, a drag; the independent reading of the window).
-	// (Not in a roll: a hit while it rolls has no authority to take, FSandboxGetUp::TickRoll.)
-	if (Tuning.GetUp.StrictRelease > 0.5 && IsLed() && !GetUpRunner->Run.bRolling && Tuning.GetUp.CarryYieldNs > 0.0 && FlinchStartedS >= States.EnteredS && FlinchStartedS > CarryYieldSeenS)
-	{
-		CarryYieldSeenS = FlinchStartedS;
-		CarryAim->TakeByHit(FlinchImpulseNs.Size(), TEXT("as the attempt is given up"), FlinchBone);
-	}
-	++GetUpView.GivenUpBy[static_cast<int32>(Kind)];
-	GetUpView.GivenUp = Reason;
-	bGaveUpToCover = Kind == ESandboxGiveUp::Protect;
-	// R10, step 8 in part: an attempt made for get_up and given up interrupts the command.
-	InterruptCommand(TEXT("get-up given up"));
-	// R10, step 5: a turned-back attempt ends here, lowered or not; its fall is watched for a second more, and an attempt given up afraid
-	// is protected while it goes down.
-	const bool bTurnedBack = Kind == ESandboxGiveUp::Afraid || Kind == ESandboxGiveUp::Offered;
-	if (bTurnedBack || GetUpRunner->Run.bLowering)
-	{
-		if (BehaviourView.Lowerings.Num() > 0 && BehaviourView.Lowerings.Last().EndedS < 0.0)
-		{
-			BehaviourView.Lowerings.Last().EndedS = ElapsedS;
-			BehaviourView.Lowerings.Last().Ended = bTurnedBack ? (GetUpRunner->Run.bLowering ? TEXT("lowered") : TEXT("at_once")) : Reason;
-		}
-		LoweringWatchUntilS = ElapsedS + 1.0;
-		bAfraidGivenUp = Kind == ESandboxGiveUp::Afraid;
-		bOfferedGivenUp = Kind == ESandboxGiveUp::Offered;
-		GetUpRunner->Run.bLowering = false;
-	}
-	if (GetUpView.Starts.IsValidIndex(GetUpRunner->Run.StartIndex))
-	{
-		GetUpView.Starts[GetUpRunner->Run.StartIndex].EndedS = ElapsedS;
-		GetUpView.Starts[GetUpRunner->Run.StartIndex].Ended = Reason;
-	}
-	// A roll given up is the roll's end too; the next roll goes the other way (FSandboxGetUp::StartRoll).
-	if (GetUpRunner->Run.bRolling && GetUpView.Rolls.Num() > 0)
-	{
-		GetUpView.Rolls.Last().DurationS = ElapsedS - States.EnteredS;
-		GetUpView.Rolls.Last().Ended = Reason;
-	}
-	// R10: an attempt given up afraid or to cover a struck place is no failure of its clip or its roll: the next attempt is not pushed off
-	// them (found by the independent reading of 28 November: the matcher charged the clip that fit, and the next roll went the other way).
-	const bool bClipFailed = !bTurnedBack && Kind != ESandboxGiveUp::Protect;
-	if (bClipFailed)
-	{
-		GivenUpRollWay = GetUpRunner->Run.bRolling || GetUpRunner->Run.bRolled ? (GetUpRunner->Run.bRollToFront ? 1 : 0) : INDEX_NONE;
-	}
-	GetUpRunner->Run.bRolling = false;
-	// An attempt given up in its roll had no clip: the clip given up before it keeps its penalty.
-	if (!GetUpRunner->Run.Path.IsEmpty() && bClipFailed)
-	{
-		GivenUpClip = GetUpRunner->Run.Path;
-	}
-	ReleaseClipPose();
-	// getup.give_up_lie_cm: a body still on the floor has nothing to fall from; the fall's pose would only fold it (its crouch drew
-	// the knees of a body face down under it, and the cover tipped it over).
-	if (Tuning.GetUp.GiveUpLieCm > 0.0)
-	{
-		const double PelvisCm = PelvisOverFloorCm();
-		if (PelvisCm < Tuning.GetUp.GiveUpLieCm)
-		{
-			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("the get-up is given up: %s; the pelvis %.0f cm over the floor"), *Reason, PelvisCm));
-			return;
-		}
-	}
-	EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("the get-up is given up: %s"), *Reason));
-}
-
-void USandboxBodyController::MeasureGetUpHolds(double DeltaTime)
-{
-	if (Sense.Holds.Num() > 0)
-	{
-		GetUpView.HeldS += DeltaTime;
-		for (const FSandboxBodyHold& Hold : Sense.Holds)
-		{
-			GetUpView.HoldMaxN = FMath::Max(GetUpView.HoldMaxN, Hold.ForceN);
-		}
-	}
-}
-
-bool USandboxBodyController::IsHitOverInState() const
-{
-	return FlinchStartedS < States.EnteredS || ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
-}
-
-void USandboxBodyController::BeginAttemptHolds()
-{
-	HoldPace = 1.0;
-	HitFree = 1.0;
-	CarryAim->LiftFree = 1.0;
-	for (double& Kept : CarryAim->CarryBodyFree)
-	{
-		Kept = 1.0;
-	}
-	// (L4: and what a hit freed of each part, getup.hit_frees_part.)
-	for (double& Kept : CarryAim->CarryHitFree)
-	{
-		Kept = 1.0;
-	}
-	ClearGiveUpMarks();
-}
-
-void USandboxBodyController::ClearGiveUpMarks()
-{
-	// getup.strict_release: the marks of an attempt given up afraid or to cover a place belong to the fall from it. Cleared otherwise only
-	// by UpdateStayDown, before a get-up begins in the tick: an attempt begun and given up in one tick for another reason was then taken
-	// for one given up afraid (its release over lower_release_s, the protective pose, the covers of a body going down; the audit's reader).
-	if (Tuning.GetUp.StrictRelease > 0.5)
-	{
-		bAfraidGivenUp = false;
-		bOfferedGivenUp = false;
-		bProtectGivenUp = false;
-	}
-}
-
 void USandboxBodyController::TellEvent(const FSandboxBodyEvent& Event)
 {
 	KeepLatest(Telemetry.Events, Telemetry.LogLimit);
@@ -1995,303 +1686,6 @@ void USandboxBodyController::TellHolds(TConstArrayView<FSandboxBodyHold> InHolds
 		}
 	}
 	Sense.Holds = InHolds;
-}
-
-void USandboxBodyController::EnterState(ESandboxBodyState NewState, const FString& Reason)
-{
-	SANDBOX_TIMED_SCOPE(EnterState, BodyEnterState);
-	// AQ-10: what the state that ends leaves, the machine's change (the state, its time, its log), then every step that hears the
-	// transition, in the order they ran in before.
-	LeaveState(NewState, Reason);
-	const FSandboxStateTransition Transition = States.Enter(NewState, ElapsedS, Reason);
-	if (!Transition.bAllowed)
-	{
-		UE_LOG(LogSandbox, Warning, TEXT("Body controller: %s to %s is not in the table of transitions (FSandboxBodyStateMachine); made all the same"),
-			FSandboxBodyTuning::StateName(Transition.From), FSandboxBodyTuning::StateName(Transition.To));
-	}
-	if (Stir)
-	{
-		Stir->Entered(Transition);
-	}
-	EnteredCommand(Transition);
-	EnteredCounts(Transition);
-	EnteredTell(Transition, Reason);
-	EnteredFalling(Transition);
-	EnteredTuning(Transition);
-	EnteredFallingFeet(Transition);
-	EnteredMarks(Transition);
-	EnteredAssist(Transition);
-}
-
-// What the state that ends leaves before the change: the lead a fall or a stagger ends, the stagger's hold, the get-up's hands.
-void USandboxBodyController::LeaveState(ESandboxBodyState NewState, const FString& Reason)
-{
-	// R4 after decision 248 (balance.clip_lead_yield): a body that falls or staggers while a clip leads is its own (a knockdown by a fist's
-	// speed, a leg swept, a step asked for), the lead ended first.
-	if (Tuning.Balance.ClipLeadYield > 0.5 && IsClipLed() && (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Stagger))
-	{
-		PartBodyClips->DropClipLead(FString::Printf(TEXT("going to %s: %s"), FSandboxBodyTuning::StateName(NewState), *Reason));
-	}
-	// The stagger's hold as it is this tick (the hit that begins a stagger was felt after the tick's first update of it).
-	PartBodyMuscles->UpdateStaggerHold(true);
-	const ESandboxBodyState OldState = States.Now;
-	// Decision 202: a get-up that ends (stood or given up) lets go of the tabletop (nothing at all while no palm was laid on it).
-	// Decision 387: the hands a turn laid on the floor are let go with the get-up, however it ends.
-	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp)
-	{
-		GetUpRunner->ReleaseTurnPalms(true);
-	}
-	if (OldState == ESandboxBodyState::GetUp && NewState != ESandboxBodyState::GetUp && TablePalms->Run.Any())
-	{
-		TablePalms->End();
-	}
-}
-
-// R10, step 8 in part: a get_up in force is done when the body stands from its get-up.
-void USandboxBodyController::EnteredCommand(const FSandboxStateTransition& Transition)
-{
-	const ESandboxBodyState OldState = Transition.From;
-	const ESandboxBodyState NewState = Transition.To;
-	// R10, step 8 in part: a get_up in force is done when the body stands from its get-up.
-	if (bGetUpCommanded && NewState == ESandboxBodyState::Standing && OldState == ESandboxBodyState::GetUp)
-	{
-		EndCommand(TEXT("done"));
-	}
-}
-
-// The counts a state begins anew: the rest, a new stagger's follows.
-void USandboxBodyController::EnteredCounts(const FSandboxStateTransition& Transition)
-{
-	const ESandboxBodyState OldState = Transition.From;
-	const ESandboxBodyState NewState = Transition.To;
-	RestS = 0.0;
-	if (NewState == ESandboxBodyState::Stagger && OldState != ESandboxBodyState::Stagger)
-	{
-		// L2: a new stagger has its own count of follows (read only with balance.follow_step).
-		StaggerFollows = 0;
-	}
-}
-
-// The change told to the log and to every listener of the body's events.
-void USandboxBodyController::EnteredTell(const FSandboxStateTransition& Transition, const FString& Reason)
-{
-	const ESandboxBodyState OldState = Transition.From;
-	const ESandboxBodyState NewState = Transition.To;
-	UE_LOG(LogSandbox, Display, TEXT("Body controller: %s at %.3f s (%s)"), FSandboxBodyTuning::StateName(NewState), ElapsedS, *Reason);
-	{
-		FSandboxBodyEvent Event;
-		Event.Type = ESandboxBodyEventType::StateChanged;
-		Event.TimeS = ElapsedS;
-		Event.State = NewState;
-		Event.PreviousState = OldState;
-		Event.Reason = Reason;
-		TellEvent(Event);
-	}
-}
-
-// A fall begun: what felled it, the strengths it eases from, its measures, what it ends and its way.
-void USandboxBodyController::EnteredFalling(const FSandboxStateTransition& Transition)
-{
-	const ESandboxBodyState NewState = Transition.To;
-	if (NewState == ESandboxBodyState::Falling)
-	{
-		FellByNs = RecentHitS >= 0.0 && ElapsedS - RecentHitS <= 1.0 ? RecentHitNs : 0.0;
-		// The strengths the muscles have now, which go over to the fall's (balance.fall_ease_s): each muscle's own, as last
-		// handed to its drive, the leg of a step under way and a flinch's weakening included. (Taken from the groups'
-		// values, a fall during a swing dropped the swinging leg to half its stiffness in one step.)
-		for (FMuscle& Muscle : Muscles)
-		{
-			Muscle.FallFromStiffness = Muscle.StiffnessNmPerRad;
-			Muscle.FallFromDamping = Muscle.DampingNmsPerRad;
-			Muscle.FallFromVelocityShare = Muscle.PoseVelocityShare;
-		}
-		bFallEaseFromSet = true;
-		// R3's measures of the fall (read only): what reached it while an arm reached for the floor, and how many arms caught.
-		// (Not for a run begun at the sign, fall.ready, that goes on into this fall: its arms caught already; the ninth reading.)
-		if (!FallRunner->Run.bActive)
-		{
-			FallRunner->Run.HitsWhileCatching = 0;
-			FallRunner->Run.bHeldWhileCatching = false;
-			FallRunner->Run.LastHitSeenS = LastHitS;
-			FallRunner->Run.ArmsCaught = 0;
-		}
-		// The strategies' goals let go of as in any fall, not held to the end of a reflex's delay (N4).
-		MechanicsUntilS = -1.0;
-		// L2: a fall ends what the steps before it left to do.
-		LastBalanceStepSide = -1;
-		FollowDueS = -1.0;
-		StepChosen.bPending = false;
-		// (Decision 532: and a foot's pull from under a thing, with the side it gave the next regrouping.)
-		PullFootSide = -1;
-		PullFootPulledSide = -1;
-		// The pose of the fall is chosen once, as the fall starts (ApplyTuning below asks for it).
-		ChooseFallWay();
-		static const TCHAR* const WayNames[] = { TEXT("backward"), TEXT("forward"), TEXT("to the left"), TEXT("to the right") };
-		UE_LOG(LogSandbox, Display, TEXT("Body controller: going down %s"), WayNames[static_cast<int32>(FallWay)]);
-	}
-}
-
-// Each state has its own tuning.
-void USandboxBodyController::EnteredTuning(const FSandboxStateTransition& Transition)
-{
-	// Each state has its own values. The store has checked every state that sets any, so this reads.
-	FSandboxBodyTuning NewTuning;
-	FString Error;
-	if (!ReadStateTuning(NewTuning, Error) || !ApplyTuning(NewTuning, Error))
-	{
-		UE_LOG(LogSandbox, Error, TEXT("Body controller keeps the previous state's tuning: %s"), *Error);
-	}
-}
-
-// A fall lets go of the feet held at points of the floor.
-void USandboxBodyController::EnteredFallingFeet(const FSandboxStateTransition& Transition)
-{
-	const ESandboxBodyState OldState = Transition.From;
-	const ESandboxBodyState NewState = Transition.To;
-	// A falling body has no use for a foot held at a point of the floor: its legs would keep reaching for it
-	// as the body goes down, and feed it.
-	if (NewState == ESandboxBodyState::Falling)
-	{
-		// Audit 10 (life.fall_step): what the fall begins from, kept for its first tick (the swing is ended here; the independent
-		// reading: asked there, no foot was ever in the air; and a get-up given up is no fall from the feet).
-		FallSwingSide = Swing.bActive ? static_cast<int32>(Swing.Side) : -1;
-		bFallFromFeet = OldState == ESandboxBodyState::Standing || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::Stagger;
-		ReleaseFootTargets();
-	}
-}
-
-// What a state ends of the stances, signs and steps before it.
-void USandboxBodyController::EnteredMarks(const FSandboxStateTransition& Transition)
-{
-	const ESandboxBodyState OldState = Transition.From;
-	const ESandboxBodyState NewState = Transition.To;
-	if (OldState == ESandboxBodyState::GetUp && NewState == ESandboxBodyState::Standing)
-	{
-		// The feet stand where the get-up left them: brought back together like after a step.
-		RegroupLeft = FMath::RoundToInt32(Tuning.Balance.RegroupMaxSteps);
-	}
-	// L5 (fall.ready; the ninth reading's fourth finding): a sign of a fall is done with once the body stands, in the tick it does, so
-	// that a hit in the next tick does not begin a run on a plain flinch with the old sign (MeasureFallSign counts it as stood).
-	if (NewState == ESandboxBodyState::Standing && FallSignS >= 0.0)
-	{
-		++FallSignView.Stood;
-		FallSignS = -1.0;
-	}
-	// Audit 10 (life.rise_hit): the stop is the get-up's.
-	if (NewState != ESandboxBodyState::GetUp)
-	{
-		RiseHitS = -1.0;
-		RiseHitPace = 1.0;
-	}
-	// Audit 10 (life.regroup_soon): a step for balance counts for the stand it was made in.
-	if (NewState == ESandboxBodyState::Falling || NewState == ESandboxBodyState::Lying || NewState == ESandboxBodyState::GetUp)
-	{
-		LastStaggerLandS = -1.0;
-		LastNeededLandS = -1.0;
-	}
-	// R4 (balance.recoverable_after_step_cm): a needed step counts for the stagger it was made in.
-	if (NewState != ESandboxBodyState::Stagger || OldState != ESandboxBodyState::Stagger)
-	{
-		StaggerNeededLandS = -1.0;
-	}
-	// Decision 201 (getup.keep_risen_stance_cm): a body stands in the stance it rose in until anything else makes it leave Standing.
-	if (NewState != ESandboxBodyState::Standing)
-	{
-		bRisenStance = false;
-	}
-	else if (OldState == ESandboxBodyState::GetUp)
-	{
-		bRisenStance = true;
-	}
-}
-
-// Back to standing: the assist takes hold again from where the body is.
-void USandboxBodyController::EnteredAssist(const FSandboxStateTransition& Transition)
-{
-	const ESandboxBodyState OldState = Transition.From;
-	const ESandboxBodyState NewState = Transition.To;
-	// Back to standing from a stagger, a flinch, a get-up or a clip's lead, the assist takes hold again,
-	// at full strength. Its anchors of pelvis, chest and head start where those bodies are and glide to their
-	// places over the support, so that the pull grows from nothing instead of arriving at once.
-	if ((OldState == ESandboxBodyState::Stagger || OldState == ESandboxBodyState::Flinch || OldState == ESandboxBodyState::GetUp || bClipLeadEnding) && NewState == ESandboxBodyState::Standing)
-	{
-		// The feet are anchored where they stand: without the assist's pull they may have turned or slid a little.
-		// (After a flinch too: a foot that had slid 7 cm under a push to the pelvis was pulled back by its spring, and
-		// the pelvis's anchor was taken from where the feet had been.)
-		AnchorFeet(INDEX_NONE);
-		FVector SupportLocation;
-		FQuat SupportRotation;
-		SupportFrame(SupportLocation, SupportRotation);
-		for (FAssist& Assist : Assists)
-		{
-			const FSandboxSensedBody* Body = Assist.Slot != EAssistSlot::Feet ? SenseBody(Assist.Bone) : nullptr;
-			if (!Body || !Body->IsValidBodyInstance())
-			{
-				continue;
-			}
-			FTransform Now = Body->GetUnrealWorldTransform();
-			Now.SetScale3D(FVector::OneVector);
-			// The lean is added on top of the anchor (AssistGoal); the glide starts from the body less the lean.
-			Now.AddToTranslation(-FVector(Assist.AppliedLeanCm * Assist.LeanFactor, 0.0));
-			Assist.FollowTo = FTransform((SupportRotation * Assist.SupportRotation).GetNormalized(), SupportLocation + SupportRotation.RotateVector(Assist.SupportLocation));
-			// Over the floor from where the body is, but at the standing height: the legs' frames are lowered from
-			// it as far as the feet need (UpdateLowering), and an anchor at the height of a pelvis that the legs
-			// already hold lower would lower them twice, at once (the knees gave, both feet left the floor).
-			Now.SetLocation(FVector(Now.GetLocation().X, Now.GetLocation().Y, Assist.FollowTo.GetLocation().Z));
-			Assist.FollowFrom = Now;
-			Assist.FollowElapsedS = 0.0;
-			Assist.FollowS = GlideSeconds(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation(),
-				OldState == ESandboxBodyState::GetUp && Tuning.Balance.GlideLoadedSoles > 0.5);
-			// Decision 115: after a stagger, over balance.settle_follow_s when it is set, whatever room the support leaves. (Bounded
-			// by balance.anchor_room_share, the anchors took a body that had stepped back from a blow into its thigh five seconds
-			// to come upright over its new feet: "it stands leaning slightly forward". Every glide that fast made five scenarios fail.)
-			if (OldState == ESandboxBodyState::Stagger && Tuning.Balance.SettleFollowS > 0.0)
-			{
-				Assist.FollowS = Tuning.Balance.SettleFollowS;
-			}
-			Assist.Target = Now;
-			SetAssistTarget(Assist);
-			if (Assist.Slot == EAssistSlot::Pelvis)
-			{
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: the pelvis's anchor glides %.1f cm back over the support in %.2f s"),
-					FVector::Dist2D(Assist.FollowFrom.GetLocation(), Assist.FollowTo.GetLocation()), Assist.FollowS);
-			}
-		}
-		// What is left of a weight shift is where the body is now, and so in the anchors already: kept on top of
-		// them, it moved the legs' upright frame 5 cm off the body, the far leg was asked for more than its length
-		// and kicked the body off the floor (4800 N).
-		Stepper->ShiftCm = FVector2D::ZeroVector;
-		Stepper->ShiftGoalCm = FVector2D::ZeroVector;
-		Stepper->bShiftHeld = false;
-		// The legs go over to the posture over the anchors, which starts where the body is, from the frame they were
-		// solved in until now. (From a frame worked out anew, every frame moved with the anchors' jump to the body:
-		// 16 cm after a step to the side, and the legs struck the floor with 5000 N each.)
-		for (int32 Side = 0; Side < 2; ++Side)
-		{
-			FFootPlacement& Foot = Placement[Side];
-			if (Foot.Mode != EPlacement::Planted)
-			{
-				continue;
-			}
-			// The leg's point goes over to where the foot is now, as the frame does. Kept where the foot was set
-			// down, a foot that had slid 15 cm on its edge after a step across was pulled back toward it by its leg,
-			// which pushed the body off its support and into the next stagger; moved there at once, the leg's reach
-			// jumped past its length and the knee straightened in one step.
-			const FVector Was = Foot.GlidedPoint();
-			FVector Now = Was;
-			for (const FAssist& Assist : Assists)
-			{
-				if (Assist.Slot == EAssistSlot::Feet && Assist.Side == Side)
-				{
-					Now = FVector(Assist.Target.GetLocation().X, Assist.Target.GetLocation().Y, Was.Z);
-				}
-			}
-			PlaceFoot(Side, EPlacement::Planted, Now, EFrame::Anchor, Tuning.Balance.AnchorFollowS, nullptr, true);
-			Foot.GlideFrom = Was;
-			Foot.GlideElapsedS = 0.0;
-			Foot.GlideS = Tuning.Balance.AnchorFollowS;
-		}
-	}
 }
 
 void USandboxBodyController::ApplyImpulse(FName Bone, const FVector& ImpulseNs)
@@ -2757,7 +2151,7 @@ bool USandboxBodyController::RequestStep(FName Foot, const FVector& WorldTarget,
 	{
 		RecoveredS = 0.0;
 		StaggerSteps = 0;
-		EnterState(ESandboxBodyState::Stagger, FString::Printf(TEXT("a step with %s was asked for"), *Foot.ToString()));
+		PartBodyStateFlow->EnterState(ESandboxBodyState::Stagger, FString::Printf(TEXT("a step with %s was asked for"), *Foot.ToString()));
 	}
 	// First the weight goes over onto the other foot (FSandboxStepper::Update lifts this one when the step would hold): both
 	// legs are solved over the pelvis's goal, which moves toward the stance foot.
@@ -3161,395 +2555,6 @@ void USandboxBodyController::MeasureFallSign(float DeltaTime)
 	bFallSignWasUp = bUp;
 }
 
-void USandboxBodyController::UpdateState(float DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateState);
-	MeasureFallSign(DeltaTime);
-	// A body whose pose is asked for from outside (SetClipPose) does not judge its balance, by the capture point or
-	// by its posture: it cannot step for it, the pose may be one of lying down, and whoever asks for it holds the body.
-	// (Carried through a get-up by its pelvis, it took itself for fallen as the pelvis was laid down, and hung limp.)
-	// Audit 10 (life.lead_fall): but a standing body that a clip leads and whose pelvis has sunk under where the clip has it, by the
-	// standing body's own limit, is going down, and the lead is dropped for it: the body then judges itself in this tick and falls by
-	// its own rule. (A walker struck with 200 N*s lay on the floor for 2 s in the state Standing, its lead finishing the clip's stop
-	// with none of its share, and fell by name only when the clip ended: no catch, no fall's pose, and the feet planted under a body
-	// that lay. Held to the clip's pelvis, not the standing one: a stumble's clip takes the pelvis down itself.)
-	if (Tuning.Life.LeadFall > 0.5 && IsUpright() && IsClipLed())
-	{
-		const FSandboxClipPose* LedClip = FindClip(ClipLead.Path);
-		const FAssist* LedPelvis = FindPelvisAssist();
-		const FSandboxSensedBody* LedBody = LedPelvis ? SenseBody(LedPelvis->Bone) : nullptr;
-		FTransform ClipPelvis;
-		if (LedClip && LedBody && LedBody->IsValidBodyInstance() && LedClip->ReachedBodyAt(LedPelvis->Bone, ClipHold.TimeS, ClipPelvis))
-		{
-			const double LedDropCm = ClipLead.Frame.TransformPositionNoScale(ClipPelvis.GetLocation() * ClipLead.Scale).Z - LedBody->GetUnrealWorldTransform().GetLocation().Z;
-			if (LedDropCm > Tuning.Thresholds.FallPelvisDropCm)
-			{
-				PartBodyClips->DropClipLead(FString::Printf(TEXT("the pelvis %.1f cm below where the clip has it"), LedDropCm));
-			}
-		}
-	}
-	const bool bJudged = IsUpright() && !IsPosedFromOutside();
-	if (bJudged)
-	{
-		// The capture point decides. Inside the support, or outside by no more than the ankles and the hips
-		// can bring back, the body stands. Further out it needs a step, and staggers. Beyond a step's reach
-		// balance is lost. A step being needed holds only after decision_s, so that a foot that loses its load
-		// for one frame decides nothing.
-		const FSandboxBalanceTuning& Limits = Tuning.Balance;
-		LastDecisionMarginCm = DecisionMarginCm();
-		// Where the capture point will be when a step started now has landed: it runs away from the support's
-		// edge by e^(omega t) (linear inverted pendulum).
-		// While a step is under way, the margin is to the support the step will give, and the capture point runs
-		// away only for the rest of the swing.
-		// A step being needed has to last a moment. Balance beyond a step's reach is lost at once: the capture
-		// point is the whole body's momentum, which a blow gives it in one step, and waiting would only let
-		// the assist take back what the body could not.
-		// Beyond one step's reach the body does not wait either, and it does not give up: it steps as far as it can,
-		// and again, and falls when its posture gives way (below), as a person does. (Deciding here that balance was
-		// lost, it let go at once and went over like a plank, without having moved a foot.)
-		// AQ-14: the arithmetic is FSandboxStepper::JudgeStepNeed's.
-		const bool bCanStep = PlacedFeet.Num() == 0;
-		FSandboxStepper::FStepNeed Need;
-		Need.MarginCm = LastDecisionMarginCm;
-		Need.HeightCm = Sense.Balance.CenterOfMass.Z - Sense.Balance.SupportHeightCm;
-		Need.GravityCmS2 = GravityCmS2;
-		Need.bSwinging = Swing.bActive;
-		Need.SwingLeftS = Swing.DurationS - Swing.ElapsedS;
-		Need.StepTimeS = Limits.StepTimeS;
-		Need.RecoverableCm = Limits.RecoverableCm;
-		// R4 (balance.recoverable_after_step_cm): once a needed step of this stagger has come down, the long support between the
-		// feet is given the allowance of a body that has caught itself. Not for a body a hand holds or something keeps pushing:
-		// that one has to go on stepping after the pull (led back by a hand at the upper arm, it stood on and went over).
-		// (AQ-20's part, balance.recoverable_after_step_both_feet: only while both feet carry the body; with one in the air there is no
-		// long support. A body pushed from the side at 80 N*s stood 0.4 s on one foot with the other hanging and the capture point 1 to
-		// 8 cm outside the stance foot, under the allowance, and then stepped across with the hanging foot.)
-		if (Limits.RecoverableAfterStepCm > 0.0 && States.Now == ESandboxBodyState::Stagger && StaggerNeededLandS >= 0.0 && !IsPushedOrHeld() &&
-			(Limits.RecoverableAfterStepBothFeet <= 0.5 || (Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0)))
-		{
-			Need.RecoverableCm = FMath::Max(Limits.RecoverableCm, Limits.RecoverableAfterStepCm);
-		}
-		Need.StepReachCm = Limits.StepReachCm;
-		Need.DecisionS = Limits.DecisionS;
-		Need.bCanStep = bCanStep;
-		Need.DeltaTime = DeltaTime;
-		Need.StepNeededS = StepNeededS;
-		Need.LostS = LostS;
-		FSandboxStepper::JudgeStepNeed(Need);
-		const double AtLandingCm = Need.AtLandingCm;
-		StepNeededS = Need.StepNeededS;
-		LostS = Need.LostS;
-		bStepNeeded = Need.bStepNeeded;
-		// A staggering body that has come to rest off its support needs a step too. The allowance above
-		// (balance.recoverable_cm, measured to the whole soles) is for a body in motion, which the ankles and the hips
-		// bring back; at rest the capture point is the centre of mass, nothing brings it back, and a body whose centre
-		// of mass is not over what touches the floor is kept up by the stagger's upright hold on the pelvis alone. Such
-		// a body did not step (2.4 cm outside its whole soles, under the allowance) and did not stand (6 cm outside the
-		// edges of the soles it stood on, so never "over its support"): after two steps across it stayed on crossed
-		// legs, one foot before the other, in Stagger for good. In a recovery that goes well this lasts 0.09 s at most.
-		const bool bRestsOff = States.Now == ESandboxBodyState::Stagger && bCanStep && !IsStepUnderWay() && Sense.Balance.bValid && Sense.Balance.IsSupported() &&
-			Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0 &&
-			Sense.Balance.Velocity.Size2D() <= Limits.RecoverSpeedMps * 100.0 &&
-			Sense.Balance.CenterOfMassMarginCm <= 0.0 && Sense.Balance.CaptureMarginCm <= 0.0;
-		const double RestedOffS = RestOffSupportS;
-		RestOffSupportS = bRestsOff ? RestOffSupportS + DeltaTime : 0.0;
-		if (Limits.RestStepS > 0.0 && RestOffSupportS >= Limits.RestStepS - KINDA_SMALL_NUMBER)
-		{
-			bStepNeeded = true;
-			if (RestedOffS < Limits.RestStepS - KINDA_SMALL_NUMBER)
-			{
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: at rest for %.2f s with the centre of mass %.1f cm outside the support (capture point %.1f cm %s the whole soles): a step is needed, at %.3f s"),
-					RestOffSupportS, -Sense.Balance.CenterOfMassMarginCm, FMath::Abs(LastDecisionMarginCm), LastDecisionMarginCm >= 0.0 ? TEXT("inside") : TEXT("outside"), ElapsedS);
-			}
-		}
-		// AQ-10: the decision is the machine's (FSandboxBodyStateMachine::JudgeCapture), on what this tick measured.
-		const FSandboxBodyStateMachine::ECapture Capture = FSandboxBodyStateMachine::JudgeCapture(LostS > 0.0, bCanStep, bStepNeeded,
-			States.Now == ESandboxBodyState::Stagger, InMechanics());
-		if (Capture == FSandboxBodyStateMachine::ECapture::Falls)
-		{
-			bStepNeeded = false;
-			EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("capture point %.1f cm outside the support, %.0f cm by the time a step lands: beyond a step"),
-				-LastDecisionMarginCm, AtLandingCm));
-		}
-		else if (Capture == FSandboxBodyStateMachine::ECapture::Staggers)
-		{
-			// A body whose legs are placed from outside (a scenario's foot_target) cannot step: a step it needs is held
-			// by the assist and reported, as before the stagger existed. (Staggering, it lost the assist's pull and fell
-			// over the foot it had been told to hold up.)
-			RecoveredS = 0.0;
-			StaggerSteps = 0;
-			RegroupLeft = FMath::RoundToInt32(Limits.RegroupMaxSteps);
-			EnterState(ESandboxBodyState::Stagger, FString::Printf(TEXT("capture point %.1f cm outside the support: a step is needed"), -LastDecisionMarginCm));
-		}
-		else if (StepChosen.bPending)
-		{
-			// L2 (balance.chosen_step): a blow into the upper trunk chose a step while none was needed. The body staggers for
-			// it as for a needed one (the assist lets go, the legs brake) and FSandboxStepper::Update starts it; after a reflex's delay
-			// when there is one (N4). One that cannot begin within half a second of the blow is dropped.
-			constexpr double KeepS = 0.5;
-			// It waits balance.chosen_step_wait_s, the time the decision on a needed step takes: a blow that calls for a step
-			// by the capture point is answered as it always was, in the same tick. (Begun at once, the stagger started a
-			// tick earlier, and two pushes of 200 N*s into the chest were run off with 9 and 13 steps where the body had fallen.)
-			// Decision 124 (balance.chosen_step_again): a blow that chooses a step while the body still staggers from a chosen
-			// step, with no foot in the air, is answered by a step of its own, and the follow that waited is given up: both
-			// blows are seen, the second carrying the body a step further. (Dropped, the second of two blows of 30 N*s 0.4 s
-			// apart came on a body that had just stepped, and nothing of it showed: "the second push is not even seen".)
-			const bool bAgain = Limits.ChosenStepAgain > 0.5 && States.Now == ESandboxBodyState::Stagger && !StepChosen.bBegun && bCanStep && !bStepNeeded &&
-				!Swing.bActive && StepLog.Num() > 0 && (StepLog.Last().bChosen || StepChosen.bLed) && StepLog.Last().LandS >= 0.0;
-			if (bAgain)
-			{
-				StepChosen.bBegun = true;
-				StepChosen.bAgain = true;
-				FollowDueS = -1.0;
-				if (Stepper->Pending.bActive && Stepper->Pending.Plan.bRegroup)
-				{
-					Stepper->Pending.bActive = false;
-				}
-				Stepper->bShiftHeld = false;
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: %s %.1f %s while staggering from a chosen step chooses another, at %.3f s"),
-					StepChosen.bLed ? TEXT("a pull of") : TEXT("a blow of"), StepChosen.Ns, StepChosen.bLed ? TEXT("N") : TEXT("N*s"), ElapsedS);
-			}
-			else if (!bCanStep || bStepNeeded || (States.Now == ESandboxBodyState::Stagger && !StepChosen.bBegun) ||
-				ElapsedS - StepChosen.AskedS > KeepS + FMath::Max(Tuning.Reactions.ReflexDelayS, 0.0))
-			{
-				// A body that staggers already steps as its balance asks. (One that staggers for this very step keeps it
-				// until FSandboxStepper::Update can start it, or until its time is up.)
-				StepChosen.bPending = false;
-			}
-			else if (!StepChosen.bBegun && !InMechanics() && ElapsedS - StepChosen.AskedS >= Limits.ChosenStepWaitS - KINDA_SMALL_NUMBER)
-			{
-				RecoveredS = 0.0;
-				StaggerSteps = 0;
-				RegroupLeft = FMath::RoundToInt32(Limits.RegroupMaxSteps);
-				StepChosen.bBegun = true;
-				EnterState(ESandboxBodyState::Stagger, StepChosen.bLed ? FString::Printf(TEXT("led by a pull of %.0f N: a step is chosen"), StepChosen.Ns) :
-					FString::Printf(TEXT("a blow of %.1f N*s into the upper trunk: a step is chosen"), StepChosen.Ns));
-			}
-		}
-	}
-	else
-	{
-		bStepNeeded = false;
-		StepNeededS = 0.0;
-		LostS = 0.0;
-		RestOffSupportS = 0.0;
-		StepChosen.bPending = false;
-	}
-
-	LastTiltDeg = -1.0;
-	if (bJudged && IsUpright())
-	{
-		// Whatever the capture point says, the posture itself can give way: the legs fold (the pelvis sinks) or
-		// the body bends over too far to stand.
-		const FAssist* Pelvis = FindPelvisAssist();
-		const FSandboxSensedBody* Body = Pelvis ? SenseBody(Pelvis->Bone) : nullptr;
-		if (Body && Body->IsValidBodyInstance())
-		{
-			const FTransform Now = Body->GetUnrealWorldTransform();
-			// Below the height the legs' posture holds it at: in a wide stance after a step that is lower than
-			// standing by LowerCm, on purpose (a lunge of 50 cm held the pelvis 20 cm down and was taken for a fall).
-			const double DropCm = Pelvis->Target.GetLocation().Z - LowerCm - Now.GetLocation().Z;
-			// How far the direction that pointed up when standing has turned away from up.
-			const FVector Up = Now.GetRotation().RotateVector(Pelvis->Target.GetRotation().UnrotateVector(FVector::UpVector));
-			const double TiltDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Z, -1.0, 1.0)));
-			LastTiltDeg = TiltDeg;
-			LastDropCm = DropCm;
-
-			const FSandboxThresholdTuning& Limits = Tuning.Thresholds;
-			// R4, decision 11 (thresholds.fall_tilt_by_pose): judged against the pose asked of the muscles, a body asked to double over may
-			// tilt by that share of the trunk's forward bend the pose asks for now, beyond the stance's limit.
-			double AllowedTiltDeg = Limits.FallTiltDeg;
-			// Only a tilt along the trunk's own front-back line, within 60 degrees of it, not across it (a doubled-over body shoved sideways
-			// gets no more than the stance's). The doubling itself tips the pelvis back as the blow pushes the body back: the belly punches
-			// and the kick leaned 173 to 174 degrees from the trunk's forward as they crossed 35 degrees (the fifth window, logged), so a
-			// forward-only test took the allowance from the very bodies it is for. (Judged by where the chest is over the pelvis, the test
-			// was always true: a body that tilts as a whole has its chest the way it leans; the independent reading of the fifth window.)
-			const FVector Ahead = TrunkForward();
-			const FVector2D Lean(Up.X, Up.Y);
-			const FVector2D Front(Ahead.X, Ahead.Y);
-			const bool bBendsForward = !Lean.IsNearlyZero() && !Front.IsNearlyZero() && FMath::Abs(FVector2D::DotProduct(Lean.GetSafeNormal(), Front.GetSafeNormal())) > 0.5;
-			if (Limits.FallTiltByPose > 0.0 && DoubledWeight > 0.0 && bBendsForward)
-			{
-				double TrunkBendDeg = 0.0;
-				for (int32 Joint = 0; Joint < SandboxPoseJointCount; ++Joint)
-				{
-					if (FCString::Strncmp(SandboxPoseJoints[Joint], TEXT("spine_"), 6) == 0)
-					{
-						TrunkBendDeg += FMath::Max(-Tuning.Poses.DoubleOver.Joints[Joint].Swing1Deg, 0.0);
-					}
-				}
-				AllowedTiltDeg += Limits.FallTiltByPose * FMath::SmoothStep(0.0, 1.0, DoubledWeight) * TrunkBendDeg;
-			}
-			const FSandboxBodyStateMachine::EPosture Posture = FSandboxBodyStateMachine::JudgePosture(DropCm, Limits.FallPelvisDropCm, TiltDeg, AllowedTiltDeg);
-			if (Posture == FSandboxBodyStateMachine::EPosture::Sinks)
-			{
-				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("pelvis %.1f cm below its standing height"), DropCm));
-			}
-			else if (Posture == FSandboxBodyStateMachine::EPosture::Tilts)
-			{
-				EnterState(ESandboxBodyState::Falling, FString::Printf(TEXT("pelvis tilted by %.1f degrees (%.1f allowed)"), TiltDeg, AllowedTiltDeg));
-			}
-		}
-	}
-
-	if (States.Now == ESandboxBodyState::Flinch)
-	{
-		if (FSandboxBodyStateMachine::FlinchRecovered(ElapsedS, States.EnteredS, FlinchStartedS, Tuning.Reactions.FlinchRecoveryS))
-		{
-			bFlinchWeakeningOver = true;
-			EnterState(ESandboxBodyState::Standing, TEXT("recovered from the hit"));
-		}
-		else
-		{
-			// The hit muscles regain strength every tick.
-			PartBodyMuscles->PushTuningToControls();
-		}
-	}
-	else if (States.Now == ESandboxBodyState::Stagger)
-	{
-		// A flinch that turned into a stagger goes on weakening the hit muscles, by its own clock, until they are
-		// back to full strength (the last push of them is at full strength).
-		if (!bFlinchWeakeningOver)
-		{
-			PartBodyMuscles->PushTuningToControls();
-			bFlinchWeakeningOver = ElapsedS - FlinchStartedS >= Tuning.Reactions.FlinchRecoveryS;
-		}
-		// Balance is back once the centre of mass is over the support and the capture point within what the
-		// ankles and hips bring back, for a while.
-		// And both feet are on the floor: the assist anchors them where they are when the body stands again, and a
-		// foot that had bounced off the floor after its step was anchored 3 cm up in the air, tilted, and the
-		// pelvis's anchor with it.
-		// And the body has come to rest over its feet (balance.recover_speed_mps): the assist's springs take hold
-		// again at full strength, and a body still on its way was thrown by them into the next stagger.
-		// L2 (balance.follow_step): and no follow is due: the other foot comes first (FSandboxRegroup::TickFollow lets a due one go after a while).
-		// (AQ-10: judged by the machine, FSandboxBodyStateMachine::StaggerRecoveredNow.)
-		FSandboxBodyStateMachine::FStaggerRecovery Recovery;
-		Recovery.bBalanceValid = Sense.Balance.bValid;
-		Recovery.bSupported = Sense.Balance.IsSupported();
-		Recovery.CenterOfMassMarginCm = Sense.Balance.CenterOfMassMarginCm;
-		Recovery.DecisionMarginCm = LastDecisionMarginCm;
-		Recovery.RecoverableCm = Tuning.Balance.RecoverableCm;
-		Recovery.bStepNeeded = bStepNeeded;
-		Recovery.bStepUnderWay = IsStepUnderWay();
-		Recovery.FootForceN[0] = Sense.Balance.FootForceN[0];
-		Recovery.FootForceN[1] = Sense.Balance.FootForceN[1];
-		Recovery.SpeedCmS = Sense.Balance.Velocity.Size2D();
-		Recovery.RecoverSpeedCmS = Tuning.Balance.RecoverSpeedMps * 100.0;
-		Recovery.bFollowDue = FollowDueS >= 0.0;
-		Recovery.bChosenStepPending = StepChosen.bPending;
-		const bool bRecovered = FSandboxBodyStateMachine::StaggerRecoveredNow(Recovery);
-		RecoveredS = bRecovered ? RecoveredS + DeltaTime : 0.0;
-		if (RecoveredS >= Tuning.Balance.RecoverS - KINDA_SMALL_NUMBER && bFlinchWeakeningOver)
-		{
-			EnterState(ESandboxBodyState::Standing, FString::Printf(TEXT("centre of mass over the support for %.2f s"), RecoveredS));
-		}
-	}
-	else if (States.Now == ESandboxBodyState::Falling)
-	{
-		// The speed of the body as a whole: the root mean square over its bodies, weighted by mass. A hand
-		// that trembles against the floor does not keep an 80 kg character from being at rest; a moving
-		// trunk does.
-		const bool bAtRest = IsAtRest();
-		RestS = bAtRest ? RestS + DeltaTime : 0.0;
-		// Or the fall is over because the trunk or the head has met the floor: the pose of the fall was for that
-		// moment, and the muscles let go a little after it (thresholds.impact_let_go_s), at rest or not. (Held until
-		// the body was at rest, the pose made a stiff shape of it: knocked over by the head, it stood on its head
-		// with its legs in the air for a second.) A body that is held up has not fallen.
-		if (bTrunkTouched && TrunkTouchedS < 0.0)
-		{
-			TrunkTouchedS = ElapsedS;
-		}
-		const bool bLetGo = Tuning.Thresholds.ImpactLetGoS > 0.0 && TrunkTouchedS >= 0.0 && !bHeldUp &&
-			ElapsedS - TrunkTouchedS >= Tuning.Thresholds.ImpactLetGoS - KINDA_SMALL_NUMBER;
-		// fall.dragged_lies: a body on the floor that the holds drag (UpdateDrag's DragS, a tick old) is no longer falling, whatever its
-		// arms prop: it lies and is dragged (decision 18), and the lying body answers the drag.
-		const bool bDragged = Tuning.FallAim.DraggedLies > 0.5 && DragS >= Tuning.GetUp.DragS && Sense.Holds.Num() > 0 &&
-			(FallRunner->Run.TouchS[0] >= 0.0 || FallRunner->Run.TouchS[1] >= 0.0 || TrunkTouchedS >= 0.0);
-		// (AQ-10: judged by the machine, FSandboxBodyStateMachine::JudgeLying.)
-		const FSandboxBodyStateMachine::ELies Lies = FSandboxBodyStateMachine::JudgeLying(bAtRest, RestS, Tuning.Thresholds.RestTimeS, bLetGo, bDragged);
-		if (Lies == FSandboxBodyStateMachine::ELies::AtRest)
-		{
-			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("at rest for %.2f s"), RestS));
-		}
-		else if (Lies == FSandboxBodyStateMachine::ELies::LetGo)
-		{
-			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("the trunk met the floor %.2f s ago"), ElapsedS - TrunkTouchedS));
-		}
-		else if (Lies == FSandboxBodyStateMachine::ELies::Dragged)
-		{
-			EnterState(ESandboxBodyState::Lying, FString::Printf(TEXT("dragged along the floor for %.2f s, a hand or the trunk on it"), DragS));
-		}
-	}
-	else
-	{
-		TrunkTouchedS = -1.0;
-	}
-	bTrunkTouched = false;
-
-	// A body that has lain still for a while gets up, unless something holds it up or it has been told to stay down.
-	// R10, step 8 in part: a get_up in force ends when the body can no longer get up (its get-up broken where the attempt was given up),
-	// or when commands are switched off.
-	if (bGetUpCommanded && (bGetUpBroken || Tuning.Behaviour.Commands <= 0.5))
-	{
-		EndCommand(bGetUpBroken ? TEXT("given up: unable") : TEXT("ended: commands switched off"));
-	}
-	if (States.Now == ESandboxBodyState::Lying)
-	{
-		// R10, step 8 in part: told to get up, before the first attempt for the command it waits behaviour.command_react_s from the command
-		// (C39) and lies still for perception.react_s (begun while it still moved after its cover was let go, the largest target step went from
-		// 44 to 99 degrees); after an attempt given up it rests as always (with the short rest every time, a body by the chair tried seven
-		// times in quick succession and never stood: the stand of 150 with a command, 28 November).
-		LyingS = IsAtRest() && !bHeldUp ? LyingS + DeltaTime : 0.0;
-		const bool bQuickRest = bGetUpCommanded && BehaviourView.Commands.IsValidIndex(CommandRecord) && BehaviourView.Commands[CommandRecord].FirstMotionS < 0.0;
-		// A hand offered and taken (give_hand): it rises on it command_react_s after the hand took it, still or not (the hand that pulls
-		// moves the body; it would never lie still under it).
-		const bool bOfferTaken = Offer->Run.bActive && Offer->Run.bTaken && bGetUpCommanded;
-		const bool bRested = bOfferTaken ? ElapsedS - Offer->Run.TakenS >= Tuning.Behaviour.CommandReactS - KINDA_SMALL_NUMBER : bQuickRest
-			? LyingS >= FMath::Min(Tuning.Perception.ReactS, GetUpRestS()) - KINDA_SMALL_NUMBER &&
-				ElapsedS - BehaviourView.Commands[CommandRecord].TellS >= Tuning.Behaviour.CommandReactS - KINDA_SMALL_NUMBER
-			: LyingS >= GetUpRestS() - KINDA_SMALL_NUMBER;
-		FString Why;
-		if (bGetUpAllowed && !bGetUpBroken && !IsPosedFromOutside() && Tuning.GetUp.RestS > 0.0 && bRested &&
-			!CanBeginGetUp(Why))
-		{
-			// Held back (decision 18; R10 adds its reasons in CanBeginGetUp): it begins as soon as it may, its rest already lain.
-			if (HeldBackWhy.IsEmpty())
-			{
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: at %.2f s the get-up waits: %s"), ElapsedS, *Why);
-			}
-			HeldBackWhy = Why;
-		}
-		else if (bGetUpAllowed && !bGetUpBroken && !IsPosedFromOutside() && Tuning.GetUp.RestS > 0.0 && bRested)
-		{
-			// R10, C33 (read only, whenever fear is on): an attempt begun while afraid with the player near (not one it was told to make).
-			if (Tuning.Behaviour.Fear > 0.5 && IsAfraid() && StayDown->bNear && !bGetUpCommanded)
-			{
-				++BehaviourView.BegunNearAfraid;
-			}
-			HeldBackWhy.Reset();
-			LyingS = 0.0;
-			FString Error;
-			if (!GetUpRunner->Begin(Error))
-			{
-				bGetUpBroken = true;
-				UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Error);
-				if (bGetUpCommanded)
-				{
-					EndCommand(TEXT("given up: unable"));
-				}
-			}
-			else if (bGetUpCommanded && BehaviourView.Commands.IsValidIndex(CommandRecord) && BehaviourView.Commands[CommandRecord].FirstMotionS < 0.0)
-			{
-				// C39: the first motion for the command.
-				BehaviourView.Commands[CommandRecord].FirstMotionS = ElapsedS;
-			}
-		}
-	}
-	else
-	{
-		LyingS = 0.0;
-	}
-}
-
 void USandboxBodyController::FollowParams()
 {
 	SANDBOX_SCOPE(FollowParams);
@@ -3558,7 +2563,7 @@ void USandboxBodyController::FollowParams()
 	// The store has already put a new set through the body's own checks, so a failure here is not expected.
 	FSandboxBodyTuning NewTuning;
 	FString Error;
-	if (!ReadStateTuning(NewTuning, Error))
+	if (!PartBodyStateFlow->ReadStateTuning(NewTuning, Error))
 	{
 		UE_LOG(LogSandbox, Error, TEXT("Body controller keeps its tuning: %s"), *Error);
 		return;
@@ -5136,7 +4141,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		PullWalker->Update(DeltaTime);
 	}
-	UpdateState(DeltaTime);
+	PartBodyStateFlow->UpdateState(DeltaTime);
 	PartBodyPose->UpdateHeld(DeltaTime);
 	SenseFall();
 	if (Tuning.FallAim.Blend > 0.5 || FallBlend->bFallBlending)
@@ -5764,7 +4769,7 @@ void USandboxBodyController::GetControlView(FSandboxBodyControlView& OutView) co
 			Slot.VerticalNPerM = 0.0;
 			Slot.AngularNmPerRad = 0.0;
 		}
-		const double Share = AssistStateEase() * WorldShareOf(Assist.Slot);
+		const double Share = PartBodyStateFlow->AssistStateEase() * WorldShareOf(Assist.Slot);
 		FSandboxAssistView& View = OutView.Assists.AddDefaulted_GetRef();
 		View.Bone = Assist.Bone;
 		View.Target = AssistGoal(Assist);
@@ -5824,7 +4829,7 @@ void USandboxBodyController::UpdateAssistLoad()
 		const FVector VelocityMps = Body->GetUnrealWorldVelocity() * 0.01 - GoalVelocityMps;
 		if (States.Now == ESandboxBodyState::GetUp)
 		{
-			const double Ease = AssistStateEase();
+			const double Ease = PartBodyStateFlow->AssistStateEase();
 			Slot.HorizontalNPerM *= Ease;
 			Slot.VerticalNPerM *= Ease;
 			Slot.AngularNmPerRad *= Ease;

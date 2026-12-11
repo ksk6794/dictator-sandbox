@@ -1,4 +1,5 @@
 #include "SandboxTablePalms.h"
+#include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
 
@@ -194,8 +195,8 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 	}
 	// The attempt begins as a roll's does (StartRoll).
 	Body.GetUpRunner->BeginRun();
-	Body.BeginAttemptHolds();
-	Body.BeginAttemptView();
+	Body.PartBodyStateFlow->BeginAttemptHolds();
+	Body.PartBodyStateFlow->BeginAttemptView();
 	Body.GetUpView.Clip.Reset();
 	++Body.GetUpView.TableAttempts;
 	Run.bPalming = true;
@@ -213,7 +214,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 			Run.LayBodies.Add(Body.Mesh->GetBoneName(Instance->InstanceBoneIndex), Lay);
 		}
 	}
-	Body.EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; over a tabletop %.0f cm up, lays its %s on it"), Body.GetUpRestS(), TopZ,
+	Body.PartBodyStateFlow->EnterState(ESandboxBodyState::GetUp, FString::Printf(TEXT("lay still for %.2f s; over a tabletop %.0f cm up, lays its %s on it"), Body.PartBodyStateFlow->GetUpRestS(), TopZ,
 		bSides[0] && bSides[1] ? TEXT("palms") : bSides[0] ? TEXT("left palm") : TEXT("right palm")));
 	// Each palm: its elbow out and back (and down by table_palm_elbow_down, 0 in the files), about the elbow's own axis; the wrist first table_palm_approach_cm above the
 	// surface (UpdateTablePalms lowers it).
@@ -309,7 +310,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 	{
 		if (Body.bHeldUp)
 		{
-			Body.GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
+			Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::HeldUp, TEXT("the body is held up"));
 			return;
 		}
 		// The muscles come up from nothing, as in a roll (UpdateRoll); the world holds the body where it lay (UpdateCarry), and a hit
@@ -317,15 +318,15 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		if (!Body.GetUpRunner->State().bEased)
 		{
 			Body.PartBodyMuscles->PushTuningToControls();
-			const bool bHitOver = Body.IsHitOverInState();
-			Body.GetUpRunner->SetEased(Body.GetUpEase() >= 1.0 && bHitOver);
+			const bool bHitOver = Body.PartBodyStateFlow->IsHitOverInState();
+			Body.GetUpRunner->SetEased(Body.PartBodyStateFlow->GetUpEase() >= 1.0 && bHitOver);
 		}
 		if (Body.IsLed() && Limits.CarryYieldNs > 0.0 && Body.FlinchStartedS >= Body.States.EnteredS && Body.FlinchStartedS > Body.CarryYieldSeenS)
 		{
 			Body.CarryYieldSeenS = Body.FlinchStartedS;
 			Body.CarryAim->TakeByHit(Body.FlinchImpulseNs.Size(), TEXT("while its palms come onto the tabletop"), Body.FlinchBone);
 		}
-		Body.MeasureGetUpHolds(DeltaTime);
+		Body.PartBodyStateFlow->MeasureGetUpHolds(DeltaTime);
 		Body.GetUpView.PressedMaxN = FMath::Max(Body.GetUpView.PressedMaxN, Body.SustainedN.Size());
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -426,7 +427,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		{
 			Body.bGetUpBroken = true;
 			UE_LOG(LogSandbox, Error, TEXT("Body controller: the body cannot get up and stays down: %s"), *Error);
-			Body.GiveUpGetUp(ESandboxGiveUp::NoClip, FString::Printf(TEXT("no clip after the palms: %s"), *Error));
+			Body.PartBodyStateFlow->GiveUpGetUp(ESandboxGiveUp::NoClip, FString::Printf(TEXT("no clip after the palms: %s"), *Error));
 			return;
 		}
 		// Not a push after all (the over-surface test no longer holds): the palms leave the tabletop as the clip begins.
