@@ -160,7 +160,8 @@ bool FBoneFactsNoStringsInTickTest::RunTest(const FString& Parameters)
 {
 	// AQ-2's acceptance: the functions every contact and every tick go through make no string of a bone's name, but in a statement
 	// that logs, changes the state or gives a reason (what happens once, with the event it tells of).
-	// (AQ-11: a function that moved to a behaviour is read in the behaviour's file: the cover's measure, the fall's crouch, the carry's aim.)
+	// (AQ-11: a function that moved to a behaviour is read in the behaviour's file: the cover's measure, the fall's crouch, the carry's aim;
+	// the audit's point 9: the contacts felt, FSandboxBodyFeel's Frame and OnHit.)
 	struct FWhere
 	{
 		const TCHAR* File;
@@ -169,7 +170,8 @@ bool FBoneFactsNoStringsInTickTest::RunTest(const FString& Parameters)
 	};
 	const TCHAR* const Controller = TEXT("SandboxBody/Private/SandboxBodyController.cpp");
 	const TCHAR* const Own = TEXT("USandboxBodyController");
-	const FWhere Functions[] = { { Controller, Own, TEXT("OnBodyHit") }, { Controller, Own, TEXT("FeelFrame") }, { Controller, Own, TEXT("ScaleSideTurns") },
+	const FWhere Functions[] = { { TEXT("SandboxBody/Private/SandboxBodyFeel.cpp"), TEXT("FSandboxBodyFeel"), TEXT("OnHit") },
+		{ TEXT("SandboxBody/Private/SandboxBodyFeel.cpp"), TEXT("FSandboxBodyFeel"), TEXT("Frame") }, { Controller, Own, TEXT("ScaleSideTurns") },
 		{ Controller, Own, TEXT("StartPartOf") }, { TEXT("SandboxBody/Private/Behaviours/SandboxCarryAim.cpp"), TEXT("FSandboxCarryAim"), TEXT("Update") }, { Controller, Own, TEXT("UpdatePoseTurns") },
 		{ TEXT("SandboxBody/Private/Behaviours/SandboxCover.cpp"), TEXT("FSandboxCover"), TEXT("Measure") }, { TEXT("SandboxBody/Private/Behaviours/SandboxFall.cpp"), TEXT("FSandboxFall"), TEXT("ChooseCrouchPropSide") },
 		{ Controller, Own, TEXT("TrunkForward") }, { Controller, Own, TEXT("IsFromFront") } };

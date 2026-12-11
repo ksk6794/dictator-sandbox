@@ -6,6 +6,14 @@
 class USandboxBodyController;
 struct FSandboxStateTransition;
 
+/**
+ * Who may read a behaviour's own state: the controller, and the parts its code was moved into (the controller's audit, point 9), which
+ * do what the controller did. A behaviour that keeps its state to itself names them in its class.
+ */
+#define SANDBOX_BODY_FRIENDS \
+	friend class USandboxBodyController; \
+	friend class FSandboxBodyFeel;
+
 /** A pose a behaviour asks to be laid over the body's target, by a share (AQ-11; the arbiters of AQ-12 decide between them). */
 struct FSandboxPoseAsk
 {

@@ -57,6 +57,7 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyFeel;
 class UPhysicalMaterial;
 class UPhysicsControlComponent;
 class USkeletalMeshComponent;
@@ -559,12 +560,6 @@ private:
 	 */
 	void FeelImpulse(FName Bone, const FVector& ImpulseNs, const FVector& PointCm);
 	/**
-	 * What was felt since the last tick: the pressure (the felt force, smoothed over reactions.pressure_s) and
-	 * its moment about the support follow it; the impulse beyond the pressure is a hit, and a hit large enough
-	 * makes a standing body flinch.
-	 */
-	void FeelFrame(double DeltaTime);
-	/**
 	 * Decision 199 (reactions.hit_by_speed): the simulated things near the body as the coming step begins, with their velocities then
 	 * (a contact's own report comes after the solve, when a fist that struck moves with what it struck); and of what was felt since
 	 * the last tick, the impulses' sizes summed and the part of them brought by something coming at the body too slowly to strike it.
@@ -602,7 +597,6 @@ private:
 	};
 	TArray<FComingContact> ComingContacts;
 	double FrameSizeNs = 0.0;
-	double FrameSlowNs = 0.0;
 	/** Notes the things near the body and their velocities (a scene query: read only). */
 	void SeeComingThings();
 	/** How fast a thing seen coming (ComingThings) came at a point along a way, m/s; 0 if it was not seen (FR-46 by speed). */
@@ -619,14 +613,7 @@ private:
 	FName FramePointBone;
 	/** When FrameBone and FramePointCm were taken (L3: a cover that begins later than its blow has no point of its own). */
 	double FramePointS = -1.0;
-	/**
-	 * Doubling over: what the contact that is going on has brought into the belly from the front, N*s, when
-	 * the belly last felt it, whether that contact has doubled the body over already; until when the pose is
-	 * held and how much of it is on now; counts for whoever measures.
-	 */
-	double BellyHitNs = 0.0;
-	double BellyFeltS = 0.0;
-	bool bBellyDoubled = false;
+	/** Doubling over (FSandboxBodyFeel keeps what the belly felt): until when the pose is held and how much of it is on now. */
 	double DoubledUntilS = -1.0;
 	double DoubledWeight = 0.0;
 	/** R6, breath (behaviour.breath): how much of the breath is on (0 to 1), where in a breath the body is (radians), when it last moved on. */
@@ -641,6 +628,9 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** What the body feels of its contacts: the frame's hit, press and reactions (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyFeelOwner;
+	FSandboxBodyFeel* PartBodyFeel = nullptr;
 	/** AQ-12: the behaviours that lay muscles of their own over a group's, in the order the push lays them (MakeBehaviours). */
 	TArray<const FSandboxBodyBehaviour*> ShapeLayers;
 	/** Audit 10 (life.stir). */
@@ -742,6 +732,7 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyFeel;
 	/** Audit 10 (life.hold_look): since when the body has been held while upright (-1: it is not), and whether it looks at the hand now. */
 	double HoldLookSinceS = -1.0;
 	/** Audit 10 (life.press_look): where the body was last pressed, world space. */
@@ -783,10 +774,6 @@ private:
 	/** Decision 204: the share of the breath that is poses.breath_sit (0 to 1). */
 	double BreathSitShare = 0.0;
 	bool IsIntoBelly(FName Bone, const FVector& PointCm, const FVector& HitNs) const;
-	/** A knockdown: what the contact that is going on has brought onto the head, N*s, when the head last felt it, whether it has felled the body already; counts for whoever measures. */
-	double HeadHitNs = 0.0;
-	double HeadFeltS = 0.0;
-	bool bHeadFelled = false;
 	/** When the last knockdown by a hit on the head began its fall (fall.plain_falls leaves that fall as it is), -1 before any. */
 	double KnockdownFallS = -1.0;
 	/** Decision 540 (fall.knockout_back): when the last knockdown by a blow that pushed the head back began, -1 before any or for one that did not. */
@@ -794,8 +781,6 @@ private:
 	/** Whether the knockout's fall is the body's fall now: a knockdown from ahead, its fall not yet lying (ApplyPose, the neck's tone). */
 	bool IsKnockoutBackFall() const;
 	double FrameBoneImpulseNs = 0.0;
-	/** The felt force smoothed over reactions.pressure_s, N: what an impulse has to exceed to be a hit. */
-	FVector PressureN = FVector::ZeroVector;
 	/**
 	 * The force felt in every frame of the last reactions.held_push_s (the frame with the least of it), N, and
 	 * its horizontal part times its height above the support, N*cm: a push that is held. A blow, over in a
@@ -805,11 +790,6 @@ private:
 	FVector2D SustainedMomentNCm = FVector2D::ZeroVector;
 	/** The same from contacts alone, the holds left out (decision 14: a press, apart from a hold), N, and its frames. */
 	FVector SustainedContactN = FVector::ZeroVector;
-	TArray<FVector> RecentContactN;
-	/** The force and moment of each of the last frames, for SustainedN, oldest overwritten first. */
-	TArray<FVector> RecentForceN;
-	TArray<FVector2D> RecentMomentNCm;
-	int32 RecentNext = 0;
 	/** How far the body leans into a held push, after the lag: its centre of mass's offset from where it stands, cm (world x, y). */
 	FVector2D LeanCm = FVector2D::ZeroVector;
 	/** The assist's target of a body: its anchor, moved with the lean in proportion to the body's height. */
@@ -1131,7 +1111,6 @@ private:
 	bool bLeadTripped = false;
 	/** Decision 522: a trip felt in a contact, its lead dropped in the next FeelFrame (not inside the contact's dispatch), and why. */
 	bool bLeadTripDue = false;
-	FString LeadTripWhy;
 	/** (Read only) how many hits a lead finished its step after, and when the first was (-1 none). */
 	int32 ClipLeadFinishes = 0;
 	double ClipLeadFinishedS = -1.0;
@@ -1173,9 +1152,6 @@ private:
 	bool IsHitOverInState() const;
 	/** Read only: how long a hand held the body while it got up, and the hardest hold (GetUpView). */
 	void MeasureGetUpHolds(double DeltaTime);
-	/** getup.strict_release: the hit felt while the pull fades after an attempt, not yet judged (summed as a get-up's flinch is), N*s. */
-	FVector FadeHitNs = FVector::ZeroVector;
-	double FadeHitStartedS = -1.0;
 	/** The body struck last while led and until when its distance from the carry's target is watched (GetUpView.HitOffCm). */
 	FName HitWatchBone;
 	double HitWatchUntilS = -1.0;
@@ -1258,15 +1234,6 @@ private:
 	double ElapsedS = 0.0;
 	/** Flinch: the muscle group that was hit. */
 	ESandboxMuscleGroup FlinchGroup = ESandboxMuscleGroup::Spine;
-	/** Hits (impulse beyond the pressure) received since HitStartedS, added up: a blow delivered over several frames is one hit. */
-	FVector HitImpulseNs = FVector::ZeroVector;
-	double HitStartedS = 0.0;
-	/** The same sum kept for the stream of events, which counts hits in every state; fear, the brace and the look at a blow read it too. */
-	FVector EventHitNs = FVector::ZeroVector;
-	/** When something was last felt, whether the hit of that contact has been told, and whether its force has stopped rising since. */
-	double EventFeltS = 0.0;
-	bool bEventHitTold = false;
-	bool bEventRiseOver = false;
 	void TellEvent(const FSandboxBodyEvent& Event);
 	// What the world that does not move pushed on each body, the step's length, the balance, the holds, what is seen and the fall's
 	// sense: in Sense (AQ-9).
@@ -1486,7 +1453,6 @@ private:
 	 * flinch), its pose and weakening at FlinchStartedS, the end of the delay.
 	 */
 	double MechanicsUntilS = -1.0;
-	double DoubledFromS = -1.0;
 	bool InMechanics() const { return MechanicsUntilS >= 0.0 && ElapsedS < MechanicsUntilS - KINDA_SMALL_NUMBER; }
 	/** N5: what the body was told moves near it, what it makes of each thing, and its count. */
 	struct FSeenTrack
@@ -1980,15 +1946,6 @@ private:
 		double TrunkUpright = 0.0;
 	};
 	FLeadValues LeadValues() const;
-	FVector ChosenHitNs = FVector::ZeroVector;
-	double ChosenFeltS = -1.0e9;
-	double ChosenStartS = -1.0e9;
-	/** When anything was last felt, and when the contact felt now began: after a window with nothing felt (balance.chosen_step_push). */
-	double ChosenTouchS = -1.0e9;
-	double ChosenContactS = -1.0e9;
-	/** When the last blow that asks for a chosen step landed: a second one within reactions.second_blow_within_s, on a body that staggers, fells it. */
-	double LastUpperBlowS = -1.0e9;
-	bool bChosenAsked = false;
 	/**
 	 * L2 (balance.follow_step; decision 97): after a step for balance the other foot follows it. FollowDueS is when it
 	 * may be asked for (below 0: none is due), FollowSide the foot that follows. FSandboxRegroup::TickFollow asks for it as a regrouping
@@ -2035,17 +1992,6 @@ private:
 	int32 StruckLeg = -1;
 	double StruckLegS = -1.0e9;
 	FVector LegHitNs[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	double LegFeltS[2] = { -1.0e9, -1.0e9 };
-	double LegStartS[2] = { -1.0e9, -1.0e9 };
-	/**
-	 * L2 (reactions.knee_give; FR-64): a blow from behind at a knee makes that leg give: its hip's and knee's muscles are
-	 * weak for a while (KneeGiveScale), by how hard the blow was (KneeGiveAmount, 0 to 1, since KneeGiveS), and the body's
-	 * weight does the rest: a dip and a step after a light blow, a fall after a hard one. One contact's sum a leg
-	 * (KneeHitNs since KneeFeltS).
-	 */
-	double KneeHitNs[2] = { 0.0, 0.0 };
-	double KneeFeltS[2] = { -1.0e9, -1.0e9 };
-	double KneeStartS[2] = { -1.0e9, -1.0e9 };
 	double KneeGiveAmount[2] = { 0.0, 0.0 };
 	double KneeGiveS[2] = { -1.0e9, -1.0e9 };
 	/** Decision 441 (reactions.knee_give_bend_deg): the knee's fold as shown, its rise held to the fold's pace, and when it was last shown. */
@@ -2053,26 +1999,6 @@ private:
 	double KneeFoldAtS = -1.0;
 	/** R4 (assist.internal_hips): each standing leg's share of the upright torque given by the legs, following the floor's push on its foot. */
 	double HipShare[2] = { 0.0, 0.0 };
-	/** FR-46 by speed (reactions.sweep_fell_from_mps): the fastest a thing came at each lower leg within one blow, m/s, and when. */
-	double LegComesMps[2] = { 0.0, 0.0 };
-	double LegComesS[2] = { -1.0e9, -1.0e9 };
-	double LegComesStartS[2] = { -1.0e9, -1.0e9 };
-	/** A knockdown by speed (reactions.knockdown_head_from_mps): the fastest a thing came at the head within one blow, m/s, and when; the run's largest while upright. */
-	double HeadComesMps = 0.0;
-	double HeadComesS = -1.0e9;
-	double HeadComesStartS = -1.0e9;
-	/** A sharp blow on the trunk (reactions.sharp_from_mps): the fastest a thing came at the trunk within one blow, m/s, and when. */
-	double TrunkComesMps = 0.0;
-	double TrunkComesS = -1.0e9;
-	double TrunkComesStartS = -1.0e9;
-	/** Decision 501: the fastest a thing with weight, and a hand (no weight), came at the head within one blow, m/s, and when. */
-	double HeadThingComesMps = 0.0;
-	double HeadThingComesS = -1.0e9;
-	double HeadThingComesStartS = -1.0e9;
-	/** Decision 507: how fast a thing with weight came at a leg, m/s, within the flinch's window, and when. */
-	double LegThingComesMps = 0.0;
-	double LegThingComesS = -1.0e9;
-	double LegThingComesStartS = -1.0e9;
 	/** Decision 525 (behaviour.look_thing_ns): how fast a thing with weight that no hand holds came at any part, m/s, within the flinch's window, and when. */
 	double LookThingComesMps = 0.0;
 	double LookThingComesS = -1.0e9;
@@ -2092,21 +2018,6 @@ private:
 	bool bLookBlowNextDown = false;
 	/** Decision 533: whether the look due is a lying body's at its struck leg (it may go on while the body lies). */
 	bool bLookBlowLying = false;
-	/** Decision 515: how fast a thing with weight that no hand holds came at the trunk, m/s, within the flinch's window, and when. */
-	double TrunkThingComesMps = 0.0;
-	double TrunkThingComesS = -1.0e9;
-	double TrunkThingComesStartS = -1.0e9;
-	/** Decision 519 (reactions.sharp_arm_thing_ns): how fast a free thing came at an arm, when, and when that blow began. */
-	double ArmThingComesMps = 0.0;
-	double ArmThingComesS = -1.0e9;
-	double ArmThingComesStartS = -1.0e9;
-	/** Decision 520 (reactions.sharp_trunk_light_ns): how fast a light free thing came at the trunk, when, and when that blow began. */
-	double TrunkLightComesMps = 0.0;
-	double TrunkLightComesS = -1.0e9;
-	double TrunkLightComesStartS = -1.0e9;
-	double HeadHandComesMps = 0.0;
-	double HeadHandComesS = -1.0e9;
-	double HeadHandComesStartS = -1.0e9;
 	/** The share of its strength a muscle has left for a knee that gives: 1 (exactly) for every muscle but the hip's and the knee's of a leg that gives now. */
 	double KneeGiveScale(FName ChildBone) const;
 	/** Whether a knee gives now. */
@@ -2117,8 +2028,6 @@ private:
 	 * once more).
 	 */
 	double LyingFlinchS = -1.0e9;
-	/** When the contact began that the lying flinch was told of (HitStartedS then): one contact is one flinch, however many frames it lasts. */
-	double LyingFlinchContactS = -1.0e9;
 	ESandboxMuscleGroup LyingFlinchGroup = ESandboxMuscleGroup::Spine;
 	FName LyingFlinchBone;
 	FVector LyingFlinchNs = FVector::ZeroVector;

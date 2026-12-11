@@ -28,7 +28,7 @@ struct FSandboxStruggleRun
  */
 class FSandboxStruggle final : public FSandboxBodyBehaviour
 {
-	friend class USandboxBodyController;
+	SANDBOX_BODY_FRIENDS
 
 public:
 	using FSandboxBodyBehaviour::FSandboxBodyBehaviour;

@@ -11496,3 +11496,17 @@ muscle's two bones, then `GetCachedBoneTransform` for the chest and the head); a
 made in a running world had its push tick run before its mesh had a pose, so the targets were taken from an empty cache. Fixed by pushing
 only once the mesh has a pose (`bTargetsCached`, also guarding `GetControlView`, `HeadOffTargetDeg` and `GiveWeightTorque`): the
 self-test OK, the suite 439 of 440 with the known failure and every hash as `rev582` (440 the same), 128 unit tests OK.
+
+## The controller's split, the second audit's point 9 (11 December 2026)
+
+The owner's word of 11 December («Согласен, бери») on the second audit's point 9: `USandboxBodyController` toward the 2,000 lines AQ-11
+asked and the header edit's build 30% shorter (`Tools\bench.ps1 -Builds` against `aq6_unity`), with no hash moved in any step. At the
+start the controller's `.cpp` had 10,165 lines and its header 2,152. Each step moves functions and the fields only they use into a part
+of its own, a class in `Private` that reads the rest of the body through the controller as a behaviour does; the behaviours' friends
+are one list, `SANDBOX_BODY_FRIENDS` in `SandboxBodyBehaviour.h`. Each step: build, 128 unit tests, the suite against `rev582` (every
+hash the same) and `play.ps1 -Smoke`.
+
+| Step | What moved | `.cpp` lines | Header lines | Suite against `rev582` |
+| --- | --- | --- | --- | --- |
+| 1 | What the body feels of its contacts: `FeelFrame` and `OnBodyHit` (a forwarder stays, the mesh's delegate binds it) with 62 fields, `FSandboxBodyFeel` (1,383 lines) | 8,823 | 2,066 | 440 the same |
+
