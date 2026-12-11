@@ -11,3 +11,12 @@ r.AmbientOcclusionMaxQuality=20
 r.SSS.HalfRes=1
 ; the character's parts cast the lamp's shadow as one group and the grooms cast none: one projection an eye for five
 sandbox.CharacterShadow=2
+;
+; Decision 581 (11 December 2026, the owner in the headset, SteamVR at about 120%: of two unnamed sessions he saw no
+; difference in the picture and the one on TAA "stutters when I look at the face up close", 58 to 75 frames a second;
+; then his «Включить» on DLSS): NVIDIA's DLSS, preset E, at 77% of the size. vr_room_perf in the headset: GPU 10.24 to
+; 8.18 ms a frame, p99 12.55 to 10.18, the frame's interval p99 12.99 to 11.44 (90 a second held). Needs the plugin in
+; Plugins\ (Tools\dlss.ps1, not committed): without it the r.NGX values are unknown and the size alone is 77% by TAA.
+r.NGX.DLSS.Enable=1
+r.NGX.DLSS.Preset=5
+r.ScreenPercentage=77

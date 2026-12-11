@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 580 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 581 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -646,7 +646,7 @@ before it.
 
 **The frame**
 
-- Every run in the headset starts with four console variables: r.HairStrands.SkyAO=0, r.AmbientOcclusionMaxQuality=20, r.SSS.HalfRes=1 and sandbox.CharacterShadow=2 (the character's parts cast the lamp's shadow as one group, the grooms cast none). By: `Config/HeadsetCVars.txt`, as the file has it today. Decisions: 390a, 302.
+- Every run in the headset starts with seven console variables: r.HairStrands.SkyAO=0, r.AmbientOcclusionMaxQuality=20, r.SSS.HalfRes=1 and sandbox.CharacterShadow=2 (the character's parts cast the lamp's shadow as one group, the grooms cast none); r.NGX.DLSS.Enable=1, r.NGX.DLSS.Preset=5 and r.ScreenPercentage=77 (DLSS's preset E at 77% of the size). By: `Config/HeadsetCVars.txt`, as the file has it today. Decisions: 581, 390a, 302.
 - The headset's values live in `Config/HeadsetCVars.txt`, read by every run with -VR, not in `Config/DefaultEngine.ini`: the desktop and its films keep their picture; a run's own -CVars come after the file's and win. By: `Tools/common.ps1` (Get-HeadsetCVars, Add-HeadsetCVars). Decisions: 390a.
 - A further value goes into `Config/HeadsetCVars.txt` only by the owner's yes on the picture in the headset; its four values came by his word before his look, as its comment says. By: the file's head comment; `docs/headset-performance.md`. Decisions: 451, 443, 393, 390a. (Question 23 below; answered by 451.)
 - The body keeps its one shadow in the headset: no shadow of the body at all (0.05 to 0.17 ms more) is not offered. By: sandbox.CharacterShadow=2 in `Config/HeadsetCVars.txt`. Decisions: 390a.
@@ -655,7 +655,7 @@ before it.
 - What the lenses hide of each eye's picture is asked of SteamVR itself, with no engine; its first run is with the headset on and has not been made. By: `Tools/lens-mask.ps1`. Decisions: 393, 390a.
 - Dynamic resolution of the project's own is built and stays off until the owner's yes in the headset. By: sandbox.DynamicResolution 0 in `Source/SandboxSession/Private/SandboxDynamicResolution.cpp` (its budget 9 ms, its smallest size 75%, its rise under 85% of the budget); not in `Config/HeadsetCVars.txt`. Decisions: 393.
 - Waiting for the owner in the headset: his look at the picture with the four values and the frame measured there (12.25 ms before, about 7.5 expected); then the lens mask's share, dynamic resolution tried, the hair's voxels and the target at 80% if frames still drop. By: `docs/headset-performance.md`, "For the session in the headset". Decisions: 393, 390a.
-- NVIDIA's DLSS is installed from the owner's download and off: `r.NGX.DLSS.Enable` 0; with it, preset E (`r.NGX.DLSS.Preset=5`; the default preset saves nothing at the headset's size) at 77% is tried in the headset before anything goes into `Config/HeadsetCVars.txt`; with dynamic resolution, its largest size is DLSS's (sandbox.DynamicResolution.MaxPercent 77). By: `Tools/dlss.ps1` (the plugin not committed); `docs/headset-performance.md`. Decisions: 580.
+- NVIDIA's DLSS is installed from the owner's download (`Tools/dlss.ps1`, the plugin not committed: a fresh clone runs it before a headset run); on in the headset only, preset E at 77% (the default preset saves nothing at the headset's size); off on the desktop and in films. With dynamic resolution, its largest size is DLSS's (sandbox.DynamicResolution.MaxPercent 77). By: `Config/HeadsetCVars.txt`; `docs/headset-performance.md`. Decisions: 581, 580.
 - A run in the headset may use the cooked Development game and a trace by Unreal Insights. By: `-Cooked` and `-Insights` of `Tools/play.ps1`, `Tools/scenario.ps1` and `Tools/frame-budget.ps1`; `Tools/stage.ps1`. Decisions: 580.
 - Until the frame is measured at 90 a second in the headset, a motion judged there is seen at 45 frames a second with made-up frames between and may read less smooth than it is; films on the desktop are not touched by it. Decisions: 302.
 
@@ -854,9 +854,7 @@ never run without the owner (CLAUDE.md, "Things that have already bitten").
   expected by the desktop's stand): 390a ("Шлем завтра!", 5 December); then, if frames still drop, the hair's voxels off and the
   headset's target at 80%, which is also decision 302's open question of a lower render scale (302, 390a); the dynamic resolution
   into the file and the first run of `Tools\lens-mask.ps1` (393).
-- The second audit's steps (580): the cooked game against the editor with a trace, DLSS preset E at 77% (the look at the face and
-  the hair in motion), and the dynamic resolution with it from 77% down to 50% at SteamVR's 100% and 120%; `docs/headset-performance.md`,
-  steps 6 to 8 of "For the session in the headset".
+- The dynamic resolution with DLSS, from 77% down to 50%, if frames drop again in the headset (580; not needed at 581's 90 frames a second).
 - What the test room's lamps (280), the uniform (307), the styled hair (299) and the flush (340) cost in the headset's frame: measured
   only on the desktop, as the whole character.
 - The look round the eyes (the lids' shape, the hood, the thin fold, the tints, the pupils' aim, the lids' follow), never seen in the
@@ -1036,7 +1034,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 581 rows (580 numbers; two rows carry the number 390): 353 in force, 165 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 582 rows (581 numbers; two rows carry the number 390): 354 in force, 165 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1621,6 +1619,7 @@ Of the register's 581 rows (580 numbers; two rows carry the number 390): 353 in 
 | 578 | 12-11 | limbs, AQ-12 | in force | AQ-12 on (behaviour.limbs_by_claims 1) by the owner's yes to its film |
 | 579 | 12-11 | tools, process | in force | AQ-20 a part of its own by the owner's yes; solver.decide_before_pose stays 0 until it refits the lost behaviours with films |
 | 580 | 12-11 | headset | in force | DLSS installed behind its switch (0), the cooked game and Insights for the headset's runs, dynamic resolution's largest size; nothing in HeadsetCVars before his yes |
+| 581 | 12-11 | headset | in force | DLSS preset E at 77% on for every run in the headset by the owner's yes in it: 90 frames a second at SteamVR's 120% |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

@@ -11293,3 +11293,25 @@ cooked game for 30 at AQ-23 (decision 562): `strike_punch_forearm` takes 14 step
 6 and its four nudges of 0.001 cm 5 to 8; the same 14 with the same hashes in a second run, so not noise. The staged tuning, specs and
 scenarios are the repository's to the byte; the scenario was among those whose drift R4's set of decision 577 lengthened. An edge of
 R4's set, for R4's part: the weekly gate's Sunday check will say PACK DIFFERS until it is looked at.
+
+## DLSS in the headset (11 December 2026, 08:58 to 09:08, decision 581)
+
+The owner in the headset, SteamVR up (his message); SteamVR at about 120%, 3728 x 3800 an eye (`render target 7456 x 3800`); the
+lenses' mask given by the runtime, 22.5% of each eye. `vr_room_perf`, 1260 frames, ms (mean / p99):
+
+| Run | GPU | game thread | render thread | interval |
+| --- | --- | --- | --- | --- |
+| editor, TAA | 10.20 / 12.64 | 11.21 / 12.59 | 8.11 / 13.39 | 11.49 / 13.48 |
+| cooked, TAA | 10.24 / 12.55 | 11.06 / 12.00 | 7.53 / 12.90 | 11.37 / 12.99 |
+| cooked, TAA, with a trace | 10.09 / 13.92 | 11.88 / 22.35 | 8.99 / 14.82 | 12.20 / 22.37 |
+| cooked, DLSS E at 77% | 8.18 / 10.18 | 11.09 / 11.44 | 4.91 / 9.30 | 11.12 / 11.44 |
+
+The trace costs the game thread its hitches (22 ms at p99): a run with `-Insights` is read for its parts, not for its times. The
+cooked game's frame is the editor's in the headset too. Then two sessions of 120 s (`play.ps1 -VR -Cooked -Seconds 120`), the first
+with DLSS E at 77%, the second on TAA, not named to him: «Я не знаю где какая была. Последняя когда смотрю на лицо вблизи заметно
+подтормаживает»; the second's log 84 to 87 frames a second, down to 58.1, 64.7 and 71.6 over its ten-second reports. His
+«Включить (Рекомендую)» put the three values into `Config\HeadsetCVars.txt`; a session with the file's values (two features,
+2871 x 2926 to 3728 x 3800) held 88.2 then 89.9 frames a second in every report (SteamVR said "Standby" at its start). The
+dynamic resolution with DLSS not tried: not needed at 90. `Tools\frame-budget.ps1` reads the file, so its stand's figures are DLSS's
+from now on: `frame-budget.ps1 -Label d581` FRAME BUDGET OK, far 6.71, near 6.75, session 6.93, props 7.46 ms, 4.72 GB (run with
+SteamVR still up and its compositor drawing, which the stand's 6.38, 6.80, 6.17 and 6.67 of `dlss_e77` were not).

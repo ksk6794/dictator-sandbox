@@ -10,6 +10,11 @@ a second held; the lenses' mask (decision 538) given to the engine and saving 0 
 
 ## Where things stand
 
+- **11 December 2026, in the headset, SteamVR at about 120% (3728 x 3800 an eye), the cooked game, `vr_room_perf`:** TAA 10.24 ms of
+  GPU time a frame (p99 12.55, the interval's p99 12.99; a session dropped to 58 frames a second with the face up close); **DLSS
+  preset E at 77% 8.18 ms (p99 10.18, the interval's p99 11.44), 90 a second held; on for every run in the headset by the owner's
+  yes (decision 581)**, who saw no difference in the picture between two unnamed sessions. The editor's frame in the headset is
+  the cooked game's (10.20 ms).
 - **11 December 2026, the second audit (decision 580), on the stand:** the frame is the GPU's (a trace: the GPU's frames back to
   back, the render thread's time mostly a wait for it); the cooked game's frame is the editor's, without the editor's hitches; DLSS
   installed and off, preset E at 77% 6.80 ms at the face for TAA's 7.98, at 66.7% 5.92. Figures: [`docs/testing.md`](testing.md),
@@ -109,7 +114,7 @@ pixels shaded, and the hair**. Memory is not a limit (4.7 GB of the card's 16) a
 | D4 | **A fixed smaller internal size**, if D3 cannot be had: 85% | 18% (7.85 to 6.34); memory about 0.6 GB | edges 7% softer on the stand's stills; the target is still 1.35 times the panel's own 2000 x 2040 | the owner's look |
 | D5 | **The hair's voxels off** (the old step 2) | 0.2 to 0.6 ms | the hair against light | the owner's look |
 | D6 | **The hair as cards beyond about 2 m**, strands near. The haircut's far levels are empty today, which is why the strands are forced at every distance | up to 2.3 ms on a body that is far, where the frame is already the lightest | the hair from afar, if the cards are good; a visible switch if not | asset work on the groom; last |
-| D8, **built, off** (decision 580; `Tools\dlss.ps1` installs NVIDIA's plugin from the owner's download) | **DLSS as the upscaler**, preset E: the smaller internal size brought up by DLSS, not TAA; with D3, its largest size `sandbox.DynamicResolution.MaxPercent` | 77%: 7.98 to 6.80 ms at the face, memory 4.90 to 4.46 GB; 66.7%: 5.92 ms, 3.94 GB | the stills nearer TAA at 100% than TAA at the same size; softer pores and single hairs at 67% | the owner's look in the headset, motion and hair included |
+| D8, **on in the headset** (decisions 580, 581; `Tools\dlss.ps1` installs NVIDIA's plugin from the owner's download) | **DLSS as the upscaler**, preset E: the smaller internal size brought up by DLSS, not TAA; with D3, its largest size `sandbox.DynamicResolution.MaxPercent` | 77%: 7.98 to 6.80 ms at the face, memory 4.90 to 4.46 GB; 66.7%: 5.92 ms, 3.94 GB | the stills nearer TAA at 100% than TAA at the same size; softer pores and single hairs at 67% | the owner's look in the headset, motion and hair included |
 | D7, **on** (decision 537) | **Memory, by what is wasted**: the body's two 8192 maps under the uniform capped at 4096 by their texture groups, `Config/DefaultDeviceProfiles.ini` (128 MB; 2048 would have saved 32 MB more and needs a change to the assets after every build); the outfit's first camouflage (33 MB) is sampled by the bought outfit's own materials and stays; the GPU particles' buffers (10 MB measured) stay | 128 MB of 4.7 GB | the finest creases of the knuckles a little softer at 30 cm; nothing elsewhere | none; it holds after every build of the character |
 
 **The order.** D1 is built (decision 393). First the owner's look and the measurement of decision 390 in the headset; in
