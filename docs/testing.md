@@ -11459,3 +11459,15 @@ at 1 without the settle rule 2.6 to 7.7%, with it at 2 cm 2.9 to 9.0, 3 cm 1.4 t
 in (3.8%), C18 in, C46 out. C46's 4.0 cm is `push_080_090` (an 80 N*s blow from the side): its five nudges give 4.01, 2.02, 6.77,
 0.99, 1.45 cm at plain 1 and with every part of the set alike (the set does not touch it), and 1.0 to 1.5 cm at 0. A loss of 1
 itself, to be looked into.
+
+**`balance.recoverable_after_step_both_feet`: C46 at 1.** A log of `push_080_090`'s follow at 1 (nudge xn): after the first step
+the follow's foot left the floor by itself at 3.84 s and hung 0.4 s, the body on the other foot, its capture point 1 to 8 cm
+outside it; the hanging foot was not set down (the capture point outside the support to come) and no step was needed (R4's
+`recoverable_after_step_cm`, 8 cm, given to a stagger whose needed step has landed, for the long support between the feet). At 4.36
+s a step was needed, the hanging foot crossed behind the other, and the feet ended 6.8 cm from the stance's width. The allowance
+now only while both feet carry the body: five nudges at 1 with the set 0.86, 1.60, 0.58, 1.68, 6.35 cm (before 4.01, 2.02, 6.77,
+0.99, 1.45; yn's is another case, four steps and no foot hanging); at 0 with it alone 0.58 to 2.14. The suite at 1 with the set
+(`Saved\Suites\aq20_set10`): 15 fail, the same, all accepted by the owner or FR-63's, no limit of the whole set broken; 4
+scenarios moved. At 0 alone 440 of 440, 4 moved. The scorecard at 1 with the whole set (`Saved\Natural\aq20_set10`) against the
+files (`aq20_files`): 24 criteria within for 23, no verdict worse, C18 better (a lying body still for 0.0 s at most for 1.6), C7
+3.0%, C46 2.7 cm, C25 416 N*m. At the files every hash of `rev579`, 128 unit tests.

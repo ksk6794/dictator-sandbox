@@ -322,6 +322,8 @@ struct FSandboxBalanceTuning
 	 * needed step, then a third. 0: recoverable_cm throughout (as before, bit for bit).
 	 */
 	double RecoverableAfterStepCm = 0.0;
+	/** AQ-20's part: 1 gives RecoverableAfterStepCm only while both feet carry the body (with one in the air there is no long support); 0: as before. */
+	double RecoverableAfterStepBothFeet = 0.0;
 	/**
 	 * How far beyond the edge of the support a step can put a foot... cm. The capture point runs away from the
 	 * support while the step is under way (by e^(omega t), omega = sqrt(g / centre-of-mass height)), so a step

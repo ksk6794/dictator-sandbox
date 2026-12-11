@@ -599,6 +599,7 @@
     "sole_tolerance_cm": 1.5,
     "recoverable_cm": 4,
     "recoverable_after_step_cm": 8,
+    "recoverable_after_step_both_feet": 0,
     "step_reach_cm": 58.4,
     "step_time_s": 0.25,
     "decision_s": 0.03,

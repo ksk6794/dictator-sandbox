@@ -6530,7 +6530,11 @@ void USandboxBodyController::UpdateState(float DeltaTime)
 		// R4 (balance.recoverable_after_step_cm): once a needed step of this stagger has come down, the long support between the
 		// feet is given the allowance of a body that has caught itself. Not for a body a hand holds or something keeps pushing:
 		// that one has to go on stepping after the pull (led back by a hand at the upper arm, it stood on and went over).
-		if (Limits.RecoverableAfterStepCm > 0.0 && States.Now == ESandboxBodyState::Stagger && StaggerNeededLandS >= 0.0 && !IsPushedOrHeld())
+		// (AQ-20's part, balance.recoverable_after_step_both_feet: only while both feet carry the body; with one in the air there is no
+		// long support. A body pushed from the side at 80 N*s stood 0.4 s on one foot with the other hanging and the capture point 1 to
+		// 8 cm outside the stance foot, under the allowance, and then stepped across with the hanging foot.)
+		if (Limits.RecoverableAfterStepCm > 0.0 && States.Now == ESandboxBodyState::Stagger && StaggerNeededLandS >= 0.0 && !IsPushedOrHeld() &&
+			(Limits.RecoverableAfterStepBothFeet <= 0.5 || (Sense.Balance.FootForceN[0] > 0.0 && Sense.Balance.FootForceN[1] > 0.0)))
 		{
 			Need.RecoverableCm = FMath::Max(Limits.RecoverableCm, Limits.RecoverableAfterStepCm);
 		}
