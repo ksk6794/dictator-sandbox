@@ -1230,7 +1230,12 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	MeasureBalance(Sense.Balance);
 	if (Sense.Balance.IsSupported())
 	{
-		LastSupportHeightCm = Sense.Balance.SupportHeightCm;
+		// balance.support_height_upright: the floor last stood on taken only from an upright body's feet.
+		const bool bUprightState = States.Now == ESandboxBodyState::Standing || States.Now == ESandboxBodyState::Flinch || States.Now == ESandboxBodyState::Stagger;
+		if (Tuning.Balance.SupportHeightUpright < 0.5 || bUprightState)
+		{
+			LastSupportHeightCm = Sense.Balance.SupportHeightCm;
+		}
 		LastSupportPolygon = Sense.Balance.SupportPolygon;
 	}
 	PartBodySupport->FollowSupport(DeltaTime);

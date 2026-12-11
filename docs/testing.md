@@ -11900,3 +11900,19 @@ with the editor's hashes (as ever), two outcomes moved, each moved by a nudge of
 14 steps in the game on 11 December morning, passes (its pelvis's end drift the moved outcome). `drop_passive` fails there: the
 passive body comes to rest at 5.8 s for its limit of 5 (the editor 4.4 s), a passive settling a nudge moves as far. The weekly
 gate's PACK DIFFERS of decision 580's find is gone; `Saved\Pack\last`.
+
+## Decision 591: the floor last stood on taken from an upright body's feet (12 December 2026, 00:00 to 00:12; built at 0)
+
+Found reading C19 (the section "The full scorecard on the files, 12 December 2026" above): a foot thrown onto the chair or the table
+in a fall pushes up hard enough to count as standing, and `LastSupportHeightCm`, the floor last stood on, stays at that height while
+the body lies (93 cm over the floor in the stand's seed 2 trial 43) until a foot touches the floor again. `balance.support_height_upright`
+1 lets only a standing, flinching or staggering body's feet set it; 0, the files, as before (any standing foot).
+
+At 1 (`Saved\Checks\shu1`, the suite and the stand on three seeds): the suite 434 of 434, 6 scenarios moved against `rev587`, every
+one with a lying or held body (`command_refused_held`, `getup_held`, `getup_table_palms_stands`, `grab_drag_fallen_two`,
+`grab_overload_tears`, `grab_throw_lying`), their outcomes the same but `getup_table_palms_stands`'s steps, 4 for 3. The stand: 150 of
+150 stand for 149, 141 at the first attempt (the same), 164 attempts for 173, C19's share given up 6.7% for 12% (within its 10%), the
+attempts over the first at the chair 6 for 15; trial 43 stands at its fourth attempt (22.6 s) where it lay to the end. The quick
+scorecard (`shu1q`): its own rows as the files'. Film (`Saved\Films\shu_chair43\pair.mp4`, trial 43 from 6 to 25 s, «сейчас» |
+«новое»): now the legs are thrown up onto the chair at every attempt and the body lies on; new, the legs come down by 17 s and it
+stands by 23 s. At 0 nothing moves. Waits for the owner's yes on the film.

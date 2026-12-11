@@ -2,7 +2,7 @@
 
 The owner's decisions as they hold today, by theme, drawn from [the register](decisions.md) on 6 December 2026 by his word (decision
 433). The register stays the history and this page changes none of it: no row is reworded, merged or removed, and no decision is taken
-back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 590 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
+back or put right here. The page was drawn at decision 432 (commit `b13e527`) and stands at decision 591 (its status table and counts held to the register by `Tools\check-links.ps1` since AQ-31, decision 556); a later decision that changes a rule names the
 line it changes, and the line is brought up to it.
 
 A line is one rule: what holds; "By:" the values with today's figures, or the file that holds it; "Decisions:" the rows that give it,
@@ -400,6 +400,7 @@ before it.
 
 - A lying body breathes, from 2.5 s after it lies. By: `behaviour.breath` 1, `behaviour.breath_after_s` 2.5. Decisions: 110, 102.
 - The breath begun also once no part of the lying body has gone further than 0.5 cm for 0.5 s (by distance, as C18's measure) is built and stays at 0, waiting for the owner's yes on its film `Saved\Films\d589_breath`; at 0.5 s C18 is within, and `palm_cover_head_lying`'s limit of an arm's first-tick turn moves to 98 degrees when it goes on. By: `behaviour.breath_still_s` 0, `behaviour.breath_still_cm` 0.5. Decisions: 589.
+- A lying body's floor is the one it last stood on upright: a foot thrown onto a chair or a table in a fall does not make that the floor, is built and stays at 0, waiting for the owner's yes on its film `Saved\Films\shu_chair43`; at 1 C19's share given up 12% to 6.7% and the body at the chair stands. By: `balance.support_height_upright` 0. Decisions: 591.
 - Just after a fall the lying body's breath is three times as deep (deeper by twice its depth) and quiets as its rate does; a placed arm's twist beyond its range is held without a turn over for a body that lies or gets up, so that a palm on the head or the chest does not flip its shoulder's target. By: `behaviour.breath_effort_depth` 2, `balance.arm_twist_hold` 3; `getup_laid_beside_table_front`'s start within 15 cm. Decisions: 455, 447, 446.
 - On a body that lies with its front not toward the floor, a placed arm's shoulder asked to turn past the 151-degree mark going by the way that keeps the elbow highest (so the breath's phase cannot drive a covering elbow into the trunk and the floor) is built and stays at 0, waiting for the owner's yes on its film of two halves; until then, and on a body that does not lie so, the way by the shoulder's reference holds past the mark. By: `balance.arm_blend_by_lift` 0, `balance.arm_blend_by_reference` 1. Decisions: 588, 579.
 - A body whose front looks at the floor breathes by a pose of its own, the chest bent forward 30 degrees so that the middle of the back rises: none of it under 20 degrees below level, all of it from 45, following over 1 s. By: `behaviour.breath_front` 1, `behaviour.breath_front_from_deg` 20, `behaviour.breath_front_full_deg` 45, `behaviour.breath_front_turn_s` 1.0, `poses.breath_front`. Decisions: 158, 111, 110.
@@ -1059,7 +1060,7 @@ character.
 - **one-off**: a measurement, an order carried out, or a delegation whose window is over; nothing of it binds today.
 - **open**: its question has no answer yet (see [Open](#open)).
 
-Of the register's 591 rows (590 numbers; two rows carry the number 390): 359 in force, 169 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
+Of the register's 592 rows (591 numbers; two rows carry the number 390): 360 in force, 169 revised, 17 turned back, 46 one-off, 0 open; of the track's 15: 9 in force, 4 revised, 2 turned back.
 
 | Decision | Date | Theme | Status | What it is |
 | --- | --- | --- | --- | --- |
@@ -1654,6 +1655,7 @@ Of the register's 591 rows (590 numbers; two rows carry the number 390): 359 in 
 | 588 | 12-11 | limbs, behaviour | in force | The arm's way to the head while lying chosen by the elbow's height past the 151-degree mark (`balance.arm_blend_by_lift`), built at 0; waits for the owner's film |
 | 589 | 12-11 | behaviour, C18 | in force | The breath begun once the lying body is still 0.5 s by distance (`behaviour.breath_still_s`), built at 0; C18 in at 0.5; waits for the owner's film |
 | 590 | 12-11 | balance, R4 | in force | R4's way 2 for a push through the pull walk's clips built at 0 (`balance.push_walk`); not to be switched on: a walk's start breaks decision 96's one step; needs clips of a step that catches a shove |
+| 591 | 12-12 | balance, get-up | in force | The floor last stood on taken from an upright body's feet only (`balance.support_height_upright`), built at 0 waiting for the owner's film: C19 within, the body at the chair stands |
 | T1 | 11-25 | tools, process | turned back by 8 | Where the natural-body track sits in the order of work |
 | T2 | 11-25 | criteria | revised by 104 | Who sets the figures of the criteria, and when |
 | T3 | 11-26 | body | revised by 126 | A person's delays against the push matrix's table |

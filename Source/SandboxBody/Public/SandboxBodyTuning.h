@@ -307,6 +307,13 @@ struct FSandboxBalanceTuning
 	 * quiet standing each foot carries half the body's weight, about 390 N.
 	 */
 	double FootContactMinN = 0.0;
+	/**
+	 * A switch: 1 lets only an upright body's standing feet (standing, a flinch, a stagger) set the floor it last stood on
+	 * (USandboxBodyController::LastSupportHeightCm), so that a foot thrown onto a table or a chair in a fall does not make that the
+	 * floor while the body lies (the stand's trial 43 at the chair: 93 cm over the floor until a foot touched it again; read by the
+	 * get-up's floor before it lays a clip, the time to an impact, the table's palms and the struggle's feet). 0: any standing foot, as before.
+	 */
+	double SupportHeightUpright = 0.0;
 	/** The sole of a standing foot is the part of its shapes within this of its lowest point. cm. */
 	double SoleToleranceCm = 0.0;
 	/**

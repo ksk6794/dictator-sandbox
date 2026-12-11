@@ -583,6 +583,7 @@
   },
   "balance": {
     "foot_contact_min_n": 20,
+    "support_height_upright": 0,
     "sole_tolerance_cm": 1.5,
     "recoverable_cm": 4,
     "recoverable_after_step_cm": 8,
