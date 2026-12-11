@@ -81,6 +81,24 @@ USandboxFaceRigComponent::USandboxFaceRigComponent()
 
 USandboxFaceRigComponent::~USandboxFaceRigComponent() = default;
 
+namespace
+{
+	/**
+	 * AQ-7 (decision 584): the face's records of its reactions and of the expressions asked of it are kept for a run's metrics; a
+	 * session of hours added to them without end. Fixed, not tuned: far more than any scenario makes (a few tens), and the oldest go first.
+	 */
+	constexpr int32 MaxFaceRecords = 512;
+
+	template <typename T>
+	void KeepRecent(TArray<T>& Records)
+	{
+		if (Records.Num() >= MaxFaceRecords)
+		{
+			Records.RemoveAt(0, Records.Num() - MaxFaceRecords + 1, EAllowShrinking::No);
+		}
+	}
+}
+
 void USandboxFaceRigComponent::FRigInstanceDeleter::operator()(FRigInstance* InInstance) const
 {
 	delete InInstance;
@@ -737,6 +755,7 @@ void USandboxFaceRigComponent::ReactToBody(double TimeS)
 	React.Advance(TimeS, Due);
 	for (const FSandboxFaceReact::FAsk& Ask : Due)
 	{
+		KeepRecent(Reactions);
 		FReaction& Reaction = Reactions.AddDefaulted_GetRef();
 		Reaction.TimeS = TimeS;
 		Reaction.Name = Ask.Name;
@@ -1276,6 +1295,7 @@ void USandboxFacePoseInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* InPr
 
 bool USandboxFaceRigComponent::AskExpression(const FString& Name, const FString& Layer, double BlendS, FString& OutError)
 {
+	KeepRecent(Asks);
 	FAsk& Ask = Asks.AddDefaulted_GetRef();
 	Ask.TimeS = PosedTimeS;
 	Ask.Name = Name.ToLower();

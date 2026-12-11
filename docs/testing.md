@@ -11603,3 +11603,26 @@ the farthest outside the support to come the capture point may be foreseen for a
 | Film for the owner | `Saved\Films\d585_push\pair.mp4`: 582 without the bound, with it |
 
 <!-- not-names: push_spine_04_135_080 push_spine_04_090_080 -->
+
+## Decision 584's measurements: the cooked game's memory, the tuning header's build, AQ-7's rest (11 December 2026)
+
+**The first report's point 8, measured first.** One scenario (`hit_chest_200_falls`) through `Tools\scenario.ps1`, the engine
+process's peak watched every 0.2 s: the editor's (`UnrealEditor-Cmd`, headless) 1.83 GB working set, 1.64 GB private, 9.0 s from the
+call to its verdict; the staged Development game's (`-Cooked`, `-nullrhi`) 0.38 GB and 0.29 GB, 4.8 s. A game process is a fifth of
+the editor's, but the processor has 8 cores (16 threads, Ryzen 7 9800X3D) and the suite already runs 8 processes, one a core, with the
+pool's warm processes hiding the start: more processes would run on the cores' second threads, a gain estimated under the 30% the
+decision asks for (not measured: twelve or more editor processes break the nine's rule). **Closed** by decision 584's rule; the memory's
+figure stands for a later need (the game's queue is `Tools\pack-check.ps1`'s already).
+
+**Point 9's rest: the tuning header's build.** `Tools\bench.ps1 -Builds` has a new measurement, `build_tuning` (the header
+`SandboxBodyTuning.h` stamped). Three passes each, `Saved\Bench\tuning_h`: the tuning header 20.7 s (17 compiles; the longest
+`ScenarioStage.cpp` 10.8 s and the body's unity file 10.8 s), the controller's header in the same passes 19.5 s (12 compiles; 17.6 s at
+`pt9_pch3`). Over the decision's 17.6 s by 3.1 s, over the controller header measured beside it by 1.2 s: the controller holds the whole
+tuning, so every file that sees the controller sees the tuning, and a split of the tuning by the body's parts cannot take those
+compiles away. Put to the owner.
+
+**AQ-7's rest.** The face rig's instance was already held by a `TUniquePtr` with its deleter (AQ-21, decision 561). Its two records,
+the reactions to the body and the expressions asked of it, are kept for a run's metrics and grew without end in a session of hours:
+now the 512 newest of each (`MaxFaceRecords`, a fixed constant; a scenario makes a few tens). Build, 128 unit tests; the suite against
+`rev585` 432 of 432 with every hash the same.
+

@@ -24,7 +24,7 @@
 #   edit_build_tests_suite  the controller's .cpp given a new time stamp, then build.ps1, test.ps1 and suite.ps1 (each part kept)
 #   getup_seeds             Tools\getup-seeds.ps1, three seeds
 #   natural_quick           Tools\natural.ps1 -Quick
-#   build_cpp, build_header, build_full    with -Builds
+#   build_cpp, build_header, build_tuning, build_full    with -Builds (build_tuning: SandboxBodyTuning.h stamped, decision 584)
 # Runs go under Saved\Bench\<label> or the tools' own folders with the label bench_<label>; never to Saved\Scenarios or
 # Saved\Tools\suite.json, which baseline.ps1 -Compare reads (but with -Full). -Hashes puts three tools' runs where those
 # tools always put them, Saved\Scenarios\<name> (a replay of a recording, the friction's drag, repeatability's runs under
@@ -381,7 +381,8 @@ if ($Hashes) {
 
 $controllerCpp = Join-Path $RepoRoot 'Source\SandboxBody\Private\SandboxBodyController.cpp'
 $controllerHeader = Join-Path $RepoRoot 'Source\SandboxBody\Public\SandboxBodyController.h'
-foreach ($source in @($controllerCpp, $controllerHeader)) { if (-not (Test-Path $source)) { Write-Output "BENCH ERROR: $source is not there"; exit 2 } }
+$tuningHeader = Join-Path $RepoRoot 'Source\SandboxBody\Public\SandboxBodyTuning.h'
+foreach ($source in @($controllerCpp, $controllerHeader, $tuningHeader)) { if (-not (Test-Path $source)) { Write-Output "BENCH ERROR: $source is not there"; exit 2 } }
 $suiteLabel = "bench_$Label"
 $getupScenarios = 'getup_back,getup_front,getup_left,getup_right'
 $rowList = @(
@@ -398,6 +399,7 @@ if ($Builds) {
     $rowList += @(
         @{ name = 'build_cpp'; what = 'build.ps1 after the controller''s .cpp is stamped'; touch = $controllerCpp; build = $true; steps = @(@{ script = 'build.ps1'; arguments = @('-Timestamps') }) },
         @{ name = 'build_header'; what = 'build.ps1 after SandboxBodyController.h is stamped'; touch = $controllerHeader; build = $true; steps = @(@{ script = 'build.ps1'; arguments = @('-Timestamps') }) },
+        @{ name = 'build_tuning'; what = 'build.ps1 after SandboxBodyTuning.h is stamped (decision 584: every new tuning value edits it)'; touch = $tuningHeader; build = $true; steps = @(@{ script = 'build.ps1'; arguments = @('-Timestamps') }) },
         @{ name = 'build_full'; what = 'build.ps1 -Rebuild'; build = $true; steps = @(@{ script = 'build.ps1'; arguments = @('-Rebuild', '-Timestamps') }) }
     )
 }
