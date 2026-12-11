@@ -11142,3 +11142,14 @@ Config`: decisions 574 to 576 and the pool's fixes) and found no clear defect an
 Measured: build, 128 unit tests; the suite 440 of 440 with the hashes of `aq20_start`, and at `behaviour.limbs_by_claims=1` with
 the hashes of `aq12_on`; the sessions SAME; `play.ps1 -Smoke` 15 of 15 rendered and not; a check set of two tools, no pool folder
 left.
+
+## The night of 10 to 11 December 2026: the journal
+
+Under the owner's delegation of twelve hours (decisions 570 to 576; no questions, no headset). Started at 2026-12-10 18:54:37 and ended
+at 2026-12-11 01:54:40 by `Get-Date`, before the window's end at about 06:54: the plan's three items were done (AQ-20 kept at 0, decision 570;
+AQ-12, AQ-13's subscription and AQ-30's second step, 571 and 572; R4's step bound behind five values at 0, 573, 575, 576, with two
+reviews, 574), and R4's next piece, the stagger's hold brought down, measured above as far as data alone takes it; the rest waits for
+the owner's answers on the films (`Saved\Films\night_11dec\index.html`: R4's set, `r4_pair` and `r4_pair2`; AQ-12, `aq12_pair`;
+AQ-20 as a part of its own). At the end: every tool's hashes the same as at the night's start (`night_end2` against `night_end`), against
+`aq28` as before the night (601 changed, all older); `ship-check.ps1 -SkipCook` 15 of 15; the gate OK on `8f6da1e`; `clean-saved.ps1
+-Keep` with the night's films, 4.4 GB freed.
