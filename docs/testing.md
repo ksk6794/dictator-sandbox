@@ -11849,7 +11849,9 @@ Tried and taken out: the knees drawn in before the get-up, held 1.5 or 2.5 s, as
 so that the legs would come off what they lie on (`Saved\Sweeps\fr63c`): the feet stayed 49 to 53 cm up on every seed, the legs as they
 lay on the chair's seat (why the knees did not draw in was not measured). FR-63 stays open: a body
 wedged head first off the table needs the hands to push back from the floor and the legs to be freed, a get-up of its own with a film,
-and the owner's look at what a man would do here.
+and the owner's look at what a man would do here. Run again on 12 December with decision 591 at 1 (`Saved\Sweeps\fr63_591`): every hash
+as at 0 on the three seeds, the floor last stood on is not what holds it; the case as it is on the files filmed
+(`Saved\Films\fr63_today`; the earlier `fr63__s0` was the legs' stage that was taken out).
 
 ## The full scorecard on the files, 12 December 2026: the 14 rows outside, each with its account
 
