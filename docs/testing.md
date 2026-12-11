@@ -11094,6 +11094,11 @@ within, 11 outside, 17 not judged, as the files. The film's push (the chest from
 without: `Saved\Films\r4_pair` stands. At 0: the suite 440 of 440 with the hashes of `aq20_start`, 128 unit tests, the
 sessions SAME, `play.ps1 -Smoke` 15 of 15 rendered and not.
 
+**On two seeds the set was not chosen on** (the rows of 30 and 80 N*s with the blow at 2.40 and 2.53 s, `Saved\Sweeps\r4_seeds5`):
+the bound's 32 cells over it 4 times on the files (the pelvis from behind at 180 degrees nine steps and five, the chest from the side
+at 090 four and three) and once with the set of five (the chest at 225 degrees, three steps for the files' two); steps at 30 and 80
+N*s 92 for 104, falls 28 and 28; the head at 30 N*s one step at most on both.
+
 ## The night's second review (11 December 2026, the night, decision 574)
 
 A second reviewer that had not written it read the code added after the first review (`git diff 8cdc3cf3..HEAD -- Source Tools
