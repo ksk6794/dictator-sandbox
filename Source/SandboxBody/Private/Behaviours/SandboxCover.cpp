@@ -1,4 +1,5 @@
 #include "SandboxCover.h"
+#include "SandboxBodyGaze.h"
 #include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
@@ -330,7 +331,7 @@ void FSandboxCover::TickPose(double DeltaTime, bool bPoseWanted, bool bAfraidNea
 	const FSandboxLifeTuning& Life = Body.Tuning.Life;
 	FVector PeekViewerCm;
 	const bool bPeekCan = Life.CoverPeek > 0.5 && bPose && PosePlace == USandboxBodyController::ECoverPlace::Head && !bCovering && bAfraidNear && SinceS >= 0.0 &&
-		Body.ElapsedS - SinceS >= Life.CoverPeekAfterS && Body.NearestViewer(Limits.NearCm + Limits.NearMarginCm, PeekViewerCm);
+		Body.ElapsedS - SinceS >= Life.CoverPeekAfterS && Body.PartBodyGaze->NearestViewer(Limits.NearCm + Limits.NearMarginCm, PeekViewerCm);
 	if (!bPeekCan)
 	{
 		PeekDueS = -1.0;

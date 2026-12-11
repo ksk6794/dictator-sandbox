@@ -1,4 +1,5 @@
 #include "SandboxBellyHold.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
@@ -165,7 +166,7 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 	for (int32 Side = 0; Side < 2 && !bPlaced; ++Side)
 	{
 		const int32 End = Skeleton.FindBoneIndex(Hands[Side]);
-		if (End != INDEX_NONE && !Body.MayWriteLimb((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), End, FSandboxLimbClaims::EWrite::Place))
+		if (End != INDEX_NONE && !Body.PartBodyLimbs->MayWriteLimb((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), End, FSandboxLimbClaims::EWrite::Place))
 		{
 			return;
 		}
@@ -184,7 +185,7 @@ void FSandboxBellyHold::Tick(double DeltaTime)
 		}
 		else
 		{
-			Body.MoveLimb((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), *Animation, End, Point);
+			Body.PartBodyLimbs->MoveLimb((Body.PalmRun[Side].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), *Animation, End, Point);
 		}
 		PointCm[Side] = Point;
 	}

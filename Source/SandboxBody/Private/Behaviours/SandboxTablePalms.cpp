@@ -1,4 +1,5 @@
 #include "SandboxTablePalms.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
@@ -240,7 +241,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 			FSandboxPoseRig::ReadJointLimits(Body.Mesh, Hands[Side], Body.PalmWristLimits[Side]);
 		}
 		// (AQ-12, the night's review: an arm another user holds is not bent, ranged or aimed for the tabletop, and is not laid in this attempt.)
-		if (!Body.MayWriteLimb(ESandboxLimbUser::Palm, End, FSandboxLimbClaims::EWrite::Place))
+		if (!Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::Palm, End, FSandboxLimbClaims::EWrite::Place))
 		{
 			continue;
 		}
@@ -272,7 +273,7 @@ bool FSandboxTablePalms::Begin(const FVector Palms[2], const FVector Alongs[2], 
 		{
 			Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
 		}
-		Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TablePalm"), *Animation, End, Run.WristCm[Side], 1.0, Limits.TablePalmLiftS);
+		Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TablePalm"), *Animation, End, Run.WristCm[Side], 1.0, Limits.TablePalmLiftS);
 		Animation->SetLimbEndAim(End, Alongs[Side], FVector(0.0, 0.0, -1.0), Body.HandAlongLocal[Side], Body.PalmLocal[Side], Body.PalmWristLimits[Side], 1.0,
 			Limits.TablePalmAimFadeFromDeg, Limits.TablePalmAimFadeToDeg);
 		Run.bPlaced[Side] = true;
@@ -375,7 +376,7 @@ void FSandboxTablePalms::Update(double DeltaTime)
 		const FVector OnPlace = Run.PalmCm[Side] - Run.AlongWorld[Side] * Body.Tuning.Behaviour.PalmAlongCm +
 			FVector(0.0, 0.0, FMath::Max(Body.HandThickCm[Side], 0.0) + AboveCm);
 		Run.WristCm[Side] = FMath::Lerp(Run.LiftCm[Side], OnPlace, FMath::SmoothStep(0.0, 1.0, Over));
-		if (Body.MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Run.WristCm[Side]))
+		if (Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Run.WristCm[Side]))
 		{
 			Animation->SetLimbEndAim(End, Run.AlongWorld[Side], FVector(0.0, 0.0, -1.0), Body.HandAlongLocal[Side], Body.PalmLocal[Side], Body.PalmWristLimits[Side], 1.0,
 				Limits.TablePalmAimFadeFromDeg, Limits.TablePalmAimFadeToDeg);
@@ -455,7 +456,7 @@ void FSandboxTablePalms::ReleasePalm(int32 Side)
 		return;
 	}
 	// From its last target, the bend kept (as R3's catch is let go): a target let go where the hand is, or worked out anew, jumps.
-	Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TablePalmRelease"), *Animation, End, Run.WristCm[Side], 0.0, Body.Tuning.GetUp.TableReleaseS);
+	Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TablePalmRelease"), *Animation, End, Run.WristCm[Side], 0.0, Body.Tuning.GetUp.TableReleaseS);
 	Run.bReleasing[Side] = true;
 	if (!Run.bPlaced[0] && !Run.bPlaced[1])
 	{
@@ -525,7 +526,7 @@ void FSandboxTablePalms::TickStep(double DeltaTime)
 			Along = Along.GetSafeNormal();
 			// (AQ-12, the night's review: a foot another user holds is not cleared and set for the step.)
 			if (!Along.IsNearlyZero() &&
-				Body.MayWriteLimb(ESandboxLimbUser::Palm, Body.FootBoneIndex[(FootAt[0] | Along) <= (FootAt[1] | Along) ? 0 : 1], FSandboxLimbClaims::EWrite::Place))
+				Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::Palm, Body.FootBoneIndex[(FootAt[0] | Along) <= (FootAt[1] | Along) ? 0 : 1], FSandboxLimbClaims::EWrite::Place))
 			{
 				const int32 Side = (FootAt[0] | Along) <= (FootAt[1] | Along) ? 0 : 1;
 				// The ankle's height over the floor as the reference pose stands (its root on the floor).
@@ -539,7 +540,7 @@ void FSandboxTablePalms::TickStep(double DeltaTime)
 				Run.StepTo = FVector(FootAt[Side].X, FootAt[Side].Y, Body.GetUpFloorZ() + AnkleCm) + Along * Limits.TableStepCm;
 				Run.StepTarget = Run.StepFrom;
 				Animation->ClearLimbSettings(Body.FootBoneIndex[Side]);
-				Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TableStep"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 1.0, Limits.TableStepBlendS);
+				Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TableStep"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 1.0, Limits.TableStepBlendS);
 				++Body.GetUpView.TableSteps;
 				UE_LOG(LogSandbox, Display, TEXT("Body controller: steps its %s foot %.0f cm under the body at %.3f s, the push %.2f on"), Side == 0 ? TEXT("left") : TEXT("right"),
 					FVector::Dist2D(Run.StepFrom, Run.StepTo), Body.ElapsedS, Body.ClipHold.CrossShare);
@@ -556,7 +557,7 @@ void FSandboxTablePalms::TickStep(double DeltaTime)
 	const double Share = Limits.TableStepS > 0.0 ? FMath::Clamp((Body.ElapsedS - Run.StepStartS) / Limits.TableStepS, 0.0, 1.0) : 1.0;
 	const double Eased = FMath::SmoothStep(0.0, 1.0, Share);
 	Run.StepTarget = FMath::Lerp(Run.StepFrom, Run.StepTo, Eased) + FVector(0.0, 0.0, Limits.TableStepLiftCm * FMath::Sin(PI * Share));
-	if (!Body.MoveLimb(ESandboxLimbUser::Palm, *Animation, Body.FootBoneIndex[Side], Run.StepTarget))
+	if (!Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Palm, *Animation, Body.FootBoneIndex[Side], Run.StepTarget))
 	{
 		// (AQ-12, the night's review: a move the claims refuse does not aim another user's foot.)
 		return;
@@ -592,7 +593,7 @@ void FSandboxTablePalms::ReleaseFootStep()
 	// From its last target, over the release's time; balance places that foot itself once the body stands (a later placement takes over).
 	if (Body.Placement[Side].Mode == USandboxBodyController::EPlacement::None)
 	{
-		Body.WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TableStepRelease"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 0.0, Body.Tuning.GetUp.TableReleaseS);
+		Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Palm, TEXT("TableStepRelease"), *Animation, Body.FootBoneIndex[Side], Run.StepTarget, 0.0, Body.Tuning.GetUp.TableReleaseS);
 		Run.bStepReleasing = true;
 	}
 	else

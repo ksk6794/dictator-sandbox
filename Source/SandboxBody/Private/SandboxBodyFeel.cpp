@@ -1,4 +1,5 @@
 #include "SandboxBodyFeel.h"
+#include "SandboxBodyGaze.h"
 #include "SandboxBodyPalms.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyClips.h"
@@ -416,13 +417,13 @@ void FSandboxBodyFeel::Frame(double DeltaTime)
 			constexpr double LookLyingFrontZ = 0.3;
 			const bool bLookLying = bLookDown && Body.States.Now == ESandboxBodyState::Lying && Body.Tuning.Behaviour.LookLyingStruck > 0.5 &&
 				Body.TrunkForward().Z >= LookLyingFrontZ;
-			if (Body.Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && (Body.CanLookAtBlow() || bLookLying) && (!BlowWay.IsNearlyZero() || bLookDown) && LookHead &&
+			if (Body.Tuning.Behaviour.LookAtBlow > 0.5 && (bLookContact || bLookBlow) && (Body.PartBodyGaze->CanLookAtBlow() || bLookLying) && (!BlowWay.IsNearlyZero() || bLookDown) && LookHead &&
 				LookHead->IsValidBodyInstance())
 			{
 				FVector Point = Body.FramePointCm - BlowWay * Body.Tuning.Behaviour.LookReachCm;
 				Point.Z = LookHead->GetCOMPosition().Z;
 				FVector ViewerCm;
-				bool bAtViewer = Body.NearestViewer(Body.Tuning.Behaviour.LookViewerCm, ViewerCm);
+				bool bAtViewer = Body.PartBodyGaze->NearestViewer(Body.Tuning.Behaviour.LookViewerCm, ViewerCm);
 				if (bLookDown)
 				{
 					Point = Body.FramePointCm;

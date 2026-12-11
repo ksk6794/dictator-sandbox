@@ -1,4 +1,5 @@
 #include "SandboxStruggle.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -193,7 +194,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 						Point = Target[Limb] + (Point - Target[Limb]).GetClampedToMaxSize(StepCm);
 					}
 				}
-				Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Point);
+				Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Point);
 				Target[Limb] = Point;
 			}
 		}
@@ -240,7 +241,7 @@ void FSandboxStruggle::Tick(double DeltaTime)
 			}
 			else
 			{
-				Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Frame->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInFrame[Limb]));
+				Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Frame->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInFrame[Limb]));
 			}
 		}
 		// The limb's muscles: in by the vigour while it is pulled in, out over struggle_blend_s (nothing at all while every share is 0).
@@ -272,7 +273,7 @@ void FSandboxStruggle::PlaceLimb(int32 Limb, const FVector& Point, double Weight
 		return;
 	}
 	// (AQ-12, the night's review: a limb the claims refuse is not bent or ranged either, and keeps its target.)
-	if (!Body.MayWriteLimb(ESandboxLimbUser::HoldAnswer, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
+	if (!Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::HoldAnswer, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
 	{
 		return;
 	}
@@ -280,7 +281,7 @@ void FSandboxStruggle::PlaceLimb(int32 Limb, const FVector& Point, double Weight
 	{
 		if (Limb < 2)
 		{
-			LimbPole[Limb] = Body.ArmPoleAcross(Limb, Point);
+			LimbPole[Limb] = Body.PartBodyLimbs->ArmPoleAcross(Limb, Point);
 		}
 		else
 		{
@@ -298,7 +299,7 @@ void FSandboxStruggle::PlaceLimb(int32 Limb, const FVector& Point, double Weight
 	{
 		Animation->SetLimbRanges(End, RootLimits, MiddleLimits);
 	}
-	Body.WriteLimbTarget(ESandboxLimbUser::HoldAnswer, TEXT("Struggle"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.StruggleBlendS);
+	Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::HoldAnswer, TEXT("Struggle"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.StruggleBlendS);
 	Target[Limb] = Point;
 }
 

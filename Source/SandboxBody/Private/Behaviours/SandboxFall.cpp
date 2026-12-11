@@ -1,4 +1,5 @@
 #include "SandboxFall.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodySupport.h"
 #include "SandboxBodyPose.h"
 #include "SandboxBodyMuscles.h"
@@ -114,7 +115,7 @@ void FSandboxFall::Tick(double DeltaTime)
 			}
 			Run.ReleaseWeight[Side] = WeightNow;
 			Run.CatchPoint[Side] = Carrier->GetUnrealWorldTransform().TransformPositionNoScale(Run.CatchLocal[Side]);
-			Body.MoveLimb(ESandboxLimbUser::Fall, *Released, End, Run.CatchPoint[Side]);
+			Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Fall, *Released, End, Run.CatchPoint[Side]);
 			// (fall.catch_in_chest: let go in the frame it was solved in, or its turns would step to the component's.)
 			if (Run.bCatchInChest[Side])
 			{
@@ -202,7 +203,7 @@ void FSandboxFall::Tick(double DeltaTime)
 					const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(GuardHands[Body.GuardSecond]);
 					if (End != INDEX_NONE)
 					{
-						Body.WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("FallGuardRelease"), *Released, End, Body.GuardSecondPointCm, 0.0, Fall.CatchBlendS);
+						Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("FallGuardRelease"), *Released, End, Body.GuardSecondPointCm, 0.0, Fall.CatchBlendS);
 					}
 				}
 			}
@@ -492,7 +493,7 @@ void FSandboxFall::Tick(double DeltaTime)
 			if (!Run.bCatching[Side])
 			{
 				// (AQ-12, the night's review: an arm a scenario's own target holds is not bent, ranged or framed for the catch.)
-				if (!Body.MayWriteLimb(ESandboxLimbUser::Fall, End, FSandboxLimbClaims::EWrite::Place))
+				if (!Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::Fall, End, FSandboxLimbClaims::EWrite::Place))
 				{
 					continue;
 				}
@@ -503,7 +504,7 @@ void FSandboxFall::Tick(double DeltaTime)
 				// 22 of 96 falls.)
 				// (ArmPoleAcross: the upper arm is the hand's grandparent, upperarm_l or upperarm_r.)
 				const bool bLeft = Side == 0;
-				const FVector Pole = Body.ArmPoleAcross(Side, Point);
+				const FVector Pole = Body.PartBodyLimbs->ArmPoleAcross(Side, Point);
 				// Blended by the joints' turns, as the guard's arm (FSandboxLimbTarget::bJointBlend), coming in and going: blended by where
 				// the hand is, the hand passed near its shoulder and the elbow's target turned over, up to 175 degrees in a frame, in 3 of 174
 				// scenarios (the head struck in fewer falls by hand that way: docs/testing.md, "R3").
@@ -522,7 +523,7 @@ void FSandboxFall::Tick(double DeltaTime)
 				// (fall.catch_least_s: a catch begun with less than catch_blend_s to the impact still comes in over catch_blend_s, after
 				// the impact if it must. Brought in over the time left, 0.05 s, the arm thrown at the wall jerked the body over in two of
 				// five nudges and broke C25's limit in one; at its own pace the body stood in all five.)
-				Body.WriteLimbTarget(ESandboxLimbUser::Fall, TEXT("FallCatch"), *Animation, End, Point, 1.0, Fall.CatchBlendS);
+				Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Fall, TEXT("FallCatch"), *Animation, End, Point, 1.0, Fall.CatchBlendS);
 				Run.bCatchInChest[Side] = Fall.CatchInChest > 0.5;
 				if (Run.bCatchInChest[Side])
 				{
@@ -535,7 +536,7 @@ void FSandboxFall::Tick(double DeltaTime)
 			}
 			else
 			{
-				if (Body.MoveLimb(ESandboxLimbUser::Fall, *Animation, End, Point) && Run.bCatchInChest[Side])
+				if (Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Fall, *Animation, End, Point) && Run.bCatchInChest[Side])
 				{
 					Animation->SetLimbBoneFrame(End, Body.Mesh->GetBoneIndex(Body.Tuning.Rig.Chest), Run.CatchLocal[Side]);
 				}
@@ -647,7 +648,7 @@ void FSandboxFall::ReleaseCatch(int32 Side, const FVector& Point)
 	// and the hinge stay as the catch began (a change of fall.catch_joint_blend in the middle of one does not change them half way through
 	// the weight), and the weight goes down from where it is (1 once the catch has come in, less when it is let go sooner).
 	Animation->SetLimbBend(End, Run.CatchPole[Side], FVector::XAxisVector, /*bEaseTwice*/ Run.bCatchJoint[Side], /*bAnatomicHinge*/ Run.bCatchJoint[Side]);
-	Body.WriteLimbTarget(ESandboxLimbUser::Fall, TEXT("FallCatchRelease"), *Animation, End, Point, 0.0, Body.Tuning.Poses.FallBlendS);
+	Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Fall, TEXT("FallCatchRelease"), *Animation, End, Point, 0.0, Body.Tuning.Poses.FallBlendS);
 	Run.bReleasing[Side] = true;
 	Run.ReleaseWeight[Side] = Animation->GetLimbWeight(End);
 }

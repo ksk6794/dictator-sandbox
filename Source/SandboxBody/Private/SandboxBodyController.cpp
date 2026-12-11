@@ -1,4 +1,6 @@
 #include "SandboxBodyController.h"
+#include "SandboxBodyLimbs.h"
+#include "SandboxBodyGaze.h"
 #include "SandboxBodySupport.h"
 #include "SandboxBodyFeet.h"
 #include "SandboxBodyPalms.h"
@@ -86,6 +88,10 @@ using SandboxUnits::TorqueToUnreal;
 
 USandboxBodyController::USandboxBodyController()
 {
+	PartBodyLimbsOwner = MakeUnique<FSandboxBodyLimbs>(*this);
+	PartBodyLimbs = static_cast<FSandboxBodyLimbs*>(PartBodyLimbsOwner.Get());
+	PartBodyGazeOwner = MakeUnique<FSandboxBodyGaze>(*this);
+	PartBodyGaze = static_cast<FSandboxBodyGaze*>(PartBodyGazeOwner.Get());
 	PartBodySupportOwner = MakeUnique<FSandboxBodySupport>(*this);
 	PartBodySupport = static_cast<FSandboxBodySupport*>(PartBodySupportOwner.Get());
 	PartBodyFeetOwner = MakeUnique<FSandboxBodyFeet>(*this);
@@ -1250,7 +1256,7 @@ void USandboxBodyController::TellCommand(ESandboxCommand Command)
 	if (Tuning.Life.CommandLook > 0.5 && Tuning.Behaviour.LookAtBlow > 0.5 && IsUpright() && !IsPosedFromOutside() && LookBlowDueS < 0.0)
 	{
 		FVector ViewerCm;
-		if (NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
+		if (PartBodyGaze->NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
 		{
 			LookBlowPointCm = ViewerCm;
 			bLookBlowAtViewer = true;
@@ -1466,186 +1472,6 @@ bool USandboxBodyController::IsBraced() const
 {
 	return AskedTone == static_cast<int32>(ESandboxTone::Braced) || (BraceFromS >= 0.0 && ElapsedS >= BraceFromS && ElapsedS < BraceUntilS) ||
 		(Perceiver->AnticipateFromS >= 0.0 && ElapsedS < Perceiver->AnticipateUntilS);
-}
-
-void USandboxBodyController::UpdateLimbClaims(double DeltaTime)
-{
-	SANDBOX_SCOPE(UpdateLimbClaims);
-	// R10, step 3: every user's ask, made from its own state as this tick's decisions are taken (after the fall's run and the get-up's,
-	// before the held arm, the steps and the fall's reach of this tick, whose asks are then a tick old in the record). Read only: nothing
-	// here changes a target; the held arm asks whether it holds its arm (UpdateHeldArms).
-	LimbClaims.BeginTick();
-	// A scenario's own targets (SetFootTarget from outside), and the fall's reach (N6), which places the hands through the same call.
-	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
-	static const ESandboxLimb EndLimbs[4] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm, ESandboxLimb::LeftLeg, ESandboxLimb::RightLeg };
-	for (int32 End = 0; End < 4 && PlacedFeet.Num() > 0; ++End)
-	{
-		if (PlacedFeet.Contains(Mesh->GetBoneIndex(Ends[End])))
-		{
-			LimbClaims.Ask(EndLimbs[End], ESandboxLimbUser::Script);
-		}
-	}
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		// R3's catch, coming in, holding or easing out.
-		if (FallRunner->Run.bCatching[Side] || FallRunner->Run.bReleasing[Side])
-		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Fall);
-		}
-		// The steps' feet, swinging or planted, of a body that stands (a lying body keeps the placement its standing left: the struggle
-		// found its legs held by balance in the record).
-		if (Placement[Side].Mode != EPlacement::None && IsUpright())
-		{
-			LimbClaims.Ask(LegLimbs[Side], ESandboxLimbUser::Balance);
-		}
-	}
-	// The cover of a struck place, and a get-up turned back and lowered (the whole body: the protective pose, or the clip run back).
-	const bool bCovering = Tuning.Behaviour.Protect > 0.5 && ElapsedS < Cover->UntilS;
-	const bool bLowering = States.Now == ESandboxBodyState::GetUp && GetUpRunner->Run.bLowering;
-	if ((Cover->bPosed && bCovering) || bLowering)
-	{
-		LimbClaims.AskAll(ESandboxLimbUser::Protect);
-	}
-	// Staying down covered while afraid with the player near.
-	if (Cover->bPosed && !bCovering)
-	{
-		LimbClaims.AskAll(ESandboxLimbUser::Disposition);
-	}
-	if (GuardSide == 0 || GuardSide == 1)
-	{
-		LimbClaims.Ask(ArmLimbs[GuardSide], ESandboxLimbUser::Guard);
-	}
-	// L7 (perception.guard_both): the second guarding arm too.
-	if (GuardSecond == 0 || GuardSecond == 1)
-	{
-		LimbClaims.Ask(ArmLimbs[GuardSecond], ESandboxLimbUser::Guard);
-	}
-	// R5, C37: the hand that holds the face is an arm to the face, as the guard's; C38's two hands at the belly the same. Laid as a palm
-	// (L3), they are the palm's (decision 140, item 3: above the cover and the guard).
-	if (FaceHold->HandSide == 0 || FaceHold->HandSide == 1)
-	{
-		LimbClaims.Ask(ArmLimbs[FaceHold->HandSide], PalmRun[FaceHold->HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard);
-	}
-	if (BellyHold->bOn && BellyHold->bPlaced)
-	{
-		LimbClaims.Ask(ArmLimbs[0], PalmRun[0].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard);
-		LimbClaims.Ask(ArmLimbs[1], PalmRun[1].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard);
-	}
-	// Audit 10 (life.hold_hand, life.hurt_leg): the hand at what holds the trunk and the hand on a hurt thigh are palms too.
-	if (HoldHand->HandSide >= 0 && PalmRun[HoldHand->HandSide].bOn)
-	{
-		LimbClaims.Ask(ArmLimbs[HoldHand->HandSide], ESandboxLimbUser::Palm);
-	}
-	if (HurtLeg->HandSide >= 0 && PalmRun[HurtLeg->HandSide].bOn)
-	{
-		LimbClaims.Ask(ArmLimbs[HurtLeg->HandSide], ESandboxLimbUser::Palm);
-	}
-	if (HurtTrunk->HandSide >= 0 && PalmRun[HurtTrunk->HandSide].bOn)
-	{
-		LimbClaims.Ask(ArmLimbs[HurtTrunk->HandSide], ESandboxLimbUser::Palm);
-	}
-	// L3: the palms on the face after a knockdown and over a cover on the floor (nothing while neither is on).
-	for (int32 Side = 0; Side < 2 && (KnockdownFace->bOn || CoverPalms->bOn); ++Side)
-	{
-		if ((KnockdownFace->bOn && KnockdownFace->bPalm[Side]) || (CoverPalms->bOn && CoverPalms->bPalm[Side]))
-		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
-		}
-	}
-	// And a hold's hand while it is let go (ReleaseHoldHand), as R3's catch easing out: it still has weight; a palm's the same, as a palm.
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (PalmRun[Side].bLetting)
-		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
-		}
-		else if (bHoldReleasing[Side])
-		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Guard);
-		}
-	}
-	// R2's held arm: a hand on its chain while a clip leads the body (UpdateHeldArms answers it if it holds the arm). Not the arm of a hand
-	// offered and taken: that hand helps the body up (give_hand), and the arm goes with the clip, held where the player's hand has it.
-	// The same for the arm by which a pull leads the body through a walk (balance.pull_walk): it goes with the hand.
-	const bool bArmAnsweredGettingUp = States.Now == ESandboxBodyState::GetUp && !GetUpRunner->Run.bRolling && !GetUpRunner->Run.Path.IsEmpty();
-	if ((bArmAnsweredGettingUp || PullWalker->Run.bActive) && FMath::RoundToInt32(Tuning.GetUp.ArmAnswer) > 0)
-	{
-		for (int32 Side = 0; Side < 2; ++Side)
-		{
-			if (Offer->Run.bActive && Offer->Run.bTaken && Side == Offer->Run.Side)
-			{
-				continue;
-			}
-			for (const FSandboxBodyHold& Each : Sense.Holds)
-			{
-				if (Each.Bone == HeldChain[Side][0] || Each.Bone == HeldChain[Side][1] || Each.Bone == HeldChain[Side][2])
-				{
-					LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::HoldAnswer);
-					break;
-				}
-			}
-		}
-	}
-	// A commanded get-up under way, and the arm of a hand offered (its side as chosen by the last tick).
-	if (bGetUpCommanded && States.Now == ESandboxBodyState::GetUp)
-	{
-		LimbClaims.AskAll(ESandboxLimbUser::Command);
-	}
-	if (Offer->Run.bActive && Offer->Run.bPlaced && (Offer->Run.Side == 0 || Offer->Run.Side == 1))
-	{
-		LimbClaims.Ask(ArmLimbs[Offer->Run.Side], ESandboxLimbUser::Command);
-	}
-	// A struggle's attempt: the limbs it pulls in, as the hold's answer (the arms and the legs held).
-	for (int32 Side = 0; Side < 2 && Struggle->Run.bAttempting; ++Side)
-	{
-		if (Struggle->bPlaced[Side])
-		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::HoldAnswer);
-		}
-		if (Struggle->bPlaced[2 + Side])
-		{
-			LimbClaims.Ask(LegLimbs[Side], ESandboxLimbUser::HoldAnswer);
-		}
-	}
-	// Decision 202: the palms on the tabletop, laid and being let go.
-	for (int32 Side = 0; Side < 2; ++Side)
-	{
-		if (TablePalms->Run.bPlaced[Side] || TablePalms->Run.bReleasing[Side])
-		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Palm);
-		}
-		if ((TablePalms->Run.bStepPlaced || TablePalms->Run.bStepReleasing) && TablePalms->Run.StepSide == Side)
-		{
-			LimbClaims.Ask(LegLimbs[Side], ESandboxLimbUser::Palm);
-		}
-		// Decision 203: the graded guard's arms.
-		if (bGradedPlaced[Side])
-		{
-			LimbClaims.Ask(ArmLimbs[Side], ESandboxLimbUser::Guard);
-		}
-	}
-	LimbClaims.EndTick(ElapsedS, DeltaTime);
-	// Measuring only (decision 137): palms that hold a place of a body that lies, or are being let go from one.
-	BehaviourView.bPalmsHoldLyingNow = States.Now == ESandboxBodyState::Lying &&
-		(KnockdownFace->bOn || CoverPalms->bOn || ((PalmRun[0].bOn || PalmRun[0].bLetting || PalmRun[1].bOn || PalmRun[1].bLetting) && !IsUpright()));
-}
-
-FVector USandboxBodyController::ArmPoleAcross(int32 Side, const FVector& Point) const
-{
-	const FSandboxSensedBody* Upper = SenseBody(HeldChain[Side][2]);
-	const FVector Shoulder = Upper && Upper->IsValidBodyInstance() ? Upper->GetUnrealWorldTransform().GetLocation() : Mesh->GetBoneLocation(HeldChain[Side][2]);
-	const bool bLeft = Side == 0;
-	const FVector Reach = Mesh->GetComponentTransform().InverseTransformVectorNoScale(Point - Shoulder).GetSafeNormal();
-	const FVector Ways[3] = { FVector(bLeft ? 0.4 : -0.4, -1.0, -0.3).GetSafeNormal(), FVector(bLeft ? 0.6 : -0.6, 0.0, -1.0).GetSafeNormal(),
-		FVector(bLeft ? 1.0 : -1.0, 0.0, 0.3).GetSafeNormal() };
-	constexpr double AlongArm = 0.8;
-	FVector Across = Ways[0];
-	if (FMath::Abs(Ways[0] | Reach) >= AlongArm)
-	{
-		Across = FMath::Abs(Ways[1] | Reach) <= FMath::Abs(Ways[2] | Reach) ? Ways[1] : Ways[2];
-	}
-	const FVector Pole = (Across - Reach * (Across | Reach)).GetSafeNormal();
-	return Pole.IsNearlyZero() ? Across : Pole;
 }
 
 double USandboxBodyController::PelvisOverFloorCm() const
@@ -1981,11 +1807,6 @@ void USandboxBodyController::FollowParams()
 	UE_LOG(LogSandbox, Display, TEXT("Body controller: new tuning values applied (change %d)"), TuningChangeCount);
 }
 
-bool USandboxBodyController::CanLookAtBlow() const
-{
-	return IsUpright() || (Tuning.Life.RiseHit > 0.5 && States.Now == ESandboxBodyState::GetUp);
-}
-
 void USandboxBodyController::RequestTone(ESandboxTone Level, double Seconds)
 {
 	PartBodyMuscles->RequestTone(Level, Seconds);
@@ -1993,419 +1814,12 @@ void USandboxBodyController::RequestTone(ESandboxTone Level, double Seconds)
 
 double USandboxBodyController::NearestViewerCm() const
 {
-	// Over the floor, to the nearest body: a player who stands 60 cm from a body that lies is 60 cm from it, whatever the head's height.
-	double BestCm = -1.0;
-	for (const FSandboxSeen& Thing : Sense.Seen)
-	{
-		if (Thing.Kind != ESandboxSeenKind::Viewer || !Mesh)
-		{
-			continue;
-		}
-		for (const FSandboxSensedBody& Each : SensedBodies())
-		{
-			if (const FSandboxSensedBody* Body = &Each; Body->IsValidBodyInstance())
-			{
-				const double DistanceCm = FVector::Dist2D(Thing.LocationCm, Body->GetCOMPosition());
-				BestCm = BestCm < 0.0 ? DistanceCm : FMath::Min(BestCm, DistanceCm);
-			}
-		}
-	}
-	return BestCm;
-}
-
-void USandboxBodyController::MeasureViewer()
-{
-	SANDBOX_SCOPE(MeasureViewer);
-	// Read only: what it was told and where its bodies are. What staying down and the get-up decide on is worked out always; the
-	// rest is measured for a subscriber only (AQ-13).
-	const double ViewerCm = NearestViewerCm();
-	Sense.ViewerCm = ViewerCm;
-	if (!Telemetry.IsRead())
-	{
-		return;
-	}
-	BehaviourView.ViewerLastCm = ViewerCm;
-	if (ViewerCm < 0.0)
-	{
-		return;
-	}
-	++BehaviourView.ViewerFrames;
-	BehaviourView.ViewerMinCm = BehaviourView.ViewerMinCm < 0.0 ? ViewerCm : FMath::Min(BehaviourView.ViewerMinCm, ViewerCm);
-	if (ElapsedS >= ViewerSeriesNextS - KINDA_SMALL_NUMBER)
-	{
-		KeepLatest(BehaviourView.ViewerSeries, Telemetry.LogLimit);
-		BehaviourView.ViewerSeries.Add(FVector2D(ElapsedS, ViewerCm));
-		ViewerSeriesNextS = ElapsedS + 0.25;
-	}
-}
-
-void USandboxBodyController::UpdateGaze(double DeltaTime, const FVector& Facing)
-{
-	SANDBOX_SCOPE(UpdateGaze);
-	const FSandboxPerceptionTuning& Look = Tuning.Perception;
-	const FSandboxSensedBody* Head = SenseBody(Tuning.Rig.Head);
-	if (!Head || NeckMeshIndex == INDEX_NONE)
-	{
-		return;
-	}
-	const FVector Eye = Head->GetCOMPosition();
-	// What it attends to: a threat first, the one nearest its contact; else the nearest thing it has noticed that moves. It stays on a
-	// thing for gaze_dwell_s before another may take its place, unless that one is a threat.
-	const FSandboxSeen* Threat = nullptr;
-	const FSandboxSeen* Mover = nullptr;
-	const FSandboxSeen* Current = nullptr;
-	double MoverCm = TNumericLimits<double>::Max();
-	double ThreatS = TNumericLimits<double>::Max();
-	for (const FSandboxSeen& Thing : Sense.Seen)
-	{
-		const FSeenTrack* Track = SeenTracks.FindByPredicate([&Thing](const FSeenTrack& Each) { return Each.Name == Thing.Name; });
-		if (!Track || Track->InViewS < Look.NoticeS - KINDA_SMALL_NUMBER)
-		{
-			continue;
-		}
-		if (Thing.Name == GazeOn)
-		{
-			Current = &Thing;
-		}
-		if (Track->bThreat && (!Threat || Track->TimeToContactS < ThreatS))
-		{
-			Threat = &Thing;
-			ThreatS = Track->TimeToContactS;
-		}
-		const double DistanceCm = FVector::Dist(Thing.LocationCm, Eye);
-		if (Thing.VelocityCmS.Size() >= Look.GazeMoveMps * 100.0 && DistanceCm < MoverCm)
-		{
-			Mover = &Thing;
-			MoverCm = DistanceCm;
-		}
-	}
-	const bool bDwelling = Current && ElapsedS - GazeOnSinceS < Look.GazeDwellS;
-	// Only an upright body whose pose is its own looks about: falling, lying, getting up or posed from outside, the head goes back.
-	const bool bLooks = IsUpright() && States.Now != ESandboxBodyState::GetUp && !IsPosedFromOutside();
-	// After a threat, the place it is held at (N5 step 3): felt, so looked at whether it was in view or not.
-	const FSandboxBodyHold* Held = nullptr;
-	if (bLooks && !Threat)
-	{
-		for (const FSandboxBodyHold& Hold : Sense.Holds)
-		{
-			// A hold on the head moves with the head: the neck would chase it. The strongest other is looked at.
-			if (GroupOf(Hold.Bone) != ESandboxMuscleGroup::Neck && (!Held || Hold.ForceN > Held->ForceN))
-			{
-				Held = &Hold;
-			}
-		}
-	}
-	const FSandboxSeen* Target = !bLooks || Held ? nullptr : Threat ? Threat : bDwelling ? Current : Mover ? Mover : Current;
-	const FName TargetName = Held ? Held->Holder : Target ? Target->Name : NAME_None;
-	const FVector TargetCm = Held ? Held->PointCm : Target ? Target->LocationCm : FVector::ZeroVector;
-	if (TargetName != GazeOn)
-	{
-		GazeOn = TargetName;
-		GazeOnSinceS = ElapsedS;
-		++PerceptionView.GazeShifts;
-	}
-	// The way to it, seen from the chest as the reference pose has it: yaw about up, pitch about the side.
-	double GoalYawDeg = 0.0;
-	double GoalPitchDeg = 0.0;
-	if (Target || Held)
-	{
-		GazeGoalToward(TargetCm, GoalYawDeg, GoalPitchDeg);
-		GazePointCm = TargetCm;
-		GazePointAtS = ElapsedS;
-		const double ErrorDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Facing | (TargetCm - Eye).GetSafeNormal(), -1.0, 1.0)));
-		++PerceptionView.GazeFrames;
-		PerceptionView.GazeErrorSumDeg += ErrorDeg;
-		if (Held)
-		{
-			++PerceptionView.GazeHoldFrames;
-			PerceptionView.GazeHoldErrorSumDeg += ErrorDeg;
-		}
-	}
-	const bool bAtLimit = FMath::Abs(GoalYawDeg) > Look.GazeMaxYawDeg || FMath::Abs(GoalPitchDeg) > Look.GazeMaxPitchDeg;
-	PerceptionView.GazeAtLimitFrames += bAtLimit ? 1 : 0;
-	GoalYawDeg = FMath::Clamp(GoalYawDeg, -Look.GazeMaxYawDeg, Look.GazeMaxYawDeg);
-	GoalPitchDeg = FMath::Clamp(GoalPitchDeg, -Look.GazeMaxPitchDeg, Look.GazeMaxPitchDeg);
-	GazeClaims.Ask(ESandboxGazeUser::Perception, GoalYawDeg, GoalPitchDeg);
-}
-
-bool USandboxBodyController::ClaimLimbWrite(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind)
-{
-	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
-	static const ESandboxLimb EndLimbs[4] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm, ESandboxLimb::LeftLeg, ESandboxLimb::RightLeg };
-	const FName EndBone = Mesh ? Mesh->GetBoneName(EndMeshBoneIndex) : NAME_None;
-	for (int32 Slot = 0; Slot < 4; ++Slot)
-	{
-		if (EndBone != Ends[Slot])
-		{
-			continue;
-		}
-		const ESandboxLimbUser Holder = LimbClaims.Holder(EndLimbs[Slot]);
-		const ESandboxLimbUser Placer = LimbClaims.GetPlacer(EndLimbs[Slot]);
-		const bool bRefuse = Tuning.Behaviour.LimbsByClaims > 0.5;
-		// The first write against the claims of each kind in a run, in the log (the counts are the record's): logged when the write was
-		// counted against the claims, so that the log and the count agree (the night's review: a move of a target its user lets go is not).
-		const ESandboxLimbUser Against = Kind == FSandboxLimbClaims::EWrite::LetGo ? Placer : Holder;
-		const int32 AgainstBefore = Against != ESandboxLimbUser::None ? LimbClaims.GetWritesAgainst(EndLimbs[Slot], User, Against) : 0;
-		const bool bAhead = LimbClaims.Write(EndLimbs[Slot], User, Kind, bRefuse);
-		if (Against != ESandboxLimbUser::None && LimbClaims.GetWritesAgainst(EndLimbs[Slot], User, Against) > AgainstBefore)
-		{
-			static const TCHAR* Kinds[3] = { TEXT("places"), TEXT("moves"), TEXT("lets go")};
-			const FString Key = FString::Printf(TEXT("%s|%s|%s|%d"), FSandboxLimbClaims::UserName(User), FSandboxLimbClaims::UserName(Against),
-				FSandboxLimbClaims::LimbName(EndLimbs[Slot]), static_cast<int32>(Kind));
-			if (!LimbWritersLogged.Contains(Key))
-			{
-				LimbWritersLogged.Add(Key);
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: AQ-12 at %.3f s: %s %s the %s against the claims, which give it to %s%s"), ElapsedS,
-					FSandboxLimbClaims::UserName(User), Kinds[static_cast<int32>(Kind)], FSandboxLimbClaims::LimbName(EndLimbs[Slot]),
-					FSandboxLimbClaims::UserName(Against), bAhead ? TEXT("") : TEXT(" (refused)"));
-			}
-		}
-		return bAhead;
-	}
-	return true;
-}
-
-bool USandboxBodyController::MayWriteLimb(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind)
-{
-	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
-	static const ESandboxLimb EndLimbs[4] = { ESandboxLimb::LeftArm, ESandboxLimb::RightArm, ESandboxLimb::LeftLeg, ESandboxLimb::RightLeg };
-	if (Tuning.Behaviour.LimbsByClaims <= 0.5)
-	{
-		return true;
-	}
-	const FName EndBone = Mesh ? Mesh->GetBoneName(EndMeshBoneIndex) : NAME_None;
-	for (int32 Slot = 0; Slot < 4; ++Slot)
-	{
-		if (EndBone == Ends[Slot])
-		{
-			return !LimbClaims.IsAgainst(EndLimbs[Slot], User, Kind) || ClaimLimbWrite(User, EndMeshBoneIndex, Kind);
-		}
-	}
-	return true;
-}
-
-bool USandboxBodyController::WriteLimbTarget(ESandboxLimbUser User, const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation,
-	double Weight, double BlendS)
-{
-	if (!ClaimLimbWrite(User, EndMeshBoneIndex, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
-	{
-		return false;
-	}
-	WriteLimbTargetClaimed(Writer, Animation, EndMeshBoneIndex, WorldLocation, Weight, BlendS);
-	return true;
-}
-
-bool USandboxBodyController::MoveLimb(ESandboxLimbUser User, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, const FTransform* Frame,
-	const FQuat* EndFrame, double EndLimitWeight, double ReachShare)
-{
-	if (!ClaimLimbWrite(User, EndMeshBoneIndex, FSandboxLimbClaims::EWrite::Move))
-	{
-		return false;
-	}
-	Animation.MoveLimbTarget(EndMeshBoneIndex, WorldLocation, Frame, EndFrame, EndLimitWeight, ReachShare);
-	return true;
-}
-
-void USandboxBodyController::WriteLimbTargetClaimed(const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation,
-	double Weight, double BlendS)
-{
-	static const FName Ends[4] = { FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
-	const FName EndBone = Mesh ? Mesh->GetBoneName(EndMeshBoneIndex) : NAME_None;
-	for (int32 Slot = 0; Slot < 4; ++Slot)
-	{
-		if (EndBone != Ends[Slot])
-		{
-			continue;
-		}
-		if (LimbWriterAtS[Slot] == ElapsedS && LimbWriter[Slot] && FCString::Strcmp(LimbWriter[Slot], Writer) != 0)
-		{
-			const FString Pair = FString::Printf(TEXT("%s then %s on %s"), LimbWriter[Slot], Writer, *EndBone.ToString());
-			if (!LimbWritersLogged.Contains(Pair))
-			{
-				LimbWritersLogged.Add(Pair);
-				UE_LOG(LogSandbox, Display, TEXT("Body controller: AQ-12 limb writers at %.3f s: %s (weight %.2f) in one tick"), ElapsedS, *Pair, Weight);
-			}
-		}
-		LimbWriter[Slot] = Writer;
-		LimbWriterAtS[Slot] = ElapsedS;
-	}
-	Animation.SetLimbTarget(EndMeshBoneIndex, WorldLocation, Weight, BlendS);
-}
-
-void USandboxBodyController::AskGazeToward(ESandboxGazeUser User, const FVector& PointCm)
-{
-	// Decision 435 (life.cover_peek): a covered body's peek is its look let past the gaze's bounds, toward where the player is: a turn
-	// of the neck when he stands beside a body on its back, a lift of the head when he stands before one sitting bowed. Here and not in
-	// behaviour.watch_lying's look alone, so that a perceiving gaze (a session with -Perception) is let past them as well. (A written
-	// pose for the player at the side, the neck turned 40 degrees, turned a sitting body's bowed head sideways.)
-	const double Peek = FMath::SmoothStep(0.0, 1.0, Cover->PeekShare);
-	const FSandboxPerceptionTuning& Look = Tuning.Perception;
-	const double MaxYawDeg = FMath::Lerp(Look.GazeMaxYawDeg, FMath::Max(Tuning.Life.CoverPeekYawDeg, Look.GazeMaxYawDeg), Peek);
-	const double MaxPitchDeg = FMath::Lerp(Look.GazeMaxPitchDeg, FMath::Max(Tuning.Life.CoverPeekPitchDeg, Look.GazeMaxPitchDeg), Peek);
-	if (!GazeClaims.WouldHold(User))
-	{
-		return;
-	}
-	double GoalYawDeg = 0.0;
-	double GoalPitchDeg = 0.0;
-	GazeGoalToward(PointCm, GoalYawDeg, GoalPitchDeg);
-	GazePointCm = PointCm;
-	GazePointAtS = ElapsedS;
-	GazeClaims.Ask(User, FMath::Clamp(GoalYawDeg, -MaxYawDeg, MaxYawDeg), FMath::Clamp(GoalPitchDeg, -MaxPitchDeg, MaxPitchDeg));
-}
-
-void USandboxBodyController::ResolveGaze(double DeltaTime)
-{
-	// (Only the gaze's own pace moves it: one step a tick, whoever asked. A gaze nobody asks for comes back at the same pace, not at
-	// once and not never; a holder with no goal leaves it as it is.)
-	if (GazeClaims.Holder() == ESandboxGazeUser::None)
-	{
-		if (GazeYawDeg != 0.0 || GazePitchDeg != 0.0 || GazeYawRateDps != 0.0 || GazePitchRateDps != 0.0)
-		{
-			StepGaze(DeltaTime, 0.0, 0.0);
-		}
-	}
-	else if (GazeClaims.HasGoal())
-	{
-		StepGaze(DeltaTime, GazeClaims.YawDeg(), GazeClaims.PitchDeg());
-	}
+	return PartBodyGaze->NearestViewerCm();
 }
 
 bool USandboxBodyController::GetLookPoint(double MaxViewerCm, FVector& OutCm, FName& OutWhat) const
 {
-	// Fixed: the face may be posed before the controller's tick of a frame or after it, so a turn of the neck two frames of
-	// 1/90 s old and a little is still this moment's.
-	constexpr double LookFreshS = 0.03;
-	static const FName GazeName(TEXT("gaze"));
-	static const FName ViewerName(TEXT("viewer"));
-	if (GazePointAtS >= 0.0 && ElapsedS - GazePointAtS <= LookFreshS)
-	{
-		OutCm = GazePointCm;
-		OutWhat = GazeName;
-		return true;
-	}
-	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
-	if (!Head)
-	{
-		return false;
-	}
-	const FVector Eye = Head->GetCOMPosition();
-	double BestCm = -1.0;
-	for (const FSandboxSeen& Thing : Sense.Seen)
-	{
-		const double DistanceCm = FVector::Dist(Thing.LocationCm, Eye);
-		if (Thing.Kind == ESandboxSeenKind::Viewer && DistanceCm <= MaxViewerCm && (BestCm < 0.0 || DistanceCm < BestCm))
-		{
-			BestCm = DistanceCm;
-			OutCm = Thing.LocationCm;
-		}
-	}
-	OutWhat = ViewerName;
-	if (BestCm < 0.0)
-	{
-		return false;
-	}
-	// The player's head, not the capsule under it, which is a viewer too in a headset and nearer to a head that is low: of the
-	// viewers that stand where the nearest one does, the highest, as NearestViewer has it (the review of 4 December 2026).
-	const FVector Nearest = OutCm;
-	for (const FSandboxSeen& Thing : Sense.Seen)
-	{
-		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= Tuning.Behaviour.LookViewerTogetherCm && Thing.LocationCm.Z > OutCm.Z)
-		{
-			OutCm = Thing.LocationCm;
-		}
-	}
-	return true;
-}
-
-void USandboxBodyController::GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const
-{
-	// Not bounded here: the caller counts a goal beyond the bounds and then clamps it.
-	const FSandboxPerceptionTuning& Look = Tuning.Perception;
-	OutYawDeg = GazeYawDeg;
-	OutPitchDeg = GazePitchDeg;
-	const FSandboxSensedBody* Head = Mesh ? SenseBody(Tuning.Rig.Head) : nullptr;
-	const FSandboxSensedBody* Chest = Mesh ? SenseBody(Tuning.Rig.Chest) : nullptr;
-	if (!Head || !Chest)
-	{
-		return;
-	}
-	const FVector Eye = Head->GetCOMPosition();
-	// The way to it, seen from the chest as the reference pose has it: yaw about up, pitch about the side.
-	const FVector Way = ChestRefRotation.RotateVector(Chest->GetUnrealWorldTransform().GetRotation().UnrotateVector(PointCm - Eye)).GetSafeNormal();
-	// Straight above or below the yaw means nothing: the head keeps the yaw it has. Behind the shoulders the angle meets its seam
-	// at 180 degrees: a target there is taken whichever way round the head is nearer to, or one straight behind would swing the
-	// head from one limit to the other as it crossed the seam (found in the review of 27 November 2026).
-	const double YawDeg = FSandboxBodyProbe::GazeYawDeg(FMath::RadiansToDegrees(FMath::Atan2(-Way.X, Way.Y)), GazeYawDeg, Look.GazeHeadShare);
-	OutYawDeg = FVector2D(Way.X, Way.Y).Size() > 0.2 ? YawDeg * Look.GazeHeadShare : GazeYawDeg;
-	OutPitchDeg = FMath::RadiansToDegrees(FMath::Atan2(Way.Z, FVector2D(Way.X, Way.Y).Size())) * Look.GazeHeadShare;
-}
-
-bool USandboxBodyController::NearestViewer(double MaxCm, FVector& OutCm) const
-{
-	// Over the floor, to the nearest of the body's bodies, as NearestViewerCm measures it.
-	double BestCm = -1.0;
-	for (const FSandboxSeen& Thing : Sense.Seen)
-	{
-		if (Thing.Kind != ESandboxSeenKind::Viewer || !Mesh)
-		{
-			continue;
-		}
-		for (const FSandboxSensedBody& Each : SensedBodies())
-		{
-			if (const FSandboxSensedBody* Body = &Each; Body->IsValidBodyInstance())
-			{
-				const double DistanceCm = FVector::Dist2D(Thing.LocationCm, Body->GetCOMPosition());
-				if (DistanceCm <= MaxCm && (BestCm < 0.0 || DistanceCm < BestCm))
-				{
-					BestCm = DistanceCm;
-					OutCm = Thing.LocationCm;
-				}
-			}
-		}
-	}
-	if (BestCm < 0.0)
-	{
-		return false;
-	}
-	// The point looked at is the player's head: in a headset the player's capsule is a viewer too, standing under the head and told first,
-	// and on a near tie its middle, 80 cm below the head, was taken (the fifth window's reading of its claims). Of the viewers that stand
-	// where the nearest one does (within behaviour.look_viewer_together_cm over the floor), the highest.
-	const FVector Nearest = OutCm;
-	for (const FSandboxSeen& Thing : Sense.Seen)
-	{
-		if (Thing.Kind == ESandboxSeenKind::Viewer && FVector::Dist2D(Thing.LocationCm, Nearest) <= Tuning.Behaviour.LookViewerTogetherCm && Thing.LocationCm.Z > OutCm.Z)
-		{
-			OutCm = Thing.LocationCm;
-		}
-	}
-	return true;
-}
-
-void USandboxBodyController::StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg)
-{
-	// No faster than gaze_speed_dps, and up to that speed and down from it over gaze_rise_s: the neck's target never jumps, and
-	// never starts or stops turning in one frame. It slows so as to arrive, not to overshoot.
-	const FSandboxPerceptionTuning& Look = Tuning.Perception;
-	const double MaxDps = Look.GazeSpeedDps;
-	const double Accel = Look.GazeRiseS > 0.0 ? MaxDps / Look.GazeRiseS : TNumericLimits<double>::Max();
-	const auto Axis = [&](double& Now, double& Rate, double Goal)
-	{
-		const double Left = Goal - Now;
-		// The speed that stops on the goal with the acceleration there is.
-		const double Arrive = FMath::Sign(Left) * FMath::Min(MaxDps, FMath::Sqrt(2.0 * Accel * FMath::Abs(Left)));
-		const double Change = Accel * DeltaTime;
-		Rate = FMath::Clamp(Arrive, Rate - Change, Rate + Change);
-		double Step = Rate * DeltaTime;
-		if ((Left >= 0.0 && Step > Left) || (Left <= 0.0 && Step < Left))
-		{
-			Step = Left;
-			Rate = 0.0;
-		}
-		Now += Step;
-	};
-	Axis(GazeYawDeg, GazeYawRateDps, GoalYawDeg);
-	Axis(GazePitchDeg, GazePitchRateDps, GoalPitchDeg);
+	return PartBodyGaze->GetLookPoint(MaxViewerCm, OutCm, OutWhat);
 }
 
 void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -2464,7 +1878,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		}
 	}
 	// R10, step 1: the player as a viewer, sensed for staying down and the get-up's gate, and measured for a subscriber (read only).
-	MeasureViewer();
+	PartBodyGaze->MeasureViewer();
 	const bool bGazeSteered = bPerceptionAllowed && Tuning.Perception.Enabled > 0.5 && Tuning.Perception.Gaze > 0.5;
 	// The perceiving gaze has the head whether or not it asked for a goal this tick (no other look over it, and no rest).
 	if (bGazeSteered)
@@ -2491,7 +1905,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		// (Decision 533: a lying body's look at its leg ends as it leaves the floor; the get-up's own looks are the upright rules'.)
 		constexpr double LookLyingFrontZ = 0.3;
-		const bool bMayLook = bLookBlowLying ? States.Now == ESandboxBodyState::Lying && TrunkForward().Z >= LookLyingFrontZ : CanLookAtBlow();
+		const bool bMayLook = bLookBlowLying ? States.Now == ESandboxBodyState::Lying && TrunkForward().Z >= LookLyingFrontZ : PartBodyGaze->CanLookAtBlow();
 		if (!bMayLook || IsPosedFromOutside() || ElapsedS >= LookBlowUntilS || Tuning.Behaviour.LookAtBlow <= 0.5)
 		{
 			bLookBlowLying = false;
@@ -2521,11 +1935,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			}
 			FVector TargetCm = LookBlowPointCm;
 			FVector ViewerCm;
-			if (bLookBlowAtViewer && NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
+			if (bLookBlowAtViewer && PartBodyGaze->NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
 			{
 				TargetCm = ViewerCm;
 			}
-			AskGazeToward(ESandboxGazeUser::Blow, TargetCm);
+			PartBodyGaze->AskGazeToward(ESandboxGazeUser::Blow, TargetCm);
 		}
 	}
 	// R6 and R10 (behaviour.watch_lying; FR-48): a body that lies watches the player standing over it, after it has lain a moment.
@@ -2533,9 +1947,9 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		ElapsedS - States.EnteredS, Tuning.Behaviour.WatchLyingAfterS, IsPosedFromOutside()))
 	{
 		FVector ViewerCm;
-		if (NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
+		if (PartBodyGaze->NearestViewer(Tuning.Behaviour.WatchLyingCm, ViewerCm))
 		{
-			AskGazeToward(ESandboxGazeUser::Watch, ViewerCm);
+			PartBodyGaze->AskGazeToward(ESandboxGazeUser::Watch, ViewerCm);
 		}
 	}
 	const bool bWatching = GazeClaims.Holder() == ESandboxGazeUser::Watch;
@@ -2551,7 +1965,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	const bool bPressed = Tuning.Life.PressLook > 0.5 && Sense.Holds.IsEmpty() && SustainedContactN.Size() >= Tuning.Life.PressLookFromN;
 	if (GazeClaims.WouldHold(ESandboxGazeUser::IdleLook) && IdleLife && IdleLife->IsLookingAbout() && Sense.Holds.IsEmpty() && !bPressed)
 	{
-		AskGazeToward(ESandboxGazeUser::IdleLook, IdleLife->LookPointCm());
+		PartBodyGaze->AskGazeToward(ESandboxGazeUser::IdleLook, IdleLife->LookPointCm());
 	}
 	// Audit 10 (life.hold_look): held by a hand, a standing body looks at the hand and at whose it is, in turns. Not one that
 	// staggers: pulled off its feet it has its steps to find, and the head's turn there cost the pulled body its balance
@@ -2593,11 +2007,11 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 			FVector ViewerCm;
 			if (bAtHand)
 			{
-				AskGazeToward(ESandboxGazeUser::HoldLook, AtCm);
+				PartBodyGaze->AskGazeToward(ESandboxGazeUser::HoldLook, AtCm);
 			}
-			else if (NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
+			else if (PartBodyGaze->NearestViewer(Tuning.Behaviour.LookViewerCm, ViewerCm))
 			{
-				AskGazeToward(ESandboxGazeUser::HoldLook, ViewerCm);
+				PartBodyGaze->AskGazeToward(ESandboxGazeUser::HoldLook, ViewerCm);
 			}
 		}
 	}
@@ -2631,7 +2045,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 		ProneTurnSide = 0;
 	}
 	// The gaze stepped once, by whoever has it (AQ-12); a gaze switched off while the head is turned comes back at its own pace.
-	ResolveGaze(DeltaTime);
+	PartBodyGaze->ResolveGaze(DeltaTime);
 	// Measuring only: how far the head turned in a look at a blow, and in the watch of a lying body.
 	if (GazeClaims.Holder() == ESandboxGazeUser::Blow)
 	{
@@ -2841,7 +2255,7 @@ void USandboxBodyController::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	CarryAim->Update(DeltaTime);
 	// R10, step 3: who asks for which limb now, and who holds it.
-	UpdateLimbClaims(DeltaTime);
+	PartBodyLimbs->UpdateLimbClaims(DeltaTime);
 	// R10, step 8's rest (behaviour.give_hand): a hand offered, reaching, taken, let go (nothing at all without one).
 	if (Offer->Run.bActive || Offer->Share[0] > 0.0 || Offer->Share[1] > 0.0 || Offer->bReleasing[0] || Offer->bReleasing[1])
 	{

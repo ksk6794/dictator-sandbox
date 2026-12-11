@@ -1,4 +1,5 @@
 #include "SandboxOffer.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -157,7 +158,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 				}
 				else if (USandboxAnimInstance* Animation = Run.bPlaced ? Body.AnimInstance() : nullptr)
 				{
-					Body.MoveLimb(ESandboxLimbUser::Command, *Animation, Body.Mesh->GetBoneIndex(Hands[BestSide]), BestPoint);
+					Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Command, *Animation, Body.Mesh->GetBoneIndex(Hands[BestSide]), BestPoint);
 					Target[BestSide] = BestPoint;
 				}
 				// C39 for give_hand (read only): the body's hand's least gap to the hand it reaches for (while it reaches: not while it waits for
@@ -213,7 +214,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 			}
 			else if (USandboxAnimInstance* Animation = Run.bPlaced ? Body.AnimInstance() : nullptr)
 			{
-				Body.MoveLimb(ESandboxLimbUser::Command, *Animation, Body.Mesh->GetBoneIndex(Hands[Run.Side]), Taker->LocationCm);
+				Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Command, *Animation, Body.Mesh->GetBoneIndex(Hands[Run.Side]), Taker->LocationCm);
 				Target[Run.Side] = Taker->LocationCm;
 			}
 		}
@@ -251,7 +252,7 @@ void FSandboxOffer::Tick(double DeltaTime)
 				bReleasing[Side] = false;
 				continue;
 			}
-			Body.MoveLimb(ESandboxLimbUser::Command, *Animation, End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]));
+			Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Command, *Animation, End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]));
 		}
 	}
 	// The offering arm's muscles: in while its hand is placed, out over offer_blend_s (nothing at all while both shares are 0).
@@ -310,7 +311,7 @@ void FSandboxOffer::PlaceArm(int32 Side, const FVector& Point, double Weight)
 		return;
 	}
 	// (AQ-12, the night's review: an arm the claims refuse is not bent or ranged either, and keeps its target.)
-	if (!Body.MayWriteLimb(ESandboxLimbUser::Command, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
+	if (!Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::Command, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
 	{
 		return;
 	}
@@ -322,7 +323,7 @@ void FSandboxOffer::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	// kept, so that the target does not turn over between the two (the independent reading).
 	if ((Weight > 0.0 && !Run.bPoleSet) || Pole[Side].IsNearlyZero())
 	{
-		Pole[Side] = Body.ArmPoleAcross(Side, Point);
+		Pole[Side] = Body.PartBodyLimbs->ArmPoleAcross(Side, Point);
 		Run.bPoleSet = Weight > 0.0;
 	}
 	Animation->SetLimbBend(End, Pole[Side], FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
@@ -332,7 +333,7 @@ void FSandboxOffer::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 	}
-	Body.WriteLimbTarget(ESandboxLimbUser::Command, TEXT("Offer"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.OfferBlendS);
+	Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Command, TEXT("Offer"), *Animation, End, Point, Weight, Body.Tuning.Behaviour.OfferBlendS);
 	Target[Side] = Point;
 }
 

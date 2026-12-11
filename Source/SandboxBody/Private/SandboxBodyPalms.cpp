@@ -1,4 +1,5 @@
 #include "SandboxBodyPalms.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyStateFlow.h"
 #include "SandboxBodyPose.h"
@@ -54,7 +55,7 @@ bool FSandboxBodyPalms::PlaceArm(ESandboxLimbUser User, FName Hand, const FVecto
 		return false;
 	}
 	// AQ-12: asked of the claims first, so that a refused user does not bend another's arm either.
-	if (!Body.ClaimLimbWrite(User, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
+	if (!Body.PartBodyLimbs->ClaimLimbWrite(User, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
 	{
 		return false;
 	}
@@ -68,7 +69,7 @@ bool FSandboxBodyPalms::PlaceArm(ESandboxLimbUser User, FName Hand, const FVecto
 	{
 		Animation->SetLimbRanges(End, Shoulder, Elbow);
 	}
-	Body.WriteLimbTargetClaimed(TEXT("PlaceArm"), *Animation, End, WorldLocation, Weight, BlendS);
+	Body.PartBodyLimbs->WriteLimbTargetClaimed(TEXT("PlaceArm"), *Animation, End, WorldLocation, Weight, BlendS);
 	return true;
 }
 
@@ -86,7 +87,7 @@ void FSandboxBodyPalms::StopGuard()
 			const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSide]);
 			if (End != INDEX_NONE)
 			{
-				Body.WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("StopGuard"), *Animation, End, Body.Perceiver->GuardPointCm, 0.0, Body.Tuning.Perception.GuardBlendS);
+				Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("StopGuard"), *Animation, End, Body.Perceiver->GuardPointCm, 0.0, Body.Tuning.Perception.GuardBlendS);
 			}
 		}
 	}
@@ -98,7 +99,7 @@ void FSandboxBodyPalms::StopGuard()
 			const int32 End = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSecond]);
 			if (End != INDEX_NONE)
 			{
-				Body.WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("StopGuard"), *Animation, End, Body.GuardSecondPointCm, 0.0, Body.Tuning.Perception.GuardBlendS);
+				Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("StopGuard"), *Animation, End, Body.GuardSecondPointCm, 0.0, Body.Tuning.Perception.GuardBlendS);
 			}
 		}
 	}
@@ -437,7 +438,7 @@ bool FSandboxBodyPalms::UpdatePalm(int32 Side, double DeltaTime)
 	}
 	// AQ-12 (behaviour.limbs_by_claims): a palm refused its arm (a fall's catch still eases out of it) is laid at a later tick; it
 	// neither bends nor aims another user's arm meanwhile.
-	if (!Hold.bPlaced && !Body.ClaimLimbWrite(ESandboxLimbUser::Palm, End, FSandboxLimbClaims::EWrite::Place))
+	if (!Hold.bPlaced && !Body.PartBodyLimbs->ClaimLimbWrite(ESandboxLimbUser::Palm, End, FSandboxLimbClaims::EWrite::Place))
 	{
 		return true;
 	}
@@ -461,7 +462,7 @@ bool FSandboxBodyPalms::UpdatePalm(int32 Side, double DeltaTime)
 		{
 			Animation->SetLimbRanges(End, ShoulderRange, ElbowRange);
 		}
-		Body.WriteLimbTargetClaimed(TEXT("UpdatePalm"), *Animation, End, Wrist, 1.0, Life.PalmBlendS);
+		Body.PartBodyLimbs->WriteLimbTargetClaimed(TEXT("UpdatePalm"), *Animation, End, Wrist, 1.0, Life.PalmBlendS);
 		Hold.bPlaced = true;
 		FramePalm(Side, End, Wrist);
 		++Body.BehaviourView.PalmHolds;
@@ -471,7 +472,7 @@ bool FSandboxBodyPalms::UpdatePalm(int32 Side, double DeltaTime)
 			bLeft ? TEXT("left") : TEXT("right"), *Hold.Bone.ToString(), Body.ElapsedS, FVector::Dist(Wrist, Shoulder), ThickCm, FVector::Dist(PalmNow, Goal),
 			*FromMiddle.ToCompactString(), Hold.bHigh ? TEXT(", high") : TEXT(""));
 	}
-	else if (Body.MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Wrist))
+	else if (Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Wrist))
 	{
 		FramePalm(Side, End, Wrist);
 	}
@@ -662,7 +663,7 @@ void FSandboxBodyPalms::UpdatePalmLetting(double DeltaTime)
 				Hold.WristCm = FMath::Lerp(ChestFrame.TransformPositionNoScale(Hold.LowerFromCm), Onto, FMath::SmoothStep(0.0, 1.0, Share));
 				// The point moved, the weight's blend left as the palm had it (a palm let go before its blend was whole is not raised to its
 				// whole weight in a tick).
-				Body.MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Hold.WristCm);
+				Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Palm, *Animation, End, Hold.WristCm);
 				if (Share < 1.0)
 				{
 					continue;
@@ -699,7 +700,7 @@ void FSandboxBodyPalms::ReleaseHoldHand(ESandboxLimbUser User, int32 Side, const
 	{
 		return;
 	}
-	if (!Body.WriteLimbTarget(User, TEXT("ReleaseHoldHand"), *Animation, End, PointCm, 0.0, BlendS))
+	if (!Body.PartBodyLimbs->WriteLimbTarget(User, TEXT("ReleaseHoldHand"), *Animation, End, PointCm, 0.0, BlendS))
 	{
 		return;
 	}
@@ -760,7 +761,7 @@ void FSandboxBodyPalms::CarryHoldReleases()
 			continue;
 		}
 		HoldReleaseWeight[Side] = WeightNow;
-		Body.MoveLimb(HoldReleaseUser[Side], *Animation, End, Carrier->GetUnrealWorldTransform().TransformPositionNoScale(HoldReleaseLocal[Side]));
+		Body.PartBodyLimbs->MoveLimb(HoldReleaseUser[Side], *Animation, End, Carrier->GetUnrealWorldTransform().TransformPositionNoScale(HoldReleaseLocal[Side]));
 		if (bHoldReleaseFramed[Side])
 		{
 			Animation->SetLimbBoneFrame(End, Body.Mesh->GetBoneIndex(Body.Tuning.Rig.Chest), HoldReleaseLocal[Side]);

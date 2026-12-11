@@ -57,6 +57,8 @@ class FSandboxLieRest;
 class FSandboxIdleLife;
 class FSandboxHeadLevel;
 class FSandboxArmSwing;
+class FSandboxBodyLimbs;
+class FSandboxBodyGaze;
 class FSandboxBodySupport;
 class FSandboxBodyFeet;
 class FSandboxBodyPalms;
@@ -608,6 +610,12 @@ private:
 	 * (MakeBehaviours), never while its switch is 0. The pointers below are into the list (null: not made).
 	 */
 	TArray<TUniquePtr<FSandboxBodyBehaviour>> Behaviours;
+	/** The limbs' one writer: the claims on each hand and foot and the targets written through them (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyLimbsOwner;
+	FSandboxBodyLimbs* PartBodyLimbs = nullptr;
+	/** The gaze: who is watched, where the eyes and neck turn and how fast (audit point 9). Made with the controller, not a behaviour of the list. */
+	TUniquePtr<FSandboxBodyBehaviour> PartBodyGazeOwner;
+	FSandboxBodyGaze* PartBodyGaze = nullptr;
 	/** The support and the balance: what the body stands on, its margin, the assist's anchors and load, the sign of a fall (audit point 9). Made with the controller, not a behaviour of the list. */
 	TUniquePtr<FSandboxBodyBehaviour> PartBodySupportOwner;
 	FSandboxBodySupport* PartBodySupport = nullptr;
@@ -733,6 +741,8 @@ private:
 	friend class FSandboxHeadLevel;
 	friend class FSandboxVary;
 	friend class FSandboxArmSwing;
+	friend class FSandboxBodyLimbs;
+	friend class FSandboxBodyGaze;
 	friend class FSandboxBodySupport;
 	friend class FSandboxBodyFeet;
 	friend class FSandboxBodyPalms;
@@ -1269,9 +1279,6 @@ private:
 	FSandboxLimbClaims LimbClaims;
 	/** AQ-12: who turns the head this tick, and toward what; the gaze is stepped once a tick by ResolveGaze. */
 	FSandboxGazeClaims GazeClaims;
-	void UpdateLimbClaims(double DeltaTime);
-	double ViewerSeriesNextS = 0.0;
-	void MeasureViewer();
 	/** The last attempt was given up because the body was afraid: its fall and its lying are protected. Reset when it stands. */
 	bool bAfraidGivenUp = false;
 	/**
@@ -1301,8 +1308,6 @@ private:
 	void EndCommand(const FString& Answer);
 	/** A get_up in force interrupted (a cover after a hit, an attempt given up): ended after behaviour.command_tries times. */
 	void InterruptCommand(const TCHAR* What);
-	/** The elbow's pole for an arm placed at a point, as R3's catch chooses it (the mesh's space): across the line from the shoulder. */
-	FVector ArmPoleAcross(int32 Side, const FVector& Point) const;
 	/** Whether a hit with this impulse comes at the trunk from its front (the belly's rule, IsIntoBelly, without its band). */
 	bool IsFromFront(const FVector& HitNs) const;
 	/** The trunk's forward, a unit vector (zero when its bodies are missing). */
@@ -1316,25 +1321,13 @@ private:
 	FQuat NeckRefRotation = FQuat::Identity;
 	FQuat ChestRefRotation = FQuat::Identity;
 	int32 NeckMeshIndex = INDEX_NONE;
-	FName GazeOn;
-	double GazeOnSinceS = 0.0;
 	double GazeYawDeg = 0.0;
 	double GazePitchDeg = 0.0;
-	double GazeYawRateDps = 0.0;
-	double GazePitchRateDps = 0.0;
-	/** The point the neck was last turned toward and when (below 0: never): kept for GetLookPoint, read by nothing of the body. */
-	FVector GazePointCm = FVector::ZeroVector;
-	double GazePointAtS = -1.0;
-	/** Moves the gaze's turn toward a goal at its limited speed and acceleration. */
-	void StepGaze(double DeltaTime, double GoalYawDeg, double GoalPitchDeg);
-	void UpdateGaze(double DeltaTime, const FVector& Facing);
 	double LastHitS = -1.0;
 	/** Audit 10 (life.neck_reflex): when a hit was last felt on the head or the neck itself; -1 before the first. */
 	double LastHeadHitS = -1.0;
 	/** Audit 10 (life.rise_hit): when a rising body last felt a hit that makes it stop and look; -1: none that still holds the clip. */
 	double RiseHitS = -1.0;
-	/** Whether a look toward a blow may be made now: upright, or (life.rise_hit) getting up. */
-	bool CanLookAtBlow() const;
 	/** The guarding arm (N5 step 5): which hand (-1 none), until when, toward what, and where its point was last. */
 	int32 GuardSide = -1;
 	/** L7 (perception.guard_both): the second guarding arm, -1 none, whether it has been placed, its last point, the threat's way. */
@@ -1434,17 +1427,6 @@ private:
 	bool bLookContactTold = false;
 	/** R6 and R10 (behaviour.watch_lying): whether the lying body watches the player now. */
 	bool bWatchingLying = false;
-	/** The way to a point as the gaze's goal: yaw and pitch of the neck seen from the chest's reference pose, not bounded (the caller clamps). */
-	void GazeGoalToward(const FVector& PointCm, double& OutYawDeg, double& OutPitchDeg) const;
-	/**
-	 * A user asks for the gaze toward a point, its goal clamped to the gaze's bounds, let past them by decision 435's peek (the look at
-	 * a blow, the watch of the lying body, the look about, the look at a hand that holds). The goal is worked out when asked.
-	 */
-	void AskGazeToward(ESandboxGazeUser User, const FVector& PointCm);
-	/** The gaze stepped once, toward the goal of whoever has it this tick, or back to rest when nobody asked (AQ-12). */
-	void ResolveGaze(double DeltaTime);
-	/** The viewer's head nearest the body within MaxCm over the floor, if any. */
-	bool NearestViewer(double MaxCm, FVector& OutCm) const;
 	/** The same for life.rise_hit_from_ns. */
 	bool bRiseHitTold = false;
 	/** Fixed: over how long a hit stops a rising body's clip (not in a tick: every target's speed would jump). */
@@ -1464,31 +1446,6 @@ private:
 	double BellyCurlNs = 0.0;
 	FName BellyCurlBone;
 	ECoverPlace BellyCurlPlace = ECoverPlace::Trunk;
-	/**
-	 * AQ-12: every hand's and foot's target written to the animation instance goes through here or MoveLimb, by its user and with the
-	 * name of its writer: the claims count a write against them and refuse it with behaviour.limbs_by_claims at 1 (false then, and
-	 * nothing written). Two writers of one hand's or foot's target in one tick (the last one's is the target the muscles get) are
-	 * logged, once a pair a run.
-	 */
-	bool WriteLimbTarget(ESandboxLimbUser User, const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight,
-		double BlendS);
-	/** AQ-12: a hand's or a foot's target moved by its user (USandboxAnimInstance::MoveLimbTarget), through the claims as a write is. */
-	bool MoveLimb(ESandboxLimbUser User, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, const FTransform* Frame = nullptr,
-		const FQuat* EndFrame = nullptr, double EndLimitWeight = 0.0, double ReachShare = 0.0);
-	/** AQ-12: the claims' answer to a write of the limb whose end is the bone (true for a bone that is no hand or foot). */
-	bool ClaimLimbWrite(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind);
-	/**
-	 * AQ-12, the night's review: asked before a user sets a limb up for a write (its bend, its ranges, its aim), whether the write will go
-	 * ahead. True with behaviour.limbs_by_claims at 0 and for a write that is not against the claims (nothing counted: the write that follows
-	 * is); a write that would be refused is counted and refused here, as the write itself would be.
-	 */
-	bool MayWriteLimb(ESandboxLimbUser User, int32 EndMeshBoneIndex, FSandboxLimbClaims::EWrite Kind);
-	/** AQ-12: the write itself, once the claims have let it go ahead. */
-	void WriteLimbTargetClaimed(const TCHAR* Writer, USandboxAnimInstance& Animation, int32 EndMeshBoneIndex, const FVector& WorldLocation, double Weight, double BlendS);
-	/** The writer of each hand's and foot's target (left and right hand, left and right foot) and when; the pairs logged. */
-	const TCHAR* LimbWriter[4] = { nullptr, nullptr, nullptr, nullptr };
-	double LimbWriterAtS[4] = { -1.0, -1.0, -1.0, -1.0 };
-	TSet<FString> LimbWritersLogged;
 
 	/** A body of the weight's chain, after the one it hangs on. */
 	struct FWeightBody

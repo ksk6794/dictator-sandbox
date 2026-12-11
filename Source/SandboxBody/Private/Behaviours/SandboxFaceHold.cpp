@@ -1,4 +1,5 @@
 #include "SandboxFaceHold.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodyPalms.h"
 
 #include "SandboxBodyController.h"
@@ -124,7 +125,7 @@ void FSandboxFaceHold::Tick(double DeltaTime)
 	}
 	else
 	{
-		Body.MoveLimb((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), *Animation, End, Point);
+		Body.PartBodyLimbs->MoveLimb((Body.PalmRun[HandSide].bOn ? ESandboxLimbUser::Palm : ESandboxLimbUser::Guard), *Animation, End, Point);
 	}
 	PointCm = Point;
 	// Measuring only: how close the hand has come to its point.

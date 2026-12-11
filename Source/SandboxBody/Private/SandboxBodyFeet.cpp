@@ -1,4 +1,5 @@
 #include "SandboxBodyFeet.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodySupport.h"
 #include "SandboxBodyController.h"
 #include "SandboxBodyPalms.h"
@@ -67,7 +68,7 @@ bool FSandboxBodyFeet::SetFootTarget(FName Foot, const FVector& WorldLocation, d
 			Animation->SetLimbRanges(End, Shoulder, Elbow);
 		}
 	}
-	Body.WriteLimbTarget(ESandboxLimbUser::Script, TEXT("SetFootTarget"), *Animation, End, WorldLocation, Weight, BlendS >= 0.0 ? BlendS : Body.Tuning.Poses.BlendS);
+	Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Script, TEXT("SetFootTarget"), *Animation, End, WorldLocation, Weight, BlendS >= 0.0 ? BlendS : Body.Tuning.Poses.BlendS);
 	Body.PlacedFeet.Remove(End);
 	if (Weight > 0.0)
 	{
@@ -86,7 +87,7 @@ void FSandboxBodyFeet::ReleaseFootTargets()
 		// let go more slowly, the legs of a body that fell after a step were still straight when it met the floor.
 		for (const TPair<int32, FVector>& Placed : Body.PlacedFeet)
 		{
-			Body.WriteLimbTarget(ESandboxLimbUser::Script, TEXT("ReleaseFootTargets"), *Animation, Placed.Key, Placed.Value, 0.0, Body.Tuning.Poses.FallBlendS);
+			Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Script, TEXT("ReleaseFootTargets"), *Animation, Placed.Key, Placed.Value, 0.0, Body.Tuning.Poses.FallBlendS);
 		}
 	}
 	Body.PlacedFeet.Reset();
@@ -284,12 +285,12 @@ void FSandboxBodyFeet::PlaceFoot(int32 Side, USandboxBodyController::EPlacement 
 	{
 		// (AQ-12, the night's review: a foot the claims refuse is not bent from the pose either; its placement is kept all the same, as the
 		// steps' landing and the legs' lowering read it. Returned at once, a refused first placement left the foot as never placed.)
-		if (Body.MayWriteLimb(ESandboxLimbUser::Balance, Body.FootBoneIndex[Side], FSandboxLimbClaims::EWrite::Place))
+		if (Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::Balance, Body.FootBoneIndex[Side], FSandboxLimbClaims::EWrite::Place))
 		{
 			// Audit 10 (balance.clip_lead_end_bend): under a clip's pose, as a lead ends, the knee starts where that pose has it.
 			Animation->SetLimbBendFromPose(Body.FootBoneIndex[Side], Body.bPlacingAfterLead && Body.Tuning.Balance.ClipLeadEndBend > 0.5);
 			// From the pose: the placement's weight eases in, in its frame from the start.
-			Body.WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("PlaceFoot"), *Animation, Body.FootBoneIndex[Side], Point, 1.0, BlendS);
+			Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("PlaceFoot"), *Animation, Body.FootBoneIndex[Side], Point, 1.0, BlendS);
 		}
 		Foot.FromFrame = Frame;
 		Foot.FrameElapsedS = 0.0;
@@ -379,13 +380,13 @@ void FSandboxBodyFeet::ReleaseFoot(int32 Side, double BlendS)
 			// From the target the leg was solved for, held in the body: the target itself does not jump, and goes with the
 			// body as it goes down.
 			Point = Frame.TransformPosition(Foot.LastFrame.InverseTransformPosition(Foot.LastPoint));
-			Body.WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("ReleaseFoot"), *Animation, Body.FootBoneIndex[Side], Point, 0.0, BlendS);
-			Body.MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, &Frame, Foot.bHasLastEndFrame ? &Foot.LastEndFrame : nullptr, Foot.LastEndLimitWeight, Body.Tuning.Balance.LegExtensionMax);
+			Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("ReleaseFoot"), *Animation, Body.FootBoneIndex[Side], Point, 0.0, BlendS);
+			Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, &Frame, Foot.bHasLastEndFrame ? &Foot.LastEndFrame : nullptr, Foot.LastEndLimitWeight, Body.Tuning.Balance.LegExtensionMax);
 		}
 		else
 		{
-			Body.WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("ReleaseFoot"), *Animation, Body.FootBoneIndex[Side], Point, 0.0, BlendS);
-			Body.MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, &Frame);
+			Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Balance, TEXT("ReleaseFoot"), *Animation, Body.FootBoneIndex[Side], Point, 0.0, BlendS);
+			Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, &Frame);
 		}
 		// balance.clip_lead_end_bend: the knee that starts from the pose is the placement's after a lead, not the leg's from then on
 		// (the second reading of the night's diff: it stayed set for the leg let go in a later fall and for a foot placed by a scenario
@@ -442,7 +443,7 @@ void FSandboxBodyFeet::UpdatePlacements(double DeltaTime)
 		if (Weight >= 1.0 && Foot.Frame == USandboxBodyController::EFrame::Actual)
 		{
 			// The component as the animation sees it when it evaluates: the most recent there is.
-			Body.MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, nullptr, EndFrame, EndLimitWeight, Body.Tuning.Balance.LegExtensionMax);
+			Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, nullptr, EndFrame, EndLimitWeight, Body.Tuning.Balance.LegExtensionMax);
 			Foot.LastFrame = Body.Mesh->GetComponentTransform();
 			Foot.bHasLastFrame = true;
 			continue;
@@ -454,7 +455,7 @@ void FSandboxBodyFeet::UpdatePlacements(double DeltaTime)
 			Frame = FTransform(FQuat::Slerp(From.GetRotation(), Frame.GetRotation(), Weight).GetNormalized(),
 				FMath::Lerp(From.GetLocation(), Frame.GetLocation(), Weight));
 		}
-		Body.MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, &Frame, EndFrame, EndLimitWeight, Body.Tuning.Balance.LegExtensionMax);
+		Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Balance, *Animation, Body.FootBoneIndex[Side], Point, &Frame, EndFrame, EndLimitWeight, Body.Tuning.Balance.LegExtensionMax);
 		Foot.LastFrame = Frame;
 		Foot.bHasLastFrame = true;
 	}

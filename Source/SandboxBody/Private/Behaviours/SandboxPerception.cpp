@@ -1,4 +1,6 @@
 #include "SandboxPerception.h"
+#include "SandboxBodyLimbs.h"
+#include "SandboxBodyGaze.h"
 #include "SandboxBodyPalms.h"
 #include "SandboxBodyPose.h"
 
@@ -171,7 +173,7 @@ void FSandboxPerception::Update(double DeltaTime)
 	}
 	if (Look.Gaze > 0.5)
 	{
-		Body.UpdateGaze(DeltaTime, Facing);
+		Body.PartBodyGaze->UpdateGaze(DeltaTime, Facing);
 	}
 }
 
@@ -275,7 +277,7 @@ void FSandboxPerception::TickGuard()
 				const int32 Held = Body.Mesh->GetSkeletalMeshAsset()->GetRefSkeleton().FindBoneIndex(Hands[Body.GuardSecond]);
 				if (Held != INDEX_NONE)
 				{
-					Body.WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("GuardSecondRelease"), *Animation, Held, Body.GuardSecondPointCm, 0.0, Look.GuardBlendS);
+					Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("GuardSecondRelease"), *Animation, Held, Body.GuardSecondPointCm, 0.0, Look.GuardBlendS);
 				}
 			}
 			++Body.PerceptionView.GuardArmsHeld;
@@ -321,7 +323,7 @@ void FSandboxPerception::TickGuard()
 			}
 			else if (Each != INDEX_NONE)
 			{
-				bWrote = Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, Each, Point);
+				bWrote = Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Guard, *Animation, Each, Point);
 			}
 			if (bWrote && Each != INDEX_NONE && !Body.PalmLocal[Side].IsNearlyZero())
 			{
@@ -340,7 +342,7 @@ void FSandboxPerception::TickGuard()
 	}
 	else if (Animation && End != INDEX_NONE)
 	{
-		Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
+		Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
 	}
 	GuardPointCm = Point;
 }
@@ -440,7 +442,7 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 		if (!Body.bGradedPlaced[Side] && Weight > Look.GuardGradedStart)
 		{
 			// (AQ-12, the night's review: an arm another user holds is not bent for the guard, nor counted as raised; asked again next tick.)
-			if (!Body.MayWriteLimb(ESandboxLimbUser::Guard, End, FSandboxLimbClaims::EWrite::Place))
+			if (!Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::Guard, End, FSandboxLimbClaims::EWrite::Place))
 			{
 				continue;
 			}
@@ -477,14 +479,14 @@ void FSandboxPerception::TickGradedGuard(double DeltaTime)
 		{
 			// Back where it hangs: let go from there over the fall's time (over the rise's 0.1 s the arm swung out to the side and back), its
 			// settings forgotten once its weight has gone.
-			Body.WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("GradedGuard"), *Animation, End, RestPoint, 0.0, Look.GuardFallS);
+			Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::Guard, TEXT("GradedGuard"), *Animation, End, RestPoint, 0.0, Look.GuardFallS);
 			Body.bGradedPlaced[Side] = false;
 			Body.bGradedReleasing[Side] = true;
 			Body.GradedReady[Side] = 0.0;
 			Body.GradedFace[Side] = 0.0;
 			continue;
 		}
-		const bool bMoved = Body.MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
+		const bool bMoved = Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::Guard, *Animation, End, Point);
 		// The palm toward the face's middle and the fingers up as the hand comes before the face (not toward the fist).
 		if (bMoved && !Body.PalmLocal[Side].IsNearlyZero())
 		{

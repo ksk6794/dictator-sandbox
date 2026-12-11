@@ -1,4 +1,5 @@
 #include "SandboxHeldArms.h"
+#include "SandboxBodyLimbs.h"
 #include "SandboxBodyMuscles.h"
 
 #include "SandboxBodyController.h"
@@ -88,7 +89,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 				}
 				else
 				{
-					Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]));
+					Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, End, Chest->GetUnrealWorldTransform().TransformPositionNoScale(ReleaseInChest[Side]));
 				}
 			}
 		}
@@ -136,7 +137,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 				// places an arm, its pole chosen across the reach now and kept (a reach's fixed pole lay along the line to a hand that
 				// dragged the wrist up and away, and the upper arm's target turned over by 138 degrees in a frame: struggle_phase_hold).
 				bReleasing[Side] = false;
-				Pole[Side] = Body.ArmPoleAcross(Side, Target);
+				Pole[Side] = Body.PartBodyLimbs->ArmPoleAcross(Side, Target);
 				PlaceArm(Side, Placed[Side], 1.0);
 			}
 			else if (USandboxAnimInstance* Animation = Body.AnimInstance())
@@ -153,7 +154,7 @@ void FSandboxHeldArms::Tick(double DeltaTime)
 					Pole[Side] = Carried;
 					Animation->SetLimbBend(Body.Mesh->GetBoneIndex(Hands[Side]), Carried, FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
 				}
-				Body.MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, Body.Mesh->GetBoneIndex(Hands[Side]), Placed[Side]);
+				Body.PartBodyLimbs->MoveLimb(ESandboxLimbUser::HoldAnswer, *Animation, Body.Mesh->GetBoneIndex(Hands[Side]), Placed[Side]);
 			}
 		}
 		AnswerOf[Side] = Answer;
@@ -177,13 +178,13 @@ void FSandboxHeldArms::PlaceArm(int32 Side, const FVector& Point, double Weight)
 		return;
 	}
 	// (AQ-12, the night's review: an arm the claims refuse is not bent or ranged either.)
-	if (!Body.MayWriteLimb(ESandboxLimbUser::HoldAnswer, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
+	if (!Body.PartBodyLimbs->MayWriteLimb(ESandboxLimbUser::HoldAnswer, End, Weight > 0.0 ? FSandboxLimbClaims::EWrite::Place : FSandboxLimbClaims::EWrite::LetGo))
 	{
 		return;
 	}
 	if (Pole[Side].IsNearlyZero())
 	{
-		Pole[Side] = Body.ArmPoleAcross(Side, Point);
+		Pole[Side] = Body.PartBodyLimbs->ArmPoleAcross(Side, Point);
 	}
 	Animation->SetLimbBend(End, Pole[Side], FVector::XAxisVector, /*bEaseTwice*/ true, /*bAnatomicHinge*/ true);
 	FSandboxJointLimits ShoulderLimits;
@@ -192,7 +193,7 @@ void FSandboxHeldArms::PlaceArm(int32 Side, const FVector& Point, double Weight)
 	{
 		Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 	}
-	Body.WriteLimbTarget(ESandboxLimbUser::HoldAnswer, TEXT("HeldArms"), *Animation, End, Point, Weight, Body.Tuning.Poses.BlendS);
+	Body.PartBodyLimbs->WriteLimbTarget(ESandboxLimbUser::HoldAnswer, TEXT("HeldArms"), *Animation, End, Point, Weight, Body.Tuning.Poses.BlendS);
 }
 
 bool FSandboxHeldArms::IsActive() const
