@@ -426,6 +426,7 @@
     "catch_follow_s": 0.1,
     "catch_hold_s": 0.1,
     "catch_blend_s": 0.08,
+    "catch_least_s": 0.08,
     "catch_max_torque_scale": 0.35,
     "catch_turn_deg": 60,
     "catch_joint_blend": 1,

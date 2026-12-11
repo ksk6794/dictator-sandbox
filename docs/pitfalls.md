@@ -1257,6 +1257,11 @@ The entries that spoil a result in any part without a sign, moved whole from `CL
   process of one thread, holding the shell that waited for it and, by the two sessions' rule, the other session's editor.
   `Stop-Process` ended it. The tools' own editor runs go through `Invoke-Process` with a timeout; a scratch run is watched
   by its result file, not by its exit.
+- **The gate's commit check reads the tree as it is while it runs.** (11 December 2026.) It waits for a tree that differs from
+  HEAD only before it starts: begun on a clean tree after commit 7423e56, it built that commit and then ran the smoke tier with a
+  tuning value written into `Config\Tuning\body.json` after it had begun, which its build did not know: 30 of 31 scenarios "could
+  not run", a FAIL of a commit that was sound. A FAIL whose smoke says a name "is not a tuning value" names the tree, not the
+  commit; the next commit's check settles it.
 
 
 ## Assets, the MetaHuman, maps and lighting

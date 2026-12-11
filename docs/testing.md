@@ -11402,3 +11402,12 @@ over the floor, the feet 114 and 63 cm: not "over a surface", which the scenario
 get-up from the back runs on the tabletop and stands on it. At 0 the same fall lands over the edge with the feet on the floor. Not
 a mechanism of AQ-20 but FR-63's open case (decision 146, the slide-off turned back by decision 185). The owner's choice: later, as
 FR-63; the scenario's check stays for that part.
+
+**Film 4, no arm at the wall (`fall_wall_side_braces`).** At 1 the sign of the fall came a frame later (3.067 s for 3.056) with
+0.069 s to the wall's impact; a catch begins only with `fall.catch_blend_s` (0.08 s) left, and none began. New,
+`fall.catch_least_s` (0.08 in the files, the blend's figure: the suite at the files all of `rev579`'s hashes): the least time a
+catch begins with, its placement coming in over the time left when that is less than the blend. At 1 with 0.05 (and with 0.03)
+the arm catches on all five nudges; the body then stands on three of five (at 0, four of five: its fall after the catch is the
+fall's chance). The suite at 1 with the set (`balance.arm_blend_by_reference` 1, `life.follow_lifted_margin_cm` 0,
+`fall.catch_least_s` 0.05): 17 fail for 18, `fall_hurt_wall_side` passes, none new, C25 482.8 (`Saved\Suites\aq20_set3`); at 0
+with 0.05 alone 440 of 440, one scenario moved (`fall_hurt_wall_side`).

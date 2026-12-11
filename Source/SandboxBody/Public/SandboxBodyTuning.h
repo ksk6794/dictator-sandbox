@@ -1641,6 +1641,12 @@ struct FSandboxFallAimTuning
 	double CatchHoldS = 0.0;
 	/** How fast the placement comes in. Seconds. */
 	double CatchBlendS = 0.0;
+	/**
+	 * AQ-20's part (the owner on film 4, 11 December 2026: «лучше чтобы при таком ударе рука около стены пыталась смягчить удар об
+	 * стену»): the least time to impact a catch begins with, seconds; with less than catch_blend_s left its placement comes in over the
+	 * time left. catch_blend_s's figure: as before (a body thrown at a wall had 0.069 s for 0.08, and no arm went to the wall).
+	 */
+	double CatchLeastS = 0.0;
 	/** The arms' torque caps while they catch: a factor of the arms' max_torque_nm. */
 	double CatchMaxTorqueScale = 0.0;
 	/** A catching arm is let go, for the rest of that fall, once the way turns more than this from the way it was aimed by. Degrees. */

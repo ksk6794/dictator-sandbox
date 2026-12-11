@@ -310,7 +310,8 @@ void FSandboxFall::Tick(double DeltaTime)
 	Run.bAimHeld = Run.bAimHeld || (!bReadyPhase && (bTouched || bSensedHolds));
 	// A catch begins only while its placement can still come in before the impact (catch_blend_s; begun later, in a fall whose way
 	// turned from backward to a side 0.26 s in, the arm reached under a body already landing and its target turned over).
-	const bool bTimeToCatch = !Run.bAimHeld && Body.Sense.FallSense.bValid && Body.Sense.FallSense.TimeToImpactS >= Fall.CatchBlendS;
+	// (AQ-20's part, fall.catch_least_s: with less time than that the placement comes in over the time left, below.)
+	const bool bTimeToCatch = !Run.bAimHeld && Body.Sense.FallSense.bValid && Body.Sense.FallSense.TimeToImpactS >= Fall.CatchLeastS;
 	double Goal[4];
 	if (Body.FallWayWeights(Run.Way, Goal))
 	{
@@ -515,7 +516,9 @@ void FSandboxFall::Tick(double DeltaTime)
 				{
 					Animation->SetLimbRanges(End, ShoulderLimits, ElbowLimits);
 				}
-				Body.WriteLimbTarget(ESandboxLimbUser::Fall, TEXT("FallCatch"), *Animation, End, Point, 1.0, Fall.CatchBlendS);
+				// (fall.catch_least_s: a catch begun with less than catch_blend_s to the impact comes in over the time left.)
+				const double CatchInS = Body.Sense.FallSense.TimeToImpactS < Fall.CatchBlendS ? Body.Sense.FallSense.TimeToImpactS : Fall.CatchBlendS;
+				Body.WriteLimbTarget(ESandboxLimbUser::Fall, TEXT("FallCatch"), *Animation, End, Point, 1.0, CatchInS);
 				Run.bCatchInChest[Side] = Fall.CatchInChest > 0.5;
 				if (Run.bCatchInChest[Side])
 				{
