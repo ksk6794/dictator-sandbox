@@ -11156,6 +11156,8 @@ December and the four of the thrown things of 9 December, `Saved\Sweeps\_owner_s
 6 and 8 on the files, 7, 6 and 7 with the set; steps 131, 108 and 136 on the files, 123, 107 and 138 with the set; a command's jump
 over 439 N*m in 1, 0 and 2 sessions on the files, 2, 0 and 1 with the set. A recording replays the hands blind to the body, and its
 outcomes move as far with a friction's last bit as with the set: under a person's hands the set is within chance.
+**AQ-12 at 1 under the owner's hands** (`behaviour.limbs_by_claims=1`, the same eleven sessions, sweep `owner_sessions_aq12`): every
+hash the files' at the files' friction, and every count the files' at both nudges: under his hands no write was refused.
 
 ## The night's second review (11 December 2026, the night, decision 574)
 
